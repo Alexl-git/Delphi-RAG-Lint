@@ -379,7 +379,8 @@ implementation
 
 uses
   Winapi.Windows,
-  System.Generics.Collections;
+  System.Generics.Collections,
+  DragLint.Plugin.ThemeHook;
 
 const
   MS_PER_SEC   = 1000;
@@ -496,6 +497,7 @@ begin
   FTimer.Interval:= REPORT_PROGRESS_TICK_MS;
   FTimer.OnTimer:= HandleTick;
 
+  ThemeForm(Self, TDragLintReportProgressForm);
   if GForms <> nil then GForms.Add(Self);
   FRun:= TReportProgressRun.Create(pCmdLine, pStallMs, ShowElapsed, RunDone);
   FRun.Start;

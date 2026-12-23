@@ -108,7 +108,8 @@ uses
   DragLint.Plugin.Editor,
   DRagLint.Core.ThreadJoin,
   {$ENDIF}
-  DragLint.Plugin.Cmd152;
+  DragLint.Plugin.Cmd152,
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'check-init';
@@ -284,14 +285,14 @@ var
 begin
   if not CaretAt(FileName, Line, Col) then
   begin
-    ShowMessage('drag-lint: put the caret on a variable or field in an editor first.');
+    IdeShowMessage('drag-lint: put the caret on a variable or field in an editor first.');
     Exit;
   end;
   var Exe: string:= EngineExeOrEmpty;
   var Db : string:= ResolvePrimaryIndexDb;
   if (Exe = '') or (Db = '') then
   begin
-    ShowMessage('drag-lint: no engine or no project index.');
+    IdeShowMessage('drag-lint: no engine or no project index.');
     Exit;
   end;
   var Cmd: string:= CheckInitCommandLine(Exe, FileName, Db, Line, Col);

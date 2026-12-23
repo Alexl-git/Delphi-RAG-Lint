@@ -27,7 +27,8 @@ uses
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.DmSplitSpec,  // dl:unit DragLint.Plugin.DmSplitSpec accepted -- the verb, caption and fields of ONE command travel together
-  DRagLint.Core.ThreadJoin;
+  DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'dm-split';
@@ -88,14 +89,14 @@ var
 begin
   if not NewIdeRefactorSpec(DM_SPLIT_WHAT, DM_SPLIT_VERB, Spec, WhyNot) then
   begin
-    ShowMessage('drag-lint: ' + WhyNot);
+    IdeShowMessage('drag-lint: ' + WhyNot);
     Exit;
   end;
   var Module: string:= ActiveFormName;
   if Module = '' then Module:= IdentifierAtCursor;
   if Module = '' then
   begin
-    ShowMessage('drag-lint: Split Data Module: open the data module (form view) or put the caret on its name first.');
+    IdeShowMessage('drag-lint: Split Data Module: open the data module (form view) or put the caret on its name first.');
     Exit;
   end;
   var Db: string:= Spec.FixedArgs[1];
@@ -105,7 +106,7 @@ begin
     begin
       if Length(pInfo.Parts) = 0 then
       begin
-        ShowMessage('drag-lint: Split Data Module: ' + (if pInfo.Refusal <> '' then pInfo.Refusal
+        IdeShowMessage('drag-lint: Split Data Module: ' + (if pInfo.Refusal <> '' then pInfo.Refusal
           else 'no plan for "' + Module + '" in the project index.'));
         Exit;
       end;

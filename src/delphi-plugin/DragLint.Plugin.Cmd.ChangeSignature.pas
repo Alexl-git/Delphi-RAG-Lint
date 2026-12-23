@@ -26,7 +26,8 @@ uses
   DragLint.Plugin.RefactorDialog,
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.RefactorDialogModel,
-  DragLint.Plugin.ChangeSignatureModel;  // dl:ok uses-global-census@425a -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
+  DragLint.Plugin.ChangeSignatureModel,  // dl:ok uses-global-census@425a -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'change-signature';
@@ -60,12 +61,12 @@ begin
   var Ident: string:= IdentifierAtCursor;
   if (Ident = '') or not CaretAt(FileName, Line) then
   begin
-    ShowMessage('drag-lint: put the caret on a procedure, function or method name in an editor first.');
+    IdeShowMessage('drag-lint: put the caret on a procedure, function or method name in an editor first.');
     Exit;
   end;
   if not NewIdeRefactorSpec('Change Signature', CS_VERB, Spec, WhyNot) then
   begin
-    ShowMessage('drag-lint: ' + WhyNot);
+    IdeShowMessage('drag-lint: ' + WhyNot);
     Exit;
   end;
   var Project: string:= GetActiveProjectFilePath;
@@ -80,7 +81,7 @@ begin
       var Why: string:= PickRoutine(pOutput, FileName, Line, Routine);
       if Why <> '' then
       begin
-        ShowMessage('drag-lint: Change Signature -- ' + Why + '.');
+        IdeShowMessage('drag-lint: Change Signature -- ' + Why + '.');
         Exit;
       end;
       FillChangeSignatureSpec(Spec, Routine);

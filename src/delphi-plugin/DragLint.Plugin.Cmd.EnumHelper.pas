@@ -23,7 +23,8 @@ uses
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.EnumHelperSpec,  // dl:ok uses-global-census@9a5b -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
-  DRagLint.Core.ThreadJoin;
+  DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'create-enum-helper';
@@ -71,7 +72,7 @@ var
 begin
   if not NewIdeRefactorSpec('Enum Record Helper', ENUM_HELPER_VERB, Spec, WhyNot) then
   begin
-    ShowMessage('drag-lint: ' + WhyNot);
+    IdeShowMessage('drag-lint: ' + WhyNot);
     Exit;
   end;
   var Exe: string:= Spec.ExePath;

@@ -77,7 +77,8 @@ implementation
 uses
   Winapi.Windows,
   System.Types,
-  System.StrUtils;
+  System.StrUtils,
+  DragLint.Plugin.ThemeHook;
 
 const
   PATH_SEP = ' > ';
@@ -178,6 +179,7 @@ begin
   FTree.HideSelection:= False;
   FTree.OnDblClick:= TreeDblClick;
   ActiveControl:= FEdit;
+  ThemeForm(Self, TDLCommandSearchForm);
 end;
 
 procedure TDLCommandSearchForm.AddCommandNode(pParent: TTreeNode; pIndex: Integer);

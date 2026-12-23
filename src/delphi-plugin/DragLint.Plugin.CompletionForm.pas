@@ -209,6 +209,9 @@ procedure ShowDragLintCompletion(AItems: TJSONArray; AScreenX, AScreenY: Integer
 
 implementation
 
+uses
+  DragLint.Plugin.ThemeHook;
+
 { ---- text helpers ----
   KindWord and SplitSignature MOVED to DragLint.Plugin.CompletionText, which is
   pure and therefore testable from a console harness; this unit is not. Local
@@ -250,8 +253,11 @@ begin
   FListBox.Align      := alClient;
   FListBox.BorderStyle:= bsNone;
   FListBox.Color      := ThemedColor(clWindow);
-  FListBox.Font.Name:= 'Consolas';
-  FListBox.Font.Size:= 9;
+  if not ThemeCodeFont(FListBox.Font, CurrentPPI) then { completion rows are code: the IDE editor font }
+  begin
+    FListBox.Font.Name:= 'Consolas';  // theme-ok: fallback outside the IDE or with no editor font -- REVIEWED 2026-12-23 IDETHEME25
+    FListBox.Font.Size:= 9;
+  end;
   FListBox.TabStop   := False;
   FListBox.OnDblClick:= ListBoxDblClick;
   { Owner-drawn so each part of a row can carry its own colour. lbOwnerDrawFixed

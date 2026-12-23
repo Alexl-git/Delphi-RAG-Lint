@@ -173,6 +173,7 @@ uses
   , { CYCLE_FIX_TIMEOUT_MS: the one time limit of every IDE cycle-fix run }
     DragLint.Plugin.CycleFix // dl:unit DragLint.Plugin.CycleFix accepted -- CYCLE_FIX_TIMEOUT_MS is the one plugin cycle-fix time limit (controller ruling, E18 T15b fix round 1); a second copy here is what let it drift to 10 min
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
+  , DragLint.Plugin.ThemeHook
   ;
 
 { ---- TStructureNodeData: stores line info in tree node.Data ---- }
@@ -761,6 +762,7 @@ begin
   FTree.PopupMenu:= FPopup;
   if GLiveStructureForms = nil then GLiveStructureForms:= TList<TDragLintStructureForm>.Create;
   GLiveStructureForms.Add(Self);
+  ThemeForm(Self, TDragLintStructureForm);
 end; // constructor
 
 procedure TDragLintStructureForm.FormDestroy(Sender: TObject);
@@ -1247,7 +1249,7 @@ begin
   Db:= ResolveDbForFile;
   if Db = '' then
   begin
-    ShowMessage('drag-lint: no project index for this symbol.');
+    IdeShowMessage('drag-lint: no project index for this symbol.');
     Exit;
   end;
   ShowButterflyForQName(ND.Name, Db);
@@ -1574,7 +1576,7 @@ begin
         DLT('autofix', ND.Code + ' NOT run: ' + CastWhy);
         { the with rules run unwith (compile gate): say why nothing happened instead of staying silent }
         var Blocked: string:= FixBlockedReason(ND.Code, CastProj);
-        if FixRuleNeedsProject(ND.Code) then ShowMessage(if Blocked <> '' then Blocked else 'drag-lint: ' + CastWhy);
+        if FixRuleNeedsProject(ND.Code) then IdeShowMessage(if Blocked <> '' then Blocked else 'drag-lint: ' + CastWhy);
         Exit;
       end;
       RunFixJob(Format('Fix %s line %d', [ND.Code, ND.Line]),
@@ -1844,7 +1846,7 @@ begin
           case RenamePreviewAction(Preview) of
             rpaRefuse : Note:= 'rename refused -- ' + Preview.Refused;
             rpaConfirm, rpaConfirmLocal:
-              if MessageDlg(
+              if IdeMessageDlg(
                    if RenamePreviewAction(Preview) = rpaConfirm
                      then RenameConfirmText(ExtractFileName(FilePath), Preview.OldName, Preview.NewName, Preview)
                      else RenameLocalConfirmText(AProject, Preview),
@@ -1989,7 +1991,7 @@ begin
             ' has unsaved changes; save it first (the fix rewrites it on disk and reloads it)');
           Exit;
         end;
-        if MessageDlg(CycleFixConfirmText(AOutput), mtConfirmation, [mbYes, mbNo], 0, mbNo) = mrYes then
+        if IdeMessageDlg(CycleFixConfirmText(AOutput), mtConfirmation, [mbYes, mbNo], 0, mbNo) = mrYes then
           EnqueueCycleFixApply(FilePath, Title, DryCmd + ' --apply', CycleFixTargetFiles(AOutput))
         else ReportCycleFix(FilePath, Title, 'cancelled -- nothing written');
       except

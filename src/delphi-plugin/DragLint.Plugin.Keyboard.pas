@@ -52,6 +52,7 @@ uses
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.ApplyReload
   , DragLint.Plugin.ModuleReload
+  , DragLint.Plugin.ThemeHook
   ;
 
 { Forward decl: ExtractMethodKey (declared below, before InvokeExtractMethod's
@@ -265,19 +266,19 @@ var
 begin
   if not Supports(BorlandIDEServices, IOTAEditorServices, ESS) then
   begin
-    ShowMessage('drag-lint: no editor services available');
+    IdeShowMessage('drag-lint: no editor services available');
     Exit;
   end;
   EditView:= ESS.TopView;
   if EditView = nil then
   begin
-    ShowMessage('drag-lint: no active editor view');
+    IdeShowMessage('drag-lint: no active editor view');
     Exit;
   end;
   FilePath:= EditView.Buffer.FileName;
   if FilePath = '' then
   begin
-    ShowMessage('drag-lint: active buffer has no file name');
+    IdeShowMessage('drag-lint: active buffer has no file name');
     Exit;
   end;
 
@@ -286,7 +287,7 @@ begin
   Block:= EditView.Block;
   if (Block = nil) or not Block.IsValid or (Block.Size <= 0) then
   begin
-    ShowMessage('drag-lint: select a run of statements first (Ctrl+Alt+M needs a non-empty selection).');
+    IdeShowMessage('drag-lint: select a run of statements first (Ctrl+Alt+M needs a non-empty selection).');
     Exit;
   end;
   FromLine:= Block.StartingRow;
@@ -304,7 +305,7 @@ begin
   ExePath:= DLExtractMethodExe;
   if ExePath = '' then
   begin
-    ShowMessage('drag-lint: ' + ENGINE_NOT_FOUND_MSG);
+    IdeShowMessage('drag-lint: ' + ENGINE_NOT_FOUND_MSG);
     Exit;
   end;
 

@@ -22,7 +22,8 @@ uses
   DragLint.Plugin.Editor,
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.RefactorDialogIde,
-  DragLint.Plugin.UnwithSpec;
+  DragLint.Plugin.UnwithSpec,
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'unwith';
@@ -60,13 +61,13 @@ var
 begin
   if not NewIdeRefactorSpec('Remove with Statement', 'unwith', Spec, WhyNot) then
   begin
-    ShowMessage('drag-lint: ' + WhyNot);
+    IdeShowMessage('drag-lint: ' + WhyNot);
     Exit;
   end;
   var Project: IOTAProject:= GetActiveProject;
   if (Project = nil) or (Project.FileName = '') then
   begin
-    ShowMessage('drag-lint: Remove with Statement: no active project -- Apply builds it as the compile gate.');
+    IdeShowMessage('drag-lint: Remove with Statement: no active project -- Apply builds it as the compile gate.');
     Exit;
   end;
   FileName:= '';

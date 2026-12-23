@@ -138,6 +138,9 @@ procedure ShowDragLintSignature(const ASigLabel: string; AActiveParam: Integer; 
 
 implementation
 
+uses
+  DragLint.Plugin.ThemeHook;
+
 { ---- TDragLintSignatureForm ---- }
 
 constructor TDragLintSignatureForm.Create(AOwner: TComponent);
@@ -157,8 +160,11 @@ begin
   FLabel.Parent:= Self;
   FLabel.Align := alClient;
   FLabel.Layout:= tlCenter;
-  FLabel.Font.Name:= 'Consolas';
-  FLabel.Font.Size:= 9;
+  if not ThemeCodeFont(FLabel.Font, CurrentPPI) then { a signature is code: the IDE editor font }
+  begin
+    FLabel.Font.Name:= 'Consolas';  // theme-ok: fallback outside the IDE or with no editor font -- REVIEWED 2026-12-23 IDETHEME25
+    FLabel.Font.Size:= 9;
+  end;
   FLabel.Color   := clInfoBk;
   FLabel.AutoSize:= False;
 
@@ -166,6 +172,11 @@ begin
   FCloseTimer.Enabled := False;
   FCloseTimer.Interval:= 30000;
   FCloseTimer.OnTimer := HandleTimerTick;
+  ThemeForm(Self, TDragLintSignatureForm);
+  { after ThemeForm: a tooltip keeps the info colours, mapped through the IDE theme }
+  Color            := ThemeColor(clInfoBk);
+  FLabel.Color     := Color;
+  FLabel.Font.Color:= ThemeColor(clInfoText);
 end; // constructor
 
 procedure TDragLintSignatureForm.DoClose(var Action: TCloseAction);

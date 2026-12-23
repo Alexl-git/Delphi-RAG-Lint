@@ -66,6 +66,7 @@ uses
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.AiDescribeModel
   , DragLint.Plugin.AiDescribeIde
+  , DragLint.Plugin.ThemeHook
   ;
 
 const
@@ -276,7 +277,7 @@ begin
     Exit;
   var Code:= CredentialCall('set', Secret, Output);
   if Code <> 0 then
-    ShowMessage('drag-lint: the key was not stored (exit ' + IntToStr(Code) + ').' + sLineBreak + Output);
+    IdeShowMessage('drag-lint: the key was not stored (exit ' + IntToStr(Code) + ').' + sLineBreak + Output);
   RefreshKeyStatus;
 end;
 
@@ -295,12 +296,12 @@ begin
   var Bundle:= LastBundleDir;
   if Bundle = '' then
   begin
-    ShowMessage('drag-lint: ask a Reports question first -- the preview shows the request for the latest chart.');
+    IdeShowMessage('drag-lint: ask a Reports question first -- the preview shows the request for the latest chart.');
     Exit;
   end;
   if not ResolveEngine(Exe) or not FileExists(Exe) then
   begin
-    ShowMessage('drag-lint: drag-lint.exe was not found.');
+    IdeShowMessage('drag-lint: drag-lint.exe was not found.');
     Exit;
   end;
   { The engine reads settings.json, so the page values are saved first: the preview shows what a real run would send. }

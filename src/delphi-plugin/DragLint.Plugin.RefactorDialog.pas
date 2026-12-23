@@ -173,7 +173,8 @@ implementation
 uses
   System.Math,
   Vcl.Graphics,
-  DragLint.Plugin.RefactorRun;  // dl:ok uses-global-census@b06d -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
+  DragLint.Plugin.RefactorRun,  // dl:ok uses-global-census@b06d -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
+  DragLint.Plugin.ThemeHook;
 
 const
   FORM_WIDTH = 920;
@@ -306,6 +307,7 @@ begin
   BuildControls;
   RefreshRowButtons;
   UpdateApplyEnabled;
+  ThemeForm(Self, TRefactorDialog);
 end;
 
 destructor TRefactorDialog.Destroy;
@@ -388,8 +390,11 @@ begin
   FHunkMemo.ReadOnly:= True;
   FHunkMemo.WordWrap:= False;
   FHunkMemo.ScrollBars:= ssBoth;
-  FHunkMemo.Font.Name:= MEMO_FONT;
-  FHunkMemo.Font.Size:= MEMO_FONT_SIZE;
+  if not ThemeCodeFont(FHunkMemo.Font, CurrentPPI) then { IDETHEME25: the hunk is code -- the IDE editor font }
+  begin
+    FHunkMemo.Font.Name:= MEMO_FONT;  // dl:ok fixed-font -- REVIEWED 2026-12-23 IDETHEME25: fallback outside the IDE (test programs), where no editor font exists
+    FHunkMemo.Font.Size:= MEMO_FONT_SIZE;
+  end;
   UpdateFieldsActive;
 end;
 

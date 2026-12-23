@@ -87,6 +87,7 @@ uses
   , DragLint.Plugin.DbResolver    { PublishLibraryDefaults -- see Register }
   , DragLint.Plugin.ConvertSelectionEditor { C12 N7 -- see Register }
   , DragLint.Plugin.Telemetry     { v1.62 SHUTDOWN-AV: Destroyed BEGIN / END lines }
+  , DragLint.Plugin.ThemeHook
   ;
 
 {$R 'DragLintSplash.res'}
@@ -151,7 +152,7 @@ end;
 
 procedure TDragLintWizard.Execute;
 begin
-  ShowMessage(PluginBuildTag + #13#10#13#10 + 'Tools > drag-lint menu: Hover / Completion / Signature Help / Diagnostics / Open Plugin Log' + #13#10 + 'Version + engine self-info: Help > About > drag-lint');
+  IdeShowMessage(PluginBuildTag + #13#10#13#10 + 'Tools > drag-lint menu: Hover / Completion / Signature Help / Diagnostics / Open Plugin Log' + #13#10 + 'Version + engine self-info: Help > About > drag-lint');
 end;
 
 procedure Register;

@@ -834,6 +834,7 @@ uses
   , DragLint.Plugin.ConvertLaunch
   , DragLint.Plugin.Bookmarks // dl:unit DragLint.Plugin.Bookmarks accepted -- GBookmarkNavigate / GBookmarkPick are the hooks this unit assigns at wizard init, the GButterflyNav pattern
   , DragLint.Plugin.CycleFix // dl:unit DragLint.Plugin.CycleFix accepted -- CYCLE_FIX_TIMEOUT_MS is the one plugin cycle-fix time limit; a second copy here is what let it drift (see StructureForm)
+  , DragLint.Plugin.ThemeHook
   ;
 
 { ---- PluginBuildTag ---- }
@@ -2539,7 +2540,7 @@ var
 begin
   if not GetActiveEditorInfo(Uri, Line, Col) then
   begin
-    ShowMessage('drag-lint: No active editor view.');
+    IdeShowMessage('drag-lint: No active editor view.');
     Exit;
   end;
   if EnsureLspClient = nil then
@@ -2700,7 +2701,7 @@ var
 begin
   if not GetActiveEditorInfo(Uri, Line, Col) then
   begin
-    if not ASilent then ShowMessage('drag-lint: No active editor view.');
+    if not ASilent then IdeShowMessage('drag-lint: No active editor view.');
     Exit;
   end;
   Client:= EnsureLspClient;
@@ -2756,7 +2757,7 @@ begin
         if Items = nil then
         begin
           DLT('completion', Format('silent=%s -> NO items array', [BoolToStr(ASilent, True)]));
-          if not ASilent then ShowMessage('drag-lint completion:'#13#10 + AReply.Format(2));
+          if not ASilent then IdeShowMessage('drag-lint completion:'#13#10 + AReply.Format(2));
           Exit;
         end;
         DLT('completion', Format('silent=%s -> %d item(s)', [BoolToStr(ASilent, True), Items.Count]));
@@ -2799,7 +2800,7 @@ var
 begin
   if not GetActiveEditorInfo(Uri, Line, Col) then
   begin
-    ShowMessage('drag-lint: No active editor view.');
+    IdeShowMessage('drag-lint: No active editor view.');
     Exit;
   end;
   Client:= EnsureLspClient;
@@ -2849,7 +2850,7 @@ begin
 
         if SigLabel = '' then
         begin
-          ShowMessage('drag-lint signatureHelp:'#13#10 + AReply.Format(2));
+          IdeShowMessage('drag-lint signatureHelp:'#13#10 + AReply.Format(2));
           Exit;
         end;
 
@@ -2876,7 +2877,7 @@ begin
     DragLint.Plugin.AboutForm.ShowAboutDialog;
   except
     on E: Exception do
-      ShowMessage('drag-lint About: ' + E.Message);
+      IdeShowMessage('drag-lint About: ' + E.Message);
   end;
 end; // procedure
 
@@ -2891,7 +2892,7 @@ var
 begin
   if not GetActiveEditorInfo(Uri, Line, Col) then
   begin
-    ShowMessage('drag-lint: No active editor view.');
+    IdeShowMessage('drag-lint: No active editor view.');
     Exit;
   end;
   Client:= EnsureLspClient;
@@ -2908,7 +2909,7 @@ begin
     Params.Free;
   end;
 
-  ShowMessage( 'drag-lint: diagnostics requested for'#13#10 + Uri + #13#10 + 'Results will appear in the Messages pane.');
+  IdeShowMessage( 'drag-lint: diagnostics requested for'#13#10 + Uri + #13#10 + 'Results will appear in the Messages pane.');
 end; // procedure
 
 function TriggerDiagnosticsOnSave(const AFile: string): Boolean;
@@ -3057,7 +3058,7 @@ var
 begin
   if not GetActiveEditorInfo(Uri, Line, Col) then
   begin
-    ShowMessage('drag-lint: no active editor view');
+    IdeShowMessage('drag-lint: no active editor view');
     Exit;
   end;
 
@@ -3102,19 +3103,19 @@ var
 begin
   if not Supports(BorlandIDEServices, IOTAEditorServices, ESS) then
   begin
-    ShowMessage('drag-lint: no editor services available');
+    IdeShowMessage('drag-lint: no editor services available');
     Exit;
   end;
   EditView:= ESS.TopView;
   if EditView = nil then
   begin
-    ShowMessage('drag-lint: no active editor view');
+    IdeShowMessage('drag-lint: no active editor view');
     Exit;
   end;
   FilePath:= EditView.Buffer.FileName;
   if FilePath = '' then
   begin
-    ShowMessage('drag-lint: active buffer has no file name');
+    IdeShowMessage('drag-lint: active buffer has no file name');
     Exit;
   end;
 
@@ -3124,7 +3125,7 @@ begin
   { No auto-save: YADF rewrites the file on disk, so unsaved changes would be lost or would overwrite its result. }
   if BufferIsModified(FilePath) then
   begin
-    ShowMessage('drag-lint: ' + ExtractFileName(FilePath) + ' has unsaved changes -- save it first.');
+    IdeShowMessage('drag-lint: ' + ExtractFileName(FilePath) + ' has unsaved changes -- save it first.');
     Exit;
   end;
   var Before: TDiskStamps:= OpenFileStamps([FilePath]);
@@ -3136,16 +3137,16 @@ begin
       ReloadAfterRun(Before);
       if ExitCode = -1 then
       begin
-        ShowMessage( 'drag-lint: failed to spawn format command.'#13#10 + 'Ensure drag-lint.exe is on PATH or next to the BPL.');
+        IdeShowMessage( 'drag-lint: failed to spawn format command.'#13#10 + 'Ensure drag-lint.exe is on PATH or next to the BPL.');
         Exit;
       end;
       if ExitCode = 2 then
       begin
-        ShowMessage( 'drag-lint: the format command rejected its arguments (usage error, exit 2).'#13#10 + Trim(Output));
+        IdeShowMessage( 'drag-lint: the format command rejected its arguments (usage error, exit 2).'#13#10 + Trim(Output));
         Exit;
       end;
 
-      ShowMessage( Format('drag-lint Format with YADF:'#13#10 + '%s', [Trim(Output)]));
+      IdeShowMessage( Format('drag-lint Format with YADF:'#13#10 + '%s', [Trim(Output)]));
     end, FORMAT_STALL_MS);
 end; // procedure
 
@@ -3293,11 +3294,11 @@ const
   MAX_LISTED = 15;   // a 300-unit project must not produce an unreadable dialog
 begin
   Proj:= GetActiveProjectFile;
-  if Proj = '' then begin ShowMessage('drag-lint: no active project.'); Exit; end;
+  if Proj = '' then begin IdeShowMessage('drag-lint: no active project.'); Exit; end;
 
   if not ActiveProjectUnits(Units) then
   begin
-    ShowMessage('drag-lint: the active project has no .pas members to format.');
+    IdeShowMessage('drag-lint: the active project has no .pas members to format.');
     Exit;
   end;
 
@@ -3315,11 +3316,11 @@ begin
       Msg:= Msg + '    ' + ExtractFileName(Unsaved[i]) + #13#10;
     if Length(Unsaved) > Shown then
       Msg:= Msg + Format('    ... and %d more'#13#10, [Length(Unsaved) - Shown]);
-    ShowMessage(Msg);
+    IdeShowMessage(Msg);
     Exit;
   end;
 
-  if MessageDlg(Format('Format all %d unit(s) of %s with YADF?'#13#10#13#10 +
+  if IdeMessageDlg(Format('Format all %d unit(s) of %s with YADF?'#13#10#13#10 +
                        'Every file is rewritten in place. The project index is ' +
                        'refreshed afterwards.',
                        [Length(Units), ExtractFileName(Proj)]),
@@ -3591,12 +3592,12 @@ var
 begin
   if AProjFile = '' then
   begin
-    if AInteractive then ShowMessage('drag-lint Compile & Diagnose: no active project found.');
+    if AInteractive then IdeShowMessage('drag-lint Compile & Diagnose: no active project found.');
     Exit;
   end;
   if AtomicCmpExchange(GProjectBuildBusy, 1, 0) <> 0 then
   begin
-    if AInteractive then ShowMessage('drag-lint: a compile is already running -- please wait.');
+    if AInteractive then IdeShowMessage('drag-lint: a compile is already running -- please wait.');
     Exit;
   end;
   ExePath:= DLExe64;
@@ -3608,9 +3609,9 @@ begin
       + CmdLine); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 600000); DebugLog(Format('CompileDiagnose(async): exit=%d outLen=%d', [ExitCode,
               Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, NErr, NWarn, NHint, {APushOverlay=}False); DebugLog(Format('CompileDiagnose(async): parsed=%s E=%d W=%d H=%d', [BoolToStr(Parsed,  // dl:ok multiple-statements-per-line@3053 -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
                 True), NErr, NWarn, NHint])); except on E: Exception do DebugLog('CompileDiagnose(async): EXC '
-      + E.Message); end; QueueOwned(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then ShowMessage(Format( 'drag-lint Compile & Diagnose complete.'#13#10  // dl:ok empty-except@7d2a, try-except-swallowed@7d2a, multiple-statements-per-line@7d2a -- legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
+      + E.Message); end; QueueOwned(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then IdeShowMessage(Format( 'drag-lint Compile & Diagnose complete.'#13#10  // dl:ok empty-except@7d2a, try-except-swallowed@7d2a, multiple-statements-per-line@7d2a -- legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
       + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'See the drag-lint Diagnostics pane.', [NErr, NWarn,
-                  NHint])) else ShowMessage('drag-lint Compile & Diagnose: no parseable compiler '
+                  NHint])) else IdeShowMessage('drag-lint Compile & Diagnose: no parseable compiler '
       + 'output (build-configuration or msbuild error).'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
   ).Start;
 end; // procedure
@@ -3846,7 +3847,7 @@ var
 begin
   if AtomicCmpExchange(GSweepBusy, 1, 0) <> 0 then
   begin
-    ShowMessage('drag-lint: a Full Compile Sweep is already running -- please wait.');
+    IdeShowMessage('drag-lint: a Full Compile Sweep is already running -- please wait.');
     Exit;
   end;
   ExePath:= DLExe64;
@@ -3926,11 +3927,11 @@ begin
   ProjDb  := ResolvePrimaryIndexDb; { the DB the LSP displays from -- not <projname>.sqlite }
   if (ProjFile = '') or (ProjDb = '') then
   begin
-    ShowMessage('drag-lint Full Compile Sweep: no active project found.');
+    IdeShowMessage('drag-lint Full Compile Sweep: no active project found.');
     Exit;
   end;
   RunFullCompileSweepAsync(ProjFile, ProjDb);
-  ShowMessage('drag-lint: Full Compile Sweep started in the background -- '
+  IdeShowMessage('drag-lint: Full Compile Sweep started in the background -- '
     + 'the open file will refresh automatically once it completes.');
 end;
 
@@ -4088,7 +4089,7 @@ begin
   Result  := True; { 'consumed' on no-op; only 'busy' returns False to retry }
   ProjFile:= GetActiveProjectFile;
   if ProjFile = '' then
-  begin if AInteractive then ShowMessage('drag-lint: no active project.'); Exit; end;
+  begin if AInteractive then IdeShowMessage('drag-lint: no active project.'); Exit; end;
 
   { snapshot every unsaved unit (main thread, OTAPI) BEFORE taking the guard;
     0 overlays -> a plain compile of the saved project below. }
@@ -4097,7 +4098,7 @@ begin
   if AtomicCmpExchange(GProjectBuildBusy, 1, 0) <> 0 then
   begin
     for var T in Temps do try TFile.Delete(T); except end; { drop staged temps }
-    if AInteractive then ShowMessage('drag-lint: a compile is already running -- please wait.');
+    if AInteractive then IdeShowMessage('drag-lint: a compile is already running -- please wait.');
     Exit(False); { retry later }
   end;
 
@@ -4111,10 +4112,10 @@ begin
             no overlay) so startup / tab-switch triggers still show diagnostics. } CmdLine:= Format('"%s" compile-check "%s" --format json', [ExePath,
             ProjFile]); DebugLog(Format('Compile(state): %d overlay(s) START %s', [NOverlays,
               CmdLine])); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 600000); DebugLog(Format('Compile(state): exit=%d outLen=%d', [ExitCode, Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, NErr, NWarn, NHint, {APushOverlay=}True); except on E: Exception do DebugLog('Compile(state): EXC '  // dl:ok large-magic-number@ee5a, multiple-statements-per-line@ee5a, magic-literal@ee5a -- legacy dense one-liner (600000 ms capture timeout); only touched by the local-var-casing rename; legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
-      + E.Message); end; for var T in Temps do try TFile.Delete(T); except end; QueueOwned(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then begin if NOverlays > 0 then ShowMessage(Format('drag-lint compile (%d unsaved unit(s)):'#13#10  // dl:ok empty-except@1c1c, try-except-swallowed@1c1c, multiple-statements-per-line@1c1c -- legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
+      + E.Message); end; for var T in Temps do try TFile.Delete(T); except end; QueueOwned(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then begin if NOverlays > 0 then IdeShowMessage(Format('drag-lint compile (%d unsaved unit(s)):'#13#10  // dl:ok empty-except@1c1c, try-except-swallowed@1c1c, multiple-statements-per-line@1c1c -- legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
       + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'Your files on disk were not changed.', [NOverlays, NErr, NWarn,
-                    NHint])) else ShowMessage(Format('drag-lint compile (saved project):'#13#10 + '%d error(s), %d warning(s), %d hint(s).', [NErr, NWarn,
-                    NHint])); end else ShowMessage('drag-lint compile: no parseable compiler output.'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
+                    NHint])) else IdeShowMessage(Format('drag-lint compile (saved project):'#13#10 + '%d error(s), %d warning(s), %d hint(s).', [NErr, NWarn,
+                    NHint])); end else IdeShowMessage('drag-lint compile: no parseable compiler output.'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
   ).Start;
 end; // function
 
@@ -4136,7 +4137,7 @@ var
 begin
   ProjFile:= AProjFile;
   if ProjFile = '' then
-  begin if AInteractive then ShowMessage('drag-lint: no active project.'); Exit; end;
+  begin if AInteractive then IdeShowMessage('drag-lint: no active project.'); Exit; end;
   ExePath:= DLExe64;
   CreateOwnedAnonymousThread(
     procedure var CmdLine, Output: string; ExitCode: Integer; DidRecover: Boolean; begin DidRecover:= False; try CmdLine:= Format('"%s" ghost-recover "%s"', [ExePath,
@@ -4144,8 +4145,8 @@ begin
               BoolToStr(DidRecover, True)])); except on E: Exception do DebugLog('GhostRecover: EXC ' + E.Message); end; if DidRecover
       or AInteractive then QueueOwned(procedure var MS: IOTAMessageServices; begin if DidRecover and Supports(BorlandIDEServices, IOTAMessageServices,
             MS) then MS.AddTitleMessage('drag-lint: recovered file(s) left by an ' + 'interrupted buffer-compile -- originals restored; crash-time '
-      + 'content kept in the project _D-RAG folder.'); if AInteractive then begin if DidRecover then ShowMessage('drag-lint: recovered file(s) from an interrupted '
-      + 'buffer-compile.'#13#10 + '(Originals restored; crash-time content saved in _D-RAG.)') else ShowMessage('drag-lint: nothing to recover.'); end; end); end
+      + 'content kept in the project _D-RAG folder.'); if AInteractive then begin if DidRecover then IdeShowMessage('drag-lint: recovered file(s) from an interrupted '
+      + 'buffer-compile.'#13#10 + '(Originals restored; crash-time content saved in _D-RAG.)') else IdeShowMessage('drag-lint: nothing to recover.'); end; end); end
   ).Start;
 end;
 
@@ -4208,7 +4209,7 @@ begin
 
       if ExitCode = 2 then
       begin
-        ShowMessage('drag-lint: failed to spawn import-log.'#13#10 + 'Ensure drag-lint.exe is on PATH or next to the BPL.');
+        IdeShowMessage('drag-lint: failed to spawn import-log.'#13#10 + 'Ensure drag-lint.exe is on PATH or next to the BPL.');
         Exit;
       end;
 
@@ -4233,7 +4234,7 @@ begin
       // Trigger LSP refresh for affected files.
       if DbPath <> '' then BroadcastDidSaveForAffectedFiles(Output);
 
-      ShowMessage(Format(
+      IdeShowMessage(Format(
           'drag-lint Import Build Log complete.'#13#10 + 'Imported: %d error(s), %d warning(s), %d hint(s).'#13#10 + 'Check the Messages pane for details.',
           [ErrCount, WarnCount, HintCount]));
     end, IMPORT_LOG_STALL_MS);
@@ -4253,7 +4254,7 @@ begin
   if Supports(BorlandIDEServices, IOTAEnvironmentOptions140, EnvOptions) then
     EnvOptions.EditOptions('', 'drag-lint.General')
   else
-    ShowMessage('drag-lint settings are under Tools > Options > Third Party > drag-lint.');
+    IdeShowMessage('drag-lint settings are under Tools > Options > Third Party > drag-lint.');
 end;
 
 { v0.30: show structure form }
@@ -4278,19 +4279,19 @@ var
 begin
   if not Supports(BorlandIDEServices, IOTAEditorServices, ESS) then
   begin
-    ShowMessage('drag-lint: no editor services available');
+    IdeShowMessage('drag-lint: no editor services available');
     Exit;
   end;
   EditView:= ESS.TopView;
   if EditView = nil then
   begin
-    ShowMessage('drag-lint: no active editor view');
+    IdeShowMessage('drag-lint: no active editor view');
     Exit;
   end;
   FilePath:= EditView.Buffer.FileName;
   if FilePath = '' then
   begin
-    ShowMessage('drag-lint: active buffer has no file name');
+    IdeShowMessage('drag-lint: active buffer has no file name');
     Exit;
   end;
 
@@ -4308,7 +4309,7 @@ begin
 
       if ExitCode = 2 then
       begin
-        ShowMessage('drag-lint: failed to spawn check-ast.'#13#10 + 'Ensure drag-lint.exe is on PATH or next to the BPL.');
+        IdeShowMessage('drag-lint: failed to spawn check-ast.'#13#10 + 'Ensure drag-lint.exe is on PATH or next to the BPL.');
         Exit;
       end;
 
@@ -4327,7 +4328,7 @@ begin
         end;
       end;
 
-      ShowMessage(Format('drag-lint AST Checks:'#13#10'%s', [Trim(Output)]));
+      IdeShowMessage(Format('drag-lint AST Checks:'#13#10'%s', [Trim(Output)]));
     end, AST_CHECK_STALL_MS);
 end; // procedure
 
@@ -4446,7 +4447,7 @@ begin
   SymName:= IdentifierAtCursor;
   if (SymName = '') or ((GetKeyState(VK_SHIFT) and $8000) <> 0) then
   begin
-    SymName:= InputBox( 'drag-lint Find Usages', 'Symbol name (Shift+menu forces this prompt; otherwise auto-picked from cursor):', SymName);
+    SymName:= IdeInputBox( 'drag-lint Find Usages', 'Symbol name (Shift+menu forces this prompt; otherwise auto-picked from cursor):', SymName);
   end;
   if Trim(SymName) = '' then Exit;
 
@@ -4475,7 +4476,7 @@ begin
   begin
     LMenu:= (BorlandIDEServices as INTAServices).MainMenu;
     if (LMenu = nil) or (not RunMenuPath(LMenu.Items, pCommand.Path)) then
-      ShowMessage('"' + pCommand.Caption + '" is not in this build.');
+      IdeShowMessage('"' + pCommand.Caption + '" is not in this build.');
     Exit;
   end;
   LExe:= DLExe64;
@@ -4483,7 +4484,7 @@ begin
   if FileExists(LConsole) then
     ShellExecute(0, 'open', PChar(LConsole), PChar('--engine "' + LExe + '"'), nil, SW_SHOWNORMAL)  // dl:ok unsafe-shellexecute@e900 -- parameters are the engine path from DLExe64 (the plugin's own config / IDE install path) and a console beside it; no user-typed text reaches the command line
   else
-    ShowMessage('dl-console.exe not found beside the engine (' + LConsole + ').');
+    IdeShowMessage('dl-console.exe not found beside the engine (' + LConsole + ').');
 end;
 
 procedure InvokeFindCommand(Sender: TObject);
@@ -4499,7 +4500,7 @@ begin
   LCmds:= LoadCatalog(LCatalog);
   if Length(LCmds) = 0 then
   begin
-    ShowMessage('Find Command: no command catalogue at ' + LCatalog);
+    IdeShowMessage('Find Command: no command catalogue at ' + LCatalog);
     Exit;
   end;
   LRunner:= TFindCommandRunner.Create;
@@ -4618,7 +4619,7 @@ begin
   if (FoundVer <> '') and (FoundVer <> EXPECTED_FORMS_CSV_ALGO) then
   begin
     DLT('menu', Format('forms-csv: STALE EXE? csv algo=v%s expected=v%s', [FoundVer, EXPECTED_FORMS_CSV_ALGO]));
-    ShowMessage(Format('drag-lint: the forms CSV was produced by a drag-lint.exe whose format (v%s) differs from this plugin''s expected v%s. The deployed exe may be stale.', [FoundVer, EXPECTED_FORMS_CSV_ALGO]));
+    IdeShowMessage(Format('drag-lint: the forms CSV was produced by a drag-lint.exe whose format (v%s) differs from this plugin''s expected v%s. The deployed exe may be stale.', [FoundVer, EXPECTED_FORMS_CSV_ALGO]));
   end;
 end; // procedure
 
@@ -4642,7 +4643,7 @@ begin
   ProjDb  := ResolvePrimaryIndexDb;
   if (ProjFile = '') or (ProjDb = '') then
   begin
-    ShowMessage('drag-lint: no active project or index found.');
+    IdeShowMessage('drag-lint: no active project or index found.');
     Exit;
   end;
 
@@ -4693,7 +4694,7 @@ begin
     begin
       if AExit <> 0 then
       begin
-        ShowMessage('drag-lint: forms-csv failed. See plugin log.');
+        IdeShowMessage('drag-lint: forms-csv failed. See plugin log.');
         Exit;
       end;
       WarnIfStaleFormsCsv(OutPath);
@@ -4879,7 +4880,7 @@ begin
   BufText:= ReadActiveBufferText(FilePath);
   if BufText = '' then
   begin
-    ShowMessage(PluginBuildTag + #13#10#13#10 + 'drag-lint: no active editor buffer to lint.');
+    IdeShowMessage(PluginBuildTag + #13#10#13#10 + 'drag-lint: no active editor buffer to lint.');
     Exit;
   end;
 
@@ -4898,7 +4899,7 @@ begin
   except
     on E: Exception do
     begin
-      ShowMessage('drag-lint: could not write buffer snapshot: ' + E.Message);
+      IdeShowMessage('drag-lint: could not write buffer snapshot: ' + E.Message);
       Exit;
     end;
   end;
@@ -4962,7 +4963,7 @@ begin
   end;
   if (FilePath = '') or not FileExists(FilePath) then
   begin
-    ShowMessage('drag-lint: no active SAVED file to lint. Save the file (Ctrl+S) first.');
+    IdeShowMessage('drag-lint: no active SAVED file to lint. Save the file (Ctrl+S) first.');
     Exit;
   end;
 
@@ -5097,12 +5098,12 @@ begin
         if (ES <> nil) and (ES.TopView <> nil) then
         try ES.TopView.Paint; except on E: Exception do DLT('diag', 'repaint failed: ' + E.Message); end;
 
-        if Count = 0 then ShowMessage(Format('drag-lint: no diagnostics for %s.', [ExtractFileName(FilePath)]))
+        if Count = 0 then IdeShowMessage(Format('drag-lint: no diagnostics for %s.', [ExtractFileName(FilePath)]))
         else
         begin
           ClipText:= Format('drag-lint diagnostics for %s (%d):'#13#10'%s', [ExtractFileName(FilePath), Count, SB.ToString]);
           Vcl.Clipbrd.Clipboard.AsText:= ClipText;
-          ShowMessage(Format( 'drag-lint: %d diagnostic(s) copied to the clipboard and shown in the gutter.', [Count]));
+          IdeShowMessage(Format( 'drag-lint: %d diagnostic(s) copied to the clipboard and shown in the gutter.', [Count]));
         end;
       finally
         SB.Free;
@@ -5120,7 +5121,7 @@ begin
   LogPath:= GetPluginLogPath;
   if not FileExists(LogPath) then
   begin
-    ShowMessage(PluginBuildTag + #13#10#13#10 + 'No log yet at:'#13#10 + LogPath + #13#10#13#10 + 'The log is created on first plugin LSP invocation.');
+    IdeShowMessage(PluginBuildTag + #13#10#13#10 + 'No log yet at:'#13#10 + LogPath + #13#10#13#10 + 'The log is created on first plugin LSP invocation.');
     Exit;
   end;
   ShellExecute(0, 'open', PChar(LogPath), nil, nil, SW_SHOWNORMAL);
@@ -5260,12 +5261,12 @@ end;
 function DLAskQNameFrom(const ADefault: string; out AQ: string): Boolean;
 begin
   AQ:= ADefault;
-  Result:= InputQuery('drag-lint', 'Qualified name (Unit.Type.Member):', AQ) and (Trim(AQ) <> '');
+  Result:= IdeInputQuery('drag-lint', 'Qualified name (Unit.Type.Member):', AQ) and (Trim(AQ) <> '');
   { v0.46 review (security/robustness): a double-quote would break the
     "%s"-quoted engine argument. Reject it rather than mis-parse the command. }
   if Result and (Pos('"', AQ) > 0) then
   begin
-    ShowMessage('drag-lint: the name must not contain a double-quote (").');
+    IdeShowMessage('drag-lint: the name must not contain a double-quote (").');
     Result:= False;
   end;
 end;
@@ -5412,7 +5413,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no active project index (DB) found.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no active project index (DB) found.'); Exit; end;
   DLRunReport(Format('cycles --db "%s" --plan --edges --causes --format text', [Db]), 'drag-lint-circular-uses.txt');
 end;
 
@@ -5429,7 +5430,7 @@ begin
   Proj:= GetActiveProjectFile;
   if (Db = '') or (Proj = '') then
   begin
-    ShowMessage('drag-lint: no project/index found.');
+    IdeShowMessage('drag-lint: no project/index found.');
     Exit;
   end;
   DLRunReport(CycleFixMenuArgs(Proj, Db, GetActivePlatformForLibrary), 'drag-lint-circular-uses-fix.txt', CYCLE_FIX_TIMEOUT_MS);
@@ -5439,10 +5440,10 @@ procedure InvokeUsesAudit(Sender: TObject);
 var
   Pas, Db: string; MS: IOTAModuleServices;
 begin
-  if not DLActivePas(Pas) then begin ShowMessage('drag-lint: open a .pas unit first.'); Exit; end;
+  if not DLActivePas(Pas) then begin IdeShowMessage('drag-lint: open a .pas unit first.'); Exit; end;
   if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll;
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index (DB).'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index (DB).'); Exit; end;
   DLRunReport(Format('uses-audit "%s" --db "%s" --format text', [Pas, Db]), 'drag-lint-uses-audit.txt');
 end;
 
@@ -5450,10 +5451,10 @@ procedure InvokeUsesFix(Sender: TObject);
 var
   Pas, Db, Proj: string; MS: IOTAModuleServices;
 begin
-  if not DLActivePas(Pas) then begin ShowMessage('drag-lint: open a .pas unit first.'); Exit; end;
+  if not DLActivePas(Pas) then begin IdeShowMessage('drag-lint: open a .pas unit first.'); Exit; end;
   if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll;
   Db:= ResolvePrimaryIndexDb; Proj:= GetActiveProjectFile;
-  if (Db = '') or (Proj = '') then begin ShowMessage('drag-lint: no project/index found.'); Exit; end;
+  if (Db = '') or (Proj = '') then begin IdeShowMessage('drag-lint: no project/index found.'); Exit; end;
   { report-only preview (no --apply): compiler-verified moves + removals. }
   DLRunReport(Format('uses-fix "%s" --project "%s" --db "%s"', [Pas, Proj, Db]), 'drag-lint-uses-fix-preview.txt');
 end;
@@ -5476,7 +5477,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   DLRunReport(Format('deps-report --db "%s" --depth 3 --format text', [Db]), 'drag-lint-deps-report.txt');
 end;
 
@@ -5486,7 +5487,7 @@ var
 begin
   if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll;
   Proj:= GetActiveProjectFile;
-  if Proj = '' then begin ShowMessage('drag-lint: no active project.'); Exit; end;
+  if Proj = '' then begin IdeShowMessage('drag-lint: no active project.'); Exit; end;
   DLRunReport(Format('reconcile-project "%s"', [Proj]), 'drag-lint-reconcile.txt');
 end;
 
@@ -5496,7 +5497,7 @@ var
   OutCsv: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   OutCsv:= TPath.Combine(TPath.GetTempPath, 'drag-lint-uses-report.csv');
   DLRunReport(Format('uses-report --output "%s" --db "%s"', [OutCsv, Db]), 'drag-lint-uses-report-log.txt');
   DLOpenInEditor(OutCsv);
@@ -5508,7 +5509,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   if not DLAskQName(Q) then Exit;
   DLRunReport(Format('impact --qname "%s" --db "%s" --depth 3 --format text', [Q, Db]), 'drag-lint-impact.txt');
 end;
@@ -5552,7 +5553,7 @@ procedure InvokeReverseCallTree(Sender: TObject); forward;
   would make the dialog decoration. }
 procedure InvokeReverseCallTreeChoose(Sender: TObject);
 begin
-  case MessageDlg('Reverse call tree -- where should it go?' + sLineBreak + sLineBreak +
+  case IdeMessageDlg('Reverse call tree -- where should it go?' + sLineBreak + sLineBreak +
                   'Yes = IDE Messages window (clickable; double-click jumps to the call site)' + sLineBreak +
                   'No  = text report in an editor buffer',
                   mtConfirmation, [mbYes, mbNo, mbCancel], 0) of
@@ -5570,7 +5571,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   if not DLAskQName(Q) then Exit;
   DLRunReport(Format('reverse-calltree --qname "%s" --db "%s" --depth 3 --format text', [Q, Db]), 'drag-lint-reverse-calltree.txt');
 end;
@@ -5594,7 +5595,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   if not DLAskQName(Q) then Exit;
 
   var Cmd: string:= Format('"%s" reverse-calltree --qname "%s" --db "%s" --depth 3 --format json', [DLExe64, Q, Db]);
@@ -5775,10 +5776,10 @@ begin
       else if (AExit = SHOW_GRAPH_NO_GRAPHVIZ) and FileExists(TPath.Combine(Dir, 'graph.dot')) then
       begin
         DLOpenInEditor(TPath.Combine(Dir, 'graph.dot'));
-        ShowMessage('drag-lint: Graphviz (dot.exe) was not found, so the graph opened as DOT text.' + sLineBreak +
+        IdeShowMessage('drag-lint: Graphviz (dot.exe) was not found, so the graph opened as DOT text.' + sLineBreak +
           'Install Graphviz, or name dot.exe in the environment variable DRAGLINT_DOT or as "dot" in drag-lint''s settings.json.');
       end
-      else ShowMessage('drag-lint: Show as Graph failed (exit ' + IntToStr(AExit) + '):' + sLineBreak + AOut);
+      else IdeShowMessage('drag-lint: Show as Graph failed (exit ' + IntToStr(AExit) + '):' + sLineBreak + AOut);
     end);
 end;
 
@@ -5792,7 +5793,7 @@ begin
   Db:= ResolvePrimaryIndexDb;
   if Db = '' then
   begin
-    ShowMessage('drag-lint: no project index.');
+    IdeShowMessage('drag-lint: no project index.');
     Exit;
   end;
   DLShowAsGraph('Call Graph ' + AQName,
@@ -5817,11 +5818,11 @@ begin
   Db:= ResolvePrimaryIndexDb;
   if Db = '' then
   begin
-    ShowMessage('drag-lint: no project index.');
+    IdeShowMessage('drag-lint: no project index.');
     Exit;
   end;
   if not DLAskQName(Q) then Exit;
-  case MessageDlg('Call tree direction?' + sLineBreak + sLineBreak + 'Yes = callers (who calls it)' + sLineBreak +
+  case IdeMessageDlg('Call tree direction?' + sLineBreak + sLineBreak + 'Yes = callers (who calls it)' + sLineBreak +
                   'No  = callees (what it calls)', mtConfirmation, [mbYes, mbNo, mbCancel], 0) of
     mrYes: Dir:= 'callers';
     mrNo : Dir:= 'callees';
@@ -5840,7 +5841,7 @@ begin
   Db:= ResolvePrimaryIndexDb;
   if Db = '' then
   begin
-    ShowMessage('drag-lint: no project index.');
+    IdeShowMessage('drag-lint: no project index.');
     Exit;
   end;
   if not DLAskQName(Q) then Exit;
@@ -5855,7 +5856,7 @@ begin
   Db:= ResolvePrimaryIndexDb;
   if Db = '' then
   begin
-    ShowMessage('drag-lint: no active project index (DB) found.');
+    IdeShowMessage('drag-lint: no active project index (DB) found.');
     Exit;
   end;
   DLShowAsGraph('Circular Uses', Format('cycles --db "%s"', [Db]), Db, 'building cycle plan...');
@@ -5869,7 +5870,7 @@ begin
   Db:= ResolvePrimaryIndexDb;
   if Db = '' then
   begin
-    ShowMessage('drag-lint: no project index.');
+    IdeShowMessage('drag-lint: no project index.');
     Exit;
   end;
   DLShowAsGraph('Unit Graph', Format('graph --db "%s"', [Db]), Db);
@@ -5887,7 +5888,7 @@ const
 begin
   if ChartPanelAvailable then ShowChartBundle(APage, EXPLORER_TITLE, ctmNew, '')
   else if ShellExecute(0, 'open', PChar(APage), nil, nil, SW_SHOWNORMAL) <= SHELL_ERROR_MAX then
-    ShowMessage('drag-lint: the browser did not open. The page is ' + APage);
+    IdeShowMessage('drag-lint: the browser did not open. The page is ' + APage);
 end;
 
 /// <summary>Shows the page of ADb; the engine writes it first when the index or the engine is newer.</summary>
@@ -5906,9 +5907,9 @@ begin
   RunGraphStage(EXPLORER_TITLE + ' -- writing the page', Cmd, ADb,
     procedure(AExit: Integer; const AOut: string)
     begin
-      if AExit <> 0 then ShowMessage('drag-lint: no Project Explorer page was written.' + sLineBreak + ExplorerFailureMessage(AExit, AOut))
+      if AExit <> 0 then IdeShowMessage('drag-lint: no Project Explorer page was written.' + sLineBreak + ExplorerFailureMessage(AExit, AOut))
       else if MoveFileEx(PChar(Part), PChar(Page), MOVEFILE_REPLACE_EXISTING) then ShowExplorerPage(Page)
-      else ShowMessage('drag-lint: the page could not be written to ' + Page + sLineBreak + SysErrorMessage(GetLastError));
+      else IdeShowMessage('drag-lint: the page could not be written to ' + Page + sLineBreak + SysErrorMessage(GetLastError));
     end, 'drag-lint ' + EXPLORER_TITLE);
 end;
 
@@ -5916,7 +5917,7 @@ end;
 /// <returns>The button: mrYes after the run was queued, else mrNo or mrCancel.</returns>
 function OfferExplorerIndex(const AText, AProj, ADb: string; AButtons: TMsgDlgButtons): Integer;
 begin
-  Result:= MessageDlg('drag-lint: ' + AText, mtConfirmation, AButtons, 0);
+  Result:= IdeMessageDlg('drag-lint: ' + AText, mtConfirmation, AButtons, 0);
   if Result = mrYes then JobQueue.Enqueue(BuildProjectIndexJob(DLExe64, AProj, ADb, ''));
 end;
 
@@ -5932,18 +5933,18 @@ begin
   Proj:= GetActiveProjectFile;
   if Proj = '' then
   begin
-    ShowMessage('drag-lint: Project Explorer shows the active project. Open a project first.');
+    IdeShowMessage('drag-lint: Project Explorer shows the active project. Open a project first.');
     Exit;
   end;
   Db:= ResolvePrimaryIndexDb;
   if Db = '' then
   begin
-    ShowMessage('drag-lint: no index location was found for ' + Proj + '.');
+    IdeShowMessage('drag-lint: no index location was found for ' + Proj + '.');
     Exit;
   end;
   if not FileExists(DLExe64) then
   begin
-    ShowMessage('drag-lint: drag-lint.exe was not found.');
+    IdeShowMessage('drag-lint: drag-lint.exe was not found.');
     Exit;
   end;
   if not FileExists(Db) then
@@ -5979,7 +5980,7 @@ const
 begin
   if ChartPanelAvailable then ShowChartBundle(APage, ATitle, ctmNew, '')
   else if ShellExecute(0, 'open', PChar(APage), nil, nil, SW_SHOWNORMAL) <= SHELL_ERROR_MAX then
-    ShowMessage('drag-lint: the browser did not open. The page is ' + APage);
+    IdeShowMessage('drag-lint: the browser did not open. The page is ' + APage);
 end;
 
 /// <summary>Checks project, index and engine for the 2.2 graph items.</summary>
@@ -5990,18 +5991,18 @@ begin
   AProj:= GetActiveProjectFile;
   if AProj = '' then
   begin
-    ShowMessage('drag-lint: ' + AItem + ' shows the active project. Open a project first.');
+    IdeShowMessage('drag-lint: ' + AItem + ' shows the active project. Open a project first.');
     Exit;
   end;
   ADb:= ResolvePrimaryIndexDb;
   if ADb = '' then
   begin
-    ShowMessage('drag-lint: no index location was found for ' + AProj + '.');
+    IdeShowMessage('drag-lint: no index location was found for ' + AProj + '.');
     Exit;
   end;
   if not FileExists(DLExe64) then
   begin
-    ShowMessage('drag-lint: drag-lint.exe was not found.');
+    IdeShowMessage('drag-lint: drag-lint.exe was not found.');
     Exit;
   end;
   if not FileExists(ADb) then
@@ -6033,9 +6034,9 @@ begin
   RunGraphStage(INTERACTIVE_GRAPH_TITLE + ' -- writing the page', Cmd, Db,
     procedure(AExit: Integer; const AOut: string)
     begin
-      if AExit <> 0 then ShowMessage('drag-lint: no Interactive Graph page was written.' + sLineBreak + GraphFailureMessage('graph', AExit, AOut))
+      if AExit <> 0 then IdeShowMessage('drag-lint: no Interactive Graph page was written.' + sLineBreak + GraphFailureMessage('graph', AExit, AOut))
       else if MoveFileEx(PChar(Part), PChar(Page), MOVEFILE_REPLACE_EXISTING) then ShowGraphPage(Page, INTERACTIVE_GRAPH_TITLE)
-      else ShowMessage('drag-lint: the page could not be written to ' + Page + sLineBreak + SysErrorMessage(GetLastError));
+      else IdeShowMessage('drag-lint: the page could not be written to ' + Page + sLineBreak + SysErrorMessage(GetLastError));
     end, 'drag-lint ' + INTERACTIVE_GRAPH_TITLE);
 end;
 
@@ -6053,7 +6054,7 @@ begin
     begin
       if AExit <> 0 then
       begin
-        ShowMessage('drag-lint: no Communities page was written.' + sLineBreak + GraphFailureMessage('communities', AExit, AOut));
+        IdeShowMessage('drag-lint: no Communities page was written.' + sLineBreak + GraphFailureMessage('communities', AExit, AOut));
         Exit;
       end;
       var Page: string:= CommunitiesPagePath(Db);
@@ -6062,7 +6063,7 @@ begin
       except
         on E: Exception do
         begin
-          ShowMessage('drag-lint: the page could not be written to ' + Page + sLineBreak + E.Message);
+          IdeShowMessage('drag-lint: the page could not be written to ' + Page + sLineBreak + E.Message);
           Exit;
         end;
       end;
@@ -6110,7 +6111,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   if not DLAskQName(Q) then Exit;
   ShowButterflyForQName(Q, Db);
 end;
@@ -6290,13 +6291,13 @@ var
   Cmd     : string            ;
   MS      : IOTAModuleServices;
 begin
-  if not DLActivePas(Pas) then begin ShowMessage('drag-lint: open a .pas unit first.'); Exit; end;
+  if not DLActivePas(Pas) then begin IdeShowMessage('drag-lint: open a .pas unit first.'); Exit; end;
   if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll;
   Proj := GetActiveProjectFile;
   LibDb:= DLLibraryDb;
   if not FileExists(LibDb) then
   begin
-    ShowMessage('drag-lint: library index not found beside the plugin '#13#10 + '(needed to resolve which unit defines a symbol).');
+    IdeShowMessage('drag-lint: library index not found beside the plugin '#13#10 + '(needed to resolve which unit defines a symbol).');
     Exit;
   end;
 
@@ -6344,27 +6345,27 @@ begin
         DLT('uses', Format('suggest-missing: %d unit(s) [%s]', [Units.Count, Units.CommaText]));
         if (Units.Count = 0) and (Stopped <> '') then
         begin
-          ShowMessage('drag-lint: missing units not searched to the end.'#13#10#13#10 + Stopped);
+          IdeShowMessage('drag-lint: missing units not searched to the end.'#13#10#13#10 + Stopped);
           Exit;
         end;
         if Units.Count = 0 then
         begin
-          ShowMessage('drag-lint: no missing units to add.'#13#10 + '(No undeclared-identifier errors, or the symbols could not be resolved '#13#10 +
+          IdeShowMessage('drag-lint: no missing units to add.'#13#10 + '(No undeclared-identifier errors, or the symbols could not be resolved '#13#10 +
             'from the library index. Tip: build the project first so dependencies '#13#10 + 'resolve from DCUs.)');
           Exit;
         end;
 
         MsgList:= Units.CommaText;
-        if MessageDlg(
+        if IdeMessageDlg(
           Format('drag-lint resolved %d missing unit(s):'#13#10#13#10'%s'#13#10#13#10 + 'Add them to the IMPLEMENTATION uses clause?', [Units.Count, MsgList]), mtConfirmation,
           [mbYes, mbNo], 0) <> mrYes then Exit;
 
         if DLAddUnitsToImplUses(Units.ToStringArray, Combined) then
         begin
           DLT('uses', 'inserted: ' + Combined);
-          ShowMessage('drag-lint: added to the implementation uses clause:'#13#10 + Combined);
+          IdeShowMessage('drag-lint: added to the implementation uses clause:'#13#10 + Combined);
         end
-        else ShowMessage('drag-lint: could not locate the implementation uses clause.'#13#10 + 'Add manually: ' + MsgList);
+        else IdeShowMessage('drag-lint: could not locate the implementation uses clause.'#13#10 + 'Add manually: ' + MsgList);
       finally
         Units.Free;
       end; // try
@@ -6484,7 +6485,7 @@ begin
         V.Free;
       end; // try
       { "put the caret on the line" would mislead: the compile never got to this unit's lines }
-      if (Found = '') and (Stopped <> '') then ShowMessage('drag-lint: no suggestion for the line at the cursor.'#13#10#13#10 + Stopped)
+      if (Found = '') and (Stopped <> '') then IdeShowMessage('drag-lint: no suggestion for the line at the cursor.'#13#10#13#10 + Stopped)
       else Next(Found);
     end);
 end; // procedure
@@ -6499,8 +6500,8 @@ begin
   { unit-missing-from-uses: the engine already chose the clause (and checked the cycle) }
   if DLCursorMissingUses(U, Sec) then
   begin
-    if DLAddUnitToUsesSection(U, Sec, Ins) then ShowMessage('drag-lint: added unit to the ' + TUsesText.SectionWord(Sec) + ' uses clause: ' + Ins)
-    else ShowMessage('drag-lint: ' + U + ' is already listed, or no ' + TUsesText.SectionWord(Sec) + ' section was found. Add manually: ' + U);
+    if DLAddUnitToUsesSection(U, Sec, Ins) then IdeShowMessage('drag-lint: added unit to the ' + TUsesText.SectionWord(Sec) + ' uses clause: ' + Ins)
+    else IdeShowMessage('drag-lint: ' + U + ' is already listed, or no ' + TUsesText.SectionWord(Sec) + ' section was found. Add manually: ' + U);
     Exit;
   end;
   DLCursorUndeclaredUnitThen(
@@ -6510,12 +6511,12 @@ begin
     begin
       if AUnit = '' then
       begin
-        ShowMessage('drag-lint: no missing-unit suggestion for the line at the cursor.'#13#10 +
+        IdeShowMessage('drag-lint: no missing-unit suggestion for the line at the cursor.'#13#10 +
           '(Put the caret on the line with the undeclared identifier; build the project first so deps resolve.)');
         Exit;
       end;
-      if DLAddUnitsToImplUses([AUnit], Added) then ShowMessage('drag-lint: added unit to the implementation uses clause: ' + Added)
-      else ShowMessage('drag-lint: could not locate the implementation uses clause. Add manually: ' + AUnit);
+      if DLAddUnitsToImplUses([AUnit], Added) then IdeShowMessage('drag-lint: added unit to the implementation uses clause: ' + Added)
+      else IdeShowMessage('drag-lint: could not locate the implementation uses clause. Add manually: ' + AUnit);
     end);
 end;
 
@@ -6555,7 +6556,7 @@ var
 begin
   if not Supports(BorlandIDEServices, IOTAEditorServices, ESS) then Exit;
   EV:= ESS.TopView;
-  if (EV = nil) or (EV.Buffer = nil) then begin ShowMessage('drag-lint: no active editor view.'); Exit; end;
+  if (EV = nil) or (EV.Buffer = nil) then begin IdeShowMessage('drag-lint: no active editor view.'); Exit; end;
   FileName := EV.Buffer.FileName;
   CaretRow0:= EV.Position.Row - 1; { cache is 0-based }
   if CaretRow0 < 0 then CaretRow0:= 0;
@@ -6570,13 +6571,13 @@ begin
 
   if U = '' then
   begin
-    ShowMessage('drag-lint: no H2443 inline-hint on the line at the cursor.'#13#10 +
+    IdeShowMessage('drag-lint: no H2443 inline-hint on the line at the cursor.'#13#10 +
       '(Put the caret on the flagged line; compile the unit first so the H2443 hint is cached.)');
     Exit;
   end;
   DLT('uses', 'quickfix-H2443: ' + U);
-  if DLAddUnitsToImplUses([U], Ins) then ShowMessage('drag-lint: added inline-hint unit to the implementation uses clause: ' + Ins)
-  else ShowMessage('drag-lint: could not locate the implementation uses clause. Add manually: ' + U);
+  if DLAddUnitsToImplUses([U], Ins) then IdeShowMessage('drag-lint: added inline-hint unit to the implementation uses clause: ' + Ins)
+  else IdeShowMessage('drag-lint: could not locate the implementation uses clause. Add manually: ' + U);
 end;
 
 { Parse a single-field declaration line "  Name: TType;" into its parts. Returns
@@ -6641,19 +6642,19 @@ var
 begin
   if not Supports(BorlandIDEServices, IOTAEditorServices, ESS) then Exit;
   EV:= ESS.TopView;
-  if (EV = nil) or (EV.Buffer = nil) then begin ShowMessage('drag-lint: no active editor view.'); Exit; end;
+  if (EV = nil) or (EV.Buffer = nil) then begin IdeShowMessage('drag-lint: no active editor view.'); Exit; end;
   FileName:= EV.Buffer.FileName;
   Row0:= EV.Position.Row - 1;
   if Row0 < 0 then Row0:= 0;
 
   Src:= ReadActiveBufferText(FileName);
   Lines:= Src.Replace(#13, '').Split([#10]);
-  if (Row0 < 0) or (Row0 > High(Lines)) then begin ShowMessage('drag-lint: caret line out of range.'); Exit; end;
+  if (Row0 < 0) or (Row0 > High(Lines)) then begin IdeShowMessage('drag-lint: caret line out of range.'); Exit; end;
   RawLn:= Lines[Row0];
 
   if not DLParseSingleFieldLine(RawLn, Indent, Name, Typ) then
   begin
-    ShowMessage('drag-lint: the caret line is not a simple "Name: TType;" field.'#13#10 +
+    IdeShowMessage('drag-lint: the caret line is not a simple "Name: TType;" field.'#13#10 +
       '(Put the caret on the public field line. Multi-name lists and inline '#13#10 +
       'array/record types are not auto-converted.)');
     Exit;
@@ -6752,6 +6753,7 @@ begin
     BtnNo.Left    := Frm.ClientWidth  - 90 - 12;
     BtnNo.Anchors := [akRight, akBottom];
 
+    ThemeForm(Frm, TForm);
     if (Frm.ShowModal = mrOk) and (Lst.ItemIndex >= 0) then Result:= Lst.ItemIndex;
   finally
     Frm.Free;
@@ -6783,7 +6785,7 @@ var
 begin
   if not GetActiveEditorInfo(Uri, Line, Col) then
   begin
-    ShowMessage('drag-lint: no active editor view.');
+    IdeShowMessage('drag-lint: no active editor view.');
     Exit;
   end;
   Client:= EnsureLspClient;
@@ -6819,7 +6821,7 @@ begin
         else if (AReply is TJSONObject) and (AReply as TJSONObject).TryGetValue<TJSONValue>('result', ResVal) and (ResVal is TJSONArray) then Arr:= ResVal as TJSONArray;
         if (Arr = nil) or (Arr.Count = 0) then
         begin
-          ShowMessage('drag-lint: definition not found.');
+          IdeShowMessage('drag-lint: definition not found.');
           Exit;
         end;
 
@@ -6861,7 +6863,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   if not DLAskQName(Q) then Exit;
   DLRunReport(Format('surface --qname "%s" --db "%s" --format text', [Q, Db]), 'drag-lint-surface.txt');
 end;
@@ -6872,7 +6874,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   if not DLAskQName(Q) then Exit;
   DLRunReport(Format('slice --qname "%s" --db "%s" --format text', [Q, Db]), 'drag-lint-slice.txt');
 end;
@@ -6883,11 +6885,11 @@ var
 begin
   if not Supports(BorlandIDEServices, IOTAEditorServices, ESS) then Exit;
   EV:= ESS.TopView;
-  if (EV = nil) or (EV.Buffer = nil) then begin ShowMessage('drag-lint: no active editor.'); Exit; end;
+  if (EV = nil) or (EV.Buffer = nil) then begin IdeShowMessage('drag-lint: no active editor.'); Exit; end;
   Pas:= EV.Buffer.FileName;
   Row:= EV.Position.Row; ColN:= EV.Position.Column;
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   DLRunReport(TypeAtCmdTail(Pas, Row, ColN, Db, DLExistingLibraryDb, 'text'), 'drag-lint-typeat.txt');
 end;
 
@@ -6896,7 +6898,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   DLRunReport(Format('find-deadcode --db "%s"', [Db]), 'drag-lint-deadcode.txt');
 end;
 
@@ -6907,7 +6909,7 @@ var
 begin
   Proj:= GetActiveProjectFile;
   if Proj <> '' then Dir:= ExtractFilePath(Proj) else Dir:= '';
-  if Dir = '' then begin ShowMessage('drag-lint: no active project.'); Exit; end;
+  if Dir = '' then begin IdeShowMessage('drag-lint: no active project.'); Exit; end;
   DLRunReport(Format('todos "%s"', [ExcludeTrailingPathDelimiter(Dir)]), 'drag-lint-todos.txt');
 end;
 
@@ -6916,7 +6918,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   DLRunReport(Format('query hints --db "%s"', [Db]), 'drag-lint-hints.txt');
 end;
 
@@ -6926,7 +6928,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   if not DLAskQName(Q) then Exit;
   DLRunReport(Format('generate-docs --qname "%s" --format xmldoc --db "%s"', [Q, Db]), 'drag-lint-docstub.txt');
 end;
@@ -6950,7 +6952,7 @@ var
   MS: IOTAModuleServices;
 begin
   Proj:= GetActiveProjectFile;
-  if Proj = '' then begin ShowMessage('drag-lint: no active project.'); Exit; end;
+  if Proj = '' then begin IdeShowMessage('drag-lint: no active project.'); Exit; end;
   { ResolvePrimaryIndexDb, NOT GetActiveProjectDb -- same defect as
     InvokeReindexProject, and as Task 6's refresh-findings before it. This
     batch's THIRD step re-indexes precisely so hover/lint/LSP stay correct after
@@ -6958,7 +6960,7 @@ begin
     lands in a DB no consumer reads, leaving the LSP stale on exactly the files
     just rewritten -- the one outcome the third step exists to prevent. }
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll;
   ProjDir:= ExcludeTrailingPathDelimiter(ExtractFilePath(Proj));
   Plat   := GetActiveProjectPlatform; // Win32/Win64 -> correct conditional-define resolution
@@ -7006,7 +7008,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   if not DLAskQName(Q) then Exit;
   DLRunReport(Format('generate-test --qname "%s" --framework dunitx --db "%s"', [Q, Db]), 'drag-lint-teststub.txt');
 end;
@@ -7016,7 +7018,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   DLRunReport(Format('export enums --db "%s" --format delphi-const', [Db]), 'drag-lint-enums.txt');
 end;
 
@@ -7025,7 +7027,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   DLRunReport(Format('top --db "%s" --by fanin --limit 50', [Db]), 'drag-lint-top.txt');
 end;
 
@@ -7034,7 +7036,7 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   DLRunReport(Format('query find --no-docs --public --db "%s"', [Db]), 'drag-lint-undocumented.txt');
 end;
 
@@ -7044,7 +7046,7 @@ var
   Outp: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   Outp:= TPath.Combine(TPath.GetTempPath, 'drag-lint-graph.dot');
   DLRunReport(Format('graph --db "%s" --format dot --output "%s"', [Db, Outp]), 'drag-lint-graph-log.txt');
   DLOpenInEditor(Outp);
@@ -7057,7 +7059,7 @@ var
   Cmd   : string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin ShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
   Dir:= TPath.Combine(TPath.GetTempPath, 'drag-lint-obsidian');
   try TDirectory.CreateDirectory(Dir); except end;
   Cmd:= Format('"%s" export obsidian --db "%s" --output-dir "%s"', [DLExe64, Db, Dir]);
@@ -7067,7 +7069,7 @@ begin
     procedure(ExitCode: Integer; const Output: string)
     begin
       ShellExecute(0, 'open', PChar(Dir), nil, nil, SW_SHOWNORMAL);
-      ShowMessage('drag-lint: exported Obsidian notes to'#13#10 + Dir);
+      IdeShowMessage('drag-lint: exported Obsidian notes to'#13#10 + Dir);
     end, EXPORT_STALL_MS);
 end;
 
@@ -7206,7 +7208,7 @@ begin
   Code:= RunAndCaptureStdout(Cmd, Out_, 60000);
   if Code <> 0 then
   begin
-    ShowMessage('drag-lint could not register this project:'#13#10#13#10 + Trim(Out_));
+    IdeShowMessage('drag-lint could not register this project:'#13#10#13#10 + Trim(Out_));
     Exit;
   end;
   Result:= True;
@@ -7239,7 +7241,7 @@ begin
     So: exact match, and REFUSE on anything less than one unambiguous owner. A
     wrong DB under --rebuild destroys an index; refusing costs a click. }
   Proj:= GetActiveProjectFile;
-  if Proj = '' then begin ShowMessage('drag-lint: no active project.'); Exit; end;
+  if Proj = '' then begin IdeShowMessage('drag-lint: no active project.'); Exit; end;
 
   Db:= '';
   var Claimants: TArray<string>:= nil;
@@ -7249,7 +7251,7 @@ begin
       begin
         var Names: string:= '';
         for var C: string in Claimants do Names:= Names + #13#10 + '    ' + C;
-        ShowMessage(Format(
+        IdeShowMessage(Format(
           'drag-lint: %d index sections claim this project, so there is no single'#13#10 +
           'index to rebuild:'#13#10 + '%s'#13#10#13#10 +
           'Project: %s'#13#10#13#10 +
@@ -7271,7 +7273,7 @@ begin
           the dialog is no longer a dead end. Registering is offered, not done
           silently: it edits config the whole machine reads, so it stays an
           explicit yes. }
-        if MessageDlg(Format(
+        if IdeMessageDlg(Format(
              'drag-lint: no index section owns this project yet, so there is'#13#10 +
              'nothing to rebuild.'#13#10#13#10 +
              'Project: %s'#13#10 +
@@ -7290,7 +7292,7 @@ begin
           there is now exactly one unambiguous write target. }
         if ManifestDbForProject(Proj, Db, Claimants) <> pdmUnique then
         begin
-          ShowMessage('drag-lint: the project was registered, but no single index'#13#10 +
+          IdeShowMessage('drag-lint: the project was registered, but no single index'#13#10 +
                       'owns it yet. Nothing was rebuilt. Check drag-lint.json.');
           Exit;
         end;
@@ -7393,11 +7395,11 @@ const
 function DLAskText(const pPrompt, pDefault: string; out pValue: string): Boolean;
 begin
   pValue:= pDefault;
-  Result:= InputQuery('drag-lint', pPrompt, pValue) and (Trim(pValue) <> '');
+  Result:= IdeInputQuery('drag-lint', pPrompt, pValue) and (Trim(pValue) <> '');
   if Result then pValue:= Trim(pValue);
   if Result and (Pos('"', pValue) > 0) then
   begin
-    ShowMessage('drag-lint: the value must not contain a double-quote (").');
+    IdeShowMessage('drag-lint: the value must not contain a double-quote (").');
     Result:= False;
   end;
 end;
@@ -7411,7 +7413,7 @@ function DLAskApply(const pWhat: string; out pApply: Boolean): Boolean;
 begin
   pApply:= False;
   Result:= True;
-  case MessageDlg(pWhat + sLineBreak + sLineBreak +
+  case IdeMessageDlg(pWhat + sLineBreak + sLineBreak +
                   'Yes = apply now (the engine keeps backup copies)' + sLineBreak +
                   'No  = preview only (dry run, nothing is changed)',
                   mtConfirmation, [mbYes, mbNo, mbCancel], 0) of
@@ -7448,7 +7450,7 @@ function DLNeedDb(out pDb: string): Boolean;
 begin
   pDb:= ResolvePrimaryIndexDb;
   Result:= pDb <> '';
-  if not Result then ShowMessage('drag-lint: no project index.');
+  if not Result then IdeShowMessage('drag-lint: no project index.');
 end;
 
 { Runs a DB-mutating maintenance command through the job queue with the LSP
@@ -7509,7 +7511,7 @@ var
 begin
   if not DLNeedDb(Db) then Exit;
   if not DLAskQName(Q) then Exit;
-  case MessageDlg('Call tree direction?' + sLineBreak + sLineBreak +
+  case IdeMessageDlg('Call tree direction?' + sLineBreak + sLineBreak +
                   'Yes = callers (who calls it)' + sLineBreak +
                   'No  = callees (what it calls)',
                   mtConfirmation, [mbYes, mbNo, mbCancel], 0) of
@@ -7545,7 +7547,7 @@ var
 begin
   if not DLActivePas(Pas) then
   begin
-    ShowMessage('drag-lint: open a .pas unit first.');
+    IdeShowMessage('drag-lint: open a .pas unit first.');
     Exit;
   end;
   if not DLNeedDb(Db) then Exit;
@@ -7563,7 +7565,7 @@ end;
 procedure InvokeExtractMethodMenu(Sender: TObject);
 begin
   if Assigned(DLExtractMethodHandler) then DLExtractMethodHandler
-  else ShowMessage('drag-lint: Extract Method is not available (keystroke module not loaded).');
+  else IdeShowMessage('drag-lint: Extract Method is not available (keystroke module not loaded).');
 end;
 
 /// <summary>Lists the record/class helpers that target a type (helpers-of).</summary>
@@ -7594,7 +7596,7 @@ begin
   if Supports(BorlandIDEServices, IOTAEditorServices, ESS) then EV:= ESS.TopView;
   if (EV = nil) or (EV.Buffer = nil) then
   begin
-    ShowMessage('drag-lint: put the caret on the finding''s line in an editor first.');
+    IdeShowMessage('drag-lint: put the caret on the finding''s line in an editor first.');
     Exit;
   end;
   FileName:= EV.Buffer.FileName;
@@ -7680,7 +7682,7 @@ var
   Fil: TOpenDialog;
 begin
   Old:= '';
-  case MessageDlg('Compare a saved report with the current code.' + sLineBreak + sLineBreak +
+  case IdeMessageDlg('Compare a saved report with the current code.' + sLineBreak + sLineBreak +
                   'Yes = pick a report (.txt), forms CSV or chart (.dot) file' + sLineBreak +
                   'No  = pick a chart bundle folder',
                   mtConfirmation, [mbYes, mbNo, mbCancel], 0) of
@@ -7737,7 +7739,7 @@ begin
   pDir:= '';
   if Proj <> '' then pDir:= ExcludeTrailingPathDelimiter(ExtractFilePath(Proj));
   Result:= pDir <> '';
-  if not Result then ShowMessage('drag-lint: no active project.');
+  if not Result then IdeShowMessage('drag-lint: no active project.');
 end;
 
 /// <summary>Lists the project tags carried by the documentation facts under the
@@ -7773,7 +7775,7 @@ var
   Db: string;
 begin
   if not DLNeedDb(Db) then Exit;
-  if MessageDlg('Shrink ' + ExtractFileName(Db) + '?' + sLineBreak + sLineBreak +
+  if IdeMessageDlg('Shrink ' + ExtractFileName(Db) + '?' + sLineBreak + sLineBreak +
                 'This drops local-variable and parameter symbols and vacuums the file. ' +
                 'The call graph is unchanged; the next index run restores the rows.',
                 mtConfirmation, [mbOK, mbCancel], 0) <> mrOk then Exit;
@@ -7947,7 +7949,7 @@ var
   MS: IOTAModuleServices;
 begin
   Proj:= GetActiveProjectFile;
-  if Proj = '' then begin ShowMessage('drag-lint: no active project.'); Exit; end;
+  if Proj = '' then begin IdeShowMessage('drag-lint: no active project.'); Exit; end;
   { Resolve the index DB the manifest-aware way -- the index lives in the
     project's own <projdir>\_D-RAG\<projname>.sqlite (a Library or SQL
     manifest section instead resolves to a shared outDir, e.g.
@@ -7964,7 +7966,7 @@ begin
   if (Db = '') or not FileExists(Db) then Db:= GetActiveProjectDb;
   if (Db = '') or not FileExists(Db) then
   begin
-    ShowMessage('drag-lint: no index found for this project. ' +
+    IdeShowMessage('drag-lint: no index found for this project. ' +
       'Run drag-lint > Index && Maintenance > Rebuild Index for This Project first.');
     Exit;
   end;
@@ -8008,7 +8010,7 @@ begin
       MsgSvc : IOTAMessageServices;
       Summary: string;
     begin
-      if AExit = 2 then begin ShowMessage('drag-lint: lint-all failed (no index?). See plugin log.'); Exit; end;
+      if AExit = 2 then begin IdeShowMessage('drag-lint: lint-all failed (no index?). See plugin log.'); Exit; end;
       if FileExists(OutPath) then
       begin
         PostLintReportToMessages(OutPath, Proj); { post each finding as a clickable Messages entry }
@@ -8487,8 +8489,8 @@ begin
     procedure(U: string)
       var Ins: string;
       begin
-        if DLAddUnitsToImplUses([U], Ins) then ShowMessage('drag-lint: added unit to the implementation uses clause: ' + Ins)
-        else ShowMessage('drag-lint: could not add ' + U + '. Open the .pas and place the caret in it, then retry.');
+        if DLAddUnitsToImplUses([U], Ins) then IdeShowMessage('drag-lint: added unit to the implementation uses clause: ' + Ins)
+        else IdeShowMessage('drag-lint: could not add ' + U + '. Open the .pas and place the caret in it, then retry.');
       end;
 
       { v8: clicking a definition row in the hover popup navigates to the def's .pas.
@@ -8503,7 +8505,7 @@ begin
             procedure(AFile: string)
             begin
               if AFile <> '' then DLNavigateToSource(AFile, ALine)
-              else ShowMessage('drag-lint: could not locate ' + AQName + ' in the project or library index; open it manually.');
+              else IdeShowMessage('drag-lint: could not locate ' + AQName + ' in the project or library index; open it manually.');
             end);
         end;
 

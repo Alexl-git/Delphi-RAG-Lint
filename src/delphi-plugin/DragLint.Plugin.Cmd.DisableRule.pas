@@ -29,7 +29,8 @@ uses
   DragLint.Plugin.ModuleReload,
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.ProcRun,
-  DRagLint.Core.ThreadJoin;
+  DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'disable-rule';
@@ -136,16 +137,16 @@ begin
   end;
   if Problem <> '' then
   begin
-    ShowMessage('drag-lint: ' + Problem);
+    IdeShowMessage('drag-lint: ' + Problem);
     Exit;
   end;
   Scope:= AskScope(Rule, Line0 + 1, FileName);
   if Scope = '' then Exit;
   Reason:= '';
-  if not InputQuery('drag-lint: Disable ' + Rule, 'One-line reason (stored with the entry and today''s date):', Reason) then Exit;
+  if not IdeInputQuery('drag-lint: Disable ' + Rule, 'One-line reason (stored with the entry and today''s date):', Reason) then Exit;
   if Trim(Reason) = '' then
   begin
-    ShowMessage('drag-lint: a reason is required; nothing was changed.');
+    IdeShowMessage('drag-lint: a reason is required; nothing was changed.');
     Exit;
   end;
   if Scope = 'line' then
@@ -173,7 +174,7 @@ begin
         procedure
         begin
           ReloadAfterRun(Before);
-          ShowMessage(Copy(Output, 1, OUTPUT_SHOW_MAX));
+          IdeShowMessage(Copy(Output, 1, OUTPUT_SHOW_MAX));
         end);
     end).Start;
 end;

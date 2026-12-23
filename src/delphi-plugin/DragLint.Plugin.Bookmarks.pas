@@ -96,6 +96,7 @@ uses
   , DragLint.Plugin.CliAsync
   , DragLint.Plugin.ExeResolver // dl:unit DragLint.Plugin.ExeResolver accepted -- ENGINE_NOT_FOUND_MSG is the text RequireEngine's refusal is reported with; it travels with the resolver
   , DragLint.Plugin.Telemetry
+  , DragLint.Plugin.ThemeHook
   ;
 
 const
@@ -140,13 +141,13 @@ begin
   Module:= CurrentModule;
   if Module <> nil then pPas:= ChangeFileExt(Module.FileName, PAS_EXT);
   Result:= (pPas <> '') and FileExists(pPas);
-  if not Result then ShowMessage('drag-lint: open a unit (.pas) first.');
+  if not Result then IdeShowMessage('drag-lint: open a unit (.pas) first.');
 end;
 
 function Engine(out pExe: string): Boolean;
 begin
   Result:= RequireEngine(pExe);
-  if not Result then ShowMessage('drag-lint: ' + ENGINE_NOT_FOUND_MSG);
+  if not Result then IdeShowMessage('drag-lint: ' + ENGINE_NOT_FOUND_MSG);
 end;
 
 { The engine rewrites files on disk; a buffer with edits of its own would then be stale. }
@@ -157,7 +158,7 @@ begin
   Module:= FindModuleOf(pPath);
   Result:= (Module <> nil) and ModuleIsDirty(Module);
   if Result then
-    ShowMessage(ExtractFileName(pPath) + ' has unsaved changes -- save it first.');
+    IdeShowMessage(ExtractFileName(pPath) + ' has unsaved changes -- save it first.');
 end;
 
 procedure Jump(const pRow: TBookmarkRow);
@@ -180,10 +181,10 @@ begin
     begin
       DLT(LOG_TOPIC, Format('list exit=%d', [AExitCode]));
       if (AExitCode = EXIT_NONE) or (ParseBookmarkRows(AOutput, Rows) and (Length(Rows) = 0)) then
-        ShowMessage(if pCode = '' then 'drag-lint: no // dl:bk bookmark in ' + ExtractFileName(Pas) + '.'
+        IdeShowMessage(if pCode = '' then 'drag-lint: no // dl:bk bookmark in ' + ExtractFileName(Pas) + '.'
                     else 'drag-lint: no bookmark ' + pCode + ' in ' + ExtractFileName(Pas) + '.')
       else if (AExitCode <> EXIT_OK) or (Length(Rows) = 0) then
-        ShowMessage('drag-lint: bookmarks failed (exit ' + IntToStr(AExitCode) + '):' + sLineBreak + Trim(AOutput))
+        IdeShowMessage('drag-lint: bookmarks failed (exit ' + IntToStr(AExitCode) + '):' + sLineBreak + Trim(AOutput))
       else
         pThen(Rows);
     end);
@@ -208,7 +209,7 @@ var
   Code: string;
 begin
   Code:= '';
-  if not InputQuery(CAPTION, 'Bookmark number (3) or CODE (A7K3QX):', Code) then Exit;
+  if not IdeInputQuery(CAPTION, 'Bookmark number (3) or CODE (A7K3QX):', Code) then Exit;
   Code:= Trim(Code);
   if Code = '' then Exit;
   ListThen(Code,
@@ -241,15 +242,15 @@ begin
       DLT(LOG_TOPIC, Format('strip dry run exit=%d', [AExitCode]));
       if AExitCode = EXIT_NONE then
       begin
-        ShowMessage('drag-lint: no // dl:bk bookmark in ' + ExtractFileName(Pas) + ' -- nothing to strip.');
+        IdeShowMessage('drag-lint: no // dl:bk bookmark in ' + ExtractFileName(Pas) + ' -- nothing to strip.');
         Exit;
       end;
       if (AExitCode <> EXIT_OK) or not ParseBookmarkVerbCounts(AOutput, C) then
       begin
-        ShowMessage('drag-lint: bookmarks-strip failed (exit ' + IntToStr(AExitCode) + '):' + sLineBreak + Trim(AOutput));
+        IdeShowMessage('drag-lint: bookmarks-strip failed (exit ' + IntToStr(AExitCode) + '):' + sLineBreak + Trim(AOutput));
         Exit;
       end;
-      if MessageDlg(Format('Strip %d bookmark(s) from %s?'#13#10#13#10'They are saved to %s; ' +
+      if IdeMessageDlg(Format('Strip %d bookmark(s) from %s?'#13#10#13#10'They are saved to %s; ' +
                            'drag-lint > Bookmarks > Restore puts them back.', [C.Count, ExtractFileName(Pas), Side]),
                     mtConfirmation, [mbYes, mbCancel], 0) <> mrYes then Exit;
       { The user may have typed into the unit while the dialog was up. }
@@ -264,9 +265,9 @@ begin
           DLT(LOG_TOPIC, Format('strip apply exit=%d', [AExit2]));
           ReloadAfterRun(Before);
           if (AExit2 = EXIT_OK) and ParseBookmarkVerbCounts(AOut2, C2) then
-            ShowMessage(Format('drag-lint: stripped %d bookmark(s) from %s.', [C2.Count, ExtractFileName(Pas)]))
+            IdeShowMessage(Format('drag-lint: stripped %d bookmark(s) from %s.', [C2.Count, ExtractFileName(Pas)]))
           else
-            ShowMessage('drag-lint: bookmarks-strip --apply failed (exit ' + IntToStr(AExit2) + '):' + sLineBreak + Trim(AOut2));
+            IdeShowMessage('drag-lint: bookmarks-strip --apply failed (exit ' + IntToStr(AExit2) + '):' + sLineBreak + Trim(AOut2));
         end);
     end);
 end;
@@ -297,17 +298,17 @@ begin
       DLT(LOG_TOPIC, Format('restore dry run exit=%d', [AExitCode]));
       if ((AExitCode <> EXIT_OK) and (AExitCode <> EXIT_UNPLACED)) or not ParseBookmarkVerbCounts(AOutput, C) then
       begin
-        ShowMessage('drag-lint: bookmarks-restore failed (exit ' + IntToStr(AExitCode) + '):' + sLineBreak + Trim(AOutput));
+        IdeShowMessage('drag-lint: bookmarks-restore failed (exit ' + IntToStr(AExitCode) + '):' + sLineBreak + Trim(AOutput));
         Exit;
       end;
       for var F in C.Files do
         if RefusedForUnsaved(F) then Exit;
       if C.Restored = 0 then
       begin
-        ShowMessage(Format('drag-lint: nothing to restore -- %d already in place, %d cannot be placed.', [C.Already, C.Unplaced]));
+        IdeShowMessage(Format('drag-lint: nothing to restore -- %d already in place, %d cannot be placed.', [C.Already, C.Unplaced]));
         Exit;
       end;
-      if MessageDlg(Format('Restore %d bookmark(s)?%s', [C.Restored,
+      if IdeMessageDlg(Format('Restore %d bookmark(s)?%s', [C.Restored,
                       if C.Unplaced > 0 then Format(#13#10#13#10'%d cannot be placed (their lines changed); ' +
                                                    'every file holding one is left untouched.', [C.Unplaced]) else '']),
                     mtConfirmation, [mbYes, mbCancel], 0) <> mrYes then Exit;
@@ -323,10 +324,10 @@ begin
           ReloadAfterRun(Before);
           if not ParseBookmarkVerbCounts(AOut2, C2) then
           begin
-            ShowMessage('drag-lint: bookmarks-restore --apply failed (exit ' + IntToStr(AExit2) + '):' + sLineBreak + Trim(AOut2));
+            IdeShowMessage('drag-lint: bookmarks-restore --apply failed (exit ' + IntToStr(AExit2) + '):' + sLineBreak + Trim(AOut2));
             Exit;
           end;
-          ShowMessage(Format('drag-lint: restored %d bookmark(s); %d already in place; %d not placed.',
+          IdeShowMessage(Format('drag-lint: restored %d bookmark(s); %d already in place; %d not placed.',
                              [C2.Restored, C2.Already, C2.Unplaced]));
         end);
     end);

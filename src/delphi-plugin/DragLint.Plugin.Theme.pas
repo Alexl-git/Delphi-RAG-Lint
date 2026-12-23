@@ -21,7 +21,8 @@ unit DragLint.Plugin.Theme;
 interface
 
 uses
-  Vcl.Forms
+  System.SysUtils
+  , Vcl.Forms
   , Vcl.Graphics
   ;
 
@@ -92,20 +93,99 @@ function IsDarkTheme: Boolean;
 /// </remarks>
 function ThemedStatusColor(ABase: TColor): TColor;
 
+/// <summary>Registers what a form must redo when the user switches the IDE theme live.</summary>
+/// <param name="AForm">A form already passed to ApplyIdeTheme; nil is ignored.</param>
+/// <param name="pReapply">Re-assigns the colours the form set itself (ThemedColor results); nil clears it.</param>
+/// <remarks>
+/// IDETHEME25: every form passed to ApplyIdeTheme is re-themed (ApplyTheme + repaint) on
+/// INTAIDEThemingServicesNotifier.ChangedTheme while it lives; a form that copied ThemedColor values into
+/// its own properties also needs pReapply, or it keeps the old theme's colours. The entry goes with the
+/// form (free notification). Main thread only.
+/// </remarks>
+procedure OnIdeThemeChanged(AForm: TCustomForm; const pReapply: TProc);
+
 implementation
 
 uses
-  System.SysUtils
+  System.Classes
+  , System.Generics.Collections
   , Winapi.Windows
   , Vcl.Themes
   , ToolsAPI
   , DRagLint.Hover.Contrast
+  , System.Win.Registry
+  , DragLint.Plugin.Fonts
+  , DragLint.Plugin.ThemeHook
   ;
+
+type
+  TFormAccess = class(TCustomForm);
+
+  { Drops a freed form from the live list (free notification). }
+  TThemeWatch = class(TComponent)
+  protected
+    procedure Notification(AComponent: TComponent; Operation: TOperation); override;
+  end;
+
+  { Re-themes every live form after a live IDE theme switch. }
+  TThemeNotifier = class(TNotifierObject, INTAIDEThemingServicesNotifier)
+  public
+    procedure ChangingTheme;
+    procedure ChangedTheme;
+  end;
 
 var
   { Registering the same class twice is harmless but pointless; track the ones
     already handed to the theme engine. }
   GRegistered: array of TCustomFormClass;
+  GLive         : TDictionary<TCustomForm, TProc>;
+  GWatch        : TThemeWatch;
+  GNotifierIndex: Integer = -1;
+
+procedure TThemeWatch.Notification(AComponent: TComponent; Operation: TOperation);
+begin
+  inherited Notification(AComponent, Operation);
+  if (Operation = opRemove) and (GLive <> nil) and (AComponent is TCustomForm) then
+    GLive.Remove(TCustomForm(AComponent));
+end;
+
+procedure TThemeNotifier.ChangingTheme;
+begin
+  { nothing to save: ChangedTheme re-derives every colour }
+end;
+
+procedure TThemeNotifier.ChangedTheme;
+var
+  Theming: IOTAIDEThemingServices;
+  Pair   : TPair<TCustomForm, TProc>;
+begin
+  if (GLive = nil) or not Supports(BorlandIDEServices, IOTAIDEThemingServices, Theming) then Exit;
+  for Pair in GLive.ToArray do
+    try
+      ThemeUiFont(TFormAccess(Pair.Key).Font, Pair.Key.CurrentPPI);
+      Theming.ApplyTheme(Pair.Key);
+      if Assigned(Pair.Value) then Pair.Value();
+      if Pair.Key.HandleAllocated then
+        RedrawWindow(Pair.Key.Handle, nil, 0, RDW_INVALIDATE or RDW_ERASE or RDW_ALLCHILDREN or RDW_FRAME);
+    except
+      { one form failing to re-theme must not stop the others }
+    end;
+end;
+
+procedure TrackLive(AForm: TCustomForm; const Theming: IOTAIDEThemingServices);
+begin
+  if GLive = nil then GLive:= TDictionary<TCustomForm, TProc>.Create;
+  if GWatch = nil then GWatch:= TThemeWatch.Create(nil);
+  if GNotifierIndex < 0 then GNotifierIndex:= Theming.AddNotifier(TThemeNotifier.Create);
+  if GLive.ContainsKey(AForm) then Exit;
+  GLive.Add(AForm, nil);
+  AForm.FreeNotification(GWatch);
+end;
+
+procedure OnIdeThemeChanged(AForm: TCustomForm; const pReapply: TProc);
+begin
+  if (AForm <> nil) and (GLive <> nil) and GLive.ContainsKey(AForm) then GLive[AForm]:= pReapply;
+end;
 
 function AlreadyRegistered(AFormClass: TCustomFormClass): Boolean;
 var
@@ -116,12 +196,56 @@ begin
     if C = AFormClass then Exit(True);
 end;
 
+{ The IDE user-interface font (Tools > Options > User Interface > Theme font):
+  <BaseRegistryKey>\Theme FontName / FontSize, so a -r profile is honoured. ToolsAPI
+  has no call for it; the IDE main form's font is the fallback. }
+function IdeUiFont(out AName: string; out ASize: Integer): Boolean;
+var
+  Svc: IOTAServices;
+  Reg: TRegistry;
+begin
+  AName:= '';
+  ASize:= 0;
+  try
+    if Supports(BorlandIDEServices, IOTAServices, Svc) then
+    begin
+      Reg:= TRegistry.Create(KEY_READ);
+      try
+        Reg.RootKey:= HKEY_CURRENT_USER;
+        if Reg.OpenKeyReadOnly(Svc.GetBaseRegistryKey + '\Theme') then
+        begin
+          if Reg.ValueExists('FontName') then AName:= Reg.ReadString('FontName');
+          if Reg.ValueExists('FontSize') then
+            ASize:= if Reg.GetDataType('FontSize') = rdInteger then Reg.ReadInteger('FontSize')
+              else StrToIntDef(Reg.ReadString('FontSize'), 0);
+        end;
+      finally
+        Reg.Free;
+      end;
+    end;
+    if (Application.MainForm <> nil) and ((AName = '') or (ASize <= 0)) then
+    begin
+      if AName = '' then AName:= Application.MainForm.Font.Name;
+      if ASize <= 0 then ASize:= Application.MainForm.Font.Size;
+    end;
+  except
+    AName:= '';
+  end;
+  Result:= (AName <> '') and (ASize > 0);
+end;
+
+function IdeCodeFont(out AName: string; out ASize: Integer): Boolean;
+begin
+  Result:= GetIdeEditorFont(AName, ASize);
+end;
+
 procedure ApplyIdeTheme(AForm: TCustomForm; AFormClass: TCustomFormClass);
 var
   Theming: IOTAIDEThemingServices;
 begin
   try
     if AForm = nil then Exit;
+    ThemeUiFont(TFormAccess(AForm).Font, AForm.CurrentPPI);
     if not Supports(BorlandIDEServices, IOTAIDEThemingServices, Theming) then Exit;
     if not Theming.IDEThemingEnabled then Exit;
     if (AFormClass <> nil) and not AlreadyRegistered(AFormClass) then
@@ -131,6 +255,7 @@ begin
       GRegistered[High(GRegistered)]:= AFormClass;
     end;
     Theming.ApplyTheme(AForm);
+    TrackLive(AForm, Theming);
   except
     { theming is best-effort -- never let it break the window it decorates }
   end;
@@ -169,5 +294,38 @@ function ThemedStatusColor(ABase: TColor): TColor;
 begin
   Result:= EnsureReadable(ABase, ThemedColor(clWindow), 4.5);
 end;
+
+procedure DropNotifier;
+var
+  Theming: IOTAIDEThemingServices;
+begin
+  try
+    if (GNotifierIndex >= 0) and Supports(BorlandIDEServices, IOTAIDEThemingServices, Theming) then
+      Theming.RemoveNotifier(GNotifierIndex);
+  except
+    { package unload: the IDE may already be tearing the service down }
+  end;
+  GNotifierIndex:= -1;
+end;
+
+procedure InstallHooks;
+var
+  Hooks: TThemeHooks;
+begin
+  Hooks.Form:= ApplyIdeTheme;
+  Hooks.Color:= ThemedColor;
+  Hooks.UiFont:= IdeUiFont;
+  Hooks.CodeFont:= IdeCodeFont;
+  SetThemeHooks(Hooks);
+end;
+
+initialization
+  InstallHooks;
+
+finalization
+  SetThemeHooks(Default(TThemeHooks));
+  DropNotifier;
+  FreeAndNil(GWatch);
+  FreeAndNil(GLive);
 
 end.

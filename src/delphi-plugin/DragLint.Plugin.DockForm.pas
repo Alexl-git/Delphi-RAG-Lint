@@ -180,6 +180,7 @@ uses
   , DragLint.Plugin.HelpLine
   , DragLint.Plugin.HelpIndex   { DLHelpIdForDockTab }
   , DragLint.Plugin.Help        { DLOpenHelp / DLSharedHelpIndex }
+  , DragLint.Plugin.ThemeHook
   ;
 
 {$R *.dfm}
@@ -605,7 +606,7 @@ procedure TDragLintDockFrame.HandleShowGraphClick(Sender: TObject);
 begin
   if FButterflyQName = '' then
   begin
-    ShowMessage('drag-lint: the Call Graph tab is empty -- run drag-lint > Uses & Dependencies > Call Graph (Butterfly)... first.');
+    IdeShowMessage('drag-lint: the Call Graph tab is empty -- run drag-lint > Uses & Dependencies > Call Graph (Butterfly)... first.');
     Exit;
   end;
   if Assigned(GShowAsGraphHook) then GShowAsGraphHook(FButterflyQName, GraphDepth);

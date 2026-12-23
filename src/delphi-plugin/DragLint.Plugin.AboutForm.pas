@@ -330,6 +330,7 @@ uses
   , DragLint.Plugin.Theme
   , DragLint.Plugin.Editor
   , Winapi.ShellAPI
+  , DragLint.Plugin.ThemeHook
   ;
 
 type
@@ -420,7 +421,7 @@ var
 begin
   if not DescribeDiagFix(FFix, Cur, Prop) then
   begin
-    ShowMessage('drag-lint: nothing to change -- this setting is already correct.');
+    IdeShowMessage('drag-lint: nothing to change -- this setting is already correct.');
     if Assigned(FOnFixed) then FOnFixed(Self);
     Exit;
   end;
@@ -428,7 +429,7 @@ begin
   { Show the exact before/after and require consent. This writes to the user's
     registry; a "Fix" that silently rewrites a setting turns a visible warning
     into an invisible change, which is a worse state than the warning. }
-  if MessageDlg(
+  if IdeMessageDlg(
        'Change this drag-lint setting?' + sLineBreak + sLineBreak +
        'From:' + sLineBreak + '    ' + Cur + sLineBreak + sLineBreak +
        'To:'   + sLineBreak + '    ' + Prop + sLineBreak + sLineBreak +
@@ -440,7 +441,7 @@ begin
     if Assigned(FOnFixed) then FOnFixed(Self);
   end
   else
-    ShowMessage('drag-lint: could not apply the fix -- ' + Err);
+    IdeShowMessage('drag-lint: could not apply the fix -- ' + Err);
 end;
 
 { ---- a read-only viewer for the diagnose report ---- }
@@ -479,8 +480,11 @@ begin
       Memo.ScrollBars:= ssBoth;
       Memo.WordWrap  := False;
       Memo.ReadOnly  := True;
-      Memo.Font.Name := 'Consolas';
-      Memo.Font.Size := 9;
+      if not ThemeCodeFont(Memo.Font, Dlg.CurrentPPI) then { the report is fixed-width text: the IDE editor font }
+      begin
+        Memo.Font.Name := 'Consolas';  // theme-ok: fallback outside the IDE or with no editor font -- REVIEWED 2026-12-23 IDETHEME25
+        Memo.Font.Size := 9;
+      end;
       Memo.Color     := ThemedColor(clWindow);
       Memo.Font.Color:= ThemedColor(clWindowText);
       Memo.Text      := AText;
@@ -618,7 +622,7 @@ procedure TDragLintAboutForm.RenderContent;
     Head.Top       := FNextTop;
     Head.Caption   := ATitle;
     Head.Font.Style:= [fsBold];
-    Head.Font.Size := 10;
+    Head.Font.Size := Font.Size + 1; { one point above the IDE UI font, whatever it is }
     Inc(FNextTop, 20);
 
     Rule:= TShape.Create(Self);

@@ -143,6 +143,7 @@ uses
   , DragLint.Plugin.ChartHost
   , DragLint.Plugin.ChartFrame
   , DragLint.Plugin.LiveMetrics { the routine around the caret, for a routine question's target box }
+  , DragLint.Plugin.ThemeHook
   ;
 
 const
@@ -305,7 +306,7 @@ var
 begin
   if not ResolveEngine(Exe) or not FileExists(Exe) then
   begin
-    ShowMessage(MSG_PREFIX + 'drag-lint.exe was not found.');
+    IdeShowMessage(MSG_PREFIX + 'drag-lint.exe was not found.');
     Exit;
   end;
   FBtnDescribe.Enabled:= False;
@@ -323,7 +324,7 @@ begin
   FBtnDescribe.Caption:= AI_DESCRIBE_BUTTON_CAPTION;
   if pExit <> 0 then
   begin
-    ShowMessage(MSG_PREFIX + 'the description was not written (exit ' + IntToStr(pExit) + ').' + sLineBreak + sLineBreak + pOutput);
+    IdeShowMessage(MSG_PREFIX + 'the description was not written (exit ' + IntToStr(pExit) + ').' + sLineBreak + sLineBreak + pOutput);
     Exit;
   end;
   var Lines:= TStringList.Create;
@@ -374,7 +375,7 @@ begin
   if not Supports(BorlandIDEServices, IOTAModuleServices, MS) then Exit;
   M:= MS.CurrentModule;
   if (M = nil) or not ModuleIsModified(M) then Exit;
-  if MessageDlg('The active unit has unsaved changes, so the caret line may not match the index.' +
+  if IdeMessageDlg('The active unit has unsaved changes, so the caret line may not match the index.' +
                 sLineBreak + sLineBreak + 'Save all first?', mtConfirmation, [mbYes, mbCancel], 0) <> mrYes then
     Exit(False);
   MS.SaveAll;
@@ -481,7 +482,7 @@ end;
 
 function PromptTarget(const pQuestion: TReportQuestion; var pTarget: string): Boolean;
 begin
-  Result:= InputQuery('drag-lint Reports', pQuestion.Caption.TrimRight(['.']) + ' -- target:', pTarget);
+  Result:= IdeInputQuery('drag-lint Reports', pQuestion.Caption.TrimRight(['.']) + ' -- target:', pTarget);
   if not Result then
   begin
     DebugLog('Reports: target prompt cancelled');
@@ -492,7 +493,7 @@ begin
   if not Result then
   begin
     DebugLog('Reports: target refused: [' + pTarget + ']');
-    ShowMessage(MSG_PREFIX + 'the target must not be empty or contain a double-quote (").');
+    IdeShowMessage(MSG_PREFIX + 'the target must not be empty or contain a double-quote (").');
   end;
 end;
 
@@ -500,7 +501,7 @@ end;
 function PromptSecondRoutine(const pQuestion: TReportQuestion; const pFrom: string; out pTo: string): Boolean;
 begin
   pTo:= '';
-  Result:= InputQuery('drag-lint Reports', pQuestion.Caption.TrimRight(['.']) + ' -- from ' + pFrom +
+  Result:= IdeInputQuery('drag-lint Reports', pQuestion.Caption.TrimRight(['.']) + ' -- from ' + pFrom +
                       sLineBreak + 'to routine (qualified name):', pTo);
   if not Result then
   begin
@@ -512,7 +513,7 @@ begin
   if not Result then
   begin
     DebugLog('Reports: second routine refused: [' + pTo + ']');
-    ShowMessage(MSG_PREFIX + 'the routine must not be empty or contain a double-quote (").');
+    IdeShowMessage(MSG_PREFIX + 'the routine must not be empty or contain a double-quote (").');
   end;
 end;
 
@@ -547,7 +548,7 @@ begin
     if View = nil then
     begin
       DebugLog('Reports: no active editor');
-      ShowMessage(MSG_PREFIX + 'no active editor.');
+      IdeShowMessage(MSG_PREFIX + 'no active editor.');
       Exit;
     end;
     var InFile: string:= pInFile;
@@ -591,17 +592,17 @@ begin
         sLineBreak + sLineBreak + AskReportReason(pOutput);
   if Length(Cmds) = 0 then
   begin
-    ShowMessage(Msg + sLineBreak + sLineBreak +
+    IdeShowMessage(Msg + sLineBreak + sLineBreak +
                 'No incremental reindex command could be derived for it; refresh that index, then ask again.');
     Exit;
   end;
-  if MessageDlg(Msg + sLineBreak + sLineBreak +
+  if IdeMessageDlg(Msg + sLineBreak + sLineBreak +
                 'Run the incremental reindex now, in the background? Ask the question again when it finishes.',
                 mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
   var Exe: string;
   if not RequireEngine(Exe) then
   begin
-    MessageDlg(ENGINE_NOT_FOUND_MSG, mtWarning, [mbOK], 0);
+    IdeMessageDlg(ENGINE_NOT_FOUND_MSG, mtWarning, [mbOK], 0);
     Exit;
   end;
   for var Cmd: TReindexCommand in Cmds do
@@ -640,20 +641,20 @@ begin
         ShowReportText(Format('drag-lint report: %s -- %s', [pQuestionId, pTarget]), Text, ParseAskBundleDir(pOutput));
       end;
     ASK_EXIT_REFUSED:
-      ShowMessage(MSG_PREFIX + 'the question was refused.' + sLineBreak + sLineBreak + AskReportReason(pOutput));
+      IdeShowMessage(MSG_PREFIX + 'the question was refused.' + sLineBreak + sLineBreak + AskReportReason(pOutput));
     ASK_EXIT_SETUP:
       begin
         var TooOld:= AskEngineTooOldMessage(pExit, pOutput);
         if TooOld <> '' then
-          ShowMessage(MSG_PREFIX + TooOld)
+          IdeShowMessage(MSG_PREFIX + TooOld)
         else
-          ShowMessage(MSG_PREFIX + 'setup problem -- the question could not be run, for this reason:' + sLineBreak + sLineBreak +
+          IdeShowMessage(MSG_PREFIX + 'setup problem -- the question could not be run, for this reason:' + sLineBreak + sLineBreak +
                       AskReportReason(pOutput));
       end;
     ASK_EXIT_STALE:
       OfferReindex(pOutput);
   else
-    ShowMessage(Format(MSG_PREFIX + 'drag-lint ask ended with exit %d.', [pExit]) + sLineBreak + sLineBreak +
+    IdeShowMessage(Format(MSG_PREFIX + 'drag-lint ask ended with exit %d.', [pExit]) + sLineBreak + sLineBreak +
                 AskReportReason(pOutput));
   end;
 end;
@@ -725,7 +726,7 @@ begin
   if not Result then
   begin
     DebugLog('Reports: ' + Problem);
-    ShowMessage(MSG_PREFIX + Problem);
+    IdeShowMessage(MSG_PREFIX + Problem);
   end;
 end;
 
@@ -741,7 +742,7 @@ begin
   if not ReportClickQuestion(Sender, pIndex, Q, Problem) then
   begin
     DebugLog('Reports: ' + Problem);
-    ShowMessage(MSG_PREFIX + Problem);
+    IdeShowMessage(MSG_PREFIX + Problem);
     Exit;
   end;
   if not ResolveRunTools(Exe, InFile) then Exit;
@@ -785,7 +786,7 @@ begin
   end;
   if not ResolveEngine(Exe) or not FileExists(Exe) or (InFile = '') then
   begin
-    ShowMessage(MSG_PREFIX + 'the recentre needs drag-lint.exe and an open unit of the project.');
+    IdeShowMessage(MSG_PREFIX + 'the recentre needs drag-lint.exe and an open unit of the project.');
     Exit;
   end;
   StartReport(Q.Id, pTarget, BuildAskCmdLine(Exe, Q.Id, pTarget, InFile, '', False), InFile, True);

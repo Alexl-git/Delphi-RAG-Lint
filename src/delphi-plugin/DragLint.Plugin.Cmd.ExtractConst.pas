@@ -29,7 +29,8 @@ uses
   DragLint.Plugin.Editor,
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.ExtractConstSpec,
-  DRagLint.Core.ThreadJoin;
+  DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'extract-constant';
@@ -98,20 +99,20 @@ var
 begin
   if not CaretAt(FileName, Line, Col) then
   begin
-    ShowMessage('drag-lint: put the caret on a number or string literal in an editor first.');
+    IdeShowMessage('drag-lint: put the caret on a number or string literal in an editor first.');
     Exit;
   end;
   Exe:= EngineExeOrEmpty;
   Db := ResolvePrimaryIndexDb;
   if (Exe = '') or (Db = '') then
   begin
-    ShowMessage('drag-lint: no engine or no project index.');
+    IdeShowMessage('drag-lint: no engine or no project index.');
     Exit;
   end;
   { the engine reads and edits the file on disk: saved after asking, never behind the user's back (1.70) }
   if not SaveUnsavedAfterAsking([FileName], 'Extract Constant reads and rewrites the unit on disk.') then
   begin
-    ShowMessage('drag-lint: Extract Constant not run -- ' + ExtractFileName(FileName) + ' has unsaved changes.');
+    IdeShowMessage('drag-lint: Extract Constant not run -- ' + ExtractFileName(FileName) + ' has unsaved changes.');
     Exit;
   end;
   RunThen(PlanCommandLine(Exe, FileName, Db, Line, Col),
@@ -120,7 +121,7 @@ begin
       var Name: string:= ExtractConstPlanName(pPlan);
       if Name = '' then
       begin
-        ShowMessage(Copy(pPlan, 1, OUTPUT_SHOW_MAX));
+        IdeShowMessage(Copy(pPlan, 1, OUTPUT_SHOW_MAX));
         Exit;
       end;
       { Preview, Apply, the unsaved-buffer refusal and the reload belong to the shared dialog (F02) }

@@ -148,7 +148,8 @@ uses
   DragLint.Plugin.FormApplyOta,
   {$ENDIF}
   DragLint.Plugin.Cmd.GridCopy,
-  DragLint.Plugin.Cmd152;
+  DragLint.Plugin.Cmd152,
+  DragLint.Plugin.ThemeHook;
 
 const
   PARENT_PATH = 'Field Repository';
@@ -278,12 +279,12 @@ begin
   end;
   pProject:= ActiveProjectFile;
   Result:= pProject <> '';
-  if not Result then ShowMessage(NO_PROJECT_MSG);
+  if not Result then IdeShowMessage(NO_PROJECT_MSG);
 end;
 
 procedure ShowRunResult(const pTitle: string; pExitCode: Integer; const pOutput: string);
 begin
-  ShowMessage(pTitle + ' -- exit ' + IntToStr(pExitCode) + sLineBreak + sLineBreak + Trim(pOutput));
+  IdeShowMessage(pTitle + ' -- exit ' + IntToStr(pExitCode) + sLineBreak + sLineBreak + Trim(pOutput));
 end;
 
 { Starts the editor detached; the IDE does not wait for it. }
@@ -301,7 +302,7 @@ begin
     CloseHandle(ProcInfo.hThread);
     CloseHandle(ProcInfo.hProcess);
   end
-  else ShowMessage('drag-lint: could not start ' + pEditorExe);
+  else IdeShowMessage('drag-lint: could not start ' + pEditorExe);
 end;
 
 procedure InvokeOpenEditor(Sender: TObject);
@@ -327,7 +328,7 @@ begin
   EditorExe:= ExtractFilePath(Exe) + EDITOR_EXE;
   if not FileExists(EditorExe) then
   begin
-    ShowMessage('drag-lint: ' + EDITOR_EXE + ' not found next to the engine (' + ExtractFilePath(Exe) + ').');
+    IdeShowMessage('drag-lint: ' + EDITOR_EXE + ' not found next to the engine (' + ExtractFilePath(Exe) + ').');
     Exit;
   end;
   LaunchEditor(EditorExe, RepoPath);
@@ -344,7 +345,7 @@ begin
         ShowRunResult(pTitle + ' (dry run)', pExitCode, FieldRepoRunSummary(pOutput, SUMMARY_LINES));
         Exit;
       end;
-      if MessageDlg(pTitle + ' -- dry run' + sLineBreak + sLineBreak + FieldRepoRunSummary(pOutput, SUMMARY_LINES) +
+      if IdeMessageDlg(pTitle + ' -- dry run' + sLineBreak + sLineBreak + FieldRepoRunSummary(pOutput, SUMMARY_LINES) +
         sLineBreak + sLineBreak + pAsk, mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
       var Before: TDiskStamps:= OpenFileStamps;
       RunCliAsync(pBaseCmd + ' ' + pApplyArgs,
@@ -362,11 +363,11 @@ var
 begin
   if not ResolveContext(Exe, Project) then Exit;
   Connection:= '';
-  if not InputQuery('Refresh schema from database', MaskedPrompt('Firebird connection string (read-only, hidden):'), Connection) then Exit;
+  if not IdeInputQuery('Refresh schema from database', MaskedPrompt('Firebird connection string (read-only, hidden):'), Connection) then Exit;
   Connection:= Trim(Connection);
   if (Connection = '') or Connection.Contains('"') then
   begin
-    ShowMessage('drag-lint: give the connection string without double quotes');
+    IdeShowMessage('drag-lint: give the connection string without double quotes');
     Exit;
   end;
   // 1.53: refresh-schema is a change set (dry run unless --apply); '--dry-run' keeps an older engine from writing here too.
@@ -422,7 +423,7 @@ begin
   if not ResolveContext(Exe, Project) then Exit;
   if not PickFolder('Folder of the i<T>/u<T> ORM units (COMMON\OBJECTS)', Project, GCodeDir) then Exit;
   Tables:= '';
-  if not InputQuery('Generate / Update ORM Source', 'Tables for NEW units (comma-separated; empty = update the existing units of every table):', Tables) then Exit;
+  if not IdeInputQuery('Generate / Update ORM Source', 'Tables for NEW units (comma-separated; empty = update the existing units of every table):', Tables) then Exit;
   Tables:= Trim(Tables);
   ServerDir:= '';
   ClientDir:= '';
@@ -430,7 +431,7 @@ begin
   else
   begin
     Sub:= 'update-orm';
-    if MessageDlg('Also update the _SERVER and _CLIENT units?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    if IdeMessageDlg('Also update the _SERVER and _CLIENT units?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
     begin
       if not PickFolder('Folder of the _SERVER units', Project, GServerDir) then Exit;
       if not PickFolder('Folder of the _CLIENT units', Project, GClientDir) then Exit;
@@ -449,11 +450,11 @@ var
 begin
   if not ResolveContext(Exe, Project) then Exit;
   Tables:= '';
-  if not InputQuery('Generate DataService Units', 'Tables (comma-separated):', Tables) then Exit;
+  if not IdeInputQuery('Generate DataService Units', 'Tables (comma-separated):', Tables) then Exit;
   Tables:= Trim(Tables);
   if Tables = '' then
   begin
-    ShowMessage('drag-lint: name at least one table');
+    IdeShowMessage('drag-lint: name at least one table');
     Exit;
   end;
   if not PickFolder('Folder of the _SERVER units', Project, GServerDir) then Exit;
@@ -483,10 +484,10 @@ begin
   UnitFile:= ActiveUnitFile;
   if (UnitFile = '') or not FileExists(UnitFile) then
   begin
-    ShowMessage('drag-lint: open the form unit first (and save it); the assistant reads its .pas and .dfm from disk.');
+    IdeShowMessage('drag-lint: open the form unit first (and save it); the assistant reads its .pas and .dfm from disk.');
     Exit;
   end;
-  case MessageDlg('Prepare the queries first (SELECT -> the update object''s INSERT SQL, update object / schema adapter renamed ZZZ*, persistent fields removed)?',
+  case IdeMessageDlg('Prepare the queries first (SELECT -> the update object''s INSERT SQL, update object / schema adapter renamed ZZZ*, persistent fields removed)?',
     mtConfirmation, [mbYes, mbNo, mbCancel], 0) of
     mrYes: Prep:= ' --prepare-queries';
     mrNo: Prep:= '';
@@ -516,7 +517,7 @@ type
 
 procedure TFormContext.Show(const pText: string);
 begin
-  ShowMessage(Title + sLineBreak + sLineBreak + pText);
+  IdeShowMessage(Title + sLineBreak + sLineBreak + pText);
 end;
 
 { Runs the answer to an engine run: the async runner would only log what it raises. }
@@ -558,7 +559,7 @@ function SavedOrClean(const pModule: IOTAModule): Boolean;
 begin
   Result:= not ModuleIsDirty(pModule);
   if Result then Exit;
-  if MessageDlg(ExtractFileName(pModule.FileName) + ' has unsaved changes. Save it and continue?',
+  if IdeMessageDlg(ExtractFileName(pModule.FileName) + ' has unsaved changes. Save it and continue?',
     mtConfirmation, [mbYes, mbCancel], 0) = mrYes then Result:= pModule.Save(False, True);
 end;
 
@@ -659,7 +660,7 @@ var
 begin
   Module:= OpenModuleOf(pForm.Dfm);
   Step:= ReloadStep(pExitCode, Module <> nil, ModuleIsDirty(Module), DiskStamp(pForm.Dfm) <> pBefore);
-  if (Step = frAsk) and (MessageDlg(ExtractFileName(pForm.Dfm) + ': the run failed, but files on disk were changed. Reload the form from disk?',
+  if (Step = frAsk) and (IdeMessageDlg(ExtractFileName(pForm.Dfm) + ': the run failed, but files on disk were changed. Reload the form from disk?',
     mtConfirmation, [mbYes, mbNo], 0) = mrYes) then Step:= frReload;
   Error:= if Step = frReload then ReloadModule(Module) else '';
   if Error <> '' then Step:= frFailed;
@@ -680,7 +681,7 @@ begin
   begin
     if InProcessApplyVerdict(ApplyPlanInProcess(OpenModuleOf(Form.Dfm), pDataset, pPlan, Msg), Form.Title, Msg, Text) then
     begin
-      ShowMessage(Text);
+      IdeShowMessage(Text);
       Exit;
     end;
     DLT('field-repository', Text);
@@ -699,7 +700,7 @@ begin
         begin
           Notice:= if (SubVerb = SUB_WRITE_DFM) or (SubVerb = SUB_WRITE_GRID) then AfterWrite(Form, pExitCode, Before) else '';
           if Notice = '' then ShowRunResult(Form.Title, pExitCode, ApplyLog(pOutput, SUMMARY_LINES))
-          else ShowMessage(Form.Title + (if pExitCode = 0 then '' else ' -- exit ' + IntToStr(pExitCode)) + sLineBreak + sLineBreak + Notice + sLineBreak + sLineBreak + ApplyLog(pOutput, SUMMARY_LINES));
+          else IdeShowMessage(Form.Title + (if pExitCode = 0 then '' else ' -- exit ' + IntToStr(pExitCode)) + sLineBreak + sLineBreak + Notice + sLineBreak + sLineBreak + ApplyLog(pOutput, SUMMARY_LINES));
         end);
     end, REPO_STALL_MS);
 end;
@@ -1047,7 +1048,7 @@ begin
             ShowRunResult(Form.Title + ' (dry run)', pExitCode, FieldRepoRunSummary(pOutput, SUMMARY_LINES));
             Exit;
           end;
-          if MessageDlg(Form.Title + ' -- dry run' + sLineBreak + sLineBreak + FieldRepoRunSummary(pOutput, SUMMARY_LINES) +
+          if IdeMessageDlg(Form.Title + ' -- dry run' + sLineBreak + sLineBreak + FieldRepoRunSummary(pOutput, SUMMARY_LINES) +
             sLineBreak + sLineBreak + WRITE_FILES_ASK, mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
           if ModuleIsDirty(OpenModuleOf(Form.Dfm)) then
           begin
@@ -1065,7 +1066,7 @@ begin
                 begin
                   Notice:= AfterWrite(Form, pApplyExit, Before);
                   if Notice = '' then ShowRunResult(Form.Title, pApplyExit, FieldRepoRunSummary(pApplyOutput, SUMMARY_LINES))
-                  else ShowMessage(Form.Title + sLineBreak + sLineBreak + Notice + sLineBreak + sLineBreak + FieldRepoRunSummary(pApplyOutput, SUMMARY_LINES));
+                  else IdeShowMessage(Form.Title + sLineBreak + sLineBreak + Notice + sLineBreak + sLineBreak + FieldRepoRunSummary(pApplyOutput, SUMMARY_LINES));
                 end);
             end, REPO_STALL_MS);
         end);

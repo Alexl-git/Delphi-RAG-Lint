@@ -89,6 +89,9 @@ function PickGridColumns(const pColumns: TArray<string>; out pChosen: TArray<str
 
 implementation
 
+uses
+  DragLint.Plugin.ThemeHook;
+
 {$R *.dfm}
 
 const
@@ -118,6 +121,9 @@ begin
   inherited Create(AOwner);
   FModel := pModel;
   Caption := 'Write to Grid -- ' + pModel.View + ': what will change';
+  ThemeForm(Self, TGridPropDiffForm);
+  ThemeCodeFont(BeforeMemo.Font, CurrentPPI); { the two panes show DFM text: the IDE editor font }
+  ThemeCodeFont(AfterMemo.Font, CurrentPPI);
   VAll := nil;
   for VRow in pModel.Rows do
     VAll := VAll + [VRow.Id];
@@ -347,6 +353,7 @@ begin
     VCancel.ModalResult := mrCancel;
     VCancel.Cancel := True;
     VCancel.SetBounds(PICK_CANCEL_LEFT, PICK_BUTTON_TOP, PICK_BUTTON_WIDTH, PICK_BUTTON_HEIGHT);
+    ThemeForm(VForm, TForm);
     Result := VForm.ShowModal = mrOk;
     if Result then
       for VI := 0 to VList.Items.Count - 1 do
