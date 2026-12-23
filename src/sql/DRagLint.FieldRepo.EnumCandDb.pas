@@ -152,7 +152,7 @@ begin
   LQuery:= TFDQuery.Create(nil);
   try
     LQuery.Connection:= ADb;
-    LQuery.SQL.Text:= Format('SELECT FIRST %d "%s", COUNT(*) FROM "%s" GROUP BY 1 ORDER BY 2 DESC, 1',  // dl:ok taint-sql-injection@2373 -- REVIEWED 2026-12-23 FPFIX25-5B: FP shape, validated -- ReadValues exits at line 147 unless PlainIdent accepts both names (only A-Z 0-9 _ $ allowed), so no quote or space reaches the quoted identifiers; the %d slot is a constant. The rule cannot see a project whitelist guard (design row TAINTGUARD26)
+    LQuery.SQL.Text:= Format('SELECT FIRST %d "%s", COUNT(*) FROM "%s" GROUP BY 1 ORDER BY 2 DESC, 1',
       [ENUM_DB_MAX_DISTINCT + 2, AField, ACol.TableName]);
     try
       LQuery.Open;

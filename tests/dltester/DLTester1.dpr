@@ -756,7 +756,9 @@ uses
   DLT.Area.V240fpfix244 in 'areas\v240fpfix244\DLT.Area.V240fpfix244.pas',
   DLT.V240fpfix244.Rules in 'areas\v240fpfix244\DLT.V240fpfix244.Rules.pas',
   DLT.Area.V250fpfix255 in 'areas\v250fpfix255\DLT.Area.V250fpfix255.pas',
-  DLT.V250fpfix255.Rules in 'areas\v250fpfix255\DLT.V250fpfix255.Rules.pas';
+  DLT.V250fpfix255.Rules in 'areas\v250fpfix255\DLT.V250fpfix255.Rules.pas',
+  DLT.Area.V250taintguard26 in 'areas\v250taintguard26\DLT.Area.V250taintguard26.pas',
+  DLT.V250taintguard26.Rules in 'areas\v250taintguard26\DLT.V250taintguard26.Rules.pas';
 
 const
   EXIT_FAILED = 1;
