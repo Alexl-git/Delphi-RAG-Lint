@@ -709,6 +709,7 @@ uses
   DLT.V230testrefs23.TestRefs in 'areas\v230testrefs23\DLT.V230testrefs23.TestRefs.pas',
   DLT.Area.V230debtriage23 in 'areas\v230debtriage23\DLT.Area.V230debtriage23.pas',
   DLT.V230debtriage23.RuleFp in 'areas\v230debtriage23\DLT.V230debtriage23.RuleFp.pas',
+  DLT.V240debtail24.IndirectForm in 'areas\v240debtail24\DLT.V240debtail24.IndirectForm.pas',
   DLT.Area.V230caseelse23 in 'areas\v230caseelse23\DLT.Area.V230caseelse23.pas',
   DLT.V230caseelse23.CaseElse in 'areas\v230caseelse23\DLT.V230caseelse23.CaseElse.pas',
   DLT.Area.V230taintreg23 in 'areas\v230taintreg23\DLT.Area.V230taintreg23.pas',
