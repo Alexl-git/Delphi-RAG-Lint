@@ -49,6 +49,7 @@ uses
   , Vcl.Controls
   , Vcl.StdCtrls
   , Vcl.ExtCtrls
+  , DragLint.Plugin.ThemeHook
   ;
 
 const
@@ -218,6 +219,7 @@ begin
     Cancel.ModalResult:= mrCancel;
     Cancel.Cancel:= True;
     F.ActiveControl:= E;
+    ThemeForm(F, TForm);
     Result:= (F.ShowModal = mrOk) and (E.Text <> '');
     if Result then
       pSecret:= E.Text;
@@ -261,6 +263,7 @@ begin
     M.ScrollBars:= ssBoth;
     M.WordWrap:= False;
     M.Lines.Text:= pText;
+    ThemeForm(F, TForm);
     F.ShowModal;
   finally
     F.Free;

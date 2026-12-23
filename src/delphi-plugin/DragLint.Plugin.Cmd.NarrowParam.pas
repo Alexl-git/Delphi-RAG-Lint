@@ -26,6 +26,7 @@ uses
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.SymbolRow,
+  DragLint.Plugin.ThemeHook,
   DRagLint.Core.ThreadJoin;
 
 const
@@ -65,7 +66,7 @@ var
 begin
   if not BuildNarrowParamSpec(pBase, pRoutine, pParams, pAll, pProject, Spec, Why) then
   begin
-    ShowMessage('drag-lint: ' + Why);
+    IdeShowMessage('drag-lint: ' + Why);
     Exit;
   end;
   ShowIdeRefactorDialog(Spec);
@@ -79,20 +80,20 @@ var
 begin
   if not NewIdeRefactorSpec(COMMAND_WHAT, COMMAND_ID, Base, Why) then
   begin
-    ShowMessage('drag-lint: ' + Why);
+    IdeShowMessage('drag-lint: ' + Why);
     Exit;
   end;
   var Project: string:= GetActiveProjectFilePath;
   { no project: say so before asking anything }
   if not BuildNarrowParamSpec(Base, '', nil, True, Project, Probe, Why) then
   begin
-    ShowMessage('drag-lint: ' + Why);
+    IdeShowMessage('drag-lint: ' + Why);
     Exit;
   end;
   var Ident: string:= IdentifierAtCursor;
   var Scope: Integer:= mrNo;
   if Ident <> '' then
-    Scope:= MessageDlg('Narrow the parameters of "' + Ident + '" only?'#13#10'Yes = this routine, No = every routine of the project.',
+    Scope:= IdeMessageDlg('Narrow the parameters of "' + Ident + '" only?'#13#10'Yes = this routine, No = every routine of the project.',
       mtConfirmation, [mbYes, mbNo, mbCancel], 0);
   if Scope = mrCancel then Exit;
   if Scope = mrNo then

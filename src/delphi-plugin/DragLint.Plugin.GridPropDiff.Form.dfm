@@ -5,11 +5,7 @@ object GridPropDiffForm: TGridPropDiffForm
   ClientHeight = 480
   ClientWidth = 900
   Color = clBtnFace
-  Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
-  Font.Height = -12
-  Font.Name = 'Segoe UI'
-  Font.Style = []
   Position = poScreenCenter
   TextHeight = 15
   object Pages: TPageControl
@@ -113,11 +109,7 @@ object GridPropDiffForm: TGridPropDiffForm
         Width = 443
         Height = 378
         Align = alLeft
-        Font.Charset = DEFAULT_CHARSET
         Font.Color = clWindowText
-        Font.Height = -12
-        Font.Name = 'Consolas'
-        Font.Style = []
         ParentFont = False
         ReadOnly = True
         ScrollBars = ssBoth
@@ -136,11 +128,7 @@ object GridPropDiffForm: TGridPropDiffForm
         Width = 443
         Height = 378
         Align = alClient
-        Font.Charset = DEFAULT_CHARSET
         Font.Color = clWindowText
-        Font.Height = -12
-        Font.Name = 'Consolas'
-        Font.Style = []
         ParentFont = False
         ReadOnly = True
         ScrollBars = ssBoth

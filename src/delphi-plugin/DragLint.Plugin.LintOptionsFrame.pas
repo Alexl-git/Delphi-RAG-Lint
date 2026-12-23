@@ -777,6 +777,7 @@ uses
   , DragLint.Plugin.PlugUiCore  { SEARCH_DEBOUNCE_MS, SearchRefillNeeded }
   
   , DRagLint.Core.JsonFile    { WriteJsonFileAtomic -- pretty, no BOM, atomic }
+  , DragLint.Plugin.ThemeHook
   ;
 
 { ============================================================
@@ -834,6 +835,8 @@ type
   ============================================================ }
 
 const
+  { the Windows icon font the search box draws its magnifier and clear glyphs with (not text) }
+  ICON_GLYPH_FONT = 'Segoe MDL2 Assets';
   PRESET_EMBARCADERO = 0;
   PRESET_HOUSE        = 1;
 
@@ -1349,7 +1352,7 @@ var
 begin
   if CfgPath = '' then
   begin
-    ShowMessage('drag-lint: no active project, so there is no config to list.');
+    IdeShowMessage('drag-lint: no active project, so there is no config to list.');
     Exit;
   end;
   Dlg:= TForm.CreateNew(Self);
@@ -1360,6 +1363,7 @@ begin
     Dlg.ClientWidth := 560;
     Dlg.ClientHeight:= 280;
     TOverridesDialog.Create(Self, Dlg);
+    ThemeForm(Dlg, TForm);
     Dlg.ShowModal;
   finally
     Dlg.Free;
@@ -1389,6 +1393,7 @@ begin
     the TFrame/TCustomForm Create path would call InitInheritedComponent and
     raise EResNotFound. Mirrors TDragLintStructureForm (the working dock tab). }
   inherited CreateNew(AOwner);
+  ParentFont  := True; { IDETHEME25: embedded in dl-console it takes the host's font; in the IDE ThemeForm sets the IDE UI font }
   FCatalogJSON:= '';
   FRun        := TCliRunSlot.Create;
   FHasData    := False;
@@ -1400,6 +1405,7 @@ begin
   FNamingEditors := TDictionary<string, TEdit>.Create;
   FApplyingPreset:= False;
   BuildControls;
+  ThemeForm(Self, TLintOptionsFrame);
 end;
 
 destructor TLintOptionsFrame.Destroy;
@@ -1504,8 +1510,8 @@ begin
   FLblSearchIcon.Left      := 8;
   FLblSearchIcon.Top       := 7;
   FLblSearchIcon.AutoSize  := True;
-  FLblSearchIcon.Font.Name := 'Segoe MDL2 Assets';
-  FLblSearchIcon.Font.Size := 10;
+  FLblSearchIcon.Font.Name := ICON_GLYPH_FONT;  // theme-ok: an icon glyph font, not text -- REVIEWED 2026-12-23 IDETHEME25
+  FLblSearchIcon.Font.Size := 10;  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
   FLblSearchIcon.Caption   := WideChar($E721);
 
   FLblSearch:= TLabel.Create(Self);
@@ -1546,8 +1552,8 @@ begin
   FBtnSearchClear.Left      := FEdtSearch.Left + FEdtSearch.Width + CBG;
   FBtnSearchClear.Top       := 3;
   FBtnSearchClear.Anchors   := [akTop, akRight];
-  FBtnSearchClear.Font.Name := 'Segoe MDL2 Assets';
-  FBtnSearchClear.Font.Size := 9;
+  FBtnSearchClear.Font.Name := ICON_GLYPH_FONT;  // theme-ok: an icon glyph font, not text -- REVIEWED 2026-12-23 IDETHEME25
+  FBtnSearchClear.Font.Size := 9;  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
   FBtnSearchClear.Caption   := WideChar(GLYPH_CANCEL);
   FBtnSearchClear.Hint      := 'Clear the search';
   FBtnSearchClear.ShowHint  := True;
@@ -2261,7 +2267,7 @@ begin
   { An invalid value (exception_class) is reported and nothing is written: never dropped silently. }
   if Length(Problems) > 0 then
   begin
-    MessageDlg(string.Join(sLineBreak, Problems), mtError, [mbOK], 0);
+    IdeMessageDlg(string.Join(sLineBreak, Problems), mtError, [mbOK], 0);
     Exit;
   end;
 
@@ -2858,14 +2864,14 @@ begin
   if FNamingEditors = nil then Exit;
 
   Nm:= '';
-  if not InputQuery('Save naming preset', 'Preset name:', Nm) then Exit;
+  if not IdeInputQuery('Save naming preset', 'Preset name:', Nm) then Exit;
   Nm:= Trim(Nm);
   if Nm = '' then Exit;
 
   if SameText(Nm, PRESET_LABEL_CUSTOM) or SameText(Nm, PRESET_LABEL_EMBARCADERO)
     or SameText(Nm, PRESET_LABEL_HOUSE) then
   begin
-    ShowMessage('That name is reserved for a built-in preset.');
+    IdeShowMessage('That name is reserved for a built-in preset.');
     Exit;
   end;
 
@@ -2898,7 +2904,7 @@ begin
   if not IsSavedPresetSelected then Exit; { built-ins + Custom are not deletable }
 
   Nm:= FCboPreset.Items[FCboPreset.ItemIndex];
-  if MessageDlg(Format('Delete saved preset "%s"?', [Nm]), mtConfirmation,
+  if IdeMessageDlg(Format('Delete saved preset "%s"?', [Nm]), mtConfirmation,
     [mbYes, mbNo], 0) <> mrYes then Exit;
 
   DeleteNamingPreset(Nm);
@@ -2913,7 +2919,7 @@ end;
 
 procedure TLintOptionsFrame.BtnReloadClick(Sender: TObject);
 begin
-  if (DecideUnsaved(FDirty, FHasData, upInteractive) = uaAsk) and (MessageDlg('Discard the unsaved changes and reload?',
+  if (DecideUnsaved(FDirty, FHasData, upInteractive) = uaAsk) and (IdeMessageDlg('Discard the unsaved changes and reload?',
        mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then Exit;
   FDirty:= False;
   ReloadCatalogAndConfig;

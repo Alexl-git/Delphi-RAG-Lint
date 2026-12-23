@@ -595,6 +595,7 @@ uses
   , DragLint.Plugin.Help       { DLOpenHelpUrl }
   , DRagLint.Core.JsonFile    { WriteJsonFileAtomic -- pretty, no BOM, atomic }
   , DragLint.Plugin.ManifestPaths { PluginManifestWriteTarget -- layout v2 phase 3 }
+  , DragLint.Plugin.ThemeHook
   ;
 
 const
@@ -910,7 +911,7 @@ begin
   FLblLibWarning:= DLNewLabel(FGrpLibIndex, 'Indexing the full library (RTL + DevExpress + browsing paths) can take several minutes.', LM, GY);
   FLblLibWarning.AutoSize  := False; { must be off for WordWrap to honor the fixed Width below }
   FLblLibWarning.Font.Style:= [fsBold];
-  FLblLibWarning.Font.Color:= clMaroon;
+  FLblLibWarning.Font.Color:= ThemeStatusColor(clMaroon);
   FLblLibWarning.WordWrap  := True;
   FLblLibWarning.Width     := FGrpLibIndex.Width - LM * 2;
   FLblLibWarning.Height    := 32;

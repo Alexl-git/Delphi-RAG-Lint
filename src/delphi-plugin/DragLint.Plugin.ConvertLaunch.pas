@@ -100,6 +100,7 @@ uses
   , DragLint.Plugin.JobQueue
   , DragLint.Plugin.Settings
   , DragLint.Plugin.Telemetry
+  , DragLint.Plugin.ThemeHook
   ;
 
 const
@@ -287,7 +288,7 @@ function RefusedForLivingChild: Boolean;
 begin
   Result:= GChildUnit <> '';
   if Result then
-    ShowMessage('The conversion editor is already open for ' + ExtractFileName(GChildUnit) + ' -- close it first.');
+    IdeShowMessage('The conversion editor is already open for ' + ExtractFileName(GChildUnit) + ' -- close it first.');
 end;
 
 { False with nothing started. The handle goes to the waiter; a failed start tells the caller.
@@ -302,7 +303,7 @@ begin
   FillChar(SI, SizeOf(SI), 0);
   SI.cb:= SizeOf(SI);
   FillChar(PI, SizeOf(PI), 0);
-  Buf:= pCmd;
+  Buf:= pCmd + ThemeLaunchArgs;
   UniqueString(Buf);
   DLT(LOG_TOPIC, 'launch: ' + pCmd);
   Result:= CreateProcessW(nil, PWideChar(Buf), nil, nil, False, DETACHED_PROCESS, nil, nil, SI, PI);  // dl:ok taint-command-injection@edd6 -- the exe is the user's own Options override, beside which the editor is looked up; the arguments are quoted paths from the IDE
@@ -326,13 +327,13 @@ begin
   Result:= RequireEngine(Exe);
   if not Result then
   begin
-    ShowMessage('drag-lint: ' + ENGINE_NOT_FOUND_MSG);
+    IdeShowMessage('drag-lint: ' + ENGINE_NOT_FOUND_MSG);
     Exit;
   end;
   pEditor:= ExtractFilePath(Exe) + EDITOR_EXE;
   Result:= FileExists(pEditor);
   if not Result then
-    ShowMessage(EDITOR_EXE + ' is not beside the engine (' + pEditor + ') -- install the release pack.');
+    IdeShowMessage(EDITOR_EXE + ' is not beside the engine (' + pEditor + ') -- install the release pack.');
 end;
 
 function RequestsFolder: string;
@@ -342,7 +343,7 @@ end;
 
 procedure TellNoCapability;
 begin
-  ShowMessage(EDITOR_EXE + ' beside the engine does not support --convert-request (older build)');
+  IdeShowMessage(EDITOR_EXE + ' beside the engine does not support --convert-request (older build)');
 end;
 
 { Runs pThen once the editor is known to take a request. Never at IDE start: the first
@@ -391,7 +392,7 @@ function SavedOrClean(const pModule: IOTAModule; const pPas: string): Boolean;
 begin
   Result:= not ModuleIsDirty(pModule);
   if Result then Exit;
-  if MessageDlg(ExtractFileName(pPas) + ' has unsaved changes. Save it and continue?',
+  if IdeMessageDlg(ExtractFileName(pPas) + ' has unsaved changes. Save it and continue?',
     mtConfirmation, [mbYes, mbCancel], 0) = mrYes then Result:= pModule.Save(False, True);
 end;
 
@@ -413,7 +414,7 @@ begin
   Db:= if Proj <> '' then PrimaryDbForProject(Proj, LoadSettings) else '';
   if Db = '' then
   begin
-    ShowMessage('drag-lint: the active project has no index -- build it first (Index && Maintenance).');
+    IdeShowMessage('drag-lint: the active project has no index -- build it first (Index && Maintenance).');
     Exit;
   end;
   if (not SavedOrClean(Module, pSel.Pas)) or RefusedForLivingChild then Exit;
@@ -438,13 +439,13 @@ begin
   { The request stays on disk through every failure below: it is the diagnostic. }
   if not Module.Close then
   begin
-    ShowMessage('Could not close ' + ExtractFileName(pSel.Pas) + ' in the IDE');
+    IdeShowMessage('Could not close ' + ExtractFileName(pSel.Pas) + ' in the IDE');
     Exit;
   end;
   Module:= nil;
   if not StartChild(ConvertLaunchCommand(pEditor, ReqPath, pSel.Pas, Db, Plat), pSel.Pas, pSel.Pas, Db) then
   begin
-    ShowMessage('Could not start ' + pEditor + ': ' + SysErrorMessage(GetLastError));
+    IdeShowMessage('Could not start ' + pEditor + ': ' + SysErrorMessage(GetLastError));
     ReopenUnit(pSel.Pas);
   end;
 end;
@@ -456,7 +457,7 @@ var
 begin
   if not ReadSelection(Sel) then
   begin
-    ShowMessage('Select one or more components on the form first.');
+    IdeShowMessage('Select one or more components on the form first.');
     Exit;
   end;
   if not FindEditor(Editor) then Exit;
@@ -489,7 +490,7 @@ begin
   Module:= CurrentModule;
   if Module = nil then
   begin
-    ShowMessage('drag-lint: open a unit first.');
+    IdeShowMessage('drag-lint: open a unit first.');
     Exit;
   end;
   Pas:= ChangeFileExt(Module.FileName, PAS_EXT);
@@ -499,7 +500,7 @@ begin
   Db:= if Proj <> '' then PrimaryDbForProject(Proj, LoadSettings) else '';
   { No request, so no probe: every editor that ships takes --form. }
   if not StartChild(ConvertLaunchCommand(Editor, '', Pas, Db, GetActivePlatformForLibrary), Pas, '', Db) then
-    ShowMessage('Could not start ' + Editor + ': ' + SysErrorMessage(GetLastError));
+    IdeShowMessage('Could not start ' + Editor + ': ' + SysErrorMessage(GetLastError));
 end;
 
 procedure UpdateConvertComponentsMenu(Sender: TObject);

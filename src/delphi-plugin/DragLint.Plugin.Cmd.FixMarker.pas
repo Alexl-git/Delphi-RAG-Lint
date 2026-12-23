@@ -28,7 +28,8 @@ uses
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.Editor,
-  DRagLint.Core.ThreadJoin;
+  DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'fix-marker';
@@ -77,20 +78,20 @@ var
 begin
   if not CaretPosition(FileName, Line0) then
   begin
-    ShowMessage('drag-lint: put the caret on the finding''s line in an editor first.');
+    IdeShowMessage('drag-lint: put the caret on the finding''s line in an editor first.');
     Exit;
   end;
   Rule:= RuleAtLine(FileName, Line0);
   if Rule = '' then
   begin
-    ShowMessage(Format('drag-lint: no drag-lint finding on line %d.', [Line0 + 1]));
+    IdeShowMessage(Format('drag-lint: no drag-lint finding on line %d.', [Line0 + 1]));
     Exit;
   end;
   Exe:= EngineExeOrEmpty;
   Db := ResolvePrimaryIndexDb;
   if (Exe = '') or (Db = '') then
   begin
-    ShowMessage('drag-lint: no engine or no project index.');
+    IdeShowMessage('drag-lint: no engine or no project index.');
     Exit;
   end;
   { the with rules run unwith, which builds the project: --project is required, so refuse here rather than run a command that exits 2 }
@@ -98,10 +99,10 @@ begin
   Blocked:= FixBlockedReason(Rule, Project);
   if Blocked <> '' then
   begin
-    ShowMessage(Blocked);
+    IdeShowMessage(Blocked);
     Exit;
   end;
-  case MessageDlg(Format('Fix %s on line %d with drag-lint?', [Rule, Line0 + 1]) + sLineBreak + sLineBreak +
+  case IdeMessageDlg(Format('Fix %s on line %d with drag-lint?', [Rule, Line0 + 1]) + sLineBreak + sLineBreak +
                   'Yes = apply now (the engine keeps a backup copy)' + sLineBreak +
                   'No  = preview only (nothing is changed)', mtConfirmation, [mbYes, mbNo, mbCancel], 0) of
     mrYes: Apply:= True;
@@ -134,7 +135,7 @@ begin
         procedure
         begin
           ReloadAfterRun(Before);
-          ShowMessage(Copy(Output, 1, OUTPUT_SHOW_MAX));
+          IdeShowMessage(Copy(Output, 1, OUTPUT_SHOW_MAX));
         end);
     end).Start;
 end;

@@ -254,7 +254,8 @@ uses
   System.StrUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
-  Vcl.Dialogs;
+  Vcl.Dialogs,
+  DragLint.Plugin.ThemeHook;
 
 const
   PATH_SEP = '>';
@@ -401,7 +402,7 @@ end;
 
 procedure Cmd152NotYetAvailable(const pId: string);
 begin
-  ShowMessage('drag-lint: "' + pId + '" is not available in this build yet.');
+  IdeShowMessage('drag-lint: "' + pId + '" is not available in this build yet.');
 end;
 
 initialization

@@ -23,7 +23,8 @@ uses
   DragLint.Plugin.Settings,
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.UsagesForm,
-  DragLint.Plugin.Editor;
+  DragLint.Plugin.Editor,
+  DragLint.Plugin.ThemeHook;
 
 const
   OWNER_LANE = 'FUSCOPE';
@@ -35,7 +36,7 @@ begin
   var Sym: string:= IdentifierAtCursor;
   if Sym = '' then
   begin
-    ShowMessage('drag-lint Find Usages: put the caret on an identifier first.');
+    IdeShowMessage('drag-lint Find Usages: put the caret on an identifier first.');
     Exit;
   end;
   var Exe: string;

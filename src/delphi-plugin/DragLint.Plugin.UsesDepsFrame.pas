@@ -821,6 +821,7 @@ uses
   , Vcl.Dialogs    { MessageDlg: the Apply confirmation }
   , System.UITypes { mtConfirmation / mbYes / mbNo / mrYes }
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
+  , DragLint.Plugin.ThemeHook
   ;
 
 const
@@ -1579,7 +1580,7 @@ begin
   { the same Yes/No gate (default No) the Structure tree asks before its apply }
   if AApply then
     for var Row in FCycles do
-      if (Row.Cycle = N) and (MessageDlg(CycleFixApplyConfirmText(Row), mtConfirmation, [mbYes, mbNo], 0, mbNo) <> mrYes) then
+      if (Row.Cycle = N) and (IdeMessageDlg(CycleFixApplyConfirmText(Row), mtConfirmation, [mbYes, mbNo], 0, mbNo) <> mrYes) then
       begin
         Report('cycles --fix: cancelled -- nothing written.');
         Exit;
@@ -1663,7 +1664,9 @@ begin
     the TCustomForm Create path calls InitInheritedComponent and raises
     EResNotFound. Same as TLintOptionsFrame and TDragLintStructureForm. }
   inherited CreateNew(AOwner);
+  ParentFont:= True; { IDETHEME25: embedded in a host it takes the host's font; in the IDE ThemeForm sets the IDE UI font }
   BuildControls;
+  ThemeForm(Self, TUsesDepsFrame);
 end;
 
 procedure TUsesDepsFrame.BuildControls;

@@ -29,7 +29,8 @@ uses
   DragLint.Plugin.ModuleReload,
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.ProcRun,
-  DRagLint.Core.ThreadJoin;
+  DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'disable-rule';
@@ -37,10 +38,21 @@ const
   RUN_TIMEOUT_MS = 60000;
   { The engine's answer is shown in a dialog, so only its head. }
   OUTPUT_SHOW_MAX = 800;
-  { TTaskDialog command-link ids, one per scope (D1 order). }
-  ID_LINE    = 101;
-  ID_UNIT    = 102;
-  ID_PROJECT = 103;
+  { IdeChoiceDlg answers, one per scope (D1 order). }
+  CHOICE_LINE    = 0;
+  CHOICE_UNIT    = 1;
+  CHOICE_PROJECT = 2;
+
+resourcestring
+  SScopeCaption     = 'drag-lint: Disable Rule';
+  SScopeTitle       = 'Disable %s';
+  SScopeText        = 'Finding on line %d of %s. Where should the rule stay silent?';
+  SScopeLine        = 'Disable here (this line)';
+  SScopeUnit        = 'Disable in this unit';
+  SScopeProject     = 'Disable in this project';
+  SScopeLineHint    = 'Writes a dl:ok marker with your reason on this line.';
+  SScopeUnitHint    = 'Adds this unit to the rule''s exclude_units in the project lint config. The source is not changed.';
+  SScopeProjectHint = 'Turns the rule off in the project lint config (the file the Lint Options dock saves).';
 
 { The caret's file and 0-based line in the top editor; False when no editor is open. }
 function CaretPosition(out pFileName: string; out pLine0: Integer): Boolean;
@@ -74,39 +86,18 @@ begin
   Result:= if P <> nil then P.FileName else '';
 end;
 
-{ One command link on the task dialog. }
-procedure AddLink(pDialog: TTaskDialog; const pCaption, pHint: string; pId: Integer);
-begin
-  var B: TTaskDialogButtonItem:= TTaskDialogButtonItem(pDialog.Buttons.Add);
-  B.Caption:= pCaption;
-  B.CommandLinkHint:= pHint;
-  B.ModalResult:= pId;
-end;
 
 { Asks for the scope with three command links; '' when cancelled. }
 function AskScope(const pRule: string; pLine1: Integer; const pFileName: string): string;
 begin
-  Result:= '';
-  var TD: TTaskDialog:= TTaskDialog.Create(nil);
-  try
-    TD.Caption:= 'drag-lint: Disable Rule';
-    TD.Title:= Format('Disable %s', [pRule]);
-    TD.Text:= Format('Finding on line %d of %s. Where should the rule stay silent?', [pLine1, ExtractFileName(pFileName)]);
-    TD.Flags:= [tfUseCommandLinks, tfAllowDialogCancellation];
-    TD.CommonButtons:= [tcbCancel];
-    AddLink(TD, 'Disable here (this line)', 'Writes a dl:ok marker with your reason on this line.', ID_LINE);
-    AddLink(TD, 'Disable in this unit',
-      'Adds this unit to the rule''s exclude_units in the project lint config. The source is not changed.', ID_UNIT);
-    AddLink(TD, 'Disable in this project',
-      'Turns the rule off in the project lint config (the file the Lint Options dock saves).', ID_PROJECT);
-    if not TD.Execute then Exit;
-    case TD.ModalResult of
-      ID_LINE   : Result:= 'line';
-      ID_UNIT   : Result:= 'unit';
-      ID_PROJECT: Result:= 'project';
-    end;
-  finally
-    TD.Free;
+  { IDETHEME25: a themed VCL dialog (the native task dialog never follows a dark IDE theme). }
+  case IdeChoiceDlg(SScopeCaption, Format(SScopeTitle, [pRule]), Format(SScopeText, [pLine1, ExtractFileName(pFileName)]),
+    [SScopeLine, SScopeUnit, SScopeProject], [SScopeLineHint, SScopeUnitHint, SScopeProjectHint]) of
+    CHOICE_LINE   : Result:= 'line';
+    CHOICE_UNIT   : Result:= 'unit';
+    CHOICE_PROJECT: Result:= 'project';
+  else
+    Result:= '';
   end;
 end;
 
@@ -136,16 +127,16 @@ begin
   end;
   if Problem <> '' then
   begin
-    ShowMessage('drag-lint: ' + Problem);
+    IdeShowMessage('drag-lint: ' + Problem);
     Exit;
   end;
   Scope:= AskScope(Rule, Line0 + 1, FileName);
   if Scope = '' then Exit;
   Reason:= '';
-  if not InputQuery('drag-lint: Disable ' + Rule, 'One-line reason (stored with the entry and today''s date):', Reason) then Exit;
+  if not IdeInputQuery('drag-lint: Disable ' + Rule, 'One-line reason (stored with the entry and today''s date):', Reason) then Exit;
   if Trim(Reason) = '' then
   begin
-    ShowMessage('drag-lint: a reason is required; nothing was changed.');
+    IdeShowMessage('drag-lint: a reason is required; nothing was changed.');
     Exit;
   end;
   if Scope = 'line' then
@@ -173,7 +164,7 @@ begin
         procedure
         begin
           ReloadAfterRun(Before);
-          ShowMessage(Copy(Output, 1, OUTPUT_SHOW_MAX));
+          IdeShowMessage(Copy(Output, 1, OUTPUT_SHOW_MAX));
         end);
     end).Start;
 end;

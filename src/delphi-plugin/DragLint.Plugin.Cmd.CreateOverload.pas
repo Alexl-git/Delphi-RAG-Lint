@@ -23,7 +23,8 @@ uses
   DragLint.Plugin.PrefillQName,
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.RefactorDialogIde,
-  DragLint.Plugin.CreateOverloadSpec; // dl:unit DragLint.Plugin.CreateOverloadSpec accepted -- the verb, caption and fields of ONE command travel together
+  DragLint.Plugin.CreateOverloadSpec, // dl:unit DragLint.Plugin.CreateOverloadSpec accepted -- the verb, caption and fields of ONE command travel together
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'create-overload';
@@ -36,14 +37,14 @@ var
 begin
   if not NewIdeRefactorSpec(CREATE_OVERLOAD_WHAT, CREATE_OVERLOAD_VERB, Spec, WhyNot) then
   begin
-    ShowMessage('drag-lint: ' + WhyNot);
+    IdeShowMessage('drag-lint: ' + WhyNot);
     Exit;
   end;
   { Apply is compile-gated and the verb never guesses the build: it needs the project the user has open }
   Project:= GetActiveProjectFilePath;
   if Project = '' then
   begin
-    ShowMessage('drag-lint: ' + CREATE_OVERLOAD_WHAT + ': no active project -- open the project first.');
+    IdeShowMessage('drag-lint: ' + CREATE_OVERLOAD_WHAT + ': no active project -- open the project first.');
     Exit;
   end;
   Spec.FixedArgs:= CreateOverloadFixedArgs(Spec.FixedArgs[1], Project);

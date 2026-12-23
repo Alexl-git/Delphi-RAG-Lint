@@ -26,7 +26,8 @@ uses
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.MoveMemberSpec,  // dl:unit DragLint.Plugin.MoveMemberSpec accepted -- the verb, caption and fields of ONE command travel together
-  DRagLint.Core.ThreadJoin;
+  DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'move-member';
@@ -92,7 +93,7 @@ var
 begin
   if not NewIdeRefactorSpec(MOVE_MEMBER_WHAT, MOVE_MEMBER_VERB, Spec, WhyNot) then
   begin
-    ShowMessage('drag-lint: ' + WhyNot);
+    IdeShowMessage('drag-lint: ' + WhyNot);
     Exit;
   end;
   PrefillThen(Spec.ExePath, Spec.FixedArgs[1], IdentifierAtCursor,

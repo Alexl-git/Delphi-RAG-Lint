@@ -1,0 +1,404 @@
+unit DragLint.Plugin.ThemeHook;
+
+{ IDETHEME25 (2.5): the ToolsAPI-free half of IDE theming.
+
+  Many plugin units are linked into test programs that cannot see ToolsAPI /
+  designide (RefactorDialog, ReportProgress, SignatureForm, GridPropDiff.Form,
+  ...). They still create windows the user sees inside a light or dark IDE, so
+  they theme through THIS unit: DragLint.Plugin.Theme (ToolsAPI) installs the
+  real themer at initialization; in a test program nothing is installed and every
+  call here is a no-op that leaves the VCL defaults.
+
+  The message helpers exist because VCL's MessageDlg / ShowMessage show the
+  native Windows task dialog (never dark) and InputQuery builds a private form
+  class no caller can reach; IdeMessageDlg / IdeShowMessage / IdeInputQuery build
+  a VCL form, theme it, then show it modally. }
+
+interface
+
+uses
+  System.Classes
+  , System.UITypes
+  , Vcl.Forms
+  , Vcl.Graphics
+  ;
+
+type
+  /// <summary>Gives a form the colours of the IDE (DragLint.Plugin.Theme.ApplyIdeTheme).</summary>
+  TFormThemer = procedure(AForm: TCustomForm; AFormClass: TCustomFormClass);
+  /// <summary>Maps a system colour through the IDE theme (DragLint.Plugin.Theme.ThemedColor).</summary>
+  TColorThemer = function(ASystemColor: TColor): TColor;
+  /// <summary>Answers a font of the IDE: name and size in points.</summary>
+  TFontQuery = function(out AName: string; out ASize: Integer): Boolean;
+  /// <summary>Answers whether the IDE runs a dark theme.</summary>
+  TDarkQuery = function: Boolean;
+
+  /// <summary>The ToolsAPI side of theming, installed by DragLint.Plugin.Theme.</summary>
+  TThemeHooks = record
+    /// <summary>Applies colours, style hooks and the UI font to a form.</summary>
+    Form: TFormThemer;
+    /// <summary>Maps a system colour through the IDE theme.</summary>
+    Color: TColorThemer;
+    /// <summary>Adjusts a status colour (clRed, clMaroon, ...) until it is readable on the themed background.</summary>
+    Status: TColorThemer;
+    /// <summary>The IDE user-interface font (Tools > Options > User Interface).</summary>
+    UiFont: TFontQuery;
+    /// <summary>The code editor font (Tools > Options > Editor).</summary>
+    CodeFont: TFontQuery;
+    /// <summary>True when the IDE theme is dark (DragLint.Plugin.Theme.IsDarkTheme).</summary>
+    Dark: TDarkQuery;
+  end;
+
+/// <summary>Installs the themers every call in this unit forwards to.</summary>
+/// <param name="pHooks">The hooks; Default(TThemeHooks) uninstalls.</param>
+/// <remarks>Called by DragLint.Plugin.Theme at initialization (empty hooks at finalization). Main thread only.</remarks>
+procedure SetThemeHooks(const pHooks: TThemeHooks);
+
+/// <summary>Gives a font the IDE user-interface font name and size.</summary>
+/// <param name="AFont">The font to change (a form's Font, or Screen.MessageFont).</param>
+/// <param name="pPPI">Pixels per inch the font is drawn at (the control's CurrentPPI): the size is set as
+/// a Height at that PPI, so the form's own DPI scaling is not applied twice.</param>
+/// <remarks>No IDE font known (outside the IDE): AFont is left unchanged.</remarks>
+procedure ThemeUiFont(AFont: TFont; pPPI: Integer);
+
+/// <summary>Gives a font the IDE code editor font name and size, for panes that show source code.</summary>
+/// <param name="AFont">The font to change.</param>
+/// <param name="pPPI">Pixels per inch the font is drawn at (the control's CurrentPPI).</param>
+/// <returns>True when an editor font was known and applied; False leaves AFont unchanged.</returns>
+function ThemeCodeFont(AFont: TFont; pPPI: Integer): Boolean;
+
+/// <summary>Applies the IDE theme to a form when a themer is installed.</summary>
+/// <param name="AForm">The form to theme; nil is ignored.</param>
+/// <param name="AFormClass">The form's class, registered with the IDE theme engine.</param>
+/// <remarks>No-op outside the IDE (no themer installed). Main thread only.</remarks>
+procedure ThemeForm(AForm: TCustomForm; AFormClass: TCustomFormClass);
+
+/// <summary>Maps a system colour through the IDE theme.</summary>
+/// <param name="ASystemColor">A system colour constant such as clInfoBk.</param>
+/// <returns>The themed colour, or ASystemColor when no themer is installed.</returns>
+function ThemeColor(ASystemColor: TColor): TColor;
+
+/// <summary>A status colour readable on the themed background (DragLint.Plugin.Theme.ThemedStatusColor).</summary>
+/// <param name="ABase">The intended colour, e.g. clMaroon for a warning.</param>
+/// <returns>ABase adjusted for contrast, or ABase when no themer is installed.</returns>
+function ThemeStatusColor(ABase: TColor): TColor;
+
+/// <summary>Themed replacement for Vcl.Dialogs.MessageDlg.</summary>
+/// <param name="pMsg">Message text.</param>
+/// <param name="pType">Dialog type (icon and caption).</param>
+/// <param name="pButtons">Buttons to show.</param>
+/// <param name="pHelpCtx">Help context; 0 for none.</param>
+/// <returns>The modal result of the button pressed (mrYes, mrNo, ...).</returns>
+function IdeMessageDlg(const pMsg: string; pType: TMsgDlgType; pButtons: TMsgDlgButtons; pHelpCtx: Longint): Integer; overload;
+
+/// <summary>Themed replacement for Vcl.Dialogs.MessageDlg with a default button.</summary>
+/// <param name="pMsg">Message text.</param>
+/// <param name="pType">Dialog type (icon and caption).</param>
+/// <param name="pButtons">Buttons to show.</param>
+/// <param name="pHelpCtx">Help context; 0 for none.</param>
+/// <param name="pDefault">The button that has the focus.</param>
+/// <returns>The modal result of the button pressed.</returns>
+function IdeMessageDlg(const pMsg: string; pType: TMsgDlgType; pButtons: TMsgDlgButtons; pHelpCtx: Longint;
+  pDefault: TMsgDlgBtn): Integer; overload;
+
+/// <summary>Themed replacement for Vcl.Dialogs.ShowMessage.</summary>
+/// <param name="pMsg">Message text.</param>
+procedure IdeShowMessage(const pMsg: string);
+
+/// <summary>Themed replacement for the one-prompt Vcl.Dialogs.InputQuery.</summary>
+/// <param name="pCaption">Window caption.</param>
+/// <param name="pPrompt">Label text; a leading #31 masks the edit (password character), as in VCL.</param>
+/// <param name="pValue">In: the initial text. Out: the entered text when the result is True.</param>
+/// <returns>True when the user pressed OK.</returns>
+function IdeInputQuery(const pCaption, pPrompt: string; var pValue: string): Boolean;
+
+/// <summary>Themed replacement for Vcl.Dialogs.InputBox.</summary>
+/// <param name="pCaption">Window caption.</param>
+/// <param name="pPrompt">Label text.</param>
+/// <param name="pDefault">Initial text, also the result on Cancel.</param>
+/// <returns>The entered text, or pDefault on Cancel.</returns>
+function IdeInputBox(const pCaption, pPrompt, pDefault: string): string;
+
+/// <summary>Themed replacement for a command-link TTaskDialog: one button per choice, each with a hint line.</summary>
+/// <param name="pCaption">Window caption.</param>
+/// <param name="pTitle">Bold first line.</param>
+/// <param name="pText">Explanation under the title.</param>
+/// <param name="pChoices">Button captions, in order.</param>
+/// <param name="pHints">One hint per choice (same length as pChoices; missing entries show none).</param>
+/// <returns>The 0-based index of the choice pressed, or -1 on Cancel / Esc.</returns>
+function IdeChoiceDlg(const pCaption, pTitle, pText: string; const pChoices, pHints: array of string): Integer;
+
+/// <summary>The command-line switches that hand the IDE theme, UI font and editor font to a GUI exe the plugin starts.</summary>
+/// <returns>' --theme light|dark --ui-font "NAME,SIZE" --code-font "NAME,SIZE"' (each part only when known), or ''
+/// outside the IDE (no hooks installed).</returns>
+/// <remarks>The switches of lane EXETHEME25 (src\common\DRagLint.UI.Theme.pas), understood by drag-lint-view.exe,
+/// dl-console.exe, drag-lint-config.exe, ConvRulesEditor.exe, dl-field-repo.exe and dl-project-setup.exe. Sizes are
+/// points. A double quote in a font name is dropped so the argument stays one argument.</remarks>
+function ThemeLaunchArgs: string;
+
+implementation
+
+uses
+  System.SysUtils
+  , Winapi.Windows
+  , Vcl.Controls
+  , Vcl.StdCtrls
+  , Vcl.Dialogs
+  ;
+
+const
+  INPUT_WIDTH  = 420;
+  INPUT_MARGIN = 12;
+  BUTTON_WIDTH = 80;
+  BUTTON_GAP   = 8;
+  MASK_PREFIX  = #31;
+  MASK_CHAR    = '*';
+  POINTS_PER_INCH = 72;
+  { modal results of IdeChoiceDlg's buttons: above every mrXxx constant }
+  CHOICE_RESULT_BASE = 100;
+
+var
+  GHooks: TThemeHooks;
+
+procedure SetThemeHooks(const pHooks: TThemeHooks);
+begin
+  GHooks:= pHooks;
+end;
+
+procedure ThemeForm(AForm: TCustomForm; AFormClass: TCustomFormClass);
+begin
+  if Assigned(AForm) and Assigned(GHooks.Form) then GHooks.Form(AForm, AFormClass);
+end;
+
+function ThemeColor(ASystemColor: TColor): TColor;
+begin
+  Result:= if Assigned(GHooks.Color) then GHooks.Color(ASystemColor) else ASystemColor;
+end;
+
+function ThemeStatusColor(ABase: TColor): TColor;
+begin
+  Result:= if Assigned(GHooks.Status) then GHooks.Status(ABase) else ABase;
+end;
+
+function SetFontFrom(pQuery: TFontQuery; AFont: TFont; pPPI: Integer): Boolean;
+var
+  Name: string;
+  Size: Integer;
+begin
+  Result:= Assigned(AFont) and Assigned(pQuery) and pQuery(Name, Size);
+  if not Result then Exit;
+  AFont.Name:= Name;
+  AFont.Height:= -MulDiv(Size, if pPPI > 0 then pPPI else Screen.PixelsPerInch, POINTS_PER_INCH);
+end;
+
+procedure ThemeUiFont(AFont: TFont; pPPI: Integer);
+begin
+  if not SetFontFrom(GHooks.UiFont, AFont, pPPI) then Exit; { no IDE font: the VCL default stays }
+end;
+
+function ThemeCodeFont(AFont: TFont; pPPI: Integer): Boolean;
+begin
+  Result:= SetFontFrom(GHooks.CodeFont, AFont, pPPI);
+end;
+
+{ CreateMessageDialog lays the dialog out with Screen.MessageFont, so the IDE UI
+  font goes in BEFORE the layout (and the shared screen font is put back after). }
+function CreateThemedMessageDialog(const pMsg: string; pType: TMsgDlgType; pButtons: TMsgDlgButtons;
+  pDefault: TMsgDlgBtn; pHasDefault: Boolean): TForm;
+var
+  Saved: TFont;
+begin
+  Saved:= TFont.Create;
+  try
+    Saved.Assign(Screen.MessageFont);
+    try
+      ThemeUiFont(Screen.MessageFont, Screen.PixelsPerInch);
+      Result:= if pHasDefault then CreateMessageDialog(pMsg, pType, pButtons, pDefault)
+        else CreateMessageDialog(pMsg, pType, pButtons);
+    finally
+      Screen.MessageFont:= Saved;
+    end;
+  finally
+    Saved.Free;
+  end;
+end;
+
+function ShowThemedModal(pDlg: TForm; pHelpCtx: Longint): Integer;
+begin
+  pDlg.HelpContext:= pHelpCtx;
+  pDlg.Position:= poScreenCenter;
+  ThemeForm(pDlg, TCustomFormClass(pDlg.ClassType));
+  Result:= pDlg.ShowModal;
+end;
+
+function IdeMessageDlg(const pMsg: string; pType: TMsgDlgType; pButtons: TMsgDlgButtons; pHelpCtx: Longint): Integer;
+var
+  Dlg: TForm;
+begin
+  Dlg:= CreateThemedMessageDialog(pMsg, pType, pButtons, mbOK, False);
+  try
+    Result:= ShowThemedModal(Dlg, pHelpCtx);
+  finally
+    Dlg.Free;
+  end;
+end;
+
+function IdeMessageDlg(const pMsg: string; pType: TMsgDlgType; pButtons: TMsgDlgButtons; pHelpCtx: Longint;
+  pDefault: TMsgDlgBtn): Integer;
+var
+  Dlg: TForm;
+begin
+  Dlg:= CreateThemedMessageDialog(pMsg, pType, pButtons, pDefault, True);
+  try
+    Result:= ShowThemedModal(Dlg, pHelpCtx);
+  finally
+    Dlg.Free;
+  end;
+end;
+
+procedure IdeShowMessage(const pMsg: string);
+begin
+  IdeMessageDlg(pMsg, mtCustom, [mbOK], 0);  // dl:ok function-result-ignored@924a -- REVIEWED 2026-12-23 IDETHEME25: an OK-only box has no answer to read
+end;
+
+function IdeInputQuery(const pCaption, pPrompt: string; var pValue: string): Boolean;
+var
+  Dlg   : TForm;
+  Prompt: TLabel;
+  Edit  : TEdit;
+  Ok    : TButton;
+  Cancel: TButton;
+  Masked: Boolean;
+begin
+  Masked:= pPrompt.StartsWith(MASK_PREFIX);
+  Dlg:= TForm.CreateNew(nil);
+  try
+    Dlg.Caption:= pCaption;
+    Dlg.BorderStyle:= bsDialog;
+    Dlg.Position:= poScreenCenter;
+    Dlg.ClientWidth:= Dlg.ScaleValue(INPUT_WIDTH);
+    ThemeUiFont(Dlg.Font, Dlg.CurrentPPI); { before the layout: the label and edit size from it }
+    Prompt:= TLabel.Create(Dlg);  // dl:ok object-leak@7300 -- REVIEWED 2026-12-23 IDETHEME25: created with Dlg as Owner; Dlg.Free frees it
+    Prompt.Parent:= Dlg;
+    Prompt.Left:= Dlg.ScaleValue(INPUT_MARGIN);
+    Prompt.Top:= Dlg.ScaleValue(INPUT_MARGIN);
+    Prompt.Width:= Dlg.ClientWidth - (2 * Dlg.ScaleValue(INPUT_MARGIN));
+    Prompt.WordWrap:= True;
+    Prompt.AutoSize:= True;
+    Prompt.Caption:= if Masked then pPrompt.Substring(1) else pPrompt;
+    Edit:= TEdit.Create(Dlg);
+    Edit.Parent:= Dlg;
+    Edit.Left:= Prompt.Left;
+    Edit.Top:= Prompt.Top + Prompt.Height + Dlg.ScaleValue(BUTTON_GAP);
+    Edit.Width:= Prompt.Width;
+    Edit.Text:= pValue;
+    if Masked then Edit.PasswordChar:= MASK_CHAR;
+    Cancel:= TButton.Create(Dlg);  // dl:ok object-leak@5351 -- REVIEWED 2026-12-23 IDETHEME25: created with Dlg as Owner; Dlg.Free frees it
+    Cancel.Parent:= Dlg;
+    Cancel.Caption:= 'Cancel';
+    Cancel.ModalResult:= mrCancel;
+    Cancel.Cancel:= True;
+    Cancel.Width:= Dlg.ScaleValue(BUTTON_WIDTH);
+    Cancel.Left:= Edit.Left + Edit.Width - Cancel.Width;
+    Cancel.Top:= Edit.Top + Edit.Height + Dlg.ScaleValue(INPUT_MARGIN);
+    Ok:= TButton.Create(Dlg);  // dl:ok object-leak@8801 -- REVIEWED 2026-12-23 IDETHEME25: created with Dlg as Owner; Dlg.Free frees it
+    Ok.Parent:= Dlg;
+    Ok.Caption:= 'OK';
+    Ok.ModalResult:= mrOk;
+    Ok.Default:= True;
+    Ok.Width:= Cancel.Width;
+    Ok.Left:= Cancel.Left - Ok.Width - Dlg.ScaleValue(BUTTON_GAP);
+    Ok.Top:= Cancel.Top;
+    Dlg.ClientHeight:= Cancel.Top + Cancel.Height + Dlg.ScaleValue(INPUT_MARGIN);
+    Dlg.ActiveControl:= Edit;
+    ThemeForm(Dlg, TForm);
+    Result:= Dlg.ShowModal = mrOk;
+    if Result then pValue:= Edit.Text;
+  finally
+    Dlg.Free;
+  end;
+end;
+
+function AddWrapLabel(pDlg: TForm; const pText: string; var pTop: Integer; pStyle: TFontStyles): TLabel;
+begin
+  Result:= TLabel.Create(pDlg);
+  Result.Parent:= pDlg;
+  Result.Left:= pDlg.ScaleValue(INPUT_MARGIN);
+  Result.Top:= pTop;
+  Result.Width:= pDlg.ClientWidth - (2 * pDlg.ScaleValue(INPUT_MARGIN));
+  Result.WordWrap:= True;
+  Result.AutoSize:= True;
+  Result.Font.Style:= pStyle;
+  Result.Caption:= pText;
+  pTop:= Result.Top + Result.Height + pDlg.ScaleValue(BUTTON_GAP);
+end;
+
+function IdeChoiceDlg(const pCaption, pTitle, pText: string; const pChoices, pHints: array of string): Integer;
+var
+  Dlg   : TForm;
+  Top   : Integer;
+  Button: TButton;
+begin
+  Dlg:= TForm.CreateNew(nil);
+  try
+    Dlg.Caption:= pCaption;
+    Dlg.BorderStyle:= bsDialog;
+    Dlg.Position:= poScreenCenter;
+    Dlg.ClientWidth:= Dlg.ScaleValue(INPUT_WIDTH);
+    ThemeUiFont(Dlg.Font, Dlg.CurrentPPI); { before the layout: every label sizes from it }
+    Top:= Dlg.ScaleValue(INPUT_MARGIN);
+    AddWrapLabel(Dlg, pTitle, Top, [fsBold]);
+    AddWrapLabel(Dlg, pText, Top, []);
+    for var I: Integer:= 0 to High(pChoices) do
+    begin
+      Button:= TButton.Create(Dlg);  // dl:ok object-leak@d235 -- REVIEWED 2026-12-23 IDETHEME25: created with Dlg as Owner; Dlg.Free frees it
+      Button.Parent:= Dlg;
+      Button.Caption:= pChoices[I];
+      Button.ModalResult:= CHOICE_RESULT_BASE + I;
+      Button.Left:= Dlg.ScaleValue(INPUT_MARGIN);
+      Button.Top:= Top;
+      Button.Width:= Dlg.ClientWidth - (2 * Dlg.ScaleValue(INPUT_MARGIN));
+      Top:= Button.Top + Button.Height + Dlg.ScaleValue(BUTTON_GAP) div 2;
+      if I <= High(pHints) then AddWrapLabel(Dlg, pHints[I], Top, []);
+    end;
+    Button:= TButton.Create(Dlg);
+    Button.Parent:= Dlg;
+    Button.Caption:= 'Cancel';
+    Button.ModalResult:= mrCancel;
+    Button.Cancel:= True;
+    Button.Width:= Dlg.ScaleValue(BUTTON_WIDTH);
+    Button.Left:= Dlg.ClientWidth - Dlg.ScaleValue(INPUT_MARGIN) - Button.Width;
+    Button.Top:= Top;
+    Dlg.ClientHeight:= Button.Top + Button.Height + Dlg.ScaleValue(INPUT_MARGIN);
+    ThemeForm(Dlg, TForm);
+    Result:= Dlg.ShowModal - CHOICE_RESULT_BASE;
+    if (Result < 0) or (Result > High(pChoices)) then Result:= -1;
+  finally
+    Dlg.Free;
+  end;
+end;
+
+function FontArg(const pSwitch: string; pQuery: TFontQuery): string;
+var
+  Name: string;
+  Size: Integer;
+begin
+  Result:= '';
+  if Assigned(pQuery) and pQuery(Name, Size) then
+    Result:= Format(' %s "%s,%d"', [pSwitch, Name.Replace('"', ''), Size]);
+end;
+
+function ThemeLaunchArgs: string;
+begin
+  Result:= '';
+  if Assigned(GHooks.Dark) then Result:= ' --theme ' + (if GHooks.Dark() then 'dark' else 'light');
+  Result:= Result + FontArg('--ui-font', GHooks.UiFont) + FontArg('--code-font', GHooks.CodeFont);
+end;
+
+function IdeInputBox(const pCaption, pPrompt, pDefault: string): string;
+begin
+  Result:= pDefault;
+  if not IdeInputQuery(pCaption, pPrompt, Result) then Result:= pDefault;
+end;
+
+end.

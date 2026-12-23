@@ -65,6 +65,7 @@ uses
   , ToolsAPI
   , DragLint.Plugin.Telemetry
   , DRagLint.Core.ThreadJoin
+  , DragLint.Plugin.ThemeHook
   ;
 
 const
@@ -151,7 +152,7 @@ function SaveUnsavedAfterAsking(const pOnly: TArray<string>; const pWhy: string)
 begin
   var Unsaved: TArray<string>:= UnsavedAmong(pOnly);
   if Length(Unsaved) = 0 then Exit(True);
-  if MessageDlg(SaveFirstQuestion(Unsaved, pWhy), mtConfirmation, [mbYes, mbNo], 0, mbNo) <> mrYes then Exit(False);
+  if IdeMessageDlg(SaveFirstQuestion(Unsaved, pWhy), mtConfirmation, [mbYes, mbNo], 0, mbNo) <> mrYes then Exit(False);
   for var P in Unsaved do
     try
       var Module: IOTAModule:= ModuleOf(P);

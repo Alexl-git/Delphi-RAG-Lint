@@ -32,7 +32,8 @@ uses
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.ExtractInterfaceModel,
-  DRagLint.Core.ThreadJoin;
+  DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'extract-interface';
@@ -132,6 +133,7 @@ begin
     Cancel.ModalResult:= mrCancel;
     Cancel.SetBounds(Sc(Form, PICKER_WIDTH - PICKER_BUTTON_W - PICKER_MARGIN),
       Sc(Form, PICKER_HEIGHT - PICKER_MARGIN - PICKER_BUTTON_H), Sc(Form, PICKER_BUTTON_W), Sc(Form, PICKER_BUTTON_H));
+    ThemeForm(Form, TForm);
     if Form.ShowModal <> mrOk then Exit;
     for var I: Integer:= 0 to List.Items.Count - 1 do
       if List.Checked[I] then Result:= Result + [List.Items[I]];
@@ -146,12 +148,12 @@ begin
   var Plan: TEiPlan:= ParseEiPlan(pOutput);
   if not Plan.Valid then
   begin
-    ShowMessage('drag-lint: Extract Interface: ' + Copy(Plan.ParseError, 1, OUTPUT_SHOW_MAX));
+    IdeShowMessage('drag-lint: Extract Interface: ' + Copy(Plan.ParseError, 1, OUTPUT_SHOW_MAX));
     Exit;
   end;
   if Plan.Refused then
   begin
-    ShowMessage('drag-lint: Extract Interface refused (' + Plan.RefusalKind + '): ' + Plan.RefusalReason);
+    IdeShowMessage('drag-lint: Extract Interface refused (' + Plan.RefusalKind + '): ' + Plan.RefusalReason);
     Exit;
   end;
   ShowIdeRefactorDialog(BuildExtractInterfaceSpec(pSpec, pClasses, GetActiveProjectFilePath, Plan));
@@ -166,18 +168,18 @@ var
 begin
   if not CaretLine(FileName, Line) then
   begin
-    ShowMessage('drag-lint: open the unit with the class to extract an interface from first.');
+    IdeShowMessage('drag-lint: open the unit with the class to extract an interface from first.');
     Exit;
   end;
   if not NewIdeRefactorSpec('Extract Interface', COMMAND_ID, Spec, WhyNot) then
   begin
-    ShowMessage('drag-lint: ' + WhyNot);
+    IdeShowMessage('drag-lint: ' + WhyNot);
     Exit;
   end;
   { the engine reads the file on disk: saved after asking, never behind the user's back (1.70) }
   if not SaveUnsavedAfterAsking([FileName], 'Extract Interface reads the unit on disk.') then
   begin
-    ShowMessage('drag-lint: Extract Interface not run -- ' + ExtractFileName(FileName) + ' has unsaved changes.');
+    IdeShowMessage('drag-lint: Extract Interface not run -- ' + ExtractFileName(FileName) + ' has unsaved changes.');
     Exit;
   end;
   RunAsync(Format('"%s" outline --in "%s" --db "%s" --json', [Spec.ExePath, FileName, ResolvePrimaryIndexDb]),
@@ -186,7 +188,7 @@ begin
       var Rows: TArray<TEiClassRow>:= ParseOutlineClasses(pOutline, Line);
       if Length(Rows) = 0 then
       begin
-        ShowMessage('drag-lint: no class found in ' + ExtractFileName(FileName) + '.');
+        IdeShowMessage('drag-lint: no class found in ' + ExtractFileName(FileName) + '.');
         Exit;
       end;
       var Classes: TArray<string>:= PickClasses(Rows);

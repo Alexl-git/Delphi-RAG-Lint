@@ -138,6 +138,9 @@ procedure ShowDragLintSignature(const ASigLabel: string; AActiveParam: Integer; 
 
 implementation
 
+uses
+  DragLint.Plugin.ThemeHook;
+
 { ---- TDragLintSignatureForm ---- }
 
 constructor TDragLintSignatureForm.Create(AOwner: TComponent);
@@ -147,7 +150,7 @@ begin
   Caption    := '';
   BorderStyle:= bsNone;
   FormStyle  := fsStayOnTop;
-  Color      := clInfoBk;
+  Color      := ThemeColor(clInfoBk);
   KeyPreview := True;
   Position   := poDesigned;
 
@@ -157,15 +160,23 @@ begin
   FLabel.Parent:= Self;
   FLabel.Align := alClient;
   FLabel.Layout:= tlCenter;
-  FLabel.Font.Name:= 'Consolas';
-  FLabel.Font.Size:= 9;
-  FLabel.Color   := clInfoBk;
+  if not ThemeCodeFont(FLabel.Font, CurrentPPI) then { a signature is code: the IDE editor font }
+  begin
+    FLabel.Font.Name:= 'Consolas';  // theme-ok: fallback outside the IDE or with no editor font -- REVIEWED 2026-12-23 IDETHEME25
+    FLabel.Font.Size:= 9;  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
+  end;
+  FLabel.Color   := Color;
   FLabel.AutoSize:= False;
 
   FCloseTimer:= TTimer.Create(Self);
   FCloseTimer.Enabled := False;
   FCloseTimer.Interval:= 30000;
   FCloseTimer.OnTimer := HandleTimerTick;
+  ThemeForm(Self, TDragLintSignatureForm);
+  { after ThemeForm: a tooltip keeps the info colours, mapped through the IDE theme }
+  Color            := ThemeColor(clInfoBk);
+  FLabel.Color     := Color;
+  FLabel.Font.Color:= ThemeColor(clInfoText);
 end; // constructor
 
 procedure TDragLintSignatureForm.DoClose(var Action: TCloseAction);

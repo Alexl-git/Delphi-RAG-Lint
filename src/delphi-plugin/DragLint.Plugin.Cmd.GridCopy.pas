@@ -137,6 +137,7 @@ uses
   DragLint.Plugin.Theme,
   DragLint.Plugin.FieldSelectDialog,
   {$ENDIF}
+  DragLint.Plugin.ThemeHook,
   DragLint.Plugin.Cmd152;
 
 const
@@ -391,7 +392,7 @@ function SavedOrClean(const pModule: IOTAModule): Boolean;
 begin
   Result:= not ModuleIsDirty(pModule);
   if Result then Exit;
-  if MessageDlg(ExtractFileName(pModule.FileName) + ' has unsaved changes. Save it and continue?',
+  if IdeMessageDlg(ExtractFileName(pModule.FileName) + ' has unsaved changes. Save it and continue?',
     mtConfirmation, [mbYes, mbCancel], 0) = mrYes then Result:= pModule.Save(False, True);
 end;
 
@@ -416,7 +417,7 @@ end;
 
 procedure Say(const pText: string);
 begin
-  ShowMessage('drag-lint: ' + PLAN_TITLE + sLineBreak + sLineBreak + pText);
+  IdeShowMessage('drag-lint: ' + PLAN_TITLE + sLineBreak + sLineBreak + pText);
 end;
 
 { Engine, project and the saved form in the editor, or False after telling the user why not. }

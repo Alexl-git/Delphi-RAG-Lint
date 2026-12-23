@@ -547,6 +547,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 | [Exception facts in the editor](editor-exception-facts) | `lsp`; `lsp textDocument/hover`; `lsp textDocument/codeLens`; `lsp draglint/callerCounts`; `lsp workspace/executeCommand`; `mcp get_exception_facts` |  |
 | [Help line (DL page)](ide-help-line) | View > Tool Windows > drag-lint; drag-lint > Help > Help on a feature...; drag-lint > Help > All features (web) |  |
 | [IDE Menu Reference](IDE-Menu-Reference) | procedure: `docs\wiki\IDE-Menu-Reference.md`; drag-lint > Help > IDE Menu Reference |  |
+| [IDE theme and fonts](IDE-Theming) | procedure: `docs/wiki/IDE-Theming.md`; `tests/dltester/areas/v250idetheme25/DLT.V250idetheme25.PluginThemeGuard.pas` |  |
 | [ide-release](ide-release) | `ide-release` |  |
 | [init: one command from a project to a wired AI client](init-verb) | `init` |  |
 | [Installation](Installation) | `drag-lint.exe`; procedure: `docs\wiki\Installation.md` |  |

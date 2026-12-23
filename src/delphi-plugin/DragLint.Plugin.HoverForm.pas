@@ -862,7 +862,7 @@ begin
   Caption    := 'drag-lint';
   BorderStyle:= bsNone;
   FormStyle  := fsStayOnTop;
-  Color      := clWindow;
+  Color      := ThemedColor(clWindow);
   KeyPreview := True;
   Position   := poDesigned;
 
@@ -887,7 +887,7 @@ begin
   FTitle.ScrollBars    := ssNone;
   FTitle.TabStop       := False;
   FTitle.StyleElements := [];   { same reason as FBody -- keep our syntax colours }
-  FTitle.Color         := clWindow;
+  FTitle.Color         := ThemedColor(clWindow);
   FTitle.Cursor        := crHandPoint; { the whole band navigates to the definition }
   FTitle.OnClick       := HandleTitleClick;
 
@@ -916,7 +916,7 @@ begin
     FBody) so it renders on the light window surface like the body -- not the
     theme's dark grid -- and reads as one popup. }
   FCallers.StyleElements:= [];
-  FCallers.Color        := clWindow;
+  FCallers.Color        := ThemedColor(clWindow);
   { Columns: Unit / Line / Code. Headers are hidden (label lives in the body), so
     these captions are never shown -- only the widths matter for column layout. }
   with FCallers.Columns.Add do begin Caption:= 'Unit'; Width:= 260; end;
@@ -940,7 +940,7 @@ begin
     scrollbar appears instead of wrapping the header. ssBoth enables both bars. }
   FBody.WordWrap   := False;
   FBody.ScrollBars := ssBoth;
-  FBody.Color      := clWindow;
+  FBody.Color      := ThemedColor(clWindow);
   FBody.TabStop    := False;
   { v0.94.1: CRITICAL for the colored render. When VCL styles / DevExpress IDE
     theming are active, TRichEditStyleHook repaints the control and OVERRIDES the
@@ -966,9 +966,12 @@ begin
   end
   else
   begin
-    FBody.Font.Name   := 'Consolas'; FBody.Font.Size   := 9;
-    FTitle.Font.Name  := 'Consolas'; FTitle.Font.Size  := 9;
-    FCallers.Font.Name:= 'Consolas'; FCallers.Font.Size:= 9;
+    FBody.Font.Name   := 'Consolas';  // theme-ok: fallback with no IDE editor font -- REVIEWED 2026-12-23 IDETHEME25
+    FBody.Font.Size   := 9;  // theme-ok: size of the fallback font above -- REVIEWED 2026-12-23 IDETHEME25
+    FTitle.Font.Name  := 'Consolas';  // theme-ok: fallback with no IDE editor font -- REVIEWED 2026-12-23 IDETHEME25
+    FTitle.Font.Size  := 9;  // theme-ok: size of the fallback font above -- REVIEWED 2026-12-23 IDETHEME25
+    FCallers.Font.Name:= 'Consolas';  // theme-ok: fallback with no IDE editor font -- REVIEWED 2026-12-23 IDETHEME25
+    FCallers.Font.Size:= 9;  // theme-ok: size of the fallback font above -- REVIEWED 2026-12-23 IDETHEME25
   end;
 
   FCallerPaths:= TStringList.Create;
@@ -994,6 +997,14 @@ begin
   FTitle.Color       := Color;
   FCallers.Color     := Color;
   FCallers.Font.Color:= ThemedColor(clWindowText);
+  OnIdeThemeChanged(Self, procedure  { IDETHEME25: a live theme switch re-derives the hand-set colours }
+    begin
+      Color              := ThemedColor(clWindow);
+      FBody.Color        := Color;
+      FTitle.Color       := Color;
+      FCallers.Color     := Color;
+      FCallers.Font.Color:= ThemedColor(clWindowText);
+    end);
   { Runs written before RenderModel redirects it go to the body, which is what
     the legacy string path expects. }
   FEmitTarget:= FBody;

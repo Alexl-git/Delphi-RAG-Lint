@@ -17,7 +17,8 @@ uses
   DragLint.Plugin.Cmd152,
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.RefactorDialogIde,
-  DragLint.Plugin.LazyInitFields;
+  DragLint.Plugin.LazyInitFields,
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'lazy-init';
@@ -39,7 +40,7 @@ var
 begin
   if not NewIdeRefactorSpec('Lazy Initialization', COMMAND_ID, Spec, WhyNot) then
   begin
-    ShowMessage('drag-lint: ' + WhyNot);
+    IdeShowMessage('drag-lint: ' + WhyNot);
     Exit;
   end;
   Spec.Fields:= LazyInitFields(UnitNameOfFile(ActiveFileName));

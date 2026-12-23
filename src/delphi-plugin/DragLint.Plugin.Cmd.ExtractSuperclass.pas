@@ -25,7 +25,8 @@ uses
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.ExtractSuperclassSpec,  // dl:unit DragLint.Plugin.ExtractSuperclassSpec accepted -- the verb, caption and fields of ONE command travel together
-  DRagLint.Core.ThreadJoin;
+  DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'extract-superclass';
@@ -82,7 +83,7 @@ var
 begin
   if not NewIdeRefactorSpec(EXTRACT_SUPERCLASS_WHAT, EXTRACT_SUPERCLASS_VERB, Spec, WhyNot) then
   begin
-    ShowMessage('drag-lint: ' + WhyNot);
+    IdeShowMessage('drag-lint: ' + WhyNot);
     Exit;
   end;
   PrefillThen(Spec.ExePath, Spec.FixedArgs[1], IdentifierAtCursor,

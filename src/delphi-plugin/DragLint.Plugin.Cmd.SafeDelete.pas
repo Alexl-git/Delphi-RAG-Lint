@@ -21,7 +21,8 @@ uses
   DragLint.Plugin.PrefillQName,
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.RefactorDialogIde,
-  DragLint.Plugin.SafeDeleteSpec; // dl:unit DragLint.Plugin.SafeDeleteSpec accepted -- the verb, caption and what of ONE command travel together
+  DragLint.Plugin.SafeDeleteSpec, // dl:unit DragLint.Plugin.SafeDeleteSpec accepted -- the verb, caption and what of ONE command travel together
+  DragLint.Plugin.ThemeHook;
 
 const
   COMMAND_ID = 'safe-delete';
@@ -33,7 +34,7 @@ var
 begin
   if not NewIdeRefactorSpec(SAFE_DELETE_WHAT, SAFE_DELETE_VERB, Spec, WhyNot) then
   begin
-    ShowMessage('drag-lint: ' + WhyNot);
+    IdeShowMessage('drag-lint: ' + WhyNot);
     Exit;
   end;
   PrefillQNameThen(Spec.ExePath, Spec.FixedArgs[1], IdentifierAtCursor,
