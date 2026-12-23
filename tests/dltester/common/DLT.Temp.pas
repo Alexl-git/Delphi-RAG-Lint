@@ -575,12 +575,24 @@ begin
   UniqueString(CmdLine);
   Si:= Default(TStartupInfo);
   Si.cb:= SizeOf(Si);
-  { Break away from a job a battery may wrap us in: the cleaner must outlive this process. }
-  Result:= CreateProcess(PChar(Exe), PChar(CmdLine), nil, nil, False,
-    DETACHED_PROCESS or CREATE_NO_WINDOW or CREATE_BREAKAWAY_FROM_JOB, nil, PChar(ExtractFileDir(pDir)), Si, Pi);
-  if not Result then
-    Result:= CreateProcess(PChar(Exe), PChar(CmdLine), nil, nil, False, DETACHED_PROCESS or CREATE_NO_WINDOW, nil,
-      PChar(ExtractFileDir(pDir)), Si, Pi);
+  { INTPS24: the cleaner's TEMP / TMP point at the folder ABOVE the root it deletes. It inherits this process's TEMP
+    (<root>\tmp), and an EurekaLog build holds a <GUID>.tmp in its TEMP until it exits -- inside the very tree it must
+    delete, so the delete failed and the run root stayed behind (DTEST-HYG temp_growth). }
+  var SavedTemp: string:= System.SysUtils.GetEnvironmentVariable('TEMP');
+  var SavedTmp: string:= System.SysUtils.GetEnvironmentVariable('TMP');
+  SetEnvironmentVariable('TEMP', PChar(ExtractFileDir(pDir)));
+  SetEnvironmentVariable('TMP', PChar(ExtractFileDir(pDir)));
+  try
+    { Break away from a job a battery may wrap us in: the cleaner must outlive this process. }
+    Result:= CreateProcess(PChar(Exe), PChar(CmdLine), nil, nil, False,
+      DETACHED_PROCESS or CREATE_NO_WINDOW or CREATE_BREAKAWAY_FROM_JOB, nil, PChar(ExtractFileDir(pDir)), Si, Pi);
+    if not Result then
+      Result:= CreateProcess(PChar(Exe), PChar(CmdLine), nil, nil, False, DETACHED_PROCESS or CREATE_NO_WINDOW, nil,
+        PChar(ExtractFileDir(pDir)), Si, Pi);
+  finally
+    SetEnvironmentVariable('TEMP', PChar(SavedTemp));
+    SetEnvironmentVariable('TMP', PChar(SavedTmp));
+  end;
   if Result then
   begin
     CloseHandle(Pi.hThread);

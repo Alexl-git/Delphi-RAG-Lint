@@ -1,0 +1,8 @@
+# autotest__run_fieldrepo_paramarray_golden	static+runtime labels; the retired runner's check labels (one per PARITY row of its twin; written by INTPS24, the runner was deleted by PS24-04 without a labels file)
+the engine exe exists	static+runtime	1	
+the Loader2019 corpus exists	static+runtime	1	
+gen-param-array --plan --json prints a JSON object	static+runtime	1	
+the known-drift file exists	static+runtime	1	
+PARAMARRAY DRIFT CONTROL: unlisted and stale drift both fail	static+runtime	1	
+the known-drift file is well formed	static+runtime	1	
+PARAMARRAY GOLDEN: no unlisted drift and no stale known-drift entry	static+runtime	1	

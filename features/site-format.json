@@ -12,5 +12,5 @@
   },
   "imageDir": "features/img",
   "engine": "third_party\\dll-win64\\drag-lint.exe",
-  "undocumentedSource": "tests\\autotest\\run_docs_sync_guard.ps1"
+  "undocumentedSource": "tests\\dltester\\parity\\docs-sync-exemptions.tsv"
 }

@@ -329,3 +329,90 @@ autotest__run_v166_ORMT2_D	P6 a second --fix-callers --apply (same, now older in
 autotest__run_v166_ORMT2_D	N1 dry run: exit 0, the non-ASCII hand unit is REFUSED (above 127) and not planned	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
 autotest__run_v166_ORMT2_D	N2 --apply: exit 1 (a refused unit fails the apply), the hand unit byte for byte (umlauts kept, no ?), no backup of it	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	check-for-check
 autotest__run_v166_ORMT2_D	P5 the applied program runs	TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck	exe	skip-arm
+autotest__run_fieldrepo_handlers	U0 the unit tests build	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	U1 unit tests: SUMMARY pass=N fail=0 and exit 0	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G0 control: the untouched fixture runs without generated values	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G1 dry run: 5 regions planned, nothing written	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G10a a shared handler is refused and named (exit 1)	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G10b an event without handler is skipped	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G10c code the handler holds by hand is not generated	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G2 --apply writes one unit	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G3 dcc32: the generated unit compiles and runs	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G3 dcc64: the generated unit compiles and runs	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G4 outside the regions every byte is kept	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G4b the regions are the five expected ones	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G4c the copies in the comment and the string are there unchanged	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G4d 7-bit ASCII, CRLF only	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G5 a second run writes nothing	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G6a one region updated, four unchanged	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G6b hand code around it survives	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G6c compiles and runs with the new body	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G16a read-dfm proposes no body for generated code	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G16b ... and names the region it left out	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G16c repo check: no cycle and no macro finding for member macros	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G7a a hand-edited region is refused and named	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G7b ... also when the repository now says the same	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G7c two hand-edited regions, nothing else to do: file untouched	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G7d beside a hand-edited region another one is still written	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G8 an end marker that is commented out: refused, file untouched	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G9 ANSI text in the unit: refused, not one byte changed	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G9 UTF-8 text in the unit: refused, not one byte changed	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G9 a BOM: refused, unchanged	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G11 --json is one object with the same facts	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G12a no --dfm = 2	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G12b a missing repository = 1	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G12c an unknown dataset = 1	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G12d no unit beside the DFM = 1, none created	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G12e --dry-run wins over --apply	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G13 a handler that AfterScroll names too: refused, not filled	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G14a locked: named as not written, the other one as written, exit 1	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G14b locked: it is as it was, the other one is done	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G14c locked: no temporary file is left	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G14d locked: --json says the same	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G14a readonly: named as not written, the other one as written, exit 1	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G14b readonly: it is as it was, the other one is done	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G14c readonly: no temporary file is left	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G14d readonly: --json says the same	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	G15 a form named twice is planned and written once	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	M1 dry run; the hand-kept constant is noted	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	M2a written; outside the region every byte is kept	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	M2b dcc32: the unit compiles, the constants are there	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	M2b dcc64: the unit compiles, the constants are there	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	M3 a second run writes nothing	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	M3b a changed length: updated, compiles, outside kept	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	M4 a hand-edited region is refused, unchanged	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	M5 not ASCII: refused, unchanged	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	M6 no --code-dir = 2; a folder that is missing = 2; a named table without unit = 1	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	M7 a table named twice: one unit, written	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	M8 A$B,A_B: the unit of two tables is refused once, both are named, unchanged	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	M8 A_B: the unit of two tables is refused once, both are named, unchanged	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	N1 dry run: one region of one unit, nothing written	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	N2a renamed: exactly the two markers, the comment stays	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	N2b a second run writes nothing	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	N2c gen-maxlen finds the renamed section 2; compiles	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	N2d update-orm regenerates DLFR 2 exactly as DB-RAD 2; DLFR 2a stays	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	N2e update-orm keeps a region with an unknown id as hand code, unchanged, exit 0	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	N5 a unit named twice is renamed and written once	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	N3 not ASCII: refused, unchanged	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_handlers	N4 neither --code-dir nor --in = 2	TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_orm3_cache	LookupOrm3Tests builds (gated dcc)	TDLT4e3FieldrepoLookupOrm3CacheTest.T4e3FieldrepoLookupOrm3CacheCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_orm3_cache	--emit writes the generated server unit	TDLT4e3FieldrepoLookupOrm3CacheTest.T4e3FieldrepoLookupOrm3CacheCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_orm3_cache	the server test project builds on the generated unit	TDLT4e3FieldrepoLookupOrm3CacheTest.T4e3FieldrepoLookupOrm3CacheCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_orm3_cache	DLLookupCacheTests prints a summary line (private embedded Firebird 4)	TDLT4e3FieldrepoLookupOrm3CacheTest.T4e3FieldrepoLookupOrm3CacheCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_orm3_cache	DLLookupCacheTests: 0 failed and exit 0 on the generated server unit	TDLT4e3FieldrepoLookupOrm3CacheTest.T4e3FieldrepoLookupOrm3CacheCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_orm3_compile	LookupOrm3Tests builds (gated dcc)	TDLT4e3FieldrepoLookupOrm3CompileTest.T4e3FieldrepoLookupOrm3CompileCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_orm3_compile	LookupOrm3Tests prints a SUMMARY line	TDLT4e3FieldrepoLookupOrm3CompileTest.T4e3FieldrepoLookupOrm3CompileCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_orm3_compile	LookupOrm3Tests SUMMARY fail=0 and exit 0	TDLT4e3FieldrepoLookupOrm3CompileTest.T4e3FieldrepoLookupOrm3CompileCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_orm3_compile	--emit writes the generated client, client interface and server units	TDLT4e3FieldrepoLookupOrm3CompileTest.T4e3FieldrepoLookupOrm3CompileCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_orm3_compile	the client test project builds on the generated client unit	TDLT4e3FieldrepoLookupOrm3CompileTest.T4e3FieldrepoLookupOrm3CompileCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_orm3_compile	DLLookupLayerTests prints a summary line	TDLT4e3FieldrepoLookupOrm3CompileTest.T4e3FieldrepoLookupOrm3CompileCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_orm3_compile	DLLookupLayerTests: 0 failed and exit 0 on the generated client unit	TDLT4e3FieldrepoLookupOrm3CompileTest.T4e3FieldrepoLookupOrm3CompileCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_orm3_compile	the server test project builds on the generated server unit	TDLT4e3FieldrepoLookupOrm3CompileTest.T4e3FieldrepoLookupOrm3CompileCheck	exe	check-for-check
+autotest__run_fieldrepo_lookup_orm3_compile	the generated server unit built a test exe	TDLT4e3FieldrepoLookupOrm3CompileTest.T4e3FieldrepoLookupOrm3CompileCheck	exe	check-for-check
+autotest__run_fieldrepo_paramarray_golden	the engine exe exists	TDLT4e3FieldrepoParamarrayGoldenTest.T4e3FieldrepoParamarrayGoldenCheck	exe	check-for-check
+autotest__run_fieldrepo_paramarray_golden	the Loader2019 corpus exists	TDLT4e3FieldrepoParamarrayGoldenTest.T4e3FieldrepoParamarrayGoldenCheck	exe	check-for-check
+autotest__run_fieldrepo_paramarray_golden	gen-param-array --plan --json prints a JSON object	TDLT4e3FieldrepoParamarrayGoldenTest.T4e3FieldrepoParamarrayGoldenCheck	exe	check-for-check
+autotest__run_fieldrepo_paramarray_golden	the known-drift file exists	TDLT4e3FieldrepoParamarrayGoldenTest.T4e3FieldrepoParamarrayGoldenCheck	exe	check-for-check
+autotest__run_fieldrepo_paramarray_golden	PARAMARRAY DRIFT CONTROL: unlisted and stale drift both fail	TDLT4e3FieldrepoParamarrayGoldenTest.T4e3FieldrepoParamarrayGoldenCheck	exe	check-for-check
+autotest__run_fieldrepo_paramarray_golden	the known-drift file is well formed	TDLT4e3FieldrepoParamarrayGoldenTest.T4e3FieldrepoParamarrayGoldenCheck	exe	check-for-check
+autotest__run_fieldrepo_paramarray_golden	PARAMARRAY GOLDEN: no unlisted drift and no stale known-drift entry	TDLT4e3FieldrepoParamarrayGoldenTest.T4e3FieldrepoParamarrayGoldenCheck	exe	check-for-check

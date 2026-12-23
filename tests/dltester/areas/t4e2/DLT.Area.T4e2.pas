@@ -20,6 +20,8 @@ uses
   DLT.T4e2.V156Lin1,
   DLT.T4e2.V156Uim,
   DLT.T4e2.V164Fdgpevents,
-  DLT.T4e2.V165RgB;
+  DLT.T4e2.V165R3bRepoext2,
+  DLT.T4e2.V165RgB,
+  DLT.T4e2.V166R5VariantPunning;
 
 end.

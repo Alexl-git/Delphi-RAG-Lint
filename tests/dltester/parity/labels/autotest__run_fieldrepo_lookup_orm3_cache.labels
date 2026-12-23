@@ -1,0 +1,6 @@
+# autotest__run_fieldrepo_lookup_orm3_cache	static+runtime labels; the retired runner's check labels (one per PARITY row of its twin; written by INTPS24, the runner was deleted by PS24-04 without a labels file)
+LookupOrm3Tests builds (gated dcc)	static+runtime	1	
+--emit writes the generated server unit	static+runtime	1	
+the server test project builds on the generated unit	static+runtime	1	
+DLLookupCacheTests prints a summary line (private embedded Firebird 4)	static+runtime	1	
+DLLookupCacheTests: 0 failed and exit 0 on the generated server unit	static+runtime	1	

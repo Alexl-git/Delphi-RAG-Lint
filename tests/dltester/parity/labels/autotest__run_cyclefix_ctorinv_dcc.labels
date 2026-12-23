@@ -1,0 +1,15 @@
+<*>0 the untouched copy builds	static+runtime	4	
+<*>1 the plan says mechanical, by constructor inversion	static+runtime	4	
+<*>2 --fix --apply passes the dcc gate (exit 0)	static+runtime	4	
+<*>3 the consumer calls the pointer	static+runtime	4	
+<*>3b text in the applied consumer: <*>	static+runtime	4	
+<*>4 the consumer's code no longer names the unit of the class	static+runtime	4	
+<*>5 the cycle is gone	static+runtime	4	
+<*>6 the applied copy builds	static+runtime	4	
+<*>7 stdout byte-identical to the untouched build's	static+runtime	4	
+pc1a it still compiles	static+runtime	1	
+pc1b its stdout DIFFERS (the compare has teeth)	static+runtime	1	
+<*>1 the plan refuses ctor-inversion-surface	static+runtime	10	
+<*>2 it names the site (<*>)	static+runtime	10	
+<*>3 the cycle's verdict is that refusal	static+runtime	10	
+k1 `TX.ClassName` keeps the old text, not the new kind	static+runtime	1	

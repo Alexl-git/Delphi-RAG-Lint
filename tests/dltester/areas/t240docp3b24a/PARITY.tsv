@@ -1,0 +1,118 @@
+autodoc__run_doc_p3_guards	<*> : document --qname exits 0	TDLT5as2GuardsTest.QBlastExit	exe	check-for-check
+autodoc__run_doc_p3_guards	<*> : document --qname exits 0	TDLT5as2GuardsTest.QDecayedExit	exe	check-for-check
+autodoc__run_doc_p3_guards	<*> : document --qname exits 0	TDLT5as2GuardsTest.QSinceExit	exe	check-for-check
+autodoc__run_doc_p3_guards	<*> : document --qname exits 0	TDLT5as2GuardsTest.QStrayExit	exe	check-for-check
+autodoc__run_doc_p3_guards	<*> : document --qname exits 0	TDLT5as2GuardsTest.QUnfencedExit	exe	check-for-check
+autodoc__run_doc_p3_guards	<*> : document --qname exits 0	TDLT5as2GuardsTest.QUnterminatedExit	exe	check-for-check
+autodoc__run_doc_p3_guards	converges: md5 identical across all 3 apply cycles	TDLT5as2GuardsTest.Converges	exe	check-for-check
+autodoc__run_doc_p3_guards	cycle <*> : document --unit --apply exits 0	TDLT5as2GuardsTest.Cycle1Apply	exe	check-for-check
+autodoc__run_doc_p3_guards	cycle <*> : document --unit --apply exits 0	TDLT5as2GuardsTest.Cycle2Apply	exe	check-for-check
+autodoc__run_doc_p3_guards	cycle <*> : document --unit --apply exits 0	TDLT5as2GuardsTest.Cycle3Apply	exe	check-for-check
+autodoc__run_doc_p3_guards	cycle <*> : index exits 0	TDLT5as2GuardsTest.Cycle1Index	exe	check-for-check
+autodoc__run_doc_p3_guards	cycle <*> : index exits 0	TDLT5as2GuardsTest.Cycle2Index	exe	check-for-check
+autodoc__run_doc_p3_guards	cycle <*> : index exits 0	TDLT5as2GuardsTest.Cycle3Index	exe	check-for-check
+autodoc__run_doc_p3_guards	D11 FIXED (T3h): each <since> appears exactly once -- carried through, not duplicated	TDLT5as2GuardsTest.SinceEachOnce	exe	check-for-check
+autodoc__run_doc_p3_guards	D11 FIXED (T3h): the hand-written <summary> is untouched beside them	TDLT5as2GuardsTest.SinceSummaryUntouched	exe	check-for-check
+autodoc__run_doc_p3_guards	D11 FIXED (T3h): the SECOND <since> survives too -- carried through verbatim, not deleted	TDLT5as2GuardsTest.SinceSecondSurvives	exe	check-for-check
+autodoc__run_doc_p3_guards	D11 the FIRST <since> survives	TDLT5as2GuardsTest.SinceFirstSurvives	exe	check-for-check
+autodoc__run_doc_p3_guards	D12 FIXED (T9): the block WAS edited (it is no longer byte-identical -- the repair really ran)	TDLT5as2GuardsTest.DecayedBlockEdited	exe	check-for-check
+autodoc__run_doc_p3_guards	D12 FIXED (T9): the DECAYED fact naming a non-existent caller is now CLEANED	TDLT5as2GuardsTest.DecayedFactCleaned	exe	check-for-check
+autodoc__run_doc_p3_guards	D12 the hand-written <value> beside a decayed fence SURVIVES (the guard fails closed)	TDLT5as2GuardsTest.DecayedValueSurvives	exe	check-for-check
+autodoc__run_doc_p3_guards	D5 stray-END arm: the hand-written <value> SURVIVES	TDLT5as2GuardsTest.StrayValueSurvives	exe	check-for-check
+autodoc__run_doc_p3_guards	D5 stray-END arm: the whole doc block is byte-identical	TDLT5as2GuardsTest.StrayBlockIdentical	exe	check-for-check
+autodoc__run_doc_p3_guards	D5 unterminated-fence arm: the hand-written <value> SURVIVES	TDLT5as2GuardsTest.UntermValueSurvives	exe	check-for-check
+autodoc__run_doc_p3_guards	D5 unterminated-fence arm: the whole doc block is byte-identical (nothing deleted, nothing rewritten)	TDLT5as2GuardsTest.UntermBlockIdentical	exe	check-for-check
+autodoc__run_doc_p3_guards	every byte written back is 7-bit ASCII	TDLT5as2GuardsTest.EncodingAscii	exe	check-for-check
+autodoc__run_doc_p3_guards	FIXTURE D5/stray-END: exactly one hand-written <value> line	TDLT5as2GuardsTest.FixtureStrayOneValue	exe	check-for-check
+autodoc__run_doc_p3_guards	FIXTURE D5/stray-END: that line carries BOTH an AUTO_END and an AUTO_MARK -- so only the stray-END arm can reject it	TDLT5as2GuardsTest.FixtureStrayBothMarks	exe	check-for-check
+autodoc__run_doc_p3_guards	FIXTURE D5/stray-END: the block has NO AUTO_BEGIN, so the END really is stray	TDLT5as2GuardsTest.FixtureStrayNoBegin	exe	check-for-check
+autodoc__run_doc_p3_guards	FIXTURE D5/unterminated: the block has an AUTO_BEGIN and NO AUTO_END	TDLT5as2GuardsTest.FixtureUntermFence	exe	check-for-check
+autodoc__run_doc_p3_guards	FIXTURE D5/unterminated: the hand-written line sits AFTER the AUTO_BEGIN (fail-OPEN would swallow it)	TDLT5as2GuardsTest.FixtureUntermHandAfter	exe	check-for-check
+autodoc__run_doc_p3_guards	FIXTURE minor 1: the unfenced remarks block really has no fence and no marker	TDLT5as2GuardsTest.FixtureUnfencedBare	exe	check-for-check
+autodoc__run_doc_p3_guards	FIXTURE: both D5 doc blocks were located	TDLT5as2GuardsTest.FixtureD5Located	exe	check-for-check
+autodoc__run_doc_p3_guards	FIXTURE: the other four doc blocks were located	TDLT5as2GuardsTest.FixtureOtherFour	exe	check-for-check
+autodoc__run_doc_p3_guards	re-index before settled-action check exits 0	TDLT5as2GuardsTest.ReindexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_guards	settled: <*> reports unchanged with 0 edits	TDLT5as2GuardsTest.QBlastSettled	exe	check-for-check
+autodoc__run_doc_p3_guards	settled: <*> reports unchanged with 0 edits	TDLT5as2GuardsTest.QDecayedSettled	exe	check-for-check
+autodoc__run_doc_p3_guards	settled: <*> reports unchanged with 0 edits	TDLT5as2GuardsTest.QSinceSettled	exe	check-for-check
+autodoc__run_doc_p3_guards	settled: <*> reports unchanged with 0 edits	TDLT5as2GuardsTest.QStraySettled	exe	check-for-check
+autodoc__run_doc_p3_guards	settled: <*> reports unchanged with 0 edits	TDLT5as2GuardsTest.QUnfencedSettled	exe	check-for-check
+autodoc__run_doc_p3_guards	settled: <*> reports unchanged with 0 edits	TDLT5as2GuardsTest.QUnterminatedSettled	exe	check-for-check
+autodoc__run_doc_p3_guards	T3f minor 1: no <remarks> was fabricated beside the author's (exactly one opening tag)	TDLT5as2GuardsTest.UnfenceNoFabricated	exe	check-for-check
+autodoc__run_doc_p3_guards	T3f minor 1: the author's remarks prose survives too, exactly once	TDLT5as2GuardsTest.UnfenceProseOnce	exe	check-for-check
+autodoc__run_doc_p3_guards	T3f minor 1: the tail beside an unmarked, unfenced <remarks> SURVIVES	TDLT5as2GuardsTest.UnfenceTailSurvives	exe	check-for-check
+autodoc__run_doc_p3_guards	T3f minor 3 (disclosed): the offending line's own hand tail is STILL dropped -- the narrow, deliberate loss	TDLT5as2GuardsTest.BlastHandTailDropped	exe	check-for-check
+autodoc__run_doc_p3_guards	T3f minor 3: exactly ONE <returns> -- the blocked line did not duplicate the tag	TDLT5as2GuardsTest.BlastOneReturns	exe	check-for-check
+autodoc__run_doc_p3_guards	T3f minor 3: the engine still regenerated the marked <returns> from the mined case (the span was NOT retracted)	TDLT5as2GuardsTest.BlastReturnsRegenerated	exe	check-for-check
+autodoc__run_doc_p3_guards	T3f minor 3: the INNOCENT <value> line survives another line's abort	TDLT5as2GuardsTest.BlastInnocentSurvives	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	<*> rendered a doc block at all (de-vacuator)	TDLT5as2HarvestBoundaryTest.BlockBoundaryRendered	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	<*> rendered a doc block at all (de-vacuator)	TDLT5as2HarvestBoundaryTest.ForeignNoteRendered	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	<*> rendered a doc block at all (de-vacuator)	TDLT5as2HarvestBoundaryTest.LocalMentionRendered	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	<*> rendered a doc block at all (de-vacuator)	TDLT5as2HarvestBoundaryTest.OwnershipHandoverRendered	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	<*> rendered a doc block at all (de-vacuator)	TDLT5as2HarvestBoundaryTest.PlainProseRendered	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	<*> resolved to an interface declaration line	TDLT5as2HarvestBoundaryTest.BlockBoundaryLocated	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	<*> resolved to an interface declaration line	TDLT5as2HarvestBoundaryTest.ForeignNoteLocated	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	<*> resolved to an interface declaration line	TDLT5as2HarvestBoundaryTest.LocalMentionLocated	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	<*> resolved to an interface declaration line	TDLT5as2HarvestBoundaryTest.OwnershipHandoverLocated	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	<*> resolved to an interface declaration line	TDLT5as2HarvestBoundaryTest.PlainProseLocated	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	BOUNDARY: the summary is the LOWER block's prose	TDLT5as2HarvestBoundaryTest.BoundarySummaryLower	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	BOUNDARY: the upper block appears NOWHERE in the emitted doc block	TDLT5as2HarvestBoundaryTest.BoundaryUpperAbsent	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	CONTROL: Backup -- the single-cased word -- really does resolve, in the other unit	TDLT5as2HarvestBoundaryTest.ControlBackupOther	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	CONTROL: LocalHelper is declared in THIS unit (so "not foreign" is a fact)	TDLT5as2HarvestBoundaryTest.ControlLocalDeclared	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	CONTROL: SourceStampString is declared in the OTHER unit (so "foreign" is a fact)	TDLT5as2HarvestBoundaryTest.ControlForeignDeclared	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	COPY: the original // line is still present, unchanged -- <*>	TDLT5as2HarvestBoundaryTest.CopyBackup	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	COPY: the original // line is still present, unchanged -- <*>	TDLT5as2HarvestBoundaryTest.CopyForeign	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	COPY: the original // line is still present, unchanged -- <*>	TDLT5as2HarvestBoundaryTest.CopyLower	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	COPY: the original // line is still present, unchanged -- <*>	TDLT5as2HarvestBoundaryTest.CopyUpper	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	D-1 (de-vacuator): the paragraph was not simply deleted -- the human's copy survives	TDLT5as2HarvestBoundaryTest.HandoverNotDeleted	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	D-1 (setup): the harvested paragraph is present ONCE and carries its marker	TDLT5as2HarvestBoundaryTest.HandoverSetup	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	D-1: after the ownership handover the paragraph appears EXACTLY ONCE	TDLT5as2HarvestBoundaryTest.HandoverOnce	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	D-1: the surviving copy is the HUMAN's -- unmarked	TDLT5as2HarvestBoundaryTest.HandoverUnmarked	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	D-5 (conservatism): a single-cased English word that is also a foreign symbol does NOT demote	TDLT5as2HarvestBoundaryTest.PlainWordNotDemoted	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	D-5 (conservatism): a summary naming a symbol in ITS OWN unit keeps its summary	TDLT5as2HarvestBoundaryTest.LocalKeepsSummary	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	D-5: ... and it is NOT discarded -- it is in <remarks>	TDLT5as2HarvestBoundaryTest.ForeignInRemarks	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	D-5: the foreign-symbol note is NOT the summary	TDLT5as2HarvestBoundaryTest.ForeignNotSummary	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	ENCODING: the applied file has no bare LF (CRLF throughout)	TDLT5as2HarvestBoundaryTest.EncodingCrlf	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	ENCODING: the applied file is strict 7-bit ASCII	TDLT5as2HarvestBoundaryTest.EncodingAscii	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	IDEMPOTENT: a second --apply is byte-identical	TDLT5as2HarvestBoundaryTest.SecondApplyIdentical	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	PRECONDITION: both comment blocks are present	TDLT5as2HarvestBoundaryTest.PreBothBlocks	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	PRECONDITION: exactly ONE blank source line separates the two blocks	TDLT5as2HarvestBoundaryTest.PreOneBlankSeparates	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	PRECONDITION: the fixture carries NO /// line before the apply	TDLT5as2HarvestBoundaryTest.PreNoTripleSlash	exe	check-for-check
+autodoc__run_doc_p3_harvest_boundary	PREFIX: every line of every emitted doc region begins with /// after its indentation	TDLT5as2HarvestBoundaryTest.PrefixEveryLine	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	ENCODING: the applied file has no bare LF (CRLF throughout)	TDLT5as2HarvestDriftTest.EncodingCrlf	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	ENCODING: the applied file is strict 7-bit ASCII	TDLT5as2HarvestDriftTest.EncodingAscii	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	index exits 0	TDLT5as2HarvestDriftTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	PRECONDITION: Drifting's source comment is the first-version prose	TDLT5as2HarvestDriftTest.PreDriftingComment	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	PRECONDITION: the fixture carries NO /// line before the apply	TDLT5as2HarvestDriftTest.PreNoTripleSlash	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	PRECONDITION: Vanishing's source comment is present	TDLT5as2HarvestDriftTest.PreVanishingComment	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 1 (de-vacuator): Vanishing's block carries a facts fence (Driver's caller fact)	TDLT5as2HarvestDriftTest.Step1VanishingFence	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 1: apply exits 0	TDLT5as2HarvestDriftTest.Step1ApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 1: Drifting's summary is MARKED (engine-owned, so refresh/strip can find it)	TDLT5as2HarvestDriftTest.Step1DriftingMarked	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 1: Drifting's summary is the harvested first-version prose	TDLT5as2HarvestDriftTest.Step1DriftingSummary	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 1: Vanishing's summary is MARKED	TDLT5as2HarvestDriftTest.Step1VanishingMarked	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 1: Vanishing's summary is the harvested prose	TDLT5as2HarvestDriftTest.Step1VanishingSummary	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 2: a second apply after a reindex is byte-identical	TDLT5as2HarvestDriftTest.Step2SecondApplyIdentical	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 2: the harvested summary survived the second apply	TDLT5as2HarvestDriftTest.Step2SummarySurvived	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 3: doc-drift reports ddHarvestDrift BEFORE the apply	TDLT5as2HarvestDriftTest.Step3DriftReported	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 3: it is still marked after the refresh	TDLT5as2HarvestDriftTest.Step3StillMarked	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 3: the drift CLEARS once the refresh is applied	TDLT5as2HarvestDriftTest.Step3DriftClears	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 3: the edited source // comment is still in the file	TDLT5as2HarvestDriftTest.Step3SourceCommentKept	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 3: the finding names the symbol	TDLT5as2HarvestDriftTest.Step3NamesSymbol	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 3: the finding names the text now in the doc	TDLT5as2HarvestDriftTest.Step3NamesDocText	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 3: the finding names the text the source comment now yields	TDLT5as2HarvestDriftTest.Step3NamesSourceText	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 3: the marked summary was REFRESHED to the new prose	TDLT5as2HarvestDriftTest.Step3Refreshed	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 4 (de-vacuator): the rest of Vanishing's block is still there	TDLT5as2HarvestDriftTest.Step4RestOfBlock	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 4: doc-drift reports ddHarvestDrift for the vanished source comment	TDLT5as2HarvestDriftTest.Step4DriftReported	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 4: Drifting is untouched by Vanishing's removal	TDLT5as2HarvestDriftTest.Step4DriftingUntouched	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 4: the drift CLEARS once the removal is applied	TDLT5as2HarvestDriftTest.Step4DriftClears	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 4: the finding names the summary about to be removed	TDLT5as2HarvestDriftTest.Step4NamesSummary	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 4: Vanishing has NO <summary> tag at all	TDLT5as2HarvestDriftTest.Step4NoSummaryTag	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 5 (de-vacuator): the source // comment still yields a DIFFERENT harvest	TDLT5as2HarvestDriftTest.Step5Devacuator	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 5 (precondition): the summary is now UNMARKED and reads the human text	TDLT5as2HarvestDriftTest.Step5Precondition	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 5: and it is still UNMARKED (ownership did not silently return to the engine)	TDLT5as2HarvestDriftTest.Step5StillUnmarked	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 5: doc-drift does NOT report harvest drift on a hand-written summary	TDLT5as2HarvestDriftTest.Step5NoDriftOnHand	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 5: the hand-written summary is UNTOUCHED by the apply	TDLT5as2HarvestDriftTest.Step5HandUntouched	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 6 (de-vacuator): the apply really changed the file	TDLT5as2HarvestDriftTest.Step6ApplyChanged	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 6: --strip restores the file byte-for-byte, harvested summaries and all	TDLT5as2HarvestDriftTest.Step6StripRestores	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 6: the original source comment survived the round trip -- <*>	TDLT5as2HarvestDriftTest.Step6FirstCommentKept	exe	check-for-check
+autodoc__run_doc_p3_harvest_drift	STEP 6: the original source comment survived the round trip -- <*>	TDLT5as2HarvestDriftTest.Step6SecondCommentKept	exe	check-for-check

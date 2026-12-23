@@ -1,6 +1,6 @@
 program HandlersProbe;
 
-{ Runs the generated handlers of uGen; run_fieldrepo_handlers.ps1 compares the output. }
+{ Runs the generated handlers of uGen; DLT.T4e3.FieldrepoHandlers (DLTester) compares the output. }
 
 {$APPTYPE CONSOLE}
 

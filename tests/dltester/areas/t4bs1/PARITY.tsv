@@ -142,3 +142,91 @@ autotest__run_cyclefix_timeouts	T5 the plugin cancel grace is above the engine's
 autotest__run_cyclefix_timeouts	T5b positive control: an equal grace is NOT above	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	none	check-for-check
 autotest__run_cyclefix_timeouts	T6 every IDE cycle-fix job takes a graceful Cancel (3 of 3)	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	none	check-for-check
 autotest__run_cyclefix_timeouts	T7 ChildApplyLimitMs: INFINITE when unbounded, else 3 builds + CReindexSteps + CKillMarginMs	TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck	none	check-for-check
+autotest__run_cyclefix_a1_reindex	main exit 0	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	main no stale-file refusal	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	main reindex_before.status = ok, files >= 1	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	main the plan was applied (a new unit exists in the copy)	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	control 1 dry run: exit 1, stale-file, no reindex_before	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	control 2 --no-reindex: exit 1, stale-file	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	control 3 second pass: exit 1, stale-file "still stale after a re-index"	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	control 4 untouched copy: no reindex_before	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_a1_reindex	scratch: the A1 re-index scratch (reindex-before.log, rerun.out) is deleted when the run ends	TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	setup: demo indexed	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	a: exit 0	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	a: mode = apply	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	a: written[] = 5 files (4 edited + 1 new)	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	a: the new leaf DemoGagePort.Untangle.pas is written	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	a: the new leaf exists	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	a: one .BCK<n> backup per edited file (4)	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	a: backups[] has 4 entries	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	a: recovery.txt written	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	a: compile.status = ok	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	a: reindex.status = done	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	a: verified = true	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	a: cycles on the re-indexed DB prints 2 groups	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	a: ok = true, exit_code 0	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	b: exit 2	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	b: says rolled back, project not changed	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	b: refusal write-failed in the cycle	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	b: tree byte-identical	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	b: no .Untangle.pas left	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	b: no .BCK left	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	b: no recovery.txt left	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	b: DB copy unchanged	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	b: text run: exit 2 and the rollback line	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	b: text run: tree still byte-identical	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	c: exit 0	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	c: reindex.status = skipped	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	c: verified = false, reason not re-indexed	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	c: the files are written	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	c: DB copy unchanged	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	d: exit 0	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	d: stderr announces TEST BREAK active	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	d: compile.status = ok, two builds	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	d: repairs[0].code = E2015	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	e: exit 0	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	e: stderr announces TEST BREAK active	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	e: compile.status = ok, two builds	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	e: repairs[0].code = E2010	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	f: exit 1	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	f: refusal compile-error	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	f: compile.status = error with the dcc lines	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	f: no repair was made	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	f: rolled_back = true	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	f: tree byte-identical	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	f: no new leaf, no .BCK, no recovery.txt	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	f: DB copy unchanged	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	g: the plan was applied (compile ok)	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	g: reindex.status = skipped, reason names the project index rule	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	g: verified = false	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	g: the directory DB is unchanged	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	i: compile-error rollback, exit 1	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	i: bytes AND mtimes of every file (BOM unit, recovery.txt) restored	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	i: DemoGagePort.pas still starts with the UTF-8 BOM	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	j: exit 2	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	j: error says rolled back, project not changed	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	j: refusal build-error carrying the exception message	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	j: rolled_back = true	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	j: bytes AND mtimes of every file restored	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	j: DB copy unchanged	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	k: outside TEMP the seam is ignored: exit 0, 5 files written	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	h: exit 1	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	h: refusals[0].kind = build-timeout	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	h: stderr announces the timeout seam	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_atomic	h: nothing written	TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	setup: demo indexed	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	setup: the after-build parked (the run reached it)	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	c1 the edits are on disk when the cancel is sent (mid-apply)	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	c2 every backup holds the pre-run bytes of its source	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	c3 the engine exits 1 within 60 s of the stand-down request	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	c4 its document says "cancelled -- rolled back"	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	c5 every source is byte-identical to its backup (as captured mid-run)	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	c6 the tree is byte-identical to before (no new leaf, no .BCK, no recovery.txt)	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	c7 the parked build is gone (the engine killed its own build tree)	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	setup: the text run reached the after-build	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	c8 positive: the text says cancelled -- rolled back	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	c9 its verdict line is refused	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	c10 no line says Verdict: mechanical	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	t1 exit 1 with refusal build-timeout within 60 s	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	t2 nothing written	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_cyclefix_cancel	v1 exit 2 and the message names --build-timeout	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check

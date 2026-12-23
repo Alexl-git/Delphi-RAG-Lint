@@ -1,0 +1,4 @@
+# fixture of tests\dltester\parity\docs-sync-exemptions.tsv
+flag	--x	flag row is skipped by the verb reader
+verb	selftest	umbrella self-test; not a surface verb.
+verb	dump-thing	diagnostic dump.

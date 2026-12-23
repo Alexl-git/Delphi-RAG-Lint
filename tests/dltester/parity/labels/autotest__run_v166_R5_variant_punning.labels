@@ -1,0 +1,18 @@
+# autotest__run_v166_R5_variant_punning	runtime labels; the twin's check ids (1:1 with the runner's Check lines); seed: the PS24-06 AGREE run
+index exit 0	runtime	1	
+markers read (>= 9)	runtime	1	
+P line 69 fires once	runtime	1	
+P line 77 fires once	runtime	1	
+P line 99 fires once	runtime	1	
+P line 111 fires once	runtime	1	
+P line 119 fires once	runtime	1	
+P line 121 fires once	runtime	1	
+P line 129 fires once	runtime	1	
+P line 148 fires once	runtime	1	
+P line 154 fires once	runtime	1	
+P-extra no unmarked line	runtime	1	
+P-msg names read field, receiver and written field	runtime	1	
+N1 uVrpNeg.pas silent	runtime	1	
+D1 plain lint reports nothing	runtime	1	
+D2 rules --json: OFF, bug-patterns	runtime	1	
+A1 lint-all = per-file total	runtime	1	

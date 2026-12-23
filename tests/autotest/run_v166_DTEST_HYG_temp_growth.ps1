@@ -38,6 +38,11 @@ function Test-TempGrowth {
       $why = @(Get-Content -LiteralPath $sb.Out | Select-String 'Test (Failed|Errored) :' | Select-Object -First 3 | ForEach-Object { $_.Line.Trim() }) -join ' | '
       $problems.Add("tester exit $($p.ExitCode): $why")
     }
+    # INTPS24: an EurekaLog-built tester (and its exit cleaner, which outlives it by a moment) holds a <32 hex>.tmp in
+    # its start TEMP (EurekaLog's own FILE_FLAG_DELETE_ON_CLOSE file) until the process ends. Such a name gets the same
+    # 15 s as the run root below to disappear; if it is still there after that it IS a leak and is reported.
+    $elDeadline = (Get-Date).AddSeconds(15)
+    while ((@(Get-TopNames $sb.Temp) | Where-Object { $_ -match '^[0-9A-F]{32}\.tmp$' }).Count -gt 0 -and (Get-Date) -lt $elDeadline) { Start-Sleep -Milliseconds 500 }
     foreach ($n in (Get-TopNames $sb.Temp)) { $problems.Add("TEMP gained top-level item: $n") }
     # A root the tester's own handles kept alive is deleted by its exit cleaner a moment after exit.
     $deadline = (Get-Date).AddSeconds(15)

@@ -28,6 +28,34 @@ autotest__run_fieldrepo_lookup_source	CLI json: schema lookup-source/1, status p
 autotest__run_fieldrepo_lookup_source	CLI no index: BLOCKED (1.61 parity: the module is in another folder) and --fail-on ranked -> exit 2	TDLT4e2FieldrepoLookupSourceTest.T4e2FieldrepoLookupSourceCheck	exe	check-for-check
 autotest__run_fieldrepo_lookup_source	CLI --table UNITS: 2 holders	TDLT4e2FieldrepoLookupSourceTest.T4e2FieldrepoLookupSourceCheck	exe	check-for-check
 autotest__run_fieldrepo_lookup_source	CLI no --table/--form/--tables: exit 1	TDLT4e2FieldrepoLookupSourceTest.T4e2FieldrepoLookupSourceCheck	exe	check-for-check
+autotest__run_v165_R3b_repoext2	T0 fixture indexed	TDLPs2406V165R3bTest.Ps2406V165R3bCheck	exe	check-for-check
+autotest__run_v165_R3b_repoext2	T1 exactly the 14 triggers (every CONTROL silent)	TDLPs2406V165R3bTest.Ps2406V165R3bCheck	exe	check-for-check
+autotest__run_v165_R3b_repoext2	P1 without DL_EXCEPTIONS qryExc and UQ_ORD3 fire	TDLPs2406V165R3bTest.Ps2406V165R3bCheck	exe	check-for-check
+autotest__run_v165_R3b_repoext2	P2 --rule repo-key-field-drift narrows	TDLPs2406V165R3bTest.Ps2406V165R3bCheck	exe	check-for-check
+autotest__run_v165_R3b_repoext2	P2 --rule repo-generator-drift narrows	TDLPs2406V165R3bTest.Ps2406V165R3bCheck	exe	check-for-check
+autotest__run_v165_R3b_repoext2	P2 --rule repo-enum-drift narrows	TDLPs2406V165R3bTest.Ps2406V165R3bCheck	exe	check-for-check
+autotest__run_v165_R3b_repoext2	P2 --rule repo-displayformat-drift narrows	TDLPs2406V165R3bTest.Ps2406V165R3bCheck	exe	check-for-check
+autotest__run_v165_R3b_repoext2	P2 --rule repo-visible-drift narrows	TDLPs2406V165R3bTest.Ps2406V165R3bCheck	exe	check-for-check
+autotest__run_v165_R3b_repoext2	P2 --rule repo-field-unused narrows	TDLPs2406V165R3bTest.Ps2406V165R3bCheck	exe	check-for-check
+autotest__run_v165_R3b_repoext2	P2 --rule repo-constraint-without-message narrows	TDLPs2406V165R3bTest.Ps2406V165R3bCheck	exe	check-for-check
+autotest__run_v165_R3b_repoext2	P4 no repository configured: silent	TDLPs2406V165R3bTest.Ps2406V165R3bCheck	exe	check-for-check
+autotest__run_v166_R5_variant_punning	index exit 0	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	markers read (>= 9)	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	P line 69 fires once	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	P line 77 fires once	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	P line 99 fires once	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	P line 111 fires once	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	P line 119 fires once	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	P line 121 fires once	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	P line 129 fires once	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	P line 148 fires once	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	P line 154 fires once	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	P-extra no unmarked line	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	P-msg names read field, receiver and written field	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	N1 uVrpNeg.pas silent	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	D1 plain lint reports nothing	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	D2 rules --json: OFF, bug-patterns	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v166_R5_variant_punning	A1 lint-all = per-file total	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
 autotest__run_v165_RG_B	the test runner builds (gated dcc)	TDLT4e2V165RgBTest.T4e2V165RgBCheck	exe	check-for-check
 autotest__run_v165_RG_B	dl-data-firebird.exe builds (-ViaModules)	TDLT4e2V165RgBViaModulesTest.T4e2V165RgBViaModulesCheck	exe	check-for-check
 autotest__run_v165_RG_B	the module exe exists (-ViaModules)	TDLT4e2V165RgBViaModulesTest.T4e2V165RgBViaModulesCheck	exe	check-for-check

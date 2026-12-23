@@ -20,6 +20,9 @@ uses
   DLT.T4bs1.FileFactsV25ReadCompat,
   DLT.T4bs1.CyclefixPlanWording,
   DLT.T4bs1.CyclefixB3,
-  DLT.T4bs1.CyclefixA1Reindex;
+  DLT.T4bs1.CyclefixA1Reindex,
+  DLT.T4bs1.CyclefixApply,
+  DLT.T4bs1.CyclefixAtomic,
+  DLT.T4bs1.CyclefixCancel;
 
 end.

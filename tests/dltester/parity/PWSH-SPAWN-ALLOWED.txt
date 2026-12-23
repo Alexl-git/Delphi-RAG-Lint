@@ -11,7 +11,6 @@ MAX-RUNNERS	12
 RUNNER	run_encoding_guard.ps1	tests\autotest\run_encoding_guard.ps1	the guard itself is the helper (also the battery encoding gate); stays PS, twin of its two variants spawns it
 RUNNER	run_encoding_guard_barecr_control.ps1	tests\autotest\run_encoding_guard.ps1	tests the bare-CR clause of the PS guard by running it on scratch repos
 RUNNER	run_encoding_guard_ps51_parity.ps1	tests\autotest\run_encoding_guard.ps1	runs the PS guard under 5.1 and 7 and compares
-RUNNER	run_docs_sync_guard.ps1	tests\autotest\lib\DocsSurfaceHarvest.ps1	docs guard; its twin already ports the harvest lib to Delphi (no spawn needed, listed by the owner ruling)
 RUNNER	run_engine_hold.ps1	build\stage-engine.ps1	tests the stage-engine hold sentinel
 RUNNER	run_deployed_engine_stage_guard.ps1	tests\autotest\lib\EngineCompanions.ps1	tests Initialize-DeployedEngineStage
 RUNNER	run_exe_start_hint_guard.ps1	tests\autotest\g8-common.ps1	tests the no-DLL start hint through the g8 runner helpers

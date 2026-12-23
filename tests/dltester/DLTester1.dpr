@@ -31,6 +31,7 @@ uses
   EMapWin32,
   EAppConsole,
   EDialogConsole,
+  EFileMemory,
   ExceptionLog7,
   {$ENDIF EurekaLog}
   {$I DLTester.EngineUnits.inc}
@@ -362,6 +363,7 @@ uses
   DLT.Area.V171idxrange in 'areas\v171idxrange\DLT.Area.V171idxrange.pas',
   DLT.Area.V171genrows in 'areas\v171genrows\DLT.Area.V171genrows.pas',
   DLT.Detached in 'common\DLT.Detached.pas',
+  DLT.HoldHelper in 'common\DLT.HoldHelper.pas',
   DLT.Area.T170at in 'areas\t170at\DLT.Area.T170at.pas',
   DLT.Area.AsyncProc in 'areas\asyncproc\DLT.Area.AsyncProc.pas',
   DLT.Area.V171g41g46 in 'areas\v171g41g46\DLT.Area.V171g41g46.pas',
@@ -419,6 +421,7 @@ uses
   DLT.Area.V210threadmore in 'areas\v210threadmore\DLT.Area.V210threadmore.pas',
   DLT.Area.V210rulesmall in 'areas\v210rulesmall\DLT.Area.V210rulesmall.pas',
   DLT.Area.T210c14 in 'areas\t210c14\DLT.Area.T210c14.pas',
+  DLT.Area.Ps2408 in 'areas\ps2408\DLT.Area.Ps2408.pas',
   DLT.Area.T210c17 in 'areas\t210c17\DLT.Area.T210c17.pas',
   DLT.Area.V200sqlfix in 'areas\v200sqlfix\DLT.Area.V200sqlfix.pas',
   DLT.Area.V200upgrade20 in 'areas\v200upgrade20\DLT.Area.V200upgrade20.pas',
@@ -797,6 +800,9 @@ uses
   DLT.V240Fieldimp24.ImportFields in 'areas\v240fieldimp24\DLT.V240Fieldimp24.ImportFields.pas',
   DLT.Area.V230taintreg23 in 'areas\v230taintreg23\DLT.Area.V230taintreg23.pas',
   DLT.V230taintreg23.RegTier in 'areas\v230taintreg23\DLT.V230taintreg23.RegTier.pas',
+  DLT.Area.V240ps2405 in 'areas\v240ps2405\DLT.Area.V240ps2405.pas',
+  DLT.V240ps2405.V164R1Repodfm in 'areas\v240ps2405\DLT.V240ps2405.V164R1Repodfm.pas',
+  DLT.V240ps2405.V164R2Repolookup in 'areas\v240ps2405\DLT.V240ps2405.V164R2Repolookup.pas',
   DLT.Area.V230lspedge23 in 'areas\v230lspedge23\DLT.Area.V230lspedge23.pas',
   DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
   DLT.Area.V230elcond23 in 'areas\v230elcond23\DLT.Area.V230elcond23.pas',
@@ -852,6 +858,11 @@ var
 
 begin
   {$IFDEF EurekaLog}
+  { INTPS24: EurekaLog backs its debug-info string lists with a SWAP file by default (<GUID>.tmp in the CURRENT TEMP,
+    FILE_FLAG_DELETE_ON_CLOSE, share mode 0, held until the process ends). Once DLT.Temp has pointed TEMP at the run root,
+    that held file keeps the run root alive and fails the DTEST-HYG temp_growth check. Memory backing writes no file.
+    Set here, after EurekaLog's own start-up (which sets this variable itself), not in an earlier unit initialization. }
+  EFileMemory._Storage:= TStorageMemoryStream;
   { EUREKATEST24: crash reports go to %DLTESTER_EL_DIR%, default <exe folder>\el-reports (one .el file per day) }
   CurrentEurekaLogOptions.SaveLogFile:= True;
   CurrentEurekaLogOptions.OutputPath:= if System.SysUtils.GetEnvironmentVariable('DLTESTER_EL_DIR') <> '' then System.SysUtils.GetEnvironmentVariable('DLTESTER_EL_DIR') else ExtractFilePath(ParamStr(0)) + 'el-reports';
@@ -864,6 +875,11 @@ begin
     PlantedNil^:= 1;
   end;
   if TDLTemp.HandleCleanupCommandLine(StatusExit) then
+  begin
+    System.ExitCode:= StatusExit;
+    Exit;
+  end;
+  if TDLHoldHelper.HandleCommandLine(StatusExit) then
   begin
     System.ExitCode:= StatusExit;
     Exit;

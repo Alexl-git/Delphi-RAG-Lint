@@ -15,7 +15,7 @@ is not finished until all three match the code.
 | `README.md` | rule counts match `drag-lint rules --json`; no whole feature missing from the verb list |
 | `docs\AI-USAGE.md` | verb list covers the real surface; no DB path that no longer exists |
 
-Guard: the DLTester docs-sync twin `t4gs3` (`tests\dltester\run_dltester.ps1 -Include t4gs3`, in the battery) fails on drift. Update the
+Guard: DLTester area `t4gs3` (`DLT.T4gs3.DocsSyncGuard`, in the battery; undocumented-on-purpose lists in `tests\dltester\parity\docs-sync-exemptions.tsv`) fails on drift. Update the
 banner and the docs in the SAME change. If the guard is wrong, fix it deliberately -- never
 weaken it to get green.
 

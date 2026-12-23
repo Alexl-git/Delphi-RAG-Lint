@@ -1,7 +1,7 @@
 program V164RepoLookupTests;
 {$APPTYPE CONSOLE}
-{ 1.64 lane R2 REPO-LOOKUP: a thin console front for DRagLint.V164.REPO.Lookup, so the runner
-  tests\autotest\run_v164_R2_repolookup.ps1 can run the two rules on an indexed fixture without the full engine
+{ 1.64 lane R2 REPO-LOOKUP: a thin console front for DRagLint.V164.REPO.Lookup, so the test
+  DLT.V240ps2405.V164R2Repolookup (twin of the retired run_v164_R2_repolookup.ps1) can run the two rules on an indexed fixture without the full engine
   (INT wires the lane into the dispatcher; the same checker is what lint-all then calls).
     V164RepoLookupTests lint <db> --project <x.dproj> [--rule <id>] [--enable <id>]...   prints one line per finding:
         finding <TAB> rule <TAB> file <TAB> line <TAB> col <TAB> endcol <TAB> message
@@ -9,6 +9,16 @@ program V164RepoLookupTests;
   The lint config is the default one plus every --enable id (both rules are OFF by default, REVFIX-164 SF1).
   Exit 0, 1 on an exception, 2 on a usage error. Build: build\_build_v164_repolookup_tests_local.bat. }
 uses
+  {$IFDEF EurekaLog}
+  EMemLeaks,
+  EResLeaks,
+  EDebugExports,
+  EFixSafeCallException,
+  EMapWin32,
+  EAppConsole,
+  EDialogConsole,
+  ExceptionLog7,
+  {$ENDIF EurekaLog}
   System.SysUtils,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,

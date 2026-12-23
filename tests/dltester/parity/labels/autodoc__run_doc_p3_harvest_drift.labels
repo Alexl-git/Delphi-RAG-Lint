@@ -1,0 +1,37 @@
+# autodoc__run_doc_p3_harvest_drift	static+runtime labels; seed log: C:\TEMP\claude\lanes\v240\DOCP3B24A\scratch\seed\tests__autodoc__run_doc_p3_harvest_drift.ps1.log
+index exits 0	static+runtime	1	
+PRECONDITION: the fixture carries NO /// line before the apply	static+runtime	1	
+PRECONDITION: Drifting's source comment is the first-version prose	static+runtime	1	
+PRECONDITION: Vanishing's source comment is present	static+runtime	1	
+STEP 1: apply exits 0	static+runtime	1	
+STEP 1: Drifting's summary is the harvested first-version prose	static+runtime	1	
+STEP 1: Drifting's summary is MARKED (engine-owned, so refresh/strip can find it)	static+runtime	1	
+STEP 1: Vanishing's summary is the harvested prose	static+runtime	1	
+STEP 1: Vanishing's summary is MARKED	static+runtime	1	
+STEP 1 (de-vacuator): Vanishing's block carries a facts fence (Driver's caller fact)	static+runtime	1	
+STEP 2: a second apply after a reindex is byte-identical	static+runtime	1	
+STEP 2: the harvested summary survived the second apply	static+runtime	1	
+STEP 3: doc-drift reports ddHarvestDrift BEFORE the apply	static+runtime	1	
+STEP 3: the finding names the text now in the doc	static+runtime	1	
+STEP 3: the finding names the text the source comment now yields	static+runtime	1	
+STEP 3: the finding names the symbol	static+runtime	1	
+STEP 3: the marked summary was REFRESHED to the new prose	static+runtime	1	
+STEP 3: it is still marked after the refresh	static+runtime	1	
+STEP 3: the drift CLEARS once the refresh is applied	static+runtime	1	
+STEP 3: the edited source // comment is still in the file	static+runtime	1	
+STEP 4: doc-drift reports ddHarvestDrift for the vanished source comment	static+runtime	1	
+STEP 4: the finding names the summary about to be removed	static+runtime	1	
+STEP 4: Vanishing has NO <summary> tag at all	static+runtime	1	
+STEP 4 (de-vacuator): the rest of Vanishing's block is still there	static+runtime	1	
+STEP 4: the drift CLEARS once the removal is applied	static+runtime	1	
+STEP 4: Drifting is untouched by Vanishing's removal	static+runtime	1	
+STEP 5 (precondition): the summary is now UNMARKED and reads the human text	static+runtime	1	
+STEP 5 (de-vacuator): the source // comment still yields a DIFFERENT harvest	static+runtime	1	
+STEP 5: doc-drift does NOT report harvest drift on a hand-written summary	static+runtime	1	
+STEP 5: the hand-written summary is UNTOUCHED by the apply	static+runtime	1	
+STEP 5: and it is still UNMARKED (ownership did not silently return to the engine)	static+runtime	1	
+STEP 6 (de-vacuator): the apply really changed the file	static+runtime	1	
+STEP 6: --strip restores the file byte-for-byte, harvested summaries and all	static+runtime	1	
+STEP 6: the original source comment survived the round trip -- <*>	static+runtime	2	
+ENCODING: the applied file is strict 7-bit ASCII	static+runtime	1	
+ENCODING: the applied file has no bare LF (CRLF throughout)	static+runtime	1	

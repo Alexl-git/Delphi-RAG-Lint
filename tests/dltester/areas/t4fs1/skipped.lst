@@ -1,1 +1,0 @@
-run_docs_sync_guard	needs tests\autotest\lib\DocsSurfaceHarvest.ps1 + CliFlagVerbMap.ps1 (1118 lines of PowerShell: Pascal lexer, {$IFDEF} resolver, dispatch-chain scanner, README / AI-USAGE harvest) -- redesign: port the two libraries to Delphi (own slice), then twin the 108 checks -- skipped: library port too large for the slice box

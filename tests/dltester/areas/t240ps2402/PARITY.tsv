@@ -1,0 +1,65 @@
+autotest__run_cyclefix_b1_memberwrite_dcc	H1 the engine runs without a drag-lint.json beside it (hermetic)	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	H0 control: Get-BigFiles sees a 2 MB file at a 1 MB threshold	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	<*> 0a the variant edits applied	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	<*> 0b the untouched copy builds	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	<*> 0c the untouched program prints the member after the write	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	<*> 1 planned (exit 0) by member hand-over with a setter, no refusal	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	<*> 2 the follower applies cycle 1 (exit 0)	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	<*> 3 the leaf carries a read/write property for <*>	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	<*> 4 the cycle is gone after a re-index	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	<*> 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	<*> 6 its stdout is byte-identical to the untouched build's	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	pc1a the setter body was emptied	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	pc1b it builds, and its stdout DIFFERS (the comparison sees a setter that does not write)	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	pc2a the cast line was changed back	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	pc2b it does NOT compile (the build check has teeth)	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b1_memberwrite_dcc	H2 no library copy: the work dir holds no file over 100 MB	TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck	exe	check-for-check
+autotest__run_cyclefix_b4d_dcc	<*> 0 the untouched copy builds	TDLT170agCyclefixB4dDccTest.TT170agCyclefixB4dDccCheck	exe	check-for-check
+autotest__run_cyclefix_b4d_dcc	<*> 1 planned (exit 0), no refusal	TDLT170agCyclefixB4dDccTest.TT170agCyclefixB4dDccCheck	exe	check-for-check
+autotest__run_cyclefix_b4d_dcc	<*> 1b the leaf declares TOrderBase = class(<*>)	TDLT170agCyclefixB4dDccTest.TT170agCyclefixB4dDccCheck	exe	check-for-check
+autotest__run_cyclefix_b4d_dcc	<*> 2 the follower applies cycle 1 (exit 0)	TDLT170agCyclefixB4dDccTest.TT170agCyclefixB4dDccCheck	exe	check-for-check
+autotest__run_cyclefix_b4d_dcc	<*> 3 Customers.pas no longer names TOrder as a type	TDLT170agCyclefixB4dDccTest.TT170agCyclefixB4dDccCheck	exe	check-for-check
+autotest__run_cyclefix_b4d_dcc	<*> 4 the cycle is gone after a re-index	TDLT170agCyclefixB4dDccTest.TT170agCyclefixB4dDccCheck	exe	check-for-check
+autotest__run_cyclefix_b4d_dcc	<*> 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)	TDLT170agCyclefixB4dDccTest.TT170agCyclefixB4dDccCheck	exe	check-for-check
+autotest__run_cyclefix_b4d_dcc	<*> 6 its stdout is byte-identical to the untouched build's	TDLT170agCyclefixB4dDccTest.TT170agCyclefixB4dDccCheck	exe	check-for-check
+autotest__run_cyclefix_b4d_dcc	s0 the platform library was copied into the scratch dir	TDLT170agCyclefixB4dDccTest.TT170agCyclefixB4dDccCheck	exe	check-for-check
+autotest__run_cyclefix_b4d_dcc	pc0 a leaf declaring TOrderBase = class(TEntity) exists	TDLT170agCyclefixB4dDccTest.TT170agCyclefixB4dDccCheck	exe	check-for-check
+autotest__run_cyclefix_b4d_dcc	pc1 it does NOT compile (the build check has teeth)	TDLT170agCyclefixB4dDccTest.TT170agCyclefixB4dDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	<*>0 the untouched copy builds	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	<*>1 the plan says mechanical, by constructor inversion	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	<*>2 --fix --apply passes the dcc gate (exit 0)	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	<*>3 the consumer calls the pointer	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	<*>3b text in the applied consumer: <*>	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	<*>4 the consumer's code no longer names the unit of the class	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	<*>5 the cycle is gone	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	<*>6 the applied copy builds	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	<*>7 stdout byte-identical to the untouched build's	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	pc1a it still compiles	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	pc1b its stdout DIFFERS (the compare has teeth)	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	<*>1 the plan refuses ctor-inversion-surface	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	<*>2 it names the site (<*>)	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	<*>3 the cycle's verdict is that refusal	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorinv_dcc	k1 `TX.ClassName` keeps the old text, not the new kind	TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	off1 without the flag the plan refuses ctor-inversion-surface	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	wide0 the untouched copy builds	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	wide0b the untouched run prints the line of the .dfm OnCreate	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	wide1 the plan says mechanical, by constructor inversion	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	wide2 three classes go through a pointer	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	wide3 --fix --apply passes the dcc gate (exit 0)	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	wide4 w4 the list holds the base class and Add takes the pointer	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	wide5 w1 the store through the slot stands	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	wide5b w1 the stored field is public in the base class	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	wide6 w3 Execute stays an override in the class	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	wide7 the cycle is gone	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	wide8 the applied copy builds	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	wide9 stdout byte-identical to the untouched build's	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	pc1a it still compiles	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	pc1b its stdout DIFFERS (the compare has teeth)	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	pa1 --part all applies through the flag	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	pa0 (pa1 control) without the flag --part all does NOT apply the wide site	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	hub0 the untouched copy builds	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	hub1 sites applied and the tree compiles	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	hub2 the cycle is NOT gone (planned <> cut)	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	hub3 stdout byte-identical	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	<*>1 the plan refuses ctor-inversion-surface	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
+autotest__run_cyclefix_ctorwide_dcc	<*>2 it names the file	TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck	exe	check-for-check
