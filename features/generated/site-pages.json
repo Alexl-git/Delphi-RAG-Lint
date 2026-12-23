@@ -644,8 +644,8 @@
     "version": "1.68.3-alpha"
   },
   "features/house-style-profiles.md": {
-    "hash": "a31379fbc16a6a0f957cf7b666ac7b2eace5997ed6f6bcb140ebea735449e858",
-    "version": "2.2.0"
+    "hash": "8fddb390a2c139b0f4649f512ad303202c64e782c9523305aa82193e4491aa5b",
+    "version": "2.3.0"
   },
   "features/hover-at-cursor.md": {
     "hash": "905e0e06550f7263dc1de013d5cc4278e182dbd9acf603745584518d350a4b5d",
@@ -1516,7 +1516,7 @@
     "version": "2.0.1"
   },
   "features/v152-index-possibly-out-of-range.md": {
-    "hash": "f8be1a9d992f9c50aa005ab4e1b50316e70a3a143a762743c45d36ea11f0f31e",
+    "hash": "3ec498819ed72dc86a583797ec6efc2c84e44969be970d28865d4fbddb26a6e1",
     "version": "2.3.0"
   },
   "features/v152-per-rule-budget.md": {
@@ -1703,12 +1703,16 @@
     "hash": "84d48e6330ccca932caa8594acf00e38d5afa5979d96f9199233c02512628c09",
     "version": "2.3.0"
   },
-  "features/v240-taint-desktop-profile.md": {
-    "hash": "32f51b0fb9704b08f414d786afa4ee3f851cbfcf848a8cb26be3fd93d10f3f39",
-    "version": "2.3.0"
-  },
   "features/v240-fixed-array-counter-unchecked.md": {
     "hash": "e0a535a7e811e6843b06e4d7f58526b05575fa0f4626dc5bcfe730b896517bef",
+    "version": "2.3.0"
+  },
+  "features/v240-superseded-rules.md": {
+    "hash": "21007ee53fd5fdd9d60207c9c765b271cf747612a079306e24561dae19308003",
+    "version": "2.3.0"
+  },
+  "features/v240-taint-desktop-profile.md": {
+    "hash": "e8c68176dd9d825069b158b79e11d385b74ca8b8cf9c8829113d77a8b8566e90",
     "version": "2.3.0"
   },
   "features/verify-before-write.md": {
@@ -1724,11 +1728,11 @@
     "version": "2.1.0"
   },
   "features/warm-rule-cache.md": {
-    "hash": "8256f8737f3def6ea12cce8b9d9ae471b3c995a9ea846eca81f408485745769d",
+    "hash": "f4bbdbb2b1258a7d50871f54db8e8de95fbc82cb1ce572171d5f978d3c6ecfb9",
     "version": "2.3.0"
   },
   "features/weak-tls-version.md": {
-    "hash": "c219257fdd94b744208767a133ac360462b2c0e8a1d0f4134cdc303d83b44f38",
+    "hash": "6943641903b97ff06a647dac75dfb4bd5201182dfdb6fb7c5c266ec44432bdf9",
     "version": "2.3.0"
   },
   "features/wiki-blocks-authoring.md": {

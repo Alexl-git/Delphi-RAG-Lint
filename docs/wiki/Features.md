@@ -307,6 +307,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Spring4D container rules: resolve, registration, captive and build order](di-container-rules) | `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint`; `lint-all`; `lint-all` |  |
 | [Stream buffer used after free (lint rule)](stream-buffer-after-free) | `lint-all` |  |
 | [Style, loop and ordering rules](v151-style-loop-rules) | `lint` |  |
+| [Superseded rules report one finding per site](superseded-rules) | `rules` |  |
 | [Taint analysis (SQL, command, path, deserialization, HTML, log)](taint-analysis) | `lint-all` |  |
 | [Taint sinks: format string, open redirect, regex injection](v167-rc-g5) | `lint-all`; `lint-all`; `lint-all` |  |
 | [Target compiler (--target-compiler)](target-compiler) | `lint`; `lint-all`; `rules`; `index`; `lsp workspace/executeCommand`; drag-lint > Code Quality > Run Lint All (Full Report)... |  |

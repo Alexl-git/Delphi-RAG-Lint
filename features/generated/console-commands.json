@@ -13287,7 +13287,7 @@
       "about": "OFF from 2.4 (audit sweep): warns on the write of an array index no dominating guard bounds on both sides; manual-only InRange autofix",
       "wikiPage": "index-possibly-out-of-range",
       "usage": "lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]]",
-      "summary": "(default OFF from 2.4 -- the ON rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true)\nsee wiki page: index-possibly-out-of-range",
+      "summary": "(default OFF from 2.4 -- the ON rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true; 2.4: a routine whose subscripts x syntax nodes exceed 1,000,000 (INDEX_FLOW_WORK_CAP) is not checked for this rule and one stderr note \"drag-lint: note: <file>: index-possibly-out-of-range not checked in <routine> (line N)...\" names it; --no-budget or DRAGLINT_NO_BUDGET=1 lifts the cap)\nsee wiki page: index-possibly-out-of-range",
       "params": [
         {
           "name": "",
@@ -14865,6 +14865,24 @@
             ["--json"],
             ["--format"]
           ]
+        }
+      ]
+    },
+    {
+      "verb": "rules",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v240-superseded-rules",
+      "title": "Superseded rules report one finding per site",
+      "about": "A superseded rule's twin row on a site its superseder also reports is dropped, so one dl:ok reviews it; rules --json names the superseder (superseded_by)",
+      "wikiPage": "superseded-rules",
+      "usage": "rules --json",
+      "summary": "- a superseded rule's row carries superseded_by (the superseding rule id)\nsee wiki page: superseded-rules",
+      "params": [
+        {
+          "name": "--json",
+          "kind": "switch",
+          "required": true
         }
       ]
     },

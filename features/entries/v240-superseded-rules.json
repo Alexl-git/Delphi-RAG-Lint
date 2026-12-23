@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "2.4.0",
-  "summary": "A superseded rule's twin row on a site its superseding rule also reports is dropped, so one dl:ok reviews the site; rules --json names the superseder in superseded_by",
+  "summary": "A superseded rule's twin row on a site its superseder also reports is dropped, so one dl:ok reviews it; rules --json names the superseder (superseded_by)",
   "intro": "Read this when public-writable-field and public-field used to report the same field twice under an all-rules run, when a dl:ok public-field marker did not silence public-writable-field, or when a tool reads superseded_by from rules --json.",
   "wikiPage": "superseded-rules",
   "surfaces": [
@@ -32,5 +32,11 @@
   "accessReviewed": {
     "date": "2026-12-22",
     "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-23",
+    "by": "ENGINE",
+    "build": "2.3.0",
+    "surfaceHash": "38f20708498aa415b092a801d24cba5ba8e57d8a2ab8de9da012d9cf54dcb95a"
   }
 }
