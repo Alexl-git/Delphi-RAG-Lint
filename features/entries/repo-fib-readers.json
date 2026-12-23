@@ -7,6 +7,12 @@
   "since": "1.61.0-alpha",
   "summary": "Every routine that still names a FIB$ table or generator, classed SQL read / write, pipe load, name or message, from the project index",
   "intro": "Read this when you move a project off the FIBPlus FIB$ registry tables (FIB$FIELDS_INFO, FIB$DATASETS_INFO, FIB$ENUMVALUES, ...) onto the field repository and need the list of places to switch. drag-lint repo fib-readers --db `<project index>` searches the index text for FIB$ in .pas, .dfm and .sql, gives each hit one class (write, read, pipe, name, message; comments as mention only with --all) and groups the hits per routine, with the FIB$ names and lines. Read-only; --json for tools, --output to write a file.",
+  "help": {
+    "what": "`drag-lint repo fib-readers --db <project index>` lists every routine that still names a FIB$ registry table or generator (FIB$FIELDS_INFO, FIB$DATASETS_INFO, FIB$ENUMVALUES and so on). It searches the index text of .pas, .dfm and .sql files, gives each hit a class (write, read, pipe, name or message; comments only with `--all`) and groups the hits per routine with the FIB$ names and lines. Read-only.",
+    "when": "Use it when you move a project off the FIBPlus FIB$ tables onto the field repository and need the list of places to switch.",
+    "example": "```text\ndrag-lint repo fib-readers --db _D-RAG\\App.sqlite --output fib-readers.txt\n```\n\nwrites the per-routine inventory to `fib-readers.txt`; add `--json` for a script.",
+    "flags": "`--db <index>` or `--project <project file>` names the index; `--all` adds comment mentions; `--json` for tools; `--output <file>` writes the result to a file."
+  },
   "wikiPage": "repo-fib-readers",
   "surfaces": [
     {

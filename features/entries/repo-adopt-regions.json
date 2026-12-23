@@ -7,6 +7,12 @@
   "since": "1.65.0-alpha",
   "summary": "Wraps the generated but unmarked code of existing ORM units in hashed DB-RAD A- regions, byte for byte, so repo update-orm can regenerate it",
   "intro": "Read this before you regenerate existing ORM units that carry few region markers. Only members that match the generator are marked -- also under six named legacy forms of older generators; hand-edited ones are listed, or marked so they read hand-edited.",
+  "help": {
+    "what": "`drag-lint repo adopt-regions` wraps the generated but unmarked code of existing ORM units in hashed DB-RAD A- regions, byte for byte, so that `repo update-orm` can later regenerate it. Only members that match what the generator writes are marked (also under six legacy forms of older generators); hand-edited ones are listed, or marked so they read as hand-edited.",
+    "when": "Use it before you regenerate existing ORM units that carry few region markers: it is the step that turns \"unmarked generated code\" into code the generator is allowed to rewrite.",
+    "example": "```text\ndrag-lint repo adopt-regions --project App.dproj --server-dir src\\Server --client-dir src\\Client\n```\n\nprints what would be wrapped in each unit (a dry run). Add `--apply` to write it; a backup and a run manifest are kept unless you pass `--no-backup` and `--no-manifest`.",
+    "flags": "`--repo <file>` or `--project <project file>` names the field repository; `--code-dir`, `--server-dir`, `--client-dir` name the unit folders; `--table <T,...>` limits the tables; `--include-edited` also adopts members that were hand-edited; `--apply`, `--no-backup`, `--run-dir <folder>` and `--no-manifest` control writing; `--json`."
+  },
   "wikiPage": "repo-adopt-regions",
   "surfaces": [
     {

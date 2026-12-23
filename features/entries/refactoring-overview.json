@@ -7,6 +7,11 @@
   "since": "2.1.0",
   "summary": "One page for every refactoring: its Refactor menu item, command-line verb, MCP tool, preview and apply behaviour, and common refusals",
   "intro": "Read this to find the right refactoring and how to reach it from the IDE, the command line or an AI assistant. Every refactoring is computed from the index by plain Delphi code, shown as a preview first, and written only on Apply, through a compile gate when a project is named. One table lists all fourteen in menu order and links each one's own page.",
+  "help": {
+    "what": "One page for every refactoring drag-lint offers (drag-lint > Refactor in the IDE): for each one the menu item, the command-line verb (`rename`, `safe-delete`, `move-member`, `narrow-param`, `extract-method`, `change-signature` and the others), the MCP tool, how the preview and apply steps behave and the usual refusals. Every refactoring is computed from the index, previewed first and written only on Apply, through a compile gate when a project is named.",
+    "when": "Use it to pick the right refactoring and to learn how to reach it from the IDE, the command line or an AI assistant.",
+    "example": "In the IDE choose drag-lint > Refactor and pick an item such as Rename Symbol...: a preview lists the edits, and Apply writes them. On the command line the same refactoring is previewed with `--plan` (for example `drag-lint rename --kind symbol --name Orders.TOrder.Post --to Submit --plan --db _D-RAG\\App.sqlite`) and written with `--apply`."
+  },
   "wikiPage": "Refactoring",
   "surfaces": [
     {

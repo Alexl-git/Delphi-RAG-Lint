@@ -7,6 +7,12 @@
   "since": "1.65.0-alpha",
   "summary": "Plans CHAR(1)/SMALLINT enum columns -> D_BYTETAG as isql scripts with a rollback; byte = enum-gen ordinal; never runs DDL",
   "intro": "Read this to move enum columns to the byte domain. `drag-lint repo alter-table --to-bytetag --in candidates.json --map \"ORDERS.STATUS\" --output plan` writes `alter.sql` (guards, ADD, UPDATE CASE, copy check), `rollback.sql` and `report.txt`. The byte of a code is the repo enum-gen ordinal ('A' = 65, -1 = 255) unless --map gives another; dropping the old column and a map that sends two codes to one byte are BLOCKED until their own id is in --select. It opens no database.",
+  "help": {
+    "what": "`drag-lint repo alter-table --to-bytetag` plans the change of CHAR(1) or SMALLINT enum columns to the D_BYTETAG domain as isql scripts with a rollback. The byte of a code is the field repository's enum-generator ordinal ('A' = 65, -1 = 255) unless `--map` gives another. It opens no database and never runs DDL.",
+    "when": "Use it when enum columns should move to the byte domain and you want the SQL, the rollback and a report to review before a DBA runs anything.",
+    "example": "```text\ndrag-lint repo alter-table --to-bytetag --in candidates.json --map \"ORDERS.STATUS\" --output plan\n```\n\nwrites `alter.sql` (guards, ADD, UPDATE CASE, copy check), `rollback.sql` and `report.txt` into `plan`.",
+    "flags": "`--in <enum-candidates.json>` the candidate columns; `--map \"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\"` the enum and any explicit code-to-byte map; `--select <ids|all|file>` approves BLOCKED items (dropping the old column, or a map that sends two codes to one byte); `--output <folder>` the plan folder."
+  },
   "wikiPage": "repo-alter-table-bytetag",
   "surfaces": [
     {

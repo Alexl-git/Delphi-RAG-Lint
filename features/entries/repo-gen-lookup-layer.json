@@ -7,6 +7,12 @@
   "since": "1.62.0-alpha",
   "summary": "Writes DLLookupLayerIntf.pas (and with --impl orm its implementation units) into a client folder; dry run by default, backup on --apply",
   "intro": "Read this when a client needs the repository-driven lookup layer. `drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder>` prints the unit it would write; --apply writes DLLookupLayerIntf.pas with a backup (--no-backup skips it). --impl orm adds the implementation units but refuses a client folder inside COMMON\\OBJECTS.",
+  "help": {
+    "what": "`drag-lint repo gen-lookup-layer --client-dir <folder>` writes the lookup layer interface unit `DLLookupLayerIntf.pas` into a client folder; with `--impl orm` it also writes the implementation units. It is a dry run unless you add `--apply`, a changed file gets a backup unless `--no-backup`, and a client folder inside COMMON\\OBJECTS is refused with exit 1.",
+    "when": "Use it when a client needs the repository-driven lookup layer instead of hand-written lookup code.",
+    "example": "```text\ndrag-lint repo gen-lookup-layer --project App.dproj --client-dir src\\Client --server-dir src\\Server --impl orm\n```\n\nprints the units it would write; repeat with `--apply` to write them.",
+    "flags": "`--client-dir <folder>` is required; `--server-dir <folder>`; `--impl none|orm`; `--table <T,...>` limits the tables; `--apply [--no-backup]`; `--repo <file>` or `--project <project file>`; `--json`."
+  },
   "wikiPage": "repo-gen-lookup-layer",
   "surfaces": [
     {

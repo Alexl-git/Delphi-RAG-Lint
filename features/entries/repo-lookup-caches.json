@@ -7,6 +7,12 @@
   "since": "2.0.0",
   "summary": "repo read-dfm stores a lookup on a memory table with the tables or SQL, unit and routine that fill it; write-dfm makes the field again",
   "intro": "Read this when a lookup field of a form takes its values from a memory table that code fills. repo read-dfm stores the memory table as the lookup table and traces in the project index what fills it: the source tables or SQL, the unit, the routine and the way it is filled. What the code does not say is stored as unknown, and repo check shows it as a note.",
+  "help": {
+    "what": "`drag-lint repo read-dfm` stores a lookup that is served from a memory table and traces, in the project index, what fills that table: the source tables or SQL, the unit, the routine and the way it is filled. Whatever the code does not say is stored as unknown, and `drag-lint repo check` shows it as a note; `repo write-dfm` can make the field again from those rows.",
+    "when": "Use it when a lookup field of a form takes its values from a memory table that code fills, and you want the repository to know where the values come from.",
+    "example": "```text\ndrag-lint repo read-dfm --dfm OrderForm.dfm --direction dfm-to-repo --project App.dproj --db _D-RAG\\App.sqlite\n```\n\nprints the change set, including the lookup rows with their fill source; add `--apply` to store them.",
+    "flags": "`--dfm <file.dfm>` or `--project-dfms --db <index>`; `--dataset <Name>`; `--direction dfm-to-repo`; `--repo <file>` or `--project <project file>`; `--apply`, `--select <id file>` or `--dry-run`; `--db <project index>` is needed to trace the fills; `--json`."
+  },
   "wikiPage": "repo-lookup-caches",
   "surfaces": [
     {

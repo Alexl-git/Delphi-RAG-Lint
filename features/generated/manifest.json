@@ -1382,6 +1382,12 @@
       "since": "0.2.0-alpha",
       "summary": "Walks a project's .dproj compile closure and (re)builds its index",
       "intro": "Read this after adding or moving units, or when hover, Find Usages or lint results feel stale. It walks the project .dproj compile closure and rebuilds the index for that project.",
+      "help": {
+        "what": "The IDE command drag-lint > Index & Maintenance > Rebuild Index for This Project runs `drag-lint index --project <file.dproj>` for the active project. It walks the .dproj compile closure and (re)builds the index, which hover, Find Usages, completion and lint read.",
+        "when": "Use it after you add or move units, change the search path, or when hover, Find Usages or lint results feel stale. On the command line, run the same verb yourself, for example in a build script.",
+        "example": "```text\ndrag-lint index --project App.dproj --db _D-RAG\\App.sqlite --dry-run\n```\n\nshows what would be walked without writing; leave `--dry-run` out to index. In the IDE, choose drag-lint > Index & Maintenance > Rebuild Index for This Project and watch the status strip.",
+        "flags": "`--project <file.dproj>` names the project; `--db` the index file; `--recompile` re-parses everything, `--rebuild` starts the database from scratch; `--dry-run` previews; `--wait-library <min>` and `--require-library` wait for or insist on the platform library; `--stall-exit-min <min>` ends a run that stops making progress; `--watch [--interval N]` keeps indexing as files change; `--target-compiler <ver|auto>` parses for an older Delphi."
+      },
       "wikiPage": "Rebuild-Index-for-This-Project",
       "surfaces": [
         {
@@ -1702,6 +1708,12 @@
       "since": "1.20.4-alpha",
       "summary": "Add a new project to the manifest so index --all and the IDE can see it",
       "intro": "Read this when drag-lint does not know a new project. It adds the .dproj to the manifest so index --all and the IDE can see it; without --apply it is a dry run.",
+      "help": {
+        "what": "`drag-lint register-project <file.dproj>` adds a new project to the manifest (`drag-lint.json`) so that `drag-lint index --all` and the IDE can find it. Without `--apply` it is a dry run that shows the section it would add.",
+        "when": "Use it when drag-lint does not know a project yet (a new application, a project cloned from another machine), before you index it with the batch verbs.",
+        "example": "```text\ndrag-lint register-project D:\\Work\\Billing\\Billing.dproj --name Billing\ndrag-lint register-project D:\\Work\\Billing\\Billing.dproj --name Billing --apply\n```\n\nthe first shows the manifest section; the second writes it.",
+        "flags": "`--name <Section>` names the manifest section (default from the project name); `--apply` writes the manifest (a dry run without it); `--json` prints the result for scripts."
+      },
       "wikiPage": "Features",
       "surfaces": [
         {
@@ -10307,6 +10319,12 @@
       "since": "1.64.0-alpha",
       "summary": "Six project-wide rules comparing a form with the field repository: size, caption, unknown column or field, Required, UpdateTableName",
       "intro": "Read this to see what each repository DFM rule compares, when it stays silent (no repository, unresolved table, empty repository value) and which are OFF by default.",
+      "help": {
+        "what": "Six project-wide rules of `drag-lint lint-all` that compare a form with the field repository: `repo-size-drift`, `repo-caption-drift`, `repo-grid-column-unknown-field`, `repo-persistent-field-unknown`, `repo-required-not-honoured` and `repo-update-table-drift`. They stay silent when there is no repository, the table cannot be resolved or the repository value is empty; some are off by default.",
+        "when": "Use them when the field repository is the source of truth for sizes, captions and required flags and you want to see where a form has drifted from it.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule repo-size-drift,repo-caption-drift\n```\n\nprints each form field whose size or caption differs from the repository. Name a rule with `--rule` to run one that is off by default.",
+        "flags": "`--rule <id>[,<id>...]` selects rules; `--disable id,...` removes some; `--project <.dproj>` limits the run; `--json`, `--labels` and `--output <file>` shape the report; `drag-lint rules --rule <id>` shows a rule's default."
+      },
       "wikiPage": "repo-lint-rules",
       "surfaces": [
         {
@@ -10506,6 +10524,12 @@
       "since": "1.64.0-alpha",
       "summary": "Two project-wide rules, OFF by default: lookup KeyFields drift from the repository, and a LOOKUP_DATASET no component declares",
       "intro": "Read this to see what the two lookup rules compare with the repository lookup rows and when they stay silent.",
+      "help": {
+        "what": "Two project-wide rules of `drag-lint lint-all`, off by default: `repo-lookup-keyfields-drift` (the KeyFields of a lookup field differ from the repository) and `repo-lookup-dataset-missing` (a LOOKUP_DATASET that no component declares). Both stay silent when the repository has no lookup rows for the field.",
+        "when": "Use them when lookups are part of the field repository and you want to catch a form whose lookup wiring has drifted from it.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule repo-lookup-keyfields-drift,repo-lookup-dataset-missing\n```\n\nprints each drifted lookup with the form, the field and the two key lists.",
+        "flags": "`--rule <id>[,<id>...]` is how an off-by-default rule is run; `--project <.dproj>` limits the run; `--json`, `--labels` and `--output <file>` shape the report; `--disable id,...` removes rules."
+      },
       "wikiPage": "repo-lint-rules",
       "surfaces": [
         {
@@ -19575,6 +19599,12 @@
       "since": "1.44.1-alpha",
       "summary": "Lint rules on ref_types: is-always-true, is-never-true, argument-narrows, UI access from a thread, quit from a thread; sharper redundant-cast and unsafe casts",
       "intro": "Read this to see which rules stand on ref_types, what each reports and what keeps it silent. They run in lint-all and lint-project over a 1.44 index.",
+      "help": {
+        "what": "Rules in `drag-lint lint-all` and `lint` that stand on the static type of a reference: `is-always-true`, `is-never-true` (off by default), `argument-narrows`, `ui-access-in-thread`, `quit-from-thread` (off by default), and sharper `redundant-cast` and unsafe-cast checks. They need a 1.44 or newer index, because they read the `ref_types` facts.",
+        "when": "Use them to find type tests that cannot fail, arguments that silently narrow, and UI or Application.Terminate calls reached from a worker thread, that is, bugs that a name-only search cannot see.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule is-always-true,argument-narrows\n```\n\nprints each finding with the file, line and the types involved. Add `--rule is-never-true` to include the rules that are off by default.",
+        "flags": "`--rule <id>[,<id>...]` selects rules; `--disable id,...` switches rules off; `--project <.dproj>` limits the run; `--json`, `--labels` and `--output <file>` shape the report; `drag-lint rules --rule <id>` shows a rule's description and default."
+      },
       "wikiPage": "ref-type-rules",
       "surfaces": [
         {
@@ -22996,6 +23026,12 @@
       "since": "1.40.0-alpha",
       "summary": "Project-wide lint rule: a field or global that is read but that nothing in the project assigns or creates",
       "intro": "Read this to see what read-never-assigned reports and what it treats as an assignment. It runs in lint-all and lint-project over a project index; hard-cast writes, var / out arguments, property write accessors, DFM-streamed fields, absolute, initialisers and initialization sections all count.",
+      "help": {
+        "what": "`read-never-assigned` is a project-wide lint rule run by `drag-lint lint-all` (and lint-project): it reports a field or global variable that the code reads but nothing in the project ever assigns or creates. Hard-cast writes, var and out arguments, property write accessors, fields streamed from a DFM, absolute declarations, initialisers and initialization sections all count as assignments.",
+        "when": "Run it to find dead state: a field that always holds its default, usually because the code that was meant to set it was never written or was deleted.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule read-never-assigned\n```\n\nprints one finding per field with the file and line of its declaration; check whether a DFM or RTTI path assigns it before deleting.",
+        "flags": "`--rule read-never-assigned` runs only this rule; `--disable` switches it off; `--project <.dproj>` limits the run to one project; `--json` and `--output <file>` shape the report; `--changed-since <rev>` limits the report to files changed since a revision."
+      },
       "wikiPage": "read-never-assigned",
       "surfaces": [
         {
@@ -32057,6 +32093,11 @@
       "since": "1.2.0-alpha",
       "summary": "The same idea as the undeclared-identifier quick-fix, but for compiler hint H2443 -- an inline routine whose declaring unit is not in scope",
       "intro": "Read this when the compiler raises hint H2443 because an inline routine comes from a unit that is not in scope. With the caret on the flagged line, this adds the missing unit to the implementation uses clause; the H2443 finding must already be cached by a compile-check run.",
+      "help": {
+        "what": "The IDE command drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor handles the compiler hint H2443, \"inline function has not been expanded because its unit is not in scope\". With the caret on the call, it finds the unit that declares the inline routine and adds that unit to the uses clause of the current unit.",
+        "when": "Use it when the compiler lists H2443 for a call you want inlined and you do not know which unit the routine lives in; it is the same idea as the undeclared-identifier quick-fix, applied to a hint instead of an error.",
+        "example": "Put the caret on the call named in the H2443 message, open the drag-lint menu and choose Uses & Dependencies > Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor. The declaring unit is added to the uses clause of the current unit."
+      },
       "wikiPage": "Quick-Fix-Add-Unit-for-Inline-Hint-H2443-at-Cursor",
       "surfaces": [
         {
@@ -32093,6 +32134,11 @@
       "since": "0.47.0-alpha",
       "summary": "Finds which unit declares the identifier under the caret and adds that unit to the current unit's uses clause",
       "intro": "Read this when the compiler would report an undeclared identifier. Put the caret on it (Ctrl+Alt+U) and drag-lint finds the unit that declares it and adds that unit to your uses clause.",
+      "help": {
+        "what": "The IDE command drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Undeclared at Cursor (Ctrl+Alt+U) looks up the identifier under the caret in the index, finds the unit that declares it and adds that unit to the uses clause of the current unit. The same lookup is available on the command line as `drag-lint find-unit`.",
+        "when": "Use it the moment the compiler reports an undeclared identifier (E2003) and you know the symbol exists somewhere in the project or the library, but not in which unit.",
+        "example": "Put the caret on the undeclared name, for example `TStringBuilder`, and press Ctrl+Alt+U. drag-lint adds the unit that declares the name (here `System.SysUtils`) to the uses clause."
+      },
       "wikiPage": "Quick-Fix-Add-Unit-for-Undeclared-at-Cursor-Ctrl-Alt-U",
       "surfaces": [
         {
@@ -32129,6 +32175,11 @@
       "since": "1.2.0-alpha",
       "summary": "Rewrites a public field under the caret as a property",
       "intro": "Read this when you are tightening a class public surface. With the caret on a lone public field such as Name: TType;, this turns it into a private FName plus a read/write property Name, so existing callers need no change.",
+      "help": {
+        "what": "The IDE command drag-lint > Refactor > Convert Public Field to Property at Cursor rewrites a lone public field (`Name: TType;`) under the caret as a private `FName` field plus a read/write property `Name`. Callers keep compiling, because the property has the old name.",
+        "when": "Use it when you tighten a class's public surface and want to stop exposing raw fields without touching their users.",
+        "example": "With the caret on the line `Name: string;` in a public section, choose drag-lint > Refactor > Convert Public Field to Property at Cursor. The line becomes a private `FName: string;` and `property Name: string read FName write FName;`, and every `Obj.Name` in the project still compiles."
+      },
       "wikiPage": "Quick-Fix-Convert-Public-Field-to-Property-at-Cursor",
       "surfaces": [
         {
@@ -32165,6 +32216,12 @@
       "since": "1.18.0-alpha",
       "summary": "Lists every unit a project uses that is neither a project member nor in the library, judges each one (project unit or third-party) and fixes it either way",
       "intro": "Read this after moving or adding units by hand, or when lint reports unit-not-in-dpr or unit-not-in-library. It lists every unit the project compiles that is neither in the .dpr/.dproj nor in the library, judges each by the project's own roots (inside = a missed project unit, outside = third-party), and offers two fixes: --apply adds the unit to the project (the default), --apply --to library adds its folder to the library. Without --apply it only reports.",
+      "help": {
+        "what": "`drag-lint reconcile-project <App.dpr|.dproj>` lists every unit the project compiles that is neither a member of the .dpr/.dproj nor in the library, judges each by the project's own roots (inside means a missed project unit, outside means third-party) and offers two fixes: `--apply` adds the unit to the project (the default), `--apply --to library` adds its folder to the library. Without `--apply` it only reports. In the IDE: drag-lint > Uses & Dependencies > Reconcile Project Members (.dpr/.dproj)....",
+        "when": "Use it after you move or add units by hand, or when lint reports unit-not-in-dpr or unit-not-in-library, because a unit missing from the project file is silently left out of the index.",
+        "example": "```text\ndrag-lint reconcile-project App.dproj --json\ndrag-lint reconcile-project App.dproj --only OrderUtils,Invoicing --apply\n```\n\nthe first only reports; the second adds the two reviewed units to the project and keeps a backup.",
+        "flags": "`--apply` writes (default target `--to project`; `--to library` adds folders to the library); `--only <unit,...>` limits MISSING, and so `--apply`, to a reviewed selection; `--db <db>` names the index; `--full`, `--config <path>`, `--build-config <name>`, `--no-preprocess` adjust the scan; `--json` reports `applied`, `backups` and `edited`."
+      },
       "wikiPage": "Reconcile-Project-Members-dpr-dproj",
       "surfaces": [
         {
@@ -32254,6 +32311,11 @@
       "since": "2.1.0",
       "summary": "One page for every refactoring: its Refactor menu item, command-line verb, MCP tool, preview and apply behaviour, and common refusals",
       "intro": "Read this to find the right refactoring and how to reach it from the IDE, the command line or an AI assistant. Every refactoring is computed from the index by plain Delphi code, shown as a preview first, and written only on Apply, through a compile gate when a project is named. One table lists all fourteen in menu order and links each one's own page.",
+      "help": {
+        "what": "One page for every refactoring drag-lint offers (drag-lint > Refactor in the IDE): for each one the menu item, the command-line verb (`rename`, `safe-delete`, `move-member`, `narrow-param`, `extract-method`, `change-signature` and the others), the MCP tool, how the preview and apply steps behave and the usual refusals. Every refactoring is computed from the index, previewed first and written only on Apply, through a compile gate when a project is named.",
+        "when": "Use it to pick the right refactoring and to learn how to reach it from the IDE, the command line or an AI assistant.",
+        "example": "In the IDE choose drag-lint > Refactor and pick an item such as Rename Symbol...: a preview lists the edits, and Apply writes them. On the command line the same refactoring is previewed with `--plan` (for example `drag-lint rename --kind symbol --name Orders.TOrder.Post --to Submit --plan --db _D-RAG\\App.sqlite`) and written with `--apply`."
+      },
       "wikiPage": "Refactoring",
       "surfaces": [
         {
@@ -32280,6 +32342,12 @@
       "since": "1.44.1-alpha",
       "summary": "Removes hard casts whose operand already has exactly the target type, proved from the index's static types and written through the compile gate",
       "intro": "Read this when lint reports redundant-cast. The fix removes a cast only when the index proves the operand has the very type it is cast to; everything it cannot prove stays in the source and is listed with a named refusal. With --apply it builds the project first and after, and rolls back on any error.",
+      "help": {
+        "what": "`drag-lint lint --fix --fix-rule redundant-cast` removes a hard cast whose operand already has exactly the target type. The index must prove it (from the static types of references); everything it cannot prove stays in the source and is listed with a named refusal. With `--apply` it builds the project before and after and rolls the edit back on any error.",
+        "when": "Use it when lint reports `redundant-cast` on many lines and you want them gone without checking each by hand, with the compile gate as the safety net.",
+        "example": "```text\ndrag-lint lint --fix --fix-rule redundant-cast --db _D-RAG\\App.sqlite --in src\\Orders.pas\n```\n\nprints the casts it would remove and the refusals; repeat with `--project App.dproj --apply` to write them through the compile gate.",
+        "flags": "`--fix --fix-rule redundant-cast` selects the fixer; `--in <f.pas>` one file, `--fix-line <L>` one line; `--project <X.dproj> --apply` writes through the build gate (`--no-compile` skips the build, `--rsvars <bat>` and `--build-timeout <s>` tune it); `--no-backup` skips backups; `--library-db <db>`; `--format json`."
+      },
       "wikiPage": "redundant-cast-fix",
       "surfaces": [
         {
@@ -32364,6 +32432,12 @@
       "since": "0.24.0-alpha",
       "summary": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)",
       "intro": "Read this instead of a text find and replace when a symbol appears in many units. It renames the symbol and every reference the index knows about across the indexed project in one step (Ctrl+Alt+R in the IDE).",
+      "help": {
+        "what": "`drag-lint rename --kind symbol --name <QName> --to <New>` renames a symbol and every reference the index knows about across the indexed project in one step, proving each occurrence. In the IDE it is drag-lint > Refactor > Rename Symbol..., also on the key Ctrl+Alt+R. `--apply` refuses what it cannot prove (exit 2) and passes the compile gate; the LSP rename can build its edits on a scratch mirror first (setting `renameCompileGate`).",
+        "when": "Use it instead of a text find-and-replace when a symbol appears in many units, or when the same name belongs to different symbols in different places.",
+        "example": "```text\ndrag-lint rename --kind symbol --name Orders.TOrder.Post --to Submit --plan --db _D-RAG\\App.sqlite\n```\n\nprints each edit it would make. Repeat with `--apply --project App.dproj` to write the edits and build the project before and after.",
+        "flags": "`--kind symbol|param|...` selects what is renamed; `--name <QName>` and `--to <New>` the old and new name; `--plan` or `--preview-json` preview, `--apply` writes (`--project <X.dproj>` for the build gate, `--no-compile` to skip it); `--library-db <lib>` lets a rename read a library; `--no-backup`; `--platform <p>`; `--json`."
+      },
       "wikiPage": "Rename-Symbol",
       "surfaces": [
         {
@@ -39366,6 +39440,11 @@
       "since": "0.47.0-alpha",
       "summary": "Restores any file left holding unsaved-buffer content after a Compile Buffer (unsaved) run was interrupted (for example by a crash)",
       "intro": "Read this if a Compile Buffer (unsaved) run was interrupted, for example by a crash. It restores any file left holding the unsaved-buffer content so no unit keeps overlaid text instead of its saved original; the IDE can run it for you.",
+      "help": {
+        "what": "Recover Buffer-Compile Files is a button in the drag-lint About window (drag-lint > About). It restores any file that was left holding the content of an unsaved editor buffer after a Compile Buffer (unsaved) run was interrupted, for example by a crash. The IDE runs the same check for you at startup.",
+        "when": "Use it when a unit on disk shows text you did not save (or lacks text you expect) right after an IDE crash during a compile of an unsaved buffer, so that no unit keeps overlaid text in place of its saved original.",
+        "example": "Choose drag-lint > About and press Recover Buffer-Compile Files. The dialog reports each file it restored, or says there was nothing to recover."
+      },
       "wikiPage": "Recover-Buffer-Compile-Files",
       "surfaces": [
         {
@@ -41977,6 +42056,12 @@
       "since": "1.56.0-alpha",
       "summary": "Copies the events of a grid view, its columns and their events to another view of the same form, or one event, as a change set; dry run by default",
       "intro": "Read this when a second grid view of a form should behave like the first. `drag-lint repo copy-grid --dfm <form.dfm> --from <view> --to <view>` prints the events and the columns it would copy; --apply or --select writes them with a backup, and a --select file must hold the plan id of the dry run its ids are from. With --event only that one event is copied. Both views are in ONE form; --list shows the views and their events.",
+      "help": {
+        "what": "`drag-lint repo copy-grid --dfm <form.dfm> --from <view> --to <view>` copies the events of a grid view, its columns and their events to another view of the same form, between table, banded table, card and layout views. With `--event` it copies one event only. A new column is declared in the unit and every byte outside a change stays. A dry run is the default; `--list` shows the views and their events.",
+        "when": "Use it when a second grid view of a form should behave like the first and you do not want to retype the handlers.",
+        "example": "```text\ndrag-lint repo copy-grid --dfm OrderForm.dfm --from tvOrders --to tvArchive --project App.dproj\n```\n\nprints the events and columns it would copy. Add `--apply` to write them with a backup; a `--select` file must hold the plan id of the dry run its ids came from.",
+        "flags": "`--from <view>` and `--to <view>`; `--event <name> [--from-column <col> [--to-column <col>]]` for one event; `--list [--from <view>]` lists views; `--unit <file.pas>` names the unit; `--repo <file>` or `--project <project file>`; `--apply` or `--select <id file>` write, `--dry-run` previews; `--json`."
+      },
       "wikiPage": "repo-copy-grid",
       "surfaces": [
         {
@@ -42179,6 +42264,12 @@
       "since": "1.64.0-alpha",
       "summary": "Plans, builds and verifies a NEW Firebird database from the field repository and a source database; never writes the source -- the swap stays yours",
       "intro": "Regeneration in three steps that never touch a live database. regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash); a data-losing change is BLOCKED until you select its id. regen-build executes a reviewed plan into a NEW local file (one read-only snapshot of the source, a journal per step, --discard for a failed build) and ends with regen-verify. regen-verify --for-swap checks for a verified backup and prints the swap card: the swap itself is an owner step.",
+      "help": {
+        "what": "Three verbs that regenerate a Firebird database without touching the live one. `drag-lint repo regen-plan` plans a NEW database from the field repository's schema facts and a source database and writes a plan directory (DDL in gbak order, load map, report, plan hash). `repo regen-build` executes a reviewed plan into a new local file and ends with verification. `repo regen-verify` compares the new database with the plan and the source; `--for-swap` also checks for a verified backup and prints the swap card.",
+        "when": "Use them when the database should be rebuilt from the repository (a rebuilt layout, cleaned objects) and you want every step reviewable: a data-losing change is BLOCKED until you select its id, and the swap itself stays your decision.",
+        "example": "```text\ndrag-lint repo regen-plan --project App.dproj --source \"localhost:D:\\Data\\App.fdb\" --output plan\ndrag-lint repo regen-build --plan-dir plan --target \"D:\\Data\\App_new.fdb\" --source \"localhost:D:\\Data\\App.fdb\" --apply\n```\n\nthe first writes the reviewable plan; the second builds the new file from it.",
+        "flags": "plan: `--repo <file>` or `--project <project file>`, `--source \"<connection>\"`, `--seed-dir <folder of TABLE.csv>`, `--select <id,...|all>`, `--output <plan dir>`. build: `--plan-dir`, `--target \"<connection of a NEW local file>\"`, `--source`, `--apply` or `--discard`, `--via-modules`. verify: `--plan-dir`, `--source`, `--target`, `--for-swap [--backup-manifest <file>]`. All take `--json`."
+      },
       "wikiPage": "repo-regen-db",
       "surfaces": [
         {
@@ -42564,6 +42655,12 @@
       "since": "1.56.0-alpha",
       "summary": "repo read-dfm follows link sources, lookups and grid datasets, and inherited datasets, into the ancestor DFM, and finds modules of used units in the project",
       "intro": "Read this when repo read-dfm reports a memory table or a lookup as unresolved although its source is a dataset of an inherited data module. drag-lint finds the ancestor class in the unit beside the DFM and reads the one DFM of the same folder that has it, also for inherited datasets; a module of a used unit elsewhere in the project folder or on the project's unit search path is found too, and an ancestor form in another folder. What it cannot follow is a warning that names the reason; nothing is picked. AttachTable(X.Table) links to dataset X.",
+      "help": {
+        "what": "`drag-lint repo read-dfm` follows link sources, lookups, grid datasets and inherited datasets into the ancestor DFM: it finds the ancestor class in the unit beside the DFM and reads the one DFM of the same folder that has it, and finds modules of used units elsewhere in the project folder or on the unit search path. What it cannot follow becomes a warning that names the reason; nothing is picked.",
+        "when": "Use it when `repo read-dfm` reports a memory table or a lookup as unresolved although its source is a dataset of an inherited form or data module.",
+        "example": "```text\ndrag-lint repo read-dfm --dfm OrderForm.dfm --direction dfm-to-repo --project App.dproj --db _D-RAG\\App.sqlite --dry-run\n```\n\nprints the change set; the datasets that came from the ancestor DFM are included, and each unresolved one carries its reason as a warning.",
+        "flags": "`--dfm <file.dfm>[;...]` or `--project-dfms --db <index>`; `--db <project index>` lets it find the ancestor; `--dataset <Name>`; `--direction dfm-to-repo`; `--apply`, `--select <id file>`, `--dry-run`; `--repo <file>` or `--project <project file>`; `--json`."
+      },
       "wikiPage": "repo-read-dfm-ancestor",
       "surfaces": [
         {
@@ -43015,6 +43112,12 @@
       "since": "1.65.0-alpha",
       "summary": "Plans CHAR(1)/SMALLINT enum columns -> D_BYTETAG as isql scripts with a rollback; byte = enum-gen ordinal; never runs DDL",
       "intro": "Read this to move enum columns to the byte domain. `drag-lint repo alter-table --to-bytetag --in candidates.json --map \"ORDERS.STATUS\" --output plan` writes `alter.sql` (guards, ADD, UPDATE CASE, copy check), `rollback.sql` and `report.txt`. The byte of a code is the repo enum-gen ordinal ('A' = 65, -1 = 255) unless --map gives another; dropping the old column and a map that sends two codes to one byte are BLOCKED until their own id is in --select. It opens no database.",
+      "help": {
+        "what": "`drag-lint repo alter-table --to-bytetag` plans the change of CHAR(1) or SMALLINT enum columns to the D_BYTETAG domain as isql scripts with a rollback. The byte of a code is the field repository's enum-generator ordinal ('A' = 65, -1 = 255) unless `--map` gives another. It opens no database and never runs DDL.",
+        "when": "Use it when enum columns should move to the byte domain and you want the SQL, the rollback and a report to review before a DBA runs anything.",
+        "example": "```text\ndrag-lint repo alter-table --to-bytetag --in candidates.json --map \"ORDERS.STATUS\" --output plan\n```\n\nwrites `alter.sql` (guards, ADD, UPDATE CASE, copy check), `rollback.sql` and `report.txt` into `plan`.",
+        "flags": "`--in <enum-candidates.json>` the candidate columns; `--map \"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\"` the enum and any explicit code-to-byte map; `--select <ids|all|file>` approves BLOCKED items (dropping the old column, or a map that sends two codes to one byte); `--output <folder>` the plan folder."
+      },
       "wikiPage": "repo-alter-table-bytetag",
       "surfaces": [
         {
@@ -43245,6 +43348,12 @@
       "since": "1.61.0-alpha",
       "summary": "Every routine that still names a FIB$ table or generator, classed SQL read / write, pipe load, name or message, from the project index",
       "intro": "Read this when you move a project off the FIBPlus FIB$ registry tables (FIB$FIELDS_INFO, FIB$DATASETS_INFO, FIB$ENUMVALUES, ...) onto the field repository and need the list of places to switch. drag-lint repo fib-readers --db `<project index>` searches the index text for FIB$ in .pas, .dfm and .sql, gives each hit one class (write, read, pipe, name, message; comments as mention only with --all) and groups the hits per routine, with the FIB$ names and lines. Read-only; --json for tools, --output to write a file.",
+      "help": {
+        "what": "`drag-lint repo fib-readers --db <project index>` lists every routine that still names a FIB$ registry table or generator (FIB$FIELDS_INFO, FIB$DATASETS_INFO, FIB$ENUMVALUES and so on). It searches the index text of .pas, .dfm and .sql files, gives each hit a class (write, read, pipe, name or message; comments only with `--all`) and groups the hits per routine with the FIB$ names and lines. Read-only.",
+        "when": "Use it when you move a project off the FIBPlus FIB$ tables onto the field repository and need the list of places to switch.",
+        "example": "```text\ndrag-lint repo fib-readers --db _D-RAG\\App.sqlite --output fib-readers.txt\n```\n\nwrites the per-routine inventory to `fib-readers.txt`; add `--json` for a script.",
+        "flags": "`--db <index>` or `--project <project file>` names the index; `--all` adds comment mentions; `--json` for tools; `--output <file>` writes the result to a file."
+      },
       "wikiPage": "repo-fib-readers",
       "surfaces": [
         {
@@ -43308,6 +43417,12 @@
       "since": "1.63.0-alpha",
       "summary": "Generates the code that reads one FIB$ registry table from the field repository: a constant array with a Find function, or a pre-filled data module with Locate",
       "intro": "Read this when a routine still reads FIB$FIELDS_INFO, FIB$DATASETS_INFO, FIB$ENUMVALUES or FIB$ERROR_MESSAGES. repo import-fb copies those tables (FIB$VERSION too, schema 8) into the repository; repo fib-readers lists the routines to switch; `drag-lint repo gen-fib-consumer --table <T> --mode const|dfm --output <file.pas>` writes per table a unit with the rows as a constant array and `Find<Stem>Row(key)`, or a data module with the rows in its form and `Locate<Stem>Row(module, key)`. Deterministic; repo check-const tells when it is stale. Firebird is never written.",
+      "help": {
+        "what": "`drag-lint repo gen-fib-consumer --table <T> --mode const|dfm --output <file.pas>` writes the code that reads one FIB$ registry table from the field repository: with `const` a unit holding the rows as a constant array and a `Find<Stem>Row(key)` function, with `dfm` a data module whose form holds the rows and a `Locate<Stem>Row(module, key)` function. The output is deterministic.",
+        "when": "Use it when a routine still reads FIB$FIELDS_INFO, FIB$DATASETS_INFO, FIB$ENUMVALUES or FIB$ERROR_MESSAGES; `repo import-fb` copies those tables into the repository and `repo fib-readers` lists the routines to switch.",
+        "example": "```text\ndrag-lint repo gen-fib-consumer --project App.dproj --table FIB$ENUMVALUES --mode const --output src\\FibEnumValues.pas\n```\n\nwrites `FibEnumValues.pas` with the constant array and its Find function.",
+        "flags": "`--table <DL_ or FIB$ table>` the table; `--mode const|dfm` the shape; `--unit <name>` and `--datamodule <name>` name the generated unit and module; `--output <file.pas>`; `--repo <file>` or `--project <project file>`."
+      },
       "wikiPage": "repo-gen-fib-consumer",
       "surfaces": [
         {
@@ -43385,6 +43500,12 @@
       "since": "1.56.0-alpha",
       "summary": "Backs the field repository up as the diffable text file (default), an SQL script or a zip of a consistent copy, and restores each of them",
       "intro": "Read this when you want a copy of the field repository for something other than a code review. The default stays the diffable text backup; --format sql writes the DDL and one INSERT per row (a script any SQLite tool reads), --format zip zips a consistent copy of the repository file. repo restore takes the same --format, validates the whole file first and changes nothing when it is damaged.",
+      "help": {
+        "what": "`drag-lint repo backup --format text|sql|zip` backs up the field repository. The default `text` is the diffable text file; `sql` writes the DDL and one INSERT per row (a script any SQLite tool reads); `zip` zips a consistent copy of the repository file. `drag-lint repo restore` takes the same `--format`, validates the whole file first and changes nothing when it is damaged.",
+        "when": "Use it when you want a copy for something other than code review: an archive, a hand-over, or a snapshot you can open in a SQLite tool.",
+        "example": "```text\ndrag-lint repo backup --project App.dproj --format zip --output backups\\repo.zip\n```\n\nwrites the zipped copy; restore it with `drag-lint repo restore --project App.dproj --format zip --in backups\\repo.zip`.",
+        "flags": "`--format text|sql|zip` chooses the file kind; `--output <file>` the target (restore reads it with `--in <backup file> [--replace]`); `--repo <file>` or `--project <project file>` names the repository."
+      },
       "wikiPage": "repo-backup-formats",
       "surfaces": [
         {
@@ -43498,6 +43619,12 @@
       "since": "1.65.0-alpha",
       "summary": "Wraps the generated but unmarked code of existing ORM units in hashed DB-RAD A- regions, byte for byte, so repo update-orm can regenerate it",
       "intro": "Read this before you regenerate existing ORM units that carry few region markers. Only members that match the generator are marked -- also under six named legacy forms of older generators; hand-edited ones are listed, or marked so they read hand-edited.",
+      "help": {
+        "what": "`drag-lint repo adopt-regions` wraps the generated but unmarked code of existing ORM units in hashed DB-RAD A- regions, byte for byte, so that `repo update-orm` can later regenerate it. Only members that match what the generator writes are marked (also under six legacy forms of older generators); hand-edited ones are listed, or marked so they read as hand-edited.",
+        "when": "Use it before you regenerate existing ORM units that carry few region markers: it is the step that turns \"unmarked generated code\" into code the generator is allowed to rewrite.",
+        "example": "```text\ndrag-lint repo adopt-regions --project App.dproj --server-dir src\\Server --client-dir src\\Client\n```\n\nprints what would be wrapped in each unit (a dry run). Add `--apply` to write it; a backup and a run manifest are kept unless you pass `--no-backup` and `--no-manifest`.",
+        "flags": "`--repo <file>` or `--project <project file>` names the field repository; `--code-dir`, `--server-dir`, `--client-dir` name the unit folders; `--table <T,...>` limits the tables; `--include-edited` also adopts members that were hand-edited; `--apply`, `--no-backup`, `--run-dir <folder>` and `--no-manifest` control writing; `--json`."
+      },
       "wikiPage": "repo-adopt-regions",
       "surfaces": [
         {
@@ -44036,6 +44163,12 @@
       "since": "1.66.0-alpha",
       "summary": "Proves an ORM generator run changed nothing outside the generator's regions (outside_changed per unit) and undoes one --apply run from its run manifest",
       "intro": "Read this before and after every ORM generator run: each --apply of the ORM generator verbs records a run (manifest + before-bytes), verify-preserve proves the run kept the hand code, restore --run puts the run back.",
+      "help": {
+        "what": "`drag-lint repo verify-preserve` proves that an ORM generator run changed nothing outside the generator's regions: for each unit it prints `outside_changed=<n>`, the count of lines that differ once the bodies of the generator regions are cut. `drag-lint repo restore --run <run id>` undoes one `--apply` run of the ORM generator verbs from its run manifest and before-bytes.",
+        "when": "Run verify-preserve before and after every ORM generator run to be sure hand-written code survived; use restore when a run must be taken back.",
+        "example": "```text\ndrag-lint repo verify-preserve --before backup\\src --after src --json\ndrag-lint repo restore --run 20261201-101500 --project App.dproj --apply\n```\n\nthe first lists each unit with its `outside_changed` count; the second puts the files of that run back.",
+        "flags": "verify-preserve: `--before <folder|file> --after <folder|file>` or `--run <run id|folder|manifest>`, `--run-dir <folder>`, `--repo <file>` or `--project <project file>`, `--json`. restore: `--run <run id|folder|manifest>`, `--run-dir`, `--repo` or `--project`, `--apply` (without it only a plan), `--json`."
+      },
       "wikiPage": "repo-verify-preserve",
       "surfaces": [
         {
@@ -45082,6 +45215,12 @@
       "since": "1.61.0-alpha",
       "summary": "Writes stored grid column event code and grid view event code into new handlers of a form and keeps the handlers it made up to date; dry run by default",
       "intro": "Read this when the repository holds event code for a grid view of a form: of its columns' fields, or (1.69) of the view itself. `drag-lint repo gen-events --dfm <form.dfm> --to <view> --repo <file>` prints the handlers it would add; --apply or --select writes them with a backup. Its volatile DLFR region is rewritten by a later run: hand edits inside are lost, code outside stays. A handler without the region is yours, never touched. An inherited column gets no new handler. --from FORM.VIEW takes the view events of another form.",
+      "help": {
+        "what": "`drag-lint repo gen-events --dfm <form.dfm> --to <view> --repo <file>` writes the event code stored in the field repository into new handlers of a form: for each column of a grid view bound to a field whose repository row holds event code, and for the view itself (one OnCustomDrawCell for all columns). It adds a published declaration and a body, and keeps the handlers it made up to date; its volatile DLFR region is rewritten by a later run, a handler without the region is yours and never touched. Dry run by default.",
+        "when": "Use it when the repository holds event code for a grid view and the form should get the handlers without copying them by hand.",
+        "example": "```text\ndrag-lint repo gen-events --dfm OrderForm.dfm --to tvOrders --project App.dproj\n```\n\nprints the handlers it would add; repeat with `--apply` to write them with a backup.",
+        "flags": "`--to <view>` the target view; `--from <form.view>` takes the view from another form; `--table <TABLE>` the table; `--unit <file.pas>`; `--repo <file>` or `--project <project file>`; `--apply` or `--select <id file>` write, `--dry-run` previews; `--json`."
+      },
       "wikiPage": "repo-gen-events",
       "surfaces": [
         {
@@ -45180,6 +45319,12 @@
       "since": "1.62.0-alpha",
       "summary": "Writes DLLookupLayerIntf.pas (and with --impl orm its implementation units) into a client folder; dry run by default, backup on --apply",
       "intro": "Read this when a client needs the repository-driven lookup layer. `drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder>` prints the unit it would write; --apply writes DLLookupLayerIntf.pas with a backup (--no-backup skips it). --impl orm adds the implementation units but refuses a client folder inside COMMON\\OBJECTS.",
+      "help": {
+        "what": "`drag-lint repo gen-lookup-layer --client-dir <folder>` writes the lookup layer interface unit `DLLookupLayerIntf.pas` into a client folder; with `--impl orm` it also writes the implementation units. It is a dry run unless you add `--apply`, a changed file gets a backup unless `--no-backup`, and a client folder inside COMMON\\OBJECTS is refused with exit 1.",
+        "when": "Use it when a client needs the repository-driven lookup layer instead of hand-written lookup code.",
+        "example": "```text\ndrag-lint repo gen-lookup-layer --project App.dproj --client-dir src\\Client --server-dir src\\Server --impl orm\n```\n\nprints the units it would write; repeat with `--apply` to write them.",
+        "flags": "`--client-dir <folder>` is required; `--server-dir <folder>`; `--impl none|orm`; `--table <T,...>` limits the tables; `--apply [--no-backup]`; `--repo <file>` or `--project <project file>`; `--json`."
+      },
       "wikiPage": "repo-gen-lookup-layer",
       "surfaces": [
         {
@@ -45411,6 +45556,12 @@
       "since": "2.0.0",
       "summary": "repo read-dfm stores a lookup on a memory table with the tables or SQL, unit and routine that fill it; write-dfm makes the field again",
       "intro": "Read this when a lookup field of a form takes its values from a memory table that code fills. repo read-dfm stores the memory table as the lookup table and traces in the project index what fills it: the source tables or SQL, the unit, the routine and the way it is filled. What the code does not say is stored as unknown, and repo check shows it as a note.",
+      "help": {
+        "what": "`drag-lint repo read-dfm` stores a lookup that is served from a memory table and traces, in the project index, what fills that table: the source tables or SQL, the unit, the routine and the way it is filled. Whatever the code does not say is stored as unknown, and `drag-lint repo check` shows it as a note; `repo write-dfm` can make the field again from those rows.",
+        "when": "Use it when a lookup field of a form takes its values from a memory table that code fills, and you want the repository to know where the values come from.",
+        "example": "```text\ndrag-lint repo read-dfm --dfm OrderForm.dfm --direction dfm-to-repo --project App.dproj --db _D-RAG\\App.sqlite\n```\n\nprints the change set, including the lookup rows with their fill source; add `--apply` to store them.",
+        "flags": "`--dfm <file.dfm>` or `--project-dfms --db <index>`; `--dataset <Name>`; `--direction dfm-to-repo`; `--repo <file>` or `--project <project file>`; `--apply`, `--select <id file>` or `--dry-run`; `--db <project index>` is needed to trace the fills; `--json`."
+      },
       "wikiPage": "repo-lookup-caches",
       "surfaces": [
         {
@@ -45691,6 +45842,12 @@
       "since": "2.2.0",
       "summary": "repo read-origins: traces each memory table a class owns to the one table its fills name and records it, so the schema rules check its FieldByName reads",
       "intro": "Read this when the schema rules stay silent on view models whose memory tables a pipe or a stream fills: such a table states no table. repo read-origins traces every fill of each memory table a class owns (LoadFromStream with the one table its request names, CopyDataSet from a known table) and records it under @Class.Field; the rules then read its FieldByName as a column of the ONE table every fill names. Two tables, SQL or an unknown fill: no link.",
+      "help": {
+        "what": "`drag-lint repo read-origins --db <project index>` traces every fill of each memory table that a class owns (a LoadFromStream whose request names one table, a CopyDataSet from a known table) and records it as a DL_DATASET_ORIGINS row under `@Class.Field`. It prints one line per table, `@Class.Field -> TABLE`, or `-` when no one table is known. The schema rules (`schema-type-mismatch`, `schema-precision-loss`, `schema-unknown-column`) then read a FieldByName of such a field as a column of that table.",
+        "when": "Use it when the schema rules stay silent on view models whose memory tables a pipe or a stream fills, because such a table states no table itself.",
+        "example": "```text\ndrag-lint repo read-origins --project App.dproj --db _D-RAG\\App.sqlite\n```\n\nprints the origins it found; add `--apply` to record them in the repository.",
+        "flags": "`--repo <file>` or `--project <project file>` names the repository; `--db <project index>` is required; `--apply` writes the rows (without it, a dry run)."
+      },
       "wikiPage": "repo-read-origins",
       "surfaces": [
         {
@@ -45766,6 +45923,12 @@
       "since": "1.54.0-alpha",
       "summary": "Makes one Firebird table match the field repository: exact DDL, refused or lossy changes blocked before anything runs, dry run by default",
       "intro": "Read this when a column changed in the field repository and the Firebird table must follow. drag-lint repo alter-table prints the exact DDL for ONE table, blocks what Firebird would refuse or would accept and lose data on, and writes only with --apply, after its own pre-checks on the same connection and a verified backup of the database. An opt-in safe path (add, copy, compare, swap) does the changes Firebird refuses.",
+      "help": {
+        "what": "`drag-lint repo alter-table --table <T> --direction repo-to-db --connection \"<Firebird connection string>\"` makes one Firebird table match the field repository. It prints the exact DDL, blocks what Firebird would refuse or accept and lose data on, and writes only with `--apply`, after its own pre-checks on the same connection and a verified backup of the database. An opt-in safe path (`--safe-path`: add, copy, compare, swap) does the changes Firebird refuses.",
+        "when": "Use it when a column changed in the field repository and the table must follow, and you want a reviewable plan first.",
+        "example": "```text\ndrag-lint repo alter-table --table ORDERS --direction repo-to-db --connection \"localhost:D:\\Data\\App.fdb\" --project App.dproj --dry-run\n```\n\nprints the change set with the DDL and the blocked items; repeat with `--apply` to run it after the backup.",
+        "flags": "`--repo <file>` or `--project <project file>`; `--connection` the database; `--safe-path` for changes Firebird refuses; `--rename <OLD=NEW[,...]>` and `--order <A,B,...>` shape the change; `--select <id file>` approves blocked items; `--apply` or `--dry-run`; `--backup-dir`, `--backup-name`, `--verify full|quick` control the backup; `--hook <name>` runs a named hook; `--json`."
+      },
       "wikiPage": "repo-alter-table",
       "surfaces": [
         {
@@ -46074,6 +46237,12 @@
       "since": "1.54.0-alpha",
       "summary": "Reads the fields and calc / event code of a DFM into the field repository; a join field gets its own table, a calc over several tables its child end",
       "intro": "Read this when the fields of a form should become rows of the field repository. drag-lint repo read-dfm reads a text or binary DFM and its unit, prints the changes that bring the repository in line with them, and writes only with --apply or --select. What the DFM does not state is reported, never guessed.",
+      "help": {
+        "what": "`drag-lint repo read-dfm --dfm <form.dfm> --direction dfm-to-repo` reads the persistent fields of a text or binary DFM (data, calculated, lookup, internal-calc and aggregate fields, captions, formats, widths, lookup wiring, OnCalcFields code and field events) and its unit, then prints the changes that bring the field repository in line with them. It writes only with `--apply` or `--select`; a join field gets its own table, and what the DFM does not state is reported, never guessed.",
+        "when": "Use it when the fields of a form should become rows of the field repository, for example when you start adopting the repository for an existing project.",
+        "example": "```text\ndrag-lint repo read-dfm --dfm OrderForm.dfm --direction dfm-to-repo --project App.dproj\n```\n\nprints the change set as a dry run; run it again with `--apply` to write the rows.",
+        "flags": "`--dfm <file.dfm>[;...]` or `--project-dfms --db <project index>`; `--dataset <Name>`; `--direction dfm-to-repo`; `--repo <file>` or `--project <project file>`; `--apply`, `--select <id file>` (must hold the plan id of the dry run) or `--dry-run`; `--json`."
+      },
       "wikiPage": "repo-read-dfm",
       "surfaces": [
         {
@@ -46177,6 +46346,12 @@
       "since": "1.60.0-alpha",
       "summary": "Read the columns of every TcxGridDBTableView and TDBGrid of a form, and its unbound columns, into the field repository",
       "intro": "Read this when the grids of a form should be remembered by the field repository. `drag-lint repo read-grid --dfm <form.dfm> --repo <file>` reads every grid view and TDBGrid of the form (or one with --from) and prints the change set that stores their columns in DL_GRID_COLUMNS: caption, field, width, editor and event names. A column with no field becomes an unbound graphic or text entry of the table. 1.69: the whole code of the events of the view itself (one OnCustomDrawCell for all columns) goes into DL_GRID_VIEW_EVENTS. --apply or --select writes after a backup.",
+      "help": {
+        "what": "`drag-lint repo read-grid --dfm <form.dfm> --repo <file>` reads the columns of every TcxGridDBTableView, FDGridProvider TFDGPGridTableView and TDBGrid of a form (or one view or grid with `--from`) and prints the change set that stores them in DL_GRID_COLUMNS: caption, field, width, editor class and properties, and event names. A column with no field becomes an unbound graphic or text entry of the table, and the code of events of the view itself is stored too.",
+        "when": "Use it when the grids of a form should be remembered by the field repository, before you copy or regenerate them with `repo copy-grid`, `repo write-grid` or `repo gen-events`.",
+        "example": "```text\ndrag-lint repo read-grid --dfm OrderForm.dfm --unit OrderForm.pas --project App.dproj\n```\n\nprints the columns it would store; repeat with `--apply` to write them.",
+        "flags": "`--dfm <file.dfm>`; `--unit <file.pas>` the unit with the handlers; `--from <view>` one view; `--repo <file>` or `--project <project file>`; `--apply`, `--select <id file>` or `--dry-run`; `--json`."
+      },
       "wikiPage": "repo-read-grid",
       "surfaces": [
         {
@@ -46638,6 +46813,12 @@
       "since": "1.54.0-alpha",
       "summary": "Backs a Firebird database up through the service API, restores it into a temporary database to prove it, lists and purges only its own files",
       "intro": "Read this when you are about to change a Firebird database, or when old backups fill the disk. drag-lint repo backup --connection makes a backup without gbak.exe, restores it into a temporary database and compares it; repo alter-table --apply does the same by itself. repo backup list and repo backup purge look only at the backups drag-lint made.",
+      "help": {
+        "what": "`drag-lint repo backup --connection \"<Firebird connection string>\"` backs up a Firebird database through the service API (no gbak.exe), restores the backup into a temporary database and compares it with the source, unless you ask for `--verify quick`. The file is named `DLFR_BACKUP_<database>_<yyyymmdd>_<hhnnss>.fbk` unless `--backup-name` gives a name. `repo backup list` and `repo backup purge` look only at the backups drag-lint made.",
+        "when": "Use it before you change a Firebird database, or when old backups fill the disk. `repo alter-table --apply` makes the same backup by itself first.",
+        "example": "```text\ndrag-lint repo backup --connection \"localhost:D:\\Data\\App.fdb\" --backup-dir D:\\Backups --verify full\n```\n\nwrites the .fbk, restores it into a temporary database, compares the two and prints the result; free space is checked first.",
+        "flags": "`--connection` the database; `--verify full|quick` restore-and-compare or not; `--table <T>` limits the check to one table; `--backup-dir <folder>`, `--backup-name <name>`; `--project <project file>`; `--keep` and `--apply` (with `--dry-run`) drive `purge`; `--json`."
+      },
       "wikiPage": "repo-db-backup",
       "surfaces": [
         {
@@ -46724,6 +46905,12 @@
       "since": "1.56.0-alpha",
       "summary": "Tells per field name whether the project index finds it in a DFM control, a grid column, a lookup or code; the IDE Select Fields dialog uses it",
       "intro": "Read this when you want to know which fields of a table are really used before you edit, rename or drop them. drag-lint repo field-usage --fields \"ID,QTY\" --json answers from the project index, per field, with the places it is used: dfm, grid, lookup, code. A field nothing uses is left out. The IDE Select Fields dialog runs it to show the icons. The Select Fields dialog shows the answer as a 16-icon strip in a Used in column (dfm, grid, lookup and code add up to one icon).",
+      "help": {
+        "what": "`drag-lint repo field-usage --fields \"ID,QTY\"` tells, per field name, where the project index finds it: in a DFM control, a grid column, a lookup or code. A field nothing uses is left out of the answer. The IDE Select Fields dialog runs it to draw the 16-icon strip in its Used in column.",
+        "when": "Use it before you edit, rename or drop fields of a table, to see which ones are really used.",
+        "example": "```text\ndrag-lint repo field-usage --fields \"ID,QTY,NOTES\" --db _D-RAG\\App.sqlite --json\n```\n\nreturns, for each used field, the kinds of use (`dfm`, `grid`, `lookup`, `code`); `NOTES` is absent when nothing uses it.",
+        "flags": "`--fields \"A,B,C\"` the field names; `--db <index>` or `--project <project file>` names the index; `--json` prints the answer for the dialog and for scripts."
+      },
       "wikiPage": "repo-field-usage",
       "surfaces": [
         {
@@ -46784,6 +46971,12 @@
       "since": "1.62.0-alpha",
       "summary": "For each lookup field of a form: the dataset that holds its table unfiltered, proved from the DFM and the index, ranked, or the tier fallback",
       "intro": "Read this before wiring a lookup with repo write-dfm, or when a lookup shows blanks. drag-lint repo lookup-source --form `<file.dfm>` resolves each lookup field of the form that the repository holds: PROVED, ACCEPTED (a filtered holder reviewed with dl:ok lookup-source-filtered), RANKED (offered, unchecked, with the doubt), LAYER (the fieldrepo.lookup.tier fallback) or BLOCKED. --table lists every holder of a table, --tables the lookup tables of the repository. It writes nothing.",
+      "help": {
+        "what": "`drag-lint repo lookup-source --form <file.dfm>` resolves, for each lookup field of a form that the repository holds, the dataset that holds its table unfiltered, from the DFM and the index. Each answer is PROVED, ACCEPTED (a filtered holder reviewed with `dl:ok lookup-source-filtered`), RANKED (offered, unchecked, with the doubt), LAYER (the `fieldrepo.lookup.tier` fallback) or BLOCKED. `--table` lists every holder of a table, `--tables` the lookup tables of the repository. It writes nothing.",
+        "when": "Use it before you wire a lookup with `repo write-dfm`, or when a lookup shows blanks and you need to know which dataset really holds the whole table.",
+        "example": "```text\ndrag-lint repo lookup-source --form OrderForm.dfm --project App.dproj --db _D-RAG\\App.sqlite --explain\n```\n\nprints one line per lookup field with its status and, with `--explain`, the reasoning.",
+        "flags": "one of `--table <T>`, `--form <file.dfm>` or `--tables`; `--field <Dataset.Field>` one field; `--db <index>`; `--server-unit <file>`; `--explain`; `--fail-on blocked|ranked` sets the exit code; `--repo <file>` or `--project <project file>`; `--json`."
+      },
       "wikiPage": "repo-lookup-source",
       "surfaces": [
         {
@@ -46866,6 +47059,12 @@
       "since": "1.60.0-alpha",
       "summary": "Adds the columns a cxGrid view, an FDGridProvider TFDGPGridTableView or a TDBGrid lacks for the fields of a repository table; add only, dry run by default",
       "intro": "Read this when a grid of a form should show the fields of its table. `drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file>` prints the columns it would add after the existing ones; --apply or --select writes them with a backup. No existing column is changed or deleted. Unbound entries get their handlers (1.69: in volatile regions a later run rewrites); a TDBGrid gets Columns items; banded and layout views get bands / groups (schema 7+). An FDGridProvider TFDGPGridTableView (1.63) gets TFDGPGridColumn items, its table from DescribeKey TABLE= and provider-dialect handler macros.",
+      "help": {
+        "what": "`drag-lint repo write-grid --dfm <form.dfm> --to <view>` adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for each data, calculated, internal-calculated, aggregate or lookup field of the repository table that the grid lacks, after the existing ones. No existing column is changed or deleted. Unbound entries get their handlers; a TDBGrid gets Columns items.",
+        "when": "Use it when a grid of a form should show the fields of its table and you would otherwise add each column by hand.",
+        "example": "```text\ndrag-lint repo write-grid --dfm OrderForm.dfm --to tvOrders --table ORDERS --project App.dproj\n```\n\nprints the columns it would add; repeat with `--apply` to write them with a backup.",
+        "flags": "`--to <view>`; `--table <TABLE>`; `--columns <names>` limits the fields; `--unit <file.pas>`; `--repo <file>` or `--project <project file>`; `--apply`, `--select <id file>` or `--dry-run`; `--json`."
+      },
       "wikiPage": "repo-write-grid",
       "surfaces": [
         {
@@ -46964,6 +47163,12 @@
       "since": "1.54.0-alpha",
       "summary": "Brings the persistent fields of a text DFM, and their declarations in its unit, in line with the field repository as a change set, dry run by default",
       "intro": "Read this when a form should follow the field repository. drag-lint repo write-dfm prints the property changes of existing persistent fields and, for a field selection, the fields to add or remove; --apply or --select writes them with a backup, and a --select file must hold the plan id of the dry run its ids are from. Bytes outside a change stay, the new text is checked by Delphi's reader first. A missing field-event handler the repository holds code for is created, and a removed field takes its bound grid items: unchecked changes.",
+      "help": {
+        "what": "`drag-lint repo write-dfm --dfm <form.dfm> --direction repo-to-dfm` prints the property changes that bring the persistent fields of a text DFM in line with the field repository and, with `--dataset <Name> --names <FIELD,...>|all`, the fields to add or remove, including their declarations in the unit. `--apply` or `--select` writes with a backup; bytes outside a change stay, and the new text is checked by Delphi's reader first.",
+        "when": "Use it when a form should follow the field repository (a caption, size or lookup changed there) instead of editing every form by hand.",
+        "example": "```text\ndrag-lint repo write-dfm --dfm OrderForm.dfm --dataset qOrders --names all --direction repo-to-dfm --project App.dproj\n```\n\nprints the property changes and the fields it would add or remove; repeat with `--apply` to write them.",
+        "flags": "`--dfm <file.dfm>[;...]`; `--dataset <Name>` with `--names <FIELD,...>|all`; `--direction repo-to-dfm`; `--repo <file>` or `--project <project file>`; `--apply`, `--select <id file>` (it must hold the plan id of the dry run) or `--dry-run`; `--json`."
+      },
       "wikiPage": "repo-write-dfm",
       "surfaces": [
         {
@@ -47194,6 +47399,11 @@
       "since": "2.0.0",
       "summary": "A ten-minute path from download to the first index, lint, search, chart and AI-agent answer",
       "intro": "Read this first. It walks through installing drag-lint, indexing your project, linting, finding symbols and callers, drawing a chart, wiring an AI agent and using the DL Console, with a link to the full page for each step.",
+      "help": {
+        "what": "Quick Start (the page `docs/wiki/Quick-Start.md`) is the ten-minute path from a download to your first answers: install with the setup installer, index one project with `drag-lint index --project <x.dproj>`, run a lint, look up a symbol and its callers, draw a chart, connect an AI agent through `drag-lint serve`, and open the DL Console. Each step links to the full page of its feature.",
+        "when": "Read it first when you meet drag-lint, or when you set it up on a new machine and want to confirm each part works before you read the detail pages.",
+        "example": "```text\ndrag-lint index --project App.dproj\ndrag-lint lint-all --project App.dproj\ndrag-lint query find-callers --name Post --resolved\n```\n\nthe first builds the index, the second lists findings for the whole project, the third lists the callers of every routine named `Post`."
+      },
       "wikiPage": "Quick-Start",
       "surfaces": [
         {

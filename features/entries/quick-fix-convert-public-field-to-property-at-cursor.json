@@ -7,6 +7,11 @@
   "since": "1.2.0-alpha",
   "summary": "Rewrites a public field under the caret as a property",
   "intro": "Read this when you are tightening a class public surface. With the caret on a lone public field such as Name: TType;, this turns it into a private FName plus a read/write property Name, so existing callers need no change.",
+  "help": {
+    "what": "The IDE command drag-lint > Refactor > Convert Public Field to Property at Cursor rewrites a lone public field (`Name: TType;`) under the caret as a private `FName` field plus a read/write property `Name`. Callers keep compiling, because the property has the old name.",
+    "when": "Use it when you tighten a class's public surface and want to stop exposing raw fields without touching their users.",
+    "example": "With the caret on the line `Name: string;` in a public section, choose drag-lint > Refactor > Convert Public Field to Property at Cursor. The line becomes a private `FName: string;` and `property Name: string read FName write FName;`, and every `Obj.Name` in the project still compiles."
+  },
   "wikiPage": "Quick-Fix-Convert-Public-Field-to-Property-at-Cursor",
   "surfaces": [
     {

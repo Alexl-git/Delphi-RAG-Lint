@@ -7,6 +7,12 @@
   "since": "1.18.0-alpha",
   "summary": "Lists every unit a project uses that is neither a project member nor in the library, judges each one (project unit or third-party) and fixes it either way",
   "intro": "Read this after moving or adding units by hand, or when lint reports unit-not-in-dpr or unit-not-in-library. It lists every unit the project compiles that is neither in the .dpr/.dproj nor in the library, judges each by the project's own roots (inside = a missed project unit, outside = third-party), and offers two fixes: --apply adds the unit to the project (the default), --apply --to library adds its folder to the library. Without --apply it only reports.",
+  "help": {
+    "what": "`drag-lint reconcile-project <App.dpr|.dproj>` lists every unit the project compiles that is neither a member of the .dpr/.dproj nor in the library, judges each by the project's own roots (inside means a missed project unit, outside means third-party) and offers two fixes: `--apply` adds the unit to the project (the default), `--apply --to library` adds its folder to the library. Without `--apply` it only reports. In the IDE: drag-lint > Uses & Dependencies > Reconcile Project Members (.dpr/.dproj)....",
+    "when": "Use it after you move or add units by hand, or when lint reports unit-not-in-dpr or unit-not-in-library, because a unit missing from the project file is silently left out of the index.",
+    "example": "```text\ndrag-lint reconcile-project App.dproj --json\ndrag-lint reconcile-project App.dproj --only OrderUtils,Invoicing --apply\n```\n\nthe first only reports; the second adds the two reviewed units to the project and keeps a backup.",
+    "flags": "`--apply` writes (default target `--to project`; `--to library` adds folders to the library); `--only <unit,...>` limits MISSING, and so `--apply`, to a reviewed selection; `--db <db>` names the index; `--full`, `--config <path>`, `--build-config <name>`, `--no-preprocess` adjust the scan; `--json` reports `applied`, `backups` and `edited`."
+  },
   "wikiPage": "Reconcile-Project-Members-dpr-dproj",
   "surfaces": [
     {

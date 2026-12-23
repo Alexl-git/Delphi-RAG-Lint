@@ -7,6 +7,12 @@
   "since": "1.66.0-alpha",
   "summary": "Proves an ORM generator run changed nothing outside the generator's regions (outside_changed per unit) and undoes one --apply run from its run manifest",
   "intro": "Read this before and after every ORM generator run: each --apply of the ORM generator verbs records a run (manifest + before-bytes), verify-preserve proves the run kept the hand code, restore --run puts the run back.",
+  "help": {
+    "what": "`drag-lint repo verify-preserve` proves that an ORM generator run changed nothing outside the generator's regions: for each unit it prints `outside_changed=<n>`, the count of lines that differ once the bodies of the generator regions are cut. `drag-lint repo restore --run <run id>` undoes one `--apply` run of the ORM generator verbs from its run manifest and before-bytes.",
+    "when": "Run verify-preserve before and after every ORM generator run to be sure hand-written code survived; use restore when a run must be taken back.",
+    "example": "```text\ndrag-lint repo verify-preserve --before backup\\src --after src --json\ndrag-lint repo restore --run 20261201-101500 --project App.dproj --apply\n```\n\nthe first lists each unit with its `outside_changed` count; the second puts the files of that run back.",
+    "flags": "verify-preserve: `--before <folder|file> --after <folder|file>` or `--run <run id|folder|manifest>`, `--run-dir <folder>`, `--repo <file>` or `--project <project file>`, `--json`. restore: `--run <run id|folder|manifest>`, `--run-dir`, `--repo` or `--project`, `--apply` (without it only a plan), `--json`."
+  },
   "wikiPage": "repo-verify-preserve",
   "surfaces": [
     {

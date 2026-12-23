@@ -7,6 +7,12 @@
   "since": "1.62.0-alpha",
   "summary": "For each lookup field of a form: the dataset that holds its table unfiltered, proved from the DFM and the index, ranked, or the tier fallback",
   "intro": "Read this before wiring a lookup with repo write-dfm, or when a lookup shows blanks. drag-lint repo lookup-source --form `<file.dfm>` resolves each lookup field of the form that the repository holds: PROVED, ACCEPTED (a filtered holder reviewed with dl:ok lookup-source-filtered), RANKED (offered, unchecked, with the doubt), LAYER (the fieldrepo.lookup.tier fallback) or BLOCKED. --table lists every holder of a table, --tables the lookup tables of the repository. It writes nothing.",
+  "help": {
+    "what": "`drag-lint repo lookup-source --form <file.dfm>` resolves, for each lookup field of a form that the repository holds, the dataset that holds its table unfiltered, from the DFM and the index. Each answer is PROVED, ACCEPTED (a filtered holder reviewed with `dl:ok lookup-source-filtered`), RANKED (offered, unchecked, with the doubt), LAYER (the `fieldrepo.lookup.tier` fallback) or BLOCKED. `--table` lists every holder of a table, `--tables` the lookup tables of the repository. It writes nothing.",
+    "when": "Use it before you wire a lookup with `repo write-dfm`, or when a lookup shows blanks and you need to know which dataset really holds the whole table.",
+    "example": "```text\ndrag-lint repo lookup-source --form OrderForm.dfm --project App.dproj --db _D-RAG\\App.sqlite --explain\n```\n\nprints one line per lookup field with its status and, with `--explain`, the reasoning.",
+    "flags": "one of `--table <T>`, `--form <file.dfm>` or `--tables`; `--field <Dataset.Field>` one field; `--db <index>`; `--server-unit <file>`; `--explain`; `--fail-on blocked|ranked` sets the exit code; `--repo <file>` or `--project <project file>`; `--json`."
+  },
   "wikiPage": "repo-lookup-source",
   "surfaces": [
     {

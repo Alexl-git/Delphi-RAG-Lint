@@ -7,6 +7,12 @@
   "since": "1.56.0-alpha",
   "summary": "repo read-dfm follows link sources, lookups and grid datasets, and inherited datasets, into the ancestor DFM, and finds modules of used units in the project",
   "intro": "Read this when repo read-dfm reports a memory table or a lookup as unresolved although its source is a dataset of an inherited data module. drag-lint finds the ancestor class in the unit beside the DFM and reads the one DFM of the same folder that has it, also for inherited datasets; a module of a used unit elsewhere in the project folder or on the project's unit search path is found too, and an ancestor form in another folder. What it cannot follow is a warning that names the reason; nothing is picked. AttachTable(X.Table) links to dataset X.",
+  "help": {
+    "what": "`drag-lint repo read-dfm` follows link sources, lookups, grid datasets and inherited datasets into the ancestor DFM: it finds the ancestor class in the unit beside the DFM and reads the one DFM of the same folder that has it, and finds modules of used units elsewhere in the project folder or on the unit search path. What it cannot follow becomes a warning that names the reason; nothing is picked.",
+    "when": "Use it when `repo read-dfm` reports a memory table or a lookup as unresolved although its source is a dataset of an inherited form or data module.",
+    "example": "```text\ndrag-lint repo read-dfm --dfm OrderForm.dfm --direction dfm-to-repo --project App.dproj --db _D-RAG\\App.sqlite --dry-run\n```\n\nprints the change set; the datasets that came from the ancestor DFM are included, and each unresolved one carries its reason as a warning.",
+    "flags": "`--dfm <file.dfm>[;...]` or `--project-dfms --db <index>`; `--db <project index>` lets it find the ancestor; `--dataset <Name>`; `--direction dfm-to-repo`; `--apply`, `--select <id file>`, `--dry-run`; `--repo <file>` or `--project <project file>`; `--json`."
+  },
   "wikiPage": "repo-read-dfm-ancestor",
   "surfaces": [
     {
