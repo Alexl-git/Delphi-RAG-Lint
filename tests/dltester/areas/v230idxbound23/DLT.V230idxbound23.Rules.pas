@@ -19,6 +19,9 @@ type
     /// <summary>Controls: bound first, another index variable, another array and a bound that is not a bound of the
     /// array are silent.</summary>
     [Test] procedure CheckFirstAndUnrelatedAreSilent;
+    /// <summary>2.4 IDXBOUND24: the idiom (S[I] = c) and (I < Length(S)) and (S[I + 1] = d), where the bound guards the NEXT
+    /// element, is silent; the two-operand access-before-bound control in the same unit still fires.</summary>
+    [Test] procedure BoundGuardingNextElementIsSilent;
     /// <summary>Control: the rule is OFF by default and listed by rules --json.</summary>
     [Test] procedure RuleIsListed;
   end;
@@ -69,6 +72,23 @@ begin
     '  if (A[J] > 0) and (I < Length(A)) then Exit;',
     '  if (A[I] > 0) and (I < Length(B)) then Exit;',
     '  if (A[I] > 0) and (I < J) then Exit;',
+    'end;',
+    'end.']);
+end;
+
+// positive-control: index-before-bounds-check
+procedure TDLV230IdxBoundTest.BoundGuardingNextElementIsSilent;
+begin
+  TRuleTextFixture.Check('index-before-bounds-check', HIT, [
+    'unit uFx;',
+    'interface',
+    'implementation',
+    'procedure P(S: string; A: TArray<Integer>; I: Integer);',
+    'begin',
+    '  if (S[I] = ''a'') and (I < Length(S)) and (S[I + 1] = ''b'') then Exit;',
+    '  if (S[I] = ''a'') and (I <= High(S)) and (S[I + 1] = ''b'') then Exit;',
+    '  if (A[I] = 0) or (I >= Length(A)) or (A[I + 1] = 0) then Exit;',
+    '  if (A[I] > 0) and (I < Length(A)) then Exit;  // HIT',
     'end;',
     'end.']);
 end;

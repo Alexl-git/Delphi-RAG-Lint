@@ -3,6 +3,7 @@
   "category": "bug-patterns",
   "severity": "warning",
   "enabled": false,
+  "exclude_if_parent": ["exprBinary"],
   "message": "The element access comes before the test that bounds its index in this and/or chain -- put the bound test first (it short-circuits left to right).",
   "warn_capture": "warn"
 }
