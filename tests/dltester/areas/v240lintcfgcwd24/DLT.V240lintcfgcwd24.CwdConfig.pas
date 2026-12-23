@@ -50,6 +50,9 @@ type
     [Test] procedure HeaderTemplateNeverFromCwd;
     /// <summary>The project-settings anchor walk never answers the CWD's _D-RAG folder for a file outside any project.</summary>
     [Test] procedure SettingsAnchorNeverFromCwd;
+    /// <summary>DIRWALK24: the owner-project search of a unit (ProjectFilesNear) never lists a project file of the CWD
+    /// when it climbs to the drive root.</summary>
+    [Test] procedure OwnerProjectSearchNeverListsCwd;
   end;
 
 implementation
@@ -61,6 +64,7 @@ uses
   DRagLint.Core.Model,
   DRagLint.Core.DirWalk,
   DRagLint.CLI.RuleScope,
+  DRagLint.CLI.UnitContext,
   DRagLint.LSP.Completion,
   DRagLint.V151.TXT.Support,
   DRagLint.Project.Settings;
@@ -209,6 +213,18 @@ begin
   { positive control: the project's own _D-RAG (made by the index in Setup) anchors a file of that project }
   Assert.AreEqual(ExcludeTrailingPathDelimiter(FFx.P('proj')),
     TProjectSettings.ResolveAnchor('', FFx.P('proj\UCfg.pas'), '', ''), 'the project folder anchors its own file');
+end;
+
+procedure TDLV240lintcfgcwd24CwdConfigTest.OwnerProjectSearchNeverListsCwd;
+begin
+  FFx.Put('cwd\Decoy.dproj', '<Project/>'#13#10);
+  Assert.IsTrue(SetCurrentDir(FFx.P('cwd')), 'cd into the run folder');
+  { a unit in a folder that does not exist directly under the drive root: the walk steps to the root without a write there }
+  var Missing: string:= 'C' + DriveDelim + PathDelim + 'dl-dirwalk24-none' + PathDelim + 'Lone.pas';
+  for var F: string in ProjectFilesNear(Missing) do
+    Assert.IsFalse(SameText(ExtractFileName(F), 'Decoy.dproj'), 'the CWD''s Decoy.dproj must not be an owner: ' + F);
+  { positive control: a project file beside the unit is listed }
+  Assert.IsTrue(Length(ProjectFilesNear(FFx.P('proj\UCfg.pas'))) > 0, 'the project beside the unit is listed');
 end;
 
 initialization

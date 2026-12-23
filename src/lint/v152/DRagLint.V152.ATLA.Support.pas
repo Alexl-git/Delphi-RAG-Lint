@@ -174,6 +174,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Index.Manifest
   , DRagLint.V151.APP.Support  // RULE_CONTRACT_CLASS: lane APP owns the rule id
+  , DRagLint.Core.DirWalk
   ;
 
 const
@@ -424,7 +425,7 @@ function FindRequiredDpk(const ADpkDir, AName: string): string;
 begin
   var File_: string:= AName + '.dpk';
   if FileExists(TPath.Combine(ADpkDir, File_)) then Exit(TPath.Combine(ADpkDir, File_));
-  var Parent: string:= ExtractFileDir(ExcludeTrailingPathDelimiter(ADpkDir));
+  var Parent: string:= ParentDirOrEmpty(ADpkDir);
   if (Parent = '') or not TDirectory.Exists(Parent) then Exit('');
   if FileExists(TPath.Combine(Parent, File_)) then Exit(TPath.Combine(Parent, File_));
   for var Sub: string in TDirectory.GetDirectories(Parent) do
