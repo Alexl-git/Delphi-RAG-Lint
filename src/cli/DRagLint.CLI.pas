@@ -1354,7 +1354,12 @@ begin
     else if A = '--lint-third-party' then Result.LintThirdParty:= True
     else if A = '--no-stand-down' then Result.NoStandDown:= True
     else if A = '--no-budget' then Result.NoBudget:= True  { 1.52 BUDGET (D9): lint / lint-all without the per-rule time budget }
-    else if (A = '--notices-file') and (i < ParamCount) then begin Inc(i); Result.NoticesFile:= ParamStr(i); end { 2.4 META24: run notices leave the findings array }
+    else if (A = '--notices-file') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.NoticesFile:= ParamStr(i);
+    end
+    { 2.4 META24: run notices leave the findings array }
     else if A = '--notices-in-findings' then Result.NoticesInFindings:= True { 2.4 META24: the 2.3 shape, one release }
     else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--revision') and (i < ParamCount) then
     begin

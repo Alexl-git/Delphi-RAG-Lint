@@ -41,6 +41,7 @@ function IsNoticeRule(const pRuleId: string): Boolean;
 function PartitionNotices(const pFindings: TArray<TLintFinding>; out pNotices: TArray<TLintFinding>): TArray<TLintFinding>;
 
 /// <summary>The notices-file row of a notice finding: the finding row shape plus "kind":"notice".</summary>
+/// <param name="pFinding">The finding to render; a notice-rule finding (its rule is a notice rule).</param>
 /// <returns>A new TJSONObject; the caller owns it.</returns>
 function NoticeRowOfFinding(const pFinding: TLintFinding): TJSONObject;
 
@@ -140,8 +141,8 @@ begin
   try
     var Runs: TJSONArray:= nil;
     if (Doc is TJSONObject) and (TJSONObject(Doc).GetValue('runs') is TJSONArray) then Runs:= TJSONArray(TJSONObject(Doc).GetValue('runs'));
-    if (Runs = nil) or (Runs.Count = 0) or (Runs.Items[0] is not TJSONObject) then Exit;
-    var Run: TJSONObject:= TJSONObject(Runs.Items[0]);
+    if (Runs = nil) or (Runs.Count = 0) or (Runs[0] is not TJSONObject) then Exit;
+    var Run: TJSONObject:= TJSONObject(Runs[0]);
     var Invs: TJSONArray:= TJSONArray.Create;
     var Inv: TJSONObject:= TJSONObject.Create;
     var Notes: TJSONArray:= TJSONArray.Create;

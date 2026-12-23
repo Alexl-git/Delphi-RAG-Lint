@@ -1715,7 +1715,7 @@ end;
   scratch COPY; the store is released before the child index opens the file. }
 function DbBoundWithLibrary(const pDbCopy: string): Boolean;
 begin
-  var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pDbCopy, True);
+  var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pDbCopy);
   Result:= (Store as TSQLiteSymbolStore).GetMetaValue('external_stores').StartsWith('[{');
 end;
 
