@@ -8779,6 +8779,23 @@ begin
   else if AArgs.DocTag <> '' then Syms:= Store.FindByDocTag(AArgs.DocTag)
   else Syms:= Store.FindByDocContains(AArgs.DocContains);
 
+  { v240 CLIBUGS24-A: --unit U keeps only the symbols of unit U (a qualified name begins with its unit, as on the
+    --decl-contains path above). The three store queries take no unit, so the filter is applied to their rows;
+    without it the flag was parsed and ignored and the answer was every symbol of the index. }
+  if AArgs.UnitName <> '' then
+  begin
+    var UnitPrefix: string:= AArgs.UnitName + '.';
+    var Kept: TArray<TSymbol>:= nil;
+    for S in Syms do
+    begin
+      if S.QualifiedName.StartsWith(UnitPrefix, True) or SameText(S.QualifiedName, AArgs.UnitName) then
+      begin
+        Kept:= Kept + [S];
+      end;
+    end;
+    Syms:= Kept;
+  end;
+
   for S in Syms do begin FilePath:= Store.GetFilePath(S.FileId); Writeln(System.SysUtils.Format('%s  [%s]  %s:%d', [S.QualifiedName, S.Kind.ToText, FilePath, S.StartLine])); end;
 
   Result:= if Length(Syms) = 0 then 1 else 0;
@@ -10409,11 +10426,25 @@ begin
   Result:= if Length(RtRows) = 0 then 1 else 0;
 end; // function
 
+/// <summary>True when one of the indexed files lies under a folder (the folder scope of `query regions` without --db).</summary>
+/// <param name="AStamps">The index's file rows.</param>
+/// <param name="AFolderPrefix">The folder with a trailing path delimiter.</param>
+/// <returns>True when a stamp's path starts with the folder, case-insensitively.</returns>
+function StampsHoldFolder(const AStamps: TArray<TFileStamp>; const AFolderPrefix: string): Boolean;
+begin
+  Result:= False;
+  for var Stamp: TFileStamp in AStamps do
+  begin
+    if Stamp.Path.StartsWith(AFolderPrefix, True) then Exit(True);
+  end;
+end;
+
 /// <summary>1.65 ORMQ165 (T13): `query regions` -- counts (and with --list names) the indexed symbols of every
 /// {$REGION} of the selected units, e.g. the DB-RAD generated regions of the ORM3 object units.</summary>
 /// <param name="AArgs">--file (InFile; a path, a trailing path part or a mask; '' = every indexed Pascal
 /// file), --region (RegionFilter; see RegionIdMatches), --list (WikiList), --json.</param>
-/// <param name="APaths">The databases DoQuery resolved; each is opened read-only.</param>
+/// <param name="APaths">The databases DoQuery resolved; each is opened read-only. With neither --db, --file nor --project
+/// only those holding a file under the current folder are read (v240 CLIBUGS24-A; a NOTE on stderr when none does).</param>
 /// <returns>0 when at least one region was reported; 1 when none matched (JSON `[]`); 2 when a stale
 /// database refuses the run.</returns>
 /// <remarks>Region spans are read from the files ON DISK (DRagLint.Query.Regions), symbol lines from the
@@ -10428,6 +10459,11 @@ begin
   var KeyOrder  : TArray<string>:= nil;
   var JOut: TJSONArray:= nil;
   if AArgs.AsJson then JOut:= TJSONArray.Create;
+  { v240 CLIBUGS24-A: with neither --db, --file nor --project the run reads only the index(es) that hold a file under the current
+    folder (the manifest names every project's database; another project's regions are not this folder's). }
+  var ScopeToCwd: Boolean:= (Length(AArgs.DbPaths) = 0) and (AArgs.InFile = '') and (AArgs.ProjectPath = '');
+  var CwdPrefix: string:= IncludeTrailingPathDelimiter(GetCurrentDir);
+  var ScopedDbs: Integer:= 0;
   var Shadow: ICopyShadow:= LoadShadow(APaths); { 1.67 COND-READ }
   try
     for var DbPath: string in APaths do
@@ -10439,7 +10475,10 @@ begin
         if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
         Continue;
       end;
-      for var Stamp: TFileStamp in Store.GetAllFileStamps do
+      var Stamps: TArray<TFileStamp>:= Store.GetAllFileStamps;
+      if ScopeToCwd and not StampsHoldFolder(Stamps, CwdPrefix) then Continue; { v240 CLIBUGS24-A: another project's index }
+      Inc(ScopedDbs);
+      for var Stamp: TFileStamp in Stamps do
       begin
         if not RegionFileMatches(Stamp.Path, AArgs.InFile) then Continue;
         if Shadow.Drops(DbPath, Stamp.Path) then Continue; { 1.67 COND-READ: the project copy counts its regions }
@@ -10517,6 +10556,10 @@ begin
     JOut.Free;
     KeySyms.Free;
     KeyRegions.Free;
+  end;
+  if ScopeToCwd and (ScopedDbs = 0) then
+  begin
+    Writeln(ErrOutput, 'NOTE: no index holds a file under the current folder (' + GetCurrentDir + '); run from the project folder, or pass --db or --file.');
   end;
   Result:= if Regions = 0 then 1 else 0;
 end; // function
