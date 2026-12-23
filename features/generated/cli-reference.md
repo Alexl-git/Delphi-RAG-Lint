@@ -14,8 +14,8 @@ drag-lint ai-credential      set|clear|status --integration describe [--endpoint
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--integration` | `describe` |  |  |
-| `--endpoint` | `url` |  |  |
+| `--integration` | `describe` | the AI integration the credential belongs to (describe). |  |
+| `--endpoint` | `url` | the OpenAI-compatible endpoint URL the credential is stored for. |  |
 
 Described in [AI chart description](../../docs/wiki/ai-chart-description.md).
 
@@ -32,7 +32,7 @@ drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason "<text
 | `--fix-line` | `<L>` |  |  |
 | `--fix-rule` | `<id>` |  |  |
 | `--apply` |  |  |  |
-| `--reason` | `<text>` |  |  |
+| `--reason` | `<text>` | why: free text recorded with the entry; give the whole text as ONE quoted argument. |  |
 | `--rules-dir` | `<dir>` |  |  |
 | `--config` | `<file>` |  |  |
 | `--profile` | `<name>` |  |  |
@@ -55,10 +55,10 @@ drag-lint ambiguous-calls [--qname <Foo.Bar>|--in <file>] --db PATH [--json] (re
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--qname` | `<Foo.Bar>` |  |  |
-| `--in` | `<file>` |  |  |
-| `--db` | `PATH` |  |  |
-| `--json` |  |  |  |
+| `--qname` | `<Foo.Bar>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--in` | `<file>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [ambiguous-calls](../../docs/wiki/ambiguous-calls.md).
 
@@ -72,9 +72,9 @@ drag-lint arch-diagram --db <db> [--output <file.html>] [--json]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<db>` |  |  |
-| `--output` | `<file.html>` |  |  |
-| `--json` |  |  |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--output` | `<file.html>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [arch-diagram](../../docs/wiki/arch-diagram.md).
 
@@ -90,12 +90,12 @@ drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db
 | --- | --- | --- | --- |
 | `--dl-only` |  |  |  |
 | `--question` | `<id>` |  |  |
-| `--target` | `<T>` |  |  |
-| `--project` | `<P.dproj>` |  |  |
-| `--in` | `<U.pas>` |  |  |
-| `--db` | `<idx>` |  |  |
-| `--to` | `<B>` |  |  |
-| `--server-db` | `<idx>` |  |  |
+| `--target` | `<T>` | the symbol, type or unit the command asks about. |  |
+| `--project` | `<P.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--in` | `<U.pas>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--db` | `<idx>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--to` | `<B>` | the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states. |  |
+| `--server-db` | `<idx>` | the index of the server project the question is asked against. |  |
 | `--sql-db` | `<idx>` |  |  |
 | `--counterpart-db` | `<idx>` |  |  |
 | `--depth` | `N` |  |  |
@@ -133,8 +133,8 @@ drag-lint bench-context [--db <file.sqlite>] [--n N]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--n` | `N` |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--n` | `N` | number of repetitions. |  |
 
 Described in [bench-context](../../docs/wiki/bench-context.md).
 
@@ -148,9 +148,10 @@ drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--in` | `<file.pas\|dir>` |  |  |
-| `--name` | `<code>` |  |  |
-| `--json` |  |  |  |
+| `--in` | `<file.pas\|dir>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--name` | `<code>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--format` | `text\|json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [bookmarks](../../docs/wiki/bookmarks.md).
 
@@ -164,9 +165,10 @@ drag-lint bookmarks-restore --from <sidecar.json> [--apply] [--json|--format jso
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--from` | `<sidecar.json>` |  |  |
-| `--apply` |  |  |  |
-| `--json` |  |  |  |
+| `--from` | `<sidecar.json>` | the start of the operation: the old name, the source symbol or the start point of a path, as the verb states. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [bookmarks](../../docs/wiki/bookmarks.md).
 
@@ -180,11 +182,12 @@ drag-lint bookmarks-strip --in <file.pas|dir> --output <sidecar.json> [--name <c
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--in` | `<file.pas\|dir>` |  |  |
-| `--output` | `<sidecar.json>` |  |  |
-| `--name` | `<code>` |  |  |
-| `--apply` |  |  |  |
-| `--json` |  |  |  |
+| `--in` | `<file.pas\|dir>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--output` | `<sidecar.json>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--name` | `<code>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [bookmarks](../../docs/wiki/bookmarks.md).
 
@@ -198,14 +201,14 @@ drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--qname` | `<X>` |  |  |
-| `--depth` | `N` |  |  |
-| `--format` |  |  |  |
-| `--output` | `F` |  |  |
-| `--calls-only` |  |  |  |
-| `--db` | `PATH` |  |  |
-| `--json` |  |  |  |
-| `--render` | `<folder>` |  |  |
+| `--qname` | `<X>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--output` | `F` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--calls-only` |  | follow call edges only; ignore the type and uses edges. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--render` | `<folder>` | folder the rendered graph (SVG and the dot source) is written to; needs Graphviz. |  |
 
 Described in:
 
@@ -222,13 +225,13 @@ drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] 
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--from` | `<A>` |  |  |
-| `--to` | `<B>` |  |  |
-| `--max-depth` | `N` |  |  |
-| `--calls-only` |  |  |  |
-| `--uses` |  |  |  |
-| `--db` | `PATH` |  |  |
-| `--json` |  |  |  |
+| `--from` | `<A>` | the start of the operation: the old name, the source symbol or the start point of a path, as the verb states. |  |
+| `--to` | `<B>` | the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states. |  |
+| `--max-depth` | `N` | deepest level followed. |  |
+| `--calls-only` |  | follow call edges only; ignore the type and uses edges. |  |
+| `--uses` |  | follow uses-clause edges as well. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [call-path](../../docs/wiki/call-path.md).
 
@@ -242,13 +245,13 @@ drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--cal
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--qname` | `<X>` |  |  |
-| `--direction` |  |  |  |
-| `--depth` | `N` |  |  |
-| `--calls-only` |  |  |  |
-| `--db` | `PATH` |  |  |
-| `--json` |  |  |  |
-| `--format` |  |  |  |
+| `--qname` | `<X>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--direction` |  | which way to follow the call graph: callers (who calls it) or callees (what it calls). |  |
+| `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
+| `--calls-only` |  | follow call edges only; ignore the type and uses edges. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [callgraph](../../docs/wiki/callgraph.md).
 
@@ -262,23 +265,25 @@ drag-lint change-signature --name <QName[/N]> (--add "<decl>=<default>" [--posit
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--name` | `<QName[/N]>` |  |  |
-| `--add` | `"<decl>=<default>"` |  |  |
-| `--position` | `<N>` |  |  |
-| `--keep-default` |  |  |  |
-| `--remove` | `<param>` |  |  |
-| `--order` | `a,b,c` |  |  |
-| `--db` | `<db>` |  |  |
-| `--plan` |  |  |  |
-| `--apply` |  |  |  |
-| `--preview-json` |  |  |  |
-| `--json` |  |  |  |
-| `--no-backup` |  |  |  |
-| `--no-compile-gate` |  |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--platform` | `<p>` |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
+| `--name` | `<QName[/N]>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--add` | `"<decl>=<default>"` | new parameter, written as declaration=default. |  |
+| `--position` | `<N>` | new 0-based position of the parameter. |  |
+| `--keep-default` |  | keep the old signature as a forwarding overload. |  |
+| `--remove` | `<param>` | remove the entry instead of adding it. |  |
+| `--order` | `a,b,c` | new order of the parameters or columns, comma separated. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--plan` |  | print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--preview-json` |  | print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--no-compile-gate` |  | skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build. |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--format` | `text\|json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--library-db` | `<db>\|none` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 
 Described in [change-signature](../../docs/wiki/change-signature.md).
 
@@ -292,9 +297,13 @@ drag-lint check-ast <file> [--profile <name>] [--db PATH] [--library-db <lib.sql
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `PATH` |  |  |
-| `--rule` | `<id>` |  |  |
-| `--format` |  |  |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--rule` | `<id>` | rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--library-db` | `<lib.sqlite>\|none` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
+| `--profile` | `<name>` | named rule profile (a set of enabled rules and severities) from the rules directory. |  |
 
 Described in [Run AST Checks](../../docs/wiki/Run-AST-Checks.md).
 
@@ -308,12 +317,14 @@ drag-lint check-init <QName>|--qname <QName> [--at <file>:<line>[:<col>]] --db <
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--at` | `<file>:<line>[:<col>]` |  |  |
-| `--db` | `<db>` |  |  |
-| `--json` |  |  |  |
-| `--explain` |  |  |  |
-| `--max-routines` | `N` |  |  |
-| `--max-seconds` | `S` |  |  |
+| `--at` | `<file>:<line>[:<col>]` | the position file:line[:col] the question is asked at. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--explain` |  | explain in text how each answer was reached. |  |
+| `--max-routines` | `N` | analyse no more than N routines. |  |
+| `--max-seconds` | `S` | stop the analysis after S seconds and report what was found so far. |  |
+| `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--qname` | `<QName>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
 
 Described in [check-init](../../docs/wiki/check-init.md).
 
@@ -327,12 +338,12 @@ drag-lint check-unit <unit.pas> [--project <dproj>] [--platform win32|win64] [--
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--project` | `<dproj>` |  |  |
-| `--platform` |  |  |  |
-| `--shadow` | `<dir>` |  |  |
-| `--resolve-uses` |  |  |  |
-| `--db` | `PATH` |  |  |
-| `--format` |  |  |  |
+| `--project` | `<dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--platform` |  | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--shadow` | `<dir>` | folder of shadow copies of edited files to check instead of the files on disk. |  |
+| `--resolve-uses` |  | also resolve units named in uses clauses to files. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [Add Missing Units to uses (whole unit)](../../docs/wiki/Add-Missing-Units-to-uses-whole-unit.md).
 
@@ -346,15 +357,15 @@ drag-lint communities --db <db> [--level unit|routine] [--resolution <r>] [--exc
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<db>` |  |  |
-| `--level` | `unit\|routine` |  |  |
-| `--resolution` | `<r>` |  |  |
-| `--exclude-hubs` |  |  |  |
-| `--limit` | `<n>` |  |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--level` | `unit\|routine` | granularity of the grouping: routine, class, unit or folder (all = every level). |  |
+| `--resolution` | `<r>` | resolution parameter of the community detection; larger gives smaller groups. |  |
+| `--exclude-hubs` |  | leave hub nodes out of the grouping. |  |
+| `--limit` | `<n>` | stop after N rows (default: the verb's own limit); a truncated list says so. |  |
 | `--algorithm` | `louvain\|leiden` |  |  |
-| `--stability` |  |  |  |
-| `--json` |  |  |  |
-| `--output` | `<file>` |  |  |
+| `--stability` |  | report how stable the groups are between runs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 
 Described in [communities](../../docs/wiki/communities.md).
 
@@ -368,18 +379,25 @@ drag-lint compare --old <report.txt|forms.csv|bundle dir> [--command "<id> -Targ
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--old` | `<report.txt\|forms.csv\|bundle dir>` |  |  |
+| `--old` | `<report.txt\|forms.csv\|bundle dir>` | the older report, forms.csv or bundle folder to compare with. |  |
 | `--command` |  |  |  |
-| `--project` | `<P.dproj>` |  |  |
+| `--project` | `<P.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--new` | `<same kind>` |  |  |
 | `--old-db` | `<old.sqlite>` |  |  |
 | `--db` | `<new.sqlite>` |  |  |
-| `--auto` |  |  |  |
-| `--save` |  |  |  |
+| `--auto` |  | choose the comparison mode automatically. |  |
+| `--save` |  | store the result as the baseline the next run is compared against. |  |
 | `--snapshot-dir` | `<dir>` |  |  |
 | `--format` |  |  |  |
-| `--output` | `<file>` |  |  |
-| `--open` |  |  |  |
+| `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--open` |  | open the result in the default application when done. |  |
+| `--target` | `<T>` | the symbol, type or unit the command asks about. |  |
+| `--question` | `<id>` | the question id to answer or compare. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--show` | `<report\|csv\|bundle>` | what to show: report, csv or bundle. |  |
+| `--update-doc` |  | also refresh the documentation page of the result. |  |
+| `--line` | `<L>` | line number (1-based) of the position the command works on. |  |
+| `--in` | `<U.pas>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
 
 Described in [Compare a report with current code](../../docs/wiki/compare.md).
 
@@ -393,9 +411,9 @@ drag-lint compile-check <target.dproj|.pas> [--project <X.dproj>] [--db PATH] [-
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--project` | `<X.dproj>` |  |  |
-| `--db` | `PATH` |  |  |
-| `--format` |  |  |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [compile-check](../../docs/wiki/compile-check.md).
 
@@ -409,16 +427,16 @@ drag-lint context --task "verb qname" [--db <file.sqlite>] [--format md|json|raw
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--dl-only` |  |  |  |
-| `--task` |  |  |  |
-| `--db` | `<file.sqlite>` |  |  |
-| `--format` |  |  |  |
-| `--no-docs` |  |  |  |
-| `--full-surface` |  |  |  |
+| `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
+| `--task` |  | the task in the form "verb qname", for example "modify TFoo.Bar". |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--no-docs` |  | leave the documentation text out of the result. |  |
+| `--full-surface` |  | include the whole surface with form and component members. |  |
 | `--max-callers` | `N` |  |  |
 | `--max-body-tokens` | `N` |  |  |
 | `--context` | `N` |  |  |
-| `--library-db` | `<library.sqlite>` |  |  |
+| `--library-db` | `<library.sqlite>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 
 Described in [context](../../docs/wiki/context.md).
 
@@ -436,18 +454,19 @@ drag-lint convert-apply --unit <F.pas> [--unit <G.pas> ...] --rules <file> --db 
 | `--rules` | `<file>` |  |  |
 | `--db` | `PATH` |  |  |
 | `--only` |  |  |  |
-| `--only-type` | `<Type1,Type2,...>` |  |  |
+| `--only-type` | `<Type1,Type2,...>` | only components of these types (comma list). |  |
 | `--castlib` | `<file>` |  |  |
-| `--glyph-stitch` |  |  |  |
+| `--glyph-stitch` |  | re-attach glyph images to the converted components. |  |
 | `--apply` |  |  |  |
 | `--no-backup` |  |  |  |
-| `--raise-encoding` | `<path>=utf8-bom` |  |  |
+| `--raise-encoding` | `<path>=utf8-bom` | re-encode a file, written path=utf8-bom, before the conversion reads it. |  |
 | `--no-warn-unlinked` |  |  |  |
 | `--no-reconcile-uses` |  |  |  |
 | `--no-reindex` |  |  |  |
 | `--old-platform-db` | `<file>` |  |  |
 | `--format` |  |  |  |
 | `--json` |  |  |  |
+| `--progress` |  | print a progress line per file. |  |
 
 Described in:
 
@@ -464,14 +483,14 @@ drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--from` | `<FromType>` |  |  |
-| `--to` | `<ToType>` |  |  |
-| `--output` | `<file>` |  |  |
-| `--surface` |  |  |  |
-| `--depth` | `N` |  |  |
-| `--rules` | `<file>` |  |  |
-| `--progress-interval` | `S` |  |  |
-| `--db` | `PATH` |  |  |
+| `--from` | `<FromType>` | the start of the operation: the old name, the source symbol or the start point of a path, as the verb states. |  |
+| `--to` | `<ToType>` | the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states. |  |
+| `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--surface` |  | which source to convert: dfm or pas. |  |
+| `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
+| `--rules` | `<file>` | conversion rules file (JSON catalogue of component mappings); default: the shipped convrules. |  |
+| `--progress-interval` | `S` | seconds between two progress lines. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in [convert-scaffold](../../docs/wiki/convert-scaffold.md).
 
@@ -485,12 +504,12 @@ drag-lint convert-validate --rules <file> [--from <FromType>] [--to <ToType>] [-
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--rules` | `<file>` |  |  |
-| `--from` | `<FromType>` |  |  |
-| `--to` | `<ToType>` |  |  |
-| `--glyph-stitch` |  |  |  |
-| `--print-parsed` |  |  |  |
-| `--db` | `PATH` |  |  |
+| `--rules` | `<file>` | conversion rules file (JSON catalogue of component mappings); default: the shipped convrules. |  |
+| `--from` | `<FromType>` | the start of the operation: the old name, the source symbol or the start point of a path, as the verb states. |  |
+| `--to` | `<ToType>` | the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states. |  |
+| `--glyph-stitch` |  | re-attach glyph images to the converted components. |  |
+| `--print-parsed` |  | print the parsed form tree. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in [convert-validate](../../docs/wiki/convert-validate.md).
 
@@ -504,12 +523,12 @@ drag-lint coverage --db <file.sqlite> [--by unit|routine] [--under <pct>] [--cha
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--by` | `unit\|routine` |  |  |
-| `--under` | `<pct>` |  |  |
-| `--changed-since` | `<rev>` |  |  |
-| `--fail-under` | `<pct>` |  |  |
-| `--json` |  |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--by` | `unit\|routine` | the measure the ranking is ordered by (fanin). |  |
+| `--under` | `<pct>` | only entries below this percentage. |  |
+| `--changed-since` | `<rev>` | only files changed since this revision (hg or git rev) are analysed. |  |
+| `--fail-under` | `<pct>` | exit non-zero when the value is below this percentage. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [coverage](../../docs/wiki/coverage.md).
 
@@ -523,19 +542,19 @@ drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--no-backup] [--no-
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--preview-json` |  |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--platform` | `<p>` |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--qname` | `<TEnum>` |  |  |
-| `--apply` |  |  |  |
-| `--json` |  |  |  |
-| `--no-backup` |  |  |  |
-| `--no-compile-gate` |  |  |  |
-| `--methods` | `<csv>` |  |  |
-| `--tostring` |  |  |  |
-| `--db` | `PATH` |  |  |
+| `--preview-json` |  | print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written. |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--qname` | `<TEnum>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--no-compile-gate` |  | skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build. |  |
+| `--methods` | `<csv>` | comma list of helper methods to generate. |  |
+| `--tostring` |  | how the generated ToString is written: rtti (via RTTI) or case (a case statement). |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in:
 
@@ -553,21 +572,22 @@ drag-lint create-overload --name <QName[/N]> --signature "<parameter list>" [--b
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--name` | `<QName[/N]>` |  |  |
-| `--signature` | `<parameter list>` |  |  |
-| `--body-args` | `<a,b>` |  |  |
-| `--db` | `<db>` |  |  |
-| `--plan` |  |  |  |
-| `--apply` |  |  |  |
-| `--preview-json` |  |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--platform` | `<p>` |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--library-db` | `<db>` |  |  |
-| `--no-compile-gate` |  |  |  |
-| `--no-backup` |  |  |  |
-| `--json` |  |  |  |
+| `--name` | `<QName[/N]>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--signature` | `<parameter list>` | the parameter list of the new overload, quoted. |  |
+| `--body-args` | `<a,b>` | arguments passed on to the original routine, quoted. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--plan` |  | print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--preview-json` |  | print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written. |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--library-db` | `<db>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
+| `--no-compile-gate` |  | skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--format` | `text\|json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [Create Overload: a second routine of the same name whose body calls the original](../../docs/wiki/create-overload.md).
 
@@ -581,34 +601,34 @@ drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-h
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--edges` |  |  |  |
-| `--causes` |  |  |  |
-| `--hub` |  |  |  |
-| `--hub-surface` |  |  |  |
-| `--no-hub-surface` |  |  |  |
-| `--plan` |  |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--f2047` |  |  |  |
-| `--unit` | `<stem>` |  |  |
-| `--fix` |  |  |  |
-| `--cycle` | `<n>` |  |  |
-| `--part` |  |  |  |
-| `--apply` |  |  |  |
-| `--no-backup` |  |  |  |
-| `--no-reindex` |  |  |  |
-| `--no-compile` |  |  |  |
-| `--shadow-out` | `<dir>` |  |  |
-| `--rsvars` | `<rsvars.bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--format` |  |  |  |
-| `--output` | `<file>` |  |  |
-| `--render` | `<folder>` |  |  |
-| `--library-db` | `<lib.sqlite>` |  |  |
-| `--platform` |  |  |  |
-| `--rules-dir` | `<dir>` |  |  |
-| `--stall-exit-min` | `<minutes>` |  |  |
-| `--ctor-wide` |  |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--edges` |  | print the edges (from, to, kind) instead of the summary. |  |
+| `--causes` |  | show the causes of each cycle. |  |
+| `--hub` |  | include hub units. |  |
+| `--hub-surface` |  | include the hub surface. |  |
+| `--no-hub-surface` |  | leave hub units out of the surface. |  |
+| `--plan` |  | print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written. |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--f2047` |  | include the F2047 (circular unit reference) analysis. |  |
+| `--unit` | `<stem>` | unit the command is limited to, by name (without .pas) or by file name. |  |
+| `--fix` |  | apply the fixes the rule can compute itself (a mechanical, safe rewrite); findings without a fix are only reported. |  |
+| `--cycle` | `<n>` | show only this cycle (number). |  |
+| `--part` |  | which part: a, b or all. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--no-reindex` |  | do not refresh the index after the edit; run index before the next query. |  |
+| `--no-compile` |  | do not run the compiler at all; the edit is written unchecked. |  |
+| `--shadow-out` | `<dir>` | folder the shadow copies of the result are written to. |  |
+| `--rsvars` | `<rsvars.bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--render` | `<folder>` | folder the rendered graph (SVG and the dot source) is written to; needs Graphviz. |  |
+| `--library-db` | `<lib.sqlite>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
+| `--platform` |  | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--rules-dir` | `<dir>` | folder holding the rule definition files; default: rules\ next to the exe. |  |
+| `--stall-exit-min` | `<minutes>` | stop the run with exit code 4 when it makes no progress for this many minutes; 0 = never. |  |
+| `--ctor-wide` |  | include constructors in the analysis. |  |
 
 Described in:
 
@@ -627,19 +647,19 @@ drag-lint data modules|probe|list|export|resume|discard [--kind <k>] [--conn-fil
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--kind` | `<k>` |  |  |
-| `--conn-file` | `<file.json>` |  |  |
-| `--conn-env` | `<VAR>` |  |  |
-| `--password-stdin` |  |  |  |
-| `--table` | `<T>[,...]` |  |  |
-| `--describe` | `<table>` |  |  |
+| `--kind` | `<k>` | limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...). |  |
+| `--conn-file` | `<file.json>` | JSON file holding the connection settings (never the password). |  |
+| `--conn-env` | `<VAR>` | name of the environment variable holding the connection string. |  |
+| `--password-stdin` |  | read the database password from stdin instead of the connection string or environment. |  |
+| `--table` | `<T>[,...]` | name of the database table the generator or check works on, as written in the repository. |  |
+| `--describe` | `<table>` | list the columns of this table. |  |
 | `--output` | `<new folder>` |  |  |
-| `--job-dir` | `<folder>` |  |  |
+| `--job-dir` | `<folder>` | the export folder of the job (holds its manifest and progress). |  |
 | `--batch-rows` | `N` |  |  |
 | `--timeouts` | `<name=ms,...>` |  |  |
 | `--apply` |  |  |  |
 | `--verbose` |  |  |  |
-| `--json` |  |  |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [data (plug-in data modules)](../../docs/wiki/data-modules.md).
 
@@ -653,21 +673,21 @@ drag-lint datamodule report <module> (--db <project.sqlite> | --project <x.dproj
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<project.sqlite>` |  |  |
-| `--project` | `<x.dproj>` |  |  |
-| `--json` |  |  |  |
-| `--format` | `json` |  |  |
-| `--all` |  |  |  |
-| `--name` | `<module>` |  |  |
+| `--db` | `<project.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--project` | `<x.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--all` |  | process every project or section of the manifest instead of one. |  |
+| `--name` | `<module>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
 | `--plan` |  |  |  |
-| `--threshold` | `<N>` |  |  |
+| `--threshold` | `<N>` | the limit above which the command reports or splits. |  |
 | `--part` | `<N>` |  |  |
-| `--preview-json` |  |  |  |
-| `--apply` |  |  |  |
-| `--plan-hash` | `<H>` |  |  |
-| `--no-backup` |  |  |  |
-| `--rsvars` | `<rsvars.bat>` |  |  |
-| `--platform` | `win32\|win64` |  |  |
+| `--preview-json` |  | print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--plan-hash` | `<H>` | the hash of the plan, to stop when it changed. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--rsvars` | `<rsvars.bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--platform` | `win32\|win64` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 
 Described in:
 
@@ -684,13 +704,13 @@ drag-lint deps-report --db <file.sqlite> [--db ...] [--depth N] [--edges] [--all
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--depth` | `N` |  |  |
-| `--edges` |  |  |  |
-| `--all-sources` |  |  |  |
-| `--name` | `<pat>` |  |  |
-| `--format` |  |  |  |
-| `--output` | `<file>` |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
+| `--edges` |  | print the edges (from, to, kind) instead of the summary. |  |
+| `--all-sources` |  | include all source roots, not only the project folder. |  |
+| `--name` | `<pat>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 
 Described in [deps-report](../../docs/wiki/deps-report.md).
 
@@ -704,8 +724,8 @@ drag-lint describe           --bundle <folder> [--dry-run]   add a labelled AI d
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--bundle` | `folder` |  |  |
-| `--dry-run` |  |  |  |
+| `--bundle` | `folder` | the chart bundle folder (facts.json and the files next to it). |  |
+| `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
 
 Described in [AI chart description](../../docs/wiki/ai-chart-description.md).
 
@@ -719,8 +739,8 @@ drag-lint diff --db <old.sqlite> --db <new.sqlite> [--json]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<old.sqlite>` |  |  |
-| `--json` |  |  |  |
+| `--db` | `<old.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [diff](../../docs/wiki/diff.md).
 
@@ -734,9 +754,9 @@ drag-lint doc-drift --qname X --db PATH [--json] (diagnostic: deterministic doc-
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--qname` | `X` |  |  |
-| `--db` | `PATH` |  |  |
-| `--json` |  |  |  |
+| `--qname` | `X` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [doc-drift](../../docs/wiki/doc-drift.md).
 
@@ -750,13 +770,13 @@ drag-lint doc-forget --scope <file.pas|dir> (--project <Tag> [--rename <Tag>=<Ne
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--scope` | `<file.pas\|dir>` |  |  |
-| `--project` | `<Tag>` |  |  |
-| `--rename` | `<Tag>` |  |  |
-| `--untagged` |  |  |  |
-| `--list-tags` |  |  |  |
-| `--apply` |  |  |  |
-| `--no-backup` |  |  |  |
+| `--scope` | `<file.pas\|dir>` | file or folder the entry applies to; default: the whole project. |  |
+| `--project` | `<Tag>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--rename` | `<Tag>` | rename a tag or column, written Old=New. |  |
+| `--untagged` |  | only symbols that carry no tag. |  |
+| `--list-tags` |  | list the tags found. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
 
 Described in [doc-forget](../../docs/wiki/Features.md).
 
@@ -770,15 +790,24 @@ drag-lint document --describe-in-remarks <bundle> --qname <Foo.TBar.Baz> [--appl
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--qname` | `<Foo.TBar.Baz>` |  |  |
-| `--describe-in-remarks` | `bundle` |  |  |
-| `--apply` |  |  |  |
-| `--no-backup` |  |  |  |
-| `--db` | `PATH` |  |  |
-| `--json` |  |  |  |
-| `--migrate-pure` |  |  |  |
-| `--only-stale` |  |  |  |
-| `--library-db` | `<file>` |  |  |
+| `--qname` | `<Foo.TBar.Baz>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--describe-in-remarks` | `bundle` | copy the AI description of this bundle into the symbol's documentation. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--strip` |  | remove the generated documentation instead of writing it. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--migrate-pure` |  | also move documentation of pure forwarding routines to their target. |  |
+| `--only-stale` |  | only symbols whose documentation is older than the code. |  |
+| `--reindex` |  | refresh the index before the command runs. |  |
+| `--stubs` |  | also write documentation stubs for symbols that have none. |  |
+| `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--unit` | `<file.pas>` | unit the command is limited to, by name (without .pas) or by file name. |  |
+| `--include-accessors` |  | also document the property getter and setter routines. |  |
+| `--document-third-party` |  | also document units that live outside the project folder. |  |
+| `--project` | `<p.dpr\|.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--profile` | `<name>` | named rule profile (a set of enabled rules and severities) from the rules directory. |  |
+| `--library-db` | `<file>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 
 Described in:
 
@@ -798,14 +827,17 @@ drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--stubs` |  |  |  |
-| `--apply` |  |  |  |
-| `--json` |  |  |  |
-| `--no-backup` |  |  |  |
-| `--include-accessors` |  |  |  |
-| `--only-stale` |  |  |  |
-| `--migrate-pure` |  |  |  |
-| `--db` | `PATH` |  |  |
+| `--stubs` |  | also write documentation stubs for symbols that have none. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--include-accessors` |  | also document the property getter and setter routines. |  |
+| `--only-stale` |  | only symbols whose documentation is older than the code. |  |
+| `--migrate-pure` |  | also move documentation of pure forwarding routines to their target. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--document-third-party` |  | also document units that live outside the project folder. |  |
+| `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--profile` | `<name>` | named rule profile (a set of enabled rules and severities) from the rules directory. |  |
 
 Described in [document-all](../../docs/wiki/document-all.md).
 
@@ -819,7 +851,7 @@ drag-lint dump-call-edges --db PATH (diagnostic: resolved call edges: ref_id|tar
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `PATH` |  |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in [dump-call-edges](../../docs/wiki/dump-call-edges.md).
 
@@ -833,7 +865,7 @@ drag-lint dump-refs <file> --db PATH (diagnostic: refs + enclosing_symbol_id att
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `PATH` |  |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in [dump-refs](../../docs/wiki/dump-refs.md).
 
@@ -847,10 +879,10 @@ drag-lint exception-facts (--target <routine> | --name <Type>) --db <db> [--json
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--target` | `<routine>` |  |  |
-| `--name` | `<Type>` |  |  |
-| `--db` | `<db>` |  |  |
-| `--json` |  |  |  |
+| `--target` | `<routine>` | the symbol, type or unit the command asks about. |  |
+| `--name` | `<Type>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [exception-facts](../../docs/wiki/exception-facts.md).
 
@@ -864,10 +896,11 @@ drag-lint exceptions-sync [--profile <name>] [--db <file.sqlite>] [--config <lin
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--config` | `<lint.json>` |  |  |
-| `--apply` |  |  |  |
-| `--json` |  |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--config` | `<lint.json>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--profile` | `<name>` | named rule profile (a set of enabled rules and severities) from the rules directory. |  |
 
 Described in [exceptions-sync](../../docs/wiki/Features.md).
 
@@ -881,9 +914,9 @@ drag-lint explain <rule-id> [--json|--format json] [--rules-dir <dir>]   (what o
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--json` |  |  |  |
-| `--rules-dir` | `<dir>` |  |  |
-| `--format` |  |  |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--rules-dir` | `<dir>` | folder holding the rule definition files; default: rules\ next to the exe. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in:
 
@@ -900,13 +933,13 @@ drag-lint explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<project.sqlite>` |  |  |
-| `--project` | `<x.dproj>` |  |  |
-| `--output` | `<file.html>` |  |  |
-| `--findings` | `<lint.json>` |  |  |
-| `--changes-since` | `<rev\|YYYY-MM-DD>` |  |  |
-| `--json` |  |  |  |
-| `--no-source-links` |  |  |  |
+| `--db` | `<project.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--project` | `<x.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--output` | `<file.html>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--findings` | `<lint.json>` | the lint findings file (JSON) shown in the explorer. |  |
+| `--changes-since` | `<rev\|YYYY-MM-DD>` | only what changed since this revision or date. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--no-source-links` |  | leave the links to the source out. |  |
 | `--wiki` | `<dir>` |  |  |
 
 Described in [Project Explorer](../../docs/wiki/explorer.md).
@@ -922,11 +955,11 @@ drag-lint export obsidian --db <file.sqlite> --output-dir <dir> [--open]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--format` |  |  |  |
-| `--output` | `<file>` |  |  |
-| `--output-dir` | `<dir>` |  |  |
-| `--open` |  |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--output-dir` | `<dir>` | folder the result files are written to. |  |
+| `--open` |  | open the result in the default application when done. |  |
 
 Described in:
 
@@ -943,24 +976,26 @@ drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --proje
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--preview-json` |  |  |  |
-| `--class` | `<name>[,<name>...]` |  |  |
-| `--members` | `<a,b>` |  |  |
-| `--name` | `<IFoo>` |  |  |
-| `--own-unit` | `<UnitName>` |  |  |
+| `--preview-json` |  | print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written. |  |
+| `--class` | `<name>[,<name>...]` | class name (or a comma list) the command works on. |  |
+| `--members` | `<a,b>` | comma list of members the refactoring moves. |  |
+| `--name` | `<IFoo>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--own-unit` | `<UnitName>` | unit the extracted interface is written to. |  |
 | `--reparent-interfaced[=norefcount]` |  |  |  |
-| `--retype-consumer` | `<Routine>.<param>` |  |  |
-| `--plan` |  |  |  |
-| `--apply` |  |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--db` | `<db>` |  |  |
-| `--no-backup` |  |  |  |
-| `--platform` | `<p>` |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--no-compile` |  |  |  |
-| `--library-db` | `<db>` |  |  |
-| `--format` | `json` |  |  |
+| `--retype-consumer` | `<Routine>.<param>` | retype this Routine.param to the extracted interface. |  |
+| `--plan` |  | print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--no-compile` |  | do not run the compiler at all; the edit is written unchecked. |  |
+| `--library-db` | `<db>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
+| `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--reparent-interfaced` |  | make the extracted interface the parent of the class. |  |
 
 Described in [Extract an interface from the members used (scratch + compile gate)](../../docs/wiki/extract-interface.md).
 
@@ -974,19 +1009,19 @@ drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--preview-json` |  |  |  |
-| `--in` | `<F>` |  |  |
-| `--from-line` | `<L1>` |  |  |
-| `--to-line` | `<L2>` |  |  |
-| `--name` | `<N>` |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--platform` | `<p>` |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--json` |  |  |  |
-| `--apply` |  |  |  |
-| `--no-backup` |  |  |  |
-| `--no-compile-gate` |  |  |  |
+| `--preview-json` |  | print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written. |  |
+| `--in` | `<F>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--from-line` | `<L1>` | first line (1-based) of the range to extract. |  |
+| `--to-line` | `<L2>` | last line (1-based) of the range to extract. |  |
+| `--name` | `<N>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--no-compile-gate` |  | skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build. |  |
 
 Described in:
 
@@ -1003,22 +1038,22 @@ drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--class` | `<unit.TFoo>` |  |  |
-| `--name` | `<TBase>` |  |  |
-| `--members` | `<a,b,c>` |  |  |
-| `--plan` |  |  |  |
-| `--preview-json` |  |  |  |
-| `--apply` |  |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--db` | `<db>` |  |  |
-| `--base-unit` | `<Unit>` |  |  |
-| `--no-backup` |  |  |  |
-| `--no-compile-gate` |  |  |  |
-| `--platform` | `<p>` |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--json` |  |  |  |
-| `--format` | `json` |  |  |
+| `--class` | `<unit.TFoo>` | class name (or a comma list) the command works on. |  |
+| `--name` | `<TBase>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--members` | `<a,b,c>` | comma list of members the refactoring moves. |  |
+| `--plan` |  | print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written. |  |
+| `--preview-json` |  | print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--base-unit` | `<Unit>` | unit that receives the extracted base class. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--no-compile-gate` |  | skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build. |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [extract-superclass](../../docs/wiki/extract-superclass.md).
 
@@ -1032,8 +1067,8 @@ drag-lint fb-snapshot --connection "Database=...;User=...;Password=...;DriverID=
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--connection` |  |  |  |
-| `--db` | `<sql.sqlite>` |  |  |
+| `--connection` |  | FireDAC connection string of the Firebird database, e.g. "Database=host:/path.fdb;User_Name=SYSDBA;Password=...;DriverID=FB". |  |
+| `--db` | `<sql.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in [fb-snapshot](../../docs/wiki/fb-snapshot.md).
 
@@ -1047,12 +1082,12 @@ drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] --db PAT
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--qname` | `<Foo.Bar>` |  |  |
+| `--qname` | `<Foo.Bar>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
 | `--name` | `<bare>` | the bare routine name (the find-callers spelling); every routine of that name is a target |  |
-| `--calls-only` |  |  |  |
-| `--db` | `PATH` |  |  |
+| `--calls-only` |  | follow call edges only; ignore the type and uses edges. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--library-db` | `LIBRARY` | the library index to bind library-bound callees against at read time (a second --db does the same) |  |
-| `--json` |  |  |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [find-callees](../../docs/wiki/find-callees.md).
 
@@ -1066,9 +1101,9 @@ drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db P
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--kind` |  |  |  |
-| `--include-private` |  |  |  |
-| `--db` | `PATH` |  |  |
+| `--kind` |  | limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...). |  |
+| `--include-private` |  | also private symbols. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in:
 
@@ -1085,16 +1120,18 @@ drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --d
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--name` | `<Symbol>` |  |  |
-| `--in` | `<file>` |  |  |
-| `--json` |  |  |  |
-| `--apply` |  |  |  |
-| `--no-backup` |  |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--no-compile-gate` |  |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--db` | `<db>` |  |  |
+| `--name` | `<Symbol>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--in` | `<file>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--no-compile-gate` |  | skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--quiet` |  | print nothing but errors. |  |
+| `--place` | `library,project,repository` | where a new unit may live: library, project or repository; default: all three are searched. |  |
 
 Described in [find-unit](../../docs/wiki/find-unit.md).
 
@@ -1108,9 +1145,9 @@ drag-lint format <file> [--yadf-path PATH] [--dry-run] [--diff] (rewrites the fi
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--yadf-path` | `PATH` |  |  |
-| `--dry-run` |  |  |  |
-| `--diff` |  |  |  |
+| `--yadf-path` | `PATH` | path of the YADF formatter used for the formatting. |  |
+| `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
+| `--diff` |  | print a diff of the changes instead of writing them. |  |
 
 Described in:
 
@@ -1127,11 +1164,11 @@ drag-lint forms-csv --project <X.dproj> --db <file.sqlite> [--output <f.csv>] [-
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--project` | `<X.dproj>` |  |  |
-| `--db` | `<file.sqlite>` |  |  |
-| `--output` | `<f.csv>` |  |  |
-| `--root` | `<TfrmMAIN>` |  |  |
-| `--unproved` | `<f.csv>` |  |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--output` | `<f.csv>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--root` | `<TfrmMAIN>` | folder scanned for the project files; default: the current folder. |  |
+| `--unproved` | `<f.csv>` | CSV file listing the forms or findings that stayed unproved. |  |
 
 Described in [Forms for testers (CSV)](../../docs/wiki/Generate-Test-Helper-CSV.md).
 
@@ -1145,8 +1182,8 @@ drag-lint gain [--since yyyy-mm-dd] [--json]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--since` | `yyyy-mm-dd` |  |  |
-| `--json` |  |  |  |
+| `--since` | `yyyy-mm-dd` | only entries from this date (yyyy-mm-dd) on. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [Gain (counted savings)](../../docs/wiki/Gain-usage-log.md).
 
@@ -1160,9 +1197,9 @@ drag-lint generate-docs --qname <Foo.TBar.Baz> [--format xmldoc|pasdoc] [--db PA
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--qname` | `<Foo.TBar.Baz>` |  |  |
-| `--format` |  |  |  |
-| `--db` | `PATH` |  |  |
+| `--qname` | `<Foo.TBar.Baz>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in [Doc Comment Stub (symbol)](../../docs/wiki/Doc-Comment-Stub-symbol.md).
 
@@ -1176,9 +1213,9 @@ drag-lint generate-test --qname <Foo.TBar.Baz> [--framework dunitx|dunit] [--db 
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--qname` | `<Foo.TBar.Baz>` |  |  |
-| `--framework` |  |  |  |
-| `--db` | `PATH` |  |  |
+| `--qname` | `<Foo.TBar.Baz>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--framework` |  | test framework of the generated tests: dunitx or dunit. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in [Unit Test Stub (symbol)](../../docs/wiki/Unit-Test-Stub-symbol.md).
 
@@ -1192,12 +1229,12 @@ drag-lint ghost-check <dproj> ( --unit <real.pas> --buffer <buf> | --overlays <m
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--unit` | `<real.pas>` |  |  |
-| `--buffer` | `<buf>` |  |  |
-| `--overlays` | `<manifest>` |  |  |
-| `--platform` |  |  |  |
-| `--in-place` |  |  |  |
-| `--format` |  |  |  |
+| `--unit` | `<real.pas>` | unit the command is limited to, by name (without .pas) or by file name. |  |
+| `--buffer` | `<buf>` | file holding the current (unsaved) editor text; the on-disk file is used for everything else. |  |
+| `--overlays` | `<manifest>` | manifest of the overlay files. |  |
+| `--platform` |  | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--in-place` |  | rewrite the file in place. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [ghost-check](../../docs/wiki/ghost-check.md).
 
@@ -1221,10 +1258,10 @@ drag-lint glyph-vacuum --root DIR [--root DIR ...] --output DIR [--append] [--db
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--root` | `DIR` |  |  |
-| `--output` | `DIR` |  |  |
-| `--append` |  |  |  |
-| `--db` | `PATH` |  |  |
+| `--root` | `DIR` | folder scanned for the project files; default: the current folder. |  |
+| `--output` | `DIR` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--append` |  | append to the file instead of replacing it. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in [glyph-vacuum](../../docs/wiki/glyph-vacuum.md).
 
@@ -1238,10 +1275,10 @@ drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graph
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--format` |  |  |  |
-| `--name` | `<root-substr>` |  |  |
-| `--output` | `<file>` |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--name` | `<root-substr>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 | `--level` | `unit\|symbol` |  |  |
 | `--root` | `<dir>` |  |  |
 | `--members` |  |  |  |
@@ -1255,6 +1292,7 @@ drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graph
 | `--rationale` | `on\|none` |  |  |
 | `--rationale-max` | `<n>` |  |  |
 | `--no-rationale-mask` |  |  |  |
+| `--render` | `<folder>` | folder the rendered graph (SVG and the dot source) is written to; needs Graphviz. |  |
 
 Described in [Export Graph (DOT)](../../docs/wiki/Export-Graph-DOT.md).
 
@@ -1268,13 +1306,13 @@ drag-lint happens-before (--a <event> --b <event> | --preset <name>) --db <db> [
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--a` | `<event>` |  |  |
-| `--b` | `<event>` |  |  |
-| `--preset` | `<name>` |  |  |
-| `--db` | `<db>` |  |  |
-| `--json` |  |  |  |
-| `--max-routines` | `N` |  |  |
-| `--max-seconds` | `S` |  |  |
+| `--a` | `<event>` | the first event of the ordering question. |  |
+| `--b` | `<event>` | the second event of the ordering question. |  |
+| `--preset` | `<name>` | named preset of the question. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--max-routines` | `N` | analyse no more than N routines. |  |
+| `--max-seconds` | `S` | stop the analysis after S seconds and report what was found so far. |  |
 
 Described in [happens-before](../../docs/wiki/happens-before.md).
 
@@ -1288,8 +1326,8 @@ drag-lint helpers-of <T> [--json] --db <db> - list record/class helper edges tar
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--json` |  |  |  |
-| `--db` | `<db>` |  |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in [helpers-of](../../docs/wiki/helpers-of.md).
 
@@ -1303,10 +1341,11 @@ drag-lint hover --qname <Foo.Bar> --project <X.dproj> --format md|json   (indexe
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--qname` | `<Foo.Bar>` |  |  |
-| `--line` | `N` |  |  |
-| `--db` | `<file.sqlite>` |  |  |
-| `--format` |  |  |  |
+| `--qname` | `<Foo.Bar>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--line` | `N` | line number (1-based) of the position the command works on. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 
 Described in:
 
@@ -1323,12 +1362,12 @@ drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--seconds` | `N` |  |  |
-| `--owner` | `NAME` |  |  |
-| `--resume` |  |  |  |
-| `--all` |  |  |  |
-| `--status` |  |  |  |
-| `--json` |  |  |  |
+| `--seconds` | `N` | how long, in seconds, the setting holds. |  |
+| `--owner` | `NAME` | name the suspension is held for. |  |
+| `--resume` |  | resume the earlier suspension of the IDE plugin's index runs. |  |
+| `--all` |  | process every project or section of the manifest instead of one. |  |
+| `--status` |  | print the current state and exit. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [ide-release](../../docs/wiki/ide-release.md).
 
@@ -1342,14 +1381,14 @@ drag-lint impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platf
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--dl-only` |  |  |  |
-| `--qname` | `<Foo.Bar>` |  |  |
-| `--db` | `<file.sqlite>` |  |  |
-| `--depth` | `N` |  |  |
+| `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
+| `--qname` | `<Foo.Bar>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
 | `--format` |  |  |  |
 | `--all-projects` |  |  |  |
-| `--platform` | `win32\|win64` |  |  |
-| `--config` | `<manifest>` |  |  |
+| `--platform` | `win32\|win64` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--config` | `<manifest>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
 
 Described in [Impact / Blast Radius (symbol)](../../docs/wiki/Impact-Blast-Radius-symbol.md).
 
@@ -1363,15 +1402,16 @@ drag-lint implementors --target <IFoo|IFoo.Bar|TFoo|TFoo.Bar> --db <file.sqlite>
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--target` | `<IFoo\|IFoo.Bar\|TFoo\|TFoo.Bar>` |  |  |
-| `--db` | `<file.sqlite>` |  |  |
-| `--library-db` | `<lib.sqlite>` |  |  |
-| `--uses` |  |  |  |
-| `--max-sites` | `N` |  |  |
-| `--include-library` |  |  |  |
-| `--format` |  |  |  |
-| `--json` |  |  |  |
-| `--output` | `<file>` |  |  |
+| `--target` | `<IFoo\|IFoo.Bar\|TFoo\|TFoo.Bar>` | the symbol, type or unit the command asks about. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--library-db` | `<lib.sqlite>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
+| `--uses` |  | follow uses-clause edges as well. |  |
+| `--max-sites` | `N` | look at no more than N call sites per symbol. |  |
+| `--include-library` |  | also look in the library index. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--render` | `<folder>` | folder the rendered graph (SVG and the dot source) is written to; needs Graphviz. |  |
 
 Described in [Interface Implementors Report](../../docs/wiki/interface-implementors.md).
 
@@ -1385,7 +1425,7 @@ drag-lint import-log <logfile> --db <file.sqlite> (parse dcc/msbuild log)
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in [Import Build Log](../../docs/wiki/Import-Build-Log.md).
 
@@ -1399,9 +1439,9 @@ drag-lint import-tests --in <results.xml> [--in <results.xml> ...] --db <db> [--
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--in` | `<results.xml>` |  |  |
-| `--db` | `<db>` |  |  |
-| `--json` |  |  |  |
+| `--in` | `<results.xml>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [test-results](../../docs/wiki/test-results.md).
 
@@ -1415,9 +1455,9 @@ drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--watch` |  |  |  |
-| `--interval` | `N` |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--watch` |  | keep running and re-index when a source file changes, until stopped. |  |
+| `--interval` | `N` | seconds between two scans while --watch runs; default: the verb's own. |  |
 | `--library-db` | `<lib.sqlite>` | consult another index for calls THIS one cannot resolve (value receivers typed by name bind too; the manifest key libraryResolve opts a section in). |  |
 | `--wait-library` | `<min>` | when the platform library of a libraryResolve section is NOT READY, probe every 30 s up to `min` minutes, then continue (marked pending). |  |
 | `--require-library` |  | a not-ready platform library is ERROR, exit 2, instead of continuing against the project only. |  |
@@ -1429,24 +1469,30 @@ drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-
 | `--shallow` |  |  |  |
 | `--exclude-under` |  |  |  |
 | `--include-only` |  |  |  |
-| `--target-compiler` | `<ver\|auto>` |  |  |
+| `--jobs` | `<n>` | number of parallel jobs. |  |
+| `--no-preprocess` |  | parse the file as written, without evaluating {$IFDEF} / {$IF} branches. |  |
+| `--scan-libraries-win` |  | scan the Win32 and Win64 library and browsing paths of the install. |  |
+| `--scan-libraries-all` |  | scan all library and browsing paths of every installed platform. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--resolve-only` |  | run only the resolve pass over the files already parsed; no parsing. |  |
+| `--target-compiler` | `<ver\|auto>` | Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches. |  |
 | `--exclude` |  |  |  |
-| `--project` | `<file.dproj>` |  |  |
-| `--build-config` | `<Release\|Debug\|name>` |  |  |
-| `--workers` | `N` |  |  |
-| `--all` |  |  |  |
+| `--project` | `<file.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--build-config` | `<Release\|Debug\|name>` | build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one. |  |
+| `--workers` | `N` | number of parallel parse workers; default: from the CPU count. |  |
+| `--all` |  | process every project or section of the manifest instead of one. |  |
 | `--fresh` |  |  |  |
-| `--only` | `<Library>` |  |  |
-| `--platform` | `<p>` |  |  |
-| `--sequential` |  |  |  |
-| `--no-keep` |  |  |  |
-| `--progress-sec` | `<n>` |  |  |
-| `--rebuild` |  |  |  |
-| `--config` | `<path>` |  |  |
-| `--dry-run` |  |  |  |
+| `--only` | `<Library>` | run only the named sections (comma list of project or manifest section names). |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--sequential` |  | build the libraries one after the other instead of in parallel. |  |
+| `--no-keep` |  | delete the previous database after a successful swap. |  |
+| `--progress-sec` | `<n>` | seconds between two progress lines. |  |
+| `--rebuild` |  | discard the index content and rebuild it from scratch instead of updating it incrementally. |  |
+| `--config` | `<path>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
+| `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
 | `--fresh-into` | `<file>` |  |  |
-| `--recompile` |  |  |  |
-| `--rule-cache-warm` | `background\|wait\|off` |  |  |
+| `--recompile` |  | run the project compile after indexing to refresh the compiler-fact tables. |  |
+| `--rule-cache-warm` | `background\|wait\|off` | how the lint rule cache is warmed after a project index: wait (default), background (detached) or off. |  |
 
 Described in:
 
@@ -1478,8 +1524,8 @@ drag-lint info [--json] [--db <file.sqlite>]... (engine self-info: product/extra
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--json` |  |  |  |
-| `--db` | `<file.sqlite>` |  |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in:
 
@@ -1497,10 +1543,10 @@ drag-lint init --project <file.dproj> [--dry-run] [--home-dir <dir>] [--appdata-
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--project` | `<file.dproj>` |  |  |
-| `--dry-run` |  |  |  |
-| `--home-dir` |  |  |  |
-| `--appdata-dir` |  |  |  |
+| `--project` | `<file.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
+| `--home-dir` |  | the user home folder holding the drag-lint files. |  |
+| `--appdata-dir` |  | the application data folder used for state files. |  |
 
 Described in [init: one command from a project to a wired AI client](../../docs/wiki/init-verb.md).
 
@@ -1514,22 +1560,23 @@ drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--preview-json` |  |  |  |
-| `--unit` | `<name>` |  |  |
-| `--all` |  |  |  |
-| `--name` | `<routine>` |  |  |
-| `--defer` |  |  |  |
-| `--plan` |  |  |  |
-| `--apply` |  |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--db` | `<db>` |  |  |
-| `--no-backup` |  |  |  |
-| `--platform` | `<p>` |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--no-compile` |  |  |  |
-| `--library-db` | `<db>` |  |  |
-| `--format` | `json` |  |  |
+| `--preview-json` |  | print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written. |  |
+| `--unit` | `<name>` | unit the command is limited to, by name (without .pas) or by file name. |  |
+| `--all` |  | process every project or section of the manifest instead of one. |  |
+| `--name` | `<routine>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--defer` |  | create the instance on first use. |  |
+| `--plan` |  | print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--no-compile` |  | do not run the compiler at all; the edit is written unchecked. |  |
+| `--library-db` | `<db>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
+| `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [Prepare heavy initialization for lazy loading (first phase)](../../docs/wiki/lazy-init.md).
 
@@ -1543,9 +1590,9 @@ drag-lint library-drift [--platform <p>] [--config <path>] [--json] - registry l
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--platform` | `<p>` |  |  |
-| `--config` | `<path>` |  |  |
-| `--json` |  |  |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--config` | `<path>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [Library Drift Check](../../docs/wiki/Library-Drift-Check.md).
 
@@ -1559,7 +1606,7 @@ drag-lint link-orm --db <projDb.sqlite> --db <sqlDb.sqlite>
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<projDb.sqlite>` |  |  |
+| `--db` | `<projDb.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in [link-orm](../../docs/wiki/link-orm.md).
 
@@ -1573,48 +1620,50 @@ drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule 
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--profile` | `<name>` |  |  |
-| `--target-compiler` | `<ver\|auto>` |  |  |
-| `--rule` | `<id>` |  |  |
-| `--disable` |  |  |  |
-| `--rules-dir` | `<dir>` |  |  |
-| `--json` |  |  |  |
-| `--labels` |  |  |  |
-| `--no-preprocess` |  |  |  |
-| `--library-db` | `<lib.sqlite>` |  |  |
-| `--build-config` | `<name>` |  |  |
-| `--no-budget` |  |  |  |
-| `--db` | `<index.sqlite>` |  |  |
+| `--profile` | `<name>` | named rule profile (a set of enabled rules and severities) from the rules directory. |  |
+| `--target-compiler` | `<ver\|auto>` | Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches. |  |
+| `--rule` | `<id>` | rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules. |  |
+| `--disable` |  | comma list of rule ids switched off for this run. |  |
+| `--rules-dir` | `<dir>` | folder holding the rule definition files; default: rules\ next to the exe. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--labels` |  | print the finding's rule label (the short text) in front of each message. |  |
+| `--no-preprocess` |  | parse the file as written, without evaluating {$IFDEF} / {$IF} branches. |  |
+| `--library-db` | `<lib.sqlite>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
+| `--build-config` | `<name>` | build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one. |  |
+| `--no-budget` |  | no time or size budget: the run takes as long as it needs. |  |
+| `--db` | `<index.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--output` | `<file>` |  |  |
 | `--project-rules` |  |  |  |
 | `--stand-in-for` | `<realpath>` |  |  |
-| `--dl-only` |  |  |  |
-| `--in` | `<f.pas>` |  |  |
-| `--fix` |  |  |  |
-| `--apply` |  |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--compile-gate` |  |  |  |
-| `--no-compile-gate` |  |  |  |
-| `--fix-line` | `<L>` |  |  |
-| `--fix-rule` | `<id>` |  |  |
-| `--no-backup` |  |  |  |
-| `--platform` | `<p>` |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--no-compile` |  |  |  |
-| `--col` | `<c>` |  |  |
-| `--name` | `<ident>` |  |  |
-| `--preview-json` |  |  |  |
-| `--config` | `<file>` |  |  |
-| `--repo` | `<file.dlrepo>` |  |  |
-| `--verify-edits` |  |  |  |
-| `--verify-strict` |  |  |  |
-| `--delphi-lsp-config` | `<file>` |  |  |
-| `--max-dependants` | `<n>` |  |  |
-| `--timeout-ms` | `<n>` |  |  |
-| `--delphi-lsp` | `<exe>` |  |  |
-| `--delphi-lsp-bits` | `32\|64` |  |  |
-| `--trace` | `<file>` |  |  |
+| `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
+| `--in` | `<f.pas>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--fix` |  | apply the fixes the rule can compute itself (a mechanical, safe rewrite); findings without a fix are only reported. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--compile-gate` |  | run the compile gate after the edit even where the verb skips it by default. |  |
+| `--no-compile-gate` |  | skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build. |  |
+| `--fix-line` | `<L>` | line number of the finding to fix or allow (with --fix-rule). |  |
+| `--fix-rule` | `<id>` | the id of the rule whose finding is fixed or allowed (with --fix-line). |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--no-compile` |  | do not run the compiler at all; the edit is written unchecked. |  |
+| `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--col` | `<c>` | column number (1-based) of the position the command works on. |  |
+| `--name` | `<ident>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--preview-json` |  | print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written. |  |
+| `--enable` | `<rule>` | comma list of rule ids switched on for this run (also rules that are off by default). |  |
+| `--config` | `<file>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
+| `--repo` | `<file.dlrepo>` | the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes. |  |
+| `--verify-edits` |  | compile-check each edit and roll back one that breaks the build. |  |
+| `--verify-strict` |  | treat any compiler warning of the edited unit as a failure of the edit. |  |
+| `--delphi-lsp-config` | `<file>` | a .delphilsp.json file passed to DelphiLSP instead of the one found next to the project. |  |
+| `--max-dependants` | `<n>` | refuse the edit when more than this many units depend on the symbol; default: the verb's own. |  |
+| `--timeout-ms` | `<n>` | milliseconds the command waits for DelphiLSP before it gives up on that question; default: the verb's own. |  |
+| `--delphi-lsp` | `<exe>` | full path of the DelphiLSP.exe to use; default: found in the RAD Studio bin folder. |  |
+| `--delphi-lsp-bits` | `32\|64` | use the 32 or 64 bit DelphiLSP of the install; default: the bitness of drag-lint itself. |  |
+| `--trace` | `<file>` | write a detailed trace of the run to this file, for a bug report. |  |
 
 Described in:
 
@@ -1714,31 +1763,31 @@ drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--profile` | `<name>` |  |  |
-| `--target-compiler` | `<ver\|auto>` |  |  |
-| `--db` | `<file.sqlite>` |  |  |
-| `--project` | `<.dproj>` |  |  |
-| `--build-config` | `<name>` |  |  |
-| `--rule` | `<id>` |  |  |
-| `--disable` |  |  |  |
+| `--profile` | `<name>` | named rule profile (a set of enabled rules and severities) from the rules directory. |  |
+| `--target-compiler` | `<ver\|auto>` | Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--project` | `<.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--build-config` | `<name>` | build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one. |  |
+| `--rule` | `<id>` | rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules. |  |
+| `--disable` |  | comma list of rule ids switched off for this run. |  |
 | `--output` | `<report.txt>` |  |  |
-| `--json` |  |  |  |
-| `--labels` |  |  |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--labels` |  | print the finding's rule label (the short text) in front of each message. |  |
 | `--quiet` |  | suppress per-file progress lines written to stderr |  |
-| `--lint-third-party` |  |  |  |
-| `--no-preprocess` |  |  |  |
+| `--lint-third-party` |  | also lint units outside the project folder (library sources). |  |
+| `--no-preprocess` |  | parse the file as written, without evaluating {$IFDEF} / {$IF} branches. |  |
 | `--shared-db` | `<db>` |  |  |
-| `--library-db` |  |  |  |
-| `--no-budget` |  |  |  |
-| `--changed-since` | `<rev>` |  |  |
-| `--counterpart-db` | `<db>` |  |  |
-| `--fix` |  |  |  |
+| `--library-db` |  | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
+| `--no-budget` |  | no time or size budget: the run takes as long as it needs. |  |
+| `--changed-since` | `<rev>` | only files changed since this revision (hg or git rev) are analysed. |  |
+| `--counterpart-db` | `<db>` | the index of the counterpart (tests or main code) used to judge whether a symbol is really unused. |  |
+| `--fix` |  | apply the fixes the rule can compute itself (a mechanical, safe rewrite); findings without a fix are only reported. |  |
 | `--fix-naming` |  |  |  |
-| `--apply` |  |  |  |
-| `--fix-rule` | `<id>` |  |  |
-| `--dl-only` |  |  |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--fix-rule` | `<id>` | the id of the rule whose finding is fixed or allowed (with --fix-line). |  |
+| `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
-| `--repo` | `<file.dlrepo>` |  |  |
+| `--repo` | `<file.dlrepo>` | the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes. |  |
 
 Described in:
 
@@ -1835,10 +1884,13 @@ drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--pr
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--rule` |  |  |  |
-| `--layers` | `<f.json>` |  |  |
-| `--json` |  |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--rule` |  | rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules. |  |
+| `--layers` | `<f.json>` | JSON file describing the architecture layers. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--output` | `<f>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--profile` | `<name>` | named rule profile (a set of enabled rules and severities) from the rules directory. |  |
+| `--library-db` | `<lib.sqlite>\|none` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 
 Described in [lint-project](../../docs/wiki/lint-project.md).
 
@@ -1852,10 +1904,10 @@ drag-lint lint-tree --unit <B.pas> --db <file.sqlite> [--buffer <buf>] [--projec
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--unit` | `<B.pas>` |  |  |
-| `--db` | `<file.sqlite>` |  |  |
-| `--buffer` | `<buf>` |  |  |
-| `--project` | `<.dproj>` |  |  |
+| `--unit` | `<B.pas>` | unit the command is limited to, by name (without .pas) or by file name. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--buffer` | `<buf>` | file holding the current (unsaved) editor text; the on-disk file is used for everything else. |  |
+| `--project` | `<.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--baseline` | `<f.json>` |  |  |
 | `--write-baseline` | `<f.json>` |  |  |
 | `--platform` |  |  |  |
@@ -1875,10 +1927,10 @@ drag-lint lsp --db <file.sqlite> [--no-exception-facts]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--no-exception-facts` |  |  |  |
-| `--stdio` |  |  |  |
-| `--clientProcessId` |  |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--no-exception-facts` |  | skip the exception facts. |  |
+| `--stdio` |  | talk the language server protocol on stdin and stdout. |  |
+| `--clientProcessId` |  | process id of the editor; the server stops when it exits. |  |
 | `--proxy` |  |  |  |
 | `--delphi-lsp` | `<path>` |  |  |
 | `--trace` | `<file>` |  |  |
@@ -1891,9 +1943,11 @@ drag-lint lsp --db <file.sqlite> [--no-exception-facts]
 | `--merge-budget-ms` | `<n>` |  |  |
 | `--full-rules` |  |  |  |
 | `--delphi-lsp-bits` | `32\|64` |  |  |
-| `--no-preprocess` |  |  |  |
-| `--typefacts-on-save` |  |  |  |
-| `--typefacts-budget-ms` | `<n>` |  |  |
+| `--target-compiler` | `<ver\|auto>` | Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches. |  |
+| `--parent-pid` | `<n>` | process id of the parent; the server stops when it exits. |  |
+| `--no-preprocess` |  | parse the file as written, without evaluating {$IFDEF} / {$IF} branches. |  |
+| `--typefacts-on-save` |  | compute type facts when a file is saved. |  |
+| `--typefacts-budget-ms` | `<n>` | milliseconds a single type-facts query may take. |  |
 
 Described in:
 
@@ -1914,9 +1968,10 @@ drag-lint manifest migrate [--apply] [--dry-run] [--json] (one-time, installed l
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--manifest` | `path` |  |  |
-| `--json` |  |  |  |
-| `--apply` |  |  |  |
+| `--manifest` | `path` | the manifest file. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
 
 Described in:
 
@@ -1933,9 +1988,9 @@ drag-lint map-report --map <file.map> [--top N] [--json]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--map` | `<file.map>` |  |  |
-| `--top` | `N` |  |  |
-| `--json` |  |  |  |
+| `--map` | `<file.map>` | enum mapping rule, one or more T.COLUMN=TEnum[:CODE=BYTE,...] items separated by semicolons. |  |
+| `--top` | `N` | show only the N highest entries. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [map-report](../../docs/wiki/map-report.md).
 
@@ -1949,17 +2004,17 @@ drag-lint mcp-config (--claude-code | --vscode | --cursor | --all) [--remove] [-
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--claude-code` |  |  |  |
-| `--vscode` |  |  |  |
-| `--cursor` |  |  |  |
-| `--all` |  |  |  |
-| `--remove` |  |  |  |
-| `--dry-run` |  |  |  |
-| `--name` | `<n>` |  |  |
-| `--db` | `<index>` |  |  |
-| `--engine` | `<exe>` |  |  |
-| `--config-path` | `<file>` |  |  |
-| `--json` |  |  |  |
+| `--claude-code` |  | write the configuration for Claude Code. |  |
+| `--vscode` |  | write the configuration for VS Code. |  |
+| `--cursor` |  | write the configuration for Cursor. |  |
+| `--all` |  | process every project or section of the manifest instead of one. |  |
+| `--remove` |  | remove the entry instead of adding it. |  |
+| `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
+| `--name` | `<n>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--db` | `<index>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--engine` | `<exe>` | the engine executable the configuration points at. |  |
+| `--config-path` | `<file>` | the configuration file to write. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--home-dir` |  |  |  |
 | `--appdata-dir` |  |  |  |
 
@@ -1975,12 +2030,13 @@ drag-lint menu-drift --project <X.dproj> --db <file.sqlite> --registry <features
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--project` | `<X.dproj>` |  |  |
-| `--db` | `<file.sqlite>` |  |  |
-| `--registry` | `<features dir>` |  |  |
-| `--with-dfm` |  |  |  |
-| `--format` | `text\|json` |  |  |
-| `--output` | `<f>` |  |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--registry` | `<features dir>` | the features folder holding the registry entries. |  |
+| `--with-dfm` |  | also read the .dfm files of the project. |  |
+| `--format` | `text\|json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--output` | `<f>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [Code-built menu tree and registry drift](../../docs/wiki/Menu-Tree.md).
 
@@ -1994,12 +2050,13 @@ drag-lint menu-tree --project <X.dproj> --db <file.sqlite> [--root <QName>] [--w
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--project` | `<X.dproj>` |  |  |
-| `--db` | `<file.sqlite>` |  |  |
-| `--root` | `<QName>` |  |  |
-| `--with-dfm` |  |  |  |
-| `--format` | `text\|json\|paths` |  |  |
-| `--output` | `<f>` |  |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--root` | `<QName>` | folder scanned for the project files; default: the current folder. |  |
+| `--with-dfm` |  | also read the .dfm files of the project. |  |
+| `--format` | `text\|json\|paths` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--output` | `<f>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [Code-built menu tree and registry drift](../../docs/wiki/Menu-Tree.md).
 
@@ -2013,15 +2070,15 @@ drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--level` | `routine,class,unit,folder\|all` |  |  |
-| `--in` | `<path prefix>` |  |  |
-| `--top` | `<n>` |  |  |
-| `--save` |  |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--level` | `routine,class,unit,folder\|all` | granularity of the grouping: routine, class, unit or folder (all = every level). |  |
+| `--in` | `<path prefix>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--top` | `<n>` | show only the N highest entries. |  |
+| `--save` |  | store the result as the baseline the next run is compared against. |  |
 | `--trend` |  |  |  |
 | `--halstead` |  |  |  |
-| `--duplication` |  |  |  |
-| `--json` |  |  |  |
+| `--duplication` |  | also report duplicated code. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in:
 
@@ -2040,8 +2097,8 @@ drag-lint migrate-dbs [--apply]   (also renames a legacy library-<Platform>.sqli
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--config` | `<drag-lint.json>` |  |  |
-| `--apply` |  |  |  |
+| `--config` | `<drag-lint.json>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
 
 Described in:
 
@@ -2058,9 +2115,9 @@ drag-lint migrate-reports <file-or-folder>... [--project <P.dproj>] [--dry-run] 
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--project` | `<P.dproj>` |  |  |
-| `--dry-run` |  |  |  |
-| `--json` |  |  |  |
+| `--project` | `<P.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [Migrate saved reports](../../docs/wiki/migrate-reports.md).
 
@@ -2074,24 +2131,24 @@ drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--name` | `<unit.Symbol>` |  |  |
-| `--to-unit` | `<Unit>` |  |  |
-| `--to-class` | `<Class>` |  |  |
-| `--via` | `<Field>` |  |  |
-| `--widen-visibility` |  |  |  |
-| `--plan` |  |  |  |
-| `--apply` |  |  |  |
-| `--preview-json` |  |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--db` | `<db>` |  |  |
-| `--json` |  |  |  |
-| `--format` | `json` |  |  |
-| `--no-backup` |  |  |  |
-| `--no-compile-gate` |  |  |  |
-| `--platform` | `<p>` |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--library-db` | `<L>\|none` |  |  |
+| `--name` | `<unit.Symbol>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--to-unit` | `<Unit>` | unit the member moves to. |  |
+| `--to-class` | `<Class>` | class the member moves to. |  |
+| `--via` | `<Field>` | the field through which the member is reached. |  |
+| `--widen-visibility` |  | widen the member's visibility when the move would otherwise hide it. |  |
+| `--plan` |  | print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--preview-json` |  | print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written. |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--no-compile-gate` |  | skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build. |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--library-db` | `<L>\|none` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 
 Described in [Move a routine, constant, type or class member](../../docs/wiki/move-member.md).
 
@@ -2105,22 +2162,23 @@ drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--preview-json` |  |  |  |
-| `--routine` | `<QName>` |  |  |
-| `--param` | `<name>` |  |  |
-| `--all` |  |  |  |
-| `--plan` |  |  |  |
-| `--apply` |  |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--db` | `<db>` |  |  |
-| `--no-backup` |  |  |  |
-| `--platform` | `<p>` |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--no-compile` |  |  |  |
-| `--library-db` | `<db>` |  |  |
-| `--show-bound` |  |  |  |
-| `--format` | `json` |  |  |
+| `--preview-json` |  | print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written. |  |
+| `--routine` | `<QName>` | the qualified routine the command works on. |  |
+| `--param` | `<name>` | the parameter the command works on. |  |
+| `--all` |  | process every project or section of the manifest instead of one. |  |
+| `--plan` |  | print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--no-compile` |  | do not run the compiler at all; the edit is written unchecked. |  |
+| `--library-db` | `<db>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
+| `--show-bound` |  | show the values the parameter is bound to. |  |
+| `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [Narrow parameter types (compile-gated)](../../docs/wiki/narrow-param.md).
 
@@ -2134,13 +2192,13 @@ drag-lint outline --in <path.pas> [--db <path>] [--format text|json] [--json] [-
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--in` | `<path.pas>` |  |  |
-| `--db` | `<path>` |  |  |
-| `--format` |  |  |  |
-| `--json` |  |  |  |
-| `--kind` | `<k[,k...]>` |  |  |
-| `--no-locals` |  |  |  |
-| `--limit` | `N` |  |  |
+| `--in` | `<path.pas>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--db` | `<path>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--kind` | `<k[,k...]>` | limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...). |  |
+| `--no-locals` |  | leave local symbols out. |  |
+| `--limit` | `N` | stop after N rows (default: the verb's own limit); a truncated list says so. |  |
 
 Described in [outline](../../docs/wiki/outline.md).
 
@@ -2154,9 +2212,11 @@ drag-lint pp-profile [--dproj PATH] [--platform win32|win64] [--config Release|D
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--dproj` | `PATH` |  |  |
-| `--platform` |  |  |  |
-| `--config` |  |  |  |
+| `--dproj` | `PATH` | the .dproj file of the project. |  |
+| `--platform` |  | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--config` |  | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--in` | `<file.pas>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
 
 Described in [pp-profile](../../docs/wiki/pp-profile.md).
 
@@ -2171,11 +2231,11 @@ drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comme
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--dl-only` |  |  |  |
-| `--project` | `<x.dproj>` |  |  |
-| `--db` | `<db>` |  |  |
-| `--base` | `<rev>` |  |  |
-| `--output` | `<comment file>` |  |  |
-| `--previous` | `<bundle.zip>` |  |  |
+| `--project` | `<x.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--base` | `<rev>` | the base revision the report compares against. |  |
+| `--output` | `<comment file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--previous` | `<bundle.zip>` | the previous report bundle to compare with. |  |
 | `--format` | `markdown\|github\|gitlab` |  |  |
 | `--min-new-coverage` | `<pct>` |  |  |
 | `--fail-on` | `error\|warning\|info\|hint\|none` |  |  |
@@ -2192,13 +2252,13 @@ drag-lint preprocess-file --in PATH [--define SYM]... [--numeric K=V]... [--incl
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--in` | `PATH` |  |  |
-| `--define` | `SYM` |  |  |
-| `--numeric` | `K` |  |  |
-| `--include-mode` |  |  |  |
-| `--no-near-search` |  |  |  |
-| `--tolerances` |  |  |  |
-| `--include-sites` |  |  |  |
+| `--in` | `PATH` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--define` | `SYM` | preprocessor symbol defined for the run. |  |
+| `--numeric` | `K` | numeric compiler symbol, K=V. |  |
+| `--include-mode` |  | how include files are treated: off or defines-only. |  |
+| `--no-near-search` |  | do not search the folder next to the file for include files. |  |
+| `--tolerances` |  | show the tolerance settings the preprocessor used. |  |
+| `--include-sites` |  | list the sites. |  |
 
 Described in [preprocess-file](../../docs/wiki/preprocess-file.md).
 
@@ -2212,12 +2272,12 @@ drag-lint project-context --project <x.dproj|x.dpr> [--platform P] [--config C] 
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--project` | `<x.dproj\|x.dpr>` |  |  |
-| `--platform` | `P` |  |  |
-| `--config` | `C` |  |  |
-| `--output` | `<file>` |  |  |
-| `--json` |  |  |  |
-| `--check` |  |  |  |
+| `--project` | `<x.dproj\|x.dpr>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--platform` | `P` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--config` | `C` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
+| `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--check` |  | only check and report; exit 1 when something is out of date, nothing is written. |  |
 
 Described in [project-context](../../docs/wiki/project-context.md).
 
@@ -2231,11 +2291,11 @@ drag-lint project-facts --dproj PATH [--platform win32|win64] [--config Release|
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--dproj` | `PATH` |  |  |
-| `--platform` |  |  |  |
-| `--config` |  |  |  |
-| `--db` | `PATH` |  |  |
-| `--json` |  |  |  |
+| `--dproj` | `PATH` | the .dproj file of the project. |  |
+| `--platform` |  | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--config` |  | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [project-facts](../../docs/wiki/Features.md).
 
@@ -2249,17 +2309,17 @@ drag-lint proptree --qname <X> [--depth N] [--rules <file>] [--progress-interval
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--qname` | `<X>` |  |  |
-| `--depth` | `N` |  |  |
-| `--rules` | `<file>` |  |  |
-| `--progress-interval` | `S` |  |  |
-| `--no-to-persistent` |  |  |  |
-| `--refs-as-leaves` |  |  |  |
-| `--no-write-back` |  |  |  |
-| `--min-visibility` |  |  |  |
-| `--format` |  |  |  |
-| `--json` |  |  |  |
-| `--db` | `PATH` |  |  |
+| `--qname` | `<X>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
+| `--rules` | `<file>` | conversion rules file (JSON catalogue of component mappings); default: the shipped convrules. |  |
+| `--progress-interval` | `S` | seconds between two progress lines. |  |
+| `--no-to-persistent` |  | do not convert to persistent components. |  |
+| `--refs-as-leaves` |  | draw references to other components as leaves instead of expanding them. |  |
+| `--no-write-back` |  | do not write the result back to the source file. |  |
+| `--min-visibility` |  | lowest visibility included: published or public. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in [proptree](../../docs/wiki/proptree.md).
 
@@ -2273,9 +2333,10 @@ drag-lint protocol register [--handler <drag-lint-open.exe>] [--dry-run] [--forc
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--handler` | `<drag-lint-open.exe>` |  |  |
-| `--dry-run` |  |  |  |
-| `--force` |  |  |  |
+| `--handler` | `<drag-lint-open.exe>` | the handler executable the protocol is registered for. |  |
+| `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
+| `--force` |  | proceed even when the safety check would refuse (a running instance, an existing registration). |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [Click-to-source: the draglint:// handler](../../docs/wiki/Draglint-Protocol-Handler.md).
 
@@ -2289,8 +2350,8 @@ drag-lint purge-locals --db PATH [--json] (size escape hatch: drop skLocalVar/sk
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `PATH` |  |  |
-| `--json` |  |  |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [purge-locals](../../docs/wiki/purge-locals.md).
 
@@ -2314,40 +2375,46 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--concept` | `<words>` |  |  |
-| `--place` | `<list>` |  |  |
-| `--links` | `N` |  |  |
-| `--limit` | `N` |  |  |
-| `--kind` | `<k,...>` |  |  |
-| `--json` |  |  |  |
-| `--db` |  |  |  |
-| `--name` | `<code>` |  |  |
-| `--rule` | `<severity>` |  |  |
-| `--doc-tag` | `X` |  |  |
-| `--doc-contains` | `Y` |  |  |
-| `--decl-contains` | `Z` |  |  |
-| `--no-docs` |  |  |  |
-| `--unit` | `U` |  |  |
-| `--public` |  |  |  |
-| `--target` | `<IFoo\|TFoo>` |  |  |
-| `--of` | `<ancestor>` |  |  |
-| `--dl-only` |  |  |  |
-| `--context` | `N` |  |  |
+| `--concept` | `<words>` | search by concept, a few words describing the meaning. |  |
+| `--place` | `<list>` | where a new unit may live: library, project or repository; default: all three are searched. |  |
+| `--links` | `N` | number of links followed. |  |
+| `--limit` | `N` | stop after N rows (default: the verb's own limit); a truncated list says so. |  |
+| `--kind` | `<k,...>` | limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...). |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--db` |  | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--name-like` | `<substring>` | only names containing this text. |  |
+| `--name` | `<code>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--rule` | `<severity>` | rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules. |  |
+| `--doc-tag` | `X` | only symbols whose documentation carries this tag. |  |
+| `--doc-contains` | `Y` | only symbols whose documentation contains this text. |  |
+| `--decl-contains` | `Z` | only symbols whose declaration contains this text. |  |
+| `--no-docs` |  | leave the documentation text out of the result. |  |
+| `--unit` | `U` | unit the command is limited to, by name (without .pas) or by file name. |  |
+| `--public` |  | only public and published symbols. |  |
+| `--target` | `<IFoo\|TFoo>` | the symbol, type or unit the command asks about. |  |
+| `--of` | `<ancestor>` | the ancestor type whose descendants (or the descendant whose ancestors) are listed. |  |
+| `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
+| `--context` | `N` | number of context lines shown around each hit. |  |
 | `--resolved` |  | precise callers via resolved call_edges (grouped by target, certain\|ambiguous); a PROPERTY/FIELD name lists its bound accesses [certain, read\|write]; an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha) |  |
-| `--qname` | `<Unit.TClass.Method>` |  |  |
-| `--receiver-type` | `<type\|qname\|mask>` |  |  |
-| `--case-sensitive` |  |  |  |
-| `--exact` |  |  |  |
-| `--in` | `<path\|tail\|mask>` |  |  |
-| `--region` | `<id\|key\|mask>` |  |  |
-| `--list` |  |  |  |
-| `--text` | `"<phrase>"` |  |  |
-| `--near` | `<QName>` |  |  |
-| `--hops` | `1..3` |  |  |
-| `--hops-uses` |  |  |  |
-| `--near-boost` |  |  |  |
-| `--names` | `A` |  |  |
-| `--names-file` | `<f>` |  |  |
+| `--qname` | `<Unit.TClass.Method>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--receiver-type` | `<type\|qname\|mask>` | only calls whose receiver has this type (type name, qualified name or mask). |  |
+| `--all` |  | process every project or section of the manifest instead of one. |  |
+| `--case-sensitive` |  | match case exactly; default: case-insensitive. |  |
+| `--exact` |  | match the name exactly (no prefix or substring match). |  |
+| `--substring` |  | match the name as a substring. |  |
+| `--any-order` |  | match the words in any order. |  |
+| `--no-create` |  | do not create the index when it is missing; report instead. |  |
+| `--project` | `<x.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--in` | `<path\|tail\|mask>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--region` | `<id\|key\|mask>` | the region to select: an id, a key or a mask. |  |
+| `--list` |  | list the available entries and exit; nothing else runs. |  |
+| `--text` | `"<phrase>"` | phrase searched for in messages, captions and SQL error strings. |  |
+| `--near` | `<QName>` | the symbol the search is centred on. |  |
+| `--hops` | `1..3` | how many hops to follow (1 to 3). |  |
+| `--hops-uses` |  | count hops over uses edges. |  |
+| `--near-boost` |  | rank results near the given symbol higher. |  |
+| `--names` | `A` | comma list of names the command is limited to. |  |
+| `--names-file` | `<f>` | file with the names, one per line. |  |
 
 Described in:
 
@@ -2379,15 +2446,15 @@ drag-lint reconcile-project <App.dpr|.dproj> [--apply] [--to project|library] [-
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--apply` |  |  |  |
-| `--to` | `project\|library` |  |  |
-| `--only` | `<unit,...>` |  |  |
-| `--db` | `<db>` |  |  |
-| `--full` |  |  |  |
-| `--json` |  |  |  |
-| `--config` | `<path>` |  |  |
-| `--build-config` | `<Release\|Debug\|name>` |  |  |
-| `--no-preprocess` |  |  |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--to` | `project\|library` | the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states. |  |
+| `--only` | `<unit,...>` | run only the named sections (comma list of project or manifest section names). |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--full` |  | do the complete job instead of the incremental one (slower, ignores cached results). |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--config` | `<path>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
+| `--build-config` | `<Release\|Debug\|name>` | build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one. |  |
+| `--no-preprocess` |  | parse the file as written, without evaluating {$IFDEF} / {$IF} branches. |  |
 
 Described in:
 
@@ -2404,10 +2471,10 @@ drag-lint refresh-findings --project <X.dproj> [--db <db>] [--full] [--json] (re
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--project` | `<X.dproj>` |  |  |
-| `--db` | `<db>` |  |  |
-| `--full` |  |  |  |
-| `--json` |  |  |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--full` |  | do the complete job instead of the incremental one (slower, ignores cached results). |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [Full Compile Sweep](../../docs/wiki/Full-Compile-Sweep.md).
 
@@ -2421,9 +2488,9 @@ drag-lint register-project <file.dproj> [--name <Section>] [--apply] [--json] (a
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--name` | `<Section>` |  |  |
-| `--apply` |  |  |  |
-| `--json` |  |  |  |
+| `--name` | `<Section>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [register-project](../../docs/wiki/Features.md).
 
@@ -2437,29 +2504,34 @@ drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--preview-json` |  |  |  |
-| `--kind` |  |  |  |
-| `--name` | `<QName>` |  |  |
-| `--to` | `<New>` |  |  |
-| `--json` |  |  |  |
-| `--apply` |  |  |  |
-| `--plan` |  |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--library-db` | `<lib>` |  |  |
-| `--no-backup` |  |  |  |
-| `--db` | `<db>` |  |  |
-| `--platform` | `<p>` |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--no-compile` |  |  |  |
-| `--verify-edits` |  |  |  |
-| `--verify-strict` |  |  |  |
-| `--delphi-lsp-config` | `<file>` |  |  |
-| `--max-dependants` | `<n>` |  |  |
-| `--timeout-ms` | `<n>` |  |  |
-| `--delphi-lsp` | `<exe>` |  |  |
-| `--delphi-lsp-bits` | `32\|64` |  |  |
-| `--trace` | `<file>` |  |  |
+| `--preview-json` |  | print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written. |  |
+| `--kind` |  | limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...). |  |
+| `--name` | `<QName>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--to` | `<New>` | the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--plan` |  | print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written. |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--library-db` | `<lib>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--no-compile` |  | do not run the compiler at all; the edit is written unchecked. |  |
+| `--qname` | `<Foo.TBar.Baz>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--in` | `<F>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--line` | `<L>` | line number (1-based) of the position the command works on. |  |
+| `--col` | `<C>` | column number (1-based) of the position the command works on. |  |
+| `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
+| `--verify-edits` |  | compile-check each edit and roll back one that breaks the build. |  |
+| `--verify-strict` |  | treat any compiler warning of the edited unit as a failure of the edit. |  |
+| `--delphi-lsp-config` | `<file>` | a .delphilsp.json file passed to DelphiLSP instead of the one found next to the project. |  |
+| `--max-dependants` | `<n>` | refuse the edit when more than this many units depend on the symbol; default: the verb's own. |  |
+| `--timeout-ms` | `<n>` | milliseconds the command waits for DelphiLSP before it gives up on that question; default: the verb's own. |  |
+| `--delphi-lsp` | `<exe>` | full path of the DelphiLSP.exe to use; default: found in the RAD Studio bin folder. |  |
+| `--delphi-lsp-bits` | `32\|64` | use the 32 or 64 bit DelphiLSP of the install; default: the bitness of drag-lint itself. |  |
+| `--trace` | `<file>` | write a detailed trace of the run to this file, for a bug report. |  |
 
 Described in:
 
@@ -2522,80 +2594,80 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<index>` |  |  |
+| `--db` | `<index>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--project` | `<x.dproj>` |  |  |
 | `--repo` | `<file.dlrepo>` |  |  |
-| `--connection` | `"<firebird>"` |  |  |
-| `--fields` | `"A,B"` |  |  |
-| `--json` |  |  |  |
-| `--output` | `<file>` |  |  |
-| `--in` | `<enum-candidates.json>` |  |  |
-| `--legacy` | `<file.pas\|dir>` |  |  |
-| `--format` |  |  |  |
-| `--replace` |  |  |  |
-| `--ddl` | `<file.sql>` |  |  |
-| `--apply` |  |  |  |
-| `--select` | `<id file>` |  |  |
-| `--name` | `<Name>` |  |  |
-| `--dfm` | `<file>` |  |  |
-| `--all` |  |  |  |
-| `--only` | `<unit,...>` |  |  |
-| `--query` | `<Name>` |  |  |
-| `--table` | `<Name>` |  |  |
-| `--step-size` | `<n>` |  |  |
-| `--progress-form` | `<Form>` |  |  |
-| `--prepare-queries` |  |  |  |
-| `--plan` |  |  |  |
-| `--no-backup` |  |  |  |
-| `--platform` | `<p>` |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--code-dir` | `<folder>` |  |  |
-| `--library-db` | `<db>` |  |  |
-| `--run-dir` | `<folder>` |  |  |
-| `--no-manifest` |  |  |  |
-| `--server-dir` | `<folder>` |  |  |
-| `--client-dir` | `<folder>` |  |  |
-| `--save-form` | `legacy\|current` |  |  |
-| `--overwrite-edited` | `<id,...\|all>` |  |  |
-| `--fix-callers` |  |  |  |
-| `--from` | `<table>` |  |  |
-| `--to` | `<table>` |  |  |
-| `--stats` |  |  |  |
-| `--depth` | `<n>` |  |  |
-| `--unit` | `<UnitName>` |  |  |
-| `--datamodule` | `<Name>` |  |  |
-| `--dry-run` |  |  |  |
-| `--unit-file` | `<file.pas>` |  |  |
-| `--tests-dir` | `<folder>` |  |  |
-| `--project-dfms` |  |  |  |
-| `--dataset` | `<Name>` |  |  |
-| `--direction` | `dfm-to-repo` |  |  |
-| `--form` | `<F>` |  |  |
-| `--view` | `<V>` |  |  |
-| `--kinds` | `<list>` |  |  |
-| `--include-edited` |  |  |  |
-| `--safe-path` |  |  |  |
-| `--rename` | `<OLD=NEW[,...]>` |  |  |
-| `--order` | `<A,B,...>` |  |  |
-| `--hook` | `<name>` |  |  |
-| `--backup-dir` | `<folder>` |  |  |
-| `--backup-name` | `<name>` |  |  |
-| `--verify` | `<full\|quick>` |  |  |
-| `--to-bytetag` |  |  |  |
-| `--map` | `"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]"` |  |  |
-| `--event` | `<name>` |  |  |
-| `--from-column` | `<col>` |  |  |
-| `--to-column` | `<col>` |  |  |
-| `--list` |  |  |  |
-| `--keep` | `<N>` |  |  |
-| `--mode` | `const\|dfm` |  |  |
-| `--impl` | `none\|orm` |  |  |
-| `--tables` |  |  |  |
-| `--field` | `<Dataset.Field>` |  |  |
-| `--server-unit` | `<file>` |  |  |
-| `--explain` |  |  |  |
-| `--fail-on` | `blocked\|ranked` |  |  |
+| `--connection` | `"<firebird>"` | FireDAC connection string of the Firebird database, e.g. "Database=host:/path.fdb;User_Name=SYSDBA;Password=...;DriverID=FB". |  |
+| `--fields` | `"A,B"` | comma list of field names the command is limited to. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--in` | `<enum-candidates.json>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--legacy` | `<file.pas\|dir>` | the legacy unit or folder. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--replace` |  | replace an existing target (database file or restored data) instead of refusing. |  |
+| `--ddl` | `<file.sql>` | DDL script file(s), separated by semicolons, run to create or refresh the schema. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--select` | `<id file>` | file listing the ids (one per line) of the datasets, tables or forms to process; default: all of them. |  |
+| `--name` | `<Name>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--dfm` | `<file>` | the .dfm file of the form the command reads (or, with --project-dfms, discovers from the project). |  |
+| `--all` |  | process every project or section of the manifest instead of one. |  |
+| `--only` | `<unit,...>` | run only the named sections (comma list of project or manifest section names). |  |
+| `--query` | `<Name>` | the SQL SELECT statement to run read-only against the index. |  |
+| `--table` | `<Name>` | name of the database table the generator or check works on, as written in the repository. |  |
+| `--step-size` | `<n>` | the number of parameters per generated step. |  |
+| `--progress-form` | `<Form>` | the form that shows the progress. |  |
+| `--prepare-queries` |  | generate the prepared queries too. |  |
+| `--plan` |  | print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--code-dir` | `<folder>` | folder the generated source files are written to (and, for an update, read back from). |  |
+| `--library-db` | `<db>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
+| `--run-dir` | `<folder>` | folder of the run (manifest, plans, logs) kept between the generation steps. |  |
+| `--no-manifest` |  | do not write the run manifest (the list of generated files and their hashes); the next update cannot tell edited files from generated ones. |  |
+| `--server-dir` | `<folder>` | folder of the SERVER sources the generator writes to. |  |
+| `--client-dir` | `<folder>` | folder of the CLIENT sources the generator writes to. |  |
+| `--save-form` | `legacy\|current` | how a form is saved after the edit: legacy (text .dfm) or current. |  |
+| `--overwrite-edited` | `<id,...\|all>` | regenerate files that were edited by hand: a comma list of ids or all. |  |
+| `--fix-callers` |  | update the callers as well. |  |
+| `--from` | `<table>` | the start of the operation: the old name, the source symbol or the start point of a path, as the verb states. |  |
+| `--to` | `<table>` | the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states. |  |
+| `--stats` |  | print statistics instead of the list. |  |
+| `--depth` | `<n>` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
+| `--unit` | `<UnitName>` | unit the command is limited to, by name (without .pas) or by file name. |  |
+| `--datamodule` | `<Name>` | name of the data module the generator works on. |  |
+| `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
+| `--unit-file` | `<file.pas>` | the unit file (.pas) the command works on. |  |
+| `--tests-dir` | `<folder>` | folder the generated tests are written to. |  |
+| `--project-dfms` |  | discover the .dfm files from the project instead of naming them. |  |
+| `--dataset` | `<Name>` | name of the dataset (TFDQuery / TFDMemTable component) of the form the command works on. |  |
+| `--direction` | `dfm-to-repo` | which way to follow the call graph: callers (who calls it) or callees (what it calls). |  |
+| `--form` | `<F>` | the form (.dfm file) the command works on. |  |
+| `--view` | `<V>` | name of the database view the command works on. |  |
+| `--kinds` | `<list>` | comma list of kinds. |  |
+| `--include-edited` |  | also regions that were edited. |  |
+| `--safe-path` |  | use the conservative generation path (fewer assumptions, slower). |  |
+| `--rename` | `<OLD=NEW[,...]>` | rename a tag or column, written Old=New. |  |
+| `--order` | `<A,B,...>` | new order of the parameters or columns, comma separated. |  |
+| `--hook` | `<name>` | the hook name the entry is attached to. |  |
+| `--backup-dir` | `<folder>` | folder the backup copies are written to; default: next to the repository. |  |
+| `--backup-name` | `<name>` | name of the backup set; default: a time stamp. |  |
+| `--verify` | `<full\|quick>` | how a backup is verified: full (restore and compare) or quick (checksum only). |  |
+| `--to-bytetag` |  | convert the column to a byte tag. |  |
+| `--map` | `"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]"` | enum mapping rule, one or more T.COLUMN=TEnum[:CODE=BYTE,...] items separated by semicolons. |  |
+| `--event` | `<name>` | name of the event handler the command works on. |  |
+| `--from-column` | `<col>` | first column (1-based) of the range. |  |
+| `--to-column` | `<col>` | last column (1-based) of the range. |  |
+| `--list` |  | list the available entries and exit; nothing else runs. |  |
+| `--keep` | `<N>` | how many entries to keep. |  |
+| `--mode` | `const\|dfm` | the generation mode of the verb (const or dfm for the generators; the verb's own values otherwise). |  |
+| `--impl` | `none\|orm` | implementation style: none or orm. |  |
+| `--tables` |  | list the tables the source reads. |  |
+| `--field` | `<Dataset.Field>` | the dataset field (Dataset.Field) looked up. |  |
+| `--server-unit` | `<file>` | the server unit file to look in. |  |
+| `--explain` |  | explain in text how each answer was reached. |  |
+| `--fail-on` | `blocked\|ranked` | exit non-zero when a row of this class exists: blocked or ranked. |  |
 | `--source` | `"<connection>"` | the source database, only read (regen-plan and regen-verify: read-only snapshot transactions; regen-build: ONE read-only snapshot) |  |
 | `--seed-dir` | `<folder of TABLE.csv>` | folder of TABLE.csv files for the plan's seed tables, loaded instead of the source |  |
 | `--plan-dir` | `<plan dir>` | the plan directory regen-plan wrote (hash-checked; regen-build adds journal.txt and dropped\) |  |
@@ -2604,16 +2676,16 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--backup-manifest` | `<file>` | the repo backup manifest --for-swap reads | `%LOCALAPPDATA%\drag-lint\db-backups.json` |
 | `--discard` |  | delete an unfinished or failed target this plan's journal created (never a built and verified one) |  |
 | `--via-modules` |  | move the rows through the data modules modules\dl-data-firebird.exe (1.67, opt-in) |  |
-| `--before` | `<folder\|file>` |  |  |
-| `--after` | `<folder\|file>` |  |  |
-| `--run` | `<run id\|run folder\|manifest>` |  |  |
-| `--names` | `<FIELD,...>\|all` |  |  |
-| `--columns` | `<names>` |  |  |
-| `--property` | `<P>[,...]` |  |  |
-| `--only-status` | `<status>[,...]` |  |  |
-| `--include-agree` |  |  |  |
-| `--absent-votes` |  |  |  |
-| `--per-field` |  |  |  |
+| `--before` | `<folder\|file>` | the folder or file of the state before the change. |  |
+| `--after` | `<folder\|file>` | the folder or file of the state after the change. |  |
+| `--run` | `<run id\|run folder\|manifest>` | the run to use: a run id, its folder or its manifest file. |  |
+| `--names` | `<FIELD,...>\|all` | comma list of names the command is limited to. |  |
+| `--columns` | `<names>` | comma list of the grid columns. |  |
+| `--property` | `<P>[,...]` | property name (or comma list) the command works on. |  |
+| `--only-status` | `<status>[,...]` | only entries with this status (comma list). |  |
+| `--include-agree` |  | also list entries that agree. |  |
+| `--absent-votes` |  | count absent fields as votes against. |  |
+| `--per-field` |  | one page per field. |  |
 
 Described in:
 
@@ -2658,12 +2730,12 @@ drag-lint report --db <db> [--limit N] [--format text|json|dot] [--json] [--outp
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<db>` |  |  |
-| `--limit` | `N` |  |  |
-| `--format` | `text\|json\|dot` |  |  |
-| `--json` |  |  |  |
-| `--output` | `<file>` |  |  |
-| `--render` | `<folder>` |  |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--limit` | `N` | stop after N rows (default: the verb's own limit); a truncated list says so. |  |
+| `--format` | `text\|json\|dot` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--render` | `<folder>` | folder the rendered graph (SVG and the dot source) is written to; needs Graphviz. |  |
 
 Described in [Codebase health report](../../docs/wiki/report.md).
 
@@ -2677,10 +2749,12 @@ drag-lint resolve-dbs [--platform win32|win64]   (library-<Platform>-<Compiler>.
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--platform` |  |  |  |
-| `--config` | `<path>` |  |  |
-| `--json` |  |  |  |
-| `--repo` | `<file>` |  |  |
+| `--platform` |  | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--config` | `<path>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--repo` | `<file>` | the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes. |  |
+| `--in` | `<file.pas>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--project` | `<file.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 
 Described in:
 
@@ -2697,14 +2771,15 @@ drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--qname` | `<X>` |  |  |
-| `--direction` |  |  |  |
-| `--depth` | `N` |  |  |
-| `--format` |  |  |  |
-| `--json` |  |  |  |
-| `--calls-only` |  |  |  |
-| `--db` | `PATH` |  |  |
-| `--output` | `F` |  |  |
+| `--qname` | `<X>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--direction` |  | which way to follow the call graph: callers (who calls it) or callees (what it calls). |  |
+| `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--calls-only` |  | follow call edges only; ignore the type and uses edges. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--render` | `<folder>` | folder the rendered graph (SVG and the dot source) is written to; needs Graphviz. |  |
+| `--output` | `F` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 
 Described in:
 
@@ -2724,19 +2799,19 @@ drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> -
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--json` |  |  |  |
-| `--category` | `<name>` |  |  |
-| `--standard` |  |  |  |
-| `--rule` | `<id>` |  |  |
-| `--rules-dir` | `<dir>` |  |  |
-| `--target-compiler` | `<ver\|auto>` |  |  |
-| `--project` | `<.dproj>` |  |  |
-| `--scope` | `line\|unit\|project` |  |  |
-| `--in` | `<F>` |  |  |
-| `--line` | `<N>` |  |  |
-| `--reason` |  |  |  |
-| `--config` | `<drag-lint-lint.json>` |  |  |
-| `--format` |  |  |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--category` | `<name>` | only rules of this category. |  |
+| `--standard` |  | only rules mapped to this standard: cwe, cert or misra. |  |
+| `--rule` | `<id>` | rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules. |  |
+| `--rules-dir` | `<dir>` | folder holding the rule definition files; default: rules\ next to the exe. |  |
+| `--target-compiler` | `<ver\|auto>` | Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches. |  |
+| `--project` | `<.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--scope` | `line\|unit\|project` | file or folder the entry applies to; default: the whole project. |  |
+| `--in` | `<F>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--line` | `<N>` | line number (1-based) of the position the command works on. |  |
+| `--reason` |  | why: free text recorded with the entry; give the whole text as ONE quoted argument. |  |
+| `--config` | `<drag-lint-lint.json>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in:
 
@@ -2761,16 +2836,16 @@ drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> - de
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--preview-json` |  |  |  |
-| `--name` | `<QName>` |  |  |
-| `--json` |  |  |  |
-| `--apply` |  |  |  |
-| `--no-backup` |  |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--no-compile-gate` |  |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--db` | `<db>` |  |  |
+| `--preview-json` |  | print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written. |  |
+| `--name` | `<QName>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--no-compile-gate` |  | skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in [safe-delete](../../docs/wiki/safe-delete.md).
 
@@ -2784,10 +2859,10 @@ drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--project` | `<x.dproj>` |  |  |
-| `--output` | `<file.cdx.json>` |  |  |
-| `--exe` | `<delivered.exe>` |  |  |
-| `--app-version` | `<v>` |  |  |
+| `--project` | `<x.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--output` | `<file.cdx.json>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--exe` | `<delivered.exe>` | the delivered executable the bill of materials is built for. |  |
+| `--app-version` | `<v>` | version string recorded in the bill of materials. |  |
 | `--db` | `<project.sqlite>` |  |  |
 | `--library-db` | `<db>\|none` |  |  |
 | `--catalogue` | `<file.json>` |  |  |
@@ -2809,10 +2884,10 @@ drag-lint schema --db <file.sqlite> [--format text|json] [--json] [--output <fil
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--format` |  |  |  |
-| `--json` |  |  |  |
-| `--output` | `<file>` |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 
 Described in:
 
@@ -2829,7 +2904,8 @@ drag-lint serve --db <file.sqlite> [--json] (MCP stdio server)
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [serve](../../docs/wiki/serve.md).
 
@@ -2843,12 +2919,12 @@ drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.d
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--local` |  |  |  |
-| `--project` | `<.dproj>` |  |  |
-| `--db` | `<db>` |  |  |
-| `--in` | `<file>` |  |  |
-| `--json` |  |  |  |
-| `--format` |  |  |  |
+| `--local` |  | use the project-local settings file instead of the user-wide one. |  |
+| `--project` | `<.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--in` | `<file>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [Project settings](../../docs/wiki/project-settings.md).
 
@@ -2862,10 +2938,10 @@ drag-lint shared-unit --in <file.pas> [--add-project <name> ...] [--apply] [--js
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--in` | `<file.pas>` |  |  |
-| `--add-project` | `<name>` |  |  |
-| `--apply` |  |  |  |
-| `--json` |  |  |  |
+| `--in` | `<file.pas>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--add-project` | `<name>` | add this project to the shared unit. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [shared-unit](../../docs/wiki/shared-unit.md).
 
@@ -2879,11 +2955,11 @@ drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--m
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<project.sqlite>` |  |  |
-| `--project` | `<x.dproj>` |  |  |
-| `--output` | `<dir>` |  |  |
-| `--max-pages` | `N` |  |  |
-| `--full` |  |  |  |
+| `--db` | `<project.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--project` | `<x.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--output` | `<dir>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--max-pages` | `N` | most pages written. |  |
+| `--full` |  | do the complete job instead of the incremental one (slower, ignores cached results). |  |
 
 Described in [site](../../docs/wiki/site.md).
 
@@ -2897,9 +2973,9 @@ drag-lint slice --qname <Foo.TBar> [--db <file.sqlite>] [--format text|json]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--qname` | `<Foo.TBar>` |  |  |
-| `--db` | `<file.sqlite>` |  |  |
-| `--format` |  |  |  |
+| `--qname` | `<Foo.TBar>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [Symbol Slice](../../docs/wiki/Symbol-Slice.md).
 
@@ -2913,14 +2989,14 @@ drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format t
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--query` |  |  |  |
-| `--in` | `<q.sql>` |  |  |
-| `--db` | `<file.sqlite>` |  |  |
-| `--format` |  |  |  |
-| `--json` |  |  |  |
-| `--limit` | `N` |  |  |
-| `--timeout-ms` | `N` |  |  |
-| `--output` | `<file>` |  |  |
+| `--query` |  | the SQL SELECT statement to run read-only against the index. |  |
+| `--in` | `<q.sql>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--limit` | `N` | stop after N rows (default: the verb's own limit); a truncated list says so. |  |
+| `--timeout-ms` | `N` | milliseconds the command waits for DelphiLSP before it gives up on that question; default: the verb's own. |  |
+| `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 
 Described in:
 
@@ -2939,10 +3015,10 @@ drag-lint stop-now [--db <file.sqlite>]... [--wait <sec>] [--dry-run] [--force] 
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--wait` | `<sec>` |  |  |
-| `--dry-run` |  |  |  |
-| `--force` |  |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--wait` | `<sec>` | seconds to wait for the engines to stand down. |  |
+| `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
+| `--force` |  | proceed even when the safety check would refuse (a running instance, an existing registration). |  |
 
 Described in [stop-now](../../docs/wiki/Features.md).
 
@@ -2956,11 +3032,11 @@ drag-lint surface --qname <Foo.TBar> [--db <file.sqlite>] [--include-impl] [--al
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--qname` | `<Foo.TBar>` |  |  |
-| `--db` | `<file.sqlite>` |  |  |
-| `--include-impl` |  |  |  |
-| `--all-visibility` |  |  |  |
-| `--format` |  |  |  |
+| `--qname` | `<Foo.TBar>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--include-impl` |  | also look in the implementation section. |  |
+| `--all-visibility` |  | include private and protected members. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [Class Surface](../../docs/wiki/Class-Surface.md).
 
@@ -2974,12 +3050,12 @@ drag-lint syntax-count (--db <file.sqlite> | --in <path>...) [--feature <a,b>|al
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--in` | `<path>` |  |  |
-| `--feature` | `<a,b>\|all` |  |  |
-| `--per-file` |  |  |  |
-| `--hits` |  |  |  |
-| `--json` |  |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--in` | `<path>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--feature` | `<a,b>\|all` | the syntax feature (comma list) or all. |  |
+| `--per-file` |  | count per file. |  |
+| `--hits` |  | list the hits, not only the counts. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [syntax-count](../../docs/wiki/syntax-count.md).
 
@@ -2993,11 +3069,11 @@ drag-lint team-export --project <x.dproj> [--db <db>] --output <store folder> [-
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--project` | `<x.dproj>` |  |  |
-| `--db` | `<db>` |  |  |
-| `--output` | `<store folder>` |  |  |
-| `--revision` | `<rev>` |  |  |
-| `--commit-time` | `<iso time>` |  |  |
+| `--project` | `<x.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--output` | `<store folder>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--revision` | `<rev>` | the revision (hg or git) the export is taken at. |  |
+| `--commit-time` | `<iso time>` | commit time (ISO) the export is stamped with. |  |
 | `--branch` | `<name>` |  |  |
 | `--name` | `<project>` |  |  |
 | `--author` |  |  |  |
@@ -3015,8 +3091,8 @@ drag-lint team-site --store <store folder> --output <html folder>
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--store` | `<store folder>` |  |  |
-| `--output` | `<html folder>` |  |  |
+| `--store` | `<store folder>` | folder the team-site store lives in. |  |
+| `--output` | `<html folder>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 
 Described in [team-site](../../docs/wiki/team-results.md).
 
@@ -3030,12 +3106,12 @@ drag-lint tests --db <db> [--failed] [--slowest <N>] [--not-run] [--fail-on-fail
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<db>` |  |  |
-| `--failed` |  |  |  |
-| `--slowest` | `<N>` |  |  |
-| `--not-run` |  |  |  |
-| `--fail-on-failed` |  |  |  |
-| `--json` |  |  |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--failed` |  | only the failed entries. |  |
+| `--slowest` | `<N>` | show the N slowest entries. |  |
+| `--not-run` |  | only entries that did not run. |  |
+| `--fail-on-failed` |  | exit non-zero when a test failed. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [test-results](../../docs/wiki/test-results.md).
 
@@ -3049,7 +3125,7 @@ drag-lint todos [<path>] [--json] (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner)
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--json` |  |  |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [Scan TODOs / FIXMEs](../../docs/wiki/Scan-TODOs-FIXMEs.md).
 
@@ -3063,10 +3139,10 @@ drag-lint top --db <file.sqlite> [--by fanin] [--limit N] [--json]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--by` |  |  |  |
-| `--limit` | `N` |  |  |
-| `--json` |  |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--by` |  | the measure the ranking is ordered by (fanin). |  |
+| `--limit` | `N` | stop after N rows (default: the verb's own limit); a truncated list says so. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [Top Symbols (fan-in)](../../docs/wiki/Top-Symbols-fan-in.md).
 
@@ -3080,8 +3156,8 @@ drag-lint typeat <file>:<line>:<col> [--db <file.sqlite>] [--format text|json]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--format` |  |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [Type at Cursor](../../docs/wiki/Type-at-Cursor.md).
 
@@ -3095,23 +3171,23 @@ drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--preview-json` |  |  |  |
-| `--db` | `<db>` |  |  |
-| `--in` | `<F>` |  |  |
-| `--line` | `<N>` |  |  |
-| `--plan` |  |  |  |
-| `--apply` |  |  |  |
-| `--project` | `<X.dproj>` |  |  |
-| `--platform` | `<p>` |  |  |
-| `--rsvars` | `<bat>` |  |  |
-| `--build-timeout` | `<s>` |  |  |
-| `--library-db` | `<L>\|none` |  |  |
-| `--exclude-under` | `<dir>` |  |  |
-| `--no-backup` |  |  |  |
-| `--json` |  |  |  |
-| `--build-config` | `<c>` |  |  |
-| `--no-preprocess` |  |  |  |
-| `--format` | `json` |  |  |
+| `--preview-json` |  | print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written. |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--in` | `<F>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--line` | `<N>` | line number (1-based) of the position the command works on. |  |
+| `--plan` |  | print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--library-db` | `<L>\|none` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
+| `--exclude-under` | `<dir>` | skip everything under this folder. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--build-config` | `<c>` | build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one. |  |
+| `--no-preprocess` |  | parse the file as written, without evaluating {$IFDEF} / {$IF} branches. |  |
+| `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [unwith](../../docs/wiki/unwith.md).
 
@@ -3125,22 +3201,22 @@ drag-lint usages --name <X> [--width narrow|wide|very-wide] [--db <path>] [--dep
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--name` | `<X>` |  |  |
-| `--width` |  |  |  |
-| `--db` | `<path>` |  |  |
-| `--depth` | `N` |  |  |
-| `--format` |  |  |  |
-| `--json` |  |  |  |
-| `--dl-only` |  |  |  |
-| `--limit` | `N` |  |  |
+| `--name` | `<X>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--width` |  | graph width: narrow, wide or very-wide. |  |
+| `--db` | `<path>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
+| `--limit` | `N` | stop after N rows (default: the verb's own limit); a truncated list says so. |  |
 | `--rw` |  |  |  |
-| `--in` | `<file>` |  |  |
-| `--library-db` | `<lib.sqlite>` |  |  |
-| `--no-create` |  |  |  |
+| `--in` | `<file>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
+| `--library-db` | `<lib.sqlite>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
+| `--no-create` |  | do not create the index when it is missing; report instead. |  |
 | `--scope` | `symbol\|project\|group\|everywhere` |  |  |
-| `--group` | `<x.groupproj>` |  |  |
-| `--line` | `<L>` |  |  |
-| `--col` | `<C>` |  |  |
+| `--group` | `<x.groupproj>` | a .groupproj whose projects are searched. |  |
+| `--line` | `<L>` | line number (1-based) of the position the command works on. |  |
+| `--col` | `<C>` | column number (1-based) of the position the command works on. |  |
 
 Described in:
 
@@ -3160,8 +3236,8 @@ drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] (interfa
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` |  |  |
-| `--format` |  |  |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [Uses Audit -- interface->impl moves + unused (this unit)](../../docs/wiki/Uses-Audit-interface-impl-moves-unused-this-unit.md).
 
@@ -3175,13 +3251,13 @@ drag-lint uses-fix <unit.pas> --project <dproj> --db <file.sqlite> [--platform w
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--project` | `<dproj>` |  |  |
-| `--db` | `<file.sqlite>` |  |  |
-| `--platform` |  |  |  |
-| `--apply` |  |  |  |
-| `--remove-unused` |  |  |  |
-| `--only` | `<unit,...>` |  |  |
-| `--format` |  |  |  |
+| `--project` | `<dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--platform` |  | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--remove-unused` |  | delete uses entries nothing in the unit needs. |  |
+| `--only` | `<unit,...>` | run only the named sections (comma list of project or manifest section names). |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in:
 
@@ -3198,13 +3274,13 @@ drag-lint uses-recover --db <db> --hpp-dir <dir>... [--library-db <db>...] [--ma
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<db>` |  |  |
-| `--hpp-dir` | `<dir>` |  |  |
-| `--library-db` | `<db>` |  |  |
+| `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--hpp-dir` | `<dir>` | folder of the C++ headers that are searched. |  |
+| `--library-db` | `<db>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 | `--map` | `<file.map>` |  |  |
 | `--project` | `<x.dproj>` |  |  |
 | `--apply` |  |  |  |
-| `--json` |  |  |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [uses-recover](../../docs/wiki/uses-recover.md).
 
@@ -3218,12 +3294,12 @@ drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-exter
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--output` | `<out.csv>` |  |  |
-| `--db` |  |  |  |
-| `--depth` | `N` |  |  |
-| `--include-external` |  |  |  |
-| `--all-sources` |  |  |  |
-| `--name` | `<pattern>` |  |  |
+| `--output` | `<out.csv>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--db` |  | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
+| `--include-external` |  | also external units. |  |
+| `--all-sources` |  | include all source roots, not only the project folder. |  |
+| `--name` | `<pattern>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
 
 Described in [Uses Report (CSV)](../../docs/wiki/Uses-Report-CSV.md).
 
@@ -3237,18 +3313,18 @@ drag-lint verify-edit (<unit.pas> [--buffer <file>] | --stdin) [--project <x.dpr
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--buffer` | `<file>` |  |  |
-| `--stdin` |  |  |  |
-| `--project` | `<x.dproj>` |  |  |
-| `--delphi-lsp-config` | `<file>` |  |  |
-| `--db` | `PATH` |  |  |
-| `--max-dependants` | `<n>` |  |  |
-| `--timeout-ms` | `<n>` |  |  |
-| `--delphi-lsp` | `<exe>` |  |  |
-| `--delphi-lsp-bits` | `32\|64` |  |  |
-| `--trace` | `<file>` |  |  |
-| `--json` |  |  |  |
-| `--format` | `json\|text` |  |  |
+| `--buffer` | `<file>` | file holding the current (unsaved) editor text; the on-disk file is used for everything else. |  |
+| `--stdin` |  | read the edited text from stdin. |  |
+| `--project` | `<x.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
+| `--delphi-lsp-config` | `<file>` | a .delphilsp.json file passed to DelphiLSP instead of the one found next to the project. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--max-dependants` | `<n>` | refuse the edit when more than this many units depend on the symbol; default: the verb's own. |  |
+| `--timeout-ms` | `<n>` | milliseconds the command waits for DelphiLSP before it gives up on that question; default: the verb's own. |  |
+| `--delphi-lsp` | `<exe>` | full path of the DelphiLSP.exe to use; default: found in the RAD Studio bin folder. |  |
+| `--delphi-lsp-bits` | `32\|64` | use the 32 or 64 bit DelphiLSP of the install; default: the bitness of drag-lint itself. |  |
+| `--trace` | `<file>` | write a detailed trace of the run to this file, for a bug report. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--format` | `json\|text` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [verify-edit](../../docs/wiki/verify-edit.md).
 
@@ -3262,8 +3338,8 @@ drag-lint warm-rule-cache --db <project.sqlite> [--library-db <lib.sqlite>] [--d
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<project.sqlite>` |  |  |
-| `--library-db` | `<lib.sqlite>` |  |  |
+| `--db` | `<project.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--library-db` | `<lib.sqlite>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 | `--detached` |  |  |  |
 
 Described in [warm-rule-cache](../../docs/wiki/warm-rule-cache.md).
@@ -3299,9 +3375,10 @@ drag-lint wiring --qname <IIntf|TForm> [--db <file.sqlite>] [--format text|json]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--qname` | `<IIntf\|TForm>` |  |  |
-| `--db` | `<file.sqlite>` |  |  |
-| `--format` |  |  |  |
+| `--qname` | `<IIntf\|TForm>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
+| `--coverage` |  | include the coverage figures. |  |
 
 Described in [Show Wiring (Spring4D DI + DFM events)](../../docs/wiki/Show-Wiring-Spring4D-DI-DFM-events.md).
 
@@ -3317,7 +3394,7 @@ drag-lint workspace status [--config <.drag-lint-workspace.json>]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--config` | `<.drag-lint-workspace.json>` |  |  |
+| `--config` | `<.drag-lint-workspace.json>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
 
 Described in:
 

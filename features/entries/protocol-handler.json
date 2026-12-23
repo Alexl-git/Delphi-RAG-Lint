@@ -28,7 +28,8 @@
           "name": "--force",
           "summary": "proceed even when the safety check would refuse (a running instance, an existing registration)."
         },
-        {           "name": "--json",
+        {
+          "name": "--json",
           "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
@@ -72,9 +73,9 @@
     "build": "1.31.0-alpha"
   },
   "verified": {
-    "date": "2026-10-21",
-    "by": "CHARTS",
-    "build": "1.33.0-alpha",
+    "date": "2026-12-22",
+    "by": "ENGINE",
+    "build": "2.3.0",
     "surfaceHash": "ea31c2322857b76f1c489e7705bf9e89f057e47580617d4bde2b161bfd06d127"
   }
 }

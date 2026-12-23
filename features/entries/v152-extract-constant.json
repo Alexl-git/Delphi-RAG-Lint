@@ -38,13 +38,14 @@
         },
         {
           "name": "--preview-json",
-          "summary": "print the planned edits as JSON (files, ranges, new text) instead of applying them; nothing is written."
+          "summary": "print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written."
         },
         {
           "name": "--project",
           "arg": "<X.dproj>"
         },
-        {           "name": "--enable",
+        {
+          "name": "--enable",
           "arg": "<rule>",
           "summary": "comma list of rule ids switched on for this run (also rules that are off by default)."
         },
@@ -79,9 +80,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "68b70c1cf978fce5e69ba2d902ab23f9f09bafcce159a31d6aab0af76def88a9"
+    "build": "2.3.0",
+    "surfaceHash": "a339f55534c66b7a4cf6d57a88d8219158d6caa34d8d4452429d584d1fbb9cb0"
   }
 }

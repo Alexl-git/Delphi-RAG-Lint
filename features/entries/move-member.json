@@ -49,7 +49,7 @@
         },
         {
           "name": "--preview-json",
-          "summary": "print the planned edits as JSON (files, ranges, new text) instead of applying them; nothing is written."
+          "summary": "print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written."
         },
         {
           "name": "--project",
@@ -131,9 +131,9 @@
   ],
   "notes": "2.1 F20 engine + F21 verb; 2.2 F23 class members (--to-class, --via); 2.2 F23C target class in another unit (--widen-visibility); guard areas v210f20 / v210f21 / v220f23 / v220f23c",
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "2fcc4fbb4a2a30ced6341a484b271189a01b0d24f7f6bf3026d477cf58a0c858"
+    "build": "2.3.0",
+    "surfaceHash": "89aa39153a294f3910747180c65b4973fdf9da38dc5426eef03d4b4c61f25892"
   }
 }

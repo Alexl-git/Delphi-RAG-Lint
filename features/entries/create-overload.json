@@ -45,7 +45,7 @@
         },
         {
           "name": "--preview-json",
-          "summary": "print the planned edits as JSON (files, ranges, new text) instead of applying them; nothing is written."
+          "summary": "print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written."
         },
         {
           "name": "--project",
@@ -84,7 +84,8 @@
           "name": "--json",
           "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
-        {           "name": "--format",
+        {
+          "name": "--format",
           "arg": "text|json",
           "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
@@ -117,9 +118,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "5db9341e425dea1f0a8e1b77a5b58d491b7e0cea2bf866fcfe13f637e1e64de6"
   }
 }

@@ -90,7 +90,8 @@
         {
           "name": "--no-rationale-mask"
         },
-        {           "name": "--render",
+        {
+          "name": "--render",
           "arg": "<folder>",
           "summary": "folder the rendered graph (SVG and the dot source) is written to; needs Graphviz."
         },
@@ -153,9 +154,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "3e23e24440dce97083ef0aa4f2c046360a599cefac6542d8e4d1a3c41018ae42"
+    "build": "2.3.0",
+    "surfaceHash": "a34e4105612d0f838b55fb166cf5082e803d220be27a759c5bb4d5c74c4cdc6d"
   }
 }

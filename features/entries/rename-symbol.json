@@ -21,7 +21,7 @@
       "flags": [
         {
           "name": "--preview-json",
-          "summary": "print the planned edits as JSON (files, ranges, new text) instead of applying them; nothing is written."
+          "summary": "print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written."
         },
         {
           "name": "--kind",
@@ -137,9 +137,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-20",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "dd9b1061f5ed8e0ae336fd6cc4f85c23165f7233ab1bfb76c61390e8d6bd9cd4"
   }
 }

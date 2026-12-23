@@ -99,7 +99,8 @@
           "name": "--format",
           "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
-        {           "name": "--project",
+        {
+          "name": "--project",
           "arg": "<X.dproj>",
           "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
@@ -195,9 +196,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "9b8008da7c40559a76846d628652ac47e6cb2057298ad4988ec0c117d3e38921"
   }
 }

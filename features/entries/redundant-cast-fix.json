@@ -56,7 +56,8 @@
           "name": "--library-db",
           "arg": "<db>"
         },
-        {           "name": "--format",
+        {
+          "name": "--format",
           "arg": "json",
           "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
@@ -86,9 +87,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
+    "build": "2.3.0",
+    "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
   }
 }

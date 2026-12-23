@@ -32,7 +32,8 @@
           "name": "--json",
           "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
-        {           "name": "--profile",
+        {
+          "name": "--profile",
           "arg": "<name>",
           "summary": "named rule profile (a set of enabled rules and severities) from the rules directory."
         },
@@ -64,9 +65,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-11-08",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.50.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "6c846729f767fec67c376ee12be3025c72d27bfaef5b725ee7866b0df4216218"
   }
 }

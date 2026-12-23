@@ -47,9 +47,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-10-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.33.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "2dc175e79dc1d88ff73c26d0b6d1696ad281dce30861609a0745d76ce2b13af0"
   }
 }

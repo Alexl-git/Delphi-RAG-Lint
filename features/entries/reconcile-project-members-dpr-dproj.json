@@ -88,9 +88,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-14",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.51.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "b4d9af891f17d2282a45f1021e06104b69ab8fd8bc2704766e3fc1bbe445993c"
   }
 }
