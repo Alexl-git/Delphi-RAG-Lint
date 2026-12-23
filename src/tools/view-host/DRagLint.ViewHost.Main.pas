@@ -31,7 +31,8 @@ uses
   Winapi.Windows, Winapi.ActiveX, System.SysUtils, Vcl.Forms, Winapi.EdgeUtils,
   DRagLint.ViewHost.Args, // dl:unit DRagLint.ViewHost.Args accepted
   DRagLint.ViewHost.ErrorReport,
-  DRagLint.ViewHost.Form;
+  DRagLint.ViewHost.Form,
+  DRagLint.UI.Theme;
 
 { True when --parent-hwnd was given and names no window (any more): docking into it raises EOSError 1400
   "Invalid window handle" in VCL's CreateWnd (v240 VIEWEL24) }
@@ -64,7 +65,8 @@ var
   Parsed: TViewHostArgs;
   Why: string;
 begin
-  if not ParseViewHostArgs(CommandLineArgs, Parsed, Why) then
+  { EXETHEME25: --theme / --ui-font / --code-font are the shared theme switches, not view-host flags }
+  if not ParseViewHostArgs(StripUiSwitches(CommandLineArgs), Parsed, Why) then
     Exit(VIEW_EXIT_USAGE);
   if ParentGone(Parsed.ParentHwnd) then
   begin
@@ -74,6 +76,7 @@ begin
     Exit(VIEW_EXIT_NO_RUNTIME);
   TViewHostErrorReport.Install;
   Application.Initialize;
+  TDLTheme.Init;
   Application.ShowMainForm := False;
   var Host: TViewHostForm;
   try

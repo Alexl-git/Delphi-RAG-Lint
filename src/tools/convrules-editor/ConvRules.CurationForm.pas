@@ -453,6 +453,7 @@ type
 implementation
 
 uses
+  DRagLint.UI.Theme,
   ConvRules.InputGate; // gateleak: RunNativeDialog, the re-entrancy guard of the curation file dialogs
 
 { The key FTouched stores a written path under: ONE canonical, case-folded spelling
@@ -474,6 +475,7 @@ var
   S   : string ;
 begin
   F:= TForm.CreateNew(AOwner);
+  TDLTheme.ApplyToForm(F);
   try
     F.Caption    := ACaption;
     F.Width      := 760;
@@ -491,7 +493,7 @@ begin
     Memo.ReadOnly  := True;
     Memo.ScrollBars:= ssBoth;
     Memo.WordWrap  := False;
-    Memo.Font.Name:= 'Consolas';
+    TDLTheme.ApplyCodeFont(Memo.Font);
     Memo.Font.Size:= 9;
     for S in ALines do
       Memo.Lines.Add(S);
@@ -520,6 +522,7 @@ begin
   Result:= False;
   ARes:= nil;
   F:= TForm.CreateNew(AOwner);
+  TDLTheme.ApplyToForm(F);
   try
     F.Caption:= 'Resolve conflicts -- ' + AIncomingName;
     F.Width      := 820;
@@ -581,6 +584,7 @@ end; // function
 constructor TCurationForm.Create(AOwner: TComponent);
 begin
   inherited CreateNew(AOwner);
+  TDLTheme.ApplyToForm(Self);
   FSet:= TWorkingSet.Create;
   FTouched:= TDictionary<string, Boolean>.Create;
   BuildUI;

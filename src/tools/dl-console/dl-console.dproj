@@ -57,6 +57,7 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
+        <DCCReference Include="..\..\common\DRagLint.UI.Theme.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.ThreadJoin.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.OutputEncoding.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.ControlChannel.pas"/>

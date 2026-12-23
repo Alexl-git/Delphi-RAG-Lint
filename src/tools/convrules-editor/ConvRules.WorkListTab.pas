@@ -94,6 +94,7 @@ type
 implementation
 
 uses
+  DRagLint.UI.Theme,
   System.IOUtils
   , System.StrUtils  // MatchText: the default status checks
   , System.UITypes  // TFontStyles / TColors: GridCustomDrawItem's font
@@ -402,7 +403,7 @@ begin
         Sender.Canvas.Font.Style:= [fsBold];
         // SetError's colour (clRed in both themes); a selected row keeps the selection colour.
         if not (cdsSelected in State) then
-          Sender.Canvas.Font.Color:= clRed;
+          Sender.Canvas.Font.Color:= TDLTheme.Semantic(dscError);
       end;
     wsBold:
       Sender.Canvas.Font.Style:= [fsBold];

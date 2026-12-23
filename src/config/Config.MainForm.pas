@@ -173,6 +173,7 @@ var
 implementation
 
 uses
+  DRagLint.UI.Theme,
   Config.ManifestSession;
 
 {$R *.dfm}
@@ -234,6 +235,7 @@ end;
 
 procedure TMainForm.FormShow(Sender: TObject);
 begin
+  TDLTheme.ApplyToForm(Self); { EXETHEME25: system / --ui-font UI font before the first paint }
   { Create the indexes frame on first show }
   if FIndexFrame = nil then
   begin

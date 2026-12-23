@@ -393,6 +393,7 @@ type
 implementation
 
 uses
+  DRagLint.UI.Theme,
   Vcl.Graphics
   ;
 
@@ -414,6 +415,7 @@ const { Column layout of the ToPath|Value grid. }
 constructor TMappingForm.Create(AOwner: TComponent);
 begin
   inherited CreateNew(AOwner);
+  TDLTheme.ApplyToForm(Self);
   BuildUI;
 end;
 
@@ -484,7 +486,7 @@ begin
   FIssues.ReadOnly  := True;
   FIssues.WordWrap  := False;
   FIssues.ScrollBars:= ssBoth;
-  FIssues.Font.Name:= 'Consolas';
+  TDLTheme.ApplyCodeFont(FIssues.Font);
   FIssues.Font.Size:= 9;
 
   Bottom:= TPanel.Create(Self);

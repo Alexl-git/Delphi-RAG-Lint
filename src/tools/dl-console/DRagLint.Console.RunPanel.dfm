@@ -145,7 +145,6 @@ object DLRunPanel: TDLRunPanel
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText
     Font.Height = -12
-    Font.Name = 'Consolas'
     Font.Style = []
     ParentFont = False
     ReadOnly = True

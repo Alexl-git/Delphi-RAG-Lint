@@ -73,6 +73,9 @@ type
 
 implementation
 
+uses
+  DRagLint.UI.Theme;
+
 const
   FORM_WIDTH   = 560;
   FORM_HEIGHT  = 320;
@@ -91,6 +94,7 @@ const
 constructor TRuleChooserForm.Create(AOwner: TComponent);
 begin
   inherited CreateNew(AOwner);
+  TDLTheme.ApplyToForm(Self);
   FResult:= crCancel;
   BuildUI;
 end;

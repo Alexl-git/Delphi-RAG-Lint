@@ -156,6 +156,8 @@ begin
   Result.FView.OptionsData.Deleting := True;
   Result.FView.OptionsData.Inserting := True;
   Result.FView.OptionsView.ColumnAutoWidth := False;
+  { EXETHEME25B: header, cells and background follow the mode through the DevExpress skin that TDLTheme sets on the root
+    look and feel (DRagLint.UI.Theme.ApplyDxSkin); nothing is painted per grid here. }
   Result.FControl := Grid;
 {$ELSE}
   Result.FGrid := TDBGrid.Create(Result);

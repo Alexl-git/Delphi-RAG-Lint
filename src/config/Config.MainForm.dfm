@@ -8,7 +8,6 @@ object MainForm: TMainForm
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -11
-  Font.Name = 'Tahoma'
   Font.Style = []
   OnShow = FormShow
   PixelsPerInch = 96

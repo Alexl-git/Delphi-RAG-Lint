@@ -54,6 +54,7 @@ function RunGlyphExprDialog(AOwner: TComponent; var AOpts: TGlyphDialogOptions; 
 implementation
 
 uses
+  DRagLint.UI.Theme,
   Vcl.Controls
   , Vcl.Forms
   , Vcl.StdCtrls
@@ -106,6 +107,7 @@ type
 constructor TGlyphExprForm.CreateFor(AOwner: TComponent; const AOpts: TGlyphDialogOptions);
 begin
   inherited CreateNew(AOwner);
+  TDLTheme.ApplyToForm(Self);
   FOpts:= AOpts;
   FResultKind:= gerCancel;
   Build;

@@ -57,7 +57,7 @@ type
 implementation
 
 uses
-  Winapi.ActiveX, System.SysUtils, System.JSON, Vcl.Controls, DRagLint.ViewHost.Bridge;
+  Winapi.ActiveX, System.SysUtils, System.JSON, Vcl.Controls, DRagLint.ViewHost.Bridge, DRagLint.UI.Theme;
 
 const
   WATCH_INTERVAL_MS = 1000;
@@ -90,6 +90,7 @@ var
   ParentTid, ParentPid: DWORD;
 begin
   CreateNew(nil);
+  TDLTheme.ApplyToForm(Self); { EXETHEME25 }
   FArgs := pArgs;
   FParent := HWND(pArgs.ParentHwnd);
   FHostExitCode := VIEW_EXIT_OK;
@@ -194,6 +195,12 @@ begin
     Later(procedure begin Quit(VIEW_EXIT_NO_RUNTIME); end);
     Exit;
   end;
+  { EXETHEME25: the page's prefers-color-scheme follows the host mode (--theme or the Windows app mode) }
+  var Wv13: ICoreWebView2_13;
+  var Profile: ICoreWebView2Profile;
+  if Supports(FWeb.DefaultInterface, ICoreWebView2_13, Wv13) and Succeeded(Wv13.Get_Profile(Profile)) and Assigned(Profile) then
+    Profile.Set_PreferredColorScheme(if TDLTheme.Mode = dtmDark then COREWEBVIEW2_PREFERRED_COLOR_SCHEME_DARK
+      else COREWEBVIEW2_PREFERRED_COLOR_SCHEME_LIGHT);
   var Url := BundleFileUrl(FArgs.BundleFile);
   Later(procedure begin FWeb.Navigate(Url); end);
 end;

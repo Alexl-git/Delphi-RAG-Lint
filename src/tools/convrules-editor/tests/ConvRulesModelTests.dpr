@@ -32,6 +32,7 @@ uses
   , ConvRules.Engine in '..\ConvRules.Engine.pas'
   , ConvRules.Platform in '..\ConvRules.Platform.pas'
   , ConvRules.StatusLine in '..\ConvRules.StatusLine.pas'
+  , DRagLint.UI.Theme in '..\..\..\common\DRagLint.UI.Theme.pas'
   , ConvRules.Theme in '..\ConvRules.Theme.pas'
   , ConvRules.Usage in '..\ConvRules.Usage.pas'
   , ConvRules.FormTypes in '..\ConvRules.FormTypes.pas'

@@ -98,6 +98,7 @@ implementation
 
 uses
   System.IOUtils,
+  DRagLint.UI.Theme,
   System.JSON,
   System.UITypes,
   System.Variants,
@@ -232,7 +233,7 @@ end;
 procedure TReconcileView.Report(const pText: string);
 begin
   FMessage := pText;
-  FBanner.Font.Color := if pText.StartsWith('error') then clRed else clWindowText;
+  FBanner.Font.Color := if pText.StartsWith('error') then TDLTheme.Semantic(dscError) else clWindowText;
   UpdateBanner;
 end;
 

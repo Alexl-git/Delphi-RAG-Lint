@@ -1,0 +1,44 @@
+{
+  "id": "ui-theme-and-fonts",
+  "title": "UI theme and fonts (stand-alone windows)",
+  "group": "editor-integration",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.3.0",
+  "summary": "Every stand-alone drag-lint window follows light/dark mode and the Windows UI font; the IDE passes --theme / --ui-font / --code-font",
+  "intro": "Read this when a drag-lint window (DL Console, Configuration, ConvRulesEditor, field repository, project setup, chart viewer) looks wrong in dark mode or uses the wrong font. Each follows the Windows app mode with the RAD Studio Windows11 Modern Light / Dark styles and the Windows message font; started from the IDE it takes --theme light|dark, --ui-font NAME,SIZE and --code-font NAME,SIZE so it matches the IDE.",
+  "wikiPage": "ui-theme-and-fonts",
+  "surfaces": [
+    {
+      "type": "exe",
+      "name": "dl-console.exe"
+    },
+    {
+      "type": "exe",
+      "name": "drag-lint-config.exe"
+    },
+    {
+      "type": "exe",
+      "name": "ConvRulesEditor.exe"
+    },
+    {
+      "type": "exe",
+      "name": "dl-field-repo.exe"
+    },
+    {
+      "type": "exe",
+      "name": "dl-project-setup.exe"
+    },
+    {
+      "type": "exe",
+      "name": "drag-lint-view.exe"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-23",
+    "by": "ENGINE",
+    "build": "2.3.0",
+    "surfaceHash": "8d9f55163a03d0980498f7acadaad1ec477282143232d90a9b2486cf7ebd8b6d"
+  }
+}

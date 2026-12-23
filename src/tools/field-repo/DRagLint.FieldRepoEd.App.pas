@@ -26,6 +26,7 @@ uses
   Vcl.Forms,
   Vcl.Dialogs,
   Winapi.Windows,
+  DRagLint.UI.Theme,
   DRagLint.FieldRepoEd.Form,
   DRagLint.FieldRepoEd.SelfTest;
 
@@ -82,6 +83,7 @@ begin
   Result := 0;
   FreeConsole;
   Application.Initialize;
+  TDLTheme.Init; { EXETHEME25: app mode / --theme style and UI font before the open dialog and the form }
   FileName := ArgValue(OPT_REPO);
   if FileName = '' then
     FileName := PickRepoFile;
