@@ -598,6 +598,8 @@ uses
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
   DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',
+  DLT.Area.V250implfield25 in 'areas\v250implfield25\DLT.Area.V250implfield25.pas',
+  DLT.V250implfield25.Rules in 'areas\v250implfield25\DLT.V250implfield25.Rules.pas',
   DLT.Area.V230ptrwalk23 in 'areas\v230ptrwalk23\DLT.Area.V230ptrwalk23.pas',
   DLT.Area.V230repoanchor23 in 'areas\v230repoanchor23\DLT.Area.V230repoanchor23.pas',
   DLT.Area.V220r22c in 'areas\v220r22c\DLT.Area.V220r22c.pas',

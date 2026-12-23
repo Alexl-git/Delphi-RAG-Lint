@@ -3221,6 +3221,9 @@ var
     ClassN : TTSNode;
   begin
     if ARoot.IsNull then Exit;
+    { A type declared in the implementation section (and every type nested in it) is invisible outside the unit: its
+      public fields are no part of any public surface, so "expose it through a property" buys no encapsulation. }
+    if ARoot.NodeType = 'implementation' then Exit;
     if ARoot.NodeType = 'declType' then
     begin
       NameN := ARoot.ChildByField('name');
