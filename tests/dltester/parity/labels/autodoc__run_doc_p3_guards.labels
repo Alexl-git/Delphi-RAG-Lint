@@ -1,0 +1,34 @@
+# autodoc__run_doc_p3_guards	static+runtime labels; seed log: C:\TEMP\claude\lanes\v240\DOCP3B24A\scratch\seed\tests__autodoc__run_doc_p3_guards.ps1.log
+FIXTURE: both D5 doc blocks were located	static+runtime	1	
+FIXTURE D5/unterminated: the block has an AUTO_BEGIN and NO AUTO_END	static+runtime	1	
+FIXTURE D5/unterminated: the hand-written line sits AFTER the AUTO_BEGIN (fail-OPEN would swallow it)	static+runtime	1	
+FIXTURE D5/stray-END: exactly one hand-written <value> line	static+runtime	1	
+FIXTURE D5/stray-END: that line carries BOTH an AUTO_END and an AUTO_MARK -- so only the stray-END arm can reject it	static+runtime	1	
+FIXTURE D5/stray-END: the block has NO AUTO_BEGIN, so the END really is stray	static+runtime	1	
+FIXTURE: the other four doc blocks were located	static+runtime	1	
+FIXTURE minor 1: the unfenced remarks block really has no fence and no marker	static+runtime	1	
+cycle <*> : index exits 0	static+runtime	3	
+cycle <*> : document --unit --apply exits 0	static+runtime	3	
+converges: md5 identical across all 3 apply cycles	static+runtime	1	
+D5 unterminated-fence arm: the hand-written <value> SURVIVES	static+runtime	1	
+D5 unterminated-fence arm: the whole doc block is byte-identical (nothing deleted, nothing rewritten)	static+runtime	1	
+D5 stray-END arm: the hand-written <value> SURVIVES	static+runtime	1	
+D5 stray-END arm: the whole doc block is byte-identical	static+runtime	1	
+T3f minor 1: the tail beside an unmarked, unfenced <remarks> SURVIVES	static+runtime	1	
+T3f minor 1: the author's remarks prose survives too, exactly once	static+runtime	1	
+T3f minor 1: no <remarks> was fabricated beside the author's (exactly one opening tag)	static+runtime	1	
+T3f minor 3: the INNOCENT <value> line survives another line's abort	static+runtime	1	
+T3f minor 3: the engine still regenerated the marked <returns> from the mined case (the span was NOT retracted)	static+runtime	1	
+T3f minor 3: exactly ONE <returns> -- the blocked line did not duplicate the tag	static+runtime	1	
+T3f minor 3 (disclosed): the offending line's own hand tail is STILL dropped -- the narrow, deliberate loss	static+runtime	1	
+D12 the hand-written <value> beside a decayed fence SURVIVES (the guard fails closed)	static+runtime	1	
+D12 FIXED (T9): the DECAYED fact naming a non-existent caller is now CLEANED	static+runtime	1	
+D12 FIXED (T9): the block WAS edited (it is no longer byte-identical -- the repair really ran)	static+runtime	1	
+D11 the FIRST <since> survives	static+runtime	1	
+D11 FIXED (T3h): the SECOND <since> survives too -- carried through verbatim, not deleted	static+runtime	1	
+D11 FIXED (T3h): each <since> appears exactly once -- carried through, not duplicated	static+runtime	1	
+D11 FIXED (T3h): the hand-written <summary> is untouched beside them	static+runtime	1	
+re-index before settled-action check exits 0	static+runtime	1	
+<*> : document --qname exits 0	static+runtime	6	
+settled: <*> reports unchanged with 0 edits	static+runtime	6	
+every byte written back is 7-bit ASCII	static+runtime	1	

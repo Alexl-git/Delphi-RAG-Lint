@@ -1,0 +1,3 @@
+run_doc_p3_guards.ps1 -> DLT.T5as2.Guards (47 runner checks; check-for-check) DELETED 2.4 DOCP3B24A
+run_doc_p3_harvest_boundary.ps1 -> DLT.T5as2.HarvestBoundary (34 runner checks; check-for-check) DELETED 2.4 DOCP3B24A
+run_doc_p3_harvest_drift.ps1 -> DLT.T5as2.HarvestDrift (37 runner checks; check-for-check) DELETED 2.4 DOCP3B24A
