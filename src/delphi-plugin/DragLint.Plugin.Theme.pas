@@ -35,11 +35,13 @@ uses
 /// disabled IDE leaves the form on its default colours rather than failing.
 /// Main thread only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.AboutForm.ShowTextReport (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.Create (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.Editor.RunGraphStage (DragLint.Plugin.Editor.pas), DragLint.Plugin.HoverForm.ApplyIdeTheme (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.Reports.StartReport (DragLint.Plugin.Reports.pas) (+2 more)</para>
-/// <para>Calls: DragLint.Plugin.Theme.AlreadyRegistered, Supports</para>
+/// <para>Called from: DragLint.Plugin.AboutForm.ShowTextReport (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.Create (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.Cmd.FieldRepo.ChooseOne (DragLint.Plugin.Cmd.FieldRepo.pas), DragLint.Plugin.Cmd.FieldRepo.Confirmed (DragLint.Plugin.Cmd.FieldRepo.pas), DragLint.Plugin.Cmd.FieldRepo.ShowFieldsWithLookup (DragLint.Plugin.Cmd.FieldRepo.pas) (+9 more)</para>
+/// <para>Calls: DragLint.Plugin.Theme.AlreadyRegistered, DragLint.Plugin.Theme.TrackLive, DragLint.Plugin.ThemeHook.ThemeUiFont, Supports, TFormAccess</para>
 /// <para>Catches: Exception (empty)</para>
 /// <para>UI thread only -- touches AForm</para>
 /// <seealso cref="DragLint.Plugin.Theme.AlreadyRegistered"/>
+/// <seealso cref="DragLint.Plugin.Theme.TrackLive"/>
+/// <seealso cref="DragLint.Plugin.ThemeHook.ThemeUiFont"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ApplyIdeTheme(AForm: TCustomForm; AFormClass: TCustomFormClass);
@@ -54,7 +56,7 @@ procedure ApplyIdeTheme(AForm: TCustomForm; AFormClass: TCustomFormClass);
 /// loses the themed BACKGROUND and would otherwise paint white under a dark
 /// theme. Main thread only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.AboutForm.ShowTextReport (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildContent (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.Create (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.DoCopyReport (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.RenderContent.RenderGroup (DragLint.Plugin.AboutForm.pas) (+7 more)</para>
+/// <para>Called from: DragLint.Plugin.AboutForm.ShowTextReport (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildContent (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.Create (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.DoCopyReport (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.RenderContent.RenderGroup (DragLint.Plugin.AboutForm.pas) (+8 more)</para>
 /// <para>Calls: Supports</para>
 /// <para>Returns: ASystemColor; SS.GetSystemColor(ASystemColor)</para>
 /// <para>Catches: Exception (empty)</para>
@@ -84,7 +86,7 @@ function IsDarkTheme: Boolean;
 /// colour that carries the meaning becomes the colour you cannot read.
 /// Main thread only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.DoAfterFix (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.RenderContent (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.RenderContent.RenderGroup (DragLint.Plugin.AboutForm.pas)</para>
+/// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.DoAfterFix (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.RenderContent (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.RenderContent.RenderGroup (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.Theme.InstallHooks (DragLint.Plugin.Theme.pas)</para>
 /// <para>Calls: DRagLint.Hover.Contrast.EnsureReadable, DragLint.Plugin.Theme.ThemedColor</para>
 /// <para>Returns: EnsureReadable(ABase, ThemedColor(clWindow), 4.5)</para>
 /// <seealso cref="DRagLint.Hover.Contrast.EnsureReadable"/>
@@ -101,6 +103,10 @@ function ThemedStatusColor(ABase: TColor): TColor;
 /// INTAIDEThemingServicesNotifier.ChangedTheme while it lives; a form that copied ThemedColor values into
 /// its own properties also needs pReapply, or it keeps the old theme's colours. The entry goes with the
 /// form (free notification). Main thread only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Create (DragLint.Plugin.CompletionForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.Create (DragLint.Plugin.HoverForm.pas)</para>
+/// <para>UI thread only -- touches AForm</para>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure OnIdeThemeChanged(AForm: TCustomForm; const pReapply: TProc);
 

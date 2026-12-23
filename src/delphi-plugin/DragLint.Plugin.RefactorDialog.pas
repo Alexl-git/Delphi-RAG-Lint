@@ -173,8 +173,8 @@ implementation
 uses
   System.Math,
   Vcl.Graphics,
-  DragLint.Plugin.RefactorRun,  // dl:ok uses-global-census@b06d -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
-  DragLint.Plugin.ThemeHook;
+  DragLint.Plugin.ThemeHook,
+  DragLint.Plugin.RefactorRun;  // dl:ok uses-global-census@b06d -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
 
 const
   FORM_WIDTH = 920;

@@ -92,7 +92,7 @@ end.
 
 // The code of a line: string literals blanked, brace comments (which may span lines: pInBrace carries the state)
 // and the line comment removed; '' when nothing is left.
-function CodeOf(const pLine: string; var pInBrace: Boolean): string;  // dl:ok boolean-flag-parameter -- REVIEWED 2026-12-23 IDETHEME25: pInBrace is the scanner state carried from line to line, not a mode switch
+function CodeOf(const pLine: string; var pInBrace: Boolean): string;  // dl:ok boolean-flag-parameter@7643 -- REVIEWED 2026-12-23 IDETHEME25: pInBrace is the scanner state carried from line to line, not a mode switch
 var
   Sb: TStringBuilder;
   I: Integer;
@@ -145,7 +145,14 @@ type
 
   { The scanner's patterns, compiled once. }
   TRx = record
-    FormClass, CreateNew, RawDialog, FixedFont, FontRef, FixedColor, DfmFont, ByClassType: TRegEx;
+    FormClass: TRegEx;
+    CreateNew: TRegEx;
+    RawDialog: TRegEx;
+    FixedFont: TRegEx;
+    FontRef: TRegEx;
+    FixedColor: TRegEx;
+    DfmFont: TRegEx;
+    ByClassType: TRegEx;
     class function Make: TRx; static;
   end;
 
