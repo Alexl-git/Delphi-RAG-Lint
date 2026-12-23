@@ -1,0 +1,23 @@
+# plugin__run_codelens_exceptions	static+runtime labels; seed log: C:\TEMP\claude\lanes\v240\PS24-08\seed_codelens_exceptions.log
+label: callers + exceptions	runtime	1	
+label: exceptions only (no caller entry)	runtime	1	
+label: callers + implementors + exceptions	runtime	1	
+label control: no exception title = the 1.48 label	runtime	1	
+label control: zero callers still labelled	runtime	1	
+label control: nothing = empty	runtime	1	
+parse: ok	runtime	1	
+parse: the four arrays agree in length	runtime	1	
+parse: title merged onto the caller line	runtime	1	
+parse: title-only line appended with no caller label	runtime	1	
+parse: title merged onto an implementor-only line	runtime	1	
+parse: line without a title gets empty	runtime	1	
+parse control: old engine reply is ok	runtime	1	
+parse control: old engine -> no titles, arrays agree	runtime	1	
+parse control: no counts = not ok, empty arrays	runtime	1	
+lens: caller line shows the exception title	runtime	1	
+lens: raising routine without callers shows the title alone	runtime	1	
+lens: implementor line keeps its part and gains the title	runtime	1	
+lens: untitled line unchanged	runtime	1	
+lens control: old engine caller line unchanged	runtime	1	
+lens control: old engine has no line 30 label	runtime	1	
+lens control: old engine implementor line unchanged	runtime	1	

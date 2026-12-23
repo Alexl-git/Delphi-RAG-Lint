@@ -1,0 +1,5 @@
+# plugin__run_cli_async	static+runtime labels; seed log: C:\TEMP\claude\lanes\v240\PS24-08\seed_cli_async.log
+default run exits 0	static	1	
+default run prints "N passed, 0 failed"	static	1	
+stoptimeout run exits 0	static	1	
+stoptimeout run prints "N passed, 0 failed"	static	1	
