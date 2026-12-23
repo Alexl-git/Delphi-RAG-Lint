@@ -6,11 +6,11 @@ autotest__run_v161_fp_scope	a5 control: Z1 still fires	TDLT2o1FpScopeTest.O1FpSc
 autotest__run_v161_fp_scope	d1 SetBounds(8, AY + 3, 210, 17): 210 silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
 autotest__run_v161_fp_scope	d2 Rect(10, 20, 310, 417): 310 / 417 silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
 autotest__run_v161_fp_scope	d3 table cells GTab[3, 4] := 37814080 silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
-autotest__run_v161_fp_scope	d4 control: X := 86400 still fires	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	d4 control: X := 43200 still fires	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
 autotest__run_v161_fp_scope	d5 control: Compute(5000) nested in SetBounds still fires	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
 autotest__run_v161_fp_scope	e1 0.0 / 1.0 silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
 autotest__run_v161_fp_scope	e2 $0 / $01 / 00 silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
-autotest__run_v161_fp_scope	e3 control: 1.5 and $FF still fire	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
+autotest__run_v161_fp_scope	e3 control: 1.5 and $7E still fire	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
 autotest__run_v161_fp_scope	e4 Initialize field defaults (200, 1.5, $10) silent	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
 autotest__run_v161_fp_scope	e5 control: part of an rhs (200 + 3) and a local (300) in Initialize still fire	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check
 autotest__run_v161_fp_scope	e6 control: the same default outside Initialize still fires	TDLT2o1FpScopeTest.O1FpScopeCheck	exe	check-for-check

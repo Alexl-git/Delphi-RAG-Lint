@@ -13,7 +13,7 @@ begin
   Pad(Buf, 4000);
   X := Compute(5000);
   if Check(7000) then X := 1;
-  Cache.Put('k', V, 86400);
+  Cache.Put('k', V, 43200);
   Sock.Connect('host', 8080);
   Exec('UPDATE T SET X = 1', 3600);
   if X > 0 then C(Tab, 'Code', ftString, 2000);

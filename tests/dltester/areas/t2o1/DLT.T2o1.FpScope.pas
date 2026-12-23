@@ -109,7 +109,7 @@ begin
     FRec.Add('d1 SetBounds(8, AY + 3, 210, 17): 210 silent', not Has(N, 17), Detail(N));  // dl:ok large-magic-number@765f, magic-literal@765f -- REVIEWED 2026-12-04 DTEST2o: expected fixture line number or literal copied from the runner check
     FRec.Add('d2 Rect(10, 20, 310, 417): 310 / 417 silent', not Has(N, 18), Detail(N));  // dl:ok large-magic-number@3582, magic-literal@3582 -- REVIEWED 2026-12-04 DTEST2o: expected fixture line number or literal copied from the runner check
     FRec.Add('d3 table cells GTab[3, 4] := 37814080 silent', not Has(N, 19) and not Has(N, 20), Detail(N));  // dl:ok large-magic-number@98c7, magic-literal@98c7 -- REVIEWED 2026-12-04 DTEST2o: expected fixture line number or literal copied from the runner check
-    FRec.Add('d4 control: X := 86400 still fires', Has(N, 21), Detail(N));  // dl:ok large-magic-number@339d, magic-literal@339d -- REVIEWED 2026-12-04 DTEST2o: expected fixture line number or literal copied from the runner check
+    FRec.Add('d4 control: X := 43200 still fires', Has(N, 21), Detail(N));  // dl:ok large-magic-number@339d, magic-literal@339d -- REVIEWED 2026-12-04 DTEST2o: expected fixture line number or literal copied from the runner check
     FRec.Add('d5 control: Compute(5000) nested in SetBounds still fires', Has(N, 22), Detail(N));  // dl:ok large-magic-number@9c15, magic-literal@9c15 -- REVIEWED 2026-12-04 DTEST2o: expected fixture line number or literal copied from the runner check
 
     // e  magic-literal: 0 / 1 in hex and float forms, Initialize defaults
@@ -117,7 +117,7 @@ begin
     N:= LinesOf(TTwinKit.Lint(Fx, ['lint', Fx.P('uMl.pas'), '--rule', 'magic-literal', '--enable', 'magic-literal']), 'magic-literal');
     FRec.Add('e1 0.0 / 1.0 silent', not Has(N, 21) and not Has(N, 22), Detail(N));  // dl:ok large-magic-number@8fac, magic-literal@8fac -- REVIEWED 2026-12-04 DTEST2o: expected fixture line number or literal copied from the runner check
     FRec.Add('e2 $0 / $01 / 00 silent', not Has(N, 23) and not Has(N, 24) and not Has(N, 25), Detail(N));  // dl:ok large-magic-number@209b, magic-literal@209b -- REVIEWED 2026-12-04 DTEST2o: expected fixture line number or literal copied from the runner check
-    FRec.Add('e3 control: 1.5 and $FF still fire', Has(N, 26) and Has(N, 27), Detail(N));  // dl:ok large-magic-number@ee2e, magic-literal@ee2e -- REVIEWED 2026-12-04 DTEST2o: expected fixture line number or literal copied from the runner check
+    FRec.Add('e3 control: 1.5 and $7E still fire', Has(N, 26) and Has(N, 27), Detail(N));  // dl:ok large-magic-number@ee2e, magic-literal@ee2e -- REVIEWED 2026-12-04 DTEST2o: expected fixture line number or literal copied from the runner check
     FRec.Add('e4 Initialize field defaults (200, 1.5, $10) silent', not Has(N, 34) and not Has(N, 35) and not Has(N, 36), Detail(N));  // dl:ok large-magic-number@ff20, magic-literal@ff20 -- REVIEWED 2026-12-04 DTEST2o: expected fixture line number or literal copied from the runner check
     FRec.Add('e5 control: part of an rhs (200 + 3) and a local (300) in Initialize still fire', Has(N, 37) and Has(N, 38), Detail(N));  // dl:ok large-magic-number@5be5, magic-literal@5be5 -- REVIEWED 2026-12-04 DTEST2o: expected fixture line number or literal copied from the runner check
     FRec.Add('e6 control: the same default outside Initialize still fires', Has(N, 43), Detail(N));  // dl:ok large-magic-number@a491, magic-literal@a491 -- REVIEWED 2026-12-04 DTEST2o: expected fixture line number or literal copied from the runner check
@@ -167,8 +167,8 @@ initialization
   TC4Registry.Add('O1FpScopeCheck', ['a1 A32Bit (digit after prefix A) is silent', 'a2 p1Value and A2 are silent', 'a3 control: Count (no prefix) still fires',
     'a4 control: P1 (capital P is not the prefix p) still fires', 'a5 control: Z1 still fires',
     'd1 SetBounds(8, AY + 3, 210, 17): 210 silent', 'd2 Rect(10, 20, 310, 417): 310 / 417 silent', 'd3 table cells GTab[3, 4] := 37814080 silent',
-    'd4 control: X := 86400 still fires', 'd5 control: Compute(5000) nested in SetBounds still fires',
-    'e1 0.0 / 1.0 silent', 'e2 $0 / $01 / 00 silent', 'e3 control: 1.5 and $FF still fire', 'e4 Initialize field defaults (200, 1.5, $10) silent',
+    'd4 control: X := 43200 still fires', 'd5 control: Compute(5000) nested in SetBounds still fires',
+    'e1 0.0 / 1.0 silent', 'e2 $0 / $01 / 00 silent', 'e3 control: 1.5 and $7E still fire', 'e4 Initialize field defaults (200, 1.5, $10) silent',
     'e5 control: part of an rhs (200 + 3) and a local (300) in Initialize still fire', 'e6 control: the same default outside Initialize still fires',
     'b1 cxGraphics in uForm (sibling dfm instantiates TcxGrid) is silent', 'b2 control: UtilsX in uForm still fires',
     'b3 control: cxGraphics in a DFM unit with no Tcx/Tdx component still fires', 'b4 control: cxGraphics in a unit with no DFM still fires',

@@ -54,7 +54,7 @@ begin
     FRec.Add('m8 control: Q * 0.375 fires', TT3.Has(N, 18), S);  // dl:ok large-magic-number@6256, magic-literal@6256 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('m9 control: Pad(R, 91) fires', TT3.Has(N, 19), S);  // dl:ok large-magic-number@d370, magic-literal@d370 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('m10 control: YIn := YIn + 29 fires', TT3.Has(N, 20), S);  // dl:ok magic-literal@b2b6 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
-    FRec.Add('m11 control: short hex $FF still fires (v161 FP-SCOPE)', TT3.Has(N, 21), S);  // dl:ok large-magic-number@2fa4, magic-literal@2fa4 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('m11 control: short hex $7E still fires (v161 FP-SCOPE)', TT3.Has(N, 21), S);  // dl:ok large-magic-number@2fa4, magic-literal@2fa4 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
 
     TT3.PutFix(Fx, 'fpwith2c_2.txt', 'uText.pas');
     var T: TArray<Integer>:= TT3.LinesOf(TT3.Finds(Fx, ['lint', Fx.P('uText.pas'), '--rule', 'hardcoded-string', '--enable', 'hardcoded-string', '--rules-dir', Rules]), 'hardcoded-string');
@@ -87,7 +87,7 @@ initialization
   TC4Registry.Add('T1FpWith2cCheck', ['m1 hex $00FFFF80 silent', 'm2 15.9056225126211695515 (coefficient) silent', 'm3 ReadInteger(sec, key, 37) default silent',
     'm4 AddBtn(66, Set R, ...) row helper silent', 'm5 Lbl.Top := YIn + 13 (layout property) silent', 'm6 Width := 900 + 7 (layout property) silent',
     'm7 control: Rect(R, 77) fires', 'm8 control: Q * 0.375 fires', 'm9 control: Pad(R, 91) fires', 'm10 control: YIn := YIn + 29 fires',
-    'm11 control: short hex $FF still fires (v161 FP-SCOPE)', 's1 ReadBoolean keys silent', 's2 WriteBoolean keys silent', 's3 DbgLog text silent',
+    'm11 control: short hex $7E still fires (v161 FP-SCOPE)', 's1 ReadBoolean keys silent', 's2 WriteBoolean keys silent', 's3 DbgLog text silent',
     's4 Q.SQL.Add select-list silent', 's5 select-list "x AS y" outside SQL.Add silent', 's6 bind-parameter list silent', 's7 sTmp := select-list silent',
     's8 control: Q.Execute text fires', 's9 control: ShowMessage fires']);
   TDUnitX.RegisterTestFixture(TDLT3s1FpWith2cTest);

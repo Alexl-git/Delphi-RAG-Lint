@@ -117,7 +117,7 @@ autotest__run_v162_fp_with2b	h2 C(Tab, Note, ftString, 3000) silent	TDLT3s1FpWit
 autotest__run_v162_fp_with2b	h3 control: Pad(Buf, 4000) (no string arg) fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
 autotest__run_v162_fp_with2b	h4 control: X := Compute(5000) fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
 autotest__run_v162_fp_with2b	h5 control: if Check(7000) fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
-autotest__run_v162_fp_with2b	h6 control: Cache.Put(k, V, 86400) TTL fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
+autotest__run_v162_fp_with2b	h6 control: Cache.Put(k, V, 43200) TTL fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
 autotest__run_v162_fp_with2b	h7 control: Sock.Connect(host, 8080) fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
 autotest__run_v162_fp_with2b	h8 control: Exec(sql, 3600) fires	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
 autotest__run_v162_fp_with2b	h9 row after then: C(Tab, Code, ftString, 2000) silent	TDLT3s1FpWith2bTest.T1FpWith2bCheck	exe	check-for-check
@@ -138,7 +138,7 @@ autotest__run_v162_fp_with2c	m7 control: Rect(R, 77) fires	TDLT3s1FpWith2cTest.T
 autotest__run_v162_fp_with2c	m8 control: Q * 0.375 fires	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
 autotest__run_v162_fp_with2c	m9 control: Pad(R, 91) fires	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
 autotest__run_v162_fp_with2c	m10 control: YIn := YIn + 29 fires	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
-autotest__run_v162_fp_with2c	m11 control: short hex $FF still fires (v161 FP-SCOPE)	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
+autotest__run_v162_fp_with2c	m11 control: short hex $7E still fires (v161 FP-SCOPE)	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
 autotest__run_v162_fp_with2c	s1 ReadBoolean keys silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
 autotest__run_v162_fp_with2c	s2 WriteBoolean keys silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
 autotest__run_v162_fp_with2c	s3 DbgLog text silent	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check

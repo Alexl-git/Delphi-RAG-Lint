@@ -18,7 +18,7 @@ begin
   Q := Q * 0.375;
   V := Pad(R, 91);
   YIn := YIn + 29;
-  V := V + $FF;
+  V := V + $7E;
 end;
 
 end.

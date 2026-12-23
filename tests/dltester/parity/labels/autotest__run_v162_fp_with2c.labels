@@ -8,7 +8,7 @@ m7 control: Rect(R, 77) fires	static+runtime	1
 m8 control: Q * 0.375 fires	static+runtime	1	
 m9 control: Pad(R, 91) fires	static+runtime	1	
 m10 control: YIn := YIn + 29 fires	static+runtime	1	
-m11 control: short hex $FF still fires (v161 FP-SCOPE)	static+runtime	1	
+m11 control: short hex $7E still fires (v161 FP-SCOPE)	static+runtime	1	
 s1 ReadBoolean keys silent	static+runtime	1	
 s2 WriteBoolean keys silent	static+runtime	1	
 s3 DbgLog text silent	static+runtime	1	

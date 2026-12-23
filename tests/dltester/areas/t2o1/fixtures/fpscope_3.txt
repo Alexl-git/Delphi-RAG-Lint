@@ -24,7 +24,7 @@ begin
   Y := $01;
   Y := 00;
   X := 1.5;
-  Y := $FF;
+  Y := $7E;
 end;
 
 procedure TRec.Initialize;

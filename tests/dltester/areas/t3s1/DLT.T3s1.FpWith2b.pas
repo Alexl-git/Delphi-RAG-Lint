@@ -59,7 +59,7 @@ begin
     FRec.Add('h3 control: Pad(Buf, 4000) (no string arg) fires', TT3.Has(N, 13), S);  // dl:ok magic-literal@c27a -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('h4 control: X := Compute(5000) fires', TT3.Has(N, 14), S);  // dl:ok magic-literal@942d -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('h5 control: if Check(7000) fires', TT3.Has(N, 15), S);  // dl:ok magic-literal@3c6d -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
-    FRec.Add('h6 control: Cache.Put(k, V, 86400) TTL fires', TT3.Has(N, 16), S);  // dl:ok magic-literal@c986 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('h6 control: Cache.Put(k, V, 43200) TTL fires', TT3.Has(N, 16), S);  // dl:ok magic-literal@c986 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('h7 control: Sock.Connect(host, 8080) fires', TT3.Has(N, 17), S);  // dl:ok large-magic-number@d126, magic-literal@d126 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('h8 control: Exec(sql, 3600) fires', TT3.Has(N, 18), S);  // dl:ok large-magic-number@172a, magic-literal@172a -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('h9 row after then: C(Tab, Code, ftString, 2000) silent', not TT3.Has(N, 19), S);  // dl:ok large-magic-number@f0a0, magic-literal@f0a0 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
@@ -98,7 +98,7 @@ end;
 
 initialization
   TC4Registry.Add('T1FpWith2bCheck', ['h1 C(Tab, Name, ftString, 4000) silent', 'h2 C(Tab, Note, ftString, 3000) silent', 'h3 control: Pad(Buf, 4000) (no string arg) fires',
-    'h4 control: X := Compute(5000) fires', 'h5 control: if Check(7000) fires', 'h6 control: Cache.Put(k, V, 86400) TTL fires', 'h7 control: Sock.Connect(host, 8080) fires',
+    'h4 control: X := Compute(5000) fires', 'h5 control: if Check(7000) fires', 'h6 control: Cache.Put(k, V, 43200) TTL fires', 'h7 control: Sock.Connect(host, 8080) fires',
     'h8 control: Exec(sql, 3600) fires', 'h9 row after then: C(Tab, Code, ftString, 2000) silent', 'h10 FieldDefs.Add(Memo, ftMemo, 9000) silent',
     'i1 default: cxGraphics silent (fixed cx/dx prefixes)', 'i2 default control: tmsFoo fires', 'i3 default control: UtilsX fires', 'i4 key ["tms"]: tmsFoo silent',
     'i5 key ["tms"] replaces the default: cxGraphics fires', 'i6 key ["tms"] control: UtilsX fires']);
