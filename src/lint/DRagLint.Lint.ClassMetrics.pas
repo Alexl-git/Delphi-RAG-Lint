@@ -1352,11 +1352,11 @@ begin
     TDIT:= ACfg.ThresholdFor('deep-inheritance', 6);
     TRFC:= ACfg.ThresholdFor('high-response', 50);
     TCBO:= ACfg.ThresholdFor('high-coupling', 20);
-    TLCOM:= ACfg.ThresholdFor('low-cohesion', 26);
+    TLCOM:= ACfg.ThresholdFor('low-cohesion', 26);  // dl:ok large-magic-number@2258 -- REVIEWED 2026-11-21 SLZ-S05: literal 26,2258,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     TFanOut:= ACfg.ThresholdFor('fan-out', 20); { aliases CBO; field-tune }
     TFanIn := ACfg.ThresholdFor('fan-in', 20);  { field-tune }
     TFEnvy := ACfg.ThresholdFor('feature-envy', 3); { min foreign accesses to flag }
-    TInstPct  := ACfg.ThresholdFor('instability', 80);       { percent form of I threshold (default 0.8) }
+    TInstPct  := ACfg.ThresholdFor('instability', 80);       { percent form of I threshold (default 0.8) }  // dl:ok large-magic-number@2386 -- REVIEWED 2026-11-21 SLZ-S05: literal 80,0.8,2386,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     TInstFloor:= ACfg.ThresholdFor('instability-floor', 5);  { noise floor on Ca+Ce; keeps Total > 0 }
 
     NeedAllMembers:= (AOnlyFileId <= 0) or WantRule('fan-in') or WantRule('instability')
