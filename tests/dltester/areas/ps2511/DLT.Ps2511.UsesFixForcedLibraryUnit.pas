@@ -105,7 +105,9 @@ function TUf.RunJson(const pExtra: array of string): TJSONObject;
 begin
   var Args: TArray<string>:= ['uses-fix', UnitPath, '--project', Proj, '--db', Db, '--library-db', Lib, '--platform', 'win64', '--remove-unused', '--format', 'json'];
   for var A: string in pExtra do
+  begin
     Args:= Args + [A];
+  end;
   var J: TJSONValue:= TH12.JsonOf(TH12.Out(Exe, Args, Work));
   Result:= nil;
   if J is TJSONObject then
@@ -114,19 +116,27 @@ begin
     Result:= TJSONObject(J);
   end
   else
-    J.Free;
+  begin
+    J.Free;  // dl:ok free-of-owned-item@0571 -- REVIEWED 2026-12-23 PS25-11: only a document that is NOT added to FJson is freed here
+  end;
 end;
 
 /// <summary>The runner's ItemOf: the items of the document whose unit is pName.</summary>
 function ItemsOf(pDoc: TJSONObject; const pName: string): TArray<TJSONObject>;
 begin
   Result:= nil;
-  var Arr: TJSONArray:= (if pDoc = nil then nil else pDoc.GetValue('items') as TJSONArray);
-  if Arr = nil then
+  var Arr: TJSONArray:= (if not Assigned(pDoc) then nil else pDoc.GetValue('items') as TJSONArray);
+  if not Assigned(Arr) then
+  begin
     Exit;
+  end;
   for var V: TJSONValue in Arr do
-    if (V is TJSONObject) and (TH12.Str(V, 'unit') = pName) then
+  begin
+    if (V is TJSONObject) and SameText(TH12.Str(V, 'unit'), pName) then
+    begin
       Result:= Result + [TJSONObject(V)];
+    end;
+  end;
 end;
 
 /// <summary>Whether the document's unmatched array holds pName.</summary>
@@ -134,29 +144,37 @@ function Unmatched(pDoc: TJSONObject; const pName: string; out pList: string): B
 begin
   Result:= False;
   pList:= '';
-  var Arr: TJSONArray:= (if pDoc = nil then nil else pDoc.GetValue('unmatched') as TJSONArray);
-  if Arr = nil then
+  var Arr: TJSONArray:= (if not Assigned(pDoc) then nil else pDoc.GetValue('unmatched') as TJSONArray);
+  if not Assigned(Arr) then
+  begin
     Exit;
+  end;
+  var Names: TArray<string>:= nil;
   for var V: TJSONValue in Arr do
   begin
-    pList:= pList + (if pList = '' then '' else ',') + V.Value;
-    if V.Value = pName then
+    Names:= Names + [V.Value];
+    if SameText(V.Value, pName) then
+    begin
       Result:= True;
+    end;
   end;
+  pList:= string.Join(',', Names);
 end;
 
 /// <summary>The detail text of an item check: kind, status and reason.</summary>
 function Say(const pItems: TArray<TJSONObject>): string;
 begin
   if Length(pItems) = 0 then
+  begin
     Exit('no item');
+  end;
   Result:= 'kind=' + TH12.Str(pItems[0], 'kind') + ' status=' + TH12.Str(pItems[0], 'status') + ' reason=' + TH12.Str(pItems[0], 'reason');
 end;
 
 /// <summary>True when the single item of pName has this kind and status.</summary>
 function Is1(const pItems: TArray<TJSONObject>; const pKind, pStatus: string): Boolean;
 begin
-  Result:= (Length(pItems) >= 1) and ((pKind = '') or (TH12.Str(pItems[0], 'kind') = pKind)) and (TH12.Str(pItems[0], 'status') = pStatus);
+  Result:= (Length(pItems) >= 1) and ((pKind = '') or SameText(TH12.Str(pItems[0], 'kind'), pKind)) and SameText(TH12.Str(pItems[0], 'status'), pStatus);
 end;
 
 /// <summary>The runner's fixture: uMain.pas, one entry per line, and a project that lists it.</summary>
@@ -176,17 +194,21 @@ begin
 
   // PREMISE: the index-driven pass alone offers none of these -- they are not project files.
   var Plain: TJSONObject:= pUf.RunJson([]);
-  var Libs: string:= '';
+  var Libs: TArray<string>:= nil;
   var NLib: Integer:= 0;
-  var Arr: TJSONArray:= (if Plain = nil then nil else Plain.GetValue('items') as TJSONArray);
-  if Arr <> nil then
+  var Arr: TJSONArray:= (if not Assigned(Plain) then nil else Plain.GetValue('items') as TJSONArray);
+  if Assigned(Arr) then
+  begin
     for var V: TJSONValue in Arr do
     begin
-      Libs:= Libs + (if Libs = '' then '' else ', ') + TH12.Str(V, 'unit');
+      Libs:= Libs + [TH12.Str(V, 'unit')];
       if C4Rx(TH12.Str(V, 'unit'), '^(System|Vcl)\.') then
+      begin
         Inc(NLib);
+      end;
     end;
-  pRec.Add(LAB_P1, (Plain <> nil) and (NLib = 0), 'items: ' + Libs);
+  end;
+  pRec.Add(LAB_P1, Assigned(Plain) and (NLib = 0), 'items: ' + string.Join(', ', Libs));
 
   var R: TJSONObject:= pUf.RunJson(['--only', UNIT_REG]);
   var It: TArray<TJSONObject>:= ItemsOf(R, UNIT_REG);
@@ -209,13 +231,13 @@ begin
   // --apply really writes, and says so.
   var W: TJSONObject:= pUf.RunJson(['--only', UNIT_REG, '--apply']);
   var After: string:= TFile.ReadAllText(pUf.UnitPath);
-  var Applied: Boolean:= (W <> nil) and (W.GetValue('applied') is TJSONTrue);
-  pRec.Add(LAB_W1, Applied, 'applied=' + (if W = nil then 'no document' else TH12.Str(W, 'applied')));
+  var Applied: Boolean:= Assigned(W) and (W.GetValue('applied') is TJSONTrue);
+  pRec.Add(LAB_W1, Applied, 'applied=' + (if not Assigned(W) then 'no document' else TH12.Str(W, 'applied')));
   pRec.Add(LAB_W2, C4Rx(After, '(?m)^\s*//\s*System\.Win\.Registry,'), After);
   pRec.Add(LAB_W3, C4Rx(After, '(?m)^\s*System\.StrUtils,') and C4Rx(After, '(?m)^\s*Vcl\.Controls,'), After);
   var Bak: string:= pUf.UnitPath + '.bak';
   pRec.Add(LAB_W4, TFile.Exists(Bak) and C4Rx(TFile.ReadAllText(Bak), '(?m)^\s*System\.Win\.Registry,'), Bak);
-  var Backup: string:= (if W = nil then '' else TH12.Str(W, 'backup'));
+  var Backup: string:= (if not Assigned(W) then '' else TH12.Str(W, 'backup'));
   pRec.Add(LAB_W5, C4Rx(Backup, 'uMain\.pas\.bak$'), 'backup=' + Backup);
 end;
 
@@ -256,7 +278,9 @@ end;
 procedure TDLPs2511UsesFixForcedLibraryUnitTest.TPs2511UsesFixForcedLibraryUnitCheck(const pId: string);
 begin
   if FSkip <> '' then
+  begin
     Assert.Pass(FSkip);
+  end;
   FRec.AssertCheck(pId);
 end;
 

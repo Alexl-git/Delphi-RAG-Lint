@@ -1,0 +1,22 @@
+# autotest__run_rename_form_component	static+runtime labels; seed log: C:\TEMP\claude\lanes\v250\PS25-11\scratch\seed\tests__autotest__run_rename_form_component.ps1.log
+f1 0 undecided	static+runtime	1	
+f1 3 form edits: object, Prop = Name, inherited	static+runtime	1	
+f2 applies, exit 0	static+runtime	1	
+f2 object header	static+runtime	1	
+f2 property value	static+runtime	1	
+f2 a string stays	static+runtime	1	
+f2 descendant inherited header	static+runtime	1	
+f2 the field	static+runtime	1	
+f3 the unrelated form is byte-identical	static+runtime	1	
+f3 the unrelated unit is byte-identical	static+runtime	1	
+f4 0 undecided, 2 form edits	static+runtime	1	
+f4 applies, Prop = Owner.Name followed	static+runtime	1	
+f5 builds	static+runtime	1	
+f5 every form loads; each FocusControl and the cross-form menu bound	static+runtime	1	
+pc1 a field renamed without its form compiles	static+runtime	1	
+pc1 and the field is nil at run time	static+runtime	1	
+n1 a frame's component overridden under an inline: [dfm-name-unbound]	static+runtime	1	
+n1b its sibling, not overridden there, is proved	static+runtime	1	
+n2 a published property stays refused: [dfm-name-unbound]	static+runtime	1	
+n3 a plain list value is a form edit, not refused	static+runtime	1	
+n4 a form whose root class is not indexed: [dfm-name-unbound]	static+runtime	1	

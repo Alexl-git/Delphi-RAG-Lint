@@ -29340,7 +29340,7 @@ begin
                                  removing could build clean and fail at runtime;
         cannot tell           -> skipped, never touched.
       Every edit still goes through TryEdit, so nothing is written that adds a
-      compile error. Pinned by run_uses_fix_forced_library_unit.ps1. }
+      compile error. Pinned by DLTester DLT.Ps2511.UsesFixForcedLibraryUnit. }
     if Length(AArgs.OnlySections) > 0 then
       for Uo in UU do
       begin

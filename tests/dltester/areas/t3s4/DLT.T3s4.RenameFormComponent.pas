@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
   System.IOUtils,
   Winapi.Windows,
   DLT.Process,
@@ -118,7 +119,7 @@ begin
 end;
 
 const
-  RSVARS_BAT = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-23 PS25-11: the installed Delphi rsvars.bat as in the runner (the load proof needs RAD Studio; it SKIPs without)
+  RSVARS_BAT = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@c738 -- REVIEWED 2026-12-23 PS25-11: the installed Delphi rsvars.bat as in the runner (the load proof needs RAD Studio; it SKIPs without)
   BUILD_MS = 600000;
   RUN_MS = 60000;
   TAIL_CHARS = 600;
@@ -149,12 +150,14 @@ begin
     '  var Field:= F.FieldAddress(''BtnRun'');', '  Writeln(if Field = nil then ''no-field'' else if PPointer(Field)^ = nil then ''field-nil'' else ''field-bound'');', 'end.']));
   var Bat: string:= Dir + '.bat';
   TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + RSVARS_BAT + '"'#13#10'cd /D "' + Dir + '"'#13#10'dcc64 -B -Q "-NSSystem;Winapi;Vcl;Vcl.Imaging;Data" FcLoad.dpr'#13#10'exit /b %ERRORLEVEL%'#13#10, TEncoding.ASCII);
-  var Slot: IT4eSlot:= TT4eDcc.Slot(False);
+  var Slot: IT4eSlot:= TT4eDcc.Slot(False);  // dl:ok write-only-local@071e -- REVIEWED 2026-12-23 PS25-11: the reference IS the dcc gate slot; holding it and then setting it to nil releases the gate before the run
   var B: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', Bat], Dir, BUILD_MS);
   pBuilt:= B.ExitCode = 0;
   pExit:= -1;
   if not pBuilt then
+  begin
     Exit(Copy(B.Both, Max(1, Length(B.Both) - TAIL_CHARS), TAIL_CHARS));
+  end;
   Slot:= nil;
   var R: TDLProcResult:= TDLProcess.Run(Dir + '\FcLoad.exe', [], Dir, RUN_MS);
   pExit:= R.ExitCode;
@@ -169,7 +172,9 @@ begin
   if not TFile.Exists(RSVARS_BAT) then
   begin
     for var Id: string in [ID_F5_BUILDS, ID_F5_LOADS, ID_PC1_COMPILES, ID_PC1_NIL] do
+    begin
       pRec.Add(Id, True, 'SKIP: no rsvars.bat, no load proof');
+    end;
     Exit;
   end;
   var Built: Boolean;
