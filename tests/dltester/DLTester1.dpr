@@ -720,7 +720,9 @@ uses
   DLT.Area.V240ppunset24 in 'areas\v240ppunset24\DLT.Area.V240ppunset24.pas',
   DLT.V240ppunset24.UnsetProperty in 'areas\v240ppunset24\DLT.V240ppunset24.UnsetProperty.pas',
   DLT.Area.V240eventidx24 in 'areas\v240eventidx24\DLT.Area.V240eventidx24.pas',
-  DLT.V240eventidx24.EventIdx in 'areas\v240eventidx24\DLT.V240eventidx24.EventIdx.pas';
+  DLT.V240eventidx24.EventIdx in 'areas\v240eventidx24\DLT.V240eventidx24.EventIdx.pas',
+  DLT.Area.V240castfn24 in 'areas\v240castfn24\DLT.Area.V240castfn24.pas',
+  DLT.V240castfn24.HomonymCast in 'areas\v240castfn24\DLT.V240castfn24.HomonymCast.pas';
 
 const
   EXIT_FAILED = 1;

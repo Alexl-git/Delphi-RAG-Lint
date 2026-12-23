@@ -18,7 +18,10 @@ unit DRagLint.Lint.RefTypeRules;  // dl:ok unit-too-large@cf10 -- REVIEWED 2026-
   continued by name in the library index. Homonyms are intersected: an ancestor
   counts only when EVERY class of that name has it, so a homonym can only make a
   rule silent, never make it fire. No library index and an unresolved ancestor
-  leave the closure incomplete, which is also silence.
+  leave the closure incomplete, which is also silence. A type name with homonyms
+  is first resolved at its site as the compiler does (2.4 CASTFN24): a written
+  unit qualifier, else the file's own unit, else the LAST uses entry that declares
+  it, back to System; only a name the scope cannot pick stays intersected.
 
   Inside a `with` body a bare name may bind to a member of the with-expression,
   and that binding is the part of the index a rule cannot check, so an operand
@@ -416,6 +419,9 @@ const
   NODE_LAMBDA      = 'lambda';
   NODE_DEFPROC     = 'defProc';
   DOT_SEP    = '.';
+  { 2.4 CASTFN24: the symbol kinds that name a type, and the unit every file sees first. }
+  TYPE_SYMBOL_KINDS = [skClass, skInterface, skRecord, skEnum, skTypeAlias];
+  SYSTEM_UNIT      = 'system';
   FIELD_HEADER     = 'header';
   FIELD_NAME       = 'name';
   { The classes whose members are not thread-safe, by leaf name. TCustomForm is listed beside
@@ -565,6 +571,15 @@ type
       FByName  : TDictionary<string, TTypeFacts>;
       FById    : TDictionary<Int64, TTypeFacts>;
       FLibName : TDictionary<string, TTypeFacts>;
+      { 2.4 CASTFN24: a homonym type name resolved through the scanned file's scope. FTypeRows = the
+        type rows of one name ('p|' project, 'l|' library + leaf); FScoped = the facts of the one unit
+        the scope picked ('p|'/'l|' + unit + '|' + leaf); FUsesOf = per file, 'system' then its uses
+        (interface, then implementation, as written). FFileUnit / FFileUses = the file now scanned. }
+      FTypeRows: TDictionary<string, TArray<TSymbol>>;
+      FScoped  : TDictionary<string, TTypeFacts>;
+      FUsesOf  : TDictionary<Int64, TArray<string>>;
+      FFileUnit: string;
+      FFileUses: TArray<string>;
       FQuery   : TFDQuery;
       FPath    : string;
       FFileId  : Int64;
@@ -631,6 +646,9 @@ type
       function MergeSymbols(const AStore: ISymbolStore; const ASyms: TArray<TSymbol>; const AName: string;
         AOutermost: Boolean): TTypeFacts;
       function LibraryFacts(const ALeaf: string): TTypeFacts;
+      procedure LoadFileScope(AFileId: Int64; const APath: string);
+      function TypeRows(AFromLib: Boolean; const ALeaf: string): TArray<TSymbol>;
+      function VisibleFacts(const ALeaf, AQualifier: string; const AMerged: TTypeFacts): TTypeFacts;
       function FactsOfName(const AName: string): TTypeFacts;
       function FactsOfId(AId: Int64): TTypeFacts;
       function WrittenType(const ANode: TTSNode): TTypeFacts;
@@ -847,6 +865,9 @@ begin
   FByName  := TDictionary<string, TTypeFacts>.Create;
   FById    := TDictionary<Int64, TTypeFacts>.Create;
   FLibName := TDictionary<string, TTypeFacts>.Create;
+  FTypeRows:= TDictionary<string, TArray<TSymbol>>.Create;
+  FScoped  := TDictionary<string, TTypeFacts>.Create;
+  FUsesOf  := TDictionary<Int64, TArray<string>>.Create;
   FSymbols := TDictionary<Int64, TSymbol>.Create;
   FAliasOf := TDictionary<string, string>.Create;
   FGuards  := TDictionary<string, Boolean>.Create;
@@ -882,6 +903,9 @@ begin
   FAliasOf.Free;
   FSymbols.Free;
   FGuards.Free;
+  FUsesOf.Free;
+  FScoped.Free;
+  FTypeRows.Free;
   FLibName.Free;
   FById.Free;
   FByName.Free;
@@ -1121,14 +1145,12 @@ end;
 
 function TRefTypeScan.MergeSymbols(const AStore: ISymbolStore; const ASyms: TArray<TSymbol>; const AName: string;
   AOutermost: Boolean): TTypeFacts;
-const
-  TYPE_KINDS = [skClass, skInterface, skRecord, skEnum, skTypeAlias];
 begin
   Result:= Default(TTypeFacts);
   var First: Boolean:= True;
   for var S: TSymbol in ASyms do
   begin
-    if S.Kind not in TYPE_KINDS then Continue;
+    if S.Kind not in TYPE_SYMBOL_KINDS then Continue;
     var One: TTypeFacts:= FactsOfSymbol(AStore, S, AOutermost);
     if First then
     begin
@@ -1162,18 +1184,163 @@ begin
   FLibName.Add(Key, Result);
 end;
 
+{ The unit a top-level type row is declared in, lower case: its qualified name minus '.' + its name.
+  A nested type yields 'unit.touter', which no uses entry names. }
+function UnitOfRow(const ASym: TSymbol): string;
+begin
+  Result:= '';
+  var Q: string:= ASym.QualifiedName;
+  if Q.Length > ASym.Name.Length + 1 then
+  begin
+    Result:= Q.Substring(0, Q.Length - ASym.Name.Length - 1).ToLower;
+  end;
+end;
+
+{ A uses entry (or a written qualifier) names a unit when it is that unit or its unit-scope-free tail
+  (`StdCtrls` for Vcl.StdCtrls). }
+function UnitNamed(const ARowUnit, AName: string): Boolean;
+begin
+  Result:= (not ARowUnit.IsEmpty) and (SameText(ARowUnit, AName) or ARowUnit.EndsWith(DOT_SEP + AName, {IgnoreCase=}True));
+end;
+
+procedure TRefTypeScan.LoadFileScope(AFileId: Int64; const APath: string);
+begin
+  FFileUnit:= ChangeFileExt(ExtractFileName(APath), '').ToLower;
+  if FUsesOf.TryGetValue(AFileId, FFileUses) then Exit;
+  var Intf: TArray<string>:= [SYSTEM_UNIT];
+  var Impl: TArray<string>:= nil;
+  for var U: TUnitUse in FStore.GetUnitUsesForFile(AFileId) do
+  begin
+    if U.Section = uusImplementation then
+    begin
+      Impl:= Impl + [U.UnitName.ToLower];
+    end
+    else
+    begin
+      Intf:= Intf + [U.UnitName.ToLower];
+    end;
+  end;
+  FFileUses:= Intf + Impl;
+  FUsesOf.Add(AFileId, FFileUses);
+end;
+
+function TRefTypeScan.TypeRows(AFromLib: Boolean; const ALeaf: string): TArray<TSymbol>;
+begin
+  var Key: string:= (if AFromLib then 'l|' else 'p|') + ALeaf.ToLower;
+  if FTypeRows.TryGetValue(Key, Result) then Exit;
+  Result:= nil;
+  var Store: ISymbolStore:= if AFromLib then FLib else FStore;
+  for var S: TSymbol in Store.FindSymbolsByExactName(ALeaf) do
+  begin
+    if S.Kind in TYPE_SYMBOL_KINDS then
+    begin
+      Result:= Result + [S];
+    end;
+  end;
+  FTypeRows.Add(Key, Result);
+end;
+
+{ The unit of ARows the first of ANames (search order) declares; '' when none does or when two units
+  answer one entry by their tail. }
+function VisibleUnit(const ARows: TArray<TSymbol>; const ANames: TArray<string>): string;
+begin
+  Result:= '';
+  for var N: string in ANames do
+  begin
+    for var S: TSymbol in ARows do
+    begin
+      if SameText(UnitOfRow(S), N) then Exit(N);
+    end;
+    var Hit: string:= '';
+    for var S: TSymbol in ARows do
+    begin
+      var U: string:= UnitOfRow(S);
+      if not UnitNamed(U, N) or SameText(U, Hit) then Continue;
+      { Two units answer one entry by their tail (Vcl.StdCtrls, FMX.StdCtrls for `StdCtrls`): the
+        project's unit scope names decide, and the index does not hold them -- decline. }
+      if not Hit.IsEmpty then Exit('');
+      Hit:= U;
+    end;
+    if not Hit.IsEmpty then Exit(Hit);
+  end;
+end;
+
+function TRefTypeScan.VisibleFacts(const ALeaf, AQualifier: string; const AMerged: TTypeFacts): TTypeFacts;
+begin
+  Result:= AMerged;
+  var FromLib: Boolean:= False;
+  var Rows: TArray<TSymbol>:= TypeRows(False, ALeaf);
+  if Length(Rows) = 0 then
+  begin
+    if not Assigned(FLib) then Exit;
+    FromLib:= True;
+    Rows   := TypeRows(True, ALeaf);
+  end;
+  { Delphi's order: a written qualifier; else the unit itself (a project row only), then the uses
+    entry listed LAST, back to System. }
+  var Names: TArray<string>:= nil;
+  if AQualifier.IsEmpty then
+  begin
+    if not FromLib then
+    begin
+      Names:= [FFileUnit];
+    end;
+    for var I: Integer:= High(FFileUses) downto 0 do
+    begin
+      Names:= Names + [FFileUses[I]];
+    end;
+  end
+  else
+  begin
+    Names:= [AQualifier.ToLower];
+  end;
+  var UnitName: string:= VisibleUnit(Rows, Names);
+  if UnitName.IsEmpty then Exit;
+  var Key: string:= (if FromLib then 'l|' else 'p|') + UnitName + '|' + ALeaf.ToLower;
+  if FScoped.TryGetValue(Key, Result) then Exit;
+  Result:= Default(TTypeFacts);
+  var Store: ISymbolStore:= if FromLib then FLib else FStore;
+  { One unit may hold a forward and a full declaration: the full one carries the ancestry. }
+  for var S: TSymbol in Rows do
+  begin
+    if not SameText(UnitOfRow(S), UnitName) then Continue;
+    var One: TTypeFacts:= FactsOfSymbol(Store, S, {AOutermost=}not FromLib);
+    if (not Result.Known) or (Length(One.Closure) > Length(Result.Closure)) then
+    begin
+      Result:= One;
+    end;
+  end;
+  Result:= if Result.Known then Result else AMerged;
+  Result.Name:= ALeaf;
+  FScoped.Add(Key, Result);
+end;
+
 function TRefTypeScan.FactsOfName(const AName: string): TTypeFacts;
 begin
   var Leaf: string:= LeafOf(AName);
   var Key : string:= Leaf.ToLower;
-  if FByName.TryGetValue(Key, Result) then Exit;
-  if Leaf.Contains('<') or Leaf.Contains(' ') then Result:= Default(TTypeFacts)
-  else
+  if not FByName.TryGetValue(Key, Result) then
   begin
-    Result:= MergeSymbols(FStore, FStore.FindSymbolsByExactName(Leaf), Leaf, {AOutermost=}True);
-    if not Result.Known then Result:= LibraryFacts(Leaf);
+    if Leaf.Contains('<') or Leaf.Contains(' ') then
+    begin
+      Result:= Default(TTypeFacts);
+    end
+    else
+    begin
+      Result:= MergeSymbols(FStore, FStore.FindSymbolsByExactName(Leaf), Leaf, {AOutermost=}True);
+      if not Result.Known then
+      begin
+        Result:= LibraryFacts(Leaf);
+      end;
+    end;
+    FByName.Add(Key, Result);
   end;
-  FByName.Add(Key, Result);
+  if not Result.Homonym then Exit;
+  { 2.4 CASTFN24 (owner ruling A): a homonym binds, at THIS site, to the one class the file's scope
+    names -- the written qualifier, else the unit itself, else the last uses entry that declares it. }
+  var Trimmed: string:= AName.Trim;
+  var Qualifier: string:= if Trimmed.Length > Leaf.Length + 1 then Trimmed.Substring(0, Trimmed.Length - Leaf.Length - 1) else '';
+  Result:= VisibleFacts(Leaf, Qualifier, Result);
 end;
 
 function TRefTypeScan.FactsOfId(AId: Int64): TTypeFacts;
@@ -1199,7 +1366,9 @@ begin
     { A bound name that is not a type (a variable, a routine) is not a type name. }
     Exit(Default(TTypeFacts));
   end;
-  Result:= FactsOfName(Text(Name));
+  { 2.4 CASTFN24: `Vcl.StdCtrls.TButton(X)` keeps its written qualifier, which picks one homonym. }
+  Result:= FactsOfName(if ANode.NodeType = TYPE_NODE_ID then Text(Name)
+    else Text(ANode.ChildByField(FIELD_LHS)).Trim + DOT_SEP + Text(Name).Trim);
 end;
 
 function TRefTypeScan.CastTarget(const ANode: TTSNode; out AFacts: TTypeFacts; out AOperand: TTSNode): Boolean;
@@ -1931,6 +2100,7 @@ begin
   FFileId:= AFileId;
   FPath  := Path;
   FSrc   := PF.Src;
+  LoadFileScope(AFileId, Path);
   LoadRefs(AFileId);
   Result:= True;
 end;
@@ -1974,6 +2144,7 @@ begin
         FFileId:= SavedFile;
       end;
       FPath:= SavedPath;
+      LoadFileScope(SavedFile, SavedPath);
       FSrc := SavedSrc;
       FSelfFacts:= SavedSelf;
       FWithDepth:= SavedWith;
@@ -2276,6 +2447,7 @@ begin
   var PF: TParsedFile:= TAstParseCache.Get(FPath);
   if PF.Tree = nil then Exit;
   FSrc:= PF.Src;
+  LoadFileScope(AFileId, FPath);
   LoadRefs(AFileId);
   if FRefs.Count = 0 then Exit;
   FWithDepth:= 0;
@@ -2320,6 +2492,7 @@ begin
   FFileId   := AFileId;
   FSrc      := ASrc;
   FWithDepth:= 0;
+  LoadFileScope(AFileId, FStore.GetFilePath(AFileId));
   LoadRefs(AFileId);
 end;
 
