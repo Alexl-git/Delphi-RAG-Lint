@@ -1,10 +1,11 @@
 unit DLT.V240dbcont24.MissScans;
 
-/// <summary>2.4 DBCONT24: `lint &lt;dir&gt; --db X` where X holds ONE of the directory's files and misses the rest.
-/// A miss used to cost a case-insensitive scan and a file-name scan of the files table per file; the probe now loads
-/// the table once. Under DRAGLINT_PROFILE the run prints `[lint-dir] membership-scans N (files M)`.</summary>
-/// <remarks>Fixture: one tests\lint file indexed into a scratch DB, six other copies linted beside it. Base engine: N &gt;= 12.
-/// Category v240dbcont24.</remarks>
+/// <summary>2.4 DBCONT24: TDbMembershipProbe answers a MISS (a file the index does not hold) from one load of the files
+/// table per DB. Before, every miss ran a case-insensitive scan and a file-name LIKE scan of the whole table, which on a
+/// library index (many thousand rows) dominated `lint &lt;dir&gt;` over files that sit in a later candidate DB.</summary>
+/// <remarks>Counter: MembershipScanCount (scans the files table paid; a probe load counts 1). Fixture: one tests\lint file
+/// indexed into a scratch DB; six other tests\lint files (which exist on disk, so the 8.3 retry runs) are the misses.
+/// On 2.3 the six misses cost 12 scans. Category v240dbcont24.</remarks>
 
 interface
 
@@ -12,25 +13,26 @@ uses
   DUnitX.TestFramework;
 
 type
-  /// <summary>Directory lint membership scans (DBCONT24).</summary>
+  /// <summary>Membership probe miss scans (DBCONT24).</summary>
   [TestFixture]
   [Category('v240dbcont24')]
   TDLV240dbcont24MissScansTest = class
   strict private
-    FErr: string;
-    FOut: string;
     FDir: string;
+    FDb: string;
+    function Miss(pIndex: Integer): string;
   public
-    /// <summary>Stages the DB (one file) and the directory (seven files), runs the directory lint under the profiler.</summary>
+    /// <summary>Stages the one-file index.</summary>
     [SetupFixture] procedure SetupFixture;
     /// <summary>Drops the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>RED on 2.3: six misses cost two scans each (N &gt;= 12).</summary>
+    /// <summary>RED on 2.3: six misses cost twelve scans; one load is one scan.</summary>
     [Test] procedure MissesShareOneLoadOfTheFilesTable;
-    /// <summary>CONTROL: the counter line covers all seven files, so a small N is not a skipped loop.</summary>
-    [Test] procedure CounterLineCoversAllFiles;
-    /// <summary>CONTROL: every file is still linted (the indexed one and the six misses).</summary>
-    [Test] procedure EveryFileIsStillLinted;
+    /// <summary>CONTROL: the probe's answers equal the one-shot DbMembership for a member, a case-variant member, existing and
+    /// absent non-members.</summary>
+    [Test] procedure ProbeAnswersEqualOneShot;
+    /// <summary>CONTROL: the member is still found (byte-exact SQL) and is not counted as a scan.</summary>
+    [Test] procedure MemberIsFoundWithoutAScan;
   end;
 
 implementation
@@ -38,48 +40,29 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.Math,
-  System.RegularExpressions,
-  Winapi.Windows,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir,
-  DLT.T3s1.Common;
+  DLT.T3s1.Common,
+  DRagLint.Storage.FileMembership;
 
 const
-  MAX_SCANS = 3;
-  MISS_COUNT = 6;
-  SHOWN_CHARS = 300;
-  PATTERN = 'membership-scans (\d+) \(files (\d+)\)';
+  MEMBER = 'raise-in-destructor';
+  MISSES: array[0..5] of string = ('try-except-swallowed', 'weak-hash-for-secret', 'assert-call', 'bare-except', 'approx-constant', 'bad-bit-mask');
 
-function ScansOf(const pErr: string): Integer;
+function TDLV240dbcont24MissScansTest.Miss(pIndex: Integer): string;
 begin
-  var M: TMatch:= TRegEx.Match(pErr, PATTERN);
-  Result:= if M.Success then StrToInt(M.Groups[1].Value) else -1;
+  Result:= TDLPaths.Repo('tests\lint\' + MISSES[pIndex] + '.pas');
 end;
 
 procedure TDLV240dbcont24MissScansTest.SetupFixture;
 begin
   FDir:= TDLWorkDir.New('v240dbcont24');
-  var Member: string:= TPath.Combine(FDir, 'member');
   var Src: string:= TPath.Combine(FDir, 'src');
-  TDirectory.CreateDirectory(Member);
   TDirectory.CreateDirectory(Src);
-  var Base: string:= TDLPaths.Repo('tests\lint\raise-in-destructor.pas');
-  TFile.Copy(Base, TPath.Combine(Member, 'MemberUnit.pas'), True);
-  TFile.Copy(Base, TPath.Combine(Src, 'MemberUnit.pas'), True);
-  for var I: Integer:= 1 to MISS_COUNT do
-    TFile.Copy(Base, TPath.Combine(Src, Format('MissUnit%d.pas', [I])), True);
-  var Db: string:= TPath.Combine(FDir, 'member.sqlite');
-  TDLProcess.Run(TT3.Exe, ['index', Member, '--db', Db], FDir);
-  SetEnvironmentVariable('DRAGLINT_PROFILE', '1');
-  try
-    var R: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['lint', Src, '--db', Db, '--json'], FDir);
-    FErr:= R.StdErr;
-    FOut:= R.StdOut;
-  finally
-    SetEnvironmentVariable('DRAGLINT_PROFILE', nil);
-  end;
+  TFile.Copy(TDLPaths.Repo('tests\lint\' + MEMBER + '.pas'), TPath.Combine(Src, MEMBER + '.pas'), True);
+  FDb:= TPath.Combine(FDir, 'member.sqlite');
+  TDLProcess.Run(TT3.Exe, ['index', Src, '--db', FDb], FDir);
 end;
 
 procedure TDLV240dbcont24MissScansTest.TearDownFixture;
@@ -89,21 +72,46 @@ end;
 
 procedure TDLV240dbcont24MissScansTest.MissesShareOneLoadOfTheFilesTable;
 begin
-  var N: Integer:= ScansOf(FErr);
-  Assert.IsTrue(InRange(N, 0, MAX_SCANS), Format('scans=%d: %s', [N, FErr.Substring(0, Min(SHOWN_CHARS, FErr.Length))]));
+  var Probe: TDbMembershipProbe:= TDbMembershipProbe.Create(FDb);
+  try
+    var Before: Integer:= MembershipScanCount;
+    for var I: Integer:= Low(MISSES) to High(MISSES) do
+      Assert.IsFalse(Probe.Contains(Miss(I)), MISSES[I] + ' is not in the index');
+    Assert.AreEqual(1, MembershipScanCount - Before, 'six misses, one load of the files table');
+  finally
+    Probe.Free;
+  end;
 end;
 
-procedure TDLV240dbcont24MissScansTest.CounterLineCoversAllFiles;
+procedure TDLV240dbcont24MissScansTest.ProbeAnswersEqualOneShot;
 begin
-  Assert.IsTrue(TRegEx.IsMatch(FErr, 'membership-scans \d+ \(files ' + IntToStr(MISS_COUNT + 1) + '\)'), FErr);
+  var Asked: TArray<string>:= [
+    TPath.Combine(TPath.Combine(FDir, 'src'), MEMBER + '.pas'),
+    UpperCase(TPath.Combine(TPath.Combine(FDir, 'src'), MEMBER + '.pas')),
+    TPath.Combine(TPath.Combine(FDir, 'src'), 'no-such-file.pas'),
+    Miss(0), Miss(3)];
+  var Probe: TDbMembershipProbe:= TDbMembershipProbe.Create(FDb);
+  try
+    for var P: string in Asked do
+    begin
+      var R1, R2: string;
+      Assert.AreEqual(Ord(DbMembership(FDb, P, R1)), Ord(Probe.Membership(P, R2)), P);
+    end;
+  finally
+    Probe.Free;
+  end;
 end;
 
-procedure TDLV240dbcont24MissScansTest.EveryFileIsStillLinted;
+procedure TDLV240dbcont24MissScansTest.MemberIsFoundWithoutAScan;
 begin
-  Assert.IsTrue(FErr.Contains('MemberUnit.pas') or FOut.Contains('MemberUnit.pas'), 'MemberUnit missing');
-  for var I: Integer:= 1 to MISS_COUNT do
-    Assert.IsTrue(FErr.Contains(Format('MissUnit%d.pas', [I])) or FOut.Contains(Format('MissUnit%d.pas', [I])),
-      Format('MissUnit%d missing: %s', [I, FOut.Substring(0, Min(SHOWN_CHARS, FOut.Length))]));
+  var Probe: TDbMembershipProbe:= TDbMembershipProbe.Create(FDb);
+  try
+    var Before: Integer:= MembershipScanCount;
+    Assert.IsTrue(Probe.Contains(TPath.Combine(TPath.Combine(FDir, 'src'), MEMBER + '.pas')), 'member');
+    Assert.AreEqual(0, MembershipScanCount - Before, 'a byte-exact hit never scans');
+  finally
+    Probe.Free;
+  end;
 end;
 
 initialization
