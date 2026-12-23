@@ -31,6 +31,7 @@ uses
   EMapWin32,
   EAppConsole,
   EDialogConsole,
+  EFileMemory,
   ExceptionLog7,
   {$ENDIF EurekaLog}
   {$I DLTester.EngineUnits.inc}
@@ -744,6 +745,11 @@ var
 
 begin
   {$IFDEF EurekaLog}
+  { INTPS24: EurekaLog backs its debug-info string lists with a SWAP file by default (<GUID>.tmp in the CURRENT TEMP,
+    FILE_FLAG_DELETE_ON_CLOSE, share mode 0, held until the process ends). Once DLT.Temp has pointed TEMP at the run root,
+    that held file keeps the run root alive and fails the DTEST-HYG temp_growth check. Memory backing writes no file.
+    Set here, after EurekaLog's own start-up (which sets this variable itself), not in an earlier unit initialization. }
+  EFileMemory._Storage:= TStorageMemoryStream;
   { EUREKATEST24: crash reports go to %DLTESTER_EL_DIR%, default <exe folder>\el-reports (one .el file per day) }
   CurrentEurekaLogOptions.SaveLogFile:= True;
   CurrentEurekaLogOptions.OutputPath:= if System.SysUtils.GetEnvironmentVariable('DLTESTER_EL_DIR') <> '' then System.SysUtils.GetEnvironmentVariable('DLTESTER_EL_DIR') else ExtractFilePath(ParamStr(0)) + 'el-reports';
