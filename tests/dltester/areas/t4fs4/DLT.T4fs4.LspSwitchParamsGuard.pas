@@ -109,7 +109,7 @@ begin
   var Reg: TRegistry:= TRegistry.Create(KEY_ALL_ACCESS);
   try
     Reg.RootKey:= HKEY_CURRENT_USER;
-    TS4Switch.Exe;  // fail loudly when the artifact is not staged
+    if TS4Switch.Missing <> '' then Exit;  // reported once by RequireStaged in the checks
     FRec.Add('the scratch reg-root is NOT the real Embarcadero LSP key', not RegRoot.ToLower.Contains('embarcadero'), RegRoot);
     Reg.DeleteKey(RegRoot);
     var FakeExe: string:= Fx.P('draglint-switch-guard-fake.exe');
@@ -156,6 +156,7 @@ end;
 
 procedure TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck(const pId: string);
 begin
+  TS4Switch.RequireStaged;
   FRec.AssertCheck(pId);
 end;
 
