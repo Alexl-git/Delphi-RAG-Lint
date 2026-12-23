@@ -206,6 +206,14 @@ begin
   Result:= Result and (A.SrcLine = B.SrcLine) and (A.SrcCol = B.SrcCol);
 end;
 
+{ 2.4 FPFIX24-5 P1: a typed constructor sink (TURI.Create, TRegEx.Create) matches a handler row only when the receiver IS that class;
+  EChartsQuestion.Create(E.Message) is not the catalogued API. }
+function ReceiverIsSinkType(const AEntry: TTaintSinkEntry; const ARow: TDataFlowRow): Boolean;
+begin
+  Result:= (AEntry.TypeName = '') or not SameText(AEntry.Name, 'Create')
+            or SameText(Copy(ARow.DstReceiver, LastDelimiter('.', ARow.DstReceiver) + 1, MaxInt), AEntry.TypeName);
+end;
+
 function SinkShapeMatches(const AEntry: TTaintSinkEntry; const ARow: TDataFlowRow): Boolean;
 var
   KindOk: Boolean;
@@ -219,7 +227,8 @@ begin
       for Idx in AEntry.Args do KindOk:= KindOk or (Idx = ARow.DstIndex);
   end;
   Result:= KindOk and SameText(AEntry.Name, ARow.DstName)
-           and ((AEntry.ReceiverSuffix = '') or EndsText(AEntry.ReceiverSuffix, ARow.DstReceiver));
+           and ((AEntry.ReceiverSuffix = '') or EndsText(AEntry.ReceiverSuffix, ARow.DstReceiver))
+           and ReceiverIsSinkType(AEntry, ARow);
 end;
 
 { The ONE finding of a handler sink site and rule. AInner = the inner walk's findings at the

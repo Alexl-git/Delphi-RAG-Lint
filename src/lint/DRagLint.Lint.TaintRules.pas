@@ -4124,6 +4124,12 @@ begin
   end
   else if SameText(ARow.DstReceiver, AEntry.TypeName) then Result:= True { `Exception.Create(..)`: the class itself }
   else if R.RecvType <> '' then Result:= TypeIs(STORE_PROJECT, ARow.FileId, R.RecvType, AEntry.TypeName)
+  else if SameText(AEntry.Name, 'Create') and (ARow.DstReceiver <> '') then
+  begin
+    { 2.4 FPFIX24-5 P1: a constructor sink names a class reference, never a variable; `Exception.Create(X)` is that
+      class, so it matches only a type that is, or descends from, the catalogued one -- no name-only weak match }
+    Result:= TypeIs(STORE_PROJECT, ARow.FileId, WithoutArgs(ARow.DstReceiver), AEntry.TypeName);
+  end
   else
   begin
     { a typed sink is a member: a bare `Copy(S, 1, 2)` is never `TFile.Copy`; a member
