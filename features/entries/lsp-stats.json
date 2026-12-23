@@ -21,36 +21,45 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--facts",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the type-facts file (typefacts output) to read."
         },
         {
           "name": "--examples",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "number of example lines shown per entry."
         },
         {
           "name": "--limit",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "stop after N rows (default: the verb's own limit); a truncated list says so."
         },
         {
           "name": "--dl-version",
-          "arg": "<label>"
+          "arg": "<label>",
+          "summary": "label of the drag-lint version recorded with the statistics."
         },
         {
           "name": "--library-db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         },
         {
-          "name": "--no-record"
+          "name": "--no-record",
+          "summary": "do not record this run in the statistics."
         },
         {
-          "name": "--trend"
+          "name": "--trend",
+          "summary": "show the trend over time instead of the latest figures only."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ]
     }
@@ -74,9 +83,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.1.0",
-    "surfaceHash": "a7f9046e52f214c17f0d10c71df95b0f888c9ec00252fb83fe398b3eb201cd60"
+    "build": "2.3.0",
+    "surfaceHash": "f09f9ae8b3c65782a5117756ae2489558ef7ac3bfa6334f8612a448ff1469b06"
   }
 }

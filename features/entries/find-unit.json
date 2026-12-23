@@ -16,39 +16,58 @@
       "flags": [
         {
           "name": "--name",
-          "arg": "<Symbol>"
+          "arg": "<Symbol>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
           "name": "--in",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
           "name": "--project",
-          "arg": "<X.dproj>"
+          "arg": "<X.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--no-compile-gate"
+          "name": "--no-compile-gate",
+          "summary": "skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build."
         },
         {
           "name": "--rsvars",
-          "arg": "<bat>"
+          "arg": "<bat>",
+          "summary": "path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found."
         },
         {
           "name": "--build-timeout",
-          "arg": "<s>"
+          "arg": "<s>",
+          "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
         },
         {
           "name": "--db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
+        },
+        {
+          "name": "--quiet",
+          "summary": "print nothing but errors."
+        },
+        {
+          "name": "--place",
+          "arg": "library,project,repository",
+          "summary": "where a new unit may live: library, project or repository; default: all three are searched."
         }
       ],
       "helpOrder": 66,
@@ -74,9 +93,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-01",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.62.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "7cdce30e12ac37a2cc2f33407a6bb86ca7aba67ae0d94003f253d0609392bbdc"
   }
 }

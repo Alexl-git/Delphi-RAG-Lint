@@ -15,11 +15,13 @@
       "usage": "drag-lint explain <rule-id> [--json|--format json] [--rules-dir <dir>]   (what one lint rule means, why it matters, bad / good example, default, fixable, and how to suppress it; an unknown id lists the nearest ids and exits 2)",
       "flags": [
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
           "name": "--rules-dir",
-          "arg": "<dir>"
+          "arg": "<dir>",
+          "summary": "folder holding the rule definition files; default: rules\\ next to the exe."
         }
       ],
       "helpOrder": 55,
@@ -43,9 +45,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "acdc4cb4e3bc2de65ef0defe5e9b4bfd85dcf2d7011de5636d6fb065754d5373"
   }
 }

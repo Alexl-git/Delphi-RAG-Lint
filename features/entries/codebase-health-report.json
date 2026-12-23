@@ -17,26 +17,32 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--limit",
-          "arg": "N"
+          "arg": "N",
+          "summary": "stop after N rows (default: the verb's own limit); a truncated list says so."
         },
         {
           "name": "--format",
-          "arg": "text|json|dot"
+          "arg": "text|json|dot",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
           "name": "--output",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
           "name": "--render",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder the rendered graph (SVG and the dot source) is written to; needs Graphviz."
         }
       ],
       "helpOrder": 142,
@@ -66,9 +72,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "3764776b1ac24d4e3f7f7fd1c020df5590cf3db764658210fff18dd847ae668a"
+    "build": "2.3.0",
+    "surfaceHash": "e06e4ecaa1b602e874d1df67dbd5bff6c97b5e93ecea62d18e813eea0028b756"
   }
 }

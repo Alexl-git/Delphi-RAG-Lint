@@ -17,7 +17,8 @@
       "flags": [
         {
           "name": "--of",
-          "arg": "<ancestor>"
+          "arg": "<ancestor>",
+          "summary": "the ancestor type whose descendants (or the descendant whose ancestors) are listed."
         },
         {
           "name": "--db"
@@ -47,9 +48,9 @@
     }
   ],
   "verified": {
-    "date": "2026-10-26",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.35.1-alpha",
+    "build": "2.3.0",
     "surfaceHash": "c153459c27cc909884c16bd94b262b6eea72bf47a405d0980f792b089dba0cf6"
   }
 }

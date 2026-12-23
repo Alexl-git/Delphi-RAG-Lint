@@ -16,13 +16,26 @@
       "flags": [
         {
           "name": "--dproj",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the .dproj file of the project."
         },
         {
-          "name": "--platform"
+          "name": "--platform",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
-          "name": "--config"
+          "name": "--config",
+          "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
+        },
+        {
+          "name": "--in",
+          "arg": "<file.pas>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         }
       ],
       "helpOrder": 99,
@@ -46,9 +59,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "cf368d7fd0c945248a83ef5fa073337a0c9f247a443f4e96d5ffce854efa16b1"
   }
 }

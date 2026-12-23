@@ -17,10 +17,12 @@
       "flags": [
         {
           "name": "--bundle",
-          "arg": "folder"
+          "arg": "folder",
+          "summary": "the chart bundle folder (facts.json and the files next to it)."
         },
         {
-          "name": "--dry-run"
+          "name": "--dry-run",
+          "summary": "only report what would be done; nothing is written, started or changed."
         }
       ],
       "helpOrder": 53,
@@ -34,11 +36,13 @@
       "flags": [
         {
           "name": "--integration",
-          "arg": "describe"
+          "arg": "describe",
+          "summary": "the AI integration the credential belongs to (describe)."
         },
         {
           "name": "--endpoint",
-          "arg": "url"
+          "arg": "url",
+          "summary": "the OpenAI-compatible endpoint URL the credential is stored for."
         }
       ],
       "helpOrder": 54,
@@ -52,21 +56,34 @@
       "flags": [
         {
           "name": "--qname",
-          "arg": "<Foo.TBar.Baz>"
+          "arg": "<Foo.TBar.Baz>",
+          "summary": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not."
         },
         {
           "name": "--describe-in-remarks",
-          "arg": "bundle"
+          "arg": "bundle",
+          "summary": "copy the AI description of this bundle into the symbol's documentation."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
+        },
+        {
+          "name": "--strip",
+          "summary": "remove the generated documentation instead of writing it."
+        },
+        {
+          "name": "--strip",
+          "summary": "remove the generated documentation instead of writing it."
         }
       ],
       "helpOrder": 55,
@@ -80,9 +97,9 @@
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "05e1d3b1c09eb1e5a7faf0e7ee7d3c5c3c8e4318aeda32060395a85b783845e7"
+    "build": "2.3.0",
+    "surfaceHash": "d46c4f27ff97228a52ab17d88af51da63db5684f1b6504d93cd2ed735dceb38c"
   }
 }

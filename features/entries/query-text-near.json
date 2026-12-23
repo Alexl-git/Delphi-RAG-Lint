@@ -17,21 +17,26 @@
       "flags": [
         {
           "name": "--text",
-          "arg": "\"<phrase>\""
+          "arg": "\"<phrase>\"",
+          "summary": "phrase searched for in messages, captions and SQL error strings."
         },
         {
           "name": "--near",
-          "arg": "<QName>"
+          "arg": "<QName>",
+          "summary": "the symbol the search is centred on."
         },
         {
           "name": "--hops",
-          "arg": "1..3"
+          "arg": "1..3",
+          "summary": "how many hops to follow (1 to 3)."
         },
         {
-          "name": "--hops-uses"
+          "name": "--hops-uses",
+          "summary": "count hops over uses edges."
         },
         {
-          "name": "--near-boost"
+          "name": "--near-boost",
+          "summary": "rank results near the given symbol higher."
         },
         {
           "name": "--db"
@@ -62,9 +67,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "5a24ca3df0cdc5dd5ef7d161b0ea737ecf1ea7a6bc5fc8fca33cdfb4b528c490"
+    "build": "2.3.0",
+    "surfaceHash": "6151eb900620212ad27f1f83f904c91e509087e4a7109ad894a712dad8b8daef"
   }
 }

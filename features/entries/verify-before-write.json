@@ -38,34 +38,42 @@
           "name": "--apply"
         },
         {
-          "name": "--verify-edits"
+          "name": "--verify-edits",
+          "summary": "compile-check each edit and roll back one that breaks the build."
         },
         {
-          "name": "--verify-strict"
+          "name": "--verify-strict",
+          "summary": "treat any compiler warning of the edited unit as a failure of the edit."
         },
         {
           "name": "--delphi-lsp-config",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "a .delphilsp.json file passed to DelphiLSP instead of the one found next to the project."
         },
         {
           "name": "--max-dependants",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "refuse the edit when more than this many units depend on the symbol; default: the verb's own."
         },
         {
           "name": "--timeout-ms",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "milliseconds the command waits for DelphiLSP before it gives up on that question; default: the verb's own."
         },
         {
           "name": "--delphi-lsp",
-          "arg": "<exe>"
+          "arg": "<exe>",
+          "summary": "full path of the DelphiLSP.exe to use; default: found in the RAD Studio bin folder."
         },
         {
           "name": "--delphi-lsp-bits",
-          "arg": "32|64"
+          "arg": "32|64",
+          "summary": "use the 32 or 64 bit DelphiLSP of the install; default: the bitness of drag-lint itself."
         },
         {
           "name": "--trace",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "write a detailed trace of the run to this file, for a bug report."
         }
       ],
       "helpOrder": 59,
@@ -92,34 +100,42 @@
           "name": "--apply"
         },
         {
-          "name": "--verify-edits"
+          "name": "--verify-edits",
+          "summary": "compile-check each edit and roll back one that breaks the build."
         },
         {
-          "name": "--verify-strict"
+          "name": "--verify-strict",
+          "summary": "treat any compiler warning of the edited unit as a failure of the edit."
         },
         {
           "name": "--delphi-lsp-config",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "a .delphilsp.json file passed to DelphiLSP instead of the one found next to the project."
         },
         {
           "name": "--max-dependants",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "refuse the edit when more than this many units depend on the symbol; default: the verb's own."
         },
         {
           "name": "--timeout-ms",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "milliseconds the command waits for DelphiLSP before it gives up on that question; default: the verb's own."
         },
         {
           "name": "--delphi-lsp",
-          "arg": "<exe>"
+          "arg": "<exe>",
+          "summary": "full path of the DelphiLSP.exe to use; default: found in the RAD Studio bin folder."
         },
         {
           "name": "--delphi-lsp-bits",
-          "arg": "32|64"
+          "arg": "32|64",
+          "summary": "use the 32 or 64 bit DelphiLSP of the install; default: the bitness of drag-lint itself."
         },
         {
           "name": "--trace",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "write a detailed trace of the run to this file, for a bug report."
         }
       ],
       "help": ["  drag-lint lint <unit.pas> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]", "                               as for rename: DelphiLSP checks the fixed texts before they are written"]
@@ -143,9 +159,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "a30ac2e784fb3baba5dbad2b0c55395702a1f02e77c22f2e8d7dffdb739811f0"
+    "build": "2.3.0",
+    "surfaceHash": "facc59e1160ac0a60d663c5145fe364a5686f7d86e2dc04f67170d04b7430137"
   }
 }

@@ -21,14 +21,17 @@
       "flags": [
         {
           "name": "--qname",
-          "arg": "<Foo.TBar.Baz>"
+          "arg": "<Foo.TBar.Baz>",
+          "summary": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not."
         },
         {
-          "name": "--framework"
+          "name": "--framework",
+          "summary": "test framework of the generated tests: dunitx or dunit."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         }
       ],
       "helpOrder": 80,
@@ -43,9 +46,9 @@
     }
   ],
   "verified": {
-    "date": "2026-10-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.33.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "0711c74e54f178093f9b8ba98f3277dba3b92f3fcd79c609ee75f967463f3a86"
   }
 }

@@ -17,50 +17,62 @@
       "flags": [
         {
           "name": "--in",
-          "arg": "<f.pas>"
+          "arg": "<f.pas>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--db",
           "arg": "<db>"
         },
         {
-          "name": "--fix"
+          "name": "--fix",
+          "summary": "apply the fixes the rule can compute itself (a mechanical, safe rewrite); findings without a fix are only reported."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
           "name": "--project",
-          "arg": "<X.dproj>"
+          "arg": "<X.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--compile-gate"
+          "name": "--compile-gate",
+          "summary": "run the compile gate after the edit even where the verb skips it by default."
         },
         {
-          "name": "--no-compile-gate"
+          "name": "--no-compile-gate",
+          "summary": "skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build."
         },
         {
           "name": "--fix-line",
-          "arg": "<L>"
+          "arg": "<L>",
+          "summary": "line number of the finding to fix or allow (with --fix-rule)."
         },
         {
           "name": "--fix-rule",
-          "arg": "<id>"
+          "arg": "<id>",
+          "summary": "the id of the rule whose finding is fixed or allowed (with --fix-line)."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
           "name": "--platform",
-          "arg": "<p>"
+          "arg": "<p>",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
           "name": "--rsvars",
-          "arg": "<bat>"
+          "arg": "<bat>",
+          "summary": "path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found."
         },
         {
           "name": "--build-timeout",
-          "arg": "<s>"
+          "arg": "<s>",
+          "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
         }
       ],
       "help": ["  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--project <X.dproj> [--compile-gate | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes unless --no-backup)"]

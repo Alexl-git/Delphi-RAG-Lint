@@ -16,48 +16,61 @@
       "usage": "drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--typefacts-on-save] [--typefacts-budget-ms <n>]",
       "flags": [
         {
-          "name": "--proxy"
+          "name": "--proxy",
+          "summary": "run as a proxy in front of DelphiLSP, merging its answers with drag-lint's."
         },
         {
           "name": "--delphi-lsp",
-          "arg": "<path>"
+          "arg": "<path>",
+          "summary": "full path of the DelphiLSP.exe to use; default: found in the RAD Studio bin folder."
         },
         {
           "name": "--delphi-lsp-bits",
-          "arg": "32|64"
+          "arg": "32|64",
+          "summary": "use the 32 or 64 bit DelphiLSP of the install; default: the bitness of drag-lint itself."
         },
         {
           "name": "--trace",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "write a detailed trace of the run to this file, for a bug report."
         },
         {
-          "name": "--no-project-settings"
+          "name": "--no-project-settings",
+          "summary": "ignore the settings stored with the project."
         },
         {
-          "name": "--merge-diagnostics"
+          "name": "--merge-diagnostics",
+          "summary": "merge DelphiLSP diagnostics."
         },
         {
-          "name": "--merge-completion"
+          "name": "--merge-completion",
+          "summary": "merge DelphiLSP completion answers."
         },
         {
-          "name": "--merge-hover"
+          "name": "--merge-hover",
+          "summary": "merge DelphiLSP hover answers."
         },
         {
-          "name": "--merge-definition"
+          "name": "--merge-definition",
+          "summary": "merge DelphiLSP go-to-definition answers."
         },
         {
-          "name": "--merge-navigation"
+          "name": "--merge-navigation",
+          "summary": "merge DelphiLSP navigation answers."
         },
         {
           "name": "--merge-budget-ms",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "milliseconds a merge may wait."
         },
         {
-          "name": "--typefacts-on-save"
+          "name": "--typefacts-on-save",
+          "summary": "compute type facts when a file is saved."
         },
         {
           "name": "--typefacts-budget-ms",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "milliseconds a single type-facts query may take."
         }
       ]
     }
@@ -96,9 +109,9 @@
     "build": "1.33.0-alpha"
   },
   "verified": {
-    "date": "2026-12-16",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.69.0-alpha",
-    "surfaceHash": "150849ffeab2fb47ae0e66a30fe8b671eb85205ce54472921a2a04ea6c613ad3"
+    "build": "2.3.0",
+    "surfaceHash": "a192a1b0fbd176199fdb0ca723f1280ae848b9ef640a29b48ade074cdb4f274b"
   }
 }

@@ -16,22 +16,27 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<project.sqlite>"
+          "arg": "<project.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--project",
-          "arg": "<x.dproj>"
+          "arg": "<x.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--output",
-          "arg": "<dir>"
+          "arg": "<dir>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
           "name": "--max-pages",
-          "arg": "N"
+          "arg": "N",
+          "summary": "most pages written."
         },
         {
-          "name": "--full"
+          "name": "--full",
+          "summary": "do the complete job instead of the incremental one (slower, ignores cached results)."
         }
       ],
       "helpOrder": 127,
@@ -63,9 +68,9 @@
   ],
   "access": "cli-only",
   "verified": {
-    "date": "2026-11-30",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.61.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "e24da055bdba7cf92aee6c7389c1702c9711cda158a134203b6b27816869d6a9"
   }
 }

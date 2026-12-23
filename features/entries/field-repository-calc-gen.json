@@ -17,7 +17,8 @@
       "flags": [
         {
           "name": "--dfm",
-          "arg": "<file.dfm>"
+          "arg": "<file.dfm>",
+          "summary": "the .dfm file of the form the command reads (or, with --project-dfms, discovers from the project)."
         },
         {
           "name": "--unit",
@@ -29,24 +30,29 @@
         },
         {
           "name": "--select",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "file listing the ids (one per line) of the datasets, tables or forms to process; default: all of them."
         },
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
           "name": "--dry-run"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 122,
@@ -123,18 +129,22 @@
       "flags": [
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--dfm",
-          "arg": "<file.dfm>"
+          "arg": "<file.dfm>",
+          "summary": "the .dfm file of the form the command reads (or, with --project-dfms, discovers from the project)."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ]
     }
@@ -153,9 +163,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "15d85035a346ec311ca4c23cd5fc020301c26988c98cf223a7603c5f91fe3252"
   }
 }

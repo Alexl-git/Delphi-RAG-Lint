@@ -25,21 +25,34 @@
         },
         {
           "name": "--col",
-          "arg": "<c>"
+          "arg": "<c>",
+          "summary": "column number (1-based) of the position the command works on."
         },
         {
           "name": "--name",
-          "arg": "<ident>"
+          "arg": "<ident>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
           "name": "--apply"
         },
         {
-          "name": "--preview-json"
+          "name": "--preview-json",
+          "summary": "print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written."
         },
         {
           "name": "--project",
           "arg": "<X.dproj>"
+        },
+        {
+          "name": "--enable",
+          "arg": "<rule>",
+          "summary": "comma list of rule ids switched on for this run (also rules that are off by default)."
+        },
+        {
+          "name": "--enable",
+          "arg": "<rule>",
+          "summary": "comma list of rule ids switched on for this run (also rules that are off by default)."
         }
       ]
     },
@@ -67,9 +80,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "68b70c1cf978fce5e69ba2d902ab23f9f09bafcce159a31d6aab0af76def88a9"
+    "build": "2.3.0",
+    "surfaceHash": "a339f55534c66b7a4cf6d57a88d8219158d6caa34d8d4452429d584d1fbb9cb0"
   }
 }

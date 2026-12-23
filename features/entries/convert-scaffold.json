@@ -16,34 +16,42 @@
       "flags": [
         {
           "name": "--from",
-          "arg": "<FromType>"
+          "arg": "<FromType>",
+          "summary": "the start of the operation: the old name, the source symbol or the start point of a path, as the verb states."
         },
         {
           "name": "--to",
-          "arg": "<ToType>"
+          "arg": "<ToType>",
+          "summary": "the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states."
         },
         {
           "name": "--output",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
-          "name": "--surface"
+          "name": "--surface",
+          "summary": "which source to convert: dfm or pas."
         },
         {
           "name": "--depth",
-          "arg": "N"
+          "arg": "N",
+          "summary": "how many levels of the call or uses graph to follow (default: the verb's own limit)."
         },
         {
           "name": "--rules",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "conversion rules file (JSON catalogue of component mappings); default: the shipped convrules."
         },
         {
           "name": "--progress-interval",
-          "arg": "S"
+          "arg": "S",
+          "summary": "seconds between two progress lines."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         }
       ],
       "helpOrder": 93,
@@ -68,9 +76,9 @@
     "by": "CONVERTER"
   },
   "verified": {
-    "date": "2026-10-28",
-    "by": "CONVERTER",
-    "build": "1.36.0-alpha",
+    "date": "2026-12-22",
+    "by": "ENGINE",
+    "build": "2.3.0",
     "surfaceHash": "3963e11d95daca2243f41d0d4ef6674f76772d307448179669765cdc7bb85b1d"
   }
 }

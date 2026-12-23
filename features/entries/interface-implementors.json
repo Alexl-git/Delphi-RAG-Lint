@@ -17,35 +17,54 @@
       "flags": [
         {
           "name": "--target",
-          "arg": "<IFoo|IFoo.Bar|TFoo|TFoo.Bar>"
+          "arg": "<IFoo|IFoo.Bar|TFoo|TFoo.Bar>",
+          "summary": "the symbol, type or unit the command asks about."
         },
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--library-db",
-          "arg": "<lib.sqlite>"
+          "arg": "<lib.sqlite>",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         },
         {
-          "name": "--uses"
+          "name": "--uses",
+          "summary": "follow uses-clause edges as well."
         },
         {
           "name": "--max-sites",
-          "arg": "N"
+          "arg": "N",
+          "summary": "look at no more than N call sites per symbol."
         },
         {
-          "name": "--include-library"
+          "name": "--include-library",
+          "summary": "also look in the library index."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
           "name": "--output",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
+        },
+        {
+          "name": "--render",
+          "arg": "<folder>",
+          "summary": "folder the rendered graph (SVG and the dot source) is written to; needs Graphviz."
+        },
+        {
+          "name": "--render",
+          "arg": "<folder>",
+          "summary": "folder the rendered graph (SVG and the dot source) is written to; needs Graphviz."
         }
       ],
       "helpOrder": 41,
@@ -60,7 +79,8 @@
       "flags": [
         {
           "name": "--target",
-          "arg": "<IFoo|TFoo>"
+          "arg": "<IFoo|TFoo>",
+          "summary": "the symbol, type or unit the command asks about."
         },
         {
           "name": "--db",
@@ -106,9 +126,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "885b2c0c311f36cf6a683e94c1a7bf65361c2eb626f51ca7e0c5c5430e12a91f"
   }
 }

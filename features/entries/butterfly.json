@@ -16,25 +16,31 @@
       "flags": [
         {
           "name": "--qname",
-          "arg": "<X>"
+          "arg": "<X>",
+          "summary": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not."
         },
         {
           "name": "--depth",
-          "arg": "N"
+          "arg": "N",
+          "summary": "how many levels of the call or uses graph to follow (default: the verb's own limit)."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
         {
           "name": "--output",
-          "arg": "F"
+          "arg": "F",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
-          "name": "--calls-only"
+          "name": "--calls-only",
+          "summary": "follow call edges only; ignore the type and uses edges."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         }
       ],
       "helpOrder": 96,
@@ -59,9 +65,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "aa970930d7afbec71ffca6ee880f913ae772e0aeaaf41c0fe56527cc909e9259"
   }
 }

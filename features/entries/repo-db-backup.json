@@ -17,23 +17,28 @@
       "flags": [
         {
           "name": "--connection",
-          "arg": "<Firebird connection string>"
+          "arg": "<Firebird connection string>",
+          "summary": "FireDAC connection string of the Firebird database, e.g. \"Database=host:/path.fdb;User_Name=SYSDBA;Password=...;DriverID=FB\"."
         },
         {
           "name": "--verify",
-          "arg": "<full|quick>"
+          "arg": "<full|quick>",
+          "summary": "how a backup is verified: full (restore and compare) or quick (checksum only)."
         },
         {
           "name": "--table",
-          "arg": "<T>"
+          "arg": "<T>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
           "name": "--backup-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder the backup copies are written to; default: next to the repository."
         },
         {
           "name": "--backup-name",
-          "arg": "<name>"
+          "arg": "<name>",
+          "summary": "name of the backup set; default: a time stamp."
         },
         {
           "name": "--project",
@@ -41,16 +46,19 @@
         },
         {
           "name": "--keep",
-          "arg": "<N>"
+          "arg": "<N>",
+          "summary": "how many entries to keep."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
           "name": "--dry-run"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 120,
@@ -78,9 +86,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "b4b3310fa20f6ad672eead8918f90365606226cd7deb8e4158acf29f2af79d26"
   }
 }

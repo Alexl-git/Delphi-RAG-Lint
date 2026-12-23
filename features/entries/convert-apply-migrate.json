@@ -17,47 +17,60 @@
       "flags": [
         {
           "name": "--unit",
-          "arg": "<F.pas>"
+          "arg": "<F.pas>",
+          "summary": "unit the command is limited to, by name (without .pas) or by file name."
         },
         {
           "name": "--rules",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "conversion rules file (JSON catalogue of component mappings); default: the shipped convrules."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--only"
+          "name": "--only",
+          "summary": "run only the named sections (comma list of project or manifest section names)."
         },
         {
           "name": "--castlib",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "cast library file mapping component types to their replacements."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
-          "name": "--no-warn-unlinked"
+          "name": "--no-warn-unlinked",
+          "summary": "do not warn about forms that are unlinked from the project."
         },
         {
-          "name": "--no-reconcile-uses"
+          "name": "--no-reconcile-uses",
+          "summary": "do not repair the uses clauses after the conversion."
         },
         {
-          "name": "--no-reindex"
+          "name": "--no-reindex",
+          "summary": "do not refresh the index after the edit; run index before the next query."
         },
         {
           "name": "--old-platform-db",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the index of the old (source) platform used to resolve legacy component types."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ]
     }
@@ -86,9 +99,9 @@
     "build": "1.31.7-alpha"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "02b29b339d6cac246647b2d3880574afcbabd7fa02740b45d159e33580f8f6cf"
   }
 }

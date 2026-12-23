@@ -32,7 +32,8 @@
         },
         {
           "name": "--reason",
-          "arg": "<text>"
+          "arg": "<text>",
+          "summary": "why: free text recorded with the entry; give the whole text as ONE quoted argument."
         },
         {
           "name": "--rules-dir",
@@ -79,9 +80,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "46f761e6f1c01db19612bee679ee5d3b4ff41adc77988c5fb08319b33bd1d3d2"
   }
 }

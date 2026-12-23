@@ -19,10 +19,12 @@
           "arg": "<file.sqlite>"
         },
         {
-          "name": "--stdio"
+          "name": "--stdio",
+          "summary": "talk the language server protocol on stdin and stdout."
         },
         {
-          "name": "--clientProcessId"
+          "name": "--clientProcessId",
+          "summary": "process id of the editor; the server stops when it exits."
         },
         {
           "name": "--proxy"
@@ -63,6 +65,16 @@
         {
           "name": "--delphi-lsp-bits",
           "arg": "32|64"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>",
+          "summary": "Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches."
+        },
+        {
+          "name": "--parent-pid",
+          "arg": "<n>",
+          "summary": "process id of the parent; the server stops when it exits."
         }
       ],
       "helpOrder": 28,
@@ -84,9 +96,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "760fe804631bcb8cb4769a0e9e11ad847086f400c0fbeec440082d7a0911cb78"
+    "build": "2.3.0",
+    "surfaceHash": "a192a1b0fbd176199fdb0ca723f1280ae848b9ef640a29b48ade074cdb4f274b"
   }
 }

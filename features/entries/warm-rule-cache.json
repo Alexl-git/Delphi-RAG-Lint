@@ -16,11 +16,13 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<project.sqlite>"
+          "arg": "<project.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--library-db",
-          "arg": "<lib.sqlite>"
+          "arg": "<lib.sqlite>",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         },
         {
           "name": "--detached"
@@ -48,9 +50,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-10-30",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.39.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "b1f00d80ab1b4be410e5ec2d0d9fdf011c19aa4e6821470b1eac32d0970bef3d"
   }
 }

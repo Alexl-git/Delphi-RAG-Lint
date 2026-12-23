@@ -20,29 +20,36 @@
       "usage": "drag-lint reconcile-project <App.dpr|.dproj> [--apply] [--to project|library] [--only <unit,...>] [--db <db>] [--full] [--json] [--config <path>] - sync project member list; flag stale used units. --only restricts MISSING (and therefore --apply) to a reviewed selection, so a dry run with --only previews exactly what --apply would write. --json carries `applied` (the OUTCOME, false when --apply had nothing to write) plus `backups` and `edited` when --apply is passed. MISSING = used units neither listed nor in the library (registry library path or the manifest library section's include); each is judged by the project's own roots: project unit (fix --apply) or third-party (fix --apply --to library, which adds its folder to that include in --config or the exe-dir drag-lint.json, .bak first). --json items carry owner, suggestedFix and folder",
       "flags": [
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
           "name": "--to",
-          "arg": "project|library"
+          "arg": "project|library",
+          "summary": "the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states."
         },
         {
           "name": "--only",
-          "arg": "<unit,...>"
+          "arg": "<unit,...>",
+          "summary": "run only the named sections (comma list of project or manifest section names)."
         },
         {
           "name": "--db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--full"
+          "name": "--full",
+          "summary": "do the complete job instead of the incremental one (slower, ignores cached results)."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
           "name": "--config",
-          "arg": "<path>"
+          "arg": "<path>",
+          "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
         }
       ],
       "helpOrder": 107,
@@ -81,9 +88,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-14",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.51.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "b4d9af891f17d2282a45f1021e06104b69ab8fd8bc2704766e3fc1bbe445993c"
   }
 }

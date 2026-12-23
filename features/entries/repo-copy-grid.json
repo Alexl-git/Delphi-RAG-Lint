@@ -17,7 +17,8 @@
       "flags": [
         {
           "name": "--dfm",
-          "arg": "<file.dfm>"
+          "arg": "<file.dfm>",
+          "summary": "the .dfm file of the form the command reads (or, with --project-dfms, discovers from the project)."
         },
         {
           "name": "--unit",
@@ -33,18 +34,22 @@
         },
         {
           "name": "--event",
-          "arg": "<name>"
+          "arg": "<name>",
+          "summary": "name of the event handler the command works on."
         },
         {
           "name": "--from-column",
-          "arg": "<col>"
+          "arg": "<col>",
+          "summary": "first column (1-based) of the range."
         },
         {
           "name": "--to-column",
-          "arg": "<col>"
+          "arg": "<col>",
+          "summary": "last column (1-based) of the range."
         },
         {
-          "name": "--list"
+          "name": "--list",
+          "summary": "list the available entries and exit; nothing else runs."
         },
         {
           "name": "--repo",
@@ -55,17 +60,20 @@
           "arg": "<project file>"
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
           "name": "--select",
-          "arg": "<id file>"
+          "arg": "<id file>",
+          "summary": "file listing the ids (one per line) of the datasets, tables or forms to process; default: all of them."
         },
         {
           "name": "--dry-run"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 124,
@@ -93,9 +101,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-11-27",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.55.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "4cb17aa42ed8f4cfdef41b2b8a847fe812032c602a12c3d2962f5c84bc08707c"
   }
 }

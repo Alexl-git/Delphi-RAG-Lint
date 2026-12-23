@@ -16,27 +16,34 @@
       "flags": [
         {
           "name": "--in",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--define",
-          "arg": "SYM"
+          "arg": "SYM",
+          "summary": "preprocessor symbol defined for the run."
         },
         {
           "name": "--numeric",
-          "arg": "K"
+          "arg": "K",
+          "summary": "numeric compiler symbol, K=V."
         },
         {
-          "name": "--include-mode"
+          "name": "--include-mode",
+          "summary": "how include files are treated: off or defines-only."
         },
         {
-          "name": "--no-near-search"
+          "name": "--no-near-search",
+          "summary": "do not search the folder next to the file for include files."
         },
         {
-          "name": "--tolerances"
+          "name": "--tolerances",
+          "summary": "show the tolerance settings the preprocessor used."
         },
         {
-          "name": "--include-sites"
+          "name": "--include-sites",
+          "summary": "list the sites."
         }
       ],
       "helpOrder": 98,
@@ -64,9 +71,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-10-26",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.35.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "ccb4161e2a2a017a0b2e58dd2cac7b2cd4860eea372cb13d6dade7e22e2673dd"
   }
 }

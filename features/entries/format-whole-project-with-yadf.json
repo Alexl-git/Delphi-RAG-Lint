@@ -21,13 +21,16 @@
       "flags": [
         {
           "name": "--yadf-path",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "path of the YADF formatter used for the formatting."
         },
         {
-          "name": "--dry-run"
+          "name": "--dry-run",
+          "summary": "only report what would be done; nothing is written, started or changed."
         },
         {
-          "name": "--diff"
+          "name": "--diff",
+          "summary": "print a diff of the changes instead of writing them."
         }
       ],
       "helpOrder": 81,
@@ -91,9 +94,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "4f7ea5622ac7c452134512db3635a4b0e8e0ada7bb61f271400e8ed483b77eb2"
   }
 }

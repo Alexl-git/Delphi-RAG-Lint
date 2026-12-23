@@ -16,20 +16,40 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--rule"
+          "name": "--rule",
+          "summary": "rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules."
         },
         {
           "name": "--layers",
-          "arg": "<f.json>"
+          "arg": "<f.json>",
+          "summary": "JSON file describing the architecture layers."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--quiet"
+          "name": "--output",
+          "arg": "<f>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
+        },
+        {
+          "name": "--profile",
+          "arg": "<name>",
+          "summary": "named rule profile (a set of enabled rules and severities) from the rules directory."
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>|none",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress the per-phase progress lines on stderr."
         }
       ],
       "helpOrder": 21,

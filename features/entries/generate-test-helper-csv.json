@@ -21,23 +21,28 @@
       "flags": [
         {
           "name": "--project",
-          "arg": "<X.dproj>"
+          "arg": "<X.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--output",
-          "arg": "<f.csv>"
+          "arg": "<f.csv>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
           "name": "--root",
-          "arg": "<TfrmMAIN>"
+          "arg": "<TfrmMAIN>",
+          "summary": "folder scanned for the project files; default: the current folder."
         },
         {
           "name": "--unproved",
-          "arg": "<f.csv>"
+          "arg": "<f.csv>",
+          "summary": "CSV file listing the forms or findings that stayed unproved."
         }
       ],
       "helpOrder": 104,
@@ -66,9 +71,9 @@
     "build": "1.26.1-alpha"
   },
   "verified": {
-    "date": "2026-12-12",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.68.3-alpha",
+    "build": "2.3.0",
     "surfaceHash": "cf05e618ae243dc5436364817f7cf309da43eda041453ab9fa05df5436a5bed4"
   }
 }

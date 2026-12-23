@@ -12,7 +12,7 @@ unit FeatureGen.ConsoleModel;
     verbs[]     verb (all its words), group (the title shown in the tree), usage (syntax only), summary (all the prose)
     params[]    name (the flag; '' for a positional), arg, kind (value|switch|enum|int|path-file|path-dir|db), values[],
                 required, alternative, repeatable
-    params[]    help (only when the prose states the flag on a line of its own: see ParamHelpOf), writes
+    params[]    help (the prose line that states the flag on a line of its own: see ParamHelpOf; else the summary of the flag in a flags[] item of a cli surface of the verb: see FlagSummaryOf), writes
   Keys beyond that contract, which the loader ignores today:
     groups[]    id, title, order
     verbs[]     groupId, entry, title, about (the entry's one-line summary), wikiPage, writes, exclusive[]
@@ -648,6 +648,31 @@ begin
       Exit;
     end;
 end;
+
+{ The summary a flags[] item of a cli surface of the verb carries for the flag; '' when no surface of the verb has one. A hand-written
+  registry text, never composed. The verb is matched on its first word; a surface that names the sub-verb (second word) is asked first,
+  then a surface with no sub-verb (any surface when the command is the bare verb). }
+function FlagSummaryOf(const pReg: TRegistry; const pWords, pFlag: string): string;
+var
+  lWords: TArray<string>;
+  lE: TFeatureEntry;
+  lS: TSurface;
+  lF: TFlag;
+  lPass: Integer;
+begin
+  Result := '';
+  lWords := pWords.Split([' ']);
+  if (Length(lWords) = 0) or not pFlag.StartsWith('--') then
+    Exit;
+  for lPass := 0 to 1 do
+    for lE in pReg.Entries do
+      for lS in lE.Surfaces do
+        if SameText(lS.Kind, 'cli') and SameText(lS.Verb, lWords[0])
+          and (if lPass = 0 then (Length(lWords) > 1) and SameText(lS.Sub, lWords[1]) else (lS.Sub = '') or (Length(lWords) = 1)) then
+          for lF in lS.Flags do
+            if SameText(lF.Name, pFlag) and (lF.Summary <> '') then
+              Exit(lF.Summary);
+end;
 function CommandsOfUsage(const pUsage: string): TArray<TConsoleCommand>;
 var
   lSyntax, lProse: string;
@@ -684,7 +709,11 @@ begin
         Result[lI].Form.Help := Trim(Result[lI].Form.Help + #10 + lLine.Text.Trim);
   for lI := 0 to High(Result) do
     for var lP: Integer := 0 to High(Result[lI].Form.Params) do
-      Result[lI].Form.Params[lP].Help := ParamHelpOf(Result[lI].Form.Help, Result[lI].Form.Params[lP].Flag);
+      begin
+        Result[lI].Form.Params[lP].Help := ParamHelpOf(Result[lI].Form.Help, Result[lI].Form.Params[lP].Flag);
+        if Result[lI].Form.Params[lP].Help = '' then
+          Result[lI].Form.Params[lP].Help := FlagSummaryOf(pReg, Result[lI].Form.Words, Result[lI].Form.Params[lP].Flag);
+      end;
 end;
 
 { ---- JSON ---- }

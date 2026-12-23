@@ -17,14 +17,27 @@
       "flags": [
         {
           "name": "--in",
-          "arg": "<file.pas|dir>"
+          "arg": "<file.pas|dir>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--name",
-          "arg": "<code>"
+          "arg": "<code>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+        },
+        {
+          "name": "--format",
+          "arg": "text|json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
+        },
+        {
+          "name": "--format",
+          "arg": "text|json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         }
       ]
     },
@@ -36,21 +49,36 @@
       "flags": [
         {
           "name": "--in",
-          "arg": "<file.pas|dir>"
+          "arg": "<file.pas|dir>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--output",
-          "arg": "<sidecar.json>"
+          "arg": "<sidecar.json>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
           "name": "--name",
-          "arg": "<code>"
+          "arg": "<code>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         }
       ]
     },
@@ -62,13 +90,26 @@
       "flags": [
         {
           "name": "--from",
-          "arg": "<sidecar.json>"
+          "arg": "<sidecar.json>",
+          "summary": "the start of the operation: the old name, the source symbol or the start point of a path, as the verb states."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         }
       ]
     }
@@ -90,9 +131,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "3496cc23a3e541c58fc9b356b31ea03966f3d2ca79cf716f85a43321c5580729"
   }
 }

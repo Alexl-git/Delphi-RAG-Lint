@@ -21,14 +21,36 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--rule",
-          "arg": "<id>"
+          "arg": "<id>",
+          "summary": "rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
+        },
+        {
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>|none",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
+        },
+        {
+          "name": "--profile",
+          "arg": "<name>",
+          "summary": "named rule profile (a set of enabled rules and severities) from the rules directory."
         }
       ],
       "helpOrder": 82,
@@ -47,9 +69,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "6743511c5d02bd9fb2380c1b2971feeba60b556da4ed071f3cb970c09847c538"
   }
 }

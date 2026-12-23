@@ -21,24 +21,30 @@
       "flags": [
         {
           "name": "--output",
-          "arg": "<out.csv>"
+          "arg": "<out.csv>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
-          "name": "--db"
+          "name": "--db",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--depth",
-          "arg": "N"
+          "arg": "N",
+          "summary": "how many levels of the call or uses graph to follow (default: the verb's own limit)."
         },
         {
-          "name": "--include-external"
+          "name": "--include-external",
+          "summary": "also external units."
         },
         {
-          "name": "--all-sources"
+          "name": "--all-sources",
+          "summary": "include all source roots, not only the project folder."
         },
         {
           "name": "--name",
-          "arg": "<pattern>"
+          "arg": "<pattern>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         }
       ],
       "helpOrder": 48,
@@ -57,9 +63,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-18",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.52.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "afc13cbba541c0ce9d159b0010daef7018426e2b740bbf5f4b3061f1693cb50f"
   }
 }

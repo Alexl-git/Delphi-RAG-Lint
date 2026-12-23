@@ -17,7 +17,8 @@
       "flags": [
         {
           "name": "--config",
-          "arg": "<.drag-lint-workspace.json>"
+          "arg": "<.drag-lint-workspace.json>",
+          "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
         }
       ],
       "helpOrder": 103,
@@ -37,9 +38,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-11-18",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.52.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "ca1f0d0eefb6b148bfabefee60f927bdf5daf68fe3ab07c7e26aeb08a07f7a81"
   }
 }

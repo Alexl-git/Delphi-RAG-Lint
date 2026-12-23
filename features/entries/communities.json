@@ -21,36 +21,44 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--level",
-          "arg": "unit|routine"
+          "arg": "unit|routine",
+          "summary": "granularity of the grouping: routine, class, unit or folder (all = every level)."
         },
         {
           "name": "--resolution",
-          "arg": "<r>"
+          "arg": "<r>",
+          "summary": "resolution parameter of the community detection; larger gives smaller groups."
         },
         {
-          "name": "--exclude-hubs"
+          "name": "--exclude-hubs",
+          "summary": "leave hub nodes out of the grouping."
         },
         {
           "name": "--limit",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "stop after N rows (default: the verb's own limit); a truncated list says so."
         },
         {
           "name": "--algorithm",
           "arg": "louvain|leiden"
         },
         {
-          "name": "--stability"
+          "name": "--stability",
+          "summary": "report how stable the groups are between runs."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
           "name": "--output",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         }
       ],
       "helpOrder": 142,
@@ -78,9 +86,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "d6bfdf37b71946100c0668d1dcd8fe015145748e481d3759ec09051d91f971bc"
+    "build": "2.3.0",
+    "surfaceHash": "539a09a350c1d817d0399d15d8cbeee6d55d366abb98f4ac62ddef3918673786"
   }
 }

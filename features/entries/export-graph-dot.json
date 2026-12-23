@@ -26,18 +26,22 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
         {
           "name": "--name",
-          "arg": "<root-substr>"
+          "arg": "<root-substr>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
           "name": "--output",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
           "name": "--level",
@@ -85,6 +89,16 @@
         },
         {
           "name": "--no-rationale-mask"
+        },
+        {
+          "name": "--render",
+          "arg": "<folder>",
+          "summary": "folder the rendered graph (SVG and the dot source) is written to; needs Graphviz."
+        },
+        {
+          "name": "--render",
+          "arg": "<folder>",
+          "summary": "folder the rendered graph (SVG and the dot source) is written to; needs Graphviz."
         }
       ],
       "helpOrder": 33,
@@ -140,9 +154,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "3e23e24440dce97083ef0aa4f2c046360a599cefac6542d8e4d1a3c41018ae42"
+    "build": "2.3.0",
+    "surfaceHash": "a34e4105612d0f838b55fb166cf5082e803d220be27a759c5bb4d5c74c4cdc6d"
   }
 }

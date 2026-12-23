@@ -42,7 +42,8 @@
         },
         {
           "name": "--library-db",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         }
       ]
     }
@@ -59,9 +60,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.1.0",
-    "surfaceHash": "cd8290901156b348260f3353c74f43792910a279de06e29c98171f4f7352ded2"
+    "build": "2.3.0",
+    "surfaceHash": "b32f3c9cd7754da096d53d842e22d4873af63e79424d1991c86231bc8171b27a"
   }
 }

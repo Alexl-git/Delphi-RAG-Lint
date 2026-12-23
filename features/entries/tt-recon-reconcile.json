@@ -18,50 +18,62 @@
       "flags": [
         {
           "name": "--dfm",
-          "arg": "<file.dfm>[;...]"
+          "arg": "<file.dfm>[;...]",
+          "summary": "the .dfm file of the form the command reads (or, with --project-dfms, discovers from the project)."
         },
         {
           "name": "--project-dfms"
         },
         {
           "name": "--db",
-          "arg": "<project index>"
+          "arg": "<project index>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--table",
-          "arg": "<T>[,...]"
+          "arg": "<T>[,...]",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
           "name": "--property",
-          "arg": "<P>[,...]"
+          "arg": "<P>[,...]",
+          "summary": "property name (or comma list) the command works on."
         },
         {
           "name": "--only-status",
-          "arg": "<status>[,...]"
+          "arg": "<status>[,...]",
+          "summary": "only entries with this status (comma list)."
         },
         {
-          "name": "--include-agree"
+          "name": "--include-agree",
+          "summary": "also list entries that agree."
         },
         {
-          "name": "--absent-votes"
+          "name": "--absent-votes",
+          "summary": "count absent fields as votes against."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
           "name": "--select",
-          "arg": "<picks file>"
+          "arg": "<picks file>",
+          "summary": "file listing the ids (one per line) of the datasets, tables or forms to process; default: all of them."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 116,
@@ -101,9 +113,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "36a92a754f4fb0036fcd2905c632bed1cb48ee9213065901f254d8efbac7f7e4"
   }
 }

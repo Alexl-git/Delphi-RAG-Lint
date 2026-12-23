@@ -16,38 +16,47 @@
       "usage": "drag-lint index --all --fresh [--only <Library>] [--platform <p>] [--sequential] [--no-keep] [--progress-sec <n>] [--rebuild] [--config <path>] [--dry-run] (rebuild every platform library FROM SCRATCH: one child engine per platform in parallel, each into <db>.fresh, swapped in only on success)",
       "flags": [
         {
-          "name": "--all"
+          "name": "--all",
+          "summary": "process every project or section of the manifest instead of one."
         },
         {
           "name": "--fresh"
         },
         {
           "name": "--only",
-          "arg": "<Library>"
+          "arg": "<Library>",
+          "summary": "run only the named sections (comma list of project or manifest section names)."
         },
         {
           "name": "--platform",
-          "arg": "<p>"
+          "arg": "<p>",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
-          "name": "--sequential"
+          "name": "--sequential",
+          "summary": "build the libraries one after the other instead of in parallel."
         },
         {
-          "name": "--no-keep"
+          "name": "--no-keep",
+          "summary": "delete the previous database after a successful swap."
         },
         {
           "name": "--progress-sec",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "seconds between two progress lines."
         },
         {
-          "name": "--rebuild"
+          "name": "--rebuild",
+          "summary": "discard the index content and rebuild it from scratch instead of updating it incrementally."
         },
         {
           "name": "--config",
-          "arg": "<path>"
+          "arg": "<path>",
+          "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
         },
         {
-          "name": "--dry-run"
+          "name": "--dry-run",
+          "summary": "only report what would be done; nothing is written, started or changed."
         },
         {
           "name": "--fresh-into",
@@ -71,9 +80,9 @@
   ],
   "access": "cli-only",
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "83d4cf800202f18ff68977fb3f1fade85e5d7cd925d2e25153c1073b7ee7107b"
   }
 }

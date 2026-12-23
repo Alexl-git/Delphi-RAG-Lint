@@ -17,77 +17,94 @@
       "flags": [
         {
           "name": "--profile",
-          "arg": "<name>"
+          "arg": "<name>",
+          "summary": "named rule profile (a set of enabled rules and severities) from the rules directory."
         },
         {
           "name": "--target-compiler",
-          "arg": "<ver|auto>"
+          "arg": "<ver|auto>",
+          "summary": "Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches."
         },
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--project",
-          "arg": "<.dproj>"
+          "arg": "<.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--build-config",
-          "arg": "<name>"
+          "arg": "<name>",
+          "summary": "build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one."
         },
         {
           "name": "--rule",
-          "arg": "<id>"
+          "arg": "<id>",
+          "summary": "rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules."
         },
         {
-          "name": "--disable"
+          "name": "--disable",
+          "summary": "comma list of rule ids switched off for this run."
         },
         {
           "name": "--output",
           "arg": "<report.txt>"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--labels"
+          "name": "--labels",
+          "summary": "print the finding's rule label (the short text) in front of each message."
         },
         {
           "name": "--quiet",
           "summary": "suppress per-file progress lines written to stderr"
         },
         {
-          "name": "--lint-third-party"
+          "name": "--lint-third-party",
+          "summary": "also lint units outside the project folder (library sources)."
         },
         {
-          "name": "--no-preprocess"
+          "name": "--no-preprocess",
+          "summary": "parse the file as written, without evaluating {$IFDEF} / {$IF} branches."
         },
         {
           "name": "--shared-db",
           "arg": "<db>"
         },
         {
-          "name": "--library-db"
+          "name": "--library-db",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         },
         {
-          "name": "--no-budget"
+          "name": "--no-budget",
+          "summary": "no time or size budget: the run takes as long as it needs."
         },
         {
           "name": "--changed-since",
-          "arg": "<rev>"
+          "arg": "<rev>",
+          "summary": "only files changed since this revision (hg or git rev) are analysed."
         },
         {
           "name": "--counterpart-db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "the index of the counterpart (tests or main code) used to judge whether a symbol is really unused."
         },
         {
-          "name": "--fix"
+          "name": "--fix",
+          "summary": "apply the fixes the rule can compute itself (a mechanical, safe rewrite); findings without a fix are only reported."
         },
         {
           "name": "--fix-naming"
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         }
       ]
     }
@@ -109,9 +126,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "d2e08434b02e4fb4831ffbe3bb57416bbc4443c19bb63f8bd15d44de3473d589"
+    "build": "2.3.0",
+    "surfaceHash": "95cb7ef37e0666e690a31c6414d1419d8f28eb96d0d0ad213a5b8b14abe80378"
   }
 }

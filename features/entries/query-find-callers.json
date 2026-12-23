@@ -16,15 +16,18 @@
       "usage": "drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--dl-only] [--db ...] [--json]",
       "flags": [
         {
-          "name": "--dl-only"
+          "name": "--dl-only",
+          "summary": "use only edges drag-lint itself resolved; drop edges that came from DelphiLSP."
         },
         {
           "name": "--name",
-          "arg": "<callee-name>"
+          "arg": "<callee-name>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
           "name": "--context",
-          "arg": "N"
+          "arg": "N",
+          "summary": "number of context lines shown around each hit."
         },
         {
           "name": "--resolved",
@@ -39,11 +42,21 @@
         },
         {
           "name": "--qname",
-          "arg": "<Unit.TClass.Method>"
+          "arg": "<Unit.TClass.Method>",
+          "summary": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not."
         },
         {
           "name": "--receiver-type",
-          "arg": "<type|qname|mask>"
+          "arg": "<type|qname|mask>",
+          "summary": "only calls whose receiver has this type (type name, qualified name or mask)."
+        },
+        {
+          "name": "--all",
+          "summary": "process every project or section of the manifest instead of one."
+        },
+        {
+          "name": "--all",
+          "summary": "process every project or section of the manifest instead of one."
         }
       ],
       "helpOrder": 3,
@@ -69,9 +82,9 @@
   ],
   "notes": "issued by the plugin from TDragLintCodeLensCache.PopulateOnce (DragLint.Plugin.CodeLensCache.pas)",
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "872d5b02f5d7334db9bc8bcb6ab940035003988e421588b420b3124d8ee84f11"
   }
 }

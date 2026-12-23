@@ -17,13 +17,16 @@
       "flags": [
         {
           "name": "--project",
-          "arg": "<P.dproj>"
+          "arg": "<P.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--dry-run"
+          "name": "--dry-run",
+          "summary": "only report what would be done; nothing is written, started or changed."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 10,
@@ -43,9 +46,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "c2a0d39b02e187b711b1a8dc9b4b0af4eb7316ca00ecfb51928a3448cd19ee18"
   }
 }

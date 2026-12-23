@@ -17,15 +17,18 @@
       "flags": [
         {
           "name": "--in",
-          "arg": "<file.pas>"
+          "arg": "<file.pas>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--names",
-          "arg": "A"
+          "arg": "A",
+          "summary": "comma list of names the command is limited to."
         },
         {
           "name": "--names-file",
-          "arg": "<f>"
+          "arg": "<f>",
+          "summary": "file with the names, one per line."
         },
         {
           "name": "--db"
@@ -55,9 +58,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-10-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.33.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "afa6e8274c8c535c0b52f178b792af6d892e7f9f30c87bd78caabdedacdd4781"
   }
 }

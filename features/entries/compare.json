@@ -17,14 +17,16 @@
       "flags": [
         {
           "name": "--old",
-          "arg": "<report.txt|forms.csv|bundle dir>"
+          "arg": "<report.txt|forms.csv|bundle dir>",
+          "summary": "the older report, forms.csv or bundle folder to compare with."
         },
         {
           "name": "--command"
         },
         {
           "name": "--project",
-          "arg": "<P.dproj>"
+          "arg": "<P.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--new",
@@ -39,10 +41,12 @@
           "arg": "<new.sqlite>"
         },
         {
-          "name": "--auto"
+          "name": "--auto",
+          "summary": "choose the comparison mode automatically."
         },
         {
-          "name": "--save"
+          "name": "--save",
+          "summary": "store the result as the baseline the next run is compared against."
         },
         {
           "name": "--snapshot-dir",
@@ -53,10 +57,45 @@
         },
         {
           "name": "--output",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
-          "name": "--open"
+          "name": "--open",
+          "summary": "open the result in the default application when done."
+        },
+        {
+          "name": "--target",
+          "arg": "<T>",
+          "summary": "the symbol, type or unit the command asks about."
+        },
+        {
+          "name": "--question",
+          "arg": "<id>",
+          "summary": "the question id to answer or compare."
+        },
+        {
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+        },
+        {
+          "name": "--show",
+          "arg": "<report|csv|bundle>",
+          "summary": "what to show: report, csv or bundle."
+        },
+        {
+          "name": "--update-doc",
+          "summary": "also refresh the documentation page of the result."
+        },
+        {
+          "name": "--line",
+          "arg": "<L>",
+          "summary": "line number (1-based) of the position the command works on."
+        },
+        {
+          "name": "--in",
+          "arg": "<U.pas>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         }
       ],
       "helpOrder": 9,
@@ -86,9 +125,9 @@
     "build": "1.26.7-alpha"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "cfc371bfe6954799e2e9988e7dc02a9462c458f2764898b86a96ac374d8b82c4"
   }
 }

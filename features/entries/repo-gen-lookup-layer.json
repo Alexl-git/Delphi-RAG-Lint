@@ -25,28 +25,35 @@
         },
         {
           "name": "--client-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the CLIENT sources the generator writes to."
         },
         {
           "name": "--server-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the SERVER sources the generator writes to."
         },
         {
           "name": "--impl",
-          "arg": "none|orm"
+          "arg": "none|orm",
+          "summary": "implementation style: none or orm."
         },
         {
           "name": "--table",
-          "arg": "<T,...>"
+          "arg": "<T,...>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 125,
@@ -70,9 +77,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "ba0e5083f017255123e3bab63be800a8ea4e9fd82469330028be1a67d0ceb80c"
+    "build": "2.3.0",
+    "surfaceHash": "a337555c27a0b2c4ecc36d5da28980c5bc25bf8b1bb1bec33b1614f4b50595ce"
   }
 }

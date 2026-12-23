@@ -28,7 +28,8 @@
           "arg": "<file.sqlite>"
         },
         {
-          "name": "--recompile"
+          "name": "--recompile",
+          "summary": "run the project compile after indexing to refresh the compiler-fact tables."
         },
         {
           "name": "--rebuild"
@@ -42,7 +43,8 @@
         },
         {
           "name": "--rule-cache-warm",
-          "arg": "background|wait|off"
+          "arg": "background|wait|off",
+          "summary": "how the lint rule cache is warmed after a project index: wait (default), background (detached) or off."
         },
         {
           "name": "--require-library"
@@ -74,9 +76,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "4a8cabdc28bdf98c6a69fc10e478def0135ecd3d699ab27e3043b82d93884e15"
   }
 }

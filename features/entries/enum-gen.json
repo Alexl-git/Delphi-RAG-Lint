@@ -17,11 +17,13 @@
       "flags": [
         {
           "name": "--in",
-          "arg": "<enum-candidates.json>"
+          "arg": "<enum-candidates.json>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--db",
-          "arg": "<index>"
+          "arg": "<index>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--project",
@@ -33,19 +35,23 @@
         },
         {
           "name": "--connection",
-          "arg": "\"<firebird>\""
+          "arg": "\"<firebird>\"",
+          "summary": "FireDAC connection string of the Firebird database, e.g. \"Database=host:/path.fdb;User_Name=SYSDBA;Password=...;DriverID=FB\"."
         },
         {
           "name": "--fields",
-          "arg": "\"A,B\""
+          "arg": "\"A,B\"",
+          "summary": "comma list of field names the command is limited to."
         },
         {
           "name": "--legacy",
-          "arg": "<file.pas|dir>"
+          "arg": "<file.pas|dir>",
+          "summary": "the legacy unit or folder."
         },
         {
           "name": "--output",
-          "arg": "<Unit.pas>"
+          "arg": "<Unit.pas>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         }
       ],
       "helpOrder": 132,
@@ -65,9 +71,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "a9730ad2e9beca72408a6b8114627de018ae9310b92201fefea40645d1baa99c"
   }
 }

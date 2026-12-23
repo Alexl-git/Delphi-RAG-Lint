@@ -21,92 +21,118 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--edges"
+          "name": "--edges",
+          "summary": "print the edges (from, to, kind) instead of the summary."
         },
         {
-          "name": "--causes"
+          "name": "--causes",
+          "summary": "show the causes of each cycle."
         },
         {
-          "name": "--hub"
+          "name": "--hub",
+          "summary": "include hub units."
         },
         {
-          "name": "--hub-surface"
+          "name": "--hub-surface",
+          "summary": "include the hub surface."
         },
         {
-          "name": "--no-hub-surface"
+          "name": "--no-hub-surface",
+          "summary": "leave hub units out of the surface."
         },
         {
-          "name": "--plan"
+          "name": "--plan",
+          "summary": "print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written."
         },
         {
           "name": "--project",
-          "arg": "<X.dproj>"
+          "arg": "<X.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--f2047"
+          "name": "--f2047",
+          "summary": "include the F2047 (circular unit reference) analysis."
         },
         {
           "name": "--unit",
-          "arg": "<stem>"
+          "arg": "<stem>",
+          "summary": "unit the command is limited to, by name (without .pas) or by file name."
         },
         {
-          "name": "--fix"
+          "name": "--fix",
+          "summary": "apply the fixes the rule can compute itself (a mechanical, safe rewrite); findings without a fix are only reported."
         },
         {
           "name": "--cycle",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "show only this cycle (number)."
         },
         {
-          "name": "--part"
+          "name": "--part",
+          "summary": "which part: a, b or all."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
-          "name": "--no-reindex"
+          "name": "--no-reindex",
+          "summary": "do not refresh the index after the edit; run index before the next query."
         },
         {
-          "name": "--no-compile"
+          "name": "--no-compile",
+          "summary": "do not run the compiler at all; the edit is written unchecked."
         },
         {
           "name": "--shadow-out",
-          "arg": "<dir>"
+          "arg": "<dir>",
+          "summary": "folder the shadow copies of the result are written to."
         },
         {
           "name": "--rsvars",
-          "arg": "<rsvars.bat>"
+          "arg": "<rsvars.bat>",
+          "summary": "path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found."
         },
         {
           "name": "--build-timeout",
-          "arg": "<s>"
+          "arg": "<s>",
+          "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
         {
           "name": "--output",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
           "name": "--render",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder the rendered graph (SVG and the dot source) is written to; needs Graphviz."
         },
         {
           "name": "--library-db",
-          "arg": "<lib.sqlite>"
+          "arg": "<lib.sqlite>",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         },
         {
-          "name": "--platform"
+          "name": "--platform",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
           "name": "--rules-dir",
-          "arg": "<dir>"
+          "arg": "<dir>",
+          "summary": "folder holding the rule definition files; default: rules\\ next to the exe."
         }
       ],
       "helpOrder": 77,
@@ -130,9 +156,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-16",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.69.0-alpha",
-    "surfaceHash": "65237c375a501528b96c4b45ec35ded669d1d83a42cecbccb581942c97c7f236"
+    "build": "2.3.0",
+    "surfaceHash": "429d55106d9abc4ab55c6444f84c3faae2b517fd5989fc073f2682255bd0232d"
   }
 }

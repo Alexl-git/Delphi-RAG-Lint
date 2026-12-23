@@ -31,14 +31,16 @@
         },
         {
           "name": "--only-type",
-          "arg": "<Type1,Type2,...>"
+          "arg": "<Type1,Type2,...>",
+          "summary": "only components of these types (comma list)."
         },
         {
           "name": "--castlib",
           "arg": "<file>"
         },
         {
-          "name": "--glyph-stitch"
+          "name": "--glyph-stitch",
+          "summary": "re-attach glyph images to the converted components."
         },
         {
           "name": "--apply"
@@ -48,7 +50,8 @@
         },
         {
           "name": "--raise-encoding",
-          "arg": "<path>=utf8-bom"
+          "arg": "<path>=utf8-bom",
+          "summary": "re-encode a file, written path=utf8-bom, before the conversion reads it."
         },
         {
           "name": "--no-warn-unlinked"
@@ -68,6 +71,18 @@
         },
         {
           "name": "--json"
+        },
+        {
+          "name": "--progress",
+          "summary": "print a progress line per file."
+        },
+        {
+          "name": "--progress",
+          "summary": "print a progress line per file."
+        },
+        {
+          "name": "--progress",
+          "summary": "print a progress line per file."
         }
       ],
       "helpOrder": 94,
@@ -96,9 +111,9 @@
     "by": "CONVERTER"
   },
   "verified": {
-    "date": "2026-11-06",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.45.0-alpha",
-    "surfaceHash": "4abf9e7ae367dbe51b7aacaa66bca713b5f66be76041d4039c9ab0ccdc074f40"
+    "build": "2.3.0",
+    "surfaceHash": "02b29b339d6cac246647b2d3880574afcbabd7fa02740b45d159e33580f8f6cf"
   }
 }

@@ -16,49 +16,61 @@
       "flags": [
         {
           "name": "--buffer",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "file holding the current (unsaved) editor text; the on-disk file is used for everything else."
         },
         {
-          "name": "--stdin"
+          "name": "--stdin",
+          "summary": "read the edited text from stdin."
         },
         {
           "name": "--project",
-          "arg": "<x.dproj>"
+          "arg": "<x.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--delphi-lsp-config",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "a .delphilsp.json file passed to DelphiLSP instead of the one found next to the project."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--max-dependants",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "refuse the edit when more than this many units depend on the symbol; default: the verb's own."
         },
         {
           "name": "--timeout-ms",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "milliseconds the command waits for DelphiLSP before it gives up on that question; default: the verb's own."
         },
         {
           "name": "--delphi-lsp",
-          "arg": "<exe>"
+          "arg": "<exe>",
+          "summary": "full path of the DelphiLSP.exe to use; default: found in the RAD Studio bin folder."
         },
         {
           "name": "--delphi-lsp-bits",
-          "arg": "32|64"
+          "arg": "32|64",
+          "summary": "use the 32 or 64 bit DelphiLSP of the install; default: the bitness of drag-lint itself."
         },
         {
           "name": "--trace",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "write a detailed trace of the run to this file, for a bug report."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
           "name": "--format",
-          "arg": "json|text"
+          "arg": "json|text",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         }
       ],
       "helpOrder": 76,
@@ -83,9 +95,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-16",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.69.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "c818fec68d6407a39d45f10c646052b8ca8a12c97c72f770b2d7398988fbbe60"
   }
 }

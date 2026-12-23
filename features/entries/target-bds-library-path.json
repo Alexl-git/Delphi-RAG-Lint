@@ -103,10 +103,12 @@
         },
         {
           "name": "--build-config",
-          "arg": "<Release|Debug|name>"
+          "arg": "<Release|Debug|name>",
+          "summary": "build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one."
         },
         {
-          "name": "--no-preprocess"
+          "name": "--no-preprocess",
+          "summary": "parse the file as written, without evaluating {$IFDEF} / {$IF} branches."
         }
       ]
     }
@@ -124,9 +126,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "d087c7ef13251389e63ce1a9ee501fb8f39ea87495f144955fa8bc85de9fdd80"
   }
 }

@@ -16,27 +16,34 @@
       "flags": [
         {
           "name": "--qname",
-          "arg": "<X>"
+          "arg": "<X>",
+          "summary": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not."
         },
         {
-          "name": "--direction"
+          "name": "--direction",
+          "summary": "which way to follow the call graph: callers (who calls it) or callees (what it calls)."
         },
         {
           "name": "--depth",
-          "arg": "N"
+          "arg": "N",
+          "summary": "how many levels of the call or uses graph to follow (default: the verb's own limit)."
         },
         {
-          "name": "--calls-only"
+          "name": "--calls-only",
+          "summary": "follow call edges only; ignore the type and uses edges."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         }
       ],
       "helpOrder": 89,
@@ -61,9 +68,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "1796a5977dee23c165ba5112a26677bcb2ed8b7d79e6a5493fb7ff7c4b650801"
   }
 }

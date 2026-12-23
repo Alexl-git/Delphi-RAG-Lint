@@ -16,17 +16,21 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--wait",
-          "arg": "<sec>"
+          "arg": "<sec>",
+          "summary": "seconds to wait for the engines to stand down."
         },
         {
-          "name": "--dry-run"
+          "name": "--dry-run",
+          "summary": "only report what would be done; nothing is written, started or changed."
         },
         {
-          "name": "--force"
+          "name": "--force",
+          "summary": "proceed even when the safety check would refuse (a running instance, an existing registration)."
         }
       ],
       "helpOrder": 51,
@@ -51,9 +55,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "6c2ccd0fd808443d46b7319936f11a97b2a45d0acaaa772fdc31d0b747ef6593"
   }
 }

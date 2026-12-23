@@ -49,11 +49,22 @@
           "arg": "<s>"
         },
         {
-          "name": "--no-compile"
+          "name": "--no-compile",
+          "summary": "do not run the compiler at all; the edit is written unchecked."
         },
         {
           "name": "--library-db",
           "arg": "<db>"
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         }
       ],
       "help": ["  drag-lint lint --fix --fix-rule redundant-cast --db <db> [--project <X.dproj> --apply] [--in <f.pas>] [--fix-line <L>] [--no-backup] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--format json]   - remove identity casts: proved from ref_types, every refusal named, --apply builds before and after and rolls back"]
@@ -76,9 +87,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
+    "build": "2.3.0",
+    "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
   }
 }

@@ -17,14 +17,17 @@
       "flags": [
         {
           "name": "--fields",
-          "arg": "A,B,C"
+          "arg": "A,B,C",
+          "summary": "comma list of field names the command is limited to."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
           "name": "--db",
-          "arg": "<index>"
+          "arg": "<index>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--project",
@@ -52,9 +55,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-11-27",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.55.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "ab2e5e7e21bb576b9ea4f9add708dea8450b323ed6ae10d016791aa6d27a8445"
   }
 }

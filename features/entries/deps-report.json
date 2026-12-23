@@ -16,28 +16,35 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--depth",
-          "arg": "N"
+          "arg": "N",
+          "summary": "how many levels of the call or uses graph to follow (default: the verb's own limit)."
         },
         {
-          "name": "--edges"
+          "name": "--edges",
+          "summary": "print the edges (from, to, kind) instead of the summary."
         },
         {
-          "name": "--all-sources"
+          "name": "--all-sources",
+          "summary": "include all source roots, not only the project folder."
         },
         {
           "name": "--name",
-          "arg": "<pat>"
+          "arg": "<pat>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
         {
           "name": "--output",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         }
       ],
       "helpOrder": 49,
@@ -62,9 +69,9 @@
     }
   ],
   "verified": {
-    "date": "2026-10-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.33.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "dc7ee7f410ba8c00dcacd85c9fb166fc671152320aa27447ac7fbb1a5da095b5"
   }
 }

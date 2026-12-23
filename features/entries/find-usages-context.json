@@ -22,24 +22,30 @@
       "flags": [
         {
           "name": "--name",
-          "arg": "<X>"
+          "arg": "<X>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
-          "name": "--width"
+          "name": "--width",
+          "summary": "graph width: narrow, wide or very-wide."
         },
         {
           "name": "--db",
-          "arg": "<path>"
+          "arg": "<path>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--depth",
-          "arg": "N"
+          "arg": "N",
+          "summary": "how many levels of the call or uses graph to follow (default: the verb's own limit)."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ]
     }
@@ -56,9 +62,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "ab9c96b09c9a8bba091c1ff05df59f0d1a19c0fa30649e6ca3b5a5ca692cd9e3"
+    "build": "2.3.0",
+    "surfaceHash": "c0b88dd21a54d70e11e8710030052355630df6cac28ce9030bb93bf54bd3ae9b"
   }
 }

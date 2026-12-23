@@ -26,11 +26,13 @@
         },
         {
           "name": "--name",
-          "arg": "<code>"
+          "arg": "<code>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
           "name": "--rule",
-          "arg": "<severity>"
+          "arg": "<severity>",
+          "summary": "rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules."
         }
       ],
       "helpOrder": 38,
@@ -50,9 +52,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-14",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.51.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "bc54188a1b4701e2d4f1b56352e2b9c7bbf539403b144dcb775a09d52bf5936e"
   }
 }

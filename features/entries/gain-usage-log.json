@@ -17,10 +17,12 @@
       "flags": [
         {
           "name": "--since",
-          "arg": "yyyy-mm-dd"
+          "arg": "yyyy-mm-dd",
+          "summary": "only entries from this date (yyyy-mm-dd) on."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "help": ["  drag-lint gain               [--since yyyy-mm-dd] [--json]   (counted savings: sums %LOCALAPPDATA%\\drag-lint\\usage.log -- one line per context / query / find-callers run, written best effort; DRAGLINT_USAGE_LOG=0 turns the log off -- per verb and per day: tokens_returned, tokens_avoided = source bytes the answer stood in for / 4, ratio)"]
@@ -40,9 +42,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-10-28",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.36.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "54c7e1045ab05750316c2b5fabc2ad5e0f408fccf8f8d5ada00a45c8d839bacf"
   }
 }

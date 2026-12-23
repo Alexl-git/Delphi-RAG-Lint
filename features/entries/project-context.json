@@ -17,25 +17,31 @@
       "flags": [
         {
           "name": "--project",
-          "arg": "<x.dproj|x.dpr>"
+          "arg": "<x.dproj|x.dpr>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--platform",
-          "arg": "P"
+          "arg": "P",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
           "name": "--config",
-          "arg": "C"
+          "arg": "C",
+          "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
         },
         {
           "name": "--output",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--check"
+          "name": "--check",
+          "summary": "only check and report; exit 1 when something is out of date, nothing is written."
         }
       ]
     }
@@ -57,9 +63,9 @@
     "by": "LSP"
   },
   "verified": {
-    "date": "2026-10-30",
-    "by": "LSP",
-    "build": "1.38.0-alpha",
+    "date": "2026-12-22",
+    "by": "ENGINE",
+    "build": "2.3.0",
     "surfaceHash": "f78dd6c88ca1f8429e8bc1dd5cdcead046ed7d578fb6c824e4aeb7dabb6cb2b3"
   }
 }
