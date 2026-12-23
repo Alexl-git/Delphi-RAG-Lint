@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
+  DLT.V250exetheme25.Layout,  // area manifest: linked for the unit's initialization
   DLT.V250exetheme25.Theme;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

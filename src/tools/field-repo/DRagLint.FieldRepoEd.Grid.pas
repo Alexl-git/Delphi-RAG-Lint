@@ -77,7 +77,7 @@ implementation
 uses
   cxGraphics, cxControls, cxLookAndFeels, cxLookAndFeelPainters, cxStyles, cxCustomData,
   cxFilter, cxData, cxDataStorage, cxEdit, cxNavigator, cxClasses, cxGridLevel,
-  cxGridCustomTableView, cxGridTableView, cxGridCustomView, cxGrid, Vcl.Graphics, Vcl.Themes;
+  cxGridCustomTableView, cxGridTableView, cxGridCustomView, cxGrid;
 {$ENDIF}
 
 function RepoGridKind: string;
@@ -156,14 +156,8 @@ begin
   Result.FView.OptionsData.Deleting := True;
   Result.FView.OptionsData.Inserting := True;
   Result.FView.OptionsView.ColumnAutoWidth := False;
-  { EXETHEME25: DevExpress does not follow a VCL style by itself (DX documents the two as incompatible). Native
-    look and the style's own window colours on the cells keep the grid readable in light and dark mode. }
-  Grid.LookAndFeel.NativeStyle := True;
-  var Cells := TcxStyle.Create(Result);
-  Cells.Color := StyleServices.GetSystemColor(clWindow);
-  Cells.TextColor := StyleServices.GetSystemColor(clWindowText);
-  Result.FView.Styles.Content := Cells;
-  Result.FView.Styles.Background := Cells;
+  { EXETHEME25B: header, cells and background follow the mode through the DevExpress skin that TDLTheme sets on the root
+    look and feel (DRagLint.UI.Theme.ApplyDxSkin); nothing is painted per grid here. }
   Result.FControl := Grid;
 {$ELSE}
   Result.FGrid := TDBGrid.Create(Result);

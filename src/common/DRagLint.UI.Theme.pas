@@ -56,6 +56,10 @@ const
   DL_STYLE_LIGHT = 'Windows11 Modern Light';
   /// <summary>Style name of the dark mode (inside Windows11_Modern_Dark.vsf).</summary>
   DL_STYLE_DARK = 'Windows11 Modern Dark';
+  /// <summary>DevExpress skin of the light mode (a DL_DEVEX exe only).</summary>
+  DL_DX_SKIN_LIGHT = 'Office2019White';
+  /// <summary>DevExpress skin of the dark mode (a DL_DEVEX exe only).</summary>
+  DL_DX_SKIN_DARK = 'Office2019Black';
   /// <summary>The fixed-pitch font of every code / log / raw-text pane.</summary>
   DL_CODE_FONT_NAME = 'Consolas';
   /// <summary>Size in points of the code-pane font.</summary>
@@ -110,6 +114,11 @@ function IsImmersiveColorSetChange(const pArea: string): Boolean; // dl:ok unuse
 /// <returns>DL_STYLE_LIGHT or DL_STYLE_DARK.</returns>
 function StyleNameForMode(pMode: TDLThemeMode): string; // dl:ok unused-public-symbol@b5b0 -- REVIEWED 2026-12-23 EXETHEME25: the pure, tested part of the shared theme contract (DLTester area v250exetheme25; StripUiSwitches / UiSwitchArity are also called by the view host and dl-project-setup)
 
+/// <summary>The DevExpress skin name of a mode (used only by an exe built with DL_DEVEX).</summary>
+/// <param name="pMode">The mode.</param>
+/// <returns>DL_DX_SKIN_LIGHT or DL_DX_SKIN_DARK; both are skins whose header, cell and background colours follow the
+/// light / dark VCL style pair, so a DevExpress grid never keeps a light header in dark mode.</returns>
+function DxSkinNameForMode(pMode: TDLThemeMode): string; // dl:ok unused-public-symbol -- REVIEWED 2026-12-23 EXETHEME25B: the pure, tested part of the DevExpress follow-the-style contract (DLTester area v250exetheme25)
 /// <summary>Converts a LOGFONT lfHeight to points.</summary>
 /// <param name="pHeight">lfHeight: negative = character height in pixels, positive = cell height, 0 = default.</param>
 /// <param name="pDpi">The DPI the height was measured at; 0 or less is treated as 96.</param>
@@ -159,12 +168,21 @@ type
     /// <summary>True when --theme forced the mode (or ForceMode was called).</summary>
     /// <returns>The forced flag.</returns>
     class function ModeForced: Boolean; static;
+    /// <summary>Sets the UI font for the rest of the run (as --ui-font does) and applies it to Screen.MessageFont,
+    /// Application.DefaultFont and every open form.</summary>
+    /// <param name="pSpec">Face and size in points; ignored when not IsSet.</param>
+    /// <remarks>Forms built afterwards pick it up through ApplyToForm.</remarks>
+    class procedure ForceUiFont(const pSpec: TDLFontSpec); static;
   end;
 
 implementation
 
 uses
-  Winapi.Windows, Winapi.Messages, System.Win.Registry, System.Classes, Vcl.Themes, Vcl.Styles;
+  Winapi.Windows, Winapi.Messages, System.Win.Registry, System.Classes, Vcl.Themes, Vcl.Styles
+{$IFDEF DL_DEVEX}
+  , cxLookAndFeels, dxSkinsCore, dxSkinsDefaultPainters, dxSkinOffice2019White, dxSkinOffice2019Black
+{$ENDIF}
+  ;
 
 {$R DRagLint.UI.Styles.res}
 
@@ -302,6 +320,11 @@ begin
   Result := if pMode = dtmDark then DL_STYLE_DARK else DL_STYLE_LIGHT;
 end;
 
+function DxSkinNameForMode(pMode: TDLThemeMode): string;
+begin
+  Result := if pMode = dtmDark then DL_DX_SKIN_DARK else DL_DX_SKIN_LIGHT;
+end;
+
 function LogFontHeightToPoints(pHeight, pDpi: Integer): Integer;
 begin
   if pHeight = 0 then
@@ -385,10 +408,28 @@ begin
   pFont.Size := pSpec.Size;
 end;
 
+{$IFDEF DL_DEVEX}
+procedure ApplyDxSkin;
+begin
+  { EXETHEME25B: DevExpress controls (the field-repo cxGrid) paint themselves and ignore a VCL style, so their look and
+    feel is set to the skin that matches the mode: skins on, native (OS theme) painting off. }
+  RootLookAndFeel.BeginUpdate;
+  try
+    RootLookAndFeel.NativeStyle := False;
+    RootLookAndFeel.SkinName := DxSkinNameForMode(GMode);
+  finally
+    RootLookAndFeel.EndUpdate;
+  end;
+end;
+{$ENDIF}
+
 procedure ApplyStyle;
 begin
   { False only when the style resource is missing; the system style then stays, which is readable. }
   TStyleManager.TrySetStyle(StyleNameForMode(GMode), False);
+{$IFDEF DL_DEVEX}
+  ApplyDxSkin;
+{$ENDIF}
 end;
 
 procedure ApplyUiFontEverywhere;
@@ -492,6 +533,18 @@ class function TDLTheme.ModeForced: Boolean;
 begin
   Init;
   Result := GSwitches.HasTheme;
+end;
+
+class procedure TDLTheme.ForceUiFont(const pSpec: TDLFontSpec);
+begin
+  Init;
+  if not pSpec.IsSet then
+    Exit;
+  GSwitches.UiFont := pSpec;
+  GUiFont := pSpec;
+  ApplyUiFontEverywhere;
+  for var I: Integer := 0 to Screen.FormCount - 1 do
+    SetFontSpec(Screen.Forms[I].Font, GUiFont);
 end;
 
 initialization

@@ -33,8 +33,10 @@ ConvRulesEditor keeps its own **View > Theme** choice: *Light* and *Dark* stay a
 
 ## Known limits
 
-- The grid in the DevExpress build of dl-field-repo draws its cells with the style's window colours; its header row
-  keeps the native (light) look. DevExpress does not support VCL styles on its controls.
+- DevExpress controls (the grid of dl-field-repo, DL_DEVEX build) ignore a VCL style, so the shared unit sets the DevExpress
+  root look and feel to a skin that matches the mode (Office2019White / Office2019Black, native painting off): header, cells
+  and background follow light / dark. dl-project-setup sizes every label, edit, memo and button from the text metrics of the
+  UI font, so a large --ui-font grows the form instead of clipping text.
 
 ## For developers
 
