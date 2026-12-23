@@ -162,6 +162,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.Config.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Compliance.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.RuleCatalog.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.Supersede.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.MarkerHash.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.TargetCompiler.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Baseline.pas"/>
@@ -174,6 +175,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.PlatformDivergent.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ProjectChecks.Parse.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ProjectRules.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.UsesCertainty.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FormatSettingsWrites.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.TaintRules.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.EnumOrdinalPersisted.pas"/>

@@ -158,6 +158,11 @@ type
         chance of matching, or '' when none could be proven. See RequiredText. }
       FRequiredText   : string         ;
       FExcludeAncestors: TArray<string>;
+      { Node kinds the picked node's DIRECT PARENT must not be (JSON "exclude_if_parent", 2.4 IDXBOUND24). Empty = no
+        exemption. index-before-bounds-check lists exprBinary: its bound test guards a LATER operand of a longer and/or chain
+        ((S[I] = c) and (I < Length(S)) and (S[I + 1] = d)), so a match that is itself an operand of an outer
+        and/or is not an access-before-bound. exclude_if_ancestor cannot say this: it tests the picked node itself too. }
+      FExcludeParents: TArray<string>;
       { The MIRROR of FExcludeAncestors: node kinds at least one of which must be
         an ancestor for the match to count at all. Empty = no requirement, which
         is every existing rule, so this changes nothing that does not ask for it.
@@ -209,6 +214,13 @@ type
         enclosing routine before the picked node. A pattern naming a capture the match
         did not bind never excludes. }
       FExcludePrecededBy: TArray<string>;
+      { 2.4.0 FPFIX24-8 ("exclude_if_followed_by"): regexes, case-insensitive, matched against the rest of
+        the picked node's LINE (from the node's end byte to the line end). The match is dropped when one
+        matches -- large-magic-number uses it to leave a literal its own line already explains with a comment. }
+      FExcludeFollowedBy: TArray<string>;
+      { 2.4.0 FPFIX24-8 ("exclude_if_file_matches"): regexes, case-insensitive, matched against the file's
+        base name. The match is dropped when one matches -- large-magic-number leaves test units alone. }
+      FExcludeFileMatches: TArray<string>;
       { The sidecar "fix" entries (autofix wave A0), in file order; empty = the
         rule carries no sidecar fix. See TSidecarFix. }
       FFixes: TArray<TSidecarFix>;
@@ -377,6 +389,16 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IsPrecededByExcludedText(const APicked: TTSNode; const ACaptures: TTSQueryCaptureArray; const ASource: TBytes): Boolean;
+      /// <summary>2.4.0 FPFIX24-8. See FExcludeFollowedBy: tests the rest of the picked node's line.</summary>
+      /// <param name="APicked">The node the finding would pin to.</param>
+      /// <param name="ASource">The file's UTF-8 bytes.</param>
+      /// <returns>True when a "exclude_if_followed_by" regex matches the text after the node on its line.</returns>
+      /// <exception cref="EEncodingError">Not raised for valid UTF-8; a malformed tail raises it.</exception>
+      function IsFollowedByExcludedText(const APicked: TTSNode; const ASource: TBytes): Boolean;
+      /// <summary>2.4.0 FPFIX24-8. See FExcludeFileMatches: tests the file's base name.</summary>
+      /// <param name="AFilePath">The file being linted.</param>
+      /// <returns>True when an "exclude_if_file_matches" regex matches the base name.</returns>
+      function IsExcludedFile(const AFilePath: string): Boolean;
       { Expands the first applicable fix entry onto AFinding. False = that entry's
         needs_compiler is newer than ActiveTargetCompiler: the caller drops the match. }
       /// <summary><!-- drag-lint:auto sum -->Expands the first applicable fix entry onto
@@ -1151,6 +1173,38 @@ begin
   end;
 end;
 
+{ 2.4.0 FPFIX24-8. See FExcludeFollowedBy. }
+function TQueryRule.IsFollowedByExcludedText(const APicked: TTSNode; const ASource: TBytes): Boolean;
+var
+  StartB: Integer;
+  EndB  : Integer;
+  Tail  : string ;
+  Pat   : string ;
+begin
+  Result:= False;
+  if Length(FExcludeFollowedBy) = 0 then Exit;
+  StartB:= Integer(APicked.EndByte);
+  EndB:= StartB;  // dl:ok index-possibly-out-of-range@b01b -- REVIEWED 2026-12-22 FPFIX24-8: the loop condition tests EndB < Length(ASource) before ASource[EndB] (short-circuit and), and StartB is a node end byte inside ASource
+  while (EndB < Length(ASource)) and (ASource[EndB] <> 10) and (ASource[EndB] <> 13) do Inc(EndB);
+  if EndB = StartB then Exit;
+  Tail:= TEncoding.UTF8.GetString(ASource, StartB, EndB - StartB);
+  for Pat in FExcludeFollowedBy do
+    if TRegEx.IsMatch(Tail, Pat, [roIgnoreCase]) then Exit(True);
+end;
+
+{ 2.4.0 FPFIX24-8. See FExcludeFileMatches. }
+function TQueryRule.IsExcludedFile(const AFilePath: string): Boolean;
+var
+  Base: string;
+  Pat : string;
+begin
+  Result:= False;
+  if Length(FExcludeFileMatches) = 0 then Exit;
+  Base:= ExtractFileName(AFilePath);
+  for Pat in FExcludeFileMatches do
+    if TRegEx.IsMatch(Base, Pat, [roIgnoreCase]) then Exit(True);
+end;
+
 { The literal a query's text must contain for it to be able to match -- see
   TQueryRule.RequiredText for why this exists and why it is this strict.
 
@@ -1593,12 +1647,12 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..24] of string = (
+  KNOWN_PREDICATES: array[0..26] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
     'not-declared-type?', 'oracle-via?', 'not-oracle-via?', 'not-metaclass-receiver?', 'enclosing-class-descends?',
-    'not-enclosing-class-descends?', 'not-declared-var?', 'value-match?');
+    'not-enclosing-class-descends?', 'not-declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -1710,6 +1764,10 @@ begin
         this rule. A match is dropped when the picked node has an ancestor of any
         listed kind. E.g. large-magic-number lists "declConst" so a literal that
         IS a const's value is not told to "name the constant" -- it already is. }
+      ExArr:= JSON.GetValue('exclude_if_parent') as TJSONArray;
+      if Assigned(ExArr) then
+        for ExVal in ExArr do
+          FExcludeParents:= FExcludeParents + [ExVal.Value];
       ExArr:= JSON.GetValue('exclude_if_ancestor') as TJSONArray;
       if Assigned(ExArr) then
         for ExVal in ExArr do
@@ -1727,6 +1785,14 @@ begin
       if Assigned(ExArr) then
         for ExVal in ExArr do
           FExcludePrecededBy:= FExcludePrecededBy + [ExVal.Value];
+      ExArr:= JSON.GetValue('exclude_if_followed_by') as TJSONArray;
+      if Assigned(ExArr) then
+        for ExVal in ExArr do
+          FExcludeFollowedBy:= FExcludeFollowedBy + [ExVal.Value];
+      ExArr:= JSON.GetValue('exclude_if_file_matches') as TJSONArray;
+      if Assigned(ExArr) then
+        for ExVal in ExArr do
+          FExcludeFileMatches:= FExcludeFileMatches + [ExVal.Value];
       { Optional structural REQUIREMENT ("require_ancestor"): the match counts
         only inside one of these node kinds. E.g. concat-in-loop lists the four
         loop kinds (for / foreach / while / repeat), so `S := S + X` executed
@@ -1817,17 +1883,42 @@ end;
   The walk is bounded by the tree's depth and runs only for matches that
   already passed the cheaper predicates before it in the same pattern, so put
   it LAST in a rule. Unknown field / no `name:` on the ancestor counts as "no
-  match" for the regex form, never as an error. }
+  match" for the regex form, never as an error.
+
+  "exprCall" WITH A REGEX (QRULES24) reads the call's `entity` (`FCache.Add`) and only the
+  NEAREST call holding the capture inside its `args` counts: a call reached through its entity
+  (the hash call itself) is skipped, and the first argument host decides, match or not -- so in
+  `FCache.Add(Sign(MD5(x)))` the host is Sign, not FCache.Add. }
 function AncestorNamedLike(const ANode: TTSNode; const ASource: TBytes; const ANodeType, ANameRx: string): Boolean;
 var
   Cur : TTSNode;
   Nm  : TTSNode;
+  Prev: TTSNode;
 begin
   Result:= False;
   if ANode.IsNull then Exit;
+  Prev:= ANode;
   Cur:= ANode.Parent;
   while not Cur.IsNull do
   begin
+    if (ANodeType = 'exprCall') and (ANameRx <> '') then
+    begin
+      { only the nearest call holding Prev as an argument; one reached through its entity is the capture's own call }
+      if (Cur.NodeType = 'exprCall') and (Cur.ChildByField('args') = Prev) then
+      begin
+        Nm:= Cur.ChildByField('entity');
+        if not Nm.IsNull then
+          try
+            Result:= TRegEx.IsMatch(NodeText(Nm, ASource), ANameRx);
+          except
+            { a bad regex in a rule file must not take the scan down }
+          end;
+        Exit;
+      end;
+      Prev:= Cur;
+      Cur:= Cur.Parent;
+      Continue;
+    end;
     if Cur.NodeType = ANodeType then
     begin
       if ANameRx = '' then Exit(True);
@@ -2996,6 +3087,47 @@ begin
   Result:= Hit <> ANegate;
 end;
 
+{ (#declared-class-descends? @cls "TForm" "TFrame") / (#not-declared-class-descends? @cls "TForm" "TFrame")
+  -- DEBTAIL24. @cls is a declClass; its own name is the name of the declType that holds it. The positive
+  form passes only when the oracle PROVES that class descends from at least one named ancestor, following
+  the whole chain (a form deriving from a project base form is found). The negative form passes otherwise
+  (no oracle, no proof), so a run with no index fires exactly as before. }
+function EvalDeclaredClassDescends(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;
+  ACache: TDeclScopeCache; ANegate: Boolean): Boolean;
+const
+  MIN_ARGS = 3;  { op + @cap + at least one ancestor name }
+  CAP_ARG  = 1;
+  FIRST_NAME_ARG = 2;
+var
+  Cur: TTSNode;
+  Nm : TTSNode;
+  Cls: string ;
+  Hit: Boolean;
+begin
+  if (Length(AArgs) < MIN_ARGS) or not AArgs[CAP_ARG].IsCapture then Exit(True);
+  Hit:= False;
+  if ACache.Oracle <> nil then
+  begin
+    Cur:= ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex);
+    while not Cur.IsNull and (Cur.NodeType <> 'declType') do Cur:= Cur.Parent;
+    if not Cur.IsNull then
+    begin
+      Nm := Cur.ChildByField('name');
+      Cls:= NodeText(Nm, ASource);
+      if Cls.Contains('<') then Cls:= Copy(Cls, 1, Pos('<', Cls) - 1);
+      Cls:= Copy(Cls, LastDelimiter('.', Cls) + 1, MaxInt);
+      if (not Nm.IsNull) and (Cls <> '') then
+        for var I: Integer:= FIRST_NAME_ARG to High(AArgs) do
+          if (not AArgs[I].IsCapture) and ACache.Oracle.ClassDescends(Cls, AArgs[I].StringValue) then
+          begin
+            Hit:= True;
+            Break;
+          end;
+    end;
+  end;
+  Result:= Hit <> ANegate;
+end;
+
 // Evaluate one predicate. Returns True if it passes.
 function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@2453, cyclomatic-complexity@38af, cognitive-complexity@362f -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch
   ACache: TDeclScopeCache): Boolean;
@@ -3117,6 +3249,8 @@ begin
     Exit(EvalValueMatch(AMatch, ASource, AArgs));
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then
     Exit(EvalEnclosingDescends(AMatch, ASource, AArgs, ACache, Op = 'not-enclosing-class-descends?'));
+  if (Op = 'declared-class-descends?') or (Op = 'not-declared-class-descends?') then
+    Exit(EvalDeclaredClassDescends(AMatch, ASource, AArgs, ACache, Op = 'not-declared-class-descends?'));
 
   { Unreachable for a loaded rule since v165 LAZYQ: CreateCompiled refuses a query whose
     predicate is not in KNOWN_PREDICATES. Pass, as before, for any other caller. }
@@ -3252,10 +3386,15 @@ begin
   { Structural exemption (JSON "exclude_if_ancestor"): drop the match when the
     picked node lives inside one of the excluded node kinds. }
   if InExcludedAncestor(Picked) then Exit;
+  if (Length(FExcludeParents) > 0) and not Picked.Parent.IsNull then
+    for var Ex: string in FExcludeParents do
+      if SameText(Picked.Parent.NodeType, Ex) then Exit;
   { Callee exemption (JSON "exclude_if_argument_of"): drop the match when
     it is an argument of a call this rule declares uninteresting. }
   if IsArgumentOfExcludedCallee(Picked, ASource) then Exit;
   if IsPrecededByExcludedText(Picked, Captures, ASource) then Exit;
+  if IsFollowedByExcludedText(Picked, ASource) then Exit;
+  if IsExcludedFile(AFilePath) then Exit;
   if not HasRequiredAncestor(Picked) then Exit;
 
   Finding:= Default(TLintFinding);

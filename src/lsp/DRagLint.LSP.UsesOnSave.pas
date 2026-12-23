@@ -327,6 +327,8 @@ uses
 const
   { The fixer's own decline: an initialization-section unit may be linked for its side effect. }
   INIT_TIER_TEXT = 'HAS an initialization section';
+  { 2.4 UNUSEDUNIT24: the message wording of a certain unused-unit-in-uses finding. }
+  CERTAIN_TEXT = '-- dead import.';
   { A (*$ ... *) compiler directive opener. }
   PAREN_DIRECTIVE = '(*$';
 
@@ -522,6 +524,10 @@ begin
     begin
       if not SameText(F0.RuleId, UNUSED_UNIT_RULE) or not SameText(F0.FilePath, APath) then Continue;
       if ContainsText(F0.Message, INIT_TIER_TEXT) then Continue;
+      { 2.4 UNUSEDUNIT24: only a certain finding is removed. A diagnostic carries no certainty field, so its message
+        decides: the certain wording is '-- dead import.', a possible one says 'POSSIBLE dead import' (fail closed). }
+      if (F0.Certainty = '') and not ContainsText(F0.Message, CERTAIN_TEXT) then Continue;
+      if (F0.Certainty <> '') and (F0.Certainty <> 'certain') then Continue;
       var F: TLintFinding:= WithCharColumns(F0, Lines);
       var M: TMatch:= TRegEx.Match(F.Message, '^Unit ''([A-Za-z_][\w.]*)''');
       if not M.Success or (F.StartLine < 1) or (F.StartLine > Lines.Count) then Continue;
@@ -569,6 +575,7 @@ begin
       F.EndCol   := O.GetValue<Integer>('end_col'   , F.StartCol);
       F.Severity := O.GetValue<string>('severity', 'warning');
       F.Message  := O.GetValue<string>('message', '');
+      F.Certainty:= O.GetValue<string>('certainty', '');   { 2.4 UNUSEDUNIT24 }
       Result:= Result + [F];
     end;
   finally

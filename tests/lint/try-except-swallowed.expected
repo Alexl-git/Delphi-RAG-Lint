@@ -64,3 +64,14 @@ try-except-swallowed 329
 # 269 (read only in an anonymous method after the try) is CLEAN since 1.68
 # (FP168-MISC-A, ORM3S-16): the closure captures the local, so the caught
 # value is handed on, not dropped.
+# FPFIX24-1 P1: same-target fallback assignment (367) and a handler of teardown calls (377) are not swallows;
+# a handler assigning a DIFFERENT target (387) and an undocumented empty on-handler (397) still are.
+!try-except-swallowed 367
+!try-except-swallowed 377
+try-except-swallowed 387
+try-except-swallowed 397
+# FPFIX24-1 controller ruling: Cancel / ReleaseHandle alone are cleanup (407, 416); mixed handler (426) and empty (438) still swallow.
+!try-except-swallowed 407
+!try-except-swallowed 416
+try-except-swallowed 426
+try-except-swallowed 438

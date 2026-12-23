@@ -243,6 +243,7 @@ uses
   , System.Generics.Defaults
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.Diagnostics.AstChecks { RoutineAtWritesOnlyMemo -- the memo-field exemption (2.4 FPTAILS24) }
   , DRagLint.Analysis.Purity
   , DRagLint.Analysis.Flow.Lattices
   ;
@@ -638,6 +639,43 @@ end;
 
 function IsMemoRoutine(const ARoot: TTSNode; const ASrc: TBytes; const ARoutine: TSymbol): Boolean; forward;
 
+{ 2.4 FPTAILS24 (the memo-field shape left open by FPFIX24-6): True when every proven effect of ASym is a write to
+  a MEMO field of its own. Summary: no global or heap write, no parameter write; witness neither a touch nor a SQL
+  write; the body's every non-local write a guarded memo or a keyed cache insert (RoutineAtWritesOnlyMemo, syntax
+  only); and every resolved callee with an effect of its own either a cache member (Add / AddOrSetValue / TryAdd /
+  TryGetValue / ContainsKey, no global or heap effect) or itself such a routine, to CMaxDepth hops. An unresolved call
+  (a `?` gap) is no evidence of an effect here, as in FPFIX24-6 P1. A routine absent from the facts or the parse
+  answers False. }
+function RoutineWritesOnlyMemoField(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;  // dl:ok too-many-exit-points@a9ab -- REVIEWED 2026-12-23 INTFP24: guard clauses, each Exit refuses one non-memo shape before the field test
+  const ASym: TSymbol; ADepth: Integer): Boolean;
+const
+  CMaxDepth    = 4;
+  CTouches     = 'touches ';
+  CSqlWrite    = 'writes SQL ';
+  CCacheMember: array[0..4] of string = ('Add', 'AddOrSetValue', 'TryAdd', 'TryGetValue', 'ContainsKey');
+var
+  SF: TSymbolFacts;
+  CF: TSymbolFacts;
+begin
+  Result:= False;
+  if (ADepth > CMaxDepth) or (ASym.ImplStartLine <= 0) or not AFacts.TryGetValue(ASym.Id, SF) then Exit;
+  var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
+  if (Sum.Flags * [efGlobal, efHeap] <> []) or (Length(Sum.Params) > 0) then Exit;
+  if StartsStr(CTouches, SF.EffectWitness) or StartsStr(CSqlWrite, SF.EffectWitness) then Exit;
+  if not RoutineAtWritesOnlyMemo(AStore.GetFilePath(ASym.FileId), ASym.ImplStartLine) then Exit;
+  for var E in AStore.GetCallEdgesFromSymbol(ASym.Id) do
+  begin
+    if (E.TargetSymbolId = ASym.Id) or not AFacts.TryGetValue(E.TargetSymbolId, CF) then Continue;
+    var CSum: TEffectSummary:= TEffectSummary.Decode(CF.EffectSummary);
+    if (CSum.Flags * [efGlobal, efHeap, efSelfFields] = []) and (Length(CSum.Params) = 0) then Continue;
+    var CSym: TSymbol:= AStore.GetSymbolById(E.TargetSymbolId);
+    if CSym.Id <> E.TargetSymbolId then Exit;
+    if MatchText(CSym.Name, CCacheMember) and (CSum.Flags * [efGlobal, efHeap] = []) then Continue;
+    if not RoutineWritesOnlyMemoField(AStore, AFacts, CSym, ADepth + 1) then Exit;
+  end;
+  Result:= True;
+end;
+
 type
   { 2.3 MEMOEX23: is a routine's every effect a MEMO, directly or through its callees? A routine is a memo chain
     when it is proven effect-free, or when ALL of these hold:
@@ -662,6 +700,8 @@ type
     constructor Create(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>);
     destructor Destroy; override;
     function IsMemoChain(ASymbolId: Int64): Boolean;
+    /// <summary>2.4 FPTAILS24: <see cref="RoutineWritesOnlyMemoField"/> for ASym over this judge's store and facts.</summary>
+    function WritesOnlyMemoField(const ASym: TSymbol): Boolean;
   end;
 
 { The callee-level half of the deliberate-short-circuit exemption; see the
@@ -707,6 +747,7 @@ begin
   var StateOnly: Boolean:= (Length(ASum.Params) = 0) and (efHeap not in ASum.Flags);
   if StateOnly and (efSelfFields not in ASum.Flags) and StartsStr(CSqlReadWitness, AWitness) then Exit(True);
   if StateOnly and AMemo.IsMemoChain(ASym.Id) then Exit(True);
+  if AMemo.WritesOnlyMemoField(ASym) then Exit(True); { 2.4 FPTAILS24 }
   if (not StateOnly) or (ASym.ImplStartLine <= 0) or ASym.Signature.Contains('(') then Exit(False);
   var PF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(ASym.FileId));
   Result:= (PF.Tree <> nil) and IsMemoRoutine(PF.Tree.RootNode, PF.Src, ASym);
@@ -1119,6 +1160,11 @@ begin
     Result:= Result and BodyIsMemo(Sym) and CallsAreMemo(Sym);
   end;
   FVerdict[ASymbolId]:= Result;
+end;
+
+function TMemoChainJudge.WritesOnlyMemoField(const ASym: TSymbol): Boolean;
+begin
+  Result:= RoutineWritesOnlyMemoField(FStore, FFacts, ASym, 0);
 end;
 
 function TMemoChainJudge.BodyIsMemo(const ASym: TSymbol): Boolean;

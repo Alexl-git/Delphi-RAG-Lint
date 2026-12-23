@@ -57,6 +57,7 @@
     {"id": "cmd-process-executable", "rule": "taint-command-injection", "name": "Executable", "kind": "write", "args": [], "cwe": "CWE-78"},
     {"id": "path-assignfile", "rule": "taint-path-traversal", "name": "AssignFile", "kind": "call", "args": [1], "cwe": "CWE-22"},
     {"id": "path-fileopen", "rule": "taint-path-traversal", "name": "FileOpen", "kind": "call", "args": [0], "cwe": "CWE-22"},
+    {"id": "path-params-database", "rule": "taint-path-traversal", "name": "Values", "kind": "write", "args": [], "receiver_suffix": ".Params", "args_match": "^'Database'$", "cwe": "CWE-22", "note": "2.4 TAINTTAIL24: FireDAC / TStrings connection parameter Params.Values['Database'] := X names a database FILE (Firebird, SQLite); other keys are not paths"},
     {"id": "path-filecreate", "rule": "taint-path-traversal", "name": "FileCreate", "kind": "call", "args": [0], "cwe": "CWE-22"},
     {"id": "path-createfile", "rule": "taint-path-traversal", "name": "CreateFile", "kind": "call", "args": [0], "cwe": "CWE-22"},
     {"id": "path-createfilew", "rule": "taint-path-traversal", "name": "CreateFileW", "kind": "call", "args": [0], "cwe": "CWE-22"},

@@ -6,7 +6,17 @@ subrange-typed index does not help either -- it only moves the range error to th
 This rule warns where an array index can leave the array's bounds BEFORE the runtime check
 fires, and points at the line that made it so: the write of the index, not the access.
 
-Default **ON** (the first false-positive gate measured 6 FP in 12 samples, since fixed; a second measurement found 21 FP in 36, fixed and re-measured 0 FP: YADF 0/12, a large client application 0/12, its server 0/5), category `bug-patterns`, severity `warning` (`hint` for an unguarded
+**From 2.4 the rule is OFF by default** (owner ruling O-FP8): on four corpora it gave 562 findings, of which a
+judged sample of 61 held 5 real overruns. The ON view is now [[fixed-array-counter-unchecked]], which reports
+the step-counter and count-copy shapes those five shared, by positive evidence. Enable this sweep for an audit
+with `--enable index-possibly-out-of-range`; when both run, the sweep does not report an access the evidence
+rule already reported. 2.4 tier 1 also keeps it silent on six guard shapes it used to miss: `idx > 0` after a
+`-1` lookup, an element of an integer index map behind a sentinel test, a call to a same-file procedure that
+always raises, `Assert(Length(A) = Length(B))` / `Assert.AreEqual(Length(A), Length(B))`, an index copied from
+an unwritten parameter that only steps up behind a test against the array (and `idx + k < Length(A)`), and a
+one-statement accessor `Result := FItems[Index]`.
+
+Before 2.4: default ON (the first false-positive gate measured 6 FP in 12 samples, since fixed; a second measurement found 21 FP in 36, fixed and re-measured 0 FP: YADF 0/12, a large client application 0/12, its server 0/5), category `bug-patterns`, severity `warning` (`hint` for an unguarded
 parameter). Disable it with `"disabled": ["index-possibly-out-of-range"]` in the lint config; run only it with
 `drag-lint lint <file> --rule index-possibly-out-of-range`.
 
@@ -144,3 +154,18 @@ the message says `no autofix` -- because an inserted line would change what the 
 The fix is flagged risky and manual-only (`fix_manual_only: true` in `rules --json`): it changes behaviour (a raise instead of a range error or overrun), so a batch `--fix` (no `--fix-rule`) withholds it with a stderr note;
 only `--fix-rule index-possibly-out-of-range` (the IDE's Fix it) applies it. Edit the inserted message text afterwards.
 
+
+## Per-routine work cap (2.4)
+
+The rule's cost grows with (subscripts x syntax nodes) of a routine, because each access
+walks the body again for writes, guards and bounds. One 3800-line routine took over 30
+minutes. A routine whose product is over `INDEX_FLOW_WORK_CAP` (1,000,000, about 10 s of
+analysis) is not checked for this rule: it gets no `index-possibly-out-of-range` finding
+and the run writes one stderr line naming it:
+
+```
+drag-lint: note: Foo.pas: index-possibly-out-of-range not checked in TFoo.Bar (line 120): 1688 subscript(s) x 41437 syntax node(s) is over the analysis cap of 1000000; run with --no-budget to check it
+```
+
+`--no-budget` (or `DRAGLINT_NO_BUDGET=1`) lifts the cap and checks the routine in full.
+The other rules are unaffected.

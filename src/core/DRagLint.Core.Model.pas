@@ -3189,6 +3189,12 @@ type
       Serialised to `--format json` as `via` only when set, and shown as ` [lsp]` on a text line; never to the
       rule cache. }
     Via: string;
+    { 2.4 UNUSEDUNIT24 (owner ruling O-FP4): the category of an unused-unit-in-uses or
+      uses-movable-to-implementation finding -- 'certain' (its fixer may apply it), 'possible' (the message names
+      the reason codes; never auto-fixed), '' for every rule without categories (zeroed by Default). A fixer of
+      those two rules acts on 'certain' only, so '' fails closed. Serialised to `--format json` as `certainty`
+      only when set; neither rule is in the rule cache. }
+    Certainty: string;
 
     /// <summary>A finding positioned on a symbol's declaration name.</summary>
     /// <param name="pRuleId">Rule id the finding reports under.</param>

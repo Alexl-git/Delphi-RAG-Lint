@@ -1701,6 +1701,8 @@ Described in:
 * [Overflow tests, floating-point counters, NaN and random ranges](../../docs/wiki/v210-number-rules.md)
 * [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
 * [Lint rule schema-precision-loss and lint --repo](../../docs/wiki/schema-precision-loss.md)
+* [Fixed-array counter unchecked lint rule (fixed-array-counter-unchecked)](../../docs/wiki/fixed-array-counter-unchecked.md)
+* [Desktop taint source profile](../../docs/wiki/v240-taint-desktop-profile.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -1709,7 +1711,7 @@ Described in:
 Project-wide lint rule (error): a form, frame or data module whose ancestor class is declared in no project unit and not in the platform library.
 
 ```text
-drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]
+drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1738,6 +1740,7 @@ drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file
 | `--fix-rule` | `<id>` |  |  |
 | `--dl-only` |  |  |  |
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
+| `--taint-profile` | `strict\|desktop` | taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names (2.4) |  |
 | `--repo` | `<file.dlrepo>` |  |  |
 
 Described in:
@@ -1824,13 +1827,14 @@ Described in:
 * [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
 * [Lint rule schema-precision-loss and lint --repo](../../docs/wiki/schema-precision-loss.md)
 * [Weak crypto and certificate-check taint rule](../../docs/wiki/v220-taint-weak-crypto.md)
+* [Desktop taint source profile](../../docs/wiki/v240-taint-desktop-profile.md)
 
 ### lint-project
 
 Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol.
 
 ```text
-drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--output <f>]
+drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--quiet] [--output <f>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1839,6 +1843,7 @@ drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--pr
 | `--rule` |  |  |  |
 | `--layers` | `<f.json>` |  |  |
 | `--json` |  |  |  |
+| `--quiet` |  |  |  |
 
 Described in [lint-project](../../docs/wiki/lint-project.md).
 
@@ -2750,6 +2755,7 @@ Described in:
 * [Default-on form, dataset and data-module rules](../../docs/wiki/rule-defaults-152.md)
 * [Disable rule (this line, this unit, this project)](../../docs/wiki/v152-disable-rule.md)
 * [Rule defaults measured in 1.68](../../docs/wiki/rule-defaults-168.md)
+* [Superseded rules report one finding per site](../../docs/wiki/superseded-rules.md)
 
 ### safe-delete
 

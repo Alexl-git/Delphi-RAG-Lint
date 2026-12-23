@@ -138,7 +138,9 @@ const
     'taint-mail-header', 'taint-weak-crypto', { 2.2 CRYPTOSINK }
     { v162 Q2RULES (G-58, G-59): metrics sections promoted to rules, OFF by default (Q162-7) } 'speculative-generality',
     { DEFAULTS168 (1.68): design-tier floods switched OFF -- the measured reason is DefaultReasonFor(id) }
-    'boolean-flag-parameter', 'data-clump'];
+    'boolean-flag-parameter', 'data-clump',
+    { 2.4 IDXEVID24 (owner O-FP8): the proof-failure sweep is OFF; fixed-array-counter-unchecked reports by evidence }
+    'index-possibly-out-of-range'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (DLTester DLT.T4as5.V152Idxrange3) }
@@ -217,6 +219,10 @@ type
     /// <remarks>Filled by TRuleCatalog.BuildCatalog from <see cref="DefaultReasonFor"/>; printed as
     /// `default_reason` by `rules --json` and on the Default line of `explain`.</remarks>
     DefaultReason  : string;
+    /// <summary>Id of the rule that supersedes this one, '' when none.</summary>
+    /// <remarks>Filled by TRuleCatalog.BuildCatalog from <see cref="SupersedingRuleOf"/>; printed as
+    /// `superseded_by` by `rules --json` only when non-empty.</remarks>
+    SupersededBy   : string;
   end;
 
   /// <summary>Per-category and total rule counts for the catalog summary.</summary>
@@ -476,6 +482,15 @@ function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;  // dl:ok method-pascalca
 /// </remarks>
 function DefaultReasonFor(const AId: string): string;
 
+/// <summary>The rule that supersedes ARuleId: a superseded rule reports a subset of the same sites with the same
+/// remedy, so a site both rules report is ONE finding (the superseding one's).</summary>
+/// <param name="ARuleId">A rule id; compared case-insensitively.</param>
+/// <returns>The superseding rule id, or '' when ARuleId is superseded by nothing.</returns>
+/// <remarks>The one table behind TRuleInfo.SupersededBy (`rules --json` superseded_by) and
+/// DRagLint.Lint.Supersede.DropSupersededTwins. Today one row: public-writable-field -> public-field
+/// (1.67 DECIDE, owner 2026-12-07). Pure; thread-safe.</remarks>
+function SupersedingRuleOf(const ARuleId: string): string;
+
 /// <summary>Adds rule rows that TRuleCatalog.BuiltinRegistry appends after its own.</summary>
 /// <param name="ARows">Catalog rows; Source should be 'builtin'. A row whose
 /// DefaultEnabled is False joins BUILTIN_RULES_OFF_BY_DEFAULT.</param>
@@ -520,7 +535,10 @@ const
     MEASURE-168A (judged samples) and the lane's own default-state run of the seven LOOPZERO-DL flood rules (R12-R18).
     INBOX-151 (1.69 Q151-REST): rows 16 and 19, whose default the owner left to measurement (2026-12-04), with the
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
-  DEFAULT_REASONS: array[0..10] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..11] of TDefaultReason = (
+    (Id: 'index-possibly-out-of-range';
+     Why: 'OFF since 2.4 (IDXEVID24, owner O-FP8): 562 findings on the four FPMEAS corpora, 5 of 61 judged true; ' +
+       'the ON rule fixed-array-counter-unchecked reports the step-counter / count-copy overruns by evidence'),
     (Id: 'sql-select-star';
      Why: 'ON since 1.68 (DEFAULTS168): 9 findings on DL, 0 on ORM3 CLIENT / SERVER / YADF; 9 of 9 sampled true (a literal SELECT * on SQL.Text)'),
     (Id: 'processmessages-in-handler';
@@ -558,6 +576,27 @@ begin
   Result:= '';
   for var R: TDefaultReason in DEFAULT_REASONS do
     if SameText(R.Id, AId) then Exit(R.Why);
+end;
+
+type
+  { One RULE_SUPERSEDED_BY row: the superseded id and the id that supersedes it. }
+  TRuleSupersession = record
+    OldId: string;
+    NewId: string;
+  end;
+
+const
+  { 2.4 MARKSUP24: the machine-readable form of a "SUPERSEDED by" title. }
+  RULE_SUPERSEDED_BY: array[0..0] of TRuleSupersession = (
+    (OldId: 'public-writable-field'; NewId: 'public-field'));
+
+function SupersedingRuleOf(const ARuleId: string): string;
+begin
+  Result:= '';
+  for var S: TRuleSupersession in RULE_SUPERSEDED_BY do
+  begin
+    if SameText(S.OldId, ARuleId) then Exit(S.NewId);
+  end;
 end;
 
 procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);
@@ -1083,8 +1122,9 @@ begin
     B('address-of-local-returned', 'bug-patterns', 'warning', 'Address of a local variable or by-value parameter is returned -- it dangles once the routine exits');
     B('constant-index-out-of-range', 'bug-patterns', 'warning', 'Literal index outside the declared array bounds (or S[0] on a 1-based string) -- range error or memory overrun');
     B('copy-paste-assignment', 'bug-patterns', 'hint', 'Run of similar assignments where one right-hand side repeats another -- likely a copy-paste typo; silent when the source''s type (a record or class of the unit without ancestor) has no member of the left-hand name', False);
-    B('index-possibly-out-of-range', 'bug-patterns', 'warning', 'Array index written with no guard bounding it to the array''s range before the access -- ERangeError is only the last resort', True,
+    B('index-possibly-out-of-range', 'bug-patterns', 'warning', 'Array index not proven within the array''s range on both sides (proof-failure sweep, OFF from 2.4: enable for an audit) -- ERangeError is only the last resort', False,
       [MkParam('exception_class', 'string', 'EArgumentOutOfRangeException')]);
+    B('fixed-array-counter-unchecked', 'bug-patterns', 'warning', 'Step counter or copy of a count indexes a fixed-size array with no capacity check on any path -- the append overruns once the input outgrows the array');
     B('exception-escapes-thread', 'bug-patterns', 'warning', 'Thread body has no top-level try..except -- an unhandled exception silently ends the thread');
     B('raise-in-destructor', 'bug-patterns', 'warning', 'raise inside a destructor -- an exception during cleanup aborts the rest of the teardown and leaks');
     B('network-client-without-timeout', 'security', 'warning', 'Network client created without any timeout set -- a stalled peer blocks the caller indefinitely');
@@ -1261,6 +1301,7 @@ begin
       begin
         R:= ById[Id];
         R.DefaultReason:= DefaultReasonFor(R.Id);
+        R.SupersededBy:= SupersedingRuleOf(R.Id);
         if Labels <> nil then Labels.TryGet(R.Id, R.Compliance);
         if (ACategory = '') or SameText(R.Category, ACategory) then Res.Add(R);
       end;

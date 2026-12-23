@@ -3566,6 +3566,50 @@ var
     var Txt: string:= Trim(NodeStr(N));
     Result:= (Txt = '''''') or SameText(Txt, 'NodeType') or EndsText('.NodeType', Txt);
   end;
+  { 2.4 STREQFP24: an identifier that holds a grammar tag: a name ending in NodeType, or a local the enclosing routine assigns
+    from `<expr>.NodeType` (K:= N.NodeType, var Ty: string:= N.NodeType). Its value is a case-exact tag by definition, so
+    `K = 'statement'` is not user text. Narrow on purpose: the name alone is not enough (Kind / Name stay user strings); the
+    assignment from .NodeType must be visible in the same routine. }
+  function OperandIsNodeTypeVar(const N: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if N.IsNull or (N.NodeType <> 'identifier') then Exit;
+    var Nm: string:= Trim(NodeStr(N));
+    if Nm = '' then Exit;
+    if EndsText('NodeType', Nm) then Exit(True);
+    var Up: TTSNode:= N.Parent;
+    while (not Up.IsNull) and (Up.NodeType <> 'defProc') and (Up.NodeType <> 'defFunc') do
+    begin
+      Up:= Up.Parent;
+    end;
+    if Up.IsNull then Exit;
+    var Body: string:= NodeStr(Up);
+    var P: Integer:= PosEx(Nm, Body, 1);
+    while P > 0 do
+    begin
+      var After: Integer:= P + Length(Nm);
+      if ((P = 1) or not CharInSet(Body[P - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']))
+         and ((After > Length(Body)) or not CharInSet(Body[After], ['A'..'Z', 'a'..'z', '0'..'9', '_'])) then
+      begin
+        var Asg: Integer:= PosEx(':=', Body, After);
+        var Semi: Integer:= PosEx(';', Body, After);
+        var Gap: string:= '';  // text between the name and := : empty, or `: string` of an inline var
+        if Asg > 0 then
+        begin
+          Gap:= Trim(Copy(Body, After, Asg - After));
+        end;
+        if (Asg > 0) and ((Semi = 0) or (Asg < Semi)) and ((Gap = '') or (Gap[1] = ':')) then
+        begin
+          if Semi = 0 then
+          begin
+            Semi:= Length(Body) + 1;
+          end;
+          if EndsText('.NodeType', Trim(Copy(Body, Asg + 2, Semi - Asg - 2))) then Exit(True);
+        end;
+      end;
+      P:= PosEx(Nm, Body, P + 1);
+    end;
+  end;
   { 2.3 STREQ23: an operand already case-normalised: a call of UpperCase / LowerCase / AnsiUpperCase / AnsiLowerCase or a
     `.ToUpper` / `.ToLower` (+Invariant) member. Both sides normalised = the comparison is deliberately case-blind. }
   function OperandIsCaseNormalised(const N: TTSNode): Boolean;
@@ -3609,13 +3653,25 @@ var
       Up:= Up.Parent;
     end;
   end;
+  { 2.4 STREQFP24: either operand is a case-exact tag: the empty literal / .NodeType, a named tag constant or a node-type variable. }
+  function OperandIsExactTag(const N: TTSNode): Boolean;
+  begin
+    Result:= OperandIsCaseExact(N) or OperandIsNamedConst(N) or OperandIsNodeTypeVar(N);
+  end;
+  function EitherIsExactTag(const L, R: TTSNode): Boolean;
+  begin
+    Result:= OperandIsExactTag(L) or OperandIsExactTag(R);
+  end;
+  function BothCaseNormalised(const L, R: TTSNode): Boolean;
+  begin
+    Result:= OperandIsCaseNormalised(L) and OperandIsCaseNormalised(R);
+  end;
   { 2.3 FPFIX23B + STREQ23: both operands are strings and neither is case-exact, a named constant or (as a pair)
     case-normalised, and the compare is not inside Assert.*: the string-equality-comparison condition. }
   function BothCaseSensitiveStrings(const L, R: TTSNode): Boolean;
   begin
-    Result:= OperandIsString(L) and OperandIsString(R) and not OperandIsCaseExact(L) and not OperandIsCaseExact(R)
-             and not OperandIsNamedConst(L) and not OperandIsNamedConst(R)
-             and not (OperandIsCaseNormalised(L) and OperandIsCaseNormalised(R))
+    Result:= OperandIsString(L) and OperandIsString(R) and not EitherIsExactTag(L, R)
+             and not BothCaseNormalised(L, R)
              and not InsideAssertCall(L);
   end;
 
@@ -7063,7 +7119,7 @@ var
       begin
         var Cond: TTSNode:= P.ChildByField('condition');
         var Pol : Integer:= MemoProbePolarity(Cond, ARoot, AKey, ASrc);
-        if (Pol <> 0) and not MemoWithin(ADot, Cond) then  // dl:ok used-as-enum@7f0d -- REVIEWED 2026-12-22 CQSTAIL24: Pol is the sign MemoProbePolarity returns (-1 / 0 / 1: absent / no probe / present), read as a sign
+        if (Pol <> 0) and not MemoWithin(ADot, Cond) then  // dl:ok used-as-enum@7f0d -- REVIEWED 2026-12-23 INTFP24 (re-stamp of CQSTAIL24): Pol is the sign MemoProbePolarity returns (-1 / 0 / 1), read as a sign, not an enum
         begin
           var InThen: Boolean:= MemoWithin(ADot, P.ChildByField('then'));
           { if-else exposes no 'else' field: outside the condition and the then branch is the else branch }
@@ -10159,12 +10215,47 @@ var
     if Result and Doc then ADocumented:= True;
   end;
 
+  { FPFIX24-1 P1: appends the whitespace-free lower-case text of the left-hand side of every assignment
+    under N (any LHS shape: identifier, field, member access), not entering nested routines. }
+  procedure CollectAssignLhsTexts(const N: TTSNode; var ATexts: TArray<string>);
+  var
+    I  : Integer;
+    Lhs: TTSNode;
+  begin
+    if N.IsNull or IsRoutineScope(N) then Exit;
+    if N.NodeType = 'assignment' then
+    begin
+      Lhs:= N.ChildByField('lhs');
+      if not Lhs.IsNull then
+        ATexts:= ATexts + [StringReplace(LowerCase(Trim(NodeStr(Lhs))), ' ', '', [rfReplaceAll])];
+    end;
+    for I:= 0 to N.ChildCount - 1 do CollectAssignLhsTexts(N.Child(I), ATexts);
+  end;
+
+  { FPFIX24-1 P1: True when AHandler is a bare statement that is a teardown CALL (Close / Free / FreeAndNil /
+    Release ...). An assignment is never accepted here, so `Dummy:= False` (a local nobody reads) still fires. }
+  function IsCleanupCallHandler(const AHandler: TTSNode): Boolean;
+  var
+    T: string;
+  begin
+    { member calls only (`FConn.Close`, `Obj.Free()`): the bare `FreeAndNil(X)` of a field / local stays a swallow
+      (DLT.V210n10.SwallowedFp C1 / C4, owner-ruled). Judged on the statement text so it does not depend on
+      how the grammar wraps a bare call. }
+    T:= Trim(NodeStr(AHandler));
+    if T.EndsWith(';') then T:= Trim(Copy(T, 1, Length(T) - 1));
+    Result:= TRegEx.IsMatch(T, '^(([A-Za-z_][\w]*(\.[A-Za-z_][\w]*)*\.(Close|Free|Release|Disconnect|Terminate|DisposeOf|Unlock))|((([A-Za-z_][\w]*)(\.[A-Za-z_][\w]*)*\.)?(Cancel|CancelUpdates|Rollback|RollbackRetaining|ReleaseHandle)))(\(\s*\))?$',
+      [roIgnoreCase]);
+  end;
+
   procedure Visit(const N: TTSNode);
   var
     I        : Integer ;
     HasExcept: Boolean ;
     Handled  : Boolean ;
     Documented  : Boolean;
+    TryLhs      : TArray<string>;
+    HandlerLhs  : TArray<string>;
+    CleanupOnly : Boolean;
     CommentsOnly: Boolean;
     C        : TTSNode ;
     ExceptPt : TTSPoint;
@@ -10199,6 +10290,8 @@ var
             HasExcept:= True;
             ExceptPt := C.StartPoint;
           end
+          else if not HasExcept then
+            CollectAssignLhsTexts(C, TryLhs)
           else if HasExcept then
           begin
             { STOP at the closing keyword, do not merely skip it. A `try` node's
@@ -10226,6 +10319,28 @@ var
               HandlerNodes:= HandlerNodes + [C];
             end;
           end;
+        end;
+        { FPFIX24-1 P1: (a) a handler that assigns the SAME target the try body assigns is the
+          fallback-value idiom (`try D:= StrToDate(S) except D:= Now end`): the target is left usable.
+          (b) a handler made only of teardown CALLS (Close / Free ...) cleans up after the failure.
+          A handler assigning something the try never assigned (LocalOnly, FieldWriteWithoutException)
+          and an empty handler are untouched. }
+        if HasExcept and (not Handled) and (Length(HandlerNodes) > 0) then
+        begin
+          HandlerLhs:= nil;
+          CleanupOnly:= True;
+          for H in HandlerNodes do
+          begin
+            CollectAssignLhsTexts(H, HandlerLhs);
+            if not IsCleanupCallHandler(H) then CleanupOnly:= False;
+          end;
+          if CleanupOnly then Handled:= True;
+          for Name in HandlerLhs do
+            if IndexStr(Name, TryLhs) >= 0 then
+            begin
+              Handled:= True;
+              Break;
+            end;
         end;
         { 1.20.6 Task 4: a local the handler captures into, read after the try
           in the same routine, is the exception being acted on. }
@@ -10637,7 +10752,9 @@ var
     begin
       if SameText(M, 'Open') then
       begin
-        if IsWholeStatement(N) and not Opened.ContainsKey(V) and not ReceiverKnownNotDataset(N)
+        { FPFIX24-1 P2: only a LOCAL of this routine can leak here; a form / data-module component or field
+          (qryMain.Open), a parameter, the Result and a session Open belong to their owner. }
+        if IsWholeStatement(N) and not Opened.ContainsKey(V) and LocalTypes.ContainsKey(V) and not ReceiverKnownNotDataset(N)
            and not IsInMemoryReceiver(N, V) then Opened.Add(V, N.StartPoint);
       end
       else if SameText(M, 'Close') and AInFinally then ClosedInFinally.AddOrSetValue(V, True)
@@ -10645,7 +10762,7 @@ var
     end
     else if IsActiveAssign(N, True, V) then
     begin
-      if not Opened.ContainsKey(V) and not IsPlainActiveLocal(V) and not ReceiverKnownNotDataset(N.ChildByField('lhs'))
+      if not Opened.ContainsKey(V) and LocalTypes.ContainsKey(V) and not IsPlainActiveLocal(V) and not ReceiverKnownNotDataset(N.ChildByField('lhs'))
          and not IsInMemoryReceiver(N.ChildByField('lhs'), V) then Opened.Add(V, N.StartPoint);
     end
     else if IsActiveAssign(N, False, V) and AInFinally then ClosedInFinally.AddOrSetValue(V, True)

@@ -101,13 +101,15 @@ begin
     var Orph: string:= LineOf(New_, 'uOrphanReg');
     var Skin: string:= LineOf(New_, 'dxSkinFakeReg');
     var Inc: string:= LineOf(New_, 'uIncomplete');
-    FRec.Add('A4 uReg: registry reached by uConsumer -> no finding', Reg = '', Reg);
+    { 2.4 UNUSEDUNIT24 (O-FP4): ids A4 / A6 / A7 kept for PARITY. A live registration no longer hides the finding: uReg is
+      linked only through this entry, so it is a POSSIBLE warning naming the registration; the old INFO is a possible warning. }
+    FRec.Add('A4 uReg: registry reached by uConsumer -> no finding', TT14.Rx(Reg, 'POSSIBLE dead import \(registration: RegisterAll'), Reg);
     FRec.Add('A5 POSITIVE CONTROL uOrphanReg -> WARNING naming uLonely',
       TT14.Rx(Orph, 'warning') and TT14.Rx(Orph, 'uLonely') and TT14.Rx(Orph, 'init-dependency facts'), Orph);
     FRec.Add('A5 POSITIVE CONTROL facts win over the allow-list: dxSkinFakeReg -> WARNING',
       TT14.Rx(Skin, 'warning') and TT14.Rx(Skin, 'uLonely2'), Skin);
     FRec.Add('A6 uIncomplete: incomplete facts -> fallback (old INFO, not the facts message)',
-      TT14.Rx(Inc, 'VERIFY BEFORE REMOVING') and not TT14.Rx(Inc, 'init-dependency facts'), Inc);
+      TT14.Rx(Inc, 'POSSIBLE dead import') and not TT14.Rx(Inc, 'init-dependency facts'), Inc);
 
     // A7: a library DB without the stamp behaves exactly as before
     var OldLib: string:= Fx.P('oldlib.sqlite');
@@ -117,7 +119,7 @@ begin
     var OReg: string:= LineOf(Old, 'uReg');
     var OSkin: string:= LineOf(Old, 'dxSkinFakeReg');
     FRec.Add('A7 POSITIVE CONTROL unstamped: uReg back to the old INFO finding',
-      TT14.Rx(OReg, 'VERIFY BEFORE REMOVING') and not TT14.Rx(OReg, 'init-dependency facts'), OReg);
+      TT14.Rx(OReg, 'POSSIBLE dead import') and not TT14.Rx(OReg, 'init-dependency facts'), OReg);
     FRec.Add('A7 unstamped: dxSkinFakeReg skipped by the allow-list again', OSkin = '', OSkin);
   finally
     Fx.Free;

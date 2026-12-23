@@ -123,6 +123,7 @@ uses
   DRagLint.Lint.Config in '..\lint\DRagLint.Lint.Config.pas',
   DRagLint.Lint.Compliance in '..\lint\DRagLint.Lint.Compliance.pas',
   DRagLint.Lint.RuleCatalog in '..\lint\DRagLint.Lint.RuleCatalog.pas',
+  DRagLint.Lint.Supersede in '..\lint\DRagLint.Lint.Supersede.pas',
   DRagLint.Lint.MarkerHash in '..\lint\DRagLint.Lint.MarkerHash.pas',
   DRagLint.Lint.TargetCompiler in '..\lint\DRagLint.Lint.TargetCompiler.pas',
   DRagLint.Lint.Baseline in '..\lint\DRagLint.Lint.Baseline.pas',
@@ -135,6 +136,7 @@ uses
   DRagLint.Lint.PlatformDivergent in '..\lint\DRagLint.Lint.PlatformDivergent.pas',
   DRagLint.Lint.ProjectChecks.Parse in '..\lint\DRagLint.Lint.ProjectChecks.Parse.pas',
   DRagLint.Lint.ProjectRules in '..\lint\DRagLint.Lint.ProjectRules.pas',
+  DRagLint.Lint.UsesCertainty in '..\lint\DRagLint.Lint.UsesCertainty.pas',
   DRagLint.Lint.FormatSettingsWrites in '..\lint\DRagLint.Lint.FormatSettingsWrites.pas', { v163 FP-TAIL163 }
   DRagLint.Lint.TaintRules in '..\lint\DRagLint.Lint.TaintRules.pas',
   DRagLint.Lint.EnumOrdinalPersisted in '..\lint\DRagLint.Lint.EnumOrdinalPersisted.pas',

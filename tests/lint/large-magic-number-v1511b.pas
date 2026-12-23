@@ -15,7 +15,7 @@ begin
   X := Q.Items[36];
   Reg(40001, 'WM_FOO');
   Reg(40002, 'WM_BAR');
-  X := X * 86400;
+  X := X * 37211;
 end;
 
 end.

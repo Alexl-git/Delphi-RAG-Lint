@@ -265,6 +265,42 @@ begin
   Result:= IsIdentStart(C) or ((C >= '0') and (C <= '9'));
 end;
 
+// 2.4.0 FPFIX24-8 P1: names the first fact line that differs between the stored and the fresh block, as
+// ` -- stale fact: <line>` (ASCII, at most 60 characters of it), or '' when the two hold the same lines
+// (the drift is then only an ordering / windowing difference). A line of the STORED block that the fresh
+// block lacks is preferred (what is stale), else the first fresh line the stored block lacks (what is missing).
+function FirstStaleFactNote(const AStored, AFresh: string): string;
+const
+  MAX_FACT_CHARS = 60;
+  function Core(const ALine: string): string;
+  begin
+    Result:= Trim(ALine).TrimLeft(['/']).Trim;
+  end;
+  function Lacking(const AFrom, AIn: string): string;
+  var
+    Line: string;
+  begin
+    Result:= '';
+    for Line in AFrom.Split([#10]) do
+      if (Core(Line) <> '') and (not Core(Line).StartsWith('<')) and
+         (not AIn.Contains(Core(Line))) then
+        Exit(Core(Line));
+  end;
+var
+  Fact: string;
+  Ch  : Char;
+  Safe: string;
+begin
+  Fact:= Lacking(AStored, AFresh);
+  if Fact = '' then Fact:= Lacking(AFresh, AStored);
+  if Fact = '' then Exit('');
+  Safe:= '';
+  for Ch in Fact do
+    Safe:= Safe + (if (Ch >= ' ') and (Ch <= '~') then Ch else '?');  // dl:ok concat-in-loop@96e5 -- REVIEWED 2026-12-23 INTFP24: one stale-fact string per finding, a few dozen chars before the MAX_FACT_CHARS cut
+  if Length(Safe) > MAX_FACT_CHARS then Safe:= Copy(Safe, 1, MAX_FACT_CHARS) + '...';
+  Result:= ' -- stale fact: ' + Safe;
+end;
+
 // 1.61 DOCDRIFT: lower-cases every parenthesised source FILE NAME in a facts
 // block -- `(Foo.PAS)` -> `(foo.pas)` -- and nothing else, so a file-name case
 // flip between index runs is not drift while a changed routine or unit name
@@ -1463,6 +1499,54 @@ begin
     end).Yes;
 end;
 
+{ 2.4.0 FPFIX24-8 P2-alt: an ENGINE-WRITTEN exception tag carries the routine it came from
+  (`<exception cref="EX"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>`).
+  True when ADesc is such a tag and the routine still calls a routine of that name -- a resolved
+  edge whose target qualified name ends with the via text, or an unresolved call whose name is its last
+  segment (and whose external target, when it has one, ends with the via text or names its type).
+  The engine wrote the tag from that call; while the call stands the tag is not stale. A tag with no
+  `via`, or whose via routine is no longer called, is not honoured (the cref still fires). }
+function ViaTagStillHolds(const AStore: ISymbolStore; const ASym: TSymbol; const ADesc: string): Boolean;
+var
+  Via   : string;
+  Leaf  : string;
+  Owner : string;
+  At    : Integer;
+  Edge  : TCallEdge;
+  Ref   : TReference;
+begin
+  Result:= False;
+  if not StartsStr(AUTO_EXC, TrimLeft(ADesc)) then Exit;
+  At:= Pos('via ', ADesc);
+  if At = 0 then Exit;
+  Via:= Trim(Copy(ADesc, At + 4, MaxInt));
+  for var I: Integer:= 1 to Length(Via) do
+    if CharInSet(Via[I], [' ', '<', #9, #13, #10]) then
+    begin
+      Via:= Copy(Via, 1, I - 1);
+      Break;
+    end;
+  if Via = '' then Exit;
+  Leaf:= Via;
+  Owner:= '';
+  At:= LastDelimiter('.', Via);
+  if At > 0 then
+  begin
+    Leaf:= Copy(Via, At + 1, MaxInt);
+    Owner:= Copy(Via, 1, At - 1);
+    At:= LastDelimiter('.', Owner);
+    if At > 0 then Owner:= Copy(Owner, At + 1, MaxInt);
+  end;
+  for Edge in CallEdgesOf(AStore, ASym.Id) do
+    if (Edge.TargetSymbolId > 0) and EndsText(Via, SymbolOf(AStore, Edge.TargetSymbolId).QualifiedName) then
+      Exit(True);
+  for Ref in UnresolvedCallsOf(AStore, ASym.Id) do
+    if SameText(Ref.NameText, Leaf) and
+       ((Ref.ExternalTarget = '') or EndsText(Via, Ref.ExternalTarget) or
+        ((Owner <> '') and ContainsText(Ref.ExternalTarget, Owner))) then
+      Exit(True);
+end;
+
 { The routine and the project callees CalleeRaisesType walks: any of their
   unresolved calls may land in the library. Asked last, only for a cref nothing
   else satisfied, and a class the project declares is never the library's to raise. }
@@ -1975,6 +2059,9 @@ begin
         end;
         if (not Raised) and LibraryCalleeRaisesType(AStore, ASym, DE.TypeName) then
           Raised:= True;
+        // 2.4.0 FPFIX24-8 P2-alt: the engine-written `via <routine>` tag, while that call stands.
+        if (not Raised) and ViaTagStillHolds(AStore, ASym, DE.Desc) then
+          Raised:= True;
         if not Raised then
           Findings.Add(MakeFinding(ddExceptionNotRaised,
             Format('documented <exception cref="%s"> but the body never raises it', [DE.TypeName]),
@@ -2116,9 +2203,15 @@ begin
         var Detail: string:= 'managed facts block is out of date';
         if TooLong then
           Detail:= Detail + Format(' -- a line is over %d characters', [DOC_FACT_MAX_COLS]);
-        if not CanVouch then
-          Detail:= Detail + ' -- names facts in unit(s) this index does not hold; not auto-fixed';
-        Findings.Add(MakeFinding(ddFactsBlockStale, Detail, CanVouch, DocLine));
+        // 2.4.0 FPFIX24-8 P1 (REJUDGE24, O-FP1): a block that names facts in units this index does not hold
+        // is a LIMIT of the index, not drift -- report only when the index can vouch for every fact (or the
+        // line is over-long, which needs no index), and name the first differing fact.
+        if CanVouch or TooLong then
+        begin
+          if CanVouch then
+            Detail:= Detail + FirstStaleFactNote(FoldFileNameCase(CurBlock), FoldFileNameCase(Fresh));
+          Findings.Add(MakeFinding(ddFactsBlockStale, Detail, CanVouch, DocLine));
+        end;
       end;
     end;
 

@@ -1,0 +1,699 @@
+unit DRagLint.Lint.UsesCertainty;
+
+/// <summary>2.4 UNUSEDUNIT24 (owner ruling O-FP4): the certain / possible category of an unused-unit-in-uses or
+/// uses-movable-to-implementation finding. certain = the fixer may act; possible = a warning (unused) or hint
+/// (movable) that names its reason codes, never auto-fixed.</summary>
+/// <remarks>Spec docs\superpowers\specs\2026-12-22-unusedunit24-certain-possible-design.md. Reason codes (stable
+/// text, tests match them): init-effect, registration, dfm-streamed, resource, inactive-branch, init-order, shared-unit
+/// (unused); interposer, shadowing, inactive-branch, dfm-streamed (movable). An unused import whose unit stays linked
+/// through another uses edge ("anchored") loses no side effect when the entry goes, so the effect checks apply only to
+/// a unit that is not anchored. The anchor is judged in THIS project only, so a host outside every project folder of
+/// the index (a shared root, 2.4 UNUSEDSHARED24) makes the row possible (shared-unit) whenever the removed unit has an
+/// initialization / finalization / class constructor or that is unknown; a unit with none of them stays certain.
+/// Every doubt is possible, never certain. Index reads plus the host / used unit source text;
+/// no extraction change. Not thread-safe: one instance per lint run.</remarks>
+
+interface
+
+uses
+  System.Generics.Collections,
+  DRagLint.Core.Interfaces,
+  DRagLint.Core.Model;
+
+const
+  /// <summary>TLintFinding.Certainty of a finding its fixer may apply.</summary>
+  CERTAINTY_CERTAIN  = 'certain';
+  /// <summary>TLintFinding.Certainty of a finding that names a reason and is never auto-fixed.</summary>
+  CERTAINTY_POSSIBLE = 'possible';
+
+type
+  /// <summary>Classifies the findings of unused-unit-in-uses and uses-movable-to-implementation as certain or
+  /// possible.</summary>
+  /// <remarks>Owns its caches; the stores are borrowed and must outlive the instance. unused-unit-in-uses is
+  /// two-pass: AddUnused for every candidate while the rule runs, then ClassifyUnused once, because the anchor gate
+  /// must see every candidate edge (the fixer removes all certain entries in one run).</remarks>
+  TUsesCertainty = class  // dl:ok high-response@e912 -- REVIEWED 2026-12-23 INTFP24: the one classifier of both uses rules; its calls are store readers it needs; split = 2.5 refactor row
+  strict private
+    type
+      TCand = record
+        UnitName     : string;
+        UnitCanon    : string;
+        IncludeSuffix: string;
+        Inactive     : string;   { inactive-branch evidence ('' = none) }
+        Dfm          : string;   { dfm-streamed classes ('' = none) }
+        HostHasInit  : Boolean;
+        DeadByFacts  : Boolean;
+        SharedHost   : Boolean;  { the host lies outside every project folder of the index (a shared root) }
+      end;
+      TEffect = record
+        HasSections: Boolean;    { initialization / finalization / class constructor or destructor }
+        Reg        : string;     { registration calls }
+        Other      : string;     { other names reaching another unit }
+        Doubt      : string;     { why the facts cannot be read ('' = readable) }
+      end;
+      TUnitAt = record
+        Found: Boolean;
+        Store: ISymbolStore;
+        Sym  : TSymbol;
+      end;
+    var
+      FStore      : ISymbolStore;
+      FLibrary    : ISymbolStore;
+      FCands      : TDictionary<string, TCand>;
+      FExcluded   : TDictionary<string, Boolean>;
+      FUnitAt     : TDictionary<string, TUnitAt>;
+      FUsesOf     : TDictionary<string, TArray<string>>;
+      FRoots      : TList<string>;
+      FAnchored   : TDictionary<string, Boolean>;
+      FEffects    : TDictionary<string, TEffect>;
+      FResources  : TDictionary<string, string>;
+      FDfmClasses : TDictionary<string, string>;
+      FHostLines  : TObjectDictionary<Int64, TList<string>>;
+      FHostInit   : TDictionary<Int64, Boolean>;
+      FProjDirs   : TList<string>;
+    function IsOutsideProject(const APath: string): Boolean;
+    function FindUnit(const AName: string): TUnitAt;
+    function Canon(const AName: string): string;
+    function UsesOf(const ACanon: string): TArray<string>;
+    procedure EnsureRoots;
+    function Anchored(const ACanon: string): Boolean;
+    function EffectOf(const AUnitName: string): TEffect;
+    function ResourceOf(const AUnitName: string): string;
+    function DfmClassesOf(const AExports: TDictionary<string, Boolean>): string;
+    function HostLines(AHostFid: Int64): TList<string>;
+    function ImplementationLine(AHostFid: Int64): Integer;
+    function InactiveEvidence(AHostFid: Int64; AMaxLine: Integer; const AUnitName: string;
+      const AExports: TDictionary<string, Boolean>): string;
+    function HostHasInit(AHostFid: Int64): Boolean;
+    class function KeyOf(const AFinding: TLintFinding): string; static;
+  public
+    /// <summary>Borrows the project store and the library store (may be nil).</summary>
+    /// <param name="AStore">Project index; must not be nil.</param>
+    /// <param name="ALibraryStore">Platform library index, or nil.</param>
+    constructor Create(const AStore, ALibraryStore: ISymbolStore);
+    /// <summary>Frees the caches; the stores are not owned.</summary>
+    destructor Destroy; override;
+    /// <summary>Records one unused-unit-in-uses candidate before it is added to the finding list.</summary>
+    /// <param name="AFinding">The finding as the rule built it (file, line, column identify it).</param>
+    /// <param name="AHostFid">files.id of the host unit.</param>
+    /// <param name="AUnitName">The unit as written in the uses clause.</param>
+    /// <param name="AIncludeSuffix">The include suffix the message must keep ('' for none).</param>
+    /// <param name="AExports">Lowercase export names of the used unit (borrowed, read here only).</param>
+    /// <param name="ADeadByFacts">True when the init-dependency facts prove the registration lands nowhere live.</param>
+    procedure AddUnused(const AFinding: TLintFinding; AHostFid: Int64; const AUnitName, AIncludeSuffix: string;
+      const AExports: TDictionary<string, Boolean>; ADeadByFacts: Boolean);
+    /// <summary>Sets Certainty, Severity ('warning') and Message on every unused-unit-in-uses finding recorded by
+    /// AddUnused.</summary>
+    /// <param name="AFindings">The rule run's finding list; findings of other rules are left alone.</param>
+    /// <remarks>certain when no reason applies; a host outside every .dpr / .dpk folder of the index adds shared-unit
+    /// when the removed unit has an initialization / finalization / class constructor (or that is unknown); possible
+    /// names its reason codes in the message:
+    /// '... POSSIBLE dead import (code: evidence; code: evidence). Not auto-fixed: ...'.</remarks>
+    procedure ClassifyUnused(AFindings: TList<TLintFinding>);
+    /// <summary>Sets Certainty and, for possible, the message of one uses-movable-to-implementation finding.</summary>
+    /// <param name="AFinding">The finding; its message starts with the unit name.</param>
+    /// <param name="AExports">Lowercase export names of the unit (borrowed).</param>
+    /// <returns>The finding with Certainty set; severity stays 'hint' (owner ruling Q1).</returns>
+    function ClassifyMovable(const AFinding: TLintFinding; const AExports: TDictionary<string, Boolean>): TLintFinding;
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.Classes,
+  System.StrUtils,
+  System.Math,
+  System.IOUtils,
+  System.RegularExpressions,
+  DRagLint.Core.Versions,
+  DRagLint.Refactor.TextEdit;
+
+const
+  RULE_UNUSED   = 'unused-unit-in-uses';
+  MIN_RESOLVER  = '1.20.0-alpha';   { section refs carry enclosing_symbol_id from this resolver on }
+  RESOLVER_KEY  = 'resolver_fingerprint';
+  RESOLVER_LIMB = 'r=';
+  MAX_EVIDENCE  = 3;
+  SCOPE_PREFIXES: array[0..7] of string = ('System.', 'Winapi.', 'Vcl.', 'Data.', 'Xml.', 'Soap.', 'Web.', 'FireDAC.');
+  ROUTINE_KINDS = [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
+  MOVE_TAIL     = '(drag-lint uses-fix verifies the move by compiling)';   { end of the movable rule's message }
+
+/// <summary>Appends AName to the comma list AList unless it is there (case-insensitive) or the list is full.</summary>
+procedure AddName(var AList: string; const AName: string);
+begin
+  if (AName = '') or (',' + LowerCase(AList) + ',').Contains(',' + LowerCase(AName) + ',') then Exit;
+  if (AList <> '') and (Length(AList.Split([','])) >= MAX_EVIDENCE) then Exit;
+  AList:= if AList = '' then AName else AList + ',' + AName;
+end;
+
+/// <summary>Appends "code: detail" to the reason list AList ('; ' separated).</summary>
+procedure AddReason(var AList: string; const ACode, ADetail: string);
+begin
+  AList:= (if AList = '' then '' else AList + '; ') + ACode + ': ' + ADetail;
+end;
+
+/// <summary>True when a section reference names a registration call (catalogue: Register*, kbmMWRegister*,
+/// TStyleManager.*).</summary>
+function IsRegistrationRef(const ARef: TReference): Boolean;
+begin
+  Result:= StartsText('Register', ARef.NameText) or StartsText('kbmMWRegister', ARef.NameText) or
+    SameText(ARef.ReceiverText, 'TStyleManager');
+end;
+
+constructor TUsesCertainty.Create(const AStore, ALibraryStore: ISymbolStore);
+begin
+  inherited Create;
+  FStore     := AStore;
+  FLibrary   := ALibraryStore;
+  FCands     := TDictionary<string, TCand>.Create;
+  FExcluded  := TDictionary<string, Boolean>.Create;
+  FUnitAt    := TDictionary<string, TUnitAt>.Create;
+  FUsesOf    := TDictionary<string, TArray<string>>.Create;
+  FAnchored  := TDictionary<string, Boolean>.Create;
+  FEffects   := TDictionary<string, TEffect>.Create;
+  FResources := TDictionary<string, string>.Create;
+  FHostLines := TObjectDictionary<Int64, TList<string>>.Create([doOwnsValues]);
+  FHostInit  := TDictionary<Int64, Boolean>.Create;
+  FProjDirs  := TList<string>.Create;   { 2.4 UNUSEDSHARED24: the folders of the index's .dpr / .dpk files }
+  for var Fid: Int64 in FStore.GetAllFileIds do
+  begin
+    var P: string:= FStore.GetFilePath(Fid);
+    if MatchText(ExtractFileExt(P), ['.dpr', '.dpk']) then
+    begin
+      FProjDirs.Add(LowerCase(IncludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(P)))));
+    end;
+  end;
+end;
+
+destructor TUsesCertainty.Destroy;
+begin
+  FProjDirs.Free;
+  FHostInit.Free;
+  FHostLines.Free;
+  FDfmClasses.Free;
+  FResources.Free;
+  FEffects.Free;
+  FAnchored.Free;
+  FRoots.Free;
+  FUsesOf.Free;
+  FUnitAt.Free;
+  FExcluded.Free;
+  FCands.Free;
+  inherited;
+end;
+
+class function TUsesCertainty.KeyOf(const AFinding: TLintFinding): string;
+begin
+  Result:= LowerCase(AFinding.FilePath) + '|' + IntToStr(AFinding.StartLine) + '|' + IntToStr(AFinding.StartCol);
+end;
+
+function TUsesCertainty.FindUnit(const AName: string): TUnitAt;
+  function LookUp(const AN: string; out AAt: TUnitAt): Boolean;
+  begin
+    Result:= False;
+    AAt:= Default(TUnitAt);
+    for var St: ISymbolStore in TArray<ISymbolStore>.Create(FStore, FLibrary) do
+      if St <> nil then
+        for var S: TSymbol in St.FindSymbolsByExactName(AN) do
+          if S.Kind = skUnit then
+          begin
+            AAt.Found:= True;
+            AAt.Store:= St;
+            AAt.Sym  := S;
+            Exit(True);
+          end;
+  end;
+var
+  Key: string;
+begin
+  Key:= LowerCase(AName);
+  if FUnitAt.TryGetValue(Key, Result) then Exit;
+  Result:= Default(TUnitAt);
+  if not LookUp(AName, Result) and not AName.Contains('.') then
+    for var Pfx: string in SCOPE_PREFIXES do
+      if LookUp(Pfx + AName, Result) then Break;
+  FUnitAt.Add(Key, Result);
+end;
+
+function TUsesCertainty.Canon(const AName: string): string;
+begin
+  var At: TUnitAt:= FindUnit(AName);
+  Result:= if At.Found then LowerCase(At.Sym.Name) else LowerCase(AName);
+end;
+
+function TUsesCertainty.UsesOf(const ACanon: string): TArray<string>;
+begin
+  if FUsesOf.TryGetValue(ACanon, Result) then Exit;
+  Result:= nil;
+  var At: TUnitAt:= FindUnit(ACanon);
+  if At.Found then
+    for var UU: TUnitUse in At.Store.GetUnitUsesForFile(At.Sym.FileId) do Result:= Result + [Canon(UU.UnitName)];
+  FUsesOf.Add(ACanon, Result);
+end;
+
+{ The roots are every project file (.dpr included), keyed by file stem, with the uses of that file. }
+procedure TUsesCertainty.EnsureRoots;
+begin
+  if FRoots <> nil then Exit;
+  FRoots:= TList<string>.Create;
+  for var Fid: Int64 in FStore.GetAllFileIds do
+  begin
+    var Path: string:= FStore.GetFilePath(Fid);
+    var Ext: string:= LowerCase(ExtractFileExt(Path));
+    if (Ext <> '.pas') and (Ext <> '.dpr') and (Ext <> '.dpk') then Continue;
+    var Key: string:= LowerCase(ChangeFileExt(ExtractFileName(Path), ''));
+    var Uses_: TArray<string>:= nil;
+    for var UU: TUnitUse in FStore.GetUnitUsesForFile(Fid) do Uses_:= Uses_ + [Canon(UU.UnitName)];
+    FUsesOf.AddOrSetValue(Key, Uses_);
+    FRoots.Add(Key);
+  end;
+end;
+
+{ Anchored = reachable from a project root other than the unit itself, over uses edges that are not candidate
+  edges, without passing through the unit. The direct-importer test settles most units without a walk. }
+function TUsesCertainty.Anchored(const ACanon: string): Boolean;
+var
+  Seen : TDictionary<string, Boolean>;
+  Queue: TQueue<string>;
+begin
+  if FAnchored.TryGetValue(ACanon, Result) then Exit;
+  EnsureRoots;
+  Result:= False;
+  for var Root: string in FRoots do
+    if (Root <> ACanon) and not FExcluded.ContainsKey(Root + '>' + ACanon) then
+      for var N: string in FUsesOf[Root] do
+        if N = ACanon then
+        begin
+          FAnchored.Add(ACanon, True);
+          Exit(True);
+        end;
+  Seen := TDictionary<string, Boolean>.Create;
+  Queue:= TQueue<string>.Create;
+  try
+    Seen.Add(ACanon, True);
+    for var Root: string in FRoots do
+      if not Seen.ContainsKey(Root) then
+      begin
+        Seen.Add(Root, True);
+        Queue.Enqueue(Root);
+      end;
+    while (Queue.Count > 0) and not Result do
+    begin
+      var From: string:= Queue.Dequeue;
+      for var N: string in UsesOf(From) do
+      begin
+        if FExcluded.ContainsKey(From + '>' + N) then Continue;
+        if N = ACanon then
+        begin
+          Result:= True;
+          Break;
+        end;
+        if not Seen.ContainsKey(N) then
+        begin
+          Seen.Add(N, True);
+          Queue.Enqueue(N);
+        end;
+      end;
+    end;
+  finally
+    Queue.Free;
+    Seen.Free;
+  end;
+  FAnchored.Add(ACanon, Result);
+end;
+
+{ Check 1 + 2: what the unit's initialization / finalization sections and class constructors / destructors reach.
+  Own-unit data is harmless; an own routine, another unit's symbol or an unbound name (other than True / False /
+  nil) is an effect. }
+function TUsesCertainty.EffectOf(const AUnitName: string): TEffect;
+begin
+  var Key: string:= LowerCase(AUnitName);
+  if FEffects.TryGetValue(Key, Result) then Exit;
+  Result:= Default(TEffect);
+  var At: TUnitAt:= FindUnit(AUnitName);
+  if At.Found then
+  begin
+    var Ids: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+    try
+      for var Ch: TSymbol in At.Store.FindAllChildSymbols(At.Sym.Id) do
+        if Ch.Kind in [skInitialization, skFinalization] then Ids.AddOrSetValue(Ch.Id, True);
+      for var S: TSymbol in At.Store.FindSymbolsByFile(At.Store.GetFilePath(At.Sym.FileId)) do
+        if S.IsClassMethod and (S.Kind in [skConstructor, skDestructor]) then Ids.AddOrSetValue(S.Id, True);
+      Result.HasSections:= Ids.Count > 0;
+      if Result.HasSections then
+      begin
+        var Fp: string:= At.Store.GetMetaValue(RESOLVER_KEY);
+        var Ver: string:= if Fp.StartsWith(RESOLVER_LIMB) then Copy(Fp, Length(RESOLVER_LIMB) + 1, MaxInt) else '';
+        if Ver.Contains(';') then Ver:= Copy(Ver, 1, Pos(';', Ver) - 1);
+        if (Ver = '') or (CompareDottedVersions(Ver, MIN_RESOLVER) < 0) then
+          Result.Doubt:= 'its index predates resolver ' + MIN_RESOLVER + ', so its section references cannot be read'
+        else
+          for var R: TReference in At.Store.GetReferencesFromFile(At.Sym.FileId) do
+          begin
+            if not Ids.ContainsKey(R.EnclosingSymbolId) then Continue;
+            if R.SymbolId > 0 then
+            begin
+              var Tgt: TSymbol:= At.Store.GetSymbolById(R.SymbolId);
+              if (Tgt.FileId = At.Sym.FileId) and (Tgt.Kind not in ROUTINE_KINDS) then Continue;
+            end
+            else if MatchText(R.NameText, ['True', 'False', 'nil']) then Continue;
+            if IsRegistrationRef(R) then AddName(Result.Reg, R.NameText) else AddName(Result.Other, R.NameText);
+          end;
+      end;
+    finally
+      Ids.Free;
+    end;
+  end
+  else
+    Result.Doubt:= 'the unit is in no index';
+  FEffects.Add(Key, Result);
+end;
+
+// Check 7: an R / RESOURCE directive of the used unit other than its own form file (*.dfm / *.fmx).
+function TUsesCertainty.ResourceOf(const AUnitName: string): string;
+begin
+  var Key: string:= LowerCase(AUnitName);
+  if FResources.TryGetValue(Key, Result) then Exit;
+  Result:= '';
+  var At: TUnitAt:= FindUnit(AUnitName);
+  var Path: string:= if At.Found then At.Store.GetFilePath(At.Sym.FileId) else '';
+  var Text: string:= '';
+  try
+    if (Path <> '') and TFile.Exists(Path) then TTextFileFormat.ReadFile(Path, Text) else Result:= 'its source cannot be read';
+  except
+    on E: EInOutError do Result:= 'its source cannot be read';
+    on E: EFileStreamError do Result:= 'its source cannot be read';
+  end;
+  if Result = '' then
+    for var M: TMatch in TRegEx.Matches(Text, '\{\$(?:R|RESOURCE)\s+([^}]*)\}', [roIgnoreCase]) do
+    begin
+      var Arg: string:= Trim(M.Groups[1].Value).DeQuotedString('''');
+      if EndsText('.dfm', Arg) or EndsText('.fmx', Arg) or EndsText('.xfm', Arg) then Continue;
+      Result:= '{$R ' + Arg + '}';
+      Break;
+    end;
+  FResources.Add(Key, Result);
+end;
+
+{ Check 3: the unit's exported classes that a project .dfm streams (component class names). }
+function TUsesCertainty.DfmClassesOf(const AExports: TDictionary<string, Boolean>): string;
+begin
+  if FDfmClasses = nil then
+  begin
+    FDfmClasses:= TDictionary<string, string>.Create;
+    for var Fid: Int64 in FStore.GetAllFileIds do
+    begin
+      var Path: string:= FStore.GetFilePath(Fid);
+      if not SameText(ExtractFileExt(Path), '.dfm') then Continue;
+      for var S: TSymbol in FStore.FindSymbolsByFile(Path) do
+        if (S.Kind = skComponent) and (S.Signature <> '') then FDfmClasses.AddOrSetValue(LowerCase(S.Signature), S.Signature);
+    end;
+  end;
+  Result:= '';
+  if (AExports = nil) or (FDfmClasses.Count = 0) then Exit;
+  for var Pair: TPair<string, string> in FDfmClasses do
+    if AExports.ContainsKey(Pair.Key) then AddName(Result, Pair.Value);
+end;
+
+function TUsesCertainty.HostLines(AHostFid: Int64): TList<string>;
+begin
+  if FHostLines.TryGetValue(AHostFid, Result) then Exit;
+  Result:= nil;
+  var Path: string:= FStore.GetFilePath(AHostFid);
+  try
+    if TFile.Exists(Path) then
+    begin
+      var Text: string;
+      TTextFileFormat.ReadFile(Path, Text);
+      Result:= TList<string>.Create;
+      Result.AddRange(Text.Replace(#13#10, #10).Replace(#13, #10).Split([#10]));
+    end;
+  except
+    on E: EInOutError do FreeAndNil(Result);
+    on E: EFileStreamError do FreeAndNil(Result);
+  end;
+  FHostLines.Add(AHostFid, Result);
+end;
+
+function TUsesCertainty.ImplementationLine(AHostFid: Int64): Integer;
+begin
+  Result:= MaxInt;
+  var L: TList<string>:= HostLines(AHostFid);
+  if L = nil then Exit;
+  var Rx: TRegEx:= TRegEx.Create('^\s*implementation\b', [roIgnoreCase]);
+  for var I:= 0 to L.Count - 1 do
+    if Rx.IsMatch(L[I]) then Exit(I + 1);
+end;
+
+{ Check 6: the names an inactive conditional branch of the host (above AMaxLine) shares with the unit -- its own
+  name or one of its exports. The inactive text is not parsed, so its identifiers come from the host source. }
+function TUsesCertainty.InactiveEvidence(AHostFid: Int64; AMaxLine: Integer; const AUnitName: string;
+  const AExports: TDictionary<string, Boolean>): string;
+begin
+  Result:= '';
+  var Regions: TArray<TPpRegionRow>:= FStore.GetPpRegions(AHostFid);
+  var AnyInactive: Boolean:= False;
+  for var Rg: TPpRegionRow in Regions do AnyInactive:= AnyInactive or (not Rg.Active and (Rg.StartLine < AMaxLine));
+  if not AnyInactive then Exit;
+  var L: TList<string>:= HostLines(AHostFid);
+  if L = nil then Exit('the host source cannot be read');
+  var UnitLow: string:= LowerCase(AUnitName);
+  var UnitLast: string:= LowerCase(Copy(AUnitName, LastDelimiter('.', AUnitName) + 1, MaxInt));
+  var Ident: TRegEx:= TRegEx.Create('[A-Za-z_][\w.]*');
+  for var Rg: TPpRegionRow in Regions do
+  begin
+    if Rg.Active or (Rg.StartLine >= AMaxLine) then Continue;
+    for var Ln:= Rg.StartLine + 1 to Min(Rg.EndLine - 1, L.Count) do
+      for var M: TMatch in Ident.Matches(L[Ln - 1]) do
+      begin
+        var Tok: string:= LowerCase(M.Value);
+        if (Tok = UnitLow) or (Tok = UnitLast) or Tok.StartsWith(UnitLow + '.') then
+          AddName(Result, M.Value)
+        else
+          for var Part: string in Tok.Split(['.']) do
+            if (AExports <> nil) and AExports.ContainsKey(Part) then AddName(Result, Part);
+      end;
+  end;
+  if Result <> '' then Result:= Result + ' named in an inactive conditional branch';
+end;
+
+{ 2.4 UNUSEDSHARED24: the project folders are the folders of the index's .dpr / .dpk files. A host under none of them
+  sits in a shared root (reached via the search path) that other projects compile too. An index without a project
+  file (a folder index) has no project folder, so nothing is outside it. }
+function TUsesCertainty.IsOutsideProject(const APath: string): Boolean;
+begin
+  Result:= FProjDirs.Count > 0;
+  var LowPath: string:= LowerCase(ExpandFileName(APath));
+  for var D: string in FProjDirs do
+  begin
+    if LowPath.StartsWith(D) then Exit(False);
+  end;
+end;
+
+function TUsesCertainty.HostHasInit(AHostFid: Int64): Boolean;
+begin
+  if FHostInit.TryGetValue(AHostFid, Result) then Exit;
+  Result:= False;
+  for var S: TSymbol in FStore.FindSymbolsByFile(FStore.GetFilePath(AHostFid)) do
+    if S.Kind in [skInitialization, skFinalization] then Exit(True);
+  FHostInit.Add(AHostFid, Result);
+end;
+
+procedure TUsesCertainty.AddUnused(const AFinding: TLintFinding; AHostFid: Int64; const AUnitName,
+  AIncludeSuffix: string; const AExports: TDictionary<string, Boolean>; ADeadByFacts: Boolean);
+var
+  C: TCand;
+begin
+  C:= Default(TCand);
+  C.UnitName     := AUnitName;
+  C.UnitCanon    := Canon(AUnitName);
+  C.IncludeSuffix:= AIncludeSuffix;
+  C.DeadByFacts  := ADeadByFacts;
+  C.HostHasInit  := HostHasInit(AHostFid);
+  C.Inactive     := InactiveEvidence(AHostFid, MaxInt, AUnitName, AExports);
+  C.Dfm          := DfmClassesOf(AExports);
+  C.SharedHost   := IsOutsideProject(AFinding.FilePath);
+  FCands.AddOrSetValue(KeyOf(AFinding), C);
+  var Host: string:= LowerCase(ChangeFileExt(ExtractFileName(AFinding.FilePath), ''));
+  FExcluded.AddOrSetValue(Host + '>' + C.UnitCanon, True);
+end;
+
+procedure TUsesCertainty.ClassifyUnused(AFindings: TList<TLintFinding>);  // dl:ok cognitive-complexity@ade6, cyclomatic-complexity@87f6 -- REVIEWED 2026-12-23 INTFP24: UNUSEDUNIT24 certainty table, one branch per evidence kind, pinned by v240unusedunit24 21 checks; split = 2.5 refactor row; REVIEWED 2026-12-23 INTFP24: UNUSEDUNIT24 certainty table, one branch per evidence kind; split = 2.5 refactor row
+const
+  HEAD = 'Unit ''%s'' is listed in the uses clause but no symbols from it are referenced -- ';
+var
+  C: TCand;
+begin
+  for var I:= 0 to AFindings.Count - 1 do
+  begin
+    var F: TLintFinding:= AFindings[I];
+    if not SameText(F.RuleId, RULE_UNUSED) or not FCands.TryGetValue(KeyOf(F), C) then Continue;
+    var Reasons: string:= '';
+    var Why: string:= '';
+    if C.Inactive <> '' then AddReason(Reasons, 'inactive-branch', C.Inactive);
+    if C.SharedHost then
+    begin
+      { 2.4 UNUSEDSHARED24: the anchor gate and the init-dependency facts see THIS project only; another project
+        that compiles the shared host can lose the unit from its link, and with it the unit's sections. }
+      var SE: TEffect:= EffectOf(C.UnitName);
+      if SE.HasSections then
+      begin
+        AddReason(Reasons, 'shared-unit', 'this unit lies outside the project folder (a shared root other projects ' +
+          'compile) and ' + C.UnitName + ' has an initialization / finalization / class constructor another ' +
+          'project''s link can lose');
+      end
+      else if SE.Doubt <> '' then
+      begin
+        AddReason(Reasons, 'shared-unit', 'this unit lies outside the project folder (a shared root other projects ' +
+          'compile) and whether ' + C.UnitName + ' has an initialization is unknown: ' + SE.Doubt);
+      end;
+    end;
+    if not C.DeadByFacts then
+    begin
+      var E: TEffect:= EffectOf(C.UnitName);
+      var HasEffect: Boolean:= (E.Reg <> '') or (E.Other <> '') or (E.Doubt <> '');
+      var Res: string:= if HasEffect or (C.Dfm <> '') then '' else ResourceOf(C.UnitName);
+      if (HasEffect or (C.Dfm <> '') or (Res <> '')) and Anchored(C.UnitCanon) then
+      begin
+        if HasEffect and C.HostHasInit then
+          AddReason(Reasons, 'init-order', 'this unit has its own initialization and the entry fixes the order ' +
+            C.UnitName + ' initializes in');
+        { 2.4 UNUSEDSHARED24: name only what the unit links (a resource-only unit has no initialization). }
+        var Kept: TArray<string>:= nil;
+        if HasEffect then
+        begin
+          Kept:= Kept + ['initialization'];
+        end;
+        if E.Reg <> '' then
+        begin
+          Kept:= Kept + ['registrations'];
+        end;
+        if C.Dfm <> '' then
+        begin
+          Kept:= Kept + ['streamed classes'];
+        end;
+        if Res <> '' then
+        begin
+          Kept:= Kept + ['resources'];
+        end;
+        var KeptText: string:= Kept[High(Kept)];
+        if Length(Kept) > 1 then
+        begin
+          KeptText:= string.Join(', ', Copy(Kept, 0, High(Kept))) + ' or ' + KeptText;
+        end;
+        Why:= 'It stays linked through another unit of the project, so removing this entry drops none of its ' +
+          KeptText + '.';
+      end
+      else if HasEffect or (C.Dfm <> '') or (Res <> '') then
+      begin
+        if Res = '' then Res:= ResourceOf(C.UnitName);
+        if E.Reg <> '' then AddReason(Reasons, 'registration', E.Reg + ' in its initialization / class constructor');
+        if E.Other <> '' then AddReason(Reasons, 'init-effect', E.Other + ' in its initialization / finalization / class constructor');
+        if E.Doubt <> '' then AddReason(Reasons, 'init-effect', E.Doubt);
+        if C.Dfm <> '' then AddReason(Reasons, 'dfm-streamed', C.Dfm + ' streamed by a project .dfm');
+        if Res <> '' then AddReason(Reasons, 'resource', Res);
+      end
+      else
+        Why:= if E.HasSections then 'Its initialization / finalization / class constructor touches only the unit''s ' +
+          'own state, so removing it changes nothing.' else 'Type-helper members and classes instantiated by the ' +
+          'sibling .dfm ARE counted, and the unit has no initialization, finalization or class constructor.';
+    end;
+    F.Severity:= 'warning';
+    if (Reasons = '') and C.DeadByFacts then
+      F.Certainty:= CERTAINTY_CERTAIN   { the rule's own init-dependency message names the targets; keep it }
+    else if Reasons = '' then
+    begin
+      F.Certainty:= CERTAINTY_CERTAIN;
+      F.Message  := Format(HEAD + 'dead import. %s', [C.UnitName, Why]) + C.IncludeSuffix;
+    end
+    else
+    begin
+      F.Certainty:= CERTAINTY_POSSIBLE;
+      F.Message  := Format(HEAD + 'POSSIBLE dead import (%s). Not auto-fixed: removing it can build cleanly and ' +
+        'change behaviour at run time; check the named evidence first.', [C.UnitName, Reasons]) + C.IncludeSuffix;
+    end;
+    AFindings[I]:= F;
+  end;
+end;
+
+function TUsesCertainty.ClassifyMovable(const AFinding: TLintFinding;  // dl:ok cyclomatic-complexity@6523 -- REVIEWED 2026-12-23 INTFP24: movable-unit certainty table, one branch per evidence kind; split = 2.5 refactor row
+  const AExports: TDictionary<string, Boolean>): TLintFinding;
+begin
+  Result:= AFinding;
+  var UnitName: string:= Copy(AFinding.Message, 1, Pos(' ', AFinding.Message + ' ') - 1);
+  var HostFid: Int64:= FStore.FindFileIdByPath(AFinding.FilePath);
+  var ImplAt: Integer:= if HostFid > 0 then ImplementationLine(HostFid) else MaxInt;
+  var Reasons: string:= '';
+  var At: TUnitAt:= FindUnit(UnitName);
+  { check 4: an interposer the unit declares (TX = class(Other.TX)) whose name the host's interface references }
+  var Interp: TDictionary<string, string>:= TDictionary<string, string>.Create;
+  try
+    if At.Found then
+      for var S: TSymbol in At.Store.FindSymbolsByFile(At.Store.GetFilePath(At.Sym.FileId)) do
+      begin
+        if (S.Kind <> skClass) or SameText(S.Section, 'implementation') or (S.Heritage = '') then Continue;
+        var Anc: string:= Trim(S.Heritage.Split([','])[0]);
+        if SameText(Copy(Anc, LastDelimiter('.', Anc) + 1, MaxInt), S.Name) and Anc.Contains('.') then
+          Interp.AddOrSetValue(LowerCase(S.Name), S.Name);
+      end;
+    var IntNames: string:= '';
+    var Shadow: string:= '';
+    if HostFid > 0 then
+      for var R: TReference in FStore.GetReferencesFromFile(HostFid) do
+      begin
+        var Key: string:= LowerCase(R.NameText);
+        var IntName: string;
+        if Interp.TryGetValue(Key, IntName) and (R.StartLine < ImplAt) then
+        begin
+          AddName(IntNames, IntName);
+          Continue;
+        end;
+        { check 5: a name the unit exports, bound to another unit today; moving the unit later in scope order can
+          rebind it }
+        if (R.ReceiverText <> '') or (AExports = nil) or not AExports.ContainsKey(Key) or Interp.ContainsKey(Key) then
+          Continue;
+        var Elsewhere: Boolean:= False;
+        if R.SymbolId > 0 then
+        begin
+          var Tgt: TSymbol:= FStore.GetSymbolById(R.SymbolId);
+          Elsewhere:= (Tgt.Id > 0) and not ((At.Store = FStore) and (Tgt.FileId = At.Sym.FileId));
+        end
+        else if R.ExternalTarget <> '' then
+          Elsewhere:= not StartsText(UnitName + '.', R.ExternalTarget);
+        if Elsewhere then AddName(Shadow, R.NameText);
+      end;
+    if IntNames <> '' then AddReason(Reasons, 'interposer', IntNames + ' is an interposer class the interface names');
+    if Shadow <> '' then AddReason(Reasons, 'shadowing', Shadow + ' is exported by ' + UnitName +
+      ' but bound to another unit today; a later position in scope order can rebind it');
+  finally
+    Interp.Free;
+  end;
+  { check 6: an inactive branch of the interface names the unit or one of its exports }
+  if HostFid > 0 then
+  begin
+    var Inactive: string:= InactiveEvidence(HostFid, ImplAt, UnitName, AExports);
+    if Inactive <> '' then AddReason(Reasons, 'inactive-branch', Inactive);
+  end;
+  { check 3: the host's sibling .dfm streams a class of the unit }
+  var DfmPath: string:= ChangeFileExt(AFinding.FilePath, '.dfm');
+  if (AExports <> nil) and TFile.Exists(DfmPath) then
+  begin
+    var Dfm: string:= '';
+    for var S: TSymbol in FStore.FindSymbolsByFile(DfmPath) do
+      if (S.Kind = skComponent) and AExports.ContainsKey(LowerCase(S.Signature)) then AddName(Dfm, S.Signature);
+    if Dfm <> '' then AddReason(Reasons, 'dfm-streamed', Dfm + ' streamed by the sibling .dfm');
+  end;
+  if Reasons = '' then
+    Result.Certainty:= CERTAINTY_CERTAIN
+  else
+  begin
+    var At2: Integer:= Pos(MOVE_TAIL, AFinding.Message);
+    Result.Certainty:= CERTAINTY_POSSIBLE;
+    Result.Message  := Format('%s is in the interface uses but only the implementation section needs it -- POSSIBLE ' +
+      'move (%s). Not auto-moved: check the named evidence first (drag-lint uses-fix verifies a move by compiling)',
+      [UnitName, Reasons]) + (if At2 > 0 then Copy(AFinding.Message, At2 + Length(MOVE_TAIL), MaxInt) else '');
+  end;
+end;
+
+end.

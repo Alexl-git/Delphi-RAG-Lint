@@ -55,7 +55,7 @@ begin
     Result:= Result + ['silent in ' + S + ' (FP class fixed)'];
   for var S: string in BAD do
     Result:= Result + ['positive control fires in ' + S];
-  Result:= Result + ['default ON: fires without --rule', 'rules --json: default_enabled true'];
+  Result:= Result + ['default OFF from 2.4: silent without --rule', 'rules --json: default_enabled false (2.4)'];
 end;
 
 function FiredRoutines(pOwner: TDictionary<Integer, string>; const pFinds: TArray<TTwinFind>): TDictionary<string, Integer>;
@@ -113,7 +113,7 @@ begin
       By.Free;
     end;
     var Dflt: TArray<TTwinFind>:= TTwinKit.FindsOf(TT45.Go(Fx, ['lint', Unit_, '--db', Fx.Db, '--json']).StdOut);
-    FRec.Add('default ON: fires without --rule', (CountRule(Dflt) > 0) and (CountRule(Dflt) = CountRule(Found)),
+    FRec.Add('default OFF from 2.4: silent without --rule', (CountRule(Dflt) = 0) and (CountRule(Found) > 0),
       'got ' + IntToStr(CountRule(Dflt)) + ', narrowed ' + IntToStr(CountRule(Found)));
     var Enabled: Boolean:= False;
     var J: TJSONValue:= TT45.Json(TT45.Go(Fx, ['rules', '--json']).StdOut);
@@ -125,13 +125,13 @@ begin
         for var E: TJSONValue in TJSONArray(Rs) do
           if (E.FindValue('id') <> nil) and (E.FindValue('id').Value = RULE) then
           begin
-            Enabled:= E.FindValue('default_enabled') is TJSONTrue;
+            Enabled:= E.FindValue('default_enabled') is TJSONFalse;
             Break;
           end;
     finally
       J.Free;
     end;
-    FRec.Add('rules --json: default_enabled true', Enabled, '');
+    FRec.Add('rules --json: default_enabled false (2.4)', Enabled, '');
   finally
     Owner.Free;
     Fx.Free;

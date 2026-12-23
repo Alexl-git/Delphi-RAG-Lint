@@ -13,11 +13,16 @@
       "type": "cli",
       "verb": "lint-all",
       "example": "drag-lint lint-all --db <db> --rule taint-sql-injection",
-      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]",
+      "usage": "drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]",
       "flags": [
         {
           "name": "--profile",
           "arg": "<name>"
+        },
+        {
+          "name": "--taint-profile",
+          "arg": "strict|desktop",
+          "summary": "taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names (2.4)"
         },
         {
           "name": "--target-compiler",
@@ -109,9 +114,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.2.0",
-    "surfaceHash": "95cb7ef37e0666e690a31c6414d1419d8f28eb96d0d0ad213a5b8b14abe80378"
+    "build": "2.3.0",
+    "surfaceHash": "c5d67f0084103a1cc3f0ce4087464d5af19d3c4070af8c060721de5f7ca370f9"
   }
 }

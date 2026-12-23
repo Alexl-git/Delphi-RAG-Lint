@@ -43,7 +43,7 @@ end;
 procedure TForm1.ExceptionTextToField;
 begin
   try
-    FDescription:= 'b';
+    Ignore('ExceptionTextToField'); { 2.4: not FDescription -- a handler writing the try body's own target is a fallback (FPFIX24-1 P1) }
   except
     on E: Exception do begin FDescription:= 'DB is possibly corrupted. ' + E.Message; end;
   end;
@@ -72,7 +72,7 @@ end;
 procedure TForm1.FieldUnrelated;
 begin
   try
-    FDescription:= 'e';
+    Ignore('FieldUnrelated'); { 2.4: see line 46 }
   except
     on E: Exception do FDescription:= 'unknown';
   end;

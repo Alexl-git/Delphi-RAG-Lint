@@ -319,8 +319,10 @@ begin
     var DiagsC: TArray<string>:= GetLintDiags(Fx, C, DbC, 'uHost.pas');
     var N3: TCa:= InvokeCodeAction(Fx, C, DbC, 'uHost.pas', Fx.Text('c\uHost.pas'), DiagsC, True);
     try
-      FRec.Add(ID_N3A, CountFor(DiagsC, 'uDead', SEV_INFO) = 1, 'n=' + IntToStr(Length(DiagsC)));
-      FRec.Add(ID_N3B, CountFor(DiagsC, 'uDead', SEV_WARN) = 0);
+      { 2.4 UNUSEDUNIT24 (O-FP4): ids kept for PARITY; the init-section unit is a POSSIBLE warning now (never INFO), and
+        N3C -- no source action -- is the guard that matters }
+      FRec.Add(ID_N3A, CountFor(DiagsC, 'uDead', SEV_WARN) = 1, 'n=' + IntToStr(Length(DiagsC)));
+      FRec.Add(ID_N3B, CountFor(DiagsC, 'uDead', SEV_INFO) = 0);
       FRec.Add(ID_N3C, N3.Got and (N3.SourceCount = 0));
       FRec.Add(ID_N3D, TS2.Rx(N3.Err, 'drop gate buffer=True fresh=True'));
     finally

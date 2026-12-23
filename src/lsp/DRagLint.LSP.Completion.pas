@@ -474,9 +474,11 @@ implementation
 uses
   DRagLint.Doc.Regions
   , DRagLint.Lint.QueryRules { TQueryTypeOracleScope -- the .scm rules' type oracle (O2) }
+  , DRagLint.Lint.HouseStyle { THouseStyleFilter: house-style params on the IDE path (2.4 HOUSEPROFB24) }
   , DRagLint.Core.LiveDocs  { v(live-buffer): unsaved editor text, consulted before disk }
   , DRagLint.Lint.RuleCatalog  { BUILTIN_RULES_OFF_BY_DEFAULT -- the CLI's default-off set }
   , DRagLint.Lint.MarkerHash   { MarkerVerdict: legacy + versioned metric markers (v1511 Y4) }
+  , DRagLint.Lint.Supersede    { 2.4 MARKSUP24: DropSupersededTwins, as the CLI }
   , System.Math                { Max: the H2 doc-comment marker span }
   , DRagLint.Core.UsesInsert   { TUsesSection / SectionWord: unit-missing-from-uses data }
   , DRagLint.Query.CopyShadow  { 1.67 COND-READ: bare-name completion drops a library row of a copied unit }
@@ -1291,7 +1293,8 @@ begin
 
   { v0.77: honor an up-tree lint config so the IDE can disable noisy rules /
     override severities, matching the CLI. Empty path -> no-op default (keep all). }
-  Cfg:= TLintConfig.Load(DiscoverLintConfig(AFile), '');
+  { 2.4 HOUSEPROFB24: the project setting lint.profile (a config or a built-in house-style profile) applies on the IDE path as --profile does in the CLI }
+  Cfg:= TLintConfig.LoadForIde(DiscoverLintConfig(AFile), TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), AFile);
 
   // --- Lint findings ---
   if Assigned(ALinter) then
@@ -1342,52 +1345,60 @@ begin
                           + '|' + LowerCase(F.RuleId) + '|' + F.Message;
         if Seen.ContainsKey(Key) then Continue;
         Seen.Add(Key, True);
+        if not KeepRule(F.RuleId) then Continue; { 2.4 MARKSUP24: only a kept rule's finding may drop a twin }
         Uniq:= Uniq + [F];
       end;
-      Findings:= Uniq;
+      { 2.4 MARKSUP24: a superseded rule's twin row goes before the markers, as in the CLI }
+      Findings:= DropSupersededTwins(Uniq, nil);
     finally
       Seen.Free;
     end;
-    for F in Findings do
-    begin
-      if not KeepRule(F.RuleId) then Continue; { target-gated, config-disabled or off by default }
-      { C2: a `dl:ok` / `drag-lint:ignore` marker suppresses here exactly as in
-        `lint` -- one predicate, so the gutter cannot keep a squiggle the CLI
-        dropped (or the "Mark as reviewed" action would change nothing). }
-      if Length(MarkLines) = 0 then MarkLines:= TLiveDocuments.ReadLines(AFile);
-      if MarkerReviews(F, AFile, MarkLines) then Continue;
-      Sev:= Cfg.ApplySeverity(F.RuleId, F.Severity);
-
-      DiagObj:= TJSONObject.Create;
-
-      StartObj:= TJSONObject.Create;
-      StartObj.AddPair('line'     , TJSONNumber.Create(F.StartLine - 1));
-      StartObj.AddPair('character', TJSONNumber.Create(F.StartCol  - 1));
-
-      EndObj:= TJSONObject.Create;
-      EndObj.AddPair('line'     , TJSONNumber.Create(F.EndLine - 1));
-      EndObj.AddPair('character', TJSONNumber.Create(F.EndCol  - 1));
-
-      RangeObj:= TJSONObject.Create;
-      RangeObj.AddPair('start', StartObj);
-      RangeObj.AddPair('end'  , EndObj  );
-
-      DiagObj.AddPair('range', RangeObj);
-      DiagObj.AddPair('severity', TJSONNumber.Create(MapLintSeverityToLspSeverity(Sev)));
-      DiagObj.AddPair('source', 'drag-lint');
-      DiagObj.AddPair('code'   , F.RuleId );
-      DiagObj.AddPair('message', F.Message);
-      { I2: a routine-metric marker is hashed against the MEASURED value, so the
-        codeAction needs it back -- publish it as data.metric. }
-      if DRagLint.Lint.RuleCatalog.IsRoutineMetricRule(F.RuleId) then
+    var HouseFilter: THouseStyleFilter:= THouseStyleFilter.Create(Cfg);
+    try
+      for F in Findings do
       begin
-        DataObj:= TJSONObject.Create;
-        DataObj.AddPair('metric', TJSONNumber.Create(F.Metric));
-        DiagObj.AddPair('data', DataObj);
-      end;
+        if not KeepRule(F.RuleId) then Continue; { target-gated, config-disabled or off by default }
+        if HouseFilter.Active and HouseFilter.Drops(F) then Continue; { house-style params, as FinalizeAndOutput }
+        { C2: a `dl:ok` / `drag-lint:ignore` marker suppresses here exactly as in
+          `lint` -- one predicate, so the gutter cannot keep a squiggle the CLI
+          dropped (or the "Mark as reviewed" action would change nothing). }
+        if Length(MarkLines) = 0 then MarkLines:= TLiveDocuments.ReadLines(AFile);
+        if MarkerReviews(F, AFile, MarkLines) then Continue;
+        Sev:= Cfg.ApplySeverity(F.RuleId, F.Severity);
 
-      Result.AddElement(DiagObj);
-    end; // for
+        DiagObj:= TJSONObject.Create;
+
+        StartObj:= TJSONObject.Create;
+        StartObj.AddPair('line'     , TJSONNumber.Create(F.StartLine - 1));
+        StartObj.AddPair('character', TJSONNumber.Create(F.StartCol  - 1));
+
+        EndObj:= TJSONObject.Create;
+        EndObj.AddPair('line'     , TJSONNumber.Create(F.EndLine - 1));
+        EndObj.AddPair('character', TJSONNumber.Create(F.EndCol  - 1));
+
+        RangeObj:= TJSONObject.Create;
+        RangeObj.AddPair('start', StartObj);
+        RangeObj.AddPair('end'  , EndObj  );
+
+        DiagObj.AddPair('range', RangeObj);
+        DiagObj.AddPair('severity', TJSONNumber.Create(MapLintSeverityToLspSeverity(Sev)));
+        DiagObj.AddPair('source', 'drag-lint');
+        DiagObj.AddPair('code'   , F.RuleId );
+        DiagObj.AddPair('message', F.Message);
+        { I2: a routine-metric marker is hashed against the MEASURED value, so the
+          codeAction needs it back -- publish it as data.metric. }
+        if DRagLint.Lint.RuleCatalog.IsRoutineMetricRule(F.RuleId) then
+        begin
+          DataObj:= TJSONObject.Create;
+          DataObj.AddPair('metric', TJSONNumber.Create(F.Metric));
+          DiagObj.AddPair('data', DataObj);
+        end;
+
+        Result.AddElement(DiagObj);
+      end; // for
+    finally
+      HouseFilter.Free;
+    end;
   end; // if
 
   // --- v8: AST syntax errors, for PARITY with the CLI `lint` / live-runner path

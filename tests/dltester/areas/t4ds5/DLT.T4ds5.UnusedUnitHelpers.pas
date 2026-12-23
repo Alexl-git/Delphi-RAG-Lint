@@ -74,9 +74,10 @@ begin
     var WarnLine: string:= FirstWith(Lines, 'uUuNoInit');
     var InfoLine: string:= FirstWith(Lines, 'uUuWithInit');
     FRec.Add(IDS[5], (WarnLine <> '') and TT5.Rx(WarnLine, '\[warning\]'), 'matched: ' + WarnLine);
-    FRec.Add(IDS[6], (InfoLine <> '') and TT5.Rx(InfoLine, '\[info\]'), 'matched: ' + InfoLine);
-    FRec.Add(IDS[7], (WarnLine <> '') and (InfoLine <> '') and TT5.Rx(WarnLine, '\[warning\]') and TT5.Rx(InfoLine, '\[info\]'));
-    FRec.Add(IDS[8], (InfoLine <> '') and TT5.Rx(InfoLine, 'initialization section'), InfoLine);
+    { 2.4 UNUSEDUNIT24 (O-FP4): ids kept for PARITY; the INFO finding became a possible WARNING that names its reason }
+    FRec.Add(IDS[6], (InfoLine <> '') and TT5.Rx(InfoLine, '\[warning\].*POSSIBLE dead import'), 'matched: ' + InfoLine);
+    FRec.Add(IDS[7], (WarnLine <> '') and (InfoLine <> '') and TT5.Rx(WarnLine, '\[warning\]') and not TT5.Rx(WarnLine, 'POSSIBLE') and TT5.Rx(InfoLine, 'POSSIBLE'));
+    FRec.Add(IDS[8], (InfoLine <> '') and TT5.Rx(InfoLine, '\(init-effect: Randomize in its initialization'), InfoLine);
     FRec.Add(IDS[9], (WarnLine <> '') and not TT5.Rx(WarnLine, 'invisible to this check'), WarnLine);
     var Doc: TJSONValue:= TJSONObject.ParseJSONValue(TT5.Out(Fx, ['rules', '--json']));
     try

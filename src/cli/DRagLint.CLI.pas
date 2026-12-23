@@ -92,6 +92,7 @@ uses
   DRagLint.Core.FileTime,
   Winapi.Windows
   , DRagLint.CLI.HeapMM { 2.1 PARWALK2: HeapMemoryManagerInstalled for the profile line }
+  , DRagLint.Lint.Supersede { 2.4 MARKSUP24: DropSupersededTwins before the marker pass }
   , DRagLint.Lint.MarkerUnion { lint-all --shared-db: the marker evidence of several project indexes }  // dl:ok uses-global-census@bdba -- MARKER_ACCOUNT_ENV is the one name parent and child share; the const is the contract
   , DRagLint.Core.CliError
   , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }  // dl:ok uses-global-census@6d1f -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the contract; the consts are the contract
@@ -1427,6 +1428,7 @@ begin
     end
     else if (A = '--enable') and (i < ParamCount) then begin Inc(i); Result.Enable:= ParamStr(i); end
     else if (A = '--profile') and (i < ParamCount) then begin Inc(i); Result.Profile:= ParamStr(i); end
+    else if (A = '--taint-profile') and (i < ParamCount) then begin Inc(i); Result.TaintProfile:= ParamStr(i); end  // dl:ok string-equality-comparison@fc0e, multiple-statements-per-line@fc0e -- REVIEWED 2026-12-23 FPFIX24-5B: one flag of the ParseArgs chain, written as every sibling flag is; flag names are case-sensitive on purpose
     else if (A = '--target-compiler') and (i < ParamCount) then
     begin
       Inc(i);
@@ -13560,6 +13562,12 @@ begin
       else TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), HOUSE_PROFILES_FILE), Profile);
   if AArgs.Disable <> '' then Result.AddDisabled(AArgs.Disable.Split([',', ' ', ';']));
   if AArgs.Enable  <> '' then Result.AddEnabled (AArgs.Enable .Split([',', ' ', ';']));
+  { 2.4 FPFIX24-5B: --taint-profile is the LAST taint override, so it beats the config's taint.profile both ways;
+    an unknown name raises ELintConfigError in TTaintRules.LoadConfig }
+  if AArgs.TaintProfile <> '' then
+  begin
+    Result.TaintJson:= Result.TaintJson + ['{"profile":"' + AArgs.TaintProfile.Replace('\', '\\').Replace('"', '\"') + '"}'];
+  end;
   if ProjSettings <> nil then Result.ApplyProjectSettings(ProjSettings.AsBool('taint.envSource'));
   finally
     ProjSettings.Free;
@@ -15035,6 +15043,15 @@ begin
   var Accepted: TArray<TLintFinding>:= nil;
   var AcceptedList: TList<TLintFinding>:= if Assigned(GLintRunSink) then TList<TLintFinding>.Create else nil;
   try
+    { 2.4 MARKSUP24: a superseded rule's twin row goes BEFORE the markers, so one dl:ok for the superseding rule
+      reviews the site; only when the run keeps the superseding rule (step 1 below would drop it otherwise). }
+    AFindings:= DropSupersededTwins(AFindings,
+      function(pRuleId: string): Boolean
+      begin
+        Result:= ((AArgs.Rule = '') or SameText(AArgs.Rule, pRuleId))
+          and ((AArgs.RuleList = '') or MatchText(pRuleId, AArgs.RuleList.Split([','])))
+          and Cfg.ShouldKeep(pRuleId, MatchText(pRuleId, ADefaultDisabled));
+      end);
     AFindings:= ApplyLineMarkers(AFindings, ScopedScan,
       Cfg.ThresholdFor('review-marker-reason-unreviewed', REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS), AUnjudgedRules, AMarkerUnion,
       AArgs.RulesDir, AcceptedList);
@@ -15881,6 +15898,7 @@ begin
           JObj.AddPair('paths', JPaths);
         end;
         if F.Via <> '' then JObj.AddPair('via', F.Via); { 2.2 LSPLINT guard 2: only on a finding an lsp edge made }
+        if F.Certainty <> '' then JObj.AddPair('certainty', F.Certainty); { 2.4 UNUSEDUNIT24: certain / possible }
         JArr.AddElement(JObj);
       end;
       { 2.2 LSPLINT guard 1: the edge census, a note row like the ones below (no --fail-on, no baseline, no exit code) }
@@ -16008,6 +16026,10 @@ begin
         O.AddPair('default_severity', R.DefaultSeverity);
         O.AddPair('default_enabled', TJSONBool.Create(R.DefaultEnabled));
         if R.DefaultReason <> '' then O.AddPair('default_reason', R.DefaultReason); { DEFAULTS168: the measured reason, only when recorded }
+        if R.SupersededBy <> '' then { 2.4 MARKSUP24: only on a superseded rule }
+        begin
+          O.AddPair('superseded_by', R.SupersededBy);
+        end;
         O.AddPair('source', R.Source);
         O.AddPair('fixable', TJSONBool.Create(IsFixableRule(R.Id)));
         { true: the fix runs only when "autofix": [...] opts the rule in }
@@ -16181,9 +16203,9 @@ const
   { Gap-rules wave (G0): one gate per new checker unit; same rule as above. }
   LINT_GATE_OWNERSHIP: array[0..4] of string = (
     'field-created-not-freed', 'free-of-owned-item', 'mismatched-alloc-free', 'freeonterminate-then-wait', 'begin-end-pair-not-in-finally');
-  LINT_GATE_BOUNDS_NIL: array[0..4] of string = (
+  LINT_GATE_BOUNDS_NIL: array[0..5] of string = (
     'nil-check-after-dereference', 'address-of-local-returned', 'constant-index-out-of-range', 'copy-paste-assignment',
-    'index-possibly-out-of-range');
+    'index-possibly-out-of-range', 'fixed-array-counter-unchecked');
   LINT_GATE_EXCEPTION_THREAD: array[0..3] of string = (
     'exception-escapes-thread', 'raise-in-destructor', 'network-client-without-timeout', 'closure-captures-loop-local');
   LINT_GATE_DECL_PARITY: array[0..7] of string = (
@@ -18818,7 +18840,8 @@ begin
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('boundsnil');
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_BOUNDS_NIL) then
-        for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(EffPath, Cfg, FlowStore, FlowFid) do
+        for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(EffPath, Cfg, FlowStore, FlowFid,
+          LintGateOpen(NarrowRule, GateKept, ['fixed-array-counter-unchecked'])) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('exceptionthread');
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_EXCEPTION_THREAD) then
@@ -24634,7 +24657,8 @@ begin
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_OWNERSHIP) then
           for F in DRagLint.Diagnostics.OwnershipChecks.TOwnershipChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_BOUNDS_NIL) then
-          for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(PasPath, Cfg, Store, ScanFid,
+            LintGateOpen(Nr, FlowKeep, ['fixed-array-counter-unchecked'])) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_EXCEPTION_THREAD) then
           for F in DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check(PasPath, Cfg, Store, ScanFid, LibStore) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_DECL_PARITY) then
@@ -25525,6 +25549,17 @@ var
   ProjLibStore: ISymbolStore        ;
   Findings   : TArray<TLintFinding> ;
   DefDisabled: TArray<string>       ;
+
+  { 2.4 CLIBUGS24-B: lint-project ran 4-5 minutes on this repo's own index with nothing on either stream until the
+    report, which reads as a hang. One stderr line per phase, before it starts; silent under --quiet and under a
+    machine-readable format (the lint-all LintPhase contract). }
+  procedure ProjectPhase(const AName: string);
+  begin
+    if AArgs.Quiet or IsMachineReadableOutput(AArgs) then Exit;
+    Writeln(ErrOutput, 'lint-project: ' + AName);
+    Flush(ErrOutput);
+  end;
+
 begin
   if RefuseCompileGateWithoutFix(AArgs, 'lint-project') then Exit(2);
   if AArgs.Rule <> '' then
@@ -25653,6 +25688,7 @@ begin
     if ProjLibWhy <> '' then
       EmitStatusLine(AArgs, Format('WARNING: %s -- datamodule member classification degrades to project-only.',
                                    [ProjLibWhy]));
+    ProjectPhase('project-rules');
     Findings:= DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
       Store, AArgs.Rule, MakeSiblingStoreResolver(AArgs, SibKeep2, SibOwned2),
       ProjLibStore, OptIn2, 0, nil, MakeSiblingProjectLister(AArgs), LoadLintConfig(AArgs).EffectiveIdeRequiredUnits);
@@ -25663,6 +25699,7 @@ begin
   { v0.51: interface reference cycles -- needs the AST of all project files (parsed here) }
   if (AArgs.Rule = '') or (AArgs.Rule = 'interface-reference-cycle') then
   begin
+    ProjectPhase('interface-reference-cycle');
     var Paths: TArray<string>:= nil;
     var Fid2 : Int64               ;
     for Fid2 in Store.GetAllFileIds do Paths:= Paths + [Store.GetFilePath(Fid2)];
@@ -25678,6 +25715,7 @@ begin
   { used-unit-not-resolvable -- flags used units resolving to no known unit }
   if (AArgs.Rule = '') or (AArgs.Rule = 'used-unit-not-resolvable') then
   begin
+    ProjectPhase('used-unit-not-resolvable');
     var LibDbPath2: string := '';
     { RQ-6b: the library is the --db a manifest library SECTION names, not a `library-` file-name prefix. }
     var LibDbs2: TArray<string>:= nil;
@@ -25690,7 +25728,10 @@ begin
   end;
   { ADF Task 7: missing-doc -- store-backed (symbol_docs join); ON by default. }
   if (AArgs.Rule = '') or (AArgs.Rule = 'missing-doc') then
+  begin
+    ProjectPhase('missing-doc');
     Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunMissingDoc(Store);
+  end;
   { ADF Task 8: doc-drift -- store-backed; ON by default. --fix subset applied in
     FinalizeAndOutput (Store passed below). }
   if (AArgs.Rule = '') or MatchText(AArgs.Rule, LINT_GATE_DOC_DRIFT) then
@@ -25700,7 +25741,11 @@ begin
     its primary. Since the 2026-08-25 first-wins ruling that is the same store
     DoLintAll opens (ResolveConsumerDbs' first existing entry) for an explicit
     --db list; the two verbs no longer grade a block under different stores. }
-  Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(Store, DocRenderOptionsFor(AArgs, AArgs.DbPath));
+  begin
+    ProjectPhase('doc-drift');
+    Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(Store, DocRenderOptionsFor(AArgs, AArgs.DbPath));
+  end;
+  ProjectPhase('report');
   Result:= FinalizeAndOutput(
     AArgs, Findings, DefDisabled,
     procedure(ASurv: TArray<TLintFinding>) var FF: TLintFinding; begin for FF in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol,

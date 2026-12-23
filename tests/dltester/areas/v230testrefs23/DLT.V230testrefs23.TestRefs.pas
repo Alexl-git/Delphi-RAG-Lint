@@ -8,7 +8,7 @@ unit DLT.V230testrefs23.TestRefs;
 /// <para>Fixture tests\fixtures\v230\testrefs23: app\ (uLib exports UsedInApp, UsedOnlyByTests, UsedByNobody;
 /// uArea uses uFixt, uPlain and uInitOther and references nothing from them) and tests\ (uLibTests calls
 /// UsedOnlyByTests). Positive controls: UsedByNobody is reported with the counterpart index given; uPlain (no
-/// initialization) stays a warning and uInitOther (initialization calls its own SetupOther) stays an info.
+/// initialization) stays a warning and uInitOther (initialization calls its own SetupOther) is a possible warning (2.4).
 /// Without --counterpart-db UsedOnlyByTests is still reported (the rule reads no second index unless told to).
 /// Category v230testrefs23. Spawned engine (TT3), so the CLI path is tested.</para>
 /// </remarks>
@@ -42,7 +42,7 @@ type
     [Test] procedure P3_NoCounterpartUnchanged;
     /// <summary>uFixt (initialization calls TDUnitX.RegisterTestFixture) gets no unused-unit-in-uses finding.</summary>
     [Test] procedure U1_FixtureUnitSilent;
-    /// <summary>Positive controls: uPlain stays a warning, uInitOther stays an info.</summary>
+    /// <summary>Positive controls: uPlain stays a warning, uInitOther is a possible warning (2.4).</summary>
     [Test] procedure U2_OtherUnusedUnitsStillFire;
   end;
 
@@ -111,7 +111,7 @@ begin
   Assert.AreEqual('warning', P[0].Severity, 'uPlain severity');
   var O: TArray<TTwinFind>:= Naming(FWithout, RULE_UIU, '''uInitOther''');
   Assert.AreEqual(1, Integer(Length(O)), 'uInitOther');
-  Assert.AreEqual('info', O[0].Severity, 'uInitOther severity');
+  Assert.AreEqual('warning', O[0].Severity, 'uInitOther severity'); { 2.4 UNUSEDUNIT24: a possible WARNING now, never info }
 end;
 
 initialization

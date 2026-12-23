@@ -1,0 +1,11 @@
+# FPFIX24-3 P1: shift widths (9), time-unit constants (14,15), BOM bytes (20-22) and const array data (26) do not fire.
+# TP control: line 31 `Count > 37` still fires.
+magic-literal 30
+!magic-literal 9
+!magic-literal 14
+!magic-literal 15
+!magic-literal 20
+!magic-literal 21
+!magic-literal 22
+!magic-literal 26
+!magic-literal 15

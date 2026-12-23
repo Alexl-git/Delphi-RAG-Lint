@@ -1548,7 +1548,7 @@
       "about": "Puts every lint finding for the current unit onto the clipboard, starting from the Structure form",
       "wikiPage": "Copy-All-Diagnostics",
       "usage": "lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
-      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row with an \"edges\" object); a finding only a DelphiLSP-bound (lsp) call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads the DL edges alone (CI); --baseline refuses a baseline of the other edge mode (exit 2)\n[--db <index.sqlite>]  (a store enables the type-aware and ancestry checks, and the project\nrules for this file, incl. the ON opt-in discarded-effect-free-result; the OFF opt-in ones run only under --rule)\n<path> may be a FOLDER: every scanned .pas/.inc/.dpr gets the same checks as lint <file> (their union)\n[--output <file>]: with --json or --format sarif the document is written to the file instead of stdout (a note on stderr).\n[--project-rules]  (also run doc-drift/missing-doc for this file -- OFF by default:\nthey rebuild facts PER DECL, ~16ms each, and can exceed the IDE's 8s budget)\n[--stand-in-for <realpath>]  (analyse <path>'s TEXT as though it were <realpath>:\nfor editor buffers snapshotted to a temp file -- fixes store membership, file id,\nunit-name and the reported path)",
+      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row with an \"edges\" object); a finding only a DelphiLSP-bound (lsp) call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads the DL edges alone (CI); --baseline refuses a baseline of the other edge mode (exit 2)\n[--db <index.sqlite>]  (a store enables the type-aware and ancestry checks, and the project\nrules for this file, incl. the ON opt-in discarded-effect-free-result; the OFF opt-in ones run only under --rule)\n<path> may be a FOLDER: every scanned .pas/.inc/.dpr gets the same checks as lint <file> (their union)\n[--output <file>]: with --json or --format sarif the document is written to the file instead of stdout (a note on stderr).\n[--taint-profile strict|desktop]: taint source profile (2.4; desktop trusts the command line, environment, own registry / INI and dialog file names; see lint-all)\n[--project-rules]  (also run doc-drift/missing-doc for this file -- OFF by default:\nthey rebuild facts PER DECL, ~16ms each, and can exceed the IDE's 8s budget)\n[--stand-in-for <realpath>]  (analyse <path>'s TEXT as though it were <realpath>:\nfor editor buffers snapshotted to a temp file -- fixes store membership, file id,\nunit-name and the reported path)",
       "params": [
         {
           "name": "",
@@ -1808,7 +1808,7 @@
       "title": "lint-project",
       "about": "Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol",
       "wikiPage": "lint-project",
-      "usage": "lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--output <f>]",
+      "usage": "lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--quiet] [--output <f>]",
       "summary": "Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol",
       "params": [
         {
@@ -1843,11 +1843,27 @@
           "kind": "switch"
         },
         {
+          "name": "--quiet",
+          "kind": "switch"
+        },
+        {
           "name": "--output",
           "arg": "<f>",
           "kind": "path-file"
         }
       ]
+    },
+    {
+      "verb": "lint-project",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "lint-project",
+      "title": "lint-project",
+      "about": "Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol",
+      "wikiPage": "lint-project",
+      "usage": "lint-project",
+      "summary": ": one stderr line per phase before it starts (project-rules, interface-reference-cycle, used-unit-not-resolvable, missing-doc, doc-drift, report), as 'lint-project: <phase>'; a large index runs minutes, so silence is not a hang; --quiet, --json and --format sarif suppress them",
+      "params": []
     },
     {
       "verb": "lint-all",
@@ -1857,13 +1873,20 @@
       "title": "Fix all in project",
       "about": "Applies autofixes for every fixable finding across the whole project, starting from the Structure form",
       "wikiPage": "Fix-all-in-project",
-      "usage": "lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]",
-      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads the DL edges alone; --baseline refuses a baseline of the other edge mode (exit 2)\n--output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).\n--fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)\n--rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in\nfor the run (no --enable needed) -- the same contract as lint and lint-project.\n--quiet: suppress per-file progress lines written to stderr\non a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).\n--project <.dproj|.dpr>: report ONLY on the units that project compiles\n(its compile closure + their .dfm siblings). Use it when one folder holds\nseveral projects, or when the DB spans more than the project you are reviewing.\ntaint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93) and taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows\nfacts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the\n\"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds\nfollow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.\n--fix [--apply]: AUTOFIX every fixable finding across the whole project.\nDRY RUN WITHOUT --apply. This is what the Structure form's right-click\n\"Fix all in project\" runs. It can rewrite many files at once -- dry-run first.",
+      "usage": "lint-all [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]",
+      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads the DL edges alone; --baseline refuses a baseline of the other edge mode (exit 2)\n--output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).\n--fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)\n--rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in\nfor the run (no --enable needed) -- the same contract as lint and lint-project.\n--quiet: suppress per-file progress lines written to stderr\non a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).\n--project <.dproj|.dpr>: report ONLY on the units that project compiles\n(its compile closure + their .dfm siblings). Use it when one folder holds\nseveral projects, or when the DB spans more than the project you are reviewing.\ntaint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93) and taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows\nfacts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the\n\"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds\nfollow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.\n--taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config's taint.profile; strict (default) = every\ncatalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted\n(a desktop tool acting on its own user's input); typed text, network and database sources stay. Unknown name: exit 2.\n--fix [--apply]: AUTOFIX every fixable finding across the whole project.\nDRY RUN WITHOUT --apply. This is what the Structure form's right-click\n\"Fix all in project\" runs. It can rewrite many files at once -- dry-run first.",
       "params": [
         {
           "name": "--profile",
           "arg": "<name>",
           "kind": "value"
+        },
+        {
+          "name": "--taint-profile",
+          "arg": "strict|desktop",
+          "help": "--taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config's taint.profile; strict (default) = every catalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted (a desktop tool acting on its own user's input); typed text, network and database sources stay. Unknown name: exit 2.",
+          "kind": "enum",
+          "values": ["strict", "desktop"]
         },
         {
           "name": "--target-compiler",
@@ -13261,10 +13284,10 @@
       "groupId": "linting",
       "entry": "v152-index-possibly-out-of-range",
       "title": "Array index possibly out of range lint rule (index-possibly-out-of-range)",
-      "about": "Warns on the write of an array index that no dominating guard bounds on both sides before the access; the InRange guard autofix is manual-only",
+      "about": "OFF from 2.4 (audit sweep): warns on the write of an array index no dominating guard bounds on both sides; manual-only InRange autofix",
       "wikiPage": "index-possibly-out-of-range",
       "usage": "lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]]",
-      "summary": "(default ON, category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true)\nsee wiki page: index-possibly-out-of-range",
+      "summary": "(default OFF from 2.4 -- the ON rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true; 2.4: a routine whose subscripts x syntax nodes exceed 1,000,000 (INDEX_FLOW_WORK_CAP) is not checked for this rule and one stderr note \"drag-lint: note: <file>: index-possibly-out-of-range not checked in <routine> (line N)...\" names it; --no-budget or DRAGLINT_NO_BUDGET=1 lifts the cap)\nsee wiki page: index-possibly-out-of-range",
       "params": [
         {
           "name": "",
@@ -13442,6 +13465,31 @@
           "name": "--repo",
           "arg": "<file.dlrepo>",
           "kind": "path-file"
+        }
+      ]
+    },
+    {
+      "verb": "lint",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v240-fixed-array-counter-unchecked",
+      "title": "Fixed-array counter unchecked lint rule (fixed-array-counter-unchecked)",
+      "about": "Warns at the access when a step counter or count copy indexes a fixed-size array with no capacity check (ON from 2.4)",
+      "wikiPage": "fixed-array-counter-unchecked",
+      "usage": "lint <file.pas> [--rule fixed-array-counter-unchecked]",
+      "summary": "(default ON, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)\nsee wiki page: fixed-array-counter-unchecked",
+      "params": [
+        {
+          "name": "",
+          "arg": "<file.pas>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--rule",
+          "arg": "fixed-array-counter-unchecked",
+          "kind": "enum",
+          "values": ["fixed-array-counter-unchecked"]
         }
       ]
     },
@@ -14817,6 +14865,24 @@
             ["--json"],
             ["--format"]
           ]
+        }
+      ]
+    },
+    {
+      "verb": "rules",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v240-superseded-rules",
+      "title": "Superseded rules report one finding per site",
+      "about": "A superseded rule's twin row on a site its superseder also reports is dropped, so one dl:ok reviews it; rules --json names the superseder (superseded_by)",
+      "wikiPage": "superseded-rules",
+      "usage": "rules --json",
+      "summary": "- a superseded rule's row carries superseded_by (the superseding rule id)\nsee wiki page: superseded-rules",
+      "params": [
+        {
+          "name": "--json",
+          "kind": "switch",
+          "required": true
         }
       ]
     },

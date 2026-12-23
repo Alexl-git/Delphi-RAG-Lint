@@ -781,6 +781,16 @@ type
     /// <remarks>2.3 HOUSEPROF23. The profile MERGES into the config (its lists append, its params replace), so a
     /// project's own enabled / disabled lists stay; a "disabled" entry beats --enable, as in a config.</remarks>
     function ApplyHouseProfile(const AFile, AProfile: string): Boolean;
+    /// <summary>Loads the config the IDE / LSP path lints with: Load, then the profile the config names under its
+    /// "lint.profile" setting of the file's project (_D-RAG\drag-lint-project.json, the setting the CLI reads), a config profile of that name else a built-in house-style profile.</summary>
+    /// <param name="APath">The drag-lint-lint.json; empty or missing gives the default config.</param>
+    /// <param name="ARulesDir">The folder holding house-profiles.json (the engine's rules folder).</param>
+    /// <param name="AFile">The unit being linted; its project anchor (the nearest folder holding _D-RAG) names the settings.</param>
+    /// <returns>The effective config; without a lint.profile setting exactly Load(APath, '').</returns>
+    /// <exception cref="ELintConfigError">Raised when the config or the named house profile is malformed.</exception>
+    /// <remarks>2.4 HOUSEPROFB24. The CLI picks a profile with --profile; the LSP has no flag, so the project setting lint.profile names it.
+    /// A name that is neither a config profile nor a house profile applies nothing (as --profile does).</remarks>
+    class function LoadForIde(const APath, ARulesDir, AFile: string): TLintConfig; static;
     /// <summary>The form-file property policy of disallowed-dfm-property: every
     /// "dfm_properties" entry, then every "names" entry that starts with 'dfm:' (prefix removed).</summary>
     /// <returns>Entries whose Name is Class.Property[=Value]; empty when neither key has one.</returns>
@@ -1160,7 +1170,8 @@ function IsTypePrefixGapMessage(const AMessage: string): Boolean;
 implementation
 
 uses
-  System.StrUtils; { DfmPolicyEntries' StartsText }
+  System.StrUtils, { DfmPolicyEntries' StartsText }
+  DRagLint.Project.Settings; { LoadForIde: the project's lint.profile }
 
 const
   TYPE_PREFIX_MSG_MARK = ' should start with the "';
@@ -1783,6 +1794,30 @@ begin
       end;
   finally
     RootVal.Free;
+  end;
+end;
+
+class function TLintConfig.LoadForIde(const APath, ARulesDir, AFile: string): TLintConfig;
+begin
+  Result:= Load(APath, '');
+  var LName: string:= '';
+  var LAnchor: string:= TProjectSettings.ResolveAnchor('', AFile, '', '');
+  if LAnchor <> '' then
+  try
+    var LSettings: TProjectSettings:= TProjectSettings.Create(LAnchor);
+    try
+      LName:= Trim(LSettings.AsString('lint.profile'));
+    finally
+      LSettings.Free;
+    end;
+  except
+    on ESettingsError do LName:= ''; { a malformed settings file: lint with the plain config, as an unset profile }
+  end;
+  if LName = '' then Exit;
+  Result:= Load(APath, LName);
+  if not Result.UserProfileFound then
+  begin
+    Result.ApplyHouseProfile(TPath.Combine(ARulesDir, HOUSE_PROFILES_FILE), LName);
   end;
 end;
 

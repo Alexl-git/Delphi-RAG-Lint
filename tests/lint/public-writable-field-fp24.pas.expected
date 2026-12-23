@@ -1,0 +1,6 @@
+# FPFIX24-3 D1: the SUPERSEDED public-writable-field twin must not emit (MARKSUP24 drops it before the marker pass), so a dl:ok public-field marker on line 8 suppresses the field.
+# TP control: the unmarked public field (9) still fires public-field.
+!public-writable-field 8
+!public-writable-field 9
+!public-field 8
+public-field 9
