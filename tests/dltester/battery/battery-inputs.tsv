@@ -1,0 +1,20 @@
+# battery-inputs.tsv -- everything the battery needs that git does not hold. Read by DLBattery.exe (prereq + input checks),
+# run_dltester.ps1 (none), and tests\autotest\prepare_battery.ps1 (provider). Lines starting with # are comments.
+# Columns (TAB): kind <TAB> name <TAB> env <TAB> path <TAB> provider <TAB> marker <TAB> scope
+#  kind     prereq = built artifact a runner cannot start without (missing -> ONE list, refused, exit 2; never ~100 scattered fails)
+#           input  = optional data a check SKIPs without (missing -> reported as its own category: INPUT-MISSING, not a quiet SKIP)
+#  env      input only: the env var the twin reads (DLBattery sets it to path when unset and path exists); - for none
+#  path     prereq: relative to the repo root. input: absolute; %INPUTS% = $env:DL_BATTERY_INPUTS or C:\TEMP\battery-inputs
+#  provider how it comes to exist (prepare_battery.ps1 step, build script, or the owner)
+#  marker   input only: text a twin's [SKIP] reason contains when this input is absent (classifies the SKIP as INPUT-MISSING)
+#  scope    comma list of runner patterns (PowerShell -like, as -Include); the row applies when a runner matching it is selected
+prereq	engine	-	src\cli\Win64\Debug\drag-lint.exe	build\build_draglint_win64.bat	-	tests/dltester/run_dltester.ps1
+prereq	DLTester1.exe	-	tests\dltester\Win64\Debug\DLTester1.exe	tests\dltester\build_dltester.ps1 (prepare_battery.ps1 runs it)	-	tests/dltester/run_dltester.ps1
+prereq	stub-engine.exe	-	tests\dltester\Win64\Debug\stub-engine.exe	tests\dltester\build_dltester.ps1 step 2b (prepare_battery.ps1 runs it)	-	tests/dltester/run_dltester.ps1
+prereq	LspStubServer.exe	-	tests\autotest\fixtures\lspproxy\Win64\Debug\LspStubServer.exe	prepare_battery.ps1 -Only stub	-	tests/dltester/run_dltester.ps1,lsp_proxy
+prereq	drag-lint-switch.exe	-	src\tools\lsp-switch\Win64\Debug\drag-lint-switch.exe	prepare_battery.ps1 -Only switch	-	tests/dltester/run_dltester.ps1,lsp_switch
+prereq	drag-lint-open.exe	-	src\tools\uri-handler\Win64\Debug\drag-lint-open.exe	prepare_battery.ps1 (msbuild drag-lint-open.dproj)	-	tests/dltester/run_dltester.ps1,uri_handler,protocol_verb
+prereq	calls.sqlite	-	tests\calls.sqlite	prepare_battery.ps1 -Only calls	-	tests/dltester/run_dltester.ps1,mcp_protocol
+input	Loader2019 copy (CYC loader gate)	DL_PS2507_CYC_LOADER	%INPUTS%\Loader2019	prepare_battery.ps1 copies C:\Projects\Loader2019 (sources) when absent	DL_PS2507_CYC_LOADER	tests/dltester/run_dltester.ps1
+input	old tree-sitter-dfm.dll (grammar A/B)	DLTESTER_DFMAB_BASEDLL	%INPUTS%\tree-sitter-dfm.dll	prepare_battery.ps1 copies it from beside DRAGLINT_OLD_EXE (the previous release) when absent	DLTESTER_DFMAB_BASEDLL	tests/dltester/run_dltester.ps1
+input	CLIENT-Micronite2027.sqlite (frozen clone)	DL_CLIENT_MICRONITE2027	%INPUTS%\CLIENT-Micronite2027.sqlite	OWNER: frozen index clone, not reproducible by a script; prepare_battery.ps1 only checks it	CLIENT-Micronite2027	tests/dltester/run_dltester.ps1

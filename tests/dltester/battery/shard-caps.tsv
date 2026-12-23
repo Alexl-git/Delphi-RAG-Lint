@@ -1,0 +1,5 @@
+# shard-caps.tsv -- per-shard wall-clock caps of the DLTester battery (minutes), read by DLBattery.exe and run_dltester.ps1.
+# Columns (TAB): shard (a DUnitX category) <TAB> minutes <TAB> why. A named shard runs under max(requested cap, this value);
+# every other shard keeps the requested cap -- there is no blanket raise. Lines starting with # are comments.
+parity	30	P1-P8 parity gate: about 12 min alone, longer under -ShardJobs load (INTPS24 evidence run lost it at a 15 min cap)
+t5as5	30	slowest functional shard; killed at a 15 min cap under load (INTPS24)

@@ -104,3 +104,28 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
   `shard=all` total; exit = the worst shard code. A shard that selects 0 tests is fine when sharding. The shards share
   `%DLTESTER_RESULTS%` (file lock) and the temp base (run roots are per pid); a new category needs no edit here.
 * Fixture data stays where it is (`tests\<area>\fixtures\...`); read it through `TDLPaths.Repo`.
+
+## Battery prerequisites, inputs, shard caps and `-Include` (BATTERYPREREQ25)
+
+A full battery on a tree where `tests\autotest\prepare_battery.ps1` never ran used to fail about 100 tests that merely needed a helper exe.
+Now the data file `tests\dltester\battery\battery-inputs.tsv` names everything git does not hold, and `DLBattery.exe` checks it before it
+starts a runner:
+
+| kind | meaning | when absent |
+|---|---|---|
+| `prereq` | a built artifact a runner cannot start without (engine, `DLTester1.exe`, `stub-engine.exe`, `LspStubServer.exe`, `drag-lint-switch.exe`, `drag-lint-open.exe`, `calls.sqlite`) | ONE list (what, where, who makes it), exit 2; `--allow-missing-prereqs` overrides |
+| `input` | optional data a twin SKIPs without: `DL_PS2507_CYC_LOADER` (Loader2019 copy), `DLTESTER_DFMAB_BASEDLL` (old `tree-sitter-dfm.dll`), `CLIENT-Micronite2027.sqlite` | its own `INPUT-MISSING` block in the summary, the SKIPs it caused tagged, banner `GREEN BUT INCOMPLETE`; `--strict-inputs` makes it red |
+
+Each row has a scope (the runners that need it): a narrowed `--include autodoc` run does not demand the DLTester exes.
+`prepare_battery.ps1` builds the exes (including `stub-engine.exe`, which an older `DLTester1.exe` build lacks) and provides the inputs under
+`%DL_BATTERY_INPUTS%` (default `C:\TEMP\battery-inputs`): it copies `C:\Projects\Loader2019`, and the old `tree-sitter-dfm.dll` from beside
+`DRAGLINT_OLD_EXE`; the frozen CLIENT-Micronite2027 clone is owner-supplied (the script only reports it). `DLBattery.exe` sets each twin's
+env var to the provided path when the caller set none. Order: `build\build_draglint_win64.bat`, then `prepare_battery.ps1` (run by default).
+
+`tests\dltester\battery\shard-caps.tsv` gives named slow shards their own cap: `parity` (about 12 min alone) and `t5as5` run under
+max(requested cap, 30 min); every other shard keeps the requested cap (`--shard-timeout-min` / `-TimeoutMin`), there is no blanket raise.
+`run_dltester.ps1 -PlanOnly` prints `cap=` per shard.
+
+`run_dltester.ps1 -Include <x>`: `<x>` is a DUnitX `[Category]`, not an area folder. A category in another case or an area folder name is
+mapped to its categories (`-Include l4ps` runs `lint`; a NOTE says so); a value that is neither stops with exit 2 and the list of known
+categories. A known category that still runs 0 tests prints why (stale exe, or area manifest not linked in `DLTester1.dpr`) instead of a bare FAIL.
