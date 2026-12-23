@@ -217,6 +217,10 @@ type
     /// <remarks>Filled by TRuleCatalog.BuildCatalog from <see cref="DefaultReasonFor"/>; printed as
     /// `default_reason` by `rules --json` and on the Default line of `explain`.</remarks>
     DefaultReason  : string;
+    /// <summary>Id of the rule that supersedes this one, '' when none.</summary>
+    /// <remarks>Filled by TRuleCatalog.BuildCatalog from <see cref="SupersedingRuleOf"/>; printed as
+    /// `superseded_by` by `rules --json` only when non-empty.</remarks>
+    SupersededBy   : string;
   end;
 
   /// <summary>Per-category and total rule counts for the catalog summary.</summary>
@@ -476,6 +480,15 @@ function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;  // dl:ok method-pascalca
 /// </remarks>
 function DefaultReasonFor(const AId: string): string;
 
+/// <summary>The rule that supersedes ARuleId: a superseded rule reports a subset of the same sites with the same
+/// remedy, so a site both rules report is ONE finding (the superseding one's).</summary>
+/// <param name="ARuleId">A rule id; compared case-insensitively.</param>
+/// <returns>The superseding rule id, or '' when ARuleId is superseded by nothing.</returns>
+/// <remarks>The one table behind TRuleInfo.SupersededBy (`rules --json` superseded_by) and
+/// DRagLint.Lint.Supersede.DropSupersededTwins. Today one row: public-writable-field -> public-field
+/// (1.67 DECIDE, owner 2026-12-07). Pure; thread-safe.</remarks>
+function SupersedingRuleOf(const ARuleId: string): string;
+
 /// <summary>Adds rule rows that TRuleCatalog.BuiltinRegistry appends after its own.</summary>
 /// <param name="ARows">Catalog rows; Source should be 'builtin'. A row whose
 /// DefaultEnabled is False joins BUILTIN_RULES_OFF_BY_DEFAULT.</param>
@@ -558,6 +571,25 @@ begin
   Result:= '';
   for var R: TDefaultReason in DEFAULT_REASONS do
     if SameText(R.Id, AId) then Exit(R.Why);
+end;
+
+type
+  { One RULE_SUPERSEDED_BY row: the superseded id and the id that supersedes it. }
+  TRuleSupersession = record
+    OldId: string;
+    NewId: string;
+  end;
+
+const
+  { 2.4 MARKSUP24: the machine-readable form of a "SUPERSEDED by" title. }
+  RULE_SUPERSEDED_BY: array[0..0] of TRuleSupersession = (
+    (OldId: 'public-writable-field'; NewId: 'public-field'));
+
+function SupersedingRuleOf(const ARuleId: string): string;
+begin
+  Result:= '';
+  for var S: TRuleSupersession in RULE_SUPERSEDED_BY do
+    if SameText(S.OldId, ARuleId) then Exit(S.NewId);
 end;
 
 procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);
@@ -1261,6 +1293,7 @@ begin
       begin
         R:= ById[Id];
         R.DefaultReason:= DefaultReasonFor(R.Id);
+        R.SupersededBy:= SupersedingRuleOf(R.Id);
         if Labels <> nil then Labels.TryGet(R.Id, R.Compliance);
         if (ACategory = '') or SameText(R.Category, ACategory) then Res.Add(R);
       end;
