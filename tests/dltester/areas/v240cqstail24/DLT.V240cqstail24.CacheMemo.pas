@@ -7,7 +7,10 @@ unit DLT.V240cqstail24.CacheMemo;
 /// insert and probe calls on that field are not followed into the cache class. Positive controls stay reported: the
 /// cache plus an unguarded write of another field, an insert under another key than the probe, an insert no probe
 /// guards, the cache plus a Clear of it, an insert on the key-present side, and a probe whose out argument is a
-/// field. A build-once fill is a memo too: inserts into a container created earlier under the same guard that tests it\r\n/// (if FSet = nil then begin FSet:= ..Create; FSet.Add(..)); a fill after that guard (every call) is reported,\r\n/// and so is a container mutator (Clear, Remove, ...) on a non-local even when its callee stores no effect (a library\r\n/// Clear in a DB without the library).</summary>
+/// field. A build-once fill is a memo too: inserts into a container created earlier under the same guard that tests it
+/// (if FSet = nil then begin FSet:= ..Create; FSet.Add(..)); a fill after that guard (every call) is reported,
+/// and so is a container mutator (Clear, Remove, ...) on a non-local even when its callee stores no effect (a library
+/// Clear in a DB without the library).</summary>
 /// <remarks>Spawned engine; index --deep, then lint-all --library-db none with the rule enabled. The cache class is
 /// declared in the fixture, so its Add / TryGetValue carry stored effects (with no library attached a TDictionary
 /// call is a binding gap and never fires). Line numbers are found in the fixture text, so a moved line cannot hide a
