@@ -5014,7 +5014,14 @@ begin
         { EXT-E4: a TYPED constant (a `type` field) carries the 'typed' modifier;
           the signature text stays as it was, so no consumer re-pins. }
         var KMods: string:= if ANode.ChildByField('type').IsNull then '' else 'typed';
-        KIdx  := AState.Emit(skConstDecl, KName, KQName, AParentSymbolIdx, ANode, ConstSignatureOf(ANode, AState.Source), KMods);
+        { 2.5 CLASSCONSTVIS25: a class constant carries its section's visibility, as a field does, BEFORE the typed
+          marker ('strict private typed'); readers that took modifiers whole read it through VisibilityOfModifiers. }
+        var KInType: Boolean:= (AParentSymbolIdx >= 0) and (AParentSymbolIdx < AState.Symbols.Count) and
+          (AState.Symbols[AParentSymbolIdx].Kind in [skClass, skRecord, skInterface]);
+        if KInType and (AState.CurrentVisibility <> '') then
+          KMods:= if KMods = '' then AState.CurrentVisibility else AState.CurrentVisibility + ' ' + KMods;
+        KIdx  := AState.Emit(skConstDecl, KName, KQName, AParentSymbolIdx, ANode, ConstSignatureOf(ANode, AState.Source), KMods,
+                             '', False, False, '', '', if KInType then AState.CurrentVisExplicit else True);
         KOwner:= KQName;
       end;
     end;
@@ -5087,7 +5094,11 @@ begin
       if VName = '' then Continue;
       var VQName: string;
       VQName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + VName else VName;
-      var VIdx:= AState.Emit(skVarDecl, VName, VQName, AParentSymbolIdx, VChild, VTypeText);
+      { 2.5 CLASSCONSTVIS25: a class var carries its section's visibility, as a field does (modifiers stayed ''). }
+      var VInType: Boolean:= (AParentSymbolIdx >= 0) and (AParentSymbolIdx < AState.Symbols.Count) and
+        (AState.Symbols[AParentSymbolIdx].Kind in [skClass, skRecord, skInterface]);
+      var VIdx: Integer:= AState.Emit(skVarDecl, VName, VQName, AParentSymbolIdx, VChild, VTypeText, if VInType then AState.CurrentVisibility else '',
+                             '', False, False, '', '', if VInType then AState.CurrentVisExplicit else True);
       if VFirstIdx < 0 then
       begin
         VFirstIdx  := VIdx;

@@ -353,9 +353,10 @@ begin
     Names.Free;
   end;
   FRec.Add('N1', (C4Len(R.J, 'pas_uses') = 11) and (Row(R.J, 'pic1', 'Data') = nil), R.Out);  // dl:ok magic-literal@cbf4 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
-  // a TYPED class const has Modifiers 'typed', not a visibility; the row says '' (unknown), never 'typed'
+  // a TYPED class const: since 2.5 (CLASSCONSTVIS25) its Modifiers is 'public typed'; the row says its section's visibility,
+  // never 'typed' ('' only on a DB indexed before 2.5)
   X:= Row(R.J, 'pic1', 'TypedK');
-  FRec.Add('V2', Eq(X, 'kind', 'const') and (C4Str(X, 'visibility') = ''), Show(X));
+  FRec.Add('V2', Eq(X, 'kind', 'const') and (C4Str(X, 'visibility') = 'public'), Show(X));
   var Dry: string:= (if TT2a1.Path(R.J, 'pas_uses') <> nil then TT2a1.Path(R.J, 'pas_uses').ToString else '');
   // ---- discrimination: the same member, no #link -> same-name
   var R2: TC4Res:= J('F1Form.pas', 'p2.rules', []);

@@ -624,7 +624,7 @@ begin
           if FLib = nil then ' (no platform library read: --library-db)' else '']);
         Exit;
       end;
-      if not ContainsText(' public published ', ' ' + LowerCase(Trim(Anc.Modifiers)) + ' ') then
+      if not ContainsText(' public published ', ' ' + VisibilityOfModifiers(Anc.Modifiers) + ' ') then
       begin
         Result.Refusal:= 'member-unsupported';
         Result.Why    := Format('`%s` is a %s member of an ancestor of `%s`', [Anc.Name, Trim(Anc.Modifiers), FClass.Name]);
