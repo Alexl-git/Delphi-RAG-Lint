@@ -151,16 +151,16 @@ begin
   var Lib: string:= FFx.P(LIB_DB);
   FFx.Run(['index', FFx.P('lib'), '--db', Lib, '--library-db', NO_LIB]);
   FFx.Run(['index', FFx.P('proj'), '--db', FFx.Db, '--library-db', Lib]);
-  FWithLib := FFx.Run(['lint-all', '--db', FFx.Db, '--library-db', Lib, '--json']).Out;
-  FNoneJson:= FFx.Run(['lint-all', '--db', FFx.Db, '--library-db', NO_LIB, '--json']).Out;
+  FWithLib := FFx.Run(['lint-all', '--db', FFx.Db, '--library-db', Lib, '--json', '--notices-in-findings']).Out;
+  FNoneJson:= FFx.Run(['lint-all', '--db', FFx.Db, '--library-db', NO_LIB, '--json', '--notices-in-findings']).Out;
   FNoneText:= FFx.Run(['lint-all', '--db', FFx.Db, '--library-db', NO_LIB, '--output', FFx.P(REPORT)]).Out;
   FReport:= TFile.ReadAllText(FFx.P(REPORT));
   { the CFGISOLATE question: an isolated engine copy, Delphi 13 pinned, no library section }
   var Iso: string:= TT4.PrivateEngine(FFx, 'iso');
   FFx.Put('iso\drag-lint.json', '{ "isolated": true, "settings": { "studio": "37.0", "maxJobs": 1 }, ' +
     '"indexes": { "outDir": "' + FFx.P('iso').Replace('\', '\\') + '", "sections": [] } }');
-  FDefault:= TT4.OutOf(Iso, FFx.P('proj'), ['lint-all', '--db', FFx.Db, '--json']);
-  FRuleJson:= TT4.OutOf(Iso, FFx.P('proj'), ['lint-all', '--db', FFx.Db, '--rule', RULE, '--json']);
+  FDefault:= TT4.OutOf(Iso, FFx.P('proj'), ['lint-all', '--db', FFx.Db, '--json', '--notices-in-findings']);
+  FRuleJson:= TT4.OutOf(Iso, FFx.P('proj'), ['lint-all', '--db', FFx.Db, '--rule', RULE, '--json', '--notices-in-findings']);
 end;
 
 procedure TDLV170LibWarnTest.TearDownFixture;

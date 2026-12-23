@@ -63,7 +63,7 @@ end;
 function LintSeam(pFx: TC4Fx; const pFixture, pCfg, pCfgJson, pSleep, pNoBudget: string): TArray<TTwinFind>;
 begin
   TFile.WriteAllText(pCfg, pCfgJson, TEncoding.ASCII);
-  Result:= TTwinKit.FindsOf(RunSeam(pFx, ['lint', pFixture, '--config', pCfg, '--json'], pSleep, pNoBudget).StdOut);
+  Result:= TTwinKit.FindsOf(RunSeam(pFx, ['lint', pFixture, '--config', pCfg, '--json', '--notices-in-findings'], pSleep, pNoBudget).StdOut);
 end;
 
 /// <summary>The rule ids of findings.</summary>
@@ -138,7 +138,7 @@ begin
     // B7: the CLI switch --no-budget (same effect as DRAGLINT_NO_BUDGET)
     var Cfg7: string:= Fx.P('cfg7.json');
     TFile.WriteAllText(Cfg7, '{ "rule_time_budget_ms": 300 }', TEncoding.ASCII);
-    var B7: TArray<string>:= RulesOf(TTwinKit.FindsOf(RunSeam(Fx, ['lint', Fixture, '--config', Cfg7, '--no-budget', '--json'], 'writeln-in-gui-app=900', '').StdOut));
+    var B7: TArray<string>:= RulesOf(TTwinKit.FindsOf(RunSeam(Fx, ['lint', Fixture, '--config', Cfg7, '--no-budget', '--json', '--notices-in-findings'], 'writeln-in-gui-app=900', '').StdOut));
     FRec.Add('B7 --no-budget: writeln-in-gui-app reported', TTwinKit.Has(B7, 'writeln-in-gui-app'));
     FRec.Add('B7 --no-budget: no note', not TTwinKit.Has(B7, 'rule-skipped-budget'));
 
@@ -148,7 +148,7 @@ begin
     TFile.Copy(Fixture, TPath.Combine(Fdir, 'BudgetFixture.pas'), True);
     var Fdb: string:= Fx.P('fx.sqlite');
     TT3.Go(Fx, ['index', Fdir, '--db', Fdb]);
-    var B8: TArray<string>:= LinesOfText(RunSeam(Fx, ['lint-all', '--db', Fdb], 'writeln-in-gui-app=2600', '').Both);
+    var B8: TArray<string>:= LinesOfText(RunSeam(Fx, ['lint-all', '--db', Fdb, '--notices-in-findings'], 'writeln-in-gui-app=2600', '').Both);
     var Sum: TArray<string>:= nil;
     var PerFile: Integer:= 0;
     for var L: string in B8 do
@@ -184,7 +184,7 @@ begin
     // T1: TScan runs its alias / creation / declaration patterns anchored on their literal; the findings were captured with the 1.52 INT engine before the change
     var Cfg0: string:= Fx.P('cfg0.json');
     TFile.WriteAllText(Cfg0, '{}', TEncoding.ASCII);
-    var Tout: TArray<TTwinFind>:= TTwinKit.FindsOf(TT3.Go(Fx, ['lint', TDLPaths.Repo('tests\autotest\fixtures\v152budget\TScanFixture.pas'), '--config', Cfg0, '--json']).StdOut);
+    var Tout: TArray<TTwinFind>:= TTwinKit.FindsOf(TT3.Go(Fx, ['lint', TDLPaths.Repo('tests\autotest\fixtures\v152budget\TScanFixture.pas'), '--config', Cfg0, '--json', '--notices-in-findings']).StdOut);
     var Got: string:= '';
     for var F: TTwinFind in Tout do
       if C4Rx(F.Rule, '^(stringlist-|dictionary-get)') then

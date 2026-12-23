@@ -135,7 +135,7 @@ foreach ($c in $corpora) {
   $findings = $txt.Substring($i, $j - $i + 1) | ConvertFrom-Json
 
   # A report may end with NOTE ROWS that are not findings (1.54 OWNFILTER): they are no rule and no part of a total.
-  $findings = @($findings | Where-Object { @('third-party-skipped', 'own-roots-malformed', 'library-rules-not-run', 'shared-unit-checks-withheld') -notcontains $_.rule })
+  $findings = @($findings | Where-Object { @('third-party-skipped', 'own-roots-malformed', 'library-rules-not-run', 'shared-unit-checks-withheld', 'lint-edges', 'rule-skipped-budget') -notcontains $_.rule -and $_.kind -ne 'notice' })
 
   $counts = @{}
   foreach ($f in $findings) {

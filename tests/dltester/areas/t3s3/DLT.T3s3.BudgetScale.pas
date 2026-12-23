@@ -47,7 +47,7 @@ uses
 function RunLint(pFx: TC4Fx; const pFile, pSleep: string): TArray<string>;
 begin
   Result:= nil;
-  var R: TDLProcResult:= TT3s2.GoEnv(pFx, ['lint', pFile, '--config', pFx.P('cfg.json'), '--json'], ['DRAGLINT_TEST_RULE_SLEEP_MS', pSleep]);
+  var R: TDLProcResult:= TT3s2.GoEnv(pFx, ['lint', pFile, '--config', pFx.P('cfg.json'), '--json', '--notices-in-findings'], ['DRAGLINT_TEST_RULE_SLEEP_MS', pSleep]);
   for var F: TTwinFind in TTwinKit.FindsOf(R.StdOut) do
     Result:= Result + [F.Rule];
 end;

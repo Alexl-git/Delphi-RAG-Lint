@@ -126,7 +126,7 @@ end;
 function LintJson(pFx: TC4Fx; out pExit: Integer): string;
 begin
   var R: TDLProcResult:= TT3.Go(pFx, ['lint-all', '--db', pFx.P('P1.sqlite'), '--config', pFx.P('drag-lint.json'), '--rules-dir', TDLPaths.Repo('rules'),
-    '--rule', LINT_RULE, '--library-db', 'none', '--fail-on', 'hint', '--json']);
+    '--rule', LINT_RULE, '--library-db', 'none', '--fail-on', 'hint', '--json', '--notices-in-findings']);
   pExit := R.ExitCode;
   Result:= R.StdOut;
 end;

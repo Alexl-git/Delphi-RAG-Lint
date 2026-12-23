@@ -109,7 +109,11 @@ begin
       var Rule: string:= Row.GetValue<string>('rule', '');
       var N: Integer;
       if Counts.TryGetValue(Rule, N) then Counts[Rule]:= N + 1
-      else begin Names.Add(Rule); Counts.Add(Rule, 1); end;
+      else
+      begin
+        Names.Add(Rule);
+        Counts.Add(Rule, 1);
+      end;
     end;
     var Parts: string:= '';
     for var Rule: string in Names do
@@ -133,7 +137,7 @@ begin
   try
     var Runs: TJSONArray:= nil;
     if (Doc is TJSONObject) and (TJSONObject(Doc).GetValue('runs') is TJSONArray) then Runs:= TJSONArray(TJSONObject(Doc).GetValue('runs'));
-    if (Runs = nil) or (Runs.Count = 0) or not (Runs.Items[0] is TJSONObject) then Exit;
+    if (Runs = nil) or (Runs.Count = 0) or (Runs.Items[0] is not TJSONObject) then Exit;
     var Run: TJSONObject:= TJSONObject(Runs.Items[0]);
     var Invs: TJSONArray:= TJSONArray.Create;
     var Inv: TJSONObject:= TJSONObject.Create;

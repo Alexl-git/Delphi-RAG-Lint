@@ -123,7 +123,7 @@ end;
 function TDLT2i1OwnFilterTest.Json(const pMore: array of string): TArray<TJSONObject>;
 begin
   Result:= nil;
-  var A: TArray<string>:= ['lint-all', '--db', FDb, '--config', FCfg, '--quiet', '--json'];
+  var A: TArray<string>:= ['lint-all', '--db', FDb, '--config', FCfg, '--quiet', '--json', '--notices-in-findings'];
   for var S: string in pMore do
     A:= A + [S];
   var Txt: string:= TT2i.Eng(FFx, A).StdOut;

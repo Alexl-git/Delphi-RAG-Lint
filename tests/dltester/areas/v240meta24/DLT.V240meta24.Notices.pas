@@ -186,6 +186,7 @@ const
 begin
   FFx.Put('UApp.pas', Format(OWN, ['UApp', 'UApp', 'UApp']));
   FFx.Put('vendor\UVend.pas', Format(OWN, ['UVend', 'UVend', 'UVend']));
+  FFx.Put('cfg.json', '{ "vendored_folders": ["vendor"] }');
   FFx.Put('M.dpr', 'program M;' + LF + 'uses' + LF + '  UApp in ''UApp.pas'',' + LF + '  UVend in ''vendor\UVend.pas'';' + LF +
     'begin' + LF + 'end.' + LF);
   Assert.AreEqual(0, FFx.Run(['index', '--project', FFx.P('M.dpr'), '--db', FFx.P(DB), '--library-db', 'none']).Code, 'index');
@@ -249,10 +250,10 @@ end;
 procedure TDLV240Meta24NoticesTest.N3_ThirdPartySkippedLeavesTheArray;
 begin
   PutVendorProject;
-  var Doc: string:= Json(['--project', FFx.P('M.dpr'), '--notices-file', FFx.P(NOTICES)]);
+  var Doc: string:= Json(['--project', FFx.P('M.dpr'), '--config', FFx.P('cfg.json'), '--notices-file', FFx.P(NOTICES)]);
   Assert.IsFalse(TArray.Contains<string>(RulesIn(Doc), 'third-party-skipped'), 'not a finding: ' + Copy(Doc, 1, SHOWN));
   Assert.IsTrue(TFile.ReadAllText(FFx.P(NOTICES)).Contains('"files_skipped"'), 'the notice keeps its files_skipped count');
-  var Legacy: string:= Json(['--project', FFx.P('M.dpr'), '--notices-in-findings']);
+  var Legacy: string:= Json(['--project', FFx.P('M.dpr'), '--config', FFx.P('cfg.json'), '--notices-in-findings']);
   Assert.IsTrue(TArray.Contains<string>(RulesIn(Legacy), 'third-party-skipped'), 'control: the row exists in the 2.3 shape');
 end;
 
