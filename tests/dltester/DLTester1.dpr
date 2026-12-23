@@ -555,6 +555,7 @@ uses
   DLT.Area.V231renamelib23 in 'areas\v231renamelib23\DLT.Area.V231renamelib23.pas',
   DLT.Area.V240ruleesc25 in 'areas\v240ruleesc25\DLT.Area.V240ruleesc25.pas',
   DLT.V240ruleesc25.Escapes in 'areas\v240ruleesc25\DLT.V240ruleesc25.Escapes.pas',
+  DLT.Area.V240lintcfgcwd24 in 'areas\v240lintcfgcwd24\DLT.Area.V240lintcfgcwd24.pas',
   DragLint.Plugin.RefactorRun in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorRun.pas',
   DLT.Area.V210tailsb in 'areas\v210tailsb\DLT.Area.V210tailsb.pas',
   DLT.Area.V210tailsf in 'areas\v210tailsf\DLT.Area.V210tailsf.pas',

@@ -593,6 +593,7 @@ uses
   System.StrUtils
   , System.Math
   , System.IOUtils
+  , DRagLint.Core.DirWalk
   , DRagLint.Core.Model // dl:unit DRagLint.Core.Model accepted -- DRAG_HOME_DIR is the name of the project anchor folder (_D-RAG) that holds drag-lint-project.json; one definition keeps this path in step with the anchor lookup everywhere else
   , DRagLint.Project.OwnRoots
   ;
@@ -698,7 +699,7 @@ end;
 
 class function TProjectSettings.WalkUp(const pStart: string): string;
 var
-  Dir, Parent: string;
+  Dir: string;
 begin
   Result:= '';
   if pStart = '' then Exit;
@@ -707,9 +708,8 @@ begin
   while Dir <> '' do
   begin
     if TDirectory.Exists(TPath.Combine(Dir, DRAG_HOME_DIR)) then Exit(ExcludeTrailingPathDelimiter(Dir));
-    Parent:= ExtractFileDir(ExcludeTrailingPathDelimiter(Dir));
-    if (Parent = '') or SameText(Parent, Dir) then Break;
-    Dir:= Parent;
+    { 2.4 LINTCFGCWD24: ExtractFileDir('C:') is 'C:', and 'C:' + '_D-RAG' is the CWD's folder -- stop at the root }
+    Dir:= ParentDirOrEmpty(Dir);
   end;
 end;
 

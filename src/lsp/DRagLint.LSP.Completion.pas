@@ -473,6 +473,7 @@ implementation
 
 uses
   DRagLint.Doc.Regions
+  , DRagLint.Core.DirWalk { ParentDirOrEmpty: the config walk stops at the drive / UNC root }
   , DRagLint.Lint.QueryRules { TQueryTypeOracleScope -- the .scm rules' type oracle (O2) }
   , DRagLint.Lint.HouseStyle { THouseStyleFilter: house-style params on the IDE path (2.4 HOUSEPROFB24) }
   , DRagLint.Core.LiveDocs  { v(live-buffer): unsaved editor text, consulted before disk }
@@ -1134,7 +1135,8 @@ function DiscoverLintConfig(const AFile: string): string;
 const
   CANDIDATES: array[0..1] of string = ('drag-lint-lint.json', 'drag-lint.json');
 var
-  Dir, Parent, Cand: string;
+  Dir: string;
+  Cand: string;
 begin
   Result:= '';
   Dir:= ExtractFilePath(AFile);
@@ -1142,9 +1144,8 @@ begin
   begin
     for Cand in CANDIDATES do
       if TFile.Exists(Dir + Cand) then Exit(Dir + Cand);
-    Parent:= ExtractFilePath(ExcludeTrailingPathDelimiter(Dir));
-    if (Parent = '') or (Parent = Dir) then Break;
-    Dir:= Parent;
+    { 2.4 LINTCFGCWD24: from 'C:\' the step gave 'C:', and 'C:' + name is drive-relative (the CWD) -- stop at the root }
+    Dir:= ParentDirOrEmpty(Dir);
   end;
 end;
 
