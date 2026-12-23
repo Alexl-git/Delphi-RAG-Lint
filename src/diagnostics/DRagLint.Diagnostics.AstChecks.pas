@@ -406,7 +406,9 @@ type
       /// <remarks>
       /// Under ARC these mutual strong interface references leak; fix by marking one side
       /// [weak] or [unsafe]. Interface detection uses the I-prefix convention; only mutual (2-cycle)
-      /// pairs are reported. Pure AST across all files; no DB. Never raises.
+      /// pairs are reported. A field declared [weak] / [unsafe] adds no edge, and neither does a field of an interface
+      /// the holding class itself implements (a wrapper / decorator link, acyclic by construction). Pure AST across all
+      /// files; no DB. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
       /// <para>Calls: AddImpl, CharInSet, CollectFields, Copy, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles.ExtractFile, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles.HoldsImplementedBy, HandleClass, Integer, IsIntfName (+21 more)</para>
@@ -4956,6 +4958,8 @@ type
   end;
 
 class function TAstChecker.CheckInterfaceCycles(const AFiles: TArray<string>): TArray<TLintFinding>;
+const
+  CWEAK_LOOKBACK = 80; { bytes before a field searched for its [weak] / [unsafe] attribute list }
 var
   Findings: TList<TLintFinding>             ;
   Nodes   : TDictionary<string, TCycNode>  ; { classLower -> node }
@@ -5015,7 +5019,30 @@ var
       Result:= TEncoding.UTF8.GetString(Src, S, Ln);
     end;
 
-    procedure CollectFields(const N: TTSNode; AHolds: TList<string>);
+    { IFACECYCLE25: True when the field is declared [weak] / [unsafe] -- the attribute list sits before the
+      field name, in the node or just before it (back to the previous ';'). Such a reference is not counted. }
+    function IsWeakField(const N: TTSNode): Boolean;
+    var
+      Pre, Txt: string;
+      S, B, K : Integer;
+    begin
+      Txt:= NodeStr(N);
+      K:= Pos(':', Txt);
+      if K > 0 then Txt:= Copy(Txt, 1, K - 1);
+      S:= Integer(N.StartByte);
+      B:= Max(0, S - CWEAK_LOOKBACK);
+      Pre:= if S <= Length(Src) then TEncoding.UTF8.GetString(Src, B, S - B) else '';
+      K:= LastDelimiter(';', Pre);
+      if K > 0 then Pre:= Copy(Pre, K + 1, MaxInt);
+      Txt:= LowerCase(Pre + ' ' + Txt);
+      Result:= Txt.Contains('[weak') or Txt.Contains('[unsafe');
+    end;
+
+    { IFACECYCLE25: AOwn = the interfaces the holding class itself implements. A field of an interface the holder
+      implements is a wrapper / decorator link (TLogging(IStore) holds an IStore): two such classes read as a
+      cycle by type alone, but the chain is built outside-in and is acyclic by construction. [weak]/[unsafe]
+      fields hold no strong reference. Neither adds an edge. }
+    procedure CollectFields(const N: TTSNode; AHolds: TList<string>; AOwn: TList<string>);
     var
       I  : Integer;
       Tn : TTSNode;
@@ -5028,10 +5055,10 @@ var
         if not Tn.IsNull then
         begin
           Nm:= LeadIdent(NodeStr(Tn));
-          if IsIntfName(Nm) then AHolds.Add(LowerCase(Nm));
+          if IsIntfName(Nm) and (AOwn.IndexOf(LowerCase(Nm)) < 0) and not IsWeakField(N) then AHolds.Add(LowerCase(Nm));
         end;
       end;
-      for I:= 0 to N.NamedChildCount - 1 do CollectFields(N.NamedChild(I), AHolds);
+      for I:= 0 to N.NamedChildCount - 1 do CollectFields(N.NamedChild(I), AHolds, AOwn);
     end;
 
     procedure HandleClass(const ADeclType: TTSNode);
@@ -5040,7 +5067,7 @@ var
       I                    : Integer      ;
       FoundCls             : Boolean      ;
       Disp, Low, P         : string       ;
-      Holds                : TList<string>;
+      Holds, Own           : TList<string>;
       N2                   : TCycNode      ;
       Pt                   : TTSPoint     ;
     begin
@@ -5059,19 +5086,24 @@ var
       Disp:= NodeStr(NameN);
       Low := LowerCase(Disp);
       if Low = '' then Exit;
-      { implemented interfaces = direct typeref children with an I-prefix name }
-      for I:= 0 to Cls.ChildCount - 1 do
-      begin
-        Ch:= Cls.Child(I);
-        if Ch.NodeType = 'typeref' then
-        begin
-          P:= LeadIdent(NodeStr(Ch));
-          if IsIntfName(P) then AddImpl(LowerCase(P), Low);
-        end;
-      end;
+      Own:= TList<string>.Create;
       Holds:= TList<string>.Create;
       try
-        CollectFields(Cls, Holds);
+        { implemented interfaces = direct typeref children with an I-prefix name }
+        for I:= 0 to Cls.ChildCount - 1 do
+        begin
+          Ch:= Cls.Child(I);
+          if Ch.NodeType = 'typeref' then
+          begin
+            P:= LeadIdent(NodeStr(Ch));
+            if IsIntfName(P) then
+            begin
+              AddImpl(LowerCase(P), Low);
+              Own.Add(LowerCase(P));
+            end;
+          end;
+        end;
+        CollectFields(Cls, Holds, Own);
         N2.Disp := Disp;
         N2.Path := APath;
         Pt:= NameN.StartPoint;
@@ -5080,6 +5112,7 @@ var
         N2.Holds:= Holds.ToArray;
       finally
         Holds.Free;
+        Own.Free;
       end;
       Nodes.AddOrSetValue(Low, N2);
     end;

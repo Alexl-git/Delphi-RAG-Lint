@@ -608,6 +608,8 @@ uses
   DLT.V240unusedunit24.Certainty in 'areas\v240unusedunit24\DLT.V240unusedunit24.Certainty.pas',
   DLT.Area.V250fpfix254 in 'areas\v250fpfix254\DLT.Area.V250fpfix254.pas',
   DLT.V250fpfix254.ProjectFp in 'areas\v250fpfix254\DLT.V250fpfix254.ProjectFp.pas',
+  DLT.Area.V250ifacecycle25 in 'areas\v250ifacecycle25\DLT.Area.V250ifacecycle25.pas',
+  DLT.V250ifacecycle25.Cycle in 'areas\v250ifacecycle25\DLT.V250ifacecycle25.Cycle.pas',
   DLT.Area.V240unusedshared24 in 'areas\v240unusedshared24\DLT.Area.V240unusedshared24.pas',
   DLT.V240unusedshared24.SharedHost in 'areas\v240unusedshared24\DLT.V240unusedshared24.SharedHost.pas',
   DLT.Area.V230specgen23 in 'areas\v230specgen23\DLT.Area.V230specgen23.pas',
