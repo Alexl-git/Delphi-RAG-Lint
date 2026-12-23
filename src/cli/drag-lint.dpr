@@ -774,6 +774,7 @@ uses
   DRagLint.Refactor.EnumHelper in '..\refactor\DRagLint.Refactor.EnumHelper.pas',
   DRagLint.Refactor.ExtractMethod in '..\refactor\DRagLint.Refactor.ExtractMethod.pas',
   DRagLint.Refactor.ChangeSignature in '..\refactor\DRagLint.Refactor.ChangeSignature.pas',
+  DRagLint.Refactor.ChangeSignature.Family in '..\refactor\DRagLint.Refactor.ChangeSignature.Family.pas',
   DRagLint.CLI.ChangeSignature in 'DRagLint.CLI.ChangeSignature.pas',
   DRagLint.Refactor.Unwith in '..\refactor\DRagLint.Refactor.Unwith.pas',
   DRagLint.CLI.Unwith in 'DRagLint.CLI.Unwith.pas',
