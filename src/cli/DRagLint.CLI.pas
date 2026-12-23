@@ -1306,7 +1306,14 @@ begin
     else if (A = '--category') and (i < ParamCount) then begin Inc(i); Result.RuleCategory:= ParamStr(i); end
     else if (A = '--standard') and (i < ParamCount) then begin Inc(i); Result.RuleStandard:= ParamStr(i); end
     else if A = '--labels' then Result.ShowLabels:= True
-    else if (A = '--disable') and (i < ParamCount) then begin Inc(i); Result.Disable:= ParamStr(i); end
+    else if A = '--disable' then { 2.4 LINTJSON24: as --enable -- a missing / empty value is the empty list }
+    begin
+      if (i < ParamCount) and not ParamStr(i + 1).StartsWith('--') then
+      begin
+        Inc(i);
+        Result.Disable:= ParamStr(i);
+      end;
+    end
     else if (A = '--layers') and (i < ParamCount) then begin Inc(i); Result.LayersPath:= ParamStr(i); end
     else if A = '--json'    then Result.AsJson:= True
     else if A = '--full'    then Result.Full  := True // refresh-findings: force a full build
@@ -1426,7 +1433,17 @@ begin
       Result.ConfigPath     := ParamStr(i);
       Result.WorkspaceConfig:= ParamStr(i);
     end
-    else if (A = '--enable') and (i < ParamCount) then begin Inc(i); Result.Enable:= ParamStr(i); end
+    { 2.4 LINTJSON24: the RTL's ParamStr drops an empty argument, so --enable '' reaches this loop as a bare --enable. A
+      value that is the next flag (or no value at all) is the empty list: --enable stays empty and the flag after it is not
+      consumed (it used to be swallowed as the list, losing --json, or died as "Unknown argument: --enable"). }
+    else if A = '--enable' then
+    begin
+      if (i < ParamCount) and not ParamStr(i + 1).StartsWith('--') then
+      begin
+        Inc(i);
+        Result.Enable:= ParamStr(i);
+      end;
+    end
     else if (A = '--profile') and (i < ParamCount) then begin Inc(i); Result.Profile:= ParamStr(i); end
     else if (A = '--taint-profile') and (i < ParamCount) then begin Inc(i); Result.TaintProfile:= ParamStr(i); end  // dl:ok string-equality-comparison@fc0e, multiple-statements-per-line@fc0e -- REVIEWED 2026-12-23 FPFIX24-5B: one flag of the ParseArgs chain, written as every sibling flag is; flag names are case-sensitive on purpose
     else if (A = '--target-compiler') and (i < ParamCount) then
