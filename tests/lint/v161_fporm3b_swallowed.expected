@@ -5,6 +5,7 @@
 # firing, see try-except-swallowed.pas FieldCapture), the text kept in a LOCAL
 # nothing reads (58), a call that does not receive the exception (67), and an
 # unrelated value written to a field (76) still fire.
+# 2.4 INTFP24: the try bodies of 47 / 76 no longer write FDescription, so the handlers are not a same-target fallback (FPFIX24-1 P1).
 try-except-swallowed 47
 try-except-swallowed 58
 try-except-swallowed 67

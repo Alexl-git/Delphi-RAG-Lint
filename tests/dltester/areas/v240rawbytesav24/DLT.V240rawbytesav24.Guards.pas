@@ -57,6 +57,7 @@ uses
   DRagLint.Core.Model,
   DRagLint.V151.TXT.Support,
   DLT.Paths,
+  DLT.Temp,
   DLT.Engine;
 
 const
@@ -74,7 +75,7 @@ end;
 
 procedure TDLTV240rawbytesav24GuardsTest.Setup;
 begin
-  FTemp:= TPath.Combine(TPath.GetTempPath, 'dlt-v240rawbytesav24-' + TGUID.NewGuid.ToString);
+  FTemp:= TDLTemp.NewTestDir('V240rawbytesav24Guards', 'setup');
   TDirectory.CreateDirectory(FTemp);
   for var F: string in TDirectory.GetFiles(TDLPaths.Repo(FIXTURE_DIR), '*.pas') do
   begin

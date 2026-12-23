@@ -3278,7 +3278,7 @@ var
   Prefix: string;
   Loops : string;  // '|i|j': variables of the for loops enclosing the node being scanned
 
-  function Scan(const N: TTSNode): Boolean;
+  function Scan(const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@296c -- REVIEWED 2026-12-23 INTFP24: recursive scan, each Exit is a found / not-found guard of one node kind
   var
     I: Integer;
     L: TTSNode;
@@ -3291,6 +3291,17 @@ var
       ReadIsLoopFilledElement decides that: it does not count here. A counter-indexed write in a loop does. }
     if N.NodeType = 'for' then
     begin
+      { INTFP24 (t4as1 soundness control): a loop bounded by High / Length of ANOTHER array may be an empty
+        range (`for I := Low(ADyn) to High(ADyn) do Sums[0] := ..`), so nothing in it counts as a write --
+        the same principle ReadIsLoopFilledElement applies. }
+      for I := 0 to N.NamedChildCount - 1 do
+      begin
+        L := N.NamedChild(I);
+        if (L = N.ChildByField('start')) or (L = N.ChildByField('body')) then Continue;
+        Idx := TRegEx.Replace(LowerCase(NodeStr(L, ASrc)), '\s+', '');
+        if TRegEx.IsMatch(Idx, '(high|length)\(\w') and
+          not TRegEx.IsMatch(Idx, '(high|length)\(' + TRegEx.Escape(LowerCase(AName)) + '\)') then Exit;
+      end;
       Saved := Loops;
       Loops := Loops + '|' + LowerCase(Trim(TRegEx.Replace(NodeStr(N.ChildByField('start'), ASrc), ':=.*$', '', [roSingleLine])));
       try

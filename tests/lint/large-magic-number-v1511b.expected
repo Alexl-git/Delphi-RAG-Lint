@@ -5,4 +5,5 @@
 !large-magic-number 15
 !large-magic-number 16
 !large-magic-number 17
+# 2.4: the control is 37211, not 86400 (seconds per day is a named time unit since FPFIX24-3 / FPFIX24-8).
 large-magic-number 18

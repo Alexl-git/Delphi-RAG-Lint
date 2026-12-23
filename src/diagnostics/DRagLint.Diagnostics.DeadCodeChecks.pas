@@ -1143,13 +1143,13 @@ var
       if Disj.Count = 0 then Exit;
       for D in Disj do
       begin
-        Hit:= AAtoms.IndexOf(NormaliseText(NodeStr(D))) >= 0;
+        Hit:= AAtoms.IndexOf(CondKey(NormaliseText(NodeStr(D)))) >= 0;  { INTFP24: the atoms are CondKey keys (FPFIX24-3 D3), so is the probe }
         if not Hit then
         begin
           Conj.Clear;
           SplitBool(D, 'kAnd', Conj);
           for C in Conj do
-            if AAtoms.IndexOf(NormaliseText(NodeStr(C))) >= 0 then
+            if AAtoms.IndexOf(CondKey(NormaliseText(NodeStr(C)))) >= 0 then
             begin
               Hit:= True;
               Break;

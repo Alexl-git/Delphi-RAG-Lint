@@ -93,8 +93,13 @@ begin
   DoWork;
 end;
 
-procedure UseDatasets(Port: TLibPort; Qry: TLibQuery);
+procedure UseDatasets;
+var
+  Port: TLibPort; { 2.4 FPFIX24-1: dataset-open-without-close reports a routine-LOCAL cursor only, so both are locals }
+  Qry: TLibQuery;
 begin
+  Port:= TLibPort.Create;
+  Qry:= TLibQuery.Create(nil);
   Port.Open; // LIB-SILENT-DS
   Qry.Open; // BOTH-DS
 end;

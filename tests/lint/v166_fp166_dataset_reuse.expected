@@ -3,7 +3,8 @@
 # A1 TP controls: 41 (member, no close anywhere) and 53 (local, pre-close dies with the routine) fire.
 # A2 (FP, 60, 69, 75): an in-memory dataset (TFDMemTable) has no server cursor -- clean.
 !dataset-open-without-close 30
-dataset-open-without-close 41
+# 2.4 FPFIX24-1 P2: the rule reports a routine-LOCAL cursor only; a member query (41) is owned by the form / data module and is now silent.
+!dataset-open-without-close 41
 dataset-open-without-close 53
 !dataset-open-without-close 60
 !dataset-open-without-close 69
