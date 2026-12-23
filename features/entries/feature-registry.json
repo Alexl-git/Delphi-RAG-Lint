@@ -7,6 +7,11 @@
   "since": "1.22.0-alpha",
   "summary": "The machine-checked master list of every feature, and the generator of the index pages",
   "intro": "Read this when you add or change a drag-lint feature: register it with featuregen add, regenerate the pages with featuregen build --all, and let the registry guard name what is still missing. Needs a repository clone and a built featuregen.exe.",
+  "help": {
+    "what": "The registry is the folder features\\entries (one JSON file per feature) plus the tool featuregen.exe that checks it and generates every index page from it: the wiki Features pages, the README and AI-USAGE blocks, the manifest and the website help. tools\\publish-release.ps1 runs its gate before a release is published.",
+    "when": "Read it when you add or change a drag-lint feature and need to know what to register, or when the registry guard names a missing page or entry. It needs a repository clone and a built featuregen.exe.",
+    "example": "```text\n.\\src\\tools\\featuregen\\featuregen.exe add --id my-feature --title \"My feature\" --group search-navigation --owner ENGINE --summary \"...\" --intro \"...\" --wiki-page my-feature --help-what \"...\" --help-when \"...\" --help-example \"...\"\n.\\src\\tools\\featuregen\\featuregen.exe build --all\n```\n\nThe second line regenerates every page; `featuregen check --level full` then names anything still missing."
+  },
   "wikiPage": "Feature-Registry",
   "surfaces": [
     {

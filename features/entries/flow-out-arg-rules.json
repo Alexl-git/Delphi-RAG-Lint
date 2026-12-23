@@ -7,6 +7,12 @@
   "since": "1.46.0-alpha",
   "summary": "Two OFF out-argument rules; since 1.52 a local passed by value to a method before assignment reports under the default used-before-assignment",
   "intro": "Read this to see what write-only-local, overwrite-before-read and used-before-assignment cannot see, the two OFF rules that report the out shapes, and the by-value arm folded into used-before-assignment in 1.52.",
+  "help": {
+    "what": "`drag-lint lint-all` has two OFF-by-default rules that know a parameter's mode, dead-store-before-out-arg and local-only-out-arg. They report out-argument shapes that write-only-local, overwrite-before-read and used-before-assignment cannot see. Since 1.52 a local passed by value to a method before it is assigned is reported by the default used-before-assignment.",
+    "when": "Use it when data-flow findings miss a local that is only ever filled through an out or var parameter, or when you want to see what the default rules cannot judge.",
+    "example": "```text\ndrag-lint lint tests\\lint\\flow-out-args.pas --rule dead-store-before-out-arg,local-only-out-arg\ntests\\lint\\flow-out-args.pas  [info] local-only-out-arg: Local \"dummy\" only receives out arguments; nothing reads it.\ntests\\lint\\flow-out-args.pas  [warning] dead-store-before-out-arg: Assignment to \"value\" is overwritten by an out argument befo...\n2 finding(s)\n```\n\nRun on the rule fixture shipped in the repo (message cut). Both rules are OFF by default; naming them in --rule opts them in for the run.",
+    "flags": "--rule `<id>`[,`<id>`...] names the rules to run, and naming an OFF rule opts it in; --disable `<id>` turns it off; --db names the project index (or --project `<x.dproj>` resolves it); --json gives machine-readable findings and --output `<file>` writes the report; --changed-since `<rev>` reports only changed code; --quiet prints findings without progress."
+  },
   "wikiPage": "flow-out-arg-rules",
   "surfaces": [
     {

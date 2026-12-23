@@ -7,6 +7,12 @@
   "since": "1.66.0-alpha",
   "summary": "Seventeen rules new in 1.66: eight research rules (OFF), the R4 rule reserve (DI, labels, RSA keys, IVs, cookies) and variant-record-punning (OFF)",
   "intro": "Read this when a 1.66 lint run shows a rule id you have not seen, or to switch on one of the OFF research rules: each rule with its category, severity, default, CWE and what it reports.",
+  "help": {
+    "what": "`drag-lint rules --json` lists the rules new in 1.66 (seventeen of them): eight research rules that are OFF (hardcoded-crypto-key, regex-redos-literal, double-checked-locking, stream-position-not-reset, task-captures-modified-local, oncalcfields-sets-datafield, onchange-assigns-own-control and raise-in-except-without-inner, ON since 1.67), the rule reserve (dependency injection, labels, RSA key size, initialisation vectors, cookies) and variant-record-punning (OFF).",
+    "when": "Read it when a 1.66 lint run shows a rule id you have not seen, or to switch on one of the OFF research rules.",
+    "example": "```text\ndrag-lint lint FxRx.pas --rule regex-redos-literal\nFxRx.pas  [warning] regex-redos-literal: The regular expression (a+)+$ repeats a repeated group (or a group ...\n1 finding(s)\n```\n\nRun on a 9-line scratch unit holding TRegEx.IsMatch(S, '(a+)+$') (message cut). The rule is OFF by default; naming it in --rule opts it in for the run.",
+    "flags": "--rule `<id>` runs only that rule (naming an OFF-by-default rule opts it in; --rule help lists the ids) and --disable id1,id2 turns rules off; --rules-dir `<dir>` reads another rules folder; --library-db `<lib.sqlite>` gives the platform library; --profile `<name>` and --target-compiler `<ver|auto>` pick a profile and a Delphi version; --json and --labels shape the output; --no-preprocess skips conditional compilation."
+  },
   "wikiPage": "lint-rules-166",
   "surfaces": [
     {

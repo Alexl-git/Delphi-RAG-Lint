@@ -7,6 +7,11 @@
   "since": "1.4.0-alpha",
   "summary": "Indexes, the manifest, reindexing, and what to do when something looks wrong",
   "intro": "Read this when drag-lint gives a wrong answer, because that is almost always a stale or mis-scoped index. It explains where indexes live, how to keep them fresh and how to recognise a bad one.",
+  "help": {
+    "what": "The Maintenance page explains where drag-lint indexes live (`_D-RAG\\<project>.sqlite` beside each project, the platform libraries under C:\\Projects\\.drag-lint), how to keep them fresh with `drag-lint index --project <x.dproj> --db <db>`, and how to recognise a stale, mis-scoped or once-widened index. The page is docs\\wiki\\Maintenance.md.",
+    "when": "Read it when drag-lint gives a wrong or short answer, because that is almost always a stale or mis-scoped index: a symbol you just wrote is missing, a caller count is too low, or a unit is not in the project.",
+    "example": "```text\ndrag-lint resolve-dbs --project src\\cli\\drag-lint.dproj\n...\\src\\cli\\_D-RAG\\drag-lint.sqlite\nrepo: none\n```\n\nRun on 2.3.0, path shortened: names the index that belongs to the project. `drag-lint index --project <X.dproj> --db <that file>` then brings it up to date incrementally (not run). If the summary line shows files greater than walked, add --rebuild."
+  },
   "wikiPage": "Maintenance",
   "surfaces": [
     {

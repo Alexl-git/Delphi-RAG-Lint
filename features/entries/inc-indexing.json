@@ -7,6 +7,12 @@
   "since": "1.37.0-alpha",
   "summary": "Include files are indexed under the active build, value defines and IF expressions are evaluated, and an undecidable IF is reported as a pp-unresolved-if hint",
   "intro": "Read this when units pull code from .inc files or choose branches with IF directives. The indexer follows includes, evaluates value defines, Declared() and true constants, and says so when it cannot decide a branch.",
+  "help": {
+    "what": "`drag-lint index <path>` follows {$I file.inc} includes under the active build, evaluates value defines, Declared() and true constants in {$IF} expressions, and reports an {$IF} it cannot decide as a pp-unresolved-if hint instead of guessing a branch.",
+    "when": "Use it when units pull code from .inc files or pick branches with {$IF}, and symbols seem to be missing or doubled in the index.",
+    "example": "```text\ndrag-lint index src\\core --db _D-RAG\\core.sqlite --target-compiler 37\nPreprocess: ON  (per-config directive resolution; platform=Win32)\nNew database (resolver r=2.3.0;schema=30).\n  ...\\src\\core\\DRagLint.Core.CliError.pas -> 19 symbols, 47 refs, 0 errors\n```\n\nRun on the repo folder src\\core (2.3.0), lines cut: indexes the code under the Delphi 13 defines. `drag-lint lint-all --rule pp-unresolved-if` then lists each undecidable {$IF} (that second command was not run).",
+    "flags": "--db names the index; --target-compiler `<ver|auto>` sets the Delphi version the preprocessor describes; --library-db `<lib.sqlite>` gives the platform library used to decide Declared(); --wait-library `<min>`, --require-library and --stall-exit-min `<min>` control what happens when the library is busy or missing; --watch [--interval N] re-indexes on change; --max-file-kb and --no-use-ignore bound the walk."
+  },
   "wikiPage": "inc-indexing",
   "surfaces": [
     {

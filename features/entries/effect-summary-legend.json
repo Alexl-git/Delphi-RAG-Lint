@@ -7,6 +7,11 @@
   "since": "1.16.0-alpha",
   "summary": "The purity analysis writes a short token string for every routine it judges -- symbolfacts.effectsummary in the index",
   "intro": "Read this when hover or ask effects shows a short effect string and you need to decode it. Tokens include g (touches global or external state, including SQL), h (frees heap it did not allocate), s (writes its own instance fields), p`<k`> (writes through parameter k, counted from 0) and ? (not proven: something could not be bound, which is not an effect).",
+  "help": {
+    "what": "The menu item drag-lint > Help > Effect Summary Legend opens a short table that decodes the effect string the purity analysis stores for every routine (symbolfacts.effectsummary in the index): g for global or external state including SQL, h for heap it did not allocate, s for its own instance fields, p`<k>` for a write through parameter k counted from 0, and ? for not proven.",
+    "when": "Open it when hover or `drag-lint ask effects` shows a string like `gs p1` and you do not know what it says about the routine, or when a purity-based lint finding names a token you need to read.",
+    "example": "In the IDE choose drag-lint > Help > Effect Summary Legend. Then hover a routine in the editor: an effect string `s p0` reads as 'writes its own fields and writes through the first parameter', and `?` on the end means one call inside could not be bound, which is not an effect."
+  },
   "wikiPage": "Effect-Summary-Legend",
   "surfaces": [
     {

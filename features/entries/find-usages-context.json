@@ -7,6 +7,12 @@
   "since": "0.33.0-alpha",
   "summary": "Lists references to the symbol represented by a Structure-tree node",
   "intro": "Read this when you are browsing the Structure form and want the usages of a symbol without first opening it in the editor. Right-click the tree node and choose Find Usages; it uses the usages verb behind the scenes.",
+  "help": {
+    "what": "Right-clicking a node in the drag-lint Structure tree and choosing Find Usages lists every reference to the symbol that node stands for, without opening it in the editor first. Behind the menu it runs `drag-lint usages --name <X>` against the project index.",
+    "when": "Use it while you browse the Structure form and want to know who uses a type, field or routine before you touch it.",
+    "example": "```text\ndrag-lint usages --name ApplyEditsGated --db _D-RAG\\drag-lint.sqlite --depth 1\nusages of \"ApplyEditsGated\" (width=narrow)\n  declarations: 1\n  reads: 0  writes: 0  calls: 5  types: 0  attributes: 0  events: 0  raises: 0  handles: 0\n```\n\nOpen the Structure form, right-click a node and choose Find Usages: the result list shows each reference with unit and line (IDE part not run here). The shell command was run on the DL source (2.3.0) and printed this 4-line summary by kind.",
+    "flags": "--name `<X>` picks the symbol; --width narrow|wide|very-wide sets the row width; --depth N follows references that many levels; --db names the index; --json (or --format json) prints JSON."
+  },
   "wikiPage": "Find-Usages-context",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "0.6.0-alpha",
   "summary": "Uses export enums with --format delphi-const to dump indexed enum types as Delphi const declarations",
   "intro": "Read this when you need the enum types of a project as Delphi const declarations, for interop or code generation. Run drag-lint export enums --format delphi-const against the project index, or use drag-lint > Generate & Export in the IDE.",
+  "help": {
+    "what": "`drag-lint export enums --format delphi-const --db <index>` dumps every indexed enum type as Delphi const declarations. The IDE command drag-lint > Generate & Export > Export Enums (Delphi const)... does the same for the open project.",
+    "when": "Use it when another program, a generator or a test needs the enum names and ordinals as source text instead of reading the index, for example to keep a copy of a code table in a unit.",
+    "example": "```text\ndrag-lint export enums --db _D-RAG\\drag-lint.sqlite --format delphi-const --output Consts.pas\nWrote 2013 enum value row(s) (0 enums) to Consts.pas\n  DRagLint_Ai_Credentials_TAiSecretSource_Names: array[TAiSecretSource] of string = ('assNone', 'assStore', 'assEnv');\n```\n\nRun on the DL source (2.3.0). The file holds one `<Unit>_<Type>_Names: array[T] of string` constant per enum, listing the value names in order (the second output line is one such line from the file).",
+    "flags": "--db names the project index; --format chooses firebird-sql, csv, json or delphi-const (this entry is delphi-const); --output `<file>` writes to a file instead of standard output."
+  },
   "wikiPage": "Export-Enums-Delphi-const",
   "surfaces": [
     {

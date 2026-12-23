@@ -7,6 +7,11 @@
   "since": "2.1.0",
   "summary": "MCP tool: the god nodes (routines or units with far more links than the rest) of the project",
   "intro": "Ask an MCP client for god_nodes to see the routines, or with level unit the units, that most of the project depends on or that depend on most of it, most connected first, with fan-in, fan-out and role. The rows are those of report --json; the answer is capped at 200 rows and states how many were omitted.",
+  "help": {
+    "what": "The MCP tool god_nodes, served by `drag-lint serve --db <index>`, returns the routines (with level unit, the units) whose degree is far above the rest (mean plus three standard deviations), most connected first, each with fan-in, fan-out and role. The rows are those of `drag-lint report --json`; at most 200 come back and the omitted count is stated.",
+    "when": "Use it from an AI client when it should find the code most of the project depends on, or that depends on most of it, before a refactor or a review.",
+    "example": "```text\ngod_nodes {\"level\": \"unit\", \"limit\": 3}\n{\"schema\":\"god-nodes/1\",\"level\":\"unit\",\"threshold\":52,...,\"omitted\":10,\"rows\":[{\"name\":\"DRagLint.CLI\",...,\"fan_in\":0,\"fan_out\":241,\"degree\":241,\"role\":\"orchestrator\"},{\"name\":\"DRagLint.Core.Interfaces\",...,\"fan_in\":198,\"fan_out\":0,\"role\":\"widely-used\"},{\"name\":\"DRagLint.Diagnostics.ParseCache\",...,\"fan_in\":123,\"fan_out\":4,\"role\":\"hub\"}]}\n```\n\nRun on the DL index (2.3.0), cut: the most connected units with fan-in, fan-out and role, and the number omitted by the limit."
+  },
   "wikiPage": "MCP-God-Nodes",
   "surfaces": [
     {

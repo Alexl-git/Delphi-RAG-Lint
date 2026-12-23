@@ -7,6 +7,12 @@
   "since": "1.42.0-alpha",
   "summary": "Lint rule, OFF by default: a name spelled in a different case from its declaration",
   "intro": "Read this to see what identifier-case-mismatch covers: locals and parameters from the syntax tree, bound refs from an index, reported once per spelling.",
+  "help": {
+    "what": "`drag-lint lint-all` reports identifier-case-mismatch, an OFF-by-default rule, when a name is spelled in a different case from its declaration. Locals and parameters are judged from the syntax tree, bound references from the index, and each spelling is reported once.",
+    "when": "Use it when you want one consistent spelling of identifiers (a house rule, or a clean-up before a refactor) and want the places where `OrderId` is written `orderid` or `ORDERID`.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\drag-lint.sqlite --rule identifier-case-mismatch\n...\\src\\charts\\DRagLint.Charts.Q.Architecture.pas  [info] identifier-case-mismatch: PA is declared as pA -- use the declared spelling.\n```\n\nRun on the DL source (2.3.0), path shortened. The rule is on by default (info), so --rule only narrows the run to it. Each finding names the spelling used and the declared spelling.",
+    "flags": "--rule `<id>` limits the run to this rule (naming an OFF-by-default rule opts it in) and --disable `<id>` turns one off; --db names the project index (or --project `<x.dproj>` resolves it); --json gives machine-readable findings and --output `<file>` writes the report; --changed-since `<rev>` reports only changed code; --quiet prints findings without progress."
+  },
   "wikiPage": "identifier-case-mismatch",
   "surfaces": [
     {

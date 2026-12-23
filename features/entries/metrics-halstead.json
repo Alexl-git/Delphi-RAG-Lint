@@ -7,6 +7,12 @@
   "since": "1.63.0-alpha",
   "summary": "metrics --halstead (opt-in, G-53): Halstead volume, difficulty, effort and a 0..100 maintainability index per routine; without it the 1.62 output",
   "intro": "Read this to see when to pass --halstead, what it costs, how the Halstead numbers and the maintainability index in metrics are counted, how they roll up from routine to unit, folder and total, and when a routine stays unmeasured.",
+  "help": {
+    "what": "`drag-lint metrics --db <db> --halstead` adds, per routine, the Halstead volume, difficulty and effort and a 0 to 100 maintainability index to the metrics rows, rolled up from routine to unit, folder and total. Without the flag the output is the 1.62 output unchanged. A routine that cannot be measured stays unmeasured and is said so.",
+    "when": "Use it when size and complexity alone do not tell you where code is hard to maintain and you want a single comparable number, at the cost of a slower run.",
+    "example": "```text\ndrag-lint metrics --db _D-RAG\\drag-lint.sqlite --level routine --top 5 --halstead\nroutines: 23800, the 5 with the highest cyclomatic value (--top 0 lists all)\n     cyclo    max   rtns body_loc   lines comments params fan_in fan_out    mi  name\n       805    805      1     1216    1217      354      0      1       9   0.0  DRagLint.CLI.ParseArgs  ...\\src\\cli\\DRagLint.CLI.pas\n```\n\nRun on the DL source (2.3.0), lines cut. The routines are ordered by cyclomatic value; --halstead adds the maintainability-index column (mi) and the Halstead totals above the table.",
+    "flags": "--halstead switches the counts on (opt-in); --level routine,class,unit,folder|all picks the rows; --in `<path prefix>` and --top `<n>` narrow them; --save and --trend keep and show a history; --duplication adds repeated-code figures; --json prints JSON."
+  },
   "wikiPage": "smell-rules-g60-and-halstead",
   "surfaces": [
     {

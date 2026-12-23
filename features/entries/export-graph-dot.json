@@ -7,6 +7,12 @@
   "since": "0.6.0-alpha",
   "summary": "Exports the graph as DOT, Mermaid, JSON, HTML (or interactive), graphify, GraphML, Cypher for Neo4j / FalkorDB, or an Obsidian vault",
   "intro": "Read this when you want a picture of the indexed call/reference graph in Graphviz or Mermaid. drag-lint graph writes DOT (or Mermaid) for the whole index or rooted at a name substring; also on the IDE Generate & Export menu, where Interactive Graph... shows the clickable page in the drag-lint Chart window (the default browser without it).",
+  "help": {
+    "what": "`drag-lint graph --db <index>` writes the indexed call and reference graph as DOT (the default), Mermaid, JSON, HTML, GraphML, graphify, Cypher or an Obsidian vault. The IDE commands drag-lint > Generate & Export > Export Graph (DOT)... and Interactive Graph... do the same; the interactive page opens in the drag-lint Chart window.",
+    "when": "Use it when you want a picture of who calls what, either for the whole index or rooted at a name, in Graphviz, Mermaid or a clickable page.",
+    "example": "```text\ndrag-lint graph --db _D-RAG\\drag-lint.sqlite --format dot --name DRagLint.Core.ControlChannel --output cc.dot\nWrote cc.dot\ndigraph DragLintDeps {\n  \"DRagLint.Core.ControlChannel\" [label=\"DRagLint.Core.ControlChannel\", tooltip=\"DRagLint.Core.ControlChannel\", fillcolor=\"#eeeeff\"];\n```\n\nRun on the DL source (2.3.0), first lines of the 384 KB file: a DOT graph of the units around the root whose name contains the --name text (a unit name, not a routine or class name: --name TControlChannel produced a graph with no nodes). Render it with Graphviz `dot -Tsvg cc.dot`.",
+    "flags": "--format picks dot, mermaid, json, html, graphml, graphify, cypher or obsidian; --name `<root-substr>` roots the graph; --level unit|symbol sets the node size; --interactive writes the clickable page; --node-limit N and --symbol-budget `<KB>` bound its size; --communities groups by community; --output `<file>` or --render `<folder>` pick where it goes."
+  },
   "wikiPage": "Export-Graph-DOT",
   "surfaces": [
     {

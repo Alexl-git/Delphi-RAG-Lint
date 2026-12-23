@@ -7,6 +7,11 @@
   "since": "1.33.0-alpha",
   "summary": "Type part of a feature name on the DL page, pick a match (with its menu path) and open that feature's help page at the configured help root",
   "intro": "Read this to find help for a feature from inside the IDE and to point the plugin at an offline copy of the help.",
+  "help": {
+    "what": "The drag-lint tool window (View > Tool Windows > drag-lint) has a help line: type part of a feature name, pick a match (shown with its menu path) and the feature's help page opens at the configured help root. drag-lint > Help > Help on a feature... and drag-lint > Help > All features (web) open the same pages.",
+    "when": "Use it when you know what you want to do but not which menu item does it, or when the IDE machine has no internet and you point the plugin at an offline copy of the help.",
+    "example": "Open View > Tool Windows > drag-lint, type `outl` in the help line and pick 'outline - drag-lint > Show Structure'; the help page for the feature opens. Set the help root in the plugin options to use an offline copy."
+  },
   "wikiPage": "ide-help-line",
   "surfaces": [
     {

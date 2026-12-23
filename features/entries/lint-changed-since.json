@@ -7,6 +7,12 @@
   "since": "1.56.0-alpha",
   "summary": "`lint-all --changed-since <rev>` keeps findings (review markers too) on lines changed since a git or hg revision; unknown revision or no working copy: exit 2",
   "intro": "Read this when a lint gate should judge only new work. The whole project is linted, then the report, the exit code and the baseline see only findings on lines that changed since the revision you name, in a git or a Mercurial working copy. The engine refuses with the reason instead of guessing.",
+  "help": {
+    "what": "`drag-lint lint-all --db <db> --changed-since <rev>` lints the whole project, then keeps only the findings (and review markers) on lines changed since a git or Mercurial revision; the report, the exit code and the baseline see only those. An unknown revision or no working copy exits 2 and answers nothing.",
+    "when": "Use it when a lint gate should judge only new work, not the legacy findings in code you did not touch.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\drag-lint.sqlite --rule effect-free-in-loop-invariant --changed-since HEAD\nlint-all: --changed-since HEAD (git 1b1b81e96afc, working copy ...) -- 0 of 4 finding(s) are on lines changed since it, in 314 ...\nlint-all: 0 finding(s) -- 0 error(s), 0 warning(s), 0 info, 0 hint -- 905 file(s) scanned\n```\n\nRun inside the DL git working copy (2.3.0, lines cut): the 4 findings exist, but none sits on a line changed since HEAD, so 0 are reported. Run from a folder under no .git or .hg and it stops with an error saying so.",
+    "flags": "--changed-since `<rev>` is the one flag of this entry: a git or hg revision."
+  },
   "wikiPage": "lint-changed-since",
   "surfaces": [
     {

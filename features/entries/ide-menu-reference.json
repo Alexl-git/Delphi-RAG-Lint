@@ -7,6 +7,11 @@
   "since": "1.4.0-alpha",
   "summary": "What every item in the drag-lint menu does",
   "intro": "Read this when you wonder what an item in the drag-lint menu of RAD Studio does. It lists every item, which ones need a current index, and where to look (the plugin log, the About box) when an item does nothing.",
+  "help": {
+    "what": "drag-lint > Help > IDE Menu Reference opens the page that lists every item of the drag-lint menu in RAD Studio, what it does, which items need a current index, and where to look (the plugin log, the About box) when an item does nothing.",
+    "when": "Use it when you wonder what a menu item does, or an item seems dead and you need the likely cause.",
+    "example": "Choose drag-lint > Help > IDE Menu Reference, find 'Find Dead Code...' and read which verb it runs and that it needs a current index; if it did nothing, open the plugin log it names."
+  },
   "wikiPage": "IDE-Menu-Reference",
   "surfaces": [
     {

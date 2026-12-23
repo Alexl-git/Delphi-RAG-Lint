@@ -7,6 +7,12 @@
   "since": "0.1.0-alpha",
   "summary": "Runs YADF formatting across a project's files, with indexing involved as part of the same action",
   "intro": "Read this when you want a whole project brought to house style in one action instead of file by file. Choose drag-lint > Format Whole Project with YADF...; save your units first, confirm, and every project unit is rewritten in place by YADF and the index refreshed. drag-lint itself has no format verb.",
+  "help": {
+    "what": "The IDE command drag-lint > Format Whole Project with YADF... rewrites every unit of the project in place with the YADF formatter, then refreshes the index (`drag-lint index`). Each file is formatted by `drag-lint format <file>`, which refuses a YADF older than 1.0.6.6 and restores the file if formatting changed what the unit declares.",
+    "when": "Use it when you want the whole project in house style in one action instead of file by file, for example when you adopt a formatter. Save your units first and commit before you confirm.",
+    "example": "Save all units, choose drag-lint > Format Whole Project with YADF..., confirm. Afterwards the diff shows layout changes only. To try one file first: `drag-lint format src\\Orders.pas --diff`.",
+    "flags": "`format` takes --yadf-path `<path>` to name the YADF exe, --dry-run to check without writing and --diff to print the diff of a formatted copy; the index step takes --db `<file.sqlite>` and --watch, --library-db and the other index flags."
+  },
   "wikiPage": "Format-Whole-Project-with-YADF",
   "surfaces": [
     {

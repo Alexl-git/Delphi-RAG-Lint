@@ -7,6 +7,11 @@
   "since": "0.43.0-alpha",
   "summary": "Jumps the editor caret to the declaration of the symbol represented by a Structure-tree node",
   "intro": "Read this when you are in the Structure form and want the editor to jump to where a node's symbol is declared. Right-click the node and choose Go to Declaration; it is an editor jump with no command line equivalent.",
+  "help": {
+    "what": "Right-clicking a node in the drag-lint Structure tree and choosing Go to Declaration moves the editor caret to the line where that node's symbol is declared, opening the unit if needed. It is an editor jump: there is no command-line equivalent.",
+    "when": "Use it while browsing the Structure form when you see a type, field or routine and want to read its declaration.",
+    "example": "In the Structure form right-click the node `TOrder.Post` and choose Go to Declaration: the editor opens Orders.pas with the caret on the declaration of Post."
+  },
   "wikiPage": "Go-to-Declaration",
   "surfaces": [
     {

@@ -7,6 +7,11 @@
   "since": "0.33.0-alpha",
   "summary": "Lists every reference to the symbol under the editor caret, in one of four scopes: this bound symbol (default), project, group or everywhere",
   "intro": "Read this before changing or removing a symbol, to see every place it is used. With the caret on the symbol choose drag-lint > Find Usages... (Ctrl+Alt+F): by default it lists the usages of exactly that object in this project. drag-lint > Find Usages > This symbol / Project / Group / Everywhere (also on the editor right-click drag-lint submenu) and the scope box on the results panel widen it to every object of the name in the project, the project group or every index; the same list comes from the command line as `drag-lint usages --scope <scope>`.",
+  "help": {
+    "what": "With the caret on a symbol, drag-lint > Find Usages... (Ctrl+Alt+F) lists every reference to exactly that object, by default within this project. The submenu drag-lint > Find Usages > This symbol / Project / Group / Everywhere widens or narrows the scope; the editor and Structure context menus carry the same commands, and the MCP tool find_usages answers the same question for an agent.",
+    "when": "Use it before you rename, change or delete a symbol, to see each place it is used rather than every identifier with the same spelling.",
+    "example": "Put the caret on `Post` in `Order.Post;` and press Ctrl+Alt+F: the list shows only references to that very method, not another `Post`. Choose drag-lint > Find Usages > Group to search every project of the open group."
+  },
   "wikiPage": "Find-Usages",
   "surfaces": [
     {

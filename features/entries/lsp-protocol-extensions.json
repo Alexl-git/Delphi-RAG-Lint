@@ -7,6 +7,11 @@
   "since": "1.33.0-alpha",
   "summary": "Outline, rename, lenses, tokens, inlay hints, call and type hierarchy, type definition, highlights, folding and inactive {$IFDEF} regions, all from the index",
   "intro": "Read this when you want more than hover and definition from drag-lint lsp: outline, rename, caller-count lenses, tokens, parameter hints, call and type hierarchy, type definition and highlights, answered from the index (folding needs only a parse). Code in an inactive {$IFDEF} branch gets no tokens or hints and is never renamed. draglint/inactiveRegions returns the lines the index left out of the parse so an editor can grey them; for an include file, the branches its host units evaluated (params.host picks one host).",
+  "help": {
+    "what": "`drag-lint lsp` answers more than hover and definition, all from the index: textDocument/documentSymbol (outline), rename, codeLens (caller counts), semanticTokens, inlayHint (parameter hints), prepareCallHierarchy with incomingCalls and outgoingCalls, prepareTypeHierarchy with supertypes and subtypes, typeDefinition, documentHighlight, foldingRange (a parse only), implementation, declaration and the draglint/inactiveRegions notification for inactive {$IFDEF} code.",
+    "when": "Use it when an editor with an LSP client should offer outline, rename, hierarchies and lenses for Pascal from the drag-lint index.",
+    "example": "```text\ndrag-lint lsp --db _D-RAG\\dclDragLintWizard.sqlite\n...\"callHierarchyProvider\":true,\"typeHierarchyProvider\":true,...,\"executeCommandProvider\":{\"commands\":[\"draglint.showCallers\",\"draglint.exceptionFacts\",\"draglint.setContext\"]}...\n```\n\nThe initialize reply (2.3.0, cut) advertises callHierarchyProvider, typeHierarchyProvider and the commands draglint.showCallers, draglint.exceptionFacts and draglint.setContext, so a client can send `textDocument/prepareCallHierarchy` and then `callHierarchy/incomingCalls`. Those two requests were not sent here."
+  },
   "wikiPage": "lsp-proxy-merge",
   "surfaces": [
     {

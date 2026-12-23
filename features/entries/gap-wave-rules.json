@@ -7,6 +7,12 @@
   "since": "1.37.0-alpha",
   "summary": "About 50 new lint rules (bug patterns, dead code, data flow, platform, structure) added in the 1.37.0 gap wave",
   "intro": "Read this to see what the 1.37.0 lint rule additions check. Each rule is listed by drag-lint rules with its category and default, and most have an autofix.",
+  "help": {
+    "what": "`drag-lint rules` lists every lint rule with its category, default and autofix flag; about 50 of them (bug patterns, dead code, data flow, platform, structure) arrived in the 1.37.0 gap wave. `drag-lint rules --rule <id>` shows one rule, and `drag-lint explain <rule-id>` says what it means.",
+    "when": "Use it when a finding names a rule you do not know from the 1.37.0 additions and you want its category, whether it is on by default and whether `--fix` repairs it.",
+    "example": "```text\ndrag-lint rules --category dead-code --json\n{\"rules\":[{\"id\":\"boolean-comparison-true\",\"category\":\"dead-code\",\"title\":\"Redundant comparison with boolean literal (use the expression directly)\",\"default_severity\":\"info\",...\n```\n\nRun on 2.3.0 (output cut): the rules of that category as JSON. Each rule object also carries compat_since, default_enabled and fixable; read compat_since in `drag-lint rules --json` to pick out the rules added in 1.37.0.",
+    "flags": "--json prints the catalog as JSON (it adds a compliance field); --category `<name>` keeps one category; --standard cwe|cert|misra keeps rules labelled under that standard; --rule `<id>`[,`<id>`] picks rules; --rules-dir `<dir>` reads another rules folder; --target-compiler `<ver|auto>` with --project <.dproj> judges which rules apply to that Delphi."
+  },
   "wikiPage": "gap-wave-rules",
   "surfaces": [
     {

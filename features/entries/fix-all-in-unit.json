@@ -7,6 +7,12 @@
   "since": "0.1.0-alpha",
   "summary": "Applies autofixes for every fixable finding in the current unit, starting from the Structure form",
   "intro": "Read this when one unit has several auto-fixable findings and you want them all fixed at once. In the Structure form right-click the Diagnostics root or a finding and choose Fix all in unit; the caption shows how many fixes are available, and the item is disabled when there are none.",
+  "help": {
+    "what": "In the Structure form, right-click the Diagnostics root or a finding and choose Fix all in unit: it applies the autofix of every fixable finding in the current unit, the same as `drag-lint lint <file> --fix --apply`. The caption shows how many fixes are available and the item is disabled when there are none.",
+    "when": "Use it when one unit has several auto-fixable findings and you want them all done at once instead of one Fix it per finding.",
+    "example": "Open the unit, right-click a finding in the Structure form, choose Fix all in unit (the caption shows how many fixes are available). From a shell:\n\n```text\ndrag-lint lint src\\Orders.pas --fix --apply\n```",
+    "flags": "--rule `<id>` and --disable `<id1,id2>` choose which rules run; --rules-dir `<dir>` reads rule files from another folder; --library-db `<lib.sqlite>` gives the platform library; --no-preprocess skips conditional-compilation handling; --json and --labels shape the output."
+  },
   "wikiPage": "Fix-all-in-unit",
   "surfaces": [
     {
