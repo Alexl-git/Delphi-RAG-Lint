@@ -3096,6 +3096,89 @@ begin
   end;
   Result := (Arms > 0) and not SelectorTypeDeclaredHere(Sel, ARoutine, ASrc);
 end;
+{ 2.4 FPTAILS24: True when the case statement ACase HAS an else and every arm AND the else settle ALowName
+  (CaseArmSettles): the case leaves no path on which the variable is unassigned. Labels may be anything -- the
+  else catches every other value. }
+function CoveredCaseSettles(const ACase: TTSNode; const ALowName: string; const ASrc: TBytes): Boolean;
+var
+  J     : Integer;
+  Arms  : Integer;
+  C     : TTSNode;
+  InElse: Boolean;
+  ElseOk: Boolean;
+begin
+  Result := False;
+  Arms := 0;
+  InElse := False;
+  ElseOk := False;
+  for J := 0 to ACase.NamedChildCount - 1 do
+  begin
+    C := ACase.NamedChild(J);
+    if C.NodeType = 'kElse' then
+    begin
+      InElse := True;
+      Continue;
+    end;
+    if InElse then
+    begin
+      if CaseArmSettles(C, ALowName, ASrc) then ElseOk := True;
+      Continue;
+    end;
+    if C.NodeType <> 'caseCase' then Continue;
+    Inc(Arms);
+    if not CaseArmSettles(C.ChildByField('body'), ALowName, ASrc) then Exit;
+  end;
+  Result := (Arms > 0) and ElseOk;
+end;
+{ 2.4 FPTAILS24: how ALowName stands at the end of one branch of an if: 0 = a path may leave it unassigned (or
+  the branch is not understood), 1 = settled on every path, 2 = settled except where an uncovered case (no else,
+  UncoveredCaseSettles) matches no arm; ALine then holds that case's 1-based line. }
+function BranchStanding(const ABranch, ARoutine: TTSNode; const ALowName: string; const ASrc: TBytes;
+  out ALine: Integer): Integer;
+var
+  Br: TTSNode;
+begin
+  Result := 0;
+  ALine := 0;
+  Br := ABranch;
+  if (Br.NodeType = 'statement') and (Br.NamedChildCount > 0) then Br := Br.NamedChild(0);
+  if Br.NodeType = 'case' then
+  begin
+    if CoveredCaseSettles(Br, ALowName, ASrc) then Exit(1);
+    if UncoveredCaseSettles(Br, ARoutine, ALowName, ASrc) then
+    begin
+      ALine := Integer(Br.StartPoint.Row) + 1;
+      Exit(2);
+    end;
+    Exit;
+  end;
+  if CaseArmSettles(Br, ALowName, ASrc) then Result := 1;
+end;
+{ 2.4 FPTAILS24 (STATS.PAS shape): True when AIf is `if C then <case> else <case>` (positional children kIf,
+  cond, kThen, then, kElse, else) and each branch settles ALowName (BranchStanding) except that at least one
+  is an uncovered case. The only unassigned path is then that case's selector matching no arm -- the same hint as
+  a case that is a plain earlier sibling. An if with no else leaves the condition-false path unassigned: False. }
+function IfBranchesUncovered(const AIf, ARoutine: TTSNode; const ALowName: string; const ASrc: TBytes;
+  out ALine: Integer): Boolean;
+var
+  I, ThenIx, ElseIx: Integer;
+  StT, StE, LnT, LnE: Integer;
+begin
+  Result := False;
+  ALine := 0;
+  if AIf.NodeType <> 'ifElse' then Exit;
+  ThenIx := -1;
+  ElseIx := -1;
+  for I := 0 to AIf.ChildCount - 1 do
+    if AIf.Child(I).NodeType = 'kThen' then ThenIx := I + 1
+    else if AIf.Child(I).NodeType = 'kElse' then ElseIx := I + 1;
+  if (ThenIx < 0) or (ElseIx < 0) or (ThenIx >= AIf.ChildCount) or (ElseIx >= AIf.ChildCount) then Exit;
+  StT := BranchStanding(AIf.Child(ThenIx), ARoutine, ALowName, ASrc, LnT);
+  StE := BranchStanding(AIf.Child(ElseIx), ARoutine, ALowName, ASrc, LnE);
+  if (StT = 0) or (StE = 0) or ((StT = 1) and (StE = 1)) then Exit;
+  ALine := if StT = 2 then LnT else LnE;
+  Result := True;
+end;
 { 1.68 FP168-MISC ORM3S-12 (owner ruling OQ10: hint). True when a `case` statement with NO else, every arm of
   which settles ALowName (CaseArmSettles) and is labelled by names (CaseLabelsAreNames), is an earlier sibling
   of ARead -- or of one of its ancestors below ARoutine -- in a statement list. That case then lies on every path
@@ -3127,6 +3210,7 @@ begin
           ALine := Integer(Cs.StartPoint.Row) + 1;
           Exit(True);
         end;
+        if (Cs.NodeType = 'ifElse') and IfBranchesUncovered(Cs, ARoutine, ALowName, ASrc, ALine) then Exit(True);
       end;
     Cur := Par;
   end;
