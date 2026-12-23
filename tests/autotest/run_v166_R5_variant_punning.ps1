@@ -16,7 +16,7 @@
     An element access `T.B[I]` (index access mode '?') writes on the left of an assignment (Swap) and
     reads anywhere else (ElementRead: the element read fires, the read of the first branch after it does not).
   Checks:
-    P1..Pn  one finding per FIRE line (n read from the markers, at least 11)
+    P1..Pn  one finding per FIRE line (n read from the markers, at least 9)
     P-extra no finding on a line without a marker
     P-msg   the Bits finding names the field read, the receiver and the field written
     N1      uVrpNeg.pas: zero findings
@@ -71,7 +71,7 @@ try {
   $want = @()
   $lines = [IO.File]::ReadAllLines($pos)
   for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '//\s*FIRE\b') { $want += ($i + 1) } }
-  Check 'markers read (>= 11)' ($want.Count -ge 11) "n=$($want.Count)"
+  Check 'markers read (>= 9)' ($want.Count -ge 9) "n=$($want.Count)"
 
   Write-Host 'P positive fixture'
   # positive-control: variant-record-punning

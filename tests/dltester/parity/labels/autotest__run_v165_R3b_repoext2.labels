@@ -1,0 +1,12 @@
+# autotest__run_v165_R3b_repoext2	runtime labels; the twin's check ids (1:1 with the runner's Check lines); seed: the PS24-06 AGREE run
+T0 fixture indexed	runtime	1	
+T1 exactly the 14 triggers (every CONTROL silent)	runtime	1	
+P1 without DL_EXCEPTIONS qryExc and UQ_ORD3 fire	runtime	1	
+P2 --rule repo-key-field-drift narrows	runtime	1	
+P2 --rule repo-generator-drift narrows	runtime	1	
+P2 --rule repo-enum-drift narrows	runtime	1	
+P2 --rule repo-displayformat-drift narrows	runtime	1	
+P2 --rule repo-visible-drift narrows	runtime	1	
+P2 --rule repo-field-unused narrows	runtime	1	
+P2 --rule repo-constraint-without-message narrows	runtime	1	
+P4 no repository configured: silent	runtime	1	
