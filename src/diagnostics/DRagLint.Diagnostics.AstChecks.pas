@@ -423,11 +423,16 @@ type
       class function CheckInterfaceCycles(const AFiles: TArray<string>): TArray<TLintFinding>;
       /// <summary>Use of an object after 'X.Free' (dangling reference) within the same block.</summary>
       /// <param name="AFile">Path to the .pas/.inc source file to scan; must exist.</param>
+      /// <param name="AStore">Optional project index: lets a call's callee signature be read, so a freed local passed to a var / out parameter counts as refilled. Nil = same-unit signatures only.</param>
+      /// <param name="ALibStore">Optional platform library index, consulted where AStore is silent.</param>
       /// <returns>'use-after-free' findings; empty if none.</returns>
       /// <remarks>
       /// Block-scoped (siblings only, to keep false positives low): after a raw 'X.Free' it
       /// flags a later 'X.&lt;member&gt;' access (incl. a second X.Free) until X is reassigned. FreeAndNil(X)
-      /// clears tracking (it nils X). Pure AST; no DB. Never raises.
+      /// clears tracking (it nils X). 2.5 USEAFTERFREE25: a statement that passes X WHOLE to a var / out parameter
+      /// (LoadPlan(Id, X), per DRagLint.Analysis.Flow.Lattices.ForEachRebindingArg, the rule double-free uses) re-points
+      /// X like an assignment and clears tracking; a const / by-value / unresolvable callee does not. Pure AST + the
+      /// optional signature lookup. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: CheckBlock, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUseAfterFree.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, FindUse, Integer, IsFreeAndNil, IsRawFree, LowerCase, NodeStr, Primary, SameText, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode</para>
@@ -440,7 +445,8 @@ type
       /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      class function CheckUseAfterFree(const AFile: string): TArray<TLintFinding>;
+      class function CheckUseAfterFree(const AFile: string; const AStore: ISymbolStore = nil;  // dl:ok default-parameter@7f97 -- REVIEWED 2026-12-23 USEAFTERFREE25: the same optional-store shape as CheckTypeAware / TFlowChecker.Check; nil = the store-free path, two callers
+        const ALibStore: ISymbolStore = nil): TArray<TLintFinding>;  // dl:ok default-parameter@ee71 -- REVIEWED 2026-12-23 USEAFTERFREE25: as AStore
       /// <summary>UI (VCL/FMX) access in thread code the file itself proves, not on the main thread.</summary>
       /// <param name="AFile">Path to the .pas/.inc source file to scan; must exist.</param>
       /// <returns>'ui-access-in-thread' findings; empty if none.</returns>
@@ -1120,6 +1126,8 @@ uses
   DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }  // dl:ok circular-uses@de84 -- REVIEWED 2026-12-21: existing unit cycle through ParseCache, broken by interface-only coupling; tracked by the cycles verb, not new in this slice
   DRagLint.V220.TypeOnlyFacts, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
   DRagLint.Diagnostics.ParseCache,
+  DRagLint.Analysis.Flow.Lattices, { ForEachRebindingArg, TParamModeLookup: the refill rule of use-after-free }
+  DRagLint.Diagnostics.FlowChecks, { MakeParamModeLookup }
   System.Math,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
 
@@ -5093,11 +5101,13 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckUseAfterFree(const AFile: string): TArray<TLintFinding>;
+class function TAstChecker.CheckUseAfterFree(const AFile: string; const AStore: ISymbolStore;
+  const ALibStore: ISymbolStore): TArray<TLintFinding>;
 var
-  Src     : TBytes             ;
-  PF      : TParsedFile        ;
-  Findings: TList<TLintFinding>;
+  Src      : TBytes             ;
+  PF       : TParsedFile        ;
+  Findings : TList<TLintFinding>;
+  ParamMode: TParamModeLookup   ;
 
   function NodeStr(const N: TTSNode): string;
   var
@@ -5204,7 +5214,18 @@ var
           Findings.Add(F);
           if Findings.Count >= 200 then Break;  // dl:ok large-magic-number@d33b, magic-literal@d33b -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
         end;
-        { step 2: update the freed set for subsequent statements }
+        { step 2: update the freed set for subsequent statements. 2.5 USEAFTERFREE25: first drop every freed var this
+          statement passes WHOLE to a var / out parameter -- the call re-points it, as X := ... does. }
+        if Freed.Count > 0 then
+          ForEachRebindingArg(Child, Src, ParamMode,
+            function(AId: TTSNode): Boolean
+            begin
+              Result:= Freed.ContainsKey(LowerCase(TEncoding.UTF8.GetString(Src, Integer(AId.StartByte), Integer(AId.EndByte) - Integer(AId.StartByte))));
+            end,
+            procedure(AId: TTSNode)
+            begin
+              Freed.Remove(LowerCase(TEncoding.UTF8.GetString(Src, Integer(AId.StartByte), Integer(AId.EndByte) - Integer(AId.StartByte))));
+            end);
         Prim:= Primary(Child);
         if (Child.NodeType = 'assignment') then
         begin
@@ -5233,6 +5254,7 @@ begin
   PF:= TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
   Src:= PF.Src;
+  ParamMode:= MakeParamModeLookup(AStore, ALibStore, Src);
   Findings:= TList<TLintFinding>.Create;
   try
 
@@ -5240,6 +5262,7 @@ begin
     Result:= Findings.ToArray;
   finally
     Findings.Free;
+    ParamMode:= nil; { the lookup's closures hold AStore: drop them so an in-process host can release the index }
   end;
 end; // function
 

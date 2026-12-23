@@ -1251,6 +1251,21 @@ function AssignmentBaseIndex(const ANode: TTSNode; const ASrc: TBytes;
 procedure ApplyEntryDefs(const ABlock: TCfgBlock; AVars: TRoutineVarTable;
   var AMust, AMay: TArray<Boolean>; AValue: Boolean);
 
+/// <summary>Visits every bare identifier argument that a call re-points: one passed WHOLE to a var or out parameter, per
+/// AParamMode, of a call under ANode.</summary>
+/// <param name="ANode">Any node; its whole subtree is searched for calls, nested routines and anonymous methods excluded.</param>
+/// <param name="ASrc">Source bytes of the unit.</param>
+/// <param name="AParamMode">Callee parameter-mode lookup by bare callee name; nil makes this a no-op.</param>
+/// <param name="AIsTracked">Asked first for each identifier argument; False skips it without a signature lookup (the lookup
+/// is the expensive step). Nil = every identifier is asked.</param>
+/// <param name="AOnRebind">Called with the identifier node of each re-pointed argument.</param>
+/// <remarks>2.5 USEAFTERFREE25: the ONE statement of the refill rule, shared by double-free (ApplyCallArgRebinds) and
+/// use-after-free (DRagLint.Diagnostics.AstChecks). Only a KNOWN var / out mode counts (pmUnknown, by-value and const do
+/// not); System.Assigned is excluded (its untyped var only tests the argument); a named argument and a non-identifier
+/// (`P.Child`, `P[I]`) never count.</remarks>
+procedure ForEachRebindingArg(const ANode: TTSNode; const ASrc: TBytes; const AParamMode: TParamModeLookup;
+  const AIsTracked: TFunc<TTSNode, Boolean>; const AOnRebind: TProc<TTSNode>);
+
 /// <summary>Marks NOT-DANGLING (False in AMust and AMay) every routine var that ANode passes WHOLE (a bare
 /// identifier argument) to a call whose parameter at that position is var or out, per AParamMode.</summary>
 /// <param name="ANode">One CFG item's node; its whole subtree is searched for calls, nested routines and
@@ -2066,28 +2081,16 @@ begin
       end;
 end;
 
-procedure ApplyCallArgRebinds(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable;  // dl:ok data-clump@8279 -- REVIEWED 2026-12-23 FPFIX25-3: (node, source, var table) is this unit's free-routine convention, shared by the 10 lattice helpers it names; a record for it is a unit-wide refactor
-  const AParamMode: TParamModeLookup; var AMust, AMay: TArray<Boolean>);
-
-  { The var index AArg (one `args` entry) passes WHOLE, or -1: a named argument (its position says nothing
-    about the signature), or an argument that is not a bare identifier of a routine var. }
-  function WholeVarArg(const AArg: TTSNode): Integer;
-  var
-    V: TTSNode;
-  begin
-    Result := -1;
-    if AArg.NodeType = 'exprArgNamed' then Exit;
-    V := ArgValueNode(AArg);
-    if V.IsNull or (V.NodeType <> 'identifier') then Exit;
-    Result := AVars.IndexOfAt(LowerCase(Trim(NodeStr(V, ASrc))), Integer(V.StartByte));
-  end;
+procedure ForEachRebindingArg(const ANode: TTSNode; const ASrc: TBytes; const AParamMode: TParamModeLookup;
+  const AIsTracked: TFunc<TTSNode, Boolean>; const AOnRebind: TProc<TTSNode>);
 
   procedure Walk(const N: TTSNode);
   var
     I       : Integer;
-    Idx     : Integer;
     Ent     : TTSNode;
     ArgsN   : TTSNode;
+    V       : TTSNode;
+    Arg     : TTSNode;
     CalleeNm: string;
   begin
     if N.IsNull or (N.NodeType = 'defProc') or (N.NodeType = 'lambda') then Exit;
@@ -2102,13 +2105,13 @@ procedure ApplyCallArgRebinds(const ANode: TTSNode; const ASrc: TBytes; AVars: T
       if (CalleeNm <> '') and (not ArgsN.IsNull) then
         for I := 0 to ArgsN.NamedChildCount - 1 do
         begin
-          Idx := WholeVarArg(ArgsN.NamedChild(I));
-          { AMust / AMay are sized AVars.Count, the table Idx comes from }
-          if (Idx >= 0) and (AParamMode(CalleeNm, I) in [pmVar, pmOut]) then
-          begin
-            AMust[Idx] := False;
-            AMay[Idx] := False;
-          end;
+          Arg := ArgsN.NamedChild(I);
+          { a named argument's position says nothing about the signature }
+          if Arg.NodeType = 'exprArgNamed' then Continue;
+          V := ArgValueNode(Arg);
+          if V.IsNull or (V.NodeType <> 'identifier') then Continue;
+          if Assigned(AIsTracked) and (not AIsTracked(V)) then Continue;
+          if AParamMode(CalleeNm, I) in [pmVar, pmOut] then AOnRebind(V);
         end;
     end;
     for I := 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I));
@@ -2118,6 +2121,31 @@ begin
   if Assigned(AParamMode) then Walk(ANode);
 end;
 
+procedure ApplyCallArgRebinds(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable;  // dl:ok data-clump@8279 -- REVIEWED 2026-12-23 FPFIX25-3: (node, source, var table) is this unit's free-routine convention, shared by the 10 lattice helpers it names; a record for it is a unit-wide refactor
+  const AParamMode: TParamModeLookup; var AMust, AMay: TArray<Boolean>);
+var
+  Must: TArray<Boolean>;
+  May : TArray<Boolean>;
+begin
+  { a var parameter of this routine cannot be captured by the closures below, so work on copies and hand them back }
+  Must := AMust;
+  May  := AMay;
+  ForEachRebindingArg(ANode, ASrc, AParamMode,
+    function(AId: TTSNode): Boolean
+    begin
+      Result := AVars.IndexOfAt(LowerCase(Trim(NodeStr(AId, ASrc))), Integer(AId.StartByte)) >= 0;
+    end,
+    procedure(AId: TTSNode)
+    var
+      Idx: Integer;
+    begin
+      Idx := AVars.IndexOfAt(LowerCase(Trim(NodeStr(AId, ASrc))), Integer(AId.StartByte));
+      { AMust / AMay are sized AVars.Count, the table Idx comes from }
+      Must[Idx] := False;
+      May[Idx] := False;
+    end);
+  { TArray is a reference: Must / May alias AMust / AMay, so the writes above already landed }
+end;
 { ----- TDefiniteAssignment ----- }
 
 { DRAGLINT_VERIFY_GEN turns on the gen-set self-check in Transfer.

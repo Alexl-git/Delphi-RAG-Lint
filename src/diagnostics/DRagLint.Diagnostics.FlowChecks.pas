@@ -17,6 +17,7 @@ uses
   System.RegularExpressions,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,
+  DRagLint.Analysis.Flow.Lattices, { TParamModeLookup (2.5 USEAFTERFREE25: MakeParamModeLookup)}
   { ParseSignatureParams. A LEAF unit -- it uses only DRagLint.Core.Model -- so
     consuming it here introduces no layering inversion despite its src\cli home.
     Reused rather than reimplemented: it already splits on TOP-LEVEL semicolons
@@ -259,13 +260,22 @@ type
 function ConstructedObjectHasOtherOwner(const ANode: TTSNode; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore;
   AFileId: Int64): Boolean;
 
+/// <summary>The lookup of what a callee does with its Nth argument, read off its signature.</summary>
+/// <param name="AStore">The project index, or nil (then only same-unit signatures answer).</param>
+/// <param name="ALibStore">The platform library index, or nil.</param>
+/// <param name="ASrc">The bytes of the unit being checked; its own routine signatures are read from them.</param>
+/// <returns>A lookup (callee bare name, 0-based argument index) -> pmVar / pmOut / pmConst / pmValue, or pmUnknown when
+/// the callee cannot be resolved or its same-named routines disagree. Never nil.</returns>
+/// <remarks>The one parameter-mode oracle of the flow rules, shared by TFlowChecker.Check and
+/// TAstChecker.CheckUseAfterFree (2.5 USEAFTERFREE25). Pure apart from the store's FlowOracles memo; the result holds
+/// no reference cycle, so dropping it releases AStore.</remarks>
+function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; const ASrc: TBytes): TParamModeLookup;
 implementation
 
 uses
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Analysis.Cfg,
   DRagLint.Analysis.DataFlow,
-  DRagLint.Analysis.Flow.Lattices,
   System.Math,
   DRagLint.V156.FACTA.Support,
   DRagLint.Lint.RefTypeRules; { TExprTypeReader: the receiver's static type, index fact F1 }
@@ -5040,7 +5050,322 @@ begin
   else Result:= dsfStoredOnAllWays;
 end;
 
-class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok method-too-long@1e28, too-many-exit-points@b70c, cyclomatic-complexity@822d, cognitive-complexity@23dd -- REVIEWED 2026-11-21 SLZ-S04: measured 122 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands
+type
+  { Owns the lazily built same-unit signature table of one MakeParamModeLookup result. }
+  TUnitSigsBox = class(TInterfacedObject)
+  public
+    Map: TDictionary<string, TArray<string>>;
+    destructor Destroy; override;
+  end;
+
+destructor TUnitSigsBox.Destroy;
+begin
+  Map.Free;
+  inherited;
+end;
+
+{ 2.5 USEAFTERFREE25: the store half of MakeParamModeLookup, split out so its closure owns a frame of its own
+  (a closure that shares a frame with the closure returned beside it is a reference cycle, see Check). }
+function MakeStoreParamMode(const AStore, ALibStore: ISymbolStore): TParamModeLookup;
+begin
+  { SHAPE C (INBOX-used-before-assignment-false-positives): what the callee does
+    with an argument, read off its signature.
+
+    AMBIGUITY IS ANSWERED WITH pmUnknown, NOT WITH THE FIRST MATCH. A bare name
+    can hit several overloads and several unrelated homonyms; if they do not
+    AGREE on the mode at this position, there is no fact here and the
+    conservative both-lists behaviour is the correct answer. Picking the first
+    row would be a guess dressed as a signature lookup -- and this rule is
+    error-severity, so a guess that says "by value" manufactures a false
+    positive on the line that fills the buffer.
+
+    Intrinsics are asked FIRST, from the table that already exists: SetLength,
+    Inc and Dec really are var parameters, and they are the commonest by-
+    reference calls in this corpus. NOTE that `Writeln` is NOT in that table, so
+    the `Writeln(Y)` false negative named in the note is NOT closed by this
+    change -- only its resolvable equivalents are. Said plainly rather than
+    left to be discovered.
+
+    Cached per (name, index): a routine body calls the same handful of routines
+    repeatedly, and each miss is a store query. }
+  if AStore <> nil then
+    Result :=
+      function(const ACalleeName: string; AIndex: Integer): TParamMode
+      var
+        Key, Sig: string;
+        Syms: TArray<TSymbol>;
+        Parts: TArray<TParamPart>;
+        M, Seen, MethodSeen: TParamMode;
+        Any, MethodAny: Boolean;
+        I: Integer;
+
+        { A PARAMETER WHOSE TYPE IS A POINTER TELLS US NOTHING ABOUT ITS ARGUMENT.
+          `GetTempFileName(PathBuf, 'mco', 0, NameBuf)` declares lpTempFileName
+          as LPWSTR -- by value -- and WRITES THROUGH IT; Delphi takes the
+          array's address implicitly, so there is no `@` to notice either. Such
+          a parameter is neither a reliable read nor a reliable def, so it is
+          answered pmUnknown and keeps the conservative both-lists behaviour.
+          Measured: without this, that one call reported NameBuf as
+          used-before-assignment, at ERROR severity, on the line that fills it.
+
+          Matched on the WRITTEN type text, deliberately: these are RTL/Win32
+          spellings that no store lookup would categorise any better, and the
+          list is closed and short rather than a `starts with P` guess, which
+          would swallow ordinary project types like TPoint or PlanId. }
+        function LooksLikePointerType(const AType: string): Boolean;
+        const
+          PTRS: array[0..12] of string = (
+            'pointer', 'pchar', 'pansichar', 'pwidechar', 'pbyte', 'pword',
+            'lpstr', 'lpcstr', 'lpwstr', 'lpcwstr', 'lptstr', 'lpctstr', 'lpvoid');
+        var T: string; I: Integer;
+        begin
+          Result := False;
+          T := LowerCase(Trim(AType));
+          if T = '' then Exit;
+          if T[1] = '^' then Exit(True);   { ^T -- an explicit pointer type }
+          for I := 0 to High(PTRS) do
+            if T = PTRS[I] then Exit(True);
+        end;
+
+        function ModeOf(const ASig: string; out AMode: TParamMode): Boolean;
+        var PS: TArray<TParamPart>;
+        begin
+          Result := False;
+          AMode := pmUnknown;
+          PS := ParseSignatureParams(ASig);
+          if (AIndex < 0) or (AIndex > High(PS)) then Exit;
+          if      SameText(PS[AIndex].Modifier, 'var'  ) then AMode := pmVar
+          else if SameText(PS[AIndex].Modifier, 'out'  ) then AMode := pmOut
+          else if SameText(PS[AIndex].Modifier, 'const') then AMode := pmConst
+          else if LooksLikePointerType(PS[AIndex].TypeText) then AMode := pmUnknown
+          else AMode := pmValue;
+          Result := True;
+        end;
+
+      var T0: Int64; Miss, Verifying: Boolean; Cached: TParamMode;
+      begin
+        T0 := TStopwatch.GetTimeStamp;
+        Miss := False;
+        Verifying := False;
+        Cached := pmUnknown;
+        try
+        Result := pmUnknown;
+        if ACalleeName = '' then Exit;
+        { THE KEY IS CASE-SENSITIVE, and it was NOT before C1b. This is the one
+          place the plan's section 7 was wrong, and DRAGLINT_VERIFY_ORACLE=1 is
+          what proved it: on DataCopy it raised three times on key "copy#0",
+          cached pmConst against a fresh pmUnknown.
+
+          The mechanism: the answer below is computed from
+          FindSymbolsByExactName, which matches BYTE-EXACTLY first and only
+          falls back to a case-insensitive lookup when that finds nothing -- so
+          `Copy(...)` and `copy(...)` genuinely resolve to different symbol
+          sets, and the "all matches must agree" rule can collapse one of them
+          to pmUnknown. DataCopy writes both spellings (93 and 44 call sites).
+          A LowerCase key therefore shared one entry between two computations
+          that do not agree: the key was LESS SPECIFIC than the thing it caches.
+
+          That was already true at C1a's per-file scope -- it just needed both
+          spellings in ONE file to bite. Store lifetime makes it bite across
+          files, which is exactly the class of defect a corpus A/B cannot see
+          and the verify mode exists to catch: the A/B was byte-identical on all
+          three corpora WITH the bug present.
+
+          The other four oracle keys were audited against this same question and
+          are sound: owns is already case-sensitive over the same lookup, and
+          the three type keys carry the raw type text where their computations
+          trim or fold it, so those keys are MORE specific than their answers. }
+        Key := ACalleeName + '#' + IntToStr(AIndex);
+        { C1b: the STORE's memo. No file id in the key -- like the owns oracle,
+          this resolves the callee by global name and reads its signature, so
+          nothing in the answer depends on which file is being linted.
+
+          THE ONE CONSTRAINT, and it is documented rather than keyed (ruled
+          2026-09-06): the answer below falls back to ALibStore when AStore is
+          silent, so it is a function of BOTH stores while this cache is keyed
+          by AStore alone. Sound because every CLI verb builds its own store and
+          passes one fixed pairing -- check-ast opens its own store and passes
+          no library store at all. A future host that reuses ONE store across
+          both pairings must add the library store's identity to this key.
+          See TFlowOracleCache in DRagLint.Core.Interfaces. }
+        if OracleHitPM(AStore.FlowOracles.ParamMd, Key, Cached, Verifying) then Exit(Cached);
+        if not Verifying then Miss := True;
+        try
+          { INTRINSICS ANSWER ONLY IN THE var/out DIRECTION, and that restriction
+            was bought with a corpus A/B, not reasoned out.
+
+            IntrinsicSignature is documented as being "for display". Read as a
+            dataflow oracle it is WRONG in the by-value direction: `SizeOf(X)`
+            is declared `SizeOf(X)` with no modifier, which parses as a value
+            parameter -- but SizeOf is a COMPILE-TIME TYPE QUERY and does not
+            read X at all. The same holds for TypeInfo, High and Low.
+
+            Measured on ORM3 before this restriction: treating those as reads
+            added 402 findings at error severity, and the two sampled by hand
+            were both false --
+              FillChar(StartupInfo, SizeOf(StartupInfo), 0)
+              GetSystemDirectory(path, SizeOf(path))
+            i.e. it reported the buffer as used-before-assignment on the very
+            line that ZEROES it, which is the exact defect shape this whole
+            change exists to remove.
+
+            So an intrinsic may say "by reference" (SetLength, Inc, Dec really
+            do write their argument) and may never say "by value". }
+          Sig := IntrinsicSignature(ACalleeName);
+          if Sig <> '' then
+          begin
+            if not ModeOf(Sig, Result) then Result := pmUnknown;
+            if (Result <> pmVar) and (Result <> pmOut) then Result := pmUnknown;
+            Exit;
+          end;
+          { THE PROJECT INDEX FIRST, THE LIBRARY INDEX ONLY IF IT SAYS NOTHING.
+            Shape C's own example is `ReadFile(H, Buf[0], ...)`, whose `var
+            Buffer` lives in library-<platform>.sqlite and NOWHERE in a project
+            index -- so a project-only lookup answers pmUnknown and the defect
+            the note filed stays exactly as it was. Measured: with the library
+            store not consulted, ORM3 showed ZERO removals.
+
+            Order matters and is not arbitrary. A project routine that shadows
+            an RTL name is the one the call site means, so the project answers
+            first; the library is consulted only where the project is silent,
+            which is the same precedence CLAUDE.md states for the authoritative
+            set (project + platform library, in that order). }
+          Syms := AStore.FindSymbolsByExactName(ACalleeName);
+          if (Length(Syms) = 0) and (ALibStore <> nil) then
+            Syms := ALibStore.FindSymbolsByExactName(ACalleeName);
+          Any := False;
+          Seen := pmUnknown;
+          MethodAny := False;
+          MethodSeen := pmUnknown;
+          for I := 0 to High(Syms) do
+          begin
+            { ONLY A FREE ROUTINE MAY ANSWER A BARE-NAME CALL. A bare `Foo(...)`
+              resolves to a free routine or to a method of the ENCLOSING class;
+              it can never reach an unrelated class's method. Allowing methods
+              made this a NAME MATCH rather than a resolution, which is the
+              mechanism CLAUDE.md warns about, and the A/B caught it:
+
+                New(Data)   matched PDFlibSmartAccess.TSmartPDFWriter.New
+                                    (Const Version: AnsiString) -> "const" -> READ
+                Move(P, N, SizeOf(N)) matched PDFlibStruct.TPDFArray.Move
+                                    (Index, NewPos: Integer)   -> value  -> READ
+
+              Both are RTL routines absent from this index and from
+              IntrinsicSignature, and an unrelated PDF library answered for
+              them -- reporting the buffer as used-before-assignment on the line
+              that ALLOCATES it. Note the "all matches must agree" rule did NOT
+              save this: there was exactly ONE match and it was the wrong one.
+              Agreement is not resolution.
+
+              A SAME-NAMED METHOD MAY NOT ANSWER, BUT IT MAY VETO. The bare call
+              may be that method of the enclosing class: `Lookup(Name, Info)`
+              inside TBnRun means TBnRun.Lookup(...; out AInfo), while a free
+              Lookup(const AClassQName, AMember: string) in another unit said
+              "const" and reported Info at error severity on the line that
+              fills it (DLTester DLT.T4as4.UbaMethodHomonym). A method whose mode at
+              this position differs makes the call ambiguous -> pmUnknown. }
+            if Syms[I].Signature = '' then Continue;
+            if Syms[I].Kind = skMethod then
+            begin
+              if ModeOf(Syms[I].Signature, M) then
+                if not MethodAny then
+                begin
+                  MethodSeen := M;
+                  MethodAny := True;
+                end
+                else if M <> MethodSeen then
+                  MethodSeen := pmUnknown;
+              Continue;
+            end;
+            if not (Syms[I].Kind in [skProcedure, skFunction]) then Continue;  // dl:ok nonminimal-bool@cf35 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+            if not ModeOf(Syms[I].Signature, M) then Continue;
+            if not Any then begin Seen := M;
+            Any := True; end
+            else if M <> Seen then begin Seen := pmUnknown;
+            Break; end;
+          end;
+          if Any and MethodAny and (MethodSeen <> Seen) then Seen := pmUnknown;
+          Result := if Any then Seen else pmUnknown;
+        finally
+          OracleCheckPM(Verifying, Cached, Result, Key);
+          AStore.FlowOracles.ParamMd.AddOrSetValue(Key, Ord(Result));
+        end;
+        finally
+          OracleTick(ORACLE_PARAM, T0, 0, Miss);
+        end;
+      end
+  else
+    Result := nil;
+end;
+
+{ The lookup of a callee's parameter mode, shared by Check (double-free, the by-value / out-arg rules) and by
+  TAstChecker.CheckUseAfterFree: the store's answer first, then the same-unit signatures. }
+function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; const ASrc: TBytes): TParamModeLookup;  // dl:ok data-clump@50cd -- REVIEWED 2026-12-23 USEAFTERFREE25: (callee name, argument index, store, library store) are the existing oracle lookup's own parameters, moved verbatim out of Check; a record for them is a unit-wide refactor
+var
+  StoreModes: TParamModeLookup;
+  SigBox    : TUnitSigsBox;
+  Keeper    : IInterface;
+begin
+  StoreModes := MakeStoreParamMode(AStore, ALibStore);
+  SigBox := TUnitSigsBox.Create;
+  Keeper := SigBox; { the closure keeps the frame, the frame keeps the box: freed with the closure }
+  { SAME-UNIT SIGNATURES, add-only. A free routine declared in THIS file with an
+    untyped `var X` / `out X` (or a typed var/out) parameter writes the matching
+    argument, whether or not a store is open: `FillBuf(pb[0], 2)` then a read of
+    `pb[0]` was reported on the line that fills it. Only var/out is ever
+    answered (everything else stays pmUnknown, i.e. the pre-existing
+    conservative behaviour), and only when every same-named routine in the file
+    agrees at that position, so this can only withdraw a spurious read. }
+  Result :=
+    function(const ACalleeName: string; AIndex: Integer): TParamMode
+    var
+      Sigs: TArray<string>;
+      Sg  : string;
+      PS  : TArray<TParamPart>;
+      M, Seen: TParamMode;
+      First: Boolean;
+      Mt  : TMatch;
+      Key : string;
+      Cur : TArray<string>;
+    begin
+      Result := pmUnknown;
+      if Assigned(StoreModes) then Result := StoreModes(ACalleeName, AIndex);
+      { Keeper is read here ONLY so the compiler captures it: a local the closure never names is released at function exit,
+        which frees SigBox under the closure. }
+      if (Result <> pmUnknown) or (ACalleeName = '') or (AIndex < 0) or (not Assigned(Keeper)) then Exit;
+      if not Assigned(SigBox.Map) then
+      begin
+        SigBox.Map := TDictionary<string, TArray<string>>.Create;
+        for Mt in TRegEx.Matches(TEncoding.ANSI.GetString(ASrc),
+                    '(?im)^[ \t]*(?:class[ \t]+)?(?:procedure|function)[ \t]+(\w+)[ \t]*(\([^)]*\))') do
+        begin
+          Key := LowerCase(Mt.Groups[1].Value);
+          if not SigBox.Map.TryGetValue(Key, Cur) then Cur := nil;
+          SigBox.Map.AddOrSetValue(Key, Cur + [Mt.Groups[2].Value]);
+        end;
+      end;
+      if not SigBox.Map.TryGetValue(LowerCase(ACalleeName), Sigs) then Exit;
+      First := True;
+      Seen  := pmUnknown;
+      for Sg in Sigs do
+      begin
+        PS := ParseSignatureParams(Sg);
+        if AIndex > High(PS) then Exit;
+        if SameText(PS[AIndex].Modifier, 'var') then M := pmVar
+        else if SameText(PS[AIndex].Modifier, 'out') then M := pmOut
+        else Exit;
+        if First then
+        begin
+          Seen  := M;
+          First := False;
+        end
+        else if M <> Seen then Exit;
+      end;
+      Result := Seen;
+    end;
+end;
+
+class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@a8d9, cyclomatic-complexity@2019 -- REVIEWED 2026-11-21 SLZ-S04: measured 122 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-23 USEAFTERFREE25: the callee-mode lookup moved out to MakeParamModeLookup (method-too-long no longer fires; exits and complexity re-measured, hashes re-stamped); deferral stands
   AFileId: Int64; const ALibStore: ISymbolStore;
   const AKeep: TFunc<string, Boolean>; ACaseElseExhaustive: Boolean): TArray<TLintFinding>;
 var
@@ -5053,8 +5378,6 @@ var
   OwnsOracle: TCallArgOwns;
   RecMethodDef: TRecordMethodDefPredicate;
   ParamMode   : TParamModeLookup;
-  StoreModes  : TParamModeLookup;
-  UnitSigs    : TDictionary<string, TArray<string>>;
   SameUnitClassKinds: TDictionary<string, Boolean>; { when the store answers tcUnknown }
   CalleeProcs : TDictionary<string, TArray<TNamedProc>>; { path -> its routines; built by OwnsOracle on first need }
   MethodModes : TMethodArgModes; { built on the first candidate finding of the file }
@@ -6421,289 +6744,9 @@ begin
   else
     RecMethodDef := nil;
 
-  { SHAPE C (INBOX-used-before-assignment-false-positives): what the callee does
-    with an argument, read off its signature.
-
-    AMBIGUITY IS ANSWERED WITH pmUnknown, NOT WITH THE FIRST MATCH. A bare name
-    can hit several overloads and several unrelated homonyms; if they do not
-    AGREE on the mode at this position, there is no fact here and the
-    conservative both-lists behaviour is the correct answer. Picking the first
-    row would be a guess dressed as a signature lookup -- and this rule is
-    error-severity, so a guess that says "by value" manufactures a false
-    positive on the line that fills the buffer.
-
-    Intrinsics are asked FIRST, from the table that already exists: SetLength,
-    Inc and Dec really are var parameters, and they are the commonest by-
-    reference calls in this corpus. NOTE that `Writeln` is NOT in that table, so
-    the `Writeln(Y)` false negative named in the note is NOT closed by this
-    change -- only its resolvable equivalents are. Said plainly rather than
-    left to be discovered.
-
-    Cached per (name, index): a routine body calls the same handful of routines
-    repeatedly, and each miss is a store query. }
-  if AStore <> nil then
-    ParamMode :=
-      function(const ACalleeName: string; AIndex: Integer): TParamMode
-      var
-        Key, Sig: string;
-        Syms: TArray<TSymbol>;
-        Parts: TArray<TParamPart>;
-        M, Seen, MethodSeen: TParamMode;
-        Any, MethodAny: Boolean;
-        I: Integer;
-
-        { A PARAMETER WHOSE TYPE IS A POINTER TELLS US NOTHING ABOUT ITS ARGUMENT.
-          `GetTempFileName(PathBuf, 'mco', 0, NameBuf)` declares lpTempFileName
-          as LPWSTR -- by value -- and WRITES THROUGH IT; Delphi takes the
-          array's address implicitly, so there is no `@` to notice either. Such
-          a parameter is neither a reliable read nor a reliable def, so it is
-          answered pmUnknown and keeps the conservative both-lists behaviour.
-          Measured: without this, that one call reported NameBuf as
-          used-before-assignment, at ERROR severity, on the line that fills it.
-
-          Matched on the WRITTEN type text, deliberately: these are RTL/Win32
-          spellings that no store lookup would categorise any better, and the
-          list is closed and short rather than a `starts with P` guess, which
-          would swallow ordinary project types like TPoint or PlanId. }
-        function LooksLikePointerType(const AType: string): Boolean;
-        const
-          PTRS: array[0..12] of string = (
-            'pointer', 'pchar', 'pansichar', 'pwidechar', 'pbyte', 'pword',
-            'lpstr', 'lpcstr', 'lpwstr', 'lpcwstr', 'lptstr', 'lpctstr', 'lpvoid');
-        var T: string; I: Integer;
-        begin
-          Result := False;
-          T := LowerCase(Trim(AType));
-          if T = '' then Exit;
-          if T[1] = '^' then Exit(True);   { ^T -- an explicit pointer type }
-          for I := 0 to High(PTRS) do
-            if T = PTRS[I] then Exit(True);
-        end;
-
-        function ModeOf(const ASig: string; out AMode: TParamMode): Boolean;
-        var PS: TArray<TParamPart>;
-        begin
-          Result := False;
-          AMode := pmUnknown;
-          PS := ParseSignatureParams(ASig);
-          if (AIndex < 0) or (AIndex > High(PS)) then Exit;
-          if      SameText(PS[AIndex].Modifier, 'var'  ) then AMode := pmVar
-          else if SameText(PS[AIndex].Modifier, 'out'  ) then AMode := pmOut
-          else if SameText(PS[AIndex].Modifier, 'const') then AMode := pmConst
-          else if LooksLikePointerType(PS[AIndex].TypeText) then AMode := pmUnknown
-          else AMode := pmValue;
-          Result := True;
-        end;
-
-      var T0: Int64; Miss, Verifying: Boolean; Cached: TParamMode;
-      begin
-        T0 := TStopwatch.GetTimeStamp;
-        Miss := False;
-        Verifying := False;
-        Cached := pmUnknown;
-        try
-        Result := pmUnknown;
-        if ACalleeName = '' then Exit;
-        { THE KEY IS CASE-SENSITIVE, and it was NOT before C1b. This is the one
-          place the plan's section 7 was wrong, and DRAGLINT_VERIFY_ORACLE=1 is
-          what proved it: on DataCopy it raised three times on key "copy#0",
-          cached pmConst against a fresh pmUnknown.
-
-          The mechanism: the answer below is computed from
-          FindSymbolsByExactName, which matches BYTE-EXACTLY first and only
-          falls back to a case-insensitive lookup when that finds nothing -- so
-          `Copy(...)` and `copy(...)` genuinely resolve to different symbol
-          sets, and the "all matches must agree" rule can collapse one of them
-          to pmUnknown. DataCopy writes both spellings (93 and 44 call sites).
-          A LowerCase key therefore shared one entry between two computations
-          that do not agree: the key was LESS SPECIFIC than the thing it caches.
-
-          That was already true at C1a's per-file scope -- it just needed both
-          spellings in ONE file to bite. Store lifetime makes it bite across
-          files, which is exactly the class of defect a corpus A/B cannot see
-          and the verify mode exists to catch: the A/B was byte-identical on all
-          three corpora WITH the bug present.
-
-          The other four oracle keys were audited against this same question and
-          are sound: owns is already case-sensitive over the same lookup, and
-          the three type keys carry the raw type text where their computations
-          trim or fold it, so those keys are MORE specific than their answers. }
-        Key := ACalleeName + '#' + IntToStr(AIndex);
-        { C1b: the STORE's memo. No file id in the key -- like the owns oracle,
-          this resolves the callee by global name and reads its signature, so
-          nothing in the answer depends on which file is being linted.
-
-          THE ONE CONSTRAINT, and it is documented rather than keyed (ruled
-          2026-09-06): the answer below falls back to ALibStore when AStore is
-          silent, so it is a function of BOTH stores while this cache is keyed
-          by AStore alone. Sound because every CLI verb builds its own store and
-          passes one fixed pairing -- check-ast opens its own store and passes
-          no library store at all. A future host that reuses ONE store across
-          both pairings must add the library store's identity to this key.
-          See TFlowOracleCache in DRagLint.Core.Interfaces. }
-        if OracleHitPM(AStore.FlowOracles.ParamMd, Key, Cached, Verifying) then Exit(Cached);
-        if not Verifying then Miss := True;
-        try
-          { INTRINSICS ANSWER ONLY IN THE var/out DIRECTION, and that restriction
-            was bought with a corpus A/B, not reasoned out.
-
-            IntrinsicSignature is documented as being "for display". Read as a
-            dataflow oracle it is WRONG in the by-value direction: `SizeOf(X)`
-            is declared `SizeOf(X)` with no modifier, which parses as a value
-            parameter -- but SizeOf is a COMPILE-TIME TYPE QUERY and does not
-            read X at all. The same holds for TypeInfo, High and Low.
-
-            Measured on ORM3 before this restriction: treating those as reads
-            added 402 findings at error severity, and the two sampled by hand
-            were both false --
-              FillChar(StartupInfo, SizeOf(StartupInfo), 0)
-              GetSystemDirectory(path, SizeOf(path))
-            i.e. it reported the buffer as used-before-assignment on the very
-            line that ZEROES it, which is the exact defect shape this whole
-            change exists to remove.
-
-            So an intrinsic may say "by reference" (SetLength, Inc, Dec really
-            do write their argument) and may never say "by value". }
-          Sig := IntrinsicSignature(ACalleeName);
-          if Sig <> '' then
-          begin
-            if not ModeOf(Sig, Result) then Result := pmUnknown;
-            if (Result <> pmVar) and (Result <> pmOut) then Result := pmUnknown;
-            Exit;
-          end;
-          { THE PROJECT INDEX FIRST, THE LIBRARY INDEX ONLY IF IT SAYS NOTHING.
-            Shape C's own example is `ReadFile(H, Buf[0], ...)`, whose `var
-            Buffer` lives in library-<platform>.sqlite and NOWHERE in a project
-            index -- so a project-only lookup answers pmUnknown and the defect
-            the note filed stays exactly as it was. Measured: with the library
-            store not consulted, ORM3 showed ZERO removals.
-
-            Order matters and is not arbitrary. A project routine that shadows
-            an RTL name is the one the call site means, so the project answers
-            first; the library is consulted only where the project is silent,
-            which is the same precedence CLAUDE.md states for the authoritative
-            set (project + platform library, in that order). }
-          Syms := AStore.FindSymbolsByExactName(ACalleeName);
-          if (Length(Syms) = 0) and (ALibStore <> nil) then
-            Syms := ALibStore.FindSymbolsByExactName(ACalleeName);
-          Any := False;
-          Seen := pmUnknown;
-          MethodAny := False;
-          MethodSeen := pmUnknown;
-          for I := 0 to High(Syms) do
-          begin
-            { ONLY A FREE ROUTINE MAY ANSWER A BARE-NAME CALL. A bare `Foo(...)`
-              resolves to a free routine or to a method of the ENCLOSING class;
-              it can never reach an unrelated class's method. Allowing methods
-              made this a NAME MATCH rather than a resolution, which is the
-              mechanism CLAUDE.md warns about, and the A/B caught it:
-
-                New(Data)   matched PDFlibSmartAccess.TSmartPDFWriter.New
-                                    (Const Version: AnsiString) -> "const" -> READ
-                Move(P, N, SizeOf(N)) matched PDFlibStruct.TPDFArray.Move
-                                    (Index, NewPos: Integer)   -> value  -> READ
-
-              Both are RTL routines absent from this index and from
-              IntrinsicSignature, and an unrelated PDF library answered for
-              them -- reporting the buffer as used-before-assignment on the line
-              that ALLOCATES it. Note the "all matches must agree" rule did NOT
-              save this: there was exactly ONE match and it was the wrong one.
-              Agreement is not resolution.
-
-              A SAME-NAMED METHOD MAY NOT ANSWER, BUT IT MAY VETO. The bare call
-              may be that method of the enclosing class: `Lookup(Name, Info)`
-              inside TBnRun means TBnRun.Lookup(...; out AInfo), while a free
-              Lookup(const AClassQName, AMember: string) in another unit said
-              "const" and reported Info at error severity on the line that
-              fills it (DLTester DLT.T4as4.UbaMethodHomonym). A method whose mode at
-              this position differs makes the call ambiguous -> pmUnknown. }
-            if Syms[I].Signature = '' then Continue;
-            if Syms[I].Kind = skMethod then
-            begin
-              if ModeOf(Syms[I].Signature, M) then
-                if not MethodAny then
-                begin
-                  MethodSeen := M;
-                  MethodAny := True;
-                end
-                else if M <> MethodSeen then
-                  MethodSeen := pmUnknown;
-              Continue;
-            end;
-            if not (Syms[I].Kind in [skProcedure, skFunction]) then Continue;  // dl:ok nonminimal-bool@cf35 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-            if not ModeOf(Syms[I].Signature, M) then Continue;
-            if not Any then begin Seen := M;
-            Any := True; end
-            else if M <> Seen then begin Seen := pmUnknown;
-            Break; end;
-          end;
-          if Any and MethodAny and (MethodSeen <> Seen) then Seen := pmUnknown;
-          Result := if Any then Seen else pmUnknown;
-        finally
-          OracleCheckPM(Verifying, Cached, Result, Key);
-          AStore.FlowOracles.ParamMd.AddOrSetValue(Key, Ord(Result));
-        end;
-        finally
-          OracleTick(ORACLE_PARAM, T0, 0, Miss);
-        end;
-      end
-  else
-    ParamMode := nil;
-
-  { SAME-UNIT SIGNATURES, add-only. A free routine declared in THIS file with an
-    untyped `var X` / `out X` (or a typed var/out) parameter writes the matching
-    argument, whether or not a store is open: `FillBuf(pb[0], 2)` then a read of
-    `pb[0]` was reported on the line that fills it. Only var/out is ever
-    answered (everything else stays pmUnknown, i.e. the pre-existing
-    conservative behaviour), and only when every same-named routine in the file
-    agrees at that position, so this can only withdraw a spurious read. }
-  StoreModes := ParamMode;
-  UnitSigs := nil;
-  ParamMode :=
-    function(const ACalleeName: string; AIndex: Integer): TParamMode
-    var
-      Sigs: TArray<string>;
-      Sg  : string;
-      PS  : TArray<TParamPart>;
-      M, Seen: TParamMode;
-      First: Boolean;
-      Mt  : TMatch;
-      Key : string;
-      Cur : TArray<string>;
-    begin
-      Result := pmUnknown;
-      if Assigned(StoreModes) then Result := StoreModes(ACalleeName, AIndex);
-      if (Result <> pmUnknown) or (ACalleeName = '') or (AIndex < 0) then Exit;
-      if UnitSigs = nil then
-      begin
-        UnitSigs := TDictionary<string, TArray<string>>.Create;
-        for Mt in TRegEx.Matches(TEncoding.ANSI.GetString(PF.Src),
-                    '(?im)^[ \t]*(?:class[ \t]+)?(?:procedure|function)[ \t]+(\w+)[ \t]*(\([^)]*\))') do
-        begin
-          Key := LowerCase(Mt.Groups[1].Value);
-          if not UnitSigs.TryGetValue(Key, Cur) then Cur := nil;
-          UnitSigs.AddOrSetValue(Key, Cur + [Mt.Groups[2].Value]);
-        end;
-      end;
-      if not UnitSigs.TryGetValue(LowerCase(ACalleeName), Sigs) then Exit;
-      First := True;
-      Seen  := pmUnknown;
-      for Sg in Sigs do
-      begin
-        PS := ParseSignatureParams(Sg);
-        if AIndex > High(PS) then Exit;
-        if SameText(PS[AIndex].Modifier, 'var') then M := pmVar
-        else if SameText(PS[AIndex].Modifier, 'out') then M := pmOut
-        else Exit;
-        if First then
-        begin
-          Seen  := M;
-          First := False;
-        end
-        else if M <> Seen then Exit;
-      end;
-      Result := Seen;
-    end;
+  { 2.5 USEAFTERFREE25: the callee-mode lookup (store, then same-unit signatures) lives in MakeParamModeLookup,
+    shared with use-after-free. Built after PF is parsed: the same-unit half reads PF.Src. }
+  ParamMode := MakeParamModeLookup(AStore, ALibStore, PF.Src);
 
   SameUnitClassKinds := nil; { built on first need, see CheckRoutine }
   CalleeProcs := nil;
@@ -6739,7 +6782,6 @@ begin
     SameUnitClassKinds.Free;
     SlFacts.Free;
     SlKinds.Free;
-    UnitSigs.Free;
     Findings.Free;
     { 1.66 INPROC: every closure above lives in ONE frame, and ParamMode (via StoreModes) and
       ArgMode (via ParamMode) hold closures of that same frame -- a reference cycle that kept the
@@ -6747,7 +6789,6 @@ begin
       hosts) that left the index open: lint-all --db could not be renamed or re-indexed. }
     ArgMode := nil;
     ParamMode := nil;
-    StoreModes := nil;
     RecMethodDef := nil;
     OwnsOracle := nil;
   end;

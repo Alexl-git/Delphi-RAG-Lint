@@ -18663,7 +18663,7 @@ begin
       { v0.50: object created + freed without try-finally (leak on exception) }
       if LintGateOpen(NarrowRule, GateKept, ['unprotected-object-free']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnprotectedFree(EffPath);
       { v0.52: use of an object after X.Free (dangling reference) }
-      if LintGateOpen(NarrowRule, GateKept, ['use-after-free']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUseAfterFree(EffPath);
+      if LintGateOpen(NarrowRule, GateKept, ['use-after-free']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUseAfterFree(EffPath, FlowStore, FlowLibStore);
       { v0.56: UI access inside a TThread.Execute (not thread-safe) }
       if LintGateOpen(NarrowRule, GateKept, ['ui-access-in-thread']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUiThread(EffPath);
       { v0.61: unit-level global variable whose type is the form class -- potential leak }
@@ -24540,7 +24540,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, ['unprotected-object-free']) then
           ScanAdd(11, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnprotectedFree          (PasPath));
         if LintGateOpen(Nr, FlowKeep, ['use-after-free']) then
-          ScanAdd(12, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUseAfterFree             (PasPath));
+          ScanAdd(12, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUseAfterFree             (PasPath, Store, LibStore));
         if LintGateOpen(Nr, FlowKeep, ['ui-access-in-thread']) then
           ScanAdd(13, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUiThread                 (PasPath));
         if LintGateOpen(Nr, FlowKeep, ['global-form-variable']) then
