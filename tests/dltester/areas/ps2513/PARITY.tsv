@@ -1,0 +1,18 @@
+# PS25-13 (2.5): proof rows for run_lint_dependent_project_not_recompiled (new twin, area ps2513) and run_v162_ORM3_FILL_CAPTION (twin completed with U0/U1 in area t3s1); run_dfm_grammar_corpus_ab keeps its rows in areas\T4fs16
+autotest__run_lint_dependent_project_not_recompiled	all three fixture projects indexed	TDLPs2513LintDependentProjectTest.TPs2513DependentCheck	exe	check-for-check
+autotest__run_lint_dependent_project_not_recompiled	the fixture reached the state under test (ProjB carries a stamp)	TDLPs2513LintDependentProjectTest.TPs2513DependentCheck	exe	check-for-check
+autotest__run_lint_dependent_project_not_recompiled	CONTROL a stamped fixture produces at least one row	TDLPs2513LintDependentProjectTest.TPs2513DependentCheck	exe	check-for-check
+autotest__run_lint_dependent_project_not_recompiled	POS a project that compiled BEFORE the edit is reported	TDLPs2513LintDependentProjectTest.TPs2513DependentCheck	exe	check-for-check
+autotest__run_lint_dependent_project_not_recompiled	POS it fires against the CURRENT DISK mtime, with A's index deliberately stale	TDLPs2513LintDependentProjectTest.TPs2513DependentCheck	exe	check-for-check
+autotest__run_lint_dependent_project_not_recompiled	NEG a NULL stamp (never compiled) is SILENT, not stale	TDLPs2513LintDependentProjectTest.TPs2513DependentCheck	exe	check-for-check
+autotest__run_lint_dependent_project_not_recompiled	the rule is ON by default -- no --enable needed (owner ruling 2026-09-14)	TDLPs2513LintDependentProjectTest.TPs2513DependentCheck	exe	check-for-check
+autotest__run_lint_dependent_project_not_recompiled	the finding CLEARS once that project is rebuilt	TDLPs2513LintDependentProjectTest.TPs2513DependentCheck	exe	check-for-check
+autotest__run_v162_ORM3_FILL_CAPTION	U0 the unit tests build	TDLT3s1Orm3FillCaptionTest.T1Orm3FillCaptionCheck	exe	check-for-check
+autotest__run_v162_ORM3_FILL_CAPTION	U1 unit tests (*	TDLT3s1Orm3FillCaptionTest.T1Orm3FillCaptionCheck	exe	pattern
+autotest__run_v162_ORM3_FILL_CAPTION	C1 a label = the field name (any case) is not stored	TDLT3s1Orm3FillCaptionTest.T1Orm3FillCaptionCheck	exe	pattern
+autotest__run_v162_ORM3_FILL_CAPTION	C2 a ~ label is stored normalised	TDLT3s1Orm3FillCaptionTest.T1Orm3FillCaptionCheck	exe	check-for-check
+autotest__run_v162_ORM3_FILL_CAPTION	C3 disagreeing datasets: the most stated caption checked, the other unchecked	TDLT3s1Orm3FillCaptionTest.T1Orm3FillCaptionCheck	exe	check-for-check
+autotest__run_v162_ORM3_FILL_CAPTION	C3b apply writes the 5 checked changes	TDLT3s1Orm3FillCaptionTest.T1Orm3FillCaptionCheck	exe	check-for-check
+autotest__run_v162_ORM3_FILL_CAPTION	C4 a real repository caption wins: unchecked update + warning	TDLT3s1Orm3FillCaptionTest.T1Orm3FillCaptionCheck	exe	check-for-check
+autotest__run_v162_ORM3_FILL_CAPTION	C5 an empty repository caption takes the DFM label, checked	TDLT3s1Orm3FillCaptionTest.T1Orm3FillCaptionCheck	exe	check-for-check
+autotest__run_v162_ORM3_FILL_CAPTION	C6 equal after normalising / equal = no change	TDLT3s1Orm3FillCaptionTest.T1Orm3FillCaptionCheck	exe	check-for-check

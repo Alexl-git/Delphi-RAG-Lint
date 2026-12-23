@@ -1,0 +1,4 @@
+# twin test	mutation	result
+TDLPs2513LintDependentProjectTest.TPs2513DependentCheck	stub engine (stub-engine.exe) as the engine under test	8 of 8 failed (nothing indexed, nothing stamped); runner: the indexed check FAIL, then SKIP (stamped=0)
+TDLT3s1Orm3FillCaptionTest.T1Orm3FillCaptionCheck	stub engine (U0/U1 still build and pass: they do not use the engine)	7 of 9 failed (C1..C6 and C3b); runner -SkipUnit: the same 7 FAIL lines + exit 1
+TDLT4fs16DfmCorpusAbTest.T1S16DfmAbCheck	A = B (current dll-win64 DLL on both sides): the positive control is gone	C2 failed (both controls A=OK); runner: the same two C2 FAIL lines + exit 1
