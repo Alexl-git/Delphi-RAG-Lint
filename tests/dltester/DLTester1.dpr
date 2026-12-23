@@ -597,6 +597,8 @@ uses
   DLT.V230cqsmemo23.CqsMemo in 'areas\v230cqsmemo23\DLT.V230cqsmemo23.CqsMemo.pas',
   DLT.Area.V240cqstail24 in 'areas\v240cqstail24\DLT.Area.V240cqstail24.pas',
   DLT.V240cqstail24.CacheMemo in 'areas\v240cqstail24\DLT.V240cqstail24.CacheMemo.pas',
+  DLT.Area.V240fpfix246 in 'areas\v240fpfix246\DLT.Area.V240fpfix246.pas',
+  DLT.V240fpfix246.EffectFp in 'areas\v240fpfix246\DLT.V240fpfix246.EffectFp.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
   DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',

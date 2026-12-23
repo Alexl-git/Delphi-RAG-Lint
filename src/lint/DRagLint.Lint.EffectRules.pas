@@ -77,7 +77,9 @@ const
 /// That is the stop-at-the-first-failure idiom: once X is False the fetch
 /// would only fill parameters whose contract is void on failure. An
 /// <c>or</c>-accumulator over a fetch, and an <c>and</c>-accumulator over any
-/// other effect, still fire. Never raises.
+/// other effect, still fire. 2.4 FPFIX24-6: a Boolean callee whose only PROVEN effect is writing a var / out parameter
+/// (no global / own-field / heap flag; the `?` beside it is a gap, not an effect)
+/// is deliberate too -- the parse chain `if ReadStr(P, S) and ScanNumber(P, N)`. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
 /// <para>Calls: Default, DRagLint.Analysis.Purity.TEffectSummary.Decode, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsWithFacts, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAllSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.ResolvedCallsOnly, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get (+28 more)</para>
@@ -108,7 +110,10 @@ function CollectSideEffectInShortCircuit(const AStore: ISymbolStore;
 /// accessor and an indexed or dotted accessor expression are not judged.
 /// LAZY-INIT / MEMO EXEMPTION: a getter whose body has an if / while condition
 /// that tests <c>nil</c>, calls <c>Assigned</c>, or names a variable the getter
-/// itself assigns (other than Result) is exempt. Never raises.
+/// itself assigns (other than Result) is exempt. 2.4 FPFIX24-6: so is a getter that only CALLS lazy-init routines
+/// (<c>ValidateListBox; Result:= FList.Top</c>): it assigns nothing but Result, has no heap or parameter write, and
+/// every resolved callee is proven effect-free, a lazy-init routine or such a getter. A getter that also writes another
+/// field or a global, or calls an effectful routine, still fires. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
 /// <para>Calls: Default, DRagLint.Analysis.Purity.TEffectSummary.Decode, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsWithFacts, DRagLint.Core.Interfaces.ISymbolStore.GetAllSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.EffectRules.CollectNodesOfType, DRagLint.Lint.EffectRules.IsLazyInitGetter, DRagLint.Lint.EffectRules.NodeText (+24 more)</para>
@@ -794,6 +799,11 @@ begin
       var BoolRet: Boolean:= IsBooleanReturn(Sym.Signature);
       var Deliberate: Boolean:= CalleeIsDeliberate(AStore, Sym, Sum, SF.EffectWitness, BoolRet, Memo);
       var Fetch: Boolean:= CalleeIsAccumulatorFetch(Sym, Sum, BoolRet);
+      { 2.4 FPFIX24-6 P1: a Boolean callee whose only PROVEN effect is writing a var / out parameter is the parse
+        chain `if ReadStr(P, S) and ScanNumber(P, N)`; the `?` beside it is a gap in the proof, not an effect (a
+        witness that is itself a gap never reaches here). A global, own-field or heap flag beside it still fires. }
+      if BoolRet and (Length(Written) > 0) and (Sum.Flags * [efGlobal, efSelfFields, efHeap] = []) then
+        Deliberate:= True;
       for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
         var FileId: Int64;
@@ -1147,6 +1157,66 @@ begin
   Result:= True;
 end;
 
+{ 2.4 FPFIX24-6 P2: True when a getter's every effect comes through lazy-init callees -- it is proven effect-free, or
+  it has no heap or parameter write, assigns nothing but Result, makes no unresolved call that is not a purity axiom
+  or effect-free built-in, and every resolved callee is itself proven effect-free, a lazy-init routine
+  (IsMemoRoutine: every write sits under an if that tests nil, Assigned or what the body assigns) or such a getter
+  (to CMaxDepth levels), with at least one lazy-init callee. The lazy-init callee's own callees are not followed. A
+  getter that assigns a second field or a global, or calls an effectful routine, answers False. }
+function IsLazyChainGetter(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;
+  const ASym: TSymbol; ADepth: Integer): Boolean;
+const
+  CMaxDepth = 3;
+var
+  Nodes: TList<TTSNode>;
+begin
+  Result:= False;
+  var SF: TSymbolFacts;
+  if (ADepth > CMaxDepth) or not AFacts.TryGetValue(ASym.Id, SF) then Exit;
+  if SF.EffectFree = CEffectFreeProven then Exit(True);
+  var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
+  if (efHeap in Sum.Flags) or (Length(Sum.Params) > 0) or (ASym.ImplStartLine <= 0) then Exit;
+  var PF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(ASym.FileId));
+  if PF.Tree = nil then Exit;
+  var Proc: TTSNode:= FindDefProcAt(PF.Tree.RootNode, ASym.ImplStartLine - 1);
+  if Proc.IsNull then Exit;
+  var Body: TTSNode:= Proc.ChildByField('body');
+  if Body.IsNull then Exit;
+  Nodes:= TList<TTSNode>.Create;
+  try
+    CollectNodesOfType(Body, 'assignment', Nodes);
+    for var A in Nodes do
+    begin
+      var Lhs: string:= LowerCase(Trim(NodeText(A.ChildByField('lhs'), PF.Src)));
+      if (Lhs <> 'result') and not SameText(Lhs, ASym.Name) then Exit;
+    end;
+  finally
+    Nodes.Free;
+  end;
+  for var R in AStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
+  begin
+    var BSum: TEffectSummary;
+    if IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
+    if not (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit;
+  end;
+  var Lazy: Boolean:= False;
+  for var E in AStore.GetCallEdgesFromSymbol(ASym.Id) do
+  begin
+    var CSym: TSymbol:= AStore.GetSymbolById(E.TargetSymbolId);
+    var CF: TSymbolFacts;
+    if (CSym.Id <> E.TargetSymbolId) or not AFacts.TryGetValue(CSym.Id, CF) then Exit;
+    if CF.EffectFree = CEffectFreeProven then Continue;
+    var CPF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(CSym.FileId));
+    if (CPF.Tree <> nil) and (CSym.ImplStartLine > 0) and IsMemoRoutine(CPF.Tree.RootNode, CPF.Src, CSym) then
+      Lazy:= True
+    else if IsLazyChainGetter(AStore, AFacts, CSym, ADepth + 1) then
+      Lazy:= True
+    else
+      Exit;
+  end;
+  Result:= Lazy;
+end;
+
 function CollectPropertyGetterWithEffect(const AStore: ISymbolStore;
   AOnlyFileId: Int64): TArray<TLintFinding>;
 var
@@ -1197,6 +1267,7 @@ begin
         var Getter: TSymbol;
         if not Pair.Value.TryGetValue(LowerCase(Cls + '.' + GName), Getter) then Continue;
         if IsLazyInitGetter(PF.Tree.RootNode, PF.Src, Getter) then Continue;
+        if IsLazyChainGetter(AStore, Facts, Getter, 0) then Continue; { 2.4 FPFIX24-6 P2 }
         var SF: TSymbolFacts:= Facts[Getter.Id];
         var PName: string:= NodeText(P.ChildByField('name'), PF.Src);
         var Fd: TLintFinding:= Default(TLintFinding);
