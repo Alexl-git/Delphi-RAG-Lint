@@ -7,6 +7,12 @@
   "since": "1.53.0-alpha",
   "summary": "Measures drag-lint resolution against DelphiLSP: samples resolved references and reports the mismatch rate and the rows",
   "intro": "Internal measurement verb: takes a deterministic sample of resolved references from one project index, asks DelphiLSP where each name is declared, and reports how often the two disagree; read-only, needs a .delphilsp.json.",
+  "help": {
+    "what": "`drag-lint verify-index --project <x.dproj> --db <copy.sqlite>` takes a deterministic sample of resolved references from one project index, asks DelphiLSP where each name is declared, and reports how often the two disagree, with the rows. It is read-only and needs a .delphilsp.json.",
+    "when": "It is a measurement for the resolver's maintainers and for anyone judging how far to trust the index on their code; use `--dry-run` to see what would be asked before starting DelphiLSP.",
+    "example": "```text\ndrag-lint verify-index --project App.dproj --db _D-RAG\\App.copy.sqlite --sample 200 --seed 1 --json\n```\n\nreports the sample size, the number of mismatches and each mismatching row; the same seed gives the same sample.",
+    "flags": "--sample N and --seed fix the sample; --delphi-lsp-config names the .delphilsp.json; --delphi-lsp and --delphi-lsp-bits locate the server; --timeout-ms and --warmup-ms bound the waits; --dry-run lists the sample and starts nothing; --trace writes a log; --json prints the result."
+  },
   "wikiPage": "verify-index",
   "surfaces": [
     {

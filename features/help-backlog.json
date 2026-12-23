@@ -338,25 +338,6 @@
     "target-compiler",
     "team-export",
     "team-site",
-    "test-results",
-    "v210-connection-and-input-security",
-    "v210-n45-lint-stubs",
-    "v210-number-rules",
-    "v210-secret-files",
-    "v220-nullable-read-as-value",
-    "v220-schema-precision-loss",
-    "v220-taint-weak-crypto",
-    "verify-before-write",
-    "verify-edit",
-    "verify-index",
-    "vscode-extension",
-    "warm-rule-cache",
-    "weak-tls-version",
-    "wiki-blocks-authoring",
-    "wiki",
-    "wikigen-gen-wiki",
-    "workspace-add",
-    "workspace-index",
-    "workspace-status"
+    "test-results"
   ]
 }

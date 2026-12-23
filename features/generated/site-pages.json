@@ -1676,75 +1676,75 @@
     "version": "2.3.0"
   },
   "features/v210-connection-and-input-security.md": {
-    "hash": "7457716d7d77de7c91a9e5f5ce03ae949bb6871106aebf7f41a0fca8bf171de3",
-    "version": "2.2.0"
+    "hash": "cdfdf223bec7315506dd7938b2a15919beb560d98e152b3557351e694b01fe1b",
+    "version": "2.3.0"
   },
   "features/v210-n45-lint-stubs.md": {
-    "hash": "1249eeadf035f809aed1c49c27462f82fc1dc195ba5bb47d4303c26925f7f39d",
-    "version": "2.2.0"
+    "hash": "a6252451e2849428a898b27478892c9930a66a4c1bb391d1db903e331c8c6ded",
+    "version": "2.3.0"
   },
   "features/v210-number-rules.md": {
-    "hash": "44cf332699d60d1679735e787a1d9e6cb7d92c5674c6361e632ce69cf7089913",
-    "version": "2.2.0"
+    "hash": "8824d1db81e5ceb9f49b850b1bf59589be65ccbeff2a2f4193d265ddda96f49f",
+    "version": "2.3.0"
   },
   "features/v210-secret-files.md": {
-    "hash": "ff400b388dcc0a4c96ec97dd79b886f9d0d22734232ea65e0db917d7cfd1489f",
-    "version": "2.2.0"
+    "hash": "758ffff0ed7edd5e0e9898f21d6f5b886755c9311fe37fe9219576d3807222d9",
+    "version": "2.3.0"
   },
   "features/v220-nullable-read-as-value.md": {
-    "hash": "5fc7c19d2244f81d5994d1a0301cb9584dd68e86d7953aa1bbe44e152f1227b9",
-    "version": "2.2.0"
+    "hash": "89f51e5dbd18df7cf3c270c47b416576d2e963feb6d1839c2d19d860e3e97d07",
+    "version": "2.3.0"
   },
   "features/v220-schema-precision-loss.md": {
-    "hash": "2f1fa9d5edc0be214281c70b0544523c811ef37754450cbbe3b3047e10c9190b",
-    "version": "2.2.0"
+    "hash": "72daf0587245fe1d75ce0cdf7005feef526a4da40ef1060a25ba68118a59fbeb",
+    "version": "2.3.0"
   },
   "features/v220-taint-weak-crypto.md": {
-    "hash": "066f59c6ef7691c1e66d085d58dfd8e240c830720552164c73b01eaeedb74a0c",
-    "version": "2.2.0"
+    "hash": "3b0a71800849f91610abcb6c3d9b7b8829d8e24698b24ba57c5c8bb3c974e1e4",
+    "version": "2.3.0"
   },
   "features/verify-before-write.md": {
-    "hash": "6bb1f3c92d46693303b754510019e75a50392808ab42fb89a5a2a82b8baa0da4",
-    "version": "2.0.1"
+    "hash": "f83d7cc1acabfed2ae2638cab9a4f5b401643c513e631716af69269966ae0621",
+    "version": "2.3.0"
   },
   "features/verify-edit.md": {
-    "hash": "debb1cc0db6305fdd6b4e85e32aa48f4564d01d8127f41d294ea338fe7428f21",
-    "version": "2.0.1"
+    "hash": "e47607e9d35f915643b92a10202c4c33683d614dc975681afef47e0817dbffcf",
+    "version": "2.3.0"
   },
   "features/vscode-extension.md": {
-    "hash": "ee0ff3acb209636ca056d2085fd2753f0ca0d82fb68d1c631fe1305f3f438cc7",
-    "version": "2.1.0"
+    "hash": "54c5a018d35e3475f53aa60015154374546d83e75ddfb94de00762302cd5c4a0",
+    "version": "2.3.0"
   },
   "features/warm-rule-cache.md": {
-    "hash": "483f416563331797de9bd7a10b0766a3a609929371cebc5b0bed5af9b98b5c10",
-    "version": "2.2.0"
+    "hash": "8572871284c1545e761ed2e502c69cc529b75ec205ddf74b6034731e07f23dec",
+    "version": "2.3.0"
   },
   "features/weak-tls-version.md": {
-    "hash": "bef1f54ef96837c825f02c92d25d8a3b35f99eb203a408f1f813e1bb4a7ac89f",
-    "version": "2.2.0"
+    "hash": "faf52943d3bf44875ac4ab8073c82f052be1d5c333c0f79783aab888fea4013f",
+    "version": "2.3.0"
   },
   "features/wiki-blocks-authoring.md": {
-    "hash": "7c12c61b2a160448044acba9a1e700c53922c9e03198884932d198abe193f0db",
-    "version": "1.66.0-alpha"
+    "hash": "c5fa2a459c7b44b220cc04bc626924c786cc9bccbeab0f556884e3a8e183e368",
+    "version": "2.3.0"
   },
   "features/wiki.md": {
-    "hash": "0110f3eefa8e10ab28dc952836b35c7db32446ea79156a8853e3a2243467fa95",
-    "version": "1.66.0-alpha"
+    "hash": "e79be70ff846db94480dc9e7f2b894bdf91e5ca8225d23c64ea4f127abc7e528",
+    "version": "2.3.0"
   },
   "features/wikigen-gen-wiki.md": {
-    "hash": "d5175a5930652f28bacda9cfa716de3315e4e86c05306217245630a0bcab5071",
-    "version": "2.1.0"
+    "hash": "f808e3cd129af6ba68fae01c4c8beadce039944fa8c8d22d6bd78c1cab971e59",
+    "version": "2.3.0"
   },
   "features/workspace-add.md": {
-    "hash": "fc52993da2db307977b79297bbc8db28c3ced2965d9a3e9e97620ef2475385e5",
-    "version": "2.1.0"
+    "hash": "b5343496e9eb471e113a359a94b0ef11b1d9f6aa59326ed31cfcb92534450397",
+    "version": "2.3.0"
   },
   "features/workspace-index.md": {
-    "hash": "938ecd1427bcfe2bbdd529e833dd0fde7b55ed7773b1f668e810586a6511499d",
-    "version": "2.1.0"
+    "hash": "e56f20624b031d790a376a77394e23646befcd424f1051e6d041e5aef021f815",
+    "version": "2.3.0"
   },
   "features/workspace-status.md": {
-    "hash": "7b440a54846b08093fda7ccfd694f36e7ee2cb92e0c7d8215b5f0fd94c8eb859",
-    "version": "2.1.0"
+    "hash": "92ebbac661df000313c13c29df5900ecfa5ca2f422671367c2df69c9b9deea15",
+    "version": "2.3.0"
   }
 }

@@ -7,6 +7,12 @@
   "since": "1.70.0-alpha",
   "summary": "Compile errors of an edited unit and of the units that depend on it, from DelphiLSP, before anybody trusts the edit",
   "intro": "Read this after an edit, by hand or by an AI agent, and before a build: it asks DelphiLSP for the compile errors of the unit and of every unit that depends on it, and says plainly what it could not check.",
+  "help": {
+    "what": "`drag-lint verify-edit <unit.pas>` asks DelphiLSP for the compile errors of the unit and of every unit that depends on it and writes nothing. `--buffer <file>` checks a text before it is written, and `--stdin` answers many requests with one warm DelphiLSP. It says plainly what it could not check. It needs the project's .delphilsp.json.",
+    "when": "Use it after an edit, by hand or by an AI agent, and before a build: the answer arrives in seconds and the verdict has an exit code a script can read.",
+    "example": "```text\ndrag-lint verify-edit src\\Orders.pas --project App.dproj --db _D-RAG\\App.sqlite\ndrag-lint verify-edit src\\Orders.pas --buffer edited.txt --json\n```\n\nExit 0 means no errors in what was checked, 1 errors, 2 not checked, 3 incomplete; the second form checks a proposed text without touching the file.",
+    "flags": "--buffer and --stdin choose what is checked; --project and --delphi-lsp-config say how DelphiLSP is configured; --db finds the dependants; --max-dependants (default 40) and --timeout-ms bound the work; --delphi-lsp and --delphi-lsp-bits select the server; --json or --format json give the verdict, errors, checked and notChecked lists."
+  },
   "wikiPage": "verify-edit",
   "surfaces": [
     {

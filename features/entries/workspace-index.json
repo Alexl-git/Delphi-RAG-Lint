@@ -7,6 +7,12 @@
   "since": "0.6.0-alpha",
   "summary": "Indexes every project registered in a .drag-lint-workspace.json workspace config in one pass",
   "intro": "Read this when you want to (re)build the indexes of every project in a workspace in one pass instead of one project at a time.",
+  "help": {
+    "what": "`drag-lint workspace index` indexes every project registered in the `.drag-lint-workspace.json` workspace config in one pass, into the shared index.",
+    "when": "Use it to build or refresh all indexes of a multi-project workspace at once, after a pull or when a new project was added with `workspace add`.",
+    "example": "```text\ndrag-lint workspace index --config .drag-lint-workspace.json\n```\n\nindexes each registered project in turn and prints the progress per project; check the result with `drag-lint workspace status`.",
+    "flags": "--config names the workspace config file (without it the default .drag-lint-workspace.json is used)."
+  },
   "wikiPage": "workspace-index",
   "surfaces": [
     {

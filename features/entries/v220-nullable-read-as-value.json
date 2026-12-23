@@ -7,6 +7,12 @@
   "since": "2.2.0",
   "summary": "Warns (OFF) about a nullable column read as a value with no IsNull check; with typefacts it also judges with-blocks and field variables",
   "intro": "Read this to see which reads turn NULL into 0, False or 1899-12-30, which sites need a typefacts fact, and what the typed rules line at the end of lint-all means.",
+  "help": {
+    "what": "The opt-in rule `nullable-read-as-value` of `drag-lint lint-all` (see docs\\wiki\\nullable-read-as-value.md) warns when a nullable column is read as a plain value with no `IsNull` check, for example `AsInteger` reading NULL as 0. With typefacts it also judges `with` blocks and field variables.",
+    "when": "Use it when NULL in the database turns into 0, False or 1899-12-30 in your program and nobody notices until a report is wrong.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable nullable-read-as-value --rule nullable-read-as-value\n```\n\nA finding reads `AMOUNTS.QTY is nullable (INTEGER): AsInteger reads NULL as 0, and this routine never asks IsNull (field repository)`, with the line of the read.",
+    "flags": "--db is required; --project and --repo connect the field repository the nullability comes from; --enable and --rule switch it on and limit the run. Run `drag-lint typefacts` first for the sites the index cannot type."
+  },
   "wikiPage": "nullable-read-as-value",
   "surfaces": [
     {

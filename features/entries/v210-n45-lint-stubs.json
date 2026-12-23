@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "unused-parameter skips empty or comment-only bodies (option, default on); duplicate-global-decl says same signature or different signature, hides",
   "intro": "Read this when unused-parameter no longer reports a stub routine, when you want it back (set the threshold to 0), or when a duplicate-global-decl finding says same signature or different signature, hides.",
+  "help": {
+    "what": "Two wording and behaviour changes of `drag-lint lint-all`: the `unused-parameter` rule skips routines whose body is empty or only a comment (the threshold `unused-parameter-skip-empty-body`, on by default), and a `duplicate-global-decl` finding now says `same signature` or `different signature, hides`.",
+    "when": "Read it when `unused-parameter` no longer reports a stub routine, when you want it back, or when a `duplicate-global-decl` message uses the new wording.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --library-db C:\\Projects\\.drag-lint\\library-Win32-D13.sqlite --rule unused-parameter\n```\n\nTo report stub routines again, set `{ \"thresholds\": { \"unused-parameter-skip-empty-body\": 0 } }` in the lint configuration.",
+    "flags": "--db names the project index and --library-db the platform library; --rule limits the run to `unused-parameter` or `duplicate-global-decl`; the threshold is a lint-configuration setting, not a flag."
+  },
   "wikiPage": "unused-parameter-stub-210",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "0.6.0-alpha",
   "summary": "Reports the status of every project registered in a .drag-lint-workspace.json workspace config",
   "intro": "Read this when you want to see at a glance how many files of each workspace project are in the shared index; a project with 0 files is not indexed yet.",
+  "help": {
+    "what": "`drag-lint workspace status` reports the status of every project registered in the `.drag-lint-workspace.json` workspace config: for each project, how many of its files are in the shared index.",
+    "when": "Use it to see at a glance whether a workspace is indexed: a project with 0 files is not indexed yet and needs `drag-lint workspace index`.",
+    "example": "```text\ndrag-lint workspace status --config .drag-lint-workspace.json\n```\n\nprints one line per registered project with its file count.",
+    "flags": "--config names the workspace config file (without it the default .drag-lint-workspace.json is used)."
+  },
   "wikiPage": "workspace-status",
   "surfaces": [
     {

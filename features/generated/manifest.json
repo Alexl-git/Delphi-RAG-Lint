@@ -2087,6 +2087,12 @@
       "since": "1.53.0-alpha",
       "summary": "Measures drag-lint resolution against DelphiLSP: samples resolved references and reports the mismatch rate and the rows",
       "intro": "Internal measurement verb: takes a deterministic sample of resolved references from one project index, asks DelphiLSP where each name is declared, and reports how often the two disagree; read-only, needs a .delphilsp.json.",
+      "help": {
+        "what": "`drag-lint verify-index --project <x.dproj> --db <copy.sqlite>` takes a deterministic sample of resolved references from one project index, asks DelphiLSP where each name is declared, and reports how often the two disagree, with the rows. It is read-only and needs a .delphilsp.json.",
+        "when": "It is a measurement for the resolver's maintainers and for anyone judging how far to trust the index on their code; use `--dry-run` to see what would be asked before starting DelphiLSP.",
+        "example": "```text\ndrag-lint verify-index --project App.dproj --db _D-RAG\\App.copy.sqlite --sample 200 --seed 1 --json\n```\n\nreports the sample size, the number of mismatches and each mismatching row; the same seed gives the same sample.",
+        "flags": "--sample N and --seed fix the sample; --delphi-lsp-config names the .delphilsp.json; --delphi-lsp and --delphi-lsp-bits locate the server; --timeout-ms and --warmup-ms bound the waits; --dry-run lists the sample and starts nothing; --trace writes a log; --json prints the result."
+      },
       "wikiPage": "verify-index",
       "surfaces": [
         {
@@ -4727,6 +4733,12 @@
       "since": "1.7.0-alpha",
       "summary": "Looks up the dl:wiki concept topics a team has written into their own doc comments, and routes a human phrase to the code that implements it",
       "intro": "Read this when you have a human phrase such as the scheduler and want the code behind it: wiki routes the phrase to the symbol that a team has marked with a dl:wiki block, and can list or check all topics.",
+      "help": {
+        "what": "`drag-lint wiki --term \"<phrase>\"` looks up the `dl:wiki` concept topics a team has written into its own doc comments and routes a human phrase to the code that implements it. `--list` prints every topic and `--check` resolves every `SeeCode` entry and reports drift.",
+        "when": "Use it when you have a phrase from a conversation or a ticket, such as the scheduler, and want the symbol behind it without knowing what it is called in code.",
+        "example": "```text\ndrag-lint wiki --term \"scheduler\" --db _D-RAG\\App.sqlite\ndrag-lint wiki --list --db _D-RAG\\App.sqlite\ndrag-lint wiki --check --db _D-RAG\\App.sqlite\n```\n\nThe first prints the topics that match the phrase and the symbols they name; the second lists all topics; the third reports any block that points at code that has moved.",
+        "flags": "--term is the phrase to route; --list prints every topic; --check validates the SeeCode entries; --db names the index; --json for tools."
+      },
       "wikiPage": "wiki",
       "surfaces": [
         {
@@ -6212,6 +6224,12 @@
       "since": "2.1.0",
       "summary": "db-transport-not-secured, ssh-host-key-not-checked, taint-mail-header (all OFF by default)",
       "intro": "Read this for the security rules of version 2.1: a database connection without encryption or with any server certificate accepted (code and form files), an SSH connection that accepts any host key, and request text in a mail header.",
+      "help": {
+        "what": "Three opt-in `drag-lint lint` rules from 2.1: `db-transport-not-secured` (a database connection without encryption or with any server certificate accepted, in code and in form files), `ssh-host-key-not-checked` (an SSH or SFTP connection that accepts any host key) and `taint-mail-header` (text from an HTTP request that reaches a mail header, CWE-93).",
+        "when": "Use them before shipping code that connects out or sends mail: they find the connection that works in the test lab and can be intercepted in the field, and the request text that lets an attacker add mail headers.",
+        "example": "```text\ndrag-lint lint DataModule.pas --enable db-transport-not-secured\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable db-transport-not-secured,ssh-host-key-not-checked,taint-mail-header\n```\n\nThe second line turns the three rules on for the whole project; the taint rule needs the index to follow the text from the request to the header.",
+        "flags": "--enable switches the opt-in rules on for a run; --rule limits the run to them; --db is required for `taint-mail-header`; --disable mutes one; --json for tools."
+      },
       "wikiPage": "v210-connection-and-input-security",
       "surfaces": [
         {
@@ -13492,6 +13510,12 @@
       "since": "2.2.0",
       "summary": "Warns (OFF) about a nullable column read as a value with no IsNull check; with typefacts it also judges with-blocks and field variables",
       "intro": "Read this to see which reads turn NULL into 0, False or 1899-12-30, which sites need a typefacts fact, and what the typed rules line at the end of lint-all means.",
+      "help": {
+        "what": "The opt-in rule `nullable-read-as-value` of `drag-lint lint-all` (see docs\\wiki\\nullable-read-as-value.md) warns when a nullable column is read as a plain value with no `IsNull` check, for example `AsInteger` reading NULL as 0. With typefacts it also judges `with` blocks and field variables.",
+        "when": "Use it when NULL in the database turns into 0, False or 1899-12-30 in your program and nobody notices until a report is wrong.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable nullable-read-as-value --rule nullable-read-as-value\n```\n\nA finding reads `AMOUNTS.QTY is nullable (INTEGER): AsInteger reads NULL as 0, and this routine never asks IsNull (field repository)`, with the line of the read.",
+        "flags": "--db is required; --project and --repo connect the field repository the nullability comes from; --enable and --rule switch it on and limit the run. Run `drag-lint typefacts` first for the sites the index cannot type."
+      },
       "wikiPage": "nullable-read-as-value",
       "surfaces": [
         {
@@ -13517,6 +13541,12 @@
       "since": "2.2.0",
       "summary": "Warns (OFF) about a field read that loses digits: AsInteger on BIGINT or NUMERIC, AsFloat on DECFLOAT(34); lint takes --repo for the schema rules",
       "intro": "Read this to see which accessor and column pairs lose digits, what FireDAC does in each case, where the rule stays silent, and how --repo lets two projects share one field repository.",
+      "help": {
+        "what": "The opt-in rule `schema-precision-loss` of `drag-lint lint` and `lint-all` warns about a field read that loses digits: `AsInteger` on a BIGINT or NUMERIC column, `AsFloat` on DECFLOAT(34). `--repo <file.dlrepo>` lets two projects share one field repository for the schema rules.",
+        "when": "Use it when sums or identifiers go wrong in the last digits: a 64-bit key read through a 32-bit accessor, a decimal read as a binary float.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule schema-precision-loss --repo C:\\Shared\\Fields.dlrepo\n```\n\nreports each accessor/column pair that cannot hold the column's digits.",
+        "flags": "--db names the project index; --repo names a shared field repository (otherwise the project's own is used); --rule switches it on and limits the run; --json for tools."
+      },
       "wikiPage": "schema-precision-loss",
       "surfaces": [
         {
@@ -13865,6 +13895,12 @@
       "since": "1.64.0-alpha",
       "summary": "Security rule, ON: a weak protocol constant (SSL 2 / SSL 3 / TLS 1.0 / TLS 1.1) used as a TLS version",
       "intro": "Read this to see which constants weak-tls-version reports and what it cannot see (a weak protocol held in a variable).",
+      "help": {
+        "what": "The `weak-tls-version` rule of `drag-lint lint` (on by default, a security rule) reports a weak protocol constant used as a TLS version: SSL 2, SSL 3, TLS 1.0 or TLS 1.1. A weak protocol held in a variable is not seen.",
+        "when": "Use it before a security review or an audit that demands TLS 1.2 or later; code written years ago often still selects `sslvTLSv1`.",
+        "example": "```text\ndrag-lint lint Client.pas --rule weak-tls-version\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule weak-tls-version\n```\n\nThe finding names the constant and the line; the cure is a TLS 1.2 or 1.3 constant.",
+        "flags": "--rule keeps the run to this rule; --disable mutes it; --db names the index for lint-all; --json for tools."
+      },
       "wikiPage": "sonar-security-rules",
       "surfaces": [
         {
@@ -22583,6 +22619,12 @@
       "since": "2.1.0",
       "summary": "eight rules for number code: overflow tests after the sum, 0.1 loop steps, Ln(0), NaN comparisons, Abs of the smallest integer, xor as power, Random(1)",
       "intro": "Read this to find number code that compiles, runs and gives a wrong answer: an overflow check that can never fire, a loop that makes one pass too many, a hash bucket with a negative index.",
+      "help": {
+        "what": "Eight `drag-lint lint` rules for number code that compiles and gives a wrong answer: `overflow-test-after-arithmetic`, `float-loop-counter`, `math-argument-out-of-domain` (`Ln(0)`, `Sqrt(-1)`), `nan-comparison`, `abs-of-smallest-integer`, `xor-used-as-power`, `random-constant-range` and `fillchar-args-swapped`.",
+        "when": "Use them in review of hash, bucket, loop and maths code: an overflow check that can never fire, a loop on 0.1 steps that makes one pass too many, a hash bucket with a negative index.",
+        "example": "```text\ndrag-lint lint Hash.pas --rule overflow-test-after-arithmetic\n```\n\nreports `if A + B < A then Overflow` because the test runs after the sum it checks; `if A > High(A) - B then Overflow` is the silent, correct form.",
+        "flags": "--rule picks rules; --disable mutes one; --db names the index for rules that need declared types; --fix --fix-rule fillchar-args-swapped with --apply swaps the arguments; --json for tools."
+      },
       "wikiPage": "v210-number-rules",
       "surfaces": [
         {
@@ -23071,6 +23113,12 @@
       "since": "2.0.0",
       "summary": "Two OFF lint rules: plain-text secret-named values in .ini / .json / .dproj, and secret reads with no decryption",
       "intro": "Read this to find passwords, tokens and API keys stored as plain text in the configuration files a program reads, and source that reads them without decrypting.",
+      "help": {
+        "what": "Two opt-in `drag-lint lint` rules for plain-text secrets: `secret-value-in-config-file` (a value whose key name says password, token or API key, in an .ini, .json or .dproj file) and `secret-read-not-decrypted` (source that reads such a value and uses it without decrypting).",
+        "when": "Use them to audit the configuration files a program reads: passwords and tokens stored as plain text, and the code that trusts them as they are.",
+        "example": "```text\ndrag-lint lint settings.ini --enable secret-value-in-config-file\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule secret-read-not-decrypted\n```\n\nThe first lints one configuration file; the second needs the index to follow the read to its use.",
+        "flags": "--enable switches an opt-in rule on; --rule limits the run to it; --db is required for the source rule; --json for tools."
+      },
       "wikiPage": "v210-secret-files",
       "surfaces": [
         {
@@ -29347,6 +29395,12 @@
       "since": "2.1.0",
       "summary": "unused-parameter skips empty or comment-only bodies (option, default on); duplicate-global-decl says same signature or different signature, hides",
       "intro": "Read this when unused-parameter no longer reports a stub routine, when you want it back (set the threshold to 0), or when a duplicate-global-decl finding says same signature or different signature, hides.",
+      "help": {
+        "what": "Two wording and behaviour changes of `drag-lint lint-all`: the `unused-parameter` rule skips routines whose body is empty or only a comment (the threshold `unused-parameter-skip-empty-body`, on by default), and a `duplicate-global-decl` finding now says `same signature` or `different signature, hides`.",
+        "when": "Read it when `unused-parameter` no longer reports a stub routine, when you want it back, or when a `duplicate-global-decl` message uses the new wording.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --library-db C:\\Projects\\.drag-lint\\library-Win32-D13.sqlite --rule unused-parameter\n```\n\nTo report stub routines again, set `{ \"thresholds\": { \"unused-parameter-skip-empty-body\": 0 } }` in the lint configuration.",
+        "flags": "--db names the project index and --library-db the platform library; --rule limits the run to `unused-parameter` or `duplicate-global-decl`; the threshold is a lint-configuration setting, not a flag."
+      },
       "wikiPage": "unused-parameter-stub-210",
       "surfaces": [
         {
@@ -29372,6 +29426,12 @@
       "since": "1.39.0-alpha",
       "summary": "Fills the lint rule cache for a project index; index runs warm it, or start it in the background (--rule-cache-warm)",
       "intro": "Computes the whole-project lint rules (circular-uses, enum-helper-separate-units, duplicate-global-decl) for a project index and stores them, so the next lint of any unit is a cache hit. Every project index run warms it; --rule-cache-warm background detaches it (the run returns at once), off skips it, DRAGLINT_RULE_CACHE_WARM sets the default. It writes only if no index changed meanwhile. A warm stops at once on drag-lint shutdown (exit 4), and an index of the same database stops a stale warm. Contributed by Jonathas Paiva (PR #1).",
+      "help": {
+        "what": "`drag-lint warm-rule-cache --db <project.sqlite>` computes the whole-project lint rules (`circular-uses`, `enum-helper-separate-units`, `duplicate-global-decl`) for a project index and stores them, so the next lint of any unit is a cache hit. Every project index run warms the cache itself; `--detached` runs it in the background.",
+        "when": "Use it when a one-unit lint is slow only the first time after an index change, or when you want to prepare the cache right after a reindex (for example in a build script) without waiting for it.",
+        "example": "```text\ndrag-lint warm-rule-cache --db _D-RAG\\App.sqlite --library-db C:\\Projects\\.drag-lint\\library-Win32-D13.sqlite\n```\n\nfills the cache and returns; a later `drag-lint lint Orders.pas --db _D-RAG\\App.sqlite` answers those rules from the cache.",
+        "flags": "--db names the project index; --library-db adds the platform library the rules need; --detached returns at once and warms in the background. The environment variable DRAGLINT_RULE_CACHE_WARM sets the default for index runs."
+      },
       "wikiPage": "warm-rule-cache",
       "surfaces": [
         {
@@ -29428,6 +29488,12 @@
       "since": "2.1.0",
       "summary": "taint-weak-crypto: request text that picks a cipher or decides a certificate check (OFF by default)",
       "intro": "Read this for the 2.2 taint rule taint-weak-crypto: text from another machine that reaches a cipher or digest name (CWE-327) or decides whether a server certificate is checked (CWE-295).",
+      "help": {
+        "what": "The opt-in rule `taint-weak-crypto` of `drag-lint lint-all` reports text from another machine that picks a cipher or digest name (CWE-327) or decides whether a server certificate is checked (CWE-295), with the path from the source to the call.",
+        "when": "Use it on code that configures TLS or encryption from a request or a message: an attacker who can choose the cipher can choose a weak one.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-weak-crypto\n```\n\nreports, for example, a request value that reaches the cipher setting of an Indy SSL handler, with the call path.",
+        "flags": "--db is required (the taint paths cross routines and units); --rule switches the rule on and limits the run; --json for tools."
+      },
       "wikiPage": "v220-taint-weak-crypto",
       "surfaces": [
         {
@@ -29935,6 +30001,12 @@
       "since": "1.7.0-alpha",
       "summary": "The format of a dl:wiki block -- the concept notes the wiki verb reads",
       "intro": "Read this when you want your team's own words for a concept to find the right code: it describes how to write a dl:wiki block inside a DocInsight comment so the wiki verb can read it.",
+      "help": {
+        "what": "A `dl:wiki` block is a few lines inside a DocInsight `<remarks>` comment that give a concept your team's own name and point to the code: `drag-lint wiki --term \"<phrase>\"` reads these blocks to route a human phrase to the symbol that implements it. This page describes the block's format; `drag-lint wiki --check` resolves every `SeeCode` entry and reports drift.",
+        "when": "Write one when the code uses a word nobody would guess from the symbol names (the scheduler, the pipe protocol) and you want a search by that word to find the right class.",
+        "example": "```pascal\n/// <summary>Streams pending row deltas into the target memtable.</summary>\n/// <remarks>\n/// dl:wiki delta streaming\n/// </remarks>\nprocedure ApplyDelta;\n```\n\nafter an index run, `drag-lint wiki --term \"delta streaming\" --db _D-RAG\\App.sqlite` returns this routine; follow the block format in the wiki page for the optional fields.",
+        "flags": "`wiki --term` routes a phrase; --list prints every topic; --check resolves every SeeCode entry and reports drift; --db names the index; --json for tools."
+      },
       "wikiPage": "Wiki-Blocks-Authoring",
       "surfaces": [
         {
@@ -30649,6 +30721,12 @@
       "since": "1.70.0-alpha",
       "summary": "rename --apply and lint --fix --apply show the new texts to DelphiLSP first; a new compile error means nothing is written",
       "intro": "Read this before letting a rename or a lint fix write into a project: with --verify-edits DelphiLSP checks the new texts and the units that depend on them in memory, and a new compile error stops the write with its file and line. Errors that were there before do not stop it.",
+      "help": {
+        "what": "`--verify-edits` on `drag-lint rename --apply` and `drag-lint lint --fix --apply` shows the new texts to DelphiLSP first: it checks the changed units and the units that depend on them in memory, and a new compile error stops the write with its file and line. Errors that were already there do not stop it.",
+        "when": "Use it before you let a rename or a lint fix write into a project and want a compile check without a full build.",
+        "example": "```text\ndrag-lint rename --kind symbol --name Orders.TOrder.Post --to Submit --db _D-RAG\\App.sqlite --project App.dproj --apply --verify-edits\n```\n\nIf the new name breaks a caller, nothing is written and the output names the file and line of the new error.",
+        "flags": "--verify-edits turns the check on; --verify-strict also stops on warnings; --max-dependants caps how many dependants are checked; --timeout-ms bounds the wait for DelphiLSP; --delphi-lsp-config and --delphi-lsp locate the .delphilsp.json and the server; --trace writes a log."
+      },
       "wikiPage": "verify-before-write",
       "surfaces": [
         {
@@ -39876,6 +39954,12 @@
       "since": "1.70.0-alpha",
       "summary": "Compile errors of an edited unit and of the units that depend on it, from DelphiLSP, before anybody trusts the edit",
       "intro": "Read this after an edit, by hand or by an AI agent, and before a build: it asks DelphiLSP for the compile errors of the unit and of every unit that depends on it, and says plainly what it could not check.",
+      "help": {
+        "what": "`drag-lint verify-edit <unit.pas>` asks DelphiLSP for the compile errors of the unit and of every unit that depends on it and writes nothing. `--buffer <file>` checks a text before it is written, and `--stdin` answers many requests with one warm DelphiLSP. It says plainly what it could not check. It needs the project's .delphilsp.json.",
+        "when": "Use it after an edit, by hand or by an AI agent, and before a build: the answer arrives in seconds and the verdict has an exit code a script can read.",
+        "example": "```text\ndrag-lint verify-edit src\\Orders.pas --project App.dproj --db _D-RAG\\App.sqlite\ndrag-lint verify-edit src\\Orders.pas --buffer edited.txt --json\n```\n\nExit 0 means no errors in what was checked, 1 errors, 2 not checked, 3 incomplete; the second form checks a proposed text without touching the file.",
+        "flags": "--buffer and --stdin choose what is checked; --project and --delphi-lsp-config say how DelphiLSP is configured; --db finds the dependants; --max-dependants (default 40) and --timeout-ms bound the work; --delphi-lsp and --delphi-lsp-bits select the server; --json or --format json give the verdict, errors, checked and notChecked lists."
+      },
       "wikiPage": "verify-edit",
       "surfaces": [
         {
@@ -41865,6 +41949,12 @@
       "since": "1.38.0-alpha",
       "summary": "VS Code extension commands, and Problems that follow files an agent edits on disk",
       "intro": "Read this when the VS Code Problems panel looks stale or you want to know what each drag-lint command does. Pascal edits made on disk now re-lint on their own. Setting dragLint.engineStaleAction = auto swaps a stale engine in by itself once the editor has been idle for dragLint.engineUpdateIdleMinutes (default notify only). The command drag-lint: Open Interactive Graph writes the clickable graph page of the project (graph --format html --interactive) and opens it in the browser. drag-lint: Show Communities lists the groups of units.",
+      "help": {
+        "what": "The VS Code extension keeps the Problems panel current: Pascal edits made on disk are re-linted on their own (the language server method `workspace/didChangeWatchedFiles`), and the command `drag-lint: Refresh Problems` (server request `draglint/refreshDiagnostics`) re-lints on demand. Other commands: Restart Language Server, Update Engine Copy Now, Open Project Explorer, Open Interactive Graph, Show Communities, Select Platform and Select Project.",
+        "when": "Use it when the Problems panel looks stale after an agent or a build changed files, or when you want the graph or the community list of the project without leaving the editor.",
+        "example": "Press F1 in VS Code, type `drag-lint: Refresh Problems` and choose it: every file that currently shows a drag-lint problem is re-linted from disk, with no restart. If it still looks wrong, run `drag-lint: Restart Language Server`.",
+        "more": ["Set `dragLint.engineStaleAction` to `auto` to swap a stale engine in by itself once the editor has been idle for `dragLint.engineUpdateIdleMinutes`; the default is to notify only. `drag-lint: Open Interactive Graph` writes the clickable graph page of the project and opens it in the browser."]
+      },
       "wikiPage": "vscode-extension",
       "surfaces": [
         {
@@ -41903,6 +41993,12 @@
       "since": "0.6.0-alpha",
       "summary": "Registers a project file into a .drag-lint-workspace.json workspace config, so multi-project workspace commands know about it",
       "intro": "Read this when you add a new project to a multi-project workspace: it registers a project file in the .drag-lint-workspace.json config that workspace index and workspace status use.",
+      "help": {
+        "what": "`drag-lint workspace add <projfile>` registers a project file in the `.drag-lint-workspace.json` workspace config, so the multi-project commands `workspace index` and `workspace status` know about it.",
+        "when": "Use it when a new project joins a multi-project workspace and you want its index built and reported together with the others.",
+        "example": "```text\ndrag-lint workspace add src\\Tools\\Tools.dproj --config .drag-lint-workspace.json\n```\n\nadds Tools.dproj to the config; `drag-lint workspace status` then lists it.",
+        "flags": "--config names the workspace config file (without it the default .drag-lint-workspace.json is used)."
+      },
       "wikiPage": "workspace-add",
       "surfaces": [
         {
@@ -41948,6 +42044,12 @@
       "since": "0.6.0-alpha",
       "summary": "Indexes every project registered in a .drag-lint-workspace.json workspace config in one pass",
       "intro": "Read this when you want to (re)build the indexes of every project in a workspace in one pass instead of one project at a time.",
+      "help": {
+        "what": "`drag-lint workspace index` indexes every project registered in the `.drag-lint-workspace.json` workspace config in one pass, into the shared index.",
+        "when": "Use it to build or refresh all indexes of a multi-project workspace at once, after a pull or when a new project was added with `workspace add`.",
+        "example": "```text\ndrag-lint workspace index --config .drag-lint-workspace.json\n```\n\nindexes each registered project in turn and prints the progress per project; check the result with `drag-lint workspace status`.",
+        "flags": "--config names the workspace config file (without it the default .drag-lint-workspace.json is used)."
+      },
       "wikiPage": "workspace-index",
       "surfaces": [
         {
@@ -41994,6 +42096,12 @@
       "since": "0.6.0-alpha",
       "summary": "Reports the status of every project registered in a .drag-lint-workspace.json workspace config",
       "intro": "Read this when you want to see at a glance how many files of each workspace project are in the shared index; a project with 0 files is not indexed yet.",
+      "help": {
+        "what": "`drag-lint workspace status` reports the status of every project registered in the `.drag-lint-workspace.json` workspace config: for each project, how many of its files are in the shared index.",
+        "when": "Use it to see at a glance whether a workspace is indexed: a project with 0 files is not indexed yet and needs `drag-lint workspace index`.",
+        "example": "```text\ndrag-lint workspace status --config .drag-lint-workspace.json\n```\n\nprints one line per registered project with its file count.",
+        "flags": "--config names the workspace config file (without it the default .drag-lint-workspace.json is used)."
+      },
       "wikiPage": "workspace-status",
       "surfaces": [
         {
@@ -43803,6 +43911,12 @@
       "since": "1.56.0-alpha",
       "summary": "Writes one Markdown page per repository table with a section per field: caption, type, kind, descriptions and where the project index shows, edits and uses it",
       "intro": "Read this to produce a browsable wiki of the field repository. repo gen-wiki writes one page per table (or one per field with --per-field) and a second run with no change writes nothing; pages of tables that left the repository are listed as stale, never deleted.",
+      "help": {
+        "what": "`drag-lint repo gen-wiki --project <x.dproj> --output <dir>` writes one Markdown page per field-repository table, with a section per field: caption, type, kind, descriptions and where the project index shows, edits and uses it. A second run with no change writes nothing; pages of tables that left the repository are listed as stale and never deleted.",
+        "when": "Use it to give a team a browsable reference of the database fields and their uses, for example to publish next to the project's other documentation.",
+        "example": "```text\ndrag-lint repo gen-wiki --project App.dproj --output docs\\fields --per-field --db _D-RAG\\App.sqlite\n```\n\nwrites one page per field, with the table page becoming an index of its fields; add --dry-run first to list what would be written.",
+        "flags": "--repo or --project names the field repository; --output is the target folder; --per-field writes one page per field; --table limits the tables; --db supplies where-used data from the index; --dry-run writes nothing; --json prints the result."
+      },
       "wikiPage": "repo-gen-wiki",
       "surfaces": [
         {
