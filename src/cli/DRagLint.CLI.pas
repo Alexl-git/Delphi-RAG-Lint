@@ -766,6 +766,7 @@ function LintLibraryDb     (const AArgs: TArgs): string        ; forward;
 function CondSelectLibraryDbs(const AArgs: TArgs; const APlatform: string): TArray<string>; forward;
 function CondSeedKeyOf(const AOptions, AFingerprint, AProfileDigest: string): string; forward; { 1.70 LIBSPEED2: the seed key of index --all too }
 function IndexerFingerprint(const AStore: ISymbolStore; APreprocess: Boolean; const APlatform, ACfgLimb: string): string; forward;
+function StoreHasProgramFile(const AStore: ISymbolStore): Boolean; forward; { 2.5 DPRLESSRULES25 }
 function ResolveFrameworkContextDb(const AArgs: TArgs; const APathsToScan: TArray<string>): string; forward;
 function MakeSiblingStoreResolver(const AArgs: TArgs;
   const AKeepAlive: TList<ISymbolStore>;
@@ -1045,6 +1046,12 @@ const
   PR_REPORT_VERB = 'pr-report';
   { The --json note row of the library rules a run could not do: a note, not a finding (no part in --fail-on, the baseline or the exit code). }
   LIBRARY_RULES_ROW = 'library-rules-not-run';
+  { 2.5 DPRLESSRULES25: the --json note row of the rules that grade a program file (.dpr) when the index holds none. }
+  PROGRAM_FILE_RULES_ROW = 'program-file-rules-not-run';
+  { Every rule whose collector starts at a program file: unit-used-by-no-unit grades the units a .dpr lists; init-order-hazard and
+    finalization-after-dependency walk the unit order from the .dpr's uses list (an index holding no .dpr has no root and yields
+    nothing, DRagLint.Lint.InitSections). Read from the collectors, pinned by DLT.V250dprlessrules25. A .dpk is not a root. }
+  PROGRAM_FILE_RULES: array[0..2] of string = ('unit-used-by-no-unit', 'init-order-hazard', 'finalization-after-dependency');
 
 /// <summary>Prints the own help of a menu verb (menu-tree --help / menu-drift --help): the `help` line of its surface in features\entries\menu-tree.json, not the global banner.</summary>
 /// <param name="AVerb">menu-tree or menu-drift.</param>
@@ -14884,9 +14891,7 @@ var
   begin
     Result:= nil;
     if (not Assigned(AStore)) or not SameText(AArgs.Command, 'lint-all') then Exit;
-    for var Fid: Int64 in AStore.GetAllFileIds do
-      if SameText(ExtractFileExt(AStore.GetFilePath(Fid)), '.dpr') then Exit;
-    Result:= ['unit-used-by-no-unit'];
+    if not StoreHasProgramFile(AStore) then Result:= TArray<string>.Create(PROGRAM_FILE_RULES[0], PROGRAM_FILE_RULES[1], PROGRAM_FILE_RULES[2]);
   end;
 
   { NOISEFIX-167: True when the rule a review-marker-unused hint is about (its message names
@@ -23076,6 +23081,65 @@ begin
     Result:= Result + [Trim(Id)];
 end;
 
+/// <summary>2.5 DPRLESSRULES25: whether an index holds a program file (.dpr), the root the PROGRAM_FILE_RULES start at.</summary>
+/// <param name="AStore">The scanned index; nil has none.</param>
+/// <returns>True when a .dpr is among the indexed files.</returns>
+function StoreHasProgramFile(const AStore: ISymbolStore): Boolean;
+begin
+  Result:= False;
+  if not Assigned(AStore) then Exit;
+  for var Fid: Int64 in AStore.GetAllFileIds do
+    if SameText(ExtractFileExt(AStore.GetFilePath(Fid)), '.dpr') then Exit(True);
+end;
+
+type
+  /// <summary>2.5 DPRLESSRULES25: the program-file rules a lint-all run wanted over an index that holds no .dpr.</summary>
+  TProgramFileRulesNotRun = record
+    /// <summary>The wanted rules of PROGRAM_FILE_RULES, catalog order.</summary>
+    Ids: TArray<string>;
+    /// <summary>The note, e.g. 'lint-all: note: no program file (.dpr) in this index: 1 rule(s) NOT RUN: unit-used-by-no-unit -- ...'.</summary>
+    /// <returns>'' when Ids is empty.</returns>
+    function NoteLine: string;
+    /// <summary>The --json note row: rule 'program-file-rules-not-run', severity info, reason 'no-program-file',
+    /// "rules": {"&lt;id&gt;": "not-run"}. The caller owns the object.</summary>
+    /// <returns>The row; nil when Ids is empty.</returns>
+    function JsonRow: TJSONObject;
+  end;
+
+function TProgramFileRulesNotRun.NoteLine: string;
+begin
+  if Length(Ids) = 0 then Exit('');
+  Result:= Format('lint-all: note: no program file (.dpr) in this index: %d rule(s) NOT RUN: %s -- they grade the units a program file lists; ' +
+    'index with --project <App.dproj> (or add the .dpr) to run them', [Length(Ids), string.Join(', ', Ids)]);
+end;
+
+function TProgramFileRulesNotRun.JsonRow: TJSONObject;
+begin
+  if Length(Ids) = 0 then Exit(nil);
+  Result:= TJSONObject.Create;
+  AddNoteRowPairs(Result, PROGRAM_FILE_RULES_ROW, NoteLine, 'no-program-file');
+  var Rules: TJSONObject:= TJSONObject.Create;
+  for var Id: string in Ids do Rules.AddPair(Id, 'not-run');
+  Result.AddPair('rules', Rules);
+end;
+
+/// <summary>2.5 DPRLESSRULES25: the program-file rules this lint-all run wants over an index with no .dpr.</summary>
+/// <param name="AArgs">The run's arguments: --rule / --rules narrow "wanted" as in LibraryRulesNotRun.</param>
+/// <param name="ACfg">The run's lint config (enable / disable over the catalog default).</param>
+/// <param name="AStore">The scanned index.</param>
+/// <returns>Empty Ids when the index holds a .dpr; else the wanted rules of PROGRAM_FILE_RULES.</returns>
+function ProgramFileRulesNotRun(const AArgs: TArgs; const ACfg: TLintConfig; const AStore: ISymbolStore): TProgramFileRulesNotRun;
+begin
+  Result:= Default(TProgramFileRulesNotRun);
+  if StoreHasProgramFile(AStore) then Exit;
+  var Listed: TArray<string>:= AskedRuleIds(AArgs);
+  for var Info: TRuleInfo in TRuleCatalog.BuiltinRegistry do
+  begin
+    if not MatchText(Info.Id, PROGRAM_FILE_RULES) then Continue;
+    var Wanted: Boolean:= if Assigned(Listed) then MatchText(Info.Id, Listed) else ACfg.ShouldKeep(Info.Id, not Info.DefaultEnabled);
+    if Wanted then Result.Ids:= Result.Ids + [Info.Id];
+  end;
+end;
 /// <summary>1.70 LIBWARN: the library-dependent rules this lint-all run wants while it has no platform library.</summary>
 /// <param name="AArgs">The run's arguments: --rule / --rules narrow "wanted" as in ProjectRulesNotRun.</param>
 /// <param name="ACfg">The run's lint config (enable / disable over the catalog default).</param>
@@ -25179,6 +25243,9 @@ begin
     (datamodule-form-global: 0 for 75 on Loader2025). Counted in the summary line; named in the report and in a --json
     note row (not on the console: text consumers grep finding lines by rule id); the exit code is unchanged. }
   var LibNotRun: TLibraryRulesNotRun:= LibraryRulesNotRun(AArgs, Cfg, (if LibStore = nil then '' else LibDb)); { a stale-schema library is not opened }
+  { 2.5 DPRLESSRULES25: an index with no .dpr cannot run the program-file rules: said, never silent. }
+  var ProgNotRun: TProgramFileRulesNotRun:= ProgramFileRulesNotRun(AArgs, Cfg, Store);
+  if Length(ProgNotRun.Ids) > 0 then EmitNoteLine(AArgs, ProgNotRun.NoteLine);
   var LibDeclined: Boolean:= (Length(AArgs.LibraryDbs) > 0) and SameText(AArgs.LibraryDbs[0], 'none');
   { Used-unit resolvability (used-unit-not-resolvable) }
   LintPhase('used-unit-resolvable');
@@ -25400,6 +25467,7 @@ begin
         [Length(ASurv), EC, WC, IC, HC, Length(FilePaths)]) + OwnFilter.SummarySuffix
         + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else '') { 1.67 TAILS167-LINT T1 }
         + LibNotRun.SummarySuffix { 1.70 LIBWARN }
+        + (if Length(ProgNotRun.Ids) > 0 then Format(' -- %d program-file rule(s) not run (no .dpr)', [Length(ProgNotRun.Ids)]) else '') { 2.5 DPRLESSRULES25 }
         + Withheld.SummarySuffix; { 1.71 DOCFIX }
       OL:= TStringBuilder.Create;
       try
@@ -25475,6 +25543,7 @@ begin
         for FF in ASurv do OL.AppendLine(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
         OL.AppendLine(Summary);
         if not LibNotRun.IsEmpty then OL.AppendLine(LibNotRun.NoteLine); { 1.70 LIBWARN: the rules, by name }
+        if Length(ProgNotRun.Ids) > 0 then OL.AppendLine(ProgNotRun.NoteLine); { 2.5 DPRLESSRULES25 }
         if Withheld.Total > 0 then OL.AppendLine(Withheld.NoteLine); { 1.71 DOCFIX: rules and projects, by name }
         { Fix 1 (2026-08-11 review): the skip-block ("N file(s) outside the
           project's own roots skipped" + per-root breakdown) used to reach only
@@ -25515,7 +25584,7 @@ begin
     AArgs.ChangedSince, { the review-marker-* hints are narrowed to it too (v159 LINTCLI) }
     { 1.70 LIBWARN: asked only on the --json path, which owns the row. --library-db none declares "no library" and
       keeps the JSON document as it was (the warning line is silenced the same way); the text note still says it. }
-    function: TArray<TJSONObject> begin Result:= [(if LibDeclined then nil else LibNotRun.JsonRow), Withheld.JsonRow]; end
+    function: TArray<TJSONObject> begin Result:= [(if LibDeclined then nil else LibNotRun.JsonRow), Withheld.JsonRow, ProgNotRun.JsonRow]; end
   );
   if MarkerUnion <> nil then
     EmitNoteLine(AArgs, Format('lint-all: --shared-db: %d marker(s) judged across %d DB(s), %d left unjudged ' +

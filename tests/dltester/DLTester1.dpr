@@ -620,6 +620,8 @@ uses
   DLT.V240fpfix246.EffectFp in 'areas\v240fpfix246\DLT.V240fpfix246.EffectFp.pas',
   DLT.Area.V250fpfix258 in 'areas\v250fpfix258\DLT.Area.V250fpfix258.pas',
   DLT.V250fpfix258.DocMarker in 'areas\v250fpfix258\DLT.V250fpfix258.DocMarker.pas',
+  DLT.Area.V250dprlessrules25 in 'areas\v250dprlessrules25\DLT.Area.V250dprlessrules25.pas',
+  DLT.V250dprlessrules25.Notice in 'areas\v250dprlessrules25\DLT.V250dprlessrules25.Notice.pas',
   DLT.Area.V240fptails24 in 'areas\v240fptails24\DLT.Area.V240fptails24.pas',
   DLT.V240fptails24.TailFp in 'areas\v240fptails24\DLT.V240fptails24.TailFp.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',

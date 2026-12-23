@@ -255,6 +255,11 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
   library is attached and a library-dependent rule was wanted (`--library-db none` writes no row). It takes no part in
   `--fail-on`, the baseline or the exit code. A consumer that counts or iterates the rows must skip it by its `rule` id
   (the same goes for the `third-party-skipped` row), never by position.
+  Since 2.5 a note row `program-file-rules-not-run` (same shape, `reason` = `no-program-file`, `rules` = {id: `not-run`})
+  is written when the index holds no program file (.dpr) and unit-used-by-no-unit, init-order-hazard or
+  finalization-after-dependency was wanted: those rules start at a program file, so a folder / library / section index
+  cannot run them (a project index can). The console prints the same note, the report has the line and the summary a
+  ` -- N program-file rule(s) not run (no .dpr)` suffix. Skip the row by its `rule` id like the others.
   Since 2.0 a second note row, `shared-unit-checks-withheld` (same shape, `reason` = `sibling-index-not-current`,
   `rules` = {id: `withheld`}, `projects` = {project name in lower case: checks withheld}), is written when an unused-symbol
   check on a unit that other projects list could not be decided because the index of one of them is missing or not fresh.
