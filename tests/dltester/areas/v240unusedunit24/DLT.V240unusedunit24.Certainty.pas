@@ -222,9 +222,10 @@ begin
       '{$R uRes.res}', '', 'procedure ResExport;', 'begin', 'end;', '', 'end.']));
     Fx.Put('prj\uNoRes.pas', Src(['unit uNoRes;', '', 'interface', '', 'procedure NoResExport;', '', 'implementation',
       '', 'procedure NoResExport;', 'begin', 'end;', '', 'end.']));
-    { the unused-unit host: references nothing from any listed unit; its only code sits in an inactive branch }
-    Fx.Put('prj\uHostU.pas', Src(['unit uHostU;', '', 'interface', '', 'uses', '  uInitCalls, uIdleFin, uCtorOwn,',
-      '  uCtorCalls, uRegCls, uRegAnch, uWidget, uWidget2,', '  uCond, uCond2, uRes, uNoRes;', '', 'procedure HostRun;',
+    { the unused-unit host: references nothing from any listed unit; its only code sits in an inactive branch. One
+      entry per line: the fixer removes at most one entry per line per run (a clash waits for the next run). }
+    Fx.Put('prj\uHostU.pas', Src(['unit uHostU;', '', 'interface', '', 'uses', '  uInitCalls,', '  uIdleFin,', '  uCtorOwn,',
+      '  uCtorCalls,', '  uRegCls,', '  uRegAnch,', '  uWidget,', '  uWidget2,', '  uCond,', '  uCond2,', '  uRes,', '  uNoRes;', '', 'procedure HostRun;',
       '', 'implementation', '', 'procedure HostRun;', 'begin', '{$IFDEF DL_NEVER_DEFINED}', '  CondFunc;', '{$ENDIF}',
       'end;', '', 'end.']));
     { check 8 (init-order): a host WITH its own initialization lists the anchored effect unit }

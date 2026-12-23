@@ -6063,7 +6063,8 @@ begin
                   nowhere live makes it a WARNING below; no verdict falls through to the allow-list /
                   idle-proof handling. Guard: tests\autotest\run_init_dependency_facts.ps1. }
                 var DepVerdict: Integer:= InitDepVerdict(U.UnitName, DepTargets);
-                if DepVerdict = CInitDepNeeded then Continue;
+                { 2.4 UNUSEDUNIT24: CInitDepNeeded no longer hides the finding -- TUsesCertainty makes it certain when
+                  the unit stays linked through another edge (this entry is dead), else possible (init-effect). }
                 var HasInit: Boolean;
                 { A finalization section or class constructor/destructor links the unit
                   as surely as an initialization one, but unlike it the finding is not

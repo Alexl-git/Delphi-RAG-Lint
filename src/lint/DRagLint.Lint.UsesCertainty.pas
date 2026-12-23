@@ -194,6 +194,7 @@ function TUsesCertainty.FindUnit(const AName: string): TUnitAt;
   function LookUp(const AN: string; out AAt: TUnitAt): Boolean;
   begin
     Result:= False;
+    AAt:= Default(TUnitAt);
     for var St: ISymbolStore in TArray<ISymbolStore>.Create(FStore, FLibrary) do
       if St <> nil then
         for var S: TSymbol in St.FindSymbolsByExactName(AN) do
@@ -206,15 +207,15 @@ function TUsesCertainty.FindUnit(const AName: string): TUnitAt;
           end;
   end;
 var
-  Low: string;
+  Key: string;
 begin
-  Low:= LowerCase(AName);
-  if FUnitAt.TryGetValue(Low, Result) then Exit;
+  Key:= LowerCase(AName);
+  if FUnitAt.TryGetValue(Key, Result) then Exit;
   Result:= Default(TUnitAt);
   if not LookUp(AName, Result) and not AName.Contains('.') then
     for var Pfx: string in SCOPE_PREFIXES do
       if LookUp(Pfx + AName, Result) then Break;
-  FUnitAt.Add(Low, Result);
+  FUnitAt.Add(Key, Result);
 end;
 
 function TUsesCertainty.Canon(const AName: string): string;
@@ -309,13 +310,11 @@ end;
   nil) is an effect. }
 function TUsesCertainty.EffectOf(const AUnitName: string): TEffect;
 begin
-  var Low: string:= LowerCase(AUnitName);
-  if FEffects.TryGetValue(Low, Result) then Exit;
+  var Key: string:= LowerCase(AUnitName);
+  if FEffects.TryGetValue(Key, Result) then Exit;
   Result:= Default(TEffect);
   var At: TUnitAt:= FindUnit(AUnitName);
-  if not At.Found then
-    Result.Doubt:= 'the unit is in no index'
-  else
+  if At.Found then
   begin
     var Ids: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
     try
@@ -338,7 +337,7 @@ begin
             if R.SymbolId > 0 then
             begin
               var Tgt: TSymbol:= At.Store.GetSymbolById(R.SymbolId);
-              if (Tgt.FileId = At.Sym.FileId) and not (Tgt.Kind in ROUTINE_KINDS) then Continue;
+              if (Tgt.FileId = At.Sym.FileId) and (Tgt.Kind not in ROUTINE_KINDS) then Continue;
             end
             else if MatchText(R.NameText, ['True', 'False', 'nil']) then Continue;
             if IsRegistrationRef(R) then AddName(Result.Reg, R.NameText) else AddName(Result.Other, R.NameText);
@@ -347,15 +346,17 @@ begin
     finally
       Ids.Free;
     end;
-  end;
-  FEffects.Add(Low, Result);
+  end
+  else
+    Result.Doubt:= 'the unit is in no index';
+  FEffects.Add(Key, Result);
 end;
 
 // Check 7: an R / RESOURCE directive of the used unit other than its own form file (*.dfm / *.fmx).
 function TUsesCertainty.ResourceOf(const AUnitName: string): string;
 begin
-  var Low: string:= LowerCase(AUnitName);
-  if FResources.TryGetValue(Low, Result) then Exit;
+  var Key: string:= LowerCase(AUnitName);
+  if FResources.TryGetValue(Key, Result) then Exit;
   Result:= '';
   var At: TUnitAt:= FindUnit(AUnitName);
   var Path: string:= if At.Found then At.Store.GetFilePath(At.Sym.FileId) else '';
@@ -374,7 +375,7 @@ begin
       Result:= '{$R ' + Arg + '}';
       Break;
     end;
-  FResources.Add(Low, Result);
+  FResources.Add(Key, Result);
 end;
 
 { Check 3: the unit's exported classes that a project .dfm streams (component class names). }
@@ -422,8 +423,9 @@ begin
   Result:= MaxInt;
   var L: TList<string>:= HostLines(AHostFid);
   if L = nil then Exit;
+  var Rx: TRegEx:= TRegEx.Create('^\s*implementation\b', [roIgnoreCase]);
   for var I:= 0 to L.Count - 1 do
-    if TRegEx.IsMatch(L[I], '^\s*implementation\b', [roIgnoreCase]) then Exit(I + 1);
+    if Rx.IsMatch(L[I]) then Exit(I + 1);
 end;
 
 { Check 6: the names an inactive conditional branch of the host (above AMaxLine) shares with the unit -- its own
@@ -440,11 +442,12 @@ begin
   if L = nil then Exit('the host source cannot be read');
   var UnitLow: string:= LowerCase(AUnitName);
   var UnitLast: string:= LowerCase(Copy(AUnitName, LastDelimiter('.', AUnitName) + 1, MaxInt));
+  var Ident: TRegEx:= TRegEx.Create('[A-Za-z_][\w.]*');
   for var Rg: TPpRegionRow in Regions do
   begin
     if Rg.Active or (Rg.StartLine >= AMaxLine) then Continue;
     for var Ln:= Rg.StartLine + 1 to Min(Rg.EndLine - 1, L.Count) do
-      for var M: TMatch in TRegEx.Matches(L[Ln - 1], '[A-Za-z_][\w.]*') do
+      for var M: TMatch in Ident.Matches(L[Ln - 1]) do
       begin
         var Tok: string:= LowerCase(M.Value);
         if (Tok = UnitLow) or (Tok = UnitLast) or Tok.StartsWith(UnitLow + '.') then
@@ -567,15 +570,16 @@ begin
     if HostFid > 0 then
       for var R: TReference in FStore.GetReferencesFromFile(HostFid) do
       begin
-        var Low: string:= LowerCase(R.NameText);
-        if Interp.ContainsKey(Low) and (R.StartLine < ImplAt) then
+        var Key: string:= LowerCase(R.NameText);
+        var IntName: string;
+        if Interp.TryGetValue(Key, IntName) and (R.StartLine < ImplAt) then
         begin
-          AddName(IntNames, Interp[Low]);
+          AddName(IntNames, IntName);
           Continue;
         end;
         { check 5: a name the unit exports, bound to another unit today; moving the unit later in scope order can
           rebind it }
-        if (R.ReceiverText <> '') or (AExports = nil) or not AExports.ContainsKey(Low) or Interp.ContainsKey(Low) then
+        if (R.ReceiverText <> '') or (AExports = nil) or not AExports.ContainsKey(Key) or Interp.ContainsKey(Key) then
           Continue;
         var Elsewhere: Boolean:= False;
         if R.SymbolId > 0 then

@@ -100,10 +100,10 @@ begin
     FRec.Add('the rule fires for all three units (control: not vacuous)', (Idle <> '') and (Reg <> '') and (Fin <> ''),
       'idle=' + IntToStr(Idle.Length) + ' reg=' + IntToStr(Reg.Length) + ' fin=' + IntToStr(Fin.Length));
     FRec.Add('idle section (only GFlag := False) -> WARNING, dead import', M(Idle, 'warning') and not M(Idle, 'VERIFY BEFORE REMOVING'));
-    FRec.Add('active section (calls RegisterThing) stays INFO and NAMES the callee', M(Reg, 'VERIFY BEFORE REMOVING') and M(Reg, 'RegisterThing') and not M(Reg, 'warning'));
-    FRec.Add('section + finalization stays plain INFO (control: not everything downgraded)', M(Fin, 'VERIFY BEFORE REMOVING') and not M(Fin, 'references:'));
+    FRec.Add('active section (calls RegisterThing) stays INFO and NAMES the callee', M(Reg, 'POSSIBLE dead import \(registration') and M(Reg, 'RegisterThing')); { 2.4 UNUSEDUNIT24: id kept for PARITY; INFO became a possible WARNING naming the reason }
+    FRec.Add('section + finalization stays plain INFO (control: not everything downgraded)', M(Fin, 'dead import\. Its initialization') and not M(Fin, 'POSSIBLE')); { 2.4 UNUSEDUNIT24: own-state-only init + finalization is certain now }
     FRec.Add('SLZ-RULE1: allow-listed registration unit (FireDAC.Stan.*) is NOT reported even though unreferenced', Fdac = '', Fdac);
-    FRec.Add('SLZ-RULE1 POSITIVE CONTROL: an ordinary unused unit with an initialization section (uRegInit) IS still reported', (Reg <> '') and M(Reg, 'info'));
+    FRec.Add('SLZ-RULE1 POSITIVE CONTROL: an ordinary unused unit with an initialization section (uRegInit) IS still reported', (Reg <> '') and M(Reg, 'warning'));
     // GATE: a library DB stamped by a resolver older than the section-ref backfill has no section refs -> UNKNOWN.
     var OldLib: string:= Fx.P('oldlib.sqlite');
     TFile.Copy(LibDb, OldLib);
@@ -113,7 +113,7 @@ begin
     FRec.Add('setup: copy stamped with the older resolver', M(Stamp, 'r=1\.19\.0-alpha'), Stamp);
     var Old: string:= LineOf(RunLint(Fx, OldLib, PrjDb, 'oldlib'), 'uIdleInit');
     FRec.Add('GATE: library DB from an older resolver -> unknown -> plain INFO, never WARNING',
-      M(Old, 'VERIFY BEFORE REMOVING') and not M(Old, 'warning') and not M(Old, 'references:'));
+      M(Old, 'POSSIBLE dead import \(init-effect: its index predates resolver')); { 2.4 UNUSEDUNIT24: unknown = possible, never certain }
     FRec.Add('no library DB: no section finding, no crash', LineOf(RunLint(Fx, '', PrjDb, 'nolib'), 'uIdleInit') = '');
   finally
     Fx.Free;

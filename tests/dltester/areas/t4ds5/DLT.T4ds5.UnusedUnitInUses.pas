@@ -104,10 +104,12 @@ begin
     FRec.Add(IDS[2], not TT5.Rx(J, 'uGood'), 'false positive on a live import');
     FRec.Add(IDS[3], not TT5.Rx(J, 'uGeneric'), 'TBox<T> declared vs TBox<Integer> used');
     FRec.Add(IDS[4], not TT5.Rx(J, 'dxSkinFake'), 'registration units export nothing by design');
-    FRec.Add(IDS[5], not TT5.Rx(J, 'uFinalOnly'), 'linked for its side effect, like initialization');
-    FRec.Add(IDS[6], not TT5.Rx(J, 'uClassCtor'), 'class constructor runs at unit start-up');
+    { 2.4 UNUSEDUNIT24 (O-FP4): ids 5, 6, 8 kept for PARITY; such units are REPORTED now, certain or possible by what their
+      sections do (D3 exclusion retired) }
+    FRec.Add(IDS[5], TT5.Rx(J, 'uFinalOnly''[^\n]*POSSIBLE dead import \(init-effect: FinalOnlyProc'), 'linked for its side effect, like initialization: possible');
+    FRec.Add(IDS[6], TT5.Rx(J, 'uClassCtor''[^\n]*dead import\. Its initialization / finalization / class constructor touches only'), 'an empty class constructor has no effect: certain');
     FRec.Add(IDS[7], TT5.Rx(J, 'uCommentedCtor'), 'only a real class ctor/dtor declaration counts');
-    FRec.Add(IDS[8], not TT5.Rx(J, 'uClassDtorGone'), 'KIND-FOLLOWUP: kind + is_class_method, not a source scan');
+    FRec.Add(IDS[8], TT5.Rx(J, 'uClassDtorGone''[^\n]*POSSIBLE dead import'), 'source gone: every doubt is possible');
   finally
     Fx.Free;
   end;
