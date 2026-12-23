@@ -2320,15 +2320,15 @@ begin
   P:= ACol;
   while (P <= Length(S)) and CharInSet(S[P], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(P);
   while (P <= Length(S)) and (S[P] = ' ') do Inc(P);
-  if (P > Length(S)) or (S[P] <> '(') then Exit;
+  if (P > Length(S)) or not CharInSet(S[P], ['(', '[']) then Exit; { 2.4 TAINTTAIL24: X.Values['Key'] := V is an index write }
   Start:= P + 1;
   Depth:= 0;
   InStr:= False;
   while P <= Length(S) do
   begin
     if S[P] = '''' then InStr:= not InStr
-    else if (not InStr) and (S[P] = '(') then Inc(Depth)
-    else if (not InStr) and (S[P] = ')') then
+    else if (not InStr) and CharInSet(S[P], ['(', '[']) then Inc(Depth)
+    else if (not InStr) and CharInSet(S[P], [')', ']']) then
     begin
       Dec(Depth);
       if Depth = 0 then Exit(Trim(Copy(S, Start, P - Start)));
