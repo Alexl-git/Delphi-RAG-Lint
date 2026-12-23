@@ -276,6 +276,7 @@ uses
   DRagLint.Lint.DataClump, { data-clump (v162 Q2RULES G-58) } // dl:unit DRagLint.Lint.DataClump accepted -- the rule id const travels with the collector ProjectRules dispatches to
   DRagLint.Lint.SpeculativeGenerality, { speculative-generality (v162 Q2RULES G-59) } // dl:unit DRagLint.Lint.SpeculativeGenerality accepted -- the rule id const travels with the collector ProjectRules dispatches to
   DRagLint.Lint.IncludeCycleRules, { cycle-edge-in-include (wave 152c lane INCR) } // dl:unit DRagLint.Lint.IncludeCycleRules accepted -- CYCLE_EDGE_IN_INCLUDE_RULE is the rule id the dispatch names; it travels with CollectCycleEdgeInInclude, the collector this unit calls
+  DRagLint.Storage.IndexAge, { EIndexTooOld -- RuleSkipped re-raises it: a too-old index ends the run (2.4 RAWBYTESAV24) }
   DRagLint.Lint.UsesAudit; { TUsesAuditor -- uses-movable-to-implementation (lane G8) } // dl:unit DRagLint.Lint.UsesAudit accepted -- USES_VERDICT_MOVE is how this unit reads the verdict TUsesAuditor returns; it travels with TUsesAuditor, the auditor this unit calls
 
 { Side-effect / operator / helper units that are legitimately used without any
@@ -4908,6 +4909,30 @@ begin
   end;
 end;
 
+const
+  { 2.4 RAWBYTESAV24 (owner ruling Q2): the isolation test seam. Not a catalogue rule: absent from rules --json,
+    the rule counts and every --enable sweep; it runs only while the environment variable is set. }
+  INTERNAL_TEST_CRASH_RULE = 'internal-test-crash';
+  TEST_FAULT_ENV = 'DRAGLINT_TEST_FAULT';
+
+{ 2.4 RAWBYTESAV24: one isolated project rule failed. Writes the v151 LaneFailed wording to stderr and returns,
+  so the caller's run goes on; an index too old to read still ends the run (re-raised, as LaneFailed does). }
+procedure RuleSkipped(const ARuleId: string; E: Exception);
+begin
+  if E is EIndexTooOld then raise EIndexTooOld.Create(E.Message, EIndexTooOld(E).SqlError);
+  Writeln(ErrOutput, Format('project rule %s skipped (%s: %s)', [ARuleId, E.ClassName, E.Message]));
+end;
+
+{ 2.4 RAWBYTESAV24: the internal-test-crash rule body -- a real access violation (a write through nil), the
+  fault class side-effect-in-short-circuit raised in 2.3.0. Reached only while DRAGLINT_TEST_FAULT is set. }
+procedure InternalTestCrash;
+var
+  P: PInteger;
+begin
+  P:= nil;
+  P^:= 1; { the deliberate fault of the test seam }
+end;
+
 class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@d909, method-too-long@94e9, cyclomatic-complexity@a99b, cognitive-complexity@d40b, routine-nesting-depth@8163 -- REVIEWED 2026-12-22 TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines; REVIEWED 2026-12-09 TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); re-reviewed 2026-12-10: Run is the project-rule dispatcher; TAILS168E added the listed-rules filter (one local + one branch); size is the dispatch table, split tracked in the self-LoopZero backlog; pre-existing at base (20 nested helpers of the project-rule dispatcher); TAILS168E added no nested routine; extraction tracked in the self-LoopZero backlog
   const ASiblingStore: TSiblingStoreResolver; const ALibraryStore: ISymbolStore;
   const AOptInRules: TArray<string>; const AOnlyFileId: Int64;
@@ -5726,25 +5751,64 @@ begin
       config filter would hide perfectly while still charging for it. }
     { 2.1 N26: the seven read symbol_facts and the routines with facts ONCE between them (PurityAllFacts /
       PurityRoutines); nothing writes the store during the block. }
+    { 2.4 RAWBYTESAV24: each rule of this block is isolated -- an exception in one (2.3.0: an access violation
+      in tree-sitter.dll from side-effect-in-short-circuit) is reported as `project rule <id> skipped (...)` on
+      stderr and the run goes on; it used to end the whole lint-all at the CLI's FATAL handler. A collector
+      returns its array whole, so a failed rule adds no partial findings. internal-test-crash is the test
+      seam (owner ruling Q2): no catalogue entry, inert unless env DRAGLINT_TEST_FAULT is set. }
     BeginPurityFactsScope(AStore);
     try
+      if GetEnvironmentVariable(TEST_FAULT_ENV) <> '' then
+        try
+          InternalTestCrash;
+        except
+          on E: Exception do RuleSkipped(INTERNAL_TEST_CRASH_RULE, E);
+        end;
       if WantRule('discarded-effect-free-result') and OptedIn('discarded-effect-free-result') then
-        for var Pf1 in CollectDiscardedEffectFreeResult(AStore, AOnlyFileId) do Findings.Add(Pf1);
+        try
+          Findings.AddRange(CollectDiscardedEffectFreeResult(AStore, AOnlyFileId));
+        except
+          on E: Exception do RuleSkipped('discarded-effect-free-result', E);
+        end;
       if WantRule('query-name-with-effect') and OptedIn('query-name-with-effect') then
-        for var Pf2 in CollectQueryNameWithEffect(AStore) do Findings.Add(Pf2);
+        try
+          Findings.AddRange(CollectQueryNameWithEffect(AStore));
+        except
+          on E: Exception do RuleSkipped('query-name-with-effect', E);
+        end;
       { assert-with-side-effect (INBOX 2026-09-23 rule 4): same gate, same reason. }
       if WantRule('assert-with-side-effect') and OptedIn('assert-with-side-effect') then
-        for var Pf3 in CollectAssertWithSideEffect(AStore) do Findings.Add(Pf3);
+        try
+          Findings.AddRange(CollectAssertWithSideEffect(AStore));
+        except
+          on E: Exception do RuleSkipped('assert-with-side-effect', E);
+        end;
       { lane B-EFFECT (DRagLint.Lint.EffectRules): same gate, same reason. }
       if WantRule('side-effect-in-short-circuit') and OptedIn('side-effect-in-short-circuit') then
-        for var Pf4 in CollectSideEffectInShortCircuit(AStore, AOnlyFileId) do Findings.Add(Pf4);
+        try
+          Findings.AddRange(CollectSideEffectInShortCircuit(AStore, AOnlyFileId));
+        except
+          on E: Exception do RuleSkipped('side-effect-in-short-circuit', E);
+        end;
       if WantRule('property-getter-with-effect') and OptedIn('property-getter-with-effect') then
-        for var Pf5 in CollectPropertyGetterWithEffect(AStore, AOnlyFileId) do Findings.Add(Pf5);
+        try
+          Findings.AddRange(CollectPropertyGetterWithEffect(AStore, AOnlyFileId));
+        except
+          on E: Exception do RuleSkipped('property-getter-with-effect', E);
+        end;
       if WantRule('ui-access-in-thread-transitive') and OptedIn('ui-access-in-thread-transitive') then
-        for var Pf6 in CollectUiAccessInThreadTransitive(AStore, AOnlyFileId) do Findings.Add(Pf6);
+        try
+          Findings.AddRange(CollectUiAccessInThreadTransitive(AStore, AOnlyFileId));
+        except
+          on E: Exception do RuleSkipped('ui-access-in-thread-transitive', E);
+        end;
       { 1.42: same gate, same reason. }
       if WantRule('effect-free-in-loop-invariant') and OptedIn('effect-free-in-loop-invariant') then
-        Findings.AddRange(CollectEffectFreeInLoopInvariant(AStore, AOnlyFileId));
+        try
+          Findings.AddRange(CollectEffectFreeInLoopInvariant(AStore, AOnlyFileId));
+        except
+          on E: Exception do RuleSkipped('effect-free-in-loop-invariant', E);
+        end;
     finally
       EndPurityFactsScope;
     end;
