@@ -10,4 +10,6 @@ run_function_result_noreturn_paths.ps1	DLT.T4bs1.FunctionResultNoreturnPaths	t4b
 run_file_facts_v25_read_compat.ps1	DLT.T4bs1.FileFactsV25ReadCompat	t4bs1	12 tests	twin
 run_cyclefix_plan_wording.ps1	DLT.T4bs1.CyclefixPlanWording	t4bs1	11 tests	twin
 run_cyclefix_b3.ps1	DLT.T4bs1.CyclefixB3	t4bs1	28 tests	twin
-run_cyclefix_a1_reindex.ps1	DLT.T4bs1.CyclefixA1Reindex	t4bs1	3 tests	PARTIAL twin (main arm + control 4 build with the compiler and stay in the runner)
+run_cyclefix_a1_reindex.ps1	DLT.T4bs1.CyclefixA1Reindex	t4bs1	9 tests	full twin (main arm and control 4 compile through the dcc gate)
+run_cyclefix_atomic.ps1	DLT.T4bs1.CyclefixAtomic	t4bs1	63 tests	full twin
+run_cyclefix_cancel.ps1	DLT.T4bs1.CyclefixCancel	t4bs1	16 tests	full twin

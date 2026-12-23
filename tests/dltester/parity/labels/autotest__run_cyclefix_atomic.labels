@@ -1,0 +1,64 @@
+# autotest__run_cyclefix_atomic	static+runtime labels; seed run: PS24-01 2026-12-22 on _engine23
+setup: demo indexed	static+runtime	1	
+a: exit 0	static+runtime	1	
+a: mode = apply	static+runtime	1	
+a: written[] = 5 files (4 edited + 1 new)	static+runtime	1	
+a: the new leaf DemoGagePort.Untangle.pas is written	static+runtime	1	
+a: the new leaf exists	static+runtime	1	
+a: one .BCK<n> backup per edited file (4)	static+runtime	1	
+a: backups[] has 4 entries	static+runtime	1	
+a: recovery.txt written	static+runtime	1	
+a: compile.status = ok	static+runtime	1	
+a: reindex.status = done	static+runtime	1	
+a: verified = true	static+runtime	1	
+a: cycles on the re-indexed DB prints 2 groups	static+runtime	1	
+a: ok = true, exit_code 0	static+runtime	1	
+b: exit 2	static+runtime	1	
+b: says rolled back, project not changed	static+runtime	1	
+b: refusal write-failed in the cycle	static+runtime	1	
+b: tree byte-identical	static+runtime	1	
+b: no .Untangle.pas left	static+runtime	1	
+b: no .BCK left	static+runtime	1	
+b: no recovery.txt left	static+runtime	1	
+b: DB copy unchanged	static+runtime	1	
+b: text run: exit 2 and the rollback line	static+runtime	1	
+b: text run: tree still byte-identical	static+runtime	1	
+c: exit 0	static+runtime	1	
+c: reindex.status = skipped	static+runtime	1	
+c: verified = false, reason not re-indexed	static+runtime	1	
+c: the files are written	static+runtime	1	
+c: DB copy unchanged	static+runtime	1	
+d: exit 0	static+runtime	1	
+d: stderr announces TEST BREAK active	static+runtime	1	
+d: compile.status = ok, two builds	static+runtime	1	
+d: repairs[0].code = E2015	static+runtime	1	
+e: exit 0	static+runtime	1	
+e: stderr announces TEST BREAK active	static+runtime	1	
+e: compile.status = ok, two builds	static+runtime	1	
+e: repairs[0].code = E2010	static+runtime	1	
+f: exit 1	static+runtime	1	
+f: refusal compile-error	static+runtime	1	
+f: compile.status = error with the dcc lines	static+runtime	1	
+f: no repair was made	static+runtime	1	
+f: rolled_back = true	static+runtime	1	
+f: tree byte-identical	static+runtime	1	
+f: no new leaf, no .BCK, no recovery.txt	static+runtime	1	
+f: DB copy unchanged	static+runtime	1	
+g: the plan was applied (compile ok)	static+runtime	1	
+g: reindex.status = skipped, reason names the project index rule	static+runtime	1	
+g: verified = false	static+runtime	1	
+g: the directory DB is unchanged	static+runtime	1	
+i: compile-error rollback, exit 1	static+runtime	1	
+i: bytes AND mtimes of every file (BOM unit, recovery.txt) restored	static+runtime	1	
+i: DemoGagePort.pas still starts with the UTF-8 BOM	static+runtime	1	
+j: exit 2	static+runtime	1	
+j: error says rolled back, project not changed	static+runtime	1	
+j: refusal build-error carrying the exception message	static+runtime	1	
+j: rolled_back = true	static+runtime	1	
+j: bytes AND mtimes of every file restored	static+runtime	1	
+j: DB copy unchanged	static+runtime	1	
+k: outside TEMP the seam is ignored: exit 0, 5 files written	static+runtime	1	
+h: exit 1	static+runtime	1	
+h: refusals[0].kind = build-timeout	static+runtime	1	
+h: stderr announces the timeout seam	static+runtime	1	
+h: nothing written	static+runtime	1	

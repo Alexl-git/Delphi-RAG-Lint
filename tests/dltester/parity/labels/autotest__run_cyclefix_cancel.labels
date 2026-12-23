@@ -1,0 +1,17 @@
+# autotest__run_cyclefix_cancel	static+runtime labels; seed run: PS24-01 2026-12-22 on _engine23
+setup: demo indexed	static+runtime	1	
+setup: the after-build parked (the run reached it)	static+runtime	1	
+c1 the edits are on disk when the cancel is sent (mid-apply)	static+runtime	1	
+c2 every backup holds the pre-run bytes of its source	static+runtime	1	
+c3 the engine exits 1 within 60 s of the stand-down request	static+runtime	1	
+c4 its document says "cancelled -- rolled back"	static+runtime	1	
+c5 every source is byte-identical to its backup (as captured mid-run)	static+runtime	1	
+c6 the tree is byte-identical to before (no new leaf, no .BCK, no recovery.txt)	static+runtime	1	
+c7 the parked build is gone (the engine killed its own build tree)	static+runtime	1	
+setup: the text run reached the after-build	static+runtime	1	
+c8 positive: the text says cancelled -- rolled back	static+runtime	1	
+c9 its verdict line is refused	static+runtime	1	
+c10 no line says Verdict: mechanical	static+runtime	1	
+t1 exit 1 with refusal build-timeout within 60 s	static+runtime	1	
+t2 nothing written	static+runtime	1	
+v1 exit 2 and the message names --build-timeout	static+runtime	1	
