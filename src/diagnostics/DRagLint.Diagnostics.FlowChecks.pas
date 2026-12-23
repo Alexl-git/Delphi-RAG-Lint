@@ -6678,7 +6678,30 @@ begin
       Result := pmUnknown;
       var Ent: TTSNode := ACall.ChildByField('entity');
       if Ent.IsNull then Exit;
-      if Ent.NodeType = 'identifier' then Result := ParamMode(Trim(NodeStr(Ent, PF.Src)), AIndex)
+      if Ent.NodeType = 'identifier' then
+      begin
+        Result := ParamMode(Trim(NodeStr(Ent, PF.Src)), AIndex);
+        { 2.5 ANCESTORFIELD25: a bare call of a METHOD the resolver bound (an inherited one declared in
+          another unit: no same-unit signature names it) answers its var / out position from that
+          binding. Only var / out, as the same-unit rung: a by-value answer stays the conservative
+          pmUnknown. }
+        if (Result = pmUnknown) and Assigned(AStore) and (AFileId > 0) and (AIndex >= 0) then
+        begin
+          var Ref: TReference := AStore.FindReferenceAt(AFileId, Integer(Ent.StartPoint.Row) + 1,
+                                                        Integer(Ent.StartPoint.Column) + 1);
+          if (Ref.SymbolId > 0) and SameText(Ref.NameText, Trim(NodeStr(Ent, PF.Src))) then
+          begin
+            var Callee: TSymbol := AStore.GetSymbolById(Ref.SymbolId);
+            if Callee.Kind in [skMethod, skConstructor] then
+            begin
+              var PS: TArray<TParamPart> := ParseSignatureParams(Callee.Signature);
+              if AIndex <= High(PS) then
+                if SameText(PS[AIndex].Modifier, 'var') then Result := pmVar
+                else if SameText(PS[AIndex].Modifier, 'out') then Result := pmOut;
+            end;
+          end;
+        end;
+      end
       else if AStore <> nil then
       begin
         if MethodModes = nil then MethodModes := TMethodArgModes.Create(AStore, ALibStore, AFileId, PF.Src);

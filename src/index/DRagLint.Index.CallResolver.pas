@@ -2308,6 +2308,19 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean = False): Int64;
+    /// <summary>2.5 ANCESTORFIELD25: a plain type name read where it was written -- the nested types of the
+    /// enclosing classes (own type first, then its resolved ancestors, then an outer class) answer before the
+    /// unit scope, and `TOwner.TNested` names the nested type of TOwner's chain.</summary>
+    /// <param name="ATypeText">The declared type text; a generic, pointer or array text goes straight to the
+    /// unit-scope lookup.</param>
+    /// <param name="AFileId">The unit that wrote the text.</param>
+    /// <param name="AScopeId">The symbol whose declaration wrote the text (a routine, a type, an alias); 0 = unit
+    /// level.</param>
+    /// <returns>The type symbol id, or ResolveTypeNameToSymbol's answer when no enclosing class declares the name.
+    /// A nested alias of a plain name (`TRec = TBase.TRec`) answers its target, read in the alias's own scope.</returns>
+    /// <remarks>Delphi resolves a name inside a class through the class's members and its ancestors' before the
+    /// unit's types; a type moved to an ancestor (and re-aliased in the descendant) is then the same type.</remarks>
+    function ResolveTypeNameInScope(const ATypeText: string; AFileId, AScopeId: Int64; ADepth: Integer = 0): Int64;
     /// <summary>1.70 K2: True when the symbol is a top-level declaration of the unit System, which every unit uses
     /// without naming it.</summary>
     /// <param name="AId">A symbol id of this index.</param>
@@ -7462,6 +7475,74 @@ begin
   end;
 end;
 
+function TCallResolver.ResolveTypeNameInScope(const ATypeText: string; AFileId, AScopeId: Int64; ADepth: Integer): Int64;
+const
+  MAX_SCOPE_HOPS = 16; // routine -> nested routines -> class -> outer classes
+  MAX_ALIAS_HOPS = 4;
+  NESTED_KINDS: TSymbolKindSet = [skClass, skInterface, skRecord, skEnum, skTypeAlias];
+
+  { A plain (dotted) name: no generic arguments, no "type X" / "array of" text. }
+  function IsPlainName(const AText: string): Boolean;
+  begin
+    Result:= (AText <> '') and IsIdentStart(AText[1]) and not AText.Contains('<') and not AText.Contains(' ');
+  end;
+
+  { AName as a nested type of ATypeId or of one of its resolved ancestors, nearest first. }
+  function NestedOnChain(ATypeId: Int64; const AName: string): TSymbol;
+  begin
+    Result:= FindChildOfKind(ATypeId, AName, NESTED_KINDS);
+    if Result.Id > 0 then Exit;
+    for var A: TTypeAncestor in AncestorsOf(ATypeId) do
+      if A.Resolved and (A.SymbolId > 0) then
+      begin
+        Result:= FindChildOfKind(A.SymbolId, AName, NESTED_KINDS);
+        if Result.Id > 0 then Exit;
+      end;
+  end;
+
+begin
+  var Text: string:= Trim(ATypeText);
+  Result:= 0;
+  if (AScopeId > 0) and (ADepth <= MAX_ALIAS_HOPS) and IsPlainName(Text) then
+  begin
+    var Hit : TSymbol:= Default(TSymbol);
+    var Dot : Integer:= Text.LastDelimiter('.');
+    var Leaf: string := Copy(Text, Dot + 2, MaxInt);
+    if Dot >= 0 then
+    begin
+      { `TOwner.TNested`: the owner read in the same scope, then its chain's nested type }
+      var Owner: TSymbol:= SymbolById(ResolveTypeNameInScope(Copy(Text, 1, Dot), AFileId, AScopeId, ADepth + 1));
+      if (Owner.Id > 0) and (Owner.Kind in TYPE_KINDS) then Hit:= NestedOnChain(Owner.Id, Leaf);
+    end
+    else
+    begin
+      var Scope: TSymbol:= SymbolById(AScopeId);
+      var Hops : Integer:= 0;
+      while (Hit.Id <= 0) and (Scope.Id > 0) and (Scope.Kind <> skUnit) and (Hops < MAX_SCOPE_HOPS) do
+      begin
+        Inc(Hops);
+        if Scope.Kind in TYPE_KINDS then Hit:= NestedOnChain(Scope.Id, Leaf)
+        else if Scope.Kind in METHOD_KINDS then Hit:= FindChildOfKind(Scope.Id, Leaf, NESTED_KINDS);
+        if Scope.ParentId <= 0 then Break;
+        Scope:= SymbolById(Scope.ParentId);
+      end;
+    end;
+    if Hit.Id > 0 then
+    begin
+      Result:= Hit.Id;
+      { `TRec = TBase.TRec` is the same type: its target, read where the alias was written }
+      var Sig: string:= Trim(Hit.Signature);
+      if (Hit.Kind = skTypeAlias) and IsPlainName(Sig) then
+      begin
+        var Target: Int64:= ResolveTypeNameInScope(Sig, Hit.FileId, Hit.ParentId, ADepth + 1);
+        if Target > 0 then Result:= Target;
+      end;
+      Exit;
+    end;
+  end;
+  Result:= ResolveTypeNameToSymbol(ATypeText, AFileId);
+end;
+
 function TCallResolver.ChildrenOf(AParentId: Int64): TList<TSymbol>;
 var
   Arr: TArray<TSymbol>;
@@ -12581,7 +12662,7 @@ var
     Result:= TypeId;
     if TypeText <> '' then
       Result:= if TypeText.StartsWith('^') or (ArrayElementTypeText(TypeText) <> '') then 0 // no members
-               else ResolveTypeNameToSymbol(TypeText, TextFile);
+               else ResolveTypeNameInScope(TypeText, TextFile, TextScope); { 2.5 ANCESTORFIELD25: nested types first }
     if (Result = 0) and (TypeText <> '') then Result:= OwnImplTypeAt(TypeText, TextFile, SymbolById(TextScope).StartLine);
     Result:= DerefPointerAlias(Result);
   end;
@@ -14368,7 +14449,9 @@ begin
       Inc(Depth);
     end;
   end;
-  Result:= ResolveTypeNameToSymbol(ATypeText, AFileId);
+  { 2.5 ANCESTORFIELD25: inside a class, its (and its ancestors') nested types answer before the unit's }
+  Result:= if ADecl.Id > 0 then ResolveTypeNameInScope(ATypeText, AFileId, ADecl.ParentId)
+           else ResolveTypeNameToSymbol(ATypeText, AFileId);
   if (Result = 0) and Plain and (ADecl.FileId = AFileId) then Result:= OwnImplTypeAt(Name, AFileId, ADecl.StartLine);
 end;
 
@@ -18686,8 +18769,9 @@ begin
   end;
   if TypeText <> '' then
   begin
-    { In the DECLARING unit's scope, where the type is written, as TypeOfFunctionResult does. }
-    Result.TypeSymbolId:= ResolveTypeNameToSymbol(TypeText, ATarget.FileId);
+    { In the DECLARING unit's scope, where the type is written, as TypeOfFunctionResult does; 2.5 ANCESTORFIELD25:
+      inside a class, its (and its ancestors') nested types first. }
+    Result.TypeSymbolId:= ResolveTypeNameInScope(TypeText, ATarget.FileId, ATarget.ParentId);
     Result.TypeQName   := if Result.TypeSymbolId > 0 then SymbolById(Result.TypeSymbolId).QualifiedName
                           else NormalizeTypeLeaf(TypeText);
   end;
