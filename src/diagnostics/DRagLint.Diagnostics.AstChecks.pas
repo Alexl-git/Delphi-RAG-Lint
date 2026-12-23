@@ -308,7 +308,7 @@ type
       /// so rare same-name shadowing may mis-type; the rules are heuristic. Interface detection uses the
       /// Delphi I-prefix convention. (2.5 FPFIX25-1) float-equality-comparison stays silent where exactness is the
       /// point: `Result:= A = B` on two parameters (the routine is the equality primitive), a compare of two
-      /// operands the same routine also subtracts (degenerate-range guard before a division), and a file time
+      /// operands whose difference the same routine divides by (degenerate-range guard), and a file time
       /// stamp compared with a stored one. Pure AST; no DB. Never raises.</remarks>
       // v11 (M1): AStore (+ AFileId, the file's id in that store) make the
       // operand-type decisions exact via ResolveTypeCategory; when AStore is nil
@@ -2669,7 +2669,18 @@ var
     for I:= 0 to N.NamedChildCount - 1 do CollectRecordTypes(N.NamedChild(I), ARecords, AClasses);
   end; // procedure
 
-  procedure CheckProc(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@3471 -- REVIEWED 2026-12-23 FPFIX25-1: 9 Exit statements after the plain-ancestor (TObject / TInterfacedObject) guard; same deferral. INT-164 FIX-B: 8 Exit statements (one more guard clause: record ctor); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  { 2.5 FPFIX25-1: the routine header `TOwner.Name` names a class of this file whose every declaration has a plain
+    ancestor (see NotePlainAncestor). Called for a constructor / destructor keyword only. }
+  function OwnerHasPlainAncestor(const AHdr: TTSNode): Boolean;
+  var
+    IsPlain: Boolean;
+  begin
+    var OwnN: TTSNode:= AHdr.ChildByField('name');
+    Result:= (not OwnN.IsNull) and (OwnN.NodeType = 'genericDot')
+      and PlainClasses.TryGetValue(BareTypeName(SrcText(OwnN.ChildByField('lhs'), Src)), IsPlain) and IsPlain;
+  end; // function
+
+  procedure CheckProc(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@3471, cyclomatic-complexity@c79d -- REVIEWED 2026-12-23 FPFIX25-1: 9 Exit statements and cyclomatic 32 (was 30) after the plain-ancestor (TObject / TInterfacedObject) guard; same deferral. INT-164 FIX-B: 8 Exit statements (one more guard clause: record ctor); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     Hdr  : TTSNode     ;
     Body : TTSNode     ;
@@ -2719,13 +2730,7 @@ var
     { 2.5 FPFIX25-1: a constructor / destructor of a class whose direct ancestor (declared in this file) is
       TObject or TInterfacedObject: the inherited Create / Destroy is empty. Hooks (AfterConstruction /
       BeforeDestruction) stay reported: TInterfacedObject's hooks run the reference count. }
-    if (IsCtor or IsDtor) and (HookName = '') then
-    begin
-      var OwnN: TTSNode:= Hdr.ChildByField('name');
-      var IsPlain: Boolean;
-      if (not OwnN.IsNull) and (OwnN.NodeType = 'genericDot')
-         and PlainClasses.TryGetValue(BareTypeName(SrcText(OwnN.ChildByField('lhs'), Src)), IsPlain) and IsPlain then Exit;
-    end;
+    if (HookName = '') and OwnerHasPlainAncestor(Hdr) then Exit;
     Body:= ADefProc.ChildByField('body');
     if Body.IsNull then Exit;
     if Body.NodeType = 'asm' then Exit;
@@ -2838,7 +2843,7 @@ var
     end;
   end; // function
 
-  procedure SearchFinally(const N: TTSNode; AInLoop: Boolean);  // dl:ok boolean-flag-parameter -- REVIEWED 2026-12-23 FPFIX25-1: recursion state (inside a loop of the finally body), not a behaviour switch a caller picks
+  procedure SearchFinally(const N: TTSNode; AInLoop: Boolean);  // dl:ok boolean-flag-parameter@17a0 -- REVIEWED 2026-12-23 FPFIX25-1: recursion state (inside a loop of the finally body), not a behaviour switch a caller picks
   var
     I: Integer     ;
     P: TTSPoint    ;
@@ -3694,8 +3699,8 @@ var
   { 2.5 FPFIX25-1: a float = / <> whose exactness is the point, three shapes:
     (a) the routine IS the equality primitive: `Result:= A = B` where A and B are both parameters of the
         enclosing routine (AP_FP_Eq, C_Equal) -- its callers are where tolerance belongs;
-    (b) the degenerate-range guard: the routine also subtracts the same two operands (`if Hi = Lo then Exit;
-        ... / (Hi - Lo)`), so the compare exists to keep that difference from being exactly zero;
+    (b) the degenerate-range guard: the routine divides by the difference of the same two operands (`if Hi = Lo
+        then Exit; ... / (Hi - Lo)`), so the compare exists to keep that divisor from being exactly zero;
     (c) a file time stamp compared with the stamp stored for it (TFile.GetLastWriteTime[Utc], FileAge):
         an identity test on a value that was copied, never computed. }
   function FloatEqIsExactByDesign(const ABin, L, R: TTSNode): Boolean;
@@ -3729,12 +3734,14 @@ var
     while (not Up.IsNull) and (Up.NodeType = 'exprParens') do Up:= Up.Parent;
     if (not Up.IsNull) and (Up.NodeType = 'assignment') and SameText(Trim(NodeStr(Up.ChildByField('lhs'))), 'Result')
        and IsParamOf(Proc, L) and IsParamOf(Proc, R) then Exit(True);
-    { (b) the same two operands are subtracted somewhere in the routine }
+    { (b) the routine DIVIDES by the difference of the same two operands: `/ (Hi - Lo)` or `/ (Lo - Hi)`. A plain
+      subtraction elsewhere is not enough -- `if (V = LSL) or (V = USL)` beside `T:= V - LSL` is a value-at-limit
+      test, which stays reported. }
     var Lt: string:= TRegEx.Escape(Trim(NodeStr(L)));
     var Rt: string:= TRegEx.Escape(Trim(NodeStr(R)));
     if (Lt = '') or (Rt = '') then Exit(False);
     Result:= TRegEx.IsMatch(NodeStr(Proc.ChildByField('body')),
-      '(?<![\w.])(' + Lt + '\s*-\s*' + Rt + '|' + Rt + '\s*-\s*' + Lt + ')(?![\w.(\[])');
+      '[/]\s*\(\s*(' + Lt + '\s*-\s*' + Rt + '|' + Rt + '\s*-\s*' + Lt + ')\s*\)', [roIgnoreCase]);
   end;
 
   { v12 (M1): operand resolves to a string -- a string-typed identifier (via the
@@ -3830,7 +3837,7 @@ var
              and not (OperandIsCodeTokenLiteral(L) or OperandIsCodeTokenLiteral(R));
   end;
 
-  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@2153, deep-nesting@77c1, cyclomatic-complexity@5395, cognitive-complexity@4d65 -- REVIEWED 2026-12-23 FPFIX25-1: one more line (float exact-by-design guard); same deferral. SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain) v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands
+  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@2153, deep-nesting@77c1, cyclomatic-complexity@83f6, cognitive-complexity@a636 -- REVIEWED 2026-12-23 FPFIX25-1: one more line (float exact-by-design guard); same deferral. SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain) v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands
   var
     I     : Integer    ;
     Op    : TTSNode    ;
@@ -10680,6 +10687,13 @@ var
     Result:= EndsText('connection', Ty) or EndsText('database', Ty) or EndsText('session', Ty);
   end;
 
+  { 2.5 FPFIX25-1: the receiver holds no cursor this routine must close: an in-memory dataset, the function's own
+    Result or a connection-typed receiver. One predicate, so WalkBody keeps its branch count. }
+  function NotACursorToClose(const N: TTSNode; const AVar: string): Boolean;
+  begin
+    Result:= IsInMemoryReceiver(N, AVar) or ReceiverNotThisRoutinesCursor(AVar);
+  end;
+
   procedure WalkBody(const N: TTSNode; AInFinally: Boolean);
   var
     I   : Integer;
@@ -10694,7 +10708,7 @@ var
       if SameText(M, 'Open') then
       begin
         if IsWholeStatement(N) and not Opened.ContainsKey(V) and not ReceiverKnownNotDataset(N)
-           and not IsInMemoryReceiver(N, V) and not ReceiverNotThisRoutinesCursor(V) then Opened.Add(V, N.StartPoint);
+           and not NotACursorToClose(N, V) then Opened.Add(V, N.StartPoint);
       end
       else if SameText(M, 'Close') and AInFinally then ClosedInFinally.AddOrSetValue(V, True)
       else if SameText(M, 'Close') and not Opened.ContainsKey(V) then PreClosed.AddOrSetValue(V, True);
@@ -10702,7 +10716,7 @@ var
     else if IsActiveAssign(N, True, V) then
     begin
       if not Opened.ContainsKey(V) and not IsPlainActiveLocal(V) and not ReceiverKnownNotDataset(N.ChildByField('lhs'))
-         and not IsInMemoryReceiver(N.ChildByField('lhs'), V) and not ReceiverNotThisRoutinesCursor(V) then
+         and not NotACursorToClose(N.ChildByField('lhs'), V) then
         Opened.Add(V, N.StartPoint);
     end
     else if IsActiveAssign(N, False, V) and AInFinally then ClosedInFinally.AddOrSetValue(V, True)

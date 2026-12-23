@@ -88,6 +88,7 @@ const
   IdStrTp     = 'tp27 POSITIVE CONTROL: index path S = ''yes'' and S = ''Alex'': 2';
   IdShellNil  = 'fix28 ShellExecute(0, nil, PChar(SaveDialog.FileName), nil, nil, 1): 0';
   IdShellTp   = 'tp29 POSITIVE CONTROL: nil verb with runtime lpParameters: 1';
+  IdFloatLim  = 'tp30 POSITIVE CONTROL: (V = LSL) or (V = USL) beside T:= V - LSL (no division): 2';
 
 function U(const pIntf, pImpl: string): string;
 begin
@@ -182,6 +183,9 @@ begin
     Check(Fx, IdFloatTp, 'fe4.pas', U('', 'procedure P(X: Double);' + CRLF + 'begin' + CRLF
       + '  if X = 0.1 then Writeln(X);' + CRLF + 'end;' + CRLF), R_FLOAT, 1);
 
+    Check(Fx, IdFloatLim, 'fe5.pas', U('', 'function Status(V, LSL, USL: Double): Double;' + CRLF + 'begin' + CRLF
+      + '  Result:= V - LSL;' + CRLF + '  if (V = LSL) or (V = USL) then Result:= 1;' + CRLF + 'end;' + CRLF), R_FLOAT, 2);
+
     { hardcoded-absolute-path }
     Check(Fx, IdHapTest, 'hap1.pas', 'unit hap1;' + CRLF + 'interface' + CRLF + TEST_USES + 'type' + CRLF
       + '  [TestFixture]' + CRLF + '  TT = class' + CRLF + '  end;' + CRLF + 'implementation' + CRLF + 'const' + CRLF
@@ -272,6 +276,6 @@ end;
 initialization
   TC4Registry.Add('V250FpFix251Check', [IdCtorObj, IdDtorIntf, IdCtorTp, IdHookTp, IdCfLoop, IdCfExitTp, IdCfBrkTp,
     IdPathSql, IdPathTp, IdFloatPrim, IdFloatRng, IdFloatStmp, IdFloatTp, IdHapTest, IdHapTp, IdStatLog, IdStatTest,
-    IdStatTp, IdDsResult, IdDsConn, IdDsFree, IdDsTp, IdDupGen, IdDupTp, IdStrNode, IdStrFlag, IdStrTp, IdShellNil, IdShellTp]);
+    IdStatTp, IdDsResult, IdDsConn, IdDsFree, IdDsTp, IdDupGen, IdDupTp, IdStrNode, IdStrFlag, IdStrTp, IdShellNil, IdShellTp, IdFloatLim]);
   TDUnitX.RegisterTestFixture(TDLV250FpFix251Test);
 end.
