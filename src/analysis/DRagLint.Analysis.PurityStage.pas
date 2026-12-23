@@ -233,6 +233,9 @@ type
     { PURITYRAISE25: the callee's 'g' does not reach this caller (GlobalDropped): a raise-path call
       or a System runtime / resource-cache helper. Its h, s, p<k> and '?' still do. }
     DropGlobal: Boolean;
+    { PURITYLAZY25: the lazily created own fields (LazyBackingRegion) whose creation block holds this call; an
+      argument naming one passes the new object being filled, which reaches nothing of the caller's. }
+    LazyArgs: TArray<string>;
   end;
 
   /// <summary>The caller-side names one routine classifies against. The sets
@@ -294,6 +297,7 @@ type
     FRefOwner    : TDictionary<Int64, Int64>;     // PURITYG24: target id -> the one enclosing routine of every ref to it in the file being scanned, -1 = several / none
     FMemoIds     : TDictionary<Int64, Boolean>;   // PURITYG24: the routine being scanned: its private memo-cache variables (CollectMemoStatics)
     FRaisesHere  : Boolean;                       // PURITYRAISE25: the routine being scanned always ends in a raise (BodyEndsInRaise)
+    FLazyRegions : TDictionary<string, TPair<Integer, Integer>>;   // PURITYLAZY25: the routine being scanned: lazily created own field (lower) -> its creation block's first / last line
     { INCR18 step 4: the routines this run re-derives. Every routine when the run is not
       scoped; otherwise the closure DetermineScope computes, and every other routine keeps its
       stored verdict as a constant of the fixpoint. }
@@ -357,6 +361,11 @@ type
     function  IsResultByName(AIndex: Integer; const AKey: string): Boolean;
     procedure CollectMemoStatics(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     procedure NonLocalWrite(AIndex: Integer; const ARef: TReference; var ASum: TEffectSummary; var AChanged: Boolean);
+    function  KeepEagerFields(AIndex: Integer; const ALines: TArray<string>; const ANames: TArray<string>): TArray<string>;
+    function  InLazyRegion(const AText: string; ALine: Integer): Boolean;
+    function  LazyMemberWrite(const ARef: TReference): Boolean;
+    procedure LocaliseLazyUses(AUses: TList<TCalleeUse>);
+    procedure AddSelfLazyFields(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     function  GlobalDropped(const ARef: TReference; const ALines: TArray<string>; AIsCtor, AInSystem: Boolean;
                 const ABareName: string): Boolean;
     procedure BoundCall(AIndex: Integer; const ARef: TReference; ATargetId: Int64; const ALines: TArray<string>;
@@ -424,6 +433,7 @@ begin
   FProcTypes  := NewSet;
   FRefOwner   := TDictionary<Int64, Int64>.Create;
   FMemoIds    := TDictionary<Int64, Boolean>.Create;
+  FLazyRegions:= TDictionary<string, TPair<Integer, Integer>>.Create;
   FEmptySet   := NewSet;
   FEmptyMap   := NewMap;
 end;
@@ -431,6 +441,7 @@ end;
 destructor TPurityRun.Destroy;
 begin
   FProcTypes := nil;
+  FLazyRegions.Free;
   FMemoIds.Free;
   FRefOwner.Free;
   FLibDeep.Free;
@@ -1550,13 +1561,19 @@ begin
     { The same display grammar as mutates_params (', '-joined, capped with
       ' (+N more)'); only the first name is needed for the witness. }
     Names:= ParseMutatedParamNames(AFacts.WritesFields, Capped);
-    Witness:= 'writes field ' + (if Length(Names) > 0 then Names[0] else AFacts.WritesFields);
-    if Length(Names) > 0 then
+    { PURITYLAZY25: a field the routine only creates on first use is a memo of its own storage. A capped list
+      may hide a field the check never sees: every name keeps scoring then. }
+    var Kept: TArray<string>:= if Capped then Names else KeepEagerFields(AIndex, ALines, Names);
+    if (Length(Names) = 0) or (Length(Kept) > 0) then
     begin
-      Decl:= DeclaringAncestorOfField(FCtx[AIndex].ClassId, Names[0]);
-      if Decl <> '' then Witness:= Witness + ' (declared on ' + Decl + ')';
+      Witness:= 'writes field ' + (if Length(Kept) > 0 then Kept[0] else AFacts.WritesFields);
+      if Length(Kept) > 0 then
+      begin
+        Decl:= DeclaringAncestorOfField(FCtx[AIndex].ClassId, Kept[0]);
+        if Decl <> '' then Witness:= Witness + ' (declared on ' + Decl + ')';
+      end;
+      ASum.AddFlag(efSelfFields, Witness, AChanged);
     end;
-    ASum.AddFlag(efSelfFields, Witness, AChanged);
   end;
   if AFacts.MutatesParams <> '' then
   begin
@@ -1698,7 +1715,9 @@ var
 begin
   if Trim(ARef.ReceiverText) <> '' then
   begin
-    MemberWrite(AIndex, ARef.ReceiverText, ARef.NameText, ASum, AChanged);
+    { PURITYLAZY25: filling the object a lazy creation block just built writes nothing of the caller's }
+    if not LazyMemberWrite(ARef) then
+      MemberWrite(AIndex, ARef.ReceiverText, ARef.NameText, ASum, AChanged);
     Exit;
   end;
   Key:= LowerKey(ARef.NameText);
@@ -1713,6 +1732,88 @@ begin
   { PURITYG24: a routine-private memo cache (CollectMemoStatics) is the routine's own state, not global state. }
   if (ARef.SymbolId > 0) and FMemoIds.ContainsKey(ARef.SymbolId) then Exit;
   ASum.AddFlag(efGlobal, 'writes ' + ARef.NameText + ' (non-local)', AChanged);
+end;
+
+{ PURITYLAZY25: the lowercase root of a receiver / argument text, `Self.` dropped: `Self.FMap.Items` -> 'fmap'. }
+function LazyRootKey(const AText: string): string;
+const
+  CSelfDot = 'self.';
+begin
+  Result:= LowerCase(Trim(AText));
+  if StartsStr(CSelfDot, Result) then Result:= Copy(Result, Length(CSelfDot) + 1, MaxInt);
+  for var I: Integer:= 1 to Length(Result) do
+    if not CharInSet(Result[I], ['a'..'z', '0'..'9', '_']) then Exit(Copy(Result, 1, I - 1));
+end;
+
+{ PURITYLAZY25: ANames (the routine's written fields) without the ones it only creates on first use
+  (LazyBackingRegion over the routine's own implementation); each of those is recorded in FLazyRegions with its
+  creation block. A name that is not an instance field of the routine's class (a class var, a global spelled
+  like a field) is always kept. }
+function TPurityRun.KeepEagerFields(AIndex: Integer; const ALines: TArray<string>; const ANames: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  var R: TSymbol:= FRoutines[AIndex];
+  for var N: string in ANames do
+  begin
+    var F, L: Integer;
+    if FCtx[AIndex].Fields.ContainsKey(LowerKey(N)) and
+       LazyBackingRegion(ALines, R.ImplStartLine, R.ImplEndLine, N, F, L) then
+      FLazyRegions.AddOrSetValue(LazyRootKey(N), TPair<Integer, Integer>.Create(F, L))
+    else
+      Result:= Result + [N];
+  end;
+end;
+
+{ PURITYLAZY25: True when AText's root is a lazily created own field of the routine being scanned and ALine lies in
+  that field's creation block. }
+function TPurityRun.InLazyRegion(const AText: string; ALine: Integer): Boolean;
+begin
+  var Region: TPair<Integer, Integer>;
+  Result:= (FLazyRegions.Count > 0) and FLazyRegions.TryGetValue(LazyRootKey(AText), Region) and
+    InRange(ALine, Region.Key, Region.Value);
+end;
+
+{ PURITYLAZY25: a field written as `Self.FX:= ..` is no writes_fields entry (it is a member write on Self), so its
+  lazy creation is looked for among the routine's write refs too. }
+procedure TPurityRun.AddSelfLazyFields(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);  // dl:ok data-clump@766a -- REVIEWED 2026-12-23 PURITYLAZY25: (index, lines, refs) is the house signature of every per-routine scan step here (CollectEscapes, CollectMemoStatics); a record for it would be one more type for no reader
+begin
+  var R: TSymbol:= FRoutines[AIndex];
+  for var Ref: TReference in ARefs do
+  begin
+    var Key: string:= LazyRootKey(Ref.NameText);
+    if (Ref.Kind <> REF_KIND_WRITE) or not SameText(Trim(Ref.ReceiverText), NAME_SELF) or FLazyRegions.ContainsKey(Key) or
+       not FCtx[AIndex].Fields.ContainsKey(Key) then Continue;
+    var F, L: Integer;
+    if LazyBackingRegion(ALines, R.ImplStartLine, R.ImplEndLine, Ref.NameText, F, L) then
+      FLazyRegions.Add(Key, TPair<Integer, Integer>.Create(F, L));
+  end;
+end;
+
+{ PURITYLAZY25: True when the member write ARef lands in a lazy creation block on the new object (FX.Prop:= V) or is
+  the creation itself spelled Self.FX:= TX.Create. }
+function TPurityRun.LazyMemberWrite(const ARef: TReference): Boolean;
+begin
+  Result:= InLazyRegion(ARef.ReceiverText, ARef.StartLine) or
+    (SameText(Trim(ARef.ReceiverText), NAME_SELF) and InLazyRegion(ARef.NameText, ARef.StartLine));
+end;
+
+{ PURITYLAZY25: a call inside a lazy creation block whose receiver is the field being created works on the new
+  object: its own-field writes reach nothing of the caller's (the receiver is classed like a non-escaping local).
+  Its arguments are classed at first need (LexUse), so the block's fields are kept on the use for that. }
+procedure TPurityRun.LocaliseLazyUses(AUses: TList<TCalleeUse>);
+begin
+  if FLazyRegions.Count = 0 then Exit;
+  for var I: Integer:= 0 to AUses.Count - 1 do
+  begin
+    var U: TCalleeUse:= AUses[I];
+    for var Pair: TPair<string, TPair<Integer, Integer>> in FLazyRegions do
+      if (U.Line > 0) and InRange(U.Line, Pair.Value.Key, Pair.Value.Value) then U.LazyArgs:= U.LazyArgs + [Pair.Key];
+    if Length(U.LazyArgs) > 0 then
+    begin
+      if (U.Receiver.Cls = acSelfOrField) and InLazyRegion(U.Receiver.Text, U.Line) then U.Receiver.Cls:= acLocal;
+      AUses[I]:= U;
+    end;
+  end;
 end;
 
 { The 1-based column of the ')' that closes the '(' at AOpen on one masked line; 0 when it does not close there. }
@@ -2121,7 +2222,11 @@ begin
         Exit;
       end;
     end;
-    if M.MemberMode = MEMBER_MODE_WRITE then MemberWrite(AIndex, ARef.ReceiverText, ARef.NameText, ASum, AChanged)
+    if M.MemberMode = MEMBER_MODE_WRITE then
+    begin
+      { PURITYLAZY25: a member of the object a lazy creation block just built }
+      if not LazyMemberWrite(ARef) then MemberWrite(AIndex, ARef.ReceiverText, ARef.NameText, ASum, AChanged);
+    end
     else if (M.MemberMode = MEMBER_MODE_READ) and IsProcTypedTarget(M.TargetSymbolId) and IsImplicitProcCall(ALines, ARef) then
       ASum.AddFlag(efUnknown, 'reads procedural member ' + ARef.ReceiverText + '.' + ARef.NameText + ' (implicit call, target not followed)', AChanged);
     Exit;
@@ -2146,6 +2251,7 @@ begin
   UseList:= TList<TCalleeUse>.Create;
   try
     FRaisesHere:= BodyEndsInRaise(ALines, FRoutines[AIndex].ImplStartLine, FRoutines[AIndex].ImplEndLine);
+    FLazyRegions.Clear;
     if FFacts.TryGetValue(FRoutines[AIndex].Id, Facts) then
     begin
       ApplyFacts(AIndex, ALines, Facts, Sum, Changed);
@@ -2167,6 +2273,7 @@ begin
       CollectEscapes(AIndex, ALines, ARefs);
       Inc(FTkEsc, TStopwatch.GetTimeStamp - Tk0);
       CollectMemoStatics(AIndex, ALines, ARefs);
+      AddSelfLazyFields(AIndex, ALines, ARefs);
       Tk0:= TStopwatch.GetTimeStamp;
       CallLine:= 0;
       CallCol:= 0;
@@ -2205,6 +2312,7 @@ begin
     { Last, so a concrete witness found above (a field write from the facts)
       keeps the witness slot; the flag alone already makes the verdict '?'. }
     if AShallow then Sum.AddFlag(efUnknown, WITNESS_SHALLOW, Changed);
+    LocaliseLazyUses(UseList);
     FLocal[AIndex]:= Sum;
     FUses[AIndex]:= UseList.ToArray;
   finally
@@ -2228,7 +2336,12 @@ begin
   if LinesOf(U.FileId, Lines) and LexCallArguments(Lines, U.Line, U.ColAfter, Texts) then
   begin
     SetLength(U.Args, Length(Texts));
-    for var K:= 0 to High(Texts) do U.Args[K]:= Classify(AIndex, Texts[K]);
+    for var K: Integer:= 0 to High(Texts) do
+    begin
+      U.Args[K]:= Classify(AIndex, Texts[K]);
+      { PURITYLAZY25: the new object a lazy creation block passes to a routine that fills it }
+      if (U.Args[K].Cls = acSelfOrField) and MatchStr(LazyRootKey(U.Args[K].Text), U.LazyArgs) then U.Args[K].Cls:= acLocal;
+    end;
     U.ArgsKnown:= True;
   end
   else
