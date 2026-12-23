@@ -3315,7 +3315,7 @@
       "status": "shipped",
       "since": "0.86.0-alpha",
       "summary": "Prints the file-scoped symbol outline for one Pascal unit",
-      "intro": "Read this when you want a unit symbol list outside the IDE, or want to see what feeds the Structure tree. Give it a .pas file and it prints that file symbol outline as text or JSON. Since 1.70, while an index run is still writing the database (a --rebuild, a first index) and has not reached the unit yet, outline parses the file itself and says so on stderr, so the Structure panel is never left empty.",
+      "intro": "Read this when you want a unit symbol list outside the IDE, or want to see what feeds the Structure tree. Give it a .pas file and it prints that file symbol outline as text or JSON. Since 1.70, while an index run is still writing the database (a --rebuild, a first index) and has not reached the unit yet, outline parses the file itself and says so on stderr, so the Structure panel is never left empty. Since 2.5 a path that is not on disk prints ERROR: file not found and exits 2 instead of ending in a FATAL exception.",
       "wikiPage": "outline",
       "surfaces": [
         {
@@ -3370,9 +3370,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "5a5ef4b97767b5eb37337dfcd31ac29adb739e786c26d32fe5f3e7cf16c82d6e"
       }
     },
@@ -31493,7 +31493,7 @@
       "status": "shipped",
       "since": "1.50.0-alpha",
       "summary": "lint --fix --apply --project X.dproj writes through the compile gate; build 2 must prove every rewritten unit (1.66); 2.1 retries without a file that fails",
-      "intro": "Read this before letting lint --fix write into a project you cannot afford to break. When --project names an existing .dproj the project builds before and after the write (the default since 1.51; --compile-gate forces it, --no-compile-gate opts out except for naming renames). An error in build 1 stops the run, an error in build 2 rolls every file back, and stderr lists the counts of both builds, every error line and the warnings / hints the fix added.",
+      "intro": "Read this before letting lint --fix write into a project you cannot afford to break. When --project names an existing .dproj the project builds before and after the write (the default since 1.51; --compile-gate forces it, --no-compile-gate opts out except for naming renames). An error in build 1 stops the run, an error in build 2 rolls every file back, and stderr lists the counts of both builds, every error line and the warnings / hints the fix added. Since 2.5 a write that built leaves no `.BCK<n>` copy and no recovery.txt block beside the source (a rollback that fails keeps both).",
       "wikiPage": "lint-fix-compile-gate",
       "surfaces": [
         {
@@ -31582,10 +31582,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
+        "build": "2.3.0",
+        "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
       }
     },
     {

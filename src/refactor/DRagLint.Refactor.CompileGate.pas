@@ -667,7 +667,8 @@ function CompileAfterWith(const pBuildProject, pPlatform, pLogDir: string; const
 /// <remarks>
 /// Restores every held original whose bytes changed (a repair's edits included) with its last-write time, deletes
 /// the new files and the folders made for them, the backups made, and restores recovery.txt (or
-/// deletes it when the write created it). Never raises.
+/// deletes it when the write created it). When any of those steps FAILED the backups and recovery.txt are kept
+/// (2.5: they are the way back from a partly changed project). Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.ApplyGroup (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.CancelledApply (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.ApplyGated.RollBackAs (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.WriteStaged (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.Unwith.UnwithApply (DRagLint.Refactor.Unwith.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Refactor.CompileGate.DeleteIfPresent, DRagLint.Refactor.CompileGate.RollBack.Attempt, DRagLint.Refactor.CompileGate.SameBytes, pStep, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
@@ -682,6 +683,17 @@ function CompileAfterWith(const pBuildProject, pPlatform, pLogDir: string; const
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RollBack(const pTx: TApplyTransaction): string;
+
+/// <summary>Removes the backups of a write that BUILT: the `.BCK&lt;n&gt;` copies and the recovery.txt block this write added
+/// (2.5 LINTFIXLITTER25).</summary>
+/// <param name="pTx">The transaction of an applied write (TGateOutcome.Tx).</param>
+/// <returns>'' when the backups and the block are gone; else what could not be removed (the files stay, the run is still good).</returns>
+/// <remarks>
+/// A write that did not build is rolled back by RollBack, which restores the originals and removes the backups itself; a
+/// rollback that FAILED keeps them and recovery.txt names them -- DiscardBackups is never called then. recovery.txt is put
+/// back to its pre-write bytes and last-write time, or deleted when this write created it. Never raises.
+/// </remarks>
+function DiscardBackups(const pTx: TApplyTransaction): string;
 
 /// <summary>The one way a rewrite outside `cycles --fix` reaches the disk: baseline build, all-or-nothing write
 /// under backups, after build (one repair pass when the request has one), rollback on any failure.</summary>
@@ -1408,9 +1420,16 @@ begin
       var D:= pTx.CreatedDirs[I];
       Attempt('remove folder ' + D, procedure begin if TDirectory.Exists(D) then TDirectory.Delete(D); end);  // dl:ok taint-path-traversal@ee7b -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
     end;
-    for var P in pTx.BackupPaths do
-      Attempt('delete ' + P, procedure begin DeleteIfPresent(P); end);
-    if pTx.RecoveryPath <> '' then
+    { 2.5 LINTFIXLITTER25: a restore that FAILED leaves the project partly changed -- its backups and the recovery.txt block
+      that names them are then the only way back, so they stay (they used to be deleted here regardless). }
+    if Fails.Count = 0 then
+    begin
+      for var P: string in pTx.BackupPaths do
+      begin
+        Attempt('delete ' + P, procedure begin DeleteIfPresent(P); end);
+      end;
+    end;
+    if (pTx.RecoveryPath <> '') and (Fails.Count = 0) then
       Attempt('restore ' + pTx.RecoveryPath, procedure
         begin
           if not pTx.RecoveryExisted then
@@ -1425,6 +1444,34 @@ begin
   finally
     Fails.Free;
   end;
+end;
+
+function DiscardBackups(const pTx: TApplyTransaction): string;
+begin
+  var Fails: TArray<string>:= nil;
+  for var P: string in pTx.BackupPaths do
+  begin
+    try
+      DeleteIfPresent(P);
+    except
+      on E: Exception do Fails:= Fails + [P + ': ' + E.Message];
+    end;
+  end;
+  if pTx.RecoveryPath <> '' then
+    try
+      if pTx.RecoveryExisted then
+      begin
+        TFile.WriteAllBytes(pTx.RecoveryPath, pTx.RecoveryBefore);  // dl:ok taint-path-traversal@b543 -- REVIEWED 2026-12-23 v250 CLITAILS25: the path is the operator's own --project: local input, no privilege crossed
+        TFile.SetLastWriteTimeUtc(pTx.RecoveryPath, pTx.RecoveryStamp);
+      end
+      else
+      begin
+        DeleteIfPresent(pTx.RecoveryPath);
+      end;
+    except
+      on E: Exception do Fails:= Fails + [pTx.RecoveryPath + ': ' + E.Message];
+    end;
+  Result:= string.Join('; ', Fails);
 end;
 
 function WriteStaged(const pTouched, pNew: TArray<string>; const pProjectDir: string; pNoBackup: Boolean;

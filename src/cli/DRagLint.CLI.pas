@@ -11471,6 +11471,13 @@ begin
     ReportNotFoundFor((AArgs.AsJson or SameText(AArgs.Format, 'json')), 'Usage: drag-lint outline --in <path.pas> ' + '[--db <path>] [--format text|json] [--json]');
     Exit(2);
   end;
+  { 2.5 OUTLINEMISSING25: a path that is not on disk is answered here, with the CLI's usual not-found exit 2; the region
+    scan below reads the file and used to end in a FATAL EFileNotFoundException for an indexed-but-deleted or mistyped path. }
+  if not TFile.Exists(AArgs.InFile) then
+  begin
+    ReportNotFoundFor((AArgs.AsJson or SameText(AArgs.Format, 'json')), 'ERROR: file not found: ' + AArgs.InFile);
+    Exit(2);
+  end;
 
   { Resolve from the FILE, not from the cwd. See ResolveReadDbsForFile's header
     for the defect this closes. The old single-path behaviour survives as the
@@ -15806,7 +15813,7 @@ begin
         DropSuffix:= DropSuffix + Format(', %d edit(s) in %d file(s) left out (compile error)', [LeftOutEdits, Length(GateLeftOut)]);
       if ApplySkipped > 0 then
         SkipSuffix:= Format(', %d %sskipped (stale index)', [NFSkippedTotal + ApplySkipped, IfThen(NFStaleTotal > 0, 'edit(s) ', '')]);
-      Writeln(Format('autofix: applied %d edit(s) across %d file(s)%s%s%s%s%s', [Written, Touched, StaleSuffix, SkipSuffix, DropSuffix, DeclineSuffix, (if AArgs.NoBackup then '' else if GateWrite then ' (.BCK backup written)' else ' (.bak written)')]));
+      Writeln(Format('autofix: applied %d edit(s) across %d file(s)%s%s%s%s%s', [Written, Touched, StaleSuffix, SkipSuffix, DropSuffix, DeclineSuffix, (if AArgs.NoBackup then '' else if GateWrite then ' (built; no backup kept)' else ' (.bak written)')]));
     end
     else
     begin
@@ -17641,6 +17648,17 @@ begin
   AGate:= Gate;
   Result:= Gate.Applied;
   if Result then ATouched:= Length(Gate.Tx.Written);
+  { 2.5 LINTFIXLITTER25: a lint --fix write that BUILT keeps no .BCK<n> copy and no recovery.txt block beside the source
+    (a fix pass is cheap to redo and the build proved it); a write that failed was rolled back by the gate, and a rollback
+    that failed keeps both for hand recovery. Other gated verbs keep their backups. }
+  if Result and SameText(AVerb, 'lint --fix') and (Length(Gate.Tx.BackupPaths) > 0) then
+  begin
+    var Left: string:= DiscardBackups(Gate.Tx);
+    if Left <> '' then
+    begin
+      Writeln(ErrOutput, 'drag-lint: note: lint --fix: backups not removed: ', Left);
+    end;
+  end;
 end;
 { E-UNWITH-LINTFIX: `lint --fix --fix-rule with-statement` does not lint: it is `unwith`, which proves each
   `with` binding from the index and writes through the compile gate. No --apply = `unwith --plan`;

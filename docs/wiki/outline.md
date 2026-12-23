@@ -83,6 +83,10 @@ In the IDE choose drag-lint > Show Structure. The plugin's structure cache
 shells out to this verb to populate the Structure form/tree used by that item
 and by the drag-lint Panel (dockable), caching the result per file.
 
+## A file that is not on disk (2.5)
+
+`outline --in <path>` for a path that does not exist prints `ERROR: file not found: <path>` and exits 2 (with `--json` the error is a JSON object), like `query` / `usages` / `context`. Before 2.5 an indexed file that had been deleted still answered from the index, and a missing path that shares its file name with an indexed unit ended in `FATAL: EFileNotFoundException` (exit 3).
+
 ## What it needs
 Optional, per the feature map's Index column.
 

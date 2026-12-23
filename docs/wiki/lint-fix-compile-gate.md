@@ -5,9 +5,10 @@ existing `.dproj` (1.47-1.50: opt-in with `--compile-gate`). It is the gate `unw
 
 1. **Build 1** (before the write) keeps ALL its messages: errors, warnings and hints. Any error stops the run:
    `REFUSED (dirty-baseline)`, every error line of build 1 on stderr, nothing written.
-2. The fix is written all-or-nothing (with backups and a `recovery.txt`).
+2. The fix is written all-or-nothing (with `.BCK<n>` backups and a `recovery.txt` block while the write is in flight).
 3. **Build 2** (after the write): any error rolls every file back, `REFUSED (compile-error)`, every error line on stderr.
-4. On success the warnings and hints of build 2 that build 1 did not have are reported as **new**. They are matched
+4. **Backups (2.5).** A write that BUILT keeps nothing beside the source: the `.BCK<n>` copies are removed and `recovery.txt` goes back to what it was (deleted when the run created it). The summary says `(built; no backup kept)`. A write that fails is rolled back by the gate, which restores every file and removes the backups; a rollback that itself FAILS (a locked or read-only file) keeps the `.BCK<n>` copies and the `recovery.txt` block that names them, prints `the rollback FAILED ... recovery.txt names the backups` and exits 1 -- restore from them by hand. `--no-backup` writes neither. Other gated verbs (`extract-method`, `create-enum-helper`, `cycles --fix`) keep their `.BCK<n>` copies after a successful write, as before.
+5. On success the warnings and hints of build 2 that build 1 did not have are reported as **new**. They are matched
    by file, code and message text, never by line number, because the fix moves lines.
 
 ```
