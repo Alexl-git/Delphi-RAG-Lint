@@ -408,7 +408,7 @@ if ($WriteExplain) {
 # ---- 2. summary lines of the re-parse logs --------------------------------------------------------------
 Say ''
 Say '== 2. re-parse summary lines (files / walked / committed / parse-errors) =='
-$rx = '===\s*(?<name>\S+)[^\r\n]*?\sfiles=(?<files>\d+)\s+symbols=(?<symbols>\d+)\s+refs=(?<refs>\d+)\s+walked=(?<walked>\d+)\s+attempted=(?<attempted>\d+)\s+up-to-date=(?<utd>\d+)\s+committed=(?<committed>\d+)\s+\[[^\]]*\]\s*parse-errors=(?<perr>\d+)\s*==='
+$rx = '===\s*(?<name>\S+)[^\r\n]*?\sfiles=(?<files>\d+)\s+symbols=(?<symbols>\d+)\s+refs=(?<refs>\d+)\s+walked=(?<walked>\d+)\s+attempted=(?<attempted>\d+)\s+up-to-date=(?<utd>\d+)\s+committed=(?<committed>\d+)\s+\[[^\]]*\]\s*parse-errors=(?<perr>\d+)(?:\s+skipped-non-unit=\d+)?\s*==='
 function Read-Summary([string]$Path) {
   $h = [ordered]@{}
   if (-not $Path) { return $h }

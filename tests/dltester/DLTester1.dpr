@@ -747,7 +747,9 @@ uses
   DLT.Area.V240eventidx24 in 'areas\v240eventidx24\DLT.Area.V240eventidx24.pas',
   DLT.V240eventidx24.EventIdx in 'areas\v240eventidx24\DLT.V240eventidx24.EventIdx.pas',
   DLT.Area.V240castfn24 in 'areas\v240castfn24\DLT.Area.V240castfn24.pas',
-  DLT.V240castfn24.HomonymCast in 'areas\v240castfn24\DLT.V240castfn24.HomonymCast.pas';
+  DLT.V240castfn24.HomonymCast in 'areas\v240castfn24\DLT.V240castfn24.HomonymCast.pas',
+  DLT.Area.V250libnonunit25 in 'areas\v250libnonunit25\DLT.Area.V250libnonunit25.pas',
+  DLT.V250libnonunit25.NonUnitWalk in 'areas\v250libnonunit25\DLT.V250libnonunit25.NonUnitWalk.pas';
 
 const
   EXIT_FAILED = 1;

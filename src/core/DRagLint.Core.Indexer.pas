@@ -397,6 +397,8 @@ type
       { GH #26 (1.66): files left out for --max-file-kb, as 'size_kb|limit_kb|path'. Backs IIndexer.OversizeSkipped. }
       FOversizeSkipped: TArray<string>                     ;
       FParseErrorFiles: Integer                            ;
+      { 2.5 LIBNONUNIT25: files a folder walk stored as non-units (DRagLint.Index.NonUnit). Backs IIndexer.SkippedNonUnitFiles. }
+      FSkippedNonUnit : Integer                            ;
       { 152c RINC2: True while IndexFolder's real pass runs. An .inc whose parse has a tree error
         is then reported from FDeferredIncs at the walk's end, so the uses-fragment verdict sees
         every host's include sites whatever order the walk read the files in. }
@@ -919,6 +921,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ParseErrorFiles: Integer;
+      /// <summary>Files a folder walk classified as non-units -- see IIndexer.SkippedNonUnitFiles.</summary>
+      /// <returns>The cumulative count.</returns>
+      function SkippedNonUnitFiles: Integer;
       /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed:
       /// FVisited.ToArray.</returns>
       /// <remarks>
@@ -1223,6 +1228,7 @@ uses
   DRagLint.Core.FileTime
   , DRagLint.Diagnostics.ParseCache { v(ADP2 T3): TAstParseCache.Clear -- bound the per-file tree cache }
   , DRagLint.Index.IncludeUses     { N-06: uses clauses written inside a depth-0 include }
+  , DRagLint.Index.NonUnit         { 2.5 LIBNONUNIT25: script samples, templates, include fragments }
   , DRagLint.Index.DataFlowFacts   { taint T1: the per-routine data_flows rows, written beside symbol_facts }
   , DRagLint.Parser.DFMProps       { 151 ST: dfm_properties producer (lane Y2) }
   , DRagLint.Parser.Delphi13       { 1.69 INC-QNAME: TDelphi13Parser.ParseAsInclude }
@@ -2208,6 +2214,11 @@ function TIndexer.ParseErrorFiles: Integer;
 begin
   Drain;
   Result:= FParseErrorFiles;
+end;
+
+function TIndexer.SkippedNonUnitFiles: Integer;
+begin
+  Result:= FSkippedNonUnit;
 end;
 
 function TIndexer.VisitedFiles: TArray<string>;
@@ -4229,6 +4240,19 @@ begin
       Exit;
     end;
     UiTypes:= TDictionary<string, Boolean>.Create;
+    { 2.5 LIBNONUNIT25: a folder / library walk keeps only the files row of a file that failed to parse and
+      is not a compilation unit (DRagLint.Index.NonUnit): no symbols, references or facts. An include parsed
+      in its hosts' contexts is never one. }
+    var NonUnit: TNonUnitKind:= nukNone;
+    if FDeferIncReports and not AJob.IsInclude then
+      for var TreeDiag: string in AFile.Parse.Diagnostics do
+        if TreeDiag.Contains(': parse error [') then
+        begin
+          var SrcEnc: TEncoding:= nil; { a UTF-8 / UTF-16 BOM decides, else ANSI (fibplus Locales\*.inc carry a BOM) }
+          var BomLen: Integer:= TEncoding.GetBufferEncoding(AJob.Source, SrcEnc, TEncoding.ANSI);
+          NonUnit:= ClassifyNonUnit(AJob.Path, SrcEnc.GetString(AJob.Source, BomLen, Length(AJob.Source) - BomLen));
+          Break;
+        end;
     SetLength(Ids, Length(AFile.Parse.Symbols));
     var TProf: Int64:= ProfNow;
     Token:= FStore.OpenFileTx(AJob.Path, AJob.Mtime, AJob.Sha, AJob.Parser.LanguageName);
@@ -4243,6 +4267,14 @@ begin
       FStore.DeleteFileDocs(Token.FileId);
       if AJob.IsInclude then FStore.PutIncVariants(Token, IncVariantRows(AJob.IncVars)); { 1.52 EXTINC }
       Inc(GProfOpenTx, ProfNow - TProf);
+      if NonUnit <> nukNone then
+      begin
+        FStore.CommitFileTx(Token);
+        Inc(FSkippedNonUnit);
+        ReportProgress(AJob.Path, 0, 0, 0);
+        Writeln('    NONUNIT: ' + NonUnitKindText(NonUnit) + ': not a compilation unit, no symbols stored');
+        Exit;
+      end;
       TProf:= ProfNow;
       StoreSymbols;
       Inc(GProfSymbols, ProfNow - TProf);
