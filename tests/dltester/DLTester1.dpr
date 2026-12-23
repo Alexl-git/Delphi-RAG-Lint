@@ -806,7 +806,9 @@ uses
   DLT.Area.V240fieldimptail24 in 'areas\v240fieldimptail24\DLT.Area.V240fieldimptail24.pas',
   DLT.V240fieldimptail24.Tails in 'areas\v240fieldimptail24\DLT.V240fieldimptail24.Tails.pas',
   DLT.Area.V240fieldimptail24b in 'areas\v240fieldimptail24b\DLT.Area.V240fieldimptail24b.pas',
-  DLT.V240fieldimptail24b.SeqMax in 'areas\v240fieldimptail24b\DLT.V240fieldimptail24b.SeqMax.pas';
+  DLT.V240fieldimptail24b.SeqMax in 'areas\v240fieldimptail24b\DLT.V240fieldimptail24b.SeqMax.pas',
+  DLT.Area.V240viewel24 in 'areas\v240viewel24\DLT.Area.V240viewel24.pas',
+  DLT.V240viewel24.DeadParent in 'areas\v240viewel24\DLT.V240viewel24.DeadParent.pas';
 
 const
   EXIT_FAILED = 1;
