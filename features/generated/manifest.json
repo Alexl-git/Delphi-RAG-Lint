@@ -5119,6 +5119,9 @@
             },
             {
               "name": "--apply"
+            },
+            {
+              "name": "--no-budget"
             }
           ]
         }
@@ -20946,7 +20949,7 @@
         {
           "type": "cli",
           "verb": "lint-project",
-          "usage": "drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--output <f>]",
+          "usage": "drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--quiet] [--output <f>]",
           "flags": [
             {
               "name": "--db",
@@ -20961,10 +20964,13 @@
             },
             {
               "name": "--json"
+            },
+            {
+              "name": "--quiet"
             }
           ],
           "helpOrder": 21,
-          "help": ["  drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--output <f>]"]
+          "help": ["  drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--quiet] [--output <f>]", "  drag-lint lint-project: one stderr line per phase before it starts (project-rules, interface-reference-cycle, used-unit-not-resolvable, missing-doc, doc-drift, report), as 'lint-project: <phase>'; a large index runs minutes, so silence is not a hang; --quiet, --json and --format sarif suppress them"]
         },
         {
           "type": "ide-menu",
@@ -20985,10 +20991,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-21",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "83f225682857f2c91e3b544e189484dfb02f13d516642e6485ab307131f77971"
+        "build": "2.3.0",
+        "surfaceHash": "b92731da46f2e3b700c1673c069ebcf46c718b061e4a366ec95017a50d1e01d7"
       }
     },
     {

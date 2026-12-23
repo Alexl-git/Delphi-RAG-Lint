@@ -745,6 +745,9 @@ uses
   DLT.V240fpfix245.SinkCreate in 'areas\v240fpfix245\DLT.V240fpfix245.SinkCreate.pas',
   DLT.Area.V240fpfix245b in 'areas\v240fpfix245b\DLT.Area.V240fpfix245b.pas',
   DLT.V240fpfix245b.DesktopProfile in 'areas\v240fpfix245b\DLT.V240fpfix245b.DesktopProfile.pas';
+  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.Area.V240clibugs24b in 'areas\v240clibugs24b\DLT.Area.V240clibugs24b.pas',
+  DLT.V240clibugs24b.Bounds in 'areas\v240clibugs24b\DLT.V240clibugs24b.Bounds.pas';
 
 const
   EXIT_FAILED = 1;

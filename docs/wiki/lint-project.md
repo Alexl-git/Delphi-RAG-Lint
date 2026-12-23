@@ -64,3 +64,22 @@ rule-test inputs (code that is meant to trigger rules), so `lint-all` and
 `lint` must not report on them. The exclusion is lint-only: the files stay in
 the index and rule tests that lint a fixture directly by path are unaffected.
 `tests\lint-project\*` is NOT excluded.
+
+## Progress lines (2.4)
+
+On a large index `lint-project` runs for minutes (about 4 minutes on this repo's own
+index: roughly 140 s of project rules, 126 s of doc-drift). It now writes one stderr line
+before each phase starts:
+
+```
+lint-project: project-rules
+lint-project: interface-reference-cycle
+lint-project: used-unit-not-resolvable
+lint-project: missing-doc
+lint-project: doc-drift
+lint-project: report
+```
+
+Only the phases the run selects appear (`--rule <id>` runs fewer). `--quiet`, `--json`
+and `--format sarif` suppress the lines; the report on stdout and the findings are
+unchanged.

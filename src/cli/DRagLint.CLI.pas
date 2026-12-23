@@ -25537,6 +25537,17 @@ var
   ProjLibStore: ISymbolStore        ;
   Findings   : TArray<TLintFinding> ;
   DefDisabled: TArray<string>       ;
+
+  { 2.4 CLIBUGS24-B: lint-project ran 4-5 minutes on this repo's own index with nothing on either stream until the
+    report, which reads as a hang. One stderr line per phase, before it starts; silent under --quiet and under a
+    machine-readable format (the lint-all LintPhase contract). }
+  procedure ProjectPhase(const AName: string);
+  begin
+    if AArgs.Quiet or IsMachineReadableOutput(AArgs) then Exit;
+    Writeln(ErrOutput, 'lint-project: ' + AName);
+    Flush(ErrOutput);
+  end;
+
 begin
   if RefuseCompileGateWithoutFix(AArgs, 'lint-project') then Exit(2);
   if AArgs.Rule <> '' then
@@ -25665,6 +25676,7 @@ begin
     if ProjLibWhy <> '' then
       EmitStatusLine(AArgs, Format('WARNING: %s -- datamodule member classification degrades to project-only.',
                                    [ProjLibWhy]));
+    ProjectPhase('project-rules');
     Findings:= DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
       Store, AArgs.Rule, MakeSiblingStoreResolver(AArgs, SibKeep2, SibOwned2),
       ProjLibStore, OptIn2, 0, nil, MakeSiblingProjectLister(AArgs), LoadLintConfig(AArgs).EffectiveIdeRequiredUnits);
@@ -25675,6 +25687,7 @@ begin
   { v0.51: interface reference cycles -- needs the AST of all project files (parsed here) }
   if (AArgs.Rule = '') or (AArgs.Rule = 'interface-reference-cycle') then
   begin
+    ProjectPhase('interface-reference-cycle');
     var Paths: TArray<string>:= nil;
     var Fid2 : Int64               ;
     for Fid2 in Store.GetAllFileIds do Paths:= Paths + [Store.GetFilePath(Fid2)];
@@ -25690,6 +25703,7 @@ begin
   { used-unit-not-resolvable -- flags used units resolving to no known unit }
   if (AArgs.Rule = '') or (AArgs.Rule = 'used-unit-not-resolvable') then
   begin
+    ProjectPhase('used-unit-not-resolvable');
     var LibDbPath2: string := '';
     { RQ-6b: the library is the --db a manifest library SECTION names, not a `library-` file-name prefix. }
     var LibDbs2: TArray<string>:= nil;
@@ -25702,7 +25716,10 @@ begin
   end;
   { ADF Task 7: missing-doc -- store-backed (symbol_docs join); ON by default. }
   if (AArgs.Rule = '') or (AArgs.Rule = 'missing-doc') then
+  begin
+    ProjectPhase('missing-doc');
     Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunMissingDoc(Store);
+  end;
   { ADF Task 8: doc-drift -- store-backed; ON by default. --fix subset applied in
     FinalizeAndOutput (Store passed below). }
   if (AArgs.Rule = '') or MatchText(AArgs.Rule, LINT_GATE_DOC_DRIFT) then
@@ -25712,7 +25729,11 @@ begin
     its primary. Since the 2026-08-25 first-wins ruling that is the same store
     DoLintAll opens (ResolveConsumerDbs' first existing entry) for an explicit
     --db list; the two verbs no longer grade a block under different stores. }
-  Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(Store, DocRenderOptionsFor(AArgs, AArgs.DbPath));
+  begin
+    ProjectPhase('doc-drift');
+    Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(Store, DocRenderOptionsFor(AArgs, AArgs.DbPath));
+  end;
+  ProjectPhase('report');
   Result:= FinalizeAndOutput(
     AArgs, Findings, DefDisabled,
     procedure(ASurv: TArray<TLintFinding>) var FF: TLintFinding; begin for FF in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol,

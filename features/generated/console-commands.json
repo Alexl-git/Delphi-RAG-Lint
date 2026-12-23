@@ -1808,7 +1808,7 @@
       "title": "lint-project",
       "about": "Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol",
       "wikiPage": "lint-project",
-      "usage": "lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--output <f>]",
+      "usage": "lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--quiet] [--output <f>]",
       "summary": "Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol",
       "params": [
         {
@@ -1843,11 +1843,27 @@
           "kind": "switch"
         },
         {
+          "name": "--quiet",
+          "kind": "switch"
+        },
+        {
           "name": "--output",
           "arg": "<f>",
           "kind": "path-file"
         }
       ]
+    },
+    {
+      "verb": "lint-project",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "lint-project",
+      "title": "lint-project",
+      "about": "Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol",
+      "wikiPage": "lint-project",
+      "usage": "lint-project",
+      "summary": ": one stderr line per phase before it starts (project-rules, interface-reference-cycle, used-unit-not-resolvable, missing-doc, doc-drift, report), as 'lint-project: <phase>'; a large index runs minutes, so silence is not a hang; --quiet, --json and --format sarif suppress them",
+      "params": []
     },
     {
       "verb": "lint-all",
