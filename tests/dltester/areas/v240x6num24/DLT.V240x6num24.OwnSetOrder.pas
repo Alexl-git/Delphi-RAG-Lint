@@ -2,16 +2,17 @@ unit DLT.V240x6num24.OwnSetOrder;
 
 /// <summary>2.4 row X6NUM24: a bare call in a unit that declares its OWN `overload` routine of the name, where two
 /// USED units declare the name too. Delphi ranks the own set together with the used units' routines the compiler
-/// can SEE -- and of same-named routines of two used units it sees those of the unit listed LAST (plus an earlier
-/// unit's only while both carry `overload`). The base merged every used unit's `overload` routine regardless of
-/// uses order, so `P1(1)` with `uses X6nA, X6nB` bound X6nA.P1 (overload, Integer) although X6nB.P1 (no
-/// `overload`, listed later) hides it.</summary>
+/// can SEE: walking the uses clause from the LAST unit back, each unit whose routines all carry `overload` joins,
+/// and the first unit with a plain routine of the name stops the walk -- that plain routine is hidden behind the own
+/// set and hides every earlier unit (dcc64 proof, DESIGN.md section 4: uProbeOwn compiles, uProbeA / uProbeB do not).
+/// The base merged every used unit's `overload` routine regardless of uses order, so `P1(1)` with
+/// `uses X6nA, X6nB` bound X6nA.P1 (overload, Integer) although X6nB.P1 (no `overload`, listed later) cuts it off.</summary>
 /// <remarks>Fixture tests\fixtures\v240x6num24. RED on the base (v2.3.0): X1 X2 (bind X6nA.P1) and X3 (binds
-/// X6nA.P2 certain although an unresolved later unit may hide it). Controls (green before and after): P1 (B
+/// X6nA.P2 certain although an unresolved later unit may cut it off). Controls (green before and after): P1 (B
 /// listed first: A is the latest, its `overload` routine joins), P2 (both used units carry `overload`: numeric
 /// ranking still picks A's exact Integer over B's Int64), P3 (no own routine: rung 2 already follows uses order),
-/// C1 / C2 (qualified calls are unchanged). Expected answers X1 / X2 are subject to the dcc64 proof in
-/// E:\lanes-scratch\v240\X6NUM24\DESIGN.md section 4 (run after "Delphi back"). Category v240x6num24.</remarks>
+/// C1 / C2 (qualified calls are unchanged). X1 / X2 expect the OWN routine, as dcc64 binds it (13.2, 2026-12-22).
+/// Category v240x6num24.</remarks>
 
 interface
 
@@ -33,7 +34,8 @@ type
     /// <summary>Drops the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>X1 `P1(1)` in a plain routine, own P1(Double) overload, `uses X6nA, X6nB`: X6nB.P1 (the later unit,
-    /// no `overload`) hides X6nA.P1 and is the exact Integer match.</summary>
+    /// no `overload`) is hidden behind the own set and cuts X6nA.P1 off, so the own P1(Double) is the only
+    /// candidate.</summary>
     [Test] procedure X1LaterUnitHidesEarlierOverload;
     /// <summary>X2 the same call inside a method of a class (rung 4 path instead of the unit-typed rung 3).</summary>
     [Test] procedure X2LaterUnitHidesEarlierOverloadInMethod;
@@ -74,6 +76,8 @@ const
   LINE_QUALB = 21;
   LINE_METH  = 22;
   LINE_NOOWN = 14;
+  OWN_SET_P1 = 'uOwnSet.P1|certain';
+  OWN_METH_P1= 'uOwnMeth.P1|certain';
   B_P1       = 'X6nB.P1|certain';
   A_P1       = 'X6nA.P1|certain';
   A_P2       = 'X6nA.P2|certain';
@@ -106,12 +110,12 @@ end;
 
 procedure TDLV240x6num24OwnSetOrderTest.X1LaterUnitHidesEarlierOverload;
 begin
-  Assert.AreEqual(B_P1, Bound(UNIT_SET, LINE_CALL, 'P1'));
+  Assert.AreEqual(OWN_SET_P1, Bound(UNIT_SET, LINE_CALL, 'P1'));
 end;
 
 procedure TDLV240x6num24OwnSetOrderTest.X2LaterUnitHidesEarlierOverloadInMethod;
 begin
-  Assert.AreEqual(B_P1, Bound(UNIT_METH, LINE_METH, 'P1'));
+  Assert.AreEqual(OWN_METH_P1, Bound(UNIT_METH, LINE_METH, 'P1'));
 end;
 
 procedure TDLV240x6num24OwnSetOrderTest.X3UnresolvedLaterUnitIsUndecided;
