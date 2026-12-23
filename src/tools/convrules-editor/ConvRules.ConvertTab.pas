@@ -430,6 +430,7 @@ type
 implementation
 
 uses
+  DRagLint.UI.Theme,
   System.IOUtils
   , System.StrUtils
   , Vcl.Dialogs
@@ -1336,7 +1337,7 @@ begin
   // SetError's colour (MainForm.RefreshStatusColor: clRed in both themes); a
   // selected flagged row keeps the selection text colour so it stays readable.
   if LFlagged and not (odSelected in State) then
-    FSources.Canvas.Font.Color:= clRed;
+    FSources.Canvas.Font.Color:= TDLTheme.Semantic(dscError);
   FSources.Canvas.TextOut(Rect.Left + TEXT_INSET_X, Rect.Top, LText);
 end;
 

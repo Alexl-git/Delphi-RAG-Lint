@@ -61,6 +61,7 @@ type
 implementation
 
 uses
+  DRagLint.UI.Theme,
   System.SysUtils
   , Vcl.Controls
   ;
@@ -94,6 +95,7 @@ var
 begin
   APicks:= nil;
   LForm := TQualifyForm.CreateNew(AOwner);
+  TDLTheme.ApplyToForm(LForm);
   try
     LForm.FFixes:= AFixes;
     LForm.Build(ABook);

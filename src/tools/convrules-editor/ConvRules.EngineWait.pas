@@ -47,6 +47,7 @@ function RunWithWaitQuestion(const ATitle: string; AShowAfterMs, AAskAfterMs: Ca
 implementation
 
 uses
+  DRagLint.UI.Theme,
   System.Classes
   , System.Diagnostics
   , Winapi.Windows
@@ -172,6 +173,7 @@ var
   LTitle: TLabel;
 begin
   inherited CreateNew(nil);
+  TDLTheme.ApplyToForm(Self);
   FWorker:= AWorker;
   FToken := AToken;
   FWatch := AWatch;

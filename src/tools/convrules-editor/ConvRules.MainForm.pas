@@ -2844,6 +2844,7 @@ var
 implementation
 
 uses
+  DRagLint.UI.Theme,
   System.StrUtils
   , System.Math
   , System.Generics.Defaults // CHAIN-1: TComparer, MergeChains' order
@@ -2901,15 +2902,13 @@ const { VCL style names as they are recorded INSIDE the .vsf files linked by
   { N1: how often a lost-Convert-click notice asks whether the editor is idle again. }
   LOST_CLICK_POLL_MS = 200;
   { Validation marks in the grid's cast column (GridDrawCell). Prefixes are
-    painted, never stored in the cell. Colours are the fixed red / orange of a
-    status mark, readable on both the light and the dark style. }
+    painted, never stored in the cell. Colours are the shared semantic error / warn
+    colours (TDLTheme.Semantic), one hue per mode so the mark reads on either style. }
   GRID_CAST_COL     = 2;
   GRID_GLYPH_COL    = 3; // C10: the link's G[I/N] expression, verbatim
   GRID_COL_COUNT    = 4;
   MARK_ERROR_PREFIX = '[!] ';
   MARK_WARN_PREFIX  = '[w] ';
-  MARK_ERROR_COLOR  = clRed;
-  MARK_WARN_COLOR   = TColor($00007FFF); // orange (BGR)
 
   { ---- helpers ---- }
 
@@ -2988,6 +2987,7 @@ constructor TConvRulesForm.Create(AOwner: TComponent);
 begin
   // Route the standard constructor to CreateNew (no DFM); GlobalNameSpace-free.
   inherited CreateNew(AOwner);
+  TDLTheme.ApplyToForm(Self);
   FBook:= TRuleBook.Create;
   FSnapshot:= FBook.Snapshot; // the start-up book is an empty, unnamed one
   FFromPlatform:= GEditorFromPlatform;
@@ -3747,7 +3747,7 @@ begin
   FRaw:= TMemo.Create(Self);
   FRaw.Parent    := TabRaw; FRaw.Align   := alClient;
   FRaw.ScrollBars:= ssBoth; FRaw.WordWrap:= False;
-  FRaw.Font.Name:= 'Consolas'; FRaw.Font.Size:= 9;
+  TDLTheme.ApplyCodeFont(FRaw.Font);
 
   // --- Unit Rules tab: #use / #unuse / #useswap authoring + derive/check ---
   TabUnits:= TTabSheet.Create(FTabs); TabUnits.PageControl:= FTabs;
@@ -4115,7 +4115,7 @@ begin
     Exit;
   if FStatusIsError then
   begin
-    FLblStatus.Font.Color:= clRed;
+    FLblStatus.Font.Color:= TDLTheme.Semantic(dscError);
     FLblStatus.Font.Style:= [fsBold];
   end
   else
@@ -6118,7 +6118,7 @@ begin
   if not (odSelected in AState) then
   case State of
     rsSkipped: LB.Canvas.Font.Color:= clGrayText;
-    rsRuled  : LB.Canvas.Font.Color:= clGreen   ;
+    rsRuled  : LB.Canvas.Font.Color:= TDLTheme.Semantic(dscOk);
   else
     LB.Canvas.Font.Color:= LB.Font.Color;
   end;
@@ -6434,6 +6434,7 @@ var
   N   : string ;
 begin
   F:= TForm.CreateNew(Self);
+  TDLTheme.ApplyToForm(F);
   try
     F.Caption    := 'Examine -- names not accounted for';
     F.Width      := 520;
@@ -6451,7 +6452,7 @@ begin
     Memo.ReadOnly  := True;
     Memo.ScrollBars:= ssBoth;
     Memo.WordWrap  := False;
-    Memo.Font.Name:= 'Consolas';
+    TDLTheme.ApplyCodeFont(Memo.Font);
     Memo.Font.Size:= 9;
     if Length(AMissing) > 0 then
     begin
@@ -6504,7 +6505,7 @@ begin
     // ColorToRGB: under the system style GetSystemColor hands back the clWindow
     // CONSTANT ($FF0000xx), whose bytes are an index, not channels -- tinting that
     // would produce nonsense. Real styles already return RGB, where it is a no-op.
-    Cv.Brush.Color:= TColor(ExamineRowColor(Integer(ColorToRGB(Win)), FThemeMode))
+    Cv.Brush.Color:= TColor(ExamineRowColor(Integer(ColorToRGB(Win)), FThemeMode)) // dl-theme:ok REVIEWED 2026-12-23 EXETHEME25: derived from the style's own window colour, tinted per mode (ConvRules.Theme)
   else if gdSelected in State then
     Cv.Brush.Color:= StyleServices.GetSystemColor(clHighlight)
   else if gdFixed in State then
@@ -6542,7 +6543,7 @@ begin
     begin
       CellText:= (if E > 0 then MARK_ERROR_PREFIX else MARK_WARN_PREFIX) + CellText;
       if not (gdSelected in State) then
-        Cv.Font.Color:= if E > 0 then MARK_ERROR_COLOR else MARK_WARN_COLOR;
+        Cv.Font.Color:= if E > 0 then TDLTheme.Semantic(dscError) else TDLTheme.Semantic(dscWarn);
     end;
   end;
 
@@ -6764,7 +6765,7 @@ begin
   SyncDepthCombo;
   FCbDepth.Enabled  := FBookDepthOk;
   FCbDepth.Hint     := if FBookDepthOk then DEPTH_HINT else DEPTH_HINT_UNSUPPORTED;
-  FLblDepthNote.Font.Color:= clRed;
+  FLblDepthNote.Font.Color:= TDLTheme.Semantic(dscError);
   case FBook.DepthState of
     bdsAbsent:
     begin

@@ -13,6 +13,7 @@ uses
   , Vcl.Forms
   , Vcl.Themes
   , Vcl.Styles
+  , DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas'
   , ConvRules.Theme in 'ConvRules.Theme.pas'
   , ConvRules.Model in 'ConvRules.Model.pas'
   , ConvRules.TextEncoding in 'ConvRules.TextEncoding.pas'
@@ -74,12 +75,9 @@ uses
   , ConvRules.MainForm in 'ConvRules.MainForm.pas'
   ;
 
-{ VCL styles (Windows11 Modern Light / Dark) linked as VCLSTYLE resources; without
-  them TStyleManager.TrySetStyle returns False and the theme menu does nothing.
-  Built from ConvRulesEditorStyles.rc by the build scripts (dcc64 cannot compile a
-  .rc itself -- it tries to link it as a .res and fails with E2161). Vcl.Styles,
-  above, registers the resource type that makes them auto-discoverable. }
-{$R ConvRulesEditorStyles.res}
+{ VCL styles (Windows11 Modern Light / Dark): linked by the shared DRagLint.UI.Theme
+  (src\common\DRagLint.UI.Styles.res, 2.5 EXETHEME25). This program no longer links
+  ConvRulesEditorStyles.res: the same style names twice would collide in TStyleManager. }
 
 { Resolve the drag-lint exe: next to this editor (both deploy to dll-win64), else
   a couple of well-known spots. }
@@ -297,6 +295,11 @@ begin
   GEditorIdeTheme := ReadIdeTheme;
   GEditorThemePref:= ReadThemePref;
   Application.Initialize;
+  // EXETHEME25: --theme light|dark (the IDE plugin passes the IDE's mode) overrides
+  // the IDE registry read above, so View > Theme > Follow IDE follows the switch.
+  TDLTheme.Init;
+  if TDLTheme.ModeForced then
+    GEditorIdeTheme:= if TDLTheme.Mode = dtmDark then 'Dark' else 'Light';
   Application.Title            := 'ConvRulesEditor';
   Application.MainFormOnTaskbar:= True;
   // CreateForm makes this the MainForm -> Application.Run's loop stays alive

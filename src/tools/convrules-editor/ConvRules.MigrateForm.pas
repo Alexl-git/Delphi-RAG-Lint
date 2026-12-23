@@ -61,6 +61,7 @@ type
 implementation
 
 uses
+  DRagLint.UI.Theme,
   System.StrUtils
   , Vcl.Controls
   , ConvRules.MigrateRules  // dl:unit ConvRules.MigrateRules accepted -- MIGRATE_DL_NONE is the deliberate-break word the dialog writes, with MigrateLineText
@@ -100,6 +101,7 @@ var
 begin
   APick:= Default(TMigratePick);
   LForm:= TMigrateForm.CreateNew(AOwner);
+  TDLTheme.ApplyToForm(LForm);
   try
     LForm.FCheck:= ACheck;
     LForm.Build(AMember, ADetail, ABlockText, AOldEditable, ASelectedCount);

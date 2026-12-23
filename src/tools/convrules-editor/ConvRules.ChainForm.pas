@@ -49,6 +49,7 @@ type
 implementation
 
 uses
+  DRagLint.UI.Theme,
   Vcl.Controls
   ;
 
@@ -75,6 +76,7 @@ var
 begin
   AChecked:= nil;
   LForm   := TChainForm.CreateNew(AOwner);
+  TDLTheme.ApplyToForm(LForm);
   try
     LForm.FChains:= AChains;
     LForm.Build;

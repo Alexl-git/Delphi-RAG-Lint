@@ -143,6 +143,7 @@ type
 implementation
 
 uses
+  DRagLint.UI.Theme,
   System.StrUtils
   , System.Math
   , Winapi.Windows
@@ -187,6 +188,7 @@ end;
 constructor TUnitPickerForm.Create(AOwner: TComponent);
 begin
   inherited CreateNew(AOwner);
+  TDLTheme.ApplyToForm(Self);
   BuildUI;
 end;
 
