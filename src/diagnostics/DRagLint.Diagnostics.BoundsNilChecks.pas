@@ -242,6 +242,7 @@ type
     FIdxWrites : TDictionary<string, TArray<TTSNode>>; { 2.5 BOUNDPERF25: CollectIdxWrites per subtree and name (the tree is fixed for the run) }
     FEscapes   : TDictionary<string, Boolean>;      { 2.5 BOUNDPERF25: NameEscapes of a whole routine per name and AWithCalls }
     FByRefEv   : TDictionary<string, TArray<TTSNode>>; { 2.5 BOUNDPERF25: BoundAt's for-counter / by-reference events per routine and name }
+    FRoutineAsk: TDictionary<string, Boolean>;     { 2.5 BOUNDPERF25B: NamedElsewhere per routine and name, with / goto per routine }
     FStoreModes: TDictionary<string, string>;     { routine name -> by-value letters of its parameters in the index }
     FSideBudget: Integer;                         { SideOf: expressions left to read for this access }
     FSideWrites: Integer;                         { SideOf: writes passed on the current path }
@@ -251,6 +252,7 @@ type
     function StoreArgByValue(const AFn: string; APos: Integer): Boolean;
     function LocalArgByValue(const ACall: TTSNode; APos: Integer): Boolean;
     function Txt(const N: TTSNode): string;
+    function FirstLetter(const N: TTSNode): Char;
     class function IsTrivia(const N: TTSNode): Boolean; static;
     procedure EmitAt(const ANode: TTSNode; const ARuleId, AMessage, ASeverity: string);
     function BareIdent(const N: TTSNode): string;
@@ -413,6 +415,8 @@ type
     procedure FactsAt(const AX: string; const AAt: TTSNode; AFacts: TList<string>);
     function GuardedBefore(const S: TTSNode; const AX: string; const AAt: TTSNode; ALower: Boolean): Boolean;
     function NamedElsewhere(const AProc: TTSNode; const AX: string): Boolean;
+    function NamedElsewhereWalk(const AProc: TTSNode; const AX: string): Boolean;
+    function HasWithGoto(const AProc: TTSNode): Boolean;
     function CheckedAccess(const S: TTSNode; const AX: string; const AQ: TSideQ): Boolean;
     function PriorSide(const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff: Integer): Boolean;
     function GrownAfter(const W: TTSNode; const AX: string; const AQ: TSideQ): Boolean;
@@ -494,6 +498,7 @@ begin
   FIdxWrites:= TDictionary<string, TArray<TTSNode>>.Create;
   FEscapes:= TDictionary<string, Boolean>.Create;
   FByRefEv:= TDictionary<string, TArray<TTSNode>>.Create;
+  FRoutineAsk:= TDictionary<string, Boolean>.Create;
   FMinLen  := TDictionary<string, Integer>.Create;
   FFindings:= TList<TLintFinding>.Create;
   FGlobals := TDictionary<string, TDeclInfo>.Create;
@@ -516,6 +521,7 @@ begin
   FStoreArr.Free;
   FCallOk.Free;
   FStoreModes.Free;
+  FRoutineAsk.Free;
   FByRefEv.Free;
   FEscapes.Free;
   FIdxWrites.Free;
@@ -551,6 +557,26 @@ begin
   E:= Integer(N.EndByte);
   if (E <= S) or (S < 0) or (E > Length(FSrc)) then Exit;
   Result:= TEncoding.UTF8.GetString(FSrc, S, E - S);
+end;
+
+{ 2.5 BOUNDPERF25B: the first character of N's text after leading blanks, lower-cased when it is an ASCII letter
+  (#0 when N is empty or starts beyond ASCII). A cheap test that rules a statement out before Txt builds its whole
+  text -- Trim removes exactly the characters <= ' ', which are the same bytes in UTF-8. }
+function TBnRun.FirstLetter(const N: TTSNode): Char;
+const
+  LAST_BLANK = 32;   { Trim removes every character up to and including the space }
+  ASCII_LIMIT = 128;
+var
+  S: Integer;
+  E: Integer;
+begin
+  Result:= #0;
+  if N.IsNull then Exit;
+  S:= Integer(N.StartByte);
+  E:= Integer(N.EndByte);
+  if (S < 0) or (E > Length(FSrc)) then Exit;
+  while (S < E) and (FSrc[S] <= LAST_BLANK) do Inc(S);
+  if (S < E) and (FSrc[S] < ASCII_LIMIT) then Result:= LowerCase(Char(FSrc[S]))[1];
 end;
 
 class function TBnRun.IsTrivia(const N: TTSNode): Boolean;
@@ -2163,6 +2189,9 @@ begin
       if not IsTrivia(N.NamedChild(I)) then Exit(IsLeaveStmt(N.NamedChild(I)));
     Exit;
   end;
+  { 2.5 BOUNDPERF25B: SiblingSide asks this of every earlier statement of a caller, for every access: only a
+    statement that begins with e / c / b can be exit / continue / break, so the rest never builds its text }
+  if not CharInSet(FirstLetter(N), ['e', 'c', 'b']) then Exit;
   Result:= TRegEx.IsMatch(LowerCase(Trim(Txt(N))), '^(exit|continue|break)\b');
 end;
 
@@ -2181,6 +2210,7 @@ begin
     Exit;
   end;
   { by text, like IsLeaveStmt: a statement wrapper node may sit between the branch and the call }
+  if FirstLetter(N) <> 's' then Exit;  // 2.5 BOUNDPERF25B: only `SetLength` begins with s
   Result:= TRegEx.IsMatch(LowerCase(Trim(Txt(N))), '^setlength\s*\(\s*' + TRegEx.Escape(AArr) + '\s*,');
 end;
 
@@ -5858,10 +5888,22 @@ end;
 function TBnRun.EventsIn(const AX: string; const ANode: TTSNode): TArray<TTSNode>;
 var
   W: TTSNode;
+  Key: string;
+  L: TList<TTSNode>;
 begin
-  Result:= nil;
-  for W in EventsOf(AX) do
-    if NodeWithin(W, ANode) then Result:= Result + [W];
+  { 2.5 BOUNDPERF25B: SiblingSide asks this of every earlier statement of a caller for every access, and each
+    answer scans all of the routine's events of AX; it depends only on the routine, the name and ANode's span }
+  Key:= Format('%d#%d:%d:%s', [FCurProc.StartByte, ANode.StartByte, ANode.EndByte, AX]);
+  if FSideNodes.TryGetValue(Key, Result) then Exit;
+  L:= TList<TTSNode>.Create;
+  try
+    for W in EventsOf(AX) do
+      if NodeWithin(W, ANode) then L.Add(W);
+    Result:= L.ToArray;
+  finally
+    L.Free;
+  end;
+  FSideNodes.Add(Key, Result);
 end;
 
 { Every `AArr[..]` of the current routine's own body, in text order. Cached per routine and array. }
@@ -6478,7 +6520,7 @@ var
   OldAccess: TTSNode;
 begin
   Result:= False;
-  if NamedElsewhere(FCurProc, AX) or TRegEx.IsMatch(Txt(FCurProc.ChildByField('body')), '(?i)\b(with|goto)\b') then Exit;
+  if NamedElsewhere(FCurProc, AX) or HasWithGoto(FCurProc) then Exit;
   Ctx:= Default(TIdxCtx);
   Ctx.Access:= S;
   Ctx.Idx:= AX;
@@ -8015,6 +8057,32 @@ end;
 { A nested routine of AProc or a lambda in its body names AX and may write it: the routine-local view is
   blind there. }
 function TBnRun.NamedElsewhere(const AProc: TTSNode; const AX: string): Boolean;
+var
+  Key: string;
+begin
+  { 2.5 BOUNDPERF25B: every access of a routine asked this for the same routine and name, and each answer walks the whole body }
+  Key:= Format('%d:%s', [AProc.StartByte, AX]);
+  if not FRoutineAsk.TryGetValue(Key, Result) then
+  begin
+    Result:= NamedElsewhereWalk(AProc, AX);
+    FRoutineAsk.Add(Key, Result);
+  end;
+end;
+
+{ Does the body of AProc hold a `with` or a goto (by text)? Kept per routine. }
+function TBnRun.HasWithGoto(const AProc: TTSNode): Boolean;
+var
+  Key: string;
+begin
+  Key:= Format('%d:with', [AProc.StartByte]);
+  if not FRoutineAsk.TryGetValue(Key, Result) then
+  begin
+    Result:= TRegEx.IsMatch(Txt(AProc.ChildByField('body')), '(?i)\b(with|goto)\b');
+    FRoutineAsk.Add(Key, Result);
+  end;
+end;
+
+function TBnRun.NamedElsewhereWalk(const AProc: TTSNode; const AX: string): Boolean;
 
   function InLambda(const N: TTSNode): Boolean;
   var
