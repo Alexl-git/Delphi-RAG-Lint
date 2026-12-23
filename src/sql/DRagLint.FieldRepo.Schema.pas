@@ -376,7 +376,7 @@ type
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoTablesFor"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RepoTables: TArray<TRepoTable>;  // dl:ok unused-public-symbol@15fa -- REVIEWED 2026-11-22 FR-SCHEMA: public API of the schema-in-repository feature: used by the CLI / tests / lane FR-LINT, outside this project index
+function RepoTables: TArray<TRepoTable>;
 
 /// <summary>The table set of one schema version: v1 = the five 1.52 tables; v2 = the same order with
 /// DL_FIELDS_INFO.CALC_BODY appended as its last column, then DL_LAYOUT_EVENTS and DL_EXCEPTIONS; v3 = v2 with the six

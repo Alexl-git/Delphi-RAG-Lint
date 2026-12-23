@@ -351,7 +351,7 @@ type
 /// <seealso cref="DRagLint.Query.HappensBefore.Roots.RootsOfOrders"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function LoadRoots(const pStore: ISymbolStore): THbRoots;  // dl:ok unused-public-symbol@a866 -- REVIEWED 2026-11-17 v152 HBROOTS: check-init roots API for lanes HBSOLVER / HBEVORD (merge after HBROOTS); today only tests\fixtures\happens-before\roots-harness\RootsHarness.dpr calls it
+function LoadRoots(const pStore: ISymbolStore): THbRoots;
 
 /// <summary>The ordered root chains of init orders a caller already holds (LoadRoots without the walk).</summary>
 /// <param name="pOrders">ProgramInitOrders of the index; nil yields no chains.</param>
@@ -419,7 +419,7 @@ function IsEscaped(const pStore: ISymbolStore; pRoutineId: Int64): Boolean;  // 
 /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function EscapeClassOf(const pStore: ISymbolStore; pRoutineId: Int64): THbEscapeClass;  // dl:ok unused-public-symbol@9889 -- REVIEWED 2026-11-17 v152 HBROOTS: check-init roots API for lanes HBSOLVER / HBEVORD (merge after HBROOTS); today only tests\fixtures\happens-before\roots-harness\RootsHarness.dpr calls it
+function EscapeClassOf(const pStore: ISymbolStore; pRoutineId: Int64): THbEscapeClass;
 
 /// <summary>The literal of an escape class: none, finalization, class-ctor-dtor, dfm-event,
 /// message-handler, thread-execute, exported, interface-method, published, address-taken, zero-callers.</summary>

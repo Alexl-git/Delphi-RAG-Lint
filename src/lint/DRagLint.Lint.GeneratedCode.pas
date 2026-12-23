@@ -23,7 +23,7 @@ interface
 /// <seealso cref="System.StrUtils.PosEx"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function HasGeneratorMarker(const pText: string): Boolean; // dl:ok unused-public-symbol@52d7 -- public for tests\fieldrepo\OrmGenTests.dpr GC1/GC2
+function HasGeneratorMarker(const pText: string): Boolean;
 
 
 

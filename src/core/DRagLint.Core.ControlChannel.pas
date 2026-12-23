@@ -150,7 +150,7 @@ function ControlChannelEnabledFor(const ACommand: string): Boolean;
 /// TerminateProcess the host. Call once at start-up, before the first Run; there is no way back
 /// (a host is a host for its whole life). Not thread-safe against a Run in flight.
 /// </remarks>
-procedure SetInProcessHost;  // dl:ok unused-public-symbol@c8c0 -- REVIEWED 2026-12-04 TAILS166-D: called by tests\dltester\common\DLT.Engine (the in-process host), which drag-lint.dproj does not index
+procedure SetInProcessHost;
 
 /// <summary>The current user's SID as a string (<c>S-1-5-21-...</c>).</summary>
 /// <returns>The SID string, or '' when the token cannot be read.</returns>

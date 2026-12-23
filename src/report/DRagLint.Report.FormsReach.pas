@@ -187,7 +187,7 @@ type
 /// <summary>Every Application.CreateForm(TClass, Var) statement of a .dpr text, in order.</summary>
 /// <param name="ADprText">The .dpr source.</param>
 /// <returns>The statements; a commented-out one ({ }, (* *), //) is not one.</returns>
-function ParseDprCreateForms(const ADprText: string): TArray<TDprCreateForm>;  // dl:ok unused-public-symbol@e9c2 -- REVIEWED FORMS-REACH-1 2026-12-12: public for the DLTester white-box check (area v169formsreach1), which no project index covers
+function ParseDprCreateForms(const ADprText: string): TArray<TDprCreateForm>;
 
 /// <summary>The first reference to a class outside its own unit file, across stores.</summary>
 /// <param name="AStores">Index stores (nil entries skipped).</param>

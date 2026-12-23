@@ -94,7 +94,7 @@ function ImportTableFromDataSet(pSource: TDataSet; pTarget: TFDConnection;  // d
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ImportSourceDataSet(pSource: TDataSet; pTarget: TFDConnection; const pTargetName: string): Integer;  // dl:ok unused-public-symbol@9e0e -- REVIEWED 2026-11-23: public API of the importer: tests/fieldrepo/FbImportTests.dpr calls it directly (error paths); outside this project index
+function ImportSourceDataSet(pSource: TDataSet; pTarget: TFDConnection; const pTargetName: string): Integer;
 /// <summary>Imports the FIB$ registry tables of a Firebird database into a repository.</summary>
 /// <param name="pConnectionString">FireDAC-style 'Database=..;User=..;Password=..' list separated by ';'.</param>
 /// <param name="pTarget">An open read-write repository connection.</param>
@@ -155,7 +155,7 @@ function OpenSourceConnection(const pConnectionString: string; out pDatabase: st
 /// <para>Transaction: starts</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure StartSourceSnapshot(pSource: TFDConnection);  // dl:ok unused-public-symbol@55a5 -- REVIEWED 2026-11-30 public so tests\fieldrepo\FbImportTests.dpr can check the snapshot options (outside the cli project closure)
+procedure StartSourceSnapshot(pSource: TFDConnection);
 
 implementation
 

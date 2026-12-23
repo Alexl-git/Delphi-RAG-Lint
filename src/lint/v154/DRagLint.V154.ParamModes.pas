@@ -126,7 +126,7 @@ type
 /// <seealso cref="DRagLint.V154.ParamModes.Refuse"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function V154ParamsOf(const ASignature, AMutatesParams: string; AFactsKnown: Boolean): TV154ParamList;  // dl:ok unused-public-symbol@8ebe -- REVIEWED 2026-11-24 INT-W2: test seam, called by tests/V154ParamModesTests.dpr
+function V154ParamsOf(const ASignature, AMutatesParams: string; AFactsKnown: Boolean): TV154ParamList;
 
 /// <summary>Reads the modes of an indexed routine and cross-checks them with its facts.</summary>
 /// <param name="AStore">The index ARoutine comes from; nil = no cross-check.</param>

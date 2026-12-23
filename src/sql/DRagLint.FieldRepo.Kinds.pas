@@ -318,7 +318,7 @@ function CalcDependencies(const pBody, pSelf: string): TArray<string>;
 /// <seealso cref="DRagLint.FieldRepo.Kinds.ScanMacros"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ParseMacrosWithAliases(const pBody: string; const pAliases: array of string): TArray<TFrMacro>;  // dl:ok unused-public-symbol@4edc -- REVIEWED 2026-11-26 XTABLE: public API of the X1 rule unit, called by tests\fieldrepo\CrossTableTests.dpr (outside this index) and by later slices (X3 read-dfm, the 1.56 dialog)
+function ParseMacrosWithAliases(const pBody: string; const pAliases: array of string): TArray<TFrMacro>;
 
 /// <summary>The `{{ALIAS.FIELD}}` macros of a body, as written (design 2026-11-26-cross-table-fields 2.1): code that
 /// reads a row of another table. gen-handlers and write-dfm refuse such a body, with this list as the reason, until

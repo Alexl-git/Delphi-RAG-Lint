@@ -157,7 +157,7 @@ function WriteAll(const pView: TCyclePlanView; const pProjectDir, pShadowDir: st
 /// <seealso cref="DRagLint.CLI.CycleFix.SameCyclesOutput.Normalized"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function SameCyclesOutput(const pPredicted, pActual: string): Boolean;  // dl:ok unused-public-symbol@7cdf -- REVIEWED 2026-12-16 v1691 INT: public for DLTester DLT.V1691cycapply.Engine, which calls it directly
+function SameCyclesOutput(const pPredicted, pActual: string): Boolean;
 
 /// <summary>SameCyclesOutput after dropping, from BOTH outputs, every group whose units are all conditional
 /// library copies (the count line is recomputed; no group left = the no-cycle line).</summary>
@@ -169,7 +169,7 @@ function SameCyclesOutput(const pPredicted, pActual: string): Boolean;  // dl:ok
 /// neither make nor break one, and a re-index that resolves against the library may add copies the predicted
 /// index did not hold (2.1 TAILS21D, N39 run 1: 9 Indy/DevExpress/Spring groups made a correct fix "not
 /// verified"). A group with one project unit still counts.</remarks>
-function SameCyclesOutputBesideCopies(const pPredicted, pActual: string; const pCopyUnits: TArray<string>): Boolean;  // dl:ok unused-public-symbol@25af -- REVIEWED 2026-12-21 TAILS21D: public for DLTester DLT.V210tailsd.CycleVerifyCopies, which calls it directly (as SameCyclesOutput)
+function SameCyclesOutputBesideCopies(const pPredicted, pActual: string; const pCopyUnits: TArray<string>): Boolean;
 
 /// <summary>Runs `cycles --fix` (dry run, or --apply) and prints the result to stdout.</summary>
 /// <param name="pOpts">The flags.</param>

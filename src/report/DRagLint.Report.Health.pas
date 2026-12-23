@@ -296,14 +296,14 @@ type
 /// <seealso cref="System.Math.Ceil"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function HealthThreshold(const pDegrees: TArray<Integer>): THealthThreshold;  // dl:ok unused-public-symbol@5a1b -- REVIEWED 2026-12-13 CHART-REPORT: public for the white-box tests (DLTester v169chartreport Analysis), which the engine index does not hold
+function HealthThreshold(const pDegrees: TArray<Integer>): THealthThreshold;
 
 /// <summary>The role of a god node or unit.</summary>
 /// <param name="pFanIn">Distinct callers.</param>
 /// <param name="pFanOut">Distinct callees.</param>
 /// <returns>ROLE_HUB when both are &gt;= HEALTH_ROLE_MIN; else ROLE_WIDELY_USED when the fan-out is below it;
 /// else ROLE_ORCHESTRATOR.</returns>
-function HealthRole(pFanIn, pFanOut: Integer): string;  // dl:ok unused-public-symbol@0650 -- REVIEWED 2026-12-13 CHART-REPORT: public for the white-box tests (DLTester v169chartreport Analysis), which the engine index does not hold
+function HealthRole(pFanIn, pFanOut: Integer): string;
 
 /// <summary>Analyses a loaded graph into the health report.</summary>
 /// <param name="pInput">The own routines, the distinct own->own calls and the stub counts.</param>

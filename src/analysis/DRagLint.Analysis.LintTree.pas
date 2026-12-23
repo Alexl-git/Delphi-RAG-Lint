@@ -185,7 +185,7 @@ function RunLintTree(const pOptions   : TLintTreeOptions;
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function CompileFindingAnchor(const pOptions: TLintTreeOptions): string;  // dl:ok unused-public-symbol@61e8 -- REVIEWED 2026-12-18 v171 COMPILEFILE: public so the DLTester white-box test DLT.T4e4.LintTreeCompileProbe.T2CompileFindingAnchor can call it; the index covers drag-lint.dproj only, not the test project
+function CompileFindingAnchor(const pOptions: TLintTreeOptions): string;
 
 implementation
 

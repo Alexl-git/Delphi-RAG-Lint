@@ -158,7 +158,7 @@ type
 /// <summary>Quotes a DOT ID or string: wraps it in double quotes, escapes backslash and double quote.</summary>
 /// <param name="pText">Any text.</param>
 /// <returns>The quoted DOT string.</returns>
-function DotQuote(const pText: string): string;  // dl:ok unused-public-symbol@d5a6 -- REVIEWED 2026-12-12 FIX-INT1: public for the white-box tests (DLTester v169showgraph DotWriter, tests\charts ChartsTests.Adapters), which the engine index does not hold
+function DotQuote(const pText: string): string;
 
 /// <summary>The first label line of a node: the qualified name without its unit prefix.</summary>
 /// <param name="pId">The qualified name (DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild).</param>
@@ -179,7 +179,7 @@ function DotEdgeConfidence(const pConfidence: string; out pInferred: Boolean): D
 /// <returns>'INFERRED' or 'EXTRACTED'.</returns>
 function DotProvenanceName(pInferred: Boolean): string;
 
-function DotShortLabel(const pId, pUnit: string): string;  // dl:ok unused-public-symbol@ff66 -- REVIEWED 2026-12-12 FIX-INT1: public for the white-box tests (DLTester v169showgraph DotWriter, tests\charts ChartsTests.Adapters), which the engine index does not hold
+function DotShortLabel(const pId, pUnit: string): string;
 
 implementation
 

@@ -169,7 +169,7 @@ type
 /// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ReadDfmRootHead(const pFile: string): TDfmrRootHead;  // dl:ok unused-public-symbol@7af7 -- REVIEWED 2026-11-27 GCR-2: tested on its own by tests/fieldrepo/DfmReadInheritTests.dpr, which is outside this project index
+function ReadDfmRootHead(const pFile: string): TDfmrRootHead;
 
 /// <summary>The ancestor class a unit declares for a class: `TClass = class(TAncestor, ...)`.</summary>
 /// <param name="pUnitText">Unit source; comments and strings are not read.</param>
@@ -186,7 +186,7 @@ function ReadDfmRootHead(const pFile: string): TDfmrRootHead;  // dl:ok unused-p
 /// <seealso cref="System.SysUtils.TStringHelper.Substring"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function AncestorClassOf(const pUnitText, pClass: string): string;  // dl:ok unused-public-symbol@0ca5 -- REVIEWED 2026-11-27 GCR-2: tested on its own by tests/fieldrepo/DfmReadInheritTests.dpr, which is outside this project index
+function AncestorClassOf(const pUnitText, pClass: string): string;
 
 /// <summary>An `inherited` dataset completed from its ancestor's.</summary>
 /// <param name="pOwn">The dataset as the descendant DFM states it.</param>
@@ -202,7 +202,7 @@ function AncestorClassOf(const pUnitText, pClass: string): string;  // dl:ok unu
 /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.HasField"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function MergeInherited(const pOwn, pAncestor: TDfmrDataset): TDfmrDataset;  // dl:ok unused-public-symbol@8449 -- REVIEWED 2026-11-27 GCR-2: tested on its own by tests/fieldrepo/DfmReadInheritTests.dpr, which is outside this project index
+function MergeInherited(const pOwn, pAncestor: TDfmrDataset): TDfmrDataset;
 
 /// <summary>The units a unit names in its uses clauses, interface and implementation.</summary>
 /// <param name="pUnitText">Unit source; comments, strings (the path of `in '...'`) and directives are not read, so a
@@ -216,7 +216,7 @@ function MergeInherited(const pOwn, pAncestor: TDfmrDataset): TDfmrDataset;  // 
 /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function UsedUnitsOf(const pUnitText: string): TArray<string>;  // dl:ok unused-public-symbol@89f9 -- REVIEWED 2026-11-27 GCR-2: tested on its own by tests/fieldrepo/DfmReadGcr2Tests.dpr (M1, M2), which is outside this project index
+function UsedUnitsOf(const pUnitText: string): TArray<string>;
 
 /// <summary>A new module finder.</summary>
 /// <returns>The finder.</returns>

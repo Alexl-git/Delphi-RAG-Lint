@@ -19,7 +19,7 @@ function GraphifyToCypher(const pGraphJson: string): string;
 /// <summary>Quotes one value as a Cypher single-quoted string literal.</summary>
 /// <param name="pText">Any text; may hold quotes, backslashes, line ends or non-ASCII characters.</param>
 /// <returns>The literal with its quotes, ASCII only.</returns>
-function CypherQuote(const pText: string): string;  // dl:ok unused-public-symbol@74c6 -- REVIEWED 2026-12-21 v210 INTLINT: public so the DLTester area DLT.V210g07.Cypher can call it; the index covers drag-lint.dproj only, not the test project
+function CypherQuote(const pText: string): string;
 
 implementation
 

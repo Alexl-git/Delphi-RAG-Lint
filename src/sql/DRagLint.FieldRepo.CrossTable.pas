@@ -82,7 +82,7 @@ type
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function JoinInputPath(const pFirst, pSecond: string): string;  // dl:ok unused-public-symbol@3517 -- REVIEWED 2026-11-26 XTABLE: public API of the X1 rule unit, called by tests\fieldrepo\CrossTableTests.dpr (outside this index) and by later slices (X3 read-dfm, the 1.56 dialog)
+function JoinInputPath(const pFirst, pSecond: string): string;
 
 /// <summary>The relation names of an input path.</summary>
 /// <param name="pPath">A DL_FIELD_INPUTS.PATH value.</param>
@@ -106,7 +106,7 @@ function SplitInputPath(const pPath: string): TArray<string>;
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function InputAliases(const pInputs: TArray<TFrFieldInput>): TArray<string>;  // dl:ok unused-public-symbol@56c8 -- REVIEWED 2026-11-26 XTABLE: public API of the X1 rule unit, called by tests\fieldrepo\CrossTableTests.dpr (outside this index) and by later slices (X3 read-dfm, the 1.56 dialog)
+function InputAliases(const pInputs: TArray<TFrFieldInput>): TArray<string>;
 
 /// <summary>Every field a field needs, transitively, own and foreign (design 2.4, rule N7): selecting it brings
 /// these too.</summary>

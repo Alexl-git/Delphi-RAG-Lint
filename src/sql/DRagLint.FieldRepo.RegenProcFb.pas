@@ -88,7 +88,7 @@ function ReadProceduralObjects(pConnection: TFDConnection; const pSkip: array of
 /// <seealso cref="DRagLint.FieldRepo.RegenProcFb.EndReadOnly"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ReadShellStatements(pConnection: TFDConnection): TArray<string>;  // dl:ok unused-public-symbol@8d10 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
+function ReadShellStatements(pConnection: TFDConnection): TArray<string>;
 
 /// <summary>N2: extracts the source, creates a NEW database file, applies shell + 70 + 80 + 90 to it, reads it
 /// back and compares.</summary>

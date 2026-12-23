@@ -180,7 +180,7 @@ const
 /// <seealso cref="DRagLint.FieldRepo.EventGen.SignatureIndex"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function EventGenParams(const pEvent: string): string;  // dl:ok unused-public-symbol@1a5a -- REVIEWED 2026-11-30 FR2-EVENTS: pure part of the generator, asserted directly by tests/fieldrepo/EventGenTests.dpr P7/P8; outside this project index
+function EventGenParams(const pEvent: string): string;
 
 /// <summary>The FORM_NAME, layout type and repository table of one view of a form.</summary>
 /// <param name="pForm">The form; only the DFM is read.</param>

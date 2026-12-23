@@ -39,7 +39,7 @@ const
 /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function FbForbiddenKey(const pConnection: string): string;  // dl:ok unused-public-symbol@7975 -- REVIEWED 2026-11-23 INT-FINAL: the pure key check is the public test seam; tests\fieldrepo\FbConnStringTests.dpr (outside the indexed project) calls it directly, RequireFbConnectionSafe is the production entry
+function FbForbiddenKey(const pConnection: string): string;
 
 /// <summary>Refuses a connection string with a forbidden key before anything is opened.</summary>
 /// <param name="pConnection">The --connection value.</param>

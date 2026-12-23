@@ -109,7 +109,7 @@ function PrCoverageFails(const pCoverage: TPrCoverage): Boolean;
 /// <param name="pOccurrence">1 for the first finding of that portable fingerprint in the report, 2 for the next, and so on.</param>
 /// <returns>32 lower-case hex digits: the MD5 of the portable fingerprint, a hash sign and the occurrence. The same input always
 /// gives the same value; GitLab merges findings with equal fingerprints, which the occurrence prevents.</returns>
-function GitLabFingerprint(const pPortable: string; pOccurrence: Integer): string;  // dl:ok unused-public-symbol@396b -- REVIEWED 2026-12-21: public contract of the unit: pinned directly by the PrReport tests (not in this project's closure)
+function GitLabFingerprint(const pPortable: string; pOccurrence: Integer): string;
 
 /// <summary>The GitLab Code Quality report of the new findings.</summary>
 /// <param name="pReport">The inputs; only Selection.New is used.</param>
@@ -117,7 +117,7 @@ function GitLabFingerprint(const pPortable: string; pOccurrence: Integer): strin
 /// severity (critical for error, major for warning, minor for info, info for hint) and location.path / location.lines.begin.
 /// '[]' plus LF when nothing is new.</returns>
 /// <remarks>Deterministic. 7-bit ASCII: other characters are written as \u escapes. Not capped: GitLab lists them.</remarks>
-function BuildPrGitLab(const pReport: TPrReport): string;  // dl:ok unused-public-symbol@6df0 -- REVIEWED 2026-12-21: public contract: tests call it directly, BuildPrComment delegates to it
+function BuildPrGitLab(const pReport: TPrReport): string;
 
 /// <summary>The comment.</summary>
 /// <param name="pReport">The inputs.</param>

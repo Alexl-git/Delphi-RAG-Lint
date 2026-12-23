@@ -75,7 +75,7 @@ type
 /// <para>Returns: string.Join(EOL, LAYER_UNIT_LINES) + EOL</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function LookupLayerInterfaceUnit: string;  // dl:ok unused-public-symbol@8be9 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
+function LookupLayerInterfaceUnit: string;
 
 /// <summary>One line of the DL-LOOKUP-WIRE region.</summary>
 /// <param name="pDataset">The dataset that owns the lookup field.</param>
@@ -91,7 +91,7 @@ function LookupLayerInterfaceUnit: string;  // dl:ok unused-public-symbol@8be9 -
 /// <seealso cref="System.SysUtils.QuotedStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function LookupWireLine(const pDataset, pField, pTable: string): string;  // dl:ok unused-public-symbol@f515 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
+function LookupWireLine(const pDataset, pField, pTable: string): string;
 
 /// <summary>The DL-LOOKUP-WIRE region of a form.</summary>
 /// <param name="pFormClass">The form class.</param>

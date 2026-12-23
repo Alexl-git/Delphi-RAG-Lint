@@ -308,7 +308,7 @@ type
 /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function SplitPlanSql(const pText: string): TArray<string>;  // dl:ok unused-public-symbol@d623 -- REVIEWED 2026-12-02 v165 RG-B: public test seam: tests\fieldrepo\regen\build\RegenBuildTests.dpr (outside the cli project) calls it
+function SplitPlanSql(const pText: string): TArray<string>;
 
 /// <summary>Reads a 30-load.json fully (every column and its expression).</summary>
 /// <param name="pJson">The file text.</param>
@@ -325,7 +325,7 @@ function SplitPlanSql(const pText: string): TArray<string>;  // dl:ok unused-pub
 /// <seealso cref="System.JSON.TJSONNumber.GetAsInt64"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ParseBuildLoads(const pJson: string): TArray<TRgLoad>;  // dl:ok unused-public-symbol@5695 -- REVIEWED 2026-12-02 v165 RG-B: public test seam: tests\fieldrepo\regen\build\RegenBuildTests.dpr (outside the cli project) calls it
+function ParseBuildLoads(const pJson: string): TArray<TRgLoad>;
 
 /// <summary>The columns a load fills from its source: the entries with an expression, in order.</summary>
 /// <param name="pLoad">The load entry.</param>

@@ -1434,7 +1434,7 @@ function IsOrmGeneratedRegionId(const pRegionId: string): Boolean;
 /// <seealso cref="System.StrUtils.IndexText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;  // dl:ok unused-public-symbol@ec30 -- REVIEWED 2026-12-04 INT-166: public on purpose -- tests\fieldrepo\OrmGenTests.dpr asserts the wire form per VAR_TYPE, and it is the ORMT2-C seam (BinFields Kind); the test project is outside this index
+function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;
 
 /// <summary>Plans repo update-orm: regenerates the DB-RAD regions of i&lt;T&gt;.PAS and
 /// u&lt;T&gt;.PAS in pCodeDir, u&lt;T&gt;_SERVER.PAS in pServerDir and u&lt;T&gt;_CLIENT.PAS in
@@ -1577,7 +1577,7 @@ function CheckedTables(pGen: TOrmGenerator; const pTables: TArray<string>): TArr
 /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function TypelessColumns(pRepo: TFDConnection; const pTable: string): TArray<string>;  // dl:ok unused-public-symbol@5e10 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
+function TypelessColumns(pRepo: TFDConnection; const pTable: string): TArray<string>;
 /// <summary>Refuses a table with an untyped column (v162 ORMGEN5.2 D1): the line
 /// '&lt;pUnitFile&gt;: REFUSED, both units of &lt;table&gt; are left unchanged: column &lt;C&gt; has no VAR_TYPE / FIELD_AS_TYPE ...'.</summary>
 /// <param name="pRepo">Open repository.</param>

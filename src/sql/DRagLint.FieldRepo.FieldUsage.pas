@@ -77,7 +77,7 @@ type
 /// <seealso cref="System.SysUtils.UpperCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function FindFieldUses(pProjectDb: TFDConnection; const pFieldName: string): TArray<TFieldUse>;  // dl:ok unused-public-symbol@2455 -- REVIEWED LINTFIX-B 2026-11-27: public so tests\fieldrepo\FieldUsageTests.dpr calls it directly (unit test surface)
+function FindFieldUses(pProjectDb: TFDConnection; const pFieldName: string): TArray<TFieldUse>;
 
 /// <summary>The kinds in which a field is used.</summary>
 /// <param name="pProjectDb">See FindFieldUses.</param>

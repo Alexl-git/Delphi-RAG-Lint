@@ -2635,7 +2635,7 @@ type
 /// that will not delete stays and is not counted; nothing is raised. TLSPServer.Create calls it on %TEMP% because
 /// the hard exits -- the --parent-pid watchdog's TerminateProcess, the proxy stand-down's ExitProcess, a killed
 /// engine -- never reach DropEphemeralStore, so the next server start removes what they left.</remarks>
-function SweepStaleEphemeralStores(const pDir: string): Integer;  // dl:ok unused-public-symbol@e7cc -- EPHEMTEMP 1.71: public so the DLTester area v171ephemtemp drives the sweep white-box; the tester is outside this project
+function SweepStaleEphemeralStores(const pDir: string): Integer;
 
 implementation
 

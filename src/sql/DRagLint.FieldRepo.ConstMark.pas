@@ -149,7 +149,7 @@ function FormTextHash(const pText: string): string;
 /// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ParseConstMark(const pSource: string): TConstUnitMark;  // dl:ok unused-public-symbol@fb9f -- REVIEWED 2026-11-23 FR-PRELOAD: the inverse of ConstMarkHeader, asserted directly by tests/fieldrepo/ConstGenTests.dpr
+function ParseConstMark(const pSource: string): TConstUnitMark;
 
 /// <summary>Compares a generated unit file with the repository.</summary>
 /// <param name="pConn">Open repository connection (read only).</param>

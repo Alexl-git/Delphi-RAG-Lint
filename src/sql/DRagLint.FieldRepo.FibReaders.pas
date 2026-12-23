@@ -87,7 +87,7 @@ const
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ClassifyFibHit(const pHit: TStringLitMatch): TFibRefClass;  // dl:ok unused-public-symbol@b5db -- REVIEWED 2026-11-30 FIBINV: the pure part is the test seam; FibReadersTests.dpr (outside the indexed project) calls it
+function ClassifyFibHit(const pHit: TStringLitMatch): TFibRefClass;
 
 /// <summary>The FIB$ object names in a text.</summary>
 /// <param name="pText">Any text.</param>
@@ -102,7 +102,7 @@ function ClassifyFibHit(const pHit: TStringLitMatch): TFibRefClass;  // dl:ok un
 /// <seealso cref="System.SysUtils.UpperCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function FibTableNames(const pText: string): TArray<string>;  // dl:ok unused-public-symbol@5635 -- REVIEWED 2026-11-30 FIBINV: the pure part is the test seam; FibReadersTests.dpr (outside the indexed project) calls it
+function FibTableNames(const pText: string): TArray<string>;
 
 /// <summary>Groups text hits into readers.</summary>
 /// <param name="pHits">Hits of `FIB$` searches (any sources); hits whose Text has no `FIB$` are ignored.</param>
