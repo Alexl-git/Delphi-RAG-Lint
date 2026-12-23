@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.5.0 -- unreleased
+
+### Stand-alone windows
+- **Light / dark mode and the Windows UI font in every stand-alone window** (dl-console, drag-lint-config, ConvRulesEditor, dl-field-repo, dl-project-setup, drag-lint-view): each follows the Windows app mode with the RAD Studio *Windows11 Modern Light / Dark* styles, repaints when the mode changes, uses the Windows message font (dialogs too) and one fixed-pitch font (Consolas 10) for code and log panes; status colours have a light and a dark shade. Before, only ConvRulesEditor had a dark mode, drag-lint-config used Tahoma 8 and every other window stayed light. New switches, which the IDE plugin passes so a window matches the IDE: `--theme light|dark`, `--ui-font "NAME,SIZE"`, `--code-font "NAME,SIZE"`. ConvRulesEditor keeps its View > Theme choice; *Follow IDE* follows `--theme`. The chart viewer also hands the mode to the page (`prefers-color-scheme`). Page: docs\wiki\ui-theme-and-fonts.md.
+
 ## v2.3.0 -- 2026-12-22
 
 Extraction (extractor 2.3.0) and resolution (resolver 2.3.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls.

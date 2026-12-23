@@ -1351,6 +1351,10 @@
     "hash": "f5dd0196734c69e34d25719433bc3df7fb0036345db109b6ccacf44991def92d",
     "version": "2.2.0"
   },
+  "features/ui-theme-and-fonts.md": {
+    "hash": "e94e3d58c0cccca54f5ebbe71aa7bca136f2c541c649569315e026063f3c5968",
+    "version": "2.3.0"
+  },
   "features/unit-missing-from-uses.md": {
     "hash": "e4c3fc8e40f16a28a21323cab3a8db75db2ffe3d28b7bc9aaff956b9f7134194",
     "version": "2.1.0"
@@ -1712,8 +1716,8 @@
     "version": "2.0.1"
   },
   "features/vscode-extension.md": {
-    "hash": "ee0ff3acb209636ca056d2085fd2753f0ca0d82fb68d1c631fe1305f3f438cc7",
-    "version": "2.1.0"
+    "hash": "e089e283c85994ea5a31067a8a06dc3e29c16b861984ae7495116ab8598085cd",
+    "version": "2.3.0"
   },
   "features/warm-rule-cache.md": {
     "hash": "483f416563331797de9bd7a10b0766a3a609929371cebc5b0bed5af9b98b5c10",
@@ -1736,15 +1740,15 @@
     "version": "2.1.0"
   },
   "features/workspace-add.md": {
-    "hash": "fc52993da2db307977b79297bbc8db28c3ced2965d9a3e9e97620ef2475385e5",
-    "version": "2.1.0"
+    "hash": "491657afc6e7b181d08edd8f1724c3bb6c99630fa967a02b978a36ebd15edc2c",
+    "version": "2.3.0"
   },
   "features/workspace-index.md": {
-    "hash": "938ecd1427bcfe2bbdd529e833dd0fde7b55ed7773b1f668e810586a6511499d",
-    "version": "2.1.0"
+    "hash": "330ed56f244007f66a44cf48b8aaf845e44f95b339c29357c4375bb15b30a2d5",
+    "version": "2.3.0"
   },
   "features/workspace-status.md": {
-    "hash": "7b440a54846b08093fda7ccfd694f36e7ee2cb92e0c7d8215b5f0fd94c8eb859",
-    "version": "2.1.0"
+    "hash": "42312b13f4730adcbde40c8a5f63d5d0dc6948fc36acc74d1cb635143321f4eb",
+    "version": "2.3.0"
   }
 }
