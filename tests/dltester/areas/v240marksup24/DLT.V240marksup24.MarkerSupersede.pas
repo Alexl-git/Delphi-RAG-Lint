@@ -109,12 +109,12 @@ begin
   try
     Assert.IsNotNull(LRoot, 'rules --json parses');
     for var LRule: TJSONValue in (LRoot as TJSONObject).GetValue<TJSONArray>('rules') do
-      Result:= Result + (if Result = '' then '' else ',') + LRule.GetValue<string>('id');
+      Result:= Result + (if Result = '' then '' else ',') + LRule.GetValue<string>('id');  // dl:ok concat-in-loop@560b -- REVIEWED 2026-12-23 INTFP24: test helper, a comma list of rule ids for one assertion
   finally
     LRoot.Free;
   end;
   Assert.IsTrue(Result.Contains('public-writable-field') and Result.Contains('too-many-exit-points'),
-    'positive control: the id list is the real catalogue: ' + Result.Substring(0, 200));
+    'positive control: the id list is the real catalogue: ' + Result.Substring(0, 200));  // dl:ok large-magic-number@c4d0 -- REVIEWED 2026-12-23 INTFP24: 200 = how much of the id list the failure message shows
 end;
 
 procedure TDLV240MarkSup24Test.SupersededTwinDropped;

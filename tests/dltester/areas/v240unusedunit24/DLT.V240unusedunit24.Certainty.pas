@@ -71,7 +71,7 @@ function Src(const pLines: array of string): string;
 begin
   Result:= '';
   for var L: string in pLines do
-    Result:= Result + L + CRLF;
+    Result:= Result + L + CRLF;  // dl:ok concat-in-loop@cde3 -- REVIEWED 2026-12-23 INTFP24: test helper joins a handful of fixture lines
 end;
 
 /// <summary>The rows of RULE_UU / RULE_MV in a lint --json document (a bare array); pOk is False when it does not parse.</summary>
@@ -83,12 +83,12 @@ begin
   if V = nil then
     Exit;
   try
-    if not (V is TJSONArray) then
+    if V is not TJSONArray then
       Exit;
     pOk:= True;
     for var E: TJSONValue in TJSONArray(V) do
     begin
-      if not (E is TJSONObject) then
+      if E is not TJSONObject then
         Continue;
       var O: TJSONObject:= TJSONObject(E);
       var R: TUuRow:= Default(TUuRow);
@@ -127,7 +127,7 @@ var
   Found: Boolean;
 begin
   var R: TUuRow:= RowOf(pRows, pRule, pFile, pUnit, Found);
-  Result:= Found and (R.Certainty = 'possible') and R.Message.Contains('(' + pCode) and
+  Result:= Found and (R.Certainty = 'possible') and R.Message.Contains('(' + pCode) and  // dl:ok boolean-expression-complexity@e800 -- REVIEWED 2026-12-23 INTFP24: test predicate, the facts of one expected finding
     ((pEvidence = '') or R.Message.Contains(pEvidence)) and not R.Message.Contains('VERIFY BEFORE REMOVING');
 end;
 
@@ -287,7 +287,7 @@ begin
     TT3.Go(Fx, ['lint-all', '--db', TT4fDb.Guard(Db), '--fix', '--fix-rule', RULE_UU, '--apply', '--no-compile-gate',
       '--no-backup']);
     var HostU: string:= UsesOf(TFile.ReadAllText(Fx.P('prj\uHostU.pas')), 'interface');
-    FRec.Add('fix_keeps_possible', (HostU <> '') and Lists(HostU, 'uInitCalls') and Lists(HostU, 'uCtorCalls') and
+    FRec.Add('fix_keeps_possible', (HostU <> '') and Lists(HostU, 'uInitCalls') and Lists(HostU, 'uCtorCalls') and  // dl:ok boolean-expression-complexity@90f3 -- REVIEWED 2026-12-23 INTFP24: test assertion, the five facts of one recorded check
       Lists(HostU, 'uRegCls') and Lists(HostU, 'uWidget') and Lists(HostU, 'uCond') and Lists(HostU, 'uRes'), HostU);
     FRec.Add('fix_removed_some', (HostU <> '') and not Lists(HostU, 'uWidget2') and not Lists(HostU, 'uCond2') and
       not Lists(HostU, 'uNoRes'), HostU);

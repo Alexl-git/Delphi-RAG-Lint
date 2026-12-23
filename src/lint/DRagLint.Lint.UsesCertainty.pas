@@ -32,7 +32,7 @@ type
   /// <remarks>Owns its caches; the stores are borrowed and must outlive the instance. unused-unit-in-uses is
   /// two-pass: AddUnused for every candidate while the rule runs, then ClassifyUnused once, because the anchor gate
   /// must see every candidate edge (the fixer removes all certain entries in one run).</remarks>
-  TUsesCertainty = class
+  TUsesCertainty = class  // dl:ok high-response@e912 -- REVIEWED 2026-12-23 INTFP24: the one classifier of both uses rules; its calls are store readers it needs; split = 2.5 refactor row
   strict private
     type
       TCand = record
@@ -519,7 +519,7 @@ begin
   FExcluded.AddOrSetValue(Host + '>' + C.UnitCanon, True);
 end;
 
-procedure TUsesCertainty.ClassifyUnused(AFindings: TList<TLintFinding>);
+procedure TUsesCertainty.ClassifyUnused(AFindings: TList<TLintFinding>);  // dl:ok cognitive-complexity@ade6, cyclomatic-complexity@87f6 -- REVIEWED 2026-12-23 INTFP24: UNUSEDUNIT24 certainty table, one branch per evidence kind, pinned by v240unusedunit24 21 checks; split = 2.5 refactor row; REVIEWED 2026-12-23 INTFP24: UNUSEDUNIT24 certainty table, one branch per evidence kind; split = 2.5 refactor row
 const
   HEAD = 'Unit ''%s'' is listed in the uses clause but no symbols from it are referenced -- ';
 var
@@ -617,7 +617,7 @@ begin
   end;
 end;
 
-function TUsesCertainty.ClassifyMovable(const AFinding: TLintFinding;
+function TUsesCertainty.ClassifyMovable(const AFinding: TLintFinding;  // dl:ok cyclomatic-complexity@6523 -- REVIEWED 2026-12-23 INTFP24: movable-unit certainty table, one branch per evidence kind; split = 2.5 refactor row
   const AExports: TDictionary<string, Boolean>): TLintFinding;
 begin
   Result:= AFinding;

@@ -7119,7 +7119,7 @@ var
       begin
         var Cond: TTSNode:= P.ChildByField('condition');
         var Pol : Integer:= MemoProbePolarity(Cond, ARoot, AKey, ASrc);
-        if (Pol <> 0) and not MemoWithin(ADot, Cond) then  // dl:ok used-as-enum -- REVIEWED 2026-12-22 CQSTAIL24: Pol is the sign MemoProbePolarity returns (-1 / 0 / 1: absent / no probe / present), read as a sign
+        if (Pol <> 0) and not MemoWithin(ADot, Cond) then  // dl:ok used-as-enum@7f0d -- REVIEWED 2026-12-23 INTFP24 (re-stamp of CQSTAIL24): Pol is the sign MemoProbePolarity returns (-1 / 0 / 1), read as a sign, not an enum
         begin
           var InThen: Boolean:= MemoWithin(ADot, P.ChildByField('then'));
           { if-else exposes no 'else' field: outside the condition and the then branch is the else branch }

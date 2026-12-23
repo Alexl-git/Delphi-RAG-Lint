@@ -46,7 +46,7 @@ function Join(const pLines: array of string): string;
 begin
   Result:= '';
   for var S: string in pLines do
-    Result:= Result + S + #10;
+    Result:= Result + S + #10;  // dl:ok concat-in-loop@74bd -- REVIEWED 2026-12-23 INTFP24: test helper joins a handful of fixture lines
 end;
 
 function UbaSrc: string;

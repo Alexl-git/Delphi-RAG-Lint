@@ -296,7 +296,7 @@ begin
   if Fact = '' then Exit('');
   Safe:= '';
   for Ch in Fact do
-    Safe:= Safe + (if (Ch >= ' ') and (Ch <= '~') then Ch else '?');
+    Safe:= Safe + (if (Ch >= ' ') and (Ch <= '~') then Ch else '?');  // dl:ok concat-in-loop@96e5 -- REVIEWED 2026-12-23 INTFP24: one stale-fact string per finding, a few dozen chars before the MAX_FACT_CHARS cut
   if Length(Safe) > MAX_FACT_CHARS then Safe:= Copy(Safe, 1, MAX_FACT_CHARS) + '...';
   Result:= ' -- stale fact: ' + Safe;
 end;

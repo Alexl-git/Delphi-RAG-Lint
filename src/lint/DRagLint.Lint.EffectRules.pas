@@ -641,7 +641,7 @@ function IsMemoRoutine(const ARoot: TTSNode; const ASrc: TBytes; const ARoutine:
   TryGetValue / ContainsKey, no global or heap effect) or itself such a routine, to CMaxDepth hops. An unresolved call
   (a `?` gap) is no evidence of an effect here, as in FPFIX24-6 P1. A routine absent from the facts or the parse
   answers False. }
-function RoutineWritesOnlyMemoField(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;
+function RoutineWritesOnlyMemoField(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;  // dl:ok too-many-exit-points@a9ab -- REVIEWED 2026-12-23 INTFP24: guard clauses, each Exit refuses one non-memo shape before the field test
   const ASym: TSymbol; ADepth: Integer): Boolean;
 const
   CMaxDepth    = 4;

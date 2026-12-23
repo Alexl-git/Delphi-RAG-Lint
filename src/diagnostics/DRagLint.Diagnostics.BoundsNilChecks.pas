@@ -2754,7 +2754,7 @@ begin
   if N.NodeType = 'exprBinary' then
   begin
     Op:= OperatorType(N);
-    Exit(((Op = 'kLt') or (Op = 'kLte') or (Op = 'kGt') or (Op = 'kGte') or (Op = 'kNeq'))
+    Exit(((Op = 'kLt') or (Op = 'kLte') or (Op = 'kGt') or (Op = 'kGte') or (Op = 'kNeq'))  // dl:ok boolean-expression-complexity@e60f -- REVIEWED 2026-12-23 INTFP24: one flat test of five comparison operator kinds; naming each would only rename the token
       and (NamesVar(N.ChildByField('lhs'), AName) or NamesVar(N.ChildByField('rhs'), AName)));
   end;
   if N.NodeType = 'exprCall' then

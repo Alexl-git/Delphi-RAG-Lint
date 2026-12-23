@@ -3114,7 +3114,7 @@ begin
     begin
       Nm := Cur.ChildByField('name');
       Cls:= NodeText(Nm, ASource);
-      if Pos('<', Cls) > 0 then Cls:= Copy(Cls, 1, Pos('<', Cls) - 1);
+      if Cls.Contains('<') then Cls:= Copy(Cls, 1, Pos('<', Cls) - 1);
       Cls:= Copy(Cls, LastDelimiter('.', Cls) + 1, MaxInt);
       if (not Nm.IsNull) and (Cls <> '') then
         for var I: Integer:= FIRST_NAME_ARG to High(AArgs) do
