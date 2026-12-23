@@ -107,6 +107,10 @@ begin
   Assert.IsTrue(TRegEx.IsMatch(R.StdErr, '(\d+) of \1 indexed file\(s\) are missing on disk \(e\.g\. [^)]+\.(pas|dpr)\)'),
     'N of N, with an example path: ' + R.StdErr);
   Assert.IsTrue(R.StdErr.Contains('nothing to lint'), 'a clear stop line: ' + R.StdErr);
+  { 2.5 STALEDBNOTICE25B: the early exit still writes the notices file }
+  Assert.IsTrue(TFile.Exists(NoticesFile), 'the notices file is written before the early exit');
+  var Notices: string:= TFile.ReadAllText(NoticesFile);
+  Assert.IsTrue(Notices.Contains('"rule": "' + NOTICE + '"') and Notices.Contains('"kind": "notice"'), 'the notices file carries the row: ' + Notices);
 end;
 
 procedure TDLTV250staledbnotice25MissingTest.M2_DeletedFileIsCountedInNotice;

@@ -24447,6 +24447,26 @@ begin
     if MissingFiles = IndexedFiles then
     begin
       Writeln(ErrOutput, 'ERROR: lint-all: nothing to lint -- every indexed file is missing on disk; reindex or point --db at the right tree');
+      { 2.5 STALEDBNOTICE25B: the early exit still writes the notice row to --notices-file (and to the --json array on --notices-in-findings) }
+      var GoneRows: TObjectList<TJSONObject>:= TObjectList<TJSONObject>.Create(True);
+      try
+        for var GoneRow: TJSONObject in MissingIndexedNoteRows do GoneRows.Add(GoneRow);
+        for var MRow: TJSONObject in GoneRows do MarkNoticeRow(MRow);
+        var GoneJson: TJSONArray:= TJSONArray.Create;
+        try
+          for var NRow: TJSONObject in GoneRows do GoneJson.AddElement(TJSONObject(NRow.Clone));
+          if AArgs.NoticesFile <> '' then WriteOutputFile(AArgs.NoticesFile, GoneJson.Format(2) + sLineBreak);
+          if (AArgs.AsJson or SameText(AArgs.Format, 'json')) and AArgs.NoticesInFindings then
+          begin
+            for var LRow: TJSONValue in GoneJson do TJSONObject(LRow).RemovePair('kind').Free;
+            EmitFindingsDoc(AArgs, GoneJson.Format(2));
+          end;
+        finally
+          GoneJson.Free;
+        end;
+      finally
+        GoneRows.Free;
+      end;
       Exit(2);
     end;
   end;
