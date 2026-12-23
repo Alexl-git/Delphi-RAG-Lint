@@ -1,0 +1,17 @@
+# autodoc__run_doc_p3_harvest_impl	static+runtime labels; seed log: C:\TEMP\claude\lanes\v240\DOCP3B24B\scratch\seed\tests__autodoc__run_doc_p3_harvest_impl.ps1.log
+PRECONDITION: exactly ONE /// line before the apply (HandWins' hand-written summary)	static+runtime	1	
+PRECONDITION: ImplOnly has NO comment above its interface declaration	static+runtime	1	
+PRECONDITION: all three implementation-side // comments are present	static+runtime	1	
+1. ImplOnly's interface declaration was located	static+runtime	1	
+1. ImplOnly's summary is the IMPLEMENTATION-side prose, promoted onto the declaration	static+runtime	1	
+1. ...and the SUMMARY is marked engine-owned	static+runtime	1	
+2. BothSides takes the INTERFACE-side comment	static+runtime	1	
+2. BothSides did NOT take the implementation-side comment	static+runtime	1	
+3. HandWins keeps its hand-written summary	static+runtime	1	
+3. ...and the SUMMARY is NOT marked (a refresh would have marked it)	static+runtime	1	
+3. ...and the implementation-side comment did not leak in	static+runtime	1	
+4. all three implementation-side // comments survive VERBATIM	static+runtime	1	
+4. the interface-side // comment survives too	static+runtime	1	
+5. the implementation section was located	static+runtime	1	
+5. NO /// line anywhere in the implementation section	static+runtime	1	
+6. a second apply is byte-identical	static+runtime	1	

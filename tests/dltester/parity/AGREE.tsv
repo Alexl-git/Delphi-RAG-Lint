@@ -1975,3 +1975,5 @@ plugin__run_convert_request_writer	9c64aba9f	PASS	PASS	exe
 autodoc__run_doc_p3_guards	1cf002f6a	PASS	PASS	exe
 autodoc__run_doc_p3_harvest_boundary	1cf002f6a	PASS	PASS	exe
 autodoc__run_doc_p3_harvest_drift	1cf002f6a	PASS	PASS	exe
+autodoc__run_doc_p3_harvest_impl	45ef01827	PASS	PASS	exe
+autodoc__run_doc_p3_param_structure	45ef01827	PASS	PASS	exe

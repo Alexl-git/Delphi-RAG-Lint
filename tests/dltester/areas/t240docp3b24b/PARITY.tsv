@@ -1,0 +1,35 @@
+autodoc__run_doc_p3_harvest_impl	PRECONDITION: exactly ONE /// line before the apply (HandWins' hand-written summary)	TDLT5as2HarvestImplTest.PreconditionOneTripleSlash	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	PRECONDITION: ImplOnly has NO comment above its interface declaration	TDLT5as2HarvestImplTest.PreconditionImplOnlyNoComment	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	PRECONDITION: all three implementation-side // comments are present	TDLT5as2HarvestImplTest.PreconditionThreeImplComments	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	1. ImplOnly's interface declaration was located	TDLT5as2HarvestImplTest.ImplOnlyLocated	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	1. ImplOnly's summary is the IMPLEMENTATION-side prose, promoted onto the declaration	TDLT5as2HarvestImplTest.ImplOnlySummary	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	1. ...and the SUMMARY is marked engine-owned	TDLT5as2HarvestImplTest.ImplOnlyMarked	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	2. BothSides takes the INTERFACE-side comment	TDLT5as2HarvestImplTest.BothSidesInterfaceWins	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	2. BothSides did NOT take the implementation-side comment	TDLT5as2HarvestImplTest.BothSidesNotImpl	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	3. HandWins keeps its hand-written summary	TDLT5as2HarvestImplTest.HandWinsSummary	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	3. ...and the implementation-side comment did not leak in	TDLT5as2HarvestImplTest.HandWinsNoLeak	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	4. all three implementation-side // comments survive VERBATIM	TDLT5as2HarvestImplTest.ImplCommentsSurvive	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	4. the interface-side // comment survives too	TDLT5as2HarvestImplTest.InterfaceCommentSurvives	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	5. the implementation section was located	TDLT5as2HarvestImplTest.ImplSectionLocated	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	5. NO /// line anywhere in the implementation section	TDLT5as2HarvestImplTest.NoTripleSlashInImpl	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	6. a second apply is byte-identical	TDLT5as2HarvestImplTest.SecondApplyIdentical	exe	check-for-check
+autodoc__run_doc_p3_param_structure	D-3 STRUCTURE: Plain's undocumented params BOTH get a <param> tag	TDLT5as2ParamStructureTest.PlainBothParamsTagged	exe	check-for-check
+autodoc__run_doc_p3_param_structure	D-3 STRUCTURE: ... and their bodies are their DECLARED TYPES	TDLT5as2ParamStructureTest.PlainBodiesAreTypes	exe	check-for-check
+autodoc__run_doc_p3_param_structure	D-3 MEANING: a comment beside ONE name of a group is that name's	TDLT5as2ParamStructureTest.GroupedLeftMeaning	exe	check-for-check
+autodoc__run_doc_p3_param_structure	D-4: a hand-written <param> body is preserved on the first apply	TDLT5as2ParamStructureTest.KeptBodyPreservedFirst	exe	check-for-check
+autodoc__run_doc_p3_param_structure	IDEMPOTENT: a second --apply after a reindex is byte-identical	TDLT5as2ParamStructureTest.SecondApplyIdentical	exe	check-for-check
+autodoc__run_doc_p3_param_structure	D-4: the hand-written body is STILL untouched after a second apply	TDLT5as2ParamStructureTest.KeptBodyPreservedSecond	exe	check-for-check
+autodoc__run_doc_p3_param_structure	A4: doc-drift reports NO "has no <param> tag" for a file document just wrote	TDLT5as2ParamStructureTest.DriftCleanAfterDocument	exe	check-for-check
+autodoc__run_doc_p3_param_structure	ENCODING: the applied file is strict 7-bit ASCII	TDLT5as2ParamStructureTest.EncodingAscii	exe	check-for-check
+autodoc__run_doc_p3_param_structure	A4 (de-vacuator): a param with NO tag is still reported -- the rule still fires	TDLT5as2ParamStructureTest.DriftStillFires	exe	check-for-check
+autodoc__run_doc_p3_param_structure	PRECONDITION: the only /// lines in the fixture are Kept's hand-written pair	TDLT5as2ParamStructureTest.PreconditionOnlyKeptDoc	exe	check-for-check
+autodoc__run_doc_p3_param_structure	PRECONDITION: the parameter-list comments the harvest reads are present in the source	TDLT5as2ParamStructureTest.PreconditionParamComments	exe	check-for-check
+autodoc__run_doc_p3_param_structure	D-3 MEANING: the group's post-type comment covers the name that has none of its own	TDLT5as2ParamStructureTest.GroupedRightMeaning	exe	check-for-check
+autodoc__run_doc_p3_param_structure	D-3 MEANING: AFirst's body is the comment beside it in the parameter list	TDLT5as2ParamStructureTest.NotedFirstMeaning	exe	check-for-check
+autodoc__run_doc_p3_param_structure	D-4 (de-vacuator): the hand-written summary beside it also survived	TDLT5as2ParamStructureTest.KeptSummarySurvived	exe	check-for-check
+autodoc__run_doc_p3_param_structure	de-vacuator: <*> rendered a doc block at all	TDLT5as2ParamStructureTest.PlainGotBlock	exe	check-for-check
+autodoc__run_doc_p3_param_structure	de-vacuator: <*> rendered a doc block at all	TDLT5as2ParamStructureTest.NotedGotBlock	exe	check-for-check
+autodoc__run_doc_p3_param_structure	de-vacuator: <*> rendered a doc block at all	TDLT5as2ParamStructureTest.GroupedGotBlock	exe	check-for-check
+autodoc__run_doc_p3_param_structure	de-vacuator: <*> rendered a doc block at all	TDLT5as2ParamStructureTest.KeptGotBlock	exe	check-for-check
+autodoc__run_doc_p3_param_structure	D-3 MEANING: ASecond's body is ITS OWN comment, not AFirst's	TDLT5as2ParamStructureTest.NotedSecondMeaning	exe	check-for-check
+autodoc__run_doc_p3_harvest_impl	3. ...and the SUMMARY is NOT marked (a refresh would have marked it)	TDLT5as2HarvestImplTest.HandWinsUnmarked	exe	check-for-check
