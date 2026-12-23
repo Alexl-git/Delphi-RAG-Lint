@@ -222,6 +222,7 @@ end;
 
 procedure TDLT5as2ProvenanceTest.ContextNoMarkLeak;
 begin
+  Assert.IsTrue(FCtxMarked.Contains('**Returns:**'), 'control: the context bundle carries the Returns line: ' + FCtxMarked);
   Assert.IsFalse(FCtxMarked.Contains('drag-lint:auto'), FCtxMarked);
 end;
 
@@ -242,6 +243,7 @@ end;
 
 procedure TDLT5as2ProvenanceTest.ContextHandNoMarkLeak;
 begin
+  Assert.IsTrue(FCtxHand.Contains('**Returns:**') or FCtxHand.Contains('HandWritten'), 'control: the context bundle is not empty: ' + FCtxHand);
   Assert.IsFalse(FCtxHand.Contains('drag-lint:auto'), FCtxHand);
 end;
 

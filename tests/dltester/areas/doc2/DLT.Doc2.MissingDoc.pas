@@ -123,21 +123,25 @@ end;
 
 procedure TDLD2MissingDocTest.NoFindingOnDocumented;
 begin
+  Assert.IsTrue(HasLine(FLines, LINE_UNDOCUMENTED), 'control: the rule fires on the undocumented line, so the absence below is not a disabled rule');
   Assert.IsFalse(HasLine(FLines, LINE_DOCUMENTED), FEnabled.Summary);
 end;
 
 procedure TDLD2MissingDocTest.NoFindingOnStubbed;
 begin
+  Assert.IsTrue(HasLine(FLines, LINE_UNDOCUMENTED), 'control: the rule fires on the undocumented line, so the absence below is not a disabled rule');
   Assert.IsFalse(HasLine(FLines, LINE_STUBBED), FEnabled.Summary);
 end;
 
 procedure TDLD2MissingDocTest.NoFindingOnClass;
 begin
+  Assert.IsTrue(HasLine(FLines, LINE_UNDOCUMENTED), 'control: the rule fires on the undocumented line, so the absence below is not a disabled rule');
   Assert.IsFalse(HasLine(FLines, LINE_CLASS), FEnabled.Summary);
 end;
 
 procedure TDLD2MissingDocTest.NoFindingOnHelper;
 begin
+  Assert.IsTrue(HasLine(FLines, LINE_UNDOCUMENTED), 'control: the rule fires on the undocumented line, so the absence below is not a disabled rule');
   Assert.IsFalse(HasLine(FLines, LINE_HELPER), FEnabled.Summary);
 end;
 

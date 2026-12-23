@@ -19,7 +19,9 @@ type
   TDLV210RegexLoopHintsTest = class
   strict private
     FFx: TC4Fx;
+    FControlDone: Boolean;
     function Hits(const pRepoRel: string): Integer;
+    function CountRule(const pJson: string): Integer;
   public
     /// <summary>Creates the work folder.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -69,13 +71,28 @@ function TDLV210RegexLoopHintsTest.Hits(const pRepoRel: string): Integer;
 begin
   var Copy: string:= TPath.Combine(FFx.Work, TPath.GetFileName(pRepoRel));
   TFile.Copy(TDLPaths.Repo(pRepoRel), Copy, True);
+  { positive control, once per fixture: the planted loop is counted by the very same lint call and counter, so a 0 below is a clean file }
+  if not FControlDone then
+  begin
+    var Planted_: string:= TPath.Combine(FFx.Work, 'Control.pas');
+    TFile.WriteAllText(Planted_, Planted, TEncoding.ASCII);
+    Assert.IsTrue(CountRule(TT4S10.Eng(['lint', Planted_, '--rule', 'regex-created-in-loop', '--json'], FFx.Work).StdOut) >= 1,
+      'control: the planted loop is counted');
+    FControlDone:= True;
+  end;
   var R: TDLProcResult:= TT4S10.Eng(['lint', Copy, '--rule', 'regex-created-in-loop', '--json'], FFx.Work);
+  Assert.IsTrue(R.StdOut.TrimLeft.StartsWith('['), 'control: the answer is a JSON array, not an empty output: ' + R.Both);
+  Result:= CountRule(R.StdOut);
+end;
+
+function TDLV210RegexLoopHintsTest.CountRule(const pJson: string): Integer;
+begin
   Result:= 0;
-  var P: Integer:= Pos('"regex-created-in-loop"', R.StdOut);
+  var P: Integer:= Pos('"regex-created-in-loop"', pJson);
   while P > 0 do
   begin
     Inc(Result);
-    P:= Pos('"regex-created-in-loop"', R.StdOut, P + 1);
+    P:= Pos('"regex-created-in-loop"', pJson, P + 1);
   end;
 end;
 

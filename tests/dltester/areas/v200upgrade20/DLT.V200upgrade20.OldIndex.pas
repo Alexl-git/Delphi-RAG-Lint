@@ -37,6 +37,8 @@ type
     [Test] procedure LintAllStopsWithSentence;
     /// <summary>sql keeps the SQLite text (the IDE plugin looks for it) and adds the sentence.</summary>
     [Test] procedure SqlKeepsTableNameAndAddsSentence;
+    /// <summary>Positive control for the no-SQL-leak checks: SQL_LEAK matches the raw error of a current index.</summary>
+    [Test] procedure SqlLeakPatternDetectsTheRawError;
     /// <summary>A verb that answers prints the note with the full index command, not the --resolve-only advice.</summary>
     [Test] procedure AnswerCarriesNote;
     /// <summary>No read verb changes the file.</summary>
@@ -181,6 +183,15 @@ begin
   var R: TDLProcResult:= Run(['sql', '--query', 'SELECT COUNT(*) FROM symbol_names', '--db', Aged('cur', False, False)]);
   Assert.IsTrue(R.Both.Contains('no such table: symbol_names'), R.Both);
   Assert.IsFalse(R.Both.Contains('built by an older drag-lint'), R.Both);
+  { positive control: the same query on an aged index DOES carry the sentence, so the absence above is the stamp, not a dead verb }
+  R:= Run(['sql', '--query', 'SELECT COUNT(*) FROM symbol_names', '--db', Aged('cur-ctl', False, True)]);
+  Assert.IsTrue(TRegEx.IsMatch(R.Both, SENTENCE), 'control: ' + R.Both);
+end;
+
+procedure TDLV200Upgrade20Test.SqlLeakPatternDetectsTheRawError;
+begin
+  var R: TDLProcResult:= Run(['sql', '--query', 'SELECT COUNT(*) FROM symbol_names', '--db', Aged('leak-ctl', False, False)]);
+  Assert.IsTrue(TRegEx.IsMatch(R.Both, SQL_LEAK, [roIgnoreCase]), 'positive control: SQL_LEAK matches a real raw error, so the no-leak checks can fail: ' + R.Both);
 end;
 
 procedure TDLV200Upgrade20Test.IndexRunUpgrades;

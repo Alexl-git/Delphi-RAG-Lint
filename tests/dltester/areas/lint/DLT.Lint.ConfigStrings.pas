@@ -247,6 +247,10 @@ begin
     WriteCfg(FWork, 'c.json', '{"header": ' + HDR_KEY_JSON + '}'), ['--enable', RULE_HEADER]);
   Assert.IsTrue(F.Parsed, 'lint printed a JSON array');
   Assert.AreEqual(0, F.CountOf(RULE_HEADER), F.Summary);
+  { positive control: the same config on a unit with a different header DOES fire, so 0 above is a match, not a dead rule }
+  var Bad: TDLFindings:= LintJson(WriteUnit(Src, 'HdrBad', HDR_LINE1 + #13#10 + '  Licence: public }'#13#10),
+    WriteCfg(FWork, 'cbad.json', '{"header": ' + HDR_KEY_JSON + '}'), ['--enable', RULE_HEADER]);
+  Assert.IsTrue(Bad.Has(RULE_HEADER, 2), 'control: ' + Bad.Summary);
 end;
 
 procedure TDLLintConfigStringsTest.HeaderKeyPathRelativeToConfig;
@@ -269,6 +273,10 @@ begin
     WriteCfg(FWork, 'c.json', '{"header": ' + HDR_KEY_JSON + '}'), ['--enable', RULE_HEADER]);
   Assert.IsTrue(F.Parsed, 'lint printed a JSON array');
   Assert.AreEqual(0, F.CountOf(RULE_HEADER), F.Summary);
+  { positive control: the same config on a unit with a different header DOES fire, so 0 above is a match, not a dead rule }
+  var Bad: TDLFindings:= LintJson(WriteUnit(Src, 'HdrBad', HDR_LINE1 + #13#10 + '  Licence: public }'#13#10),
+    WriteCfg(FWork, 'cbad.json', '{"header": ' + HDR_KEY_JSON + '}'), ['--enable', RULE_HEADER]);
+  Assert.IsTrue(Bad.Has(RULE_HEADER, 2), 'control: ' + Bad.Summary);
 end;
 
 procedure TDLLintConfigStringsTest.HeaderFileFallbackStillWorks;

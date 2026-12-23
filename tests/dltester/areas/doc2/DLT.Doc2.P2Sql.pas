@@ -236,6 +236,7 @@ end;
 
 procedure TDLD2P2SqlTest.DynamicQueryNoSqlLine;
 begin
+  Assert.IsTrue(TD2.LabelLine(Pick(FBlocks, 'SyncOne'), 'SQL', FScratch), 'control: a SQL line is produced for SyncOne, so the absence below is not a dead SQL harvest');
   Assert.IsFalse(TD2.LabelLine(Pick(FBlocks, 'DynamicQuery'), 'SQL', FScratch), FScratch);
 end;
 
@@ -246,6 +247,7 @@ end;
 
 procedure TDLD2P2SqlTest.NoSqlNoSqlLine;
 begin
+  Assert.IsTrue(TD2.LabelLine(Pick(FBlocks, 'SyncOne'), 'SQL', FScratch), 'control: a SQL line is produced for SyncOne, so the absence below is not a dead SQL harvest');
   Assert.IsFalse(TD2.LabelLine(Pick(FBlocks, 'NoSql'), 'SQL', FScratch), FScratch);
 end;
 
@@ -256,6 +258,7 @@ end;
 
 procedure TDLD2P2SqlTest.EnglishSentenceNotSqlNoSqlLine;
 begin
+  Assert.IsTrue(TD2.LabelLine(Pick(FBlocks, 'SyncOne'), 'SQL', FScratch), 'control: a SQL line is produced for SyncOne, so the absence below is not a dead SQL harvest');
   Assert.IsFalse(TD2.LabelLine(Pick(FBlocks, 'EnglishSentenceNotSql'), 'SQL', FScratch), FScratch);
 end;
 
@@ -266,6 +269,7 @@ end;
 
 procedure TDLD2P2SqlTest.UpdateProseNotSqlNoSqlLine;
 begin
+  Assert.IsTrue(TD2.LabelLine(Pick(FBlocks, 'SyncOne'), 'SQL', FScratch), 'control: a SQL line is produced for SyncOne, so the absence below is not a dead SQL harvest');
   Assert.IsFalse(TD2.LabelLine(Pick(FBlocks, 'UpdateProseNotSql'), 'SQL', FScratch), FScratch);
 end;
 
@@ -276,6 +280,7 @@ end;
 
 procedure TDLD2P2SqlTest.SelectProseNotSqlNoSqlLine;
 begin
+  Assert.IsTrue(TD2.LabelLine(Pick(FBlocks, 'SyncOne'), 'SQL', FScratch), 'control: a SQL line is produced for SyncOne, so the absence below is not a dead SQL harvest');
   Assert.IsFalse(TD2.LabelLine(Pick(FBlocks, 'SelectProseNotSql'), 'SQL', FScratch), FScratch);
 end;
 
@@ -286,6 +291,7 @@ end;
 
 procedure TDLD2P2SqlTest.DeleteProseNotSqlNoSqlLine;
 begin
+  Assert.IsTrue(TD2.LabelLine(Pick(FBlocks, 'SyncOne'), 'SQL', FScratch), 'control: a SQL line is produced for SyncOne, so the absence below is not a dead SQL harvest');
   Assert.IsFalse(TD2.LabelLine(Pick(FBlocks, 'DeleteProseNotSql'), 'SQL', FScratch), FScratch);
 end;
 
