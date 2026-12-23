@@ -1,7 +1,7 @@
 unit DLT.T4bs1.CyclefixApply;
 
 /// <summary>Shared helpers of the `cycles --fix --apply` twins (run_cyclefix_atomic.ps1, run_cyclefix_cancel.ps1): a circular-demo copy that is indexed, one spawned `cycles --fix` run with per-spawn environment variables and a parsed JSON document, and the byte / mtime tree hashes the rollback checks compare.</summary>
-/// <remarks>Every spawn is a real child process (DLT.Process), because the checks need per-spawn environment variables and the cancel twin needs a live child. The platform library is NOT copied: every run passes `--library-db none`, as run_cyclefix_a1_reindex.ps1 does; circular-demo uses no library unit. Not thread-safe; one TCfa per fixture, owned by the creating test.</remarks>
+/// <remarks>Every spawn is a real child process (DLT.Process), because the checks need per-spawn environment variables and the cancel twin needs a live child. The platform library is NOT copied: every run passes a scratch copy of the platform library, as run_cyclefix_a1_reindex.ps1 does; circular-demo uses no library unit. Not thread-safe; one TCfa per fixture, owned by the creating test.</remarks>
 
 interface
 
@@ -39,7 +39,12 @@ type
   strict private
     FFx: TC4Fx;
     FKeep: TObjectList<TJSONValue>;
+    FLib: string;
   public
+    /// <summary>The scratch copy of the platform library every run passes as --library-db; made on first use (the plan needs the ancestry of TComponent).</summary>
+    /// <returns>Absolute path.</returns>
+    /// <exception cref="EFileNotFoundException">The platform library is missing.</exception>
+    function LibraryPath: string;
     /// <summary>Makes the helper.</summary>
     /// <param name="pFx">The scratch folder; not owned.</param>
     constructor Create(pFx: TC4Fx);
@@ -50,7 +55,7 @@ type
     /// <param name="pBom">True: DemoGagePort.pas gets a UTF-8 BOM, a recovery.txt is planted and every file gets a fixed old mtime before the index is built.</param>
     /// <returns>The copy.</returns>
     function NewDemo(const pTag: string; pBom: Boolean = False): TCfaDemo;  // dl:ok boolean-flag-parameter@2a10, default-parameter -- REVIEWED 2026-12-22 PS24-01: private-style helper mirroring the runners' New-Demo / New-BomDemo pair; splitting it would duplicate the whole copy-and-index body
-    /// <summary>`cycles --fix --build-timeout 1800 --project .. --db .. --library-db none` plus the extra arguments, as JSON by default.</summary>
+    /// <summary>`cycles --fix --build-timeout 1800 --project .. --db .. --library-db <copy>` plus the extra arguments, as JSON by default.</summary>
     /// <param name="pD">The copy.</param>
     /// <param name="pExtra">Extra arguments (--unit, --apply ...).</param>
     /// <param name="pEnv">Environment variables for this one spawn as NAME=VALUE.</param>
@@ -159,6 +164,19 @@ begin
   Result:= string.Join(';', Items);
 end;
 
+function TCfa.LibraryPath: string;
+begin
+  if FLib = '' then
+  begin
+    var Src: string:= 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';
+    if not TFile.Exists(Src) then
+      raise EFileNotFoundException.Create('no platform library to copy: ' + Src);
+    FLib:= FFx.P('library-copy.sqlite');
+    TFile.Copy(Src, FLib, True);
+  end;
+  Result:= FLib;
+end;
+
 function TCfa.NewDemo(const pTag: string; pBom: Boolean): TCfaDemo;
 begin
   Result.Proj:= TT3s5.Tree(FFx, 'circular-demo', pTag + '-proj', True);
@@ -178,7 +196,7 @@ end;
 
 function TCfa.Fix(const pD: TCfaDemo; const pExtra, pEnv: array of string; pJson: Boolean): TCfaRun;
 begin
-  var A: TArray<string>:= ['cycles', '--fix', '--build-timeout', '1800', '--project', pD.Dproj, '--db', pD.Db, '--library-db', 'none'];
+  var A: TArray<string>:= ['cycles', '--fix', '--build-timeout', '1800', '--project', pD.Dproj, '--db', pD.Db, '--library-db', LibraryPath];
   for var S: string in pExtra do
     A:= A + [S];
   if pJson then

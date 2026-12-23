@@ -1,7 +1,7 @@
 unit DLT.T4bs1.CyclefixCancel;
 
 /// <summary>Twin of run_cyclefix_cancel.ps1 (lane X-BT, owner ruling 2026-10-26): an IDE cycle-fix run has no time limit, so Cancel is the only way to stop one and Cancel must never hard-kill the engine in the middle of an --apply. (c) `drag-lint shutdown --db` while `cycles --fix --apply` is parked in its after-build: the edits were on disk, every .BCK backup holds the pre-run bytes, the engine exits 1 within 60 s, says "cancelled -- rolled back", restores every source byte-identically, leaves the tree as before and kills its own parked build; (c-text) the text document of a cancelled run says refused, never mechanical; (t) `--build-timeout 3` on a build that never finishes refuses with build-timeout and writes nothing; (v) a --build-timeout that is not a whole number of seconds exits 2 and names the flag.</summary>
-/// <remarks>One test per Check of the runner (same names). The build environment is a FAKE rsvars.bat (--rsvars) that calls the real one and then, only when a .BCK backup exists in the project folder, marks `after-started.flag` and parks in a 300-second ping -- so the cancel lands in the after-build by construction, not by timing. The parked ping is a private copy of ping.exe with a unique name (the runner matched a unique loopback address on the command line; a unique image name is the same identity without reading command lines), found and killed through a process snapshot. The engine run is a live child (TDLAsyncProcess); `shutdown` is a second spawn. `--library-db none` replaces the runner's 3 GB library copy. No dcc gate slot is held: the fake rsvars parks before any compiler starts. Category t4bs1.</remarks>
+/// <remarks>One test per Check of the runner (same names). The build environment is a FAKE rsvars.bat (--rsvars) that calls the real one and then, only when a .BCK backup exists in the project folder, marks `after-started.flag` and parks in a 300-second ping -- so the cancel lands in the after-build by construction, not by timing. The parked ping is a private copy of ping.exe with a unique name (the runner matched a unique loopback address on the command line; a unique image name is the same identity without reading command lines), found and killed through a process snapshot. The engine run is a live child (TDLAsyncProcess); `shutdown` is a second spawn. One scratch copy of the platform library is passed as --library-db (the runner copies it per run). No dcc gate slot is held: the fake rsvars parks before any compiler starts. Category t4bs1.</remarks>
 
 interface
 
@@ -142,9 +142,9 @@ end;
 /// <param name="pExtra">Extra arguments.</param>
 /// <param name="pFormat">json or text.</param>
 /// <returns>The running child; the caller frees it.</returns>
-function StartFix(pFx: TC4Fx; const pD: TCfaDemo; const pExtra: array of string; const pFormat: string): TDLAsyncProcess;
+function StartFix(pFx: TC4Fx; const pLib: string; const pD: TCfaDemo; const pExtra: array of string; const pFormat: string): TDLAsyncProcess;
 begin
-  var A: TArray<string>:= ['cycles', '--fix', '--project', pD.Dproj, '--db', pD.Db, '--library-db', 'none', '--format', pFormat];
+  var A: TArray<string>:= ['cycles', '--fix', '--project', pD.Dproj, '--db', pD.Db, '--library-db', pLib, '--format', pFormat];
   for var S: string in pExtra do
     A:= A + [S];
   Result:= TDLAsyncProcess.Start(TT3.Exe, A, pFx.Work);
@@ -179,7 +179,7 @@ begin
           SrcBefore.Add(TPath.GetFileName(F), TCfa.Sha(F));
       var Flag: string;
       var Bat: string:= NewFakeRsvars(Fx, 'c', C.Proj, True, Flag);
-      Run:= StartFix(Fx, C, ['--unit', 'demogageport', '--apply', '--build-timeout', '600', '--rsvars', Bat], 'json');
+      Run:= StartFix(Fx, Cf.LibraryPath, C, ['--unit', 'demogageport', '--apply', '--build-timeout', '600', '--rsvars', Bat], 'json');
       var Pk: Boolean:= WaitFor(function: Boolean begin Result:= TFile.Exists(Flag) or not Run.Running end, 240);  // dl:ok magic-literal@c006 -- REVIEWED 2026-12-22 PS24-01: runner budget
       FRec.Add('setup: the after-build parked (the run reached it)', Pk and TFile.Exists(Flag) and Run.Running, 'running=' + BoolToStr(Run.Running, True) + ' ' + Run.StdOutSoFar + Run.StdErrSoFar);
       var Bck: TArray<string>:= TCfa.Backups(C.Proj);
@@ -225,7 +225,7 @@ begin
     var CT: TCfaDemo:= Cf.NewDemo('ct');
     var FlagCT: string;
     var BatCT: string:= NewFakeRsvars(Fx, 'ct', CT.Proj, True, FlagCT);
-    Run:= StartFix(Fx, CT, ['--unit', 'demogageport', '--apply', '--build-timeout', '600', '--rsvars', BatCT], 'text');
+    Run:= StartFix(Fx, Cf.LibraryPath, CT, ['--unit', 'demogageport', '--apply', '--build-timeout', '600', '--rsvars', BatCT], 'text');
     var PkCT: Boolean:= WaitFor(function: Boolean begin Result:= TFile.Exists(FlagCT) or not Run.Running end, 240);  // dl:ok magic-literal@c009 -- REVIEWED 2026-12-22 PS24-01: runner budget
     FRec.Add('setup: the text run reached the after-build', PkCT and TFile.Exists(FlagCT));
     StandDown(Fx, CT.Db);
@@ -243,7 +243,7 @@ begin
     var BeforeT: string:= TCfa.TreeHash(T.Proj);
     var FlagT: string;
     var BatT: string:= NewFakeRsvars(Fx, 't', T.Proj, False, FlagT);
-    Run:= StartFix(Fx, T, ['--unit', 'demogageport', '--apply', '--build-timeout', '3', '--rsvars', BatT], 'json');
+    Run:= StartFix(Fx, Cf.LibraryPath, T, ['--unit', 'demogageport', '--apply', '--build-timeout', '3', '--rsvars', BatT], 'json');
     var ExT: Boolean:= WaitFor(function: Boolean begin Result:= not Run.Running end, 60);  // dl:ok magic-literal@c011 -- REVIEWED 2026-12-22 PS24-01: runner budget
     if not ExT then
       Run.Kill;
@@ -266,7 +266,7 @@ begin
     StopParked;
 
     // (v) a bad value
-    var V: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['cycles', '--fix', '--project', T.Dproj, '--db', T.Db, '--library-db', 'none', '--build-timeout', '2m'], Fx.Work, 120000);  // dl:ok magic-literal@c012 -- REVIEWED 2026-12-22 PS24-01: runner value
+    var V: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['cycles', '--fix', '--project', T.Dproj, '--db', T.Db, '--library-db', Cf.LibraryPath, '--build-timeout', '2m'], Fx.Work, 120000);  // dl:ok magic-literal@c012 -- REVIEWED 2026-12-22 PS24-01: runner value
     FRec.Add('v1 exit 2 and the message names --build-timeout', (V.ExitCode = 2) and V.Both.Contains('--build-timeout'), 'exit=' + IntToStr(V.ExitCode) + ' ' + V.Both);
   finally
     StopParked;
