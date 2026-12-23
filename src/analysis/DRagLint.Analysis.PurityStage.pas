@@ -133,6 +133,7 @@ uses
   System.IOUtils,
   System.Math,
   System.StrUtils,
+  System.RegularExpressions,
   System.Hash,
   DRagLint.Core.ControlChannel, { BeatStep / BeatProgress: the stage's progress }
   DRagLint.Core.FileTime,
@@ -192,6 +193,10 @@ const
   /// the mark of a shallow (library-mode / --shallow) parse. Its bodies were
   /// never recorded, so no routine in it can be proven effect-free.</summary>
   WITNESS_SHALLOW         = 'no usage facts (shallow parse)';
+  /// <summary>PURITYG24B: the `?` witness of a routine whose only external surface is a read of the file system.</summary>
+  WITNESS_FILE_READ       = 'reads file system';
+  /// <summary>PURITYG24B: the stored touches value of a body that reaches the file system and nothing else.</summary>
+  CTouchFileOnly          = 'file system|';
 
   ROUTINE_KINDS = [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
   CAST_KINDS    = [skClass, skInterface, skRecord, skEnum, skTypeAlias];
@@ -338,7 +343,8 @@ type
     procedure ScanFiles;
     procedure ScanRoutine(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>; AShallow: Boolean);
     function  ScanBody(AIndex: Integer; const ALines: TArray<string>): TBodyScan;
-    procedure ApplyFacts(AIndex: Integer; const AFacts: TSymbolFacts; var ASum: TEffectSummary; var AChanged: Boolean);
+    procedure ApplyFacts(AIndex: Integer; const ALines: TArray<string>; const AFacts: TSymbolFacts;
+      var ASum: TEffectSummary; var AChanged: Boolean);
     procedure AddInheritedUse(AIndex: Integer; var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
     procedure CollectEscapes(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     function  IsResultByName(AIndex: Integer; const AKey: string): Boolean;
@@ -1437,7 +1443,52 @@ begin
   if Result = '' then Result:= 'touches ' + ATouches;
 end;
 
-procedure TPurityRun.ApplyFacts(AIndex: Integer; const AFacts: TSymbolFacts; var ASum: TEffectSummary; var AChanged: Boolean);
+{ PURITYG24B: True when the file-system half of a routine's touches is read-only -- every TFile / TDirectory /
+  TPath member its body names is a query (Exists, Get*, Read*, OpenRead, OpenText, IsEmpty, and the TPath name
+  builders), it names no TStreamWriter, and it makes no bare Rewrite / Append / Write / Writeln / BlockWrite /
+  Truncate / Erase / Rename / Flush call. AssignFile / Reset / CloseFile / Read / Readln read. Comments and string
+  literals are skipped. Any other member (WriteAllText, Create, Delete, Copy, Move, Open, Set*, AppendAllText,
+  CreateDirectory, TPath.GetTempFileName, which creates the file) answers False: the routine writes the file system. }
+function FileMemberIsQuery(const AOwner, AMember: string): Boolean;
+const
+  CQueries: array[0..5] of string = ('Exists', 'OpenRead', 'OpenText', 'IsEmpty', 'DriveExists', 'IsRelativePath');
+  CTempFile = 'GetTempFileName';
+  CPathType = 'TPath';
+begin
+  if SameText(AMember, CTempFile) or StartsText('Set', AMember) then Exit(False);
+  { TPath members other than Set* / GetTempFileName build names; they touch no file. }
+  Result:= StartsText('Get', AMember) or StartsText('Read', AMember) or MatchText(AMember, CQueries) or
+    SameText(AOwner, CPathType);
+end;
+
+function FileTouchIsReadOnly(const ALines: TArray<string>; AImplStart, AImplEnd: Integer): Boolean;
+const
+  CFileMember = '\b(TFile|TDirectory|TPath)\s*\.\s*([A-Za-z_]\w*)';
+  CWriter     = '\bTStreamWriter\b|(?<![\w.])(Rewrite|Append|Write|Writeln|BlockWrite|Truncate|Erase|Rename|Flush)\s*\(';
+var
+  InBrace: Boolean;
+  InParen: Boolean;
+begin
+  { No source text or no body range proves nothing: the touch stays a write. }
+  if (AImplStart <= 0) or (AImplEnd > Length(ALines)) then Exit(False);
+  var RxWriter: TRegEx:= TRegEx.Create(CWriter, [roIgnoreCase]);
+  var RxMember: TRegEx:= TRegEx.Create(CFileMember, [roIgnoreCase]);
+  InBrace:= False;
+  InParen:= False;
+  Result:= True;
+  for var I: Integer:= AImplStart to AImplEnd do
+  begin
+    var S: string:= StripCommentsAndStrings(ALines[I - 1], InBrace, InParen);
+    if RxWriter.IsMatch(S) then Exit(False);
+    for var M: TMatch in RxMember.Matches(S) do
+    begin
+      if not FileMemberIsQuery(M.Groups[1].Value, M.Groups[2].Value) then Exit(False);
+    end;
+  end;
+end;
+
+procedure TPurityRun.ApplyFacts(AIndex: Integer; const ALines: TArray<string>; const AFacts: TSymbolFacts;
+  var ASum: TEffectSummary; var AChanged: Boolean);
 var
   Names  : TArray<string>;
   Capped : Boolean;
@@ -1445,10 +1496,31 @@ var
   Decl   : string;
   K      : Integer;
 begin
-  if AFacts.Touches <> '' then ASum.AddFlag(efGlobal, TouchesWitness(AFacts.Touches), AChanged);
+  { PURITYG24B: a read is external input, not a write of global state. A file-system touch whose body only queries
+    and reads files (FileTouchIsReadOnly), and a SQL read, add `?` (not proven free: the answer depends on the
+    outside world) with a `reads ...` witness, never `g`. A file write, the registry, the network and a transaction
+    verb stay `g`. The model has no separate I/O flag; `?` keeps the routine out of every effect-free proof. }
+  if AFacts.Touches <> '' then
+  begin
+    var R: TSymbol:= FRoutines[AIndex];
+    if SameText(AFacts.Touches, CTouchFileOnly) and FileTouchIsReadOnly(ALines, R.ImplStartLine, R.ImplEndLine) then
+    begin
+      ASum.AddFlag(efUnknown, WITNESS_FILE_READ, AChanged);
+    end
+    else
+    begin
+      ASum.AddFlag(efGlobal, TouchesWitness(AFacts.Touches), AChanged);
+    end;
+  end;
   { 2.1 N29: the stored table lists are uncapped; the witness keeps the cap of 8 }
-  if AFacts.SqlWrites <> '' then ASum.AddFlag(efGlobal, 'writes SQL ' + SqlTablesDisplay(AFacts.SqlWrites), AChanged);
-  if AFacts.SqlReads <> '' then ASum.AddFlag(efGlobal, 'reads SQL ' + SqlTablesDisplay(AFacts.SqlReads), AChanged);
+  if AFacts.SqlWrites <> '' then
+  begin
+    ASum.AddFlag(efGlobal, 'writes SQL ' + SqlTablesDisplay(AFacts.SqlWrites), AChanged);
+  end;
+  if AFacts.SqlReads <> '' then
+  begin
+    ASum.AddFlag(efUnknown, 'reads SQL ' + SqlTablesDisplay(AFacts.SqlReads), AChanged);
+  end;
   if AFacts.WritesFields <> '' then
   begin
     { The same display grammar as mutates_params (', '-joined, capped with
@@ -2001,7 +2073,10 @@ begin
   Changed:= False;
   UseList:= TList<TCalleeUse>.Create;
   try
-    if FFacts.TryGetValue(FRoutines[AIndex].Id, Facts) then ApplyFacts(AIndex, Facts, Sum, Changed);
+    if FFacts.TryGetValue(FRoutines[AIndex].Id, Facts) then
+    begin
+      ApplyFacts(AIndex, ALines, Facts, Sum, Changed);
+    end;
     var Tk0: Int64:= TStopwatch.GetTimeStamp;
     Scan:= ScanBody(AIndex, ALines);
     Inc(FTkBody, TStopwatch.GetTimeStamp - Tk0);

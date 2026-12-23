@@ -42,6 +42,8 @@ const
 /// the left operand does not decide the result.</summary>
 /// <param name="AStore">The project index; must carry the purity columns.</param>
 /// <param name="AOnlyFileId">0 for every file; otherwise only findings in that
+/// <param name="ALibraryStore">The library this run reads, or nil (--library-db none). Set, a Boolean parameter-only
+/// callee that calls a library-bound routine is not the exempt parse chain (2.4 PURITYG24B).</param>
 /// file are returned.</param>
 /// <returns>One info finding per (call line, callee), anchored at the call line;
 /// the message names the callee, its effect summary and its witness.</returns>
@@ -79,7 +81,10 @@ const
 /// <c>or</c>-accumulator over a fetch, and an <c>and</c>-accumulator over any
 /// other effect, still fire. 2.4 FPFIX24-6: a Boolean callee whose only PROVEN effect is writing a var / out parameter
 /// (no global / own-field / heap flag; the `?` beside it is a gap, not an effect)
-/// is deliberate too -- the parse chain `if ReadStr(P, S) and ScanNumber(P, N)`. Never raises.
+/// is deliberate too -- the parse chain `if ReadStr(P, S) and ScanNumber(P, N)`. 2.4 PURITYG24B: not when this run
+/// has a library (ALibraryStore) and the callee calls a library-bound routine that is no purity axiom or effect-free
+/// built-in: that callee was seen and left unproven (a shallow or virtual library routine), so the `?` is a possible
+/// effect and the finding stays. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
 /// <para>Calls: Default, DRagLint.Analysis.Purity.TEffectSummary.Decode, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsWithFacts, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAllSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.ResolvedCallsOnly, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get (+28 more)</para>
@@ -93,7 +98,7 @@ const
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectSideEffectInShortCircuit(const AStore: ISymbolStore;
-  AOnlyFileId: Int64): TArray<TLintFinding>;
+  AOnlyFileId: Int64; const ALibraryStore: ISymbolStore = nil): TArray<TLintFinding>;  // dl:ok default-parameter@559e -- REVIEWED 2026-12-23 v240 PURITYG24B: nil keeps every other caller (tests, LazyInit-style direct calls) source-compatible, as CollectHeavyInitialization does
 
 /// <summary>Finds properties whose READ accessor is a method with a PROVEN
 /// self-field (<c>s</c>) or global (<c>g</c>) write.</summary>
@@ -758,8 +763,26 @@ begin
   Result:= ContainsStr(AWitness, '(unbound') or ContainsStr(AWitness, '(no facts for callee)') or
     ContainsStr(AWitness, '(unbound member)');
 end;
+{ 2.4 PURITYG24B: True when ASym calls a routine the index bound to a library (an unresolved call with an
+  external_target) that is not a purity axiom, a read-only fact call or an effect-free built-in. Such a callee was
+  SEEN and not proven free -- a shallow library verdict or a virtual library routine (RTLFACTS23 c5 / c6) -- so a
+  `?` beside it is a possible effect, not the gap an unbound callee (no index saw it) leaves. The library verdict
+  itself is not read (this rule has no library store), so a library callee a deep library proved free blocks the
+  exemption too: the conservative direction (the finding stays). }
+function CallsUnprovenLibraryRoutine(const AStore: ISymbolStore; const ASym: TSymbol): Boolean;
+begin
+  Result:= False;
+  for var R: TReference in AStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
+  begin
+    var BSum: TEffectSummary;
+    var Free: Boolean:= IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) or
+      (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree);
+    if (not R.ExternalTarget.IsEmpty) and not Free then Exit(True);
+  end;
+end;
+
 function CollectSideEffectInShortCircuit(const AStore: ISymbolStore;
-  AOnlyFileId: Int64): TArray<TLintFinding>;
+  AOnlyFileId: Int64; const ALibraryStore: ISymbolStore): TArray<TLintFinding>;
 var
   Findings: TList<TLintFinding>;
   Facts   : TDictionary<Int64, TSymbolFacts>;
@@ -802,8 +825,14 @@ begin
       { 2.4 FPFIX24-6 P1: a Boolean callee whose only PROVEN effect is writing a var / out parameter is the parse
         chain `if ReadStr(P, S) and ScanNumber(P, N)`; the `?` beside it is a gap in the proof, not an effect (a
         witness that is itself a gap never reaches here). A global, own-field or heap flag beside it still fires. }
-      if BoolRet and (Length(Written) > 0) and (Sum.Flags * [efGlobal, efSelfFields, efHeap] = []) then
+      var ParamOnly: Boolean:= BoolRet and (Length(Written) > 0) and (Sum.Flags * [efGlobal, efSelfFields, efHeap] = []);
+      { PURITYG24B: with a library in this run, a library-bound callee left unproven keeps the `?` an effect. }
+      var SeenUnproven: Boolean:= (efUnknown in Sum.Flags) and Assigned(ALibraryStore) and
+        CallsUnprovenLibraryRoutine(AStore, Sym);
+      if ParamOnly and not SeenUnproven then
+      begin
         Deliberate:= True;
+      end;
       for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
         var FileId: Int64;

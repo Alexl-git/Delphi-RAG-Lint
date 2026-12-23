@@ -5786,7 +5786,7 @@ begin
       { lane B-EFFECT (DRagLint.Lint.EffectRules): same gate, same reason. }
       if WantRule('side-effect-in-short-circuit') and OptedIn('side-effect-in-short-circuit') then
         try
-          Findings.AddRange(CollectSideEffectInShortCircuit(AStore, AOnlyFileId));
+          Findings.AddRange(CollectSideEffectInShortCircuit(AStore, AOnlyFileId, ALibraryStore));
         except
           on E: Exception do RuleSkipped('side-effect-in-short-circuit', E);
         end;
