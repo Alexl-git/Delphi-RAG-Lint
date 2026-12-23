@@ -1739,6 +1739,14 @@ Example MCP client config (Claude Desktop / Cursor style):
 
 ---
 
+**Opposite style rules (2.5).** `missing-begin-end` (off) and `redundant-begin-end` (on) ask for opposite
+spellings of a one-statement body. In one run they never both fire: while `missing-begin-end` is enabled,
+`redundant-begin-end` stands down, so with every rule on the bracketed body is the clean spelling. `rules --json`
+says so with `"yields_to": "missing-begin-end"` on `redundant-begin-end` (the only rule that carries the field).
+An "every off-by-default rule" enable list built from `rules --json` that should keep the default
+no-brackets style leaves out each rule named by a `yields_to`. No other pair of shipped rules excludes each
+other on one construct (2.5 sweep).
+
 ## 4b. AutoFix (`--fix`)
 
 A subset of rules have a registered, mechanical quick-fix. `rules --json` marks

@@ -596,7 +596,7 @@ type
     /// <summary>Keep policy for a finding's rule. Dropped if disabled; an
     /// off-by-default rule (ADefaultDisabled) is dropped unless re-enabled.
     /// redundant-begin-end is dropped while missing-begin-end is kept: the two
-    /// ask for opposite styles, and the opt-in one wins.</summary>
+    /// ask for opposite styles, and the opt-in one wins (the pair table is RuleYieldsTo).</summary>
     /// <param name="ARuleId"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ADefaultDisabled"><!-- drag-lint:auto type -->Boolean</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: True.</returns>
@@ -1157,6 +1157,17 @@ function TypePrefixGapMessage(const AAncestor, AClassName: string): string;
 /// </remarks>
 function IsTypePrefixGapMessage(const AMessage: string): Boolean;
 
+/// <summary>The rule that pRuleId stands down for: when both are enabled, TLintConfig.ShouldKeep drops pRuleId's
+/// findings, because the two ask for opposite spellings of one construct and no source could satisfy both.</summary>
+/// <param name="pRuleId">A rule id (case-insensitive).</param>
+/// <returns>The winning rule id, or '' when pRuleId yields to no rule. Today only redundant-begin-end yields, to
+/// missing-begin-end.</returns>
+/// <remarks>The single table behind ShouldKeep's precedence and the yields_to field of `rules --json`.
+/// Invariant (DLTester v250ruleconflict25): the yielding rule is on by default and the winner off by default, so
+/// switching the opt-in style rule on is the deliberate choice and no default-profile count changes.
+/// Effect-free.</remarks>
+function RuleYieldsTo(const pRuleId: string): string;
+
 implementation
 
 uses
@@ -1167,6 +1178,11 @@ const
   TYPE_PREFIX_MSG_TAIL = '" prefix';
   TYPE_PREFIX_GAP_MARK = 'is in neither the project nor the library index';
   RULE_REDUNDANT_BEGIN_END = 'redundant-begin-end'; { its default-on opposite }
+
+function RuleYieldsTo(const pRuleId: string): string;
+begin
+  Result:= if SameText(pRuleId, RULE_REDUNDANT_BEGIN_END) then RULE_MISSING_BEGIN_END else '';
+end;
 
 function TypePrefixFindingMessage(const AKindWord, AName, APrefix: string): string;
 begin
@@ -1666,8 +1682,10 @@ begin
   { 2.1 TAILS21A (N32): missing-begin-end (OFF by default) and redundant-begin-end
     (ON) ask for opposite styles of the same one-statement body, so with both on
     no source is clean and --fix undoes itself on the next run. Switching the
-    OFF rule on is the deliberate style choice, so it wins. }
-  if SameText(ARuleId, RULE_REDUNDANT_BEGIN_END) and ShouldKeep(RULE_MISSING_BEGIN_END, True) then Exit(False);
+    OFF rule on is the deliberate style choice, so it wins. 2.5 RULECONFLICT25: the pair
+    lives in RuleYieldsTo, which rules --json also reports (yields_to). }
+  var LWinner: string:= RuleYieldsTo(ARuleId);
+  if (LWinner <> '') and ShouldKeep(LWinner, True) then Exit(False);
   Result:= True;
 end;
 
