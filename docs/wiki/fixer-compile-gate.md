@@ -57,6 +57,6 @@ what build 2 compiled (see [Lint --fix through the compile gate](lint-fix-compil
   unchanged.
 * `extract-method --apply` listens for `drag-lint shutdown --db <db>`: the after-build is stopped, the files are
   rolled back, exit 1 (as `narrow-param` and `create-enum-helper`).
-* A gated write says `.BCK backup written` (the gate keeps `.BCK<n>` copies), not `.bak written`.
+* A gated write says `.BCK backup written` (the gate keeps `.BCK<n>` copies), not `.bak written`. 2.5: `lint --fix --apply` is the exception: after a build that passes it removes its `.BCK<n>` copies and its `recovery.txt` block and says `(built; no backup kept)`; a failed rollback keeps both (see lint-fix-compile-gate).
 * The IDE's Rename Symbol and Extract Method apply spawn gets a 300 s stall budget (a preview keeps 60 s); the gate
   builds the project twice, baseline and after, by design.

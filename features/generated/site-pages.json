@@ -744,8 +744,8 @@
     "version": "2.2.0"
   },
   "features/lint-fix-compile-gate.md": {
-    "hash": "e86bda37304ae9a002adc6d3fda40d529ce5dcd2d7d8042d7adf02c4b300024d",
-    "version": "2.0.1"
+    "hash": "af4d5d9fc41b400e61ffc6c333b07c7499165cecea1e57a0e1dc466c30dae856",
+    "version": "2.3.0"
   },
   "features/lint-project.md": {
     "hash": "2caac06de3576b86198161f3e2f87cd0085f0bde33556f2a22b9aeb2877df01f",
@@ -904,8 +904,8 @@
     "version": "2.0.1"
   },
   "features/outline.md": {
-    "hash": "699c10da42c8f0ff73ec110671eec79b23eb399addcfacab5c04056e46cfb5c1",
-    "version": "1.70.0-alpha"
+    "hash": "a039abf099921bf149371f436f5c603764c43e62cca69ea83568219778b29c73",
+    "version": "2.3.0"
   },
   "features/output-encoding.md": {
     "hash": "021cf5b799658b3a1533598efd500a87037e008374c400e9be66dd0832150169",
@@ -1512,8 +1512,8 @@
     "version": "2.0.1"
   },
   "features/v152-fixer-compile-gate.md": {
-    "hash": "ad6ef35a82383ea8f7d4fd0bf4c954ff791488b32901cb01af23288b6da14e01",
-    "version": "2.0.1"
+    "hash": "83938115e983046392bcfffb0c9be4f26e66853eda9c2eff1fa14713cb4eeec4",
+    "version": "2.3.0"
   },
   "features/v152-index-possibly-out-of-range.md": {
     "hash": "3ec498819ed72dc86a583797ec6efc2c84e44969be970d28865d4fbddb26a6e1",
