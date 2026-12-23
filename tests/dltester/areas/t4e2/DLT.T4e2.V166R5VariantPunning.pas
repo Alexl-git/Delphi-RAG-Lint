@@ -1,5 +1,7 @@
 unit DLT.T4e2.V166R5VariantPunning;
 
+// positive-control: variant-record-punning
+
 /// <summary>Twin of run_v166_R5_variant_punning.ps1 : rule variant-record-punning on tests\fixtures\v166-r5-vrp: one finding per FIRE marker of uVrpPos.pas, none elsewhere, uVrpNeg.pas silent, the rule OFF by default (bug-patterns), lint-all = per-file total; 17 checks -> 17 tests.</summary>
 /// <remarks>Port of run_v166_R5_variant_punning.ps1 (PS24-06): the runner's "P line N fires once" checks (one per marker, N read from the fixture) are the nine fixed lines of the frozen fixture here (the test is red when a marker moved); the marker floor is 9 (the fixture lost two markers after the runner's >= 11 was written, the runner is corrected in the same change). Category t4e2.</remarks>
 

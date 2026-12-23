@@ -1,5 +1,13 @@
 unit DLT.T4e2.V165R3bRepoext2;
 
+// positive-control: repo-key-field-drift
+// positive-control: repo-generator-drift
+// positive-control: repo-enum-drift
+// positive-control: repo-displayformat-drift
+// positive-control: repo-visible-drift
+// positive-control: repo-field-unused
+// positive-control: repo-constraint-without-message
+
 /// <summary>Twin of run_v165_R3b_repoext2.ps1 : V165RepoExt2Tests.exe over an indexed copy of tests\fixtures\repo-ext2\form1 and a repository built by V164RepoFactsTests.exe; the 14 trigger findings, the DL_EXCEPTIONS positive control, --rule narrowing for 7 rules and the no-repository silence; 14 checks -> 14 tests.</summary>
 /// <remarks>Port of run_v165_R3b_repoext2.ps1 (PS24-06): the two test exes are built through the dcc gate (DLT.T4e.Dcc) where the runner only demanded them, every check of the runner is one test (id = the runner's check name), a later check after a failed fatal one is red with "not reached". Category t4e2.</remarks>
 

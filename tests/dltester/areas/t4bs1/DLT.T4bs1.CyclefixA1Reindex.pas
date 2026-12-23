@@ -35,6 +35,7 @@ uses
   System.JSON,
   Winapi.Windows,
   DLT.Process,
+  DLT.Temp,
   DLT.T3s1.Common,
   DLT.T3s5.Common,
   DLT.T4e.Dcc,
@@ -162,7 +163,7 @@ begin
     // v152 DDFIX5: the re-index scratch (reindex-before.log, rerun.out) is deleted when the run ends; matched on this run's work-folder name.
     var Leaf: string:= TPath.GetFileName(ExcludeTrailingPathDelimiter(Fx.Work));
     var Left: string:= '';
-    for var D: string in TDirectory.GetDirectories(TPath.GetTempPath, 'draglint_cyclefix_*') do
+    for var D: string in TDirectory.GetDirectories(TPath.Combine(TDLTemp.Run.Root, 'tmp'), 'draglint_cyclefix_*')  // the run's redirected TEMP (= the engine's and every child's) do
     begin
       var F: string:= TPath.Combine(D, 'reindex-before.log');
       if TFile.Exists(F) and TFile.ReadAllText(F).ToLower.Contains(Leaf.ToLower) then
