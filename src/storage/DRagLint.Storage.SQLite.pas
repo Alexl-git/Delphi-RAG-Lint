@@ -17575,7 +17575,7 @@ begin
       whether an ADDRESS edge is a call (find-callees marks it, the tree verbs walk it unless
       --calls-only, the "calls" readers skip it). }
     Q.SQL.Text:=
-      'SELECT ce.ref_id, ce.target_symbol_id, ce.confidence, ce.receiver_type_symbol_id, ' +
+      'SELECT ce.ref_id, ce.target_symbol_id, ce.confidence, ce.receiver_type_symbol_id, r.receiver_text, ' +
       (if HasCallEdgeKind then 'ce.edge_kind ' else 'NULL AS edge_kind ') +
       'FROM call_edges ce ' +
       'JOIN refs r ON r.id = ce.ref_id ' +
@@ -17587,10 +17587,12 @@ begin
     var LConfidenceField := Q.FieldByName('confidence'       );
     var LReceiver_type_symbol_idField := Q.FieldByName('receiver_type_symbol_id');
     var LEdge_kindField := Q.FieldByName('edge_kind');
+    var LReceiverTextField := Q.FieldByName('receiver_text');
     while not Q.Eof do
     begin
       E:= Default(TCallEdge);
       E.RefId         := LRef_idField.AsLargeInt;
+      E.ReceiverText  := LReceiverTextField.AsString; { v20 column; NULL -> '' (bare call / old index) }
       E.TargetSymbolId:= LTarget_symbol_idField.AsLargeInt;
       E.Confidence    := LConfidenceField.AsString;
       E.ReceiverTypeSymbolId:= if LReceiver_type_symbol_idField.IsNull then 0 else LReceiver_type_symbol_idField.AsLargeInt;

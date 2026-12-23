@@ -620,6 +620,8 @@ uses
   DLT.V240clibugs24a.Cli in 'areas\v240clibugs24a\DLT.V240clibugs24a.Cli.pas',
   DLT.Area.V240clibugs24c in 'areas\v240clibugs24c\DLT.Area.V240clibugs24c.pas',
   DLT.V240clibugs24c.DottedUnit in 'areas\v240clibugs24c\DLT.V240clibugs24c.DottedUnit.pas',
+  DLT.Area.V240storeedge24 in 'areas\v240storeedge24\DLT.Area.V240storeedge24.pas',
+  DLT.V240storeedge24.ReceiverText in 'areas\v240storeedge24\DLT.V240storeedge24.ReceiverText.pas',
   DLT.Area.V230specgen23 in 'areas\v230specgen23\DLT.Area.V230specgen23.pas',
   DLT.Area.V220extrnread in 'areas\v220extrnread\DLT.Area.V220extrnread.pas',
   DLT.Area.V230memoex23 in 'areas\v230memoex23\DLT.Area.V230memoex23.pas',
