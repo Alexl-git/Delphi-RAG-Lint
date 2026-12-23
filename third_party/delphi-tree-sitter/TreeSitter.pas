@@ -1503,6 +1503,7 @@ end;
 
 function TTSNodeHelper.Child(AIndex: Integer): TTSNode;
 begin
+  if not Assigned(Self.id) then Exit(Default(TTSNode)); { 2.4 RAWBYTESAV24: null node in, null answer out (the DLL would read nil^) }
   if AIndex >= DIRECT_CHILDREN then
   begin
     var Lists: TNodeLists:= ListsOf(Self.tree);
@@ -1513,6 +1514,9 @@ end;
 
 function TTSNodeHelper.ChildByField(const AFieldId: UInt32): TTSNode;
 begin
+  { 2.4 RAWBYTESAV24: a null node answers a null node. ts_node_child_by_field_* read Self.tree^.language
+    first, so a null node (tree = nil) was a read of address 8 inside tree-sitter.dll. }
+  if not Assigned(Self.id) then Exit(Default(TTSNode));
   Result:= ts_node_child_by_field_id(Self, AFieldId);
 end;
 
@@ -1523,6 +1527,7 @@ var
   ansiFieldName: AnsiString;
   Buf: array[0..63] of AnsiChar;
 begin
+  if not Assigned(Self.id) then Exit(Default(TTSNode)); { 2.4 RAWBYTESAV24: see the field-id overload }
   { 1.69 PERF-INDEX3: a short ASCII name (every grammar field) is narrowed on the stack, no heap string }
   var L: Integer:= Length(AFieldName);
   if L <= Length(Buf) then
@@ -1620,6 +1625,7 @@ end;
 
 function TTSNodeHelper.NamedChild(AIndex: Integer): TTSNode;
 begin
+  if not Assigned(Self.id) then Exit(Default(TTSNode)); { 2.4 RAWBYTESAV24: null node in, null answer out (the DLL would read nil^) }
   if AIndex >= DIRECT_CHILDREN then
   begin
     var Lists: TNodeLists:= ListsOf(Self.tree);
@@ -1645,11 +1651,13 @@ end;
 
 function TTSNodeHelper.NodeType: string;
 begin
+  if not Assigned(Self.id) then Exit(''); { 2.4 RAWBYTESAV24: null node in, null answer out (the DLL would read nil^) }
   Result:= TypeName(ts_node_type(Self));
 end;
 
 function TTSNodeHelper.Parent: TTSNode;
 begin
+  if not Assigned(Self.id) then Exit(Default(TTSNode)); { 2.4 RAWBYTESAV24: null node in, null answer out (the DLL would read nil^) }
   var Lists: TNodeLists:= ListsOf(Self.tree);
   if Lists <> nil then Exit(Lists.Parent(Self));
   Result:= ts_node_parent(Self);

@@ -23,6 +23,16 @@ program DLTester1;
 {$MAXSTACKSIZE 67108864}
 
 uses
+  {$IFDEF EurekaLog}
+  EMemLeaks,
+  EResLeaks,
+  EDebugExports,
+  EFixSafeCallException,
+  EMapWin32,
+  EAppConsole,
+  EDialogConsole,
+  ExceptionLog7,
+  {$ENDIF EurekaLog}
   {$I DLTester.EngineUnits.inc}
   DUnitX.TestFramework,
   DUnitX.Loggers.Console,
@@ -321,6 +331,8 @@ uses
   DLT.Area.V170cfgiso in 'areas\v170cfgiso\DLT.Area.V170cfgiso.pas',
   DLT.Area.V220isoguard in 'areas\v220isoguard\DLT.Area.V220isoguard.pas',
   DLT.Area.V230isoguard2 in 'areas\v230isoguard2\DLT.Area.V230isoguard2.pas',
+  DLT.Area.V240isowrite24 in 'areas\v240isowrite24\DLT.Area.V240isowrite24.pas',
+  DLT.V240isowrite24.Guard in 'areas\v240isowrite24\DLT.V240isowrite24.Guard.pas',
   DLT.Area.V170cfg2 in 'areas\v170cfg2\DLT.Area.V170cfg2.pas',
   DLT.Area.V170tcv in 'areas\v170tcv\DLT.Area.V170tcv.pas',
   DLT.Area.T170j in 'areas\t170j\DLT.Area.T170j.pas',
@@ -595,6 +607,14 @@ uses
   DLT.V230memoex23.MemoChain in 'areas\v230memoex23\DLT.V230memoex23.MemoChain.pas',
   DLT.Area.V230cqsmemo23 in 'areas\v230cqsmemo23\DLT.Area.V230cqsmemo23.pas',
   DLT.V230cqsmemo23.CqsMemo in 'areas\v230cqsmemo23\DLT.V230cqsmemo23.CqsMemo.pas',
+  DLT.Area.V240cqstail24 in 'areas\v240cqstail24\DLT.Area.V240cqstail24.pas',
+  DLT.V240cqstail24.CacheMemo in 'areas\v240cqstail24\DLT.V240cqstail24.CacheMemo.pas',
+  DLT.Area.V240fpfix246 in 'areas\v240fpfix246\DLT.Area.V240fpfix246.pas',
+  DLT.V240fpfix246.EffectFp in 'areas\v240fpfix246\DLT.V240fpfix246.EffectFp.pas',
+  DLT.Area.V240purityg24 in 'areas\v240purityg24\DLT.Area.V240purityg24.pas',
+  DLT.V240purityg24.MemoCache in 'areas\v240purityg24\DLT.V240purityg24.MemoCache.pas',
+  DLT.Area.V240purityg24b in 'areas\v240purityg24b\DLT.Area.V240purityg24b.pas',
+  DLT.V240purityg24b.FileRead in 'areas\v240purityg24b\DLT.V240purityg24b.FileRead.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
   DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',
@@ -616,6 +636,9 @@ uses
   DLT.Area.V220r22e in 'areas\v220r22e\DLT.Area.V220r22e.pas',
   DLT.Area.V220lsps2 in 'areas\v220lsps2\DLT.Area.V220lsps2.pas',
   DLT.Area.V220lsps01 in 'areas\v220lsps01\DLT.Area.V220lsps01.pas',
+  DLT.Area.V240lspchains24 in 'areas\v240lspchains24\DLT.Area.V240lspchains24.pas',
+  DLT.V240lspchains24.Sites in 'areas\v240lspchains24\DLT.V240lspchains24.Sites.pas',
+  DLT.V240lspchains24.OwnerScreen in 'areas\v240lspchains24\DLT.V240lspchains24.OwnerScreen.pas',
   DLT.Area.V230tfsites23 in 'areas\v230tfsites23\DLT.Area.V230tfsites23.pas',
   DLT.V230tfsites23.SitesFile in 'areas\v230tfsites23\DLT.V230tfsites23.SitesFile.pas',
   DLT.Area.V220lsps7p in 'areas\v220lsps7p\DLT.Area.V220lsps7p.pas',
@@ -645,6 +668,8 @@ uses
   DLT.V220lintdirhb.Heartbeat in 'areas\v220lintdirhb\DLT.V220lintdirhb.Heartbeat.pas',
   DLT.Area.V230lintdir2 in 'areas\v230lintdir2\DLT.Area.V230lintdir2.pas',
   DLT.V230lintdir2.DbOpens in 'areas\v230lintdir2\DLT.V230lintdir2.DbOpens.pas',
+  DLT.Area.V240dbcont24 in 'areas\v240dbcont24\DLT.Area.V240dbcont24.pas',
+  DLT.V240dbcont24.MissScans in 'areas\v240dbcont24\DLT.V240dbcont24.MissScans.pas',
   DLT.Area.V220chsig in 'areas\v220chsig\DLT.Area.V220chsig.pas',
   DLT.Area.V220reflim in 'areas\v220reflim\DLT.Area.V220reflim.pas',
   DLT.Area.V220perf22a in 'areas\v220perf22a\DLT.Area.V220perf22a.pas',
@@ -675,6 +700,7 @@ uses
   DLT.Area.V230xres23j in 'areas\v230xres23j\DLT.Area.V230xres23j.pas',
   DLT.V230xres23j.HelperScope in 'areas\v230xres23j\DLT.V230xres23j.HelperScope.pas',
   DLT.Area.V230xres23k in 'areas\v230xres23k\DLT.Area.V230xres23k.pas',
+  DLT.Area.V240x6num24 in 'areas\v240x6num24\DLT.Area.V240x6num24.pas',
   DLT.V230xres23k.TypeShadow in 'areas\v230xres23k\DLT.V230xres23k.TypeShadow.pas',
   DLT.Area.V230xreshelp23 in 'areas\v230xreshelp23\DLT.Area.V230xreshelp23.pas',
   DLT.Area.V230fpfix23a in 'areas\v230fpfix23a\DLT.Area.V230fpfix23a.pas',
@@ -714,7 +740,14 @@ uses
   DLT.Area.V230taintreg23 in 'areas\v230taintreg23\DLT.Area.V230taintreg23.pas',
   DLT.V230taintreg23.RegTier in 'areas\v230taintreg23\DLT.V230taintreg23.RegTier.pas',
   DLT.Area.V230lspedge23 in 'areas\v230lspedge23\DLT.Area.V230lspedge23.pas',
-  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas';
+  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.Area.V230elcond23 in 'areas\v230elcond23\DLT.Area.V230elcond23.pas',
+  DLT.Area.V240ppunset24 in 'areas\v240ppunset24\DLT.Area.V240ppunset24.pas',
+  DLT.V240ppunset24.UnsetProperty in 'areas\v240ppunset24\DLT.V240ppunset24.UnsetProperty.pas',
+  DLT.Area.V240eventidx24 in 'areas\v240eventidx24\DLT.Area.V240eventidx24.pas',
+  DLT.V240eventidx24.EventIdx in 'areas\v240eventidx24\DLT.V240eventidx24.EventIdx.pas',
+  DLT.Area.V240castfn24 in 'areas\v240castfn24\DLT.Area.V240castfn24.pas',
+  DLT.V240castfn24.HomonymCast in 'areas\v240castfn24\DLT.V240castfn24.HomonymCast.pas';
 
 const
   EXIT_FAILED = 1;
@@ -725,8 +758,21 @@ var
   Results: IRunResults;
   StatusExit: Integer;
   Leftovers: Integer;
+  PlantedNil: PInteger;
 
 begin
+  {$IFDEF EurekaLog}
+  { EUREKATEST24: crash reports go to %DLTESTER_EL_DIR%, default <exe folder>\el-reports (one .el file per day) }
+  CurrentEurekaLogOptions.SaveLogFile:= True;
+  CurrentEurekaLogOptions.OutputPath:= if System.SysUtils.GetEnvironmentVariable('DLTESTER_EL_DIR') <> '' then System.SysUtils.GetEnvironmentVariable('DLTESTER_EL_DIR') else ExtractFilePath(ParamStr(0)) + 'el-reports';
+  {$ENDIF}
+  { EUREKATEST24: a crash-report proof, test-only. DLTESTER_PLANT_AV=1 raises an access violation so the EurekaLog
+    report (call stack) can be seen; unset in every normal run. }
+  if System.SysUtils.GetEnvironmentVariable('DLTESTER_PLANT_AV') = '1' then
+  begin
+    PlantedNil:= nil;
+    PlantedNil^:= 1;
+  end;
   if TDLTemp.HandleCleanupCommandLine(StatusExit) then
   begin
     System.ExitCode:= StatusExit;

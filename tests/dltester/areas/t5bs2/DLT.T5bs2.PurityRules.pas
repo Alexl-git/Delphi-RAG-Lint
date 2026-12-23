@@ -111,14 +111,19 @@ begin
     FRec.Add('a5', TT5.CountLike(Q, '*IsReady*') = 0);
     FRec.Add('a6', TT5.CountLike(Q, '*GetCount*') = 0);
     var MPath: string:= StoredFact(Fx, 'GetPath');
-    FRec.Add('a9(one-sided)', MatchesMask(MPath, '*touches file system') and not MPath.Contains('|'), MPath);
+    { 2.4 PURITYG24B: GetPath only reads the file system, so its witness is the one-sided read ('reads file system'),
+      still with no separator. }
+    FRec.Add('a9(one-sided)', MatchesMask(MPath, '*reads file system') and not MPath.Contains('|'), MPath);
     var MLog: string:= MsgOf(Q, 'GetLog');
     FRec.Add('a10(joined)', MatchesMask(MLog, '*touches file system; transactions: starts, commits*') and not MLog.Contains('|'), MLog);
     var SFrom: string:= StoredFact(Fx, 'GetFrom');
     FRec.Add('a11(procedure)', SameText(SFrom, 's ~ writes field FCount') and (TT5.CountLike(Q, '*GetFrom*') = 0), SFrom);
     var SFind: string:= StoredFact(Fx, 'FindRow');
-    FRec.Add('a12(sql read)', MatchesMask(SFind, 'g,* ~ reads SQL T') and (TT5.CountLike(Q, '*FindRow*') = 0), SFind);
-    FRec.Add('a13(touch)', MatchesMask(MPath, 'g,* ~ touches file system') and (TT5.CountLike(Q, '*GetPath*') = 0), MPath);
+    { 2.4 PURITYG24B: a SQL read is ? (external input), never g. }
+    FRec.Add('a12(sql read)', MatchesMask(SFind, '* ~ reads SQL T') and not SFind.StartsWith('g') and
+      (TT5.CountLike(Q, '*FindRow*') = 0), SFind);
+    FRec.Add('a13(touch)', MatchesMask(MPath, '* ~ reads file system') and not MPath.StartsWith('g') and
+      (TT5.CountLike(Q, '*GetPath*') = 0), MPath);
     var SGap: string:= StoredFact(Fx, 'HasGap');
     { 2.3 PURITYWIT23: the unbound Nobody(1) comes first, but the stored witness is now the proven write, so the finding shows its evidence. }
     FRec.Add('a14(gap witness)', MatchesMask(SGap, 'g,* ~ writes GGap*') and (TT5.CountLike(Q, '*HasGap*') = 1), SGap);

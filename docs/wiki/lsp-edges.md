@@ -27,7 +27,7 @@ answer names a routine of the project, as an **lsp edge**.
    drag-lint index --project <x.dproj> --db <db>
    ...
    stage: lsp-edges -- started 09:12:04
-   lsp-edges: facts=212 used=207 stale=5 bound=143 dl-bound=41 no-target=23
+   lsp-edges: facts=212 used=207 stale=5 bound=136 dl-bound=41 no-target=23 owner-mismatch=7
    ```
 
    Without a sidecar the stage prints
@@ -74,6 +74,14 @@ answer names a routine of the project, as an **lsp edge**.
   site's name. Two such routines (overload bodies written on one line) bind nothing
   (`no-target=`). Before 2.3 only the declaration line matched, so every method call
   answered with its body line was `no-target`.
+* **The answer must fit the receiver (2.4).** When the index knows the site's
+  receiver type, the routine DelphiLSP names must belong to that type, one of its
+  ancestors, a helper of one of them, or a descendant (the index typed the receiver
+  too generally, for example a function result `TObject`). A class-of type counts as
+  its class. Anything else binds nothing (`owner-mismatch=`): DelphiLSP 13 answers
+  the array constructor `TBytes.Create(1, 2)` with the constructor of the class the
+  call is written in, which would be a wrong certain edge. A receiver the index
+  could not type at all is not screened.
 * **Nothing changes without facts.** An index that never saw a sidecar has the
   same tables, rows and answers as before 2.2. The `call_edges.resolved_by`
   column is added only with the first lsp edge (NULL = a DL edge).

@@ -43,7 +43,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Generics.Collections,
   System.Generics.Defaults, System.RegularExpressions, FireDAC.Comp.Client,
-  DRagLint.Core.CliError, DRagLint.Storage.SQLite, DRagLint.Storage.Schema, DRagLint.CLI.HelpText, DRagLint.Index.UsesRecoverWrite; // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
+  DRagLint.Core.CliError, DRagLint.Storage.SQLite, DRagLint.Storage.Schema, DRagLint.CLI.HelpText, DRagLint.CLI.Common, DRagLint.Index.UsesRecoverWrite; // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
 
 const
   CVerb = 'uses-recover';
@@ -812,6 +812,13 @@ begin
   end;
 end;
 
+{ 2.4 ISOWRITE25: --apply writes --db; an isolated engine copy refuses (message on stderr) when a machine manifest names it. }
+function ApplyRefused(const pOpts: TUsesRecoverOptions): Boolean;
+begin
+  if not pOpts.Apply then Exit(False);
+  Result:= ForeignDbWriteRefused(CVerb, pOpts.DbPath);
+end;
+
 function RunUsesRecoverVerb: Integer;
 var
   LArgs: TArray<string>;
@@ -840,6 +847,7 @@ begin
   else
     Result:= if LOpts.DbPath = '' then Usage('give --db <file.sqlite>', LOpts.AsJson)
       else if Length(LOpts.HppDirs) = 0 then Usage('give at least one --hpp-dir <dir>', LOpts.AsJson)
+      else if ApplyRefused(LOpts) then CExitUsage { 2.4 ISOWRITE25: isolated copy vs a machine-manifest DB }
       else Execute(LOpts);
 end;
 

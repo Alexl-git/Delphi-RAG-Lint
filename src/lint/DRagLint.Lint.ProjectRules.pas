@@ -276,6 +276,7 @@ uses
   DRagLint.Lint.DataClump, { data-clump (v162 Q2RULES G-58) } // dl:unit DRagLint.Lint.DataClump accepted -- the rule id const travels with the collector ProjectRules dispatches to
   DRagLint.Lint.SpeculativeGenerality, { speculative-generality (v162 Q2RULES G-59) } // dl:unit DRagLint.Lint.SpeculativeGenerality accepted -- the rule id const travels with the collector ProjectRules dispatches to
   DRagLint.Lint.IncludeCycleRules, { cycle-edge-in-include (wave 152c lane INCR) } // dl:unit DRagLint.Lint.IncludeCycleRules accepted -- CYCLE_EDGE_IN_INCLUDE_RULE is the rule id the dispatch names; it travels with CollectCycleEdgeInInclude, the collector this unit calls
+  DRagLint.Storage.IndexAge, { EIndexTooOld -- RuleSkipped re-raises it: a too-old index ends the run (2.4 RAWBYTESAV24) }
   DRagLint.Lint.UsesAudit; { TUsesAuditor -- uses-movable-to-implementation (lane G8) } // dl:unit DRagLint.Lint.UsesAudit accepted -- USES_VERDICT_MOVE is how this unit reads the verdict TUsesAuditor returns; it travels with TUsesAuditor, the auditor this unit calls
 
 { Side-effect / operator / helper units that are legitimately used without any
@@ -4238,13 +4239,19 @@ end; // function
 /// absence over a wrong finding. 2.3 CQSMEMO23: a routine whose every proven effect is a lazy MEMO of its own
 /// state (RoutineAtWritesOnlyMemo: guarded write, not self-reading, read back by the answer) or a SQL read, with
 /// no heap / parameter write, no touch or SQL write as its first witness and every resolved callee with a proven
-/// effect passing the same test, never fires either (HasNocaseNameIndex: memo + SELECT). Never raises.</remarks>
+/// effect passing the same test, never fires either (HasNocaseNameIndex: memo + SELECT). 2.4 CQSTAIL24: a keyed CACHE
+/// memo counts as such a memo -- an insert into the routine's own cache field under a same-key probe of it, the answer
+/// read back from it (RoutineAtWritesOnlyMemo) -- and the cache's own Add / AddOrSetValue / TryAdd / TryGetValue /
+/// ContainsKey edges on that field are not followed (unless the member writes global state or frees storage); the
+/// cache beside any other write still fires. Never raises.</remarks>
 function CollectQueryNameWithEffect(const AStore: ISymbolStore): TArray<TLintFinding>;
 const
   CEffectFreeNotProven = 0;
 var
-  Findings: TList<TLintFinding>;
-  Facts   : TDictionary<Int64, TSymbolFacts>;
+  Findings : TList<TLintFinding>;
+  Facts    : TDictionary<Int64, TSymbolFacts>;
+  RefRecv  : TDictionary<Int64, string>;  { ref id -> receiver text, files in RecvFiles only }
+  RecvFiles: TDictionary<Int64, Boolean>;
 
   { A prefix counts only when the next character starts a NEW word, so `Canvas`,
     `Island` and `Finder` are not questions. }
@@ -4286,6 +4293,31 @@ var
     order, so a `reads SQL` / `writes field` first witness means the routine itself touches nothing and writes no
     SQL); every own non-local write a memo (RoutineAtWritesOnlyMemo, which also refuses SQL-writing text); and every
     resolved callee with a proven effect passes the same test. A cycle or a chain past CMaxDepth answers False. }
+  { 2.4 CQSTAIL24: is AEdge a cache's own insert / probe member (Add, AddOrSetValue, TryAdd, TryGetValue,
+    ContainsKey) called on a cache root the AST memo test accepted (`FCache` / `Self.FCache` exactly), with no global
+    or heap effect of its own? Its field write IS the proven memo write; its out-parameter write lands where the AST
+    test already checked (Result or a local). }
+  function IsCacheMemberEdge(const AEdge: TCallEdge; AFileId: Int64; const ACallee: TSymbol;
+    const ACalleeSum: TEffectSummary; const ACacheRoots: TArray<string>): Boolean;
+  const
+    CCacheMembers: array[0..4] of string = ('Add', 'AddOrSetValue', 'TryAdd', 'TryGetValue', 'ContainsKey');
+    CSelfDot = 'self.';
+  begin
+    if (Length(ACacheRoots) = 0) or (ACalleeSum.Flags * [efGlobal, efHeap] <> []) or
+       not MatchText(ACallee.Name, CCacheMembers) then Exit(False);
+    { GetCallEdgesFromSymbol carries no receiver text: read the refs of the file once }
+    if not RecvFiles.ContainsKey(AFileId) then
+    begin
+      RecvFiles.Add(AFileId, True);
+      for var R: TReference in AStore.GetReferencesFromFile(AFileId) do RefRecv.AddOrSetValue(R.Id, R.ReceiverText);
+    end;
+    var Recv: string;
+    if not RefRecv.TryGetValue(AEdge.RefId, Recv) then Exit(False);
+    Recv:= LowerCase(Trim(Recv));
+    if StartsStr(CSelfDot, Recv) then Recv:= Copy(Recv, Length(CSelfDot) + 1, MaxInt);
+    Result:= MatchStr(Recv, ACacheRoots);
+  end;
+
   function OnlyMemoOrRead(const ASym: TSymbol; const ASum: TEffectSummary; const AWitness: string;
     ADepth: Integer): Boolean;
   const
@@ -4296,7 +4328,8 @@ var
   begin
     if (efHeap in ASum.Flags) or (Length(ASum.Params) > 0) or (ADepth > CMaxDepth) then Exit(False);
     if StartsStr(CTouches, AWitness) or StartsStr(CSqlWrite, AWitness) then Exit(False);
-    if not RoutineAtWritesOnlyMemo(AStore.GetFilePath(ASym.FileId), ASym.ImplStartLine) then Exit(False);
+    var CacheRoots: TArray<string>;
+    if not RoutineAtWritesOnlyMemo(AStore.GetFilePath(ASym.FileId), ASym.ImplStartLine, CacheRoots) then Exit(False);
     for var E in AStore.GetCallEdgesFromSymbol(ASym.Id) do
     begin
       var CF: TSymbolFacts;
@@ -4306,8 +4339,9 @@ var
       if (CSum.Flags * [efHeap, efSelfFields] = []) and (Length(CSum.Params) = 0) and
          StartsStr(CSqlRead, CF.EffectWitness) then Continue;
       var CSym: TSymbol:= AStore.GetSymbolById(E.TargetSymbolId);
-      if (CSym.Id <> E.TargetSymbolId) or not OnlyMemoOrRead(CSym, CSum, CF.EffectWitness, ADepth + 1) then
-        Exit(False);
+      if CSym.Id <> E.TargetSymbolId then Exit(False);
+      if IsCacheMemberEdge(E, ASym.FileId, CSym, CSum, CacheRoots) then Continue;
+      if not OnlyMemoOrRead(CSym, CSum, CF.EffectWitness, ADepth + 1) then Exit(False);
     end;
     Result:= True;
   end;
@@ -4315,6 +4349,8 @@ var
 begin
   Findings:= TList<TLintFinding>.Create;
   Facts   := TDictionary<Int64, TSymbolFacts>.Create;
+  RefRecv  := TDictionary<Int64, string>.Create;
+  RecvFiles:= TDictionary<Int64, Boolean>.Create;
   try
     for var F in PurityAllFacts(AStore) do Facts.AddOrSetValue(F.SymbolId, F);
     for var Sym in PurityRoutines(AStore) do
@@ -4342,6 +4378,8 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
+    RecvFiles.Free;
+    RefRecv.Free;
     Facts.Free;
     Findings.Free;
   end;
@@ -4869,6 +4907,30 @@ begin
         if Facts.FNeedsOf.TryGetValue(Id, Needs) and Needs.Contains(Key) then Exit(True);
     end;
   end;
+end;
+
+const
+  { 2.4 RAWBYTESAV24 (owner ruling Q2): the isolation test seam. Not a catalogue rule: absent from rules --json,
+    the rule counts and every --enable sweep; it runs only while the environment variable is set. }
+  INTERNAL_TEST_CRASH_RULE = 'internal-test-crash';
+  TEST_FAULT_ENV = 'DRAGLINT_TEST_FAULT';
+
+{ 2.4 RAWBYTESAV24: one isolated project rule failed. Writes the v151 LaneFailed wording to stderr and returns,
+  so the caller's run goes on; an index too old to read still ends the run (re-raised, as LaneFailed does). }
+procedure RuleSkipped(const ARuleId: string; E: Exception);
+begin
+  if E is EIndexTooOld then raise EIndexTooOld.Create(E.Message, EIndexTooOld(E).SqlError);
+  Writeln(ErrOutput, Format('project rule %s skipped (%s: %s)', [ARuleId, E.ClassName, E.Message]));
+end;
+
+{ 2.4 RAWBYTESAV24: the internal-test-crash rule body -- a real access violation (a write through nil), the
+  fault class side-effect-in-short-circuit raised in 2.3.0. Reached only while DRAGLINT_TEST_FAULT is set. }
+procedure InternalTestCrash;
+var
+  P: PInteger;
+begin
+  P:= nil;
+  P^:= 1; { the deliberate fault of the test seam }
 end;
 
 class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@d909, method-too-long@94e9, cyclomatic-complexity@a99b, cognitive-complexity@d40b, routine-nesting-depth@8163 -- REVIEWED 2026-12-22 TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines; REVIEWED 2026-12-09 TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); re-reviewed 2026-12-10: Run is the project-rule dispatcher; TAILS168E added the listed-rules filter (one local + one branch); size is the dispatch table, split tracked in the self-LoopZero backlog; pre-existing at base (20 nested helpers of the project-rule dispatcher); TAILS168E added no nested routine; extraction tracked in the self-LoopZero backlog
@@ -5689,25 +5751,64 @@ begin
       config filter would hide perfectly while still charging for it. }
     { 2.1 N26: the seven read symbol_facts and the routines with facts ONCE between them (PurityAllFacts /
       PurityRoutines); nothing writes the store during the block. }
+    { 2.4 RAWBYTESAV24: each rule of this block is isolated -- an exception in one (2.3.0: an access violation
+      in tree-sitter.dll from side-effect-in-short-circuit) is reported as `project rule <id> skipped (...)` on
+      stderr and the run goes on; it used to end the whole lint-all at the CLI's FATAL handler. A collector
+      returns its array whole, so a failed rule adds no partial findings. internal-test-crash is the test
+      seam (owner ruling Q2): no catalogue entry, inert unless env DRAGLINT_TEST_FAULT is set. }
     BeginPurityFactsScope(AStore);
     try
+      if GetEnvironmentVariable(TEST_FAULT_ENV) <> '' then
+        try
+          InternalTestCrash;
+        except
+          on E: Exception do RuleSkipped(INTERNAL_TEST_CRASH_RULE, E);
+        end;
       if WantRule('discarded-effect-free-result') and OptedIn('discarded-effect-free-result') then
-        for var Pf1 in CollectDiscardedEffectFreeResult(AStore, AOnlyFileId) do Findings.Add(Pf1);
+        try
+          Findings.AddRange(CollectDiscardedEffectFreeResult(AStore, AOnlyFileId));
+        except
+          on E: Exception do RuleSkipped('discarded-effect-free-result', E);
+        end;
       if WantRule('query-name-with-effect') and OptedIn('query-name-with-effect') then
-        for var Pf2 in CollectQueryNameWithEffect(AStore) do Findings.Add(Pf2);
+        try
+          Findings.AddRange(CollectQueryNameWithEffect(AStore));
+        except
+          on E: Exception do RuleSkipped('query-name-with-effect', E);
+        end;
       { assert-with-side-effect (INBOX 2026-09-23 rule 4): same gate, same reason. }
       if WantRule('assert-with-side-effect') and OptedIn('assert-with-side-effect') then
-        for var Pf3 in CollectAssertWithSideEffect(AStore) do Findings.Add(Pf3);
+        try
+          Findings.AddRange(CollectAssertWithSideEffect(AStore));
+        except
+          on E: Exception do RuleSkipped('assert-with-side-effect', E);
+        end;
       { lane B-EFFECT (DRagLint.Lint.EffectRules): same gate, same reason. }
       if WantRule('side-effect-in-short-circuit') and OptedIn('side-effect-in-short-circuit') then
-        for var Pf4 in CollectSideEffectInShortCircuit(AStore, AOnlyFileId) do Findings.Add(Pf4);
+        try
+          Findings.AddRange(CollectSideEffectInShortCircuit(AStore, AOnlyFileId, ALibraryStore));
+        except
+          on E: Exception do RuleSkipped('side-effect-in-short-circuit', E);
+        end;
       if WantRule('property-getter-with-effect') and OptedIn('property-getter-with-effect') then
-        for var Pf5 in CollectPropertyGetterWithEffect(AStore, AOnlyFileId) do Findings.Add(Pf5);
+        try
+          Findings.AddRange(CollectPropertyGetterWithEffect(AStore, AOnlyFileId));
+        except
+          on E: Exception do RuleSkipped('property-getter-with-effect', E);
+        end;
       if WantRule('ui-access-in-thread-transitive') and OptedIn('ui-access-in-thread-transitive') then
-        for var Pf6 in CollectUiAccessInThreadTransitive(AStore, AOnlyFileId) do Findings.Add(Pf6);
+        try
+          Findings.AddRange(CollectUiAccessInThreadTransitive(AStore, AOnlyFileId));
+        except
+          on E: Exception do RuleSkipped('ui-access-in-thread-transitive', E);
+        end;
       { 1.42: same gate, same reason. }
       if WantRule('effect-free-in-loop-invariant') and OptedIn('effect-free-in-loop-invariant') then
-        Findings.AddRange(CollectEffectFreeInLoopInvariant(AStore, AOnlyFileId));
+        try
+          Findings.AddRange(CollectEffectFreeInLoopInvariant(AStore, AOnlyFileId));
+        except
+          on E: Exception do RuleSkipped('effect-free-in-loop-invariant', E);
+        end;
     finally
       EndPurityFactsScope;
     end;

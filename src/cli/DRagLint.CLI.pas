@@ -5841,6 +5841,11 @@ begin
   begin
     var AllDbs: TArray<string>:= nil;
     for var PlanSec in Plan.Items do AllDbs:= AllDbs + [ExpandFileName(PlanSec.DbPath)];
+    for var PlanDb: string in AllDbs do
+    begin
+      { 2.4 ISOWRITEIDX: a copied real manifest names real DBs }
+      if ForeignDbWriteRefused('index --all', PlanDb) then Exit(2);
+    end;
     BatchChannelOpen('index', AllDbs, DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION);
     InstallIndexStandDownGate;
   end;
@@ -6952,7 +6957,7 @@ begin
       Continue;
     end;
     try
-      S:= TSQLiteSymbolStore.Create(P);
+      S:= TSQLiteSymbolStore.Create(P); { 2.4 ISOWRITE25: a machine-manifest DB opens read-only in an isolated copy (GWriteOpenGuard) }
       { 150 SC: READABLE, not current -- a library one additive version old is used, not skipped }
       S.IsSchemaCurrent(Found, Expected);
       if not IsSchemaReadable(Found) then
@@ -7230,6 +7235,8 @@ begin
     end;
     Exit(2);
   end;
+  { 2.4 ISOWRITEIDX: an isolated engine copy never writes a machine-manifest DB (incident 2026-12-05); --dry-run writes nothing. }
+  if (not AArgs.DryRun) and ForeignDbWriteRefused('index', ResolvedDb) then Exit(2);
   Writeln('Database: ', ResolvedDb);
   { A "db" key found by walking up from the CWD decides this write although the
     user typed no --db -- and it may belong to another project's tree (INBOX
@@ -18358,6 +18365,7 @@ begin
     var DirStores   : TDictionary<string, ISymbolStore> := nil;
     var DirProbes   : TObjectDictionary<string, TDbMembershipProbe> := nil;
     var DirOpens0   : Integer                           := MembershipOpenCount;
+    var DirScans0   : Integer                           := MembershipScanCount;
     var DirConsumers: TArray<string>                    := nil;
     var DirConsumersDone: Boolean                       := False;
     var DirCfg      : TLintConfig;
@@ -19004,6 +19012,8 @@ begin
       Findings:= DirOut.ToArray;
       if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
         Writeln(ErrOutput, Format('  [lint-dir] membership-db-opens %d (files %d)', [MembershipOpenCount - DirOpens0, DirTotal]));
+      if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
+        Writeln(ErrOutput, Format('  [lint-dir] membership-scans %d (files %d)', [MembershipScanCount - DirScans0, DirTotal]));
     end;
     finally
       EffPath:= LintRoot;
@@ -19426,6 +19436,7 @@ begin
   if DbPath = '' then begin Writeln(ErrOutput, 'fb-snapshot: --db <sql.sqlite> required'); Exit(2); end;
   { 1.40 IDX-LOCK: this verb writes the index -- take <db>.indexing.lock like `index` does. }
   if ConfigDbRedirectsWrite('fb-snapshot', AArgs, '') then Exit(2);
+  if ForeignDbWriteRefused('fb-snapshot', DbPath) then Exit(2); { 2.4 ISOWRITE: isolated copy vs a machine-manifest DB }
   if not AcquireIndexLock(DbPath, {AQuiet=}False, 'fb-snapshot') then Exit(2);
   Store:= TSQLiteSymbolStore.Create(DbPath);
   try
@@ -26291,7 +26302,7 @@ begin
     if not NoCacheReasonPrinted then
       Writeln(ErrOutput, 'compile-check: no database resolved for this target -- reporting findings without caching them. Pass --db to cache, or check "drag-lint resolve-dbs".');
   end
-  else if TFile.Exists(DbPath) then
+  else if TFile.Exists(DbPath) and not ForeignDbWriteRefused('compile-check', DbPath) then { 2.4 ISOWRITEIDX: refused = findings reported, not cached }
   begin
     Store:= TSQLiteSymbolStore.Create(DbPath);
     Store.Migrate;
@@ -26534,6 +26545,7 @@ begin
 
   { 1.40 IDX-LOCK: the recompile writes findings into the index -- take <db>.indexing.lock. }
   if (Length(AArgs.DbPaths) > 0) and ConfigDbRedirectsWrite('refresh-findings', AArgs, AArgs.ProjectPath) then Exit(2);
+  if ForeignDbWriteRefused('refresh-findings', DbPath) then Exit(2); { 2.4 ISOWRITE: isolated copy vs a machine-manifest DB }
   if not AcquireIndexLock(DbPath, {AQuiet=}False, 'refresh-findings') then Exit(2);
   Store:= TSQLiteSymbolStore.Create(DbPath);
   Store.Migrate;
@@ -33104,6 +33116,7 @@ begin
         // and the recompile (RefreshProjectFindingsCore) -- no second store.
         { 1.40 IDX-LOCK: this phase rescans and recompiles INTO the index -- take <db>.indexing.lock. }
         if ConfigDbRedirectsWrite('reconcile-project', AArgs, ProjectFile) then Exit(2);
+        if ForeignDbWriteRefused('reconcile-project', CohDbPath) then Exit(2); { 2.4 ISOWRITE: isolated copy vs a machine-manifest DB }
         if not AcquireIndexLock(CohDbPath, {AQuiet=}False, 'reconcile-project') then Exit(2);
         Store:= TSQLiteSymbolStore.Create(CohDbPath);
         Store.Migrate;

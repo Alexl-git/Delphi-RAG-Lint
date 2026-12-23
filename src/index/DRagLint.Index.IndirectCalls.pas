@@ -969,9 +969,18 @@ const
     'SELECT o.name, p.name, o.class_name FROM dfm_properties p ' +
     'LEFT JOIN dfm_objects o ON o.file_id = p.file_id AND o.ordinal = p.object_ordinal ' +
     'WHERE p.file_id = :f AND p.start_line = :l AND p.value_text = :v COLLATE NOCASE ORDER BY p.ordinal';
+  { A forward declaration `TFoo = class;` is a second class row of the same name in the same file:
+    one line, no members, no heritage (DRagLint.Core.ForwardStub). It is not the class, so it is
+    left out here; otherwise the stub (lower id) wins and its empty chain drops every binding. }
   SQL_CLASS_NAMED =
     'SELECT s.id, f.path FROM symbols s JOIN files f ON f.id = s.file_id ' +
-    'WHERE s.name = :n COLLATE NOCASE AND s.kind = ''class'' ORDER BY s.id';
+    'WHERE s.name = :n COLLATE NOCASE AND s.kind = ''class'' ' +
+    'AND NOT (s.end_line <= s.start_line ' +
+    'AND NOT EXISTS (SELECT 1 FROM symbols c WHERE c.parent_id = s.id) ' +
+    'AND NOT EXISTS (SELECT 1 FROM type_ancestors a WHERE a.symbol_id = s.id) ' +
+    'AND EXISTS (SELECT 1 FROM symbols o WHERE o.file_id = s.file_id AND o.kind = ''class'' ' +
+    'AND o.name = s.name COLLATE NOCASE AND o.id <> s.id)) ' +
+    'ORDER BY s.id';
   SQL_ROUTINE_NAMED =
     'SELECT id FROM symbols WHERE parent_id = :p AND name = :n COLLATE NOCASE ' +
     'AND kind IN (''method'', ''procedure'', ''function'') ORDER BY start_line, start_col, id';
@@ -1875,7 +1884,8 @@ begin
 end;
 
 { The class symbol named AName: the one declared in APreferPath when there is one, else the only
-  one of the index (AByName); 0 when there is none or several. }
+  one of the index (AByName); 0 when there is none or several. A forward declaration's stub row is
+  not a class (SQL_CLASS_NAMED), so a forward-declared class counts once, by its body. }
 function TIndirectCallResolver.ClassNamed(const AName, APreferPath: string; out AByName: Boolean): Int64;
 var
   Q   : TFDQuery;

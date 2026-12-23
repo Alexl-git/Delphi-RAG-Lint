@@ -1102,7 +1102,17 @@ type
 /// statement (its targets cannot be rooted), or a string literal holding SQL that writes (INSERT, UPDATE, DELETE,
 /// MERGE, REPLACE, UPSERT, CREATE, DROP, ALTER, EXECUTE, TRUNCATE, GRANT).</returns>
 /// <remarks>Syntax only; callees are the caller's business. Nested routines are their own scope and skipped.
-/// Never raises.</remarks>
+/// 2.4 CQSTAIL24: a keyed CACHE insert is a memo write as well -- <c>F.Add / F.AddOrSetValue / F.TryAdd(Key, ..)</c>
+/// on a bare non-local root F (<c>F</c> or <c>Self.F</c>), whose arguments do not read F, under a probe of F for the
+/// SAME key text with the insert on the key-absent side: an earlier top-of-body <c>if F.TryGetValue(Key, ..) then
+/// Exit..</c> / <c>if F.ContainsKey(Key) then Exit..</c>, or an enclosing if / if-else whose whole condition is the
+/// probe or <c>not</c> the probe -- or a build-once fill: the insert follows an <c>F:= ..Create..</c> under the same
+/// guard naming F (<c>if F = nil then begin F:= T.Create; F.Add(..)</c>, or both after a top-of-body
+/// <c>if F &lt;&gt; nil then Exit</c>). A probe <c>F.TryGetValue(Key, Result)</c> counts as the answer reading F. False on
+/// an insert that misses any of that, on one into a deeper member (<c>F.G.Add</c>), and on a TryGetValue on a
+/// non-local whose out argument is a non-local (it writes that field). False as well on a container mutator member
+/// (Clear, Remove, Delete, Extract, Insert, Sort, Free, Push, Pop, AddRange, Assign, ...) called on a non-local: its
+/// callee may store no effect (a library routine in a DB without the library). Never raises.</remarks>
 function RoutineWritesOnlyMemo(const ADefProc: TTSNode; const ASrc: TBytes): Boolean;
 
 /// <summary>2.3 CQSMEMO23: <see cref="RoutineWritesOnlyMemo"/> for the routine whose implementation header starts
@@ -1111,7 +1121,19 @@ function RoutineWritesOnlyMemo(const ADefProc: TTSNode; const ASrc: TBytes): Boo
 /// <param name="AImplLine">1-based line of the implementation header (TSymbol.ImplStartLine).</param>
 /// <returns>False when the file does not parse or no routine starts on that line.</returns>
 /// <remarks>Never raises.</remarks>
-function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer): Boolean;
+function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer): Boolean; overload;
+
+/// <summary>2.4 CQSTAIL24: <see cref="RoutineAtWritesOnlyMemo"/> that also names the routine's accepted keyed CACHE
+/// roots, so a caller following call edges can leave the cache's own Add / AddOrSetValue / TryAdd / TryGetValue /
+/// ContainsKey out: their effect on that field IS the memo write just proven.</summary>
+/// <param name="AFile">The unit's path.</param>
+/// <param name="AImplLine">1-based line of the implementation header (TSymbol.ImplStartLine).</param>
+/// <param name="ACacheRoots">Out: the lowercased bare roots (`fcache`) of every accepted cache insert; empty when
+/// the answer is False or the routine inserts into no cache.</param>
+/// <returns>As the two-argument overload.</returns>
+/// <remarks>Never raises.</remarks>
+function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer;
+  out ACacheRoots: TArray<string>): Boolean; overload;
 
 implementation
 
@@ -6913,15 +6935,110 @@ begin
   Result:= not P.IsNull;
 end;
 
-function RoutineWritesOnlyMemo(const ADefProc: TTSNode; const ASrc: TBytes): Boolean;
+{ ---- keyed cache memo shape (2.4 CQSTAIL24) ------------------------------------ }
+
+const
+  MEMO_SELF_DOT    = 'self.';
+  MEMO_TRYGETVALUE = 'trygetvalue';
+  MEMO_NOT         = 'not';
+
+{ Lowercased text with every blank removed: `Self.FCache` -> 'self.fcache'. }
+function MemoSqueezed(const AText: string): string;
+begin
+  Result:= LowerCase(AText).Replace(' ', '').Replace(#9, '').Replace(#10, '').Replace(#13, '');
+end;
+
+{ The root of `FCache` / `Self.FCache` (no deeper member), else ''. }
+function MemoBareRoot(const AText: string): string;
+begin
+  Result:= MemoSqueezed(AText);
+  if StartsStr(MEMO_SELF_DOT, Result) then Result:= Copy(Result, Length(MEMO_SELF_DOT) + 1, MaxInt);
+  if (Result = '') or (MemoTargetRoot(Result) <> Result) then Result:= '';
+end;
+
+{ The exprCall whose entity is ADot (`FCache.Add` in `FCache.Add(K, V)`), else a null node. }
+function MemoCallOf(const ADot: TTSNode): TTSNode;
+begin
+  Result:= ADot.Parent;
+  if Result.IsNull or (Result.NodeType <> 'exprCall') then Exit(Default(TTSNode));
+  var Ent: TTSNode:= Result.ChildByField('entity');
+  if Ent.IsNull or (Ent.StartByte <> ADot.StartByte) or (Ent.EndByte <> ADot.EndByte) then
+    Result:= Default(TTSNode);
+end;
+
+{ The squeezed text of argument AIndex (0-based) of ACall, '' when there is none. }
+function MemoArgText(const ACall: TTSNode; AIndex: Integer; const ASrc: TBytes): string;
+begin
+  Result:= '';
+  if ACall.IsNull then Exit;
+  var Args: TTSNode:= ACall.ChildByField('args');
+  if (not Args.IsNull) and (Args.NamedChildCount > AIndex) then
+    Result:= MemoSqueezed(SrcText(Args.NamedChild(AIndex), ASrc));
+end;
+
+{ Is the whole condition ACond a probe of ARoot for AKey -- `ARoot.TryGetValue(AKey, X)` or
+  `ARoot.ContainsKey(AKey)` -- or `not` that probe? 1 = True when the key is present, -1 = True when it is absent,
+  0 = any other condition (a combined one included). }
+function MemoProbePolarity(const ACond: TTSNode; const ARoot, AKey: string; const ASrc: TBytes): Integer;
+begin
+  Result:= 0;
+  if ACond.IsNull then Exit;
+  var S: string:= LowerCase(Trim(SrcText(ACond, ASrc)));
+  var Sign: Integer:= 1;
+  if StartsStr(MEMO_NOT, S) and (Length(S) > Length(MEMO_NOT)) and
+     CharInSet(S[Length(MEMO_NOT) + 1], [' ', '(', #9, #10, #13]) then
+  begin
+    Sign:= -1;
+    S:= Trim(Copy(S, Length(MEMO_NOT) + 1, MaxInt));
+  end;
+  S:= MemoSqueezed(S);
+  while StartsStr('(', S) and EndsStr(')', S) do S:= Copy(S, 2, Length(S) - 2);
+  if StartsStr(MEMO_SELF_DOT, S) then S:= Copy(S, Length(MEMO_SELF_DOT) + 1, MaxInt);
+  var Probe: string:= ARoot + '.containskey(' + AKey + ')';
+  if S = Probe then Exit(Sign);
+  Probe:= ARoot + '.' + MEMO_TRYGETVALUE + '(' + AKey + ',';
+  if not StartsStr(Probe, S) then Exit;
+  var Tail: string:= Copy(S, Length(Probe) + 1, MaxInt);
+  { the out argument is one plain name: `result)` }
+  if EndsStr(')', Tail) and (Tail.IndexOfAny(['(', ',']) < 0) and (Tail.IndexOf(')') = Length(Tail) - 1) and
+     (Length(Tail) > 1) then
+    Result:= Sign;
+end;
+
+function MemoWithin(const AInner, AOuter: TTSNode): Boolean;
+begin
+  Result:= (not AOuter.IsNull) and (AInner.StartByte >= AOuter.StartByte) and (AInner.EndByte <= AOuter.EndByte);
+end;
+
+{ The nearest if / if-else above N, below ABody, whose condition names ARoot, else a null node. }
+function MemoGuardIfOf(const N, ABody: TTSNode; const ARoot: string; const ASrc: TBytes): TTSNode;
+begin
+  Result:= N.Parent;
+  while (not Result.IsNull) and not ((Result.StartByte = ABody.StartByte) and (Result.EndByte = ABody.EndByte)) do
+  begin
+    if MatchStr(Result.NodeType, ['if', 'ifElse']) and NamesMemoRoot(Result.ChildByField('condition'), ASrc, ARoot)
+    then Exit;
+    Result:= Result.Parent;
+  end;
+  Result:= Default(TTSNode);
+end;
+{ 2.4 CQSTAIL24: the routine body behind RoutineWritesOnlyMemo; ACacheRoots (may be nil) receives the bare roots of
+  the accepted cache inserts. }
+function MemoShape(const ADefProc: TTSNode; const ASrc: TBytes; ACacheRoots: TList<string>): Boolean;
 const
   CWriterBuiltins: array[0..10] of string = ('Inc', 'Dec', 'Include', 'Exclude', 'FillChar', 'Move', 'SetLength',
     'FreeAndNil', 'Delete', 'Insert', 'Str');
   CSqlWrite = '\b(INSERT|UPDATE|DELETE|MERGE|REPLACE|UPSERT|CREATE|DROP|ALTER|EXECUTE|TRUNCATE|GRANT)\b';
+  CCacheInserts: array[0..2] of string = ('add', 'addorsetvalue', 'tryadd');
+  { members that change a container in place other than by a memo insert: on a non-local they are no memo }
+  CContainerMutators: array[0..22] of string = ('clear', 'remove', 'delete', 'extract', 'extractpair', 'trimexcess',
+    'insert', 'exchange', 'move', 'sort', 'reverse', 'pack', 'free', 'disposeof', 'push', 'pop', 'enqueue',
+    'dequeue', 'addrange', 'insertrange', 'deleterange', 'assign', 'setcapacity');
 var
   Locals : TDictionary<string, Boolean>;
   Guards : TList<TTSNode>;
   Writes : TList<TTSNode>;
+  Inserts: TList<TTSNode>;
   Bad    : Boolean;
   Body   : TTSNode;
   OwnName: string;
@@ -6929,6 +7046,34 @@ var
   function IsNonLocal(const ARoot: string): Boolean;
   begin
     Result:= (ARoot <> '') and (ARoot <> 'result') and (ARoot <> OwnName) and not Locals.ContainsKey(ARoot);
+  end;
+
+  { Does a probe of ARoot for AKey keep ADot on the key-absent side? An earlier top-of-body exit guard whose
+    condition is the probe, or an enclosing if / if-else whose condition is the (negated) probe with ADot in the
+    branch that runs when the key is absent. }
+  function KeyAbsentAt(const ADot: TTSNode; const ARoot, AKey: string): Boolean;
+  begin
+    for var G: TTSNode in Guards do
+      if (G.EndByte <= ADot.StartByte) and (MemoProbePolarity(G.ChildByField('condition'), ARoot, AKey, ASrc) = 1) then
+        Exit(True);
+    var P: TTSNode:= ADot.Parent;
+    while (not P.IsNull) and not ((P.StartByte = Body.StartByte) and (P.EndByte = Body.EndByte)) do
+    begin
+      if MatchStr(P.NodeType, ['if', 'ifElse']) then
+      begin
+        var Cond: TTSNode:= P.ChildByField('condition');
+        var Pol : Integer:= MemoProbePolarity(Cond, ARoot, AKey, ASrc);
+        if (Pol <> 0) and not MemoWithin(ADot, Cond) then  // dl:ok used-as-enum@7f0d -- REVIEWED 2026-12-22 CQSTAIL24: Pol is the sign MemoProbePolarity returns (-1 / 0 / 1: absent / no probe / present), read as a sign
+        begin
+          var InThen: Boolean:= MemoWithin(ADot, P.ChildByField('then'));
+          { if-else exposes no 'else' field: outside the condition and the then branch is the else branch }
+          if (InThen and (Pol = -1)) or ((not InThen) and (Pol = 1)) then Exit(True);
+          Exit(False);
+        end;
+      end;
+      P:= P.Parent;
+    end;
+    Result:= False;
   end;
 
   procedure Walk(const N: TTSNode);
@@ -6939,6 +7084,21 @@ var
     else if N.NodeType = 'if' then
     begin
       if IsTopExitGuard(N, Body, ASrc) then Guards.Add(N);
+    end
+    else if N.NodeType = 'exprDot' then
+    begin
+      { 2.4 CQSTAIL24: a cache insert / probe on a non-local; any other member call is the callee's business }
+      var Meth: string:= LowerCase(Trim(SrcText(N.ChildByField('rhs'), ASrc)));
+      var Lhs : string:= SrcText(N.ChildByField('lhs'), ASrc);
+      var Root: string:= MemoTargetRoot(Lhs);
+      if IsNonLocal(Root) and MatchStr(Meth, CContainerMutators) then Bad:= True
+      else if IsNonLocal(Root) and MatchStr(Meth, CCacheInserts) then
+      begin
+        if MemoCallOf(N).IsNull or (MemoBareRoot(Lhs) <> Root) then Bad:= True
+        else Inserts.Add(N);
+      end
+      else if IsNonLocal(Root) and (Meth = MEMO_TRYGETVALUE) and IsNonLocal(MemoTargetRoot(MemoArgText(MemoCallOf(N), 1, ASrc))) then
+        Bad:= True;
     end
     else if N.NodeType = 'assignment' then
     begin
@@ -6974,6 +7134,26 @@ var
     Result:= False;
   end;
 
+  { 2.4 CQSTAIL24: a build-once fill -- ADot inserts into a container the routine creates (`ARoot:= T.Create`)
+    earlier under the same guard that names ARoot (`if ARoot = nil then begin ARoot:= ..Create; ARoot.Add(..)`, or
+    a top-of-body `if ARoot <> nil then Exit;`). }
+  function BuiltOnce(const ADot: TTSNode; const ARoot: string): Boolean;
+  begin
+    if not Guarded(ADot, ARoot) then Exit(False);
+    var GD: TTSNode:= MemoGuardIfOf(ADot, Body, ARoot, ASrc);
+    for var W: TTSNode in Writes do
+    begin
+      if (MemoTargetRoot(SrcText(W.ChildByField('lhs'), ASrc)) <> ARoot) or (W.EndByte > ADot.StartByte) or
+         (not LowerCase(SrcText(W.ChildByField('rhs'), ASrc)).Contains('.create')) or not Guarded(W, ARoot) then
+        Continue;
+      var GW: TTSNode:= MemoGuardIfOf(W, Body, ARoot, ASrc);
+      if GW.IsNull and GD.IsNull then Exit(True);
+      if (not GW.IsNull) and (not GD.IsNull) and (GW.StartByte = GD.StartByte) and (GW.EndByte = GD.EndByte) then
+        Exit(True);
+    end;
+    Result:= False;
+  end;
+
   { Does the answer -- a Result / own-name assignment or an Exit(..) value -- read ARoot? }
   function AnswerReads(const N: TTSNode; const ARoot: string): Boolean;
   begin
@@ -6985,7 +7165,14 @@ var
     end
     else if (N.NodeType = 'exprCall') and SameText(Trim(SrcText(N.ChildByField('entity'), ASrc)), 'Exit') and
       NamesMemoRoot(N.ChildByField('args'), ASrc, ARoot) then
-      Exit(True);
+      Exit(True)
+    else if (N.NodeType = 'exprDot') and (MemoBareRoot(SrcText(N.ChildByField('lhs'), ASrc)) = ARoot) and
+      SameText(Trim(SrcText(N.ChildByField('rhs'), ASrc)), MEMO_TRYGETVALUE) then
+    begin
+      { 2.4 CQSTAIL24: `ARoot.TryGetValue(K, Result)` answers from the cache }
+      var OutArg: string:= MemoArgText(MemoCallOf(N), 1, ASrc);
+      if (OutArg = 'result') or (OutArg = OwnName) then Exit(True);
+    end;
     for var I:= 0 to N.NamedChildCount - 1 do
       if AnswerReads(N.NamedChild(I), ARoot) then Exit(True);
     Result:= False;
@@ -6999,49 +7186,88 @@ begin
   var NameN: TTSNode:= ADefProc.ChildByField('header').ChildByField('name');
   OwnName:= LowerCase(Trim(SrcText(NameN, ASrc)));
   if OwnName.Contains('.') then OwnName:= Copy(OwnName, OwnName.LastIndexOf('.') + 2, MaxInt);
-  Locals:= TDictionary<string, Boolean>.Create;
-  Guards:= TList<TTSNode>.Create;
-  Writes:= TList<TTSNode>.Create;
+  Locals := TDictionary<string, Boolean>.Create;
+  Guards := TList<TTSNode>.Create;
+  Writes := TList<TTSNode>.Create;
+  Inserts:= TList<TTSNode>.Create;
   try
     CollectRoutineLocals(ADefProc, ASrc, Locals);
     Bad:= False;
     Walk(Body);
     if Bad then Exit;
-    var AnswerSeen: Boolean:= Writes.Count = 0;
+    var AnswerSeen: Boolean:= (Writes.Count = 0) and (Inserts.Count = 0);
     for var W in Writes do
     begin
       var Root: string:= MemoTargetRoot(SrcText(W.ChildByField('lhs'), ASrc));
       if NamesMemoRoot(W.ChildByField('rhs'), ASrc, Root) or not Guarded(W, Root) then Exit;
       AnswerSeen:= AnswerSeen or AnswerReads(Body, Root);
     end;
-    Result:= AnswerSeen;
+    { 2.4 CQSTAIL24: a keyed cache insert -- same-key probe on the key-absent side, arguments not reading the cache }
+    var Roots: TList<string>:= TList<string>.Create;
+    try
+      for var D: TTSNode in Inserts do
+      begin
+        var Root: string:= MemoTargetRoot(SrcText(D.ChildByField('lhs'), ASrc));
+        var Call: TTSNode:= MemoCallOf(D);
+        var Key : string:= MemoArgText(Call, 0, ASrc);
+        if (Key = '') or NamesMemoRoot(Call.ChildByField('args'), ASrc, Root) or
+           not (KeyAbsentAt(D, Root, Key) or BuiltOnce(D, Root)) then
+          Exit;
+        AnswerSeen:= AnswerSeen or AnswerReads(Body, Root);
+        if not Roots.Contains(Root) then Roots.Add(Root);
+      end;
+      Result:= AnswerSeen;
+      if Result and Assigned(ACacheRoots) then ACacheRoots.AddRange(Roots);
+    finally
+      Roots.Free;
+    end;
   finally
+    Inserts.Free;
     Writes.Free;
     Guards.Free;
     Locals.Free;
   end;
 end;
 
-function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer): Boolean;
+function RoutineWritesOnlyMemo(const ADefProc: TTSNode; const ASrc: TBytes): Boolean;
+begin
+  Result:= MemoShape(ADefProc, ASrc, nil);
+end;
 
-  function FindAt(const N: TTSNode; ARow: Integer): TTSNode;
+{ The defProc that starts on 0-based row ARow under N, else a null node. }
+function MemoDefProcAt(const N: TTSNode; ARow: Integer): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  if N.IsNull or (Integer(N.StartPoint.Row) > ARow) or (Integer(N.EndPoint.Row) < ARow) then Exit;
+  if (N.NodeType = 'defProc') and (Integer(N.StartPoint.Row) = ARow) then Exit(N);
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do
   begin
-    Result:= Default(TTSNode);
-    if N.IsNull or (Integer(N.StartPoint.Row) > ARow) or (Integer(N.EndPoint.Row) < ARow) then Exit;
-    if (N.NodeType = 'defProc') and (Integer(N.StartPoint.Row) = ARow) then Exit(N);
-    for var I:= 0 to N.NamedChildCount - 1 do
-    begin
-      Result:= FindAt(N.NamedChild(I), ARow);
-      if not Result.IsNull then Exit;
-    end;
+    Result:= MemoDefProcAt(N.NamedChild(I), ARow);
+    if not Result.IsNull then Exit;
   end;
+end;
 
+function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer;
+  out ACacheRoots: TArray<string>): Boolean;
 begin
   Result:= False;
+  ACacheRoots:= nil;
   if AImplLine <= 0 then Exit;
   var PF: TParsedFile:= TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
-  Result:= RoutineWritesOnlyMemo(FindAt(PF.Tree.RootNode, AImplLine - 1), PF.Src);
+  var Roots: TList<string>:= TList<string>.Create;
+  try
+    Result:= MemoShape(MemoDefProcAt(PF.Tree.RootNode, AImplLine - 1), PF.Src, Roots);
+    ACacheRoots:= Roots.ToArray;
+  finally
+    Roots.Free;
+  end;
+end;
+
+function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer): Boolean;
+begin
+  var Roots: TArray<string>;
+  Result:= RoutineAtWritesOnlyMemo(AFile, AImplLine, Roots);
 end;
 
 { A Boolean function named as a command verb (`Save`, `TryLock`, `StartClient`): it does something and reports

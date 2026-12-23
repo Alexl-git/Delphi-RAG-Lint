@@ -751,6 +751,7 @@ uses
   DRagLint.Doc.Drift in '..\doc\DRagLint.Doc.Drift.pas',
   DRagLint.Index.CallResolver in '..\index\DRagLint.Index.CallResolver.pas',
   DRagLint.Index.LibraryOracle in '..\index\DRagLint.Index.LibraryOracle.pas',
+  DRagLint.Index.LibraryOracle.Lookup in '..\index\DRagLint.Index.LibraryOracle.Lookup.pas',
   DRagLint.Index.DispatchResolver in '..\index\DRagLint.Index.DispatchResolver.pas',
   DRagLint.Index.DataFlowFacts in '..\index\DRagLint.Index.DataFlowFacts.pas',
   DRagLint.Index.CommentFacts in '..\index\DRagLint.Index.CommentFacts.pas',

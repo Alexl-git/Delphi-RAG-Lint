@@ -372,6 +372,9 @@ const
   // A config selector: '$(Config)'=='Name' or '$(Cfg_N)'!=''.
   SELECTOR_PATTERN = '''\$\(Config\)''\s*==\s*''([^'']+)''\s+or\s+''\$\(([A-Za-z0-9_]+)\)''\s*!=\s*''''';
   CFGPARENT_PATTERN = '<CfgParent>\s*([A-Za-z0-9_]+)\s*</CfgParent>';
+  // PPUNSET24: an extra clause of a group Condition on a build property of its own:
+  // and '$(NAME)'=='value' (group 1 = NAME, 2 = == or !=, 3 = value).
+  EXTRA_CLAUSE_PATTERN = '\sand\s+''\$\(([A-Za-z0-9_]+)\)''\s*(==|!=)\s*''([^'']*)''';
   // <Platform value="Win64">True</Platform> in the BorlandProject section.
   PLATFORM_ENABLED_PATTERN = '<Platform\s+value="([^"]+)"\s*>\s*True\s*</Platform>';
 
@@ -505,6 +508,36 @@ begin
   Result := if MatchText(APlatform, ['Win32', 'Win64x', 'Linux64', 'OSX64', 'OSXARM64', 'Android', 'Android64', 'iOSDevice64', 'iOSSimARM64']) then APlatform else 'Win64';
 end;
 
+// PPUNSET24: a group Condition may carry a clause on a build property of its
+// own ("'$(Base)'!='' and '$(DL_EUREKALOG)'=='1'"). MSBuild reads an unset
+// property as '' -- the build default -- so such a group applies only when the
+// clause holds against the value the .dproj itself sets (<NAME>v</NAME>), else ''.
+// Clauses on the selector properties (Base*, Cfg_*, Config, Platform) are the
+// profile's own business and never veto a group; a condition with 'or' is left alone.
+function ExtraClausesHold(const AContent, AAttributes: string): Boolean;
+var
+  C   : TMatch;
+  V   : TMatch;
+  Name: string;
+  Have: string;
+begin
+  Result := True;
+  if ContainsText(AAttributes, ' or ') then Exit;
+  C := TRegEx.Match(AAttributes, EXTRA_CLAUSE_PATTERN, [roIgnoreCase]);
+  while C.Success do
+  begin
+    Name := C.Groups[1].Value;
+    if not (StartsText('Base', Name) or StartsText('Cfg_', Name)
+      or SameText(Name, 'Config') or SameText(Name, 'Platform')) then
+    begin
+      V := TRegEx.Match(AContent, '<' + Name + '>([^<]*)</' + Name + '>', [roIgnoreCase]);
+      Have := if V.Success then Trim(V.Groups[1].Value) else '';
+      if SameText(Have, C.Groups[3].Value) <> (C.Groups[2].Value = '==') then Exit(False);
+    end;
+    C := C.NextMatch;
+  end;
+end;
+
 // Find the DCC_Define of the first PropertyGroup whose Condition contains
 // AConditionNeedle (e.g. '$(Base)' or '$(Cfg_1_Win64)') and that HAS a
 // DCC_Define. True when one was found -- an empty <DCC_Define></DCC_Define>
@@ -523,7 +556,8 @@ begin
   M := TRegEx.Match(AContent, GROUP_PATTERN, [roIgnoreCase, roSingleLine]);
   while M.Success do
   begin
-    if ContainsText(M.Groups[1].Value, AConditionNeedle) then
+    if ContainsText(M.Groups[1].Value, AConditionNeedle)
+      and ExtraClausesHold(AContent, M.Groups[1].Value) then
     begin
       DM := TRegEx.Match(M.Groups[2].Value, '<' + AProperty + '>(.*?)</' + AProperty + '>',
         [roIgnoreCase, roSingleLine]);

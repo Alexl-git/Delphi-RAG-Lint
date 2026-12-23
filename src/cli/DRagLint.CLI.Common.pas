@@ -1314,6 +1314,18 @@ function ConfigDbRedirectsWrite(const AVerb: string; const AArgs: TArgs; const A
 /// An explicit --db never reaches this check (it clears the config flag). Touches: stderr.</remarks>
 function StrayEngineConfigWriteRefused(const AVerb, AKey, AConfigFile: string): Boolean;
 
+/// <summary>2.4 ISOWRITE: refuses a WRITE by an isolated engine copy into a database that a machine
+/// manifest (TManifestIO.MachineManifestPaths: %APPDATA% or the IDE plugin's engine, never the copy's
+/// own drag-lint.json) names as a project or library DB -- whether the path came from --db or not.</summary>
+/// <param name="AVerb">Verb named in the message (purge-locals, fb-snapshot, refresh-findings, reconcile-project, index, index --all, compile-check, uses-recover).</param>
+/// <param name="ADbPath">The database the verb is about to write.</param>
+/// <returns>True = refused (message on stderr; the caller exits 2 and writes nothing). False for a
+/// deployed, installed or stray (not isolated) engine, and for a DB no machine manifest names
+/// (a lane's own scratch copies stay writable).</returns>
+/// <remarks>Incident class: lane engine copies wrote real project DBs (2026-09-29, 2026-12-05).
+/// Reads stay allowed. Touches: stderr, file system, environment, registry (read).</remarks>
+function ForeignDbWriteRefused(const AVerb, ADbPath: string): Boolean;
+
 /// <summary>2.3 ISOGUARD2: is this running engine a stray copy -- neither the deployed build
 /// (third_party\dll-win32|dll-win64), an installed engine (EngineIsInstalled) nor isolated?</summary>
 /// <returns>True for a stray copy (C:\TEMP, a lane folder, %LOCALAPPDATA%\Temp).</returns>
@@ -2462,6 +2474,29 @@ begin
     'Nothing was written; exit 2.', [AVerb, AKey, AConfigFile, EngineDir]));
 end;
 
+{ 2.4 ISOWRITE25: the silent twin of ForeignDbWriteRefused, installed as GWriteOpenGuard (initialization below): True only for
+  an isolated engine copy and a DB a machine manifest names; no message. The store then opens read-only (query_only), so a
+  library opened for reading cannot be converted to WAL or checkpointed. Unit-private. }
+function ForeignDbWriteOpenBlocked(const ADbPath: string): Boolean;
+begin
+  var EngineDir: string:= ExtractFilePath(ParamStr(0));
+  var ManifestFile, Section: string;
+  if not TManifestIO.IsIsolated(EngineDir) then Exit(False);
+  Result:= TManifestIO.ForeignDbOwner(EngineDir, ADbPath, ManifestFile, Section);
+end;
+
+function ForeignDbWriteRefused(const AVerb, ADbPath: string): Boolean;
+begin
+  var EngineDir: string:= ExtractFilePath(ParamStr(0));
+  var ManifestFile, Section: string;
+  if not TManifestIO.IsIsolated(EngineDir) then Exit(False);
+  Result:= TManifestIO.ForeignDbOwner(EngineDir, ADbPath, ManifestFile, Section);
+  if not Result then Exit;
+  Writeln(ErrOutput, Format('ERROR: %s: refusing to write %s -- the machine manifest %s names it as the database of ' +
+    'section "%s", and this engine (%s) is an isolated copy. Write a copy under this engine''s own paths instead. ' +
+    'Nothing was written; exit 2.', [AVerb, ADbPath, ManifestFile, Section, EngineDir]));
+end;
+
 function ConfigDbRedirectsWrite(const AVerb: string; const AArgs: TArgs; const ATarget: string): Boolean;
 begin
   Result:= False;
@@ -2518,5 +2553,8 @@ var
 begin
   SplitConsumerDbs(AArgs, ADbs, Result, LibDb);
 end;
+
+initialization
+  GWriteOpenGuard:= ForeignDbWriteOpenBlocked; { 2.4 ISOWRITE25: isolated copy vs a machine-manifest DB, for every store a verb opens }
 
 end.
