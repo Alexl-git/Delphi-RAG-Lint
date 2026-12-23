@@ -593,6 +593,9 @@ inserts and updates, unchecked deletes, `--apply` / `--select`. No row data move
   `hh:mm:ss` -> `hh:nn:ss`, `yyyy-mm-dd hh:mm:ss`), a width, a default, an edit mask, a comment. An update never
   writes these hand-kept columns.
 * **Exit codes.** 0 done (a dry run included), 1 failure, 2 refused (`repo import-fields: REFUSED <code> <kind> <table>: <message>`), 3 unknown flag.
+
+* **Not built yet (2.5).** (a) A per-column override of the text bucket (`VARCHAR(n)` vs `BLOB SUB_TYPE TEXT`): the shape (a `--text-size <TABLE>.<FIELD>=<n|text>` flag or a `--type-file`, and whether it survives a refresh) is an open owner / ORM question. (b) Reporting an existing non-conforming generator and offering rename / reuse: import-fields moves no rows, so the check belongs to the migration / `repo regen-build` step. (c) Excel `display_format` / `width` keys come with the XLSXMETA25 row. (d) The `data modules` listing does not print the protocol `rev` of each module yet.
+
 ## Reading a form
 
 `repo read-dfm` (1.54) reads the persistent fields, lookup wiring, calc and event code and the grid column order of a DFM: see [Read a form into the field repository](repo-read-dfm).
