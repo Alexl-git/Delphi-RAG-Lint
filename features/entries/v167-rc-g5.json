@@ -12,248 +12,17 @@
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <db> --rule taint-format-string",
-      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]",
-      "flags": [
-        {
-          "name": "--profile",
-          "arg": "<name>"
-        },
-        {
-          "name": "--target-compiler",
-          "arg": "<ver|auto>"
-        },
-        {
-          "name": "--db",
-          "arg": "<file.sqlite>"
-        },
-        {
-          "name": "--project",
-          "arg": "<.dproj>"
-        },
-        {
-          "name": "--build-config",
-          "arg": "<name>"
-        },
-        {
-          "name": "--rule",
-          "arg": "<id>"
-        },
-        {
-          "name": "--disable"
-        },
-        {
-          "name": "--output",
-          "arg": "<report.txt>"
-        },
-        {
-          "name": "--json"
-        },
-        {
-          "name": "--labels"
-        },
-        {
-          "name": "--quiet",
-          "summary": "suppress per-file progress lines written to stderr"
-        },
-        {
-          "name": "--lint-third-party"
-        },
-        {
-          "name": "--no-preprocess"
-        },
-        {
-          "name": "--shared-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--library-db"
-        },
-        {
-          "name": "--no-budget"
-        },
-        {
-          "name": "--changed-since",
-          "arg": "<rev>"
-        },
-        {
-          "name": "--counterpart-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--fix"
-        },
-        {
-          "name": "--fix-naming"
-        },
-        {
-          "name": "--apply"
-        }
-      ]
+      "example": "drag-lint lint-all --db <db> --rule taint-format-string"
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <db> --rule taint-open-redirect",
-      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]",
-      "flags": [
-        {
-          "name": "--profile",
-          "arg": "<name>"
-        },
-        {
-          "name": "--target-compiler",
-          "arg": "<ver|auto>"
-        },
-        {
-          "name": "--db",
-          "arg": "<file.sqlite>"
-        },
-        {
-          "name": "--project",
-          "arg": "<.dproj>"
-        },
-        {
-          "name": "--build-config",
-          "arg": "<name>"
-        },
-        {
-          "name": "--rule",
-          "arg": "<id>"
-        },
-        {
-          "name": "--disable"
-        },
-        {
-          "name": "--output",
-          "arg": "<report.txt>"
-        },
-        {
-          "name": "--json"
-        },
-        {
-          "name": "--labels"
-        },
-        {
-          "name": "--quiet",
-          "summary": "suppress per-file progress lines written to stderr"
-        },
-        {
-          "name": "--lint-third-party"
-        },
-        {
-          "name": "--no-preprocess"
-        },
-        {
-          "name": "--shared-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--library-db"
-        },
-        {
-          "name": "--no-budget"
-        },
-        {
-          "name": "--changed-since",
-          "arg": "<rev>"
-        },
-        {
-          "name": "--counterpart-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--fix"
-        },
-        {
-          "name": "--fix-naming"
-        },
-        {
-          "name": "--apply"
-        }
-      ]
+      "example": "drag-lint lint-all --db <db> --rule taint-open-redirect"
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <db> --rule taint-regex-injection",
-      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]",
-      "flags": [
-        {
-          "name": "--profile",
-          "arg": "<name>"
-        },
-        {
-          "name": "--target-compiler",
-          "arg": "<ver|auto>"
-        },
-        {
-          "name": "--db",
-          "arg": "<file.sqlite>"
-        },
-        {
-          "name": "--project",
-          "arg": "<.dproj>"
-        },
-        {
-          "name": "--build-config",
-          "arg": "<name>"
-        },
-        {
-          "name": "--rule",
-          "arg": "<id>"
-        },
-        {
-          "name": "--disable"
-        },
-        {
-          "name": "--output",
-          "arg": "<report.txt>"
-        },
-        {
-          "name": "--json"
-        },
-        {
-          "name": "--labels"
-        },
-        {
-          "name": "--quiet",
-          "summary": "suppress per-file progress lines written to stderr"
-        },
-        {
-          "name": "--lint-third-party"
-        },
-        {
-          "name": "--no-preprocess"
-        },
-        {
-          "name": "--shared-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--library-db"
-        },
-        {
-          "name": "--no-budget"
-        },
-        {
-          "name": "--changed-since",
-          "arg": "<rev>"
-        },
-        {
-          "name": "--counterpart-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--fix"
-        },
-        {
-          "name": "--fix-naming"
-        },
-        {
-          "name": "--apply"
-        }
-      ]
+      "example": "drag-lint lint-all --db <db> --rule taint-regex-injection"
     }
   ],
   "audience": "both",
@@ -273,9 +42,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "b08bb199525d74b57844540f478bf6f8d387dcbfe37c1737418d770cc2bed5fa"
+    "build": "2.3.0",
+    "surfaceHash": "d8e453930e011cb0428c3c69abc5dedd05044cef7fade48e03f5268536ed909f"
   }
 }

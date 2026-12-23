@@ -75,13 +75,7 @@
       "type": "cli",
       "verb": "lint-all",
       "example": "drag-lint lint-all --db <db> --counterpart-db <other side's db> --rule sent-not-handled",
-      "usage": "drag-lint lint-all --db <db> --counterpart-db <db> (the other side's project index, opened read-only; sent-not-handled reports the commands this project sends and the counterpart never handles; without it the rule is silent; unused-public-symbol counts its references too, so the test project's index keeps test-only routines quiet)",
-      "flags": [
-        {
-          "name": "--counterpart-db",
-          "arg": "<db>"
-        }
-      ]
+      "usage": "drag-lint lint-all --db <db> --counterpart-db <db> (the other side's project index, opened read-only; sent-not-handled reports the commands this project sends and the counterpart never handles; without it the rule is silent; unused-public-symbol counts its references too, so the test project's index keeps test-only routines quiet)"
     }
   ],
   "audience": "both",
@@ -101,9 +95,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "d652c74f1157d9fdbf24bc9633d185663f991f4f82710e2782e4ef0e199a0e35"
+    "build": "2.3.0",
+    "surfaceHash": "a8ce004a132be2e0ac49814da922c805e016d09a0a1b483f06b578458c9da5e4"
   }
 }

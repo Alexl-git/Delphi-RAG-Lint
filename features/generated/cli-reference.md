@@ -1709,14 +1709,15 @@ Described in:
 Project-wide lint rule (error): a form, frame or data module whose ancestor class is declared in no project unit and not in the platform library.
 
 ```text
-drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]
+drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--db` | `<db>` |  |  |
+| `--fix-rule` | `<id>` |  |  |
 | `--profile` | `<name>` |  |  |
 | `--target-compiler` | `<ver\|auto>` |  |  |
-| `--db` | `<file.sqlite>` |  |  |
 | `--project` | `<.dproj>` |  |  |
 | `--build-config` | `<name>` |  |  |
 | `--rule` | `<id>` |  |  |
@@ -1732,11 +1733,10 @@ drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file
 | `--no-budget` |  |  |  |
 | `--changed-since` | `<rev>` |  |  |
 | `--counterpart-db` | `<db>` |  |  |
+| `--dl-only` |  |  |  |
 | `--fix` |  |  |  |
 | `--fix-naming` |  |  |  |
 | `--apply` |  |  |  |
-| `--fix-rule` | `<id>` |  |  |
-| `--dl-only` |  |  |  |
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
 | `--repo` | `<file.dlrepo>` |  |  |
 

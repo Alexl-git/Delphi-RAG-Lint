@@ -16,10 +16,6 @@
       "usage": "drag-lint lint-all --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>] (schema-precision-loss: OFF, warning, a field read that loses digits of its column; --repo: the field repository of the schema rules for this run, wins over the project's fieldRepository; an older repository is named once on stderr)",
       "flags": [
         {
-          "name": "--rule",
-          "arg": "<id>"
-        },
-        {
           "name": "--repo",
           "arg": "<file.dlrepo>"
         }
@@ -44,9 +40,9 @@
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "ac94882d9648e0fd20c986d92a73e5e8490e9fabf3aa6436b40926e0b007dce6"
+    "build": "2.3.0",
+    "surfaceHash": "5cb12257b5aa9dcc229e60c378b9f545bc90b4524a816b4b8de44f24d0fc154b"
   }
 }

@@ -59,6 +59,24 @@ procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; pShown: TDictionary
 function SeedHelpBlocks(const pRepo: string; pHelp: TLiveHelp; pDryRun: Boolean; pLog: TProc<string>): Integer;
 function ImportHelp(const pRepo: string; pHelp: TLiveHelp; pDryRun: Boolean; pLog: TProc<string>): TImportTotals;
 
+type
+  /// <summary>What one dedupe-shared-verb run did to the registry.</summary>
+  TDedupeTotals = record
+    Entries: Integer;
+    Usage: Integer;
+    Flags: Integer;
+  end;
+
+/// <summary>Removes from every entry OTHER than the verb's own entry the cli usage line and the flags that are byte-identical to the owner's.</summary>
+/// <param name="pRepo">Repo root holding features\entries and features\schema.</param>
+/// <param name="pVerb">Shared verb whose owner entry has id = pVerb and a cli surface with verb = pVerb (no sub).</param>
+/// <param name="pDryRun">True: count and log, write nothing.</param>
+/// <param name="pLog">Optional; receives one line per changed entry.</param>
+/// <returns>Entries changed, usage lines removed, flags removed.</returns>
+/// <exception cref="EFeatureJson">The owner entry is missing or has no cli surface for the verb, or an entry is unreadable.</exception>
+/// <remarks>A surface's own example, a usage that differs from the owner's and a flag that differs from every owner flag (name, arg, summary, any other member) all stay. An emptied flags array is removed. A second run changes nothing; import-help does not re-add the usage because the owner entry shows it (SharedVerbAlreadyShown).</remarks>
+function DedupeSharedVerb(const pRepo, pVerb: string; pDryRun: Boolean; pLog: TProc<string>): TDedupeTotals;
+
 implementation
 
 uses
@@ -697,6 +715,120 @@ begin
 
   finally
     lShown.Free;
+  end;
+end;
+
+{ The cli surface of pEntry whose verb is pVerb and which has no sub; nil when none. }
+function FindVerbSurface(pEntry: TJSONObject; const pVerb: string): TJSONObject;
+var
+  lV: TJSONValue;
+  lI: Integer;
+begin
+  Result := nil;
+  lV := pEntry.GetValue('surfaces');
+  if not (lV is TJSONArray) then
+    Exit;
+  for lI := 0 to TJSONArray(lV).Count - 1 do
+    if (TJSONArray(lV).Items[lI] is TJSONObject)
+      and (TJSONObject(TJSONArray(lV).Items[lI]).GetValue<string>('type', '') = 'cli')
+      and (TJSONObject(TJSONArray(lV).Items[lI]).GetValue<string>('verb', '') = pVerb)
+      and (TJSONObject(TJSONArray(lV).Items[lI]).GetValue<string>('sub', '') = '') then
+      Exit(TJSONObject(TJSONArray(lV).Items[lI]));
+end;
+
+{ Strips from pSurf the usage and flags identical to pOwner's; counts what went. }
+procedure StripSharedFromSurface(pSurf, pOwner: TJSONObject; pOwnerFlags: TStringList; var pUsage, pFlags: Integer);
+var
+  lFlags: TJSONArray;
+  lI: Integer;
+  lPair: TJSONPair;
+begin
+  lPair := pSurf.Get('usage');
+  if (lPair <> nil) and (lPair.JsonValue.Value = pOwner.GetValue<string>('usage', #1)) then
+  begin
+    lPair := pSurf.RemovePair('usage');
+    lPair.Free;
+    Inc(pUsage);
+  end;
+  if not (pSurf.GetValue('flags') is TJSONArray) then
+    Exit;
+  lFlags := TJSONArray(pSurf.GetValue('flags'));
+  for lI := lFlags.Count - 1 downto 0 do
+    if pOwnerFlags.IndexOf(lFlags.Items[lI].ToJSON) >= 0 then
+    begin
+      lFlags.Remove(lI).Free;
+      Inc(pFlags);
+    end;
+  if lFlags.Count = 0 then
+    pSurf.RemovePair('flags').Free;
+end;
+
+function DedupeSharedVerb(const pRepo, pVerb: string; pDryRun: Boolean; pLog: TProc<string>): TDedupeTotals;
+var
+  lFiles: TStringDynArray;
+  lFile, lOwnerFile: string;
+  lOrder: TArray<string>;
+  lOwnerVal, lVal: TJSONValue;
+  lOwnerSurf, lSurf: TJSONObject;
+  lOwnerFlags: TStringList;
+  lSurfs: TJSONArray;
+  lI, lU, lF: Integer;
+  lV: TJSONValue;
+begin
+  Result := Default(TDedupeTotals);
+  lOrder := EntryKeyOrder(TPath.Combine(pRepo, 'features\schema\entry.schema.json'));
+  lOwnerFile := TPath.Combine(TPath.Combine(pRepo, 'features\entries'), pVerb + '.json');
+  lOwnerVal := ReadJsonFile(lOwnerFile);
+  lOwnerFlags := TStringList.Create;
+  try
+    lOwnerSurf := nil;
+    if lOwnerVal is TJSONObject then
+      lOwnerSurf := FindVerbSurface(TJSONObject(lOwnerVal), pVerb);
+    if lOwnerSurf = nil then
+      raise EFeatureJson.CreateFmt('%s: no cli surface for verb %s', [lOwnerFile, pVerb]);
+    lV := lOwnerSurf.GetValue('flags');
+    if lV is TJSONArray then
+      for lI := 0 to TJSONArray(lV).Count - 1 do
+        lOwnerFlags.Add(TJSONArray(lV).Items[lI].ToJSON);
+    lFiles := TDirectory.GetFiles(TPath.Combine(pRepo, 'features\entries'), '*.json');
+    TArray.Sort<string>(lFiles);
+    for lFile in lFiles do
+    begin
+      if SameText(lFile, lOwnerFile) then
+        Continue;
+      lVal := ReadJsonFile(lFile);
+      try
+        if not (lVal is TJSONObject) or not (TJSONObject(lVal).GetValue('surfaces') is TJSONArray) then
+          Continue;
+        lSurfs := TJSONArray(TJSONObject(lVal).GetValue('surfaces'));
+        lU := 0;
+        lF := 0;
+        for lI := 0 to lSurfs.Count - 1 do
+        begin
+          if not (lSurfs.Items[lI] is TJSONObject) then
+            Continue;
+          lSurf := TJSONObject(lSurfs.Items[lI]);
+          if (lSurf.GetValue<string>('type', '') = 'cli') and (lSurf.GetValue<string>('verb', '') = pVerb)
+            and (lSurf.GetValue<string>('sub', '') = '') then
+            StripSharedFromSurface(lSurf, lOwnerSurf, lOwnerFlags, lU, lF);
+        end;
+        if (lU = 0) and (lF = 0) then
+          Continue;
+        Inc(Result.Entries);
+        Inc(Result.Usage, lU);
+        Inc(Result.Flags, lF);
+        if Assigned(pLog) then
+          pLog(Format('%s: -usage(%d) -flags(%d)', [TJSONObject(lVal).GetValue<string>('id', TPath.GetFileNameWithoutExtension(lFile)),
+            lU, lF]));
+        if not pDryRun then
+          TFile.WriteAllText(lFile, CanonicalJson(lVal, lOrder), TEncoding.ASCII);
+      finally
+        lVal.Free;
+      end;
+    end;
+  finally
+    lOwnerFlags.Free;
+    lOwnerVal.Free;
   end;
 end;
 

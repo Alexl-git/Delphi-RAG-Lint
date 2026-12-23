@@ -12,84 +12,7 @@
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <db> --enable ui-call-reachable-in-console-or-service",
-      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]",
-      "flags": [
-        {
-          "name": "--profile",
-          "arg": "<name>"
-        },
-        {
-          "name": "--target-compiler",
-          "arg": "<ver|auto>"
-        },
-        {
-          "name": "--db",
-          "arg": "<file.sqlite>"
-        },
-        {
-          "name": "--project",
-          "arg": "<.dproj>"
-        },
-        {
-          "name": "--build-config",
-          "arg": "<name>"
-        },
-        {
-          "name": "--rule",
-          "arg": "<id>"
-        },
-        {
-          "name": "--disable"
-        },
-        {
-          "name": "--output",
-          "arg": "<report.txt>"
-        },
-        {
-          "name": "--json"
-        },
-        {
-          "name": "--labels"
-        },
-        {
-          "name": "--quiet",
-          "summary": "suppress per-file progress lines written to stderr"
-        },
-        {
-          "name": "--lint-third-party"
-        },
-        {
-          "name": "--no-preprocess"
-        },
-        {
-          "name": "--shared-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--library-db"
-        },
-        {
-          "name": "--no-budget"
-        },
-        {
-          "name": "--changed-since",
-          "arg": "<rev>"
-        },
-        {
-          "name": "--counterpart-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--fix"
-        },
-        {
-          "name": "--fix-naming"
-        },
-        {
-          "name": "--apply"
-        }
-      ]
+      "example": "drag-lint lint-all --db <db> --enable ui-call-reachable-in-console-or-service"
     },
     {
       "type": "cli",
@@ -156,84 +79,7 @@
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --rule writeln-in-gui-app",
-      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]",
-      "flags": [
-        {
-          "name": "--profile",
-          "arg": "<name>"
-        },
-        {
-          "name": "--target-compiler",
-          "arg": "<ver|auto>"
-        },
-        {
-          "name": "--db",
-          "arg": "<file.sqlite>"
-        },
-        {
-          "name": "--project",
-          "arg": "<.dproj>"
-        },
-        {
-          "name": "--build-config",
-          "arg": "<name>"
-        },
-        {
-          "name": "--rule",
-          "arg": "<id>"
-        },
-        {
-          "name": "--disable"
-        },
-        {
-          "name": "--output",
-          "arg": "<report.txt>"
-        },
-        {
-          "name": "--json"
-        },
-        {
-          "name": "--labels"
-        },
-        {
-          "name": "--quiet",
-          "summary": "suppress per-file progress lines written to stderr"
-        },
-        {
-          "name": "--lint-third-party"
-        },
-        {
-          "name": "--no-preprocess"
-        },
-        {
-          "name": "--shared-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--library-db"
-        },
-        {
-          "name": "--no-budget"
-        },
-        {
-          "name": "--changed-since",
-          "arg": "<rev>"
-        },
-        {
-          "name": "--counterpart-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--fix"
-        },
-        {
-          "name": "--fix-naming"
-        },
-        {
-          "name": "--apply"
-        }
-      ]
+      "example": "drag-lint lint-all --db <project.sqlite> --rule writeln-in-gui-app"
     }
   ],
   "audience": "both",
@@ -253,9 +99,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "8253a27a12d217b55a4eb50823aff8f2cc963e28585c278242b4d9c0cf679323"
+    "build": "2.3.0",
+    "surfaceHash": "df814e4728df1b5493984fb60ad1a93fbc1fd9b2f7275ad6605c4d9aa40e45d7"
   }
 }
