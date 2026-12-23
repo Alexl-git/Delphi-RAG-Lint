@@ -447,6 +447,12 @@ type
 /// <returns>A monotonic count; thread-safe.</returns>
 function MembershipOpenCount: Integer;
 
+/// <summary>How many times a membership question went past the byte-exact lookup and had to scan the files table
+/// (the case-insensitive retry and the 8.3 / long-name retry), in this process (DBCONT24: the number a directory run
+/// of files an index does not hold is held to; one load per DB, not two scans per file).</summary>
+/// <returns>A monotonic count; thread-safe.</returns>
+function MembershipScanCount: Integer;
+
 implementation
 
 uses
@@ -796,6 +802,7 @@ const
   MEMBERSHIP_BUSY_TIMEOUT_MS = 2000; { a probe answers "no" sooner than a verb gives up }
 
 var
+  GMembershipScans: Integer = 0; { DBCONT24: files-table scans a miss paid (NOCASE retry, 8.3 retry) or one probe load }
   GMembershipOpens: Integer = 0; { process-wide interlocked counter of reader opens: the number a directory run is held to (LINTDIR2) }
 
 { B-23: True when schema_meta carries REBUILD_IN_PROGRESS_META_KEY = '1'. AQuery
@@ -894,6 +901,7 @@ begin
             per-project. }
           if not Found then
           begin
+            TInterlocked.Increment(GMembershipScans);
             Q.SQL.Text:= 'SELECT 1 FROM files WHERE path = :p COLLATE NOCASE LIMIT 1';
             Q.ParamByName('p').AsWideString:= NP;
             Q.Open;
@@ -910,6 +918,7 @@ begin
           if (not Found) and TFile.Exists(AFilePath) then
           begin
             Q.Close;
+            TInterlocked.Increment(GMembershipScans);
             var WantLong: string:= LongPathForLookup(NP);
             Q.SQL.Text:= 'SELECT path FROM files WHERE path LIKE :n ESCAPE ''!''';
             Q.ParamByName('n').AsString:= '%' +
@@ -965,6 +974,11 @@ end;
 function MembershipOpenCount: Integer;
 begin
   Result:= TInterlocked.CompareExchange(GMembershipOpens, 0, 0);
+end;
+
+function MembershipScanCount: Integer;
+begin
+  Result:= TInterlocked.CompareExchange(GMembershipScans, 0, 0);
 end;
 
 constructor TDbMembershipProbe.Create(const ADbPath: string);

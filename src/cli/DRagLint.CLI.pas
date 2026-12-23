@@ -18358,6 +18358,7 @@ begin
     var DirStores   : TDictionary<string, ISymbolStore> := nil;
     var DirProbes   : TObjectDictionary<string, TDbMembershipProbe> := nil;
     var DirOpens0   : Integer                           := MembershipOpenCount;
+    var DirScans0   : Integer                           := MembershipScanCount;
     var DirConsumers: TArray<string>                    := nil;
     var DirConsumersDone: Boolean                       := False;
     var DirCfg      : TLintConfig;
@@ -19004,6 +19005,8 @@ begin
       Findings:= DirOut.ToArray;
       if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
         Writeln(ErrOutput, Format('  [lint-dir] membership-db-opens %d (files %d)', [MembershipOpenCount - DirOpens0, DirTotal]));
+      if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
+        Writeln(ErrOutput, Format('  [lint-dir] membership-scans %d (files %d)', [MembershipScanCount - DirScans0, DirTotal]));
     end;
     finally
       EffPath:= LintRoot;
