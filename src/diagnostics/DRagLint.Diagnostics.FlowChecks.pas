@@ -838,6 +838,92 @@ procedure CollectSameUnitClassKinds(const ARoot: TTSNode; const ASrc: TBytes;
 begin
   Walk(ARoot);
 end;
+/// <summary>Store-free fact table for the record-method-call-defines-the-local
+/// seam (TRecordMethodDefPredicate): maps the lower-cased name of every type
+/// this FILE declares as a RECORD to the set of its method names.</summary>
+/// <param name="ARoot">The parsed file's root node.</param>
+/// <param name="ASrc">The file's source bytes.</param>
+/// <param name="AMethods">Filled in place; the caller owns it. Value of a record
+/// name: ';m1;m2;' (lower-cased procedure / function / constructor names of the
+/// record's own body, ';' when it has none). Value '!' marks a name that is
+/// declared at least once with another shape.</param>
+/// <remarks>Consulted only when the store cannot classify the type (no store,
+/// or tcUnknown for a file the store has not indexed), like
+/// CollectSameUnitClassKinds. A name enters as a record only when EVERY
+/// same-unit declaration of it, at any nesting depth, is a record: a record
+/// TTwin beside a nested class TTwin is poisoned, so the call keeps firing.
+/// Nested type bodies are not descended for methods. QRULES24.</remarks>
+procedure CollectSameUnitRecordMethods(const ARoot: TTSNode; const ASrc: TBytes;
+  AMethods: TDictionary<string, string>);
+const
+  POISONED = '!';
+
+  function ShapeNode(const ATypeN: TTSNode): TTSNode;
+  var I: Integer;
+  begin
+    Result := ATypeN;
+    if Result.IsNull or (Result.NodeType = 'declClass') then Exit;
+    Result := Default(TTSNode);
+    for I := 0 to ATypeN.ChildCount - 1 do
+      if ATypeN.Child(I).NodeType = 'declClass' then Exit(ATypeN.Child(I));
+  end;
+
+  function IsRecordShape(const ACls: TTSNode): Boolean;
+  var I: Integer; T: string;
+  begin
+    Result := False;
+    for I := 0 to ACls.ChildCount - 1 do
+    begin
+      T := ACls.Child(I).NodeType;
+      if T = 'kRecord' then Exit(True);
+      if (T = 'kClass') or (T = 'kObject') then Exit;
+    end;
+  end;
+
+  function MethodSet(const ACls: TTSNode): string;
+  var I, J: Integer; Sec: TTSNode;
+
+    procedure AddProc(const AProc: TTSNode; var ASet: string);
+    var Nm: string;
+    begin
+      Nm := LowerCase(Trim(NodeStr(AProc.ChildByField('name'), ASrc)));
+      if Nm <> '' then ASet := ASet + Nm + ';';
+    end;
+
+  begin
+    Result := ';';
+    for I := 0 to ACls.NamedChildCount - 1 do
+    begin
+      Sec := ACls.NamedChild(I);
+      if Sec.NodeType = 'declProc' then AddProc(Sec, Result)
+      else if Sec.NodeType = 'declSection' then
+        for J := 0 to Sec.NamedChildCount - 1 do
+          if Sec.NamedChild(J).NodeType = 'declProc' then AddProc(Sec.NamedChild(J), Result);
+    end;
+  end;
+
+  procedure Walk(const N: TTSNode);
+  var I: Integer; NmN, Cls: TTSNode; Nm, Val, Prev: string;
+  begin
+    if N.IsNull then Exit;
+    if N.NodeType = 'declType' then
+    begin
+      NmN := N.ChildByField('name');
+      Nm := if NmN.IsNull then '' else LowerCase(Trim(NodeStr(NmN, ASrc)));
+      if Nm <> '' then
+      begin
+        Cls := ShapeNode(N.ChildByField('type'));
+        Val := if (not Cls.IsNull) and IsRecordShape(Cls) then MethodSet(Cls) else POISONED;
+        if AMethods.TryGetValue(Nm, Prev) then Val := POISONED;
+        AMethods.AddOrSetValue(Nm, Val);
+      end;
+    end;
+    for I := 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I));
+  end;
+
+begin
+  Walk(ARoot);
+end;
 /// <summary>Tests whether AConstructorNode (an already-confirmed constructor
 /// call/dot-expr per ExprIsConstructor) transfers ownership of the created
 /// object to a VCL owner, per TComponent's owner-parenting contract: a
@@ -5015,6 +5101,8 @@ var
   StoreModes  : TParamModeLookup;
   UnitSigs    : TDictionary<string, TArray<string>>;
   SameUnitClassKinds: TDictionary<string, Boolean>; { when the store answers tcUnknown }
+  SameUnitRecMethods: TDictionary<string, string>; { QRULES24: record methods, when the store answers tcUnknown }
+  StoreRecDef : TRecordMethodDefPredicate; { the store half of RecMethodDef }
   CalleeProcs : TDictionary<string, TArray<TNamedProc>>; { path -> its routines; built by OwnsOracle on first need }
   MethodModes : TMethodArgModes; { built on the first candidate finding of the file }
   NoRetFacts  : TNoReturnFacts;  { 1.56 FIX-FLOW: the stored noreturn fact, one per file; the flow graph reads it }
@@ -6329,7 +6417,7 @@ begin
     is the 24 false positives this fix removes from YADF alone, and narrowing
     to "provably mutates Self" is not information this analysis has. }
   if AStore <> nil then  // dl:ok ifthen-to-if-expression@38d8 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-    RecMethodDef :=
+    StoreRecDef :=
       function(const ATypeText, AMemberName: string): Boolean
       var
         RecSym, MemSym: TSymbol; T0, E0: Int64; Miss, Cached, Verifying: Boolean;
@@ -6376,7 +6464,26 @@ begin
         end;
       end
   else
-    RecMethodDef := nil;
+    StoreRecDef := nil;
+  { QRULES24: when the store cannot classify the type (no store: `lint <file>`; or tcUnknown for a
+    file the store has not indexed) a record THIS unit declares answers from its own declaration --
+    CollectSameUnitRecordMethods. Same trade-off as the store path above (any method counts). The
+    table is consulted first so a name it does not hold costs no extra store call. }
+  RecMethodDef :=
+    function(const ATypeText, AMemberName: string): Boolean
+    var MSet: string;
+    begin
+      Result := Assigned(StoreRecDef) and StoreRecDef(ATypeText, AMemberName);
+      if Result then Exit;
+      if SameUnitRecMethods = nil then
+      begin
+        SameUnitRecMethods := TDictionary<string, string>.Create;
+        CollectSameUnitRecordMethods(PF.Tree.RootNode, PF.Src, SameUnitRecMethods);
+      end;
+      if not SameUnitRecMethods.TryGetValue(LowerCase(Trim(ATypeText)), MSet) or (MSet = '!') then Exit;
+      if (AStore <> nil) and (AStore.ResolveTypeCategory(ATypeText, AFileId) <> tcUnknown) then Exit;
+      Result := (AMemberName = '') or (Pos(';' + LowerCase(Trim(AMemberName)) + ';', MSet) > 0);
+    end;
 
   { SHAPE C (INBOX-used-before-assignment-false-positives): what the callee does
     with an argument, read off its signature.
@@ -6663,6 +6770,7 @@ begin
     end;
 
   SameUnitClassKinds := nil; { built on first need, see CheckRoutine }
+  SameUnitRecMethods := nil; { built on first need, see RecMethodDef }
   CalleeProcs := nil;
   MethodModes := nil;
   NoRetFacts := nil;
@@ -6694,6 +6802,7 @@ begin
     NoRetFacts.Free;
     MethodModes.Free;
     SameUnitClassKinds.Free;
+    SameUnitRecMethods.Free;
     SlFacts.Free;
     SlKinds.Free;
     UnitSigs.Free;
@@ -6706,6 +6815,7 @@ begin
     ParamMode := nil;
     StoreModes := nil;
     RecMethodDef := nil;
+    StoreRecDef := nil;
     OwnsOracle := nil;
   end;
 end;
