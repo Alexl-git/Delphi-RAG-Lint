@@ -17,7 +17,7 @@ no explicit manifest, not an `"isolated": true` copy) prints one line on stderr 
 
 `manifest where` shows the same as a `migrate: pending` line (JSON `migrationPending: true`). Run
 `drag-lint manifest migrate --apply` once and the note stops; or set `DRAGLINT_LAYOUT=v1` to keep the flat layout;
-or set `DRAGLINT_MIGRATE_NOTED=1` to silence only the note. The setup runs the migration itself on an upgrade.
+or set `DRAGLINT_MIGRATE_NOTED=1` to silence only the note. Since 2.4 the note is also shown only once per exe-side manifest per machine (a line in `%LOCALAPPDATA%\drag-lint\migrate-noted.txt`), not on every command; `manifest where` keeps reporting the pending state. The setup runs the migration itself on an upgrade.
 
 
 ## See what this engine resolves
