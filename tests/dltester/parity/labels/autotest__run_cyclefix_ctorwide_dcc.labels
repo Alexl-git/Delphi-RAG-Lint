@@ -1,0 +1,23 @@
+off1 without the flag the plan refuses ctor-inversion-surface	static+runtime	1	
+wide0 the untouched copy builds	static+runtime	1	
+wide0b the untouched run prints the line of the .dfm OnCreate	static+runtime	1	
+wide1 the plan says mechanical, by constructor inversion	static+runtime	1	
+wide2 three classes go through a pointer	static+runtime	1	
+wide3 --fix --apply passes the dcc gate (exit 0)	static+runtime	1	
+wide4 w4 the list holds the base class and Add takes the pointer	static+runtime	1	
+wide5 w1 the store through the slot stands	static+runtime	1	
+wide5b w1 the stored field is public in the base class	static+runtime	1	
+wide6 w3 Execute stays an override in the class	static+runtime	1	
+wide7 the cycle is gone	static+runtime	1	
+wide8 the applied copy builds	static+runtime	1	
+wide9 stdout byte-identical to the untouched build's	static+runtime	1	
+pc1a it still compiles	static+runtime	1	
+pc1b its stdout DIFFERS (the compare has teeth)	static+runtime	1	
+pa1 --part all applies through the flag	static+runtime	1	
+pa0 (pa1 control) without the flag --part all does NOT apply the wide site	static+runtime	1	
+hub0 the untouched copy builds	static+runtime	1	
+hub1 sites applied and the tree compiles	static+runtime	1	
+hub2 the cycle is NOT gone (planned <> cut)	static+runtime	1	
+hub3 stdout byte-identical	static+runtime	1	
+<*>1 the plan refuses ctor-inversion-surface	static+runtime	5	
+<*>2 it names the file	static+runtime	5	
