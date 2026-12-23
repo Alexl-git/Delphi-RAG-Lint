@@ -1,0 +1,171 @@
+unit DRagLint.Core.Notices;
+
+/// <summary>2.4 META24: the registry of the engine's run notices. A notice says something about the RUN (a rule skipped for
+/// time, a vendor folder left out, the call-edge census, a library or sibling index that was not read), never about the
+/// code, so it is not a finding: lint / lint-all keep it out of the findings array and out of the exit code, the summary
+/// count and the baseline, and report it through --notices-file, one stderr line and, for SARIF, toolExecutionNotifications.
+/// The ids below are the one list every consumer asks instead of keeping its own partial skip list.</summary>
+
+interface
+
+uses
+  System.JSON, System.Generics.Collections, DRagLint.Core.Model;
+
+const
+  /// <summary>The "kind" member every notice row carries in the notices file; a finding row never has one.</summary>
+  NOTICE_KIND = 'notice';
+  /// <summary>Per-file note of a rule skipped for the per-rule time budget (the one notice that is made as a finding).</summary>
+  NOTICE_RULE_SKIPPED_BUDGET = 'rule-skipped-budget';
+  /// <summary>Vendor / third-party folders the own-code filter left out.</summary>
+  NOTICE_THIRD_PARTY_SKIPPED = 'third-party-skipped';
+  /// <summary>The own-roots configuration could not be read.</summary>
+  NOTICE_OWN_ROOTS_MALFORMED = 'own-roots-malformed';
+  /// <summary>The call-edge census of the run (2.2 LSPLINT guard 1).</summary>
+  NOTICE_LINT_EDGES = 'lint-edges';
+  /// <summary>Platform-library rules did not run.</summary>
+  NOTICE_LIBRARY_RULES_NOT_RUN = 'library-rules-not-run';
+  /// <summary>Checks on a shared unit were withheld because the sibling index is not current.</summary>
+  NOTICE_SHARED_WITHHELD = 'shared-unit-checks-withheld';
+  /// <summary>A project index was stale when lint / lint-all started; says whether it was refreshed first (2.4 STALEREIDX24).</summary>
+  NOTICE_STALE_INDEX = 'stale-index';
+
+/// <summary>Is this rule id a run notice rather than a finding rule?</summary>
+/// <param name="pRuleId">The "rule" member of a finding or note row; matched case-insensitively.</param>
+/// <returns>True for the seven notice ids above; False for every other id, including ''.</returns>
+function IsNoticeRule(const pRuleId: string): Boolean;
+
+/// <summary>Splits notice findings (made by the rule frame, today only rule-skipped-budget) off a findings array.</summary>
+/// <param name="pFindings">The run's findings.</param>
+/// <param name="pNotices">Receives the findings whose rule is a notice rule, order kept.</param>
+/// <returns>The findings that are not notices, order kept.</returns>
+function PartitionNotices(const pFindings: TArray<TLintFinding>; out pNotices: TArray<TLintFinding>): TArray<TLintFinding>;
+
+/// <summary>The notices-file row of a notice finding: the finding row shape plus "kind":"notice".</summary>
+/// <returns>A new TJSONObject; the caller owns it.</returns>
+function NoticeRowOfFinding(const pFinding: TLintFinding): TJSONObject;
+
+/// <summary>Adds "kind":"notice" to a note row that does not carry it yet.</summary>
+/// <param name="pRow">The row; nil is ignored.</param>
+procedure MarkNoticeRow(const pRow: TJSONObject);
+
+/// <summary>The one stderr line that names the notices of a run.</summary>
+/// <param name="pRows">The notice rows (each has a "rule").</param>
+/// <returns>'notices: N (rule-skipped-budget x2, lint-edges) -- see --notices-file', or '' when pRows is empty.</returns>
+function NoticesSummaryLine(const pRows: TObjectList<TJSONObject>): string;
+
+/// <summary>Adds each notice to a SARIF document as runs[0].invocations[0].toolExecutionNotifications[] (level note,
+/// descriptor.id = the rule, message.text = the row's message).</summary>
+/// <param name="pSarif">The SARIF document text.</param>
+/// <param name="pRows">The notice rows; empty returns pSarif untouched.</param>
+/// <returns>The document with the notifications; pSarif itself when it does not parse as a SARIF run.</returns>
+function SarifWithNotifications(const pSarif: string; const pRows: TObjectList<TJSONObject>): string;
+implementation
+
+uses
+  System.SysUtils;
+
+function IsNoticeRule(const pRuleId: string): Boolean;
+begin
+  Result:= SameText(pRuleId, NOTICE_RULE_SKIPPED_BUDGET) or SameText(pRuleId, NOTICE_THIRD_PARTY_SKIPPED)
+    or SameText(pRuleId, NOTICE_OWN_ROOTS_MALFORMED) or SameText(pRuleId, NOTICE_LINT_EDGES)
+    or SameText(pRuleId, NOTICE_LIBRARY_RULES_NOT_RUN) or SameText(pRuleId, NOTICE_SHARED_WITHHELD)
+    or SameText(pRuleId, NOTICE_STALE_INDEX);
+end;
+
+function PartitionNotices(const pFindings: TArray<TLintFinding>; out pNotices: TArray<TLintFinding>): TArray<TLintFinding>;
+begin
+  pNotices:= nil;
+  Result:= nil;
+  for var F: TLintFinding in pFindings do
+    if IsNoticeRule(F.RuleId) then pNotices:= pNotices + [F]
+    else Result:= Result + [F];
+end;
+
+function NoticeRowOfFinding(const pFinding: TLintFinding): TJSONObject;
+begin
+  Result:= TJSONObject.Create;
+  Result.AddPair('rule', pFinding.RuleId);
+  Result.AddPair('severity', pFinding.Severity);
+  Result.AddPair('file_path', pFinding.FilePath);
+  Result.AddPair('start_line', TJSONNumber.Create(pFinding.StartLine));
+  Result.AddPair('start_col', TJSONNumber.Create(pFinding.StartCol));
+  Result.AddPair('end_line', TJSONNumber.Create(pFinding.EndLine));
+  Result.AddPair('end_col', TJSONNumber.Create(pFinding.EndCol));
+  Result.AddPair('message', pFinding.Message);
+  Result.AddPair('kind', NOTICE_KIND);
+end;
+
+procedure MarkNoticeRow(const pRow: TJSONObject);
+begin
+  if (pRow <> nil) and (pRow.GetValue('kind') = nil) then pRow.AddPair('kind', NOTICE_KIND);
+end;
+
+function NoticesSummaryLine(const pRows: TObjectList<TJSONObject>): string;
+begin
+  Result:= '';
+  if pRows.Count = 0 then Exit;
+  var Names: TList<string>:= TList<string>.Create;
+  var Counts: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
+  try
+    for var Row: TJSONObject in pRows do
+    begin
+      var Rule: string:= Row.GetValue<string>('rule', '');
+      var N: Integer;
+      if Counts.TryGetValue(Rule, N) then Counts[Rule]:= N + 1
+      else
+      begin
+        Names.Add(Rule);
+        Counts.Add(Rule, 1);
+      end;
+    end;
+    var Parts: string:= '';
+    for var Rule: string in Names do
+    begin
+      if Parts <> '' then Parts:= Parts + ', ';
+      Parts:= Parts + Rule;
+      if Counts[Rule] > 1 then Parts:= Parts + ' x' + IntToStr(Counts[Rule]);
+    end;
+    Result:= Format('notices: %d (%s) -- see --notices-file', [pRows.Count, Parts]);
+  finally
+    Counts.Free;
+    Names.Free;
+  end;
+end;
+
+function SarifWithNotifications(const pSarif: string; const pRows: TObjectList<TJSONObject>): string;
+begin
+  Result:= pSarif;
+  if pRows.Count = 0 then Exit;
+  var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pSarif);
+  try
+    var Runs: TJSONArray:= nil;
+    if (Doc is TJSONObject) and (TJSONObject(Doc).GetValue('runs') is TJSONArray) then Runs:= TJSONArray(TJSONObject(Doc).GetValue('runs'));
+    if (Runs = nil) or (Runs.Count = 0) or (Runs.Items[0] is not TJSONObject) then Exit;
+    var Run: TJSONObject:= TJSONObject(Runs.Items[0]);
+    var Invs: TJSONArray:= TJSONArray.Create;
+    var Inv: TJSONObject:= TJSONObject.Create;
+    var Notes: TJSONArray:= TJSONArray.Create;
+    for var Row: TJSONObject in pRows do
+    begin
+      var Note: TJSONObject:= TJSONObject.Create;
+      Note.AddPair('level', 'note');
+      var Desc: TJSONObject:= TJSONObject.Create;
+      Desc.AddPair('id', Row.GetValue<string>('rule', ''));
+      Note.AddPair('descriptor', Desc);
+      var Msg: TJSONObject:= TJSONObject.Create;
+      Msg.AddPair('text', Row.GetValue<string>('message', ''));
+      Note.AddPair('message', Msg);
+      Notes.AddElement(Note);
+    end;
+    Inv.AddPair('executionSuccessful', TJSONTrue.Create);
+    Inv.AddPair('toolExecutionNotifications', Notes);
+    Invs.AddElement(Inv);
+    var Old: TJSONPair:= Run.RemovePair('invocations');
+    Old.Free;
+    Run.AddPair('invocations', Invs);
+    Result:= TJSONObject(Doc).Format(2);
+  finally
+    Doc.Free;
+  end;
+end;
+end.

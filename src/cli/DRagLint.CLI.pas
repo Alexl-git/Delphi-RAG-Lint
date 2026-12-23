@@ -292,6 +292,8 @@ uses
   , DRagLint.V210.SchemaRules  { 2.1: and to the SQL query, procedure and table rules }
   , DRagLint.V210.SecretFiles  { 2.1 N41: and to the plain-text secret scan by key name }
   , DRagLint.Core.LintBudget  { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
+  , DRagLint.Core.Notices  { 2.4 META24: the notice registry, the partition and the notices-file / SARIF writers }
+  , DRagLint.CLI.StaleReindex  { 2.4 STALEREIDX24: lint / lint-all refresh a stale project index first (--no-reindex opts out) }
   , DRagLint.Lint.RepairTime  { v162 Q2RULES G-52: lint-all's estimated-repair-time line }
   , DRagLint.Diagnostics.FlowChecks
   , DRagLint.Analysis   .DataFlow  { DataFlowStats -- the solver iteration counters }
@@ -1343,6 +1345,8 @@ begin
     else if A = '--lint-third-party' then Result.LintThirdParty:= True
     else if A = '--no-stand-down' then Result.NoStandDown:= True
     else if A = '--no-budget' then Result.NoBudget:= True  { 1.52 BUDGET (D9): lint / lint-all without the per-rule time budget }
+    else if (A = '--notices-file') and (i < ParamCount) then begin Inc(i); Result.NoticesFile:= ParamStr(i); end { 2.4 META24: run notices leave the findings array }
+    else if A = '--notices-in-findings' then Result.NoticesInFindings:= True { 2.4 META24: the 2.3 shape, one release }
     else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--revision') and (i < ParamCount) then
     begin
       Inc(i);
@@ -14920,6 +14924,9 @@ begin
     CollectDlFindings(AFindings);
     Exit(0);
   end;
+  { 2.4 META24: a notice made as a finding (rule-skipped-budget) leaves HERE, before the filter, the baseline, --fail-on and the count. }
+  var NoticeFindings: TArray<TLintFinding>:= nil;
+  if not AArgs.NoticesInFindings then AFindings:= PartitionNotices(AFindings, NoticeFindings);
   MarkLspFindings(AFindings);
   { 2.2 LSPLINT guard 1: which edges this run read -- stderr for text / SARIF (stdout stays the report), a note row in JSON. }
   EdgeCensus:= TakeEdgeCensus(if APrimaryDb <> '' then APrimaryDb else AArgs.DbPath);
@@ -15841,7 +15848,37 @@ begin
       CompTbl.TryGet(Survivors[LI].RuleId, Lb);
       Survivors[LI].Message:= Survivors[LI].Message + Lb.Suffix;
     end;
-  if SameText(AArgs.Format, 'sarif') then EmitFindingsDoc(AArgs, DRagLint.Output.Sarif.TSarifWriter.ToJson(Survivors, VERSION, SarifMetaLookup(AArgs.RulesDir), Prints))
+  { 2.4 META24: every notice of the run as a row (kind notice): the converted findings, the census, the own-filter rows, the run rows. }
+  var NoticeRows: TObjectList<TJSONObject>:= TObjectList<TJSONObject>.Create(True);
+  try
+    for var NF: TLintFinding in NoticeFindings do NoticeRows.Add(NoticeRowOfFinding(NF));
+    if EdgeCensus.InPlay then NoticeRows.Add(EdgeCensus.NoteRow);
+    var OwnSkipRow: TJSONObject:= if AOwnFilter = nil then nil else AOwnFilter.JsonRow;
+    if OwnSkipRow <> nil then NoticeRows.Add(OwnSkipRow);
+    var OwnBadRow: TJSONObject:= if AOwnFilter = nil then nil else AOwnFilter.MalformedRow;
+    if OwnBadRow <> nil then NoticeRows.Add(OwnBadRow);
+    if Assigned(ARunNoteRows) then
+      for var RunRow: TJSONObject in ARunNoteRows() do
+        if RunRow <> nil then NoticeRows.Add(RunRow);
+    { 2.4 STALEREIDX24 + META24: the stale-index outcome is a notice too (the registry lists it), not a finding }
+    for var StaleRow: TJSONObject in StaleIndexNoteRows do
+    begin
+      NoticeRows.Add(StaleRow);
+    end;
+    for var NRow: TJSONObject in NoticeRows do MarkNoticeRow(NRow);
+    if AArgs.NoticesFile <> '' then
+    begin
+      var NJson: TJSONArray:= TJSONArray.Create;
+      try
+        for var NRow: TJSONObject in NoticeRows do NJson.AddElement(TJSONObject(NRow.Clone));
+        WriteOutputFile(AArgs.NoticesFile, NJson.Format(2) + sLineBreak);
+      finally
+        NJson.Free;
+      end;
+    end;
+    if (NoticeRows.Count > 0) and not AArgs.NoticesInFindings then
+      Writeln(ErrOutput, 'drag-lint: ' + NoticesSummaryLine(NoticeRows));
+  if SameText(AArgs.Format, 'sarif') then EmitFindingsDoc(AArgs, SarifWithNotifications(DRagLint.Output.Sarif.TSarifWriter.ToJson(Survivors, VERSION, SarifMetaLookup(AArgs.RulesDir), Prints), NoticeRows))
   else if AArgs.AsJson or SameText(AArgs.Format, 'json') then
   begin
     JArr:= TJSONArray.Create;
@@ -15876,17 +15913,15 @@ begin
         if F.Via <> '' then JObj.AddPair('via', F.Via); { 2.2 LSPLINT guard 2: only on a finding an lsp edge made }
         JArr.AddElement(JObj);
       end;
-      { 2.2 LSPLINT guard 1: the edge census, a note row like the ones below (no --fail-on, no baseline, no exit code) }
-      if EdgeCensus.InPlay then JArr.AddElement(EdgeCensus.NoteRow); { without facts the document stays as before 2.2 }
-      { 1.54 OWNFILTER: a note row, not a finding -- it takes no part in --fail-on, the baseline or the exit code }
-      var SkipRow: TJSONObject:= if AOwnFilter = nil then nil else AOwnFilter.JsonRow;
-      if SkipRow <> nil then JArr.AddElement(SkipRow);
-      var BadRow: TJSONObject:= if AOwnFilter = nil then nil else AOwnFilter.MalformedRow;
-      if BadRow <> nil then JArr.AddElement(BadRow);
-      { 1.70 LIBWARN, 1.71 DOCFIX: run-level note rows (library-rules-not-run, shared-unit-checks-withheld); nil = nothing to say }
-      if Assigned(ARunNoteRows) then
-        for var RunRow: TJSONObject in ARunNoteRows() do
-          if RunRow <> nil then JArr.AddElement(RunRow);
+      { 2.4 META24: the notices stay out of the array (--notices-file); --notices-in-findings restores the 2.3 shape for one release,
+        without the kind member a 2.3 consumer never saw. The census, own-filter and run rows were built once above. }
+      if AArgs.NoticesInFindings then
+        for var LegacyRow: TJSONObject in NoticeRows do
+        begin
+          var Copy23: TJSONObject:= TJSONObject(LegacyRow.Clone);
+          Copy23.RemovePair('kind').Free;
+          JArr.AddElement(Copy23);
+        end;
       EmitFindingsDoc(AArgs, JArr.Format(2));
     finally
       JArr.Free;
@@ -15899,6 +15934,9 @@ begin
     for var SI: Integer:= 0 to High(Shown) do
       if Shown[SI].Via <> '' then Shown[SI].Message:= Shown[SI].Message + ' [' + Shown[SI].Via + ']';
     AEmitText(Shown);
+  end;
+  finally
+    NoticeRows.Free;
   end;
 
   { 4: exit code. }
@@ -16003,6 +16041,7 @@ begin
         if R.DefaultReason <> '' then O.AddPair('default_reason', R.DefaultReason); { DEFAULTS168: the measured reason, only when recorded }
         O.AddPair('source', R.Source);
         O.AddPair('fixable', TJSONBool.Create(IsFixableRule(R.Id)));
+        O.AddPair('notice', TJSONBool.Create(IsNoticeRule(R.Id))); { 2.4 META24: a run notice (never a finding), not a lint rule }
         { true: the fix runs only when "autofix": [...] opts the rule in }
         O.AddPair('fix_opt_in', TJSONBool.Create(False)); // deprecated: every fix is on by default (1.37.0); emitted for the IDE plugin
         { 1.52 IDXRANGE2: true = the fix runs only when --fix-rule names the rule (never in a batch fix) }
@@ -34301,7 +34340,7 @@ begin
     else if Args.Command = 'repo'              then Result:= RunRepoVerb(Args.SubCommand, Args.RepoPath, Args.ProjectPath, Args.FbConnection, Args.InFile, Args.Output, Args.Replace, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Repo }
     else if Args.Command = 'settings'          then Result:= RunSettingsVerb(Args.SubCommand, (if Args.ProjectFromConfig then '' else Args.ProjectPath), (if Args.DbFromConfig then '' else Args.DbPath), Args.InFile, Args.AsJson or SameText(Args.Format, 'json')) { 1.53 SETTINGS-CORE: DRagLint.CLI.Settings }
     else if Args.Command = 'explain'           then Result:= RunExplain(if Args.SubCommand <> '' then Args.SubCommand else Args.Rule, Args.RulesDir, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Explain }
-    else if Args.Command = 'lint'              then Result:= DoLintAttributed  (Args)
+    else if Args.Command = 'lint'              then Result:= RunWithStaleReindex(Args, 'lint', DoLintAttributed) { 2.4 STALEREIDX24 } // dl:ok missing-begin-end@45ce -- REVIEWED 2026-12-22 STALEREIDX24: one line of the verb dispatch chain, whose every branch is this shape
     else if Args.Command = 'allow'             then Result:= DoAllow           (Args)
     else if Args.Command = 'export'            then Result:= DoExport          (Args)
     else if Args.Command = 'top'               then Result:= DoTop             (Args)
@@ -34386,7 +34425,7 @@ begin
     else if Args.Command = 'ghost-check'       then Result:= DoGhostCheck      (Args)
     else if Args.Command = 'ghost-recover'     then Result:= DoGhostRecover    (Args)
     else if Args.Command = 'check-unit'        then Result:= DoCheckUnit       (Args)
-    else if Args.Command = 'lint-all'          then Result:= RunLintAll(Args)
+    else if Args.Command = 'lint-all'          then Result:= RunWithStaleReindex(Args, 'lint-all', RunLintAll) { 2.4 STALEREIDX24 } // dl:ok missing-begin-end@015e -- REVIEWED 2026-12-22 STALEREIDX24: one line of the verb dispatch chain, whose every branch is this shape
     else if Args.Command = 'team-export'       then Result:= DoTeamExport      (Args)
     else if Args.Command = 'pr-report'         then Result:= DoPrReport        (Args)
   else if Args.Command = 'lint-tree'         then Result:= DoLintTree        (Args)

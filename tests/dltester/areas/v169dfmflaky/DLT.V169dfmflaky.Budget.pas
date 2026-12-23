@@ -93,7 +93,7 @@ end;
 function TDLV169DfmFlakyBudgetTest.LintRules(const pFile, pCfg, pSleep: string): TArray<string>;
 begin
   Result:= nil;
-  var R: TDLProcResult:= TT3s2.GoEnv(FFx, ['lint', pFile, '--config', pCfg, '--enable', RULE_NAME, '--json'], [SEAM_VAR, pSleep]);
+  var R: TDLProcResult:= TT3s2.GoEnv(FFx, ['lint', pFile, '--config', pCfg, '--enable', RULE_NAME, '--json', '--notices-in-findings'], [SEAM_VAR, pSleep]);
   for var F: TTwinFind in TTwinKit.FindsOf(R.StdOut) do
     if not SameText(F.Rule, RULE_NOTE) or ContainsText(F.Msg, RULE_NAME + ' (') then  // a note about another rule is not this test's
       Result:= Result + [F.Rule];
@@ -169,7 +169,7 @@ begin
     TFile.Copy(TDLPaths.Repo(NAME_FIXTURE + NAME_FORM + Ext), FFx.P('src\' + NAME_FORM + Ext));
   var Ix: TDLProcResult:= TT3s2.GoEnv(FFx, ['index', FFx.P('src'), '--db', FFx.Db, '--library-db', 'none'], []);
   Assert.AreEqual(0, Ix.ExitCode, 'index: ' + Ix.StdErr);
-  var R: TDLProcResult:= TT3s2.GoEnv(FFx, ['lint-all', '--db', FFx.Db, '--library-db', 'none', '--rule', RULE_NAME, '--json'],
+  var R: TDLProcResult:= TT3s2.GoEnv(FFx, ['lint-all', '--db', FFx.Db, '--library-db', 'none', '--rule', RULE_NAME, '--json', '--notices-in-findings'],
     [SEAM_VAR, RULE_NAME + '=2600']);  // past the 2000 ms default budget of a small unit
   Assert.AreEqual<Integer>(0, Length(TTwinKit.FindsOf(R.StdOut)),'the skipped rule reports nothing: ' + R.StdOut);
   Assert.IsTrue(ContainsText(R.StdErr, 'rule budget: 1 skip(s)'), 'stderr names the skip: ' + R.StdErr);

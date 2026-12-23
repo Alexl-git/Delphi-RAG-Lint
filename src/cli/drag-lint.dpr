@@ -74,6 +74,7 @@ uses
   DRagLint.Core.ContextDefaults in '..\core\DRagLint.Core.ContextDefaults.pas',
   DRagLint.Project.ContextFile in '..\core\DRagLint.Project.ContextFile.pas',
   DRagLint.Core.LintBudget in '..\core\DRagLint.Core.LintBudget.pas',
+  DRagLint.Core.Notices in '..\core\DRagLint.Core.Notices.pas',
   DRagLint.Core.StudioEnv in '..\core\DRagLint.Core.StudioEnv.pas',
   // The next unit and DragLint.Plugin.OpenSourcePath are listed so the CLI project index and lint cover the
   // draglint:// gate shared with drag-lint-open.exe (the engine does not use them); keep them for reconcile-project.
@@ -882,6 +883,7 @@ uses
   DRagLint.CLI.LibraryMarker in 'DRagLint.CLI.LibraryMarker.pas',
   DRagLint.CLI.Common in 'DRagLint.CLI.Common.pas',
   DRagLint.CLI.ConsumerDbs in 'DRagLint.CLI.ConsumerDbs.pas',
+  DRagLint.CLI.StaleReindex in 'DRagLint.CLI.StaleReindex.pas',
   DRagLint.CLI.Convert in 'DRagLint.CLI.Convert.pas',
   DRagLint.CLI.Compare in 'DRagLint.CLI.Compare.pas',
   DRagLint.CLI.MigrateDbs in 'DRagLint.CLI.MigrateDbs.pas',

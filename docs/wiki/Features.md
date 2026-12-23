@@ -239,6 +239,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Initialization reaching a unit that initializes later (lint rule)](init-order-hazard) | `lint-all` |  |
 | [Interface and object mixing across routines rule](v169-alias-mixing-rule) | `lint` |  |
 | [Interfaced object set to nil (lint rule)](interfaced-object-nil-leak) | `lint-all` |  |
+| [lint / lint-all refresh a stale project index first (--no-reindex)](stale-index-reindex) | `lint`; `lint-all` |  |
 | [Lint Buffer (Unsaved)](Lint-Buffer-Unsaved) | About window: Lint Buffer (Unsaved); `lint` |  |
 | [Lint only what changed since a revision](lint-changed-since) | `lint-all` |  |
 | [Lint rule for calls that never return (noreturn)](v156-noreturn-contract) | `lint` |  |
@@ -295,6 +296,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Run AST Checks](Run-AST-Checks) | About window: Run AST Checks; `check-ast` |  |
 | [Run Diagnostics (didSave)](Run-Diagnostics-didSave) | About window: Run Diagnostics (didSave) |  |
 | [Run Lint All (Full Report)](Run-Lint-All-Full-Report) | drag-lint > Code Quality > Run Lint All (Full Report)...; `lint-all` |  |
+| [Run notices stay out of the findings (--notices-file)](run-notices) | `lint-all`; `lint`; `rules` |  |
 | [Schema-aware lint (lint rules)](schema-lint) | `lint-all` |  |
 | [SetLength uninitialised read and thread global write rules](v169-rch2-rules) | `lint`; `lint` |  |
 | [Simplification and platform-call rules](simplification-rules) | `lint`; `lint-all` |  |

@@ -1,0 +1,58 @@
+{
+  "id": "v240-run-notices",
+  "title": "Run notices stay out of the findings (--notices-file)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.4.0",
+  "summary": "lint / lint-all keep run notices out of the --json and SARIF findings; --notices-file writes them, rules --json flags them with notice true",
+  "intro": "Read this when a --json array or SARIF result list held rows that are not findings, when a script counts findings, or when you need the run's own remarks (skipped rules, call-edge census, stale index) in one file.",
+  "wikiPage": "run-notices",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db app.sqlite --json --notices-file notices.json",
+      "usage": "drag-lint lint-all --db <file.sqlite> [--notices-file <path>] [--notices-in-findings] (run notices leave the --json / SARIF findings; stderr names them in one line)",
+      "flags": [
+        {
+          "name": "--notices-file",
+          "summary": "write the run notices (rule-skipped-budget, lint-edges, stale-index, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only"
+        },
+        {
+          "name": "--notices-in-findings",
+          "summary": "the 2.3 shape for one release: the notice rows go back into the --json findings array (removed in 2.5)"
+        }
+      ]
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint uFoo.pas --db app.sqlite --notices-file notices.json",
+      "usage": "drag-lint lint <file> --db <file.sqlite> [--notices-file <path>] [--notices-in-findings] (same notices channel as lint-all)",
+      "flags": [
+        {
+          "name": "--notices-file",
+          "summary": "write the run notices (rule-skipped-budget, lint-edges, stale-index, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only"
+        },
+        {
+          "name": "--notices-in-findings",
+          "summary": "the 2.3 shape for one release: the notice rows go back into the --json findings array (removed in 2.5)"
+        }
+      ]
+    },
+    {
+      "type": "cli",
+      "verb": "rules",
+      "example": "drag-lint rules --json",
+      "usage": "drag-lint rules --json (each rule row carries notice: true for a run notice id, false for a finding rule)"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-23",
+    "by": "ENGINE",
+    "build": "2.3.0",
+    "surfaceHash": "bb30dab67d6d2eb1144d61e4af7357a02f357fd295dc3344893098b5c97bfce9"
+  }
+}
