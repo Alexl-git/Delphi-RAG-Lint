@@ -1593,12 +1593,12 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..24] of string = (
+  KNOWN_PREDICATES: array[0..26] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
     'not-declared-type?', 'oracle-via?', 'not-oracle-via?', 'not-metaclass-receiver?', 'enclosing-class-descends?',
-    'not-enclosing-class-descends?', 'not-declared-var?', 'value-match?');
+    'not-enclosing-class-descends?', 'not-declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -3021,6 +3021,47 @@ begin
   Result:= Hit <> ANegate;
 end;
 
+{ (#declared-class-descends? @cls "TForm" "TFrame") / (#not-declared-class-descends? @cls "TForm" "TFrame")
+  -- DEBTAIL24. @cls is a declClass; its own name is the name of the declType that holds it. The positive
+  form passes only when the oracle PROVES that class descends from at least one named ancestor, following
+  the whole chain (a form deriving from a project base form is found). The negative form passes otherwise
+  (no oracle, no proof), so a run with no index fires exactly as before. }
+function EvalDeclaredClassDescends(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;
+  ACache: TDeclScopeCache; ANegate: Boolean): Boolean;
+const
+  MIN_ARGS = 3;  { op + @cap + at least one ancestor name }
+  CAP_ARG  = 1;
+  FIRST_NAME_ARG = 2;
+var
+  Cur: TTSNode;
+  Nm : TTSNode;
+  Cls: string ;
+  Hit: Boolean;
+begin
+  if (Length(AArgs) < MIN_ARGS) or not AArgs[CAP_ARG].IsCapture then Exit(True);
+  Hit:= False;
+  if ACache.Oracle <> nil then
+  begin
+    Cur:= ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex);
+    while not Cur.IsNull and (Cur.NodeType <> 'declType') do Cur:= Cur.Parent;
+    if not Cur.IsNull then
+    begin
+      Nm := Cur.ChildByField('name');
+      Cls:= NodeText(Nm, ASource);
+      if Pos('<', Cls) > 0 then Cls:= Copy(Cls, 1, Pos('<', Cls) - 1);
+      Cls:= Copy(Cls, LastDelimiter('.', Cls) + 1, MaxInt);
+      if (not Nm.IsNull) and (Cls <> '') then
+        for var I: Integer:= FIRST_NAME_ARG to High(AArgs) do
+          if (not AArgs[I].IsCapture) and ACache.Oracle.ClassDescends(Cls, AArgs[I].StringValue) then
+          begin
+            Hit:= True;
+            Break;
+          end;
+    end;
+  end;
+  Result:= Hit <> ANegate;
+end;
+
 // Evaluate one predicate. Returns True if it passes.
 function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@2453, cyclomatic-complexity@38af, cognitive-complexity@362f -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch
   ACache: TDeclScopeCache): Boolean;
@@ -3142,6 +3183,8 @@ begin
     Exit(EvalValueMatch(AMatch, ASource, AArgs));
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then
     Exit(EvalEnclosingDescends(AMatch, ASource, AArgs, ACache, Op = 'not-enclosing-class-descends?'));
+  if (Op = 'declared-class-descends?') or (Op = 'not-declared-class-descends?') then
+    Exit(EvalDeclaredClassDescends(AMatch, ASource, AArgs, ACache, Op = 'not-declared-class-descends?'));
 
   { Unreachable for a loaded rule since v165 LAZYQ: CreateCompiled refuses a query whose
     predicate is not in KNOWN_PREDICATES. Pass, as before, for any other caller. }

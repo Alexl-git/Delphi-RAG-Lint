@@ -1,0 +1,8 @@
+# FPFIX24-7 P1: property directives (read/write/index/default/stored/name) are not reserved words -> no finding on lines 9-11.
+# TP control: upper-case Function/StdCall/External (13), Procedure (15), Begin (16) still fire.
+reserved-word-casing 13
+reserved-word-casing 15
+reserved-word-casing 16
+!reserved-word-casing 9
+!reserved-word-casing 10
+!reserved-word-casing 11

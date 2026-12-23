@@ -1,0 +1,8 @@
+# FPFIX24-7 P2: external imports (cdecl external, with/without name) and COM _AddRef are not renamable -> no finding on lines 5, 7, 8, 14.
+# TP control: do_work (9 decl, 11 impl) still fires.
+method-pascalcase 9
+method-pascalcase 11
+!method-pascalcase 5
+!method-pascalcase 7
+!method-pascalcase 8
+!method-pascalcase 14

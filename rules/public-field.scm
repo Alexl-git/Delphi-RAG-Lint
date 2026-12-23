@@ -13,11 +13,13 @@
 ; form's cross-form state, and the designer never offers a property wizard for it. A class whose
 ; ancestor list NAMES TForm / TCustomForm / TFrame / TCustomFrame / TDataModule (optionally unit-qualified,
 ; before any further ancestor or interface) is skipped. A form that derives from an intermediate base form is
-; still flagged: the ancestor is not readable from the declaration alone.
-; Pinned by DLTester area v230debtriage23.
+; skipped too when the index PROVES the chain reaches one of them (2.4 DEBTAIL24:
+; #not-declared-class-descends? walks type_ancestors through project base forms); with no
+; index the rule fires as before. Pinned by DLTester areas v230debtriage23 and v240debtail24.
 ((declClass
   (declSection
     (kPublic)
     (declField name: (identifier) @warn))) @cls
   (#not-match? @cls "(?i)^(packed\\s+)?record\\b")
-  (#not-match? @cls "(?i)^class\\s*\\(\\s*(Vcl\\.Forms\\.|FMX\\.Forms\\.|Forms\\.|Vcl\\.Controls\\.)?(TForm|TCustomForm|TFrame|TCustomFrame|TDataModule)\\s*[,)]"))
+  (#not-match? @cls "(?i)^class\\s*\\(\\s*(Vcl\\.Forms\\.|FMX\\.Forms\\.|Forms\\.|Vcl\\.Controls\\.)?(TForm|TCustomForm|TFrame|TCustomFrame|TDataModule)\\s*[,)]")
+  (#not-declared-class-descends? @cls "TForm" "TCustomForm" "TFrame" "TCustomFrame" "TDataModule"))
