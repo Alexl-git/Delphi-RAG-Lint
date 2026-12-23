@@ -48,3 +48,10 @@ Expected reds of the next full battery after INT24: **33** (16 of them the prepr
 | cyclefix_dryrun PS runner | DESIGN | KEPT: T4fs13 W4 needs a library-copy redesign before the PS runner can retire. |
 | CASTCRACK23 own-cracker skip has no fixture | DESIGN | Needs a store; CASTFN24 adds the with-store fixture. |
 | Publish ACCEPT ORM3 CLIENT log control | ENV | Index DLTester1 once per platform in a fixed order before the re-parse (controller step in the publish recipe). |
+
+## Deploy checklist (PUBLISH240)
+
+| Item | Class | Step |
+|---|---|---|
+| Themed stand-alone exes ship WITH the 2.4 plugin BPL | OWNER / deploy | The 2.4 plugin passes --theme / --ui-font / --code-font to drag-lint-view, dl-console, drag-lint-config, ConvRulesEditor, dl-field-repo and dl-project-setup; a 2.3 drag-lint-view.exe exits 2 on those switches. Replace all six exes together with dclDragLintWizard.bpl in one deploy, never the BPL alone. |
+| Plugin BPL packaging | check | dclDragLintWizard.dpk contains DRagLint.Core.DirWalk, OwnRoots, Settings, DragLint.Plugin.Theme/ThemeHook: BPL build W1033 = 0 (INT24, 2026-12-23). |
