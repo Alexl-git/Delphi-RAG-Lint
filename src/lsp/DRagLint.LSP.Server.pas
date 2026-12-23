@@ -2637,6 +2637,12 @@ type
 /// engine -- never reach DropEphemeralStore, so the next server start removes what they left.</remarks>
 function SweepStaleEphemeralStores(const pDir: string): Integer;  // dl:ok unused-public-symbol@e7cc -- EPHEMTEMP 1.71: public so the DLTester area v171ephemtemp drives the sweep white-box; the tester is outside this project
 
+/// <summary>True when ADir is the top of a checkout: a .git folder, a .git file (a worktree) or a .hg folder.</summary>
+/// <param name="ADir">The folder to test; a bare drive 'C:' is allowed.</param>
+/// <returns>True when it holds the marker.</returns>
+/// <remarks>The marker is probed as 'C:\.git', never as the drive-relative 'C:.git' (2.4 GENPACWD24).</remarks>
+function IsRepositoryRoot(const ADir: string): Boolean;  // dl:ok unused-public-symbol@e7cc -- GENPACWD24: public so the DLTester area v240genpacwd24 drives it white-box
+
 implementation
 
 uses
@@ -4406,8 +4412,9 @@ function IsRepositoryRoot(const ADir: string): Boolean;
 var
   Git: string;
 begin
-  Git:= TPath.Combine(ADir, '.git');
-  Result:= TDirectory.Exists(Git) or TFile.Exists(Git) or TDirectory.Exists(TPath.Combine(ADir, '.hg'));
+  { IncludeTrailingPathDelimiter, not TPath.Combine: 'C:' + '.git' is relative to the current folder of C: }
+  Git:= IncludeTrailingPathDelimiter(ADir) + '.git';
+  Result:= TDirectory.Exists(Git) or TFile.Exists(Git) or TDirectory.Exists(IncludeTrailingPathDelimiter(ADir) + '.hg');
 end;
 
 { Project files directly in ADir, sorted; a .dpr only when no .dproj of its name exists. }

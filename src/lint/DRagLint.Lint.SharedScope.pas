@@ -424,6 +424,12 @@ function UndecidedSites: TArray<TUndecidedSite>;
 /// </remarks>
 function IsUndecidedSite(const AFile: string; ALine: Integer; const ARule: string): Boolean;
 
+/// <summary>The repository folder of ADir: the nearest ancestor (ADir included) holding a .git or .hg entry.</summary>
+/// <param name="ADir">The folder to start from.</param>
+/// <returns>That folder; '' when there is none.</returns>
+/// <remarks>A drive root is probed as 'C:\.git', never as the drive-relative 'C:.git' (2.4 GENPACWD24).</remarks>
+function RepoRootOf(const ADir: string): string;
+
 /// <summary>B16 (1.52 BK-XPROJ): adds the sibling indexes a run can find WITHOUT a manifest
 /// section, so a unit another project compiles is judged there too.</summary>
 /// <param name="APrimaryDb">The run's --db ('' = the manifest picked it).</param>
@@ -743,8 +749,9 @@ begin
   D:= ExcludeTrailingPathDelimiter(ADir);
   while D <> '' do
   begin
-    if TDirectory.Exists(TPath.Combine(D, '.git')) or TFile.Exists(TPath.Combine(D, '.git'))
-       or TDirectory.Exists(TPath.Combine(D, '.hg')) then Exit(D);
+    { IncludeTrailingPathDelimiter, not TPath.Combine: 'C:' + '.git' is relative to the current folder of C: }
+    if TDirectory.Exists(IncludeTrailingPathDelimiter(D) + '.git') or TFile.Exists(IncludeTrailingPathDelimiter(D) + '.git')
+       or TDirectory.Exists(IncludeTrailingPathDelimiter(D) + '.hg') then Exit(D);
     Up:= ExtractFileDir(D);
     if SameText(Up, D) then Break;
     D:= Up;

@@ -33,6 +33,14 @@ type
     [Test] procedure RootIsTheRepositoryAboveTheProject;
     /// <summary>Control: no marker anywhere and a neutral current folder: the project folder (the unchanged behaviour).</summary>
     [Test] procedure RootIsTheProjectFolderWithoutAnyRepository;
+    /// <summary>MigrateDbs.FindHgRoot: no .hg above the folder is '' from a current folder holding a .hg (RED before the fix);
+    /// control: a .hg above the folder is found.</summary>
+    [Test] procedure FindHgRootIgnoresTheCurrentFolder;
+    /// <summary>SharedScope.RepoRootOf: same contract for .git / .hg; control: a .git above the folder is found.</summary>
+    [Test] procedure RepoRootOfIgnoresTheCurrentFolder;
+    /// <summary>LSP IsRepositoryRoot on a bare drive 'C:' is False from a current folder holding a .git (RED before the fix);
+    /// control: a folder with a .git is a root.</summary>
+    [Test] procedure IsRepositoryRootIgnoresTheCurrentFolder;
   end;
 
 implementation
@@ -40,7 +48,10 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DRagLint.Refactor.GateBaselineCache;
+  DRagLint.Refactor.GateBaselineCache,
+  DRagLint.CLI.MigrateDbs,
+  DRagLint.Lint.SharedScope,
+  DRagLint.LSP.Server;
 
 procedure TDLV240genpacwd24GateRootTest.SetupFixture;
 begin
@@ -50,7 +61,7 @@ end;
 
 procedure TDLV240genpacwd24GateRootTest.TearDownFixture;
 begin
-  SetCurrentDir(FOldCwd); // dl:ok ignored-must-use-result -- restoring the folder in cleanup; a failure has no recovery
+  SetCurrentDir(FOldCwd); // dl:ok ignored-must-use-result@3cdd -- restoring the folder in cleanup; a failure has no recovery
   FreeAndNil(FFx);
 end;
 
@@ -63,7 +74,7 @@ begin
   try
     Assert.AreEqual(IncludeTrailingPathDelimiter(FFx.P('plain\proj')), RootOf(FFx.P('plain\proj\P.dproj')));
   finally
-    SetCurrentDir(FOldCwd); // dl:ok ignored-must-use-result -- restoring the folder in cleanup; a failure has no recovery
+    SetCurrentDir(FOldCwd); // dl:ok ignored-must-use-result@3cdd -- restoring the folder in cleanup; a failure has no recovery
   end;
 end;
 
@@ -76,7 +87,7 @@ begin
   try
     Assert.AreEqual(IncludeTrailingPathDelimiter(FFx.P('repo')), RootOf(FFx.P('repo\sub\proj\P.dproj')));
   finally
-    SetCurrentDir(FOldCwd); // dl:ok ignored-must-use-result -- restoring the folder in cleanup; a failure has no recovery
+    SetCurrentDir(FOldCwd); // dl:ok ignored-must-use-result@3cdd -- restoring the folder in cleanup; a failure has no recovery
   end;
 end;
 
@@ -88,7 +99,52 @@ begin
   try
     Assert.AreEqual(IncludeTrailingPathDelimiter(FFx.P('plain2\proj')), RootOf(FFx.P('plain2\proj\P.dproj')));
   finally
-    SetCurrentDir(FOldCwd); // dl:ok ignored-must-use-result -- restoring the folder in cleanup; a failure has no recovery
+    SetCurrentDir(FOldCwd); // dl:ok ignored-must-use-result@3cdd -- restoring the folder in cleanup; a failure has no recovery
+  end;
+end;
+
+procedure TDLV240genpacwd24GateRootTest.FindHgRootIgnoresTheCurrentFolder;
+begin
+  FFx.Put('cwdhg\.hg\x', 'x');
+  FFx.Put('hgplain\proj\P.dproj', '<Project/>');
+  FFx.Put('hgrepo\.hg\x', 'x');
+  FFx.Put('hgrepo\sub\P.dproj', '<Project/>');
+  Assert.IsTrue(SetCurrentDir(FFx.P('cwdhg')), 'cwd set');
+  try
+    Assert.AreEqual('', FindHgRoot(FFx.P('hgplain\proj')));
+    Assert.AreEqual('', FindHgRoot(ExtractFileDrive(FFx.Work) + '\'), 'the drive root itself');
+    Assert.AreEqual(FFx.P('hgrepo'), FindHgRoot(FFx.P('hgrepo\sub')));
+  finally
+    SetCurrentDir(FOldCwd); // dl:ok ignored-must-use-result@3cdd -- restoring the folder in cleanup; a failure has no recovery
+  end;
+end;
+
+procedure TDLV240genpacwd24GateRootTest.RepoRootOfIgnoresTheCurrentFolder;
+begin
+  FFx.Put('cwdgit\.git', 'gitdir: nowhere');
+  FFx.Put('rrplain\proj\P.dproj', '<Project/>');
+  FFx.Put('rrrepo\.git\HEAD', 'ref: x');
+  FFx.Put('rrrepo\sub\P.dproj', '<Project/>');
+  Assert.IsTrue(SetCurrentDir(FFx.P('cwdgit')), 'cwd set');
+  try
+    Assert.AreEqual('', RepoRootOf(FFx.P('rrplain\proj')));
+    Assert.AreEqual('', RepoRootOf(ExtractFileDrive(FFx.Work) + '\'), 'the drive root itself');
+    Assert.AreEqual(FFx.P('rrrepo'), RepoRootOf(FFx.P('rrrepo\sub')));
+  finally
+    SetCurrentDir(FOldCwd); // dl:ok ignored-must-use-result@3cdd -- restoring the folder in cleanup; a failure has no recovery
+  end;
+end;
+
+procedure TDLV240genpacwd24GateRootTest.IsRepositoryRootIgnoresTheCurrentFolder;
+begin
+  FFx.Put('cwdlsp\.git', 'gitdir: nowhere');
+  FFx.Put('lsprepo\.git\HEAD', 'ref: x');
+  Assert.IsTrue(SetCurrentDir(FFx.P('cwdlsp')), 'cwd set');
+  try
+    Assert.IsFalse(IsRepositoryRoot(ExtractFileDrive(FFx.Work)), 'a bare drive is no repository root');
+    Assert.IsTrue(IsRepositoryRoot(FFx.P('lsprepo')), 'control: a folder holding .git is a root');
+  finally
+    SetCurrentDir(FOldCwd); // dl:ok ignored-must-use-result@3cdd -- restoring the folder in cleanup; a failure has no recovery
   end;
 end;
 
