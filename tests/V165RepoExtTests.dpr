@@ -8,6 +8,16 @@ program V165RepoExtTests;
       (--project must be on the command line: SchemaRepositoryOf reads it only there).
   Exit 0, 1 on an exception, 2 on a usage error. Build: build\_build_v164_repolookup_tests_local.bat. }
 uses
+  {$IFDEF EurekaLog}
+  EMemLeaks,
+  EResLeaks,
+  EDebugExports,
+  EFixSafeCallException,
+  EMapWin32,
+  EAppConsole,
+  EDialogConsole,
+  ExceptionLog7,
+  {$ENDIF EurekaLog}
   System.SysUtils,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,

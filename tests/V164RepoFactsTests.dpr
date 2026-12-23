@@ -12,6 +12,16 @@ program V164RepoFactsTests;
   Output is TAB-separated, one fact per line (`field`, `column`, `dsinfo`, `enum`, `form`, `key`, `dstable`, `facts`).
   Exit 0, 1 on an exception, 2 on a usage error. Build: build\_build_v164_repofacts_tests_local.bat. }
 uses
+  {$IFDEF EurekaLog}
+  EMemLeaks,
+  EResLeaks,
+  EDebugExports,
+  EFixSafeCallException,
+  EMapWin32,
+  EAppConsole,
+  EDialogConsole,
+  ExceptionLog7,
+  {$ENDIF EurekaLog}
   System.SysUtils,
   System.Classes,
   System.StrUtils,

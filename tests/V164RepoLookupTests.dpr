@@ -9,6 +9,16 @@ program V164RepoLookupTests;
   The lint config is the default one plus every --enable id (both rules are OFF by default, REVFIX-164 SF1).
   Exit 0, 1 on an exception, 2 on a usage error. Build: build\_build_v164_repolookup_tests_local.bat. }
 uses
+  {$IFDEF EurekaLog}
+  EMemLeaks,
+  EResLeaks,
+  EDebugExports,
+  EFixSafeCallException,
+  EMapWin32,
+  EAppConsole,
+  EDialogConsole,
+  ExceptionLog7,
+  {$ENDIF EurekaLog}
   System.SysUtils,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,

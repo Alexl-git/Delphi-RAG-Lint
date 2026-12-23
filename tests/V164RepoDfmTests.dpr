@@ -10,6 +10,16 @@ program V164RepoDfmTests;
   `facts nil` when the project names no repository. Exit 0, 1 on an exception, 2 on a usage error.
   Build: build\_build_v164_repodfm_tests_local.bat. }
 uses
+  {$IFDEF EurekaLog}
+  EMemLeaks,
+  EResLeaks,
+  EDebugExports,
+  EFixSafeCallException,
+  EMapWin32,
+  EAppConsole,
+  EDialogConsole,
+  ExceptionLog7,
+  {$ENDIF EurekaLog}
   System.SysUtils,
   DRagLint.Core.Interfaces,
   DRagLint.Core.Model,
