@@ -336,6 +336,7 @@ type
     function CountAfterLoop(const ACtx: TIdxCtx): Boolean;
     function TwinCountLoop(const ACtx: TIdxCtx): Boolean;
     function DatasetWalk(const ACtx: TIdxCtx): Boolean;
+    function MidpointSearch(const ACtx: TIdxCtx): Boolean;
     function DatasetTouched(const AX: string; AFrom, ATo: Cardinal; AAllowFirst: Boolean): Boolean;
     function ExactCountType(const AX: string): Boolean;
     function FetchedAllBefore(const AX: string; ABefore: Cardinal): Boolean;
@@ -2669,6 +2670,8 @@ begin
     { 2.5 IDXGUARD25 (tier 2): a count read after its loop, twin loops, a dataset walk }
     if (not ACtx.Hi) and (CountAfterLoop(ACtx) or TwinCountLoop(ACtx) or DatasetWalk(ACtx)) then ACtx.Hi:= True;
     if ACtx.Lo and ACtx.Hi then Exit;
+    { 2.5 IDXMIDFP25: a binary search midpoint lies within the array on both sides }
+    if MidpointSearch(ACtx) then Exit;
     { 1.52 IDXRANGE3: the bounds the index's writes and guards give (index chains, a constant cap,
       a for counter copied out of its loop, a rounded float behind a range guard) }
     if (not ACtx.Lo) and BoundAt(ACtx.Idx, ACtx.Access, False, 0, V) and (not IsNeutralBound(V))
@@ -4613,6 +4616,82 @@ begin
   if not (Inner = Wh) then Exit;  // dl:ok nonminimal-bool@dfbe -- REVIEWED 2026-12-23 IDXGUARD25: TTSNode declares Equal but no NotEqual; <> does not compile
   if not ConstInitBefore(ACtx, Step, Wh, Wh.StartByte, Wh.EndByte, C0) then Exit;
   Result:= C0 <= K;
+end;
+
+{ 2.5 IDXMIDFP25: a classic binary search. `Lo := 0 (Low(A)); Hi := High(A) (Length(A) - 1); while Lo <= Hi do
+  begin Mid := (Lo + Hi) div 2; .. A[Mid] ..; Lo := Mid + 1 / Hi := Mid - 1 end` -- Mid is the midpoint of two
+  bounds that start within the array and only move inward, so it lies within it. Fail closed: Lo, Hi, Mid local,
+  Mid written once (a statement ahead of the access in this loop), Lo / Hi each written once outside the loop (the
+  dominating initialiser, of the same array) and inside it only by the two inward steps, after Mid's write; no size
+  change of the array FromB the initialisers to the end of the loop. Any other write, another array or a bound of
+  Length(A) without the - 1 gets no proof. }
+function TBnRun.MidpointSearch(const ACtx: TIdxCtx): Boolean;  // dl:ok too-many-exit-points@2ea3, cyclomatic-complexity@4fa6 -- REVIEWED 2026-12-23 IDXMIDFP25: guard clauses per syntax shape; each early exit is a classification, one test per part of the idiom
+var
+  Wh, Mid, InitLo, InitHi, Inner: TTSNode;
+  LoN, HiN, LowT, HighT: string;
+  M: TMatch;
+  Evs: TArray<TTSNode>;
+  FromB: Cardinal;
+
+  { every write of AName: one initialiser before the loop (AInit), the rest the inward step AStep after Mid }
+  function Steps(const AName, AStep: string; out AInit: TTSNode): Boolean;
+  var
+    W: TTSNode;
+  begin
+    Result:= False;
+    AInit:= Default(TTSNode);
+    if not DeclaresLocal(FCurProc, AName) then Exit;
+    for W in EventsOf(AName) do
+    begin
+      if (W.NodeType <> 'assignment') or (AssignTarget(W) <> AName) then Exit;
+      if NodeWithin(W, Wh) then
+      begin
+        if (W.StartByte < Mid.EndByte) or (TightText(Txt(W.ChildByField('rhs'))) <> AStep) then Exit;
+      end
+      else
+      begin
+        if (not AInit.IsNull) or (W.EndByte > Wh.StartByte) or not StmtDominates(W, Wh) then Exit;
+        AInit:= W;
+      end;
+    end;
+    Result:= not AInit.IsNull;
+  end;
+
+begin
+  Result:= False;
+  if ACtx.IdxInfo.IsParam or (ACtx.Info.Kind < dkArray) or ACtx.Info.Ambig then Exit;  { dkArray, dkDynArray: the last two kinds }
+  Wh:= ACtx.Access.Parent;
+  while (not Wh.IsNull) and not IsLoopNode(Wh) do
+  begin
+    if (Wh.NodeType = 'defProc') or (Wh.NodeType = 'lambda') then Exit;
+    Wh:= Wh.Parent;
+  end;
+  if Wh.IsNull or (Wh.NodeType <> 'while') then Exit;
+  M:= TRegEx.Match(TightText(Txt(Wh.ChildByField('condition'))), '^\(?([a-z_]\w*)<=([a-z_]\w*)\)?$');
+  if not M.Success then Exit;
+  LoN:= M.Groups[1].Value;
+  HiN:= M.Groups[2].Value;
+  if (LoN = HiN) or (LoN = ACtx.Idx) or (HiN = ACtx.Idx) or (LoN = ACtx.Arr) or (HiN = ACtx.Arr) then Exit;
+  { Mid: its one write, a statement of an enclosing list ahead of the access, in this loop, the midpoint }
+  Evs:= EventsOf(ACtx.Idx);
+  if (Length(Evs) <> 1) or not DeclaresLocal(FCurProc, ACtx.Idx) then Exit;
+  Mid:= Evs[0];
+  if (Mid.NodeType <> 'assignment') or not NodeWithin(Mid, Wh) or not StmtDominates(Mid, ACtx.Access) then Exit;
+  Inner:= Mid.Parent;
+  while (not Inner.IsNull) and not IsLoopNode(Inner) do Inner:= Inner.Parent;
+  if not (Inner = Wh) then Exit;  // dl:ok nonminimal-bool@dfbe -- REVIEWED 2026-12-23 IDXMIDFP25: TTSNode declares Equal but no NotEqual; <> does not compile
+  M:= TRegEx.Match(TightText(Txt(Mid.ChildByField('rhs'))),
+    '^(\(' + LoN + '\+' + HiN + '\)|\(' + HiN + '\+' + LoN + '\)|' + LoN + '\+\(' + HiN + '-' + LoN + '\))(div2|shr1)$');
+  if not M.Success then Exit;
+  if not (Steps(LoN, ACtx.Idx + '+1', InitLo) and Steps(HiN, ACtx.Idx + '-1', InitHi)) then Exit;
+  { the starting bounds: within the array on both sides (a static array with a low bound other than 0 needs Low / High) }
+  LowT:= TightText(Txt(InitLo.ChildByField('rhs')));
+  HighT:= TightText(Txt(InitHi.ChildByField('rhs')));
+  if (LowT <> 'low(' + ACtx.Arr + ')') and not ((LowT = '0') and ((ACtx.Info.Kind = dkDynArray) or (ACtx.Info.Lo = 0))) then Exit;
+  if (HighT <> 'high(' + ACtx.Arr + ')') and not ((HighT = 'length(' + ACtx.Arr + ')-1') and ((ACtx.Info.Kind = dkDynArray) or (ACtx.Info.Lo = 0))) then Exit;
+  { the array keeps its size FromB the initialisers to the end of the loop }
+  FromB:= if InitLo.EndByte < InitHi.EndByte then InitLo.EndByte else InitHi.EndByte;
+  Result:= not SizeChangedIn(ACtx.Arr, FromB, Wh.EndByte);
 end;
 
 { ORM3 uJobList:997: `idx := Map.GetValueOrDefault(..)`, `Map.Items[..]`, `Map[k]` -- an index read
