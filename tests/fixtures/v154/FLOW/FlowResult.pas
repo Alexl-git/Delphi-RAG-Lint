@@ -84,7 +84,7 @@ end;
 
 function Append(const S: string): string;
 begin
-  Result := Result + S; // FIRE managed-result-read-first
+  Result := Result + S; // silent (FPFIX25-2): first-statement string accumulate
 end;
 
 function Grow(const A: TArray<Integer>): TArray<Integer>;

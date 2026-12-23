@@ -1506,6 +1506,70 @@ begin
   Result:= (ANode.NodeType = 'exprUnary') and HasChild(ANode, ['kAt']);
 end;
 
+{ AName is the name of a parameter of ARoutine. }
+function IsParamName(const ARoutine: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+begin
+  Result:= False;
+  for var LArg: TTSNode in Arguments(ARoutine) do
+    for var LName: TTSNode in DeclaredNames(LArg) do
+      if SameText(NodeText(LName, ASrc), AName) then Exit(True);
+end;
+
+{ Every assignment under ANode writes a parameter of ARoutine (or a member / element of one). }
+function OnlyParamAssigns(const ANode, ARoutine: TTSNode; const ASrc: TBytes): Boolean;
+begin
+  Result:= True;
+  if ANode.NodeType = 'assignment' then
+  begin
+    var LBase: TTSNode:= ANode.ChildByField('lhs');
+    while MatchStr(LBase.NodeType, ['exprDot', 'exprSubscript']) and (LBase.NamedChildCount > 0) do LBase:= LBase.NamedChild(0);
+    Exit((LBase.NodeType = 'identifier') and IsParamName(ARoutine, NodeText(LBase, ASrc), ASrc));
+  end;
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if not OnlyParamAssigns(ANode.NamedChild(I), ARoutine, ASrc) then Exit(False);
+end;
+
+{ AUse sits in the leading run of the body that only normalises parameters: `if P < 0 then P := 0;`, `P := Trim(P);`,
+  clamp and default of the incoming value. Such a statement is the routine's way to accept its input, not a local use (FPFIX25-2).
+  A bare assignment counts only when it transforms the value by a call (P:= Trim(P)): N:= 0 and N:= N + 1 use N as a local. }
+function EntryNormalise(const ARoutine, AUse: TTSNode; const ASrc: TBytes): Boolean;
+var
+  LBody, LNode: TTSNode;
+  LShape: Boolean;
+begin
+  Result:= False;
+  LBody:= ARoutine.ChildByField('body');
+  if LBody.IsNull then Exit;
+  for var I: Integer:= 0 to LBody.NamedChildCount - 1 do
+  begin
+    LNode:= LBody.NamedChild(I);
+    if MatchStr(LNode.NodeType, ['kBegin', 'kEnd', 'comment']) then Continue;
+    while (LNode.NodeType = 'statement') and (LNode.NamedChildCount = 1) do LNode:= LNode.NamedChild(0);
+    LShape:= MatchStr(LNode.NodeType, ['assignment', 'if', 'ifElse']) and OnlyParamAssigns(LNode, ARoutine, ASrc)
+      and ((LNode.NodeType <> 'assignment') or (LNode.ChildByField('rhs').NodeType = 'exprCall'));
+    if (LNode.StartByte <= AUse.StartByte) and (AUse.EndByte <= LNode.EndByte) then Exit(LShape);
+    if not LShape then Exit;
+  end;
+end;
+
+{ Two numeric types of one size (Single / Cardinal, Double / UInt64 / TDateTime): an absolute over one is a bit
+  reinterpretation, no size mismatch. AType is any case. }
+function EqualSizeNumeric(const AType, AOther: string): Boolean;
+const
+  SIZE_2: array[0..3] of string = ('word', 'smallint', 'int16', 'uint16');
+  SIZE_4: array[0..8] of string = ('single', 'cardinal', 'longword', 'integer', 'longint', 'uint32', 'int32', 'fixedint', 'fixeduint');
+  SIZE_8: array[0..5] of string = ('double', 'uint64', 'int64', 'tdatetime', 'currency', 'qword');
+  function SizeOfType(const AName: string): Integer;
+  begin
+    Result:= 0;
+    if MatchText(AName, SIZE_2) then Result:= 2
+    else if MatchText(AName, SIZE_4) then Result:= 4
+    else if MatchText(AName, SIZE_8) then Result:= 8;
+  end;
+begin
+  Result:= (SizeOfType(AType) > 0) and (SizeOfType(AType) = SizeOfType(AOther)) and (not SameText(AType, AOther));
+end;
+
 function LastName(const AName: string): string;
 begin
   Result:= Copy(AName, LastDelimiter('.', AName) + 1, MaxInt);
@@ -2104,6 +2168,35 @@ var
     end;
   end;
 
+  { The first statement of the body. }
+  function FirstStatement(const AStmt: TTSNode): Boolean;
+  var
+    LBody, LFirst: TTSNode;
+  begin
+    LBody:= ARoutine.ChildByField('body');
+    Result:= False;
+    if LBody.IsNull then Exit;
+    for var K: Integer:= 0 to LBody.NamedChildCount - 1 do
+    begin
+      LFirst:= LBody.NamedChild(K);
+      if MatchStr(LFirst.NodeType, ['kBegin', 'comment']) then Continue;
+      while (LFirst.NodeType = 'statement') and (LFirst.NamedChildCount = 1) do LFirst:= LFirst.NamedChild(0);
+      Exit((LFirst.StartByte = AStmt.StartByte) and (LFirst.EndByte = AStmt.EndByte));
+    end;
+  end;
+
+  { Result := Result + ... as the first statement of a string function: it builds the value from the empty string (FPFIX25-2). }
+  function StringAccumulates(const ANode: TTSNode): Boolean;
+  var
+    Up: TTSNode;
+  begin
+    Result:= False;
+    if not MatchText(Flat(Header(ARoutine).ChildByField('type')), ['string', 'unicodestring', 'ansistring', 'widestring']) then Exit;
+    Up:= ANode.Parent;
+    while (not Up.IsNull) and (Up.NodeType <> 'assignment') and MatchStr(Up.NodeType, ['exprBinary', 'exprParens', 'exprCall', 'exprArgs', 'exprDot', 'exprSubscript']) do Up:= Up.Parent;
+    Result:= (not Up.IsNull) and (Up.NodeType = 'assignment') and SameText(Flat(Up.ChildByField('lhs')), RESULT_NAME) and FirstStatement(Up);
+  end;
+
   procedure Judge;
   var
     Node: TTSNode;
@@ -2111,6 +2204,7 @@ var
     for Node in ResultReads(Item.Node) do
     begin
       if (not First.IsNull) and (First.StartByte <= Node.StartByte) then Continue;
+      if StringAccumulates(Node) then Continue;
       if FilledEarlier(Item.Node, Node) or (State.May[Slot] and (not ReachedUnset(ARoutine, Node))) then Continue;
       First:= Node;
       May  := State.May[Slot];
@@ -2431,6 +2525,9 @@ begin
   Up  := Path.Parent;
   if IsAssignTarget(Path) or IsAddressOf(Up) or MatchStr(Up.NodeType, ['with', 'inherited', 'exprParens']) then Exit(False);
   if (Up.NodeType = 'foreach') and (Up.ChildByField('iterable') = Path) then Exit(False);
+  { C.Sb.Append(..): a call on a member of a member runs on whatever reference the field holds and may change it (FPFIX25-2) }
+  if (Up.NodeType = 'exprCall') and (Up.ChildByField('entity') = Path) and (Path.NodeType = 'exprDot')
+     and (Path.NamedChildCount > 0) and (Path.NamedChild(0).NodeType = 'exprDot') then Exit(False);
   if (AUse.Parent.NodeType = 'exprDot') and (not MemberOnlyRead(Text(AUse.Parent.ChildByField('rhs')), AType)) then Exit(False);
   Result:= (Up.NodeType <> 'exprArgs') or ArgumentOnlyRead(Path, Up);
 end;
@@ -2541,7 +2638,7 @@ begin
     AddUses(ARoutine, Text(AName), FSrc, List);
     for Use in List do
     begin
-      if not SetsParam(Use, ARecord, APointer) then Continue;
+      if (not SetsParam(Use, ARecord, APointer)) or EntryNormalise(ARoutine, Use, FSrc) then Continue;
       Emit(RULE_VALUE_SET, SEVERITY_HINT, Format('The by-value parameter "%s" is used as a local variable: the caller does not see the new value',
         [Text(AName)]), Use);
       Exit;
@@ -2809,6 +2906,7 @@ var
 begin
   Decl:= TargetDecl(AOverlay, ATarget);
   if (not Decl.IsNull) and (Decl.NodeType = 'declArg') and Decl.ChildByField('type').IsNull then Exit(True);
+  if (not Decl.IsNull) and EqualSizeNumeric(Flat(AOverlay.ChildByField('type')), Flat(Decl.ChildByField('type'))) then Exit(True);
   Result:= ClassLike(Flat(AOverlay.ChildByField('type'))) and (Decl.IsNull or ClassLike(Flat(Decl.ChildByField('type'))));
 end;
 
