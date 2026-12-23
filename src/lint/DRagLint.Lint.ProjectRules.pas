@@ -321,11 +321,18 @@ const
   CInitDepDead   = 2;
 
   CCycleFixPointerHead = ' fix: drag-lint cycles --fix --project ';
+  { 2.4 FPFIX24-4 D5: units named in a circular-uses message; a 114-unit cycle is not a 2 KB message. }
+  CCycleNameCap = 12;
 
 function CycleFixPointer(const pProject, pStem: string): string;
 begin
   var Proj:= if pProject = '' then '<X.dproj>' else if pProject.Contains(' ') then '"' + pProject + '"' else pProject;
   Result:= CCycleFixPointerHead + Proj + ' --unit ' + pStem;
+end;
+
+function IsStudioLibraryPath(const pPath: string): Boolean;
+begin
+  Result:= LowerCase(pPath).Contains('\embarcadero\studio\');
 end;
 
 function WithCycleFixPointer(const pMessage, pProject, pStem: string): string;
@@ -737,10 +744,14 @@ var
               if UnitName.TryGetValue(Comp[Idx], Nm0) then Sorted.Add(Nm0);
             end;
             var Names: string:= '';
-            for Idx:= 0 to Sorted.Count - 1 do
+            for Idx:= 0 to Min(Sorted.Count, CCycleNameCap) - 1 do
             begin
               if Names <> '' then Names:= Names + ' -> ';  // dl:ok concat-in-loop@89cd -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
               Names:= Names + Sorted[Idx];  // dl:ok concat-in-loop@8a2a -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+            end;
+            if Sorted.Count > CCycleNameCap then
+            begin
+              Names:= Names + Format(' -> ... and %d more', [Sorted.Count - CCycleNameCap]);
             end;
           { Anchor at the alphabetically-first unit's fid. }
           var Anchor: Int64:= Comp.Last;
@@ -1525,6 +1536,10 @@ begin
       var ReaderPath: string:= AStore.GetFilePath(E.ReaderFileId);
       var DeclPath  : string:= AStore.GetFilePath(E.DeclFileId  );
       if (ReaderPath = '') or (DeclPath = '') then Continue;
+      { 2.4 FPFIX24-4 P2: the census is about PROJECT units. A platform-library unit
+        (System.Classes pidWin32 / pidWin64, System.SysUtils fm* constants) that
+        sits in the project index is a provider nobody can consolidate or inject. }
+      if IsStudioLibraryPath(DeclPath) or IsStudioLibraryPath(ReaderPath) then Continue;
       var DeclUnit  : string:= UnitNameCached(DeclPath  );
       var ReaderUnit: string:= UnitNameCached(ReaderPath);
       if AckOf.ContainsKey(Key(E.ReaderFileId, DeclUnit)) then Continue;
