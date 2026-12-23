@@ -3557,7 +3557,9 @@ var
     if EndsText('NodeType', Nm) then Exit(True);
     var Up: TTSNode:= N.Parent;
     while (not Up.IsNull) and (Up.NodeType <> 'defProc') and (Up.NodeType <> 'defFunc') do
+    begin
       Up:= Up.Parent;
+    end;
     if Up.IsNull then Exit;
     var Body: string:= NodeStr(Up);
     var P: Integer:= PosEx(Nm, Body, 1);
@@ -3570,10 +3572,16 @@ var
         var Asg: Integer:= PosEx(':=', Body, After);
         var Semi: Integer:= PosEx(';', Body, After);
         var Gap: string:= '';  // text between the name and := : empty, or `: string` of an inline var
-        if Asg > 0 then Gap:= Trim(Copy(Body, After, Asg - After));
+        if Asg > 0 then
+        begin
+          Gap:= Trim(Copy(Body, After, Asg - After));
+        end;
         if (Asg > 0) and ((Semi = 0) or (Asg < Semi)) and ((Gap = '') or (Gap[1] = ':')) then
         begin
-          if Semi = 0 then Semi:= Length(Body) + 1;
+          if Semi = 0 then
+          begin
+            Semi:= Length(Body) + 1;
+          end;
           if EndsText('.NodeType', Trim(Copy(Body, Asg + 2, Semi - Asg - 2))) then Exit(True);
         end;
       end;
@@ -3623,14 +3631,25 @@ var
       Up:= Up.Parent;
     end;
   end;
+  { 2.4 STREQFP24: either operand is a case-exact tag: the empty literal / .NodeType, a named tag constant or a node-type variable. }
+  function OperandIsExactTag(const N: TTSNode): Boolean;
+  begin
+    Result:= OperandIsCaseExact(N) or OperandIsNamedConst(N) or OperandIsNodeTypeVar(N);
+  end;
+  function EitherIsExactTag(const L, R: TTSNode): Boolean;
+  begin
+    Result:= OperandIsExactTag(L) or OperandIsExactTag(R);
+  end;
+  function BothCaseNormalised(const L, R: TTSNode): Boolean;
+  begin
+    Result:= OperandIsCaseNormalised(L) and OperandIsCaseNormalised(R);
+  end;
   { 2.3 FPFIX23B + STREQ23: both operands are strings and neither is case-exact, a named constant or (as a pair)
     case-normalised, and the compare is not inside Assert.*: the string-equality-comparison condition. }
   function BothCaseSensitiveStrings(const L, R: TTSNode): Boolean;
   begin
-    Result:= OperandIsString(L) and OperandIsString(R) and not OperandIsCaseExact(L) and not OperandIsCaseExact(R)
-             and not OperandIsNamedConst(L) and not OperandIsNamedConst(R)
-             and not OperandIsNodeTypeVar(L) and not OperandIsNodeTypeVar(R)
-             and not (OperandIsCaseNormalised(L) and OperandIsCaseNormalised(R))
+    Result:= OperandIsString(L) and OperandIsString(R) and not EitherIsExactTag(L, R)
+             and not BothCaseNormalised(L, R)
              and not InsideAssertCall(L);
   end;
 
