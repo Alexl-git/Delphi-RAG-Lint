@@ -7,6 +7,11 @@
   "since": "1.46.0-alpha",
   "summary": "MCP tool: the call-graph neighbourhood of a symbol within 1..3 hops",
   "intro": "Ask an MCP client for get_neighbors to see everything one to three resolved call edges away from a symbol, callers and callees alike, each with its fewest hops. The answer is capped at 200 rows and always states how many were omitted.",
+  "help": {
+    "what": "The MCP tool get_neighbors, served by `drag-lint serve --db <index>`, returns every symbol within one to three resolved call edges of the symbol you name, callers and callees together, each row with the fewest hops at which it was reached. It reads only resolved call edges from the index, so a call the resolver could not bind is not in the answer. At most 200 rows come back, and the reply always states how many more were omitted.",
+    "when": "Use it from an AI client or another MCP host when a question is about the neighbourhood of a routine rather than one direction: what a change to it can reach two calls away, which helpers sit around it, or which part of the graph to read before a refactor. For callers only, find_callers is narrower and cheaper.",
+    "example": "Start the server with `drag-lint serve --db _D-RAG\\App.sqlite`, then call the tool with `{\"qname\": \"Orders.TOrder.Post\", \"hops\": 2}`. The reply lists, for example, `Orders.TOrder.Validate` at 1 hop and `Db.TTxn.Commit` at 2 hops, followed by the omitted count when the 200-row cap was reached."
+  },
   "wikiPage": "MCP-Get-Neighbors",
   "surfaces": [
     {

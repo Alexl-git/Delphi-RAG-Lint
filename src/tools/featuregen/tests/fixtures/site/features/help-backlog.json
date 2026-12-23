@@ -1,0 +1,12 @@
+{
+  "purpose": "test fixture: every entry predates the FEATHELP24 help requirement",
+  "ids": [
+    "ask",
+    "find-callers",
+    "find-text",
+    "fix-refactor",
+    "fix-uses",
+    "internal-thing",
+    "selftest-thing"
+  ]
+}

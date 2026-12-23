@@ -215,3 +215,7 @@ src/tools/project-setup/*.smoke.txt
 drag-lint-plugin.ini
 # written by msbuild on every build of dl-console.dproj (the checked-in resource is dl-console-app.res)
 src/tools/dl-console/dl-console.res
+
+# FEATHELP24 (owner 2026-12-22): feature screenshots FEATURE_<id>_SHOT<n>.png|svg|jpg live on disk only -- no history, a retake overwrites;
+# featuregen build copies them to WWW\help\dl\features\shots\ (the website copy README and wiki pages link).
+/features/shots/

@@ -64,7 +64,9 @@ const
 /// <param name="pReg">Loaded registry: the wiki link map and the leaf order come from it.</param>
 /// <param name="pRepo">Repo root; the wiki body is read from docs\wiki\&lt;WikiPage&gt;.md when that file exists.</param>
 /// <param name="pImages">Receives the images the wiki body pulls in.</param>
-/// <returns>The page text with LF line ends: front matter, title, summary, intro, How to run it, Where to click, Needs,
+/// <returns>The page text with LF line ends: front matter, title, summary, intro, the help sections (What it does, When to
+/// use it, Example, Flags that matter, more paragraphs; each shot marker expanded to its image + caption, or dropped when the
+/// shot has no file in features\shots -- the image then joins pImages as shots\&lt;file&gt;), How to run it, Where to click, Needs,
 /// Details and the footer. When the wiki body has its own "Running it from the CLI" or "Usage" section, How to run it keeps
 /// only the link to cli.md. A cli surface usage field replaces the --help line; flags render as a Flags table; pitfalls as a
 /// Pitfalls list; steps as a numbered list under the surface bullet. Where to click is derived from the surfaces alone
@@ -459,6 +461,79 @@ begin
     Result := '## Where to click'#10#10 + Result + #10;
 end;
 
+// FEATHELP24: a shot marker becomes the image (features\shots, copied to the site's features\shots) and its caption; a shot
+// with no file, or a marker with no shots[] row, renders as nothing (the check and "featuregen shots --missing" list it).
+function ExpandShots(const pText: string; const pEntry: TFeatureEntry; const pRepo: string; var pImages: TArray<TImageRef>): string;
+var
+  lM: TMatch;
+  lShot: TShot;
+  lN, lPos: Integer;
+  lFile, lRepl: string;
+  lImg: TImageRef;
+  lHave: Boolean;
+begin
+  Result := '';
+  lPos := 1;
+  for lM in TRegEx.Matches(pText, '\{\{shot:(\d+)\}\}') do
+  begin
+    Result := Result + Copy(pText, lPos, lM.Index - lPos);
+    lPos := lM.Index + lM.Length;
+    lN := StrToIntDef(lM.Groups[1].Value, 0);
+    lRepl := '';
+    for lShot in pEntry.Shots do
+      if lShot.N = lN then
+      begin
+        lFile := FindShotFile(pRepo, pEntry.Id, lN);
+        if lFile <> '' then
+        begin
+          lRepl := '![' + lShot.Alt + '](shots/' + lFile + ')'#10#10'*' + lShot.Caption + '*';
+          lHave := False;
+          for lImg in pImages do
+            if SameText(lImg.Target, 'shots\' + lFile) then
+              lHave := True;
+          if not lHave then
+          begin
+            lImg.Source := SHOTS_DIR + '\' + lFile;
+            lImg.Target := 'shots\' + lFile;
+            pImages := pImages + [lImg];
+          end;
+        end;
+        Break;
+      end;
+    Result := Result + lRepl;
+  end;
+  Result := (Result + Copy(pText, lPos, MaxInt)).Replace(#13#10, #10);
+  Result := TRegEx.Replace(Result, '\n{3,}', #10#10).Trim;
+end;
+
+{ FEATHELP24: the entry's verbose help as page sections, in the fixed order what / when / example / flags / more. }
+function HelpSection(const pEntry: TFeatureEntry; const pRepo: string; var pImages: TArray<TImageRef>): string;
+var
+  lS: string;
+
+  procedure Put(const pHeading, pText: string);
+  var
+    lBody: string;
+  begin
+    lBody := ExpandShots(pText, pEntry, pRepo, pImages);
+    if lBody <> '' then
+    begin
+      if pHeading <> '' then
+        Result := Result + '## ' + pHeading + #10#10;
+      Result := Result + lBody + #10#10;
+    end;
+  end;
+
+begin
+  Result := '';
+  Put('What it does', pEntry.Help.What);
+  Put('When to use it', pEntry.Help.When);
+  Put('Example', pEntry.Help.Example);
+  Put('Flags that matter', pEntry.Help.Flags);
+  for lS in pEntry.Help.More do
+    Put('', lS);
+end;
+
 function RenderLeaf(const pEntry: TFeatureEntry; const pFmt: TSiteFormat; const pReg: TRegistry; const pRepo: string;
   out pImages: TArray<TImageRef>): string;
 var
@@ -492,6 +567,7 @@ begin
   Result := FrontMatter(pEntry, pFmt, pReg) + #10'# ' + pEntry.Title + #10#10 + lSummary + #10#10;
   if pEntry.Intro <> '' then
     Result := Result + pEntry.Intro + #10#10;
+  Result := Result + HelpSection(pEntry, pRepo, pImages);
   Result := Result + HowToRun(pEntry, pFmt, lHasCliSection) + FlagsSection(pEntry) + WhereToClick(pEntry);
   if Length(pEntry.Requires) > 0 then
   begin
@@ -972,10 +1048,18 @@ var
   lR: string;
   lF: TFlag;
   lQ: TQuestion;
+  lSh: TShot;
 begin
   CheckField(pEntry, 'title', pEntry.Title, False);
   CheckField(pEntry, 'summary', pEntry.Summary, False);
   CheckField(pEntry, 'intro', pEntry.Intro, False);
+  for lR in HelpTexts(pEntry.Help) do
+    CheckField(pEntry, 'help', lR, False);
+  for lSh in pEntry.Shots do
+  begin
+    CheckField(pEntry, 'shots.caption', lSh.Caption, False);
+    CheckField(pEntry, 'shots.alt', lSh.Alt, False);
+  end;
   for lR in pEntry.Requires do
     CheckField(pEntry, 'requires', lR, False);
   for lS in pEntry.Surfaces do

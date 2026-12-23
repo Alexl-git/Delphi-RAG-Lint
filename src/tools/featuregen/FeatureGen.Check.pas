@@ -89,6 +89,8 @@ type
     KnownIds: TList<string>;  // dl:ok public-field@2f01 -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
     /// <summary>Every id listed in seed-backlog.json, all teams.</summary>
     SeedBacklog: TArray<string>;  // dl:ok public-field@5995 -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
+    /// <summary>Entry ids listed in features\help-backlog.json "ids": exempt from the help requirement until HELPEXPAND24 writes their help; empty when the file is absent.</summary>
+    HelpBacklog: TArray<string>;  // dl:ok public-field@f955 -- REVIEWED 2026-12-22 FEATHELP24: same plain data-holder class as the fields above
     /// <summary>exemptions.json verbs keys.</summary>
     ExemptVerbs: TArray<string>;  // dl:ok public-field@20a6 -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
     /// <summary>exemptions.json captions keys.</summary>
@@ -842,6 +844,17 @@ begin
       lRoot.Free;
     end;
   end;
+  lF := TPath.Combine(pRepo, HELP_BACKLOG_PATH);
+  if TFile.Exists(lF) then
+  begin
+    lRoot := ReadJsonObject(lF);
+    try
+      for lV in JItems(lRoot, 'ids') do
+        HelpBacklog := HelpBacklog + [ItemText(lV)];
+    finally
+      lRoot.Free;
+    end;
+  end;
   lF := TPath.Combine(lFeatures, 'exemptions.json');
   if TFile.Exists(lF) then
   begin
@@ -882,6 +895,128 @@ begin
     Result := Result + [pTag + ': lastVerified.date ''' + lDate + ''' is in the future'];
   if not InOrd(lBuild, pCtx.ChangelogVersions) then
     Result := Result + [pTag + ': lastVerified.build ''' + lBuild + ''' is not a CHANGELOG version'];
+end;
+
+{ ---- FEATHELP24: verbose help + screenshots (docs\wiki\featuregen.md "Verbose help and screenshots") ---- }
+
+function SameProse(const pA, pB: string): Boolean;
+begin
+  Result := (pA <> '') and SameText(pA.Trim.TrimRight(['.']), pB.Trim.TrimRight(['.']));
+end;
+
+{ The texts that name the entry's commands: drag-lint <verb>, a menu path, a caption, an MCP tool, keys, an LSP method,
+  an exe, a script or a workflow doc. }
+function SurfaceCommandNames(const pEntry: TJSONObject): TArray<string>;
+var
+  lS: TJSONValue;
+  lT: string;
+begin
+  Result := nil;
+  for lS in JItems(pEntry, 'surfaces') do
+  begin
+    lT := JS(lS, 'type');
+    if SameText(lT, 'cli') then
+      Result := Result + ['drag-lint ' + JS(lS, 'verb')]
+    else if InCI(lT, ['ide-menu', 'tool-window', 'script']) then
+      Result := Result + [JS(lS, 'path')]
+    else if InCI(lT, ['ide-context', 'ide-about']) then
+      Result := Result + [JS(lS, 'caption')]
+    else if SameText(lT, 'mcp') then
+      Result := Result + [JS(lS, 'tool')]
+    else if SameText(lT, 'shortcut') then
+      Result := Result + [JS(lS, 'keys')]
+    else if SameText(lT, 'lsp') then
+      Result := Result + [JS(lS, 'method')]
+    else if SameText(lT, 'exe') then
+      Result := Result + [JS(lS, 'name')]
+    else if SameText(lT, 'workflow') then
+      Result := Result + [JS(lS, 'doc')];
+  end;
+end;
+
+{ Shot markers vs shots[] rows: every marker has a row, every row is placed, no number twice. }
+function ShotProblems(const pEntry: TJSONObject; const pTexts: TArray<string>; const pTag: string): TArray<string>;
+var
+  lMarks, lRows: TList<Integer>;
+  lF: string;
+  lX: TJSONValue;
+  lN: Integer;
+begin
+  Result := nil;
+  lMarks := TList<Integer>.Create;
+  lRows := TList<Integer>.Create;
+  try
+    for lF in pTexts do
+      for lN in ShotMarkers(lF) do
+        if not lMarks.Contains(lN) then
+          lMarks.Add(lN);
+    for lX in JItems(pEntry, 'shots') do
+    begin
+      lN := StrToIntDef(JS(lX, 'n'), 0);
+      if lRows.Contains(lN) then
+        Result := Result + [pTag + ': shots[] lists n=' + IntToStr(lN) + ' twice']
+      else
+        lRows.Add(lN);
+    end;
+    for lN in lMarks do
+      if lN < 1 then
+        Result := Result + [pTag + ': {{shot:' + IntToStr(lN) + '}}: shot numbers start at 1']
+      else if not lRows.Contains(lN) then
+        Result := Result + [pTag + ': {{shot:' + IntToStr(lN) + '}} has no shots[] row (caption + alt)'];
+    for lN in lRows do
+      if not lMarks.Contains(lN) then
+        Result := Result + [pTag + ': shots[] n=' + IntToStr(lN) + ' is never placed (no {{shot:' + IntToStr(lN) + '}} in help)'];
+  finally
+    lRows.Free;
+    lMarks.Free;
+  end;
+end;
+
+{ The help rules of one hand entry; see the wiki section for the why of each. }
+function HelpProblems(const pEntry: TJSONObject; const pCtx: TCheckContext; const pTag, pId, pStatus: string): TArray<string>;
+var
+  lHelp, lS, lX: TJSONValue;
+  lName, lF: string;
+  lTexts, lNames: TArray<string>;
+  lNamed, lHasFlags: Boolean;
+begin
+  Result := nil;
+  lHelp := JVal(pEntry, 'help');
+  if not Assigned(lHelp) then
+  begin
+    if not InOrd(pId, pCtx.HelpBacklog) and InCI(pStatus, ['shipped', 'experimental', 'internal']) then
+      Result := Result + [pTag + ': help is required (what / when / example, plus flags when a cli surface lists flags) and must name the command; see docs\wiki\featuregen.md "Verbose help and screenshots"'];
+    if Length(JItems(pEntry, 'shots')) > 0 then
+      Result := Result + [pTag + ': shots[] without help: nothing places them ({{shot:n}} lives in help)'];
+    Exit;
+  end;
+  if InOrd(pId, pCtx.HelpBacklog) then
+    Result := Result + [pTag + ': help is written; remove ''' + pId + ''' from ' + HELP_BACKLOG_PATH];
+  if lHelp is not TJSONObject then
+    Exit; // the schema reports the type
+  for lF in ['what', 'when', 'example'] do
+    if SameProse(JS(lHelp, lF), JS(pEntry, 'title')) or SameProse(JS(lHelp, lF), JS(pEntry, 'summary'))
+      or SameProse(JS(lHelp, lF), JS(pEntry, 'intro')) then
+      Result := Result + [pTag + ': help.' + lF + ' repeats the title / summary / intro; say what the reader does not know yet'];
+  if SameProse(JS(lHelp, 'when'), JS(lHelp, 'what')) then
+    Result := Result + [pTag + ': help.when repeats help.what'];
+  lHasFlags := False;
+  for lS in JItems(pEntry, 'surfaces') do
+    if SameText(JS(lS, 'type'), 'cli') and (Length(JItems(lS, 'flags')) > 0) then
+      lHasFlags := True;
+  if lHasFlags and not SameText(JS(pEntry, 'noFlags'), 'true') and IsBlank(JS(lHelp, 'flags')) then
+    Result := Result + [pTag + ': help.flags is required: a cli surface lists flags (say which ones matter and why)'];
+  lTexts := [JS(lHelp, 'what'), JS(lHelp, 'when'), JS(lHelp, 'example'), JS(lHelp, 'flags')];
+  for lX in JItems(lHelp, 'more') do
+    lTexts := lTexts + [ItemText(lX)];
+  lNames := SurfaceCommandNames(pEntry);
+  lNamed := False;
+  for lName in lNames do
+    if (lName.Trim <> '') and LowerCase(JoinS(lTexts, #10)).Contains(LowerCase(lName.Trim)) then
+      lNamed := True;
+  if not lNamed and (Length(lNames) > 0) then
+    Result := Result + [pTag + ': help names no command of the entry (name one of: ' + JoinS(lNames, ' | ') + ')'];
+  Result := Result + ShotProblems(pEntry, lTexts, pTag);
 end;
 
 function CheckEntry(const pEntry: TJSONObject; const pCtx: TCheckContext; const pStem: string; pChild: Boolean;  // dl:ok cyclomatic-complexity@b82e, cognitive-complexity@dc6e -- REVIEWED 2026-10-26 (re-stamped: the shipped-entry stamp now reads verified OR lastVerified): one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like; REVIEWED 2026-12-15 v169 INT-ROLL7: code unchanged since the review, only the measure changed
@@ -1063,6 +1198,8 @@ begin
     for lX in JItems(pEntry, 'tests') do
       if not RepoRelativeExists(pCtx.Repo, ItemText(lX)) then
         lP.Add(lTag + ': tests path ''' + ItemText(lX) + ''' does not exist');
+    if not pChild then
+      lP.AddRange(HelpProblems(pEntry, pCtx, lTag, lId, lStatus));
     Result := lP.ToArray;
   finally
     lP.Free;
@@ -1120,6 +1257,8 @@ type
     procedure CheckGenerated;
     procedure CheckConsole;
     procedure CheckStale(const pHand: TArray<TJSONObject>);
+    /// <summary>FEATHELP24: notes (never failures) for declared shots with no file and shot files no entry declares.</summary>
+    procedure CheckShots(const pHand: TArray<TJSONObject>);
     procedure CheckProse(const pEntries: TArray<TJSONObject>);
   public
     constructor Create(const pRepo: string; const pLive: TLiveSurface; pLevel: TCheckLevel; const pExtra: TArray<TJSONObject>;
@@ -2173,6 +2312,44 @@ begin
   end;
 end;
 
+procedure TChecker.CheckShots(const pHand: TArray<TJSONObject>);
+var
+  lE: TJSONObject;
+  lX: TJSONValue;
+  lMissing, lUndeclared, lDeclared: TList<string>;
+  lF, lStem: string;
+  lN: Integer;
+begin
+  lMissing := TList<string>.Create;
+  lUndeclared := TList<string>.Create;
+  lDeclared := TList<string>.Create;
+  try
+    for lE in pHand do
+      for lX in JItems(lE, 'shots') do
+      begin
+        lN := StrToIntDef(JS(lX, 'n'), 0);
+        lStem := ShotStem(JS(lE, 'id'), lN);
+        lDeclared.Add(LowerCase(lStem));
+        if FindShotFile(FRepo, JS(lE, 'id'), lN) = '' then
+          lMissing.Add(lStem);
+      end;
+    if TDirectory.Exists(TPath.Combine(FRepo, SHOTS_DIR)) then
+      for lF in SortedFiles(TPath.Combine(FRepo, SHOTS_DIR), '*') do
+        if not lDeclared.Contains(LowerCase(TPath.GetFileNameWithoutExtension(lF))) then
+          lUndeclared.Add(TPath.GetFileName(lF));
+    if lMissing.Count > 0 then
+      FNotes.Add(Format('shots: %d declared screenshot(s) have no file in %s (first: %s); the page hides them -- featuregen shots --missing',
+        [lMissing.Count, SHOTS_DIR, lMissing[0]]));
+    if lUndeclared.Count > 0 then
+      FNotes.Add(Format('shots: %d file(s) in %s match no shots[] row (first: %s) -- featuregen shots',
+        [lUndeclared.Count, SHOTS_DIR, lUndeclared[0]]));
+  finally
+    lDeclared.Free;
+    lUndeclared.Free;
+    lMissing.Free;
+  end;
+end;
+
 procedure TChecker.CheckStale(const pHand: TArray<TJSONObject>);
 var
   lE: TJSONObject;
@@ -2925,7 +3102,7 @@ begin
     end;
     lFiles := SortedFiles(TPath.Combine(FRepo, 'features\templates'), '*')
       + [TPath.Combine(FRepo, 'features\related-projects.json'), TPath.Combine(FRepo, 'features\exemptions.json'), TPath.Combine(FRepo, 'features\seed-backlog.json'),
-         TPath.Combine(FRepo, FLAG_ALIASES_PATH)]
+         TPath.Combine(FRepo, FLAG_ALIASES_PATH), TPath.Combine(FRepo, HELP_BACKLOG_PATH)]
       + SortedFiles(TPath.Combine(FRepo, 'features\families'), '*.json');
     for lF in lFiles do
       if TFile.Exists(lF) then
@@ -3008,6 +3185,7 @@ begin
       CheckGenerated;
     CheckConsole;
     CheckStale(lHand);
+    CheckShots(lHand);
     CheckDocsStale(lHand);
   finally
     lCtx.Free;

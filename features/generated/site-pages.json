@@ -1,7 +1,7 @@
 {
   "features/about-and-status.md": {
-    "hash": "7108cfd4765b3df9dccd9e98973b0f33af4b574e2715407dc092635c51899ea8",
-    "version": "1.67.0-alpha"
+    "hash": "10df4faacdf88ef1ab790090dbcd5348028f1d5918458823cfb54f84a120537d",
+    "version": "2.3.0"
   },
   "features/add-missing-units-to-uses-whole-unit.md": {
     "hash": "0bcb8dac2b8cd630b58ad2b44501a3420fffb540c024723cd3388eb451bced3a",
@@ -836,8 +836,8 @@
     "version": "2.0.1"
   },
   "features/mcp-get-neighbors.md": {
-    "hash": "abc6223a6e37b12e474ff8b1598e75ad3abf851c3b156a2fa82f6f153b5c6f13",
-    "version": "2.1.0"
+    "hash": "abe950db97ba1c6efe64c42ea835347c321cdf481281f69df617ae07e9eeb72e",
+    "version": "2.3.0"
   },
   "features/mcp-god-nodes.md": {
     "hash": "56ed79ac7262b418ef82929ebaca6cf86f7ed2ae20c2e4df52da57f2d0b1a1e2",
@@ -904,8 +904,8 @@
     "version": "2.0.1"
   },
   "features/outline.md": {
-    "hash": "699c10da42c8f0ff73ec110671eec79b23eb399addcfacab5c04056e46cfb5c1",
-    "version": "1.70.0-alpha"
+    "hash": "48a03b76ce5c331e936b47460e3e50f773ea2eda3146939fd3818550260bebd2",
+    "version": "2.3.0"
   },
   "features/output-encoding.md": {
     "hash": "021cf5b799658b3a1533598efd500a87037e008374c400e9be66dd0832150169",
