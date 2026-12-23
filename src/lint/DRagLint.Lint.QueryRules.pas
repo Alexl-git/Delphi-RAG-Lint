@@ -3622,7 +3622,7 @@ begin
         Seen.Add(Rule.Id + '|' + LowerCase(ExtractFileName(ScmPath)), ScmPath);
         List.Add(Rule);
       except
-        on E: Exception do Writeln(Format('  RULE-LOAD-FAIL %s: %s', [ScmPath, E.Message]));
+        on E: Exception do Writeln(ErrOutput, Format('  RULE-LOAD-FAIL %s: %s', [ScmPath, E.Message]));
       end;
     end;
     Result:= List.ToArray;
@@ -3710,7 +3710,7 @@ begin
         Todo[I].AdoptQuery(nil, ErrOffs[I], ErrTypes[I], True);
         Err:= LoadErrs[I];
       end;
-      if Err <> '' then Writeln(Format('  RULE-LOAD-FAIL %s: %s', [Todo[I].SourcePath, Err]));
+      if Err <> '' then Writeln(ErrOutput, Format('  RULE-LOAD-FAIL %s: %s', [Todo[I].SourcePath, Err]));
     end;
     if RuleProfileArmed then
       Writeln(ErrOutput, Format('[rule-load] %d rules compiled: wall %.3f s, cpu-sum %.3f s',
