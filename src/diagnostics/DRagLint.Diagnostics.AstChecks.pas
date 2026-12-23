@@ -406,9 +406,9 @@ type
       /// <remarks>
       /// Under ARC these mutual strong interface references leak; fix by marking one side
       /// [weak] or [unsafe]. Interface detection uses the I-prefix convention; only mutual (2-cycle)
-      /// pairs are reported. A field declared [weak] / [unsafe] adds no edge, and neither does a field of an interface
-      /// the holding class itself implements (a wrapper / decorator link, acyclic by construction). Pure AST across all
-      /// files; no DB. Never raises.
+      /// pairs are reported. A field declared [weak] / [unsafe] adds no edge. A same-interface wrapper field still
+      /// does (indistinguishable from a real cycle by type alone; mark it with dl:ok). Pure AST across all files; no DB.
+      /// Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
       /// <para>Calls: AddImpl, CharInSet, CollectFields, Copy, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles.ExtractFile, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles.HoldsImplementedBy, HandleClass, Integer, IsIntfName (+21 more)</para>
@@ -5038,11 +5038,9 @@ var
       Result:= Txt.Contains('[weak') or Txt.Contains('[unsafe');
     end;
 
-    { IFACECYCLE25: AOwn = the interfaces the holding class itself implements. A field of an interface the holder
-      implements is a wrapper / decorator link (TLogging(IStore) holds an IStore): two such classes read as a
-      cycle by type alone, but the chain is built outside-in and is acyclic by construction. [weak]/[unsafe]
-      fields hold no strong reference. Neither adds an edge. }
-    procedure CollectFields(const N: TTSNode; AHolds: TList<string>; AOwn: TList<string>);
+    { IFACECYCLE25: [weak]/[unsafe] fields hold no strong reference and add no edge. A same-interface wrapper
+      field is NOT skipped: static analysis cannot tell a decorator chain from a real cycle (folder/file nodes). }
+    procedure CollectFields(const N: TTSNode; AHolds: TList<string>);
     var
       I  : Integer;
       Tn : TTSNode;
@@ -5055,10 +5053,10 @@ var
         if not Tn.IsNull then
         begin
           Nm:= LeadIdent(NodeStr(Tn));
-          if IsIntfName(Nm) and (AOwn.IndexOf(LowerCase(Nm)) < 0) and not IsWeakField(N) then AHolds.Add(LowerCase(Nm));
+          if IsIntfName(Nm) and not IsWeakField(N) then AHolds.Add(LowerCase(Nm));
         end;
       end;
-      for I:= 0 to N.NamedChildCount - 1 do CollectFields(N.NamedChild(I), AHolds, AOwn);
+      for I:= 0 to N.NamedChildCount - 1 do CollectFields(N.NamedChild(I), AHolds);
     end;
 
     procedure HandleClass(const ADeclType: TTSNode);
@@ -5067,7 +5065,7 @@ var
       I                    : Integer      ;
       FoundCls             : Boolean      ;
       Disp, Low, P         : string       ;
-      Holds, Own           : TList<string>;
+      Holds                : TList<string>;
       N2                   : TCycNode      ;
       Pt                   : TTSPoint     ;
     begin
@@ -5086,7 +5084,6 @@ var
       Disp:= NodeStr(NameN);
       Low := LowerCase(Disp);
       if Low = '' then Exit;
-      Own:= TList<string>.Create;
       Holds:= TList<string>.Create;
       try
         { implemented interfaces = direct typeref children with an I-prefix name }
@@ -5096,14 +5093,10 @@ var
           if Ch.NodeType = 'typeref' then
           begin
             P:= LeadIdent(NodeStr(Ch));
-            if IsIntfName(P) then
-            begin
-              AddImpl(LowerCase(P), Low);
-              Own.Add(LowerCase(P));
-            end;
+            if IsIntfName(P) then AddImpl(LowerCase(P), Low);
           end;
         end;
-        CollectFields(Cls, Holds, Own);
+        CollectFields(Cls, Holds);
         N2.Disp := Disp;
         N2.Path := APath;
         Pt:= NameN.StartPoint;
@@ -5112,7 +5105,6 @@ var
         N2.Holds:= Holds.ToArray;
       finally
         Holds.Free;
-        Own.Free;
       end;
       Nodes.AddOrSetValue(Low, N2);
     end;

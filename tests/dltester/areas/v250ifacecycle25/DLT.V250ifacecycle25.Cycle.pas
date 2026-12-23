@@ -1,9 +1,8 @@
 unit DLT.V250ifacecycle25.Cycle;
 
 /// <summary>2.5 IFACECYCLE25: interface-reference-cycle. Two classes that each hold an interface the other
-/// implements leak under ARC, unless the holding field is [weak] / [unsafe] (no strong reference), or the
-/// field is of an interface the holder itself implements (a wrapper / decorator chain, built outside-in, acyclic
-/// by construction). A real strong cycle (parent holds IChild, child holds IParent) still fires once.</summary>
+/// implements leak under ARC, unless the holding field is [weak] / [unsafe] (no strong reference). A same-interface wrapper chain
+/// is NOT skipped (fail-closed: it cannot be told from a real cycle by type alone) and fires once. A real strong cycle (parent holds IChild, child holds IParent) still fires once.</summary>
 /// <remarks>One scratch fixture (fx\), indexed by the engine under test into a scratch DB; lint-all --json once.
 /// Control uCtl keeps the negative checks from passing vacuously. Category v250ifacecycle25.</remarks>
 
@@ -66,7 +65,7 @@ begin
       '  TOwnerU = class(TInterfacedObject, IOwnerU)', '  private', '    FKid: IKidU;', '  end;',
       '  TKidU = class(TInterfacedObject, IKidU)', '  private', '    [unsafe] FOwner: IOwnerU;', '  end;',
       'implementation', 'end.']));
-    { uWrap: two wrappers of IStore, each holding the IStore it wraps -- a chain, not a cycle }
+    { uWrap: two wrappers of IStore, each holding the IStore it wraps -- NOT skipped (a decorator chain cannot be told from a real cycle by type alone): fires once (control) }
     Fx.Put('fx\uWrap.pas', Src(['unit uWrap;', 'interface', 'type', '  IStore = interface', '  end;',
       '  TLoggingStore = class(TInterfacedObject, IStore)', '  private', '    FInner: IStore;', '  end;',
       '  TCachingStore = class(TInterfacedObject, IStore)', '  private', '    FInner: IStore;', '  end;',
@@ -83,7 +82,7 @@ begin
       'count=' + IntToStr(Length(TT4b.InFile(Cy, 'uWeak.pas'))));
     FRec.Add('unsafe_field_silent: no finding in uUnsafe.pas', Length(TT4b.InFile(Cy, 'uUnsafe.pas')) = 0,
       'count=' + IntToStr(Length(TT4b.InFile(Cy, 'uUnsafe.pas'))));
-    FRec.Add('wrapper_chain_silent: no finding in uWrap.pas', Length(TT4b.InFile(Cy, 'uWrap.pas')) = 0,
+    FRec.Add('wrapper_chain_fires: one finding in uWrap.pas', Length(TT4b.InFile(Cy, 'uWrap.pas')) = 1,
       'count=' + IntToStr(Length(TT4b.InFile(Cy, 'uWrap.pas'))));
     FRec.Add('strong_cycle_ctl: one finding in uCtl.pas', Length(TT4b.InFile(Cy, 'uCtl.pas')) = 1,
       'count=' + IntToStr(Length(TT4b.InFile(Cy, 'uCtl.pas'))));
@@ -106,7 +105,7 @@ initialization
   TC4Registry.Add('V250ifacecycle25Check', ['index exits 0',
     'weak_field_silent: no finding in uWeak.pas',
     'unsafe_field_silent: no finding in uUnsafe.pas',
-    'wrapper_chain_silent: no finding in uWrap.pas',
+    'wrapper_chain_fires: one finding in uWrap.pas',
     'strong_cycle_ctl: one finding in uCtl.pas']);
   TDUnitX.RegisterTestFixture(TDLTV250ifacecycle25CycleTest);
 
