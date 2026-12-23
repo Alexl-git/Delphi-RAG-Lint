@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint rules disable` silences one lint rule for a single line (a `dl:ok` marker), a unit or the whole project (`rule_overrides` in drag-lint-lint.json), with a reason and a date; `drag-lint rules enable` undoes it. In the IDE use the editor's right-click menu or drag-lint > Code Quality > Disable Rule... Unit and project scope never write into the source.",
     "when": "Use it when a finding is right for most of the code but not here: a deliberate empty handler, a legacy unit kept as it is.",
-    "example": "```text\ndrag-lint rules disable --rule empty-except --scope line --in Src\\Unit1.pas --line 18 --reason \"logged by the caller\"\ndrag-lint rules disable --rule empty-except --scope unit --in Src\\Unit1.pas --reason \"legacy unit, kept as is\"\n```\n\nThe first adds a marker on line 18; the second records the override in the lint configuration.",
+    "example": "```text\ndrag-lint rules disable --rule empty-except --scope line --in Sample.pas --line 8 --reason \"logged by the caller\"\ndisabled \"empty-except\" on Sample.pas:<line>\n```\n\nThe line scope writes a marker on that line: `type  // dl:ok empty-except@1303 -- REVIEWED 2026-12-22: logged by the caller`. `--scope unit` and `--scope project` record the override in the lint configuration instead (not run here).",
     "flags": "--rule names the rule; --scope line|unit|project says how wide; --in and --line locate the code; --reason is the recorded why; --project or --config says where a project-wide override is written; --json for tools."
   },
   "wikiPage": "v152-disable-rule",

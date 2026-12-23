@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint > Code Quality > Top Symbols (fan-in)...` in the IDE, or `drag-lint top --db <index>` on the command line, lists the symbols that the most other places reference, ranked by that fan-in count. It reads the index; no source is parsed.",
     "when": "Use it before a refactoring or a rename to see which symbols everything leans on, and so where a change costs the most. It is also a quick way to meet an unfamiliar code base: the top rows are its vocabulary.",
-    "example": "```text\ndrag-lint top --db _D-RAG\\App.sqlite --by fanin --limit 20\n```\n\nprints the 20 most-referenced symbols, one per row with its count, highest first. In the IDE choose drag-lint > Code Quality > Top Symbols (fan-in)... to get the same list in a window.",
+    "example": "```text\ndrag-lint top --db _D-RAG\\App.sqlite --by fanin --limit 5\nfan-in  name                    kind        sample qualified name\n 53508  Result                  method      DRagLint.FieldRepo.FbDdl.TDdlParser.Result\n 25856  Integer\n 25483  []\n 23081  string\n 20617  Exit\n5 row(s) (fan-in = how many references in the index use this name; ambiguous if multiple symbols share it)\n```\n\nranks NAMES by how many references use them, highest first; built-in names such as Result, Integer and Exit rank high, and a name shared by several symbols counts them together. In the IDE choose drag-lint > Code Quality > Top Symbols (fan-in)... to get the same list in a window.",
     "flags": "--db names the index (required). --by fanin is the ranking (the default). --limit N keeps the first N rows. --json prints rows for scripts."
   },
   "wikiPage": "Top-Symbols-fan-in",

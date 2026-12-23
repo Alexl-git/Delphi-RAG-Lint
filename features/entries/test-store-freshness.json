@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint test-store-freshness --db <index.sqlite>` is a probe that the test runners call to check whether an index store is fresh enough to measure against. It takes only --db and does nothing else; it is not meant for day-to-day use.",
     "when": "You do not need it. It exists so the self-test batteries can ask one question of a store; if you want to know whether your own index is current, run `drag-lint index --project <x.dproj>` or `drag-lint info`.",
-    "example": "```text\ndrag-lint test-store-freshness --db _D-RAG\\App.sqlite\n```\n\nruns the probe against that index and exits; a test runner reads the exit code, not the text.",
+    "example": "```text\ndrag-lint test-store-freshness --db _D-RAG\\App.sqlite\nPASS: test-store-freshness\n```\n\nruns the probe against that index, prints PASS and exits 0; a test runner reads the exit code, not the text.",
     "flags": "--db names the index store to probe (the only flag the verb accepts)."
   },
   "wikiPage": "Maintenance",

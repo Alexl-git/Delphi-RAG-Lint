@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint lint` rules for the object model: `equals-without-gethashcode`, `event-call-without-assigned`, `duplicate-interface-guid`, `dll-export-unsafe`, `money-as-float`, `trivial-accessor`, `unneeded-forward-declaration`, `legacy-tlist`, and the opt-in `default-parameter` and `legacy-stack-queue`. Most work on a single file.",
     "when": "Use them in code review or before moving to generic collections: a class that overrides Equals but not GetHashCode breaks dictionaries, an unassigned event called blindly raises an access violation, a money field declared Double rounds wrongly.",
-    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule equals-without-gethashcode,money-as-float\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable default-parameter\n```\n\nThe second line turns on an opt-in style rule that reports parameters with default values.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule equals-without-gethashcode,money-as-float\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable default-parameter\nsrc\\analysis\\DRagLint.Analysis.Cfg.pas:<line>:<col>  [hint] default-parameter: Parameter AWithEntity has a default value. The value is compiled into every caller; an overload keeps it in one place and can be changed without recompiling callers.\n```\n\nThe second line turns on an opt-in style rule that reports parameters with default values (383 hints on DL's own source). The first run printed 0 findings there.",
     "flags": "--rule selects rules; --enable switches on an opt-in one; --disable mutes one; --db names the index; --fix with --apply uses the fixers where a rule has one; --json for tools."
   },
   "wikiPage": "object-model-rules",

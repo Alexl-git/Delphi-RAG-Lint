@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint lint` rules for string pointers and raw memory: `char-to-pchar`, `first-char-address`, `pchar-of-temporary`, `createprocess-readonly-commandline`, `managed-type-raw-memory`, `wrong-size-memory-op`, `raw-memory-leak`, `handle-leak`, `char-count-as-bytes` and `unsafe-string-api`.",
     "when": "Use them when porting code to Unicode Delphi or hunting a crash or leak that only appears in some paths: a PChar taken from a temporary, FillChar over a string record, a byte count taken from a character count, a handle that is not closed.",
-    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule char-to-pchar,managed-type-raw-memory\n```\n\nlists each `PChar(C)` cast of a single Char and each FillChar/Move/GetMem over a type that holds managed fields such as strings.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule char-to-pchar,managed-type-raw-memory\nsrc\\report\\DRagLint.Convert.UnitRules.pas:<line>:<col>  [warning] managed-type-raw-memory: Move on 'U' of type string, which holds strings, interfaces or dynamic arrays: the references are overwritten or dropped without reference counting (leak or double free). Use Default(T), assignment, N...\n```\n\nlists each `PChar(C)` cast of a single Char and each FillChar/Move/GetMem over a type that holds managed fields such as strings.",
     "flags": "--db names the project index; --rule selects rules (comma list); --disable mutes one; --json and --output for tools."
   },
   "wikiPage": "memory-string-pointer-rules",

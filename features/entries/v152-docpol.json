@@ -10,7 +10,7 @@
   "help": {
     "what": "The documentation rules of `drag-lint lint-all`: `missing-doc` (off by default; since 1.69 it skips published event handlers such as Button1Click, a public method still needs a comment), `doc-placeholder` (template summaries that say nothing) and `doc-malformed-summary` (a summary that is a declaration, not a description).",
     "when": "Use it when you enforce doc comments on a public API and want the check to ignore designer handlers and to reject empty boilerplate like a summary that repeats the method name.",
-    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule missing-doc,doc-placeholder,doc-malformed-summary\n```\n\nreports public declarations without a comment, comments left as the IDE's template, and summaries that read like code.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule missing-doc,doc-placeholder,doc-malformed-summary\nsrc\\analysis\\DRagLint.Analysis.Flow.Lattices.pas:<line>:<col>  [warning] missing-doc: Public declaration 'Get' has no DocInsight doc-comment\nsrc\\sql\\DRagLint.FieldRepo.Reconcile.pas:<line>:<col>  [hint] doc-malformed-summary: Doc summary of 'TRcClass' opens like a declaration; describe what it does instead\n```\n\nreports public declarations without a comment, comments left as the IDE's template, and summaries that read like code.",
     "flags": "--rule runs named rules (and enables the opt-in ones); --db names the index; --fix with --apply uses the fixer for `missing-doc`; --disable mutes one; --json for tools."
   },
   "wikiPage": "v152-docpol",

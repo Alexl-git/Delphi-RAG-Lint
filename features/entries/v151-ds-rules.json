@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint lint` and `lint-all` rules for datasets and transactions: `dataset-edit-without-post`, `sql-select-star`, `transaction-without-rollback` and `loop-condition-invariant` (a dataset loop that never advances).",
     "when": "Use them on database code before release, when edits silently vanish (Edit without Post), a failed transaction leaves a lock, or a `while not Eof` loop never ends.",
-    "example": "```text\ndrag-lint lint Orders.pas --rule dataset-edit-without-post\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dataset-edit-without-post\n```\n\nThe first checks one unit; the second runs the same rule over the whole project index.",
+    "example": "```text\ndrag-lint lint Sample.pas --rule dataset-edit-without-post\nSample.pas:<line>:<col>  [warning] dataset-edit-without-post: ds.edit starts a record change that is never posted: the routine writes fields but calls neither Post nor Cancel on \"ds\"\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dataset-edit-without-post\n```\n\nThe first checks one unit; the second runs the same rule over the whole project index.",
     "flags": "--rule picks rules; --disable mutes a rule; --db names the index for lint-all; --json for scripts. A bare `drag-lint lint Orders.pas` runs every rule that is on by default."
   },
   "wikiPage": "dataset-rules-v151",

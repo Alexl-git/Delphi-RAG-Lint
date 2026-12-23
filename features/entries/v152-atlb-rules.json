@@ -10,7 +10,7 @@
   "help": {
     "what": "The `member-could-be-private` rule of `drag-lint lint-all` (a hint, off by default) reports a public member used only in its own unit and proposes the tighter visibility (private to strict private, protected to strict protected or strict private, public to protected). Published, virtual, interface and attributed members stay silent. `hides-ancestor-virtual` replaced the refused `component-create-without-override`.",
     "when": "Use it when you tidy a class's surface before a refactor: it shows what could be hidden without breaking a caller anywhere in the project.",
-    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule member-could-be-private\n```\n\nEach finding names the member and the visibility it could have, for example `strict private`. It needs the project index, because the rule must see every reference to the member.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule member-could-be-private\nsrc\\analysis\\DRagLint.Analysis.Cfg.pas:<line>:<col>  [hint] member-could-be-private: Public member TCfgBlock.AddSucc is only referenced inside its own unit -- it could be private\n```\n\nEach finding names the member and says it could be private. It needs the project index, because the rule must see every reference to the member (290 findings on DL's own source).",
     "flags": "--db is required; --rule picks it (naming an opt-in rule switches it on); --json or --output for a report; --disable mutes a rule."
   },
   "wikiPage": "v152-atlb-rules",
