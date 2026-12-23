@@ -1292,8 +1292,8 @@ begin
 
   { v0.77: honor an up-tree lint config so the IDE can disable noisy rules /
     override severities, matching the CLI. Empty path -> no-op default (keep all). }
-  { 2.4 HOUSEPROFB24: the config's top-level "profile" (a config or a built-in house-style profile) applies on the IDE path as --profile does in the CLI }
-  Cfg:= TLintConfig.LoadForIde(DiscoverLintConfig(AFile), TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'));
+  { 2.4 HOUSEPROFB24: the project setting lint.profile (a config or a built-in house-style profile) applies on the IDE path as --profile does in the CLI }
+  Cfg:= TLintConfig.LoadForIde(DiscoverLintConfig(AFile), TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), AFile);
 
   // --- Lint findings ---
   if Assigned(ALinter) then

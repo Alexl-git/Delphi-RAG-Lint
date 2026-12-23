@@ -1,6 +1,6 @@
 unit DLT.V240houseprofb24.LspProfile;
 
-/// <summary>2.4 HOUSEPROFB24: the config key "profile" (compact-house) applies on the LSP path exactly as
+/// <summary>2.4 HOUSEPROFB24: the project setting lint.profile (compact-house) applies on the LSP path exactly as
 /// `lint --profile compact-house` does in the CLI.</summary>
 /// <remarks>Category v240houseprofb24. One fixture folder, indexed into its own scratch DB; the LSP session is didOpen +
 /// shutdown on the tree engine, its published codes are counted per rule.</remarks>
@@ -16,10 +16,10 @@ type
   [Category('v240houseprofb24')]
   TDLV240HouseProfB24Test = class
   public
-    /// <summary>With "profile": "compact-house" the LSP publishes the CLI --profile counts of missing-begin-end and
+    /// <summary>With lint.profile = compact-house in _D-RAG\drag-lint-project.json the LSP publishes the CLI --profile counts of missing-begin-end and
     /// nil-comparison (RED on 2.3: the LSP ignored the profile and published more).</summary>
     [Test] procedure LspEqualsCliUnderProfile;
-    /// <summary>Control: the same config without "profile" publishes the unprofiled counts (same-line bodies and
+    /// <summary>Control: the same config without lint.profile publishes the unprofiled counts (same-line bodies and
     /// nil comparisons are findings), so the test cannot pass with the rules off.</summary>
     [Test] procedure NoProfileKeepsDefaults;
   end;
@@ -76,6 +76,11 @@ begin
     var LText: string:= string.Join(#13#10, FIXTURE) + #13#10;
     TFile.WriteAllText(LFile, LText, TEncoding.ASCII);
     TFile.WriteAllText(TPath.Combine(LDir, 'drag-lint-lint.json'), pConfig, TEncoding.ASCII);
+    if pCliProfile <> '' then
+    begin
+      TDirectory.CreateDirectory(TPath.Combine(LDir, '_D-RAG'));
+      TFile.WriteAllText(TPath.Combine(TPath.Combine(LDir, '_D-RAG'), 'drag-lint-project.json'), '{"lint":{"profile":"' + pCliProfile + '"}}', TEncoding.ASCII);
+    end;
     var LIndex: TDLRunResult:= TDLEngine.Run(['index', LDir, '--db', LDb], LDir);
     Assert.AreEqual(0, LIndex.ExitCode, 'index: ' + LIndex.Both);
     var LStdin: string:= TT4fRpc.Frame(TT4fRpc.Msg(1, 'initialize', '{"processId":null,"rootUri":null,"capabilities":{}}'))
@@ -101,10 +106,10 @@ end;
 procedure TDLV240HouseProfB24Test.LspEqualsCliUnderProfile;
 begin
   var LLsp, LCli: Integer;
-  Measure('{"profile":"compact-house",' + RULES + '}', 'compact-house', 'nil-comparison', LLsp, LCli);
+  Measure('{' + RULES + '}', 'compact-house', 'nil-comparison', LLsp, LCli);
   Assert.AreEqual(0, LCli, 'CLI: nil-comparison silent under compact-house');
   Assert.AreEqual(LCli, LLsp, 'LSP nil-comparison = CLI');
-  Measure('{"profile":"compact-house",' + RULES + '}', 'compact-house', 'missing-begin-end', LLsp, LCli);
+  Measure('{' + RULES + '}', 'compact-house', 'missing-begin-end', LLsp, LCli);
   Assert.IsTrue(LCli >= 1, 'CLI: the next-line body still fires (positive control)');
   Assert.AreEqual(LCli, LLsp, 'LSP missing-begin-end = CLI');
 end;
