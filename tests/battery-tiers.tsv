@@ -68,10 +68,6 @@ tests/autotest/run_v160_viewhost_stage.ps1	weekly	rule gui: GUI driver (window h
 tests/autotest/run_v160_viewhost.ps1	weekly	rule gui: GUI driver (window handles / a GUI exe)	0.6
 tests/autotest/run_v162_ORM3_FILL_CAPTION.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_v162_perf3_libskip.ps1	release	default: fast (1.6 s)	1.6
-tests/autotest/run_v163_lookup_layer_sdk.ps1	release	default: fast (2.7 s)	2.7
-tests/autotest/run_v164_R1_repodfm.ps1	weekly	rule lintall: lint-all with extra rules, 22.3 s >= 15 s	22.3
-tests/autotest/run_v164_R2_repolookup.ps1	release	default: fast (9.2 s)	9.2
-tests/autotest/run_v165_R3a_repoext.ps1	release	default: fast (7.9 s)	7.9
 tests/autotest/run_v165_R3b_repoext2.ps1	release	default: fast (10.7 s)	10.7
 tests/autotest/run_v165_RG_B.ps1	weekly	rule slow: 34.5 s >= 20 s	34.5
 tests/autotest/run_v166_DTEST_HYG_progress.ps1	weekly	rule slow: 22.4 s >= 20 s	22.4

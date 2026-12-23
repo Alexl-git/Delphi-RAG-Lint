@@ -1,0 +1,11 @@
+# autotest__run_v164_R2_repolookup	runtime labels; seed log: PS24-05 scratch logs\run_v164_R2_repolookup.ps1.log (same engine as the twin run)
+T0 fixture indexed	runtime	1	
+T1 exactly the 3 drifts and the missing dataset (every CONTROL field silent)	runtime	1	
+P1 without the DL_EXCEPTIONS row the EXC drift fires (the exception silenced it)	runtime	1	
+P2 with a dsGone component declared the missing-dataset finding is gone, the drifts stay	runtime	1	
+P3 --rule narrows to repo-lookup-dataset-missing	runtime	1	
+P4 --rule narrows to repo-lookup-keyfields-drift	runtime	1	
+G1 default config: both rules OFF -> nothing computed, nothing reported	runtime	1	
+G2 --enable repo-lookup-dataset-missing only: the drift rule stays uncomputed	runtime	1	
+G3 --rule repo-lookup-keyfields-drift, default config: the named OFF rule is computed	runtime	1	
+P5 no repository configured: silent	runtime	1	

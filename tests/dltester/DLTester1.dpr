@@ -723,6 +723,9 @@ uses
   DLT.V230caseelse23.CaseElse in 'areas\v230caseelse23\DLT.V230caseelse23.CaseElse.pas',
   DLT.Area.V230taintreg23 in 'areas\v230taintreg23\DLT.Area.V230taintreg23.pas',
   DLT.V230taintreg23.RegTier in 'areas\v230taintreg23\DLT.V230taintreg23.RegTier.pas',
+  DLT.Area.V240ps2405 in 'areas\v240ps2405\DLT.Area.V240ps2405.pas',
+  DLT.V240ps2405.V164R1Repodfm in 'areas\v240ps2405\DLT.V240ps2405.V164R1Repodfm.pas',
+  DLT.V240ps2405.V164R2Repolookup in 'areas\v240ps2405\DLT.V240ps2405.V164R2Repolookup.pas',
   DLT.Area.V230lspedge23 in 'areas\v230lspedge23\DLT.Area.V230lspedge23.pas',
   DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas';
 

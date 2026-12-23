@@ -1,0 +1,34 @@
+# autotest__run_v164_R1_repodfm	runtime labels; seed log: PS24-05 scratch logs\run_v164_R1_repodfm.ps1.log (same engine as the twin run)
+T0 fixture indexed	runtime	1	
+T1 repository found	runtime	1	
+A1 caption drift: field label and column caption (CODE excepted, REGION / QTY same, ID label = field name)	runtime	1	
+A2 grid column unknown: unread NEWCOL and recorded BADCOL (ORDER_NO / NOTAB / QTY / REF known)	runtime	1	
+A3 persistent field unknown: GONE (CALCX calculated, lookups, unresolved datasets silent)	runtime	1	
+A4 required not honoured: NAME (ID has a sequence, REGION Required, CODE nullable)	runtime	1	
+A5 size drift: field Size 20 vs 40 and column MaxLength 10 vs 12 (CODE, REGION, REFOK equal)	runtime	1	
+A14 update table drift: qryBad (CUSTOMER vs grid ORDERS); qryOrders ORDERS, qryCust no grid rows silent	runtime	1	
+A1 position: DisplayLabel line of qryCustNAME	runtime	1	
+A1 position: Caption line of the column	runtime	1	
+A2 position: DataBinding.FieldName line	runtime	1	
+A3 position: FieldName line	runtime	1	
+A4 position: Required absent -> the component line	runtime	1	
+A5 position: Size line	runtime	1	
+A5 position: Properties.MaxLength line	runtime	1	
+A14 position: UpdateTableName line	runtime	1	
+F1 nine findings, each with the dfm file and a message	runtime	1	
+N1 --rule narrows to one rule	runtime	1	
+P1 A1: repository label = the DFM label -> qryCustNAME gone; CODE (exception moved away) now drifts	runtime	1	
+P2 A4: NAME nullable in the repository -> no finding	runtime	1	
+P3 A5: CHAR_LENGTH 20 = Size 20 -> only the column REF remains	runtime	1	
+P4 A3: CODE is gone from the repository -> qryCustCODE is now unknown too	runtime	1	
+P5 A2: QTY is gone from the repository -> the QTY column is unknown too	runtime	1	
+P6 A14: no DL_DATASETS_INFO row for ORDERS -> silent	runtime	1	
+P7 A14: qryOrders UpdateTableName INVOICE vs grid rows ORDERS -> a second finding appears	runtime	1	
+L1 plain lint-all: 0 findings of the three OFF repo DFM rules	runtime	1	
+L2 plain lint-all: repo-size-drift (ON) still reports its 2 findings	runtime	1	
+L3 lint-all --enable repo-caption-drift: it reports (positive control for L1)	runtime	1	
+L4 lint-all --rule repo-update-table-drift: an OFF rule named by --rule reports	runtime	1	
+G1 CheckProject, default config: only the three ON rules are computed (size 2, caption 2, grid-column as found), none of the three OFF rules	runtime	1	
+G2 CheckProject --enable repo-caption-drift: caption drift (2) + size drift (2)	runtime	1	
+G3 CheckProject --rule repo-update-table-drift: the OFF rule named by --rule is computed, nothing else	runtime	1	
+S1 no repository configured: silent (facts nil, no finding)	runtime	1	
