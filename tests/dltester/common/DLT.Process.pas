@@ -132,6 +132,9 @@ type
     function WaitOrKill(pTimeoutMs: Cardinal): Boolean;
     /// <summary>Terminates the child and every descendant now; a no-op once the child has ended.</summary>
     procedure Kill;
+    /// <summary>Process id of the child (the DLTester pipe of a recursive tester run is named after it).</summary>
+    /// <returns>The pid; 0 once the handle is closed.</returns>
+    function ProcessId: Cardinal;
     /// <summary>Exit code of the child.</summary>
     /// <returns>The code; -1 while it runs or when it was killed.</returns>
     function ExitCode: Integer;
@@ -433,6 +436,11 @@ begin
   FExited:= True;
   FExitCode:= -1;
   FEndMs:= FSw.ElapsedMilliseconds;
+end;
+
+function TDLAsyncProcess.ProcessId: Cardinal;
+begin
+  Result:= if FProc = 0 then 0 else GetProcessId(FProc);
 end;
 
 function TDLAsyncProcess.ExitCode: Integer;
