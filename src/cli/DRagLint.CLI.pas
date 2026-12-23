@@ -24801,6 +24801,7 @@ begin
           for var V151Nr: string in V151Runs do
           begin
             var FileCtx: TV151FileCtx:= TV151FileCtx.Make(PasPath, Cfg, Store, ScanFid, LibStore, V151Nr);
+            FileCtx.Keep:= FlowKeep; { 2.4 PROFILECERT24: a lane skips an id the run's filter drops }
             FileCtx.ProgramHasConsole:= HasConsole;
             for F in TV151Dispatch.CheckFile(FileCtx) do
               if (Length(V151Runs) = 1) or SameText(F.RuleId, V151Nr) then ScanList.Add(F);
@@ -24877,6 +24878,7 @@ begin
            GScanT[K] * 1000 / (TStopwatch.Frequency * Max(1, GScanN[K]))]));
     for var PLine: string in TV151Dispatch.ProfileLines({AProject=}False, V151_PROFILE_TOP) do  { 1.68 LINTPERF3: the V151Dispatch.CheckFile row by lane }
       Writeln(ErrOutput, '      v151 lane ' + PLine);
+    Writeln(ErrOutput, Format('    v151 keep-filter: %d rule request(s) skipped', [V151KeepDropped])); { 2.4 PROFILECERT24 }
     Writeln(ErrOutput, Format('    %-28s %9.4f s  <-- the quadratic accumulation, measured at last',
       ['(Findings append)', GScanAppend / TStopwatch.Frequency]));
     Writeln(ErrOutput, Format('      %-26s %d bound-ref lookup(s), %d store read(s)',
@@ -25162,7 +25164,7 @@ begin
   { The seealso flag MUST match what `document` wrote the managed blocks under,
     or the staleness compare measures the option difference, not drift. }
   LintPhase('doc-drift');
-  if LintRuleWants(Nr, LINT_GATE_DOC_DRIFT) then
+  if LintRuleWants(Nr, LINT_GATE_DOC_DRIFT) and (AArgs.Fix or LintGateOpen(Nr, FlowKeep, LINT_GATE_DOC_DRIFT)) then { 2.4 PROFILECERT24: every doc id dropped (a --profile) -> no doc-drift build }
     Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(Store, DocRenderOptionsFor(AArgs, ProjectDb));
   { 1.68 LINTPERF3: the v151 CheckProject lanes get a row of their own -- doc-drift's row carried them (ORM3 SERVER 532 s, of which TDocDrift 293 s). }
   LintPhase('v151 project checks');
