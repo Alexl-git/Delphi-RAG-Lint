@@ -7,8 +7,11 @@
 ; digits change). Listed FIRST -- when two patterns match one node the first supplies the
 ; finding and its fix; the generic pattern below excludes the same shape anyway.
 ((literalNumber) @warn @pi
-  (#match? @pi "^3\\.14159[0-9]+$"))
+  (#match? @pi "^3\\.14159[0-9]+$")
+  ; FPFIX25-9: the const that DEFINES the constant (`Pi = 3.14159265358979;`) is the named value itself.
+  (#not-in? @warn "declConst"))
 
 ((literalNumber) @warn
   (#not-match? @warn "^3\.14159[0-9]+$")
-  (#match? @warn "^(3\.14[12]|2\.718|1\.414|0\.693|1\.618)[0-9]*([eE][-+]?[0-9]+)?$"))
+  (#match? @warn "^(3\.14[12]|2\.718|1\.414|0\.693|1\.618)[0-9]*([eE][-+]?[0-9]+)?$")
+  (#not-in? @warn "declConst"))

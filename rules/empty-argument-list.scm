@@ -21,5 +21,5 @@
 ((statement (exprCall entity: (inherited) @safe !args) @warn))
 ((exprCall entity: (inherited) !args) @warn (#not-parent? @warn "statement"))
 ((exprCall entity: (exprDot rhs: (identifier) @ctor) @safe !args) @warn (#match? @ctor "^(?i)Create$"))
-((exprCall entity: (identifier) @fn !args) @warn (#not-declared-type? @fn ".") (#not-match? @fn "^(F|On)[A-Z]"))
-((exprCall entity: (exprDot rhs: (identifier) @m) !args) @warn (#not-match? @m "^(?i)Create$") (#not-match? @m "^(F|On)[A-Z]"))
+((exprCall entity: (identifier) @fn !args) @warn (#not-declared-type? @fn ".") (#not-match? @fn "^(F|On)[A-Z]") (#not-parent? @warn "exprCall" "entity"))
+((exprCall entity: (exprDot rhs: (identifier) @m) !args) @warn (#not-match? @m "^(?i)Create$") (#not-match? @m "^(F|On)[A-Z]") (#not-parent? @warn "exprCall" "entity"))

@@ -10,4 +10,6 @@
 ; 'if c then begin end' / 'if c then begin end else s' -- the then branch is an
 ; empty begin..end block (nothing between kBegin and kEnd).
 ((if (kThen) @warn . (block (kBegin) . (kEnd))))
-((ifElse (kThen) @warn . (block (kBegin) . (kEnd))))
+; FPFIX25-9: an empty begin..end THEN that has an else / else-if sibling is a deliberate
+; "nothing to do here" arm (FastMetrologyReport.pas:615/631), not a stray ';' -- it is no
+; longer reported. The no-else form above ('if c then begin end;') stays, as does 'if c then;'.

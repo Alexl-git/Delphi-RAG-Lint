@@ -9,4 +9,8 @@
      args: (exprArgs (_) @t)) @warn)
  (#eq? @m "WaitFor")
  (#declared-type? @o "(?i)^(System\\.SyncObjs\\.)?T(Event|SimpleEvent|Semaphore|Mutex|LightweightEvent|LightweightSemaphore|CountdownEvent|SpinWait|HandleObject|Synchro\\w*)$")
- (#not-match? @t "(?i)^INFINITE$"))
+ (#not-match? @t "(?i)^INFINITE$")
+ ; FPFIX25-9: a WaitFor(interval) INSIDE a while / repeat loop paces the loop (the loop condition or the
+ ; next statement re-tests the exit flag); only a one-shot WaitFor outside a loop discards a needed result.
+ (#not-in? @warn "while")
+ (#not-in? @warn "repeat"))

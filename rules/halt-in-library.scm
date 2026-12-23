@@ -7,7 +7,10 @@
   (exprCall entity: (identifier) @fn)
   (statement (identifier) @fn)
  ] @warn
- (#any-of? @fn "Halt" "ExitProcess"))
+  (#any-of? @fn "Halt" "ExitProcess")
+  ; FPFIX25-9: a form / data module is the application's own UI; Halt there is the app ending itself.
+  (#not-enclosing-class-descends? @warn "TForm")
+  (#not-enclosing-class-descends? @warn "TDataModule"))
 ((exprCall
    entity: (identifier) @fn
    args: (exprArgs . (exprCall entity: (identifier) @h))) @warn

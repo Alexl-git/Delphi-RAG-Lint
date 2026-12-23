@@ -21,5 +21,8 @@
     (kPublic)
     (declField name: (identifier) @warn))) @cls
   (#not-match? @cls "(?i)^(packed\\s+)?record\\b")
+  ; FPFIX25-9: a class that declares NO method, constructor or property is a plain data holder
+  ; (DTO / tree node): its fields ARE its surface, and a property per field is boilerplate.
+  (#match? @cls "(?is)\\b(procedure|function|constructor|destructor|property|operator)\\b")
   (#not-match? @cls "(?i)^class\\s*\\(\\s*(Vcl\\.Forms\\.|FMX\\.Forms\\.|Forms\\.|Vcl\\.Controls\\.)?(TForm|TCustomForm|TFrame|TCustomFrame|TDataModule)\\s*[,)]")
   (#not-declared-class-descends? @cls "TForm" "TCustomForm" "TFrame" "TCustomFrame" "TDataModule"))

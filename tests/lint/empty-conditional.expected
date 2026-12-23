@@ -4,7 +4,8 @@
 empty-conditional 11
 empty-conditional 14
 empty-conditional 19
-empty-conditional 22
+# FPFIX25-9: an empty begin..end THEN with an else sibling (22) is a deliberate no-op arm and is no longer reported.
+!empty-conditional 22
 empty-conditional 27
 !empty-conditional 30
 !empty-conditional 32

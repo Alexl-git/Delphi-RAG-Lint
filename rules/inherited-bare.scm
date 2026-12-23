@@ -15,5 +15,10 @@
 ;
 ; The trailing `;?` is tolerated because whether the terminator falls inside the
 ; node is a grammar detail this rule should not depend on.
+; FPFIX25-9 (O-FP2): in a method the class declares `virtual` / `override` the bare form is
+; the same-signature call by construction (the compiler enforces it), so it is silent there; the
+; finding stays for a method that is neither (a hiding constructor, a reintroduced method) where
+; the ancestor's parameter list can differ. Same-file declaration lookup (see EvalVirtualMethod).
 ((inherited) @warn
-  (#match? @warn "(?i)^inherited\s*;?\s*$"))
+  (#match? @warn "(?i)^inherited\s*;?\s*$")
+  (#not-in-virtual-method? @warn))

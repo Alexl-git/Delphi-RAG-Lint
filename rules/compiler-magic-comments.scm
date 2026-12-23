@@ -23,7 +23,7 @@
 ; is excluded by the two look-behinds. Kept firing: a block-comment line that
 ; opens with the word, and every form the IDE's To-Do list recognises.
 ((comment) @warn
-  (#match? @warn "^(/+|[{]|[(][*])[\\s*!]*(TODO|FIXME|HACK|XXX|BUG)\\b|\\n[\\s*]*(TODO|FIXME|HACK|XXX|BUG)\\b|(?<!// )(?<!//)\\b(TODO|FIXME|HACK|XXX|BUG)(:|\\s+-o)"))
+  (#match? @warn "^(/+|[{]|[(][*])[\\s*!]*(TODO|FIXME|HACK|XXX|BUG)\\b|\\n[\\s*]*(TODO|FIXME|HACK|XXX|BUG)\\b|(?<!// )(?<!//)(?<!['`])\\b(TODO|FIXME|HACK|XXX|BUG)(:|\\s+-o)"))
 
 ; Merged todo-left (clippy todo!/unimplemented!): `raise ENotImplemented...`
 ; is an unfinished-work marker just like a TODO comment. Matches the raise of
