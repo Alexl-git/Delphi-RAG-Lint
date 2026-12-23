@@ -16,6 +16,12 @@ type
     /// <returns>Absolute path of the exe.</returns>
     /// <exception cref="EFileNotFoundException">No staged exe found (the message names the three places looked at).</exception>
     class function Exe: string;
+    /// <summary>Reports whether the switch exe is staged, without raising.</summary>
+    /// <returns>Empty when staged; else the 'switch exe not staged at <path>' reason.</returns>
+    class function Missing: string;
+    /// <summary>Per-check guard: the FIRST caller of a process fails with the Missing text, every later caller is ignored (skipped), so a missing exe is ONE clear fail, not one fail per check.</summary>
+    /// <remarks>No-op when the exe is staged.</remarks>
+    class procedure RequireStaged;
     /// <summary>Runs the switch with its stdout and stderr merged, as the runners' `2&gt;&amp;1 | Out-String`.</summary>
     /// <param name="pArgs">The switch arguments.</param>
     /// <param name="pWorkDir">The child's current directory.</param>
@@ -28,7 +34,29 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  DUnitX.TestFramework,
   DLT.Paths;
+
+var GReported: Boolean;
+
+class function TS4Switch.Missing: string;
+begin
+  try
+    Exe;
+    Result:= '';
+  except
+    on E: EFileNotFoundException do Result:= E.Message;
+  end;
+end;
+
+class procedure TS4Switch.RequireStaged;
+begin
+  var Why: string:= Missing;
+  if Why = '' then Exit;
+  if GReported then Assert.Pass('SKIP: ' + Why);
+  GReported:= True;
+  Assert.Fail(Why);
+end;
 
 class function TS4Switch.Exe: string;
 begin
