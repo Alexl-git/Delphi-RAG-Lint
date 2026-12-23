@@ -51,6 +51,8 @@ type
     FOnServerRequest: TFunc<string, TJSONValue, string>;
     FOnNotification: TProc<string, TJSONValue>;
     FLastResponseId: Integer;
+    FExitCode: Cardinal;
+    FCrashedAtShutdown: Boolean;
     /// <param name="pTag"><!-- drag-lint:auto type -->const string</param>
     /// <param name="pBody"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
@@ -320,6 +322,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Shutdown;
+    /// <summary>True when the server process ended on its own, with a non-zero exit code, during or before Shutdown.</summary>
+    /// <remarks>Set by Shutdown (False before it). A process Shutdown had to TerminateProcess is not a crash. DelphiLSP 13.2
+    /// access-violates (exit code and offset 1419C5) while shutting down; typefacts reads this to warn, not to fail.</remarks>
+    property CrashedAtShutdown: Boolean read FCrashedAtShutdown;
+    /// <summary>The server's exit code as Shutdown read it; 0 until Shutdown found the process ended on its own.</summary>
+    property ExitCode: Cardinal read FExitCode;
     /// <summary>Message of the last write, trace or shutdown failure that was absorbed instead of raised; '' = none.</summary>
     property LastError: string read FLastError;
     /// <summary>Answer for a server-to-client request: (method, params) -> result JSON text.
@@ -841,7 +849,14 @@ begin
   end;
   if FIn <> 0 then CloseHandle(FIn);
   FIn:= 0;
-  if WaitForSingleObject(FProc, SHUTDOWN_WAIT_MS) <> WAIT_OBJECT_0 then TerminateProcess(FProc, 1);
+  if WaitForSingleObject(FProc, SHUTDOWN_WAIT_MS) <> WAIT_OBJECT_0 then
+  begin
+    TerminateProcess(FProc, 1);
+  end
+  else if GetExitCodeProcess(FProc, FExitCode) and (FExitCode <> 0) then
+  begin
+    FCrashedAtShutdown:= True;
+  end;
   CloseHandles;
 end;
 

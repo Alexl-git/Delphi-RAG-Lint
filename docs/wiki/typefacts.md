@@ -53,15 +53,20 @@ inherited member is not seen; `--rebuild` empties the sidecar.
 |---|---|---|
 | 0 | COMPLETE | every chosen site has a valid fact |
 | 2 | NOT CHECKED | no DelphiLSP executable, no `.delphilsp.json` (RAD Studio writes it when the project is opened), DelphiLSP did not start, a bad argument |
-| 3 | INCOMPLETE | the `--budget-s` budget (default 300 s) or `--max-sites` stopped the run, a request failed or timed out, or DelphiLSP stopped answering after one restart |
+| 3 | INCOMPLETE | the `--budget-s` budget (default 300 s) or `--max-sites` stopped the run, a request still failed or timed out after its one retry, or DelphiLSP stopped answering after one restart |
 
 Timeouts: `initialize` 60 s; the first request 30 s (DelphiLSP loads the project); each further request 5 s.
 `--timeout-ms` sets every request's limit. Three timeouts in a row, or a DelphiLSP that ended, restart it once.
 `--in-flight N` sends N hovers at once; DelphiLSP 13 answers all but the newest with `Request removed`, so the default 1
 is the only useful value today.
 
+Retry: a hover that fails -- an error reply (DelphiLSP 13.2 answers the session's first hover `-32800 Request removed`
+while it loads the project, and now and then a hover `Server not responding`) or a timeout -- is asked once more after
+the rest of its file (`retried=`). A site that still fails counts as `error` and stderr names it:
+`typefacts: not answered (asked twice): <file>(<line>,<col>) <name>: <reason>` (at most 20 lines, then a count).
+
 Output: one line `typefacts: <STATE> sites= asked= answered= null= error= skipped= cached= stale= unasked=` and one line
-with the sidecar path, definition requests, restarts and milliseconds; `--json` writes the same as one object.
+with the sidecar path, definition requests, restarts, retried sites and milliseconds; `--json` writes the same as one object.
 
 Machines without RAD Studio get NOT CHECKED, never a silent "nothing found". DelphiLSP 13 may print an access violation
 on its own stderr at shutdown after a long session; the answers already stored are kept.
