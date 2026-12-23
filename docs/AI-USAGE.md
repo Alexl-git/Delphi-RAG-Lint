@@ -145,6 +145,12 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > read no `.drag-lint.json` above the working directory. Use one of them for every engine copy
 > (lanes, A/B runs) so a `.drag-lint.json` in a parent folder cannot choose its `--db`.
 >
+> Project-rule isolation (2.4, internal): a project rule of the purity block (side-effect-in-short-circuit and its six
+> siblings) that raises is reported on stderr as `project rule <id> skipped (<class>: <message>)` and the run goes on
+> (a too-old index still ends it). The test seam `internal-test-crash` is not a catalogue rule: it is absent from
+> `rules --json`, the rule counts and every `--enable` sweep, and runs (one deliberate access violation, then that
+> skip line) only while env `DRAGLINT_TEST_FAULT` is set. Never set it outside a test.
+>
 > Engine isolation (1.70): `"isolated": true` at the top of the engine's own `drag-lint.json`
 > (beside the exe) is the FULL switch -- no walked-up `.drag-lint.json` AND no `%APPDATA%`
 > manifest (layout v2); only `DRAGLINT_MANIFEST` / `--manifest` can replace that file.

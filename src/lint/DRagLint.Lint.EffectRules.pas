@@ -970,6 +970,7 @@ begin
   Result:= False;
   if not IsLazyInitGetter(ARoot, ASrc, ARoutine) then Exit;
   var Proc: TTSNode:= FindDefProcAt(ARoot, ARoutine.ImplStartLine - 1);
+  if Proc.IsNull then Exit; { 2.4 RAWBYTESAV24: same guard as IsLazyInitGetter }
   var Body: TTSNode:= Proc.ChildByField('body');
   AssignedNames:= TDictionary<string, Boolean>.Create;
   Nodes        := TList<TTSNode>.Create;
@@ -1089,7 +1090,10 @@ begin
   Result:= False;
   var PF: TParsedFile:= TAstParseCache.Get(FStore.GetFilePath(ASym.FileId));
   if PF.Tree = nil then Exit;
-  var Body: TTSNode:= FindDefProcAt(PF.Tree.RootNode, ASym.ImplStartLine - 1).ChildByField('body');
+  { 2.4 RAWBYTESAV24: no defProc on the stored row (the file changed after indexing) = not proven a memo }
+  var Proc: TTSNode:= FindDefProcAt(PF.Tree.RootNode, ASym.ImplStartLine - 1);
+  if Proc.IsNull then Exit;
+  var Body: TTSNode:= Proc.ChildByField('body');
   if Body.IsNull then Exit;
   Nodes := TList<TTSNode>.Create;
   Guards:= TList<TTSNode>.Create;
