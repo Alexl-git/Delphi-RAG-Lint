@@ -228,7 +228,8 @@ begin
     Reg.RootKey:= HKEY_CURRENT_USER;
     if Reg.OpenKeyReadOnly(REG_KEY) then
     try
-      if Reg.ValueExists('ExePath') then Result.ExePath:= Reg.ReadString('ExePath');
+      { An EMPTY stored value is no choice: the default (resolved below) applies. }
+      if Reg.ValueExists('ExePath') and (Trim(Reg.ReadString('ExePath')) <> '') then Result.ExePath:= Reg.ReadString('ExePath');
       { A BARE EXE NAME IS A LANDMINE, not a convenience. This machine sets
         NoDefaultCurrentDirectoryInExePath, so a bare 'drag-lint.exe' resolves
         off PATH -- which once meant a frozen two-month-old Win32 build
@@ -399,16 +400,26 @@ begin
   end; // try
 end; // procedure
 
+{ The ExePath to write. The DEFAULT (bare 'drag-lint.exe') or an empty value is applied only when nothing is stored:
+  a save that carries the default (a record built from DefaultSettings, or one read while the key could not be opened)
+  must not overwrite a specific engine the user chose. A different, explicit path always wins. }
+function ExePathToWrite(const pNew, pStored: string): string;
+begin
+  Result:= pNew;
+  if (Trim(pNew) = '') or SameText(pNew, DefaultSettings.ExePath) then
+    Result:= if Trim(pStored) <> '' then pStored else DefaultSettings.ExePath;
+end; // function
+
 procedure SaveSettings(const ASettings: TDragLintSettings);
 var
   Reg: TRegistry;
 begin
-  Reg:= TRegistry.Create(KEY_WRITE);
+  Reg:= TRegistry.Create(KEY_READ or KEY_WRITE);
   try
     Reg.RootKey:= HKEY_CURRENT_USER;
     if Reg.OpenKey(REG_KEY, True) then
     try
-      Reg.WriteString('ExePath'       , ASettings.ExePath       );
+      Reg.WriteString('ExePath'       , ExePathToWrite(ASettings.ExePath, if Reg.ValueExists('ExePath') then Reg.ReadString('ExePath') else '') );
       Reg.WriteString('DbPathTemplate', ASettings.DbPathTemplate);
       Reg.WriteInteger('AutoIndex'            , Ord(ASettings.AutoIndex            ));
       Reg.WriteInteger('AutoReindexOnSave'    , Ord(ASettings.AutoReindexOnSave    ));
