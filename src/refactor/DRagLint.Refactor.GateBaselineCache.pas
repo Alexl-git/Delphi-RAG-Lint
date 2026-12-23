@@ -28,6 +28,14 @@ const
   /// <summary>Environment override of the folder that holds the entry files.</summary>
   CGateCacheDirVar = 'DRAGLINT_GATE_CACHE_DIR';
 
+/// <summary>The root of the source tree the build of pProject reads: the nearest folder at or above the project folder that
+/// holds a .git (folder or file) or .hg folder.</summary>
+/// <param name="pProject">The .dproj (or .dpr).</param>
+/// <returns>That folder with a trailing path delimiter; the project folder when no folder above it is a repository root.</returns>
+/// <remarks>Independent of the current folder: a drive root is probed as 'C:\.git', never as the drive-relative 'C:.git'
+/// (2.4 GENPACWD24).</remarks>
+function RootOf(const pProject: string): string;
+
 /// <summary>A fingerprint of the source tree the build of pProject reads.</summary>
 /// <param name="pProject">The .dproj (or .dpr); its folder, or the repository root above it, is hashed.</param>
 /// <returns>40 hex digits: SHA-1 over the sorted (relative path, content hash) pairs of the source-like files (.pas .inc
@@ -96,8 +104,10 @@ begin
   var Dir:= ExcludeTrailingPathDelimiter(Result);
   while Dir <> '' do
   begin
-    if TDirectory.Exists(TPath.Combine(Dir, '.git')) or TFile.Exists(TPath.Combine(Dir, '.git')) or TDirectory.Exists(TPath.Combine(Dir, '.hg')) then
-      Exit(IncludeTrailingPathDelimiter(Dir));
+    { IncludeTrailingPathDelimiter, not TPath.Combine: 'C:' + '.git' is relative to the current folder of C: }
+    var Slashed:= IncludeTrailingPathDelimiter(Dir);
+    if TDirectory.Exists(Slashed + '.git') or TFile.Exists(Slashed + '.git') or TDirectory.Exists(Slashed + '.hg') then
+      Exit(Slashed);
     var Up:= ExtractFilePath(Dir);
     if (Up = '') or SameText(ExcludeTrailingPathDelimiter(Up), Dir) then Break;
     Dir:= ExcludeTrailingPathDelimiter(Up);

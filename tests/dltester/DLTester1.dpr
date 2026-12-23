@@ -724,6 +724,8 @@ uses
   DLT.Area.V230xres23k in 'areas\v230xres23k\DLT.Area.V230xres23k.pas',
   DLT.Area.V240x6num24 in 'areas\v240x6num24\DLT.Area.V240x6num24.pas',
   DLT.V230xres23k.TypeShadow in 'areas\v230xres23k\DLT.V230xres23k.TypeShadow.pas',
+  DLT.Area.V240genpacwd24 in 'areas\v240genpacwd24\DLT.Area.V240genpacwd24.pas',
+  DLT.V240genpacwd24.GateRoot in 'areas\v240genpacwd24\DLT.V240genpacwd24.GateRoot.pas',
   DLT.Area.V230xreshelp23 in 'areas\v230xreshelp23\DLT.Area.V230xreshelp23.pas',
   DLT.Area.V230fpfix23a in 'areas\v230fpfix23a\DLT.Area.V230fpfix23a.pas',
   DLT.V230fpfix23a.Rules in 'areas\v230fpfix23a\DLT.V230fpfix23a.Rules.pas',

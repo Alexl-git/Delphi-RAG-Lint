@@ -65,6 +65,11 @@ function PairedManifestPath(const ACfgPath: string): string;
 /// <seealso cref="DRagLint.CLI.MigrateDbs.MoveDbSet"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
+/// <summary>The nearest ancestor holding a .hg directory, used to tell the user which .hgignore to edit.</summary>
+/// <param name="AStartDir">The folder to start from (included).</param>
+/// <returns>That ancestor without a trailing delimiter; '' when none holds a .hg.</returns>
+/// <remarks>A drive root is probed as 'C:\.hg', never as the drive-relative 'C:.hg' (2.4 GENPACWD24).</remarks>
+function FindHgRoot(const AStartDir: string): string;
 function DoMigrateDbs(const AArgs: TArgs): Integer;
 
 implementation
@@ -207,7 +212,7 @@ begin
   Dir   := ExcludeTrailingPathDelimiter(ExpandFileName(AStartDir));
   while Dir <> '' do
   begin
-    if TDirectory.Exists(TPath.Combine(Dir, '.hg')) then Exit(Dir);
+    if TDirectory.Exists(IncludeTrailingPathDelimiter(Dir) + '.hg') then Exit(Dir); { not TPath.Combine: 'C:' + '.hg' is relative to the current folder of C: }
     Parent:= ExtractFileDir(Dir);
     if SameText(Parent, Dir) then Break;
     Dir:= Parent;
