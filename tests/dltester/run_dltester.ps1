@@ -291,6 +291,19 @@ if ($sharded) {
         }
       }
     }
+    # AREAREG25: a full run has complete results; the area-registration guard checks that no area folder ran 0 tests
+    # (tests\dltester\AREAREG-ALLOW.tsv lists the ones allowed to, with a reason). Only here: a filtered run has no full report.
+    if ($p4Run -and (Test-Path -LiteralPath $p4File)) {
+      $env:DLTESTER_AREAREG_REPORT = $p4File
+      $arLog = Join-Path $work 'areareg.log'
+      $arP = Start-Process -FilePath $testerExe -ArgumentList @('--exitbehavior:Continue', '--run:DLT.SelfTest.AreaReg.TDLAreaRegCases.NoAreaRanZeroTestsInTheBatteryReport') `
+               -WorkingDirectory $work -NoNewWindow -PassThru -Wait -RedirectStandardOutput $arLog -RedirectStandardError "$arLog.err"
+      if ($arP.ExitCode -ne 0) {
+        Write-Host "[FAIL] $Tester areareg: an area ran 0 tests in this run (see AREAREG-ALLOW.tsv)" -ForegroundColor Red
+        Get-Content -LiteralPath $arLog -ErrorAction SilentlyContinue | Select-String 'Message:' | ForEach-Object { Write-Host "  $($_.Line.Trim())" }
+        $tTests++; $tFail++; if ($worst -lt 1) { $worst = 1 }
+      }
+    }
     Write-Host ("DLTESTER {0} shard=all tests={1} pass={2} fail={3} seconds={4:N1} skip={5}" -f $Tester, $tTests, $tPass, $tFail, $wall.Elapsed.TotalSeconds, $tSkip)
     # Positive control: a run that executed nothing is a broken filter, not a pass.
     if ($tTests -eq 0) { Write-Host "FAIL: shard 'all' selected no test" -ForegroundColor Red; if ($worst -lt 1) { $worst = 1 } }

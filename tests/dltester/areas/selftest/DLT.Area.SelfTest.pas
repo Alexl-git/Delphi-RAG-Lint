@@ -16,6 +16,7 @@ uses
   DLT.SelfTest.RegistryDuplicate,
   DLT.SelfTest.RuleQueryCache,
   DLT.SelfTest.RunNameFilter,
+  DLT.SelfTest.AreaReg,
   DLT.SelfTest.ZeroArea;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 ZEROAREA: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

@@ -66,6 +66,10 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
 * Progress: `<root>\progress.json` after every test; `DLTester1.exe --status [--pid N]` asks `\\.\pipe\dltester-<pid>`
   (exit 1 = nothing running); the pipe request `stop` ends the run after the test in flight (exit 4).
 
+## Area registration guard (AREAREG25)
+
+`areas\selftest\DLT.SelfTest.AreaReg.pas` (category selftest): an area folder that declares a fixture must have its `DLT.Area.*` unit listed in `DLTester1.dpr`; every fixture unit of an area folder must be named in its area unit; and in a full run (`run_dltester.ps1` with no filter, exe mode) every area folder must have run at least one test, unless `AREAREG-ALLOW.tsv` lists it with a reason. Without these a folder or fixture that is not wired in is silently found 0 times. Data-only folders (PARITY.tsv ...) are not areas.
+
 ## Two routes
 
 * **In-process (`TDLEngine.Run(['verb', ...], WorkDir)`)** -- the default. Same exit code, stdout and
