@@ -308,7 +308,7 @@ end;
 const
   KNOWN_KINDS: array[0..4] of record Kind, Status: string end = (
     (Kind: 'csv'; Status: 'experimental'),
-    (Kind: 'excel'; Status: 'experimental (read only; .xlsx workbooks)'),
+    (Kind: 'excel'; Status: 'experimental (read + write-new; .xlsx workbooks)'),
     (Kind: 'firebird'; Status: 'experimental'),
     (Kind: 'paradox'; Status: 'verified on real Paradox tables (2.2; needs an installed BDE)'),
     (Kind: 'fake'; Status: 'test-only'));
