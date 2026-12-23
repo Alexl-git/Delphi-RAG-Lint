@@ -13268,10 +13268,10 @@
       "groupId": "linting",
       "entry": "v152-index-possibly-out-of-range",
       "title": "Array index possibly out of range lint rule (index-possibly-out-of-range)",
-      "about": "Warns on the write of an array index that no dominating guard bounds on both sides before the access; the InRange guard autofix is manual-only",
+      "about": "OFF from 2.4 (audit sweep): warns on the write of an array index no dominating guard bounds on both sides; manual-only InRange autofix",
       "wikiPage": "index-possibly-out-of-range",
       "usage": "lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]]",
-      "summary": "(default ON, category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true)\nsee wiki page: index-possibly-out-of-range",
+      "summary": "(default OFF from 2.4 -- the ON rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true)\nsee wiki page: index-possibly-out-of-range",
       "params": [
         {
           "name": "",
@@ -13449,6 +13449,31 @@
           "name": "--repo",
           "arg": "<file.dlrepo>",
           "kind": "path-file"
+        }
+      ]
+    },
+    {
+      "verb": "lint",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v240-fixed-array-counter-unchecked",
+      "title": "Fixed-array counter unchecked lint rule (fixed-array-counter-unchecked)",
+      "about": "Warns at the access when a step counter or count copy indexes a fixed-size array with no capacity check (ON from 2.4)",
+      "wikiPage": "fixed-array-counter-unchecked",
+      "usage": "lint <file.pas> [--rule fixed-array-counter-unchecked]",
+      "summary": "(default ON, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)\nsee wiki page: fixed-array-counter-unchecked",
+      "params": [
+        {
+          "name": "",
+          "arg": "<file.pas>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--rule",
+          "arg": "fixed-array-counter-unchecked",
+          "kind": "enum",
+          "values": ["fixed-array-counter-unchecked"]
         }
       ]
     },

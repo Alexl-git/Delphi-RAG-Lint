@@ -16195,9 +16195,9 @@ const
   { Gap-rules wave (G0): one gate per new checker unit; same rule as above. }
   LINT_GATE_OWNERSHIP: array[0..4] of string = (
     'field-created-not-freed', 'free-of-owned-item', 'mismatched-alloc-free', 'freeonterminate-then-wait', 'begin-end-pair-not-in-finally');
-  LINT_GATE_BOUNDS_NIL: array[0..4] of string = (
+  LINT_GATE_BOUNDS_NIL: array[0..5] of string = (
     'nil-check-after-dereference', 'address-of-local-returned', 'constant-index-out-of-range', 'copy-paste-assignment',
-    'index-possibly-out-of-range');
+    'index-possibly-out-of-range', 'fixed-array-counter-unchecked');
   LINT_GATE_EXCEPTION_THREAD: array[0..3] of string = (
     'exception-escapes-thread', 'raise-in-destructor', 'network-client-without-timeout', 'closure-captures-loop-local');
   LINT_GATE_DECL_PARITY: array[0..7] of string = (
@@ -18831,7 +18831,8 @@ begin
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('boundsnil');
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_BOUNDS_NIL) then
-        for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(EffPath, Cfg, FlowStore, FlowFid) do
+        for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(EffPath, Cfg, FlowStore, FlowFid,
+          LintGateOpen(NarrowRule, GateKept, ['fixed-array-counter-unchecked'])) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('exceptionthread');
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_EXCEPTION_THREAD) then
@@ -24644,7 +24645,8 @@ begin
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_OWNERSHIP) then
           for F in DRagLint.Diagnostics.OwnershipChecks.TOwnershipChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_BOUNDS_NIL) then
-          for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(PasPath, Cfg, Store, ScanFid,
+            LintGateOpen(Nr, FlowKeep, ['fixed-array-counter-unchecked'])) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_EXCEPTION_THREAD) then
           for F in DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check(PasPath, Cfg, Store, ScanFid, LibStore) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_DECL_PARITY) then

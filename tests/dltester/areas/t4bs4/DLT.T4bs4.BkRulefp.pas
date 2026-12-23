@@ -77,19 +77,19 @@ begin
       Hit.Free;
     end;
     var D: TArray<TS4Find>:= TT4s.Parse(TT3.Go(Fx, ['lint', Unit_, '--db', Db, '--json']).StdOut, Rule);
-    FRec.Add('default ON: the rule runs without a config', (Length(D) = Length(F)) and (Length(F) > 0), 'got ' + IntToStr(Length(D)) + ', narrowed ' + IntToStr(Length(F)));
+    FRec.Add('default OFF from 2.4: silent without a config', (Length(D) = 0) and (Length(F) > 0), 'got ' + IntToStr(Length(D)) + ', narrowed ' + IntToStr(Length(F)));
     var Cat: TJSONValue:= TJSONObject.ParseJSONValue(TT3.Go(Fx, ['rules', '--json']).StdOut);
     var Enabled: Boolean:= False;
     try
       var Rs: TJSONValue:= (if Cat = nil then nil else Cat.FindValue('rules'));
       if Rs is TJSONArray then
         for var E: TJSONValue in TJSONArray(Rs) do
-          if (E.GetValue<string>('id', '') = Rule) and E.GetValue<Boolean>('default_enabled', False) then
+          if (E.GetValue<string>('id', '') = Rule) and not E.GetValue<Boolean>('default_enabled', True) then
             Enabled:= True;
     finally
       Cat.Free;
     end;
-    FRec.Add('rules --json: default_enabled true', Enabled);
+    FRec.Add('rules --json: default_enabled false (2.4)', Enabled);
   finally
     Fx.Free;
   end;
@@ -123,8 +123,8 @@ initialization
     'positive control fires in TargetsBad',
     'positive control fires in Rows6Bad',
     'positive control fires in Rows8Bad',
-    'default ON: the rule runs without a config',
-    'rules --json: default_enabled true']);
+    'default OFF from 2.4: silent without a config',
+    'rules --json: default_enabled false (2.4)']);
   TDUnitX.RegisterTestFixture(TDLT4bs4BkRulefpTest);
 
 end.

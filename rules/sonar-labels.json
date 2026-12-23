@@ -320,6 +320,7 @@
   "inconsistent-lock-protection": {"type": "reliability"},
   "index-before-bounds-check": {"type": "reliability"},
   "index-loop-to-for-in": {"type": "maintainability"},
+  "fixed-array-counter-unchecked": {"type": "reliability"},
   "index-possibly-out-of-range": {"type": "reliability"},
   "indexof-result-unchecked": {"type": "reliability"},
   "infinite-loop-no-exit": {"type": "reliability"},

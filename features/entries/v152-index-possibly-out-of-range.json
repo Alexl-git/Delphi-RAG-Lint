@@ -5,14 +5,14 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.52.0-alpha",
-  "summary": "Warns on the write of an array index that no dominating guard bounds on both sides before the access; the InRange guard autofix is manual-only",
+  "summary": "OFF from 2.4 (audit sweep): warns on the write of an array index no dominating guard bounds on both sides; manual-only InRange autofix",
   "intro": "Read this to see when index-possibly-out-of-range warns, how it treats another collection's bound, parallel arrays, index lists, index parameters and (with --db) a constant array of another unit, and how its manual-only autofix inserts an InRange check.",
   "wikiPage": "index-possibly-out-of-range",
   "surfaces": [
     {
       "type": "cli",
       "verb": "lint",
-      "usage": "drag-lint lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]] (default ON, category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true)",
+      "usage": "drag-lint lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]] (default OFF from 2.4 -- the ON rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true)",
       "flags": [
         {
           "name": "--rule",
@@ -48,9 +48,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
+    "build": "2.3.0",
+    "surfaceHash": "48a1853edd765035bf048ef3bafcfe442b5de6a41b4a66eb48088f3b57043167"
   }
 }

@@ -320,6 +320,7 @@
   "inconsistent-lock-protection": {"cwe": ["CWE-362", "CWE-667"]},
   "index-before-bounds-check": {"cwe": ["CWE-129", "CWE-125"], "cert": ["ARR30-C"]},
   "index-loop-to-for-in": {},
+  "fixed-array-counter-unchecked": {"cwe": ["CWE-129", "CWE-787", "CWE-193"], "cert": ["ARR30-C"]},
   "index-possibly-out-of-range": {"cwe": ["CWE-129", "CWE-125", "CWE-787"], "cert": ["ARR30-C"]},
   "indexof-result-unchecked": {"cwe": ["CWE-129"], "cert": ["ARR30-C"]},
   "infinite-loop-no-exit": {"cwe": ["CWE-835"]},

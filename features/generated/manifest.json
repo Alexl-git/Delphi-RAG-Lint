@@ -5097,14 +5097,14 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.52.0-alpha",
-      "summary": "Warns on the write of an array index that no dominating guard bounds on both sides before the access; the InRange guard autofix is manual-only",
+      "summary": "OFF from 2.4 (audit sweep): warns on the write of an array index no dominating guard bounds on both sides; manual-only InRange autofix",
       "intro": "Read this to see when index-possibly-out-of-range warns, how it treats another collection's bound, parallel arrays, index lists, index parameters and (with --db) a constant array of another unit, and how its manual-only autofix inserts an InRange check.",
       "wikiPage": "index-possibly-out-of-range",
       "surfaces": [
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]] (default ON, category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true)",
+          "usage": "drag-lint lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]] (default OFF from 2.4 -- the ON rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true)",
           "flags": [
             {
               "name": "--rule",
@@ -5140,10 +5140,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-21",
+        "date": "2026-12-22",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
+        "build": "2.3.0",
+        "surfaceHash": "48a1853edd765035bf048ef3bafcfe442b5de6a41b4a66eb48088f3b57043167"
       }
     },
     {
@@ -11137,6 +11137,44 @@
         "by": "ENGINE",
         "build": "2.0.0",
         "surfaceHash": "a262a2d4aa4a275bf7b64db87f1d222292a5935f76c5a86104eaf608533e2c5f"
+      }
+    },
+    {
+      "id": "v240-fixed-array-counter-unchecked",
+      "title": "Fixed-array counter unchecked lint rule (fixed-array-counter-unchecked)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.3.0",
+      "summary": "Warns at the access when a step counter or count copy indexes a fixed-size array with no capacity check (ON from 2.4)",
+      "intro": "Read this to see when fixed-array-counter-unchecked warns (a step counter or a count copy into an array [Lo .. Hi]), which guarded shapes stay silent, how to fix the append, and why it replaced the index-possibly-out-of-range sweep as the ON view in 2.4.",
+      "wikiPage": "fixed-array-counter-unchecked",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "usage": "drag-lint lint <file.pas> [--rule fixed-array-counter-unchecked] (default ON, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)",
+          "flags": [
+            {
+              "name": "--rule",
+              "arg": "<id>"
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is an append into a fixed-size array reported, and what is the fix?",
+          "command": "drag-lint lint <file.pas> --rule fixed-array-counter-unchecked"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-22",
+        "by": "ENGINE",
+        "build": "2.3.0",
+        "surfaceHash": "48a1853edd765035bf048ef3bafcfe442b5de6a41b4a66eb48088f3b57043167"
       }
     },
     {
@@ -52054,6 +52092,26 @@
         "wikiAnchor": "first-char-address"
       },
       {
+        "id": "rule.fixed-array-counter-unchecked",
+        "title": "fixed-array-counter-unchecked",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Step counter or copy of a count indexes a fixed-size array with no capacity check on any path -- the append overruns once the input o... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule fixed-array-counter-unchecked"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "fixed-array-counter-unchecked"
+      },
+      {
         "id": "rule.fixed-cipher-iv",
         "title": "fixed-cipher-iv",
         "group": "linting",
@@ -53480,7 +53538,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Array index written with no guard bounding it to the array's range before the access -- ERangeError is only the last resort (bug-patterns, warning, fixable)",
+        "summary": "Array index not proven within the array's range on both sides (proof-failure sweep, OFF from 2.4: enable for an audit) -- ER... (bug-patterns, warning, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {

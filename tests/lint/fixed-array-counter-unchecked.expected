@@ -1,0 +1,7 @@
+# 2.4 IDXEVID24: default ON. Reported on the ACCESS. The five real overruns of the 2.4 sample (reduced):
+# TP1 port append (56), TP2 timer-loop append (74), TP3 / TP4 summed counter (100, 102), TP5 count copy (112)
+fixed-array-counter-unchecked 56
+fixed-array-counter-unchecked 74
+fixed-array-counter-unchecked 100
+fixed-array-counter-unchecked 102
+fixed-array-counter-unchecked 112

@@ -436,6 +436,7 @@ uses
   DLT.Area.V230loopjumps23 in 'areas\v230loopjumps23\DLT.Area.V230loopjumps23.pas',
   DLT.Area.V210sonar18 in 'areas\v210sonar18\DLT.Area.V210sonar18.pas',
   DLT.Area.V230idxbound23 in 'areas\v230idxbound23\DLT.Area.V230idxbound23.pas',
+  DLT.Area.V240idxevid24 in 'areas\v240idxevid24\DLT.Area.V240idxevid24.pas',
   DLT.Area.V230ifdefpkg23 in 'areas\v230ifdefpkg23\DLT.Area.V230ifdefpkg23.pas',
   DLT.Area.V210testread in 'areas\v210testread\DLT.Area.V210testread.pas',
   DLT.Area.V210testverb in 'areas\v210testverb\DLT.Area.V210testverb.pas',

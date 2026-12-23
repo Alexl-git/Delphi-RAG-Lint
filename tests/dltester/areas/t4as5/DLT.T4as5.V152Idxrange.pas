@@ -55,8 +55,8 @@ begin
     Result:= Result + ['silent at line ' + IntToStr(SILENT[I])];
   Result:= Result + ['exactly 18 findings', 'unproven parallel array is a warning on the for line', 'parallel message names the other bound',
     'index from a map lookup is a hint (ORM3 uJobList:997)', 'bad local caller keeps the parameter hint', 'parameter case is a hint', 'write case is a warning',
-    'message names the access line', 'positive control: config enables it without --rule', 'default ON: the same findings without any config',
-    'rules --json lists the rule', 'default_enabled true (owner C3; BK-RULEFP)', 'fixable true', 'fix_manual_only true', 'param exception_class default EArgumentOutOfRangeException',
+    'message names the access line', 'positive control: config enables it without --rule', 'default OFF from 2.4 (IDXEVID24): silent without a config',
+    'rules --json lists the rule', 'default_enabled false from 2.4 (owner O-FP8)', 'fixable true', 'fix_manual_only true', 'param exception_class default EArgumentOutOfRangeException',
     'fix fixture: 2 findings before the fix', 'batch --fix leaves the manual-only guard out', 'batch --fix names the manual-only rule', 'guard line inserted with the configured class',
     'guard line sits right before the access', 'System.Math added to uses', 'System.SysUtils added to uses', 'unanchorable access untouched',
     'after the fix only the unanchorable finding is left', 'second --fix has nothing to fix', 'exported routine keeps the parameter hint (first copy)',
@@ -161,7 +161,7 @@ begin
     Lint(Fixture, '', False, R2, F2);
     Lint(Fixture, CfgOn, False, R3, F3);
     FRec.Add('positive control: config enables it without --rule', Length(F3) = NEXPECTED, 'got ' + IntToStr(Length(F3)));
-    FRec.Add('default ON: the same findings without any config', Length(F2) = NEXPECTED, 'got ' + IntToStr(Length(F2)));
+    FRec.Add('default OFF from 2.4 (IDXEVID24): silent without a config', Length(F2) = 0, 'got ' + IntToStr(Length(F2)));
     // 4: catalogue
     var Cat: TJSONValue:= nil;
     var Cj: TJSONValue:= TT45.Json(TT45.Go(Fx, ['rules', '--json']).StdOut);
@@ -174,7 +174,7 @@ begin
           if Txt(E, 'id') = RULE then
             Cat:= E;
       FRec.Add('rules --json lists the rule', Cat <> nil, '');
-      FRec.Add('default_enabled true (owner C3; BK-RULEFP)', (Cat <> nil) and (Cat.FindValue('default_enabled') is TJSONTrue), '');
+      FRec.Add('default_enabled false from 2.4 (owner O-FP8)', (Cat <> nil) and (Cat.FindValue('default_enabled') is TJSONFalse), '');
       FRec.Add('fixable true', (Cat <> nil) and (Cat.FindValue('fixable') is TJSONTrue), '');
       FRec.Add('fix_manual_only true', (Cat <> nil) and (Cat.FindValue('fix_manual_only') is TJSONTrue), '');
       var Def: string:= '';

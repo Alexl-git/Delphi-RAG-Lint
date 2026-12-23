@@ -31,14 +31,22 @@ unit DRagLint.Diagnostics.BoundsNilChecks;
                            class of this unit with no ancestor that has no member p:
                            q is then the only choice and B.p would not compile.
                            hint. Fixable (risky): the odd rhs member becomes p.
-    index-possibly-out-of-range : ON (1.52 IDXRANGE3, spec 2026-11-16-index-possibly-out-of-range-design.md).
+    index-possibly-out-of-range : OFF from 2.4 (was ON since 1.52 IDXRANGE3, spec 2026-11-16-index-possibly-out-of-range-design.md).
                            A[idx] where A is a static or dynamic array and idx a routine local
                            or parameter, with no dominating guard (for over the bounds, if /
                            while condition, InRange, an earlier Exit/raise guard) and no write
                            history bounding idx on BOTH sides. Reported on the nearest write of
                            idx (warning); an unwritten parameter reports on the access (hint).
                            A subrange type is not a guard. Fixable (risky): an InRange guard
-                           raising params.index-possibly-out-of-range.exception_class. }
+                           raising params.index-possibly-out-of-range.exception_class.
+                           2.4 tier 1: idx > k sentinel tests, index-map elements, same-file
+                           raising procedures, asserted equal lengths, contract lower side, one-
+                           statement accessors. Defers to fixed-array-counter-unchecked.
+    fixed-array-counter-unchecked : ON (2.4 IDXEVID24, design tests\dltester\areas\v240idxevid24\DESIGN.md).
+                           An access the sweep cannot prove, of a FIXED-SIZE array of this unit by a
+                           local that is a step counter (constant start, stepped in a loop around the
+                           access) or a copy of a count (a variable this file steps), with no test of
+                           it on the path and no subrange type inside the bounds. warning, at the access. }
 
 interface
 
@@ -54,7 +62,7 @@ type
   /// Stateless; thread-safe. Called from DoLint and DoLintAll behind
   /// LintRuleWants(rule, LINT_GATE_BOUNDS_NIL). All five rules are emitted on every
   /// call; the CLI filters by --rule and by the enabled set (copy-paste-assignment
-  /// is OFF by default; index-possibly-out-of-range is ON since 1.52 IDXRANGE3).
+  /// is OFF by default; index-possibly-out-of-range is OFF from 2.4, fixed-array-counter-unchecked ON).
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
   /// <para>Used in units: DRagLint.CLI</para>
@@ -67,6 +75,7 @@ type
     /// <param name="ACfg">Effective lint configuration; only IndexGuardExceptionClass is read (the class the index-possibly-out-of-range fix raises).</param>
     /// <param name="AStore">Optional symbol store; nil when the run has no index (unused: store-free rules).</param>
     /// <param name="AFileId">File id within AStore (ignored when AStore is nil).</param>
+    /// <param name="pEvidenceOn">True when the run reports fixed-array-counter-unchecked: index-possibly-out-of-range then does not report an access that rule reported (2.4 IDXEVID24). False for a run narrowed to the sweep.</param>
     /// <returns>One finding per violation; empty when clean or unparsable. The CLI filters by --rule.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -81,7 +90,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Check(const AFile: string; const ACfg: TLintConfig;
-      const AStore: ISymbolStore; AFileId: Int64): TArray<TLintFinding>; static;
+      const AStore: ISymbolStore; AFileId: Int64; pEvidenceOn: Boolean): TArray<TLintFinding>; static;
   end;
 
 implementation
@@ -108,6 +117,7 @@ const
   RULE_CONST_INDEX = 'constant-index-out-of-range';
   RULE_COPY_PASTE = 'copy-paste-assignment';
   RULE_INDEX_RANGE = 'index-possibly-out-of-range';
+  RULE_INDEX_EVIDENCE = 'fixed-array-counter-unchecked';
   DEFAULT_INDEX_GUARD_EXCEPTION = 'EArgumentOutOfRangeException';
   DYN_ARRAY_TYPE_PATTERN = '^(?:packed\s+)?array\s+of\b|^tarray\s*<|^tbytes$';
   { Members whose call is not a use of the object for nil-check-after-dereference. }
@@ -132,6 +142,7 @@ type
     IsParam: Boolean;
     Ambig  : Boolean;  { the file declares the name with different shapes }
     Unsigned: Boolean; { 1.52.1 SLZ-RULE2: declared Cardinal / Word / Byte / UInt64 ... (never negative) }
+    TypeText: string;  { 2.4 IDXEVID24: the declared type, lower-cased and trimmed ('' when inferred) }
   end;
 
   { One assignment row of a copy-paste run. }
@@ -180,6 +191,10 @@ type
     Sentinel: Boolean;          { 1.52.1 SLZ-RULE2: a dominating guard excludes the not-found sentinel (`<> -1`, `>= 0`) }
     Foreign: Boolean;           { 1.52.3 IDXRANGE-TP: Info was read from the index (another unit's array) }
   end;
+
+  { fixed-array-counter-unchecked (2.4 IDXEVID24): the positive evidence an unproven access has, if any --
+    a step counter (E1) or a copy of a count (E2). }
+  TIdxEvidence = (ieNone, ieStep, ieCountCopy);
 
   { index-possibly-out-of-range (1.53 SLZ-IDXFP): one side of array Arr (its least index: Lower; else its
     greatest) that a value is asked to be on. }
@@ -244,6 +259,9 @@ type
     FSideWrites: Integer;                         { SideOf: writes passed on the current path }
     FSideRoutines: Integer;                       { SideOf: routines entered on the current path }
     FIsNested  : Boolean;                         { this run reads a called routine for another run: no further run is started }
+    FEvidenceOn: Boolean;                         { 2.4 IDXEVID24: fixed-array-counter-unchecked is reported this run -- the sweep defers to it }
+    FStepped   : TDictionary<string, Boolean>;    { SteppedInFile cache }
+    FLeaveDepth: Integer;                         { 2.4 T1c: IsLeaveStmt follows a same-file call one level only }
     procedure BuildArgModes;
     function StoreArgByValue(const AFn: string; APos: Integer): Boolean;
     function LocalArgByValue(const ACall: TTSNode; APos: Integer): Boolean;
@@ -464,6 +482,21 @@ type
     function LenAtLeast(const A, B: string): Boolean;
     function AccessSide(const ACtx: TIdxCtx; ALower: Boolean): Boolean;
     procedure EmitIndexFinding(const AProc: TTSNode; const ACtx: TIdxCtx; AReported: TDictionary<string, Boolean>);
+    function IsStepOf(const W: TTSNode; const AName: string): Boolean;
+    function SteppedInFile(const AName: string): Boolean;
+    function SteppedIn(const N: TTSNode; const AName: string): Boolean;
+    function NamesVar(const N: TTSNode; const AName: string): Boolean;
+    function IsTestOf(const N: TTSNode; const AName: string): Boolean;
+    function TestedIn(const N: TTSNode; const AName: string; AFrom, ATo: Cardinal): Boolean;
+    function TestedOnPath(const ACtx: TIdxCtx; const AName: string; AFrom: Cardinal; const ALoop: TTSNode): Boolean;
+    function SubrangeWithin(const ATypeText: string; const AArr: TDeclInfo): Boolean;
+    function IndexEvidence(const ACtx: TIdxCtx; out AStep: TTSNode; out ASrc: string): TIdxEvidence;
+    procedure EmitEvidenceFinding(const AProc: TTSNode; const ACtx: TIdxCtx; AEv: TIdxEvidence; const AStep: TTSNode; const ASrc: string);
+    function RaisingCall(const N: TTSNode): Boolean;
+    function IntArray(const N: TTSNode): Boolean;
+    function LowerByContract(const ACtx: TIdxCtx): Boolean;
+    function OneStatementBody(const AProc: TTSNode): Boolean;
+    function HasLocalCaller(const AProc: TTSNode): Boolean;
     procedure CheckIndexAccess(const AProc: TTSNode; var ACtx: TIdxCtx; AReported: TDictionary<string, Boolean>);
     procedure CheckIndexFlow(const AProc: TTSNode);
     procedure Visit(const N: TTSNode);
@@ -471,6 +504,7 @@ type
     constructor Create(const AFile: string; const ASrc: TBytes; const AExClass: string; const AStore: ISymbolStore);
     destructor Destroy; override;
     function Run(const ARoot: TTSNode): TArray<TLintFinding>;
+    property EvidenceOn: Boolean read FEvidenceOn write FEvidenceOn;
   end;
 
 constructor TBnRun.Create(const AFile: string; const ASrc: TBytes; const AExClass: string; const AStore: ISymbolStore);
@@ -499,10 +533,12 @@ begin
   FBoundVisit:= TDictionary<string, Integer>.Create;
   FBoundMemo := TDictionary<string, string>.Create;
   FCalleeLen := TDictionary<string, string>.Create;
+  FStepped   := TDictionary<string, Boolean>.Create;
 end;
 
 destructor TBnRun.Destroy;
 begin
+  FStepped.Free;
   FArgModes.Free;
   FCalleeLen.Free;
   FBoundMemo.Free;
@@ -790,6 +826,7 @@ begin
   if not TypeN.IsNull then
   begin
     Info.Kind:= ClassifyType(Txt(TypeN), Info.Lo, Info.Hi);
+    Info.TypeText:= LowerCase(Trim(Txt(TypeN)));
     Info.Unsigned:= MatchText(Trim(Txt(TypeN)), ['Cardinal', 'LongWord', 'DWORD', 'UInt32', 'UInt64', 'NativeUInt',
       'Word', 'UInt16', 'Byte', 'UInt8']);
   end;
@@ -2109,11 +2146,23 @@ begin
     Op:= MirrorOp(Op);
   end
   else
+  begin
+    { 2.4 IDXEVID24 T1e: `idx + k < E` / `<= E` (k >= 0) bounds idx above as `idx < E` does }
+    Other:= E.ChildByField('lhs');
+    if (Other.NodeType = 'exprBinary') and (OperatorType(Other) = 'kAdd') and (BareIdent(Other.ChildByField('lhs')) = ACtx.Idx)
+      and EvalIndex(Other.ChildByField('rhs'), V) and (V >= 0) then
+    begin
+      if ANegate then Op:= NegateOp(Op);
+      if ((Op = 'kLt') or (Op = 'kLte')) and ProvesUpper(E.ChildByField('rhs'), Op = 'kLt', ACtx.Arr, ACtx.Info) then ACtx.Hi:= True;
+    end;
     Exit;
+  end;
   if ANegate then Op:= NegateOp(Op);
   { 1.52.1 SLZ-RULE2 (D): `idx >= 0` / `idx > -1` (or `if idx < 0 then Continue`) is the same sentinel test }
   if ((Op = 'kGte') or (Op = 'kGt')) and EvalIndex(Other, V) then
-    ACtx.Sentinel:= ACtx.Sentinel or (V = (if Op = 'kGte' then 0 else -1));
+    { 2.4 T1a: `idx > 0` / `idx >= 1` is a stronger test -- accepted for a dynamic array (a fixed array's range is not the callee's) }
+    ACtx.Sentinel:= ACtx.Sentinel or (V = (if Op = 'kGte' then 0 else -1))
+      or ((V > (if Op = 'kGte' then 0 else -1)) and (ACtx.Info.Kind <> dkArray));
   if Op = 'kGte' then ACtx.Lo:= ACtx.Lo or ProvesLower(Other, False, ACtx.Arr, ACtx.Info)
   else if Op = 'kGt' then ACtx.Lo:= ACtx.Lo or ProvesLower(Other, True, ACtx.Arr, ACtx.Info)
   else if (Op = 'kLte') or (Op = 'kLt') then
@@ -2186,7 +2235,7 @@ begin
       if not IsTrivia(N.NamedChild(I)) then Exit(IsLeaveStmt(N.NamedChild(I)));
     Exit;
   end;
-  Result:= TRegEx.IsMatch(LowerCase(Trim(Txt(N))), '^(exit|continue|break)\b');
+  Result:= TRegEx.IsMatch(LowerCase(Trim(Txt(N))), '^(exit|continue|break)\b') or RaisingCall(N);  { 2.4 T1c }
 end;
 
 { A then-branch that grows AArr: `SetLength(A, ...)`, or a block ending in one (the grow-on-demand
@@ -2586,6 +2635,9 @@ begin
   { a for loop running to another collection's bound is the site that made it unsafe }
   if (not ACtx.FgnNode.IsNull) and (Report.IsNull or (ACtx.FgnNode.StartByte > Report.StartByte)) then Report:= ACtx.FgnNode;
   if Report.IsNull and not ACtx.IdxInfo.IsParam then Exit;
+  { 2.4 IDXEVID24 T1f: a one-statement accessor `Result := FItems[Index]` -- the index is its contract }
+  if Report.IsNull and (ACtx.FgnText = '') and OneStatementBody(AProc) and (not FScopes[FScopes.Count - 1].ContainsKey(ACtx.Arr))
+    and not HasLocalCaller(AProc) then Exit;  { a local caller decides through C2 (CallersProveIndex) }
   Key:= if Report.IsNull then 'p' + ACtx.Idx else 'w' + IntToStr(Report.StartByte);
   if AReported.ContainsKey(Key) then Exit;
   AReported.Add(Key, True);
@@ -2618,12 +2670,331 @@ begin
   EmitAt(Report, RULE_INDEX_RANGE, Prefix + Body, Sev);
 end;
 
+{ ---- fixed-array-counter-unchecked (2.4 IDXEVID24) ----------------------------------------------- }
+
+{ Is W a step of AName: `Inc(n)`, `Inc(n, k)`, `n := n + k` / `n := k + n`? }
+function TBnRun.IsStepOf(const W: TTSNode; const AName: string): Boolean;
+var
+  Args, Rhs: TTSNode;
+begin
+  Result:= False;
+  if W.IsNull then Exit;
+  if W.NodeType = 'exprCall' then
+  begin
+    Args:= W.ChildByField('args');
+    Exit((BareIdent(W.ChildByField('entity')) = 'inc') and (not Args.IsNull) and (Args.NamedChildCount >= 1)
+      and (BareIdent(Args.NamedChild(0)) = AName));
+  end;
+  if (W.NodeType <> 'assignment') or (AssignTarget(W) <> AName) then Exit;
+  Rhs:= W.ChildByField('rhs');
+  Result:= (not Rhs.IsNull) and (Rhs.NodeType = 'exprBinary') and (OperatorType(Rhs) = 'kAdd')
+    and ((BareIdent(Rhs.ChildByField('lhs')) = AName) or (BareIdent(Rhs.ChildByField('rhs')) = AName));
+end;
+
+{ Does N's subtree step AName (IsStepOf)? }
+function TBnRun.SteppedIn(const N: TTSNode; const AName: string): Boolean;
+var
+  I: Integer;
+begin
+  if N.IsNull then Exit(False);
+  if IsStepOf(N, AName) then Exit(True);
+  for I:= 0 to N.ChildCount - 1 do
+    if SteppedIn(N.Child(I), AName) then Exit(True);
+  Result:= False;
+end;
+{ Does this file step AName anywhere (a count)? Cached per name. }
+function TBnRun.SteppedInFile(const AName: string): Boolean;
+
+  function Scan(const N: TTSNode): Boolean;
+  var
+    I: Integer;
+  begin
+    if N.IsNull then Exit(False);
+    if IsStepOf(N, AName) then Exit(True);
+    for I:= 0 to N.ChildCount - 1 do
+      if Scan(N.Child(I)) then Exit(True);
+    Result:= False;
+  end;
+
+begin
+  if FStepped.TryGetValue(AName, Result) then Exit;
+  Result:= Scan(FRoot);
+  FStepped.Add(AName, Result);
+end;
+
+{ N names the variable AName (an identifier, not a member after a dot). }
+function TBnRun.NamesVar(const N: TTSNode; const AName: string): Boolean;
+var
+  I: Integer;
+begin
+  Result:= False;
+  if N.IsNull then Exit;
+  if N.NodeType = 'identifier' then Exit(SameText(Txt(N), AName));
+  if N.NodeType = 'exprDot' then Exit(NamesVar(N.ChildByField('lhs'), AName));
+  for I:= 0 to N.ChildCount - 1 do
+    if NamesVar(N.Child(I), AName) then Exit(True);
+end;
+
+{ Is N itself a capacity-style test of AName: `<`, `<=`, `>`, `>=`, `<>` with AName on a side, or InRange /
+  EnsureRange over it? }
+function TBnRun.IsTestOf(const N: TTSNode; const AName: string): Boolean;
+var
+  Op: string;
+begin
+  Result:= False;
+  if N.IsNull then Exit;
+  if N.NodeType = 'exprBinary' then
+  begin
+    Op:= OperatorType(N);
+    Exit(((Op = 'kLt') or (Op = 'kLte') or (Op = 'kGt') or (Op = 'kGte') or (Op = 'kNeq'))
+      and (NamesVar(N.ChildByField('lhs'), AName) or NamesVar(N.ChildByField('rhs'), AName)));
+  end;
+  if N.NodeType = 'exprCall' then
+    Result:= MatchText(BareIdent(N.ChildByField('entity')), ['inrange', 'ensurerange'])
+      and NamesVar(N.ChildByField('args'), AName);
+end;
+
+{ A test of AName anywhere in N whose start lies in [AFrom, ATo) (ATo = 0: no limit). Routines and
+  lambdas nested in N are not looked into. }
+function TBnRun.TestedIn(const N: TTSNode; const AName: string; AFrom, ATo: Cardinal): Boolean;
+var
+  I: Integer;
+begin
+  Result:= False;
+  if N.IsNull or (N.EndByte <= AFrom) or ((ATo > 0) and (N.StartByte >= ATo)) then Exit;
+  if (N.NodeType = 'lambda') or (N.NodeType = 'defProc') then Exit;
+  if (N.StartByte >= AFrom) and IsTestOf(N, AName) then Exit(True);
+  for I:= 0 to N.ChildCount - 1 do
+    if TestedIn(N.Child(I), AName, AFrom, ATo) then Exit(True);
+end;
+
+{ Is AName tested on the way to the access: in the condition of anything around it, between AFrom and
+  the access, or anywhere in ALoop (a later test in the loop guards the next trip)? }
+function TBnRun.TestedOnPath(const ACtx: TIdxCtx; const AName: string; AFrom: Cardinal; const ALoop: TTSNode): Boolean;
+var
+  P: TTSNode;
+begin
+  P:= ACtx.Access.Parent;
+  while (not P.IsNull) and (P.NodeType <> 'defProc') and (P.NodeType <> 'lambda') do
+  begin
+    if TestedIn(P.ChildByField('condition'), AName, 0, 0) then Exit(True);
+    P:= P.Parent;
+  end;
+  if TestedIn(FCurProc.ChildByField('body'), AName, AFrom, ACtx.Access.StartByte) then Exit(True);
+  Result:= (not ALoop.IsNull) and TestedIn(ALoop, AName, ALoop.StartByte, ALoop.EndByte);
+end;
+
+{ The declared type text ATypeText is a subrange (or Byte / Word) inside AArr's bounds: capacity by type. }
+function TBnRun.SubrangeWithin(const ATypeText: string; const AArr: TDeclInfo): Boolean;
+var
+  M: TMatch;
+  T: string;
+  SubLo, SubHi: Integer;
+begin
+  T:= LowerCase(Trim(ATypeText));
+  if T = '' then Exit(False);
+  if T = 'byte' then Exit((AArr.Lo <= 0) and (AArr.Hi >= High(Byte)));
+  if T = 'word' then Exit((AArr.Lo <= 0) and (AArr.Hi >= High(Word)));
+  M:= TRegEx.Match(T, '^(-?\w+)\s*\.\.\s*(-?\w+)$');
+  if not M.Success then
+  begin
+    if not TRegEx.IsMatch(T, '^\w+$') then Exit(False);
+    M:= TRegEx.Match(TEncoding.ANSI.GetString(FSrc), '\b' + T + '\s*=\s*(-?\w+)\s*\.\.\s*(-?\w+)\s*;', [roIgnoreCase]);
+    if not M.Success then Exit(False);
+  end;
+  Result:= BoundValue(M.Groups[1].Value, SubLo) and BoundValue(M.Groups[2].Value, SubHi)
+    and (SubLo >= AArr.Lo) and (SubHi <= AArr.Hi);
+end;
+
+{ Positive evidence that an unproven access of a FIXED-SIZE array can overrun: E1 a step counter (set
+  to a constant before a loop that steps it and encloses the access), E2 a copy of a count (`i := V`, V
+  stepped in this file). Either one only with no test of the index (or of V) on the path and no subrange
+  type that fits the array. AStep: the step (E1) or the copy (E2); ASrc: V's text (E2). }
+function TBnRun.IndexEvidence(const ACtx: TIdxCtx; out AStep: TTSNode; out ASrc: string): TIdxEvidence;  // dl:ok too-many-exit-points@a5b6, cyclomatic-complexity@2784 -- REVIEWED 2026-12-22 IDXEVID24: one guard clause per evidence condition (E1 / E2, design 2 rules 1-5); splitting hides the rule's order
+var
+  P, L, W, Base, Rhs: TTSNode;
+  V: Integer;
+  VName: string;
+  VInfo: TDeclInfo;
+begin
+  Result:= ieNone;
+  AStep:= Default(TTSNode);
+  ASrc:= '';
+  if ACtx.Foreign or (ACtx.Info.Kind <> dkArray) or ACtx.IdxInfo.IsParam or (ACtx.Writes.Count = 0) then Exit;
+  { E1: the innermost loop around the access that steps the index }
+  L:= Default(TTSNode);
+  P:= ACtx.Access.Parent;
+  while (not P.IsNull) and (P.NodeType <> 'defProc') and (P.NodeType <> 'lambda') and L.IsNull do
+  begin
+    if MatchText(P.NodeType, ['while', 'repeat', 'for', 'foreach']) then
+      for W in ACtx.Writes do
+        if (W.StartByte >= P.StartByte) and (W.EndByte <= P.EndByte) and IsStepOf(W, ACtx.Idx) then
+        begin
+          L:= P;
+          AStep:= W;
+          Break;
+        end;
+    P:= P.Parent;
+  end;
+  if not L.IsNull then
+  begin
+    Base:= Default(TTSNode);
+    for W in ACtx.Writes do
+    begin
+      if (W.StartByte >= L.StartByte) and (W.EndByte <= L.EndByte) and not IsStepOf(W, ACtx.Idx) then Exit;
+      if (W.EndByte <= L.StartByte) and (Base.IsNull or (W.StartByte > Base.StartByte)) then Base:= W;
+    end;
+    if Base.IsNull or (Base.NodeType <> 'assignment') or not EvalIndex(Base.ChildByField('rhs'), V) then Exit;
+    if TestedOnPath(ACtx, ACtx.Idx, Base.EndByte, L) or SubrangeWithin(ACtx.IdxInfo.TypeText, ACtx.Info) then Exit;
+    Exit(ieStep);
+  end;
+  { E2: the reaching write copies a count }
+  Base:= Default(TTSNode);
+  for W in ACtx.Writes do
+    if (W.StartByte < ACtx.Access.StartByte) and (Base.IsNull or (W.StartByte > Base.StartByte)) then Base:= W;
+  if Base.IsNull or (Base.NodeType <> 'assignment') then Exit;
+  if not ACtx.Loop.IsNull then
+    for W in ACtx.Writes do
+      if (W.StartByte <> Base.StartByte) and (W.StartByte >= ACtx.Loop.StartByte) and (W.EndByte <= ACtx.Loop.EndByte) then Exit;
+  Rhs:= Base.ChildByField('rhs');
+  VName:= BareIdent(Rhs);
+  if (VName = '') or (VName = ACtx.Idx) then Exit;
+  { a local of this routine is a count only when this routine steps it; a field / global when the file does }
+  if FScopes[FScopes.Count - 1].ContainsKey(VName) then
+  begin
+    if not SteppedIn(FCurProc.ChildByField('body'), VName) then Exit;
+  end
+  else if not SteppedInFile(VName) then Exit;
+  { a clamp `if i > V then i := V` tests the index }
+  P:= Base.Parent;
+  while (not P.IsNull) and (P.NodeType <> 'defProc') and (P.NodeType <> 'lambda') do
+  begin
+    if TestedIn(P.ChildByField('condition'), ACtx.Idx, 0, 0) then Exit;
+    P:= P.Parent;
+  end;
+  if Lookup(VName, VInfo) and (VInfo.IsParam or SubrangeWithin(VInfo.TypeText, ACtx.Info)) then Exit;
+  if TestedOnPath(ACtx, ACtx.Idx, Base.EndByte, Default(TTSNode)) or TestedOnPath(ACtx, VName, Base.EndByte, Default(TTSNode)) then Exit;
+  AStep:= Base;
+  ASrc:= Trim(Txt(Rhs));
+  Result:= ieCountCopy;
+end;
+
+{ The fixed-array-counter-unchecked finding, at the access. }
+procedure TBnRun.EmitEvidenceFinding(const AProc: TTSNode; const ACtx: TIdxCtx; AEv: TIdxEvidence; const AStep: TTSNode; const ASrc: string);
+const
+  MSG_STEP = '''%s'' is stepped at line %d and indexes the fixed-size array %s[%d .. %d] at line %d with no '
+    + 'capacity check on any path -- test it against High(%s) before the access (in %s)';
+  MSG_COPY = '''%s'' copies the count %s (line %d) and indexes the fixed-size array %s[%d .. %d] at line %d with '
+    + 'no test of either against the array''s bounds -- test it against Low(%s) / High(%s) first (in %s)';
+var
+  Ent, Arg, Routine: string;
+  StepLine, AccLine: Integer;
+begin
+  Ent:= Trim(Txt(ACtx.Access.ChildByField('entity')));
+  Arg:= Trim(Txt(ACtx.Access.ChildByField('args')));
+  Routine:= Trim(Txt(AProc.ChildByField('header').ChildByField('name')));
+  StepLine:= Integer(AStep.StartPoint.Row) + 1;
+  AccLine:= Integer(ACtx.Access.StartPoint.Row) + 1;
+  if AEv = ieStep then
+    EmitAt(ACtx.Access, RULE_INDEX_EVIDENCE, Format(MSG_STEP, [Arg, StepLine, Ent, ACtx.Info.Lo, ACtx.Info.Hi, AccLine,
+      Ent, Routine]), 'warning')
+  else
+    EmitAt(ACtx.Access, RULE_INDEX_EVIDENCE, Format(MSG_COPY, [Arg, ASrc, StepLine, Ent, ACtx.Info.Lo, ACtx.Info.Hi,
+      AccLine, Ent, Ent, Routine]), 'warning');
+end;
+
+{ ---- index-possibly-out-of-range tier 1 (2.4 IDXEVID24) ------------------------------------------- }
+
+{ T1c: N is a call of a routine of this file whose body always leaves (ends in raise / Exit). One level:
+  the callee's own calls are not followed. }
+function TBnRun.RaisingCall(const N: TTSNode): Boolean;
+var
+  M: TMatch;
+  Def: TTSNode;
+begin
+  Result:= False;
+  if FLeaveDepth > 0 then Exit;
+  M:= TRegEx.Match(LowerCase(Trim(Txt(N))), '^([a-z_]\w*)\s*(\(.*\))?\s*;?$', [roSingleLine]);
+  if not M.Success or MatchText(M.Groups[1].Value, ['exit', 'continue', 'break', 'halt', 'abort']) then Exit;
+  if FCallSites = nil then BuildCallIndex;
+  if not FDefNode.TryGetValue(M.Groups[1].Value, Def) then Exit;
+  Inc(FLeaveDepth);
+  try
+    Result:= IsLeaveStmt(Def.ChildByField('body'));
+  finally
+    Dec(FLeaveDepth);
+  end;
+end;
+
+{ T1b: N is an element of an integer array (an index map) `M[j]`. }
+function TBnRun.IntArray(const N: TTSNode): Boolean;
+var
+  Info: TDeclInfo;
+begin
+  Result:= (N.NodeType = 'exprSubscript') and Lookup(BareIdent(N.ChildByField('entity')), Info)
+    and TRegEx.IsMatch(Info.TypeText, '^(tarray\s*<\s*integer\s*>|(packed\s+)?array\s*(\[[^\]]*\]\s*)?of\s+integer)$');
+end;
+
+{ T1e: the lower side by the routine's contract -- every write of the index copies an unwritten
+  parameter, an unsigned value, or steps it up. }
+function TBnRun.LowerByContract(const ACtx: TIdxCtx): Boolean;
+var
+  W, R: TTSNode;
+  Info: TDeclInfo;
+begin
+  Result:= ACtx.Writes.Count > 0;
+  for W in ACtx.Writes do
+  begin
+    if WriteKeeps(ACtx, W, True) then Continue;
+    if W.NodeType <> 'assignment' then Exit(False);
+    R:= W.ChildByField('rhs');
+    if IsUnwrittenParam(R) then Continue;
+    if (R.NodeType = 'identifier') and Lookup(LowerCase(Txt(R)), Info) and Info.Unsigned then Continue;
+    Exit(False);
+  end;
+end;
+{ T1f: a call of AProc's bare name appears in this file. }
+function TBnRun.HasLocalCaller(const AProc: TTSNode): Boolean;
+var
+  Nm: string;
+  L: TList<TTSNode>;
+begin
+  if FCallSites = nil then BuildCallIndex;
+  Nm:= LowerCase(Trim(Txt(AProc.ChildByField('header').ChildByField('name'))));
+  if Nm.Contains('.') then Nm:= Nm.Substring(Nm.LastIndexOf('.') + 1);
+  Result:= FCallSites.TryGetValue(Nm, L) and (L.Count > 0);
+end;
+{ T1f: AProc's body holds exactly one statement. }
+function TBnRun.OneStatementBody(const AProc: TTSNode): Boolean;
+var
+  B, Only: TTSNode;
+  I, N: Integer;
+begin
+  B:= AProc.ChildByField('body');
+  Result:= False;
+  while not B.IsNull do
+  begin
+    N:= 0;
+    Only:= Default(TTSNode);
+    for I:= 0 to B.NamedChildCount - 1 do
+      if not IsTrivia(B.NamedChild(I)) then
+      begin
+        Inc(N);
+        Only:= B.NamedChild(I);
+      end;
+    if N <> 1 then Exit;
+    if (Only.NodeType <> 'statements') and (Only.NodeType <> 'block') then Exit(True);
+    B:= Only;
+  end;
+end;
 { One access A[idx]: proves both sides or reports the write that made it unsafe. }
 procedure TBnRun.CheckIndexAccess(const AProc: TTSNode; var ACtx: TIdxCtx; AReported: TDictionary<string, Boolean>);
 var
-  Dom: TTSNode;
+  Dom, Step: TTSNode;
   V: Integer;
   U: TSym;
+  Ev: TIdxEvidence;
+  Src: string;
 begin
   FAccess:= ACtx.Access;
   { 1.52 IDXRANGE3: the window in which names nobody changes read as one value (SymOf) }
@@ -2668,7 +3039,19 @@ begin
     { 1.53 SLZ-IDXFP: each side through guards, writes, callers and equal lengths }
     if (not ACtx.Lo) and AccessSide(ACtx, True) then ACtx.Lo:= True;
     if (not ACtx.Hi) and AccessSide(ACtx, False) then ACtx.Hi:= True;
+    { 2.4 IDXEVID24 T1e: upper side proven against this array, lower side by the routine's contract }
+    if ACtx.Hi and (not ACtx.Lo) and (ACtx.FgnText = '') and LowerByContract(ACtx) then ACtx.Lo:= True;
     if ACtx.Lo and ACtx.Hi then Exit;
+    { 2.4 IDXEVID24: fixed-array-counter-unchecked -- positive evidence of an overrun; the sweep defers to it }
+    if FTraceDepth = 0 then
+    begin
+      Ev:= IndexEvidence(ACtx, Step, Src);
+      if Ev <> ieNone then
+      begin
+        EmitEvidenceFinding(AProc, ACtx, Ev, Step, Src);
+        if FEvidenceOn then Exit;
+      end;
+    end;
     { 1.52.3 IDXRANGE-TP: another unit's array is reported on a PROVEN overrun only (its own unit's
       guards and clamps are not this rule's view; the ORM3 FP set kept 0 new FPs this way) }
     if ACtx.Foreign and not ProvenOverrun(ACtx) then Exit;
@@ -3492,6 +3875,7 @@ begin
     { 1.53 SLZ-IDXFP: `c := CurrentCase` (a function of this file), `at := FList.ItemIndex` (QualifyForm:230) }
     if (R.NodeType = 'identifier') and not Lookup(LowerCase(Txt(R)), Info) and LocalFunction(LowerCase(Txt(R))) then Continue;
     if (R.NodeType = 'exprDot') and EndsText('index', Trim(Txt(R.ChildByField('rhs')))) then Continue;
+    if IntArray(R) then Continue;  { 2.4 T1b: `idx := Map[j]`, an element of an integer index map }
     if (R.NodeType <> 'exprCall') or (IndexStr(CallName(R), NOT_LOOKUPS) >= 0) then Exit(False);
   end;
 end;
@@ -5013,6 +5397,46 @@ var
     Result:= (IsArrayFn(L, AFn, A) and IsArrayFn(R, AFn, B)) or (IsArrayFn(L, AFn, B) and IsArrayFn(R, AFn, A));
   end;
 
+  { 2.4 IDXEVID24 T1d: a dominating `Assert(Length(A) = Length(B))` / `Assert.AreEqual(Length(A), Length(B))`
+    (also High), neither array resized from there to the access }
+  function AssertedEqual: Boolean;
+  var
+    C, P, St: TTSNode;
+    T, EA, EB: string;
+    Hi2: Cardinal;
+    RxEq, RxAreEq: TRegEx;
+  begin
+    Result:= False;
+    EA:= TRegEx.Escape(A);
+    EB:= TRegEx.Escape(B);
+    RxEq:= TRegEx.Create('^assert\((length|high)\((' + EA + '\)=\1\(' + EB + '|' + EB + '\)=\1\(' + EA + ')\)\)');
+    RxAreEq:= TRegEx.Create('^assert\.areequal\((length|high)\((' + EA + '\),\1\(' + EB + '|' + EB + '\),\1\(' + EA + ')\)[,)]');
+    C:= FAccess;
+    P:= C.Parent;
+    while (not P.IsNull) and (P.NodeType <> 'defProc') and (P.NodeType <> 'lambda') do
+    begin
+      if (P.NodeType = 'block') or (P.NodeType = 'statements') then
+      begin
+        St:= C.PrevSibling;
+        while not St.IsNull do
+        begin
+          { by text, like IsLeaveStmt: a statement wrapper node may sit around the call }
+          T:= TightText(Txt(St));
+          if StartsText('assert', T) then
+          begin
+            Hi2:= AccessReach(FAccess, St.EndByte);
+            if (RxEq.IsMatch(T)
+              or RxAreEq.IsMatch(T))
+              and not (SizeChangedIn(A, St.EndByte, Hi2) or SizeChangedIn(B, St.EndByte, Hi2)) then
+              Exit(True);
+          end;
+          St:= St.PrevSibling;
+        end;
+      end;
+      C:= P;
+      P:= C.Parent;
+    end;
+  end;
 begin
   Result:= False;
   if (A = B) or FAccess.IsNull or not NodeWithin(FAccess, FCurProc) then Exit;
@@ -5044,6 +5468,7 @@ begin
     Todo.Free;
     Guards.Free;
   end;
+  if AssertedEqual then Exit(True);
   { 1.52 IDXRANGE3 (uPdfScanRescan:523): both sized by the same expression, nothing it reads changed
     between the two SetLengths, neither resized up to the access }
   DA:= DomSetLength(A);
@@ -8130,7 +8555,7 @@ end;
 { ---- the checker entry point -------------------------------------------- }
 
 class function TBoundsNilChecker.Check(const AFile: string; const ACfg: TLintConfig;
-  const AStore: ISymbolStore; AFileId: Int64): TArray<TLintFinding>;  // dl:ok unused-parameter@255c -- AFileId: signature fixed by the shared checker shape
+  const AStore: ISymbolStore; AFileId: Int64; pEvidenceOn: Boolean): TArray<TLintFinding>;  // dl:ok unused-parameter@1e41 -- REVIEWED 2026-12-22 IDXEVID24: AFileId: signature fixed by the shared checker shape
 var
   PF : TParsedFile;
   Run: TBnRun;
@@ -8140,6 +8565,7 @@ begin
   if PF.Tree = nil then Exit;
   Run:= TBnRun.Create(AFile, PF.Src, ACfg.IndexGuardExceptionClass, AStore);
   try
+    Run.EvidenceOn:= pEvidenceOn;
     Result:= Run.Run(PF.Tree.RootNode);
   finally
     Run.Free;

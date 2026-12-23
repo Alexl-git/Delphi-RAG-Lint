@@ -3,6 +3,12 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.4.0 -- unreleased
+
+### Lint
+- **Behaviour change: `index-possibly-out-of-range` is OFF by default.** The new ON rule **`fixed-array-counter-unchecked`** (bug-patterns, warning) reports, at the access, a step counter or a copy of a count that indexes a FIXED-SIZE array with no capacity test on any path -- the append that overruns once the input outgrows the array. On four corpora the sweep gave 562 findings with 5 real overruns in a judged sample of 61; all five are this rule's shapes. To keep the old audit, `--enable index-possibly-out-of-range` (or list it in `"enabled"`); when both run, the sweep does not report an access the new rule already reported.
+- `index-possibly-out-of-range` (when enabled) is silent on six more guard shapes: `idx > 0` after a `-1` lookup, an element of an integer index map behind a sentinel test, a call to a same-file procedure that always raises, `Assert(Length(A) = Length(B))` / `Assert.AreEqual(Length(A), Length(B))`, an index copied from an unwritten parameter that only steps up behind a test against the array (also `idx + k < Length(A)`), and a one-statement accessor `Result := FItems[Index]`.
+
 ## v2.3.0 -- 2026-12-22
 
 Extraction (extractor 2.3.0) and resolution (resolver 2.3.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls.

@@ -52,7 +52,9 @@ index-possibly-out-of-range 564
 index-possibly-out-of-range 579
 index-possibly-out-of-range 588
 index-possibly-out-of-range 594
-index-possibly-out-of-range 604
+# 2.4 IDXEVID24 T1f: CtlPublic (604) is a one-statement accessor with no local caller -- silent from 2.4 (its index is the caller's contract);
+# CtlItemAt (594) and CtlMark (696) keep firing: a local caller passes an unproven value (C2 decides).
+!index-possibly-out-of-range 604
 index-possibly-out-of-range 620
 index-possibly-out-of-range 633
 index-possibly-out-of-range 648
