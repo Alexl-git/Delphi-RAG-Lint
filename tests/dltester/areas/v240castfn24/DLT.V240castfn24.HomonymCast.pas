@@ -36,6 +36,7 @@ type
     FSetupError: string;
     FAllOut    : string;
     FFileOut   : string;
+    FAlwaysOut : string;
     function Engine(const pArgs: array of string): TDLRunResult;
   public
     /// <summary>Writes and indexes the two fixture units, then runs lint-all and lint &lt;file&gt; once.</summary>
@@ -57,6 +58,7 @@ type
     [TestCase('C4 TCheckListBox(Sender), one library class, file', 'file,C4,fire')]
     [TestCase('C5 own-unit *Access cracker, lint-all', 'all,C5,silent')]
     [TestCase('C6 plain local class, lint-all', 'all,C6,fire')]
+    [TestCase('C7 B: TButton; B is TButton, is-always-true (option A: sibling rule), lint-all', 'all,C7,fire')]
     procedure MarkerVerdict(const pScope, pMarker, pFires: string);
     /// <summary>The run is not vacuous: lint-all reports at least the two base-GREEN lines (C4, C6).</summary>
     [Test] procedure LintAllIsNotEmpty;
@@ -75,6 +77,8 @@ const
   RULE = 'unsafe-typecast-without-is';
   UNIT_U = 'CastFnU.pas';
   UNIT_G = 'CastFnG.pas';
+  UNIT_A = 'CastFnA.pas';
+  RULE_ALWAYS = 'is-always-true';
   TEXT_U =
     'unit CastFnU;'#10#10'interface'#10#10'uses'#10'  Vcl.StdCtrls, Vcl.CheckLst;'#10#10 +
     'type'#10'  TFnAccess = class(TEdit);'#10'  TFnPlain = class(TEdit);'#10#10 +
@@ -93,6 +97,13 @@ const
     '  if Sender is TButton then'#10 +
     '    TButton(Sender).Caption:= ''c''; {C3}'#10 +
     'end;'#10#10'end.'#10;
+  { C7: owner ruling A (PLAN-240-FP section 7) -- every rule sharing the type-name facts resolves the homonym per site. }
+  TEXT_A =
+    'unit CastFnA;'#10#10'interface'#10#10'uses'#10'  Vcl.StdCtrls;'#10#10 +
+    'procedure Always(B: TButton);'#10#10'implementation'#10#10 +
+    'procedure Always(B: TButton);'#10'begin'#10 +
+    '  if B is TButton then B.Caption:= ''e''; {C7}'#10 +
+    'end;'#10#10'end.'#10;
 
 function LibraryDb: string;
 begin
@@ -106,6 +117,10 @@ end;
 { The unit a marker lives in: C3 is the guarded unit, every other marker the cast unit. }
 function UnitOf(const pMarker: string): string;
 begin
+  if SameText(pMarker, 'C7') then
+  begin
+    Exit(UNIT_A);
+  end;
   Result:= if SameText(pMarker, 'C3') then UNIT_G else UNIT_U;
 end;
 
@@ -123,8 +138,8 @@ begin
   end;
 end;
 
-{ The start_line of every RULE finding of pJson (a lint --json array) in the file named pUnitFile. }
-function LinesOf(const pJson, pUnitFile: string): TArray<Integer>;
+{ The start_line of every pRule finding of pJson (a lint --json array) in the file named pUnitFile. }
+function LinesOf(const pJson, pUnitFile: string; const pRule: string = RULE): TArray<Integer>;
 begin
   Result:= nil;
   var At: Integer:= pJson.IndexOf('[');
@@ -137,7 +152,7 @@ begin
   try
     for var V: TJSONValue in Arr do
     begin
-      if SameText(V.GetValue<string>('rule'), RULE) and SameText(TPath.GetFileName(V.GetValue<string>('file_path')), pUnitFile) then
+      if SameText(V.GetValue<string>('rule'), pRule) and SameText(TPath.GetFileName(V.GetValue<string>('file_path')), pUnitFile) then
       begin
         Result:= Result + [V.GetValue<Integer>('start_line')];
       end;
@@ -164,6 +179,7 @@ begin
     TDirectory.CreateDirectory(FSrc);
     TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FSrc, UNIT_U), TEXT_U);
     TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FSrc, UNIT_G), TEXT_G);
+    TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FSrc, UNIT_A), TEXT_A);
     FDb:= TPath.Combine(FWork, 'castfn24.sqlite');
     var Run: TDLRunResult:= Engine(['index', FSrc, '--db', FDb, '--library-db', LibraryDb, '--quiet']);
     if not TFile.Exists(FDb) then
@@ -171,6 +187,7 @@ begin
       raise ECastFn24Setup.Create('index made no db: ' + Copy(Run.StdOut + Run.StdErr, 1, MSG_LEN));
     end;
     FAllOut := Engine(['lint-all', '--db', FDb, '--library-db', LibraryDb, '--rule', RULE, '--json']).StdOut;
+    FAlwaysOut:= Engine(['lint-all', '--db', FDb, '--library-db', LibraryDb, '--rule', RULE_ALWAYS, '--json']).StdOut;
     { lint <file> takes ONE path: the cast unit here; the guarded unit is asked in MarkerVerdict. }
     FFileOut:= Engine(['lint', TPath.Combine(FSrc, UNIT_U), '--db', FDb, '--library-db', LibraryDb, '--rule', RULE, '--json']).StdOut;
   except  // dl:ok try-except-swallowed@2db5 -- REVIEWED 2026-12-22 v240 CASTFN24: not swallowed: FSetupError keeps the message and every test asserts it is empty first
@@ -191,7 +208,16 @@ procedure TDLV240Castfn24HomonymCast.MarkerVerdict(const pScope, pMarker, pFires
 begin
   Assert.AreEqual('', FSetupError, 'setup');
   var UnitFile: string:= UnitOf(pMarker);
-  var Line: Integer:= MarkerLine(if SameText(UnitFile, UNIT_G) then TEXT_G else TEXT_U, pMarker);
+  var Text: string:= TEXT_U;
+  if SameText(UnitFile, UNIT_G) then
+  begin
+    Text:= TEXT_G;
+  end
+  else if SameText(UnitFile, UNIT_A) then
+  begin
+    Text:= TEXT_A;
+  end;
+  var Line: Integer:= MarkerLine(Text, pMarker);
   Assert.IsTrue(Line > 0, 'marker ' + pMarker + ' not in the fixture');
   var Json: string:= FAllOut;
   var FileScope: Boolean:= SameText(pScope, 'file');
@@ -203,7 +229,13 @@ begin
   begin
     Json:= Engine(['lint', TPath.Combine(FSrc, UnitFile), '--db', FDb, '--library-db', LibraryDb, '--rule', RULE, '--json']).StdOut;
   end;
-  var Got: TArray<Integer>:= LinesOf(Json, UnitFile);
+  var Rule: string:= RULE;
+  if SameText(UnitFile, UNIT_A) then
+  begin
+    Json:= FAlwaysOut;
+    Rule:= RULE_ALWAYS;
+  end;
+  var Got: TArray<Integer>:= LinesOf(Json, UnitFile, Rule);
   var Hit: Boolean:= False;
   for var L: Integer in Got do
   begin
