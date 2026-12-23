@@ -3276,20 +3276,40 @@ function ReadFollowsElementWrite(const AItem, ARoutine: TTSNode; const AName, AT
   const ASrc: TBytes): Boolean;
 var
   Prefix: string;
+  Loops : string;  // '|i|j': variables of the for loops enclosing the node being scanned
 
   function Scan(const N: TTSNode): Boolean;
   var
     I: Integer;
     L: TTSNode;
+    Saved, Lhs, Idx: string;
   begin
     Result := False;
     if N.IsNull or (N.StartByte >= AItem.StartByte) then Exit;
     if (N.NodeType = 'defProc') and (N.StartByte <> ARoutine.StartByte) then Exit;
+    { FPFIX24-3R: a write indexed by a for variable covers only the range that loop proves, and
+      ReadIsLoopFilledElement decides that: it does not count here. A counter-indexed write in a loop does. }
+    if N.NodeType = 'for' then
+    begin
+      Saved := Loops;
+      Loops := Loops + '|' + LowerCase(Trim(TRegEx.Replace(NodeStr(N.ChildByField('start'), ASrc), ':=.*$', '', [roSingleLine])));
+      try
+        for I := 0 to N.NamedChildCount - 1 do
+          if Scan(N.NamedChild(I)) then Exit(True);
+      finally
+        Loops := Saved;
+      end;
+      Exit;
+    end;
     if N.NodeType = 'assignment' then
     begin
       L := N.ChildByField('lhs');
-      if (not L.IsNull)
-         and TRegEx.Replace(LowerCase(NodeStr(L, ASrc)), '\s+', '').StartsWith(Prefix) then Exit(True);
+      if not L.IsNull then
+      begin
+        Lhs := TRegEx.Replace(LowerCase(NodeStr(L, ASrc)), '\s+', '');
+        Idx := Copy(Lhs, Length(Prefix) + 1, Pos(']', Lhs) - Length(Prefix) - 1);
+        if Lhs.StartsWith(Prefix) and not (Loops + '|').Contains('|' + Idx + '|') then Exit(True);
+      end;
     end;
     for I := 0 to N.NamedChildCount - 1 do
       if Scan(N.NamedChild(I)) then Exit(True);
@@ -3299,6 +3319,7 @@ begin
   Result := False;
   if not LowerCase(Trim(ATypeText)).StartsWith('array') then Exit;
   Prefix := LowerCase(AName) + '[';
+  Loops  := '';
   Result := Scan(ARoutine);
 end;
 { SHAPE 1b of used-before-assignment: `AStream.Read(pb[0], 2)`.
