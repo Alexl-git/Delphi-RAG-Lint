@@ -7,6 +7,12 @@
   "since": "1.56.0-alpha",
   "summary": "Reads the text XML report of a Delphi code coverage tool into the index and lists routines that are complex but not covered by tests",
   "intro": "Read this when your tests already produce a coverage report and you want to know which complex routines they leave untested. import-coverage matches the report to the indexed routines by file and routine name, stores the records next to the index, and lists everything that did not match; ask risk then ranks the routines by complexity times missing coverage.",
+  "help": {
+    "what": "`drag-lint import-coverage --in <report.xml> --db <file.sqlite>` reads the text XML report of a coverage tool (DelphiCodeCoverage -xml or Cobertura), matches it to the indexed routines by file and routine name, stores the records beside the index and lists the routines that are complex but not covered. The verb is internal: accepted, not advertised.",
+    "when": "Use it when your tests already produce a coverage report and you want to know which complex routines they leave untested.",
+    "example": "```text\ndrag-lint import-coverage --in coverage\\report.xml --db _D-RAG\\Orders.sqlite\n```\n\nprints the complex routines with no covered lines first.",
+    "flags": "--in `<report.xml>` is repeatable, one per report; --db names the index; --json prints the list as JSON."
+  },
   "wikiPage": "import-coverage",
   "surfaces": [
     {

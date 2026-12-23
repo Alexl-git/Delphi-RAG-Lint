@@ -7,6 +7,12 @@
   "since": "1.68.0-alpha",
   "summary": "Rebuild every platform library from scratch in one command: one child engine per platform in parallel, each into a new file swapped in only on success",
   "intro": "Read this when a release says the platform libraries need a re-parse, or a library index looks wrong and you want it rebuilt from an empty file: index --all --fresh builds each platform library into `<db>.fresh` beside the live one, in parallel, keeps the old one as `<db>.before-fresh`, and never leaves a platform without a library.",
+  "help": {
+    "what": "`drag-lint index --all --fresh` rebuilds every platform library from an empty file: one child engine per platform in parallel, each building into `<db>.fresh` beside the live file, which is swapped in only if the build succeeds.",
+    "when": "Use it when a release says the platform libraries need a re-parse, or a library index looks wrong and you want it rebuilt from scratch with the old one kept until the new one is good.",
+    "example": "```text\ndrag-lint index --all --fresh --dry-run\ndrag-lint index --all --fresh --only Win64-D13\n```\n\nThe first shows the plan and writes nothing; the second rebuilds one library.",
+    "flags": "--fresh switches the mode; --only `<Library>` and --platform `<p>` restrict it; --sequential builds one at a time; --no-keep drops the old file after the swap; --progress-sec `<n>` sets the progress interval; --rebuild re-parses instead of incrementing; --config `<path>` picks the manifest; --dry-run only plans."
+  },
   "wikiPage": "Maintenance",
   "surfaces": [
     {

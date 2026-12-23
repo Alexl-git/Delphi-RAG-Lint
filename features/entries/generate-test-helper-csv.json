@@ -7,6 +7,12 @@
   "since": "0.44.0-alpha",
   "summary": "A CSV of a project's forms, one row per form, telling a tester how to reach each one from the main form",
   "intro": "Hand a tester one spreadsheet that says how to reach every form: drag-lint > Reports > Forms for testers (CSV)... or `drag-lint forms-csv --project <dproj> --db <db>`. Each row gives the menu, ribbon or tab path, the control, the handler, the modal flag, the preconditions per hop and (1.69) the launch proof: PROVED with the chain from the .dpr's Application.CreateForm, or UNPROVED with the reason (--unproved writes that list); popup forms the index cannot trace go under popupForms in drag-lint-project.json. Needs the project index.",
+  "help": {
+    "what": "`drag-lint forms-csv --project <X.dproj> --db <db>` (IDE: drag-lint > Reports > Forms for testers (CSV)...) writes a CSV with one row per form that tells a tester how to reach it from the main form: the menu, ribbon or tab path, the control, the handler, the modal flag, a confidence, and a launch proof PROVED or UNPROVED with the path or the reason.",
+    "when": "Use it when you hand a build to a tester and want one spreadsheet that says how to open every form, and which forms the analysis could not prove reachable.",
+    "example": "```text\ndrag-lint forms-csv --project Orders.dproj --db _D-RAG\\Orders.sqlite --output forms.csv --unproved unproved.csv\n```\n\nwrites forms.csv with every form and unproved.csv with the forms whose path is UNPROVED, for a manual look.",
+    "flags": "--project and --db are required; --output `<f.csv>` names the CSV; --root `<TfrmMAIN>` names the main form the paths start from; --unproved `<f.csv>` writes the UNPROVED rows to a second file."
+  },
   "wikiPage": "Generate-Test-Helper-CSV",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "1.50.0-alpha",
   "summary": "Declares an interface from the members of a class the project uses and adds it to the class; --apply through a scratch build and the compile gate",
   "intro": "Read this when a class needs an interface holding what its callers actually use, or several classes need one interface for what they have in common. The default prints the plan, the very text it would write; `--own-unit <UnitName>` puts the interface in a new unit the project registers. --apply builds a scratch copy with the change first, then builds the project before and after and rolls back on any error. No consumer is retyped, so no lifetime changes.",
+  "help": {
+    "what": "`drag-lint extract-interface --class <name> --plan --db <db>` declares an interface from the members of a class that the project actually uses, and adds it to the class. The plan prints the exact text it would write. With --apply --project `<X.dproj>` it first builds a scratch copy, then builds the project before and after, and rolls back on any compile error. The IDE command is drag-lint > Refactor > Extract Interface....",
+    "when": "Use it when callers should depend on an interface holding what they use, or when several classes share one set of members you want to name. No consumer is retyped, so no lifetimes change.",
+    "example": "```text\ndrag-lint extract-interface --class Orders.TOrderService --name IOrderService --plan --db _D-RAG\\Orders.sqlite\n```\n\nprints the IOrderService declaration and the `implements` edit. Re-run with `--apply --project Orders.dproj` to write it through the compile gate.",
+    "flags": "--class `<name>`[,`<name>`...] picks the class(es); --plan, --preview-json or --apply choose dry run, edit-set JSON or write; --members `<a,b>` forces the member list; --name `<IFoo>` names the interface; --own-unit `<UnitName>` puts it in a new unit; --project, --platform, --rsvars, --build-timeout and --no-compile drive the compile gate; --no-backup skips the .bak copies."
+  },
   "wikiPage": "extract-interface",
   "surfaces": [
     {

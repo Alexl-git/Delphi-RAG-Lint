@@ -7,6 +7,12 @@
   "since": "2.2.0",
   "summary": "Where DL and DelphiLSP disagree: gaps by site kind, conflicts, and the trend per DL version",
   "intro": "Experimental verb (2.2): compares the DelphiLSP answers typefacts stored with the index, no model and no DelphiLSP start. Reports the sites DL left unbound that the compiler resolved (grouped cast, generic, with, inline-var, chain, intrinsic, other, with counts and examples), the sites where DL and DelphiLSP name different declarations (built-in and namespace sites count as agreement; --library-db adds library-bound ones), and keeps the counts per project and DL version in the index (lsp_stats_trend) so a release shows whether DL closed gaps.",
+  "help": {
+    "what": "`drag-lint lsp-stats --db <path>` compares the DelphiLSP answers that typefacts stored beside the index with what the DL resolver bound: the sites DL left unbound that the compiler resolved (grouped by cast, generic, with, inline-var, chain, intrinsic, other), the conflicts, and with --trend the numbers per DL version. It starts no DelphiLSP and calls no model. MCP: lsp_stats. Experimental.",
+    "when": "Use it when you want to know where the DL resolver binds fewer calls than the compiler and whether a new DL version closes the gap.",
+    "example": "```text\ndrag-lint lsp-stats --db _D-RAG\\Orders.sqlite --examples 3 --trend\n```\n\nprints the gaps by site kind with three example sites each, then the trend table.",
+    "flags": "--db is required; --facts `<file>` reads another typefacts sidecar; --examples `<n>` and --limit `<n>` bound the examples and rows; --dl-version `<label>` names the run in the trend; --library-db `<db>` gives the platform library; --no-record does not store the run; --trend prints the trend; --json prints JSON."
+  },
   "wikiPage": "lsp-stats",
   "surfaces": [
     {

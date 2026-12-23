@@ -7,6 +7,12 @@
   "since": "1.2.0-alpha",
   "summary": "Recompiles every unit of a project (a forced full build, refresh-findings --full) and refreshes its stored compiler findings",
   "intro": "Read this when you want a complete, current set of compiler diagnostics for a project rather than only what went stale. Choose drag-lint > Full Compile Sweep; it recompiles everything and refreshes the stored findings, like refresh-findings --full.",
+  "help": {
+    "what": "The IDE command drag-lint > Full Compile Sweep recompiles every unit of the project, a forced full build, and refreshes the stored compiler findings. It is the menu form of `drag-lint refresh-findings --project <X.dproj> --full`.",
+    "when": "Use it when you want a complete, current set of compiler diagnostics (hints, warnings, errors) in the index rather than only what went stale since the last compile.",
+    "example": "```text\ndrag-lint refresh-findings --project Orders.dproj --full\n```\n\nbuilds the whole project and refreshes compiler_findings; without --full only stale units are recompiled (two or more stale units trigger a full build anyway).",
+    "flags": "--project `<X.dproj>` is required; --full forces a full build; --db `<db>` names the index (default: the project's own DB); --json prints the result as JSON."
+  },
   "wikiPage": "Full-Compile-Sweep",
   "surfaces": [
     {

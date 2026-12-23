@@ -7,6 +7,12 @@
   "since": "1.56.0-alpha",
   "summary": "Size and complexity rows from the index per routine, class, unit and folder, repeated parameter groups, single implementors, and a saved trend",
   "intro": "Read this when you want numbers about a codebase instead of findings: where the complexity sits, how big each unit and folder is, how coupled they are, which parameter lists repeat and which interfaces have a single implementor. Every number is read from the index; nothing is estimated, and --save / --trend show how the numbers moved between two index runs.",
+  "help": {
+    "what": "`drag-lint metrics --db <file.sqlite>` prints size and complexity rows from the index per routine, class, unit and folder, the coupling of units, repeated parameter groups, interfaces with a single implementor, and with --save a saved snapshot whose trend --trend shows. Every number is read from the index; nothing is parsed again.",
+    "when": "Use it when you want numbers about a code base instead of findings: where the complexity sits, how big each unit and folder is, which parameter lists repeat, which interfaces have one implementor.",
+    "example": "```text\ndrag-lint metrics --db _D-RAG\\Orders.sqlite --level unit --top 15 --save\n```\n\nprints the fifteen largest units with their size, complexity and coupling and stores the snapshot; a later `--trend` run shows how the numbers moved.",
+    "flags": "--db names the index; --level routine,class,unit,folder|all picks the rows; --in `<path prefix>` keeps one subtree; --top `<n>` keeps the first n; --save stores a snapshot and --trend shows the stored history; --halstead and --duplication add those measures; --json prints JSON."
+  },
   "wikiPage": "metrics",
   "surfaces": [
     {

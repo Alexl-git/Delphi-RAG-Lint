@@ -7,6 +7,12 @@
   "since": "1.44.1-alpha",
   "summary": "Project lint rule: an initialization section reaches a global that a unit initializing later in the computed order sets in its own initialization",
   "intro": "Read this to see how drag-lint computes the order units initialize in and when init-order-hazard fires. It runs in lint-all and lint-project over a project index.",
+  "help": {
+    "what": "`drag-lint lint-all` reports init-order-hazard when a unit's initialization section reaches a global that a unit initializing LATER in the computed order sets in its own initialization, so the global is still empty when it is read. drag-lint computes that order from the uses clauses. It also runs in lint-project over a project index.",
+    "when": "Use it when a program fails at start-up with a nil global or an access violation in an initialization section, and the failure depends on unit order.",
+    "example": "```text\ndrag-lint lint-all --project Orders.dproj --rule init-order-hazard\n```\n\nprints one finding on the initialization line that reads the global, naming the unit that sets it later.",
+    "flags": "--rule `<id>` limits the run to this rule (naming an OFF-by-default rule opts it in) and --disable `<id>` turns one off; --db names the project index (or --project `<x.dproj>` resolves it); --json gives machine-readable findings and --output `<file>` writes the report; --changed-since `<rev>` reports only changed code; --quiet prints findings without progress."
+  },
   "wikiPage": "init-order-hazard",
   "surfaces": [
     {

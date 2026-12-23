@@ -7,6 +7,12 @@
   "since": "0.7.0-alpha",
   "summary": "Hover card for the symbol under the caret: signature, type, documentation, callers; an interface method also lists its implementers",
   "intro": "Read this to check what a symbol is and who calls it without leaving the line you are on. Caret on it, drag-lint > Hover at Cursor (Ctrl+Alt+H); on the command line hover --qname Foo.Bar gives the same card. The IDE never waits: a busy engine shows 'drag-lint: engine busy' and a late answer is still delivered; with no answer the status strip names what is under the pointer, beside any reindex progress. VS Code 1.6.6 defers the slow part: signature and docs at once with 'computing...', then callers, the Init: verdict and the Set by: writers (cancelled when you move on).",
+  "help": {
+    "what": "The IDE command drag-lint > Hover at Cursor (Ctrl+Alt+H) shows a card for the symbol under the caret: its signature, type, documentation and callers, and for an interface method also its implementers. On the command line `drag-lint hover --qname Foo.Bar` gives the same card. The IDE never waits for a busy engine.",
+    "when": "Use it to check what a symbol is and who calls it without leaving the line you are on.",
+    "example": "Put the caret on `Post` and press Ctrl+Alt+H. From a shell:\n\n```text\ndrag-lint hover --qname Orders.TOrder.Post --db _D-RAG\\Orders.sqlite --format md\n```",
+    "flags": "--qname `<Foo.Bar>` names the symbol; --line N picks the declaration when several match; --db names the index; --format plain|md|json picks the output."
+  },
   "wikiPage": "Hover-at-Cursor",
   "surfaces": [
     {

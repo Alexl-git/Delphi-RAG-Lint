@@ -7,6 +7,11 @@
   "since": "2.1.0",
   "summary": "MCP tool: the size of the project graph at a glance",
   "intro": "Ask an MCP client for graph_stats to see how big the project graph is in one answer: own files, units, links, isolated units, communities, routines, call edges and the number of god nodes and god units.",
+  "help": {
+    "what": "The MCP tool graph_stats, served by `drag-lint serve --db <index>`, returns the size of the project graph in one answer: own files, units, links between them, isolated units, communities, routines, call edges and the number of god nodes and god units. The counts equal those of `drag-lint communities --json` and `report --json`.",
+    "when": "Use it from an AI client as a first look at an unknown project, or to check that two indexes of the same project have the same size.",
+    "example": "Call the tool with no arguments (or `{\"db\": \"_D-RAG\\\\Orders.sqlite\"}` to name another index): the reply is one object with counts such as units, call edges and communities."
+  },
   "wikiPage": "MCP-Graph-Stats",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Parses and extracts files on N worker threads while one writer stores them in walk order, so the index rows are those of a one-thread run",
   "intro": "Read this when a big index walk (a library, a large project) takes long and the machine has idle cores. --workers N parses and extracts N files at once; one writer still stores every file in walk order, so the database is byte-for-byte the one a single thread writes. Default 1 until the library measurement is in.",
+  "help": {
+    "what": "`drag-lint index <folder> --workers N` parses and extracts N files at once on N worker threads while one writer stores them in walk order, so the database is byte for byte the one a single-thread run writes. It works with `index --project <file.dproj>` and `index --all` as well.",
+    "when": "Use it when a big index walk (a library, a large project) takes long and the machine has idle cores.",
+    "example": "```text\ndrag-lint index --project Orders.dproj --db _D-RAG\\Orders.sqlite --workers 8\n```\n\nindexes with eight extraction threads; the result is identical to a run without --workers.",
+    "flags": "--workers N sets the number of extraction threads (leave it off for one thread)."
+  },
   "wikiPage": "index-workers",
   "surfaces": [
     {

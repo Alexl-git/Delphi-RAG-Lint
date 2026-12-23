@@ -7,6 +7,12 @@
   "since": "0.91.0-alpha",
   "summary": "Lists the resolved outgoing calls of one routine, plus the library-bound ones",
   "intro": "Read this when you want to know what a routine actually calls, resolved through the index rather than by reading its source. find-callees --qname Foo.Bar lists its outgoing calls; add --json for machine-readable output.",
+  "help": {
+    "what": "`drag-lint find-callees --qname <Foo.Bar>` lists the outgoing calls of one routine, resolved through the index rather than read off the source, with calls into library units marked library. --name `<bare>` lists the callees of every routine of that bare name. In the IDE it is drag-lint > Uses & Dependencies > What This Routine Calls (callees)....",
+    "when": "Use it when you need to know what a routine really depends on before you change, move or test it, without reading its body.",
+    "example": "```text\ndrag-lint find-callees --qname Orders.TOrder.Post --db _D-RAG\\Orders.sqlite\n```\n\nprints one row per call, such as `Orders.TOrder.Validate` and `System.SysUtils.Format  (library)`.",
+    "flags": "--qname `<Foo.Bar>` or --name `<bare>` picks the routine; --calls-only drops non-call references; --db names the project index and --library-db (or a second --db) the platform library for library-bound callees; --json prints JSON."
+  },
   "wikiPage": "find-callees",
   "surfaces": [
     {

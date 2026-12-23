@@ -7,6 +7,12 @@
   "since": "0.47.0-alpha",
   "summary": "Flags registered library roots that have source on disk but nothing in the index",
   "intro": "Read this when a library index may have gone stale or was never built. The library-drift verb (or Library Drift Check in the IDE) flags every registered library root that has source on disk but nothing in the index, and exits 2 when it finds drift.",
+  "help": {
+    "what": "`drag-lint library-drift` flags every registered library root that has source on disk but nothing in the index, and exits 2 when it finds drift. Roots the section's exclude list prunes are listed as excluded, not counted. IDE: drag-lint > Index & Maintenance > Library Drift Check....",
+    "when": "Use it when a library index may be stale or was never built, for example after installing a component set, and cross-library lookups come back short.",
+    "example": "```text\ndrag-lint library-drift --platform Win32\n```\n\nprints one line per drifted root and exits 2; exit 0 means every root with source is indexed.",
+    "flags": "--platform `<p>` checks one platform's library; --config `<path>` reads another manifest; --json prints JSON."
+  },
   "wikiPage": "Library-Drift-Check",
   "surfaces": [
     {

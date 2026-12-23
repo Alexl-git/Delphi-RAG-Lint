@@ -7,6 +7,12 @@
   "since": "2.2.0",
   "summary": "index binds call sites left unbound from DelphiLSP answers, tagged [lsp]; queries, lint and charts read them and print an edge census; --dl-only is reproducible",
   "intro": "The last index stage, lsp-edges, reads the typefacts sidecar and binds each still-unbound call site whose fresh DelphiLSP answer names a project routine. find-callers, usages, impact, context, the MCP tools, lint, lint-all and the charts include those edges: rows are tagged [lsp] / resolved_by lsp, a finding only an lsp edge makes ends in [lsp] / via lsp, every lint and chart run prints its edge census, and a baseline or pr-report bundle of the other edge mode is refused. --dl-only (MCP dl_only) answers from the DL edges alone, identical on every machine.",
+  "help": {
+    "what": "The last stage of `drag-lint index`, lsp-edges, reads the typefacts sidecar (`drag-lint typefacts --project <x.dproj> --db <db>` asks DelphiLSP once) and binds each still-unbound call site whose fresh DelphiLSP answer names a project routine. Such edges are tagged [lsp] (resolved_by lsp); find-callers, usages, impact, context, the MCP tools, lint and the charts include them and print an edge census. The page is docs\\wiki\\lsp-edges.md.",
+    "when": "Use it when `find-callers` misses a call on the result of a routine, a library generic or a `with` receiver the index could not type, and DelphiLSP can resolve it. Use --dl-only when the answer must be the same on every machine.",
+    "example": "```text\ndrag-lint typefacts --project Orders.dproj --db _D-RAG\\Orders.sqlite\ndrag-lint index --project Orders.dproj --db _D-RAG\\Orders.sqlite\n```\n\nThe index run prints `stage: lsp-edges` with counts of facts used, stale and bound. `drag-lint find-callers --name Post --db ... --dl-only` shows only the DL edges.",
+    "flags": "--dl-only on find-callers, usages, impact, lint-all and the charts (MCP dl_only) reads the DL edges alone, identical on every machine."
+  },
   "wikiPage": "lsp-edges",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Pulls members of a class up into a new base class of the same unit, a new unit or an existing unit, proved by the compile gate",
   "intro": "Read this when several members of a class belong in a base class of their own. It plans guarded text edits (the base in front of the class, the members moved, the class inheriting it); generic, nested and helper classes work too, and --base-unit puts the base and the pulled bodies in a new unit or in an existing unit of the index. --plan prints the edits, --preview-json prints refactor-preview/1, --apply writes through the compile gate. A pull-up that would not compile is refused with a named code and exit 2.",
+  "help": {
+    "what": "`drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c>` pulls the named members of a class up into a new base class and makes the class inherit it. The base can sit in front of the class, or with --base-unit in a new or an existing unit. --plan prints the edits, --preview-json prints refactor-preview/1, --apply writes through the compile gate. IDE: drag-lint > Refactor > Extract Superclass...; MCP tool extract_superclass (plan only).",
+    "when": "Use it when several members of a class belong in a base class of their own, for example to share them with a sibling class. A pull-up that would not compile is refused with a named code and exit 2.",
+    "example": "```text\ndrag-lint extract-superclass --class Orders.TOrder --name TOrderBase --members FId,GetId --plan --db _D-RAG\\Orders.sqlite\n```\n\nprints the TOrderBase declaration, the moved members and the new `TOrder = class(TOrderBase)` line. Add `--apply --project Orders.dproj` to write.",
+    "flags": "--class, --name and --members are required; --plan, --preview-json or --apply choose the mode; --base-unit `<Unit>` puts the base in another unit; --project, --platform, --rsvars and --build-timeout drive the compile gate; --no-compile-gate and --no-backup skip the gate and the backups."
+  },
   "wikiPage": "extract-superclass",
   "surfaces": [
     {

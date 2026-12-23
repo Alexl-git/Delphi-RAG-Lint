@@ -7,6 +7,12 @@
   "since": "1.69.0-alpha",
   "summary": "Lists the units a Delphi linker map links, biggest first, with bytes, share of the image and segment count",
   "intro": "Read this when you want to know what your executable is made of. map-report reads the detailed linker map (DCC_MapFile=3) and shows each linked unit with the bytes of all its segments, so the units that cost the most are on top. It needs no index and no project, and the same reader marks linked units for sbom --map.",
+  "help": {
+    "what": "`drag-lint map-report --map <file.map>` reads the detailed linker map of a Delphi build (DCC_MapFile=3) and lists each linked unit with the bytes of all its segments, its share of the image and its segment count, biggest first. It needs no index and no project.",
+    "when": "Use it when you want to know what your executable is made of, or which units cost the most bytes before you try to shrink it.",
+    "example": "```text\ndrag-lint map-report --map Win32\\Release\\Orders.map --top 20\n```\n\nprints the twenty largest units, such as `Vcl.Forms  1 204 112 bytes  9.4 %  6 segments`.",
+    "flags": "--map `<file.map>` is required; --top N keeps the first N units; --json prints JSON."
+  },
   "wikiPage": "map-report",
   "surfaces": [
     {

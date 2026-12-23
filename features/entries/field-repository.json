@@ -7,6 +7,12 @@
   "since": "1.52.0-alpha",
   "summary": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
   "intro": "Read this when you want the TableTools field repository without Firebird tables or the TableTools IDE package. Run drag-lint repo init, then repo import-fb (a database that already holds the FIB$ registry tables) or repo seed-fb (any Firebird database), keep the text backup in version control with repo backup, and point several projects at one repository with the fieldRepository key. Firebird is never modified. Generated services use base classes with thin _SERVER/_CLIENT units (gen-dataservice plans 8 files); update-orm prints uses changes as -X/+X.",
+  "help": {
+    "what": "`drag-lint repo ...` keeps the TableTools field registry in one SQLite file per database (a `.dlrepo`). `repo init` creates it, `repo import-fb` or `repo seed-fb` fill it from Firebird (read-only), `repo backup` and `repo restore` keep a diffable text, SQL or zip copy, and the generators (gen-orm, update-orm, gen-dataservice, gen-const, gen-memtable) write code from it. In the IDE the commands are under drag-lint > Field Repository; dl-field-repo.exe is the stand-alone editor.",
+    "when": "Use it when you want the field registry without Firebird tables or the TableTools IDE package, for example to keep field attributes under version control and generate ORM units from them.",
+    "example": "```text\ndrag-lint repo init --repo orders.dlrepo\ndrag-lint repo seed-fb --connection \"Database=C:\\Data\\ORDERS.FDB;User=SYSDBA;Password=masterkey;DriverID=FB\" --repo orders.dlrepo --apply\ndrag-lint repo info --repo orders.dlrepo\n```\n\nThe first creates an empty repository, the second fills it from the schema (without --apply it only prints the change set), the third shows the rows per table.",
+    "flags": "Every repo verb takes --repo `<file>` or --project `<project file>`; --connection \"`<Firebird connection string>`\" or --ddl `<file.sql>` is the source of seed-fb and refresh-schema; --apply writes (default is a dry run) and --select `<id file>` writes only chosen rows; --replace on import-fb and restore writes a text backup first; --json prints JSON."
+  },
   "wikiPage": "field-repository",
   "surfaces": [
     {

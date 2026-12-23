@@ -7,6 +7,12 @@
   "since": "0.1.0-alpha",
   "summary": "Lints the current editor buffer's in-memory content, including unsaved edits, without writing it to disk first",
   "intro": "Read this when you want lint findings for edits you have not saved yet. The IDE lints the in-memory editor buffer directly, without writing it to disk first; the command line lints saved files.",
+  "help": {
+    "what": "In the IDE the drag-lint lint of the editor lints the in-memory buffer directly, including unsaved edits, without writing it to disk first. The command line lints saved files: `drag-lint lint <path>`.",
+    "when": "Use it when you want lint findings for edits you have not saved yet.",
+    "example": "Type a change in the editor without saving: the findings update from the buffer. From a shell, after saving:\n\n```text\ndrag-lint lint src\\Orders.pas --rule magic-literal\n```",
+    "flags": "--rule `<id>` and --disable `<id1,id2>` choose rules; --rules-dir `<dir>` reads another rules folder; --library-db `<lib.sqlite>` gives the platform library; --no-preprocess skips conditional-compilation handling; --json and --labels shape the output."
+  },
   "wikiPage": "Lint-Buffer-Unsaved",
   "surfaces": [
     {

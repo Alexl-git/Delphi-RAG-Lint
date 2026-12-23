@@ -7,6 +7,12 @@
   "since": "0.19.0-alpha",
   "summary": "Prints engine self-info: version, build date, license (MIT), tree-sitter details, and capabilities",
   "intro": "Read this when you need to know which build of drag-lint you are running, or want a script to check the version. It prints the version, build date, license and capabilities, and with --json --db it also tells you whether an index is stale for this engine.",
+  "help": {
+    "what": "`drag-lint info` prints the engine's self-information: product, extractor and resolver versions, build date, the MIT license, tree-sitter details and the grammar DLLs with size and hash, and its capabilities. With --json --db `<file.sqlite>` it also says whether that index is stale for this engine. It only reads.",
+    "when": "Use it when you need to know which build of drag-lint you are running, when you file a report, or when a script has to check the version.",
+    "example": "```text\ndrag-lint info --json --db _D-RAG\\Orders.sqlite\n```\n\nprints the versions as JSON and, per database, whether it was built by an older extractor and needs a re-index.",
+    "flags": "--json prints JSON; --db `<file.sqlite>` can be repeated to check each index against this engine."
+  },
   "wikiPage": "info",
   "surfaces": [
     {

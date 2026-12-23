@@ -7,6 +7,12 @@
   "since": "1.15.0-alpha",
   "summary": "Measure every streamed glyph or picture under a tree before writing a glyph rule",
   "intro": "Before you write a glyph rule, measure every image embedded in your forms: size, format and how many images each list holds.",
+  "help": {
+    "what": "`drag-lint glyph-vacuum --root DIR --output DIR` walks the .dfm and .fmx files under each root, decodes every streamed Picture.Data and Glyph.Data blob (wrapper class, format, width, height, bits per pixel, palette), pairs it with its count property (NumGlyphs and kin) and writes the measurements as tab-separated files into the output folder.",
+    "when": "Use it before you write a lint rule about glyphs or embedded images: it tells you what the real forms contain (sizes, formats, how many images each list holds) so the rule is judged on data, not guessed.",
+    "example": "```text\ndrag-lint glyph-vacuum --root C:\\Src\\Orders --root C:\\Src\\Common --output C:\\Temp\\glyphs\n```\n\nwrites instances.tsv and the other measurement files into C:\\Temp\\glyphs; open them in a spreadsheet and sort by size.",
+    "flags": "--root DIR is repeatable, one per tree to walk; --output DIR is where the tab-separated files go; --append adds to an earlier run instead of overwriting; --db PATH (repeatable) adds index databases to pair the findings with."
+  },
   "wikiPage": "glyph-vacuum",
   "surfaces": [
     {

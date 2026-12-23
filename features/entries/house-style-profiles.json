@@ -7,6 +7,11 @@
   "since": "2.3.0",
   "summary": "--profile dl-house: style rules the code base does not follow off, rule params missing-begin-end allow-same-line and nil-comparison prefer=equals",
   "intro": "Read this when an all-rules lint run floods with style findings that are simply how the code base is written. One --profile switch states the house style instead of a dl:ok marker per line; the same params work from a project config.",
+  "help": {
+    "what": "`drag-lint lint-all --profile dl-house` turns off the style rules a code base does not follow and sets rule parameters (missing-begin-end allow-same-line, nil-comparison prefer=equals) in one switch. The same parameters can be set in a project drag-lint-lint.json. Other built-in profiles live in rules\\house-profiles.json, for example compact. The page is docs\\wiki\\house-profiles.md.",
+    "when": "Use it when an all-rules lint run floods with style findings that are simply how the code base is written, and you want to state the house style once instead of one dl:ok marker per line.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\Orders.sqlite --profile dl-house\n```\n\nruns the rules with the house style applied; the findings that remain are real. Add --profile to a project config to make it the default."
+  },
   "wikiPage": "house-profiles",
   "surfaces": [
     {

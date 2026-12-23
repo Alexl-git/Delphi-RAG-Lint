@@ -7,6 +7,11 @@
   "since": "1.33.0-alpha",
   "summary": "Turns the VS Code Delphi MCP entry off and on with a backup",
   "intro": "Read this when VS Code's own Delphi MCP server and drag-lint should not both run. drag-lint-switch removes the entry with a backup and restores it later.",
+  "help": {
+    "what": "`drag-lint-switch.exe --vscode --off` removes VS Code's own Delphi MCP server entry, keeping a backup, so that it and drag-lint do not both run; `--vscode --on` restores the entry from that backup later.",
+    "when": "Use it when VS Code's built-in Delphi MCP server and drag-lint should not both answer the same questions.",
+    "example": "```text\ndrag-lint-switch --vscode --off\ndrag-lint-switch --vscode --on\n```\n\nThe first removes the entry (the backup sits beside the config), the second puts it back."
+  },
   "wikiPage": "lsp-proxy-merge",
   "surfaces": [
     {

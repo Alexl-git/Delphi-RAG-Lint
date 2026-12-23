@@ -7,6 +7,12 @@
   "since": "0.25.0-alpha",
   "summary": "Scans the index for code with no references -- candidates to delete",
   "intro": "Read this before a cleanup pass or before deleting something you suspect is unused: find-deadcode scans the index for symbols with no references and lists them as candidates. Filter with --kind, add --include-private for private members; also under drag-lint > Code Quality.",
+  "help": {
+    "what": "`drag-lint find-deadcode --db <index>` (IDE: drag-lint > Code Quality > Find Dead Code...) scans the index for symbols that nothing references and lists them as candidates to delete: kind, qualified name and declaration line.",
+    "when": "Use it before a cleanup, or before deleting something you suspect is unused. A candidate is not a proof: a symbol reached only through RTTI, a published property or a class registry shows up as unreferenced, so read the usages before you delete.",
+    "example": "```text\ndrag-lint find-deadcode --kind method --db _D-RAG\\Orders.sqlite\n```\n\nlists methods with no references, such as `method  Orders.TOrder.OldTotal` with its file and line. Check each with `drag-lint usages --name OldTotal` before removing it.",
+    "flags": "--kind method|function|... keeps only that kind of symbol; --include-private adds private members, which are left out by default; --db names the project index."
+  },
   "wikiPage": "Find-Dead-Code",
   "surfaces": [
     {

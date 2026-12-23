@@ -7,6 +7,11 @@
   "since": "1.54.0-alpha",
   "summary": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first",
   "intro": "Read this when the fields of the form you have open should go to the field repository, or should come from it. Each command is a dry run first; a list shows every change old and new, blocked changes cannot be checked, and only the checked changes are written.",
+  "help": {
+    "what": "The drag-lint > Field Repository menu works on the form open in the editor. Read Field Info from Dataset (or from All Datasets on Form) copies datasets into the field repository; Write Field Info into Dataset... writes persistent fields back; Read from Grid or Layout and Write to Grid or Layout... do the same for grid columns; Copy Grid Columns to Grid..., Generate Calculated-Field Handlers..., Generate Grid Column Events... and Lookup Sources of This Form... cover the rest.",
+    "when": "Use it when the fields of the form you have open should go into the repository, or should come out of it. Each command is a dry run first.",
+    "example": "Open a form, choose drag-lint > Field Repository > Write Field Info into Dataset.... A list shows each change old and new; changes that cannot be checked are blocked; tick the ones you want and press OK to write only those."
+  },
   "wikiPage": "field-repository-forms",
   "surfaces": [
     {

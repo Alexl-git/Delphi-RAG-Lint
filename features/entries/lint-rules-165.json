@@ -7,6 +7,12 @@
   "since": "1.65.0-alpha",
   "summary": "New lint rules from the 1.65 research wave: bug patterns, thread start, secrets, division-by-zero flow, enum shapes and field-repository drift",
   "intro": "Read this to see what 1.65 added to the rule catalog and which rules are ON by default; the ON ones were measured at 0 findings on three real project copies.",
+  "help": {
+    "what": "`drag-lint rules --json` lists the rules added in 1.65 (they run in `drag-lint lint-all` and `drag-lint lint`), from the research wave: bug patterns, thread start, secrets, division-by-zero flow, enum shapes, field-repository drift and dependency injection. Each row gives category, severity, default and CWE; `drag-lint explain <rule-id>` says what one rule means. The rules that are ON by default were measured at 0 findings on three real project copies.",
+    "when": "Read it when a 1.65 lint run shows a rule id you have not seen, or to find which of the new rules are ON and which you must switch on.",
+    "example": "```text\ndrag-lint rules --category bug-patterns --json\ndrag-lint explain ignored-must-use-result\n```\n\nThe first lists the rules of that category with their defaults, the second explains one of the 1.65 rules.",
+    "flags": "--rule `<id>` runs only that rule (naming an OFF-by-default rule opts it in; --rule help lists the ids) and --disable id1,id2 turns rules off; --rules-dir `<dir>` reads another rules folder; --library-db `<lib.sqlite>` gives the platform library; --profile `<name>` and --target-compiler `<ver|auto>` pick a profile and a Delphi version; --json and --labels shape the output; --no-preprocess skips conditional compilation."
+  },
   "wikiPage": "lint-rules-165",
   "surfaces": [
     {

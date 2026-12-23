@@ -7,6 +7,12 @@
   "since": "0.2.0-alpha",
   "summary": "Every lint rule the engine ships, imported from rules --json",
   "intro": "Read this to see every lint rule drag-lint can check, with its category and whether it is on by default or fixable. You can filter the list by category or get it as JSON.",
+  "help": {
+    "what": "`drag-lint rules` prints the catalog of every lint rule the engine ships: id, category, default (ON or OFF), severity, whether it is fixable, and for a labelled rule its CWE, CERT or MISRA ids. This entry's page is the same list imported from `drag-lint rules --json`.",
+    "when": "Use it when you want to see what drag-lint can check, find the rules of one category, or look up whether a rule is on by default and whether `--fix` repairs it.",
+    "example": "```text\ndrag-lint rules --category security --standard cwe --json\n```\n\nlists the security rules labelled with a CWE id, as JSON with the default and fixable fields.",
+    "flags": "--json prints the catalog as JSON; --category `<name>` keeps one category; --standard cwe|cert|misra keeps rules labelled under it; --rule `<id>`[,`<id>`] picks rules; --rules-dir `<dir>` reads another rules folder; --target-compiler `<ver|auto>` with --project <.dproj> shows which rules apply to that Delphi."
+  },
   "wikiPage": "rules",
   "surfaces": [
     {

@@ -7,6 +7,11 @@
   "since": "1.56.0-alpha",
   "summary": "The field repository keeps the in-place editor of each cxGrid column: its PropertiesClassName and its Properties.* lines as the form has them",
   "intro": "Read this when the editor of a grid column (combo box, image combo, currency edit, ...) should be kept with the column in the field repository. drag-lint repo read-dfm stores PropertiesClassName and the Properties.* lines of every column of a table or banded view in DL_GRID_COLUMNS (schema 5), as the text of the form, and shows a changed editor as one update per value. A schema-4 repository is read as before and the run says the editors were left out.",
+  "help": {
+    "what": "`drag-lint repo read-dfm` reads a form's .dfm and stores, for every cxGrid column of a table or banded view, its PropertiesClassName and its Properties.* lines exactly as the form has them. The field repository then keeps the in-place editor (combo box, image combo, currency edit and so on) with the column. The page is docs\\wiki\\grid-column-editors.md.",
+    "when": "Use it when a grid column's editor should survive regeneration of the grid from the repository, or you want to see what editor a column uses without opening the form.",
+    "example": "```text\ndrag-lint repo read-dfm --dfm src\\uOrders.dfm --repo orders.dlrepo\n```\n\nreads the grids of uOrders.dfm into the repository. `drag-lint repo describe --table ORDERS --repo orders.dlrepo --form TOrdersForm --view grdOrdersView` then shows the stored editor for each column."
+  },
   "wikiPage": "grid-column-editors",
   "surfaces": [
     {

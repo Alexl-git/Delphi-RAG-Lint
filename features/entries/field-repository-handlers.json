@@ -7,6 +7,12 @@
   "since": "1.54.0-alpha",
   "summary": "Writes the field repository's event code and MAXLEN constants into hash-checked DLFR regions of existing units",
   "intro": "Read this when calculated-field and field-event code, or MAXLEN constants, should come from the field repository. A region edited by hand is reported and never overwritten; everything outside the regions is kept byte for byte.",
+  "help": {
+    "what": "`drag-lint repo gen-handlers`, `repo gen-maxlen` and `repo renumber-regions` write the field repository's event code and MAXLEN constants into hash-checked DLFR regions of existing units. gen-handlers writes the field-event handlers, gen-maxlen the `<TABLE>`_`<FIELD>`_MAXLEN constants into region DLFR 2a of each interface unit i`<TABLE>`.pas, renumber-regions renames the old DB-RAD n region markers to DLFR n. Without --apply each is a dry run.",
+    "when": "Use it when calculated-field and field-event code, or MAXLEN constants, should come from the repository. A region you edited by hand is reported and never overwritten; everything outside the regions is kept byte for byte.",
+    "example": "```text\ndrag-lint repo gen-maxlen --code-dir src\\orm --repo orders.dlrepo --table ORDERS\ndrag-lint repo gen-maxlen --code-dir src\\orm --repo orders.dlrepo --table ORDERS --apply\n```\n\nThe first prints the constants it would write into iORDERS.pas; the second writes them.",
+    "flags": "--repo `<file>` or --project `<project file>` picks the repository; --code-dir `<folder>` is where the units are; --table `<T,...>` limits the tables; --in `<file.pas>`[;...] names units directly; --dfm and --dataset pick a form and dataset for gen-handlers; --apply writes, --dry-run only plans; --json prints JSON."
+  },
   "wikiPage": "field-repository-handlers",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "0.17.0-alpha",
   "summary": "Reports what would be affected if a chosen symbol changes -- the set of code to retest",
   "intro": "Read this before changing a widely used method or type: it lists what would be affected if that symbol changes, so you know which code to retest. Give it the qualified name and, optionally, how many levels out to trace.",
+  "help": {
+    "what": "`drag-lint impact --qname <Foo.Bar>` reports what would be affected if that symbol changed: the code that calls or uses it, level by level, which is the set to retest. IDE: drag-lint > Uses & Dependencies > Impact / Blast Radius (symbol)....",
+    "when": "Use it before you change a widely used method or type, to know how far the change reaches and what to retest.",
+    "example": "```text\ndrag-lint impact --qname Orders.TOrder.Post --depth 2 --db _D-RAG\\Orders.sqlite\n```\n\nlists the direct callers, then their callers, as rows of qualified name, unit and line.",
+    "flags": "--qname `<Foo.Bar>` is required; --depth N limits how many levels out to trace; --db names the project index, or --all-projects (with --platform win32|win64 and --config `<manifest>`) searches every registered project; --format text|json picks the output; --dl-only reads the DL call edges alone."
+  },
   "wikiPage": "Impact-Blast-Radius-symbol",
   "surfaces": [
     {

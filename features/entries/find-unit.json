@@ -7,6 +7,12 @@
   "since": "0.69.0-alpha",
   "summary": "Finds which indexed unit declares a symbol, and adds that unit to a file's uses clause",
   "intro": "Read this when a symbol is undeclared and you need the unit to add to uses. find-unit --name X --in file looks the declaring unit up in the index and can add it to the file (--apply, with a backup unless --no-backup). Since 1.62 --apply is built with `--project <X.dproj>` and rolled back on a failed build (--no-compile-gate writes unbuilt). Without --apply it is a dry run that writes nothing (--json too). Exit 0 for a preview, an applied edit or a unit already in uses; 1 when no unit declares the symbol or no edit can be computed; 2 on missing arguments or no database.",
+  "help": {
+    "what": "`drag-lint find-unit --name <Symbol> --in <file> --db <db>` looks up which indexed unit declares the symbol and says whether `--in`'s file already uses it. With --apply it adds that unit to the file's uses clause (a backup is kept unless --no-backup), and with --project it compiles to prove the edit. IDE: drag-lint > Uses & Dependencies > Find Unit for Symbol (add to uses)....",
+    "when": "Use it when the compiler says 'Undeclared identifier' and you need the unit to add to uses, or when a symbol exists in several units and you must pick the right one.",
+    "example": "```text\ndrag-lint find-unit --name TStringList --in src\\Orders.pas --db _D-RAG\\Orders.sqlite\n```\n\nprints the declaring unit, `System.Classes`, and whether Orders.pas already lists it. Add `--apply --project Orders.dproj` to write the uses entry through the compile gate.",
+    "flags": "--name and --in are required; --apply writes the uses entry, --no-backup skips the .bak; --project, --rsvars and --build-timeout drive the compile check and --no-compile-gate skips it; --json prints the candidates as JSON; --db names the index."
+  },
   "wikiPage": "find-unit",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "0.61.0-alpha",
   "summary": "Applies autofixes for every fixable finding across the whole project, starting from the Structure form",
   "intro": "Read this when you want every auto-fixable finding in the whole project resolved in one action. In the Structure form right-click the Diagnostics root and choose Fix all in project; it is not on the main menu and runs lint-all --fix --apply, so it can rewrite many files.",
+  "help": {
+    "what": "In the Structure form, right-click the Diagnostics root and choose Fix all in project: it runs `drag-lint lint-all --fix --apply` and applies the autofix of every fixable finding across the whole project in one action. It is not on the main menu.",
+    "when": "Use it when you want every auto-fixable finding resolved at once, for example after enabling a rule on legacy code. It rewrites many files, so commit first and review the diff afterwards.",
+    "example": "Commit your work, open the Structure form, right-click Diagnostics and choose Fix all in project. From a shell the same run is:\n\n```text\ndrag-lint lint-all --project Orders.dproj --fix --apply\n```\n\nWithout --apply the fixes are only listed.",
+    "flags": "--rule `<id>` limits the fixes to one rule and --disable `<id>` excludes one; --project `<x.dproj>` or --db names the project; --lint-third-party includes third-party code; --json and --output `<file>` keep the report."
+  },
   "wikiPage": "Fix-all-in-project",
   "surfaces": [
     {

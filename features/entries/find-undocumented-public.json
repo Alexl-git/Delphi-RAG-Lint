@@ -7,6 +7,12 @@
   "since": "0.1.0-alpha",
   "summary": "Uses query find to list indexed symbols filtered by documentation state, kind, or visibility",
   "intro": "Read this when you want to know which public symbols still lack a DocInsight comment. query find with --no-docs and --public lists them; --doc-tag and --doc-contains filter by comment content instead. Also under drag-lint > Code Quality in the IDE.",
+  "help": {
+    "what": "`drag-lint query find --no-docs --public --db <index>` lists the indexed public symbols that have no DocInsight comment (IDE: drag-lint > Code Quality > Find Undocumented (public)...). The same verb filters the other way: --doc-tag X and --doc-contains Y keep symbols whose comment has that tag or text.",
+    "when": "Use it when the rule is that public API must carry /// documentation and you need the list of what is still missing, per unit or per kind.",
+    "example": "```text\ndrag-lint query find --no-docs --public --kind method --unit Orders --db _D-RAG\\Orders.sqlite\n```\n\nlists the public methods of unit Orders that still have no comment, one per line with file and line.",
+    "flags": "--no-docs keeps undocumented symbols; --public keeps public ones; --doc-tag, --doc-contains and --decl-contains filter by comment tag, comment text or declaration text; --kind, --name and --unit narrow the set; --db names the index."
+  },
   "wikiPage": "Find-Undocumented-public",
   "surfaces": [
     {

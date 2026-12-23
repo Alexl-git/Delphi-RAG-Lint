@@ -7,6 +7,12 @@
   "since": "1.53.0-alpha",
   "summary": "Table-by-table reference of the SQLite index file: every table, column, key, writer pass and schema version 23 to 27",
   "intro": "Read this when you query an index with drag-lint sql or need to know which table holds a fact, which pass writes it and since which schema version. The page is checked against drag-lint schema on a live DB.",
+  "help": {
+    "what": "`drag-lint schema --db <file.sqlite>` prints the live schema of an index (schema_version, tables, columns, row counts), read-only, and `drag-lint sql --query \"SELECT ...\" --db <file.sqlite>` runs one guarded read-only statement over it. The page of this entry documents every table, column, key and writer pass, for schema versions 23 to 27.",
+    "when": "Use it when you query an index with `drag-lint sql` and need to know which table holds a fact, which pass writes it and since which version.",
+    "example": "```text\ndrag-lint schema --db _D-RAG\\Orders.sqlite --json\ndrag-lint sql --db _D-RAG\\Orders.sqlite --query \"SELECT COUNT(*) FROM symbols\"\n```\n\nThe first lists the tables and their row counts; the second counts one table (names as the schema page gives them).",
+    "flags": "schema: --db, --format text|json (or --json), --output `<file>`. sql: --query \"SELECT ...\" or --in `<q.sql>` (one statement only; ATTACH, PRAGMA, DDL and writes are refused), --limit N (default cap 200 rows, 0 = every row), --timeout-ms N, --format text|json, --output `<file>`."
+  },
   "wikiPage": "Index-DB-Schema",
   "surfaces": [
     {

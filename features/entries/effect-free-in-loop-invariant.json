@@ -7,6 +7,12 @@
   "since": "1.42.0-alpha",
   "summary": "Project-wide lint rule, ON by default since 1.43: a proven effect-free call inside a loop whose arguments, and the state it reads, cannot change in that loop",
   "intro": "Read this to see when effect-free-in-loop-invariant fires and why it stays silent. It reads the stored purity facts in lint-all and names the loop the call can move out of.",
+  "help": {
+    "what": "`drag-lint lint-all` runs the project-wide rule effect-free-in-loop-invariant, which is ON by default. It flags a call inside a for, while or repeat loop when the stored purity facts prove the routine effect-free and neither its arguments nor the state it reads can change inside that loop. The finding names the loop the call can move out of, so you hoist it into a local before the loop and pay for it once.",
+    "when": "Use it when a loop is slower than it should be and you suspect the same lookup, format or conversion is recomputed on every pass. It stays silent when it cannot prove the call pure (an effect summary with `?`) or when a loop-written variable feeds the call, so a finding is a safe hoist, not a guess.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\Orders.sqlite --rule effect-free-in-loop-invariant\n```\n\nprints one finding per hoistable call, naming the file, line and loop. Assign the result to a local above the loop and reuse it.",
+    "flags": "--rule effect-free-in-loop-invariant limits the run to this one rule; --db names the project index it reads the purity facts from; --project `<x.dproj>` resolves that index for you; --disable effect-free-in-loop-invariant turns it off for a run; --json gives machine-readable findings; --output `<file>` writes the report."
+  },
   "wikiPage": "effect-free-in-loop-invariant",
   "surfaces": [
     {

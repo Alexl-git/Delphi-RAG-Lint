@@ -7,6 +7,12 @@
   "since": "1.35.1-alpha",
   "summary": "Parses a project index against the project's active build config (the .dproj Config marker or delphilsp.json) instead of a fixed Release, with an override flag",
   "intro": "Read this when a project index must show the code your IDE compiles, for example IFDEF DEBUG branches, or when you want to index a specific build such as Release for a ship view. The index follows the project's active configuration and records it, so a config switch re-parses exactly that database.",
+  "help": {
+    "what": "`drag-lint index --project <file.dproj> --db <file.sqlite>` parses the project against its active build configuration (the .dproj Config marker or delphilsp.json) instead of a fixed Release, and records which one it used. --build-config `<Release|Debug|name>` overrides it.",
+    "when": "Use it when the index must show the code your IDE compiles (for example {$IFDEF DEBUG} branches), or when you want a Release view for a ship check.",
+    "example": "```text\ndrag-lint index --project Orders.dproj --db _D-RAG\\Orders.sqlite --build-config Release\n```\n\nindexes the Release branches; leave --build-config off to follow the active configuration.",
+    "flags": "--project `<file.dproj>` and --db `<file.sqlite>` name the project and its index; --build-config `<Release|Debug|name>` forces a configuration."
+  },
   "wikiPage": "index-build-config",
   "surfaces": [
     {

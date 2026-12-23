@@ -7,6 +7,11 @@
   "since": "2.1.0",
   "summary": "One page for every graph surface (formats, communities, interactive page, report, Obsidian, explorer, MCP tools), each with a real example",
   "intro": "Read this to pick the right graph. It lists dot, mermaid, json, html, graphify, graphml, cypher and obsidian output of the graph verb, --communities, --interactive, the communities verb, the report sections, the god_nodes, get_community and graph_stats MCP tools and the explorer, with one output of each from the same small project, and says how graph --format obsidian differs from export obsidian.",
+  "help": {
+    "what": "This page is the map of every graph surface: the `drag-lint graph` verb and its formats (dot, mermaid, json, html, graphify, graphml, cypher, obsidian), --communities and --interactive, the `communities` verb, the report sections, the MCP tools god_nodes, get_community and graph_stats, and the explorer page, each with a real example. The page is docs\\wiki\\Graphs-in-drag-lint.md.",
+    "when": "Read it when you want a graph of your code but are unsure which one: a picture for a document, a clickable page, a community split, an Obsidian vault, or a tool an agent can call.",
+    "example": "```text\ndrag-lint graph --db _D-RAG\\Orders.sqlite --format html --interactive --output orders-graph.html\n```\n\nwrites a clickable page. The page lists the other forms (`--format mermaid`, `--format obsidian --output <dir>`) with the question each one answers."
+  },
   "wikiPage": "Graphs-in-drag-lint",
   "surfaces": [
     {

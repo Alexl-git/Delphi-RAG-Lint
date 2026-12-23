@@ -7,6 +7,12 @@
   "since": "0.16.0-alpha",
   "summary": "Reformats one Pascal unit by driving the external YADF formatter",
   "intro": "Read this when you want one unit reformatted by the YADF formatter. Careful: drag-lint format rewrites the file in place; try --diff (formats a copy and prints the diff) or --dry-run first, and commit before running it for real.",
+  "help": {
+    "what": "`drag-lint format <file>` (IDE: drag-lint > Format with YADF) reformats one Pascal unit by running the external YADF formatter and rewrites the file IN PLACE. It refuses a YADF older than 1.0.6.6 (exit 4) and restores the file if formatting would change what the unit declares (exit 5).",
+    "when": "Use it when one unit should follow house style. Try --diff first, which formats a copy and prints the diff, or --dry-run, which only resolves and version-checks YADF, and commit before the real run.",
+    "example": "```text\ndrag-lint format src\\Orders.pas --diff\ndrag-lint format src\\Orders.pas\n```\n\nThe first prints what would change and writes nothing; the second rewrites Orders.pas.",
+    "flags": "--yadf-path `<path>` names the YADF executable when it is not found automatically; --dry-run resolves and version-checks without writing; --diff formats a copy and prints the diff."
+  },
   "wikiPage": "Format-with-YADF",
   "surfaces": [
     {

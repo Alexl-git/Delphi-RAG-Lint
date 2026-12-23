@@ -7,6 +7,12 @@
   "since": "0.85.0-alpha",
   "summary": "Pulls a run of statements out of a routine into a new method",
   "intro": "Read this when a routine is too long and you want a run of statements moved into a new method without doing it by hand. Give the file, the first and last line and the new name; without --apply it is a dry run (exit 0, nothing written) and --json prints the edit set without writing. Exit 0 on a preview or an applied change, 1 when no edit is computed, 2 when the selection is refused or the arguments are incomplete; every refusal reason goes to stderr.",
+  "help": {
+    "what": "`drag-lint extract-method --in <file> --from-line <L1> --to-line <L2> --name <N>` pulls a run of statements out of a routine into a new method and leaves a call in its place. Without --apply it is a dry run; --json or --preview-json print the edit set without writing. In the IDE it is drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M).",
+    "when": "Use it when a routine is too long and you want the move done without hand-fixing variables and parameters. A refusal (exit 2) names the reason on stderr, for example a selection that returns from the routine.",
+    "example": "```text\ndrag-lint extract-method --in src\\Orders.pas --from-line 120 --to-line 138 --name CalcTotals --project Orders.dproj --apply\n```\n\nprints the new method and the replaced lines, builds to prove it compiles and writes. Exit 0 on a preview or an applied change, 1 when no edit is computed, 2 when the selection is refused.",
+    "flags": "--in, --from-line, --to-line and --name are required; --apply writes, otherwise it previews; --json and --preview-json print the edits; --no-backup skips the .bak; --project `<X.dproj>` with --platform, --rsvars and --build-timeout drives the compile gate; --no-compile-gate skips it."
+  },
   "wikiPage": "extract-method",
   "surfaces": [
     {

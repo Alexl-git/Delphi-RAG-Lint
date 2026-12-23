@@ -7,6 +7,12 @@
   "since": "1.50.0-alpha",
   "summary": "Shows which drag-lint.json this engine reads and why; moves the exe-side one to %APPDATA% once (renamed, never deleted). Layout v2 is the default since 2.1",
   "intro": "Read this when you need to know which manifest an engine would read. manifest where is read-only. Layout v2 (manifest in %APPDATA%\\drag-lint) is the default since 2.1; DRAGLINT_LAYOUT=v1 is the way back. Until manifest migrate --apply runs, a v2 engine reading the exe-side file prints one note per run and moves nothing. An explicit manifest (DRAGLINT_MANIFEST or --manifest) wins in both layouts. A local .drag-lint.json that declares \"indexes\" replaces the indexes block whole (1.67).",
+  "help": {
+    "what": "`drag-lint manifest where` is read-only and prints which drag-lint.json this engine reads, the log folder and the library folder it resolves, and each lookup rung. `drag-lint manifest migrate --apply` moves the exe-side manifest to %APPDATA%\\drag-lint once (the old file is renamed, never deleted). Layout v2 (manifest in %APPDATA%\\drag-lint) is the default since 2.1; DRAGLINT_LAYOUT=v1 turns it off.",
+    "when": "Use it when you need to know why an engine reads a given manifest, or when you move an installation to the per-user layout.",
+    "example": "```text\ndrag-lint manifest where\ndrag-lint manifest migrate --dry-run\ndrag-lint manifest migrate --apply\n```\n\nThe first shows the resolved files, the second plans the move and touches nothing, the third writes %APPDATA%\\drag-lint\\drag-lint.json.",
+    "flags": "where: --manifest `<path>` asks about another manifest, --json prints JSON. migrate: --apply writes (refused with DRAGLINT_LAYOUT=v1), --dry-run plans and overrides --apply, --json prints JSON."
+  },
   "wikiPage": "installed-layout-v2",
   "surfaces": [
     {

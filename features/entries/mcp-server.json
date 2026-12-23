@@ -7,6 +7,12 @@
   "since": "0.4.0-alpha",
   "summary": "Exposes the index to MCP clients as 28 tools",
   "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 28 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note. get_context_bundle counts library calls through the served library stores by default, like `context` (library_db none opts out).",
+  "help": {
+    "what": "`drag-lint serve --db <file.sqlite>` runs the MCP stdio server that lets an AI client query the index through 28 tools: find_symbol, find_usages, find_callers, find_callees, get_impact, get_neighbors, shortest_path, get_context_bundle, get_surface, get_slice, lint, run_ast_checks, rename_symbol (dry run), run_compile_check and the rest of the list. It opens every index read-only; an old schema is refused, never migrated, and a tool that fails answers with isError.",
+    "when": "Use it when an AI assistant should answer questions about your Delphi code from the index instead of grepping and reading whole files. Register it in the clients with `drag-lint mcp-config --all`.",
+    "example": "```text\ndrag-lint serve --db _D-RAG\\Orders.sqlite\n```\n\nThe client starts this process and calls, for example, `find_callers` with `{\"name\": \"Post\"}`; the reply lists each caller with unit and line from the call graph.",
+    "flags": "--db names an index and may be repeated, every one is opened (with none, the project index and every library section are used); --json prints JSON."
+  },
   "wikiPage": "Register-MCP-Server",
   "surfaces": [
     {

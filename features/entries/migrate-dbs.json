@@ -7,6 +7,12 @@
   "since": "1.3.0-alpha",
   "summary": "Moves project index databases into each project's own D-RAG folder, matching the current index layout",
   "intro": "Read this after an index layout change, or when index databases are stranded in an old shared folder. It moves each project index into that project own _D-RAG folder, and since 1.67 renames a legacy `library-<Platform>.sqlite` to `library-<Platform>-D13.sqlite` (no re-parse); without --apply it only reports what it would do.",
+  "help": {
+    "what": "`drag-lint migrate-dbs` moves each project index database into that project's own `_D-RAG` folder, matching the current layout, and since 1.67 renames a legacy `library-<Platform>.sqlite` to `library-<Platform>-D13.sqlite`. Without --apply it only lists the moves. IDE: drag-lint > Index & Maintenance > Migrate Index DBs to _D-RAG....",
+    "when": "Use it after an index layout change, or when index databases are stranded in an old shared folder and projects report that they have no index.",
+    "example": "```text\ndrag-lint migrate-dbs\ndrag-lint migrate-dbs --apply\n```\n\nThe first prints each move it would make and writes nothing; the second performs them.",
+    "flags": "--config `<drag-lint.json>` reads another manifest; --apply performs the moves (default is a dry run)."
+  },
   "wikiPage": "migrate-dbs",
   "surfaces": [
     {

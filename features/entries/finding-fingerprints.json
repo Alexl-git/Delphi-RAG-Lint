@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "A baseline written in one checkout holds in every other one; SARIF results carry the same value as partialFingerprints; old baselines keep working",
   "intro": "Read this to commit a lint baseline and share it between developers and the build machine. The fingerprint of a finding hashes the rule, the path relative to the repository or project root, and the line text, so it is equal in every checkout.",
+  "help": {
+    "what": "`drag-lint lint-all` gives each finding a fingerprint that hashes the rule, the path relative to the repository or project root and the line text, so the same finding has the same value in every checkout. A baseline written in one checkout therefore holds in all of them, and SARIF results carry the value as partialFingerprints. Old baselines keep working.",
+    "when": "Use it when you commit a lint baseline and want it to hold for a teammate, the build machine and a clean clone, where an absolute-path fingerprint would not match.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\Orders.sqlite --write-baseline _D-RAG\\lint-baseline.json\ndrag-lint lint-all --db _D-RAG\\Orders.sqlite --baseline _D-RAG\\lint-baseline.json\n```\n\nThe first run writes the baseline; commit it. The second, on any checkout or machine, reports only findings whose fingerprint is not in the file.",
+    "flags": "--write-baseline `<f.json>` records every current finding; --baseline `<f.json>` reports only findings absent from it; --rule `<id>` limits the run to this rule and --disable `<id>` turns it off; --db names the project index (or --project `<x.dproj>` resolves it); --json gives machine-readable findings and --output `<file>` writes the report; --changed-since `<rev>` reports only changed code; --quiet prints findings without progress."
+  },
   "wikiPage": "finding-fingerprints",
   "surfaces": [
     {
