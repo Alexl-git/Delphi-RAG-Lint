@@ -1951,3 +1951,7 @@ autotest__run_cyclefix_c7_typecast_dcc	dedf454b0	PASS	PASS	exe
 autodoc__run_doc_p3_decayrouting	9f368dd9c	PASS	PASS	exe
 autotest__run_cycle_examples_fresh	ccccb4bef	PASS	PASS	exe
 autotest__run_cycle_plan_split_identity	ccccb4bef	PASS	PASS	exe
+autotest__run_fieldrepo_handlers	6dc290cce	PASS	PASS	exe
+autotest__run_fieldrepo_lookup_orm3_cache	6dc290cce	PASS	PASS	exe
+autotest__run_fieldrepo_lookup_orm3_compile	6dc290cce	PASS	PASS	exe
+autotest__run_fieldrepo_paramarray_golden	6dc290cce	PASS	PASS	exe

@@ -141,7 +141,7 @@ type
     procedure Edit(const pFile, pFrom, pTo: string);
     function Outside(const pText: string): string;
     function Dlfr(const pText: string): string;
-    function FieldRow(const pName: string; const pKind: string = ''; const pBody: array of string = []; const pLen: string = '';
+    function FieldRow(const pName: string; const pKind: string = ''; const pBody: TArray<string> = nil; const pLen: string = '';
       const pEvents: TArray<TArray<string>> = nil): TArray<string>;
     function NewRepo(const pName: string; const pVat: string = '0.2'; const pNoteLen: string = '40'; const pMore: TArray<TArray<string>> = nil): string;
     function Compile(const pDir, pDpr, pDcc: string): Boolean;
@@ -221,7 +221,7 @@ end;
 
 function TH.Rx(const pText, pPattern: string): Boolean;
 begin
-  Result:= TT4e3.Rx(pText, pPattern);
+  Result:= TRegEx.IsMatch(pText, pPattern, [roIgnoreCase, roMultiLine]); // the runner's patterns carry (?m) wherever they anchor
 end;
 
 function TH.Outside(const pText: string): string;
@@ -231,15 +231,11 @@ end;
 
 function TH.Dlfr(const pText: string): string;
 begin
-  Result:= TRegEx.Replace(pText, '\{\$REGION ''DB-RAD 2( hash=[0-9a-f]{16})?''\}',
-    function(const pM: TMatch): string
-    begin
-      Result:= '{$REGION ''DLFR 2' + pM.Groups[1].Value + '''}';
-    end);
+  Result:= pText.Replace('{$REGION ''DB-RAD 2''}', '{$REGION ''DLFR 2''}').Replace('{$REGION ''DB-RAD 2 hash=', '{$REGION ''DLFR 2 hash=');
   Result:= Result.Replace('{$ENDREGION ''DB-RAD 2''}', '{$ENDREGION ''DLFR 2''}');
 end;
 
-function TH.FieldRow(const pName, pKind: string; const pBody: array of string; const pLen: string;
+function TH.FieldRow(const pName, pKind: string; const pBody: TArray<string>; const pLen: string;
   const pEvents: TArray<TArray<string>>): TArray<string>;
 begin
   var L: TStringList:= TStringList.Create;
@@ -302,32 +298,32 @@ begin
     FieldRow('TOTAL', '2', ['if {{QTY}}.IsNull or {{PRICE}}.IsNull then', '  {{TOTAL}}.Clear', 'else',
       '  {{TOTAL}}.AsFloat := {{QTY}}.AsInteger * {{PRICE}}.AsFloat;']),
     FieldRow('VAT', '2', ['{{VAT}}.AsFloat := {{TOTAL}}.AsFloat * ' + pVat + ';'], '', [['ONGETTEXT_BODY', 'Text := {{VAT}}.AsString;']])];
-  var Out: TStringList:= TStringList.Create;
+  var Acc: TStringList:= TStringList.Create;
   try
     for var Line: string in TFile.ReadAllLines(Bk) do
       if Line = '#end DL_FIELDS_INFO 0' then
       begin
         for var Rw: TArray<string> in Rows do
           for var S: string in Rw do
-            Out.Add(S);
-        Out.Add('#end DL_FIELDS_INFO ' + IntToStr(Length(Rows)));
+            Acc.Add(S);
+        Acc.Add('#end DL_FIELDS_INFO ' + IntToStr(Length(Rows)));
       end
       else if TRegEx.IsMatch(Line, '^#end DL_META \d+$') then
       begin
-        Out.Add('[DL_META schema_read_at_utc]');
-        Out.Add('META_VALUE=2026-11-23T00:00:00Z');
-        Out.Add('');
-        Out.Add('#end DL_META ' + IntToStr(StrToInt(Line.Substring(Length('#end DL_META '))) + 1));
+        Acc.Add('[DL_META schema_read_at_utc]');
+        Acc.Add('META_VALUE=2026-11-23T00:00:00Z');
+        Acc.Add('');
+        Acc.Add('#end DL_META ' + IntToStr(StrToInt(Line.Substring(Length('#end DL_META '))) + 1));
       end
       else
-        Out.Add(Line);
-    var Txt: string:= string.Join(#10, Out.ToStringArray) + #10;
+        Acc.Add(Line);
+    var Txt: string:= string.Join(#10, Acc.ToStringArray) + #10;
     var M: TMatch:= TRegEx.Match(Txt, '(\[DL_META schema_version\].*?\n\n)(\[DL_META schema_read_at_utc\].*?\n\n)', [roSingleLine]);
     if M.Success then
       Txt:= Txt.Replace(M.Value, M.Groups[2].Value + M.Groups[1].Value);
     TT4e3.WriteUtf8(Bk, Txt);
   finally
-    Out.Free;
+    Acc.Free;
   end;
   Result:= TPath.Combine(FWork, pName + '.dlrepo');
   var R: TDLProcResult:= Eng(['repo', 'restore', '--repo', Result, '--in', Bk]);
@@ -512,11 +508,11 @@ begin
   R:= Gen(C, FY, ['--apply']);
   O:= Out(R);
   FSeq.Add((R.ExitCode = 1) and Rx(O, 'REFUSED') and (Hash(Cpas) = H), O);
-  for var Case: Integer:= 0 to 1 do
+  for var Idx: Integer:= 0 to 1 do
   begin
-    var N: string:= NewForm('nonascii' + (if Case = 0 then 'ANSI' else 'UTF-8'));
+    var N: string:= NewForm('nonascii' + (if Idx = 0 then 'ANSI' else 'UTF-8'));
     var Npas: string:= TPath.Combine(N, 'uGen.pas');
-    var Ext: string:= (if Case = 0 then Char($E9) else Char($C3) + Char($A9));
+    var Ext: string:= (if Idx = 0 then Char($E9) else Char($C3) + Char($A9));
     Edit(Npas, '// hand', '// hand ' + Ext);
     H:= Hash(Npas);
     R:= Gen(N, FX, ['--apply']);
