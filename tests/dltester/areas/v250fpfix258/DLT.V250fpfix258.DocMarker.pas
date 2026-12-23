@@ -52,6 +52,8 @@ uses
 const
   CFixture = 'fp8_fixture.pas';
   CMarker = 'Fp8Marker.pas';
+  CNoDpr = 'Fp8NoDpr.pas';
+  RULE_UNUSED = 'review-marker-unused';
   RULE_DOC = 'missing-doc';
   RULE_RU = 'review-marker-reason-unreviewed';
   RECENT_DAYS = 10;   { inside the 180-day limit }
@@ -90,6 +92,8 @@ begin
   try
     // d: missing-doc on DUnitX fixture methods
     TFile.Copy(TDLPaths.Repo('tests\dltester\areas\v250fpfix258\fixtures\' + CFixture), Fx.P(CFixture), True);
+    Fx.Put(CNoDpr, TT4.Ln(['unit Fp8NoDpr;  // dl:ok unit-used-by-no-unit -- area manifest linked by the tester only', '', 'interface', '', 'procedure Q;', '', 'implementation', '', 'procedure Q;', 'begin',
+      '  Writeln(''x'');  // dl:ok concat-in-loop -- nothing on this line to suppress', 'end;', '', 'end.']));
     var Cfg: string:= Fx.P('on.json');
     Fx.Put('on.json', '{ "enabled": ["missing-doc", "review-marker-reason-unreviewed"], "thresholds": { "review-marker-reason-unreviewed": 500 } }');
     var Db: string:= Fx.P('fp8.sqlite');
@@ -103,6 +107,11 @@ begin
     FRec.Add('d4 [Test, TestCase(..)] on the method line: silent', not HasAt(All, RULE_DOC, CFixture, TT3.LineOfText(Src, 'procedure CheckOne(')), Detail);
     FRec.Add('d5 positive control: undocumented public helper of the fixture fires', HasAt(All, RULE_DOC, CFixture, TT3.LineOfText(Src, 'procedure FixtureHelper;')), Detail);
     FRec.Add('d6 positive control: public method of a non-fixture class fires', HasAt(All, RULE_DOC, CFixture, TT3.LineOfText(Src, 'procedure RunPlain;')), Detail);
+
+    var NoDpr: string:= Fx.Text(CNoDpr);
+    var UnusedD: string:= 'review-marker-unused lines=' + TT3.Show(TT3.LinesOf(All, RULE_UNUSED));
+    FRec.Add('r1 folder index with no .dpr: dl:ok unit-used-by-no-unit is not reported unused', not HasAt(All, RULE_UNUSED, CNoDpr, TT3.LineOfText(NoDpr, 'unit Fp8NoDpr;')), UnusedD);
+    FRec.Add('r2 positive control: a dl:ok for a rule that runs and does not fire is still reported unused', HasAt(All, RULE_UNUSED, CNoDpr, TT3.LineOfText(NoDpr, 'concat-in-loop')), UnusedD);
 
     // m: REVIEWED stamp with a lane tag
     var Recent: string:= FormatDateTime('yyyy-mm-dd', Now - RECENT_DAYS);
@@ -161,6 +170,8 @@ initialization
     'd4 [Test, TestCase(..)] on the method line: silent',
     'd5 positive control: undocumented public helper of the fixture fires',
     'd6 positive control: public method of a non-fixture class fires',
+    'r1 folder index with no .dpr: dl:ok unit-used-by-no-unit is not reported unused',
+    'r2 positive control: a dl:ok for a rule that runs and does not fire is still reported unused',
     'm1 lane tag then a recent date: silent',
     'm2 positive control: lane tag with no date (`REVIEWED TAG-1:`) is reported',
     'm3 control: stamp without a tag, recent: silent',

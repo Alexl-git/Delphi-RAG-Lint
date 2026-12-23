@@ -12644,12 +12644,17 @@ end; // function
   same catalogue the linter runs, so review-marker-malformed never calls a loaded external rule "not a rule id".
   Pinned by the DLTester twin DLT.T4cs3.MarkerRulesDir.
 
-  AAccepted, when given, receives every finding a marker or an ignore directive suppressed (team-export). }
+  AAccepted, when given, receives every finding a marker or an ignore directive suppressed (team-export).
+
+  ARulesNotEvaluable (FPFIX25-8) names rules the scanned store cannot evaluate at all (FinalizeAndOutput:
+  unit-used-by-no-unit when a lint-all store holds no .dpr); an unaccounted marker for one is not reported unused.
+  Unlike AUnjudgedRules it does not switch on the file-scoped behaviour. }
 function ApplyLineMarkers(const AFindings: TArray<TLintFinding>;
   const AScannedFiles: TArray<string> = nil;
   AReviewMaxAgeDays: Integer = REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS;
   const AUnjudgedRules: TArray<string> = nil; AUnion: TMarkerUnion = nil;
-  const ARulesDir: string = ''; AAccepted: TList<TLintFinding> = nil): TArray<TLintFinding>;
+  const ARulesDir: string = ''; AAccepted: TList<TLintFinding> = nil;
+  const ARulesNotEvaluable: TArray<string> = nil): TArray<TLintFinding>;
 const
   { Rules that count a comment as content, so the marker itself stops them
     firing. Measured, not assumed -- see the note at the unused-marker scan. }
@@ -13247,6 +13252,9 @@ begin
               have accounted its marker, so "no longer matches" would be a claim the
               run has no evidence for. See LintUnjudgedMarkerRules. }
             if MatchStr(LowerCase(M.RuleId), AUnjudgedRules) then Continue;
+            { FPFIX25-8: a rule the scanned store cannot evaluate at all (unit-used-by-no-unit on a folder index
+              with no .dpr) -- the same "no evidence" argument, for a lint-all run. }
+            if MatchStr(LowerCase(M.RuleId), ARulesNotEvaluable) then Continue;
             { A TYPE-SCOPE marker (ENUMRULES) reviews findings that may sit in
               OTHER units -- the casts of an enum declared here. A file-scoped run
               (AUnjudgedRules is never nil there) did not evaluate those units, so
@@ -14869,6 +14877,18 @@ var
   RemeasuredSeen: Integer        ; { NOISEFIX-167: review-marker-remeasured hints before the config filter }
   EdgeCensus: TEdgeCensus        ; { 2.2 LSPLINT: which call edges this run read (guards 1 and 3) }
 
+  { FPFIX25-8: the rules a `lint-all` over this store CANNOT evaluate, so a dl:ok naming one is not judged unused.
+    unit-used-by-no-unit grades the units a program file (.dpr) lists; a folder index with no .dpr never runs it
+    (236 of 559 DLT.Area.* manifests carried a marker for it and read unused). nil elsewhere. }
+  function RulesNotEvaluableHere: TArray<string>;
+  begin
+    Result:= nil;
+    if (AStore = nil) or not SameText(AArgs.Command, 'lint-all') then Exit;
+    for var Fid: Int64 in AStore.GetAllFileIds do
+      if SameText(ExtractFileExt(AStore.GetFilePath(Fid)), '.dpr') then Exit;
+    Result:= ['unit-used-by-no-unit'];
+  end;
+
   { NOISEFIX-167: True when the rule a review-marker-unused hint is about (its message names
     it as `dl:ok marker for "<id>"`) is kept by this run's config. A hint whose rule cannot be
     read from the message is kept, as before. }
@@ -15047,7 +15067,7 @@ begin
       end);
     AFindings:= ApplyLineMarkers(AFindings, ScopedScan,
       Cfg.ThresholdFor('review-marker-reason-unreviewed', REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS), AUnjudgedRules, AMarkerUnion,
-      AArgs.RulesDir, AcceptedList);
+      AArgs.RulesDir, AcceptedList, RulesNotEvaluableHere);
     if AcceptedList <> nil then Accepted:= AcceptedList.ToArray;
   finally
     AcceptedList.Free;
