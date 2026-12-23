@@ -32,7 +32,7 @@ uses
   DRagLint.Preprocess.Profile;
 
 const
-  GROUPS = '<Project><PropertyGroup Condition="''$(Base)''!=''''"><DCC_Define>PLAINDEF;$(DCC_Define)</DCC_Define></PropertyGroup>'
+  GROUPS = '<Project><PropertyGroup Condition="''$(Base)''!=''''"><DCC_Other>x</DCC_Other></PropertyGroup><PropertyGroup Condition="''$(Config)''==''Debug'' or ''$(Cfg_1)''!=''''"><CfgParent>Base</CfgParent></PropertyGroup><PropertyGroup Condition="''$(Cfg_1)''!=''''"><DCC_Define>PLAINDEF;$(DCC_Define)</DCC_Define></PropertyGroup>'
     + '<PropertyGroup Condition="''$(Base)''!='''' and ''$(DL_EUREKALOG)''==''1''">'
     + '<DCC_Define>DL_EUREKALOG;EUREKALOG;EUREKALOG_VER7;$(DCC_Define)</DCC_Define></PropertyGroup>';
 
