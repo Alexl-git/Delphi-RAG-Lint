@@ -5089,7 +5089,7 @@ begin
       if VName = '' then Continue;
       var VQName: string;
       VQName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + VName else VName;
-      var VIdx:= AState.Emit(skVarDecl, VName, VQName, AParentSymbolIdx, VChild, VTypeText, '', '', False, False, '',
+      var VIdx: Integer:= AState.Emit(skVarDecl, VName, VQName, AParentSymbolIdx, VChild, VTypeText, '', '', False, False, '',
         VDirs);
       if VFirstIdx < 0 then
       begin

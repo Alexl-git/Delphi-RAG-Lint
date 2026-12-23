@@ -104,7 +104,7 @@ begin
     for var C: TArray<string> in Dirs do
     begin
       var V: string:= ValueOf(D.Out, C[1]);
-      FRec.Add(C[0], V = C[2], C[1] + ' directives ''' + V + ''' expected ''' + C[2] + ''' sql out ' +
+      FRec.Add(C[0], SameStr(V, C[2]), C[1] + ' directives ''' + V + ''' expected ''' + C[2] + ''' sql out ' +
         Copy(D.Out, 1, COutHead));
     end;
     var Q: TC4Res:= Fx.Run(['sql', '--db', Db, '--query',
@@ -120,7 +120,8 @@ begin
     begin
       var S: string:= ValueOf(Q.Out, C[1]);
       var HasG: Boolean:= (',' + S + ',').Contains(',g,');
-      FRec.Add(C[0], (S <> '#') and (HasG = (C[2] = '1')), C[1] + ' effect_summary ''' + S + ''' sql out ' +
+      var WantG: Boolean:= SameStr(C[2], '1');
+      FRec.Add(C[0], (not SameStr(S, '#')) and (HasG = WantG), C[1] + ' effect_summary ''' + S + ''' sql out ' +
         Copy(Q.Out, 1, COutHead));
     end;
   finally
