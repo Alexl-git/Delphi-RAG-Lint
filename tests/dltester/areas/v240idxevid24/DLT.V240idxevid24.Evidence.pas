@@ -2,7 +2,7 @@ unit DLT.V240idxevid24.Evidence;
 
 /// <summary>fixed-array-counter-unchecked (2.4, ON by default): a step counter (E1) or a copy of a count
 /// (E2) indexing a FIXED-SIZE array with no capacity test on any path is reported at the access. The five
-/// real overruns of the 2.4 sample fire (uIdxEvidReal.pas); three more positive controls fire; nine
+/// real overruns of the 2.4 sample fire (uIdxEvidReal.pas); three more positive controls fire; eleven
 /// guarded / out-of-scope shapes stay silent (uIdxEvidControls.pas). From 2.4 index-possibly-out-of-range is
 /// OFF by default and, when enabled, does not report an access the evidence rule already reported.</summary>
 /// <remarks>RED on 2.3: the rule id does not exist (0 findings, rules --json has no row) and the sweep is ON.
@@ -37,7 +37,7 @@ type
     [TestCase('H2 step then write', 'HIT H2')]
     [TestCase('H3 for over another collection', 'HIT H3')]
     procedure ControlFires(const pMarker: string);
-    /// <summary>The controls unit yields only the three H findings: S1..S9 are silent.</summary>
+    /// <summary>The controls unit yields only the three H findings: S1..S11 are silent.</summary>
     [Test] procedure GuardedShapesSilent;
     /// <summary>A default lint (no --rule) runs the evidence rule and not the sweep.</summary>
     [Test] procedure DefaultRunsEvidenceNotSweep;
@@ -90,7 +90,7 @@ end;
 procedure TDLV240IdxEvidTest.GuardedShapesSilent;
 begin
   var LAll: TArray<TIdxFind>:= TIdxEvidKit.Lint(CTRL_UNIT, ['--rule', RULE_EVID]);
-  Assert.AreEqual(CTRL_HITS, TIdxEvidKit.CountRule(RULE_EVID, LAll), 'only H1..H3; S1..S9 silent');
+  Assert.AreEqual(CTRL_HITS, TIdxEvidKit.CountRule(RULE_EVID, LAll), 'only H1..H3; S1..S11 silent');
 end;
 
 procedure TDLV240IdxEvidTest.DefaultRunsEvidenceNotSweep;

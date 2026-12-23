@@ -35,6 +35,8 @@ type
     procedure GuardedCountCopy;
     procedure ParamIndex(pIndex: Integer);
     procedure AddCell(pValue: Integer);
+    function LocalCopy(pKey: Integer): Boolean;
+    function ClampedCopy(pAt: Integer): Integer;
   end;
 
 implementation
@@ -211,6 +213,36 @@ begin
     Inc(FCellCount);
     FCells[FCellCount]:= pValue;
   end;
+end;
+
+{ S10: a copy of a LOCAL that this routine never steps (a binary-search bound) is not a count copy, even
+  when another routine steps a local of the same name. }
+function TControls.LocalCopy(pKey: Integer): Boolean;
+var
+  A, B, I: Integer;
+begin
+  A:= 1;
+  B:= FCellCount;
+  while A + 1 < B do
+  begin
+    I:= (A + B) div 2;
+    if pKey < FCells[I] then
+      B:= I
+    else
+      A:= I;
+  end;
+  Result:= FCells[B] = pKey;
+end;
+
+{ S11: the count copy is a clamp of an index that was compared with the count. }
+function TControls.ClampedCopy(pAt: Integer): Integer;
+var
+  K: Integer;
+begin
+  K:= pAt + 1;
+  if K > FCellCount then
+    K:= FCellCount;
+  Result:= FCells[K];
 end;
 
 end.

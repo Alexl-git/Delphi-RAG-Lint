@@ -90,7 +90,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Check(const AFile: string; const ACfg: TLintConfig;
-      const AStore: ISymbolStore; AFileId: Int64; pEvidenceOn: Boolean = True): TArray<TLintFinding>; static;  // dl:ok boolean-flag-parameter -- the run's enabled-set fact the driver alone knows (sweep defers to the evidence rule)
+      const AStore: ISymbolStore; AFileId: Int64; pEvidenceOn: Boolean): TArray<TLintFinding>; static;
   end;
 
 implementation
@@ -482,6 +482,7 @@ type
     procedure EmitIndexFinding(const AProc: TTSNode; const ACtx: TIdxCtx; AReported: TDictionary<string, Boolean>);
     function IsStepOf(const W: TTSNode; const AName: string): Boolean;
     function SteppedInFile(const AName: string): Boolean;
+    function SteppedIn(const N: TTSNode; const AName: string): Boolean;
     function NamesVar(const N: TTSNode; const AName: string): Boolean;
     function IsTestOf(const N: TTSNode; const AName: string): Boolean;
     function TestedIn(const N: TTSNode; const AName: string; AFrom, ATo: Cardinal): Boolean;
@@ -2640,6 +2641,17 @@ begin
     and ((BareIdent(Rhs.ChildByField('lhs')) = AName) or (BareIdent(Rhs.ChildByField('rhs')) = AName));
 end;
 
+{ Does N's subtree step AName (IsStepOf)? }
+function TBnRun.SteppedIn(const N: TTSNode; const AName: string): Boolean;
+var
+  I: Integer;
+begin
+  if N.IsNull then Exit(False);
+  if IsStepOf(N, AName) then Exit(True);
+  for I:= 0 to N.ChildCount - 1 do
+    if SteppedIn(N.Child(I), AName) then Exit(True);
+  Result:= False;
+end;
 { Does this file step AName anywhere (a count)? Cached per name. }
 function TBnRun.SteppedInFile(const AName: string): Boolean;
 
@@ -2727,7 +2739,7 @@ function TBnRun.SubrangeWithin(const ATypeText: string; const AArr: TDeclInfo): 
 var
   M: TMatch;
   T: string;
-  Lo, Hi: Integer;
+  SubLo, SubHi: Integer;
 begin
   T:= LowerCase(Trim(ATypeText));
   if T = '' then Exit(False);
@@ -2740,15 +2752,15 @@ begin
     M:= TRegEx.Match(TEncoding.ANSI.GetString(FSrc), '\b' + T + '\s*=\s*(-?\w+)\s*\.\.\s*(-?\w+)\s*;', [roIgnoreCase]);
     if not M.Success then Exit(False);
   end;
-  Result:= BoundValue(M.Groups[1].Value, Lo) and BoundValue(M.Groups[2].Value, Hi)
-    and (Lo >= AArr.Lo) and (Hi <= AArr.Hi);
+  Result:= BoundValue(M.Groups[1].Value, SubLo) and BoundValue(M.Groups[2].Value, SubHi)
+    and (SubLo >= AArr.Lo) and (SubHi <= AArr.Hi);
 end;
 
 { Positive evidence that an unproven access of a FIXED-SIZE array can overrun: E1 a step counter (set
   to a constant before a loop that steps it and encloses the access), E2 a copy of a count (`i := V`, V
   stepped in this file). Either one only with no test of the index (or of V) on the path and no subrange
   type that fits the array. AStep: the step (E1) or the copy (E2); ASrc: V's text (E2). }
-function TBnRun.IndexEvidence(const ACtx: TIdxCtx; out AStep: TTSNode; out ASrc: string): TIdxEvidence;
+function TBnRun.IndexEvidence(const ACtx: TIdxCtx; out AStep: TTSNode; out ASrc: string): TIdxEvidence;  // dl:ok too-many-exit-points@a5b6, cyclomatic-complexity@2784 -- REVIEWED 2026-12-22 IDXEVID24: one guard clause per evidence condition (E1 / E2, design 2 rules 1-5); splitting hides the rule's order
 var
   P, L, W, Base, Rhs: TTSNode;
   V: Integer;
@@ -2796,7 +2808,20 @@ begin
       if (W.StartByte <> Base.StartByte) and (W.StartByte >= ACtx.Loop.StartByte) and (W.EndByte <= ACtx.Loop.EndByte) then Exit;
   Rhs:= Base.ChildByField('rhs');
   VName:= BareIdent(Rhs);
-  if (VName = '') or (VName = ACtx.Idx) or not SteppedInFile(VName) then Exit;
+  if (VName = '') or (VName = ACtx.Idx) then Exit;
+  { a local of this routine is a count only when this routine steps it; a field / global when the file does }
+  if FScopes[FScopes.Count - 1].ContainsKey(VName) then
+  begin
+    if not SteppedIn(FCurProc.ChildByField('body'), VName) then Exit;
+  end
+  else if not SteppedInFile(VName) then Exit;
+  { a clamp `if i > V then i := V` tests the index }
+  P:= Base.Parent;
+  while (not P.IsNull) and (P.NodeType <> 'defProc') and (P.NodeType <> 'lambda') do
+  begin
+    if TestedIn(P.ChildByField('condition'), ACtx.Idx, 0, 0) then Exit;
+    P:= P.Parent;
+  end;
   if Lookup(VName, VInfo) and (VInfo.IsParam or SubrangeWithin(VInfo.TypeText, ACtx.Info)) then Exit;
   if TestedOnPath(ACtx, ACtx.Idx, Base.EndByte, Default(TTSNode)) or TestedOnPath(ACtx, VName, Base.EndByte, Default(TTSNode)) then Exit;
   AStep:= Base;
@@ -5329,10 +5354,13 @@ var
     C, P, St: TTSNode;
     T, EA, EB: string;
     Hi2: Cardinal;
+    RxEq, RxAreEq: TRegEx;
   begin
     Result:= False;
     EA:= TRegEx.Escape(A);
     EB:= TRegEx.Escape(B);
+    RxEq:= TRegEx.Create('^assert\((length|high)\((' + EA + '\)=\1\(' + EB + '|' + EB + '\)=\1\(' + EA + ')\)\)');
+    RxAreEq:= TRegEx.Create('^assert\.areequal\((length|high)\((' + EA + '\),\1\(' + EB + '|' + EB + '\),\1\(' + EA + ')\)[,)]');
     C:= FAccess;
     P:= C.Parent;
     while (not P.IsNull) and (P.NodeType <> 'defProc') and (P.NodeType <> 'lambda') do
@@ -5347,8 +5375,8 @@ var
           if StartsText('assert', T) then
           begin
             Hi2:= AccessReach(FAccess, St.EndByte);
-            if (TRegEx.IsMatch(T, '^assert\((length|high)\((' + EA + '\)=\1\(' + EB + '|' + EB + '\)=\1\(' + EA + ')\)\)')
-              or TRegEx.IsMatch(T, '^assert\.areequal\((length|high)\((' + EA + '\),\1\(' + EB + '|' + EB + '\),\1\(' + EA + ')\)[,)]'))
+            if (RxEq.IsMatch(T)
+              or RxAreEq.IsMatch(T))
               and not (SizeChangedIn(A, St.EndByte, Hi2) or SizeChangedIn(B, St.EndByte, Hi2)) then
               Exit(True);
           end;
@@ -8477,7 +8505,7 @@ end;
 { ---- the checker entry point -------------------------------------------- }
 
 class function TBoundsNilChecker.Check(const AFile: string; const ACfg: TLintConfig;
-  const AStore: ISymbolStore; AFileId: Int64; pEvidenceOn: Boolean): TArray<TLintFinding>;  // dl:ok unused-parameter@255c -- AFileId: signature fixed by the shared checker shape
+  const AStore: ISymbolStore; AFileId: Int64; pEvidenceOn: Boolean): TArray<TLintFinding>;  // dl:ok unused-parameter@1e41 -- REVIEWED 2026-12-22 IDXEVID24: AFileId: signature fixed by the shared checker shape
 var
   PF : TParsedFile;
   Run: TBnRun;

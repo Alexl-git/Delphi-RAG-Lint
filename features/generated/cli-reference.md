@@ -1701,6 +1701,7 @@ Described in:
 * [Overflow tests, floating-point counters, NaN and random ranges](../../docs/wiki/v210-number-rules.md)
 * [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
 * [Lint rule schema-precision-loss and lint --repo](../../docs/wiki/schema-precision-loss.md)
+* [Fixed-array counter unchecked lint rule (fixed-array-counter-unchecked)](../../docs/wiki/fixed-array-counter-unchecked.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
