@@ -555,6 +555,21 @@ type
       /// <returns>'drag-lint: note: ...' naming the file, the migrate command and the
       /// DRAGLINT_LAYOUT=v1 way back; it says nothing was moved.</returns>
       class function MigrationNote(const pExeManifest: string): string; static;
+
+      /// <summary>True when the migrate note was already shown for this exe-side manifest on
+      /// this machine (a persisted marker, so a fresh shell does not repeat it every run).</summary>
+      /// <param name="pExeManifest">Full path of the exe-side drag-lint.json.</param>
+      /// <returns>True when %LOCALAPPDATA%\drag-lint\migrate-noted.txt lists the path
+      /// (case-insensitive). False when LOCALAPPDATA is unset or the marker is absent or
+      /// unreadable. Read-only.</returns>
+      class function MigrationNoteSeen(const pExeManifest: string): Boolean; static;
+
+      /// <summary>Records that the migrate note was shown for pExeManifest.</summary>
+      /// <param name="pExeManifest">Full path of the exe-side drag-lint.json.</param>
+      /// <remarks>Appends one line to %LOCALAPPDATA%\drag-lint\migrate-noted.txt; best effort
+      /// (an I/O failure is swallowed, the note then simply repeats). It never touches a
+      /// manifest, and `manifest migrate --apply` makes the note moot by removing the cause.</remarks>
+      class procedure MarkMigrationNoted(const pExeManifest: string); static;
   end;
 
   /// <summary>Load, parse, validate and save drag-lint index manifests.</summary>
@@ -1954,6 +1969,34 @@ begin
     'where it is), or set DRAGLINT_LAYOUT=v1 to keep the old layout. Nothing was moved.';
 end;
 
+class function TInstalledLayout.MigrationNoteSeen(const pExeManifest: string): Boolean;
+begin
+  Result:= False;
+  var Local:= GetEnvironmentVariable('LOCALAPPDATA');
+  if Local = '' then Exit;
+  var Marker:= TPath.Combine(Local, 'drag-lint\migrate-noted.txt');
+  if not TFile.Exists(Marker) then Exit;
+  try
+    for var Line in TFile.ReadAllLines(Marker) do
+      if SameText(Trim(Line), pExeManifest) then Exit(True);
+  except
+    on E: Exception do Result:= False; // an unreadable marker only means the note may repeat
+  end;
+end;
+
+class procedure TInstalledLayout.MarkMigrationNoted(const pExeManifest: string);
+begin
+  var Local:= GetEnvironmentVariable('LOCALAPPDATA');
+  if Local = '' then Exit;
+  try
+    var Marker:= TPath.Combine(Local, 'drag-lint\migrate-noted.txt');
+    TDirectory.CreateDirectory(TPath.GetDirectoryName(Marker));
+    TFile.AppendAllText(Marker, pExeManifest + sLineBreak);
+  except
+    on E: Exception do Exit; // best effort: a read-only profile just repeats the note
+  end;
+end;
+
 { ---------------------------------------------------------------------- }
 {  TManifestIO.Load                                                        }
 { ---------------------------------------------------------------------- }
@@ -2084,7 +2127,12 @@ begin
     if IsConsole and (Located.Origin = moExeDir) and (GetEnvironmentVariable(TInstalledLayout.MIGRATE_NOTED_ENV) = '') and
       TInstalledLayout.MigrationPending(AEngineDir) and FirstLoadWarning('migrate-note') then
     begin
-      Writeln(ErrOutput, TInstalledLayout.MigrationNote(GlobalPath));
+      { 2.4 MIGRATENOTE24: shown once per manifest per machine (persisted marker), not per shell. }
+      if not TInstalledLayout.MigrationNoteSeen(GlobalPath) then
+      begin
+        Writeln(ErrOutput, TInstalledLayout.MigrationNote(GlobalPath));
+        TInstalledLayout.MarkMigrationNoted(GlobalPath);
+      end;
       SetEnvironmentVariable(PChar(TInstalledLayout.MIGRATE_NOTED_ENV), '1');
     end;
   end
