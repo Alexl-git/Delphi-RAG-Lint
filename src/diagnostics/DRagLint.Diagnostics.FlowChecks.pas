@@ -3180,6 +3180,43 @@ begin
     Stmt := List;
   end;
 end;
+{ FPFIX24-3 P2 (used-before-assignment, MAY arm only): True when ATypeText declares an array and an element of
+  AName is stored (`AName[..] := ..`, whitespace ignored) EARLIER in ARoutine than the read AItem -- on any path,
+  nested routines excluded. A static array is a block of storage: once any element was written the array is
+  "being filled", and a later whole-array pass (`Canvas.Polygon(Ps)`) or element read is not an uninitialised
+  read of a local; the analysis cannot tell the elements apart, so it stays silent (BASICSF.pas:5663 shape:
+  Ps[0] under a case, Ps[1..3] stored, then Polygon(Ps)). An array never written before the read, or written
+  only AFTER it, still reports; so does the MUST arm (never assigned on any path), which this is not asked for.
+  Examples: `Ps[0] := 1; Use(Ps)` -> True; `Use(Ps); Ps[0] := 1` -> False; a non-array AName -> False. }
+function ReadFollowsElementWrite(const AItem, ARoutine: TTSNode; const AName, ATypeText: string;
+  const ASrc: TBytes): Boolean;
+var
+  Prefix: string;
+
+  function Scan(const N: TTSNode): Boolean;
+  var
+    I: Integer;
+    L: TTSNode;
+  begin
+    Result := False;
+    if N.IsNull or (N.StartByte >= AItem.StartByte) then Exit;
+    if (N.NodeType = 'defProc') and (N.StartByte <> ARoutine.StartByte) then Exit;
+    if N.NodeType = 'assignment' then
+    begin
+      L := N.ChildByField('lhs');
+      if (not L.IsNull)
+         and TRegEx.Replace(LowerCase(NodeStr(L, ASrc)), '\s+', '').StartsWith(Prefix) then Exit(True);
+    end;
+    for I := 0 to N.NamedChildCount - 1 do
+      if Scan(N.NamedChild(I)) then Exit(True);
+  end;
+
+begin
+  Result := False;
+  if not LowerCase(Trim(ATypeText)).StartsWith('array') then Exit;
+  Prefix := LowerCase(AName) + '[';
+  Result := Scan(ARoutine);
+end;
 { SHAPE 1b of used-before-assignment: `AStream.Read(pb[0], 2)`.
 
   A METHOD call cannot be resolved by name, so the parameter-mode oracle is
@@ -5562,6 +5599,7 @@ var
                     Shape 3 is MAY-arm only; shape 2 applies to both. }
                   if ReadIsCountBoundedElement(It.Node, V.Name, PF.Src) then Continue;
                   if ReadIsLoopFilledElement(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
+                  if CurMay[RIx] and ReadFollowsElementWrite(It.Node, Cfg.RoutineNode, V.Name, V.TypeText, PF.Src) then Continue;
                   if CurMay[RIx] and ReadIsAfterExhaustiveEnumCase(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
                   if ReadIsStreamFillArg(It.Node, V.Name, PF.Src) then Continue;
                   if AStore <> nil then
