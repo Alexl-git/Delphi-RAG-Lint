@@ -701,6 +701,7 @@ uses
   DLT.V230xres23j.HelperScope in 'areas\v230xres23j\DLT.V230xres23j.HelperScope.pas',
   DLT.Area.V230xres23k in 'areas\v230xres23k\DLT.Area.V230xres23k.pas',
   DLT.Area.V240x6num24 in 'areas\v240x6num24\DLT.Area.V240x6num24.pas',
+  DLT.Area.V250x6parenless25 in 'areas\v250x6parenless25\DLT.Area.V250x6parenless25.pas',
   DLT.V230xres23k.TypeShadow in 'areas\v230xres23k\DLT.V230xres23k.TypeShadow.pas',
   DLT.Area.V230xreshelp23 in 'areas\v230xreshelp23\DLT.Area.V230xreshelp23.pas',
   DLT.Area.V230fpfix23a in 'areas\v230fpfix23a\DLT.Area.V230fpfix23a.pas',

@@ -4053,6 +4053,12 @@ type
     /// (a zero-argument function); otherwise leaves AMatches untouched.</summary>
     /// <param name="ARef">The parenless receiver ref (its file decides own unit and uses scope).</param>
     /// <param name="AMatches">The candidate set FindParenlessCandidates returned; not empty.</param>
+    /// <remarks>2.5 X6PARENLESS25: the used units join in uses order (UsesOrderKeep with the own set innermost):
+    /// walked from the last unit back, a unit whose routines of the name all carry `overload` joins, and the first
+    /// one with a plain routine is hidden behind the own set and cuts off every earlier unit (dcc64 13.2). Where an
+    /// unresolved unit may end the walk, the function a compiling world (exactly one callable) names is kept; with
+    /// none, every joined function is kept (ambiguous). Without a usable uses order every used `overload` function
+    /// joins, as before. Tests: DLT.V220x6.ScopeTies (D*), DLT.V250x6parenless25.ParenlessOrder.</remarks>
     procedure AddCrossUnitParenlessOverloads(const ARef: TReference; AMatches: TList<TSymbol>);
     /// <summary>2.3 XRES23B X1: when every own-unit candidate in AMatches is marked `overload`, appends the used
     /// units' interface `overload` routines of the name from ACands that uses order lets the compiler see (Delphi
@@ -11162,21 +11168,59 @@ begin
 end;
 
 procedure TCallResolver.AddCrossUnitParenlessOverloads(const ARef: TReference; AMatches: TList<TSymbol>);
+
+  function IsOverload(const ASym: TSymbol): Boolean;
+  begin
+    Result:= ContainsText(' ' + SymbolById(ASym.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN);
+  end;
+
+  { the zero-argument `overload` functions among the first ACount routines the uses-order walk kept }
+  function CallableIn(AKept: TList<TSymbol>; ACount: Integer): TArray<TSymbol>;
+  begin
+    Result:= nil;
+    for var I: Integer:= 0 to ACount - 1 do
+      if IsParenlessCallable(AKept[I]) and IsOverload(AKept[I]) then Result:= Result + [AKept[I]];
+  end;
+
 begin
   for var S: TSymbol in AMatches do
-    if IsParenlessCallable(S) or not DeclInRefUnit(S.FileId, ARef.FileId)
-       or not ContainsText(' ' + SymbolById(S.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then Exit;
+    if IsParenlessCallable(S) or not DeclInRefUnit(S.FileId, ARef.FileId) or not IsOverload(S) then Exit;
   var Cands: TList<TSymbol>;
   if not FNameToRoutines.TryGetValue(LowerCase(AMatches[0].Name), Cands) then Exit;
-  var Added: TArray<TSymbol>:= nil;
-  for var S: TSymbol in Cands do
-    if not DeclInRefUnit(S.FileId, ARef.FileId) and SameText(S.Section, 'interface')
-       and CandInScope(ARef.FileId, S.FileId) and IsParenlessCallable(S)
-       and ContainsText(' ' + SymbolById(S.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then
-      Added:= Added + [S];
-  if Added = nil then Exit;
-  AMatches.Clear;
-  AMatches.AddRange(Added);
+  var Visible: TList<TSymbol>:= TList<TSymbol>.Create;
+  var Kept   : TList<TSymbol>:= TList<TSymbol>.Create;
+  try
+    { X6PARENLESS25: every visible used routine of the name, plain ones too -- a plain one cuts off the earlier units }
+    for var S: TSymbol in Cands do
+      if not DeclInRefUnit(S.FileId, ARef.FileId) and SameText(S.Section, 'interface')
+         and CandInScope(ARef.FileId, S.FileId) then
+        Visible.Add(S);
+    if Visible.Count = 0 then Exit;
+    var NoOrder: Boolean;
+    var Cuts   : TArray<Integer>;
+    if not UsesOrderKeep(Visible, ARef.FileId, ARef.StartLine, True, Kept, NoOrder, Cuts) then Exit;
+    if NoOrder then Kept.AddRange(Visible);
+    var Added: TArray<TSymbol>:= CallableIn(Kept, Kept.Count);
+    { An unresolved unit that may declare the name may end the walk at a Cuts[] position. Only a world with exactly
+      one callable function compiles; the kept routines of a cut are a prefix of the full walk's, so two such worlds
+      cannot name different functions: the first one found is the answer. }
+    if Length(Added) <> 1 then
+      for var Cut: Integer in Cuts do
+      begin
+        var InCut: TArray<TSymbol>:= CallableIn(Kept, Cut);
+        if Length(InCut) = 1 then
+        begin
+          Added:= InCut;
+          Break;
+        end;
+      end;
+    if Length(Added) = 0 then Exit;
+    AMatches.Clear;
+    AMatches.AddRange(Added);
+  finally
+    Kept.Free;
+    Visible.Free;
+  end;
 end;
 
 function TCallResolver.TypeOfFunctionResult(const ARef: TReference; const AName: string; out ARetText: string;
