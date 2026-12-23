@@ -104,4 +104,41 @@ begin
     AState.Open[0].SawStmt:= False;
 end;
 
+
+{ FPFIX24-1 P2: only a LOCAL dataset can leak a cursor from the routine that opens it. }
+type
+  TFormWithComps = class
+    qryMain: TFDQuery;
+    FSession: TSession;
+    procedure Reload;
+    procedure OpenSession;
+    function GetDS: TFDQuery;
+  end;
+
+procedure TFormWithComps.Reload;
+begin
+  qryMain.Open;
+end;
+
+procedure TFormWithComps.OpenSession;
+begin
+  FSession.Open;
+end;
+
+function TFormWithComps.GetDS: TFDQuery;
+begin
+  Result:= qryMain;
+  Result.Open;
+end;
+
+{ CONTROL: a locally created dataset opened with a Free outside any finally still fires. }
+procedure BadLocalCreated;
+var
+  Q: TFDQuery;
+begin
+  Q:= TFDQuery.Create(nil);
+  Q.Open;
+  Q.Free;
+end;
+
 end.
