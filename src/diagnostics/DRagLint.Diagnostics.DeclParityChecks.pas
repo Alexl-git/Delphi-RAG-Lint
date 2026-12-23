@@ -676,7 +676,9 @@ var
   I        : Integer;
   Lhs, Rhs : TTSNode;
 begin
-  if N.IsNull or (N.NodeType = 'defProc') then Exit;
+  { 2.5 FPFIX26-A: `inherited Visible` reads the ANCESTOR's property (a static call), never this
+    accessor -- ORM3 uCalc GetVisible. }
+  if N.IsNull or (N.NodeType = 'defProc') or (N.NodeType = 'inherited') then Exit;
   if N.NodeType = 'exprDot' then
   begin
     Lhs:= N.ChildByField('lhs');

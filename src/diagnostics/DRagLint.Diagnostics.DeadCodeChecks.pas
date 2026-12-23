@@ -483,6 +483,10 @@ var
     unqualified name matches an entry here has a signature it does not control,
     so its unused parameters are not removable and are not reported. }
   AddrTaken      : TDictionary<string, Boolean>;
+  { 2.5 FPFIX26-A, referenced-never-set: bare lower-cased names that appear as the operand of an `@X`
+    address-of anywhere in this file. A field whose address is taken can be written through the pointer
+    (ORM3 DrawingView `Img.Converter.Params := @FDraw`), so it is never reported as never-set. }
+  AtTaken        : TDictionary<string, Boolean>;
   { Pass-1d result: lower-cased name -> lower-cased declared type text, for every
     field, var and parameter declared in THIS file. A name declared twice with
     DIFFERENT types maps to '' (unknown). Pure AST, no symbol store; used only by
@@ -1260,6 +1264,7 @@ var
         if N.NamedChild(I).NodeType = 'identifier' then
         begin
           NoteAddrTaken(N.NamedChild(I));
+          AtTaken.AddOrSetValue(LowerCase(Trim(NodeStr(N.NamedChild(I)))), True);
           Break;
         end;
     end;
@@ -2024,20 +2029,79 @@ var
     end;
   end;
 
-  { loop-control-flag, 1.67 FP-F1 (re-measure flag-exits-outer-loop-and-read-after, 2 NOISE + 1 FP): True when
-    ABody assigns a bare True/False to AFlagLower OUTSIDE every nested loop (and nested anonymous routine). When
-    each such assignment sits in an inner loop, a Break there leaves only that inner loop, so it cannot replace the
-    flag of this one. }
-  function LcfSetOutsideNestedLoop(const ABody: TTSNode; const AFlagLower: string): Boolean;
+  { loop-control-flag: True when ABody assigns a bare True/False to AFlagLower in a way a Break could replace.
+    1.67 FP-F1 (re-measure flag-exits-outer-loop-and-read-after, 2 NOISE + 1 FP): an assignment inside a nested
+    loop (or nested anonymous routine) does not count -- a Break there leaves only the inner loop.
+    2.5 FPFIX26-A (retry loop, ORM3 InspFldrThreads / BASICSF / TakeJob): Inside a
+    try two assignments do NOT count: one that is a DIRECT statement of the protected part (the "the guarded call
+    succeeded this round" marker after the risky calls) and a False one in the handler -- together the retry
+    idiom, where the handler decides whether to go round again. An assignment nested in an if / case of the
+    protected part, or a True one in the handler, still counts (a search wrapped in a try: HistMemu). }
+  function LcfSetOutsideTry(const ABody: TTSNode; const AFlagLower: string): Boolean;  // dl:ok too-many-exit-points@8eda -- REVIEWED 2026-12-23 FPFIX26-A: a recursive tree walk; each Exit is a guard clause of one node kind
+
+    function HandlerSetsTrue(const N: TTSNode): Boolean;
+    var
+      K  : Integer;
+      Rhs: TTSNode;
+    begin
+      Result:= False;
+      if N.IsNull or MatchStr(N.NodeType, ['while', 'repeat', 'for', 'foreach', 'defProc', 'lambda']) then Exit;
+      if N.NodeType = 'assignment' then
+      begin
+        if not LcfBodyAssignsFlag(N, AFlagLower) then Exit;
+        Rhs:= N.ChildByField('rhs');
+        Exit(Rhs.IsNull or (Rhs.NodeType <> 'kFalse'));
+      end;
+      for K:= 0 to N.ChildCount - 1 do
+        if HandlerSetsTrue(N.Child(K)) then Exit(True);
+    end;
+
+    { A protected-part child: a direct assignment is the retry marker (does not count); anything else is
+      searched as usual. 'statements' wrappers are walked statement by statement. }
+    function ProtectedSets(const N: TTSNode): Boolean;
+    var
+      K: Integer;
+      S: TTSNode;
+    begin
+      Result:= False;
+      if N.IsNull then Exit;
+      if MatchStr(N.NodeType, ['statements', 'statementsTr']) then
+      begin
+        for K:= 0 to N.ChildCount - 1 do
+          if ProtectedSets(N.Child(K)) then Exit(True);
+        Exit;
+      end;
+      S:= N;
+      while (S.NodeType = 'statement') and (S.NamedChildCount = 1) do S:= S.NamedChild(0);
+      if S.NodeType <> 'assignment' then Result:= LcfSetOutsideTry(S, AFlagLower);
+    end;
+
   var
-    K: Integer;
+    K        : Integer;
+    C        : TTSNode;
+    InHandler: Boolean;
   begin
     Result:= False;
     if ABody.IsNull then Exit;
     if ABody.NodeType = 'assignment' then Exit(LcfBodyAssignsFlag(ABody, AFlagLower));
     if MatchStr(ABody.NodeType, ['while', 'repeat', 'for', 'foreach', 'defProc', 'lambda']) then Exit;
+    if ABody.NodeType = 'try' then
+    begin
+      InHandler:= False;
+      for K:= 0 to ABody.ChildCount - 1 do
+      begin
+        C:= ABody.Child(K);
+        if MatchStr(C.NodeType, ['kExcept', 'kFinally']) then InHandler:= True
+        else if InHandler then
+        begin
+          if HandlerSetsTrue(C) then Exit(True);
+        end
+        else if ProtectedSets(C) then Exit(True);
+      end;
+      Exit;
+    end;
     for K:= 0 to ABody.ChildCount - 1 do
-      if LcfSetOutsideNestedLoop(ABody.Child(K), AFlagLower) then Exit(True);
+      if LcfSetOutsideTry(ABody.Child(K), AFlagLower) then Exit(True);
   end;
   { loop-control-flag, 1.67 FP-F1 (MEASURE-ON search-flag-read-after-loop): True when AFlagLower is named again
     after the loop ALoop inside the routine that holds it -- the flag carries the loop's answer onward, so a
@@ -2362,6 +2426,12 @@ var
       if (Reader <> nil) and Reader.TypeLeafOf(Hop, HopLeaf) and Reader.TypeLeafOf(Nxt, RecvLeaf)
          and SameText(HopLeaf, RecvLeaf) then
         { same type: not counted }
+      { 2.5 FPFIX26-A: a VCL graphics sub-object property (Picture / Bitmap / Graphic / Canvas / Pen / Brush /
+        Font) is part of the drawing surface, not a delegate to hide -- `imgPDF.Picture.Bitmap.Canvas.Pen.Color`
+        (ORM3 ControlPlan2) has one Demeter hop, not five. Plain property hops only, never a call. }
+      else if (Hop.NodeType = 'exprDot')
+              and MatchText(Trim(NodeStr(Cur.ChildByField('rhs'))), ['Picture', 'Bitmap', 'Graphic', 'Canvas', 'Pen', 'Brush', 'Font']) then
+        { graphics navigation: not counted }
       else
         Inc(Result);
       Cur:= Nxt;
@@ -2517,9 +2587,51 @@ var
     end;
   end;
 
+  { create-inside-try, 2.5 FPFIX26-A: True when ALower (a bare lower-case name) is declared as a local var,
+    an inline var or a parameter of a routine (defProc / lambda) that encloses ANode. A bare target that
+    is none of these is a field or a global -- zero-initialised, never an undefined reference (ORM3
+    frmMathLineCompute, MyDimen) -- so the rule stays silent on it. }
+  function DeclaredInEnclosingRoutine(const ANode: TTSNode; const ALower: string): Boolean;
+
+    function Declares(const N: TTSNode): Boolean;
+    var
+      I    : Integer;
+      K    : string ;
+      TypeN: TTSNode;
+      C    : TTSNode;
+    begin
+      Result:= False;
+      if N.IsNull then Exit;
+      K:= N.NodeType;
+      if MatchStr(K, ['declVar', 'declArg', 'varDef', 'varAssignDef']) then
+      begin
+        TypeN:= N.ChildByField('type');
+        for I:= 0 to N.NamedChildCount - 1 do
+        begin
+          C:= N.NamedChild(I);
+          if (not TypeN.IsNull) and (C.StartByte >= TypeN.StartByte) then Break;
+          if (C.NodeType = 'identifier') and SameText(Trim(NodeStr(C)), ALower) then Exit(True);
+        end;
+      end;
+      for I:= 0 to N.NamedChildCount - 1 do
+        if Declares(N.NamedChild(I)) then Exit(True);
+    end;
+
+  var
+    Cur: TTSNode;
+  begin
+    Result:= False;
+    Cur:= ANode.Parent;
+    while not Cur.IsNull do
+    begin
+      if MatchStr(Cur.NodeType, ['defProc', 'lambda']) and Declares(Cur) then Exit(True);  // dl:ok side-effect-in-short-circuit@67f4 -- REVIEWED 2026-12-23 FPFIX26-A: Declares is a read-only tree walk; effect-analysis FP (FP-CANDIDATES.md); the nested-if form trips collapsible-if
+      Cur:= Cur.Parent;
+    end;
+  end;
+
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@2696, deep-nesting@ffbc, cyclomatic-complexity@ed72, cognitive-complexity@a5f2 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@7355, deep-nesting@ffbc, cyclomatic-complexity@ce48, cognitive-complexity@25d8 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands
   var
     I       : Integer;
     ThenNode: TTSNode;
@@ -2794,7 +2906,7 @@ var
               only inside nested loops, a flag the body resets at its top level (fixpoint), or one named again
               after the loop (it carries the answer) }
             if LcfBodyAssignsFlag(LcfBody, LcfName) and (LcfName <> 'result')
-               and LcfSetOutsideNestedLoop(LcfBody, LcfName)
+               and LcfSetOutsideTry(LcfBody, LcfName)  // dl:ok side-effect-in-short-circuit@e7fb -- REVIEWED 2026-12-23 FPFIX26-A: LcfSetOutsideTry is a pure tree query (no writes); effect-analysis FP, FP-CANDIDATES.md
                and (not LcfResetsAtTop(LcfBody, LcfName)) and (not LcfNamedAfter(N, LcfName)) then
             begin
               LcfFlagName:= LcfName;
@@ -2975,8 +3087,11 @@ var
             if not CtorLhs.IsNull then CtorLhsNorm:= LowerCase(NormaliseText(NodeStr(CtorLhs)));
             { 2.1 TAILS21A: `X:= nil` before the try makes Free / FreeAndNil safe;
               a finally that calls X.Destroy still faults on nil, so it stays flagged. }
+            { 2.5 FPFIX26-A: a BARE target that no enclosing routine declares is a field or a global
+              (zero-initialised); qualified targets keep the Fix 4 behaviour. }
             if (CtorLhsNorm <> '') and TryFinallyFreesVar(N, CtorLhsNorm)
-              and not (NilAssignedBeforeTry(N, CtorLhsNorm) and TryFinallyFreesVar(N, CtorLhsNorm, False)) then
+              and not (NilAssignedBeforeTry(N, CtorLhsNorm) and TryFinallyFreesVar(N, CtorLhsNorm, False))  // dl:ok side-effect-in-short-circuit@2ba1 -- REVIEWED 2026-12-23 FPFIX26-A: NilAssignedBeforeTry / TryFinallyFreesVar are pure tree queries (no writes); effect-analysis FP, FP-CANDIDATES.md
+              and ((CtorLhs.NodeType <> 'identifier') or DeclaredInEnclosingRoutine(N, CtorLhsNorm)) then  // dl:ok side-effect-in-short-circuit@c845 -- REVIEWED 2026-12-23 FPFIX26-A: DeclaredInEnclosingRoutine is a pure tree query (no writes); effect-analysis FP, FP-CANDIDATES.md
               EmitAt(Stmt, 'create-inside-try',
                 'Object is constructed as the first statement INSIDE its try..finally -- if the constructor raises, the finally frees an undefined reference. Construct it before the try.');
           end;
@@ -3980,7 +4095,7 @@ var
             ReadMaps[I].TryGetValue(FI.NameLower, ReadCnt);
             WriteCnt:= 0;
             WriteMaps[I].TryGetValue(FI.NameLower, WriteCnt);
-            if (ReadCnt > 0) and (WriteCnt = 0) then
+            if (ReadCnt > 0) and (WriteCnt = 0) and not AtTaken.ContainsKey(FI.NameLower) then
               EmitAt(FI.DeclNode, 'referenced-never-set',
                 Format('Field "%s" is read but never written -- it always holds its zero value',
                   [Trim(NodeStr(FI.DeclNode))]));
@@ -4018,6 +4133,7 @@ begin
   ContractMethods:= TDictionary<string, Boolean>.Create;
   LocalFunctions := TDictionary<string, Boolean>.Create;
   AddrTaken      := TDictionary<string, Boolean>.Create;
+  AtTaken        := TDictionary<string, Boolean>.Create;
   DeclTypes      := TDictionary<string, string >.Create;
   ZeroConsts     := TDictionary<string, Boolean>.Create;
   SameClassVars  := nil;
@@ -4138,6 +4254,7 @@ begin
     ContractMethods.Free;
     LocalFunctions.Free;
     AddrTaken.Free;
+    AtTaken.Free;
     DeclTypes.Free;
     ZeroConsts.Free;
     Reader.Free;

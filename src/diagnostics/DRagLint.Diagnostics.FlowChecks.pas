@@ -5245,7 +5245,7 @@ var
       end;
   end;
 
-  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@0f8e, deep-nesting@dbd0, cyclomatic-complexity@ac5f, cognitive-complexity@5edf -- REVIEWED 2026-11-21 SLZ-S04: measured 626 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands; REVIEWED 2026-12-20 v171 OBRPATH: dead-store path rule, its walk lives in DeadStoreFate; deferral stands
+  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@225e, deep-nesting@dbd0, cyclomatic-complexity@021c, cognitive-complexity@f74c -- REVIEWED 2026-11-21 SLZ-S04: measured 626 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands; REVIEWED 2026-12-20 v171 OBRPATH: dead-store path rule, its walk lives in DeadStoreFate; deferral stands
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
     AIn, AOut: TArray<TDefAsgnVal>; ExitVal: TDefAsgnVal;
@@ -5796,7 +5796,11 @@ var
         for I := 0 to Vars.Count - 1 do
         begin
           V := Vars.Get(I);
-          if (V.Kind = vkParamOut) and (not ExitVal.Must[I]) and (not TryFn) then
+          { 2.5 FPFIX26-A: a MANAGED out parameter (string, interface, dynamic array, variant) is cleared by
+            the caller before the call, so an unset one holds '' / nil, never garbage -- the same exemption
+            function-result-not-set makes for a managed Result. }
+          if (V.Kind = vkParamOut) and (not ExitVal.Must[I]) and (not TryFn)
+             and not IsManagedType(V.TypeText, AStore, AFileId) then
           begin
             if ExitVal.May[I] then
               Emit('out-param-not-set', 'info',
@@ -6025,6 +6029,32 @@ var
                     recent whole-var def. A whole-var store to a local that has been
                     read since its last def AND whose new value is live afterwards
                     starts a second used lifetime -> split-variable. }
+                  { 2.5 FPFIX26-A: OneCallShape[v] = EVERY whole-var store to v in the routine is a call to the SAME
+                    callee (R := RunCompare(Req); Check(R); R := RunCompare(Req2), Sw := TStopwatch.StartNew per
+                    timed phase). Such a local has one role -- "the result of the latest step" -- so two variables
+                    would add a name and no meaning (PLAN-240-FP section 10, split-variable 5/20). Fail-closed: any
+                    store whose rhs is not a call, or names another callee, keeps the rule on for that local. }
+                  var ShapeOf: TArray<string>; SetLength(ShapeOf, Vars.Count);
+                  var OneCallShape: TArray<Boolean>; SetLength(OneCallShape, Vars.Count);
+                  for J := 0 to Vars.Count - 1 do begin ShapeOf[J] := '';
+                  OneCallShape[J] := True; end;
+                  for I := 0 to Flat.Count - 1 do
+                  begin
+                    It := Flat[I];
+                    Tgt := if It.Opaque or (It.Node.NodeType <> 'assignment') then -1
+                           else AssignmentTargetIndex(It.Node, PF.Src, Vars);
+                    if Tgt < 0 then Continue;
+                    var ShapeRhs: TTSNode := It.Node.ChildByField('rhs');
+                    var Shape: string := '';
+                    if (not ShapeRhs.IsNull) and (ShapeRhs.NodeType = 'exprCall') then
+                      Shape := NodeStr(ShapeRhs.ChildByField('entity'), PF.Src)
+                    else if (not ShapeRhs.IsNull) and (ShapeRhs.NodeType = 'exprDot') then
+                      Shape := NodeStr(ShapeRhs, PF.Src);
+                    Shape := LowerCase(StringReplace(Trim(Shape), ' ', '', [rfReplaceAll]));
+                    if Shape = '' then OneCallShape[Tgt] := False
+                    else if ShapeOf[Tgt] = '' then ShapeOf[Tgt] := Shape
+                    else if ShapeOf[Tgt] <> Shape then OneCallShape[Tgt] := False;
+                  end;
                   var ReadSinceDef: TArray<Boolean>; SetLength(ReadSinceDef, Vars.Count);
                   for J := 0 to Vars.Count - 1 do ReadSinceDef[J] := False;
                   for I := 0 to Flat.Count - 1 do
@@ -6047,7 +6077,7 @@ var
                         { this store overwrites Tgt; if a prior used lifetime exists
                           and the new value will be read, the local serves two roles }
                         { an rhs that reads Tgt (S := S.Replace(..)) continues the SAME lifetime }
-                        if ReadSinceDef[Tgt] and LiveAfter[I][Tgt] and (Reads.IndexOf(Tgt) < 0) then
+                        if ReadSinceDef[Tgt] and LiveAfter[I][Tgt] and (Reads.IndexOf(Tgt) < 0) and not OneCallShape[Tgt] then
                         begin
                           ROW := Integer(It.Node.StartPoint.Row) + 1;
                           COL := Integer(It.Node.StartPoint.Column) + 1;
@@ -6099,7 +6129,18 @@ var
                 for J := 0 to Cfg.Blocks[B].Items.Count - 1 do
                 begin
                   It := Cfg.Blocks[B].Items[J];
-                  if It.Opaque then Continue;
+                  { FPFIX26-A: an opaque item (a `with` body) is never read for a stale counter, so a whole-var
+                    assignment there must still end the path: `with Q do begin i := 0; while .. inc(i) end;
+                    N := i` (AttrInsp, VARINSP) re-binds the counter. }
+                  if It.Opaque then
+                  begin
+                    if (It.Node.NodeType = 'assignment') and (AssignmentTargetIndex(It.Node, PF.Src, Vars) = Idx) then  // dl:ok side-effect-in-short-circuit@3a65 -- REVIEWED 2026-12-23 FPFIX26-A: AssignmentTargetIndex only reads the node and the var table; effect-analysis FP (FP-CANDIDATES.md); the nested-if form trips collapsible-if
+                      begin
+                        StopPath := True;
+                        Break;
+                      end;
+                    Continue;
+                  end;
                   Reads.Clear;
                   CallDefs.Clear;
                   if It.Node.NodeType = 'assignment' then
@@ -6225,6 +6266,11 @@ var
                  back to the type the constructor names. (Latent until inline
                  vars started registering as assignment targets at all -- see
                  AssignmentTargetIndex's varAssignDef fix.) }
+               { 2.5 FPFIX26-A: that fallback holds only when the constructor IS the inline declaration.
+                 `var T := pCtx.Transport; if T = nil then T := TAiHttpTransport.Create` (Describe.pas)
+                 takes its type from the first initialiser (here an interface), which this table does
+                 not know -- type unknown, so no finding. }
+               and ((Trim(Vars.Get(I).TypeText) <> '') or (CreateRow[I] = Vars.Get(I).DeclLine))
                and not TypeIsRefCountedOrValue(
                      if Trim(Vars.Get(I).TypeText) <> '' then Vars.Get(I).TypeText else CreateType[I],
                      AStore, ALibStore)
