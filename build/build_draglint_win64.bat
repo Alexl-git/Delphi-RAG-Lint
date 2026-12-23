@@ -123,6 +123,20 @@ for %%D in (%STAGEDIRS%) do (
 )
 REM -NoStage: everything above landed beside the linked exe only; stop before the engine/switch/uri-handler stage.
 if defined NOSTAGE (
+  REM SWITCHSTAGE24: DLTester t4fs4 looks for drag-lint-switch.exe beside the engine (like the other companions), so a lane build builds it and copies it next to the linked exe.
+  pushd "%ROOT%\src\tools\lsp-switch"
+  msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal drag-lint-switch.dproj
+  if errorlevel 1 (
+    popd
+    echo ERROR: drag-lint-switch.dproj build failed
+    exit /b 1
+  )
+  popd
+  copy /Y "%ROOT%\src\tools\lsp-switch\Win64\Debug\drag-lint-switch.exe" "%ROOT%\src\cli\Win64\Debug\drag-lint-switch.exe" >NUL
+  if errorlevel 1 (
+    echo ERROR: failed to stage drag-lint-switch.exe beside the linked exe
+    exit /b 1
+  )
   echo OK: -NoStage: built src\cli\Win64\Debug\drag-lint.exe, third_party\dll-win64 untouched
   exit /b 0
 )

@@ -90,7 +90,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4fs4-swvscode');
   try
-    TS4Switch.Exe;  // fail loudly when the artifact is not staged
+    if TS4Switch.Missing <> '' then Exit;  // reported once by RequireStaged in the checks
     var Work: string:= Fx.Work;
     var Ws: string:= Fx.P('ws');
     var Vsc: string:= TPath.Combine(Ws, '.vscode');
@@ -234,6 +234,7 @@ end;
 
 procedure TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck(const pId: string);
 begin
+  TS4Switch.RequireStaged;
   FRec.AssertCheck(pId);
 end;
 
