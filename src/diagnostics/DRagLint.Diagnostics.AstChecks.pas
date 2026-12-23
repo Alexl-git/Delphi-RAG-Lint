@@ -9961,7 +9961,7 @@ var
       how the grammar wraps a bare call. }
     T:= Trim(NodeStr(AHandler));
     if T.EndsWith(';') then T:= Trim(Copy(T, 1, Length(T) - 1));
-    Result:= TRegEx.IsMatch(T, '^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*)*\.(Close|Free|Release|Disconnect|Terminate|DisposeOf|Unlock)(\(\s*\))?$',
+    Result:= TRegEx.IsMatch(T, '^(([A-Za-z_][\w]*(\.[A-Za-z_][\w]*)*\.(Close|Free|Release|Disconnect|Terminate|DisposeOf|Unlock))|((([A-Za-z_][\w]*)(\.[A-Za-z_][\w]*)*\.)?(Cancel|CancelUpdates|Rollback|RollbackRetaining|ReleaseHandle)))(\(\s*\))?$',
       [roIgnoreCase]);
   end;
 

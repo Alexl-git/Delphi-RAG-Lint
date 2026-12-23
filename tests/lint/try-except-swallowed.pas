@@ -399,4 +399,44 @@ begin
   end;
 end;
 
+// FPFIX24-1 P1 (controller ruling): a rollback / release call alone in the handler is cleanup, not a swallow.
+procedure CancelAfterPost;
+begin
+  try
+    Table2.Post;
+  except
+    Cancel;
+  end;
+end;
+
+procedure ReleaseHandleInHandler;
+begin
+  try
+    Writeln('x');
+  except
+    FHintWindow.ReleaseHandle;
+  end;
+end;
+
+// FPFIX24-1 P1 CONTROL: Cancel followed by real swallowing statements -- still a swallow.
+procedure CancelMixedHandler;
+begin
+  try
+    Table2.Post;
+  except
+    Cancel;
+    FFlag := 1;
+    FOther := 2;
+  end;
+end;
+
+// FPFIX24-1 P1 CONTROL: a plain empty handler -- still a swallow.
+procedure EmptyHandlerControl;
+begin
+  try
+    Writeln('x');
+  except
+  end;
+end;
+
 end.

@@ -70,3 +70,8 @@ try-except-swallowed 329
 !try-except-swallowed 377
 try-except-swallowed 387
 try-except-swallowed 397
+# FPFIX24-1 controller ruling: Cancel / ReleaseHandle alone are cleanup (407, 416); mixed handler (426) and empty (438) still swallow.
+!try-except-swallowed 407
+!try-except-swallowed 416
+try-except-swallowed 426
+try-except-swallowed 438
