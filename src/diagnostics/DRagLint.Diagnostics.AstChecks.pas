@@ -1414,12 +1414,44 @@ begin
   end;
 end;
 
+{ The words that are parts of a dotted UNIT name: the segments of the `unit` / `program` / `library` / `package` name and of
+  every name in a `uses` / `contains` / `requires` clause. `DRagLint` in `unit DRagLint.CLI.Common;` is a namespace, not an
+  identifier, and no symbol is named by it alone, so the identifier scan below must not look it up. ASource is the text with
+  comments and strings already masked. A plain identifier never joins this set: only dotted-name positions feed it. }
+function UnitNameWords(const ASource: string): TDictionary<string, Boolean>;
+const
+  HEADER_PATTERN = '\b(?:unit|program|library|package)\s+([A-Za-z_][A-Za-z0-9_.]*)';
+  CLAUSE_PATTERN = '\b(?:uses|contains|requires)\b([^;]*);';
+  NAME_PATTERN = '[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+';
+begin
+  Result:= TDictionary<string, Boolean>.Create;
+  for var LHeader: TMatch in TRegEx.Matches(ASource, HEADER_PATTERN, [roIgnoreCase]) do
+  begin
+    for var LWord: string in LHeader.Groups[1].Value.Split(['.']) do
+    begin
+      Result.AddOrSetValue(LWord, True);
+    end;
+  end;
+  var LNames: TRegEx:= TRegEx.Create(NAME_PATTERN);
+  for var LClause: TMatch in TRegEx.Matches(ASource, CLAUSE_PATTERN, [roIgnoreCase]) do
+  begin
+    for var LName: TMatch in LNames.Matches(LClause.Groups[1].Value) do
+    begin
+      for var LWord: string in LName.Value.Split(['.']) do
+      begin
+        Result.AddOrSetValue(LWord, True);
+      end;
+    end;
+  end;
+end;
+
 class function TAstChecker.CheckUndeclared(const AStore: ISymbolStore; const AFile: string): TArray<TLintFinding>;
 var
   Source   : string                      ;
   Findings : TList<TLintFinding>         ;
   Seen     : TDictionary<string, Boolean>;
   Allowlist: TDictionary<string, Boolean>;
+  UnitWords: TDictionary<string, Boolean>;
   Matches  : TMatchCollection            ;
   M        : TMatch                      ;
   Name     : string                      ;
@@ -1443,6 +1475,7 @@ begin
   Findings:= TList<TLintFinding>.Create;
   Seen:= TDictionary<string, Boolean>.Create;
   Allowlist:= LoadBuiltinAllowlist;
+  UnitWords:= UnitNameWords(Source);  { 2.4 CLIBUGS24-C: a dotted unit-name segment is a namespace, not an identifier }
   try
     Matches:= TRegEx.Matches(Source, '\b([A-Z][A-Za-z0-9_]{2,})\b');
     for M in Matches do
@@ -1453,6 +1486,7 @@ begin
 
       if IsKeyword(Name) then Continue;
       if Allowlist.ContainsKey(Name) then Continue;
+      if UnitWords.ContainsKey(Name) then Continue;
 
       Syms:= AStore.FindSymbolsByExactName(Name);
       if Length(Syms) > 0 then Continue;
@@ -1483,6 +1517,7 @@ begin
     end; // for
     Result:= Findings.ToArray;
   finally
+    UnitWords.Free;
     Allowlist.Free;
     Seen.Free;
     Findings.Free;
