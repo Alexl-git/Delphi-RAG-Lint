@@ -4763,6 +4763,20 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure SetForceReparse(AValue: Boolean);
+    /// <summary>2.4 IDXFLAGS24: makes an explicit --deep / --shallow run re-parse a file whose stored parse
+    /// has the other depth, although its bytes and the indexer fingerprint did not change.</summary>
+    /// <param name="AOn">True for a run that named its depth (--deep or --shallow); False (the default)
+    /// keeps the plain up-to-date skip, so a run that did not name a depth costs nothing extra.</param>
+    /// <param name="ADeep">The run's depth: True = deep (usage refs), False = shallow.</param>
+    /// <remarks>The depth of a stored parse is read from its refs, as the purity stage reads it: a
+    /// .pas/.dpr/.dpk file with a read or member-access ref was parsed deep, one without was parsed
+    /// shallow. Nothing is stamped, so no existing database changes fingerprint. Other file types are
+    /// never re-parsed for depth. Once, before the walk.</remarks>
+    procedure SetDepthCheck(AOn, ADeep: Boolean);
+    /// <summary>2.4 IDXFLAGS24: the files of this run whose stored parse had the other depth (each one is
+    /// re-parsed, whatever else changed).</summary>
+    /// <returns>0 or more; always 0 without SetDepthCheck(True, ..).</returns>
+    function DepthReparsed: Integer;
     /// <summary>1.71 PARWALK: extract files on worker threads; admission and every store write stay on
     /// the caller's thread, in walk order, so the rows are those of a one-thread run.</summary>
     /// <param name="AWorkers">Requested threads, capped to the logical processors - 2; 1 or less = none.</param>

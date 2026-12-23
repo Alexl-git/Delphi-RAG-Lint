@@ -33,6 +33,8 @@ begin
   Writeln('                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...');
   Writeln('                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]');
   Writeln('                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;');
+  Writeln('                               a folder walk keeps the rows already indexed under an --exclude-under root (pruned, not evicted);');
+  Writeln('                               an explicit --deep / --shallow re-parses a unit stored at the other depth (''Depth: re-parsed N file(s)'').');
   Writeln('                               under --project, neither drops a compile-closure unit; --exclude and the manifest exclude drop .md/.sql/.ini/.json/.pdf beside the project.');
   Writeln('                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section''s db) as its --db.');
   Writeln('                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the');
@@ -1121,6 +1123,8 @@ begin
     Writeln('                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...');
     Writeln('                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]');
     Writeln('                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;');
+    Writeln('                               a folder walk keeps the rows already indexed under an --exclude-under root (pruned, not evicted);');
+    Writeln('                               an explicit --deep / --shallow re-parses a unit stored at the other depth (''Depth: re-parsed N file(s)'').');
     Writeln('                               under --project, neither drops a compile-closure unit; --exclude and the manifest exclude drop .md/.sql/.ini/.json/.pdf beside the project.');
     Writeln('                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section''s db) as its --db.');
     Writeln('                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the');
