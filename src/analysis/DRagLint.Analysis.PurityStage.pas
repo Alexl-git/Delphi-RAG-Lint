@@ -1446,7 +1446,9 @@ end;
 { PURITYG24B: True when the file-system half of a routine's touches is read-only -- every TFile / TDirectory /
   TPath member its body names is a query (Exists, Get*, Read*, OpenRead, OpenText, IsEmpty, and the TPath name
   builders), it names no TStreamWriter, and it makes no bare Rewrite / Append / Write / Writeln / BlockWrite /
-  Truncate / Erase / Rename / Flush call. AssignFile / Reset / CloseFile / Read / Readln read. Comments and string
+  Truncate / Erase / Rename / Flush call, and no SysUtils / Windows file-system writer, qualified or bare (DeleteFile,
+  RenameFile, CreateDir, ForceDirectories, RemoveDir, FileCreate, FileWrite, FileSet*, CopyFile, MoveFile,
+  CreateDirectory, RemoveDirectory, MkDir, RmDir, ChDir, SetCurrentDir -- INTRES24). AssignFile / Reset / CloseFile / Read / Readln read. Comments and string
   literals are skipped. Any other member (WriteAllText, Create, Delete, Copy, Move, Open, Set*, AppendAllText,
   CreateDirectory, TPath.GetTempFileName, which creates the file) answers False: the routine writes the file system. }
 function FileMemberIsQuery(const AOwner, AMember: string): Boolean;
@@ -1464,7 +1466,10 @@ end;
 function FileTouchIsReadOnly(const ALines: TArray<string>; AImplStart, AImplEnd: Integer): Boolean;
 const
   CFileMember = '\b(TFile|TDirectory|TPath)\s*\.\s*([A-Za-z_]\w*)';
-  CWriter     = '\bTStreamWriter\b|(?<![\w.])(Rewrite|Append|Write|Writeln|BlockWrite|Truncate|Erase|Rename|Flush)\s*\(';
+  CWriter     = '\bTStreamWriter\b|(?<![\w.])(Rewrite|Append|Write|Writeln|BlockWrite|Truncate|Erase|Rename|Flush)\s*\(' +
+    '|\b(DeleteFile[AW]?|RenameFile|CreateDir|ForceDirectories|RemoveDir|FileCreate|FileWrite|FileTruncate|FileSetDate|' +
+    'FileSetAttr|FileSetReadOnly|CopyFile(Ex)?[AW]?|MoveFile(Ex)?[AW]?|CreateDirectory[AW]?|RemoveDirectory[AW]?|' +
+    'MkDir|RmDir|ChDir|SetCurrentDir)\s*\(';
 var
   InBrace: Boolean;
   InParen: Boolean;

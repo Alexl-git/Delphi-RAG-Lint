@@ -5,7 +5,7 @@ unit DLT.V240purityg24b.FileRead;
 /// AssignFile + Reset + Readln) or reads SQL gets `?` (not proven free) with a `reads ...` witness, never `g`, so
 /// side-effect-in-short-circuit is silent on `Ok and HasCfg(P)`. Positive controls stay `g` and fire: a routine
 /// that writes a file (TFile.WriteAllText), deletes one (TFile.Delete), opens a TStreamWriter, or Rewrites a text
-/// file; and a routine that reads a file AND writes a global.</summary>
+/// file; a routine that calls a SysUtils writer (System.SysUtils.DeleteFile, ForceDirectories, INTRES24); and a routine that reads a file AND writes a global.</summary>
 /// <remarks>Spawned engine; index --deep, then lint-all --library-db none with the rule enabled. The unbound call
 /// RunSql(..) carries the SQL text. Line numbers are found in the fixture text, so a moved line cannot hide a
 /// finding. Category v240purityg24b.</remarks>
@@ -43,7 +43,7 @@ uses
 
 const
   CT_SRC =
-    'unit IoFx;'#10#10'interface'#10#10'uses'#10'  System.IOUtils, System.Classes;'#10#10 +
+    'unit IoFx;'#10#10'interface'#10#10'uses'#10'  System.SysUtils, System.IOUtils, System.Classes;'#10#10 +
     'var'#10'  GHits: Integer;'#10#10 +
     'function HasCfg(const P: string): Boolean;'#10 +
     'function LoadText(const P: string): Boolean;'#10 +
@@ -54,6 +54,8 @@ const
     'function StreamLog(const P: string): Boolean;'#10 +
     'function RewriteLog(const P: string): Boolean;'#10 +
     'function ReadAndBump(const P: string): Boolean;'#10 +
+    'function PurgeOld(const P: string): Boolean;'#10 +
+    'function MakeDir(const P: string): Boolean;'#10 +
     'procedure Run(Ok: Boolean; const P: string);'#10#10 +
     'implementation'#10#10 +
     'function HasCfg(const P: string): Boolean;'#10'begin'#10 +
@@ -75,6 +77,10 @@ const
     '  AssignFile(F, P);'#10'  Rewrite(F);'#10'  CloseFile(F);'#10'  Result:= True;'#10'end;'#10#10 +
     'function ReadAndBump(const P: string): Boolean;'#10'begin'#10 +
     '  Result:= TFile.Exists(P);'#10'  GHits:= GHits + 1;'#10'end;'#10#10 +
+    'function PurgeOld(const P: string): Boolean;'#10'begin'#10 +
+    '  Result:= TFile.Exists(P) and System.SysUtils.DeleteFile(P);'#10'end;'#10#10 +
+    'function MakeDir(const P: string): Boolean;'#10'begin'#10 +
+    '  Result:= TDirectory.Exists(P) or ForceDirectories(P);'#10'end;'#10#10 +
     'procedure Run(Ok: Boolean; const P: string);'#10'var'#10'  X: Integer;'#10'begin'#10'  X:= 0;'#10 +
     '  if Ok and HasCfg(P) then X:= 1;'#10 +
     '  if Ok and LoadText(P) then X:= 2;'#10 +
@@ -158,7 +164,10 @@ begin
       ['sum_file_write_global', 'SaveCfg', '1'],
       ['sum_file_delete_global', 'ClearLog', '1'],
       ['sum_rewrite_global', 'RewriteLog', '1'],
-      ['sum_read_and_bump_global', 'ReadAndBump', '1']];
+      ['sum_read_and_bump_global', 'ReadAndBump', '1'],
+      { INTRES24: a SysUtils file-system writer (qualified or bare) beside a TFile / TDirectory query stays g }
+      ['sum_sysutils_deletefile_global', 'PurgeOld', '1'],
+      ['sum_sysutils_forcedirectories_global', 'MakeDir', '1']];
     for var C: TArray<string> in Sums do
     begin
       var S: string:= SummaryOf(Q.Out, C[1]);
@@ -205,7 +214,8 @@ end;
 initialization
   TC4Registry.Add('V240purityg24bCheck', ['index', 'sum_file_query_not_global', 'sum_file_readall_not_global',
     'sum_text_reset_not_global', 'sum_sql_read_not_global', 'sum_file_write_global', 'sum_file_delete_global',
-    'sum_rewrite_global', 'sum_read_and_bump_global', 'sesc_file_query_silent', 'sesc_file_readall_silent',
+    'sum_rewrite_global', 'sum_read_and_bump_global', 'sum_sysutils_deletefile_global',
+    'sum_sysutils_forcedirectories_global', 'sesc_file_query_silent', 'sesc_file_readall_silent',
     'sesc_text_reset_silent', 'sesc_sql_read_silent', 'sesc_file_write_fires', 'sesc_file_delete_fires',
     'sesc_stream_writer_fires', 'sesc_rewrite_fires', 'sesc_read_and_bump_fires']);
   TDUnitX.RegisterTestFixture(TDLTV240purityg24bFileReadTest);
