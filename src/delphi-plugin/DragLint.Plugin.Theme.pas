@@ -206,30 +206,28 @@ var
 begin
   AName:= '';
   ASize:= 0;
-  try
-    if Supports(BorlandIDEServices, IOTAServices, Svc) then
-    begin
-      Reg:= TRegistry.Create(KEY_READ);
-      try
-        Reg.RootKey:= HKEY_CURRENT_USER;
-        if Reg.OpenKeyReadOnly(Svc.GetBaseRegistryKey + '\Theme') then
-        begin
-          if Reg.ValueExists('FontName') then AName:= Reg.ReadString('FontName');
-          if Reg.ValueExists('FontSize') then
-            ASize:= if Reg.GetDataType('FontSize') = rdInteger then Reg.ReadInteger('FontSize')
-              else StrToIntDef(Reg.ReadString('FontSize'), 0);
+  if Supports(BorlandIDEServices, IOTAServices, Svc) then
+  begin
+    Reg:= TRegistry.Create(KEY_READ);
+    try
+      Reg.RootKey:= HKEY_CURRENT_USER;
+      if Reg.OpenKeyReadOnly(Svc.GetBaseRegistryKey + '\Theme') then
+      begin
+        { the data type is checked first: a Read of the wrong type raises ERegistryException }
+        if Reg.GetDataType('FontName') = rdString then AName:= Reg.ReadString('FontName');
+        case Reg.GetDataType('FontSize') of
+          rdInteger: ASize:= Reg.ReadInteger('FontSize');
+          rdString : ASize:= StrToIntDef(Reg.ReadString('FontSize'), 0);
         end;
-      finally
-        Reg.Free;
       end;
+    finally
+      Reg.Free;
     end;
-    if Assigned(Application.MainForm) and ((AName = '') or (ASize <= 0)) then
-    begin
-      if AName = '' then AName:= Application.MainForm.Font.Name;
-      if ASize <= 0 then ASize:= Application.MainForm.Font.Size;
-    end;
-  except
-    on Exception do AName:= ''; { registry or service surprise: no IDE font, the caller keeps its own }
+  end;
+  if Assigned(Application.MainForm) and ((AName = '') or (ASize <= 0)) then
+  begin
+    if AName = '' then AName:= Application.MainForm.Font.Name;
+    if ASize <= 0 then ASize:= Application.MainForm.Font.Size;
   end;
   Result:= (AName <> '') and (ASize > 0);
 end;

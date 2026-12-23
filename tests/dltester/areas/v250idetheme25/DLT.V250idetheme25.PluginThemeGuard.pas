@@ -92,7 +92,7 @@ end.
 
 // The code of a line: string literals blanked, brace comments (which may span lines: pInBrace carries the state)
 // and the line comment removed; '' when nothing is left.
-function CodeOf(const pLine: string; var pInBrace: Boolean): string;
+function CodeOf(const pLine: string; var pInBrace: Boolean): string;  // dl:ok boolean-flag-parameter -- REVIEWED 2026-12-23 IDETHEME25: pInBrace is the scanner state carried from line to line, not a mode switch
 var
   Sb: TStringBuilder;
   I: Integer;
@@ -106,29 +106,28 @@ begin
     begin
       var C: Char:= pLine[I];
       if pInBrace then
-      begin
-        if C = '}' then pInBrace:= False;
-      end
+        pInBrace:= C <> '}'
       else if InStr then
       begin
-        if C = '''' then
-        begin
-          InStr:= False;
-          Sb.Append('''');
+        InStr:= C <> '''';
+        if not InStr then Sb.Append(C);
+      end
+      else
+        case C of
+          '''':
+            begin
+              InStr:= True;
+              Sb.Append(C);
+            end;
+          '{': pInBrace:= True;
+          '/': if (I < Length(pLine)) and (pLine[I + 1] = '/') then I:= Length(pLine) else Sb.Append(C);
+        else
+          Sb.Append(C);
         end;
-      end
-      else if C = '''' then
-      begin
-        InStr:= True;
-        Sb.Append('''');
-      end
-      else if C = '{' then pInBrace:= True
-      else if (C = '/') and (I < Length(pLine)) and (pLine[I + 1] = '/') then Break
-      else Sb.Append(C);
       Inc(I);
     end;
     Result:= Sb.ToString;
-    if Result.Trim = '' then Result:= '';
+    if Result.Trim.IsEmpty then Result:= '';
   finally
     Sb.Free;
   end;
@@ -136,75 +135,103 @@ end;
 
 type
   TScan = record
-    Classes, UnthemedDialogs, RawDialogs, FixedFonts, FixedColors: TArray<string>;
+    Classes: TArray<string>;
+    UnthemedDialogs: TArray<string>;
+    RawDialogs: TArray<string>;
+    FixedFonts: TArray<string>;
+    FixedColors: TArray<string>;
     CreateNew: Integer;
   end;
 
-{ Scans one unit's lines; pName labels the findings. }
-procedure ScanUnit(const pName: string; const pLines: TArray<string>; pHookUnit: Boolean; var pScan: TScan);
+  { The scanner's patterns, compiled once. }
+  TRx = record
+    FormClass, CreateNew, RawDialog, FixedFont, FontRef, FixedColor, DfmFont, ByClassType: TRegEx;
+    class function Make: TRx; static;
+  end;
+
+class function TRx.Make: TRx;
+begin
+  Result.FormClass:= TRegEx.Create('^\s*(T\w+)\s*=\s*class\((TForm|TCustomForm)\)\s*(?!;)');
+  Result.CreateNew:= TRegEx.Create('(\w+)\s*:=\s*TForm\.CreateNew\(');
+  Result.RawDialog:= TRegEx.Create(CRawDialog);
+  Result.FixedFont:= TRegEx.Create(CFixedFont);
+  Result.FontRef:= TRegEx.Create('\bFont\.');
+  Result.FixedColor:= TRegEx.Create(CFixedColor);
+  Result.DfmFont:= TRegEx.Create('^\s*Font\.(Name|Height)\s*=');
+  Result.ByClassType:= TRegEx.Create('\w+\(\s*\w+\s*,\s*TCustomFormClass\(\w+\.ClassType\)\s*\)');
+end;
+
+{ True when the routine that starts after line pFrom themes pVar before its first column-0 'end;'. }
+function ThemedBeforeEnd(const pLines: TArray<string>; pFrom: Integer; const pVar: string): Boolean;
+begin
+  var Call: TRegEx:= TRegEx.Create(CThemeCall + pVar + '\s*,');
+  Result:= False;
+  var J: Integer:= pFrom + 1;
+  while not Result and (J <= High(pLines)) and not pLines[J].StartsWith('end;') do
+  begin
+    Result:= Call.IsMatch(pLines[J]);
+    Inc(J);
+  end;
+end;
+
+{ Scans one unit's lines; pName labels the findings. The hook unit itself may build VCL dialogs. }
+procedure ScanUnit(const pRx: TRx; const pName: string; const pLines: TArray<string>; var pScan: TScan);
 begin
   var InBrace: Boolean:= False;
+  var HookUnit: Boolean:= SameText(pName, CHookUnit);
   for var I: Integer:= 0 to High(pLines) do
   begin
     var Raw: string:= pLines[I];
     var Code: string:= CodeOf(Raw, InBrace);
-    if Raw.Contains(CExempt) then Continue;
-    if Code = '' then Continue;
+    if Raw.Contains(CExempt) or Code.IsEmpty then Continue;
     var Where: string:= Format('%s:%d: %s', [pName, I + 1, Raw.Trim]);
-    var M: TMatch:= TRegEx.Match(Raw, '^\s*(T\w+)\s*=\s*class\((TForm|TCustomForm)\)\s*(?!;)');
+    var M: TMatch:= pRx.FormClass.Match(Raw);
     if M.Success then pScan.Classes:= pScan.Classes + [M.Groups[1].Value];
-    M:= TRegEx.Match(Code, '(\w+)\s*:=\s*TForm\.CreateNew\(');
+    M:= pRx.CreateNew.Match(Code);
     if M.Success then
     begin
       Inc(pScan.CreateNew);
-      var Themed: Boolean:= False;
-      var J: Integer:= I + 1;
-      while (J <= High(pLines)) and not pLines[J].StartsWith('end;') do
-      begin
-        if TRegEx.IsMatch(pLines[J], CThemeCall + M.Groups[1].Value + '\s*,') then Themed:= True;
-        Inc(J);
-      end;
-      if not Themed then pScan.UnthemedDialogs:= pScan.UnthemedDialogs + [Where];
+      if not ThemedBeforeEnd(pLines, I, M.Groups[1].Value) then pScan.UnthemedDialogs:= pScan.UnthemedDialogs + [Where];
     end;
-    if not pHookUnit and TRegEx.IsMatch(Code, CRawDialog) then pScan.RawDialogs:= pScan.RawDialogs + [Where];
-    if TRegEx.IsMatch(Raw, CFixedFont) and TRegEx.IsMatch(Code, '\bFont\.') then pScan.FixedFonts:= pScan.FixedFonts + [Where];
-    if TRegEx.IsMatch(Code, CFixedColor) then pScan.FixedColors:= pScan.FixedColors + [Where];
+    if not HookUnit and pRx.RawDialog.IsMatch(Code) then pScan.RawDialogs:= pScan.RawDialogs + [Where];
+    if pRx.FixedFont.IsMatch(Raw) and pRx.FontRef.IsMatch(Code) then pScan.FixedFonts:= pScan.FixedFonts + [Where];
+    if pRx.FixedColor.IsMatch(Code) then pScan.FixedColors:= pScan.FixedColors + [Where];
   end;
 end;
 
-{ The classes of pClasses that no theme call in pAll names (or, in their own unit, themes by ClassType). }
+{ The classes of pClasses that no theme call in pAll names. }
 function Unthemed(const pClasses: TArray<string>; const pAll: string): TArray<string>;
 begin
   Result:= [];
   for var C: string in pClasses do
-    if not TRegEx.IsMatch(pAll, CThemeCall + '\w+\s*,\s*' + C + '\s*\)') then
-      Result:= Result + [C];
+  begin
+    var Named: TRegEx:= TRegEx.Create(CThemeCall + '\w+\s*,\s*' + C + '\s*\)');
+    if not Named.IsMatch(pAll) then Result:= Result + [C];
+  end;
 end;
 
 procedure TDLV250idetheme25PluginThemeGuardTest.SetupFixture;
 begin
+  var Rx: TRx:= TRx.Make;
   var Plug: string:= TDLPaths.Repo('src\delphi-plugin');
   var Scan: TScan:= Default(TScan);
-  var All: string:= '';
+  var Texts: TArray<string>:= [];
   for var F: string in TDirectory.GetFiles(Plug, '*.pas') do
   begin
     Inc(FUnits);
     var Text: string:= TFile.ReadAllText(F, TEncoding.ANSI);
-    All:= All + Text;
-    ScanUnit(TPath.GetFileName(F), Text.Replace(#13, '').Split([#10]), SameText(TPath.GetFileName(F), CHookUnit), Scan);
+    Texts:= Texts + [Text];
+    ScanUnit(Rx, TPath.GetFileName(F), Text.Replace(#13, '').Split([#10]), Scan);
   end;
   { a unit that themes a form by its ClassType (FieldSelectDialog's RunForm) themes every class it declares }
   FClasses:= Scan.Classes;
   FUnthemedClasses:= [];
-  for var C: string in Unthemed(Scan.Classes, All) do
+  for var C: string in Unthemed(Scan.Classes, string.Join(#10, Texts)) do
   begin
+    var Decl: TRegEx:= TRegEx.Create('^\s*' + C + '\s*=\s*class\(', [roMultiLine]);
     var Own: Boolean:= False;
-    for var F: string in TDirectory.GetFiles(Plug, '*.pas') do
-    begin
-      var Text: string:= TFile.ReadAllText(F, TEncoding.ANSI);
-      if TRegEx.IsMatch(Text, '^\s*' + C + '\s*=\s*class\(', [roMultiLine]) and
-        TRegEx.IsMatch(Text, '\w+\(\s*\w+\s*,\s*TCustomFormClass\(\w+\.ClassType\)\s*\)') then Own:= True;
-    end;
+    for var Text: string in Texts do
+      Own:= Own or (Decl.IsMatch(Text) and Rx.ByClassType.IsMatch(Text));
     if not Own then FUnthemedClasses:= FUnthemedClasses + [C];
   end;
   FCreateNew:= Scan.CreateNew;
@@ -217,11 +244,10 @@ begin
   begin
     var Lines: TArray<string>:= TFile.ReadAllText(F, TEncoding.ANSI).Replace(#13, '').Split([#10]);
     for var I: Integer:= 0 to High(Lines) do
-      if TRegEx.IsMatch(Lines[I], '^\s*Font\.(Name|Height)\s*=') then
+      if Rx.DfmFont.IsMatch(Lines[I]) then
         FDfmFonts:= FDfmFonts + [Format('%s:%d: %s', [TPath.GetFileName(F), I + 1, Lines[I].Trim])];
   end;
 end;
-
 procedure TDLV250idetheme25PluginThemeGuardTest.ControlScanSawForms;
 begin
   Assert.IsTrue((FUnits > CMinUnits) and (Length(FClasses) > CMinClasses), Format('%d units, %d form classes', [FUnits, Length(FClasses)]));
@@ -265,7 +291,7 @@ end;
 procedure TDLV250idetheme25PluginThemeGuardTest.ControlScannerFlagsDefects;
 begin
   var Scan: TScan:= Default(TScan);
-  ScanUnit('Bad.pas', CSynthetic.Replace(#13, '').Split([#10]), False, Scan);
+  ScanUnit(TRx.Make, 'Bad.pas', CSynthetic.Replace(#13, '').Split([#10]), Scan);
   var Classes: TArray<string>:= Unthemed(Scan.Classes, CSynthetic);
   Assert.IsTrue((Length(Classes) = 1) and (Length(Scan.UnthemedDialogs) = 1) and (Length(Scan.RawDialogs) = 1) and
     (Length(Scan.FixedFonts) = 1) and (Length(Scan.FixedColors) = 1),
