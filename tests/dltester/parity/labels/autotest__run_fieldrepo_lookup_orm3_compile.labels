@@ -1,1 +1,10 @@
-# autotest__run_fieldrepo_lookup_orm3_compile	static+runtime labels; the retired runner's check labels; harvested by INTPS24 from the base 1b1b81e96 source + its 2.0 battery seed log (C:\TEMP\b200final); none for orm3_compile
+# autotest__run_fieldrepo_lookup_orm3_compile	static+runtime labels; the retired runner's check labels (one per PARITY row of its twin; written by INTPS24, the runner was deleted by PS24-04 without a labels file)
+LookupOrm3Tests builds (gated dcc)	static+runtime	1	
+LookupOrm3Tests prints a SUMMARY line	static+runtime	1	
+LookupOrm3Tests SUMMARY fail=0 and exit 0	static+runtime	1	
+--emit writes the generated client, client interface and server units	static+runtime	1	
+the client test project builds on the generated client unit	static+runtime	1	
+DLLookupLayerTests prints a summary line	static+runtime	1	
+DLLookupLayerTests: 0 failed and exit 0 on the generated client unit	static+runtime	1	
+the server test project builds on the generated server unit	static+runtime	1	
+the generated server unit built a test exe	static+runtime	1	

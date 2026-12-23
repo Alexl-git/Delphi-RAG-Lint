@@ -1,13 +1,14 @@
-# autotest__run_fieldrepo_handlers	static+runtime labels; the retired runner's check labels; harvested by INTPS24 from the base 1b1b81e96 source + its 2.0 battery seed log (C:\TEMP\b200final); none for orm3_compile
+# autotest__run_fieldrepo_handlers	static+runtime labels; the retired runner's check labels (one per PARITY row of its twin; written by INTPS24, the runner was deleted by PS24-04 without a labels file)
 U0 the unit tests build	static+runtime	1	
-U1 unit tests (<*>)	static+runtime	1	
+U1 unit tests: SUMMARY pass=N fail=0 and exit 0	static+runtime	1	
 G0 control: the untouched fixture runs without generated values	static+runtime	1	
 G1 dry run: 5 regions planned, nothing written	static+runtime	1	
 G10a a shared handler is refused and named (exit 1)	static+runtime	1	
 G10b an event without handler is skipped	static+runtime	1	
 G10c code the handler holds by hand is not generated	static+runtime	1	
 G2 --apply writes one unit	static+runtime	1	
-G3 <*>: the generated unit compiles and runs	static+runtime	2	
+G3 dcc32: the generated unit compiles and runs	static+runtime	1	
+G3 dcc64: the generated unit compiles and runs	static+runtime	1	
 G4 outside the regions every byte is kept	static+runtime	1	
 G4b the regions are the five expected ones	static+runtime	1	
 G4c the copies in the comment and the string are there unchanged	static+runtime	1	
@@ -24,7 +25,8 @@ G7b ... also when the repository now says the same	static+runtime	1
 G7c two hand-edited regions, nothing else to do: file untouched	static+runtime	1	
 G7d beside a hand-edited region another one is still written	static+runtime	1	
 G8 an end marker that is commented out: refused, file untouched	static+runtime	1	
-G9 <*> text in the unit: refused, not one byte changed	static+runtime	2	
+G9 ANSI text in the unit: refused, not one byte changed	static+runtime	1	
+G9 UTF-8 text in the unit: refused, not one byte changed	static+runtime	1	
 G9 a BOM: refused, unchanged	static+runtime	1	
 G11 --json is one object with the same facts	static+runtime	1	
 G12a no --dfm = 2	static+runtime	1	
@@ -33,21 +35,27 @@ G12c an unknown dataset = 1	static+runtime	1
 G12d no unit beside the DFM = 1, none created	static+runtime	1	
 G12e --dry-run wins over --apply	static+runtime	1	
 G13 a handler that AfterScroll names too: refused, not filled	static+runtime	1	
-G14a <*>: named as not written, the other one as written, exit 1	static+runtime	2	
-G14b <*>: it is as it was, the other one is done	static+runtime	2	
-G14c <*>: no temporary file is left	static+runtime	2	
-G14d <*>: --json says the same	static+runtime	2	
+G14a locked: named as not written, the other one as written, exit 1	static+runtime	1	
+G14b locked: it is as it was, the other one is done	static+runtime	1	
+G14c locked: no temporary file is left	static+runtime	1	
+G14d locked: --json says the same	static+runtime	1	
+G14a readonly: named as not written, the other one as written, exit 1	static+runtime	1	
+G14b readonly: it is as it was, the other one is done	static+runtime	1	
+G14c readonly: no temporary file is left	static+runtime	1	
+G14d readonly: --json says the same	static+runtime	1	
 G15 a form named twice is planned and written once	static+runtime	1	
 M1 dry run; the hand-kept constant is noted	static+runtime	1	
 M2a written; outside the region every byte is kept	static+runtime	1	
-M2b <*>: the unit compiles, the constants are there	static+runtime	2	
+M2b dcc32: the unit compiles, the constants are there	static+runtime	1	
+M2b dcc64: the unit compiles, the constants are there	static+runtime	1	
 M3 a second run writes nothing	static+runtime	1	
 M3b a changed length: updated, compiles, outside kept	static+runtime	1	
 M4 a hand-edited region is refused, unchanged	static+runtime	1	
 M5 not ASCII: refused, unchanged	static+runtime	1	
 M6 no --code-dir = 2; a folder that is missing = 2; a named table without unit = 1	static+runtime	1	
 M7 a table named twice: one unit, written	static+runtime	1	
-M8 <*>: the unit of two tables is refused once, both are named, unchanged	static+runtime	2	
+M8 A$B,A_B: the unit of two tables is refused once, both are named, unchanged	static+runtime	1	
+M8 A_B: the unit of two tables is refused once, both are named, unchanged	static+runtime	1	
 N1 dry run: one region of one unit, nothing written	static+runtime	1	
 N2a renamed: exactly the two markers, the comment stays	static+runtime	1	
 N2b a second run writes nothing	static+runtime	1	
