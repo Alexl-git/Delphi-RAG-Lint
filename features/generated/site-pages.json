@@ -748,8 +748,8 @@
     "version": "2.0.1"
   },
   "features/lint-project.md": {
-    "hash": "1a18a6ced575ac1cc902aac745bc024a5930ed8b34041f35887b39d7db0aa606",
-    "version": "2.2.0"
+    "hash": "2caac06de3576b86198161f3e2f87cd0085f0bde33556f2a22b9aeb2877df01f",
+    "version": "2.3.0"
   },
   "features/lint-repair-time.md": {
     "hash": "c8d7f37dc66cea456a5f9ab0ec93d29ccf8300c770c0eccb7766bc7d660418a7",
@@ -1516,8 +1516,8 @@
     "version": "2.0.1"
   },
   "features/v152-index-possibly-out-of-range.md": {
-    "hash": "8a6627b9780799c1925f3c69b5169e7e0f4f41a4d5e77b17cad585c5fc2770a7",
-    "version": "2.2.0"
+    "hash": "025b67acd840559167095abd0fe11d56f1ea058403404084b7c097ea2272b674",
+    "version": "2.3.0"
   },
   "features/v152-per-rule-budget.md": {
     "hash": "79d0cc7b5471a8917f23a9dff9bf8e6499d3a5339b708c1f612e946e45f1d831",

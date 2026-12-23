@@ -1808,7 +1808,7 @@
       "title": "lint-project",
       "about": "Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol",
       "wikiPage": "lint-project",
-      "usage": "lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--output <f>]",
+      "usage": "lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--quiet] [--output <f>]",
       "summary": "Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol",
       "params": [
         {
@@ -1843,11 +1843,27 @@
           "kind": "switch"
         },
         {
+          "name": "--quiet",
+          "kind": "switch"
+        },
+        {
           "name": "--output",
           "arg": "<f>",
           "kind": "path-file"
         }
       ]
+    },
+    {
+      "verb": "lint-project",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "lint-project",
+      "title": "lint-project",
+      "about": "Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol",
+      "wikiPage": "lint-project",
+      "usage": "lint-project",
+      "summary": ": one stderr line per phase before it starts (project-rules, interface-reference-cycle, used-unit-not-resolvable, missing-doc, doc-drift, report), as 'lint-project: <phase>'; a large index runs minutes, so silence is not a hang; --quiet, --json and --format sarif suppress them",
+      "params": []
     },
     {
       "verb": "lint-all",
@@ -13264,7 +13280,7 @@
       "about": "Warns on the write of an array index that no dominating guard bounds on both sides before the access; the InRange guard autofix is manual-only",
       "wikiPage": "index-possibly-out-of-range",
       "usage": "lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]]",
-      "summary": "(default ON, category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true)\nsee wiki page: index-possibly-out-of-range",
+      "summary": "(default ON, category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true; 2.4: a routine whose subscripts x syntax nodes exceed 1,000,000 (INDEX_FLOW_WORK_CAP) is not checked for this rule and one stderr note \"drag-lint: note: <file>: index-possibly-out-of-range not checked in <routine> (line N)...\" names it; --no-budget or DRAGLINT_NO_BUDGET=1 lifts the cap)\nsee wiki page: index-possibly-out-of-range",
       "params": [
         {
           "name": "",

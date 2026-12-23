@@ -3,6 +3,12 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.4.0 -- unreleased
+
+### Lint
+- `index-possibly-out-of-range` stands down on a routine whose subscripts x syntax nodes exceed 1,000,000 (one 3800-line routine took over 30 minutes): no finding for that rule on it and one stderr `drag-lint: note:` line names the routine; `--no-budget` / `DRAGLINT_NO_BUDGET=1` lifts the cap.
+- `lint-project` writes one `lint-project: <phase>` stderr line before each phase (project-rules, interface-reference-cycle, used-unit-not-resolvable, missing-doc, doc-drift, report); `--quiet`, `--json` and `--format sarif` suppress them.
+
 ## v2.3.0 -- 2026-12-22
 
 Extraction (extractor 2.3.0) and resolution (resolver 2.3.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls.

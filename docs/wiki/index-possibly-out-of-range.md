@@ -144,3 +144,18 @@ the message says `no autofix` -- because an inserted line would change what the 
 The fix is flagged risky and manual-only (`fix_manual_only: true` in `rules --json`): it changes behaviour (a raise instead of a range error or overrun), so a batch `--fix` (no `--fix-rule`) withholds it with a stderr note;
 only `--fix-rule index-possibly-out-of-range` (the IDE's Fix it) applies it. Edit the inserted message text afterwards.
 
+
+## Per-routine work cap (2.4)
+
+The rule's cost grows with (subscripts x syntax nodes) of a routine, because each access
+walks the body again for writes, guards and bounds. One 3800-line routine took over 30
+minutes. A routine whose product is over `INDEX_FLOW_WORK_CAP` (1,000,000, about 10 s of
+analysis) is not checked for this rule: it gets no `index-possibly-out-of-range` finding
+and the run writes one stderr line naming it:
+
+```
+drag-lint: note: Foo.pas: index-possibly-out-of-range not checked in TFoo.Bar (line 120): 1688 subscript(s) x 41437 syntax node(s) is over the analysis cap of 1000000; run with --no-budget to check it
+```
+
+`--no-budget` (or `DRAGLINT_NO_BUDGET=1`) lifts the cap and checks the routine in full.
+The other rules are unaffected.
