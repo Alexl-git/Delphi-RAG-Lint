@@ -9,7 +9,8 @@ unit DRagLint.V151.Api;
 interface
 
 uses
-  DRagLint.Core.Model
+  System.SysUtils  { TFunc: TV151FileCtx.Keep }
+  , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   , DRagLint.Lint.Config
   , DRagLint.Lint.RuleCatalog
@@ -145,10 +146,14 @@ type
     /// <remarks>1.54.1 CONSOLE: set by the verb after Make (a loose file leaves it nil). The first call reads the
     /// program source and its .dproj, later calls of the same run answer from memory.</remarks>
     ProgramHasConsole: TProgramConsoleProbe;
+    /// <summary>The run's final report filter (--disable, the config, a --profile, default-off, a dl:ok marker); nil = no filter.</summary>
+    /// <remarks>2.4 PROFILECERT24: set by the verb after Make. Wants answers False for an id it drops, so a lane never
+    /// computes a rule whose findings the filter would remove (cost only; the findings are the same).</remarks>
+    Keep: TFunc<string, Boolean>;
     /// <summary>True when this run reports ARuleId (no --rule, or --rule ARuleId).</summary>
     /// <param name="ARuleId">A rule id the lane is about to compute.</param>
-    /// <returns>False when --rule names another rule, or when ARuleId already overran the
-    /// per-rule time budget on this file (DRagLint.Core.LintBudget, 1.52 D9).</returns>
+    /// <returns>False when --rule names another rule, when Keep is set and drops ARuleId, or when ARuleId already
+    /// overran the per-rule time budget on this file (DRagLint.Core.LintBudget, 1.52 D9).</returns>
     /// <remarks>
     /// Also marks the start of ARuleId's time slice for that budget: call it right
     /// before computing the rule.
@@ -342,15 +347,20 @@ procedure V151EndRun;
 /// while it is positive and drops its memo whenever it changes (and when the store does).</returns>
 function V151RunGeneration: Integer;
 
+/// <summary>2.4 PROFILECERT24: how many rule requests TV151FileCtx.Wants refused because the run's report filter
+/// (a --profile, --disable, the config, default-off) drops the id -- work the lanes did not do.</summary>
+/// <returns>The count since process start; 0 when no context carried a filter or every id was kept.</returns>
+function V151KeepDropped: Integer;
+
 implementation
 
 uses
-  System.SysUtils
-  , System.IOUtils
+  System.IOUtils
   , DRagLint.Core.LintBudget
   ;
 
 var
+  GKeepDropped: Integer;  { 2.4 PROFILECERT24: Wants calls answered False by TV151FileCtx.Keep }
   GRunGen : Integer;  { 1.68 LINTPERF3: generation of the last V151BeginRun }
   GRunOpen: Boolean;  { a scope is open }
 
@@ -403,7 +413,18 @@ end;
 function TV151FileCtx.Wants(const ARuleId: string): Boolean;
 begin
   { 1.52 BUDGET: report the rule to the per-file budget; False once it overran on this file }
-  Result:= ((NarrowRule = '') or SameText(NarrowRule, ARuleId)) and RuleBudgetEnter(ARuleId);
+  Result:= (NarrowRule = '') or SameText(NarrowRule, ARuleId);
+  if Result and Assigned(Keep) and not Keep(ARuleId) then { 2.4 PROFILECERT24: the run's filter drops this id }
+  begin
+    Inc(GKeepDropped);
+    Exit(False);
+  end;
+  Result:= Result and RuleBudgetEnter(ARuleId);
+end;
+
+function V151KeepDropped: Integer;
+begin
+  Result:= GKeepDropped;
 end;
 
 class function TV151FileCtx.Make(const APath: string; const ACfg: TLintConfig; const AStore: ISymbolStore;
