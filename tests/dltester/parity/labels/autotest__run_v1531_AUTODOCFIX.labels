@@ -1,0 +1,84 @@
+# autotest__run_v1531_AUTODOCFIX	runtime labels; seed log: C:\TEMP\claude\lanes\v250\PS25-03\s\ps-base.log
+STAMP control: the project index is Win64 Debug	runtime	1	
+STAMP control: --project sees OnlyDebug	runtime	1	
+STAMP control: --project sees OnlyWin64	runtime	1	
+STAMP control: --project sees OnlyInc	runtime	1	
+STAMP control: --project sees OnlyLevel	runtime	1	
+STAMP control: the tamper is seen	runtime	1	
+STAMP a rescan after a define change leaves the DB fingerprint	runtime	1	
+STAMP the next index --project re-parses the stale files	runtime	1	
+STAMP an older extractor: the one file is parsed	runtime	1	
+STAMP an older extractor: the DB fingerprint stays the older one	runtime	1	
+STAMP an older extractor: index --project then finishes and stamps	runtime	1	
+STAMP one file does not close an interrupted --rebuild	runtime	1	
+RESCAN control --unit : the tamper is seen and its rescan fails	runtime	1	
+RESCAN --unit --apply is refused, nothing written	runtime	1	
+RESCAN control --qname : the tamper is seen and its rescan fails	runtime	1	
+RESCAN --qname --apply is refused, nothing written	runtime	1	
+RESCAN control --project : the tamper is seen and its rescan fails	runtime	1	
+RESCAN --project --apply is refused, nothing written	runtime	1	
+RESCAN control document-all : the tamper is seen and its rescan fails	runtime	1	
+RESCAN document-all --apply is refused, nothing written	runtime	1	
+RESCAN a dry run WARNs and goes on	runtime	1	
+RESCAN control: after index --project the same --apply writes	runtime	1	
+KEEP control: the DB is Win32 Release	runtime	1	
+KEEP document --project --reindex keeps platform and config	runtime	1	
+KEEP and parses as Win32 Release	runtime	1	
+MAIN control: indexed as Win64 Debug	runtime	1	
+MAIN one file is taken with the project build	runtime	1	
+MAIN control: no .dproj on disk is still refused	runtime	1	
+BUILD plain index <file>: parsed, exit 0	runtime	1	
+BUILD plain index <file> keeps the project fingerprint	runtime	1	
+BUILD plain index <file> still sees OnlyDebug	runtime	1	
+BUILD plain index <file> still sees OnlyWin64	runtime	1	
+CTX plain index <file> still sees OnlyInc	runtime	1	
+CTX plain index <file> still sees OnlyLevel	runtime	1	
+CTX and not the other branch	runtime	1	
+BUILD a DB copy outside _D-RAG keeps the fingerprint too	runtime	1	
+BUILD the copy still sees OnlyDebug	runtime	1	
+BUILD the copy still sees OnlyWin64	runtime	1	
+BUILD the copy still sees OnlyInc	runtime	1	
+BUILD the copy still sees OnlyLevel	runtime	1	
+BUILD no project file left: refused, naming index --project	runtime	1	
+BUILD refused: the rows stay	runtime	1	
+BUILD control: --platform Win32 stamped win32	runtime	1	
+BUILD control: the tamper is seen (Win32 DB)	runtime	1	
+BUILD a doc rescan keeps the Win32 stamp of a Win64-marked project	runtime	1	
+BUILD and parses as Win32	runtime	1	
+BUILD an explicit other platform into a project DB is refused	runtime	1	
+BUILD control: a folder DB still takes one file	runtime	1	
+BUILD one file keeps the platform of a folder DB	runtime	1	
+BUILD an explicit other platform: taken for the file, the folder DB is not stamped Win32	runtime	1	
+BUILD the next folder run re-parses just that file	runtime	1	
+BUILD control: an ad-hoc DB is stamped and takes a second file	runtime	1	
+OPEN no resolver_fingerprint : a dry run WARNs	runtime	1	
+OPEN no resolver_fingerprint : --apply is refused, nothing written	runtime	1	
+OPEN no indexer_fingerprint : a dry run WARNs	runtime	1	
+OPEN no indexer_fingerprint : --apply is refused, nothing written	runtime	1	
+OPEN a killed ad-hoc first run: the refusal names --project, a folder and --rebuild	runtime	1	
+OPEN it says is running or did not finish	runtime	1	
+OPEN one file does not promise that a plain index records the build	runtime	1	
+OPEN control: index <file> --rebuild finishes it	runtime	1	
+OPEN control: a finished index is documented, no WARN	runtime	1	
+TRIPLE CAfterParen is named after/in a multi-line string: silent	runtime	1	
+TRIPLE CAfterBrace is named after/in a multi-line string: silent	runtime	1	
+TRIPLE CInTriple is named after/in a multi-line string: silent	runtime	1	
+TRIPLE control: CDead (a comment after the strings only) is reported	runtime	1	
+DOCNAME unused-public-symbol: FromLMT (only doc comments name it) is reported	runtime	1	
+DOCNAME control: unused-public-symbol: Used (called) is silent	runtime	1	
+DOCNAME unused-global: CDocNamed (only doc comments name it) is reported	runtime	1	
+SLASH a slashes-only summary is dropped, facts stay	runtime	1	
+SLASH control: a human summary holding slashes stays	runtime	1	
+GUARD a write that deletes a banner is refused, the file restored	runtime	1	
+GUARD control: the same write without the damage passes	runtime	1	
+GAP doc + banner + blank + decl: one block, the summary kept, the facts in it	runtime	1	
+GAP pass 2 is a no-op	runtime	1	
+STRIP --qname removes what apply wrote above a banner	runtime	1	
+STRIP --qname takes its own facts	runtime	1	
+STRIP --qname leaves the block above the banner	runtime	1	
+TAMPER comments between an attribute and its heading are not tampering	runtime	1	
+TAMPER InlineBrace (decorated, commented) is documented above its attribute	runtime	1	
+TAMPER StarLine (decorated, commented) is documented above its attribute	runtime	1	
+TAMPER TwoLines (decorated, commented) is documented above its attribute	runtime	1	
+TAMPER StarTwo (decorated, commented) is documented above its attribute	runtime	1	
+TAMPER no edit was refused	runtime	1	
