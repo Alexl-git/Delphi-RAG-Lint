@@ -125,7 +125,7 @@ type
     destructor Destroy; override;
   end;
 
-  TFakeDriver = class(TInterfacedObject, IPipeModDriver, IPipeModFaultHooks)  // dl:ok god-class@af25, high-response@af25 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: the fake implements the whole IPipeModDriver + IPipeModFaultHooks surface by design (test double); REVIEWED 2026-12-05 v167 PIPEMOD-CORE: same as god-class: one test double for the whole driver interface
+  TFakeDriver = class(TInterfacedObject, IPipeModDriver, IPipeModFaultHooks, IPipeModFieldMeta, IPipeModFinisher)  // dl:ok god-class@af25, high-response@af25 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: the fake implements the whole IPipeModDriver + IPipeModFaultHooks surface by design (test double); REVIEWED 2026-12-05 v167 PIPEMOD-CORE: same as god-class: one test double for the whole driver interface
   private
     FContext: IPipeModContext;
     FFaults: TJSONObject;
@@ -182,6 +182,10 @@ type
     { IPipeModFaultHooks }
     procedure AdjustHello(const pHello: TJSONObject);
     function Fault(const pPoint: string; pBatch: Int64): TPipeModFaultAction;
+    { IPipeModFieldMeta (revision 2) }
+    function DescribeMeta(const pTable: string): TPipeModTableMeta;
+    { IPipeModFinisher (revision 2) }
+    function Finish: TPipeModFinishInfo;
   end;
 
 function Col(const pName: string; pWire: TPipeModWireType; pKey: Boolean = False): TPipeModColumn;
@@ -649,6 +653,16 @@ begin
   for var VColumn in Result.Columns do
     if VColumn.Key then
       Result.Key := Result.Key + [VColumn.Name];
+end;
+
+function TFakeDriver.DescribeMeta(const pTable: string): TPipeModTableMeta;
+begin
+  raise EPipeModUnsupported.Create('fake field-meta: not built (FIELDIMP24 commit 1 stub)');
+end;
+
+function TFakeDriver.Finish: TPipeModFinishInfo;
+begin
+  raise EPipeModUnsupported.Create('fake finish: not built (FIELDIMP24 commit 1 stub)');
 end;
 
 function TFakeDriver.Count(const pTable: string): Int64;

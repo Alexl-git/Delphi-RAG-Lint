@@ -228,6 +228,78 @@ type
     procedure Close;
   end;
 
+  /// <summary>Per-column facts behind cap field-meta (field-import spec 2.3). '' / -1 = not stated (the key is then
+  /// absent on the wire and the repository column stays at its seed default).</summary>
+  TPipeModColumnMeta = record
+    /// <summary>The column name as the source shows it, before any normalisation (key meta.label).</summary>
+    SourceLabel: string;
+    /// <summary>Longest text value in characters over the scanned rows; only for wire text with size 0 (meta.max_chars).</summary>
+    MaxChars: Integer;
+    /// <summary>Rows the meta scan read (meta.scanned_rows).</summary>
+    ScannedRows: Int64;
+    /// <summary>The source's own format code, when every scanned cell shares one (meta.display_format).</summary>
+    DisplayFormat: string;
+    /// <summary>Dialect of DisplayFormat, e.g. 'excel' (meta.format_dialect).</summary>
+    FormatDialect: string;
+    /// <summary>Column width in characters (meta.display_width).</summary>
+    DisplayWidth: Integer;
+    /// <summary>Default value text as the source states it (meta.default).</summary>
+    DefaultText: string;
+    /// <summary>Picture / edit mask (meta.edit_mask).</summary>
+    EditMask: string;
+    /// <summary>A comment on the column (meta.description).</summary>
+    Description: string;
+    /// <summary>A meta record with every key "not stated".</summary>
+    /// <returns>The record.</returns>
+    class function Empty: TPipeModColumnMeta; static;
+  end;
+
+  /// <summary>describe with "meta": true -- the plain description plus per-table and per-column meta.</summary>
+  TPipeModTableMeta = record
+    /// <summary>The plain describe facts (columns, key, rows).</summary>
+    Info: TPipeModTableInfo;
+    /// <summary>The table name as the source shows it (table_meta.label).</summary>
+    TableLabel: string;
+    /// <summary>Where the table lives, never a credential (table_meta.source).</summary>
+    Source: string;
+    /// <summary>One entry per Info.Columns entry, same order.</summary>
+    Columns: TArray<TPipeModColumnMeta>;
+  end;
+
+  /// <summary>The reply of finish.</summary>
+  TPipeModFinishInfo = record
+    /// <summary>The completed target file.</summary>
+    FileName: string;
+    /// <summary>Its size in bytes.</summary>
+    Bytes: Int64;
+    /// <summary>Its SHA-256, lower-case hex.</summary>
+    Sha256: string;
+  end;
+
+  /// <summary>Optional driver part behind cap field-meta: per-column facts the field repository can use.</summary>
+  /// <remarks>The skeleton (ModuleMain) asks Supports(Driver, IPipeModFieldMeta) once at hello; a driver that lists
+  /// field-meta in Caps but does not implement the interface is answered E_INTERNAL at hello (conformance C-HELLO).
+  /// The meta scan is read-only (S1) and holds no row.</remarks>
+  IPipeModFieldMeta = interface
+    ['{5E0C7B2A-91D4-4F36-8A1B-3C6D2E9F0A47}']
+    /// <summary>Describe plus meta for one table; scans the whole table when a meta key needs it.</summary>
+    /// <param name="pTable">Table.</param>
+    /// <returns>The description with meta; Columns has one entry per Info.Columns entry.</returns>
+    /// <exception cref="EPipeModError">E_NO_TABLE, or the driver's read error.</exception>
+    function DescribeMeta(const pTable: string): TPipeModTableMeta;
+  end;
+
+  /// <summary>Optional driver part behind cap finish: completes a write-new target after the last write-end.</summary>
+  /// <remarks>Discovered like IPipeModFieldMeta. Idempotent: a second Finish rebuilds the same bytes from the committed
+  /// parts.</remarks>
+  IPipeModFinisher = interface
+    ['{B3F81D6C-2A47-4E95-9C0E-7D5A1F2B8E36}']
+    /// <summary>Completes the target.</summary>
+    /// <returns>File, size and SHA-256 of the completed target.</returns>
+    /// <exception cref="EPipeModError">E_LIMIT, E_INTERNAL.</exception>
+    function Finish: TPipeModFinishInfo;
+  end;
+
   /// <summary>Makes the driver of a module; called once per process (or per in-process test).</summary>
   TPipeModDriverFactory = reference to function(const pContext: IPipeModContext): IPipeModDriver;
 
@@ -294,7 +366,35 @@ function PmTableInfoToJson(const pInfo: TPipeModTableInfo; pId: Int64): TJSONObj
 /// <exception cref="EPipeModError">E_PROTOCOL on a malformed reply.</exception>
 function PmTableInfoFromJson(const pMsg: TJSONObject): TPipeModTableInfo;
 
+/// <summary>The described reply with meta (field-import spec 2.3): each column object gains "meta", the reply gains
+/// "table_meta". Keys that are not stated ('' / -1) are left out.</summary>
+/// <param name="pMeta">The description with meta.</param>
+/// <param name="pId">Request id.</param>
+/// <returns>A new object; the caller owns it.</returns>
+function PmTableMetaToJson(const pMeta: TPipeModTableMeta; pId: Int64): TJSONObject;
+
+/// <summary>The description with meta of a described reply; a reply without meta keys gives every key "not stated".</summary>
+/// <param name="pMsg">The reply.</param>
+/// <returns>The description; Columns has one entry per Info.Columns entry.</returns>
+/// <exception cref="EPipeModError">E_PROTOCOL on a malformed reply or a meta value of the wrong JSON type or range.</exception>
+function PmTableMetaFromJson(const pMsg: TJSONObject): TPipeModTableMeta;
+
+/// <summary>The finished reply.</summary>
+/// <param name="pInfo">The finish facts.</param>
+/// <param name="pId">Request id.</param>
+/// <returns>A new object.</returns>
+function PmFinishedToJson(const pInfo: TPipeModFinishInfo; pId: Int64): TJSONObject;
+
+/// <summary>The finish facts of a finished reply.</summary>
+/// <param name="pMsg">The reply.</param>
+/// <returns>The facts (Bytes -1 when absent).</returns>
+/// <exception cref="EPipeModError">E_PROTOCOL on a malformed reply.</exception>
+function PmFinishedFromJson(const pMsg: TJSONObject): TPipeModFinishInfo;
+
 implementation
+
+uses
+  System.Math;
 
 const
   KEY_TABLE = 'table';
@@ -478,6 +578,175 @@ begin
   Result.Columns := PmColumnsFromJson(pMsg, KEY_COLUMNS);
   Result.Key := PmStrArray(pMsg, 'key');
   Result.Rows := PmInt(pMsg, KEY_ROWS, -1);
+end;
+
+{ ---- revision 2: meta and finish ---- }
+
+const
+  KEY_META = 'meta';
+  KEY_TABLE_META = 'table_meta';
+  KEY_LABEL = 'label';
+  KEY_MAX_CHARS = 'max_chars';
+  KEY_SCANNED_ROWS = 'scanned_rows';
+  KEY_DISPLAY_FORMAT = 'display_format';
+  KEY_FORMAT_DIALECT = 'format_dialect';
+  KEY_DISPLAY_WIDTH = 'display_width';
+  KEY_DEFAULT = 'default';
+  KEY_EDIT_MASK = 'edit_mask';
+  KEY_DESCRIPTION = 'description';
+  KEY_SOURCE = 'source';
+  KEY_FILE = 'file';
+  KEY_BYTES = 'bytes';
+  KEY_SHA256 = 'sha256';
+
+class function TPipeModColumnMeta.Empty: TPipeModColumnMeta;
+begin
+  Result := Default(TPipeModColumnMeta);
+  Result.MaxChars := -1;
+  Result.ScannedRows := -1;
+  Result.DisplayWidth := -1;
+end;
+
+procedure AddText(const pObj: TJSONObject; const pKey, pValue: string);
+begin
+  if pValue <> '' then
+    pObj.AddPair(pKey, pValue);
+end;
+
+procedure AddCount(const pObj: TJSONObject; const pKey: string; pValue: Int64);
+begin
+  if pValue >= 0 then
+    pObj.AddPair(pKey, TJSONNumber.Create(pValue));
+end;
+
+function MetaText(const pObj: TJSONObject; const pKey: string): string;
+var
+  VValue: TJSONValue;
+begin
+  VValue := pObj.GetValue(pKey);
+  if (VValue = nil) or (VValue is TJSONNull) then
+    Exit('');
+  if VValue is not TJSONString then
+    raise EPipeModError.CreateCode(E_PROTOCOL, Format('meta key "%s" is not a string', [pKey]));
+  Result := VValue.Value;
+end;
+
+function MetaCount(const pObj: TJSONObject; const pKey: string): Int64;
+begin
+  Result := PmInt(pObj, pKey, -1);
+  if (Result < 0) and (pObj.GetValue(pKey) is TJSONNumber) then
+    raise EPipeModError.CreateCode(E_PROTOCOL, Format('meta key "%s" is negative (%d)', [pKey, Result]));
+end;
+
+function MetaCount32(const pObj: TJSONObject; const pKey: string): Integer;
+var
+  VValue: Int64;
+begin
+  VValue := MetaCount(pObj, pKey);
+  if VValue > High(Integer) then
+    raise EPipeModError.CreateCode(E_PROTOCOL, Format('meta key "%s" is out of range (%d)', [pKey, VValue]));
+  Result := Integer(VValue);
+end;
+
+function ColumnMetaToJson(const pMeta: TPipeModColumnMeta): TJSONObject;
+begin
+  Result := TJSONObject.Create;
+  AddText(Result, KEY_LABEL, pMeta.SourceLabel);
+  AddCount(Result, KEY_MAX_CHARS, pMeta.MaxChars);
+  AddCount(Result, KEY_SCANNED_ROWS, pMeta.ScannedRows);
+  AddText(Result, KEY_DISPLAY_FORMAT, pMeta.DisplayFormat);
+  AddText(Result, KEY_FORMAT_DIALECT, pMeta.FormatDialect);
+  AddCount(Result, KEY_DISPLAY_WIDTH, pMeta.DisplayWidth);
+  AddText(Result, KEY_DEFAULT, pMeta.DefaultText);
+  AddText(Result, KEY_EDIT_MASK, pMeta.EditMask);
+  AddText(Result, KEY_DESCRIPTION, pMeta.Description);
+end;
+
+function ColumnMetaFromJson(const pObj: TJSONObject): TPipeModColumnMeta;
+begin
+  Result := TPipeModColumnMeta.Empty;
+  if pObj = nil then
+    Exit;
+  Result.SourceLabel := MetaText(pObj, KEY_LABEL);
+  Result.MaxChars := MetaCount32(pObj, KEY_MAX_CHARS);
+  Result.ScannedRows := MetaCount(pObj, KEY_SCANNED_ROWS);
+  Result.DisplayFormat := MetaText(pObj, KEY_DISPLAY_FORMAT);
+  Result.FormatDialect := MetaText(pObj, KEY_FORMAT_DIALECT);
+  Result.DisplayWidth := MetaCount32(pObj, KEY_DISPLAY_WIDTH);
+  Result.DefaultText := MetaText(pObj, KEY_DEFAULT);
+  Result.EditMask := MetaText(pObj, KEY_EDIT_MASK);
+  Result.Description := MetaText(pObj, KEY_DESCRIPTION);
+end;
+
+function PmTableMetaToJson(const pMeta: TPipeModTableMeta; pId: Int64): TJSONObject;
+var
+  VColumns: TJSONArray;
+  VTable: TJSONObject;
+begin
+  Result := PmTableInfoToJson(pMeta.Info, pId);
+  try
+    VColumns := Result.GetValue(KEY_COLUMNS) as TJSONArray;
+    for var i := 0 to Min(VColumns.Count, Length(pMeta.Columns)) - 1 do
+      (VColumns.Items[i] as TJSONObject).AddPair(KEY_META, ColumnMetaToJson(pMeta.Columns[i]));
+    VTable := TJSONObject.Create;
+    Result.AddPair(KEY_TABLE_META, VTable);
+    AddText(VTable, KEY_LABEL, pMeta.TableLabel);
+    AddText(VTable, KEY_SOURCE, pMeta.Source);
+  except
+    Result.Free;
+    raise;
+  end;
+end;
+
+function PmTableMetaFromJson(const pMsg: TJSONObject): TPipeModTableMeta;
+var
+  VColumns: TJSONValue;
+  VValue: TJSONValue;
+  VItem: TJSONValue;
+begin
+  Result := Default(TPipeModTableMeta);
+  Result.Info := PmTableInfoFromJson(pMsg);
+  SetLength(Result.Columns, Length(Result.Info.Columns));
+  VColumns := pMsg.GetValue(KEY_COLUMNS);
+  for var i := 0 to High(Result.Columns) do
+  begin
+    VItem := (VColumns as TJSONArray).Items[i];
+    VValue := (VItem as TJSONObject).GetValue(KEY_META);
+    if (VValue <> nil) and (VValue is not TJSONNull) and (VValue is not TJSONObject) then
+      raise EPipeModError.CreateCode(E_PROTOCOL, Format('column %s: "meta" is not an object',
+        [PmAscii(Result.Info.Columns[i].Name)]));
+    try
+      Result.Columns[i] := ColumnMetaFromJson(if VValue is TJSONObject then TJSONObject(VValue) else nil);
+    except
+      on E: EPipeModError do
+        raise EPipeModError.CreateCode(E_PROTOCOL, Format('column %s: %s', [PmAscii(Result.Info.Columns[i].Name),
+          E.Message])).At('', Result.Info.Columns[i].Name, -1, -1);
+    end;
+  end;
+  VValue := pMsg.GetValue(KEY_TABLE_META);
+  if VValue is TJSONObject then
+  begin
+    Result.TableLabel := MetaText(TJSONObject(VValue), KEY_LABEL);
+    Result.Source := MetaText(TJSONObject(VValue), KEY_SOURCE);
+  end
+  else if (VValue <> nil) and (VValue is not TJSONNull) then
+    raise EPipeModError.CreateCode(E_PROTOCOL, '"table_meta" is not an object');
+end;
+
+function PmFinishedToJson(const pInfo: TPipeModFinishInfo; pId: Int64): TJSONObject;
+begin
+  Result := PmMessage(PM_T_FINISHED, pId);
+  Result.AddPair(KEY_FILE, pInfo.FileName);
+  Result.AddPair(KEY_BYTES, TJSONNumber.Create(pInfo.Bytes));
+  Result.AddPair(KEY_SHA256, pInfo.Sha256);
+end;
+
+function PmFinishedFromJson(const pMsg: TJSONObject): TPipeModFinishInfo;
+begin
+  Result := Default(TPipeModFinishInfo);
+  Result.FileName := PmStr(pMsg, KEY_FILE);
+  Result.Bytes := PmInt(pMsg, KEY_BYTES, -1);
+  Result.Sha256 := PmStr(pMsg, KEY_SHA256);
 end;
 
 end.

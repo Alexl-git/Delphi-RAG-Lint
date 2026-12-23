@@ -234,6 +234,7 @@ type
     FDialect: string;
     FProtocol: Integer;
     FProtocolMin: Integer;
+    FProtocolRev: Integer;
     FBitness: Integer;
     FServer: string;
     FStarted: Boolean;
@@ -294,6 +295,23 @@ type
     /// <param name="pTable">The table.</param>
     /// <returns>Columns, key, rows.</returns>
     function Describe(const pTable: string): TPipeModTableInfo;
+    /// <summary>describe with "meta": true (revision 2, cap field-meta); waits up to the done timeout because the meta
+    /// scan may read the whole table.</summary>
+    /// <param name="pTable">The table.</param>
+    /// <returns>Columns, key, rows plus table and column meta.</returns>
+    /// <exception cref="EPipeModError">E_CAP_MISSING (host side, nothing sent) when the module did not list
+    /// field-meta; else the module's error.</exception>
+    function DescribeMeta(const pTable: string): TPipeModTableMeta;
+    /// <summary>finish (revision 2, cap finish): completes a write-new target after the last write-end; waits up to the
+    /// done timeout.</summary>
+    /// <returns>File, bytes and SHA-256 the module reports.</returns>
+    /// <exception cref="EPipeModError">E_CAP_MISSING (host side, nothing sent) when the module did not list finish;
+    /// else the module's error (E_LIMIT, E_INTERNAL).</exception>
+    function Finish: TPipeModFinishInfo;
+    /// <summary>True when hello listed the capability.</summary>
+    /// <param name="pCap">PM_CAP_...</param>
+    /// <returns>True when present.</returns>
+    function HasCap(const pCap: string): Boolean;
     /// <summary>count.</summary>
     /// <param name="pTable">The table.</param>
     /// <returns>Rows.</returns>
@@ -319,6 +337,8 @@ type
     property Protocol: Integer read FProtocol;
     /// <summary>protocol_min of hello.</summary>
     property ProtocolMin: Integer read FProtocolMin;
+    /// <summary>protocol_rev of hello (1 when absent: every 2.3 module).</summary>
+    property ProtocolRev: Integer read FProtocolRev;
     /// <summary>32 or 64.</summary>
     property Bitness: Integer read FBitness;
     /// <summary>driver.name of hello.</summary>
@@ -993,6 +1013,7 @@ begin
   try
     FProtocol := PmInt32(VReply, 'protocol', -1);
     FProtocolMin := PmInt32(VReply, 'protocol_min', FProtocol);
+    FProtocolRev := PmInt32(VReply, 'protocol_rev', 1);
     if (FProtocolMin > PM_PROTOCOL) or (FProtocol < PM_PROTOCOL) then
       raise EPipeModError.CreateCode(E_PROTOCOL_VERSION, Format('host speaks protocol %d, module %s speaks %d..%d: %s',
         [PM_PROTOCOL, FKind, FProtocolMin, FProtocol, FProcess.Exe]));
@@ -1059,6 +1080,44 @@ begin
   VReply := Request(VMsg, PM_T_DESCRIBED, FTimeouts.FirstFrame);
   try
     Result := PmTableInfoFromJson(VReply);
+  finally
+    VReply.Free;
+  end;
+end;
+
+function TPipeModClient.HasCap(const pCap: string): Boolean;
+begin
+  Result := PmHasCap(FCaps, pCap);
+end;
+
+function TPipeModClient.DescribeMeta(const pTable: string): TPipeModTableMeta;
+var
+  VMsg, VReply: TJSONObject;
+begin
+  if not HasCap(PM_CAP_FIELD_META) then
+    raise EPipeModError.CreateCode(E_CAP_MISSING, Format('module %s (%s) does not list the %s capability',
+      [FKind, FProcess.Exe, PM_CAP_FIELD_META])).At(pTable, '', -1, -1);
+  VMsg := PmMessage(PM_T_DESCRIBE);
+  VMsg.AddPair('table', pTable);
+  VMsg.AddPair('meta', TJSONBool.Create(True));
+  VReply := Request(VMsg, PM_T_DESCRIBED, FTimeouts.Done);
+  try
+    Result := PmTableMetaFromJson(VReply);
+  finally
+    VReply.Free;
+  end;
+end;
+
+function TPipeModClient.Finish: TPipeModFinishInfo;
+var
+  VReply: TJSONObject;
+begin
+  if not HasCap(PM_CAP_FINISH) then
+    raise EPipeModError.CreateCode(E_CAP_MISSING, Format('module %s (%s) does not list the %s capability',
+      [FKind, FProcess.Exe, PM_CAP_FINISH]));
+  VReply := Request(PmMessage(PM_T_FINISH), PM_T_FINISHED, FTimeouts.Done);
+  try
+    Result := PmFinishedFromJson(VReply);
   finally
     VReply.Free;
   end;
