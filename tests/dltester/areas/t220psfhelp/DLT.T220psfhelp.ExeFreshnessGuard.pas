@@ -82,7 +82,7 @@ const
   ID_FLOOR = 'at least 95% of runners contribute a RESOLVED exe site (coverage floor; runners retired into a DLTester twin count as covered)';
   ID_FLOORB = 'CONTROL: the floor is 95% -- 94 covered of 100 fails it, 95 of 100 meets it (2.3 INT23B)';
   ID_FLOORT = 'CONTROL: the live counts WITHOUT the twinned runners fall below the floor (the twins carry the coverage, 2.3 INT23B)';
-  ID_FLOORD = CONTROL: dropping 5% of the covered runners from the live counts fails the 95% floor (and would still pass a 70% floor);
+  ID_FLOORD = 'CONTROL: dropping 5% of the covered runners from the live counts fails the 95% floor (and would still pass a 70% floor)';
   ID_RESOLVE = 'every extracted exe literal resolves to a concrete path';
   ID_DBG_OLD = REL_DBG + ' is not older than the newest source file';
   ID_DEP_OLD = REL_DEP + ' is not older than the newest source file';
@@ -369,7 +369,7 @@ begin
         FRec.Add(ID_FLOOR, FloorMet(Num, Den), Format('%d of %d = %d of %d PS runners + %d twinned; floor %d%%', [Num, Den, WithResolved, Length(Runners), Twinned.Count, FLOOR_PCT]));
         FRec.Add(ID_FLOORB, (not FloorMet(94, 100)) and FloorMet(95, 100), Format('94/100 met=%s, 95/100 met=%s', [BoolToStr(FloorMet(94, 100), True), BoolToStr(FloorMet(95, 100), True)]));
         var Dropped: Integer:= Num - (Den + 19) div 20;  // positive control: 5 % of the population no longer covered
-        FRec.Add(ID_FLOORD, (not FloorMet(Dropped, Den)) and (Dropped * 100 >= Den * 70), Format(%d of %d after dropping 5%%: floor %d%% met=%s, [Dropped, Den, FLOOR_PCT, BoolToStr(FloorMet(Dropped, Den), True)]));
+        FRec.Add(ID_FLOORD, (not FloorMet(Dropped, Den)) and (Dropped * 100 >= Den * 70), Format('%d of %d after dropping 5%%: floor %d%% met=%s', [Dropped, Den, FLOOR_PCT, BoolToStr(FloorMet(Dropped, Den), True)]));
         FRec.Add(ID_FLOORT, (Twinned.Count > 0) and not FloorMet(WithResolved, Length(Runners)), Format('%d of %d PS runners alone, %d twinned dropped', [WithResolved, Length(Runners), Twinned.Count]));
       finally
         Twinned.Free;
