@@ -125,4 +125,7 @@ begin
   Assert.AreEqual(LCli, LLsp, 'LSP = CLI without a profile');
 end;
 
+initialization
+  TDUnitX.RegisterTestFixture(TDLV240HouseProfB24Test);
+
 end.

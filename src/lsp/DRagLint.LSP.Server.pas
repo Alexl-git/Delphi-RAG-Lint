@@ -2657,6 +2657,7 @@ uses
   DRagLint.Query.ExceptionFacts, { D1 (wave 148): the Raises: hover line and the exception lens }
   DRagLint.Lint.MissingUses, { MISSING_USES_RULE: publish + codeAction } // dl:unit DRagLint.Lint.MissingUses accepted -- MISSING_USES_RULE is the rule id the checker reports under, so the id travels with TMissingUsesChecker
   DRagLint.Project.DefineProfile,
+  DRagLint.Project.Settings, { 2.4 IDESETTINGS24: LoadProblem + SETTINGS_IGNORED_PREFIX, the CLI's malformed-settings warning }
   DRagLint.Symbol.Describe,  // DescribeDeclaredType: the type a hover shows for a value kind
   DRagLint.Convert.PropTree, // ClearPropertyDeclaredTypeCache: a reopened DB must not answer from old rows
   DRagLint.Diagnostics.ParseCache, // 151 CF: TAstParseCache.ApplyPreprocess -- the key of IdentTreeFor's parse cache
@@ -7692,6 +7693,20 @@ begin
         (LItem as TJSONObject).RemovePair('source').Free;
         (LItem as TJSONObject).AddPair('source', 'drag-lint (unowned)');
       end;
+  { 2.4 IDESETTINGS24: LoadForIde ignores an unreadable _D-RAG\drag-lint-project.json, as the CLI does; say so with
+    the CLI's text, once per problem: on stderr and as a window/showMessage warning, the channel ContextNotice uses
+    for a file's configuration faults. }
+  var SettingsProblem: string:= TProjectSettings.LoadProblem(Path);
+  var SettingsKey: string:= 'settings|' + LowerCase(SettingsProblem);
+  if (SettingsProblem <> '') and not FNoticed.ContainsKey(SettingsKey) then
+  begin
+    FNoticed.Add(SettingsKey, 1);
+    Writeln(ErrOutput, SETTINGS_IGNORED_PREFIX, SettingsProblem);
+    var WarnParams: TJSONObject:= TJSONObject.Create;
+    WarnParams.AddPair('type'   , TJSONNumber.Create(LSP_MSG_TYPE_WARNING));
+    WarnParams.AddPair('message', SETTINGS_IGNORED_PREFIX + SettingsProblem);
+    QueueNotification('window/showMessage', WarnParams);
+  end;
   FFixDiags.AddOrSetValue(LowerCase(Path), Diags.ToJSON); { 1.52 VSFIX: fix-all reads the file-wide set a range-filtered context cannot give }
   Notif:= TJSONObject.Create;
   try

@@ -324,7 +324,7 @@ begin
     on E: ESettingsError do
     begin
       { LoadLintConfig runs several times per lint call: one warning per distinct message }
-      if E.Message <> GLastWarning then Writeln(ErrOutput, 'drag-lint: settings ignored: ', E.Message);
+      if E.Message <> GLastWarning then Writeln(ErrOutput, SETTINGS_IGNORED_PREFIX, E.Message);
       GLastWarning:= E.Message;
       Result:= nil;
     end;

@@ -23,6 +23,11 @@ uses
   , System.JSON
   ;
 
+const
+  /// <summary>The prefix of the warning for unreadable settings (then the ESettingsError text); the CLI prints it on
+  /// stderr, the LSP sends it as a window/showMessage warning (2.4 IDESETTINGS24).</summary>
+  SETTINGS_IGNORED_PREFIX = 'drag-lint: settings ignored: ';
+
 type
   /// <summary>Raised for every user-facing refusal: unknown key, bad value, key not
   /// settable or not local-allowed, malformed file.</summary>
@@ -416,6 +421,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ResolveAnchor(const pProject, pInFile, pDb, pCwd: string): string; static;
+    /// <summary>Why the settings of a source file's project cannot be read: the ESettingsError text Create raises
+    /// for its anchor (the nearest folder holding _D-RAG), the text the CLI prints after "settings ignored: ".</summary>
+    /// <param name="pInFile">A source file; its project anchor names the settings files.</param>
+    /// <returns>'' when no anchor resolves or both files read cleanly (a missing file is clean).</returns>
+    /// <remarks>2.4 IDESETTINGS24: the LSP path ignores unreadable settings as the CLI does and reports this text.</remarks>
+    class function LoadProblem(const pInFile: string): string; static;
     /// <summary>Reads both files; a missing file is an empty object.</summary>
     /// <param name="pAnchor">The project folder (see ResolveAnchor).</param>
     /// <exception cref="ESettingsError">A file is not valid JSON or its root is not an object.</exception>
@@ -719,6 +730,18 @@ begin
   Result:= AnchorDirForDb(pDb);
   if Result <> '' then Exit;
   Result:= WalkUp(pCwd);
+end;
+
+class function TProjectSettings.LoadProblem(const pInFile: string): string;
+begin
+  Result:= '';
+  var LAnchor: string:= ResolveAnchor('', pInFile, '', '');
+  if LAnchor = '' then Exit;
+  try
+    TProjectSettings.Create(LAnchor).Free;
+  except
+    on E: ESettingsError do Result:= E.Message;
+  end;
 end;
 
 class function TProjectSettings.FindPair(pObj: TJSONObject; const pName: string): TJSONPair;

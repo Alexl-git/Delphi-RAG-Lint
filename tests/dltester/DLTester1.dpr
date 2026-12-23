@@ -835,7 +835,9 @@ uses
   DLT.Area.V240meta24 in 'areas\v240meta24\DLT.Area.V240meta24.pas',
   DLT.V240meta24.Notices in 'areas\v240meta24\DLT.V240meta24.Notices.pas',
   DLT.Area.V240stalereidx24 in 'areas\v240stalereidx24\DLT.Area.V240stalereidx24.pas',
-  DLT.V240stalereidx24.Reindex in 'areas\v240stalereidx24\DLT.V240stalereidx24.Reindex.pas';
+  DLT.V240stalereidx24.Reindex in 'areas\v240stalereidx24\DLT.V240stalereidx24.Reindex.pas',
+  DLT.Area.V240idesettings24 in 'areas\v240idesettings24\DLT.Area.V240idesettings24.pas',
+  DLT.V240idesettings24.MalformedSettings in 'areas\v240idesettings24\DLT.V240idesettings24.MalformedSettings.pas';
 
 const
   EXIT_FAILED = 1;
