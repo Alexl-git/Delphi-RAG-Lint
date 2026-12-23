@@ -89,6 +89,8 @@ uses
   DLT.Area.Fp1682 in 'areas\fp1682\DLT.Area.Fp1682.pas',
   DLT.Area.V169read169rules in 'areas\v169read169rules\DLT.Area.V169read169rules.pas',
   DLT.Area.V169allowfix in 'areas\v169allowfix\DLT.Area.V169allowfix.pas',
+  DLT.Area.V240clibugs24e in 'areas\v240clibugs24e\DLT.Area.V240clibugs24e.pas',
+  DLT.V240clibugs24e.Cli in 'areas\v240clibugs24e\DLT.V240clibugs24e.Cli.pas',
   DLT.Area.V1691reparse in 'areas\v1691reparse\DLT.Area.V1691reparse.pas',
   DLT.Area.V169sonar2 in 'areas\v169sonar2\DLT.Area.V169sonar2.pas',
   DLT.Area.Pipemod in 'areas\pipemod\DLT.Area.Pipemod.pas',

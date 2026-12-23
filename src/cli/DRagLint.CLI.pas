@@ -8706,6 +8706,24 @@ begin
   Result:= if Hits = 0 then 1 else 0;
 end;
 
+/// <summary>The --kind / --name narrowing of `query find` on its doc paths (v240 CLIBUGS24-E).</summary>
+/// <param name="ASyms">The rows the store query returned.</param>
+/// <param name="AKind">--kind K ('' = any kind); compared with the kind text, case-insensitively.</param>
+/// <param name="AName">--name N ('' = any name); an EXACT, case-insensitive match on the symbol's simple name, as on the --decl-contains path.</param>
+/// <returns>The rows that satisfy every non-empty filter, in their original order.</returns>
+/// <remarks>--doc-tag and --doc-contains take no kind or name in the store, so the flags were parsed and ignored there
+/// and the answer was every symbol carrying the tag. Applying the filter to the rows is idempotent for --no-docs, whose
+/// store query already takes the kind.</remarks>
+function KeepKindAndName(const ASyms: TArray<TSymbol>; const AKind, AName: string): TArray<TSymbol>;
+begin
+  Result:= nil;
+  for var Sym: TSymbol in ASyms do
+  begin
+    if (AKind <> '') and (not SameText(Sym.Kind.ToText, AKind)) then Continue;
+    if (AName <> '') and (not SameText(Sym.Name, AName)) then Continue;
+    Result:= Result + [Sym];
+  end;
+end;
 // v0.16: query find --doc-tag X | --doc-contains Y | --decl-contains Z | --no-docs [--kind K] [--public]
 // Output per result: "<qualified_name>  [<kind>]  <file_path>:<start_line>"
 // Exit 0 if any results, 1 if none, 2 on usage error or a missing/stale db.
@@ -8778,6 +8796,8 @@ begin
   if AArgs.NoDocs then Syms:= Store.FindUndocumented(AArgs.Kind, AArgs.PublicOnly)
   else if AArgs.DocTag <> '' then Syms:= Store.FindByDocTag(AArgs.DocTag)
   else Syms:= Store.FindByDocContains(AArgs.DocContains);
+
+  Syms:= KeepKindAndName(Syms, AArgs.Kind, AArgs.Name);
 
   for S in Syms do begin FilePath:= Store.GetFilePath(S.FileId); Writeln(System.SysUtils.Format('%s  [%s]  %s:%d', [S.QualifiedName, S.Kind.ToText, FilePath, S.StartLine])); end;
 
@@ -12536,6 +12556,29 @@ begin
   end;
 end; // function
 
+var
+  { The date review-marker-reason-unreviewed measures stamp age against; 0 = not captured yet. }
+  GReviewToday: TDate = 0;
+
+/// <summary>The one "today" a run measures `review-marker-reason-unreviewed` stamp age against (v240 CLIBUGS24-E).</summary>
+/// <returns>The date captured on the FIRST call of the process, truncated to a whole day: every marker of the run is
+/// judged against the same day, so a run that crosses midnight cannot add findings halfway. The environment variable
+/// DRAGLINT_REVIEW_TODAY=yyyy-mm-dd, when it holds a valid date, replaces the system date (tests; reproducible CI).</returns>
+/// <remarks>Not thread-safe; the lint run calls it from its one thread. The value is cached for the life of the process.</remarks>
+function RunToday: TDate;
+begin
+  if GReviewToday = 0 then
+  begin
+    var Override: string:= GetEnvironmentVariable('DRAGLINT_REVIEW_TODAY');
+    var Parsed: TDateTime;
+    var Iso: TFormatSettings:= TFormatSettings.Create('en-US');
+    Iso.DateSeparator:= '-';
+    Iso.ShortDateFormat:= 'yyyy-mm-dd';
+    if (Override = '') or (not TryStrToDate(Override, Parsed, Iso)) then Parsed:= Date;
+    GReviewToday:= Trunc(Parsed);
+  end;
+  Result:= GReviewToday;
+end;
 /// <summary>The catalogue id closest to a mistyped one, for a "did you mean"
 ///  hint on review-marker-malformed.</summary>
 /// <param name="AId">The id the marker names; not in the catalogue.</param>
@@ -13208,19 +13251,19 @@ begin
               line, so EmitHint's per-line key reports it once. }
             var StampDate: TDate;
             var StampMsg: string:= '';
-            case TReviewMarkers.ReviewStamp(M.Reason, Date, AReviewMaxAgeDays, StampDate) of
+            case TReviewMarkers.ReviewStamp(M.Reason, RunToday, AReviewMaxAgeDays, StampDate) of
               rssMissing  : StampMsg:= Format('dl:ok reason for "%s" carries no REVIEWED <yyyy-mm-dd> stamp -- ' +
                               're-read the reason against the code, then add one, e.g. `-- REVIEWED %s <reason>`.',
-                              [M.RuleId, FormatDateTime('yyyy-mm-dd', Date)]);
+                              [M.RuleId, FormatDateTime('yyyy-mm-dd', RunToday)]);
               rssMalformed: StampMsg:= Format('dl:ok reason for "%s" has a REVIEWED keyword with no valid ' +
                               'yyyy-mm-dd date after it -- write it as `REVIEWED %s`.',
-                              [M.RuleId, FormatDateTime('yyyy-mm-dd', Date)]);
+                              [M.RuleId, FormatDateTime('yyyy-mm-dd', RunToday)]);
               rssFuture   : StampMsg:= Format('dl:ok reason for "%s" is stamped REVIEWED %s, a date in the future -- ' +
                               'a stamp records a review that happened; date it the day it was done.',
                               [M.RuleId, FormatDateTime('yyyy-mm-dd', StampDate)]);
               rssExpired  : StampMsg:= Format('dl:ok reason for "%s" was last REVIEWED %s, %d days ago (limit %d) -- ' +
                               're-read the reason against the code and re-stamp it.',
-                              [M.RuleId, FormatDateTime('yyyy-mm-dd', StampDate), Trunc(Date) - Trunc(StampDate),
+                              [M.RuleId, FormatDateTime('yyyy-mm-dd', StampDate), Trunc(RunToday) - Trunc(StampDate),
                                AReviewMaxAgeDays]);
               rssCurrent  : { a current stamp is the goal -- nothing to report } ;
             end;
