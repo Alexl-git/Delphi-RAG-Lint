@@ -7,6 +7,12 @@
   "since": "1.12.0-alpha",
   "summary": "Shows which files reference a unit, or - with --in - which of its exports one file actually uses",
   "intro": "Read this when cleaning a uses clause or checking an unused-unit-in-uses finding. With --in it lists which of the unit's exports that file references (empty means the uses entry is a dead import); without --in it lists the files that reference the unit and the ones that merely import it.",
+  "help": {
+    "what": "`drag-lint query unit-usage --unit <UnitName>` shows which files reference a unit and which only import it. With `--in <file.pas>` it lists which of the unit's exports that one file actually uses; an empty answer means the uses entry is a dead import.",
+    "when": "Use it when cleaning a uses clause, checking an unused-unit-in-uses finding, or judging how widely a unit is relied on before you change it.",
+    "example": "```text\ndrag-lint query unit-usage --unit OrderUtils --in src\\Report.pas --db _D-RAG\\App.sqlite\n```\n\nprints the symbols of `OrderUtils` that `Report.pas` references, or nothing when the import is dead.",
+    "flags": "`--unit <UnitName>` the unit; `--in <file.pas>` one consumer; `--limit N` caps the file list when `--in` is absent; `--db` names the index; `--json` prints rows for tools."
+  },
   "wikiPage": "query-unit-usage",
   "surfaces": [
     {

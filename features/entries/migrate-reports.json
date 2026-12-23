@@ -7,6 +7,12 @@
   "since": "1.56.0-alpha",
   "summary": "Rewrites the old PowerShell-style COMMAND line of saved reports to the CLI style and lists every file it left alone, with the reason",
   "intro": "Read this when saved compare reports still carry -Target / -Project. migrate-reports changes only the COMMAND line (--target, --project), is optional because compare reads both styles, and never treats a left-alone file as an error.",
+  "help": {
+    "what": "`drag-lint migrate-reports <file-or-folder>...` rewrites the COMMAND line of saved compare reports from the old PowerShell style (`-Target \"T\" -Project \"P\"`) to the CLI style (`--target \"T\" --project \"P\"`). Only that one line changes; a folder is searched with its subfolders, and every file it leaves alone is listed with the reason (no COMMAND line, wrapped or mixed-style line, unknown argument).",
+    "when": "Run it once after upgrading from a release before 1.56 if you keep saved compare reports and want them to read in the current style. It is optional: `compare` reads both styles, so an unmigrated report keeps working.",
+    "example": "```text\ndrag-lint migrate-reports reports\\snapshots --dry-run\n```\n\nlists each report that would change and each one it would skip, and why, without writing anything. Run it again without `--dry-run` to rewrite the COMMAND lines.",
+    "flags": "`--dry-run` previews and writes nothing. `--project <P.dproj>` also searches that project's snapshot folder. `--json` prints the per-file result for scripts. Give one or more files or folders as the arguments."
+  },
   "wikiPage": "migrate-reports",
   "surfaces": [
     {

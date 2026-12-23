@@ -7,6 +7,12 @@
   "since": "1.42.0-alpha",
   "summary": "Project-wide lint rule (info, off by default): a routine whose non-library calls are mostly unresolvable, so impact and call trees are blind inside it",
   "intro": "Read this to find the routines the index cannot see through. It runs in lint-all over a project index plus the library index; library calls are left out, and what remains is reported with its numbers.",
+  "help": {
+    "what": "`opaque-to-analysis` is a project-wide lint rule (info, off by default) reported by `drag-lint lint-all`: it flags a routine whose calls outside the library are mostly unresolvable, so impact analysis and call trees are blind inside it. Library calls are left out and the finding carries the counts.",
+    "when": "Run it when impact or call-tree answers look suspiciously short for one unit: the finding shows which routines the index cannot see through (heavy use of Variants, RTTI, untyped pointers or method references), so you know where to trust the answer less.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule opaque-to-analysis\n```\n\nprints one row per opaque routine with its resolved and unresolved call counts. Turn it on in a profile to see it in every full report.",
+    "flags": "`--rule opaque-to-analysis` runs only this rule (the rule is off until named or enabled); `--project <.dproj>` limits the run to one project; `--json`, `--output <file>` and `--quiet` shape the report; `--library-db` names the library index whose calls are excluded."
+  },
   "wikiPage": "opaque-to-analysis",
   "surfaces": [
     {

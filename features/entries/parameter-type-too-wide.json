@@ -7,6 +7,12 @@
   "since": "1.46.0-alpha",
   "summary": "Project lint rule, ON since 1.52 (warning, autofix): a class-typed parameter that an ancestor type could carry, proved by the narrow-param plan",
   "intro": "Read this to see what parameter-type-too-wide reports and how it relates to narrow-param. It runs in lint-all and lint-project over a project index.",
+  "help": {
+    "what": "`parameter-type-too-wide` is a project lint rule (warning, on since 1.52, with an autofix) reported by `drag-lint lint-all`: a class-typed parameter whose body only needs members an ancestor type already declares. The finding is the narrow-param plan, so every reported parameter can be narrowed by `drag-lint narrow-param`.",
+    "when": "Use it to find where a routine asks for more than it uses, before a refactoring or a test that wants to pass a lighter object.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule parameter-type-too-wide\n```\n\nlists each parameter with its current type and the proposed ancestor. Apply one with `drag-lint narrow-param --routine <QName> --param <name> --apply --project App.dproj`.",
+    "flags": "`--rule parameter-type-too-wide` runs only this rule, `--disable` switches it off; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report; `--changed-since <rev>` checks only units changed since a revision."
+  },
   "wikiPage": "parameter-type-too-wide",
   "surfaces": [
     {

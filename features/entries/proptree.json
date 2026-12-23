@@ -7,6 +7,12 @@
   "since": "1.1.0-alpha",
   "summary": "Recursive deep-property enumerator for a class: flattens its own and inherited properties into dotted paths, recursing into class-typed properties",
   "intro": "List every property of a class, including inherited and nested ones, as dotted paths; the raw material for writing conversion rules.",
+  "help": {
+    "what": "`drag-lint proptree --qname <Class>` lists every property of a class as a flattened dotted path (`Font.Name`, `Columns.Items.Width`), covering its own and inherited properties and recursing into class-typed properties down to a depth. It reads the index; types recovered through the ancestry bridge are written back unless `--no-write-back` is given.",
+    "when": "Use it when you write conversion rules or a persistence mapping and need the exact property paths of a component class, including the inherited ones.",
+    "example": "```text\ndrag-lint proptree --qname Vcl.StdCtrls.TEdit --depth 3 --min-visibility published --db C:\\Projects\\.drag-lint\\library-Win32-D13.sqlite\n```\n\nprints one dotted path per published leaf, three levels deep.",
+    "flags": "`--qname <X>` the class; `--depth N` the recursion depth (default 5, or the `#depth` of a `--rules` book); `--refs-as-leaves` leaves TComponent-typed properties unexpanded; `--min-visibility published|public` filters leaves; `--no-write-back` keeps the query read-only; `--format text|json` or `--json`; `--db` is repeatable."
+  },
   "wikiPage": "proptree",
   "surfaces": [
     {

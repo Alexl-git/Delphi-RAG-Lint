@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Five lint rules: dangling else, write to a read-only file or key, useless try..except, deprecated in a comment only, a doubled word",
   "intro": "Read this when code reads one way and works another way: an else indented like the outer if, a write to a file or a registry key opened for reading, a try..except that only raises again, a comment that says deprecated over a declaration that does not, and a word written twice.",
+  "help": {
+    "what": "Five `drag-lint lint` rules that flag code which does not do what it looks like: `dangling-else` (an else indented like the outer if), `write-to-read-only-open` (a write to a file or registry key opened for reading, off by default), `except-only-reraises` (a try..except that only raises again), `doc-deprecated-without-directive` (a comment says deprecated but the declaration carries no deprecated directive) and `repeated-word` (a word written twice). Each finding names the line and the rule id.",
+    "when": "Turn to these when a reviewer says \"this reads one way and runs another\", or after a merge left an else under the wrong if. They are cheap per-file rules, so they also suit a pre-commit run on the changed units.",
+    "example": "```text\ndrag-lint lint src\\Orders.pas --rule dangling-else\n```\n\nprints one line per misleading else with the file, line and rule id. Add `--rule write-to-read-only-open` (it is off until you name it) to check file and registry access modes in the same run.",
+    "flags": "`--rule <id>` runs only that rule (`--rule help` lists them); `--disable id1,id2` switches rules off; `--json` and `--labels` change the output; `lint-all --db <db>` runs the same rules over a whole indexed project; `drag-lint rules disable --rule <id> --scope line` silences a single line with a reason."
+  },
   "wikiPage": "misread-code-rules",
   "surfaces": [
     {

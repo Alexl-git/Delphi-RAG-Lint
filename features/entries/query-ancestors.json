@@ -7,6 +7,12 @@
   "since": "0.1.0-alpha",
   "summary": "Resolves the transitive class/interface hierarchy of a type",
   "intro": "Read this to see everything a class or interface descends from, or to check whether it descends from one specific ancestor. The answer comes straight from the index.",
+  "help": {
+    "what": "`drag-lint query ancestors --name <type>` prints the whole chain a class or interface descends from, transitively, straight from the index. With `--of <ancestor>` it answers a yes/no question: does the type descend from that ancestor. In the IDE: drag-lint > Inspect Symbol > Ancestors of Type (full chain)....",
+    "when": "Use it when you need to know what a class inherits (before overriding, before narrowing a parameter) or whether a type is a TComponent, TForm or IUnknown in disguise.",
+    "example": "```text\ndrag-lint query ancestors --name TOrderForm --db _D-RAG\\App.sqlite\n```\n\nprints the chain of ancestors of `TOrderForm`, up to `TObject`.",
+    "flags": "`--name <type>` the type; `--of <ancestor>` checks one ancestor; `--db` names the index (repeatable); `--json` prints rows for tools."
+  },
   "wikiPage": "query-ancestors",
   "surfaces": [
     {

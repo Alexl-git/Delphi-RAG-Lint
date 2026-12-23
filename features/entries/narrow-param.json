@@ -7,6 +7,12 @@
   "since": "1.44.1-alpha",
   "summary": "Retypes a class-typed parameter to the deepest ancestor that declares every member the routine uses, when a static proof holds, through the compile gate",
   "intro": "Read this when a routine asks for a wider dependency than it needs: a parameter typed TLeaf whose body only uses what TBase declares. The verb narrows it only when it can prove every use still binds to the same member, names every refusal, and with --apply builds the project before and after and rolls back on any error.",
+  "help": {
+    "what": "`drag-lint narrow-param` retypes a class-typed parameter to the deepest ancestor that declares every member the routine body uses. It proves statically that each use still binds to the same member, names every refusal, and with `--apply` builds the project before and after and rolls back on any error. In the IDE: drag-lint > Refactor > Narrow Parameter Type....",
+    "when": "Use it when a routine takes a wide type (a form, a data module) but only reads a few members, which makes it hard to test and ties callers to the concrete class. The lint rule `parameter-type-too-wide` finds the candidates; this verb fixes them.",
+    "example": "```text\ndrag-lint narrow-param --routine Orders.Print --param pDoc --plan --db _D-RAG\\App.sqlite\n```\n\nprints the new type for `pDoc` or the named reason it cannot be narrowed. `--all` plans every routine of the project, and `--apply --project App.dproj` writes the proven ones.",
+    "flags": "One of `--routine <QName>` (with optional `--param <name>`) or `--all`; one of `--plan`, `--preview-json` or `--apply --project <X.dproj>`. `--no-backup` skips backups; `--no-compile` skips the build gate; `--show-bound` lists what each use binds to; `--json` or `--format json` for tools."
+  },
   "wikiPage": "narrow-param",
   "surfaces": [
     {

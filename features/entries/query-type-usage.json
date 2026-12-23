@@ -7,6 +7,12 @@
   "since": "0.1.0-alpha",
   "summary": "Answers one question, of a list of type names, about one file",
   "intro": "Read this when you have a set of type names, such as types you are about to retire, and need to know whether one file really references any of them. Give it the file and the names; it answers for that one file.",
+  "help": {
+    "what": "`drag-lint query type-usage --in <file.pas> --names A,B,C` answers, for one file, which of a list of type names it really references. It counts declarations, `X.Create` construction sites and inheritance; a name that appears only in a comment or a string literal is correctly not a reference, which is the difference from a text search.",
+    "when": "Use it when you plan to retire or replace a set of types (an RTL surface, say) and need to know per file whether one is actually used.",
+    "example": "```text\ndrag-lint query type-usage --in src\\Report.pas --names TStringList,TList --db _D-RAG\\App.sqlite\n```\n\nprints the names the file references and where it references them.",
+    "flags": "`--in <file.pas>` the file; `--names A,B,C` or `--names-file <f>` the type names; `--db` names the index; `--json` prints rows for tools."
+  },
   "wikiPage": "query-type-usage",
   "surfaces": [
     {

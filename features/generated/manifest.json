@@ -1263,6 +1263,12 @@
       "since": "0.92.0-alpha",
       "summary": "Diagnostic that prints the resolved preprocessor define profile for a project, one symbol per line",
       "intro": "Read this when you need to know which compiler defines are active for a project, platform and configuration, before trusting a preprocess or index result. It prints the resolved define set, one symbol per line, exactly as the indexer sees it.",
+      "help": {
+        "what": "`drag-lint pp-profile` prints the compiler define set the indexer resolves for a project, platform and configuration, one symbol per line. With `--in <file.pas>` it prints the profile of the project that owns that file.",
+        "when": "Run it when a preprocessor result looks wrong (a branch is parsed that you expect to be off) and you need to see the exact defines the index used before trusting a `preprocess-file` or index answer.",
+        "example": "```text\ndrag-lint pp-profile --dproj App.dproj --platform win64 --config Release\n```\n\nprints one define per line (lowercase, for example `cpu64bits` and `assembler`); compare them with the defines in the project options.",
+        "flags": "`--dproj PATH` names the project; `--platform win32|win64` and `--config Release|Debug` pick the build; `--in <file.pas>` with `--db <file.sqlite>` resolves the owning project of a unit instead."
+      },
       "wikiPage": "pp-profile",
       "surfaces": [
         {
@@ -1317,6 +1323,12 @@
       "since": "0.91.0-alpha",
       "summary": "A size escape hatch for an index database that has grown too large: it drops local-variable and parameter symbols and runs VACUUM to reclaim space",
       "intro": "Read this when an index database has grown larger than you want and you do not need per-local symbol lookups right now. It drops local-variable and parameter symbols and runs VACUUM; the call graph is unchanged and the symbols return on the next index.",
+      "help": {
+        "what": "`drag-lint purge-locals --db <index>` is a size escape hatch for an index that has grown too large: it deletes local-variable and parameter symbols and runs VACUUM to give the disk space back. The call graph is unchanged, and the dropped symbols return the next time the project is indexed. In the IDE: drag-lint > Index & Maintenance > Shrink Index (purge locals)....",
+        "when": "Use it when an index file is bigger than you want and you do not need per-local symbol lookups right now (hover on a local, local-variable rules).",
+        "example": "```text\ndrag-lint purge-locals --db _D-RAG\\App.sqlite --json\n```\n\nprints a summary of what was removed. Close the IDE or stop engines first, because VACUUM needs the database to itself.",
+        "flags": "`--db PATH` is required and names the index to shrink; `--json` prints the counts for a script."
+      },
       "wikiPage": "purge-locals",
       "surfaces": [
         {
@@ -3556,6 +3568,12 @@
       "since": "1.19.1-alpha",
       "summary": "Lists every symbol of one kind -- every unit, every class, every enum -- with no name, no doc clause and no row cap",
       "intro": "Read this when you need the complete set of one kind of symbol, for example every unit in a project or library index to fill a picker. It lists them all with no name and no row cap.",
+      "help": {
+        "what": "`drag-lint query --kind <kind> --all` lists every symbol of one kind (every unit, every class, every enum) from an index, with no name, no doc clause and no row cap. Use `--exact` and `--case-sensitive` as for any `query`.",
+        "when": "Use it when you need the complete set rather than a search result, for example every unit of a project index to fill a picker or to check that a unit is a member.",
+        "example": "```text\ndrag-lint query --kind unit --all --db _D-RAG\\App.sqlite --json\n```\n\nprints one row per unit in the project index, uncapped.",
+        "flags": "`--kind <kind>` with `--all` selects the set; `--name`, `--exact` and `--case-sensitive` narrow or tighten matching; `--db` names the index; `--json` prints rows for tools."
+      },
       "wikiPage": "query-kind-all",
       "surfaces": [
         {
@@ -3618,6 +3636,12 @@
       "since": "1.8.0-alpha",
       "summary": "Case-insensitive substring search over symbol names",
       "intro": "Read this when you do not know the identifier yet. It does a case-insensitive substring search over symbol names, so a fragment such as SVG finds the types that matter.",
+      "help": {
+        "what": "`drag-lint query --name-like <substring>` does a case-insensitive substring search over symbol names and prints the matches, shortest name first. It is the discovery query for when you do not know the identifier yet.",
+        "when": "Use it when you remember a fragment of a name (`SVG`, `Invoice`) but not the symbol, then follow up with `query --name` or `context` on the one you want.",
+        "example": "```text\ndrag-lint query --name-like Invoice --kind class,interface --limit 20 --db _D-RAG\\App.sqlite\n```\n\nprints up to 20 classes and interfaces whose name contains `Invoice`.",
+        "flags": "`--name-like <substring>` the fragment; `--kind class,interface,...` filters by symbol kind; `--limit N` caps rows; `--db` names the index; `--json` prints rows for tools."
+      },
       "wikiPage": "query-name-like",
       "surfaces": [
         {
@@ -3678,6 +3702,12 @@
       "since": "1.38.0-alpha",
       "summary": "Keeps only text hits in routines within N call-graph hops of a symbol",
       "intro": "Read this when a message or constant matches in many places and you only care about the ones near the code you are changing. It restricts a query --text search to routines within 1 to 3 call-graph hops of a seed symbol.",
+      "help": {
+        "what": "`drag-lint query --text \"<phrase>\" --near <QName>` keeps only the text hits that sit in routines within 1 to 3 call-graph hops of a seed symbol. A message, caption or constant that matches in many places is cut down to those close to the code you are changing.",
+        "when": "Use it when a plain `query --text` returns too many hits across the project and you care only about the ones reachable from, or leading to, one routine.",
+        "example": "```text\ndrag-lint query --text \"Invoice not found\" --near Orders.TOrder.Post --hops 2 --db _D-RAG\\App.sqlite\n```\n\nprints only the hits in routines within two hops of `TOrder.Post`.",
+        "flags": "`--near <QName>` the seed; `--hops 1..3` the call-graph distance; `--hops-uses` also follows uses edges; `--near-boost` ranks near hits first instead of dropping the others; `--db`, `--json`."
+      },
       "wikiPage": "query-text-near",
       "surfaces": [
         {
@@ -3748,6 +3778,12 @@
       "since": "0.1.0-alpha",
       "summary": "Resolves the transitive class/interface hierarchy of a type",
       "intro": "Read this to see everything a class or interface descends from, or to check whether it descends from one specific ancestor. The answer comes straight from the index.",
+      "help": {
+        "what": "`drag-lint query ancestors --name <type>` prints the whole chain a class or interface descends from, transitively, straight from the index. With `--of <ancestor>` it answers a yes/no question: does the type descend from that ancestor. In the IDE: drag-lint > Inspect Symbol > Ancestors of Type (full chain)....",
+        "when": "Use it when you need to know what a class inherits (before overriding, before narrowing a parameter) or whether a type is a TComponent, TForm or IUnknown in disguise.",
+        "example": "```text\ndrag-lint query ancestors --name TOrderForm --db _D-RAG\\App.sqlite\n```\n\nprints the chain of ancestors of `TOrderForm`, up to `TObject`.",
+        "flags": "`--name <type>` the type; `--of <ancestor>` checks one ancestor; `--db` names the index (repeatable); `--json` prints rows for tools."
+      },
       "wikiPage": "query-ancestors",
       "surfaces": [
         {
@@ -3807,6 +3843,12 @@
       "since": "1.2.2-alpha",
       "summary": "The reverse of query ancestors: lists every class that descends from a given ancestor, across all scanned databases",
       "intro": "Read this to answer what derives from this class. It lists every class that descends from a given ancestor across all scanned indexes; derived interfaces are left out on purpose.",
+      "help": {
+        "what": "`drag-lint query descendants --of <ancestor>` is the reverse of `query ancestors`: it lists every class that descends from the ancestor, across all scanned indexes. Derived interfaces are left out on purpose. In the IDE: drag-lint > Inspect Symbol > Descendants of Class....",
+        "when": "Use it before changing a base class to see who inherits it, or to fill a class picker. Exit code 1 means the ancestor was not found.",
+        "example": "```text\ndrag-lint query descendants --of TBaseForm --db _D-RAG\\App.sqlite\n```\n\nprints each class that descends from `TBaseForm`, directly or through other classes.",
+        "flags": "`--of <ancestor>` is required; `--db` names an index and may be repeated; `--json` prints rows for scripts."
+      },
       "wikiPage": "query-descendants",
       "surfaces": [
         {
@@ -3862,6 +3904,12 @@
       "since": "0.1.0-alpha",
       "summary": "Lists callers of a routine by name, with an option to restrict results to precise, resolved callers",
       "intro": "Read this to see who calls a routine. Give it the bare member name; with --resolved it keeps only precise, resolved callers and also shows who reads or writes a property or field. With `--receiver-type <mask>` (1.65) it keeps only the call sites whose receiver's static type matches, library-bound sites included; the MCP find_callers tool takes receiver_type.",
+      "help": {
+        "what": "`drag-lint query find-callers --name <callee>` lists the call sites of a routine by its bare member name. With `--resolved` it keeps only precise, resolved callers and also shows who reads or writes a property or field; with `--receiver-type <mask>` it keeps only sites whose receiver's static type matches. In the IDE: drag-lint > Find Usages.... The MCP tool is `find_callers`.",
+        "when": "Use it before you change a routine's signature or behaviour, to see every place that would feel it. Give the bare name (`Post`), not `TOrder.Post`; use `--qname Unit.TClass.Method` for one exact routine.",
+        "example": "```text\ndrag-lint query find-callers --name Post --resolved --db _D-RAG\\App.sqlite --context 2\n```\n\nprints each caller with file, line and two lines of source around the call.",
+        "flags": "`--name <callee>` or `--qname <Unit.TClass.Method>` (the same as `--resolved`); `--resolved` precise callers only; `--receiver-type <type|qname|mask>`; `--context N` lines of source; `--dl-only` answers from the reproducible DL edges alone; `--db` and `--json`."
+      },
       "wikiPage": "query-find-callers",
       "surfaces": [
         {
@@ -3939,6 +3987,12 @@
       "since": "1.65.0-alpha",
       "summary": "Counts or lists the indexed symbols inside each REGION of a unit, e.g. the DB-RAD regions of generated ORM code",
       "intro": "Read this to see what a region holds before regenerating or adopting it. --region matches an id, a key or a mask; a body-fragment region names its enclosing routine.",
+      "help": {
+        "what": "`drag-lint query regions` counts or lists the indexed symbols inside each REGION of a unit, for example the DB-RAD regions of generated ORM code. `--region` matches a region id, key or mask, and a body-fragment region names its enclosing routine.",
+        "when": "Use it before regenerating or adopting a region, to see exactly what it holds and which routines live inside it.",
+        "example": "```text\ndrag-lint query regions --in OrderData.pas --list --db _D-RAG\\App.sqlite\n```\n\nprints each region of `OrderData.pas` with its symbols; leave `--list` out for counts only.",
+        "flags": "`--in <path|tail|mask>` selects the unit; `--region <id|key|mask>` selects regions; `--list` prints the symbols instead of counts; `--db` names the index; `--json` prints rows for tools."
+      },
       "wikiPage": "query-regions",
       "surfaces": [
         {
@@ -3996,6 +4050,12 @@
       "since": "0.1.0-alpha",
       "summary": "Answers one question, of a list of type names, about one file",
       "intro": "Read this when you have a set of type names, such as types you are about to retire, and need to know whether one file really references any of them. Give it the file and the names; it answers for that one file.",
+      "help": {
+        "what": "`drag-lint query type-usage --in <file.pas> --names A,B,C` answers, for one file, which of a list of type names it really references. It counts declarations, `X.Create` construction sites and inheritance; a name that appears only in a comment or a string literal is correctly not a reference, which is the difference from a text search.",
+        "when": "Use it when you plan to retire or replace a set of types (an RTL surface, say) and need to know per file whether one is actually used.",
+        "example": "```text\ndrag-lint query type-usage --in src\\Report.pas --names TStringList,TList --db _D-RAG\\App.sqlite\n```\n\nprints the names the file references and where it references them.",
+        "flags": "`--in <file.pas>` the file; `--names A,B,C` or `--names-file <f>` the type names; `--db` names the index; `--json` prints rows for tools."
+      },
       "wikiPage": "query-type-usage",
       "surfaces": [
         {
@@ -4059,6 +4119,12 @@
       "since": "0.66.0-alpha",
       "summary": "Resolves a type's category -- float, string, class, interface, and so on",
       "intro": "Read this when you need to know what kind of type a name is, such as float, string, class or interface, before writing code against it. Give it the type name and it resolves the category from the index.",
+      "help": {
+        "what": "`drag-lint query typecat --name <type>` resolves a type's category from the index: float, string, class, interface and so on.",
+        "when": "Use it before writing code or a rule that depends on what kind of type a name is (is `TFoo` a class or a record, is `TMyFloat` a float alias).",
+        "example": "```text\ndrag-lint query typecat --name TDateTime --db _D-RAG\\App.sqlite\n```\n\nprints the category of `TDateTime` (a float type) as resolved through its alias chain.",
+        "flags": "`--name <type>` the type name; `--db` names the index (repeatable); `--json` prints the answer for tools."
+      },
       "wikiPage": "query-typecat",
       "surfaces": [
         {
@@ -4114,6 +4180,12 @@
       "since": "1.12.0-alpha",
       "summary": "Shows which files reference a unit, or - with --in - which of its exports one file actually uses",
       "intro": "Read this when cleaning a uses clause or checking an unused-unit-in-uses finding. With --in it lists which of the unit's exports that file references (empty means the uses entry is a dead import); without --in it lists the files that reference the unit and the ones that merely import it.",
+      "help": {
+        "what": "`drag-lint query unit-usage --unit <UnitName>` shows which files reference a unit and which only import it. With `--in <file.pas>` it lists which of the unit's exports that one file actually uses; an empty answer means the uses entry is a dead import.",
+        "when": "Use it when cleaning a uses clause, checking an unused-unit-in-uses finding, or judging how widely a unit is relied on before you change it.",
+        "example": "```text\ndrag-lint query unit-usage --unit OrderUtils --in src\\Report.pas --db _D-RAG\\App.sqlite\n```\n\nprints the symbols of `OrderUtils` that `Report.pas` references, or nothing when the import is dead.",
+        "flags": "`--unit <UnitName>` the unit; `--in <file.pas>` one consumer; `--limit N` caps the file list when `--in` is absent; `--db` names the index; `--json` prints rows for tools."
+      },
       "wikiPage": "query-unit-usage",
       "surfaces": [
         {
@@ -21840,6 +21912,12 @@
       "since": "2.1.0",
       "summary": "Five lint rules: dangling else, write to a read-only file or key, useless try..except, deprecated in a comment only, a doubled word",
       "intro": "Read this when code reads one way and works another way: an else indented like the outer if, a write to a file or a registry key opened for reading, a try..except that only raises again, a comment that says deprecated over a declaration that does not, and a word written twice.",
+      "help": {
+        "what": "Five `drag-lint lint` rules that flag code which does not do what it looks like: `dangling-else` (an else indented like the outer if), `write-to-read-only-open` (a write to a file or registry key opened for reading, off by default), `except-only-reraises` (a try..except that only raises again), `doc-deprecated-without-directive` (a comment says deprecated but the declaration carries no deprecated directive) and `repeated-word` (a word written twice). Each finding names the line and the rule id.",
+        "when": "Turn to these when a reviewer says \"this reads one way and runs another\", or after a merge left an else under the wrong if. They are cheap per-file rules, so they also suit a pre-commit run on the changed units.",
+        "example": "```text\ndrag-lint lint src\\Orders.pas --rule dangling-else\n```\n\nprints one line per misleading else with the file, line and rule id. Add `--rule write-to-read-only-open` (it is off until you name it) to check file and registry access modes in the same run.",
+        "flags": "`--rule <id>` runs only that rule (`--rule help` lists them); `--disable id1,id2` switches rules off; `--json` and `--labels` change the output; `lint-all --db <db>` runs the same rules over a whole indexed project; `drag-lint rules disable --rule <id> --scope line` silences a single line with a reason."
+      },
       "wikiPage": "misread-code-rules",
       "surfaces": [
         {
@@ -22166,6 +22244,12 @@
       "since": "1.42.0-alpha",
       "summary": "Project-wide lint rule (info, off by default): a routine whose non-library calls are mostly unresolvable, so impact and call trees are blind inside it",
       "intro": "Read this to find the routines the index cannot see through. It runs in lint-all over a project index plus the library index; library calls are left out, and what remains is reported with its numbers.",
+      "help": {
+        "what": "`opaque-to-analysis` is a project-wide lint rule (info, off by default) reported by `drag-lint lint-all`: it flags a routine whose calls outside the library are mostly unresolvable, so impact analysis and call trees are blind inside it. Library calls are left out and the finding carries the counts.",
+        "when": "Run it when impact or call-tree answers look suspiciously short for one unit: the finding shows which routines the index cannot see through (heavy use of Variants, RTTI, untyped pointers or method references), so you know where to trust the answer less.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule opaque-to-analysis\n```\n\nprints one row per opaque routine with its resolved and unresolved call counts. Turn it on in a profile to see it in every full report.",
+        "flags": "`--rule opaque-to-analysis` runs only this rule (the rule is off until named or enabled); `--project <.dproj>` limits the run to one project; `--json`, `--output <file>` and `--quiet` shape the report; `--library-db` names the library index whose calls are excluded."
+      },
       "wikiPage": "opaque-to-analysis",
       "surfaces": [
         {
@@ -22380,6 +22464,12 @@
       "since": "1.46.0-alpha",
       "summary": "Project lint rule, ON since 1.52 (warning, autofix): a class-typed parameter that an ancestor type could carry, proved by the narrow-param plan",
       "intro": "Read this to see what parameter-type-too-wide reports and how it relates to narrow-param. It runs in lint-all and lint-project over a project index.",
+      "help": {
+        "what": "`parameter-type-too-wide` is a project lint rule (warning, on since 1.52, with an autofix) reported by `drag-lint lint-all`: a class-typed parameter whose body only needs members an ancestor type already declares. The finding is the narrow-param plan, so every reported parameter can be narrowed by `drag-lint narrow-param`.",
+        "when": "Use it to find where a routine asks for more than it uses, before a refactoring or a test that wants to pass a lighter object.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule parameter-type-too-wide\n```\n\nlists each parameter with its current type and the proposed ancestor. Apply one with `drag-lint narrow-param --routine <QName> --param <name> --apply --project App.dproj`.",
+        "flags": "`--rule parameter-type-too-wide` runs only this rule, `--disable` switches it off; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report; `--changed-since <rev>` checks only units changed since a revision."
+      },
       "wikiPage": "parameter-type-too-wide",
       "surfaces": [
         {
@@ -23023,6 +23113,12 @@
       "since": "1.29.0-alpha",
       "summary": "A naming fix on a unit several project indexes own renames it in every owner or in none, after an IDE confirmation listing the projects",
       "intro": "Use it when a naming finding (const-casing, type-name-prefix, ...) sits in a unit that more than one project compiles: the rename is checked and applied in every indexed project, or refused with the reason.",
+      "help": {
+        "what": "When a naming finding from `drag-lint lint` (const-casing, type-name-prefix and the other naming rules) sits in a unit that several indexed projects compile, the rename is checked in every owning project and applied in all of them or in none. In the IDE the Fix action lists the owning projects and asks for a confirmation first.",
+        "when": "Use it when a quick-fix on a shared unit would otherwise rename the symbol in one project and leave the others failing to compile. The all-or-none rule is the reason to prefer it over a text replace across projects.",
+        "example": "```text\ndrag-lint lint src\\Shared\\Consts.pas --fix --fix-line 14 --fix-rule const-casing --db _D-RAG\\App.sqlite\n```\n\nshows the rename for the constant on line 14 and, when other projects compile the unit, names them; in the IDE the lightbulb on the finding asks you to confirm the project list before anything is written.",
+        "flags": "The rename uses the `lint --fix` flags: `--fix-rule <id>` picks the naming rule, `--fix-line <L>` the line, `--db <db>` the index of the project you are in; `drag-lint rules --category naming` lists the rules that can be fixed. The other owners are found from the shared-unit marker and the manifest."
+      },
       "wikiPage": "Multi-Project-Rename",
       "surfaces": [
         {
@@ -31610,6 +31706,12 @@
       "since": "2.1.0",
       "summary": "Moves a unit-level routine, constant or type to another unit (with the uses entries it needs), or a class member to another class; refuses with a named reason",
       "intro": "Read this when a declaration sits in the wrong unit or class. --to-unit: the declaration goes to the target's interface, a body to its implementation, every user gains the target in uses. --to-class: a member moves up to an ancestor, or a method moves to the class of a field and the old one becomes a delegate; the class may be in another unit, which gains the uses it needs. Callers are not edited. Refusals are named (uses cycle, name clash, self-use, visibility, virtual chain). --apply goes through the compile gate.",
+      "help": {
+        "what": "`drag-lint move-member --name <unit.Symbol>` moves one declaration. With `--to-unit <Unit>` a unit-level routine, constant or type goes to that unit (the declaration to its interface, a body to its implementation, every user gains the target in uses); with `--to-class <Class>` a class member moves up to an ancestor, or to the class of a field (`--via <Field>`) leaving a delegate behind. In the IDE it is drag-lint > Refactor > Move Member....",
+        "when": "Use it when a routine, constant or type sits in the wrong unit, or a method belongs in an ancestor or a collaborator class. It refuses with a named reason (uses cycle, name clash, self-use, visibility, virtual chain) instead of producing code that does not build.",
+        "example": "```text\ndrag-lint move-member --name Orders.FormatTotal --to-unit OrderFormat --plan --db _D-RAG\\App.sqlite\n```\n\nprints the plan: the edits in each unit, or the named refusal. When it looks right, repeat with `--apply --project App.dproj` to write the edits through the compile gate.",
+        "flags": "Choose exactly one of `--plan` (print the edits), `--preview-json` (the same as JSON for a tool) or `--apply` (write; with `--project <X.dproj>` it builds before and after and rolls back on an error; `--no-compile-gate` skips that build). `--widen-visibility` makes a member another unit could not see public. `--no-backup` skips the .bak files. `--db` names the index, `--json` or `--format json` the output."
+      },
       "wikiPage": "move-member",
       "surfaces": [
         {
@@ -31731,6 +31833,12 @@
       "since": "1.44.1-alpha",
       "summary": "Retypes a class-typed parameter to the deepest ancestor that declares every member the routine uses, when a static proof holds, through the compile gate",
       "intro": "Read this when a routine asks for a wider dependency than it needs: a parameter typed TLeaf whose body only uses what TBase declares. The verb narrows it only when it can prove every use still binds to the same member, names every refusal, and with --apply builds the project before and after and rolls back on any error.",
+      "help": {
+        "what": "`drag-lint narrow-param` retypes a class-typed parameter to the deepest ancestor that declares every member the routine body uses. It proves statically that each use still binds to the same member, names every refusal, and with `--apply` builds the project before and after and rolls back on any error. In the IDE: drag-lint > Refactor > Narrow Parameter Type....",
+        "when": "Use it when a routine takes a wide type (a form, a data module) but only reads a few members, which makes it hard to test and ties callers to the concrete class. The lint rule `parameter-type-too-wide` finds the candidates; this verb fixes them.",
+        "example": "```text\ndrag-lint narrow-param --routine Orders.Print --param pDoc --plan --db _D-RAG\\App.sqlite\n```\n\nprints the new type for `pDoc` or the named reason it cannot be narrowed. `--all` plans every routine of the project, and `--apply --project App.dproj` writes the proven ones.",
+        "flags": "One of `--routine <QName>` (with optional `--param <name>`) or `--all`; one of `--plan`, `--preview-json` or `--apply --project <X.dproj>`. `--no-backup` skips backups; `--no-compile` skips the build gate; `--show-bound` lists what each use binds to; `--json` or `--format json` for tools."
+      },
       "wikiPage": "narrow-param",
       "surfaces": [
         {
@@ -33739,6 +33847,12 @@
       "since": "1.1.0-alpha",
       "summary": "Recursive deep-property enumerator for a class: flattens its own and inherited properties into dotted paths, recursing into class-typed properties",
       "intro": "List every property of a class, including inherited and nested ones, as dotted paths; the raw material for writing conversion rules.",
+      "help": {
+        "what": "`drag-lint proptree --qname <Class>` lists every property of a class as a flattened dotted path (`Font.Name`, `Columns.Items.Width`), covering its own and inherited properties and recursing into class-typed properties down to a depth. It reads the index; types recovered through the ancestry bridge are written back unless `--no-write-back` is given.",
+        "when": "Use it when you write conversion rules or a persistence mapping and need the exact property paths of a component class, including the inherited ones.",
+        "example": "```text\ndrag-lint proptree --qname Vcl.StdCtrls.TEdit --depth 3 --min-visibility published --db C:\\Projects\\.drag-lint\\library-Win32-D13.sqlite\n```\n\nprints one dotted path per published leaf, three levels deep.",
+        "flags": "`--qname <X>` the class; `--depth N` the recursion depth (default 5, or the `#depth` of a `--rules` book); `--refs-as-leaves` leaves TComponent-typed properties unexpanded; `--min-visibility published|public` filters leaves; `--no-write-back` keeps the query read-only; `--format text|json` or `--json`; `--db` is repeatable."
+      },
       "wikiPage": "proptree",
       "surfaces": [
         {
@@ -36411,6 +36525,12 @@
       "since": "1.56.0-alpha",
       "summary": "Rewrites the old PowerShell-style COMMAND line of saved reports to the CLI style and lists every file it left alone, with the reason",
       "intro": "Read this when saved compare reports still carry -Target / -Project. migrate-reports changes only the COMMAND line (--target, --project), is optional because compare reads both styles, and never treats a left-alone file as an error.",
+      "help": {
+        "what": "`drag-lint migrate-reports <file-or-folder>...` rewrites the COMMAND line of saved compare reports from the old PowerShell style (`-Target \"T\" -Project \"P\"`) to the CLI style (`--target \"T\" --project \"P\"`). Only that one line changes; a folder is searched with its subfolders, and every file it leaves alone is listed with the reason (no COMMAND line, wrapped or mixed-style line, unknown argument).",
+        "when": "Run it once after upgrading from a release before 1.56 if you keep saved compare reports and want them to read in the current style. It is optional: `compare` reads both styles, so an unmigrated report keeps working.",
+        "example": "```text\ndrag-lint migrate-reports reports\\snapshots --dry-run\n```\n\nlists each report that would change and each one it would skip, and why, without writing anything. Run it again without `--dry-run` to rewrite the COMMAND lines.",
+        "flags": "`--dry-run` previews and writes nothing. `--project <P.dproj>` also searches that project's snapshot folder. `--json` prints the per-file result for scripts. Give one or more files or folders as the arguments."
+      },
       "wikiPage": "migrate-reports",
       "surfaces": [
         {
@@ -36462,6 +36582,12 @@
       "since": "1.38.0-alpha",
       "summary": "One bounded call: freshness, counts, units by layer, top fan-in, entry points and forms",
       "intro": "Run this first: overview gives an agent the whole project in one bounded page, with every capped section saying how many rows it left out.",
+      "help": {
+        "what": "`drag-lint overview --db <index>` prints one bounded page that describes a whole indexed project: how fresh the index is, counts per symbol kind, units by layer, the top fan-in symbols, entry points and forms. A section cut short says how many rows it left out, so the page never floods a context window.",
+        "when": "Use it as the first call when you or an AI agent meet a project for the first time and need orientation before asking narrower questions (`query`, `outline`, `context`).",
+        "example": "```text\ndrag-lint overview --db _D-RAG\\App.sqlite --max-rows 15\n```\n\nprints the sections with at most 15 rows each; a section that was capped says how many rows it left out.",
+        "flags": "`--db <file.sqlite>` names the index (use `drag-lint resolve-dbs --project <x.dproj>` to find it). `--max-rows N` sets the cap per section. `--json` returns the same sections as JSON."
+      },
       "wikiPage": "Overview-first-turn",
       "surfaces": [
         {
@@ -36515,6 +36641,12 @@
       "since": "2.1.0",
       "summary": "Writes the text of a pull-request comment: the new findings on changed lines, the fixed ones and a pass or fail status; the build step posts it",
       "intro": "Read this when a pull request should show what it brings. pr-report runs lint-all, keeps the findings on the lines the change touched, and writes a comment file with a hidden marker line. drag-lint never posts: your build step does, with the platform's own command line.",
+      "help": {
+        "what": "`drag-lint pr-report --project <x.dproj> --base <rev> --output <file>` runs lint-all, keeps the findings on lines the change touched, lists the ones fixed since the previous bundle and writes the text of a pull-request comment with a pass or fail status and a hidden marker line. drag-lint never posts the comment itself; your build step does.",
+        "when": "Use it in a pull-request pipeline so reviewers see only what the change adds or fixes, instead of the whole findings list of an old project.",
+        "example": "```text\ndrag-lint pr-report --project App.dproj --base origin/main --output pr-comment.md --format github --fail-on error\n```\n\nwrites `pr-comment.md` and exits non-zero when a new finding is an error; the build step posts the file with the platform's own command line.",
+        "flags": "`--base <rev>` is the revision to compare with; `--output <file>` the comment; `--format markdown|github|gitlab` the dialect; `--previous <bundle.zip>` a bundle from the base run, to count fixed findings; `--fail-on error|warning|info|hint|none` the exit rule; `--min-new-coverage <pct>` a coverage gate; `--dl-only` uses the reproducible DL edges only. The lint-all configuration flags also apply."
+      },
       "wikiPage": "pr-report",
       "surfaces": [
         {
@@ -38105,6 +38237,12 @@
       "since": "1.31.0-alpha",
       "summary": "Registers draglint:// so a chart row opens its line in RAD Studio; a GUI helper exe, no PowerShell",
       "intro": "Run drag-lint protocol register once per user (the installer does it); status says what is registered; unregister undoes it. The handler drag-lint-open.exe validates the link before anything else and writes to the plugin's pipe; with no IDE running it opens the file in Notepad.",
+      "help": {
+        "what": "`drag-lint protocol register` registers the `draglint://` URL scheme for the current user so that clicking a chart row opens that source line in RAD Studio. The registered handler is the small GUI helper `drag-lint-open.exe`, which validates the link before anything else and sends it to the plugin's pipe (with no IDE running it opens the file in Notepad).",
+        "when": "Run it once per user after installing (the setup installer does it for you), or when chart links open nothing; `protocol status` tells you which handler is registered.",
+        "example": "```text\ndrag-lint protocol status\ndrag-lint protocol register\n```\n\n`status` prints the registered command and whether it is ours, a legacy PowerShell handler or foreign (exit 0 only when ours); `register` writes it for the current user. `unregister` removes it again.",
+        "flags": "`--handler <drag-lint-open.exe>` names the helper if it is not beside the engine; `--dry-run` shows what would be written; `--force` accepts a worktree path or replaces a foreign registration; `status --json` prints the state for a script."
+      },
       "wikiPage": "Draglint-Protocol-Handler",
       "surfaces": [
         {
@@ -39082,6 +39220,12 @@
       "since": "0.92.0-alpha",
       "summary": "Diagnostic that prints a file's {$IFDEF}-resolved source to stdout under a given define set",
       "intro": "Read this when you need to see what the preprocessor makes of a file. It prints the IFDEF-resolved source under the defines you give it, without running a full compile; it is a diagnostic, not a daily tool.",
+      "help": {
+        "what": "`drag-lint preprocess-file --in <file.pas>` prints the source of a file after the preprocessor has resolved its `{$IFDEF}` blocks under the defines you give it, without running a compile. It is a diagnostic: the output is what the parser would see.",
+        "when": "Use it when a symbol is missing from the index or a lint finding points at code that seems to be inside a disabled branch, to see which branch the parser really read.",
+        "example": "```text\ndrag-lint preprocess-file --in src\\Util.pas --define WIN64 --define RELEASE\n```\n\nprints the unit with the inactive branches removed; run it again with other `--define` values to compare.",
+        "flags": "`--in PATH` is required; `--define SYM` (repeatable) adds a define; `--numeric K=V` sets a numeric compiler constant; `--include-mode off|defines-only` controls whether include files are read; `--no-near-search` stops the include search near the file; `--tolerances` and `--include-sites` add diagnostics."
+      },
       "wikiPage": "preprocess-file",
       "surfaces": [
         {
@@ -39154,6 +39298,12 @@
       "since": "1.20.0-alpha",
       "summary": "Report what the build does: defines that are on and what sets each, imports, output paths and packages",
       "intro": "Read this when you need to know what a build really does: which defines are on and what sets each, the imports, output paths and packages. It reads the .dproj and can flag a post-processor define that has no build step imported.",
+      "help": {
+        "what": "`drag-lint project-facts --dproj <file>` reports what a build really does: which compiler defines are on and what sets each of them, the `<Import>` targets, the output paths and the packages. It flags a post-processor define (for example EurekaLog) that has no build step imported.",
+        "when": "Use it when a build behaves differently from what the project options suggest, or before you trust an index result that depends on defines; it reads the .dproj, so it needs no build.",
+        "example": "```text\ndrag-lint project-facts --dproj App.dproj --platform win32 --config Debug\n```\n\nprints the defines with their source (project option, platform, conditional define), the imports and the output folder, and a warning where a define has no matching build step.",
+        "flags": "`--dproj PATH` is required; `--platform win32|win64` and `--config Release|Debug` choose the build; `--db PATH` adds facts from the index; `--json` prints the report for tools."
+      },
       "wikiPage": "Features",
       "surfaces": [
         {
@@ -39827,6 +39977,12 @@
       "since": "1.68.2-alpha",
       "summary": "Engine copy reads no shared config: --no-user-defaults, env, marker file or \"isolated\": true; settings.studio names the library Studio",
       "intro": "Read this when you run a COPY of the engine (a test copy, an A/B run) under a folder with a user .drag-lint.json: its db key would count as an explicit --db. The switch, env DRAGLINT_NO_USER_DEFAULTS, the marker file beside the exe or settings.ignoreLocalConfig turn the walk-up off; \"isolated\": true (1.70) also keeps the %APPDATA% manifest out. settings.studio names the library Studio (beats a .dproj; unset = BDS 37.0 if registered, else the newest installed).",
+      "help": {
+        "what": "`drag-lint --no-user-defaults` makes an engine ignore the shared configuration a user normally supplies: the walk-up to a `.drag-lint.json` in a parent folder and, with `\"isolated\": true`, the manifest in `%APPDATA%`. The environment variable `DRAGLINT_NO_USER_DEFAULTS`, a marker file beside the exe or `settings.ignoreLocalConfig` do the same. `drag-lint manifest where` prints which manifest, log folder and library folder an engine really resolves.",
+        "when": "Use it when you run a copy of the engine (a test copy, an A/B comparison) and its answers must not depend on whatever config the user's folder happens to hold; a stray `db` key there would otherwise count as an explicit `--db`.",
+        "example": "```text\ndrag-lint manifest where --json\n```\n\nshows the manifest file, the log and library folders and each lookup step it tried. Run it from the engine copy with `--no-user-defaults` to confirm that no user file is read.",
+        "flags": "`drag-lint manifest where [--manifest <path>] [--json]` is read-only: `--manifest` names the file to resolve, `--json` prints the steps for a script. `drag-lint rules [--rule <id>] [--json]` is listed with it in the registry because it reads the same rules directory the engine resolves."
+      },
       "wikiPage": "no-user-defaults",
       "surfaces": [
         {
@@ -40936,6 +41092,12 @@
       "since": "1.35.0-alpha",
       "summary": "Chooses the bytes verbs write to stdout, stderr and --output files: ASCII with \\uXXXX escapes (default), UTF-8 or UTF-16LE, never a BOM; lossy ascii warns once",
       "intro": "Read this when a tool reads drag-lint output through a pipe and a path or message holds non-ASCII text. The default is 7-bit ASCII -- the JSON escape inside --json, so a JSON reader gets the exact string back; --output-encoding utf8|utf16 (or outputEncoding in .drag-lint.json) writes raw Unicode instead.",
+      "help": {
+        "what": "`--output-encoding` chooses the bytes drag-lint verbs write to stdout, stderr and `--output` files. The default is 7-bit ASCII with `\\uXXXX` escapes (a JSON reader gets the exact string back); `utf8` and `utf16` write raw Unicode, without a byte-order mark. The same choice can be made with `outputEncoding` in `.drag-lint.json`. A lossy ASCII conversion warns once on stderr.",
+        "when": "Set it when a tool reads drag-lint output through a pipe and a path, symbol or message holds non-ASCII text that the default would show as an escape.",
+        "example": "```text\ndrag-lint sql --query \"select path from files\" --db _D-RAG\\App.sqlite --output-encoding utf8 --output paths.txt\n```\n\nwrites `paths.txt` as UTF-8, so a unit path with an accented letter is stored as the letter, not as an escape sequence.",
+        "flags": "`--output-encoding ascii|utf8|utf16` is accepted by every verb that prints. Beside it the `sql` verb takes `--query` or `--in <q.sql>`, `--db`, `--format text|json`, `--limit N`, `--timeout-ms N` and `--output <file>`."
+      },
       "wikiPage": "output-encoding",
       "surfaces": [
         {
@@ -41012,6 +41174,12 @@
       "since": "1.38.0-alpha",
       "summary": "Writes or checks the `.dlcontext.json` file beside a project: platform, config and define set, with the .dproj SHA-1 for staleness",
       "intro": "Read this when the language server or a tool must know which platform and configuration a project is built for without guessing. project-context resolves the .dproj (or, for a .dpr with no .dproj, the platform and config you pass) and writes the context file next to the project. --check writes nothing and exits 1 with the reason when the file is missing or stale. With explicit --db and no listed library for the platform, the server falls back to the central-defaults library.",
+      "help": {
+        "what": "`drag-lint project-context --project <x.dproj>` writes `<base>.dlcontext.json` beside the project: the platform, the configuration, the complete effective define set and a SHA-1 of the .dproj so a reader can tell when the file is stale. `--check` writes nothing and exits 1 with the reason when the file is missing or stale.",
+        "when": "Use it when the language server or another tool must know which platform and configuration a project is built for without guessing, and in CI to refuse a stale context file.",
+        "example": "```text\ndrag-lint project-context --project App.dproj --platform win64 --config Release\ndrag-lint project-context --project App.dproj --check\n```\n\nthe first writes `App.dlcontext.json`; the second exits 0 while the file matches the .dproj and 1 with the reason after the .dproj changes.",
+        "flags": "`--project <x.dproj|x.dpr>` is required (a .dpr with no .dproj also needs `--platform` and `--config`); `--output <file>` moves the file; `--json` prints the context; `--check` only verifies."
+      },
       "wikiPage": "project-context",
       "surfaces": [
         {
@@ -45561,6 +45729,11 @@
       "since": "0.39.0-alpha",
       "summary": "Opens the drag-lint plugin's own log file",
       "intro": "Read this when you are diagnosing the drag-lint plugin itself: the About window button opens the plugin's own log file, which shows what it did, what it ran and any errors it hit.",
+      "help": {
+        "what": "The Open Plugin Log button in the drag-lint About window (drag-lint > About) opens the plugin's own log file in the IDE editor. It records what the plugin did, which engine command lines it ran and any error it hit.",
+        "when": "Open it when a drag-lint menu item does nothing, a panel stays empty or the engine seems not to start; the last lines usually name the command that failed and its exit code, which is what a bug report needs.",
+        "example": "Choose drag-lint > About, then press Open Plugin Log. The file opens in an editor tab; scroll to the end for the newest entries, and attach those lines to a bug report."
+      },
       "wikiPage": "Open-Plugin-Log",
       "surfaces": [
         {
@@ -45714,6 +45887,12 @@
       "since": "1.53.0-alpha",
       "summary": "Per-project settings store: drag-lint settings list|get|set|unset over _D-RAG\\drag-lint-project.json and a local overlay",
       "intro": "Read this when you want to see or change a per-project switch without hand-editing JSON: which lint config and profile a project uses, whether GetEnvironmentVariable counts as a taint source, and the existing project keys. drag-lint settings list shows every key with its value and where it comes from; set and unset write _D-RAG\\drag-lint-project.json, or a per-machine .local.json overlay with --local.",
+      "help": {
+        "what": "`drag-lint settings list|get|set|unset [<key> [<value>]]` shows and changes per-project switches without hand-editing JSON: which lint config and profile a project uses, whether GetEnvironmentVariable counts as a taint source, and the other project keys. `list` shows every key with its value and where the value comes from; `set` and `unset` write `_D-RAG\\drag-lint-project.json`, or the per-machine `.local.json` overlay with `--local`.",
+        "when": "Use it when you want to see why a project lints the way it does, or to change one switch and keep the change under version control (without `--local`) or on this machine only (with it).",
+        "example": "```text\ndrag-lint settings list --project App.dproj\ndrag-lint settings set taint.envSource false --project App.dproj --local\n```\n\nthe first prints each key, its value and its source (for example `taint.envSource = true  (local)`); the second changes that switch for this machine only. Exit 0 means done, 1 nothing to do, 2 refused.",
+        "flags": "`--project <.dproj>`, `--db <db>` or `--in <file>` selects the project; `--local` writes the machine-only overlay; `--json` or `--format json` prints the result for a script."
+      },
       "wikiPage": "project-settings",
       "surfaces": [
         {

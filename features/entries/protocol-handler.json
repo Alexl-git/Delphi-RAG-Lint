@@ -7,6 +7,12 @@
   "since": "1.31.0-alpha",
   "summary": "Registers draglint:// so a chart row opens its line in RAD Studio; a GUI helper exe, no PowerShell",
   "intro": "Run drag-lint protocol register once per user (the installer does it); status says what is registered; unregister undoes it. The handler drag-lint-open.exe validates the link before anything else and writes to the plugin's pipe; with no IDE running it opens the file in Notepad.",
+  "help": {
+    "what": "`drag-lint protocol register` registers the `draglint://` URL scheme for the current user so that clicking a chart row opens that source line in RAD Studio. The registered handler is the small GUI helper `drag-lint-open.exe`, which validates the link before anything else and sends it to the plugin's pipe (with no IDE running it opens the file in Notepad).",
+    "when": "Run it once per user after installing (the setup installer does it for you), or when chart links open nothing; `protocol status` tells you which handler is registered.",
+    "example": "```text\ndrag-lint protocol status\ndrag-lint protocol register\n```\n\n`status` prints the registered command and whether it is ours, a legacy PowerShell handler or foreign (exit 0 only when ours); `register` writes it for the current user. `unregister` removes it again.",
+    "flags": "`--handler <drag-lint-open.exe>` names the helper if it is not beside the engine; `--dry-run` shows what would be written; `--force` accepts a worktree path or replaces a foreign registration; `status --json` prints the state for a script."
+  },
   "wikiPage": "Draglint-Protocol-Handler",
   "surfaces": [
     {
