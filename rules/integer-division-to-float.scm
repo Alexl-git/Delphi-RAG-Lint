@@ -5,4 +5,4 @@
   lhs: (identifier) @v
   operator: (_)
   rhs: (exprBinary operator: (kDiv))) @warn
- (#declared-type? @v "^(System\.)?(Single|Double|Extended|Real|Currency)$"))
+ (#declared-type? @v "^(System\\.)?(Single|Double|Extended|Real|Currency)$"))

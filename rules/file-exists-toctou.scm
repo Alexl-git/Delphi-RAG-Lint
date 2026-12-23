@@ -6,13 +6,13 @@
 ((if
    condition: (exprCall entity: (_) @chk args: (exprArgs . (_) @p1 .))
    then: (statement (exprCall entity: (_) @act args: (exprArgs . (_) @p2)))) @warn
- (#match? @chk "^(?i)(FileExists|DirectoryExists|TFile\.Exists|TDirectory\.Exists)$")
+ (#match? @chk "^(?i)(FileExists|DirectoryExists|TFile\\.Exists|TDirectory\\.Exists)$")
  (#eq? @p1 @p2)
- (#match? @act "(?i)(LoadFromFile|ReadAllText|ReadAllBytes|ReadAllLines|AssignFile|FileOpen|TFileStream\.Create|TStreamReader\.Create|OpenRead|OpenText)$"))
+ (#match? @act "(?i)(LoadFromFile|ReadAllText|ReadAllBytes|ReadAllLines|AssignFile|FileOpen|TFileStream\\.Create|TStreamReader\\.Create|OpenRead|OpenText)$"))
 
 ((if
    condition: (exprCall entity: (_) @chk args: (exprArgs . (_) @p1 .))
    then: (block (kBegin) . (statement (exprCall entity: (_) @act args: (exprArgs . (_) @p2))))) @warn
- (#match? @chk "^(?i)(FileExists|DirectoryExists|TFile\.Exists|TDirectory\.Exists)$")
+ (#match? @chk "^(?i)(FileExists|DirectoryExists|TFile\\.Exists|TDirectory\\.Exists)$")
  (#eq? @p1 @p2)
- (#match? @act "(?i)(LoadFromFile|ReadAllText|ReadAllBytes|ReadAllLines|AssignFile|FileOpen|TFileStream\.Create|TStreamReader\.Create|OpenRead|OpenText)$"))
+ (#match? @act "(?i)(LoadFromFile|ReadAllText|ReadAllBytes|ReadAllLines|AssignFile|FileOpen|TFileStream\\.Create|TStreamReader\\.Create|OpenRead|OpenText)$"))

@@ -9,26 +9,26 @@
    args: (exprArgs . (literalString) @exe)) @warn
   (#eq? @fn "WinExec")
   (#not-match? @exe "[\\/:]")
-  (#match? @exe "(?i)\.(exe|com|bat|cmd)'|^'[A-Za-z0-9_-]+ "))
+  (#match? @exe "(?i)\\.(exe|com|bat|cmd)'|^'[A-Za-z0-9_-]+ "))
 ; (b) ShellExecute(h, 'open', 'tool.exe', ...) -- the third argument
 ((exprCall
    entity: (identifier) @fn
    args: (exprArgs . (_) . (literalString) . (literalString) @exe)) @warn
   (#any-of? @fn "ShellExecute" "ShellExecuteA" "ShellExecuteW")
   (#not-match? @exe "[\\/:]")
-  (#match? @exe "(?i)\.(exe|com|bat)'")
-  (#not-match? @exe "(?i)^'(cmd|powershell|pwsh|command)\.exe'"))
+  (#match? @exe "(?i)\\.(exe|com|bat)'")
+  (#not-match? @exe "(?i)^'(cmd|powershell|pwsh|command)\\.exe'"))
 ; (c) CreateProcess(nil, 'tool.exe args', ...) -- the command line is the second argument
 ((exprCall
    entity: (identifier) @fn
    args: (exprArgs . (_) . (literalString) @exe)) @warn
   (#any-of? @fn "CreateProcess" "CreateProcessA" "CreateProcessW")
   (#not-match? @exe "^'[^ ']*[\\/:]")
-  (#match? @exe "(?i)^'[A-Za-z0-9_.-]+(\.exe)?( |')"))
+  (#match? @exe "(?i)^'[A-Za-z0-9_.-]+(\\.exe)?( |')"))
 ; (d) CreateProcess('tool.exe', ...) -- the application name is the first argument
 ((exprCall
    entity: (identifier) @fn
    args: (exprArgs . (literalString) @exe)) @warn
   (#any-of? @fn "CreateProcess" "CreateProcessA" "CreateProcessW")
   (#not-match? @exe "[\\/:]")
-  (#match? @exe "(?i)\.exe'$"))
+  (#match? @exe "(?i)\\.exe'$"))

@@ -8,21 +8,21 @@
    rhs: (literalString) @val) @warn
   (#match? @obj "(?i)(response|responseinfo)$")
   (#match? @prop "(?i)^server$")
-  (#match? @val "^'[A-Za-z][^']*[0-9]+\.[0-9]+"))
+  (#match? @val "^'[A-Za-z][^']*[0-9]+\\.[0-9]+"))
 ((assignment
    lhs: (exprDot rhs: (identifier) @prop)
    rhs: (literalString) @val) @warn
   (#match? @prop "(?i)^serversoftware$")
-  (#match? @val "^'[A-Za-z][^']*[0-9]+\.[0-9]+"))
+  (#match? @val "^'[A-Za-z][^']*[0-9]+\\.[0-9]+"))
 ; (b) Response.SetCustomHeader('Server', 'MyApp/2.4') / CustomHeaders.AddValue('X-Powered-By', ..)
 ((exprCall
    args: (exprArgs . (literalString) @hdr . (literalString) @val)) @warn
   (#match? @hdr "(?i)^'(server|x-powered-by)'$")
-  (#match? @val "^'[A-Za-z][^']*[0-9]+\.[0-9]+"))
+  (#match? @val "^'[A-Za-z][^']*[0-9]+\\.[0-9]+"))
 ; (c) CustomHeaders.Values['Server'] := 'MyApp/2.4'
 ((assignment
    lhs: (exprSubscript
      args: (exprArgs . (literalString) @hdr))
    rhs: (literalString) @val) @warn
   (#match? @hdr "(?i)^'(server|x-powered-by)'$")
-  (#match? @val "^'[A-Za-z][^']*[0-9]+\.[0-9]+"))
+  (#match? @val "^'[A-Za-z][^']*[0-9]+\\.[0-9]+"))

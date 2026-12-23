@@ -4,11 +4,11 @@
 ((assignment
    lhs: (exprDot) @rext
    rhs: (kTrue) @val) @warn
-  (#match? @rext "(?i)\.resolveExternals$"))
+  (#match? @rext "(?i)\\.resolveExternals$"))
 ((assignment
    lhs: (exprDot) @dtd
    rhs: (kFalse) @val) @warn
-  (#match? @dtd "(?i)\.ProhibitDTD$"))
+  (#match? @dtd "(?i)\\.ProhibitDTD$"))
 ((exprCall
    entity: (exprDot lhs: (_) @objp rhs: (identifier) @fn)
    args: (exprArgs . (literalString) @name . (kFalse) .)) @warn

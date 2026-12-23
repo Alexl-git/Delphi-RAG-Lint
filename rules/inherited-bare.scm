@@ -16,4 +16,4 @@
 ; The trailing `;?` is tolerated because whether the terminator falls inside the
 ; node is a grammar detail this rule should not depend on.
 ((inherited) @warn
-  (#match? @warn "(?i)^inherited\s*;?\s*$"))
+  (#match? @warn "(?i)^inherited\\s*;?\\s*$"))

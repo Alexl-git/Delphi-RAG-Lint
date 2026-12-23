@@ -8,12 +8,12 @@
 ((exprCall
    entity: (exprDot lhs: (_) @t rhs: (identifier) @m)
    args: (exprArgs . [(identifier) (exprDot)] @arg)) @warn
-  (#match? @t "(?i)(^|\.)THashSHA[23]$")
+  (#match? @t "(?i)(^|\\.)THashSHA[23]$")
   (#match? @m "(?i)^(gethashstring|gethashbytes)$")
-  (#match? @arg "(?i)(^|\.)[alfp]?(password|passwd|pwd|passphrase)$"))
+  (#match? @arg "(?i)(^|\\.)[alfp]?(password|passwd|pwd|passphrase)$"))
 ; DCPcrypt / generic incremental hashes: Hash.UpdateStr(pPassword)
 ((exprCall
    entity: (exprDot rhs: (identifier) @m)
    args: (exprArgs . [(identifier) (exprDot)] @arg .)) @warn
   (#match? @m "(?i)^updatestr$")
-  (#match? @arg "(?i)(^|\.)[alfp]?(password|passwd|pwd|passphrase)$"))
+  (#match? @arg "(?i)(^|\\.)[alfp]?(password|passwd|pwd|passphrase)$"))

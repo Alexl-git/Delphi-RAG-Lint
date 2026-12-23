@@ -6,11 +6,11 @@
 ((exprSubscript
   args: (exprArgs
     (exprCall entity: (_) @fn))) @warn
- (#match? @fn "(^|\.)(IndexOf|IndexOfName|IndexOfObject|Pos|PosEx|LastIndexOf|FindIndex)$"))
+ (#match? @fn "(^|\\.)(IndexOf|IndexOfName|IndexOfObject|Pos|PosEx|LastIndexOf|FindIndex)$"))
 ; Delete / Exchange taking the index call as an argument.
 ((exprCall
   entity: (exprDot rhs: (identifier) @m)
   args: (exprArgs
     (exprCall entity: (_) @fn))) @warn
  (#any-of? @m "Delete" "Exchange")
- (#match? @fn "(^|\.)(IndexOf|IndexOfName|IndexOfObject|Pos|PosEx|LastIndexOf|FindIndex)$"))
+ (#match? @fn "(^|\\.)(IndexOf|IndexOfName|IndexOfObject|Pos|PosEx|LastIndexOf|FindIndex)$"))

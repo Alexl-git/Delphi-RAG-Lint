@@ -16,7 +16,7 @@
   rhs: (exprParens (exprBinary lhs: (_) @x2 operator: (kLte) rhs: (_) @hi1))) @warn
   (#eq? @x1 @x2)
   (#match? @x1 "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$")
-  (#declared-type? @x1 "^(System\.)?(Integer|Int64|Cardinal|NativeInt|Byte|Word|ShortInt|SmallInt|Single|Double|Extended|Currency)$"))
+  (#declared-type? @x1 "^(System\\.)?(Integer|Int64|Cardinal|NativeInt|Byte|Word|ShortInt|SmallInt|Single|Double|Extended|Currency)$"))
 
 ((exprBinary
   lhs: (exprParens (exprBinary lhs: (_) @x1 operator: (kLte) rhs: (_) @hi2))
@@ -24,7 +24,7 @@
   rhs: (exprParens (exprBinary lhs: (_) @x2 operator: (kGte) rhs: (_) @lo2))) @warn
   (#eq? @x1 @x2)
   (#match? @x1 "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$")
-  (#declared-type? @x1 "^(System\.)?(Integer|Int64|Cardinal|NativeInt|Byte|Word|ShortInt|SmallInt|Single|Double|Extended|Currency)$"))
+  (#declared-type? @x1 "^(System\\.)?(Integer|Int64|Cardinal|NativeInt|Byte|Word|ShortInt|SmallInt|Single|Double|Extended|Currency)$"))
 
 ((exprBinary
   lhs: (exprParens (exprBinary lhs: (_) @lo3 operator: (kLte) rhs: (_) @x1))
@@ -32,7 +32,7 @@
   rhs: (exprParens (exprBinary lhs: (_) @x2 operator: (kLte) rhs: (_) @hi3))) @warn
   (#eq? @x1 @x2)
   (#match? @x1 "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$")
-  (#declared-type? @x1 "^(System\.)?(Integer|Int64|Cardinal|NativeInt|Byte|Word|ShortInt|SmallInt|Single|Double|Extended|Currency)$"))
+  (#declared-type? @x1 "^(System\\.)?(Integer|Int64|Cardinal|NativeInt|Byte|Word|ShortInt|SmallInt|Single|Double|Extended|Currency)$"))
 
 ((exprBinary
   lhs: (exprParens (exprBinary lhs: (_) @x1 operator: (kLte) rhs: (_) @hi4))
@@ -40,7 +40,7 @@
   rhs: (exprParens (exprBinary lhs: (_) @lo4 operator: (kLte) rhs: (_) @x2))) @warn
   (#eq? @x1 @x2)
   (#match? @x1 "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$")
-  (#declared-type? @x1 "^(System\.)?(Integer|Int64|Cardinal|NativeInt|Byte|Word|ShortInt|SmallInt|Single|Double|Extended|Currency)$"))
+  (#declared-type? @x1 "^(System\\.)?(Integer|Int64|Cardinal|NativeInt|Byte|Word|ShortInt|SmallInt|Single|Double|Extended|Currency)$"))
 
 ; Report-only shapes. A Char/AnsiChar/WideChar operand is NOT a finding: System.Math.InRange
 ; has no Char overload, so following the hint would not compile (E2250; INBOX-manual-inrange-char).
