@@ -648,7 +648,6 @@ type
       function LibraryFacts(const ALeaf: string): TTypeFacts;
       procedure LoadFileScope(AFileId: Int64; const APath: string);
       function TypeRows(AFromLib: Boolean; const ALeaf: string): TArray<TSymbol>;
-      function VisibleUnit(const ARows: TArray<TSymbol>; const AQualifier: string; AOwnUnit: Boolean): string;
       function VisibleFacts(const ALeaf, AQualifier: string; const AMerged: TTypeFacts): TTypeFacts;
       function FactsOfName(const AName: string): TTypeFacts;
       function FactsOfId(AId: Int64): TTypeFacts;
@@ -1191,14 +1190,17 @@ function UnitOfRow(const ASym: TSymbol): string;
 begin
   Result:= '';
   var Q: string:= ASym.QualifiedName;
-  if Q.Length > ASym.Name.Length + 1 then Result:= Q.Substring(0, Q.Length - ASym.Name.Length - 1).ToLower;
+  if Q.Length > ASym.Name.Length + 1 then
+  begin
+    Result:= Q.Substring(0, Q.Length - ASym.Name.Length - 1).ToLower;
+  end;
 end;
 
 { A uses entry (or a written qualifier) names a unit when it is that unit or its unit-scope-free tail
   (`StdCtrls` for Vcl.StdCtrls). }
 function UnitNamed(const ARowUnit, AName: string): Boolean;
 begin
-  Result:= (ARowUnit <> '') and ((ARowUnit = AName) or ARowUnit.EndsWith(DOT_SEP + AName));
+  Result:= (not ARowUnit.IsEmpty) and (SameText(ARowUnit, AName) or ARowUnit.EndsWith(DOT_SEP + AName, {IgnoreCase=}True));
 end;
 
 procedure TRefTypeScan.LoadFileScope(AFileId: Int64; const APath: string);
@@ -1208,8 +1210,16 @@ begin
   var Intf: TArray<string>:= [SYSTEM_UNIT];
   var Impl: TArray<string>:= nil;
   for var U: TUnitUse in FStore.GetUnitUsesForFile(AFileId) do
-    if U.Section = uusImplementation then Impl:= Impl + [U.UnitName.ToLower]
-    else Intf:= Intf + [U.UnitName.ToLower];
+  begin
+    if U.Section = uusImplementation then
+    begin
+      Impl:= Impl + [U.UnitName.ToLower];
+    end
+    else
+    begin
+      Intf:= Intf + [U.UnitName.ToLower];
+    end;
+  end;
   FFileUses:= Intf + Impl;
   FUsesOf.Add(AFileId, FFileUses);
 end;
@@ -1221,37 +1231,37 @@ begin
   Result:= nil;
   var Store: ISymbolStore:= if AFromLib then FLib else FStore;
   for var S: TSymbol in Store.FindSymbolsByExactName(ALeaf) do
-    if S.Kind in TYPE_SYMBOL_KINDS then Result:= Result + [S];
+  begin
+    if S.Kind in TYPE_SYMBOL_KINDS then
+    begin
+      Result:= Result + [S];
+    end;
+  end;
   FTypeRows.Add(Key, Result);
 end;
 
-function TRefTypeScan.VisibleUnit(const ARows: TArray<TSymbol>; const AQualifier: string; AOwnUnit: Boolean): string;
+{ The unit of ARows the first of ANames (search order) declares; '' when none does or when two units
+  answer one entry by their tail. }
+function VisibleUnit(const ARows: TArray<TSymbol>; const ANames: TArray<string>): string;
 begin
   Result:= '';
-  var Names: TArray<string>;
-  if AQualifier <> '' then Names:= [AQualifier.ToLower]
-  else
-  begin
-    { Delphi's order: the unit itself, then the uses entry listed LAST, back to System. }
-    Names:= nil;
-    for var I: Integer:= High(FFileUses) downto 0 do Names:= Names + [FFileUses[I]];
-    if AOwnUnit then Names:= [FFileUnit] + Names;
-  end;
-  for var N: string in Names do
+  for var N: string in ANames do
   begin
     for var S: TSymbol in ARows do
-      if UnitOfRow(S) = N then Exit(N);
+    begin
+      if SameText(UnitOfRow(S), N) then Exit(N);
+    end;
     var Hit: string:= '';
     for var S: TSymbol in ARows do
     begin
       var U: string:= UnitOfRow(S);
-      if not UnitNamed(U, N) or (U = Hit) then Continue;
+      if not UnitNamed(U, N) or SameText(U, Hit) then Continue;
       { Two units answer one entry by their tail (Vcl.StdCtrls, FMX.StdCtrls for `StdCtrls`): the
         project's unit scope names decide, and the index does not hold them -- decline. }
-      if Hit <> '' then Exit('');
+      if not Hit.IsEmpty then Exit('');
       Hit:= U;
     end;
-    if Hit <> '' then Exit(Hit);
+    if not Hit.IsEmpty then Exit(Hit);
   end;
 end;
 
@@ -1260,14 +1270,32 @@ begin
   Result:= AMerged;
   var FromLib: Boolean:= False;
   var Rows: TArray<TSymbol>:= TypeRows(False, ALeaf);
-  if Rows = nil then
+  if Length(Rows) = 0 then
   begin
-    if FLib = nil then Exit;
+    if not Assigned(FLib) then Exit;
     FromLib:= True;
     Rows   := TypeRows(True, ALeaf);
   end;
-  var UnitName: string:= VisibleUnit(Rows, AQualifier, not FromLib);
-  if UnitName = '' then Exit;
+  { Delphi's order: a written qualifier; else the unit itself (a project row only), then the uses
+    entry listed LAST, back to System. }
+  var Names: TArray<string>:= nil;
+  if AQualifier.IsEmpty then
+  begin
+    if not FromLib then
+    begin
+      Names:= [FFileUnit];
+    end;
+    for var I: Integer:= High(FFileUses) downto 0 do
+    begin
+      Names:= Names + [FFileUses[I]];
+    end;
+  end
+  else
+  begin
+    Names:= [AQualifier.ToLower];
+  end;
+  var UnitName: string:= VisibleUnit(Rows, Names);
+  if UnitName.IsEmpty then Exit;
   var Key: string:= (if FromLib then 'l|' else 'p|') + UnitName + '|' + ALeaf.ToLower;
   if FScoped.TryGetValue(Key, Result) then Exit;
   Result:= Default(TTypeFacts);
@@ -1275,12 +1303,15 @@ begin
   { One unit may hold a forward and a full declaration: the full one carries the ancestry. }
   for var S: TSymbol in Rows do
   begin
-    if UnitOfRow(S) <> UnitName then Continue;
+    if not SameText(UnitOfRow(S), UnitName) then Continue;
     var One: TTypeFacts:= FactsOfSymbol(Store, S, {AOutermost=}not FromLib);
-    if (not Result.Known) or (Length(One.Closure) > Length(Result.Closure)) then Result:= One;
+    if (not Result.Known) or (Length(One.Closure) > Length(Result.Closure)) then
+    begin
+      Result:= One;
+    end;
   end;
-  if Result.Known then Result.Name:= ALeaf
-  else Result:= AMerged;
+  Result:= if Result.Known then Result else AMerged;
+  Result.Name:= ALeaf;
   FScoped.Add(Key, Result);
 end;
 
@@ -1290,11 +1321,17 @@ begin
   var Key : string:= Leaf.ToLower;
   if not FByName.TryGetValue(Key, Result) then
   begin
-    if Leaf.Contains('<') or Leaf.Contains(' ') then Result:= Default(TTypeFacts)
+    if Leaf.Contains('<') or Leaf.Contains(' ') then
+    begin
+      Result:= Default(TTypeFacts);
+    end
     else
     begin
       Result:= MergeSymbols(FStore, FStore.FindSymbolsByExactName(Leaf), Leaf, {AOutermost=}True);
-      if not Result.Known then Result:= LibraryFacts(Leaf);
+      if not Result.Known then
+      begin
+        Result:= LibraryFacts(Leaf);
+      end;
     end;
     FByName.Add(Key, Result);
   end;
@@ -1330,8 +1367,8 @@ begin
     Exit(Default(TTypeFacts));
   end;
   { 2.4 CASTFN24: `Vcl.StdCtrls.TButton(X)` keeps its written qualifier, which picks one homonym. }
-  if ANode.NodeType = TYPE_NODE_ID then Result:= FactsOfName(Text(Name))
-  else Result:= FactsOfName(Text(ANode.ChildByField(FIELD_LHS)).Trim + DOT_SEP + Text(Name).Trim);
+  Result:= FactsOfName(if ANode.NodeType = TYPE_NODE_ID then Text(Name)
+    else Text(ANode.ChildByField(FIELD_LHS)).Trim + DOT_SEP + Text(Name).Trim);
 end;
 
 function TRefTypeScan.CastTarget(const ANode: TTSNode; out AFacts: TTypeFacts; out AOperand: TTSNode): Boolean;

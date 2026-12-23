@@ -229,13 +229,13 @@ begin
   begin
     Json:= Engine(['lint', TPath.Combine(FSrc, UnitFile), '--db', FDb, '--library-db', LibraryDb, '--rule', RULE, '--json']).StdOut;
   end;
-  var Rule: string:= RULE;
+  var RuleId: string:= RULE;
   if SameText(UnitFile, UNIT_A) then
   begin
     Json:= FAlwaysOut;
-    Rule:= RULE_ALWAYS;
+    RuleId:= RULE_ALWAYS;
   end;
-  var Got: TArray<Integer>:= LinesOf(Json, UnitFile, Rule);
+  var Got: TArray<Integer>:= LinesOf(Json, UnitFile, RuleId);
   var Hit: Boolean:= False;
   for var L: Integer in Got do
   begin
