@@ -782,6 +782,8 @@ uses
   DLT.V230ormn15.Templates in 'areas\v230ormn15\DLT.V230ormn15.Templates.pas',
   DLT.Area.V240ormgen24 in 'areas\v240ormgen24\DLT.Area.V240ormgen24.pas',
   DLT.V240ormgen24.Templates in 'areas\v240ormgen24\DLT.V240ormgen24.Templates.pas',
+  DLT.Area.V250ormbindts25 in 'areas\v250ormbindts25\DLT.Area.V250ormbindts25.pas',
+  DLT.V250ormbindts25.Bind in 'areas\v250ormbindts25\DLT.V250ormbindts25.Bind.pas',
   DLT.Area.V230reflim3 in 'areas\v230reflim3\DLT.Area.V230reflim3.pas',
   DLT.Area.V230hresfn23 in 'areas\v230hresfn23\DLT.Area.V230hresfn23.pas',
   DLT.Area.V230taint23 in 'areas\v230taint23\DLT.Area.V230taint23.pas',

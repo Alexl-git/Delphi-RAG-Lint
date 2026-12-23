@@ -246,6 +246,18 @@ existing generated units carry (TableTools before 2026-05-19): the `FIELD_AS_TYP
 `.AsString` for a `TStringList`, `.AsByte` for an enum, a timestamp without a NULL guard. `current` is TableTools
 2026-05-19: `.Value`, `.AsWideMemo` (FB-338), `Set1Byte` for an enum, `Clear` when the timestamp `Year = 0`.
 
+`--timestamp-bind <Unit>.<Routine>` (2.5, opt-in, `update-orm` and `gen-dataservice`) hands every `TSQLTimeStamp`
+parameter of region 9 to a routine of your own, in either save form: `BindTimeStamp(QRYSave.Params[2], Obj.CTIME);`
+instead of `QRYSave.Params[2].AsSQLTimeStamp:= Obj.CTIME;`. Use it when your project never stores NULL for an empty
+date (it writes a "none" date such as 1899-12-30 instead): the routine decides what an empty timestamp becomes. It takes
+`(pParam: TFDParam; const pValue: TSQLTimeStamp)`. The unit part (everything before the last dot) goes into the uses
+clause: a new `_SERVER` unit lists it in its implementation uses, and `update-orm` adds it to a unit whose regions call
+the routine (also without `--db`). A bare `<Routine>` writes the call and leaves the uses clauses alone. Without the
+option (the default) the output is unchanged. With it, an unhashed region 9 that already calls the routine counts as
+generated, not as hand code: on a copy of a production code base this took 29 of 30 `REFUSED region 9, hand code`
+lines away; the 30th region also held other hand-written lines and stays REFUSED. Pass the option on EVERY run that
+touches those units: once a region is hashed, a run without it puts `.AsSQLTimeStamp` back without asking.
+
 Golden (release gate): `tests\autotest\run_fieldrepo_ormgen_golden.ps1 -RequireForm -RepoFile <dev.dlrepo>` runs
 `update-orm` over a COPY of a production code base: 521 of 528 units come out the same ignoring blanks and case, 260 of them only
 after the 1.54 changes above are turned back (`@region` lines of the drift file), and nothing outside the regions moves; the 7 others are listed with their reason in `tests\fieldrepo\ormgen-golden-known-drift.txt`

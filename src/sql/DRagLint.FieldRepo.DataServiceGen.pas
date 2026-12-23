@@ -29,6 +29,7 @@ uses
 /// <param name="pSaveForm">Region 9 parameter binding form of the _SERVER units (TOrmSaveForm).</param>
 /// <param name="pResolver">The drag-lint index the uses clauses are computed from; nil = the generator's table.</param>
 /// <param name="pSearchDirs">More folders a base unit may already live in (ORM3 COMMON; the verb passes --code-dir).</param>
+/// <param name="pTimeStampBind">TOrmGenerator.TimeStampBind of the _SERVER units (2.5, --timestamp-bind); '' = the pSaveForm line.</param>
 /// <param name="pSkipped">Receives one '&lt;unit&gt;.PAS: base unit already present (&lt;where&gt;), not planned' line per base unit
 /// left out; nil = not reported.</param>
 /// <returns>Two entries per table (server, client) in table order, then the two DI units, then the base
@@ -52,7 +53,7 @@ uses
 /// </remarks>
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm = osfLegacy; const pResolver: TOrmUnitResolver = nil;
-  const pSearchDirs: TArray<string> = nil; pSkipped: TStrings = nil): TArray<TOrmFileChange>;
+  const pSearchDirs: TArray<string> = nil; pSkipped: TStrings = nil; const pTimeStampBind: string = ''): TArray<TOrmFileChange>;  // dl:ok default-parameter@f09d -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
 
 type
   /// <summary>Options of the generator verbs (repo gen-orm / update-orm / gen-dataservice /
@@ -84,6 +85,9 @@ type
     /// <summary>Region 9 parameter binding form (--save-form legacy|current); update-orm and
     /// gen-dataservice. Default osfLegacy.</summary>
     SaveForm: TOrmSaveForm;
+    /// <summary>2.5: the region 9 timestamp binding routine, '&lt;Unit&gt;.&lt;Routine&gt;' or '&lt;Routine&gt;' (--timestamp-bind;
+    /// TOrmGenerator.TimeStampBind); update-orm and gen-dataservice. '' (the default) = the SaveForm line.</summary>
+    TimeStampBind: string;
     /// <summary>update-orm: comma-separated ids of hand-edited regions to overwrite (--overwrite-edited), ALL = every
     /// one; '' = keep them all (1.55 UPDORM Q2).</summary>
     OverwriteEdited: string;
@@ -292,9 +296,9 @@ begin
   Result:= if Assigned(pResolver) and (pResolver(pClass) <> '') then 'the index' else '';
 end;
 
-function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@aa86 -- REVIEWED 2026-11-29 v160 ORMGEN3: four trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one
+function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@7dba -- REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind, 9 now; was v160 ORMGEN3): trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm; const pResolver: TOrmUnitResolver;
-  const pSearchDirs: TArray<string>; pSkipped: TStrings): TArray<TOrmFileChange>;
+  const pSearchDirs: TArray<string>; pSkipped: TStrings; const pTimeStampBind: string): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
@@ -305,6 +309,7 @@ begin
   L:= TList<TOrmFileChange>.Create;
   Gen:= TOrmGenerator.Create(pRepo);
   Gen.SaveForm:= pSaveForm;
+  Gen.TimeStampBind:= pTimeStampBind;
   Gen.UnitResolver:= pResolver;
   PasText:= TStringList.Create;
   DIText:= TStringList.Create;
@@ -390,7 +395,7 @@ begin
           Exit;
         pPlan:= PlanUpdateOrm(pConn, pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir, pTables, pSkipped, pOptions.SaveForm,
           pOptions.OverwriteEdited.ToUpper.Replace(' ', '').Split([','], TStringSplitOptions.ExcludeEmpty), pOptions.Ask,
-          pOptions.Resolver);
+          pOptions.Resolver, pOptions.TimeStampBind);
         { v240 ORMGEN24: without an index the run only adds the units its regions call; say once that nothing was removed }
         if not Assigned(pOptions.Resolver) and not pOptions.Json then
         begin
@@ -404,7 +409,7 @@ begin
           RequireDir(pOptions.ClientDir, '--client-dir', pOptions.Sub, pOut)) then
           Exit;
         pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm, pOptions.Resolver,
-          [pOptions.CodeDir], pSkipped);
+          [pOptions.CodeDir], pSkipped, pOptions.TimeStampBind);
       end;
     SUB_UPGRADE_HEADERS:
       begin

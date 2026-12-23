@@ -264,6 +264,7 @@ type
     FLoadedTable: string;
     FGuidProvider: TFunc<TGUID>;
     FSaveForm: TOrmSaveForm;
+    FTimeStampBind: string;
     FOverwriteEdited: TArray<string>;
     FKeptEdited: TArray<string>;
     FKeptForeign: TArray<TOrmForeignRegion>;
@@ -1261,6 +1262,14 @@ type
     property GuidProvider: TFunc<TGUID> read FGuidProvider write FGuidProvider;
     /// <summary>Parameter binding form of region 9; osfLegacy unless set.</summary>
     property SaveForm: TOrmSaveForm read FSaveForm write FSaveForm;
+    /// <summary>2.5 (opt-in, --timestamp-bind): the routine region 9 binds a TSQLTimeStamp parameter with, as
+    /// '&lt;Unit&gt;.&lt;Routine&gt;' (e.g. 'uMyDates.BindTimeStamp') or a bare '&lt;Routine&gt;'. '' (the default) keeps the
+    /// SaveForm line ('QRYSave.Params[n].AsSQLTimeStamp:= Obj.X;').</summary>
+    /// <remarks>Set: region 9 writes '&lt;Routine&gt;(QRYSave.Params[n], Obj.X);' in either SaveForm, and the unit part (the
+    /// text before the last dot) is the unit of the routine for the uses clauses -- a new _SERVER unit lists it, update-orm
+    /// adds it to the uses clause of a unit whose regions call the routine (also without --db). The routine takes
+    /// (TFDParam; const TSQLTimeStamp); what it stores for an empty timestamp is the routine's business.</remarks>
+    property TimeStampBind: string read FTimeStampBind write FTimeStampBind;
     /// <summary>Ids of hand-edited regions UpdateRegions overwrites (case-insensitive); ALL (OVERWRITE_ALL) = every one.
     /// Empty (the default) keeps every hand-edited region.</summary>
     property OverwriteEdited: TArray<string> read FOverwriteEdited write FOverwriteEdited;
@@ -1453,6 +1462,7 @@ function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;
 /// <param name="pOverwrite">Ids of hand-edited regions to overwrite in every unit (OVERWRITE_ALL = all); nil = none.</param>
 /// <param name="pAsk">Asked once per hand-edited region not in pOverwrite; nil (non-interactive) = keep it.</param>
 /// <param name="pResolver">The drag-lint index; given, each unit's uses clauses are refreshed too (OrmRefreshUses); nil = left alone.</param>
+/// <param name="pTimeStampBind">TOrmGenerator.TimeStampBind of the run (2.5, --timestamp-bind); '' = the pSaveForm line.</param>
 /// <returns>One entry per existing file, in table order (i, u, _SERVER, _CLIENT). A unit with a kept hand-edited
 /// region is still planned (its other regions updated) and gets one pSkipped line per kept region:
 /// '&lt;file&gt;: REFUSED region &lt;id&gt;, hand-edited ...'.</returns>
@@ -1474,7 +1484,7 @@ function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;
 function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm = osfLegacy;
   const pOverwrite: TArray<string> = nil; const pAsk: TOrmAskOverwrite = nil;
-  const pResolver: TOrmUnitResolver = nil): TArray<TOrmFileChange>;
+  const pResolver: TOrmUnitResolver = nil; const pTimeStampBind: string = ''): TArray<TOrmFileChange>;  // dl:ok default-parameter@6e1d -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
 
 /// <summary>The numbered regions update-orm would regenerate in a unit.</summary>
 /// <param name="pText">The unit text.</param>
@@ -1758,6 +1768,17 @@ const
   { opening of the VALUES list of section 9A (TableTools tested Length > 9; after the first
     ':FIELD' the length is at least 10, so '> Length(VALUES_OPEN)' decides the same) }
   VALUES_OPEN = 'VALUES (';
+
+{ 2.5 ORMBINDTS25: the routine / the unit of a TimeStampBind value ('uX.Bind' -> 'Bind' / 'uX'; 'Bind' -> 'Bind' / '') }
+function BindRoutineOf(const pBind: string): string;
+begin
+  Result:= pBind.Substring(pBind.LastIndexOf('.') + 1);
+end;
+
+function BindUnitOf(const pBind: string): string;
+begin
+  Result:= if pBind.LastIndexOf('.') < 0 then '' else pBind.Substring(0, pBind.LastIndexOf('.'));
+end;
 
 { SetNAME hides the virtual TComponent.SetName (W1010): the class declaration says so.
   TableTools renamed both accessors to GetZNAME / SetZNAME instead. }
@@ -2350,7 +2371,7 @@ begin
   InterfaceObject.Add('end.'          );
 end;
 
-procedure TOrmGenerator.GenerateNewServerObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@755c -- REVIEWED 2026-12-07 (re-hashed L2E: 369 lines after L2C T-12 body reorder; was 2026-11-17) v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output
+procedure TOrmGenerator.GenerateNewServerObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@27ac -- REVIEWED 2026-12-07 (re-hashed L2E: 369 lines after L2C T-12 body reorder; was 2026-11-17) v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output
 var
   SectionCode : TStringList;
   TableId   : string;
@@ -2429,6 +2450,8 @@ begin
       Units.Add('Data.DB');
     if HasVarType(FFieldList, 'TSQLTimeStamp') then
       Units.Add('Data.SqlTimSt');
+    if HasVarType(FFieldList, 'TSQLTimeStamp') and (BindUnitOf(FTimeStampBind) <> '') then
+      Units.Add(BindUnitOf(FTimeStampBind)); { 2.5 ORMBINDTS25: the opt-in region 9 binding routine }
     if HasVarType(FFieldList, 'TBcd') then
       Units.Add('Data.FmtBcd');
     Units.Add('FireDAC.DatS');
@@ -3683,6 +3706,9 @@ begin
       Result.AddOrSetValue(F.VAR_TYPE, ENUM_UNIT);
       Result.AddOrSetValue('@enum-helper', ENUM_UNIT);
     end;
+  { 2.5 ORMBINDTS25: the opt-in timestamp binding routine lives in the unit TimeStampBind names }
+  if BindUnitOf(FTimeStampBind) <> '' then
+    Result.AddOrSetValue(BindRoutineOf(FTimeStampBind), BindUnitOf(FTimeStampBind));
 end;
 
 procedure TOrmGenerator.FinishUses(pUnit: TStrings);
@@ -4968,6 +4994,9 @@ begin
       SectionCode.Add(Format('      QRYSave.Params[%d].AsByte:= Obj.%s.ToByte ;', [I, CurField.GetCurrentFieldName]))
     else if CurField.ISENUM then
       SectionCode.Add(Format('      Set1Byte(QRYSave.Params[%d], Obj.%s.ToByte);', [I, CurField.GetCurrentFieldName]))
+    else if (CurField.VAR_TYPE.ToUpper = 'TSQLTIMESTAMP') and (FTimeStampBind <> '') then
+      { 2.5 ORMBINDTS25 (opt-in): the project's own binding routine, in either save form }
+      SectionCode.Add(Format('      %s(QRYSave.Params[%d], Obj.%s);', [BindRoutineOf(FTimeStampBind), I, CurField.GetCurrentFieldName]))
     else if (CurField.VAR_TYPE.ToUpper = 'TSQLTIMESTAMP') and (FSaveForm = osfLegacy) then
       SectionCode.Add(Format('      QRYSave.Params[%d].AsSQLTimeStamp:= Obj.%s;', [I, CurField.GetCurrentFieldName]))
     else if CurField.VAR_TYPE.ToUpper = 'TSQLTIMESTAMP' then
@@ -5593,6 +5622,8 @@ begin
             Result:= '';
           end;
         AddOnly:= ORM_REGION_UNITS;
+        if BindUnitOf(FTimeStampBind) <> '' then
+          AddOnly:= AddOnly + [BindUnitOf(FTimeStampBind)];
       end;
       Result:= OrmRefreshUses(Result, Resolver, Map, FUsesChanges, AddOnly);
     finally
@@ -5662,9 +5693,10 @@ end;
 { v166 ORMSF166: defined below beside PlanGenOrm; update-orm plans the same helper unit }
 procedure GenerateStreamFieldsUnit(pOut: TStrings); forward;
 
-function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@2f17 -- REVIEWED 2026-11-26 v155 UPDORM: pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
+function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@fdfb -- REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind, 11 now; was v155 UPDORM): pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm;
-  const pOverwrite: TArray<string>; const pAsk: TOrmAskOverwrite; const pResolver: TOrmUnitResolver): TArray<TOrmFileChange>;
+  const pOverwrite: TArray<string>; const pAsk: TOrmAskOverwrite; const pResolver: TOrmUnitResolver;
+  const pTimeStampBind: string): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
@@ -5739,6 +5771,7 @@ begin
   L:= TList<TOrmFileChange>.Create;
   Gen:= TOrmGenerator.Create(pRepo);
   Gen.SaveForm:= pSaveForm;
+  Gen.TimeStampBind:= pTimeStampBind;
   Gen.UnitResolver:= pResolver;
   try
     for T in CheckedTables(Gen, pTables) do
