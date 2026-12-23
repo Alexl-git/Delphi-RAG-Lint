@@ -3544,6 +3544,42 @@ var
     var Txt: string:= Trim(NodeStr(N));
     Result:= (Txt = '''''') or SameText(Txt, 'NodeType') or EndsText('.NodeType', Txt);
   end;
+  { 2.4 STREQFP24: an identifier that holds a grammar tag: a name ending in NodeType, or a local the enclosing routine assigns
+    from `<expr>.NodeType` (K:= N.NodeType, var Ty: string:= N.NodeType). Its value is a case-exact tag by definition, so
+    `K = 'statement'` is not user text. Narrow on purpose: the name alone is not enough (Kind / Name stay user strings); the
+    assignment from .NodeType must be visible in the same routine. }
+  function OperandIsNodeTypeVar(const N: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if N.IsNull or (N.NodeType <> 'identifier') then Exit;
+    var Nm: string:= Trim(NodeStr(N));
+    if Nm = '' then Exit;
+    if EndsText('NodeType', Nm) then Exit(True);
+    var Up: TTSNode:= N.Parent;
+    while (not Up.IsNull) and (Up.NodeType <> 'defProc') and (Up.NodeType <> 'defFunc') do
+      Up:= Up.Parent;
+    if Up.IsNull then Exit;
+    var Body: string:= NodeStr(Up);
+    var P: Integer:= PosEx(Nm, Body, 1);
+    while P > 0 do
+    begin
+      var After: Integer:= P + Length(Nm);
+      if ((P = 1) or not CharInSet(Body[P - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']))
+         and ((After > Length(Body)) or not CharInSet(Body[After], ['A'..'Z', 'a'..'z', '0'..'9', '_'])) then
+      begin
+        var Asg: Integer:= PosEx(':=', Body, After);
+        var Semi: Integer:= PosEx(';', Body, After);
+        var Gap: string:= '';  // text between the name and := : empty, or `: string` of an inline var
+        if Asg > 0 then Gap:= Trim(Copy(Body, After, Asg - After));
+        if (Asg > 0) and ((Semi = 0) or (Asg < Semi)) and ((Gap = '') or (Gap[1] = ':')) then
+        begin
+          if Semi = 0 then Semi:= Length(Body) + 1;
+          if EndsText('.NodeType', Trim(Copy(Body, Asg + 2, Semi - Asg - 2))) then Exit(True);
+        end;
+      end;
+      P:= PosEx(Nm, Body, P + 1);
+    end;
+  end;
   { 2.3 STREQ23: an operand already case-normalised: a call of UpperCase / LowerCase / AnsiUpperCase / AnsiLowerCase or a
     `.ToUpper` / `.ToLower` (+Invariant) member. Both sides normalised = the comparison is deliberately case-blind. }
   function OperandIsCaseNormalised(const N: TTSNode): Boolean;
@@ -3593,6 +3629,7 @@ var
   begin
     Result:= OperandIsString(L) and OperandIsString(R) and not OperandIsCaseExact(L) and not OperandIsCaseExact(R)
              and not OperandIsNamedConst(L) and not OperandIsNamedConst(R)
+             and not OperandIsNodeTypeVar(L) and not OperandIsNodeTypeVar(R)
              and not (OperandIsCaseNormalised(L) and OperandIsCaseNormalised(R))
              and not InsideAssertCall(L);
   end;
