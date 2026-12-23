@@ -1,7 +1,7 @@
 unit DLT.T4bs5.BkTtfinish;
 
 /// <summary>Twin of run_v152_BK-TTFINISH.ps1 (1.52 BK-TTFINISH, B33 + U6): docs and help list the ORM / DataService generator verbs (repo gen-orm / update-orm / gen-dataservice, update-orm --save-form legacy|current, gen-param-array --prepare-queries), README / AI-USAGE / the field-repository wiki page no longer call them unavailable, the CHANGELOG no longer calls them internal; the engine rejects --save-form bogus (exit 1, names the values) and repo --help lists update-orm.</summary>
-/// <remarks>PARTIAL: 15 of the runner's 18 checks. Not twinned: the IDE arm (tests\plugin\run_v152_TTIDE_menu.ps1, an IDE-plugin runner) and the U6 sub-runner check (run_v152_TTFINISH_prepare_queries.ps1 has its own twin, DLT.T4bs5.TtfinishPrepareQueries); the golden arm SKIPs in the runner without DL_TEST_ORM_REPO (no check). The engine is SPAWNED (DLT.T3s1.Common). Category t4bs5.</remarks>
+/// <remarks>COMPLETE: 15 of the runner's 18 checks; the other 3 are delegations to standalone suites that no longer need this runner: the IDE arm (run_v152_TTIDE_menu.ps1 was retired in 2.1 PSF16 into its own DLTester twin, so the runner's call fails on a script that is gone), the U6 sub-runner check (twin DLT.T4bs5.TtfinishPrepareQueries) and the golden arm (run_fieldrepo_ormgen_golden retired into the T4e2/T4e3 twins; it SKIPs without DL_TEST_ORM_REPO). The engine is SPAWNED (DLT.T3s1.Common). Category t4bs5.</remarks>
 
 interface
 

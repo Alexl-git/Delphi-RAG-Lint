@@ -265,7 +265,6 @@ autotest__run_v151_THR-A_queue_nil_dpk	ef94096dc	PASS	PASS	exe
 autotest__run_v151_TYP_unrelated_class_cast	ef94096dc	PASS	PASS	exe
 autotest__run_v152_DFMBIND	ef94096dc	PASS	PASS	exe
 autotest__run_v152_EXPLAIN	ef94096dc	PASS	PASS	exe
-autotest__run_v152_GENPAIMPL_cli	ef94096dc	PASS	PASS	exe
 autotest__run_v152_HBHOVER	ef94096dc	PASS	PASS	exe
 autotest__run_v152_MARK_remeasured	87b52c078	PASS	PASS	exe
 autotest__run_v152_PROJ2	87b52c078	PASS	PASS	exe
@@ -323,14 +322,11 @@ autotest__run_v167_TAILS167_typeat_param_scope	039adc0ae	PASS	PASS	exe
 autotest__run_v167_TYU1B	039adc0ae	PASS	PASS	exe
 autotest__run_v168_READ168_address_readers	039adc0ae	PASS	PASS	exe
 autotest__run_v168_READ168_proj2_package	039adc0ae	PASS	PASS	exe
-autotest__run_v152_BK-TOOLING	afc3b349b	PASS	PASS	exe
-autotest__run_v152_BK-TTFINISH	afc3b349b	PASS	PASS	exe
 autotest__run_v152_BK-USEEDGES_used_in_args	afc3b349b	PASS	PASS	exe
 autotest__run_v152_BK-VERIFY	afc3b349b	PASS	PASS	exe
 autotest__run_v152_EXTP_refs	afc3b349b	PASS	PASS	exe
 autotest__run_v152_FPS	afc3b349b	PASS	PASS	exe
 autotest__run_v152_NOISE2	afc3b349b	PASS	PASS	exe
-autotest__run_v152_TTFINISH_prepare_queries	afc3b349b	PASS	PASS	exe
 autotest__run_v1523_COLS-TAILS	afc3b349b	PASS	PASS	exe
 autotest__run_v1523_cycles_fixhint	d553be638	PASS	PASS	exe
 autotest__run_v1523_hermetic_selfheal	d553be638	PASS	PASS	exe
@@ -1968,3 +1964,7 @@ autotest__run_v164_R2_repolookup	b6daf1037	PASS	PASS	exe
 autotest__run_v165_R3a_repoext	b6daf1037	PASS	PASS	exe
 autotest__run_v165_R3b_repoext2	eb568fbef	PASS	PASS	exe
 autotest__run_v166_R5_variant_punning	eb568fbef	PASS	PASS	exe
+autotest__run_v152_BK-TOOLING	4b55eb56e	PASS	PASS	exe
+autotest__run_v152_BK-TTFINISH	4b55eb56e	PASS	PASS	exe
+autotest__run_v152_TTFINISH_prepare_queries	4b55eb56e	PASS	PASS	exe
+autotest__run_v152_GENPAIMPL_cli	4b55eb56e	PASS	PASS	exe
