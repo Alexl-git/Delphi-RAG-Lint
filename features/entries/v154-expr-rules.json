@@ -7,6 +7,12 @@
   "since": "1.54.0-alpha",
   "summary": "Warns about repeated or impossible conditions, misleading Boolean precedence, a function reading its own name, warnings left off, look-alike letters",
   "intro": "Read this to see what each of the six expression and source-text rules reports, what it leaves alone and how often it was wrong on real code.",
+  "help": {
+    "what": "Six `drag-lint lint` rules for repeated, impossible and misleading expressions: `duplicate-logical-operand`, `contradictory-condition`, `boolean-comparison-precedence`, `function-name-reads-itself`, `warnings-off-not-restored` and `homoglyph-identifier` (look-alike letters in identifiers).",
+    "when": "Use them in review of conditions that read correctly but are not: `A and A`, `(x > 5) and (x < 3)`, `a = b and c` where precedence changes the meaning, a function that reads its own name by mistake.",
+    "example": "```text\ndrag-lint lint Rules.pas --rule contradictory-condition\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule duplicate-logical-operand\n```\n\nThe first reports a condition that can never be true, for example two comparisons of the same variable that exclude each other.",
+    "flags": "--rule picks rules; --disable mutes one; --db for lint-all; --json for tools."
+  },
   "wikiPage": "v154-expr-rules",
   "surfaces": [
     {

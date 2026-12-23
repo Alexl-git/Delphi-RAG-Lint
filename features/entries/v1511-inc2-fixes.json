@@ -7,6 +7,12 @@
   "since": "1.51.1-alpha",
   "summary": "A ref inside an include that several units include keeps one binding per host (table ref_host_bindings, schema 26); find-callers and usages read it",
   "intro": "Read this when the same .inc is compiled into several units and a name in it means a different declaration in each. The resolver binds such a ref once per host and stores every host's target, so find-callers and usages list the site under each declaration instead of leaving it name-only.",
+  "help": {
+    "what": "A reference inside an include file (.inc) that several units include keeps one binding per host unit (table `ref_host_bindings`, schema 26), so `drag-lint query find-callers` and `drag-lint usages` list the site under each declaration the name means in each host.",
+    "when": "Read it when the same .inc is compiled into several units, a name in it means a different declaration in each, and find-callers or usages showed the site without a target.",
+    "example": "```text\ndrag-lint query find-callers --name Log --resolved --db _D-RAG\\App.sqlite\ndrag-lint usages --name Logging.Log --db _D-RAG\\App.sqlite --json\n```\n\nThe include's line now appears once under each host's `Log`.",
+    "flags": "find-callers: --name takes the bare member name; --resolved keeps only bound references; --exact and --case-sensitive tighten the match; --json for tools. usages: --name, --scope, --limit."
+  },
   "wikiPage": "inc-indexing",
   "surfaces": [
     {

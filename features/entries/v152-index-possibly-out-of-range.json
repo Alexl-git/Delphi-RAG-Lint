@@ -7,6 +7,12 @@
   "since": "1.52.0-alpha",
   "summary": "Warns on the write of an array index that no dominating guard bounds on both sides before the access; the InRange guard autofix is manual-only",
   "intro": "Read this to see when index-possibly-out-of-range warns, how it treats another collection's bound, parallel arrays, index lists, index parameters and (with --db) a constant array of another unit, and how its manual-only autofix inserts an InRange check.",
+  "help": {
+    "what": "The `index-possibly-out-of-range` rule of `drag-lint lint` warns when an array is accessed with an index that no dominating guard bounds on both sides. It understands another collection's bound, parallel arrays, index lists and index parameters, and with `--db` a constant array of another unit. Its manual-only autofix inserts an `InRange` check that raises EArgumentOutOfRangeException.",
+    "when": "Use it on code that indexes arrays with a computed or passed-in value, before a range-check build or a crash report points at it.",
+    "example": "```text\ndrag-lint lint Grid.pas --db _D-RAG\\App.sqlite --rule index-possibly-out-of-range\n```\n\nreports `A[i]` with the line number when `i` is not tested against both `Low(A)` and `High(A)` on the way there.",
+    "flags": "--rule runs just this rule; --db lets it see constant arrays declared in other units; --fix --fix-rule index-possibly-out-of-range shows the InRange edit, --apply writes it; --json for tools."
+  },
   "wikiPage": "index-possibly-out-of-range",
   "surfaces": [
     {

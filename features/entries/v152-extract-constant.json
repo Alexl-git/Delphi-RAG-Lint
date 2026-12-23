@@ -7,6 +7,12 @@
   "since": "1.52.0-alpha",
   "summary": "Turns one number or string literal into a named constant and replaces every occurrence in the unit; manual fix of the magic-literal rules",
   "intro": "Read this when a literal should become a named constant. Give the line (and the column when the line holds several literals) and the name; without --name the plan proposes one. Occurrences inside other const declarations, attributes, uses clauses, or in a context of a different declared type are left and listed on stderr. The fix is risky and manual only: a batch --fix never applies it.",
+  "help": {
+    "what": "`drag-lint lint --fix --fix-rule extract-constant` (IDE: drag-lint > Refactor > Extract Constant (literal at cursor)...) turns one number or string literal into a named constant and replaces every occurrence in the unit. Occurrences inside other const declarations, attributes, uses clauses, or in a context of a different declared type are left alone and listed on stderr. It is the manual fix of the `magic-literal` rules; a batch `--fix` never applies it.",
+    "when": "Use it when a literal that appears several times should get a name, and you want the replace to be limited to the places where it means the same thing.",
+    "example": "```text\ndrag-lint lint --in src\\Tax.pas --db _D-RAG\\App.sqlite --enable extract-constant --fix --fix-rule extract-constant --fix-line 42 --col 18 --name VatRate --apply\n```\n\nreplaces the literal at line 42, column 18 and its other occurrences with `VatRate` and declares the const. Without --apply the edit is only shown.",
+    "flags": "--in names the file and --fix-line (with --col when the line holds several literals) the literal; --name gives the identifier (without it a plan proposes one); --fix --fix-rule extract-constant asks for this fixer; --apply writes; --project and --db supply the compile gate and index."
+  },
   "wikiPage": "v152-extract-constant",
   "surfaces": [
     {

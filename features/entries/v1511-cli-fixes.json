@@ -7,6 +7,12 @@
   "since": "1.51.1-alpha",
   "summary": "lint-all --rule a,b runs only those rules, a DB copy stays on the copy; rules --rule; info versions; index parse-errors; resolve-only warning",
   "intro": "Read this when a lint-all --rule run is slow or reaches other databases, when rules or info does not print what you expect, or when you look for the parse-error count of an index run.",
+  "help": {
+    "what": "Fixes to five commands in 1.51.1: `drag-lint lint-all --rule a,b` now runs only the named rules and a DB copy stays on the copy; `drag-lint rules --rule <id>` prints one rule; `drag-lint info` prints versions; `drag-lint index` prints a parse-errors count; and a resolve-only run warns when it has no library.",
+    "when": "Read it when a `lint-all --rule` run is slow or touches other databases, when `rules` or `info` does not print what you expect, or when you look for the parse-error count of an index run.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dictionary-get-without-check,threadvar-managed --json\ndrag-lint rules --rule threadvar-managed --json\ndrag-lint info --db _D-RAG\\App.sqlite\n```\n\nThe first runs just those two rules; the second prints that rule's description; the third prints the index and engine versions.",
+    "flags": "lint-all: --rule takes a comma list. rules: --json, --category, --standard, --rule, --rules-dir, --target-compiler, --project. info: --db, --json. index: --db and --library-db name the index and library; --exclude / --include-only narrow the files."
+  },
   "wikiPage": "v1511-cli-fixes",
   "surfaces": [
     {

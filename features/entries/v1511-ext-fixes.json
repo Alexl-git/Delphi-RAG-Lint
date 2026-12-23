@@ -7,6 +7,12 @@
   "since": "1.51.1-alpha",
   "summary": "The index keeps a reference for pointer base types, generic constraints, generic method headers, dotted property specifiers and message constants",
   "intro": "Read this to see which declaration positions hold a reference a rename or usages can find, the kind each gets, and the positions that still hold none.",
+  "help": {
+    "what": "The index now keeps a reference for five declaration positions that used to hold none -- pointer base types, generic constraints, generic method headers, dotted property specifiers and message constants -- so `drag-lint usages --name <QualifiedName>` and a rename find them. `drag-lint index` writes them.",
+    "when": "Read it when a rename or Find Usages missed a use that sits in a type declaration (for example `PFoo = ^TFoo`) rather than in code, and you want to know which positions are covered now.",
+    "example": "```text\ndrag-lint index --project App.dproj --db _D-RAG\\App.sqlite\ndrag-lint usages --name Orders.TOrder --db _D-RAG\\App.sqlite\n```\n\nafter the reindex the usage list of TOrder includes the pointer type declared as `^TOrder` and any generic constraint naming it.",
+    "flags": "usages: --name (or --in/--line/--col) picks the symbol, --scope widens it, --json and --limit shape the output. index: --db and --library-db name the stores; a reindex is needed once to pick up the new references."
+  },
   "wikiPage": "index-declaration-refs",
   "surfaces": [
     {

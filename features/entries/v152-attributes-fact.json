@@ -7,6 +7,12 @@
   "since": "1.51.1-alpha",
   "summary": "Every custom attribute is stored with its argument text and the symbol it decorates (table attributes), library indexes too",
   "intro": "Read this when a rule or a query needs to know which declarations carry an RTTI attribute and with which arguments. Each [..] item is one row: attr_name, arg_text, line / col and symbol_id of the decorated class, field, routine, param or property; query it with drag-lint sql.",
+  "help": {
+    "what": "The index stores every custom attribute with its argument text and the symbol it decorates in the `attributes` table (also in library indexes), one row per `[..]` item: attr_name, arg_text, line, col and the symbol_id of the class, field, routine, parameter or property. You read it with `drag-lint sql`.",
+    "when": "Use it when a rule or a question needs to know which declarations carry an RTTI attribute and with which arguments, for example every method marked `[Test]` or every field marked `[Column]`.",
+    "example": "```text\ndrag-lint sql --db _D-RAG\\App.sqlite --query \"SELECT a.attr_name, a.arg_text, s.qualified_name FROM attributes a JOIN symbols s ON s.id = a.symbol_id\" --limit 20\n```\n\nprints one row per attribute use with the declaration it decorates.",
+    "flags": "--db names the index; --query is the SELECT (read-only); --in reads the query from a file; --limit caps rows; --format or --json chooses the output; --timeout-ms bounds the run; --output writes to a file."
+  },
   "wikiPage": "Index-DB-Schema",
   "surfaces": [
     {

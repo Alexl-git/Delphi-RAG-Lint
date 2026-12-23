@@ -7,6 +7,12 @@
   "since": "1.51.1-alpha",
   "summary": "Generic receivers (`TObjectList<T>.Create`) typed; index --resolve-only without a library keeps the last library bindings",
   "intro": "Read this when find-callers misses a call on a generic list or on an element read through a default indexer (also one an ancestor declares, 1.52.3), or when an index --resolve-only run without --library-db used to lose every library binding.",
+  "help": {
+    "what": "Two resolver fixes in `drag-lint index`: generic receivers such as `TObjectList<T>.Create` and elements read through a default indexer (also one an ancestor declares) are now typed, so `drag-lint query find-callers` finds the call; and `index --resolve-only` without `--library-db` keeps the last library bindings instead of dropping them.",
+    "when": "Read it when find-callers misses a call on a generic list or on an element read through a default indexer, or when an index run with `--resolve-only` used to lose every library binding.",
+    "example": "```text\ndrag-lint index --project App.dproj --db _D-RAG\\App.sqlite --resolve-only\ndrag-lint query find-callers --name Add --db _D-RAG\\App.sqlite\n```\n\nThe first re-runs only the resolve pass; the second now lists callers reached through a generic receiver.",
+    "flags": "--resolve-only re-resolves without parsing files again; --library-db names the library whose bindings are refreshed (omit it to keep the old ones); --db names the index; --wait-library and --require-library control what happens when the library is not ready."
+  },
   "wikiPage": "library-first-resolve",
   "surfaces": [
     {

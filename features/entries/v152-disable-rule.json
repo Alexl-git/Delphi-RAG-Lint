@@ -7,6 +7,12 @@
   "since": "1.52.0-alpha",
   "summary": "Silence one lint rule for a line (dl:ok marker), a unit or the project (rule_overrides in drag-lint-lint.json), with a reason and date; rules enable undoes it",
   "intro": "Read this when a finding is right for most of the code but not here: disable the rule for this line, this unit or this project from the RAD Studio editor's right-click menu or with rules disable, and undo it with rules enable. Unit and project scope never write into the source.",
+  "help": {
+    "what": "`drag-lint rules disable` silences one lint rule for a single line (a `dl:ok` marker), a unit or the whole project (`rule_overrides` in drag-lint-lint.json), with a reason and a date; `drag-lint rules enable` undoes it. In the IDE use the editor's right-click menu or drag-lint > Code Quality > Disable Rule... Unit and project scope never write into the source.",
+    "when": "Use it when a finding is right for most of the code but not here: a deliberate empty handler, a legacy unit kept as it is.",
+    "example": "```text\ndrag-lint rules disable --rule empty-except --scope line --in Src\\Unit1.pas --line 18 --reason \"logged by the caller\"\ndrag-lint rules disable --rule empty-except --scope unit --in Src\\Unit1.pas --reason \"legacy unit, kept as is\"\n```\n\nThe first adds a marker on line 18; the second records the override in the lint configuration.",
+    "flags": "--rule names the rule; --scope line|unit|project says how wide; --in and --line locate the code; --reason is the recorded why; --project or --config says where a project-wide override is written; --json for tools."
+  },
   "wikiPage": "v152-disable-rule",
   "surfaces": [
     {

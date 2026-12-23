@@ -7,6 +7,12 @@
   "since": "1.56.0-alpha",
   "summary": "Three rules: new objects in a container that does not own them, a new instance passed to a routine that only reads it, a class instance passed as an interface",
   "intro": "Read this to see what each of the three rules reports, when it stays silent, and which two you have to turn on.",
+  "help": {
+    "what": "Three `drag-lint lint` rules for ownership: `container-items-leak` (on) reports new objects put in a container that does not own them, and the opt-in `fresh-instance-as-argument` and `class-passed-as-interface` report a new instance passed to a routine that only reads it and a class instance passed as an interface.",
+    "when": "Use them when you hunt a leak that the leak tool traces to a list: objects added to a plain TList or to a TObjectList created with OwnsObjects = False and then dropped.",
+    "example": "```text\ndrag-lint lint Loader.pas --db _D-RAG\\App.sqlite --rule container-items-leak\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable fresh-instance-as-argument,class-passed-as-interface\n```\n\nThe second line adds the two opt-in rules for the whole project.",
+    "flags": "--db is needed for classes declared in other units; --rule picks rules; --enable adds the opt-in ones; --disable mutes one; --json for tools."
+  },
   "wikiPage": "v156-mem-rules",
   "surfaces": [
     {

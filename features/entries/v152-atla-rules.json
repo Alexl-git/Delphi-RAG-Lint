@@ -7,6 +7,12 @@
   "since": "1.52.0-alpha",
   "summary": "reserved-word-identifier and implicit-package-import rules; contractUnits globs in drag-lint.json for contract-unit-declares-class",
   "intro": "Read this to see what the two rules new in 1.52 report, how contract units can be named by glob, and why noreturn-returns is not in 1.52.",
+  "help": {
+    "what": "Two `drag-lint lint` rules new in 1.52: `reserved-word-identifier` (an identifier that is a reserved word of a newer Delphi) and `implicit-package-import` (a unit used by a package that the package does not list), plus `contractUnits` globs in drag-lint.json that name the units `contract-unit-declares-class` guards.",
+    "when": "Use them when you move code to a newer compiler (new reserved words break old identifiers) or build packages that must list every unit they use.",
+    "example": "```text\ndrag-lint lint Options.pas --rule reserved-word-identifier\ndrag-lint lint-all --db _D-RAG\\Pkg.sqlite --project Pkg.dproj --rule implicit-package-import\n```\n\nThe second needs the package's own index and the .dproj, because it compares what the units use with the package's contains/requires lists.",
+    "flags": "--rule picks the rule; --db and --project (lint-all) name the package index and project; --enable adds `contract-unit-declares-class`; --json for tools."
+  },
   "wikiPage": "v152-atla-rules",
   "surfaces": [
     {

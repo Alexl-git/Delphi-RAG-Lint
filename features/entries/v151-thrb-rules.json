@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Four lint rules: racing writes in parallel bodies, non-atomic global increments in threads, unbounded waits in forms, lost task exceptions",
   "intro": "Read this when you want lint to catch data races between threads, a frozen window, or an exception lost inside a TTask. Run `drag-lint lint <unit.pas>` or `lint-all`; each rule is selectable with --rule. With an index the rules also recognise thread, form and frame classes whose ancestor lives in another unit.",
+  "help": {
+    "what": "Four `drag-lint lint` / `lint-all` rule groups for thread races and blocking: `parallel-for-shared-write` and `thread-unsafe-increment` (data races), `blocking-call-in-main-thread` and `sleep-in-vcl` (a frozen window), and `task-exception-unobserved` / `exception-escapes-thread` (an exception lost inside a TTask or thread). With a project index they also recognise thread, form and frame classes whose ancestor lives in another unit.",
+    "when": "Use them on code that uses TParallel.For, TTask or worker threads, or when users report a window that stops redrawing: they find the shared write in a parallel body, the plain `Inc` of a global in a thread, and the wait that never gives up.",
+    "example": "```text\ndrag-lint lint Totals.pas --rule parallel-for-shared-write\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule task-exception-unobserved\n```\n\nThe first reports an assignment to a shared variable inside the body of `TParallel.For`, with the line number.",
+    "flags": "--rule picks rules; --disable mutes one; --db supplies the index that lets a rule see ancestors in other units; --json for tools."
+  },
   "wikiPage": "v151-thread-race-rules",
   "surfaces": [
     {

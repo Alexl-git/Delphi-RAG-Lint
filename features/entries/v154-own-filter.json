@@ -7,6 +7,12 @@
   "since": "1.54.0-alpha",
   "summary": "A project lint-all leaves findings in vendored and library code out, says how many and why, and never hides your own shared units",
   "intro": "Read this to see which files lint-all treats as third-party, how to declare the exceptions, and how to show the skipped findings.",
+  "help": {
+    "what": "A project `drag-lint lint-all --db <index>` leaves findings in vendored and library code out of its report, says how many it left out and why, and never hides your own shared units. `--lint-third-party` shows the skipped findings.",
+    "when": "Read it when a lint-all report has fewer findings than a whole-folder lint would, or when you want to see the findings in vendor code that the filter skipped.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite\ndrag-lint lint-all --db _D-RAG\\App.sqlite --lint-third-party\n```\n\nThe first ends with a line naming how many third-party findings were left out; the second includes them.",
+    "flags": "--lint-third-party includes the vendor findings; --db names the project index (the filter is based on where each file sits relative to the project); --project adds the project file that defines the roots."
+  },
   "wikiPage": "v154-own-filter",
   "surfaces": [
     {
