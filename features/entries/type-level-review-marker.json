@@ -7,6 +7,12 @@
   "since": "1.38.0-alpha",
   "summary": "One dl:ok on an enum type declaration reviews every unused-enum-value or enum-ordinal-cast finding of that type, in any unit",
   "intro": "Read this when an enum mirrors ordinals stored outside the code (a DB byte, a wire protocol, streaming) and its filler values or ordinal casts are deliberate: one `dl:ok <rule-id>` on the type line reviews them all, instead of one marker per value or cast.",
+  "help": {
+    "what": "A single `dl:ok <rule-id>` comment on an enum type declaration reviews every `unused-enum-value` or `enum-ordinal-cast` finding of that type, in any unit. `drag-lint lint` and `lint-all` read the marker (docs\\wiki\\Type-Level-Review-Marker.md); no verb or flag is involved.",
+    "when": "Use it when an enum mirrors ordinals stored outside the code (a database byte, a wire protocol, a streamed form), so its filler values and its numeric casts are deliberate and one marker per value or per cast would be noise.",
+    "example": "```pascal\ntype\n  LotStatusCodes = (  // dl:ok unused-enum-value -- REVIEWED 2026-10-28 values mirror stored DB ordinals\n    lsNone, lsOpen, lsClosed);\n```\n\nafter this line `drag-lint lint-all` no longer reports unused values of LotStatusCodes; the reason after `--` is kept as the review record.",
+    "more": ["`unused-enum-value` is covered for every unnamed value of the type; `enum-ordinal-cast` for every `TEnum(<literal>)`, `Ord(e) <cmp> <literal>` and `case Ord(e) of` on the type. A marker for a rule the type has no findings for is reported by `review-marker-unused`."]
+  },
   "wikiPage": "Type-Level-Review-Marker",
   "surfaces": [
     {

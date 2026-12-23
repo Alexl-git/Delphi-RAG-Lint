@@ -7,6 +7,12 @@
   "since": "1.38.0-alpha",
   "summary": "Lint rule: names the unit that declares an undeclared identifier and adds it to the interface or implementation uses clause, cycle-checked",
   "intro": "Read this when the IDE says Undeclared identifier for a name another unit declares (CodeSite without CodeSiteLogging in uses). The rule names the unit and the clause -- interface when the name is used there, else implementation -- checks the new uses edge for a circular unit reference first, and fixes it from Ctrl+Alt+U, the LSP light bulb or lint --fix --apply.",
+  "help": {
+    "what": "The `unit-missing-from-uses` lint rule fires on an identifier that is undeclared in a unit but declared by another one, names that unit, and proposes adding it to the interface uses clause (when the name is used there) or the implementation clause. It checks the new uses edge for a circular reference first. The fix is available from `drag-lint lint --fix --apply`, Ctrl+Alt+U and the LSP light bulb.",
+    "when": "Use it when the IDE says Undeclared identifier for a name that lives in another unit (CodeSite without CodeSiteLogging, say) and you want the right unit and the right clause chosen for you.",
+    "example": "```text\ndrag-lint lint uMain.pas --db _D-RAG\\App.sqlite --rule unit-missing-from-uses --fix --apply\n```\n\nbefore the fix the finding reads `'CodeSite' is declared in unit CodeSiteLogging -- add it to the implementation uses clause`; with --apply the unit is added to that clause.",
+    "flags": "--db is needed so the declaring unit is found; --rule unit-missing-from-uses limits the run; --fix shows the edit and --apply writes it; --library-db lets the platform units be found."
+  },
   "wikiPage": "unit-missing-from-uses",
   "surfaces": [
     {

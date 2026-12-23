@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Lint rules for component and IDE-expert code: FreeNotification, property defaults, palette bitmaps, repainting setters, DPI, OTA notifiers",
   "intro": "Read this to see what each component-authoring rule reports, which ship ON or OFF, and how the index helps them decide whether a type is a component or a control.",
+  "help": {
+    "what": "`drag-lint lint` rules for component and IDE-expert code: `component-missing-free-notification`, `component-default-mismatch`, `component-palette-icon`, `component-setter-without-invalidate` (opt-in), `ota-notifier-not-removed`, `component-fixed-pixels`, `component-hardcoded-color` (opt-in), `control-fixed-bounds` and `write-only-property`. The project index tells them whether a type is a component or a control.",
+    "when": "Use them while writing or reviewing a component package or an IDE expert: the mistakes are the ones that only show at design time or at IDE shutdown (a dangling reference, a notifier that was never removed).",
+    "example": "```text\ndrag-lint lint LinkLabel.pas --db _D-RAG\\Comps.sqlite --rule component-missing-free-notification\ndrag-lint lint-all --db _D-RAG\\Comps.sqlite --rule ota-notifier-not-removed\n```\n\nThe first reports a component-typed property setter that stores the link without calling FreeNotification.",
+    "flags": "--db gives the index the rules need to classify types; --rule picks rules; --enable adds an opt-in rule; --disable mutes one; --json for tools."
+  },
   "wikiPage": "component-authoring-rules",
   "surfaces": [
     {

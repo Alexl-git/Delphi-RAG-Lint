@@ -7,6 +7,12 @@
   "since": "1.44.1-alpha",
   "summary": "Removes with blocks, proving every name binds to what it bound before",
   "intro": "Read this when you want a with statement gone without a name silently changing meaning. --plan names, for every with in a file or a project, whether it can be removed and exactly why not; --apply rewrites through the compile gate, then re-indexes a copy of the DB and rolls back if any reference binds elsewhere. Since 1.52.2 the with fixes of lint --fix (fix all, the IDE's Fix all in unit) carry the same after proof and are declined when a binding would change; since 1.52.3 that proof re-indexes a scratch copy and never writes your source. Since 1.62 a with in a generated region is refused.",
+  "help": {
+    "what": "`drag-lint unwith` removes `with` blocks and proves that every name still binds to what it bound before. `--plan` states, for each `with` in a file or project, whether it can go and exactly why not; `--apply` rewrites through the compile gate, re-indexes a scratch copy of the index, and rolls back if any reference binds elsewhere. In the IDE: drag-lint > Refactor > Remove with Statement...",
+    "when": "Use it when you want a `with` gone without a name silently changing meaning, or when `lint` reports with-statement findings and you want to know which are safe to remove.",
+    "example": "```text\ndrag-lint unwith --db _D-RAG\\App.sqlite --in src\\Orders.pas --plan\ndrag-lint unwith --db _D-RAG\\App.sqlite --in src\\Orders.pas --line 340 --apply --project App.dproj\n```\n\nThe plan lists each with and its verdict (for example `target-call`: the target is a call, evaluated once by `with`, so it is declined); the apply removes one with after the compile check passes.",
+    "flags": "--db names the index; --in a file (and --line one with); --plan reports without writing; --apply writes (needs --project for the compile gate); --platform, --rsvars, --build-timeout and --build-config steer the compile; --library-db names the library; --exclude-under skips folders; --no-backup skips the .bak copy; --json prints the plan."
+  },
   "wikiPage": "unwith",
   "surfaces": [
     {

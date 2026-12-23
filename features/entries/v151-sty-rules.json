@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Eleven style and loop lint rules (begin/end, if-chains, SetLength and repaint in loops, loop bounds, method order); five are on by default",
   "intro": "Read this when you want lint to flag loop and layout habits that cost time or hide bugs. Run `drag-lint lint <unit.pas>` or `lint-all`; the style rules (missing-begin-end, redundant-begin-end, prefer-case, string-if-chain, method-order, processmessages-in-handler) are off by default and are switched on with `--rule <id>` or the enabled list of the lint config. boolean-assign-if has a safe autofix.",
+  "help": {
+    "what": "`drag-lint lint` rules for loop and layout habits: `setlength-in-loop`, `processmessages-in-loop`, `missing-begin-update`, `boolean-assign-if`, `boolean-result-returned-directly`, `loop-off-by-one`, `off-by-one-count`, `redundant-begin-end`, `prefer-case`, `string-if-chain`, `processmessages-in-handler` and the opt-in `missing-begin-end` and `method-order`.",
+    "when": "Use them when you want the lint to flag habits that cost time (growing an array one element per iteration, repainting a list item by item) or hide bugs (a loop that runs one too many times), or to enforce a layout convention.",
+    "example": "```text\ndrag-lint lint Report.pas --rule setlength-in-loop\ndrag-lint lint Report.pas --rule missing-begin-end,method-order\n```\n\nThe second line names the two opt-in style rules, which only run when asked for.",
+    "flags": "--rule runs named rules (and enables an opt-in one); --disable mutes one; --json for tools; --fix with --apply for the rules that have a safe fixer, such as `boolean-assign-if`."
+  },
   "wikiPage": "v151-style-loop-rules",
   "surfaces": [
     {

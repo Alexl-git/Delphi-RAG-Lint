@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Whole-program lint rules: TLS checks off, UI calls in console/service apps, DUnitX tests without asserts, weak ciphers, asm without Win64, GUI WriteLn",
   "intro": "Read this to see what each application-level rule reports, which ship ON or OFF, and how the checks avoid the common false positives (writeln-in-gui-app and ui-call-in-console-or-service ask the program: its .dpr directives and .dproj DCC_ConsoleTarget decide console or GUI). Since 1.56 ui-call-in-console-or-service also follows methods across units, by resolved call edges, from a console program main block or a TService descendant method (8 hops, cycle-guarded) and names the chain in the message; it needs an index (lint-all).",
+  "help": {
+    "what": "Whole-program `drag-lint lint` / `lint-all` rules: `tls-verification-disabled`, `ui-call-in-console-or-service`, `ui-call-reachable-in-console-or-service` (opt-in), `weak-cipher`, `dunitx-test-without-assert`, `asm-without-win64-variant`, `writeln-in-gui-app` and the opt-in `contract-unit-declares-class`. The two console/GUI rules ask the program itself: the .dpr directives and the .dproj console setting decide whether it is a console or a GUI application.",
+    "when": "Use them when you move a program to a service or console host, harden TLS and cryptography, or audit tests: they find the call that only fails in the other kind of application.",
+    "example": "```text\ndrag-lint lint Main.pas --rule tls-verification-disabled\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable ui-call-reachable-in-console-or-service\n```\n\nThe second follows resolved call edges from a console main block or a service method (up to eight hops) to a dialog, and names the chain in the message; it needs the index.",
+    "flags": "--rule runs just the named rules; --enable switches on an opt-in rule; --disable mutes one; --db is required for the call-chain rule; --json and --output feed other tools."
+  },
   "wikiPage": "application-level-rules",
   "surfaces": [
     {

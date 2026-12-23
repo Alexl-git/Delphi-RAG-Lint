@@ -7,6 +7,12 @@
   "since": "1.31.4-alpha",
   "summary": "type-name-prefix picks E or T from the ancestor chain (project, then library index); untraceable ancestors are an index gap; autofix uses the finding's letter",
   "intro": "Before 1.31.4 a class whose ancestry left the project index was judged by its project-only chain, so EKeyViolation = class(EDatabaseError) was told to start with T and the fix renamed it TEKeyViolation.",
+  "help": {
+    "what": "The `type-name-prefix` lint rule decides whether a type should start with E or T by following its ancestor chain through the project index and then the library index; a chain it cannot trace is reported as an index gap, not guessed. `drag-lint lint --fix --fix-naming` renames with the letter the finding names.",
+    "when": "Read this when `type-name-prefix` flags an exception class such as EKeyViolation, or when its autofix proposes a surprising rename: it means the ancestry left the project and the library index was not supplied.",
+    "example": "```text\ndrag-lint lint EKeys.pas --db _D-RAG\\App.sqlite --library-db C:\\Projects\\.drag-lint\\library-Win32-D13.sqlite --rule type-name-prefix\n```\n\nwith the library index given, `EKeyViolation = class(EDatabaseError)` keeps its E, because the chain reaches Exception; without it the ancestor is untraceable and the finding says so.",
+    "flags": "--library-db supplies the platform library so ancestry outside the project resolves; --db the project index; --rule type-name-prefix limits the run to this rule; --fix --fix-naming (with --apply) performs the rename the finding proposes."
+  },
   "wikiPage": "Type-Name-Prefix-Origin",
   "surfaces": [
     {

@@ -4446,6 +4446,12 @@
       "since": "0.19.0-alpha",
       "summary": "Resolves the static type of the expression under the editor caret",
       "intro": "Read this when you are not sure what type an expression has: Type at Cursor resolves the static type of the expression under the editor caret.",
+      "help": {
+        "what": "`drag-lint > Inspect Symbol > Type at Cursor` in the IDE, or `drag-lint typeat <file>:<line>:<col>` on the command line, resolves the static type of the expression at that position and prints it. The answer comes from the index, so it is the type the indexer bound.",
+        "when": "Use it when you read unfamiliar code and cannot tell what a chained expression returns, or when a compiler error mentions a type you do not expect and you want to see what DL thinks the expression is.",
+        "example": "```text\ndrag-lint typeat <file.pas>:<line>:<col> --db _D-RAG\\App.sqlite --format json\n```\n\nprints the resolved type of the expression at that position. In the IDE put the caret inside the expression and choose drag-lint > Inspect Symbol > Type at Cursor.",
+        "flags": "--db names the index to read (resolve it with `drag-lint resolve-dbs --in <file>`); --format text|json chooses the output."
+      },
       "wikiPage": "Type-at-Cursor",
       "surfaces": [
         {
@@ -4493,6 +4499,12 @@
       "since": "0.33.0-alpha",
       "summary": "Finds usage sites of a symbol in one of four scopes (this bound symbol, project, group, everywhere), with a choice of report width",
       "intro": "Read this when you want every place a symbol is used: usages (also behind Find Usages in the IDE) lists the grouped usage sites. --scope symbol (the default) answers the declaration a position (--in/--line/--col) or a qualified name is bound to; project, group and everywhere widen it to every object of that name in the project, the project group or every index.",
+      "help": {
+        "what": "`drag-lint usages` (the IDE's drag-lint > Find Usages...) lists every place a symbol is used, grouped by unit. The symbol is named either by qualified name (`--name`) or by a position in a file (`--in` with `--line` and `--col`); `--scope` widens the answer from the one bound declaration to every object of that name in the project, the project group or every index.",
+        "when": "Use it before you change or delete a symbol and need to know what depends on it, or when a name is overloaded and you want only the sites bound to one declaration, not a text search hit list.",
+        "example": "```text\ndrag-lint usages --name Orders.TOrder.Post --db _D-RAG\\App.sqlite --scope project --limit 50\n```\n\nprints the usage sites grouped by file with their line numbers, at most 50. In the IDE put the caret on the symbol and choose drag-lint > Find Usages...",
+        "flags": "--name or --in/--line/--col pick the symbol; --scope symbol|project|group|everywhere widens it (--group names the .groupproj); --width narrow|wide|very-wide sets how much of each line is shown; --rw separates reads from writes; --depth follows indirect uses; --limit N caps the rows; --db and --library-db name the indexes; --format json (or --json) is for scripts."
+      },
       "wikiPage": "usages",
       "surfaces": [
         {
@@ -4603,6 +4615,12 @@
       "since": "1.50.0-alpha",
       "summary": "Recovers the uses edges of units that ship without source, from the vendor's .hpp headers and a dcc map; never reads a .dcu; --apply stores them in the index",
       "intro": "Read this when a project uses a library shipped as compiled units only and you want to know what those units depend on. uses-recover lists every unit the index uses but has no source for, reads its interface uses from the C++Builder header the vendor ships, follows the units those headers name and, given a dcc map, says which the linker pulled in. --project resolves unit aliases first; --apply stores the result so cycles, impact and the uses graph see past the library. No .dcu is read.",
+      "help": {
+        "what": "`drag-lint uses-recover` lists every unit the index uses but has no source for, reads its interface uses from the C++Builder .hpp header the vendor ships, follows the units those headers name and, given a dcc map, says which ones the linker pulled in. With `--apply` it stores the recovered uses edges in the index. No .dcu file is ever read.",
+        "when": "Use it when a project depends on a library shipped as compiled units only and cycle checks, impact analysis or the uses graph stop at that library's edge because the index cannot see past it.",
+        "example": "```text\ndrag-lint uses-recover --db _D-RAG\\App.sqlite --hpp-dir C:\\Vendor\\Lib\\hpp --project App.dproj\ndrag-lint uses-recover --db _D-RAG\\App.sqlite --hpp-dir C:\\Vendor\\Lib\\hpp --project App.dproj --apply\n```\n\nThe first only reports the recovered edges; the second stores them.",
+        "flags": "--db names the index; --hpp-dir (repeatable) points at the header folders; --library-db adds the platform library; --map reads a dcc map to tell which units were linked; --project resolves unit aliases first; --apply stores the edges; --json prints the result."
+      },
       "wikiPage": "uses-recover",
       "surfaces": [
         {
@@ -4851,6 +4869,12 @@
       "since": "1.51.0-alpha",
       "summary": "Whole-program lint rules: TLS checks off, UI calls in console/service apps, DUnitX tests without asserts, weak ciphers, asm without Win64, GUI WriteLn",
       "intro": "Read this to see what each application-level rule reports, which ship ON or OFF, and how the checks avoid the common false positives (writeln-in-gui-app and ui-call-in-console-or-service ask the program: its .dpr directives and .dproj DCC_ConsoleTarget decide console or GUI). Since 1.56 ui-call-in-console-or-service also follows methods across units, by resolved call edges, from a console program main block or a TService descendant method (8 hops, cycle-guarded) and names the chain in the message; it needs an index (lint-all).",
+      "help": {
+        "what": "Whole-program `drag-lint lint` / `lint-all` rules: `tls-verification-disabled`, `ui-call-in-console-or-service`, `ui-call-reachable-in-console-or-service` (opt-in), `weak-cipher`, `dunitx-test-without-assert`, `asm-without-win64-variant`, `writeln-in-gui-app` and the opt-in `contract-unit-declares-class`. The two console/GUI rules ask the program itself: the .dpr directives and the .dproj console setting decide whether it is a console or a GUI application.",
+        "when": "Use them when you move a program to a service or console host, harden TLS and cryptography, or audit tests: they find the call that only fails in the other kind of application.",
+        "example": "```text\ndrag-lint lint Main.pas --rule tls-verification-disabled\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable ui-call-reachable-in-console-or-service\n```\n\nThe second follows resolved call edges from a console main block or a service method (up to eight hops) to a dialog, and names the chain in the message; it needs the index.",
+        "flags": "--rule runs just the named rules; --enable switches on an opt-in rule; --disable mutes one; --db is required for the call-chain rule; --json and --output feed other tools."
+      },
       "wikiPage": "application-level-rules",
       "surfaces": [
         {
@@ -5955,6 +5979,12 @@
       "since": "1.51.0-alpha",
       "summary": "Lint rules for component and IDE-expert code: FreeNotification, property defaults, palette bitmaps, repainting setters, DPI, OTA notifiers",
       "intro": "Read this to see what each component-authoring rule reports, which ship ON or OFF, and how the index helps them decide whether a type is a component or a control.",
+      "help": {
+        "what": "`drag-lint lint` rules for component and IDE-expert code: `component-missing-free-notification`, `component-default-mismatch`, `component-palette-icon`, `component-setter-without-invalidate` (opt-in), `ota-notifier-not-removed`, `component-fixed-pixels`, `component-hardcoded-color` (opt-in), `control-fixed-bounds` and `write-only-property`. The project index tells them whether a type is a component or a control.",
+        "when": "Use them while writing or reviewing a component package or an IDE expert: the mistakes are the ones that only show at design time or at IDE shutdown (a dangling reference, a notifier that was never removed).",
+        "example": "```text\ndrag-lint lint LinkLabel.pas --db _D-RAG\\Comps.sqlite --rule component-missing-free-notification\ndrag-lint lint-all --db _D-RAG\\Comps.sqlite --rule ota-notifier-not-removed\n```\n\nThe first reports a component-typed property setter that stores the link without calling FreeNotification.",
+        "flags": "--db gives the index the rules need to classify types; --rule picks rules; --enable adds an opt-in rule; --disable mutes one; --json for tools."
+      },
       "wikiPage": "component-authoring-rules",
       "surfaces": [
         {
@@ -8203,6 +8233,12 @@
       "since": "1.51.0-alpha",
       "summary": "Lint checks: dataset edited but never posted, SELECT * in SQL text, transaction committed but never rolled back, dataset loop that never advances",
       "intro": "Read this to see what the dataset and transaction rules report and what they leave alone. They run in lint and lint-all.",
+      "help": {
+        "what": "`drag-lint lint` and `lint-all` rules for datasets and transactions: `dataset-edit-without-post`, `sql-select-star`, `transaction-without-rollback` and `loop-condition-invariant` (a dataset loop that never advances).",
+        "when": "Use them on database code before release, when edits silently vanish (Edit without Post), a failed transaction leaves a lock, or a `while not Eof` loop never ends.",
+        "example": "```text\ndrag-lint lint Orders.pas --rule dataset-edit-without-post\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dataset-edit-without-post\n```\n\nThe first checks one unit; the second runs the same rule over the whole project index.",
+        "flags": "--rule picks rules; --disable mutes a rule; --db names the index for lint-all; --json for scripts. A bare `drag-lint lint Orders.pas` runs every rule that is on by default."
+      },
       "wikiPage": "dataset-rules-v151",
       "surfaces": [
         {
@@ -9732,6 +9768,12 @@
       "since": "1.51.0-alpha",
       "summary": "Lint rules for exception handlers and inherited calls: shadowed handlers, hand-freed exceptions, wrong or missing inherited, Destroy for Free",
       "intro": "Read this to see what each exception and inherited rule reports, which ship ON or OFF, and why inherited-order is OFF by default.",
+      "help": {
+        "what": "`drag-lint lint` rules for exception handlers and inherited calls: `except-handler-order`, `exception-freed`, `inherited-wrong-method`, `message-handler-without-inherited`, `inherited-without-ancestor`, `override-only-inherited`, `destroy-called-directly`, `missing-inherited-call` and the opt-in `inherited-order`.",
+        "when": "Use them when a handler never runs because an earlier one for an ancestor class catches first, when an exception is freed twice, or when an override forgets (or misdirects) `inherited` and a base-class contract silently breaks.",
+        "example": "```text\ndrag-lint lint Service.pas --rule except-handler-order\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable inherited-order\n```\n\nThe first reports an `on E: T do` handler hidden by an earlier handler of an ancestor type; the second turns on the opt-in ordering rule, which is off by default because the order is often a style choice.",
+        "flags": "--rule runs named rules only; --enable switches on an opt-in rule; --disable mutes one; --db names the index for lint-all; --json for tools."
+      },
       "wikiPage": "exception-and-inherited-rules",
       "surfaces": [
         {
@@ -11115,6 +11157,12 @@
       "since": "1.51.0-alpha",
       "summary": "Lint rules comparing a form unit with its .dfm and .dpr: fields vs objects, form resource, inherited handlers, self-free, auto-created forms",
       "intro": "Read this when a form loads with a nil field, raises EResNotFound, loses an ancestor's event handler or ends up with two instances: these rules read the .pas, its sibling .dfm and the .dpr together and say which file to change.",
+      "help": {
+        "what": "`drag-lint lint` rules that read a form unit together with its .dfm and the .dpr: `form-field-without-object`, `form-object-without-field`, `form-field-type-mismatch`, `form-resource-missing`, `inherited-form-handler-without-inherited`, `self-free-in-event-handler`, `form-autocreate-and-manual`, `form-access-before-create` and `foreign-form-control-access`. Each finding says which of the files to change.",
+        "when": "Use them when a form loads with a nil field, raises EResNotFound, loses an ancestor's event handler or ends up as two instances, and the cause is a mismatch between the three files.",
+        "example": "```text\ndrag-lint lint CustomerForm.pas --db _D-RAG\\App.sqlite --rule form-field-without-object\n```\n\nreports a published field of the form class that has no object of that name in the .dfm beside the unit, so the field would stay nil at run time.",
+        "flags": "--db is needed for the rules that look at other units or the .dpr; --rule picks one; --disable mutes one; lint-all --project walks a whole project; --json for tools."
+      },
       "wikiPage": "form-unit-consistency-rules",
       "surfaces": [
         {
@@ -11292,6 +11340,12 @@
       "since": "1.51.0-alpha",
       "summary": "Six lint rules check the text .dfm beside a unit: bad data links, duplicate bindings, field-type mismatches, unreachable required fields",
       "intro": "Read this when you want lint to check how datasets, data sources and data-aware controls are wired in a .dfm. Run `drag-lint lint <unit.pas>` or `lint-all`; the checks run for any unit that has a text form file beside it. Each rule is selectable with --rule; disallowed-dfm-property needs entries in the disallowed.dfm_properties config list (Class.Property[=Value]); the older disallowed.names entries that start with dfm: keep working.",
+      "help": {
+        "what": "Six `drag-lint lint` rules that check the text .dfm beside a unit for data-binding mistakes: `dfm-circular-datasource`, `dfm-duplicate-binding`, `dfm-master-without-fields`, `dfm-control-field-type-mismatch`, `dfm-required-field-without-control` and `disallowed-dfm-property`. They run for any unit that has a text form file beside it.",
+        "when": "Use them when datasets, data sources and data-aware controls are wired in a form and you want a check that does not need the application to run: a control bound to a field of the wrong type, a master/detail link with no fields, two controls on one binding.",
+        "example": "```text\ndrag-lint lint CustomerForm.pas --rule dfm-circular-datasource\n```\n\nLists data sources that point at each other. For `disallowed-dfm-property`, put entries such as `TFDConnection.Connected=True` in the `disallowed.dfm_properties` list of the lint configuration first; the rule reports forms that set them.",
+        "flags": "--rule selects one rule or a comma list; --disable mutes one; --json for tools; lint-all runs them across a project index."
+      },
       "wikiPage": "v151-dfm-binding-rules",
       "surfaces": [
         {
@@ -21573,6 +21627,12 @@
       "since": "1.51.0-alpha",
       "summary": "Eight memory lint rules, one widened: PChar of Char or temporaries, @S[1], read-only CreateProcess lines, raw memory over managed types, leaks, chars as bytes",
       "intro": "Read this to see what each memory and string-pointer rule reports, which ship ON and what keeps them silent.",
+      "help": {
+        "what": "`drag-lint lint` rules for string pointers and raw memory: `char-to-pchar`, `first-char-address`, `pchar-of-temporary`, `createprocess-readonly-commandline`, `managed-type-raw-memory`, `wrong-size-memory-op`, `raw-memory-leak`, `handle-leak`, `char-count-as-bytes` and `unsafe-string-api`.",
+        "when": "Use them when porting code to Unicode Delphi or hunting a crash or leak that only appears in some paths: a PChar taken from a temporary, FillChar over a string record, a byte count taken from a character count, a handle that is not closed.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule char-to-pchar,managed-type-raw-memory\n```\n\nlists each `PChar(C)` cast of a single Char and each FillChar/Move/GetMem over a type that holds managed fields such as strings.",
+        "flags": "--db names the project index; --rule selects rules (comma list); --disable mutes one; --json and --output for tools."
+      },
       "wikiPage": "memory-string-pointer-rules",
       "surfaces": [
         {
@@ -22050,6 +22110,12 @@
       "since": "1.51.0-alpha",
       "summary": "Ten single-file lint rules: Equals/GetHashCode, event calls, duplicate GUIDs, DLL exports, money as float, default params, accessors, forwards, legacy lists",
       "intro": "Read this to see what each object-model rule reports, which ship ON and what keeps them silent.",
+      "help": {
+        "what": "`drag-lint lint` rules for the object model: `equals-without-gethashcode`, `event-call-without-assigned`, `duplicate-interface-guid`, `dll-export-unsafe`, `money-as-float`, `trivial-accessor`, `unneeded-forward-declaration`, `legacy-tlist`, and the opt-in `default-parameter` and `legacy-stack-queue`. Most work on a single file.",
+        "when": "Use them in code review or before moving to generic collections: a class that overrides Equals but not GetHashCode breaks dictionaries, an unassigned event called blindly raises an access violation, a money field declared Double rounds wrongly.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule equals-without-gethashcode,money-as-float\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable default-parameter\n```\n\nThe second line turns on an opt-in style rule that reports parameters with default values.",
+        "flags": "--rule selects rules; --enable switches on an opt-in one; --disable mutes one; --db names the index; --fix with --apply uses the fixers where a rule has one; --json for tools."
+      },
       "wikiPage": "object-model-rules",
       "surfaces": [
         {
@@ -23385,6 +23451,12 @@
       "since": "1.51.0-alpha",
       "summary": "Lint checks for dictionary reads without a key check, string-list leaks, Null compares, HKLM writes, Random without Randomize and Now used as a stopwatch",
       "intro": "Catches common run-time-library mistakes around dictionaries, string lists, Null, the registry, Random and elapsed time, from the declarations a single file shows.",
+      "help": {
+        "what": "`drag-lint lint` rules for run-time-library mistakes: `dictionary-get-without-check`, `stringlist-objects-leak`, `stringlist-unsorted`, `null-compare`, `registry-hklm-write`, `random-without-randomize` and `gettickcount-wraparound`. They work from the declarations one file shows.",
+        "when": "Use them when you suspect the quiet bugs of everyday RTL use: a dictionary read that raises for a missing key, a TStringList that owns objects it never frees, a Variant compared to Null with `=`, a program that writes to HKLM.",
+        "example": "```text\ndrag-lint lint Settings.pas\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dictionary-get-without-check\n```\n\nThe first runs every default-on rule on one file; the second runs one rule across the project index.",
+        "flags": "--rule picks rules; --disable mutes one; --db names the index; --json for tools; --fix with --apply for rules that have a fixer (gettickcount-wraparound)."
+      },
       "wikiPage": "v151-rtl-collection-rules",
       "surfaces": [
         {
@@ -23564,6 +23636,12 @@
       "since": "1.51.0-alpha",
       "summary": "Seven lint rules for RTL string, path and conversion mistakes: swapped Pos arguments, StrictDelimiter, FormatSettings writes, path joins, file-name compares",
       "intro": "Use these when a codebase builds paths and parses text by hand. Each rule is a tree-sitter rule, listed by drag-lint rules, switched with --rule or --disable; none has an autofix because every cure changes behaviour in the defective case.",
+      "help": {
+        "what": "`drag-lint lint` rules for string, path and conversion mistakes: `pos-arguments-swapped`, `delimited-text-without-strict`, `global-formatsettings-modified`, `path-concat-without-delimiter`, `filename-compare-case`, `string-index-base`, `constant-index-out-of-range` and the opt-in `unchecked-conversion`. None changes code by itself when the cure alters behaviour.",
+        "when": "Use them on code that builds paths and parses text by hand: a `Pos` with the arguments swapped searches the wrong way round, `DelimitedText` without StrictDelimiter splits on spaces, a path joined without a delimiter works until a folder has no trailing backslash.",
+        "example": "```text\ndrag-lint lint Importer.pas --db _D-RAG\\App.sqlite --rule pos-arguments-swapped\n```\n\nreports `Pos(Line, ';')` where the delimiter should be the first argument, with the line number.",
+        "flags": "--rule picks rules; --disable mutes one; --enable adds `unchecked-conversion`; --db names the index; --json for scripts."
+      },
       "wikiPage": "v151-rtlstr-rules",
       "surfaces": [
         {
@@ -26528,6 +26606,12 @@
       "since": "1.51.0-alpha",
       "summary": "Eleven style and loop lint rules (begin/end, if-chains, SetLength and repaint in loops, loop bounds, method order); five are on by default",
       "intro": "Read this when you want lint to flag loop and layout habits that cost time or hide bugs. Run `drag-lint lint <unit.pas>` or `lint-all`; the style rules (missing-begin-end, redundant-begin-end, prefer-case, string-if-chain, method-order, processmessages-in-handler) are off by default and are switched on with `--rule <id>` or the enabled list of the lint config. boolean-assign-if has a safe autofix.",
+      "help": {
+        "what": "`drag-lint lint` rules for loop and layout habits: `setlength-in-loop`, `processmessages-in-loop`, `missing-begin-update`, `boolean-assign-if`, `boolean-result-returned-directly`, `loop-off-by-one`, `off-by-one-count`, `redundant-begin-end`, `prefer-case`, `string-if-chain`, `processmessages-in-handler` and the opt-in `missing-begin-end` and `method-order`.",
+        "when": "Use them when you want the lint to flag habits that cost time (growing an array one element per iteration, repainting a list item by item) or hide bugs (a loop that runs one too many times), or to enforce a layout convention.",
+        "example": "```text\ndrag-lint lint Report.pas --rule setlength-in-loop\ndrag-lint lint Report.pas --rule missing-begin-end,method-order\n```\n\nThe second line names the two opt-in style rules, which only run when asked for.",
+        "flags": "--rule runs named rules (and enables an opt-in one); --disable mutes one; --json for tools; --fix with --apply for the rules that have a safe fixer, such as `boolean-assign-if`."
+      },
       "wikiPage": "v151-style-loop-rules",
       "surfaces": [
         {
@@ -27703,6 +27787,12 @@
       "since": "2.1.0",
       "summary": "Seven lint rules: empty exception message, dead Self = nil test, replacement without effect, duplicate dictionary key and more",
       "intro": "Read this when code compiles and silently does nothing: an exception raised with an empty message, Self tested for nil in a virtual method, StringReplace of a text by itself, the same key added to a dictionary twice, an argument exception that names a parameter that does not exist, a nil test on the wrong variable, and a comment that was not closed and swallowed code.",
+      "help": {
+        "what": "Seven `drag-lint lint` rules that catch calls and tests that compile but do nothing: `exception-empty-message`, `self-nil-test` (both on by default), and the opt-in `replace-without-effect`, `duplicate-dictionary-key`, `argument-exception-unknown-parameter`, `nil-check-wrong-variable`, `nested-comment-marker`, plus `nil-test-does-not-leave`. Each finding names the rule and the line; none has an automatic fix.",
+        "when": "Turn them on when a review or a bug hunt keeps ending at a line that looked harmless: a raise with an empty message, a dictionary that loses an entry, a `Replace` whose old and new text are the same, a nil test on the wrong variable.",
+        "example": "```text\ndrag-lint lint MyUnit.pas --rule exception-empty-message\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule duplicate-dictionary-key,replace-without-effect\n```\n\nThe first checks one unit with an on-by-default rule; the second names two opt-in rules for the whole project index, one finding per line with the rule id at its end.",
+        "flags": "`--rule <id>[,<id>]` runs only the named rules (and runs an off-by-default one); --disable id1,id2 mutes rules; --db supplies the index that lint-all needs; --json gives machine-readable findings. `drag-lint lint --rule help` lists every rule id."
+      },
       "wikiPage": "text-and-nil-rules",
       "surfaces": [
         {
@@ -27995,6 +28085,12 @@
       "since": "1.51.0-alpha",
       "summary": "Six thread-lifetime lint rules (anonymous thread, Synchronize in destructor, Terminated, FreeOnTerminate, threadvar, Queue nil) plus FreeAndNil coverage",
       "intro": "Read this to see which thread-lifetime mistakes drag-lint reports per file, what each rule does not flag, and how package membership of a unit is decided.",
+      "help": {
+        "what": "`drag-lint lint` rules for thread lifetime, checked per file: `anonymous-thread-not-started`, `synchronize-in-destructor`, `thread-loop-without-terminated`, `thread-use-after-free-on-terminate`, `threadvar-managed`, `queue-nil-in-package` and `freeonterminate-then-wait`.",
+        "when": "Use them when a thread is created and then forgotten, ends too late or too early, or is touched after it freed itself: CreateAnonymousThread as a bare statement never starts anything, and a worker loop that ignores Terminated cannot be stopped.",
+        "example": "```text\ndrag-lint lint Worker.pas --rule anonymous-thread-not-started\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule thread-loop-without-terminated\n```\n\nThe second looks for `while` or `repeat` loops in `Execute` whose condition never checks Terminated.",
+        "flags": "--rule picks rules; --disable mutes one; --db names the project index (lint-all and the package check of queue-nil-in-package need it); --json for tools."
+      },
       "wikiPage": "v151-thr-a-rules",
       "surfaces": [
         {
@@ -28270,6 +28366,12 @@
       "since": "2.1.0",
       "summary": "Eight rules for threads and locks: Execute called directly, COM, shared connections, freed objects, locks taken twice, Synchronize deadlocks, read-lock writes",
       "intro": "Read this when a program hangs, crashes or fails only now and then and it uses threads or tasks: drag-lint finds a thread whose Execute is called like a method, COM used on a thread that never initialised it, the main thread's database connection used by a worker, an object freed while a task still uses it, and a lock a thread takes twice.",
+      "help": {
+        "what": "Eight `drag-lint lint` / `lint-all` rules for code that runs on a worker thread or takes a lock: `thread-execute-called-directly`, `com-in-thread-without-coinitialize`, `object-freed-while-task-runs`, `lock-taken-twice` (on by default) and `shared-database-component-in-thread`, `task-synchronize-deadlock`, `field-written-under-read-lock`, `threadvar-set-in-initialization` (opt-in). They need a project index (--db): types and ancestry come from it, and without one the rules report nothing.",
+        "when": "Run them when a program hangs, crashes or fails only now and then and it uses TThread, TTask or locks, or before you hand threaded code to review. They find the patterns that are always wrong, so a clean run does not prove thread safety.",
+        "example": "```text\ndrag-lint lint Worker.pas --db _D-RAG\\App.sqlite --rule com-in-thread-without-coinitialize\ndrag-lint lint-all --db _D-RAG\\App.sqlite --library-db C:\\Projects\\.drag-lint\\library-Win64-D13.sqlite --enable shared-database-component-in-thread\n```\n\nThe first reports COM objects created on a thread that never called CoInitialize; the second turns on an opt-in rule project-wide.",
+        "flags": "--db is required for these rules; --library-db adds the platform library so ancestry reaches TThread; --rule picks rules; --enable switches on the opt-in ones; --disable mutes one; --json for tools."
+      },
       "wikiPage": "thread-safety-rules",
       "surfaces": [
         {
@@ -28449,6 +28551,12 @@
       "since": "1.38.0-alpha",
       "summary": "One dl:ok on an enum type declaration reviews every unused-enum-value or enum-ordinal-cast finding of that type, in any unit",
       "intro": "Read this when an enum mirrors ordinals stored outside the code (a DB byte, a wire protocol, streaming) and its filler values or ordinal casts are deliberate: one `dl:ok <rule-id>` on the type line reviews them all, instead of one marker per value or cast.",
+      "help": {
+        "what": "A single `dl:ok <rule-id>` comment on an enum type declaration reviews every `unused-enum-value` or `enum-ordinal-cast` finding of that type, in any unit. `drag-lint lint` and `lint-all` read the marker (docs\\wiki\\Type-Level-Review-Marker.md); no verb or flag is involved.",
+        "when": "Use it when an enum mirrors ordinals stored outside the code (a database byte, a wire protocol, a streamed form), so its filler values and its numeric casts are deliberate and one marker per value or per cast would be noise.",
+        "example": "```pascal\ntype\n  LotStatusCodes = (  // dl:ok unused-enum-value -- REVIEWED 2026-10-28 values mirror stored DB ordinals\n    lsNone, lsOpen, lsClosed);\n```\n\nafter this line `drag-lint lint-all` no longer reports unused values of LotStatusCodes; the reason after `--` is kept as the review record.",
+        "more": ["`unused-enum-value` is covered for every unnamed value of the type; `enum-ordinal-cast` for every `TEnum(<literal>)`, `Ord(e) <cmp> <literal>` and `case Ord(e) of` on the type. A marker for a rule the type has no findings for is reported by `review-marker-unused`."]
+      },
       "wikiPage": "Type-Level-Review-Marker",
       "surfaces": [
         {
@@ -28490,6 +28598,12 @@
       "since": "1.31.4-alpha",
       "summary": "type-name-prefix picks E or T from the ancestor chain (project, then library index); untraceable ancestors are an index gap; autofix uses the finding's letter",
       "intro": "Before 1.31.4 a class whose ancestry left the project index was judged by its project-only chain, so EKeyViolation = class(EDatabaseError) was told to start with T and the fix renamed it TEKeyViolation.",
+      "help": {
+        "what": "The `type-name-prefix` lint rule decides whether a type should start with E or T by following its ancestor chain through the project index and then the library index; a chain it cannot trace is reported as an index gap, not guessed. `drag-lint lint --fix --fix-naming` renames with the letter the finding names.",
+        "when": "Read this when `type-name-prefix` flags an exception class such as EKeyViolation, or when its autofix proposes a surprising rename: it means the ancestry left the project and the library index was not supplied.",
+        "example": "```text\ndrag-lint lint EKeys.pas --db _D-RAG\\App.sqlite --library-db C:\\Projects\\.drag-lint\\library-Win32-D13.sqlite --rule type-name-prefix\n```\n\nwith the library index given, `EKeyViolation = class(EDatabaseError)` keeps its E, because the chain reaches Exception; without it the ancestor is untraceable and the finding says so.",
+        "flags": "--library-db supplies the platform library so ancestry outside the project resolves; --db the project index; --rule type-name-prefix limits the run to this rule; --fix --fix-naming (with --apply) performs the rename the finding proposes."
+      },
       "wikiPage": "Type-Name-Prefix-Origin",
       "surfaces": [
         {
@@ -28663,6 +28777,12 @@
       "since": "2.2.0",
       "summary": "Eleven lint rules read DelphiLSP types from the typefacts sidecar where the index cannot type a name; opt-in, silent without a fresh fact",
       "intro": "Read this to see which rules read typefacts, what each fact adds, how to run it, what the typed rules line of lint-all means and how the interface-object-mixing fallback is proven on a small library.",
+      "help": {
+        "what": "Eleven lint rules, among them `schema-type-mismatch`, `schema-precision-loss`, `nullable-read-as-value`, `with-hides-outer-symbol`, `unsafe-typecast-without-is`, `assignment-narrows`, `float-equality-comparison` and `format-specifier-type-mismatch`, read DelphiLSP types from the typefacts sidecar (`drag-lint typefacts`; see docs\\wiki\\typed-rules.md) where the index cannot type a name. Without a fresh fact a typed rule stays silent; it never guesses.",
+        "when": "Use it when you want the type-aware checks on a project and need to know what has to run first: the typefacts step, which asks DelphiLSP (RAD Studio must be installed) and takes minutes.",
+        "example": "```text\ndrag-lint typefacts --project App.dproj --db _D-RAG\\App.sqlite --sites rules\ndrag-lint lint-all --db _D-RAG\\App.sqlite\n```\n\nThe first stores the facts beside the index (add --dry-run to only list the sites); the second then reports the typed rules, and its summary shows a typed-rules line with how many findings used a fact.",
+        "flags": "`typefacts`: --project and --db name the project and its index; --sites rules limits the sites to those the typed rules need; --dry-run lists them and starts nothing; --budget-s caps the time. `lint-all` needs only --db; typed rules use the sidecar when it is next to the index."
+      },
       "wikiPage": "typed-rules",
       "surfaces": [
         {
@@ -32442,6 +32562,12 @@
       "since": "0.27.0-alpha",
       "summary": "Uses generate-test to produce a unit-test skeleton for one qualified symbol",
       "intro": "Read this when a routine has no test yet: generate-test produces a unit-test skeleton for one qualified symbol, in DUnitX or DUnit style.",
+      "help": {
+        "what": "`drag-lint > Generate & Export > Unit Test Stub (symbol)...` in the IDE, or `drag-lint generate-test --qname <Unit.TClass.Method>`, generates a unit-test skeleton for one qualified symbol, in DUnitX or DUnit style.",
+        "when": "Use it when a routine has no test yet and you want the fixture to start from instead of typing the boilerplate.",
+        "example": "```text\ndrag-lint generate-test --qname Orders.TOrder.Post --framework dunitx --db _D-RAG\\App.sqlite\n```\n\nprints the test unit for TOrder.Post. In the IDE put the caret on the routine and choose drag-lint > Generate & Export > Unit Test Stub (symbol)...",
+        "flags": "--qname is the fully qualified symbol (required); --framework dunitx|dunit chooses the style; --db names the index that resolves the symbol."
+      },
       "wikiPage": "Unit-Test-Stub-symbol",
       "surfaces": [
         {
@@ -32493,6 +32619,12 @@
       "since": "1.44.1-alpha",
       "summary": "Removes with blocks, proving every name binds to what it bound before",
       "intro": "Read this when you want a with statement gone without a name silently changing meaning. --plan names, for every with in a file or a project, whether it can be removed and exactly why not; --apply rewrites through the compile gate, then re-indexes a copy of the DB and rolls back if any reference binds elsewhere. Since 1.52.2 the with fixes of lint --fix (fix all, the IDE's Fix all in unit) carry the same after proof and are declined when a binding would change; since 1.52.3 that proof re-indexes a scratch copy and never writes your source. Since 1.62 a with in a generated region is refused.",
+      "help": {
+        "what": "`drag-lint unwith` removes `with` blocks and proves that every name still binds to what it bound before. `--plan` states, for each `with` in a file or project, whether it can go and exactly why not; `--apply` rewrites through the compile gate, re-indexes a scratch copy of the index, and rolls back if any reference binds elsewhere. In the IDE: drag-lint > Refactor > Remove with Statement...",
+        "when": "Use it when you want a `with` gone without a name silently changing meaning, or when `lint` reports with-statement findings and you want to know which are safe to remove.",
+        "example": "```text\ndrag-lint unwith --db _D-RAG\\App.sqlite --in src\\Orders.pas --plan\ndrag-lint unwith --db _D-RAG\\App.sqlite --in src\\Orders.pas --line 340 --apply --project App.dproj\n```\n\nThe plan lists each with and its verdict (for example `target-call`: the target is a call, evaluated once by `with`, so it is declined); the apply removes one with after the compile check passes.",
+        "flags": "--db names the index; --in a file (and --line one with); --plan reports without writing; --apply writes (needs --project for the compile gate); --platform, --rsvars, --build-timeout and --build-config steer the compile; --library-db names the library; --exclude-under skips folders; --no-backup skips the .bak copy; --json prints the plan."
+      },
       "wikiPage": "unwith",
       "surfaces": [
         {
@@ -32646,6 +32778,12 @@
       "since": "1.12.0-alpha",
       "summary": "Open the Uses & Deps tab to review uses-clause fixes and apply them",
       "intro": "Read this when you want to review uses-clause fixes in one place: the Uses & Deps tab lists them and lets you apply the ones you accept.",
+      "help": {
+        "what": "`drag-lint > Uses & Dependencies > Uses & Deps Tab -- review & apply fixes...` opens a tab in the IDE that gathers the uses-clause fixes for the current unit in one list, and lets you apply the ones you accept.",
+        "when": "Use it when several uses fixes pile up in a unit (missing units, unused ones, interface entries that could move) and you want to see them together and choose, instead of taking them one light-bulb at a time.",
+        "example": "Open a unit in the editor, choose drag-lint > Uses & Dependencies > Uses & Deps Tab -- review & apply fixes..., review the listed fixes and apply the ones you want; the unit's uses clauses are then updated.",
+        "more": ["This is an IDE tab with no command-line verb of its own; the commands behind the same checks are `drag-lint uses-audit` and `drag-lint uses-fix`."]
+      },
       "wikiPage": "Features",
       "surfaces": [
         {
@@ -32678,6 +32816,12 @@
       "since": "0.43.0-alpha",
       "summary": "For one unit, reports which uses entries could move from the interface section to implementation, and which are unused entirely",
       "intro": "Read this when tidying the uses clauses of one unit: it reports which entries could move from the interface section to implementation and which are not used at all.",
+      "help": {
+        "what": "`drag-lint > Uses & Dependencies > Uses Audit -- interface->impl moves + unused...` in the IDE, or `drag-lint uses-audit <unit.pas>`, reads the index and reports two lists for one unit: the uses entries in the interface section that are only needed by the implementation (they can move down), and the entries that nothing in the unit uses at all.",
+        "when": "Use it when you are tidying one unit's uses clauses to cut compile dependencies and cycles, and want the candidates before you touch anything. It does not edit; to apply a verified cleanup use `uses-fix`.",
+        "example": "```text\ndrag-lint uses-audit src\\Orders.pas --db _D-RAG\\App.sqlite --format text\n```\n\nprints the entries that could move to the implementation section and the ones that are unused. In the IDE choose the menu entry with the unit open.",
+        "flags": "--db names the project index; --format json|text chooses the output."
+      },
       "wikiPage": "Uses-Audit-interface-impl-moves-unused-this-unit",
       "surfaces": [
         {
@@ -32730,6 +32874,12 @@
       "since": "0.43.0-alpha",
       "summary": "The removals a Uses Audit suggests, but verified by actually compiling",
       "intro": "Read this before applying a Uses Audit: it previews the same removals but verifies them by compiling, so a unit that is still needed is not stripped by mistake.",
+      "help": {
+        "what": "`drag-lint > Uses & Dependencies > Uses Cleanup Preview (compiler-verified)...` in the IDE, or `drag-lint uses-fix <unit.pas> --project <x.dproj>`, shows the uses-clause removals a Uses Audit suggests after trying each one with the real compiler, so only a removal that still builds is offered.",
+        "when": "Use it before you apply a uses cleanup: the index can think a unit unused when it is needed for initialization or an inlined call, and the compile check catches that. Without --apply nothing is written.",
+        "example": "```text\ndrag-lint uses-fix src\\Orders.pas --project App.dproj --db _D-RAG\\App.sqlite --platform win32 --remove-unused\n```\n\nlists the removals that compile; repeat with `--apply` to write them.",
+        "flags": "--project names the .dproj the compiler builds; --db the index; --platform win32|win64 picks the target; --remove-unused includes entries nothing uses; --only restricts the kind of change; --apply writes the verified edits (the default is a preview); --format chooses the output."
+      },
       "wikiPage": "Uses-Cleanup-Preview-compiler-verified-this-unit",
       "surfaces": [
         {
@@ -37576,6 +37726,12 @@
       "since": "0.6.0-alpha",
       "summary": "Ranks indexed symbols by fan-in -- how many places reference them",
       "intro": "Read this before refactoring a heavily used symbol: top ranks indexed symbols by fan-in, meaning how many places reference them, so you see the most depended-upon ones first.",
+      "help": {
+        "what": "`drag-lint > Code Quality > Top Symbols (fan-in)...` in the IDE, or `drag-lint top --db <index>` on the command line, lists the symbols that the most other places reference, ranked by that fan-in count. It reads the index; no source is parsed.",
+        "when": "Use it before a refactoring or a rename to see which symbols everything leans on, and so where a change costs the most. It is also a quick way to meet an unfamiliar code base: the top rows are its vocabulary.",
+        "example": "```text\ndrag-lint top --db _D-RAG\\App.sqlite --by fanin --limit 20\n```\n\nprints the 20 most-referenced symbols, one per row with its count, highest first. In the IDE choose drag-lint > Code Quality > Top Symbols (fan-in)... to get the same list in a window.",
+        "flags": "--db names the index (required). --by fanin is the ranking (the default). --limit N keeps the first N rows. --json prints rows for scripts."
+      },
       "wikiPage": "Top-Symbols-fan-in",
       "surfaces": [
         {
@@ -37631,6 +37787,12 @@
       "since": "0.40.5-alpha",
       "summary": "Exports the project's unit-dependency data as a CSV file",
       "intro": "Read this when you need the uses graph outside the IDE, in a spreadsheet or another tool: it exports the unit-dependency data of the project as a CSV file.",
+      "help": {
+        "what": "`drag-lint > Uses & Dependencies > Uses Report (CSV)...` in the IDE, or `drag-lint uses-report --output <file.csv>`, writes the project's unit-dependency data (which unit uses which) to a CSV file that a spreadsheet or another tool can open.",
+        "when": "Use it when you need the uses graph outside the IDE: to sort, filter or chart it, or to hand the numbers to someone who does not run drag-lint.",
+        "example": "```text\ndrag-lint uses-report --db _D-RAG\\App.sqlite --output uses.csv --depth 2 --name Orders*\n```\n\nwrites uses.csv with one row per dependency edge for the matching units, two levels deep.",
+        "flags": "--output names the CSV; --db the index; --depth N limits how far the edges are followed; --include-external adds units from outside the project; --all-sources includes every source folder; --name takes a pattern to start from."
+      },
       "wikiPage": "Uses-Report-CSV",
       "surfaces": [
         {
@@ -39248,6 +39410,12 @@
       "since": "2.2.0",
       "summary": "Asks DelphiLSP the static type of names the index cannot type and keeps the answers in a sidecar beside the index",
       "intro": "Experimental verb (2.2 typed rules, first slices): chooses the doubtful sites of the project's own units, asks DelphiLSP a hover for each (a definition only when the hover has no link), stores the facts in <db base>.typefacts.sqlite and re-asks only missing or stale sites; the index is read-only.",
+      "help": {
+        "what": "`drag-lint typefacts --project <x.dproj> --db <index>` picks the doubtful sites of the project's own units (names the index cannot type), asks DelphiLSP for a hover on each, and stores the answers in `<db base>.typefacts.sqlite` beside the index. Only missing or stale sites are asked again; the index itself is read-only.",
+        "when": "Run it before linting with the typed rules, and again after larger source changes. It needs RAD Studio's DelphiLSP and takes minutes, so use --dry-run first to see how many sites it would ask.",
+        "example": "```text\ndrag-lint typefacts --project App.dproj --db _D-RAG\\App.sqlite --dry-run\ndrag-lint typefacts --project App.dproj --db _D-RAG\\App.sqlite\n```\n\nthe first lists the sites and starts nothing; the second asks them and writes the facts file next to the index.",
+        "flags": "--project and --db are required. --sites chooses which sites (e.g. rules) and --sites-file reads a list; --max-sites and --budget-s cap the work; --timeout-ms and --in-flight tune the LSP; --facts names another facts file; --rebuild discards stored facts; --delphi-lsp-config / --delphi-lsp / --delphi-lsp-bits locate DelphiLSP; --trace is verbose; --dry-run only lists; --json prints a summary."
+      },
       "wikiPage": "typefacts",
       "surfaces": [
         {
@@ -42222,6 +42390,12 @@
       "since": "1.67.0-alpha",
       "summary": "repo read-dfm keeps the fields of memory tables and table-less datasets in a dataset home (schema 9); write-grid builds their grid columns",
       "intro": "Read this when a form's dataset has no Firebird table (memory table, TTable without TableName, CopyDataSet target) and you want its fields and grid columns in the field repository.",
+      "help": {
+        "what": "`drag-lint repo read-dfm` stores the fields of datasets that have no database table (memory tables, a TTable without TableName, CopyDataSet targets) in a dataset home inside the field repository (schema 9), and `drag-lint repo write-grid` builds grid columns from those homes. `repo migrate` lifts an older repository to schema 9 and `repo check` validates the result.",
+        "when": "Use it when a form works on a dataset that is not backed by a Firebird table and you still want its fields and grid columns kept in the repository next to the real tables.",
+        "example": "```text\ndrag-lint repo migrate --project App.dproj --apply\ndrag-lint repo read-dfm --project-dfms --db _D-RAG\\App.sqlite --direction dfm-to-repo --project App.dproj\ndrag-lint repo check --project App.dproj\n```\n\nmigrate adds the dataset-home table, read-dfm records the homes it finds (a dry run unless --apply is given), and check reports problems in the repository.",
+        "flags": "--project (or --repo) names the field repository; --project-dfms / --dfm choose the forms; --dataset narrows read-dfm to one dataset; --direction dfm-to-repo is the read direction; --to names the target view for write-grid; --columns selects columns; --apply writes (otherwise a preview); --dry-run states it explicitly; --json prints results."
+      },
       "wikiPage": "tt1-dataset-homes",
       "surfaces": [
         {
@@ -46088,6 +46262,12 @@
       "since": "1.69.0-alpha",
       "summary": "repo reconcile: every value forms and grids state per field property, with sources and votes; majority preselected; picks written with provenance",
       "intro": "Read this when the forms of an application disagree about a field's caption, format, precision or event code and you want the field repository to hold ONE value, chosen by you, with a record of where it came from. In the field repository editor (dl-field-repo.exe) the Reconcile tab shows the same rows and alternatives: pick by double-click, accept the preselects in bulk, Save picks.",
+      "help": {
+        "what": "`drag-lint repo reconcile` reads the forms of a project and lists, for every field property (caption, display format, precision, event code and so on), each value the forms and grids state, with where it came from and how many forms vote for it. The majority value is preselected; the picks you accept are written into the field repository together with their provenance. The same rows appear in the Reconcile tab of dl-field-repo.exe.",
+        "when": "Use it when several forms show the same database field differently and you want the field repository to hold one value, chosen by you, with a record of the choice, rather than whichever form was converted last.",
+        "example": "```text\ndrag-lint repo reconcile --project-dfms --db _D-RAG\\App.sqlite --project App.dproj --json\n```\n\nprints every property that has more than one candidate value, with its votes and the preselected winner. Add `--apply` (with `--select` for individual rows) to write the picks.",
+        "flags": "--project-dfms reads the forms from the project (or --dfm lists files); --db is the project index that finds them; --repo or --project names the field repository; --table and --property narrow the rows; --only-status filters by state; --include-agree also shows properties that already agree; --absent-votes controls how forms without the property count; --apply writes the picks; --json prints rows."
+      },
       "wikiPage": "repo-reconcile",
       "surfaces": [
         {
@@ -46421,6 +46601,12 @@
       "since": "1.2.0-alpha",
       "summary": "Store-freshness probe used by a test runner; it needs --db and does nothing else",
       "intro": "Internal: a store-freshness probe used by a test runner; it needs --db and does nothing else. It is not a user verb.",
+      "help": {
+        "what": "`drag-lint test-store-freshness --db <index.sqlite>` is a probe that the test runners call to check whether an index store is fresh enough to measure against. It takes only --db and does nothing else; it is not meant for day-to-day use.",
+        "when": "You do not need it. It exists so the self-test batteries can ask one question of a store; if you want to know whether your own index is current, run `drag-lint index --project <x.dproj>` or `drag-lint info`.",
+        "example": "```text\ndrag-lint test-store-freshness --db _D-RAG\\App.sqlite\n```\n\nruns the probe against that index and exits; a test runner reads the exit code, not the text.",
+        "flags": "--db names the index store to probe (the only flag the verb accepts)."
+      },
       "wikiPage": "Maintenance",
       "surfaces": [
         {
@@ -46913,6 +47099,12 @@
       "since": "1.38.0-alpha",
       "summary": "Lint rule: names the unit that declares an undeclared identifier and adds it to the interface or implementation uses clause, cycle-checked",
       "intro": "Read this when the IDE says Undeclared identifier for a name another unit declares (CodeSite without CodeSiteLogging in uses). The rule names the unit and the clause -- interface when the name is used there, else implementation -- checks the new uses edge for a circular unit reference first, and fixes it from Ctrl+Alt+U, the LSP light bulb or lint --fix --apply.",
+      "help": {
+        "what": "The `unit-missing-from-uses` lint rule fires on an identifier that is undeclared in a unit but declared by another one, names that unit, and proposes adding it to the interface uses clause (when the name is used there) or the implementation clause. It checks the new uses edge for a circular reference first. The fix is available from `drag-lint lint --fix --apply`, Ctrl+Alt+U and the LSP light bulb.",
+        "when": "Use it when the IDE says Undeclared identifier for a name that lives in another unit (CodeSite without CodeSiteLogging, say) and you want the right unit and the right clause chosen for you.",
+        "example": "```text\ndrag-lint lint uMain.pas --db _D-RAG\\App.sqlite --rule unit-missing-from-uses --fix --apply\n```\n\nbefore the fix the finding reads `'CodeSite' is declared in unit CodeSiteLogging -- add it to the implementation uses clause`; with --apply the unit is added to that clause.",
+        "flags": "--db is needed so the declaring unit is found; --rule unit-missing-from-uses limits the run; --fix shows the edit and --apply writes it; --library-db lets the platform units be found."
+      },
       "wikiPage": "unit-missing-from-uses",
       "surfaces": [
         {

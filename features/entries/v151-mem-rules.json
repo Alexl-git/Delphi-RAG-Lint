@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Eight memory lint rules, one widened: PChar of Char or temporaries, @S[1], read-only CreateProcess lines, raw memory over managed types, leaks, chars as bytes",
   "intro": "Read this to see what each memory and string-pointer rule reports, which ship ON and what keeps them silent.",
+  "help": {
+    "what": "`drag-lint lint` rules for string pointers and raw memory: `char-to-pchar`, `first-char-address`, `pchar-of-temporary`, `createprocess-readonly-commandline`, `managed-type-raw-memory`, `wrong-size-memory-op`, `raw-memory-leak`, `handle-leak`, `char-count-as-bytes` and `unsafe-string-api`.",
+    "when": "Use them when porting code to Unicode Delphi or hunting a crash or leak that only appears in some paths: a PChar taken from a temporary, FillChar over a string record, a byte count taken from a character count, a handle that is not closed.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule char-to-pchar,managed-type-raw-memory\n```\n\nlists each `PChar(C)` cast of a single Char and each FillChar/Move/GetMem over a type that holds managed fields such as strings.",
+    "flags": "--db names the project index; --rule selects rules (comma list); --disable mutes one; --json and --output for tools."
+  },
   "wikiPage": "memory-string-pointer-rules",
   "surfaces": [
     {

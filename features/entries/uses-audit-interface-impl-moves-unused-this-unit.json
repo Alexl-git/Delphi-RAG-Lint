@@ -7,6 +7,12 @@
   "since": "0.43.0-alpha",
   "summary": "For one unit, reports which uses entries could move from the interface section to implementation, and which are unused entirely",
   "intro": "Read this when tidying the uses clauses of one unit: it reports which entries could move from the interface section to implementation and which are not used at all.",
+  "help": {
+    "what": "`drag-lint > Uses & Dependencies > Uses Audit -- interface->impl moves + unused...` in the IDE, or `drag-lint uses-audit <unit.pas>`, reads the index and reports two lists for one unit: the uses entries in the interface section that are only needed by the implementation (they can move down), and the entries that nothing in the unit uses at all.",
+    "when": "Use it when you are tidying one unit's uses clauses to cut compile dependencies and cycles, and want the candidates before you touch anything. It does not edit; to apply a verified cleanup use `uses-fix`.",
+    "example": "```text\ndrag-lint uses-audit src\\Orders.pas --db _D-RAG\\App.sqlite --format text\n```\n\nprints the entries that could move to the implementation section and the ones that are unused. In the IDE choose the menu entry with the unit open.",
+    "flags": "--db names the project index; --format json|text chooses the output."
+  },
   "wikiPage": "Uses-Audit-interface-impl-moves-unused-this-unit",
   "surfaces": [
     {

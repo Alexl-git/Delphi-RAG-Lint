@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Seven lint rules for RTL string, path and conversion mistakes: swapped Pos arguments, StrictDelimiter, FormatSettings writes, path joins, file-name compares",
   "intro": "Use these when a codebase builds paths and parses text by hand. Each rule is a tree-sitter rule, listed by drag-lint rules, switched with --rule or --disable; none has an autofix because every cure changes behaviour in the defective case.",
+  "help": {
+    "what": "`drag-lint lint` rules for string, path and conversion mistakes: `pos-arguments-swapped`, `delimited-text-without-strict`, `global-formatsettings-modified`, `path-concat-without-delimiter`, `filename-compare-case`, `string-index-base`, `constant-index-out-of-range` and the opt-in `unchecked-conversion`. None changes code by itself when the cure alters behaviour.",
+    "when": "Use them on code that builds paths and parses text by hand: a `Pos` with the arguments swapped searches the wrong way round, `DelimitedText` without StrictDelimiter splits on spaces, a path joined without a delimiter works until a folder has no trailing backslash.",
+    "example": "```text\ndrag-lint lint Importer.pas --db _D-RAG\\App.sqlite --rule pos-arguments-swapped\n```\n\nreports `Pos(Line, ';')` where the delimiter should be the first argument, with the line number.",
+    "flags": "--rule picks rules; --disable mutes one; --enable adds `unchecked-conversion`; --db names the index; --json for scripts."
+  },
   "wikiPage": "v151-rtlstr-rules",
   "surfaces": [
     {

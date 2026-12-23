@@ -7,6 +7,12 @@
   "since": "0.27.0-alpha",
   "summary": "Uses generate-test to produce a unit-test skeleton for one qualified symbol",
   "intro": "Read this when a routine has no test yet: generate-test produces a unit-test skeleton for one qualified symbol, in DUnitX or DUnit style.",
+  "help": {
+    "what": "`drag-lint > Generate & Export > Unit Test Stub (symbol)...` in the IDE, or `drag-lint generate-test --qname <Unit.TClass.Method>`, generates a unit-test skeleton for one qualified symbol, in DUnitX or DUnit style.",
+    "when": "Use it when a routine has no test yet and you want the fixture to start from instead of typing the boilerplate.",
+    "example": "```text\ndrag-lint generate-test --qname Orders.TOrder.Post --framework dunitx --db _D-RAG\\App.sqlite\n```\n\nprints the test unit for TOrder.Post. In the IDE put the caret on the routine and choose drag-lint > Generate & Export > Unit Test Stub (symbol)...",
+    "flags": "--qname is the fully qualified symbol (required); --framework dunitx|dunit chooses the style; --db names the index that resolves the symbol."
+  },
   "wikiPage": "Unit-Test-Stub-symbol",
   "surfaces": [
     {

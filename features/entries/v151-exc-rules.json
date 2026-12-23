@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Lint rules for exception handlers and inherited calls: shadowed handlers, hand-freed exceptions, wrong or missing inherited, Destroy for Free",
   "intro": "Read this to see what each exception and inherited rule reports, which ship ON or OFF, and why inherited-order is OFF by default.",
+  "help": {
+    "what": "`drag-lint lint` rules for exception handlers and inherited calls: `except-handler-order`, `exception-freed`, `inherited-wrong-method`, `message-handler-without-inherited`, `inherited-without-ancestor`, `override-only-inherited`, `destroy-called-directly`, `missing-inherited-call` and the opt-in `inherited-order`.",
+    "when": "Use them when a handler never runs because an earlier one for an ancestor class catches first, when an exception is freed twice, or when an override forgets (or misdirects) `inherited` and a base-class contract silently breaks.",
+    "example": "```text\ndrag-lint lint Service.pas --rule except-handler-order\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable inherited-order\n```\n\nThe first reports an `on E: T do` handler hidden by an earlier handler of an ancestor type; the second turns on the opt-in ordering rule, which is off by default because the order is often a style choice.",
+    "flags": "--rule runs named rules only; --enable switches on an opt-in rule; --disable mutes one; --db names the index for lint-all; --json for tools."
+  },
   "wikiPage": "exception-and-inherited-rules",
   "surfaces": [
     {

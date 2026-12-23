@@ -7,6 +7,12 @@
   "since": "0.19.0-alpha",
   "summary": "Resolves the static type of the expression under the editor caret",
   "intro": "Read this when you are not sure what type an expression has: Type at Cursor resolves the static type of the expression under the editor caret.",
+  "help": {
+    "what": "`drag-lint > Inspect Symbol > Type at Cursor` in the IDE, or `drag-lint typeat <file>:<line>:<col>` on the command line, resolves the static type of the expression at that position and prints it. The answer comes from the index, so it is the type the indexer bound.",
+    "when": "Use it when you read unfamiliar code and cannot tell what a chained expression returns, or when a compiler error mentions a type you do not expect and you want to see what DL thinks the expression is.",
+    "example": "```text\ndrag-lint typeat <file.pas>:<line>:<col> --db _D-RAG\\App.sqlite --format json\n```\n\nprints the resolved type of the expression at that position. In the IDE put the caret inside the expression and choose drag-lint > Inspect Symbol > Type at Cursor.",
+    "flags": "--db names the index to read (resolve it with `drag-lint resolve-dbs --in <file>`); --format text|json chooses the output."
+  },
   "wikiPage": "Type-at-Cursor",
   "surfaces": [
     {

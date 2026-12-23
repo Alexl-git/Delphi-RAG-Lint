@@ -7,6 +7,12 @@
   "since": "0.33.0-alpha",
   "summary": "Finds usage sites of a symbol in one of four scopes (this bound symbol, project, group, everywhere), with a choice of report width",
   "intro": "Read this when you want every place a symbol is used: usages (also behind Find Usages in the IDE) lists the grouped usage sites. --scope symbol (the default) answers the declaration a position (--in/--line/--col) or a qualified name is bound to; project, group and everywhere widen it to every object of that name in the project, the project group or every index.",
+  "help": {
+    "what": "`drag-lint usages` (the IDE's drag-lint > Find Usages...) lists every place a symbol is used, grouped by unit. The symbol is named either by qualified name (`--name`) or by a position in a file (`--in` with `--line` and `--col`); `--scope` widens the answer from the one bound declaration to every object of that name in the project, the project group or every index.",
+    "when": "Use it before you change or delete a symbol and need to know what depends on it, or when a name is overloaded and you want only the sites bound to one declaration, not a text search hit list.",
+    "example": "```text\ndrag-lint usages --name Orders.TOrder.Post --db _D-RAG\\App.sqlite --scope project --limit 50\n```\n\nprints the usage sites grouped by file with their line numbers, at most 50. In the IDE put the caret on the symbol and choose drag-lint > Find Usages...",
+    "flags": "--name or --in/--line/--col pick the symbol; --scope symbol|project|group|everywhere widens it (--group names the .groupproj); --width narrow|wide|very-wide sets how much of each line is shown; --rw separates reads from writes; --depth follows indirect uses; --limit N caps the rows; --db and --library-db name the indexes; --format json (or --json) is for scripts."
+  },
   "wikiPage": "usages",
   "surfaces": [
     {
