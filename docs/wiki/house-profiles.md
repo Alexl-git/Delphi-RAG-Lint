@@ -14,6 +14,9 @@ drag-lint lint <file> --db <db> --profile dl-house
 Or name it once per project in `_D-RAG\drag-lint-project.json` (`lint.profile`), so every lint run
 and the IDE take it.
 
+The IDE / language-server path reads the same `lint.profile` of `_D-RAG\drag-lint-project.json` (found by walking up from the edited file), so
+its squiggles match `lint --profile compact-house` (same-line bodies and `= nil` comparisons stay silent).
+
 The built-in profiles live in `rules\house-profiles.json` beside the engine. A profile of the same
 name in the project's `drag-lint-lint.json` (`profiles`) wins.
 
