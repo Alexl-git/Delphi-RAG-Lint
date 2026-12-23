@@ -775,7 +775,10 @@ uses
   DLT.Area.V240clibugs24b in 'areas\v240clibugs24b\DLT.Area.V240clibugs24b.pas',
   DLT.V240clibugs24b.Bounds in 'areas\v240clibugs24b\DLT.V240clibugs24b.Bounds.pas',
   DLT.Area.V240fpfix244 in 'areas\v240fpfix244\DLT.Area.V240fpfix244.pas',
-  DLT.V240fpfix244.Rules in 'areas\v240fpfix244\DLT.V240fpfix244.Rules.pas';
+  DLT.V240fpfix244.Rules in 'areas\v240fpfix244\DLT.V240fpfix244.Rules.pas',
+  DLT.Area.Ps2511c in 'areas\ps2511c\DLT.Area.Ps2511c.pas',
+  DLT.Ps2511c.Unwith in 'areas\ps2511c\DLT.Ps2511c.Unwith.pas',
+  DLT.Ps2511c.MultiProjectRename in 'areas\ps2511c\DLT.Ps2511c.MultiProjectRename.pas';
 
 const
   EXIT_FAILED = 1;
