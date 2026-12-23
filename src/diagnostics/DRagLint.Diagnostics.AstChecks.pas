@@ -4971,6 +4971,9 @@ var
   Ix      : string                         ;
   L       : TStringList                     ;
   BLow    : string                         ;
+  LowKey  : string                         ;
+  HighKey : string                         ;
+  RptNode : TCycNode                        ;
   F       : TLintFinding                    ;
 
   function IsIntfName(const S: string): Boolean;
@@ -5161,26 +5164,22 @@ begin
           if BLow = Key then Continue;                 { self-reference, not a cycle }
           if not Nodes.ContainsKey(BLow) then Continue;
           if not HoldsImplementedBy(BLow, Key) then Continue; { B must also hold an interface A implements }
-          { dedup the unordered pair }
-          if Key < BLow then
-          begin
-            if Seen.ContainsKey(Key + '|' + BLow) then Continue;
-            Seen.Add(Key + '|' + BLow, True);
-          end
-          else
-          begin
-            if Seen.ContainsKey(BLow + '|' + Key) then Continue;
-            Seen.Add(BLow + '|' + Key, True);
-          end;
+          { IFACECYCLEORDER25: the pair is reported once, at the member with the lowest case-insensitive name,
+            whatever the dictionary / declaration / file order -- a stable finding location and message. }
+          if Key < BLow then begin LowKey:= Key; HighKey:= BLow; end
+          else begin LowKey:= BLow; HighKey:= Key; end;
+          if Seen.ContainsKey(LowKey + '|' + HighKey) then Continue;
+          Seen.Add(LowKey + '|' + HighKey, True);
+          RptNode:= Nodes[LowKey];
           F:= Default(TLintFinding);
           F.RuleId  := 'interface-reference-cycle';
           F.Severity:= 'warning';
-          F.Message := Format('Interface reference cycle: %s and %s each hold an interface the other implements -- under ARC this leaks; mark one side''s field [weak] or [unsafe]', [Node.Disp, Nodes[BLow].Disp]);
-          F.FilePath:= Node.Path;
-          F.StartLine:= Node.Line;
-          F.StartCol := Node.Col;
-          F.EndLine:= Node.Line;
-          F.EndCol := Node.Col + Length(Node.Disp);
+          F.Message := Format('Interface reference cycle: %s and %s each hold an interface the other implements -- under ARC this leaks; mark one side''s field [weak] or [unsafe]', [RptNode.Disp, Nodes[HighKey].Disp]);
+          F.FilePath:= RptNode.Path;
+          F.StartLine:= RptNode.Line;
+          F.StartCol := RptNode.Col;
+          F.EndLine:= RptNode.Line;
+          F.EndCol := RptNode.Col + Length(RptNode.Disp);
           Findings.Add(F);
           if Findings.Count >= 200 then Break;  // dl:ok large-magic-number@d33b, magic-literal@d33b -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
         end;

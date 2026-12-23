@@ -75,7 +75,22 @@ begin
       '  TParentC = class(TInterfacedObject, IParentC)', '  private', '    FKid: IChildC;', '  end;',
       '  TChildC = class(TInterfacedObject, IChildC)', '  private', '    FOwner: IParentC;', '  end;',
       'implementation', 'end.']));
-    var Ix: TDLProcResult:= TT3.Go(Fx, ['index', Fx.P('fx'), '--db', Fx.Db]);
+    { IFACECYCLEORDER25: the same cycle declared in two orders (Zeta first / Alpha first), in two units, reports at the lowest name }
+    Fx.Put('fx\uOrdA.pas', Src(['unit uOrdA;', 'interface', 'type', '  IZetaA = interface', '  end;', '  IAlphaA = interface', '  end;',
+      '  TZetaA = class(TInterfacedObject, IZetaA)', '  private', '    FA: IAlphaA;', '  end;',
+      '  TAlphaA = class(TInterfacedObject, IAlphaA)', '  private', '    FZ: IZetaA;', '  end;',
+      'implementation', 'end.']));
+    Fx.Put('fx\uOrdB.pas', Src(['unit uOrdB;', 'interface', 'type', '  IZetaB = interface', '  end;', '  IAlphaB = interface', '  end;',
+      '  TAlphaB = class(TInterfacedObject, IAlphaB)', '  private', '    FZ: IZetaB;', '  end;',
+      '  TZetaB = class(TInterfacedObject, IZetaB)', '  private', '    FA: IAlphaB;', '  end;',
+      'implementation', 'end.']));
+    { uOrdC: two distinct cycles = two findings (control) }
+    Fx.Put('fx\uOrdC.pas', Src(['unit uOrdC;', 'interface', 'type', '  IP1 = interface', '  end;', '  IQ1 = interface', '  end;', '  IP2 = interface', '  end;', '  IQ2 = interface', '  end;',
+      '  TQ2 = class(TInterfacedObject, IQ2)', '  private', '    FP: IP2;', '  end;',
+      '  TP2 = class(TInterfacedObject, IP2)', '  private', '    FQ: IQ2;', '  end;',
+      '  TQ1 = class(TInterfacedObject, IQ1)', '  private', '    FP: IP1;', '  end;',
+      '  TP1 = class(TInterfacedObject, IP1)', '  private', '    FQ: IQ1;', '  end;',
+      'implementation', 'end.']));    var Ix: TDLProcResult:= TT3.Go(Fx, ['index', Fx.P('fx'), '--db', Fx.Db]);
     FRec.Add('index exits 0', Ix.ExitCode = 0, Copy(Ix.StdOut + Ix.StdErr, 1, 300));
     var Cy: TArray<TT4bFind>:= TT4b.LintAll(Fx, Fx.Db, 'interface-reference-cycle');
     FRec.Add('weak_field_silent: no finding in uWeak.pas', Length(TT4b.InFile(Cy, 'uWeak.pas')) = 0,
@@ -86,7 +101,27 @@ begin
       'count=' + IntToStr(Length(TT4b.InFile(Cy, 'uWrap.pas'))));
     FRec.Add('strong_cycle_ctl: one finding in uCtl.pas', Length(TT4b.InFile(Cy, 'uCtl.pas')) = 1,
       'count=' + IntToStr(Length(TT4b.InFile(Cy, 'uCtl.pas'))));
-  finally
+    { 3 lint runs: the identical finding (file, line, message) each time; lowest name wins whatever the order }
+    var Sig: string:= '';
+    var Stable: Boolean:= True;
+    for var Run: Integer:= 1 to 3 do
+    begin
+      var Ro: TArray<TT4bFind>:= TT4b.LintAll(Fx, Fx.Db, 'interface-reference-cycle');
+      var Cur: string:= '';
+      for var Fd: TT4bFind in Ro do
+        if (Pos('uOrd', Fd.FilePath) > 0) then
+          Cur:= Cur + ExtractFileName(Fd.FilePath) + ':' + IntToStr(Fd.StartLine) + ':' + Fd.Msg + '|';  // dl:ok concat-in-loop@cde3 -- REVIEWED 2026-12-23 IFACECYCLEORDER25: three findings
+      if Run = 1 then Sig:= Cur else Stable:= Stable and (Cur = Sig);
+    end;
+    var OA: TArray<TT4bFind>:= TT4b.InFile(Cy, 'uOrdA.pas');
+    var OB: TArray<TT4bFind>:= TT4b.InFile(Cy, 'uOrdB.pas');
+    FRec.Add('order_a: one finding at TAlphaA (line 12), Alpha first in message', (Length(OA) = 1) and (OA[0].StartLine = 12) and (Pos('cycle: TAlphaA and TZetaA ', OA[0].Msg) > 0),
+      'count=' + IntToStr(Length(OA)));
+    FRec.Add('order_b: one finding at TAlphaB (line 8), Alpha first in message', (Length(OB) = 1) and (OB[0].StartLine = 8) and (Pos('cycle: TAlphaB and TZetaB ', OB[0].Msg) > 0),
+      'count=' + IntToStr(Length(OB)));
+    FRec.Add('stable_3_runs: identical file/line/message over 3 runs', Stable and (Sig <> ''), Sig);
+    FRec.Add('two_cycles_two_findings: uOrdC.pas has 2', Length(TT4b.InFile(Cy, 'uOrdC.pas')) = 2,
+      'count=' + IntToStr(Length(TT4b.InFile(Cy, 'uOrdC.pas'))));  finally
     Fx.Free;
   end;
 end;
@@ -106,7 +141,11 @@ initialization
     'weak_field_silent: no finding in uWeak.pas',
     'unsafe_field_silent: no finding in uUnsafe.pas',
     'wrapper_chain_fires: one finding in uWrap.pas',
-    'strong_cycle_ctl: one finding in uCtl.pas']);
+    'strong_cycle_ctl: one finding in uCtl.pas',
+    'order_a: one finding at TAlphaA (line 12), Alpha first in message',
+    'order_b: one finding at TAlphaB (line 8), Alpha first in message',
+    'stable_3_runs: identical file/line/message over 3 runs',
+    'two_cycles_two_findings: uOrdC.pas has 2']);
   TDUnitX.RegisterTestFixture(TDLTV250ifacecycle25CycleTest);
 
 end.
