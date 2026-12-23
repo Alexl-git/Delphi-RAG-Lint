@@ -10,7 +10,8 @@ unit DLT.T4fs7.DfmProperties151;
 /// <remarks>Check for check with the runner (A0-A6, 10 fixtures x 3 or 4 B checks, ON1-ON3, C1-C3, D1-D2). The E arm needs a base engine
 /// (the runner's -BaseExe, here the environment variable DLTESTER_BASE_EXE) and its two checks are registered only when it names an existing file,
 /// exactly when the runner runs them. Corruption writes go to a scratch copy through TS8Sql (the DlDfmProps151Sqlite twin); the engine runs are spawned
-/// with DRAGLINT_DEBUG=1 and, for the OFF path, DRAGLINT_NO_FILE_FACTS=1. Category t4fs7.</remarks>
+/// with DRAGLINT_DEBUG=1 and, for the OFF path, DRAGLINT_NO_FILE_FACTS=1. C1 / C3 corrupt the Host form (uP151Host.dfm), whose launches reach forms-csv only as text-scan edges
+/// (the hook targets are declared in two units, does not resolve (observed, cause not proven), so it leaves the Host -> Late pairs alone; the 2.1 hook resolution covers every Main -> Help pair), the one path where the three table readers still feed the csv (KNOWN24, 2.4). Category t4fs7.</remarks>
 
 interface
 
@@ -87,7 +88,7 @@ const
   ID_A6 = 'A6 every object_ordinal names a dfm_objects row; Action belongs to btnAct';
   ID_ON1 = 'ON1 dfm-props-151 forms-csv reads dfm_properties';
   ID_ON2 = 'ON2 the fixture exercises all three readers on the table';
-  ID_ON3 = 'ON3 baseline: the text-walk captions reach the csv (C1 / C3 can surface)';
+  ID_ON3 = 'ON3 baseline: the text-scan captions of the Host form reach the csv (C1 / C3 can surface)';
   ID_C1 = 'C1 a corrupted Caption row changes forms-csv (ReadCaption reads the table)';
   ID_C2 = 'C2 a corrupted Visible row changes forms-csv (DfmShownOnCreate reads the table)';
   ID_C3 = 'C3 a corrupted Action row changes forms-csv (ReadActionRef reads the table)';
@@ -315,17 +316,17 @@ begin
     for var Rd: string in READERS do
       Missing:= Missing or not TRegEx.IsMatch(PropsOn.Err, '\[dfm-props\] table ' + Rd + ' ');
     FRec.Add(ID_ON2, not Missing, PropsOn.Err);
-    FRec.Add(ID_ON3, PropsOn.Body.Contains('Help route') and PropsOn.Body.Contains('Second help'));
+    FRec.Add(ID_ON3, PropsOn.Body.Contains('frmP151Host: Late route') and PropsOn.Body.Contains('frmP151Host: Action Late two') and PropsOn.Body.Contains('found by: text scan'), PropsOn.Body);
     // ---- C: positive controls
     var Proj151: string:= TPath.Combine(Px, 'P151.dproj');
     var Ch: Integer;
-    var C1: TRun:= Corrupt(Fx, Pdb, Proj151, 'c1', 'uP151Main.dfm', 'name = ''Caption'' AND value_text = ''Help &route''', 'Help &xxxxx', Ch);
+    var C1: TRun:= Corrupt(Fx, Pdb, Proj151, 'c1', 'uP151Host.dfm', 'name = ''Caption'' AND value_text = ''Late &route''', 'Late &xxxxx', Ch);
     var C1Off: TRun:= FormsCsv(Fx, Fx.P('c1.sqlite'), Proj151, True, 'c1-off');
     FRec.Add(ID_C1, (Ch = 1) and not SameStr(C1.Body, C1Off.Body) and SameStr(C1Off.Body, PropsOff.Body), 'changed=' + IntToStr(Ch));
     var C2: TRun:= Corrupt(Fx, Pdb, Proj151, 'c2', 'uP151Child.dfm', 'name = ''Visible'' AND depth = 0 AND object_ordinal = 0', 'Xrue', Ch);
     var C2Off: TRun:= FormsCsv(Fx, Fx.P('c2.sqlite'), Proj151, True, 'c2-off');
     FRec.Add(ID_C2, (Ch = 1) and not SameStr(C2.Body, C2Off.Body) and SameStr(C2Off.Body, PropsOff.Body), 'changed=' + IntToStr(Ch));
-    var C3: TRun:= Corrupt(Fx, Pdb, Proj151, 'c3', 'uP151Main.dfm', 'name = ''Action'' AND value_text = ''actHelp2''', 'actChild', Ch);
+    var C3: TRun:= Corrupt(Fx, Pdb, Proj151, 'c3', 'uP151Host.dfm', 'name = ''Action'' AND value_text = ''actLate2''', 'actLate3', Ch);
     var C3Off: TRun:= FormsCsv(Fx, Fx.P('c3.sqlite'), Proj151, True, 'c3-off');
     FRec.Add(ID_C3, (Ch = 1) and not SameStr(C3.Body, C3Off.Body) and SameStr(C3Off.Body, PropsOff.Body), 'changed=' + IntToStr(Ch));
     // ---- D: STALE
