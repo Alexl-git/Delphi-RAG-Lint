@@ -327,7 +327,7 @@ begin
     Result.Connection:= FConn;
     Result.SQL.Text:= pSql;
     for var I:= 0 to High(pArgs) do Result.Params[I].Value:= pArgs[I];
-    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-12-20 F17: returns the open query to the caller, which frees it in its own finally (Free closes); the except branch frees it here
+    Result.Open;
   except
     Result.Free;
     raise;

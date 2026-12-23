@@ -133,7 +133,7 @@ type
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function tree_sitter_dfm: PTSLanguage; cdecl;  // dl:ok method-pascalcase@78b2 -- DLL export name must match the tree-sitter-dfm C symbol
+function tree_sitter_dfm: PTSLanguage; cdecl;
 external 'tree-sitter-dfm';
 
 /// <summary>Extracts every (object, event-property, handler) triple from a

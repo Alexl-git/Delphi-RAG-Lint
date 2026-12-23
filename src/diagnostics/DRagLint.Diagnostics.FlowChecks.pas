@@ -3278,7 +3278,7 @@ var
   Prefix: string;
   Loops : string;  // '|i|j': variables of the for loops enclosing the node being scanned
 
-  function Scan(const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@296c -- REVIEWED 2026-12-23 INTFP24: recursive scan, each Exit is a found / not-found guard of one node kind
+  function Scan(const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@5f7c -- REVIEWED 2026-12-23 INTFP24: recursive scan, each Exit is a found / not-found guard of one node kind
   var
     I: Integer;
     L: TTSNode;
@@ -5248,7 +5248,7 @@ begin
   else Result:= dsfStoredOnAllWays;
 end;
 
-class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok method-too-long@1e28, too-many-exit-points@b70c, cyclomatic-complexity@822d, cognitive-complexity@23dd -- REVIEWED 2026-11-21 SLZ-S04: measured 122 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands
+class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok method-too-long@1fa4, too-many-exit-points@b7a4, cyclomatic-complexity@bdc7, cognitive-complexity@9f97 -- REVIEWED 2026-11-21 SLZ-S04: measured 122 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands
   AFileId: Int64; const ALibStore: ISymbolStore;
   const AKeep: TFunc<string, Boolean>; ACaseElseExhaustive: Boolean): TArray<TLintFinding>;
 var
@@ -5455,7 +5455,7 @@ var
       end;
   end;
 
-  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@4e17, deep-nesting@dbd0, cyclomatic-complexity@9d07, cognitive-complexity@e2d7 -- REVIEWED 2026-11-21 SLZ-S04: measured 626 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands; REVIEWED 2026-12-20 v171 OBRPATH: dead-store path rule, its walk lives in DeadStoreFate; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@6ae6, deep-nesting@dbd0, cyclomatic-complexity@7b13, cognitive-complexity@3f23 -- REVIEWED 2026-11-21 SLZ-S04: measured 626 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands; REVIEWED 2026-12-20 v171 OBRPATH: dead-store path rule, its walk lives in DeadStoreFate; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
     AIn, AOut: TArray<TDefAsgnVal>; ExitVal: TDefAsgnVal;

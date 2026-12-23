@@ -295,7 +295,7 @@ begin
   { Walk to the enclosing unit rather than assuming a segment count. }
   Walk := Chosen;
   Guard:= 0;
-  while (Walk.ParentId <> 0) and (Guard < 16) do  // dl:ok magic-literal@9606 -- measured literal is a local bound/weight used once, documented by its line -- SLZ-S10 2026-11-22
+  while (Walk.ParentId <> 0) and (Guard < 16) do
   begin
     Walk:= AStore.GetSymbolById(Walk.ParentId);
     Inc(Guard);

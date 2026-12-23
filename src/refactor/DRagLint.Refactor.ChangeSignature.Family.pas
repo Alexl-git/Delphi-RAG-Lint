@@ -157,7 +157,7 @@ begin
     Result.SQL.Text:= pSql;
     for var I:= 0 to High(pArgs) do
       Result.ParamByName(Chr(Ord('a') + I)).Value:= pArgs[I];
-    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-12-20 R06: a query factory -- every caller frees the returned query in its own finally (Free closes it); the except frees it when Open raises
+    Result.Open;
   except
     Result.Free;
     raise;

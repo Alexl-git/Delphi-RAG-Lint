@@ -410,7 +410,7 @@ end;
   `  Name,` under a bare `uses`, else ` Name,` after the keyword. A finding whose removal would
   touch a line another finding's removal already takes waits for the next run. Entries whose
   removal layout is not understood are left alone and not counted. }
-function FixUsesMovable(const APath: string; const AFindings: TArray<TLintFinding>; out AFixed: Integer): TArray<TTextEdit>;  // dl:ok cyclomatic-complexity@c415 -- REVIEWED 2026-11-21 SLZ-S05: measured 35 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+function FixUsesMovable(const APath: string; const AFindings: TArray<TLintFinding>; out AFixed: Integer): TArray<TTextEdit>;  // dl:ok cyclomatic-complexity@ddb2 -- REVIEWED 2026-11-21 SLZ-S05: measured 35 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
 const
   RULE_ID = 'uses-movable-to-implementation';
 var

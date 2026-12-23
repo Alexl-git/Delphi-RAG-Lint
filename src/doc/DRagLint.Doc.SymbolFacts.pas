@@ -1372,7 +1372,7 @@ procedure WalkMutatedParams(const N: TTSNode; const ASrc: TBytes;
   begin
     Result:= Default(TTSNode);
     Cur   := ALhs;
-    for Guard:= 0 to 7 do  // dl:ok magic-literal@bab1 -- REVIEWED 2026-11-22 SLZ-S07: magic-literal 7 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+    for Guard:= 0 to 7 do
     begin
       if Cur.IsNull then Exit;
       if Cur.NodeType = 'identifier' then Exit(Cur);
@@ -1984,7 +1984,7 @@ begin
   Seen:= TStringList.Create;
   try
     Seen.CaseSensitive:= False;
-    Result:= ChainReachesUi(Bare, Seen, 16);  // dl:ok magic-literal@1560 -- REVIEWED 2026-11-22 SLZ-S07: magic-literal 16 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+    Result:= ChainReachesUi(Bare, Seen, 16);
   finally
     Seen.Free;
   end;
@@ -4087,7 +4087,7 @@ begin
   Head:= '';
   Cur:= ARecv;
   Guard:= 0;
-  while (not Cur.IsNull) and (Guard < 32) do  // dl:ok magic-literal@bb9d -- REVIEWED 2026-11-22 SLZ-S07: magic-literal 32 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+  while (not Cur.IsNull) and (Guard < 32) do
   begin
     Inc(Guard);
     if Cur.NodeType = 'identifier' then

@@ -1464,7 +1464,7 @@ var
     storage really is shared, and a parameter is assigned on entry, so aliasing
     to it removes a false positive rather than creating a false negative. }
   function AbsoluteTargetIdx(const ADeclVar: TTSNode; var ALimit: Integer): Integer;
-  var K: Integer; C, Abs_, Tgt: TTSNode;  // dl:ok local-var-casing@8659 -- trailing underscore escapes a reserved word / RTL routine name (Uses, Abs); PascalCase is kept -- SLZ-S10 2026-11-22
+  var K: Integer; C, Abs_, Tgt: TTSNode;
   begin
     Result := -1;
     Abs_ := Default(TTSNode);

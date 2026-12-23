@@ -802,7 +802,7 @@ begin
       if (I + 2 <= N) and (FRaw[I + 2] = '$') then
       begin
         D.Pos := I;
-        D.Text:= UpperCase(Trim(Copy(FRaw, I + 2, E - I - 3)));  // dl:ok magic-literal@6809 -- REVIEWED 2026-11-14 v151 INT: a spec value / fixed offset or length read at its single use site; a named constant adds nothing
+        D.Text:= UpperCase(Trim(Copy(FRaw, I + 2, E - I - 3)));
         FDirs.Add(D);
       end;
       Blank(I, E);
@@ -979,13 +979,13 @@ begin
   if Low <> 'record' then
   begin
     Q:= NextNonWs(FToks[AIdx].EndPos);
-    if (Low = 'class') and (Q > 0) and (Copy(LowerCase(Copy(FMasked, Q, 3)), 1, 3) = 'of ') then  // dl:ok magic-literal@9982 -- REVIEWED 2026-11-14 v151 INT: a spec value / fixed offset or length read at its single use site; a named constant adds nothing
+    if (Low = 'class') and (Q > 0) and (Copy(LowerCase(Copy(FMasked, Q, 3)), 1, 3) = 'of ') then
     begin
       Inc(AIdx);
       Exit;
     end;
     // optional modifiers, then an optional ancestor list, then ';' = forward declaration
-    while (Q > 0) and ((LowerCase(Copy(FMasked, Q, 8)) = 'abstract') or (LowerCase(Copy(FMasked, Q, 6)) = 'sealed')) do  // dl:ok uppercase-compare@5086, magic-literal@5086 -- REVIEWED 2026-11-14 v151 INT: keyword match on a Copy of the masked source; SameText would need the same Copy; a spec value / fixed offset or length read at its single use site; a named constant adds nothing
+    while (Q > 0) and ((LowerCase(Copy(FMasked, Q, 8)) = 'abstract') or (LowerCase(Copy(FMasked, Q, 6)) = 'sealed')) do  // dl:ok uppercase-compare@5086 -- REVIEWED 2026-11-14 v151 INT: keyword match on a Copy of the masked source; SameText would need the same Copy; a spec value / fixed offset or length read at its single use site; a named constant adds nothing
     begin
       while (Q <= Length(FMasked)) and IsIdentChar(FMasked[Q]) do Inc(Q);
       Q:= NextNonWs(Q);
@@ -1230,7 +1230,7 @@ begin
       if TRegEx.IsMatch(Body, '\Abegin\s*(?:' + Stmt + '\s*;\s*)*' + Stmt + '\s*;?\s*end\z', [roIgnoreCase]) then
         AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
           'This certificate verification handler accepts every certificate unconditionally -- it makes the TLS check a no-op.',
-          R.HeaderPos + 1, R.HeaderPos + 10));  // dl:ok magic-literal@1581 -- REVIEWED 2026-11-14 v151 INT: a spec value / fixed offset or length read at its single use site; a named constant adds nothing
+          R.HeaderPos + 1, R.HeaderPos + 10));
     end;
   end;
 end;
@@ -1375,7 +1375,7 @@ begin
           if not Asserting[LowerCase(Meth)] then
             AOut.Add(MakeFinding(ASrc, APath, RULE_DUNITX_NO_ASSERT, 'info',
               'The test ' + Meth + ' checks nothing -- it can only fail by raising, so it proves less than its name promises. Add an assertion, or mark it with WillRaise if an exception is the expected result.',
-              R.HeaderPos, R.HeaderPos + 9));  // dl:ok magic-literal@f914 -- REVIEWED 2026-11-14 v151 INT: a spec value / fixed offset or length read at its single use site; a named constant adds nothing
+              R.HeaderPos, R.HeaderPos + 9));
           Break;
         end;
     end;
@@ -1463,7 +1463,7 @@ end;
 class procedure TAppChecks.WritelnInGuiApp(const ASrc: TAppSrc; const APath: string; const AProgramHasConsole: TProgramConsoleProbe;
   AOut: TList<TLintFinding>);
 var
-  Uses_, FirstArg: string;  // dl:ok local-var-casing@9fb2 -- REVIEWED 2026-11-14 v151 INT: inline var spelled like the surrounding unit
+  Uses_, FirstArg: string;
   UM, M: TMatch;
   Gui, Console: Boolean;
   Blocks: TArray<TAppCondBlock>;

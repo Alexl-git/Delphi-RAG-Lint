@@ -1213,7 +1213,7 @@ begin
       FNamesOk:= True;
       try
         FNames:= FLister();
-      except  // dl:ok try-except-swallowed@5735 -- a manifest that will not load leaves the header as the only evidence, which is the pre-1.41 behaviour
+      except
         on E: Exception do FNames:= nil;
       end;
     end;

@@ -547,7 +547,7 @@ var
 begin
   Result := nil;
   W := AMinTokens;
-  if W < 1 then W := 60;  // dl:ok magic-literal@964c -- REVIEWED 2026-11-21 SLZ-S04: literal 1,60; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+  if W < 1 then W := 60;
   Toks     := TList<TTok>.Create;
   Interner := TDictionary<string, Integer>.Create;
   Findings := TList<TLintFinding>.Create;

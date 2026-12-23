@@ -547,7 +547,7 @@ begin
   Again:= nil;
   for var i: Integer:= 0 to High(Facts) do
   begin
-    if (Facts[i].Outcome = tfoError) and not SameStr(Facts[i].Detail, 'unasked') then  // dl:ok string-equality-comparison@245c -- REVIEWED 2026-12-23 LSPINCOMPLETE24: Outcome is TTypeFactOutcome, an enum, not a string
+    if (Facts[i].Outcome = tfoError) and not SameStr(Facts[i].Detail, 'unasked') then
     begin
       Again:= Again + [i];
     end;
@@ -580,7 +580,7 @@ begin
         Inc(Counts.Unasked);
         Continue;
       end;
-      if Facts[i].Outcome = tfoError then  // dl:ok string-equality-comparison@738d -- REVIEWED 2026-12-23 LSPINCOMPLETE24: an enum comparison, not a string
+      if Facts[i].Outcome = tfoError then
       begin
         Inc(Counts.Error);
         FFailed:= FFailed + [Format('%s(%d,%d) %s: %s', [Facts[i].FilePath, Facts[i].Line, Facts[i].Col, Facts[i].Name, Facts[i].Detail])];

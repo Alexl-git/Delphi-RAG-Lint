@@ -562,7 +562,7 @@ begin
   try
     Result.Connection := pConn;
     Result.FetchOptions.Unidirectional := True;
-    Result.Open(pSql, pParams);  // dl:ok dataset-open-without-close@1d69 -- REVIEWED 2026-11-27 LIN-1: a factory -- it returns the OPEN query; every caller frees it in a finally (Free closes the cursor)
+    Result.Open(pSql, pParams);
   except
     Result.Free;
     raise;

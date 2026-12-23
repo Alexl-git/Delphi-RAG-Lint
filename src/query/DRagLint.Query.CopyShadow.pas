@@ -219,7 +219,7 @@ begin
       try
         Store:= TSQLiteSymbolStore.CreateReadable(Path, {AReadOnly=}True);  // dl:ok query-in-loop@23a2 -- one open per database of the session (a handful), each read once; there is no set form across files
         Shadow.AddStore(Store, Path);
-      except  // dl:ok try-except-swallowed@83c7 -- deliberate: an index that does not open keeps its rows (fail toward today's answer); the reader's own open reports it
+      except
         on Exception do
           Store:= nil; { an index that does not open keeps its rows; the reader's own open reports it }
       end;

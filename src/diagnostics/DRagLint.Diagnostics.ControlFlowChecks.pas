@@ -311,7 +311,7 @@ end;
 { True when the code under N may change one of ANames: assignment, for-loop variable,
   foreach variable, address-of, asm, or (AStrictCalls) handing the name to a call
   whose callee is not a known read-only RTL routine (a possible var / out argument). }
-function TCfRun.BodyModifies(const N: TTSNode; ANames: TDictionary<string, Boolean>; AStrictCalls: Boolean): Boolean;  // dl:ok too-many-exit-points@fe72 -- REVIEWED 2026-10-27: early-out guards of a recursive tree search; a single exit would nest every guard
+function TCfRun.BodyModifies(const N: TTSNode; ANames: TDictionary<string, Boolean>; AStrictCalls: Boolean): Boolean;  // dl:ok too-many-exit-points@0759 -- REVIEWED 2026-10-27: early-out guards of a recursive tree search; a single exit would nest every guard
 var
   I      : Integer;
   T, Cn  : string;

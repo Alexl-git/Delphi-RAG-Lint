@@ -770,7 +770,7 @@ begin
     Result.FetchOptions.Mode:= fmAll;
     Result.FetchOptions.Unidirectional:= True;
     Result.SQL.Text:= pSql;
-    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-11-27 MET-1: Open returns the opened query to its caller; the except arm frees it when Open raises, and every caller frees it in a finally
+    Result.Open;
   except
     Result.Free;
     raise;

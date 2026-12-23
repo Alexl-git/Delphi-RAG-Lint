@@ -2320,7 +2320,7 @@ begin
         end;
         Result.Unreadable:= False;
       end;
-    except  // dl:ok try-except-swallowed@cb9a -- DOC-REAP-FIX: an unreadable file IS the answer (Unreadable -> every entry naming it is kept), not an error to report
+    except
       on E: Exception do Result.Unreadable:= True;
     end;
   end;

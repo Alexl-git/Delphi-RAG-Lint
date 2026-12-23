@@ -742,7 +742,7 @@ var
   UsesEdit   : TTextEdit;
   Edits      : TArray<TTextEdit>;
   FileId     : Int64;
-  Uses_      : TArray<TUnitUse>;  // dl:ok local-var-casing@c92e -- trailing underscore escapes a reserved word / RTL routine name (Uses, Abs); PascalCase is kept -- SLZ-S10 2026-11-22
+  Uses_      : TArray<TUnitUse>;
   UsesPrefix : string;
   LastImplUse: TUnitUse;
   HaveLastImplUse: Boolean;

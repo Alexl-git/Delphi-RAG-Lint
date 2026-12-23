@@ -1581,7 +1581,7 @@ function DocFactsBuildProfile: string;
   function Per(ATicks, ACalls: Int64): string;
   begin
     if ACalls <= 0 then Exit('-- ms/call');
-    Result:= Format('%.2f ms/call', [ATicks * 1000 / (TStopwatch.Frequency * ACalls)]);  // dl:ok magic-literal@2e68 -- REVIEWED 2026-11-22 SLZ-S07: magic-literal 1000 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+    Result:= Format('%.2f ms/call', [ATicks * 1000 / (TStopwatch.Frequency * ACalls)]);
   end;
 begin
   // 'unattributed' is total minus the nine sections. It is printed rather than
@@ -1678,7 +1678,7 @@ end;
 
 function DocDisplayCount(ATotal: Integer): Integer;
 begin
-  Result:= if ATotal > 15 then 10 else ATotal;  // dl:ok magic-literal@0d9b -- REVIEWED 2026-11-22 SLZ-S07: magic-literal 10/15 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+  Result:= if ATotal > 15 then 10 else ATotal;
 end;
 
 function EffectiveDocIndent(const ALines: TArray<string>; ADeclLine, ADocStart, ADocEnd: Integer): string;
@@ -3944,7 +3944,7 @@ var
   HasLower: Boolean;
 begin
   Result:= False;
-  if Length(AWord) < 3 then Exit;  // dl:ok magic-literal@a794 -- REVIEWED 2026-11-22 SLZ-S07: magic-literal 3 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+  if Length(AWord) < 3 then Exit;
   HasUpper:= False;
   HasLower:= False;
   for i:= 2 to Length(AWord) do

@@ -674,10 +674,10 @@ var
   begin
     S:= ARaw;
     if S.StartsWith('//') then
-      S:= Copy(S, 3, MaxInt)  // dl:ok magic-literal@8640 -- REVIEWED 2026-11-21 SLZ-S04: literal 3; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+      S:= Copy(S, 3, MaxInt)
     else if S.StartsWith('(*') then
     begin
-      S:= Copy(S, 3, MaxInt);  // dl:ok magic-literal@70dc -- REVIEWED 2026-11-21 SLZ-S04: literal 3; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+      S:= Copy(S, 3, MaxInt);
       if S.EndsWith('*)') then S:= Copy(S, 1, Length(S) - 2);
     end
     else if S.StartsWith('{') then
@@ -727,7 +727,7 @@ var
     Rhs: string ;
   begin
     Result:= False;
-    if (Length(S) < 4) or (S[Length(S)] <> ';') then Exit;   { must end with ';' }  // dl:ok magic-literal@112b -- REVIEWED 2026-11-21 SLZ-S04: literal 4; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if (Length(S) < 4) or (S[Length(S)] <> ';') then Exit;   { must end with ';' }
     P:= Pos(':=', S);
     if P <= 1 then Exit;
     Lhs:= Trim(Copy(S, 1, P - 1));
@@ -745,7 +745,7 @@ var
   begin
     Result:= False;
     N:= Length(S);
-    if N < 4 then Exit;                 { need at least 'a();' }  // dl:ok magic-literal@e0f8 -- REVIEWED 2026-11-21 SLZ-S04: literal 4; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N < 4 then Exit;                 { need at least 'a();' }
     if S[N] <> ';' then Exit;           { must end with ';' }
     I:= 1;
     if not IsIdentStartCh(S[I]) then Exit;
@@ -1755,7 +1755,7 @@ var
   begin
     S:= Trim(AName);
     Result:= ((Length(S) >= 2) and (S[1] = 'E') and (S[2] >= 'A') and (S[2] <= 'Z'))  // dl:ok boolean-expression-complexity@43d7 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-          or ((Length(S) >= 9) and SameText(Copy(S, Length(S) - 8, 9), 'Exception'));  // dl:ok magic-literal@1672 -- REVIEWED 2026-11-21 SLZ-S04: literal 9,8; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+          or ((Length(S) >= 9) and SameText(Copy(S, Length(S) - 8, 9), 'Exception'));
   end;
 
   { exception-constructed-but-not-raised: the name test, refined by the index. A class the index proves to descend from Exception is one even if its name does not look like it; one it proves does NOT descend from Exception (EDIParser = class(TObject)) is not. tdUnknown, or no reader: the name test alone. }
@@ -2424,7 +2424,7 @@ var
 
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@c952, deep-nesting@ffbc, cyclomatic-complexity@ed72, cognitive-complexity@a5f2 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@ca16, deep-nesting@ffbc, cyclomatic-complexity@6c79, cognitive-complexity@c479 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   var
     I       : Integer;
     ThenNode: TTSNode;
@@ -2618,7 +2618,7 @@ var
         begin
           var Anc: TTSNode := LitPrnt;
           var Hop: Integer := 0;
-          while (not Anc.IsNull) and (Hop < 6) do  // dl:ok magic-literal@e920 -- REVIEWED 2026-11-21 SLZ-S04: literal 6; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+          while (not Anc.IsNull) and (Hop < 6) do
           begin
             var AncT: string := Anc.NodeType;
             if (AncT = 'defaultValue') or (AncT = 'declConst') or (AncT = 'declConsts')  // dl:ok boolean-expression-complexity@8176 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -3143,9 +3143,9 @@ var
       AncLow := LowerCase(AncName);
       AncLen := Length(AncLow);
       { Check name endings and exact names. }
-      if (AncLen >= 4) and (Copy(AncLow, AncLen - 3, 4) = 'form') then begin Result:= True;  // dl:ok magic-literal@be3e -- REVIEWED 2026-11-21 SLZ-S04: literal 4,3; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+      if (AncLen >= 4) and (Copy(AncLow, AncLen - 3, 4) = 'form') then begin Result:= True;
       Exit; end;
-      if (AncLen >= 5) and (Copy(AncLow, AncLen - 4, 5) = 'frame') then begin Result:= True;  // dl:ok magic-literal@4d84 -- REVIEWED 2026-11-21 SLZ-S04: literal 5,4; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+      if (AncLen >= 5) and (Copy(AncLow, AncLen - 4, 5) = 'frame') then begin Result:= True;
       Exit; end;
       if AncLow = 'tcomponent'  then begin Result:= True;
       Exit; end;

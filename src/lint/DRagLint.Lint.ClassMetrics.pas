@@ -588,7 +588,7 @@ var
         begin
           Inc(Depth);
           Cur:= P;
-          if Depth >= 32 then Break;  // dl:ok magic-literal@d21d -- REVIEWED 2026-11-21 SLZ-S05: literal 32; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+          if Depth >= 32 then Break;
         end
         else
         begin
@@ -967,7 +967,7 @@ var
       if ANode.NodeType <> 'exprDot' then Exit; { not a member access -> not a delegation }
       Cur:= ANode;
       Guard:= 0;
-      while (not Cur.IsNull) and (Cur.NodeType = 'exprDot') and (Guard < 64) do  // dl:ok magic-literal@b810 -- REVIEWED 2026-11-21 SLZ-S05: literal 64; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+      while (not Cur.IsNull) and (Cur.NodeType = 'exprDot') and (Guard < 64) do
       begin
         Lhs:= Cur.ChildByField('lhs');
         if Lhs.IsNull then Exit;
@@ -1484,7 +1484,7 @@ begin
         var Ca: Integer:= 0;
         FanIn.TryGetValue(CI.Id, Ca);
         var Total: Integer:= Ca + Ce;
-        if (Total >= TInstFloor) and not IsFormShapedClass(CI) and (Ce * 100 >= TInstPct * Total) then  // dl:ok magic-literal@e0cc -- REVIEWED 2026-11-21 SLZ-S05: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+        if (Total >= TInstFloor) and not IsFormShapedClass(CI) and (Ce * 100 >= TInstPct * Total) then
           Emit('instability',
             Format('Unstable: %s has instability I=%d%% (Ce=%d efferent, Ca=%d afferent, >=%d%%) -- depends on many, %s; hard to change safely',
                    [CI.Name, (Ce * 100) div Total, Ce, Ca, TInstPct, (if Ca = 0 then 'nothing depends on it' else 'few depend on it')]),

@@ -3260,7 +3260,7 @@ begin
 end;
 
 // Evaluate one predicate. Returns True if it passes.
-function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@2453, cyclomatic-complexity@38af, cognitive-complexity@362f -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch
+function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@584f, cyclomatic-complexity@38af, cognitive-complexity@362f -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch
   ACache: TDeclScopeCache): Boolean;
 const
   { #in? / #not-in? argument positions: (#in? @cap "nodeType" ["nameRegex"]) }
@@ -3490,7 +3490,7 @@ begin
   if not Any then Result:= nil;
 end;
 
-procedure TQueryRule.TakeMatch(const AMatch: TTSQueryMatch; APlan, ADecls: TObject; const ASource, AColSource: TBytes;  // dl:ok too-many-exit-points@566d -- REVIEWED 2026-12-20 v200 LINTSPEED: the loop body of Run moved out unchanged; each Exit was a Continue, one per exemption; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+procedure TQueryRule.TakeMatch(const AMatch: TTSQueryMatch; APlan, ADecls: TObject; const ASource, AColSource: TBytes;  // dl:ok too-many-exit-points@80a0 -- REVIEWED 2026-12-20 v200 LINTSPEED: the loop body of Run moved out unchanged; each Exit was a Continue, one per exemption; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   const AFilePath: string; AFound: TList<TLintFinding>);
 var
   Captures   : TTSQueryCaptureArray;
@@ -3636,7 +3636,7 @@ begin
   var Text: TStringBuilder:= TStringBuilder.Create;
   var Merged: TTSQuery:= nil;
   try
-    var R: Integer:= AFirst;  // dl:ok index-possibly-out-of-range@3551 -- REVIEWED 2026-12-20 v200 LINTSPEED: R walks AFirst, AFirst + AStep .. while R <= High(FRules)
+    var R: Integer:= AFirst;
     while R <= High(FRules) do
     begin
       Text.Append(FRules[R].FScmText).Append(sLineBreak); { a file may end in a comment }
@@ -3653,7 +3653,7 @@ begin
     ErrType:= Default(TTSQueryError);
     Merged:= TTSQuery.Create(ALanguage, Text.ToString, ErrOff, ErrType);
     if (Merged.Query = nil) or (Integer(Merged.PatternCount) <> Length(AGroup.RuleOf)) then Exit;
-    R:= AFirst;  // dl:ok index-possibly-out-of-range@1c50 -- REVIEWED 2026-12-20 v200 LINTSPEED: R walks AFirst, AFirst + AStep .. while R <= High(FRules)
+    R:= AFirst;
     while R <= High(FRules) do
     begin
       var Ids: TArray<Integer>;

@@ -684,7 +684,7 @@ end;
 
 function MetricHash(const AWindowHash: string; AMetric: Integer): string;
 begin
-  Result:= LowerCase(Copy(THashSHA2.GetHashString(AWindowHash + '|' + IntToStr(AMetric)), 1, 4));  // dl:ok magic-literal@5383 -- REVIEWED 2026-11-21 SLZ-S05: literal 1,4; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+  Result:= LowerCase(Copy(THashSHA2.GetHashString(AWindowHash + '|' + IntToStr(AMetric)), 1, 4));
 end;
 
 function MkParam(const AName, AType, ADefault: string): TRuleParam;
@@ -694,7 +694,7 @@ begin
   Result.DefaultVal:= ADefault;
 end;
 
-class function TRuleCatalog.BuiltinRegistry: TArray<TRuleInfo>;  // dl:ok method-too-long@d4a8 -- REVIEWED 2026-12-01 INT-1.62 (was 2026-11-24 INT-W2; Q2RULES added data-clump + speculative-generality rows): one catalog row per rule (1.54 added rows); design-level finding, not a local equivalent edit; REVIEWED 2026-12-15 v169 INT-ROLL7: catalog rows added through 1.69; still one row per rule; REVIEWED 2026-12-20 v200 SELFLINT: catalog rows added through 1.71 (credential-exposure); still one row per rule; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+class function TRuleCatalog.BuiltinRegistry: TArray<TRuleInfo>;  // dl:ok method-too-long@b26b -- REVIEWED 2026-12-01 INT-1.62 (was 2026-11-24 INT-W2; Q2RULES added data-clump + speculative-generality rows): one catalog row per rule (1.54 added rows); design-level finding, not a local equivalent edit; REVIEWED 2026-12-15 v169 INT-ROLL7: catalog rows added through 1.69; still one row per rule; REVIEWED 2026-12-20 v200 SELFLINT: catalog rows added through 1.71 (credential-exposure); still one row per rule; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 var
   L: TList<TRuleInfo>;
   procedure B(const AId, ACat, ASev, ATitle: string; AEnabled: Boolean = True;  // dl:ok too-many-parameters@2c1c -- REVIEWED 2026-11-21 SLZ-S05: 8 parameters; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)

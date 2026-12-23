@@ -233,7 +233,7 @@ begin
       finally
         Q.Free;
       end;
-    except  // dl:ok try-except-swallowed@b526 -- REVIEWED 2026-12-21 LSPLINT: a sidecar of another schema or a broken file counts as "no facts"; the census is advisory and the lsp-edges stage reports the sidecar itself
+    except
       on E: Exception do
       begin
         pCensus.FactsTotal:= 0;
@@ -257,7 +257,7 @@ begin
       if HasResolvedBy(Conn) then
         Result.Lsp:= Conn.ExecSQLScalar('SELECT COUNT(*) FROM main.call_edges WHERE resolved_by = ''lsp''');
       Result.Dl:= Total - Result.Lsp;
-    except  // dl:ok try-except-swallowed@01e8 -- REVIEWED 2026-12-21 LSPLINT: an index without call_edges (a fresh or foreign file) counts as no edges; the verb that opened it reports the real problem
+    except
       on E: Exception do
       begin
         Result.Dl:= 0;

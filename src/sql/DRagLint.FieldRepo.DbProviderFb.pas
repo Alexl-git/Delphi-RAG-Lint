@@ -447,7 +447,7 @@ begin
   try
     Result.Connection := FConn;
     Result.Transaction := FRead;
-    Result.Open(pSql, pParams);  // dl:ok dataset-open-without-close@1d69 -- REVIEWED 2026-11-23 TT-ALTER: the open dataset IS the result; every caller frees it in a finally, the exception path frees it here
+    Result.Open(pSql, pParams);
   except
     Result.Free;
     raise;

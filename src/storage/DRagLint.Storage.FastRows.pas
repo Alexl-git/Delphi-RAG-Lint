@@ -89,7 +89,7 @@ begin
   FQuery.FetchOptions.Unidirectional:= True;
   FQuery.FetchOptions.RowsetSize    := ROWSET;
   FQuery.SQL.Text:= ASql;
-  FQuery.Open;  // dl:ok dataset-open-without-close@086b -- REVIEWED 2026-12-21 PERF22B: the cursor IS the object: Destroy frees the query (closing it), also when Create raises
+  FQuery.Open;
   FFirst:= True;
 end;
 

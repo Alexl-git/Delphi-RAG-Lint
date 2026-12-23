@@ -564,7 +564,7 @@ begin
   try
     Result.Connection := pConn;
     Result.SQL.Text := pSql;
-    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-11-23 EVCOLS: the query is returned open; every caller frees it in finally
+    Result.Open;
   except
     Result.Free;
     raise;

@@ -379,7 +379,7 @@ begin
   LName:= Txt(LEntity);
   LArgs:= pNode.ChildByField(F_ARGS);
   if LArgs.IsNull or (LArgs.NamedChildCount = 0) then Exit;
-  if SameText(LName, 'Format') and (LArgs.NamedChildCount >= 2) and (LArgs.NamedChild(1).NodeType = N_BRACKETS) then  // dl:ok side-effect-in-short-circuit@d2a5 -- REVIEWED 2026-12-21 LZ22-1: the right operand is a tree-sitter navigation getter (ts_node_parent / ts_node_named_child) with no state change; the rule reads an unresolved external callee as an effect (FP, see FP-1.md), and the short-circuit guard is intentional
+  if SameText(LName, 'Format') and (LArgs.NamedChildCount >= 2) and (LArgs.NamedChild(1).NodeType = N_BRACKETS) then
   begin
     var LList: TTSNode:= LArgs.NamedChild(1);
     for var I: Integer:= 0 to LList.NamedChildCount - 1 do
@@ -388,7 +388,7 @@ begin
     end;
   end
   else if SameText(LName, 'Ord') and (LArgs.NamedChildCount = 1) then Add(ts2OrdArg, LArgs.NamedChild(0), '')
-  else if FFreesByHand and SameText(LName, 'Supports') and (LArgs.NamedChildCount = SUPPORTS_OUT_ARGS) and (LArgs.NamedChild(0).NodeType = N_IDENT) then  // dl:ok side-effect-in-short-circuit@631f -- REVIEWED 2026-12-21 LZ22-1: the right operand is a tree-sitter navigation getter (ts_node_parent / ts_node_named_child) with no state change; the rule reads an unresolved external callee as an effect (FP, see FP-1.md), and the short-circuit guard is intentional
+  else if FFreesByHand and SameText(LName, 'Supports') and (LArgs.NamedChildCount = SUPPORTS_OUT_ARGS) and (LArgs.NamedChild(0).NodeType = N_IDENT) then
   begin
     Add(ts2AliasSource, LArgs.NamedChild(0), '');
   end;
@@ -516,8 +516,8 @@ begin
   Result:= Default(TTSNode);
   var LCall: TTSNode:= pMember.Parent;
   if (not LCall.IsNull) and (LCall.NodeType = N_DOT) then LCall:= LCall.Parent;
-  if LCall.IsNull or (LCall.NodeType <> N_CALL) or LCall.Parent.IsNull or (LCall.Parent.NodeType <> N_DOT) or  // dl:ok side-effect-in-short-circuit@e834 -- REVIEWED 2026-12-21 LZ22-1: the right operand is a tree-sitter navigation getter (ts_node_parent / ts_node_named_child) with no state change; the rule reads an unresolved external callee as an effect (FP, see FP-1.md), and the short-circuit guard is intentional
-     (LCall.Parent.ChildByField(F_LHS).EndByte <> LCall.EndByte) then Exit;  // dl:ok side-effect-in-short-circuit@f9a8 -- REVIEWED 2026-12-21 LZ22-1: the right operand is a tree-sitter navigation getter (ts_node_parent / ts_node_named_child) with no state change; the rule reads an unresolved external callee as an effect (FP, see FP-1.md), and the short-circuit guard is intentional
+  if LCall.IsNull or (LCall.NodeType <> N_CALL) or LCall.Parent.IsNull or (LCall.Parent.NodeType <> N_DOT) or
+     (LCall.Parent.ChildByField(F_LHS).EndByte <> LCall.EndByte) then Exit;
   Result:= LCall.Parent.ChildByField(F_RHS);
 end;
 
@@ -527,7 +527,7 @@ begin
   Result:= Default(TTSNode);
   if pAccessor.IsNull then Exit;
   var LPath: TTSNode:= pAccessor.Parent;
-  if LPath.IsNull or LPath.Parent.IsNull or (LPath.Parent.NodeType <> N_ASSIGN) then Exit;  // dl:ok side-effect-in-short-circuit@ab50 -- REVIEWED 2026-12-21 LZ22-1: the right operand is a tree-sitter navigation getter (ts_node_parent / ts_node_named_child) with no state change; the rule reads an unresolved external callee as an effect (FP, see FP-1.md), and the short-circuit guard is intentional
+  if LPath.IsNull or LPath.Parent.IsNull or (LPath.Parent.NodeType <> N_ASSIGN) then Exit;
   if LPath.Parent.ChildByField(F_LHS) = LPath then Result:= LPath.Parent.ChildByField(F_RHS);
 end;
 
@@ -667,7 +667,7 @@ var
   LCol: TSchemaColumn;
 begin
   Result:= nil;
-  if (not Assigned(pRun.Facts)) or (pData.Facts.Sql = '') or (pData.Facts.ParamReason <> '') or (pRun.Scan.OutsideReason(pData, True) <> '') then Exit;  // dl:ok side-effect-in-short-circuit@69a3 -- REVIEWED 2026-12-21 LZ22-1: OutsideReason only formats a reason string; the short-circuit skip is the intended order of the guards
+  if (not Assigned(pRun.Facts)) or (pData.Facts.Sql = '') or (pData.Facts.ParamReason <> '') or (pRun.Scan.OutsideReason(pData, True) <> '') then Exit;
   var LName: string:= BoundColumn(pData.Facts.Sql, pSite.Text);
   if LName = '' then Exit;
   if not TSqlTextScan.ColumnOf(pData, LName, LTable, LColumn, LReason) or not pRun.Facts.FindColumn(LTable, LColumn, LCol) then Exit;

@@ -5454,7 +5454,7 @@ end;
 
 { YADF ShapesMatch: a dominating `if Length(A) <> Length(B) then <leave>` (also High, either order,
   either side of an `or`) with neither array resized from there to the access: same length. }
-function TBnRun.EqualLenGuard(const A, B: string): Boolean;  // dl:ok too-many-exit-points@d669 -- REVIEWED 2026-11-18 IDXRANGE3: guard clauses per syntax shape; each early exit is a classification
+function TBnRun.EqualLenGuard(const A, B: string): Boolean;  // dl:ok too-many-exit-points@a113 -- REVIEWED 2026-11-18 IDXRANGE3: guard clauses per syntax shape; each early exit is a classification
 var
   S, E: TTSNode;
   Guards, Todo: TList<TTSNode>;

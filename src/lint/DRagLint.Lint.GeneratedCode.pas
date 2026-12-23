@@ -146,7 +146,7 @@ begin
       Result.Rows:= GeneratedRegionLines(Text)
     else
       Result.Legacy:= ContainsText(Text, REGION_MARK);
-  except  // dl:ok try-except-swallowed@6e1e -- FAIL OPEN: an unreadable file is not generated, so its findings are kept
+  except
     on Exception do
       Result.Marked:= False;
   end;

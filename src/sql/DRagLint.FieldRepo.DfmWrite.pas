@@ -2619,7 +2619,7 @@ begin
     Fail('no object ' + IntToStr(pObject));
   if pObject = 0 then
     Refuse('root-object', FObjects[0].Name + ' is the form itself');
-  if FObjects[pObject].Kind = KIND_INHERITED then  // dl:ok index-possibly-out-of-range@5c47 -- REVIEWED 2026-12-21 D06: the line before raises (Fail) for pObject outside Objects
+  if FObjects[pObject].Kind = KIND_INHERITED then
     Refuse('inherited-object', FObjects[pObject].Name + ' is inherited: its object belongs to the ancestor form');
   RemoveObject(pObject);
   VStart := LineStart(FObjects[pObject].Start);
@@ -2681,7 +2681,7 @@ begin
   if (pParent < 0) or (pParent > High(FObjects)) then
     Fail('no object ' + IntToStr(pParent));
   VPos := ChildInsertPosition(pParent, pSiblings);
-  if Removed(FObjects[pParent].Start, True) or Removed(VPos, False) then  // dl:ok index-possibly-out-of-range@a106 -- REVIEWED 2026-12-21 D06: the line before raises (Fail) for pParent outside Objects
+  if Removed(FObjects[pParent].Start, True) or Removed(VPos, False) then
     Refuse('move-into-self', FObjects[pParent].Name + ' is inside a block this form gives away');
   for VI := 0 to High(FObjects) do
     if (FObjects[VI].Name <> '') and MatchText(FObjects[VI].Name, pSubtree.Names) and not InFrame(VI, -1)

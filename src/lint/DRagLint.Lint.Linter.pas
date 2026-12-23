@@ -719,7 +719,7 @@ end;
   the exe via the indexer's TDFMParser). Re-declared here so the linter can parse
   .dfm files with the correct grammar -- same pattern AstChecks uses for
   tree_sitter_delphi13. }
-function tree_sitter_dfm: PTSLanguage; cdecl;  // dl:ok method-pascalcase@78b2 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+function tree_sitter_dfm: PTSLanguage; cdecl;
 external 'tree-sitter-dfm';
 
 function NodeText(const ANode: TTSNode; const ASource: TBytes): string;

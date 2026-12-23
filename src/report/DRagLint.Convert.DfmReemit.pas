@@ -667,7 +667,7 @@ begin
   Result:= False;
   if Trim(ABlockText) = '' then Exit;
   Src:= TEncoding.UTF8.GetBytes(ABlockText);
-  if (Length(Src) > 0) and (Src[0] = $FF) then Exit; // binary DFM unsupported  // dl:ok magic-literal@0f62 -- REVIEWED 2026-11-22 SLZ-S07: magic-literal $FF is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+  if (Length(Src) > 0) and (Src[0] = $FF) then Exit; // binary DFM unsupported
   Parser:= nil;
   Tree:= nil;
   try

@@ -492,7 +492,7 @@ begin
   try
     Result.Connection := FConn;
     Result.SQL.Text := ASql;
-    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-12-02 v164 D1: Query is the open-and-return helper; every caller frees the query in its own finally, and Free closes it
+    Result.Open;
   except
     Result.Free;
     raise;

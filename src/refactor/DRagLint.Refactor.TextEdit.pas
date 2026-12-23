@@ -1844,7 +1844,7 @@ var
   Cands: TDictionary<string, Integer>; { unit -> score }
   Best : string; BestScore: Integer;
   FullPath: string; InFileId: Int64;
-  Uses_: TArray<TUnitUse>; U: TUnitUse;  // dl:ok local-var-casing@4b56 -- trailing underscore escapes a reserved word / RTL routine name (Uses, Abs); PascalCase is kept -- SLZ-S10 2026-11-22
+  Uses_: TArray<TUnitUse>; U: TUnitUse;
   UsedSet: TDictionary<string, Boolean>;
   UnitName: string;
   TargetSection: TUnitUseSection;
@@ -1870,7 +1870,7 @@ begin
       UnitName:= ChangeFileExt(ExtractFileName(ANameStore.GetFilePath(S.FileId)), '');
       if UnitName = '' then Continue;
       var Sc: Integer:= 1;
-      if not SameText(S.Section, 'implementation') then Inc(Sc, 10); { interface-visible }  // dl:ok magic-literal@a2a5 -- measured literal is a local bound/weight used once, documented by its line -- SLZ-S10 2026-11-22
+      if not SameText(S.Section, 'implementation') then Inc(Sc, 10); { interface-visible }
       var Cur: Integer;
       if not Cands.TryGetValue(UnitName, Cur) then Cur:= 0;
       Cands.AddOrSetValue(UnitName, Cur + Sc);

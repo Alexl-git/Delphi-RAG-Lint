@@ -697,9 +697,9 @@ begin
       // Find the next '<c>' (case-insensitive) open tag.
       OpenT:= PosEx('<c>', LowerCase(AText), I);
       if OpenT = 0 then Break;
-      CloseT:= PosEx('</c>', LowerCase(AText), OpenT + 3);  // dl:ok magic-literal@87f8 -- REVIEWED 2026-11-22 SLZ-S07: magic-literal 3 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+      CloseT:= PosEx('</c>', LowerCase(AText), OpenT + 3);
       if CloseT = 0 then Break;
-      Tok:= Trim(Copy(AText, OpenT + 3, CloseT - (OpenT + 3)));  // dl:ok magic-literal@31dd -- REVIEWED 2026-11-22 SLZ-S07: magic-literal 3 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+      Tok:= Trim(Copy(AText, OpenT + 3, CloseT - (OpenT + 3)));
       // Accept only a clean identifier (optionally dotted). Reject anything with
       // whitespace or non-identifier chars -- those are not a type token.
       Valid:= (Tok <> '') and (IsIdentStart(Tok[1]));
@@ -711,7 +711,7 @@ begin
             Break;
           end;
       if Valid then Acc.Add(Tok);
-      I:= CloseT + 4;  // dl:ok magic-literal@a766 -- REVIEWED 2026-11-22 SLZ-S07: magic-literal 4 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+      I:= CloseT + 4;
     end;
     Result:= Acc.ToStringArray;
   finally
@@ -762,11 +762,11 @@ begin
     begin
       OpenT:= PosEx('<c>', LowerT, I);
       if OpenT = 0 then Break;
-      CloseT:= PosEx('</c>', LowerT, OpenT + 3);  // dl:ok magic-literal@8e8e -- REVIEWED 2026-11-22 SLZ-S07: magic-literal 3 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+      CloseT:= PosEx('</c>', LowerT, OpenT + 3);
       if CloseT = 0 then Break;
-      Tok:= Trim(Copy(AText, OpenT + 3, CloseT - (OpenT + 3)));  // dl:ok magic-literal@31dd -- REVIEWED 2026-11-22 SLZ-S07: magic-literal 3 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+      Tok:= Trim(Copy(AText, OpenT + 3, CloseT - (OpenT + 3)));
       AddIfIdent(Tok);
-      I:= CloseT + 4;  // dl:ok magic-literal@a766 -- REVIEWED 2026-11-22 SLZ-S07: magic-literal 4 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+      I:= CloseT + 4;
     end;
     // <paramref name="Ident"/>
     I:= 1;
@@ -776,7 +776,7 @@ begin
       if OpenT = 0 then Break;
       QOpen:= PosEx('name="', LowerT, OpenT);
       if QOpen = 0 then Break;
-      QOpen := QOpen + 6;  // dl:ok magic-literal@a6f9 -- REVIEWED 2026-11-22 SLZ-S07: magic-literal 6 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+      QOpen := QOpen + 6;
       QClose:= PosEx('"', AText, QOpen);
       if QClose = 0 then Break;
       Tok:= Trim(Copy(AText, QOpen, QClose - QOpen));

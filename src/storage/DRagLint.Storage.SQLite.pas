@@ -26166,7 +26166,7 @@ begin
     until Close. The fetch itself (on demand, rowset by rowset) and so the interleaving with the
     stream's own writes are unchanged. }
   AQ.FetchOptions.Unidirectional:= True;
-  AQ.Open;  // dl:ok dataset-open-without-close@07d8 -- REVIEWED 2026-11-04: an opener by design; each stream closes and frees its own query
+  AQ.Open;
 end;
 
 procedure TSQLiteSymbolStore.ResolveEnumValueRefs(AResolver: TCallResolver;
@@ -27715,7 +27715,7 @@ var
     begin
       Ids:= nil;
       QAnc.ParamByName('o').AsLargeInt:= AOwner;
-      QAnc.Open;  // dl:ok dataset-open-without-close@2460 -- REVIEWED 2026-12-02 (v163 INT2): memo read of a local SQLite query; QAnc is freed (and so closed) in PersistGlobalArgWrites' outer finally, and an exception here aborts the whole pass
+      QAnc.Open;
       while not QAnc.Eof do
       begin
         Ids:= Ids + [QAnc.Fields[0].AsLargeInt];

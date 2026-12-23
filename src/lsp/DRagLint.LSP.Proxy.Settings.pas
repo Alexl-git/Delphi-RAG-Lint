@@ -160,7 +160,7 @@ var
   I, J: Integer;
 begin
   Key:= TEncoding.ASCII.GetBytes('"' + AKey + '"');
-  for I:= 0 to ALen - Length(Key) - 1 do  // dl:ok for-bound-modified-in-body@011e -- REVIEWED 2026-12-16 PROXYSET: false positive: the body writes J only; I, ALen and Key are not changed
+  for I:= 0 to ALen - Length(Key) - 1 do
   begin
     if (AFrame[I] <> ORD_QUOTE) or not CompareMem(@AFrame[I], @Key[0], Length(Key)) then Continue;
     J:= I + Length(Key);  // dl:ok index-possibly-out-of-range@27ab -- REVIEWED 2026-12-16 PROXYSET: ALen <= Length(AFrame) is the pump's contract, J < ALen is tested before each read

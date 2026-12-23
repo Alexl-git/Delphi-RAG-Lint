@@ -3901,7 +3901,7 @@ end;
 
 procedure ApplyField(pQuery: TFDQuery; const pChange: TFrChange; const pItem: TDfmrChangeItem);
 begin
-  pQuery.Open(SQL_FIELD_ROW, [pItem.TableName, pItem.FieldName]);  // dl:ok dataset-open-without-close@70c8 -- REVIEWED 2026-11-23 TT-DFMREAD: the caller ApplyDfmRead owns the query: closes it per change and on an exception, frees it in finally
+  pQuery.Open(SQL_FIELD_ROW, [pItem.TableName, pItem.FieldName]);
   if (pChange.Op = fcoInsert) <> pQuery.Eof then
     raise ERepoError.CreateFmt('change %d: the row of %s %s', [pChange.Id, pChange.Target,
       if pQuery.Eof then 'does not exist (select its insert too)' else 'already exists']);
@@ -3921,7 +3921,7 @@ end;
 { A DL_DATASET_HOMES row (schema 9, 1.67 TT-1): an insert of its columns, or an update of one. }
 procedure ApplyHome(pQuery: TFDQuery; const pChange: TFrChange; const pItem: TDfmrChangeItem);
 begin
-  pQuery.Open(SQL_HOME_ROW, [pItem.TableName]);  // dl:ok dataset-open-without-close@9ca3 -- REVIEWED 2026-12-04 v167 TT-1: the caller ApplyDfmRead owns the query: closes it per change and on an exception, frees it in finally
+  pQuery.Open(SQL_HOME_ROW, [pItem.TableName]);
   if (pChange.Op = fcoInsert) <> pQuery.Eof then
     raise ERepoError.CreateFmt('change %d: the row of %s %s', [pChange.Id, pChange.Target,
       if pQuery.Eof then 'does not exist' else 'already exists']);
@@ -3938,7 +3938,7 @@ end;
 
 procedure ApplyGrid(pQuery: TFDQuery; const pChange: TFrChange; const pItem: TDfmrChangeItem);
 begin
-  pQuery.Open(SQL_GRID_ROW, [pItem.FormName, pItem.ViewName, pItem.ColumnName]);  // dl:ok dataset-open-without-close@5642 -- REVIEWED 2026-11-23 EVCOLS: the caller ApplyDfmRead owns the query: closes it per change and on an exception, frees it in finally
+  pQuery.Open(SQL_GRID_ROW, [pItem.FormName, pItem.ViewName, pItem.ColumnName]);
   if (pChange.Op = fcoInsert) <> pQuery.Eof then
     raise ERepoError.CreateFmt('change %d: the row of %s %s', [pChange.Id, pChange.Target,
       if pQuery.Eof then 'does not exist' else 'already exists']);
@@ -3968,7 +3968,7 @@ var
   VRel, VPos, VChild, VParent: TField;
 begin
   VName := pItem.Columns[0].Value;
-  pQuery.Open(SQL_RELATION_ROW, [VName]);  // dl:ok dataset-open-without-close@85d7 -- REVIEWED 2026-11-26 XTABLE X3: the caller ApplyDfmRead owns the query: closes it per change and on an exception, frees it in finally
+  pQuery.Open(SQL_RELATION_ROW, [VName]);
   if not pQuery.Eof then
     raise ERepoError.CreateFmt('change %d: the row of %s already exists', [pChange.Id, pChange.Target]);
   pQuery.Append;
@@ -4013,7 +4013,7 @@ var
 begin
   VTable := ItemValue(pItem, COL_TABLE);
   VField := ItemValue(pItem, COL_FIELD);
-  pQuery.Open(SQL_FIELD_ROW, [VTable, VField]);  // dl:ok dataset-open-without-close@16d4 -- REVIEWED 2026-11-26 XTABLE X3: the caller ApplyDfmRead owns the query: closes it per change and on an exception, frees it in finally
+  pQuery.Open(SQL_FIELD_ROW, [VTable, VField]);
   if pQuery.Eof then
     raise ERepoError.CreateFmt('change %d: %s needs the row DL_FIELDS_INFO %s|%s (select its insert too)',
       [pChange.Id, pChange.Target, VTable, VField]);

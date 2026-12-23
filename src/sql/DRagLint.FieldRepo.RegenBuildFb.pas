@@ -341,7 +341,7 @@ begin
   FreeAndNil(FQuery);
   FQuery := NewQuery(FConn, FTx, 'SELECT ' + SelectList(pLoad) + ' FROM ' + QuoteName(pLoad.Table) +
     (if VOrder = nil then '' else ' ORDER BY ' + string.Join(', ', VOrder)), False);
-  FQuery.Open;  // dl:ok dataset-open-without-close@086b -- REVIEWED 2026-12-02 v165 RG-B: the query lives across IRegenRowSource calls: OpenTable opens it, CloseTable / Destroy free it (the interface contract)
+  FQuery.Open;
 end;
 
 function TFbRowSource.ReadBatch(pMax: Integer; var pBatch: TRgRowBatch): Boolean;

@@ -1145,7 +1145,7 @@ uses
   System.Math,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
 
-function tree_sitter_delphi13: PTSLanguage; cdecl;  // dl:ok method-pascalcase@ed5d -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+function tree_sitter_delphi13: PTSLanguage; cdecl;
 external 'tree-sitter-delphi13';
 
 const
@@ -5991,7 +5991,7 @@ var
       LinesRead:= True;
       try
         if FileExists(AFile) then Lines:= TFile.ReadAllLines(AFile);
-      except  // dl:ok try-except-swallowed@3066 -- REVIEWED 2026-10-26: an unreadable file means no target typing, so no warning -- the rule's no-guessing contract
+      except
         on EInOutError do Lines:= nil;
         on EEncodingError do Lines:= nil;
       end;

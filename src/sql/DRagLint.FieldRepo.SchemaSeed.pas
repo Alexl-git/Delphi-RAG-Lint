@@ -1869,7 +1869,7 @@ function OpenSchemaSources(pFb: TFDConnection): TSchemaSources;
     try
       Result.Connection := pFb;
       Result.FetchOptions.Unidirectional := False;
-      Result.Open(pSql);  // dl:ok dataset-open-without-close@9c7f -- the open dataset IS the result; FreeSchemaSources releases it
+      Result.Open(pSql);
       Result.FetchAll;
     except
       Result.Free;

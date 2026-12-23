@@ -1702,7 +1702,7 @@ begin
     begin
       try
         Scope.Framework:= Primary.GuiFrameworkInUse;
-      except  // dl:ok try-except-swallowed@9660 -- v171 TYPEATGUESS: moved, not new: the framework is only a preference, an unreadable index must not break hover; empty = no preference
+      except
         on E: Exception do Scope.Framework:= '';   { never let a preference query break hover }
       end;
       MemberRef:= Primary.FindReferenceAt(FileId, ALine, ACol);

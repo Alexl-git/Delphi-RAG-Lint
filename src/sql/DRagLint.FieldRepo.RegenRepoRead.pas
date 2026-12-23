@@ -114,7 +114,7 @@ begin
   try
     Result.Connection := pRepo;
     Result.SQL.Text := pSql;
-    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-12-02 RG-A: the open query IS the result; every caller frees it in its own try-finally (Free closes the cursor)
+    Result.Open;
   except
     Result.Free;
     raise;
