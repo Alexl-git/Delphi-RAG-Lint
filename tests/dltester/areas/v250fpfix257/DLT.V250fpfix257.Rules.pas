@@ -50,6 +50,10 @@ const
   IdUiHandle   = 'ui2 POSITIVE CONTROL: H:= FForm.Handle in thread code still fires (1)';
   IdRttiSelf   = 'rtti1 published record property on a class with its own Writer and Reader: 0 findings';
   IdRttiHalf   = 'rtti2 POSITIVE CONTROL: the same property on a class with only a Writer still fires (1)';
+  IdCastPair   = 'cast1 Y:= X; if X is T then T(Y): 0 findings';
+  IdCastOther  = 'cast2 POSITIVE CONTROL: Y reassigned from another object, T(Y) still fires (1)';
+  IdOwnedComp  = 'own1 TComponentList.Add(Chart) then Chart.Free: 0 findings (the list extracts a freed component)';
+  IdOwnedObj   = 'own2 POSITIVE CONTROL: the same shape on a TObjectList still fires (1)';
   IdCaseMirror = 'case1 P.Row against the C mirror field row: no finding, a mixed-case record field and a class field still fire (2)';
 
 /// <summary>Findings of one rule in one fixture unit.</summary>
@@ -112,6 +116,10 @@ begin
     Check(IdUiHandle, 'uFxUiHandle.pas', 'ui-access-in-thread-typed', 1, ['--library-db', LibUi]);
     Check(IdRttiSelf, 'uFxRttiSelf.pas', 'rtti-unavailable', 0, []);
     Check(IdRttiHalf, 'uFxRttiPlain.pas', 'rtti-unavailable', 1, []);
+    Check(IdCastPair, 'uFxCastPaired.pas', 'unsafe-typecast-without-is', 0, ['--enable', 'unsafe-typecast-without-is']);
+    Check(IdCastOther, 'uFxCastPairedPlain.pas', 'unsafe-typecast-without-is', 1, ['--enable', 'unsafe-typecast-without-is']);
+    Check(IdOwnedComp, 'uFxOwnedComp.pas', 'free-of-owned-item', 0, []);
+    Check(IdOwnedObj, 'uFxOwnedObj.pas', 'free-of-owned-item', 1, []);
     Check(IdCaseMirror, 'uFxMirrorUse.pas', 'identifier-case-mismatch', 2, []);
   finally
     Fx.Free;
@@ -130,6 +138,6 @@ end;
 
 initialization
   TC4Registry.Add('V250Fpfix257Check', [IdFcnfApp, IdFcnfPlain, IdFopFree, IdFopPlain, IdHidImpl, IdHidPlain, IdNarrowTag,
-    IdQuitMarked, IdQuitPlain, IdUiPost, IdUiHandle, IdRttiSelf, IdRttiHalf, IdCaseMirror]);
+    IdQuitMarked, IdQuitPlain, IdUiPost, IdUiHandle, IdRttiSelf, IdRttiHalf, IdCaseMirror, IdCastPair, IdCastOther, IdOwnedComp, IdOwnedObj]);
   TDUnitX.RegisterTestFixture(TDLV250Fpfix257Test);
 end.

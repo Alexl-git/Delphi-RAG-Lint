@@ -650,6 +650,12 @@ type
       procedure CollectGuards(const ANode: TTSNode);
       function IsOwnCracker(const AOuter: TTypeFacts): Boolean;
       procedure CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
+    /// <summary>The paired-variable guard of unsafe-typecast-without-is (2.5 FPFIX25-7B): `Y:= X; if X is T then T(Y)`.</summary>
+    /// <param name="ANode">The cast; its enclosing routine is searched.</param>
+    /// <param name="AY">The cast operand, a plain identifier.</param>
+    /// <param name="AClass">The cast's target class.</param>
+    /// <returns>True when every assignment to AY in the routine is `AY:= X` from the SAME plain identifier X, the first one ends before the cast, X is not assigned at or after it, and an `X is AClass` guard exists in the file; anything else is False (fail-closed).</returns>
+    function IsPairedGuarded(const ANode: TTSNode; const AY, AClass: string): Boolean;
       procedure CheckCast(const ANode: TTSNode);
       procedure CheckWith(const ANode: TTSNode);
       function OwnRefCountClasses: TArray<string>;
@@ -1434,7 +1440,57 @@ begin
       Exit(FStore.GetSymbolById(AOuter.SymbolId).FileId = FFileId);
 end;
 
-procedure TRefTypeScan.CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);  // dl:ok too-many-exit-points@199e -- REVIEWED 2026-11-05: guard clauses, each declining a shape the rule cannot prove
+function TRefTypeScan.IsPairedGuarded(const ANode: TTSNode; const AY, AClass: string): Boolean;
+var
+  Proc  : TTSNode;
+  SrcX  : string;
+  FirstY: Cardinal;
+  Ok    : Boolean;
+  Seen  : Boolean;
+
+  procedure Walk(const N: TTSNode; APass: Integer);
+  begin
+    if N.IsNull or not Ok then Exit;
+    if N.NodeType = NODE_ASSIGN then
+    begin
+      var Lhs: string:= Text(N.ChildByField(FIELD_LHS)).Trim;
+      var Rhs: TTSNode:= N.ChildByField('rhs');
+      if APass = 1 then
+      begin
+        if SameText(Lhs, AY) then
+        begin
+          var RhsText: string:= if Rhs.IsNull then '' else Text(Rhs).Trim;
+          if (Rhs.IsNull) or (Rhs.NodeType <> 'identifier') or SameText(RhsText, AY) or (N.EndByte > ANode.StartByte) then Ok:= False
+          else if not Seen then
+          begin
+            Seen  := True;
+            SrcX  := RhsText;
+            FirstY:= N.StartByte;
+          end
+          else if not SameText(SrcX, RhsText) then Ok:= False;
+        end;
+      end
+      else if SameText(Lhs, SrcX) and (N.StartByte >= FirstY) then Ok:= False;
+    end;
+    for var K: Integer:= 0 to Integer(N.NamedChildCount) - 1 do Walk(N.NamedChild(K), APass);
+  end;
+
+begin
+  Result:= False;
+  Proc:= ANode.Parent;
+  while (not Proc.IsNull) and (Proc.NodeType <> NODE_DEFPROC) do Proc:= Proc.Parent;
+  if Proc.IsNull then Exit;
+  Ok    := True;
+  Seen  := False;
+  SrcX  := '';
+  FirstY:= 0;
+  Walk(Proc, 1);
+  if (not Ok) or (not Seen) then Exit;
+  Walk(Proc, 2);
+  Result:= Ok and FGuards.ContainsKey(SrcX.ToLower + '|' + AClass.ToLower);
+end;
+
+procedure TRefTypeScan.CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);  // dl:ok too-many-exit-points@5ed1 -- REVIEWED 2026-12-23 FPFIX25-7B (first 2026-11-05): guard clauses, each declining a shape the rule cannot prove; the paired-variable guard is one more
 var
   Inner  : TTypeFacts;
   InnerOp: TTSNode;
@@ -1456,6 +1512,7 @@ begin
   var OperandText: string:= Text(AOperand).Trim;
   if FGuards.ContainsKey(OperandText.ToLower + '|' + AOuter.Name.ToLower)
     or FGuards.ContainsKey(OperandText.ToLower + '|' + ANY_CLASS) then Exit;
+  if IsPairedGuarded(ANode, OperandText, AOuter.Name) then Exit; { 2.5 FPFIX25-7B: Y:= X; if X is T then T(Y) }
   Emit(UNSAFE_TYPECAST_RULE, ANode,
     Format('Unchecked hard cast %s(%s): its static type is %s, with no ''is %s'' guard; a wrong run-time type crashes or corrupts. Guard with ''is'' or use the ''as'' operator.',
       [AOuter.Name, OperandText, Source.Facts.Name, AOuter.Name]));
