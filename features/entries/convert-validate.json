@@ -68,9 +68,9 @@
     "by": "CONVERTER"
   },
   "verified": {
-    "date": "2026-10-28",
+    "date": "2026-12-22",
     "by": "CONVERTER",
-    "build": "1.36.0-alpha",
-    "surfaceHash": "bed45b800507d758bab7903f52df6df17da92cf2c99b3079d52800d269a9050b"
+    "build": "2.3.0",
+    "surfaceHash": "d155c2942229097c91850345da7fb0dd9bbc0da6ec24959aa5cc53ad1628bad6"
   }
 }

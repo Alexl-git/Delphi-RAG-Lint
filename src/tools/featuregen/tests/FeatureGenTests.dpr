@@ -2368,8 +2368,11 @@ end;
 const
   PUBLIC_NAME_MARK = ' -- an internal project, lane id or lane path does not belong in public text';
 
+  HELP_REQUIRED_MARK = ': help is required (what / when / example';
+
 var
   GPublicNameFindings: Integer;
+  GHelpRequiredFindings: Integer;
 
 function WithoutDelphiOnly(const pItems: TArray<string>; out pMcp, pNested, pNewD, pProse, pDocs: Integer): TArray<string>;
 var
@@ -2388,6 +2391,8 @@ begin
       Inc(pDocs)
     else if Pos(PUBLIC_NAME_MARK, lS) > 0 then
       Inc(GPublicNameFindings)  // Delphi-only check; the frozen golden entries predate it
+    else if lS.StartsWith('A: ') and (Pos(HELP_REQUIRED_MARK, lS) > 0) then
+      Inc(GHelpRequiredFindings)  // the frozen golden entries are PowerShell-era snapshots without help{}; the live registry is held to the rule by Help.RequiredWhenMissing and the registry guard
     else if lS.StartsWith('A: ') and (Pos(NESTED_SCHEMA_MARK, lS) > 0) then
       Inc(pNested)
     else if IsNewDOutput(lS) then
@@ -2534,6 +2539,7 @@ begin
     // nested schema violation (a flags item without "name"): Delphi-only, 1 finding
     + '  "surfaces": [ { "type": "cli", "verb": "zz-gone", "flags": [ { "arg": "x" } ] },{ "type": "mcp", "tool": "zz_gone" }, { "type": "ide-menu", "path": "drag-lint > Zz Gone Away" } ],'#13#10
     + '  "audience": "both",'#13#10'  "related": ["ask", "zz-nope"],'#13#10
+
     + '  "lastVerified": { "date": "2026-01-01", "by": "probe", "build": "9.9.9" }'#13#10'}'#13#10, TEncoding.ASCII);
   // B: a --help verb loses its entry (and A: the seed backlog names a missing entry)
   TFile.Delete(TPath.Combine(lDst, 'features\entries\outline.json'));
@@ -3339,18 +3345,9 @@ begin
       lObj.RemovePair('help').Free;
       lObj.RemovePair('shots').Free;
       Check('Help.RequiredWhenMissing', Problems(lObj).Contains('help is required'), Problems(lObj));
-      lCtx.HelpBacklog := lCtx.HelpBacklog + ['outline'];
-      Check('Help.BacklogExempts', Problems(lObj) = '', Problems(lObj));
     finally
       lObj.Free;
     end;
-    lObj := Probe;
-    try
-      Check('Help.BacklogRatchet', Problems(lObj).Contains('remove ''outline'' from'), Problems(lObj));
-    finally
-      lObj.Free;
-    end;
-    lCtx.HelpBacklog := nil;
     lObj := Probe;
     try
       SetHelp(lObj, 'what', 'drag-lint outline lists symbols.');
@@ -4603,7 +4600,8 @@ begin
       lSeeded := SeededRepo(lGold);
       // the seeded copy carries the same MCP server source, so the live tool list is the same
       TestCheckParity(lRepo, lSeeded, 'WellFormed', clWellFormed, 'SeededWellFormed', 5, 0, 1, 0, GOLDEN_PROSE_A, 0);  // dl:ok magic-literal@d0f0 -- REVIEWED 2026-10-26 (re-stamped: GOLDEN_PROSE_A argument added): test expectation: the literal is the asserted value
-      TestCheckParity(lRepo, lSeeded, 'Full', clFull, 'SeededFull', 8, ExpectedMcpExclusions(lSeeded, GoldenLive(lRepo).McpTools), 1, -1, GOLDEN_PROSE_FULL, -1);  // dl:ok magic-literal@468e -- REVIEWED 2026-10-26 (re-stamped: GOLDEN_PROSE_FULL argument added): test expectation: the literal is the asserted value
+      Check('Check.HelpRequiredStillFiresOnFrozenEntries', GHelpRequiredFindings > 0, 'no frozen entry was refused for missing help');
+  TestCheckParity(lRepo, lSeeded, 'Full', clFull, 'SeededFull', 8, ExpectedMcpExclusions(lSeeded, GoldenLive(lRepo).McpTools), 1, -1, GOLDEN_PROSE_FULL, -1);  // dl:ok magic-literal@468e -- REVIEWED 2026-10-26 (re-stamped: GOLDEN_PROSE_FULL argument added): test expectation: the literal is the asserted value
       TestCheckDCoversAllOutputs(lRepo);
       TestWikiCwdIndependent(lRepo);
       TestQuickStartRuleCount(lRepo);

@@ -52,9 +52,9 @@
   ],
   "notes": "internal: internal stage of the conversion pipeline (DFM re-emit), driven by convert-apply and by two runners under tests\\.",
   "verified": {
-    "date": "2026-10-28",
+    "date": "2026-12-22",
     "by": "CONVERTER",
-    "build": "1.36.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "da1fc5e5287650a452eb20c25fff64509455cf311fd24c9e1f1ffdbd08ea7722"
   }
 }

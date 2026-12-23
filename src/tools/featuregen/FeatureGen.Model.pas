@@ -72,8 +72,7 @@ type
   end;
 
   /// <summary>The verbose help of an entry (help{}, FEATHELP24).</summary>
-  /// <remarks>What / When / Example are required on every shipped, experimental or internal hand entry (a help-backlog.json
-  /// listing exempts it until HELPEXPAND24); Flags when a cli surface lists flags. Any text may hold {{shot:n}} markers.</remarks>
+  /// <remarks>What / When / Example are required on every shipped, experimental or internal hand entry; Flags when a cli surface lists flags. Any text may hold {{shot:n}} markers.</remarks>
   THelp = record
     /// <summary>What the feature does, naming its command (cli verb, menu path, MCP tool ...).</summary>
     What: string;
@@ -181,8 +180,6 @@ const
   FLAG_ALIASES_PATH = 'features\flag-aliases.json';
   /// <summary>Repo-relative folder of the screenshots (git-ignored; FEATHELP24).</summary>
   SHOTS_DIR = 'features\shots';
-  /// <summary>Repo-relative path of the help backlog: entry ids exempt from the help requirement until HELPEXPAND24.</summary>
-  HELP_BACKLOG_PATH = 'features\help-backlog.json';
 
 /// <summary>The file name a screenshot of an entry must have, without extension: FEATURE_&lt;id&gt;_SHOT&lt;n&gt;.</summary>
 /// <param name="pId">Entry id, as registered.</param>

@@ -23,9 +23,9 @@
   "audience": "both",
   "notes": "2.1 F24; guards docs-sync + feature-registry",
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "c39971255f032b170ee15c92830a0c878310e6969b2234144a359bef81eb4053"
   }
 }

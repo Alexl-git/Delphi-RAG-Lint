@@ -64,9 +64,9 @@
     "build": "1.33.0-alpha"
   },
   "verified": {
-    "date": "2026-11-05",
+    "date": "2026-12-22",
     "by": "LSP",
-    "build": "1.43.0-alpha",
-    "surfaceHash": "382a804739cefb86c690c97b9791c70d40f522947fa32409a1c16ddb8fb67f58"
+    "build": "2.3.0",
+    "surfaceHash": "a192a1b0fbd176199fdb0ca723f1280ae848b9ef640a29b48ade074cdb4f274b"
   }
 }

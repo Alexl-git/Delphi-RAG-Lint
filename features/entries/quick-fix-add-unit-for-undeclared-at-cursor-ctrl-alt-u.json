@@ -33,9 +33,9 @@
   ],
   "notes": "seed: since unknown",
   "verified": {
-    "date": "2026-10-26",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.35.1-alpha",
+    "build": "2.3.0",
     "surfaceHash": "d7a0b613f44087b5121cf9ff996cf7190407e8670f7b2e02052981aad8d3fa2d"
   }
 }

@@ -72,9 +72,9 @@
   ],
   "notes": "seed: needs own page",
   "verified": {
-    "date": "2026-11-24",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.54.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "f9ceb71c5380ad62dcb2168d93fc060e3eb055095a49f13d069becc17d79a344"
   }
 }

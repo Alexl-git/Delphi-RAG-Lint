@@ -89,9 +89,9 @@
   ],
   "notes": "issued by the plugin from TDragLintStructureForm.CreateEnumHelperClick (DragLint.Plugin.StructureForm.pas) and InvokeCreateEnumHelper (DragLint.Plugin.Editor.pas)",
   "verified": {
-    "date": "2026-12-20",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "888105ed6fe2ef74e796350a1b23e18b411dd413411dcb5052a637a2e85e0ff8"
+    "build": "2.3.0",
+    "surfaceHash": "099ec5755b2ed37d652c8c0cfd6ed819c1f054a2d4cdcc477f62af56bb21f093"
   }
 }

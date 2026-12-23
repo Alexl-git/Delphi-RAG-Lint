@@ -29,9 +29,9 @@
   ],
   "notes": "seed: group guessed",
   "verified": {
-    "date": "2026-10-26",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.35.1-alpha",
+    "build": "2.3.0",
     "surfaceHash": "0b00ecdb1d821ab35463d3bab7d64bb3749f7cac8abb0285ab0f7ba244578614"
   }
 }

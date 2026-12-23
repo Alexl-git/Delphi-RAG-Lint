@@ -28,9 +28,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-29",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "1.59.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "2c75ee51617a729f96f29cd89590e628b2e02d06c819c59f0d5b7bcf9305b426"
   }
 }

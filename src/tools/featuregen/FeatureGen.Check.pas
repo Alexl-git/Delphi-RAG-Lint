@@ -89,8 +89,6 @@ type
     KnownIds: TList<string>;  // dl:ok public-field@2f01 -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
     /// <summary>Every id listed in seed-backlog.json, all teams.</summary>
     SeedBacklog: TArray<string>;  // dl:ok public-field@5995 -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
-    /// <summary>Entry ids listed in features\help-backlog.json "ids": exempt from the help requirement until HELPEXPAND24 writes their help; empty when the file is absent.</summary>
-    HelpBacklog: TArray<string>;  // dl:ok public-field@f955 -- REVIEWED 2026-12-22 FEATHELP24: same plain data-holder class as the fields above
     /// <summary>exemptions.json verbs keys.</summary>
     ExemptVerbs: TArray<string>;  // dl:ok public-field@20a6 -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
     /// <summary>exemptions.json captions keys.</summary>
@@ -844,17 +842,6 @@ begin
       lRoot.Free;
     end;
   end;
-  lF := TPath.Combine(pRepo, HELP_BACKLOG_PATH);
-  if TFile.Exists(lF) then
-  begin
-    lRoot := ReadJsonObject(lF);
-    try
-      for lV in JItems(lRoot, 'ids') do
-        HelpBacklog := HelpBacklog + [ItemText(lV)];
-    finally
-      lRoot.Free;
-    end;
-  end;
   lF := TPath.Combine(lFeatures, 'exemptions.json');
   if TFile.Exists(lF) then
   begin
@@ -984,14 +971,12 @@ begin
   lHelp := JVal(pEntry, 'help');
   if not Assigned(lHelp) then
   begin
-    if not InOrd(pId, pCtx.HelpBacklog) and InCI(pStatus, ['shipped', 'experimental', 'internal']) then
+    if InCI(pStatus, ['shipped', 'experimental', 'internal']) then
       Result := Result + [pTag + ': help is required (what / when / example, plus flags when a cli surface lists flags) and must name the command; see docs\wiki\featuregen.md "Verbose help and screenshots"'];
     if Length(JItems(pEntry, 'shots')) > 0 then
       Result := Result + [pTag + ': shots[] without help: nothing places them ({{shot:n}} lives in help)'];
     Exit;
   end;
-  if InOrd(pId, pCtx.HelpBacklog) then
-    Result := Result + [pTag + ': help is written; remove ''' + pId + ''' from ' + HELP_BACKLOG_PATH];
   if lHelp is not TJSONObject then
     Exit; // the schema reports the type
   for lF in ['what', 'when', 'example'] do
@@ -3102,7 +3087,7 @@ begin
     end;
     lFiles := SortedFiles(TPath.Combine(FRepo, 'features\templates'), '*')
       + [TPath.Combine(FRepo, 'features\related-projects.json'), TPath.Combine(FRepo, 'features\exemptions.json'), TPath.Combine(FRepo, 'features\seed-backlog.json'),
-         TPath.Combine(FRepo, FLAG_ALIASES_PATH), TPath.Combine(FRepo, HELP_BACKLOG_PATH)]
+         TPath.Combine(FRepo, FLAG_ALIASES_PATH)]
       + SortedFiles(TPath.Combine(FRepo, 'features\families'), '*.json');
     for lF in lFiles do
       if TFile.Exists(lF) then

@@ -2411,9 +2411,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "8352000280eee8ab33b1a6eab17e98487dbc7807e443c810f9408e1cf6908a8e"
+    "build": "2.3.0",
+    "surfaceHash": "7e98e4bf7a098e8f2a511d1b5ec4dd8cd0caa80122820c33c1ad7cc2e345cce0"
   }
 }

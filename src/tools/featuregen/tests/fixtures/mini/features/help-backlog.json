@@ -1,9 +1,0 @@
-{
-  "purpose": "test fixture: every entry predates the FEATHELP24 help requirement",
-  "ids": [
-    "add-missing-units-to-uses-whole-unit",
-    "allow-this-message",
-    "outline",
-    "v2-sample"
-  ]
-}

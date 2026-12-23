@@ -56,9 +56,9 @@
     "build": "1.35.0-alpha"
   },
   "verified": {
-    "date": "2026-10-28",
+    "date": "2026-12-22",
     "by": "CONVERTER",
-    "build": "1.36.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "e307c21a37217ea3f4dc7b8b4dc62d13e21d90e4075f967e1b734f58770de358"
   }
 }

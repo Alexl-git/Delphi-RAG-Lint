@@ -50,9 +50,9 @@
     "by": "CONVERTER"
   },
   "verified": {
-    "date": "2026-11-03",
+    "date": "2026-12-22",
     "by": "CONVERTER",
-    "build": "1.40.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "e2461a908fd5b8bea2d413208afe6e93a9cc52998f70dbde903da031b7055444"
   }
 }

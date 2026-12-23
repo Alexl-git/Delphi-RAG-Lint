@@ -78,9 +78,9 @@
   ],
   "notes": "internal: 1.53.0 slice of LSP1-VERIFY; read-only; needs a .delphilsp.json (RAD Studio writes it when the project is opened).",
   "verified": {
-    "date": "2026-11-23",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "1.53.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "a1102cd17b96b78462236b8c99254e3274ce09eb080a37fc30a51c93e8125457"
   }
 }

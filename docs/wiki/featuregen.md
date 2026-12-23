@@ -115,14 +115,13 @@ Owner ruling 2026-12-22 (FEATHELP24). Every shipped, experimental or internal ha
 | `help.more` | no | further paragraphs, in order |
 
 The texts are markdown (backticks, fenced blocks; no raw HTML, 7-bit ASCII). The checks (`check` A, and `add`
-before it writes) refuse: a missing `help` (unless the id is listed in `features\help-backlog.json`), a field
+before it writes) refuse: a missing `help`, a field
 under its minimum, `what` / `when` / `example` repeating the title, summary or intro, `when` repeating `what`,
 missing `flags` where they are due, and a `help` that names none of the entry's commands.
 
-**Backlog.** `features\help-backlog.json` lists the 449 entries that predate the rule. A listed id is exempt;
-a listed id whose `help` is written is a failure ("remove it from the backlog"), so the list only shrinks.
-Never add an id: a new entry is born with help. HELPEXPAND24 writes the help of every listed entry from the
-code, empties the list and deletes the file (and the `HELP_BACKLOG_PATH` exemption with it).
+**No backlog.** Every shipped, experimental or internal hand entry carries help; the exemption list that
+let the 449 older entries through (`features\help-backlog.json`) was deleted when HELPEXPAND24 wrote their help.
+A new entry without help fails `check` A.
 
 **Screenshots.** A file per shot, `features\shots\FEATURE_<id>_SHOT<n>.png` (or `.svg`, `.jpg`; that order
 wins), `<id>` exactly as registered, `n` from 1, any count. The folder is git-ignored: shots have no history,
