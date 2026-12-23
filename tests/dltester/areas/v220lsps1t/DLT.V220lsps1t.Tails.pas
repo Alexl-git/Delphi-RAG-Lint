@@ -38,6 +38,12 @@ type
     [Test] procedure T4_AvAtShutdownAfterAllAnsweredIsComplete;
     /// <summary>The server access-violates after its 2nd answer (mid-run, twice): still INCOMPLETE, exit 3, no shutdown warning.</summary>
     [Test] procedure T5_AvMidRunStaysIncomplete;
+    /// <summary>LSPINCOMPLETE24: the first hover of the session is answered -32800 "Request removed" (DelphiLSP 13.2 drops it
+    /// while it loads the project): the site is asked once more and answered, so the run is COMPLETE, exit 0, error 0, retried 1.</summary>
+    [Test] [Category('v220lsps1t,v240lspincomplete24')] procedure T6_CancelledFirstHoverIsRetried;
+    /// <summary>LSPINCOMPLETE24: every hover answers an error ("Server not responding"), the retry too: INCOMPLETE, exit 3,
+    /// error 3, retried 3, and stderr names each lost site (file(line,col)) with DelphiLSP's reason.</summary>
+    [Test] [Category('v220lsps1t,v240lspincomplete24')] procedure T7_PersistentErrorNamesTheSites;
   end;
 
 implementation
@@ -57,6 +63,7 @@ const
   STUB_LOG = 'stub-log.txt';
   EXIT_INCOMPLETE = 3;
   SITE_COUNT = 3;   { the doubtful sites of SRC_UNIT }
+  SITE_LINES: array[0..SITE_COUNT - 1] of Integer = (9, 10, 11);   { their lines (TPath.GetFullPath) }
   DIE_AFTER = '2';   { initialize + one hover }
   HOVER_LINKED = '{"contents":{"kind":"markdown","value":"[System.IOUtils.pas:812](file:///System.IOUtils.pas#812)\r\n\r\n```\r\n' +
     'class function TPath.GetFullPath(const Path: string): string\r\n```\r\n\r\n"}}';
@@ -94,6 +101,7 @@ begin
   SetEnvironmentVariable('DRAGLINT_STUB_DIE_AFTER', nil);
   SetEnvironmentVariable('DRAGLINT_STUB_DIE_CODE', nil);
   SetEnvironmentVariable('DRAGLINT_STUB_AV_ON', nil);
+  SetEnvironmentVariable('DRAGLINT_STUB_FAIL_FIRST', nil);
   FreeAndNil(FFx);
 end;
 
@@ -185,6 +193,35 @@ begin
   Assert.AreEqual('INCOMPLETE', R.J.GetValue<string>('state'), R.Out);
   Assert.IsTrue(Num(R, 'answered') < SITE_COUNT, R.Out);
   Assert.IsFalse(R.Out.Contains('crashed at shutdown'), 'no shutdown warning for a mid-run loss; ' + R.Out);
+end;
+
+{ LSPINCOMPLETE24: the real CLIENT shape -- the session's first hover comes back -32800 "Request removed". }
+procedure TDLV220Lsps1tTailsTest.T6_CancelledFirstHoverIsRetried;
+begin
+  SetEnvironmentVariable('DRAGLINT_STUB_FAIL_FIRST', 'textDocument/hover');
+  var R: TC4Res:= Collect;
+  Assert.AreEqual(0, R.Code, 'a cancelled hover that answers on the retry is COMPLETE; ' + R.Out);
+  Assert.AreEqual('COMPLETE', R.J.GetValue<string>('state'), R.Out);
+  Assert.AreEqual(SITE_COUNT, Num(R, 'answered'), R.Out);
+  Assert.AreEqual(0, Num(R, 'error'), R.Out);
+  Assert.AreEqual(1, Num(R, 'retried'), 'exactly the cancelled site is asked again; ' + R.Out);
+  Assert.AreEqual(1, StubStarts, 'no restart for an error reply');
+end;
+
+procedure TDLV220Lsps1tTailsTest.T7_PersistentErrorNamesTheSites;
+begin
+  Script('!error -32603 Server not responding');
+  var R: TC4Res:= Collect;
+  Assert.AreEqual(EXIT_INCOMPLETE, R.Code, 'a site DelphiLSP never answers is INCOMPLETE; ' + R.Out);
+  Assert.AreEqual('INCOMPLETE', R.J.GetValue<string>('state'), R.Out);
+  Assert.AreEqual(SITE_COUNT, Num(R, 'error'), R.Out);
+  Assert.AreEqual(SITE_COUNT, Num(R, 'retried'), 'each failed site is asked once more, not more; ' + R.Out);
+  Assert.AreEqual(0, Num(R, 'answered'), R.Out);
+  for var Ln: Integer in SITE_LINES do
+  begin
+    Assert.IsTrue(R.Out.Contains(Format('FxUnit.pas(%d,', [Ln])), Format('stderr names the site on line %d; %s', [Ln, R.Out]));
+  end;
+  Assert.IsTrue(R.Out.Contains('Server not responding'), 'and DelphiLSP''s reason; ' + R.Out);
 end;
 
 initialization

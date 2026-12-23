@@ -10,7 +10,10 @@ unit DRagLint.CLI.TypeFacts;
   Exit: 0 complete; 2 NOT CHECKED (no DelphiLSP, no .delphilsp.json, handshake failed, bad arguments); 3 INCOMPLETE
   (budget, --max-sites, timeouts, DelphiLSP gone after one restart). Never "clean" for a run that did not finish.
   A DelphiLSP crash while it shuts down (13.2 access-violates at offset 1419C5), after every site was answered, is
-  COMPLETE (exit 0) with one stderr warning line; a crash before that stays INCOMPLETE (LSPAVEXIT24). }
+  COMPLETE (exit 0) with one stderr warning line; a crash before that stays INCOMPLETE (LSPAVEXIT24).
+  A hover that fails (an error reply such as -32800 "Request removed" -- 13.2 drops the session's first hover while it loads
+  the project -- or "Server not responding", or a timeout) is asked once more after the rest of its file; a site that still
+  fails counts as error and stderr names it with DelphiLSP's reason (LSPINCOMPLETE24). }
 
 interface
 
@@ -44,6 +47,7 @@ uses
   , System.RegularExpressions
   , System.Diagnostics
   , System.DateUtils
+  , System.Math
   , DRagLint.Charts.Index
   , DRagLint.LSP.Proxy // dl:unit DRagLint.LSP.Proxy accepted -- ResolveDelphiLspPath and LSP_BITS_32 / LSP_BITS_64, as verify-index
   , DRagLint.LSP.VerifyClient
@@ -129,6 +133,9 @@ type
     Definitions: Integer;
     /// <summary>DelphiLSP restarts.</summary>
     Restarts: Integer;
+    /// <summary>Sites asked a second time because the first hover failed (an error reply such as -32800 "Request
+    /// removed" or "Server not responding", or a timeout); a site is retried at most once (LSPINCOMPLETE24).</summary>
+    Retried : Integer;
   end;
 
 const
@@ -141,6 +148,7 @@ const
   DEFAULT_FIRST_MS = 30000;
   DEFAULT_HANDSHAKE_MS = 60000;
   MAX_TIMEOUTS_IN_ROW = 3;
+  MAX_FAILED_LINES = 20;   { stderr names at most this many unanswered sites }
   MS_PER_S = 1000;
   SITE_NAMES: array[TTypeFactsSites] of string = ('doubtful', 'all', 'rules');
   STATE_COMPLETE = 'COMPLETE';
@@ -238,6 +246,7 @@ type
     FInRow    : Integer;
     FLost     : Boolean;
     FBudgetHit: Boolean;
+    FFailed   : TArray<string>;
     function HashOf(const pPath: string): string;
     function IsValid(const pFact: TTypeFact): Boolean;
     function StartClient: string;
@@ -246,12 +255,16 @@ type
     procedure Opened(const pUri, pText: string);
     procedure Closed(const pUri: string);
     procedure Take(var pFact: TTypeFact; pRes: TJSONValue; const pErr: string; pOk: Boolean);
+    procedure AskSites(const pUri, pText: string; const pSites: TArray<TSite>; const pIdx: TArray<Integer>;
+      var pFacts: TArray<TTypeFact>);
     procedure AskFile(const pSites: TArray<TSite>; const pText: string);
     procedure NoteTimeout(const pErr: string);
     function Recover: Boolean;
   public
     Counts: TTypeFactsCounts;
     StartError: string;
+    /// <summary>One line per site still failed after its retry: "file(line,col) name: reason" (LSPINCOMPLETE24).</summary>
+    property Failed: TArray<string> read FFailed;
     constructor Create(const pOpts: TTypeFactsOptions; const pExe, pSett: string);
     destructor Destroy; override;
     procedure Collect(const pSites: TArray<TSite>);
@@ -406,9 +419,9 @@ procedure TTypeFactsRun.Take(var pFact: TTypeFact; pRes: TJSONValue; const pErr:
 begin
   if not pOk then
   begin
+    { counted as an error once the site's last ask is in (AskFile), so a retry that answers is not an error }
     pFact.Outcome:= tfoError;
-    pFact.Detail:= pErr;
-    Inc(Counts.Error);
+    pFact.Detail:= if pErr <> '' then pErr else 'no answer';
     Exit;
   end;
   FInRow:= 0;
@@ -416,21 +429,94 @@ begin
   if ParseHoverReply(pRes, pFact) then Inc(Counts.Answered) else Inc(Counts.Null);
 end;
 
-procedure TTypeFactsRun.AskFile(const pSites: TArray<TSite>; const pText: string);
+{ Asks the sites pIdx of the open document pUri, FOpts.InFlight at a time; a failed ask leaves its fact tfoError with the
+  reason in Detail, a site never sent keeps Detail 'unasked'. A lost server is restarted once (Recover) and the document
+  reopened. }
+procedure TTypeFactsRun.AskSites(const pUri, pText: string; const pSites: TArray<TSite>; const pIdx: TArray<Integer>;
+  var pFacts: TArray<TTypeFact>);
 var
-  Facts  : TArray<TTypeFact>;
   Pending: TDictionary<Integer, Integer>;
   Next   : Integer;
   Id     : Integer;
   Res    : TJSONValue;
   Err    : string;
-  Uri    : string;
   Ok     : Boolean;
+begin
+  Pending:= TDictionary<Integer, Integer>.Create;
+  try
+    Next:= 0;
+    while (Next <= High(pIdx)) or (Pending.Count > 0) do
+    begin
+      while (Next <= High(pIdx)) and (Pending.Count < FOpts.InFlight) and not FBudgetHit do  // dl:ok loop-control-flag@acee -- REVIEWED 2026-12-23 LSPINCOMPLETE24 (moved into AskSites, LSPS01 review stands): FBudgetHit is run state read by Collect and the exit code after this loop, not a loop-local flag
+      begin
+        if FWatch.ElapsedMilliseconds > Int64(FOpts.BudgetS) * MS_PER_S then
+        begin
+          FBudgetHit:= True;
+          Break;
+        end;
+        if FClient.SendRequest('textDocument/hover', HoverParams(pUri, pSites[pIdx[Next]]), Id, Err) then
+        begin
+          Pending.Add(Id, pIdx[Next]);
+          Inc(Counts.Asked);
+          Inc(Next);
+        end
+        else if FClient.Alive then
+        begin
+          Take(pFacts[pIdx[Next]], nil, Err, False);
+          Inc(Next);
+        end
+        else
+        begin
+          { the server is gone: restart once and ask this site again; a second loss stops the run (INCOMPLETE) }
+          var Gone: Integer:= Counts.Restarts;
+          if not Recover then Break;
+          if Counts.Restarts > Gone then Opened(pUri, pText);
+        end;
+      end;
+      if Pending.Count = 0 then Break;
+      Ok:= FClient.AwaitAny(NextTimeout, Id, Res, Err);
+      try
+        var Slot: Integer;
+        if Ok and Pending.TryGetValue(Id, Slot) then
+        begin
+          FFirst:= False;
+          Pending.Remove(Id);
+          Take(pFacts[Slot], Res, Err, Res <> nil);
+        end
+        else if not Ok then
+        begin
+          { a timeout or a dead server fails every request still in flight }
+          for var K in Pending.Values do Take(pFacts[K], nil, Err, False);
+          Pending.Clear;
+          NoteTimeout(Err);
+          var Before: Integer:= Counts.Restarts;
+          if not Recover then Break;
+          if Counts.Restarts > Before then Opened(pUri, pText);   { a new DelphiLSP has not seen the file }
+        end;
+      finally
+        FreeAndNil(Res);
+      end;
+    end;
+  finally
+    Pending.Free;
+  end;
+end;
+
+procedure TTypeFactsRun.AskFile(const pSites: TArray<TSite>; const pText: string);
+var
+  Facts: TArray<TTypeFact>;
+  All  : TArray<Integer>;
+  Again: TArray<Integer>;
+  Res  : TJSONValue;
+  Err  : string;
+  Uri  : string;
 begin
   Uri:= PathToUri(pSites[0].Path);
   SetLength(Facts, Length(pSites));
+  SetLength(All, Length(pSites));
   for var i: Integer:= 0 to High(pSites) do
   begin
+    All[i]:= i;
     Facts[i]:= Default(TTypeFact);
     Facts[i].FilePath:= pSites[i].Path;
     Facts[i].FileHash:= HashOf(pSites[i].Path);
@@ -443,63 +529,22 @@ begin
     Facts[i].Detail:= 'unasked';
   end;
   Opened(Uri, pText);
-  Pending:= TDictionary<Integer, Integer>.Create;
-  try
-    Next:= 0;
-    while (Next <= High(pSites)) or (Pending.Count > 0) do
+  AskSites(Uri, pText, pSites, All, Facts);
+  { LSPINCOMPLETE24: DelphiLSP 13.2 answers the session's first hover -32800 "Request removed" while it loads the project,
+    and now and then a hover "Server not responding"; both answer when asked again. Every failed site is asked ONCE more,
+    after the rest of the file; what still fails is an error and is named in the report (Failed). }
+  Again:= nil;
+  for var i: Integer:= 0 to High(Facts) do
+  begin
+    if (Facts[i].Outcome = tfoError) and not SameStr(Facts[i].Detail, 'unasked') then  // dl:ok string-equality-comparison@245c -- REVIEWED 2026-12-23 LSPINCOMPLETE24: Outcome is TTypeFactOutcome, an enum, not a string
     begin
-      while (Next <= High(pSites)) and (Pending.Count < FOpts.InFlight) and not FBudgetHit do  // dl:ok loop-control-flag@c48e -- REVIEWED 2026-12-21 LSPS01: FBudgetHit is run state read by Collect and the exit code after this loop, not a loop-local flag
-      begin
-        if FWatch.ElapsedMilliseconds > Int64(FOpts.BudgetS) * MS_PER_S then
-        begin
-          FBudgetHit:= True;
-          Break;
-        end;
-        if FClient.SendRequest('textDocument/hover', HoverParams(Uri, pSites[Next]), Id, Err) then
-        begin
-          Pending.Add(Id, Next);
-          Inc(Counts.Asked);
-          Inc(Next);
-        end
-        else if FClient.Alive then
-        begin
-          Take(Facts[Next], nil, Err, False);
-          Inc(Next);
-        end
-        else
-        begin
-          { the server is gone: restart once and ask this site again; a second loss stops the run (INCOMPLETE) }
-          var Gone: Integer:= Counts.Restarts;
-          if not Recover then Break;
-          if Counts.Restarts > Gone then Opened(Uri, pText);
-        end;
-      end;
-      if Pending.Count = 0 then Break;
-      Ok:= FClient.AwaitAny(NextTimeout, Id, Res, Err);
-      try
-        var Slot: Integer;
-        if Ok and Pending.TryGetValue(Id, Slot) then
-        begin
-          FFirst:= False;
-          Pending.Remove(Id);
-          Take(Facts[Slot], Res, Err, Res <> nil);
-        end
-        else if not Ok then
-        begin
-          { a timeout or a dead server fails every request still in flight }
-          for var K in Pending.Values do Take(Facts[K], nil, Err, False);
-          Pending.Clear;
-          NoteTimeout(Err);
-          var Before: Integer:= Counts.Restarts;
-          if not Recover then Break;
-          if Counts.Restarts > Before then Opened(Uri, pText);   { a new DelphiLSP has not seen the file }
-        end;
-      finally
-        FreeAndNil(Res);
-      end;
+      Again:= Again + [i];
     end;
-  finally
-    Pending.Free;
+  end;
+  if (Length(Again) > 0) and not FLost and not FBudgetHit and Assigned(FClient) then
+  begin
+    Inc(Counts.Retried, Length(Again));
+    AskSites(Uri, pText, pSites, Again, Facts);
   end;
   { hovers without a declaration link: one definition each, synchronously }
   if not FLost then
@@ -523,6 +568,11 @@ begin
       begin
         Inc(Counts.Unasked);
         Continue;
+      end;
+      if Facts[i].Outcome = tfoError then  // dl:ok string-equality-comparison@738d -- REVIEWED 2026-12-23 LSPINCOMPLETE24: an enum comparison, not a string
+      begin
+        Inc(Counts.Error);
+        FFailed:= FFailed + [Format('%s(%d,%d) %s: %s', [Facts[i].FilePath, Facts[i].Line, Facts[i].Col, Facts[i].Name, Facts[i].Detail])];
       end;
       Facts[i].DeclHash:= HashOf(Facts[i].DeclPath);
       FStore.Put(Facts[i]);
@@ -814,8 +864,8 @@ begin
   if not pOpts.Json then
   begin
     Writeln(TypeFactsSummary(pState, pCounts));
-    Writeln(Format('typefacts: facts=%s definitions=%d restarts=%d in-flight=%d ms=%d',
-      [pOpts.FactsPath, pCounts.Definitions, pCounts.Restarts, pOpts.InFlight, pMs]));
+    Writeln(Format('typefacts: facts=%s definitions=%d restarts=%d retried=%d in-flight=%d ms=%d',
+      [pOpts.FactsPath, pCounts.Definitions, pCounts.Restarts, pCounts.Retried, pOpts.InFlight, pMs]));
     Exit;
   end;
   Doc:= TJSONObject.Create;
@@ -830,7 +880,8 @@ begin
       TPair<string, Integer>.Create('error', pCounts.Error), TPair<string, Integer>.Create('skipped', pCounts.Skipped),
       TPair<string, Integer>.Create('cached', pCounts.Cached), TPair<string, Integer>.Create('stale', pCounts.Stale),
       TPair<string, Integer>.Create('unasked', pCounts.Unasked), TPair<string, Integer>.Create('definitions', pCounts.Definitions),
-      TPair<string, Integer>.Create('restarts', pCounts.Restarts), TPair<string, Integer>.Create('inFlight', pOpts.InFlight)] do
+      TPair<string, Integer>.Create('restarts', pCounts.Restarts), TPair<string, Integer>.Create('retried', pCounts.Retried),
+      TPair<string, Integer>.Create('inFlight', pOpts.InFlight)] do
       Doc.AddPair(P.Key, TJSONNumber.Create(P.Value));
     Doc.AddPair('ms', TJSONNumber.Create(pMs));
     Writeln(Doc.ToJSON);
@@ -910,6 +961,15 @@ begin
     Report(Opts, State, Exe, Run.Counts, Watch.ElapsedMilliseconds);
     if Run.BudgetHit then Writeln(ErrOutput, 'typefacts: budget of ', Opts.BudgetS, ' s reached; run again to ask the rest');
     if Run.Lost then Writeln(ErrOutput, 'typefacts: DelphiLSP stopped answering after one restart');
+    { LSPINCOMPLETE24: name every site that has no fact after its retry, with DelphiLSP's reason }
+    for var i: Integer:= 0 to Min(High(Run.Failed), MAX_FAILED_LINES - 1) do
+    begin
+      Writeln(ErrOutput, 'typefacts: not answered (asked twice): ', Run.Failed[i]);
+    end;
+    if Length(Run.Failed) > MAX_FAILED_LINES then
+    begin
+      Writeln(ErrOutput, 'typefacts: ... and ', Length(Run.Failed) - MAX_FAILED_LINES, ' more sites not answered');
+    end;
     { LSPAVEXIT24: DelphiLSP 13.2 access-violates while it shuts down. A crash AFTER every site was answered leaves the run COMPLETE;
       only a loss before that (Lost, unasked or failed sites) makes it INCOMPLETE, as above. }
     if SameText(State, STATE_COMPLETE) and (Run.ShutdownCrashCode <> 0) then

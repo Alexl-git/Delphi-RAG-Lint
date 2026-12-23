@@ -112,6 +112,14 @@ const
   DIE_CODE_ENV_VAR = 'DRAGLINT_STUB_DIE_CODE';
   AV_EXIT_CODE     = $C0000005;
 
+  { ERROR REPLIES (scripted mode, LSPINCOMPLETE24). A script result "!error <code> <message>" is answered as a JSON-RPC
+    error, e.g. "!error -32603 Server not responding". DRAGLINT_STUB_FAIL_FIRST=<method>: the FIRST request of that
+    method is answered error -32800 "Request removed" (DelphiLSP 13.2 drops the session's first hover while it loads
+    the project); later ones are answered from the script. }
+  FAIL_FIRST_ENV_VAR = 'DRAGLINT_STUB_FAIL_FIRST';
+  ERROR_RESULT       = '!error ';
+  ERR_REQUEST_CANCELLED = -32800;
+
   ERR_METHOD_NOT_FOUND = -32601;
   CRLF2 = #13#10#13#10;
 
@@ -127,6 +135,7 @@ var
   GDieAfter: Integer = 0;
   GDieCode : Cardinal = DIE_EXIT_CODE;
   GAvOn    : string = '';
+  GFailFirst: string = '';
 
 procedure WriteRaw(AHandle: THandle; const ABytes: RawByteString);
 var
@@ -169,6 +178,31 @@ begin
   Body:= TEncoding.UTF8.GetBytes(ABody);
   WriteBytes(AHandle, TEncoding.ASCII.GetBytes('Content-Length: ' + IntToStr(Length(Body)) + #13#10#13#10));
   WriteBytes(AHandle, Body);
+end;
+
+procedure WriteError(AHandle: THandle; const AIdText: string; ACode: Integer; const AMessage: string); // dl:ok dpr-declares-routine@40b5 -- REVIEWED 2026-12-23 LSPINCOMPLETE24: a one-file test stub program; every routine of it lives in the .dpr
+begin
+  WriteFrame(AHandle, '{"jsonrpc":"2.0","id":' + AIdText + ',"error":{"code":' + IntToStr(ACode) + ',"message":"' + AMessage + '"}}');
+end;
+
+{ One scripted answer: a result frame, or an error frame for a "!error <code> <message>" result. }
+procedure WriteAnswer(AHandle: THandle; const AIdText, AResult: string); // dl:ok dpr-declares-routine@8b68 -- REVIEWED 2026-12-23 LSPINCOMPLETE24: a one-file test stub program; every routine of it lives in the .dpr
+var
+  Rest: string;
+  Sp  : Integer;
+begin
+  if not AResult.StartsWith(ERROR_RESULT) then
+  begin
+    WriteFrame(AHandle, '{"jsonrpc":"2.0","id":' + AIdText + ',"result":' + AResult + '}');
+    Exit;
+  end;
+  Rest:= Copy(AResult, Length(ERROR_RESULT) + 1, MaxInt);
+  Sp:= Pos(' ', Rest);
+  if Sp = 0 then
+  begin
+    Sp:= Length(Rest) + 1;
+  end;
+  WriteError(AHandle, AIdText, StrToIntDef(Copy(Rest, 1, Sp - 1), ERR_METHOD_NOT_FOUND), Copy(Rest, Sp + 1, MaxInt));
 end;
 
 function LoadScript(const APath: string): TArray<TScriptLine>;
@@ -231,6 +265,12 @@ begin
     if (GAvOn <> '') and (Method = GAvOn) then ExitProcess(AV_EXIT_CODE);
     if (IdVal = nil) or (Method = '') then Exit;   { notification, or a client response }
     Inc(GAnswered);
+    if (GFailFirst <> '') and (Method = GFailFirst) then  // dl:ok string-equality-comparison@7b4e -- REVIEWED 2026-12-23 LSPINCOMPLETE24: LSP method names are case-sensitive (JSON-RPC), so '=' is the exact match wanted
+    begin
+      GFailFirst:= '';   { once per process }
+      WriteError(AOut, IdText, ERR_REQUEST_CANCELLED, 'Request removed');
+      Exit;
+    end;
     Found:= False;
     PosKey:= '';
     if Obj.TryGetValue<string>('params.textDocument.uri', Uri) and Obj.TryGetValue<Integer>('params.position.line', PLine)
@@ -242,7 +282,7 @@ begin
         begin
           Found:= True;
           if Entry.DelayMs > 0 then Sleep(Entry.DelayMs);
-          WriteFrame(AOut, '{"jsonrpc":"2.0","id":' + IdText + ',"result":' + Entry.Result + '}');
+          WriteAnswer(AOut, IdText, Entry.Result);
         end;
     if not Found then
     for Entry in AScript do
@@ -250,12 +290,13 @@ begin
       begin
         Found:= True;
         if Entry.DelayMs > 0 then Sleep(Entry.DelayMs);
-        WriteFrame(AOut, '{"jsonrpc":"2.0","id":' + IdText + ',"result":' + Entry.Result + '}');
+        WriteAnswer(AOut, IdText, Entry.Result);
         Break;
       end;
     if not Found then
-      WriteFrame(AOut, '{"jsonrpc":"2.0","id":' + IdText + ',"error":{"code":' +
-                       IntToStr(ERR_METHOD_NOT_FOUND) + ',"message":"not scripted"}}');
+    begin
+      WriteError(AOut, IdText, ERR_METHOD_NOT_FOUND, 'not scripted');
+    end;
   finally
     Json.Free;
   end;
@@ -320,6 +361,7 @@ begin
     GDieAfter:= StrToIntDef(GetEnvironmentVariable(DIE_ENV_VAR), 0);
     GDieCode:= Cardinal(StrToInt64Def(GetEnvironmentVariable(DIE_CODE_ENV_VAR), DIE_EXIT_CODE));
     GAvOn:= GetEnvironmentVariable(AV_ENV_VAR);
+    GFailFirst:= GetEnvironmentVariable(FAIL_FIRST_ENV_VAR);
     RunScripted(HIn, HOut, GetEnvironmentVariable(SCRIPT_ENV_VAR), GetEnvironmentVariable(LOG_ENV_VAR));
     ExitCode:= 0;
     Exit;
