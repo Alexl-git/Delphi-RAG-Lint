@@ -6336,6 +6336,7 @@ var
   GScanT     : array[0..SCAN_SLOTS - 1] of Int64; { compute ticks per slot   }
   GScanN     : array[0..SCAN_SLOTS - 1] of Int64; { files the slot ran on    }
   GScanAppend: Int64;                             { pooled cost of the appends }
+  GProjectRulesSkipped: Integer;                  { 2.5 PROFILECERT25: project-rule ids the run did not hand TProjectLintRules.Run }
   GScanPrev  : Int64;                             { start of the current slot  }
   GScanTgt   : TList<TLintFinding>;               { the scan's findings; nil outside the loop }
 
@@ -16260,6 +16261,24 @@ begin
     if MatchText(Want, AIds) then Result:= (Result + ',' + Want).TrimLeft([',']);
 end;
 
+{ 2.5 PROFILECERT25: the project-rule ids (LINT_GATE_PROJECT_RULES) this run keeps, for TProjectLintRules.Run's
+  comma-list narrowing, so a rule block whose findings the report filter (--profile, --disable, the config,
+  default-off) would drop is not entered. An id that needs an opt-in (PROJECT_RULES_OPTIN_GATED) and has none is
+  not listed: Run would not have computed it either, and listing it WOULD opt it in.
+  AList = '' with a True result means every id is kept (Run with no list, as before); False = none kept, skip Run. }
+function ProjectRulesKept(const AKept: TFunc<string, Boolean>; const AOptIn: TArray<string>; out AList: string): Boolean;
+begin
+  AList:= '';
+  var Dropped: Integer:= 0;
+  for var Id: string in LINT_GATE_PROJECT_RULES do
+    if AKept(Id) and (not MatchText(Id, PROJECT_RULES_OPTIN_GATED) or MatchText(Id, AOptIn)) then
+      AList:= (AList + ',' + Id).TrimLeft([','])
+    else
+      Inc(Dropped);
+  GProjectRulesSkipped:= Dropped;
+  if Dropped = 0 then AList:= '';
+  Result:= (AList <> '') or (Dropped = 0);
+end;
 { True when at least one taint rule survives this run's config (--disable, the
   config's disabled list, a marker): the taint stage is the most expensive pass and
   runs not at all when every rule it emits would be dropped. }
@@ -24717,6 +24736,7 @@ begin
     for var PLine: string in TV151Dispatch.ProfileLines({AProject=}False, V151_PROFILE_TOP) do  { 1.68 LINTPERF3: the V151Dispatch.CheckFile row by lane }
       Writeln(ErrOutput, '      v151 lane ' + PLine);
     Writeln(ErrOutput, Format('    v151 keep-filter: %d rule request(s) skipped', [V151KeepDropped])); { 2.4 PROFILECERT24 }
+    Writeln(ErrOutput, Format('    project-rule keep-filter: %d id(s) not run', [GProjectRulesSkipped])); { 2.5 PROFILECERT25 }
     Writeln(ErrOutput, Format('    %-28s %9.4f s  <-- the quadratic accumulation, measured at last',
       ['(Findings append)', GScanAppend / TStopwatch.Frequency]));
     Writeln(ErrOutput, Format('      %-26s %d bound-ref lookup(s), %d store read(s)',
@@ -24953,9 +24973,15 @@ begin
     if AArgs.RuleList <> '' then OptIn:= OptIn + AArgs.RuleList.Split([',']); { v1511 B16: each listed id, as one }
     { D17: entered only when --rule can be one of its ids, and HANDED the
       rule so it narrows inside -- the same two halves `lint` uses. }
-    if LintRuleWants(Nr, LINT_GATE_PROJECT_RULES) then
+    var ProjRules: string:= LintListedRules(Nr, LINT_GATE_PROJECT_RULES);
+    var ProjWanted: Boolean:= LintRuleWants(Nr, LINT_GATE_PROJECT_RULES);
+    if ProjWanted and (Nr = '') then { 2.5 PROFILECERT25: hand Run the project ids this run keeps -- a rule block the filter would empty is not entered }
+    begin
+      ProjWanted:= ProjectRulesKept(FlowKeep, OptIn, ProjRules);
+    end;
+    if ProjWanted then
       Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
-        Store, LintListedRules(Nr, LINT_GATE_PROJECT_RULES), MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,
+        Store, ProjRules, MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,
         MakeSiblingProjectLister(AArgs), Cfg.EffectiveIdeRequiredUnits, V151Counterpart);
     { E18 T16: a circular-uses message ends in a `cycles --fix` pointer; --project names the real
       project in it instead of the placeholder (the stem stays the finding's anchor unit). }
