@@ -5,15 +5,67 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.4.0 -- unreleased
 
+Extraction (extractor 2.4.0) and resolution (resolver 2.4.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls.
+
+### Call resolution
+- A call to a routine whose own unit declares an overload set binds inside that set first (confirmed against the compiler): a later plain routine of the same name no longer hides the own overloads or cuts earlier used units off.
+- Property specifiers (`read` / `write`) bind to the real member, not to a forward-declared stub; a sample project's `.dfm` event bindings rose from 15 to 28 of 28.
+- Cast and type-test rules resolve a type name that exists in several units per site (qualifier, own unit, last `uses` entry, then System): `TButton(Sender)` with `Vcl.StdCtrls.TButton` is now seen by every rule that reads cast types.
+- Purity facts: a routine-private memo cache held in a unit-level `threadvar` and filled on a `then Exit(<var>)` hit is no longer counted as a global write (`side-effect-in-short-circuit` on DL itself 1825 -> 536 with the file/SQL change); a plain unit variable stays global state. Read-only file-system and SQL calls score "reads ..." instead of "writes global"; writes, registry, network and transactions stay global.
+- `typefacts --sites chains` (opt-in) adds untyped and unbound chains; an owner screen keeps a DelphiLSP edge only when its target is the receiver's type, an ancestor, a helper or a descendant, so wrong edges such as `TBytes.Create` -> the enclosing constructor are no longer written.
+
+### Indexing
+- `index --deep` / `--shallow` given explicitly now re-parses a `.pas` / `.dpr` / `.dpk` whose stored parse has the other depth (no fingerprint change; a run without the flag still skips).
+- `--exclude-under` no longer evicts the rows of the excluded tree from a folder walk (they are kept, `scope: kept N`); a root written with `/` or relative now prunes the walk.
+- `index --rebuild` on a folder or file target refuses (exit 2, before any write) when the database holds files outside that target; the message names `--force-reparse`. `--project` / `.dpr` / `.dproj` / `.dpk` rebuilds are unchanged.
+- A project walk-up no longer probes the drive-relative path `C:.git` (the baseline-cache scan and the repository-root lookups walked the whole drive).
+- An isolated engine copy refuses to write a database another manifest owns on `purge-locals`, `index`, `index --all`, the `compile-check` cache and `uses-recover --apply` (exit 2); library stores opened by such a copy are read-only. A database named by its own manifest is written as before.
+- `lint <dir>` loads the index's file table once for the membership probe instead of scanning it per miss.
+
 ### Lint
 - **Behaviour change: `index-possibly-out-of-range` is OFF by default.** The new ON rule **`fixed-array-counter-unchecked`** (bug-patterns, warning) reports, at the access, a step counter or a copy of a count that indexes a FIXED-SIZE array with no capacity test on any path -- the append that overruns once the input outgrows the array. On four corpora the sweep gave 562 findings with 5 real overruns in a judged sample of 61; all five are this rule's shapes. To keep the old audit, `--enable index-possibly-out-of-range` (or list it in `"enabled"`); when both run, the sweep does not report an access the new rule already reported.
 - `index-possibly-out-of-range` (when enabled) is silent on six more guard shapes: `idx > 0` after a `-1` lookup, an element of an integer index map behind a sentinel test, a call to a same-file procedure that always raises, `Assert(Length(A) = Length(B))` / `Assert.AreEqual(Length(A), Length(B))`, an index copied from an unwritten parameter that only steps up behind a test against the array (also `idx + k < Length(A)`), and a one-statement accessor `Result := FItems[Index]`.
-
 - `index-possibly-out-of-range` stands down on a routine whose subscripts x syntax nodes exceed 1,000,000 (one 3800-line routine took over 30 minutes): no finding for that rule on it and one stderr `drag-lint: note:` line names the routine; `--no-budget` / `DRAGLINT_NO_BUDGET=1` lifts the cap.
 - `lint-project` writes one `lint-project: <phase>` stderr line before each phase (project-rules, interface-reference-cycle, used-unit-not-resolvable, missing-doc, doc-drift, report); `--quiet`, `--json` and `--format sarif` suppress them.
-
 - **Run notices**: `lint` and `lint-all` keep the notices of a run (`rule-skipped-budget`, `third-party-skipped`, `own-roots-malformed`, `lint-edges`, `library-rules-not-run`, `shared-unit-checks-withheld`, `stale-index`) out of the `--json` findings array and the SARIF results: `--notices-file <path>` writes them (finding row shape plus `kind: notice`; written even when empty), SARIF carries them as `toolExecutionNotifications`, stderr names them in one line, and a notice never counts toward `--fail-on`, the exit code, the summary count or a baseline. `--notices-in-findings` restores the 2.3 shape for one release (removed in 2.5). `rules --json` adds `notice` (true on the notice ids, false on every finding rule). Fixes: `instability` names Ca and no longer says nothing depends on a unit that has a dependent; `circular-uses` messages always name the cycle (pinned on a multi-line uses clause). Wiki page run-notices.
 - **Stale index**: `lint` and `lint-all` over a project index whose indexed files changed on disk first run an incremental `index --project` of it, then lint the code as it is; one stderr line `drag-lint: notice: stale-index -- ...` says so, and `--notices-file` holds a `stale-index` notice row (kind notice; never in the `--json` findings array) (`reindexed`, `reason`). `--no-reindex` keeps the 2.3 behaviour (frozen copies, measurements). A library, folder or read-only index, or one whose project is unknown, is only reported. **Measurement scripts that lint writable index copies against a live tree must add `--no-reindex`.**
+- `dataset-open-without-close` reports local datasets only: a member dataset closed by its owner stays silent.
+- `try-except-swallowed` accepts a teardown handler that ends in `Cancel` / `CancelUpdates` / `Rollback` / `RollbackRetaining` / `ReleaseHandle`, and a same-target fallback or member-cleanup handler.
+- `nil-check-after-dereference` does not report a re-test under an enclosing `Assigned(X)` / `X <> nil` guard; `for-bound-modified-in-body` no longer reads `@A[I]` as the address of `I`.
+- `magic-literal`, `repeated-else-if` and `used-before-assignment`: fewer false positives (an implied earlier condition, record methods of the same unit, a read after an if/else that leaves cases uncovered is a hint, a write indexed by an enclosing `for` variable does not initialise the array).
+- `large-magic-number` accepts time-unit constants such as 86400; `reserved-word-casing` skips directive sites; `method-pascalcase` skips `ts_*`, `external` and `_AddRef` names.
+- `doc-engine-refresh` no longer reports a comment that differs only in order or white space (4237 -> 1023 findings on DL itself).
+- `uses-global-census` skips providers that come from the Studio library; `circular-uses` names at most 12 units and "and K more".
+- `string-equality-comparison` skips variables holding a node type.
+- `side-effect-in-short-circuit` skips a callee that only sets a Boolean `var` / `out` parameter or only writes a guarded memo field; `property-getter-with-effect` skips a lazy-init-chain getter; `query-name-with-effect` skips a keyed cache memo whose same-key probe or build-once fill is sound.
+- Taint: `Exception.Create` is no longer a `taint-ssrf` / `taint-regex-injection` / `taint-path-traversal` sink. The `desktop` source profile (13 local sources such as a text box or a socket line) is opt-in: `--taint-profile desktop` or config `taint.profile`; the default stays strict.
+- `unused-unit` reports a unit that registers itself at initialization as certain when another unit still links it, and `uses-movable` follows; a removal from a host in a shared folder that would drop an initialization unit is only possible (reason `shared-unit`). A 20-sample of the new certain rows was 20 of 20 correct, and applying them to a large project's copy built and linked the same units. The LSP remove-imports action offers certain removals only.
+- `lint --fix` rows carry a `fix_tier` (`certain` / `possible` / `suggestion`; also in `rules --json`); a batch `--apply` writes `certain` only; `--fix --diff` shows the change; overlapping fixes follow a fixed precedence. `lint-all --fix --preview-json` writes a `refactor-preview/1` document with `notes[]` for the lower tiers, and `--preview-json` keeps stdout clean.
+- `lint` / `lint-all` `--enable ''` and `--disable ''` mean an empty list (the runtime dropped the empty argument); `--json` output is kept.
+- `lint-all --profile cert` no longer runs the lanes and `doc-drift` for rules the filter drops: 15-21 s -> 9-10 s on a sample, findings byte-identical.
+- The LSP / IDE path reads `lint.profile` from `_D-RAG\drag-lint-project.json` (built-in house profile when absent), so the IDE counts match the CLI.
+- `--dl-only` also covers the typed rules and charts; results that rely on a DelphiLSP fact carry a "via lsp" tag.
+- Rule files: the loader warns on stderr (`RULE-LOAD-WARN`, with file:line) when a `.scm` string escape is swallowed or a `#match?` regex does not compile; 68 swallowed escapes in 19 shipped rules were doubled, so the `string[N]` arm of `string-index-base` fires again and counts of those rules can shift. A rule that fails to load reports on stderr.
+- A review marker written for a superseded twin rule is dropped; `rules --json` gains `superseded_by`.
+- The five bounds / nil rules (`index-possibly-out-of-range`, `fixed-array-counter-unchecked` and their neighbours) are much faster on large routines with identical findings: a 600-subscript routine 54.8 -> 11.2 s, a large project's five-rule run 46 min -> 2.4 min.
+- A lint run on a stale index no longer ends in an access violation or FATAL exit 3 when a routine moved since indexing: the affected purity-based rules skip that routine and a stderr line says so.
+- `unwith`: the after-proof binds names with the project index's own library lookup, so a safe `with` removal is no longer refused as a rebinding (a 69-case twin 60 -> 69 pass); a real silent rebind is still refused.
+- `check-ast` no longer flags a dotted unit name (`DRagLint.CLI.Common`) as undeclared.
+
+### Other
+- `outline` on a missing path prints `ERROR: file not found` and exits 2 (it was FATAL exit 3, or a stale index answer with exit 0).
+- `lint --fix --apply` through the compile gate removes its `.BCK<n>` backups and its `recovery.txt` block after a write that built (the summary says `built; no backup kept`; `--no-backup` and the other gated verbs are unchanged). Data-loss fix: a rollback whose file restore failed used to delete the backups and reset `recovery.txt`; it now keeps both.
+- `find --unit` is honoured with `--no-docs` and `--doc-*`; `find --doc-tag` / `--doc-contains` honour `--kind` and `--name`; `query regions` without `--db` no longer lists other projects' regions.
+- `reason-unreviewed` runs its date check once per run (`DRAGLINT_REVIEW_TODAY` pins the date).
+- `workspace status` counts the files under the `.dproj`'s folder; a one-column seed CSV ignores trailing blank lines (an interior blank line stays NULL).
+- The pending-migration note is printed once per manifest path per machine (marker `%LOCALAPPDATA%\drag-lint\migrate-noted.txt`), not on every command.
+- `typefacts`: a DelphiLSP crash after every site was answered ends COMPLETE (exit 0) with a stderr warning; a hover that fails (DelphiLSP answers the session's first one with `-32800 Request removed` while it loads the project) is asked once more after its file, `retried=` is printed, and still-failing sites are named on stderr (the run stays INCOMPLETE).
+- `repo import-fields` (field import with protocol rev 2) and `data export --to excel` (new XLSX writer: truncate, finish, field metadata) are new; a regen build raises a generator to `max(column)` when the source lacks it and never lowers it.
+- ORM generator: generated units pass the `rtti-unavailable`, `self-assign` and undated-marker rules after `headers` -> `update-orm` -> `headers`; `TSQLTimeStamp` / `TBcd` binary and `TComponent` round trips compile and run.
+- IDE plugin: the rule dialog opens with the rule name as its default (an `out` parameter had cleared it).
+- `drag-lint-view` exits 0 ("parent gone") when its `--parent-hwnd` is already dead instead of failing with "Invalid window handle"; the viewer build writes EurekaLog reports to `%LOCALAPPDATA%\drag-lint\logs`.
+- Help: all 449 feature entries carry verbose help (what / when / example / flags), every example run against the engine; `featuregen` gains `shots` and refuses missing or thin help.
+- Tests / tooling: the DLTester build has EurekaLog on by default (`-NoEurekaLog` or `DL_EUREKALOG=0` turns it off); `-NoStage` builds stage `drag-lint-switch.exe`; PowerShell test runners continue to be twinned in Delphi.
 
 ## v2.3.0 -- 2026-12-22
 

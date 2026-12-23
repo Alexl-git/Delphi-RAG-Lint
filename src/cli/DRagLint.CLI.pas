@@ -437,7 +437,7 @@ const
     (Name: 'DRAGLINT_MERGE_TEST_HOVER_AFTER_REPLY';   Purpose: 'test hook: the LSP proxy computes hover only after DelphiLSP''s reply is forwarded (1 = on)'),
     (Name: 'DRAGLINT_MERGE_TEST_LINT_DELAY_MS';       Purpose: 'test hook: every LSP diagnostics lint sleeps N ms first'),
     (Name: 'DRAGLINT_MERGE_TEST_SC_WRITE_DELAY_MS';   Purpose: 'test hook: the LSP proxy delays each server-to-client write by N ms'),
-    (Name: 'DRAGLINT_MIGRATE_NOTED';                  Purpose: 'any value silences the layout-v2 "run manifest migrate --apply" note; the engine sets it after printing the note once, so its children stay quiet'),
+    (Name: 'DRAGLINT_MIGRATE_NOTED';                  Purpose: 'any value silences the layout-v2 "run manifest migrate --apply" note (printed once per manifest per machine); the engine sets it after printing the note, so its children stay quiet'),
     (Name: 'DRAGLINT_NO_ALIAS';                       Purpose: '1 = index stores no alias facts (A/B base of the alias extraction, test only)'),
     (Name: 'DRAGLINT_NO_AUTOCREATE';                  Purpose: '1 = a query verb never builds a missing project index on first use'),
     (Name: 'DRAGLINT_NO_BUDGET';                       Purpose: 'lint: any value other than 0 turns the per-rule time budget off for the process (as --no-budget)'),

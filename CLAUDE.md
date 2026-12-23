@@ -15,7 +15,7 @@ is not finished until all three match the code.
 | `README.md` | rule counts match `drag-lint rules --json`; no whole feature missing from the verb list |
 | `docs\AI-USAGE.md` | verb list covers the real surface; no DB path that no longer exists |
 
-Guard: `tests\autotest\run_docs_sync_guard.ps1` (in the battery) fails on drift. Update the
+Guard: the DLTester docs-sync twin `t4gs3` (`tests\dltester\run_dltester.ps1 -Include t4gs3`, in the battery) fails on drift. Update the
 banner and the docs in the SAME change. If the guard is wrong, fix it deliberately -- never
 weaken it to get green.
 
@@ -31,7 +31,8 @@ the PowerShell scripts that did this are retired). `featuregen` below means
 (`tools\featuregen-gate.ps1`, `run_feature_registry_guard.ps1`) rebuild the exe themselves when
 it is missing or older than its sources.
 1. `featuregen add --id .. --title .. --group .. --owner .. --summary .. --intro ..
-   --wiki-page .. --surface "<type>:<...> ;; <type>:<...>"`; surfaces carry the FULL menu path
+   --wiki-page .. --surface "<type>:<...> ;; <type>:<...>" --help-what .. --help-when .. --help-example ..
+   --help-flags ..`(the help block is required); surfaces carry the FULL menu path
    (`ide-menu:<top> > Submenu > Caption`), every level. Moving a menu item:
    `featuregen blast-radius --menu-path "<node>"`, then `featuregen move-menu --from .. --to ..`,
    in the plugin's commit.

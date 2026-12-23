@@ -49992,7 +49992,7 @@
           "type": "cli",
           "verb": "manifest",
           "sub": "migrate",
-          "usage": "drag-lint manifest migrate [--apply] [--dry-run] [--json] (one-time, installed layout v2 phase 2: without --apply (or with --dry-run, which overrides --apply) plans and touches nothing; with --apply under layout v2 (the default; refused with DRAGLINT_LAYOUT=v1) writes %APPDATA%\\drag-lint\\drag-lint.json with outDir and relative includes made absolute, so every DB stays put, then RENAMES the exe-side file to drag-lint.json.migrated-<date>. Never deletes, never overwrites; the engine never runs it by itself, it only prints a one-line note per run until it is done (DRAGLINT_MIGRATE_NOTED silences it). Exit 0 done / would / nothing to do, 2 refused, 1 failed)",
+          "usage": "drag-lint manifest migrate [--apply] [--dry-run] [--json] (one-time, installed layout v2 phase 2: without --apply (or with --dry-run, which overrides --apply) plans and touches nothing; with --apply under layout v2 (the default; refused with DRAGLINT_LAYOUT=v1) writes %APPDATA%\\drag-lint\\drag-lint.json with outDir and relative includes made absolute, so every DB stays put, then RENAMES the exe-side file to drag-lint.json.migrated-<date>. Never deletes, never overwrites; the engine never runs it by itself, it only prints a one-line note once per manifest per machine (recorded in %LOCALAPPDATA%\\drag-lint\\migrate-noted.txt) until it is done (DRAGLINT_MIGRATE_NOTED silences it). Exit 0 done / would / nothing to do, 2 refused, 1 failed)",
           "flags": [
             {
               "name": "--apply",
@@ -50012,7 +50012,7 @@
             }
           ],
           "helpOrder": 115,
-          "help": ["  drag-lint manifest migrate [--apply] [--dry-run] [--json]   (one-time, installed layout v2 phase 2: without --apply (or with --dry-run, which overrides --apply) plans and touches nothing; with --apply under layout v2 (the default; refused with DRAGLINT_LAYOUT=v1) writes %APPDATA%\\drag-lint\\drag-lint.json with outDir and relative includes made absolute, so every DB stays put, then RENAMES the exe-side file to drag-lint.json.migrated-<date>. Never deletes, never overwrites; the engine never runs it by itself, it only prints a one-line note per run until it is done (DRAGLINT_MIGRATE_NOTED silences it). Exit 0 done / would / nothing to do, 2 refused, 1 failed)"]
+          "help": ["  drag-lint manifest migrate [--apply] [--dry-run] [--json]   (one-time, installed layout v2 phase 2: without --apply (or with --dry-run, which overrides --apply) plans and touches nothing; with --apply under layout v2 (the default; refused with DRAGLINT_LAYOUT=v1) writes %APPDATA%\\drag-lint\\drag-lint.json with outDir and relative includes made absolute, so every DB stays put, then RENAMES the exe-side file to drag-lint.json.migrated-<date>. Never deletes, never overwrites; the engine never runs it by itself, it only prints a one-line note once per manifest per machine (recorded in %LOCALAPPDATA%\\drag-lint\\migrate-noted.txt) until it is done (DRAGLINT_MIGRATE_NOTED silences it). Exit 0 done / would / nothing to do, 2 refused, 1 failed)"]
         }
       ],
       "audience": "both",

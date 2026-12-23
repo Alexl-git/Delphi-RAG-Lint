@@ -13,7 +13,14 @@ Source: `src\tools\featuregen\`. Build: `build\_build_featuregen_local.bat` (Win
 is `src\tools\featuregen\featuregen.exe`, gitignored). Tests: `build\_build_featuregen_tests_local.bat`
 then `src\tools\featuregen\tests\FeatureGenTests.exe`, or `tests\autotest\run_featuregen_tests.ps1`.
 
-Tests read the live engine from the environment variable `FEATUREGEN_TEST_ENGINE` (fallback: the main-tree\n`drag-lint.exe`) and keep their scratch files in a per-run folder under the temp directory.\n\nLint: featuregen has no `.dproj`; its index is a directory index. After an edit run\n`drag-lint.exe index src\tools\featuregen --db src\tools\featuregen\_D-RAG\featuregen.sqlite` and\n`drag-lint.exe lint-all --db src\tools\featuregen\_D-RAG\featuregen.sqlite --enable magic-literal,multiple-statements-per-line,commented-out-code`\n(expected: 0 findings; `drag-lint-lint.json` beside the sources holds the naming setting).\n\n## Verbs
+Tests read the live engine from the environment variable `FEATUREGEN_TEST_ENGINE` (fallback: the main-tree `drag-lint.exe`) and keep their scratch files in a per-run folder under the temp directory.
+
+Lint: featuregen has no `.dproj`; its index is a directory index. After an edit run
+`drag-lint.exe index src\tools\featuregen --db src\tools\featuregen\_D-RAG\featuregen.sqlite` and
+`drag-lint.exe lint-all --db src\tools\featuregen\_D-RAG\featuregen.sqlite --enable magic-literal,multiple-statements-per-line,commented-out-code`
+(expected: 0 findings; `drag-lint-lint.json` beside the sources holds the naming setting).
+
+## Verbs
 
 Every verb takes `--repo <dir>` (default: found above the current directory) and the ones that
 read the live surface take `--engine <drag-lint.exe>` (default
