@@ -3280,6 +3280,94 @@ var
     for I:= 0 to N.ChildCount - 1 do CollectGuards(N.Child(I));
   end;
 
+  { 2.5 ISNOTGUARD25: the early-exit guard 'if X is not T then Exit;' (also 'then raise ..',
+    'then Continue' / 'then Break', alone or as the last statement of a begin..end) proves X
+    is a T for every later statement of the same statement list. True when an earlier sibling
+    statement of the cast, or of an ancestor of the cast, is such a guard on the SAME X and the
+    SAME T and no assignment to X sits between the guard and the cast. A guard on another
+    variable or type, one whose then-branch can fall through, or an 'else' arm never counts. }
+  function IsNotGuarded(const ACast: TTSNode; const AX, AT: string): Boolean;
+  const
+    EXIT_WORDS: array[0..3] of string = ('exit', 'raise', 'continue', 'break');
+  var
+    Cond: TRegEx;
+
+    function Unwrap(const S: TTSNode): TTSNode;
+    begin
+      Result:= S;
+      while (not Result.IsNull) and (Result.NodeType = 'statement') and (Result.NamedChildCount = 1) do
+        Result:= Result.NamedChild(0);
+    end;
+
+    function LastStatement(const S: TTSNode): TTSNode;
+    begin
+      Result:= Unwrap(S);
+      while (not Result.IsNull) and MatchStr(Result.NodeType, ['block', 'statements']) do
+      begin
+        var Last: TTSNode:= Default(TTSNode);
+        for var K: Integer:= Result.NamedChildCount - 1 downto 0 do
+        begin
+          var C: string:= Result.NamedChild(K).NodeType;
+          if (Length(C) > 1) and (C[1] = 'k') and CharInSet(C[2], ['A'..'Z']) then Continue;
+          Last:= Unwrap(Result.NamedChild(K));
+          Break;
+        end;
+        Result:= Last;
+      end;
+    end;
+
+    function BranchLeaves(const AIf: TTSNode): Boolean;
+    begin
+      var L: TTSNode:= LastStatement(AIf.ChildByField('then'));
+      Result:= False;
+      if L.IsNull or MatchStr(L.NodeType, ['if', 'ifElse']) then Exit;
+      var Txt: string:= LowerCase(Trim(NodeStr(L)));
+      for var W: string in EXIT_WORDS do
+        if StartsStr(W, Txt) and ((Length(Txt) = Length(W)) or not CharInSet(Txt[Length(W) + 1], ['a'..'z', '0'..'9', '_'])) then
+          Exit(True);
+    end;
+
+    function NamesGuard(const AIf: TTSNode): Boolean;
+    begin
+      var M: TMatch:= Cond.Match(NodeStr(AIf.ChildByField('condition')));
+      Result:= M.Success and SameText(M.Groups[1].Value, AX) and SameText(M.Groups[2].Value, AT);
+    end;
+
+    function AssignsX(const N: TTSNode; AFrom, ATo: Cardinal): Boolean;
+    begin
+      Result:= False;
+      if N.IsNull or (N.EndByte <= AFrom) or (N.StartByte >= ATo) then Exit;
+      if (N.NodeType = 'assignment') and (N.StartByte >= AFrom) and (N.StartByte < ATo)
+         and SameText(Trim(NodeStr(N.ChildByField('lhs'))), AX) then Exit(True);
+      for var K: Integer:= 0 to N.NamedChildCount - 1 do
+        if AssignsX(N.NamedChild(K), AFrom, ATo) then Exit(True);
+    end;
+
+  var
+    Child: TTSNode;
+    Up   : TTSNode;
+  begin
+    Result:= False;
+    Cond:= TRegEx.Create('^\(*\s*(\w+)\s+is\s+not\s+([\w.]+)\s*\)*$', [roIgnoreCase]);
+    Child:= ACast;
+    Up   := ACast.Parent;
+    while not Up.IsNull do
+    begin
+      if MatchStr(Up.NodeType, ['block', 'statements']) then
+        for var K: Integer:= 0 to Up.NamedChildCount - 1 do
+        begin
+          var S: TTSNode:= Up.NamedChild(K);
+          if S.StartByte >= Child.StartByte then Break;
+          var G: TTSNode:= Unwrap(S);
+          if (G.NodeType = 'if') and NamesGuard(G) and BranchLeaves(G)
+             and not AssignsX(Up, G.EndByte, ACast.StartByte) then
+            Exit(True);
+        end;
+      Child:= Up;
+      Up   := Up.Parent;
+    end;
+  end;
+
   { v0.74: collect same-file enum types -> member-name lists. A declType whose
     'type' child wraps a declEnum: name = declType.name, members = each
     declEnumValue's 'name'. Backs exhaustive-enum-case on the no-store path (the
@@ -3933,6 +4021,7 @@ var
               var Xn: string:= NodeStr(A0);
               if (SameText(Trim(T), 'TObject') or (LooksLikeClassType(T) and not SameText(Trim(T), Un)))
                  and not Guards.ContainsKey(LowerCase(Xn) + '|' + LowerCase(Un))
+                 and not IsNotGuarded(N, Xn, Un)
                  and not FactTypeOf(A0, FactLeafU) then { the index knows its type: DRagLint.Lint.RefTypeRules answers, with the library's ancestry }
               begin
                 P:= Entity.StartPoint;
