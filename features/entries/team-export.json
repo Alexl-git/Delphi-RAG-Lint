@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Writes the lint result, metrics and coverage of one revision as a small zip into a shared folder, without full paths or user names",
   "intro": "Read this when several developers or build machines should see one result. team-export runs lint-all and puts what it found, with the revision it belongs to, into a store folder. The same revision gives the same content from every checkout.",
+  "help": {
+    "what": "`drag-lint team-export --project <x.dproj> --output <store folder>` runs lint-all and writes what it found (the lint result, metrics and coverage), with the revision it belongs to, as one small zip per project and revision into a shared folder. The bundle holds no full paths or user names, and the same revision gives the same content from every checkout.",
+    "when": "Use it when several developers or build machines should see one result: run it in the build, then `drag-lint team-site` turns the store into pages.",
+    "example": "```text\ndrag-lint team-export --project App.dproj --output \\\\share\\dl-store --revision r1234 --branch main\n```\n\nwrites the bundle for revision `r1234` of branch `main` into the share.",
+    "flags": "`--project <x.dproj>` and `--db <db>`; `--output <store folder>` is required; `--revision <rev>`, `--commit-time <iso time>`, `--branch <name>`, `--name <project>` describe the revision; `--author` keeps the author name; `--no-messages` leaves out the finding messages; the lint-all configuration flags also apply."
+  },
   "wikiPage": "team-results",
   "surfaces": [
     {

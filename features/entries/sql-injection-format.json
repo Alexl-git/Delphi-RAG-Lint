@@ -7,6 +7,12 @@
   "since": "1.64.0-alpha",
   "summary": "Security rule, ON: a Format(..) string whose %s lands in a value position of SQL text; identifier positions are not reported",
   "intro": "Read this to see when sql-injection-format reports, which %s positions it leaves alone, and how it differs from sql-injection-concat.",
+  "help": {
+    "what": "`sql-injection-format` is a security rule, on by default, in `drag-lint lint`: it reports a `Format(..)` call whose format string is SQL text and whose `%s` lands in a value position, so a value is pasted into the statement instead of bound as a parameter. `%s` in an identifier position (a table or column name) is not reported. `sql-injection-concat` is the sibling for plain string concatenation.",
+    "when": "Run it on code that builds SQL with Format; it is the rule behind the finding \"SQL built with Format\" and points at the place to switch to parameters.",
+    "example": "```text\ndrag-lint lint src\\OrderData.pas --rule sql-injection-format\n```\n\nprints each `Format('... WHERE NAME = ''%s''', [pName])` style call with its line; replace the `%s` by a `:Name` parameter.",
+    "flags": "`--rule sql-injection-format` runs only this rule; `--disable sql-injection-format` switches it off; `--json` and `--labels` shape the output; `lint-all --db <db>` runs it over a whole project."
+  },
   "wikiPage": "sonar-security-rules",
   "surfaces": [
     {

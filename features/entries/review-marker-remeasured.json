@@ -7,6 +7,12 @@
   "since": "1.51.1-alpha",
   "summary": "A dl:ok stamped under an older hash still suppresses its finding; OFF by default since 1.67 (one stderr summary line); --enable lists each with its allow fix",
   "intro": "Read this when lint prints the one-line remeasured note on stderr or (with --enable review-marker-remeasured) shows the hint: the marker is still valid (routine unchanged, only the hash version moved) and one allow --apply re-stamps it.",
+  "help": {
+    "what": "`review-marker-remeasured` (page `docs\\wiki\\Review-Marker-Remeasured.md`) is the lint hint for a `dl:ok` marker stamped under an older hash version: the marker is still valid (the routine is unchanged, only the hash version moved) and keeps suppressing its finding. Since 1.67 the hint is off by default and `drag-lint lint` prints one summary line on stderr; `--enable review-marker-remeasured` lists each marker with the fix, a single `allow --apply` that re-stamps it.",
+    "when": "Read it when lint prints the one-line remeasured note, or when you turn the hint on to clean up old review markers in one pass.",
+    "example": "```text\ndrag-lint lint src\\Orders.pas --enable review-marker-remeasured\n```\n\nlists each remeasured marker and the `drag-lint allow` command that re-stamps it; run that command with `--apply` to write the new stamp.",
+    "flags": "`--enable review-marker-remeasured` turns the per-marker hint on; `drag-lint allow ... --apply` re-stamps; `--rule review-marker-stale` and `--rule review-marker-unused` are the related checks for markers that no longer match or no longer suppress anything."
+  },
   "wikiPage": "Review-Marker-Remeasured",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "1.56.0-alpha",
   "summary": "Writes a CycloneDX 1.6 JSON software bill of materials for a project from its index: the application, its library components and their dependencies",
   "intro": "Read this when a customer, an auditor or the EU Cyber Resilience Act asks which third-party code your application contains. sbom groups every unit of the compile closure into components named from an editable library catalogue (supplier, version, licence, purl); unknown libraries are listed as 'unknown supplier'. --map marks which units the linker really linked, --bsi writes the BSI TR-03183-2 fields, naming each one it cannot fill, and --vex states a VEX verdict per vulnerability: not_affected when nothing references or dispatches to the routine or the map does not link it, else in_triage.",
+  "help": {
+    "what": "`drag-lint sbom --project <x.dproj>` writes a CycloneDX 1.6 JSON software bill of materials from the index: the application, its library components and their dependencies. It groups every unit of the compile closure into components named from an editable library catalogue (supplier, version, licence, purl); libraries it does not know are listed as unknown supplier.",
+    "when": "Use it when a customer, an auditor or the EU Cyber Resilience Act asks which third-party code your application contains.",
+    "example": "```text\ndrag-lint sbom --project App.dproj --output App.cdx.json --app-version 4.2.0 --map App.map --bsi --creator \"Build team\" --creator-email build@example.com\n```\n\nwrites the SBOM, marks which units the linker really linked (from the map file) and fills the BSI TR-03183-2 fields, naming each one it could not fill.",
+    "flags": "`--output <file.cdx.json>`; `--exe <delivered.exe>` and `--app-version <v>` describe the application; `--db` and `--library-db` name the indexes; `--catalogue <file.json>` the library catalogue; `--map <file.map>` marks linked units; `--bsi` with `--creator` and `--creator-email` writes the BSI fields; `--vex <file.json>` adds vulnerability statements."
+  },
   "wikiPage": "sbom",
   "surfaces": [
     {

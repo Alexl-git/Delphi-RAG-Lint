@@ -7,6 +7,12 @@
   "since": "1.42.0-alpha",
   "summary": "Lint rule, OFF by default: a pointer into a memory stream buffer is used after the stream was freed",
   "intro": "Read this to see which pointer and free shapes stream-buffer-after-free follows, and why a TBytes copy of S.Bytes stays silent. Works per file, with or without an index.",
+  "help": {
+    "what": "`stream-buffer-after-free` is a lint rule, off by default (run it with `drag-lint lint` or `drag-lint lint-all`), that works per file with or without an index: it reports a pointer into a memory stream buffer (for example the result of `S.Memory`) that is used after the stream has been freed. A TBytes copy of `S.Bytes` stays silent, because it owns its data.",
+    "when": "Turn it on when code hands out raw pointers into a TMemoryStream or TBytesStream; a use after the free reads released memory and fails only now and then.",
+    "example": "```text\ndrag-lint lint src\\Export.pas --rule stream-buffer-after-free\n```\n\nprints each use of such a pointer after the stream was freed, with the line of the pointer and the line of the free.",
+    "flags": "`--rule stream-buffer-after-free` runs the rule although it is off by default; `lint-all --db <db>` runs it over a project; `--json` and `--labels` shape the output."
+  },
   "wikiPage": "stream-buffer-after-free",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "0.40.5-alpha",
   "summary": "Runs one read-only SQL statement against an index database and prints the result set",
   "intro": "Read this when your question has no verb of its own: sql runs one read-only SQL statement against an index database, for example a join across symbols, refs and files, with row and time caps.",
+  "help": {
+    "what": "`drag-lint sql --query \"SELECT ...\"` runs one read-only SQL statement against an index database and prints the result set, for the questions that have no verb of their own, such as a join across symbols, refs and files. Exactly one statement is allowed; an authorizer refuses ATTACH, PRAGMA, DDL and writes. The row cap is 200 and the time cap 10000 ms.",
+    "when": "Use it when no verb answers your question: ask `drag-lint schema --db <index>` for the table and column names, then write the query.",
+    "example": "```text\ndrag-lint sql --query \"select path from files\" --db _D-RAG\\App.sqlite --limit 20 --format json\n```\n\nprints at most 20 file paths as JSON, and says `truncated` and the `total_rows` when it cut the list.",
+    "flags": "`--query \"SELECT ...\"` or `--in <q.sql>` gives the statement; `--db <file.sqlite>` names the index; `--format text|json` or `--json`; `--limit N` sets the row cap (`--limit 0` is every row; with `--output` there is no cap unless you give one); `--timeout-ms N` sets the time cap; `--output <file>` writes the result to a file."
+  },
   "wikiPage": "sql",
   "surfaces": [
     {

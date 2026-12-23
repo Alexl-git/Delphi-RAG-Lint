@@ -7,6 +7,12 @@
   "since": "1.42.0-alpha",
   "summary": "Counts modern syntax in the parse of every unit, uncapped: Delphi 13 if-expressions, is not, not in; inline var/const; anonymous methods; multiline strings",
   "intro": "Read this when you want to know how much of a codebase uses a given syntax feature -- for example how many Delphi 13 if-expressions or is-not tests a downgrade would have to rewrite. It parses each unit at the call and counts shapes in the parse, so strings and comments never count and nothing is capped.",
+  "help": {
+    "what": "`drag-lint syntax-count` counts modern syntax in the tree-sitter parse of every unit, uncapped: Delphi 13 if-expressions, `is not` and `not in`, inline `var` and `const`, anonymous methods, multiline strings and more. It counts shapes in the parse, so strings and comments never count.",
+    "when": "Use it to measure how much of a codebase uses a syntax feature, for example how many Delphi 13 if-expressions a downgrade to an older compiler would have to rewrite.",
+    "example": "```text\ndrag-lint syntax-count --db _D-RAG\\App.sqlite --feature if-expr,is-not --per-file\n```\n\nprints the counts of if-expressions and `is not` tests per file.",
+    "flags": "`--db <file.sqlite>` or `--in <path>...` names what to count; `--feature <a,b>|all` selects features (if-expr, is-not, not-in, inline-var, inline-const and others); `--per-file` splits the counts by file; `--hits` lists each occurrence; `--json`."
+  },
   "wikiPage": "syntax-count",
   "surfaces": [
     {

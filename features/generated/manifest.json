@@ -953,6 +953,12 @@
       "since": "1.42.0-alpha",
       "summary": "index reads the library path, IDE variables and $(BDS) from the BDS key of the project's target; a missing key falls back to 37.0 with a one-line note",
       "intro": "Read this when a project targets an older Delphi: index follows it for the library path too, so units only that Delphi's Search Path names join the closure and their callers bind.",
+      "help": {
+        "what": "`drag-lint index --project <file.dproj>` reads the library path, the IDE variables and `$(BDS)` from the BDS key of the Delphi that the project targets, so units that only that Delphi's Search Path names join the compile closure and their callers bind. A missing key falls back to 37.0 with a one-line note.",
+        "when": "Use it when a project targets an older Delphi than the one installed: without it the units of that Delphi's own search path would be missing from the index.",
+        "example": "```text\ndrag-lint index --project Legacy.dproj --db _D-RAG\\Legacy.sqlite --target-compiler auto\n```\n\nindexes the project with the library path of the Delphi named in the .dproj; the note line tells you when it had to fall back to 37.0.",
+        "flags": "`--project <file.dproj>` and `--db`; `--target-compiler <ver|auto>` parses for that compiler; `--library-db <lib.sqlite>` names the library to use; `--wait-library <min>` and `--require-library` wait for or insist on it; `--max-file-kb`, `--no-use-ignore` and `--stall-exit-min <min>` tune the run. `drag-lint reconcile-project` reads the same key."
+      },
       "wikiPage": "target-bds-library-path",
       "surfaces": [
         {
@@ -1864,6 +1870,12 @@
       "since": "0.95.0-alpha",
       "summary": "Prints the live schema of an index database: schemaversion, every table and column, and row counts",
       "intro": "Read this when you need to know exactly what an index database contains before you query it: schema prints the schema version, every table and column, and row counts, read-only.",
+      "help": {
+        "what": "`drag-lint schema --db <file.sqlite>` prints the live schema of an index database: the schema version, every table and column, and the row counts, read-only. It is self-documenting, so the answer is always the schema the file really has.",
+        "when": "Use it before you write a `drag-lint sql` query against an index, to learn the table and column names and to see how much data each table holds.",
+        "example": "```text\ndrag-lint schema --db _D-RAG\\App.sqlite --format json --output schema.json\n```\n\nwrites the tables, columns and row counts to `schema.json`.",
+        "flags": "`--db <file.sqlite>` is required; `--format text|json` (or `--json`) chooses the format; `--output <file>` writes it to a file."
+      },
       "wikiPage": "schema",
       "surfaces": [
         {
@@ -1920,6 +1932,12 @@
       "since": "0.60.0-alpha",
       "summary": "Prints which database(s) drag-lint would actually use for a given project, file, or platform, without running a real query",
       "intro": "Read this when a query seems to answer from the wrong index: it prints which database(s) drag-lint would use for a project, a file or a platform, without running a real query.",
+      "help": {
+        "what": "`drag-lint resolve-dbs` prints which index database(s) drag-lint would use, without running a real query: with no argument the consumer list that query, lsp and serve would use (optionally per `--platform`), with `--project <file.dproj>` the one database that owns the project (the write target) and the field repository it finds, with `--in <file.pas>` the database of the project that owns a unit. In the IDE: drag-lint > Index & Maintenance > Show Resolved DBs (debug)....",
+        "when": "Use it when a query seems to answer from the wrong index, or when you need the exact `--db` path for another command.",
+        "example": "```text\ndrag-lint resolve-dbs --project App.dproj --json\n```\n\nprints the database that owns `App.dproj`; exit 2 names the manifest sections when none matches.",
+        "flags": "`--platform win32|win64` lists the library for that platform; `--project <file.dproj>` or `--in <file.pas>` selects one project or unit; `--repo <file>` names the field repository; `--config <path>` names a manifest; `--json` prints the result for scripts."
+      },
       "wikiPage": "Show-Resolved-DBs-debug",
       "surfaces": [
         {
@@ -4262,6 +4280,11 @@
       "since": "0.21.0-alpha",
       "summary": "Shows an index-backed completion list at the editor caret",
       "intro": "Read this when you want to know what you can type next at the editor caret: it shows an index-backed completion list, bound to Ctrl+Alt+C.",
+      "help": {
+        "what": "The IDE command drag-lint > Show Completion, bound to Ctrl+Alt+C, shows an index-backed completion list at the editor caret: the members and identifiers the index knows for the expression before the caret.",
+        "when": "Use it when you want to know what you can type next at the caret, or when the IDE's own code completion is slow or empty for a unit.",
+        "example": "Place the caret after `Order.` in the editor and press Ctrl+Alt+C; a list of the members of the type of `Order` opens, and choosing one inserts it."
+      },
       "wikiPage": "Show-Completion",
       "surfaces": [
         {
@@ -4293,6 +4316,11 @@
       "since": "0.21.0-alpha",
       "summary": "Shows parameter help for the call being typed at the editor caret",
       "intro": "Read this while writing a call and you need the parameter list and order of the routine: it shows signature help at the caret, bound to Ctrl+Alt+S.",
+      "help": {
+        "what": "The IDE command drag-lint > Show Signature Help, bound to Ctrl+Alt+S, shows the parameter list of the call being typed at the editor caret, from the index: the parameter names, types and order, and the overloads of the routine.",
+        "when": "Use it while writing a call when you need the parameter order or the overloads of a routine and the compiler's own help does not show.",
+        "example": "Type `Orders.Post(` and press Ctrl+Alt+S: the signature of `Post` appears, and with overloads each one is listed."
+      },
       "wikiPage": "Show-Signature-Help",
       "surfaces": [
         {
@@ -4324,6 +4352,11 @@
       "since": "0.30.0-alpha",
       "summary": "Shows a structural outline of the current unit",
       "intro": "Read this when you want a unit as a navigable outline of its types and members instead of scrolling the source: Show Structure opens that tree for the current unit.",
+      "help": {
+        "what": "The IDE command drag-lint > Show Structure opens a tree of the types and members of the current unit, built from the project index; double-click a node to jump to it. The same rows come from the command line as `drag-lint outline --in <unit.pas>`.",
+        "when": "Use it when you want a unit as a navigable outline instead of scrolling the source; the live-metrics line and the new-only filter of the form are described on their own pages.",
+        "example": "Open a unit and choose drag-lint > Show Structure. Expand a class and double-click a method to go to it. On the command line: `drag-lint outline --in src\\Orders.pas --db _D-RAG\\App.sqlite --no-locals`."
+      },
       "wikiPage": "Show-Structure",
       "surfaces": [
         {
@@ -4355,6 +4388,12 @@
       "since": "0.1.0-alpha",
       "summary": "Searches symbols by part of their name across the indexed projects",
       "intro": "Read this when you know or can guess a symbol name but not its file: Symbol Search finds types, methods and fields by part of their name across the indexed projects, bound to Ctrl+Alt+T. A selector beside the box picks where the typed letters must sit: anywhere in order (default), contains, or starts with.",
+      "help": {
+        "what": "The IDE command drag-lint > Symbol Search..., bound to Ctrl+Alt+T, finds types, methods and fields by part of their name across the indexed projects. A selector beside the box picks where the typed letters must sit: anywhere in order (default), contains, or starts with. The command-line twin is `drag-lint query --name <symbol-name>`.",
+        "when": "Use it when you know or can guess a symbol name but not its file.",
+        "example": "Press Ctrl+Alt+T, type `ordpost` and pick the hit from the list; the editor opens at its declaration. On the command line: `drag-lint query --name Post --db _D-RAG\\App.sqlite`.",
+        "flags": "`drag-lint query --name`: `--name <symbol-name>`, `--exact` switches the fuzzy fallback off, `--case-sensitive` restores byte-exact matching, `--project <x.dproj>` picks the project's index, `--db`, `--json`."
+      },
       "wikiPage": "Symbol-Search",
       "surfaces": [
         {
@@ -4414,6 +4453,12 @@
       "since": "0.17.0-alpha",
       "summary": "Shows the slice of code relevant to one symbol: its declaration, body, and immediate context",
       "intro": "Read this when you want only the code that matters for one symbol instead of the whole file: it shows the symbol declaration, body and immediate context.",
+      "help": {
+        "what": "`drag-lint slice --qname <Foo.TBar>` prints only the code that matters for one symbol: its declaration, its body and its immediate context. In the IDE: drag-lint > Inspect Symbol > Symbol Slice....",
+        "when": "Use it when you need the code of one symbol and not the whole file, for example to read a long unit cheaply or to give an AI assistant exactly the relevant lines.",
+        "example": "```text\ndrag-lint slice --qname Orders.TOrder.Post --db _D-RAG\\App.sqlite --format text\n```\n\nprints the declaration and the body of `TOrder.Post` with a little context around them.",
+        "flags": "`--qname <Foo.TBar>` the symbol; `--db <file.sqlite>` the index; `--format text|json`."
+      },
       "wikiPage": "Symbol-Slice",
       "surfaces": [
         {
@@ -4465,6 +4510,12 @@
       "since": "1.42.0-alpha",
       "summary": "Counts modern syntax in the parse of every unit, uncapped: Delphi 13 if-expressions, is not, not in; inline var/const; anonymous methods; multiline strings",
       "intro": "Read this when you want to know how much of a codebase uses a given syntax feature -- for example how many Delphi 13 if-expressions or is-not tests a downgrade would have to rewrite. It parses each unit at the call and counts shapes in the parse, so strings and comments never count and nothing is capped.",
+      "help": {
+        "what": "`drag-lint syntax-count` counts modern syntax in the tree-sitter parse of every unit, uncapped: Delphi 13 if-expressions, `is not` and `not in`, inline `var` and `const`, anonymous methods, multiline strings and more. It counts shapes in the parse, so strings and comments never count.",
+        "when": "Use it to measure how much of a codebase uses a syntax feature, for example how many Delphi 13 if-expressions a downgrade to an older compiler would have to rewrite.",
+        "example": "```text\ndrag-lint syntax-count --db _D-RAG\\App.sqlite --feature if-expr,is-not --per-file\n```\n\nprints the counts of if-expressions and `is not` tests per file.",
+        "flags": "`--db <file.sqlite>` or `--in <path>...` names what to count; `--feature <a,b>|all` selects features (if-expr, is-not, not-in, inline-var, inline-const and others); `--per-file` splits the counts by file; `--hits` lists each occurrence; `--json`."
+      },
       "wikiPage": "syntax-count",
       "surfaces": [
         {
@@ -13660,6 +13711,12 @@
       "since": "1.64.0-alpha",
       "summary": "Security rule, ON: a Format(..) string whose %s lands in a value position of SQL text; identifier positions are not reported",
       "intro": "Read this to see when sql-injection-format reports, which %s positions it leaves alone, and how it differs from sql-injection-concat.",
+      "help": {
+        "what": "`sql-injection-format` is a security rule, on by default, in `drag-lint lint`: it reports a `Format(..)` call whose format string is SQL text and whose `%s` lands in a value position, so a value is pasted into the statement instead of bound as a parameter. `%s` in an identifier position (a table or column name) is not reported. `sql-injection-concat` is the sibling for plain string concatenation.",
+        "when": "Run it on code that builds SQL with Format; it is the rule behind the finding \"SQL built with Format\" and points at the place to switch to parameters.",
+        "example": "```text\ndrag-lint lint src\\OrderData.pas --rule sql-injection-format\n```\n\nprints each `Format('... WHERE NAME = ''%s''', [pName])` style call with its line; replace the `%s` by a `:Name` parameter.",
+        "flags": "`--rule sql-injection-format` runs only this rule; `--disable sql-injection-format` switches it off; `--json` and `--labels` shape the output; `lint-all --db <db>` runs it over a whole project."
+      },
       "wikiPage": "sonar-security-rules",
       "surfaces": [
         {
@@ -19323,6 +19380,12 @@
       "since": "2.1.0",
       "summary": "Finds unjoined tables, missing keys, date keys, lists in a column and, in Firebird code, hidden errors, unused variables and open cursors",
       "intro": "Read this to see what the nine rules report in SQL strings, forms and .sql files, where they look for a key before they call it missing, and when they stay silent.",
+      "help": {
+        "what": "Lint rules for SQL strings, forms and .sql files: `sql-join-without-condition` (an unjoined table), `sql-table-without-primary-key`, `sql-date-primary-key`, `sql-foreign-key-missing`, `sql-list-in-column`, and, in Firebird procedure code, `sql-hidden-exception`, `sql-unused-variable` and `sql-cursor-not-closed`. Where a key is missing they first look for it in the whole schema before they report.",
+        "when": "Use them to review the SQL embedded in a project or kept in script files: a missing key or an unjoined table is usually a bug that a compiler never shows.",
+        "example": "```text\ndrag-lint lint scripts\\orders.sql --rule sql-join-without-condition,sql-table-without-primary-key\n```\n\nprints each unjoined table and each table without a primary key, with the line.",
+        "flags": "`--rule <id>[,<id>...]` selects rules (several are off by default); `--disable id1,id2` removes some; `--json` and `--labels` shape the output; `drag-lint rules --rule <id>` shows a rule's default and description."
+      },
       "wikiPage": "sql-schema-rules",
       "surfaces": [
         {
@@ -19502,6 +19565,12 @@
       "since": "2.0.0",
       "summary": "Finds = NULL and NULL in NOT IN, INSERT without a column list, SQL strings joined with no blank and (OFF) LIKE '%x', in Pascal strings, forms and .sql files",
       "intro": "Read this to see which SQL texts the four rules read, what each one reports, and why an assignment of NULL or a computed table name stays silent.",
+      "help": {
+        "what": "Four rules on the text of SQL: `sql-null-comparison` (`= NULL` and NULL inside NOT IN), `sql-insert-without-columns` (INSERT with no column list), `sql-joined-without-space` (SQL strings joined with no blank, so two words fuse) and `sql-like-leading-wildcard` (LIKE '%x', off by default). They read Pascal strings, forms and `.sql` files; an assignment of NULL or a computed table name stays silent.",
+        "when": "Use them when you review SQL for mistakes that run without an error and return the wrong rows.",
+        "example": "```text\ndrag-lint lint scripts\\orders.sql --rule sql-null-comparison,sql-insert-without-columns\n```\n\nprints each `= NULL` comparison and each INSERT without a column list, with the line.",
+        "flags": "`--rule <id>[,<id>...]` selects rules (name `sql-like-leading-wildcard` to switch it on); `--disable id1,id2` removes some; `--json` and `--labels` shape the output; on a `.pas` file the rules read its strings and the form beside it."
+      },
       "wikiPage": "sql-text-rules",
       "surfaces": [
         {
@@ -22127,6 +22196,11 @@
       "since": "1.57.0-alpha",
       "summary": "Shows only the findings of the current unit that the saved lint baseline does not hold; judges the editor buffer, so unsaved edits count",
       "intro": "Read this when an old unit carries hundreds of accepted findings and you want to see only what your change added. Tick new only above the Structure form tree: the Diagnostics list keeps the findings that are not in `<project>\\_D-RAG\\lint-baseline.json`, written by `lint-all --write-baseline`. Baseline fingerprints use one canonical path, so a baseline written from a relative path is honoured everywhere; unsaved edits in the editor buffer count.",
+      "help": {
+        "what": "Ticking new only above the Structure form tree (drag-lint > Show Structure) makes the Diagnostics list keep only the findings that the saved lint baseline does not hold. The baseline is `<project>\\_D-RAG\\lint-baseline.json`, written by `drag-lint lint-all --write-baseline`. The form judges the editor buffer, so unsaved edits count.",
+        "when": "Use it when an old unit carries hundreds of accepted findings and you want to see only what your change added.",
+        "example": "First run `drag-lint lint-all --db _D-RAG\\App.sqlite --write-baseline` once to accept today's findings. Then open drag-lint > Show Structure, tick new only and edit: only the findings you introduce are listed."
+      },
       "wikiPage": "Structure-New-Only",
       "surfaces": [
         {
@@ -23241,6 +23315,12 @@
       "since": "1.28.3-alpha",
       "summary": "Re-indexes the active project and re-lints the current unit on demand, so the Diagnostics panel drops findings already fixed",
       "intro": "Use it when the Diagnostics panel still shows a finding you have already fixed. Rules such as unused-unit-in-uses read the project index, and a save is not an edit, so this reindexes the project incrementally and re-lints the unit when that lands. Runs in the background; the status strip shows it.",
+      "help": {
+        "what": "The Rescan This Unit command (on the editor context menu of the drag-lint submenu) re-indexes the active project incrementally, as `drag-lint index --project <file.dproj>` does, and re-lints the current unit when the index run lands, so the Diagnostics panel drops findings that you already fixed. It runs in the background and the status strip shows it.",
+        "when": "Use it when the Diagnostics panel still shows a finding you have already fixed. Rules such as unused-unit-in-uses read the project index, and a save is not an edit of the index, so the finding stays until the project is re-indexed.",
+        "example": "Fix the unused unit in the uses clause, save, then right-click in the editor and choose Rescan This Unit from the drag-lint submenu. The status strip shows the reindex; when it ends the unit is linted again and the finding disappears. On the command line the index step alone is `drag-lint index --project App.dproj --db _D-RAG\\App.sqlite`.",
+        "flags": "The reindex part takes the flags of `index`: `--project <file.dproj>`, `--db <file.sqlite>`, `--dry-run` to preview, `--recompile` or `--rebuild` to re-parse more than the changed files, and `--watch [--interval N]` to keep indexing as files change."
+      },
       "wikiPage": "Rescan-this-unit",
       "surfaces": [
         {
@@ -23483,6 +23563,12 @@
       "since": "1.51.1-alpha",
       "summary": "A dl:ok stamped under an older hash still suppresses its finding; OFF by default since 1.67 (one stderr summary line); --enable lists each with its allow fix",
       "intro": "Read this when lint prints the one-line remeasured note on stderr or (with --enable review-marker-remeasured) shows the hint: the marker is still valid (routine unchanged, only the hash version moved) and one allow --apply re-stamps it.",
+      "help": {
+        "what": "`review-marker-remeasured` (page `docs\\wiki\\Review-Marker-Remeasured.md`) is the lint hint for a `dl:ok` marker stamped under an older hash version: the marker is still valid (the routine is unchanged, only the hash version moved) and keeps suppressing its finding. Since 1.67 the hint is off by default and `drag-lint lint` prints one summary line on stderr; `--enable review-marker-remeasured` lists each marker with the fix, a single `allow --apply` that re-stamps it.",
+        "when": "Read it when lint prints the one-line remeasured note, or when you turn the hint on to clean up old review markers in one pass.",
+        "example": "```text\ndrag-lint lint src\\Orders.pas --enable review-marker-remeasured\n```\n\nlists each remeasured marker and the `drag-lint allow` command that re-stamps it; run that command with `--apply` to write the new stamp.",
+        "flags": "`--enable review-marker-remeasured` turns the per-marker hint on; `drag-lint allow ... --apply` re-stamps; `--rule review-marker-stale` and `--rule review-marker-unused` are the related checks for markers that no longer match or no longer suppress anything."
+      },
       "wikiPage": "Review-Marker-Remeasured",
       "surfaces": [
         {
@@ -23793,6 +23879,12 @@
       "since": "1.50.0-alpha",
       "summary": "Lint rule, OFF: declarations losing classic or extended RTTI (typeless enums, record properties, narrowing directives, published generics, inline field types)",
       "intro": "Read this to see what rtti-unavailable reports and how generated persistence classes keep complete RTTI. It runs in lint-all, lint-project and lint over a project index.",
+      "help": {
+        "what": "`rtti-unavailable` is a lint rule (off by default, run by `drag-lint lint-all`, `lint-project` and `lint`): it reports declarations that lose classic or extended RTTI, such as typeless enums, record properties, narrowing directives, published generics and inline field types. Generated persistence classes need complete RTTI, so these are the shapes that silently break them.",
+        "when": "Turn it on when classes are read through RTTI (persistence, streaming, data binding) and you want to catch a declaration shape that would make the runtime see less than the source says.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule rtti-unavailable\n```\n\nprints each declaration that loses RTTI, with the file, line and the reason.",
+        "flags": "`--rule rtti-unavailable` runs the rule although it is off by default; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report; `drag-lint rules --rule rtti-unavailable` shows its description."
+      },
       "wikiPage": "rtti-unavailable",
       "surfaces": [
         {
@@ -23993,6 +24085,12 @@
       "since": "0.31.0-alpha",
       "summary": "Runs drag-lint's AST-level checks against a file",
       "intro": "Read this when you want to validate a single file against drag-lint AST-level checks: you get the issues found in the parse tree, as text or JSON.",
+      "help": {
+        "what": "`drag-lint check-ast <file>` runs the AST-level checks, which look at the parse tree rather than text, against one file and prints the issues as text or JSON. In the IDE the About window button Run AST Checks does the same for the active file.",
+        "when": "Use it when you want to validate one file against the parse-tree checks, for example in an editor integration or a pre-commit hook, without a whole-project run.",
+        "example": "```text\ndrag-lint check-ast src\\Orders.pas --format json --db _D-RAG\\App.sqlite\n```\n\nprints the issues found in the parse tree of `Orders.pas` as JSON.",
+        "flags": "`--rule <id>` runs one check; `--profile <name>` picks a lint profile; `--db PATH` and `--library-db <lib.sqlite>|none` name the indexes; `--format text|json` or `--json`; `--output <file>` writes the report to a file."
+      },
       "wikiPage": "Run-AST-Checks",
       "surfaces": [
         {
@@ -24048,6 +24146,11 @@
       "since": "0.22.0-alpha",
       "summary": "Runs drag-lint's diagnostics pass on a file automatically when it is saved, mirroring the LSP textDocument/didSave notification",
       "intro": "Read this to know why drag-lint findings refresh on their own: with automatic diagnostics on, the pass runs on a file each time you save it in the IDE. You can also trigger it by hand for the active editor with Ctrl+Alt+D or the About dialog button.",
+      "help": {
+        "what": "Run Diagnostics (didSave): with automatic diagnostics on, the drag-lint plugin runs its diagnostics pass on a file every time you save it in the IDE, mirroring the LSP `textDocument/didSave` notification, so the Diagnostics panel refreshes without a click. Run Diagnostics (Ctrl+Alt+D, or the button in drag-lint > About) triggers the same pass by hand for the active editor.",
+        "when": "Read it to know why findings refresh on their own after a save, and use Ctrl+Alt+D when automatic diagnostics are off or you want the pass before you save.",
+        "example": "Edit a unit so that it triggers a finding, save it with Ctrl+S and watch the Diagnostics panel update; to run it without saving press Ctrl+Alt+D or open drag-lint > About and choose Run Diagnostics."
+      },
       "wikiPage": "Run-Diagnostics-didSave",
       "surfaces": [
         {
@@ -24080,6 +24183,12 @@
       "since": "0.61.0-alpha",
       "summary": "Runs the whole rule catalog against a project's indexed code and reports every surviving finding -- the overall project health check",
       "intro": "Read this when you want an overall health check of a project: it runs the whole rule catalog over the indexed code and reports every surviving finding, optionally limited to one project with --project.",
+      "help": {
+        "what": "`drag-lint lint-all` runs the whole rule catalog over a project's indexed code and reports every surviving finding, the overall health check of a project. In the IDE it is drag-lint > Code Quality > Run Lint All (Full Report)..., optionally limited to one project.",
+        "when": "Use it for an overall check before a release or review, or to see what a rule change does to the whole project; for one file use `drag-lint lint <file>`.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --output lint-report.txt\n```\n\nwrites every finding to `lint-report.txt` and prints the totals; use `--json` for a machine-readable report.",
+        "flags": "`--db <file.sqlite>` or `--project <.dproj>` names the project; `--rule <id>` runs only some rules and `--disable id,...` removes some; `--output <report.txt>`, `--json`, `--labels` and `--quiet` shape the report; `--lint-third-party` includes library units; `--shared-db <db>` and `--library-db none` change the extra indexes; `--changed-since <rev>` reports only changed files; `--no-budget` lifts the time budget."
+      },
       "wikiPage": "Run-Lint-All-Full-Report",
       "surfaces": [
         {
@@ -24185,6 +24294,12 @@
       "since": "1.53.0-alpha",
       "summary": "Default-on lint rules: MAXLEN constants, literals, Copy counts, Size and DFM string fields checked against the field repository's column lengths",
       "intro": "Read this to see what schema-maxlen-drift and schema-length-bound report, where they get the column lengths (the field repository, never the index), which targets they resolve and why they stay silent without a repository.",
+      "help": {
+        "what": "Two default-on rules of `drag-lint lint-all`: `schema-maxlen-drift` (MAXLEN constants, string literals, Copy counts, Size and DFM string fields compared with the column lengths in the field repository) and `schema-length-bound` (a value that cannot fit its column). The lengths come from the field repository, never from the index, so the rules stay silent when there is no repository.",
+        "when": "Use them when a field repository describes your tables and you want to catch a constant or a form field that no longer matches the database column length.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule schema-maxlen-drift,schema-length-bound\n```\n\nprints each place whose length differs from the column, with the column and both lengths.",
+        "flags": "`--rule <id>[,<id>...]` selects rules; `--disable id,...` switches them off; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report."
+      },
       "wikiPage": "schema-lint",
       "surfaces": [
         {
@@ -24461,6 +24576,12 @@
       "since": "2.1.0",
       "summary": "Ten lint rules: Min/Max/EnsureRange, CreateFmt, RTL loops, default arguments; RWX memory, COM strings, root certificates",
       "intro": "Read this when code spells out what the RTL has a word for: a hand-written clamp, Create(Format(..)), a loop that repeats a character, a counter beside the loop variable, an argument that equals its default. These rules are OFF and fix only what is proven equal. Four more find writable and executable memory, SysFreeString on a Delphi string, a certificate added to the root store and an unused generic parameter.",
+      "help": {
+        "what": "Ten `drag-lint lint` rules, off by default, that find code spelled out where the RTL has a word for it and fix only what is proven equal: `manual-min-max` and `manual-inrange` (a hand-written clamp), Create(Format(..)) in place of CreateFmt, RTL loops, arguments that equal their default, plus four platform-call rules: writable and executable memory, SysFreeString on a Delphi string (`com-string-ownership`), a certificate added to the root store (`root-certificate-added`) and an unused generic parameter.",
+        "when": "Use them for a tidy-up pass on code that a library function already covers, or when you review a security finding about memory protection or the certificate store.",
+        "example": "```text\ndrag-lint lint src\\Util.pas --rule manual-min-max\n```\n\nprints each hand-written clamp with its line and the call that replaces it. Run `drag-lint lint src\\Util.pas --rule help` to list the rules.",
+        "flags": "`--rule <id>|help` runs one rule or lists them (the rules are off until named); `--disable id1,id2` removes some; `--json`, `--labels` shape the output; `--target-compiler <ver|auto>` drops advice that needs a newer compiler; `lint-all --db <db>` runs them over a project."
+      },
       "wikiPage": "simplification-rules",
       "surfaces": [
         {
@@ -25109,6 +25230,12 @@
       "since": "1.63.0-alpha",
       "summary": "Three refactoring smells as per-file lint rules, OFF by default: temp to query, primitive signatures, derived fields (G-60)",
       "intro": "Read this to see what replace-temp-with-query, primitive-obsession and derived-variable report, what each leaves alone, and how to switch them on (all three are off by default).",
+      "help": {
+        "what": "Three refactoring smells as per-file `drag-lint lint` rules, all off by default: `replace-temp-with-query` (a temporary variable that holds a query result), `primitive-obsession` (a signature that passes several primitives where an object belongs) and `derived-variable` (a variable that can be computed from another).",
+        "when": "Use them in a review or clean-up pass when you want hints about structure rather than correctness; they are off by default because they suggest rather than prove.",
+        "example": "```text\ndrag-lint lint src\\Orders.pas --rule replace-temp-with-query,primitive-obsession,derived-variable\n```\n\nprints each smell with the line and what it leaves alone; name a rule with `--rule` to switch it on.",
+        "flags": "`--rule <id>[,<id>...]` switches the named off-by-default rules on; `--disable id1,id2` removes rules; `--json`, `--labels` shape the output; `--rules-dir <dir>` loads your own rule files."
+      },
       "wikiPage": "smell-rules-g60-and-halstead",
       "surfaces": [
         {
@@ -25370,6 +25497,12 @@
       "since": "1.62.0-alpha",
       "summary": "Project rule, OFF by default: an interface with one implementor or a class with one direct descendant in the index (G-59)",
       "intro": "Read this to see what speculative-generality reports, why a heir outside the index is not seen, and how to review a finding. It runs in lint-all and lint-project over a project index.",
+      "help": {
+        "what": "`speculative-generality` is a project rule, off by default, run by `drag-lint lint-all` and lint-project: it reports an interface with one implementor, or a class with one direct descendant, in the index. A heir that lives outside the index is not seen, so review a finding before you merge the types.",
+        "when": "Use it to find abstraction that was added in case it was needed and has only one user; it is a hint for a design review, not an error.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule speculative-generality\n```\n\nprints each single-implementor interface and single-descendant class with the unit and line; mark a deliberate one with a `dl:ok` review comment.",
+        "flags": "`--rule speculative-generality` runs the rule although it is off by default; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report."
+      },
       "wikiPage": "smell-rules-and-repair-time",
       "surfaces": [
         {
@@ -26543,6 +26676,12 @@
       "since": "1.42.0-alpha",
       "summary": "Lint rule, OFF by default: a pointer into a memory stream buffer is used after the stream was freed",
       "intro": "Read this to see which pointer and free shapes stream-buffer-after-free follows, and why a TBytes copy of S.Bytes stays silent. Works per file, with or without an index.",
+      "help": {
+        "what": "`stream-buffer-after-free` is a lint rule, off by default (run it with `drag-lint lint` or `drag-lint lint-all`), that works per file with or without an index: it reports a pointer into a memory stream buffer (for example the result of `S.Memory`) that is used after the stream has been freed. A TBytes copy of `S.Bytes` stays silent, because it owns its data.",
+        "when": "Turn it on when code hands out raw pointers into a TMemoryStream or TBytesStream; a use after the free reads released memory and fails only now and then.",
+        "example": "```text\ndrag-lint lint src\\Export.pas --rule stream-buffer-after-free\n```\n\nprints each use of such a pointer after the stream was freed, with the line of the pointer and the line of the free.",
+        "flags": "`--rule stream-buffer-after-free` runs the rule although it is off by default; `lint-all --db <db>` runs it over a project; `--json` and `--labels` shape the output."
+      },
       "wikiPage": "stream-buffer-after-free",
       "surfaces": [
         {
@@ -26756,6 +26895,12 @@
       "since": "1.37.0-alpha",
       "summary": "Six taint rules (SQL, command, path, deserialization, HTML, log) follow index data_flows facts from a source to a sink",
       "intro": "Read this when you want to find tainted values reaching a SQL, command or file-path sink across routines and units. The rules run in lint-all and in lint with a store; the catalogues of sources, sinks and propagators are editable JSON. Since 1.56 the deserialization, HTML-output and log rules are built in, and a value flowing through the else part of an except block is followed (wiki section Taint through exceptions). Since 1.68 database columns (TField.AsString and friends) are sources too, for the SQL-injection rule only (G-73).",
+      "help": {
+        "what": "Six taint rules of `drag-lint lint-all` follow data-flow facts from a source to a sink across routines and units: `taint-sql-injection`, `taint-command-injection`, `taint-path-traversal`, `taint-deserialization`, `taint-html-output` and `taint-log` (the last is off by default). The catalogues of sources, sinks and propagators are editable JSON files, and a value that flows through the else part of an except block is followed.",
+        "when": "Use them when you want to find user input reaching a SQL statement, a command line, a file path, a deserializer, HTML output or a log without passing a check.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-sql-injection,taint-path-traversal\n```\n\nprints each flow with its source, the routines it passes and the sink.",
+        "flags": "`--rule <id>[,<id>...]` selects rules (name `taint-log` to switch it on); `--disable id,...` removes some; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report; the switch `taint.envSource` (see `drag-lint settings list`) decides whether GetEnvironmentVariable counts as a source."
+      },
       "wikiPage": "taint-analysis",
       "surfaces": [
         {
@@ -27154,6 +27299,12 @@
       "since": "1.38.0-alpha",
       "summary": "Names the Delphi the code is for: lint drops advice needing a newer compiler; index parses `VER<N>0` / `CompilerVersion` branches for it",
       "intro": "Read this when your code must still build on an older Delphi (12, 10.4, XE7, 5 ...): pass --target-compiler or set target_compiler in drag-lint-lint.json, and lint stops suggesting syntax that compiler cannot take.",
+      "help": {
+        "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
+        "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects.",
+        "example": "```text\ndrag-lint lint src\\Orders.pas --target-compiler 10.4\ndrag-lint rules --target-compiler 10.4 --project App.dproj\n```\n\nthe first lints without advice that needs a newer compiler; the second lists the rules with their `target_active` state.",
+        "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
+      },
       "wikiPage": "target-compiler",
       "surfaces": [
         {
@@ -30267,6 +30418,12 @@
       "since": "1.10.0-alpha",
       "summary": "Reads or extends the dl:shared marker on a unit, recording which projects share it",
       "intro": "Read this when one unit is used by more than one project and you want that recorded in the source: shared-unit shows or extends the dl:shared marker, as a dry run until you add --apply.",
+      "help": {
+        "what": "`drag-lint shared-unit --in <file.pas>` reads the `dl:shared` marker of a unit, which records which projects share it, and with `--add-project <name>` extends it. It is a dry run until you add `--apply`.",
+        "when": "Use it when one unit is compiled by more than one project and you want that recorded in the source, so a rename or a fix on it can be checked in every owning project.",
+        "example": "```text\ndrag-lint shared-unit --in src\\Shared\\Consts.pas --add-project Billing\n```\n\nshows the marker as it would read; repeat with `--apply` to write it.",
+        "flags": "`--in <file.pas>` is required; `--add-project <name>` (repeatable) adds a project; `--apply` writes; `--json` prints the result for scripts."
+      },
       "wikiPage": "shared-unit",
       "surfaces": [
         {
@@ -32544,6 +32701,12 @@
       "since": "0.69.0-alpha",
       "summary": "Deletes a symbol if and only if it has zero references in the index",
       "intro": "Read this when you want to remove dead code without breaking a live caller: safe-delete deletes a symbol only if the index shows zero references to it. Since 1.62 --apply is built with `--project <X.dproj>` and rolled back on a failed build (--no-compile-gate writes unbuilt). Without --apply it is a dry run that writes nothing (--json too). Exit 0 for a preview or a completed delete, 1 when no edit is computed, 2 when the symbol is still referenced (REFUSED), the arguments are incomplete or the --db is missing.",
+      "help": {
+        "what": "`drag-lint safe-delete --name <QName>` deletes a symbol if and only if the index shows zero references to it. Without `--apply` it is a dry run that writes nothing (`--json` too). With `--apply --project <X.dproj>` it builds the project and rolls the edit back when the build fails. In the IDE: drag-lint > Refactor > Safe Delete Symbol....",
+        "when": "Use it when you want to remove dead code without breaking a live caller; if something still uses the symbol, the verb refuses and lists the users.",
+        "example": "```text\ndrag-lint safe-delete --name Orders.OldTotal --db _D-RAG\\App.sqlite\n```\n\nprints the edit, or the references that block the delete. Repeat with `--apply --project App.dproj` to write it through the compile gate. Exit 0 is a preview or a completed delete, 1 when no edit is computed, 2 when the delete is refused.",
+        "flags": "`--name <QName>` the symbol; `--apply` writes; `--project <X.dproj>` builds before and after; `--no-compile-gate` writes without building; `--no-backup`; `--preview-json` or `--json`; `--rsvars <bat>` and `--build-timeout <s>` tune the build; `--db` names the index."
+      },
       "wikiPage": "safe-delete",
       "surfaces": [
         {
@@ -36888,6 +37051,12 @@
       "since": "0.98.0-alpha",
       "summary": "The same reverse call tree, rendered into the IDE's Messages window so each line navigates to the caller",
       "intro": "Read this when you want to click through the callers of a symbol instead of reading a flat report: the IDE shows the reverse call tree in the Messages window, and each line jumps to the caller.",
+      "help": {
+        "what": "The IDE command drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)... renders the tree of callers of the symbol under the caret into the IDE Messages window, one line per caller, so that clicking a line jumps to that caller. The same tree comes from the command line as `drag-lint reverse-calltree --qname <X>`.",
+        "when": "Use it when you want to walk the callers of a routine by clicking, instead of reading a flat report or a graph picture.",
+        "example": "Put the caret on a routine name, choose drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)..., pick the depth and look at the Messages window: each caller is a line you can click. The command-line twin is `drag-lint reverse-calltree --qname Orders.TOrder.Post --depth 3 --db _D-RAG\\App.sqlite`.",
+        "flags": "`--qname <X>` the routine; `--depth N` how many levels; `--direction callers|callees`; `--calls-only` hides the non-call edges; `--format text|json|dot|mermaid`; `--output F`; `--render <folder>` draws a picture; `--db PATH` is repeatable."
+      },
       "wikiPage": "Reverse-Call-Tree-clickable-Messages-window",
       "surfaces": [
         {
@@ -36956,6 +37125,12 @@
       "since": "0.96.0-alpha",
       "summary": "Builds the tree of callers of a chosen symbol, transitively, to a chosen depth",
       "intro": "Read this before changing a routine and you want to know how far the change could ripple back through its callers: it builds the tree of callers to the depth you choose, or the callees with --direction callees.",
+      "help": {
+        "what": "`drag-lint reverse-calltree --qname <X>` builds the tree of callers of a symbol, transitively, to the depth you choose; `--direction callees` builds the tree of what it calls instead. The tree is cycle-guarded. In the IDE: drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)....",
+        "when": "Use it before you change a routine and want to know how far the change could ripple back through its callers.",
+        "example": "```text\ndrag-lint reverse-calltree --qname Orders.TOrder.Post --depth 3 --format mermaid --db _D-RAG\\App.sqlite\n```\n\nprints the callers of `TOrder.Post` up to three levels as a Mermaid diagram; use `--format text` for an indented list.",
+        "flags": "`--qname <X>` the routine; `--direction callers|callees` (callers is the default); `--depth N`; `--calls-only` keeps only call edges; `--format text|json|dot|mermaid` or `--json`; `--output F` writes a file; `--render <folder>` draws the picture; `--db PATH` is repeatable."
+      },
       "wikiPage": "Reverse-Call-Tree-who-calls-this-N-deep",
       "surfaces": [
         {
@@ -37027,6 +37202,12 @@
       "since": "1.56.0-alpha",
       "summary": "Writes a CycloneDX 1.6 JSON software bill of materials for a project from its index: the application, its library components and their dependencies",
       "intro": "Read this when a customer, an auditor or the EU Cyber Resilience Act asks which third-party code your application contains. sbom groups every unit of the compile closure into components named from an editable library catalogue (supplier, version, licence, purl); unknown libraries are listed as 'unknown supplier'. --map marks which units the linker really linked, --bsi writes the BSI TR-03183-2 fields, naming each one it cannot fill, and --vex states a VEX verdict per vulnerability: not_affected when nothing references or dispatches to the routine or the map does not link it, else in_triage.",
+      "help": {
+        "what": "`drag-lint sbom --project <x.dproj>` writes a CycloneDX 1.6 JSON software bill of materials from the index: the application, its library components and their dependencies. It groups every unit of the compile closure into components named from an editable library catalogue (supplier, version, licence, purl); libraries it does not know are listed as unknown supplier.",
+        "when": "Use it when a customer, an auditor or the EU Cyber Resilience Act asks which third-party code your application contains.",
+        "example": "```text\ndrag-lint sbom --project App.dproj --output App.cdx.json --app-version 4.2.0 --map App.map --bsi --creator \"Build team\" --creator-email build@example.com\n```\n\nwrites the SBOM, marks which units the linker really linked (from the map file) and fills the BSI TR-03183-2 fields, naming each one it could not fill.",
+        "flags": "`--output <file.cdx.json>`; `--exe <delivered.exe>` and `--app-version <v>` describe the application; `--db` and `--library-db` name the indexes; `--catalogue <file.json>` the library catalogue; `--map <file.map>` marks linked units; `--bsi` with `--creator` and `--creator-email` writes the BSI fields; `--vex <file.json>` adds vulnerability statements."
+      },
       "wikiPage": "sbom",
       "surfaces": [
         {
@@ -37134,6 +37315,12 @@
       "since": "0.12.0-alpha",
       "summary": "Scans source for TODO/FIXME/HACK/XXX/REVIEW/NOTE markers",
       "intro": "Read this when you want to see the outstanding work left in code: it lists TODO, FIXME, HACK, XXX, REVIEW and NOTE markers in a path, as text or JSON.",
+      "help": {
+        "what": "`drag-lint todos [<path>]` scans source for TODO, FIXME, HACK, XXX, REVIEW and NOTE markers in a path and lists them as text or JSON. In the IDE: drag-lint > Code Quality > Scan TODOs / FIXMEs....",
+        "when": "Use it when you want to see the outstanding work left in the code, for example before a release or at the start of a clean-up.",
+        "example": "```text\ndrag-lint todos src --json\n```\n\nprints one row per marker with the file, line, marker word and text.",
+        "flags": "`<path>` names the folder or file to scan (default the current folder); `--json` prints the rows for tools."
+      },
       "wikiPage": "Scan-TODOs-FIXMEs",
       "surfaces": [
         {
@@ -37181,6 +37368,12 @@
       "since": "1.69.0-alpha",
       "summary": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture",
       "intro": "Read this when a call graph, a call tree, an implementors list or the circular uses are easier to see as a picture. The Call Graph tab has a Show as Graph button and right-click items; the Uses & Dependencies menu draws the others. The engine draws: parallel call sites merge into one edge x2, nodes read Class.Method with the unit below, colours follow the unit and the routine you asked about is outlined in dark red. The circular uses show in red every edge the default cycles --plan / --fix removes. Solid edges are EXTRACTED (resolved); dashed ones labelled inferred 0.50 are INFERRED guesses.",
+      "help": {
+        "what": "Draws the graph-shaped reports as a picture: the call graph (`drag-lint butterfly --qname <X>`), a call tree, the implementors of an interface, the unit graph and the circular uses (`drag-lint cycles --db <index>`). In the IDE use drag-lint > Uses & Dependencies > Show as Graph > Call Graph (Butterfly)..., the other Show as Graph items, drag-lint > Generate & Export > Show Graph (unit dependencies)..., or Show as Graph on the Call Graph tab. Parallel call sites merge into one edge x2; nodes read Class.Method with the unit below.",
+        "when": "Use it when a call graph, call tree, implementors list or circular uses are easier to see than to read.",
+        "example": "```text\ndrag-lint butterfly --qname Orders.TOrder.Post --depth 2 --format dot --render graphs --db _D-RAG\\App.sqlite\n```\n\ndraws the callers and callees of `TOrder.Post`, two levels each way, into the folder `graphs`.",
+        "flags": "`butterfly`: `--qname <X>`, `--depth N`, `--calls-only`, `--format dot|mermaid|text|json`, `--output F`, `--render <folder>`, `--db PATH`. `cycles`: `--db`, `--edges`, `--causes`, `--hub`, `--plan` and the other options of that verb."
+      },
       "wikiPage": "Show-as-Graph",
       "surfaces": [
         {
@@ -37384,6 +37577,12 @@
       "since": "0.96.0-alpha",
       "summary": "Opens the call graph rooted at the symbol represented by a Structure-tree node",
       "intro": "Read this when you are looking at a symbol in the Structure outline and want to see who calls it or what it calls: right-click the node to open the call graph rooted there.",
+      "help": {
+        "what": "Show in Call Graph is an item on the right-click menu of the Structure form tree: it opens the call graph rooted at the symbol of the clicked node, as `drag-lint reverse-calltree --qname <X>` would compute it. The graph tab shows who calls the symbol and what it calls.",
+        "when": "Use it when you are looking at a symbol in the Structure outline (drag-lint > Show Structure) and want to see who calls it or what it calls without typing its name anywhere.",
+        "example": "Open drag-lint > Show Structure, right-click a routine node and choose Show in Call Graph. The call graph opens with that routine as its root. The command-line twin is `drag-lint reverse-calltree --qname Orders.TOrder.Post --depth 2 --db _D-RAG\\App.sqlite`.",
+        "flags": "The call graph is the output of `reverse-calltree`: `--qname <X>`, `--direction callers|callees`, `--depth N`, `--calls-only`, `--format text|json|dot|mermaid`, `--db PATH`."
+      },
       "wikiPage": "Show-in-Call-Graph",
       "surfaces": [
         {
@@ -37448,6 +37647,12 @@
       "since": "0.21.0-alpha",
       "summary": "Surfaces bindings the compiler does not make obvious: Spring4D container registrations and DFM event hookups for a type",
       "intro": "Read this when you are tracing how an interface gets resolved or which handler a DFM event really calls: it shows the Spring4D container registrations and DFM event hookups the compiler does not make obvious.",
+      "help": {
+        "what": "`drag-lint wiring --qname <IIntf|TForm>` shows the bindings the compiler does not make obvious: the Spring4D container registrations that resolve an interface to a class, and the DFM event hookups of a form (which handler an event really calls). `drag-lint wiring --coverage` lists the DI registrations that were not resolved to an interface-to-class pair. In the IDE: drag-lint > Uses & Dependencies > Show Wiring (Spring4D DI + DFM events)....",
+        "when": "Use it when you trace how an interface gets resolved at run time, or which handler a DFM event really calls.",
+        "example": "```text\ndrag-lint wiring --qname IOrderService --db _D-RAG\\App.sqlite\n```\n\nprints the container registrations that bind `IOrderService` and the class each one resolves to.",
+        "flags": "`--qname <IIntf|TForm>` the interface or form; `--coverage` lists unresolved registrations instead; `--db <file.sqlite>`; `--format text|json`."
+      },
       "wikiPage": "Show-Wiring-Spring4D-DI-DFM-events",
       "surfaces": [
         {
@@ -37503,6 +37708,12 @@
       "since": "1.60.0-alpha",
       "summary": "Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental",
       "intro": "Read this when you want browsable API documentation of a Delphi project without a server. site writes plain HTML from the index: a hub with every unit, its classes and a search box, and a page per unit and class / interface with its DocInsight text, members and charts. Each routine lists its callers (as find-callers --resolved), impact (as impact), .dfm event and tables; a form lists its .dfm wiring, a class has a has-a chart. A re-run writes only changed files; the same index gives the same bytes.",
+      "help": {
+        "what": "`drag-lint site --db <project.sqlite> --output <dir>` writes an offline API reference site as plain HTML files from the index, no server needed: a hub (`index.html`) with every unit, its classes and a search box, and a page per unit and per class or interface with its DocInsight text, members and charts. Each routine lists its callers, impact, DFM event and tables; a form lists its DFM wiring. Rerunning updates only what changed.",
+        "when": "Use it when you want browsable documentation of a Delphi project to share on a file share or a web server, or to read offline.",
+        "example": "```text\ndrag-lint site --project App.dproj --output docs-site\n```\n\nwrites `docs-site\\index.html` and the unit and type pages; open `index.html` in a browser.",
+        "flags": "`--db <project.sqlite>` or `--project <x.dproj>` names the index; `--output <dir>` is required; `--max-pages N` caps the number of pages; `--full` rewrites every page instead of only the changed ones."
+      },
       "wikiPage": "site",
       "surfaces": [
         {
@@ -37574,6 +37785,12 @@
       "since": "2.1.0",
       "summary": "Writes the lint result, metrics and coverage of one revision as a small zip into a shared folder, without full paths or user names",
       "intro": "Read this when several developers or build machines should see one result. team-export runs lint-all and puts what it found, with the revision it belongs to, into a store folder. The same revision gives the same content from every checkout.",
+      "help": {
+        "what": "`drag-lint team-export --project <x.dproj> --output <store folder>` runs lint-all and writes what it found (the lint result, metrics and coverage), with the revision it belongs to, as one small zip per project and revision into a shared folder. The bundle holds no full paths or user names, and the same revision gives the same content from every checkout.",
+        "when": "Use it when several developers or build machines should see one result: run it in the build, then `drag-lint team-site` turns the store into pages.",
+        "example": "```text\ndrag-lint team-export --project App.dproj --output \\\\share\\dl-store --revision r1234 --branch main\n```\n\nwrites the bundle for revision `r1234` of branch `main` into the share.",
+        "flags": "`--project <x.dproj>` and `--db <db>`; `--output <store folder>` is required; `--revision <rev>`, `--commit-time <iso time>`, `--branch <name>`, `--name <project>` describe the revision; `--author` keeps the author name; `--no-messages` leaves out the finding messages; the lint-all configuration flags also apply."
+      },
       "wikiPage": "team-results",
       "surfaces": [
         {
@@ -37649,6 +37866,12 @@
       "since": "2.1.0",
       "summary": "Makes static HTML pages from the results team-export stored: trend, new and fixed findings, top rules and units per project",
       "intro": "Read this to see whether a project gets better or worse, and since which revision, without a server. The pages are plain files for a share or any web server. A trend breaks, with the reason, where two revisions were checked differently.",
+      "help": {
+        "what": "`drag-lint team-site --store <store folder> --output <html folder>` makes static HTML pages, offline and without a server or an index, from the bundles that `drag-lint team-export` stored: the project list, and per project and branch the trend by severity, new and fixed findings since the previous revision, top rules and units, size, coverage and all revisions. A trend breaks, with the reason, where two revisions were checked differently.",
+        "when": "Use it to see whether a project gets better or worse, and since which revision, and to publish that on a file share or any web server.",
+        "example": "```text\ndrag-lint team-site --store \\\\share\\dl-store --output \\\\share\\dl-pages\n```\n\nwrites the pages; open `index.html` of the output folder in a browser.",
+        "flags": "`--store <store folder>` is the folder `team-export` wrote to; `--output <html folder>` is where the pages go."
+      },
       "wikiPage": "team-results",
       "surfaces": [
         {
@@ -37698,6 +37921,12 @@
       "since": "2.1.0",
       "summary": "Reads a DUnitX / NUnit / JUnit result file, matches the tests to the index, and lists failed, slowest and never-run tests",
       "intro": "Read this when your tests already write an XML result file and you want to see which tests failed, which are slowest, and which [Test] methods nobody registered. import-tests matches each result to a [Test] method of the test project's index and stores it beside the index; tests answers from that file. Nothing is written into the index.",
+      "help": {
+        "what": "`drag-lint import-tests --in <results.xml> --db <db>` reads the result file of a test run (NUnit 2 as DUnitX writes it, NUnit 3 or JUnit; the root element decides, any other root is refused by name) and matches every test to a `[Test]` method of the index. `drag-lint tests --db <db>` then answers from it: the counts, the failed tests with their messages, the slowest tests and the `[Test]` methods nobody registered. Nothing is written into the index.",
+        "when": "Use it when your tests already write an XML result file and you want to see which tests failed, which are slowest and which `[Test]` methods never ran.",
+        "example": "```text\ndrag-lint import-tests --in results.xml --db _D-RAG\\Tests.sqlite\ndrag-lint tests --db _D-RAG\\Tests.sqlite --failed\n```\n\nthe first stores the results beside the index; the second lists each failed test with its message and the file and line of its method.",
+        "flags": "`import-tests`: `--in <results.xml>` (repeatable), `--db <db>`, `--json`. `tests`: `--db <db>`, `--failed`, `--slowest <N>`, `--not-run`, `--fail-on-failed` (a non-zero exit when a test failed), `--json`."
+      },
       "wikiPage": "test-results",
       "surfaces": [
         {
@@ -38512,6 +38741,12 @@
       "since": "1.69.0-alpha",
       "summary": "Draw where an edited field goes, client to server to column and back: ask round-trip --mode data-flow",
       "intro": "Read this when the full round-trip chart is too large to follow. The same report is drawn with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing.",
+      "help": {
+        "what": "`drag-lint ask round-trip --target <Form>.<Control> --mode data-flow` draws the round-trip trace of an edited field (client to server to column and back) with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing. `--mode full` (the default) draws every step; the text answer is the same in both modes.",
+        "when": "Use it when the full round-trip chart is too large to follow and you want the data path alone.",
+        "example": "```text\ndrag-lint ask round-trip --target TOrderForm.edQty --mode data-flow --project App.dproj --out-root charts\n```\n\nwrites the data-flow diagram of where an edit of `edQty` goes and where it comes back from, beside the text answer.",
+        "flags": "`--target <Form>.<Control>` the control to trace; `--mode full|data-flow` the picture; `--project`, `--db` and the related index options (`--server-db`, `--sql-db`, `--counterpart-db`) say which indexes to read; `--depth N` and `--cap N` bound the trace; `--out-root <folder>` where charts are written; `--allow-stale` accepts an old index."
+      },
       "wikiPage": "round-trip-data-flow",
       "surfaces": [
         {
@@ -40474,6 +40709,12 @@
       "since": "1.57.0-alpha",
       "summary": "Shows the length and cyclomatic complexity of the routine under the caret, from the index",
       "intro": "Read this when you want to see how long and how branchy the routine you are editing is without running a report. The line under the Structure form tree names the routine the caret is in, its body lines and its cyclomatic complexity, read from the project index (metrics --level routine).",
+      "help": {
+        "what": "The line under the Structure form tree (drag-lint > Show Structure) names the routine the caret is in, its number of body lines and its cyclomatic complexity, read live from the project index. `drag-lint metrics --level routine` gives the same figures for a whole project.",
+        "when": "Use it while you edit when you want to see how long and how branchy the current routine is without running a report.",
+        "example": "Open drag-lint > Show Structure and click inside a routine: the line below the tree shows its name, body lines and complexity. For the whole project: `drag-lint metrics --db _D-RAG\\App.sqlite --level routine --top 20`.",
+        "flags": "`drag-lint metrics`: `--db <db>`; `--level routine,class,unit,folder|all`; `--in <path prefix>`; `--top <n>` the worst n; `--save` stores a snapshot and `--trend` compares with it; `--halstead` and `--duplication` add those measures; `--json`."
+      },
       "wikiPage": "Structure-Live-Metrics",
       "surfaces": [
         {
@@ -41418,6 +41659,12 @@
       "since": "0.4.0-alpha",
       "summary": "Starts the MCP (Model Context Protocol) stdio server, for AI clients such as Claude or Cursor to query a drag-lint index",
       "intro": "Read this when you want an AI assistant such as Claude or Cursor to query a drag-lint index: serve starts an MCP stdio server over the database you give it. The IDE does not use it; the IDE uses lsp.",
+      "help": {
+        "what": "`drag-lint serve --db <file.sqlite>` starts the MCP (Model Context Protocol) stdio server over the index you give it, so an AI client such as Claude or Cursor can call the drag-lint tools (find_symbol, find_callers, get_context_bundle and the others). The IDE does not use it; the IDE uses `drag-lint lsp`.",
+        "when": "Use it when you wire an AI assistant to a project: register `drag-lint serve --db <index>` as an MCP server in the client's configuration.",
+        "example": "```text\ndrag-lint serve --db _D-RAG\\App.sqlite\n```\n\nwaits for MCP messages on stdin. In an MCP client configuration give this command and its arguments as the server's command line.",
+        "flags": "`--db <file.sqlite>` is repeatable and every index is opened; with none, the project index and every library section are used. `--json` selects JSON output where a tool offers it."
+      },
       "wikiPage": "serve",
       "surfaces": [
         {
@@ -41463,6 +41710,11 @@
       "since": "1.28.3-alpha",
       "summary": "One Inno Setup installer for the engine, Graphviz dot, the IDE plugin, ConvRulesEditor, drag-lint-graph and YADF",
       "intro": "`drag-lint-setup-<version>.exe` installs the whole tool set per user or for all users, registers the IDE plugins only where RAD Studio 13 is installed, and uninstalls only what it wrote. It carries the Microsoft C runtime the parser DLLs need, so no VC++ redistributable is required.",
+      "help": {
+        "what": "`drag-lint-setup-<version>.exe` (page `docs\\wiki\\Setup-Installer.md`) is one Inno Setup installer for the engine, Graphviz dot, the IDE plugin, ConvRulesEditor, drag-lint-graph and YADF. It installs per user or for all users, registers the IDE plugins only where RAD Studio 13 is installed, uninstalls only what it wrote, and carries the Microsoft C runtime that the parser DLLs need, so no VC++ redistributable is required.",
+        "when": "Use it to install or upgrade the whole tool set on a machine; it is the first step of the Quick Start.",
+        "example": "Run `drag-lint-setup-2.3.0.exe`, choose per user or all users, tick the components you want and finish. Afterwards `drag-lint --version` prints the installed version and drag-lint appears in the RAD Studio menu bar."
+      },
       "wikiPage": "Setup-Installer",
       "surfaces": [
         {
@@ -46551,6 +46803,12 @@
       "since": "0.41.0-alpha",
       "summary": "Internal lookup verb: ranks the units that declare a symbol, to decide which unit a uses clause needs",
       "intro": "Internal and not listed in --help: given a symbol name (and optionally the file that needs it), it ranks the units whose interface declares that symbol. For everyday work use find-unit, or check-unit --resolve-uses to annotate undeclared identifiers.",
+      "help": {
+        "what": "`drag-lint resolve-uses --name <Symbol>` is an internal lookup verb that ranks the units whose interface declares that symbol, optionally for the file that needs it (`--in <file.pas>`). It is not listed in `--help`; the IDE quick-fixes and `check-unit --resolve-uses` call it to decide which unit a uses clause needs.",
+        "when": "Use it only when you script around the uses-clause quick-fixes. For everyday work use `drag-lint find-unit --name <X> --in <file.pas>`, which answers the same question for people.",
+        "example": "```text\ndrag-lint resolve-uses --name TStringBuilder --in src\\Report.pas --db _D-RAG\\App.sqlite --json\n```\n\nprints the candidate units for `TStringBuilder` in rank order, best first.",
+        "flags": "`--name <Symbol>` is required; `--in <file.pas>` ranks for that file's context; `--kind K` restricts the symbol kind; `--db <file.sqlite>` names the index; `--json` prints rows for scripts."
+      },
       "wikiPage": "Maintenance",
       "surfaces": [
         {
@@ -46604,6 +46862,11 @@
       "since": "1.13.0-alpha",
       "summary": "Umbrella self-test dispatcher (manifest-merge, glob, closure, dbselect, drift) used by the test battery, not a user verb",
       "intro": "Internal: the self-test dispatcher that the test battery calls. It is not a user verb and you do not need it for everyday work.",
+      "help": {
+        "what": "`drag-lint selftest <name>` is the umbrella self-test dispatcher that the test battery calls: one name per internal check (manifest-merge, glob, ignore, files, closure, dbselect, drift, coverage, recreate, unused-locals, harvest, section-db, manifest-save-atomic, own-roots, studio-root, fact-wrap). It is not a user verb.",
+        "when": "You only need it when you run the repository's test battery or reproduce one of its checks; it is not part of everyday work.",
+        "example": "```text\ndrag-lint selftest glob\n```\n\nruns the glob matching self-test and exits 0 when it passes."
+      },
       "wikiPage": "Maintenance",
       "surfaces": [
         {
@@ -46637,6 +46900,12 @@
       "since": "0.40.5-alpha",
       "summary": "Runs one read-only SQL statement against an index database and prints the result set",
       "intro": "Read this when your question has no verb of its own: sql runs one read-only SQL statement against an index database, for example a join across symbols, refs and files, with row and time caps.",
+      "help": {
+        "what": "`drag-lint sql --query \"SELECT ...\"` runs one read-only SQL statement against an index database and prints the result set, for the questions that have no verb of their own, such as a join across symbols, refs and files. Exactly one statement is allowed; an authorizer refuses ATTACH, PRAGMA, DDL and writes. The row cap is 200 and the time cap 10000 ms.",
+        "when": "Use it when no verb answers your question: ask `drag-lint schema --db <index>` for the table and column names, then write the query.",
+        "example": "```text\ndrag-lint sql --query \"select path from files\" --db _D-RAG\\App.sqlite --limit 20 --format json\n```\n\nprints at most 20 file paths as JSON, and says `truncated` and the `total_rows` when it cut the list.",
+        "flags": "`--query \"SELECT ...\"` or `--in <q.sql>` gives the statement; `--db <file.sqlite>` names the index; `--format text|json` or `--json`; `--limit N` sets the row cap (`--limit 0` is every row; with `--output` there is no cap unless you give one); `--timeout-ms N` sets the time cap; `--output <file>` writes the result to a file."
+      },
       "wikiPage": "sql",
       "surfaces": [
         {
@@ -46716,6 +46985,12 @@
       "since": "0.6.0-alpha",
       "summary": "Ask running engines (lsp, cycles --fix, index, lint-all) to stand down cleanly, so an index can be rebuilt or an engine replaced",
       "intro": "Read this when you need to rebuild an index that running engines hold open, or replace a running engine: stop-now asks the running engines (lsp, cycles --fix, and the long index and lint-all runs) to close their stores and stand down, without killing them (only --force terminates an engine that does not answer). An index run stops within about a second -- between files, or (1.69) inside a long file or the calls stage with that work rolled back -- with its database consistent, and the same command resumes; the installer and build\\stage-engine.ps1 use this channel first.",
+      "help": {
+        "what": "`drag-lint stop-now` asks running engines (the language server, `cycles --fix`, and the long `index` and `lint-all` runs) to close their stores and stand down, without killing them; only `--force` terminates an engine that does not answer. The request travels over a named pipe that only the creating user can open. An `index` or `lint-all` run exits 4 when it was stopped this way.",
+        "when": "Use it when you need to rebuild an index that running engines hold open, or replace a running engine, and you want the stores closed cleanly first.",
+        "example": "```text\ndrag-lint stop-now --db _D-RAG\\App.sqlite --dry-run\ndrag-lint stop-now --db _D-RAG\\App.sqlite --wait 30\n```\n\nthe first lists the engines it would ask; the second asks them and waits up to 30 seconds for them to stand down.",
+        "flags": "`--db <file.sqlite>` (repeatable) limits the request to engines holding that index; `--wait <sec>` waits for them to finish; `--dry-run` only lists them; `--force` terminates an engine that does not answer."
+      },
       "wikiPage": "Features",
       "surfaces": [
         {

@@ -7,6 +7,11 @@
   "since": "0.21.0-alpha",
   "summary": "Shows an index-backed completion list at the editor caret",
   "intro": "Read this when you want to know what you can type next at the editor caret: it shows an index-backed completion list, bound to Ctrl+Alt+C.",
+  "help": {
+    "what": "The IDE command drag-lint > Show Completion, bound to Ctrl+Alt+C, shows an index-backed completion list at the editor caret: the members and identifiers the index knows for the expression before the caret.",
+    "when": "Use it when you want to know what you can type next at the caret, or when the IDE's own code completion is slow or empty for a unit.",
+    "example": "Place the caret after `Order.` in the editor and press Ctrl+Alt+C; a list of the members of the type of `Order` opens, and choosing one inserts it."
+  },
   "wikiPage": "Show-Completion",
   "surfaces": [
     {

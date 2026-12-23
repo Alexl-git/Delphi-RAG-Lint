@@ -7,6 +7,12 @@
   "since": "1.69.0-alpha",
   "summary": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture",
   "intro": "Read this when a call graph, a call tree, an implementors list or the circular uses are easier to see as a picture. The Call Graph tab has a Show as Graph button and right-click items; the Uses & Dependencies menu draws the others. The engine draws: parallel call sites merge into one edge x2, nodes read Class.Method with the unit below, colours follow the unit and the routine you asked about is outlined in dark red. The circular uses show in red every edge the default cycles --plan / --fix removes. Solid edges are EXTRACTED (resolved); dashed ones labelled inferred 0.50 are INFERRED guesses.",
+  "help": {
+    "what": "Draws the graph-shaped reports as a picture: the call graph (`drag-lint butterfly --qname <X>`), a call tree, the implementors of an interface, the unit graph and the circular uses (`drag-lint cycles --db <index>`). In the IDE use drag-lint > Uses & Dependencies > Show as Graph > Call Graph (Butterfly)..., the other Show as Graph items, drag-lint > Generate & Export > Show Graph (unit dependencies)..., or Show as Graph on the Call Graph tab. Parallel call sites merge into one edge x2; nodes read Class.Method with the unit below.",
+    "when": "Use it when a call graph, call tree, implementors list or circular uses are easier to see than to read.",
+    "example": "```text\ndrag-lint butterfly --qname Orders.TOrder.Post --depth 2 --format dot --render graphs --db _D-RAG\\App.sqlite\n```\n\ndraws the callers and callees of `TOrder.Post`, two levels each way, into the folder `graphs`.",
+    "flags": "`butterfly`: `--qname <X>`, `--depth N`, `--calls-only`, `--format dot|mermaid|text|json`, `--output F`, `--render <folder>`, `--db PATH`. `cycles`: `--db`, `--edges`, `--causes`, `--hub`, `--plan` and the other options of that verb."
+  },
   "wikiPage": "Show-as-Graph",
   "surfaces": [
     {

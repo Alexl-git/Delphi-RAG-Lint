@@ -7,6 +7,12 @@
   "since": "1.60.0-alpha",
   "summary": "Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental",
   "intro": "Read this when you want browsable API documentation of a Delphi project without a server. site writes plain HTML from the index: a hub with every unit, its classes and a search box, and a page per unit and class / interface with its DocInsight text, members and charts. Each routine lists its callers (as find-callers --resolved), impact (as impact), .dfm event and tables; a form lists its .dfm wiring, a class has a has-a chart. A re-run writes only changed files; the same index gives the same bytes.",
+  "help": {
+    "what": "`drag-lint site --db <project.sqlite> --output <dir>` writes an offline API reference site as plain HTML files from the index, no server needed: a hub (`index.html`) with every unit, its classes and a search box, and a page per unit and per class or interface with its DocInsight text, members and charts. Each routine lists its callers, impact, DFM event and tables; a form lists its DFM wiring. Rerunning updates only what changed.",
+    "when": "Use it when you want browsable documentation of a Delphi project to share on a file share or a web server, or to read offline.",
+    "example": "```text\ndrag-lint site --project App.dproj --output docs-site\n```\n\nwrites `docs-site\\index.html` and the unit and type pages; open `index.html` in a browser.",
+    "flags": "`--db <project.sqlite>` or `--project <x.dproj>` names the index; `--output <dir>` is required; `--max-pages N` caps the number of pages; `--full` rewrites every page instead of only the changed ones."
+  },
   "wikiPage": "site",
   "surfaces": [
     {

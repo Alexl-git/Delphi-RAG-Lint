@@ -7,6 +7,11 @@
   "since": "0.30.0-alpha",
   "summary": "Shows a structural outline of the current unit",
   "intro": "Read this when you want a unit as a navigable outline of its types and members instead of scrolling the source: Show Structure opens that tree for the current unit.",
+  "help": {
+    "what": "The IDE command drag-lint > Show Structure opens a tree of the types and members of the current unit, built from the project index; double-click a node to jump to it. The same rows come from the command line as `drag-lint outline --in <unit.pas>`.",
+    "when": "Use it when you want a unit as a navigable outline instead of scrolling the source; the live-metrics line and the new-only filter of the form are described on their own pages.",
+    "example": "Open a unit and choose drag-lint > Show Structure. Expand a class and double-click a method to go to it. On the command line: `drag-lint outline --in src\\Orders.pas --db _D-RAG\\App.sqlite --no-locals`."
+  },
   "wikiPage": "Show-Structure",
   "surfaces": [
     {

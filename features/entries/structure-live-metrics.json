@@ -7,6 +7,12 @@
   "since": "1.57.0-alpha",
   "summary": "Shows the length and cyclomatic complexity of the routine under the caret, from the index",
   "intro": "Read this when you want to see how long and how branchy the routine you are editing is without running a report. The line under the Structure form tree names the routine the caret is in, its body lines and its cyclomatic complexity, read from the project index (metrics --level routine).",
+  "help": {
+    "what": "The line under the Structure form tree (drag-lint > Show Structure) names the routine the caret is in, its number of body lines and its cyclomatic complexity, read live from the project index. `drag-lint metrics --level routine` gives the same figures for a whole project.",
+    "when": "Use it while you edit when you want to see how long and how branchy the current routine is without running a report.",
+    "example": "Open drag-lint > Show Structure and click inside a routine: the line below the tree shows its name, body lines and complexity. For the whole project: `drag-lint metrics --db _D-RAG\\App.sqlite --level routine --top 20`.",
+    "flags": "`drag-lint metrics`: `--db <db>`; `--level routine,class,unit,folder|all`; `--in <path prefix>`; `--top <n>` the worst n; `--save` stores a snapshot and `--trend` compares with it; `--halstead` and `--duplication` add those measures; `--json`."
+  },
   "wikiPage": "Structure-Live-Metrics",
   "surfaces": [
     {

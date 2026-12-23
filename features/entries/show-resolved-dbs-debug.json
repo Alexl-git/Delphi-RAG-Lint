@@ -7,6 +7,12 @@
   "since": "0.60.0-alpha",
   "summary": "Prints which database(s) drag-lint would actually use for a given project, file, or platform, without running a real query",
   "intro": "Read this when a query seems to answer from the wrong index: it prints which database(s) drag-lint would use for a project, a file or a platform, without running a real query.",
+  "help": {
+    "what": "`drag-lint resolve-dbs` prints which index database(s) drag-lint would use, without running a real query: with no argument the consumer list that query, lsp and serve would use (optionally per `--platform`), with `--project <file.dproj>` the one database that owns the project (the write target) and the field repository it finds, with `--in <file.pas>` the database of the project that owns a unit. In the IDE: drag-lint > Index & Maintenance > Show Resolved DBs (debug)....",
+    "when": "Use it when a query seems to answer from the wrong index, or when you need the exact `--db` path for another command.",
+    "example": "```text\ndrag-lint resolve-dbs --project App.dproj --json\n```\n\nprints the database that owns `App.dproj`; exit 2 names the manifest sections when none matches.",
+    "flags": "`--platform win32|win64` lists the library for that platform; `--project <file.dproj>` or `--in <file.pas>` selects one project or unit; `--repo <file>` names the field repository; `--config <path>` names a manifest; `--json` prints the result for scripts."
+  },
   "wikiPage": "Show-Resolved-DBs-debug",
   "surfaces": [
     {

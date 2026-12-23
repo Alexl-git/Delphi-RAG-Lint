@@ -7,6 +7,12 @@
   "since": "1.69.0-alpha",
   "summary": "Draw where an edited field goes, client to server to column and back: ask round-trip --mode data-flow",
   "intro": "Read this when the full round-trip chart is too large to follow. The same report is drawn with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing.",
+  "help": {
+    "what": "`drag-lint ask round-trip --target <Form>.<Control> --mode data-flow` draws the round-trip trace of an edited field (client to server to column and back) with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing. `--mode full` (the default) draws every step; the text answer is the same in both modes.",
+    "when": "Use it when the full round-trip chart is too large to follow and you want the data path alone.",
+    "example": "```text\ndrag-lint ask round-trip --target TOrderForm.edQty --mode data-flow --project App.dproj --out-root charts\n```\n\nwrites the data-flow diagram of where an edit of `edQty` goes and where it comes back from, beside the text answer.",
+    "flags": "`--target <Form>.<Control>` the control to trace; `--mode full|data-flow` the picture; `--project`, `--db` and the related index options (`--server-db`, `--sql-db`, `--counterpart-db`) say which indexes to read; `--depth N` and `--cap N` bound the trace; `--out-root <folder>` where charts are written; `--allow-stale` accepts an old index."
+  },
   "wikiPage": "round-trip-data-flow",
   "surfaces": [
     {

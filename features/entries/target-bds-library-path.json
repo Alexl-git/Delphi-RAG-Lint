@@ -7,6 +7,12 @@
   "since": "1.42.0-alpha",
   "summary": "index reads the library path, IDE variables and $(BDS) from the BDS key of the project's target; a missing key falls back to 37.0 with a one-line note",
   "intro": "Read this when a project targets an older Delphi: index follows it for the library path too, so units only that Delphi's Search Path names join the closure and their callers bind.",
+  "help": {
+    "what": "`drag-lint index --project <file.dproj>` reads the library path, the IDE variables and `$(BDS)` from the BDS key of the Delphi that the project targets, so units that only that Delphi's Search Path names join the compile closure and their callers bind. A missing key falls back to 37.0 with a one-line note.",
+    "when": "Use it when a project targets an older Delphi than the one installed: without it the units of that Delphi's own search path would be missing from the index.",
+    "example": "```text\ndrag-lint index --project Legacy.dproj --db _D-RAG\\Legacy.sqlite --target-compiler auto\n```\n\nindexes the project with the library path of the Delphi named in the .dproj; the note line tells you when it had to fall back to 37.0.",
+    "flags": "`--project <file.dproj>` and `--db`; `--target-compiler <ver|auto>` parses for that compiler; `--library-db <lib.sqlite>` names the library to use; `--wait-library <min>` and `--require-library` wait for or insist on it; `--max-file-kb`, `--no-use-ignore` and `--stall-exit-min <min>` tune the run. `drag-lint reconcile-project` reads the same key."
+  },
   "wikiPage": "target-bds-library-path",
   "surfaces": [
     {
