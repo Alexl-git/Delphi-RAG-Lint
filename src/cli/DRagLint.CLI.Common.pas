@@ -1317,7 +1317,7 @@ function StrayEngineConfigWriteRefused(const AVerb, AKey, AConfigFile: string): 
 /// <summary>2.4 ISOWRITE: refuses a WRITE by an isolated engine copy into a database that a machine
 /// manifest (TManifestIO.MachineManifestPaths: %APPDATA% or the IDE plugin's engine, never the copy's
 /// own drag-lint.json) names as a project or library DB -- whether the path came from --db or not.</summary>
-/// <param name="AVerb">Verb named in the message (purge-locals, fb-snapshot, refresh-findings, reconcile-project).</param>
+/// <param name="AVerb">Verb named in the message (purge-locals, fb-snapshot, refresh-findings, reconcile-project, index, index --all, compile-check).</param>
 /// <param name="ADbPath">The database the verb is about to write.</param>
 /// <returns>True = refused (message on stderr; the caller exits 2 and writes nothing). False for a
 /// deployed, installed or stray (not isolated) engine, and for a DB no machine manifest names

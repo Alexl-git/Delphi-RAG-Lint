@@ -40,6 +40,10 @@ type
     [Test] procedure RefreshFindingsRefusesForeignDb;
     /// <summary>reconcile-project --db on a machine-manifest DB is refused; the message names the section.</summary>
     [Test] procedure ReconcileProjectRefusesForeignDb;
+    /// <summary>index --project --db on a machine-manifest DB is refused; the message names the section.</summary>
+    [Test] procedure IndexProjectRefusesForeignDb;
+    /// <summary>index of a folder with --db on a machine-manifest DB is refused; the message names the section.</summary>
+    [Test] procedure IndexDirRefusesForeignDb;
     /// <summary>A refused run leaves the machine-manifest DB byte-identical, every writing verb.</summary>
     [Test] procedure ForeignDbLeftUntouched;
     /// <summary>Positive control: a DB named only by the isolated engine's own manifest is not refused, any verb.</summary>
@@ -62,10 +66,10 @@ const
   NO_USER_DEFAULTS_ENV = 'DRAGLINT_NO_USER_DEFAULTS';
   MANIFEST_ENV = 'DRAGLINT_MANIFEST';
   LAYOUT_ENV = 'DRAGLINT_LAYOUT';
-  FOREIGN_TEXT = 'names it as the database of section "Foreign"';
-  VERBS: array[0..3] of string = ('purge-locals', 'fb-snapshot', 'refresh-findings', 'reconcile-project');
+  FOREIGN_TEXT = 'names it as the database of section "Foreign';
+  VERBS: array[0..5] of string = ('purge-locals', 'fb-snapshot', 'refresh-findings', 'reconcile-project', 'index', 'index-dir');
   { fb-snapshot (no Firebird here) writes nowhere by construction and keeps only the text checks. }
-  WRITERS: array[0..2] of string = ('purge-locals', 'refresh-findings', 'reconcile-project');
+  WRITERS: array[0..4] of string = ('purge-locals', 'refresh-findings', 'reconcile-project', 'index', 'index-dir');
 
 { Runs pExe with DRAGLINT_* cleared and APPDATA = pRoaming. }
 function RunWith(const pExe, pCwd, pRoaming: string; const pArgs: array of string): string;
@@ -109,8 +113,18 @@ begin
 end;
 
 { The arguments of verb pVerb against the project at pProj and database pDb. }
-function VerbArgs(const pVerb, pProj, pDb: string): TArray<string>;
+function VerbArgs(const pVerb, pProj, pDb, pDir: string): TArray<string>;
 begin
+  if pVerb = 'index' then
+  begin
+    Result:= ['index', '--project', pProj, '--db', pDb, '--rebuild'];
+    Exit;
+  end;
+  if pVerb = 'index-dir' then
+  begin
+    Result:= ['index', pDir, '--db', pDb, '--rebuild'];
+    Exit;
+  end;
   if pVerb = 'fb-snapshot' then Result:= [pVerb, '--connection', 'Database=x;DriverID=FB']
   else if pVerb = 'refresh-findings' then Result:= [pVerb, '--project', pProj]
   else if pVerb = 'reconcile-project' then Result:= [pVerb, pProj]
@@ -118,11 +132,17 @@ begin
   Result:= Result + ['--db', pDb];
 end;
 
-{ A manifest JSON with one section pName whose db is pDb; pIsolated adds "isolated": true. }
-function OneSection(const pName, pDb: string; pIsolated: Boolean): string;
+{ One manifest section entry named pName whose db is pDb. }
+function SectionJson(const pName, pDb: string): string;
+begin
+  Result:= '{ "name": "' + pName + '", "db": "' + pDb.Replace('\', '/') + '", "include": [] }';
+end;
+
+{ A manifest JSON with two sections (pName / pName + '2' on pDb / pDb2); pIsolated adds "isolated": true. }
+function OneSection(const pName, pDb, pDb2: string; pIsolated: Boolean): string;
 begin
   Result:= '{ ' + (if pIsolated then '"isolated": true, ' else '') + '"settings": { "maxJobs": 1 }, ' +
-    '"indexes": { "sections": [ { "name": "' + pName + '", "db": "' + pDb.Replace('\', '/') + '", "include": [] } ] } }';
+    '"indexes": { "sections": [ ' + SectionJson(pName, pDb) + ', ' + SectionJson(pName + '2', pDb2) + ' ] } }';
 end;
 
 procedure TDLV240IsoWrite24Test.SetupFixture;
@@ -139,16 +159,21 @@ begin
     var Cwd: string:= Fx.P('w');
     var ForeignDb: string:= Fx.P('w\foreign.sqlite');
     var OwnDb: string:= Fx.P('w\own.sqlite');
+    var ForeignDb2: string:= Fx.P('w\foreign2.sqlite');
+    var OwnDb2: string:= Fx.P('w\own2.sqlite');
+    var SrcDir: string:= Fx.P('w\src');
 
     { the isolated engine: its own manifest names OwnDb; the machine manifest (scratch %APPDATA%) names ForeignDb }
     var Iso: string:= TT4.PrivateEngine(Fx, 'iso');
-    Fx.Put('iso\drag-lint.json', OneSection('Own', OwnDb, True));
-    Fx.Put('roaming\drag-lint\drag-lint.json', OneSection('Foreign', ForeignDb, False));
+    Fx.Put('iso\drag-lint.json', OneSection('Own', OwnDb, OwnDb2, True));
     var Roaming: string:= Fx.P('roaming');
 
-    { both DBs built by index --db (index is not a guarded verb), then one copy each so the runs start equal }
+    { the DBs are built BEFORE the machine manifest exists (index is guarded now), then one copy each so the runs start equal }
     RunWith(Iso, Cwd, Roaming, ['index', '--project', Proj, '--db', ForeignDb]); // dl:ok function-result-ignored@f9c7 -- REVIEWED 2026-12-22 ISOWRITE24: setup run; the DB file it leaves is what the fixture needs
+    RunWith(Iso, Cwd, Roaming, ['index', SrcDir, '--db', ForeignDb2]); // dl:ok function-result-ignored@e789 -- REVIEWED 2026-12-22 ISOWRITEIDX24: setup run; the DB file it leaves is what the fixture needs
     TFile.Copy(ForeignDb, OwnDb, True);
+    TFile.Copy(ForeignDb2, OwnDb2, True);
+    Fx.Put('roaming\drag-lint\drag-lint.json', OneSection('Foreign', ForeignDb, ForeignDb2, False));
 
     FForeign:= TDictionary<string, string>.Create;
     FOwn:= TDictionary<string, string>.Create;
@@ -156,12 +181,14 @@ begin
     FOwnWrote:= TDictionary<string, Boolean>.Create;
     for var V: string in VERBS do
     begin
-      var Before: string:= DbDigest(ForeignDb);
-      FForeign.Add(V, RunWith(Iso, Cwd, Roaming, VerbArgs(V, Proj, ForeignDb)));
-      FForeignWrote.Add(V, (Before = '') or (DbDigest(ForeignDb) <> Before));
-      Before:= DbDigest(OwnDb);
-      FOwn.Add(V, RunWith(Iso, Cwd, Roaming, VerbArgs(V, Proj, OwnDb)));
-      FOwnWrote.Add(V, (Before <> '') and (DbDigest(OwnDb) <> Before));
+      var FDb: string:= if V = 'index-dir' then ForeignDb2 else ForeignDb;
+      var ODb: string:= if V = 'index-dir' then OwnDb2 else OwnDb;
+      var Before: string:= DbDigest(FDb);
+      FForeign.Add(V, RunWith(Iso, Cwd, Roaming, VerbArgs(V, Proj, FDb, SrcDir)));
+      FForeignWrote.Add(V, (Before = '') or (DbDigest(FDb) <> Before));
+      Before:= DbDigest(ODb);
+      FOwn.Add(V, RunWith(Iso, Cwd, Roaming, VerbArgs(V, Proj, ODb, SrcDir)));
+      FOwnWrote.Add(V, (Before <> '') and (DbDigest(ODb) <> Before));
     end;
   finally
     Fx.Free;
@@ -201,6 +228,16 @@ end;
 procedure TDLV240IsoWrite24Test.ReconcileProjectRefusesForeignDb;
 begin
   RefuseCase('reconcile-project');
+end;
+
+procedure TDLV240IsoWrite24Test.IndexProjectRefusesForeignDb;
+begin
+  RefuseCase('index');
+end;
+
+procedure TDLV240IsoWrite24Test.IndexDirRefusesForeignDb;
+begin
+  RefuseCase('index-dir');
 end;
 
 procedure TDLV240IsoWrite24Test.ForeignDbLeftUntouched;

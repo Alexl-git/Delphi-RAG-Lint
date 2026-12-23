@@ -5841,6 +5841,11 @@ begin
   begin
     var AllDbs: TArray<string>:= nil;
     for var PlanSec in Plan.Items do AllDbs:= AllDbs + [ExpandFileName(PlanSec.DbPath)];
+    for var PlanDb: string in AllDbs do
+    begin
+      { 2.4 ISOWRITEIDX: a copied real manifest names real DBs }
+      if ForeignDbWriteRefused('index --all', PlanDb) then Exit(2);
+    end;
     BatchChannelOpen('index', AllDbs, DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION);
     InstallIndexStandDownGate;
   end;
@@ -7230,6 +7235,8 @@ begin
     end;
     Exit(2);
   end;
+  { 2.4 ISOWRITEIDX: an isolated engine copy never writes a machine-manifest DB (incident 2026-12-05); --dry-run writes nothing. }
+  if (not AArgs.DryRun) and ForeignDbWriteRefused('index', ResolvedDb) then Exit(2);
   Writeln('Database: ', ResolvedDb);
   { A "db" key found by walking up from the CWD decides this write although the
     user typed no --db -- and it may belong to another project's tree (INBOX
@@ -26292,7 +26299,7 @@ begin
     if not NoCacheReasonPrinted then
       Writeln(ErrOutput, 'compile-check: no database resolved for this target -- reporting findings without caching them. Pass --db to cache, or check "drag-lint resolve-dbs".');
   end
-  else if TFile.Exists(DbPath) then
+  else if TFile.Exists(DbPath) and not ForeignDbWriteRefused('compile-check', DbPath) then { 2.4 ISOWRITEIDX: refused = findings reported, not cached }
   begin
     Store:= TSQLiteSymbolStore.Create(DbPath);
     Store.Migrate;
