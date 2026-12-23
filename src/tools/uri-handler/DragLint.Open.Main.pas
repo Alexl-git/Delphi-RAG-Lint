@@ -5,7 +5,7 @@ unit DragLint.Open.Main;
 /// <remarks>
 /// <para>A port of charts\src\Open-DragLintUri.ps1:95-182. The contract is in
 /// the header of drag-lint-open.dpr; the guard is
-/// tests\autotest\run_uri_handler.ps1.</para>
+/// tests\dltester\areas\ps2512\DLT.Ps2512.UriHandler.pas.</para>
 /// <para>Nothing here may show a dialog: the process is GUI-subsystem and runs
 /// from a browser click, so every failure is a log line and an exit code.</para>
 /// <para>All .pas source: strict 7-bit ASCII, CRLF line endings, no BOM.</para>

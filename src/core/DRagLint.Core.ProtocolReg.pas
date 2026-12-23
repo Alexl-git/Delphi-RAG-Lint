@@ -10,7 +10,7 @@ unit DRagLint.Core.ProtocolReg;
 /// registration is classified before anything is written; our own legacy PowerShell registration is
 /// replaced silently (owner decision 10), a foreign one only with --force.</para>
 /// <para>The test-root override: environment variable DRAGLINT_PROTOCOL_TEST_ROOT moves the whole key to
-/// HKCU\&lt;that&gt;\Classes\draglint. It exists ONLY so tests\autotest\run_protocol_verb.ps1 can exercise
+/// HKCU\&lt;that&gt;\Classes\draglint. It exists ONLY so tests\dltester\areas\ps2512\DLT.Ps2512.ProtocolVerb.pas can exercise
 /// the writing paths without touching the developer's real registration, which is exactly what it would
 /// otherwise rewrite on every battery run. While it is set the legacy copy
 /// %LOCALAPPDATA%\drag-lint\Open-DragLintUri.ps1 is reported, never deleted -- the copy is not under the

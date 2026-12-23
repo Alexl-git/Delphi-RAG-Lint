@@ -40,4 +40,4 @@ Earlier builds registered `charts\src\Register-DragLintProtocol.ps1`, which copi
 
 ## Related
 
-[Charts and the IDE](Charts-and-the-IDE), [ask](ask). Guards: `tests\autotest\run_protocol_verb.ps1`.
+[Charts and the IDE](Charts-and-the-IDE), [ask](ask). Guards: `tests\dltester\areas\ps2512\DLT.Ps2512.ProtocolVerb.pas` (DLTester area ps2512).

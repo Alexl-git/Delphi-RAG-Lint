@@ -372,7 +372,7 @@ only the BROWSER hop, because a browser cannot write to a named pipe:
   registration that belongs to another program needs `--force`. `--dry-run` prints what it would write and
   touches nothing. `status` prints `ours | legacy-powershell | foreign | none` (exit 0 only for `ours`). A
   registration made by the old PowerShell script reads `legacy-powershell`:
-  re-register once with `drag-lint protocol register` from the main checkout's `drag-lint.exe`, then check one live click. Tests: `tests\autotest\run_protocol_verb.ps1`.
+  re-register once with `drag-lint protocol register` from the main checkout's `drag-lint.exe`, then check one live click. Tests: DLTester area ps2512 (`tests\dltester\areas\ps2512\DLT.Ps2512.ProtocolVerb.pas`).
 
 The bundle page itself must not stand in the way (DOC-R1, 2026-09-28). Its click
 handler used to call `preventDefault` and only toast "sent to the IDE", so no
