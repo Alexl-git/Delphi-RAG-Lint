@@ -23,6 +23,16 @@ program DLTester1;
 {$MAXSTACKSIZE 67108864}
 
 uses
+  {$IFDEF EurekaLog}
+  EMemLeaks,
+  EResLeaks,
+  EDebugExports,
+  EFixSafeCallException,
+  EMapWin32,
+  EAppConsole,
+  EDialogConsole,
+  ExceptionLog7,
+  {$ENDIF EurekaLog}
   {$I DLTester.EngineUnits.inc}
   DUnitX.TestFramework,
   DUnitX.Loggers.Console,
@@ -597,6 +607,14 @@ uses
   DLT.V230memoex23.MemoChain in 'areas\v230memoex23\DLT.V230memoex23.MemoChain.pas',
   DLT.Area.V230cqsmemo23 in 'areas\v230cqsmemo23\DLT.Area.V230cqsmemo23.pas',
   DLT.V230cqsmemo23.CqsMemo in 'areas\v230cqsmemo23\DLT.V230cqsmemo23.CqsMemo.pas',
+  DLT.Area.V240cqstail24 in 'areas\v240cqstail24\DLT.Area.V240cqstail24.pas',
+  DLT.V240cqstail24.CacheMemo in 'areas\v240cqstail24\DLT.V240cqstail24.CacheMemo.pas',
+  DLT.Area.V240fpfix246 in 'areas\v240fpfix246\DLT.Area.V240fpfix246.pas',
+  DLT.V240fpfix246.EffectFp in 'areas\v240fpfix246\DLT.V240fpfix246.EffectFp.pas',
+  DLT.Area.V240purityg24 in 'areas\v240purityg24\DLT.Area.V240purityg24.pas',
+  DLT.V240purityg24.MemoCache in 'areas\v240purityg24\DLT.V240purityg24.MemoCache.pas',
+  DLT.Area.V240purityg24b in 'areas\v240purityg24b\DLT.Area.V240purityg24b.pas',
+  DLT.V240purityg24b.FileRead in 'areas\v240purityg24b\DLT.V240purityg24b.FileRead.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
   DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',
@@ -740,8 +758,21 @@ var
   Results: IRunResults;
   StatusExit: Integer;
   Leftovers: Integer;
+  PlantedNil: PInteger;
 
 begin
+  {$IFDEF EurekaLog}
+  { EUREKATEST24: crash reports go to %DLTESTER_EL_DIR%, default <exe folder>\el-reports (one .el file per day) }
+  CurrentEurekaLogOptions.SaveLogFile:= True;
+  CurrentEurekaLogOptions.OutputPath:= if System.SysUtils.GetEnvironmentVariable('DLTESTER_EL_DIR') <> '' then System.SysUtils.GetEnvironmentVariable('DLTESTER_EL_DIR') else ExtractFilePath(ParamStr(0)) + 'el-reports';
+  {$ENDIF}
+  { EUREKATEST24: a crash-report proof, test-only. DLTESTER_PLANT_AV=1 raises an access violation so the EurekaLog
+    report (call stack) can be seen; unset in every normal run. }
+  if System.SysUtils.GetEnvironmentVariable('DLTESTER_PLANT_AV') = '1' then
+  begin
+    PlantedNil:= nil;
+    PlantedNil^:= 1;
+  end;
   if TDLTemp.HandleCleanupCommandLine(StatusExit) then
   begin
     System.ExitCode:= StatusExit;
