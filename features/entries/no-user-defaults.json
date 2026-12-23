@@ -7,6 +7,12 @@
   "since": "1.68.2-alpha",
   "summary": "Engine copy reads no shared config: --no-user-defaults, env, marker file or \"isolated\": true; settings.studio names the library Studio",
   "intro": "Read this when you run a COPY of the engine (a test copy, an A/B run) under a folder with a user .drag-lint.json: its db key would count as an explicit --db. The switch, env DRAGLINT_NO_USER_DEFAULTS, the marker file beside the exe or settings.ignoreLocalConfig turn the walk-up off; \"isolated\": true (1.70) also keeps the %APPDATA% manifest out. settings.studio names the library Studio (beats a .dproj; unset = BDS 37.0 if registered, else the newest installed).",
+  "help": {
+    "what": "`--no-user-defaults` makes an engine ignore the shared configuration a user normally supplies: the walk-up to a `.drag-lint.json` in a parent folder and, with `\"isolated\": true`, the manifest in `%APPDATA%`. Give it after the verb (`drag-lint manifest where --json --no-user-defaults`); in front of the verb the engine refuses the verb name as an unknown argument. The environment variable `DRAGLINT_NO_USER_DEFAULTS`, a marker file beside the exe or `settings.ignoreLocalConfig` do the same. `drag-lint manifest where` prints which manifest, log folder and library folder an engine really resolves.",
+    "when": "Use it when you run a copy of the engine (a test copy, an A/B comparison) and its answers must not depend on whatever config the user's folder happens to hold; a stray `db` key there would otherwise count as an explicit `--db`.",
+    "example": "```text\ndrag-lint manifest where --json --no-user-defaults\n{\"layout\":\"v2\",\"manifest\":{\"path\":\"...\\\\third_party\\\\dll-win64\\\\drag-lint.json\",\"rootDir\":\"...\n```\n\nshows the manifest file, the log and library folders and each lookup step it tried (one JSON line, shortened here). Put `--no-user-defaults` after the verb; in front of it the verb is refused (`Unknown argument: where`).",
+    "flags": "`drag-lint manifest where [--manifest <path>] [--json]` is read-only: `--manifest` names the file to resolve, `--json` prints the steps for a script. `drag-lint rules [--rule <id>] [--json]` is listed with it in the registry because it reads the same rules directory the engine resolves."
+  },
   "wikiPage": "no-user-defaults",
   "surfaces": [
     {

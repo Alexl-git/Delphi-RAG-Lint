@@ -7,6 +7,12 @@
   "since": "1.44.1-alpha",
   "summary": "Removes hard casts whose operand already has exactly the target type, proved from the index's static types and written through the compile gate",
   "intro": "Read this when lint reports redundant-cast. The fix removes a cast only when the index proves the operand has the very type it is cast to; everything it cannot prove stays in the source and is listed with a named refusal. With --apply it builds the project first and after, and rolls back on any error.",
+  "help": {
+    "what": "`drag-lint lint --fix --fix-rule redundant-cast` removes a hard cast whose operand already has exactly the target type. The index must prove it (from the static types of references); everything it cannot prove stays in the source and is listed with a named refusal. With `--apply` it builds the project before and after and rolls the edit back on any error.",
+    "when": "Use it when lint reports `redundant-cast` on many lines and you want them gone without checking each by hand, with the compile gate as the safety net.",
+    "example": "```text\ndrag-lint lint --fix --fix-rule redundant-cast --db src\\cli\\_D-RAG\\drag-lint.sqlite --in src\\doc\\DRagLint.Doc.Wiki.pas\nredundant-cast: 14 identity cast(s) to remove, 46 refused, 83 real conversion(s) left alone (dry run; add --apply --project <X.dproj> to write)\n  refused operand-untyped          23\nfix      ...\\src\\doc\\DRagLint.Doc.Wiki.pas line 349  string(AText) -> AText\n```\n\nprints the casts it would remove and the refusals (the counts are for the whole index; `--in` only names the file for the listing); repeat with `--project App.dproj --apply` to write them through the compile gate.",
+    "flags": "`--fix --fix-rule redundant-cast` selects the fixer; `--in <f.pas>` one file, `--fix-line <L>` one line; `--project <X.dproj> --apply` writes through the build gate (`--no-compile` skips the build, `--rsvars <bat>` and `--build-timeout <s>` tune it); `--no-backup` skips backups; `--library-db <db>`; `--format json`."
+  },
   "wikiPage": "redundant-cast-fix",
   "surfaces": [
     {

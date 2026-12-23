@@ -7,6 +7,11 @@
   "since": "0.47.0-alpha",
   "summary": "Restores any file left holding unsaved-buffer content after a Compile Buffer (unsaved) run was interrupted (for example by a crash)",
   "intro": "Read this if a Compile Buffer (unsaved) run was interrupted, for example by a crash. It restores any file left holding the unsaved-buffer content so no unit keeps overlaid text instead of its saved original; the IDE can run it for you.",
+  "help": {
+    "what": "Recover Buffer-Compile Files is a button in the drag-lint About window (drag-lint > About). It restores any file that was left holding the content of an unsaved editor buffer after a Compile Buffer (unsaved) run was interrupted, for example by a crash. The IDE runs the same check for you at startup.",
+    "when": "Use it when a unit on disk shows text you did not save (or lacks text you expect) right after an IDE crash during a compile of an unsaved buffer, so that no unit keeps overlaid text in place of its saved original.",
+    "example": "Choose drag-lint > About and press Recover Buffer-Compile Files. The dialog reports each file it restored, or says there was nothing to recover."
+  },
   "wikiPage": "Recover-Buffer-Compile-Files",
   "surfaces": [
     {

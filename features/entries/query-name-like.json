@@ -7,6 +7,12 @@
   "since": "1.8.0-alpha",
   "summary": "Case-insensitive substring search over symbol names",
   "intro": "Read this when you do not know the identifier yet. It does a case-insensitive substring search over symbol names, so a fragment such as SVG finds the types that matter.",
+  "help": {
+    "what": "`drag-lint query --name-like <substring>` does a case-insensitive substring search over symbol names and prints the matches, shortest name first. It is the discovery query for when you do not know the identifier yet.",
+    "when": "Use it when you remember a fragment of a name (`SVG`, `Invoice`) but not the symbol, then follow up with `query --name` or `context` on the one you want.",
+    "example": "```text\ndrag-lint query --name-like Indexer --kind class,interface --limit 20 --db src\\cli\\_D-RAG\\drag-lint.sqlite\ninterface    IIndexer   DRagLint.Core.Interfaces.IIndexer : '{2D8E7AC5-...}'  (...\\src\\core\\DRagLint.Core.Interfaces.pas:...)\nclass        TIndexer   DRagLint.Core.Indexer.TIndexer  (...\\src\\core\\DRagLint.Core.Indexer.pas line 195)\n2 match(es)\n```\n\nprints up to 20 classes and interfaces whose name contains `Indexer`.",
+    "flags": "`--name-like <substring>` the fragment; `--kind class,interface,...` filters by symbol kind; `--limit N` caps rows; `--db` names the index; `--json` prints rows for tools."
+  },
   "wikiPage": "query-name-like",
   "surfaces": [
     {

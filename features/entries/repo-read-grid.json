@@ -7,6 +7,12 @@
   "since": "1.60.0-alpha",
   "summary": "Read the columns of every TcxGridDBTableView and TDBGrid of a form, and its unbound columns, into the field repository",
   "intro": "Read this when the grids of a form should be remembered by the field repository. `drag-lint repo read-grid --dfm <form.dfm> --repo <file>` reads every grid view and TDBGrid of the form (or one with --from) and prints the change set that stores their columns in DL_GRID_COLUMNS: caption, field, width, editor and event names. A column with no field becomes an unbound graphic or text entry of the table. 1.69: the whole code of the events of the view itself (one OnCustomDrawCell for all columns) goes into DL_GRID_VIEW_EVENTS. --apply or --select writes after a backup.",
+  "help": {
+    "what": "`drag-lint repo read-grid --dfm <form.dfm> --repo <file>` reads the columns of every TcxGridDBTableView, FDGridProvider TFDGPGridTableView and TDBGrid of a form (or one view or grid with `--from`) and prints the change set that stores them in DL_GRID_COLUMNS: caption, field, width, editor class and properties, and event names. A column with no field becomes an unbound graphic or text entry of the table, and the code of events of the view itself is stored too.",
+    "when": "Use it when the grids of a form should be remembered by the field repository, before you copy or regenerate them with `repo copy-grid`, `repo write-grid` or `repo gen-events`.",
+    "example": "```text\ndrag-lint repo read-grid --dfm OrderForm.dfm --repo plan.dlrepo\nview tvOrders (TcxGridDBTableView) dataset (none) -> (no table): 2 columns\n  [0] tvOrdersID field ID\n# plan 69ca10120e00a42b\n[1] insert DL_GRID_COLUMNS OrderForm|tvOrders|tvOrdersID:  -> FIELD_NAME=ID; COLUMN_INDEX=0; VIEW_CLASS=TcxGridDBTableView\ndry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)\n```\n\nprints the columns it would store; repeat with `--apply` to write them. Without a repository the verb stops with `the repository does not exist (run repo init first)`.",
+    "flags": "`--dfm <file.dfm>`; `--unit <file.pas>` the unit with the handlers; `--from <view>` one view; `--repo <file>` or `--project <project file>`; `--apply`, `--select <id file>` or `--dry-run`; `--json`."
+  },
   "wikiPage": "repo-read-grid",
   "surfaces": [
     {

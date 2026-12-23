@@ -7,6 +7,12 @@
   "since": "1.20.4-alpha",
   "summary": "Add a new project to the manifest so index --all and the IDE can see it",
   "intro": "Read this when drag-lint does not know a new project. It adds the .dproj to the manifest so index --all and the IDE can see it; without --apply it is a dry run.",
+  "help": {
+    "what": "`drag-lint register-project <file.dproj>` adds a new project to the manifest (`drag-lint.json`) so that `drag-lint index --all` and the IDE can find it. Without `--apply` it is a dry run that shows the section it would add.",
+    "when": "Use it when drag-lint does not know a project yet (a new application, a project cloned from another machine), before you index it with the batch verbs.",
+    "example": "```text\ndrag-lint register-project src\\tools\\dl-console\\dl-console.dproj --name DlConsole\nWOULD register section \"DlConsole\"  (dry run -- pass --apply to write)\n  manifest: ...\\third_party\\dll-win64\\drag-lint.json\n{ \"name\": \"DlConsole\", \"include\": [ \"...\\\\dl-console.dproj\" ], \"useIgnoreFiles\": true, \"sqlOnlyMS\": true }\ndrag-lint register-project src\\tools\\dl-console\\dl-console.dproj --name DlConsole --apply\n```\n\nthe first shows the manifest section and the manifests it would change; the second (not run here) writes it. A project that is already registered answers `already registered -- nothing to do.`",
+    "flags": "`--name <Section>` names the manifest section (default from the project name); `--apply` writes the manifest (a dry run without it); `--json` prints the result for scripts."
+  },
   "wikiPage": "Features",
   "surfaces": [
     {

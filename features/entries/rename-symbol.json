@@ -7,6 +7,12 @@
   "since": "0.24.0-alpha",
   "summary": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)",
   "intro": "Read this instead of a text find and replace when a symbol appears in many units. It renames the symbol and every reference the index knows about across the indexed project in one step (Ctrl+Alt+R in the IDE).",
+  "help": {
+    "what": "`drag-lint rename --kind symbol --name <QName> --to <New>` renames a symbol and every reference the index knows about across the indexed project in one step, proving each occurrence. In the IDE it is drag-lint > Refactor > Rename Symbol..., also on the key Ctrl+Alt+R. `--apply` refuses what it cannot prove (exit 2) and passes the compile gate; the LSP rename can build its edits on a scratch mirror first (setting `renameCompileGate`).",
+    "when": "Use it instead of a text find-and-replace when a symbol appears in many units, or when the same name belongs to different symbols in different places.",
+    "example": "```text\ndrag-lint rename --kind symbol --name DRagLint.CLI.Common.NoDbResolved --to NoDbWasResolved --plan --db src\\cli\\_D-RAG\\drag-lint.sqlite\nFile: ...\\src\\cli\\DRagLint.CLI.Common.pas\n  L2041:C10  NoDbResolved -> NoDbWasResolved\n  L942:C10  NoDbResolved -> NoDbWasResolved\nFile: ...\\src\\cli\\DRagLint.CLI.Graph.pas\n  L677:C6  NoDbResolved -> NoDbWasResolved\n```\n\nprints each edit it would make (42 lines for this routine, six shown). Repeat with `--apply --project App.dproj` to write the edits and build the project before and after.",
+    "flags": "`--kind symbol|param|...` selects what is renamed; `--name <QName>` and `--to <New>` the old and new name; `--plan` or `--preview-json` preview, `--apply` writes (`--project <X.dproj>` for the build gate, `--no-compile` to skip it); `--library-db <lib>` lets a rename read a library; `--no-backup`; `--platform <p>`; `--json`."
+  },
   "wikiPage": "Rename-Symbol",
   "surfaces": [
     {

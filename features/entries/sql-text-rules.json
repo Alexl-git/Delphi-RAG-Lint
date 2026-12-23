@@ -7,6 +7,12 @@
   "since": "2.0.0",
   "summary": "Finds = NULL and NULL in NOT IN, INSERT without a column list, SQL strings joined with no blank and (OFF) LIKE '%x', in Pascal strings, forms and .sql files",
   "intro": "Read this to see which SQL texts the four rules read, what each one reports, and why an assignment of NULL or a computed table name stays silent.",
+  "help": {
+    "what": "Four rules on the text of SQL: `sql-null-comparison` (`= NULL` and NULL inside NOT IN), `sql-insert-without-columns` (INSERT with no column list), `sql-joined-without-space` (SQL strings joined with no blank, so two words fuse) and `sql-like-leading-wildcard` (LIKE '%x', off by default). They read Pascal strings, forms and `.sql` files; an assignment of NULL or a computed table name stays silent.",
+    "when": "Use them when you review SQL for mistakes that run without an error and return the wrong rows.",
+    "example": "```text\ndrag-lint lint scripts\\orders.sql --rule sql-null-comparison,sql-insert-without-columns\nscripts\\orders.sql:2:35  [warning] sql-null-comparison: NULL compared with =: the result is always unknown, so the condition is never true -- write IS NULL.\nscripts\\orders.sql:3:1  [hint] sql-insert-without-columns: INSERT INTO ORDERS names no columns: the values go in by column order and break when the table changes -- list the columns.\n```\n\nprints each `= NULL` comparison and each INSERT without a column list, with the line.",
+    "flags": "`--rule <id>[,<id>...]` selects rules (name `sql-like-leading-wildcard` to switch it on); `--disable id1,id2` removes some; `--json` and `--labels` shape the output; on a `.pas` file the rules read its strings and the form beside it."
+  },
   "wikiPage": "sql-text-rules",
   "surfaces": [
     {

@@ -7,6 +7,11 @@
   "since": "0.22.0-alpha",
   "summary": "Runs drag-lint's diagnostics pass on a file automatically when it is saved, mirroring the LSP textDocument/didSave notification",
   "intro": "Read this to know why drag-lint findings refresh on their own: with automatic diagnostics on, the pass runs on a file each time you save it in the IDE. You can also trigger it by hand for the active editor with Ctrl+Alt+D or the About dialog button.",
+  "help": {
+    "what": "Run Diagnostics (didSave): with automatic diagnostics on, the drag-lint plugin runs its diagnostics pass on a file every time you save it in the IDE, mirroring the LSP `textDocument/didSave` notification, so the Diagnostics panel refreshes without a click. Run Diagnostics (Ctrl+Alt+D, or the button in drag-lint > About) triggers the same pass by hand for the active editor.",
+    "when": "Read it to know why findings refresh on their own after a save, and use Ctrl+Alt+D when automatic diagnostics are off or you want the pass before you save.",
+    "example": "Edit a unit so that it triggers a finding, save it with Ctrl+S and watch the Diagnostics panel update; to run it without saving press Ctrl+Alt+D or open drag-lint > About and press Run Diagnostics (didSave)."
+  },
   "wikiPage": "Run-Diagnostics-didSave",
   "surfaces": [
     {

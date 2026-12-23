@@ -7,6 +7,11 @@
   "since": "0.47.0-alpha",
   "summary": "Finds which unit declares the identifier under the caret and adds that unit to the current unit's uses clause",
   "intro": "Read this when the compiler would report an undeclared identifier. Put the caret on it (Ctrl+Alt+U) and drag-lint finds the unit that declares it and adds that unit to your uses clause.",
+  "help": {
+    "what": "The IDE command drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Undeclared at Cursor (Ctrl+Alt+U) looks up the identifier under the caret in the index, finds the unit that declares it and adds that unit to the uses clause of the current unit. The same lookup is available on the command line as `drag-lint find-unit`.",
+    "when": "Use it the moment the compiler reports an undeclared identifier (E2003) and you know the symbol exists somewhere in the project or the library, but not in which unit.",
+    "example": "Put the caret on the undeclared name, for example `TStringBuilder`, and press Ctrl+Alt+U. drag-lint adds the unit that declares the name (here `System.SysUtils`) to the uses clause."
+  },
   "wikiPage": "Quick-Fix-Add-Unit-for-Undeclared-at-Cursor-Ctrl-Alt-U",
   "surfaces": [
     {

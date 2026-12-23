@@ -7,6 +7,12 @@
   "since": "1.44.1-alpha",
   "summary": "Lint rules on ref_types: is-always-true, is-never-true, argument-narrows, UI access from a thread, quit from a thread; sharper redundant-cast and unsafe casts",
   "intro": "Read this to see which rules stand on ref_types, what each reports and what keeps it silent. They run in lint-all and lint-project over a 1.44 index.",
+  "help": {
+    "what": "Rules in `drag-lint lint-all` and `lint` that stand on the static type of a reference: `is-always-true`, `is-never-true` (off by default), `argument-narrows`, `ui-access-in-thread`, `quit-from-thread` (off by default), and sharper `redundant-cast` and unsafe-cast checks. They need a 1.44 or newer index, because they read the `ref_types` facts.",
+    "when": "Use them to find type tests that cannot fail, arguments that silently narrow, and UI or Application.Terminate calls reached from a worker thread, that is, bugs that a name-only search cannot see.",
+    "example": "```text\ndrag-lint lint-all --db src\\cli\\_D-RAG\\drag-lint.sqlite --rule is-always-true,argument-narrows\nlint-all: 0 finding(s) -- 0 error(s), 0 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nprints each finding with the file, line and the types involved (none in drag-lint itself). Add `--rule is-never-true` to include the rule that is off by default.",
+    "flags": "`--rule <id>[,<id>...]` selects rules; `--disable id,...` switches rules off; `--project <.dproj>` limits the run; `--json`, `--labels` and `--output <file>` shape the report; `drag-lint rules --rule <id>` shows a rule's description and default."
+  },
   "wikiPage": "ref-type-rules",
   "surfaces": [
     {

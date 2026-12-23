@@ -7,6 +7,12 @@
   "since": "1.61.0-alpha",
   "summary": "Writes stored grid column event code and grid view event code into new handlers of a form and keeps the handlers it made up to date; dry run by default",
   "intro": "Read this when the repository holds event code for a grid view of a form: of its columns' fields, or (1.69) of the view itself. `drag-lint repo gen-events --dfm <form.dfm> --to <view> --repo <file>` prints the handlers it would add; --apply or --select writes them with a backup. Its volatile DLFR region is rewritten by a later run: hand edits inside are lost, code outside stays. A handler without the region is yours, never touched. An inherited column gets no new handler. --from FORM.VIEW takes the view events of another form.",
+  "help": {
+    "what": "`drag-lint repo gen-events --dfm <form.dfm> --to <view> --repo <file>` writes the event code stored in the field repository into new handlers of a form: for each column of a grid view bound to a field whose repository row holds event code, and for the view itself (one OnCustomDrawCell for all columns). It adds a published declaration and a body, and keeps the handlers it made up to date; its volatile DLFR region is rewritten by a later run, a handler without the region is yours and never touched. Dry run by default.",
+    "when": "Use it when the repository holds event code for a grid view and the form should get the handlers without copying them by hand.",
+    "example": "```text\ndrag-lint repo gen-events --dfm OrderForm.dfm --to tvOrders --table ORDERS --repo plan.dlrepo\n# plan ae604cbd676f816b\ngen-events ORDERS -> tvOrders (TcxGridDBTableView, layout DBTable) in OrderForm.dfm: 0 changes, 0 blocked\ndry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)\n```\n\nprints the handlers it would add (none here: the empty repository has no events for ORDERS); repeat with `--apply` to write them with a backup. `--table` is required when the grid's dataset names none: otherwise the verb stops with `the table of tvOrders is not known ... give --table <TABLE>`.",
+    "flags": "`--to <view>` the target view; `--from <form.view>` takes the view from another form; `--table <TABLE>` the table; `--unit <file.pas>`; `--repo <file>` or `--project <project file>`; `--apply` or `--select <id file>` write, `--dry-run` previews; `--json`."
+  },
   "wikiPage": "repo-gen-events",
   "surfaces": [
     {

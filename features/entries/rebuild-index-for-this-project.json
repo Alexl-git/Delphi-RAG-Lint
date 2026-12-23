@@ -7,6 +7,12 @@
   "since": "0.2.0-alpha",
   "summary": "Walks a project's .dproj compile closure and (re)builds its index",
   "intro": "Read this after adding or moving units, or when hover, Find Usages or lint results feel stale. It walks the project .dproj compile closure and rebuilds the index for that project.",
+  "help": {
+    "what": "The IDE command drag-lint > Index & Maintenance > Rebuild Index for This Project runs `drag-lint index --project <file.dproj>` for the active project. It walks the .dproj compile closure and (re)builds the index, which hover, Find Usages, completion and lint read.",
+    "when": "Use it after you add or move units, change the search path, or when hover, Find Usages or lint results feel stale. On the command line, run the same verb yourself, for example in a build script.",
+    "example": "```text\ndrag-lint index --project src\\cli\\drag-lint.dproj --db src\\cli\\_D-RAG\\drag-lint.sqlite --dry-run\nProject: ...\\src\\cli\\drag-lint.dproj\nCompile closure: 879 file(s):\n  ...\\src\\cli\\DRagLint.CLI.HeapMM.pas\n--dry-run: NOT indexing. Re-run without --dry-run to index.\n```\n\nshows what would be walked without writing; leave `--dry-run` out to index. In the IDE, choose drag-lint > Index & Maintenance > Rebuild Index for This Project: it clears the project's index and re-parses the whole compile closure, so watch the status strip.",
+    "flags": "`--project <file.dproj>` names the project; `--db` the index file; `--recompile` re-parses everything, `--rebuild` starts the database from scratch; `--dry-run` previews; `--wait-library <min>` and `--require-library` wait for or insist on the platform library; `--stall-exit-min <min>` ends a run that stops making progress; `--watch [--interval N]` keeps indexing as files change; `--target-compiler <ver|auto>` parses for an older Delphi."
+  },
   "wikiPage": "Rebuild-Index-for-This-Project",
   "surfaces": [
     {

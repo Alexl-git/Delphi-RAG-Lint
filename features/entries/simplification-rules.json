@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Ten lint rules: Min/Max/EnsureRange, CreateFmt, RTL loops, default arguments; RWX memory, COM strings, root certificates",
   "intro": "Read this when code spells out what the RTL has a word for: a hand-written clamp, Create(Format(..)), a loop that repeats a character, a counter beside the loop variable, an argument that equals its default. These rules are OFF and fix only what is proven equal. Four more find writable and executable memory, SysFreeString on a Delphi string, a certificate added to the root store and an unused generic parameter.",
+  "help": {
+    "what": "Ten `drag-lint lint` rules, off by default, that find code spelled out where the RTL has a word for it and fix only what is proven equal: `manual-min-max` and `manual-inrange` (a hand-written clamp), Create(Format(..)) in place of CreateFmt, RTL loops, arguments that equal their default, plus four platform-call rules: writable and executable memory, SysFreeString on a Delphi string (`com-string-ownership`), a certificate added to the root store (`root-certificate-added`) and an unused generic parameter.",
+    "when": "Use them for a tidy-up pass on code that a library function already covers, or when you review a security finding about memory protection or the certificate store.",
+    "example": "```text\ndrag-lint lint src\\Util.pas --rule manual-min-max\nsrc\\Util.pas line 18  [hint] manual-min-max: This if is Min(pA, pB): the call says which of the two is kept\n```\n\nprints each hand-written clamp with its line and the call that replaces it. Run `drag-lint lint src\\Util.pas --rule help` to list the rules.",
+    "flags": "`--rule <id>|help` runs one rule or lists them (the rules are off until named); `--disable id1,id2` removes some; `--json`, `--labels` shape the output; `--target-compiler <ver|auto>` drops advice that needs a newer compiler; `lint-all --db <db>` runs them over a project."
+  },
   "wikiPage": "simplification-rules",
   "surfaces": [
     {

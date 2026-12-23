@@ -7,6 +7,12 @@
   "since": "1.28.3-alpha",
   "summary": "Re-indexes the active project and re-lints the current unit on demand, so the Diagnostics panel drops findings already fixed",
   "intro": "Use it when the Diagnostics panel still shows a finding you have already fixed. Rules such as unused-unit-in-uses read the project index, and a save is not an edit, so this reindexes the project incrementally and re-lints the unit when that lands. Runs in the background; the status strip shows it.",
+  "help": {
+    "what": "The Rescan this unit command (on the right-click menu of the Show Structure window, opened from the drag-lint menu) re-indexes the active project incrementally, as `drag-lint index --project <file.dproj>` does, and re-lints the current unit when the index run lands, so the Diagnostics panel drops findings that you already fixed. It runs in the background and the status strip shows it.",
+    "when": "Use it when the Diagnostics panel still shows a finding you have already fixed. Rules such as unused-unit-in-uses read the project index, and a save is not an edit of the index, so the finding stays until the project is re-indexed.",
+    "example": "Fix the unused unit in the uses clause, save, then open drag-lint > Show Structure, right-click in its tree and choose Rescan this unit. The status strip shows the reindex; when it ends the unit is linted again and the finding disappears. On the command line the index step alone is `drag-lint index --project src\\cli\\drag-lint.dproj --db src\\cli\\_D-RAG\\drag-lint.sqlite`.",
+    "flags": "The reindex part takes the flags of `index`: `--project <file.dproj>`, `--db <file.sqlite>`, `--dry-run` to preview, `--recompile` or `--rebuild` to re-parse more than the changed files, and `--watch [--interval N]` to keep indexing as files change."
+  },
   "wikiPage": "Rescan-this-unit",
   "surfaces": [
     {

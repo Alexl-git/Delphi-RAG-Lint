@@ -7,6 +7,12 @@
   "since": "1.64.0-alpha",
   "summary": "Plans, builds and verifies a NEW Firebird database from the field repository and a source database; never writes the source -- the swap stays yours",
   "intro": "Regeneration in three steps that never touch a live database. regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash); a data-losing change is BLOCKED until you select its id. regen-build executes a reviewed plan into a NEW local file (one read-only snapshot of the source, a journal per step, --discard for a failed build) and ends with regen-verify. regen-verify --for-swap checks for a verified backup and prints the swap card: the swap itself is an owner step.",
+  "help": {
+    "what": "Three verbs that regenerate a Firebird database without touching the live one. `drag-lint repo regen-plan` plans a NEW database from the field repository's schema facts and a source database and writes a plan directory (DDL in gbak order, load map, report, plan hash). `repo regen-build` executes a reviewed plan into a new local file and ends with verification. `repo regen-verify` compares the new database with the plan and the source; `--for-swap` also checks for a verified backup and prints the swap card.",
+    "when": "Use them when the database should be rebuilt from the repository (a rebuilt layout, cleaned objects) and you want every step reviewable: a data-losing change is BLOCKED until you select its id, and the swap itself stays your decision.",
+    "example": "```text\ndrag-lint repo regen-plan --repo plan.dlrepo --source \"localhost:D:\\Data\\App.fdb\" --output plan\nrepo regen-plan: the repository holds no schema-8 facts (DL_META schema_facts_version is not 8): run repo refresh-schema first\ndrag-lint repo regen-build --plan-dir plan --target \"D:\\Data\\App_new.fdb\" --source \"localhost:D:\\Data\\App.fdb\" --apply\n```\n\nthe first writes the reviewable plan once the repository holds schema-8 facts (here it refuses: the sample repository is empty); the second (not run here) builds the new file from it.",
+    "flags": "plan: `--repo <file>` or `--project <project file>`, `--source \"<connection>\"`, `--seed-dir <folder of TABLE.csv>`, `--select <id,...|all>`, `--output <plan dir>`. build: `--plan-dir`, `--target \"<connection of a NEW local file>\"`, `--source`, `--apply` or `--discard`, `--via-modules`. verify: `--plan-dir`, `--source`, `--target`, `--for-swap [--backup-manifest <file>]`. All take `--json`."
+  },
   "wikiPage": "repo-regen-db",
   "surfaces": [
     {
