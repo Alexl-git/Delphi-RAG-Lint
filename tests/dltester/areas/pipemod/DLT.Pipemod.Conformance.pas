@@ -63,6 +63,12 @@ type
     [Test] procedure Cli;
     /// <summary>C-MEM: reported as skipped by name in-process (measured out-of-process only).</summary>
     [Test] procedure MemSkippedInProcess;
+    /// <summary>C-META (revision 2): describe with meta -- labels = the descriptor, deterministic, plain describe
+    /// unchanged, the FIELDMETA literals; control meta_garbage_at_column.</summary>
+    [Test] procedure Meta;
+    /// <summary>C-FINISH (revision 2): finished.sha256 = the file, idempotent, the same after a restart; control
+    /// finish_corrupt.</summary>
+    [Test] procedure Finish;
   end;
 
 implementation
@@ -136,8 +142,8 @@ begin
   Assert.IsTrue(FSuite.Ran >= RUN_FLOOR, Format('%d check(s) ran, floor %d', [FSuite.Ran, RUN_FLOOR]));
   Assert.IsTrue(FSuite.Stats.Count >= Length(PmConfGroups), Format('%d group(s) reported, %d expected',
     [FSuite.Stats.Count, Length(PmConfGroups)]));
-  { every group has a control; C-CRED's and C-MEM's are out-of-process only (reported as skipped here) }
-  Assert.IsTrue(FSuite.Controls >= Length(PmConfGroups) - 2, Format('%d positive control(s) ran', [FSuite.Controls]));
+  { every group has a control (C-HELLO two); C-CRED's and C-MEM's are out-of-process only (reported as skipped here) }
+  Assert.IsTrue(FSuite.Controls >= Length(PmConfGroups) - 1, Format('%d positive control(s) ran', [FSuite.Controls]));
 end;
 
 procedure TDLPipemodConformance.Hello;
@@ -220,6 +226,16 @@ begin
       Exit;
     end;
   Assert.Fail('C-MEM did not report');
+end;
+
+procedure TDLPipemodConformance.Meta;
+begin
+  AssertGroup('C-META');
+end;
+
+procedure TDLPipemodConformance.Finish;
+begin
+  AssertGroup('C-FINISH');
 end;
 
 initialization

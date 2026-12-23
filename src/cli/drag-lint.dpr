@@ -559,6 +559,7 @@ uses
   DRagLint.FieldRepo.RegenProcFb in '..\sql\DRagLint.FieldRepo.RegenProcFb.pas', { v163 RG-PROC }
   DRagLint.FieldRepo.ConstDataModule in '..\sql\DRagLint.FieldRepo.ConstDataModule.pas',
   DRagLint.FieldRepo.SchemaSeed in '..\sql\DRagLint.FieldRepo.SchemaSeed.pas',
+  DRagLint.FieldRepo.ModuleImport in '..\sql\DRagLint.FieldRepo.ModuleImport.pas',
   DRagLint.FieldRepo.DfmRead in '..\sql\DRagLint.FieldRepo.DfmRead.pas',
   DRagLint.FieldRepo.DfmReadSql in '..\sql\DRagLint.FieldRepo.DfmReadSql.pas',
   DRagLint.FieldRepo.DfmReadCalc in '..\sql\DRagLint.FieldRepo.DfmReadCalc.pas',
@@ -921,6 +922,7 @@ uses
   DRagLint.CLI.RepoConstGen in 'DRagLint.CLI.RepoConstGen.pas',
   DRagLint.CLI.RepoFibConsumer in 'DRagLint.CLI.RepoFibConsumer.pas',
   DRagLint.CLI.RepoSchema in 'DRagLint.CLI.RepoSchema.pas',
+  DRagLint.CLI.RepoImportFields in 'DRagLint.CLI.RepoImportFields.pas',
   DRagLint.CLI.RepoDfm in 'DRagLint.CLI.RepoDfm.pas',
   DRagLint.CLI.RepoReconcile in 'DRagLint.CLI.RepoReconcile.pas',
   DRagLint.CLI.RepoOrigins in 'DRagLint.CLI.RepoOrigins.pas',

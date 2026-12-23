@@ -146,6 +146,59 @@
     {
       "type": "cli",
       "verb": "repo",
+      "sub": "import-fields",
+      "usage": "drag-lint repo import-fields --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]] [--table-prefix <P>] [--zone <Z>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (experimental: fill or refresh the repository from the tables a data module describes (cap field-meta: csv, excel, paradox): the same change set as refresh-schema, dry run by default; names normalised to UPPER_CASE identifiers; no row data moves; a kind without field-meta, e.g. firebird, is refused E_CAP_MISSING; exit 0 done, 1 failure, 2 refused)",
+      "flags": [
+        {
+          "name": "--kind",
+          "arg": "<k>"
+        },
+        {
+          "name": "--conn-file",
+          "arg": "<file.json>"
+        },
+        {
+          "name": "--conn-env",
+          "arg": "<VAR>"
+        },
+        {
+          "name": "--password-stdin"
+        },
+        {
+          "name": "--table",
+          "arg": "<T>"
+        },
+        {
+          "name": "--table-prefix",
+          "arg": "<P>"
+        },
+        {
+          "name": "--zone",
+          "arg": "<Z>"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--select",
+          "arg": "<id file>"
+        },
+        {
+          "name": "--json"
+        }
+      ]
+    },
+    {
+      "type": "cli",
+      "verb": "repo",
       "sub": "backup",
       "usage": "drag-lint repo backup (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>] (write a backup of the field repository: text = the diffable text file (the default, <repo>.txt), sql = an SQL script of the DDL and one INSERT per row (<repo>.sql), zip = a zip of a consistent copy of the repository file (<repo>.zip); a backup of the DATABASE is repo backup --connection)",
       "flags": [
@@ -932,9 +985,9 @@
   ],
   "notes": "Since 1.70 OrmGen writes reviewed dl:ok markers into the units it generates (RegisterComponents; streamed TBcd / TSQLTimeStamp columns), so they lint clean without a filter.",
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "e896c63c0a52ef6e85101cfa103b83daee0cfcf2cdc87755003faf7a54ba6f63"
+    "build": "2.3.0",
+    "surfaceHash": "5da7b6e642277428ad52069541298060664fbbc815264037e6b513b2c53d25b5"
   }
 }

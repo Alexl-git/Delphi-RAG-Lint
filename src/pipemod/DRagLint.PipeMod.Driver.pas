@@ -719,8 +719,12 @@ begin
       Result.Columns[i] := ColumnMetaFromJson(if VValue is TJSONObject then TJSONObject(VValue) else nil);
     except
       on E: EPipeModError do
-        raise EPipeModError.CreateCode(E_PROTOCOL, Format('column %s: %s', [PmAscii(Result.Info.Columns[i].Name),
-          E.Message])).At('', Result.Info.Columns[i].Name, -1, -1);
+      begin
+        { keep the inner error object: name the column in its message and position }
+        E.Message := Format('column %s: %s', [PmAscii(Result.Info.Columns[i].Name), E.Message]);
+        E.At('', Result.Info.Columns[i].Name, -1, -1);
+        raise;
+      end;
     end;
   end;
   VValue := pMsg.GetValue(KEY_TABLE_META);

@@ -125,7 +125,7 @@ type
     Field: Integer;
   end;
 
-  TCsvDriver = class(TInterfacedObject, IPipeModDriver) // dl:ok god-class@3ff0, high-response@3ff0 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: one IPipeModDriver (17 methods) plus the folder / mark helpers of that one connection; a split would only move private state between classes
+  TCsvDriver = class(TInterfacedObject, IPipeModDriver, IPipeModFieldMeta) // dl:ok god-class@3ff0, high-response@3ff0 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: one IPipeModDriver (17 methods) plus the folder / mark helpers of that one connection; a split would only move private state between classes
   private
     FContext: IPipeModContext;
     FDir: string;
@@ -176,6 +176,8 @@ type
     function Open(const pConn: TJSONObject; pWrite: Boolean; const pJob: TPipeModJob): TPipeModOpenInfo;
     function ListTables: TArray<TPipeModTable>;
     function Describe(const pTable: string): TPipeModTableInfo;
+    { IPipeModFieldMeta (revision 2) }
+    function DescribeMeta(const pTable: string): TPipeModTableMeta;
     function Count(const pTable: string): Int64;
     procedure BeginRead(const pRequest: TPipeModRead; out pColumns: TArray<TPipeModColumn>);
     function ReadRow(out pRow: TPipeModRow): Boolean;
@@ -284,7 +286,7 @@ end;
 
 function TCsvDriver.Caps: TArray<string>;
 begin
-  Result := [PM_CAP_READ, PM_CAP_WRITE_NEW, PM_CAP_COUNT_EXACT, PM_CAP_BLOB_STREAM, PM_CAP_TRUNCATE];
+  Result := [PM_CAP_READ, PM_CAP_WRITE_NEW, PM_CAP_COUNT_EXACT, PM_CAP_BLOB_STREAM, PM_CAP_TRUNCATE, PM_CAP_FIELD_META];
 end;
 
 function TCsvDriver.Info: TPipeModDriverInfo;
@@ -628,6 +630,53 @@ begin
   Result.Columns := TableColumns(VTable);
   Result.Key := VTable.Key;
   Result.Rows := -1;
+end;
+
+{ revision 2, cap field-meta: label = the header text (the column name), table_meta.label = the file name without
+  .csv, source = the file path. A typed table (export.json) states its declared types and sizes and needs no scan; a
+  loose file's columns are all text of size 0, so one read-only streaming pass measures max_chars per column (the
+  longest value in characters; NULL and '' count 0) and scanned_rows. }
+function TCsvDriver.DescribeMeta(const pTable: string): TPipeModTableMeta;
+var
+  VTable: TCsvTable;
+  VReader: TPipeModCsvReader;
+  VFields: TArray<TPipeModCsvField>;
+  VMax: TArray<Integer>;
+  VRows: Int64;
+begin
+  VTable := RequireTable(pTable);
+  Result := Default(TPipeModTableMeta);
+  Result.Info := Describe(pTable);
+  Result.TableLabel := TPath.GetFileNameWithoutExtension(VTable.FileName);
+  Result.Source := FilePath(VTable);
+  SetLength(Result.Columns, Length(Result.Info.Columns));
+  for var i := 0 to High(Result.Columns) do
+  begin
+    Result.Columns[i] := TPipeModColumnMeta.Empty;
+    Result.Columns[i].SourceLabel := Result.Info.Columns[i].Name;
+  end;
+  if VTable.Typed then
+    Exit;
+  SetLength(VMax, Length(Result.Columns));
+  VRows := 0;
+  VReader := OpenReader(VTable);
+  try
+    while VReader.ReadRecord(VFields) do
+    begin
+      Inc(VRows);
+      CheckCancel(VRows, VTable.Name);
+      for var i := 0 to Min(High(VFields), High(VMax)) do
+        if not VFields[i].IsNull then
+          VMax[i] := Max(VMax[i], Length(VFields[i].Text));
+    end;
+  finally
+    VReader.Free;
+  end;
+  for var i := 0 to High(Result.Columns) do
+  begin
+    Result.Columns[i].MaxChars := VMax[i];
+    Result.Columns[i].ScannedRows := VRows;
+  end;
 end;
 
 procedure TCsvDriver.CheckCancel(pRecords: Int64; const pTable: string);
