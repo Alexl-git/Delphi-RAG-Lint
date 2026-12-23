@@ -309,6 +309,11 @@ type
       /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore = nil</param>
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64 = 0</param>
       /// <param name="ALibStore"><!-- drag-lint:auto type -->const ISymbolStore = nil</param>
+      /// <param name="AKeep">2.5 PROFILECERT26: the run's keep predicate (rule id -> its findings survive the report
+      /// filter), or nil for every rule. Only the dual-handle pass (interface-object-mixing) is skipped when its id is
+      /// dropped: the expression walk stops at 200 findings of ANY of its rules, so skipping a dropped rule's branch
+      /// there would let a kept rule report findings past the point where the full run stops (measured on DRagLint.CLI.pas
+      /// under --profile misra) -- the kept findings stay those of a nil run.</param>
       /// <returns><!-- drag-lint:auto -->TArray&lt;TLintFinding&gt; -- Observed: nil;
       /// Findings.ToArray.</returns>
       /// <remarks>
@@ -323,7 +328,16 @@ type
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.VisitProcsDualHandle"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      class function CheckTypeAware(const AFile: string; const AStore: ISymbolStore = nil; AFileId: Int64 = 0; const ALibStore: ISymbolStore = nil): TArray<TLintFinding>;
+      class function CheckTypeAware(const AFile: string; const AStore: ISymbolStore = nil; AFileId: Int64 = 0; const ALibStore: ISymbolStore = nil; // dl:ok default-parameter@df36 -- REVIEWED 2026-12-23 PROFILECERT26: the LSP / check-ast callers rely on these defaults; an overload would duplicate the whole signature
+        const AKeep: TFunc<string, Boolean> = nil): TArray<TLintFinding>; // dl:ok default-parameter@df67 -- REVIEWED 2026-12-23 PROFILECERT26: the LSP / check-ast callers rely on these defaults; an overload would duplicate the whole signature
+      /// <summary>2.5 PROFILECERT26: the number of CheckTypeAware calls (files) that entered the work of rule ARuleId
+      /// since the last ResetTypeAwareCounters; 0 for an id CheckTypeAware does not emit.</summary>
+      /// <param name="ARuleId">A type-aware rule id, e.g. 'win64-pointer-cast'.</param>
+      /// <returns>Files on which the rule's work ran.</returns>
+      /// <remarks>Counted with an interlocked increment; safe across the lint-all file workers.</remarks>
+      class function TypeAwareRuleEnteredFiles(const ARuleId: string): Integer; static;
+      /// <summary>2.5 PROFILECERT26: zeroes every TypeAwareRuleEnteredFiles counter (once per lint-all run).</summary>
+      class procedure ResetTypeAwareCounters; static;
       /// <summary>Removes each <c>concat-in-loop</c> finding whose assignment target is
       /// PROVEN not to be a string: a numeric, boolean, enum or pointer type by the
       /// store's category, or a dynamic array / set by its declared type text.</summary>
@@ -3090,8 +3104,40 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckTypeAware(const AFile: string; const AStore: ISymbolStore; AFileId: Int64; const ALibStore: ISymbolStore): TArray<TLintFinding>;
+type
+  { 2.5 PROFILECERT26: the rules CheckTypeAware emits (TA_RULE_IDS spells them); only the last one is gated, see AKeep. }
+  TTaRule = (taExhaustiveEnumCase, taFloatEquality, taStringEquality, taLengthZeroCompare, taFreeAndNilOnInterface,
+    taWin64PointerCast, taNativeIntTruncation, taRedundantCast, taUnsafeTypecast, taLossyCast, taAbstractInstantiation,
+    taInterfaceObjectMixing);
+
+const
+  TA_RULE_IDS: array[TTaRule] of string = (
+    'exhaustive-enum-case', 'float-equality-comparison', 'string-equality-comparison',
+    'length-zero-compare', 'freeandnil-on-interface', 'win64-pointer-cast',
+    'nativeint-truncation', 'redundant-cast', 'unsafe-typecast-without-is', 'lossy-cast',
+    'abstract-method-instantiation', 'interface-object-mixing');
+
 var
+  { 2.5 PROFILECERT26: CheckTypeAware calls that entered each rule's work; interlocked. }
+  GTaEntered: array[TTaRule] of Integer;
+
+class function TAstChecker.TypeAwareRuleEnteredFiles(const ARuleId: string): Integer;
+begin
+  Result:= 0;
+  for var R: TTaRule:= Low(TTaRule) to High(TTaRule) do
+    if SameText(TA_RULE_IDS[R], ARuleId) then Exit(GTaEntered[R]);
+end;
+
+class procedure TAstChecker.ResetTypeAwareCounters;
+begin
+  FillChar(GTaEntered, SizeOf(GTaEntered), 0);
+end;
+
+class function TAstChecker.CheckTypeAware(const AFile: string; const AStore: ISymbolStore; AFileId: Int64; const ALibStore: ISymbolStore; // dl:ok routine-nesting-depth@eba5 -- REVIEWED 2026-12-23 PROFILECERT26: the 31 nested routines predate this lane (it only added the AKeep parameter); hoisting them is a separate refactor
+  const AKeep: TFunc<string, Boolean>): TArray<TLintFinding>;
+var
+  { 2.5 PROFILECERT26: the dual-handle pass runs (AKeep keeps interface-object-mixing); the walk's rules always run }
+  KeepDual: Boolean;
   Src     : TBytes                    ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>       ;
@@ -4264,6 +4310,12 @@ begin
   Result:= nil;
   PF:= TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
+  KeepDual:= (not Assigned(AKeep)) or AKeep(TA_RULE_IDS[taInterfaceObjectMixing]);
+  for var R: TTaRule:= Low(TTaRule) to High(TTaRule) do { 2.5 PROFILECERT26: count the rules whose work runs on this file }
+  begin
+    if (R <> taInterfaceObjectMixing) or (not Assigned(AKeep)) or AKeep(TA_RULE_IDS[R]) then { the capped walk: every rule, see AKeep }
+      AtomicIncrement(GTaEntered[R]);
+  end;
   Src:= PF.Src;
   Reader:= nil;
   Findings:= TList<TLintFinding>.Create;
@@ -4280,7 +4332,7 @@ begin
       CollectGuards(PF.Tree.RootNode);
       CollectEnums (PF.Tree.RootNode);
       CheckExpr    (PF.Tree.RootNode);
-      VisitProcsDualHandle(PF.Tree.RootNode); { v0.82 #4 first cut (OFF): interface-object-mixing }
+      if KeepDual then VisitProcsDualHandle(PF.Tree.RootNode); { v0.82 #4 first cut (OFF): interface-object-mixing }
     end;
     Result:= Findings.ToArray;
   finally

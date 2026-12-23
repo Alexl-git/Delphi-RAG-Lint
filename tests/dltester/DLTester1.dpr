@@ -718,7 +718,9 @@ uses
   DLT.Area.V240profilecert24 in 'areas\v240profilecert24\DLT.Area.V240profilecert24.pas',
   DLT.V240profilecert24.Select in 'areas\v240profilecert24\DLT.V240profilecert24.Select.pas',
   DLT.Area.V250profilecert25 in 'areas\v250profilecert25\DLT.Area.V250profilecert25.pas',
-  DLT.V250profilecert25.Gate in 'areas\v250profilecert25\DLT.V250profilecert25.Gate.pas';
+  DLT.V250profilecert25.Gate in 'areas\v250profilecert25\DLT.V250profilecert25.Gate.pas',
+  DLT.Area.V250profilecert26 in 'areas\v250profilecert26\DLT.Area.V250profilecert26.pas',
+  DLT.V250profilecert26.Gate in 'areas\v250profilecert26\DLT.V250profilecert26.Gate.pas';
 
 const
   EXIT_FAILED = 1;
