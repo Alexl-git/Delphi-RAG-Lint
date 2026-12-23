@@ -23,6 +23,16 @@ program DLTester1;
 {$MAXSTACKSIZE 67108864}
 
 uses
+  {$IFDEF EurekaLog}
+  EMemLeaks,
+  EResLeaks,
+  EDebugExports,
+  EFixSafeCallException,
+  EMapWin32,
+  EAppConsole,
+  EDialogConsole,
+  ExceptionLog7,
+  {$ENDIF EurekaLog}
   {$I DLTester.EngineUnits.inc}
   DUnitX.TestFramework,
   DUnitX.Loggers.Console,
@@ -725,8 +735,21 @@ var
   Results: IRunResults;
   StatusExit: Integer;
   Leftovers: Integer;
+  PlantedNil: PInteger;
 
 begin
+  {$IFDEF EurekaLog}
+  { EUREKATEST24: crash reports go to %DLTESTER_EL_DIR%, default <exe folder>\el-reports (one .el file per day) }
+  CurrentEurekaLogOptions.SaveLogFile:= True;
+  CurrentEurekaLogOptions.OutputPath:= if System.SysUtils.GetEnvironmentVariable('DLTESTER_EL_DIR') <> '' then System.SysUtils.GetEnvironmentVariable('DLTESTER_EL_DIR') else ExtractFilePath(ParamStr(0)) + 'el-reports';
+  {$ENDIF}
+  { EUREKATEST24: a crash-report proof, test-only. DLTESTER_PLANT_AV=1 raises an access violation so the EurekaLog
+    report (call stack) can be seen; unset in every normal run. }
+  if System.SysUtils.GetEnvironmentVariable('DLTESTER_PLANT_AV') = '1' then
+  begin
+    PlantedNil:= nil;
+    PlantedNil^:= 1;
+  end;
   if TDLTemp.HandleCleanupCommandLine(StatusExit) then
   begin
     System.ExitCode:= StatusExit;
