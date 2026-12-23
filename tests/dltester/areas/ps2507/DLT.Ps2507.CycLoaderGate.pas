@@ -1,7 +1,7 @@
 unit DLT.Ps2507.CycLoaderGate;
 
 /// <summary>Twin of run_v1511_CYC_loader_gate.ps1 (v1511 CYC, T06): acceptance on a real application -- `cycles --fix --hub-surface --apply` on a COPY of the Loader2019 sources (the I10 proof tree, a 78-unit hub group) goes through the compile gate.</summary>
-/// <remarks>Same checks as the runner, one test each (4): l0 dry run (--no-compile) plans the 78-unit Loader2019.Main group with R3, 76 spokes, the group breaks, mechanical; l1 --apply exits 0 with build 1 and build 2 on stderr; l2 `Applied: N file(s) written, 1 new; compile ok` and the new Loader2019.Main.Hub.pas exists; l3 the re-indexed cycles output matches the prediction. Inputs are the runner's parameters as environment variables: engine = TDLPaths.EngineExe, DL_PS2507_CYC_LOADER = the pristine Loader copy (default the I10 lane's, as the runner), DL_PS2507_CYC_LIBDB = a platform library COPY (never the real library: TT4fDb.Guard refuses it); RAD Studio rsvars.bat must exist. A missing input SKIPs every check, as the runner exits 0 with SKIP. A run takes about 5 minutes (two full builds).
+/// <remarks>Same checks as the runner, one test each (4): l0 dry run (--no-compile) plans the 78-unit Loader2019.Main group with R3, 76 spokes, the group breaks, mechanical; l1 --apply exits 0 with build 1 and build 2 on stderr; l2 `Applied: N file(s) written, 1 new; compile ok` and the new Loader2019.Main.Hub.pas exists; l3 the re-indexed cycles output matches the prediction. Inputs are the runner's parameters as environment variables: engine = TDLPaths.EngineExe, DL_PS2507_CYC_LOADER = the pristine Loader copy (no default: the I10 copy is gone), DL_PS2507_CYC_LIBDB = a platform library COPY (never the real library: TT4fDb.Guard refuses it); RAD Studio rsvars.bat must exist. A missing input SKIPs every check, as the runner exits 0 with SKIP. A run takes about 5 minutes (two full builds).
 /// The Loader environment workarounds are the runner's (Custom_Styles emptied in the COPY's .dproj, DCC_Namespace / DCC_UnitSearchPath through an --rsvars wrapper, the output folders made; no source file touched). Category ps2507.</remarks>
 
 interface
@@ -46,7 +46,6 @@ const
   ID_L3 = 'l3';
   ENV_LOADER = 'DL_PS2507_CYC_LOADER';
   ENV_LIBDB = 'DL_PS2507_CYC_LIBDB';
-  DEFAULT_LOADER = 'C:\TEMP\claude\lanes\v151\I10\loader-base';
   RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
   DCC_NAMESPACE = 'set DCC_Namespace=System.Win;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;Web;Soap;Xml;Bde;Data.Win;Xml.Win';
   DCC_UNIT_PATH = 'set DCC_UnitSearchPath=C:\Projects\spring4d\Source';
@@ -80,14 +79,12 @@ procedure TDLPs2507CycLoaderGateTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   var Loader: string:= GetEnvironmentVariable(ENV_LOADER);
-  if Loader = '' then
-    Loader:= DEFAULT_LOADER;
   var LibDb: string:= GetEnvironmentVariable(ENV_LIBDB);
   var Why: string:= '';
   if not TFile.Exists(RSVARS) then
     Why:= 'no rsvars.bat (' + RSVARS + ')'
-  else if not TFile.Exists(TPath.Combine(Loader, 'Loader2025.dproj')) then
-    Why:= 'no Loader copy at ' + Loader
+  else if (Loader = '') or not TFile.Exists(TPath.Combine(Loader, 'Loader2025.dproj')) then
+    Why:= 'set ' + ENV_LOADER + ' to a pristine Loader2025 source copy (the folder holding Loader2025.dproj); not found: ' + Loader
   else if (LibDb = '') or not TFile.Exists(LibDb) then
     Why:= 'set ' + ENV_LIBDB + ' to a COPY of library-Win32.sqlite'
   else if TDLPaths.EngineExe = '' then
