@@ -69,7 +69,7 @@ function HasAt(const pAll: TArray<TTwinFind>; const pRule, pFile: string; pLine:
 begin
   Result:= False;
   for var F: TTwinFind in pAll do
-    if (F.Rule = pRule) and SameText(F.FileName, pFile) and (F.Line = pLine) then
+    if SameStr(F.Rule, pRule) and SameText(F.FileName, pFile) and (F.Line = pLine) then
       Exit(True);
 end;
 
@@ -144,10 +144,10 @@ begin
     FRec.Add('m7 ReviewStamp: two words before the date stay malformed',
       TReviewMarkers.ReviewStamp('REVIEWED not a tag ' + FormatDateTime('yyyy-mm-dd', Date), Date, 180, Stamp) = rssMalformed, '');
     FRec.Add('m8 WithoutReviewStamp drops a tagged stamp and its separator (re-hash is not a re-review)',
-      TReviewMarkers.WithoutReviewStamp('REVIEWED SLZ-S11 2026-11-22: why it is bounded') = 'why it is bounded',
+      SameStr(TReviewMarkers.WithoutReviewStamp('REVIEWED SLZ-S11 2026-11-22: why it is bounded'), 'why it is bounded'),
       TReviewMarkers.WithoutReviewStamp('REVIEWED SLZ-S11 2026-11-22: why it is bounded'));
     FRec.Add('m9 control: WithoutReviewStamp leaves `REVIEWED TAG-1: why` (no date) untouched',
-      TReviewMarkers.WithoutReviewStamp('REVIEWED TAG-1: why') = 'REVIEWED TAG-1: why', '');
+      SameStr(TReviewMarkers.WithoutReviewStamp('REVIEWED TAG-1: why'), 'REVIEWED TAG-1: why'), '');
   finally
     Fx.Free;
   end;

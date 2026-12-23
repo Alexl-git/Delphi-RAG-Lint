@@ -14883,7 +14883,7 @@ var
   function RulesNotEvaluableHere: TArray<string>;
   begin
     Result:= nil;
-    if (AStore = nil) or not SameText(AArgs.Command, 'lint-all') then Exit;
+    if (not Assigned(AStore)) or not SameText(AArgs.Command, 'lint-all') then Exit;
     for var Fid: Int64 in AStore.GetAllFileIds do
       if SameText(ExtractFileExt(AStore.GetFilePath(Fid)), '.dpr') then Exit;
     Result:= ['unit-used-by-no-unit'];
