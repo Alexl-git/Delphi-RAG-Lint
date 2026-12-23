@@ -72,7 +72,10 @@ replace, and does not touch the file when the value is unchanged.
 (the `--project` folder, else the folder above the linted file or the `--db`, else the project the
 `--db` was indexed from). `--config` and
 `--profile` on the command line still win. A settings file that does not parse is reported as one
-stderr line and ignored by the lint run; the `settings` verbs exit 2 on it. The language server's
+stderr line and ignored by the lint run; the `settings` verbs exit 2 on it. Since 2.4 the language
+server ignores it the same way and says so with the same text (`drag-lint: settings ignored: <file>:
+<reason>`): once per problem, as a `window/showMessage` warning and on its stderr; the Delphi IDE
+plugin shows that line in the Messages pane and its log (no dialog box). The language server's
 own config discovery is not changed in this release: it spawns `lint <file>`, which reads the keys,
 but a path the LSP discovers itself does not see `lint.config`.
 

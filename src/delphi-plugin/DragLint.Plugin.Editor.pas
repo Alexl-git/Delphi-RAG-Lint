@@ -898,6 +898,11 @@ type
     Col     : Integer;
   end;
 
+const
+  { The engine's SETTINGS_IGNORED_PREFIX (DRagLint.Project.Settings, not in this package): the start of the
+    window/showMessage text for an unreadable project settings file. }
+  LSP_SETTINGS_IGNORED_PREFIX = 'drag-lint: settings ignored: ';
+
 procedure HandleNotification(const AMethod: string; AParams: TJSONValue);
 var
   Diags   : TJSONArray        ;
@@ -910,6 +915,27 @@ var
   Entries : TArray<TDiagEntry>;
   E       : TDiagEntry        ;
 begin
+  { 2.4 IDESETTINGS24: the engine's "settings ignored" window/showMessage (a malformed _D-RAG\drag-lint-project.json,
+    the CLI's stderr text) goes to the plugin log and the IDE Messages pane, where this handler posts the LSP
+    diagnostics. No modal box: it arrives from a background save, and stacked modal boxes over a closing IDE crashed
+    it once. Every other window/showMessage is dropped here, as before (the reader thread logs the raw message). }
+  if AMethod = 'window/showMessage' then  // dl:ok string-equality-comparison@e5f9 -- REVIEWED 2026-12-23 IDESETTINGS24: JSON-RPC method names are case-sensitive by the LSP spec; an exact compare is the contract (as the publishDiagnostics test below)
+  begin
+    var ShowText: string:= '';
+    if AParams is TJSONObject then (AParams as TJSONObject).TryGetValue<string>('message', ShowText);
+    if not ShowText.StartsWith(LSP_SETTINGS_IGNORED_PREFIX) then Exit;
+    DebugLog('LSP showMessage: ' + ShowText);
+    QueueOwned(
+      procedure
+      var
+        MS: IOTAMessageServices;
+      begin
+        if not Supports(BorlandIDEServices, IOTAMessageServices, MS) then Exit;
+        MS.AddTitleMessage(ShowText);
+        DebugLog('Messages pane: ' + ShowText);
+      end);
+    Exit;
+  end;
   if AMethod <> 'textDocument/publishDiagnostics' then Exit;
   if not (AParams is TJSONObject) then Exit;
 

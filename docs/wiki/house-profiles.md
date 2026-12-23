@@ -16,6 +16,8 @@ and the IDE take it.
 
 The IDE / language-server path reads the same `lint.profile` of `_D-RAG\drag-lint-project.json` (found by walking up from the edited file), so
 its squiggles match `lint --profile compact-house` (same-line bodies and `= nil` comparisons stay silent).
+A settings file that does not parse is ignored on both paths (no profile applies), and both say so:
+`drag-lint: settings ignored: ...` on the CLI's stderr, and in the IDE's Messages pane.
 
 The built-in profiles live in `rules\house-profiles.json` beside the engine. A profile of the same
 name in the project's `drag-lint-lint.json` (`profiles`) wins.
