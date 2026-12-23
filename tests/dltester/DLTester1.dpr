@@ -749,7 +749,9 @@ uses
   DLT.Area.V240castfn24 in 'areas\v240castfn24\DLT.Area.V240castfn24.pas',
   DLT.V240castfn24.HomonymCast in 'areas\v240castfn24\DLT.V240castfn24.HomonymCast.pas',
   DLT.Area.V250dofdefines26 in 'areas\v250dofdefines26\DLT.Area.V250dofdefines26.pas',
-  DLT.V250dofdefines26.LegacyDefines in 'areas\v250dofdefines26\DLT.V250dofdefines26.LegacyDefines.pas';
+  DLT.V250dofdefines26.LegacyDefines in 'areas\v250dofdefines26\DLT.V250dofdefines26.LegacyDefines.pas',
+  DLT.Area.V250doffingerprint25 in 'areas\v250doffingerprint25\DLT.Area.V250doffingerprint25.pas',
+  DLT.V250doffingerprint25.CfgFreshness in 'areas\v250doffingerprint25\DLT.V250doffingerprint25.CfgFreshness.pas';
 
 const
   EXIT_FAILED = 1;

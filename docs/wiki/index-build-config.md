@@ -52,6 +52,10 @@ walk's build, because a library walk shares them between projects. Example:
 AsyncPro's `apfaxcnv.dpr` guards its body with `{$IFNDEF PRNDRV} !! ... {$ENDIF}`
 and `PRNDRV` lives only in `apfaxcnv.cfg`; it now parses clean.
 
+The defines a program file was parsed with are stored on it (project setting `LegacyDefines`), like the
+`.dproj` facts: editing only the `.cfg` / `.dof` re-parses that `.dpr` on the next incremental index, and a
+`.cfg` change beside no program file re-parses nothing.
+
 ## What it needs
 A `.dproj` (via `--project`, or a manifest section whose `include` names one).
 No flag is needed for the default behaviour.

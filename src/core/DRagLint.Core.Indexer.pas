@@ -253,6 +253,7 @@ type
         UnitScopes : TArray<string>             ; { 150 EX3: a .dpr / .dpk: the sibling .dproj's DCC_Namespace }
         Framework  : TArray<string>             ; { 1.69 FWREC-2: and its FrameworkType }
         DprojRefs  : TArray<string>             ; { 2.1 N28: and the units its .dproj names (DCCReference), full paths }
+        LegacyDefs : TArray<string>             ; { 2.5 DOFFINGERPRINT25: and, with no .dproj, the .cfg / .dof defines it was parsed with }
         Stored     : TArray<Boolean>            ; { per symbol: False = include patch text, gets no row }
         LineCount  : Integer                    ;
         Docs       : TArray<TDocLink>           ; { declarations, ascending SymIdx }
@@ -1217,6 +1218,10 @@ const
   /// <summary>2.1 N28: project_settings.setting of the member rows (the .dproj DCCReference
   /// list of units, full paths, ordinal = .dproj order). Additive: an older engine never reads it.</summary>
   PROJECT_SETTING_DCC_REFERENCE = 'DCCReference';
+  /// <summary>2.5 DOFFINGERPRINT25: project_settings.setting of the legacy defines rows (the .cfg -D / .dof
+  /// Conditionals= symbols a .dpr / .dpk with no .dproj was parsed with, LegacyProjectDefines order). Additive: an
+  /// older engine never reads it; a program file with no legacy defines stores no row.</summary>
+  PROJECT_SETTING_LEGACY_DEFINES = 'LegacyDefines';
 
 /// <summary>2.1 PARWALK2: names the memory manager the host installed, for the DRAGLINT_PROFILE line
 /// "INDEX WORKERS: N, memory manager: X".</summary>
@@ -1463,7 +1468,7 @@ end;
 { 2.1 N28: a .dpr / .dpk whose sibling .dproj now says something else than the project_settings rows stored on it (unit scopes,
   framework, member list). The .dproj has no files row of its own, so an edit of the .dproj alone would leave the program file
   "up to date" and its rows stale; this makes the up-to-date tests re-parse it. False for every other file and for a program
-  file the index does not hold yet. Reads the .dproj and three settings of one file; called only for program files. }
+  file the index does not hold yet. Reads the .dproj (and the legacy .cfg / .dof, 2.5 DOFFINGERPRINT25) and four settings of one file; called only for program files. }
 function DprojFactsChanged(const AStore: ISymbolStore; const AFilePath: string): Boolean;
 
   function Same(const ALeft, ARight: TArray<string>): Boolean;
@@ -1479,7 +1484,8 @@ begin
   var Dproj:= ChangeFileExt(AFilePath, '.dproj');
   Result:= not Same(ReadDprojMembers(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_DCC_REFERENCE, FileId))
     or not Same(ReadDprojUnitScopes(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_DCC_NAMESPACE, FileId))
-    or not Same(ReadDprojFrameworkType(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_FRAMEWORK_TYPE, FileId));
+    or not Same(ReadDprojFrameworkType(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_FRAMEWORK_TYPE, FileId))
+    or not Same(LegacyProjectDefines(AFilePath), AStore.GetProjectSettings(PROJECT_SETTING_LEGACY_DEFINES, FileId)); { 2.5 DOFFINGERPRINT25 }
 end;
 
 const
@@ -3929,6 +3935,7 @@ begin
       AOut.UnitScopes:= ReadDprojUnitScopes(ChangeFileExt(AJob.Path, '.dproj'));
       AOut.Framework := ReadDprojFrameworkType(ChangeFileExt(AJob.Path, '.dproj'));
       AOut.DprojRefs := ReadDprojMembers(ChangeFileExt(AJob.Path, '.dproj')); { 2.1 N28 }
+      AOut.LegacyDefs:= LegacyProjectDefines(AJob.Path); { 2.5 DOFFINGERPRINT25 }
     end;
     Scope:= TSymbolFactsScope.Create(Syms, LocalIds);
     for var I: Integer:= 0 to High(Syms) do
@@ -4098,6 +4105,7 @@ var
       FStore.PutProjectSettings(Token, PROJECT_SETTING_DCC_NAMESPACE, AFile.UnitScopes);
       FStore.PutProjectSettings(Token, PROJECT_SETTING_FRAMEWORK_TYPE, AFile.Framework);
       FStore.PutProjectSettings(Token, PROJECT_SETTING_DCC_REFERENCE, AFile.DprojRefs); { 2.1 N28 }
+      FStore.PutProjectSettings(Token, PROJECT_SETTING_LEGACY_DEFINES, AFile.LegacyDefs); { 2.5 DOFFINGERPRINT25 }
     end;
   end;
 
