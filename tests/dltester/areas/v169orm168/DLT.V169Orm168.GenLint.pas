@@ -81,8 +81,8 @@ type
     /// <summary>Owner ruling 6: every generated AssignTo copies through `var LDest:= Tmc<T>(pDest);` and no generated
     /// unit holds a `with` statement.</summary>
     [Test] procedure AssignToCopiesThroughTypedLocal;
-    /// <summary>v170 ORMGENLINT control: with the generator markers stripped, the info-level rtti-unavailable (2: BCD, STAMP)
-    /// fires on uORMFIX and (v170 REGSPLIT) component-palette-icon on uMicOrmRegister only -- once per class, all on its one
+    /// <summary>v170 ORMGENLINT control: with the generator markers stripped, rtti-unavailable stays silent on uORMFIX (v240:
+    /// DefineProperties streams BCD and STAMP, no info note) and (v170 REGSPLIT) component-palette-icon on uMicOrmRegister only -- once per class, all on its one
     /// RegisterComponents line -- so the zero in NoFindingOfAnyRule is the markers' doing.</summary>
     [Test] procedure GeneratorMarkersAreNotVacuous;
     /// <summary>The DI project indexed the unit (positive control of the DI lint: a unit outside the closure has no
@@ -136,7 +136,8 @@ const
   GEN_MARKER_RX = '[ \t]*// dl:ok (component-palette-icon|rtti-unavailable)@[^\r\n]*';
   RULE_PALETTE_ICON = 'component-palette-icon';
   RULE_RTTI = 'rtti-unavailable';
-  RTTI_NOTES = 2;
+  { v240 ORMGEN24 (owner Q1): rtti-unavailable is silent under DefineProperties -- no note and no marker on the record columns }
+  RTTI_NOTES = 0;
   MS_PER_MIN = 60000;
   LIBRARY_FALLBACK = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@9f43 -- REVIEWED 2026-12-13 INT-ROLL2: the platform library DB lives at this fixed machine path (resolve-dbs names the same file); read only
   LINT_TIMEOUT_MS = 10 * MS_PER_MIN;

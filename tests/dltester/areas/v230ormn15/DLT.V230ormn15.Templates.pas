@@ -90,7 +90,7 @@ const
     '  {$REGION ''DB-RAD 5''}' + CRLF + '  fA:= Value.A;' + CRLF + '  {$ENDREGION ''DB-RAD 5''}' + CRLF + 'end;' + CRLF + CRLF + 'end.' + CRLF;
   PAT_PVALUE = '\bprocedure\s+Assign\s*\(\s*const\s+pValue\s*:\s*ImcTT\s*\)\s*;';
   PAT_IVALUE = '\bIValue\b';
-  PAT_PALETTE = 'RegisterComponents\(''Micronite'', \[TmcTT\]\);  // dl:ok component-palette-icon@[0-9a-f]{4} -- REVIEWED by the drag-lint ORM generator';
+  PAT_PALETTE = 'RegisterComponents\(''Micronite'', \[TmcTT\]\);  // dl:ok component-palette-icon@[0-9a-f]{4} -- REVIEWED \d{4}-\d{2}-\d{2} by the drag-lint ORM generator';  { v240 ORMGEN24: dated stamp }
   RULE_PALETTE = 'component-palette-icon';
   MARKER_RULES = 'review-marker-stale,review-marker-unused';
   EMIT_TIMEOUT_MS = 300000;

@@ -47,14 +47,14 @@ const
   FIXTURE = 'tests\autotest\fixtures\v151-RTTI2\generic';
   RULE = 'rtti-unavailable';
   UNIT_NAME = 'uRttiGeneric.pas';
-  MIN_EXPECT = 9;
+  MIN_EXPECT = 8; { v240 ORMGEN24: the DefineProperties line of Owned no longer fires }
   LIB_EXPECT = 2;
   C_PIDX = 'project index exits 0';
   C_LIDX = 'library index exits 0';
   C_CTL = 'CONTROL the fixture names expectations';
   C_R1 = 'RUN 1 exactly the EXPECT lines fire, with sub-kind and severity';
   C_R1M = 'RUN 1 the generic-method message names the lost method-table entry';
-  C_R1D = 'RUN 1 the DefineProperties case is info and says so';
+  C_R1D = 'RUN 1 the DefineProperties case is silent (v240)';
   C_R2 = 'RUN 2 plain lint-all: the rule ships ON (1.67 DEFAULTS167) and reports the RUN 1 lines';
   C_R3 = 'RUN 3 lint <file> --rule: the same findings';
   C_R4 = 'RUN 4 with the library: the LIBONLY lines fire too';
@@ -119,7 +119,8 @@ begin
       Keys:= Keys + [Format('%d %s %s', [C4Int(E, 'start_line'), Msg.Split([':'])[0], Sev])];
       if C4Rx(Msg, 'Apply') and C4Rx(Msg, 'MethodAddress') then
         Inc(Result.ApplyHit);
-      if C4Rx(Msg, 'Owned') and C4Rx(Msg, 'DefineProperties') and (Sev = 'info') then
+      { v240 ORMGEN24: any finding on Owned (DefineProperties streams it, so none is expected) }
+      if C4Rx(Msg, '\bOwned\b') then
         Inc(Result.OwnedHit);
     end;
     Result.Count:= Length(Keys);
@@ -162,7 +163,7 @@ begin
       var F1: TRtFindings:= Scan(R.Out, '');
       FRec.Add(C_R1, F1.Keys = Want, 'got [' + F1.Keys + '] want [' + Want + ']');
       FRec.Add(C_R1M, F1.ApplyHit = 1, 'hits ' + F1.ApplyHit.ToString);
-      FRec.Add(C_R1D, F1.OwnedHit = 1, 'hits ' + F1.OwnedHit.ToString);
+      FRec.Add(C_R1D, F1.OwnedHit = 0, 'hits ' + F1.OwnedHit.ToString);
 
       R:= Fx.Run(['lint-all', '--db', Db, '--library-db', 'none', '--format', 'json']);
       var F2: TRtFindings:= Scan(R.Out, '');

@@ -1,0 +1,63 @@
+program RoundTrip24;
+{$APPTYPE CONSOLE}
+uses
+  System.SysUtils, System.Classes, Data.SqlTimSt, Data.FmtBcd, MStreams, uORMGENX;
+type
+  TAccess = class(TmcORMGENX);
+var
+  A, B: TmcORMGENX;
+  S: TABZMemoryStream;
+  M: TMemoryStream;
+  Bad: Integer;
+
+function SameStamp(const pA, pB: TSQLTimeStamp): Boolean;
+begin
+  Result:= CompareMem(@pA, @pB, SizeOf(TSQLTimeStamp));
+end;
+procedure Check(const pWhat: string; pOk: Boolean);
+begin
+  if pOk then
+    Writeln('RT24 OK ', pWhat)
+  else
+  begin
+    Writeln('RT24 FAIL ', pWhat);
+    Inc(Bad);
+  end;
+end;
+begin
+  Bad:= 0;
+  A:= TmcORMGENX.Create(nil);
+  B:= TmcORMGENX.Create(nil);
+  try
+    A.CTIME:= DateTimeToSQLTimeStamp(EncodeDate(2026, 12, 22) + EncodeTime(13, 14, 15, 160));
+    A.AMOUNT:= StrToBcd('12345.67');
+    A.NAME:= 'roundtrip';
+    S:= TABZMemoryStream.Create;
+    try
+      Check('binary Writer', TAccess(A).Writer(S));
+      S.Position:= 0;
+      Check('binary Reader', TAccess(B).Reader(S));
+    finally
+      S.Free;
+    end;
+    Check('binary CTIME', SameStamp(B.CTIME, A.CTIME));
+    Check('binary AMOUNT', BcdCompare(B.AMOUNT, A.AMOUNT) = 0);
+    B.Free;
+    B:= TmcORMGENX.Create(nil);
+    M:= TMemoryStream.Create;
+    try
+      M.WriteComponent(A);
+      M.Position:= 0;
+      M.ReadComponent(B);
+    finally
+      M.Free;
+    end;
+    Check('component CTIME', SameStamp(B.CTIME, A.CTIME));
+    Check('component AMOUNT', BcdCompare(B.AMOUNT, A.AMOUNT) = 0);
+    Check('component NAME', B.NAME = A.NAME);
+  finally
+    A.Free;
+    B.Free;
+  end;
+  ExitCode:= Bad;
+end.

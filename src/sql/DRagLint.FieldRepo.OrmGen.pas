@@ -1740,9 +1740,9 @@ const
   STPicture = 'TABZMemoryStream';
   { 1.65 ORMT-A2 (A9 = H4): TPicture is owned too -- created in 14, freed in 15, copied by content }
   CreatableTypes: array [0 .. 2] of string = (STPicture, 'TStringList', 'TPicture');
-  { v240 ORMGEN24: the units the generated regions call (stream helpers, Binary format, EConvertError): what update-orm
-    adds to a unit's uses clauses without an index }
-  ORM_REGION_UNITS: TArray<string> = [ORM_STREAM_UNIT, 'uMicBinaryStream', 'System.SysUtils'];
+  { v240 ORMGEN24: the unit only the generated regions call (StreamIn / StreamOut of regions 10 / 11): what update-orm adds to
+    a unit's uses clauses without an index (uMicBinaryStream has its own insertion with regions 18 / 19) }
+  ORM_REGION_UNITS: TArray<string> = [ORM_STREAM_UNIT];
   { TableTools ToLiteral: longest literal kept on one line. }
   MAX_LITERAL_CHUNK = 254;
   { TableTools column widths: PadRight of a field name / of a type name }
@@ -3944,10 +3944,12 @@ begin
     if (Header > 0) and pUnit[Header - 1].Trim.StartsWith('[') then
       Dec(Header);
     if Methods + Callees.Count > HIGH_RESPONSE_LIMIT then
+    begin
       pUnit[Header]:= pUnit[Header].TrimRight + Format('  // dl:ok high-response@%s -- REVIEWED ' + ORM_REVIEW_DATE + ' by the drag-lint ORM generator (a machine rule the owner approved, ' +
         'Q158-ORM; the hash covers the attribute line only, so it does not go stale when the class is edited: regenerate to re-check): ' +
         'a data class, %d of its %d methods are the column accessors of the Imc interface properties',
         [TReviewMarkers.HashWindow(pUnit.ToStringArray, Header), Methods - NON_ACCESSOR_METHODS, Methods]);
+    end;
   finally
     Callees.Free;
   end;
@@ -5580,16 +5582,19 @@ begin
     FUsesChanges:= nil;
     var Map: TOrmUnitMap:= UnitMap;
     try
-      if Assigned(FUnitResolver) then
-        Result:= OrmRefreshUses(Result, FUnitResolver, Map, FUsesChanges)
-      else
-        { v240 ORMGEN24: without an index nothing is removed, but the units the regenerated regions call are added --
-          a region 10 / 11 calling StreamIn without uMicStreamFields does not compile }
-        Result:= OrmRefreshUses(Result,
-          function(const pSymbol: string): string
+      { v240 ORMGEN24: without an index nothing is removed, but the units the regenerated regions call are added --
+        a region 10 / 11 calling StreamIn without uMicStreamFields does not compile }
+      var Resolver: TOrmUnitResolver:= FUnitResolver;
+      var AddOnly: TArray<string>:= nil;
+      if not Assigned(Resolver) then
+      begin
+        Resolver:= function(const pSymbol: string): string
           begin
             Result:= '';
-          end, Map, FUsesChanges, ORM_REGION_UNITS);
+          end;
+        AddOnly:= ORM_REGION_UNITS;
+      end;
+      Result:= OrmRefreshUses(Result, Resolver, Map, FUsesChanges, AddOnly);
     finally
       Map.Free;
     end;
@@ -6280,7 +6285,9 @@ begin
   Entries:= [ORM_REGISTER_UNIT + ' in ''' + ORM_REGISTER_UNIT + ORM_FILE_EXT + ''''];
   { v240 ORMGEN24: the helper units the ORM units use (uMicStreamFields): contained, never implicitly imported (W1033) }
   for var H: string in pHelpers do
+  begin
     Entries:= Entries + [H + ' in ''' + H + ORM_FILE_EXT + ''''];
+  end;
   for var U: TOrmDesignUnit in pUnits do
   begin
     if U.IntfFile <> '' then
@@ -6322,13 +6329,17 @@ var
 begin
   Units:= OrmDesignUnits(pCodeDir, pPlan);
   { v240 ORMGEN24: the stream helper the units use, when the folder holds it or this plan writes it }
-  var Helpers: TArray<string>:= nil;
   var HelperFile: string:= TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT);
   var HelperThere: Boolean:= TFile.Exists(HelperFile);
   for var C: TOrmFileChange in pPlan do
+  begin
     HelperThere:= HelperThere or SameText(C.FileName, HelperFile);
+  end;
+  var Helpers: TArray<string>:= nil;
   if HelperThere then
+  begin
     Helpers:= [ORM_STREAM_UNIT];
+  end;
   Text:= TStringList.Create;
   try
     GenerateRegisterUnit(Units, Text);

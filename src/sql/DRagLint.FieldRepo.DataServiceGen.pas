@@ -393,8 +393,10 @@ begin
           pOptions.Resolver);
         { v240 ORMGEN24: without an index the run only adds the units its regions call; say once that nothing was removed }
         if not Assigned(pOptions.Resolver) and not pOptions.Json then
+        begin
           pOut.Add('uses clauses not cleaned: no index (--db): a unit nothing needs stays listed -- run again with ' +
             '--db <project index> to remove it');
+        end;
       end;
     SUB_GEN_DATASERVICE:
       begin

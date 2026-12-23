@@ -13,6 +13,13 @@ uses
   System.SysUtils,
   System.Generics.Collections;
 
+const
+  /// <summary>v240 ORMGEN24: the prefix of the question 'does an index know this unit?' a TOrmUnitResolver answers
+  /// ('@unit:Spring.Container' -> 'Spring.Container' when a unit of that name is indexed, '' otherwise).</summary>
+  /// <remarks>OrmRefreshUses removes only a unit the index or the generator's table knows: one nobody indexed may
+  /// declare what the unit needs, so it is kept, silently, as before.</remarks>
+  ORM_UNIT_QUERY = '@unit:';
+
 type
   /// <summary>Answers the unit that declares a symbol, from the drag-lint index.</summary>
   /// <param name="pSymbol">A bare identifier the generated code names (type, routine, constant).</param>
@@ -196,7 +203,7 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;
-  out pChanges: TArray<string>; const pAddOnly: TArray<string> = nil): string;
+  out pChanges: TArray<string>; const pAddOnly: TArray<string> = nil): string;  // dl:ok default-parameter@8b47 -- REVIEWED 2026-12-22 v240 ORMGEN24: nil = the 2.3 behaviour every existing caller (and the v171updateorm tests) relies on; only update-orm without an index passes a list
 
 implementation
 
@@ -663,7 +670,9 @@ end;
 
 function UnitName(const pText: string): string;
 begin
-  Result:= TRegEx.Match(pText, '(?im)^\s*unit\s+([\w.]+)').Groups[1].Value;
+  { v240 ORMGEN24: a text without a unit header (a region fragment) has no name, not an exception }
+  var M: TMatch:= TRegEx.Match(pText, '(?im)^\s*unit\s+([\w.]+)');
+  Result:= if M.Success then M.Groups[1].Value else '';
 end;
 
 function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap): string;
@@ -990,9 +999,38 @@ var
   function KeptAnyway(const pUnit: string): Boolean;
   begin
     for var P: string in SIDE_EFFECT_PREFIXES do
+    begin
       if pUnit.StartsWith(P, True) then
+      begin
         Exit(True);
+      end;
+    end;
     Result:= SameText(pUnit, NEVER_REMOVED) and TRegEx.IsMatch(AllCode, '(?i)\b(begin|initialization)\b');
+  end;
+
+  { v240 ORMGEN24: a unit the generator's table names or an index knows (ORM_UNIT_QUERY); only such a unit is removed }
+  function UnitKnown(const pUnit: string): Boolean;
+  begin
+    Result:= False;
+    if Assigned(pMap) then
+    begin
+      for var V: string in pMap.Values do
+      begin
+        if SameText(V, pUnit) then
+        begin
+          Exit(True);
+        end;
+      end;
+    end;
+    Result:= pResolver(ORM_UNIT_QUERY + pUnit) <> '';
+  end;
+
+  { kept whatever the evidence: no removal at all (no index), needed, linked for its initialization, a name the unit may
+    declare itself, named as a qualifier, or a unit nobody indexed }
+  function MustKeep(const pUnit: string; const pNeed: TArray<string>): Boolean;
+  begin
+    Result:= (Length(pAddOnly) > 0) or MatchText(pUnit, pNeed) or KeptAnyway(pUnit) or MatchText(pUnit, Keep);
+    Result:= Result or Qualified(pUnit) or not UnitKnown(pUnit);
   end;
 
   function Refresh(const pOld, pNeed, pOther: TArray<string>; var pLog: TArray<string>): TArray<string>;
@@ -1001,7 +1039,7 @@ var
     for var U: string in pOld do
       if MatchText(U, pOther) and not MatchText(U, IntfSometimes) then
         pLog:= pLog + ['-' + U]
-      else if (pAddOnly <> nil) or MatchText(U, pNeed) or KeptAnyway(U) or MatchText(U, Keep) or Qualified(U) then
+      else if MustKeep(U, pNeed) then
         Result:= Result + [U]
       else if not MayRemove then
       begin
@@ -1012,11 +1050,13 @@ var
       else
         pLog:= pLog + ['-' + U];
     for var U: string in pNeed do
-      if ((pAddOnly = nil) or MatchText(U, pAddOnly)) and not MatchText(U, Result) and not MatchText(U, pOther) then
+    begin
+      if ((Length(pAddOnly) = 0) or MatchText(U, pAddOnly)) and not MatchText(U, Result) and not MatchText(U, pOther) then
       begin
         Result:= Result + [U];
         pLog:= pLog + ['+' + U];
       end;
+    end;
   end;
 
   { Writes the new clause of pSpan into Result and its changes into pReport ('uses -X', 'uses +X'). A clause with comments

@@ -47,7 +47,11 @@ type
     FDbBefore: TArray<TTwinFind>;
     FDbAfter: TArray<TTwinFind>;
     FGenFinds: TArray<TTwinFind>;
+    FHand: TC4Fx;
+    FHandFinds: TArray<TTwinFind>;
     procedure RunScenarios;
+    { compiles RoundTrip24 over pGenDir with dcc64 and runs it: the program's output, '' + pError when it did not run }
+    function RoundTrip(const pGenDir, pTag: string; out pError: string): string;
   public
     /// <summary>Runs the four engine scenarios once (partial repository without --db, full repository without --db,
     /// full repository with --db, gen-orm of a new unit); an error is kept in FSetupError and each test asserts it
@@ -83,8 +87,8 @@ type
     [Test] procedure NoDbRunAddsTheUnitItsRegionsNeed;
     /// <summary>Without --db the run says, once, that uses clauses were not cleaned (no index) and how to do it.</summary>
     [Test] procedure NoDbRunSaysUsesWereNotCleaned;
-    /// <summary>With --db, every TableTools unit nothing needs is removed: no unused-unit-in-uses in the pair
-    /// (2.3: Spring.Container and Spring.Collections stay).</summary>
+    /// <summary>With --db (and the platform library), every unit nothing needs is removed (owner Q3: not only the
+    /// TableTools ones): no unused-unit-in-uses in the pair (2.3: Spring.Container and Spring.Collections stay).</summary>
     [Test] procedure DbRunLeavesNoUnusedUnit;
     /// <summary>Positive control for DbRunLeavesNoUnusedUnit: the TableTools pair before the sequence has
     /// unused-unit-in-uses findings in the same kind of run.</summary>
@@ -124,9 +128,13 @@ uses
   System.Classes,
   System.IOUtils,
   System.JSON,
+  System.Math,
   System.RegularExpressions,
+  System.Win.Registry,
+  Winapi.Windows,
   DLT.Process,
   DLT.T3s1.Common,
+  DLT.WorkDir,
   DRagLint.FieldRepo.OrmHeaders;
 
 const
@@ -156,6 +164,26 @@ const
   { the line the design gives the no --db run (DESIGN.md D2) }
   PAT_NO_DB_NOTE = '(?m)^uses clauses not cleaned: no index \(--db\)';
   RULE_UNUSED_UNIT = 'unused-unit-in-uses';
+  RULE_RTTI = 'rtti-unavailable';
+  LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win32-D13.sqlite';  // dl:ok hardcoded-absolute-path@3270 -- REVIEWED 2026-12-22 v240 ORMGEN24: the platform library (read only); LIBRARY_ENV overrides it
+  LIBRARY_ENV = 'V240ORMGEN24_LIBRARY_DB';
+  { the round-trip proof (owner Q1): the installed compiler, the ORM base units the generated pair needs (uMicObjectBase,
+    MStreams, uMicBinaryStream, IuMicObject) and the IDE library path for their third-party units }
+  DCC = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe';  // dl:ok hardcoded-absolute-path@203b -- REVIEWED 2026-12-22 v240 ORMGEN24: the installed Delphi compiler, as in DLT.CR.BindNearestDcc; the test fails naming it when absent
+  BDS_DIR = 'C:\Program Files (x86)\Embarcadero\Studio\37.0';  // dl:ok hardcoded-absolute-path@d71b -- REVIEWED 2026-12-22 v240 ORMGEN24: expands $(BDS) of the IDE library path
+  ORM_BASE_DIR = 'C:\Projects\DB\ORM3\COMMON';  // dl:ok hardcoded-absolute-path@cdd4 -- REVIEWED 2026-12-22 v240 ORMGEN24: the ORM base units, READ only (dcu output goes to a work folder); the test fails naming it when absent
+  LIB_KEY = 'Software\Embarcadero\BDS\37.0\Library\Win64';
+  ROUND_TRIP_DPR = 'RoundTrip24.dpr.txt';
+  DCC_TIMEOUT_MS = 600000;
+  RUN_TIMEOUT_MS = 60000;
+  PAT_CTIME_DEFINE = '(?m)^[ \t]*pFiler\.DefineBinaryProperty\(''CTIMEData''[^\r\n]*\r?\n';
+  { a hand class: published record property, no DefineProperties (the rule must still warn) }
+  HAND_UNIT = 'uHandRtti24.pas';
+  HAND_TEXT = 'unit uHandRtti24;' + #13#10 + #13#10 + 'interface' + #13#10 + #13#10 + 'uses' + #13#10 +
+    '  System.Classes, Data.SqlTimSt;' + #13#10 + #13#10 + 'type' + #13#10 + '  THandRtti24 = class(TPersistent)' + #13#10 +
+    '  private' + #13#10 + '    FStamp: TSQLTimeStamp;' + #13#10 + '  published' + #13#10 +
+    '    property Stamp: TSQLTimeStamp read FStamp write FStamp;' + #13#10 + '  end;' + #13#10 + #13#10 +
+    'implementation' + #13#10 + #13#10 + 'end.' + #13#10;
 
 function RegionBody(const pText, pId: string): string;
 begin
@@ -227,7 +255,8 @@ begin
   Ids:= TStringList.Create;
   var V: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut);
   try
-    for var Item: TJSONValue in V as TJSONArray do
+    // rules --json is an object whose "rules" member is the array
+    for var Item: TJSONValue in (V as TJSONObject).GetValue<TJSONArray>('rules') do
     begin
       if not (Item as TJSONObject).GetValue<Boolean>('default_enabled') then
       begin
@@ -265,14 +294,29 @@ begin
     '--no-backup', '--no-manifest']), 'upgrade-orm-headers');
 end;
 
-{ update-orm over orm\ (no --db unless pDb is given); pLog = stdout + stderr }
+{ the platform library (System.*, Spring.*, FireDAC.*): unused-unit-in-uses and update-orm's uses removal decide only
+  the units it answers }
+function LibraryDb: string;
+begin
+  Result:= GetEnvironmentVariable(LIBRARY_ENV);
+  if Result.IsEmpty then
+  begin
+    Result:= LIBRARY_DB;
+  end;
+  if not TFile.Exists(Result) then
+  begin
+    raise EOrmGen24Setup.Create('no platform library DB at ' + Result + ' (set ' + LIBRARY_ENV + ')');
+  end;
+end;
+
+{ update-orm over orm\ (no --db unless pDb is given, then with the platform library too); pLog = stdout + stderr }
 procedure UpdateOrm(pFx: TC4Fx; const pWhat, pDb: string; pAllowed: Integer; out pLog: string);
 begin
   var Args: TArray<string>:= ['repo', 'update-orm', '--repo', pFx.P(REPO), '--code-dir', pFx.P(ORM_DIR), '--apply', '--no-backup',
     '--no-manifest'];
   if not pDb.IsEmpty then
   begin
-    Args:= Args + ['--db', pFx.P(pDb)];
+    Args:= Args + ['--db', pFx.P(pDb), '--library-db', LibraryDb];
   end;
   var R: TDLProcResult:= TT3.Go(pFx, Args);
   Check(R, pWhat, pAllowed);
@@ -283,7 +327,7 @@ end;
 function LintAll(pFx: TC4Fx; const pOff, pDb: string): TArray<TTwinFind>;
 begin
   Check(TT3.Go(pFx, ['index', pFx.P(ORM_DIR), '--db', pFx.P(pDb)]), 'index ' + pDb);
-  Result:= TT3.Finds(pFx, ['lint-all', '--db', pFx.P(pDb), '--enable', pOff]);
+  Result:= TT3.Finds(pFx, ['lint-all', '--db', pFx.P(pDb), '--library-db', LibraryDb, '--enable', pOff]);
 end;
 
 procedure TDLV240Ormgen24Templates.RunScenarios;
@@ -310,6 +354,7 @@ begin
 
   { G: gen-orm of a new unit with record-typed columns }
   FGen:= TC4Fx.Create('v240ormgen24g');
+  FGen.CopyFixture(FIXTURE);
   FGen.Put('gen.sql', GEN_DDL);
   TDirectory.CreateDirectory(FGen.P(ORM_DIR));
   Check(TT3.Go(FGen, ['repo', 'init', '--repo', FGen.P(REPO)]), 'repo init (gen)');
@@ -319,6 +364,70 @@ begin
   FGenUnit:= FGen.Text(TPath.Combine(ORM_DIR, GEN_UNIT));
   FGenDpk:= FGen.Text(TPath.Combine(ORM_DIR, GEN_DPK));
   FGenFinds:= LintAll(FGen, Off, 'gen.sqlite');
+
+  { H: a hand class with a published record property and no DefineProperties (control of the rtti-unavailable change) }
+  FHand:= TC4Fx.Create('v240ormgen24h');
+  TDirectory.CreateDirectory(FHand.P(ORM_DIR));
+  FHand.Put(TPath.Combine(ORM_DIR, HAND_UNIT), HAND_TEXT);
+  FHandFinds:= LintAll(FHand, Off, 'hand.sqlite');
+end;
+
+function LibraryPath: string;
+var
+  Reg: TRegistry;
+begin
+  Result:= '';
+  Reg:= TRegistry.Create(KEY_READ);
+  try
+    Reg.RootKey:= HKEY_CURRENT_USER;
+    if Reg.OpenKeyReadOnly(LIB_KEY) then
+    begin
+      Result:= Reg.ReadString('Search Path');
+    end;
+  finally
+    Reg.Free;
+  end;
+  Result:= Result.Replace('$(BDSLIB)', BDS_DIR + '\lib').Replace('$(BDS)', BDS_DIR).Replace('$(Platform)', 'Win64');
+end;
+
+function TDLV240Ormgen24Templates.RoundTrip(const pGenDir, pTag: string; out pError: string): string;
+begin
+  Result:= '';
+  pError:= '';
+  if not TFile.Exists(DCC) then
+  begin
+    pError:= 'no compiler at ' + DCC;
+  end
+  else if not TFile.Exists(TPath.Combine(ORM_BASE_DIR, 'uMicObjectBase.pas')) then
+  begin
+    pError:= 'environment: no ORM base units in ' + ORM_BASE_DIR;
+  end;
+  if not pError.IsEmpty then
+  begin
+    Exit;
+  end;
+  var Work: string:= TDLWorkDir.New('ormgen24rt' + pTag);
+  try
+    var Dpr: string:= TPath.Combine(Work, 'RoundTrip24.dpr');
+    TFile.Copy(FGen.P(ROUND_TRIP_DPR), Dpr);
+    var Search: string:= pGenDir + ';' + ORM_BASE_DIR + ';' + LibraryPath + ';' + BDS_DIR + '\lib\Win64\release';
+    var R: TDLProcResult:= TDLProcess.Run(DCC, ['-Q', '-CC', '-E' + Work, '-NU' + Work,
+      '-NSSystem;System.Win;Winapi;Vcl;Data;FireDAC;Xml', '-U' + Search, '-I' + Search, '-R' + BDS_DIR + '\lib\Win64\release',
+      Dpr], Work, DCC_TIMEOUT_MS);
+    if (R.ExitCode <> 0) or R.TimedOut then
+    begin
+      pError:= 'dcc64 exit ' + IntToStr(R.ExitCode) + ': ' + Copy(R.Both, Max(1, Length(R.Both) - MSG_LEN), MaxInt);
+      Exit;
+    end;
+    R:= TDLProcess.Run(TPath.Combine(Work, 'RoundTrip24.exe'), [], Work, RUN_TIMEOUT_MS);
+    Result:= R.StdOut;
+    if R.TimedOut then
+    begin
+      pError:= 'RoundTrip24 timed out';
+    end;
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
 end;
 
 procedure TDLV240Ormgen24Templates.SetupFixture;
@@ -337,6 +446,7 @@ begin
   FreeAndNil(FFull);
   FreeAndNil(FDb);
   FreeAndNil(FGen);
+  FreeAndNil(FHand);
 end;
 
 procedure TDLV240Ormgen24Templates.HeadersQualifyAssignRegion;
@@ -467,8 +577,59 @@ procedure TDLV240Ormgen24Templates.GeneratedUnitHasNoRttiFinding;
 begin
   Assert.AreEqual('', FSetupError, 'setup');
   Assert.IsTrue(FGenUnit.Contains('TSQLTimeStamp') and FGenUnit.Contains('TBCD'), 'fixture: no record-typed column');
-  Assert.AreEqual(0, CountRule(FGenFinds, 'rtti-unavailable', ''), RulesOf(FGenFinds));
+  Assert.IsTrue(TRegEx.IsMatch(FGenUnit, '(?s)\bpublished\b.*\bproperty\s+CTIME\s*:\s*TSQLTimeStamp\b'),
+    'CTIME is no longer a published TSQLTimeStamp property');
+  Assert.IsTrue(FGenUnit.Contains('DefineBinaryProperty(''CTIMEData'''), 'regions 16 / 17 do not stream CTIME');
+  Assert.IsFalse(FGenUnit.Contains('dl:ok ' + RULE_RTTI), 'the generator still hides rtti-unavailable with a marker');
+  Assert.AreEqual(0, CountRule(FGenFinds, RULE_RTTI, ''), RulesOf(FGenFinds));
   Assert.AreEqual(0, CountRule(FGenFinds, 'review-marker-unused', ''), RulesOf(FGenFinds));
+end;
+
+procedure TDLV240Ormgen24Templates.ControlRttiFiresWithoutDefineProperties;
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  Assert.AreEqual(1, CountRule(FHandFinds, RULE_RTTI, HAND_UNIT), RulesOf(FHandFinds));
+end;
+
+procedure TDLV240Ormgen24Templates.RecordColumnsRoundTripBothStreamings;
+var
+  Error: string;
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  var Output: string:= RoundTrip(FGen.P(ORM_DIR), 'ok', Error);
+  Assert.AreEqual('', Error, 'round trip did not run');
+  for var What: string in ['binary Writer', 'binary Reader', 'binary CTIME', 'binary AMOUNT', 'component CTIME',
+    'component AMOUNT', 'component NAME'] do
+  begin
+    Assert.IsTrue(Output.Contains('RT24 OK ' + What), What + ': ' + Output);
+  end;
+  Assert.IsFalse(Output.Contains('RT24 FAIL'), Output);
+end;
+
+procedure TDLV240Ormgen24Templates.ControlRoundTripFailsWithoutDefineProperties;
+var
+  Error: string;
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  var Folder: string:= TDLWorkDir.New('ormgen24nodef');
+  try
+    for var F: string in TDirectory.GetFiles(FGen.P(ORM_DIR), '*.PAS') do
+    begin
+      TFile.Copy(F, TPath.Combine(Folder, ExtractFileName(F)));
+    end;
+    var U: string:= TPath.Combine(Folder, GEN_UNIT);
+    var Text: string:= TFile.ReadAllText(U);
+    var Cut: string:= TRegEx.Replace(Text, PAT_CTIME_DEFINE, '');
+    Assert.AreNotEqual(Text, Cut, 'fixture: no DefineBinaryProperty line for CTIME');
+    TFile.WriteAllText(U, Cut, TEncoding.ASCII);
+    var Output: string:= RoundTrip(Folder, 'nodef', Error);
+    Assert.AreEqual('', Error, 'round trip did not run');
+    Assert.IsTrue(Output.Contains('RT24 FAIL component CTIME'), 'the TComponent round trip kept CTIME without ' +
+      'DefineProperties: the test cannot fail: ' + Output);
+    Assert.IsTrue(Output.Contains('RT24 OK binary CTIME'), Output);
+  finally
+    TDLWorkDir.Drop(Folder);
+  end;
 end;
 
 procedure TDLV240Ormgen24Templates.PackageContainsTheStreamUnit;

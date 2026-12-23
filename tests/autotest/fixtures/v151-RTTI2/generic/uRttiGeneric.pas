@@ -50,7 +50,7 @@ type
     property Arr: TArray<Integer> read FArr write FArr; // EXPECT published-unstreamable-generic warning
     property Proc: TProc<Integer> read FProc write FProc; // EXPECT published-unstreamable-generic warning
     property Pred: TPredicate<string> read FPred write FPred; // EXPECT published-unstreamable-generic warning
-    property Owned: TObjectList<TPersistent> read FOwned write FOwned; // EXPECT published-unstreamable-generic info
+    property Owned: TObjectList<TPersistent> read FOwned write FOwned; // SILENT since v240 ORMGEN24: DefineProperties streams it
     property Evt: TGenEvent<Integer> read FEvt write FEvt; // CONTROL: a method pointer streams by name
     property PList: TPersistentList<Integer> read FPList write FPList; // CONTROL: a TPersistent generic class
     property Pair: TLibPair<string, Integer> read FPair write FPair; // LIBONLY published-record-property warning

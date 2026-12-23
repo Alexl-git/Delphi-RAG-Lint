@@ -201,6 +201,7 @@ uses
   System.Generics.Defaults,
   System.Math,
   System.RegularExpressions,
+  System.StrUtils,
   DRagLint.Lint.ReviewMarker;
 
 const
@@ -339,10 +340,7 @@ end;
 
 function IsObjectFieldType(const pType: string): Boolean;
 begin
-  Result:= False;
-  for var S: string in OBJECT_FIELD_TYPES do
-    if SameText(S, pType) then
-      Exit(True);
+  Result:= MatchText(pType, OBJECT_FIELD_TYPES);
 end;
 
 { v240 ORMGEN24: the body of region 4 (Assign) or 6 (AssignTo) once the 'with pParam as T do' header is gone. Inside the
@@ -352,25 +350,32 @@ end;
   'LDest.X:= Self.fX;'. False (pWhy says why) when a line is not '<ident> := <ident>;' or names an object field (a
   plain copy would share the object): the method then keeps its with header. A body already in the generator form is
   returned unchanged. }
-function QualifyAssignBody(const pText, pBody, pClass: string; pAssignTo: Boolean; out pNew, pWhy: string): Boolean;
+function QualifyAssignBody(const pText, pBody, pClass: string; pAssignTo: Boolean; out pNew, pWhy: string): Boolean;  // dl:ok primitive-obsession@4a21 -- REVIEWED 2026-12-22 v240 ORMGEN24: a private text helper of the header upgrader; the unit text, the region body and the class name are three different strings, and pNew / pWhy are its two results
 var
-  Eol, Indent: string;
+  Eol: string;
+  Indent: string;
   Lines: TArray<string>;
   M: TMatch;
+  Plain: TRegEx;
 begin
   pNew:= pBody;
   pWhy:= '';
   if TRegEx.IsMatch(pBody, PAT_QUALIFIED_LOCAL, [roIgnoreCase, roMultiLine]) then
+  begin
     Exit(True);
+  end;
   Eol:= if pBody.Contains(#13#10) then #13#10 else #10;
   Lines:= pBody.Split([Eol]);
   Indent:= '';
+  Plain:= TRegEx.Create(PAT_PLAIN_ASSIGN);
   { Lines[0] is the rest of the REGION line, the last item the indent of the ENDREGION line }
   for var I: Integer:= 1 to High(Lines) - 1 do
   begin
     if Lines[I].Trim.IsEmpty then
+    begin
       Continue;
-    M:= TRegEx.Match(Lines[I], PAT_PLAIN_ASSIGN);
+    end;
+    M:= Plain.Match(Lines[I]);
     if not M.Success then
     begin
       pWhy:= Format('line ''%s'' is not <ident> := <ident>;', [Lines[I].Trim]);
@@ -385,14 +390,18 @@ begin
       Exit(False);
     end;
     if Indent.IsEmpty then
+    begin
       Indent:= M.Groups[1].Value;
+    end;
     Lines[I]:= if pAssignTo then
       Format('%sLDest.%s:= Self.%s;', [M.Groups[1].Value, M.Groups[2].Value, M.Groups[3].Value])
     else
       Format('%sSelf.%s:= LSource.%s;', [M.Groups[1].Value, M.Groups[2].Value, M.Groups[3].Value]);
   end;
   if Indent.IsEmpty then
+  begin
     Exit(True);
+  end;
   Lines[0]:= Lines[0] + Eol + Indent + (if pAssignTo then 'var LDest:= ' + pClass + '(Dest);' else
     'var LSource:= ' + pClass + '(Source);');
   pNew:= string.Join(Eol, Lines);
@@ -401,8 +410,11 @@ end;
 
 function UpgradeAssign(const pText, pClass, pMethod, pParam, pRegion: string; pNotes: TStrings): string;
 var
-  M, R: TMatch;
-  Eol, NewBody, Why: string;
+  M: TMatch;
+  R: TMatch;
+  Eol: string;
+  NewBody: string;
+  Why: string;
   IsNew: Boolean;
 
   function Pat(const pTemplate: string): string;
@@ -418,7 +430,9 @@ begin
   if IsNew then
   begin
     if not TailIsGenerated(pText, Pat(PAT_TAIL), M.Index + M.Length) then
+    begin
       Exit;
+    end;
   end
   else
   begin
@@ -431,7 +445,9 @@ begin
   end;
   R:= Rx(Pat(PAT_REGION_BODY)).Match(pText, M.Index + M.Length);
   if not R.Success then
+  begin
     Exit;
+  end;
   if not QualifyAssignBody(pText, R.Groups[4].Value, pClass, pRegion = REGION_ASSIGN_TO, NewBody, Why) then
   begin
     pNotes.Add(Format('%s: region %s %s: header kept', [pMethod, pRegion, Why]));
@@ -440,10 +456,14 @@ begin
   { a changed body no longer matches a hash on its marker: the region becomes an unhashed one (update-orm checks its
     lines against the generator forms) }
   if NewBody <> R.Groups[4].Value then
+  begin
     Result:= Copy(pText, 1, R.Index - 1) + R.Groups[1].Value + R.Groups[3].Value + NewBody +
       Copy(pText, R.Index + R.Length, MaxInt);
+  end;
   if IsNew then
+  begin
     Exit;
+  end;
   { the old with header: replaced; R lies behind M, so M's offsets still hold in Result }
   Eol:= if pText.Contains(#13#10) then #13#10 else #10;
   Result:= Copy(Result, 1, M.Index - 1) + M.Groups[1].Value +
@@ -484,7 +504,9 @@ begin
   { v240 ORMGEN24: the undated marker the 2.3 upgrader wrote is the generator's own text: re-stamped (a hand marker
     never matches, it is not this text) }
   if not M.Success then
+  begin
     M:= Rx(Format(PAT_REGISTER_LINE_UNDATED, [pClass])).Match(pText);
+  end;
   if not M.Success then
     Exit(pText);
   Result:= Splice(pText, M, M.Groups[1].Value + '  // dl:ok ' + PALETTE_RULE + '@' + TReviewMarkers.HashLine(M.Groups[1].Value) +

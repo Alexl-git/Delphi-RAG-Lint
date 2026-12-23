@@ -34,7 +34,7 @@ type
   protected
     procedure DefineProperties(Filer: TFiler); override;
   published
-    property Stamp: TSQLTimeStamp read FStamp write FStamp; // EXPECT published-record-property info
+    property Stamp: TSQLTimeStamp read FStamp write FStamp; // SILENT since v240 ORMGEN24: DefineProperties streams it
     property Kind: TGap read FKind write FKind; // EXPECT enum-no-typeinfo warning
     property Rec: TMyRec read FRec write FRec; // EXPECT published-record-property warning
     property Plain: TPlain read FPlain write FPlain; // CONTROL enum with type info
@@ -102,7 +102,7 @@ type
   protected
     procedure DefineProperties(Filer: TFiler); override;
   published
-    property When: TSQLTimeStamp read FWhen write FWhen; // EXPECT published-record-property info
+    property When: TSQLTimeStamp read FWhen write FWhen; // SILENT since v240 ORMGEN24: DefineProperties streams it
   end;
 
   TPartStamped = class(TComponent) // CONTROL the handler covers First only; Lost still warns
@@ -114,7 +114,7 @@ type
   protected
     procedure DefineProperties(Filer: TFiler); override;
   published
-    property First: TSQLTimeStamp read FFirst write FFirst; // EXPECT published-record-property info
+    property First: TSQLTimeStamp read FFirst write FFirst; // SILENT since v240 ORMGEN24: DefineProperties streams it
     property Lost: TSQLTimeStamp read FLost write FLost; // EXPECT published-record-property warning
   end;
 

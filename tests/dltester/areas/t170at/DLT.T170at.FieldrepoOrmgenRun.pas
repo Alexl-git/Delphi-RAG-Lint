@@ -106,7 +106,7 @@ const
     'legacy: AssignI, the old with headers and the regenerated regions are there', 'legacy: generated units compile',
     'legacy: the program passes',
     'lint ran on the generated units', 'lint new: every rule = 0 outside the open slices',
-    'lint new: uORMFIX carries 2 rtti-unavailable markers and no palette marker, uMicOrmRegister the one component-palette-icon marker',
+    'lint new: uORMFIX carries no rtti-unavailable marker (v240) and no palette marker, uMicOrmRegister the one component-palette-icon marker',
     'S6: repo gen-orm / gen-dataservice with --db / --library-db write the units',
     'Q160-8: gen-dataservice does not re-plan base units the index already holds',
     'S6: the index-computed units lint clean too',
@@ -126,7 +126,7 @@ const
     'lint control: locale-sensitive-conversion fires on LintBad.pas', 'lint control: magic-literal fires on LintBad.pas',
     'lint control: duplicate-interface-guid fires on LintBad.pas', 'lint control: unit-used-by-no-unit fires on LintBad.pas',
     'lint control: markers stripped, uMicOrmRegister fires component-palette-icon (3: one per class, one line), ' +
-      'uORMFIX rtti-unavailable (2 info) and no palette finding');
+      'uORMFIX no rtti-unavailable (v240: DefineProperties streams it) and no palette finding');
   CONTROL_RULES: array[0..17] of string = (
     'with-hides-outer-symbol', 'with-statement', 'unused-unit-in-uses', 'doc-placeholder', 'is-not-operator', 'unused-local',
     'property-accessor-name', 'raise-bare-exception', 'param-name-prefix', 'field-name-prefix', 'review-marker-unused',
@@ -365,7 +365,8 @@ begin
     else
       Inc(RttiMarkers);
   var RegMarkers: Integer:= TRegEx.Matches(TFile.ReadAllText(TPath.Combine(Ld, UNIT_REGISTER)), PALETTE_MARKER_RX).Count;
-  FSeq.Add((PaletteMarkers = 0) and (RttiMarkers = 2) and (RegMarkers = 1), Format('got %d / %d', [Markers.Count, RegMarkers]));
+  { v240 ORMGEN24 (owner Q1): rtti-unavailable is silent under DefineProperties, the generator writes no marker }
+  FSeq.Add((PaletteMarkers = 0) and (RttiMarkers = 0) and (RegMarkers = 1), Format('got %d / %d', [Markers.Count, RegMarkers]));
   var Li: string:= TPath.Combine(FWork, 'lint-index');
   TDirectory.CreateDirectory(Li);
   var Ix: string:= TPath.Combine(FWork, 'dl-index');
@@ -463,14 +464,14 @@ begin
     FSeq.Add((C.Error = '') and (Length(OfRule(C.Gen, Rule, LINTBAD_RX)) > 0), Rule + ' did not fire on LintBad.pas ' + C.Error);
   var Palette: Integer:= Length(OfRule(C.Gen, 'component-palette-icon', UORMFIX_RX));
   var Rtti: Integer:= 0;
+  { v240 ORMGEN24: any rtti-unavailable finding on uORMFIX (none expected: DefineProperties streams the record columns) }
   for var R: TOrmFinding in OfRule(C.Gen, 'rtti-unavailable', UORMFIX_RX) do
-    if R.Severity = 'info' then
-      Inc(Rtti);
+    Inc(Rtti);
   var Registered: TArray<TOrmFinding>:= OfRule(C.Gen, 'component-palette-icon', UREGISTER_RX);
   var OneLine: Boolean:= Length(Registered) = PALETTE_CLASSES;
   for var R: TOrmFinding in Registered do
     OneLine:= OneLine and (R.Line = Registered[0].Line);
-  FSeq.Add((C.Error = '') and OneLine and (Palette = 0) and (Rtti = 2), Format('register=%s palette on uORMFIX=%d rtti info=%d', [Describe(Registered), Palette, Rtti]));
+  FSeq.Add((C.Error = '') and OneLine and (Palette = 0) and (Rtti = 0), Format('register=%s palette on uORMFIX=%d rtti=%d', [Describe(Registered), Palette, Rtti]));
 end;
 
 { the runner, in its order }
