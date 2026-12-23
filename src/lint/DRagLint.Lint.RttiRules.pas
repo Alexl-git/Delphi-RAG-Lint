@@ -168,6 +168,8 @@ type
     MPlus       : Boolean; { declared while $M+ / $TYPEINFO ON was in effect }
     MMinusLine  : Integer; { line of the explicit $M- / $TYPEINFO OFF in effect, 0 = none }
     HasPublished: Boolean;
+    OwnWriter   : Boolean; { FPFIX25-7: the class declares a method named Writer }
+    OwnReader   : Boolean; { FPFIX25-7: the class declares a method named Reader }
     Props       : TArray<TRttiProp>; { published properties with a declared type }
     RecordParams: TArray<string>;    { lower names of the class's type parameters constrained to record }
   end;
@@ -845,7 +847,11 @@ begin
       Inc(J, 2);
     end
     else if MatchStr(W, ['procedure', 'function', 'constructor', 'destructor']) and (Tok(J + 1).Kind = rtIdent) then
+    begin
+      if SameText(Tok(J + 1).Text, 'Writer') then C.OwnWriter:= True;
+      if SameText(Tok(J + 1).Text, 'Reader') then C.OwnReader:= True;
       Inc(J, 2) { FP170: the method NAME is no section keyword (a method named Published opened no section) }
+    end
     else if W = 'record' then J:= SkipBody(J)
     else if (W = 'object') and not IsIdent(J - 1, 'of') then J:= SkipBody(J)
     else if OpensNestedType(J) then J:= SkipBody(J)
@@ -1144,7 +1150,9 @@ begin
             + 'which has no type info (explicit ordinals not contiguous from 0%s) -- the property is invisible to '
             + 'TWriter and to RTTI / ORM mapping; make the enum RTTI-safe with filler values',
             [KIND_ENUM, C.Name, P.Name, P.TypeName, (if Values <> '' then ': ' + Values else '')]))
-        else if IsRecordType(P.TypeName) then
+        { FPFIX25-7: a class with its own Writer and Reader streams every field through that binary pair (the ORM3 data
+          components), TWriter never touches it, so a record property it skips loses nothing. }
+        else if IsRecordType(P.TypeName) and not (C.OwnWriter and C.OwnReader) then
         begin
           if StreamedByHand(DefSet, P.Name) then
             Add(P.Line, P.Col, SEV_INFO, C.Name + '.' + P.Name, Format('%s: published property %s.%s is of record type '

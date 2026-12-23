@@ -129,6 +129,7 @@ type
     destructor Destroy; override;
     procedure Run(const ARoot: TTSNode);
     procedure CheckBoundRefs;
+    function IsCMirrorField(const ASym: TSymbol): Boolean;
     function Findings: TArray<TLintFinding>;
   end;
 
@@ -661,14 +662,24 @@ end;
 
 { --- identifier-case-mismatch: bound refs ----------------------------------------------------------- }
 
+{ FPFIX25-7: an all-lower-case field (row, column) of a record another unit declares mirrors a C struct (TSPoint.row / .column of the
+  tree-sitter binding): the binding must keep the C spelling and a caller writing .Row is not wrong. }
+function TShapeRun.IsCMirrorField(const ASym: TSymbol): Boolean;
+begin
+  Result:= (ASym.Kind = skField) and (ASym.FileId <> FFileId) and (ASym.ParentId > 0) and (Length(ASym.Name) > 0);
+  if Result then Result:= SameStr(ASym.Name, LowerCase(ASym.Name)) and (FStore.GetSymbolById(ASym.ParentId).Kind = skRecord);
+end;
+
 procedure TShapeRun.CheckBoundRefs;
 var
-  Names: TDictionary<Int64, string>; { symbol id -> declared name }
-  Seen : TDictionary<string, Boolean>;
+  Names : TDictionary<Int64, string>; { symbol id -> declared name }
+  Seen  : TDictionary<string, Boolean>;
+  Mirror: TDictionary<Int64, Boolean>; { symbol ids of C-mirror record fields, never reported }
 begin
   if (FStore = nil) or (FFileId <= 0) then Exit;
-  Names:= TDictionary<Int64, string>.Create;
-  Seen := TDictionary<string, Boolean>.Create;
+  Names := TDictionary<Int64, string>.Create;
+  Seen  := TDictionary<string, Boolean>.Create;
+  Mirror:= TDictionary<Int64, Boolean>.Create;
   try
     for var R in FStore.GetReferencesFromFile(FFileId) do
     begin
@@ -676,9 +687,12 @@ begin
       var Decl: string;
       if not Names.TryGetValue(R.SymbolId, Decl) then
       begin
-        Decl:= FStore.GetSymbolById(R.SymbolId).Name;
+        var Sy: TSymbol:= FStore.GetSymbolById(R.SymbolId);
+        Decl:= Sy.Name;
         Names.Add(R.SymbolId, Decl);
+        if IsCMirrorField(Sy) then Mirror.Add(R.SymbolId, True);
       end;
+      if Mirror.ContainsKey(R.SymbolId) then Continue;
       if (R.NameText = Decl) or not SameText(R.NameText, Decl) then Continue;
       var Key: string:= IntToStr(R.SymbolId) + ':' + R.NameText;
       if Seen.ContainsKey(Key) then Continue;
@@ -695,6 +709,7 @@ begin
       FFindings.Add(F);
     end;
   finally
+    Mirror.Free;
     Seen.Free;
     Names.Free;
   end;
