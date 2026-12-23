@@ -148,6 +148,12 @@ function ChooseLibraryPlatform(const APlatformArg, AProjectFingerprint, ADproj, 
 /// </remarks>
 function PlatformOfDproj(const ADproj: string): string;
 
+/// <summary>True when the index DB's refs were resolved against a library (its schema_meta external_stores names one).</summary>
+/// <param name="pDb">Path of the index DB (or a scratch copy); opened read-only and released before return.</param>
+/// <returns>True when external_stores starts a JSON store list; False for a DB indexed without a library.</returns>
+/// <remarks>2.4 UNWITHREBIND24 / 2.5 CYCLEFIXREINDEX25: a child re-index must bind with the SAME lookup the DB was built with, so callers pass --library-db only when this is True.</remarks>
+function DbBoundWithLibrary(const pDb: string): Boolean;
+
 implementation
 
 uses
@@ -162,6 +168,12 @@ uses
   , DRagLint.Storage.Schema { 150 SC: IsSchemaReadable -- a readable library is ready to read }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
   , DRagLint.Preprocess.Profile
   ;
+
+function DbBoundWithLibrary(const pDb: string): Boolean;
+begin
+  var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pDb, True);
+  Result:= (Store as TSQLiteSymbolStore).GetMetaValue('external_stores').StartsWith('[{');
+end;
 
 function LibraryReadinessToken(AState: TLibraryReadiness): string;
 begin
