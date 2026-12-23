@@ -1954,3 +1954,5 @@ autotest__run_cycle_plan_split_identity	ccccb4bef	PASS	PASS	exe
 autodoc__run_doc_p3_guards	1cf002f6a	PASS	PASS	exe
 autodoc__run_doc_p3_harvest_boundary	1cf002f6a	PASS	PASS	exe
 autodoc__run_doc_p3_harvest_drift	1cf002f6a	PASS	PASS	exe
+autodoc__run_doc_p3_harvest_impl	45ef01827	PASS	PASS	exe
+autodoc__run_doc_p3_param_structure	45ef01827	PASS	PASS	exe

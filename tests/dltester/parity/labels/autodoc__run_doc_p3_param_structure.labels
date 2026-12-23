@@ -1,0 +1,17 @@
+# autodoc__run_doc_p3_param_structure	static+runtime labels; seed log: C:\TEMP\claude\lanes\v240\DOCP3B24B\scratch\seed\tests__autodoc__run_doc_p3_param_structure.ps1.log
+PRECONDITION: the only /// lines in the fixture are Kept's hand-written pair	static+runtime	1	
+PRECONDITION: the parameter-list comments the harvest reads are present in the source	static+runtime	1	
+de-vacuator: <*> rendered a doc block at all	static+runtime	4	
+D-3 STRUCTURE: Plain's undocumented params BOTH get a <param> tag	static+runtime	1	
+D-3 STRUCTURE: ... and their bodies are their DECLARED TYPES	static+runtime	1	
+D-3 MEANING: AFirst's body is the comment beside it in the parameter list	static+runtime	1	
+D-3 MEANING: ASecond's body is ITS OWN comment, not AFirst's	static+runtime	1	
+D-3 MEANING: a comment beside ONE name of a group is that name's	static+runtime	1	
+D-3 MEANING: the group's post-type comment covers the name that has none of its own	static+runtime	1	
+D-4: a hand-written <param> body is preserved on the first apply	static+runtime	1	
+IDEMPOTENT: a second --apply after a reindex is byte-identical	static+runtime	1	
+D-4: the hand-written body is STILL untouched after a second apply	static+runtime	1	
+D-4 (de-vacuator): the hand-written summary beside it also survived	static+runtime	1	
+A4: doc-drift reports NO "has no <param> tag" for a file document just wrote	static+runtime	1	
+A4 (de-vacuator): a param with NO tag is still reported -- the rule still fires	static+runtime	1	
+ENCODING: the applied file is strict 7-bit ASCII	static+runtime	1	

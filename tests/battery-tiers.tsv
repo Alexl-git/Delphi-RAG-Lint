@@ -4,8 +4,6 @@
 # slow threshold 30 s, lint-all-with-extra-rules threshold 15 s; seconds = measured wall-clock in the battery named
 # by -Timings at generation (-1 = none on record).
 runner	tier	reason	seconds
-tests/autodoc/run_doc_p3_harvest_impl.ps1	release	default: fast (3.1 s)	3.1
-tests/autodoc/run_doc_p3_param_structure.ps1	release	default: fast (5.9 s)	5.9
 tests/autotest/run_backlog_index_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_battery_jobs_guard.ps1	weekly	rule slow: 30.4 s >= 20 s	30.4
 tests/autotest/run_busy_beat_guard.ps1	weekly	rule slow: 71.7 s >= 20 s	71.7
