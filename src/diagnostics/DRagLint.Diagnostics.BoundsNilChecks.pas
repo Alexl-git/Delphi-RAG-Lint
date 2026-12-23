@@ -407,6 +407,8 @@ type
     function AccessesOf(const AArr: string): TArray<TTSNode>;
     function GrowsOnly(const N: TTSNode; const AArr: string): Boolean;
     function ShrunkIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
+    function PassedByRefIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
+    function ShrunkReaching(const AArr: string; const W, AAt: TTSNode): Boolean;
     function SideKept(const AX: string; AFrom: Cardinal; const AAt: TTSNode; ALower: Boolean): Boolean;
     function SplitName(const ANode: TTSNode; const AX: string; out AK: Integer; out ASlack: TTSNode): Boolean;
     function FactSide(const C: TTSNode; const AX: string; ANegate: Boolean; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
@@ -4691,7 +4693,7 @@ begin
   if (HighT <> 'high(' + ACtx.Arr + ')') and not ((HighT = 'length(' + ACtx.Arr + ')-1') and ((ACtx.Info.Kind = dkDynArray) or (ACtx.Info.Lo = 0))) then Exit;
   { the array keeps its size FromB the initialisers to the end of the loop }
   FromB:= if InitLo.EndByte < InitHi.EndByte then InitLo.EndByte else InitHi.EndByte;
-  Result:= not SizeChangedIn(ACtx.Arr, FromB, Wh.EndByte);
+  Result:= not (SizeChangedIn(ACtx.Arr, FromB, Wh.EndByte) or PassedByRefIn(ACtx.Arr, FromB, Wh.EndByte));
 end;
 
 { ORM3 uJobList:997: `idx := Map.GetValueOrDefault(..)`, `Map.Items[..]`, `Map[k]` -- an index read
@@ -6421,6 +6423,68 @@ begin
   end;
 end;
 
+{ 2.5 BOUNDFN25: a call between the bytes AFrom and ATo passes the bare AArr where its callee is known to take
+  it by reference -- a var / out parameter of a routine of this file, or of every routine of that name the
+  index knows (lint --db) -- and so may resize it. SetLength / Delete / Insert are ShrunkIn's; a callee the
+  rule cannot see counts as no change (an unknown method taking a const array is the common case). }
+function TBnRun.PassedByRefIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
+var
+  Stack: TList<TTSNode>;
+  N, Args, Ent: TTSNode;
+  I, J: Integer;
+  Fn, Modes: string;
+  First: Boolean;
+begin
+  Result:= False;
+  if ATo <= AFrom then Exit;
+  if not Assigned(FArgModes) then BuildArgModes;
+  Stack:= TList<TTSNode>.Create;
+  try
+    Stack.Add(FCurProc.ChildByField('body'));
+    while (Stack.Count > 0) and not Result do
+    begin
+      N:= Stack.Last;
+      Stack.Delete(Stack.Count - 1);
+      if N.IsNull or (N.EndByte <= AFrom) or (N.StartByte >= ATo) or (N.NodeType = 'lambda') then Continue;
+      Ent:= N.ChildByField('entity');
+      Args:= N.ChildByField('args');
+      if (N.StartByte >= AFrom) and (N.NodeType = 'exprCall') and (not Ent.IsNull) and (Ent.NodeType = 'identifier')
+        and (not Args.IsNull) then
+      begin
+        Fn:= LowerCase(Trim(Txt(Ent)));
+        if not FArgModes.TryGetValue(Fn, Modes) then
+        begin
+          First:= StoreArgByValue(Fn, 0);  { caches Fn's letters in FStoreModes }
+          if not FStoreModes.TryGetValue(Fn, Modes) then Modes:= if First then 'v' else '';
+        end;
+        for J:= 0 to Args.NamedChildCount - 1 do
+          if (BareIdent(Args.NamedChild(J)) = AArr) and (J < Length(Modes)) and (Modes[J + 1] = 'r') then Result:= True;
+      end;
+      for I:= 0 to N.ChildCount - 1 do Stack.Add(N.Child(I));
+    end;
+  finally
+    Stack.Free;
+  end;
+end;
+
+{ 2.5 BOUNDFN25: AArr may get shorter on a way from the write W (ahead of AAt) to the access AAt: a shrink
+  or a by-reference pass between them in text -- or, when W reads AArr's size (`Hi := High(A)`, `n :=
+  Length(A) - 1`), after AAt in a loop around AAt that starts after W: the loop's back edge brings it round to
+  a bound that is stale by then (`Hi := High(A); while .. do begin .. A[Mid] ..; SetLength(A, ..) end`). Text
+  order alone missed those (fail open). A change inside AAt itself is not one that reaches it; a constant start
+  (`Count := 0`) keeps the text order -- its bound to the array comes from guards, not from W. }
+function TBnRun.ShrunkReaching(const AArr: string; const W, AAt: TTSNode): Boolean;
+var
+  UpTo: Cardinal;
+  Rhs: string;
+begin
+  Result:= ShrunkIn(AArr, W.EndByte, AAt.StartByte) or PassedByRefIn(AArr, W.EndByte, AAt.StartByte);
+  if Result then Exit;
+  Rhs:= TightText(Txt(W.ChildByField('rhs')));
+  if not (ContainsStr(Rhs, FN_LENGTH + '(' + AArr + ')') or ContainsStr(Rhs, FN_HIGH + '(' + AArr + ')')) then Exit;
+  UpTo:= AccessReach(AAt, W.EndByte);
+  Result:= ShrunkIn(AArr, AAt.EndByte, UpTo) or PassedByRefIn(AArr, AAt.EndByte, UpTo);
+end;
 { A fact about AX read at byte AFrom still holds on its side (ALower) at AAt: no write of AX between
   them -- nor in a loop around AAt that starts after AFrom -- leaves that side. }
 function TBnRun.SideKept(const AX: string; AFrom: Cardinal; const AAt: TTSNode; ALower: Boolean): Boolean;
@@ -7164,7 +7228,7 @@ begin
         else (Common = W) or D.IsNull or (D = W) or not NodeWithin(D, Common)  // dl:ok boolean-expression-complexity@b562 -- REVIEWED 2026-11-23 SLZ-IDXFP: one syntax-shape test, split it and the shape is lost
           or ((D.StartByte < W.StartByte) and (W.StartByte < AAt.StartByte));
       if not Reaches then Continue;
-      if (not AQ.Lower) and (W.NodeType = 'assignment') and (W.EndByte <= AAt.StartByte) and ShrunkIn(AQ.Arr, W.EndByte, AAt.StartByte)
+      if (not AQ.Lower) and (W.NodeType = 'assignment') and (W.EndByte <= AAt.StartByte) and ShrunkReaching(AQ.Arr, W, AAt)
         and not ResizedSide(W, AAt, AQ, AOff, ADepth) then Exit;
       Any:= True;
       Inc(FSideWrites);
