@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint forms-csv --project <X.dproj> --db <db>` (IDE: drag-lint > Reports > Forms for testers (CSV)...) writes a CSV with one row per form that tells a tester how to reach it from the main form: the menu, ribbon or tab path, the control, the handler, the modal flag, a confidence, and a launch proof PROVED or UNPROVED with the path or the reason.",
     "when": "Use it when you hand a build to a tester and want one spreadsheet that says how to open every form, and which forms the analysis could not prove reachable.",
-    "example": "```text\ndrag-lint forms-csv --project Orders.dproj --db _D-RAG\\Orders.sqlite --output forms.csv --unproved unproved.csv\n```\n\nwrites forms.csv with every form and unproved.csv with the forms whose path is UNPROVED, for a manual look.",
+    "example": "```text\ndrag-lint forms-csv --project src\\delphi-plugin\\dclDragLintWizard.dproj --db _D-RAG\\dclDragLintWizard.sqlite --output forms.csv --unproved unproved.csv\nforms-csv: wrote unproved.csv\nforms-csv: wrote forms.csv\nforms-csv: launch proof: 0 proved, 1 unproved\n```\n\nRun on the plugin project index (2.3.0), paths shortened: forms.csv has one row per form and unproved.csv the forms whose launch path is UNPROVED, for a manual look. The run also noted that one form with callers could not be traced to the main form.",
     "flags": "--project and --db are required; --output `<f.csv>` names the CSV; --root `<TfrmMAIN>` names the main form the paths start from; --unproved `<f.csv>` writes the UNPROVED rows to a second file."
   },
   "wikiPage": "Generate-Test-Helper-CSV",

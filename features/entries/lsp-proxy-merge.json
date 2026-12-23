@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint lsp --proxy` starts DelphiLSP as a child and forwards to it, and five merge flags add drag-lint results to the same session: --merge-diagnostics, --merge-completion, --merge-hover, --merge-definition and --merge-navigation (hierarchy, type definition, highlight, folding). With --merge-diagnostics, --full-rules also applies after each quick lint.",
     "when": "Use it when you run an editor against DelphiLSP and want drag-lint answers merged into the same session instead of a second server.",
-    "example": "```text\ndrag-lint lsp --proxy --delphi-lsp-bits 64 --merge-diagnostics --merge-hover --merge-definition --db _D-RAG\\Orders.sqlite\n```\n\nThe editor talks to this one process; hover and definition carry both answers, and the diagnostics list holds DelphiLSP and drag-lint findings.",
+    "example": "```text\ndrag-lint lsp --proxy --delphi-lsp-bits 64 --merge-diagnostics --merge-hover --merge-definition --db _D-RAG\\Orders.sqlite\n```\n\nNot run (it relays to a DelphiLSP process over stdio). Every flag shown is on the `lsp --proxy` line of `drag-lint --help` (2.3.0). The editor talks to this one process; hover and definition carry both answers and the diagnostics list holds DelphiLSP and drag-lint findings.",
     "flags": "--proxy turns the mode on; --delphi-lsp `<path>` and --delphi-lsp-bits 32|64 pick the DelphiLSP; --trace `<file>` logs the traffic; --no-project-settings ignores the project's settings; --merge-diagnostics, --merge-completion, --merge-hover, --merge-definition and --merge-navigation choose what is merged; --merge-budget-ms bounds the time a merge may take."
   },
   "wikiPage": "lsp-proxy-merge",

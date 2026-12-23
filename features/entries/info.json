@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint info` prints the engine's self-information: product, extractor and resolver versions, build date, the MIT license, tree-sitter details and the grammar DLLs with size and hash, and its capabilities. With --json --db `<file.sqlite>` it also says whether that index is stale for this engine. It only reads.",
     "when": "Use it when you need to know which build of drag-lint you are running, when you file a report, or when a script has to check the version.",
-    "example": "```text\ndrag-lint info --json --db _D-RAG\\Orders.sqlite\n```\n\nprints the versions as JSON and, per database, whether it was built by an older extractor and needs a re-index.",
+    "example": "```text\ndrag-lint info --json --db _D-RAG\\drag-lint.sqlite\n{\"schema\":\"info/1\",\"name\":\"drag-lint\",\"version\":\"2.3.0\",\"extractor_version\":\"2.3.0\",\"resolver_version\":\"2.3.0\",\"build_date\":\"2026-12-22 18:55:00\",\"license\":\"MIT\",...\n```\n\nRun on 2.3.0 (output cut to the start): the versions as JSON, then the capabilities. The per-database re-index flag is in the part not shown here.",
     "flags": "--json prints JSON; --db `<file.sqlite>` can be repeated to check each index against this engine."
   },
   "wikiPage": "info",

@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint lsp` answers more than hover and definition, all from the index: textDocument/documentSymbol (outline), rename, codeLens (caller counts), semanticTokens, inlayHint (parameter hints), prepareCallHierarchy with incomingCalls and outgoingCalls, prepareTypeHierarchy with supertypes and subtypes, typeDefinition, documentHighlight, foldingRange (a parse only), implementation, declaration and the draglint/inactiveRegions notification for inactive {$IFDEF} code.",
     "when": "Use it when an editor with an LSP client should offer outline, rename, hierarchies and lenses for Pascal from the drag-lint index.",
-    "example": "```text\ndrag-lint lsp --db _D-RAG\\Orders.sqlite\n```\n\nstarts the server; the client sends `textDocument/prepareCallHierarchy` on `Post` and then `callHierarchy/incomingCalls` to get the callers as a tree."
+    "example": "```text\ndrag-lint lsp --db _D-RAG\\dclDragLintWizard.sqlite\n...\"callHierarchyProvider\":true,\"typeHierarchyProvider\":true,...,\"executeCommandProvider\":{\"commands\":[\"draglint.showCallers\",\"draglint.exceptionFacts\",\"draglint.setContext\"]}...\n```\n\nThe initialize reply (2.3.0, cut) advertises callHierarchyProvider, typeHierarchyProvider and the commands draglint.showCallers, draglint.exceptionFacts and draglint.setContext, so a client can send `textDocument/prepareCallHierarchy` and then `callHierarchy/incomingCalls`. Those two requests were not sent here."
   },
   "wikiPage": "lsp-proxy-merge",
   "surfaces": [

@@ -10,7 +10,7 @@
   "help": {
     "what": "The MCP tool get_community, served by `drag-lint serve --db <index>`, returns the community (a group of units that use each other, found by the Louvain method) that holds a unit or one of its routines: its label, folder, size, cohesion and members, at most 200 with the omitted count stated. The members are the same as `drag-lint communities --json` gives.",
     "when": "Use it from an AI client when it needs to know which part of the system a unit belongs to and what else lives there before it reads or changes code. An unknown name is an empty answer (found false), not an error.",
-    "example": "Call the tool with `{\"qname\": \"Orders.TOrder.Post\"}` (or just the unit `Orders`). The reply gives the community label, its folder, its size and cohesion, and the member units, for example `Orders`, `Orders.Types` and `OrderService`."
+    "example": "```text\nget_community {\"qname\": \"DRagLint.Core.ControlChannel\"}\n{\"schema\":\"community/1\",\"level\":\"unit\",\"qname\":\"DRagLint.Core.ControlChannel\",\"found\":true,\"communities\":[{\"id\":1,\"size\":167,\"cohesion\":0.47,\"inside\":2094,\"outside\":2376,\"label\":\"DRagLint.Storage.SQLite (src)\",\"folder\":\"src\",\"omitted\":0,\"members\":[\"DRagLint.Storage.SQLite\",\"DRagLint.Core.Encoding\", ...\n```\n\nRun on the DL index (2.3.0), cut: the community label, folder, size, cohesion and the member units (at most 200, the omitted count stated). A routine name such as `Unit.TClass.Method` is accepted too."
   },
   "wikiPage": "MCP-Get-Community",
   "surfaces": [

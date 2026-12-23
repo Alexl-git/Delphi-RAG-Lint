@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint gain` sums the per-user usage log that context, query and find-callers append to and prints, per verb and per day, the tokens the index returned against the source bytes it stood in for. It reads the log only and changes nothing.",
     "when": "Use it when you want to see what the index saves you in practice, or to compare a week against the one before, rather than trust a general claim.",
-    "example": "```text\ndrag-lint gain --since 2026-12-01\n```\n\nprints one block per day with, for each verb, the calls, the tokens returned and the source it replaced. Add --json for a script.",
+    "example": "```text\ndrag-lint gain --since 2026-12-01\ndrag-lint gain -- counted savings from ...\\drag-lint\\usage.log\nsince 2026-12-01\nverb            calls  tokens_returned  tokens_avoided     ratio\nfind-callers    33892          2530200       209382325     82.8x\nby day:\n  2026-12-01       1814           122753        24164624    196.9x\n```\n\nRun on 2.3.0 (lines cut): a table per verb, then one line per day. Add --json for a script.",
     "flags": "--since yyyy-mm-dd starts the sum at that day instead of the whole log; --json prints the table as JSON."
   },
   "wikiPage": "Gain-usage-log",

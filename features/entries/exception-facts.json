@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint exception-facts` lists the raise and handler sites the index holds, one row per site with how the exception type is known. With --target `<routine>` it shows every type that routine raises and handles; with --name `<Type>` it shows every routine that raises or handles that type.",
     "when": "Use it when the question is a set: 'who can raise EOrderLocked', 'what does Post raise and catch'. For where an exception ends up through the callers, use `drag-lint ask exception-paths` instead.",
-    "example": "```text\ndrag-lint exception-facts --name EOrderLocked --db _D-RAG\\Orders.sqlite\n```\n\nprints one row per site, such as `raise  Orders.TOrder.Lock  explicit` with its file and line, then the handlers that catch it.",
+    "example": "```text\ndrag-lint exception-facts --name EAiCredential --db _D-RAG\\drag-lint.sqlite\n  raises       DRagLint.Ai.Credentials.EAiCredential  bound      DRagLint.Ai.Credentials.TAiWinCredentialStore.Put  (...\\src\\ai\\DRagLint.Ai.Credentials.pas:...)\n  handles      DRagLint.Ai.Credentials.EAiCredential  bound      DRagLint.Ai.Verbs.RunAiCredential  (...\\src\\ai\\DRagLint.Ai.Verbs.pas)\n5 exception fact(s)\n```\n\nRun on the DL source (2.3.0), paths shortened: one row per raise site and per handler, each with the routine and file:line:col.",
     "flags": "Exactly one of --target `<routine>` or --name `<Type>` is needed; --db names the project index; --json prints the rows as JSON for scripts."
   },
   "wikiPage": "exception-facts",

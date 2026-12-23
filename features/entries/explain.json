@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint explain <rule-id>` prints what one lint rule means in plain words: why it matters, a bad and a good example, its default (on or off), whether `--fix` can repair it, and the exact line that suppresses it. An unknown id lists the nearest ids and exits 2.",
     "when": "Use it when a finding names a rule id you do not know, before you decide to fix it or to suppress it with a dl:ok review.",
-    "example": "```text\ndrag-lint explain magic-literal\n```\n\nprints the meaning, a bad and a good snippet, `default: off` and the suppress line to paste. Add --json to get the same fields for a script.",
+    "example": "```text\ndrag-lint explain magic-literal\nRule:           magic-literal  [refactoring, builtin]\nMeaning:        Unexplained numeric literal -- extract a named constant\nBad:            (no example recorded for this rule; run: drag-lint lint <unit.pas> --rule magic-literal)\nDefault:        OFF, severity hint\nFixable:        yes (manual only: --fix-rule, never batch)\nSuppress:       one finding   // dl:ok magic-literal -- <why this finding is acceptable>\n```\n\nRun on 2.3.0 (lines cut to the key ones). The Bad and Good snippets appear for rules that have one recorded; this one has none. Add --json to get the same fields for a script.",
     "flags": "--json (or --format json) prints the explanation as JSON; --rules-dir `<dir>` reads rule definitions from another folder instead of the installed rules."
   },
   "wikiPage": "explain",

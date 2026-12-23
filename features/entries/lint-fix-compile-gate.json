@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj>` writes autofixes through the compile gate: the project builds before and after the write, every rewritten unit must be proved by the second build (1.66), and since 2.1 a file that fails is retried without. A fix that breaks the build is rolled back.",
     "when": "Use it before letting `--fix` write into a project you cannot afford to break.",
-    "example": "```text\ndrag-lint lint --in src\\Orders.pas --db _D-RAG\\Orders.sqlite --fix --apply --project Orders.dproj\n```\n\nbuilds, writes the fixes, builds again and keeps them only if the build holds; a .bak is kept beside each file.",
+    "example": "```text\ndrag-lint lint src\\Orders.pas --rule magic-literal --fix\nautofix: no fixable findings (of 0 finding(s))\n```\n\nRun on 2.3.0 on a scratch unit with no magic-literal finding, so only the no-op answer is shown. The gated form, `drag-lint lint --in src\\Orders.pas --db <db> --fix --apply --project Orders.dproj`, builds, writes the fixes, builds again and keeps them only if the build holds, with a .bak beside each file; it writes files and was not run.",
     "flags": "--fix and --apply write (otherwise a preview); --project `<X.dproj>` names the build; --compile-gate forces the gate and --no-compile-gate opts out; --fix-line `<L>` with --fix-rule `<id>` fixes one finding; --no-backup skips the .bak; --platform, --rsvars and --build-timeout drive the build."
   },
   "wikiPage": "lint-fix-compile-gate",

@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint mcp-config --all` adds `drag-lint serve` as an MCP server to the config of Claude Code, VS Code and Cursor. The edit is merged into the existing file, backed up, idempotent and removable: --remove takes only its own entry out again. Use --claude-code, --vscode or --cursor for one client.",
     "when": "Run it once after installing, so those clients can start drag-lint's MCP server without you editing their config files by hand.",
-    "example": "```text\ndrag-lint mcp-config --all --dry-run\ndrag-lint mcp-config --all --db _D-RAG\\Orders.sqlite --name orders\n```\n\nThe first prints what it would write; the second writes one entry named `orders` pinned to that index in each client.",
+    "example": "```text\ndrag-lint mcp-config --all --dry-run\nTarget: ClaudeCode\nPath  : ...\\.claude-dl\\.claude.json\nAction: would-add\nAfter : {\"type\":\"stdio\",\"command\":\"...\\drag-lint.exe\",\"args\":[\"serve\"],\"env\":{}}\n```\n\nRun on 2.3.0 (lines cut): one block per client, nothing written. Without --dry-run it writes one entry per client; adding --db and a name pins the entry to one index (not run).",
     "flags": "--claude-code, --vscode, --cursor or --all choose the clients; --dry-run writes nothing; --remove deletes only the entry this tool wrote; --name `<n>` names the entry and --db `<index>` pins it to one index; --engine `<exe>` names the engine to start; --config-path `<file>` edits another config file; --json prints the result as JSON."
   },
   "wikiPage": "Register-MCP-Server",

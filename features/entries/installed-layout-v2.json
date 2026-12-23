@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint manifest where` is read-only and prints which drag-lint.json this engine reads, the log folder and the library folder it resolves, and each lookup rung. `drag-lint manifest migrate --apply` moves the exe-side manifest to %APPDATA%\\drag-lint once (the old file is renamed, never deleted). Layout v2 (manifest in %APPDATA%\\drag-lint) is the default since 2.1; DRAGLINT_LAYOUT=v1 turns it off.",
     "when": "Use it when you need to know why an engine reads a given manifest, or when you move an installation to the per-user layout.",
-    "example": "```text\ndrag-lint manifest where\ndrag-lint manifest migrate --dry-run\ndrag-lint manifest migrate --apply\n```\n\nThe first shows the resolved files, the second plans the move and touches nothing, the third writes %APPDATA%\\drag-lint\\drag-lint.json.",
+    "example": "```text\ndrag-lint manifest where\nlayout:   v2 (DRAGLINT_LAYOUT=)\nmanifest: ...\\third_party\\dll-win64\\drag-lint.json (origin exe-dir, exists: yes)\nmigrate:  pending -- run \"drag-lint manifest migrate --apply\" once (moves the exe-side file to %APPDATA%\\drag-lint; DBs stay put)\n```\n\nRun on 2.3.0 (lines cut): the resolved files. `drag-lint manifest migrate --dry-run` plans the move (from, to, rename) and touches nothing; `--apply` writes %APPDATA%\\drag-lint\\drag-lint.json (that step was not run).",
     "flags": "where: --manifest `<path>` asks about another manifest, --json prints JSON. migrate: --apply writes (refused with DRAGLINT_LAYOUT=v1), --dry-run plans and overrides --apply, --json prints JSON."
   },
   "wikiPage": "installed-layout-v2",

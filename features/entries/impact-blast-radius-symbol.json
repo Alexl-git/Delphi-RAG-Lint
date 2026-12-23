@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint impact --qname <Foo.Bar>` reports what would be affected if that symbol changed: the code that calls or uses it, level by level, which is the set to retest. IDE: drag-lint > Uses & Dependencies > Impact / Blast Radius (symbol)....",
     "when": "Use it before you change a widely used method or type, to know how far the change reaches and what to retest.",
-    "example": "```text\ndrag-lint impact --qname Orders.TOrder.Post --depth 2 --db _D-RAG\\Orders.sqlite\n```\n\nlists the direct callers, then their callers, as rows of qualified name, unit and line.",
+    "example": "```text\ndrag-lint impact --qname DRagLint.CLI.ApplyEditsGated --depth 2 --db _D-RAG\\drag-lint.sqlite\nDRagLint.CLI.ApplyEditsGated\n  Depth 1:   5 callers in 1 units\n  Depth 2:   5 callers in 1 units (+0)\n```\n\nRun on the DL source (2.3.0): the verb prints, per depth, how many callers and in how many units (not the caller list; use `query find-callers --name ApplyEditsGated` for that).",
     "flags": "--qname `<Foo.Bar>` is required; --depth N limits how many levels out to trace; --db names the project index, or --all-projects (with --platform win32|win64 and --config `<manifest>`) searches every registered project; --format text|json picks the output; --dl-only reads the DL call edges alone."
   },
   "wikiPage": "Impact-Blast-Radius-symbol",

@@ -10,7 +10,7 @@
   "help": {
     "what": "The MCP tool shortest_path, served by `drag-lint serve --db <index>`, returns the fewest-hop call path from one routine to another over resolved call edges (and interface to implementing method), source first. It is the same walk and the same answer as `drag-lint call-path --json`. found is false with an empty path when none exists within max_depth; an unknown name is an error.",
     "when": "Use it from an AI client to explain how control gets from an entry point to a routine, for example from a button handler to a database write.",
-    "example": "Call the tool with `{\"from\": \"TfrmOrders.btnSaveClick\", \"to\": \"TOrderDao.Insert\", \"max_depth\": 8}`: the reply lists each routine on the path, source first, for example three hops long."
+    "example": "```text\nshortest_path {\"from\": \"DRagLint.CLI.ApplyEditsGated\", \"to\": \"DRagLint.CLI.RunEditsGate\", \"max_depth\": 8}\n{\"from\":\"DRagLint.CLI.ApplyEditsGated\",\"to\":\"DRagLint.CLI.RunEditsGate\",\"found\":true,\"hops\":1,\"path\":[\"DRagLint.CLI.ApplyEditsGated\",\"DRagLint.CLI.RunEditsGate\"]}\n```\n\nRun on the DL index (2.3.0): the routines on the path, source first. found is false with an empty path when none exists within max_depth."
   },
   "wikiPage": "MCP-Shortest-Path",
   "surfaces": [

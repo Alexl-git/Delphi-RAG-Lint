@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint lsp --db <file.sqlite> --full-rules` makes the language server publish the same findings as `drag-lint lint`, including dl:ok markers, instead of its small built-in set, and re-runs them on save. It is opt-in on the bare server and ON by default in VS Code through the dragLint.fullRules setting.",
     "when": "Use it when the editor should show what the CLI shows, so a finding is not a surprise at the lint gate.",
-    "example": "```text\ndrag-lint lsp --db _D-RAG\\Orders.sqlite --full-rules\n```\n\nstarts the server on stdio with the full rule set; an editor client then shows findings as diagnostics each time a file is saved.",
+    "example": "```text\ndrag-lint lsp --db _D-RAG\\Orders.sqlite --full-rules\n```\n\nNot run with --full-rules; `--full-rules [--no-preprocess]` is on the lsp line of `drag-lint --help` (2.3.0), and the same server answered an initialize request without it. The editor then shows findings as diagnostics each time a file is saved.",
     "flags": "--db names the project index; --full-rules switches the full set on; --no-preprocess skips conditional-compilation handling."
   },
   "wikiPage": "lsp-proxy-merge",

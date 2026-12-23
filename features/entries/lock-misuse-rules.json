@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint lint` and `drag-lint lint-all` run four rules for locks that cannot work: lock-release-kind-mismatch (a read lock given back as a write lock, ON, error), lock-empty-region (a lock with nothing inside, OFF), lock-record-copied (a lock record passed by value or copied, ON) and lock-on-unsuitable-object (a lock on a string, a class reference or a shared global, ON). They know TCriticalSection, TMonitor, TRTLCriticalSection, the MREW classes and the Spring4D locks.",
     "when": "Use it when threads hang or data is corrupted although there is a lock.",
-    "example": "```text\ndrag-lint lint src\\Orders.pas --rule lock-record-copied\n```\n\nprints a finding on the line where a TRTLCriticalSection record is copied or passed by value, so each copy locks its own memory.",
+    "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.pas --rule lock-record-copied\n0 finding(s)\n```\n\nRun on the DL source (2.3.0): no hit. The rule is on by default (warning); `drag-lint explain lock-record-copied` says it flags a record lock (TRTLCriticalSection, TSpinLock, TLightweightMREW) assigned to another variable or passed by value, so each copy locks its own memory. Two small scratch units written to provoke it did not trigger it, so no finding is shown.",
     "flags": "--rule `<id>` runs only that rule (naming an OFF-by-default rule opts it in; --rule help lists the ids) and --disable id1,id2 turns rules off; --rules-dir `<dir>` reads another rules folder; --library-db `<lib.sqlite>` gives the platform library; --profile `<name>` and --target-compiler `<ver|auto>` pick a profile and a Delphi version; --json and --labels shape the output; --no-preprocess skips conditional compilation."
   },
   "wikiPage": "lock-misuse-rules",

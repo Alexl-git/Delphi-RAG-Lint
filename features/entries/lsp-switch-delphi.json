@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint-switch.exe --delphi --on` registers drag-lint as the Pascal language server of RAD Studio and selects it, `--off` puts back exactly what was selected before, and `--status` says which one is active. The drag-lint proxy merges DelphiLSP and drag-lint answers inside the IDE. It is off by default.",
     "when": "Use it when you want drag-lint answers merged with DelphiLSP inside RAD Studio, and a safe way back.",
-    "example": "```text\ndrag-lint-switch --delphi --status\ndrag-lint-switch --delphi --on\ndrag-lint-switch --delphi --off\n```\n\nThe first shows the active server, the second switches to the proxy, the third restores the previous selection. Restart the IDE after a switch."
+    "example": "```text\ndrag-lint-switch --delphi --status\nhosts\n    bds.exe running : 0\n    Code.exe running: 0\n\n--delphi  (HKCU\\Software\\Embarcadero\\BDS\\37.0\\LSP\\UserDefined)\n    no custom LSP entries registered\n```\n\nOnly --status was run (2.3.0, read-only): it names the registry key and the registered entries. `--delphi --on` switches to the proxy and `--delphi --off` restores the previous selection; both write the registry and were not run. Restart the IDE after a switch."
   },
   "wikiPage": "lsp-proxy-merge",
   "surfaces": [

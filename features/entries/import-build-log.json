@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint import-log <logfile> --db <file.sqlite>` parses a dcc or msbuild build log and folds its errors and warnings into the stored compiler findings of the project index, so they appear beside the lint findings. The IDE offers the same as Import Build Log.",
     "when": "Use it when a build ran outside drag-lint, for example on a CI server, and you want its compiler messages in your index without recompiling.",
-    "example": "```text\ndrag-lint import-log build\\ci-build.log --db _D-RAG\\Orders.sqlite\n```\n\nreads ci-build.log and stores each error and warning against its unit and line.",
+    "example": "```text\ndrag-lint import-log build\\ci-build.log --db _D-RAG\\Orders.sqlite\nImported 2 compiler findings (2 cross-referenced with indexed files)\n```\n\nRun on 2.3.0 with a 2-line scratch log (one dcc error line, one warning line) against a scratch index: each error and warning is stored against its unit and line.",
     "flags": "--db names the index the findings are stored in; the log file is the first argument."
   },
   "wikiPage": "Import-Build-Log",

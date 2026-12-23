@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint init --project <file.dproj>` registers the project in the manifest, builds its index, finds that index and points Claude Code, VS Code and Cursor at it, in one command. It only runs existing verbs. `--dry-run` shows each step and writes nothing.",
     "when": "Use it once per project when you want an AI client to query that project's index and you do not want to edit three config files by hand.",
-    "example": "```text\ndrag-lint init --project C:\\Src\\Orders\\Orders.dproj --dry-run\ndrag-lint init --project C:\\Src\\Orders\\Orders.dproj\n```\n\nThe first lists what it would register and write; the second does it.",
+    "example": "```text\ndrag-lint init --project src\\cli\\drag-lint.dproj --dry-run\ninit (dry run) -- nothing is run and nothing is written; the four steps would be:\n  1/4  drag-lint.exe register-project src\\cli\\drag-lint.dproj --apply\n  2/4  drag-lint.exe index --project src\\cli\\drag-lint.dproj\n  3/4  drag-lint.exe resolve-dbs --project src\\cli\\drag-lint.dproj\n  4/4  drag-lint.exe mcp-config --all --db <index from step 3>\n```\n\nRun on 2.3.0 (paths shortened). Without --dry-run it does the four steps (not run).",
     "flags": "--project `<file.dproj>` is required; --dry-run only prints the steps; --home-dir `<dir>` and --appdata-dir `<dir>` redirect where the client configs are written (for a test or another user)."
   },
   "wikiPage": "init-verb",

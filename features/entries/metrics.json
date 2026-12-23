@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint metrics --db <file.sqlite>` prints size and complexity rows from the index per routine, class, unit and folder, the coupling of units, repeated parameter groups, interfaces with a single implementor, and with --save a saved snapshot whose trend --trend shows. Every number is read from the index; nothing is parsed again.",
     "when": "Use it when you want numbers about a code base instead of findings: where the complexity sits, how big each unit and folder is, which parameter lists repeat, which interfaces have one implementor.",
-    "example": "```text\ndrag-lint metrics --db _D-RAG\\Orders.sqlite --level unit --top 15 --save\n```\n\nprints the fifteen largest units with their size, complexity and coupling and stores the snapshot; a later `--trend` run shows how the numbers moved.",
+    "example": "```text\ndrag-lint metrics --db _D-RAG\\drag-lint.sqlite --level unit --top 3 --save\nunits: 909, the 3 with the highest cyclomatic value (--top 0 lists all)\n     cyclo    max   rtns body_loc   lines comments params fan_in fan_out  name\n      6631    805    557    28378   34792    11615     13      1     260  DRagLint.CLI\n```\n\nRun on the DL source (2.3.0), lines cut: the units with the highest cyclomatic value, with size, complexity and coupling, and the snapshot stored. A later `--trend` run compares two saved snapshots; with fewer than two it says so.",
     "flags": "--db names the index; --level routine,class,unit,folder|all picks the rows; --in `<path prefix>` keeps one subtree; --top `<n>` keeps the first n; --save stores a snapshot and --trend shows the stored history; --halstead and --duplication add those measures; --json prints JSON."
   },
   "wikiPage": "metrics",

@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint lint-all` reports interfaced-object-nil-leak, an OFF-by-default rule, when an object reference to a TInterfacedObject descendant is set to nil while it still holds a fresh instance, which leaks it. `X := nil` that only clears an alias is not reported. It works per file; the index widens the class-descent check beyond the file.",
     "when": "Use it when an interface-based class leaks even though nothing was forgotten to free: a variable of the CLASS type was held, then set to nil, so the reference count never reached zero.",
-    "example": "```text\ndrag-lint lint-all --project Orders.dproj --rule interfaced-object-nil-leak\n```\n\nNaming the rule in --rule opts it in. A finding on `FOrder := nil;` means FOrder held a new TOrder and nothing freed it.",
+    "example": "```text\ndrag-lint lint tests\\lint\\interfaced-object-nil-leak.pas --rule interfaced-object-nil-leak\ntests\\lint\\interfaced-object-nil-leak.pas  [warning] interfaced-object-nil-leak: T is an object reference of a TInterfacedObject ...\n3 finding(s)\n```\n\nRun on the rule fixture shipped in the repo (message cut). The rule is OFF by default, so naming it in --rule opts it in for the run. A finding on a nil assignment means the variable held a new object and nothing freed it.",
     "flags": "--rule `<id>` limits the run to this rule (naming an OFF-by-default rule opts it in) and --disable `<id>` turns one off; --db names the project index (or --project `<x.dproj>` resolves it); --json gives machine-readable findings and --output `<file>` writes the report; --changed-since `<rev>` reports only changed code; --quiet prints findings without progress."
   },
   "wikiPage": "interfaced-object-nil-leak",

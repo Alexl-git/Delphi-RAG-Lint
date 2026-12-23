@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint explorer --db <project.sqlite>` (or the IDE command drag-lint > Generate & Export > Project Explorer...) writes one offline HTML page from the index: the units of the project grouped into areas, their classes and routines with the calls between them, and a link to each source file. The map can be coloured by size, complexity, lint findings, test coverage, changes or community.",
     "when": "Use it when a project is new to you and you want a map before reading code, or when you need a page to hand to someone with no tools. It needs no server, no network and no Graphviz, and the same index gives the same bytes.",
-    "example": "```text\ndrag-lint explorer --db _D-RAG\\Orders.sqlite --output orders-explorer.html --findings lint.json\n```\n\nwrites orders-explorer.html; open it in a browser and colour the map by findings. Add --wiki docs\\explorer to write linked pages (overview, one per area, unit and class) instead.",
+    "example": "```text\ndrag-lint explorer --db _D-RAG\\drag-lint.sqlite --output orders-explorer.html\nexplorer: 906 units, 67 areas, 13 tour steps, 1.7 MB\n```\n\nRun on the DL source (2.3.0): writes the HTML; open it in a browser. `--findings <lint.json>` colours the map by findings and `--wiki <dir>` writes linked pages (overview, areas, units, classes) instead; both are on the verb line in --help and were not run here.",
     "flags": "--db or --project `<x.dproj>` picks the index; --output `<file.html>` names the page; --findings `<lint.json>` feeds the findings colouring; --changes-since `<rev|YYYY-MM-DD>` feeds the changes colouring; --wiki `<dir>` writes a folder of linked pages; --no-source-links drops the file links; --json prints the model as JSON."
   },
   "wikiPage": "explorer",

@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint lint-all` reports form-no-ui-path for a form of the program that no menu or click path from the main form reaches. Possible callers keep it quiet: popup forms, class registries, FindClass by name and the .dpr itself.",
     "when": "Use it when you look for forms that are shipped but unreachable by a user, before you delete them or as a check on a restructured menu. A finding on a form reached only by a name string is accepted with a dl:ok review.",
-    "example": "```text\ndrag-lint lint-all --project Orders.dproj --rule form-no-ui-path\n```\n\nprints one finding per unreachable form, such as `uOldReport.pas: form TOldReportForm is not reached by any menu or click path`. Accept a form that is created by name with a `dl:ok` marker that says why.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\drag-lint.sqlite --rule form-no-ui-path\nlint-all: 0 finding(s) -- 0 error(s), 0 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nRun on the DL source (2.3.0) it reports 0 findings, so no hit is shown here. The rule is on by default (warning); `drag-lint explain form-no-ui-path` says it flags a form that no menu or click path from the main form reaches. Accept a form created by name with a `dl:ok` marker that says why.",
     "flags": "--rule `<id>` limits the run to this rule and --disable `<id>` turns it off; --db names the project index (or --project `<x.dproj>` resolves it); --json gives machine-readable findings and --output `<file>` writes the report; --changed-since `<rev>` reports only changed code; --quiet prints findings without progress."
   },
   "wikiPage": "form-no-ui-path",

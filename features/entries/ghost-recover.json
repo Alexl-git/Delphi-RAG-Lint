@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint ghost-recover <dproj>` scans the project's hidden _D-RAG folder for recovery journals that an interrupted `ghost-check` left behind, restores each file that was still overlaid with buffer content, and prints that nothing is pending when all is clean.",
     "when": "Use it after a crash or a kill during a buffer compile (drag-lint > Compile Buffer (unsaved)), so no unit stays holding unsaved-buffer content. Safe to run when nothing is wrong.",
-    "example": "```text\ndrag-lint ghost-recover Orders.dproj\n```\n\nprints either `nothing pending` or the files it restored from their journals."
+    "example": "```text\ndrag-lint ghost-recover Orders.dproj\nghost-recover: nothing pending.\n```\n\nRun on 2.3.0 against an empty scratch project file: nothing pending. After an interrupted ghost-check it lists the files it restored from their journals (not run)."
   },
   "wikiPage": "ghost-recover",
   "surfaces": [

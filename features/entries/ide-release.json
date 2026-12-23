@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint ide-release --seconds N` writes a hold file that tells a running Delphi IDE plugin not to respawn drag-lint.exe for N seconds and to drop its running engine on the next request that wants it, so the engine binary can be rebuilt or copied while the IDE stays open. Default 120 s; 1 to 3600 is honoured, more is cut to 3600.",
     "when": "Use it when an engine build or copy fails because drag-lint.exe is in use by the IDE plugin.",
-    "example": "```text\ndrag-lint ide-release --seconds 900\ndrag-lint ide-release --status\ndrag-lint ide-release --resume\n```\n\nThe first holds the plugin for 15 minutes, the second shows the hold, the third clears it early.",
+    "example": "```text\ndrag-lint ide-release --status\nno engine hold; the IDE plugin may run its engine.\n```\n\nOnly --status was run (2.3.0). `--seconds 900` holds the plugin for 15 minutes and `--resume` clears the hold early; both change state other sessions may rely on, so they were not run.",
     "flags": "--seconds N sets the hold length; --owner NAME records who holds it; --status prints the current hold; --resume clears it early (with --all every owner's); --json prints JSON."
   },
   "wikiPage": "ide-release",

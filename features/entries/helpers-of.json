@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint helpers-of <T> --db <db>` lists every record or class helper in the index that extends the type T, with the unit and line of each. It only reads the index. IDE: drag-lint > Refactor > Helpers of Type....",
     "when": "Use it when a method on a type seems to come from nowhere (a string method, say) or before you change a type and want to know every helper that adds to it.",
-    "example": "```text\ndrag-lint helpers-of TStringList --db _D-RAG\\Orders.sqlite\n```\n\nprints one row per helper, such as `TStringListHelper` with its unit and line.",
+    "example": "```text\ndrag-lint helpers-of string --db C:\\Projects\\.drag-lint\\library-Win64-D13.sqlite\nTStringHelper helper for string in ...\\SOURCE\\RTL\\SYS\\System.SysUtils.pas\n```\n\nRun on the Win64 platform library (2.3.0), path shortened: one row per helper with the type it extends and its file. A type with none answers `helpers-of <T>: no helper found`; helpers-of TStringList does, on both the project and the library index.",
     "flags": "--db names the project index; --json prints the edges as JSON."
   },
   "wikiPage": "helpers-of",

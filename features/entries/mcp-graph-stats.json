@@ -10,7 +10,7 @@
   "help": {
     "what": "The MCP tool graph_stats, served by `drag-lint serve --db <index>`, returns the size of the project graph in one answer: own files, units, links between them, isolated units, communities, routines, call edges and the number of god nodes and god units. The counts equal those of `drag-lint communities --json` and `report --json`.",
     "when": "Use it from an AI client as a first look at an unknown project, or to check that two indexes of the same project have the same size.",
-    "example": "Call the tool with no arguments (or `{\"db\": \"_D-RAG\\\\Orders.sqlite\"}` to name another index): the reply is one object with counts such as units, call edges and communities."
+    "example": "```text\ngraph_stats {}\n{\"schema\":\"graph-stats/1\",\"own_files\":905,\"units\":905,\"links\":4335,\"isolated\":0,\"communities\":14,\"routines\":24406,\"call_edges\":51823,\"god_nodes\":181,\"god_units\":13,\"god_node_threshold\":28}\n```\n\nRun on the DL index (2.3.0): one object with the counts. Pass `{\"db\": \"<path>\"}` to name another index."
   },
   "wikiPage": "MCP-Graph-Stats",
   "surfaces": [

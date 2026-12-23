@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint lint-tree --unit <B.pas> --db <file.sqlite>` answers one question `lint-all` cannot: does an interface edit to this unit reach any dependent? A symbol you removed simply stops being linted, so only a check over the dependents of the unit can show what breaks. --buffer `<buf>` checks an unsaved edit.",
     "when": "Use it before you save or commit an edit to a unit that other units use.",
-    "example": "```text\ndrag-lint lint-tree --unit src\\Orders.Types.pas --buffer C:\\Temp\\Orders.Types.buf --db _D-RAG\\Orders.sqlite --project Orders.dproj\n```\n\nprints the dependent units whose findings change if the buffer replaces the file.",
+    "example": "```text\ndrag-lint lint-tree --unit src\\cli\\DRagLint.CLI.pas --buffer DRagLint.CLI.buf.pas --db _D-RAG\\drag-lint.sqlite --project src\\cli\\drag-lint.dproj\nlint-tree: ...\\src\\cli\\DRagLint.CLI.pas\n  interface unchanged against the index -- no dependent can be affected.\n  no reportable reference broke -- see not_reportable\n```\n\nRun on 2.3.0 with the buffer an unchanged copy of the unit (lines cut), so no dependent is affected. With a buffer whose interface differs it lists the dependent units whose findings change (that case was not run).",
     "flags": "--unit and --db are required; --buffer `<buf>` uses unsaved text; --project <.dproj> scopes the dependents; --baseline `<f.json>` and --write-baseline `<f.json>` compare to or write a baseline; --changed-since `<rev>` keeps changed lines; --platform win32|win64; --with-rules and --compile add rule and compile checks; --format picks the output."
   },
   "wikiPage": "lint-tree",
