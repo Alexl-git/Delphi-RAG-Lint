@@ -7,6 +7,11 @@
   "since": "1.46.0-alpha",
   "summary": "Opens ConvRulesEditor on the components selected in the form designer",
   "intro": "Read this when you want to convert components from the form designer. Select them, choose drag-lint > Convert Components > Convert Selected Component(s)...; drag-lint saves and closes the unit and opens ConvRulesEditor on its Convert tab with the matching books checked. You press Convert. The unit reopens when the editor closes.",
+  "help": {
+    "what": "The `drag-lint > Convert Components` submenu works from the form designer: `Convert Selected Component(s)...` takes the components you selected, saves and closes the unit, and opens ConvRulesEditor on its Convert tab with the matching rule book; `Convert All of This Type on the Form...` selects every component of that type first; `Open Conversion Editor...` just starts the editor. The conversion itself is `drag-lint convert-apply`.",
+    "when": "Use it when you want to convert components from inside the IDE: select the old ones in the designer and let the editor do the dry run and apply. It avoids typing unit paths and rule book names.",
+    "example": "In the form designer select `Table1` and `Table2`, choose drag-lint > Convert Components > Convert Selected Component(s)...; the unit is saved and closed, ConvRulesEditor opens on the Convert tab with the unit and its book filled in. Press Convert for a dry run and read the preview, then apply."
+  },
   "wikiPage": "Convert-Components",
   "surfaces": [
     {

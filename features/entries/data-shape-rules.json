@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Seven lint rules: record keys compared as bytes, records written raw or copied with a resource, guards under $B+",
   "intro": "Read this when a dictionary does not find a key that is there, a record written to a stream reads back wrong, a copied record is freed twice, a nil test does not protect the test beside it under {$B+}, a loop steers itself with exceptions, or a declaration named Pos or Copy hides the System routine.",
+  "help": {
+    "what": "Seven lint rules in `drag-lint lint` and `drag-lint lint-all` report data-shape bugs: record keys compared as bytes (`record-key-compared-as-bytes`), records written raw to a stream (`raw-record-write`), copied records that own a resource (`owning-record-copied`), a nil test that does not protect the test beside it under {$B+} (`full-evaluation-defeats-guard`), a loop steered by exceptions (`exception-as-loop-control`), and a declaration named Pos or Copy that hides the System routine (`hides-rtl-name`). Each finding names the line and the shape.",
+    "when": "Use it when a dictionary cannot find a key that is there, a record read back from a stream is wrong, a copied record is freed twice, or a guard such as `if (P <> nil) and (P.X > 0)` fails under {$B+}.",
+    "example": "```text\ndrag-lint rules --rule record-key-compared-as-bytes\ndrag-lint lint src\\Cache.pas --rule record-key-compared-as-bytes\n```\n\nThe rule is a warning, on by default: a dictionary with a record key and no comparer compares strings and alignment holes as bytes, so equal keys can differ. Give the key type a comparer or an Equals, then lint again.",
+    "flags": "`--rule <id>` runs one rule and `--rule help` lists the ids; `--disable id1,id2` leaves some out; `--profile <name>` selects a profile. `--json` prints findings for scripts, `--labels` adds CWE/CERT/MISRA ids. `lint-all` adds `--db` and `--project` for a whole project."
+  },
   "wikiPage": "data-shape-rules",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "1.2.0-alpha",
   "summary": "Locates .dfm component instances that match a #convert rule from a conversion-rules file and rewrites all five surfaces: declaration retype, uses-add",
   "intro": "Convert the forms and units that use an old component to its replacement, by the rules in a conversion-rules book. Preview first; add --apply to write.",
+  "help": {
+    "what": "`drag-lint convert-apply --unit <F.pas> --rules <file> --db <db>` converts the forms and units that use an old component to its replacement by the rules of a conversion book. It finds the .dfm instances matching a `#convert` rule and rewrites all five surfaces: the field's declaration type, the uses clause, the .dfm block, the property and event access sites in code, and the runtime creators. Without `--apply` it is a dry run that writes nothing.",
+    "when": "Use it when you migrate a project from one component set to another (BDE to FireDAC, Orpheus to DevExpress) and want a repeatable, reviewable conversion instead of editing each form by hand. Run the dry run first and read what it leaves for hand work.",
+    "example": "```text\ndrag-lint convert-apply --unit src\\OrderForm.pas --rules convrules\\BDE-to-FireDAC.rules --db <project.sqlite> --db <library.sqlite>\ndrag-lint convert-apply --unit src\\OrderForm.pas --rules convrules\\BDE-to-FireDAC.rules --db <project.sqlite> --db <library.sqlite> --apply\n```\n\nThe first prints the preview (retyped fields, .dfm changes, uses changes, items for hand conversion); the second writes them with backups and a recovery.txt.",
+    "flags": "`--unit <F.pas>` may repeat; the batch runs ancestor-first. `--rules <file>` is the book and `--db PATH` (repeatable) the indexes. `--apply` writes and `--no-backup` skips backups. `--only Name1,Name2` and `--only-type Type1,Type2` limit instances; `--castlib <file>` supplies cast blocks; `--glyph-stitch` realises glyph-strip links; `--no-reconcile-uses`, `--no-reindex` and `--no-warn-unlinked` switch off the matching steps; `--progress` prints one stderr line per unit; `--json` prints the apply/1 report."
+  },
   "wikiPage": "convert-apply",
   "surfaces": [
     {

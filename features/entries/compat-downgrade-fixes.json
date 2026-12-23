@@ -7,6 +7,12 @@
   "since": "1.38.1-alpha",
   "summary": "compat rules report syntax the target compiler cannot take and rewrite it to classic syntax -- the reverse of the modernize fixes",
   "intro": "Read this when code written for Delphi 13 must go back to an older compiler: each compat rule rewrites one modern construct to its classic form.",
+  "help": {
+    "what": "The compat family of lint rules, run with `drag-lint lint <file> --target-compiler <ver>`, reports modern syntax the target compiler cannot take (for example a Delphi 13 inline variable or ternary) and offers `--fix` to rewrite each construct to its classic form: the reverse of the modernize fixes. `drag-lint rules --target-compiler <ver> --json` shows which rules are active for that compiler. This entry is still planned: check `drag-lint rules` on your build for the compat rule ids it carries.",
+    "when": "Use it when code written for Delphi 13 has to build with an older compiler, for example a library you must keep compatible with Delphi 11. Run it before the older compiler does, so you get a list instead of one error at a time.",
+    "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Coverage.pas --target-compiler 12 --json\n```\n\nbegins with `target-compiler: 36 (Delphi 12) -- 2 modernize rule(s) gated, 0 compat rule(s) on` and then a JSON array of findings; a unit with no construct the target compiler cannot take gives `[]`. With `--fix` the classic rewrite is printed as a dry run; add `--apply` to write it.",
+    "flags": "`--target-compiler <ver|auto>` is the compiler to downgrade for (`auto` reads the project). `--rule <id>` runs one rule and `--rule help` lists them; `--disable id1,id2` leaves some out. `--profile <name>` selects a profile, `--json` prints findings for scripts, and `--build-config <name>` selects the project configuration whose defines apply."
+  },
   "wikiPage": "compat-downgrade-fixes",
   "surfaces": [
     {

@@ -7,6 +7,11 @@
   "since": "1.56.0-alpha",
   "summary": "convert-apply and convert-validate --glyph-stitch slices and stitches a TBitmap glyph strip per a book G[I/N] expressions; info capability glyph_stitch",
   "intro": "Convert a form whose images are glyph strips: add --glyph-stitch and the G[I/N] links of the book are realised on the .dfm surface instead of refused.",
+  "help": {
+    "what": "`--glyph-stitch` on `drag-lint convert-apply` and `drag-lint convert-validate` slices a TBitmap glyph strip and stitches a new one according to the `G[I/N]` expressions of the book's links, so a button glyph strip of 2 states can become one of 4 on the target component. Without the flag a book with G-expressions is refused. `drag-lint info` lists the capability `glyph_stitch`. The page docs\\wiki\\convert-glyph-stitch.md has the details.",
+    "when": "Use it when converting forms whose buttons use glyph strips (NumGlyphs) and the target component expects a different layout, so the images are rebuilt rather than dropped.",
+    "example": "```text\ndrag-lint convert-validate --rules books\\buttons.txt --from TBitBtn --to TcxButton --glyph-stitch --db <library.sqlite>\ndrag-lint convert-apply --unit src\\OrderForm.pas --rules books\\buttons.txt --db <project.sqlite> --db <library.sqlite> --glyph-stitch --apply\n```\n\nThe first checks the G[I/N] syntax (I in 1..N, one alternative per N) and, with `--glyph-stitch`, also errors on a G[I/N] link whose --from class has no glyph-count reader; the second slices and stitches the strip into the .dfm."
+  },
   "wikiPage": "convert-glyph-stitch",
   "surfaces": [
     {

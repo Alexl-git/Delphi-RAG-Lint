@@ -7,6 +7,12 @@
   "since": "0.18.0-alpha",
   "summary": "Benchmarks the context command by building context bundles for a sample of symbols against a database",
   "intro": "Read this when you want to measure what building context bundles costs. bench-context runs the context command over a sample of symbols in a database (--n sets the sample size); it is a benchmark, not a way to inspect one symbol.",
+  "help": {
+    "what": "`drag-lint bench-context --db <index> --n <N>` runs the `context` command over a sample of N symbols from the index and prints how long building their bundles took: it is a timing benchmark of the bundle builder, not a way to look at one symbol's context.",
+    "when": "Use it when you changed the index, the bundle builder or the machine and want to know whether context bundles are still fast, or when you compare two index files. For the context of one symbol use `drag-lint context --task \"modify <QName>\"` instead.",
+    "example": "```text\ndrag-lint bench-context --db src\\cli\\_D-RAG\\drag-lint.sqlite --n 20\n```\n\nsamples 20 symbols and prints, run 2026-12-22 on the drag-lint project:\n\n```text\nBench: db/drag-lint.sqlite (N=20)\n  Average bundle tokens:    580\n  Average baseline tokens:  2837\n  Reduction:                4.9x\n```\n\nso two runs on two index files can be compared.",
+    "flags": "`--db <file.sqlite>` is the index to measure. `--n N` is the sample size: a small N gives a quick smoke figure, a large one a steadier mean."
+  },
   "wikiPage": "bench-context",
   "surfaces": [
     {

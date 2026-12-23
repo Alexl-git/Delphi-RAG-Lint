@@ -7,6 +7,12 @@
   "since": "0.91.0-alpha",
   "summary": "Finds the shortest resolved call path from one symbol to another",
   "intro": "Read this when you want to know whether routine A ever reaches routine B and how. call-path prints the shortest resolved call path between two symbols, and exits 1 when there is none.",
+  "help": {
+    "what": "`drag-lint call-path --from <A> --to <B> --db <index>` prints the shortest resolved call path from routine A to routine B, one step per line, and exits 1 when B is not reachable from A. With `--uses` it answers the same question for units: the shortest chain of uses clauses between two units. In the IDE it is `drag-lint > Uses & Dependencies > Call Path Between Two Routines...`.",
+    "when": "Use it when you need to know whether one routine can ever reach another and by which route, for example whether UI code reaches a database routine, or why changing A could affect B. The exit code makes it usable as a check in a script.",
+    "example": "```text\ndrag-lint call-path --from DRagLint.CLI.Run --to DRagLint.CLI.Coverage.MatchCoverage --db src\\cli\\_D-RAG\\drag-lint.sqlite\n```\n\nprints the shortest resolved chain on one line:\n\n```text\nDRagLint.CLI.Run -> DRagLint.CLI.RunCommand -> DRagLint.CLI.Coverage.RunCoverageVerb -> DRagLint.CLI.Coverage.Execute -> DRagLint.CLI.Coverage.MatchCoverage\n```\n\nExit code 1 and no steps mean that no resolved call chain exists; an unknown name exits 2 with `symbol not found`.",
+    "flags": "`--from <A>` and `--to <B>` are qualified names (or `--uses` with unit names). `--max-depth N` bounds the search. `--calls-only` follows only call edges, not other references. `--db PATH` is required. `--json` prints the path as JSON."
+  },
   "wikiPage": "call-path",
   "surfaces": [
     {
