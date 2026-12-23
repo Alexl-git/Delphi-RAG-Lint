@@ -14820,6 +14820,38 @@ end;
   multi-project rename -> possible / cross-project-*. A refused rename -> possible / no-library or not-proved.
   Any other fixable finding without an edit -> possible / ReasonForUnfixed. A rule without a fix -> none.
   Returns how many deferred findings were superseded (they are not reported as deferred). }
+{ 2.4 DLAUTOFIX24: the precedence winner (2.1a) whose edit covers AFinding's lines; '' when none did. }
+function SupersedingRule(const AFinding: TLintFinding; const ATargeted: TArray<TLintFinding>; AEdited: TDictionary<string, Boolean>): string;
+begin
+  Result:= '';
+  var Winners: TArray<string>:= FixPrecedenceWinners(AFinding.RuleId);
+  if Length(Winners) = 0 then Exit;
+  for var G: TLintFinding in ATargeted do
+    if MatchText(G.RuleId, Winners) and SameText(G.FilePath, AFinding.FilePath) and (G.StartLine <= Max(AFinding.EndLine, AFinding.StartLine))
+       and (Max(G.EndLine, G.StartLine) >= AFinding.StartLine) and AEdited.ContainsKey(FixOwnerKey(G)) then Exit(G.RuleId);
+end;
+
+{ 2.4 DLAUTOFIX24: the possible_reason of a fixable finding that got no edit: a dropped multi-project rename, a refused
+  rename proof (no-library / not-proved), else ReasonForUnfixed. }
+function UnfixedReason(const AFinding: TLintFinding; const APlans: TArray<TTargetPlan>; const ARefusals: TArray<string>): string;
+begin
+  Result:= '';
+  if IsNamingFixRule(AFinding.RuleId) then
+  begin
+    var PlanKey: string:= LowerCase(AFinding.FilePath) + '|' + IntToStr(AFinding.StartLine) + '|' + IntToStr(AFinding.StartCol) + '|' +
+      LowerCase(AFinding.RuleId);
+    for var RP: TTargetPlan in APlans do
+      if (RP.Target.Key = PlanKey) and (RP.Decision = rdDropped) then Result:= ReasonOfDroppedRename(RP.Reason);
+    if (Result = '') and (Length(ARefusals) > 0) then
+    begin
+      Result:= ReasonOfRefusal(ARefusals[0]);
+      for var N: string in ARefusals do
+        if (AFinding.SymbolName <> '') and ContainsText(N, '"' + AFinding.SymbolName + '"') then Result:= ReasonOfRefusal(N);
+    end;
+  end;
+  if Result = '' then Result:= ReasonForUnfixed(AFinding, IsNamingFixRule(AFinding.RuleId));
+end;
+
 function ResolveFixTiers(const ABook: IFixTierBook; const ATargeted: TArray<TLintFinding>; AEdited: TDictionary<string, Boolean>;
   const ADeferred, ADeclined: TArray<string>; const APlans: TArray<TTargetPlan>; const ARefusals: TArray<string>): Integer;
 var
@@ -14829,50 +14861,31 @@ begin
   for var F: TLintFinding in ATargeted do
   begin
     var Key: string:= FixOwnerKey(F);
-    if ABook.TryGet(Key, Row) then Continue;
-    if not IsFixableRule(F.RuleId) then begin ABook.Mark(Key, FIX_TIER_NONE, ''); Continue; end;
-    { deferred / declined first: the (file, line) match of AEdited also hits a finding whose OWN edit was withheld
+    { deferred / declined before AEdited: its (file, line) match also hits a finding whose OWN edit was withheld
       when another fix's unowned edit sits on its line }
-    if MatchText(Key, ADeferred) then
+    if ABook.TryGet(Key, Row) and (Row.Tier <> '') then Continue; { a pre-fix net marked it }
+    if not IsFixableRule(F.RuleId) then
+      ABook.Mark(Key, FIX_TIER_NONE, '')
+    else if MatchText(Key, ADeferred) then
     begin
-      var Winner: string:= '';
-      var Winners: TArray<string>:= FixPrecedenceWinners(F.RuleId);
-      if Length(Winners) > 0 then
-        for var G: TLintFinding in ATargeted do
-          if MatchText(G.RuleId, Winners) and SameText(G.FilePath, F.FilePath) and (G.StartLine <= Max(F.EndLine, F.StartLine))
-             and (Max(G.EndLine, G.StartLine) >= F.StartLine) and AEdited.ContainsKey(FixOwnerKey(G)) then
-          begin
-            Winner:= G.RuleId;
-            Break;
-          end;
-      if Winner <> '' then
+      var Winner: string:= SupersedingRule(F, ATargeted, AEdited);
+      if Winner = '' then ABook.Mark(Key, FIX_TIER_CERTAIN, '')
+      else
       begin
         ABook.Supersede(Key, Winner);
         Inc(Result);
-      end
-      else ABook.Mark(Key, FIX_TIER_CERTAIN, '');
-      Continue;
-    end;
-    if MatchText(Key, ADeclined) then begin ABook.Mark(Key, FIX_TIER_POSSIBLE, REASON_STALE_EDIT); Continue; end;
-    if AEdited.ContainsKey(Key) then begin ABook.Mark(Key, FIX_TIER_CERTAIN, ''); Continue; end;
-    var Why: string:= '';
-    if IsNamingFixRule(F.RuleId) then
-    begin
-      var PlanKey: string:= LowerCase(F.FilePath) + '|' + IntToStr(F.StartLine) + '|' + IntToStr(F.StartCol) + '|' + LowerCase(F.RuleId);
-      for var RP: TTargetPlan in APlans do
-        if (RP.Target.Key = PlanKey) and (RP.Decision = rdDropped) then Why:= ReasonOfDroppedRename(RP.Reason);
-      if (Why = '') and (Length(ARefusals) > 0) then
-      begin
-        Why:= ReasonOfRefusal(ARefusals[0]);
-        for var N: string in ARefusals do
-          if (F.SymbolName <> '') and ContainsText(N, '"' + F.SymbolName + '"') then Why:= ReasonOfRefusal(N);
       end;
-    end;
-    ABook.Mark(Key, FIX_TIER_POSSIBLE, if Why <> '' then Why else ReasonForUnfixed(F, IsNamingFixRule(F.RuleId)));
+    end
+    else if MatchText(Key, ADeclined) then
+      ABook.Mark(Key, FIX_TIER_POSSIBLE, REASON_STALE_EDIT)
+    else if AEdited.ContainsKey(Key) then
+      ABook.Mark(Key, FIX_TIER_CERTAIN, '')
+    else
+      ABook.Mark(Key, FIX_TIER_POSSIBLE, UnfixedReason(F, APlans, ARefusals));
   end;
 end;
 
-{ 2.4 DLAUTOFIX24: the one summary line of the tiers -- `fix: N certain (applied|planned), M possible
+{ 2.4 DLAUTOFIX24: the one summary line of the tiers -- `fix: N certain (applied|dry run), M possible
   (<reason>=k, ...), K suggestion` (none and superseded rows are not counted). }
 function FixTierSummaryLine(const ABook: IFixTierBook; const ATargeted: TArray<TLintFinding>; AApply: Boolean): string;
 var
@@ -14899,7 +14912,7 @@ begin
     end;
     var Parts: TArray<string>:= nil;
     for var I:= 0 to Reasons.Count - 1 do Parts:= Parts + [Format('%s=%d', [Reasons[I], NativeInt(Reasons.Objects[I])])];
-    Result:= Format('fix: %d certain (%s), %d possible%s, %d suggestion', [Certain, if AApply then 'applied' else 'planned',
+    Result:= Format('fix: %d certain (%s), %d possible%s, %d suggestion', [Certain, if AApply then 'applied' else 'dry run',
       Possible, if Length(Parts) = 0 then '' else ' (' + string.Join(', ', Parts) + ')', Suggest]);
   finally
     Reasons.Free;

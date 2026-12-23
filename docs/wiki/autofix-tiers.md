@@ -4,7 +4,7 @@ Since 2.4 every fix `drag-lint lint --fix` / `lint-all --fix` plans carries a **
 
 | tier | meaning | batch `--apply` | one finding (`--fix-line L --fix-rule R --apply`) |
 |---|---|---|---|
-| `certain` | the fixer planned edits and every safety net of the rule passed | written | written |
+| `certain` | the fixer produced edits and every safety net of the rule passed | written | written |
 | `possible` | a fix is imaginable, but one named net could not prove it (`possible_reason`) | never | the IfThen arm rewrite only (on request) |
 | `suggestion` | the rule's fix is a design change; drag-lint says what to do | never | `raise-bare-exception` only |
 | `none` | the rule has no fix, or another rule's fix of the same code won (`superseded_by`) | -- | -- |
@@ -16,7 +16,7 @@ drag-lint lint-all --db <db> --fix --diff          (unified diff of the certain 
 drag-lint lint-all --db <db> --fix --apply         (writes the certain edits)
 drag-lint rules --json                             (fix_tier per rule: auto, auto-guarded, resolver-certain, suggestion, none)
 ```
-Every text run ends with one line: `fix: N certain (applied|planned), M possible (<reason>=k, ...), K suggestion`.
+Every text run ends with one line: `fix: N certain (applied|dry run), M possible (<reason>=k, ...), K suggestion`.
 
 ## The safety nets (possible_reason)
 - `rtti-mapped` -- the field (or its class) carries an attribute: RTTI or an ORM may read it by name.

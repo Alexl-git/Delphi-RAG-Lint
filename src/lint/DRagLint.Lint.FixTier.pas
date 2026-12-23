@@ -12,8 +12,7 @@ unit DRagLint.Lint.FixTier;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
+  System.Classes
   , System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
@@ -115,11 +114,6 @@ function ReasonOfDroppedRename(const ADropReason: string): string;
 /// finding has a sidecar fix (identical arms) or the file cannot be read.</returns>
 function IfThenGuardNote(const AFinding: TLintFinding): string;
 
-/// <summary>True when an IfThen arm dereferences what the condition guards.</summary>
-/// <param name="ASpan">The finding's span text: one IfThen(...) call.</param>
-/// <param name="AGuarded">Out: the guarded name (X of X &lt;&gt; nil / Assigned(X)).</param>
-/// <returns>True when an arm reads AGuarded through '.', '^' or '['.</returns>
-function IfThenArmDereferencesGuard(const ASpan: string; out AGuarded: string): Boolean;
 
 type
   /// <summary>The tier of one --fix row.</summary>
@@ -194,7 +188,8 @@ type
 implementation
 
 uses
-  System.StrUtils
+  System.SysUtils
+  , System.StrUtils
   , System.Math
   , System.IOUtils
   , System.RegularExpressions
@@ -284,6 +279,8 @@ begin
   Result:= if ContainsText(ADropReason, DROP_STALE) then REASON_CROSS_PROJECT_STALE else REASON_CROSS_PROJECT_UNVERIFIED;
 end;
 
+{ True when an IfThen arm (ASpan: one IfThen(...) call) reads AGuarded -- the X of an X <> nil / Assigned(X) condition --
+  through '.', '^' or '['. }
 function IfThenArmDereferencesGuard(const ASpan: string; out AGuarded: string): Boolean;
 var
   Open : Integer;
@@ -313,6 +310,7 @@ begin
           Parts:= Parts + [Copy(ASpan, From, I - From)];
           From:= I + 1;
         end;
+    else { any other character belongs to the current argument }
     end;
   end;
   Parts:= Parts + [Copy(ASpan, From, Length(ASpan) - From)];
@@ -327,9 +325,9 @@ begin
     end;
   end;
   if AGuarded = '' then Exit;
-  var Deref: string:= '(?<![\w.])' + TRegEx.Escape(AGuarded) + '\s*[.\^\[]';
+  var Deref: TRegEx:= TRegEx.Create('(?<![\w.])' + TRegEx.Escape(AGuarded) + '\s*[.\^\[]', [roIgnoreCase]);
   for var I:= 1 to High(Parts) do
-    if TRegEx.IsMatch(Parts[I], Deref, [roIgnoreCase]) then Exit(True);
+    if Deref.IsMatch(Parts[I]) then Exit(True);
 end;
 
 type
@@ -393,7 +391,7 @@ begin
      or not TFile.Exists(AFinding.FilePath) then Exit;
   try
     Text:= ReadSourceFileText(AFinding.FilePath);
-  except
+  except  // dl:ok try-except-swallowed@61a2 -- REVIEWED 2026-12-23 DLAUTOFIX24: an unreadable file only drops the extra warning sentence; the finding stays
     on E: EInOutError do Exit;
     on E: EFOpenError do Exit;
     on E: EArgumentException do Exit;
@@ -434,7 +432,7 @@ begin
   { an unreadable file reads as empty: the nets then prove nothing from it (a missing name, never a false net) }
   try
     if TFile.Exists(APath) then Result.Text:= ReadSourceFileText(APath);
-  except
+  except  // dl:ok try-except-swallowed@e2ba -- REVIEWED 2026-12-23 DLAUTOFIX24: an unreadable file reads as empty, so no net can claim anything from it
     on E: EInOutError do Result.Clear;
     on E: EFOpenError do Result.Clear;
     on E: EArgumentException do Result.Clear;
@@ -466,9 +464,11 @@ begin
   if (AFinding.StartLine < 1) or (AFinding.StartLine > SL.Count) then Exit;
   if TRegEx.IsMatch(SL[AFinding.StartLine - 1], ATTR_LEAD_RE) then Exit(True);
   if (AFinding.StartLine >= 2) and TRegEx.IsMatch(SL[AFinding.StartLine - 2], ATTR_LINE_RE) then Exit(True);
+  var ClassHead: TRegEx:= TRegEx.Create(CLASS_HEAD_RE, [roIgnoreCase]);
+  var AttrLine: TRegEx:= TRegEx.Create(ATTR_LINE_RE);
   for var I:= AFinding.StartLine - 2 downto 0 do
-    if TRegEx.IsMatch(SL[I], CLASS_HEAD_RE, [roIgnoreCase]) then
-      Exit((I >= 1) and TRegEx.IsMatch(SL[I - 1], ATTR_LINE_RE));
+    if ClassHead.IsMatch(SL[I]) then
+      Exit((I >= 1) and AttrLine.IsMatch(SL[I - 1]));
 end;
 
 function TFixNets.InStringLiteral(const AName: string): Boolean;
@@ -483,8 +483,9 @@ begin
         var P: string:= FStore.GetFilePath(Id);
         if MatchText(ExtractFileExt(P), PASCAL_EXTS) and (IndexText(P, Paths) < 0) then Paths:= Paths + [P];
       end;
+    var LiteralName: TRegEx:= TRegEx.Create(LITERAL_NAME_RE);
     for var Path: string in Paths do
-      for var M: TMatch in TRegEx.Matches(LinesOf(Path).Text, LITERAL_NAME_RE) do
+      for var M: TMatch in LiteralName.Matches(LinesOf(Path).Text) do
         FLiterals.AddOrSetValue(LowerCase(M.Groups[1].Value), True);
   end;
   Result:= FLiterals.ContainsKey(LowerCase(AName));
@@ -505,13 +506,15 @@ function TFixNets.PreReason(const AFinding: TLintFinding): string;
 begin
   Result:= '';
   if SameText(AFinding.RuleId, RULE_IFTHEN_BOTH) then
-    Exit(if AFinding.FixKind = lfkNone then REASON_ARM_EVALUATION else '');
-  if not MatchText(AFinding.RuleId, GLOBAL_NAMING_RULES) then Exit;
-  if SameText(AFinding.RuleId, RULE_FIELD_PREFIX) and IsAttributed(AFinding) then Exit(REASON_RTTI_MAPPED);
-  var Name: string:= NameAt(AFinding);
-  if Name = '' then Exit;
-  if InStringLiteral(Name) then Exit(REASON_NAME_IN_STRING);
-  if NamedByCounterpart(Name) then Exit(REASON_CROSS_PROJECT_REFERENCED);
+    Result:= if AFinding.FixKind = lfkNone then REASON_ARM_EVALUATION else ''
+  else if MatchText(AFinding.RuleId, GLOBAL_NAMING_RULES) then
+  begin
+    var Name: string:= NameAt(AFinding);
+    if SameText(AFinding.RuleId, RULE_FIELD_PREFIX) and IsAttributed(AFinding) then Result:= REASON_RTTI_MAPPED
+    else if Name = '' then Result:= ''
+    else if InStringLiteral(Name) then Result:= REASON_NAME_IN_STRING
+    else if NamedByCounterpart(Name) then Result:= REASON_CROSS_PROJECT_REFERENCED;
+  end;
 end;
 
 end.

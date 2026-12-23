@@ -69,7 +69,8 @@ const
   END_WORDS         = '|then|do|else|of|to|downto|until|';
   SINK_RE           = '\.(WriteString|AddPair|SetValue)\s*\(|\.Values\s*\[|\.AsString\s*:=';
   IDENT_RE          = '[A-Za-z_]\w*';
-  IF_EXPR_COMPILER  = 37;  // 2.4 DLAUTOFIX24: the first dcc (Delphi 13) with the if-expression
+  IF_EXPR_COMPILER  = 37;
+  IFTHEN_ARG_COUNT  = 3;   // IfThen(Condition, ThenValue, ElseValue)  // 2.4 DLAUTOFIX24: the first dcc (Delphi 13) with the if-expression
   NEQ_TOKEN         = '<>';
   SPACES_RE         = '\s+';
   SEARCH_LINE_GROUP = 3;
@@ -419,6 +420,7 @@ begin
           AArgs:= AArgs + [Trim(Copy(AText, From, I - From))];
           From:= I + 1;
         end;
+    else { any other character belongs to the current argument }
     end;
   end;
   if InStr or (Depth <> 0) then Exit;
@@ -434,8 +436,8 @@ begin
   ACond:= '';
   AThen:= '';
   AElse:= '';
-  Result:= TRegEx.IsMatch(AText, '^IfThen\s*\(', [roIgnoreCase]) and SplitCallArgs(AText, Args) and (Length(Args) = 3)
-    and (Args[0] <> '') and (Args[1] <> '') and (Args[2] <> '');
+  var IsCall: Boolean:= TRegEx.IsMatch(AText, '^IfThen\s*\(', [roIgnoreCase]) and SplitCallArgs(AText, Args);
+  Result:= IsCall and (Length(Args) = IFTHEN_ARG_COUNT) and (IndexStr('', Args) < 0);
   if not Result then Exit;
   ACond:= Args[0];
   AThen:= Args[1];
@@ -446,7 +448,7 @@ end;
   one line, in the statement's own indent. 2.4 DLAUTOFIX24: the call arm of the rule too --
   `X := IfThen(C, 'a', 'b');` (both arms literals, so evaluating one instead of both changes nothing)
   -> `X := if C then 'a' else 'b';`. }
-function FixIfThenToIfExpr(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
+function FixIfThenToIfExpr(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@eb2c -- REVIEWED 2026-12-23 DLAUTOFIX24: one guard clause per decline reason; the call arm added two
 const
   SHAPE = '^if\s+(?<c>.+?)\s+then\s+(?<l>[\w.]+)(?<op>\s*:=\s*)(?<a>.+?)\s+else\s+\k<l>\s*:=\s*(?<b>.+?)\s*(?<semi>;?)$';
   CALL_SHAPE = '^(?<l>[\w.]+)(?<op>\s*:=\s*)(?<call>IfThen\s*\(.*\))\s*(?<semi>;?)$';
@@ -519,7 +521,7 @@ end;
   (fix_tier possible / arm-evaluation) -- it reaches this fixer only through --fix-line + --fix-rule (the IDE's
   Fix it). Wrapped in parentheses unless the call is the whole right side of an assignment. The identical-arms
   shape (Pattern D) keeps its sidecar fix. Declines a multi-line call, a nested if / comment, an array arm. }
-function FixIfThenBothBranches(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
+function FixIfThenBothBranches(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@7aed -- REVIEWED 2026-12-23 DLAUTOFIX24: one guard clause per decline reason of the on-request IfThen rewrite
 const
   NESTED= '\b(if|then|else|begin|end|case|try)\b|//|\{|\(\*';
 var

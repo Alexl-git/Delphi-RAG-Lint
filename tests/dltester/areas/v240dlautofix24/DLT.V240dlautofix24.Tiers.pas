@@ -6,7 +6,7 @@ unit DLT.V240dlautofix24.Tiers;
 /// a second run changes nothing, a re-lint reports zero at the fixed sites.</summary>
 /// <remarks>Design: docs\lint\DESIGN-autofix-tiers.md, sections 2 and 5.
 /// Fixtures (one scratch folder each, indexed without a library DB): uA (naming + modern rules + suggestion
-/// rules), uS (a unit that declares its own Min), uW (with on a local record and on an unresolvable type),
+/// rules), uS (a unit that declares its own Min), uW (with on a local record and on a type of an unindexed unit),
 /// uE (an LF-only file), uX + uY (a public const and a second project that names it).
 /// RED on 2.3.0: every assertion on fix_tier / possible_reason / suggestion (the fields do not exist), --diff on
 /// lint-all --fix (unknown flag), the literal-arm IfThen (the fixer declines it), the shadowed Min, the
@@ -17,6 +17,7 @@ unit DLT.V240dlautofix24.Tiers;
 interface
 
 uses
+  System.SysUtils,
   System.JSON,
   DUnitX.TestFramework,
   DLT.D2b4.Util;
@@ -40,6 +41,7 @@ type
     FPlanW: TJSONArray;
     FPlanX: TJSONArray;
     FPlanAOut: string;
+    FPlanWOut: string;
     FApplyAOut: string;
     FFixedA: string;
     FFixedABytes: TBytes;
@@ -65,6 +67,7 @@ type
     class function LinesE: TArray<string>; static;
     class function LinesX: TArray<string>; static;
     class function LinesY: TArray<string>; static;
+    class function RunOut(const pFx: TD4Fx; const pArgs: array of string; out pExit: Integer): string; static;
     class function LineOf(const pLines: TArray<string>; const pNeedle: string): Integer; static;
     class function Rows(const pOut: string): TJSONArray; static;
     class function RowOf(pRows: TJSONArray; const pRule: string; pLine: Integer): TJSONObject; static;
@@ -175,12 +178,13 @@ type
 implementation
 
 uses
-  System.SysUtils,
   System.IOUtils,
   System.StrUtils,
   DLT.WorkDir,
   DLT.Doc1.Util,
-  DLT.T4f.Common;
+  DLT.T4f.Common,
+  DLT.Process,
+  DLT.Paths;
 
 const
   FIX_RULES = 'local-var-casing,const-casing,identifier-case-mismatch,is-not-operator,ifthen-to-if-expression,ifthen-both-branches,' +
@@ -302,7 +306,7 @@ begin
     'procedure FillPoint;',
     'implementation',
     'uses',
-    '  System.Types;',
+    '  uNotIndexed;',
     'procedure Fill;',
     'var',
     '  P: TPair2;',
@@ -313,7 +317,7 @@ begin
     'end;',
     'procedure FillPoint;',
     'var',
-    '  Q: TPoint;',
+    '  Q: TGhost;',
     'begin',
     '  with Q do',
     '    X:= 1;',
@@ -367,6 +371,14 @@ end;
 
 // ---------------------------------------------------------------------------------------------------------
 // helpers
+
+class function TDLV240dlautofix24TiersTest.RunOut(const pFx: TD4Fx; const pArgs: array of string; out pExit: Integer): string;
+begin
+  // the engine exe in its own process (a fixer that spawns ParamStr(0) needs a real drag-lint.exe there)
+  var R: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, pArgs, pFx.Dir);
+  pExit:= R.ExitCode;
+  Result:= R.Both;
+end;
 
 class function TDLV240dlautofix24TiersTest.LineOf(const pLines: TArray<string>; const pNeedle: string): Integer;
 begin
@@ -493,7 +505,8 @@ begin
   FPlanAOut:=TD4.Run(FA, ['lint-all', '--no-budget', '--db', FA.Db, '--library-db', FLib, '--rule', FIX_RULES, '--fix', '--json'], Ec);
   FPlanA:= Rows(FPlanAOut);
   FPlanS:= Rows(TD4.Run(FS, ['lint-all', '--no-budget', '--db', FS.Db, '--library-db', FLib, '--rule', 'manual-min-max', '--fix', '--json'], Ec));
-  FPlanW:= Rows(TD4.Run(FW, ['lint-all', '--no-budget', '--db', FW.Db, '--rule', 'with-statement', '--fix', '--json'], Ec));
+  FPlanWOut:= RunOut(FW, ['lint-all', '--no-budget', '--db', FW.Db, '--library-db', 'none', '--rule', 'with-statement', '--fix', '--json'], Ec);
+  FPlanW:= Rows(FPlanWOut);
   FPlanX:= Rows(TD4.Run(FX, ['lint-all', '--no-budget', '--db', FX.Db, '--library-db', FLib, '--counterpart-db', FY.Db, '--rule', 'const-casing',
     '--fix', '--json'], Ec));
 
@@ -511,11 +524,12 @@ begin
   FRelintOut:= TD4.Run(FA, ['lint-all', '--no-budget', '--db', FA.Db, '--library-db', FLib, '--rule', FIX_RULES, '--json'], Ec);
   FRelint:= Rows(FRelintOut);
 
-  // uS / uW: apply
+  // uS / uW: apply. uW runs OUT of process (RunOut): the with fixer's after-proof re-index spawns its own exe, which in the
+  // in-process route is the tester (exit 3, measured). Q's type TGhost lives in a unit no index holds: that with stays unresolvable
   TD4.Run(FS, ['lint-all', '--no-budget', '--db', FS.Db, '--library-db', FLib, '--rule', 'manual-min-max', '--fix', '--apply', '--no-compile-gate',
     '--no-backup'], Ec);
   FFixedS:= TD1.Get(FS.Pas);
-  TD4.Run(FW, ['lint-all', '--no-budget', '--db', FW.Db, '--rule', 'with-statement', '--fix', '--apply', '--no-compile-gate',
+  RunOut(FW, ['lint-all', '--no-budget', '--db', FW.Db, '--library-db', 'none', '--rule', 'with-statement', '--fix', '--apply', '--no-compile-gate',
     '--no-backup'], Ec);
   FFixedW:= TD1.Get(FW.Pas);
 
@@ -661,7 +675,7 @@ end;
 
 procedure TDLV240dlautofix24TiersTest.ProvenWithIsCertain;
 begin
-  Assert.AreEqual(TIER_CERTAIN, Str(RowOf(FPlanW, 'with-statement', LineOf(LinesW, 'with P do')), 'fix_tier'));
+  Assert.AreEqual(TIER_CERTAIN, Str(RowOf(FPlanW, 'with-statement', LineOf(LinesW, 'with P do')), 'fix_tier'), FPlanWOut);
 end;
 
 procedure TDLV240dlautofix24TiersTest.UnresolvedWithIsPossible;

@@ -1565,7 +1565,7 @@ Described in [link-orm](../../docs/wiki/link-orm.md).
 
 ### lint
 
-lint --fix repairs findings of the 166 fixable rules; --json reports per finding whether it was applied; lint accepts a folder.
+every --fix row carries fix_tier certain / possible / suggestion; a batch --apply writes certain only; --fix --diff prints the plan.
 
 ```text
 drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]
@@ -1618,6 +1618,7 @@ drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule 
 
 Described in:
 
+* [Fix tiers: certain, possible, suggestion](../../docs/wiki/autofix-tiers.md)
 * [Autofix for fixable rules](../../docs/wiki/autofix-wave.md)
 * [Bug-shape rules: comparisons and calculations that cannot mean what they say](../../docs/wiki/bug-shape-rules.md)
 * [Copy All Diagnostics](../../docs/wiki/Copy-All-Diagnostics.md)
@@ -1743,6 +1744,7 @@ drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file
 Described in:
 
 * [Ancestor not in project (lint rule)](../../docs/wiki/ancestor-not-in-project.md)
+* [Fix tiers: certain, possible, suggestion](../../docs/wiki/autofix-tiers.md)
 * [Bug-shape rules: comparisons and calculations that cannot mean what they say](../../docs/wiki/bug-shape-rules.md)
 * [Complexity counts the if-expression](../../docs/wiki/complexity-if-expression.md)
 * [Compliance labels (CWE, CERT, MISRA)](../../docs/wiki/compliance-labels.md)
@@ -2715,7 +2717,7 @@ Described in:
 
 ### rules
 
-Rules carry CWE, CERT and MISRA ids and their OWASP Top 10 (2021) class; --labels prints the ids, rules --standard filters, JSON has a compliance field.
+every --fix row carries fix_tier certain / possible / suggestion; a batch --apply writes certain only; --fix --diff prints the plan.
 
 ```text
 drag-lint rules [--json] [--category <name>] [--standard cwe|cert|misra] [--rule <id>[,<id>]] [--rules-dir <dir>] [--target-compiler <ver|auto> [--project <.dproj>]] - list every lint rule (catalog; each labelled rule shows its CWE/CERT/MISRA ids, --json adds `compliance` and needs_compiler / compat_since / target_active; --standard lists only rules labelled under it; --rule <id>[,<id>] lists only those rules, an unknown id is exit 2)
@@ -2740,6 +2742,7 @@ drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> -
 
 Described in:
 
+* [Fix tiers: certain, possible, suggestion](../../docs/wiki/autofix-tiers.md)
 * [Compliance labels (CWE, CERT, MISRA)](../../docs/wiki/compliance-labels.md)
 * [drag-lint: Project Rules](../../docs/wiki/drag-lint-Project-Rules.md)
 * [Gap-wave lint rules](../../docs/wiki/gap-wave-rules.md)
