@@ -14,13 +14,13 @@ uses
 /// <param name="AFindings">The run's findings BEFORE the review-marker pass, so a marked superseding finding still
 /// removes its twin.</param>
 /// <param name="ARuleLive">Optional: True when the run keeps the superseding rule's findings (enabled, not
-/// narrowed away by --rule / config). A superseding finding whose rule is not live does not remove a twin. nil =
-/// every superseding rule is live.</param>
+/// narrowed away by --rule / config). A superseding finding whose rule is not live does not remove a twin. Pass nil
+/// when every superseding rule is live.</param>
 /// <returns>AFindings without the twins, order preserved. A superseded finding with no superseding twin (the
 /// superseding rule is silent on that site or not running) is kept.</returns>
 /// <remarks>Pure; O(n). Pinned by DLTester DLT.V240marksup24.MarkerSupersede.</remarks>
 function DropSupersededTwins(const AFindings: TArray<TLintFinding>;
-  const ARuleLive: TFunc<string, Boolean> = nil): TArray<TLintFinding>;
+  const ARuleLive: TFunc<string, Boolean>): TArray<TLintFinding>;
 
 implementation
 
@@ -43,7 +43,7 @@ begin
     for var F: TLintFinding in AFindings do
     begin
       Sites.Add(SiteKey(F.FilePath, F.StartLine, F.RuleId));
-      if SupersedingRuleOf(F.RuleId) <> '' then AnySuperseded:= True;
+      AnySuperseded:= AnySuperseded or (SupersedingRuleOf(F.RuleId) <> '');
     end;
     if not AnySuperseded then Exit;
     var Kept: TList<TLintFinding>:= TList<TLintFinding>.Create;

@@ -16011,7 +16011,10 @@ begin
         O.AddPair('default_severity', R.DefaultSeverity);
         O.AddPair('default_enabled', TJSONBool.Create(R.DefaultEnabled));
         if R.DefaultReason <> '' then O.AddPair('default_reason', R.DefaultReason); { DEFAULTS168: the measured reason, only when recorded }
-        if R.SupersededBy <> '' then O.AddPair('superseded_by', R.SupersededBy); { 2.4 MARKSUP24: only on a superseded rule }
+        if R.SupersededBy <> '' then { 2.4 MARKSUP24: only on a superseded rule }
+        begin
+          O.AddPair('superseded_by', R.SupersededBy);
+        end;
         O.AddPair('source', R.Source);
         O.AddPair('fixable', TJSONBool.Create(IsFixableRule(R.Id)));
         { true: the fix runs only when "autofix": [...] opts the rule in }

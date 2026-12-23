@@ -1347,7 +1347,7 @@ begin
         Uniq:= Uniq + [F];
       end;
       { 2.4 MARKSUP24: a superseded rule's twin row goes before the markers, as in the CLI }
-      Findings:= DropSupersededTwins(Uniq);
+      Findings:= DropSupersededTwins(Uniq, nil);
     finally
       Seen.Free;
     end;
