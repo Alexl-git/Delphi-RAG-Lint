@@ -107,6 +107,7 @@ const
     'tobjectstack', 'tthreadlist', 'tthreadedqueue', 'tenumerable', 'tsortedlist', 'thashset');
   MAX_ANCESTRY_DEPTH = 64;
   SOURCE_EXTS: array[0..2] of string = ('.pas', '.dpr', '.dpk');
+  FORM_EXTS: array[0..1] of string = ('.dfm', '.fmx');
   { Library names judged without a library index. A name not listed and not indexed is UNKNOWN. }
   BUILTIN_PERSISTENT: array[0..21] of string = (
     'tpersistent', 'tinterfacedpersistent', 'tcomponent', 'tcontrol', 'twincontrol', 'tcustomcontrol',
@@ -180,6 +181,7 @@ type
     Persistent: TDictionary<string, Boolean>; { lower names reaching TPersistent }
     Component : TDictionary<string, Boolean>; { lower names reaching TComponent }
     TypeCache : TDictionary<string, TTri>;    { 'rec|' / 'enum|' + lower type name }
+    DfmClasses: TDictionary<string, Boolean>; { RTTIDFM25: lower class names any indexed .dfm / .fmx instantiates; key '*' = loaded }
   end;
 
   { One source file: tokens, the declarations found in them, and the findings they produce. }
@@ -193,6 +195,7 @@ type
     FPersistent   : TDictionary<string, Boolean>; { shared, not owned }
     FComponent    : TDictionary<string, Boolean>; { shared, not owned }
     FTypeCache    : TDictionary<string, TTri>;    { shared, not owned: 'rec|' / 'enum|' + lower name }
+    FDfmClasses   : TDictionary<string, Boolean>; { shared, not owned: see TRttiShared.DfmClasses }
     FLocalAnc     : TDictionary<string, string>;  { lower class name -> ancestor (this file) }
     FLocalMPlus   : TDictionary<string, Boolean>; { classes of this file declared under $M+ }
     FLocalKind    : TDictionary<string, string>;  { lower type name -> 'record' | 'class' | 'enum' | 'other' }
@@ -225,6 +228,7 @@ type
     function Reaches(const AAncestor: string; ATargets: TDictionary<string, Boolean>; AUseMPlus: Boolean): TTri;
     function StoreHeritage(const AName: string; out AAncestor: string): Boolean;
     function IsRecordType(const ATypeName: string): Boolean;
+    function StreamedByDfm(const AClassName: string): Boolean;
     function EnumWithoutTypeInfo(const ATypeName: string; out AValues: string): Boolean;
     procedure Evaluate;
   public
@@ -506,6 +510,7 @@ begin
   FPersistent:= AShared.Persistent;
   FComponent:= AShared.Component;
   FTypeCache:= AShared.TypeCache;
+  FDfmClasses:= AShared.DfmClasses;
   FLocalAnc:= TDictionary<string, string>.Create;
   FLocalMPlus:= TDictionary<string, Boolean>.Create;
   FLocalKind:= TDictionary<string, string>.Create;
@@ -1045,6 +1050,26 @@ begin
   Result:= triUnknown;
 end;
 
+{ RTTIDFM25: True when an indexed .dfm / .fmx instantiates AClassName or one of its descendants -- the form streamer then
+  runs TWriter / TReader over the component, whatever Writer / Reader pair the class also declares. The class names of
+  every form file are read once per run (the index already stores them as dfm_objects). }
+function TRttiScan.StreamedByDfm(const AClassName: string): Boolean;
+const
+  LOADED_KEY = '*';
+begin
+  if not FDfmClasses.ContainsKey(LOADED_KEY) then
+  begin
+    FDfmClasses.Add(LOADED_KEY, True);
+    for var Fid in FStore.GetAllFileIds do
+      if InList(LowerCase(ExtractFileExt(FStore.GetFilePath(Fid))), FORM_EXTS) then
+        for var O in FStore.GetDfmObjects(Fid) do
+          FDfmClasses.AddOrSetValue(LowerCase(BareTypeName(O.ClassName)), True);
+  end;
+  Result:= FDfmClasses.ContainsKey(LowerCase(AClassName));
+  if not Result then
+    for var N in FStore.FindDescendantNames(AClassName) do
+      if FDfmClasses.ContainsKey(LowerCase(N)) then Exit(True);
+end;
 function TRttiScan.IsRecordType(const ATypeName: string): Boolean;
 var
   Kind  : string;
@@ -1151,8 +1176,9 @@ begin
             + 'TWriter and to RTTI / ORM mapping; make the enum RTTI-safe with filler values',
             [KIND_ENUM, C.Name, P.Name, P.TypeName, (if Values <> '' then ': ' + Values else '')]))
         { FPFIX25-7: a class with its own Writer and Reader streams every field through that binary pair (the ORM3 data
-          components), TWriter never touches it, so a record property it skips loses nothing. }
-        else if IsRecordType(P.TypeName) and not (C.OwnWriter and C.OwnReader) then
+          components), TWriter never touches it, so a record property it skips loses nothing. RTTIDFM25: unless an indexed
+          .dfm instantiates the class (or a descendant), then TWriter streams the component too and the skip is real. }
+        else if IsRecordType(P.TypeName) and not (C.OwnWriter and C.OwnReader and not StreamedByDfm(C.Name)) then
         begin
           if StreamedByHand(DefSet, P.Name) then
             Add(P.Line, P.Col, SEV_INFO, C.Name + '.' + P.Name, Format('%s: published property %s.%s is of record type '
@@ -1252,6 +1278,7 @@ begin
   Sh.Persistent:= TDictionary<string, Boolean>.Create;
   Sh.Component:= TDictionary<string, Boolean>.Create;
   Sh.TypeCache:= TDictionary<string, TTri>.Create;
+  Sh.DfmClasses:= TDictionary<string, Boolean>.Create;
   try
     Seed(Sh.Persistent, 'TPersistent', BUILTIN_PERSISTENT);
     Seed(Sh.Component, 'TComponent', BUILTIN_COMPONENT);
@@ -1277,6 +1304,7 @@ begin
     end;
     Result:= Sh.Findings.ToArray;
   finally
+    Sh.DfmClasses.Free;
     Sh.TypeCache.Free;
     Sh.Component.Free;
     Sh.Persistent.Free;
