@@ -13422,7 +13422,8 @@ begin
 end;
 
 /// <summary>Builds the effective TLintConfig for a command: discovers the config
-/// file (--config, else drag-lint-lint.json in CWD), applies the named --profile,
+/// file (--config; else lint.config of the project settings; else beside --project; else the nearest one above
+/// the file / the --db; else above the project the --db was indexed from; LAST the CWD), applies the named --profile,
 /// and composes --disable/--enable from the command line.</summary>
 function LoadLintConfig(const AArgs: TArgs): TLintConfig;
 var

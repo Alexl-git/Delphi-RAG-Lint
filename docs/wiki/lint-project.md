@@ -64,3 +64,22 @@ rule-test inputs (code that is meant to trigger rules), so `lint-all` and
 `lint` must not report on them. The exclusion is lint-only: the files stay in
 the index and rule tests that lint a fixture directly by path are unaffected.
 `tests\lint-project\*` is NOT excluded.
+
+## Which drag-lint-lint.json a run uses
+
+`lint`, `lint-all` and `lint --project` take the FIRST config found, in this order:
+
+| # | source | applies when |
+|---|---|---|
+| 1 | `--config <file>` | always wins |
+| 2 | `lint.config` in the project settings (`_D-RAG\drag-lint-project.json`) | no `--config` |
+| 3 | beside `--project`, then in its `_D-RAG` folder | a `--project` is named |
+| 4 | the nearest one at or above the linted file (`--stand-in-for` path first), else at or above the `--db` (each folder, then its `_D-RAG`) | |
+| 5 | the nearest one above the project the `--db` was indexed from | the `--db` is a copy away from its project |
+| 6 | `drag-lint-lint.json` in the current folder | nothing above was found |
+
+The walks in 4 and 5 stop at the drive root. Before 2.4 the step from `C:\` went to `C:`, and the
+name `C:drag-lint-lint.json` points into the current folder of drive C:. So a config in the folder
+you ran from was used ahead of steps 4 and 5. For example, `lint-all --db <copy>` run from another
+repository applied that repository's rules. The language server reads only the config at or above
+the open file, stops at the drive root as well, and never reads the current folder.

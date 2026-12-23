@@ -174,8 +174,11 @@ begin
     Result:= TPath.Combine(TPath.Combine(Dir, STATE_DIR), CONFIG_NAME);
     if TFile.Exists(Result) then Exit;
     var Parent: string:= ExtractFilePath(ExcludeTrailingPathDelimiter(Dir));
-    if (Parent = '') or SameText(Parent, Dir) then Break; { drive root reached }
-    Dir:= Parent;
+    { 2.4 LINTCFGCWD24: ExtractFilePath('C:') is 'C:' (':' is a delimiter), so the step from 'C:\' gave 'C:' and the
+      next probe 'C:drag-lint-lint.json' is DRIVE-RELATIVE -- the CWD's config, ahead of the indexed project's.
+      Compare with the trailing delimiter restored so the drive root ends the walk. }
+    if (Parent = '') or SameText(IncludeTrailingPathDelimiter(Parent), Dir) then Break; { drive root reached }
+    Dir:= IncludeTrailingPathDelimiter(Parent);
   end;
   Result:= '';
 end;

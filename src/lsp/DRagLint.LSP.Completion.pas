@@ -1141,8 +1141,9 @@ begin
     for Cand in CANDIDATES do
       if TFile.Exists(Dir + Cand) then Exit(Dir + Cand);
     Parent:= ExtractFilePath(ExcludeTrailingPathDelimiter(Dir));
-    if (Parent = '') or (Parent = Dir) then Break;
-    Dir:= Parent;
+    { 2.4 LINTCFGCWD24: from 'C:\' the step gave 'C:', and 'C:' + name is drive-relative (the CWD) -- stop at the root }
+    if (Parent = '') or SameText(IncludeTrailingPathDelimiter(Parent), Dir) then Break;
+    Dir:= IncludeTrailingPathDelimiter(Parent);
   end;
 end;
 
