@@ -7,7 +7,7 @@ unit DLT.V240cqstail24.CacheMemo;
 /// insert and probe calls on that field are not followed into the cache class. Positive controls stay reported: the
 /// cache plus an unguarded write of another field, an insert under another key than the probe, an insert no probe
 /// guards, the cache plus a Clear of it, an insert on the key-present side, and a probe whose out argument is a
-/// field.</summary>
+/// field. A build-once fill is a memo too: inserts into a container created earlier under the same guard that tests it\r\n/// (if FSet = nil then begin FSet:= ..Create; FSet.Add(..)); a fill after that guard (every call) is reported,\r\n/// and so is a container mutator (Clear, Remove, ...) on a non-local even when its callee stores no effect (a library\r\n/// Clear in a DB without the library).</summary>
 /// <remarks>Spawned engine; index --deep, then lint-all --library-db none with the rule enabled. The cache class is
 /// declared in the fixture, so its Add / TryGetValue carry stored effects (with no library attached a TDictionary
 /// call is a binding gap and never fires). Line numbers are found in the fixture text, so a moved line cannot hide a
@@ -56,8 +56,12 @@ const
     '    procedure Add(const AKey: string; AValue: Integer);'#10 +
     '    procedure Clear;'#10 +
     '  end;'#10#10 +
+    '  TBag = class'#10'  private'#10'    FN: Integer;'#10'  public'#10 +
+    '    procedure Clear;'#10'    function ContainsKey(const AKey: string): Boolean;'#10 +
+    '    function Get(const AKey: string): Integer;'#10'    procedure Add(const AKey: string; AValue: Integer);'#10 +
+    '  end;'#10#10 +
     '  TOwner = class'#10'  private'#10 +
-    '    FCache: TStrCache;'#10'    FLog: TStrCache;'#10'    FLast: string;'#10'    FHit: Integer;'#10 +
+    '    FCache: TStrCache;'#10'    FLog: TStrCache;'#10'    FSet: TStrCache;'#10'    FBag: TBag;'#10'    FLast: string;'#10'    FHit: Integer;'#10 +
     '    function Compute(const AKey: string): Integer;'#10 +
     '  public'#10 +
     '    function GetCached(const AKey: string): Integer;'#10 +
@@ -68,6 +72,9 @@ const
     '    function GetCleared(const AKey: string): Integer;'#10 +
     '    function GetWrongBranch(const AKey: string): Integer;'#10 +
     '    function GetProbeIntoField(const AKey: string): Integer;'#10 +
+    '    function GetBuiltOnce(const AKey: string): Integer;'#10 +
+    '    function GetFillEveryCall(const AKey: string): Integer;'#10 +
+    '    function GetBagCleared(const AKey: string): Integer;'#10 +
     '  end;'#10#10'implementation'#10#10 +
     'function TStrCache.TryGetValue(const AKey: string; out AValue: Integer): Boolean;'#10'begin'#10 +
     '  AValue:= 0;'#10 +
@@ -82,6 +89,10 @@ const
     '  SetLength(FKeys, FCount + 1);'#10'  SetLength(FVals, FCount + 1);'#10 +
     '  FKeys[FCount]:= AKey;'#10'  FVals[FCount]:= AValue;'#10'  FCount:= FCount + 1;'#10'end;'#10#10 +
     'procedure TStrCache.Clear;'#10'begin'#10'  FCount:= 0;'#10'end;'#10#10 +
+    'procedure TBag.Clear;'#10'begin'#10'end;'#10#10 +
+    'function TBag.ContainsKey(const AKey: string): Boolean;'#10'begin'#10'  Result:= AKey = '''';'#10'end;'#10#10 +
+    'function TBag.Get(const AKey: string): Integer;'#10'begin'#10'  Result:= Length(AKey);'#10'end;'#10#10 +
+    'procedure TBag.Add(const AKey: string; AValue: Integer);'#10'begin'#10'  FN:= AValue;'#10'end;'#10#10 +
     'function TOwner.Compute(const AKey: string): Integer;'#10'begin'#10 +
     '  Result:= Length(AKey);'#10'end;'#10#10 +
     'function TOwner.GetCached(const AKey: string): Integer;'#10'begin'#10 +
@@ -106,7 +117,15 @@ const
     '  Result:= FCache.Get(AKey);'#10'end;'#10#10 +
     'function TOwner.GetProbeIntoField(const AKey: string): Integer;'#10'begin'#10 +
     '  if FCache.TryGetValue(AKey, FHit) then Exit(FCache.Get(AKey));'#10 +
-    '  Result:= Compute(AKey);'#10'  FCache.Add(AKey, Result);'#10'end;'#10#10'end.'#10;
+    '  Result:= Compute(AKey);'#10'  FCache.Add(AKey, Result);'#10'end;'#10#10 +
+    'function TOwner.GetBuiltOnce(const AKey: string): Integer;'#10'begin'#10 +
+    '  if FSet = nil then'#10'  begin'#10'    FSet:= TStrCache.Create;'#10'    FSet.Add(''a'', 1);'#10'  end;'#10 +
+    '  Result:= FSet.Get(AKey);'#10'end;'#10#10 +
+    'function TOwner.GetFillEveryCall(const AKey: string): Integer;'#10'begin'#10 +
+    '  if FSet = nil then FSet:= TStrCache.Create;'#10'  FSet.Add(AKey, 1);'#10 +
+    '  Result:= FSet.Get(AKey);'#10'end;'#10#10 +
+    'function TOwner.GetBagCleared(const AKey: string): Integer;'#10'begin'#10'  FBag.Clear;'#10 +
+    '  if not FBag.ContainsKey(AKey) then FBag.Add(AKey, 1);'#10'  Result:= FBag.Get(AKey);'#10'end;'#10#10'end.'#10;
 
 function LineOf(const pLines: TArray<string>; const pNeedle: string): Integer;
 begin
@@ -160,7 +179,10 @@ begin
       ['cache_unguarded_fires', '    function GetUnguarded(', '1', 'GetUnguarded (FLog.Add, no probe)'],
       ['cache_cleared_fires', '    function GetCleared(', '1', 'GetCleared (cache + FCache.Clear)'],
       ['cache_wrong_branch_fires', '    function GetWrongBranch(', '1', 'GetWrongBranch (insert where the key is present)'],
-      ['cache_probe_into_field_fires', '    function GetProbeIntoField(', '1', 'GetProbeIntoField (TryGetValue out FHit)']];
+      ['cache_probe_into_field_fires', '    function GetProbeIntoField(', '1', 'GetProbeIntoField (TryGetValue out FHit)'],
+      ['cache_built_once_silent', '    function GetBuiltOnce(', '0', 'GetBuiltOnce (Create + fill under if FSet = nil)'],
+      ['cache_fill_every_call_fires', '    function GetFillEveryCall(', '1', 'GetFillEveryCall (Add after the create guard)'],
+      ['cache_bag_cleared_fires', '    function GetBagCleared(', '1', 'GetBagCleared (FBag.Clear whose callee stores no effect, as a library Clear)']];
     for var C: TArray<string> in Cases do
     begin
       var Hits: string:= HitLines(Lint.Out, CQnwe);
@@ -187,7 +209,8 @@ end;
 initialization
   TC4Registry.Add('V240cqstail24Check', ['index', 'cache_exit_probe_silent', 'cache_if_probe_silent',
     'cache_plus_field_fires', 'cache_other_key_fires', 'cache_unguarded_fires', 'cache_cleared_fires',
-    'cache_wrong_branch_fires', 'cache_probe_into_field_fires']);
+    'cache_wrong_branch_fires', 'cache_probe_into_field_fires', 'cache_built_once_silent', 'cache_fill_every_call_fires',
+    'cache_bag_cleared_fires']);
   TDUnitX.RegisterTestFixture(TDLTV240cqstail24CacheMemoTest);
 
 end.

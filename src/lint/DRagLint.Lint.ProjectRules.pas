@@ -4247,8 +4247,10 @@ function CollectQueryNameWithEffect(const AStore: ISymbolStore): TArray<TLintFin
 const
   CEffectFreeNotProven = 0;
 var
-  Findings: TList<TLintFinding>;
-  Facts   : TDictionary<Int64, TSymbolFacts>;
+  Findings : TList<TLintFinding>;
+  Facts    : TDictionary<Int64, TSymbolFacts>;
+  RefRecv  : TDictionary<Int64, string>;  { ref id -> receiver text, files in RecvFiles only }
+  RecvFiles: TDictionary<Int64, Boolean>;
 
   { A prefix counts only when the next character starts a NEW word, so `Canvas`,
     `Island` and `Finder` are not questions. }
@@ -4294,15 +4296,23 @@ var
     ContainsKey) called on a cache root the AST memo test accepted (`FCache` / `Self.FCache` exactly), with no global
     or heap effect of its own? Its field write IS the proven memo write; its out-parameter write lands where the AST
     test already checked (Result or a local). }
-  function IsCacheMemberEdge(const AEdge: TCallEdge; const ACallee: TSymbol; const ACalleeSum: TEffectSummary;
-    const ACacheRoots: TArray<string>): Boolean;
+  function IsCacheMemberEdge(const AEdge: TCallEdge; AFileId: Int64; const ACallee: TSymbol;
+    const ACalleeSum: TEffectSummary; const ACacheRoots: TArray<string>): Boolean;
   const
     CCacheMembers: array[0..4] of string = ('Add', 'AddOrSetValue', 'TryAdd', 'TryGetValue', 'ContainsKey');
     CSelfDot = 'self.';
   begin
     if (Length(ACacheRoots) = 0) or (ACalleeSum.Flags * [efGlobal, efHeap] <> []) or
        not MatchText(ACallee.Name, CCacheMembers) then Exit(False);
-    var Recv: string:= LowerCase(Trim(AEdge.ReceiverText));
+    { GetCallEdgesFromSymbol carries no receiver text: read the refs of the file once }
+    if not RecvFiles.ContainsKey(AFileId) then
+    begin
+      RecvFiles.Add(AFileId, True);
+      for var R: TReference in AStore.GetReferencesFromFile(AFileId) do RefRecv.AddOrSetValue(R.Id, R.ReceiverText);
+    end;
+    var Recv: string;
+    if not RefRecv.TryGetValue(AEdge.RefId, Recv) then Exit(False);
+    Recv:= LowerCase(Trim(Recv));
     if StartsStr(CSelfDot, Recv) then Recv:= Copy(Recv, Length(CSelfDot) + 1, MaxInt);
     Result:= MatchStr(Recv, ACacheRoots);
   end;
@@ -4329,7 +4339,7 @@ var
          StartsStr(CSqlRead, CF.EffectWitness) then Continue;
       var CSym: TSymbol:= AStore.GetSymbolById(E.TargetSymbolId);
       if CSym.Id <> E.TargetSymbolId then Exit(False);
-      if IsCacheMemberEdge(E, CSym, CSum, CacheRoots) then Continue;
+      if IsCacheMemberEdge(E, ASym.FileId, CSym, CSum, CacheRoots) then Continue;
       if not OnlyMemoOrRead(CSym, CSum, CF.EffectWitness, ADepth + 1) then Exit(False);
     end;
     Result:= True;
@@ -4338,6 +4348,8 @@ var
 begin
   Findings:= TList<TLintFinding>.Create;
   Facts   := TDictionary<Int64, TSymbolFacts>.Create;
+  RefRecv  := TDictionary<Int64, string>.Create;
+  RecvFiles:= TDictionary<Int64, Boolean>.Create;
   try
     for var F in PurityAllFacts(AStore) do Facts.AddOrSetValue(F.SymbolId, F);
     for var Sym in PurityRoutines(AStore) do
@@ -4365,6 +4377,8 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
+    RecvFiles.Free;
+    RefRecv.Free;
     Facts.Free;
     Findings.Free;
   end;
