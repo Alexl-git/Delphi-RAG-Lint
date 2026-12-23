@@ -254,6 +254,7 @@ begin
       pInfo.Version := VClient.ModuleVersion;
       pInfo.Protocol := VClient.Protocol;
       pInfo.ProtocolMin := VClient.ProtocolMin;
+      pInfo.ProtocolRev := VClient.ProtocolRev;
       pInfo.Bitness := VClient.Bitness;
       pInfo.Caps := VClient.Caps;
       pInfo.DriverName := VClient.DriverName;
@@ -356,6 +357,7 @@ begin
     Result.AddPair('version', pInfo.Version);
     Result.AddPair('protocol', TJSONNumber.Create(pInfo.Protocol));
     Result.AddPair('protocol_min', TJSONNumber.Create(pInfo.ProtocolMin));
+    Result.AddPair('rev', TJSONNumber.Create(pInfo.ProtocolRev));
     Result.AddPair('bitness', TJSONNumber.Create(pInfo.Bitness));
     Result.AddPair('caps', PmStrArrayJson(pInfo.Caps));
     VDriver := TJSONObject.Create;

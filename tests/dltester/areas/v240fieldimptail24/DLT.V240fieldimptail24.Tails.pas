@@ -49,6 +49,7 @@ const
   TABLE_NAME = 'ALLTYPES';
   FIXTURE_ROWS = 10;
   REV_EXPECTED = 2;
+  EXIT_WARNINGS = 1;
   FB_INT128 = 26;
   FB_SUB_NUMERIC = 1;
   FB_SUB_DECIMAL = 2;
@@ -57,11 +58,12 @@ const
 
 class function TDLV240fieldimptail24Tails.RunCliText(const pArgs: TArray<string>; out pOut, pErr: string): Integer;
 var
-  VOut, VErr: string;
+  VOut: string;
+  VErr: string;
 begin
   VOut := '';
   VErr := '';
-  Result := RunCli(ExcelDriverFactory(), pArgs,
+  Result := RunCli(ExcelDriverFactory(), pArgs,  // dl:ok empty-argument-list@261b -- REVIEWED 2026-12-22 v240 FIELDIMPTAIL24: ExcelDriverFactory returns the factory reference; without () Delphi would pass the function itself (E2010)
     procedure(const pLine: string)
     begin
       VOut := VOut + pLine + sLineBreak;
@@ -77,7 +79,13 @@ end;
 procedure TDLV240fieldimptail24Tails.StandaloneImportFinishesWorkbook;
 var
   VFixture: TPmConfFixture;
-  VWork, VConnIn, VConnOut, VExport, VTarget, VOut, VErr: string;
+  VWork: string;
+  VConnIn: string;
+  VConnOut: string;
+  VExport: string;
+  VTarget: string;
+  VOut: string;
+  VErr: string;
 begin
   VFixture := TPmConfExcelFixture.Create(FIXTURE_ROWS);
   try
@@ -95,8 +103,10 @@ begin
     TDirectory.CreateDirectory(TPath.GetDirectoryName(VTarget));
     VConnOut := TPath.Combine(VWork, 'out.json');
     TFile.WriteAllText(VConnOut, '{"file":' + TJSONString.Create(VTarget).ToJSON + '}', TEncoding.ASCII);
-    Assert.AreEqual(0, RunCliText(['import', '--conn-file', VConnOut, '--from', VExport, '--new'], VOut, VErr),
+    { exit 1 = done with warnings: the fixture has an i64 beyond 2^53, written as text (W_PRECISION_TEXT) }
+    Assert.IsTrue(RunCliText(['import', '--conn-file', VConnOut, '--from', VExport, '--new'], VOut, VErr) in [0, EXIT_WARNINGS],
       'import: ' + VOut + VErr);
+    Assert.IsTrue((VOut + VErr).Contains('finished '), 'the import reports the finished workbook: ' + VOut + VErr);
     Assert.IsTrue(TFile.Exists(VTarget), 'the standalone import must leave the workbook ' + VTarget + ': ' + VOut + VErr);
     Assert.AreEqual(0, RunCliText(['list', '--conn-file', VConnOut], VOut, VErr), 'list of the new workbook: ' + VErr);
     Assert.IsTrue(VOut.Contains(TABLE_NAME), 'the new workbook lists the imported table: ' + VOut);
@@ -108,7 +118,9 @@ end;
 procedure TDLV240fieldimptail24Tails.ModuleInfoCarriesProtocolRev;
 var
   VInfo: TPmModuleInfo;
+  VUnprobed: TPmModuleInfo;
   VJson: TJSONObject;
+  VBare: TJSONObject;
 begin
   VInfo := Default(TPmModuleInfo);
   VInfo.Kind := 'fake';
@@ -120,19 +132,20 @@ begin
   finally
     VJson.Free;
   end;
-  VInfo := Default(TPmModuleInfo);
-  VInfo.Kind := 'fake';
-  VJson := PmModuleInfoToJson(VInfo);
+  VUnprobed := Default(TPmModuleInfo);
+  VUnprobed.Kind := 'fake';
+  VBare := PmModuleInfoToJson(VUnprobed);
   try
-    Assert.IsNull(VJson.GetValue('rev'), 'control: an unprobed module states no rev: ' + VJson.ToJSON);
+    Assert.IsNull(VBare.GetValue('rev'), 'control: an unprobed module states no rev: ' + VBare.ToJSON);
   finally
-    VJson.Free;
+    VBare.Free;
   end;
 end;
 
 procedure TDLV240fieldimptail24Tails.Int128NumericMapsToBcd;
 var
-  VAccessor, VVar: string;
+  VAccessor: string;
+  VVar: string;
 begin
   Assert.IsTrue(TryFbFieldAccessor(FB_INT128, FB_SUB_NUMERIC, VAccessor), 'INT128 NUMERIC has an entry');
   Assert.AreEqual('AsBCD', VAccessor);

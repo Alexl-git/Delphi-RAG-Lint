@@ -1333,6 +1333,8 @@ var
   VPending, VBatchRows: Integer;
   VRows: Int64;
   VEntry: TJSONObject;
+  VFinisher: IPipeModFinisher;
+  VFinished: TPipeModFinishInfo;
 
   procedure Flush;
   begin
@@ -1414,6 +1416,12 @@ begin
           VChain.Free;
           VReader.Free;
         end;
+      end;
+      { a target that needs a finish (an Excel workbook) is only complete after it: without it no file exists }
+      if PmHasCap(pDriver.Caps, PM_CAP_FINISH) and Supports(pDriver, IPipeModFinisher, VFinisher) then
+      begin
+        VFinished := VFinisher.Finish;
+        pOut(Format('finished %s: %d byte(s) sha256 %s', [VFinished.FileName, VFinished.Bytes, VFinished.Sha256]));
       end;
     finally
       pDriver.Close;

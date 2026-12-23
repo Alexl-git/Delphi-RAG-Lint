@@ -622,7 +622,7 @@ Described in:
 Lists and drives the plug-in data modules: the tables of a source, an export to a NEW folder of CSV files in journaled batches, its resume and discard.
 
 ```text
-drag-lint data modules|probe|list|export|resume|discard [--kind <k>] [--conn-file <file.json> | --conn-env <VAR>] [--password-stdin] [--table <T>[,...]]... [--describe <table>] [--output <new folder>] [--job-dir <folder>] [--batch-rows N] [--timeouts <name=ms,...>] [--apply] [--verbose] [--json]
+drag-lint data modules|probe|list|export|resume|discard [--kind <k>] [--conn-file <file.json> | --conn-env <VAR>] [--password-stdin] [--table <T>[,...]]... [--describe <table>] [--output <new folder>] [--to csv|excel] [--job-dir <folder>] [--batch-rows N] [--timeouts <name=ms,...>] [--apply] [--verbose] [--json]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -634,6 +634,7 @@ drag-lint data modules|probe|list|export|resume|discard [--kind <k>] [--conn-fil
 | `--table` | `<T>[,...]` |  |  |
 | `--describe` | `<table>` |  |  |
 | `--output` | `<new folder>` |  |  |
+| `--to` | `csv\|excel` |  |  |
 | `--job-dir` | `<folder>` |  |  |
 | `--batch-rows` | `N` |  |  |
 | `--timeouts` | `<name=ms,...>` |  |  |

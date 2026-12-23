@@ -145,7 +145,7 @@ var
 begin
   Result := False;
   pEntry := Default(TFbTypeEntry);
-  if (pType in [FB_TYPE_SHORT, FB_TYPE_LONG, FB_TYPE_INT64]) and (pSubType in [1, 2]) then
+  if (pType in [FB_TYPE_SHORT, FB_TYPE_LONG, FB_TYPE_INT64, FB_TYPE_INT128]) and (pSubType in [1, 2]) then
   begin
     pEntry := Entry(pType + pSubType * FB_SUBTYPE_ADD, 'AsBCD', 'TBCD');
     Exit(True);

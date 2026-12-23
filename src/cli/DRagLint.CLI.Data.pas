@@ -355,10 +355,12 @@ begin
       if pArgs.Json then
         Continue;
       if VList[i].Usable then
-        Writeln(Format('  %-10s %-12s %s  protocol %d..%d  %d-bit  caps %s  %s%s%s  [%s]', [VList[i].Kind, VList[i].Rule,
-          VList[i].Version, VList[i].ProtocolMin, VList[i].Protocol, VList[i].Bitness, string.Join(',', VList[i].Caps),
+      begin
+        Writeln(Format('  %-10s %-12s %s  protocol %d..%d rev %d  %d-bit  caps %s  %s%s%s  [%s]', [VList[i].Kind, VList[i].Rule,
+          VList[i].Version, VList[i].ProtocolMin, VList[i].Protocol, VList[i].ProtocolRev, VList[i].Bitness, string.Join(',', VList[i].Caps),
           VList[i].Path, (if VList[i].Warning <> '' then '  (warning: ' + VList[i].Warning + ')' else ''),
-          (if not VUsed then '  (not used: an earlier rule found this kind)' else ''), PmModuleStatus(VList[i].Kind)]))
+          (if not VUsed then '  (not used: an earlier rule found this kind)' else ''), PmModuleStatus(VList[i].Kind)]));
+      end
       else
         Writeln(Format('  %-10s %-12s UNUSABLE %s: %s  %s%s', [VList[i].Kind, VList[i].Rule, VList[i].Code,
           VList[i].Reason, VList[i].Path, (if not VUsed then '  (not used: an earlier rule found this kind)' else '')]));

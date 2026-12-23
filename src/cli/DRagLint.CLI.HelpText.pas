@@ -792,7 +792,7 @@ begin
   Writeln('  drag-lint repo restore --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>] [--apply] [--json]   (1.66: undoes one --apply run of gen-orm / update-orm / gen-dataservice / upgrade-orm-headers / adopt-regions. Every --apply that writes records <repository folder>\dl-orm-runs\<run id>\manifest.json plus the before-bytes of each file (files\<n>.before; --run-dir <folder> moves it, --no-manifest skips it) and prints "run <id>: manifest <path>"; a file still at the run''s after-bytes is restored (deleted when the run created it), one already back is unchanged, one changed since the run is REFUSED and kept; dry run lists; --apply exit 1 when a file is REFUSED; exit 2 no manifest)');
   Writeln('  drag-lint data modules        [--json]   (1.67, experimental: the plug-in data modules dl-data-<kind>.exe, protocol dl-data 1)');
   Writeln('                               Every module found -- data.modules.<kind> in the manifest, then <engine>\modules\, then');
-  Writeln('                               <engine>\modules\x86\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is');
+  Writeln('                               <engine>\modules\x86\ (never PATH) -- with version, protocol and rev, bitness, capabilities, or why it is');
   Writeln('                               unusable; the first one of a kind is the one used. An installed module of another version than the');
   Writeln('                               engine is refused; one named by the manifest is a warning.');
   Writeln('                               Each module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are');
@@ -807,6 +807,9 @@ begin
   Writeln('                               written. Rows travel in batches of N (default 1000), one commit and one BATCH journal line each,');
   Writeln('                               after the target''s acknowledgement; the host checks counts and the table checksum chain of both ends.');
   Writeln('                               Journal, job.json, job.lock and job.log live in <output>\.dl-data-job\.');
+  Writeln('                               --to excel (experimental): one NEW workbook <output>\<leaf>.xlsx, one sheet per table, through the');
+  Writeln('                               excel module (write-new + finish); the dry run prints the sheet names and refuses a blob / bytes');
+  Writeln('                               column, more than 16384 columns or 1048575 rows; text is never a formula; FINISHED in the journal.');
   Writeln('  drag-lint data resume         --job-dir <export folder> [--conn-file <file.json> | --conn-env <VAR>] [--password-stdin] [--json]');
   Writeln('                               Continues an interrupted export from its last committed batch (a table without a deterministic');
   Writeln('                               order, or a target that holds another count than the journal, restarts from row 0); a changed source');
@@ -2338,7 +2341,7 @@ begin
   begin
     Writeln('  drag-lint data modules        [--json]   (1.67, experimental: the plug-in data modules dl-data-<kind>.exe, protocol dl-data 1)');
     Writeln('                               Every module found -- data.modules.<kind> in the manifest, then <engine>\modules\, then');
-    Writeln('                               <engine>\modules\x86\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is');
+    Writeln('                               <engine>\modules\x86\ (never PATH) -- with version, protocol and rev, bitness, capabilities, or why it is');
     Writeln('                               unusable; the first one of a kind is the one used. An installed module of another version than the');
     Writeln('                               engine is refused; one named by the manifest is a warning.');
     Writeln('                               Each module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are');
