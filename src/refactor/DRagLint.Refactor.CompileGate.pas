@@ -1472,7 +1472,7 @@ begin
     try
       if pTx.RecoveryExisted then
       begin
-        TFile.WriteAllBytes(pTx.RecoveryPath, pTx.RecoveryBefore);  // dl:ok taint-path-traversal@b543 -- REVIEWED 2026-12-23 v250 CLITAILS25: the path is the operator's own --project: local input, no privilege crossed
+        TFile.WriteAllBytes(pTx.RecoveryPath, pTx.RecoveryBefore);
         TFile.SetLastWriteTimeUtc(pTx.RecoveryPath, pTx.RecoveryStamp);
       end
       else
