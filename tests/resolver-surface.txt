@@ -49,6 +49,9 @@ src/storage/DRagLint.Storage.SQLite.pas::ResolveRefReceivers
 # ResolveDispatch is the writer; the resolver unit is all derive logic.
 src/index/DRagLint.Index.DispatchResolver.pas::*
 src/index/DRagLint.Index.LibraryOracle.pas::*
+# 2.4 INTRES24: ORACLESPLIT24 moved the stores, caches and scope lookups of TLibraryOracle into its ancestor
+# TLibraryOracleLookup (pure move); the moved bodies still decide what the resolve pass binds, so the new unit is surface.
+src/index/DRagLint.Index.LibraryOracle.Lookup.pas::*
 # 2026-11-08 (wave 147 B4, E-RECV-UNDECIDABLE D01/D05): the helper READERS feed the
 # resolve pass -- CallResolver (helper rungs, LookupLibraryTypeHelper) and LibraryOracle
 # (HelpersDeclare, HelperCands) call them during a walk, so a change to them changes what

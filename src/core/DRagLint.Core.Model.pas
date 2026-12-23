@@ -372,7 +372,12 @@ const
     (the unit a source file declares), G3IFDEF (conditional branches the preprocessor parses), G4LIBDECL (library
     declarations), METHCMT (method comments) and METHBODY23 (method bodies) change what the indexer extracts; the
     resolver group (XRES23A-K, XRESHELP23, TSFACTS23, PURITYWIT23, SHA2X23) rides the same re-parse. }
-  DRAGLINT_EXTRACTOR_VERSION = '2.3.0';
+  { 2.3.0 -> 2.4.0 (2026-12-23, INTRES24: ONE bump for the 2.4 lanes, with DRAGLINT_RESOLVER_VERSION 2.4.0): PPUNSET24
+    (a .dproj group conditioned on an unset build property is not applied, so its defines stop selecting branches),
+    EVENTIDX24 (IndirectCalls.ClassNamed skips a forward-declaration stub: .dfm event bindings of a forward-declared
+    class), ISOWRITE24/ISOWRITEIDX24/ISOWRITE25 (Index.Manifest isolation guard, hash-only) and ORACLESPLIT24 (the
+    LibraryOracle.Lookup unit, pure move) ride the same re-parse. }
+  DRAGLINT_EXTRACTOR_VERSION = '2.4.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -688,7 +693,12 @@ const
     XRES23A-K (library hard-cast chains, overload picks across used units, helper scope, named pointers, type
     shadowing, for-in literal typing), XRESHELP23 + XRESCHK23 (LibraryOracle helper rows), TSFACTS23 + PURITYWIT23
     (purity stage facts and witnesses), SHA2X23 (SQLite / file-time hashing on the resolve path). }
-  DRAGLINT_RESOLVER_VERSION = '2.3.0';
+  { 2.3.0 -> 2.4.0 (2026-12-23, INTRES24, ONE bump for the 2.4 resolver group, riding the 2.4.0 extractor bump):
+    EVENTIDX24 (ResolveDeclaredMember binds a forward-declared class's property specifiers to its body), X6NUM24 (an
+    own-unit overload set joins only the used-unit routines uses order keeps), LSPCHAINS24 (lsp-edges owner screen),
+    PURITYG24 + PURITYG24B + PURITYG24C (unit threadvar memo writes and read-only file / SQL touches are not global writes),
+    ORACLESPLIT24 (TLibraryOracleLookup, pure move). }
+  DRAGLINT_RESOLVER_VERSION = '2.4.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>

@@ -863,7 +863,9 @@
 # 2026-12-22 INT23E: hash-only re-pin 80d12234... -> 951e1a7c... in the SAME unreleased 2.3.0 resolver: RTLFACTS23 (PurityStage deep-library verdicts) merged after INT23D's bump; no 2.3 index has shipped, so no second bump.
 # superseded: 2.3.0|951e1a7c4df743cbac75446ec2331f6470407f67687c0358ec091e9c57949ea7
 # 2026-12-22 INT23F: hash-only re-pin 951e1a7c... -> fb2425d1... in the SAME unreleased 2.3.0 resolver: CallResolver BareCallInNearScopes keeps a stored with-bound external target on a resolve-only pass without a library (T4fs18 r2) + the PLAN-232 lane merges; no 2.3 index has shipped, so no second bump.
-2.3.0|fb2425d178fd7dd03114d1cdb6ab9acbf5208e8e36ecfe21260b2bf030c526cb
+# 2026-12-23 2.3.0 -> 2.4.0 (INTRES24, ONE bump for the 2.4 resolver group, riding the 2.4.0 extractor bump): EVENTIDX24 (CallResolver.ResolveDeclaredMember: forward-declared class binds to its body), X6NUM24 (own-unit overload set vs uses order), LSPCHAINS24 (lsp-edges owner screen SiteRef / TargetOf / TypeBaseName / Ancestry / OwnerFits), PURITYG24 + PURITYG24B + PURITYG24C (PurityStage: unit threadvar memo writes, read-only file / SQL touches), ORACLESPLIT24 (Index.LibraryOracle.Lookup joins the surface, pure move).
+# superseded: 2.3.0|fb2425d178fd7dd03114d1cdb6ab9acbf5208e8e36ecfe21260b2bf030c526cb
+2.4.0|dbe3c5ef5099017e9de634d4900958a5120b48b2e0e04e9ac45b21d03e35e960
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.
