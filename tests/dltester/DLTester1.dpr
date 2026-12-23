@@ -591,6 +591,8 @@ uses
   DLT.V231rtlfacts23.LibFacts in 'areas\v231rtlfacts23\DLT.V231rtlfacts23.LibFacts.pas',
   DLT.Area.V240dlautofix24 in 'areas\v240dlautofix24\DLT.Area.V240dlautofix24.pas',
   DLT.V240dlautofix24.Tiers in 'areas\v240dlautofix24\DLT.V240dlautofix24.Tiers.pas',
+  DLT.Area.V240previewjson24 in 'areas\v240previewjson24\DLT.Area.V240previewjson24.pas',
+  DLT.V240previewjson24.Preview in 'areas\v240previewjson24\DLT.V240previewjson24.Preview.pas',
   DLT.Area.V230specgen23 in 'areas\v230specgen23\DLT.Area.V230specgen23.pas',
   DLT.Area.V220extrnread in 'areas\v220extrnread\DLT.Area.V220extrnread.pas',
   DLT.Area.V230memoex23 in 'areas\v230memoex23\DLT.Area.V230memoex23.pas',

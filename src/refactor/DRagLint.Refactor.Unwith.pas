@@ -1819,7 +1819,7 @@ end;
     var AfterDb:= CopyDbFor(pOpts.Db, Dir);
     var TimedOut: Boolean;
     var Code:= RunBounded('after-proof re-index',
-      Format('"%s" index --project "%s" --db "%s"%s', [ParamStr(0), pOpts.Project, AfterDb, LibraryArg(pOpts.LibraryDb)]),
+      Format('"%s" index --project "%s" --db "%s"%s', [EngineExePath, pOpts.Project, AfterDb, LibraryArg(pOpts.LibraryDb)]),
       TPath.Combine(Dir, 'after-proof-index.log'), INFINITE, TimedOut);
     if Code <> 0 then ProofFailure:= Format('the re-index exited %d (log %s)', [Code, TPath.Combine(Dir, 'after-proof-index.log')])
     else
@@ -1910,7 +1910,7 @@ begin
       if RepointFileRow(AfterDb, pPlan.FilePath, Proved.FilePath) then
       begin
         var TimedOut: Boolean;
-        var Code:= RunBounded('after-proof re-index', Format('"%s" index "%s" --db "%s"%s', [ParamStr(0), Proved.FilePath, AfterDb, LibraryArg(pLibDb)]),
+        var Code:= RunBounded('after-proof re-index', Format('"%s" index "%s" --db "%s"%s', [EngineExePath, Proved.FilePath, AfterDb, LibraryArg(pLibDb)]),
           Log, CFixProofTimeoutMs, TimedOut);
         if Code <> 0 then pDetail:= Format('%s: the re-index exited %d (log %s)', [CUwProofUnavailable, Code, Log])
         else

@@ -1030,8 +1030,8 @@ const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
   /// <summary>2.1 F01: the verbs that accept --preview-json and print refactor-preview/1 (DRagLint.Refactor.Preview).</summary>
-  PREVIEW_JSON_VERBS: array[0..12] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
-    'extract-interface', 'lazy-init', 'narrow-param', 'move-member', 'change-signature', 'create-overload', 'lint', 'extract-superclass');
+  PREVIEW_JSON_VERBS: array[0..13] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
+    'extract-interface', 'lazy-init', 'narrow-param', 'move-member', 'change-signature', 'create-overload', 'lint', 'extract-superclass', 'lint-all');
   /// <summary>The verbs that keep the no-config warning of TManifestIO.Load ("no drag-lint.json found ... no library
   /// index, so rules that need library types report nothing").</summary>
   /// <remarks>GH #31 (1.66): the warning is about LINT RULES. A verb that runs none (query, wiring, context, ...)
@@ -14976,6 +14976,26 @@ begin
   end;
 end;
 
+{ 2.4 PREVIEWJSON24: the tier rows a --preview-json carries as notes: every targeted finding whose fix is possible or a suggestion. }
+procedure PreviewAddTierNotes(var pPreview: TRefactorPreview; const pTargeted: TArray<TLintFinding>; const pBook: IFixTierBook);
+var
+  Row : TFixTierRow;
+  Note: TPreviewNote;
+begin
+  for var F: TLintFinding in pTargeted do
+  begin
+    pBook.TryGet(FixOwnerKey(F), Row);
+    if (Row.Tier <> FIX_TIER_POSSIBLE) and (Row.Tier <> FIX_TIER_SUGGESTION) then Continue;
+    Note:= Default(TPreviewNote);
+    Note.FilePath:= F.FilePath;
+    Note.Line:= F.StartLine;
+    Note.Rule:= F.RuleId;
+    Note.FixTier:= Row.Tier;
+    if Row.Tier = FIX_TIER_POSSIBLE then Note.Reason:= Row.Reason else Note.Suggestion:= SuggestionTextOf(F.RuleId);
+    pPreview.Notes:= pPreview.Notes + [Note];
+  end;
+end;
+
 // 1.52 BK-VERIFY: the rename test seam (DRAGLINT_RENAME_TEST_UNGATED=1, every edit under C:\TEMP / %TEMP% / the
 // system temp folder) also lifts the B23 no-project refusal: the seam exists for the guards older than the gate,
 // whose fixtures have no .dproj and do not compile. Off the seam B23 is unchanged.
@@ -15886,11 +15906,27 @@ begin
     end
     else if AArgs.VerifyEdits and not AArgs.Apply then
       Writeln(ErrOutput, 'drag-lint: note: --verify-edits checks an edit before it is written; without --apply nothing is written or checked.');
-    { 2.1 F01B: --preview-json -- refactor-preview/1 of the edits the --apply above would write (extract-constant only), or why none }
+    { 2.1 F01B: --preview-json -- refactor-preview/1 of the edits the --apply above would write (lint: extract-constant only), or why none.
+      2.4 PREVIEWJSON24: lint-all --fix --preview-json prints the whole plan (the certain edits) with the possible / suggestion fixes as
+      notes; no edit at all is a valid, empty preview there. }
     if AArgs.PreviewJson then
     begin
+      if SameText(AArgs.Command, 'lint-all') then
+      begin
+        var PlanPreview: TRefactorPreview:= TRefactorPreview.Make('lint-all', 'fix', PreviewApplyCmdOfProcess);
+        PreviewAddEdits(PlanPreview, Edits);
+        if Length(DeclinedOwners) > 0 then PlanPreview.Refuse(PREVIEW_REFUSE_STALE_FILE, DECLINE_STALE_REASON)
+        else PreviewAddTierNotes(PlanPreview, Targeted, TierBook);
+        Exit(EmitPreview(PlanPreview));
+      end;
       var PreviewTarget: string:= PREVIEW_LINT_FIX_RULE + ' ' + AArgs.InFile + ':' + IntToStr(AArgs.FixLine);
-      if Length(Edits) > 0 then Exit(EmitEditsPreview('lint', PreviewTarget, Edits));
+      if Length(Edits) > 0 then
+      begin
+        var LintPreview: TRefactorPreview:= TRefactorPreview.Make('lint', PreviewTarget, PreviewApplyCmdOfProcess);
+        PreviewAddEdits(LintPreview, Edits);
+        PreviewAddTierNotes(LintPreview, Targeted, TierBook);
+        Exit(EmitPreview(LintPreview));
+      end;
       if Length(DeclinedOwners) > 0 then Exit(EmitRefusedPreview('lint', PreviewTarget, PREVIEW_REFUSE_STALE_FILE, DECLINE_STALE_REASON));
       Exit(EmitRefusedPreview('lint', PreviewTarget, PREVIEW_LINT_FIX_RULE + '-refused',
         if LastFixRefusal <> '' then LastFixRefusal else 'no literal to extract at that position'));
@@ -24411,6 +24447,11 @@ begin
     if LintRuleArgAnswered(AArgs, False, RuleExit) then Exit(RuleExit);
   end;
   if not ApplyRunTargetCompiler(AArgs, LoadLintConfig(AArgs).TargetCompiler) then Exit(2);
+  if AArgs.PreviewJson and ((not AArgs.Fix) or AArgs.Apply) then
+  begin
+    Writeln(ErrOutput, 'ERROR: lint-all --preview-json needs --fix and no --apply (it prints the plan --apply would write as refactor-preview/1)');
+    Exit(2);
+  end;
   if LintAllRefusesFile(AArgs) or not ExplicitDbsExist(AArgs, 'lint-all') then Exit(2);
   for var SharedDb: string in AArgs.SharedDbs do
     if not TFile.Exists(SharedDb) then

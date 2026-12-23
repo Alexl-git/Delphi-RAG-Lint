@@ -13,6 +13,7 @@ Since 2.4 every fix `drag-lint lint --fix` / `lint-all --fix` plans carries a **
 ```
 drag-lint lint-all --db <db> --fix --json          (rows: fix_tier, possible_reason, superseded_by, suggestion)
 drag-lint lint-all --db <db> --fix --diff          (unified diff of the certain edits + possible: + suggestion:, writes nothing)
+drag-lint lint-all --db <db> --fix --preview-json  (the same plan as one refactor-preview/1 document: certain edits as hunks, possible / suggestion rows in notes, writes nothing)
 drag-lint lint-all --db <db> --fix --apply         (writes the certain edits)
 drag-lint rules --json                             (fix_tier per rule: auto, auto-guarded, resolver-certain, suggestion, none)
 ```

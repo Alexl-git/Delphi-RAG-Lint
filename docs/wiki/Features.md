@@ -224,7 +224,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Fix all in unit](Fix-all-in-unit) | Structure form: Fix all in unit; `lint` |  |
 | [Fix all reliability (1.31.3)](Fix-all-reliability) | Structure form: Fix all in unit; `lint` |  |
 | [Fix it](Fix-it) | Structure form: Fix it; `lint`; `uses-fix` |  |
-| [Fix tiers: certain, possible, suggestion](autofix-tiers) | `lint-all`; `lint`; `rules` |  |
+| [Fix tiers: certain, possible, suggestion](autofix-tiers) | `lint-all`; `lint-all`; `lint`; `rules` |  |
 | [Form and unit consistency rules](form-unit-consistency-rules) | `lint`; `lint-all` |  |
 | [Form-file data-binding rules](v151-dfm-binding-rules) | `lint` |  |
 | [Format Whole Project with YADF](Format-Whole-Project-with-YADF) | drag-lint > Format Whole Project with YADF...; `format`; `index` |  |
