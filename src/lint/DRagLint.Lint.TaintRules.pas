@@ -39,6 +39,9 @@ unit DRagLint.Lint.TaintRules;
 ///                path and regex; another root or key stays a source),
 ///                "remote": bool (optional, default false; the value comes from another machine and
 ///                can hold line breaks. taint-mail-header and taint-weak-crypto read ONLY these rows),
+///                "local": bool (optional, 2.4; the invoking user chose the value with their own rights:
+///                command line, environment, own registry / INI, a dialog or dropped file name. The
+///                "desktop" profile drops these rows; never together with "remote"),
 ///                "note": str (optional) }                                 -> TTaintSourceEntry
 ///   SINK       { "id": str (unique), "rule": one of the TAINT_RULE_* ids, "name": str (leaf
 ///                name of the call or written member), "kind": "call"|"write",
@@ -73,8 +76,12 @@ unit DRagLint.Lint.TaintRules;
 /// built-in entry by "id"; propagators/sanitizers, which have no id, by "name"), and the
 /// scalars of TTaintConfig under their JSON names (max_depth, lib_depth, max_rounds,
 /// follow_ambiguous, weak_receiver_regex, weak_severity_drop, max_paths_per_sink,
-/// second_order). Unknown keys are ignored (the rest of TLintConfig does the same); a
-/// sink naming an unknown rule or a malformed catalogue raises ELintConfigError.
+/// second_order, profile). "profile" (2.4): "strict" (default, every source) or "desktop"
+/// (the "local" source rows are trusted: a desktop tool acting on its own user's input crosses
+/// no trust boundary; typed text, network and database sources stay); the LAST override that
+/// names it wins, which is how `--taint-profile` beats the config. Unknown keys are ignored
+/// (the rest of TLintConfig does the same); a sink naming an unknown rule, an unknown profile,
+/// a source both "local" and "remote" or a malformed catalogue raises ELintConfigError.
 ///
 /// NAME MATCHING (sources, propagators, sanitizers): a name is 'Leaf' (a free routine:
 /// matches an unresolved call of that name, or a resolved LIBRARY routine of that leaf
@@ -188,6 +195,11 @@ const
   /// <summary>Every taint finding's message starts with this text (distinguishes it from the
   /// local shape rules in text and SARIF).</summary>
   TAINT_MSG_PREFIX = 'Tainted data reaches';
+  /// <summary>2.4 FPFIX24-5B: the default source profile -- every catalogued source is attacker data.</summary>
+  TAINT_PROFILE_STRICT = 'strict';
+  /// <summary>2.4 FPFIX24-5B: the opt-in desktop source profile -- the "local" source rows (command line,
+  /// environment, own registry / INI, dialog and dropped file names) are trusted.</summary>
+  TAINT_PROFILE_DESKTOP = 'desktop';
 
 type
   /// <summary>One SOURCE catalogue row (rules\taint-sources.json "sources"[]).</summary>
@@ -233,6 +245,10 @@ type
     /// <summary>JSON remote: the value comes from another machine and can hold line breaks;
     /// TAINT_RULE_MAIL reads only these sources.</summary>
     Remote     : Boolean;
+    /// <summary>2.4 FPFIX24-5B, JSON local: the invoking user chose the value with their own rights (command
+    /// line, environment, own registry / INI, a dialog or dropped file name); TAINT_PROFILE_DESKTOP drops the
+    /// row. Never True together with Remote.</summary>
+    Local      : Boolean;
   end;
 
   /// <summary>One SINK catalogue row (rules\taint-sinks.json "sinks"[]).</summary>
@@ -347,6 +363,9 @@ type
     /// matters for config rows that say "enabled": false; turn the database-column sources off with
     /// "disable": ["db-field-asstring", ...].</summary>
     SecondOrder     : Boolean;
+    /// <summary>2.4 FPFIX24-5B, JSON profile: TAINT_PROFILE_STRICT (default) or TAINT_PROFILE_DESKTOP (LoadConfig
+    /// drops every source row with Local = True). The last override naming it wins.</summary>
+    Profile         : string;
     /// <summary>The defaults above with EMPTY catalogues (LoadConfig fills them from rules\taint-*.json).</summary>
     /// <returns>A config with every scalar at its documented default.</returns>
     /// <remarks>
@@ -492,9 +511,10 @@ type
       /// <param name="AOverrides">JSON texts of `taint` objects (TLintConfig.TaintJson), applied in
       /// order; may be empty.</param>
       /// <returns>Defaults plus every merged entry; sources with "enabled": false are kept only
-      /// when second_order is True.</returns>
-      /// <exception cref="ELintConfigError">A catalogue or override is not a JSON object, or a
-      /// sink names a rule that is not one of the TAINT_RULE_* ids.</exception>
+      /// when second_order is True; under profile "desktop" the "local" sources are dropped.</returns>
+      /// <exception cref="ELintConfigError">A catalogue or override is not a JSON object, a
+      /// sink names a rule that is not one of the TAINT_RULE_* ids, a "profile" is neither
+      /// "strict" nor "desktop", or a source is both "local" and "remote".</exception>
       /// <remarks>
       /// A MISSING catalogue file is not an error (a dev tree without rules\) but prints
       /// ONE stderr note per process naming it, so an empty catalogue never reads as a clean
@@ -1221,6 +1241,11 @@ begin
       Src.HostKeys   := JStrs(O, 'host_keys');
       Src.HostCategories:= JStrs(O, 'host_categories');
       Src.Remote     := JBool(O, 'remote', False);
+      Src.Local      := JBool(O, 'local', False);
+      if Src.Local and Src.Remote then
+      begin
+        raise ELintConfigError.CreateFmt('taint: source "%s" in %s is both "local" and "remote"', [Src.Id, AWhat]);
+      end;
       for Cat in Src.Categories + Src.HostCategories do
         if not MatchText(Cat, [TAINT_CAT_SQL, TAINT_CAT_CMD, TAINT_CAT_PATH, TAINT_CAT_DESER, TAINT_CAT_HTML, TAINT_CAT_LOG,
                                TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX, TAINT_CAT_SSRF, TAINT_CAT_CRED, TAINT_CAT_MAIL,
@@ -1313,6 +1338,12 @@ begin
   ACfg.WeakSeverityDrop := JBool(AObj, 'weak_severity_drop',  ACfg.WeakSeverityDrop);
   ACfg.MaxPathsPerSink  := JInt (AObj, 'max_paths_per_sink',  ACfg.MaxPathsPerSink);
   ACfg.SecondOrder      := JBool(AObj, 'second_order',        ACfg.SecondOrder);
+  ACfg.Profile          := JStr (AObj, 'profile',             ACfg.Profile);
+  if not MatchText(ACfg.Profile, [TAINT_PROFILE_STRICT, TAINT_PROFILE_DESKTOP]) then
+  begin
+    raise ELintConfigError.CreateFmt('taint: profile "%s" is unknown; use "%s" or "%s"',
+      [ACfg.Profile, TAINT_PROFILE_STRICT, TAINT_PROFILE_DESKTOP]);
+  end;
 end;
 
 { ---- TTaintConfig / TTaintStats ---------------------------------------------- }
@@ -1328,6 +1359,7 @@ begin
   Result.WeakSeverityDrop := True;
   Result.MaxPathsPerSink  := DEFAULT_PATHS;
   Result.SecondOrder      := False;
+  Result.Profile          := TAINT_PROFILE_STRICT;
 end;
 
 function TTaintStats.ToLine: string;
@@ -1391,7 +1423,13 @@ begin
   end;
   Srcs:= nil;
   for Src in Result.Sources do
-    if (Src.Enabled or Result.SecondOrder) and not InStrs(Src.Id, Disable) then Srcs:= Srcs + [Src];
+  begin
+    if (Src.Enabled or Result.SecondOrder) and not InStrs(Src.Id, Disable)
+       and not (Src.Local and SameText(Result.Profile, TAINT_PROFILE_DESKTOP)) then
+    begin
+      Srcs:= Srcs + [Src];
+    end;
+  end;
   Snks:= nil;
   for Snk in Result.Sinks do
     if not InStrs(Snk.Id, Disable) then

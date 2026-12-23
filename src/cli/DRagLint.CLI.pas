@@ -1427,6 +1427,7 @@ begin
     end
     else if (A = '--enable') and (i < ParamCount) then begin Inc(i); Result.Enable:= ParamStr(i); end
     else if (A = '--profile') and (i < ParamCount) then begin Inc(i); Result.Profile:= ParamStr(i); end
+    else if (A = '--taint-profile') and (i < ParamCount) then begin Inc(i); Result.TaintProfile:= ParamStr(i); end  // dl:ok string-equality-comparison@fc0e, multiple-statements-per-line@fc0e -- REVIEWED 2026-12-23 FPFIX24-5B: one flag of the ParseArgs chain, written as every sibling flag is; flag names are case-sensitive on purpose
     else if (A = '--target-compiler') and (i < ParamCount) then
     begin
       Inc(i);
@@ -13553,6 +13554,12 @@ begin
       else TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), HOUSE_PROFILES_FILE), Profile);
   if AArgs.Disable <> '' then Result.AddDisabled(AArgs.Disable.Split([',', ' ', ';']));
   if AArgs.Enable  <> '' then Result.AddEnabled (AArgs.Enable .Split([',', ' ', ';']));
+  { 2.4 FPFIX24-5B: --taint-profile is the LAST taint override, so it beats the config's taint.profile both ways;
+    an unknown name raises ELintConfigError in TTaintRules.LoadConfig }
+  if AArgs.TaintProfile <> '' then
+  begin
+    Result.TaintJson:= Result.TaintJson + ['{"profile":"' + AArgs.TaintProfile.Replace('\', '\\').Replace('"', '\"') + '"}'];
+  end;
   if ProjSettings <> nil then Result.ApplyProjectSettings(ProjSettings.AsBool('taint.envSource'));
   finally
     ProjSettings.Free;

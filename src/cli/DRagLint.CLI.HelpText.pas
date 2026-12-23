@@ -244,6 +244,7 @@ begin
   Writeln('                               rules for this file, incl. the ON opt-in discarded-effect-free-result; the OFF opt-in ones run only under --rule)');
   Writeln('                               <path> may be a FOLDER: every scanned .pas/.inc/.dpr gets the same checks as lint <file> (their union)');
   Writeln('                               [--output <file>]: with --json or --format sarif the document is written to the file instead of stdout (a note on stderr).');
+  Writeln('                               [--taint-profile strict|desktop]: taint source profile (2.4; desktop trusts the command line, environment, own registry / INI and dialog file names; see lint-all)');
   Writeln('                               [--project-rules]  (also run doc-drift/missing-doc for this file -- OFF by default:');
   Writeln('                               they rebuild facts PER DECL, ~16ms each, and can exceed the IDE''s 8s budget)');
   Writeln('                               [--stand-in-for <realpath>]  (analyse <path>''s TEXT as though it were <realpath>:');
@@ -262,7 +263,7 @@ begin
   Writeln('  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker''s reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)');
   Writeln('  drag-lint shared-unit        --in <file.pas> [--add-project <name> ...] [--apply] [--json]   (read/extend the dl:shared marker; dry-run without --apply)');
   Writeln('  drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--output <f>]');
-  Writeln('  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]');
+  Writeln('  drag-lint lint-all           [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]');
   Writeln('                               call edges (2.2): stderr ends with "edges: dl N, lsp M, facts coverage X %" (--json, once lsp edges or facts are in play: a "lint-edges" note row); a finding only an lsp call edge makes ends in [lsp] (JSON "via": "lsp"); --dl-only reads the DL edges alone; --baseline refuses a baseline of the other edge mode (exit 2)');
   Writeln('                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\drag-lint\reports\<db base name>\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).');
   Writeln('                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)');
@@ -276,7 +277,10 @@ begin
   Writeln('                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93) and taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index''s data_flows');
   Writeln('                               facts from a catalogued source to a sink; catalogues rules\taint-sources|sinks|propagators.json, extended by the');
   Writeln('                               "taint" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds');
-  Writeln('                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.');
+  Writeln('                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.');
+  Writeln('                               --taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config''s taint.profile; strict (default) = every');
+  Writeln('                               catalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted');
+  Writeln('                               (a desktop tool acting on its own user''s input); typed text, network and database sources stay. Unknown name: exit 2.');
   Writeln('                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.');
   Writeln('                               DRY RUN WITHOUT --apply. This is what the Structure form''s right-click');
   Writeln('                               "Fix all in project" runs. It can rewrite many files at once -- dry-run first.');
@@ -1375,6 +1379,7 @@ begin
     Writeln('                               rules for this file, incl. the ON opt-in discarded-effect-free-result; the OFF opt-in ones run only under --rule)');
     Writeln('                               <path> may be a FOLDER: every scanned .pas/.inc/.dpr gets the same checks as lint <file> (their union)');
     Writeln('                               [--output <file>]: with --json or --format sarif the document is written to the file instead of stdout (a note on stderr).');
+    Writeln('                               [--taint-profile strict|desktop]: taint source profile (2.4; desktop trusts the command line, environment, own registry / INI and dialog file names; see lint-all)');
     Writeln('                               [--project-rules]  (also run doc-drift/missing-doc for this file -- OFF by default:');
     Writeln('                               they rebuild facts PER DECL, ~16ms each, and can exceed the IDE''s 8s budget)');
     Writeln('                               [--stand-in-for <realpath>]  (analyse <path>''s TEXT as though it were <realpath>:');
@@ -1409,7 +1414,7 @@ begin
   end;
   if pVerb = 'lint-all' then
   begin
-    Writeln('  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]');
+    Writeln('  drag-lint lint-all           [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]');
     Writeln('                               call edges (2.2): stderr ends with "edges: dl N, lsp M, facts coverage X %" (--json, once lsp edges or facts are in play: a "lint-edges" note row); a finding only an lsp call edge makes ends in [lsp] (JSON "via": "lsp"); --dl-only reads the DL edges alone; --baseline refuses a baseline of the other edge mode (exit 2)');
     Writeln('                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\drag-lint\reports\<db base name>\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).');
     Writeln('                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)');
@@ -1423,7 +1428,10 @@ begin
     Writeln('                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93) and taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index''s data_flows');
     Writeln('                               facts from a catalogued source to a sink; catalogues rules\taint-sources|sinks|propagators.json, extended by the');
     Writeln('                               "taint" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds');
-    Writeln('                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.');
+    Writeln('                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.');
+    Writeln('                               --taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config''s taint.profile; strict (default) = every');
+    Writeln('                               catalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted');
+    Writeln('                               (a desktop tool acting on its own user''s input); typed text, network and database sources stay. Unknown name: exit 2.');
     Writeln('                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.');
     Writeln('                               DRY RUN WITHOUT --apply. This is what the Structure form''s right-click');
     Writeln('                               "Fix all in project" runs. It can rewrite many files at once -- dry-run first.');
