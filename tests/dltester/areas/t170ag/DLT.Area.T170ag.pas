@@ -18,6 +18,7 @@ uses
   DLT.T170ag.CyclefixClassref,
   DLT.T170ag.CyclefixCtorinvDcc,
   DLT.T170ag.CyclefixCompileGate,
+  DLT.T170ag.CyclefixCycStringLiteral,
   DLT.T170ag.CyclefixCtorw4Default,
   DLT.T170ag.CyclefixCtorwideDcc,
   DLT.T170ag.CyclefixCtorinvDefault;

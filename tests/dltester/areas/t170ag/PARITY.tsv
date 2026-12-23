@@ -87,3 +87,14 @@ autotest__run_cyclefix_compile_gate	f: probe tree outside TEMP: no notice, no re
 autotest__run_cyclefix_compile_gate	d4a: no repair for [DemoUIConnect.pas(61): error E2066: Missing o...]	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
 autotest__run_cyclefix_compile_gate	d4b: no repair for [DemoUIConnect.pas(60): error E2003: Undeclare...]	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
 autotest__run_cyclefix_compile_gate	d4c: no repair for [DemoUIConnect.pas(57): error E2029: ')' expec...]	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>0 the fixture edit applied	TDLT170agCyclefixCycStringLiteralTest.TT170agCyclefixCycStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>0b the untouched copy builds	TDLT170agCyclefixCycStringLiteralTest.TT170agCyclefixCycStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>1 the plan rewrites the code occurrence	TDLT170agCyclefixCycStringLiteralTest.TT170agCyclefixCycStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>1b the follower applies the cycle (exit 0)	TDLT170agCyclefixCycStringLiteralTest.TT170agCyclefixCycStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>2 byte-identical in the followed file: <*>	TDLT170agCyclefixCycStringLiteralTest.TT170agCyclefixCycStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>2b the followed file holds the rewritten code	TDLT170agCyclefixCycStringLiteralTest.TT170agCyclefixCycStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>3 the followed copy builds	TDLT170agCyclefixCycStringLiteralTest.TT170agCyclefixCycStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	<*>4 its stdout is byte-identical to the untouched build's	TDLT170agCyclefixCycStringLiteralTest.TT170agCyclefixCycStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	pc0 the literal was changed	TDLT170agCyclefixCycStringLiteralTest.TT170agCyclefixCycStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	pc1 it still compiles	TDLT170agCyclefixCycStringLiteralTest.TT170agCyclefixCycStringLiteralCheck	exe	check-for-check
+autotest__run_cyclefix_cyc_string_literal	pc2 its stdout DIFFERS (the compare has teeth)	TDLT170agCyclefixCycStringLiteralTest.TT170agCyclefixCycStringLiteralCheck	exe	check-for-check

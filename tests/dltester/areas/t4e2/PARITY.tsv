@@ -56,3 +56,13 @@ autotest__run_v166_R5_variant_punning	N1 uVrpNeg.pas silent	TDLPs2406V166R5Test.
 autotest__run_v166_R5_variant_punning	D1 plain lint reports nothing	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
 autotest__run_v166_R5_variant_punning	D2 rules --json: OFF, bug-patterns	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
 autotest__run_v166_R5_variant_punning	A1 lint-all = per-file total	TDLPs2406V166R5Test.Ps2406V166R5Check	exe	check-for-check
+autotest__run_v165_RG_B	the test runner builds (gated dcc)	TDLT4e2V165RgBTest.T4e2V165RgBCheck	exe	check-for-check
+autotest__run_v165_RG_B	dl-data-firebird.exe builds (-ViaModules)	TDLT4e2V165RgBViaModulesTest.T4e2V165RgBViaModulesCheck	exe	check-for-check
+autotest__run_v165_RG_B	the module exe exists (-ViaModules)	TDLT4e2V165RgBViaModulesTest.T4e2V165RgBViaModulesCheck	exe	check-for-check
+autotest__run_v165_RG_B	the test exe exists	TDLT4e2V165RgBTest.T4e2V165RgBCheck	exe	check-for-check
+autotest__run_v165_RG_B	the live section is not skipped although Firebird 4 is here	TDLT4e2V165RgBTest.T4e2V165RgBCheck	exe	check-for-check
+autotest__run_v165_RG_B	a SUMMARY line (the runner crashed)	TDLT4e2V165RgBTest.T4e2V165RgBCheck	exe	check-for-check
+autotest__run_v165_RG_B	exit 0 and fail=0	TDLT4e2V165RgBTest.T4e2V165RgBCheck	exe	check-for-check
+autotest__run_v165_RG_B	positive controls and refusal lines present	TDLT4e2V165RgBTest.T4e2V165RgBCheck	exe	check-for-check
+autotest__run_v165_RG_B	positive controls, refusal lines and LVM1 / LVM2 present (-ViaModules)	TDLT4e2V165RgBViaModulesTest.T4e2V165RgBViaModulesCheck	exe	check-for-check
+autotest__run_v165_RG_B	at least 60 PASS lines	TDLT4e2V165RgBTest.T4e2V165RgBCheck	exe	check-for-check
