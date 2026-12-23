@@ -83,3 +83,18 @@ W1 confirms the 4 RED on Win64 before the fix (the four TButton units exist on b
 
 W1 adds, per the option ruled: sibling-rule cases (e.g. `TButton(B)` with `B: TButton` for redundant-cast under A),
 a uses-order case (`uses FMX.StdCtrls, Vcl.StdCtrls` binds VCL), and the ORM3 count table.
+
+## W1 outcome (2026-12-23, RAD Studio 13.2)
+
+Owner ruling A (PLAN-240-FP.md section 7): per-site scope resolution for every rule sharing FactsOfName, timed.
+Implemented as designed in RefTypeRules (FactsOfName -> VisibleFacts / VisibleUnit / LoadFileScope), plus: a uses
+entry that matches two units only by its unit-scope tail (StdCtrls -> Vcl. and FMX.) declines (the index holds no
+unit scope names); a project homonym also tries the file's own unit first; forward + full declaration in one unit keep
+the row with the longer closure.
+
+| check | result |
+|---|---|
+| area v240castfn24 (12 tests, C7 = is-always-true sibling case added) | base RED 5 (C1, C2 x 2 scopes, C7) -> GREEN 12/12 |
+| ref-type rule areas (24 categories, 5914 tests) | 5884 pass, 2 fail unrelated (YADF ReviewMarker mirror, VSCode private engine version), 28 skip |
+| ORM3 copies, 10 RefTypeRules rules, Win64 library | COMMON 417 = 417, SERVER 13513 = 13513, CLIENT per rule identical (0 lost, 0 gained) |
+| lint-all time old / new | COMMON 12.8 / 12.8 s (3 pairs), SERVER 374.7 / 351.9 s: no slowdown |
