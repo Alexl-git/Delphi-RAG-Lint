@@ -1,0 +1,68 @@
+baseline program runs	static+runtime	1	
+(a) neither --plan nor --apply -> exit 2	static+runtime	1	
+(a) --apply without --project -> exit 2	static+runtime	1	
+(a) --line without --in -> exit 2	static+runtime	1	
+(b) schema unwith/1	static+runtime	1	
+(b) no candidate in UwRefused	static+runtime	1	
+(b) line 34 refuses target-property-getter	static+runtime	1	
+(b) line 41 refuses target-indexer	static+runtime	1	
+(b) line 48 refuses target-call	static+runtime	1	
+(b) line 59 refuses target-call	static+runtime	1	
+(b) line 69 refuses target-constructor	static+runtime	1	
+(b) line 76 refuses multiple-targets	static+runtime	1	
+(b) line 83 refuses target-cast	static+runtime	1	
+(b) line 90 refuses cast-after-side-effect	static+runtime	1	
+(b) line 100 refuses null-type	static+runtime	1	
+(b) line 111 refuses null-type	static+runtime	1	
+(b) line 129 refuses unresolved-ancestor	static+runtime	1	
+(b) line 142 refuses target-used-bare	static+runtime	1	
+(b) line 160 refuses target-used-bare	static+runtime	1	
+(b) line 170 refuses target-field-reassigned	static+runtime	1	
+(b) line 185 refuses target-field-reassigned	static+runtime	1	
+(b) line 192 refuses conditional-in-body	static+runtime	1	
+(b) line 204 refuses closure-conditional	static+runtime	1	
+(b) line 213 refuses anonymous-method	static+runtime	1	
+(b) line 221 refuses inline-decl	static+runtime	1	
+(b) line 234 refuses invisible-member	static+runtime	1	
+(b) line 241 refuses nested-type-member	static+runtime	1	
+(b) line 248 refuses inner-with-first	static+runtime	1	
+(b) the fixture states at least 20 refusals (the parse of its comments did not go vacuous)	static+runtime	1	
+(b) at least 17 distinct kinds	static+runtime	1	
+(b) --plan writes nothing	static+runtime	1	
+(c) candidates: all but the outer of the nested pair	static+runtime	1	
+(c) the one refusal is inner-with-first	static+runtime	1	
+(c) Count prefixed, member of the ANCESTOR, not the local	static+runtime	1	
+(c) Value prefixed, member, not the local	static+runtime	1	
+(c) Tag prefixed (a property of the ancestor)	static+runtime	1	
+(c) Writeln stays bare	static+runtime	1	
+(c) TObject.Free through the library is prefixed	static+runtime	1	
+(c) a helper's member is prefixed	static+runtime	1	
+(c) a variant-part field is prefixed	static+runtime	1	
+(d) --library-db none: class targets refuse unresolved-ancestor	static+runtime	1	
+(d) --library-db none: a record target stays a candidate	static+runtime	1	
+(e) under-prefixed: exit 1	static+runtime	1	
+(e) refusal rebind-after (the build passed: the proof caught it)	static+runtime	1	
+(e) names the member -> the local	static+runtime	1	
+(e) restored byte-identically	static+runtime	1	
+(e) control: the under-prefixed text builds and prints another number	static+runtime	1	
+(f) a rewrite that does not compile: compile-error, exit 1	static+runtime	1	
+(f) rolled back byte-identically	static+runtime	1	
+(f) a project that does not build: dirty-baseline, nothing written	static+runtime	1	
+(g) applied, exit 0	static+runtime	1	
+(g) no copy of the DB outlives the run	static+runtime	1	
+(g) the after-proof compared refs	static+runtime	1	
+(g) 7-bit ASCII	static+runtime	1	
+(g) CRLF only	static+runtime	1	
+(g) one with left: the outer of the nested pair	static+runtime	1	
+(g) a silent-rebind name carries its prefix	static+runtime	1	
+(g) as-cast prefix has its parentheses	static+runtime	1	
+(g) the then-branch kept its begin..end	static+runtime	1	
+(g) a block in a statement list is unwrapped	static+runtime	1	
+(g) the program prints exactly what it printed	static+runtime	1	
+(h) the outer with applies after a reindex	static+runtime	1	
+(h) no with left	static+runtime	1	
+(h) outer prefix on the name the inner left bare	static+runtime	1	
+(h) the program still prints exactly what it printed	static+runtime	1	
+(i) a file edited after the index refuses stale-file	static+runtime	1	
+(j) no log folder is left in C:\TEMP by this run	static+runtime	1	
+(k) the scope sees both forms of this run's folder and not a foreign run's	static+runtime	1	
