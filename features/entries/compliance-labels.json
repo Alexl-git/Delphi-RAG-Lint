@@ -7,6 +7,12 @@
   "since": "1.37.0-alpha",
   "summary": "Rules carry CWE, CERT and MISRA ids and their OWASP Top 10 (2021) class; --labels prints the ids, rules --standard filters, JSON has a compliance field",
   "intro": "Read this when you must show which lint rules map to CWE, CERT or MISRA, or restrict a run to one standard. Labelled findings print their ids with --labels, and the cwe, cert, misra and cwe-top25 profiles select the labelled rules. The OWASP Top 10 (2021) class of each security rule shows as compliance.owasp in rules --json and as an external/owasp tag in SARIF.",
+  "help": {
+    "what": "Lint rules carry CWE, CERT and MISRA ids and the OWASP Top 10 (2021) class. `drag-lint rules --standard cwe|cert|misra` lists only the rules labelled under that standard, `--labels` on `lint` and `lint-all` prints the ids beside each finding, and the profiles cwe, cert, misra and cwe-top25 select the labelled rules. `drag-lint rules --json` adds a `compliance` object per rule and SARIF output carries the external/owasp tag.",
+    "when": "Use it when an audit or a customer asks which rules map to a standard, or when you must restrict a run to that standard and show the ids on every finding.",
+    "example": "```text\ndrag-lint rules --standard cert\ndrag-lint lint-all --db _D-RAG\\Shop.sqlite --profile cert --labels --json\n```\n\nThe first line lists the CERT-labelled rules; the second reports only their findings, each with its `cert` ids such as INT32-C.",
+    "flags": "`rules --standard cwe|cert|misra` filters the catalog; `--category <name>` and `--rule <id>[,<id>]` narrow it further; `--json` adds `compliance`, `needs_compiler`, `compat_since` and `target_active`. For `lint-all`, `--profile <name>` selects a standard profile, `--labels` prints the ids, and `--json` carries them."
+  },
   "wikiPage": "compliance-labels",
   "surfaces": [
     {

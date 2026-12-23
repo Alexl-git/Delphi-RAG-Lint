@@ -7,6 +7,12 @@
   "since": "1.38.0-alpha",
   "summary": "Ranked BM25 concept search over identifiers, doc-comment prose and (1.56) field captions, in the project, its repository copy and the library",
   "intro": "Read this when you know what the code does but not what it is called. It ranks symbols by how well their camelCase-split name and their doc-comment summary and remarks match your words, best first, with no re-parse needed to enable it. Since 1.56 it also searches three places (project, repository copy, library), says which place each hit came from (place, tier) and finds fields by their screen caption; see caption-concepts.",
+  "help": {
+    "what": "`drag-lint query --concept \"<words>\" --db <index>` ranks symbols by BM25 over their camelCase-split names and doc-comment summary and remarks, best first, so you find code by what it does rather than by its name. Since 1.56 it also searches field captions. It searches the project, its repository copy and the library, and needs no re-parse to enable.",
+    "when": "Use it when you know what the code does but not what it is called, for example 'round to cash denomination' or 'retry on deadlock'. It complements `query --name`, which needs the exact name.",
+    "example": "```text\ndrag-lint query --concept \"retry on deadlock\" --place project --limit 10 --db _D-RAG\\Shop.sqlite\n```\n\nprints up to ten ranked symbols such as `Db.TConn.ExecuteWithRetry  score 7.2  function` with the doc-comment line that matched.",
+    "flags": "`--concept \"<words>\"` is the query. `--place library,project,repository` limits where to look; `--kind k,...` limits symbol kinds; `--limit N` caps the results; `--links N` adds places of use for field hits. `--json` prints rows for scripts and `--db <db>` names the index."
+  },
   "wikiPage": "concept-search",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "1.56.0-alpha",
   "summary": "Find a database field by its screen caption; every hit says which place it came from and where the field is shown, edited and used",
   "intro": "Read this when you know what the screen calls a field but not its table or column. query --concept searches the project index, the copy of the field repository inside it and the library index, ranks exact caption words above fuzzy identifier matches, and lists the persistent fields, grid columns, edit controls, forms and code of each field. query (exact and fuzzy), query --text and find-unit take --place too and end each row with `place=<p>`.",
+  "help": {
+    "what": "`drag-lint query --concept \"<words>\" --db <index>` finds a database field from the words on its screen caption. It searches the project index, the copy of the field repository stored inside it and the library index, ranks exact caption words above fuzzy identifier matches, and prints each hit with the place it came from (library, project or repository) and up to `--links N` places where the field is shown, edited and used.",
+    "when": "Use it when a tester or customer names a field by what the screen says, such as 'Customer discount', and you need the table, column and the code that touches it. It saves guessing identifier spellings.",
+    "example": "```text\ndrag-lint query --concept \"customer discount\" --place repository,project --links 5 --db _D-RAG\\Shop.sqlite\n```\n\nprints ranked rows such as `repository  CUSTOMER.DISCOUNT_PCT  caption \"Customer discount\"` and under each the forms and routines that show, edit or write it.",
+    "flags": "`--concept \"<words>\"` is the search text. `--place library,project,repository` limits where to look. `--links N` sets how many show/edit/use places are printed per hit. `--limit N` caps the hits and `--kind k,...` limits the symbol kinds. `--json` prints rows for scripts. `--db <db>` names the index."
+  },
   "wikiPage": "caption-concepts",
   "surfaces": [
     {

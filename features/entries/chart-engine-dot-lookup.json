@@ -7,6 +7,12 @@
   "since": "1.26.1-alpha",
   "summary": "The charts find dot.exe by DRAGLINT_DOT, settings.json, the installed layout, PATH, then the shared default",
   "intro": "Point the charts at a different Graphviz without editing anything: set DRAGLINT_DOT, or put a dot key in %APPDATA%\\drag-lint\\settings.json. A path you set that does not exist is an error naming where it was set; nothing set means the installed layout, then dot.exe on PATH, then the shared default.",
+  "help": {
+    "what": "The chart engine finds Graphviz `dot.exe` in a fixed order: the environment variable `DRAGLINT_DOT`, then a `dot` key in `%APPDATA%\\drag-lint\\settings.json`, then the layout the installer made, then PATH, then the shared default. A path you set that does not exist is an error that names where it was set; nothing is silently skipped. The rule is written on the page docs\\wiki\\Chart-Graphviz-Lookup.md.",
+    "when": "Use it when charts fail with 'Graphviz not found' or render with the wrong Graphviz version, or when a machine has several Graphviz installs and you must choose one. It is also the answer to why a chart bundle has a .dot but no .svg.",
+    "example": "```text\nset DRAGLINT_DOT=C:\\Tools\\Graphviz\\bin\\dot.exe\ndrag-lint butterfly --qname Orders.TOrder.Post --db _D-RAG\\Shop.sqlite --render out\\post\n```\n\nThe render uses the dot.exe named by the variable. The same path in settings.json under the key `dot` makes it permanent for the user. A wrong path makes the command stop and say that `DRAGLINT_DOT` points to a missing file.",
+    "more": ["The order matters when two sources disagree: the environment variable beats settings.json, which beats the installed layout. Unset the variable to fall back to the next source."]
+  },
   "wikiPage": "Chart-Graphviz-Lookup",
   "surfaces": [
     {

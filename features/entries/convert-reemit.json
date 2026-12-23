@@ -7,6 +7,12 @@
   "since": "1.10.0-alpha",
   "summary": "The DFM re-emit stage of the conversion pipeline, driven by convert-apply and by test runners",
   "intro": "Test-runner verb that re-emits one DFM object block under a conversion-rules book and prints the report; use convert-apply for real work.",
+  "help": {
+    "what": "`drag-lint convert-reemit --from-block <file.dfm> --rules <file> --from <FromType> --to <ToType> --db PATH` is the hidden test verb behind convert-apply's .dfm stage: it re-emits one .dfm object block under a rules book and prints the report. It writes nothing to your forms.",
+    "when": "Use it only when you debug or test the .dfm re-emission of a book on a single block. For real conversions use `drag-lint convert-apply`.",
+    "example": "```text\ndrag-lint convert-reemit --from-block tests\\block.dfm --rules books\\bde.txt --from TTable --to TFDTable --db _D-RAG\\Shop.sqlite\n```\n\nprints the re-emitted block and the lines the rules dropped or carried.",
+    "flags": "`--from-block <file.dfm>` is the source block, `--rules <file>` the book, `--from <FromType>` and `--to <ToType>` the pair, and `--db PATH` the index of the component classes."
+  },
   "wikiPage": "Maintenance",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "1.1.0-alpha",
   "summary": "Auto-generates a valid conversion-rules file from the real property trees of a from-type and a to-type",
   "intro": "Generate a starting conversion-rules book for a pair of component classes, from their real property trees, instead of typing every rule.",
+  "help": {
+    "what": "`drag-lint convert-scaffold --from <FromType> --to <ToType> --db PATH` writes a valid starting conversion-rules book from the real property trees of both classes: a concrete `#link` where exactly one source property matches by leaf name and type, `???` where it is ambiguous, and DROPPED notes for source properties that have no target.",
+    "when": "Use it when you begin a new component conversion and would otherwise type every `#link` by hand. Edit the generated book in ConvRulesEditor, check it with convert-validate and then run convert-apply.",
+    "example": "```text\ndrag-lint convert-scaffold --from TTable --to TFDTable --output books\\bde-table.txt --depth 3 --db _D-RAG\\Shop.sqlite --db _D-RAG\\Library.sqlite\n```\n\nwrites books\\bde-table.txt with lines such as `#link DatabaseName <- DatabaseName` and `#link TableName <- ???`.",
+    "flags": "`--from` and `--to` name the classes; `--db PATH` (repeatable) must index both. `--output <file>` chooses the book (default stdout). `--surface dfm|pas` sets the target bar: `dfm` uses published properties only, `pas` also public ones. `--depth N` (or the `--rules` book's `#depth N`, else 5) expands nested properties. `--rules <file>` seeds from an existing book, and `--progress-interval S` prints progress."
+  },
   "wikiPage": "convert-scaffold",
   "surfaces": [
     {

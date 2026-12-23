@@ -7,6 +7,12 @@
   "since": "1.30.0-alpha",
   "summary": "Ask one report question and print the answer as text",
   "intro": "Read this when you want a report answer on stdout -- `drag-lint ask <question> --target <T> --project <P.dproj>` prints the DocInsight block the Reports menu copies (or the plain answer with --plain). Every question is answered inside the engine.",
+  "help": {
+    "what": "`drag-lint ask <question> --target <T> --project <P.dproj>` answers one report question inside the engine and prints the result on stdout as the DocInsight block the Reports menu would copy, or as plain text with `--plain`. The questions are the ones listed under `drag-lint > Reports`; the same ids work as the first argument.",
+    "when": "Use it from a script, a CI step or a terminal when you want a report answer without opening the IDE, for example the callers of a routine or the readers of a field, with the same wording and numbers as the Reports menu.",
+    "example": "```text\ndrag-lint ask callers --target TOrder.Post --project Shop.dproj --plain\n```\n\nprints the callers of TOrder.Post one per line. Drop `--plain` to get the DocInsight block that can be pasted into a doc comment; add `--open` to open the chart bundle it wrote.",
+    "flags": "`--target <T>` is the symbol, unit or field the question is about. Pick the index with `--project <dproj>`, `--in <unit.pas>` or `--db <idx>`; `--to <B>` names the second end of a path question. `--mode write|read|both|density|severity|full|data-flow`, `--depth`, `--cap` and `--max-rows` shape the answer. `--plain` drops the DocInsight wrapper, `--open` opens the chart, `--resolve-only` prints the resolved target, `--allow-stale` accepts an index older than the sources, and `--describe` / `--describe-dry-run` add the opt-in AI description."
+  },
   "wikiPage": "ask",
   "surfaces": [
     {

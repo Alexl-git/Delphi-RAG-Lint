@@ -7,6 +7,11 @@
   "since": "1.4.0-alpha",
   "summary": "A worked example: a real four-unit uses cycle, and the report drag-lint produces for it",
   "intro": "Read this to see what a circular uses report looks like before you run one. It walks through a real four-unit uses cycle and the report drag-lint produces for it, every line taken from the index, and shows which cycles the playbook cuts and which it leaves to you.",
+  "help": {
+    "what": "A worked example for the menu `drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)...`: it walks through a real four-unit uses cycle and shows the report drag-lint produces for it, every line taken from the index, with the cycles the playbook can cut and those it leaves to you. The page is docs\\wiki\\Circular-Dependency-Report.md.",
+    "when": "Read it before you run the report on your own project, to learn what a cycle group, a hub unit and a fix plan look like, or when you want to explain a F2047 circular-reference error to a colleague.",
+    "example": "Open docs\\wiki\\Circular-Dependency-Report.md next to a project of your own, then choose drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)... in the IDE: the report lists each cycle group, the units in it and the uses edge that closes it, and for a group the playbook can cut, the exact steps."
+  },
   "wikiPage": "Circular-Dependency-Report",
   "surfaces": [
     {
