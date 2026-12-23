@@ -15560,6 +15560,62 @@
       ]
     },
     {
+      "verb": "lint-all",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v240-run-notices",
+      "title": "Run notices stay out of the findings (--notices-file)",
+      "about": "lint / lint-all keep run notices out of the --json and SARIF findings; --notices-file writes them, rules --json flags them with notice true",
+      "wikiPage": "run-notices",
+      "usage": "lint-all --db <file.sqlite> [--notices-file <path>] [--notices-in-findings]",
+      "summary": "(run notices leave the --json / SARIF findings; stderr names them in one line)\nsee wiki page: run-notices",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--notices-file",
+          "arg": "<path>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--notices-in-findings",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
+      "verb": "lint-all",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v240-stale-index-reindex",
+      "title": "lint / lint-all refresh a stale project index first (--no-reindex)",
+      "about": "lint / lint-all over a stale project index run an incremental index --project first and print a stale-index notice; --no-reindex opts out",
+      "wikiPage": "stale-index-reindex",
+      "usage": "lint-all --db <file.sqlite> [--project <.dproj>] [--no-reindex]",
+      "summary": "(same refresh and notice as lint, once per run)\nsee wiki page: stale-index-reindex",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--no-reindex",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
       "verb": "lsp",
       "group": "Editor integration",
       "groupId": "editor-integration",

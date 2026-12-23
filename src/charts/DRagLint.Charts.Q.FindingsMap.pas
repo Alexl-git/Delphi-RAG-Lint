@@ -37,7 +37,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Math, System.JSON, System.Generics.Collections,
   System.Generics.Defaults, DRagLint.Charts.Question, DRagLint.Charts.Text, DRagLint.Charts.Dot,
-  DRagLint.Charts.Process, DRagLint.Query.Metrics,
+  DRagLint.Charts.Process, DRagLint.Query.Metrics, DRagLint.Core.Notices,
   DRagLint.Storage.FileMembership { DlOnlyActive: the child lint-all inherits --dl-only };
 
 const
@@ -67,13 +67,6 @@ const
   SEV_WARNING = 'warning';
   SEV_INFO = 'info';
   SEV_HINT = 'hint';
-  { The run-level note row lint-all --json appends when no platform library is attached (rule id, empty file_path):
-    not a finding, so it is skipped by its rule id. Mirrors LIBRARY_RULES_ROW in DRagLint.CLI. }
-  NOTE_ROW_LIBRARY_RULES = 'library-rules-not-run';
-  { The note row for checks withheld on shared units; skipped the same way. Mirrors SHARED_WITHHELD_ROW in DRagLint.CLI. }
-  NOTE_ROW_SHARED_WITHHELD = 'shared-unit-checks-withheld';
-  { 2.4: the edge-census note row (lint-edges); skipped the same way. Mirrors EDGES_ROW in DRagLint.CLI.EdgeMode. }
-  NOTE_ROW_EDGES = 'lint-edges';
   BAND_GREEN = 'green';
   BAND_YELLOW = 'yellow';
   BAND_ORANGE = 'orange';
@@ -323,10 +316,7 @@ begin
       Continue;
     var O:= TJSONObject(V);
     var RuleId: string:= JsonStr(O, 'rule');
-    if (RuleId = NOTE_ROW_LIBRARY_RULES) or (RuleId = NOTE_ROW_SHARED_WITHHELD) or (RuleId = NOTE_ROW_EDGES) then
-    begin
-      Continue; { 1.71 / 2.4: run notes, not findings }
-    end;
+    if IsNoticeRule(RuleId) then Continue; { 2.4 META24: the notice registry (a 2.3 document still holds the rows); not findings }
     var K:= TileOf(JsonStr(O, 'file_path'));
     if K < 0 then
     begin

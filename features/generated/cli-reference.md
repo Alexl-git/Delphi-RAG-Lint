@@ -1793,6 +1793,9 @@ drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--target
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
 | `--taint-profile` | `strict\|desktop` | taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names (2.4) |  |
 | `--repo` | `<file.dlrepo>` |  |  |
+| `--notices-file` |  | write the run notices (rule-skipped-budget, lint-edges, stale-index, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only |  |
+| `--notices-in-findings` |  | the 2.3 shape for one release: the notice rows go back into the --json findings array (removed in 2.5) |  |
+| `--no-reindex` |  | lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay |  |
 
 Described in:
 

@@ -609,6 +609,7 @@ implementation
 uses
   DRagLint.Refactor.RenameProof, // dl:ok uses-global-census@7543 -- its consts and routines are the public surface
   DRagLint.Refactor.MultiProjectRename,
+  DRagLint.Core.Notices,
   Winapi.Windows
   , DRagLint.Index.LibraryOracle { 1.69 CTXLIB1: get_context_bundle binds the served libraries by default }
   , DRagLint.Query.CopyShadow { 1.67 COND-READ: find_symbol / find_usages drop a library row of a copied unit }
@@ -1305,12 +1306,18 @@ class function TMCPServer.FormatFindings( const AFindings: TArray<TLintFinding>)
 var
   F : TLintFinding  ;
   Sb: TStringBuilder;
+  Notices: TArray<TLintFinding>;
+  Own: TArray<TLintFinding>;
 begin
+  { 2.4 META24: a run notice (rule-skipped-budget) is no finding: it is listed after the count, under its own heading. }
+  Own:= PartitionNotices(AFindings, Notices);
   Sb:= TStringBuilder.Create;
   try
-    for F in AFindings do Sb.AppendLine(Format('%s:%d:%d  [%s] %s: %s', [F.FilePath, F.StartLine, F.StartCol, F.Severity, F.RuleId, F.Message]));
-    if Length(AFindings) = 0 then Sb.AppendLine('No findings.')
-    else Sb.AppendLine(Format('%d finding(s).', [Length(AFindings)]));
+    for F in Own do Sb.AppendLine(Format('%s:%d:%d  [%s] %s: %s', [F.FilePath, F.StartLine, F.StartCol, F.Severity, F.RuleId, F.Message]));
+    if Length(Own) = 0 then Sb.AppendLine('No findings.')
+    else Sb.AppendLine(Format('%d finding(s).', [Length(Own)]));
+    if Length(Notices) > 0 then Sb.AppendLine('notices:');
+    for F in Notices do Sb.AppendLine(Format('%s  [%s] %s: %s', [F.FilePath, F.Severity, F.RuleId, F.Message]));
     Result:= Sb.ToString;
   finally
     Sb.Free;

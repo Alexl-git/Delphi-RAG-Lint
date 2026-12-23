@@ -165,7 +165,7 @@ var
 begin
   var Report: string:= FFx.P('report.txt');
   if TFile.Exists(Report) then TFile.Delete(Report);
-  Result:= Run(pArgs + ['--json'], True, Code).Trim;
+  Result:= Run(pArgs + ['--json', '--notices-in-findings'], True, Code).Trim;
   if (Result = '') and TFile.Exists(Report) then Result:= TFile.ReadAllText(Report);
 end;
 

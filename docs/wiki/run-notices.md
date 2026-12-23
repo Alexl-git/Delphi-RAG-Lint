@@ -1,0 +1,61 @@
+# Run notices: findings stay findings (2.4)
+
+A lint run can say two kinds of thing. A **finding** is about your code: this line, this rule. A **notice** is
+about the RUN: a rule was skipped because it hit its time budget, a vendor folder was left out, the index was
+stale, a library index was not read. Up to 2.3 both sat in the same `--json` array, so a consumer that counted
+the array, graded it or fed it to a baseline counted the run's own remarks as defects of the code.
+
+Since 2.4 `lint` and `lint-all` keep the notices out of the findings.
+
+## What changed
+
+| Where | 2.3 | 2.4 |
+|---|---|---|
+| `--json` array | findings and notice rows | findings only |
+| SARIF `results` | findings and notice results | findings only; the notices are `runs[0].invocations[0].toolExecutionNotifications[]` (level `note`, `descriptor.id` = the notice id) |
+| stderr | scattered notes | one line: `drag-lint: notices: N (rule-skipped-budget x2, lint-edges) -- see --notices-file` |
+| `--fail-on`, exit code, summary count, baseline | notices could count | a notice never counts and never fails a run |
+
+## `--notices-file <path>`
+
+Writes the run's notices as a JSON array, **even when there are none** (`[]`), so a script can always read the
+file. Each row has the finding row shape plus `"kind": "notice"`:
+
+```
+drag-lint lint-all --db app.sqlite --json --notices-file notices.json
+```
+
+```json
+[ { "rule": "rule-skipped-budget", "severity": "info", "file_path": "uBig.pas", "start_line": 1, "start_col": 1,
+    "end_line": 1, "end_col": 1, "message": "...", "kind": "notice" } ]
+```
+
+A finding row never has a `kind` member.
+
+## The notice ids
+
+| id | Meaning |
+|---|---|
+| `rule-skipped-budget` | a rule exceeded the per-rule time budget on a file and was skipped there |
+| `third-party-skipped` | vendor / third-party folders the own-code filter left out |
+| `own-roots-malformed` | the own-roots configuration could not be read |
+| `lint-edges` | the call-edge census of the run (`dl N, lsp M, facts coverage X %`) |
+| `library-rules-not-run` | platform-library rules did not run |
+| `shared-unit-checks-withheld` | checks on a shared unit were withheld because a sibling index is not current |
+| `stale-index` | the project index was stale when the run started; says whether it was refreshed first (see [stale-index-reindex](stale-index-reindex)) |
+
+`drag-lint rules --json` carries `"notice": true` on these ids (when the catalog lists them) and
+`"notice": false` on every finding rule, so a tool can ask the engine instead of keeping its own list.
+
+## `--notices-in-findings` (one release)
+
+Restores the 2.3 shape: the notice rows go back into the `--json` array (without the `kind` member a 2.3
+consumer never saw). It exists so an existing consumer can move at its own pace. It is removed in 2.5.
+
+## Message fixes in the same change
+
+* `instability` follows the afferent count: with Ca = 1 the message no longer says "nothing depends on it" and
+  names Ca; the configured threshold is printed.
+* `circular-uses` always names the cycle (`Circular unit dependency among N units: A -> B -> ...`). A row in a
+  review worksheet that seemed to carry a source line as its message was the worksheet's snippet column (a uses
+  clause spanning lines) shifting the columns; the engine message was the cycle text.

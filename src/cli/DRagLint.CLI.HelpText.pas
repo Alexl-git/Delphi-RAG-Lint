@@ -1028,6 +1028,10 @@ begin
   Writeln('       see wiki page: schema-precision-loss');
   Writeln('  drag-lint lint <file.pas> [--rule fixed-array-counter-unchecked] (default ON, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)');
   Writeln('       see wiki page: fixed-array-counter-unchecked');
+  Writeln('  drag-lint lint <file> --db <file.sqlite> [--notices-file <path>] [--notices-in-findings] (same notices channel as lint-all)');
+  Writeln('       see wiki page: run-notices');
+  Writeln('  drag-lint lint <file> --db <file.sqlite> [--project <.dproj>] [--no-reindex] (a stale writable project index is reindexed incrementally first; stderr ''drag-lint: notice: stale-index -- ...''; --notices-file holds a stale-index notice row, never the --json findings)');
+  Writeln('       see wiki page: stale-index-reindex');
   Writeln('  drag-lint lint <unit.pas> --db <db> --project <X.dproj> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
   Writeln('       see wiki page: verify-before-write');
   Writeln('  drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)');
@@ -1053,6 +1057,10 @@ begin
   Writeln('       see wiki page: v169-sonar-4');
   Writeln('  drag-lint lint-all --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>] (schema-precision-loss: OFF, warning, a field read that loses digits of its column; --repo: the field repository of the schema rules for this run, wins over the project''s fieldRepository; an older repository is named once on stderr)');
   Writeln('       see wiki page: schema-precision-loss');
+  Writeln('  drag-lint lint-all --db <file.sqlite> [--notices-file <path>] [--notices-in-findings] (run notices leave the --json / SARIF findings; stderr names them in one line)');
+  Writeln('       see wiki page: run-notices');
+  Writeln('  drag-lint lint-all --db <file.sqlite> [--project <.dproj>] [--no-reindex] (same refresh and notice as lint, once per run)');
+  Writeln('       see wiki page: stale-index-reindex');
   Writeln('  drag-lint lsp --db <file.sqlite> [--no-exception-facts]');
   Writeln('       see wiki page: editor-exception-facts');
   Writeln('  drag-lint lsp --db <file.sqlite> --full-rules [--no-preprocess]');
@@ -1099,6 +1107,8 @@ begin
   Writeln('       see wiki page: v152-disable-rule');
   Writeln('  drag-lint rules --json - a superseded rule''s row carries superseded_by (the superseding rule id)');
   Writeln('       see wiki page: superseded-rules');
+  Writeln('  drag-lint rules --json (each rule row carries notice: true for a run notice id, false for a finding rule)');
+  Writeln('       see wiki page: run-notices');
   Writeln('  drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\drag-lint-project.json; --local = this machine only, _D-RAG\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)');
   Writeln('       see wiki page: project-settings');
   Writeln('  drag-lint typefacts --project <x.dproj|x.dpr> --db PATH [--sites doubtful|chains|rules|all | --sites-file <list.txt>] [--max-sites <n>] [--budget-s <n>] [--timeout-ms <n>] [--in-flight <n>] [--facts <file>] [--rebuild] [--delphi-lsp-config <file>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--dry-run] [--json]');

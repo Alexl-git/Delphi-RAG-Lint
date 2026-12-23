@@ -826,7 +826,11 @@ uses
   DLT.Area.V240viewel24 in 'areas\v240viewel24\DLT.Area.V240viewel24.pas',
   DLT.V240viewel24.DeadParent in 'areas\v240viewel24\DLT.V240viewel24.DeadParent.pas',
   DLT.Area.V240profilecert24 in 'areas\v240profilecert24\DLT.Area.V240profilecert24.pas',
-  DLT.V240profilecert24.Select in 'areas\v240profilecert24\DLT.V240profilecert24.Select.pas';
+  DLT.V240profilecert24.Select in 'areas\v240profilecert24\DLT.V240profilecert24.Select.pas',
+  DLT.Area.V240meta24 in 'areas\v240meta24\DLT.Area.V240meta24.pas',
+  DLT.V240meta24.Notices in 'areas\v240meta24\DLT.V240meta24.Notices.pas',
+  DLT.Area.V240stalereidx24 in 'areas\v240stalereidx24\DLT.Area.V240stalereidx24.pas',
+  DLT.V240stalereidx24.Reindex in 'areas\v240stalereidx24\DLT.V240stalereidx24.Reindex.pas';
 
 const
   EXIT_FAILED = 1;
