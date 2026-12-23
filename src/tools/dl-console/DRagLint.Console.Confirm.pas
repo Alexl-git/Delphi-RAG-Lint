@@ -26,7 +26,8 @@ uses
   Vcl.Forms,
   Vcl.StdCtrls,
   Vcl.Graphics,
-  DRagLint.Console.Ui;
+  DRagLint.Console.Ui,
+  DRagLint.UI.Theme;
 
 const
   FORM_WIDTH = 560;
@@ -55,7 +56,7 @@ begin
     Dialog.PopupParent := GetParentForm(pOwner);
     Dialog.ClientWidth := FORM_WIDTH;  // dl:ok control-fixed-bounds@4402 -- REVIEWED 2026-12-18 CONSOLELINT: one small code-built modal confirmation dialog, laid out from named pixel constants (no DFM); size and children are set together
     Dialog.ClientHeight := FORM_HEIGHT;  // dl:ok control-fixed-bounds@a99d -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog size, set together with its children
-    Dialog.Font.Name := 'Segoe UI';
+    TDLTheme.ApplyToForm(Dialog);
     Intro := TStaticText.Create(Dialog);
     Intro.Parent := Dialog;
     Intro.Name := 'lblConfirmIntro';
@@ -74,7 +75,8 @@ begin
     Command.Name := 'edtConfirmCommand';
     Command.ReadOnly := True;
     Command.ScrollBars := ssVertical;
-    Command.Font.Name := 'Consolas';
+    Command.ParentFont := False;
+    TDLTheme.ApplyCodeFont(Command.Font);
     Command.Text := pCommand;
     Command.SetBounds(MARGIN, COMMAND_TOP, FORM_WIDTH - 2 * MARGIN, COMMAND_HEIGHT);  // dl:ok control-fixed-bounds@cc90 -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog layout from named constants
     CancelButton := TButton.Create(Dialog);

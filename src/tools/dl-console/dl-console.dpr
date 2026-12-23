@@ -31,6 +31,7 @@ uses
   ExceptionLog7,
   {$ENDIF EurekaLog}
   Vcl.Forms,
+  DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',
   DRagLint.Core.ThreadJoin in '..\..\core\DRagLint.Core.ThreadJoin.pas',
   DRagLint.Core.OutputEncoding in '..\..\core\DRagLint.Core.OutputEncoding.pas',
   DRagLint.Core.ControlChannel in '..\..\core\DRagLint.Core.ControlChannel.pas',
@@ -71,6 +72,7 @@ uses
 begin
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
+  TDLTheme.Init; { EXETHEME25: app mode / --theme style and UI font before the first form }
   Application.Title := 'DL Console';
   TDLErrorReport.Install;
   Application.CreateForm(TDLConsoleForm, DLConsoleForm);

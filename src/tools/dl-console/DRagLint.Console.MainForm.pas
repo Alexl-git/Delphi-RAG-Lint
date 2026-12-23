@@ -146,6 +146,7 @@ uses
   DRagLint.Console.HostContext,
   DRagLint.Console.OpenAt,
   DRagLint.Console.Ui,
+  DRagLint.UI.Theme,
   DragLint.Plugin.HostContext;
 
 const
@@ -187,6 +188,9 @@ end;
 
 procedure TDLConsoleForm.FormCreate(Sender: TObject);
 begin
+  { EXETHEME25: the system (or --ui-font) UI font on the form, the shared code font on the output pane }
+  TDLTheme.ApplyToForm(Self);
+  TDLTheme.ApplyCodeFont(RunPanel.memOutput.Font);
   FQuestions := TObjectList<TDLQuestion>.Create(True);
   { R18: the plugin's option frames see the project in the project bar as the active project }
   DLSetHostContext(TDLConsoleHostContext.Create(function: string begin Result := ProjectBar.Project; end));
