@@ -138,7 +138,9 @@ const
     'taint-mail-header', 'taint-weak-crypto', { 2.2 CRYPTOSINK }
     { v162 Q2RULES (G-58, G-59): metrics sections promoted to rules, OFF by default (Q162-7) } 'speculative-generality',
     { DEFAULTS168 (1.68): design-tier floods switched OFF -- the measured reason is DefaultReasonFor(id) }
-    'boolean-flag-parameter', 'data-clump'];
+    'boolean-flag-parameter', 'data-clump',
+    { 2.4 IDXEVID24 (owner O-FP8): the proof-failure sweep is OFF; fixed-array-counter-unchecked reports by evidence }
+    'index-possibly-out-of-range'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (DLTester DLT.T4as5.V152Idxrange3) }
@@ -520,7 +522,10 @@ const
     MEASURE-168A (judged samples) and the lane's own default-state run of the seven LOOPZERO-DL flood rules (R12-R18).
     INBOX-151 (1.69 Q151-REST): rows 16 and 19, whose default the owner left to measurement (2026-12-04), with the
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
-  DEFAULT_REASONS: array[0..10] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..11] of TDefaultReason = (
+    (Id: 'index-possibly-out-of-range';
+     Why: 'OFF since 2.4 (IDXEVID24, owner O-FP8): 562 findings on the four FPMEAS corpora, 5 of 61 judged true; ' +
+       'the ON rule fixed-array-counter-unchecked reports the step-counter / count-copy overruns by evidence'),
     (Id: 'sql-select-star';
      Why: 'ON since 1.68 (DEFAULTS168): 9 findings on DL, 0 on ORM3 CLIENT / SERVER / YADF; 9 of 9 sampled true (a literal SELECT * on SQL.Text)'),
     (Id: 'processmessages-in-handler';
@@ -1083,8 +1088,9 @@ begin
     B('address-of-local-returned', 'bug-patterns', 'warning', 'Address of a local variable or by-value parameter is returned -- it dangles once the routine exits');
     B('constant-index-out-of-range', 'bug-patterns', 'warning', 'Literal index outside the declared array bounds (or S[0] on a 1-based string) -- range error or memory overrun');
     B('copy-paste-assignment', 'bug-patterns', 'hint', 'Run of similar assignments where one right-hand side repeats another -- likely a copy-paste typo; silent when the source''s type (a record or class of the unit without ancestor) has no member of the left-hand name', False);
-    B('index-possibly-out-of-range', 'bug-patterns', 'warning', 'Array index written with no guard bounding it to the array''s range before the access -- ERangeError is only the last resort', True,
+    B('index-possibly-out-of-range', 'bug-patterns', 'warning', 'Array index not proven within the array''s range on both sides (proof-failure sweep, OFF from 2.4: enable for an audit) -- ERangeError is only the last resort', False,
       [MkParam('exception_class', 'string', 'EArgumentOutOfRangeException')]);
+    B('fixed-array-counter-unchecked', 'bug-patterns', 'warning', 'Step counter or copy of a count indexes a fixed-size array with no capacity check on any path -- the append overruns once the input outgrows the array');
     B('exception-escapes-thread', 'bug-patterns', 'warning', 'Thread body has no top-level try..except -- an unhandled exception silently ends the thread');
     B('raise-in-destructor', 'bug-patterns', 'warning', 'raise inside a destructor -- an exception during cleanup aborts the rest of the teardown and leaks');
     B('network-client-without-timeout', 'security', 'warning', 'Network client created without any timeout set -- a stalled peer blocks the caller indefinitely');

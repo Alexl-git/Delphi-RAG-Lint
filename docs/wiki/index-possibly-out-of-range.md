@@ -6,7 +6,17 @@ subrange-typed index does not help either -- it only moves the range error to th
 This rule warns where an array index can leave the array's bounds BEFORE the runtime check
 fires, and points at the line that made it so: the write of the index, not the access.
 
-Default **ON** (the first false-positive gate measured 6 FP in 12 samples, since fixed; a second measurement found 21 FP in 36, fixed and re-measured 0 FP: YADF 0/12, a large client application 0/12, its server 0/5), category `bug-patterns`, severity `warning` (`hint` for an unguarded
+**From 2.4 the rule is OFF by default** (owner ruling O-FP8): on four corpora it gave 562 findings, of which a
+judged sample of 61 held 5 real overruns. The ON view is now [[fixed-array-counter-unchecked]], which reports
+the step-counter and count-copy shapes those five shared, by positive evidence. Enable this sweep for an audit
+with `--enable index-possibly-out-of-range`; when both run, the sweep does not report an access the evidence
+rule already reported. 2.4 tier 1 also keeps it silent on six guard shapes it used to miss: `idx > 0` after a
+`-1` lookup, an element of an integer index map behind a sentinel test, a call to a same-file procedure that
+always raises, `Assert(Length(A) = Length(B))` / `Assert.AreEqual(Length(A), Length(B))`, an index copied from
+an unwritten parameter that only steps up behind a test against the array (and `idx + k < Length(A)`), and a
+one-statement accessor `Result := FItems[Index]`.
+
+Before 2.4: default ON (the first false-positive gate measured 6 FP in 12 samples, since fixed; a second measurement found 21 FP in 36, fixed and re-measured 0 FP: YADF 0/12, a large client application 0/12, its server 0/5), category `bug-patterns`, severity `warning` (`hint` for an unguarded
 parameter). Disable it with `"disabled": ["index-possibly-out-of-range"]` in the lint config; run only it with
 `drag-lint lint <file> --rule index-possibly-out-of-range`.
 
