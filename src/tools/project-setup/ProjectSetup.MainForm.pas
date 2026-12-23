@@ -43,6 +43,9 @@ type
 
 implementation
 
+uses
+  DRagLint.UI.Theme;
+
 const
   GENERATED_BY = 'dl-project-setup 1.0';
   // Layout, in pixels. Rows are stacked top to bottom: label, then control.
@@ -79,6 +82,7 @@ var
   Btn: TButton;
 begin
   inherited CreateNew(pOwner);
+  TDLTheme.ApplyToForm(Self); { EXETHEME25: before the controls are built, so they inherit it }
   Caption := 'dl-project-setup - project context';
   Position := poScreenCenter;
   BorderStyle := bsDialog;
