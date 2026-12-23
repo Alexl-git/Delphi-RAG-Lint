@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint repo backup --format text|sql|zip` backs up the field repository. The default `text` is the diffable text file; `sql` writes the DDL and one INSERT per row (a script any SQLite tool reads); `zip` zips a consistent copy of the repository file. `drag-lint repo restore` takes the same `--format`, validates the whole file first and changes nothing when it is damaged.",
     "when": "Use it when you want a copy for something other than code review: an archive, a hand-over, or a snapshot you can open in a SQLite tool.",
-    "example": "```text\ndrag-lint repo backup --project App.dproj --format zip --output backups\\repo.zip\n```\n\nwrites the zipped copy; restore it with `drag-lint repo restore --project App.dproj --format zip --in backups\\repo.zip`.",
+    "example": "```text\ndrag-lint repo backup --repo plan.dlrepo --format zip --output backups\\repo.zip\nbackups\\repo.zip\n```\n\nwrites the zipped copy and prints its path; restore it with `drag-lint repo restore --repo plan.dlrepo --format zip --in backups\\repo.zip`. Without `--repo` the verb takes `--project App.dproj` and its repository file.",
     "flags": "`--format text|sql|zip` chooses the file kind; `--output <file>` the target (restore reads it with `--in <backup file> [--replace]`); `--repo <file>` or `--project <project file>` names the repository."
   },
   "wikiPage": "repo-backup-formats",

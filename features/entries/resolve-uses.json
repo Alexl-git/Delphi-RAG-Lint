@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint resolve-uses --name <Symbol>` is an internal lookup verb that ranks the units whose interface declares that symbol, optionally for the file that needs it (`--in <file.pas>`). It is not listed in `--help`; the IDE quick-fixes and `check-unit --resolve-uses` call it to decide which unit a uses clause needs.",
     "when": "Use it only when you script around the uses-clause quick-fixes. For everyday work use `drag-lint find-unit --name <X> --in <file.pas>`, which answers the same question for people.",
-    "example": "```text\ndrag-lint resolve-uses --name TStringBuilder --in src\\Report.pas --db _D-RAG\\App.sqlite --json\n```\n\nprints the candidate units for `TStringBuilder` in rank order, best first.",
+    "example": "```text\ndrag-lint resolve-uses --name ISymbolStore --in src\\cli\\DRagLint.CLI.Graph.pas --db src\\cli\\_D-RAG\\drag-lint.sqlite --json\n[{\"unit\":\"DRagLint.Core.Interfaces\",\"kinds\":\"interface\",\"file\":\"...\\\\src\\\\core\\\\DRagLint.Core.Interfaces.pas\",\"line\":354,\"count\":1,\"already_in_uses\":false,\"library\":false}]\n```\n\nprints the candidate units for the symbol in rank order, best first. A name only the library index knows (such as `TStringBuilder`) answers `[]` against the project index.",
     "flags": "`--name <Symbol>` is required; `--in <file.pas>` ranks for that file's context; `--kind K` restricts the symbol kind; `--db <file.sqlite>` names the index; `--json` prints rows for scripts."
   },
   "wikiPage": "Maintenance",

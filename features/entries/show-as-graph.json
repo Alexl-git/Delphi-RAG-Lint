@@ -10,7 +10,7 @@
   "help": {
     "what": "Draws the graph-shaped reports as a picture: the call graph (`drag-lint butterfly --qname <X>`), a call tree, the implementors of an interface, the unit graph and the circular uses (`drag-lint cycles --db <index>`). In the IDE use drag-lint > Uses & Dependencies > Show as Graph > Call Graph (Butterfly)..., the other Show as Graph items, drag-lint > Generate & Export > Show Graph (unit dependencies)..., or Show as Graph on the Call Graph tab. Parallel call sites merge into one edge x2; nodes read Class.Method with the unit below.",
     "when": "Use it when a call graph, call tree, implementors list or circular uses are easier to see than to read.",
-    "example": "```text\ndrag-lint butterfly --qname Orders.TOrder.Post --depth 2 --format dot --render graphs --db _D-RAG\\App.sqlite\n```\n\ndraws the callers and callees of `TOrder.Post`, two levels each way, into the folder `graphs`.",
+    "example": "```text\ndrag-lint butterfly --qname DRagLint.CLI.Common.OpenReadOnlyStore --depth 2 --format dot --render graphs --db src\\cli\\_D-RAG\\drag-lint.sqlite\nBUNDLE ...\\graphs\nSVG ...\\graphs\\graph.svg\nPNG ...\\graphs\\graph.png\n```\n\ndraws the callers and callees, two levels each way, into the folder `graphs`.",
     "flags": "`butterfly`: `--qname <X>`, `--depth N`, `--calls-only`, `--format dot|mermaid|text|json`, `--output F`, `--render <folder>`, `--db PATH`. `cycles`: `--db`, `--edges`, `--causes`, `--hub`, `--plan` and the other options of that verb."
   },
   "wikiPage": "Show-as-Graph",

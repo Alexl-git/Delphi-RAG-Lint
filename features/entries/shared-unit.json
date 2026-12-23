@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint shared-unit --in <file.pas>` reads the `dl:shared` marker of a unit, which records which projects share it, and with `--add-project <name>` extends it. It is a dry run until you add `--apply`.",
     "when": "Use it when one unit is compiled by more than one project and you want that recorded in the source, so a rename or a fix on it can be checked in every owning project.",
-    "example": "```text\ndrag-lint shared-unit --in src\\Shared\\Consts.pas --add-project Billing\n```\n\nshows the marker as it would read; repeat with `--apply` to write it.",
+    "example": "```text\ndrag-lint shared-unit --in src\\cli\\DRagLint.CLI.Common.pas --add-project Billing\n...\\src\\cli\\DRagLint.CLI.Common.pas: shared\n  projects: Billing\n  would add \"Billing\" (dry-run, pass --apply to write)\n```\n\nshows the marker as it would read; repeat with `--apply` to write it.",
     "flags": "`--in <file.pas>` is required; `--add-project <name>` (repeatable) adds a project; `--apply` writes; `--json` prints the result for scripts."
   },
   "wikiPage": "shared-unit",

@@ -10,7 +10,7 @@
   "help": {
     "what": "Show in Call Graph is an item on the right-click menu of the Structure form tree: it opens the call graph rooted at the symbol of the clicked node, as `drag-lint reverse-calltree --qname <X>` would compute it. The graph tab shows who calls the symbol and what it calls.",
     "when": "Use it when you are looking at a symbol in the Structure outline (drag-lint > Show Structure) and want to see who calls it or what it calls without typing its name anywhere.",
-    "example": "Open drag-lint > Show Structure, right-click a routine node and choose Show in Call Graph. The call graph opens with that routine as its root. The command-line twin is `drag-lint reverse-calltree --qname Orders.TOrder.Post --depth 2 --db _D-RAG\\App.sqlite`.",
+    "example": "Open drag-lint > Show Structure, right-click a routine node and choose Show in Call Graph. The call graph opens with that routine as its root. The command-line twin is `drag-lint reverse-calltree --qname DRagLint.CLI.Common.OpenReadOnlyStore --depth 2 --db src\\cli\\_D-RAG\\drag-lint.sqlite`, which prints the callers as an indented list.",
     "flags": "The call graph is the output of `reverse-calltree`: `--qname <X>`, `--direction callers|callees`, `--depth N`, `--calls-only`, `--format text|json|dot|mermaid`, `--db PATH`."
   },
   "wikiPage": "Show-in-Call-Graph",

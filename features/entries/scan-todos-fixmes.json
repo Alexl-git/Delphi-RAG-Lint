@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint todos [<path>]` scans source for TODO, FIXME, HACK, XXX, REVIEW and NOTE markers in a path and lists them as text or JSON. In the IDE: drag-lint > Code Quality > Scan TODOs / FIXMEs....",
     "when": "Use it when you want to see the outstanding work left in the code, for example before a release or at the start of a clean-up.",
-    "example": "```text\ndrag-lint todos src --json\n```\n\nprints one row per marker with the file, line, marker word and text.",
+    "example": "```text\ndrag-lint todos src\\cli --json\n[ { \"file_path\": \"...\\\\src\\\\cli\\\\DRagLint.CLI.Common.pas\", \"line\": 182, \"col\": 5, \"keyword\": \"NOTE\", \"author\": \"\", \"body\": \"deps-report's --edges reuses ...\" }, ...\n```\n\nprints one object per marker with the file, line, marker word and text.",
     "flags": "`<path>` names the folder or file to scan (default the current folder); `--json` prints the rows for tools."
   },
   "wikiPage": "Scan-TODOs-FIXMEs",

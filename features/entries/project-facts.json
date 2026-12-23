@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint project-facts --dproj <file>` reports what a build really does: which compiler defines are on and what sets each of them, the `<Import>` targets, the output paths and the packages. It flags a post-processor define (for example EurekaLog) that has no build step imported.",
     "when": "Use it when a build behaves differently from what the project options suggest, or before you trust an index result that depends on defines; it reads the .dproj, so it needs no build.",
-    "example": "```text\ndrag-lint project-facts --dproj App.dproj --platform win32 --config Debug\n```\n\nprints the defines with their source (project option, platform, conditional define), the imports and the output folder, and a warning where a define has no matching build step.",
+    "example": "```text\ndrag-lint project-facts --dproj src\\cli\\drag-lint.dproj --platform win32 --config Debug\nproject : ...\\src\\cli\\drag-lint.dproj\nbuild   : Win32 Debug (Cfg_1)\n\ndefines ON (14):\n  cpu32bits                        builtin\n  cpux86                           builtin\n```\n\nprints the defines with their source (project option, platform, conditional define), the imports and the output folder, and a warning where a define has no matching build step.",
     "flags": "`--dproj PATH` is required; `--platform win32|win64` and `--config Release|Debug` choose the build; `--db PATH` adds facts from the index; `--json` prints the report for tools."
   },
   "wikiPage": "Features",

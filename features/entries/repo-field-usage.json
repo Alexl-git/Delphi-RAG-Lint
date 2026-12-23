@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint repo field-usage --fields \"ID,QTY\"` tells, per field name, where the project index finds it: in a DFM control, a grid column, a lookup or code. A field nothing uses is left out of the answer. The IDE Select Fields dialog runs it to draw the 16-icon strip in its Used in column.",
     "when": "Use it before you edit, rename or drop fields of a table, to see which ones are really used.",
-    "example": "```text\ndrag-lint repo field-usage --fields \"ID,QTY,NOTES\" --db _D-RAG\\App.sqlite --json\n```\n\nreturns, for each used field, the kinds of use (`dfm`, `grid`, `lookup`, `code`); `NOTES` is absent when nothing uses it.",
+    "example": "```text\ndrag-lint repo field-usage --fields \"ID,QTY,NOTES\" --db src\\cli\\_D-RAG\\drag-lint.sqlite\nID: code\n```\n\nprints, for each used field, the kinds of use (`dfm`, `grid`, `lookup`, `code`); `QTY` and `NOTES` are absent because nothing in this project uses them. `--json` returns `{\"usage\":[{\"field\":\"ID\",\"kinds\":[\"code\"]}]}`.",
     "flags": "`--fields \"A,B,C\"` the field names; `--db <index>` or `--project <project file>` names the index; `--json` prints the answer for the dialog and for scripts."
   },
   "wikiPage": "repo-field-usage",

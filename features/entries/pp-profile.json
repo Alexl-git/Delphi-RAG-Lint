@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint pp-profile` prints the compiler define set the indexer resolves for a project, platform and configuration, one symbol per line. With `--in <file.pas>` it prints the profile of the project that owns that file.",
     "when": "Run it when a preprocessor result looks wrong (a branch is parsed that you expect to be off) and you need to see the exact defines the index used before trusting a `preprocess-file` or index answer.",
-    "example": "```text\ndrag-lint pp-profile --dproj App.dproj --platform win64 --config Release\n```\n\nprints one define per line (lowercase, for example `cpu64bits` and `assembler`); compare them with the defines in the project options.",
+    "example": "```text\ndrag-lint pp-profile --dproj src\\cli\\drag-lint.dproj --platform win64 --config Release\nassembler\nconditionalexpressions\ncpu64bits\ncpux64\ndcc\n```\n\nprints one define per line (lowercase; 33 lines for this project, five shown); compare them with the defines in the project options.",
     "flags": "`--dproj PATH` names the project; `--platform win32|win64` and `--config Release|Debug` pick the build; `--in <file.pas>` with `--db <file.sqlite>` resolves the owning project of a unit instead."
   },
   "wikiPage": "pp-profile",

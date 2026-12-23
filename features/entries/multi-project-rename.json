@@ -10,7 +10,7 @@
   "help": {
     "what": "When a naming finding from `drag-lint lint` (const-casing, type-name-prefix and the other naming rules) sits in a unit that several indexed projects compile, the rename is checked in every owning project and applied in all of them or in none. In the IDE the Fix action lists the owning projects and asks for a confirmation first.",
     "when": "Use it when a quick-fix on a shared unit would otherwise rename the symbol in one project and leave the others failing to compile. The all-or-none rule is the reason to prefer it over a text replace across projects.",
-    "example": "```text\ndrag-lint lint src\\Shared\\Consts.pas --fix --fix-line 14 --fix-rule const-casing --db _D-RAG\\App.sqlite\n```\n\nshows the rename for the constant on line 14 and, when other projects compile the unit, names them; in the IDE the lightbulb on the finding asks you to confirm the project list before anything is written.",
+    "example": "```text\ndrag-lint lint src\\Shared\\Consts.pas --fix --fix-line 14 --fix-rule const-casing --db _D-RAG\\App.sqlite\nautofix: no fixable findings (of 0 finding(s))\n```\n\nis what the command prints when line 14 has no `const-casing` finding; with one, it shows the rename for the constant and, when other projects compile the unit, names them. In the IDE the lightbulb on the finding asks you to confirm the project list before anything is written.",
     "flags": "The rename uses the `lint --fix` flags: `--fix-rule <id>` picks the naming rule, `--fix-line <L>` the line, `--db <db>` the index of the project you are in; `drag-lint rules --category naming` lists the rules that can be fixed. The other owners are found from the shared-unit marker and the manifest."
   },
   "wikiPage": "Multi-Project-Rename",

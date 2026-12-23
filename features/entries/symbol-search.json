@@ -10,7 +10,7 @@
   "help": {
     "what": "The IDE command drag-lint > Symbol Search..., bound to Ctrl+Alt+T, finds types, methods and fields by part of their name across the indexed projects. A selector beside the box picks where the typed letters must sit: anywhere in order (default), contains, or starts with. The command-line twin is `drag-lint query --name <symbol-name>`.",
     "when": "Use it when you know or can guess a symbol name but not its file.",
-    "example": "Press Ctrl+Alt+T, type `ordpost` and pick the hit from the list; the editor opens at its declaration. On the command line: `drag-lint query --name Post --db _D-RAG\\App.sqlite`.",
+    "example": "Press Ctrl+Alt+T, type `ordpost` and pick the hit from the list; the editor opens at its declaration. On the command line: `drag-lint query --name NoDbResolved --db src\\cli\\_D-RAG\\drag-lint.sqlite`, which prints `function  NoDbResolved  DRagLint.CLI.Common.NoDbResolved (const ADbPath, AVerb: string): Boolean  (...)` and `1 match(es)`.",
     "flags": "`drag-lint query --name`: `--name <symbol-name>`, `--exact` switches the fuzzy fallback off, `--case-sensitive` restores byte-exact matching, `--project <x.dproj>` picks the project's index, `--db`, `--json`."
   },
   "wikiPage": "Symbol-Search",

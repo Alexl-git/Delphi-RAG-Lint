@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint wiring --qname <IIntf|TForm>` shows the bindings the compiler does not make obvious: the Spring4D container registrations that resolve an interface to a class, and the DFM event hookups of a form (which handler an event really calls). `drag-lint wiring --coverage` lists the DI registrations that were not resolved to an interface-to-class pair. In the IDE: drag-lint > Uses & Dependencies > Show Wiring (Spring4D DI + DFM events)....",
     "when": "Use it when you trace how an interface gets resolved at run time, or which handler a DFM event really calls.",
-    "example": "```text\ndrag-lint wiring --qname IOrderService --db _D-RAG\\App.sqlite\n```\n\nprints the container registrations that bind `IOrderService` and the class each one resolves to.",
+    "example": "```text\ndrag-lint wiring --qname ISymbolStore --db src\\cli\\_D-RAG\\drag-lint.sqlite\nISymbolStore\n  (no DI or DFM wiring found)\n```\n\nprints the container registrations that bind the interface and the class each one resolves to; drag-lint itself uses no Spring4D container, so it answers `(no DI or DFM wiring found)`.",
     "flags": "`--qname <IIntf|TForm>` the interface or form; `--coverage` lists unresolved registrations instead; `--db <file.sqlite>`; `--format text|json`."
   },
   "wikiPage": "Show-Wiring-Spring4D-DI-DFM-events",

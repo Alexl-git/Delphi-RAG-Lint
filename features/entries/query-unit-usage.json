@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint query unit-usage --unit <UnitName>` shows which files reference a unit and which only import it. With `--in <file.pas>` it lists which of the unit's exports that one file actually uses; an empty answer means the uses entry is a dead import.",
     "when": "Use it when cleaning a uses clause, checking an unused-unit-in-uses finding, or judging how widely a unit is relied on before you change it.",
-    "example": "```text\ndrag-lint query unit-usage --unit OrderUtils --in src\\Report.pas --db _D-RAG\\App.sqlite\n```\n\nprints the symbols of `OrderUtils` that `Report.pas` references, or nothing when the import is dead.",
+    "example": "```text\ndrag-lint query unit-usage --unit DRagLint.Core.Interfaces --in src\\cli\\DRagLint.CLI.Common.pas --db src\\cli\\_D-RAG\\drag-lint.sqlite\nfile: ...\\src\\cli\\DRagLint.CLI.Common.pas\nunit: DRagLint.Core.Interfaces\n  UNRESOLVED_INCLUDE_MARK          DRagLint.Core.Interfaces.UNRESOLVED_INCLUDE_MARK UNUSED\n```\n\nlists the symbols of the unit and marks each `UNUSED` or used by the file; a unit whose symbols are all `UNUSED` is a dead import.",
     "flags": "`--unit <UnitName>` the unit; `--in <file.pas>` one consumer; `--limit N` caps the file list when `--in` is absent; `--db` names the index; `--json` prints rows for tools."
   },
   "wikiPage": "query-unit-usage",

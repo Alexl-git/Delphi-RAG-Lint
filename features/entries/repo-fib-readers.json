@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint repo fib-readers --db <project index>` lists every routine that still names a FIB$ registry table or generator (FIB$FIELDS_INFO, FIB$DATASETS_INFO, FIB$ENUMVALUES and so on). It searches the index text of .pas, .dfm and .sql files, gives each hit a class (write, read, pipe, name or message; comments only with `--all`) and groups the hits per routine with the FIB$ names and lines. Read-only.",
     "when": "Use it when you move a project off the FIBPlus FIB$ tables onto the field repository and need the list of places to switch.",
-    "example": "```text\ndrag-lint repo fib-readers --db _D-RAG\\App.sqlite --output fib-readers.txt\n```\n\nwrites the per-routine inventory to `fib-readers.txt`; add `--json` for a script.",
+    "example": "```text\ndrag-lint repo fib-readers --db src\\cli\\_D-RAG\\drag-lint.sqlite --output fib-readers.txt\n...\\src\\charts\\DRagLint.Charts.Trace.Walk.pas line 120  DRagLint.Charts.Trace.Walk.RT_FB_SNAPSHOT  name  FIB$DATASETS_INFO,FIB$FIELDS_INFO\n...\\src\\charts\\DRagLint.Charts.Trace.Walk.pas line 3491  DRagLint.Charts.Trace.Walk.TTraceWalker.WriteStatementStop  read  FIB$DATASETS_INFO\n```\n\nwrites the per-routine inventory (file:line, routine, class write / read / pipe / name / message, the table or generator) to `fib-readers.txt`; add `--json` for a script.",
     "flags": "`--db <index>` or `--project <project file>` names the index; `--all` adds comment mentions; `--json` for tools; `--output <file>` writes the result to a file."
   },
   "wikiPage": "repo-fib-readers",

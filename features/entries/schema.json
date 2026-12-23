@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint schema --db <file.sqlite>` prints the live schema of an index database: the schema version, every table and column, and the row counts, read-only. It is self-documenting, so the answer is always the schema the file really has.",
     "when": "Use it before you write a `drag-lint sql` query against an index, to learn the table and column names and to see how much data each table holds.",
-    "example": "```text\ndrag-lint schema --db _D-RAG\\App.sqlite --format json --output schema.json\n```\n\nwrites the tables, columns and row counts to `schema.json`.",
+    "example": "```text\ndrag-lint schema --db src\\cli\\_D-RAG\\drag-lint.sqlite --format json --output schema.json\n```\n\nwrites the schema version, the tables, columns and row counts to `schema.json`, for example `\"schema_version\": 30` and `{ \"name\": \"alias_events\", \"row_count\": 136385, ... }`; the command itself prints nothing.",
     "flags": "`--db <file.sqlite>` is required; `--format text|json` (or `--json`) chooses the format; `--output <file>` writes it to a file."
   },
   "wikiPage": "schema",

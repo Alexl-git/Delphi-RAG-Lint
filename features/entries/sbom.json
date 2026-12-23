@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint sbom --project <x.dproj>` writes a CycloneDX 1.6 JSON software bill of materials from the index: the application, its library components and their dependencies. It groups every unit of the compile closure into components named from an editable library catalogue (supplier, version, licence, purl); libraries it does not know are listed as unknown supplier.",
     "when": "Use it when a customer, an auditor or the EU Cyber Resilience Act asks which third-party code your application contains.",
-    "example": "```text\ndrag-lint sbom --project App.dproj --output App.cdx.json --app-version 4.2.0 --map App.map --bsi --creator \"Build team\" --creator-email build@example.com\n```\n\nwrites the SBOM, marks which units the linker really linked (from the map file) and fills the BSI TR-03183-2 fields, naming each one it could not fill.",
+    "example": "```text\ndrag-lint sbom --project src\\cli\\drag-lint.dproj --output App.cdx.json --app-version 4.2.0\nsbom: CycloneDX 1.6 written to App.cdx.json -- 974 unit(s), 3 without a catalogue row\n```\n\nwrites the SBOM. Add `--map App.map` to mark which units the linker really linked and `--bsi --creator \"Build team\" --creator-email build@example.com` to fill the BSI TR-03183-2 fields; each field it could not fill is named (the map and BSI options were not run here).",
     "flags": "`--output <file.cdx.json>`; `--exe <delivered.exe>` and `--app-version <v>` describe the application; `--db` and `--library-db` name the indexes; `--catalogue <file.json>` the library catalogue; `--map <file.map>` marks linked units; `--bsi` with `--creator` and `--creator-email` writes the BSI fields; `--vex <file.json>` adds vulnerability statements."
   },
   "wikiPage": "sbom",

@@ -10,7 +10,7 @@
   "help": {
     "what": "`rtti-unavailable` is a lint rule (off by default, run by `drag-lint lint-all`, `lint-project` and `lint`): it reports declarations that lose classic or extended RTTI, such as typeless enums, record properties, narrowing directives, published generics and inline field types. Generated persistence classes need complete RTTI, so these are the shapes that silently break them.",
     "when": "Turn it on when classes are read through RTTI (persistence, streaming, data binding) and you want to catch a declaration shape that would make the runtime see less than the source says.",
-    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule rtti-unavailable\n```\n\nprints each declaration that loses RTTI, with the file, line and the reason.",
+    "example": "```text\ndrag-lint lint-all --db src\\cli\\_D-RAG\\drag-lint.sqlite --rule rtti-unavailable\nlint-all: 0 finding(s) -- 0 error(s), 0 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nprints each declaration that loses RTTI, with the file, line and the reason (none in drag-lint itself).",
     "flags": "`--rule rtti-unavailable` runs the rule although it is off by default; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report; `drag-lint rules --rule rtti-unavailable` shows its description."
   },
   "wikiPage": "rtti-unavailable",

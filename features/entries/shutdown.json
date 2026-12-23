@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint stop-now` asks running engines (the language server, `cycles --fix`, and the long `index` and `lint-all` runs) to close their stores and stand down, without killing them; only `--force` terminates an engine that does not answer. The request travels over a named pipe that only the creating user can open. An `index` or `lint-all` run exits 4 when it was stopped this way.",
     "when": "Use it when you need to rebuild an index that running engines hold open, or replace a running engine, and you want the stores closed cleanly first.",
-    "example": "```text\ndrag-lint stop-now --db _D-RAG\\App.sqlite --dry-run\ndrag-lint stop-now --db _D-RAG\\App.sqlite --wait 30\n```\n\nthe first lists the engines it would ask; the second asks them and waits up to 30 seconds for them to stand down.",
+    "example": "```text\ndrag-lint stop-now --db src\\cli\\_D-RAG\\drag-lint.sqlite --dry-run\nno running drag-lint engine of this user/session holds the named database(s) (13 engine(s) reachable).\ndrag-lint stop-now --db src\\cli\\_D-RAG\\drag-lint.sqlite --wait 30\n```\n\nthe first lists the engines it would ask (here none holds that database); the second (not run here) asks them and waits up to 30 seconds for them to stand down.",
     "flags": "`--db <file.sqlite>` (repeatable) limits the request to engines holding that index; `--wait <sec>` waits for them to finish; `--dry-run` only lists them; `--force` terminates an engine that does not answer."
   },
   "wikiPage": "Features",

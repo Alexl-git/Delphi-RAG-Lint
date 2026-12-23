@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint purge-locals --db <index>` is a size escape hatch for an index that has grown too large: it deletes local-variable and parameter symbols and runs VACUUM to give the disk space back. The call graph is unchanged, and the dropped symbols return the next time the project is indexed. In the IDE: drag-lint > Index & Maintenance > Shrink Index (purge locals)....",
     "when": "Use it when an index file is bigger than you want and you do not need per-local symbol lookups right now (hover on a local, local-variable rules).",
-    "example": "```text\ndrag-lint purge-locals --db _D-RAG\\App.sqlite --json\n```\n\nprints a summary of what was removed. Close the IDE or stop engines first, because VACUUM needs the database to itself.",
+    "example": "```text\ndrag-lint purge-locals --db src\\cli\\_D-RAG\\drag-lint.sqlite --json\n{ \"db\": \"...\", \"removed\": 113104, \"size_before\": 752463872, \"size_after\": 601882624 }\n```\n\nprints a summary of what was removed (run here on a private copy of the index). Close the IDE or stop engines first, because VACUUM needs the database to itself.",
     "flags": "`--db PATH` is required and names the index to shrink; `--json` prints the counts for a script."
   },
   "wikiPage": "purge-locals",

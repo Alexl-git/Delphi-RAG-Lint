@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint query regions` counts or lists the indexed symbols inside each REGION of a unit, for example the DB-RAD regions of generated ORM code. `--region` matches a region id, key or mask, and a body-fragment region names its enclosing routine.",
     "when": "Use it before regenerating or adopting a region, to see exactly what it holds and which routines live inside it.",
-    "example": "```text\ndrag-lint query regions --in OrderData.pas --list --db _D-RAG\\App.sqlite\n```\n\nprints each region of `OrderData.pas` with its symbols; leave `--list` out for counts only.",
+    "example": "```text\ndrag-lint query regions --in DRagLint.CLI.pas --list --db src\\cli\\_D-RAG\\drag-lint.sqlite\n0 region(s), 0 symbol(s)\n```\n\nprints each `{$REGION}` of the unit with its symbols; drag-lint's own sources use none, so this index answers `0 region(s)`. Leave `--list` out for counts only.",
     "flags": "`--in <path|tail|mask>` selects the unit; `--region <id|key|mask>` selects regions; `--list` prints the symbols instead of counts; `--db` names the index; `--json` prints rows for tools."
   },
   "wikiPage": "query-regions",
