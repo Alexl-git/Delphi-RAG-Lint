@@ -659,6 +659,10 @@ begin
   References.Add(Ref);
 end;
 
+const
+  /// <summary>Kinds of type declaration that can be nested in a class, record or interface (MISSINGDOCALIAS25).</summary>
+  NESTABLE_TYPE_KINDS = [skClass, skRecord, skInterface, skEnum, skTypeAlias, skClassRef];
+
 function TWalkState.Emit(AKind: TSymbolKind; const AName, AQualifiedName: string; AParentSymbolIdx: Integer; const ARangeNode: TTSNode; const ASignature,
   AModifiers, AHeritage: string; AIsVirtual: Boolean; AIsHelper: Boolean; const APropAccess: string;
   const ADirectives: string; AVisExplicit: Boolean; const AGenericParams: string): Integer;
@@ -671,6 +675,11 @@ begin
   Sym.QualifiedName:= AQualifiedName;
   Sym.Signature    := ASignature;
   Sym.Modifiers    := AModifiers;
+  { 2.5 MISSINGDOCALIAS25: a type nested in a class/record/interface carries its section's visibility, as a field
+    or method does; unstamped, missing-doc's public-only SQL could not tell a strict private alias from a public one. }
+  if (AModifiers = '') and (AKind in NESTABLE_TYPE_KINDS) and (AParentSymbolIdx >= 0) and (AParentSymbolIdx < Symbols.Count) and
+     (Symbols[AParentSymbolIdx].Kind in [skClass, skRecord, skInterface]) then
+    Sym.Modifiers:= CurrentVisibility;
   Sym.Section      := CurrentSection;
   Sym.PropAccess   := APropAccess; { v17 (Task 6/R1): ro/rw/wo for a property; '' otherwise }
   Sym.Heritage     := AHeritage; { v11 (M1): class/interface ancestor list text; v15: helper target when IsHelper }
