@@ -3476,7 +3476,7 @@ begin
   if not Any then Result:= nil;
 end;
 
-procedure TQueryRule.TakeMatch(const AMatch: TTSQueryMatch; APlan, ADecls: TObject; const ASource, AColSource: TBytes;  // dl:ok too-many-exit-points@566d -- REVIEWED 2026-12-20 v200 LINTSPEED: the loop body of Run moved out unchanged; each Exit was a Continue, one per exemption; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+procedure TQueryRule.TakeMatch(const AMatch: TTSQueryMatch; APlan, ADecls: TObject; const ASource, AColSource: TBytes;  // dl:ok too-many-exit-points@80a0 -- REVIEWED 2026-12-20 v200 LINTSPEED: the loop body of Run moved out unchanged; each Exit was a Continue, one per exemption; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: re-hashed after the INT24 merge (TakeMatch grew by 5 lines); reason re-read and unchanged
   const AFilePath: string; AFound: TList<TLintFinding>);
 var
   Captures   : TTSQueryCaptureArray;

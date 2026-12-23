@@ -3278,7 +3278,7 @@ var
   Prefix: string;
   Loops : string;  // '|i|j': variables of the for loops enclosing the node being scanned
 
-  function Scan(const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@296c -- REVIEWED 2026-12-23 INTFP24: recursive scan, each Exit is a found / not-found guard of one node kind
+  function Scan(const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@5f7c -- REVIEWED 2026-12-23 INTFP24: recursive scan, each Exit is a found / not-found guard of one node kind; REVIEWED 2026-12-23 SELFLZ24: re-hashed after the INT24 merge; reason re-read and unchanged (guard exits only)
   var
     I: Integer;
     L: TTSNode;
@@ -5455,7 +5455,7 @@ var
       end;
   end;
 
-  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@4e17, deep-nesting@dbd0, cyclomatic-complexity@9d07, cognitive-complexity@e2d7 -- REVIEWED 2026-11-21 SLZ-S04: measured 626 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands; REVIEWED 2026-12-20 v171 OBRPATH: dead-store path rule, its walk lives in DeadStoreFate; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@6ae6, deep-nesting@dbd0, cyclomatic-complexity@7b13, cognitive-complexity@3f23 -- REVIEWED 2026-11-21 SLZ-S04: measured 626 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands; REVIEWED 2026-12-20 v171 OBRPATH: dead-store path rule, its walk lives in DeadStoreFate; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: CheckRoutine grew in 2.4 (867 lines); still one dispatch over statement kinds, deferral stands
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
     AIn, AOut: TArray<TDefAsgnVal>; ExitVal: TDefAsgnVal;
