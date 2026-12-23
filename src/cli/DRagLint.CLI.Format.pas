@@ -87,6 +87,7 @@ begin
 
   { 1.40 IDX-LOCK: purge MUTATES the index -- take <db>.indexing.lock like `index` does. }
   if ConfigDbRedirectsWrite('purge-locals', AArgs, '') then Exit(2);
+  if ForeignDbWriteRefused('purge-locals', AArgs.DbPath) then Exit(2); { 2.4 ISOWRITE: isolated copy vs a machine-manifest DB }
   if not AcquireIndexLock(AArgs.DbPath, {AQuiet=}False, 'purge-locals') then Exit(2);
   SizeBefore:= TFile.GetSize(AArgs.DbPath);
   { Read-WRITE open (purge MUTATES) -- same path as index/rename/safe-delete, NOT

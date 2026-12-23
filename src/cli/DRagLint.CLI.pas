@@ -19426,6 +19426,7 @@ begin
   if DbPath = '' then begin Writeln(ErrOutput, 'fb-snapshot: --db <sql.sqlite> required'); Exit(2); end;
   { 1.40 IDX-LOCK: this verb writes the index -- take <db>.indexing.lock like `index` does. }
   if ConfigDbRedirectsWrite('fb-snapshot', AArgs, '') then Exit(2);
+  if ForeignDbWriteRefused('fb-snapshot', DbPath) then Exit(2); { 2.4 ISOWRITE: isolated copy vs a machine-manifest DB }
   if not AcquireIndexLock(DbPath, {AQuiet=}False, 'fb-snapshot') then Exit(2);
   Store:= TSQLiteSymbolStore.Create(DbPath);
   try
@@ -26534,6 +26535,7 @@ begin
 
   { 1.40 IDX-LOCK: the recompile writes findings into the index -- take <db>.indexing.lock. }
   if (Length(AArgs.DbPaths) > 0) and ConfigDbRedirectsWrite('refresh-findings', AArgs, AArgs.ProjectPath) then Exit(2);
+  if ForeignDbWriteRefused('refresh-findings', DbPath) then Exit(2); { 2.4 ISOWRITE: isolated copy vs a machine-manifest DB }
   if not AcquireIndexLock(DbPath, {AQuiet=}False, 'refresh-findings') then Exit(2);
   Store:= TSQLiteSymbolStore.Create(DbPath);
   Store.Migrate;
@@ -33104,6 +33106,7 @@ begin
         // and the recompile (RefreshProjectFindingsCore) -- no second store.
         { 1.40 IDX-LOCK: this phase rescans and recompiles INTO the index -- take <db>.indexing.lock. }
         if ConfigDbRedirectsWrite('reconcile-project', AArgs, ProjectFile) then Exit(2);
+        if ForeignDbWriteRefused('reconcile-project', CohDbPath) then Exit(2); { 2.4 ISOWRITE: isolated copy vs a machine-manifest DB }
         if not AcquireIndexLock(CohDbPath, {AQuiet=}False, 'reconcile-project') then Exit(2);
         Store:= TSQLiteSymbolStore.Create(CohDbPath);
         Store.Migrate;

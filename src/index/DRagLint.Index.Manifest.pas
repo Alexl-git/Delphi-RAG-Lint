@@ -706,6 +706,29 @@ type
       /// </remarks>
       class function ConfiguredStudio(const AEngineDir: string): string; static;
 
+      /// <summary>2.4 ISOWRITE: the manifests that belong to the MACHINE rather than to the engine
+      /// copy in AEngineDir -- %APPDATA%\drag-lint\drag-lint.json (installed layout v2) and the
+      /// drag-lint.json beside the engine the IDE plugin runs (HKCU\Software\drag-lint\DelphiPlugin,
+      /// value ExePath, when it is an absolute path).</summary>
+      /// <param name="AEngineDir">Directory containing the running drag-lint EXE.</param>
+      /// <returns>Full paths of the files that exist, without duplicates; the engine's own
+      /// manifests (beside AEngineDir, or named by DRAGLINT_MANIFEST) are left out.</returns>
+      /// <remarks>Read-only. Touches: file system, environment, registry (read).</remarks>
+      class function MachineManifestPaths(const AEngineDir: string): TArray<string>; static;
+
+      /// <summary>2.4 ISOWRITE: does a machine manifest (MachineManifestPaths) name ADbPath as the
+      /// database of one of its sections (a project or library DB)?</summary>
+      /// <param name="AEngineDir">Directory containing the running drag-lint EXE.</param>
+      /// <param name="ADbPath">The database a verb is about to write; relative paths resolve against the CWD.</param>
+      /// <param name="AManifestFile">Out: the machine manifest that names it ('' when none).</param>
+      /// <param name="ASection">Out: that manifest's section name ('' when none).</param>
+      /// <returns>True when a machine manifest names ADbPath (case-insensitive full-path compare).
+      /// False when none does, ADbPath is '', or every machine manifest fails to parse.</returns>
+      /// <remarks>An unparsable machine manifest names nothing (it is skipped, no warning): the guard
+      /// protects the DBs a readable manifest lists, it does not stop work on a broken one.
+      /// Touches: file system, environment, registry (read).</remarks>
+      class function ForeignDbOwner(const AEngineDir, ADbPath: string; out AManifestFile, ASection: string): Boolean; static;
+
       const
         /// <summary>Top-level manifest key that isolates an engine copy (see IsIsolated).</summary>
         ISOLATED_KEY = 'isolated';
@@ -1283,6 +1306,7 @@ implementation
 
 uses
   Winapi.Windows           { SetEnvironmentVariable -- the migrate note's once-per-process-tree flag }
+  , System.Win.Registry    { MachineManifestPaths: the IDE plugin's ExePath (read-only) }
   , DRagLint.Core.JsonFile   { WriteJsonFileAtomic -- pretty, no BOM, atomic }
   ;
 
@@ -1986,6 +2010,75 @@ begin
   var Explicit:= Trim(GetEnvironmentVariable(TInstalledLayout.MANIFEST_ENV));
   if (Explicit <> '') and ManifestIsolated(TPath.GetFullPath(Explicit)) then Exit(True);
   Result:= ExeDirIsolated(AEngineDir);
+end;
+
+class function TManifestIO.MachineManifestPaths(const AEngineDir: string): TArray<string>;
+const
+  PLUGIN_KEY = 'Software\drag-lint\DelphiPlugin';
+var
+  Found: TList<string>;
+  Own: TArray<string>;
+
+  procedure AddCandidate(const APath: string);
+  begin
+    if (APath = '') or TPath.IsRelativePath(APath) or not TFile.Exists(APath) then Exit;
+    var Full: string:= ExpandFileName(APath);
+    for var O: string in Own do
+      if SameText(O, Full) then Exit;
+    for var F: string in Found do
+      if SameText(F, Full) then Exit;
+    Found.Add(Full);
+  end;
+
+begin
+  Own:= [];
+  if AEngineDir <> '' then Own:= Own + [ExpandFileName(TPath.Combine(AEngineDir, 'drag-lint.json'))];
+  var Explicit: string:= Trim(GetEnvironmentVariable(TInstalledLayout.MANIFEST_ENV));
+  if Explicit <> '' then Own:= Own + [ExpandFileName(Explicit)];
+  Found:= TList<string>.Create;
+  try
+    AddCandidate(TInstalledLayout.AppDataManifestFor(GetEnvironmentVariable('APPDATA')));
+    var Reg:= TRegistry.Create(KEY_READ);
+    try
+      Reg.RootKey:= HKEY_CURRENT_USER;
+      if Reg.OpenKeyReadOnly(PLUGIN_KEY) and Reg.ValueExists('ExePath') then
+      begin
+        var ExePath: string:= Trim(Reg.ReadString('ExePath'));
+        if (ExePath <> '') and not TPath.IsRelativePath(ExePath) then
+          AddCandidate(TPath.Combine(ExtractFilePath(ExePath), 'drag-lint.json'));
+      end;
+    finally
+      Reg.Free;
+    end;
+    Result:= Found.ToArray;
+  finally
+    Found.Free;
+  end;
+end;
+
+class function TManifestIO.ForeignDbOwner(const AEngineDir, ADbPath: string; out AManifestFile, ASection: string): Boolean;
+begin
+  Result:= False;
+  AManifestFile:= '';
+  ASection:= '';
+  if ADbPath = '' then Exit;
+  var Target: string:= ExpandFileName(ADbPath);
+  for var M: string in MachineManifestPaths(AEngineDir) do
+  begin
+    var Manifest: TIndexManifest;
+    try
+      Manifest:= ParseText(TFile.ReadAllText(M), ExtractFilePath(M));
+    except
+      on E: Exception do Continue; // dl:ok try-except-swallowed -- REVIEWED 2026-12-22 ISOWRITE24: an unreadable machine manifest names no DB (documented in ForeignDbOwner remarks)
+    end;
+    for var S: TIndexSection in Manifest.Sections do
+      if SameText(ExpandSectionDb(Manifest, S), Target) then
+      begin
+        AManifestFile:= M;
+        ASection:= S.Name;
+        Exit(True);
+      end;
+  end;
 end;
 
 class function TManifestIO.EngineIsDeployed(const AEngineDir: string): Boolean;
