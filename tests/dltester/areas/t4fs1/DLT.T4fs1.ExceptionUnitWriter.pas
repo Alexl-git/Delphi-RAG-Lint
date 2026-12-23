@@ -248,8 +248,21 @@ begin
     var ChanCount: Integer:= TRegEx.Matches(Block4, '//\s*Data Channel %d is not set up properly').Count;
     FRec.Add('RENAME: the message appears exactly ONCE in the block', ChanCount = 1, 'occurrences: ' + IntToStr(ChanCount));
     // ---- controls 6,8: the call-site rewrite
-    var Fix6: string:= TT3.Go(GFx, ['lint', GFx.P('a\src\uRaises.pas'), '--db', TT4fDb.Guard(DbA), '--config', CfgOn, '--fix', '--fix-rule', 'raise-bare-exception',
-      '--apply', '--no-compile-gate']).Both;
+    { 2.4 DLAUTOFIX24: raise-bare-exception is a suggestion-tier fix -- a batch --apply never writes it, one site at a time
+      (--fix-line L --fix-rule raise-bare-exception --apply) does (docs\wiki\autofix-tiers.md). So the sites are fixed one by one,
+      the first remaining raise Exception.Create(' each round (a uses edit moves the lines below it), until none is left. }
+    var Fix6: string:= '';
+    while True do
+    begin
+      var Site: TMatch:= TRegEx.Match(GFx.Text('a\src\uRaises.pas'), 'raise\s+Exception\.Create\(''');
+      if not Site.Success then
+        Break;
+      var SiteLine: Integer:= TRegEx.Matches(Copy(GFx.Text('a\src\uRaises.pas'), 1, Site.Index - 1), #10).Count + 1;
+      Fix6:= Fix6 + TT3.Go(GFx, ['lint', GFx.P('a\src\uRaises.pas'), '--db', TT4fDb.Guard(DbA), '--config', CfgOn, '--fix', '--fix-line', IntToStr(SiteLine),
+        '--fix-rule', 'raise-bare-exception', '--apply', '--no-compile-gate']).Both;
+      if TRegEx.Match(GFx.Text('a\src\uRaises.pas'), 'raise\s+Exception\.Create\(''').Index = Site.Index then
+        Break;  { no progress: the site was not rewritten, the checks below say so }
+    end;
     var Src6: string:= GFx.Text('a\src\uRaises.pas');
     FRec.Add('REWRITE: lint --fix --apply was not refused by the compile gate', not TRegEx.IsMatch(Fix6, 'REFUSED \('));
     FRec.Add('REWRITE: the renamed class is what the raise site now names', M(Src6, 'raise\s+EChannelBad\.Create\('), 'the rewrite must read the map from the UNIT, not re-derive a name');

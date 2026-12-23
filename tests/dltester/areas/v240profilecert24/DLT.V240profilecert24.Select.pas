@@ -88,7 +88,9 @@ begin
     FRec.Add('index exit 0', TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]).ExitCode = 0, 'the scratch index failed');
     SetEnvironmentVariable(PChar(CSwitch), PChar('1'));
     try
-      var Full: TDLRunResult:= TTwinKit.Eng(Fx, ['lint-all', '--db', Fx.Db, '--no-reindex', '--library-db', 'none', '--json']);
+      { 2.4 IDXEVID24: index-possibly-out-of-range is OFF by default and the cert profile opts it in, so the default run
+        names it with --enable to compare like with like }
+      var Full: TDLRunResult:= TTwinKit.Eng(Fx, ['lint-all', '--db', Fx.Db, '--no-reindex', '--library-db', 'none', '--json', '--enable', CRule]);
       var Cert: TDLRunResult:= TTwinKit.Eng(Fx, ['lint-all', '--db', Fx.Db, '--no-reindex', '--library-db', 'none', '--json', '--profile', 'cert']);
       FRec.Add('cert: reports the cert-labelled finding', Cert.StdOut.Contains('"rule": "' + CRule + '"'), 'finding lost under --profile cert: ' + Cert.StdOut);
       { findings unchanged: every rule the cert run names has the same count in the default run (and the cert run is not empty) }

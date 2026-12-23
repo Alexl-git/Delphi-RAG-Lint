@@ -21,27 +21,27 @@ FIXTURE: Target6's fresh window is P1..P5 (+1 more)	static+runtime	1
 CASE-WINDOW a grown window is reported	static+runtime	1	
 CASE-WINDOW a grown window is FIXABLE	static+runtime	1	
 CASE-WINDOW no "not auto-fixed" refusal	static+runtime	1	
-CONTROL-FOREIGN the foreign window is reported	static+runtime	1	
+CONTROL-FOREIGN the foreign window is not reported (2.4 O-FP1: the index cannot vouch)	static+runtime	1	
 CONTROL-FOREIGN the foreign window is NOT fixable	static+runtime	1	
-CONTROL-FOREIGN the refusal names the unheld unit	static+runtime	1	
+CONTROL-FOREIGN no not-auto-fixed refusal (nothing reported)	static+runtime	1	
 CASE-SHIFT a shifted window is reported	static+runtime	1	
 CASE-SHIFT a shifted window is FIXABLE	static+runtime	1	
 CASE-SHIFT no "not auto-fixed" refusal	static+runtime	1	
 CASE-UNWINDOWED a window that closed on a visible drop is reported	static+runtime	1	
 CASE-UNWINDOWED a window that closed on a visible drop is FIXABLE	static+runtime	1	
 CASE-UNWINDOWED no "not auto-fixed" refusal	static+runtime	1	
-CASE-HIDDEN-LOSS a shrunken hidden window is reported	static+runtime	1	
+CASE-HIDDEN-LOSS a shrunken hidden window is not reported (2.4 O-FP1)	static+runtime	1	
 CASE-HIDDEN-LOSS a shrunken hidden window is NOT fixable	static+runtime	1	
-CASE-HIDDEN-LOSS the fix is refused	static+runtime	1	
-CASE-PUSHED-OUT a pushed-out window with a hidden loss is reported	static+runtime	1	
+CASE-HIDDEN-LOSS no not-auto-fixed refusal (nothing reported)	static+runtime	1	
+CASE-PUSHED-OUT a pushed-out window with a hidden loss is not reported (2.4 O-FP1)	static+runtime	1	
 CASE-PUSHED-OUT a pushed-out window with a hidden loss is NOT fixable	static+runtime	1	
-CASE-PUSHED-OUT the fix is refused	static+runtime	1	
-CASE-STORE-ORDER a store-order window with a hidden loss is reported	static+runtime	1	
+CASE-PUSHED-OUT no not-auto-fixed refusal (nothing reported)	static+runtime	1	
+CASE-STORE-ORDER a store-order window with a hidden loss is not reported (2.4 O-FP1)	static+runtime	1	
 CASE-STORE-ORDER a store-order window with a hidden loss is NOT fixable	static+runtime	1	
-CASE-STORE-ORDER the fix is refused	static+runtime	1	
-CASE-CONFIDENCE a confidence-only difference with a hidden loss is reported	static+runtime	1	
+CASE-STORE-ORDER no not-auto-fixed refusal (nothing reported)	static+runtime	1	
+CASE-CONFIDENCE a confidence-only difference with a hidden loss is not reported (2.4 O-FP1)	static+runtime	1	
 CASE-CONFIDENCE a confidence-only difference with a hidden loss is NOT fixable	static+runtime	1	
-CASE-CONFIDENCE the fix is refused	static+runtime	1	
+CASE-CONFIDENCE no not-auto-fixed refusal (nothing reported)	static+runtime	1	
 FIX --fix --apply rewrote Target's window to (+2 more)	static+runtime	1	
 FIX --fix --apply kept the foreign entry in Target2's block	static+runtime	1	
 FIX --fix --apply shifted Target3's window to S1..S5 (+2 more)	static+runtime	1	

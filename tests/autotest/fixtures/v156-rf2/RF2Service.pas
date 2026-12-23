@@ -19,7 +19,7 @@ begin
   try
     Tmp:= 1 div Sender.ThreadCount;
   except
-    Tmp:= 0;
+    Sender.Tag:= 1;
   end;
 end;
 

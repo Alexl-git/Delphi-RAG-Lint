@@ -118,10 +118,7 @@ const
     'one-statement branch)|';
   CMixWant = '23:3  [warning] index-possibly-out-of-range: ''k'' is written here and reaches A[k] at line 24 with no guard ' +
     'bounding it to A''s range on both sides -- check it before the access; ERangeError is only the last resort (in P1; ' +
-    'fix raises EArgumentOutOfRangeException at line 24)|38:3  [warning] index-possibly-out-of-range: ''j'' is written ' +
-    'here and reaches A[j] at line 39 with no guard bounding it to A''s range on both sides -- check it before the ' +
-    'access; ERangeError is only the last resort (in P2; no autofix: the access sits in a condition or a one-statement ' +
-    'branch)|54:3  [warning] index-possibly-out-of-range: ''i'' is written here and reaches B[i] at line 55 with no guard ' +
+    'fix raises EArgumentOutOfRangeException at line 24)|54:3  [warning] index-possibly-out-of-range: ''i'' is written here and reaches B[i] at line 55 with no guard ' +
     'bounding it to B''s range on both sides -- check it before the access; ERangeError is only the last resort (in P3; ' +
     'fix raises EArgumentOutOfRangeException at line 55)|';
 begin
@@ -135,11 +132,13 @@ begin
     FRec.Add('big: finishes within bound', Bg.ElapsedMs < CBoundMs, Format('took %d ms (bound %d)', [Bg.ElapsedMs, CBoundMs]));
     FRec.Add('big: the two findings, unchanged', FindingTails(Bg.StdOut) = CBigWant,  // dl:ok string-equality-comparison@5c47 -- REVIEWED 2026-12-23 BOUNDPERF25: byte-identical findings are the point; case matters
       'got: ' + FindingTails(Bg.StdOut));
-    { mixed unit: for counters, Inc, a by-reference pass, guarded and unguarded accesses (findings of main 1b1b81e96) }
+    { mixed unit: for counters, Inc, a by-reference pass, guarded and unguarded accesses (findings of main 1b1b81e96, less P2's
+      A[j] at line 39: IDXEVID24 tier T1e -- the upper side is guarded (j < 5) and j's one reaching write copies the unwritten
+      parameter n, so the lower side holds and the rule is silent there by design) }
     var Mx: TDLRunResult:= TTwinKit.Eng(Fx, ['lint', Fx.P('mixed\Mixed.pas'), '--rule', CRule, '--no-budget']);
-    FRec.Add('mixed: the three findings, unchanged', FindingTails(Mx.StdOut) = CMixWant,  // dl:ok string-equality-comparison@df59 -- REVIEWED 2026-12-23 BOUNDPERF25: byte-identical findings are the point; case matters
+    FRec.Add('mixed: the two findings, unchanged', FindingTails(Mx.StdOut) = CMixWant,  // dl:ok string-equality-comparison@df59 -- REVIEWED 2026-12-23 BOUNDPERF25: byte-identical findings are the point; case matters
       'got: ' + FindingTails(Mx.StdOut));
-    FRec.Add('mixed: finding count line', Mx.StdOut.Contains('3 finding(s)'), 'stdout: ' + Mx.StdOut);
+    FRec.Add('mixed: finding count line', Mx.StdOut.Contains('2 finding(s)'), 'stdout: ' + Mx.StdOut);
   finally
     Fx.Free;
   end;
@@ -157,7 +156,7 @@ end;
 
 initialization
   TC4Registry.Add('V250BoundperfCheck', ['big: finishes within bound', 'big: the two findings, unchanged',
-    'mixed: the three findings, unchanged', 'mixed: finding count line']);
+    'mixed: the two findings, unchanged', 'mixed: finding count line']);
   TDUnitX.RegisterTestFixture(TDLTV250BoundperfTest);
 
 end.

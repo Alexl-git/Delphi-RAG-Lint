@@ -70,9 +70,9 @@ const
     (N: 'reverse-calltree, no --qname'; A: 'reverse-calltree|--db|%D'; J: '--json'; M: 'Usage: drag-lint reverse-calltree'),
     (N: 'reverse-calltree --json, not found'; A: 'reverse-calltree|--qname|%B|--db|%D'; J: '--json'; M: 'symbol not found'),
     (N: 'reverse-calltree --format json, not found'; A: 'reverse-calltree|--qname|%B|--db|%D'; J: '--format|json'; M: 'symbol not found'),
-    (N: 'outline, file in no index'; A: 'outline|--in|%N|--db|%D'; J: '--format|json'; M: 'no index that resolves'),
+    (N: 'outline, file in no index'; A: 'outline|--in|%N|--db|%D'; J: '--format|json'; M: 'ERROR: file not found'), { 2.4 CLITAILS25: a missing path, exit 2 }
     (N: 'outline, no --in'; A: 'outline|--db|%D'; J: '--format|json'; M: 'Usage: drag-lint outline'),
-    (N: 'outline --json, file in no index'; A: 'outline|--in|%N|--db|%D'; J: '--json'; M: 'no index that resolves'),
+    (N: 'outline --json, file in no index'; A: 'outline|--in|%N|--db|%D'; J: '--json'; M: 'ERROR: file not found'), { 2.4 CLITAILS25: a missing path, exit 2 }
     (N: 'query type-usage, no --in'; A: 'query|type-usage|--names|TFoo|--db|%D'; J: '--json'; M: 'requires --in'),
     (N: 'query type-usage, no --names'; A: 'query|type-usage|--in|%R|--db|%D'; J: '--json'; M: 'requires --names'),
     (N: 'query type-usage, --in missing'; A: 'query|type-usage|--in|%N|--names|TFoo|--db|%D'; J: '--json'; M: 'file not found'),

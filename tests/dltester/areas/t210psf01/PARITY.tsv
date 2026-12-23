@@ -37,27 +37,27 @@ autodoc__run_doc_drift_window_marker	FIXTURE: Target6's fresh window is P1..P5 (
 autodoc__run_doc_drift_window_marker	CASE-WINDOW a grown window is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	CASE-WINDOW a grown window is FIXABLE	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	CASE-WINDOW no "not auto-fixed" refusal	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
-autodoc__run_doc_drift_window_marker	CONTROL-FOREIGN the foreign window is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CONTROL-FOREIGN the foreign window is not reported (2.4 O-FP1: the index cannot vouch)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	CONTROL-FOREIGN the foreign window is NOT fixable	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
-autodoc__run_doc_drift_window_marker	CONTROL-FOREIGN the refusal names the unheld unit	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CONTROL-FOREIGN no not-auto-fixed refusal (nothing reported)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	CASE-SHIFT a shifted window is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	CASE-SHIFT a shifted window is FIXABLE	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	CASE-SHIFT no "not auto-fixed" refusal	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	CASE-UNWINDOWED a window that closed on a visible drop is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	CASE-UNWINDOWED a window that closed on a visible drop is FIXABLE	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	CASE-UNWINDOWED no "not auto-fixed" refusal	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
-autodoc__run_doc_drift_window_marker	CASE-HIDDEN-LOSS a shrunken hidden window is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-HIDDEN-LOSS a shrunken hidden window is not reported (2.4 O-FP1)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	CASE-HIDDEN-LOSS a shrunken hidden window is NOT fixable	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
-autodoc__run_doc_drift_window_marker	CASE-HIDDEN-LOSS the fix is refused	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
-autodoc__run_doc_drift_window_marker	CASE-PUSHED-OUT a pushed-out window with a hidden loss is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-HIDDEN-LOSS no not-auto-fixed refusal (nothing reported)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-PUSHED-OUT a pushed-out window with a hidden loss is not reported (2.4 O-FP1)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	CASE-PUSHED-OUT a pushed-out window with a hidden loss is NOT fixable	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
-autodoc__run_doc_drift_window_marker	CASE-PUSHED-OUT the fix is refused	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
-autodoc__run_doc_drift_window_marker	CASE-STORE-ORDER a store-order window with a hidden loss is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-PUSHED-OUT no not-auto-fixed refusal (nothing reported)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-STORE-ORDER a store-order window with a hidden loss is not reported (2.4 O-FP1)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	CASE-STORE-ORDER a store-order window with a hidden loss is NOT fixable	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
-autodoc__run_doc_drift_window_marker	CASE-STORE-ORDER the fix is refused	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
-autodoc__run_doc_drift_window_marker	CASE-CONFIDENCE a confidence-only difference with a hidden loss is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-STORE-ORDER no not-auto-fixed refusal (nothing reported)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-CONFIDENCE a confidence-only difference with a hidden loss is not reported (2.4 O-FP1)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	CASE-CONFIDENCE a confidence-only difference with a hidden loss is NOT fixable	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
-autodoc__run_doc_drift_window_marker	CASE-CONFIDENCE the fix is refused	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-CONFIDENCE no not-auto-fixed refusal (nothing reported)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	FIX --fix --apply rewrote Target's window to (+2 more)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	FIX --fix --apply kept the foreign entry in Target2's block	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
 autodoc__run_doc_drift_window_marker	FIX --fix --apply shifted Target3's window to S1..S5 (+2 more)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check

@@ -19,7 +19,7 @@ begin
   try
     Tmp:= 1 div ClientWidth;
   except
-    Tmp:= 0;
+    Caption:= 'failed';
   end;
 end;
 

@@ -47,27 +47,27 @@ type
     [TestCase('CASE-WINDOW a grown window is reported', 'c20')]
     [TestCase('CASE-WINDOW a grown window is FIXABLE', 'c21')]
     [TestCase('CASE-WINDOW no not-auto-fixed refusal', 'c22')]
-    [TestCase('CONTROL-FOREIGN the foreign window is reported', 'c23')]
+    [TestCase('CONTROL-FOREIGN the foreign window is not reported (2.4 O-FP1: the index cannot vouch)', 'c23')]
     [TestCase('CONTROL-FOREIGN the foreign window is NOT fixable', 'c24')]
-    [TestCase('CONTROL-FOREIGN the refusal names the unheld unit', 'c25')]
+    [TestCase('CONTROL-FOREIGN no not-auto-fixed refusal (nothing reported)', 'c25')]
     [TestCase('CASE-SHIFT a shifted window is reported', 'c26')]
     [TestCase('CASE-SHIFT a shifted window is FIXABLE', 'c27')]
     [TestCase('CASE-SHIFT no not-auto-fixed refusal', 'c28')]
     [TestCase('CASE-UNWINDOWED a window that closed on a visible drop is reported', 'c29')]
     [TestCase('CASE-UNWINDOWED a window that closed on a visible drop is FIXABLE', 'c30')]
     [TestCase('CASE-UNWINDOWED no not-auto-fixed refusal', 'c31')]
-    [TestCase('CASE-HIDDEN-LOSS a shrunken hidden window is reported', 'c32')]
+    [TestCase('CASE-HIDDEN-LOSS a shrunken hidden window is not reported (2.4 O-FP1)', 'c32')]
     [TestCase('CASE-HIDDEN-LOSS a shrunken hidden window is NOT fixable', 'c33')]
-    [TestCase('CASE-HIDDEN-LOSS the fix is refused', 'c34')]
-    [TestCase('CASE-PUSHED-OUT a pushed-out window with a hidden loss is reported', 'c35')]
+    [TestCase('CASE-HIDDEN-LOSS no not-auto-fixed refusal (nothing reported)', 'c34')]
+    [TestCase('CASE-PUSHED-OUT a pushed-out window with a hidden loss is not reported (2.4 O-FP1)', 'c35')]
     [TestCase('CASE-PUSHED-OUT a pushed-out window with a hidden loss is NOT fixable', 'c36')]
-    [TestCase('CASE-PUSHED-OUT the fix is refused', 'c37')]
-    [TestCase('CASE-STORE-ORDER a store-order window with a hidden loss is reported', 'c38')]
+    [TestCase('CASE-PUSHED-OUT no not-auto-fixed refusal (nothing reported)', 'c37')]
+    [TestCase('CASE-STORE-ORDER a store-order window with a hidden loss is not reported (2.4 O-FP1)', 'c38')]
     [TestCase('CASE-STORE-ORDER a store-order window with a hidden loss is NOT fixable', 'c39')]
-    [TestCase('CASE-STORE-ORDER the fix is refused', 'c40')]
-    [TestCase('CASE-CONFIDENCE a confidence-only difference with a hidden loss is reported', 'c41')]
+    [TestCase('CASE-STORE-ORDER no not-auto-fixed refusal (nothing reported)', 'c40')]
+    [TestCase('CASE-CONFIDENCE a confidence-only difference with a hidden loss is not reported (2.4 O-FP1)', 'c41')]
     [TestCase('CASE-CONFIDENCE a confidence-only difference with a hidden loss is NOT fixable', 'c42')]
-    [TestCase('CASE-CONFIDENCE the fix is refused', 'c43')]
+    [TestCase('CASE-CONFIDENCE no not-auto-fixed refusal (nothing reported)', 'c43')]
     [TestCase('FIX --fix --apply rewrote Target window to (+2 more)', 'c44')]
     [TestCase('FIX --fix --apply kept the foreign entry in Target2 block', 'c45')]
     [TestCase('FIX --fix --apply shifted Target3 window to S1..S5 (+2 more)', 'c46')]
@@ -207,13 +207,17 @@ begin
   Result:= TT5.Both(['doc-drift', '--qname', pQ, '--db', pDb], pWork);
 end;
 
-/// <summary>Records the three checks of one drift case: reported, then fixable-or-not, then refusal-or-not.</summary>
+/// <summary>Records the three checks of one drift case: reported-or-silent, then fixable-or-not, then no refusal line.</summary>
+/// <remarks>2.4 FPFIX24-8 P1 (REJUDGE24, owner ruling O-FP1): a block that names facts the index cannot vouch for (a foreign
+/// unit, a hidden loss behind "(+N more)") is a limit of the index, not drift: doc-drift reports it no more. Every
+/// not-fixable case here is such a block, so it is now SILENT (and prints no "not auto-fixed" refusal); a fixable case
+/// is reported and FIXABLE, the positive control that the drift is still seen.</remarks>
 procedure Case3(pRec: TT5Rec; const pFirst: Integer; const pText: string; pFixable: Boolean);
 begin
   var T: string:= pText.Trim;
-  pRec.Note('c' + Format('%.2d', [pFirst]), TD1.M(pText, 'ddFactsBlockStale'), T);
+  pRec.Note('c' + Format('%.2d', [pFirst]), TD1.M(pText, 'ddFactsBlockStale') = pFixable, T);
   pRec.Note('c' + Format('%.2d', [pFirst + 1]), TD1.M(pText, '\[FIXABLE\]') = pFixable, T);
-  pRec.Note('c' + Format('%.2d', [pFirst + 2]), TD1.M(pText, 'not auto-fixed') = not pFixable, T);
+  pRec.Note('c' + Format('%.2d', [pFirst + 2]), not TD1.M(pText, 'not auto-fixed'), T);
 end;
 
 procedure TDLT5as1DocDriftWindowMarkerTest.SetupFixture;

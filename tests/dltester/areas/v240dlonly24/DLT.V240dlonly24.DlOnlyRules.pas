@@ -27,6 +27,7 @@ type
     function Sidecar: string;
     procedure WriteFacts;
     function RunRaw(const pArgs: array of string): string;
+    function RunNotices(const pArgs: array of string): string;
     function Run(const pArgs: array of string): TArray<string>;
     function Marked(const pRule: string): TArray<string>;
     function WithoutSidecar(const pArgs: array of string): TArray<string>;
@@ -211,6 +212,20 @@ begin
   Result:= TDLEngine.Run(LArgs, FDir).StdOut;
 end;
 
+{ 2.4 run notices: the --notices-file document of a lint verb (the lint-edges note row lives there, not in --json). }
+function TDLV240DlOnlyRulesTest.RunNotices(const pArgs: array of string): string;
+begin
+  var LFile: string:= TPath.Combine(FDir, 'notices-' + TGUID.NewGuid.ToString + '.json');
+  var LArgs: TArray<string>:= nil;
+  for var LA: string in pArgs do
+  begin
+    LArgs:= LArgs + [LA];
+  end;
+  LArgs:= LArgs + ['--json', '--config', TPath.Combine(FDir, 'empty.json'), '--notices-file', LFile];
+  TDLEngine.Run(LArgs, FDir);
+  Result:= if TFile.Exists(LFile) then TFile.ReadAllText(LFile) else '';
+end;
+
 { The findings as 'file:line:rule:via' (via '' for a DL finding); the lint-edges note row is left out. }
 function TDLV240DlOnlyRulesTest.Run(const pArgs: array of string): TArray<string>;
 begin
@@ -326,9 +341,9 @@ end;
 
 procedure TDLV240DlOnlyRulesTest.T4_CensusSaysFactsNotRead;
 begin
-  var LMixed: string:= RunRaw(['lint-all', '--db', FDb]);
+  var LMixed: string:= RunNotices(['lint-all', '--db', FDb]);
   Assert.Contains(LMixed, '"mode": "dl+lsp"', 'the run read type facts: mode dl+lsp; ' + LMixed);
-  var LDl: string:= RunRaw(['lint-all', '--db', FDb, '--dl-only']);
+  var LDl: string:= RunNotices(['lint-all', '--db', FDb, '--dl-only']);
   Assert.Contains(LDl, '"mode": "dl"', '--dl-only: mode dl; ' + LDl);
   Assert.Contains(LDl, Format('"facts_not_used": %d', [ALL_FACT_LINES]), '--dl-only: the facts it left unread; ' + LDl);
   var LErr: string:= TDLEngine.Run(['lint-all', '--db', FDb, '--dl-only', '--config', TPath.Combine(FDir, 'empty.json')], FDir).StdErr;
@@ -409,7 +424,8 @@ procedure TDLV240DlOnlyRulesTest.T8_FindingsMapSkipsEdgesRow;
 begin
   var LRoot: string:= TPath.Combine(FDir, 'map-edges');
   Assert.IsNotEmpty(MapCsv(LRoot, []), 'the map was drawn');
-  Assert.Contains(RunRaw(['lint-all', '--db', FDb]), '"' + EDGES_RULE + '"', 'premise: the child document carries the note row');
+  Assert.Contains(RunNotices(['lint-all', '--db', FDb]), '"' + EDGES_RULE + '"', 'premise: the run carries the note row (2.4: in --notices-file)');
+  Assert.IsFalse(RunRaw(['lint-all', '--db', FDb]).Contains('"' + EDGES_RULE + '"'), '2.4: the note row is not in the --json findings array');
   var LDots: TArray<string>:= TDirectory.GetFiles(LRoot, MAP_DOT, TSearchOption.soAllDirectories);
   Assert.AreEqual(1, Integer(Length(LDots)), 'one ' + MAP_DOT);
   Assert.IsFalse(TFile.ReadAllText(LDots[0]).Contains(OUTSIDE_TEXT), 'the lint-edges note row is not a finding outside the index');

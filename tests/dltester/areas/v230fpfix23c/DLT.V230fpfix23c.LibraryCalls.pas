@@ -10,8 +10,9 @@ unit DLT.V230fpfix23c.LibraryCalls;
 /// body never names (TStringList.Sort); W3's body gains a new call after documenting (a real stale block); W4
 /// gains a routine of a unit neither DB holds. Each block is asked in BOTH scopes -- lint-all and
 /// `lint &lt;file&gt; --rule doc-engine-refresh` without --project-rules. RED on the base b55e42c21: W1 fires in
-/// lint-all; W2-W4 are silent in the file scope. W2-W4 are the positive controls: they fire in both scopes after
-/// the fix. W5 is W1 inside a class, where the seealso list is capped at five and the writer that rendered the
+/// lint-all; W2-W4 are silent in the file scope. W3 is the positive control: it fires in both scopes after the fix.
+/// 2.4 FPFIX24-8 P1 (owner ruling O-FP1): W2 and W4 name facts this index does not hold -- a limit of the index, not
+/// drift -- so they are silent in both scopes now (they fired 'names facts in unit(s) this index does not hold' in 2.3). W5 is W1 inside a class, where the seealso list is capped at five and the writer that rendered the
 /// library callee kept one sibling fewer. W6: the stored `System.SysUtils.SameText/2` where the fresh render lists the
 /// unresolved call bare (`SameText`). W7: a property getter (`TStringBuilder.GetLength`) the body reads as `B.Length`.
 /// Library DB: DLTESTER_LIBRARY_DB, else the machine library path. Category v230fpfix23c.</remarks>
@@ -45,12 +46,12 @@ type
     [Test]
     [TestCase('W1 library call the body makes, lint-all', 'all,W1,')]
     [TestCase('W1 library call the body makes, file', 'file,W1,')]
-    [TestCase('W2 library routine the body never names, lint-all', 'all,W2,does not hold')]
-    [TestCase('W2 library routine the body never names, file', 'file,W2,does not hold')]
+    [TestCase('W2 library routine the body never names, lint-all', 'all,W2,')]
+    [TestCase('W2 library routine the body never names, file', 'file,W2,')]
     [TestCase('W3 real stale block (new call), lint-all', 'all,W3,managed facts block is out of date')]
     [TestCase('W3 real stale block (new call), file', 'file,W3,managed facts block is out of date')]
-    [TestCase('W4 unit neither DB holds, lint-all', 'all,W4,does not hold')]
-    [TestCase('W4 unit neither DB holds, file', 'file,W4,does not hold')]
+    [TestCase('W4 unit neither DB holds, lint-all', 'all,W4,')]
+    [TestCase('W4 unit neither DB holds, file', 'file,W4,')]
     [TestCase('W5 library callee in a capped seealso list, lint-all', 'all,W5,')]
     [TestCase('W5 library callee in a capped seealso list, file', 'file,W5,')]
     [TestCase('W6 unresolved call the fresh render lists bare, lint-all', 'all,W6,')]
