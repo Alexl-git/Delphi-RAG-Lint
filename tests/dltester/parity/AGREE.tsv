@@ -1951,3 +1951,5 @@ autotest__run_cyclefix_c7_typecast_dcc	dedf454b0	PASS	PASS	exe
 autodoc__run_doc_p3_decayrouting	9f368dd9c	PASS	PASS	exe
 autotest__run_cycle_examples_fresh	ccccb4bef	PASS	PASS	exe
 autotest__run_cycle_plan_split_identity	ccccb4bef	PASS	PASS	exe
+autotest__run_cyclefix_cyc_string_literal	1b1b81e96	PASS	PASS	exe
+autotest__run_v165_RG_B	1b1b81e96	PASS	PASS	exe

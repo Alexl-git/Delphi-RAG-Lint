@@ -3,7 +3,7 @@ program RegenBuildTests;
 {$APPTYPE CONSOLE}
 
 { drag-lint 1.65 lane RG-B -- console tests of repo regen-build (RG-PUMP, SPEC-db-regeneration sections 4, 5, 8;
-  runner tests\autotest\run_v165_RG_B.ps1).
+  twin tests\dltester\areas\t4e2\DLT.T4e2.V165RgB.pas, modes plain and -ViaModules).
   P = pure (DRagLint.FieldRepo.RegenBuild): plan SQL split (';' files and SET TERM scripts), the load map, target
   refusals, the journal ownership rule of --discard, seed CSV, the pump over fake row source / sink.
   L = live, on a private embedded Firebird 4 (folder in DL_TEST_FB_EMBED): a SOURCE from ..\verify\source.sql, a plan

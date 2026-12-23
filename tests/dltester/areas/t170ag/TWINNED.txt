@@ -5,3 +5,4 @@ run_cyclefix_ctorinv_default_dcc.ps1 -> DLT.T170ag.CyclefixCtorinvDefault DELETE
 run_cyclefix_ctorw4_default_dcc.ps1 -> DLT.T170ag.CyclefixCtorw4Default DELETED 1.70.1 TESTCONVAG (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 17 of 17)
 # 1.71 TESTMERGE: run_cyclefix_c1_guarded_dcc, run_cyclefix_c7_typecast_dcc and run_cyclefix_cyc_string_literal keep their runner: their twins spawned pwsh (tools\follow-cycle-plan.ps1), which the owner ruling of 2026-12-18 does not accept.
 # 2.2 PSF22C2: the c1_guarded / c7_typecast twins are back (from 79aa31426) on the NATIVE follower DLT.T170ag.Follow (no pwsh); both runners retired (see t220psf22c2).
+run_cyclefix_cyc_string_literal.ps1 -> DLT.T170ag.CyclefixCycStringLiteral DELETED 2.4 PSTWIN24-X (exe-mode AGREE PASS/PASS, same engine; one test per check, 40 of 40; RED: B11 mutant engine fails 13 of 40 on twin and runner, stub engine 12 of 40 on both)
