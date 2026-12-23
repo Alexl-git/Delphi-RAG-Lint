@@ -357,4 +357,46 @@ begin
   end;
   if AError <> '' then Writeln('failed');
 end;
+
+// FPFIX24-1 P1: a handler that assigns the SAME target the try body assigns is the
+// fallback-value idiom (`try D := StrToDate(S) except D := Now end`), not a swallow.
+procedure FallbackSameTarget(const S: string);
+begin
+  try
+    FShiftDate := StrToDate(S);
+  except
+    FShiftDate := Now;
+  end;
+end;
+
+// FPFIX24-1 P1: a handler that only runs teardown calls cleans up after the failure.
+procedure CleanupCallInHandler;
+begin
+  try
+    Writeln('x');
+  except
+    FConn.Close;
+  end;
+end;
+
+// FPFIX24-1 P1 CONTROL: the handler assigns something the try never assigned -- still a swallow.
+procedure FallbackOtherTarget(const S: string);
+begin
+  try
+    FShiftDate := StrToDate(S);
+  except
+    FOtherDate := Now;
+  end;
+end;
+
+// FPFIX24-1 P1 CONTROL: an `on E: X do ;` handler with no comment -- still a swallow.
+procedure EmptyOnHandlerNoDoc;
+begin
+  try
+    Writeln('x');
+  except
+    on E: Exception do ;
+  end;
+end;
+
 end.

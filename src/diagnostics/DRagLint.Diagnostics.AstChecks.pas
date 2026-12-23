@@ -9933,12 +9933,47 @@ var
     if Result and Doc then ADocumented:= True;
   end;
 
+  { FPFIX24-1 P1: appends the whitespace-free lower-case text of the left-hand side of every assignment
+    under N (any LHS shape: identifier, field, member access), not entering nested routines. }
+  procedure CollectAssignLhsTexts(const N: TTSNode; var ATexts: TArray<string>);
+  var
+    I  : Integer;
+    Lhs: TTSNode;
+  begin
+    if N.IsNull or IsRoutineScope(N) then Exit;
+    if N.NodeType = 'assignment' then
+    begin
+      Lhs:= N.ChildByField('lhs');
+      if not Lhs.IsNull then
+        ATexts:= ATexts + [StringReplace(LowerCase(Trim(NodeStr(Lhs))), ' ', '', [rfReplaceAll])];
+    end;
+    for I:= 0 to N.ChildCount - 1 do CollectAssignLhsTexts(N.Child(I), ATexts);
+  end;
+
+  { FPFIX24-1 P1: True when AHandler is a bare statement that is a teardown CALL (Close / Free / FreeAndNil /
+    Release ...). An assignment is never accepted here, so `Dummy:= False` (a local nobody reads) still fires. }
+  function IsCleanupCallHandler(const AHandler: TTSNode): Boolean;
+  var
+    T: string;
+  begin
+    { member calls only (`FConn.Close`, `Obj.Free()`): the bare `FreeAndNil(X)` of a field / local stays a swallow
+      (DLT.V210n10.SwallowedFp C1 / C4, owner-ruled). Judged on the statement text so it does not depend on
+      how the grammar wraps a bare call. }
+    T:= Trim(NodeStr(AHandler));
+    if T.EndsWith(';') then T:= Trim(Copy(T, 1, Length(T) - 1));
+    Result:= TRegEx.IsMatch(T, '^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*)*\.(Close|Free|Release|Disconnect|Terminate|DisposeOf|Unlock)(\(\s*\))?$',
+      [roIgnoreCase]);
+  end;
+
   procedure Visit(const N: TTSNode);
   var
     I        : Integer ;
     HasExcept: Boolean ;
     Handled  : Boolean ;
     Documented  : Boolean;
+    TryLhs      : TArray<string>;
+    HandlerLhs  : TArray<string>;
+    CleanupOnly : Boolean;
     CommentsOnly: Boolean;
     C        : TTSNode ;
     ExceptPt : TTSPoint;
@@ -9973,6 +10008,8 @@ var
             HasExcept:= True;
             ExceptPt := C.StartPoint;
           end
+          else if not HasExcept then
+            CollectAssignLhsTexts(C, TryLhs)
           else if HasExcept then
           begin
             { STOP at the closing keyword, do not merely skip it. A `try` node's
@@ -10000,6 +10037,28 @@ var
               HandlerNodes:= HandlerNodes + [C];
             end;
           end;
+        end;
+        { FPFIX24-1 P1: (a) a handler that assigns the SAME target the try body assigns is the
+          fallback-value idiom (`try D:= StrToDate(S) except D:= Now end`): the target is left usable.
+          (b) a handler made only of teardown CALLS (Close / Free ...) cleans up after the failure.
+          A handler assigning something the try never assigned (LocalOnly, FieldWriteWithoutException)
+          and an empty handler are untouched. }
+        if HasExcept and (not Handled) and (Length(HandlerNodes) > 0) then
+        begin
+          HandlerLhs:= nil;
+          CleanupOnly:= True;
+          for H in HandlerNodes do
+          begin
+            CollectAssignLhsTexts(H, HandlerLhs);
+            if not IsCleanupCallHandler(H) then CleanupOnly:= False;
+          end;
+          if CleanupOnly then Handled:= True;
+          for Name in HandlerLhs do
+            if IndexStr(Name, TryLhs) >= 0 then
+            begin
+              Handled:= True;
+              Break;
+            end;
         end;
         { 1.20.6 Task 4: a local the handler captures into, read after the try
           in the same routine, is the exception being acted on. }
@@ -10411,7 +10470,9 @@ var
     begin
       if SameText(M, 'Open') then
       begin
-        if IsWholeStatement(N) and not Opened.ContainsKey(V) and not ReceiverKnownNotDataset(N)
+        { FPFIX24-1 P2: only a LOCAL of this routine can leak here; a form / data-module component or field
+          (qryMain.Open), a parameter, the Result and a session Open belong to their owner. }
+        if IsWholeStatement(N) and not Opened.ContainsKey(V) and LocalTypes.ContainsKey(V) and not ReceiverKnownNotDataset(N)
            and not IsInMemoryReceiver(N, V) then Opened.Add(V, N.StartPoint);
       end
       else if SameText(M, 'Close') and AInFinally then ClosedInFinally.AddOrSetValue(V, True)
@@ -10419,7 +10480,7 @@ var
     end
     else if IsActiveAssign(N, True, V) then
     begin
-      if not Opened.ContainsKey(V) and not IsPlainActiveLocal(V) and not ReceiverKnownNotDataset(N.ChildByField('lhs'))
+      if not Opened.ContainsKey(V) and LocalTypes.ContainsKey(V) and not IsPlainActiveLocal(V) and not ReceiverKnownNotDataset(N.ChildByField('lhs'))
          and not IsInMemoryReceiver(N.ChildByField('lhs'), V) then Opened.Add(V, N.StartPoint);
     end
     else if IsActiveAssign(N, False, V) and AInFinally then ClosedInFinally.AddOrSetValue(V, True)

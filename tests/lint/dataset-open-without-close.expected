@@ -26,3 +26,9 @@ dataset-open-without-close 78
 !dataset-open-without-close 101
 !dataset-open-without-close 102
 !dataset-open-without-close 104
+# FPFIX24-1 P2: a form component (120), a session Open (125) and a function Result (131) are not a routine-local cursor;
+# a locally created dataset freed outside a finally (140) still fires.
+!dataset-open-without-close 120
+!dataset-open-without-close 125
+!dataset-open-without-close 131
+dataset-open-without-close 140
