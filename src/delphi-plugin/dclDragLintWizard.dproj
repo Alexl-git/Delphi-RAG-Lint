@@ -187,6 +187,9 @@
         <DCCReference Include="..\core\DRagLint.Hover.Contrast.pas"/>
         <DCCReference Include="DragLint.Plugin.ProjectMenu.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.Resolver.pas"/>
+        <DCCReference Include="..\project\DRagLint.Project.OwnRoots.pas"/>
+        <DCCReference Include="..\project\DRagLint.Project.Settings.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.DirWalk.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.Manifest.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.JsonFile.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.ContextDefaults.pas"/>

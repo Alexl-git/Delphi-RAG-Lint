@@ -34,8 +34,9 @@ const
   EI_REPARENT_INTERFACED = '--reparent-interfaced';
   /// <summary>Reparent combo value: TObject base becomes TSingletonImplementation (the engine flag itself).</summary>
   EI_REPARENT_NOREFCOUNT = '--reparent-interfaced=norefcount';
-  /// <summary>Why Apply is disabled without an active project.</summary>
-  EI_NO_PROJECT_REASON = 'Apply needs the active project (.dproj): open one in the IDE. Preview still works.';
+  /// <summary>Why Preview and Apply are disabled without an active project.</summary>
+  EI_NO_PROJECT_REASON = 'Extract Interface needs the active project (.dproj): the engine previews and applies it through ' +
+    'the project''s compile gate. Open the project in the IDE, then run Extract Interface again.';
 
 type
   /// <summary>One member of an extract-interface plan.</summary>
@@ -104,7 +105,8 @@ function ParseOutlineClasses(const pOutlineJson: string; pCaretLine: Integer): T
 /// <summary>The shared dialog's spec for extracting an interface.</summary>
 /// <param name="pBase">The spec from NewIdeRefactorSpec (exe, db, title).</param>
 /// <param name="pClasses">The chosen classes: one, or several for their common members.</param>
-/// <param name="pProject">The active .dproj; '' = none (Apply is blocked with EI_NO_PROJECT_REASON).</param>
+/// <param name="pProject">The active .dproj; '' = none: Preview and Apply are blocked with EI_NO_PROJECT_REASON, shown as the banner
+/// when the dialog opens (the engine refuses an extract-interface preview without --project).</param>
 /// <param name="pPlan">The parsed plan: its members fill the checklist, all checked.</param>
 /// <returns>The spec. FixedArgs = base + --class + (--project); fields in the EI_FIELD_ order (the retype edit only for
 /// one class).</returns>
@@ -233,7 +235,12 @@ begin
   Result.Verb:= 'extract-interface';
   Result.FixedArgs:= pBase.FixedArgs + ['--class', JoinClasses(pClasses)];
   if pProject <> '' then Result.FixedArgs:= Result.FixedArgs + ['--project', pProject]
-  else Result.ApplyBlockedReason:= EI_NO_PROJECT_REASON;
+  else
+  begin
+    { PLUGINFIX24: the engine refuses the preview too ('no-project'), so the reason comes before Preview }
+    Result.PreviewBlockedReason:= EI_NO_PROJECT_REASON;
+    Result.ApplyBlockedReason  := EI_NO_PROJECT_REASON;
+  end;
 
   var Names: TArray<string>:= nil;
   for var M: TEiCandidate in pPlan.Members do Names:= Names + [M.Name];

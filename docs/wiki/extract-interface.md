@@ -78,7 +78,7 @@ Put the caret in a class of the open unit and choose the menu item (the editor c
 - **Own unit**: a check box with the file name for `--own-unit`; unticked, the interface goes into the class's unit. **Reparent a TObject base**: none, `--reparent-interfaced` or `--reparent-interfaced=norefcount`.
 - **Retype consumer (Routine.param)** (one class only): `--retype-consumer`; the engine does one step per run, so leave the members and reparent choice empty when you use it.
 
-Preview shows the engine's diff; Apply writes it and reloads the files that changed. Apply needs the active project (`.dproj`) for the compile gate: with none open the dialog says so and only Preview works. A refused plan is shown as text instead of the dialog. Several classes and `--own-unit` need engine support that is not in every build; an engine that does not know the flag answers with its own refusal text, which the dialog shows as it is.
+Preview shows the engine's diff; Apply writes it and reloads the files that changed. Preview and Apply need the active project (`.dproj`): the engine previews and applies through its compile gate. With none open the dialog says so the moment it opens, and Preview and Apply stay off. A refused plan is shown as text instead of the dialog. Several classes and `--own-unit` need engine support that is not in every build; an engine that does not know the flag answers with its own refusal text, which the dialog shows as it is.
 
 ## The two gates
 

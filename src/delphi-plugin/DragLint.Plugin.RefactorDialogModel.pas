@@ -136,9 +136,13 @@ type
     PreviewStallMs: Integer;
     /// <summary>Stall budget of the apply run in ms (0 = the dialog's default).</summary>
     ApplyStallMs: Integer;
-    /// <summary>When non-empty Apply stays disabled and this text is shown as the reason (F08: no active project).
+    /// <summary>When non-empty Apply stays disabled and this text is shown as the reason after a preview.
     /// Preview still runs.</summary>
     ApplyBlockedReason: string;
+    /// <summary>When non-empty Preview (and so Apply) stays disabled and the banner shows this text from the moment the
+    /// dialog opens, before any engine run (PLUGINFIX24, F08: the engine refuses an Extract Interface preview without
+    /// --project, so the reason must come before Preview, not as a late 'no-project' refusal).</summary>
+    PreviewBlockedReason: string;
     /// <summary>Builds the field arguments itself (nil = the generic RefactorArgs rule).</summary>
     Compose: TRefactorCompose;
     /// <summary>Enables the row buttons of the RowButtons grid (nil = all but Reset).</summary>

@@ -2986,7 +2986,7 @@ var
   GEditorCommandRun: TCliRunSlot = nil;
 { ---- v0.26: synchronous process helper ---- }
 
-// Spawns ACmdLine with merged stdout+stderr capture. Returns the process exit
+// Spawns ACmdLine with merged stdout+stderr capture (a JSON command: stdout only, see RunCaptureStdout). Returns the process exit
 // code, -1 on spawn failure, PROCRUN_TIMED_OUT_EXIT_CODE when ATimeoutMs
 // elapsed (the child tree is killed). ATimeoutMs = 0 means no deadline.
 // B-19: this was a second copy of ProcRun's read-to-EOF-then-wait loop, so its
@@ -3022,8 +3022,10 @@ var
   ProjFile: string;
 begin
   ProjFile:= GetActiveProjectFile;
+  { PLUGINFIX24 (EXPLIDE-A A3): the documented place, DbPathTemplate (<projdir>\_D-RAG\<projname>.sqlite, what resolve-dbs
+    names) -- not <projdir>\<projname>.sqlite. Readers still find an old <projname>.sqlite (PickProjectDb). }
   if ProjFile = '' then Result:= ''
-  else Result:= ChangeFileExt(ProjFile, '.sqlite');
+  else Result:= PrimaryDbForProject(ProjFile, LoadSettings);
 end;
 
 { v0.47: the active project's platform (Win32/Win64). ghost-check needs it to
@@ -5938,6 +5940,35 @@ begin
     end, 'drag-lint ' + EXPLORER_TITLE);
 end;
 
+/// <summary>The index the Project Explorer shows for AProj: the manifest's, an existing project DB, else the project's
+/// DbPathTemplate path -- never the platform library (ExplorerProjectDb has the contract).</summary>
+/// <remarks>PLUGINFIX24 (EXPLIDE-LIB-NOINDEX): ResolvePrimaryIndexDb fell back to the library, so a project without an index
+/// got the library's page instead of the "has no index yet" question.</remarks>
+function ExplorerDbFor(const AProj: string): string;
+var
+  Settings  : TDragLintSettings;
+  ManifestDb: string;
+  Claimants : TArray<string>;  // dl:ok local-only-out-arg@8b8d -- REVIEWED 2026-12-23 PLUGINFIX24: ManifestDbForProject's out parameter; the Explorer needs only the unique answer, not who else claims the project
+  Readers   : TArray<string>;
+begin
+  Settings:= LoadSettings;
+  ManifestDb:= '';
+  Readers:= nil;
+  try
+    if ManifestDbForProject(AProj, ManifestDb, Claimants) <> pdmUnique then ManifestDb:= '';
+    Readers:= ResolveActiveIndexDbs(Settings);
+  except
+    on E: Exception do
+    begin
+      DLT('menu', 'project explorer: resolve failed: ' + E.Message);
+      ManifestDb:= '';
+      Readers:= nil;
+    end;
+  end;
+  Result:= ExplorerProjectDb(ManifestDb, Readers, [GetPlatformAwareLibraryDbPath(Settings), DLLibraryDb] + Settings.IndexDbs,
+    PrimaryDbForProject(AProj, Settings));
+end;
+
 /// <summary>Asks whether to index the project now; Yes queues the run in the background.</summary>
 /// <returns>The button: mrYes after the run was queued, else mrNo or mrCancel.</returns>
 function OfferExplorerIndex(const AText, AProj, ADb: string; AButtons: TMsgDlgButtons): Integer;
@@ -5961,7 +5992,7 @@ begin
     ShowMessage('drag-lint: Project Explorer shows the active project. Open a project first.');
     Exit;
   end;
-  Db:= ResolvePrimaryIndexDb;
+  Db:= ExplorerDbFor(Proj);
   if Db = '' then
   begin
     ShowMessage('drag-lint: no index location was found for ' + Proj + '.');
@@ -8453,6 +8484,12 @@ begin
         begin
           SetDragLintNote('drag-lint: ' + ENGINE_NOT_FOUND_MSG);
         end);
+    end;
+  { PLUGINFIX24: the stderr notes of a JSON run (kept out of the parsed output) go to the plugin log }
+  DragLint.Plugin.ProcRun.GEngineStderrHook:=
+    procedure(pLine: string)
+    begin
+      DLT('engine', 'stderr: ' + pLine);
     end;
   { v0.47: auto-compile the UNSAVED buffer when editing goes idle (AutoCompileBuffer),
     so compiler errors on unsaved code appear without saving or the menu. The runner
