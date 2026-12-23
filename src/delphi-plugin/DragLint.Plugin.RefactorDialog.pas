@@ -348,6 +348,7 @@ begin
   FBanner.WordWrap:= True;
   FBanner.Font.Style:= [fsBold];
   FBanner.Caption:= if FSpec.Notice <> '' then FSpec.Notice else 'Fill in the fields, then Preview.';
+  if FSpec.PreviewBlockedReason <> '' then FBanner.Caption:= FSpec.PreviewBlockedReason;
 
   Buttons:= TPanel.Create(Self);
   Buttons.Parent:= Self;
@@ -364,6 +365,7 @@ begin
   FBtnPreview:= NewButton(Buttons, 'Preview');
   FBtnPreview.Default:= True;
   FBtnPreview.OnClick:= PreviewClick;
+  FBtnPreview.Enabled:= FSpec.PreviewBlockedReason = '';
 
   FFileList:= TListView.Create(Self);
   FFileList.Parent:= Self;
@@ -781,7 +783,7 @@ end;
 procedure TRefactorDialog.SetBusy(pBusy: Boolean);
 begin
   FBusy:= pBusy;
-  FBtnPreview.Enabled:= not pBusy;
+  FBtnPreview.Enabled:= not pBusy and (FSpec.PreviewBlockedReason = '');
   FBtnClose.Enabled:= not pBusy;
   if pBusy then
     for var A: TRowAction:= Low(TRowAction) to High(TRowAction) do
@@ -820,6 +822,11 @@ end;
 procedure TRefactorDialog.PreviewClick(Sender: TObject);
 begin
   if FBusy then Exit;
+  if FSpec.PreviewBlockedReason <> '' then
+  begin
+    FBanner.Caption:= FSpec.PreviewBlockedReason;
+    Exit;
+  end;
   var Values: TArray<string>:= FieldValues;
   var Why: string:= ValuesError(FSpec, Values);
   if Why <> '' then

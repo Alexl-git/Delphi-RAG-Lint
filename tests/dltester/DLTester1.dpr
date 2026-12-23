@@ -844,7 +844,9 @@ uses
   DLT.Area.V240stalereidx24 in 'areas\v240stalereidx24\DLT.Area.V240stalereidx24.pas',
   DLT.V240stalereidx24.Reindex in 'areas\v240stalereidx24\DLT.V240stalereidx24.Reindex.pas',
   DLT.Area.V240idesettings24 in 'areas\v240idesettings24\DLT.Area.V240idesettings24.pas',
-  DLT.V240idesettings24.MalformedSettings in 'areas\v240idesettings24\DLT.V240idesettings24.MalformedSettings.pas';
+  DLT.V240idesettings24.MalformedSettings in 'areas\v240idesettings24\DLT.V240idesettings24.MalformedSettings.pas',
+  DLT.Area.V240pluginfix24 in 'areas\v240pluginfix24\DLT.Area.V240pluginfix24.pas',
+  DLT.V240pluginfix24.Fixes in 'areas\v240pluginfix24\DLT.V240pluginfix24.Fixes.pas';
 
 const
   EXIT_FAILED = 1;

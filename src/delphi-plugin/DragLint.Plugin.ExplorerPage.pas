@@ -42,6 +42,21 @@ function IsExplorerPageCurrent(const pPage, pDb, pExe: string): Boolean;
 /// <returns>The reason, without the usage line.</returns>
 function ExplorerFailureMessage(pExit: Integer; const pOutput: string): string;
 
+/// <summary>The index the Project Explorer of the active project shows, and offers to build when it is missing.</summary>
+/// <param name="pManifestDb">The DB the manifest names for the project ('' = no unique section); it may not exist yet.</param>
+/// <param name="pReaderDbs">What the readers resolve (ResolveActiveIndexDbs), primary first. With no project index this
+/// holds only the platform library and the extra index DBs.</param>
+/// <param name="pNotProjectDbs">DBs that are never the project's own index: the platform library and Settings.IndexDbs.
+/// Compared by full path, case ignored.</param>
+/// <param name="pTemplateDb">The project's DbPathTemplate path (PrimaryDbForProject), by default
+/// &lt;projdir&gt;\_D-RAG\&lt;projname&gt;.sqlite -- the place resolve-dbs names and the engine writes.</param>
+/// <returns>pManifestDb when set; else the first of pReaderDbs that is not in pNotProjectDbs; else pTemplateDb.</returns>
+/// <remarks>PLUGINFIX24 contract: the Explorer shows the PROJECT, never the library. A project without an index gets the
+/// "has no index yet" question for pTemplateDb (Yes builds it there, No writes nothing), however many library or extra
+/// DBs resolve. Pure.</remarks>
+function ExplorerProjectDb(const pManifestDb: string; const pReaderDbs, pNotProjectDbs: TArray<string>;
+  const pTemplateDb: string): string;
+
 implementation
 
 uses
@@ -92,6 +107,20 @@ begin
     Result:= 'this drag-lint.exe is too old for Project Explorer. Version 2.0 or later is needed.'
   else
     Result:= Format('drag-lint ended with exit code %d.', [pExit]) + sLineBreak + pOutput.Trim;
+end;
+
+function ExplorerProjectDb(const pManifestDb: string; const pReaderDbs, pNotProjectDbs: TArray<string>;
+  const pTemplateDb: string): string;
+begin
+  if pManifestDb <> '' then Exit(pManifestDb);
+  for var Db: string in pReaderDbs do
+  begin
+    var Own: Boolean:= True;
+    for var Other: string in pNotProjectDbs do
+      if SameText(ExpandFileName(Db), ExpandFileName(Other)) then Own:= False;
+    if Own then Exit(Db);
+  end;
+  Result:= pTemplateDb;
 end;
 
 end.

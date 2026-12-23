@@ -52,7 +52,7 @@ Both editors check the index first.
 
 | state | RAD Studio | VS Code |
 |---|---|---|
-| no index | offers to build it in the background; choose the menu item again afterwards | offers to build it, then opens the page |
+| no index | offers to build it in the background at `<project folder>\_D-RAG\<project file>.sqlite`; choose the menu item again afterwards. **No** writes nothing. A platform library index does not count: the page always shows the project | offers to build it, then opens the page |
 | source files changed after the index was built | **Yes** updates the index in the background, **No** opens the page with the old state | **Update index, then open** or **Open anyway** |
 
 The page stands beside the index: `<App>.explorer.html` for RAD Studio, `<App>.explorer.vscode.html` for VS Code. It is written again only when the index or the engine is newer than the page.

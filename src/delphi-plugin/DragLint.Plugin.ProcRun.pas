@@ -72,6 +72,12 @@ var
   /// marshals to the main thread itself. Must not raise.</remarks>
   GEngineMissingHook: TProc = nil;
 
+  /// <summary>Told each non-empty stderr line of a run whose command asks for JSON (CommandWantsJson): the
+  /// engine's notes ("N of M indexed file(s) changed...", "(loaded defaults ...)") that are kept OUT of the
+  /// parsed output. Set by the plugin to write them to the plugin log; nil in a headless run (dropped).</summary>
+  /// <remarks>PLUGINFIX24. Called on the thread of the run, usually a worker. A hook that raises is dropped.</remarks>
+  GEngineStderrHook: TProc<string> = nil;  // dl:ok mutable-global-variable@91f2 -- REVIEWED 2026-12-23 PLUGINFIX24: the same plugin-set hook shape as GEngineMissingHook above (set once at plugin start, dropped by ReportEngineStderr when it raises); a getter would add nothing
+
 type
   /// <summary>Line callback for RunCaptureStreaming. TProc&lt;string&gt; allows
   /// anonymous closures so callers can capture local variables inline.</summary>
@@ -82,11 +88,15 @@ type
   /// </remarks>
   TOnLineProc = TProc<string>;
 
-/// <summary>Spawns ACmdLine (CREATE_NO_WINDOW) and captures stdout+stderr into
+/// <summary>Spawns ACmdLine (CREATE_NO_WINDOW) and captures its output into
 /// AOutput.</summary>
 /// <param name="ACmdLine">Full command line, as CreateProcessW takes it.</param>
-/// <param name="AOutput">Receives everything the child wrote to stdout and
-/// stderr, interleaved.</param>
+/// <param name="AOutput">A command that asks for JSON (CommandWantsJson: --json,
+/// --preview-json, --format json): stdout ONLY, read on its own pipe, so an engine
+/// note on stderr can never break the document (PLUGINFIX24, Split Data Module
+/// "no plan"); its stderr lines go to GEngineStderrHook, and when stdout is blank
+/// AOutput is the stderr text instead, so a refusal printed only there still
+/// reaches the caller. Any other command: stdout and stderr, interleaved.</param>
 /// <param name="ATimeoutMs">STALL budget, in milliseconds (owner ruling
 /// 2026-11-01): the child's process tree is killed only after this long with NO
 /// progress -- no output read and no CPU burnt by the tree (the hung shape). A
@@ -114,9 +124,14 @@ type
 /// Once a stand-down has started, the grace replaces ATimeoutMs as the
 /// deadline: the engine is rolling back, and a timeout must not cut that short.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.CliAsync.TCliRun.Work (DragLint.Plugin.CliAsync.pas), DragLint.Plugin.Cmd.CheckInit.InvokeCheckInit (DragLint.Plugin.Cmd.CheckInit.pas), DragLint.Plugin.Cmd.DisableRule.InvokeDisableRule (DragLint.Plugin.Cmd.DisableRule.pas), DragLint.Plugin.Cmd.ExtractConst.RunThen (DragLint.Plugin.Cmd.ExtractConst.pas), DragLint.Plugin.Cmd.FieldRepo.InvokeOpenEditor (DragLint.Plugin.Cmd.FieldRepo.pas) (+4 more)</para>
-/// <para>Calls: DragLint.Plugin.ProcRun.RunCore</para>
-/// <para>Returns: RunCore(ACmdLine, AOutput, ATimeoutMs, CREATE_NO_WINDOW, nil, nil, ACancel, nil, AStandDownGraceMs)</para>
+/// <para>Called from: DragLint.Plugin.CliAsync.TCliRun.Work (DragLint.Plugin.CliAsync.pas), DragLint.Plugin.Cmd.CheckInit.InvokeCheckInit (DragLint.Plugin.Cmd.CheckInit.pas), DragLint.Plugin.Cmd.DisableRule.InvokeDisableRule (DragLint.Plugin.Cmd.DisableRule.pas), DragLint.Plugin.Cmd.DmSplit.PlanThen (DragLint.Plugin.Cmd.DmSplit.pas), DragLint.Plugin.Cmd.EnumHelper.PrefillQNameThen (DragLint.Plugin.Cmd.EnumHelper.pas), DragLint.Plugin.Cmd.ExtractConst.RunThen (DragLint.Plugin.Cmd.ExtractConst.pas), DragLint.Plugin.Cmd.ExtractInterface.RunAsync (DragLint.Plugin.Cmd.ExtractInterface.pas), DragLint.Plugin.Cmd.ExtractSuperclass.PrefillThen (DragLint.Plugin.Cmd.ExtractSuperclass.pas), DragLint.Plugin.Cmd.FieldRepo.InvokeOpenEditor (DragLint.Plugin.Cmd.FieldRepo.pas),
+/// DragLint.Plugin.Cmd.FixMarker.InvokeFixMarker (DragLint.Plugin.Cmd.FixMarker.pas), DragLint.Plugin.Cmd.MoveMember.PrefillThen (DragLint.Plugin.Cmd.MoveMember.pas), DragLint.Plugin.Cmd.NarrowParam.RunThen (DragLint.Plugin.Cmd.NarrowParam.pas), DragLint.Plugin.CodeLensCache.RunCapture (DragLint.Plugin.CodeLensCache.pas), DragLint.Plugin.Editor.RunAndCaptureStdout (DragLint.Plugin.Editor.pas), DragLint.Plugin.JobQueue.TDragLintJobQueue.RunOne (DragLint.Plugin.JobQueue.pas), DragLint.Plugin.LiveDiagnostics.RunCapture (DragLint.Plugin.LiveDiagnostics.pas), DragLint.Plugin.LiveMetrics.TLiveMetricsFetch.Execute (DragLint.Plugin.LiveMetrics.pas), DragLint.Plugin.PrefillQName.PrefillQNameThen (DragLint.Plugin.PrefillQName.pas),
+/// DragLint.Plugin.StructureCache.RunAndCaptureSurface (DragLint.Plugin.StructureCache.pas)</para>
+/// <para>Calls: DragLint.Plugin.ProcRun.CommandWantsJson, DragLint.Plugin.ProcRun.JsonRunOutput, DragLint.Plugin.ProcRun.RunCore</para>
+/// <para>Returns: RunCore(ACmdLine, AOutput, ATimeoutMs, CREATE_NO_WINDOW, nil, nil, ACancel, nil, AStandDownGraceMs); RunCore(ACmdLine, AOutput, ATimeoutMs, CREATE_NO_WINDOW, nil, nil, ACancel, nil, AStandDownGraceMs, @Err)</para>
+/// <para>Mutates: AOutput (out)</para>
+/// <seealso cref="DragLint.Plugin.ProcRun.CommandWantsJson"/>
+/// <seealso cref="DragLint.Plugin.ProcRun.JsonRunOutput"/>
 /// <seealso cref="DragLint.Plugin.ProcRun.RunCore"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -127,8 +142,8 @@ function RunCaptureStdout(const ACmdLine: string; out AOutput: string; ATimeoutM
 /// PID so another thread can cancel the run, and applies APriority to the
 /// child.</summary>
 /// <param name="ACmdLine">Full command line, as CreateProcessW takes it.</param>
-/// <param name="AOutput">Receives stdout and stderr, interleaved. MEANINGLESS
-/// on a run that was superseded -- discard it rather than parse it.</param>
+/// <param name="AOutput">As for RunCaptureStdout (stdout only for a JSON command).
+/// MEANINGLESS on a run that was superseded -- discard it rather than parse it.</param>
 /// <param name="ATimeoutMs">Stall budget, as for RunCaptureStdout;
 /// &lt;=0 = no budget.</param>
 /// <param name="APriority">Priority class for the child: 0 to inherit the
@@ -148,7 +163,11 @@ function RunCaptureStdout(const ACmdLine: string; out AOutput: string; ATimeoutM
 /// call is in progress; that is what it is for.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.FanOut.FanOutWorker (DragLint.Plugin.FanOut.pas), DragLint.Plugin.LiveDiagnostics.TLintDiagnosticProvider.GetDiagnostics (DragLint.Plugin.LiveDiagnostics.pas)</para>
-/// <para>Calls: DragLint.Plugin.ProcRun.RunCore</para>
+/// <para>Calls: DragLint.Plugin.ProcRun.CommandWantsJson, DragLint.Plugin.ProcRun.JsonRunOutput, DragLint.Plugin.ProcRun.RunCore</para>
+/// <para>Returns: RunCore(ACmdLine, AOutput, ATimeoutMs, CREATE_NO_WINDOW or APriority, @AHandle, @APid, 0, nil); RunCore(ACmdLine, AOutput, ATimeoutMs, CREATE_NO_WINDOW or APriority, @AHandle, @APid, 0, nil, 0, @Err)</para>
+/// <para>Mutates: AOutput (out)</para>
+/// <seealso cref="DragLint.Plugin.ProcRun.CommandWantsJson"/>
+/// <seealso cref="DragLint.Plugin.ProcRun.JsonRunOutput"/>
 /// <seealso cref="DragLint.Plugin.ProcRun.RunCore"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -249,8 +268,24 @@ function ProcRunBeatText: string;
 /// <summary>Finds where the JSON document starts in a captured stdout+stderr stream.</summary>
 /// <param name="AOutput">What RunCaptureStdout returned: stderr notes (TS-N place notes, banners) may precede the document.</param>
 /// <returns>The 1-based index of the first line that starts with [ or {; 0 when no line does.</returns>
-/// <remarks>The runners merge stderr into AOutput, so a parser must not assume the document is first. Thread-safe, pure.</remarks>
+/// <remarks>A JSON command's AOutput is stdout only (CommandWantsJson), but a non-JSON command, a wrapper or an older
+/// engine can still put notes before the document, so a parser must not assume it is first. Thread-safe, pure.</remarks>
 function JsonDocStart(const AOutput: string): Integer;
+
+/// <summary>Tells whether a command line asks the engine for a JSON answer.</summary>
+/// <param name="ACmdLine">The full command line, as CreateProcessW would take it.</param>
+/// <returns>True when an argument is --json, --preview-json or --format json (also --format=json, any case).</returns>
+/// <remarks>PLUGINFIX24: such a run is captured with stdout and stderr on SEPARATE pipes (RunCaptureStdout). The test
+/// is on argument boundaries, so a flag text inside a longer argument does not count. Thread-safe, pure.</remarks>
+function CommandWantsJson(const ACmdLine: string): Boolean;  // dl:ok unused-public-symbol@5066 -- REVIEWED 2026-12-23 PLUGINFIX24: public as the test seam (DLTester area v240pluginfix24, not in the plugin index)
+
+/// <summary>The output a JSON command's caller is given: its stdout, else its stderr.</summary>
+/// <param name="AStdout">What the child wrote to stdout (plus a runner's timeout / cancel line).</param>
+/// <param name="AStderr">What it wrote to stderr; each non-empty line is handed to GEngineStderrHook.</param>
+/// <returns>AStdout when it holds anything but blanks; else AStderr, so a refusal printed only on stderr is still
+/// shown.</returns>
+/// <remarks>PLUGINFIX24. Thread-safe as far as the hook is.</remarks>
+function JsonRunOutput(const AStdout, AStderr: string): string;  // dl:ok unused-public-symbol@20d9 -- REVIEWED 2026-12-23 PLUGINFIX24: public as the test seam (DLTester area v240pluginfix24, not in the plugin index)
 
 /// <summary>Tells whether a command line was built from an empty exe path.</summary>
 /// <param name="ACmdLine">The full command line, as CreateProcessW would take it.</param>
@@ -282,7 +317,7 @@ procedure ReportEngineMissing;
 implementation
 
 uses
-  System.Math, System.Generics.Collections, System.Classes,
+  System.Math, System.Generics.Collections, System.Classes, System.RegularExpressions,
   DRagLint.Core.ThreadJoin, { v1.62 SHUTDOWN-AV: JoinOrPin }
   DRagLint.Core.ControlChannel; // dl:unit DRagLint.Core.ControlChannel accepted -- lane X-BT: a graceful cancel sends the channel's own `shutdown` (ControlRequest, ControlPipeNameFor, CONTROL_MSG_SHUTDOWN); the wire stays defined in one unit
 
@@ -402,6 +437,30 @@ begin
   Result:= 0;
   for LAt:= 1 to Length(AOutput) do
     if CharInSet(AOutput[LAt], ['[', '{']) and ((LAt = 1) or (AOutput[LAt - 1] = #10)) then Exit(LAt);
+end;
+
+function CommandWantsJson(const ACmdLine: string): Boolean;
+begin
+  { an argument boundary on both sides; a closing quote ends one too (cmd.exe /c ""x.cmd" --json") }
+  Result:= TRegEx.IsMatch(ACmdLine, '(?i)(?<=^|\s)--(?:json|preview-json|format(?:\s+|=)"?json"?)(?=$|[\s"])');
+end;
+
+{ Each non-empty stderr line to GEngineStderrHook; a hook that raises is dropped, as GEngineMissingHook is. }
+procedure ReportEngineStderr(const AStderr: string);
+begin
+  if (AStderr = '') or not Assigned(GEngineStderrHook) then Exit;
+  try
+    for var Line: string in AStderr.Split([#10]) do
+      if Line.Trim <> '' then GEngineStderrHook(Line.TrimRight);
+  except  // dl:ok try-except-swallowed@aac4 -- REVIEWED 2026-12-23 PLUGINFIX24: the hook is dropped, which is the handling; a log line must not fail the run
+    on Exception do GEngineStderrHook:= nil;  // dl:ok catch-all-not-handled@fe75 -- REVIEWED 2026-12-23 PLUGINFIX24: the hook IS the log, so there is nowhere else to write the failure; dropping it is the handling
+  end;
+end;
+
+function JsonRunOutput(const AStdout, AStderr: string): string;
+begin
+  ReportEngineStderr(AStderr);
+  Result:= if AStdout.Trim <> '' then AStdout else AStderr;
 end;
 
 function ProcRunBeatText: string;
@@ -652,13 +711,19 @@ begin
   end;
 end;
 
-function RunCore(const ACmdLine: string; out AOutput: string; ATimeoutMs: Integer;  // dl:ok too-many-parameters@4284, cyclomatic-complexity@b3b6 -- REVIEWED 2026-11-29 NITS-3: the one private body behind four public runners; each parameter is one of their distinct contracts (lane X-BT added the stand-down grace), and a record would carry the same nine fields; the branches are the read loop's stop reasons, kept in one place on purpose
+function RunCore(const ACmdLine: string; out AOutput: string; ATimeoutMs: Integer;  // dl:ok too-many-parameters@59d4, cyclomatic-complexity@6c0c, too-many-locals@43b4, cognitive-complexity@a31c -- REVIEWED 2026-12-23 PLUGINFIX24: the stderr pipe of a JSON run (AErrOut) added one parameter, its handles and the second Drain to the SAME read loop -- both pipes must be polled in one loop or a full one blocks the child; REVIEWED 2026-11-29 NITS-3: the one private body behind four public runners; each parameter is one of their distinct contracts (lane X-BT added the stand-down grace), and a record would carry the same nine fields; the branches are the read loop's stop reasons, kept in one place on purpose
   ACreationFlags: DWORD; AHandleOut: PHandle; APidOut: PDWORD; ACancel: THandle;
-  const AOnChunk: TChunkProc; AStandDownGraceMs: Integer = 0): Integer;
+  const AOnChunk: TChunkProc; AStandDownGraceMs: Integer = 0; AErrOut: PString = nil): Integer;
 var
   SA        : TSecurityAttributes;
   ReadPipe  : THandle            ;
   WritePipe : THandle            ;
+  ErrRead   : THandle            ; { PLUGINFIX24: stderr's own pipe when AErrOut <> nil, else 0 (merged into stdout) }
+  ErrWrite  : THandle            ;
+  ErrRaw    : TBytesStream       ;
+  OutOpen   : Boolean            ;
+  ErrOpen   : Boolean            ;
+  Got       : Boolean            ;
   SI        : TStartupInfoW      ;
   PI        : TProcessInformation;
   Buf       : array[0..PROCRUN_PIPE_CHUNK - 1] of AnsiChar;
@@ -737,10 +802,41 @@ var
     else if AStop = PROCRUN_TIMED_OUT_EXIT_CODE then Result:= PROCRUN_CANCELLED_EXIT_CODE;
   end;
 
+  { Reads what APipe holds right now: as one chunk to ASink when one is given, else into ARaw. False when nothing was read;
+    AOpen goes False at EOF -- a failed peek or read is the broken pipe: every writer has closed it. }
+  function Drain(APipe: THandle; ARaw: TBytesStream; const ASink: TChunkProc; var AOpen: Boolean): Boolean;
+  begin
+    Result:= False;
+    Avail:= 0;
+    if not PeekNamedPipe(APipe, nil, 0, nil, @Avail, nil) then
+    begin
+      AOpen:= False;
+      Exit;
+    end;
+    if Avail = 0 then Exit;
+    if Avail > SizeOf(Buf) - 1 then Avail:= SizeOf(Buf) - 1;
+    BytesRead:= 0;
+    if (not ReadFile(APipe, Buf[0], Avail, BytesRead, nil)) or (BytesRead = 0) then
+    begin
+      AOpen:= False;
+      Exit;
+    end;
+    { PLUGINIO: bytes are collected and decoded as UTF-8 ONCE after the loop -- a per-chunk ANSI
+      conversion garbled non-ASCII text and broke a sequence split across two reads. }
+    if Assigned(ASink) then
+    begin
+      Buf[BytesRead]:= #0;
+      ASink(AnsiString(Buf));
+    end
+    else ARaw.WriteBuffer(Buf[0], BytesRead);
+    Result:= True;
+  end;
+
 begin
   StandDown:= nil;
   Result:= -1;
   AOutput:= '';
+  if Assigned(AErrOut) then AErrOut^:= '';
   if AHandleOut <> nil then AHandleOut^:= 0;
   if APidOut    <> nil then APidOut^   := 0;
   { A cancel already set spawns nothing: a queue shutdown can land between
@@ -758,6 +854,14 @@ begin
   SA.bInheritHandle:= True;
   SA.lpSecurityDescriptor:= nil;
   if not CreatePipe(ReadPipe, WritePipe, @SA, PROCRUN_PIPE_BUFFER) then Exit;
+  ErrRead := 0;
+  ErrWrite:= 0;
+  if Assigned(AErrOut) and not CreatePipe(ErrRead, ErrWrite, @SA, PROCRUN_PIPE_BUFFER) then
+  begin
+    CloseHandle(ReadPipe);
+    CloseHandle(WritePipe);
+    Exit;
+  end;
   Registered:= False;
   FillChar(PI, SizeOf(PI), 0);
   { The job is what makes a timeout, a cancel or a KillProcess kill the TREE: a
@@ -768,11 +872,12 @@ begin
   Job:= CreateJobObject(nil, nil);
   try
     SetHandleInformation(ReadPipe, HANDLE_FLAG_INHERIT, 0);
+    if ErrRead <> 0 then SetHandleInformation(ErrRead, HANDLE_FLAG_INHERIT, 0);
     FillChar(SI, SizeOf(SI), 0);
     SI.cb:= SizeOf(SI);
     SI.dwFlags   := STARTF_USESTDHANDLES;
     SI.hStdOutput:= WritePipe;
-    SI.hStdError := WritePipe;
+    SI.hStdError := if ErrWrite <> 0 then ErrWrite else WritePipe;
     SI.hStdInput := GetStdHandle(STD_INPUT_HANDLE);
     WideCmd:= ACmdLine;
     UniqueString(WideCmd);
@@ -781,6 +886,7 @@ begin
                           nil, nil, SI, PI) then
     begin
       CloseHandle(WritePipe);
+      if ErrWrite <> 0 then CloseHandle(ErrWrite);
       Exit;
     end;
     { A job that cannot take the child (an enclosing job that forbids nesting)
@@ -801,6 +907,7 @@ begin
     if APidOut    <> nil then APidOut^   := PI.dwProcessId ;
     ResumeThread(PI.hThread);
     CloseHandle(WritePipe);
+    if ErrWrite <> 0 then CloseHandle(ErrWrite);
     Deadline:= if ATimeoutMs > 0 then GetTickCount64 + UInt64(ATimeoutMs) else High(UInt64);
     CpuMark := 0;
     BeatSeen:= False;
@@ -808,14 +915,19 @@ begin
     NextBeat:= 0;
     SB:= TStringBuilder.Create;
     Raw:= TBytesStream.Create;
+    ErrRaw:= TBytesStream.Create;
     try
+      OutOpen:= True;
+      ErrOpen:= ErrRead <> 0;
       repeat
         Stop:= Reason(StopReason(Deadline, ACancel));
         if Stop <> 0 then Break;
-        Avail:= 0;
-        { A failed peek is the broken pipe: every writer has closed it -- EOF. }
-        if not PeekNamedPipe(ReadPipe, nil, 0, nil, @Avail, nil) then Break;
-        if Avail = 0 then
+        Got:= False;
+        if OutOpen then Got:= Drain(ReadPipe, Raw, AOnChunk, OutOpen);
+        if ErrOpen then Got:= Drain(ErrRead, ErrRaw, nil, ErrOpen) or Got;
+        { EOF once every pipe we read is closed (with one pipe: stdout's EOF, as before PLUGINFIX24) }
+        if not (OutOpen or ErrOpen) then Break;
+        if not Got then
         begin
           { Idle. Once the child has exited its handle is signalled, and the
             slice becomes a plain sleep while a grandchild still holding the
@@ -824,21 +936,11 @@ begin
           CheckCpu;
           Continue;
         end;
-        if Avail > SizeOf(Buf) - 1 then Avail:= SizeOf(Buf) - 1;
-        BytesRead:= 0;
-        if not ReadFile(ReadPipe, Buf[0], Avail, BytesRead, nil) then Break;
-        if BytesRead = 0 then Break;
         NoteProgress;
         CheckBeat; { a chatty child is alive by its output; this only keeps the UI's progress text fresh }
-        { PLUGINIO: bytes are collected and decoded as UTF-8 ONCE below -- a per-chunk ANSI
-          conversion garbled non-ASCII text and broke a sequence split across two reads. }
-        if Assigned(AOnChunk) then
-        begin
-          Buf[BytesRead]:= #0;
-          AOnChunk(AnsiString(Buf));
-        end
-        else Raw.WriteBuffer(Buf[0], BytesRead);
       until False;
+      if Assigned(AErrOut) and (ErrRaw.Size > 0) then
+        AErrOut^:= TEncoding.UTF8.GetString(ErrRaw.Bytes, 0, Integer(ErrRaw.Size));
       if Raw.Size > 0 then
         SB.Append(TEncoding.UTF8.GetString(Raw.Bytes, 0, Integer(Raw.Size)));
       { EOF is normally the exit, but a child can close its stdout and keep
@@ -871,6 +973,7 @@ begin
       end;
       AOutput:= SB.ToString;
     finally
+      ErrRaw.Free;
       Raw.Free;
       SB.Free;
     end;
@@ -892,23 +995,33 @@ begin
       back to the direct child, which has exited. }
     if Registered then UnregisterJob(PI.hProcess);
     CloseHandle(ReadPipe);
+    if ErrRead <> 0 then CloseHandle(ErrRead);
     if Job <> 0 then CloseHandle(Job);
   end;
 end;
 
 function RunCaptureStdout(const ACmdLine: string; out AOutput: string; ATimeoutMs: Integer;
   ACancel: THandle = 0; AStandDownGraceMs: Integer = 0): Integer;
+var
+  Err: string;
 begin
-  Result:= RunCore(ACmdLine, AOutput, ATimeoutMs, CREATE_NO_WINDOW, nil, nil, ACancel, nil, AStandDownGraceMs);
+  if not CommandWantsJson(ACmdLine) then
+    Exit(RunCore(ACmdLine, AOutput, ATimeoutMs, CREATE_NO_WINDOW, nil, nil, ACancel, nil, AStandDownGraceMs));
+  Result:= RunCore(ACmdLine, AOutput, ATimeoutMs, CREATE_NO_WINDOW, nil, nil, ACancel, nil, AStandDownGraceMs, @Err);
+  AOutput:= JsonRunOutput(AOutput, Err);
 end;
 
 function RunCaptureStdoutCancellable(const ACmdLine: string; out AOutput: string;
   ATimeoutMs: Integer; APriority: DWORD; out AHandle: THandle; out APid: DWORD): Integer;
+var
+  Err: string;
 begin
   { @AHandle / @APid are the CALLER's variables -- that indirection is what
     lets RunCore publish them while this call is still blocked. }
-  Result:= RunCore(ACmdLine, AOutput, ATimeoutMs, CREATE_NO_WINDOW or APriority,
-                   @AHandle, @APid, 0, nil);
+  if not CommandWantsJson(ACmdLine) then
+    Exit(RunCore(ACmdLine, AOutput, ATimeoutMs, CREATE_NO_WINDOW or APriority, @AHandle, @APid, 0, nil));
+  Result:= RunCore(ACmdLine, AOutput, ATimeoutMs, CREATE_NO_WINDOW or APriority, @AHandle, @APid, 0, nil, 0, @Err);
+  AOutput:= JsonRunOutput(AOutput, Err);
 end;
 
 function KillProcess(AHandle: THandle; AWaitMs: Integer = PROCRUN_KILL_WAIT_MS): Boolean;

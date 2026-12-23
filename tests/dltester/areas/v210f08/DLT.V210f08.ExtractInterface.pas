@@ -231,16 +231,20 @@ end;
 
 procedure TDLV210F08ExtractInterfaceTest.NoProjectDisablesApply;
 begin
+  { PLUGINFIX24 (AUTOPILOT24B NOPROJ F08-3): the engine refuses an extract-interface preview without --project
+    ("Refused (no-project) ... --apply builds a project"), so the dialog says why the moment it opens and runs nothing. }
   FAnswers:= [PREVIEW_OK];
   FExitCodes:= [0];
   var S: TRefactorDialogSpec:= BuildExtractInterfaceSpec(Base, ['TFoo'], '', Plan);
   var F: TRefactorDialog:= TRefactorDialog.CreateDialog(nil, S, Runner(), nil);
   try
-    F.BtnPreview.Click;
-    Assert.AreEqual(1, F.FileList.Items.Count, 'the preview itself works without a project');
-    Assert.DoesNotContain(FCalls[0], '--project');
+    Assert.Contains(F.BannerText, EI_NO_PROJECT_REASON, 'no project: the reason is the banner before any Preview');
+    Assert.DoesNotContain(F.BannerText, 'Fill in the fields');
+    Assert.IsFalse(F.BtnPreview.Enabled, 'no project: Preview disabled');
     Assert.IsFalse(F.BtnApply.Enabled, 'no project: Apply disabled');
-    Assert.Contains(F.BannerText, EI_NO_PROJECT_REASON);
+    F.BtnPreview.Click;
+    Assert.AreEqual(0, Integer(Length(FCalls)), 'no project: a Preview click runs no engine');
+    Assert.Contains(F.BannerText, EI_NO_PROJECT_REASON, 'the reason stays');
   finally
     F.Free;
   end;
