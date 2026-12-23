@@ -173,6 +173,26 @@ begin
     '  Result := 1;',
     'end;',
     '',
+    'procedure Verb3(const Cmd: string);',
+    'begin',
+    '  if Cmd = ''new'' then   // SC1',
+    '    Work',
+    '  else if Cmd = ''open'' then',
+    '    Work',
+    '  else if Cmd = ''save'' then',
+    '    Work;',
+    'end;', '',
+    'procedure Verb4(const Cmd: string);',
+    'begin',
+    '  if Cmd = ''new'' then   // SC2',
+    '    Work',
+    '  else if Cmd = ''open'' then',
+    '    Work',
+    '  else if Cmd = ''save'' then',
+    '    Work',
+    '  else if Cmd = ''close'' then',
+    '    Work;',
+    'end;', '',
     'procedure Misc(A: Boolean; N: Integer; Ev: TEvent; Stop: Boolean);',
     'const',
     '  MyPi = 3.14159265358979;         // AC1',
@@ -267,7 +287,7 @@ end;
 
 procedure TDLTV250fpfix259CheckerFpTest.SetupFixture;
 const
-  CRules = 'inherited-bare,application-terminate-in-library,halt-in-library,writeln-in-source,outputdebugstring,' +
+  CRules = 'string-if-chain,inherited-bare,application-terminate-in-library,halt-in-library,writeln-in-source,outputdebugstring,' +
     'approx-constant,unreadable-literal,empty-conditional,constant-condition,ifthen-both-branches,' +
     'waitfor-result-ignored,case-magic-numbers,compiler-magic-comments,missing-begin-update,empty-argument-list,' +
     'interface-without-guid,public-field,is-prefix-not-boolean';
@@ -329,7 +349,9 @@ begin
       ['pf1', 'public-field', 'U', 'PF1', '0', 'data-only class'],
       ['pf2', 'public-field', 'U', 'PF2', '1', 'class with a method (control)'],
       ['ip1', 'is-prefix-not-boolean', 'U', 'IP1', '1', 'IsCount: Integer (control)'],
-      ['ip2', 'is-prefix-not-boolean', 'U', 'IP2', '0', 'HasGate returns a procedural type']];
+      ['ip2', 'is-prefix-not-boolean', 'U', 'IP2', '0', 'HasGate returns a procedural type'],
+      ['sc1', 'string-if-chain', 'U', 'SC1', '0', '3-way string selector'],
+      ['sc2', 'string-if-chain', 'U', 'SC2', '1', '4-link string chain (control)']];
     for var C: TArray<string> in Cases do
     begin
       var IsProg: Boolean:= SameText(C[2], 'P');
@@ -359,7 +381,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V250fpfix259Check', ['index', 'ib1', 'ib2', 'at1', 'at2', 'hl1', 'hl2', 'wl1', 'wl2', 'od1', 'od2', 'ac1', 'ac2', 'ul1', 'ul2', 'ul4', 'ul3', 'ul5', 'ec1', 'ec2', 'ec3', 'cc1', 'cc2', 'cc3', 'it1', 'it2', 'it3', 'wf1', 'wf2', 'cmn1', 'cmn2', 'cmc1', 'cmc2', 'mb1', 'mb2', 'ea1', 'ea2', 'ig1', 'ig2', 'pf1', 'pf2', 'ip1', 'ip2', 'ck_dpk_silent', 'ck_pas_fires']);
+  TC4Registry.Add('V250fpfix259Check', ['index', 'ib1', 'ib2', 'at1', 'at2', 'hl1', 'hl2', 'wl1', 'wl2', 'od1', 'od2', 'ac1', 'ac2', 'ul1', 'ul2', 'ul4', 'ul3', 'ul5', 'ec1', 'ec2', 'ec3', 'cc1', 'cc2', 'cc3', 'it1', 'it2', 'it3', 'wf1', 'wf2', 'cmn1', 'cmn2', 'cmc1', 'cmc2', 'mb1', 'mb2', 'ea1', 'ea2', 'ig1', 'ig2', 'pf1', 'pf2', 'ip1', 'ip2', 'sc1', 'sc2', 'ck_dpk_silent', 'ck_pas_fires']);
   TDUnitX.RegisterTestFixture(TDLTV250fpfix259CheckerFpTest);
 
 end.
