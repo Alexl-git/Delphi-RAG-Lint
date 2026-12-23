@@ -226,10 +226,10 @@ begin
     var Unlocatable:= 0;
     var AncRows: TArray<TDotRow>:= [];
     for var A in ATop.Shown do
-      if not A.Resolved then
-        AncRows:= AncRows + [NoteRow(A.Name + '  (outside this project''s closure)')]
+      if A.Resolved then
+        AncRows:= AncRows + [NewTypeRow(Lookup, A.Name, A.Kind, Collisions, Unlocatable)]
       else
-        AncRows:= AncRows + [NewTypeRow(Lookup, A.Name, A.Kind, Collisions, Unlocatable)];
+        AncRows:= AncRows + [NoteRow(A.Name + '  (outside this project''s closure)')];
     var Dt:= DisclosureText(ATop.HiddenRows, 0, 'ancestors');
     if Dt <> '' then
       AncRows:= AncRows + [NoteRow(Dt)];

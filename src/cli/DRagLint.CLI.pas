@@ -1355,7 +1355,12 @@ begin
     else if A = '--lint-third-party' then Result.LintThirdParty:= True
     else if A = '--no-stand-down' then Result.NoStandDown:= True
     else if A = '--no-budget' then Result.NoBudget:= True  { 1.52 BUDGET (D9): lint / lint-all without the per-rule time budget }
-    else if (A = '--notices-file') and (i < ParamCount) then begin Inc(i); Result.NoticesFile:= ParamStr(i); end { 2.4 META24: run notices leave the findings array }
+    else if (A = '--notices-file') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.NoticesFile:= ParamStr(i);
+    end
+    { 2.4 META24: run notices leave the findings array }
     else if A = '--notices-in-findings' then Result.NoticesInFindings:= True { 2.4 META24: the 2.3 shape, one release }
     else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--revision') and (i < ParamCount) then
     begin
@@ -8909,9 +8914,7 @@ begin
     for S in Syms do
     begin
       if S.QualifiedName.StartsWith(UnitPrefix, True) or SameText(S.QualifiedName, AArgs.UnitName) then
-      begin
         Kept:= Kept + [S];
-      end;
     end;
     Syms:= Kept;
   end;
@@ -10556,9 +10559,7 @@ function StampsHoldFolder(const AStamps: TArray<TFileStamp>; const AFolderPrefix
 begin
   Result:= False;
   for var Stamp: TFileStamp in AStamps do
-  begin
     if Stamp.Path.StartsWith(AFolderPrefix, True) then Exit(True);
-  end;
 end;
 
 /// <summary>1.65 ORMQ165 (T13): `query regions` -- counts (and with --list names) the indexed symbols of every
@@ -10680,9 +10681,7 @@ begin
     KeyRegions.Free;
   end;
   if ScopeToCwd and (ScopedDbs = 0) then
-  begin
     Writeln(ErrOutput, 'NOTE: no index holds a file under the current folder (' + GetCurrentDir + '); run from the project folder, or pass --db or --file.');
-  end;
   Result:= if Regions = 0 then 1 else 0;
 end; // function
 
@@ -16379,9 +16378,7 @@ begin
         if RunRow <> nil then NoticeRows.Add(RunRow);
     { 2.4 STALEREIDX24 + META24: the stale-index outcome is a notice too (the registry lists it), not a finding }
     for var StaleRow: TJSONObject in StaleIndexNoteRows do
-    begin
       NoticeRows.Add(StaleRow);
-    end;
     for var NRow: TJSONObject in NoticeRows do MarkNoticeRow(NRow);
     if AArgs.NoticesFile <> '' then
     begin
@@ -16558,9 +16555,7 @@ begin
         O.AddPair('default_enabled', TJSONBool.Create(R.DefaultEnabled));
         if R.DefaultReason <> '' then O.AddPair('default_reason', R.DefaultReason); { DEFAULTS168: the measured reason, only when recorded }
         if R.SupersededBy <> '' then { 2.4 MARKSUP24: only on a superseded rule }
-        begin
           O.AddPair('superseded_by', R.SupersededBy);
-        end;
         O.AddPair('source', R.Source);
         O.AddPair('fixable', TJSONBool.Create(IsFixableRule(R.Id)));
         { 2.4 DLAUTOFIX24: auto / auto-guarded / resolver-certain / suggestion / none }
@@ -18211,9 +18206,7 @@ begin
   begin
     var Left: string:= DiscardBackups(Gate.Tx);
     if Left <> '' then
-    begin
       Writeln(ErrOutput, 'drag-lint: note: lint --fix: backups not removed: ', Left);
-    end;
   end;
 end;
 { E-UNWITH-LINTFIX: `lint --fix --fix-rule with-statement` does not lint: it is `unwith`, which proves each

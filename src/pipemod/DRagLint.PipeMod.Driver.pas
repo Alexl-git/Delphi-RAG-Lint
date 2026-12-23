@@ -687,7 +687,7 @@ begin
   try
     VColumns := Result.GetValue(KEY_COLUMNS) as TJSONArray;
     for var i := 0 to Min(VColumns.Count, Length(pMeta.Columns)) - 1 do
-      (VColumns.Items[i] as TJSONObject).AddPair(KEY_META, ColumnMetaToJson(pMeta.Columns[i]));
+      (VColumns[i] as TJSONObject).AddPair(KEY_META, ColumnMetaToJson(pMeta.Columns[i]));
     VTable := TJSONObject.Create;
     Result.AddPair(KEY_TABLE_META, VTable);
     AddText(VTable, KEY_LABEL, pMeta.TableLabel);

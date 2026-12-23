@@ -89,9 +89,7 @@ begin
       '--no-reindex lints the index as it is.', [pOutcome.Project, pOutcome.Db, pOutcome.Ms]);
   end
   else
-  begin
     Result:= Result + Format('NOT reindexed (%s): findings may describe the code as it was.', [pOutcome.Reason]);
-  end;
 end;
 
 { The project index this run reads: --db, else (with --project) the first project index the manifest selects. }
@@ -144,9 +142,7 @@ begin
   Result.Changed:= Rep.Changed;
   Result.Checked:= Rep.Checked;
   if Result.Stale then
-  begin
     Result.Project:= if TFile.Exists(pProject) then pProject else ProjectFileOfStore(Store);
-  end;
 end;
 
 { Decides and, when it may, refreshes; prints the notice. }
@@ -156,22 +152,16 @@ begin
   if not Result.Stale then Exit;
   var Why: string;
   if pArgs.NoReindex then
-  begin
-    Result.Reason:= '--no-reindex';
-  end
+    Result.Reason:= '--no-reindex'
   else if Result.Project = '' then
-  begin
-    Result.Reason:= 'no project file is known for this index; pass --project <file.dproj>';
-  end
+    Result.Reason:= 'no project file is known for this index; pass --project <file.dproj>'
   else if IndexWritable(Result.Db, Why) then
   begin
     var Started: UInt64:= TThread.GetTickCount64;
     Result.Reindexed:= ReindexOwnerProject(Result.Project, Result.Db, pVerb, pArgs.LibraryDbs);
     Result.Ms:= TThread.GetTickCount64 - Started;
     if not Result.Reindexed then
-    begin
       Result.Reason:= 'the incremental index failed, see the line above';
-    end;
   end
   else
   begin
@@ -184,9 +174,7 @@ function RunWithStaleReindex(const pArgs: TArgs; const pVerb: string; const pRun
 begin
   GOutcome:= Default(TStaleReindexOutcome);
   if not pArgs.Fix then
-  begin
     GOutcome:= RefreshStaleIndex(pArgs, pVerb);
-  end;
   try
     Result:= pRun(pArgs);
   finally
@@ -203,9 +191,7 @@ begin
   Row.AddPair('severity', 'info');
   Row.AddPair('file_path', GOutcome.Db);
   for var Key: string in TArray<string>.Create('start_line', 'start_col', 'end_line', 'end_col') do
-  begin
     Row.AddPair(Key, TJSONNumber.Create(0));
-  end;
   Row.AddPair('message', StaleIndexNoticeLine(GOutcome).Substring(Length('drag-lint: notice: ')));
   Row.AddPair('reindexed', TJSONBool.Create(GOutcome.Reindexed));
   Row.AddPair('changed', TJSONNumber.Create(GOutcome.Changed));

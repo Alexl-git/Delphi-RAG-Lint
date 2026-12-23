@@ -1243,9 +1243,7 @@ begin
       Src.Remote     := JBool(O, 'remote', False);
       Src.Local      := JBool(O, 'local', False);
       if Src.Local and Src.Remote then
-      begin
         raise ELintConfigError.CreateFmt('taint: source "%s" in %s is both "local" and "remote"', [Src.Id, AWhat]);
-      end;
       for Cat in Src.Categories + Src.HostCategories do
         if not MatchText(Cat, [TAINT_CAT_SQL, TAINT_CAT_CMD, TAINT_CAT_PATH, TAINT_CAT_DESER, TAINT_CAT_HTML, TAINT_CAT_LOG,
                                TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX, TAINT_CAT_SSRF, TAINT_CAT_CRED, TAINT_CAT_MAIL,
@@ -1426,9 +1424,7 @@ begin
   begin
     if (Src.Enabled or Result.SecondOrder) and not InStrs(Src.Id, Disable)
        and not (Src.Local and SameText(Result.Profile, TAINT_PROFILE_DESKTOP)) then
-    begin
       Srcs:= Srcs + [Src];
-    end;
   end;
   Snks:= nil;
   for Snk in Result.Sinks do

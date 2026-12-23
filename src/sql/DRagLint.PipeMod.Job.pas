@@ -396,7 +396,6 @@ const
   ROLE_SINK = 'sink';
   KEY_CONN_DIRECTORY = 'directory';
   KEY_CONN_FILE = 'file';
-  XLSX_EXT = '.xlsx';
   TMP_EXT = '.tmp';
   HEX_DIGITS = '0123456789ABCDEF';
   HEX_RADIX = 16;

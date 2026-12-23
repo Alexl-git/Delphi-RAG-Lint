@@ -1486,9 +1486,7 @@ begin
     var S: string:= StripCommentsAndStrings(ALines[I - 1], InBrace, InParen);
     if RxWriter.IsMatch(S) then Exit(False);
     for var M: TMatch in RxMember.Matches(S) do
-    begin
       if not FileMemberIsQuery(M.Groups[1].Value, M.Groups[2].Value) then Exit(False);
-    end;
   end;
 end;
 
@@ -1509,23 +1507,15 @@ begin
   begin
     var R: TSymbol:= FRoutines[AIndex];
     if SameText(AFacts.Touches, CTouchFileOnly) and FileTouchIsReadOnly(ALines, R.ImplStartLine, R.ImplEndLine) then
-    begin
-      ASum.AddFlag(efUnknown, WITNESS_FILE_READ, AChanged);
-    end
+      ASum.AddFlag(efUnknown, WITNESS_FILE_READ, AChanged)
     else
-    begin
       ASum.AddFlag(efGlobal, TouchesWitness(AFacts.Touches), AChanged);
-    end;
   end;
   { 2.1 N29: the stored table lists are uncapped; the witness keeps the cap of 8 }
   if AFacts.SqlWrites <> '' then
-  begin
     ASum.AddFlag(efGlobal, 'writes SQL ' + SqlTablesDisplay(AFacts.SqlWrites), AChanged);
-  end;
   if AFacts.SqlReads <> '' then
-  begin
     ASum.AddFlag(efUnknown, 'reads SQL ' + SqlTablesDisplay(AFacts.SqlReads), AChanged);
-  end;
   if AFacts.WritesFields <> '' then
   begin
     { The same display grammar as mutates_params (', '-joined, capped with
@@ -1768,9 +1758,7 @@ procedure TPurityRun.CollectMemoStatics(AIndex: Integer; const ALines: TArray<st
       for var Sec: string in CSections do
       begin
         if (T = Sec) or StartsStr(Sec + ' ', T) then
-        begin
           Exit(Sec = 'threadvar');
-        end;
       end;
     end;
   end;
@@ -2101,9 +2089,7 @@ begin
   UseList:= TList<TCalleeUse>.Create;
   try
     if FFacts.TryGetValue(FRoutines[AIndex].Id, Facts) then
-    begin
       ApplyFacts(AIndex, ALines, Facts, Sum, Changed);
-    end;
     var Tk0: Int64:= TStopwatch.GetTimeStamp;
     Scan:= ScanBody(AIndex, ALines);
     Inc(FTkBody, TStopwatch.GetTimeStamp - Tk0);

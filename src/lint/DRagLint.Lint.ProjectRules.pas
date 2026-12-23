@@ -751,9 +751,7 @@ var
               Names:= Names + Sorted[Idx];  // dl:ok concat-in-loop@8a2a -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
             end;
             if Sorted.Count > CCycleNameCap then
-            begin
               Names:= Names + Format(' -> ... and %d more', [Sorted.Count - CCycleNameCap]);
-            end;
           { Anchor at the alphabetically-first unit's fid. }
           var Anchor: Int64:= Comp.Last;
           if Sorted.Count > 0 then

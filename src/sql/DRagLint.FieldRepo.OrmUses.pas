@@ -1001,9 +1001,7 @@ var
     for var P: string in SIDE_EFFECT_PREFIXES do
     begin
       if pUnit.StartsWith(P, True) then
-      begin
         Exit(True);
-      end;
     end;
     Result:= SameText(pUnit, NEVER_REMOVED) and TRegEx.IsMatch(AllCode, '(?i)\b(begin|initialization)\b');
   end;
@@ -1017,9 +1015,7 @@ var
       for var V: string in pMap.Values do
       begin
         if SameText(V, pUnit) then
-        begin
           Exit(True);
-        end;
       end;
     end;
     Result:= pResolver(ORM_UNIT_QUERY + pUnit) <> '';

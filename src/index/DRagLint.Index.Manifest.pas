@@ -2002,9 +2002,7 @@ begin
   if not TFile.Exists(Marker) then Exit;
   try
     for var Line: string in TFile.ReadAllLines(Marker) do
-    begin
       if SameText(Trim(Line), pExeManifest) then Exit(True);
-    end;
   except
     on E: Exception do Result:= False; // dl:ok catch-all-not-handled@3a55 -- REVIEWED 2026-12-23 MIGRATENOTE24: an unreadable marker only means the note may repeat
   end;

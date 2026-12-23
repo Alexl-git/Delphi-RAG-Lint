@@ -1191,9 +1191,7 @@ begin
   Result:= '';
   var Q: string:= ASym.QualifiedName;
   if Q.Length > ASym.Name.Length + 1 then
-  begin
     Result:= Q.Substring(0, Q.Length - ASym.Name.Length - 1).ToLower;
-  end;
 end;
 
 { A uses entry (or a written qualifier) names a unit when it is that unit or its unit-scope-free tail
@@ -1212,13 +1210,9 @@ begin
   for var U: TUnitUse in FStore.GetUnitUsesForFile(AFileId) do
   begin
     if U.Section = uusImplementation then
-    begin
-      Impl:= Impl + [U.UnitName.ToLower];
-    end
+      Impl:= Impl + [U.UnitName.ToLower]
     else
-    begin
       Intf:= Intf + [U.UnitName.ToLower];
-    end;
   end;
   FFileUses:= Intf + Impl;
   FUsesOf.Add(AFileId, FFileUses);
@@ -1233,9 +1227,7 @@ begin
   for var S: TSymbol in Store.FindSymbolsByExactName(ALeaf) do
   begin
     if S.Kind in TYPE_SYMBOL_KINDS then
-    begin
       Result:= Result + [S];
-    end;
   end;
   FTypeRows.Add(Key, Result);
 end;
@@ -1248,9 +1240,7 @@ begin
   for var N: string in ANames do
   begin
     for var S: TSymbol in ARows do
-    begin
       if SameText(UnitOfRow(S), N) then Exit(N);
-    end;
     var Hit: string:= '';
     for var S: TSymbol in ARows do
     begin
@@ -1282,13 +1272,9 @@ begin
   if AQualifier.IsEmpty then
   begin
     if not FromLib then
-    begin
       Names:= [FFileUnit];
-    end;
     for var I: Integer:= High(FFileUses) downto 0 do
-    begin
       Names:= Names + [FFileUses[I]];
-    end;
   end
   else
   begin
@@ -1306,9 +1292,7 @@ begin
     if not SameText(UnitOfRow(S), UnitName) then Continue;
     var One: TTypeFacts:= FactsOfSymbol(Store, S, {AOutermost=}not FromLib);
     if (not Result.Known) or (Length(One.Closure) > Length(Result.Closure)) then
-    begin
       Result:= One;
-    end;
   end;
   Result:= if Result.Known then Result else AMerged;
   Result.Name:= ALeaf;
@@ -1329,9 +1313,7 @@ begin
     begin
       Result:= MergeSymbols(FStore, FStore.FindSymbolsByExactName(Leaf), Leaf, {AOutermost=}True);
       if not Result.Known then
-      begin
         Result:= LibraryFacts(Leaf);
-      end;
     end;
     FByName.Add(Key, Result);
   end;

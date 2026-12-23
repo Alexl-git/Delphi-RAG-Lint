@@ -871,9 +871,7 @@ begin
       var SeenUnproven: Boolean:= (efUnknown in Sum.Flags) and Assigned(ALibraryStore) and
         CallsUnprovenLibraryRoutine(AStore, Sym);
       if ParamOnly and not SeenUnproven then
-      begin
         Deliberate:= True;
-      end;
       for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
         var FileId: Int64;

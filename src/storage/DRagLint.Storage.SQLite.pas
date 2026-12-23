@@ -7634,9 +7634,7 @@ begin
   FReadOnly      := AReadOnly or IsImmutableIndexFile(ADbPath);
   { 2.4 ISOWRITE25: a writer open the guard blocks is a read-only open }
   if (not FReadOnly) and Assigned(GWriteOpenGuard) then
-  begin
     FReadOnly:= GWriteOpenGuard(ADbPath);
-  end;
   FHasMemberAccesses:= -1; { probed lazily -- see HasMemberAccesses }
   FHasEffectCols    := -1; { probed lazily -- see HasEffectCols }
   FHasUseOriginCols := -1; { N-06: probed lazily -- see HasUseOriginCols }

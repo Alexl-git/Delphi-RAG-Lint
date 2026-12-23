@@ -162,9 +162,7 @@ begin
   Result:= Format('edges: dl %d, lsp %d, facts coverage %d %%', [Dl, LspUsed, CoveragePct]);
   if DlOnly and (Lsp > 0) then Result:= Result + Format(' (--dl-only: %d lsp edge(s) not used)', [Lsp]);
   if DlOnly and (FactsAnswered > 0) then
-  begin
     Result:= Result + Format(' (--dl-only: typed rules read no type facts, %d answered fact(s) not used)', [FactsAnswered]);
-  end;
 end;
 
 function TEdgeCensus.Json: TJSONObject;

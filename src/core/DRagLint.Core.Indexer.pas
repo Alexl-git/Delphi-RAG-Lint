@@ -2285,9 +2285,7 @@ begin
   end;
   Result:= HasUsage <> FDepthDeep;
   if Result then
-  begin
     Inc(FDepthReparsed);
-  end;
 end;
 
 procedure TIndexer.SetResumeFingerprint(const AFingerprint: string);

@@ -180,9 +180,7 @@ begin
   begin
     var P: string:= FStore.GetFilePath(Fid);
     if MatchText(ExtractFileExt(P), ['.dpr', '.dpk']) then
-    begin
       FProjDirs.Add(LowerCase(IncludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(P)))));
-    end;
   end;
 end;
 
@@ -486,9 +484,7 @@ begin
   Result:= FProjDirs.Count > 0;
   var LowPath: string:= LowerCase(ExpandFileName(APath));
   for var D: string in FProjDirs do
-  begin
     if LowPath.StartsWith(D) then Exit(False);
-  end;
 end;
 
 function TUsesCertainty.HostHasInit(AHostFid: Int64): Boolean;
@@ -562,26 +558,16 @@ begin
         { 2.4 UNUSEDSHARED24: name only what the unit links (a resource-only unit has no initialization). }
         var Kept: TArray<string>:= nil;
         if HasEffect then
-        begin
           Kept:= Kept + ['initialization'];
-        end;
         if E.Reg <> '' then
-        begin
           Kept:= Kept + ['registrations'];
-        end;
         if C.Dfm <> '' then
-        begin
           Kept:= Kept + ['streamed classes'];
-        end;
         if Res <> '' then
-        begin
           Kept:= Kept + ['resources'];
-        end;
         var KeptText: string:= Kept[High(Kept)];
         if Length(Kept) > 1 then
-        begin
           KeptText:= string.Join(', ', Copy(Kept, 0, High(Kept))) + ' or ' + KeptText;
-        end;
         Why:= 'It stays linked through another unit of the project, so removing this entry drops none of its ' +
           KeptText + '.';
       end

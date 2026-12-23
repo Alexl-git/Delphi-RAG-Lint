@@ -34,7 +34,6 @@ uses
   System.IOUtils,
   System.StrUtils,
   System.DateUtils,
-  System.TimeSpan,
   FireDAC.Comp.Client,
   DRagLint.PipeMod.Protocol,
   DRagLint.PipeMod.Driver,

@@ -2641,7 +2641,7 @@ function SweepStaleEphemeralStores(const pDir: string): Integer;
 /// <param name="ADir">The folder to test; a bare drive 'C:' is allowed.</param>
 /// <returns>True when it holds the marker.</returns>
 /// <remarks>The marker is probed as 'C:\.git', never as the drive-relative 'C:.git' (2.4 GENPACWD24).</remarks>
-function IsRepositoryRoot(const ADir: string): Boolean;  // dl:ok unused-public-symbol@389f -- GENPACWD24: public so the DLTester area v240genpacwd24 drives it white-box
+function IsRepositoryRoot(const ADir: string): Boolean;  // dl:ok unused-public-symbol@389f -- REVIEWED 2026-12-23 SELFLZ24: GENPACWD24: public so the DLTester area v240genpacwd24 drives it white-box
 
 implementation
 

@@ -1090,7 +1090,7 @@ begin
     Project:= ChangeFileExt(Project, '.dproj');
   var Log:= ExpandFileName(pLogPath);
   var Bat:= ChangeFileExt(Log, '.bat');
-  ForceDirectories(ExtractFilePath(Log));  // dl:ok ignored-must-use-result@50ff -- moved verbatim from CLI.CycleFix; a failed call surfaces at the next file operation
+  ForceDirectories(ExtractFilePath(Log));  // dl:ok ignored-must-use-result@50ff -- REVIEWED 2026-12-23 SELFLZ24: moved verbatim from CLI.CycleFix; a failed call surfaces at the next file operation
   System.SysUtils.DeleteFile(Log); // a stale log of an earlier run must not be read as this one's; absent = fine
   TFile.WriteAllText(Bat, string.Join(#13#10, [
     '@echo off',
@@ -1438,9 +1438,7 @@ begin
     if Fails.Count = 0 then
     begin
       for var P: string in pTx.BackupPaths do
-      begin
         Attempt('delete ' + P, procedure begin DeleteIfPresent(P); end);
-      end;
     end;
     if (pTx.RecoveryPath <> '') and (Fails.Count = 0) then
       Attempt('restore ' + pTx.RecoveryPath, procedure

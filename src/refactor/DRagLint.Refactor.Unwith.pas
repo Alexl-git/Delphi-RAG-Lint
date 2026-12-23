@@ -1272,7 +1272,7 @@ begin
     VisitBody(N.NamedChild(I), InT, pC, pLinks, pSite, pPrefixAt);
 end;
 
-function TAnalyzer.TryUnwrap(const W, Body: TTSNode; out pSplices: TArray<TSplice>): Boolean;  // dl:ok too-many-exit-points@106d, cyclomatic-complexity@4d81 -- unit-wide convention of this walker (Body/Index nested-routine params); renaming is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+function TAnalyzer.TryUnwrap(const W, Body: TTSNode; out pSplices: TArray<TSplice>): Boolean;  // dl:ok too-many-exit-points@106d, cyclomatic-complexity@4d81 -- REVIEWED 2026-12-23 SELFLZ24: unit-wide convention of this walker (Body/Index nested-routine params); renaming is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
 var
   Block: TTSNode;
 
@@ -1715,7 +1715,7 @@ end;
   scratch COPY; the store is released before the child index opens the file. }
 function DbBoundWithLibrary(const pDbCopy: string): Boolean;
 begin
-  var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pDbCopy, True);
+  var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pDbCopy);
   Result:= (Store as TSQLiteSymbolStore).GetMetaValue('external_stores').StartsWith('[{');
 end;
 
