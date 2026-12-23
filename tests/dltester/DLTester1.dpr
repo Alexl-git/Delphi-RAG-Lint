@@ -752,6 +752,9 @@ uses
   DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
   DLT.Area.V240clibugs24b in 'areas\v240clibugs24b\DLT.Area.V240clibugs24b.pas',
   DLT.V240clibugs24b.Bounds in 'areas\v240clibugs24b\DLT.V240clibugs24b.Bounds.pas';
+  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.Area.V240fpfix244 in 'areas\v240fpfix244\DLT.Area.V240fpfix244.pas',
+  DLT.V240fpfix244.Rules in 'areas\v240fpfix244\DLT.V240fpfix244.Rules.pas';
 
 const
   EXIT_FAILED = 1;

@@ -1486,8 +1486,8 @@ begin
         var Total: Integer:= Ca + Ce;
         if (Total >= TInstFloor) and not IsFormShapedClass(CI) and (Ce * 100 >= TInstPct * Total) then  // dl:ok magic-literal@e0cc -- REVIEWED 2026-11-21 SLZ-S05: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
           Emit('instability',
-            Format('Unstable: %s has instability I=%d%% (Ce=%d efferent, Ca=%d afferent, >=%d%%) -- depends on many, nothing depends on it; hard to change safely',
-                   [CI.Name, (Ce * 100) div Total, Ce, Ca, TInstPct]),  // dl:ok magic-literal@a6b0 -- REVIEWED 2026-11-21 SLZ-S05: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+            Format('Unstable: %s has instability I=%d%% (Ce=%d efferent, Ca=%d afferent, >=%d%%) -- depends on many, %s; hard to change safely',
+                   [CI.Name, (Ce * 100) div Total, Ce, Ca, TInstPct, (if Ca = 0 then 'nothing depends on it' else 'few depend on it')]),  // dl:ok magic-literal@19f7 -- REVIEWED 2026-12-23 FPFIX24-4: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
             CI);
       end;
 
