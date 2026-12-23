@@ -1069,7 +1069,7 @@ begin
   begin
     VOut := Default(TRcAlternative);
     VOut.Value := VAlt.Value;
-    VOut.Votes := Integer(VAlt.Sources.Count); // one vote per source, far below 2^31  // dl:ok nativeint-truncation@e704 -- REVIEWED 2026-12-15 v169 INT-ROLL6: one vote per source file of a field
+    VOut.Votes := Integer(VAlt.Sources.Count); // one vote per source, far below 2^31
     VOut.Sources := VAlt.Sources.ToArray;
     VOut.IsCurrent := (VCurrentNorm <> '') and (VAlt.Norm = VCurrentNorm);
     VOut.IsFieldName := SameText(pBuild.Prop, COL_DISPLAY_LABEL) and pIsFieldName(pBuild.FieldName, VAlt.Value);

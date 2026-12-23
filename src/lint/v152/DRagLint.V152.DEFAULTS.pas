@@ -201,7 +201,7 @@ begin
   Result:= False;
 end;
 
-class procedure TV152DEFAULTSRules.Catalog(const ADecls: TList<TV151RuleDecl>);  // dl:ok unused-parameter@a143 -- REVIEWED 2026-11-17 v152 FRAME: fixed TV151 frame hook signature; the lane stub has no rule yet (the owning lane drops this marker once it reads the parameter)
+class procedure TV152DEFAULTSRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   { no rules yet }
 end;

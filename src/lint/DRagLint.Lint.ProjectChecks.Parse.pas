@@ -123,7 +123,7 @@ function StripPasCommentsKeepLayout(const ASrc: string): string;
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ParseUsesFromContent(const AContent: string; out AUsesStartLine: Integer): TArray<string>;  // dl:ok unused-public-symbol@5bdd -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+function ParseUsesFromContent(const AContent: string; out AUsesStartLine: Integer): TArray<string>;
 
 /// <summary>Read a .dpr/.dpk file and extract its uses-clause unit names.</summary>
 /// <param name="AProgramPath"><!-- drag-lint:auto type -->const string</param>

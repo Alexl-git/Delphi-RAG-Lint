@@ -154,7 +154,7 @@ begin
     end;
 end;
 
-function DoSql(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@c70a, method-too-long@9bcd, too-many-exit-points@be02 -- REVIEWED 2026-12-15 SQL-CRASH: cyclomatic-complexity measured cyclomatic complexity 43 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 297 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+function DoSql(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@9cea, method-too-long@d86c, too-many-exit-points@be02 -- REVIEWED 2026-12-15 SQL-CRASH: cyclomatic-complexity measured cyclomatic complexity 43 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 297 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 const
   DEFAULT_ROW_CAP    = 200  ;
   DEFAULT_TIMEOUT_MS = 10000;

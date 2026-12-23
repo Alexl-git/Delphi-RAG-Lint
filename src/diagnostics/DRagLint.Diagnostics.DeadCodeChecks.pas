@@ -1380,7 +1380,7 @@ var
   end;
 
   { Check one defProc for unused-parameter findings. }
-  procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@fab8, cyclomatic-complexity@5c45 -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@9ce5, cyclomatic-complexity@5c45 -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   var
     HdrNode   : TTSNode;
     ArgsNode  : TTSNode;
@@ -2424,7 +2424,7 @@ var
 
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@2696, deep-nesting@ffbc, cyclomatic-complexity@ed72, cognitive-complexity@a5f2 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@c952, deep-nesting@ffbc, cyclomatic-complexity@ed72, cognitive-complexity@a5f2 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   var
     I       : Integer;
     ThenNode: TTSNode;

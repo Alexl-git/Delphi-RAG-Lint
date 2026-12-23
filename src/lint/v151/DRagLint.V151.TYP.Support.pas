@@ -1356,7 +1356,7 @@ begin
       var Msg: string:= Format('%s %s, so when a constructor raises it is still nil while the destructor runs -- ' +
         '%s then raises an access violation that hides the first exception; test it with Assigned first',
         [C.FieldRaw[Fld], Why, Trim(NodeStr(N))]);
-      if AViaName <> '' then Msg:= Msg + Format(' (%s is called only from the destructor)', [AViaName]);  // dl:ok concat-in-loop@edd3 -- REVIEWED 2026-11-13 v151 TYP: one append per finding message, at most once per finding
+      if AViaName <> '' then Msg:= Msg + Format(' (%s is called only from the destructor)', [AViaName]);
       Emit(RULE_DTOR_NIL_SAFE, 'warning', N, Msg, C.RawName + '.' + C.FieldRaw[Fld]);
     end;
   finally

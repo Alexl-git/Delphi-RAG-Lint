@@ -814,7 +814,7 @@ begin
   Skipped  := nil;
   List:= TList<TRenameEdit>.Create;
   try
-    TargetIds:= TDictionary<Int64, Boolean>.Create; // dl:ok create-inside-try@8aae -- nil-initialised before the try, so the finally's Free is safe if a constructor raises
+    TargetIds:= TDictionary<Int64, Boolean>.Create;
     DfmOwned:= TDictionary<string, Boolean>.Create;
     Skipped:= TDictionary<string, Boolean>.Create;
     Cache:= TObjectDictionary<string, TStringList>.Create([doOwnsValues]);

@@ -103,7 +103,7 @@ function ReadDdlFiles(const pFiles: TArray<string>): TFbDdlResult;
 /// <seealso cref="DRagLint.FieldRepo.FbDdl.TDdlParser.Result"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ReadDdlText(const pText, pFileName: string): TFbDdlResult;  // dl:ok unused-public-symbol@60b1, doc-drift@60b1 -- REVIEWED 2026-11-22 FR-SCHEMA: public API of the schema-in-repository feature: used by the CLI / tests / lane FR-LINT, outside this project index; REVIEWED 2026-11-23: the raise is one call away -- TDdlParser.Feed reports every malformed statement through TDdlParser.Fail, which raises EFbDdlError (line 194)
+function ReadDdlText(const pText, pFileName: string): TFbDdlResult;  // dl:ok unused-public-symbol@60b1 -- REVIEWED 2026-11-22 FR-SCHEMA: public API of the schema-in-repository feature: used by the CLI / tests / lane FR-LINT, outside this project index; REVIEWED 2026-11-23: the raise is one call away -- TDdlParser.Feed reports every malformed statement through TDdlParser.Fail, which raises EFbDdlError (line 194)
 
 implementation
 

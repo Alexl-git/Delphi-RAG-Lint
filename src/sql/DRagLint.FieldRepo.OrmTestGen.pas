@@ -761,7 +761,7 @@ begin
     Format('  { the row of the key %s.Fill sets: SQL_DELETE deletes it; NullSurvivesLoadSave sets the nullable', [Fix]),
     '    columns outside the key NULL (SQL_SET_NULL) and reads which of them still hold NULL (SQL_NULLS: one Boolean',
     '    per name of NULL_COLUMNS) }']);
-  AddSqlConst(pLines, 'SQL_DELETE', 'DELETE FROM ' + pTable + Where);  // dl:ok sql-injection-concat@26d9 -- v167 ORM167: generator code -- builds the text of the constant SQL statements (SQL_DELETE / SQL_SET_NULL / SQL_NULLS) of the generated test unit from repository names; nothing is executed here
+  AddSqlConst(pLines, 'SQL_DELETE', 'DELETE FROM ' + pTable + Where);
   if NullSets <> nil then
   begin
     AddSqlConst(pLines, 'SQL_SET_NULL', 'UPDATE ' + pTable + ' SET ' + string.Join(', ', NullSets) + Where);

@@ -921,11 +921,11 @@ begin
           JoinNames(Pk, ' AND ', '', '%s=:OLD_%s');
       Gen := [
         'SELECT ' + string.Join(', ', AllFields) + ' FROM ' + Table,
-        'INSERT INTO ' + Table + ' (' +  // dl:ok sql-injection-concat@18a9 -- generated SQL TEXT stored as data (DL_DATASETS_INFO), never executed here; Table comes from the schema
+        'INSERT INTO ' + Table + ' (' +
           string.Join(', ', AllFields) + ') VALUES (' +
           JoinNames(AllFields, ', ', ':', '') + ')',
         UpdateSql,
-        'DELETE FROM ' + Table + ' WHERE ' +  // dl:ok sql-injection-concat@9f1a -- generated SQL TEXT stored as data (DL_DATASETS_INFO), never executed here; Table comes from the schema
+        'DELETE FROM ' + Table + ' WHERE ' +
           JoinNames(Pk, ' AND ', '', '%s=:OLD_%s'),
         'SELECT ' + string.Join(', ', AllFields) + ' FROM ' + Table + ' WHERE ' +
           JoinNames(Pk, ' AND ', '', '%s=:%s'),

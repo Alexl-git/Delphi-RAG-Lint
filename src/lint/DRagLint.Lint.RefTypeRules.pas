@@ -1599,7 +1599,7 @@ begin
       Exit(FStore.GetSymbolById(AOuter.SymbolId).FileId = FFileId);
 end;
 
-procedure TRefTypeScan.CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);  // dl:ok too-many-exit-points@199e -- REVIEWED 2026-11-05: guard clauses, each declining a shape the rule cannot prove
+procedure TRefTypeScan.CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);  // dl:ok too-many-exit-points@4064 -- REVIEWED 2026-11-05: guard clauses, each declining a shape the rule cannot prove; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 var
   Inner  : TTypeFacts;
   InnerOp: TTSNode;

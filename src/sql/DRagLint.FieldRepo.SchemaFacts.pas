@@ -84,7 +84,7 @@ function ColumnCharLength(pRepo: TFDConnection; const pTable, pColumn: string): 
 /// <seealso cref="DRagLint.FieldRepo.SchemaFacts.IsV2"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function PrimaryKey(pRepo: TFDConnection; const pTable: string): TArray<string>;  // dl:ok unused-public-symbol@db9b -- REVIEWED 2026-11-22 FR-SCHEMA: public API of the schema-in-repository feature: used by the CLI / tests / lane FR-LINT, outside this project index
+function PrimaryKey(pRepo: TFDConnection; const pTable: string): TArray<string>;
 
 implementation
 

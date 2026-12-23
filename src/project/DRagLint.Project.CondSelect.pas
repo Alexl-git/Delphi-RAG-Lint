@@ -104,7 +104,7 @@ type
 /// built-in of any known platform, VERnnn, CompilerVersion, RTLVersion*.</summary>
 /// <param name="ASymbol">A define name, any case; a '$x' switch name is never one.</param>
 /// <returns>True when the symbol can never make a project differ from its library.</returns>
-function IsEnvironmentSymbol(const ASymbol: string): Boolean; // dl:ok unused-public-symbol@4ae2 -- REVIEWED 2026-12-04 COND-SEL: named by SPEC-COND-INDEX 2.1 as this unit's API; COND-DOC / COND-READ classify symbols with it
+function IsEnvironmentSymbol(const ASymbol: string): Boolean;
 
 /// <summary>The define delta D of section 2.3 step 1: defines in exactly one of
 /// the two profiles, numerics whose effective value differs (or that only one

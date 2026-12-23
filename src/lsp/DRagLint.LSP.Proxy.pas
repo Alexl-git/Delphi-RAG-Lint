@@ -764,7 +764,7 @@ begin
     Cfg:= GSettingsFeed.ConfigFor(AFile, Why);
     if (Cfg <> nil) and (Cfg.Settings <> '') then Result:= TextHash(Cfg.Settings);
   except
-    on Exception do Result:= '';   // dl:ok try-except-swallowed -- fail open: an unreadable settings file only costs the cache key
+    on Exception do Result:= '';
   end;
 end;
 
@@ -1259,7 +1259,7 @@ begin
       function(const AFrame: TBytes): Boolean
       begin
         Result:= WriteToChild(ToChild, AFrame, 0, Length(AFrame));
-      end);  // dl:ok object-leak -- deliberate: unjoined daemon pumps may still be inside the collector at return; lives until process exit
+      end);
   end;
   TPumpThread.Create(GetStdHandle(STD_INPUT_HANDLE), ChildInWr , False, True , True , 'C>S');
   TPumpThread.Create(ChildErrRd, GetStdHandle(STD_ERROR_HANDLE), True , False, False);

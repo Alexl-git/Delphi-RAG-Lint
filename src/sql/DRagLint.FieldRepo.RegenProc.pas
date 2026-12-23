@@ -359,7 +359,7 @@ function CommentStatements(const pExtract: TRgExtract): TArray<string>;
 /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ScriptText(const pStatements: TArray<string>): string;  // dl:ok unused-public-symbol@8803 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
+function ScriptText(const pStatements: TArray<string>): string;
 
 /// <summary>The comparable facts of an extract (spec 6.2): per object its declaration and normalised source,
 /// trigger relation / type / position / active flag; roles; grants; comments; dependency lines.</summary>
@@ -375,7 +375,7 @@ function ScriptText(const pStatements: TArray<string>): string;  // dl:ok unused
 /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ExtractFacts(const pExtract: TRgExtract): TArray<TRgFact>;  // dl:ok unused-public-symbol@a607 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
+function ExtractFacts(const pExtract: TRgExtract): TArray<TRgFact>;
 
 /// <summary>The equality check: every fact of the source that the rebuilt extract lacks is a MISS, every fact
 /// only the rebuilt one has is an EXTRA, a field with another value is CHANGED.</summary>
@@ -407,7 +407,7 @@ function CompareExtracts(const pSource, pRebuilt: TRgExtract): TArray<TRgDiffere
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function DifferenceText(const pDifference: TRgDifference): string;  // dl:ok unused-public-symbol@6223 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
+function DifferenceText(const pDifference: TRgDifference): string;
 
 /// <summary>Writes the DECLARE EXTERNAL FUNCTION statement of a legacy UDF from its catalog rows (lane v166 RG-C:
 /// the ORM3 rehearsal found 36 fbudf / ib_udf declarations the 1.65 build skipped).</summary>

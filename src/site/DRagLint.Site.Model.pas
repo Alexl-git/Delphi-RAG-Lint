@@ -360,7 +360,7 @@ type
     /// <param name="pDb">The index (opened read-only).</param>
     /// <param name="pMaxPages">At most this many pages, in page order; 0 = every page.</param>
     /// <exception cref="ESchemaUnreadable"><!-- drag-lint:auto exc -->via DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable: :</exception>
-    /// <exception cref="Exception">The index cannot be opened or read (the store's own exception).</exception>  // dl:ok doc-drift@7f20 -- REVIEWED 2026-11-30 REVFIX: the exception is the index store's, raised below Load when it opens the database; the body names none by design
+    /// <exception cref="Exception">The index cannot be opened or read (the store's own exception).</exception>
     /// <remarks>
     /// Links to a page cut by pMaxPages are not made: the model only knows the pages it keeps.
     /// <para>1.61 (G-77 S4): every listed routine and property also gets its resolved callers (the rows of

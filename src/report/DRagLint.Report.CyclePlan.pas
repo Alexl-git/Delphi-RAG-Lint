@@ -6672,8 +6672,8 @@ begin
   Names:= TList<string>.Create;
   try
     var W:= TStopwatch.StartNew;
-    var TNeeds:= TStopwatch.Create;  // dl:ok object-leak@9063 -- FP: TStopwatch is a record
-    var TEval:= TStopwatch.Create;  // dl:ok object-leak@473a -- FP: TStopwatch is a record
+    var TNeeds:= TStopwatch.Create;
+    var TEval:= TStopwatch.Create;
     var Pairs:= 0;
     for var G in FPredicted do
       for var A in G.Members do

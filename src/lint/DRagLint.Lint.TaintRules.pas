@@ -3440,7 +3440,7 @@ begin
 end;
 
 { A src 'ref' row: the value of the call / read at (SrcLine, SrcCol) inside X. }
-function TTaintWalker.EvalRef(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;  // dl:ok cyclomatic-complexity@51bb, too-many-exit-points@26b5 -- REVIEWED 2026-12-20 SELFLINT2: one flat dispatch over the data-flow row source kinds; splitting scatters the shared Result/memo state; REVIEWED 2026-12-20 INT21: same flat dispatch; each arm exits with its summary; REVIEWED 2026-12-21 TAINT23: plus the argv-sanitizer arm
+function TTaintWalker.EvalRef(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;  // dl:ok cyclomatic-complexity@88ec, too-many-exit-points@a51f -- REVIEWED 2026-12-20 SELFLINT2: one flat dispatch over the data-flow row source kinds; splitting scatters the shared Result/memo state; REVIEWED 2026-12-20 INT21: same flat dispatch; each arm exits with its summary; REVIEWED 2026-12-21 TAINT23: plus the argv-sanitizer arm; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 var
   R   : TResolved;
   Src : TTaintSourceEntry;

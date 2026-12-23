@@ -636,7 +636,7 @@ begin
       Continue;
     end;
     try
-      Text:= TFile.ReadAllText(Path);  // dl:ok taint-path-traversal@27ed -- REVIEWED 2026-12-21 LSPS01: Path is a project member file listed by the index the user named (read-only, never written); no untrusted input picks it
+      Text:= TFile.ReadAllText(Path);
       Lines:= Text.Replace(#13, '').Split([#10]);
     except
       on Exception do Lines:= nil;

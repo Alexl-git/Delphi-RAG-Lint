@@ -235,7 +235,7 @@ var
   Text    : string;
   DprojAge: TDateTime;
 begin
-  Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(AConfig.Path, TEncoding.UTF8));  // dl:ok taint-path-traversal@07d2 -- REVIEWED 2026-12-16 LSPV4: a local command line tool reads the files its own user or the project settings name; nothing is written and no privilege is crossed
+  Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(AConfig.Path, TEncoding.UTF8));
   try
     if (Root = nil) or not Root.TryGetValue<TJSONObject>('settings', Settings) then
     begin

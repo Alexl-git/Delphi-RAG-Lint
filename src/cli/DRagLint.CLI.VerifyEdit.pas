@@ -314,7 +314,7 @@ begin
     if not TFile.Exists(Path) then Continue;
     var Hit: Boolean:= False;
     try
-      var Source: string:= TFile.ReadAllText(Path);  // dl:ok taint-path-traversal@b563 -- REVIEWED 2026-12-16 LSPV4: a local command line tool reads the files its own user or the project settings name; nothing is written and no privilege is crossed
+      var Source: string:= TFile.ReadAllText(Path);
       var Named: Boolean:= False;
       for var N in Names do Named:= Named or ContainsText(Source, N);
       if Named then

@@ -118,7 +118,7 @@ uses
   , System.StrUtils
   , System.RegularExpressions
   , System.Generics.Defaults
-  , DRagLint.Diagnostics.ParseCache  // dl:ok circular-uses@c2c5 -- REVIEWED 2026-12-21 LSPS5: implementation-section edge; AstChecks asks this unit for a type, this unit reads the same parse cache; compiles, no interface cycle
+  , DRagLint.Diagnostics.ParseCache
   , DRagLint.Storage.SQLite
   , DRagLint.LSP.TypeFacts
   , DRagLint.FieldRepo.SchemaFactsEx
@@ -487,7 +487,7 @@ end;
 
 { ---- findings ---- }
 
-function Finding(const pRule, pMessage, pPath: string; pLine, pCol, pEndCol: Integer): TLintFinding;  // dl:ok primitive-obsession@857e -- REVIEWED 2026-12-21 LZ22-1: Finding mirrors the TLintFinding positional constructor used by every rule unit; a record for six arguments would only be unpacked again at the one call into TLintFinding
+function Finding(const pRule, pMessage, pPath: string; pLine, pCol, pEndCol: Integer): TLintFinding;
 begin
   Result:= Default(TLintFinding);
   Result.RuleId   := pRule;
@@ -702,8 +702,8 @@ end;
 
 class procedure TV220TypedRules2.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
-  ADecls.Add(V151Rule(RULE_ENUM_ORD, CATEGORY, SEVERITY_WARN, 'A FieldByName of an enumeration column (field repository ENUMTYPE) assigned a number that is no value of the enumeration, or Ord() of another enumeration', False));  // dl:ok hardcoded-string@4065 -- REVIEWED 2026-12-21 LZ22-1: rule catalog description for the lint rule list, English by design like every V151Rule description in this repo; not UI text
-  ADecls.Add(V151Rule(RULE_PARAM_TYPE, CATEGORY, SEVERITY_WARN, 'A ParamByName accessor of another kind than the column the SQL binds the parameter to, or one that truncates the value it is given', False));  // dl:ok hardcoded-string@3304 -- REVIEWED 2026-12-21 LZ22-1: rule catalog description for the lint rule list, English by design like every V151Rule description in this repo; not UI text
+  ADecls.Add(V151Rule(RULE_ENUM_ORD, CATEGORY, SEVERITY_WARN, 'A FieldByName of an enumeration column (field repository ENUMTYPE) assigned a number that is no value of the enumeration, or Ord() of another enumeration', False));
+  ADecls.Add(V151Rule(RULE_PARAM_TYPE, CATEGORY, SEVERITY_WARN, 'A ParamByName accessor of another kind than the column the SQL binds the parameter to, or one that truncates the value it is given', False));
 end;
 
 class function TV220TypedRules2.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -731,7 +731,7 @@ begin
     for var LData: TSqlDataset in LRun.Scan.Datasets do
     begin
       if not LDbClass.IsMatch(LData.DataClass) then Continue;
-      for var LSite: TSqlSite in LData.Sites do  // dl:ok multiple-loop-jumps@f4a9 -- REVIEWED 2026-12-21 LZ22-1: both Continue statements are leading guards (unknown site, no accessor) of a flat site loop; merging them would nest the body one level deeper for no gain
+      for var LSite: TSqlSite in LData.Sites do
       begin
         if (not LSite.Known) or LSite.Node.IsNull then Continue;
         if LEnums and (LSite.Kind = sskField) then

@@ -116,7 +116,7 @@ end;
 
 procedure CollectSources(const pDir: string; pFiles: TList<string>);
 begin
-  for var F: string in TDirectory.GetFiles(pDir) do  // dl:ok taint-path-traversal@4855 -- REVIEWED 2026-12-21 path comes from the project's own units / Studio install path, not user input; the registry flow is over-approximated (FP-3.md)
+  for var F: string in TDirectory.GetFiles(pDir) do
     if MatchText(ExtractFileExt(F), CSourceExts) then pFiles.Add(F);
   for var D: string in TDirectory.GetDirectories(pDir) do
     if not MatchText(ExtractFileName(D), CSkipFolders) then CollectSources(D, pFiles);

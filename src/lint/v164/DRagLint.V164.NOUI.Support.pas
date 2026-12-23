@@ -248,7 +248,7 @@ begin
   Cells:= nil;
   Cell := nil;
   try
-    Cells:= TList<string>.Create;  // dl:ok create-inside-try@856a -- Cells and Cell are nil before the try, so a raising constructor leaves nil and the finally's Free is a no-op
+    Cells:= TList<string>.Create;
     Cell := TStringBuilder.Create;
     InQ:= False;
     I  := 1;

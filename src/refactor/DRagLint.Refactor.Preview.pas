@@ -223,7 +223,7 @@ procedure PreviewAddCreate(var pPreview: TRefactorPreview; const pPath: string; 
 /// <param name="pArgs">The arguments as typed (argv[1..]).</param>
 /// <returns>One command line; an argument holding a space or quote is double-quoted (inner quotes doubled as \").</returns>
 /// <remarks>Pure. --plan / --dry-run are dropped; --apply is not added twice.</remarks>
-function PreviewApplyCmd(const pExe: string; const pArgs: TArray<string>): string;  // dl:ok unused-public-symbol@c845 -- refactor-preview/1 contract API (F02 / F13 build apply commands), pinned by DLTester v210refprev
+function PreviewApplyCmd(const pExe: string; const pArgs: TArray<string>): string;
 
 /// <summary>PreviewApplyCmd over this process's own command line.</summary>
 /// <returns>The apply command line.</returns>
@@ -675,7 +675,7 @@ begin
     pPreview.Refuse(PREVIEW_REFUSE_MISSING_FILE, Format('%s does not exist', [pPath]));
     Exit;
   end;
-  var OldText:= PreviewTextOf(pPath, TFile.ReadAllBytes(pPath), OldEnc);  // dl:ok taint-path-traversal@26fc -- pPath is the file a refactor verb rewrites (from its own plan / the index), read only to diff it; the chain via TStudioEnv registry roots is the index's provenance, not user input
+  var OldText:= PreviewTextOf(pPath, TFile.ReadAllBytes(pPath), OldEnc);
   var NewText:= PreviewTextOf(pPath, pNewBytes, NewEnc);
   AddFile(pPreview, pPath, if NewEnc = PREVIEW_ENCODING_BINARY_DFM then NewEnc else OldEnc, OldText, NewText);
 end;

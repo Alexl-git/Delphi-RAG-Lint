@@ -131,7 +131,7 @@ function InputAliases(const pInputs: TArray<TFrFieldInput>): TArray<string>;
 /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function CrossTableClosure(const pTable, pField: string; const pBodyOf: TFrBodyFunc;  // dl:ok unused-public-symbol@1fdd, doc-drift@1fdd -- REVIEWED 2026-11-26 XTABLE: public API of the X1 rule unit, called by tests\fieldrepo\CrossTableTests.dpr (outside this index) and by later slices (X3 read-dfm, the 1.56 dialog); EFrKindError is raised by the body-parsing helper this routine calls; the documented contract is the propagated exception
+function CrossTableClosure(const pTable, pField: string; const pBodyOf: TFrBodyFunc;  // dl:ok unused-public-symbol@1fdd -- REVIEWED 2026-11-26 XTABLE: public API of the X1 rule unit, called by tests\fieldrepo\CrossTableTests.dpr (outside this index) and by later slices (X3 read-dfm, the 1.56 dialog); EFrKindError is raised by the body-parsing helper this routine calls; the documented contract is the propagated exception
   const pInputsOf: TFrInputsFunc): TArray<TFrNeed>;
 
 implementation

@@ -606,7 +606,7 @@ begin
         Inc(Result.DuplicatedLines);
         LFiles.AddOrSetValue(LKey shr CLONE_FILE_SHIFT, True);
       end;
-    Result.DuplicatedFiles:= Integer(LFiles.Count); // at most Length(AFiles)  // dl:ok nativeint-truncation@e3d3 -- REVIEWED 2026-12-15 v169 INT-ROLL6: at most the number of files measured, an Integer-sized array
+    Result.DuplicatedFiles:= Integer(LFiles.Count); // at most Length(AFiles)
   finally
     LFiles.Free;
     LLines.Free;

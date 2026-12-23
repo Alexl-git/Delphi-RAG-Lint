@@ -3369,7 +3369,7 @@ begin
       Reach    := nil;
       Provable := nil;
       try
-        Hints := TStringList.Create;  // dl:ok create-inside-try@3da8 -- Hints and Popups are set to nil before the try, so a raising constructor leaves nil and the finally's Free is a no-op
+        Hints := TStringList.Create;
         Popups:= LoadPopupForms(AProjectFile);
         CodeMenus:= LoadCodeMenus(APrimaryDbPath, AProjectFile);
         Builder.CodeMenus:= CodeMenus;

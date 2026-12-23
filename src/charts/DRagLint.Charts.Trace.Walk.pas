@@ -2764,7 +2764,7 @@ begin
   if FImpls.TryGetValue(Key, Result) then
     Exit;
   var Scopes: TArray<string>;
-  if Length(Segs) = 1 then  // dl:ok ifthen-to-if-expression@a8b1 -- REVIEWED SLZ-S11 2026-11-22: fixer d8ebefa10 declines this shape (array-concat or generic-call arm that hit E2010/F2084); kept as if/else
+  if Length(Segs) = 1 then
     Scopes:= [Format('s.parent_id = %d AND s.kind IN (''local_var'',''param'')', [pF.Id]),
       Format('s.parent_id = %d AND s.kind IN (''field'',''property'')', [pF.Pid]), 's.kind = ''var''']
   else

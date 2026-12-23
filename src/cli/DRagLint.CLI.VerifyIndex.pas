@@ -173,7 +173,7 @@ function ClassifyLocations(const pRow: TVerifyRow; const pLocs: TArray<TVerifyLo
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function SkipReason(const pRow: TVerifyRow; const pLineText: string): string;  // dl:ok unused-public-symbol@5a3c -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
+function SkipReason(const pRow: TVerifyRow; const pLineText: string): string;
 
 /// <summary>AC14: mismatch / (match + mismatch); 0 when that denominator is 0.</summary>
 /// <param name="pCounts">The run's outcome counts.</param>
@@ -238,7 +238,7 @@ function RowLine(const pRow: TVerifyRow): string;
 /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ReportJson(const pOpts: TVerifyOptions; const pExe: string; const pCounts: TVerifyCounts;  // dl:ok unused-public-symbol@f2e4 -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
+function ReportJson(const pOpts: TVerifyOptions; const pExe: string; const pCounts: TVerifyCounts;
   const pRows: TArray<TVerifyRow>): TJSONObject;
 
 /// <summary>Runs the verb (AC15-AC23).</summary>

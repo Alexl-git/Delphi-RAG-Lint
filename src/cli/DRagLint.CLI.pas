@@ -11816,7 +11816,7 @@ begin
       S:= Syms[Idx];
       { 1.40: ImplAndClassTags -- GAP-OUTLINE-IMPL / CLASSCTOR-KIND }
       var Row: string:= System.SysUtils.Format('%-10s %-40s %d', [S.Kind.ToText, S.QualifiedName, S.StartLine]) + ImplAndClassTags(S);
-      if StubOf[Idx] >= 0 then Row:= Row + System.SysUtils.Format('  [forward -> line %d]', [Syms[StubOf[Idx]].StartLine]);  // dl:ok concat-in-loop@edfd -- Row is a fresh per-iteration inline local, not an accumulator: at most ONE suffix is appended per row, so there is no O(n^2) growth
+      if StubOf[Idx] >= 0 then Row:= Row + System.SysUtils.Format('  [forward -> line %d]', [Syms[StubOf[Idx]].StartLine]);
       Writeln(Row);
     end;
     for var Rg: TRegionSpan in Regions do
@@ -23173,7 +23173,7 @@ end;
 /// <param name="AArgs">Parsed CLI args.</param>
 /// <returns>RunUnwith's code; 2 on a usage error.</returns>
 /// <remarks>Opens the DB read-only; a stale DB refuses. The platform library comes from --library-db, else the manifest.</remarks>
-function DoUnwith(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@b63b -- REVIEWED 2026-11-24 INT-W2: one guard per refused flag combination, in the order --help names them
+function DoUnwith(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@3c6d -- REVIEWED 2026-11-24 INT-W2: one guard per refused flag combination, in the order --help names them; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 begin
   if (if AArgs.PreviewJson then AArgs.Apply or AArgs.Plan else AArgs.Apply = AArgs.Plan) then { 2.1 F01: or --preview-json alone }
   begin
@@ -25160,7 +25160,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, ['virtual-method-in-constructor']) then
           ScanAdd(28, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckVirtualInConstructor(PasPath, Store, ScanFid)); { v12 (M1): cross-unit }  // dl:ok magic-literal@7458, large-magic-number@7458 -- REVIEWED 2026-12-20 v200 LINTSPEED: ScanAdd slot number of the SCAN_NAMES table, like every sibling line
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_FLOW) then
-          ScanAdd(29, DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check(PasPath, Store, ScanFid, LibStore, FlowKeep, Cfg.ThresholdFor('case-else-assumed-exhaustive', 0) <> 0)); { M2: flow checks, store-exact managed types, ownership via library store }  // dl:ok magic-literal@969d, large-magic-number@969d -- REVIEWED 2026-11-08 profiler scan-slot id of the ScanAdd table, not a quantity; REVIEWED 2026-12-20 v200 LINTSPEED: re-stamped, the line only takes the file id from ScanFid now
+          ScanAdd(29, DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check(PasPath, Store, ScanFid, LibStore, FlowKeep, Cfg.ThresholdFor('case-else-assumed-exhaustive', 0) <> 0)); { M2: flow checks, store-exact managed types, ownership via library store }  // dl:ok magic-literal@e1f0, large-magic-number@e1f0 -- REVIEWED 2026-11-08 profiler scan-slot id of the ScanAdd table, not a quantity; REVIEWED 2026-12-20 v200 LINTSPEED: re-stamped, the line only takes the file id from ScanFid now; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
         { with-hides-outer-symbol: the SAME library store, and it is not
           optional here -- the owner's own case (Width/Height on a form)
           lives on TCustomForm, which no project index can resolve. }
@@ -26539,7 +26539,7 @@ begin
   Result:= RenameTextRefusal('ERROR: cannot rename -- ' + AReason);
 end;
 
-function DoRename(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@96b9, cyclomatic-complexity@d74f, cognitive-complexity@80cf -- the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch; REVIEWED 2026-11-24 INT-W2: the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch
+function DoRename(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@a7a5, cyclomatic-complexity@f682, cognitive-complexity@cc92 -- the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch; REVIEWED 2026-11-24 INT-W2: the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 var
   Store: ISymbolStore;
   Proof: TRenameProof;

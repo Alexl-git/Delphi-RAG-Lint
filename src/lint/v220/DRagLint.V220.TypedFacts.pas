@@ -192,7 +192,7 @@ var
   Sett: TJSONValue;
 begin
   Result:= '';
-  Json:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pConfig, TEncoding.UTF8));  // dl:ok taint-path-traversal@9ea0 -- REVIEWED 2026-12-21 LSPS3: the .delphilsp.json is the file the operator names (--delphi-lsp-config) or the one recorded by their own typefacts run; a local CLI run, no privilege boundary
+  Json:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pConfig, TEncoding.UTF8));
   try
     if Json is not TJSONObject then Exit;
     Sett:= TJSONObject(Json).GetValue('settings');

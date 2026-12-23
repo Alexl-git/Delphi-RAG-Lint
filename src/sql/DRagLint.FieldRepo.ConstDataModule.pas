@@ -40,7 +40,7 @@ type
 /// <seealso cref="System.SysUtils.UpperCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ConstMemTableName(const pTableName: string): string;  // dl:ok unused-public-symbol@405b -- REVIEWED 2026-11-23 FR-PRELOAD: the naming rule a reader of the generated module needs; used by the compiled probe ConstProbe.dpr
+function ConstMemTableName(const pTableName: string): string;
 
 /// <summary>Generates the pre-filled data module.</summary>
 /// <param name="pConn">Open repository connection (read only); never modified.</param>

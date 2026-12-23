@@ -239,7 +239,7 @@ begin
       Map.Boxes[B].Name:= ShownName(Map.Boxes[B], pFolder);
     if (Map.Boxes[B].Area <> EXPLORER_NONE) or IsRest then
       Continue;
-    Map.Boxes[B].OpensMap:= FMaps.Count;  // dl:ok assignment-narrows@9d86 -- REVIEWED 2026-12-20 v200 SELFLINT: a map index of one project, far below High(Integer)
+    Map.Boxes[B].OpensMap:= FMaps.Count;
     AddMap(Folder, Map.Boxes[B].Areas);
   end;
   AddArrows(Map);

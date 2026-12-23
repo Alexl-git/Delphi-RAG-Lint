@@ -95,7 +95,7 @@ function Sha256Of(const pText: string; pEnc: TEncoding): string;
 var
   H: THashSHA2;
 begin
-  H:= THashSHA2.Create;  // dl:ok object-leak@a45a -- THashSHA2 is a record: Create initialises it, there is nothing to free
+  H:= THashSHA2.Create;
   H.Update(pEnc.GetBytes(pText));
   Result:= H.HashAsString;
 end;

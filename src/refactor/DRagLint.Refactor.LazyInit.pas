@@ -584,7 +584,7 @@ begin
   end;
 end;
 
-function RunLazyInit(const pStore: ISymbolStore; const pOpts: TLazyInitOptions): Integer;  // dl:ok too-many-exit-points@d84c -- one guard per named refusal, in the documented order: the exits are the contract
+function RunLazyInit(const pStore: ISymbolStore; const pOpts: TLazyInitOptions): Integer;  // dl:ok too-many-exit-points@9058 -- one guard per named refusal, in the documented order: the exits are the contract; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 
   function Fail(const pMessage: string): Integer;
   begin

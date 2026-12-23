@@ -114,7 +114,7 @@ implementation
 { The lane's helpers live in DRagLint.V151.RTLSTR.Support; name it in an
   implementation uses clause here once it declares something. }
 
-class procedure TV151RTLSTRRules.Catalog(const ADecls: TList<TV151RuleDecl>);  // dl:ok unused-parameter@6cb4 -- REVIEWED 2026-11-14 v151 INT: fixed TV151 frame hook signature; this lane has no rule on that hook
+class procedure TV151RTLSTRRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   { no rules yet }
 end;
