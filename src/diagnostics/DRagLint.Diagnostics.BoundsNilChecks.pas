@@ -262,6 +262,9 @@ type
     FPrivDecls : TDictionary<string, Integer>;    { member name -> 1: its one declaration is private to the file and not virtual; 0 otherwise }
     FSideVisit : TDictionary<string, TSideMark>;  { SideOf: what is being proven (chains back) }
     FSideNodes : TDictionary<string, TArray<TTSNode>>; { EventsOf / AccessesOf per routine and name }
+    FIdxWrites : TDictionary<string, TArray<TTSNode>>; { 2.5 BOUNDPERF25: CollectIdxWrites per subtree and name (the tree is fixed for the run) }
+    FEscapes   : TDictionary<string, Boolean>;      { 2.5 BOUNDPERF25: NameEscapes of a whole routine per name and AWithCalls }
+    FByRefEv   : TDictionary<string, TArray<TTSNode>>; { 2.5 BOUNDPERF25: BoundAt's for-counter / by-reference events per routine and name }
     FStoreModes: TDictionary<string, string>;     { routine name -> by-value letters of its parameters in the index }
     FSideBudget: Integer;                         { SideOf: expressions left to read for this access }
     FSideWrites: Integer;                         { SideOf: writes passed on the current path }
@@ -321,6 +324,7 @@ type
     function AssignTarget(const AAssign: TTSNode): string;
     function Mentions(const N: TTSNode; const AIdent: string): Boolean;
     procedure CollectIdxWrites(const N: TTSNode; const AIdx: string; AList: TList<TTSNode>);
+    procedure WalkIdxWrites(const N, AForStart: TTSNode; const AIdx: string; AList: TList<TTSNode>);
     function WriteKeeps(const ACtx: TIdxCtx; const W: TTSNode; ALower: Boolean): Boolean;
     function CaseOn(const ACase: TTSNode; const AIdx: string): Boolean;
     function HoldsSince(const ACtx: TIdxCtx; AFrom: Cardinal): Boolean;
@@ -392,6 +396,7 @@ type
     function DottedPath(const N: TTSNode): string;
     function CallName(const ACall: TTSNode): string;
     function NameEscapes(const N: TTSNode; const AX: string; AWithCalls: Boolean): Boolean;
+    function NameEscapesWalk(const N: TTSNode; const AX: string; AWithCalls: Boolean): Boolean;
     function PassesByRef(const ACall: TTSNode; const AX: string): Boolean;
     function TouchedPath(const APath: string; AFrom, ATo: Cardinal): Boolean;
     function UpperAtSite(const ASite, AE: TTSNode; const AArr: string; AOff: Integer): Boolean;
@@ -530,6 +535,9 @@ begin
   FStoreModes:= TDictionary<string, string>.Create;
   FSideVisit:= TDictionary<string, TSideMark>.Create;
   FSideNodes:= TDictionary<string, TArray<TTSNode>>.Create;
+  FIdxWrites:= TDictionary<string, TArray<TTSNode>>.Create;
+  FEscapes:= TDictionary<string, Boolean>.Create;
+  FByRefEv:= TDictionary<string, TArray<TTSNode>>.Create;
   FMinLen  := TDictionary<string, Integer>.Create;
   FFindings:= TList<TLintFinding>.Create;
   FGlobals := TDictionary<string, TDeclInfo>.Create;
@@ -554,6 +562,9 @@ begin
   FStoreArr.Free;
   FCallOk.Free;
   FStoreModes.Free;
+  FByRefEv.Free;
+  FEscapes.Free;
+  FIdxWrites.Free;
   FSideNodes.Free;
   FSideVisit.Free;
   FPrivDecls.Free;
@@ -1841,7 +1852,23 @@ end;
 { AX may change behind the routine's own writes: a lambda or a nested routine names it (one that
   declares its own AX does not), its address is taken -- and, with AWithCalls, it is a for counter or
   is passed bare to a call that may take it by reference. }
-function TBnRun.NameEscapes(const N: TTSNode; const AX: string; AWithCalls: Boolean): Boolean;  // dl:ok too-many-exit-points@6c3b -- REVIEWED 2026-11-18 IDXRANGE3: guard clauses per syntax shape; each early exit is a classification
+function TBnRun.NameEscapes(const N: TTSNode; const AX: string; AWithCalls: Boolean): Boolean;
+var
+  Key: string;
+begin
+  { 2.5 BOUNDPERF25: the whole-routine question is asked again for every access and side of the routine;
+    the tree is fixed for the run, so its answer is kept }
+  if N.IsNull or not (N = FCurProc) then Exit(NameEscapesWalk(N, AX, AWithCalls));  // dl:ok nonminimal-bool@6dd8 -- REVIEWED 2026-12-23 BOUNDPERF25: TTSNode declares Equal but no NotEqual; <> does not compile
+  Key:= Format('%p:%d:%s:%s', [N.id, N.StartByte, AX, BoolToStr(AWithCalls)]);
+  if not FEscapes.TryGetValue(Key, Result) then
+  begin
+    Result:= NameEscapesWalk(N, AX, AWithCalls);
+    FEscapes.Add(Key, Result);
+  end;
+end;
+
+{ NameEscapes' walk over N's subtree. }
+function TBnRun.NameEscapesWalk(const N: TTSNode; const AX: string; AWithCalls: Boolean): Boolean;  // dl:ok too-many-exit-points@b9f2 -- REVIEWED 2026-11-18 IDXRANGE3: guard clauses per syntax shape; each early exit is a classification
 var
   J: Integer;
 begin
@@ -1853,7 +1880,7 @@ begin
   if AWithCalls and (N.NodeType = 'for') and (AssignTarget(N.ChildByField('start')) = AX) then Exit(True);
   if AWithCalls and (N.NodeType = 'exprCall') and PassesByRef(N, AX) then Exit(True);
   for J:= 0 to N.ChildCount - 1 do
-    if NameEscapes(N.Child(J), AX, AWithCalls) then Exit(True);
+    if NameEscapesWalk(N.Child(J), AX, AWithCalls) then Exit(True);
 end;
 
 { The routine name a call names: its last dotted part, lower-cased (`FS.ReadBuffer` -> readbuffer). }
@@ -2298,16 +2325,43 @@ end;
   for-loop's own counter assignment is not a write here (the loop bounds it). Lambdas are skipped. }
 procedure TBnRun.CollectIdxWrites(const N: TTSNode; const AIdx: string; AList: TList<TTSNode>);
 var
+  Key: string;
+  Found: TArray<TTSNode>;
+  L: TList<TTSNode>;
+  P: TTSNode;
+begin
+  if N.IsNull then Exit;
+  { 2.5 BOUNDPERF25: every access of a routine asked this for the same body and name (BoundAt, CheckIndexFlow),
+    and one walk of a long body costs ~13 ms (ts_node_child / ts_node_parent are linear in the siblings) }
+  Key:= Format('%p:%d:%d:%s', [N.id, N.StartByte, N.EndByte, AIdx]);
+  if not FIdxWrites.TryGetValue(Key, Found) then
+  begin
+    L:= TList<TTSNode>.Create;
+    try
+      P:= N.Parent;
+      WalkIdxWrites(N, if (not P.IsNull) and (P.NodeType = 'for') then P.ChildByField('start') else Default(TTSNode), AIdx, L);
+      Found:= L.ToArray;
+    finally
+      L.Free;
+    end;
+    FIdxWrites.Add(Key, Found);
+  end;
+  AList.AddRange(Found);
+end;
+
+{ CollectIdxWrites' walk; AForStart: the `start` of N's parent for loop (null when the parent is no for loop) --
+  N being it is the loop's own counter assignment. }
+procedure TBnRun.WalkIdxWrites(const N, AForStart: TTSNode; const AIdx: string; AList: TList<TTSNode>);
+var
   T: string;
   I: Integer;
   Args: TTSNode;
-  IsForStart: Boolean;
+  Start: TTSNode;
 begin
   if N.IsNull then Exit;
   T:= N.NodeType;
   if (T = 'lambda') or (T = 'defProc') then Exit;
-  IsForStart:= (not N.Parent.IsNull) and (N.Parent.NodeType = 'for') and (N.Parent.ChildByField('start') = N);
-  if (T = 'assignment') and (AssignTarget(N) = AIdx) and not IsForStart then
+  if (T = 'assignment') and (AssignTarget(N) = AIdx) and (AForStart.IsNull or not (N = AForStart)) then  // dl:ok nonminimal-bool@e268 -- REVIEWED 2026-12-23 BOUNDPERF25: TTSNode declares Equal but no NotEqual; <> does not compile
     AList.Add(N)
   else if T = 'exprCall' then
   begin
@@ -2318,7 +2372,8 @@ begin
   end
   else if (T = 'foreach') and (BareIdent(N.ChildByField('iterator')) = AIdx) then
     AList.Add(N);
-  for I:= 0 to N.ChildCount - 1 do CollectIdxWrites(N.Child(I), AIdx, AList);
+  Start:= if T = 'for' then N.ChildByField('start') else Default(TTSNode);
+  for I:= 0 to N.ChildCount - 1 do WalkIdxWrites(N.Child(I), Start, AIdx, AList);
 end;
 
 { Does write W keep the lower (ALower) / upper side of ACtx.Idx within ACtx.Arr's range by itself? }
@@ -5140,7 +5195,7 @@ end;
   the last write. A parameter starts unknown; a pass to a call that may take it by reference, an
   address taken or a capture make it unknown. A chain of locals that comes back to AX is followed
   once: it adds nothing when its offsets do not grow the bound (ORM3 / YADF index chains). }
-function TBnRun.BoundAt(const AX: string; const AAt: TTSNode; AUpper: Boolean; ADepth: Integer; out AV: Integer): Boolean;  // dl:ok cognitive-complexity@4f9f, cyclomatic-complexity@4cbf, too-many-locals@8053 -- REVIEWED 2026-11-18 IDXRANGE3: one flow pass over the writes in text order; the branches share its per-event state, a split scatters it
+function TBnRun.BoundAt(const AX: string; const AAt: TTSNode; AUpper: Boolean; ADepth: Integer; out AV: Integer): Boolean;  // dl:ok cognitive-complexity@4cda, cyclomatic-complexity@9fba, too-many-locals@0b16 -- REVIEWED 2026-12-23 BOUNDPERF25 (was IDXRANGE3 2026-11-18): one flow pass over the writes in text order; the branches share its per-event state, a split scatters it; +1 branch / +2 locals for the kept by-reference events
 var
   Events, AtLoops, ELoops: TList<TTSNode>;
   E, Body, Gd, Nx, Inner, ThenN, C, P, S, Args, EvalAt: TTSNode;
@@ -5148,6 +5203,8 @@ var
   LastByte: Cardinal;
   Known, ValOk, InAtLoop, IsInc, Dom, InBranch: Boolean;
   Fn, Key, MemoKey, Memo: string;
+  EvKey: string;
+  ByRef: TArray<TTSNode>;
   Keys: TDictionary<Cardinal, Cardinal>;
   CyclesAt: Integer;
 
@@ -5214,7 +5271,18 @@ begin
   ELoops:= TList<TTSNode>.Create;
   try
     CollectIdxWrites(Body, AX, Events);
-    Gather(Body);
+    { 2.5 BOUNDPERF25: the for-counter / by-reference events of AX are the routine's, whatever AAt is }
+    EvKey:= Format('%p:%d:%s', [Body.id, Body.StartByte, AX]);
+    if FByRefEv.TryGetValue(EvKey, ByRef) then
+    begin
+      Events.AddRange(ByRef);
+    end
+    else
+    begin
+      I:= Events.Count;
+      Gather(Body);
+      FByRefEv.Add(EvKey, Copy(Events.ToArray, I, MaxInt));
+    end;
     LoopsAround(AAt, AtLoops);
     { text order, except that a write after AAt in a loop around it flows in at that loop's head:
       it comes before the writes of the loop body that precede AAt (YADF.Layout:2665) }
