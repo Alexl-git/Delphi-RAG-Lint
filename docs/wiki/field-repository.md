@@ -556,6 +556,40 @@ repository treats it as
 the same family as the plain table view: one set of column properties, the extra events live in
 `DL_LAYOUT_EVENTS`.
 
+## import-fields: fields from a data module (2.4, experimental)
+
+`repo import-fields --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]]
+[--table-prefix <P>] [--zone <Z>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]`
+fills (empty repository) or refreshes the repository from the tables a data module describes -- a Paradox folder, a
+CSV folder, an Excel workbook. It is the same change-set contract as `refresh-schema`: dry run by default, checked
+inserts and updates, unchecked deletes, `--apply` / `--select`. No row data moves and no database is created.
+
+* **Which modules.** The module must list the capability `field-meta` (protocol `dl-data 1` revision 2: csv, paradox,
+  excel). A kind without it -- `firebird`, or any 2.3 module -- is refused `E_CAP_MISSING` before the connection is
+  read or the repository is touched; for Firebird use `repo refresh-schema --connection` (or `seed-fb`).
+* **Names.** Table = `--table-prefix` + the source name, field = the column label, both normalised: trimmed,
+  upper-case, every character outside `A-Z 0-9 _ $` becomes `_`, runs of `_` collapse, a leading digit gets `T_` /
+  `F_`, at most 63 characters (a table at most 56: its provenance key is `import:<TABLE>`). Two fields that collide
+  get `_2`, `_3` (warning `W_NAME_SUFFIXED`); two tables that collide are refused `E_NAME_COLLISION`. The source
+  text is kept in `DISPLAY_LABEL` of a new row.
+* **Types.** bool = BOOLEAN NOT NULL DEFAULT FALSE; integers SMALLINT / INTEGER / BIGINT; floats FLOAT / DOUBLE;
+  decimals NUMERIC(p,s) (DECFLOAT(34) when the precision is unknown, a Money column NUMERIC(18,4) typed Currency);
+  date DATE and timestamps TIMESTAMP WITH TIME ZONE, both NOT NULL DEFAULT the none-date 1899-12-30 (the zone the
+  data will get is `--zone`, default the station's, recorded in the provenance); sized text VARCHAR / CHAR UTF8;
+  unsized text VARCHAR(10 / 20 / 35 / 50 / 100 / 200) over the longest value the module measured, BLOB SUB_TYPE TEXT
+  above 200; a binary blob is typed TBytes (TPicture only for an image column); an autoincrement column becomes BIGINT
+  with the sequence `GEN_<TABLE>_<FIELD>`; a key gives `PK_<TABLE>` and a dataset definition. A column without a wire
+  type BLOCKS its table's changes (`wire unsupported: <col> (<native>)`); the other tables go on.
+* **Ownership.** Each imported table gets a `DL_META` key `import:<TABLE>` = `kind=..;conn=..;source=..;label=..;zone=..;at=..`
+  (never a password). A table that already has rows from another source (Firebird, `read-dfm`, a hand edit) or from
+  another import is refused `E_TABLE_OWNED` -- import it under another name with `--table-prefix`. Deletes are only
+  planned for the tables whose key names this kind and connection.
+* **New-row values.** A new row also gets what the module states: the label, an Excel number / date format (only a
+  fixed list: `0`, `0.00`, `#,##0`, `#,##0.00`, `yyyy-mm-dd`, `dd.mm.yyyy`, `dd/mm/yyyy`, `hh:mm` -> `hh:nn`,
+  `hh:mm:ss` -> `hh:nn:ss`, `yyyy-mm-dd hh:mm:ss`), a width, a default, an edit mask, a comment. An update never
+  writes these hand-kept columns.
+* **Exit codes.** 0 done (a dry run included), 1 failure, 2 refused (`repo import-fields: REFUSED <code> <kind>
+  <table>: <message>`), 3 unknown flag.
 ## Reading a form
 
 `repo read-dfm` (1.54) reads the persistent fields, lookup wiring, calc and event code and the grid column order of a DFM: see [Read a form into the field repository](repo-read-dfm).

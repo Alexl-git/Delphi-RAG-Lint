@@ -146,6 +146,8 @@ type
     MustFail: string;
     /// <summary>True when only an out-of-process run can observe it.</summary>
     ProcessOnly: Boolean;
+    /// <summary>True when only an in-process run can observe it (the driver's interfaces).</summary>
+    InProcOnly: Boolean;
   end;
 
   /// <summary>Per-group counters.</summary>
@@ -210,6 +212,7 @@ type
     function CliRun(const pArgs: TArray<string>; const pFaults: TPmConfFaults; out pStdout, pStderr: string): Integer;
     function ConnFile(const pConn: TJSONObject; const pTag: string): string;
     procedure GroupHello(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
+    procedure CheckCapInterfaces(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
     procedure GroupFrame(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
     procedure GroupList(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
     procedure GroupRead(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
@@ -224,6 +227,8 @@ type
     procedure GroupOld(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
     procedure GroupCli(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
     procedure GroupMem(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
+    procedure GroupMeta(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
+    procedure GroupFinish(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
   public
     /// <summary>Creates the suite for one module.</summary>
     /// <param name="pTarget">The module (exe or in-process factory).</param>
@@ -279,6 +284,9 @@ const
   G_OLD = 'C-OLD';
   G_CLI = 'C-CLI';
   G_MEM = 'C-MEM';
+  { revision 2 (field-import spec section 7) }
+  G_META = 'C-META';
+  G_FINISH = 'C-FINISH';
   HELLO_MS = 5000;
   CANCEL_MS = 10000;
   STALL_READ_MS = 15000;
@@ -308,7 +316,7 @@ const
 function PmConfGroups: TArray<string>;
 begin
   Result := [G_HELLO, G_FRAME, G_LIST, G_READ, G_WRITE, G_RESUME, G_CANCEL, G_RO, G_OWN, G_CRED, G_TMP, G_DEAD, G_OLD,
-    G_CLI, G_MEM];
+    G_CLI, G_MEM, G_META, G_FINISH];
 end;
 
 { ---- small helpers ---- }
@@ -484,6 +492,14 @@ begin
   Result.Faults := pFaults;
   Result.MustFail := pMustFail;
   Result.ProcessOnly := pProcessOnly;
+  Result.InProcOnly := False;
+end;
+
+{ A control only an in-process run can observe (it inspects the driver object). }
+function ControlInProc(const pFaults: TPmConfFaults; const pMustFail: string): TPmConfControl;
+begin
+  Result := Control(pFaults, pMustFail);
+  Result.InProcOnly := True;
 end;
 
 { ---- TPmConfSink ---- }
@@ -668,6 +684,13 @@ begin
       begin
         VOutcome.Status := 'S';
         VOutcome.Detail := 'observable out-of-process only';
+        Count(VStats, VOutcome, pGroup);
+        Continue;
+      end;
+      if VControl.InProcOnly and (FTarget.ExePath <> '') then
+      begin
+        VOutcome.Status := 'S';
+        VOutcome.Detail := 'observable in-process only';
         Count(VStats, VOutcome, pGroup);
         Continue;
       end;
@@ -982,6 +1005,29 @@ end;
 
 { ---- C-HELLO ---- }
 
+{ revision 2: field-meta in the caps <=> the driver implements IPipeModFieldMeta; finish in the caps => it implements
+  IPipeModFinisher (the fake implements the finisher behind an opt-in cap). In-process only: an exe hides its driver,
+  and its skeleton answers a cap without the interface with E_INTERNAL at hello. }
+procedure TPmConformance.CheckCapInterfaces(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
+var
+  VImpl: IPipeModDriver;
+  VCaps: TArray<string>;
+  VMeta, VFinish: Boolean;
+begin
+  if FTarget.ExePath <> '' then
+  begin
+    pSink.Skip('cap-interface', 'exe mode: the driver interfaces are not visible over the pipe');
+    Exit;
+  end;
+  VImpl := FTarget.Factory(if pFaults.Env <> '' then pFaults.Env else '{}')(nil);
+  VCaps := VImpl.Caps;
+  VMeta := PmHasCap(VCaps, PM_CAP_FIELD_META) = Supports(VImpl, IPipeModFieldMeta);
+  VFinish := (not PmHasCap(VCaps, PM_CAP_FINISH)) or Supports(VImpl, IPipeModFinisher);
+  pSink.Add('cap-interface', VMeta and VFinish, Format('caps [%s]; IPipeModFieldMeta %s, IPipeModFinisher %s',
+    [string.Join(' ', VCaps), BoolToStr(Supports(VImpl, IPipeModFieldMeta), True),
+    BoolToStr(Supports(VImpl, IPipeModFinisher), True)]));
+end;
+
 procedure TPmConformance.GroupHello(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
 var
   VClient: TPmConfClient;
@@ -1049,10 +1095,241 @@ begin
       pSink.Add('driver-named', VDriver, 'hello has no driver.name');
       VMax := InRange(PmInt(VHello, 'max_frame', 0), PM_MIN_MAX_FRAME, HUGE_FRAME);
       pSink.Add('max-frame', VMax, Format('hello max_frame %d', [PmInt(VHello, 'max_frame', 0)]));
+      { revision 2: protocol_rev is optional (absent = 1); when present it is this source's revision }
+      pSink.Add('protocol-rev', (VHello.GetValue('protocol_rev') = nil) or (PmInt(VHello, 'protocol_rev', -1) =
+        PM_PROTOCOL_REV), Format('hello protocol_rev %d, expected %d', [PmInt(VHello, 'protocol_rev', -1),
+        PM_PROTOCOL_REV]));
     end;
+    CheckCapInterfaces(pFaults, pSink);
     VCode := VClient.Close;
     pSink.Add('closed-exit-0', VCode = PM_EXIT_OK, Format('close gave exit %d (-2 = no closed reply)', [VCode]));
   finally
+    FreeAndNil(VClient);
+  end;
+end;
+
+{ ---- C-META (revision 2, cap field-meta) ---- }
+
+{ The literal labels of the fake's FIELDMETA fixture (PipeMod.FakeDriver FieldMetaColumns), in column order. }
+function FieldMetaLabels: TArray<string>;
+begin
+  Result := ['ID', 'Unit price', 'unit-price', '1st', 'Flag', 'Small', 'Big', 'Ratio', 'Amount', 'Wide', 'Money', 'Born',
+    'At', 'Stamp', 'StampZ', 'TimeZ', 'Name', 'Code', 'Notes', 'Raw', 'Data', 'Photo', 'Memo'];
+end;
+
+function MetaRequest(const pTable: string; pMeta: Boolean): string;
+begin
+  Result := '{"t":"describe","table":' + JsonText(pTable) + (if pMeta then ',"meta":true}' else '}');
+end;
+
+procedure TPmConformance.GroupMeta(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
+var
+  VClient: TPmConfClient;
+  VReply: TJSONObject;
+  VMeta: TPipeModTableMeta;
+  VWhy, VDetail, VFirst: string;
+  VOk, VPlainOk: Boolean;
+  VConn: TJSONObject;
+  VLabels: TArray<string>;
+  VColumns: TJSONValue;
+begin
+  if not StartRead(pFaults, VClient, VWhy) then
+  begin
+    for var VSpec in FFixture.Tables do
+      pSink.Add('meta.' + VSpec.Name, False, VWhy);
+    FreeAndNil(VClient);
+    Exit;
+  end;
+  try
+    for var VSpec in FFixture.Tables do
+    begin
+      VReply := VClient.RequestText(MetaRequest(VSpec.Name, True));
+      VOk := IsMsg(VReply, PM_T_DESCRIBED);
+      VDetail := Why(VReply, VClient);
+      VFirst := '';
+      if VOk then
+      begin
+        VFirst := VReply.ToJSON;
+        try
+          VMeta := PmTableMetaFromJson(VReply);
+          VOk := (Length(VMeta.Columns) = Length(VSpec.Columns)) and (VMeta.TableLabel <> '');
+          VDetail := Format('%d meta column(s) for %d column(s), table label "%s"', [Length(VMeta.Columns),
+            Length(VSpec.Columns), VMeta.TableLabel]);
+          for var c := 0 to Min(High(VMeta.Columns), High(VSpec.Columns)) do
+            if VOk and (VMeta.Columns[c].SourceLabel <> VSpec.Columns[c].Name) then
+            begin
+              VOk := False;
+              VDetail := Format('column %d label "%s", the descriptor says "%s"', [c, VMeta.Columns[c].SourceLabel,
+                VSpec.Columns[c].Name]);
+            end;
+        except
+          on E: EPipeModError do
+          begin
+            VOk := False;
+            VDetail := 'meta does not parse: ' + E.Message;
+          end;
+        end;
+      end;
+      pSink.Add('meta.' + VSpec.Name, VOk, VDetail);
+      VReply := VClient.RequestText(MetaRequest(VSpec.Name, True));
+      pSink.Add('meta-deterministic.' + VSpec.Name, (VFirst <> '') and IsMsg(VReply, PM_T_DESCRIBED) and
+        (VReply.ToJSON = VFirst), 'two describes with meta differ: ' + Why(VReply, VClient));
+      VReply := VClient.RequestText(MetaRequest(VSpec.Name, False));
+      VPlainOk := IsMsg(VReply, PM_T_DESCRIBED) and (VReply.GetValue('table_meta') = nil);
+      VColumns := if VReply <> nil then VReply.GetValue('columns') else nil;
+      if VPlainOk and (VColumns is TJSONArray) then
+        for var VItem in TJSONArray(VColumns) do
+          if (VItem is TJSONObject) and (TJSONObject(VItem).GetValue('meta') <> nil) then
+            VPlainOk := False;
+      pSink.Add('plain-describe-unchanged.' + VSpec.Name, VPlainOk, 'describe without meta carries meta keys: ' +
+        Why(VReply, VClient));
+    end;
+    VClient.Close;
+  finally
+    FreeAndNil(VClient);
+  end;
+  if FTarget.Kind <> 'fake' then
+    Exit;
+  { the fake's FIELDMETA fixture: every key of cap field-meta against its literals }
+  VConn := FFixture.ReadConn;
+  VConn.AddPair('meta_fixture', TJSONBool.Create(True));
+  if not StartRead(pFaults, VClient, VWhy, VConn) then
+  begin
+    pSink.Add('fieldmeta-literals', False, VWhy);
+    FreeAndNil(VClient);
+    Exit;
+  end;
+  try
+    VReply := VClient.RequestText(MetaRequest('FIELDMETA', True));
+    VOk := IsMsg(VReply, PM_T_DESCRIBED);
+    VDetail := Why(VReply, VClient);
+    if VOk then
+    begin
+      VMeta := PmTableMetaFromJson(VReply);
+      VLabels := nil;
+      for var VCol in VMeta.Columns do
+        VLabels := VLabels + [VCol.SourceLabel];
+      VOk := (string.Join('|', VLabels) = string.Join('|', FieldMetaLabels)) and (VMeta.TableLabel = 'FieldMeta') and
+        (VMeta.Source = 'fake:FIELDMETA') and (VMeta.Columns[3].MaxChars = 17) and (VMeta.Columns[3].ScannedRows = 3) and
+        (VMeta.Columns[8].DisplayFormat = '#,##0.00') and (VMeta.Columns[8].FormatDialect = 'excel') and
+        (VMeta.Columns[8].DisplayWidth = 14) and (VMeta.Columns[16].DefaultText = 'n/a') and
+        (VMeta.Columns[16].DisplayWidth = 25) and (VMeta.Columns[17].EditMask = '>LLL') and
+        (VMeta.Columns[18].Description = 'free text') and (VMeta.Columns[18].MaxChars = 500) and
+        (VMeta.Columns[0].MaxChars = -1);
+      VDetail := Format('labels [%s], table "%s" source "%s"', [string.Join('|', VLabels), VMeta.TableLabel,
+        VMeta.Source]);
+    end;
+    pSink.Add('fieldmeta-literals', VOk, VDetail);
+    VClient.Close;
+  finally
+    FreeAndNil(VClient);
+  end;
+end;
+
+{ ---- C-FINISH (revision 2, cap finish) ---- }
+
+procedure TPmConformance.GroupFinish(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
+const
+  FIN_JOB = 'conf-finish';
+var
+  VFaults: TPmConfFaults;
+  VClient: TPmConfClient;
+  VDir, VWhy, VDetail, VFirstSha: string;
+  VBatches: TArray<TPmConfBatch>;
+  VReply, VEnd, VAck: TJSONObject;
+  VInfo, VAgain: TPipeModFinishInfo;
+  VOk: Boolean;
+  VRows: Int64;
+begin
+  VFaults := pFaults;
+  if FTarget.FaultSwitches then
+  begin
+    if VFaults.Env = '' then
+      VFaults.Env := '{"finish_cap":true}';
+  end
+  else if not HasCap(PM_CAP_FINISH) then
+  begin
+    pSink.Skip('*', 'the kind lacks the finish capability');
+    Exit;
+  end;
+  VBatches := PmConfEncodeBatches(PmConfSampleColumns, PmConfSampleRows, WRITE_BATCH);
+  VDir := NewDir('finish');
+  VFirstSha := '';
+  VInfo := Default(TPipeModFinishInfo);
+  if not StartWrite(VFaults, VDir, FIN_JOB, VClient, VWhy) then
+  begin
+    for var VName in TArray<string>.Create('finish-sha', 'finish-idempotent', 'finish-after-restart') do
+      pSink.Add(VName, False, VWhy);
+    FreeAndNil(VClient);
+    Exit;
+  end;
+  try
+    VOk := BeginWrite(VClient, SAMPLE, PmConfSampleColumns, 0, '', VWhy);
+    VRows := 0;
+    for var VBatch in VBatches do
+      if VOk then
+      begin
+        VClient.SendBatch(VBatch);
+        VAck := VClient.WaitFor([PM_T_ACK], CONF_ANY_ID);
+        Inc(VRows, VBatch.Rows);
+        VOk := IsMsg(VAck, PM_T_ACK);
+        if not VOk then
+          VWhy := 'ack: ' + Why(VAck, VClient);
+      end;
+    if VOk then
+    begin
+      VEnd := PmMessage(PM_T_WRITE_END);
+      VEnd.AddPair('rows', TJSONNumber.Create(VRows));
+      VEnd.AddPair('batches', TJSONNumber.Create(Length(VBatches)));
+      VEnd.AddPair('chain', PmConfChainOf(SAMPLE, VBatches, 0, High(VBatches)));
+      VReply := VClient.Request(VEnd);
+      VOk := IsMsg(VReply, PM_T_WRITE_DONE);
+      VWhy := 'write-end: ' + Why(VReply, VClient);
+    end;
+    if VOk then
+    begin
+      VReply := VClient.RequestText('{"t":"finish"}');
+      VOk := IsMsg(VReply, PM_T_FINISHED);
+      VDetail := Why(VReply, VClient);
+      if VOk then
+      begin
+        VInfo := PmFinishedFromJson(VReply);
+        VOk := FileExists(VInfo.FileName) and SameText(FileSha256(VInfo.FileName), VInfo.Sha256) and
+          (TFile.GetSize(VInfo.FileName) = VInfo.Bytes);
+        VDetail := Format('finished %s bytes %d sha %s; the file says sha %s', [VInfo.FileName, VInfo.Bytes,
+          VInfo.Sha256, if FileExists(VInfo.FileName) then FileSha256(VInfo.FileName) else '<missing>']);
+        VFirstSha := VInfo.Sha256;
+      end;
+      pSink.Add('finish-sha', VOk, VDetail);
+      VReply := VClient.RequestText('{"t":"finish"}');
+      VOk := IsMsg(VReply, PM_T_FINISHED);
+      if VOk then
+      begin
+        VAgain := PmFinishedFromJson(VReply);
+        VOk := (VAgain.Sha256 = VFirstSha) and (VAgain.FileName = VInfo.FileName);
+      end;
+      pSink.Add('finish-idempotent', VOk, 'a second finish differs: ' + Why(VReply, VClient));
+    end
+    else
+      for var VName in TArray<string>.Create('finish-sha', 'finish-idempotent') do
+        pSink.Add(VName, False, VWhy);
+    VClient.Close;
+  finally
+    FreeAndNil(VClient);
+  end;
+  { a new session on the same job-owned target: finish alone rebuilds the same bytes }
+  if StartWrite(VFaults, VDir, FIN_JOB, VClient, VWhy) then
+  try
+    VReply := VClient.RequestText('{"t":"finish"}');
+    VOk := IsMsg(VReply, PM_T_FINISHED) and (VFirstSha <> '') and (PmFinishedFromJson(VReply).Sha256 = VFirstSha);
+    pSink.Add('finish-after-restart', VOk, 'finish after a restart: ' + Why(VReply, VClient));
+    VClient.Close;
+  finally
+    FreeAndNil(VClient);
+  end
+  else
+  begin
+    pSink.Add('finish-after-restart', False, VWhy);
     FreeAndNil(VClient);
   end;
 end;
@@ -2428,7 +2705,8 @@ begin
     FreeAndNil(VClient);
   end;
   RunGroup(G_HELLO, [], GroupHello, [Control(TPmConfFaults.Make('protocol=future', '{"protocol":"future"}', '', ''),
-    'protocol-range')]);
+    'protocol-range'), ControlInProc(TPmConfFaults.Make('no_field_meta', '{"no_field_meta":true}', '', ''),
+    'cap-interface')]);
   RunGroup(G_FRAME, [], GroupFrame, [Control(TPmConfFaults.Make('stdout_noise', '{"stdout_noise":true}', '', ''),
     'frames-well-formed')]);
   RunGroup(G_LIST, [PM_CAP_READ], GroupList, [Control(TPmConfFaults.Make('fixture=false', '', '{"fixture":false}', ''),
@@ -2460,6 +2738,10 @@ begin
     'password-in-conn-file'), 'password-on-command-line-refused')]);
   RunGroup(G_MEM, [PM_CAP_READ], GroupMem, [Control(TPmConfFaults.Make('bound 1 MiB', '', '', 'bound-1mib'),
     'big-table-peak', True)]);
+  RunGroup(G_META, [PM_CAP_FIELD_META], GroupMeta, [Control(TPmConfFaults.Make('meta_garbage_at_column=0', '',
+    '{"meta_garbage_at_column":0}', ''), 'meta.' + FFixture.KeyedTable)]);
+  RunGroup(G_FINISH, [], GroupFinish, [Control(TPmConfFaults.Make('finish_corrupt', '{"finish_cap":true,"finish_corrupt":true}',
+    '', ''), 'finish-sha')]);
   { C-RO, the second half: the fixture is byte-for-byte what it was before the whole suite }
   if Wanted(G_RO) then
   begin

@@ -22,6 +22,9 @@ unit PipeMod.FakeDriver;
   * NOKEY (no key, 5 rows): A i32 = r*10; B text = 'n<r>'.
   * EMPTY (key ID, 0 rows).
   * UNSUP (key ID, 2 rows): ID; ARR wire unsupported (native 'ARRAY') -- a read naming ARR is E_TYPE_UNSUPPORTED.
+  * FIELDMETA (revision 2, listed only with conn "meta_fixture": true; 3 rows, ID = r, every other value NULL): the
+    field-import fixture -- one column per wire type, the names 'Unit price' / 'unit-price' / '1st', and every meta key
+    of cap field-meta (FieldMetaColumns). describe with meta on any other fixture table states only label = name.
 
   TARGET (write-new): an in-memory store, or file-backed when conn "target_dir" is set (it survives a killed module:
   the kill / resume tests). One batch = one appended record + FlushFileBuffers. A write-new target_dir must be new /
@@ -36,7 +39,12 @@ unit PipeMod.FakeDriver;
   slow_ms (per row), protocol ("old" = protocol 0, "future" = protocol 2), module_version (a hello override),
   stdout_noise (bytes that are not a frame before the hello reply), leak_password (writes the password to the
   process stderr, bypassing the skeleton's scrubber -- the C-CRED positive control), reject_row_at (the Nth row of a
-  write session, 0-based, raises E_ROW). }
+  write session, 0-based, raises E_ROW).
+  Revision 2 switches: no_field_meta (pre-open: field-meta left out of the caps, the interface kept -- the C-HELLO
+  control), finish_cap (pre-open: lists finish), meta_drop_column (a FIELDMETA column name left out), meta_garbage_at_column
+  (the label of that 0-based FIELDMETA column becomes 'garbage' -- the C-META control), finish_corrupt (finish writes
+  one byte more than it hashed -- the C-FINISH control). finish writes target_dir\fake.finished = the .rows files in
+  name order. }
 
 interface
 
@@ -62,6 +70,7 @@ uses
   System.IOUtils,
   System.Math,
   System.Generics.Collections,
+  System.Hash,
   DRagLint.Core.Model,
   DRagLint.PipeMod.Protocol,
   DRagLint.PipeMod.Wire,
@@ -96,8 +105,30 @@ const
   ROWS_EXT = '.rows';
   COLS_EXT = '.cols.json';
   KEY_ID = 'ID';
+  { revision 2: the FIELDMETA fixture (conn "meta_fixture": true) and finish }
+  T_FIELDMETA = 'FIELDMETA';
+  FIELDMETA_LABEL = 'FieldMeta';
+  FIELDMETA_ROWS = 3;
+  FIELDMETA_FIRST_MAX = 17;
+  FIELDMETA_NOTES_MAX = 500;
+  FIELDMETA_NAME_SIZE = 40;
+  FIELDMETA_NAME_WIDTH = 25;
+  FIELDMETA_CODE_SIZE = 3;
+  FIELDMETA_RAW_SIZE = 16;
+  FIELDMETA_AMOUNT_WIDTH = 14;
+  FIELDMETA_PRICE_PRECISION = 12;
+  FIELDMETA_PRICE_SCALE = 2;
+  FIELDMETA_WIDE_PRECISION = 30;
+  FIELDMETA_WIDE_SCALE = 4;
+  FINISHED_FILE = 'fake.finished';
 
 type
+  { a FIELDMETA column with its meta }
+  TFakeMetaCol = record
+    Column: TPipeModColumn;
+    Meta: TPipeModColumnMeta;
+  end;
+
   TFakeColumnDef = record
     Name: string;
     Wire: TPipeModWireType;
@@ -133,6 +164,7 @@ type
     FTargetDir: string;
     FWrite: Boolean;
     FShowFixture: Boolean;
+    FShowMeta: Boolean;
     FOpen: Boolean;
     { read state }
     FReadTable: string;
@@ -157,6 +189,7 @@ type
     function FixtureValue(const pTable: string; pColumn: Integer; pRow: Int64): TPipeModValue;
     function StoreTable(const pTable: string): TFakeStoreTable;
     procedure LoadStore;
+    function FieldMetaFixture: TArray<TFakeMetaCol>;
     procedure AppendFile(const pTable: TFakeStoreTable; const pPayload: TBytes);
   public
     constructor Create(const pContext: IPipeModContext; const pFaults: string);
@@ -312,6 +345,11 @@ function TFakeDriver.Caps: TArray<string>;
 begin
   Result := [PM_CAP_READ, PM_CAP_WRITE_NEW, PM_CAP_ORDER_BY, PM_CAP_SKIP_ROWS, PM_CAP_SNAPSHOT, PM_CAP_COUNT_EXACT,
     PM_CAP_BLOB_STREAM, PM_CAP_TRUNCATE, PM_CAP_TZ];
+  { revision 2: no_field_meta drops the cap but keeps the interface (the C-HELLO positive control); finish is opt-in }
+  if not PmBool(FFaults, 'no_field_meta', False) then
+    Result := Result + [PM_CAP_FIELD_META];
+  if PmBool(FFaults, 'finish_cap', False) then
+    Result := Result + [PM_CAP_FINISH];
 end;
 
 function TFakeDriver.Info: TPipeModDriverInfo;
@@ -388,6 +426,7 @@ begin
   end;
   FWrite := pWrite;
   FShowFixture := PmBool(pConn, 'fixture', not pWrite);
+  FShowMeta := FShowFixture and PmBool(pConn, 'meta_fixture', False);
   FTargetDir := PmStr(pConn, 'target_dir');
   if FTargetDir <> '' then
   begin
@@ -483,6 +522,8 @@ end;
 function TFakeDriver.IsFixture(const pTable: string): Boolean;
 begin
   Result := FShowFixture and not FStore.ContainsKey(pTable);
+  if Result and FShowMeta and (pTable = T_FIELDMETA) then
+    Exit(True);
   if Result then
   begin
     for var VName in FIXTURE do
@@ -515,6 +556,12 @@ begin
     Result := [Col('A', pwI32), Col('B', pwText)]
   else if pTable = T_EMPTY then
     Result := [Col(KEY_ID, pwI32, True)]
+  else if pTable = T_FIELDMETA then
+  begin
+    Result := nil;
+    for var VCol in FieldMetaFixture do
+      Result := Result + [VCol.Column];
+  end
   else
     Result := [Col(KEY_ID, pwI32, True), Col('ARR', pwUnsupported)];
 end;
@@ -533,6 +580,8 @@ begin
     Result := NOKEY_ROWS
   else if pTable = T_EMPTY then
     Result := 0
+  else if pTable = T_FIELDMETA then
+    Result := FIELDMETA_ROWS
   else
     Result := UNSUP_ROWS;
 end;
@@ -610,6 +659,8 @@ begin
     Result := if pColumn = 0 then TPipeModValue.OfInt(pRow) else TPipeModValue.OfText(UNICODE_TEXT[EnsureRange(pRow, Low(UNICODE_TEXT), High(UNICODE_TEXT))])
   else if pTable = T_NOKEY then
     Result := if pColumn = 0 then TPipeModValue.OfInt(pRow * 10) else TPipeModValue.OfText(Format('n%d', [pRow]))
+  else if pTable = T_FIELDMETA then
+    Result := if pColumn = 0 then TPipeModValue.OfInt(pRow) else TPipeModValue.Null
   else
     Result := TPipeModValue.OfInt(pRow); { EMPTY has no rows; UNSUP: only ID is ever generated }
 end;
@@ -628,6 +679,13 @@ begin
         VTable.Rows := FixtureRows(VName);
         Result := Result + [VTable];
       end;
+  if FShowMeta and not FStore.ContainsKey(T_FIELDMETA) then
+  begin
+    VTable.Name := T_FIELDMETA;
+    VTable.Kind := 'table';
+    VTable.Rows := FIELDMETA_ROWS;
+    Result := Result + [VTable];
+  end;
   for var VPair in FStore do
   begin
     VTable.Name := VPair.Key;
@@ -655,14 +713,125 @@ begin
       Result.Key := Result.Key + [VColumn.Name];
 end;
 
-function TFakeDriver.DescribeMeta(const pTable: string): TPipeModTableMeta;
+function MetaCol(const pName: string; pWire: TPipeModWireType; pSize: Integer = 0; pPrecision: Integer = 0;
+  pScale: Integer = 0; const pNative: string = ''): TFakeMetaCol;
 begin
-  raise EPipeModUnsupported.Create('fake field-meta: not built (FIELDIMP24 commit 1 stub)');
+  Result.Column := Col(pName, pWire);
+  Result.Column.Size := pSize;
+  Result.Column.Precision := pPrecision;
+  Result.Column.Scale := pScale;
+  if pNative <> '' then
+    Result.Column.Native := pNative;
+  Result.Meta := TPipeModColumnMeta.Empty;
+  Result.Meta.SourceLabel := pName;
 end;
 
-function TFakeDriver.Finish: TPipeModFinishInfo;
+function ExcelFormat(const pCol: TFakeMetaCol; const pFormat: string; pWidth: Integer = -1): TFakeMetaCol;
 begin
-  raise EPipeModUnsupported.Create('fake finish: not built (FIELDIMP24 commit 1 stub)');
+  Result := pCol;
+  Result.Meta.DisplayFormat := pFormat;
+  Result.Meta.FormatDialect := 'excel';
+  Result.Meta.DisplayWidth := pWidth;
+end;
+
+{ The FIELDMETA fixture (unit header): every wire type, the H8 names, every meta key. }
+function FieldMetaColumns: TArray<TFakeMetaCol>;
+var
+  VId, VFirst, VName, VCode, VNotes: TFakeMetaCol;
+begin
+  VId := MetaCol(KEY_ID, pwI32);
+  VId.Column.Key := True;
+  VId.Column.Nullable := False;
+  VId.Column.Identity := True;
+  VFirst := MetaCol('1st', pwText);
+  VFirst.Meta.MaxChars := FIELDMETA_FIRST_MAX;
+  VFirst.Meta.ScannedRows := FIELDMETA_ROWS;
+  VName := MetaCol('Name', pwText, FIELDMETA_NAME_SIZE);
+  VName.Meta.DisplayWidth := FIELDMETA_NAME_WIDTH;
+  VName.Meta.DefaultText := 'n/a';
+  VCode := MetaCol('Code', pwText, FIELDMETA_CODE_SIZE);
+  VCode.Column.Fixed := True;
+  VCode.Meta.EditMask := '>LLL';
+  VNotes := MetaCol('Notes', pwText);
+  VNotes.Meta.MaxChars := FIELDMETA_NOTES_MAX;
+  VNotes.Meta.ScannedRows := FIELDMETA_ROWS;
+  VNotes.Meta.Description := 'free text';
+  Result := [VId, MetaCol('Unit price', pwDec, 0, FIELDMETA_PRICE_PRECISION, FIELDMETA_PRICE_SCALE),
+    MetaCol('unit-price', pwF64), VFirst, MetaCol('Flag', pwBool), MetaCol('Small', pwI16), MetaCol('Big', pwI64),
+    ExcelFormat(MetaCol('Ratio', pwF32), '0%'), ExcelFormat(MetaCol('Amount', pwDec), '#,##0.00',
+    FIELDMETA_AMOUNT_WIDTH), MetaCol('Wide', pwDec, 0, FIELDMETA_WIDE_PRECISION, FIELDMETA_WIDE_SCALE),
+    MetaCol('Money', pwDec, 0, FIELDMETA_WIDE_PRECISION, FIELDMETA_WIDE_SCALE, 'Money'), MetaCol('Born', pwDate),
+    ExcelFormat(MetaCol('At', pwTime), 'hh:mm'), MetaCol('Stamp', pwTs), MetaCol('StampZ', pwTsTz),
+    MetaCol('TimeZ', pwTimeTz), VName, VCode, VNotes, MetaCol('Raw', pwBytes, FIELDMETA_RAW_SIZE),
+    MetaCol('Data', pwBlob), MetaCol('Photo', pwBlob, 0, 0, 0, 'Graphic'), MetaCol('Memo', pwMemo)];
+end;
+
+function TFakeDriver.FieldMetaFixture: TArray<TFakeMetaCol>;
+var
+  VDrop: string;
+begin
+  VDrop := SwitchText('meta_drop_column');
+  Result := nil;
+  for var VCol in FieldMetaColumns do
+    if not SameText(VCol.Column.Name, VDrop) then
+      Result := Result + [VCol];
+end;
+
+function TFakeDriver.DescribeMeta(const pTable: string): TPipeModTableMeta;
+var
+  VCols: TArray<TFakeMetaCol>;
+  VGarbage: Int64;
+begin
+  Result := Default(TPipeModTableMeta);
+  Result.Info := Describe(pTable);
+  Result.TableLabel := pTable;
+  Result.Source := 'fake:' + pTable;
+  if FShowMeta and (pTable = T_FIELDMETA) then
+  begin
+    VCols := FieldMetaFixture;
+    Result.TableLabel := FIELDMETA_LABEL;
+    SetLength(Result.Columns, Length(VCols));
+    for var i := 0 to High(VCols) do
+      Result.Columns[i] := VCols[i].Meta;
+  end
+  else
+  begin
+    SetLength(Result.Columns, Length(Result.Info.Columns));
+    for var i := 0 to High(Result.Columns) do
+    begin
+      Result.Columns[i] := TPipeModColumnMeta.Empty;
+      Result.Columns[i].SourceLabel := Result.Info.Columns[i].Name;
+    end;
+  end;
+  VGarbage := Switch('meta_garbage_at_column', -1);
+  if (VGarbage >= 0) and (VGarbage <= High(Result.Columns)) then
+    Result.Columns[VGarbage].SourceLabel := 'garbage';
+end;
+
+{ finish (cap switch finish_cap): the committed .rows files, in name order, concatenated into target_dir\fake.finished;
+  finish_corrupt flips one byte of the written file AFTER the hash was taken (the C-FINISH positive control). }
+function TFakeDriver.Finish: TPipeModFinishInfo;
+var
+  VBytes: TBytes;
+  VFiles: TArray<string>;
+  VHash: THashSHA2;
+begin
+  if FTargetDir = '' then
+    raise EPipeModError.CreateCode(E_UNSUPPORTED, 'fake finish needs a target_dir');
+  VBytes := nil;
+  VFiles := TDirectory.GetFiles(FTargetDir, '*' + ROWS_EXT);
+  TArray.Sort<string>(VFiles);
+  for var VFile in VFiles do
+    VBytes := VBytes + TFile.ReadAllBytes(VFile);
+  Result := Default(TPipeModFinishInfo);
+  Result.FileName := TPath.Combine(FTargetDir, FINISHED_FILE);
+  Result.Bytes := Length(VBytes);
+  VHash := THashSHA2.Create;
+  VHash.Update(VBytes);
+  Result.Sha256 := VHash.HashAsString;
+  if PmBool(FFaults, 'finish_corrupt', False) then
+    VBytes := VBytes + [0];
+  TFile.WriteAllBytes(Result.FileName, VBytes);
 end;
 
 function TFakeDriver.Count(const pTable: string): Int64;

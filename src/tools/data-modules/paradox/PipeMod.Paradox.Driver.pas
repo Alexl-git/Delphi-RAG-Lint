@@ -83,7 +83,8 @@ const
   MONEY_LIMIT = 9.0E14;
   FLOAT_MIN_DIGITS = 15;
   FLOAT_MAX_DIGITS = 17;
-  CAP_LIST: array[0..3] of string = (PM_CAP_READ, PM_CAP_ORDER_BY, PM_CAP_COUNT_EXACT, PM_CAP_BLOB_STREAM);
+  CAP_LIST: array[0..4] of string = (PM_CAP_READ, PM_CAP_ORDER_BY, PM_CAP_COUNT_EXACT, PM_CAP_BLOB_STREAM,
+    PM_CAP_FIELD_META);
 
 type
   /// <summary>How one delivered column is read from its TField.</summary>
@@ -127,7 +128,7 @@ type
     function Read(var pBuffer; pCount: Integer): Integer;
   end;
 
-  TParadoxDriver = class(TInterfacedObject, IPipeModDriver) // dl:ok god-class@e68d, high-response@e68d -- REVIEWED 2026-12-05: IPipeModDriver alone has 17 methods (the protocol verbs); the rest are the value readers of one BDE cursor
+  TParadoxDriver = class(TInterfacedObject, IPipeModDriver, IPipeModFieldMeta) // dl:ok god-class@e68d, high-response@e68d -- REVIEWED 2026-12-05: IPipeModDriver alone has 17 methods (the protocol verbs); the rest are the value readers of one BDE cursor
   private
     FContext: IPipeModContext;
     FBdeKey: string;
@@ -169,6 +170,8 @@ type
     function Open(const pConn: TJSONObject; pWrite: Boolean; const pJob: TPipeModJob): TPipeModOpenInfo;
     function ListTables: TArray<TPipeModTable>;
     function Describe(const pTable: string): TPipeModTableInfo;
+    { IPipeModFieldMeta (revision 2): label / source only; the .VAL validity checks are a later slice }
+    function DescribeMeta(const pTable: string): TPipeModTableMeta;
     function Count(const pTable: string): Int64;
     procedure BeginRead(const pRequest: TPipeModRead; out pColumns: TArray<TPipeModColumn>);
     function ReadRow(out pRow: TPipeModRow): Boolean;
@@ -591,6 +594,25 @@ begin
     Result.Rows := VTable.RecordCount;
   finally
     VTable.Free;
+  end;
+end;
+
+{ revision 2, cap field-meta: label = the field name as BDE gives it, table_meta.label = the file name without .db,
+  source = <dir>\<file>.db (never the password). The type facts are those of Describe; no scan, no .VAL keys. }
+function TParadoxDriver.DescribeMeta(const pTable: string): TPipeModTableMeta;
+var
+  VFile: string;
+begin
+  VFile := TableName(pTable);
+  Result := Default(TPipeModTableMeta);
+  Result.Info := Describe(pTable);
+  Result.TableLabel := TPath.GetFileNameWithoutExtension(VFile);
+  Result.Source := TPath.Combine(FDirectory, VFile);
+  SetLength(Result.Columns, Length(Result.Info.Columns));
+  for var i := 0 to High(Result.Columns) do
+  begin
+    Result.Columns[i] := TPipeModColumnMeta.Empty;
+    Result.Columns[i].SourceLabel := Result.Info.Columns[i].Name;
   end;
 end;
 

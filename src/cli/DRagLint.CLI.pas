@@ -2080,6 +2080,12 @@ begin
     else if (A = '--max-dependants') and (i < ParamCount) then Inc(i)
     else if (A = '--stdin') and (Result.Command = 'verify-edit') then Result.FromStdIn:= True
     else if (A = '--ddl') and (i < ParamCount) then Inc(i) // repo seed-fb / refresh-schema: DRagLint.CLI.RepoSchema reads it from ParamStr
+    { 2.4 FIELDIMP24: repo import-fields' own flags; DRagLint.CLI.RepoImportFields reads them from ParamStr }
+    else if (A = '--conn-file') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
+    else if (A = '--conn-env') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
+    else if (A = '--table-prefix') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
+    else if (A = '--zone') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
+    else if (A = '--password-stdin') and (Result.Command = 'repo') then { switch, read from ParamStr }
     else if (A = '--dataset') and (i < ParamCount) then Inc(i) // repo read-dfm: DRagLint.CLI.RepoDfm reads it from ParamStr
     else if (A = '--select') and (i < ParamCount) then Inc(i) // repo seed-fb / refresh-schema: the change-set id file, read from ParamStr
     else if (A = '--table') and (i < ParamCount) then Inc(i)
