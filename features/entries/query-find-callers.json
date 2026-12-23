@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint query find-callers --name <callee>` lists the call sites of a routine by its bare member name. With `--resolved` it keeps only precise, resolved callers and also shows who reads or writes a property or field; with `--receiver-type <mask>` it keeps only sites whose receiver's static type matches. In the IDE: drag-lint > Find Usages.... The MCP tool is `find_callers`.",
     "when": "Use it before you change a routine's signature or behaviour, to see every place that would feel it. Give the bare name (`Post`), not `TOrder.Post`; use `--qname Unit.TClass.Method` for one exact routine.",
-    "example": "```text\ndrag-lint query find-callers --name NoDbResolved --resolved --db src\\cli\\_D-RAG\\drag-lint.sqlite --context 2\n  DRagLint.CLI.Common.NoDbResolved:\n    DRagLint.CLI.DoCheckAst  (...\\src\\cli\\DRagLint.CLI.pas:29472)  [certain]\n    DRagLint.CLI.DoContext  (...\\src\\cli\\DRagLint.CLI.pas:19253)  [certain]\n```\n\nprints each caller with file, line and how certain the link is, followed by the source lines around the call (shortened here).",
+    "example": "```text\ndrag-lint query find-callers --name NoDbResolved --resolved --db src\\cli\\_D-RAG\\drag-lint.sqlite --context 2\n  DRagLint.CLI.Common.NoDbResolved:\n    DRagLint.CLI.DoCheckAst  (...\\src\\cli\\DRagLint.CLI.pas, in DoCheckAst)  [certain]\n    DRagLint.CLI.DoContext  (...\\src\\cli\\DRagLint.CLI.pas, in DoContext)  [certain]\n```\n\nprints each caller with file, line and how certain the link is, followed by the source lines around the call (shortened here).",
     "flags": "`--name <callee>` or `--qname <Unit.TClass.Method>` (the same as `--resolved`); `--resolved` precise callers only; `--receiver-type <type|qname|mask>`; `--context N` lines of source; `--dl-only` answers from the reproducible DL edges alone; `--db` and `--json`."
   },
   "wikiPage": "query-find-callers",
@@ -88,9 +88,9 @@
   ],
   "notes": "issued by the plugin from TDragLintCodeLensCache.PopulateOnce (DragLint.Plugin.CodeLensCache.pas)",
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.4.0",
     "surfaceHash": "872d5b02f5d7334db9bc8bcb6ab940035003988e421588b420b3124d8ee84f11"
   }
 }

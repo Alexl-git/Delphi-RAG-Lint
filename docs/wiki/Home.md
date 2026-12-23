@@ -45,7 +45,7 @@ does **not** run the exe in that folder. Always use `.\drag-lint.exe` or a full
 path. This is not hypothetical: it once produced 33,626 findings against the real
 14,764, silently, because an old binary answered.
 
-**Current release: v2.3.0** (extractor 2.3.0, resolver 2.3.0, index schema 30). The command line and the MCP tools are the supported interface, and they only grow: nothing is removed or changes its meaning without notice in the changelog; commands marked experimental can still change. The index file is an internal format that may change between versions: do not read it directly.
+**Current release: v2.4.0** (extractor 2.4.0, resolver 2.4.0, index schema 30). The command line and the MCP tools are the supported interface, and they only grow: nothing is removed or changes its meaning without notice in the changelog; commands marked experimental can still change. The index file is an internal format that may change between versions: do not read it directly.
 
 ## Start here
 

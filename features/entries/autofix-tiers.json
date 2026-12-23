@@ -7,6 +7,12 @@
   "since": "2.3.0",
   "summary": "every --fix row carries fix_tier certain / possible / suggestion; a batch --apply writes certain only; --diff and --preview-json print the plan",
   "intro": "Read this when you want a whole-project fix that never makes a change drag-lint could not prove safe, or want to know why a finding was not fixed: each --fix row says certain, possible (and which safety net refused) or suggestion, and --diff shows the edits before anything is written.",
+  "help": {
+    "what": "`drag-lint lint-all --db <db> --fix` proposes an automatic repair for every fixable finding in the project, and every proposed fix carries a tier: `certain` (drag-lint proved it safe, a batch `--apply` writes it), `possible` (a safety net refused it, for example the name is also used in a string or through RTTI; the row says which) or `suggestion` (a hint only, never written). `--diff` prints the edits as a diff and `--preview-json` prints them as one refactor-preview/1 JSON document; neither writes a file.",
+    "when": "Use it before a whole-project fix, to see exactly what a batch `--apply` would change and why a finding was left alone. It is also the answer to \"why was this finding not fixed\": look at its `fix_tier` and `possible_reason` in `--fix --json`.",
+    "example": "```text\ndrag-lint lint-all --db demo.sqlite --fix --diff\n--- Demo.pas\n+++ Demo.pas\n-    procedure Fill(pCount: Integer);\n+    class procedure Fill(pCount: Integer); static;\n```\n\nprints the proposed edit and writes nothing. `lint-all --db demo.sqlite --fix --json` lists each finding with `\"fix_tier\": \"certain\"` (or `none` when the rule has no fix, as for an invalid Format specifier).",
+    "flags": "--fix proposes the repairs (a dry run). --diff prints them as a diff. --preview-json prints one refactor-preview/1 document instead. --json adds fix_tier, possible_reason and suggestion to each row. --apply writes the certain tier only; --apply never writes a possible or suggestion row."
+  },
   "wikiPage": "autofix-tiers",
   "surfaces": [
     {
@@ -35,7 +41,7 @@
   "verified": {
     "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "d76ed8c1ca198d6f931491c3926c6cecca4b886e0bbfa102aabcf2f2f1e1583a"
+    "build": "2.4.0",
+    "surfaceHash": "dc70d279c6ccea27ec2b9246a019ba122536d57587a649df584291ec4b5c5dc2"
   }
 }

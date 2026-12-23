@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint > Uses & Dependencies > Call Graph (Butterfly)...` takes the symbol under the caret in the active editor and shows its callers and callees together as one butterfly chart. The same result is available from the command line with `drag-lint butterfly`, and `drag-lint reverse-calltree --qname <X>` prints the caller or callee tree of the symbol as text, JSON, DOT or Mermaid.",
     "when": "Use it from the IDE when you are about to change a routine and want the whole neighbourhood in one picture without typing a qualified name. Use the command line when the answer must be a file, for example in a review.",
-    "example": "Put the caret on the routine name in its declaration, choose the menu item and the chart opens with that routine in the middle. On the command line:\n\n```text\ndrag-lint reverse-calltree --qname DRagLint.CLI.Coverage.RunCoverageVerb --direction callers --depth 3 --db src\\cli\\_D-RAG\\drag-lint.sqlite\n```\n\nprints the callers, indented by depth, with the file and line of the call:\n\n```text\nDRagLint.CLI.Coverage.RunCoverageVerb\n  DRagLint.CLI.RunCommand [DRagLint.CLI.pas:34337]\n    DRagLint.CLI.Run [DRagLint.CLI.pas:34744]\n```\n\nA routine already on the path is marked `(cycle)` and not expanded again.",
+    "example": "Put the caret on the routine name in its declaration, choose the menu item and the chart opens with that routine in the middle. On the command line:\n\n```text\ndrag-lint reverse-calltree --qname DRagLint.CLI.Coverage.RunCoverageVerb --direction callers --depth 3 --db src\\cli\\_D-RAG\\drag-lint.sqlite\n```\n\nprints the callers, indented by depth, with the file and line of the call:\n\n```text\nDRagLint.CLI.Coverage.RunCoverageVerb\n  DRagLint.CLI.RunCommand [in DRagLint.CLI.pas]\n    DRagLint.CLI.Run [in DRagLint.CLI.pas]\n```\n\nA routine already on the path is marked `(cycle)` and not expanded again.",
     "flags": "For `reverse-calltree`: `--qname <X>` names the symbol; `--direction callers|callees` (callers is the default) picks the tree; `--depth N` limits the levels; `--calls-only` drops non-call references; `--format text|json|dot|mermaid` or `--json` and `--output F` choose the output; `--render <folder>` lays it out with Graphviz. `--db PATH` is required and may be repeated."
   },
   "wikiPage": "Call-Graph-Butterfly",
@@ -84,9 +84,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.4.0",
     "surfaceHash": "7825451cf4f77ebf7236352c4987502347e0b087875c5147b5cdefe0cb6dbe6b"
   }
 }

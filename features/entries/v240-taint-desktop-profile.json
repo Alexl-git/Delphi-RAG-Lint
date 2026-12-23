@@ -7,6 +7,12 @@
   "since": "2.3.0",
   "summary": "Opt-in desktop profile: the taint rules trust the command line, environment, own registry / INI and dialog file names",
   "intro": "Read this when the taint rules report a desktop tool acting on its own user's command line, environment or dialog choice. The desktop profile (taint.profile in drag-lint-lint.json, or --taint-profile desktop) trusts those sources; typed text, network and database sources stay; strict, the default, is unchanged.",
+  "help": {
+    "what": "The taint rules treat every outside value (command line, environment, registry, files, text typed in, network, database) as untrusted. The desktop profile, chosen with `--taint-profile desktop` or `taint.profile` in `drag-lint-lint.json`, trusts the sources a desktop tool owns: its own command line, environment, own registry or INI keys and file names chosen in a dialog. Typed text, network and database sources stay untrusted. The default profile is `strict`.",
+    "when": "Use it when a desktop program reports taint findings for its own command line or a file the user picked in a dialog. A server or a tool that reads untrusted input should keep the strict profile.",
+    "example": "```text\ndrag-lint lint Tnt.pas --db demo.sqlite --rule taint-command-injection\nTnt.pas 8:3  [error] taint-command-injection: Tainted data reaches ShellExecute from ParamStr (call) via Run ... -- CWE-78 OS command injection\ndrag-lint lint Tnt.pas --db demo.sqlite --rule taint-command-injection --taint-profile desktop\n0 finding(s)\n```\n\nthe same unit that starts `ParamStr(1)` is a finding under strict and clean under desktop.",
+    "flags": "--taint-profile strict|desktop on lint and lint-all. taint.profile in drag-lint-lint.json sets it for the project; the command line wins."
+  },
   "wikiPage": "v240-taint-desktop-profile",
   "surfaces": [
     {
@@ -40,7 +46,7 @@
   "verified": {
     "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "034cd17696cafa7f8f58e2edebdcedd2f62e54abed12662df226dd836aef6b5b"
+    "build": "2.4.0",
+    "surfaceHash": "0f575ab943dd55c3eda626c2ffee11fafc9bb5b64ffa6e08c9a35b86a8dd196d"
   }
 }

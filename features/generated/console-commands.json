@@ -1728,7 +1728,7 @@
       "about": "Puts every lint finding for the current unit onto the clipboard, starting from the Structure form",
       "wikiPage": "Copy-All-Diagnostics",
       "usage": "lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
-      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row with an \"edges\" object); a finding only a DelphiLSP-bound (lsp) call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads the DL edges alone (CI); --baseline refuses a baseline of the other edge mode (exit 2)\n[--db <index.sqlite>]  (a store enables the type-aware and ancestry checks, and the project\nrules for this file, incl. the ON opt-in discarded-effect-free-result; the OFF opt-in ones run only under --rule)\n<path> may be a FOLDER: every scanned .pas/.inc/.dpr gets the same checks as lint <file> (their union)\n[--output <file>]: with --json or --format sarif the document is written to the file instead of stdout (a note on stderr).\n[--taint-profile strict|desktop]: taint source profile (2.4; desktop trusts the command line, environment, own registry / INI and dialog file names; see lint-all)\n[--project-rules]  (also run doc-drift/missing-doc for this file -- OFF by default:\nthey rebuild facts PER DECL, ~16ms each, and can exceed the IDE's 8s budget)\n[--stand-in-for <realpath>]  (analyse <path>'s TEXT as though it were <realpath>:\nfor editor buffers snapshotted to a temp file -- fixes store membership, file id,\nunit-name and the reported path)",
+      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row with an \"edges\" object); a finding only a DelphiLSP-bound (lsp) call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4; CI); --baseline refuses a baseline of the other edge mode (exit 2)\n[--db <index.sqlite>]  (a store enables the type-aware and ancestry checks, and the project\nrules for this file, incl. the ON opt-in discarded-effect-free-result; the OFF opt-in ones run only under --rule)\n<path> may be a FOLDER: every scanned .pas/.inc/.dpr gets the same checks as lint <file> (their union)\n[--output <file>]: with --json or --format sarif the document is written to the file instead of stdout (a note on stderr).\n[--taint-profile strict|desktop]: taint source profile (2.4; desktop trusts the command line, environment, own registry / INI and dialog file names; see lint-all)\n[--project-rules]  (also run doc-drift/missing-doc for this file -- OFF by default:\nthey rebuild facts PER DECL, ~16ms each, and can exceed the IDE's 8s budget)\n[--stand-in-for <realpath>]  (analyse <path>'s TEXT as though it were <realpath>:\nfor editor buffers snapshotted to a temp file -- fixes store membership, file id,\nunit-name and the reported path)",
       "params": [
         {
           "name": "",
@@ -2070,6 +2070,7 @@
         },
         {
           "name": "--quiet",
+          "help": "suppress the per-phase progress lines on stderr.",
           "kind": "switch"
         },
         {
@@ -2101,7 +2102,7 @@
       "about": "Applies autofixes for every fixable finding across the whole project, starting from the Structure form",
       "wikiPage": "Fix-all-in-project",
       "usage": "lint-all [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]",
-      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads the DL edges alone; --baseline refuses a baseline of the other edge mode (exit 2)\n--output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).\n--fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)\n--rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in\nfor the run (no --enable needed) -- the same contract as lint and lint-project.\n--quiet: suppress per-file progress lines written to stderr\non a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).\n--project <.dproj|.dpr>: report ONLY on the units that project compiles\n(its compile closure + their .dfm siblings). Use it when one folder holds\nseveral projects, or when the DB spans more than the project you are reviewing.\ntaint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93) and taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows\nfacts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the\n\"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds\nfollow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.\n--taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config's taint.profile; strict (default) = every\ncatalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted\n(a desktop tool acting on its own user's input); typed text, network and database sources stay. Unknown name: exit 2.\n--fix [--apply]: AUTOFIX every fixable finding across the whole project.\nDRY RUN WITHOUT --apply. This is what the Structure form's right-click\n\"Fix all in project\" runs. It can rewrite many files at once -- dry-run first.",
+      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4); --baseline refuses a baseline of the other edge mode (exit 2)\n--output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).\n--fix [--fix-naming] [--apply] [--diff]: autofix every unit (2.4: a batch writes the certain tier only; --diff = the reviewable plan, writes nothing), as lint --fix (dry run without --apply)\n--rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in\nfor the run (no --enable needed) -- the same contract as lint and lint-project.\n--quiet: suppress per-file progress lines written to stderr\non a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).\n--project <.dproj|.dpr>: report ONLY on the units that project compiles\n(its compile closure + their .dfm siblings). Use it when one folder holds\nseveral projects, or when the DB spans more than the project you are reviewing.\ntaint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93) and taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows\nfacts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the\n\"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds\nfollow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.\n--taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config's taint.profile; strict (default) = every\ncatalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted\n(a desktop tool acting on its own user's input); typed text, network and database sources stay. Unknown name: exit 2.\n--fix [--apply]: AUTOFIX every fixable finding across the whole project.\nDRY RUN WITHOUT --apply. This is what the Structure form's right-click\n\"Fix all in project\" runs. It can rewrite many files at once -- dry-run first.",
       "params": [
         {
           "name": "--profile",
@@ -8684,7 +8685,7 @@
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
       "usage": "repo update-orm (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--overwrite-edited <id,...|all>] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
-      "summary": "(rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a TableTools unit is removed (uses -X) only when every name the unit uses resolves and none needs it, and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 1 with --apply (a dry run lists them, exit 0); each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 1 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)",
+      "summary": "(rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator's table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and System.SysUtils in a unit with statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 1 with --apply (a dry run lists them, exit 0); each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 1 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)",
       "params": [
         {
           "name": "--repo",
@@ -15100,8 +15101,83 @@
         {
           "name": "--rule",
           "arg": "fixed-array-counter-unchecked",
+          "help": "rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules.",
           "kind": "enum",
           "values": ["fixed-array-counter-unchecked"]
+        }
+      ]
+    },
+    {
+      "verb": "lint",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v240-run-notices",
+      "title": "Run notices stay out of the findings (--notices-file)",
+      "about": "lint / lint-all keep run notices out of the --json and SARIF findings; --notices-file writes them, rules --json flags them with notice true",
+      "wikiPage": "run-notices",
+      "usage": "lint <file> --db <file.sqlite> [--notices-file <path>] [--notices-in-findings]",
+      "summary": "(same notices channel as lint-all)\nsee wiki page: run-notices",
+      "params": [
+        {
+          "name": "",
+          "arg": "<file>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--notices-file",
+          "arg": "<path>",
+          "help": "write the run notices (rule-skipped-budget, lint-edges, stale-index, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only",
+          "kind": "path-file"
+        },
+        {
+          "name": "--notices-in-findings",
+          "help": "the 2.3 shape for one release: the notice rows go back into the --json findings array (removed in 2.5)",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
+      "verb": "lint",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v240-stale-index-reindex",
+      "title": "lint / lint-all refresh a stale project index first (--no-reindex)",
+      "about": "lint / lint-all over a stale project index run an incremental index --project first and print a stale-index notice; --no-reindex opts out",
+      "wikiPage": "stale-index-reindex",
+      "usage": "lint <file> --db <file.sqlite> [--project <.dproj>] [--no-reindex]",
+      "summary": "(a stale writable project index is reindexed incrementally first; stderr 'drag-lint: notice: stale-index -- ...'; --notices-file holds a stale-index notice row, never the --json findings)\nsee wiki page: stale-index-reindex",
+      "params": [
+        {
+          "name": "",
+          "arg": "<file>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>",
+          "help": "the Delphi project (.dproj) whose compile closure and index database the command works on.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--no-reindex",
+          "help": "lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay",
+          "kind": "switch"
         }
       ]
     },
@@ -15573,16 +15649,19 @@
         {
           "name": "--db",
           "arg": "<file.sqlite>",
+          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
           "kind": "db",
           "required": true
         },
         {
           "name": "--notices-file",
           "arg": "<path>",
+          "help": "write the run notices (rule-skipped-budget, lint-edges, stale-index, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only",
           "kind": "path-file"
         },
         {
           "name": "--notices-in-findings",
+          "help": "the 2.3 shape for one release: the notice rows go back into the --json findings array (removed in 2.5)",
           "kind": "switch"
         }
       ]
@@ -15601,16 +15680,19 @@
         {
           "name": "--db",
           "arg": "<file.sqlite>",
+          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
           "kind": "db",
           "required": true
         },
         {
           "name": "--project",
           "arg": "<.dproj>",
+          "help": "the Delphi project (.dproj) whose compile closure and index database the command works on.",
           "kind": "path-file"
         },
         {
           "name": "--no-reindex",
+          "help": "lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay",
           "kind": "switch"
         }
       ]
@@ -16584,6 +16666,7 @@
         {
           "name": "--repo",
           "arg": "<file>",
+          "help": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes.",
           "kind": "path-file",
           "required": true,
           "alternative": true
@@ -16591,6 +16674,7 @@
         {
           "name": "--project",
           "arg": "<project file>",
+          "help": "the Delphi project (.dproj) whose compile closure and index database the command works on.",
           "kind": "path-file",
           "required": true,
           "alternative": true
@@ -16818,6 +16902,25 @@
       "verb": "rules",
       "group": "Linting",
       "groupId": "linting",
+      "entry": "v240-run-notices",
+      "title": "Run notices stay out of the findings (--notices-file)",
+      "about": "lint / lint-all keep run notices out of the --json and SARIF findings; --notices-file writes them, rules --json flags them with notice true",
+      "wikiPage": "run-notices",
+      "usage": "rules --json",
+      "summary": "(each rule row carries notice: true for a run notice id, false for a finding rule)\nsee wiki page: run-notices",
+      "params": [
+        {
+          "name": "--json",
+          "help": "print the result as JSON on stdout instead of the text form, for scripts and agents.",
+          "kind": "switch",
+          "required": true
+        }
+      ]
+    },
+    {
+      "verb": "rules",
+      "group": "Linting",
+      "groupId": "linting",
       "entry": "v240-superseded-rules",
       "title": "Superseded rules report one finding per site",
       "about": "A superseded rule's twin row on a site its superseder also reports is dropped, so one dl:ok reviews it; rules --json names the superseder (superseded_by)",
@@ -16827,6 +16930,7 @@
       "params": [
         {
           "name": "--json",
+          "help": "print the result as JSON on stdout instead of the text form, for scripts and agents.",
           "kind": "switch",
           "required": true
         }
@@ -17155,6 +17259,7 @@
         {
           "name": "--sites",
           "arg": "doubtful|chains|rules|all",
+          "help": "which call sites to examine: doubtful, rules or all.",
           "kind": "enum",
           "values": ["doubtful", "chains", "rules", "all"]
         },

@@ -7,6 +7,12 @@
   "since": "2.4.0",
   "summary": "lint / lint-all keep run notices out of the --json and SARIF findings; --notices-file writes them, rules --json flags them with notice true",
   "intro": "Read this when a --json array or SARIF result list held rows that are not findings, when a script counts findings, or when you need the run's own remarks (skipped rules, call-edge census, stale index) in one file.",
+  "help": {
+    "what": "`lint` and `lint-all` keep the run's own remarks (rules skipped, no platform library, a stale index) out of the findings. The `--json` array and the SARIF results hold findings only, so a script that counts them counts real findings. `--notices-file <path>` writes the remarks to a separate JSON file, each row marked `\"kind\": \"notice\"`, even when there are none.",
+    "when": "Use it when a script or CI job counts findings and must not count notes, or when you want the run's remarks in one file. `drag-lint rules --json` marks each notice rule with `\"notice\": true`. `--notices-in-findings` brings back the old shape, with the notices mixed into the findings, for one release.",
+    "example": "```text\ndrag-lint lint-all --db demo.sqlite --json --notices-file notices.json --quiet\n```\n\nprints the findings as JSON and writes notices.json, a JSON array whose first row here is `{\"rule\": \"library-rules-not-run\", \"severity\": \"info\", ...}` with the full message.",
+    "flags": "`--notices-file <path>` writes the notice rows. --notices-in-findings puts them back into the --json findings (removed in the next release). --json and --format sarif print findings only."
+  },
   "wikiPage": "run-notices",
   "surfaces": [
     {
@@ -52,7 +58,7 @@
   "verified": {
     "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "bb30dab67d6d2eb1144d61e4af7357a02f357fd295dc3344893098b5c97bfce9"
+    "build": "2.4.0",
+    "surfaceHash": "d9392b64b9ec2196c170669318957bd1ea3d7111b5ee4f92fc4b44099fce9441"
   }
 }

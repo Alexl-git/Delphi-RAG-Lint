@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint query --text \"<phrase>\" --near <QName>` keeps only the text hits that sit in routines within 1 to 3 call-graph hops of a seed symbol. A message, caption or constant that matches in many places is cut down to those close to the code you are changing.",
     "when": "Use it when a plain `query --text` returns too many hits across the project and you care only about the ones reachable from, or leading to, one routine.",
-    "example": "```text\ndrag-lint query --text \"No database\" --near DRagLint.CLI.Common.OpenReadOnlyStore --hops 2 --db src\\cli\\_D-RAG\\drag-lint.sqlite\n...\\src\\cli\\DRagLint.CLI.pas:12216:13  [pas/literal]  usages does not read the manifest: without --db it has no database ...  -> DRagLint.CLI.DoUsages  hop=1 place=project\n```\n\nprints only the hits in routines within two hops of the named routine; each hit says the routine it is in and its hop distance.",
+    "example": "```text\ndrag-lint query --text \"No database\" --near DRagLint.CLI.Common.OpenReadOnlyStore --hops 2 --db src\\cli\\_D-RAG\\drag-lint.sqlite\n...\\src\\cli\\DRagLint.CLI.pas, in DoUsages:13  [pas/literal]  usages does not read the manifest: without --db it has no database ...  -> DRagLint.CLI.DoUsages  hop=1 place=project\n```\n\nprints only the hits in routines within two hops of the named routine; each hit says the routine it is in and its hop distance.",
     "flags": "`--near <QName>` the seed; `--hops 1..3` the call-graph distance; `--hops-uses` also follows uses edges; `--near-boost` ranks near hits first instead of dropping the others; `--db`, `--json`."
   },
   "wikiPage": "query-text-near",
@@ -73,9 +73,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "6151eb900620212ad27f1f83f904c91e509087e4a7109ad894a712dad8b8daef"
+    "build": "2.4.0",
+    "surfaceHash": "dc032519723178b2fd5c0b2860e23e5737c5d68fe7d6f80b094a74b8cc4af3e8"
   }
 }

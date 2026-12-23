@@ -7,6 +7,12 @@
   "since": "2.3.0",
   "summary": "Five OFF rules: suspicious regex range, epsilon too small, invalid Format specifier, hard-coded credential compare, busy cursor without finally",
   "intro": "Read this to see what regex-class-suspicious-range, epsilon-too-small, format-specifier-invalid, credential-compared-to-literal and screen-cursor-not-restored report, what keeps each one silent, and why each is still OFF.",
+  "help": {
+    "what": "Five lint rules that are OFF by default: `regex-class-suspicious-range` (a character class range that matches more than it looks like), `epsilon-too-small` (a float comparison tolerance below what the type can resolve), `format-specifier-invalid` (a Format string with a specifier Format rejects at run time), `credential-compared-to-literal` (a password or key compared with a string literal) and `screen-cursor-not-restored` (a busy cursor set with no try..finally to put it back). Name one with `--rule` to run it.",
+    "when": "Use it when you want to check a unit for one of these defects, or to see what each rule reports before you decide to turn it on. `drag-lint rules --json` lists them with their default state.",
+    "example": "```text\ndrag-lint lint Demo.pas --db demo.sqlite --rule format-specifier-invalid,screen-cursor-not-restored\nDemo.pas 29:20  [error] format-specifier-invalid: Format string has an invalid specifier \"%q\" -- Format raises EConvertError at run time.\nDemo.pas 27:3  [warning] screen-cursor-not-restored: Screen.Cursor := crHourGlass turns the busy cursor on and no try..finally restores it ...\n```\n\nprints one row per finding: file, line and column, severity, rule id and the reason.",
+    "flags": "`--rule <id>[,<id>...]` runs the named rules even though they are OFF by default. --db names the index. --json prints the findings as JSON. `drag-lint rules --json` lists every rule and whether it is on."
+  },
   "wikiPage": "lint-rules-230",
   "surfaces": [
     {
@@ -32,9 +38,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+    "build": "2.4.0",
+    "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
   }
 }
