@@ -1393,6 +1393,7 @@ begin
     the TFrame/TCustomForm Create path would call InitInheritedComponent and
     raise EResNotFound. Mirrors TDragLintStructureForm (the working dock tab). }
   inherited CreateNew(AOwner);
+  ParentFont  := True; { IDETHEME25: embedded in dl-console it takes the host's font; in the IDE ThemeForm sets the IDE UI font }
   FCatalogJSON:= '';
   FRun        := TCliRunSlot.Create;
   FHasData    := False;

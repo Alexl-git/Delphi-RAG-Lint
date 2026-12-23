@@ -321,6 +321,7 @@ begin
   Hooks.Status:= ThemedStatusColor;
   Hooks.UiFont:= IdeUiFont;
   Hooks.CodeFont:= IdeCodeFont;
+  Hooks.Dark:= IsDarkTheme;
   SetThemeHooks(Hooks);
 end;
 

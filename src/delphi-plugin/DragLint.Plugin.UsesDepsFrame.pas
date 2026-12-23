@@ -1664,6 +1664,7 @@ begin
     the TCustomForm Create path calls InitInheritedComponent and raises
     EResNotFound. Same as TLintOptionsFrame and TDragLintStructureForm. }
   inherited CreateNew(AOwner);
+  ParentFont:= True; { IDETHEME25: embedded in a host it takes the host's font; in the IDE ThemeForm sets the IDE UI font }
   BuildControls;
   ThemeForm(Self, TUsesDepsFrame);
 end;

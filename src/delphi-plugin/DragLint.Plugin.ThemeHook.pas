@@ -30,6 +30,8 @@ type
   TColorThemer = function(ASystemColor: TColor): TColor;
   /// <summary>Answers a font of the IDE: name and size in points.</summary>
   TFontQuery = function(out AName: string; out ASize: Integer): Boolean;
+  /// <summary>Answers whether the IDE runs a dark theme.</summary>
+  TDarkQuery = function: Boolean;
 
   /// <summary>The ToolsAPI side of theming, installed by DragLint.Plugin.Theme.</summary>
   TThemeHooks = record
@@ -43,6 +45,8 @@ type
     UiFont: TFontQuery;
     /// <summary>The code editor font (Tools > Options > Editor).</summary>
     CodeFont: TFontQuery;
+    /// <summary>True when the IDE theme is dark (DragLint.Plugin.Theme.IsDarkTheme).</summary>
+    Dark: TDarkQuery;
   end;
 
 /// <summary>Installs the themers every call in this unit forwards to.</summary>
@@ -125,11 +129,11 @@ function IdeInputBox(const pCaption, pPrompt, pDefault: string): string;
 function IdeChoiceDlg(const pCaption, pTitle, pText: string; const pChoices, pHints: array of string): Integer;
 
 /// <summary>The command-line switches that hand the IDE theme, UI font and editor font to a GUI exe the plugin starts.</summary>
-/// <returns>Text to append to the command line (starts with a space), or '' while the exes take no such switches.</returns>
-/// <remarks>HOOK for INT25 (IDETHEME25 / EXETHEME25): EXETHEME25 adds --theme / --ui-font / --code-font to
-/// drag-lint-view.exe, dl-console.exe, dl-field-repo.exe and ConvRulesEditor.exe and writes the exact names to the
-/// ledger as "EXETHEME25 SWITCHES". Until that lands this returns '', so no exe is handed a switch it would refuse.
-/// Every launch site already appends it.</remarks>
+/// <returns>' --theme light|dark --ui-font "NAME,SIZE" --code-font "NAME,SIZE"' (each part only when known), or ''
+/// outside the IDE (no hooks installed).</returns>
+/// <remarks>The switches of lane EXETHEME25 (src\common\DRagLint.UI.Theme.pas), understood by drag-lint-view.exe,
+/// dl-console.exe, drag-lint-config.exe, ConvRulesEditor.exe, dl-field-repo.exe and dl-project-setup.exe. Sizes are
+/// points. A double quote in a font name is dropped so the argument stays one argument.</remarks>
 function ThemeLaunchArgs: string;
 
 implementation
@@ -374,9 +378,21 @@ begin
   end;
 end;
 
+function FontArg(const pSwitch: string; pQuery: TFontQuery): string;
+var
+  Name: string;
+  Size: Integer;
+begin
+  Result:= '';
+  if Assigned(pQuery) and pQuery(Name, Size) then
+    Result:= Format(' %s "%s,%d"', [pSwitch, Name.Replace('"', ''), Size]);
+end;
+
 function ThemeLaunchArgs: string;
 begin
-  Result:= ''; { INT25: build ' --theme <light|dark> --ui-font "<name>,<size>" --code-font "<name>,<size>"' from GHooks once EXETHEME25 SWITCHES is in the ledger }
+  Result:= '';
+  if Assigned(GHooks.Dark) then Result:= ' --theme ' + (if GHooks.Dark() then 'dark' else 'light');
+  Result:= Result + FontArg('--ui-font', GHooks.UiFont) + FontArg('--code-font', GHooks.CodeFont);
 end;
 
 function IdeInputBox(const pCaption, pPrompt, pDefault: string): string;
