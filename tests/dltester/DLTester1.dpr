@@ -1044,7 +1044,8 @@ uses
   DLT.V260known26.ParseErrors in 'areas\v260known26\DLT.V260known26.ParseErrors.pas',
   DLT.V260known26.PasswordScope in 'areas\v260known26\DLT.V260known26.PasswordScope.pas',
   DLT.V260known26.SaveFlag in 'areas\v260known26\DLT.V260known26.SaveFlag.pas',
-  DLT.V260known26.SharedDbProject in 'areas\v260known26\DLT.V260known26.SharedDbProject.pas';
+  DLT.V260known26.SharedDbProject in 'areas\v260known26\DLT.V260known26.SharedDbProject.pas',
+  DLT.V260known26.SolverRef in 'areas\v260known26\DLT.V260known26.SolverRef.pas';
 
 const
   EXIT_FAILED = 1;

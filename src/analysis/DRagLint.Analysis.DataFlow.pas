@@ -492,7 +492,11 @@ var
   T0, TX, LocalVisits, LocalJoins, LocalReenq, LocalTransferTicks: Int64;
   LocalTransfers, LocalEquals: Int64;
   LatticeName: string;
+  Keep: IDataFlowAnalysis<TValue>;
 begin
+  { 2.6 KNOWN26: a const interface parameter takes no reference, so an analysis created in the argument list
+    (Solve(Cfg, TLiveness.Create(..), ..)) was never freed: one lattice leaked per solved routine. }
+  Keep := AAnalysis;
   AIn := nil;
   AOut := nil;
   if ACfg.Skipped then Exit(False);
@@ -506,7 +510,7 @@ begin
   { Interface-to-object cast: the lattices are all TInterfacedObject descendants,
     and this is the only way to tell them apart without threading a tag through
     every call site. Once per solve, never per visit. }
-  LatticeName := (AAnalysis as TObject).ClassName;
+  LatticeName := (Keep as TObject).ClassName;
   N := ACfg.BlockCount;
   SetLength(AIn, N);
   SetLength(AOut, N);
