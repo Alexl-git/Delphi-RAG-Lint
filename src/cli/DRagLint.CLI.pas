@@ -386,7 +386,7 @@ const
   /// DLT.T1682.EnvHelpTableRunner (tests\dltester\areas\t1682): every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..127] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..128] of TEnvVarHelp = (
     (Name: 'DRAGLINT_AI_DESCRIBE';                    Purpose: 'organisation kill switch of the AI chart description layer: 0 disables it whatever the settings say'),
     (Name: 'DRAGLINT_AI_KEY';                         Purpose: 'API key the AI chart description layer falls back on when the credential store has none (CI, headless)'),
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
@@ -481,6 +481,7 @@ const
     (Name: 'DRAGLINT_TEST_DUMP_PLAN';                 Purpose: 'test hook: dumps the plan'),
     (Name: 'DRAGLINT_TEST_FAIL_ROLLBACK';             Purpose: 'test hook: fails the rollback'),
     (Name: 'DRAGLINT_TEST_FAIL_WRITE_AT';             Purpose: 'test hook: fails a write at the named step'),
+    (Name: 'DRAGLINT_TEST_FAULT';                     Purpose: 'test hook: turns on the internal rule that faults, to prove that one failing rule is skipped and named'),
     (Name: 'DRAGLINT_TEST_GATE_';                     Purpose: 'test hook: DRAGLINT_TEST_GATE_<name> = a folder; TestGate writes <name>.reached there and waits (20 ms polls, 60 s cap) for <name>.go'),
     (Name: 'DRAGLINT_TEST_HANG_STORE_CLOSE_MS';       Purpose: 'test hook: hangs the store close'),
     (Name: 'DRAGLINT_TEST_HOVER_SLOW_MS';              Purpose: 'test hook: ms of cancellable artificial work in the slow section of a full LSP hover'),
@@ -25479,7 +25480,6 @@ begin
     for var PLine: string in TV151Dispatch.ProfileLines({AProject=}False, V151_PROFILE_TOP) do  { 1.68 LINTPERF3: the V151Dispatch.CheckFile row by lane }
       Writeln(ErrOutput, '      v151 lane ' + PLine);
     Writeln(ErrOutput, Format('    v151 keep-filter: %d rule request(s) skipped', [V151KeepDropped])); { 2.4 PROFILECERT24 }
-    Writeln(ErrOutput, Format('    project-rule keep-filter: %d id(s) not run', [GProjectRulesSkipped])); { 2.5 PROFILECERT25 }
     { 2.5 PROFILECERT26: the dead-code and type-aware ids whose work ran, with the files it ran on }
     for var CkId: string in LINT_GATE_DEAD_CODE do
       if DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.RuleEnteredFiles(CkId) > 0 then
@@ -25725,8 +25725,11 @@ begin
       rule so it narrows inside -- the same two halves `lint` uses. }
     var ProjRules: string:= LintListedRules(Nr, LINT_GATE_PROJECT_RULES);
     var ProjWanted: Boolean:= LintRuleWants(Nr, LINT_GATE_PROJECT_RULES);
+    GProjectRulesSkipped:= 0;
     if ProjWanted and (Nr = '') then { 2.5 PROFILECERT25: hand Run the project ids this run keeps -- a rule block the filter would empty is not entered }
       ProjWanted:= ProjectRulesKept(FlowKeep, OptIn, ProjRules);
+    if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then { after the count is known: the scan table above is printed before it }
+      Writeln(ErrOutput, Format('    project-rule keep-filter: %d id(s) not run', [GProjectRulesSkipped])); { 2.5 PROFILECERT25 }
     if ProjWanted then
       Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
         Store, ProjRules, MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,

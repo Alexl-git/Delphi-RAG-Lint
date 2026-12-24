@@ -526,6 +526,7 @@ begin
   FHandle:= CreateDesktop(PChar(FName), nil, nil, 0, GENERIC_ALL, nil);
   if FHandle = 0 then
     RaiseLastOSError;
+  FName:= TDLGuiStop.ThreadDesktop.Split(['\'])[0] + '\' + FName; // a bare name would mean WinSta0
 end;
 
 destructor TT4e10Desktop.Destroy;

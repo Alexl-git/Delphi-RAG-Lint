@@ -121,7 +121,7 @@ type
     /// without it the P4 evidence says the test ran no engine.</summary>
     class procedure NoteSpawn;
     /// <summary>The desktop a child must start on, for STARTUPINFO.lpDesktop.</summary>
-    /// <returns>The name of the desktop this thread works on when it is not Default (a body inside TDLGuiApp.OnPrivateDesktop); else an empty string, and the child inherits as before.</returns>
+    /// <returns>Window station and desktop this thread works on when it is not Default (a body inside TDLGuiApp.OnPrivateDesktop); else an empty string, and the child inherits as before.</returns>
     /// <remarks>A new process does not follow the thread desktop on its own. Run and TDLAsyncProcess set it; a test that calls CreateProcess for a window sets it too.</remarks>
     class function ChildDesktop: string; static;
   end;
@@ -223,6 +223,8 @@ var
 
 const
   JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG = $00002000;
+  { Only a child that asks for it leaves the job: the exit cleaner of a nested tester (DLT.Temp), which must outlive that tester. }
+  JOB_OBJECT_LIMIT_BREAKAWAY_OK_FLAG      = $00000800;
   JOB_OBJECT_EXTENDED_LIMIT_INFO_CLASS = 9;
   STATUS_INVALID_IMAGE = Cardinal($C000007B);  // the loader refused the exe: a companion DLL is missing or has the wrong bitness
   STATUS_DLL_MISSING = Cardinal($C0000135);
@@ -352,7 +354,7 @@ begin
   if Job = 0 then RaiseLastOSError;
   try
     Limit:= Default(TJobExtendedLimit);
-    Limit.BasicLimitInformation.LimitFlags:= JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG;
+    Limit.BasicLimitInformation.LimitFlags:= JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG or JOB_OBJECT_LIMIT_BREAKAWAY_OK_FLAG;
     if not SetInformationJobObject(Job, JOB_OBJECT_EXTENDED_LIMIT_INFO_CLASS, @Limit, SizeOf(Limit)) then RaiseLastOSError;
     HOut:= OpenInheritable(OutPath, GENERIC_WRITE, CREATE_ALWAYS);
     HErr:= INVALID_HANDLE_VALUE;
@@ -470,7 +472,7 @@ begin
   FJob:= CreateJobObjectW(nil, nil);
   if FJob = 0 then RaiseLastOSError;
   Limit:= Default(TJobExtendedLimit);
-  Limit.BasicLimitInformation.LimitFlags:= JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG;
+  Limit.BasicLimitInformation.LimitFlags:= JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG or JOB_OBJECT_LIMIT_BREAKAWAY_OK_FLAG;
   if not SetInformationJobObject(FJob, JOB_OBJECT_EXTENDED_LIMIT_INFO_CLASS, @Limit, SizeOf(Limit)) then RaiseLastOSError;
   HOut:= OpenInheritable(FOutPath, GENERIC_WRITE, CREATE_ALWAYS);
   HErr:= INVALID_HANDLE_VALUE;
@@ -670,14 +672,10 @@ begin
 end;
 
 class function TDLProcess.ChildDesktop: string;
-var
-  Buffer: array[0..255] of Char;
-  Needed: DWORD;
 begin
-  Result:= '';
-  if GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId), UOI_NAME, @Buffer, SizeOf(Buffer), Needed) and
-    not SameText(PChar(@Buffer), 'Default') then
-    Result:= PChar(@Buffer);
+  Result:= TDLGuiStop.ThreadDesktop;
+  if Result.EndsWith('\Default', True) then
+    Result:= '';
 end;
 
 class procedure TDLProcess.NoteSpawn;

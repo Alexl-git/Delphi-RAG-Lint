@@ -54,6 +54,7 @@ const
   FIXTURES: array[0..4] of string = ('AllocSize.pas', 'OpenObjects.pas', 'Handlers.pas', 'HandlerForm.pas', 'HandlerForm.dfm');
   ALL_ON = '"enabled": ["alloc-size-from-data", "decompress-without-limit", "world-access-dacl", "named-pipe-default-security", ' +
     '"privileged-action-without-check"]';
+  REFUSAL_MS = 180000; { time limit of a run whose configuration is refused }
   CHECKS = '"checks": ["RequireAdmin", "FIsAdmin", "RequiresRole", "CheckRole"]';
   ACTIONS = '"actions": ["TStore.DeleteAll", "Purge*"]';
   INBOUND = 'PIPE_ACCESS_INBOUND';
@@ -149,7 +150,7 @@ begin
       Length(LinesOfRule(TT3.Finds(Fx, ['lint-all', '--db', Db, '--config', NoChecks]), FIXTURES[2], RULE_AUTH)) = 0);
     var Outer: TArray<Integer> := LinesOfRule(TT3.Finds(Fx, ['lint-all', '--db', Db, '--config', Handlers]), FIXTURES[2], RULE_AUTH);
     FRec.Add('handlers: only the path from a listed entry routine reports', Length(Outer) = 1, TT6Rcg.Show(Outer));
-    var BadRun: TDLProcResult := TT3.Go(Fx, ['lint-all', '--db', Db, '--config', Bad]);
+    var BadRun: TDLProcResult := TDLProcess.Run(TT3.Exe, ['lint-all', '--db', Db, '--config', Bad], Fx.Work, REFUSAL_MS, True); { refused on purpose }
     FRec.Add('a checks value that is no list is refused', (BadRun.ExitCode <> 0) and
       (BadRun.StdOut + BadRun.StdErr).Contains('authorization.checks'), 'exit=' + IntToStr(BadRun.ExitCode));
 

@@ -55,6 +55,8 @@ const
   CIdOverride = 'config desktop + --taint-profile strict: every LOCAL line fires again (the flag wins)';
   CIdBogus = '--taint-profile bogus: exit <> 0 and the error names the profile';
   CIdBoth = 'config source row local + remote: exit <> 0 and the error names the row';
+  /// <summary>Time limit of a run whose configuration is refused.</summary>
+  CRefusalMs = 180000;
   /// <summary>Characters of stderr a failed check quotes.</summary>
   CErrHead = 300;
 
@@ -169,10 +171,10 @@ begin
       end;
     end;
     FRec.Add(CIdOverride, Fired = CLocalCount, Format('local lines firing=%d', [Fired]));
-    var Bad: TDLProcResult:= TT3.Go(Fx, Base + [Fx.P('empty.json'), '--taint-profile', 'bogus']);
+    var Bad: TDLProcResult:= TDLProcess.Run(TT3.Exe, Base + [Fx.P('empty.json'), '--taint-profile', 'bogus'], Fx.Work, CRefusalMs, True); { refused on purpose }
     FRec.Add(CIdBogus, (Bad.ExitCode <> 0) and (Bad.StdOut + Bad.StdErr).Contains('profile "bogus"'),
       Format('exit=%d err=%s', [Bad.ExitCode, Copy(Bad.StdErr, 1, CErrHead)]));
-    var Both: TDLProcResult:= TT3.Go(Fx, Base + [Fx.P('both.json')]);
+    var Both: TDLProcResult:= TDLProcess.Run(TT3.Exe, Base + [Fx.P('both.json')], Fx.Work, CRefusalMs, True); { refused on purpose }
     FRec.Add(CIdBoth, (Both.ExitCode <> 0) and (Both.StdOut + Both.StdErr).Contains('"x-both"'),
       Format('exit=%d err=%s', [Both.ExitCode, Copy(Both.StdErr, 1, CErrHead)]));
   finally

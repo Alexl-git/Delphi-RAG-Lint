@@ -31,7 +31,7 @@ type
     /// <summary>Closes the visible windows of a process (WM_CLOSE, repeated: a dialog first, then the main window) and waits for its end.</summary>
     /// <param name="pProcess">Handle with SYNCHRONIZE access.</param>
     /// <param name="pPid">Its process id.</param>
-    /// <param name="pDesktop">Desktop its windows are on; '' = the desktop of the calling thread.</param>
+    /// <param name="pDesktop">Desktop its windows are on, with or without its window station; '' = the desktop of the calling thread.</param>
     /// <param name="pWaitMs">How long to wait.</param>
     /// <returns>True when the process has ended. False = the caller must kill it; when it had a window, that kill is counted and named on stderr.</returns>
     /// <remarks>A program without a visible window (every console child) returns False at once: nothing is lost for it.</remarks>
@@ -59,8 +59,8 @@ type
     /// <param name="pWhy">Receives the skip text with the remedy, '' when there is room.</param>
     /// <returns>True when fewer than MinFreeAtoms are free.</returns>
     class function ShortOfAtoms(out pWhy: string): Boolean; static;
-    /// <summary>Name of the desktop the calling thread works on.</summary>
-    /// <returns>The name, e.g. Default.</returns>
+    /// <summary>Window station and desktop the calling thread works on, as STARTUPINFO.lpDesktop wants them.</summary>
+    /// <returns>E.g. WinSta0\Default. A bare desktop name would start a program on WinSta0, also from a tester in a station of its own.</returns>
     /// <exception cref="EOSError">The name could not be read.</exception>
     class function ThreadDesktop: string; static;
   end;
@@ -89,13 +89,19 @@ type
   end;
   PCloseSearch = ^TCloseSearch;
 
+{ The style bit, not IsWindowVisible: that one is False for every window in a window station that is not the interactive one. }
+function IsShown(pWnd: HWND): Boolean;
+begin
+  Result := (GetWindowLong(pWnd, GWL_STYLE) and WS_VISIBLE) <> 0;
+end;
+
 function CloseOne(pWnd: HWND; pSearch: LPARAM): BOOL; stdcall;
 var
   Pid: DWORD;
 begin
   Result := True;
   GetWindowThreadProcessId(pWnd, Pid);
-  if (Pid <> PCloseSearch(pSearch).Pid) or not IsWindowVisible(pWnd) then
+  if (Pid <> PCloseSearch(pSearch).Pid) or not IsShown(pWnd) then
     Exit;
   Inc(PCloseSearch(pSearch).Posted);
   { a disabled window waits for a dialog of its program: the dialog is closed first, this one in a later round }
@@ -149,7 +155,7 @@ begin
   else
   begin
     { windows can be listed and closed only from a thread on their desktop: a watchdog or a tear-down runs on another one }
-    Desk := OpenDesktop(PChar(pDesktop), 0, False, DESKTOP_RIGHTS);
+    Desk := OpenDesktop(PChar(pDesktop.Substring(pDesktop.IndexOf('\') + 1)), 0, False, DESKTOP_RIGHTS); // in the station of this process
     if Desk <> 0 then
     try
       var Worker: TThread := TThread.CreateAnonymousThread(
@@ -185,7 +191,7 @@ begin
   while Wnd <> 0 do
   begin
     GetWindowThreadProcessId(Wnd, Pid);
-    if (Pid = pPid) and IsWindowVisible(Wnd) then
+    if (Pid = pPid) and IsShown(Wnd) then
     begin
       SetString(Result, Buffer, GetClassName(Wnd, Buffer, NAME_CHARS));
       var Caption: string;
@@ -239,15 +245,20 @@ begin
 end;
 
 class function TDLGuiStop.ThreadDesktop: string;
-var
-  Buffer: array[0..NAME_CHARS - 1] of Char;
-  Needed: DWORD;
-begin
-  if not GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId), UOI_NAME, @Buffer, SizeOf(Buffer), Needed) then
-    RaiseLastOSError;
-  Result := PChar(@Buffer);
-end;
 
+  function NameOf(pObject: THandle): string;
+  var
+    Buffer: array[0..NAME_CHARS - 1] of Char;
+    Needed: DWORD;
+  begin
+    if not GetUserObjectInformation(pObject, UOI_NAME, @Buffer, SizeOf(Buffer), Needed) then
+      RaiseLastOSError;
+    Result := PChar(@Buffer);
+  end;
+
+begin
+  Result := NameOf(GetProcessWindowStation) + '\' + NameOf(GetThreadDesktop(GetCurrentThreadId));
+end;
 initialization
   TDLGuiStop.MinFreeAtoms := GUI_MIN_FREE_ATOMS;
 
