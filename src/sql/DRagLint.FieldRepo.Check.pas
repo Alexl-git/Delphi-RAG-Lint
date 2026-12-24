@@ -225,7 +225,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pConn;
-    VQuery.Open('SELECT "TABLE_NAME", "FIELD_NAME", "FIELD_KIND", "ISCALCULATED", "ISLOOKUP", "PRIMARY_KEY", ' +  // dl:ok path-traversal@5054 -- REVIEWED 2026-11-23: SQL text, not a path -- TFDQuery.Open of a constant SELECT; the only variable part is a fixed NULL / column-name literal chosen by a Boolean
+    VQuery.Open('SELECT "TABLE_NAME", "FIELD_NAME", "FIELD_KIND", "ISCALCULATED", "ISLOOKUP", "PRIMARY_KEY", ' +
       '"DESTTABLE", "DESTKEY", "DESTVALUE", ' + VBodyCol + ' FROM "DL_FIELDS_INFO" ORDER BY "TABLE_NAME", "FIELD_NAME"');
     while not VQuery.Eof do
     begin

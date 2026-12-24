@@ -4612,7 +4612,7 @@ var
   end;
 
   { conjunct 3 climb: True when ANode is an entry of a statement list (`statements`, or a begin..end `block`) }
-  function IsListEntry(const ANode: TTSNode): Boolean;  // dl:ok query-name-with-effect@c05b -- REVIEWED 2026-12-23 FPFIX25-3: TTSNode.Parent is a pure tree read (ts_node_parent); the effect summary is a FP of the effect analysis (FP-CANDIDATES)
+  function IsListEntry(const ANode: TTSNode): Boolean;
   var
     P: TTSNode;
   begin
@@ -4709,7 +4709,7 @@ begin
     end;
     { climb to the nearest ancestor statement that is itself an entry of a statement list }
     Anc := Anc.Parent;
-    while (not IsRoutineEdge(Anc)) and (not IsListEntry(Anc)) do  // dl:ok side-effect-in-short-circuit@dc90 -- REVIEWED 2026-12-23 FPFIX25-3: IsListEntry only reads the tree (TTSNode.Parent is pure); FP of the effect analysis (FP-CANDIDATES)
+    while (not IsRoutineEdge(Anc)) and (not IsListEntry(Anc)) do
       Anc := Anc.Parent;
     if IsRoutineEdge(Anc) then Exit;
     Inc(Level);
@@ -5366,14 +5366,14 @@ begin
           PTRS: array[0..12] of string = (
             'pointer', 'pchar', 'pansichar', 'pwidechar', 'pbyte', 'pword',
             'lpstr', 'lpcstr', 'lpwstr', 'lpcwstr', 'lptstr', 'lpctstr', 'lpvoid');
-        var T: string; I: Integer;
+        var T: string;
         begin
           Result := False;
           T := LowerCase(Trim(AType));
           if T = '' then Exit;
           if T[1] = '^' then Exit(True);   { ^T -- an explicit pointer type }
-          for I := 0 to High(PTRS) do
-            if T = PTRS[I] then Exit(True);
+          for var P: string in PTRS do
+            if T = P then Exit(True);
         end;
 
         function ModeOf(const ASig: string; out AMode: TParamMode): Boolean;
@@ -5486,7 +5486,7 @@ begin
           Seen := pmUnknown;
           MethodAny := False;
           MethodSeen := pmUnknown;
-          for I := 0 to High(Syms) do
+          for I := 0 to High(Syms) do  // dl:ok index-loop-to-for-in@4bc8 -- REVIEWED 2026-12-23 SELFLZ25: TSymbol is a large record of strings; for-in would copy one per overload, the subscript does not
           begin
             { ONLY A FREE ROUTINE MAY ANSWER A BARE-NAME CALL. A bare `Foo(...)`
               resolves to a free routine or to a method of the ENCLOSING class;
@@ -5614,7 +5614,7 @@ begin
     end;
 end;
 
-class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@daf9, cyclomatic-complexity@2019, routine-nesting-depth@efa5, cognitive-complexity@7750 -- REVIEWED 2026-11-21 SLZ-S04: measured 122 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-23 USEAFTERFREE25: the callee-mode lookup moved out to MakeParamModeLookup (method-too-long no longer fires; exits and complexity re-measured, hashes re-stamped); deferral stands; REVIEWED 2026-12-23 INT25-B: sum of two merged 2.5 lanes
+class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@daf9, cyclomatic-complexity@47b9, routine-nesting-depth@efa5, cognitive-complexity@0aa9, method-too-long@0dae, deep-nesting@a3f9 -- REVIEWED 2026-12-23 SELFLZ25: the per-file entry of the flow rules: its nested routines share the parsed file, the findings list and the per-file memos by closure; splitting it means passing that state around, a separate design step
   AFileId: Int64; const ALibStore: ISymbolStore;
   const AKeep: TFunc<string, Boolean>; ACaseElseExhaustive: Boolean): TArray<TLintFinding>;
 var
@@ -6709,7 +6709,7 @@ var
                     N := i` (AttrInsp, VARINSP) re-binds the counter. }
                   if It.Opaque then
                   begin
-                    if (It.Node.NodeType = 'assignment') and (AssignmentTargetIndex(It.Node, PF.Src, Vars) = Idx) then  // dl:ok side-effect-in-short-circuit@3a65 -- REVIEWED 2026-12-23 FPFIX26-A: AssignmentTargetIndex only reads the node and the var table; effect-analysis FP (FP-CANDIDATES.md); the nested-if form trips collapsible-if
+                    if (It.Node.NodeType = 'assignment') and (AssignmentTargetIndex(It.Node, PF.Src, Vars) = Idx) then
                       begin
                         StopPath := True;
                         Break;

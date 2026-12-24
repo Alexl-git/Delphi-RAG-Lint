@@ -690,7 +690,7 @@ begin
     begin
       var MMsg: string:= ADiags[MDI].Message;
       if ADiags[MDI].Code <> '' then MMsg:= '[' + ADiags[MDI].Code + '] ' + MMsg;
-      if System.Pos('add unit ', LowerCase(ADiags[MDI].Message)) > 0 then MMsg:= MMsg + '   <-- click to add'; // dl:ok concat-in-loop@154f -- one suffix per finding on ONE line (a handful), not an accumulation
+      if System.Pos('add unit ', LowerCase(ADiags[MDI].Message)) > 0 then MMsg:= MMsg + '   <-- click to add';
       SetLength(Model.Diagnostics, Length(Model.Diagnostics) + 1);
       Model.Diagnostics[High(Model.Diagnostics)]:= MMsg;
     end;
@@ -807,7 +807,7 @@ begin
       It is a different feature on the same tick and must not inherit the
       tooltip's on/off switch or its mouse-over-the-editor requirement. See
       DriveCaretPanelSelection's header. }
-    try DriveCaretPanelSelection; except // dl:ok try-except-swallowed@4839 -- REVIEWED 2026-12-15 a timer tick must not raise into the IDE message loop
+    try DriveCaretPanelSelection; except
       on E: Exception do
         { Isolated from the tooltip path deliberately: a fault in the panel
           link must not take the tooltip down with it, and vice versa. }

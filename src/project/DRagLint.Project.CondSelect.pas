@@ -987,11 +987,11 @@ function ProjectNamesClear(const AStore: ISymbolStore; ALibs: TObjectList<TLibDb
 const
   TYPE_NAME_KINDS: TSymbolKindFilter = [skClass, skInterface, skRecord, skEnum, skTypeAlias, skForm, skClassRef];
   IN_COPIES = '(SELECT file_id FROM temp.dl_seed_copies)';
-  OWN_TYPES = 'SELECT DISTINCT lower(t.name) FROM symbols t WHERE t.file_id NOT IN ' + IN_COPIES +  // dl:ok sql-injection-concat@affa -- REVIEWED 2026-12-16 LIBSPEED: a constant made of constants
+  OWN_TYPES = 'SELECT DISTINCT lower(t.name) FROM symbols t WHERE t.file_id NOT IN ' + IN_COPIES +
               ' AND t.kind IN (''class'', ''interface'', ''record'', ''enum'', ''type'', ''form'', ''classref'')';
-  NAMED_IN_COPIES = 'SELECT 1 FROM refs WHERE name_text = :n COLLATE NOCASE AND file_id IN ' + IN_COPIES +  // dl:ok sql-injection-concat@72cd -- REVIEWED 2026-12-16 LIBSPEED: a constant made of constants
+  NAMED_IN_COPIES = 'SELECT 1 FROM refs WHERE name_text = :n COLLATE NOCASE AND file_id IN ' + IN_COPIES +
                     ' UNION ALL SELECT 1 FROM symbols WHERE name = :n COLLATE NOCASE AND file_id IN ' + IN_COPIES + ' LIMIT 1';
-  OWN_UNITS = 'SELECT path FROM files WHERE id NOT IN ' + IN_COPIES + ' AND lower(path) LIKE ''%.pas''';  // dl:ok sql-injection-concat@a73b -- REVIEWED 2026-12-16 LIBSPEED: a constant made of constants
+  OWN_UNITS = 'SELECT path FROM files WHERE id NOT IN ' + IN_COPIES + ' AND lower(path) LIKE ''%.pas''';
 var
   Q       : TFDQuery;
   Types   : TList<string>;

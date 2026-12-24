@@ -40,6 +40,8 @@
   -Exe       : the black-box engine for process-route tests (sets DLTESTER_ENGINE_EXE).
   -ShardJobs : sharded mode only: shard processes in flight at once (default 4).
   -Categories: sharded mode only: comma list; shard just these categories, no catch-all.
+  -ExcludeCategories: sharded mode only: comma list; these categories are NOT run and each is named "NOT RUN" (a test that must not
+               start now, e.g. one that loads the BDE while another program uses it). The run stays the full run; P4 then reports their rows.
   -PlanOnly  : print the shard plan (`PLAN shard=<name> argv=<DUnitX filter>`) and exit 0; does not build or run.
   -EngineMode: exe = every TDLEngine.Run spawns the engine (DLTESTER_ENGINE_MODE=exe), inproc = in-process. Default:
                DLTESTER_ENGINE_MODE when set; else exe for the FULL sharded run (no -Include / -Run / -Categories: what the
@@ -58,6 +60,7 @@ param(
   [int]    $TimeoutMin = 60,
   [int]    $ShardJobs  = 4,
   [string] $Categories = '',
+  [string] $ExcludeCategories = '',
   [ValidateSet('', 'exe', 'inproc')]
   [string] $EngineMode = '',
   [switch] $PlanOnly
@@ -189,6 +192,9 @@ if ($sharded) {
   if ($counts.Count -eq 0) { Write-Host "FATAL: no [Category('x')] attribute found under $PSScriptRoot\areas" -ForegroundColor Red; exit 2 }
   $all = @($counts.Keys | Sort-Object @{ Expression = { -$counts[$_] } }, @{ Expression = { $_ } })
   $want = @($Categories -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
+  $leaveOut = @($ExcludeCategories -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
+  $noSuch = @($leaveOut | Where-Object { $all -notcontains $_ })
+  if ($noSuch.Count -gt 0) { Write-Host "FATAL: unknown category in -ExcludeCategories: $($noSuch -join ', ')" -ForegroundColor Red; exit 2 }
   if ($want.Count -gt 0) {
     $unknown = @($want | Where-Object { $all -notcontains $_ })
     if ($unknown.Count -gt 0) { Write-Host "FATAL: unknown category: $($unknown -join ', ') (known: $($all -join ', '))" -ForegroundColor Red; exit 2 }
@@ -198,6 +204,8 @@ if ($sharded) {
     $plan += New-Shard 'uncategorised' @("--exclude:$($all -join ',')")
     if ($p4Run) { $plan = @($plan | Where-Object { $_.Name -ne $parityShard }) + @($plan | Where-Object { $_.Name -eq $parityShard }) }
   }
+  $plan = @($plan | Where-Object { $leaveOut -notcontains $_.Name })
+  foreach ($c in $leaveOut) { Write-Host "NOT RUN category=$c (-ExcludeCategories)" -ForegroundColor Yellow }
 } else {
   $argv1 = @()
   if ($Include) {

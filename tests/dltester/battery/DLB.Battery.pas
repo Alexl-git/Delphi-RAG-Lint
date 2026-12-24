@@ -631,7 +631,7 @@ begin
   if Dark > 0 then Say('      see docs\INBOX-68-bat-tests-are-invisible-to-the-battery.md');
   Say(Format('  excluded by policy                               : %d', [FExcluded]));
   Say('      tests/run_battery.ps1  -- this driver itself -- it is named run_*.ps1 and would recurse into itself forever');
-  Say('  for var K: string in FOpt.Exclude do Say(Format('      %s  -- (caller-supplied -Exclude)', [K]));
+  for var K: string in FOpt.Exclude do Say(Format('      %s  -- (caller-supplied -Exclude)', [K]));
   if Length(FOpt.Exclude) > 0 then
   begin
     Say('  -Exclude filter                                  : ' + string.Join(', ', FOpt.Exclude));

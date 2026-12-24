@@ -386,14 +386,17 @@ begin
     if L.TrimLeft.StartsWith('FATAL:') and not TRegEx.IsMatch(L, USAGE_ERROR) then
       Exit('engine printed ' + Copy(L.Trim, 1, 160) + ' (exit ' + IntToStr(pExitCode) + ')');
   var Json: Boolean:= False;
+  var Fix: Boolean:= False; { a --fix run prints its JSON to stdout, --output names no JSON file there }
   var OutFile: string:= '';
   for var I: Integer:= 0 to High(pArgs) do
   begin
     if pArgs[I] = '--json' then Json:= True;
+    if pArgs[I] = '--fix' then Fix:= True;
+    if pArgs[I] = '--help' then Exit; { help wins over --json: its text is the right answer. A FATAL was already judged above }
     if (I < High(pArgs)) and MatchStr(pArgs[I], ['--output', '--out', '--report']) then OutFile:= pArgs[I + 1];
   end;
   var Out: string:= pStdOut.Trim;
-  if Json and (OutFile <> '') then
+  if Json and not Fix and (OutFile <> '') then
   begin
     if pWorkDir <> '' then OutFile:= TPath.Combine(pWorkDir, OutFile);
     Out:= if TFile.Exists(OutFile) then TFile.ReadAllText(OutFile).Trim else '';

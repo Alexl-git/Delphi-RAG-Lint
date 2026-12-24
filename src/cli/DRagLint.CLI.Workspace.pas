@@ -410,7 +410,7 @@ begin
   Result:= 0;
 end; // function
 
-function DoMenuTree(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@9176 -- verb guard clauses: each Exit is one documented exit code (2 usage / setup, 3 stale, 1 other)
+function DoMenuTree(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@1d63 -- REVIEWED 2026-12-23 SELFLZ25: verb guard clauses: each Exit is one documented exit code (2 usage / setup, 3 stale, 1 other)
 const
   EXIT_STALE_INDEX = 3;  { spec 5: a stale index is refused, never answered from }
 var
@@ -477,7 +477,7 @@ begin
   else Write(Txt);
   Result:= 0;
 end; // function
-function DoMenuDrift(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@50e0 -- verb guard clauses: each Exit is one documented exit code (2 usage / setup, 3 stale, 1 drift or other)
+function DoMenuDrift(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@342a -- REVIEWED 2026-12-23 SELFLZ25: verb guard clauses: each Exit is one documented exit code (2 usage / setup, 3 stale, 1 drift or other)
 const
   EXIT_STALE_INDEX = 3;  { spec 5: a stale index is refused, never answered from }
 var

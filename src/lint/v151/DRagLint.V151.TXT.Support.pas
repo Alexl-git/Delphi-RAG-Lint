@@ -755,7 +755,7 @@ begin
     Result:= False;
 end;
 
-procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>; const AMessageExceptions: string);  // dl:ok deep-nesting@bc44, cyclomatic-complexity@dbf8, cognitive-complexity@9bb8, too-many-locals@88e5, boolean-flag-parameter@c1a2 -- v1522 INT: one hand-written scanner over the source text; each branch is one lexical shape, splitting it would scatter the scanner state INTFIX-167 ITEM2: carried mode switch: one body, two call-site shapes; splitting it would duplicate the body and change the signature its callers share, out of scope for a lint pass
+procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>; const AMessageExceptions: string);  // dl:ok deep-nesting@bc44, cyclomatic-complexity@dbf8, cognitive-complexity@9bb8, too-many-locals@88e5, boolean-flag-parameter@c1a2 -- REVIEWED 2026-12-23 SELFLZ25: v1522 INT: one hand-written scanner over the source text; each branch is one lexical shape, splitting it would scatter the scanner state INTFIX-167 ITEM2: carried mode switch: one body, two call-site shapes; splitting it would duplicate the body and change the signature its callers share, out of scope for a lint pass
 var
   S: string;
   I, N, Line, LineStart, Depth, J, StartLine, StartCol, NTodo, NHard, K: Integer;

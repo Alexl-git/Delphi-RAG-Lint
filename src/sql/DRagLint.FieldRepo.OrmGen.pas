@@ -106,6 +106,7 @@ type
     FDocSummary: TStringList;
     FDocRemarks: TStringList;
     FNotNull: Boolean;
+    FFbType: Integer;
   public
     /// <summary>Builds a field from repository values.</summary>
     /// <param name="pFieldName">FIELD_NAME, may contain '$'.</param>
@@ -176,6 +177,9 @@ type
     property DOC_REMARKS: TStringList read FDocRemarks;  // dl:ok property-accessor-name@a9a7 -- REVIEWED 2026-11-17 v152 TTGEN: properties carry the DL_FIELDS_INFO column names so the ported generator code reads unchanged
     /// <summary>1.67 ORM167: NULL_FLAG = 1 (NOT NULL); LoadTable sets it after Create.</summary>
     property NotNull: Boolean read FNotNull write FNotNull;
+    /// <summary>2.5 ORMDATESAVE25: FIELD_TYPE (RDB$FIELD_TYPE); LoadTable sets it after Create. 0 when the repository has none for
+    /// the column.</summary>
+    property FbType: Integer read FFbType write FFbType;
   end;
 
   /// <summary>Generates ORM units (i/u/_SERVER/_CLIENT) for repository tables and
@@ -185,7 +189,7 @@ type
   /// <summary>How region 9 (Save, _SERVER unit) binds its query parameters.</summary>
   /// <remarks>
   /// osfLegacy (the default, B33) = TableTools before 2026-05-19, the form the ORM3
-  /// units carry: the FIELD_AS_TYPE accessor, .AsString for a TStringList,
+  /// units carry: the FIELD_AS_TYPE accessor (.Value for a DATE / TIME / SMALLINT / text BLOB column since 2.5),
   /// a timestamp without a NULL guard (an enum of a byte column was .AsByte before 2.5; it is Set1Byte in both forms now:
   /// .AsByte raises on a BINARY(1) parameter). osfCurrent = TableTools 2026-05-19: .Value, .AsWideMemo
   /// (FB-338), Set1Byte for an enum, Clear when the timestamp Year = 0.
@@ -1793,6 +1797,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.FieldRepo.FbTypes,
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
@@ -1800,6 +1805,7 @@ uses
   DRagLint.FieldRepo.OrmLegacyForm,
   Winapi.Windows,
   System.IOUtils,
+  System.Math,
   System.StrUtils,
   System.RegularExpressions,
   System.Generics.Defaults,
@@ -1929,8 +1935,8 @@ begin
   MaxOrd:= -MaxInt;
   for Member in pDecl.Members do
   begin
-    MinOrd:= if Member.Ordinal < MinOrd then Member.Ordinal else MinOrd;
-    MaxOrd:= if Member.Ordinal > MaxOrd then Member.Ordinal else MaxOrd;
+    MinOrd:= Min(MinOrd, Member.Ordinal);
+    MaxOrd:= Max(MaxOrd, Member.Ordinal);
     if (Member.Ordinal < ENUM_ORD_MIN) or (Member.Ordinal > ENUM_ORD_MAX) or Seen[Byte(Member.Ordinal and $FF)] then
       pDecl.Fits:= False
     else
@@ -2477,9 +2483,9 @@ begin
   if M.Groups.Count > G_FRACTION then
     MSec:= StrToInt(Copy(M.Groups[G_FRACTION].Value.PadRight(MSEC_DIGITS, '0'), 1, MSEC_DIGITS));
   DateValue:= 0;
-  if HasDate and not TryEncodeDate(Num(G_YEAR), Num(G_MONTH), Num(G_DAY), DateValue) then
+  if HasDate and not TryEncodeDate(Num(G_YEAR), Num(G_MONTH), Num(G_DAY), DateValue) then  // dl:ok argument-narrows@acb9 -- REVIEWED 2026-12-23 SELFLZ25: the regex groups hold 1..4 digits and the fraction is cut to 3, so every value fits a Word; TryEncode refuses the out-of-range ones
     Exit;
-  if not TryEncodeTime(Num(G_HOUR), Num(G_MINUTE), Num(G_SECOND), MSec, TimeValue) then
+  if not TryEncodeTime(Num(G_HOUR), Num(G_MINUTE), Num(G_SECOND), MSec, TimeValue) then  // dl:ok argument-narrows@6568 -- REVIEWED 2026-12-23 SELFLZ25: the regex groups hold 1..4 digits and the fraction is cut to 3, so every value fits a Word; TryEncode refuses the out-of-range ones
     Exit;
   var DateText: string:= if DateValue = 0 then '' else Format('EncodeDate(%d, %d, %d)', [Num(G_YEAR), Num(G_MONTH), Num(G_DAY)]);
   var TimeText: string:= if TimeValue = 0 then '' else
@@ -2708,7 +2714,7 @@ begin
   pCode.Add(Format('%s%s:= %s.FromByte(%s);', [pIndent, pTarget, pEnumType, Local]));
 end;
 
-function TOrmGenerator.NewGuid: TGUID;  // dl:ok method-order@af45 -- REVIEWED 2026-12-07 INT-MERGE2: rule reports the FIRST out-of-order body per class; moving NewGuid only moves the finding to GetFieldName -- TOrmGenerator bodies follow the verbatim TableTools generator order, a whole-class reorder is a 1.68 item
+function TOrmGenerator.NewGuid: TGUID;
 begin
   if Assigned(FGuidProvider) then
     Exit(FGuidProvider());
@@ -2757,7 +2763,7 @@ end;
 
 const
   { 1.67 TT-1: the real tables only; a dataset home (@Form.Dataset, schema 9) is no Firebird table. }
-  SQL_TABLE_NAMES = 'SELECT DISTINCT TABLE_NAME FROM DL_FIELDS_INFO WHERE ' + FR_SQL_NOT_DATASET_HOME + ' ORDER BY TABLE_NAME';  // dl:ok sql-injection-concat@763b -- REVIEWED 2026-12-04 v167 TT-1: a constant made of constants (the dataset-home predicate of DRagLint.FieldRepo.Kinds); no runtime value
+  SQL_TABLE_NAMES = 'SELECT DISTINCT TABLE_NAME FROM DL_FIELDS_INFO WHERE ' + FR_SQL_NOT_DATASET_HOME + ' ORDER BY TABLE_NAME';
 
 function TOrmGenerator.TableNames: TArray<string>;
 var
@@ -2803,10 +2809,11 @@ const
   FC_LABEL = 13;
   FC_DOCUMENTATION = 14;
   FC_NULL = 15;
+  FC_TYPE = 16;
 
   SQL_FIELDS =
     'SELECT FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, ENUMTYPE, DEFAULTVAL, ISENUM, FIELD_SIZE, ' +
-    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG ' +
+    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG, FIELD_TYPE ' +
     'FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T AND FIELD_KIND = 1 ORDER BY FIELD_NAME';
 var
   Q: TFDQuery;
@@ -2858,6 +2865,7 @@ begin
           SummaryOfRow,
           RemarksOfRow);
         Field.NotNull:= Q.Fields[FC_NULL].AsInteger = 1;
+        Field.FbType:= Q.Fields[FC_TYPE].AsInteger;
         FFieldList.Add(Field);
         if Q.Fields[FC_PK].AsBoolean then
         begin
@@ -4134,6 +4142,23 @@ begin
   Result:= if SameText(pField.FIELD_AS_TYPE, 'AsByte') then '.ToByte' else '.ToInteger';
 end;
 
+{ 2.5 ORMDATESAVE25 / ORMBLOBSAVE25: the TFDParam property that takes the value of a column. The query is prepared before it is
+  bound, so FireDAC has typed the parameter (ftDate, ftSmallInt, ftWideMemo ..); a setter that gives it another type makes
+  FireDAC refuse the Save (-338). .Value keeps the prepared type. }
+function ParamAccessor(pField: TOrmField): string;
+begin
+  Result:= if FbAccessorRetypes(pField.FbType, pField.FIELD_AS_TYPE) then 'Value' else pField.FIELD_AS_TYPE;
+end;
+
+{ The line before a SMALLINT parameter is set: FireDAC cuts a number .Value gives it to 16 bits without an error, so Save would
+  store another number and Load read another row. System.Error raises ERangeError and needs no uses entry (a thin unit does
+  not use System.SysUtils). No line for a column of another type. }
+procedure AddRangeCheck(pCode: TStringList; pField: TOrmField; const pIndent, pName: string);
+begin
+  if SameText(pField.FIELD_AS_TYPE, 'AsInteger') and (ParamAccessor(pField) = 'Value') then
+    pCode.Add(Format('%0:sif SmallInt(Obj.%1:s) <> Obj.%1:s then System.Error(reRangeError);', [pIndent, pName]));
+end;
+
 { The "key column is set" test of a thin unit's CheckKeys call; '' = the column is not checked. Load (8K) checks
   Byte keys too, Save (9K) the integer and string keys only -- as the fat regions 8 / 9 do. An enumeration key is
   never checked (1.65 ORMT-A2, A16). }
@@ -4186,8 +4211,12 @@ begin
     if CurField.ISENUM and SameText(EnumToStored(CurField), '.ToByte') then { 2.5 ORMBINDTS25: .AsByte raises on BINARY(1) }
       pCode.Add(Format('  Set1Byte(QRYLoad.ParamByName(''%s''), Obj.%s.ToByte);', [Name, Name]))
     else
-      pCode.Add(Format('  QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s;', [Name, CurField.FIELD_AS_TYPE, Name,
+    begin
+      if not CurField.ISENUM then
+        AddRangeCheck(pCode, CurField, '  ', Name);
+      pCode.Add(Format('  QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s;', [Name, ParamAccessor(CurField), Name,
         if CurField.ISENUM then EnumToStored(CurField) else '']));
+    end;
   end;
 end;
 
@@ -5399,10 +5428,13 @@ begin
       if CurField.ISENUM and SameText(EnumToStored(CurField), '.ToByte') then { 2.5 ORMBINDTS25: .AsByte raises on BINARY(1) }
         SectionCode.Add(Format('      Set1Byte(QRYLoad.ParamByName(''%s''), Obj.%s.ToByte);', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]))
       else if CurField.ISENUM then
-        SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s ;', [GetFieldName(FKeyFields[I]), CurField.FIELD_AS_TYPE,
+        SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s ;', [GetFieldName(FKeyFields[I]), ParamAccessor(CurField),
           GetFieldName(FKeyFields[I]), EnumToStored(CurField)]))
       else
-        SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s ;', [GetFieldName(FKeyFields[I]), CurField.FIELD_AS_TYPE, GetFieldName(FKeyFields[I])]))
+      begin
+        AddRangeCheck(SectionCode, CurField, '      ', GetFieldName(FKeyFields[I]));
+        SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s ;', [GetFieldName(FKeyFields[I]), ParamAccessor(CurField), GetFieldName(FKeyFields[I])]))
+      end
     end;
   end; // if
   { v158 ORMGEN S3 (dataset-open-without-close): the query is closed in a finally once the row is read }
@@ -5553,7 +5585,7 @@ begin
       SectionCode.Add(Format('      TBlobField(QRYSave.Params[%d]).LoadFromStream(Obj.%s);', [I, CurField.GetCurrentFieldName]))
     else if CurField.ISENUM and (EnumToStored(CurField) = '.ToInteger') then
       { 1.65 ORMT-A1 (E2b): a SMALLINT / INTEGER enumeration column takes its integer, as its row read does }
-      SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s.ToInteger ;', [I, CurField.FIELD_AS_TYPE, CurField.GetCurrentFieldName]))
+      SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s.ToInteger ;', [I, ParamAccessor(CurField), CurField.GetCurrentFieldName]))
     else if CurField.ISENUM then
       { 2.5 ORMBINDTS25: a one-byte (BINARY(1)) enumeration takes Set1Byte in either save form -- the legacy
         '.AsByte:= Obj.X.ToByte' raises FireDAC [Stan]-19 on such a parameter; update-orm reads that old line as
@@ -5575,17 +5607,20 @@ begin
       SectionCode.Add(Format('      SetBytes(QRYSave.Params[%d], Obj.%s);', [I, CurField.GetCurrentFieldName]))
     else if CurField.VAR_TYPE.ToUpper = 'TSTRINGLIST' then
       SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s.Text;',
-        [I, if FSaveForm = osfLegacy then 'AsString' else 'AsWideMemo', CurField.GetCurrentFieldName]))
+        [I, if FSaveForm <> osfLegacy then 'AsWideMemo' else if FbAccessorRetypes(CurField.FbType, 'AsString') then 'Value' else 'AsString',
+        CurField.GetCurrentFieldName]))
     else if CurField.VAR_TYPE.ToUpper = 'TPICTURE' then
       SectionCode.Add(Format('     SaveImageField(qrySave, QRYSave.Params[%d], Obj.%s);', [I, CurField.GetCurrentFieldName]))
     else if CurField.VAR_TYPE.ToUpper = 'TBCD' then
       SectionCode.Add(Format('      QRYSave.Params[%d].AsFMTBCD:= Obj.%s ;', [I, CurField.GetCurrentFieldName]))
-    else if FSaveForm = osfLegacy then
-      { B33 (1.52): the FIELD_AS_TYPE accessor (TableTools before 2026-05-19), the form every
-        ORM3 _SERVER unit carries, so update-orm leaves them unchanged }
-      SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s ;', [I, CurField.FIELD_AS_TYPE, CurField.GetCurrentFieldName]))
     else
-      SectionCode.Add(Format('      QRYSave.Params[%d].Value:= Obj.%s ;', [I, CurField.GetCurrentFieldName]));
+    begin
+      { B33 (1.52): the FIELD_AS_TYPE accessor (TableTools before 2026-05-19), the form every
+        ORM3 _SERVER unit carries, so update-orm leaves them unchanged -- except a DATE / TIME / SMALLINT column (ParamAccessor) }
+      AddRangeCheck(SectionCode, CurField, '      ', CurField.GetCurrentFieldName);
+      SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s ;',
+        [I, if FSaveForm = osfLegacy then ParamAccessor(CurField) else 'Value', CurField.GetCurrentFieldName]));
+    end;
     Inc(I);
   end; // for
 end; // procedure
@@ -6104,7 +6139,8 @@ var
     for var Field in FFieldList do
       Columns:= Columns + [Field.FIELD_NAME];
     Foreign.Id:= pId;
-    Foreign.Lines:= OrmLegacyForeignLines(pId, pOld, [pNew], pTableName.Replace('$', '_'), Columns);
+    { the current save form writes .Value for every column of region 9, so there an old accessor line is no proof of generator output }
+    Foreign.Lines:= OrmLegacyForeignLines(pId, pOld, [pNew], pTableName.Replace('$', '_'), Columns, (FSaveForm = osfLegacy) or (pId <> '9'));
     Result:= Foreign.Lines <> nil;
     if not Result then
       Exit;
@@ -6251,14 +6287,24 @@ begin
   Result:= pTables;
 end;
 
+const
+  SAVE_REGION_ID = '9'; // the save command's parameters
+
 { The pSkipped line of a region UpdateRegions kept: hand code in a region without a hash (pForeign names it) or a body
-  that no longer matches the hash of its start marker. }
-function RefusedRegionLine(const pFile, pId: string; const pForeign: TArray<TOrmForeignRegion>): string;
+  that no longer matches the hash of its start marker. pBindRoutine: the timestamp binding routine this unit's region 9 calls
+  while the run names none ('' = no such case); the line then names --timestamp-bind, the option that keeps those calls. }
+function RefusedRegionLine(const pFile, pId: string; const pForeign: TArray<TOrmForeignRegion>; const pBindRoutine: string): string;
 begin
   for var Foreign in pForeign do
     if SameText(Foreign.Id, pId) then
+    begin
+      if (pBindRoutine <> '') and SameText(pId, SAVE_REGION_ID) then
+        Exit(Format('%s: REFUSED region %s, hand code in a region without a hash (%d line(s) no generator form writes, ' +
+          'the first: %s); kept -- the region binds a timestamp with %s: pass --timestamp-bind <Unit>.%s (add --save to keep it)',
+          [pFile, pId, Length(Foreign.Lines), Foreign.Lines[0], pBindRoutine, pBindRoutine]));
       Exit(Format('%s: REFUSED region %s, hand code in a region without a hash (%d line(s) no generator form writes, ' +
         'the first: %s); kept -- --overwrite-edited %s overwrites it', [pFile, pId, Length(Foreign.Lines), Foreign.Lines[0], pId]));
+    end;
   Result:= Format('%s: REFUSED region %s, hand-edited (its body does not match the hash of its start marker); ' +
     'kept -- --overwrite-edited %s overwrites it', [pFile, pId, pId]);
 end;
@@ -6344,13 +6390,13 @@ var
         Gen.OverwriteEdited:= pOverwrite + Yes;
         NewL:= Gen.UpdateRegions(OldL, T, pIsInterface, N);
       end;
+      var Dropped: string:= if SameText(pTimeStampBind, ORM_TS_BIND_NONE) or (pTimeStampBind <> '') then '' else SaveRegionBindRoutine(OldL);
       for Id in Gen.KeptEdited do
-        pSkipped.Add(RefusedRegionLine(pFile, Id, Gen.KeptForeign));
+        pSkipped.Add(RefusedRegionLine(pFile, Id, Gen.KeptForeign, Dropped));
       for Id in Gen.StreamNotes do
         pSkipped.Add(pFile + ': ' + Id);
       { 2.5 ORMBINDSETTING25: neither the option nor the setting names a routine, yet the unit's save region calls one the
         rewrite would drop: refuse the unit -- never a silent revert to AsSQLTimeStamp; ORM_TS_BIND_NONE says it is meant }
-      var Dropped: string:= if SameText(pTimeStampBind, ORM_TS_BIND_NONE) or (pTimeStampBind <> '') then '' else SaveRegionBindRoutine(OldL);
       if (Dropped <> '') and (SaveRegionBindRoutine(NewL) = '') then
       begin
         pSkipped.Add(pFile + ': REFUSED, the unit is left unchanged: region 9 binds a timestamp with ' + Dropped + ' and no ' +

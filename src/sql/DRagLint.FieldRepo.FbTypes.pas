@@ -80,6 +80,15 @@ function TryFbFieldAccessor(pType, pSubType: Integer; out pAccessor: string): Bo
 /// </remarks>
 function TryFbFieldVarType(pType, pSubType, pLength: Integer; out pVarType: string): Boolean;
 
+/// <summary>Whether a TFDParam setter gives the prepared parameter of a column another data type, which FireDAC refuses when the
+/// statement is executed (-338 "Param type changed").</summary>
+/// <param name="pType">RDB$FIELD_TYPE; 0 when the repository does not know it.</param>
+/// <param name="pAccessor">The TFDParam property, e.g. AsInteger.</param>
+/// <returns>True for AsDateTime on DATE (12), TIME (13) and TIME WITH TIME ZONE (28), AsInteger on SMALLINT (7) and AsString on a
+/// BLOB (261); False for every other pair.</returns>
+/// <remarks>Not the whole list of pairs FireDAC refuses: tests\dltester\KNOWN-ISSUES-2.5.md names the others.</remarks>
+function FbAccessorRetypes(pType: Integer; const pAccessor: string): Boolean;
+
 implementation
 
 uses
@@ -177,6 +186,17 @@ begin
   pVarType := Item.VarType;
   if Result and (pType = FB_TYPE_CHAR) and (pSubType = 1) and (pLength = 1) then
     pVarType := 'Byte';
+end;
+
+function FbAccessorRetypes(pType: Integer; const pAccessor: string): Boolean;
+begin
+  case pType of
+    FB_TYPE_DATE, FB_TYPE_TIME, FB_TYPE_TIME_TZ: Result := SameText(pAccessor, 'AsDateTime');
+    FB_TYPE_SHORT: Result := SameText(pAccessor, 'AsInteger');
+    FB_TYPE_BLOB: Result := SameText(pAccessor, 'AsString');
+  else
+    Result := False;
+  end;
 end;
 
 end.

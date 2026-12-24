@@ -205,7 +205,7 @@ begin
   begin
     TzSign := if TzStr[1] = '-' then -1 else 1;
     if TryStrToInt(Copy(TzStr, 2, 2), TzHours) and TryStrToInt(Copy(TzStr, 4, 2), TzMins) then  // dl:ok magic-literal@5206 -- REVIEWED 2026-11-22 SLZ-S07: magic-literal 2/4 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
-      TzSeconds := TzSign * (Int64(TzHours) * 3600 + Int64(TzMins) * 60);  // dl:ok large-magic-number@9181, magic-literal@9181 -- REVIEWED 2026-11-22 SLZ-S07: large-magic-number 3600/60 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up; magic-literal 3600/60 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+      TzSeconds := TzSign * (Int64(TzHours) * 3600 + Int64(TzMins) * 60);  // dl:ok large-magic-number@9181 -- REVIEWED 2026-11-22 SLZ-S07: large-magic-number 3600/60 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up; magic-literal 3600/60 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
   end;
 
   // Author's local wall-clock = epoch + tz offset, rendered as a UTC date so no

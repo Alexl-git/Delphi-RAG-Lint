@@ -704,7 +704,7 @@ begin
     VStartup.hStdError := VErrWrite;
     VCommand := '"' + FExe + '"';
     UniqueString(VCommand);
-    if not CreateProcess(PChar(FExe), PChar(VCommand), nil, nil, True, CREATE_NO_WINDOW or CREATE_SUSPENDED, nil, nil,  // dl:ok taint-command-injection@0b1d -- REVIEWED 2026-12-05 v167 PIPEMOD-HOST: the exe path comes from module discovery (a file listing of <engine>\modules or the manifest), the user's --kind is only a validated lookup key; lpApplicationName is explicit and the command line is the quoted exe with NO argument (S6)
+    if not CreateProcess(PChar(FExe), PChar(VCommand), nil, nil, True, CREATE_NO_WINDOW or CREATE_SUSPENDED, nil, nil,
       VStartup, VInfo) then
       raise EPipeModError.CreateCode(E_MODULE_DIED, Format('module %s could not start (%s): %s', [FKind,
         SysErrorMessage(GetLastError), FExe]));

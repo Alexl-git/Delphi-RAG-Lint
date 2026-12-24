@@ -33,8 +33,10 @@ implementation
 uses
   Winapi.Windows,
   System.SysUtils,
+  System.DateUtils,
   System.IOUtils,
   DRagLint.LSP.VerifyClient,
+  DLT.Temp,
   DLT.Process;
 
 const
@@ -43,9 +45,8 @@ const
   Sessions = 25;
   WatchMs = 5000;
   PollMs = 100;
-  PwshTimeoutMs = 60000;
+  EventQueryTimeoutMs = 60000;
   OneSecond = 1 / 86400;
-  IdTail = 8;
   CrashCode = Cardinal($C0000005);
   ProcessDefaultHardErrorMode = 12;
   ChildHardMode = 0; { ProcessDefaultHardErrorMode reads 1 (hard errors shown) for a child with error mode 0 and 0 for SEM_FAILCRITICALERRORS, i.e. inverted }
@@ -97,13 +98,16 @@ end;
 /// <summary>Number of Application-log events 1000 for DelphiLSP.exe since pSince (local time); -1 = query failed.</summary>
 function CrashEventsSince(pSince: TDateTime): Integer;
 var
-  Cmd: string;
+  Query, Item: string;
   Res: TDLProcResult;
 begin
-  Cmd:= 'try { (Get-WinEvent -FilterHashtable @{LogName=''Application''; Id=1000; StartTime=[datetime]''' +
-    FormatDateTime('yyyy-mm-dd hh:nn:ss', pSince) + '''} -ErrorAction Stop | Where-Object { $_.Message -match ''DelphiLSP\.exe'' } | Measure-Object).Count } catch { 0 }';
-  Res:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-Command', Cmd], '', PwshTimeoutMs);
-  Result:= StrToIntDef(Trim(Res.StdOut), -1);
+  Query:= '/q:*[System[(EventID=1000) and TimeCreated[@SystemTime>=''' +
+    FormatDateTime('yyyy-mm-dd"T"hh":"nn":"ss".000Z"', TTimeZone.Local.ToUniversalTime(pSince)) + ''']]]';
+  Res:= TDLProcess.Run('wevtutil.exe', ['qe', 'Application', Query, '/f:xml'], '', EventQueryTimeoutMs);
+  if Res.ExitCode <> 0 then Exit(-1);
+  Result:= 0;
+  for Item in Res.StdOut.Split(['</Event>']) do
+    if Item.Contains('DelphiLSP.exe') then Inc(Result);
 end;
 
 /// <summary>One session: handshake on an empty root, shutdown + exit; returns the child's exit code.</summary>
@@ -131,7 +135,7 @@ begin
     Assert.Pass('SKIPPED: DelphiLSP.exe not installed at ' + StudioBin64);
     Exit;
   end;
-  Root:= TPath.Combine(TPath.GetTempPath, 'dlt-lspexit25a-' + TGUID.NewGuid.ToString.Substring(1, IdTail));
+  Root:= TDLTemp.NewTestDir('v250lspexit25', 'lspexit25a');
   TDirectory.CreateDirectory(Root);
   try
     Before:= SetErrorMode(0);
@@ -158,7 +162,7 @@ begin
     Assert.Pass('SKIPPED: DelphiLSP.exe not installed at ' + StudioBin64);
     Exit;
   end;
-  Root:= TPath.Combine(TPath.GetTempPath, 'dlt-lspexit25c-' + TGUID.NewGuid.ToString.Substring(1, IdTail));
+  Root:= TDLTemp.NewTestDir('v250lspexit25', 'lspexit25c');
   TDirectory.CreateDirectory(Root);
   HostMode:= SetErrorMode(0); { a dialog-free mode of the harness must not hide the child's own mode }
   try
@@ -198,7 +202,7 @@ begin
     Assert.Pass('SKIPPED: DelphiLSP.exe not installed at ' + StudioBin64);
     Exit;
   end;
-  Root:= TPath.Combine(TPath.GetTempPath, 'dlt-lspexit25b-' + TGUID.NewGuid.ToString.Substring(1, IdTail));
+  Root:= TDLTemp.NewTestDir('v250lspexit25', 'lspexit25b');
   TDirectory.CreateDirectory(Root);
   try
     GWerSeen:= False;

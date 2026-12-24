@@ -205,7 +205,7 @@ begin
   lM := TRegEx.Match(pDate, '^(\d{4})-(\d{2})-(\d{2})$');
   if not lM.Success then
     Exit;
-  if not TryEncodeDate(StrToInt(lM.Groups[1].Value), StrToInt(lM.Groups[2].Value), StrToInt(lM.Groups[3].Value), lD) then  // dl:ok magic-literal@ea38 -- REVIEWED 2026-10-19: a width, index or ASCII bound that is its own meaning at this spot; a named constant would only rename it
+  if not TryEncodeDate(StrToInt(lM.Groups[1].Value), StrToInt(lM.Groups[2].Value), StrToInt(lM.Groups[3].Value), lD) then
     Exit;
   pAge := DaysBetween(Trunc(pToday), lD);
   if lD > Trunc(pToday) then

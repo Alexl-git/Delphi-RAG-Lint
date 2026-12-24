@@ -22,6 +22,10 @@ type
     [Test] procedure ReasonClassifiesRuns;
     /// <summary>With --output FILE the file is judged, not the empty stdout: JSON in it is healthy; a missing, empty or non-JSON file is a crash.</summary>
     [Test] procedure OutputFileIsJudged;
+    /// <summary>A --fix run prints its JSON to stdout and leaves the --output FILE alone: stdout is judged, and an empty one is still a crash.</summary>
+    [Test] procedure FixRunIsJudgedOnStdOut;
+    /// <summary>--help wins over --json: help text is healthy, a FATAL beside it is still a crash.</summary>
+    [Test] procedure HelpTextIsNotACrash;
     /// <summary>A stub engine printing FATAL and exiting 3 fails an absence check; pAllowCrash opts out; a healthy stub passes.</summary>
     [Test] procedure StubCrashFailsTheTest;
   end;
@@ -68,6 +72,22 @@ begin
   finally
     TDirectory.Delete(Dir, True);
   end;
+end;
+
+procedure TDLCrashGuardCases.FixRunIsJudgedOnStdOut;
+begin
+  var Args: TArray<string>:= ['lint-all', '--fix', '--json', '--output', 'never-written.txt'];
+  Assert.AreEqual('', TDLCrashGuard.CrashReason(Args, 0, '[]', '', TDLWorkDir.Root), 'JSON on stdout is healthy');
+  Assert.AreNotEqual('', TDLCrashGuard.CrashReason(Args, 0, '', '', TDLWorkDir.Root), 'empty stdout is a crash');
+  Assert.AreNotEqual('', TDLCrashGuard.CrashReason(Args, 0, 'half a rep', '', TDLWorkDir.Root), 'non-JSON stdout is a crash');
+end;
+
+procedure TDLCrashGuardCases.HelpTextIsNotACrash;
+begin
+  var Args: TArray<string>:= ['lint', '--json', '--help'];
+  Assert.AreEqual('', TDLCrashGuard.CrashReason(Args, 0, 'drag-lint - usage', '', TDLWorkDir.Root), 'help text is healthy');
+  Assert.AreNotEqual('', TDLCrashGuard.CrashReason(Args, 3, '', 'FATAL: EAccessViolation', TDLWorkDir.Root), 'a FATAL is a crash with --help too');
+  Assert.AreNotEqual('', TDLCrashGuard.CrashReason(['lint', '--json'], 0, 'drag-lint - usage', '', TDLWorkDir.Root), 'control: the same text without --help');
 end;
 
 procedure TDLCrashGuardCases.StubCrashFailsTheTest;

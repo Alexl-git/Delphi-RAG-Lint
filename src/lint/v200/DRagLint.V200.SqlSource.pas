@@ -57,11 +57,11 @@ type
   TSqlChain = class
   public
     /// <summary>The variable or string list, in lower case.</summary>
-    Key  : string;  // dl:ok public-field@94a4 -- REVIEWED 2026-12-20 RULESQL: a plain holder private to the statement-list walk
+    Key  : string;
     /// <summary>The text so far.</summary>
-    Text : TSqlSourceText;  // dl:ok public-field@4e85 -- REVIEWED 2026-12-20 RULESQL: a plain holder private to the statement-list walk
+    Text : TSqlSourceText;
     /// <summary>The expressions put into it since it was last set or cleared.</summary>
-    Nodes: TArray<TTSNode>;  // dl:ok public-field@9d5e -- REVIEWED 2026-12-20 RULESQL: a plain holder private to the statement-list walk
+    Nodes: TArray<TTSNode>;
   end;
 
   /// <summary>What one statement does to a text: nothing known, S := X, S := S + X, L.Add(X), L.Clear.</summary>

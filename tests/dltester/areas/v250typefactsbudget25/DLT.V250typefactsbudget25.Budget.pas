@@ -48,7 +48,6 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.JSON,
   Winapi.Windows,
   DLT.Paths;
 

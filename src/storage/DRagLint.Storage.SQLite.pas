@@ -13184,7 +13184,7 @@ begin
   // v0.20: completion helpers
   // LIKE pattern: escape _ and % in user input, then append %.
   // SQLite LIKE is case-insensitive for ASCII by default.
-  FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name, qualified_name, ' + SQL_BY_FILE_PATH + ', start_line LIMIT :lim');  // dl:ok sql-injection-concat@4188 -- SQL_BY_FILE_PATH is a compile-time const, no input reaches it
+  FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name, qualified_name, ' + SQL_BY_FILE_PATH + ', start_line LIMIT :lim');
 
   FQFindAllChildren:= NewQuery(SQL_ALL_CHILDREN);
 
@@ -14943,7 +14943,7 @@ begin
   if AIds.Count = 0 then Exit;
   FillSymIdSet(AIds);
   { A procedure, a destructor and a method without a result have no type to hand on. }
-  FConn.ExecSQL('DELETE FROM temp.dl_symid_ids WHERE id IN (SELECT id FROM symbols WHERE ' + SQL_SYMBOL_TYPELESS + ')');  // dl:ok sql-injection-concat@fbf6 -- REVIEWED 2026-11-23 GH18-FIN: SQL_SYMBOL_TYPELESS is a constant of this unit
+  FConn.ExecSQL('DELETE FROM temp.dl_symid_ids WHERE id IN (SELECT id FROM symbols WHERE ' + SQL_SYMBOL_TYPELESS + ')');
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -21734,7 +21734,7 @@ begin
   try
     if not (TableExists('symbol_search_fts') and TableExists('symbol_search')) then Exit;
     Result:= ProbeExists('SELECT 1 FROM symbol_search LIMIT 1') or
-             not ProbeExists('SELECT 1 FROM symbols WHERE kind IN (' + CONCEPT_SEARCH_KINDS + ') LIMIT 1');  // dl:ok sql-injection-concat@1b60 -- CONCEPT_SEARCH_KINDS is a compile-time const, no input reaches it
+             not ProbeExists('SELECT 1 FROM symbols WHERE kind IN (' + CONCEPT_SEARCH_KINDS + ') LIMIT 1');
   except  // dl:ok bare-except@79dc -- contract: any failure (locked DB, missing fts5 module) means "not ready", never a crash
     Result:= False;
   end;
@@ -28218,7 +28218,7 @@ begin
       '(' + CallSiteRefKindSql('refs') + ' OR refs.kind IN (''member-access'', ''' + REF_KIND_PROP_SPEC + ''', ''' + REF_KIND_REC_FIELD + ''', ''' + REF_KIND_INDEX_ACCESS + ''', ''' + REF_KIND_EXPORT + '''))';
     { The scoped pass narrows the SAME universe rather than defining its own:
       widen the kind test above and the scoped path follows automatically. }
-    if Scoped then Q.SQL.Text:= Q.SQL.Text + ' AND (' + ScopeWhere + ')';  // dl:ok taint-sql-injection@847b -- REVIEWED 2026-11-22 INT-FINAL: ScopeWhere is MaterializeResolveScope's constant subquery on temp.dl_scope_refs; no text reaches it
+    if Scoped then Q.SQL.Text:= Q.SQL.Text + ' AND (' + ScopeWhere + ')';
 
     { ---- STALE-FILE PRESCAN (INBOX-whole-db-resolve-degrades-a-stale-index) ----
 
@@ -28244,7 +28244,7 @@ begin
       QStale.Connection:= FConn;
       QStale.SQL.Text  := 'SELECT DISTINCT file_id FROM refs WHERE ' +
         '(' + CallSiteRefKindSql('refs') + ' OR refs.kind IN (''member-access'', ''' + REF_KIND_PROP_SPEC + ''', ''' + REF_KIND_REC_FIELD + ''', ''' + REF_KIND_INDEX_ACCESS + ''', ''' + REF_KIND_EXPORT + '''))';
-      if Scoped then QStale.SQL.Text:= QStale.SQL.Text + ' AND (' + ScopeWhere + ')';  // dl:ok taint-sql-injection@9e79 -- REVIEWED 2026-11-22 INT-FINAL: ScopeWhere is MaterializeResolveScope's constant subquery on temp.dl_scope_refs; no text reaches it
+      if Scoped then QStale.SQL.Text:= QStale.SQL.Text + ' AND (' + ScopeWhere + ')';
       QStale.Open;
       var LFile_idField := QStale.FieldByName('file_id');
       while not QStale.Eof do
@@ -28275,7 +28275,7 @@ begin
         finally
           SB.Free;
         end;
-        Q.SQL.Text:= Q.SQL.Text + ' AND (' + StaleWhere + ')';  // dl:ok taint-sql-injection@6163 -- REVIEWED 2026-11-22 INT-FINAL: StaleWhere is built here from Int64 file ids only (SB.Append(StaleIds[I])); no text reaches it
+        Q.SQL.Text:= Q.SQL.Text + ' AND (' + StaleWhere + ')';
       end;
       StaleFileCount:= StaleIds.Count;
     finally

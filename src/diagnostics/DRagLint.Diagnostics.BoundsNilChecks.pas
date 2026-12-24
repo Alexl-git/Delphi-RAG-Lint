@@ -109,6 +109,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Refactor.TextEdit
   , DRagLint.Lint.Autofix
+  , System.Math
   , System.StrUtils
   , DRagLint.Core.LiveDocs
   , DRagLint.Core.LintBudget
@@ -845,7 +846,7 @@ end;
 
 { The integer value of a constant index expression: a literal, a file-level const, unary minus,
   + / - of those, parentheses. False for anything else (a variable, a call). }
-function TBnRun.EvalIndex(const N: TTSNode; out AValue: Integer): Boolean;  // dl:ok too-many-exit-points@f533 -- REVIEWED 2026-11-14 v151 INT: guard clauses per syntax shape; each early exit is a classification
+function TBnRun.EvalIndex(const N: TTSNode; out AValue: Integer): Boolean;  // dl:ok too-many-exit-points@3544 -- REVIEWED 2026-12-23 SELFLZ25: guard clauses per syntax shape; each early exit is a classification
 var
   A, B: Integer;
   Op  : string;
@@ -2478,7 +2479,7 @@ begin
   if N.IsNull then Exit;
   T:= N.NodeType;
   if (T = 'lambda') or (T = 'defProc') then Exit;
-  if T = 'assignment' then  // dl:ok string-if-chain@404a, string-equality-comparison@404a -- REVIEWED 2026-12-23 BOUNDPERF27: tree-sitter node-type dispatch, one branch per write shape; node types are exact
+  if T = 'assignment' then  // dl:ok string-equality-comparison@404a -- REVIEWED 2026-12-23 BOUNDPERF27: tree-sitter node-type dispatch, one branch per write shape; node types are exact
   begin
     if AForStart.IsNull or not (N = AForStart) then FileUnder(AssignTarget(N));  // dl:ok nonminimal-bool@7eaa -- REVIEWED 2026-12-23 BOUNDPERF25: TTSNode declares Equal but no NotEqual; <> does not compile
   end
@@ -2489,7 +2490,7 @@ begin
       and (not Args.IsNull) and (Args.NamedChildCount >= 1) then
       FileUnder(BareIdent(Args.NamedChild(0)));
   end
-  else if T = 'foreach' then  // dl:ok string-equality-comparison@a135 -- REVIEWED 2026-12-23 BOUNDPERF27: tree-sitter node types are exact; a case-sensitive compare is the intent
+  else if T = 'foreach' then
     FileUnder(BareIdent(N.ChildByField('iterator')));
   Start:= if T = 'for' then N.ChildByField('start') else Default(TTSNode);
   for I:= 0 to N.ChildCount - 1 do WalkIdxWrites(N.Child(I), Start, AByName);
@@ -4708,7 +4709,7 @@ begin
   N:= S;
   while (not N.IsNull) and (N.NodeType <> 'exprCall') and (N.NamedChildCount = 1) do N:= N.NamedChild(0);
   if (not N.IsNull) and (N.NodeType = 'exprCall') and (BareIdent(N.ChildByField('entity')) = 'setlength') and IsSizeChangeOf(N, AArr) then Result:= N  // dl:ok string-equality-comparison@c96a -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
-  else if S.NodeType = 'try' then Result:= TryBodySetLength(S, AArr);  { 1.52 IDXRANGE3 (Blueprint4.ViewModel:2490) }  // dl:ok string-equality-comparison@d5ff -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+  else if S.NodeType = 'try' then Result:= TryBodySetLength(S, AArr);  { 1.52 IDXRANGE3 (Blueprint4.ViewModel:2490) }
 end;
 
 { 2.5 BOUNDPERF26: the children of AList (in text order) StmtSetLength answers for; kept per routine, list and array. }
@@ -5005,7 +5006,7 @@ begin
     if (W = AStep) or (W.StartByte >= ASkipFrom) or ((not Init.IsNull) and (W.StartByte < Init.StartByte)) then Continue;
     if (not WriteUpper(W, U)) or (U.Base <> '') or (U.Off < 0) then Exit(False);
     Result:= True;
-    if U.Off > AC0 then AC0:= U.Off;
+    AC0:= Max(AC0, U.Off);
   end;
 end;
 
@@ -5278,7 +5279,7 @@ begin
   Pre:= LowerCase(Copy(Txt(Body), 1, Integer(ABefore - Body.StartByte)));
   Result:= TRegEx.IsMatch(Pre, '(?<![\w.])' + TRegEx.Escape(AX) + '\s*\.\s*(fetchall\b|fetchoptions\s*\.\s*mode\s*:=\s*fmall\b)');
 end;
-function TBnRun.DatasetWalk(const ACtx: TIdxCtx): Boolean;  // dl:ok too-many-exit-points@286c, cyclomatic-complexity@8c3c -- REVIEWED 2026-12-23 IDXGUARD25: guard clauses per syntax shape; each early exit is a classification
+function TBnRun.DatasetWalk(const ACtx: TIdxCtx): Boolean;  // dl:ok too-many-exit-points@286c, cyclomatic-complexity@2699 -- REVIEWED 2026-12-23 IDXGUARD25: guard clauses per syntax shape; each early exit is a classification; REVIEWED 2026-12-23 SELFLZ25: re-measured, the reason above still holds
 var
   Wh, Dom, W, Step, Inner, Body, RcAt: TTSNode;
   X, SizeT, NName: string;
@@ -5595,7 +5596,7 @@ end;
 
 { The bound condition C (ANegate: `not C`) puts on the local AX: an upper (AUpper) or lower bound
   against a constant, through not / and / or and `AX in [..]`. }
-function TBnRun.CondBound(const C: TTSNode; const AX: string; ANegate, AUpper: Boolean; out AV: Integer): Boolean;  // dl:ok too-many-exit-points@773a, cyclomatic-complexity@f73a -- REVIEWED 2026-11-18 IDXRANGE3: one flow pass over the writes in text order; the branches share its per-event state, a split scatters it; re-checked 2026-12-23 BOUNDTAIL25: InRange read through InRangeOf
+function TBnRun.CondBound(const C: TTSNode; const AX: string; ANegate, AUpper: Boolean; out AV: Integer): Boolean;  // dl:ok too-many-exit-points@773a, cyclomatic-complexity@6be5 -- REVIEWED 2026-11-18 IDXRANGE3: one flow pass over the writes in text order; the branches share its per-event state, a split scatters it; re-checked 2026-12-23 BOUNDTAIL25: InRange read through InRangeOf; REVIEWED 2026-12-23 SELFLZ25: re-measured, the reason above still holds
 var
   E, Other, LowE, HighE: TTSNode;
   Op: string;
@@ -7534,7 +7535,7 @@ var
   Evs: TArray<TTSNode>;
 begin
   Result:= False;
-  if S.NodeType = 'if' then  // dl:ok string-equality-comparison@424f -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+  if S.NodeType = 'if' then
   begin
     ThenN:= S.ChildByField('then');
     if IsLeaveStmt(ThenN) or ((not AQ.Lower) and IsGrowOf(ThenN, AQ.Arr)) then
@@ -7545,9 +7546,9 @@ begin
     if (Length(Evs) = 1) and RunsInBlock(Evs[0], ThenN) then
       Exit(IndexStr(Evs[0].NodeType, ['exprCall', 'foreach', 'assignment']) >= 0);
     Last:= LastStatement(ThenN);
-    Exit((not Last.IsNull) and (Last.NodeType = 'if') and IsLeaveStmt(Last.ChildByField('then')));  // dl:ok string-equality-comparison@b8d6 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+    Exit((not Last.IsNull) and (Last.NodeType = 'if') and IsLeaveStmt(Last.ChildByField('then')));
   end;
-  if (S.NodeType = 'repeat') or (S.NodeType = 'while') then  // dl:ok string-equality-comparison@a9a3 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+  if (S.NodeType = 'repeat') or (S.NodeType = 'while') then
     Result:= (not S.ChildByField('condition').IsNull) and Mentions(S.ChildByField('condition'), AX)
       and not TRegEx.IsMatch(Txt(S), '(?i)\b(break|goto)\b');
 end;
@@ -8824,7 +8825,7 @@ begin
   begin
     Result:= LeastWhereFails(C.ChildByField('lhs'), AArr);
     K:= LeastWhereFails(C.ChildByField('rhs'), AArr);
-    Exit(if K > Result then K else Result);
+    Exit(Max(Result, K));
   end;
   if TightText(Txt(C)) = AArr + '=nil' then Exit(1);
   Lhs:= TightText(Txt(C.ChildByField('lhs')));
@@ -9654,7 +9655,7 @@ begin
             Names.Add(PNames[I]);
           end;
         for I:= 0 to Slots.Count - 1 do
-          for J:= I + 1 to Slots.Count - 1 do  // dl:ok multiple-loop-jumps@6d1d -- REVIEWED 2026-12-23 IDXGUARD25: Continue skips a slot pair, Break ends one pair check: both are classifications
+          for J:= I + 1 to Slots.Count - 1 do
           begin
             if PassedBare(Body, Names[I]) or PassedBare(Body, Names[J]) then Continue;
             EvX:= SizeEvents(Names[I], Proc);

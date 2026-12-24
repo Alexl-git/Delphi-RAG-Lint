@@ -278,7 +278,7 @@ begin
     Dlg.Position:= poScreenCenter;
     Dlg.ClientWidth:= Dlg.ScaleValue(INPUT_WIDTH);
     ThemeUiFont(Dlg.Font, Dlg.CurrentPPI); { before the layout: the label and edit size from it }
-    Prompt:= TLabel.Create(Dlg);  // dl:ok object-leak@7300 -- REVIEWED 2026-12-23 IDETHEME25: created with Dlg as Owner; Dlg.Free frees it
+    Prompt:= TLabel.Create(Dlg);
     Prompt.Parent:= Dlg;
     Prompt.Left:= Dlg.ScaleValue(INPUT_MARGIN);
     Prompt.Top:= Dlg.ScaleValue(INPUT_MARGIN);
@@ -293,7 +293,7 @@ begin
     Edit.Width:= Prompt.Width;
     Edit.Text:= pValue;
     if Masked then Edit.PasswordChar:= MASK_CHAR;
-    Cancel:= TButton.Create(Dlg);  // dl:ok object-leak@5351 -- REVIEWED 2026-12-23 IDETHEME25: created with Dlg as Owner; Dlg.Free frees it
+    Cancel:= TButton.Create(Dlg);
     Cancel.Parent:= Dlg;
     Cancel.Caption:= 'Cancel';
     Cancel.ModalResult:= mrCancel;
@@ -301,7 +301,7 @@ begin
     Cancel.Width:= Dlg.ScaleValue(BUTTON_WIDTH);
     Cancel.Left:= Edit.Left + Edit.Width - Cancel.Width;
     Cancel.Top:= Edit.Top + Edit.Height + Dlg.ScaleValue(INPUT_MARGIN);
-    Ok:= TButton.Create(Dlg);  // dl:ok object-leak@8801 -- REVIEWED 2026-12-23 IDETHEME25: created with Dlg as Owner; Dlg.Free frees it
+    Ok:= TButton.Create(Dlg);
     Ok.Parent:= Dlg;
     Ok.Caption:= 'OK';
     Ok.ModalResult:= mrOk;
@@ -351,7 +351,7 @@ begin
     AddWrapLabel(Dlg, pText, Top, []);
     for var I: Integer:= 0 to High(pChoices) do
     begin
-      Button:= TButton.Create(Dlg);  // dl:ok object-leak@d235 -- REVIEWED 2026-12-23 IDETHEME25: created with Dlg as Owner; Dlg.Free frees it
+      Button:= TButton.Create(Dlg);
       Button.Parent:= Dlg;
       Button.Caption:= pChoices[I];
       Button.ModalResult:= CHOICE_RESULT_BASE + I;

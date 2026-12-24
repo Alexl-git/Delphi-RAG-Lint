@@ -2316,6 +2316,7 @@ type
     /// <param name="AFileId">The unit that wrote the text.</param>
     /// <param name="AScopeId">The symbol whose declaration wrote the text (a routine, a type, an alias); 0 = unit
     /// level.</param>
+    /// <param name="ADepth">The number of alias and owner hops already followed; callers leave it 0.</param>
     /// <returns>The type symbol id, or ResolveTypeNameToSymbol's answer when no enclosing class declares the name.
     /// A nested alias of a plain name (`TRec = TBase.TRec`) answers its target, read in the alias's own scope.</returns>
     /// <remarks>Delphi resolves a name inside a class through the class's members and its ancestors' before the
@@ -7257,7 +7258,7 @@ var
   { E-RENAME-RESIDUE: Delphi's own tie-break among two or more in-scope types of a name, or 0. A candidate counts
     only as a TOP-LEVEL type (its qualified name is its unit's name, a dot, its name): a nested one is visible by
     its bare name only inside its class, and where the text sits is not known here. }
-  function PickShadowingType(ACands: TList<TSymbol>; AFile: Int64; const AQual: string): Int64; // dl:ok too-many-exit-points@0600, cyclomatic-complexity@9ab2 -- REVIEWED 2026-11-07 (lane 147-B5): each Exit is one of the three Delphi tie-break rules deciding, or one of its declines (nested candidate, duplicate qualifier match, implementation-section own type, unit missing from or split across the uses sections); a flag-and-fall-through rewrite would hide which rule answered.; REVIEWED 2026-12-20 v200 SELFLINT: cyclomatic-complexity (31): one branch per Delphi tie-break rule and decline, as the exit review says
+  function PickShadowingType(ACands: TList<TSymbol>; AFile: Int64; const AQual: string): Int64; // dl:ok too-many-exit-points@ba7c, cyclomatic-complexity@9ab2 -- REVIEWED 2026-11-07 (lane 147-B5): each Exit is one of the three Delphi tie-break rules deciding, or one of its declines (nested candidate, duplicate qualifier match, implementation-section own type, unit missing from or split across the uses sections); a flag-and-fall-through rewrite would hide which rule answered.; REVIEWED 2026-12-20 v200 SELFLINT: cyclomatic-complexity (31): one branch per Delphi tie-break rule and decline, as the exit review says; REVIEWED 2026-12-23 SELFLZ25: re-measured, the reason above still holds
   var
     Picked  : TList<TSymbol>;
     BestLine, BestCol: Integer;
@@ -9786,7 +9787,7 @@ begin
   end;
 end;
 
-function TCallResolver.EnclosingClassChainDeclares(AEnclosingSymbolId: Int64;  // dl:ok too-many-exit-points@8c65 -- REVIEWED 2026-09-23: all seven exits ARE the guard clauses the rule's own remedy asks for. Three end the climb (no symbol, no parent, no owning type) and four are independent shadow hits -- member, own const/var/method, ancestor const/var/method. Routing them through one exit needs a result variable plus a found flag, which is precisely what makes a decline path unreadable in a routine whose whole job is to decline.
+function TCallResolver.EnclosingClassChainDeclares(AEnclosingSymbolId: Int64;  // dl:ok too-many-exit-points@90a3 -- REVIEWED 2026-12-23 SELFLZ25: all seven exits ARE the guard clauses the rule's own remedy asks for. Three end the climb (no symbol, no parent, no owning type) and four are independent shadow hits -- member, own const/var/method, ancestor const/var/method. Routing them through one exit needs a result variable plus a found flag, which is precisely what makes a decline path unreadable in a routine whose whole job is to decline.
   const AName: string; out AClassId: Int64): Boolean;
 var
   Kinds  : TSymbolKindSet;
@@ -15807,7 +15808,7 @@ begin
   end;
 end;
 
-function TCallResolver.ValueDeclaredText(const ASite: TReference; const AName: string; AIterating: Boolean;  // dl:ok too-many-exit-points@7b27 -- REVIEWED 2026-11-05: each exit is one independent decline (with member, uncovered local, local const, non-value member, outer class, library ancestor); a found flag would only hide them.
+function TCallResolver.ValueDeclaredText(const ASite: TReference; const AName: string; AIterating: Boolean;  // dl:ok too-many-exit-points@098c -- REVIEWED 2026-12-23 SELFLZ25: each exit is one independent decline (with member, uncovered local, local const, non-value member, outer class, library ancestor); a found flag would only hide them.
   out ADecl: TSymbol): string;
 var
   Handled : Boolean       ;

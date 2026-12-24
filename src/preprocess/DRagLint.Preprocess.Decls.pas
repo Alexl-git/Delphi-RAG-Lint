@@ -549,7 +549,7 @@ end;
 
 // Inside an open block (a begin..end, a class or record body) nothing is
 // declared; only the nesting is tracked. True when the token was consumed.
-function TPPDeclScanner.HandleBlock(const AText, L: string; AIsIdent: Boolean): Boolean; // dl:ok too-many-exit-points@8c7c -- REVIEWED 2026-10-27 each Exit consumes one class-head token
+function TPPDeclScanner.HandleBlock(const AText, L: string; AIsIdent: Boolean): Boolean; // dl:ok too-many-exit-points@72ef -- REVIEWED 2026-12-23 SELFLZ25: each Exit consumes one class-head token
 begin
   if FBlocks.Count = 0 then Exit(False);
   Result:= True;
@@ -833,7 +833,7 @@ begin
   FPrevTok:= AText;
 end;
 
-procedure TPPDeclScanner.Feed(const AText: string); // dl:ok cognitive-complexity@74f2 -- REVIEWED 2026-11-09 150 INT (re-hash only: the metric-bound hash changed, the routine did not -- untouched since 149): the tokenizer: one arm per lexical class  // dl:ok cyclomatic-complexity@86cf -- REVIEWED 2026-11-09 150 INT: same tokenizer
+procedure TPPDeclScanner.Feed(const AText: string); // dl:ok cognitive-complexity@be07, cyclomatic-complexity@4bf7 -- REVIEWED 2026-12-23 SELFLZ25: the tokenizer: one arm per lexical class; the routine did not change, only the measure
 var
   I, N, S: Integer;
   C      : Char;
