@@ -213,7 +213,7 @@ drag-lint data export --kind excel --conn-file excel.json --output C:\out\budget
 ## Limits in 1.67
 
 * `data export` writes CSV, or one new .xlsx workbook with `--to excel` (2.4, experimental); `data import` (CSV into a new Firebird database) is a later release.
-* Excel writer, not automated yet: X11 (2 M cells, module peak working set) has no test; the PIPEMOD conformance suite's write groups (C-WRITE / C-RESUME / C-OWN) do not run against the excel module (its sample has a blob column the writer refuses by design, and a read-back needs a finish step), the writer is covered by area `v240xlsxw24`.
+* Excel writer, not automated yet: X11 (2 M cells, module peak working set) has no test.
 * A blob larger than 64 KiB travels in 1 MiB chunks; the CSV module holds one row's blobs at a time.
 * The optional re-verification of the already exported prefix before a resume (`--resume-verify`) is not
   built yet.

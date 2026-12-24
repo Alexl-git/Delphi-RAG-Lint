@@ -758,6 +758,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ConstDataModule.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.SchemaSeed.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ModuleImport.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.ImportTextSize.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmRead.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadSql.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadCalc.pas"/>

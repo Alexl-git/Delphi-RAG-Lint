@@ -566,6 +566,7 @@ uses
   DRagLint.FieldRepo.ConstDataModule in '..\sql\DRagLint.FieldRepo.ConstDataModule.pas',
   DRagLint.FieldRepo.SchemaSeed in '..\sql\DRagLint.FieldRepo.SchemaSeed.pas',
   DRagLint.FieldRepo.ModuleImport in '..\sql\DRagLint.FieldRepo.ModuleImport.pas',
+  DRagLint.FieldRepo.ImportTextSize in '..\sql\DRagLint.FieldRepo.ImportTextSize.pas',
   DRagLint.FieldRepo.DfmRead in '..\sql\DRagLint.FieldRepo.DfmRead.pas',
   DRagLint.FieldRepo.DfmReadSql in '..\sql\DRagLint.FieldRepo.DfmReadSql.pas',
   DRagLint.FieldRepo.DfmReadCalc in '..\sql\DRagLint.FieldRepo.DfmReadCalc.pas',

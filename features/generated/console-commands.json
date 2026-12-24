@@ -16744,7 +16744,7 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo import-fields --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]] [--table-prefix <P>] [--zone <Z>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]",
+      "usage": "repo import-fields --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]] [--table-prefix <P>] [--zone <Z>] [--text-size <T.F|DOMAIN>=<n|text|none>[,...]] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]",
       "summary": "(experimental: fill or refresh the repository from the tables a data module describes (cap field-meta: csv, excel, paradox): the same change set as refresh-schema, dry run by default; names normalised to UPPER_CASE identifiers; no row data moves; a kind without field-meta, e.g. firebird, is refused E_CAP_MISSING; exit 0 done, 1 failure, 2 refused)\nsee wiki page: field-repository",
       "params": [
         {
@@ -16791,6 +16791,12 @@
           "name": "--zone",
           "arg": "<Z>",
           "help": "the time zone the imported date and timestamp data will get, recorded in the provenance; default: the station's.",
+          "kind": "value"
+        },
+        {
+          "name": "--text-size",
+          "arg": "<T.F|DOMAIN>=<n|text|none>[,...]",
+          "help": "make a text column (or every text column of a domain) VARCHAR(n) or BLOB text; saved with --apply, so later imports keep it; none removes it.",
           "kind": "value"
         },
         {
