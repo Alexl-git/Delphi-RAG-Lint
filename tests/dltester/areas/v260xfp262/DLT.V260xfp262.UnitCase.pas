@@ -50,35 +50,32 @@ const
     'PC: a cycle through units in their own case is named',
     'NEG: a used unit that is not indexed silences the file');
 
-{ a unit of two uses clauses, a declaration block and one routine with a local of type pType }
-function UnitText(const pName, pIntfUses, pDecl, pImplUses, pType: string): string;
+{ a unit with the interface part pIntf and the implementation part pImpl }
+function UnitText(const pName, pIntf, pImpl: string): string;
 begin
-  Result:= 'unit ' + pName + ';'#13#10'interface'#13#10 + pIntfUses + #13#10 + pDecl + #13#10'implementation'#13#10 +
-    pImplUses + #13#10;
-  if pType <> '' then
-    Result:= Result + 'procedure Go;'#13#10'var'#13#10'  X: ' + pType + ';'#13#10'begin'#13#10'end;'#13#10;
-  Result:= Result + 'end.'#13#10;
+  Result:= 'unit ' + pName + ';'#13#10'interface'#13#10 + pIntf + #13#10'implementation'#13#10 + pImpl + #13#10'end.'#13#10;
 end;
 
 procedure TDLTV260UnitCaseTest.SetupFixture;
 const
   CDecl = 'type'#13#10'  %s = class'#13#10'  end;';
+  CGo   = 'procedure Go;'#13#10'var'#13#10'  X: %s;'#13#10'begin'#13#10'end;';
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v260missuses');
   try
-    Fx.Put('lib\System.pas', UnitText('System', '', '', '', ''));
-    Fx.Put('src\uShout.pas', UnitText('uShout', '', 'const'#13#10'  UHELP = 1;'#13#10'  UMIDDLE = 2;', '', ''));
-    Fx.Put('src\uHelp.pas', UnitText('uHelp', '', '', '', ''));
-    Fx.Put('src\uDecl.pas', UnitText('uDecl', '', Format(CDecl, ['TThing']), '', ''));
-    Fx.Put('src\uLoopDecl.pas', UnitText('uLoopDecl', '', Format(CDecl, ['TLoop']), 'uses UMIDDLE;', ''));
-    Fx.Put('src\uMiddle.pas', UnitText('uMiddle', '', '', 'uses uLoopUser;', ''));
-    Fx.Put('src\uPlainDecl.pas', UnitText('uPlainDecl', '', Format(CDecl, ['TPlain']), 'uses uPlainUser;', ''));
-    Fx.Put('src\uCaseUser.pas', UnitText('uCaseUser', 'uses UHELP;', '', '', 'TThing'));
-    Fx.Put('src\uLoopUser.pas', UnitText('uLoopUser', 'uses uHelp;', '', '', 'TLoop'));
-    Fx.Put('src\uPlainUser.pas', UnitText('uPlainUser', 'uses uHelp;', '', '', 'TPlain'));
-    Fx.Put('src\uFreeUser.pas', UnitText('uFreeUser', 'uses uHelp;', '', '', 'TThing'));
-    Fx.Put('src\uGapUser.pas', UnitText('uGapUser', 'uses uNotIndexed;', '', '', 'TThing'));
+    Fx.Put('lib\System.pas', UnitText('System', '', ''));
+    Fx.Put('src\uShout.pas', UnitText('uShout', 'const'#13#10'  UHELP = 1;'#13#10'  UMIDDLE = 2;', ''));
+    Fx.Put('src\uHelp.pas', UnitText('uHelp', '', ''));
+    Fx.Put('src\uDecl.pas', UnitText('uDecl', Format(CDecl, ['TThing']), ''));
+    Fx.Put('src\uLoopDecl.pas', UnitText('uLoopDecl', Format(CDecl, ['TLoop']), 'uses UMIDDLE;'));
+    Fx.Put('src\uMiddle.pas', UnitText('uMiddle', '', 'uses uLoopUser;'));
+    Fx.Put('src\uPlainDecl.pas', UnitText('uPlainDecl', Format(CDecl, ['TPlain']), 'uses uPlainUser;'));
+    Fx.Put('src\uCaseUser.pas', UnitText('uCaseUser', 'uses UHELP;', Format(CGo, ['TThing'])));
+    Fx.Put('src\uLoopUser.pas', UnitText('uLoopUser', 'uses uHelp;', Format(CGo, ['TLoop'])));
+    Fx.Put('src\uPlainUser.pas', UnitText('uPlainUser', 'uses uHelp;', Format(CGo, ['TPlain'])));
+    Fx.Put('src\uFreeUser.pas', UnitText('uFreeUser', 'uses uHelp;', Format(CGo, ['TThing'])));
+    Fx.Put('src\uGapUser.pas', UnitText('uGapUser', 'uses uNotIndexed;', Format(CGo, ['TThing'])));
     var LibRc: Integer:= TTwinKit.Eng(Fx, ['index', Fx.P('lib'), '--db', Fx.P('lib.sqlite')]).ExitCode;
     var SrcRc: Integer:= TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.P('proj.sqlite')]).ExitCode;
     FRec.Add(CIds[0], (LibRc = 0) and (SrcRc = 0), Format('library %d, project %d', [LibRc, SrcRc]));

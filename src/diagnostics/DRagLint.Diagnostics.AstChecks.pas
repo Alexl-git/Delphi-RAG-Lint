@@ -6538,12 +6538,12 @@ var
         on EEncodingError do Lines:= nil;
       end;
     end;
-    Result:= if (ALine >= 1) and (ALine <= Length(Lines)) then Lines[ALine - 1] else '';
+    Result:= if InRange(ALine, 1, Length(Lines)) then Lines[ALine - 1] else '';
   end;
 
   { 2.6 XFP26-3: is ARef the first segment of a unit-qualified name (`System` in `System.SysUtils.Beep`)? A '.'
     follows it and it is, or begins, the name of a used unit; System is used by every unit. }
-  function IsUnitHead(const ARef: TReference): Boolean;
+  function AtUnitHead(const ARef: TReference): Boolean;
   begin
     Result:= False;
     if not StartsStr('.', TrimLeft(Copy(SourceLine(ARef.StartLine), RefEnd(ARef), MaxInt))) then Exit;
@@ -6622,7 +6622,8 @@ begin
     begin
       if (R.ReceiverText <> '') or not SameText(R.Kind, 'read') or (R.NameText = '') then Continue;
       var Vals: TArray<TScopedVal>:= ScopedValuesNamed(R.NameText);
-      if (Vals = nil) or IsUnitHead(R) then Continue;
+      if Vals = nil then Continue;
+      if AtUnitHead(R) then Continue;
       var Bound: TSymbol:= Default(TSymbol);
       if R.SymbolId > 0 then Bound:= AStore.GetSymbolById(R.SymbolId);
       { An index parsed before E14 may still bind the bare name to the scoped
