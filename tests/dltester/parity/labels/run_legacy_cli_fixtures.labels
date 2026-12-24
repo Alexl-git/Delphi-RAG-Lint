@@ -1,0 +1,48 @@
+# run_legacy_cli_fixtures	static+runtime labels; run on the PS26-10A lane engine
+SELF-TEST: registry comparison (equal=pass, empty=pass, changed value=fail, added value=fail)	static+runtime	1	
+SELF-TEST: registry restore (exported key: changed+added value undone; absent key: removed again)	static+runtime	1	
+T35_rename_dry	static+runtime	1	
+T36_rename_apply	static+runtime	1	
+T37_mcp_rename	static+runtime	1	
+T38_doc_stub	static+runtime	1	
+T39_deadcode	static+runtime	1	
+T41_test_stub	static+runtime	1	
+T42_format	static+runtime	1	
+T42_outline	static+runtime	1	
+T43_scanfilter	static+runtime	1	
+T44_lint_pack	static+runtime	1	
+T44_usages	static+runtime	1	
+T53_parser_error	static+runtime	1	
+T56_lint_rules_v032	static+runtime	1	
+T60_workspace_index	static+runtime	1	
+T61_hovertracker	static+runtime	1	
+T62_lint_rules_v035	static+runtime	1	
+T_resolve_uses	static+runtime	1	
+T28_notifier	static+runtime	1	
+T29_settings	static+runtime	1	
+T30_keyboard	static+runtime	1	
+T31_hoverform	static+runtime	1	
+T32_completionform	static+runtime	1	
+T33_signatureform	static+runtime	1	
+T34_save_setting	static+runtime	1	
+T40_compile_parser	static+runtime	1	
+T43_refactorform	static+runtime	1	
+T47_regcolors	static+runtime	1	
+T48_diag_cache	static+runtime	1	
+T51_structure	static+runtime	1	
+T54_settings_scan_libraries	static+runtime	1	
+T55_codelens_cache	static+runtime	1	
+T57_usages_form	static+runtime	1	
+T58_symbolsearch_form	static+runtime	1	
+T59_workspace_config	static+runtime	1	
+T63_lint_config_roundtrip	static+runtime	1	
+T64_lint_options_compile	static+runtime	1	
+T65_profile_apply	static+runtime	1	
+T66_open_source_path	static+runtime	1	
+T68_draglint_uri	static+runtime	1	
+T67_compile_fail	static+runtime	1	
+run_phase1_e2e	static+runtime	1	
+owner plugin settings untouched	static+runtime	1	
+no fixture wrote a DCU under src\	static+runtime	1	
+POSITIVE CONTROL: all 41 fixtures were attempted	static+runtime	1	
+test settings key removed	static	1	

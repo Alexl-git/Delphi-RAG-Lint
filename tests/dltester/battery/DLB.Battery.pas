@@ -626,7 +626,7 @@ begin
   for var U: string in FUntracked do
     Say(Format('      %s  -- exists only in THIS tree; a clean checkout does not enumerate it', [TDLBDiscover.RelPath(FRepo, U)]));
   var Bats: Integer:= TDLBTree.LegacyBat(FRepo, Dark);
-  Say(Format('  legacy .bat tests                                : %d (%d now driven by run_*.ps1)', [Bats, Bats - Dark]));
+  Say(Format('  legacy .bat tests                                : %d (%d driven by a DLTester twin)', [Bats, Bats - Dark]));
   Say(Format('  ... still reached by NOTHING (status unknown)    : %d', [Dark]));
   if Dark > 0 then Say('      see docs\INBOX-68-bat-tests-are-invisible-to-the-battery.md');
   Say(Format('  excluded by policy                               : %d', [FExcluded]));

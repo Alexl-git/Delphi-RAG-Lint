@@ -1035,7 +1035,12 @@ uses
   DLT.Ps2607b.PpProfileIn in 'areas\ps2607b\DLT.Ps2607b.PpProfileIn.pas',
   DLT.Area.Ps2608a in 'areas\ps2608a\DLT.Area.Ps2608a.pas',
   DLT.Ps2608a.VerifyIndex in 'areas\ps2608a\DLT.Ps2608a.VerifyIndex.pas',
-  DLT.Ps2608a.PipemodLayout in 'areas\ps2608a\DLT.Ps2608a.PipemodLayout.pas';
+  DLT.Ps2608a.PipemodLayout in 'areas\ps2608a\DLT.Ps2608a.PipemodLayout.pas',
+  DLT.Area.V260ps2610a in 'areas\v260ps2610a\DLT.Area.V260ps2610a.pas',
+  DLT.V260ps2610a.Common in 'areas\v260ps2610a\DLT.V260ps2610a.Common.pas',
+  DLT.V260ps2610a.Registry in 'areas\v260ps2610a\DLT.V260ps2610a.Registry.pas',
+  DLT.V260ps2610a.Doctests in 'areas\v260ps2610a\DLT.V260ps2610a.Doctests.pas',
+  DLT.V260ps2610a.LegacyCompiled in 'areas\v260ps2610a\DLT.V260ps2610a.LegacyCompiled.pas';
 
 const
   EXIT_FAILED = 1;

@@ -197,9 +197,9 @@ end;
 class function TDLBDiscover.BudgetFloor(const pName: string): Integer;
 const
   { run_battery.ps1 $RunnerBudgetSec, verbatim (the reasons are in that file). }
-  NAMES: array[0..5] of string = ('run_doctests_v021.ps1', 'run_lint_tests.ps1', 'run_fix_fixtures.ps1',
+  NAMES: array[0..4] of string = ('run_lint_tests.ps1', 'run_fix_fixtures.ps1',
     'run_docregions_equivalence.ps1', 'run_featuregen_tests.ps1', 'run_dltester.ps1');
-  SECS: array[0..5] of Integer = (3000, 2100, 1200, 2400, 1500, 2400);
+  SECS: array[0..4] of Integer = (2100, 1200, 2400, 1500, 2400);
 begin
   for var I: Integer:= Low(NAMES) to High(NAMES) do
     if SameText(NAMES[I], pName) then Exit(SECS[I]);
