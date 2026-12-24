@@ -4,7 +4,7 @@ REM Usage: build_draglint_win64.bat [-NoStage]
 REM   -NoStage  build + stage ONLY beside the linked exe (src\cli\Win64\Debug: tree-sitter DLLs,
 REM             rules\, casts.castlib, sqlite3.dll) and stop BEFORE anything is written to
 REM             third_party\dll-win64 (engine, switch, uri handler, stage-engine.ps1). For lane worktrees
-REM             and measurements; the default (no argument) is unchanged.
+REM             and measurements; the default (no argument) is unchanged. -NoStage also builds WITH EurekaLog + a detailed .map (ENGINEEL26).
 setlocal
 set NOSTAGE=
 if /I "%~1"=="-NoStage" set NOSTAGE=1
@@ -17,9 +17,27 @@ set ROOT=%HERE%..
 set STAGEDIRS="%ROOT%\src\cli\Win64\Debug" "%ROOT%\third_party\dll-win64"
 if defined NOSTAGE set STAGEDIRS="%ROOT%\src\cli\Win64\Debug"
 
+REM ENGINEEL26 (owner ruling 2026-12-23): a -NoStage (lane / test) engine carries EurekaLog and keeps a detailed .map, so a crash gives a readable
+REM stack. The release engine (no -NoStage) is built exactly as before: no EurekaLog units, no .map. The property is DL_ENGINE_EL, not the DL_EUREKALOG
+REM env that pack-lint-release.ps1 sets for the viewer / console. DL_ENGINE_EL=0 in the environment turns it off; unset = on when ecc32 is installed.
+set ECC=C:\Program Files (x86)\Neos Eureka S.r.l\EurekaLog 7\Bin64\ecc32.exe
+set ELENGINE=0
+if defined NOSTAGE if exist "%ECC%" set ELENGINE=1
+if defined NOSTAGE if "%DL_ENGINE_EL%"=="0" set ELENGINE=0
+
 cd /D "%ROOT%\src\cli"
-msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal drag-lint.dproj
+if "%ELENGINE%"=="1" (set ELPROP=/p:DL_ENGINE_EL=1) else (set ELPROP=)
+msbuild /t:Build /p:Config=Debug /p:Platform=Win64 %ELPROP% /v:minimal drag-lint.dproj
 if errorlevel 1 exit /b 1
+if "%ELENGINE%"=="1" (
+  "%ECC%" "--el_alter_exe=%ROOT%\src\cli\drag-lint.dproj;%ROOT%\src\cli\Win64\Debug\drag-lint.exe" --el_buildconfig=Debug --el_platform=Win64
+  if errorlevel 1 (
+    echo ERROR: EurekaLog post-process failed -- drag-lint.exe would not start; deleted
+    del /Q "%ROOT%\src\cli\Win64\Debug\drag-lint.exe" 2>NUL
+    exit /b 1
+  )
+  echo OK: -NoStage engine built WITH EurekaLog + detailed .map
+)
 
 REM Stage the tree-sitter companions NEXT TO THE LINKED EXE, not only next to the
 REM staged copy. The .pas declarations import them implicitly, so the loader needs

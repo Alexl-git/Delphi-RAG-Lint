@@ -77,6 +77,12 @@
         <VerInfo_Keys>CompanyName=;FileDescription=$(MSBuildProjectName);FileVersion=1.0.0.0;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=$(MSBuildProjectName);ProductVersion=1.0.0.0;Comments=</VerInfo_Keys>
         <VerInfo_Locale>1033</VerInfo_Locale>
     </PropertyGroup>
+    <!-- ENGINEEL26: EurekaLog + a detailed .map only when DL_ENGINE_EL=1 (build_draglint_win64.bat -NoStage sets it; deliberately NOT the DL_EUREKALOG env that pack-lint-release.ps1 sets for the viewer/console, so the release engine never gets it). -->
+    <PropertyGroup Condition="'$(Base)'!='' and '$(DL_ENGINE_EL)'=='1'">
+        <DCC_Define>DL_EUREKALOG;EUREKALOG;EUREKALOG_VER7;$(DCC_Define)</DCC_Define>
+        <DCC_MapFile>3</DCC_MapFile>
+        <DCC_DcuOutput>.\$(Platform)\$(Config)\el</DCC_DcuOutput>
+    </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1)'!=''">
         <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
         <DCC_DebugDCUs>true</DCC_DebugDCUs>

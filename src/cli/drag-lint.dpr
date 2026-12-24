@@ -59,6 +59,17 @@ program drag_lint;
 
 uses
   DRagLint.CLI.HeapMM in 'DRagLint.CLI.HeapMM.pas', { 2.1 PARWALK2: MUST stay first (before System.SysUtils): process-heap memory manager when the walk runs workers }
+  {$IFDEF DL_EUREKALOG} { ENGINEEL26: lane/test builds only (-NoStage); never the release engine }
+  EMemLeaks,
+  EResLeaks,
+  EDebugExports,
+  EFixSafeCallException,
+  EMapWin32,
+  EAppConsole,
+  EDialogConsole,
+  EFileMemory,
+  ExceptionLog7,
+  {$ENDIF DL_EUREKALOG}
   System.SysUtils,
   TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',
   TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
@@ -956,6 +967,12 @@ uses
   DRagLint.V260.CreateProcQuote in '..\lint\v260\DRagLint.V260.CreateProcQuote.pas';
 
 begin
+  {$IFDEF DL_EUREKALOG}
+  { ENGINEEL26: memory-backed debug info (no swap file in TEMP) and crash reports beside the exe, as DLTester1 does }
+  EFileMemory._Storage:= TStorageMemoryStream;
+  CurrentEurekaLogOptions.SaveLogFile:= True;
+  CurrentEurekaLogOptions.OutputPath:= ExtractFilePath(ParamStr(0)) + 'el-reports';
+  {$ENDIF DL_EUREKALOG}
   { ONE number format, whatever the machine's locale. Every figure the engine
     PRINTS -- stage timings, "Done. ... 58.13s", section summaries, contrast
     ratios -- went through Format/FloatToStr with the OS separators, so a pt-BR
