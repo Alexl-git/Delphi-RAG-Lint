@@ -1093,10 +1093,10 @@ procedure ResetClassRelationReads;
 /// <summary>Store reads made on this thread by Build's "is this routine name unique?" test (the gate of the
 /// unresolved-name callers) since ResetLeafNameReads (a test seam, 2.6 LINTPERF26).</summary>
 /// <returns>The number of those reads that went to a store, not to the facts run memo.</returns>
-function LeafNameReads: Integer;
+function LeafNameReads: Integer;  // dl:ok unused-public-symbol@482f -- FPMERGE26: test seam of the run memo, called by DLT.V260lintperf26.RunMemos
 
 /// <summary>Sets LeafNameReads of this thread back to zero.</summary>
-procedure ResetLeafNameReads;
+procedure ResetLeafNameReads;  // dl:ok unused-public-symbol@3efa -- FPMERGE26: test seam of the run memo, called by DLT.V260lintperf26.RunMemos
 
 /// <summary>True when pSym is the signature-less `external` completion clause of a routine declared in
 /// full just before it (`function InitializeAcl; external advapi32 name 'InitializeAcl';`).</summary>
