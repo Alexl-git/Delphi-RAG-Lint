@@ -637,7 +637,7 @@ var
       Arm:= N.NamedChild(I);
       if Arm.NodeType = 'kElse' then InElse:= True
       else if InElse and (Arm.NodeType <> 'kEnd') and (Arm.NodeType <> 'comment') then
-        ElseTxt:= ElseTxt + ' ' + NodeText(Arm, Src);
+        ElseTxt:= ElseTxt + ' ' + NodeText(Arm, Src);  // dl:ok concat-in-loop@c0b1 -- REVIEWED 2026-12-23 SELFLZ25: the else part of one case: a handful of short statements, joined once per case
     end;
     ElseTxt:= Squash(ElseTxt);
     while (ElseTxt <> '') and (ElseTxt[Length(ElseTxt)] = ';') do ElseTxt:= Trim(Copy(ElseTxt, 1, Length(ElseTxt) - 1));
@@ -712,7 +712,7 @@ var
             Fst:= AParent.NamedChild(J);
             Break;
           end;
-        if (not Prv.IsNull) and (not Fst.IsNull) and (Prv.EndPoint.Row < Stmt.StartPoint.Row)
+        if (not Prv.IsNull) and (not Fst.IsNull) and (Prv.EndPoint.Row < Stmt.StartPoint.Row)  // dl:ok boolean-expression-complexity@6182 -- REVIEWED 2026-12-23 SELFLZ25: two neighbour tests of the same shape; LeadingIndent sets PKind, so each kind test must follow its own call
           and (LeadingIndent(PF.RawSrc, Integer(Prv.StartByte), PKind) = NextIndent) and (PKind = NKind)
           and (LeadingIndent(PF.RawSrc, Integer(Fst.StartByte), PKind) = NextIndent) and (PKind = NKind) then
         begin

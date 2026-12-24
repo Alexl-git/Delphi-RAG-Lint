@@ -95,7 +95,7 @@ const
   EXIT_OK = 0;
   EXIT_USAGE = 2;
   EXIT_UNKNOWN_FLAG = 3;
-  KEY_PASSWORD = 'password';  // dl:ok hardcoded-credential@0c32 -- REVIEWED 2026-12-05 v167 PIPEMOD-HOST: the KEY NAME of the connection object the password from --password-stdin is stored under, not a secret
+  KEY_PASSWORD = 'password';
   E_USAGE = 'E_USAGE';
   E_CONN = 'E_CONN';
   CHAIN_SHOWN = 16;

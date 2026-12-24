@@ -419,7 +419,7 @@ var
         end;
       end;
 
-      MaxBucket := 400; { perf guard: above it a bucket is streamed against its first window }  // dl:ok large-magic-number@2bf5, magic-literal@2bf5 -- REVIEWED 2026-11-21 SLZ-S04: literal 400,2,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+      MaxBucket := 400; { perf guard: above it a bucket is streamed against its first window }  // dl:ok magic-literal@2bf5 -- REVIEWED 2026-11-21 SLZ-S04: literal 400,2,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
       for Lst in Buckets.Values do
       begin
         if Lst.Count < 2 then Continue;
