@@ -174,7 +174,8 @@ begin
         CloseHandle(H);
       end;
       Assert.AreEqual(0, Status, 'NtQueryInformationProcess');
-      Assert.AreEqual(UINT(ChildHardMode), Mode, 'ProcessDefaultHardErrorMode of the child');
+      { SEM_NOALIGNMENTFAULTEXCEPT: SetErrorMode(0) cannot clear it, so a tester that already has it hands it to the child; not part of the contract }
+      Assert.AreEqual(UINT(ChildHardMode), Mode and not SEM_NOALIGNMENTFAULTEXCEPT, 'ProcessDefaultHardErrorMode of the child');
       Client.Shutdown;
     finally
       Client.Free;

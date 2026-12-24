@@ -132,7 +132,7 @@ begin
   begin
     Args:= Args + [A];
   end;
-  Args:= Args + ['--rule', RULE_NAME, '--json'];
+  Args:= Args + ['--rule', RULE_NAME, '--json', '--notices-in-findings'];  { 2.4 META24: a note is in the array only on request }
   var R: TDLProcResult:= TT3s2.GoEnv(FFx, Args, [SEAM_VAR, pSleep]);
   pStdErr:= R.StdErr;
   Result:= [R.StdOut];
@@ -174,7 +174,7 @@ begin
   begin
     TFile.Copy(TDLPaths.Repo(NAME_FIXTURE + NAME_FORM + Ext), FFx.P(NAME_FORM + Ext));
   end;
-  var R: TDLProcResult:= TT3s2.GoEnv(FFx, ['lint', FFx.P(NAME_FORM + '.pas'), '--enable', RULE_NAME, '--json'],
+  var R: TDLProcResult:= TT3s2.GoEnv(FFx, ['lint', FFx.P(NAME_FORM + '.pas'), '--enable', RULE_NAME, '--json', '--notices-in-findings'],
     [SEAM_VAR, RULE_NAME + SLOW_PAST_DEFAULT]);
   var Got: TArray<string>:= RulesOf(R.StdOut);
   Assert.AreEqual(0, Count(Got, RULE_NAME), 'findings: ' + string.Join(',', Got));
