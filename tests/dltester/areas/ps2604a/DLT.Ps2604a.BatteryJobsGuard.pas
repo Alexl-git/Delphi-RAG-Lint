@@ -280,7 +280,7 @@ begin
   var DriverText: string:= ReadText(Driver);
   FRec.Add(ID_JOBS, TRegEx.IsMatch(DriverText, '\[int\]\$Jobs\s*=\s*1', [roIgnoreCase]),
     'must default to 1 - the serial path is the reference every green claim is measured against');
-  FRec.Add(ID_MARKER, Like(DriverText, 'dl:serial'), '');
+  FRec.Add(ID_MARKER, Like(DriverText, 'dl:serial'));
 
   var Runners: TArray<string>:= [];
   for var R: string in AllRunners(TestsRoot) do
@@ -301,7 +301,8 @@ begin
   for var I: Integer:= 0 to High(Marked) do
     if Length(Reasons[I]) < MIN_REASON then
       Vague:= Vague + IfThen(Vague = '', '', ', ') + ExtractFileName(Marked[I]);
-  FRec.Add(ID_NOT_EMPTY, (Length(Marked) > 0) or MarkerIsRead, Format('%d runner(s) enumerated, %d quarantined, and the reader misses a planted marker: the marker regex stopped matching', [Length(Runners), Length(Marked)]));
+  var ReaderWorks: Boolean:= MarkerIsRead; { proved on every run, also while real markers exist }
+  FRec.Add(ID_NOT_EMPTY, ReaderWorks, Format('%d runner(s) enumerated, %d quarantined, and the reader misses a planted marker: the marker regex stopped matching', [Length(Runners), Length(Marked)]));
   FRec.Add(ID_REASON, Vague = '', 'vague: ' + Vague);
 
   // runners measured flaky under -Jobs 8 stay quarantined; the list is empty since every member was retired into a DLTester twin
@@ -386,7 +387,7 @@ begin
         for var K: string in Pl.Keys do
           if K.StartsWith('planted_safe') then
             SafeSeen:= True;
-        FRec.Add(ID_PLANT_SAFE, not SafeSeen, '');
+        FRec.Add(ID_PLANT_SAFE, not SafeSeen);
       finally
         Pl.Free;
       end;
@@ -407,7 +408,7 @@ begin
     FRec.Add(ID_PROXY_CTL, (Length(Replanted) = 1) and (Replanted[0] = CONTROL_NAME),
       'if this passes vacuously the check above proves nothing');
     TFile.Delete(ControlPath);
-    FRec.Add(ID_CLEANED, not TFile.Exists(ControlPath) and not TFile.Exists(TPath.Combine(TestsRoot, 'autotest\' + CONTROL_NAME)), '');
+    FRec.Add(ID_CLEANED, not TFile.Exists(ControlPath) and not TFile.Exists(TPath.Combine(TestsRoot, 'autotest\' + CONTROL_NAME)));
   finally
     TDLWorkDir.Drop(Control);
   end;
