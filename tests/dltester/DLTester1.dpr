@@ -1159,7 +1159,9 @@ uses
   DLT.Ps2606a.FeatureRegistryGuard in 'areas\ps2606a\DLT.Ps2606a.FeatureRegistryGuard.pas',
   DLT.TempGrowth in 'common\DLT.TempGrowth.pas',
   DLT.Area.Ps2604b in 'areas\ps2604b\DLT.Area.Ps2604b.pas',
-  DLT.Ps2604b.BusyBeat in 'areas\ps2604b\DLT.Ps2604b.BusyBeat.pas';
+  DLT.Ps2604b.BusyBeat in 'areas\ps2604b\DLT.Ps2604b.BusyBeat.pas',
+  DLT.Area.V260declaredif26 in 'areas\v260declaredif26\DLT.Area.V260declaredif26.pas',
+  DLT.V260declaredif26.ProjectDeclared in 'areas\v260declaredif26\DLT.V260declaredif26.ProjectDeclared.pas';
 
 const
   EXIT_FAILED = 1;
