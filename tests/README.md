@@ -118,8 +118,8 @@ are never executed by the driver:
 Miscounting `_manifest_common.ps1` as a runner is what produced three separate
 runner-count disagreements during Phase 3. It is a helper.
 
-`tests/*.bat` (`run_v0*_doctests.bat`, `run_phase1_e2e.bat`) and `tests/fixtures/T*.bat`
-are older batch harnesses, not part of the PowerShell battery.
+`tests/fixtures/T*.bat` are older batch fixtures, run one by one by the DLTester twin
+`DLT.T5cs2.LegacyCliFixtures`; the compiled `T*.dpr` fixtures and the doctest sections are area `v260ps2610a`.
 
 ## Gotchas a new runner should respect
 

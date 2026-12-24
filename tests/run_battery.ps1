@@ -209,8 +209,8 @@ param(
   #
   # The failure mode is specific and is a property of the SERIAL loop below: it
   # prints '[ 12/486] tests/... ... ' with -NoNewline and then BLOCKS inside
-  # WaitForExit until that one runner finishes. tests\doctests\run_doctests_v021
-  # alone is ~188 s and tests\lint\run_lint_tests is ~261 s, so the console can
+  # WaitForExit until that one runner finishes. tests\lint\run_lint_tests
+  # alone is ~261 s, so the console can
   # sit on a half-written line for four and a half minutes with no cursor
   # movement. That is indistinguishable from a finished run at a prompt, which
   # is exactly the confusion reported.
@@ -487,39 +487,19 @@ foreach ($u in $untrackedRunners) {
 # build, so a run against the dead binary was indistinguishable from a real one.
 # Run as they stood, 15 of 27 sections FAILED; repointed, all 27 PASS.
 #
-# Now: tests\run_doctests_v021.ps1 (a real runner, enumerated above) drives
-# run_v021_doctests.bat and its 21 .bat fixtures. The v016-v020 drivers were
-# strict subsets and are deleted. The REMAINDER is what this line is for -- it
-# is not "some old files", it is the part of the suite still nobody can see.
-#
-# The unreached ones are NOT run here on purpose: their pass/fail status is
-# unknown, and running them inside the gate everything else depends on would
-# convert that unknown into unattributed red. Triage is its own job -- see
-# docs\INBOX-68-bat-tests-are-invisible-to-the-battery.md.
-# Counted from the two runners' own contents, so the number cannot drift from
-# what is actually driven: whichever fixtures they name are covered, and the
-# remainder is what nobody runs.
+# Now: the DLTester twins (areas v260ps2610a and t5cs2) hold every one of them. The 16 that
+# are still .bat files are the FIXTURES list of DLT.T5cs2.LegacyCliFixtures.pas, read here so
+# the number cannot drift from what is driven; the remainder is what nobody runs.
 $legacyBat  = @(Get-ChildItem -Path (Join-Path $repoRoot 'tests') -Filter '*.bat' -Recurse -File -ErrorAction SilentlyContinue)
 $covered    = New-Object System.Collections.Generic.HashSet[string]
-$v021Driver = Join-Path $repoRoot 'tests\run_v021_doctests.bat'
-if (Test-Path $v021Driver) {
-  [void]$covered.Add('run_v021_doctests')
-  foreach ($m in [regex]::Matches((Get-Content $v021Driver -Raw), 'fixtures\\([A-Za-z0-9_]+)\.bat')) {
-    [void]$covered.Add($m.Groups[1].Value)
-  }
-}
-$legacyRunner = Join-Path $repoRoot 'tests\run_legacy_cli_fixtures.ps1'
-if (Test-Path $legacyRunner) {
-  # Both lists it drives: the T* fixtures under tests\fixtures\ and the
-  # root-level drivers (run_phase1_e2e). Matching only 'T...' would leave the
-  # latter counted as dark forever -- a banner that under-reports its own
-  # coverage trains readers to ignore it.
-  foreach ($m in [regex]::Matches((Get-Content $legacyRunner -Raw), "'((?:T|run_)[A-Za-z0-9_]+)'")) {
+$legacyTwin = Join-Path $repoRoot 'tests\dltester\areas\t5cs2\DLT.T5cs2.LegacyCliFixtures.pas'
+if (Test-Path $legacyTwin) {
+  foreach ($m in [regex]::Matches((Get-Content $legacyTwin -Raw), "'(T[A-Za-z0-9_]+)'")) {
     [void]$covered.Add($m.Groups[1].Value)
   }
 }
 $darkNames = @($legacyBat | Where-Object { -not $covered.Contains([IO.Path]::GetFileNameWithoutExtension($_.Name)) })
-Write-Host ("  legacy .bat tests                                : {0} ({1} now driven by run_*.ps1)" -f `
+Write-Host ("  legacy .bat tests                                : {0} ({1} driven by a DLTester twin)" -f `
             $legacyBat.Count, ($legacyBat.Count - $darkNames.Count))
 Write-Host ("  ... still reached by NOTHING (status unknown)    : {0}" -f $darkNames.Count) `
            -ForegroundColor $(if ($darkNames.Count -gt 0) { 'Yellow' } else { 'Gray' })
@@ -738,13 +718,12 @@ $effectiveTimeout = $(if ($Jobs -gt 1) { $TimeoutSec * 2 } else { $TimeoutSec })
 # Explicit longer budgets for runners whose measured time under load exceeds the
 # default. Keyed by runner file name; the value is a FLOOR in seconds (the budget
 # is max(default, value)), so -TimeoutSec can still only raise it. The runner's
-# checks are untouched. doctests_v021: passes alone, ~1060 s under load (the default
-# 600 s killed it as a TIMEOUT on a busy box). 1.42 int1 battery (2026-11-03): doctests_v021
-# took 2016 s and fix_fixtures 577 s of 600 under load -- floors raised to ~1.5x / 2x those.
+# checks are untouched. 1.42 int1 battery (2026-11-03): fix_fixtures took 577 s of 600 under
+# load -- floor raised to 2x that.
 # 1.52.3 INT-FINAL (2026-11-22): run_lint_tests took 1135 s standalone at INT-W2b and 1423 s standalone
 # (458/0) on the merged INT-FINAL build -- TIMEOUT at 1200 both in the -Jobs 4 battery and serially;
 # floor raised to 2100 (~1.5x the measured standalone time).
-$RunnerBudgetSec = @{ 'run_doctests_v021.ps1' = 3000; 'run_lint_tests.ps1' = 2100; 'run_fix_fixtures.ps1' = 1200; 'run_docregions_equivalence.ps1' = 2400; 'run_featuregen_tests.ps1' = 1500; 'run_dltester.ps1' = 14400; 'run_pipemod_paradox.ps1' = 1800 }
+$RunnerBudgetSec = @{ 'run_lint_tests.ps1' = 2100; 'run_fix_fixtures.ps1' = 1200; 'run_docregions_equivalence.ps1' = 2400; 'run_featuregen_tests.ps1' = 1500; 'run_dltester.ps1' = 14400; 'run_pipemod_paradox.ps1' = 1800 }
 # run_featuregen_tests (v164 BATTFIX): builds FeatureGenTests + harvests the live plugin index; 794 s in the 1.63 INT
 # battery (-Jobs, budget 1200) and 918 s on 2026-11-29 -> TIMEOUT at the serial 600 s default in 1.64 INT; floor 1500 s.
 # run_pipemod_paradox (v167 COLLECTOR): C-MEM alone generates the 2,000,000-row table in 579 s (INT battery, serial), so the 600 s default timed out before the later steps; floor 1800 s.

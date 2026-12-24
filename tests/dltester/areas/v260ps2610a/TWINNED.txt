@@ -1,0 +1,7 @@
+# PS26-10A (2.6) -- the two drivers of the legacy .bat fixtures, area v260ps2610a; proof rows PARITY / RED here, AGREE in parity\AGREE.tsv
+run_doctests_v021.ps1 -> DLT.V260ps2610a.Doctests   (27 sections + count = 28 tests; engine calls and dcc64 builds are made in Delphi, no .bat, no PowerShell) DELETED 2.6 PS26-10A (exe-mode AGREE PASS/PASS, same engine) with tests\run_v021_doctests.bat, tests\fixtures\build_fixture_exe.bat and the T1, T8..T27 .bat files
+run_legacy_cli_fixtures.ps1 -> DLT.V260ps2610a.LegacyCompiled + DLT.T5cs2.LegacyCliFixtures   (41 fixtures: 25 here, 16 pure-CLI ones in t5cs2; with the guards and self-tests 32 + 16 tests) DELETED 2.6 PS26-10A (exe-mode AGREE PASS/PASS, same engine) with tests\run_phase1_e2e.bat and the 23 .bat files of the compiled fixtures
+# Listed, no test: the last step of run_v021_doctests.bat (index src with the deployed engine, print the symbol_docs count) -- it compared nothing and wrote tests\draglint_self.sqlite
+# Listed, not asserted: run_phase1_e2e announced 'query --name DoBer (fuzzy typo, expect DoBar candidate)'; the 2.4.0 engine answers 0 matches
+# Baseline: T63, T64 and T65 did not compile in the runner on f0b2f679d (F2613 DRagLint.Project.Settings, src\project missing on their unit path). The path was added to the three .bat files first; the PASS of the AGREE row is with that repair
+# Differences on purpose: every compiled program must also exit 0; T67 needs an Error: line in the log; the DCU guard skips Win32 / Win64 output folders, where other twins build at the same time

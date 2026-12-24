@@ -1,0 +1,4 @@
+# run_doctests_v021	static+runtime labels; run on the PS26-10A lane engine
+driver exits 0	static+runtime	1	
+POSITIVE CONTROL: all 27 sections actually ran	static+runtime	1	
+no section reported FAIL	static+runtime	1	
