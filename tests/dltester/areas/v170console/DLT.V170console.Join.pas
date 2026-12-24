@@ -70,6 +70,7 @@ uses
   DRagLint.Console.Catalog,
   DRagLint.Console.Writes,
   DLT.GuiDriver,
+  DLT.T4e.BuiltExes,
   DLT.Paths,
   DLT.Process,
   DLT.Temp;
@@ -101,7 +102,6 @@ const
     + '{"name":"--in","arg":"<f>","kind":"path-file","required":true}]}]}';
   ENGINE_FILES: array[0..4] of string = ('drag-lint.exe', 'sqlite3.dll', 'tree-sitter.dll', 'tree-sitter-delphi13.dll',
     'tree-sitter-dfm.dll');
-  BUILD_MS = 180000;
   MIN_REAL_VERBS = 200;
 
 function OneForm(const pJson: string): TDLCommandForm;
@@ -263,9 +263,7 @@ procedure TDLTV170ConsoleJoinGuiTest.SetupFixture;
 var
   R: TDLProcResult;
 begin
-  FExe := TDLPaths.Repo('src\tools\dl-console\Win64\Debug\dl-console.exe');
-  R := TDLProcess.Run(GetEnvironmentVariable('ComSpec'), ['/c', TDLPaths.Repo('build\build_dl_console.bat')], '', BUILD_MS);
-  Assert.AreEqual(0, R.ExitCode, R.Both);
+  FExe := DlConsoleExe;
   FEngine := TPath.Combine(MakeEngineFolder, ENGINE_FILES[0]);
 end;
 

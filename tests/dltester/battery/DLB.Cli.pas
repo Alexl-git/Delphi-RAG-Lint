@@ -1,0 +1,299 @@
+unit DLB.Cli;
+
+/// <summary>The command line of DLBattery.exe: which verb runs, and the options of every verb but the battery itself.</summary>
+/// <remarks>Exit code 2 for an unknown option, printed with the usage text. Stateless.</remarks>
+
+interface
+
+uses
+  DLB.Tester;
+
+type
+  /// <summary>Verb dispatch.</summary>
+  TDLBCli = class
+  public
+    /// <summary>Runs what the arguments ask for.</summary>
+    /// <param name="pArgs">Arguments without the exe; a first one that is no verb belongs to the battery.</param>
+    /// <returns>The process exit code.</returns>
+    class function Main(const pArgs: TArray<string>): Integer; static;
+    /// <summary>Parses the options of the run verb.</summary>
+    /// <param name="pArgs">Arguments after the verb.</param>
+    /// <param name="pOpt">Out: the options, Repo filled in only when given.</param>
+    /// <exception cref="EArgumentException">An unknown option, or a value is missing or wrong.</exception>
+    class procedure ParseRun(const pArgs: TArray<string>; out pOpt: TDLBTestOptions); static;
+    /// <summary>The help text.</summary>
+    /// <returns>Several lines.</returns>
+    class function Usage: string; static;
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.StrUtils,
+  System.IOUtils,
+  DLB.Battery,
+  DLB.Build,
+  DLB.Glob,
+  DLB.Parity,
+  DLB.Prepare,
+  DLB.Report,
+  DLB.Tiers,
+  DLB.Tree;
+
+const
+  EXIT_USAGE = 2;
+
+type
+  { Walks over option names and their values. }
+  TArgs = record
+    Items: TArray<string>;
+    At: Integer;
+    Name: string;
+    constructor Create(const pItems: TArray<string>);
+    function Next: Boolean;
+    function Value: string;
+    function IntValue: Integer;
+    function FloatValue: Double;
+    procedure Unknown;
+  end;
+
+constructor TArgs.Create(const pItems: TArray<string>);
+begin
+  Items:= pItems;
+  At:= -1;
+  Name:= '';
+end;
+
+function TArgs.Next: Boolean;
+begin
+  Inc(At);
+  Result:= At <= High(Items);
+  if Result then Name:= Items[At].ToLower;
+end;
+
+function TArgs.Value: string;
+begin
+  if At >= High(Items) then raise EArgumentException.Create(Name + ' needs a value');
+  Inc(At);
+  Result:= Items[At];
+end;
+
+function TArgs.IntValue: Integer;
+begin
+  var S: string:= Value;
+  if not TryStrToInt(S, Result) then raise EArgumentException.CreateFmt('%s: not a number: %s', [Name, S]);
+end;
+
+function TArgs.FloatValue: Double;
+begin
+  var S: string:= Value;
+  if not TryStrToFloat(S, Result, TFormatSettings.Invariant) then raise EArgumentException.CreateFmt('%s: not a number: %s', [Name, S]);
+end;
+
+procedure TArgs.Unknown;
+begin
+  raise EArgumentException.Create('unknown argument: ' + Name);
+end;
+
+{ The repo root: --repo, else the checkout this exe lies in. }
+function RepoOf(const pGiven: string): string;
+begin
+  Result:= if pGiven <> '' then pGiven else TDLBTree.FindRepo(ExtractFilePath(ParamStr(0)));
+  if Result = '' then raise EArgumentException.Create('no repo (tests\dltester\battery\DLBattery.dpr) above the exe; pass --repo <dir>');
+  Result:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(Result));
+end;
+
+{ An exe older than its sources tests with yesterday's rules; say so, the bootstrap rebuilds it in seconds. }
+procedure WarnWhenStale(const pRepo: string);
+begin
+  var Dir: string:= TPath.Combine(pRepo, 'tests\dltester\battery');
+  if not SameText(TPath.GetFullPath(ParamStr(0)), TPath.Combine(Dir, 'Win64\Debug\DLBattery.exe')) then Exit;
+  for var F: string in TDirectory.GetFiles(Dir, '*.pas') do
+    if TFile.GetLastWriteTimeUtc(F) > TFile.GetLastWriteTimeUtc(ParamStr(0)) then
+    begin
+      TDLBReport.Say(Format('WARNING: DLBattery.exe is older than %s; rebuild it: %s\build_dlbattery.bat', [ExtractFileName(F), Dir]));
+      Exit;
+    end;
+end;
+
+class procedure TDLBCli.ParseRun(const pArgs: TArray<string>; out pOpt: TDLBTestOptions);
+begin
+  pOpt:= TDLBTestOptions.Defaults('');
+  var A: TArgs:= TArgs.Create(pArgs);
+  while A.Next do
+    if A.Name = '--repo' then pOpt.Repo:= A.Value
+    else if A.Name = '--tester' then pOpt.Tester:= A.Value
+    else if A.Name = '--include' then pOpt.Include:= pOpt.Include + SplitPatterns([A.Value])
+    else if A.Name = '--run' then pOpt.Run:= A.Value
+    else if A.Name = '--exe' then pOpt.Exe:= A.Value
+    else if A.Name = '--no-build' then pOpt.NoBuild:= True
+    else if A.Name = '--timeout-min' then pOpt.TimeoutMin:= A.IntValue
+    else if A.Name = '--shard-jobs' then pOpt.ShardJobs:= A.IntValue
+    else if A.Name = '--categories' then pOpt.Categories:= SplitPatterns([A.Value])
+    else if A.Name = '--exclude-categories' then pOpt.ExcludeCategories:= SplitPatterns([A.Value])
+    else if A.Name = '--own-station' then pOpt.OwnStation:= SplitPatterns([A.Value])
+    else if A.Name = '--quiet' then pOpt.Quiet:= True
+    else if A.Name = '--plan-only' then pOpt.PlanOnly:= True
+    else if A.Name = '--engine-mode' then
+    begin
+      pOpt.EngineMode:= A.Value.ToLower;
+      if not MatchStr(pOpt.EngineMode, ['exe', 'inproc']) then raise EArgumentException.Create('--engine-mode: exe or inproc');
+    end
+    else A.Unknown;
+end;
+
+function RunTests(const pArgs: TArray<string>): Integer;
+var
+  O: TDLBTestOptions;
+begin
+  TDLBCli.ParseRun(pArgs, O);
+  O.Repo:= RepoOf(O.Repo);
+  WarnWhenStale(O.Repo);
+  var R: TDLBTesterRun:= TDLBTesterRun.Create(O);
+  try
+    Result:= R.Main;
+  finally
+    R.Free;
+  end;
+end;
+
+function Build(const pArgs: TArray<string>): Integer;
+begin
+  var O: TDLBBuildOptions:= TDLBBuildOptions.Defaults('');
+  var A: TArgs:= TArgs.Create(pArgs);
+  while A.Next do
+    if A.Name = '--repo' then O.Repo:= A.Value
+    else if A.Name = '--tester' then O.Tester:= A.Value
+    else if A.Name = '--rebuild' then O.Rebuild:= True
+    else if A.Name = '--no-eurekalog' then O.NoEurekaLog:= True
+    else if A.Name = '--eurekalog-dir' then O.EurekaLogDir:= A.Value
+    else A.Unknown;
+  O.Repo:= RepoOf(O.Repo);
+  Result:= TDLBBuild.Build(O);
+end;
+
+function Prepare(const pArgs: TArray<string>): Integer;
+begin
+  var O: TDLBPrepareOptions:= Default(TDLBPrepareOptions);
+  var A: TArgs:= TArgs.Create(pArgs);
+  while A.Next do
+    if A.Name = '--repo' then O.Repo:= A.Value
+    else if A.Name = '--exe' then O.Exe:= A.Value
+    else if A.Name = '--force' then O.Force:= True
+    else if A.Name = '--skip-self-index' then O.SkipSelfIndex:= True
+    else if A.Name = '--keep-deployed-exe' then O.KeepDeployedExe:= True
+    else if A.Name = '--only' then O.Only:= SplitPatterns([A.Value])
+    else A.Unknown;
+  O.Repo:= RepoOf(O.Repo);
+  var P: TDLBPrepare:= TDLBPrepare.Create(O);
+  try
+    Result:= P.Run;
+  finally
+    P.Free;
+  end;
+end;
+
+function Tiers(const pArgs: TArray<string>): Integer;
+begin
+  var O: TDLBTierOptions:= TDLBTierOptions.Defaults;
+  var A: TArgs:= TArgs.Create(pArgs);
+  while A.Next do
+    if A.Name = '--repo' then O.Repo:= A.Value
+    else if A.Name = '--timings' then O.Timings:= O.Timings + SplitPatterns([A.Value])
+    else if A.Name = '--slow-sec' then O.SlowSec:= A.FloatValue
+    else if A.Name = '--lintall-sec' then O.LintAllSec:= A.FloatValue
+    else if A.Name = '--add-missing' then O.AddMissing:= True
+    else if A.Name = '--manifest' then O.Manifest:= A.Value
+    else if A.Name = '--overrides' then O.Overrides:= A.Value
+    else A.Unknown;
+  O.Repo:= RepoOf(O.Repo);
+  Result:= TDLBTiers.Generate(O);
+end;
+
+function GenDproj(const pArgs: TArray<string>): Integer;
+begin
+  var Repo: string:= '';
+  var A: TArgs:= TArgs.Create(pArgs);
+  while A.Next do
+    if A.Name = '--repo' then Repo:= A.Value else A.Unknown;
+  Result:= TDLBBuild.GenDproj(RepoOf(Repo));
+end;
+
+function Battery(const pArgs: TArray<string>): Integer;
+var
+  O: TDLBOptions;
+begin
+  var Err: string:= TDLBOptions.Parse(pArgs, O);
+  if Err <> '' then raise EArgumentException.Create(Err);
+  O.Repo:= RepoOf(O.Repo);
+  WarnWhenStale(O.Repo);
+  var B: TDLBattery:= TDLBattery.Create(O);
+  try
+    Result:= B.Run;
+  finally
+    B.Free;
+  end;
+end;
+
+class function TDLBCli.Usage: string;
+begin
+  Result:= string.Join(sLineBreak, [
+    'usage: DLBattery.exe [battery options]     run the battery: the run_*.ps1 runners and every DLTester shard',
+    '         [--tier release|weekly|all] [--include a,b] [--exclude c] [--skip-verified <file>] [--list] [--jobs N] [--timeout-sec N]',
+    '         [--heartbeat-min M] [--log-dir <dir>] [--skip-prepare] [--allow-missing-prereqs] [--strict-inputs] [--old-exe <exe>] [--pwsh <exe>]',
+    '         [--tester DLTester1] [--no-build] [--shard-jobs N] [--shard-timeout-min M] [--categories a,b] [--exclude-categories a,b] [--own-station a,b|all|none]',
+    '       DLBattery.exe run       run DLTester only: all shards, or one process with --include / --run',
+    '         [--include a,b] [--run <unit.class.test>] [--exe <drag-lint.exe>] [--engine-mode exe|inproc] [--no-build] [--plan-only] [--quiet]',
+    '         [--categories a,b] [--exclude-categories a,b] [--own-station a,b|all|none] [--shard-jobs N] [--timeout-min M] [--tester DLTester1]',
+    '       DLBattery.exe build     build DLTester and stage it as an engine home',
+    '         [--tester DLTester1] [--rebuild] [--no-eurekalog] [--eurekalog-dir <dir>]',
+    '       DLBattery.exe prepare   make the untracked artifacts the battery needs',
+    '         [--exe <drag-lint.exe>] [--force] [--skip-self-index] [--keep-deployed-exe] [--only calls,stub,switch]',
+    '       DLBattery.exe tiers     write tests\battery-tiers.tsv',
+    '         [--add-missing] [--timings <results.csv>] [--slow-sec N] [--lintall-sec N] [--manifest <tsv>] [--overrides <tsv>]',
+    '       DLBattery.exe gen-dproj rewrite the search path of DLTester1.dproj (index only)',
+    '       DLBattery.exe --harvest-labels [--log-dir <dir>]... [--out <dir>]',
+    '       DLBattery.exe --match-parity <area> [--labels <dir>] [--out <dir>]',
+    '       every verb takes --repo <dir>; the default is the checkout the exe lies in',
+    'exit: 0 green, 1 red, 2 bad arguments / refused / a shard died, 77 nothing passed: every test or runner was skipped,',
+    '      3 (--harvest-labels) no usable seed logs']);
+end;
+
+class function TDLBCli.Main(const pArgs: TArray<string>): Integer;
+type
+  TVerb = reference to function(const pArgs: TArray<string>): Integer;
+var
+  Verb: TVerb;
+begin
+  if TDLBParityCli.Wants(pArgs) then Exit(TDLBParityCli.Main(pArgs));
+  var First: string:= if Length(pArgs) > 0 then pArgs[0].ToLower else '';
+  if MatchStr(First, ['--help', '-h', '/?', 'help']) then
+  begin
+    TDLBReport.Say(Usage);
+    Exit(0);
+  end;
+  var Rest: TArray<string>:= Copy(pArgs, 1);
+  if First = 'run' then Verb:= RunTests
+  else if First = 'build' then Verb:= Build
+  else if First = 'prepare' then Verb:= Prepare
+  else if First = 'tiers' then Verb:= Tiers
+  else if First = 'gen-dproj' then Verb:= GenDproj
+  else
+  begin
+    Verb:= Battery;
+    Rest:= pArgs;
+  end;
+  try
+    Result:= Verb(Rest);
+  except
+    on E: EArgumentException do
+    begin
+      TDLBReport.Say('DLBattery: ' + E.Message);
+      TDLBReport.Say(Usage);
+      Result:= EXIT_USAGE;
+    end;
+  end;
+end;
+
+end.

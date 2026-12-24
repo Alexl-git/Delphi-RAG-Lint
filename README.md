@@ -1803,13 +1803,13 @@ Run the test battery -- by default the release tier; `-Tier all` runs every `run
 count, not any figure written in a document. See [tests/README.md](tests/README.md) for
 the definition and the rules that go with it:
 ```
-pwsh -File tests\run_battery.ps1                    # the RELEASE tier (default since 1.68)
-pwsh -File tests\run_battery.ps1 -Tier weekly       # slow / environment-bound runners (scheduled weekly, Sun 01:00)
-pwsh -File tests\run_battery.ps1 -Tier all          # every run_*.ps1
-pwsh -File tests\run_battery.ps1 -List              # enumerate only, print the denominator
-pwsh -File tests\run_battery.ps1 -Include autodoc   # a subset, for a fast inner loop
+tests\battery.bat                        # the RELEASE tier (default since 1.68)
+tests\battery.bat --tier weekly          # slow / environment-bound runners (scheduled weekly, Sun 01:00)
+tests\battery.bat --tier all             # everything
+tests\battery.bat --list                 # enumerate only, print the denominator
+tests\battery.bat run --include selftest # one test area, for a fast inner loop
 ```
-Every runner has exactly one tier in `tests\battery-tiers.tsv` (with its reason). A new runner: `pwsh -File tests\autotest\battery_tiers_build.ps1 -AddMissing`; `tests\autotest\run_battery_tier_guard.ps1` fails until it is classified.
+Every runner has exactly one tier in `tests\battery-tiers.tsv` (with its reason). A new runner: `tests\battery.bat tiers --add-missing`; the test `DLT.T4cs1.BatteryTierGuard` fails until it is classified.
 
 Individual runners can be invoked directly, e.g.:
 ```

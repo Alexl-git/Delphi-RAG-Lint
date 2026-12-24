@@ -14,7 +14,7 @@
     3  tools\build-manual.ps1                 (exactly once, after the last doc change,
                                                BEFORE the battery so
                                                DLT.T4ds4.ManualFreshnessGuard sees it)
-    4  tests\run_battery.ps1 -Tier release    [-SkipBattery]
+    4  tests\battery.bat --tier release       [-SkipBattery]
        (1.68: the RELEASE tier of tests\battery-tiers.tsv; the weekly tier runs on its own schedule)
     5  tools\publish-wiki.ps1                 (itself re-runs the featuregen gate)
        [-SkipWiki] skips this step (default off; owner ruling D13: a release whose wiki
@@ -73,7 +73,7 @@ Invoke-Step 2 'featuregen-gate.ps1' @('pwsh', '-NoProfile', '-File', (Join-Path 
 # ---- 3 the manual, once -----------------------------------------------------------
 Invoke-Step 3 'build-manual.ps1' @('pwsh', '-NoProfile', '-File', (Join-Path $Repo 'tools\build-manual.ps1'))
 # ---- 4 the battery ----------------------------------------------------------------
-Invoke-Step 4 'run_battery.ps1' @('pwsh', '-NoProfile', '-File', (Join-Path $Repo 'tests\run_battery.ps1'), '-Tier', 'release') -Skip $SkipBattery.IsPresent
+Invoke-Step 4 'battery.bat' @((Join-Path $Repo 'tests\battery.bat'), '--tier', 'release') -Skip $SkipBattery.IsPresent
 # ---- 5 the wiki -------------------------------------------------------------------
 Invoke-Step 5 'publish-wiki.ps1' @('pwsh', '-NoProfile', '-File', (Join-Path $Repo 'tools\publish-wiki.ps1')) -Skip $SkipWiki.IsPresent
 # ---- 6 the installer (the release package; no zip archives) ---------------------------

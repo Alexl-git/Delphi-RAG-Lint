@@ -4,8 +4,7 @@ unit DLB.Tree;
 /// whether it is dirty, which runners are untracked, how many legacy .bat tests nothing reaches,
 /// whether the rule catalogue and casts.castlib beside the exe match the tracked sources, and which
 /// previous-release engine the old-vs-new runners compare against.</summary>
-/// <remarks>DESIGN.txt section 3 (DLB.Tree). Each routine is the Delphi form of one block of
-/// tests\run_battery.ps1 and prints nothing; DLB.Battery prints the same lines that script prints.</remarks>
+/// <remarks>Each routine prints nothing; DLB.Battery prints the lines.</remarks>
 
 interface
 
@@ -34,7 +33,7 @@ type
   /// <summary>Tree facts; stateless class functions.</summary>
   TDLBTree = class
   public
-    /// <summary>The repo root: the first folder at or above pStart holding tests\run_battery.ps1.</summary>
+    /// <summary>The repo root: the first folder at or above pStart holding this driver's sources.</summary>
     /// <param name="pStart">Folder to start from.</param>
     /// <returns>Full path without a trailing backslash; '' when none.</returns>
     class function FindRepo(const pStart: string): string;
@@ -67,6 +66,12 @@ type
     /// <param name="pRepo">Repo root.</param>
     /// <returns>Relative paths.</returns>
     class function StaleCast(const pRepo: string): TArray<string>;
+    /// <summary>Deletes the work folders drag-lint-*-&lt;pid&gt; of one runner: a runner killed on its budget never cleans up itself.</summary>
+    /// <param name="pPid">Process id of the runner.</param>
+    /// <param name="pRoots">Temp folders to look in; '' or a missing one is skipped.</param>
+    /// <param name="pLocked">Folders that could not be deleted, with the reason.</param>
+    /// <returns>Number of folders deleted.</returns>
+    class function RemoveRunnerTemp(pPid: Cardinal; const pRoots: TArray<string>; out pLocked: TArray<string>): Integer;
     /// <summary>Resolves DRAGLINT_OLD_EXE: explicit, else env, else the newest C:\TEMP\rel-* below the tree's version.</summary>
     /// <param name="pRepo">Repo root.</param>
     /// <param name="pExplicit">--old-exe value or ''.</param>
@@ -77,7 +82,7 @@ type
     /// <param name="pB">File.</param>
     /// <returns>Whether both exist with identical content.</returns>
     class function SameBytes(const pA, pB: string): Boolean;
-    /// <summary>The relative folders of the rule catalogues beside the exes (run_battery.ps1 $rulesDsts).</summary>
+    /// <summary>The relative folders of the rule catalogues beside the exes .</summary>
     /// <returns>src\cli\Win64\Debug\rules and third_party\dll-win64\rules.</returns>
     class function RulesDsts: TArray<string>;
   end;
@@ -101,7 +106,7 @@ begin
   var Dir: string:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(pStart));
   while Dir <> '' do
   begin
-    if TFile.Exists(TPath.Combine(Dir, 'tests\run_battery.ps1')) then Exit(Dir);
+    if TFile.Exists(TPath.Combine(Dir, 'tests\dltester\battery\DLBattery.dpr')) then Exit(Dir);
     var Up: string:= ExtractFileDir(Dir);
     if SameText(Up, Dir) then Break;
     Dir:= Up;
@@ -249,6 +254,23 @@ begin
   Result:= 0;
 end;
 
+class function TDLBTree.RemoveRunnerTemp(pPid: Cardinal; const pRoots: TArray<string>; out pLocked: TArray<string>): Integer;
+begin
+  Result:= 0;
+  pLocked:= nil;
+  for var Root: string in pRoots do
+  begin
+    if (Root = '') or not TDirectory.Exists(Root) then Continue;
+    for var D: string in TDirectory.GetDirectories(Root, Format('drag-lint-*-%d', [pPid])) do
+      try
+        TDirectory.Delete(D, True);
+        Inc(Result);
+      except
+        on E: Exception do pLocked:= pLocked + [D + ' -- ' + E.Message];
+      end;
+  end;
+end;
+
 class function TDLBTree.OldEngine(const pRepo, pExplicit: string): TDLBOldEngine;
 var
   Cur, Best, V: TArray<Integer>;
@@ -282,7 +304,7 @@ begin
   if Cand = '' then Exit;
   if not TFile.Exists(Cand) then
   begin
-    Result.Refusal:= 'run_battery: DRAGLINT_OLD_EXE not found: ' + Cand;
+    Result.Refusal:= 'DLBattery: DRAGLINT_OLD_EXE not found: ' + Cand;
     Exit;
   end;
   var Full: string:= TPath.GetFullPath(Cand);
@@ -291,7 +313,7 @@ begin
     if SameBytes(Full, TPath.Combine(pRepo, Rel)) then Same:= True;
   if Full.StartsWith(IncludeTrailingPathDelimiter(pRepo), True) or Same then
   begin
-    Result.Refusal:= 'run_battery: REFUSED -- DRAGLINT_OLD_EXE (' + Full + ') is the engine under test (inside the tree ' +
+    Result.Refusal:= 'DLBattery: REFUSED -- DRAGLINT_OLD_EXE (' + Full + ') is the engine under test (inside the tree ' +
       'or byte-identical to the tree''s third_party\dll-win64 / src\cli\Win64\Debug engine). Use a frozen previous-release copy.';
     Exit;
   end;

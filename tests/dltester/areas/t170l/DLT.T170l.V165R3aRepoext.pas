@@ -7,7 +7,7 @@ unit DLT.T170l.V165R3aRepoext;
 /// editable derived grid columns and repo-handler-orphan on the five orphan handlers while every CONTROL stays silent (T1); without the DL_EXCEPTIONS row
 /// the NAME6 binding fires (P1); --rule narrows to one rule (P2, P3); no repository configured is silent (P4).</summary>
 /// <remarks>All 6 checks of the runner, one test case each (the ids are the runner's messages). The rules run through tests\V165RepoExtTests.exe and the
-/// repository is built by tests\V164RepoFactsTests.exe (both built by build\_build_v16*_tests_local.bat / prepare_battery); a missing exe fails the test, as the
+/// repository is built by tests\V164RepoFactsTests.exe (both built by build\_build_v16*_tests_local.bat / tests\battery.bat prepare); a missing exe fails the test, as the
 /// runner's exit 2. PATH carries the engine folder so the test exes find sqlite3.dll. Only a scratch folder is written. Category t170l.</remarks>
 
 interface

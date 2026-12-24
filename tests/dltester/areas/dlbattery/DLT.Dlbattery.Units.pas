@@ -1,9 +1,8 @@
-unit DLB.Tests.Units;
+unit DLT.Dlbattery.Units;
 
 /// <summary>Unit tests of the DLBattery building blocks: pattern matching (DLB.Glob) and the
 /// Job Object child (DLB.Spawn).</summary>
-/// <remarks>DESIGN.txt section 8, T1 and T2. No engine, no repo writes; scratch under the
-/// folder DLB_TEST_TEMP names (set by the test runner's caller) or the exe folder.</remarks>
+/// <remarks>No engine, no repo writes. Category dlbattery.</remarks>
 
 interface
 
@@ -11,9 +10,9 @@ uses
   DUnitX.TestFramework;
 
 type
-  /// <summary>T1: PowerShell -like semantics and the comma splitting of -Include / -Exclude.</summary>
+  /// <summary>T1: PowerShell -like semantics and the comma splitting of --include / --exclude.</summary>
   [TestFixture]
-  [Category('battery')]
+  [Category('dlbattery')]
   TGlobTests = class
   public
     /// <summary>A bare word matches as a substring (wrapped *p*).</summary>
@@ -32,7 +31,7 @@ type
 
   /// <summary>T2: the child runs in a Job Object; a timeout kills the whole tree.</summary>
   [TestFixture]
-  [Category('battery')]
+  [Category('dlbattery')]
   TSpawnTests = class
   public
     /// <summary>The exit code of a child that ends on its own is reported.</summary>
@@ -50,7 +49,8 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLB.Glob,
-  DLB.Spawn;
+  DLB.Spawn,
+  DLT.Temp;
 
 const
   WAIT_SHORT_MS = 30000;
@@ -59,10 +59,7 @@ const
 
 function ScratchDir(const pName: string): string;
 begin
-  var Base: string:= GetEnvironmentVariable('DLB_TEST_TEMP');
-  if Base = '' then Base:= TPath.Combine(ExtractFilePath(ParamStr(0)), 'scratch');
-  Result:= TPath.Combine(Base, Format('%s-%d', [pName, GetCurrentProcessId]));
-  TDirectory.CreateDirectory(Result);
+  Result:= TDLTemp.NewTestDir('Dlbattery', pName);
 end;
 
 function CmdExe: string;

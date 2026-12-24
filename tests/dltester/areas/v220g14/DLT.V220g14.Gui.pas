@@ -39,10 +39,10 @@ uses
   DLT.Paths,
   DLT.Process,
   DLT.GuiDriver,
+  DLT.T4e.BuiltExes,
   DLT.Explframe.Fixture;
 
 const
-  BUILD_MS = 300000;
   WAIT_TRIES = 100;
   WAIT_STEP_MS = 100;
 
@@ -67,12 +67,7 @@ end;
 
 procedure TDLV220G14GuiTest.SetupFixture;
 begin
-  FExe:= TDLPaths.Repo('src\tools\dl-console\Win64\Debug\dl-console.exe');
-  if not TFile.Exists(FExe) then
-  begin
-    var R:= TDLProcess.Run(GetEnvironmentVariable('ComSpec'), ['/c', TDLPaths.Repo('build\build_dl_console.bat')], '', BUILD_MS);
-    Assert.AreEqual(0, R.ExitCode, R.Both);
-  end;
+  FExe:= DlConsoleExe;
   FFx:= TT4e7Fx.Create('v220g14gui');
   TExplorerFixture.IndexShop(FFx, FFx.Db);
 end;

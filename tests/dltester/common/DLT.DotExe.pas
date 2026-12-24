@@ -1,6 +1,6 @@
 unit DLT.DotExe;
 
-/// <summary>Where the DLTester twins find Graphviz dot.exe: the same lookup order as tests\autotest\lib\DotExe.ps1.</summary>
+/// <summary>Where the DLTester twins find Graphviz dot.exe.</summary>
 /// <remarks>1.67 DOTFIX. Order: (1) env DRAGLINT_DOT, (2) settings.json "dot" ($APPDATA\drag-lint), (3) dot.exe on
 /// PATH, (4) %ProgramFiles%\Graphviz\bin and C:\Program Files\Graphviz\bin, then C:\Projects\GraphWiz\*\bin (newest
 /// folder name first). A step naming a file that does not exist falls through. A twin that gets '' SKIPs with a

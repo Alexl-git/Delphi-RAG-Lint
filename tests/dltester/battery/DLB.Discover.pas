@@ -1,11 +1,8 @@
 unit DLB.Discover;
 
 /// <summary>What the battery runs: the run_*.ps1 runners under tests\ and the DLTester shards.</summary>
-/// <remarks>DESIGN.txt sections 3 and 4. Mirrors tests\run_battery.ps1 (enumeration, default
-/// exclusion, filters, dl:serial marker, Mandatory -Exe detection, budget floors) and
-/// tests\dltester\run_dltester.ps1 (category census, shard plan) line for line, including the
-/// ORDER: PowerShell's Sort-Object compares with the ICU root collation (punctuation before digits
-/// before letters, case ignored), which DLBSortCompare reproduces for ASCII paths.</remarks>
+/// <remarks>The ORDER is that of PowerShell's Sort-Object, which compares with the ICU root collation (punctuation
+/// before digits before letters, case ignored): DLBSortCompare reproduces it for ASCII paths.</remarks>
 
 interface
 
@@ -14,16 +11,16 @@ uses
   DLB.Spawn;
 
 type
-  /// <summary>A job is a PowerShell runner or a native DLTester shard.</summary>
-  TDLBJobKind = (jkRunner, jkShard);
+  /// <summary>A PowerShell runner, the tester (before it is split into shards) or one tester shard.</summary>
+  TDLBJobKind = (jkRunner, jkTester, jkShard);
 
   /// <summary>One unit of battery work and, after the run, its result.</summary>
   /// <remarks>Owned by the TObjectList it is enumerated into; Child is owned by the job.</remarks>
   TDLBJob = class
   public
-    /// <summary>Runner or shard.</summary>
+    /// <summary>What the job is.</summary>
     Kind: TDLBJobKind;
-    /// <summary>Runner: the .ps1 full path. Shard: the tester exe.</summary>
+    /// <summary>Runner: the .ps1 full path. Tester and shard: the tester exe.</summary>
     FullPath: string;
     /// <summary>The results.csv Runner column (repo-relative, forward slashes).</summary>
     Rel: string;
@@ -35,16 +32,8 @@ type
     NeedsExe: Boolean;
     /// <summary>Wall-clock budget in seconds (set by the battery).</summary>
     Budget: Integer;
-    /// <summary>Shard: the DUnitX filter arguments.</summary>
-    ShardArgs: TArray<string>;
-    /// <summary>Shard: the category name ('uncategorised' for the catch-all).</summary>
-    ShardName: string;
-    /// <summary>Shard: its NUnit XML.</summary>
-    XmlPath: string;
-    /// <summary>Shard: its working folder.</summary>
-    WorkDir: string;
-    /// <summary>Shard: passed / failed test cases read from the XML.</summary>
-    ShardPass, ShardFail: Integer;
+    /// <summary>Shard: its passed, failed and skipped tests.</summary>
+    TestPass, TestFail, TestSkip: Integer;
     /// <summary>The running child (nil before start and after reaping).</summary>
     Child: TDLBChild;
     /// <summary>PASS / SKIP / FAIL / TIMEOUT; '' = no result.</summary>
@@ -68,6 +57,15 @@ type
     /// <param name="pRepo">Repo root.</param>
     /// <returns>Full paths.</returns>
     class function AllRunners(const pRepo: string): TArray<string>;
+    /// <summary>Everything the battery runs: the runners and the tester, sorted together.</summary>
+    /// <param name="pRepo">Repo root.</param>
+    /// <param name="pTester">Tester base name.</param>
+    /// <returns>Repo-relative paths; the tester is in it when tests\dltester holds its .dpr.</returns>
+    class function BatteryItems(const pRepo, pTester: string): TArray<string>;
+    /// <summary>The battery item that stands for a tester.</summary>
+    /// <param name="pTester">Tester base name.</param>
+    /// <returns>e.g. tests/dltester/DLTester1.exe.</returns>
+    class function TesterItem(const pTester: string): string;
     /// <summary>Repo-relative path with forward slashes.</summary>
     /// <param name="pRepo">Repo root (no trailing backslash).</param>
     /// <param name="pFull">A path under it.</param>
@@ -81,7 +79,7 @@ type
     /// <param name="pPath">Runner path.</param>
     /// <returns>Whether -Exe must be passed.</returns>
     class function NeedsExe(const pPath: string): Boolean;
-    /// <summary>The budget floor of a runner (run_battery.ps1 $RunnerBudgetSec), 0 when none.</summary>
+    /// <summary>The least budget of a runner that is known to take longer than the default, 0 when none.</summary>
     /// <param name="pName">Runner file name.</param>
     /// <returns>Seconds.</returns>
     class function BudgetFloor(const pName: string): Integer;
@@ -94,6 +92,10 @@ type
     /// <returns>Category names.</returns>
     class function Categories(const pAreasDir: string): TArray<string>;
   end;
+
+const
+  /// <summary>The tester every verb uses when none is named.</summary>
+  DLB_DEFAULT_TESTER = 'DLTester1';
 
 /// <summary>Compares two strings the way PowerShell 7 Sort-Object does for ASCII text (ICU root
 /// collation at primary strength: whitespace, punctuation in ICU order, digits, letters; case ignored).</summary>
@@ -167,6 +169,19 @@ begin
   TArray.Sort<string>(Result, TComparer<string>.Construct(DLBSortCompare));
 end;
 
+class function TDLBDiscover.TesterItem(const pTester: string): string;
+begin
+  Result:= 'tests/dltester/' + pTester + '.exe';
+end;
+
+class function TDLBDiscover.BatteryItems(const pRepo, pTester: string): TArray<string>;
+begin
+  Result:= nil;
+  for var F: string in AllRunners(pRepo) do Result:= Result + [RelPath(pRepo, F)];
+  if TFile.Exists(TPath.Combine(pRepo, 'tests\dltester\' + pTester + '.dpr')) then Result:= Result + [TesterItem(pTester)];
+  TArray.Sort<string>(Result, TComparer<string>.Construct(DLBSortCompare));
+end;
+
 class function TDLBDiscover.RelPath(const pRepo, pFull: string): string;
 begin
   Result:= pFull.Substring(Length(ExcludeTrailingPathDelimiter(pRepo)) + 1).Replace('\', '/');
@@ -196,14 +211,9 @@ end;
 
 class function TDLBDiscover.BudgetFloor(const pName: string): Integer;
 const
-  { run_battery.ps1 $RunnerBudgetSec, verbatim (the reasons are in that file). }
-  NAMES: array[0..4] of string = ('run_lint_tests.ps1', 'run_fix_fixtures.ps1',
-    'run_docregions_equivalence.ps1', 'run_featuregen_tests.ps1', 'run_dltester.ps1');
-  SECS: array[0..4] of Integer = (2100, 1200, 2400, 1500, 2400);
+  PARADOX_SEC = 1800; { converts every sample table through the BDE host }
 begin
-  for var I: Integer:= Low(NAMES) to High(NAMES) do
-    if SameText(NAMES[I], pName) then Exit(SECS[I]);
-  Result:= 0;
+  Result:= if SameText(pName, 'run_pipemod_paradox.ps1') then PARADOX_SEC else 0;
 end;
 
 class function TDLBDiscover.SuiteOf(const pRel: string): string;

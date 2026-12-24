@@ -81,7 +81,7 @@ end;
 
 procedure TDLV230SitesFileTest.Setup;
 begin
-  Assert.IsTrue(FileExists(Stub), 'LspStubServer.exe not built: pwsh -File tests\autotest\prepare_battery.ps1 -Only stub');
+  Assert.IsTrue(FileExists(Stub), 'LspStubServer.exe not built: tests\battery.bat prepare --only stub');
   FFx:= TC4Fx.Create('v230-tfsites23');
   FFx.Put('FxUnit.pas', SRC_UNIT);
   FFx.Put('Other.pas', SRC_OTHER);

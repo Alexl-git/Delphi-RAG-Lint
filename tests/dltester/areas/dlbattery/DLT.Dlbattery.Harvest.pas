@@ -1,4 +1,4 @@
-unit DLB.Tests.Harvest;
+unit DLT.Dlbattery.Harvest;
 
 /// <summary>Unit tests of the parity harvest and auto-matcher (DLB.Parity): runner label extraction
 /// (static and runtime), the merge into .labels lines, and the one-to-one label-to-test matcher.</summary>
@@ -12,7 +12,7 @@ uses
 type
   /// <summary>Label harvest: static Check / Assert-* / Expect-* literals, runtime [PASS]/[FAIL]/[SKIP] lines, merge.</summary>
   [TestFixture]
-  [Category('battery')]
+  [Category('dlbattery')]
   THarvestTests = class
   public
     /// <summary>Check 'literal' with a doubled quote is read; the quote is undoubled.</summary>
@@ -64,7 +64,7 @@ type
   end;
   /// <summary>Auto-matcher: tokens, twin targets read from a unit, one-to-one assignment.</summary>
   [TestFixture]
-  [Category('battery')]
+  [Category('dlbattery')]
   TMatcherTests = class
   public
     /// <summary>CamelCase and punctuation split into lower-case tokens; stop words dropped.</summary>
@@ -87,6 +87,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.Parity.Core,
+  DLT.Temp,
   DLB.Parity;
 
 const
@@ -266,14 +267,14 @@ end;
 
 procedure THarvestTests.SeedLogMissingDirFails;
 begin
-  var Gone: string:= TPath.Combine(TPath.GetTempPath, 'dlb-seed-gone-' + TGUID.NewGuid.ToString);
+  var Gone: string:= TPath.Combine(TDLTemp.NewTestDir('Dlbattery', 'harvest'), 'dlb-seed-gone-' + TGUID.NewGuid.ToString);
   var Why: string:= TDLBHarvest.SeedLogProblem([Gone]);
   Assert.IsTrue(Why.Contains(Gone), 'names the missing folder: [' + Why + ']');
 end;
 
 procedure THarvestTests.SeedLogEmptyDirFails;
 begin
-  var D: string:= TPath.Combine(TPath.GetTempPath, 'dlb-seed-empty-' + TGUID.NewGuid.ToString);
+  var D: string:= TPath.Combine(TDLTemp.NewTestDir('Dlbattery', 'harvest'), 'dlb-seed-empty-' + TGUID.NewGuid.ToString);
   TDirectory.CreateDirectory(D);
   try
     Assert.IsNotEmpty(TDLBHarvest.SeedLogProblem([D]), 'a folder with no *.ps1.log must be refused');
@@ -284,7 +285,7 @@ end;
 
 procedure THarvestTests.SeedLogPresentPasses;
 begin
-  var D: string:= TPath.Combine(TPath.GetTempPath, 'dlb-seed-ok-' + TGUID.NewGuid.ToString);
+  var D: string:= TPath.Combine(TDLTemp.NewTestDir('Dlbattery', 'harvest'), 'dlb-seed-ok-' + TGUID.NewGuid.ToString);
   TDirectory.CreateDirectory(D);
   try
     TFile.WriteAllText(TPath.Combine(D, 'tests__autotest__run_x.ps1.log'), '[PASS] a'#13#10, TEncoding.ASCII);
@@ -334,7 +335,7 @@ end;
 
 procedure THarvestTests.RunUsesExitContract;
 begin
-  var D: string:= TPath.Combine(TPath.GetTempPath, 'dlb-exitc-' + TGUID.NewGuid.ToString);
+  var D: string:= TPath.Combine(TDLTemp.NewTestDir('Dlbattery', 'harvest'), 'dlb-exitc-' + TGUID.NewGuid.ToString);
   var Tests: string:= TPath.Combine(D, 'tests\autotest');
   var Logs: string:= TPath.Combine(D, 'logs');
   var Outd: string:= TPath.Combine(D, 'out');

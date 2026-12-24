@@ -9,7 +9,7 @@ unit DLT.SelfTest.AreaReg;
 /// DLTester1.dpr; (b) every unit of an area folder that declares a fixture is named in its area unit; (c) a battery
 /// run report (a results.tsv, see DLT.Results) shows at least one PASS/FAIL line for every area folder, unless the
 /// folder is listed in tests\dltester\AREAREG-ALLOW.tsv (folder TAB reason, # starts a comment; a reason is required).
-/// (c) reads the file named by the environment variable DLTESTER_AREAREG_REPORT, which run_dltester.ps1 sets for the
+/// (c) reads the file named by the environment variable DLTESTER_AREAREG_REPORT, which DLBattery.exe sets for the
 /// final areareg pass of a full run; without it the check says so and passes (a filtered run has no full report).
 /// There is one tester exe today (DLTester1.dpr); a DLTesterN.dpr is checked the same way once it exists.
 /// Category selftest; no process is spawned. Positive controls plant a folder, a fixture unit and a report.</remarks>

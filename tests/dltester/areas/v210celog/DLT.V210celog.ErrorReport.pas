@@ -42,10 +42,10 @@ uses
   DLT.Paths,
   DLT.Process,
   DLT.Temp,
-  DLT.GuiDriver;
+  DLT.GuiDriver,
+  DLT.T4e.BuiltExes;
 
 const
-  BUILD_MS = 300000;
   REPORT_WAIT_MS = 30000;
   POLL_MS = 100;
   CLOSE_MS = 15000;
@@ -77,10 +77,7 @@ procedure TDLTV210CelogErrorReportTest.SetupFixture;
 var
   R: TDLProcResult;
 begin
-  FExe := TDLPaths.Repo('src\tools\dl-console\Win64\Debug\dl-console.exe');
-  R := TDLProcess.Run(GetEnvironmentVariable('ComSpec'), ['/c', TDLPaths.Repo('build\build_dl_console.bat')], '', BUILD_MS);
-  Assert.AreEqual(0, R.ExitCode, R.Both);
-  Assert.IsTrue(R.Both.Contains('OK: EurekaLog options injected'), 'build did not run the EurekaLog post-process: ' + R.Both);
+  FExe := DlConsoleExe;
   { never launch an exe without its EurekaLog options: it shows a modal 'no options on board' box }
   Assert.IsTrue(HasEurekaLogData(FExe), 'no ' + EL_DATA_RES + ' resource (EurekaLog options) in ' + FExe + ': not launched');
 end;

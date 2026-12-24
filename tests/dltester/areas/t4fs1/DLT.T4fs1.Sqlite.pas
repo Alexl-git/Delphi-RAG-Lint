@@ -1,6 +1,6 @@
 unit DLT.T4fs1.Sqlite;
 
-/// <summary>A minimal raw SQLite binding for the t4fs1 twins: they build or edit a SCRATCH index DB the way the runners' SqliteHelper.ps1 / C# P/Invoke do (a hand-made v12 stale-schema DB, a DELETE of one table), through the sqlite3.dll staged beside DLTester1.exe (build_dltester.ps1).</summary>
+/// <summary>A minimal raw SQLite binding for the t4fs1 twins: they build or edit a SCRATCH index DB the way the runners' SqliteHelper.ps1 / C# P/Invoke do (a hand-made v12 stale-schema DB, a DELETE of one table), through the sqlite3.dll staged beside DLTester1.exe (DLBattery.exe build).</summary>
 /// <remarks>Only ever opened on a DB the calling twin made inside its TC4Fx scratch folder: Open refuses a real index DB path (TT4fDb.Guard). Dynamic binding (LoadLibrary + GetProcAddress), no FireDAC. Not thread-safe. Category t4fs1.</remarks>
 
 interface

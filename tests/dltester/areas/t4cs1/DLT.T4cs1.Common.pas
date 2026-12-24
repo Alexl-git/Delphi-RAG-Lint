@@ -1,6 +1,6 @@
 unit DLT.T4cs1.Common;
 
-/// <summary>Shared helpers of the t4cs1 twins (DTEST4C slice 1, 1.69): the battery-driver guards (run_battery_*_guard.ps1, run_busy_beat style) run tests\run_battery.ps1 or a lib\*.ps1 helper in a pwsh child; this unit holds the pwsh spawn, the case-insensitive match the runners get from -match, and the hermetic arena (a COPY of the real driver plus one sleeping runner).</summary>
+/// <summary>Shared helpers of the t4cs1 tests: the battery guards run DLBattery.exe on a scratch tree; this unit holds that spawn, a case-insensitive match, the scratch tree (one sleeping runner) and the pwsh spawn of the guards whose subject is a script.</summary>
 /// <remarks>Scratch folders come from TC4Fx (run root, hygiene rule); nothing here runs dcc or msbuild.</remarks>
 
 interface
@@ -40,17 +40,17 @@ type
     /// <param name="pSub">Sub folder under the scratch folder.</param>
     /// <returns>Full path of the copied drag-lint.exe.</returns>
     class function EngineCopy(pFx: TC4Fx; const pSub: string): string;
-    /// <summary>Builds the hermetic arena of the driver guards: tests\run_battery.ps1 copied from the tree, plus tests\sleepy\&lt;name&gt;.ps1 sleeping 30 s.</summary>
+    /// <summary>Builds the scratch tree of the battery guards: tests\sleepy\&lt;name&gt;.ps1 sleeping 30 s.</summary>
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pSleeper">Runner name (no extension).</param>
     /// <param name="pSub">Folder under the scratch folder that becomes the arena.</param>
     /// <returns>The arena root.</returns>
     class function Arena(pFx: TC4Fx; const pSleeper, pSub: string): string;
-    /// <summary>Drives the arena copy of run_battery.ps1 (-SkipPrepare, -LogDir under the scratch folder).</summary>
+    /// <summary>Runs DLBattery.exe on the scratch tree (--skip-prepare, --log-dir under the scratch folder).</summary>
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pArena">Arena root from Arena.</param>
     /// <param name="pTag">Log folder tag.</param>
-    /// <param name="pExtra">Driver arguments (-Include, -TimeoutSec ...).</param>
+    /// <param name="pExtra">Battery arguments (--include, --timeout-sec ...).</param>
     /// <returns>Exit code and captured output (stdout only is what the runners read).</returns>
     class function Battery(pFx: TC4Fx; const pArena, pTag: string; const pExtra: array of string): TDLProcResult;
   end;
@@ -60,7 +60,8 @@ implementation
 uses
   System.IOUtils,
   System.RegularExpressions,
-  DLT.Paths;
+  DLT.Paths,
+  DLT.T4e.BuiltExes;
 
 class function TT4cs1.Rx(const pText, pPattern: string): Boolean;
 begin
@@ -105,17 +106,16 @@ class function TT4cs1.Arena(pFx: TC4Fx; const pSleeper, pSub: string): string;
 begin
   Result:= pFx.P(pSub);
   TDirectory.CreateDirectory(Result + '\tests\sleepy');
-  TFile.Copy(TDLPaths.Repo('tests\run_battery.ps1'), Result + '\tests\run_battery.ps1', True);
   TFile.WriteAllText(Result + '\tests\sleepy\' + pSleeper + '.ps1', 'Start-Sleep -Seconds 30' + #13#10, TEncoding.ASCII);
 end;
 
 class function TT4cs1.Battery(pFx: TC4Fx; const pArena, pTag: string; const pExtra: array of string): TDLProcResult;
 begin
-  var A: TArray<string>:= ['-NonInteractive', '-File', pArena + '\tests\run_battery.ps1', '-SkipPrepare'];
+  var A: TArray<string>:= ['--repo', pArena, '--skip-prepare'];
   for var S: string in pExtra do
     A:= A + [S];
-  A:= A + ['-LogDir', pFx.P('logs_' + pTag)];
-  Result:= Pwsh(pFx, A, pArena);
+  A:= A + ['--log-dir', pFx.P('logs_' + pTag)];
+  Result:= RunDLBattery(A, pArena, CHILD_TIMEOUT_MS);
 end;
 
 end.

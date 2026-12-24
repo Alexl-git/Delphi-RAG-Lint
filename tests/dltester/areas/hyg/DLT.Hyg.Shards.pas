@@ -1,11 +1,10 @@
 unit DLT.Hyg.Shards;
 
-/// <summary>Pins run_dltester.ps1's accounting of a shard that ends WITHOUT its NUnit XML (a tester that died at
-/// start, or one killed at the time cap): it counts as a FAILED test, never as silently missing.</summary>
+/// <summary>Pins what `DLBattery.exe run` does with a DLTester run: shards, engine, mode, evidence, and a shard that ends
+/// WITHOUT its NUnit XML (a tester that died at start, or one killed at the time cap), which counts as a FAILED test.</summary>
 /// <remarks>INTFIX-167 3b: a sharded run with a not-yet-existing DLTESTER_TEMP lost a shard at start (EInOutError,
 /// exit 3, no XML); the run exited 2, but `shard=all tests= fail=` simply left its 625 tests out. Process route:
-/// the runner is a SPAWNED pwsh on a copy of run_dltester.ps1 in a scratch tree. Category hyg.</remarks>
-
+/// DLBattery.exe is spawned with --repo on a scratch tree. Category hyg.</remarks>
 interface
 
 uses
@@ -13,71 +12,56 @@ uses
   DLT.Process;
 
 type
-  /// <summary>run_dltester.ps1 dead-shard accounting.</summary>
+  /// <summary>The runner's accounting, engine choice and mode.</summary>
   [TestFixture]
   [Category('hyg')]
   THygShardDeathTests = class
   public
-    /// <summary>A copy of run_dltester.ps1 in a scratch tree whose areas\ declare two categories (fa, fb) and whose
-    /// tester exe is a copy of where.exe (it rejects the DUnitX arguments and writes no XML): the three shards (fa, fb,
+    /// <summary>A scratch tree whose areas\ declare two categories (fa, fb) and whose tester exe is the stub engine
+    /// (it does not know the DUnitX arguments and writes no XML): the three shards (fa, fb,
     /// the catch-all) all die, and the run reports each as one failed test -- a `[FAIL] DLTesterFake shard=&lt;name&gt;`
     /// line per shard, `shard=all tests=3 pass=0 fail=3`, exit 2 (a shard wrote no XML).</summary>
     [Test] procedure DeadShardCountsAsFailedTest;
     /// <summary>The full sharded run (what the release battery runs) in exe mode plans shard parity last, prints its P4
     /// evidence file, starts parity only after every other shard has ended although four may run at once, and keeps the
-    /// evidence folder of a red run. With no mode given the full run IS exe mode. Control: -EngineMode inproc keeps the old order.</summary>
+    /// evidence folder of a red run. With no mode given the full run IS exe mode. Control: --engine-mode inproc keeps the old order.</summary>
     /// <remarks>1.69: before this nothing set DLTESTER_ENGINE_MODE, so P4 SKIPped in every battery.</remarks>
     [Test] procedure FullRunIsExeModeWithParityLast;
-    /// <summary>-ExcludeCategories drops the shard and names it; mode and the catch-all stay those of the full run; an unknown name is fatal.</summary>
+    /// <summary>--exclude-categories drops the shard and names it; mode and the catch-all stay those of the full run; an unknown name is fatal.</summary>
     [Test] procedure ExcludedCategoryIsNamedAndNotPlanned;
-    /// <summary>An engine that does not exist stops the run before any test: -Exe and DLTESTER_ENGINE_EXE each give exit 2 and a
+    /// <summary>An engine that does not exist stops the run before any test: --exe and DLTESTER_ENGINE_EXE each give exit 2 and a
     /// FATAL line with the missing path, and no shard starts.</summary>
     /// <remarks>1.69: TDLPaths.EngineExe fell back to the tree's own build, so the run judged another engine without saying so.</remarks>
     [Test] procedure MissingEngineIsFatal;
     /// <summary>TDLPaths.EngineExe raises EDLPathError with the path when DLTESTER_ENGINE_EXE names a file that is gone (an
     /// engine copy evicted in mid-run); control: with the variable empty it resolves as before.</summary>
     [Test] procedure EngineExeNeverFallsBackFromASetVariable;
-    /// <summary>Get-HermeticEngine rebuilds a cache entry that lost its drag-lint.exe and returns a path that exists.</summary>
-    /// <remarks>1.69: such an entry (an eviction that met a locked file) made every later call return a path that was not there.</remarks>
-    [Test] procedure HermeticEntryWithoutExeIsRebuilt;
-    /// <summary>Get-HermeticEngine's keep-the-newest-3 eviction never deletes an entry a LIVE process leased: one process
-    /// asks for four different engines and the first entry survives the fourth call's eviction. Control: an older entry
-    /// whose only lease names a dead pid is still evicted.</summary>
-    /// <remarks>TEMPISO 1.70: with ~18 lanes on one machine each lane's engine is its own key in the shared
-    /// %TEMP%\drag-lint-hermetic; another lane's eviction deleted the copy a running DLTester pointed at (3888 failures
-    /// "DLTESTER_ENGINE_EXE names an engine that is not there" in one broad run).</remarks>
-    [Test] procedure HermeticEvictionSparesALiveLease;
-    /// <summary>Get-HermeticEngine -Root &lt;dir&gt; puts the engine copy under that run's own folder (with its companion DLLs)
-    /// and never touches the shared %TEMP%\drag-lint-hermetic cache.</summary>
-    /// <remarks>TEMPISO 1.70: run_dltester.ps1 passes its per-run work folder, so the copy dies with that run and no
-    /// other run can delete it.</remarks>
+    /// <summary>TDLBEngine.Hermetic puts the engine copy under the run's own folder, with its companion DLLs and without the
+    /// manifest, so the copy dies with that run and no other run can delete it.</summary>
+    /// <remarks>TEMPISO 1.70: with a cache shared in %TEMP% another lane's eviction deleted the copy a running DLTester pointed at.</remarks>
     [Test] procedure HermeticEngineUnderRootIsPrivate;
-    /// <summary>Get-HermeticEngine given &lt;dir&gt;\other.exe, beside a drag-lint.exe, returns a copy of other.exe: under
-    /// -Root and in the shared cache, where both files share size and write time. Control: drag-lint.exe still gives its own bytes.</summary>
+    /// <summary>TDLBEngine.Hermetic given &lt;dir&gt;\other.exe, beside a drag-lint.exe, returns a copy of other.exe.
+    /// Control: drag-lint.exe still gives its own bytes.</summary>
     /// <remarks>1.71: it copied the folder and returned the drag-lint.exe in it, so a run judged another engine.</remarks>
-    [Test] procedure HermeticEngineIsTheNamedFile;
-    /// <summary>An engine with no rules\ folder beside it stops the run before any test: -Exe, DLTESTER_ENGINE_EXE and the tree's own
+    [Test] procedure HermeticEngineIsTheNamedFile;    /// <summary>An engine with no rules\ folder beside it stops the run before any test: --exe, DLTESTER_ENGINE_EXE and the tree's own
     /// build each give exit 2 and a FATAL line naming the missing folder. Control: with rules\ the shards start.</summary>
     [Test] procedure EngineWithoutRulesIsFatal;
-    /// <summary>A narrowed run judges the engine -Exe names: with a stub engine as -Exe one test that runs the engine is red, and
-    /// green with the real engine. -Exe selects exe mode over DLTESTER_ENGINE_MODE; an explicit -EngineMode wins, and inproc beside
-    /// -Exe is named in a note. Control: without -Exe a narrowed run stays inproc.</summary>
-    /// <remarks>2.6: a narrowed run was inproc even with -Exe, so it judged the code linked into the tester.</remarks>
-    [Test] procedure NarrowedRunJudgesTheNamedEngine;
+    /// <summary>A narrowed run judges the engine --exe names: with a stub engine as --exe one test that runs the engine is red, and
+    /// green with the real engine. --exe selects exe mode over DLTESTER_ENGINE_MODE; an explicit --engine-mode wins, and inproc beside
+    /// --exe is named in a note. Control: without --exe a narrowed run stays inproc.</summary>
+    /// <remarks>2.6: a narrowed run was inproc even with --exe, so it judged the code linked into the tester.</remarks>    [Test] procedure NarrowedRunJudgesTheNamedEngine;
   strict private
-    /// <summary>A scratch tree with a copy of run_dltester.ps1, a fake area, where.exe as the tester and where.exe as the tree's own
-    /// engine (without one the runner stops at once; a full run hands this process no DLTESTER_ENGINE_EXE).</summary>
-    /// <param name="pTag">Scratch folder tag.</param>
+    /// <summary>A scratch tree with a fake area, the stub engine as the tester and as the tree's own engine (without one the
+    /// runner stops at once; a full run hands this process no DLTESTER_ENGINE_EXE).</summary>    /// <param name="pTag">Scratch folder tag.</param>
     /// <param name="pCategories">Categories the fake area declares, one attribute each.</param>
     /// <returns>The scratch root.</returns>
     function FakeTree(const pTag: string; const pCategories: array of string): string;
-    /// <summary>Runs the copied runner in the fake tree.</summary>
+    /// <summary>Runs `DLBattery.exe run` on the fake tree.</summary>
     /// <param name="pRoot">FakeTree result.</param>
-    /// <param name="pArgs">Arguments after -Tester.</param>
+    /// <param name="pArgs">Arguments after --tester.</param>
     /// <returns>The process result.</returns>
-    /// <remarks>The child gets no DLTESTER_P4_RESULTS / DLTESTER_RESULTS: a nested full run deletes the file it is told to
-    /// write, and in an exe-mode battery that is the OUTER run's P4 evidence (1.69 battery: 12424 false P4 rows).</remarks>
-    function RunFake(const pRoot: string; const pArgs: array of string): TDLProcResult;
+    /// <remarks>RunDLBattery hands down no DLTESTER_P4_RESULTS / DLTESTER_RESULTS: a nested full run deletes the file it is told
+    /// to write, and in an exe-mode battery that is the OUTER run's P4 evidence (1.69 battery: 12424 false P4 rows).</remarks>    function RunFake(const pRoot: string; const pArgs: array of string): TDLProcResult;
   end;
 
   /// <summary>A test that checked nothing is reported as SKIP, not PASS (1.69.1: V152Hovercap read PASS with its index absent).</summary>
@@ -85,7 +69,7 @@ type
   [Category('hyg')]
   THygSkipVisibleTests = class
   public
-    /// <summary>run_dltester.ps1 over the hygplant shard (its PlantedLeak and PlantedCwdLeak skip while DLTESTER_PLANT_LEAK is unset): a [SKIP] line with the
+    /// <summary>DLBattery.exe run over the hygplant shard (its PlantedLeak and PlantedCwdLeak skip while DLTESTER_PLANT_LEAK is unset): a [SKIP] line with the
     /// reason, no [PASS] line for it, `pass=4 fail=0` and `skip=2` in the summary, exit 0. Control: Slow1 (a pass without a text) is a [PASS].</summary>
     [Test] procedure SkippedTestIsNotAPass;
     /// <summary>TDLRunLogger.SkipLine: the prefix, the name with the fixture once, a tab and the one-line reason.</summary>
@@ -106,16 +90,17 @@ uses
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
+  DLB.Engine,
   DLT.Paths,
+  DLT.T4e.BuiltExes,
   DLT.Temp;
 
 const
   FAKE_TESTER = 'DLTesterFake';
   RUNNER_TIMEOUT_MS = 180000;
-  EXIT_NO_XML = 2; { run_dltester.ps1: the exe is missing / crashed / wrote no XML }
+  EXIT_NO_XML = 2; { the exe is missing / crashed / wrote no XML }
   ENGINE_VAR = 'DLTESTER_ENGINE_EXE';
   P4_VAR = 'DLTESTER_P4_RESULTS';
-  RESULTS_VAR = 'DLTESTER_RESULTS';
   OWN_RULES = 'src\cli\Win64\Debug\rules';
   DEAD_SHARDS: array[0..2] of string = ('fa', 'fb', 'uncategorised');
 
@@ -125,17 +110,12 @@ begin
   var Here: string:= TPath.Combine(Result, 'tests\dltester');
   TDLTemp.EnsureDir(TPath.Combine(Here, 'areas\fake'));
   TDLTemp.EnsureDir(TPath.Combine(Here, 'Win64\Debug'));
-  TFile.Copy(TDLPaths.Repo('tests\dltester\run_dltester.ps1'), TPath.Combine(Here, 'run_dltester.ps1'));
-  { v210 TAILS21E: with -Exe the runner dot-sources tests\autotest\lib\HermeticEngine.ps1 (TEMPISO 1.70); without it in
-    the scratch tree the "with rules\ the shards start" control died on a missing script, not on the rules check }
-  TDLTemp.EnsureDir(TPath.Combine(Result, 'tests\autotest\lib'));
-  TFile.Copy(TDLPaths.Repo('tests\autotest\lib\HermeticEngine.ps1'), TPath.Combine(Result, 'tests\autotest\lib\HermeticEngine.ps1'));
   var Src: string:= 'unit DLT.Fake;'#13#10'interface'#13#10'type'#13#10;
   for var C: string in pCategories do
     Src:= Src + '  [Category(''' + C + ''')] TFake' + C + ' = class end;'#13#10;
   TFile.WriteAllText(TPath.Combine(Here, 'areas\fake\DLT.Fake.pas'), Src + 'implementation'#13#10'end.'#13#10, TEncoding.ASCII);
   var StubExe: string:= TPath.Combine(TDLPaths.ExeDir, 'stub-engine.exe');
-  Assert.IsTrue(TFile.Exists(StubExe), 'premise: ' + StubExe + ' exists (built by build_dltester.ps1)');
+  Assert.IsTrue(TFile.Exists(StubExe), 'premise: ' + StubExe + ' exists (built by DLBattery.exe build)');
   TFile.Copy(StubExe, TPath.Combine(Here, 'Win64\Debug\' + FAKE_TESTER + '.exe'));
   TDLTemp.EnsureDir(TPath.Combine(Result, 'src\cli\Win64\Debug'));
   TFile.Copy(StubExe, TPath.Combine(Result, 'src\cli\Win64\Debug\drag-lint.exe'));
@@ -144,21 +124,11 @@ end;
 
 function THygShardDeathTests.RunFake(const pRoot: string; const pArgs: array of string): TDLProcResult;
 begin
-  var A: TArray<string>:= ['-NoProfile', '-File', TPath.Combine(pRoot, 'tests\dltester\run_dltester.ps1'), '-Tester', FAKE_TESTER];
+  var A: TArray<string>:= ['run', '--repo', pRoot, '--tester', FAKE_TESTER];
   for var S: string in pArgs do
     A:= A + [S];
-  var SavedP4: string:= GetEnvironmentVariable(P4_VAR);
-  var SavedResults: string:= GetEnvironmentVariable(RESULTS_VAR);
-  SetEnvironmentVariable(PChar(P4_VAR), nil);
-  SetEnvironmentVariable(PChar(RESULTS_VAR), nil);
-  try
-    Result:= TDLProcess.Run('pwsh.exe', A, pRoot, RUNNER_TIMEOUT_MS);
-  finally
-    SetEnvironmentVariable(PChar(P4_VAR), if SavedP4 = '' then nil else PChar(SavedP4));
-    SetEnvironmentVariable(PChar(RESULTS_VAR), if SavedResults = '' then nil else PChar(SavedResults));
-  end;
+  Result:= RunDLBattery(A, pRoot, RUNNER_TIMEOUT_MS);
 end;
-
 procedure THygShardDeathTests.FullRunIsExeModeWithParityLast;
 const
   PARITY_FAIL = '[FAIL] ' + FAKE_TESTER + ' shard=parity ';
@@ -166,11 +136,11 @@ const
 begin
   // three parity attributes: by fixture count parity would be planned FIRST
   var Root: string:= FakeTree('p4', ['fa', 'fb', 'parity', 'parity', 'parity']);
-  var Plan: string:= RunFake(Root, ['-PlanOnly', '-EngineMode', 'exe']).Both;
+  var Plan: string:= RunFake(Root, ['--plan-only', '--engine-mode', 'exe']).Both;
   Assert.IsTrue(Plan.Contains(' mode=exe'), 'the plan names the mode; ' + Plan);
   Assert.IsTrue(Plan.IndexOf('PLAN shard=parity') > Plan.IndexOf('PLAN shard=uncategorised'), 'parity is planned last; ' + Plan);
-  var InProc: string:= RunFake(Root, ['-PlanOnly', '-EngineMode', 'inproc']).Both;
-  Assert.IsTrue(InProc.Contains(' mode=inproc'), 'control: -EngineMode inproc; ' + InProc);
+  var InProc: string:= RunFake(Root, ['--plan-only', '--engine-mode', 'inproc']).Both;
+  Assert.IsTrue(InProc.Contains(' mode=inproc'), 'control: --engine-mode inproc; ' + InProc);
   Assert.IsTrue(InProc.IndexOf('PLAN shard=parity') < InProc.IndexOf('PLAN shard=fa'), 'control: without P4 the order is by fixture count; ' + InProc);
   // the outer run's evidence file, as an exe-mode battery hands it down
   var Outer: string:= TPath.Combine(Root, 'outer-results.tsv');
@@ -179,7 +149,7 @@ begin
   var Text: string;
   SetEnvironmentVariable(PChar(P4_VAR), PChar(Outer));
   try
-    Text:= RunFake(Root, ['-NoBuild', '-ShardJobs', '4', '-EngineMode', 'exe']).Both;
+    Text:= RunFake(Root, ['--no-build', '--shard-jobs', '4', '--engine-mode', 'exe']).Both;
   finally
     SetEnvironmentVariable(PChar(P4_VAR), if Saved = '' then nil else PChar(Saved));
   end;
@@ -193,18 +163,18 @@ end;
 procedure THygShardDeathTests.ExcludedCategoryIsNamedAndNotPlanned;
 begin
   var Root: string:= FakeTree('excl', ['fa', 'fb', 'parity']);
-  var Plan: string:= RunFake(Root, ['-PlanOnly', '-ExcludeCategories', 'fb']).Both;
+  var Plan: string:= RunFake(Root, ['--plan-only', '--exclude-categories', 'fb']).Both;
   Assert.IsFalse(Plan.Contains('PLAN shard=fb '), 'the excluded shard is not planned; ' + Plan);
   Assert.IsTrue(Plan.Contains('NOT RUN category=fb'), 'it is named; ' + Plan);
   Assert.IsTrue(Plan.Contains('PLAN shard=fa ') and Plan.Contains('PLAN shard=uncategorised'), 'the others stay; ' + Plan);
   Assert.IsTrue(Plan.Contains('--exclude:') and Plan.Substring(Plan.IndexOf('PLAN shard=uncategorised')).Contains('fb'), 'the catch-all does not pick it up; ' + Plan);
   Assert.IsTrue(Plan.Contains(' mode=exe'), 'still the full run; ' + Plan);
-  Assert.AreEqual(2, Integer(RunFake(Root, ['-PlanOnly', '-ExcludeCategories', 'nosuch']).ExitCode), 'an unknown category is fatal');
+  Assert.AreEqual(2, Integer(RunFake(Root, ['--plan-only', '--exclude-categories', 'nosuch']).ExitCode), 'an unknown category is fatal');
 end;
 
 procedure THygShardDeathTests.DeadShardCountsAsFailedTest;
 begin
-  var R: TDLProcResult:= RunFake(FakeTree('fake', ['fa', 'fb']), ['-NoBuild', '-ShardJobs', '2']);
+  var R: TDLProcResult:= RunFake(FakeTree('fake', ['fa', 'fb']), ['--no-build', '--shard-jobs', '2']);
   var Text: string:= R.Both;
   Assert.IsFalse(R.TimedOut, 'runner timed out; ' + Text);
   Assert.IsTrue(Text.Contains('wrote no XML'), 'positive control: the shards really died without XML; ' + Text);
@@ -221,10 +191,10 @@ begin
   var Gone: string:= TPath.Combine(Root, 'gone\drag-lint.exe');
   var Saved: string:= GetEnvironmentVariable(ENGINE_VAR);
   var ByArg, ByVar: TDLProcResult;
-  ByArg:= RunFake(Root, ['-NoBuild', '-Exe', Gone]);
+  ByArg:= RunFake(Root, ['--no-build', '--exe', Gone]);
   SetEnvironmentVariable(PChar(ENGINE_VAR), PChar(Gone));
   try
-    ByVar:= RunFake(Root, ['-NoBuild']);
+    ByVar:= RunFake(Root, ['--no-build']);
   finally
     SetEnvironmentVariable(PChar(ENGINE_VAR), if Saved = '' then nil else PChar(Saved));
   end;
@@ -256,99 +226,31 @@ begin
   end;
 end;
 
-procedure THygShardDeathTests.HermeticEntryWithoutExeIsRebuilt;
-const
-  SCRIPT = '$env:TEMP = ''%0:s''; . ''%1:s''; $a = Get-HermeticEngine ''%2:s''; ' +
-    '[IO.File]::Delete($a); $b = Get-HermeticEngine ''%2:s''; "same=$($a -eq $b) there=$(Test-Path -LiteralPath $b)"';
-begin
-  var Root: string:= TDLTemp.NewTestDir('HygShards', 'heal');
-  TFile.WriteAllText(TPath.Combine(Root, 'drag-lint.exe'), 'fake engine', TEncoding.ASCII);
-  TFile.WriteAllText(TPath.Combine(Root, 'sqlite3.dll'), 'fake dll', TEncoding.ASCII);
-  TFile.WriteAllText(TPath.Combine(Root, 'drag-lint.json'), '{}', TEncoding.ASCII);
-  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-Command',
-    Format(SCRIPT, [Root, TDLPaths.Repo('tests\autotest\lib\HermeticEngine.ps1'), TPath.Combine(Root, 'drag-lint.exe')])], Root, RUNNER_TIMEOUT_MS);
-  Assert.IsTrue(R.Both.Contains('same=True there=True'), 'the entry holds its exe again; ' + R.Both);
-end;
-
-{ Four fake engine dirs e1..e4 (distinct exe sizes = distinct cache keys), each with a manifest and a companion DLL. }
-function FakeEngines(const pRoot: string): string;
-const
-  ENGINE_COUNT = 4;
-begin
-  for var I: Integer:= 1 to ENGINE_COUNT do
-  begin
-    var Dir: string:= TPath.Combine(pRoot, 'e' + IntToStr(I));
-    TDirectory.CreateDirectory(Dir);
-    TFile.WriteAllText(TPath.Combine(Dir, 'drag-lint.exe'), StringOfChar('x', I), TEncoding.ASCII);
-    TFile.WriteAllText(TPath.Combine(Dir, 'WebView2Loader.dll'), 'fake dll', TEncoding.ASCII);
-    TFile.WriteAllText(TPath.Combine(Dir, 'drag-lint.json'), '{}', TEncoding.ASCII);
-  end;
-  Result:= TPath.Combine(pRoot, 'tmp');
-  TDirectory.CreateDirectory(Result);
-end;
-
-procedure THygShardDeathTests.HermeticEvictionSparesALiveLease;
-const
-  { %0 = TEMP, %1 = HermeticEngine.ps1, %2 = the fake engines' parent. A planted entry with a dead pid's lease is made
-    first (oldest; 999999 is no Windows pid, they are multiples of 4), then e1..e4 are asked for in this one live process. }
-  SCRIPT = '$env:TEMP = ''%0:s''; $env:TMP = ''%0:s''; . ''%1:s''; ' +
-    '$h = Join-Path ''%0:s'' ''drag-lint-hermetic''; $old = Join-Path $h ''0-planted''; ' +
-    '[void][IO.Directory]::CreateDirectory($old); [IO.File]::WriteAllText((Join-Path $old ''drag-lint.exe''), ''x''); ' +
-    '[IO.File]::WriteAllText((Join-Path $old ''lease-999999''), ''''); Start-Sleep -Milliseconds 50; ' +
-    '$a = Get-HermeticEngine ''%2:s\e1\drag-lint.exe''; ' +
-    'foreach ($n in 2..4) { Start-Sleep -Milliseconds 50; [void](Get-HermeticEngine "%2:s\e$n\drag-lint.exe") }; ' +
-    '"first=$(Test-Path -LiteralPath $a) planted=$(Test-Path -LiteralPath $old)"';
-begin
-  var Root: string:= TDLTemp.NewTestDir('HygShards', 'lease');
-  var Tmp: string:= FakeEngines(Root);
-  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-Command',
-    Format(SCRIPT, [Tmp, TDLPaths.Repo('tests\autotest\lib\HermeticEngine.ps1'), Root])], Root, RUNNER_TIMEOUT_MS);
-  Assert.IsTrue(R.Both.Contains('first=True'), 'the live process''s first entry survived the eviction; ' + R.Both);
-  Assert.IsTrue(R.Both.Contains('planted=False'), 'control: the dead pid''s entry is still evicted; ' + R.Both);
-end;
-
 procedure THygShardDeathTests.HermeticEngineUnderRootIsPrivate;
-const
-  { %0 = TEMP, %1 = HermeticEngine.ps1, %2 = the fake engines' parent, %3 = the run's own root }
-  SCRIPT = '$env:TEMP = ''%0:s''; $env:TMP = ''%0:s''; . ''%1:s''; ' +
-    '$a = Get-HermeticEngine ''%2:s\e1\drag-lint.exe'' -Root ''%3:s''; ' +
-    '"under=$($a.StartsWith(''%3:s\'')) there=$(Test-Path -LiteralPath $a) ' +
-    'dll=$(Test-Path -LiteralPath (Join-Path (Split-Path -Parent $a) ''WebView2Loader.dll'')) ' +
-    'json=$(Test-Path -LiteralPath (Join-Path (Split-Path -Parent $a) ''drag-lint.json'')) ' +
-    'shared=$(Test-Path -LiteralPath (Join-Path ''%0:s'' ''drag-lint-hermetic''))"';
 begin
   var Root: string:= TDLTemp.NewTestDir('HygShards', 'private');
-  var Tmp: string:= FakeEngines(Root);
+  var Dir: string:= TPath.Combine(Root, 'e1');
   var Own: string:= TPath.Combine(Root, 'run');
-  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-Command',
-    Format(SCRIPT, [Tmp, TDLPaths.Repo('tests\autotest\lib\HermeticEngine.ps1'), Root, Own])], Root, RUNNER_TIMEOUT_MS);
-  Assert.IsTrue(R.Both.Contains('under=True there=True dll=True json=False shared=False'),
-    'the copy lives under the run''s root, with its DLLs, without the manifest, and the shared cache is untouched; ' + R.Both);
+  TDLTemp.EnsureDir(Dir);
+  TDLTemp.EnsureDir(Own);
+  for var F: string in ['drag-lint.exe', 'WebView2Loader.dll', 'drag-lint.json'] do TFile.WriteAllText(TPath.Combine(Dir, F), 'fake', TEncoding.ASCII);
+  var Copy: string:= TDLBEngine.Hermetic(TPath.Combine(Dir, 'drag-lint.exe'), Own);
+  Assert.IsTrue(Copy.StartsWith(Own + '\', True) and TFile.Exists(Copy), 'the copy lies under the run''s own folder; ' + Copy);
+  Assert.IsTrue(TFile.Exists(TPath.Combine(ExtractFileDir(Copy), 'WebView2Loader.dll')), 'with its companion DLL');
+  Assert.IsFalse(TFile.Exists(TPath.Combine(ExtractFileDir(Copy), 'drag-lint.json')), 'without the manifest, which names real databases');
 end;
 
 procedure THygShardDeathTests.HermeticEngineIsTheNamedFile;
-const
-  { %0 = TEMP, %1 = HermeticEngine.ps1, %2 = the engine folder, %3 = the run's own root }
-  SCRIPT = '$env:TEMP = ''%0:s''; $env:TMP = ''%0:s''; . ''%1:s''; ' +
-    '$t = [DateTime]::UtcNow; foreach ($n in ''drag-lint'', ''other'') { [IO.File]::SetLastWriteTimeUtc("%2:s\$n.exe", $t) }; ' +
-    'function Read-Engine($p) { [IO.File]::ReadAllText($p) }; ' +
-    '"root=$(Read-Engine (Get-HermeticEngine ''%2:s\other.exe'' -Root ''%3:s'')) ' +
-    'std=$(Read-Engine (Get-HermeticEngine ''%2:s\drag-lint.exe'')) ' +
-    'cache=$(Read-Engine (Get-HermeticEngine ''%2:s\other.exe''))"';
 begin
   var Root: string:= TDLTemp.NewTestDir('HygShards', 'named');
-  var Tmp: string:= TPath.Combine(Root, 'tmp');
   var Dir: string:= TPath.Combine(Root, 'eng');
-  TDLTemp.EnsureDir(Tmp);
   TDLTemp.EnsureDir(Dir);
   TFile.WriteAllText(TPath.Combine(Dir, 'drag-lint.exe'), 'AAAA', TEncoding.ASCII);
   TFile.WriteAllText(TPath.Combine(Dir, 'other.exe'), 'BBBB', TEncoding.ASCII);
-  TFile.WriteAllText(TPath.Combine(Dir, 'drag-lint.json'), '{}', TEncoding.ASCII);
-  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-Command',
-    Format(SCRIPT, [Tmp, TDLPaths.Repo('tests\autotest\lib\HermeticEngine.ps1'), Dir, TPath.Combine(Root, 'run')])], Root, RUNNER_TIMEOUT_MS);
-  Assert.IsTrue(R.Both.Contains('root=BBBB std=AAAA cache=BBBB'), 'the copy holds the named file''s bytes; ' + R.Both);
+  for var Run: string in ['r1', 'r2'] do TDLTemp.EnsureDir(TPath.Combine(Root, Run));
+  Assert.AreEqual('BBBB', TFile.ReadAllText(TDLBEngine.Hermetic(TPath.Combine(Dir, 'other.exe'), TPath.Combine(Root, 'r1'))), 'the copy holds the named file''s bytes');
+  Assert.AreEqual('AAAA', TFile.ReadAllText(TDLBEngine.Hermetic(TPath.Combine(Dir, 'drag-lint.exe'), TPath.Combine(Root, 'r2'))), 'control: drag-lint.exe');
 end;
-
 procedure THygShardDeathTests.EngineWithoutRulesIsFatal;
 begin
   var Root: string:= FakeTree('norules', ['fa']);
@@ -358,14 +260,14 @@ begin
   TFile.Copy(TPath.Combine(Root, 'src\cli\Win64\Debug\drag-lint.exe'), Exe);
   var Saved: string:= GetEnvironmentVariable(ENGINE_VAR);
   var ByVar, ByTree, Control: TDLProcResult;
-  var ByArg: TDLProcResult:= RunFake(Root, ['-NoBuild', '-Exe', Exe]);
+  var ByArg: TDLProcResult:= RunFake(Root, ['--no-build', '--exe', Exe]);
   try
     SetEnvironmentVariable(PChar(ENGINE_VAR), PChar(Exe));
-    ByVar:= RunFake(Root, ['-NoBuild']);
+    ByVar:= RunFake(Root, ['--no-build']);
     SetEnvironmentVariable(PChar(ENGINE_VAR), nil);
-    Control:= RunFake(Root, ['-NoBuild']);
+    Control:= RunFake(Root, ['--no-build']);
     TDirectory.Delete(TPath.Combine(Root, OWN_RULES));
-    ByTree:= RunFake(Root, ['-NoBuild']);
+    ByTree:= RunFake(Root, ['--no-build']);
   finally
     SetEnvironmentVariable(PChar(ENGINE_VAR), if Saved = '' then nil else PChar(Saved));
   end;
@@ -386,11 +288,10 @@ const
 
   function RunReal(const pArgs: array of string): TDLProcResult;
   begin
-    var A: TArray<string>:= ['-NoProfile', '-File', TDLPaths.Repo('tests\dltester\run_dltester.ps1'), '-NoBuild', '-Tester',
-      TPath.GetFileNameWithoutExtension(ParamStr(0)), '-Run', ONE_TEST];
+    var A: TArray<string>:= ['run', '--repo', TDLPaths.RepoRoot, '--no-build', '--tester', TPath.GetFileNameWithoutExtension(ParamStr(0)), '--run', ONE_TEST];
     for var S: string in pArgs do
       A:= A + [S];
-    Result:= TDLProcess.Run('pwsh.exe', A, '', RUNNER_TIMEOUT_MS);
+    Result:= RunDLBattery(A, '', RUNNER_TIMEOUT_MS);
   end;
 
 begin
@@ -404,12 +305,12 @@ begin
   var NoExe: string;
   try
     SetEnvironmentVariable(PChar(MODE_VAR), nil);
-    ByStub:= RunReal(['-Exe', Stub]);
-    ByReal:= RunReal(['-Exe', Real]);
-    Forced:= RunReal(['-Exe', Stub, '-EngineMode', 'inproc']);
-    NoExe := RunReal(['-PlanOnly']).Both;
+    ByStub:= RunReal(['--exe', Stub]);
+    ByReal:= RunReal(['--exe', Real]);
+    Forced:= RunReal(['--exe', Stub, '--engine-mode', 'inproc']);
+    NoExe := RunReal(['--plan-only']).Both;
     SetEnvironmentVariable(PChar(MODE_VAR), 'inproc');
-    OverVar:= RunReal(['-Exe', Stub]);
+    OverVar:= RunReal(['--exe', Stub]);
   finally
     SetEnvironmentVariable(PChar(MODE_VAR), if Saved = '' then nil else PChar(Saved));
   end;
@@ -420,9 +321,9 @@ begin
   end;
   Assert.AreEqual(0, ByReal.ExitCode, 'control: the real engine passes the same test; ' + ByReal.Both);
   Assert.IsTrue(ByReal.Both.Contains('mode=exe'), 'control: it ran in exe mode; ' + ByReal.Both);
-  Assert.AreEqual(0, Forced.ExitCode, 'an explicit -EngineMode inproc tests the linked code; ' + Forced.Both);
-  Assert.IsTrue(Forced.Both.Contains('NOTE: -EngineMode inproc: -Exe is not the engine'), 'and the run says so; ' + Forced.Both);
-  Assert.IsTrue(NoExe.Contains(' mode=inproc'), 'control: without -Exe a narrowed run stays inproc; ' + NoExe);
+  Assert.AreEqual(0, Forced.ExitCode, 'an explicit --engine-mode inproc tests the linked code; ' + Forced.Both);
+  Assert.IsTrue(Forced.Both.Contains('NOTE: --engine-mode inproc: --exe is not the engine'), 'and the run says so; ' + Forced.Both);
+  Assert.IsTrue(NoExe.Contains(' mode=inproc'), 'control: without --exe a narrowed run stays inproc; ' + NoExe);
 end;
 
 procedure THygSkipVisibleTests.SkippedTestIsNotAPass;
@@ -434,9 +335,8 @@ begin
   SetEnvironmentVariable(LEAK_VAR, nil);
   var R: TDLProcResult;
   try
-    R:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\dltester\run_dltester.ps1'), '-NoBuild', '-Tester',
-      TPath.GetFileNameWithoutExtension(ParamStr(0)), '-Include', 'hygplant', '-Exe', TDLPaths.EngineExe], '', RUNNER_TIMEOUT_MS);
-  finally
+    R:= RunDLBattery(['run', '--repo', TDLPaths.RepoRoot, '--no-build', '--tester', TPath.GetFileNameWithoutExtension(ParamStr(0)), '--include', 'hygplant',
+      '--exe', TDLPaths.EngineExe], '', RUNNER_TIMEOUT_MS);  finally
     SetEnvironmentVariable(LEAK_VAR, if Saved = '' then nil else PChar(Saved));
   end;
   Assert.AreEqual(0, R.ExitCode, 'a skip does not fail the run; ' + R.Both);

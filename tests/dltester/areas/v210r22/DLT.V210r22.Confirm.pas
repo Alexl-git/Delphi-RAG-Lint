@@ -59,10 +59,10 @@ uses
   DLT.Paths,
   DLT.Process,
   DLT.Temp,
-  DLT.GuiDriver;
+  DLT.GuiDriver,
+  DLT.T4e.BuiltExes;
 
 const
-  BUILD_MS = 300000;
   MIN_COMMANDS = 200;
   MENU_OPTIONS = 0;
   ITEM_ASK = 0;
@@ -101,9 +101,7 @@ procedure TDLTV210R22ConfirmTest.SetupFixture;
 var
   R: TDLProcResult;
 begin
-  FExe := TDLPaths.Repo('src\tools\dl-console\Win64\Debug\dl-console.exe');
-  R := TDLProcess.Run(GetEnvironmentVariable('ComSpec'), ['/c', TDLPaths.Repo('build\build_dl_console.bat')], '', BUILD_MS);
-  Assert.AreEqual(0, R.ExitCode, R.Both);
+  FExe := DlConsoleExe;
   FWork := TPath.Combine(TDLTemp.NewTestDir('V210R22Confirm', 'fixture'), 'a b');
   TDirectory.CreateDirectory(FWork);
   TFile.WriteAllText(Scratch('nope.pas'), TARGET_TEXT);

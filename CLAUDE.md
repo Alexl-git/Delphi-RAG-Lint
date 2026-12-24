@@ -42,7 +42,7 @@ it is missing or older than its sources.
    site-pages.json) WITH the feature. `WWW\` is NOT in this repo (owner 2026-11-20: not on
    GitHub; it is its own local repo, ignored here): featuregen still writes `WWW\help\dl\` on
    disk and WEBSITE commits it in the WWW repo -- never `git add` anything under `WWW\` here.
-4. `tests\dltester\run_dltester.ps1 -Run DLT.Ps2606a.FeatureRegistryGuard` -- names what is missing.
+4. `tests\battery.bat run --run DLT.Ps2606a.FeatureRegistryGuard` -- names what is missing.
 5. Never hand-edit `Home.md`, `Features.md`, `Feature-Index.md`, `Quick-Help.md`, a
    `dl:registry` block or anything under `WWW\help\dl\`; edit the entry or `features\templates\`
    and regenerate. Groups and teams are data (`--new-group` / `--new-team`).
@@ -80,7 +80,7 @@ re-emit by `file_id`) and a unit dropped from the `.dproj` under a scope root (e
 * `DRAGLINT_EXTRACTOR_VERSION` -- part of the indexer fingerprint; a bump re-parses EVERY DB
   (hours). Bump ONLY when extraction changes: parser/grammar, emitted symbols / refs / uses /
   call edges, or which preprocessor branches parse -- never for lint rules, output, docs,
-  the plugin or the LSP. Guard `tests\dltester\run_dltester.ps1 -Run DLT.T4fs1.ExtractorVersionGuard`; a missed
+  the plugin or the LSP. Guard `tests\battery.bat run --run DLT.T4fs1.ExtractorVersionGuard`; a missed
   real bump leaves silently stale parses.
 
 ## Encoding

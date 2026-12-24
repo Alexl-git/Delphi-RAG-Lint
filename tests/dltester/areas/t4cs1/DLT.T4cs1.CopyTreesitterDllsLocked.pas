@@ -1,7 +1,7 @@
 unit DLT.T4cs1.CopyTreesitterDllsLocked;
 
-/// <summary>Twin of run_copy_treesitter_dlls_locked.ps1: Copy-TreeSitterDlls (lib\CliBuildPaths.ps1) must not throw on a DLL that is already in place, identical, and held open (a loaded image under the parallel battery); must throw when the DLL in place DIFFERS and is held (a stale DLL is never silently kept); and must copy a different DLL that is not held. The twin holds the destination open with a share-deny-write handle, as the runner does with FileShare.Read.</summary>
-/// <remarks>3 runner checks -> 3 tests, 1:1 (ids = the runner's Check names). The function under test runs in a pwsh child that dot-sources the tree's lib\CliBuildPaths.ps1 (one child per arm; it reports the exception text, empty = no throw). Category t4cs1.</remarks>
+/// <summary>TDLBEngine.StageCompanions must not throw on a DLL that is already in place, identical, and held open (a loaded image under the parallel battery); must throw when the DLL in place DIFFERS and is held (a stale DLL is never silently kept); and must copy a different DLL that is not held. The destination is held open with a share-deny-write handle.</summary>
+/// <remarks>From run_copy_treesitter_dlls_locked.ps1, which tested the PowerShell original. No child process. Category t4cs1.</remarks>
 
 interface
 
@@ -10,7 +10,7 @@ uses
   DLT.T2c4.Common;
 
 type
-  /// <summary>run_copy_treesitter_dlls_locked.ps1 twin.</summary>
+  /// <summary>Companion DLLs that are in use.</summary>
   [TestFixture]
   [Category('t4cs1')]
   TDLT4cs1CopyTreesitterDllsLockedTest = class
@@ -34,8 +34,7 @@ uses
   System.SysUtils,
   System.Classes,
   System.IOUtils,
-  DLT.Paths,
-  DLT.T4cs1.Common;
+  DLB.Engine;
 
 const
   ID_A1 = 'A1 no throw';
@@ -43,17 +42,17 @@ const
   ID_C1 = 'C1 copied';
   DLL_SIZE = 64;
 
-/// <summary>The runner's Try-Copy: the exception text of Copy-TreeSitterDlls, '' when it did not throw.</summary>
+/// <summary>The exception text of StageCompanions, '' when it did not throw.</summary>
 function TryCopy(pFx: TC4Fx): string;
 begin
-  var Cmd: string:= '$ErrorActionPreference = ''Stop''; . ''' + TDLPaths.Repo('tests\autotest\lib\CliBuildPaths.ps1') + ''';'
-    + ' try { Copy-TreeSitterDlls -Dest ''' + pFx.P('dest') + ''' -SourceDir ''' + pFx.P('src') + ''' | Out-Null; ''R[]'' }'
-    + ' catch { ''R['' + $_.Exception.Message + '']'' }';
-  var O: string:= TT4cs1.Pwsh(pFx, ['-Command', Cmd]).StdOut;
-  var P: Integer:= O.LastIndexOf('R[');
-  Result:= (if P < 0 then 'NO-ANSWER ' + O else Trim(O.Substring(P + 2).Replace(']', '')));
+  Result:= '';
+  try
+    TDLBEngine.StageCompanions(pFx.P('src'), pFx.P('dest'));
+  except
+    on E: Exception do
+      Result:= E.ClassName + ': ' + E.Message;
+  end;
 end;
-
 /// <summary>64 bytes, counting up (pUp) or down.</summary>
 function Pattern(pUp: Boolean): TBytes;
 begin
@@ -67,9 +66,9 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4cs1copyts');
   try
-    TDirectory.CreateDirectory(Fx.P('src'));
+    TDirectory.CreateDirectory(Fx.P('src\third_party\dll-win64'));
     TDirectory.CreateDirectory(Fx.P('dest'));
-    var SrcF: string:= Fx.P('src\tree-sitter-fake.dll');
+    var SrcF: string:= Fx.P('src\third_party\dll-win64\tree-sitter-fake.dll');
     var DstF: string:= Fx.P('dest\tree-sitter-fake.dll');
     TFile.WriteAllBytes(SrcF, Pattern(True));
     TryCopy(Fx);  // first copy: the DLL is in place now

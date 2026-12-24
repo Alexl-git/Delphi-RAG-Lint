@@ -112,7 +112,7 @@ end;
 
 procedure TDLV250TypeFactsBudgetTest.Setup;
 begin
-  Assert.IsTrue(FileExists(Stub), 'LspStubServer.exe not built: pwsh -File tests\autotest\prepare_battery.ps1 -Only stub');
+  Assert.IsTrue(FileExists(Stub), 'LspStubServer.exe not built: tests\battery.bat prepare --only stub');
   FFx:= TC4Fx.Create('v250-typefactsbudget25');
   FFx.Put('FxUnit.pas', SRC_UNIT);
   FFx.Put('FxTwo.pas', SRC_UNIT.Replace('FxUnit', 'FxTwo').Replace('function Full(', 'function Full2(').Replace('procedure Kill(', 'procedure Kill2('));

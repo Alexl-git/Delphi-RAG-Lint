@@ -1,7 +1,7 @@
 unit DLB.Glob;
 
 /// <summary>Runner selection patterns of the battery: -Include / -Exclude splitting and PowerShell -like matching.</summary>
-/// <remarks>Mirrors run_battery.ps1 SplitPatterns + MatchesAny. Under `pwsh -File`, `-Include a,b` arrives as ONE
+/// <remarks>Under `pwsh -File`, `-Include a,b` arrives as ONE
 /// string, so every argument is split on commas here; stray quotes are stripped. A pattern without * or ? is wrapped
 /// *p* (substring); with one it is used as written. -like semantics: * any run, ? one char, [set] / [a-z] a class,
 /// case ignored. The backtick escape of -like is not supported (no runner path contains a backtick).</remarks>

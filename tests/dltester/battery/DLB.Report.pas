@@ -2,8 +2,7 @@ unit DLB.Report;
 
 /// <summary>The battery's outputs in the shapes the COLLECTOR step reads: console lines,
 /// &lt;log-dir&gt;\results.csv and the shared results.tsv.</summary>
-/// <remarks>DESIGN.txt section 6. results.csv is byte-compatible with run_battery.ps1's
-/// `Export-Csv -Encoding utf8` (pwsh 7): header "Runner","State","ExitCode","Seconds","Log","Budget",
+/// <remarks>DESIGN.txt section 6. results.csv has the shape of`Export-Csv -Encoding utf8` (pwsh 7): header "Runner","State","ExitCode","Seconds","Log","Budget",
 /// every value quoted with "" escapes, a $null ExitCode written as an EMPTY UNQUOTED field, CRLF, no
 /// BOM, Seconds = Math.Round(x, 1) printed as .NET prints a double ("12", "12.3").</remarks>
 
@@ -43,7 +42,7 @@ type
     /// <param name="pCounts">pass, fail (FAIL + TIMEOUT), skip.</param>
     class procedure WriteTsv(pJobs: TList<TDLBJob>; pStart: TDateTime; pMs: Int64; pExit: Integer;
       const pCounts: array of Integer);
-    /// <summary>A full-width banner (run_battery.ps1 Write-BatteryBanner).</summary>
+    /// <summary>A full-width banner.</summary>
     /// <param name="pTitle">Title line.</param>
     /// <param name="pLines">Body lines.</param>
     class procedure Banner(const pTitle: string; const pLines: array of string);

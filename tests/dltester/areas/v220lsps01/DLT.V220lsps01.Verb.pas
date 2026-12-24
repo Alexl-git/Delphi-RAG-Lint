@@ -4,7 +4,7 @@ unit DLT.V220lsps01.Verb;
 /// <remarks>The project: Fx.dpr uses FxUnit (a member, `in` clause) and Other (found on the search path, NOT a member).
 /// Both call TPath.GetFullPath, which the index cannot type without a library DB, so each has one doubtful site; only
 /// FxUnit's may be asked. The stub (tests\autotest\fixtures\lspproxy\Win64\Debug\LspStubServer.exe, built by
-/// prepare_battery.ps1 -Only stub) answers from a script and logs every request. No DelphiLSP, no IDE. Category v220lsps01.</remarks>
+/// tests\battery.bat prepare --only stub) answers from a script and logs every request. No DelphiLSP, no IDE. Category v220lsps01.</remarks>
 
 interface
 
@@ -94,7 +94,7 @@ end;
 
 procedure TDLV220Lsps01VerbTest.Setup;
 begin
-  Assert.IsTrue(FileExists(Stub), 'LspStubServer.exe not built: pwsh -File tests\autotest\prepare_battery.ps1 -Only stub');
+  Assert.IsTrue(FileExists(Stub), 'LspStubServer.exe not built: tests\battery.bat prepare --only stub');
   FFx:= TC4Fx.Create('v220-lsps01');
   FFx.Put('FxUnit.pas', SRC_UNIT);
   FFx.Put('Other.pas', SRC_OTHER);

@@ -75,7 +75,7 @@ const
   ID_ONE = 'baseline carries exactly ONE active line';
   ID_SURFACE = 'resolve surface matches the baseline (unchanged, or changed AND the version bumped)';
   Q3 = #39#39#39;
-  /// <summary>Prefix of a stderr line run_dltester.ps1 repeats to the reader although the test passed.</summary>
+  /// <summary>Prefix of a stderr line DLBattery.exe repeats to the reader although the test passed.</summary>
   NotePrefix = 'DLT.Note: ';
 
 function CodeOnlyPattern: string;

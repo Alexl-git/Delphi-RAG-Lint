@@ -12,29 +12,32 @@ This folder is the harness (DTEST0, 1.64) plus the first proof twins.
 | `common\DLT.*.pas` | DTEST0, then INT | harness: `DLT.Engine` (in-process verb run), `DLT.Process` (spawn + Job Object), `DLT.WorkDir`, `DLT.Json`, `DLT.Paths`; hygiene (DTEST-HYG 1.66): `DLT.Temp`, `DLT.Results`, `DLT.Progress`, `DLT.RunLogger` |
 | `areas\<area>\DLT.Area.<Area>.pas` | the lane of that area | area manifest: `uses` every test unit of the area |
 | `areas\<area>\DLT.<Area>.<Name>.pas` | the lane of that area | one DUnitX fixture class per replaced runner |
-| `build_dltester.ps1` | DTEST0 | dcc64 build + engine-home staging |
-| `run_dltester.ps1` | DTEST0, TAILS167 | battery adapter: no filter = one process per DUnitX category (`-ShardJobs` in flight) + a catch-all; `-Include`/`-Run` = one filtered process; `[PASS]`/`[FAIL]` lines, exit 0/1/2 |
+| `battery\` | DTEST-ORCH | `DLBattery.exe`, the driver: builds the tester (`build`), makes the helper programs (`prepare`), runs tests (`run`) and the whole battery |
 
 ## Running
 
+`tests\battery.bat` builds the driver and passes the arguments on; the exe is `tests\dltester\battery\Win64\Debug\DLBattery.exe`.
+
 ```
-pwsh -File tests\dltester\build_dltester.ps1                      # once (incremental ~10 s; a cold build compiles the engine)
-pwsh -File tests\dltester\run_dltester.ps1 -NoBuild -Include selftest
-pwsh -File tests\dltester\run_dltester.ps1 -NoBuild -Include ported -Exe <drag-lint.exe>
-pwsh -File tests\dltester\run_dltester.ps1 -NoBuild -Exe <drag-lint.exe>                # what the battery runs: sharded by category, 4 processes at once
-pwsh -File tests\dltester\run_dltester.ps1 -PlanOnly                                          # print the shard plan, run nothing
-pwsh -File tests\dltester\run_dltester.ps1 -NoBuild -ShardJobs 2 -Categories selftest,ported  # shard just these categories (no catch-all)
+tests\battery.bat build                                         # once (incremental ~10 s; a cold build compiles the engine)
+tests\battery.bat run --no-build --include selftest             # one category, one process
+tests\battery.bat run --no-build --include ported --exe <drag-lint.exe>   # against a given engine: exe mode
+tests\battery.bat run --no-build --exe <drag-lint.exe>          # every category, 4 processes at once
+tests\battery.bat run --plan-only                               # print the shard plan, run nothing
+tests\battery.bat run --no-build --shard-jobs 2 --categories selftest,ported   # just these categories (no catch-all)
 tests\dltester\Win64\Debug\DLTester1.exe --include:ported --exitbehavior:Continue   # DUnitX console directly
 ```
 
-`-Exe` / `DLTESTER_ENGINE_EXE` = the black-box engine for process-route tests; default the tree's
+`run` prints `[PASS]` / `[SKIP]` / `[FAIL]` lines and exits 0 (green), 1 (a failure), 2 (refused) or 77 (only skips: nothing was checked).
+
+`--exe` / `DLTESTER_ENGINE_EXE` = the black-box engine for process-route tests; default the tree's
 `src\cli\Win64\Debug\drag-lint.exe`, then `third_party\dll-win64\drag-lint.exe`.
 
 `DLTESTER_ENGINE_MODE=exe` (1.68 GATE-B, DTEST-PARITY P4) turns every `TDLEngine.Run` into a spawn of that engine
 (same argv, work dir and environment, same `TDLRunResult`); unset or `inproc` = in-process (the fast developer mode);
-any other value raises `EDLEngineMode`. The release battery runs exe mode (owner Q5): since 1.69 `run_dltester.ps1` with no filter
+any other value raises `EDLEngineMode`. The release battery runs exe mode (owner Q5): `DLBattery.exe run` with no filter
 sets it itself, writes one fresh results file for the whole run and starts shard `parity` after every other shard, so parity rule
-P4 checks complete evidence of that build (before, nothing set the mode and P4 only SKIPped). `-EngineMode inproc` = the fast
+P4 checks complete evidence of that build (before, nothing set the mode and P4 only SKIPped). `--engine-mode inproc` = the fast
 full run, without P4. Exe mode needs an engine built
 from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree.
 ## Temp, results, progress (DTEST-HYG, docs\PLAN-dltester-temp-hygiene-and-progress.md)
@@ -61,14 +64,14 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
   P5 (no twin spawns PowerShell) reads `tests\dltester\parity\PWSH-ALLOW.tsv` (area `parity`).
 * Skips: DUnitX has no `Assert.Ignore`, so a test that did not check anything ends with `Assert.Pass('SKIP: <why>')` (or records its check as
   `FRec.Add(Id, True, 'SKIP: <why>')`). `DLT.RunLogger` books every pass WITH a text as SKIP (results line, RUN-END `skip=`) and names it on stderr
-  (`DLT.Skip: <Fixture>.<Test><TAB><why>`); `run_dltester.ps1` and DLBattery print `[SKIP]` instead of `[PASS]` and end the summary line with
+  (`DLT.Skip: <Fixture>.<Test><TAB><why>`); `DLBattery.exe` prints `[SKIP]` instead of `[PASS]` and end the summary line with
   `skip=<n>`. A skip does not fail the run. Guard: `hyg` THygSkipVisibleTests.
 * Progress: `<root>\progress.json` after every test; `DLTester1.exe --status [--pid N]` asks `\\.\pipe\dltester-<pid>`
   (exit 1 = nothing running); the pipe request `stop` ends the run after the test in flight (exit 4).
 
 ## Area registration guard (AREAREG25)
 
-`areas\selftest\DLT.SelfTest.AreaReg.pas` (category selftest): an area folder that declares a fixture must have its `DLT.Area.*` unit listed in `DLTester1.dpr`; every fixture unit of an area folder must be named in its area unit; and in a full run (`run_dltester.ps1` with no filter, exe mode) every area folder must have run at least one test, unless `AREAREG-ALLOW.tsv` lists it with a reason. Without these a folder or fixture that is not wired in is silently found 0 times. Data-only folders (PARITY.tsv ...) are not areas.
+`areas\selftest\DLT.SelfTest.AreaReg.pas` (category selftest): an area folder that declares a fixture must have its `DLT.Area.*` unit listed in `DLTester1.dpr`; every fixture unit of an area folder must be named in its area unit; and in a full run (no filter, exe mode) every area folder must have run at least one test, unless `AREAREG-ALLOW.tsv` lists it with a reason. Without these a folder or fixture that is not wired in is silently found 0 times. Data-only folders (PARITY.tsv ...) are not areas.
 
 ## Rule-disable hook (ABSCTRL26)
 
@@ -103,20 +106,19 @@ A test that asserts "finding X is absent" passes as well when the rule is off or
   `DLT.Area.<Area>.pas` lists its units, so two lanes never touch the same file.
 * A new area = one line in a `DLTesterN.dpr` (INT). Areas are grouped into testers by build time
   and run time; every tester links the whole engine, so more testers = more build cost, not less.
-* Battery shards = DUnitX categories (`-Include <area>`), one process each, run in parallel
+* Battery shards = DUnitX categories (`--include <area>`), one process each, run in parallel
   after ONE build in the prepare step.
-  Implemented by `run_dltester.ps1` itself (TAILS167 R7): with neither `-Include` nor `-Run` it enumerates the
-  `[Category('x')]` attributes under `areas\`, runs at most `-ShardJobs` (default 4) DLTester processes at once, each with its own
-  XML / console log / work folder and the `-TimeoutMin` cap, plus one catch-all `--exclude:<every category>` shard for tests
+  `DLBattery.exe` does it: with neither `--include` nor `--run` it enumerates the
+  `[Category('x')]` attributes under `areas\`, runs at most `--shard-jobs` (default 4) DLTester processes at once, each with its own
+  XML / console log / work folder and the `--timeout-min` cap, plus one catch-all `--exclude:<every category>` shard for tests
   without a category. Output: the usual `[PASS]`/`[FAIL]` lines, one `DLTESTER <Tester> shard=<cat> ...` line per shard and a
   `shard=all` total; exit = the worst shard code. A shard that selects 0 tests is fine when sharding. The shards share
   `%DLTESTER_RESULTS%` (file lock) and the temp base (run roots are per pid); a new category needs no edit here.
 * Fixture data stays where it is (`tests\<area>\fixtures\...`); read it through `TDLPaths.Repo`.
 
-## Battery prerequisites, inputs, shard caps and `-Include` (BATTERYPREREQ25)
+## Battery prerequisites, inputs, shard caps and `--include` (BATTERYPREREQ25)
 
-A full battery on a tree where `tests\autotest\prepare_battery.ps1` never ran used to fail about 100 tests that merely needed a helper exe.
-Now the data file `tests\dltester\battery\battery-inputs.tsv` names everything git does not hold, and `DLBattery.exe` checks it before it
+The data file `tests\dltester\battery\battery-inputs.tsv` names everything git does not hold, and `DLBattery.exe` checks it before it
 starts a runner:
 
 | kind | meaning | when absent |
@@ -125,21 +127,21 @@ starts a runner:
 | `input` | optional data a twin SKIPs without: `DL_PS2507_CYC_LOADER` (Loader2019 copy), `DLTESTER_DFMAB_BASEDLL` (old `tree-sitter-dfm.dll`), `CLIENT-Micronite2027.sqlite` | its own `INPUT-MISSING` block in the summary, the SKIPs it caused tagged, banner `GREEN BUT INCOMPLETE`; `--strict-inputs` makes it red |
 
 Each row has a scope (the runners that need it): a narrowed `--include autodoc` run does not demand the DLTester exes.
-`prepare_battery.ps1` builds the exes (including `stub-engine.exe`, which an older `DLTester1.exe` build lacks) and provides the inputs under
+`DLBattery.exe prepare` builds the exes and provides the inputs under
 `%DL_BATTERY_INPUTS%` (default `C:\TEMP\battery-inputs`): it copies `C:\Projects\Loader2019`, and the old `tree-sitter-dfm.dll` from beside
-`DRAGLINT_OLD_EXE`; the frozen CLIENT-Micronite2027 clone is owner-supplied (the script only reports it). `DLBattery.exe` sets each twin's
-env var to the provided path when the caller set none. Order: `build\build_draglint_win64.bat`, then `prepare_battery.ps1` (run by default).
+`DRAGLINT_OLD_EXE`; the frozen CLIENT-Micronite2027 clone is owner-supplied (it is only reported). `DLBattery.exe` sets each twin's
+env var to the provided path when the caller set none. Order: `build\build_draglint_win64.bat`, then `tests\battery.bat` (prepares by itself; `--skip-prepare` leaves it out).
 
 `tests\dltester\battery\shard-caps.tsv` gives named slow shards their own cap: `parity` (about 12 min alone) and `t5as5` run under
-max(requested cap, 30 min); every other shard keeps the requested cap (`--shard-timeout-min` / `-TimeoutMin`), there is no blanket raise.
-`run_dltester.ps1 -PlanOnly` prints `cap=` per shard.
+max(requested cap, 30 min); every other shard keeps the requested cap (`--shard-timeout-min`, or `--timeout-min` of `run`), there is no blanket raise.
+`run --plan-only` prints `cap=` per shard.
 
-`run_dltester.ps1 -Include <x>`: `<x>` is a DUnitX `[Category]`, not an area folder. A category in another case or an area folder name is
-mapped to its categories (`-Include l4ps` runs `lint`; a NOTE says so); a value that is neither stops with exit 2 and the list of known
+`run --include <x>`: `<x>` is a DUnitX `[Category]`, not an area folder. A category in another case or an area folder name is
+mapped to its categories (`--include l4ps` runs `lint`; a NOTE says so); a value that is neither stops with exit 2 and the list of known
 categories. A known category that still runs 0 tests prints why (stale exe, or area manifest not linked in `DLTester1.dpr`) instead of a bare FAIL.
 ## GUI tests: polite end, atom table, own window station
 
 - `TDLGuiApp`, `TDLProcess` and `TDLAsyncProcess` end a windowed program with WM_CLOSE and kill it only when it is still there after 5 s (`DLT.GuiStop`). Every kill is counted and named on stderr (`DLT.Note: WARNING GUI kill`): a killed VCL program leaves its global atoms in the table of the logon session until sign-out, and a full table stops new VCL programs.
 - A GUI test on a session with fewer than 1,000 free atoms is a SKIP that names the remedy (sign out and in).
-- `DLTester1.exe --own-station ...` (or `DLTESTER_OWN_STATION=1`, which `run_dltester.ps1` passes on; `DLBattery --own-station a,b`) runs the whole tester in a window station that is not the owner's: other atom table, other desktops, no window on his screen. (Testers of one logon session that run at the same time share that station; only an administrator can name a separate one.) Such a station is not interactive; a test that needs a window on the screen or the focus calls `TDLOwnStation.RequireInteractive` and is a SKIP there. Exit code 4 = the station could not be made.
+- `DLTester1.exe --own-station ...` (or `DLTESTER_OWN_STATION=1`, which `DLBattery.exe` passes on; it does so by itself for every category with a window test, and for the ones named in `--own-station a,b`) runs the whole tester in a window station that is not the owner's: other atom table, other desktops, no window on his screen. (Testers of one logon session that run at the same time share that station; only an administrator can name a separate one.) Such a station is not interactive; a test that needs a window on the screen or the focus calls `TDLOwnStation.RequireInteractive` and is a SKIP there. Exit code 4 = the station could not be made.
 - One test can move itself: `if TDLOwnStation.Delegated('<unit>.<class>.<method>') then Exit;` (see `DLT.V260guidesk26.PoliteStop`).

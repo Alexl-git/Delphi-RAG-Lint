@@ -1,7 +1,7 @@
 unit DLT.Ps2604a.BatteryJobsGuard;
 
-/// <summary>Twin of run_battery_jobs_guard.ps1: the battery's -Jobs option and its serial quarantine. 1 tests\run_battery.ps1 declares [int]$Jobs = 1 and reads the `# dl:serial: <reason>` marker, 2 every quarantined runner states a reason of at least 20 characters and the quarantine is not empty, 3 the lsp / proxy runner family and the load-sensitive list carry the marker, 4 no runner stages or overwrites third_party\dll-win64, 5 every writer of the shared rules dir is quarantined, 6 no two parallel-eligible runners share a FIXED scratch directory under a temp root, 7 the controls (planted writer, planted shared name, planted unmarked proxy runner) each make the scan fire.</summary>
-/// <remarks>All 14 checks of the runner, one test case each. The tree is DLTESTER_JOBS_REPO when set (the runner's -RepoRoot), else the repository under test. A missing tests\run_battery.ps1 is fatal (the runner's FATAL exit 2): every check is red. The scans read the PowerShell runners as text, as the runner did; nothing is executed. The runner excluded ITSELF from its scans because it quoted the marker syntax; the twin is not a run_*.ps1 file, so there is nothing to exclude. Deliberate difference: the runner's last control planted run_lsp_proxy_zz_guard_control.ps1 in the REAL tests\autotest folder (a write into the tree under test, seen by any runner scanning concurrently); the twin plants it in a scratch folder and scans the real runners plus that file, so a real unmarked proxy runner turns the control red exactly as it did in the runner (it expects ONE unmarked member). Category ps2604a.</remarks>
+/// <summary>The battery's --jobs option and its serial quarantine. 1 --jobs is 1 by default and the driver reads the `# dl:serial: <reason>` marker, 2 every quarantined runner states a reason of at least 20 characters and the quarantine is not empty, 3 the lsp / proxy runner family and the load-sensitive list carry the marker, 4 no runner stages or overwrites third_party\dll-win64, 5 every writer of the shared rules dir is quarantined, 6 no two parallel-eligible runners share a FIXED scratch directory under a temp root, 7 the controls (planted writer, planted shared name, planted unmarked proxy runner) each make the scan fire.</summary>
+/// <remarks>From run_battery_jobs_guard.ps1, all 14 checks. The tree is DLTESTER_JOBS_REPO when set (the runner's -RepoRoot), else the repository under test. The scans read the PowerShell runners as text, as the runner did; nothing is executed. The runner excluded ITSELF from its scans because it quoted the marker syntax; the twin is not a run_*.ps1 file, so there is nothing to exclude. Deliberate difference: the runner's last control planted run_lsp_proxy_zz_guard_control.ps1 in the REAL tests\autotest folder (a write into the tree under test, seen by any runner scanning concurrently); the twin plants it in a scratch folder and scans the real runners plus that file, so a real unmarked proxy runner turns the control red exactly as it did in the runner (it expects ONE unmarked member). Category ps2604a.</remarks>
 
 interface
 
@@ -10,13 +10,12 @@ uses
   DLT.T4fs8.Common;
 
 type
-  /// <summary>run_battery_jobs_guard.ps1 twin.</summary>
+  /// <summary>Concurrent runners.</summary>
   [TestFixture]
   [Category('ps2604a')]
   TDLPs2604aBatteryJobsGuardTest = class
   strict private
     FRec: TS8Rec;
-    FFatal: string;
     procedure RunChecks(const pRepo: string);
   public
     /// <summary>Scans the tree once.</summary>
@@ -41,6 +40,8 @@ uses
   System.Math,
   System.RegularExpressions,
   System.Generics.Collections,
+  DLB.Battery,
+  DLB.Discover,
   DLT.T2c4.Common,
   DLT.Paths,
   DLT.WorkDir;
@@ -48,13 +49,11 @@ uses
 const
   METHOD_NAME = 'T1BatteryJobsCheck';
   ENV_REPO = 'DLTESTER_JOBS_REPO';
-  DRIVER_REL = 'tests\run_battery.ps1';
-  SERIAL_LINES = 60;
   MIN_REASON = 20;
   RUNNER_MASK = 'run_*.ps1';
   PROXY_RE = '(^|_)proxy(_|\.)';
   SCRATCH_RE = '(?:\$env:TEMP|\$env:TMP|C:\\TEMP)\\([A-Za-z0-9._-]+)';
-  ID_JOBS = 'run_battery.ps1 declares [int]$Jobs';
+  ID_JOBS = '--jobs is 1 by default';
   ID_MARKER = 'the driver reads the dl:serial marker';
   ID_NOT_EMPTY = 'the quarantine is not empty';
   ID_REASON = 'no quarantine entry has a stub reason';
@@ -100,27 +99,6 @@ begin
   end;
 end;
 
-/// <summary>The `# dl:serial: <reason>` marker of a runner (first 60 lines).</summary>
-/// <param name="pPath">The runner.</param>
-/// <returns>The reason; empty when unmarked or unreadable.</returns>
-function SerialReason(const pPath: string): string;
-begin
-  Result:= '';
-  var Lines: TArray<string>;
-  try
-    Lines:= TFile.ReadAllLines(pPath, TEncoding.UTF8);  // dl:ok taint-path-traversal@45f6 -- REVIEWED 2026-12-24 PS26-04A: test harness reads the tree named by DLTESTER_BACKLOG_DOCS / DLTESTER_JOBS_REPO (the runner's -Root / -RepoRoot, set by the tester's own caller); read-only, no untrusted input
-  except  // dl:ok try-except-swallowed@e2c9 -- REVIEWED 2026-12-24 PS26-04A: an unreadable runner reads as unmarked, as Get-Content -ErrorAction SilentlyContinue did in the runner
-    on EInOutError do
-      Exit;
-  end;
-  for var I: Integer:= 0 to Min(Length(Lines), SERIAL_LINES) - 1 do
-  begin
-    var M: TMatch:= TRegEx.Match(Lines[I], '^\s*#\s*dl:serial:\s*(.+?)\s*$', [roIgnoreCase]);
-    if M.Success then
-      Exit(M.Groups[1].Value);
-  end;
-end;
-
 /// <summary>Proves the marker reader on a planted quarantine: a marked runner gives its reason, one that only quotes the marker gives none.</summary>
 /// <returns>True when both read as expected.</returns>
 /// <remarks>The last real quarantined runner (run_verify_index_guard.ps1) was retired by PS26-08A, so an empty quarantine is no longer a defect by itself.</remarks>
@@ -132,11 +110,12 @@ begin
     var Quoting: string:= TPath.Combine(Plant, 'run_plant_quoting.ps1');
     TFile.WriteAllText(Marked, 'param()' + #13#10 + '# dl:serial: planted reason, long enough' + #13#10, TEncoding.ASCII);
     TFile.WriteAllText(Quoting, '$m = ''# dl:serial: quoted only''' + #13#10, TEncoding.ASCII);
-    Result:= (SerialReason(Marked) = 'planted reason, long enough') and (SerialReason(Quoting) = '');
+    Result:= (TDLBDiscover.SerialReason(Marked) = 'planted reason, long enough') and (TDLBDiscover.SerialReason(Quoting) = '');
   finally
     TDLWorkDir.Drop(Plant);
   end;
 end;
+
 /// <summary>Every run_*.ps1 below a folder, recursively (Get-ChildItem -Recurse -File -Filter).</summary>
 /// <param name="pRoot">The folder.</param>
 /// <returns>Full paths; empty when the folder is absent.</returns>
@@ -268,29 +247,23 @@ begin
     if Like(ExtractFileName(R), PROXY_RE) then
     begin
       Inc(pFamily);
-      if SerialReason(R) = '' then
+      if TDLBDiscover.SerialReason(R) = '' then
         Result:= Result + [ExtractFileName(R)];
     end;
 end;
 
 procedure TDLPs2604aBatteryJobsGuardTest.RunChecks(const pRepo: string);
 begin
-  var Driver: string:= TPath.Combine(pRepo, DRIVER_REL);
   var TestsRoot: string:= TPath.Combine(pRepo, 'tests');
-  var DriverText: string:= ReadText(Driver);
-  FRec.Add(ID_JOBS, TRegEx.IsMatch(DriverText, '\[int\]\$Jobs\s*=\s*1', [roIgnoreCase]),
-    'must default to 1 - the serial path is the reference every green claim is measured against');
-  FRec.Add(ID_MARKER, Like(DriverText, 'dl:serial'));
+  FRec.Add(ID_JOBS, TDLBOptions.Defaults.Jobs = 1, 'must default to 1 - the serial path is the reference every green claim is measured against');
+  FRec.Add(ID_MARKER, MarkerIsRead);
 
-  var Runners: TArray<string>:= [];
-  for var R: string in AllRunners(TestsRoot) do
-    if not SameText(R, Driver) then
-      Runners:= Runners + [R];
+  var Runners: TArray<string>:= AllRunners(TestsRoot);
   var Marked: TArray<string>:= [];
   var Reasons: TArray<string>:= [];
   for var R: string in Runners do
   begin
-    var Why: string:= SerialReason(R);
+    var Why: string:= TDLBDiscover.SerialReason(R);
     if Why <> '' then
     begin
       Marked:= Marked + [R];
@@ -311,7 +284,7 @@ begin
   for var N: string in LoadSensitive do
   begin
     var F: string:= TPath.Combine(TestsRoot, 'autotest\' + N);
-    if not TFile.Exists(F) or (SerialReason(F) = '') then
+    if not TFile.Exists(F) or (TDLBDiscover.SerialReason(F) = '') then
       UnmarkedLoad:= UnmarkedLoad + IfThen(UnmarkedLoad = '', '', ', ') + N;
   end;
   FRec.Add(ID_LOAD, UnmarkedLoad = '', 'unmarked: ' + UnmarkedLoad);
@@ -336,7 +309,7 @@ begin
     if RulesWriterText(ReadText(R)) then
     begin
       Inc(RuleWriters);
-      if SerialReason(R) = '' then
+      if TDLBDiscover.SerialReason(R) = '' then
         Unquarantined:= Unquarantined + IfThen(Unquarantined = '', '', ', ') + ExtractFileName(R);
     end;
   FRec.Add(ID_RULES_CTL, PlantHit and not PlantMiss, Format('planted=%s commented=%s; real rules-writers found %d', [BoolToStr(PlantHit, True), BoolToStr(PlantMiss, True), RuleWriters]));
@@ -361,7 +334,7 @@ begin
             Path:= R;
             Break;
           end;
-        if (Path <> '') and (SerialReason(Path) = '') then
+        if (Path <> '') and (TDLBDiscover.SerialReason(Path) = '') then
           Inc(Parallel);
       end;
       if Parallel > 1 then
@@ -420,11 +393,6 @@ begin
   var Repo: string:= GetEnvironmentVariable(ENV_REPO);
   if Repo = '' then
     Repo:= TDLPaths.RepoRoot;
-  if not TFile.Exists(TPath.Combine(Repo, DRIVER_REL)) then
-  begin
-    FFatal:= 'FATAL: no driver at ' + TPath.Combine(Repo, DRIVER_REL);
-    Exit;
-  end;
   RunChecks(Repo);
 end;
 
@@ -435,10 +403,7 @@ end;
 
 procedure TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck(const pId: string);
 begin
-  if FFatal <> '' then
-    Assert.Fail(FFatal)
-  else
-    FRec.AssertCheck(pId);
+  FRec.AssertCheck(pId);
 end;
 
 initialization

@@ -1,4 +1,4 @@
-# Baseline for the DLTester unit DLT.T4fs1.ExtractorVersionGuard (tests\dltester\run_dltester.ps1 -Run DLT.T4fs1.ExtractorVersionGuard)
+# Baseline for the DLTester unit DLT.T4fs1.ExtractorVersionGuard (tests\battery.bat run --run DLT.T4fs1.ExtractorVersionGuard)
 #
 # <DRAGLINT_EXTRACTOR_VERSION>|<sha256 of the extraction surface>
 #

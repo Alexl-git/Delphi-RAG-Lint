@@ -1,8 +1,7 @@
 unit DLT.T4cs1.BatteryHeartbeatGuard;
 
-/// <summary>Twin of run_battery_heartbeat_guard.ps1: the battery announces itself (START / FINISHED banners) and keeps announcing itself while a slow runner blocks the loop (heartbeat naming the runner, no fabricated ETA), the heartbeat is driven by -HeartbeatMin (positive control: 0 gives no beat), and the per-runner timeout budget survived the polled wait (bounded 500 ms slices, deadline computed once, TIMEOUT line against the 3 s budget, exit 1). The TIMEOUT-line regex is itself checked against six malformed lines.</summary>
-/// <remarks>30 runner checks -> 30 tests, 1:1 (ids = the runner's Check names, the six malformed-line ids are "malformed line rejected: &lt;line&gt;"). Two driver runs of an arena copy of tests\run_battery.ps1 (DLT.T4cs1.Common) in pwsh children, stdout read; the static checks read the tree's real driver. Category t4cs1.</remarks>
-
+/// <summary>The battery announces itself (START / FINISHED banners) and keeps announcing itself while a slow runner blocks the loop (heartbeat naming the runner, no fabricated ETA), the heartbeat is driven by --heartbeat-min (positive control: 0 gives no beat, 10 minutes is the default), and the per-runner budget survives the polled wait (TIMEOUT line against the 3 s budget, exit 1). The TIMEOUT-line regex is itself checked against six malformed lines.</summary>
+/// <remarks>From run_battery_heartbeat_guard.ps1. Its three checks of the script's text (wait slices, one deadline, budget argument of the beat) are covered by what the native battery does: a beat while the runner blocks, the budget it names, and the second in which the runner is killed. Two runs of DLBattery.exe on a scratch tree (DLT.T4cs1.Common), stdout read. Category t4cs1.</remarks>
 interface
 
 uses
@@ -10,7 +9,7 @@ uses
   DLT.T2c4.Common;
 
 type
-  /// <summary>run_battery_heartbeat_guard.ps1 twin.</summary>
+  /// <summary>Banners, heartbeat and budget.</summary>
   [TestFixture]
   [Category('t4cs1')]
   TDLT4cs1BatteryHeartbeatGuardTest = class
@@ -32,13 +31,15 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
   System.RegularExpressions,
+  DLB.Battery,
   DLT.Process,
   DLT.T4cs1.Common;
 
 const
   SLOW = 'run_sleeper';
-  ID_DECL = 'run_battery.ps1 declares [double]$HeartbeatMin and defaults it to 10';
+  ID_DECL = 'the heartbeat interval defaults to 10 minutes';
   ID_SELECTED = 'the narrowed run actually selected the slow runner';
   ID_START = 'a START banner names the run as started';
   ID_START_HB = 'the START banner states the heartbeat interval';
@@ -49,27 +50,19 @@ const
   ID_BEAT_NAME = 'the heartbeat names the runner currently blocking';
   ID_NOT_FIN = 'the heartbeat says the run is NOT finished';
   ID_NO_ETA = 'the heartbeat does not fabricate an ETA before anything has completed';
-  ID_ZERO_NONE = '-HeartbeatMin 0 produces NO heartbeat at all';
-  ID_ZERO_BANNERS = '-HeartbeatMin 0 still prints both banners';
-  ID_ZERO_DISABLED = '-HeartbeatMin 0 says so in the START banner';
-  ID_SLICES = 'the driver still polls in bounded slices rather than one blocking wait';
-  ID_DEADLINE = 'the deadline is computed ONCE per runner from the per-runner budget (Max of -TimeoutSec and RunnerBudgetSec)';
-  ID_BEAT_BUDGET = 'the heartbeat is given the same per-runner budget, not the bare -TimeoutSec';
+  ID_ZERO_NONE = '--heartbeat-min 0 produces NO heartbeat at all';
+  ID_ZERO_BANNERS = '--heartbeat-min 0 still prints both banners';
+  ID_ZERO_DISABLED = '--heartbeat-min 0 says so in the START banner';
   ID_LIVE_BUDGET = 'behaviour: the live heartbeat reports the effective budget (3s for the sleeper)';
   ID_KILLED_LINE = 'behaviour: the killed runner is reported against the 3s budget';
-  ID_STILL_TIMEOUT = 'a runner that outlives -TimeoutSec is still reported TIMEOUT';
+  ID_STILL_TIMEOUT = 'a runner that outlives --timeout-sec is still reported TIMEOUT';
   ID_EXIT1 = 'a timed-out run still exits 1';
   ID_CTRL_TIMEOUT = 'the control run timed out too (so the two runs differ ONLY in the beat)';
   ID_ONE_LINE = 'the runner name and its result appear on one line';
   ID_GOOD = 'a well-formed TIMEOUT line is accepted';
   MALFORMED_PREFIX = 'malformed line rejected: ';
-  DECL_RX = '\[double\]\$HeartbeatMin\s*=\s*10';
-  SLICE_RX = 'WaitForExit\(\[Math\]::Min\(\$remainMs,\s*500\)\)';
-  DEADLINE_ASSIGN_RX = '\$deadline\s*=\s*\[DateTime\]::UtcNow\.AddSeconds\(';
-  DEADLINE_RX = '\$deadline\s*=\s*\[DateTime\]::UtcNow\.AddSeconds\(\[Math\]::Max\(\$TimeoutSec,\s*\[int\]\$RunnerBudgetSec\[\$r\.Name\]\)\)';
-  BEAT_BUDGET_RX = 'Test-BatteryHeartbeat\s+\(\$i - 1\)[^\r\n]*\[Math\]::Max\(\$TimeoutSec,\s*\[int\]\$RunnerBudgetSec\[\$r\.Name\]\)\)';
   TIMEOUT_LINE_RX = '(?m)^\[\s*\d+/\d+\] \S*' + SLOW + '\.ps1 \.\.\. TIMEOUT \([34]\.\ds\)\s*$';
-  EXPECT_ASSIGNMENTS = 1;
+  DEFAULT_BEAT_MIN = 10;
   EXIT_TIMEOUT = 1;
   EXIT_NO_RUNNER = 2;
 
@@ -85,11 +78,11 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4cs1heartbeat');
   try
-    var DriverText: string:= TT4cs1.RepoText('tests\run_battery.ps1');
-    FRec.Add(ID_DECL, TT4cs1.Rx(DriverText, DECL_RX));
+    var Beats10: Double:= TDLBOptions.Defaults.HeartbeatMin;
+    FRec.Add(ID_DECL, SameValue(Beats10, DEFAULT_BEAT_MIN), FloatToStr(Beats10));
     var Arena: string:= TT4cs1.Arena(Fx, SLOW, 'arena');
-    var Beat: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'beat', ['-Include', SLOW, '-TimeoutSec', '3', '-HeartbeatMin', '0.01']);
-    var None: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'none', ['-Include', SLOW, '-TimeoutSec', '3', '-HeartbeatMin', '0']);
+    var Beat: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'beat', ['--include', SLOW, '--timeout-sec', '3', '--heartbeat-min', '0.01']);
+    var None: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'none', ['--include', SLOW, '--timeout-sec', '3', '--heartbeat-min', '0']);
     var BT: string:= Beat.StdOut;
     var NT: string:= None.StdOut;
     FRec.Add(ID_SELECTED, (Beat.ExitCode <> EXIT_NO_RUNNER) and TT4cs1.Rx(BT, TRegEx.Escape(SLOW)), 'exit=' + IntToStr(Beat.ExitCode));
@@ -107,10 +100,6 @@ begin
     FRec.Add(ID_ZERO_NONE, NoneBeats = 0, 'beats=' + IntToStr(NoneBeats));
     FRec.Add(ID_ZERO_BANNERS, TT4cs1.Rx(NT, 'BATTERY STARTED') and TT4cs1.Rx(NT, 'BATTERY FINISHED'));
     FRec.Add(ID_ZERO_DISABLED, TT4cs1.Rx(NT, 'DISABLED'));
-    FRec.Add(ID_SLICES, TT4cs1.Rx(DriverText, SLICE_RX));
-    var Assigns: Integer:= TRegEx.Matches(DriverText, DEADLINE_ASSIGN_RX, [roIgnoreCase]).Count;
-    FRec.Add(ID_DEADLINE, (Assigns = EXPECT_ASSIGNMENTS) and TT4cs1.Rx(DriverText, DEADLINE_RX), 'assignments=' + IntToStr(Assigns));
-    FRec.Add(ID_BEAT_BUDGET, TT4cs1.Rx(DriverText, BEAT_BUDGET_RX));
     FRec.Add(ID_LIVE_BUDGET, TT4cs1.Rx(BT, 'budget 3s'));
     FRec.Add(ID_KILLED_LINE, TT4cs1.Rx(BT, TIMEOUT_LINE_RX));
     FRec.Add(ID_STILL_TIMEOUT, TT4cs1.Rx(BT, TIMEOUT_LINE_RX));
@@ -137,7 +126,7 @@ end;
 
 initialization
   var Ids: TArray<string>:= [ID_DECL, ID_SELECTED, ID_START, ID_START_HB, ID_FIN, ID_FIN_RED, ID_FIN_SAFE, ID_BEAT, ID_BEAT_NAME,
-    ID_NOT_FIN, ID_NO_ETA, ID_ZERO_NONE, ID_ZERO_BANNERS, ID_ZERO_DISABLED, ID_SLICES, ID_DEADLINE, ID_BEAT_BUDGET, ID_LIVE_BUDGET,
+    ID_NOT_FIN, ID_NO_ETA, ID_ZERO_NONE, ID_ZERO_BANNERS, ID_ZERO_DISABLED, ID_LIVE_BUDGET,
     ID_KILLED_LINE, ID_STILL_TIMEOUT, ID_EXIT1, ID_CTRL_TIMEOUT, ID_ONE_LINE];
   for var Bad: string in BadLines do
     Ids:= Ids + [MALFORMED_PREFIX + Bad];

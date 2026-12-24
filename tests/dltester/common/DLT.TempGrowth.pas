@@ -1,7 +1,7 @@
 unit DLT.TempGrowth;
 
 /// <summary>The battery's temp-growth net (v1511 HYG H01): the engine-copying tests must not leave work folders behind. A snapshot of the watched folders at the start of a battery, compared at its end.</summary>
-/// <remarks>Used by DLBattery.exe (DLB.Battery) and pinned by the twin DLT.T4cs1.BatteryTempGrowthGuard. tests\run_battery.ps1 holds the same rule between its "growth-net" markers until it is retired; the twin compares the two. Not thread-safe.</remarks>
+/// <remarks>Used by DLBattery.exe (DLB.Battery) and pinned by the twin DLT.T4cs1.BatteryTempGrowthGuard. Not thread-safe.</remarks>
 
 interface
 

@@ -1,4 +1,4 @@
-unit DLB.Tests.Inputs;
+unit DLT.Dlbattery.Inputs;
 
 /// <summary>Tests of DLB.Inputs (BATTERYPREREQ25): the battery-inputs.tsv prerequisite / input check and the shard-caps.tsv per-shard caps.</summary>
 /// <remarks>Each check has a positive control (the same call on a complete input is clean) so a check that can never fail cannot pass.
@@ -12,7 +12,7 @@ uses
 type
   /// <summary>Prerequisite and input checks.</summary>
   [TestFixture]
-  [Category('battery')]
+  [Category('dlbattery')]
   TInputsTests = class
   public
     /// <summary>Comment, blank and short lines are ignored; kinds and columns are read.</summary>
@@ -38,18 +38,16 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLB.Inputs,
-  DLB.Tree;
+  DLT.Paths,
+  DLT.Temp;
 
 const
   TAB = #9;
-  DLTESTER_RUNNER = 'tests/dltester/run_dltester.ps1';
+  DLTESTER_RUNNER = 'tests/dltester/DLTester1.exe';
 
 function ScratchDir(const pName: string): string;
 begin
-  var Base: string:= GetEnvironmentVariable('DLB_TEST_TEMP');
-  if Base = '' then Base:= TPath.Combine(ExtractFilePath(ParamStr(0)), 'scratch');
-  Result:= TPath.Combine(Base, Format('%s-%d', [pName, GetCurrentProcessId]));
-  TDirectory.CreateDirectory(Result);
+  Result:= TDLTemp.NewTestDir('Dlbattery', pName);
 end;
 
 function Cnt(const pRows: TArray<TDLBInputRow>): Integer;
@@ -140,8 +138,7 @@ end;
 
 procedure TInputsTests.ShippedFilesCarryPromisedRows;
 begin
-  var Repo: string:= TDLBTree.FindRepo(ExtractFilePath(ParamStr(0)));
-  Assert.AreNotEqual('', Repo, 'repo above the test exe');
+  var Repo: string:= TDLPaths.RepoRoot;
   var Dir: string:= TPath.Combine(Repo, 'tests\dltester\battery');
   var Rows: TArray<TDLBInputRow>:= TDLBInputs.Parse(TFile.ReadAllText(TPath.Combine(Dir, 'battery-inputs.tsv')));
   var NameList: TArray<string>:= nil;
