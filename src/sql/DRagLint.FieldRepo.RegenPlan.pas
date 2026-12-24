@@ -212,7 +212,6 @@ type
 /// </remarks>
 function RgTableCount(const pTable: string; pRows: Int64): TRgTableCount;
 
-
 /// <summary>Builds the plan.</summary>
 /// <param name="pInput">Repository, optional source and selection.</param>
 /// <returns>The plan; deterministic: the same input gives the same files and hash.</returns>
@@ -256,6 +255,23 @@ function BuildRegenPlan(const pInput: TRgPlanInput): TRgPlan;
 /// </remarks>
 function SchemaFactsText(const pModel: TFbSchemaModel): string;
 
+/// <summary>The plan hash: SHA-256 over name, LF, text, LF of every file except plan.json, in name order.</summary>
+/// <param name="pFiles">The files.</param>
+/// <returns>Lower-case hex.</returns>
+/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetBytes</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.BuildRegenPlan (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.CheckPlanDir (DRagLint.FieldRepo.RegenPlan.pas)</para>
+/// <para>Calls: Copy, System.Generics.Collections.TArray.Sort/1, System.SysUtils.CompareStr/2, System.SysUtils.LowerCase/1, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1</para>
+/// <para>Returns: LowerCase(VHash.HashAsString)</para>
+/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
+/// <seealso cref="System.SysUtils.CompareStr"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
+function PlanHashOf(const pFiles: TArray<TRgPlanFile>): string;
 
 /// <summary>Finds a plan file by name.</summary>
 /// <param name="pPlan">The plan.</param>
@@ -1416,22 +1432,6 @@ begin
     + '  "steps": [' + CRLF + string.Join(',' + CRLF, VSteps) + CRLF + '  ]' + CRLF + '}' + CRLF;
 end;
 
-/// <summary>The plan hash: SHA-256 over name, LF, text, LF of every file except plan.json, in name order.</summary>
-/// <param name="pFiles">The files.</param>
-/// <returns>Lower-case hex.</returns>
-/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetBytes</exception>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.RegenPlan.BuildRegenPlan (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.CheckPlanDir (DRagLint.FieldRepo.RegenPlan.pas)</para>
-/// <para>Calls: Copy, System.Generics.Collections.TArray.Sort/1, System.SysUtils.CompareStr/2, System.SysUtils.LowerCase/1, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1</para>
-/// <para>Returns: LowerCase(VHash.HashAsString)</para>
-/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
-/// <seealso cref="System.SysUtils.CompareStr"/>
-/// <seealso cref="System.SysUtils.LowerCase"/>
-/// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
-/// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
 function PlanHashOf(const pFiles: TArray<TRgPlanFile>): string;
 var
   VFile: TRgPlanFile;

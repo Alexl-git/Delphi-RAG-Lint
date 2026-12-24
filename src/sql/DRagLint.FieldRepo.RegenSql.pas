@@ -40,7 +40,6 @@ type
 /// </remarks>
 function ColumnTypeText(const pColumn: TFbColumn): string;
 
-
 /// <summary>CREATE DOMAIN with type, default, NOT NULL, CHECK and COLLATE (file 10-domains.sql).</summary>
 /// <param name="pDomain">The domain.</param>
 /// <returns>One statement without terminator.</returns>
