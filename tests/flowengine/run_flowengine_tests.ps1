@@ -34,7 +34,10 @@ $usp = @(
   '..\..\src\analysis'
   '..\..\src\diagnostics'
   '..\..\third_party\delphi-tree-sitter'
-) -join ';'
+)
+# 2.6: red since 2.2 (F2613 DRagLint.V220.TypedRules2): the versioned rule folders plus the CLI project's own search path.
+$cli = [regex]::Match([IO.File]::ReadAllText((Join-Path $root 'src\cli\drag-lint.dproj')), '<DCC_UnitSearchPath>(.*?)</DCC_UnitSearchPath>').Groups[1].Value -split ';' | Where-Object { $_.StartsWith('..') } | ForEach-Object { "..\..\src\cli\$_" }
+$usp = (@($usp) + @(Get-ChildItem -Directory (Join-Path $root 'src\lint') | ForEach-Object { "..\..\src\lint\$($_.Name)" }) + @($cli)) -join ';'
 # Private DCU dir (-NU): a bare dcc64 writes each unit's DCU beside its source, i.e. under src\, where a battery-parallel run_legacy_cli_fixtures sees it.
 New-Item -ItemType Directory -Force (Join-Path $dir '_dcu') | Out-Null
 $out = & { $ErrorActionPreference = 'Continue'; cmd /c "call `"$rs`" && cd /d `"$dir`" && dcc64 -B -NU`"$dir\_dcu`" -NS$ns -U`"$usp`" -E`"$dir`" `"$dir\FlowEngineTests.dpr`"" 2>&1 | ForEach-Object { "$_" } }
