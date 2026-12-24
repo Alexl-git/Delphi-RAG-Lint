@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.4.0 -- unreleased
+## v2.4.0 -- 2026-12-23
 
 Extraction (extractor 2.4.0) and resolution (resolver 2.4.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls.
 
@@ -67,6 +67,10 @@ Extraction (extractor 2.4.0) and resolution (resolver 2.4.0) both changed: the f
 - `drag-lint-view` exits 0 ("parent gone") when its `--parent-hwnd` is already dead instead of failing with "Invalid window handle"; the viewer build writes EurekaLog reports to `%LOCALAPPDATA%\drag-lint\logs`.
 - Help: all 449 feature entries carry verbose help (what / when / example / flags), every example run against the engine; `featuregen` gains `shots` and refuses missing or thin help.
 - Tests / tooling: the DLTester build has EurekaLog on by default (`-NoEurekaLog` or `DL_EUREKALOG=0` turns it off); `-NoStage` builds stage `drag-lint-switch.exe`; PowerShell test runners continue to be twinned in Delphi.
+
+### Known issues
+- 30 `.dfm` event bindings in the platform libraries drop from `resolved` to `by-name` after the re-parse (probably rows weakened on purpose because a call through the event slot exists); to be confirmed or fixed in 2.5.
+- One call edge is lost: in JVCL `JvJCLUtils.pas` a call to the other `DrawTextW` overload of the same unit stored an `ambiguous` edge in 2.3 and none in 2.4; fix in 2.5.
 
 ## v2.3.0 -- 2026-12-22
 
