@@ -193,6 +193,7 @@ uses
   , DRagLint.Sql    .FbSnapshot
   , DRagLint.Sql    .OrmLinker
   , DRagLint.Core   .UsageLog   { RecordUsage + BuildGainReport behind `gain` }
+  , DRagLint.Core.DirWalk { CreateFolderIfMissing }
   , DRagLint.Core   .ControlChannel // dl:unit DRagLint.Core.ControlChannel accepted -- the wire constants travel with the pipe: the channel behind `stop-now`, and the lsp-only gate
   , DRagLint.Core   .StudioEnv  { TStudioEnv: the ONLY source of a RAD Studio path }
   , DRagLint.Lint   .Config
@@ -4905,7 +4906,7 @@ var
 begin
   // Ensure output directory exists before creating the SQLite file.
   var DbDir:= ExtractFilePath(AItem.DbPath);
-  if (DbDir <> '') and (not TDirectory.Exists(DbDir)) then TDirectory.CreateDirectory(DbDir);
+  CreateFolderIfMissing(DbDir);  { parallel sections share the folder }
 
   T0:= TStopwatch.StartNew;
   try
@@ -7674,7 +7675,7 @@ begin
     fingerprint stamp on an existing one. The pipeline below needs a store to report what it
     would do, so a dry run gets a throw-away in-memory one. The cost: a dry run does not
     preview refusals that read the stored DB (project-tag conflict, engine older than DB). }
-  if (not AArgs.DryRun) and (DbHome <> '') and (not TDirectory.Exists(DbHome)) then TDirectory.CreateDirectory(DbHome);
+  if not AArgs.DryRun then CreateFolderIfMissing(DbHome);
 
   { REFUSE A FOLDER INTO A PROJECT DATABASE BEFORE ANYTHING WRITES. The same
     refusal further down ran after Migrate, the fingerprint stamp and --rebuild's
