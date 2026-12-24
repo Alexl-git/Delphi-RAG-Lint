@@ -52,7 +52,7 @@ const
     'OkNext', 'FireNext', 'OkFound', 'FireFound', 'OkConv',
     'FireConv', 'OkNested', 'FireNested', 'OkStep', 'FireStep',
     'OkOuterOut', 'FireOuterOut', 'OkSubrange', 'FireSubrange', 'OkFieldLim',
-    'FireFieldLim', 'FireFieldUnset', 'FireSubrangeLow'];
+    'FireFieldLim', 'FireFieldUnset', 'FireSubrangeLow', 'FireForLeft', 'OkForAgain'];
   { routine, its stored text ('' : no row) }
   CT_FACTS: array[0..11] of array[0..1] of string = (
     ('Captions', 'size:r=n.8'),
@@ -553,6 +553,53 @@ const
       end;
     end;
 
+    { the for loop leaves i undefined, and the next pass reads it }
+    procedure FireForLeft(Lines: TStringList);
+    var
+      Anchors: TArray<Integer>;
+      i, j, N, From: Integer;
+    begin
+      N:= 0;
+      SetLength(Anchors, Lines.Count);
+      i:= 0;
+      while i < Lines.Count do
+      begin
+        if Anchors[i] = 0 then
+        begin
+          Inc(i);
+          Continue;
+        end;
+        From:= i;
+        j:= i + 1;
+        while (j < Lines.Count) and (Anchors[j] > 0) do Inc(j);
+        i:= j;
+        for i:= From to j - 1 do Inc(N, Anchors[i]);
+      end;
+    end;
+
+    { as above, but i is set again before it is read }
+    procedure OkForAgain(Lines: TStringList);
+    var
+      Anchors: TArray<Integer>;
+      i, j, N, From: Integer;
+    begin
+      N:= 0;
+      SetLength(Anchors, Lines.Count);
+      i:= 0;
+      while i < Lines.Count do
+      begin
+        if Anchors[i] = 0 then
+        begin
+          Inc(i);
+          Continue;
+        end;
+        From:= i;
+        j:= i + 1;
+        while (j < Lines.Count) and (Anchors[j] > 0) do Inc(j);
+        for i:= From to j - 1 do Inc(N, Anchors[i]);
+        i:= j;
+      end;
+    end;
     procedure THold.OkSubrange(i: Integer);
     var
       Lim, X: Integer;

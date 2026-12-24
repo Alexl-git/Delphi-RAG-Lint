@@ -152,14 +152,20 @@ type
   strict private
     FSrc     : TBytes;
     FScopes  : TObjectDictionary<Cardinal, TLeastScope>;
+    type
+      TFirstUse = (fuNone, fuWrite, fuRead);
+    var
     FVisiting: TDictionary<string, Integer>;
     FBudget  : Integer;
+    FDies    : TDictionary<Cardinal, Boolean>;  { per for loop: DiesInLoop }
     FGather  : record      { the walk ScopeOf runs: the scope it fills, its routine, the innermost routine around the node }
       Scope: TLeastScope;
       Root : TTSNode;
       Owner: TTSNode;
     end;
     procedure FileWrite(const AName: string; AKind: TLeastWriteKind; const ANode: TTSNode; APos: Integer = 0);
+    function FirstUse(const N: TTSNode; const AName: string): TFirstUse;
+    function DiesInLoop(const AFor: TTSNode; const AName: string): Boolean;
     function TargetOf(const N: TTSNode): string;
     function IsOwnName(const AProc: TTSNode; const APath: string): Boolean;
     procedure NoteCompared(const N: TTSNode);
@@ -238,6 +244,8 @@ const
   MAX_CALLS    = 8;     { calls one `least` entry may stand on }
   WORD_RESULT  = 'result';
   NEGATIVE     = -1;
+  LOOP_NODES: array[0..3] of string = ('while', 'repeat', 'for', 'foreach');
+  BRANCH_NODES: array[0..7] of string = ('if', 'ifElse', 'case', 'caseCase', 'while', 'for', 'foreach', 'try');
   PAIR_ARGS    = 2;     { Min(a, b), SetLength(a, n) }
   INT_TYPES: array[0..7] of string = ('integer', 'longint', 'int64', 'nativeint', 'smallint', 'shortint', 'int32', 'fixedint');
   INT_CASTS: array[0..3] of string = ('integer', 'longint', 'int64', 'nativeint');
@@ -395,11 +403,13 @@ begin
   FSrc     := ASrc;
   FScopes  := TObjectDictionary<Cardinal, TLeastScope>.Create([doOwnsValues]);
   FVisiting:= TDictionary<string, Integer>.Create;
+  FDies:= TDictionary<Cardinal, Boolean>.Create;
   FBudget  := PROOF_BUDGET;
 end;
 
 destructor TLeastProver.Destroy;
 begin
+  FDies.Free;
   FVisiting.Free;
   FScopes.Free;
   inherited Destroy;
@@ -641,6 +651,62 @@ begin
     else Gather(N.Child(I));
   FGather.Owner:= Outer;
 end;
+
+{ What running N does first with the variable AName, on the way that reads it when there is one. A write in a branch or
+  a loop body kills the value on that way only. }
+function TLeastProver.FirstUse(const N: TTSNode; const AName: string): TFirstUse;
+var
+  Own: Boolean;
+begin
+  if N.IsNull then Exit(fuNone);
+  if N.NodeType = 'identifier' then Exit(if LowerCase(Txt(N)) = AName then fuRead else fuNone);
+  Own:= ((N.NodeType = 'assignment') and (TargetOf(N.ChildByField('lhs')) = AName))
+    or ((N.NodeType = 'for') and (TargetOf(N.ChildByField('start').ChildByField('lhs')) = AName));
+  if Own then
+  begin
+    var From: TTSNode:= if N.NodeType = 'for' then N.ChildByField('start').ChildByField('rhs') else N.ChildByField('rhs');
+    Exit(if (FirstUse(From, AName) = fuRead) or (FirstUse(N.ChildByField('end'), AName) = fuRead) then fuRead else fuWrite);
+  end;
+  Result:= fuNone;
+  for var I: Integer:= 0 to N.ChildCount - 1 do
+  begin
+    Result:= FirstUse(N.Child(I), AName);
+    if (Result = fuWrite) and MatchStr(N.NodeType, BRANCH_NODES) then Result:= fuNone;
+    if Result <> fuNone then Exit;
+  end;
+end;
+
+{ No read outside the loop AFor sees the value its variable AName is left with: that value is undefined. }
+function TLeastProver.DiesInLoop(const AFor: TTSNode; const AName: string): Boolean;
+var
+  C, P: TTSNode;
+  Use: TFirstUse;
+begin
+  if FDies.TryGetValue(AFor.StartByte, Result) then Exit;
+  C:= AFor;
+  P:= C.Parent;
+  Use:= fuNone;
+  while (Use = fuNone) and (not P.IsNull) and (P.NodeType <> 'defProc') do
+  begin
+    { the other branch does not run after this one }
+    if not MatchStr(P.NodeType, ['if', 'ifElse', 'case', 'caseCase']) then
+    begin
+      var Later: Boolean:= False;
+      for var I: Integer:= 0 to P.ChildCount - 1 do
+      begin
+        if Later and (Use = fuNone) then Use:= FirstUse(P.Child(I), AName);
+        if P.Child(I) = C then Later:= True;
+      end;
+    end;
+    { the next pass of a loop around it }
+    if (Use = fuNone) and MatchStr(P.NodeType, LOOP_NODES) and (FirstUse(P, AName) = fuRead) then Use:= fuRead;
+    C:= P;
+    P:= P.Parent;
+  end;
+  Result:= Use <> fuRead;
+  FDies.Add(AFor.StartByte, Result);
+end;
+
 function TLeastProver.WriteAtLeast(const W: TLeastWrite; ALeast: Integer): Boolean;
 var
   Fn: string;
@@ -650,6 +716,7 @@ begin
     lwInc   : Result:= W.Node.IsNull or ExprAtLeast(W.Proc, W.Node, 0);
     lwFor   :
     begin
+      if not DiesInLoop(W.Node, TargetOf(W.Node.ChildByField('start').ChildByField('lhs'))) then Exit(False);
       var Down: Boolean:= False;
       for var I: Integer:= 0 to W.Node.ChildCount - 1 do
         if W.Node.Child(I).NodeType = 'kDownto' then Down:= True;
