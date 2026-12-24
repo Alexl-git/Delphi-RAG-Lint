@@ -7,7 +7,7 @@ run_v162_FR3_DESCRIBE.ps1 -> DLT.T3s1.Fr3Describe   (39 tests; the goldens are r
 run_v162_INHERITDOC.ps1 -> DLT.T3s1.Inheritdoc   (hermetic engine copy) DELETED 1.70 TESTCONVCB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 2 of 2)
 run_v162_FR3MENU.ps1 -> DLT.T3s1.Fr3menu   (9 tests: M0/M1 build and run GridRepoModelTests.dpr with the repo build bat, S1-S7 source anchors) DELETED 1.70b TESTCONVT (exe-mode AGREE PASS/PASS, same engine, 9 checks 9 tests; no engine in this runner: RED = the plugin sources, the build bat and the .dpr emptied, 8 of 9 red, S7 is an absence check)
 run_v162_INHERITDOC.ps1 -> DLT.T3s1.Inheritdoc   (hermetic engine copy)
-run_v162_ORM3_FILL_CAPTION.ps1 -> DLT.T3s1.Orm3FillCaption   part twin (part 2 = the runner's -SkipUnit scope; U0/U1 build CaptionRuleTests.dpr with dcc64)
+run_v162_ORM3_FILL_CAPTION.ps1 -> DLT.T3s1.Orm3FillCaption   (9 tests: U0 / U1 build and run CaptionRuleTests.dpr with the gated dcc64) DELETED 2.5 PS25-13 (exe-mode AGREE PASS/PASS, same engine; RED rows in areas\ps2513\RED.tsv)
 run_v162_OWEDFIX.ps1 -> DLT.T3s1.Owedfix   (all 36 checks: R / N without a compiler, G / P / M through the dcc gate; completed 1.71 TWINS171) DELETED 1.71 TWINS171 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 36 of 36)
 run_v162_perf3_docdrift_memo.ps1 -> DLT.T3s1.Perf3DocdriftMemo DELETED 1.70 TESTCONVCB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 3 of 3)
 run_v162_perf3_fanin_scope.ps1 -> DLT.T3s1.Perf3FaninScope DELETED 1.70 TESTCONVCB (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 6 of 7)

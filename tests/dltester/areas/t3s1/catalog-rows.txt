@@ -7,7 +7,7 @@ run_v162_FPDOC.ps1	DLT.T3s1.Fpdoc	t3s1	10 tests	twin green+RED-proven
 run_v162_FR3_DESCRIBE.ps1	DLT.T3s1.Fr3Describe	t3s1	39 tests	twin green+RED-proven
 run_v162_FR3MENU.ps1	DLT.T3s1.Fr3menu	t3s1	9 tests	twin green+RED-proven
 run_v162_INHERITDOC.ps1	DLT.T3s1.Inheritdoc	t3s1	2 tests	twin green+RED-proven
-run_v162_ORM3_FILL_CAPTION.ps1	DLT.T3s1.Orm3FillCaption	t3s1	7 tests	twin green+RED-proven; part-only
+run_v162_ORM3_FILL_CAPTION.ps1	DLT.T3s1.Orm3FillCaption	t3s1	9 tests	twin green+RED-proven; full twin (U0/U1 compile)
 run_v162_OWEDFIX.ps1	DLT.T3s1.Owedfix	t3s1	36 tests	twin green+RED-proven; complete (1.71)
 run_v162_perf3_docdrift_memo.ps1	DLT.T3s1.Perf3DocdriftMemo	t3s1	3 tests	twin green+RED-proven
 run_v162_perf3_fanin_scope.ps1	DLT.T3s1.Perf3FaninScope	t3s1	7 tests	twin green+RED-proven

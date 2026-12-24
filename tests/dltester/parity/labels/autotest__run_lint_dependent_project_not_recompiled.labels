@@ -1,0 +1,9 @@
+# autotest__run_lint_dependent_project_not_recompiled	static labels (the runner SKIPs when no stamp lands; the twin fails instead)
+all three fixture projects indexed	static	1	
+the fixture reached the state under test (ProjB carries a stamp)	static	1	
+CONTROL a stamped fixture produces at least one row	static	1	
+POS a project that compiled BEFORE the edit is reported	static	1	
+POS it fires against the CURRENT DISK mtime, with A's index deliberately stale	static	1	
+NEG a NULL stamp (never compiled) is SILENT, not stale	static	1	
+the rule is ON by default -- no --enable needed (owner ruling 2026-09-14)	static	1	
+the finding CLEARS once that project is rebuilt	static	1	

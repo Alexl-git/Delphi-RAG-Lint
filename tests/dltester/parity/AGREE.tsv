@@ -2013,3 +2013,6 @@ autotest__run_multi_project_rename	1b1b81e96	PASS	PASS	exe
 autotest__run_uri_handler	1b1b81e96	PASS	PASS	exe
 autotest__run_protocol_verb	1b1b81e96	PASS	PASS	exe
 autotest__run_check_init_handlers	1b1b81e96	PASS	PASS	exe
+autotest__run_lint_dependent_project_not_recompiled	1b1b81e96	PASS	PASS	exe
+autotest__run_v162_ORM3_FILL_CAPTION	1b1b81e96	PASS	PASS	exe
+autotest__run_dfm_grammar_corpus_ab	1b1b81e96	PASS	PASS	exe

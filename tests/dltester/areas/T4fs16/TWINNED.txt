@@ -16,5 +16,5 @@ run_v154_SEARCHFAST.ps1	TWINNED	DLT.T4fs16.V154Searchfast	17 tests DELETED 1.70 
 run_v156_FIXRB.ps1	TWINNED	DLT.T4fs16.V156Fixrb DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_with_and_external_refs.ps1	TWINNED	DLT.T4fs16.WithAndExternalRefs DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_dangling_else_cfg.ps1	TWINNED	DLT.T4fs16.DanglingElseCfg DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
-run_dfm_grammar_corpus_ab.ps1	TWINNED	DLT.T4fs16.DfmGrammarCorpusAb
+run_dfm_grammar_corpus_ab.ps1	TWINNED	DLT.T4fs16.DfmGrammarCorpusAb  DELETED 2.5 PS25-13
 run_flow_store_precision.ps1	TWINNED	DLT.T4fs16.FlowStorePrecision DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)

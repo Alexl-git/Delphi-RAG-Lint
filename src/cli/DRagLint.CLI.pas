@@ -52,7 +52,7 @@ const
           this box the rule can speak about exactly ONE of the five YADF indexes.
           "ON by default" buys coverage only where that verb has actually run.
           The fire path itself is pinned green by
-          tests\autotest\run_lint_dependent_project_not_recompiled.ps1.
+          the DLTester twin DLT.Ps2513.LintDependentProject.
 
       THIS LIST AND THE OptIn ARRAYS ARE TWO DIFFERENT GATES and a new
       off-by-default project rule needs BOTH: this one stops the findings being

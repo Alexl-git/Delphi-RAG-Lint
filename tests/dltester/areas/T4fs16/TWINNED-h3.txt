@@ -6,5 +6,5 @@ run_v154_SEARCHFAST.ps1	TWINNED	DLT.T4fs16.V154Searchfast
 run_v156_FIXRB.ps1	TWINNED	DLT.T4fs16.V156Fixrb
 run_with_and_external_refs.ps1	TWINNED	DLT.T4fs16.WithAndExternalRefs
 run_dangling_else_cfg.ps1	TWINNED	DLT.T4fs16.DanglingElseCfg
-run_dfm_grammar_corpus_ab.ps1	TWINNED	DLT.T4fs16.DfmGrammarCorpusAb
+run_dfm_grammar_corpus_ab.ps1	TWINNED	DLT.T4fs16.DfmGrammarCorpusAb  DELETED 2.5 PS25-13
 run_flow_store_precision.ps1	TWINNED	DLT.T4fs16.FlowStorePrecision
