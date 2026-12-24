@@ -584,7 +584,7 @@ begin
   Result := (if lDepth >= NESTED_DEPTH then NESTED_SCHEMA_MARK else '') + SCHEMA_PREFIX + pMsg + ' at ''' + pPtr + '''';
 end;
 
-procedure ValidateNode(const pV: TJSONValue; const pS: TJSONObject; const pRoot: TJSONObject; const pPtr: string;  // dl:ok cyclomatic-complexity@edb2 -- REVIEWED 2026-10-19: one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
+procedure ValidateNode(const pV: TJSONValue; const pS: TJSONObject; const pRoot: TJSONObject; const pPtr: string;  // dl:ok cyclomatic-complexity@b139 -- REVIEWED 2026-12-23 SELFLZ25: one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
   const pOut: TList<string>);
 var
   lRef, lType, lActual, lName: string;
@@ -707,7 +707,7 @@ end;
 destructor TRawEntry.Destroy;
 begin
   Entry.Free;
-  inherited;  // dl:ok inherited-bare@246d -- REVIEWED 2026-10-19: the direct ancestor method is the intended one
+  inherited;
 end;
 
 function ReadEntryFile(const pPath: string): TRawEntry;
@@ -732,7 +732,7 @@ begin
       raise EFeatureJson.CreateFmt('%s: not a JSON object', [pPath]);
     end;
     Result.Entry := TJSONObject(lV);
-  except  // dl:ok bare-except@041e -- REVIEWED 2026-10-19: cleanup-and-re-raise: frees the half-built result, then raises the original exception
+  except
     Result.Free;
     raise;
   end;
@@ -863,7 +863,7 @@ begin
   EntrySchema.Free;
   KnownIds.Free;
   Entries.Free;
-  inherited;  // dl:ok inherited-bare@246d -- REVIEWED 2026-10-19: the direct ancestor method is the intended one
+  inherited;
 end;
 
 { ---- Test-FeatureEntry ---- }
@@ -1004,7 +1004,7 @@ begin
   Result := Result + ShotProblems(pEntry, lTexts, pTag);
 end;
 
-function CheckEntry(const pEntry: TJSONObject; const pCtx: TCheckContext; const pStem: string; pChild: Boolean;  // dl:ok cyclomatic-complexity@b82e, cognitive-complexity@dc6e -- REVIEWED 2026-10-26 (re-stamped: the shipped-entry stamp now reads verified OR lastVerified): one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like; REVIEWED 2026-12-15 v169 INT-ROLL7: code unchanged since the review, only the measure changed
+function CheckEntry(const pEntry: TJSONObject; const pCtx: TCheckContext; const pStem: string; pChild: Boolean;  // dl:ok cyclomatic-complexity@e2ab, cognitive-complexity@7bfb -- REVIEWED 2026-12-23 SELFLZ25: one block per entry check of group A, in the order the parity tests pin; the help checks added 2026-12-22 are further blocks of the same kind
   pSinceOverride: Boolean): TArray<string>;
 var
   lP: TList<string>;
@@ -1281,7 +1281,7 @@ begin
   FSourceMap.Free;
   FNotes.Free;
   FFail.Free;
-  inherited;  // dl:ok inherited-bare@246d -- REVIEWED 2026-10-19: the direct ancestor method is the intended one
+  inherited;
 end;
 
 procedure TChecker.Fail(pCheck: Char; const pText: string);
@@ -1331,7 +1331,7 @@ begin
     lProblems := LastVerifiedProblems(lLv, pCtx, pPath);
     if Length(lProblems) > 0 then
       raise EFeatureGen.Create(JoinS(lProblems, #10));
-  except  // dl:ok bare-except@041e -- REVIEWED 2026-10-19: cleanup-and-re-raise: frees the half-built result, then raises the original exception
+  except
     Result.Free;
     raise;
   end;
@@ -1474,7 +1474,7 @@ end;
 
 { Get-RegistryChildren's own validation, in its order; '' when the import may run.
   pParents receives family -> parent since. }
-function TChecker.FamilyPrecheck(const pHand: TArray<TJSONObject>; const pCtx: TCheckContext; out pParents: TDictionary<string, string>): string;  // dl:ok too-many-exit-points@57d7 -- REVIEWED 2026-10-19: guard-clause exits of a long ported routine; consolidating them would change the finding order the parity tests pin
+function TChecker.FamilyPrecheck(const pHand: TArray<TJSONObject>; const pCtx: TCheckContext; out pParents: TDictionary<string, string>): string;  // dl:ok too-many-exit-points@62d2 -- REVIEWED 2026-12-23 SELFLZ25: guard-clause exits of a long ported routine; consolidating them would change the finding order the parity tests pin
 var
   lDefs, lIds, lMenuIds, lNoMenu, lNoScript, lUnnamed, lGhost, lNamed, lNamedSorted: TArray<string>;
   lF, lFam, lOv, lEmitter, lLeaf, lSub: string;
@@ -1944,7 +1944,7 @@ begin
   end;
 end;
 
-procedure TChecker.CheckLive(const pHand: TArray<TJSONObject>; const pCtx: TCheckContext);  // dl:ok too-many-locals@b464, cyclomatic-complexity@03e9, cognitive-complexity@8229 -- REVIEWED 2026-10-23 (FG-M: caption loop moved out to CheckCaptions, C dispatches ide-menu paths to CheckMenuPath; re-stamped): one routine per ported check, kept 1:1 with the retired PowerShell original so the golden parity tests compare like with like; REVIEWED 2026-12-15 v169 INT-ROLL7: code unchanged since the review, only the measure changed
+procedure TChecker.CheckLive(const pHand: TArray<TJSONObject>; const pCtx: TCheckContext);  // dl:ok too-many-locals@4fc9, cyclomatic-complexity@03e9, cognitive-complexity@8229 -- REVIEWED 2026-10-23 (FG-M: caption loop moved out to CheckCaptions, C dispatches ide-menu paths to CheckMenuPath; re-stamped): one routine per ported check, kept 1:1 with the retired PowerShell original so the golden parity tests compare like with like; REVIEWED 2026-12-15 v169 INT-ROLL7: code unchanged since the review, only the measure changed; REVIEWED 2026-12-23 SELFLZ25: caption loop moved out to CheckCaptions, C dispatches ide-menu paths to CheckMenuPath; re-stamped): one routine per ported check, kept 1:1 with the retired PowerShell original so the golden parity tests compare like with like
 var
   lAll: TArray<TJSONObject>;
   lE: TJSONObject;

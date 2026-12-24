@@ -311,7 +311,7 @@ begin
   end;
 end;
 
-function DedupeCommand(pArgs: TArray<string>): Integer;
+function DedupeCommand(const pArgs: TArray<string>): Integer;  // dl:ok dpr-declares-routine@0392 -- REVIEWED 2026-12-23 SELFLZ25: one command routine of this program, beside BuildSiteCommand and ImportHelpCommand
 var
   lDry: Boolean;
   lRepo, lVerb, lArg: string;
@@ -368,7 +368,8 @@ begin
   end;
 end;
 
-function CheckCommand(pArgs: TArray<string>): Integer;var
+function CheckCommand(const pArgs: TArray<string>): Integer;  // dl:ok dpr-declares-routine@5296 -- REVIEWED 2026-12-23 SELFLZ25: one command routine of this program, beside BuildSiteCommand and ImportHelpCommand
+var
   lRepo, lEngine, lArg, lLevelText, lNote: string;
   lI: Integer;
   lLevel: TCheckLevel;
@@ -543,7 +544,8 @@ begin
       lArgs[lI - 2] := Arg(lI);
     ExitCode := DedupeCommand(lArgs);
   end
-  else if (ArgCount >= 1) and (Arg(1) = 'check') then  begin
+  else if (ArgCount >= 1) and (Arg(1) = 'check') then
+  begin
     SetLength(lArgs, ArgCount - 1);
     for lI := 2 to ArgCount do
       lArgs[lI - 2] := Arg(lI);

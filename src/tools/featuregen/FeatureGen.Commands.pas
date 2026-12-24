@@ -136,7 +136,7 @@ destructor TCmdArgs.Destroy;
 begin
   FSwitches.Free;
   FValues.Free;
-  inherited;  // dl:ok inherited-bare@246d -- REVIEWED 2026-10-19: the direct ancestor method is the intended one
+  inherited;
 end;
 
 function TCmdArgs.Parse(const pArgs: TArray<string>; const pValued, pSwitches: array of string; out pError: string): Boolean;
@@ -610,7 +610,7 @@ end;
 
 { ---- surface specs ---- }
 
-function ParseSurfaceSpec(const pSpec: string): TJSONObject;  // dl:ok cognitive-complexity@9821 -- REVIEWED 2026-10-19: one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
+function ParseSurfaceSpec(const pSpec: string): TJSONObject;
 var
   lI: Integer;
   lType, lRest, lA, lB: string;
@@ -697,7 +697,7 @@ begin
     end
     else
       Put('doc', lRest);
-  except  // dl:ok bare-except@041e -- REVIEWED 2026-10-19: cleanup-and-re-raise: frees the half-built result, then raises the original exception
+  except
     Result.Free;
     raise;
   end;
@@ -766,7 +766,7 @@ begin
           lMax := lCtx.GroupOrders[i];
       lCtx.GroupIds := lCtx.GroupIds + [lGroup];
       lCtx.GroupOrders := lCtx.GroupOrders + [lMax + LIST_ORDER_STEP];
-    end;  // dl:ok duplicate-code@87e3 -- REVIEWED 2026-10-19: parallel ported renderers share a shape; extracting a helper would couple outputs that must stay independent
+    end;
     if (lOwner <> '') and not MatchStr(lOwner, lCtx.TeamIds) then
     begin
       if not pArgs.Switch('new-team') then
@@ -1037,7 +1037,7 @@ begin
   try
     pLive.Harvest(pRepo, lEngine);
     pHelp.Load(lEngine);
-  except  // dl:ok bare-except@971e -- REVIEWED 2026-10-19: cleanup-and-re-raise: frees the half-built result, then raises the original exception
+  except
     FreeAndNil(pHelp);
     FreeAndNil(pLive);
     raise;
@@ -1414,7 +1414,7 @@ begin
   end;
 end;
 
-function DoBlastRadius(const pArgs: TCmdArgs; const pRepo: string; pJson: Boolean; const pOut: TCmdOut): Integer;  // dl:ok cyclomatic-complexity@23d3 -- REVIEWED 2026-10-19: one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
+function DoBlastRadius(const pArgs: TCmdArgs; const pRepo: string; pJson: Boolean; const pOut: TCmdOut): Integer;  // dl:ok cyclomatic-complexity@e206 -- REVIEWED 2026-12-23 SELFLZ25: one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
 var
   lMenu, lVerb, lPage, lGroup, lNodeKey, lSurf, lPv: string;
   lCtx: TCheckContext;
@@ -1854,7 +1854,7 @@ begin
     Result := ['json'];
 end;
 
-function RunRegistryCommand(const pVerb: string; const pArgs: TArray<string>; const pDefaultRepo: string;  // dl:ok too-many-exit-points@6b5e -- REVIEWED 2026-10-19: guard-clause exits of a long ported routine; consolidating them would change the finding order the parity tests pin
+function RunRegistryCommand(const pVerb: string; const pArgs: TArray<string>; const pDefaultRepo: string;  // dl:ok too-many-exit-points@ae9c -- REVIEWED 2026-12-23 SELFLZ25: one verb dispatch; each guard exit is exit code 2 for a bad argument, the query verbs return their own code
   const pOut: TCmdOut): Integer;
 var
   lArgs: TCmdArgs;

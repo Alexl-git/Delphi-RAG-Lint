@@ -83,7 +83,7 @@ end;
 destructor TWikiLinkMap.Destroy;
 begin
   FMap.Free;
-  inherited;  // dl:ok inherited-bare@246d -- REVIEWED 2026-10-19: the direct ancestor method is the intended one
+  inherited;
 end;
 
 procedure TWikiLinkMap.Add(const pPage, pId: string);
@@ -112,11 +112,11 @@ end;
 type
   TBodyWork = class
   public
-    Map: TWikiLinkMap;  // dl:ok public-field@8a86 -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
-    LeafId: string;  // dl:ok public-field@b9b6 -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
-    Images: TList<TImageRef>;  // dl:ok public-field@9c0f -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
-    Line: Integer;  // dl:ok public-field@ad9d -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
-    Repo: string;  // dl:ok public-field@79a8 -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
+    Map: TWikiLinkMap;
+    LeafId: string;
+    Images: TList<TImageRef>;
+    Line: Integer;
+    Repo: string;
     function ImageRef(const pSrc: string): string;
     function Fail(const pWhat: string): EFeatureGen;
     function Image(const pAlt, pSrc: string): string;

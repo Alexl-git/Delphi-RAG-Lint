@@ -63,14 +63,14 @@ begin
     Intro.ShowAccelChar := False;
     Intro.Caption := 'This command changes files. Run?';
     Intro.SetBounds(MARGIN, MARGIN, FORM_WIDTH - 2 * MARGIN, Intro.Height);  // dl:ok control-fixed-bounds@6e71 -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog layout from named constants
-    Reason := TStaticText.Create(Dialog);  // dl:ok object-leak@f8d1 -- REVIEWED 2026-12-18 CONSOLELINT: owned by Dialog (component owner and parent); freed with the form
+    Reason := TStaticText.Create(Dialog);
     Reason.Parent := Dialog;
     Reason.Name := 'lblConfirmReason';
     Reason.AutoSize := False;
     Reason.ShowAccelChar := False;
     Reason.Caption := pReason;
     Reason.SetBounds(MARGIN, MARGIN + Intro.Height + MARGIN div 2, FORM_WIDTH - 2 * MARGIN, REASON_HEIGHT);  // dl:ok control-fixed-bounds@e50d -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog layout from named constants
-    Command := TMemo.Create(Dialog);  // dl:ok object-leak@989c -- REVIEWED 2026-12-18 CONSOLELINT: owned by Dialog (component owner and parent); freed with the form
+    Command := TMemo.Create(Dialog);
     Command.Parent := Dialog;
     Command.Name := 'edtConfirmCommand';
     Command.ReadOnly := True;

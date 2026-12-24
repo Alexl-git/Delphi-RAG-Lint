@@ -26,7 +26,7 @@ type
 /// <summary>The file the console looks for beside the engine.</summary>
 /// <param name="pEngine">Full path of drag-lint.exe.</param>
 /// <returns>console-commands.json in the engine's folder.</returns>
-function CommandsFileFor(const pEngine: string): string;  // dl:ok unused-public-symbol@3e47 -- REVIEWED 2026-12-18 CONSOLELINT: test-only API: the DLTester area v170console tests it; that project is not in this index
+function CommandsFileFor(const pEngine: string): string;
 
 /// <summary>Reads the commands of a console-commands.json text.</summary>
 /// <param name="pJson">The file's text.</param>

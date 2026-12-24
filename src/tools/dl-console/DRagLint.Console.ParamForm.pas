@@ -215,7 +215,7 @@ begin
   end;
   if P.Kind in PICKED_KINDS then
   begin
-    Pick := TButton.Create(sbxParams);  // dl:ok object-leak@f92e -- REVIEWED 2026-12-16 CONSOLE-S1: owned by sbxParams (component owner and parent); ClearFields frees it
+    Pick := TButton.Create(sbxParams);
     Pick.Parent := sbxParams;
     Pick.Caption := '...';
     Pick.Tag := pIndex;

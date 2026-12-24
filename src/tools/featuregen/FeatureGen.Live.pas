@@ -263,7 +263,7 @@ var
   lSi: TStartupInfo;
   lPi: TProcessInformation;
   lCmd: string;
-  lBuf: array[0..4095] of Byte;  // dl:ok large-magic-number@f9bb -- REVIEWED 2026-10-19: a width, index or ASCII bound that is its own meaning at this spot; a named constant would only rename it
+  lBuf: array[0..4095] of Byte;
   lGot: DWORD;
   lMem: TMemoryStream;
   lBytes: TBytes;
@@ -555,8 +555,8 @@ type
 
   TCondFrame = class
   public
-    IsActive: Boolean;  // dl:ok public-field@0096 -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
-    Decided: Boolean;  // dl:ok public-field@2073 -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
+    IsActive: Boolean;
+    Decided: Boolean;
   end;
 
 function IsLineBreak(pCh: Char): Boolean;
@@ -1158,7 +1158,7 @@ begin
   GroupCaptions.Free;
   ContextCaptions.Free;
   SubMap.Free;
-  inherited;  // dl:ok inherited-bare@246d -- REVIEWED 2026-10-19: the direct ancestor method is the intended one
+  inherited;
 end;
 
 function TLiveSurface.SubVerbs: TArray<string>;
