@@ -16416,7 +16416,8 @@ begin
         NJson.Free;
       end;
     end;
-    if (NoticeRows.Count > 0) and not AArgs.NoticesInFindings then
+    { --quiet: a 2>&1 capture of --json must stay one document; the notices are still in --notices-file }
+    if (NoticeRows.Count > 0) and not AArgs.NoticesInFindings and not AArgs.Quiet then
       Writeln(ErrOutput, 'drag-lint: ' + NoticesSummaryLine(NoticeRows));
   if SameText(AArgs.Format, 'sarif') then EmitFindingsDoc(AArgs, SarifWithNotifications(DRagLint.Output.Sarif.TSarifWriter.ToJson(Survivors, VERSION, SarifMetaLookup(AArgs.RulesDir), Prints), NoticeRows))
   else if AArgs.AsJson or SameText(AArgs.Format, 'json') then

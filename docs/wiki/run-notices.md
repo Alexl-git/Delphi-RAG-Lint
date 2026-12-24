@@ -13,7 +13,7 @@ Since 2.4 `lint` and `lint-all` keep the notices out of the findings.
 |---|---|---|
 | `--json` array | findings and notice rows | findings only |
 | SARIF `results` | findings and notice results | findings only; the notices are `runs[0].invocations[0].toolExecutionNotifications[]` (level `note`, `descriptor.id` = the notice id) |
-| stderr | scattered notes | one line: `drag-lint: notices: N (rule-skipped-budget x2, lint-edges) -- see --notices-file` |
+| stderr | scattered notes | one line: `drag-lint: notices: N (rule-skipped-budget x2, lint-edges) -- see --notices-file` (not with `--quiet`) |
 | `--fail-on`, exit code, summary count, baseline | notices could count | a notice never counts and never fails a run |
 
 ## `--notices-file <path>`
