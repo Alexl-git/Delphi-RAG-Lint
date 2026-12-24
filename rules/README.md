@@ -298,7 +298,7 @@ Pascal (`src/diagnostics/DRagLint.Diagnostics.AstChecks.pas`) and run from `drag
   `TTask.Run`/`Create`/`Future` or `TParallel.For`. Not inside `Synchronize`/`Queue`/`ForceQueue`. Needs no
   index; the typed answer is the project rule `ui-access-in-thread-typed`.
 
-Index-wide rules (need `--db`, run via `drag-lint lint-project`): **`god-class`**, **`unused-public-symbol`**,
+Index-wide rules (need `--db`, run via `drag-lint lint-project`): **`god-class`** (skips classes of vendored / third-party units; `god_class_include_vendored: true` or `lint-all --lint-third-party` reports them), **`unused-public-symbol`**,
 **`interface-reference-cycle`** (class A holds an interface implemented by B and vice-versa -- ARC leak;
 mark one side `[weak]`/`[unsafe]`), **`layering-violation`** (config-driven architecture enforcement via
 `--layers <file.json>` -- flags forbidden cross-layer `uses`; see CHANGELOG for the config shape).

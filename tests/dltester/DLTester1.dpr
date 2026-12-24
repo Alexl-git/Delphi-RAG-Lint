@@ -910,6 +910,9 @@ uses
   DLT.V250fpfix255.Rules in 'areas\v250fpfix255\DLT.V250fpfix255.Rules.pas',
   DLT.Area.V250taintguard26 in 'areas\v250taintguard26\DLT.Area.V250taintguard26.pas',
   DLT.V250taintguard26.Rules in 'areas\v250taintguard26\DLT.V250taintguard26.Rules.pas';
+  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.Area.V250godclassvendor25 in 'areas\v250godclassvendor25\DLT.Area.V250godclassvendor25.pas',
+  DLT.V250godclassvendor25.Vendored in 'areas\v250godclassvendor25\DLT.V250godclassvendor25.Vendored.pas';
 
 const
   EXIT_FAILED = 1;

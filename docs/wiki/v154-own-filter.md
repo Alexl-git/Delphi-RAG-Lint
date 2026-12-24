@@ -39,6 +39,10 @@ built-in name, because in business code a vendor is a supplier: add it yourself.
 
 `vendored_folders` adds names; `-name` takes a built-in one out. Both keys go into `drag-lint-lint.json`.
 
+## god-class and vendored code (2.5)
+
+`god-class` (and only it) skips a class of a unit the same signals mark third-party -- a vendored folder name, a manifest library folder, a conditional copy -- even on a folder index, where there is no project and the filter above is off: a vendor class is not your design debt. Every other rule still reports inside that unit. Two ways back: `"god_class_include_vendored": true` in `drag-lint-lint.json` (a profile may override it), or `--lint-third-party` for one run. Skipped findings are counted in the third-party summary line.
+
 ## What the report says
 
 ```
