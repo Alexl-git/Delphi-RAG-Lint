@@ -240,7 +240,7 @@ begin
 end;
 
 function PlanOnRepo(const pPath: string; const pOptions: TModuleImportOptions; var pPlan: TModuleImportPlan;
-  const pSizes: TArray<TImportTextSize>; pWrite, pJson: Boolean; const pSelectFile: string): Integer;
+  const pSizes: TArray<TImportTextSize>; pWrite, pJson: Boolean; const pSelectFile: string): Integer;  // dl:ok boolean-flag-parameter@34b8 -- REVIEWED 2026-12-24 SELFLZ26: --apply and --json of the verb, passed through; both only guard output or the write at the end of one run
 var
   VRepo: TFDConnection;
   VMode: TSchemaSeedMode;
@@ -258,7 +258,7 @@ begin
       Exit(EXIT_FAIL);
     end;
     { a new repository has no domain: refuse before the file is made }
-    for var VSize in pSizes do
+    for var VSize: TImportTextSize in pSizes do
       if VSize.Table = '' then
         Exit(Refused(E_NO_DOMAIN, pOptions.Kind, PmAscii(VSize.Name), 'the repository is new and has no domains'));
     CreateRepository(pPath);
@@ -280,7 +280,7 @@ begin
         Writeln(VLine);
     for var VLine in pPlan.Warnings + VWarn do
       Say(pJson, 'warning: ' + VLine);
-    for var VSize in VMerged do
+    for var VSize: TImportTextSize in VMerged do
       if VSize.Chars <> TEXT_SIZE_NONE then
         Say(pJson, Format('text size: %s = %s (%s)', [VSize.Target, VSize.Value, if VSize.FromFlag then '--text-size'
           else 'saved']));
@@ -308,7 +308,10 @@ end;
 
 function RunRepoImportFieldsVerb(const pPath: string; pJson: Boolean): Integer;
 var
-  VKind, VError, VSelect, VBadSize: string;
+  VKind   : string;
+  VError  : string;
+  VSelect : string;
+  VBadSize: string;
   VConn: TJSONObject;
   VInfo: TPmModuleInfo;
   VSources: TArray<TModuleImportSource>;
