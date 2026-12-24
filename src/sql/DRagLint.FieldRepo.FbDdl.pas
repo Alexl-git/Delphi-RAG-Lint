@@ -238,6 +238,7 @@ type
     function AfterClose(pOpen, pLine: Integer): Integer;
     function SpanText(pFrom, pTo: Integer): string;
     procedure ParseType(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);
+  procedure ReadZoneClause(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);
     procedure ParseAttrs(var pIdx: Integer; pEnd: Integer; var pSpec: TColSpec; const pTable, pColumn: string;
       pLine: Integer);
     procedure ParseCreateDomain(pLine: Integer);
@@ -561,7 +562,23 @@ begin
   Result := if SameText(pSpec.Collation, pSpec.Charset) then '' else pSpec.Collation;
 end;
 
-procedure TDdlParser.ParseType(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);  // dl:ok cyclomatic-complexity@62d1, cognitive-complexity@0cb1 -- REVIEWED 2026-11-22 FR-SCHEMA; REVIEWED 2026-12-23 SEEDFBBINARY25: two more keyword branches (BINARY / VARBINARY): grammar-driven parser routine: one branch per DDL clause, splitting would hide the clause order
+{ [WITH | WITHOUT] TIME ZONE after TIME / TIMESTAMP: WITH gives type 28 / 29, WITHOUT keeps 13 / 35; any other WITH / WITHOUT clause is
+  listed in Unknown, never dropped silently }
+procedure TDdlParser.ReadZoneClause(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);
+begin
+  if not (IsWord(pIdx, 'WITH') or IsWord(pIdx, 'WITHOUT')) then
+    Exit;
+  if ((pSpec.FieldType = FB_TIME) or (pSpec.FieldType = FB_TIMESTAMP)) and IsWord(pIdx + 1, 'TIME') and IsWord(pIdx + 2, 'ZONE') then
+  begin
+    if IsWord(pIdx, 'WITH') then
+      pSpec.FieldType := if pSpec.FieldType = FB_TIME then FB_TIME_TZ else FB_TIMESTAMP_TZ;
+  end
+  else
+    AddUnknown(FFile, pLine, 'type clause not understood: ' + SpanText(pIdx, Min(pIdx + TIME_ZONE_WORDS, Length(FToks))));
+  Inc(pIdx, TIME_ZONE_WORDS);
+end;
+
+procedure TDdlParser.ParseType(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);  // dl:ok cyclomatic-complexity@f7bb, cognitive-complexity@9a9b -- REVIEWED 2026-11-22 FR-SCHEMA; REVIEWED 2026-12-23 SEEDFBBINARY25: two more keyword branches (BINARY / VARBINARY): grammar-driven parser routine: one branch per DDL clause, splitting would hide the clause order ; REVIEWED 2026-12-24 ORMTZDDL26: the WITH [OUT] TIME ZONE clause moved to ReadZoneClause (3 more branches there, not here); rehashed after the call replaced the inline skip
 var
   VWord: string;
   VClose, VPrec, VScale: Integer;
@@ -713,22 +730,7 @@ begin
     pSpec.Domain := VWord;
     Exit;
   end;
-  if IsWord(pIdx, 'WITH') or IsWord(pIdx, 'WITHOUT') then
-  begin
-    { [WITH | WITHOUT] TIME ZONE after TIME / TIMESTAMP; any other words are listed, never dropped silently }
-    if ((pSpec.FieldType = FB_TIME) or (pSpec.FieldType = FB_TIMESTAMP)) and IsWord(pIdx + 1, 'TIME')
-      and IsWord(pIdx + 2, 'ZONE') then
-    begin
-      if IsWord(pIdx, 'WITH') then
-        pSpec.FieldType := if pSpec.FieldType = FB_TIME then FB_TIME_TZ else FB_TIMESTAMP_TZ;
-      Inc(pIdx, TIME_ZONE_WORDS);
-    end
-    else
-    begin
-      AddUnknown(FFile, pLine, 'type clause not understood: ' + SpanText(pIdx, Min(pIdx + TIME_ZONE_WORDS, Length(FToks))));
-      Inc(pIdx, TIME_ZONE_WORDS);
-    end;
-  end;
+  ReadZoneClause(pIdx, pSpec, pLine);
   case pSpec.FieldType of
     FB_SHORT: pSpec.FieldLength := SIZE_SHORT;
     FB_LONG, FB_FLOAT, FB_DATE, FB_TIME: pSpec.FieldLength := SIZE_LONG;
