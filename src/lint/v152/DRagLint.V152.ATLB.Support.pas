@@ -15,7 +15,9 @@ unit DRagLint.V152.ATLB.Support;
   whose interface list holds an ancestor that does not resolve (unsure); members
   carrying an attribute (RTTI may read them; read from the attributes index fact,
   the source line above the member only on an index without it); members with no reference at all
-  (dead-code rules own that); a name referenced from a second file (another unit,
+  (dead-code rules own that); a member of a class declared in the implementation section that any routine
+  outside that class uses -- no other unit can see the class, so its public section is what it offers to the
+  rest of its own unit (FPFIX26-3); a name referenced from a second file (another unit,
   or a form file); members of a unit that lists more than one project in its
   `dl:shared` header (a sibling project's index is not open here); a name another
   indexed file spells on a line the preprocessor blanks -- an inactive conditional
@@ -157,6 +159,7 @@ const
   EXEMPT_DIRECTIVES: array[0..8] of string =
     ('virtual', 'dynamic', 'override', 'abstract', 'message', 'reintroduce', 'external', 'export', 'static');
   MAX_IFACE_DEPTH = 4;
+  SECTION_IMPLEMENTATION = 'implementation'; { TSymbol.Section }
 
 function HeritageNames(const AHeritage: string): TArray<string>;
 begin
@@ -305,6 +308,16 @@ begin
   end;
 end;
 
+{ FPFIX26-3: True unless every reference of ARefs (all of the member's file) that names ASym sits in a routine of
+  its own class. A reference with no indexed routine around it counts as outside. }
+function UsedOutsideOwnClass(const AStore: ISymbolStore; const ASym: TSymbol; const ARefs: TArray<TReference>): Boolean;
+begin
+  for var R: TReference in ARefs do
+    if SameText(R.NameText, ASym.Name)
+      and ((R.EnclosingSymbolId <= 0) or (AStore.GetSymbolById(R.EnclosingSymbolId).ParentId <> ASym.ParentId)) then Exit(True);
+  Result:= False;
+end;
+
 class function TMemberPrivacy.Find(const AStore, ALibStore: ISymbolStore; const ARuleId: string): TArray<TLintFinding>;
 var
   RefFile  : TDictionary<string, Int64>;
@@ -315,8 +328,11 @@ var
   AttrFiles: TDictionary<Int64, Boolean>;
   AttrSyms : TDictionary<Int64, Boolean>;
   Prev     : Int64;
+  OwnRefs  : TArray<TReference>; { the references of file OwnRefsOf }
+  OwnRefsOf: Int64;
 begin
   Result:= nil;
+  OwnRefsOf:= 0;
   { an index built before the attributes table falls back to the one-line source peek }
   var UseFact: Boolean:= AStore.HasAttributes;
   AttrFiles:= TDictionary<Int64, Boolean>.Create;
@@ -394,6 +410,16 @@ begin
           end;
           if (Lines = nil) or HasAttributeAbove(Lines, Sym.StartLine) then Continue;
         end;
+        var InImpl: Boolean:= SameText(Cls.Section, SECTION_IMPLEMENTATION);
+        if InImpl then
+        begin
+          if OwnRefsOf <> FileId then
+          begin
+            OwnRefs:= AStore.GetReferencesFromFile(FileId);
+            OwnRefsOf:= FileId;
+          end;
+          if UsedOutsideOwnClass(AStore, Sym, OwnRefs) then Continue;
+        end;
         var F: TLintFinding:= Default(TLintFinding);
         F.RuleId    := ARuleId;
         F.Severity  := 'hint';
@@ -404,7 +430,8 @@ begin
         F.EndLine   := Sym.EndLine;
         F.EndCol    := Sym.EndCol;
         F.SymbolName:= Sym.Name;
-        F.Message   := Format('Public member %s.%s is only referenced inside its own unit -- it could be private', [Cls.Name, Sym.Name]);
+        F.Message   := Format('Public member %s.%s is only referenced inside its own %s -- it could be private',
+          [Cls.Name, Sym.Name, (if InImpl then 'class' else 'unit')]);
         Result:= Result + [F];
       end;
     end;

@@ -8,7 +8,11 @@ unit DRagLint.Lint.SpeculativeGenerality;
   The rule is the `metrics` section "single heirs" as a lint rule (it asks LoadMetrics, so the two cannot disagree).
   Only ancestor references the index resolved are counted: a heir in a unit outside the index is not seen, which is why
   the rule is a hint and OFF by default. One finding per base type, anchored at its declaration. A dl:ok on that line
-  records "the second implementor / the mock is planned". }
+  records "the second implementor / the mock is planned".
+
+  Silent: an interface whose ancestor interface has other implementing classes in the project (one contract per entity
+  is a family, not speculation) and an interface a container registers or resolves. The ancestor may be declared in
+  a unit of a package the project requires. }
 
 interface
 
@@ -50,6 +54,8 @@ uses
   , System.IOUtils
   , System.Generics.Collections
   , DRagLint.Query.Metrics { LoadMetrics -- the G-59 section this rule promotes }
+  , DRagLint.Project.RequiredPackages { FPFIX26-3: a family root declared in a required package }
+  , DRagLint.Lint.SchemaRules { IndexRecordedProject }
   ;
 
 const
@@ -69,15 +75,21 @@ begin
 end;
 
 { True when the interface descends from a project interface whose implementing classes are more than the one heir:
-  the single heir is then one member of a family (an ORM contract, a DI or mock seam), not speculation. }
-function InSharedFamily(const AStore: ISymbolStore; ABaseId: Int64; const AHeir: TMetricSite): Boolean;
+  the single heir is then one member of a family (an ORM contract, a DI or mock seam), not speculation.
+  FPFIX26-3: the family root may sit in a unit of a required package, which the index does not hold; the package
+  source then says whether the name is an interface. Any other name the index did not resolve proves nothing. }
+function InSharedFamily(const AStore: ISymbolStore; const APackages: TRequiredPackages; ABaseId: Int64; const AHeir: TMetricSite): Boolean;
 begin
   Result:= False;
   var HeirShort: string:= Copy(AHeir.Name, LastDelimiter('.', AHeir.Name) + 1, MaxInt);
   for var Anc in AStore.GetTransitiveAncestors(ABaseId) do
   begin
-    if not Anc.Resolved or (Anc.SymbolId <= 0) then Continue;
-    if AStore.GetFilePath(AStore.GetSymbolById(Anc.SymbolId).FileId) = '' then Continue;
+    var Declared: TRequiredPackageType;
+    if Anc.Resolved then
+    begin
+      if (Anc.SymbolId <= 0) or (AStore.GetFilePath(AStore.GetSymbolById(Anc.SymbolId).FileId) = '') then Continue;
+    end
+    else if not APackages.FindType(Anc.Name, Declared) or (Declared.Kind <> KIND_INTERFACE) then Continue;
     for var Impl in AStore.FindDescendantNamesOfKind(Anc.Name, KIND_CLASS) do
       if not SameText(Impl, AHeir.Name) and not SameText(Impl, HeirShort) then Exit(True);
   end;
@@ -99,19 +111,20 @@ begin
 end;
 
 { ORM contract / DI / mock seam: an interface (not a class) that belongs to a family or is container-resolved. }
-function IsSeamInterface(const AStore: ISymbolStore; const AItem: TSingleHeir): Boolean;
+function IsSeamInterface(const AStore: ISymbolStore; const APackages: TRequiredPackages; const AItem: TSingleHeir): Boolean;
 begin
   Result:= False;
   if not SameText(AItem.Kind, KIND_INTERFACE) then Exit;
   var BaseId: Int64:= BaseSymbolId(AStore, AItem.Base);
   if BaseId <= 0 then Exit;
-  Result:= InSharedFamily(AStore, BaseId, AItem.Heir) or IsContainerResolved(AStore, BaseId);
+  Result:= InSharedFamily(AStore, APackages, BaseId, AItem.Heir) or IsContainerResolved(AStore, BaseId);
 end;
 
 function CollectSpeculativeGenerality(const AStore: ISymbolStore): TArray<TLintFinding>;
 var
   Report: TMetricsReport;
   Findings: TList<TLintFinding>;
+  Packages: TRequiredPackages;
   Fd: TLintFinding;
 begin
   Result:= nil;
@@ -122,10 +135,11 @@ begin
     on EMetricsError do Exit;
   end;
   Findings:= TList<TLintFinding>.Create;
+  Packages:= TRequiredPackages.Create(IndexRecordedProject(AStore.DbPath));
   try
     for var Item in Report.SingleHeirs do
     begin
-      if IsSeamInterface(AStore, Item) then Continue;
+      if IsSeamInterface(AStore, Packages, Item) then Continue;
       Fd:= Default(TLintFinding);
       Fd.RuleId   := SPECULATIVE_GENERALITY_RULE;
       Fd.FilePath := Item.Base.FilePath;
@@ -147,6 +161,7 @@ begin
     TLintFinding.SortByLocation(Findings);
     Result:= Findings.ToArray;
   finally
+    Packages.Free;
     Findings.Free;
   end;
 end;

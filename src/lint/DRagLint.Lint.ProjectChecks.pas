@@ -125,12 +125,14 @@ type
       class function CheckNonUsesLinks(const ADprojPath: string;
                                        const AClosureFiles: TArray<string>): TArray<TLintFinding>;
       /// <summary>Flags every `uses X` whose unit X resolves to no known unit
-      /// (project member / platform library / standard alias / RTL namespace).
+      /// (project member / platform library / standard alias / RTL namespace / unit
+      /// contained in a package the project requires).
       /// Findings attach to the `uses` token line on the using file. No .dproj
       /// required. Uses with an explicit `in '&lt;path>'` locator are skipped.</summary>
       /// <param name="AStore">Open project symbol store (the project scope).</param>
       /// <param name="ALibDbPath">Platform library SQLite DB; '' skips the library source.</param>
-      /// <param name="AProjectFile"><!-- drag-lint:auto type -->const string = ''</param>
+      /// <param name="AProjectFile">The .dproj or .dpk: names the Delphi version whose .dcu folders are searched
+      /// and the package whose `requires` clause is followed. '' = the project the index recorded, for the packages.</param>
       /// <returns>One warning per unresolvable used unit.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -161,6 +163,8 @@ uses
   , System.RegularExpressions { v151 EXCL: CheckNonUsesLinks text scan }
   , DRagLint.Lint.ProjectChecks.Parse
   , DRagLint.Project.Resolver
+  , DRagLint.Project.RequiredPackages { FPFIX26-3: units a required package contains }
+  , DRagLint.Lint.SchemaRules { IndexRecordedProject: the package when the caller names no project }
   ;
 
 { The scoped closure list arrives LOWERCASED, so a unit reported from it read as
@@ -683,6 +687,7 @@ var
   UnitStem   : string;
   IsMember   : TFunc<string, Boolean>;
   IsLib      : TFunc<string, Boolean>;
+  Packages   : TRequiredPackages; { FPFIX26-3: what the project's required packages contain }
 
   { A unit installed DCU-only (no source anywhere on the Library/Browsing path)
     can never enter the library INDEX -- drag-lint indexes source. The compiler
@@ -731,6 +736,7 @@ begin
   DcuLoaded := False;
   LibConn   := nil;
   LibQ      := nil;
+  Packages  := TRequiredPackages.Create(if AProjectFile <> '' then AProjectFile else IndexRecordedProject(AStore.DbPath));
   try
     if (ALibDbPath <> '') and TFile.Exists(ALibDbPath) then
     begin
@@ -798,6 +804,9 @@ begin
         if U.InPath <> '' then Continue; { self-locating uses -- not a resolvability question }
         if System.StrUtils.EndsText('_server', NormUnit(U.UnitName)) then Continue; { sibling SERVER project unit -- legitimately absent from this index (FP-9) }
         if ResolveUsedUnit(U.UnitName, IsMember, IsLib).Resolvable then Continue;
+        { FPFIX26-3: a unit of a package in `requires` reaches the compiler through that package's .dcp. }
+        var PackageUnitFile: string;
+        if Packages.FindUnit(U.UnitName, PackageUnitFile) then Continue;
         { Last resort before reporting: a DCU-only install (see EnsureDcuStems). }
         EnsureDcuStems;
         if DcuStems.ContainsKey(NormUnit(U.UnitName)) then Continue;
@@ -823,6 +832,7 @@ begin
   finally
     LibQ.Free;
     LibConn.Free;
+    Packages.Free;
     LibUnits.Free;
     DcuStems.Free;
     Members.Free;

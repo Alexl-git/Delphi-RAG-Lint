@@ -19,6 +19,7 @@ It stays silent whenever it cannot prove the narrowing safe:
 | the member carries an attribute (`[Attr]`; read from the attributes index fact, see [v152-attrrules](v152-attrrules)) | RTTI may read it |
 | no reference at all | dead code is the business of `unused-public-symbol` |
 | the name is referenced from a second file (another unit, a form file) | used elsewhere |
+| the class is declared in the implementation section and a routine outside the class uses the member (2.6) | no other unit sees the class; its public section is what it offers to its own unit. A member only the class itself uses is still reported |
 | the unit lists more than one project in its `dl:shared` header | a sibling project's index is not open in the run |
 
 The check is NAME keyed, like `unused-public-symbol`'s own-unit tier: a same-named reference in

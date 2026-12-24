@@ -631,6 +631,7 @@ uses
   DRagLint.Project.Resolver in '..\project\DRagLint.Project.Resolver.pas',
   DRagLint.Project.TargetStudio in '..\project\DRagLint.Project.TargetStudio.pas',
   DRagLint.Project.OwnRoots in '..\project\DRagLint.Project.OwnRoots.pas',
+  DRagLint.Project.RequiredPackages in '..\project\DRagLint.Project.RequiredPackages.pas', { FPFIX26-3 }
   DRagLint.Project.Settings in '..\project\DRagLint.Project.Settings.pas',
   DRagLint.FormsMap in '..\forms\DRagLint.FormsMap.pas',
   DRagLint.FormsMap.Dfm in '..\forms\DRagLint.FormsMap.Dfm.pas',

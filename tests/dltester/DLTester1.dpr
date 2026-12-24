@@ -1036,6 +1036,10 @@ uses
   DLT.Area.V260xfp261 in 'areas\v260xfp261\DLT.Area.V260xfp261.pas',
   DLT.V260xfp261.DfmClassScope in 'areas\v260xfp261\DLT.V260xfp261.DfmClassScope.pas',
   DLT.V260xfp261.PureResult in 'areas\v260xfp261\DLT.V260xfp261.PureResult.pas',
+  DLT.Area.V260fpfix263 in 'areas\v260fpfix263\DLT.Area.V260fpfix263.pas', { 2.6 FPFIX26-3 }
+  DLT.V260fpfix263.Kit in 'areas\v260fpfix263\DLT.V260fpfix263.Kit.pas',
+  DLT.V260fpfix263.Packages in 'areas\v260fpfix263\DLT.V260fpfix263.Packages.pas',
+  DLT.V260fpfix263.PrivateAndForms in 'areas\v260fpfix263\DLT.V260fpfix263.PrivateAndForms.pas',
   DLT.Area.V260xfp262 in 'areas\v260xfp262\DLT.Area.V260xfp262.pas',
   DLT.V260xfp262.AnyCaseScope in 'areas\v260xfp262\DLT.V260xfp262.AnyCaseScope.pas',
   DLT.V260xfp262.UnitCase in 'areas\v260xfp262\DLT.V260xfp262.UnitCase.pas',

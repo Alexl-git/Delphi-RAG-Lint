@@ -17,8 +17,10 @@ unit DRagLint.V167.RCG4;
     Suspend / Disable / Batch / Begin, or the result type Guard / Lock / Scope / Auto): the interface is released
     at the end of the statement, so the guard protects nothing.
   dfm-component-unused (G4.4, CheckProject, lint-all): a non-visual component of a form file (no control,
-    persistent field, collection item or menu item) that no form-file property links, that binds no event (neither
-    it nor an object nested in it), that no code names and that no string literal names (FindComponent).
+    persistent field, collection item, menu item, grid column or image collection item, and no component that acts
+    by existing, such as a look-and-feel controller) that no form-file property links, that binds no event (neither
+    it nor an object nested in it), that no code names and that no string literal names (FindComponent). A form
+    another project compiles too is asked there as well; a project whose index cannot answer withholds the finding.
 
   Called only by DRagLint.V151.Dispatch (the ONE provider mechanism); INT adds the RuleCatalog, HelpText and
   compliance rows from the lane's catalog-rows.txt. }
@@ -154,6 +156,7 @@ uses
   , DRagLint.Storage.SQLite
   , DRagLint.Lint.Config
   , DRagLint.Lint.RefTypeRules
+  , DRagLint.Lint.SharedScope { FPFIX26-3: a form another project compiles is judged there too }
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
   , DRagLint.V167.RCG4.Support
@@ -194,8 +197,16 @@ const
     'TRadioButton', 'TCustomRadioGroup', 'TCommonCalendar', 'TcxCustomEdit');
   { G4.1 item 3 (labels are no input class): DevExpress display / container classes that derive from TcxCustomEdit. }
   NON_INPUT_BASES: array[0..3] of string = ('TcxCustomLabel', 'TcxCustomGroupBox', 'TcxCustomProgressBar', 'TcxCustomImage');
-  { G4.4 item 2: objects of these bases belong to a control, a dataset, a collection or a menu. }
-  OWNED_BASES: array[0..3] of string = ('TControl', 'TField', 'TCollectionItem', 'TMenuItem');
+  { G4.4 item 2: objects of these bases belong to a control, a dataset, a collection, a menu, a grid view (also a
+    view that sits in a view repository: its columns show because they stand in the view) or an image collection
+    (its items are reached by index). [0] is asked alone by IsControl. }
+  OWNED_BASES: array[0..5] of string = ('TControl', 'TField', 'TCollectionItem', 'TMenuItem', 'TcxCustomGridTableItem',
+    'TcxImageCollectionItem');
+  { G4.4 (FPFIX26-3): components that act by existing -- they set program-wide state or link a unit, and no property
+    ever names them. TcxEditStyleController is NOT here: an edit names it in Style.StyleController. }
+  ACTS_BY_EXISTING: array[0..7] of string = ('TcxCustomLookAndFeelController', 'TcxDefaultEditStyleController',
+    'TcxCustomHintStyleController', 'TdxPSEngineController', 'TdxTabbedMDIManager', 'TFDPhysDriverLink',
+    'TFDGUIxWaitCursor', 'TXPManifest');
 
 { ---------------------------------------------------------------------------
   shared
@@ -776,6 +787,12 @@ type
     FValues   : TDictionary<string, Boolean>;
     FOwned    : TDictionary<string, TDescent>;
     FControl  : TDictionary<string, Boolean>;
+    FLoaded   : string;  { the form file the F* form fields hold }
+    FShared   : TSharedScope;
+    FSiblings : TObjectDictionary<Pointer, TUnusedRun>;
+    procedure LoadProjectNames;
+    function UsedInSibling(const ASibling: ISymbolStore; const APath, AName: string): Boolean;
+    function UsedByOtherProject(const APath: string; const AObj: TFormObject): Boolean;
     procedure LoadNames(const ASql: string; ASuffixOnly: Boolean; ATarget: TDictionary<string, Boolean>);
     procedure LoadForm(AFileId: Int64; const APath: string);
     function OwnedClass(const AClass: string): TDescent;
@@ -808,10 +825,14 @@ begin
   FValues   := TDictionary<string, Boolean>.Create;
   FOwned    := TDictionary<string, TDescent>.Create;
   FControl  := TDictionary<string, Boolean>.Create;
+  FShared   := TSharedScope.Create(ACtx.Store, ACtx.SiblingStore, ACtx.SiblingNames);
+  FSiblings := TObjectDictionary<Pointer, TUnusedRun>.Create([doOwnsValues]);
 end;
 
 destructor TUnusedRun.Destroy;
 begin
+  FSiblings.Free;
+  FShared.Free;
   FControl.Free;
   FOwned.Free;
   FValues.Free;
@@ -849,6 +870,7 @@ procedure TUnusedRun.LoadForm(AFileId: Int64; const APath: string);
 var
   Q: TFDQuery;
 begin
+  FLoaded:= APath;
   FObjs.Clear;
   FEvents.Clear;
   FValues.Clear;
@@ -907,25 +929,28 @@ begin
   end;
 end;
 
-{ tdYes = a control, field, collection item or menu item; tdNo = proven none of them; tdUnknown = not proven.
-  Resolved as the current form unit (FUses) sees the class; the cache is per form. }
+{ tdYes = a part of its owner (OWNED_BASES) or a component that acts by existing (ACTS_BY_EXISTING); tdNo = proven
+  none of them; tdUnknown = not proven. Resolved as the current form unit (FUses) sees the class; the cache is per form. }
 function TUnusedRun.OwnedClass(const AClass: string): TDescent;
+
+  { Folds the bases of one list into Result; True once a base is proven. }
+  function AnyOf(const ABases: array of string; var AAnswer: TDescent): Boolean;
+  begin
+    for var B: string in ABases do
+    begin
+      var D: TDescent:= FWalker.Descends(AClass, B, FUses);
+      if D <> tdNo then AAnswer:= D;
+      if D = tdYes then Exit(True);
+    end;
+    Result:= False;
+  end;
+
 begin
   if FOwned.TryGetValue(LowerCase(AClass), Result) then Exit;
   Result:= tdNo;
-  for var B: string in OWNED_BASES do
-  begin
-    var D: TDescent:= FWalker.Descends(AClass, B, FUses);
-    if D = tdYes then
-    begin
-      Result:= tdYes;
-      Break;
-    end;
-    if D = tdUnknown then Result:= tdUnknown;
-  end;
+  if not AnyOf(OWNED_BASES, Result) then AnyOf(ACTS_BY_EXISTING, Result);
   FOwned.Add(LowerCase(AClass), Result);
 end;
-
 { Proven to be a control (OWNED_BASES[0], TControl) as the current form unit sees the class. }
 function TUnusedRun.IsControl(const AClass: string): Boolean;
 begin
@@ -980,6 +1005,41 @@ begin
   Result:= False;
 end;
 
+{ FPFIX26-3: True when ASibling compiles form file APath and uses its object AName. The same tests as here, over the
+  sibling's own form files and code; a sibling that indexed no such form file or object does not use it. }
+function TUnusedRun.UsedInSibling(const ASibling: ISymbolStore; const APath, AName: string): Boolean;
+var
+  Run: TUnusedRun;
+begin
+  Result:= False;
+  if not IsSqlStore(ASibling) then Exit;
+  if not FSiblings.TryGetValue(Pointer(ASibling), Run) then
+  begin
+    var Ctx: TV151ProjectCtx:= FCtx;
+    Ctx.Store:= ASibling;
+    Run:= TUnusedRun.Create(Ctx);
+    FSiblings.Add(Pointer(ASibling), Run);
+    Run.LoadProjectNames;
+  end;
+  if not SameText(Run.FLoaded, APath) then Run.LoadForm(FileIdOf(ASibling, APath), APath);
+  for var I: Integer:= 1 to Run.FObjs.Count - 1 do
+    if SameText(Run.FObjs[I].Name, AName) then Exit(Run.SubtreeUsed(I));
+end;
+
+{ True when another project that compiles the form uses the object, or when such a project cannot be asked (no
+  index, or a stale one): then nothing is proven and the site is noted as undecided. }
+function TUnusedRun.UsedByOtherProject(const APath: string; const AObj: TFormObject): Boolean;
+begin
+  var Projects: string;
+  var Verdict: TSharedVerdict:= FShared.Judge(ChangeFileExt(APath, PAS_EXT),
+    function(const ASibling: ISymbolStore): Boolean
+    begin
+      Result:= UsedInSibling(ASibling, APath, AObj.Name);
+    end, Projects);
+  if Verdict = svUndecided then NoteUndecidedSite(APath, AObj.Line, RULE_DFM_UNUSED, FShared.Blocker);
+  Result:= Verdict in [svUsedElsewhere, svUndecided];
+end;
+
 procedure TUnusedRun.CheckForm(AFileId: Int64; const APath: string; AOut: TList<TLintFinding>);
 var
   Chain: TList<Integer>;
@@ -1002,6 +1062,7 @@ begin
       Chain.Add(I);
       if not SameText(O.Kind, KIND_OBJECT) or InControl[I] or (OwnedClass(O.ClsName) <> tdNo) or SubtreeUsed(I) then
         Continue;
+      if UsedByOtherProject(APath, O) then Continue;
       AOut.Add(NewFinding(FCtx.Cfg, RULE_DFM_UNUSED, SEV_HINT, Spot(APath, AFileId, O.Line, O.Col, Length(O.Name)),
         Format('%s: %s is not linked by any form-file property, binds no event, is named by no code and looked up ' +
           'by no string (FindComponent) -- remove it from %s or wire it up.', [O.Name, O.ClsName, FObjs[0].Name])));
@@ -1011,17 +1072,22 @@ begin
   end;
 end;
 
+{ item 2 (1), qualified link from another form file (DataSet = dmData.qryShared); (4) Pascal string literals }
+procedure TUnusedRun.LoadProjectNames;
+begin
+  LoadNames('SELECT DISTINCT value_text FROM dfm_properties WHERE value_text LIKE ''%.%'' AND value_kind = ''ident''',
+    True, FQualified);
+  LoadNames('SELECT DISTINCT text FROM string_literals WHERE source = ''pas'' AND kind NOT IN (''comment'', ''doc'') ' +
+    'AND LENGTH(text) BETWEEN 1 AND 128', False, FLiterals);
+end;
+
 function TUnusedRun.Run: TArray<TLintFinding>;
 var
   Q    : TFDQuery;
   Found: TList<TLintFinding>;
   Forms: TList<TPair<Int64, string>>;
 begin
-  { item 2 (1), qualified link from another form file (DataSet = dmData.qryShared); (4) Pascal string literals }
-  LoadNames('SELECT DISTINCT value_text FROM dfm_properties WHERE value_text LIKE ''%.%'' AND value_kind = ''ident''',
-    True, FQualified);
-  LoadNames('SELECT DISTINCT text FROM string_literals WHERE source = ''pas'' AND kind NOT IN (''comment'', ''doc'') ' +
-    'AND LENGTH(text) BETWEEN 1 AND 128', False, FLiterals);
+  LoadProjectNames;
   Found:= TList<TLintFinding>.Create;
   Forms:= TList<TPair<Int64, string>>.Create;
   try
