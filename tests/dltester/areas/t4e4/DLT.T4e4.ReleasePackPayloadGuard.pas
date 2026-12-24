@@ -18,6 +18,10 @@ type
     FRec: TC4Rec;
     /// <summary>Check 6 (v170 CONSOLE-S2D): the DL Console pair ships in the zip, the normal build and the setup. Static reads only; the PS runner's run-time staging checks (spawning stage-installer-engine.ps1 on a fixture) are not twinned.</summary>
     procedure CheckConsole(const pText: string; const pIss: TArray<string>);
+    /// <summary>Check 7 (RELRECIPE26, owner 2026-12-23): the setup and the win64 zip hold the SAME end-user programs, and the engine is 64-bit, the Paradox module 32-bit. Static reads of the pack script, the .iss, Build-Installer, the staging script and the module layout; each program has its own id, and a positive control drops one entry.</summary>
+    /// <param name="pText">Text of build\pack-lint-release.ps1.</param>
+    /// <param name="pIss">Lines of installer\drag-lint.iss.</param>
+    procedure CheckProgramSet(const pText: string; const pIss: TArray<string>);
   public
     /// <summary>Runs the whole script once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -106,6 +110,15 @@ const
   ID_C_STAGE_BOTH = 'stage-installer-engine copies both';
   ID_C_CONTROL = 'control: without its line the Start menu check fails';
   ID_C_LIST = 'the staging script lists the console files';
+  /// <summary>Every end-user program (and the console data file) that BOTH the setup and the win64 zip must hold. Owner 2026-12-23; DragLintGraphViewer.exe is the older viewer drag_lint_graph.exe replaces and is deliberately absent.</summary>
+  PROGRAMS: array[0..11] of string = ('drag-lint.exe', 'drag-lint-config.exe', 'drag-lint-switch.exe', 'drag-lint-open.exe', 'drag-lint-view.exe',
+    'dl-console.exe', 'console-commands.json', 'dl-project-setup.exe', 'drag_lint_graph.exe', 'ConvRulesEditor.exe', 'dl-field-repo.exe', 'dl-field-repo-std.exe');
+  { Programs the staging script copies from the engine folder by name; the others reach the setup another way (the engine exe is swapped in, the field repo comes from ToolsDir). }
+  NOT_IN_STAGE_LIST: array[0..2] of string = ('drag-lint.exe', 'dl-field-repo.exe', 'dl-field-repo-std.exe');
+  ID_P_BITS_ZIP = 'the pack reads the engine (64-bit) and the Paradox module (32-bit) bitness from the finished zip';
+  ID_P_BITS_LAYOUT = 'the module layout pins paradox to modules\x86 as x86 and the others as x64';
+  ID_P_BITS_SETUP = 'the setup folder is checked with the layout and ships modules\* with its subfolders';
+  ID_P_CONTROL = 'control: the parity check fails when the zip need-list drops one program';
 
 function ConsoleSetupId(const pWhat: string): string;
 begin
@@ -178,6 +191,49 @@ begin
   for var N: string in pNames do
     if SameText(N, pName) then
       Exit(True);
+end;
+
+function ProgramId(const pName: string): string;
+begin
+  Result:= 'program set: ' + pName + ' is in the zip, the setup and the installer inputs';
+end;
+
+/// <summary>The quoted names the pack script requires in the finished win64 zip (the exe list and the data-file list).</summary>
+function ZipNeedNames(const pText: string): TArray<string>;
+begin
+  Result:= nil;
+  for var L: TMatch in TRegEx.Matches(pText, 'foreach \(\$(need|data) in (''[^)]*'')\)') do
+    for var M: TMatch in TRegEx.Matches(L.Groups[2].Value, '''([^'']+)''') do
+      Result:= Result + [M.Groups[1].Value];
+end;
+
+/// <summary>True when the program is in the need-list and has an .iss [Files] source line.</summary>
+function InZipAndSetup(const pName: string; const pNeed: TArray<string>; const pIss: TArray<string>): Boolean;
+begin
+  Result:= HasName(pNeed, pName) and (IssHits(pIss, '^Source: "[^"]*\\' + TRegEx.Escape(pName) + '";') >= 1);
+end;
+
+procedure TDLT4e4ReleasePackPayloadGuardTest.CheckProgramSet(const pText: string; const pIss: TArray<string>);
+begin
+  var Bi: string:= TFile.ReadAllText(TDLPaths.Repo(BI_REL));
+  var Stage: string:= TFile.ReadAllText(TDLPaths.Repo(STAGE_REL));
+  var Need: TArray<string>:= ZipNeedNames(pText);
+  var StageList: TArray<string>:= StageNames(Stage);
+  for var P: string in PROGRAMS do
+  begin
+    var InStage: Boolean:= HasName(StageList, P) or MatchStr(P, NOT_IN_STAGE_LIST);
+    FRec.Add(ProgramId(P), InZipAndSetup(P, Need, pIss) and InStage and ContainsStr(Bi, P),
+      'zip need-list=' + BoolToStr(HasName(Need, P), True) + ' setup-line=' + BoolToStr(IssHits(pIss, '^Source: "[^"]*\\' + TRegEx.Escape(P) + '";') >= 1, True) + ' stage-list=' + BoolToStr(InStage, True) + ' Build-Installer=' + BoolToStr(ContainsStr(Bi, P), True));
+  end;
+  FRec.Add(ID_P_BITS_ZIP, ContainsStr(pText, '@("drag-lint.exe", 64)') and ContainsStr(pText, '@("modules/x86/dl-data-paradox.exe", 32)') and ContainsStr(pText, '0x8664') and ContainsStr(pText, '0x14C'), 'the finished zip is not checked for the 64-bit engine and the 32-bit Paradox module');
+  var Layout: string:= TFile.ReadAllText(TDLPaths.Repo('build\PipeModLayout.ps1'));
+  FRec.Add(ID_P_BITS_LAYOUT, C4Rx(Layout, 'Kind = ''paradox'';\s+Platform = ''Win32'';\s+Machine = ''x86'';\s+Rel = ''modules\\x86\\dl-data-paradox\.exe''') and C4Rx(Layout, 'Kind = ''firebird'';\s+Platform = ''Win64'';\s+Machine = ''x64''') , 'the module layout does not pin the bitness');
+  FRec.Add(ID_P_BITS_SETUP, ContainsStr(Stage, 'Test-PipeModLayout -EngineDir $full -RequireAll') and ContainsStr(Bi, 'Test-PipeModLayout -EngineDir $EngineDir -RequireAll') and (IssHits(pIss, '^Source: "\{#EngineDir\}\\modules\\\*";.*recursesubdirs') = 1), 'the setup does not check or carry modules\x86');
+  var Cut: TArray<string>:= nil;
+  for var N: string in Need do
+    if not SameText(N, 'drag-lint-config.exe') then
+      Cut:= Cut + [N];
+  FRec.Add(ID_P_CONTROL, InZipAndSetup('drag-lint-config.exe', Need, pIss) and not InZipAndSetup('drag-lint-config.exe', Cut, pIss) and (Length(Cut) = Length(Need) - 1), 'the parity check cannot fail');
 end;
 
 procedure TDLT4e4ReleasePackPayloadGuardTest.CheckConsole(const pText: string; const pIss: TArray<string>);
@@ -260,6 +316,7 @@ begin
         Cut:= Cut + [L];
     FRec.Add(ID_CONTROL, (IssHits(Cut, SETUP[0].Rx) = 0) and (Length(Cut) = Length(Iss) - 1), 'the check cannot fail');
     CheckConsole(Text, Iss);
+    CheckProgramSet(Text, Iss);
   finally
     Fx.Free;
   end;
@@ -293,6 +350,9 @@ begin
   for var S: TIssLine in CONSOLE_SETUP do
     Result:= Result + [ConsoleSetupId(S.What)];
   Result:= Result + [ID_C_ICONS, ID_C_BI_NEEDS, ID_C_BI_IMPORTS, ID_C_STAGE_BOTH, ID_C_CONTROL, ID_C_LIST];
+  for var P: string in PROGRAMS do
+    Result:= Result + [ProgramId(P)];
+  Result:= Result + [ID_P_BITS_ZIP, ID_P_BITS_LAYOUT, ID_P_BITS_SETUP, ID_P_CONTROL];
 end;
 
 initialization

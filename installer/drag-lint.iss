@@ -132,6 +132,7 @@ Name: "mcp";      Description: "Register drag-lint as an MCP server for Claude C
 ; ---- core: the engine and what it loads at start-up -------------------------
 Source: "{#EngineDir}\drag-lint.exe";            DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
 Source: "{#EngineDir}\drag-lint-config.exe";     DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
+Source: "{#EngineDir}\dl-project-setup.exe";    DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
 Source: "{#EngineDir}\drag-lint-switch.exe";     DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
 Source: "{#EngineDir}\sqlite3.dll";             DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
 Source: "{#EngineDir}\tree-sitter.dll";          DestDir: "{app}\bin"; Components: core; Flags: ignoreversion

@@ -132,6 +132,11 @@ if (-not (Test-Path -LiteralPath $helpIndex)) {
   exit 1
 }
 
+if ($helpEngine -eq '') {
+  Write-Host "PACK REFUSED: no engine for the featuregen gate: set DRAGLINT_EXE (or pass -EngineExe) to a drag-lint.exe of this version; this tree has neither third_party\dll-win64\drag-lint.exe nor src\cli\Win64\Debug\drag-lint.exe." -ForegroundColor Red
+  exit 1
+}
+
 # GATE (feature registry, 2026-10-05): the manual and the wiki pages in the
 # archive are built from generated lists; refuse to pack while they are stale.
 # Runs before -SkipBuild is honoured, so a payload check is gated too.
@@ -158,12 +163,19 @@ $payload = @(
   @{ Name = 'dl-field-repo.exe';           Rel = 'src\tools\field-repo\dl-field-repo.exe';              Recipe = 'build\_build_field_repo_local.bat' },
   @{ Name = 'dl-field-repo-std.exe';       Rel = 'src\tools\field-repo\dl-field-repo-std.exe';          Recipe = 'build\_build_field_repo_std_local.bat' },
   @{ Name = 'drag-lint-config.exe';        Rel = 'src\config\Win64\Release\drag-lint-config.exe';       Recipe = 'src\config\drag-lint-config.dproj' },
-  @{ Name = 'dl-project-setup.exe';        Rel = 'src\tools\project-setup\dl-project-setup.exe';        Recipe = 'src\tools\project-setup\build.bat' })
+  @{ Name = 'dl-project-setup.exe';        Rel = 'src\tools\project-setup\dl-project-setup.exe';        Recipe = 'src\tools\project-setup\build.bat' },
+  @{ Name = 'drag-lint-open.exe';          Rel = 'src\tools\uri-handler\Win64\Release\drag-lint-open.exe'; Recipe = 'src\tools\uri-handler\drag-lint-open.dproj' },
+  @{ Name = 'drag_lint_graph.exe';         Rel = 'third_party\dll-win64\drag_lint_graph.exe';           Recipe = 'build\stage-installer-engine.ps1' })
+# drag_lint_graph.exe has no source or build in this repo (PUBLISH240 gap 3): a fresh worktree takes the deployed one, and says so.
+$graphDeployed = "C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag_lint_graph.exe"
+if (-not (Test-Path -LiteralPath (Join-Path $BinRoot "third_party\dll-win64\drag_lint_graph.exe")) -and (Test-Path -LiteralPath $graphDeployed)) {
+  $payload | Where-Object { $_.Name -eq "drag_lint_graph.exe" } | ForEach-Object { $_.Abs = $graphDeployed }
+}
 function Test-PayloadInputs([bool]$pPlanned) {
   $bad = @()
   foreach ($p in $payload) {
     if (($p.Name -eq 'drag-lint.exe (win64)') -and ($EngineExe -ne '')) { continue }   # the pinned engine was checked above
-    $f = Join-Path $BinRoot $p.Rel
+    $f = if ($p.Abs) { $p.Abs } else { Join-Path $BinRoot $p.Rel }
     if (Test-Path -LiteralPath $f -PathType Leaf) { continue }
     $recipe = Join-Path $repo $p.Recipe
     if ($pPlanned -and ($BinRoot -eq $repo) -and (Test-Path -LiteralPath $recipe)) {
@@ -274,6 +286,14 @@ $cfErr = $cfOut | Select-String -Pattern "\bError\b|E2\d{3}|F2\d{3}|Fatal"
 if ($cfErr) { Write-Host "drag-lint-config BUILD FAILED:"; $cfErr | Select-Object -First 10; exit 1 }
 Write-Host "drag-lint-config: built Win64 Release"
 
+# drag-lint-open.exe (the drag-lint:// URI handler): only the engine build bat built it, so a fresh worktree pack left the installer
+# engine folder and the zip one exe short (found by the RELRECIPE26 real run). Win64 Release.
+$uhProj = Join-Path $repo "src\tools\uri-handler\drag-lint-open.dproj"
+$uhOut = cmd /c "$rs && msbuild /t:Build /p:Config=Release /p:Platform=Win64 /v:minimal `"$uhProj`"" 2>&1
+$uhErr = $uhOut | Select-String -Pattern "\bError\b|E2\d{3}|F2\d{3}|Fatal"
+if ($uhErr) { Write-Host "drag-lint-open BUILD FAILED:"; $uhErr | Select-Object -First 10; exit 1 }
+Write-Host "drag-lint-open: built Win64 Release"
+
 # dl-project-setup.exe (gap 2): dcc32 Win32 exe, src\tools\project-setup\build.bat (the 2.4 plugin passes --theme to it). Gated like the editor.
 $psOut = cmd /c "`"$(Join-Path $repo 'src\tools\project-setup\build.bat')`"" 2>&1
 if (($LASTEXITCODE -ne 0) -or -not ($psOut | Select-String -SimpleMatch "BUILD_EXITCODE=0" -Quiet)) {
@@ -290,6 +310,7 @@ foreach ($tool in @(
     @('src\tools\field-repo\dl-field-repo.exe',             'dl-field-repo.exe'),
     @('src\tools\field-repo\dl-field-repo-std.exe',         'dl-field-repo-std.exe'),
     @('src\tools\project-setup\dl-project-setup.exe',       'dl-project-setup.exe'),
+    @('src\tools\uri-handler\Win64\Release\drag-lint-open.exe', 'drag-lint-open.exe'),
     @('features\generated\console-commands.json',           'console-commands.json'))) {
   & pwsh -NoProfile -File (Join-Path $repo "build\stage-engine.ps1") -FreshExe (Join-Path $repo $tool[0]) -Target (Join-Path $repo ("third_party\dll-win64\" + $tool[1]))
   if ($LASTEXITCODE -ne 0) { Write-Host ("PACK STOPPED: could not stage {0} into third_party\dll-win64" -f $tool[1]); exit 1 }
@@ -385,6 +406,12 @@ foreach ($plat in 'win64','win32') {
     Copy-Item (Join-Path $BinRoot "third_party\dll-win64\drag-lint-switch.exe") $stg
     Copy-Item (Join-Path $BinRoot "src\tools\view-host\Win64\Debug\drag-lint-view.exe") $stg
     Copy-Item (Join-Path $BinRoot "third_party\dll-win64\dl-console.exe") $stg
+    # every end-user program ships in BOTH the zip and the setup (owner 2026-12-23): config, project setup, URI handler, graph viewer.
+    Copy-Item (Join-Path $BinRoot "src\config\Win64\Release\drag-lint-config.exe") $stg
+    Copy-Item (Join-Path $BinRoot "src\tools\project-setup\dl-project-setup.exe") $stg
+    Copy-Item (Join-Path $BinRoot "src\tools\uri-handler\Win64\Release\drag-lint-open.exe") $stg
+    $graphSrc = $payload | Where-Object { $_.Name -eq "drag_lint_graph.exe" }
+    Copy-Item $(if ($graphSrc.Abs) { $graphSrc.Abs } else { Join-Path $BinRoot $graphSrc.Rel }) $stg
     Copy-Item (Join-Path $repo "features\generated\console-commands.json") $stg
     Copy-Item (Join-Path $repo "third_party\webview2\x64\WebView2Loader.dll") $stg
     Copy-Item (Join-Path $repo "installer\licenses\WebView2-LICENSE.txt") $stg
@@ -424,7 +451,7 @@ foreach ($plat in 'win64','win32') {
     $root = "drag-lint-v$Version-$plat"
     $pmNeed = @(Get-PipeModShipped | ForEach-Object { $_.Rel.Replace('\','/') })
     # The literal list below is parsed by featuregen (live surface: release payload exes) -- keep it a quoted list.
-    foreach ($need in 'drag-lint.exe','ConvRulesEditor.exe','drag-lint-switch.exe','drag-lint-view.exe','WebView2Loader.dll','sqlite3.dll','vcruntime140.dll','dl-field-repo.exe','dl-field-repo-std.exe','dl-console.exe') {
+    foreach ($need in 'drag-lint.exe','ConvRulesEditor.exe','drag-lint-switch.exe','drag-lint-view.exe','WebView2Loader.dll','sqlite3.dll','vcruntime140.dll','dl-field-repo.exe','dl-field-repo-std.exe','dl-console.exe','drag-lint-config.exe','dl-project-setup.exe','drag-lint-open.exe','drag_lint_graph.exe') {
       if ($names -notcontains "$root/$need") {
         Write-Host "PACK FAILED: $z does not contain $root/$need" -ForegroundColor Red
         exit 1
@@ -443,6 +470,18 @@ foreach ($plat in 'win64','win32') {
         exit 1
       }
     }
+    # Owner requirement (2026-12-23): users without Delphi 13 / the BPL run DL without the IDE. The engine in the zip is 64-bit and the Paradox
+    # module is 32-bit (BDE); read both from the FINISHED zip, not the staging folder.
+    $zf = [IO.Compression.ZipFile]::OpenRead($z)
+    try {
+      foreach ($chk in @(@("drag-lint.exe", 64), @("modules/x86/dl-data-paradox.exe", 32))) {
+        $es = $zf.GetEntry("$root/" + $chk[0]).Open()
+        try { $hd = New-Object byte[] 4096; [void]$es.Read($hd, 0, 4096) } finally { $es.Dispose() }
+        $mach = [BitConverter]::ToUInt16($hd, [BitConverter]::ToInt32($hd, 0x3C) + 4)
+        $bits = if ($mach -eq 0x8664) { 64 } elseif ($mach -eq 0x14C) { 32 } else { 0 }
+        if ($bits -ne $chk[1]) { Write-Host ("PACK FAILED: {0} in {1} is {2}-bit, must be {3}-bit" -f $chk[0], $z, $bits, $chk[1]) -ForegroundColor Red; exit 1 }
+      }
+    } finally { $zf.Dispose() }
     if (@($names | Where-Object { $_ -match '/dl-data-fake\.exe$' }).Count) { Write-Host "PACK FAILED: $z contains the test-only dl-data-fake.exe" -ForegroundColor Red; exit 1 }
     Write-Host ("  verified: win64 zip holds drag-lint.exe, ConvRulesEditor.exe, drag-lint-switch.exe, dl-field-repo.exe, dl-field-repo-std.exe, dl-console.exe + console-commands.json and " + ($pmNeed -join ', '))
   }

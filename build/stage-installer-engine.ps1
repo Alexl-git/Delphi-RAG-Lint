@@ -55,7 +55,7 @@ if ($full -like "$([IO.Path]::GetFullPath((Join-Path $repo 'third_party')))*") {
 # The files drag-lint.iss ships from the engine folder (Build-Installer.ps1 names the same set).
 $files = @('drag-lint-config.exe', 'drag-lint-switch.exe', 'sqlite3.dll', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', 'tree-sitter-dfm.dll',
   'ConvRulesEditor.exe', 'drag_lint_graph.exe', 'dclDragLintWizard.bpl', 'drag-lint-open.exe', 'drag-lint-view.exe', 'WebView2Loader.dll',
-  'dl-console.exe', 'console-commands.json')
+  'dl-console.exe', 'console-commands.json', 'dl-project-setup.exe')
 . (Join-Path $repo 'build\PipeModLayout.ps1')
 
 # drag_lint_graph.exe has no source here: resolve it once, and say where it comes from (PUBLISH240 gap 3).
@@ -75,14 +75,19 @@ if ($absent.Count) {
   exit 1
 }
 if ($sources['drag_lint_graph.exe'] -ne (Join-Path $SourceDir 'drag_lint_graph.exe')) { Write-Host ("STAGE-ENGINE: drag_lint_graph.exe taken from {0} (not in -SourceDir)" -f $sources['drag_lint_graph.exe']) }
-foreach ($d in @('rules', 'modules')) {
-  if (-not (Test-Path -LiteralPath (Join-Path $SourceDir $d) -PathType Container)) { Stop-Stage 1 "source folder missing: $(Join-Path $SourceDir $d)" }
+# rules\ is synced into dll-win64 by build_draglint_win64.bat; a fresh worktree has not run it, and <repo>\rules is what that sync copies (RELRECIPE26).
+$rulesSrc = Join-Path $SourceDir 'rules'
+if (-not (Test-Path -LiteralPath $rulesSrc -PathType Container)) {
+  $rulesSrc = Join-Path $repo 'rules'
+  if (Test-Path -LiteralPath $rulesSrc -PathType Container) { Write-Host "STAGE-ENGINE: rules\ taken from $rulesSrc (not in -SourceDir)" }
 }
+if (-not (Test-Path -LiteralPath $rulesSrc -PathType Container)) { Stop-Stage 1 "source folder missing: $(Join-Path $SourceDir 'rules') (and no $rulesSrc)" }
+if (-not (Test-Path -LiteralPath (Join-Path $SourceDir 'modules') -PathType Container)) { Stop-Stage 1 "source folder missing: $(Join-Path $SourceDir 'modules')" }
 if ($DryRun) { Write-Host ("STAGE-ENGINE: DRY RUN OK: {0} files + rules\ + modules\ + the Release engine would be staged into {1}; nothing was copied" -f $files.Count, $full); exit 0 }
 [IO.Directory]::CreateDirectory($full) | Out-Null
 foreach ($f in $files) { Copy-Item -LiteralPath $sources[$f] -Destination (Join-Path $full $f) -Force }
 foreach ($d in @('rules', 'modules')) {
-  $srcD = Join-Path $SourceDir $d
+  $srcD = if ($d -eq 'rules') { $rulesSrc } else { Join-Path $SourceDir $d }
   if (-not (Test-Path -LiteralPath $srcD -PathType Container)) { Stop-Stage 1 "source folder missing: $srcD" }
   $dst = Join-Path $full $d
   if (Test-Path -LiteralPath $dst) { [IO.Directory]::Delete($dst, $true) }

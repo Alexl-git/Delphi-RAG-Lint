@@ -9,9 +9,14 @@ SQLite index, no cloud, no Python/Node at runtime.
 | Artifact | What it is | Lives |
 |---|---|---|
 | `drag-lint.exe` | The engine (64-bit only): indexer, query CLI, and the LSP server the plugin talks to | `third_party\dll-win64\`, the BPL folder's sibling |
+| `dl-console.exe` + `console-commands.json` | The DL Console: a window for every drag-lint command, no IDE, no plugin, no AI (see [[dl-console]]) | beside the engine; setup component **DL Console**; also in the Win64 zip |
+| `drag-lint-config.exe` | The settings and index manager (edits `drag-lint.json`) | beside the engine; setup and Win64 zip |
+| `dl-project-setup.exe` | Per-project setup (the plugin passes `--theme` to it) | beside the engine; setup and Win64 zip |
+| `drag-lint-open.exe` | Opens `draglint://` links in the IDE | beside the engine; setup and Win64 zip |
+| `modules\*.exe`, `modules\x86\dl-data-paradox.exe` | Data modules; the Paradox/BDE one is a 32-bit program, the others 64-bit | beside the engine; setup and Win64 zip |
 | `dclDragLintWizard.bpl` | The RAD Studio IDE plugin (menu, dock panel, hover, diagnostics) | `third_party\dll-win32\` |
 | `library-Win32.sqlite` / `library-Win64.sqlite` | The shared **library** index (RTL/VCL/DevExpress/Spring4D/...), one per platform | the manifest's `outDir` (also read next to the BPL) |
-| `drag_lint_graph.exe` | Standalone graph viewer | next to the BPL (already copied) |
+| `drag_lint_graph.exe` | Standalone graph viewer (replaces the older `DragLintGraphViewer.exe`, which is not shipped) | next to the BPL; setup component **graph** and the Win64 zip |
 | `DragLintGraph*.bpl` (x3) | Graph **component** packages (optional -- to drop the graph control on your own forms) | `Delphi-RAG-Lint-Graph\bin\Win32\` |
 
 **Building from source: EurekaLog is optional.** `dl-console.exe` and `drag-lint-view.exe` can write EurekaLog

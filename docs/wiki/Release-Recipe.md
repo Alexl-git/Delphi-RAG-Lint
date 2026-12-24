@@ -30,7 +30,12 @@ folder: every missing source file is listed at once, nothing is copied.
 | dl-project-setup.exe had no build step | the pack runs `src\tools\project-setup\build.bat` (dcc32, Win32) and gates on its `BUILD_EXITCODE=0` |
 | drag_lint_graph.exe has no source in this repo | `stage-installer-engine.ps1` takes it from `-SourceDir`, else `-GraphExe`, else the deployed `C:\Projects\Delphi-RAG-lint\third_party\dll-win64`, and prints which |
 | `WWW\help\dl\index.json` missing in a fresh worktree | the pack builds the feature-page generator and runs `build --all` itself (engine: `DRAGLINT_EXE`, else `-EngineExe`, else the deployed engine, else `src\cli\Win64\Debug`); with no engine it refuses and names the file |
+| `drag-lint-open.exe` was built only by the engine build bat | the pack builds it (Win64 Release) and stages it with the set |
 | the themed exes were refreshed one by one | after the builds the pack stages the whole set through `stage-engine.ps1` in one loop: drag-lint-view, drag-lint-config, ConvRulesEditor, dl-field-repo, dl-field-repo-std, dl-project-setup, console-commands.json (plus the engine, switch and console staged earlier). Never a bare Copy-Item into `third_party\`. |
+
+## 2a. The payload: one program set in the setup and the zip (owner 2026-12-23)
+
+The setup and the Win64 zip hold the same end-user programs: drag-lint.exe (64-bit), drag-lint-config, drag-lint-switch, drag-lint-open, drag-lint-view, dl-console + console-commands.json, dl-project-setup, drag_lint_graph, ConvRulesEditor, dl-field-repo (+std), and the data modules with `modules\x86\dl-data-paradox.exe` as a 32-bit program. People without Delphi 13 or without a loadable BPL (Delphi 5) work with DL this way, without IDE and AI. The pack reads the engine (64) and the Paradox module (32) bitness from the finished zip; `DLT.T4e4.ReleasePackPayloadGuard` checks the set (program by program) and the bitness checks. `DragLintGraphViewer.exe` is the older 32-bit viewer that `drag_lint_graph.exe` replaces (the plugin tries both names, `drag_lint_graph.exe` first); it is not shipped. None of these programs needs a DLL beyond the engine folder and the Windows system set.
 
 ## 3. Two steps that stay manual (they depend on live state)
 
