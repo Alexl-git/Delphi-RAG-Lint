@@ -40,7 +40,7 @@ uses
   System.IOUtils;
 
 const
-  SHARED_ROOT = 'C:\TEMP';  // dl:ok hardcoded-path
+  SHARED_ROOT = 'C:\TEMP';  // dl:ok hardcoded-absolute-path@e8bf -- REVIEWED 2026-12-24 PS26-04B: the shared work folder of the test machines, watched on purpose; a missing root is skipped
   WATCHED_PREFIXES: array[0..5] of string = ('drag-lint-', 'draglint_', 'draglint-', 'drag_lint_', 'reparse_guard_', 'dl-');
   CACHE_PREFIXES: array[0..1] of string = ('drag-lint-hermetic', 'drag-lint-cache');
   FIXED_NAMES: array[0..3] of string = ('draglint_firedacload', 'draglint_glyphdecode', 'draglint_checkunit', 'draglint_fixture_dcu');
@@ -66,6 +66,21 @@ begin
   FBefore:= Watched(FRoots);
 end;
 
+function TDLTempGrowth.NewDirs: TArray<string>;
+begin
+  Result:= nil;
+  for var D: string in Watched(FRoots) do
+    if not MatchText(D, FBefore) then
+      Result:= Result + [D];
+end;
+
+class function TDLTempGrowth.Report(const pNew: TArray<string>): string;
+begin
+  if Length(pNew) = 0 then
+    Exit('TEMP GROWTH GUARD: PASS (no new work dirs)');
+  Result:= Format('TEMP GROWTH GUARD: FAIL -- %d new work dir(s) left behind:', [Length(pNew)]) + sLineBreak + '  ' + string.Join(sLineBreak + '  ', pNew);
+end;
+
 class function TDLTempGrowth.DefaultRoots: TArray<string>;
 begin
   Result:= [SHARED_ROOT];
@@ -82,23 +97,6 @@ begin
       for var D: string in TDirectory.GetDirectories(R) do
         if IsWatched(ExtractFileName(D)) then
           Result:= Result + [D];
-end;
-
-function TDLTempGrowth.NewDirs: TArray<string>;
-begin
-  Result:= nil;
-  for var D: string in Watched(FRoots) do
-    if not MatchText(D, FBefore) then
-      Result:= Result + [D];
-end;
-
-class function TDLTempGrowth.Report(const pNew: TArray<string>): string;
-begin
-  if Length(pNew) = 0 then
-    Exit('TEMP GROWTH GUARD: PASS (no new work dirs)');
-  Result:= Format('TEMP GROWTH GUARD: FAIL -- %d new work dir(s) left behind:', [Length(pNew)]);
-  for var D: string in pNew do
-    Result:= Result + sLineBreak + '  ' + D;
 end;
 
 end.

@@ -65,6 +65,7 @@ type
 
 const
   SQLITE_ROW = 100;
+  SQL_SHOWN = 80;  // characters of a failed statement in the message
   OPEN_RW_CREATE = 6;  // SQLITE_OPEN_READWRITE (2) or SQLITE_OPEN_CREATE (4)
 
 var
@@ -104,7 +105,7 @@ begin
   var Err: PAnsiChar:= nil;
   var Rc: Integer:= TExec(Proc('sqlite3_exec'))(pDb, PAnsiChar(UTF8String(pSql)), nil, nil, Err);
   if Rc <> 0 then
-    raise ET4fSqlite.CreateFmt('sqlite3_exec: %d in %s', [Rc, Copy(pSql, 1, 80)]);  // dl:ok large-magic-number@ba04, magic-literal@ba04 -- REVIEWED 2026-12-06 DTEST4F: expected fixture literal, line number or LSP request id copied from the runner check
+    raise ET4fSqlite.CreateFmt('sqlite3_exec: %d in %s', [Rc, Copy(pSql, 1, SQL_SHOWN)]);
 end;
 
 constructor TT4fSqliteHold.Create(const pDb: string);
@@ -118,7 +119,7 @@ end;
 
 destructor TT4fSqliteHold.Destroy;
 begin
-  if FDb <> nil then
+  if Assigned(FDb) then
   begin
     var Err: PAnsiChar:= nil;
     TExec(Proc('sqlite3_exec'))(FDb, 'COMMIT', nil, nil, Err);  // no raise in a destructor: closing drops the lock in any case

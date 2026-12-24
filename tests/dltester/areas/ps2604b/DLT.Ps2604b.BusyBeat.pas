@@ -17,7 +17,7 @@ type
   strict private
     FRec: TC4Rec;
     procedure CheckVictim(pFx: TC4Fx);
-    procedure CheckPublisher(pFx: TC4Fx);
+    procedure CheckPublisher(pFx: TC4Fx);  // dl:ok feature-envy@7767 -- REVIEWED 2026-12-24 PS26-04B: test arrangement by design: the check drives the child process helper and records two verdicts
   public
     /// <summary>Runs the whole script once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -88,6 +88,7 @@ type
     FServed: Integer;
     FClock: TStopwatch;
     function CreateInstance: THandle;
+    function CurrentSeq: Int64;
     procedure Answer(pPipe: THandle);
   protected
     /// <summary>Serves one client after the other until the thread is terminated.</summary>
@@ -151,14 +152,18 @@ begin
   TBeatKit.SendPipe(FLeaf, 'wake', WAKE_MS);
 end;
 
+function TBeatServer.CurrentSeq: Int64;
+begin
+  Result:= if FMode = bmAdvancing then 1 + FClock.ElapsedMilliseconds div BEAT_STEP_MS else FROZEN_SEQ;
+end;
+
 procedure TBeatServer.Answer(pPipe: THandle);
 begin
   var Req: array[0..REQUEST_MAX - 1] of Byte;
   var N: DWORD;
   if not ReadFile(pPipe, Req[0], REQUEST_MAX, N, nil) then
     Exit;
-  var Seq: Int64:= if FMode = bmAdvancing then 1 + FClock.ElapsedMilliseconds div BEAT_STEP_MS else FROZEN_SEQ;
-  var Line: TBytes:= TEncoding.UTF8.GetBytes(Format('status'#9'4242'#9'1.41.0'#9'x'#9'beat=%d|index|resolve calls|%0:d|0|0'#9'writing=%s'#10, [Seq, FDbField]));
+  var Line: TBytes:= TEncoding.UTF8.GetBytes(Format('status'#9'4242'#9'1.41.0'#9'x'#9'beat=%d|index|resolve calls|%0:d|0|0'#9'writing=%s'#10, [CurrentSeq, FDbField]));
   if WriteFile(pPipe, Line[0], Length(Line), N, nil) then
   begin
     FlushFileBuffers(pPipe);
@@ -166,7 +171,7 @@ begin
   end;
 end;
 
-procedure TBeatServer.Execute;
+procedure TBeatServer.Execute;  // dl:ok exception-escapes-thread@4044 -- REVIEWED 2026-12-24 PS26-04B: Win32 pipe calls only, each returns a code and raises nothing
 begin
   while not Terminated and (FPipe <> INVALID_HANDLE_VALUE) do
   begin
@@ -226,7 +231,7 @@ begin
     FreeAndNil(Hold);
     Victim.WaitOrKill(RUN_LIMIT_MS);
     Result.Res:= Victim.Outcome;
-    if Beat <> nil then
+    if Assigned(Beat) then
       Result.Served:= Beat.Served;
   finally
     Hold.Free;
@@ -276,7 +281,7 @@ begin
   try
     var Leaf: string:= BeatLeaf(Run.ProcessId);
     // The pipe opens before the store does: ask until the writer field names the DB (or the run ends).
-    while not Named and Run.Running and (Run.ElapsedMs < PUBLISH_LIMIT_MS) do
+    while not Named and Run.Running and (Run.ElapsedMs < PUBLISH_LIMIT_MS) do  // dl:ok side-effect-in-short-circuit@17f1 -- REVIEWED 2026-12-24 PS26-04B: Running and ElapsedMs only refresh the cached end state of the child, a skipped call changes nothing
     begin
       var Reply: string:= TBeatKit.SendPipe(Leaf, 'status'#9'beat'#9'writing', ASK_MS);
       if Reply <> '' then

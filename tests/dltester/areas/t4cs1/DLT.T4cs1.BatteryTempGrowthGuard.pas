@@ -96,7 +96,7 @@ begin
     var Net: TDLTempGrowth:= TDLTempGrowth.Create([Tmp]);
     try
       var R: string:= TDLTempGrowth.Report(Net.NewDirs);
-      FRec.Add(ID_N1, R = 'TEMP GROWTH GUARD: PASS (no new work dirs)', R);
+      FRec.Add(ID_N1, SameText(R, 'TEMP GROWTH GUARD: PASS (no new work dirs)'), R);
       TDirectory.CreateDirectory(Tmp + '\drag-lint-growthprobe');
       R:= TDLTempGrowth.Report(Net.NewDirs);
       FRec.Add(ID_P1, R.Contains('FAIL -- ') and R.Contains(Tmp + '\drag-lint-growthprobe'), R);
@@ -115,7 +115,7 @@ begin
       TDirectory.CreateDirectory(Tmp + '\' + N);
     var Native: string:= NamesBelow(Tmp, TDLTempGrowth.Watched([Tmp]));
     var Script: string:= PsWatched(Fx, Tmp);
-    FRec.Add(ID_D1, (Length(Native.Split([' '])) = WATCHED_PLANTS) and (NamesBelow(Tmp, Script.Split([#10])) = Native), 'native: ' + Native + '; script: ' + Script.Trim);
+    FRec.Add(ID_D1, (Length(Native.Split([' '])) = WATCHED_PLANTS) and SameStr(NamesBelow(Tmp, Script.Split([#10])), Native), 'native: ' + Native + '; script: ' + Script.Trim);
     var Src: string:= TT4cs1.RepoText('tests\run_battery.ps1');
     FRec.Add(ID_D2, SameText(TDLTempGrowth.DefaultRoots[0], 'C:\TEMP') and Src.Contains('$roots = @(''C:\TEMP'', [IO.Path]::GetTempPath()'), string.Join(' ', TDLTempGrowth.DefaultRoots));
   finally
