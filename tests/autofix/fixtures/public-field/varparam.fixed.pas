@@ -9,6 +9,7 @@ type
   public
     Count: Integer;
     property Plain: Integer read FPlain write FPlain;
+    procedure Touch; virtual; abstract;
   end;
 
 implementation
