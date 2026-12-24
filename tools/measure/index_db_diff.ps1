@@ -338,7 +338,8 @@ $OptionalCols = @{
   'symbol_facts' = @(,@('must_writes', 'x.must_writes'))
   'refs' = @(@('access_mode', 'r.access_mode'), @('receiver_type_text', 'r.receiver_type_text'), @('external_kind', 'r.external_kind'), @('inc_variant', 'r.inc_variant'))
   'call_edges' = @(,@('edge_kind', 'c.edge_kind'))
-  'files' = @(@('size', 'f.size'), @('framework', 'f.framework'), @('form_file_id', (FileOf 'f.form_file_id')))
+  # size: -size-1 marks a read in the write's own second (2.1 STAMPHASH racy stamp); the sign depends on the clock, the size does not
+  'files' = @(@('size', 'CASE WHEN f.size < 0 THEN -f.size - 1 ELSE f.size END AS size'), @('framework', 'f.framework'), @('form_file_id', (FileOf 'f.form_file_id')))
   'symbols' = @(@('is_class_method', 's.is_class_method'), @('inc_variant', 's.inc_variant'), @('impl_file_id', (FileOf 's.impl_file_id')))
   'unit_uses' = @(@('origin_path', 'u.origin_path'), @('include_line', 'u.include_line'))
   'classref_args' = @(@('class_qname', 'x.class_qname'), @('param_qname', 'x.param_qname'))

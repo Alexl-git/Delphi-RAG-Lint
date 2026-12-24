@@ -33,6 +33,9 @@ type
     [Test] procedure FilesRowChangeIsReported;
     /// <summary>The sample rows of a changed symbol are those of its own file, not of the whole table.</summary>
     [Test] procedure SymbolSamplesStayInTheirFile;
+    /// <summary>INT25: files.size is stored as -size-1 when the file was read in the second it was written; that sign is a
+    /// clock race, not a difference. Control: another real size is reported.</summary>
+    [Test] procedure RacySizeSignIsNotADifference;
   end;
 
 implementation
@@ -168,6 +171,21 @@ begin
   Assert.AreEqual(1, DiffCode(TPath.Combine(FDir, 'a.sqlite'), B, Text), 'exit; ' + Text);
   Assert.IsTrue(Text.Contains('u.pas: only A 1, only B 1'), 'u.pas counts its own row; ' + Text);
   Assert.IsTrue(Text.Contains('v.pas: only A 1, only B 1'), 'v.pas counts its own row; ' + Text);
+end;
+
+procedure TDLV250indexdiffkind25EdgeKindTest.RacySizeSignIsNotADifference;
+begin
+  var A: string:= TPath.Combine(FDir, 'size_a.sqlite');
+  var B: string:= TPath.Combine(FDir, 'size_b.sqlite');
+  TFile.Copy(TPath.Combine(FDir, 'a.sqlite'), A, True);
+  TFile.Copy(A, B, True);
+  ExecOn(A, 'UPDATE files SET size = 100');
+  ExecOn(B, 'UPDATE files SET size = -101');
+  var Text: string;
+  Assert.AreEqual(0, DiffCode(A, B, Text), 'settled 100 = unsettled -101; ' + Text);
+  ExecOn(B, 'UPDATE files SET size = -102');
+  Assert.AreEqual(1, DiffCode(A, B, Text), 'CONTROL: 100 <> 101; ' + Text);
+  Assert.IsTrue(Text.Contains('[size]'), 'per-column line names size; ' + Text);
 end;
 
 initialization
