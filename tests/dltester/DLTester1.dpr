@@ -838,6 +838,8 @@ uses
   DLT.Area.V230elcond23 in 'areas\v230elcond23\DLT.Area.V230elcond23.pas',
   DLT.Area.V240ppunset24 in 'areas\v240ppunset24\DLT.Area.V240ppunset24.pas',
   DLT.V240ppunset24.UnsetProperty in 'areas\v240ppunset24\DLT.V240ppunset24.UnsetProperty.pas',
+  DLT.Area.V250acceptfollow25 in 'areas\v250acceptfollow25\DLT.Area.V250acceptfollow25.pas',
+  DLT.V250acceptfollow25.AmbiguousCut in 'areas\v250acceptfollow25\DLT.V250acceptfollow25.AmbiguousCut.pas',
   DLT.Area.V240eventidx24 in 'areas\v240eventidx24\DLT.Area.V240eventidx24.pas',
   DLT.V240eventidx24.EventIdx in 'areas\v240eventidx24\DLT.V240eventidx24.EventIdx.pas',
   DLT.Area.V240castfn24 in 'areas\v240castfn24\DLT.Area.V240castfn24.pas',

@@ -48,8 +48,8 @@ Expected reds of the next full battery after INT24: **33** (16 of them the prepr
 | cyclefix_dryrun PS runner | DESIGN | KEPT: T4fs13 W4 needs a library-copy redesign before the PS runner can retire. |
 | CASTCRACK23 own-cracker skip has no fixture | DESIGN | Needs a store; CASTFN24 adds the with-store fixture. |
 | Publish ACCEPT ORM3 CLIENT log control | ENV | Index DLTester1 once per platform in a fixed order before the re-parse (controller step in the publish recipe). |
-| Publish ACCEPT library: 30 .dfm event sites resolved -> by-name (Win32 list PUBLISH240\accept\lost2-win32.txt, e.g. JVCL Main.dfm:118 julGrabber.OnProgress) | DESIGN | Owner ruling 2026-12-23: ship. Probably the rows EVENTFIX24 weakens on purpose (a call through the event slot exists); confirm or fix in 2.5. |
-| Publish ACCEPT library: call_edges -1 at JvJCLUtils.pas:8371 (call to the other DrawTextW overload in the same unit: 2.3 ambiguous edge, 2.4 none) | DESIGN | Owner ruling 2026-12-23: ship; fix in 2.5 (own-unit overload binding declines instead of keeping an ambiguous edge). |
+| Publish ACCEPT library: 30 .dfm event sites resolved -> by-name (Win32 list PUBLISH240\accept\lost2-win32.txt, e.g. JVCL Main.dfm:118 julGrabber.OnProgress) | BYDESIGN | Confirmed in 2.5 (ACCEPTFOLLOW25), Win32 and Win64: all 30 had no call site in 2.3 (`ref_id` NULL), all 30 are now paired with a real call of that event (e.g. JvUrlListGrabber.pas:934) and keep the same handler. A row paired through a component class found by name is `by-name` (docs\wiki\Index-DB-Schema.md); pinned by v240eventidx24 F3. |
+| Publish ACCEPT library: call_edges -1 at JvJCLUtils.pas:8371 (call to the other DrawTextW overload in the same unit: 2.3 ambiguous edge, 2.4 none) | FIXED in 2.5 | X6NUM24 regression: an unresolved used unit (JclBase, JclStrings ...) that may cut the used overloads off made an only-AMBIGUOUS pick undecided. ACCEPTFOLLOW25: only a certain pick can be undecided; the edge is back, ambiguous, now on the PWideChar overload dcc64 calls (2.3 named the caller itself). Area v250acceptfollow25. |
 
 ## Deploy checklist (PUBLISH240)
 
