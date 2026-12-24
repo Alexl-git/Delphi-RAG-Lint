@@ -1761,6 +1761,7 @@ Described in:
 * [Run notices stay out of the findings (--notices-file)](../../docs/wiki/run-notices.md)
 * [lint / lint-all refresh a stale project index first (--no-reindex)](../../docs/wiki/stale-index-reindex.md)
 * [Desktop taint source profile](../../docs/wiki/v240-taint-desktop-profile.md)
+* [Bare re-raise and Equals overload lint rules (both OFF)](../../docs/wiki/reraise-and-equals-rules.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
