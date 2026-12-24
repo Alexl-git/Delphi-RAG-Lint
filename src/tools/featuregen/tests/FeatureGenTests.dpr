@@ -1281,6 +1281,113 @@ begin
     TDirectory.Delete(lRepo, True);
   end;
 end;
+/// <summary>import-help seeds a verb's usage / flags / pitfalls once: entries that merely use a shared verb are left
+/// alone (before the fix every per-rule entry got the verb's pitfalls and a repeated usage line), and a rerun is a no-op.</summary>
+procedure TestDedupeSharedVerb;
+const
+  OWNER = '{ "id": "lint-all", "surfaces": [ { "type": "cli", "verb": "lint-all", "example": "own", "usage": "drag-lint lint-all [--db <f>] [--json]", '
+    + '"flags": [ { "name": "--db", "arg": "<f>" }, { "name": "--json" } ] } ] }';
+  RULE_FULL = '{ "id": "z-rule-a", "surfaces": [ { "type": "cli", "verb": "lint-all", "example": "rule-a-own", "usage": "drag-lint lint-all [--db <f>] [--json]", '
+    + '"flags": [ { "name": "--db", "arg": "<f>" }, { "name": "--json" } ] } ] }';
+  RULE_OWN = '{ "id": "z-rule-b", "surfaces": [ { "type": "cli", "verb": "lint-all", "example": "rule-b-own", "usage": "drag-lint lint-all --rule <id>", '
+    + '"flags": [ { "name": "--db", "arg": "<f>" }, { "name": "--rule", "arg": "<id>" }, { "name": "--json", "summary": "own text" } ] } ] }';
+  RULE_OTHER = '{ "id": "z-rule-c", "surfaces": [ { "type": "cli", "verb": "lint", "usage": "drag-lint lint <f>", "flags": [ { "name": "--db", "arg": "<f>" } ] } ] }';
+var
+  lRepo, lEntries, lOwner0, lC0, lA1, lB1: string;
+  lT1, lT2: TDedupeTotals;
+
+  function Rd(const pName: string): string;
+  begin
+    Result := TFile.ReadAllText(TPath.Combine(lEntries, pName + '.json'), TEncoding.ASCII);
+  end;
+
+  procedure Wr(const pName, pText: string);
+  begin
+    TFile.WriteAllText(TPath.Combine(lEntries, pName + '.json'), pText, TEncoding.ASCII);
+  end;
+
+begin
+  lRepo := TPath.Combine(TPath.GetTempPath, 'fg-dedupe-' + TGuid.NewGuid.ToString);
+  lEntries := TPath.Combine(lRepo, 'features\entries');
+  TDirectory.CreateDirectory(lEntries);
+  TDirectory.CreateDirectory(TPath.Combine(lRepo, 'features\schema'));
+  TFile.Copy(TPath.Combine(MiniDir, 'features\schema\entry.schema.json'), TPath.Combine(lRepo, 'features\schema\entry.schema.json'));
+  Wr('lint-all', OWNER);
+  Wr('z-rule-a', RULE_FULL);
+  Wr('z-rule-b', RULE_OWN);
+  Wr('z-rule-c', RULE_OTHER);
+  lOwner0 := Rd('lint-all');
+  lC0 := Rd('z-rule-c');
+  try
+    lT1 := DedupeSharedVerb(lRepo, 'lint-all', True, nil);
+    Check('Dedupe.DryRunWritesNothing', (lT1.Usage = 1) and (lT1.Flags = 3) and (Pos('"usage"', Rd('z-rule-a')) > 0), Format('usage=%d flags=%d', [lT1.Usage, lT1.Flags]));
+    lT1 := DedupeSharedVerb(lRepo, 'lint-all', False, nil);
+    lA1 := Rd('z-rule-a');
+    lB1 := Rd('z-rule-b');
+    Check('Dedupe.IdenticalStripped', (lT1.Entries = 2) and (lT1.Usage = 1) and (lT1.Flags = 3) and (Pos('"usage"', lA1) = 0) and (Pos('"flags"', lA1) = 0), lA1);
+    Check('Dedupe.KeepsOwnExample', Pos('rule-a-own', lA1) > 0, lA1);
+    Check('Dedupe.KeepsOwnUsageAndDifferingFlags', (Pos('--rule <id>', lB1) > 0) and (Pos('own text', lB1) > 0) and (Pos('"--db"', lB1) = 0) and (Pos('"--rule"', lB1) > 0), lB1);
+    Check('Dedupe.OwnerAndOtherVerbUntouched', (Rd('lint-all') = lOwner0) and (Rd('z-rule-c') = lC0), Rd('z-rule-c'));
+    lT2 := DedupeSharedVerb(lRepo, 'lint-all', False, nil);
+    Check('Dedupe.RerunZeroDiff', (lT2.Entries = 0) and (Rd('z-rule-a') = lA1) and (Rd('z-rule-b') = lB1), Format('entries=%d', [lT2.Entries]));
+  finally
+    TDirectory.Delete(lRepo, True);
+  end;
+end;
+
+procedure TestImportHelpSharedVerb;
+const
+  VERB = '"verb": "query", "sub": "find-callers"';
+  ENTRY_OWNER = '{ "id": "query-find-callers", "surfaces": [ { "type": "cli", ' + VERB + ' } ] }';
+  ENTRY_OTHER_A = '{ "id": "z-rule-a", "surfaces": [ { "type": "cli", ' + VERB + ', "example": "e" } ] }';
+  ENTRY_OTHER_B = '{ "id": "z-rule-b", "surfaces": [ { "type": "cli", ' + VERB + ', "example": "e" } ] }';
+  ENTRY_FIRST = '{ "id": "a-first", "surfaces": [ { "type": "cli", ' + VERB + ' } ] }';
+var
+  lRepo, lEntries, lA0, lB0, lA1, lB1, lOwner1, lOwner2: string;
+  lHelp: TLiveHelp;
+  lT1, lT2: TImportTotals;
+
+  function Rd(const pName: string): string;
+  begin
+    Result := TFile.ReadAllText(TPath.Combine(lEntries, pName + '.json'), TEncoding.ASCII);
+  end;
+
+begin
+  lRepo := TPath.Combine(TPath.GetTempPath, 'fg-importshared-' + TGuid.NewGuid.ToString);
+  lEntries := TPath.Combine(lRepo, 'features\entries');
+  TDirectory.CreateDirectory(lEntries);
+  TDirectory.CreateDirectory(TPath.Combine(lRepo, 'features\schema'));
+  TFile.Copy(TPath.Combine(MiniDir, 'features\schema\entry.schema.json'), TPath.Combine(lRepo, 'features\schema\entry.schema.json'));
+  TFile.WriteAllText(TPath.Combine(lEntries, 'query-find-callers.json'), ENTRY_OWNER, TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(lEntries, 'z-rule-a.json'), ENTRY_OTHER_A, TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(lEntries, 'z-rule-b.json'), ENTRY_OTHER_B, TEncoding.ASCII);
+  lA0 := Rd('z-rule-a');
+  lB0 := Rd('z-rule-b');
+  lHelp := TLiveHelp.Create;
+  try
+    lHelp.LoadFromText(TFile.ReadAllText(TPath.Combine(ExtractFilePath(ParamStr(0)), 'fixtures\help-1.32.0.txt'), TEncoding.ASCII));
+    lT1 := ImportHelp(lRepo, lHelp, False, nil);
+    lOwner1 := Rd('query-find-callers');
+    lA1 := Rd('z-rule-a');
+    lB1 := Rd('z-rule-b');
+    Check('ImportShared.OwnerSeeded', (lT1.Entries = 1) and (lT1.Usage = 1) and (Pos('"usage"', lOwner1) > 0) and (Pos('"pitfalls"', lOwner1) > 0),
+      Format('entries=%d usage=%d', [lT1.Entries, lT1.Usage]));
+    Check('ImportShared.OthersUntouched', (lA1 = lA0) and (lB1 = lB0), lA1);
+    lT2 := ImportHelp(lRepo, lHelp, False, nil);
+    lOwner2 := Rd('query-find-callers');
+    Check('ImportShared.RerunZeroDiff', (lT2.Entries = 0) and (lOwner2 = lOwner1) and (Rd('z-rule-a') = lA0) and (Rd('z-rule-b') = lB0),
+      Format('entries=%d', [lT2.Entries]));
+    TFile.Delete(TPath.Combine(lEntries, 'query-find-callers.json'));
+    TFile.WriteAllText(TPath.Combine(lEntries, 'a-first.json'), ENTRY_FIRST, TEncoding.ASCII);
+    lOwner1 := Rd('z-rule-a');
+    lT1 := ImportHelp(lRepo, lHelp, False, nil);
+    Check('ImportShared.OneUsageLineWithoutOwner',
+      (lT1.Usage = 1) and (Pos('"usage"', Rd('a-first')) > 0) and (Rd('z-rule-a') = lOwner1) and (Rd('z-rule-b') = lB0), Format('usage=%d', [lT1.Usage]));
+  finally
+    lHelp.Free;
+    TDirectory.Delete(lRepo, True);
+  end;
+end;
 /// <summary>A surface that owned a frozen block keeps it on a re-seed, even when a later entry (alphabetical order,
 /// or one named after the verb) names the same verb; before the fix the later entry took the block and the loser
 /// surfaced as a duplicate usage line in the generated reference.</summary>
@@ -4549,6 +4656,8 @@ begin
     TestImport;
     TestSeedHelpBlocks;
     TestSeedHelpBlocksKeepsOwner;
+    TestImportHelpSharedVerb;
+    TestDedupeSharedVerb;
     TestEntryTextGuardV2;
     TestUndocumentedVerbs;
     TestResolveEngine;
