@@ -102,10 +102,10 @@ function Rows(const pJson, pRule, pUnit: string): Integer;
 begin
   var LDoc: TJSONValue:= TJSONObject.ParseJSONValue(pJson.Trim);
   try
-    if not (LDoc is TJSONArray) then Exit(-1);
+    if LDoc is not TJSONArray then Exit(-1);
     Result:= 0;
     for var LV: TJSONValue in TJSONArray(LDoc) do
-      if (LV.GetValue<string>('rule', '') = pRule) and LV.GetValue<string>('file_path', '').EndsWith(pUnit + '.pas', True) then Inc(Result);
+      if SameText(LV.GetValue<string>('rule', ''), pRule) and LV.GetValue<string>('file_path', '').EndsWith(pUnit + '.pas', True) then Inc(Result);
   finally
     LDoc.Free;
   end;
@@ -155,7 +155,8 @@ end;
 procedure TDLV260LockedFileTest.T6_NoticesFileNamesIt;
 begin
   var LNotices: string:= TPath.Combine(FDir, 'notices.json');
-  RunLocked(['lint-all', '--db', FDb, '--json', '--notices-file', LNotices]);
+  var R: TDLRunResult:= RunLocked(['lint-all', '--db', FDb, '--json', '--notices-file', LNotices]);
+  Assert.AreEqual(1, R.ExitCode, R.StdErr);
   var LText: string:= TFile.ReadAllText(LNotices);
   Assert.IsTrue(Names(LText, 'unreadable-files') and Names(LText, 'InA\.pas'), LText);
 end;

@@ -150,7 +150,7 @@ var
   /// (locked, no access), the readers here call it with the path and the reason instead of raising.</summary>
   /// <remarks>nil (the default): the read error is raised, so no other verb treats an unreadable file as empty.
   /// Process-wide; set and cleared by the calling (single) thread.</remarks>
-  OnUnreadableSource: TProc<string, string>; // dl:ok mutable-global-variable -- REVIEWED 2026-12-24 LOCKENABLE26: one lint run at a time sets and clears it
+  OnUnreadableSource: TProc<string, string>; // dl:ok mutable-global-variable@0f5a -- REVIEWED 2026-12-24 LOCKENABLE26: one lint run at a time sets and clears it
 
 /// <summary>TFile.ReadAllBytes that reports an unreadable file to OnUnreadableSource.</summary>
 /// <param name="APath">The file to read.</param>

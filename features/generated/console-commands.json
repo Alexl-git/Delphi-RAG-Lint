@@ -15227,7 +15227,7 @@
         {
           "name": "--notices-file",
           "arg": "<path>",
-          "help": "write the run notices (rule-skipped-budget, lint-edges, stale-index, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only",
+          "help": "write the run notices (rule-skipped-budget, lint-edges, stale-index, unreadable-files, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only",
           "kind": "path-file"
         },
         {
@@ -15749,7 +15749,7 @@
         {
           "name": "--notices-file",
           "arg": "<path>",
-          "help": "write the run notices (rule-skipped-budget, lint-edges, stale-index, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only",
+          "help": "write the run notices (rule-skipped-budget, lint-edges, stale-index, unreadable-files, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only",
           "kind": "path-file"
         },
         {
