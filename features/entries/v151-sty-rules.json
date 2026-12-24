@@ -86,6 +86,10 @@
     {
       "ask": "How do I silence one finding on a single line?",
       "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+    },
+    {
+      "ask": "With every rule on, does missing-begin-end or redundant-begin-end win?",
+      "command": "drag-lint rules --json"
     }
   ],
   "access": "cli-only",

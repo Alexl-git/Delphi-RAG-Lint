@@ -913,6 +913,11 @@ uses
   DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
   DLT.Area.V250godclassvendor25 in 'areas\v250godclassvendor25\DLT.Area.V250godclassvendor25.pas',
   DLT.V250godclassvendor25.Vendored in 'areas\v250godclassvendor25\DLT.V250godclassvendor25.Vendored.pas';
+  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.Area.V250ruleconflict25 in 'areas\v250ruleconflict25\DLT.Area.V250ruleconflict25.pas',
+  DLT.V250ruleconflict25.Rules in 'areas\v250ruleconflict25\DLT.V250ruleconflict25.Rules.pas',
+  DLT.Area.V250ruleconflict25b in 'areas\v250ruleconflict25b\DLT.Area.V250ruleconflict25b.pas',
+  DLT.V250ruleconflict25b.Empty in 'areas\v250ruleconflict25b\DLT.V250ruleconflict25b.Empty.pas';
 
 const
   EXIT_FAILED = 1;

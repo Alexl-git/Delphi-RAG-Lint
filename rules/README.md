@@ -619,3 +619,5 @@ authoritative catalog; `rules\compliance.json` carries their CWE labels.
 | `method-order` | structure | hint | ON | built-in | Method bodies are not in the order of the class declaration |
 | `sql-select-star` | structure | info | OFF | `.scm` | SELECT * returns whatever columns the table has today -- name the columns you need. |
 | `write-only-property` | structure | hint | ON | built-in | Property has a write accessor but no read accessor |
+
+**Opposite style rules.** `missing-begin-end` (OFF) and `redundant-begin-end` (ON) ask for opposite spellings of a one-statement body; while `missing-begin-end` is enabled, `redundant-begin-end` stands down (since 2.1), so with every rule on the bracketed body is clean. `rules --json` reports it as `"yields_to": "missing-begin-end"` on `redundant-begin-end` (2.5). No other shipped pair excludes each other on one construct.

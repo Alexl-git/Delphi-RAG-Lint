@@ -16590,6 +16590,12 @@ begin
         O.AddPair('fix_opt_in', TJSONBool.Create(False)); // deprecated: every fix is on by default (1.37.0); emitted for the IDE plugin
         { 1.52 IDXRANGE2: true = the fix runs only when --fix-rule names the rule (never in a batch fix) }
         O.AddPair('fix_manual_only', TJSONBool.Create(IsFixManualOnly(R.Id)));
+        { 2.5 RULECONFLICT25: the opposite-style rule this one stands down for when both are enabled }
+        var YieldsTo: string:= RuleYieldsTo(R.Id);
+        if YieldsTo <> '' then
+        begin
+          O.AddPair('yields_to', YieldsTo);
+        end;
         AddParamsJson(O, R.Params);
         O.AddPair('compliance', ComplianceToJson(R.Compliance, True));
         { 1.38 two-way modernize: the gate's inputs, and whether the rule runs by
