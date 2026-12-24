@@ -97,17 +97,20 @@ type
 function SameIndexPath(const pA, pB: string): Boolean;
 
 /// <summary>The default report-pairs.json: ONE order for the engine and Ask-Report.ps1 (Resolve-ReportPairsFile).</summary>
-/// <param name="pScriptPath">A file or folder in the charts scripts folder; '' resolves it
-/// (DRagLint.Charts.Tools.ResolveChartsHome: this path, then DRAGLINT_CHARTS_DIR, then the layout beside the exe).</param>
-/// <returns>In order: the report-pairs.json shipped in that charts home (the folder above the scripts folder), when it
-/// exists; else %APPDATA%\drag-lint\report-pairs.json, when it exists; else the %APPDATA% path, where a user is told
-/// to create it (the shipped path when APPDATA is unset).</returns>
+/// <param name="pScriptPath">A file or folder in the charts scripts folder, for the charts-home step (3); '' resolves
+/// it (DRagLint.Charts.Tools.ResolveChartsHome: DRAGLINT_CHARTS_DIR, then the layout beside the exe).</param>
+/// <returns>After an explicit --pairs-file, in order: (1) report-pairs.json in the charts home that DRAGLINT_CHARTS_DIR
+/// names (the folder above the scripts folder it points at), when the variable is set and the file exists -- the
+/// explicit override; (2) the user's %APPDATA%\drag-lint\report-pairs.json, when it exists; (3) the report-pairs.json
+/// shipped in the charts home (pScriptPath, else the layout beside the exe), when it exists; (4) the %APPDATA% path,
+/// the place to create it (the charts-home path when APPDATA is unset).</returns>
 /// <remarks>
-/// Since 2.5 (CHARTSDIR25) the shipped copy comes first: before, a stale per-user copy silently beat the copy
-/// shipped with the engine, and Ask-Report.ps1 ignored DRAGLINT_CHARTS_DIR, so the two gave different refusal
-/// texts. A user who wants a private pairs file names it with --pairs-file. Reads the environment; otherwise pure.
+/// Pairs are user data (the installer ships only report-pairs.example.json), so a user's own file beats the charts-home
+/// copy. CHARTSDIR25 made the engine and Ask-Report.ps1 agree: the script used to ignore DRAGLINT_CHARTS_DIR.
+/// Reads the environment; otherwise pure.
 /// </remarks>
 function ResolveReportPairsFile(const pScriptPath: string = ''): string;
+
 /// <summary>Loads a pairing file.</summary>
 /// <param name="pFile">The report-pairs.json; '' = ResolveReportPairsFile(pScriptPath).</param>
 /// <param name="pScriptPath">Passed to ResolveReportPairsFile when pFile is ''.</param>
@@ -302,11 +305,21 @@ begin
   var AppData:= GetEnvironmentVariable('APPDATA');
   var User:= if AppData <> '' then TPath.Combine(AppData, USER_PAIRS_REL) else '';
   var Root, Scripts, Why: string;
+  { 1: DRAGLINT_CHARTS_DIR, the explicit override }
+  if (GetEnvironmentVariable(CHARTS_DIR_ENV_VAR) <> '') and ResolveChartsHome('', Root, Scripts, Why) then
+  begin
+    var Override:= TPath.Combine(Root, PAIRS_FILE_NAME);
+    if TFile.Exists(Override) then Exit(Override);
+  end;
+  { 2: the user's own file }
+  if (User <> '') and TFile.Exists(User) then Exit(User);
+  { 3: the copy in the charts home }
   var Shipped:= if ResolveChartsHome(pScriptPath, Root, Scripts, Why) then TPath.Combine(Root, PAIRS_FILE_NAME) else '';
   if (Shipped <> '') and TFile.Exists(Shipped) then Exit(Shipped);
-  if (User <> '') and TFile.Exists(User) then Exit(User);
+  { 4: where to create it }
   Result:= if User <> '' then User else Shipped;
 end;
+
 function LoadReportPairs(const pFile: string; const pScriptPath: string): TReportPairs;
 begin
   Result:= Default(TReportPairs);

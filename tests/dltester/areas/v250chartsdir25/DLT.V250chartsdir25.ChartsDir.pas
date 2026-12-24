@@ -1,13 +1,12 @@
 unit DLT.V250chartsdir25.ChartsDir;
 
-/// <summary>2.5 CHARTSDIR25 (found by COMPAREFIXTURE25). (1) report-pairs.json: the engine read the %APPDATA% copy
-/// FIRST and the copy shipped with it (charts\report-pairs.json beside the scripts folder) second, so a stale per-user
-/// copy silently beat the shipped one; Ask-Report.ps1 had the same order but ignored DRAGLINT_CHARTS_DIR, so an engine
-/// outside the repo and the script gave different refusal texts. One order now, in both: an explicit scripts path, else
-/// DRAGLINT_CHARTS_DIR, else the layout beside the exe -- that charts home's report-pairs.json when it exists; else the
-/// %APPDATA% copy; else the path a user is told to create. (2) A "crosses-boundary" answer with no rows prints
-/// "(no anchored result rows -- open [bundle]\index.html)"; the bundle path differs on every run, so two identical
-/// empty answers always compared as different. The path is no part of the comparison key now.</summary>
+/// <summary>2.5 CHARTSDIR25 (found by COMPAREFIXTURE25). (1) report-pairs.json: the engine and Ask-Report.ps1 looked in
+/// different places -- the script ignored DRAGLINT_CHARTS_DIR -- so refusal texts differed. One order now, in both,
+/// after --pairs-file: report-pairs.json in the charts home DRAGLINT_CHARTS_DIR names (explicit override); the user's
+/// %APPDATA%\drag-lint\report-pairs.json (pairs are user data, the installer ships only the .example.json); the copy in
+/// the charts home (scripts path, else the layout beside the exe); else the %APPDATA% path. (2) A "crosses-boundary"
+/// answer with no rows prints "(no anchored result rows -- open [bundle]\index.html)"; the bundle path differs on
+/// every run, so two identical empty answers always compared as different. The path is no part of the key now.</summary>
 /// <remarks>Category v250chartsdir25. In-process: the PROCESS environment (APPDATA, DRAGLINT_CHARTS_DIR) is pointed at a
 /// scratch folder per test and restored after it; the real %APPDATA% folder is never read or written.</remarks>
 
@@ -27,22 +26,24 @@ type
     FSavedChartsDir: string;
     function MakeCharts(const pName: string; pWithPairs: Boolean): string;
     function MakeAppData(pWithPairs: Boolean): string;
+    function ScriptPick(const pScripts: string): string;
   public
     /// <summary>Creates the scratch folder and remembers the two environment variables.</summary>
     [Setup] procedure Setup;
     /// <summary>Restores the environment and drops the scratch folder.</summary>
     [TearDown] procedure TearDown;
-    /// <summary>RED on 2.4: a stale %APPDATA% report-pairs.json beats the charts home's shipped copy.</summary>
-    [Test] procedure StaleAppDataDoesNotBeatShippedCopy;
-    /// <summary>Control: with no shipped copy the %APPDATA% copy is still used.</summary>
-    [Test] procedure AppDataUsedWhenNoShippedCopy;
+    /// <summary>RED on 441274ffd: a user's own %APPDATA% file beats the charts-home copy.</summary>
+    [Test] procedure UserFileBeatsChartsHomeCopy;
+    /// <summary>Control: with no user file the charts-home copy is used.</summary>
+    [Test] procedure ChartsHomeCopyUsedWhenNoUserFile;
     /// <summary>Control: with neither file, the %APPDATA% path (where a user is told to create it) comes back.</summary>
     [Test] procedure NeitherCopyNamesAppDataPath;
-    /// <summary>Control: DRAGLINT_CHARTS_DIR picks the charts home; a second charts folder is not used.</summary>
-    [Test] procedure ChartsDirOverrideWins;
-    /// <summary>Control: an explicit scripts path beats DRAGLINT_CHARTS_DIR.</summary>
-    [Test] procedure ExplicitScriptsPathBeatsEnvironment;
-    /// <summary>RED on 2.4: two empty crosses-boundary answers that differ only in the bundle path compare equal.</summary>
+    /// <summary>DRAGLINT_CHARTS_DIR's copy beats the user file, and a charts home named by a script path does not.</summary>
+    [Test] procedure ChartsDirOverrideBeatsUserFile;
+    /// <summary>Control: DRAGLINT_CHARTS_DIR naming a charts home without the file falls through to the user file.</summary>
+    [Test] procedure ChartsDirWithoutFileFallsToUserFile;
+    /// <summary>The engine and Ask-Report.ps1 (Resolve-ReportPairsFile) pick the same file in all four cases.</summary>
+    [Test] procedure EngineAndScriptPickTheSameFile;    /// <summary>RED on 2.4: two empty crosses-boundary answers that differ only in the bundle path compare equal.</summary>
     [Test] procedure EmptyCrossesBoundaryComparesEqual;
     /// <summary>Control: an empty answer against one with a row is still a difference.</summary>
     [Test] procedure EmptyVersusRowIsDifference;
@@ -57,6 +58,8 @@ uses
   System.IOUtils,
   Winapi.Windows,
   DLT.WorkDir,
+  DLT.Paths,
+  DLT.Process,
   DRagLint.Charts.Pairs,
   DRagLint.Charts.Diff,
   DRagLint.Charts.Adapter.Text;
@@ -66,6 +69,7 @@ const
   ENV_CHARTS_DIR = 'DRAGLINT_CHARTS_DIR';
   PAIRS_NAME = 'report-pairs.json';
   PAIRS_BODY = '[]';
+  PWSH_TIMEOUT_MS = 60000;
 
 function Differs(const pOld, pNew: string): Boolean;
 begin
@@ -75,14 +79,11 @@ end;
 
 function Report(const pBundle: string; const pRows: TArray<string>): string;
 begin
+  var Rows:= if Length(pRows) = 0 then '(no anchored result rows -- open ' + pBundle + '\index.html)'
+    else string.Join(#13#10 + '  ', pRows);
   Result:= 'Who crosses the boundary (drag-lint report crosses-boundary) for Foo.Bar, engine 2.4.0.' + #13#10 +
-    'BUNDLE ' + pBundle + #13#10 + '  TARGET Foo.Bar @Foo.pas:10' + #13#10;
-  if Length(pRows) = 0 then
-    Result:= Result + '  (no anchored result rows -- open ' + pBundle + '\index.html)' + #13#10
-  else
-    Result:= Result + '  ' + string.Join(#13#10 + '  ', pRows) + #13#10;
+    'BUNDLE ' + pBundle + #13#10 + '  TARGET Foo.Bar @Foo.pas:10' + #13#10 + '  ' + Rows + #13#10;
 end;
-
 procedure TDLV250ChartsDirTest.Setup;
 begin
   FWork:= TDLWorkDir.New('chartsdir25');
@@ -120,49 +121,74 @@ begin
   SetEnvironmentVariable(PChar(ENV_APPDATA), PChar(Result));
 end;
 
-procedure TDLV250ChartsDirTest.StaleAppDataDoesNotBeatShippedCopy;
+procedure TDLV250ChartsDirTest.UserFileBeatsChartsHomeCopy;
 begin
   var App:= MakeAppData(True);
-  var Scripts:= MakeCharts('shipped', True);
-  SetEnvironmentVariable(PChar(ENV_CHARTS_DIR), PChar(Scripts));
-  Assert.AreEqual(TPath.Combine(ExtractFileDir(Scripts), PAIRS_NAME), ResolveReportPairsFile,
-    'the copy shipped in the charts home wins over the stale %APPDATA% copy ' + App);
+  var Scripts:= MakeCharts('home', True);
+  SetEnvironmentVariable(PChar(ENV_CHARTS_DIR), nil);
+  Assert.AreEqual(TPath.Combine(TPath.Combine(App, 'drag-lint'), PAIRS_NAME), ResolveReportPairsFile(Scripts));
 end;
 
-procedure TDLV250ChartsDirTest.AppDataUsedWhenNoShippedCopy;
+procedure TDLV250ChartsDirTest.ChartsHomeCopyUsedWhenNoUserFile;
 begin
-  var App:= MakeAppData(True);
-  SetEnvironmentVariable(PChar(ENV_CHARTS_DIR), PChar(MakeCharts('shipped', False)));
-  Assert.AreEqual(TPath.Combine(TPath.Combine(App, 'drag-lint'), PAIRS_NAME), ResolveReportPairsFile);
+  MakeAppData(False);
+  var Scripts:= MakeCharts('home', True);
+  SetEnvironmentVariable(PChar(ENV_CHARTS_DIR), nil);
+  Assert.AreEqual(TPath.Combine(ExtractFileDir(Scripts), PAIRS_NAME), ResolveReportPairsFile(Scripts));
 end;
 
 procedure TDLV250ChartsDirTest.NeitherCopyNamesAppDataPath;
 begin
   var App:= MakeAppData(False);
-  SetEnvironmentVariable(PChar(ENV_CHARTS_DIR), PChar(MakeCharts('shipped', False)));
-  Assert.AreEqual(TPath.Combine(TPath.Combine(App, 'drag-lint'), PAIRS_NAME), ResolveReportPairsFile);
+  SetEnvironmentVariable(PChar(ENV_CHARTS_DIR), nil);
+  Assert.AreEqual(TPath.Combine(TPath.Combine(App, 'drag-lint'), PAIRS_NAME), ResolveReportPairsFile(MakeCharts('home', False)));
 end;
 
-procedure TDLV250ChartsDirTest.ChartsDirOverrideWins;
+procedure TDLV250ChartsDirTest.ChartsDirOverrideBeatsUserFile;
 begin
   MakeAppData(True);
   var Other:= MakeCharts('other', True);
   var Chosen:= MakeCharts('chosen', True);
   SetEnvironmentVariable(PChar(ENV_CHARTS_DIR), PChar(Chosen));
-  var Got:= ResolveReportPairsFile;
-  Assert.AreEqual(TPath.Combine(ExtractFileDir(Chosen), PAIRS_NAME), Got, 'DRAGLINT_CHARTS_DIR names the charts home');
-  Assert.AreNotEqual(TPath.Combine(ExtractFileDir(Other), PAIRS_NAME), Got);
+  Assert.AreEqual(TPath.Combine(ExtractFileDir(Chosen), PAIRS_NAME), ResolveReportPairsFile(Other),
+    'DRAGLINT_CHARTS_DIR names the charts home and beats the user file and the script path');
 end;
 
-procedure TDLV250ChartsDirTest.ExplicitScriptsPathBeatsEnvironment;
+procedure TDLV250ChartsDirTest.ChartsDirWithoutFileFallsToUserFile;
 begin
-  MakeAppData(True);
-  var FromEnv:= MakeCharts('fromenv', True);
-  var Explicit:= MakeCharts('explicit', True);
-  SetEnvironmentVariable(PChar(ENV_CHARTS_DIR), PChar(FromEnv));
-  Assert.AreEqual(TPath.Combine(ExtractFileDir(Explicit), PAIRS_NAME), ResolveReportPairsFile(Explicit));
+  var App:= MakeAppData(True);
+  SetEnvironmentVariable(PChar(ENV_CHARTS_DIR), PChar(MakeCharts('empty', False)));
+  Assert.AreEqual(TPath.Combine(TPath.Combine(App, 'drag-lint'), PAIRS_NAME), ResolveReportPairsFile(MakeCharts('home', True)));
 end;
 
+{ What Resolve-ReportPairsFile (charts\src\Emit-Common.ps1) returns in a spawned pwsh: it inherits the process
+  environment (APPDATA, DRAGLINT_CHARTS_DIR) this test set. }
+function TDLV250ChartsDirTest.ScriptPick(const pScripts: string): string;
+begin
+  var Cmd:= '. ''' + TDLPaths.Repo('charts\src\Emit-Common.ps1') + '''; Resolve-ReportPairsFile -ScriptDir ''' + pScripts + '''';
+  var R:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-Command', Cmd], FWork, PWSH_TIMEOUT_MS);
+  var Lines:= R.Both.Trim.Split([#10]);
+  Result:= Lines[High(Lines)].Trim;
+end;
+
+procedure TDLV250ChartsDirTest.EngineAndScriptPickTheSameFile;
+begin
+  var Home:= MakeCharts('home', True);
+  var Chosen:= MakeCharts('chosen', True);
+  var Empty:= MakeCharts('empty', False);
+  { 1 override; 2 user file; 3 charts-home copy; 4 where to create it }
+  var Cases: TArray<TArray<string>>:= [['1', Chosen, 'y', Home], ['2', '', 'y', Home], ['3', '', 'n', Home], ['4', '', 'n', Empty]];
+  for var C in Cases do
+  begin
+    MakeAppData(C[2] = 'y');
+    if C[1] = '' then
+      SetEnvironmentVariable(PChar(ENV_CHARTS_DIR), nil)
+    else
+      SetEnvironmentVariable(PChar(ENV_CHARTS_DIR), PChar(C[1]));
+    var Engine:= ResolveReportPairsFile(C[3]);
+    Assert.IsTrue(SameText(Engine, ScriptPick(C[3])), 'case ' + C[0] + ': engine ' + Engine + ' vs script ' + ScriptPick(C[3]));
+  end;
+end;
 procedure TDLV250ChartsDirTest.EmptyCrossesBoundaryComparesEqual;
 begin
   Assert.IsFalse(Differs(Report('run1\bundle', []), Report('run2\other-bundle', [])),

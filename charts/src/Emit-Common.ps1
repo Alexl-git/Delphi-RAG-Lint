@@ -167,23 +167,24 @@ function Resolve-GraphvizDot([string] $Explicit,
 }
 
 # Resolve-ReportPairsFile -- the default report-pairs.json for Ask-Report -PairsFile. ONE order, the same as the
-# engine's DRagLint.Charts.Pairs.ResolveReportPairsFile (CHARTSDIR25, 2.5): the copy shipped in the charts home
-# (<scripts>\..\report-pairs.json) when it exists, else %APPDATA%\drag-lint\report-pairs.json when it exists, else
-# the %APPDATA% path (the "not found" message names the place to create it; the shipped path when APPDATA is unset).
-# The charts home is -ScriptDir when given, else DRAGLINT_CHARTS_DIR (a scripts folder, or a file in it) when set,
-# else this script's folder. A stale %APPDATA% copy no longer beats the shipped one; -PairsFile names a private one.
+# engine's DRagLint.Charts.Pairs.ResolveReportPairsFile (CHARTSDIR25, 2.5). Pairs are user data (the installer ships
+# only report-pairs.example.json), so after an explicit -PairsFile: (1) <DRAGLINT_CHARTS_DIR>\..\report-pairs.json when
+# the variable is set (a scripts folder, or a file in it) and that file exists -- the explicit override; (2) the user's
+# %APPDATA%\drag-lint\report-pairs.json when it exists; (3) the charts home's <ScriptDir>\..\report-pairs.json when it
+# exists; (4) the %APPDATA% path, the place to create it (the charts-home path when APPDATA is unset).
 function Resolve-ReportPairsFile([string] $AppData = $env:APPDATA, [string] $ScriptDir = $PSScriptRoot) {
-  if (-not $PSBoundParameters.ContainsKey('ScriptDir') -and $env:DRAGLINT_CHARTS_DIR) {
-    $env_ = [IO.Path]::GetFullPath($env:DRAGLINT_CHARTS_DIR)
-    $ScriptDir = $(if (Test-Path -LiteralPath $env_ -PathType Leaf) { Split-Path -Parent $env_ } else { $env_ })
-  }
   $user = $(if ($AppData) { Join-Path $AppData 'drag-lint\report-pairs.json' } else { '' })
   $repo = [IO.Path]::GetFullPath((Join-Path $ScriptDir '..\report-pairs.json'))
-  if (Test-Path -LiteralPath $repo -PathType Leaf) { return $repo }
+  if ($env:DRAGLINT_CHARTS_DIR) {
+    $envDir = [IO.Path]::GetFullPath($env:DRAGLINT_CHARTS_DIR)
+    if (Test-Path -LiteralPath $envDir -PathType Leaf) { $envDir = Split-Path -Parent $envDir }
+    $override = [IO.Path]::GetFullPath((Join-Path $envDir '..\report-pairs.json'))
+    if (Test-Path -LiteralPath $override -PathType Leaf) { return $override }
+  }
   if ($user -and (Test-Path -LiteralPath $user -PathType Leaf)) { return $user }
+  if (Test-Path -LiteralPath $repo -PathType Leaf) { return $repo }
   $(if ($user) { $user } else { $repo })
-}
-# ---- database safety ---------------------------------------------------------
+}# ---- database safety ---------------------------------------------------------
 
 # Resolve a database path and REFUSE a live corpus DB.
 #
