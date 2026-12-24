@@ -17,13 +17,13 @@ Classes as in KNOWN-ISSUES-2.5: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | t170at (3) | Two fixture pins were older than the 2.3 generator; re-pinned. |
 | Generated Save of NUMERIC / DECIMAL up to 9 digits (-338); a server unit whose KEY is NUMERIC, DECIMAL, DECFLOAT, INT128, BINARY(n) or VARBINARY(n) did not compile. | Fixed in the ORM generator. |
 | Generated Save of a TIMESTAMP WITH TIME ZONE column and Load by such a key (-338). | Bound as TSQLTimeStampOffset. |
+| Generated Save / Load of CHARACTER SET OCTETS text and of VARBINARY(n) columns (-338, or wrong text read back). | Fixed in the ORM generator; run `repo update-orm` over existing units. |
 | `update-orm` refused a hand-edited region and wrote the others, so a unit was left half changed. | The units of a table are written together or not at all; exit codes 4 and 5. |
 
 ## Open at stage 1 (to be closed or classed at the freeze)
 
 | What | Class | Next step |
 |---|---|---|
-| Generated Save of CHARACTER SET OCTETS and VARBINARY(n) columns. | DESIGN | Take the final state from the ORM track that saves these types. |
 | t4fs1, t4cs5 version guards. | PIN | Red on purpose until the one extractor and one resolver bump of 2.6. |
 | ps2509, paradox runner. | ENV | Repeat when the BDE of the build machine is free. |
 | parity P4. | DESIGN | Needs the full exe-mode run. |
@@ -37,3 +37,12 @@ Classes as in KNOWN-ISSUES-2.5: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | DRagLint.CLI.pas is at 94 % of the largest file the engine parses (2048 KB): 1,963,759 of 2,097,152 bytes. | DESIGN | Split in 2.7; do not let it grow. |
 | `lint` and `lint-all` end with FATAL (exit 3) when another program holds an indexed member file open without read sharing. | DESIGN | Skip the file with a warning. |
 | `lint-all --fix --json --output FILE` ignores `--output` without a message. | DESIGN | Open. |
+
+## Known limits of the 2.6 ORM generator
+
+| What | Class | Next step |
+|---|---|---|
+| Generated Save / Load of text in a CHAR / VARCHAR CHARACTER SET OCTETS column still fails (-338) or reads other characters when the repository holds neither its character set nor sub type 1 (a repository below schema 8, or never refreshed since). | DESIGN | Run `repo migrate` and `repo refresh-schema`, then `repo update-orm`. |
+| A VARBINARY / VARCHAR OCTETS column whose repository type was set by hand to Byte or to an enumeration is still bound with `Set1Byte`, which makes the parameter ftBytes: by reading the code Save and Load by key fail with -338 (not run). BINARY(1), the type seed-fb gives Byte, works. | DESIGN | Declare the column BINARY(1), or type it TBytes. |
+| Text in OCTETS uses the Windows ANSI code page: a character it lacks raises ERangeError on Save; bytes written on a computer with another code page read as other characters. | BYDESIGN | Use a UTF8 column for such text. |
+| Loading a NULL text or VARBINARY and saving it stores an empty value instead of NULL, as for every string column. | BYDESIGN | A decision on NULL semantics of the generated units. |
