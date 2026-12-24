@@ -61,6 +61,7 @@ uses
   , DRagLint.V210.OnlyReraises // dl:unit DRagLint.V210.OnlyReraises accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V210.DocDeprecated // dl:unit DRagLint.V210.DocDeprecated accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V210.RepeatedWord // dl:unit DRagLint.V210.RepeatedWord accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V260.CreateProcQuote // dl:unit DRagLint.V260.CreateProcQuote accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V230.NilNoLeave // dl:unit DRagLint.V230.NilNoLeave accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V210.LoopJumps  // dl:ok uses-global-census@2a7d -- REVIEWED 2026-12-20 INT21: the rule id constant is how each bug-shape unit registers, as for its siblings
   ;
@@ -118,6 +119,7 @@ begin
   Add(RULE_EXCEPT_ONLY_RERAISES, CheckOnlyReraises, 'try..except whose handlers only raise the exception again has no effect', True, LEVEL_HINT);
   Add(RULE_DOC_DEPRECATED, CheckDocDeprecated, 'Comment calls a routine or a type deprecated, the declaration has no deprecated directive', True, LEVEL_HINT);
   Add(RULE_REPEATED_WORD, CheckRepeatedWord, 'A small word written twice in a row in a comment or a text: the the', True, LEVEL_HINT);
+  Add(RULE_CREATEPROCESS_UNQUOTED, CheckCreateProcessUnquoted, 'Program path in a CreateProcess / WinExec command line that holds a runtime value or a space and is not wrapped in double quotes (CWE-428)', False);
   Add(RULE_MULTIPLE_LOOP_JUMPS, CheckLoopJumps, 'A loop with more than one Break or Continue (Sonar S135)', False, LEVEL_HINT);
   Add(RULE_NIL_TEST_NO_LEAVE, CheckNilNoLeave, 'Reference tested for nil, the branch does not leave, and it is dereferenced after', False);
 end;
