@@ -1190,7 +1190,10 @@ uses
   DLT.Area.V260fpfix262 in 'areas\v260fpfix262\DLT.Area.V260fpfix262.pas',
   DLT.V260fpfix262.FlowExprFp in 'areas\v260fpfix262\DLT.V260fpfix262.FlowExprFp.pas',
   DLT.Area.V260lintperf26 in 'areas\v260lintperf26\DLT.Area.V260lintperf26.pas',
-  DLT.V260lintperf26.RunMemos in 'areas\v260lintperf26\DLT.V260lintperf26.RunMemos.pas';
+  DLT.V260lintperf26.RunMemos in 'areas\v260lintperf26\DLT.V260lintperf26.RunMemos.pas',
+  DLT.Area.V260doctwice26 in 'areas\v260doctwice26\DLT.Area.V260doctwice26.pas',
+  DLT.V260doctwice26.ApplyTwice in 'areas\v260doctwice26\DLT.V260doctwice26.ApplyTwice.pas',
+  DLT.V260doctwice26.StaleTags in 'areas\v260doctwice26\DLT.V260doctwice26.StaleTags.pas';
 
 const
   EXIT_FAILED = 1;
