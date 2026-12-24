@@ -56,8 +56,9 @@ type
     FPanel: TDockPanel;
     FTimer: TTimer;
     FSw: TStopwatch;
-    FLog, FSteps, FMsgs: TStringList;
-    FLogPath: string;
+    FSteps, FMsgs: TStringList;
+    { open for the whole run and readable by the test, which polls it: a file rewritten per line made one of the two fail now and then }
+    FLog: TFileStream;
     FStep, FCursor: Integer;
     FWaitUntil, FExpectUntil, FTimeoutMs: Int64;
     FExpectText: string;
@@ -101,11 +102,10 @@ constructor TParentForm.CreateParent(const pSteps, pLog: string; pTimeoutMs: Int
 begin
   CreateNew(nil);
   FSw := TStopwatch.StartNew;
-  FLog := TStringList.Create;
+  FLog := TFileStream.Create(pLog, fmCreate or fmShareDenyWrite);
   FMsgs := TStringList.Create;
   FSteps := TStringList.Create;
   FSteps.LoadFromFile(pSteps, TEncoding.UTF8);
-  FLogPath := pLog;
   FTimeoutMs := pTimeoutMs;
   Caption := 'drag-lint ViewHostParent (v160 IDE stand-in)';
   SetBounds(START_LEFT, START_TOP, START_WIDTH, START_HEIGHT);
@@ -134,8 +134,8 @@ end;
 
 procedure TParentForm.Log(const pKind, pText: string);
 begin
-  FLog.Add(IntToStr(FSw.ElapsedMilliseconds) + TAB + pKind + TAB + pText);
-  FLog.SaveToFile(FLogPath, TEncoding.UTF8);
+  var Line: TBytes := TEncoding.UTF8.GetBytes(IntToStr(FSw.ElapsedMilliseconds) + TAB + pKind + TAB + pText + sLineBreak);
+  FLog.WriteBuffer(Line, Length(Line));
 end;
 
 procedure TParentForm.Finish(pCode: Integer; const pWhy: string);
