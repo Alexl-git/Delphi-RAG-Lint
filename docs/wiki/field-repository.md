@@ -115,6 +115,14 @@ still updates the other regions of the unit, lists it as
   A pipe, a file, no console or a redirected stderr (a script, an agent, a CI step, the IDE menu command) never waits: the
   region is kept and refused, the refusals are listed and the exit code is 1 after the other units were written.
 
+### The uses clauses (2.6)
+
+With `--db` (the project index) and `--library-db`, `update-orm` adds the units the text needs and removes the ones nothing
+needs. A removal needs every identifier of the unit to be known; one that is not is named: `uses ?-<unit> (kept: no unit is
+known for <name>)`. Local types of every form, local enumeration values and `Slice` count as known since 2.6.
+A name several units declare keeps every LISTED unit that declares it, and never adds another one: the unit last in the
+clause wins the name. A unit linked for its initialization, a unit no index knows and one named as a qualifier always stay.
+
 ### Hand code in a region without a hash (1.66)
 
 A marker without a hash cannot tell a hand edit by its hash, so `update-orm` reads the body line by line. A line is
@@ -123,7 +131,8 @@ parameters, `end; // procedure` tails, autodoc lines, `QRYLoad` / `FQryLoad` fie
 statement may be wrapped differently), or (2) it is one of the named TableTools line forms of that region
 (`ORM_LEGACY_LINE_FORMS`: `/// Summary here` placeholders, `fX:= X;` in 4, `X:= fX;` in 6, `fX:= Value.X;` in 5,
 `GetZNAME` / `SetZNAME`, the `if STmp <> '' then ...` key check of 8 / 9, `Result:= QRYLoad.RecordCount > 0;`, the
-client key guards and `CL-NEXTID` line). Any other line -- a hand statement, a changed string, a hand comment -- is hand
+client key guards and `CL-NEXTID` line), or (3) in region 3 the date default as written up to 2.5 (`StrToDateTime` and
+its siblings over the column's own default text, 2.6). Any other line -- a hand statement, a changed string, a hand comment -- is hand
 code: the region is kept byte for byte (still without a hash) and listed as
 `<file>: REFUSED region <id>, hand code in a region without a hash (<n> line(s) no generator form writes, the first: <line>); kept -- --overwrite-edited <id> overwrites it`.
 `--overwrite-edited` and the console question decide it like a hand-edited region. Before 1.66 such a region was
