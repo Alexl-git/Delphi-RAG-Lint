@@ -26,7 +26,7 @@ if defined NOSTAGE if exist "%ECC%" set ELENGINE=1
 if defined NOSTAGE if "%DL_ENGINE_EL%"=="0" set ELENGINE=0
 
 cd /D "%ROOT%\src\cli"
-if "%ELENGINE%"=="1" (set ELPROP=/p:DL_ENGINE_EL=1) else (set ELPROP=)
+if "%ELENGINE%"=="1" (set ELPROP=/p:DL_ENGINE_EL=1) else (set ELPROP=/p:DL_ENGINE_EL=0)
 msbuild /t:Build /p:Config=Debug /p:Platform=Win64 %ELPROP% /v:minimal drag-lint.dproj
 if errorlevel 1 exit /b 1
 if "%ELENGINE%"=="1" (
