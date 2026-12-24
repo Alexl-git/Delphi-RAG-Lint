@@ -92,7 +92,7 @@ begin
       Inc(Checked);
       var Own: Boolean:= Expr.Contains(OWN_BUILD);
       if Expr.Contains('DRAGLINT_EXE') then Own:= Own and Expr.Contains(OWN_DEPLOYED);
-      if not Own then Bad:= Bad + (if Bad = '' then '' else ',') + ExtractFileName(S);  // dl:ok concat-in-loop@9ebd -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
+      if not Own then Bad:= Bad + (if Bad = '' then '' else ',') + ExtractFileName(S);  // dl:ok concat-in-loop@f289 -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
     end;
     FRec.Add(ID_A, (Bad = '') and (Checked >= 1), Format('(%d scripts, bad: %s)', [Checked, Bad]));
 
