@@ -1,4 +1,4 @@
-unit DLT.Area.V250tfquad25;
+unit DLT.Area.V250tfquad25;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-24 INT25: area manifest, listed by the tester program only
 
 /// <summary>Area manifest "v250tfquad25": tests of how `typefacts` treats a hover DelphiLSP never answered in time (2.5).</summary>
 /// <remarks>Slicing rule (tests\dltester\README.md): a lane that owns an area edits only

@@ -1,4 +1,4 @@
-unit DLT.Area.V250lspstderr25;
+unit DLT.Area.V250lspstderr25;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-24 INT25: area manifest, listed by the tester program only
 
 /// <summary>Area manifest "v250lspstderr25": the plugin LSP client keeps the engine's stderr off the JSON-RPC stdout
 /// pipe and forwards it to the plugin log.</summary>
