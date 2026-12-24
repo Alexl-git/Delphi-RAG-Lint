@@ -40,7 +40,7 @@ uses
   System.IOUtils;
 
 const
-  SHARED_ROOT = 'C:\TEMP';  // dl:ok hardcoded-absolute-path@e8bf -- REVIEWED 2026-12-24 PS26-04B: the shared work folder of the test machines, watched on purpose; a missing root is skipped
+  SHARED_ROOT = 'C:\TEMP';  // dl:ok hardcoded-absolute-path@e8bf -- REVIEWED 2026-12-24 PS26-04B: the shared work folder of the test machines, watched on purpose; a missing root is skipped; dl-hyg:ok a root this unit only lists, it writes nothing there
   WATCHED_PREFIXES: array[0..5] of string = ('drag-lint-', 'draglint_', 'draglint-', 'drag_lint_', 'reparse_guard_', 'dl-');
   CACHE_PREFIXES: array[0..1] of string = ('drag-lint-hermetic', 'drag-lint-cache');
   FIXED_NAMES: array[0..3] of string = ('draglint_firedacload', 'draglint_glyphdecode', 'draglint_checkunit', 'draglint_fixture_dcu');
@@ -84,7 +84,7 @@ end;
 class function TDLTempGrowth.DefaultRoots: TArray<string>;
 begin
   Result:= [SHARED_ROOT];
-  var Own: string:= ExcludeTrailingPathDelimiter(TPath.GetTempPath);
+  var Own: string:= ExcludeTrailingPathDelimiter(TPath.GetTempPath);  // dl-hyg:ok a root this unit only lists, it writes nothing there
   if not SameText(Own, SHARED_ROOT) then
     Result:= Result + [Own];
 end;

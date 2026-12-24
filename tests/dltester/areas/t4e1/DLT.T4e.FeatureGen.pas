@@ -73,7 +73,7 @@ begin
       if not TT4eDcc.BuildOk(Log, ['BUILD_EXITCODE=0'], '\[dcc\w*\] Error|: error ') or not TFile.Exists(Result) then
         raise EFileNotFoundException.Create(Reason + '; the rebuild with ' + FG_BAT + ' FAILED');
     finally
-      ReleaseMutex(Mutex);
+      ReleaseMutex(Mutex); // dl:ok ignored-must-use-result@34ce -- REVIEWED 2026-12-24 INTPS26: fails only for a thread that does not own the mutex, and this one does; a raise here would hide the build error
     end;
   finally
     CloseHandle(Mutex);

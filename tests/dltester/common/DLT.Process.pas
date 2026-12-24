@@ -215,6 +215,7 @@ uses
   System.RegularExpressions,
   System.StrUtils,
   DUnitX.TestFramework,
+  DLT.GuiStop,
   DLT.WorkDir;
 
 var
@@ -378,6 +379,7 @@ begin
         ResumeThread(Pi.hThread);
         if WaitForSingleObject(Pi.hProcess, pTimeoutMs) = WAIT_TIMEOUT then
         begin
+          TDLGuiStop.CloseWindows(Pi.hProcess, Pi.dwProcessId); { a killed VCL program leaks its global atoms }
           TerminateJobObject(Job, Cardinal(-1));
           WaitForSingleObject(Pi.hProcess, KILL_WAIT_MS);
           Result.TimedOut:= True;
@@ -563,6 +565,7 @@ procedure TDLAsyncProcess.Kill;
 begin
   Reap;
   if FExited then Exit;
+  TDLGuiStop.CloseWindows(FProc, FPid); { a killed VCL program leaks its global atoms; a console child has no window and is killed at once }
   TerminateTree;
   FKilled:= True;
   FExited:= True;

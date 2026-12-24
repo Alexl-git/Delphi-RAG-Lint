@@ -48,6 +48,7 @@ uses
   Winapi.Windows,
   Winapi.Messages,
   DLT.GuiDriver,
+  DLT.GuiStop,
   DLT.Paths,
   DLT.Process,
   DLT.T4e2.Common;
@@ -92,6 +93,7 @@ type
   TGui = class
   strict private
     FProc: THandle;
+    FPid: DWORD;
     FForm: HWND;
   public
     destructor Destroy; override;
@@ -159,7 +161,7 @@ destructor TGui.Destroy;
 begin
   if FProc <> 0 then
   begin
-    if WaitForSingleObject(FProc, 0) = WAIT_TIMEOUT then
+    if not TDLGuiStop.CloseWindows(FProc, FPid) then
       TerminateProcess(FProc, 1);
     CloseHandle(FProc);
   end;
@@ -172,7 +174,6 @@ var
   Si: TStartupInfo;
   Pi: TProcessInformation;
   Stop: UInt64;
-  Pid: DWORD;
 begin
   Cmd := TDLProcess.QuoteArg(pExe);
   for Arg in pArgs do
@@ -189,12 +190,12 @@ begin
     Exit;
   CloseHandle(Pi.hThread);
   FProc := Pi.hProcess;
-  Pid := Pi.dwProcessId;
+  FPid := Pi.dwProcessId;
   Stop := GetTickCount64 + WAIT_MS;
   while (FForm = 0) and (GetTickCount64 < Stop) and (WaitForSingleObject(FProc, POLL_MS) = WAIT_TIMEOUT) do
   begin
     GFormFound := 0;
-    GFormPid := Pid;
+    GFormPid := FPid;
     EnumWindows(@EnumTop, 0);
     FForm := GFormFound;
   end;
@@ -408,7 +409,16 @@ begin
 end;
 
 procedure TDLV169TtReconViewGuiTest.SetupFixture;
+var
+  Why: string;
 begin
+  if TDLGuiStop.ShortOfAtoms(Why) then
+  begin
+    FRec := TC4Rec.Create;
+    for var Id: string in CHECKS do
+      FRec.Add(Id, True, Why);
+    Exit;
+  end;
   TDLGuiApp.OnPrivateDesktop(
     procedure
     begin

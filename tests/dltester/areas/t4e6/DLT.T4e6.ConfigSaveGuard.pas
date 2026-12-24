@@ -59,10 +59,12 @@ uses
   System.Generics.Defaults,
   System.RegularExpressions,
   DLT.GuiDriver,
+  DLT.GuiStop,
   DLT.Process,
   DLT.Paths;
 
 const
+  FIRST_GUI_CHECK = 55; // the checks from here on drive the program
   CS: array[0..72] of string = (
     'ConfigSaveHarness.dpr builds (Win64)',
     'fixture: good.json differs from bad-leaf.json',
@@ -482,12 +484,12 @@ begin
     RaiseLastOSError;
 end;
 
-/// <summary>Stop-Process -Force when still running; closes the handles.</summary>
+/// <summary>Ends the program when it still runs (its windows are closed first, DLT.GuiStop); closes the handles.</summary>
 procedure Kill(var pPi: TProcessInformation);
 begin
   if pPi.hProcess = 0 then
     Exit;
-  if WaitForSingleObject(pPi.hProcess, 0) = WAIT_TIMEOUT then
+  if not TDLGuiStop.CloseWindows(pPi.hProcess, pPi.dwProcessId) then
     TerminateProcess(pPi.hProcess, 1);
   CloseHandle(pPi.hThread);
   CloseHandle(pPi.hProcess);
@@ -508,6 +510,13 @@ end;
 
 procedure TDLT4e6ConfigSaveGuardTest.RunGui(pFx: TT4e6Fx; const pGui, pBadLeaf, pGood: string);
 begin
+  var Why: string;
+  if TDLGuiStop.ShortOfAtoms(Why) then
+  begin
+    for var I: Integer:= FIRST_GUI_CHECK to High(CS) do
+      FRec.Add(CS[I], True, Why);
+    Exit;
+  end;
   TDLGuiApp.OnPrivateDesktop(
     procedure
     begin

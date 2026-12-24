@@ -373,7 +373,7 @@ begin
     // vacuity is proven by a PLANTED pair, not by the tree still containing the defect
     var Plant: string:= TDLWorkDir.New('ps2604a-jobs-plant');
     try
-      TFile.WriteAllText(TPath.Combine(Plant, 'run_plant_a.ps1'), '$d = Join-Path $env:TEMP ''x''' + #13#10 + '$w = ''C:\TEMP\planted_shared''' + #13#10, TEncoding.ASCII);  // dl:ok insecure-temp-file@b94b -- REVIEWED 2026-12-24 PS26-04A: the path is TEXT inside a planted fixture runner (what the scan must find), never opened as a file
+      TFile.WriteAllText(TPath.Combine(Plant, 'run_plant_a.ps1'), '$d = Join-Path $env:TEMP ''x''' + #13#10 + '$w = ''C:\TEMP\planted_shared''' + #13#10, TEncoding.ASCII);  // dl:ok insecure-temp-file@b94b -- REVIEWED 2026-12-24 PS26-04A: the path is TEXT inside a planted fixture runner (what the scan must find), never opened as a file; dl-hyg:ok the path is text of a planted runner, the write goes to the scratch folder
       // split so a scan of this source does not read THIS line as a fixed path
       TFile.WriteAllText(TPath.Combine(Plant, 'run_plant_b.ps1'), '$w = "$env:TEMP' + '\planted_shared' + '"' + #13#10, TEncoding.ASCII);
       TFile.WriteAllText(TPath.Combine(Plant, 'run_plant_c.ps1'), '$w = "C:\TEMP\planted_safe_$PID"' + #13#10, TEncoding.ASCII);  // dl:ok insecure-temp-file@d8ae -- REVIEWED 2026-12-24 PS26-04A: the path is TEXT inside a planted fixture runner (what the scan must find), never opened as a file

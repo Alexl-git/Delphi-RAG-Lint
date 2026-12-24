@@ -117,7 +117,7 @@ begin
     var Script: string:= PsWatched(Fx, Tmp);
     FRec.Add(ID_D1, (Length(Native.Split([' '])) = WATCHED_PLANTS) and SameStr(NamesBelow(Tmp, Script.Split([#10])), Native), 'native: ' + Native + '; script: ' + Script.Trim);
     var Src: string:= TT4cs1.RepoText('tests\run_battery.ps1');
-    FRec.Add(ID_D2, SameText(TDLTempGrowth.DefaultRoots[0], 'C:\TEMP') and Src.Contains('$roots = @(''C:\TEMP'', [IO.Path]::GetTempPath()'), string.Join(' ', TDLTempGrowth.DefaultRoots));
+    FRec.Add(ID_D2, SameText(TDLTempGrowth.DefaultRoots[0], 'C:\TEMP') and Src.Contains('$roots = @(''C:\TEMP'', [IO.Path]::GetTempPath()'), string.Join(' ', TDLTempGrowth.DefaultRoots));  // dl-hyg:ok compares the watched roots, writes nothing
   finally
     Fx.Free;
   end;

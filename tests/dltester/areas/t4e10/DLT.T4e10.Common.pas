@@ -182,6 +182,7 @@ type
   TT4e10Bg = class
   strict private
     FPi: TProcessInformation;
+    FDesktop: string;
   public
     /// <summary>Starts the child.</summary>
     /// <param name="pExe">Executable.</param>
@@ -213,7 +214,7 @@ type
     /// <summary>The process id of the child.</summary>
     /// <returns>The pid.</returns>
     function Pid: Cardinal;
-    /// <summary>Kills the child and waits up to 5 s for it to go.</summary>
+    /// <summary>Ends the child: its windows are closed first (DLT.GuiStop), it is killed when that fails or it has none.</summary>
     procedure Kill;
   end;
 
@@ -227,6 +228,7 @@ uses
   System.Generics.Defaults,
   System.NetEncoding,
   System.RegularExpressions,
+  DLT.GuiStop,
   DLT.Paths,
   DLT.T170ag.Follow,
   DLT.T4e.Dcc;  // dl:ok uses-global-census@7525 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
@@ -562,6 +564,7 @@ begin
     Si.hStdError:= HErr;
     if pDesktop <> '' then
       Si.lpDesktop:= PChar(pDesktop);
+    FDesktop:= pDesktop;
     FillChar(FPi, SizeOf(FPi), 0);
     UniqueString(Cmd);
     if not CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, PChar(pWorkDir), Si, FPi) then
@@ -608,7 +611,8 @@ end;
 
 procedure TT4e10Bg.Kill;
 begin
-  TerminateProcess(FPi.hProcess, 1);
+  if not TDLGuiStop.CloseWindows(FPi.hProcess, FPi.dwProcessId, FDesktop) then
+    TerminateProcess(FPi.hProcess, 1);
   WaitFor(KILL_WAIT_MS);
 end;
 

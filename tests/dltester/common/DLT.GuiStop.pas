@@ -1,0 +1,254 @@
+unit DLT.GuiStop;
+
+/// <summary>Ends a windowed test program by closing its windows, and kills it only when that fails (INTPS26, 2.6).</summary>
+/// <remarks>Every VCL program registers names in the global atom table of the logon session (Vcl.Controls: Delphi + process id, ControlOfs +
+/// thread id; Vcl.Dialogs: WndProcPtr + thread id) and removes them when it ends by itself. A killed one leaves them there until the user signs out. The table holds 16,384 names; on
+/// 2026-12-24 killed test programs had filled it to 15,731. Registration fails at random before the last entry is used: with 570 entries free 2 of 4 programs got no or
+/// not all of their atoms, and a VCL program without them cannot find its own controls.
+/// This unit only reads the table: it never removes an atom, not even one of a dead process.</remarks>
+
+interface
+
+uses
+  Winapi.Windows;
+
+const
+  /// <summary>How long a program gets to close before it is killed.</summary>
+  GUI_CLOSE_MS = 5_000;
+  /// <summary>Below this number of free atoms no GUI test starts.</summary>
+  GUI_MIN_FREE_ATOMS = 1_000;
+
+type
+  /// <summary>Static helpers; the counters are per tester process.</summary>
+  TDLGuiStop = class
+  strict private
+    class var FKills: Integer;
+    class function PostCloseToAll(pPid: DWORD): Integer; static;
+    class function CloseOnThisDesktop(pProcess: THandle; pPid, pWaitMs: DWORD; out pHadWindow: Boolean): Boolean; static;
+  public
+    /// <summary>The free-atom limit ShortOfAtoms uses; a test changes it and restores it.</summary>
+    class var MinFreeAtoms: Integer; // dl:ok mutable-global-variable -- REVIEWED 2026-12-24 INTPS26: test seam, the skip is proved with a limit no table can meet
+    /// <summary>Closes the visible windows of a process (WM_CLOSE, repeated: a dialog first, then the main window) and waits for its end.</summary>
+    /// <param name="pProcess">Handle with SYNCHRONIZE access.</param>
+    /// <param name="pPid">Its process id.</param>
+    /// <param name="pDesktop">Desktop its windows are on; '' = the desktop of the calling thread.</param>
+    /// <param name="pWaitMs">How long to wait.</param>
+    /// <returns>True when the process has ended. False = the caller must kill it; when it had a window, that kill is counted and named on stderr.</returns>
+    /// <remarks>A program without a visible window (every console child) returns False at once: nothing is lost for it.</remarks>
+    class function CloseWindows(pProcess: THandle; pPid: DWORD; const pDesktop: string = ''; pWaitMs: DWORD = GUI_CLOSE_MS): Boolean; static; // dl:ok default-parameter -- REVIEWED 2026-12-24 INTPS26: test helper, every caller is rebuilt with it
+    /// <summary>The first visible window of a process on the desktop of the calling thread, for a failure message.</summary>
+    /// <param name="pPid">Process id.</param>
+    /// <returns>Its class and caption, 'none' when there is none.</returns>
+    class function WindowsOf(pPid: DWORD): string; static;
+    /// <summary>Windowed programs of this run that did not close and had to be killed.</summary>
+    /// <returns>The count.</returns>
+    class function Kills: Integer; static;
+    /// <summary>Unused entries of the global atom table of this session.</summary>
+    /// <returns>16,384 minus the string atoms in use.</returns>
+    class function FreeAtoms: Integer; static;
+    /// <summary>All names in the global atom table now. Windows reuses process and thread ids, so a dead program can have left the very name a new one registers.</summary>
+    /// <returns>The names, in table order.</returns>
+    class function AtomNames: TArray<string>; static;
+    /// <summary>The atoms the VCL of one process registered that are in the table now.</summary>
+    /// <param name="pPid">Process id.</param>
+    /// <param name="pThread">Id of its main thread.</param>
+    /// <param name="pInstance">Its module handle: Windows reuses thread ids, so the name of a dead program can end like this one's.</param>
+    /// <returns>Their names: 2 for a running VCL program and for a killed one (3 when it uses Vcl.Dialogs), none after a clean end.</returns>
+    class function VclAtoms(pPid, pThread: DWORD; pInstance: HINST): TArray<string>; static;
+    /// <summary>Whether the table is too full to start VCL programs.</summary>
+    /// <param name="pWhy">Receives the skip text with the remedy, '' when there is room.</param>
+    /// <returns>True when fewer than MinFreeAtoms are free.</returns>
+    class function ShortOfAtoms(out pWhy: string): Boolean; static;
+    /// <summary>Name of the desktop the calling thread works on.</summary>
+    /// <returns>The name, e.g. Default.</returns>
+    /// <exception cref="EOSError">The name could not be read.</exception>
+    class function ThreadDesktop: string; static;
+  end;
+
+implementation
+
+uses
+  System.Classes,
+  System.Diagnostics,
+  System.SyncObjs,
+  System.SysUtils,
+  Winapi.Messages;
+
+const
+  FIRST_ATOM = $C000; // string atoms are $C000..$FFFF
+  LAST_ATOM = $FFFF;
+  TABLE_SIZE = LAST_ATOM - FIRST_ATOM + 1;
+  NAME_CHARS = 256; // an atom or desktop name has at most 255 characters
+  ROUND_MS = 500; // between two rounds of WM_CLOSE
+  DESKTOP_RIGHTS = DESKTOP_READOBJECTS or DESKTOP_WRITEOBJECTS or DESKTOP_ENUMERATE or DESKTOP_CREATEWINDOW;
+
+type
+  TCloseSearch = record
+    Pid: DWORD;
+    Posted: Integer;
+  end;
+  PCloseSearch = ^TCloseSearch;
+
+function CloseOne(pWnd: HWND; pSearch: LPARAM): BOOL; stdcall;
+var
+  Pid: DWORD;
+begin
+  Result := True;
+  GetWindowThreadProcessId(pWnd, Pid);
+  if (Pid <> PCloseSearch(pSearch).Pid) or not IsWindowVisible(pWnd) then
+    Exit;
+  Inc(PCloseSearch(pSearch).Posted);
+  { a disabled window waits for a dialog of its program: the dialog is closed first, this one in a later round }
+  if IsWindowEnabled(pWnd) then
+    PostMessage(pWnd, WM_CLOSE, 0, 0);
+end;
+
+function AtomName(pAtom: Integer): string;
+var
+  Buffer: array[0..NAME_CHARS - 1] of Char;
+begin
+  SetString(Result, Buffer, GlobalGetAtomName(ATOM(pAtom), Buffer, NAME_CHARS));
+end;
+
+class function TDLGuiStop.PostCloseToAll(pPid: DWORD): Integer;
+var
+  Search: TCloseSearch;
+begin
+  Search.Pid := pPid;
+  Search.Posted := 0;
+  EnumWindows(@CloseOne, LPARAM(@Search));
+  Result := Search.Posted;
+end;
+
+class function TDLGuiStop.CloseOnThisDesktop(pProcess: THandle; pPid, pWaitMs: DWORD; out pHadWindow: Boolean): Boolean;
+var
+  Watch: TStopwatch;
+begin
+  pHadWindow := False;
+  Watch := TStopwatch.StartNew;
+  repeat
+    if PostCloseToAll(pPid) > 0 then
+      pHadWindow := True
+    else if not pHadWindow then
+      Exit(WaitForSingleObject(pProcess, 0) = WAIT_OBJECT_0);
+    Result := WaitForSingleObject(pProcess, ROUND_MS) = WAIT_OBJECT_0;
+  until Result or (Watch.ElapsedMilliseconds >= pWaitMs);
+end;
+
+class function TDLGuiStop.CloseWindows(pProcess: THandle; pPid: DWORD; const pDesktop: string; pWaitMs: DWORD): Boolean;
+var
+  Ended, HadWindow: Boolean;
+  Desk: HDESK;
+begin
+  if WaitForSingleObject(pProcess, 0) = WAIT_OBJECT_0 then
+    Exit(True);
+  Ended := False;
+  HadWindow := False;
+  if (pDesktop = '') or SameText(pDesktop, ThreadDesktop) then
+    Ended := CloseOnThisDesktop(pProcess, pPid, pWaitMs, HadWindow)
+  else
+  begin
+    { windows can be listed and closed only from a thread on their desktop: a watchdog or a tear-down runs on another one }
+    Desk := OpenDesktop(PChar(pDesktop), 0, False, DESKTOP_RIGHTS);
+    if Desk <> 0 then
+    try
+      var Worker: TThread := TThread.CreateAnonymousThread(
+        procedure
+        begin
+          if SetThreadDesktop(Desk) then
+            Ended := CloseOnThisDesktop(pProcess, pPid, pWaitMs, HadWindow);
+        end);
+      try
+        Worker.FreeOnTerminate := False;
+        Worker.Start;
+        Worker.WaitFor;
+      finally
+        Worker.Free;
+      end;
+    finally
+      CloseDesktop(Desk);
+    end;
+  end;
+  Result := Ended;
+  if HadWindow and not Ended then
+    System.Writeln(ErrOutput, Format('DLT.Note: WARNING GUI kill %d of this run: pid %d did not close within %d ms and is killed; a VCL program leaves its 2 or 3 global atoms behind, %d are free',
+      [TInterlocked.Increment(FKills), pPid, pWaitMs, FreeAtoms]));
+end;
+
+class function TDLGuiStop.WindowsOf(pPid: DWORD): string;
+var
+  Buffer: array[0..NAME_CHARS - 1] of Char;
+  Pid: DWORD;
+begin
+  Result := '';
+  var Wnd: HWND := FindWindowEx(0, 0, nil, nil);
+  while Wnd <> 0 do
+  begin
+    GetWindowThreadProcessId(Wnd, Pid);
+    if (Pid = pPid) and IsWindowVisible(Wnd) then
+    begin
+      SetString(Result, Buffer, GetClassName(Wnd, Buffer, NAME_CHARS));
+      var Caption: string;
+      SetString(Caption, Buffer, GetWindowText(Wnd, Buffer, NAME_CHARS));
+      Result := Result + ' "' + Caption + '"';
+      Exit;
+    end;
+    Wnd := FindWindowEx(0, Wnd, nil, nil);
+  end;
+  Result := 'none';
+end;
+
+class function TDLGuiStop.Kills: Integer;
+begin
+  Result := FKills;
+end;
+
+class function TDLGuiStop.AtomNames: TArray<string>;
+begin
+  SetLength(Result, TABLE_SIZE + 1); // one spare: the slot after the last name is written before it is known to be empty
+  var Count: Integer := 0;
+  for var A: Integer := FIRST_ATOM to LAST_ATOM do
+  begin
+    Result[Count] := AtomName(A);
+    if Result[Count] <> '' then
+      Inc(Count);
+  end;
+  SetLength(Result, Count);
+end;
+
+class function TDLGuiStop.FreeAtoms: Integer;
+begin
+  Result := TABLE_SIZE - Length(AtomNames);
+end;
+
+class function TDLGuiStop.VclAtoms(pPid, pThread: DWORD; pInstance: HINST): TArray<string>;
+begin
+  Result := [];
+  var ByPid: string := Format('Delphi%.8X', [pPid]);
+  var ByThread: string := IntToHex(pInstance, 8) + IntToHex(pThread, 8); // the VCL formats both with %.8X
+  for var Name: string in [ByPid, 'ControlOfs' + ByThread, 'WndProcPtr' + ByThread] do
+    if GlobalFindAtom(PChar(Name)) <> 0 then
+      Result := Result + [Name];
+end;
+class function TDLGuiStop.ShortOfAtoms(out pWhy: string): Boolean;
+begin
+  var Free: Integer := FreeAtoms;
+  Result := Free < MinFreeAtoms;
+  pWhy := if Result then Format('SKIP: only %d of %d global atoms of this logon session are free (at least %d wanted), VCL programs may fail to start; remedy: sign out and in again',
+    [Free, TABLE_SIZE, MinFreeAtoms]) else '';
+end;
+
+class function TDLGuiStop.ThreadDesktop: string;
+var
+  Buffer: array[0..NAME_CHARS - 1] of Char;
+  Needed: DWORD;
+begin
+  if not GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId), UOI_NAME, @Buffer, SizeOf(Buffer), Needed) then
+    RaiseLastOSError;
+  Result := PChar(@Buffer);
+end;
+
+initialization
+  TDLGuiStop.MinFreeAtoms := GUI_MIN_FREE_ATOMS;
+
+end.

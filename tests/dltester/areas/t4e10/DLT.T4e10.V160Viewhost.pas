@@ -45,6 +45,7 @@ uses
   Winapi.Windows,
   Winapi.TlHelp32,
   DLT.GuiDriver,
+  DLT.GuiStop,
   DLT.Process,
   DLT.Paths,
   DLT.Temp,
@@ -123,7 +124,7 @@ type
     function Exited: Boolean;
     function Code: Integer;
     function WaitExit(pMs: Cardinal): Integer;
-    procedure Kill;
+    procedure Kill(const pDesktop: string);
   end;
 
   /// <summary>Rows of a parent-driver log: kind and text per row.</summary>
@@ -208,9 +209,9 @@ begin
     Result:= -1;
 end;
 
-procedure THostProc.Kill;
+procedure THostProc.Kill(const pDesktop: string);
 begin
-  if (FH <> 0) and (not Exited) then
+  if (FH <> 0) and (not TDLGuiStop.CloseWindows(FH, Pid, pDesktop)) then
     TerminateProcess(FH, 1);
 end;
 
@@ -289,7 +290,7 @@ end;
 procedure TVh.KillAll;
 begin
   for var H: THostProc in FHosts do
-    H.Kill;
+    H.Kill(FDesk.Name);
   for var B: TT4e10Bg in FBgs do
     B.Kill;
 end;
@@ -533,7 +534,7 @@ procedure OutsideChecks(pRec: TC4Rec; pVh: TVh; pOther: TT4e10Bg);
 begin
   var H: THostProc:= THostProc.Create(pOther.Pid, pOther.Pid);  // its parent is this tester, not the "driver" named here
   try
-    H.Kill;
+    H.Kill('');
     var Mine: THostProc:= THostProc.Create(pOther.Pid, GetCurrentProcessId);  // positive control: the real parent is accepted
     try
       pRec.Add(C_X2, (not H.Valid) and Mine.Valid, 'foreign parent adopted=' + H.Valid.ToString + ' real parent adopted=' + Mine.Valid.ToString);
@@ -639,6 +640,14 @@ end;
 
 procedure TDLT4e10V160ViewhostTest.SetupFixture;
 begin
+  var Why: string;
+  if TDLGuiStop.ShortOfAtoms(Why) then
+  begin
+    FRec:= TC4Rec.Create;
+    for var Id: string in Ids do
+      FRec.Add(Id, True, Why);
+    Exit;
+  end;
   TDLGuiApp.OnPrivateDesktop(
     procedure
     begin

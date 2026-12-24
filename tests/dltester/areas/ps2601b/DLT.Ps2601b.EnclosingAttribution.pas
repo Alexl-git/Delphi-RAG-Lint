@@ -11,7 +11,7 @@ uses
 
 type
   /// <summary>verify.ps1 twin.</summary>
-  [TestFixture]  // dl:ok middle-man@5035 -- REVIEWED 2026-12-24 PS26-01B: DUnitX fixture shape: the runner calls SetupFixture, TearDownFixture and the provider test by RTTI, the recorder holds the verdicts
+  [TestFixture]  // dl:ok middle-man@58ab -- REVIEWED 2026-12-24 PS26-01B: DUnitX fixture shape: the runner calls SetupFixture, TearDownFixture and the provider test by RTTI, the recorder holds the verdicts
   [Category('ps2601b')]
   TDLPs2601bEnclosingAttributionTest = class
   strict private

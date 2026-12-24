@@ -3,7 +3,8 @@ unit DLT.GuiDriver;
 /// <summary>Drives a launched VCL program through window messages: finds controls by name, types, clicks, reads.</summary>
 /// <remarks>The program under test must mark each control with the window property 'dl:&lt;Name&gt;' and its main form with
 /// 'dl:MainForm' (dl-console.exe does it under <c>--test-names</c>). It is started minimized and without activation.
-/// Every wait is bounded; freeing the driver ends the program and its whole process tree through a Job Object.
+/// Every wait is bounded; freeing the driver closes the program's windows, kills it only when it does not end within GUI_CLOSE_MS
+/// (DLT.GuiStop: a killed VCL program leaves its global atoms behind), and ends what is left of its process tree through a Job Object.
 /// Not thread-safe.</remarks>
 
 interface
@@ -23,6 +24,8 @@ type
     FPid: DWORD;
     FJob: THandle;
     FForm: HWND;
+    FDesktop: string;
+    procedure EndTree;
     function Control(const pName: string): HWND;
     class procedure Notify(pControl: HWND; pCode: Word); static;
     function TreeText(pTree: HWND; pItem: LPARAM): string;
@@ -34,7 +37,7 @@ type
     /// <exception cref="EOSError">The process could not be started.</exception>
     /// <exception cref="EDLGuiDriver">No marked window appeared in time.</exception>
     constructor Create(const pExe: string; const pArgs: array of string);
-    /// <summary>Kills the program and everything it started.</summary>
+    /// <summary>Closes the program (kills it when it does not close) and ends everything it started.</summary>
     destructor Destroy; override;
     /// <summary>The window text of a control.</summary>
     /// <param name="pName">Control name.</param>
@@ -86,7 +89,16 @@ type
     /// for the button-up in its queue, so a sent button-down never returns while the real mouse stays still (the
     /// v210r21 hang, 26 min). The double-click handler therefore runs after this returns: poll for its effect.</remarks>
     procedure DoubleClickRow(const pName: string; pIndex: Integer);
-    /// <summary>Kills the program and everything it started now, from any thread (a test's watchdog).</summary>
+    /// <summary>Process id of the program.</summary>
+    /// <returns>The id.</returns>
+    function ProcessId: DWORD;
+    /// <summary>Id of the thread that owns the main window.</summary>
+    /// <returns>The id.</returns>
+    function MainThreadId: DWORD;
+    /// <summary>Module handle of the program, as its main window reports it.</summary>
+    /// <returns>GWLP_HINSTANCE of the main window.</returns>
+    function ModuleInstance: HINST;
+    /// <summary>Ends the program and everything it started now, from any thread (a test's watchdog): its windows are closed first, a program that hangs is killed after GUI_CLOSE_MS.</summary>
     /// <remarks>A call that is blocked in SendMessage to the program returns once it is gone. Destroy still cleans up.</remarks>
     procedure KillTree;
     /// <summary>Picks the line of a combo box that starts with pPrefix, as a click would.</summary>
@@ -139,13 +151,14 @@ type
     /// <summary>Runs a test body on a desktop of its own, where no real mouse or key press and no other window reaches it.</summary>
     /// <param name="pBody">Creates, drives and frees its TDLGuiApp; runs on a new thread. Its exception is re-raised here.</param>
     /// <exception cref="EOSError">The desktop could not be created or used.</exception>
+    /// <exception cref="EDLGuiDriver">Too few global atoms are free (DLT.GuiStop): ask TDLGuiStop.ShortOfAtoms first and book a skip.</exception>
     /// <remarks>For tests that open a drop-down: nothing shows on the user's screen and the foreground window stays. Within it
     /// a program started by the driver runs on the same desktop.</remarks>
     class procedure OnPrivateDesktop(const pBody: TProc); static;
     /// <summary>OnPrivateDesktop for a DUnitX test: the body runs on the private desktop, and the test thread asserts that every step ran.</summary>
     /// <param name="pBody">Creates, drives and frees its TDLGuiApp.</param>
     /// <exception cref="EOSError">The desktop could not be created or used.</exception>
-    /// <remarks>DUnitX counts assertions per thread and the body runs on another one, so the last line asserts here. Every test that
+    /// <remarks>Fewer than TDLGuiStop.MinFreeAtoms free global atoms: the test is skipped with the reason and the remedy, the body does not run. DUnitX counts assertions per thread and the body runs on another one, so the last line asserts here. Every test that
     /// opens a window goes through it (guard: area v260guidesk26).</remarks>
     class procedure OnOwnDesktop(const pBody: TProc); static;
     /// <summary>Opens a main menu drop-down as Alt+letter does and waits until its first item is highlighted.</summary>
@@ -227,6 +240,7 @@ uses
   Winapi.Messages,
   Winapi.TlHelp32,
   DUnitX.TestFramework,
+  DLT.GuiStop,
   DLT.Process;
 
 const
@@ -332,21 +346,9 @@ begin
   until (Pid = pPid) and IsWindowVisible(Result);
 end;
 
-{ The name of the desktop this thread works on. }
-function ThreadDesktopName: string;
-var
-  Buffer: array[0..NAME_CHARS - 1] of Char;
-  Needed: DWORD;
-begin
-  if not GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId), UOI_NAME, @Buffer, SizeOf(Buffer), Needed) then
-    RaiseLastOSError;
-  Result := PChar(@Buffer);
-end;
-
 constructor TDLGuiApp.Create(const pExe: string; const pArgs: array of string);
 var
   Cmd: string;
-  Desktop: string;
   Si: TStartupInfo;
   Pi: TProcessInformation;
 begin
@@ -359,8 +361,8 @@ begin
   Si.cb := SizeOf(Si);
   Si.dwFlags := STARTF_USESHOWWINDOW;
   Si.wShowWindow := SW_SHOWMINNOACTIVE;
-  Desktop := ThreadDesktopName;
-  Si.lpDesktop := PChar(Desktop);
+  FDesktop := TDLGuiStop.ThreadDesktop;
+  Si.lpDesktop := PChar(FDesktop);
   FJob := CreateJobObject(nil, nil);
   if not CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, False, CREATE_SUSPENDED, nil, nil, Si, Pi) then
     RaiseLastOSError;
@@ -376,16 +378,27 @@ begin
       FForm := FindMarked(0, FPid, MAIN_FORM);
       Result := FForm <> 0;
     end) then
-    raise EDLGuiDriver.CreateFmt('GuiDriver: no main window of %s', [pExe]);
+  begin
+    var Code: DWORD := 0;
+    GetExitCodeProcess(FProcess, Code);
+    raise EDLGuiDriver.CreateFmt('GuiDriver: no main window of %s (%s; window: %s)', [pExe,
+      if WaitForSingleObject(FProcess, 0) = WAIT_OBJECT_0 then Format('it ended with exit code %d', [Integer(Code)]) else 'it still runs', TDLGuiStop.WindowsOf(FPid)]);
+  end;
+end;
+
+procedure TDLGuiApp.EndTree;
+begin
+  if FProcess <> 0 then
+    TDLGuiStop.CloseWindows(FProcess, FPid, FDesktop);
+  if FJob <> 0 then
+    TerminateJobObject(FJob, 1);
 end;
 
 destructor TDLGuiApp.Destroy;
 begin
+  EndTree;
   if FJob <> 0 then
-  begin
-    TerminateJobObject(FJob, 1);
     CloseHandle(FJob);
-  end;
   if FProcess <> 0 then
   begin
     WaitForSingleObject(FProcess, WAIT_MS);
@@ -541,8 +554,22 @@ end;
 
 procedure TDLGuiApp.KillTree;
 begin
-  if FJob <> 0 then
-    TerminateJobObject(FJob, 1);
+  EndTree;
+end;
+
+function TDLGuiApp.ProcessId: DWORD;
+begin
+  Result := FPid;
+end;
+
+function TDLGuiApp.MainThreadId: DWORD;
+begin
+  Result := GetWindowThreadProcessId(FForm, nil);
+end;
+
+function TDLGuiApp.ModuleInstance: HINST;
+begin
+  Result := HINST(GetWindowLongPtr(FForm, GWLP_HINSTANCE));
 end;
 
 function TDLGuiApp.Enabled(const pName: string): Boolean;
@@ -620,7 +647,10 @@ var
   Desktop: HDESK;
   Worker: TThread;
   Failure: TObject;
+  Why: string;
 begin
+  if TDLGuiStop.ShortOfAtoms(Why) then
+    raise EDLGuiDriver.Create(Why);
   Desktop := CreateDesktop(PChar(Format('dltester%d', [GetCurrentProcessId])), nil, nil, 0, GENERIC_ALL, nil);
   if Desktop = 0 then
     RaiseLastOSError;
@@ -653,7 +683,10 @@ end;
 class procedure TDLGuiApp.OnOwnDesktop(const pBody: TProc);
 var
   Finished: Boolean;
+  Why: string;
 begin
+  if TDLGuiStop.ShortOfAtoms(Why) then
+    Assert.Pass(Why);
   Finished := False;
   OnPrivateDesktop(
     procedure
