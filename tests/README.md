@@ -109,11 +109,7 @@ are never executed by the driver:
 
 | File | What it is |
 | --- | --- |
-| `tests/autotest/_manifest_common.ps1` | dot-sourced prologue (`Check`, exe path) for the manifest runners |
 | `tests/textindex/` | the string / caption fixtures of the text index (`messages.pas`, `captions.dfm`, `MSexceptions.sql`); the two design-spike scripts (`--selftest-fts5`, `--selftest-schema`) are retired into the DLTester twin DLT.Ps2514.TextIndex |
-
-Miscounting `_manifest_common.ps1` as a runner is what produced three separate
-runner-count disagreements during Phase 3. It is a helper.
 
 `tests/fixtures/T*.bat` are older batch fixtures, run one by one by the DLTester twin
 `DLT.T5cs2.LegacyCliFixtures`; the compiled `T*.dpr` fixtures and the doctest sections are area `v260ps2610a`.

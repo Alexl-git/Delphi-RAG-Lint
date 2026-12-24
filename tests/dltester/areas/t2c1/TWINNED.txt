@@ -30,6 +30,6 @@ SKIP-ONLY
 Notes
 - Twins with a stateful scenario (ConceptSearch, CompareVerb) run it once in SetupFixture and record one named outcome per Check; each test asserts the outcomes of one scenario.
 - run_concept_search.ps1: two Checks ("incremental remove ... no ghost", "doc edit: old word gone") are precedence-broken in the runner (`Check 'x' (a) -and (b)` passes only (a)); the twin asserts the intended full condition (stricter than the runner).
-- ConceptSearch spawns pwsh.exe for concept_search_drop_tables.ps1 (through TDLProcess); the other twins run the engine in-process, except the `document` verb (ConfigDefaultsSourceNamed, via TFX.Document) and compare --out-root (CompareRunFolder, a spawned engine through a one-line .bat that sets the child's temp folders).
+- ConceptSearch drops the concept-search tables in Delphi (DropConceptTables, the port of concept_search_drop_tables.ps1, deleted 2.6 PS26-10B); the other twins run the engine in-process, except the `document` verb (ConfigDefaultsSourceNamed, via TFX.Document) and compare --out-root (CompareRunFolder, a spawned engine through a one-line .bat that sets the child's temp folders).
 - CompareVerb sets DRAGLINT_ASK_REPORT (a non-existent script) in the tester process for the fixture and restores it in TearDownFixture.
 - Fixture texts of the here-string runners live in areas\t2c1\fixtures\*.txt (suffix dropped on staging); repo fixtures (tests\fixtures, tests\charts\fixtures, tests\lint) are read in place.

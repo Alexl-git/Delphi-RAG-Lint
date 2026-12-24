@@ -1,0 +1,24 @@
+autotest__setup_owner_circular_fx	index exit 0, Fx.sqlite exists	TDLPs2610bCircularFxTest.T1CircularFxCheck	exe	check id = label
+autotest__setup_owner_circular_fx	dproj references CUnit + DUnit	TDLPs2610bCircularFxTest.T1CircularFxCheck	exe	check id = label
+autotest__setup_owner_circular_fx	cycles --fix dry run exit 0	TDLPs2610bCircularFxTest.T1CircularFxCheck	exe	check id = label
+autotest__setup_owner_circular_fx	one circular group	TDLPs2610bCircularFxTest.T1CircularFxCheck	exe	check id = label
+autotest__setup_owner_circular_fx	verdict mechanical	TDLPs2610bCircularFxTest.T1CircularFxCheck	exe	check id = label
+autotest__setup_owner_circular_fx	edge cunit -> dunit	TDLPs2610bCircularFxTest.T1CircularFxCheck	exe	check id = label
+autotest__setup_owner_circular_fx	the dry run wrote nothing	TDLPs2610bCircularFxTest.T1CircularFxCheck	exe	check id = label
+autotest__setup_owner_converter_sandbox	index exit 0, Fix.sqlite exists	TDLPs2610bConverterSandboxTest.T2ConverterSandboxCheck	exe	check id = label
+autotest__setup_owner_converter_sandbox	index knows TFixForm	TDLPs2610bConverterSandboxTest.T2ConverterSandboxCheck	exe	check id = label
+autotest__setup_owner_converter_sandbox	FixUnit.dfm line 7 = Label1: TLabel	TDLPs2610bConverterSandboxTest.T2ConverterSandboxCheck	exe	check id = label
+autotest__setup_owner_converter_sandbox	FixUnit.dfm line 12 = Label2: TLabel	TDLPs2610bConverterSandboxTest.T2ConverterSandboxCheck	exe	check id = label
+autotest__setup_owner_converter_sandbox	FixUnit.pas line 10 = Label1: TLabel;	TDLPs2610bConverterSandboxTest.T2ConverterSandboxCheck	exe	check id = label
+autotest__setup_owner_converter_sandbox	FixUnit.pas line 11 = Label2: TLabel;	TDLPs2610bConverterSandboxTest.T2ConverterSandboxCheck	exe	check id = label
+autotest__setup_owner_converter_sandbox	three start-*.cmd files	TDLPs2610bConverterSandboxTest.T2ConverterSandboxCheck	exe	check id = label
+autotest__pending_stale_library_store_degrades	project index exits 0	TDLPs2610bStaleLibStoreTest.T3StaleLibStoreCheck	exe	check id = label
+autotest__pending_stale_library_store_degrades	library index exits 0	TDLPs2610bStaleLibStoreTest.T3StaleLibStoreCheck	exe	check id = label
+autotest__pending_stale_library_store_degrades	current library: no access violation	TDLPs2610bStaleLibStoreTest.T3StaleLibStoreCheck	exe	check id = label
+autotest__pending_stale_library_store_degrades	current library: findings are reported	TDLPs2610bStaleLibStoreTest.T3StaleLibStoreCheck	exe	check id = label
+autotest__pending_stale_library_store_degrades	current library: NO stale-schema warning (so the warning cannot be unconditional)	TDLPs2610bStaleLibStoreTest.T3StaleLibStoreCheck	exe	check id = label
+autotest__pending_stale_library_store_degrades	the library index really is stale now (precondition)	TDLPs2610bStaleLibStoreTest.T3StaleLibStoreCheck	exe	check id = label
+autotest__pending_stale_library_store_degrades	CASE A: NO access violation	TDLPs2610bStaleLibStoreTest.T3StaleLibStoreCheck	exe	check id = label
+autotest__pending_stale_library_store_degrades	CASE A: findings are still reported	TDLPs2610bStaleLibStoreTest.T3StaleLibStoreCheck	exe	check id = label
+autotest__pending_stale_library_store_degrades	CASE B: the run WARNS, naming the schema mismatch	TDLPs2610bStaleLibStoreTest.T3StaleLibStoreCheck	exe	check id = label
+autotest__pending_stale_library_store_degrades	CASE D: project-local findings are unchanged by the degradation	TDLPs2610bStaleLibStoreTest.T3StaleLibStoreCheck	exe	check id = label

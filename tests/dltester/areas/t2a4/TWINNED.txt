@@ -23,7 +23,7 @@ run_comment_anchors_survive_rewrites.ps1 -> DLT.T2a4.CommentAnchorsSurviveRewrit
 
 SKIPPED
 run_cli_flag_audit_help_surface.ps1 -- pure wrapper: runs tools\cli-flag-audit.ps1 in pwsh and reads its report; no engine contract of its own
-run_cli_followups_guard.ps1 -- needs per-case ENGINE COPIES with their own drag-lint.json manifests (resolve-dbs / library kind / local manifest), compile-check (dcc) and the pwsh helper g8-common.ps1; a tester exe has one hermetic manifest-less home DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_cli_followups_guard.ps1 -- needs per-case ENGINE COPIES with their own drag-lint.json manifests (resolve-dbs / library kind / local manifest), compile-check (dcc) and the pwsh helper g8-common.ps1 (deleted 2.6 PS26-10B, see t4fs11); a tester exe has one hermetic manifest-less home DELETED 1.69 TEST-CONV2 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
 run_cli_narrowing_is_reported.ps1 -- needs an engine copy in a temp dir with its own drag-lint.json (selectable-section list); same reason
 run_closed_pipe_keeps_exit3.ps1 -- contract about the PROCESS: reader closes stdout early, exit code of the writer; needs a spawned engine and a pipe-closing reader (route P harness has none)
 run_coherence.ps1 -- builds a dcc64 harness exe (CoherenceHarness.dpr) and runs it; a build driver, not an engine contract
