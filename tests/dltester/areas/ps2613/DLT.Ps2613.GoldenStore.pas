@@ -160,7 +160,7 @@ const
   DOUBLE_DIGITS = 17; { digits that round-trip a Double }
   DIFF_LINES = 200; { rows per side written to a diff file }
   DETAIL_LINES = 3; { rows per side shown in the verdict }
-  INDEX_TIMEOUT_MS = 1800000; { the full corpus takes minutes }
+  INDEX_TIMEOUT_MS = 1_800_000; { the full corpus takes minutes }
   LATIN1 = 28591; { byte-preserving code page }
   MISSING_TABLE = '<table missing>';
   DANGLING = '<dangling>';
@@ -556,6 +556,16 @@ begin
   TArray.Sort<string>(Result, TStringComparer.Ordinal);
 end;
 
+{ stamps every corpus file with the commit time and writes the manifest; its SHA-256 }
+function TGoldenHarness.Seal: string;
+begin
+  var Stamp: TDateTime:= ISO8601ToDate('2026-12-04T16:36:22Z'); { commit time of 4f1aa886e }
+  for var F: string in RelFiles(FCorpusSrc) do
+    TFile.SetLastWriteTimeUtc(FCorpusSrc + '\' + F, Stamp);
+  WriteManifest;
+  Result:= THashSHA2.GetHashStringFromFile(FCorpusSrc + '\' + MANIFEST).ToLower;
+end;
+
 procedure TGoldenHarness.WriteManifest;
 begin
   var Lines: TArray<string>:= RelFiles(FCorpusSrc);
@@ -633,16 +643,6 @@ begin
     if not MatchText(TPath.GetExtension(F), ['.pas', '.dfm', '.dpr', '.dpk', '.inc']) then
       TFile.Delete(FCorpusSrc + '\' + F);
   Result:= Seal;
-end;
-
-{ stamps every corpus file with the commit time and writes the manifest; its SHA-256 }
-function TGoldenHarness.Seal: string;
-begin
-  var Stamp: TDateTime:= ISO8601ToDate('2026-12-04T16:36:22Z'); { commit time of 4f1aa886e }
-  for var F: string in RelFiles(FCorpusSrc) do
-    TFile.SetLastWriteTimeUtc(FCorpusSrc + '\' + F, Stamp);
-  WriteManifest;
-  Result:= THashSHA2.GetHashStringFromFile(FCorpusSrc + '\' + MANIFEST).ToLower;
 end;
 
 procedure TGoldenHarness.CopyCorpus(const pDir: string);

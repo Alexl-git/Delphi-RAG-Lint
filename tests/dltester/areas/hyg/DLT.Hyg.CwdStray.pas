@@ -93,13 +93,14 @@ end;
 /// <returns>The names; '' when there is no stray.</returns>
 function RootStrays(const pDir: string; pSinceUtc: TDateTime): string;
 begin
-  Result:= '';
+  var Names: TArray<string>:= [];
   for var P: string in TDirectory.GetFiles(pDir) do
   begin
     var Name: string:= ExtractFileName(P);
     if ((Name = '1') or TPath.MatchesPattern(Name, 'lint-report-*.txt', False)) and (TFile.GetLastWriteTimeUtc(P) >= pSinceUtc) then
-      Result:= Result + (if Result = '' then '' else ',') + Name;
+      Names:= Names + [Name];
   end;
+  Result:= string.Join(',', Names);
 end;
 
 procedure THygCwdStrayTests.PlantedCwdLeakIsFlagged;

@@ -65,7 +65,7 @@ begin
     var Left: TArray<string>:= Leftovers(Cwd);
     var Found: Boolean:= False;
     for var L: string in Left do
-      if L = 'stray.txt' then
+      if SameText(L, 'stray.txt') then
         Found:= True;
     FRec.Add(ID_CONTROL, Found, string.Join(',', Left));
   finally

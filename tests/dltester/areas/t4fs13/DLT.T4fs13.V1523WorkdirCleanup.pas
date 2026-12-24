@@ -90,20 +90,19 @@ type
     Detail: string;
   end;
 
-{ The W4 verdict: runs a PowerShell runner with -Scratch pScratch; clean = exit 0, no new library-copy.sqlite below the run's tmp and no scratch folder left. }
-function JudgeRunner(const pScript, pScratch, pWork: string; pPlantCopy: Boolean): TRunnerVerdict;
+{ The W4 verdict: runs a PowerShell runner with -Scratch pScratch; clean = exit 0, no library-copy.sqlite below pScratch, no new one
+  elsewhere below the run's tmp and no scratch folder left. A copy the caller planted in pScratch must be gone too. }
+function JudgeRunner(const pScript, pScratch, pWork: string): TRunnerVerdict;
 begin
   var Before: TArray<string>:= LibCopies;
-  if pPlantCopy then
-    NewPlanted(pScratch); { after the listing: a runner that keeps it has left a NEW copy }
   var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', pScript, '-Scratch', pScratch], pWork);
-  var NewOnes: string:= '';
+  var NewOnes: TArray<string>:= [];
   for var A: string in LibCopies do
-    if not Contains(Before, A) then
-      NewOnes:= NewOnes + A + ';';
+    if A.StartsWith(IncludeTrailingPathDelimiter(pScratch), True) or not Contains(Before, A) then
+      NewOnes:= NewOnes + [A];
   var Left: Boolean:= TDirectory.Exists(pScratch);
-  Result.Clean:= (R.ExitCode = 0) and (NewOnes = '') and not Left;
-  Result.Detail:= 'exit=' + IntToStr(R.ExitCode) + ' new=' + NewOnes + ' scratch=' + BoolToStr(Left, True);
+  Result.Clean:= (R.ExitCode = 0) and (Length(NewOnes) = 0) and not Left;
+  Result.Detail:= 'exit=' + IntToStr(R.ExitCode) + ' new=' + string.Join(';', NewOnes) + ' scratch=' + BoolToStr(Left, True);
 end;
 
 { A runner that copies a library into its scratch folder, with or without the cleanup call. }
@@ -140,14 +139,16 @@ begin
     FRec.Add(IdW3, (N = 1) and (not TDirectory.Exists(Mine)) and TDirectory.Exists(Other), 'n=' + IntToStr(N));
 
     var Tmp: string:= TPath.Combine(TDLTemp.Run.Root, 'tmp');
-    var Real: TRunnerVerdict:= JudgeRunner(TDLPaths.Repo('tests\autotest\run_pack_vcruntime_guard.ps1'), TPath.Combine(Tmp, 'drag-lint-w4-pack-' + IntToStr(Fake)), Fx.Work, True);
+    var PackDir: string:= TPath.Combine(Tmp, 'drag-lint-w4-pack-' + IntToStr(Fake));
+    NewPlanted(PackDir);
+    var Real: TRunnerVerdict:= JudgeRunner(TDLPaths.Repo('tests\autotest\run_pack_vcruntime_guard.ps1'), PackDir, Fx.Work);
     FRec.Add(IdW4, Real.Clean, Real.Detail);
     var LeakDir: string:= TPath.Combine(Tmp, 'drag-lint-w5-leak-' + IntToStr(Fake));
-    var Leak: TRunnerVerdict:= JudgeRunner(PlantedRunner(Fx.Work, 'w5leak.ps1', False), LeakDir, Fx.Work, False);
+    var Leak: TRunnerVerdict:= JudgeRunner(PlantedRunner(Fx.Work, 'w5leak.ps1', False), LeakDir, Fx.Work);
     FRec.Add(IdW5Leak, (not Leak.Clean) and Leak.Detail.Contains('exit=0 ') and Leak.Detail.Contains(TPath.Combine(LeakDir, 'library-copy.sqlite')), Leak.Detail);
     if TDirectory.Exists(LeakDir) then
       TDirectory.Delete(LeakDir, True);
-    var Tidy: TRunnerVerdict:= JudgeRunner(PlantedRunner(Fx.Work, 'w5clean.ps1', True), TPath.Combine(Tmp, 'drag-lint-w5-clean-' + IntToStr(Fake)), Fx.Work, False);
+    var Tidy: TRunnerVerdict:= JudgeRunner(PlantedRunner(Fx.Work, 'w5clean.ps1', True), TPath.Combine(Tmp, 'drag-lint-w5-clean-' + IntToStr(Fake)), Fx.Work);
     FRec.Add(IdW5Clean, Tidy.Clean, Tidy.Detail);
   finally
     Fx.Free;

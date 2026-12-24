@@ -69,7 +69,7 @@ begin
   for var F: string in TDirectory.GetFiles(TDLPaths.Repo('src\tools\featuregen')) do
   begin
     var Ext: string:= LowerCase(ExtractFileExt(F));
-    if ((Ext = '.pas') or (Ext = '.dpr')) and (TFile.GetLastWriteTimeUtc(F) > Result) then
+    if MatchText(Ext, ['.pas', '.dpr']) and (TFile.GetLastWriteTimeUtc(F) > Result) then
       Result:= TFile.GetLastWriteTimeUtc(F);
   end;
   var Model: string:= TDLPaths.Repo('src\tools\dl-console\DRagLint.Console.Model.pas');
@@ -157,7 +157,7 @@ begin
     for var E: string in TDirectory.GetFileSystemEntries(Src) do
     begin
       var Name: string:= ExtractFileName(E);
-      if ((Group = '') and ((Name = 'src') or (Name = '.git'))) or ((Group = 'src') and (Name = 'cli')) then
+      if ((Group = '') and MatchText(Name, ['src', '.git'])) or ((Group = 'src') and SameText(Name, 'cli')) then
         Continue;
       var Target: string:= TPath.Combine(Dst, Name);
       if TDirectory.Exists(E) then

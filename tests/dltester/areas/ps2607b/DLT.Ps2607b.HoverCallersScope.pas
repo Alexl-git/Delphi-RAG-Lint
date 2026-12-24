@@ -36,12 +36,14 @@ uses
   System.IOUtils,
   System.StrUtils,
   System.Generics.Collections,
+  System.Math,
   DLT.T2c4.Common,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir;
 
 const
+  LOG_TAIL_LINES = 6; { of the build log, shown when the build fails }
   RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-23 PS26-07B: the RAD Studio 37.0 install path is fixed on every build box (as in delphi-build)
   ID_BUILD = 'CallerFilterHarness.dpr builds (Win64 Debug)';
   ID_RAN = 'harness ran to completion';
@@ -114,11 +116,7 @@ begin
     var Log: string:= BuildHarness(OutDir);
     var BuildOk: Boolean:= ContainsStr(Log, 'BUILD_EXITCODE=0') and not ContainsStr(Log, 'Error:');
     var Lines: TArray<string>:= Log.Replace(#13#10, #10).Split([#10], TStringSplitOptions.ExcludeEmpty);
-    var Tail: string:= '';
-    for var I: Integer:= Length(Lines) - 6 to High(Lines) do
-      if I >= 0 then
-        Tail:= Tail + (if Tail = '' then '' else ' | ') + Lines[I];
-    FRec.Add(ID_BUILD, BuildOk, Tail);
+    FRec.Add(ID_BUILD, BuildOk, string.Join(' | ', Copy(Lines, Max(0, Length(Lines) - LOG_TAIL_LINES), LOG_TAIL_LINES)));
     var Exe: string:= TPath.Combine(OutDir, 'CallerFilterHarness.exe');
     var Out: string:= '';
     if BuildOk and TFile.Exists(Exe) then

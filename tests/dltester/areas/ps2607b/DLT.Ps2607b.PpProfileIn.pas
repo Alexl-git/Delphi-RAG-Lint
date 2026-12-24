@@ -36,7 +36,6 @@ uses
   System.IOUtils,
   System.StrUtils,
   System.Generics.Collections,
-  System.Math,
   DLT.T2c4.Common,
   DLT.T3s1.Common;
 
@@ -93,10 +92,17 @@ end;
 /// <summary>The first five lines of pRaw joined by a blank (the runner's failure detail).</summary>
 function Head(const pRaw: string): string;
 begin
-  var L: TArray<string>:= pRaw.Split([#10]);
-  Result:= '';
-  for var I: Integer:= 0 to Min(4, High(L)) do
-    Result:= Result + (if Result = '' then '' else ' ') + L[I];
+  const HEAD_LINES = 5;
+  Result:= string.Join(' ', Copy(pRaw.Split([#10]), 0, HEAD_LINES));
+end;
+
+/// <summary>True when pLine is one of the header lines (dproj / platform / config / source / digest) that only the --in path prints.</summary>
+function IsHeaderLine(const pLine: string): Boolean;
+begin
+  Result:= False;
+  for var Key: string in ['dproj=', 'platform=', 'config=', 'source=', 'digest='] do
+    if StartsStr(Key, pLine) then
+      Exit(True);
 end;
 
 /// <summary>Runs pp-profile with pArgs and splits the answer like the runner's PpIn.</summary>
@@ -230,8 +236,7 @@ begin
     R:= PpRun(Fx, ['pp-profile', '--dproj', Dproj, '--platform', 'Win32', '--config', 'Debug']);
     var Header: Boolean:= False;
     for var L: string in R.Raw.Split([#10]) do
-      if (not StartsStr(LOADED_DEFAULTS, L)) and (StartsStr('dproj=', L) or StartsStr('platform=', L) or StartsStr('config=', L) or
-        StartsStr('source=', L) or StartsStr('digest=', L)) then
+      if IsHeaderLine(L) and not StartsStr(LOADED_DEFAULTS, L) then
         Header:= True;
     FRec.Add(IDS[30], not Header, Head(R.Raw));
     // the runner reads the symbols of the --dproj run as every non-default line; here a symbol is a line of the answer
