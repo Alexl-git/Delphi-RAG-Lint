@@ -2393,7 +2393,7 @@ drag-lint query find [--doc-tag X | --doc-contains Y | --decl-contains Z | --no-
 drag-lint query implementors --target <IFoo|TFoo> --db <file.sqlite> [same flags] (alias of the implementors verb; --name is accepted for --target)
 drag-lint query ancestors --name <type> [--of <ancestor>] [--db ...] [--json] (transitive class/interface hierarchy)
 drag-lint query descendants --of <ancestor> [--db ...] [--json] (the REVERSE of ancestors: every CLASS descending from <ancestor>, across all scanned DBs. Derived INTERFACES are deliberately excluded -- this backs the conversion editor's class pickers. exit 1 = no such ancestor)
-drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--dl-only] [--db ...] [--json]
+drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]
 drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]
 drag-lint query type-usage --in <file.pas> (--names A,B,C | --names-file <f>) [--db ...] [--json]
 drag-lint query typecat --name <type> [--db ...] [--json] (resolve type category: float/string/class/interface/...)
@@ -2420,6 +2420,7 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--public` |  | only public and published symbols. |  |
 | `--target` | `<IFoo\|TFoo>` | the symbol, type or unit the command asks about. |  |
 | `--of` | `<ancestor>` | the ancestor type whose descendants (or the descendant whose ancestors) are listed. |  |
+| `--calls-only` |  | list calls only: leave out sites that only take the routine's address (also .dfm event and component bindings, and [callback] rows under --resolved). |  |
 | `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
 | `--context` | `N` | number of context lines shown around each hit. |  |
 | `--resolved` |  | precise callers via resolved call_edges (grouped by target, certain\|ambiguous); a PROPERTY/FIELD name lists its bound accesses [certain, read\|write]; an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha) |  |
