@@ -271,7 +271,7 @@ here never looks like a mistake. Three further traps live in the same data:
 the value name is `Foreground Color New` (the old name reads back **empty**);
 `Default Foreground`/`Default Background` are booleans that **override** the
 stored colour; and a value may be a VCL colour *name* (`clWhite`, `clRed`)
-rather than hex. `tests\vscode\run_pascal_grammar_and_theme.ps1` pins all four.
+rather than hex. `tests\dltester\areas\ps2601a\DLT.Ps2601a.PascalGrammarTheme.pas` pins all four.
 
 #### Known limits
 

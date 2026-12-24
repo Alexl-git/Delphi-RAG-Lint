@@ -30,7 +30,7 @@
          - convention: `Error line`, `Illegal Char` and `Diff deletion` all hold
            $005870E3, which is #E37058 red-orange under BGR and indigo under
            RGB. Red is obviously right for all three.
-       run_pascal_grammar_and_theme.ps1 pins this with a literal expectation so
+       DLTester twin DLT.Ps2601a.PascalGrammarTheme pins this with a literal expectation so
        an "obvious tidy-up" of the swap cannot pass.
 
     3. `Default Foreground` / `Default Background` are booleans that OVERRIDE the

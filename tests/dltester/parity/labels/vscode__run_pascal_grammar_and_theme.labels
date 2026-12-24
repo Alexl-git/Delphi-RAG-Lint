@@ -1,0 +1,36 @@
+BGR: $00FFAA7F -> #7FAAFF (NOT #FFAA7F)	static+runtime	1	
+named TColor: clRed -> #FF0000	static+runtime	1	
+named TColor: clLime -> #00FF00	static+runtime	1	
+system colour $FF000005 has no RGB	static+runtime	1	
+empty value has no RGB	static+runtime	1	
+Default Foreground=True overrides the stored colour	static+runtime	1	
+Default Background=False keeps the stored colour	static+runtime	1	
+Italic=True survives as a fontStyle	static+runtime	1	
+the LEGACY "Foreground Color" name is not read	static+runtime	1	
+grammar declares scope-shaped names	static+runtime	1	
+every grammar scope ends in .pascal	static+runtime	1	
+every SCOPE_MAP scope ends in .pascal	static+runtime	1	
+theme carries tokenColors	static+runtime	1	
+no theme scope is unreachable from the grammar	static+runtime	1	
+no SCOPE_MAP scope is unreachable from the grammar	static+runtime	1	
+theme sets an editor background (the point of the theme path)	static+runtime	1	
+grammar includes #directives and #comments	static+runtime	1	
+#directives is tried BEFORE #comments	static+runtime	1	
+directives use a directive scope, not a comment scope	static+runtime	1	
+the brace-comment rule exists	static+runtime	1	
+brace comment will not start at "{$" (negative lookahead)	static+runtime	1	
+package.json contributes a grammar	static+runtime	1	
+grammar is bound to language "pascal"	static+runtime	1	
+grammar scopeName matches the grammar file	static+runtime	1	
+grammar path exists	static+runtime	1	
+package.json contributes a theme	static+runtime	1	
+theme path exists	static+runtime	1	
+lib/ is not excluded from the .vsix	static+runtime	1	
+pascal.tmLanguage.json is CRLF (no lone LF)	static+runtime	1	
+pascal.tmLanguage.json is 7-bit ASCII	static+runtime	1	
+delphi-ide.color-theme.json is CRLF (no lone LF)	static+runtime	1	
+delphi-ide.color-theme.json is 7-bit ASCII	static+runtime	1	
+radcolors.js is CRLF (no lone LF)	static+runtime	1	
+radcolors.js is 7-bit ASCII	static+runtime	1	
+gen-theme.js is CRLF (no lone LF)	static+runtime	1	
+gen-theme.js is 7-bit ASCII	static+runtime	1	

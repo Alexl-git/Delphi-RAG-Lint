@@ -21,7 +21,7 @@
     "   'Apply RAD Studio Colours' command writes editor.tokenColorCustomizations",
     "   globally, and the .pascal suffix is the only thing confining those rules",
     "   to Pascal files instead of recolouring every language the user opens.",
-    "   run_pascal_grammar_and_theme.ps1 fails on a scope without it.",
+    "   DLTester twin DLT.Ps2601a.PascalGrammarTheme fails on a scope without it.",
     "",
     "Known and accepted: a TextMate grammar is a regex cascade with no parser",
     "behind it, so it disagrees with our tree-sitter parse in the corners --",
