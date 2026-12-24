@@ -127,6 +127,8 @@ function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLe
 /// <param name="pGenerated">The body (or bodies) the generator writes for that region.</param>
 /// <param name="pTable">The table id (the table name with '$' as '_') the unit belongs to.</param>
 /// <param name="pColumns">The column names of the table.</param>
+/// <param name="pValueRetyped">True when a .Value line of pGenerated stands for a setter 2.5 replaced because it retyped the parameter;
+/// False when the region writes .Value for every column (save form current).</param>
 /// <returns>Each such line of pOld, trimmed, in order; empty when every line is generator output.</returns>
 /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
@@ -136,8 +138,8 @@ function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLe
 /// autodoc doc lines, the legacy data-service field names and the Inject spellings are no difference; or
 /// (2) it is one of the TableTools line forms of region pId (ORM_LEGACY_LINE_FORMS: a fixed line pattern over the
 /// columns and the table, compared without whitespace and case), e.g. 'fX:= X;' in region 4.
-/// (3) 2.5: it sets a query parameter with .AsInteger or .AsString and the generated line sets the same parameter to the same
-/// value with .Value (ORM_RETYPED_LINE): the older binding of a SMALLINT / BLOB column.
+/// (3) 2.5, with pValueRetyped: it sets a query parameter with .AsInteger or .AsString and the generated line sets the same
+/// parameter to the same value with .Value (ORM_RETYPED_LINE): the older binding of a SMALLINT / BLOB column.
 /// A hand statement, argument, string or comment line is none of these. Blank lines and lines that hold only dropped tokens
 /// are never returned. Pure.
 /// <!-- drag-lint:auto BEGIN -->
@@ -151,7 +153,7 @@ function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLe
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmLegacyForeignLines(const pId, pOld: string; const pGenerated: array of string; const pTable: string;
-  const pColumns: TArray<string>): TArray<string>;
+  const pColumns: TArray<string>; pValueRetyped: Boolean): TArray<string>;
 
 /// <summary>The report names of a set of legacy forms.</summary>
 /// <param name="pForms">The forms.</param>
@@ -681,7 +683,7 @@ begin
 end;
 
 function OrmLegacyForeignLines(const pId, pOld: string; const pGenerated: array of string; const pTable: string;
-  const pColumns: TArray<string>): TArray<string>;
+  const pColumns: TArray<string>; pValueRetyped: Boolean): TArray<string>;
 const
   { LineKey patterns: a parameter set with .Value, and one set with an accessor .Value replaced in 2.5 }
   ORM_VALUE_LINE = '^F?QRY(SAVE|LOAD)\.PARAM[^:]*\.VALUE:=';
@@ -736,7 +738,7 @@ begin
         VFound := VFound or VGen.Contains(VPiece);
       for var VForm in VForms do
         VFound := VFound or VForm.IsMatch(LineKey(VLineText));
-      VFound := VFound or (VRetypedForm.IsMatch(LineKey(VLineText)) and MatchStr(ParamLineKey(VLineText), VValueLines));
+      VFound := VFound or (pValueRetyped and VRetypedForm.IsMatch(LineKey(VLineText)) and MatchStr(ParamLineKey(VLineText), VValueLines));
       if not VFound then
         Result := Result + [VLineText];
     end;

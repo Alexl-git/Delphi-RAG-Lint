@@ -6139,7 +6139,8 @@ var
     for var Field in FFieldList do
       Columns:= Columns + [Field.FIELD_NAME];
     Foreign.Id:= pId;
-    Foreign.Lines:= OrmLegacyForeignLines(pId, pOld, [pNew], pTableName.Replace('$', '_'), Columns);
+    { the current save form writes .Value for every column of region 9, so there an old accessor line is no proof of generator output }
+    Foreign.Lines:= OrmLegacyForeignLines(pId, pOld, [pNew], pTableName.Replace('$', '_'), Columns, (FSaveForm = osfLegacy) or (pId <> '9'));
     Result:= Foreign.Lines <> nil;
     if not Result then
       Exit;
