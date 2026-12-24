@@ -32,6 +32,9 @@ type
     [Test] procedure T1_ControlNoDeathCompletes;
     /// <summary>The server dies after its 2nd answer, again after the restart: ONE restart, then INCOMPLETE, exit 3, never complete.</summary>
     [Test] procedure T2_DeathRestartsOnceThenIncomplete;
+    /// <summary>The same death, but the process lives on for a while after its pipes are closed: a broken pipe is a lost server, so
+    /// the counts are those of T2.</summary>
+    [Test] procedure T2b_SlowDeathIsADeathToo;
     /// <summary>A unit that does not compile: hovers answer null, they are counted as null, no crash, the run finishes.</summary>
     [Test] procedure T3_NonCompilingUnitCountsNulls;
     /// <summary>The server access-violates on the shutdown request after all 3 sites were answered: COMPLETE, exit 0, one warning line.</summary>
@@ -100,6 +103,7 @@ begin
   SetEnvironmentVariable('DRAGLINT_STUB_LOG', nil);
   SetEnvironmentVariable('DRAGLINT_STUB_DIE_AFTER', nil);
   SetEnvironmentVariable('DRAGLINT_STUB_DIE_CODE', nil);
+  SetEnvironmentVariable('DRAGLINT_STUB_DIE_SLOW', nil);
   SetEnvironmentVariable('DRAGLINT_STUB_AV_ON', nil);
   SetEnvironmentVariable('DRAGLINT_STUB_FAIL_FIRST', nil);
   FreeAndNil(FFx);
@@ -156,6 +160,12 @@ begin
   Assert.AreEqual(2, StubStarts, 'the original and the one restart, no third process');
   Assert.IsTrue(Num(R, 'answered') < 3, 'not all sites answered; ' + R.Out);
   Assert.IsTrue(Num(R, 'answered') >= 1, 'what was answered before the death is kept; ' + R.Out);
+end;
+
+procedure TDLV220Lsps1tTailsTest.T2b_SlowDeathIsADeathToo;
+begin
+  SetEnvironmentVariable('DRAGLINT_STUB_DIE_SLOW', '1500');
+  T2_DeathRestartsOnceThenIncomplete;
 end;
 
 procedure TDLV220Lsps1tTailsTest.T3_NonCompilingUnitCountsNulls;
