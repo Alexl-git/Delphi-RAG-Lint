@@ -1,4 +1,4 @@
-unit DLT.Area.V250useafterfree25;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-23 USEAFTERFREE25: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
+unit DLT.Area.V250useafterfree25;  // dl:ok unit-used-by-no-unit@0eea -- USEAFTERFREE25: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
 
 /// <summary>Area manifest "v250useafterfree25": tests of the 2.5 lane USEAFTERFREE25 (use-after-free refill rule shared
 /// with double-free).</summary>

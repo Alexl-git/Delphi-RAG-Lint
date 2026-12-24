@@ -1,4 +1,4 @@
-unit DLT.Area.V250boundfn25;
+unit DLT.Area.V250boundfn25;  // dl:ok unit-used-by-no-unit@0d18 -- REVIEWED 2026-12-23 INT25-B: area manifest, listed by DLTester1.dpr for its initialization
 
 /// <summary>Area manifest "v250boundfn25": 2.5 -- index-possibly-out-of-range sees an array shrunk anywhere in a loop around the access.</summary>
 

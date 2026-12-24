@@ -14,7 +14,7 @@ uses
 
 type
   /// <summary>interface-reference-cycle weak / unsafe / wrapper shapes and the strong-cycle control.</summary>
-  [TestFixture]  // dl:ok middle-man@8b83 -- REVIEWED 2026-12-23 IFACECYCLE25: DLTester twin house shape (TC4Rec recorder + TestCaseProvider), the fixture forwards to the recorder by design
+  [TestFixture]  // dl:ok middle-man@e3d9 -- IFACECYCLE25: DLTester twin house shape (TC4Rec recorder + TestCaseProvider), the fixture forwards to the recorder by design
   [Category('v250ifacecycle25')]
   TDLTV250ifacecycle25CycleTest = class
   strict private

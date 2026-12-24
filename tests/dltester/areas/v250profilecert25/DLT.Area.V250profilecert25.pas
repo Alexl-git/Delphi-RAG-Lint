@@ -1,4 +1,4 @@
-unit DLT.Area.V250profilecert25;
+unit DLT.Area.V250profilecert25;  // dl:ok unit-used-by-no-unit@6255 -- REVIEWED 2026-12-23 INT25-B: area manifest, listed by DLTester1.dpr for its initialization
 
 /// <summary>Area manifest "v250profilecert25": 2.5 -- lint-all hands TProjectLintRules.Run only the project-rule ids the run keeps (a --profile), so a non-selected project rule block is not entered.</summary>
 

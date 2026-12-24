@@ -51,8 +51,7 @@ type
 implementation
 
 uses
-  System.SysUtils,
-  System.StrUtils;
+  System.SysUtils;
 
 const
   CR = #13#10;
