@@ -5280,10 +5280,10 @@ begin
       field order; fields keep their meanings. }
     var SectionFailedFiles: Integer:= Indexer.FailedFiles;
     var SectionCommitted: Integer:= Max(0, Indexer.ParsedFiles - SectionFailedFiles);
-    Writeln(Format('=== %s%s -> %s : files=%d symbols=%d refs=%d walked=%d attempted=%d up-to-date=%d committed=%d [%.1fs, %s] parse-errors=%d ===',
+    Writeln(Format('=== %s%s -> %s : files=%d symbols=%d refs=%d walked=%d attempted=%d up-to-date=%d committed=%d [%.1fs, %s] parse-errors=%d skipped-non-unit=%d ===',  // dl:ok locale-sensitive-conversion@292c -- REVIEWED 2026-12-23 v250 LIBNONUNIT25: the %.1f elapsed is pre-existing; this change only appended skipped-non-unit=
       [AItem.Name, PlatSuffix, AItem.DbPath, Store.CountFiles, Store.CountSymbols,
        Store.CountReferences, Length(Indexer.VisitedFiles), Indexer.ParsedFiles,
-       Indexer.SkippedUpToDate, SectionCommitted, Elapsed, RateStr, Indexer.ParseErrorFiles]));
+       Indexer.SkippedUpToDate, SectionCommitted, Elapsed, RateStr, Indexer.ParseErrorFiles, Indexer.SkippedNonUnitFiles]));
     { F1: a section with a file that failed to store is a FAILED section -- the
       failed file keeps its old rows. Read the count before the warm below
       releases the indexer. The rule cache is still warmed: the rows that did
@@ -7914,6 +7914,7 @@ begin
     var DepthBeforeTick: Integer:= Indexer.DepthReparsed;      // 2.4 IDXFLAGS24: same delta rule
     var OversizeBeforeTick: Integer:= Length(Indexer.OversizeSkipped); // GH #26: same delta rule
     var ParseErrBeforeTick: Integer:= Indexer.ParseErrorFiles; // v1511 D02: same delta rule
+    var NonUnitBeforeTick: Integer:= Indexer.SkippedNonUnitFiles; // 2.5 LIBNONUNIT25: same delta rule
     if AArgs.Watch then Writeln(Format('[%s] Indexing tick (interval=%ds)...', [FormatDateTime('hh:nn:ss', NowLocal), Interval]))
     else if not AArgs.ResolveOnly then Writeln('Indexing...');
     { --resolve-only: re-derive the edges from parses the index ALREADY holds,
@@ -8377,6 +8378,9 @@ begin
       Writeln(Format('Depth: re-parsed %d file(s) whose stored parse was %s (this run is %s).',
         [Indexer.DepthReparsed - DepthBeforeTick, if DP.EmitUsageRefs then 'shallow' else 'deep', if DP.EmitUsageRefs then '--deep' else '--shallow']));
     end;
+    { 2.5 LIBNONUNIT25: a folder walk's non-units, last and only when there are any. }
+    if Indexer.SkippedNonUnitFiles - NonUnitBeforeTick > 0 then
+      ParseErrNote:= ParseErrNote + ', skipped-non-unit=' + IntToStr(Indexer.SkippedNonUnitFiles - NonUnitBeforeTick);
     if Indexer.SkippedUpToDate - SkippedBeforeTick > 0 then Writeln(Format(
         'Done. Files: %d, Symbols: %d, Refs: %d, skipped %d up-to-date%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, Indexer.SkippedUpToDate - SkippedBeforeTick, FailedNote, Elapsed, ParseErrNote]))
     else Writeln(Format('Done. Files: %d, Symbols: %d, Refs: %d%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, FailedNote, Elapsed, ParseErrNote]));  // dl:ok locale-sensitive-conversion@f9e5 -- REVIEWED 2026-11-16 v1511 D02: the Done line's %.2f elapsed is pre-existing (its sibling above is identical); this change only appended ParseErrNote

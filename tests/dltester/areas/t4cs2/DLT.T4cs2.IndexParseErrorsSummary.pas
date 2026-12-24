@@ -77,13 +77,13 @@ begin
     var LineA: string;
     var TxtA: string:= RunIdx(Fx, 'A', Fx.P('srcA'), LineA);
     FRec.Add(ID_A_FOUND, LineA <> '', TxtA);
-    FRec.Add(ID_A_ZERO, C4Rx(LineA, '\] parse-errors=0 ===\s*$'), LineA);
+    FRec.Add(ID_A_ZERO, C4Rx(LineA, '\] parse-errors=0 skipped-non-unit=0 ===\s*$'), LineA);
     Fx.Put('srcB\uGood.pas', GOOD);
     Fx.Put('srcB\uBad.pas', BAD);
     var LineB: string;
     var TxtB: string:= RunIdx(Fx, 'B', Fx.P('srcB'), LineB);
     FRec.Add(ID_B_DIAG, C4Rx(TxtB, 'parse error \['), TxtB);
-    FRec.Add(ID_B_ONE, C4Rx(LineB, '\] parse-errors=1 ===\s*$'), LineB);
+    FRec.Add(ID_B_ONE, C4Rx(LineB, '\] parse-errors=1 skipped-non-unit=0 ===\s*$'), LineB);
     FRec.Add(ID_B_ORDER, C4Rx(LineB, 'committed=\d+ \[[^\]]+\] parse-errors='), LineB);
   finally
     Fx.Free;

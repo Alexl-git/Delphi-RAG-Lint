@@ -48,7 +48,7 @@ type
   end;
 
 const
-  SummaryRx = '===\s*(?<name>\S+)[^\r\n]*?\sfiles=(?<files>\d+)\s+symbols=(?<symbols>\d+)\s+refs=(?<refs>\d+)\s+walked=(?<walked>\d+)\s+attempted=(?<attempted>\d+)\s+up-to-date=(?<utd>\d+)\s+committed=(?<committed>\d+)\s+\[(?<secs>\d+(?:\.\d+)?)s,\s*(?<rate>[^\]]+)\]\s*parse-errors=(?<perr>\d+)\s*===';
+  SummaryRx = '===\s*(?<name>\S+)[^\r\n]*?\sfiles=(?<files>\d+)\s+symbols=(?<symbols>\d+)\s+refs=(?<refs>\d+)\s+walked=(?<walked>\d+)\s+attempted=(?<attempted>\d+)\s+up-to-date=(?<utd>\d+)\s+committed=(?<committed>\d+)\s+\[(?<secs>\d+(?:\.\d+)?)s,\s*(?<rate>[^\]]+)\]\s*parse-errors=(?<perr>\d+)(?:\s+skipped-non-unit=\d+)?\s*===';
   OversizeRx = '^\s*SKIP\s+.+?:\s+\d+\s+KB exceeds parse limit';
   AllSkipRx = '^\s*SKIP\s+';
   RateRx = '^\d+ attempted/min$';

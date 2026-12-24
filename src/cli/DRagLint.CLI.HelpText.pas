@@ -53,7 +53,7 @@ begin
   Writeln('                               all. DRAGLINT_RULE_CACHE_WARM=<mode> sets the default. A background warm keeps the');
   Writeln('                               index OPEN until it ends, so a script that deletes the index right after should keep');
   Writeln('                               wait; a newer background warm of the same index stops the older one.');
-  Writeln('                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).');
+  Writeln('                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1); a folder walk adds , skipped-non-unit=N when it met files that are not compilation units (2.5).');
   Writeln('                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`');
   Writeln('                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.');
   Writeln('  drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)');
@@ -1166,7 +1166,7 @@ begin
     Writeln('                               all. DRAGLINT_RULE_CACHE_WARM=<mode> sets the default. A background warm keeps the');
     Writeln('                               index OPEN until it ends, so a script that deletes the index right after should keep');
     Writeln('                               wait; a newer background warm of the same index stops the older one.');
-    Writeln('                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).');
+    Writeln('                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1); a folder walk adds , skipped-non-unit=N when it met files that are not compilation units (2.5).');
     Writeln('                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`');
     Writeln('                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.');
     Writeln('  drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)');
