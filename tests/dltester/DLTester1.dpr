@@ -1025,7 +1025,8 @@ uses
   DLT.Area.V260ormtzddl26 in 'areas\v260ormtzddl26\DLT.Area.V260ormtzddl26.pas',
   DLT.V260ormtzddl26.TimeZone in 'areas\v260ormtzddl26\DLT.V260ormtzddl26.TimeZone.pas',
   DLT.Area.V260orminst26 in 'areas\v260orminst26\DLT.Area.V260orminst26.pas',
-  DLT.V260orminst26.Instant in 'areas\v260orminst26\DLT.V260orminst26.Instant.pas';
+  DLT.V260orminst26.Instant in 'areas\v260orminst26\DLT.V260orminst26.Instant.pas',
+  DLT.V260orminst26.Service in 'areas\v260orminst26\DLT.V260orminst26.Service.pas';
 
 const
   EXIT_FAILED = 1;
