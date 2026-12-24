@@ -1064,6 +1064,18 @@ const
     nothing, DRagLint.Lint.InitSections). Read from the collectors, pinned by DLT.V250dprlessrules25. A .dpk is not a root. }
   PROGRAM_FILE_RULES: array[0..2] of string = ('unit-used-by-no-unit', 'init-order-hazard', 'finalization-after-dependency');
 
+/// <summary>True when the command line's verb takes --save (2.6 KNOWN26).</summary>
+/// <param name="AVerb">The verb, ParamStr(1).</param>
+/// <returns>True for compare, metrics, repo update-orm and repo gen-dataservice; every other verb ignored the switch
+/// without a word, so ParseArgs refuses it there.</returns>
+function SaveFlagTaken(const AVerb: string): Boolean;
+begin
+  Result:= MatchText(AVerb, ['compare', 'metrics']);
+  if SameText(AVerb, 'repo') then
+    for var K: Integer:= 2 to ParamCount do
+      Result:= Result or MatchText(ParamStr(K), ['update-orm', 'gen-dataservice']);  // dl:ok repeated-string-literal -- REVIEWED 2026-12-24 KNOWN26: CLI words, typed as the user types them, like in the repo dispatcher
+end;
+
 /// <summary>Prints the own help of a menu verb (menu-tree --help / menu-drift --help): the `help` line of its surface in features\entries\menu-tree.json, not the global banner.</summary>
 /// <param name="AVerb">menu-tree or menu-drift.</param>
 /// <remarks>The text is generated from the registry entry (WriteVerbHelp); DLTester DLT.T4bs2.MenuVerbHelp fails on drift and on a hard-coded copy.</remarks>
@@ -2266,7 +2278,12 @@ begin
     end
     else if (A = '--out-root') and (i < ParamCount) then begin Inc(i); Result.CompareOutRoot:= ParamStr(i); end // dl:ok multiple-statements-per-line@6fd9 -- REVIEWED 2026-10-26: the ParseArgs one-line value-flag arm shape shared by every sibling arm
     else if A = '--auto' then Result.CompareAuto:= True
-    else if A = '--save' then Result.CompareSave:= True
+    else if A = '--save' then
+    begin
+      if not SaveFlagTaken(Result.Command) then
+        raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A + ' (only compare, metrics, repo update-orm and repo gen-dataservice take it)');
+      Result.CompareSave:= True;
+    end
     else if A = '--update-doc' then Result.UpdateDoc:= True
     { 1.53 SETTINGS-CORE: settings key/value words and --local are read from ParamStr by DRagLint.CLI.Settings }
     else if (Result.Command = 'settings') and ((A = '--local') or not A.StartsWith('--')) then begin end
@@ -4533,6 +4550,10 @@ resourcestring { 2.6 INDEXTAIL26-2: sections that share one database }
   RSharedRebuildRefused = 'ERROR: --rebuild refused: %s is shared with section(s) %s, which this run does not build.';
   RSharedRebuildAll     = '  To rebuild the whole database:     index --all%s --only "%s" --rebuild';
   RSharedReparseNamed   = '  To re-parse only what you named:   index --all%s --only "%s" --force-reparse';
+  RSharedRebuildWhy     = '  --rebuild clears the WHOLE database before the walk, so the files of those sections would be lost. Nothing was changed.';
+  RSharedReparseProject = '  To re-parse only this project:     index --project "%s" --db "%s" --force-reparse';
+  RSharedOutsideClosure = 'scope: %d indexed file(s) are outside this project''s compile closure (NOT evicted -- the database is shared with section(s) %s).';
+  RSharedMarkStays      = 'note: %s stays marked as an unfinished rebuild: it is shared by several sections. Finish it with: index --all --only "%s"';
   RSharedMarkNotCleared = 'ERROR: %s: the rebuild_in_progress mark could not be cleared: %s: %s';
 
 var
@@ -4550,10 +4571,6 @@ var
 /// <returns>Explicit --platform, else the item's own platform, else the active platform of the
 /// section's .dproj. '' (after one visible NOTE) when none is known; never a silent Win32.</returns>
 /// <remarks>Before this a closure section arrived with Platform = '' and the library was picked
-  RSharedRebuildWhy     = '  --rebuild clears the WHOLE database before the walk, so the files of those sections would be lost. Nothing was changed.';
-  RSharedReparseProject = '  To re-parse only this project:     index --project "%s" --db "%s" --force-reparse';
-  RSharedOutsideClosure = 'scope: %d indexed file(s) are outside this project''s compile closure (NOT evicted -- the database is shared with section(s) %s).';
-  RSharedMarkStays      = 'note: %s stays marked as an unfinished rebuild: it is shared by several sections. Finish it with: index --all --only "%s"';
 /// from the CWD / manifest default, so a Win64 project could bind against library-Win32.</remarks>
 function SectionLibraryPlatform(const AItem: TPlanSection): string;
 begin
@@ -4756,23 +4773,6 @@ begin
   end;
 end;
 
-function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@3f75, cyclomatic-complexity@0db5, method-too-long@2d6b, too-many-parameters@5cab -- REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail
-  AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
-  AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
-  ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
-var
-  Store          : ISymbolStore                              ;
-  Indexer        : IIndexer                                  ;
-  DParser        : TDelphi13Parser                           ;
-  Cl             : TClosureResolver                          ;
-  Resolver       : DRagLint.Project.Resolver.TProjectResolver;
-  CR             : TClosureResult                            ;
-  F              : string                                    ;
-  W              : string                                    ;
-  ExDir          : string                                    ;
-  T0             : TStopwatch                                ;
-  Elapsed        : Double                                    ;
-  ProjectFile    : string                                    ;
 /// <summary>Adds what the other sections on a database cover to an eviction scope (2.6 INDEXTAIL26-2, KNOWN26).</summary>
 /// <param name="APeers">The other sections (SharedDbPeers or ProjectRunPeers); nil adds nothing.</param>
 /// <param name="AStore">The shared database.</param>
@@ -4850,6 +4850,23 @@ begin
   Result:= string.Join(',', Names);
 end;
 
+function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@3f75, cyclomatic-complexity@0db5, method-too-long@2d6b, too-many-parameters@5cab -- REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail
+  AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
+  AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
+  ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
+var
+  Store          : ISymbolStore                              ;
+  Indexer        : IIndexer                                  ;
+  DParser        : TDelphi13Parser                           ;
+  Cl             : TClosureResolver                          ;
+  Resolver       : DRagLint.Project.Resolver.TProjectResolver;
+  CR             : TClosureResult                            ;
+  F              : string                                    ;
+  W              : string                                    ;
+  ExDir          : string                                    ;
+  T0             : TStopwatch                                ;
+  Elapsed        : Double                                    ;
+  ProjectFile    : string                                    ;
   ExcludePatterns: TArray<string>                            ;
   Scope          : TArray<string>                            ; { ExpandProjectScope's result: what the guard tests AND what gets indexed }
   { One formatted reason per project file in this section that yielded NO source,
@@ -7702,6 +7719,18 @@ begin
     end;
   end;
 
+  { 2.6 KNOWN26: the protections `index --all` has for a database that several sections share (INDEXTAIL26). }
+  var RunPeers: TArray<TPlanSection>:= nil;
+  if AArgs.ProjectPath <> '' then RunPeers:= ProjectRunPeers(TargetManifest, ResolvedDb, AArgs.ProjectPath);
+  if AArgs.Rebuild and (Length(RunPeers) > 0) and TFile.Exists(ResolvedDb) then
+  begin
+    Writeln(ErrOutput, Format(RSharedRebuildRefused, [ResolvedDb, SectionNamesText(RunPeers)]));
+    Writeln(ErrOutput, RSharedRebuildWhy);
+    Writeln(ErrOutput, Format(RSharedRebuildAll, ['', string.Join(',', ManifestSectionsOnDb(TargetManifest, ResolvedDb))]));
+    Writeln(ErrOutput, Format(RSharedReparseProject, [AArgs.ProjectPath, ResolvedDb]));
+    Exit(2);
+  end;
+
   { #17: another run owns this database. --dry-run writes nothing (an in-memory
     store), so it never takes the lock and runs beside a writer. }
   if (not AArgs.DryRun) and (not AcquireIndexLock(ResolvedDb)) then Exit(2);
@@ -7719,18 +7748,6 @@ begin
     project_tag every project-scoped run stamps (D27).
 
     BEFORE Migrate, so a refusal leaves the file byte-identical. A blank tag (a
-  { 2.6 KNOWN26: the protections `index --all` has for a database that several sections share (INDEXTAIL26). }
-  var RunPeers: TArray<TPlanSection>:= nil;
-  if AArgs.ProjectPath <> '' then RunPeers:= ProjectRunPeers(TargetManifest, ResolvedDb, AArgs.ProjectPath);
-  if AArgs.Rebuild and (Length(RunPeers) > 0) and TFile.Exists(ResolvedDb) then
-  begin
-    Writeln(ErrOutput, Format(RSharedRebuildRefused, [ResolvedDb, SectionNamesText(RunPeers)]));
-    Writeln(ErrOutput, RSharedRebuildWhy);
-    Writeln(ErrOutput, Format(RSharedRebuildAll, ['', string.Join(',', ManifestSectionsOnDb(TargetManifest, ResolvedDb))]));
-    Writeln(ErrOutput, Format(RSharedReparseProject, [AArgs.ProjectPath, ResolvedDb]));
-    Exit(2);
-  end;
-
     fresh DB, a folder scan, an index older than 1.18.0) carries no claim and
     proceeds.
 
@@ -8310,6 +8327,8 @@ begin
       CondIn.SearchPaths:= IdxSearchPaths;
       CondIn.Scope      := Folders;
       CondIn.DryEvict   := AArgs.NoPrune;
+      for var Peer: TPlanSection in RunPeers do
+        if Peer.Mode = smClosure then CondIn.KeepOthers:= True; { 2.6 KNOWN26: its copies are in the same project_copies table }
       { 1.70 LIBSPEED: a NEW index bound against named libraries may take the copies' finished rows from a seed }
       if DbWasEmpty and not AArgs.Watch and not AArgs.ForceReparse and not AArgs.Rebuild then
       begin
@@ -8327,8 +8346,6 @@ begin
       for var StoredCopy: TProjectCopyRow in Store.GetProjectCopies do
         CondScope:= CondScope + [StoredCopy.Path];
     { --prune: drop rows for source that has been deleted, moved or renamed since
-      for var Peer: TPlanSection in RunPeers do
-        if Peer.Mode = smClosure then CondIn.KeepOthers:= True; { 2.6 KNOWN26: its copies are in the same project_copies table }
       the last run. The incremental walk adds and refreshes but has no notion of
       a file that went away, so without this the linter goes on reporting against
       paths that do not exist (measured: ~249 of 674 findings on a project after
