@@ -1,7 +1,7 @@
 unit DLT.T3s6.IndexAllJobsSpawnsWorkers;
 
 /// <summary>Twin of run_index_all_jobs_spawns_workers.ps1: `index --all --jobs N` must actually spawn N workers, and a parallel run must do the SAME WORK as a sequential one (docs\INBOX-index-all-jobs-is-silently-ignored.md). A scratch folder holds a probe manifest (.drag-lint.json) with three sections of 250 inert units each; every run is restricted with --only and a dry-run first asserts the plan is EXACTLY the three probe sections. The sequential control (--jobs 1) must measure as EXACTLY one engine process and print no parallel summary; the defect case (--jobs 3, no --config) must show more than one concurrent engine, no "requires --config" note, the "parallel build: 3/3 sections OK (jobs=3)" summary and the same table counts as the sequential index; --resolve-only must reach the children (no section parsed, by contrast with the run without the flag); an explicit --config still parallelises.</summary>
-/// <remarks>24 runner checks -> 24 tests, 1:1; the runner prints two ids twice ("more than one concurrent engine" and "JobsProbeX matches the sequential index"), the twin prefixes them with the part ("THE DEFECT:" / "REGRESSION:") because test ids must be unique. The runner SAMPLES the live process table while the engine is in flight (Get-CimInstance Win32_Process, command line holding "JobsProbe"), so every probe run is a pwsh child (areas\t3s6\fixtures\probe_run.ps1: the runner's Probe-Run verbatim, prints "PROBE exit=n max=n"); the dry-run and the `schema` table counts are spawned engines. Run this twin on its own: another probe run at the same time would add engines to the count. Category t3s6.</remarks>
+/// <remarks>24 runner checks -> 24 tests, 1:1; the runner prints two ids twice ("more than one concurrent engine" and "JobsProbeX matches the sequential index"), the twin prefixes them with the part ("THE DEFECT:" / "REGRESSION:") because test ids must be unique. The runner SAMPLES the live process table while the engine is in flight (Get-CimInstance Win32_Process, command line holding "JobsProbe"), so every probe run has a sampler thread beside the engine (TProbeSampler: WMI Win32_Process in its own COM apartment, the largest count of one sample; the runner's probe_run.ps1 was deleted in 2.6 PS26-11); the dry-run and the `schema` table counts are spawned engines. Run this twin on its own: another probe run at the same time would add engines to the count. Category t3s6.</remarks>
 
 interface
 
@@ -33,7 +33,12 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  System.Classes,
+  System.Math,
   System.RegularExpressions,
+  System.Variants,
+  System.Win.ComObj,
+  Winapi.ActiveX,
   Winapi.Windows,
   DLT.Paths,
   DLT.Process,
@@ -57,6 +62,73 @@ type
     Out: string;
   end;
 
+  /// <summary>Raised in the probe run when its sampler thread could not read the process table.</summary>
+  EProbeSampler = class(Exception);
+
+  /// <summary>Samples the process table (WMI Win32_Process, as the runner's probe script did) while a probe run is in flight: the most engines seen whose command line holds 'JobsProbe'.</summary>
+  /// <remarks>Own COM apartment; the largest count of one sample is kept. A WMI failure ends the thread and is kept in Failed, so a sampler that never saw the table cannot read as "1 engine".</remarks>
+  TProbeSampler = class(TThread)
+  strict private
+    FMaxProcs: Integer;
+    FFailed: string;
+    procedure Sample(const pSvc: OleVariant);
+  protected
+    procedure Execute; override;
+  public
+    /// <summary>Starts sampling at once.</summary>
+    constructor Create;
+    /// <summary>Most concurrent probe engines of any sample.</summary>
+    property MaxProcs: Integer read FMaxProcs;
+    /// <summary>The WMI error text, '' when the sampling worked.</summary>
+    property Failed: string read FFailed;
+  end;
+
+const
+  SAMPLE_PERIOD_MS = 50;
+  ENGINE_QUERY = 'SELECT CommandLine FROM Win32_Process WHERE Name = ''drag-lint.exe''';
+
+constructor TProbeSampler.Create;
+begin
+  inherited Create(False);
+end;
+
+procedure TProbeSampler.Sample(const pSvc: OleVariant);
+begin
+  var Rows: OleVariant:= pSvc.ExecQuery(ENGINE_QUERY);
+  var Enum: IEnumVariant:= IUnknown(Rows._NewEnum) as IEnumVariant;
+  var Item: OleVariant;
+  var Got: Cardinal;
+  var N: Integer:= 0;
+  while Enum.Next(1, Item, Got) = S_OK do
+  begin
+    var Cmd: Variant:= Item.CommandLine;
+    if (not VarIsNull(Cmd)) and string(Cmd).ToLower.Contains('jobsprobe') then
+      Inc(N);
+    Item:= Unassigned;
+  end;
+  FMaxProcs:= Max(FMaxProcs, N);
+end;
+
+procedure TProbeSampler.Execute;
+begin
+  try
+    CoInitializeEx(nil, COINIT_MULTITHREADED);
+    try
+      var Loc: OleVariant:= CreateOleObject('WbemScripting.SWbemLocator');
+      var Svc: OleVariant:= Loc.ConnectServer('.', 'root\cimv2');
+      while not Terminated do
+      begin
+        Sample(Svc);
+        Sleep(SAMPLE_PERIOD_MS);
+      end;
+    finally
+      CoUninitialize;
+    end;
+  except  // dl:ok try-except-swallowed@7b48 -- REVIEWED 2026-12-24 PS26-11: a thread cannot raise into the test; the text is kept in Failed and ProbeRun raises EProbeSampler from it
+    on E: Exception do
+      FFailed:= E.ClassName + ': ' + E.Message;
+  end;
+end;
 /// <summary>Writes the inert fixture units of one section (7-bit ASCII, CRLF).</summary>
 procedure MakeSection(const pDir, pSection: string);
 begin
@@ -96,24 +168,31 @@ begin
     Winapi.Windows.DeleteFile(PChar(pFx.P(S + '.sqlite')));
 end;
 
-/// <summary>One probe run in a pwsh child (the runner's Probe-Run); the extra arguments are joined with "|" behind one placeholder element.</summary>
+/// <summary>One probe run (the runner's Probe-Run): the engine runs index --all --only from the fixture folder, so discovery finds .drag-lint.json, while a sampler thread counts the concurrent probe engines.</summary>
 function ProbeRun(pFx: TC4Fx; const pLabel: string; const pExtra: array of string): TProbe;
 begin
-  var Extra: string:= 'x';
+  var Args: TArray<string>:= ['index', '--all', '--only', Only];
   for var S: string in pExtra do
-    Extra:= Extra + '|' + S;
-  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\dltester\areas\t3s6\fixtures\probe_run.ps1'), '-Exe', TT3.Exe, '-WorkDir', pFx.Work, '-Label', pLabel,
-    '-Only', Only, '-ExtraArgs', Extra], '', ProbeTimeoutMs);
-  Result.Code:= -1;
-  Result.MaxProcs:= 0;
-  var M: TMatch:= TRegEx.Match(R.StdOut, 'PROBE exit=(-?\d+) max=(\d+)');
-  if M.Success then
-  begin
-    Result.Code:= StrToInt(M.Groups[1].Value);
-    Result.MaxProcs:= StrToInt(M.Groups[2].Value);
+    Args:= Args + [S];
+  var Sampler: TProbeSampler:= TProbeSampler.Create;
+  var R: TDLProcResult;
+  try
+    R:= TDLProcess.Run(TT3.Exe, Args, pFx.Work, ProbeTimeoutMs);
+  finally
+    Sampler.Terminate;
+    Sampler.WaitFor;
   end;
-  var O: string:= pFx.P(pLabel + '.out');
-  Result.Out:= (if TFile.Exists(O) then TFile.ReadAllText(O) else '') + #10 + (if TFile.Exists(O + '.err') then TFile.ReadAllText(O + '.err') else '');
+  try
+    if Sampler.Failed <> '' then
+      raise EProbeSampler.Create('probe sampler: ' + Sampler.Failed);
+    Result.Code:= (if R.TimedOut then -1 else R.ExitCode);
+    Result.MaxProcs:= Sampler.MaxProcs;
+  finally
+    Sampler.Free;
+  end;
+  Result.Out:= R.StdOut + #10 + R.StdErr;
+  TFile.WriteAllText(pFx.P(pLabel + '.out'), R.StdOut);
+  TFile.WriteAllText(pFx.P(pLabel + '.out.err'), R.StdErr);
 end;
 
 procedure TDLT3s6IndexAllJobsSpawnsWorkersTest.SetupFixture;
