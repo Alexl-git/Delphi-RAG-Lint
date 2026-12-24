@@ -696,6 +696,8 @@ uses
   DLT.Area.V260purityfileage26 in 'areas\v260purityfileage26\DLT.Area.V260purityfileage26.pas',
   DLT.V260purityfileage26.PurityFixture in 'areas\v260purityfileage26\DLT.V260purityfileage26.PurityFixture.pas',
   DLT.V260purityfileage26.LazyImport in 'areas\v260purityfileage26\DLT.V260purityfileage26.LazyImport.pas',
+  DLT.Area.V260puritycache26 in 'areas\v260puritycache26\DLT.Area.V260puritycache26.pas',
+  DLT.V260puritycache26.CacheShapes in 'areas\v260puritycache26\DLT.V260puritycache26.CacheShapes.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
   DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',
