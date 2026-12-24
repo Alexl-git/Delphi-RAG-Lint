@@ -2159,6 +2159,12 @@ const
   // opened through a helper this list does not name is invisible.
   TOUCH_TYPE_FILE    : array[0..3] of string = ('TFile', 'TDirectory', 'TPath', 'TStreamWriter');
   TOUCH_BARE_FILE    : array[0..3] of string = ('AssignFile', 'Rewrite', 'Reset', 'CloseFile');
+  // 2.5 FPFIX25-6: TPath members that only work on path TEXT (no file, no directory, no environment read): a
+  // routine that merely joins or splits a path does not touch the file system. GetTempPath, GetTempFileName,
+  // GetHomePath and the like are NOT here -- they read the environment or create a file.
+  TOUCH_PATH_TEXT    : array[0..9] of string = ('Combine', 'GetFileName', 'GetFileNameWithoutExtension',
+    'GetExtension', 'GetDirectoryName', 'ChangeExtension', 'IsRelativePath', 'IsPathRooted', 'HasExtension',
+    'GetPathRoot');
   TOUCH_TYPE_REGISTRY: array[0..1] of string = ('TRegistry', 'TRegistryIniFile');
   TOUCH_TYPE_NETWORK : array[0..3] of string = ('THTTPClient', 'TIdHTTP', 'TNetHTTPClient', 'TIdTCPClient');
   TOUCH_TXN_START    : array[0..0] of string = ('StartTransaction');
@@ -2223,6 +2229,8 @@ begin
 
   if N.NodeType = 'exprDot' then
   begin
+    if SameText(IdentText(N.ChildByField('lhs')), 'TPath') and MatchText(IdentText(N.ChildByField('rhs')), TOUCH_PATH_TEXT) then
+      Exit; // 2.5 FPFIX25-6: a path-text member is no file-system touch
     MarkMember(IdentText(N.ChildByField('rhs')));
     WalkTouches(N.ChildByField('lhs'), ASrc, AFlags);
     Exit;

@@ -658,6 +658,8 @@ uses
   DLT.V230memoex23.MemoChain in 'areas\v230memoex23\DLT.V230memoex23.MemoChain.pas',
   DLT.Area.V230cqsmemo23 in 'areas\v230cqsmemo23\DLT.Area.V230cqsmemo23.pas',
   DLT.V230cqsmemo23.CqsMemo in 'areas\v230cqsmemo23\DLT.V230cqsmemo23.CqsMemo.pas',
+  DLT.Area.V250fpfix256 in 'areas\v250fpfix256\DLT.Area.V250fpfix256.pas',
+  DLT.V250fpfix256.EffectShapes in 'areas\v250fpfix256\DLT.V250fpfix256.EffectShapes.pas',
   DLT.Area.V240cqstail24 in 'areas\v240cqstail24\DLT.Area.V240cqstail24.pas',
   DLT.V240cqstail24.CacheMemo in 'areas\v240cqstail24\DLT.V240cqstail24.CacheMemo.pas',
   DLT.Area.V240fpfix246 in 'areas\v240fpfix246\DLT.Area.V240fpfix246.pas',
