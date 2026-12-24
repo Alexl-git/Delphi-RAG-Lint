@@ -24,6 +24,8 @@ An interface with exactly one implementor, or a class with exactly one direct de
 
 Limits, stated: only ancestor references the index resolved are counted, so a heir in a unit outside the index is not seen (that is why the rule is a hint and OFF by default); an interface with NO implementor is not reported (it is another rule's business); a second implementor that is yet to come or a test double is a reason for a `dl:ok` review, not a defect of the rule.
 
+Silent: an interface whose ancestor interface has other implementing classes in the project (one contract per entity is a family; since 2.6 the ancestor may be declared in a unit of a package the project requires), and an interface a Spring4D container registers or resolves.
+
 ## Estimated repair time (G-52)
 `lint-all` prints one extra line after its summary (text output only; never under `--json`, `--format json` or SARIF):
 

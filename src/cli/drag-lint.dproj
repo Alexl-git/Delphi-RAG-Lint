@@ -222,6 +222,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.ClassMetrics.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.DocRules.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.Resolver.pas"/>
+        <DCCReference Include="..\project\DRagLint.Project.RequiredPackages.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.TargetStudio.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.OwnRoots.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.Settings.pas"/>
