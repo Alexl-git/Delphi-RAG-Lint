@@ -56,11 +56,13 @@ ancestors are not all known.
 ## Common to all three
 
 A class whose ancestor chain is not completely known is never judged. The class written after `inherited Name:` can be out
-of date, so its values count only when some form creates an object of that name and class. A property or value that the
+of date, so its values count only when some form creates an object of that name and class. A property or value that
+the source declares in a conditional branch the index did not take is not reported. A property or value that the
 source declares in a conditional branch the index did not take is not reported.
 
 ## Measured
 
-2.7 engine, about 1600 form files (four applications, the drag-lint tools, the DevExpress demos and the JVCL examples): 24
-findings, all true. The two forms with 20 of them and one form per remaining pattern were loaded with `TReader`, and
-it raised the error the rule names. The two new rules are OFF because few different patterns were found.
+2.7 engine, 2380 form files (four applications, the drag-lint tools, the DevExpress demos, the JVCL examples and the old
+JVCL test tree): 32 findings, all true. 27 were confirmed by loading the form, or the property on the same class, with
+`TReader`, which raised the error the rule names; the other 5 by reading the source of the class the form uses. The two new
+rules are OFF because few different patterns were found.

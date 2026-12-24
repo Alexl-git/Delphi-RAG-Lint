@@ -615,7 +615,7 @@ begin
     begin
       var Text: TStringList:= TStringList.Create;
       try
-        Text.LoadFromFile(Path);
+        Text.LoadFromFile(Path, TEncoding.ANSI);   { only identifiers are compared; a BOM still wins }
         All:= Text.ToStringArray;
       finally
         Text.Free;

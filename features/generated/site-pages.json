@@ -1756,7 +1756,7 @@
     "version": "2.4.0"
   },
   "features/v270-dfm-load-rules.md": {
-    "hash": "efc70d58b2bc624e9e78b5497c421b35c3d1b6a280bcfdfcc1457a6c00ab5d2f",
+    "hash": "8f4b98681fe58c98ee3f8842af227095e958abc55d66a3eb38347080f201f13b",
     "version": "2.4.0"
   },
   "features/verify-before-write.md": {
