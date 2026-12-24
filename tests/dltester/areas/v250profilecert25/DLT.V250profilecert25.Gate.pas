@@ -91,7 +91,7 @@ begin
     SetEnvironmentVariable(PChar('DRAGLINT_DEBUG'), PChar('1'));
     SetEnvironmentVariable(PChar('DRAGLINT_PROFILE'), PChar('1'));
     try
-      var Full: TDLRunResult:= TTwinKit.Eng(Fx, ['lint-all', '--db', Fx.Db, '--no-reindex', '--library-db', 'none', '--json']);
+      var Full: TDLRunResult:= TTwinKit.Eng(Fx, ['lint-all', '--db', Fx.Db, '--no-reindex', '--library-db', 'none', '--json', '--enable', CFinding]);
       var Cert: TDLRunResult:= TTwinKit.Eng(Fx, ['lint-all', '--db', Fx.Db, '--no-reindex', '--library-db', 'none', '--json', '--profile', 'cert']);
       FRec.Add('cert: a non-selected project rule block is not entered', not Cert.StdErr.Contains(CNotSelected), 'entered under cert: ' + CNotSelected);
       FRec.Add('control: the default run enters that block', Full.StdErr.Contains(CNotSelected), 'default run lacks ' + CNotSelected);

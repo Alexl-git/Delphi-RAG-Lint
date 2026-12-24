@@ -3,12 +3,12 @@ unit MissingInherited;
 interface
 
 type
-  TFoo = class
+  TFoo = class(TPersistent)
     constructor Create;
     destructor Destroy; override;
   end;
 
-  TBar = class
+  TBar = class(TPersistent)
     constructor Create;
     destructor Destroy; override;
   end;

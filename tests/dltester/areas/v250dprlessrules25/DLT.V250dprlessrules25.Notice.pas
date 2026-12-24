@@ -36,6 +36,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.IOUtils,
   DLT.TwinKit,
   DLT.T3s1.Common,
   DLT.T4as1.Common,
@@ -89,7 +90,8 @@ begin
       Txt.Contains('init-order-hazard') and Txt.Contains('finalization-after-dependency'), Txt);
     FRec.Add('a3 folder index: the note says why (no program file)', Txt.Contains(NOTE_WHY), Txt);
     FRec.Add('a4 folder index: the summary line counts the rules not run', Txt.Contains('program-file rule(s) not run'), Txt);
-    var Json: TArray<TTwinFind>:= TT3.Finds(Fa, ['lint-all', '--db', DbA, '--config', Fa.P('all.json')]);
+    TT3.Go(Fa, ['lint-all', '--db', DbA, '--config', Fa.P('all.json'), '--json', '--notices-file', Fa.P('n.json')]);
+    var Json: TArray<TTwinFind>:= TTwinKit.FindsOf(TFile.ReadAllText(Fa.P('n.json')));
     FRec.Add('a5 folder index --json: one program-file-rules-not-run row naming the rules',
       HasRule(Json, RULE_ROW) and NoteMessage(Json).Contains(RULE_UNUSED), NoteMessage(Json));
     var Narrow: string:= TT3.Go(Fa, ['lint-all', '--db', DbA, '--rule', 'unit-used-by-no-unit']).StdOut;
@@ -112,8 +114,9 @@ begin
     var Txt: string:= TT3.Go(Fb, ['lint-all', '--db', DbB, '--config', Fb.P('all.json')]).StdOut;
     FRec.Add('b0 control: the project index built', Ix = 0, 'exit ' + IntToStr(Ix));
     FRec.Add('b1 project index: no program-file note', not Txt.Contains(NOTE_WHY) and not Txt.Contains('program-file rule(s) not run'), Txt);
-    var Json: TArray<TTwinFind>:= TT3.Finds(Fb, ['lint-all', '--db', DbB, '--config', Fb.P('all.json')]);
-    FRec.Add('b2 project index --json: no program-file-rules-not-run row', not HasRule(Json, RULE_ROW), '');
+    var Json: TArray<TTwinFind>:= TT3.Finds(Fb, ['lint-all', '--db', DbB, '--config', Fb.P('all.json'), '--notices-file', Fb.P('n.json')]);
+    var Notes: TArray<TTwinFind>:= TTwinKit.FindsOf(TFile.ReadAllText(Fb.P('n.json')));
+    FRec.Add('b2 project index --json: no program-file-rules-not-run row', not HasRule(Json, RULE_ROW) and not HasRule(Notes, RULE_ROW), '');
     FRec.Add('b3 positive control: unit-used-by-no-unit RUNS on the project index and fires on the unit only the .dpr lists',
       HasRule(Json, RULE_UNUSED), Txt);
   finally

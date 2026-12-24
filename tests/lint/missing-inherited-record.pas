@@ -11,7 +11,7 @@ type
     V: T;
     constructor Create(const AV: T);
   end;
-  TOuter = class
+  TOuter = class(TPersistent)
   type
     TInner = record
       A: Integer;

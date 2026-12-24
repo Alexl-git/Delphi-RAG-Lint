@@ -1,6 +1,6 @@
 unit pubfield;
 interface
-implementation
+
 
 uses
   Vcl.Controls;
@@ -24,4 +24,5 @@ type
     RX: Integer;
   end;
 
+implementation
 end.

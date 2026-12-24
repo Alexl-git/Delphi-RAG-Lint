@@ -64,7 +64,7 @@ begin
     '  TMs24Node = class',
     '  public',
     '    Held: Integer;',
-    '    Kept: Integer;',
+    '    Kept: Integer; procedure Touch;',
     '  end;',
     '',
     '  TMs24Form = class(TForm)',

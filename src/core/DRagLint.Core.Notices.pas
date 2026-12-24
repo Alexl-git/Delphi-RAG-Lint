@@ -28,10 +28,12 @@ const
   NOTICE_SHARED_WITHHELD = 'shared-unit-checks-withheld';
   /// <summary>A project index was stale when lint / lint-all started; says whether it was refreshed first (2.4 STALEREIDX24).</summary>
   NOTICE_STALE_INDEX = 'stale-index';
+  /// <summary>The rules that start at a program file did not run: the index holds no .dpr (2.5 DPRLESSRULES25).</summary>
+  NOTICE_PROGRAM_FILE_RULES_NOT_RUN = 'program-file-rules-not-run';
 
 /// <summary>Is this rule id a run notice rather than a finding rule?</summary>
 /// <param name="pRuleId">The "rule" member of a finding or note row; matched case-insensitively.</param>
-/// <returns>True for the seven notice ids above; False for every other id, including ''.</returns>
+/// <returns>True for the eight notice ids above; False for every other id, including ''.</returns>
 function IsNoticeRule(const pRuleId: string): Boolean;
 
 /// <summary>Splits notice findings (made by the rule frame, today only rule-skipped-budget) off a findings array.</summary>
@@ -70,7 +72,7 @@ begin
   Result:= SameText(pRuleId, NOTICE_RULE_SKIPPED_BUDGET) or SameText(pRuleId, NOTICE_THIRD_PARTY_SKIPPED)
     or SameText(pRuleId, NOTICE_OWN_ROOTS_MALFORMED) or SameText(pRuleId, NOTICE_LINT_EDGES)
     or SameText(pRuleId, NOTICE_LIBRARY_RULES_NOT_RUN) or SameText(pRuleId, NOTICE_SHARED_WITHHELD)
-    or SameText(pRuleId, NOTICE_STALE_INDEX);
+    or SameText(pRuleId, NOTICE_STALE_INDEX) or SameText(pRuleId, NOTICE_PROGRAM_FILE_RULES_NOT_RUN);
 end;
 
 function PartitionNotices(const pFindings: TArray<TLintFinding>; out pNotices: TArray<TLintFinding>): TArray<TLintFinding>;

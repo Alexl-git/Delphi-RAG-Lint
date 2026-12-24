@@ -41,6 +41,7 @@ A finding row never has a `kind` member.
 | `own-roots-malformed` | the own-roots configuration could not be read |
 | `lint-edges` | the call-edge census of the run (`dl N, lsp M, facts coverage X %`) |
 | `library-rules-not-run` | platform-library rules did not run |
+| `program-file-rules-not-run` | the index holds no program file (.dpr), so the rules that start at one did not run (2.5) |
 | `shared-unit-checks-withheld` | checks on a shared unit were withheld because a sibling index is not current |
 | `stale-index` | the project index was stale when the run started; says whether it was refreshed first (see [stale-index-reindex](stale-index-reindex)) |
 
