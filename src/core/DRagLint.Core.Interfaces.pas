@@ -4691,6 +4691,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ParseErrorFiles: Integer;
+    /// <summary>Files a folder / library walk classified as non-units this indexer's lifetime: they failed to parse
+    /// and are not compilation units (a script sample, a %NAME% template, a unit header without interface, an .inc
+    /// fragment; DRagLint.Index.NonUnit).</summary>
+    /// <returns>The cumulative count; such a file is NOT also counted in ParseErrorFiles.</returns>
+    /// <remarks>Reported as <c>skipped-non-unit=N</c> on the index summary line. The file keeps its files row (an
+    /// incremental run skips it) but no symbols, references or facts.</remarks>
+    function SkippedNonUnitFiles: Integer;
     /// <summary>Every file this indexer ADMITTED since it was created -- the
     /// walk's in-scope set, in the spelling the walk produced.</summary>
     /// <returns>The admitted paths, in visit order, with duplicates collapsed.</returns>

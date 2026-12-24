@@ -3446,8 +3446,8 @@ begin
         the method declares it public or published (project index first, then the platform library): a call through
         the base class then compiles exactly as a call through the class did, and dispatches to the same body. }
       var IsOverride:= (C.Kind in [skMethod, skFunction, skProcedure]) and SameText(Trim(C.Directives), 'override');
-      var Hidden    := C.VisExplicit and MatchText(Trim(C.Modifiers), ['protected', 'private', 'strict protected', 'strict private']);
-      var BothPublic:= IsOverride and C.VisExplicit and MatchText(Trim(C.Modifiers), ['public', 'published']) and
+      var Hidden    : Boolean:= C.VisExplicit and MatchText(VisibilityOfModifiers(C.Modifiers), ['protected', 'private', 'strict protected', 'strict private']);
+      var BothPublic: Boolean:= IsOverride and C.VisExplicit and MatchText(VisibilityOfModifiers(C.Modifiers), ['public', 'published']) and
         MatchText(InheritedVisibility(pItem, C.Name), ['public', 'published']);
       if IsOverride and (GCtorWide or Hidden or BothPublic) then Continue;
       { a field in the published section is what a .dfm streams into: FieldAddress finds it on the class that declares it,
@@ -6253,7 +6253,7 @@ begin
       for var M in pItem.BaseMembers do
       begin
         { --ctor-wide: a public field the consumer stores through the slot stays public }
-        var MVis:= if (M.Sym.Kind = skField) and not (GCtorWide and ContainsText(M.Sym.Modifiers, 'public')) then 'protected' else LowerCase(Trim(M.Sym.Modifiers));
+        var MVis: string:= if (M.Sym.Kind = skField) and not (GCtorWide and ContainsText(M.Sym.Modifiers, 'public')) then 'protected' else VisibilityOfModifiers(M.Sym.Modifiers);
         if not MatchText(MVis, ['public', 'published']) then MVis:= 'protected';
         if MVis <> Vis then Continue;
         if not Header then L.Add(Ind + Vis);

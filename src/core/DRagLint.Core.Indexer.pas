@@ -253,6 +253,7 @@ type
         UnitScopes : TArray<string>             ; { 150 EX3: a .dpr / .dpk: the sibling .dproj's DCC_Namespace }
         Framework  : TArray<string>             ; { 1.69 FWREC-2: and its FrameworkType }
         DprojRefs  : TArray<string>             ; { 2.1 N28: and the units its .dproj names (DCCReference), full paths }
+        LegacyDefs : TArray<string>             ; { 2.5 DOFFINGERPRINT25: and, with no .dproj, the .cfg / .dof defines it was parsed with }
         Stored     : TArray<Boolean>            ; { per symbol: False = include patch text, gets no row }
         LineCount  : Integer                    ;
         Docs       : TArray<TDocLink>           ; { declarations, ascending SymIdx }
@@ -402,6 +403,8 @@ type
       { GH #26 (1.66): files left out for --max-file-kb, as 'size_kb|limit_kb|path'. Backs IIndexer.OversizeSkipped. }
       FOversizeSkipped: TArray<string>                     ;
       FParseErrorFiles: Integer                            ;
+      { 2.5 LIBNONUNIT25: files a folder walk stored as non-units (DRagLint.Index.NonUnit). Backs IIndexer.SkippedNonUnitFiles. }
+      FSkippedNonUnit : Integer                            ;
       { 152c RINC2: True while IndexFolder's real pass runs. An .inc whose parse has a tree error
         is then reported from FDeferredIncs at the walk's end, so the uses-fragment verdict sees
         every host's include sites whatever order the walk read the files in. }
@@ -443,6 +446,14 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure LogPreprocessFallbackOnce(const AFilePath, AErrorClass, AErrorText: string);
+      /// <summary>2.5 DOFDEFINES26: the profile one file is preprocessed with: FProfile, plus, for a
+      /// .dpr / .dpk with no sibling .dproj, the defines of its legacy .cfg / .dof
+      /// (LegacyProjectDefines).</summary>
+      /// <param name="AFilePath">The file about to be preprocessed.</param>
+      /// <returns>FProfile unchanged for every other file.</returns>
+      /// <remarks>Only the program file itself: the units it uses are shared by every project of a
+      /// library / folder walk and keep the walk's build.</remarks>
+      function ProfileForFile(const AFilePath: string): TDefineProfile;
       // Lane INC: remember each active include site's host-context bytes
       // (first host wins) and record the host's include list in the store.
       /// <summary><!-- drag-lint:auto sum -->Lane INC: remember each active include
@@ -926,6 +937,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ParseErrorFiles: Integer;
+      /// <summary>Files a folder walk classified as non-units -- see IIndexer.SkippedNonUnitFiles.</summary>
+      /// <returns>The cumulative count.</returns>
+      function SkippedNonUnitFiles: Integer;
       /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed:
       /// FVisited.ToArray.</returns>
       /// <remarks>
@@ -1223,6 +1237,10 @@ const
   /// <summary>2.1 N28: project_settings.setting of the member rows (the .dproj DCCReference
   /// list of units, full paths, ordinal = .dproj order). Additive: an older engine never reads it.</summary>
   PROJECT_SETTING_DCC_REFERENCE = 'DCCReference';
+  /// <summary>2.5 DOFFINGERPRINT25: project_settings.setting of the legacy defines rows (the .cfg -D / .dof
+  /// Conditionals= symbols a .dpr / .dpk with no .dproj was parsed with, LegacyProjectDefines order). Additive: an
+  /// older engine never reads it; a program file with no legacy defines stores no row.</summary>
+  PROJECT_SETTING_LEGACY_DEFINES = 'LegacyDefines';
 
 /// <summary>2.1 PARWALK2: names the memory manager the host installed, for the DRAGLINT_PROFILE line
 /// "INDEX WORKERS: N, memory manager: X".</summary>
@@ -1237,6 +1255,7 @@ uses
   DRagLint.Core.FileTime
   , DRagLint.Diagnostics.ParseCache { v(ADP2 T3): TAstParseCache.Clear -- bound the per-file tree cache }
   , DRagLint.Index.IncludeUses     { N-06: uses clauses written inside a depth-0 include }
+  , DRagLint.Index.NonUnit         { 2.5 LIBNONUNIT25: script samples, templates, include fragments }
   , DRagLint.Index.DataFlowFacts   { taint T1: the per-routine data_flows rows, written beside symbol_facts }
   , DRagLint.Parser.DFMProps       { 151 ST: dfm_properties producer (lane Y2) }
   , DRagLint.Parser.Delphi13       { 1.69 INC-QNAME: TDelphi13Parser.ParseAsInclude }
@@ -1251,6 +1270,7 @@ uses
   , DRagLint.Preprocess.Decls      { INCRPP: IPPUnitSource / IPPUnitFiles -- which units an IF read }
   , DRagLint.Preprocess.Expr       { INCRPP: TPPValue, TPPNameKind (IPPUnitSource's signature) }
   , DRagLint.Index.PPUnitSource    { 1.52.3 INCRPP-LIMITS: IPPUnitDeps -- the units a used unit's constants read }
+  , DRagLint.Preprocess.Profile    { 2.5 DOFDEFINES26: LegacyProjectDefines }
   ;
 
 var
@@ -1468,7 +1488,7 @@ end;
 { 2.1 N28: a .dpr / .dpk whose sibling .dproj now says something else than the project_settings rows stored on it (unit scopes,
   framework, member list). The .dproj has no files row of its own, so an edit of the .dproj alone would leave the program file
   "up to date" and its rows stale; this makes the up-to-date tests re-parse it. False for every other file and for a program
-  file the index does not hold yet. Reads the .dproj and three settings of one file; called only for program files. }
+  file the index does not hold yet. Reads the .dproj (and the legacy .cfg / .dof, 2.5 DOFFINGERPRINT25) and four settings of one file; called only for program files. }
 function DprojFactsChanged(const AStore: ISymbolStore; const AFilePath: string): Boolean;
 
   function Same(const ALeft, ARight: TArray<string>): Boolean;
@@ -1484,7 +1504,8 @@ begin
   var Dproj:= ChangeFileExt(AFilePath, '.dproj');
   Result:= not Same(ReadDprojMembers(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_DCC_REFERENCE, FileId))
     or not Same(ReadDprojUnitScopes(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_DCC_NAMESPACE, FileId))
-    or not Same(ReadDprojFrameworkType(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_FRAMEWORK_TYPE, FileId));
+    or not Same(ReadDprojFrameworkType(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_FRAMEWORK_TYPE, FileId))
+    or not Same(LegacyProjectDefines(AFilePath), AStore.GetProjectSettings(PROJECT_SETTING_LEGACY_DEFINES, FileId)); { 2.5 DOFFINGERPRINT25 }
 end;
 
 const
@@ -2224,6 +2245,11 @@ begin
   Result:= FParseErrorFiles;
 end;
 
+function TIndexer.SkippedNonUnitFiles: Integer;
+begin
+  Result:= FSkippedNonUnit;
+end;
+
 function TIndexer.VisitedFiles: TArray<string>;
 begin
   Result:= FVisited.ToArray;
@@ -2406,6 +2432,13 @@ end;
 
 function IncCtxSha(const ABytes: TBytes): string; forward;
 
+function TIndexer.ProfileForFile(const AFilePath: string): TDefineProfile;
+begin
+  Result:= FProfile;
+  for var Sym: string in LegacyProjectDefines(AFilePath) do
+    if IndexText(Sym, Result.Defines) < 0 then Result.Defines:= Result.Defines + [Sym];
+end;
+
 function TIndexer.HostIncContexts(const AHostPath, AIncKey: string): TArray<TBytes>;
 var
   PpRep: TPPReport;
@@ -2413,7 +2446,7 @@ begin
   Result:= nil;
   try
     var PpOpts: TPPOptions:= TPPOptionsDefault;
-    PpOpts.Profile    := FProfile;
+    PpOpts.Profile    := ProfileForFile(AHostPath);
     PpOpts.IncludeMode:= 'defines-only';
     PpOpts.BaseDir    := TPath.GetDirectoryName(AHostPath);
     PpOpts.SearchPaths:= FIncSearchPaths;
@@ -3500,7 +3533,7 @@ begin
   AJob.StampSettled  := StampSettled;
   AJob.IsInclude     := IsCtxInc;
   AJob.Preprocess    := FPreprocessEnabled;
-  AJob.Profile       := FProfile;
+  AJob.Profile       := ProfileForFile(AFilePath);
   AJob.IncludeContext:= FIncludeContext;
   AJob.SearchPaths   := FIncSearchPaths;
   AJob.DocConfig     := FDocConfig;
@@ -3975,6 +4008,7 @@ begin
       AOut.UnitScopes:= ReadDprojUnitScopes(ChangeFileExt(AJob.Path, '.dproj'));
       AOut.Framework := ReadDprojFrameworkType(ChangeFileExt(AJob.Path, '.dproj'));
       AOut.DprojRefs := ReadDprojMembers(ChangeFileExt(AJob.Path, '.dproj')); { 2.1 N28 }
+      AOut.LegacyDefs:= LegacyProjectDefines(AJob.Path); { 2.5 DOFFINGERPRINT25 }
     end;
     Scope:= TSymbolFactsScope.Create(Syms, LocalIds);
     for var I: Integer:= 0 to High(Syms) do
@@ -4144,6 +4178,7 @@ var
       FStore.PutProjectSettings(Token, PROJECT_SETTING_DCC_NAMESPACE, AFile.UnitScopes);
       FStore.PutProjectSettings(Token, PROJECT_SETTING_FRAMEWORK_TYPE, AFile.Framework);
       FStore.PutProjectSettings(Token, PROJECT_SETTING_DCC_REFERENCE, AFile.DprojRefs); { 2.1 N28 }
+      FStore.PutProjectSettings(Token, PROJECT_SETTING_LEGACY_DEFINES, AFile.LegacyDefs); { 2.5 DOFFINGERPRINT25 }
     end;
   end;
 
@@ -4291,6 +4326,19 @@ begin
       Exit;
     end;
     UiTypes:= TDictionary<string, Boolean>.Create;
+    { 2.5 LIBNONUNIT25: a folder / library walk keeps only the files row of a file that failed to parse and
+      is not a compilation unit (DRagLint.Index.NonUnit): no symbols, references or facts. An include parsed
+      in its hosts' contexts is never one. }
+    var NonUnit: TNonUnitKind:= nukNone;
+    if FDeferIncReports and not AJob.IsInclude then
+      for var TreeDiag: string in AFile.Parse.Diagnostics do
+        if TreeDiag.Contains(': parse error [') then
+        begin
+          var SrcEnc: TEncoding:= nil; { a UTF-8 / UTF-16 BOM decides, else ANSI (fibplus Locales\*.inc carry a BOM) }
+          var BomLen: Integer:= TEncoding.GetBufferEncoding(AJob.Source, SrcEnc, TEncoding.ANSI);
+          NonUnit:= ClassifyNonUnit(AJob.Path, SrcEnc.GetString(AJob.Source, BomLen, Length(AJob.Source) - BomLen));
+          Break;
+        end;
     SetLength(Ids, Length(AFile.Parse.Symbols));
     var TProf: Int64:= ProfNow;
     Token:= FStore.OpenFileTx(AJob.Path, AJob.Mtime, AJob.Sha, AJob.Parser.LanguageName);
@@ -4305,6 +4353,14 @@ begin
       FStore.DeleteFileDocs(Token.FileId);
       if AJob.IsInclude then FStore.PutIncVariants(Token, IncVariantRows(AJob.IncVars)); { 1.52 EXTINC }
       Inc(GProfOpenTx, ProfNow - TProf);
+      if NonUnit <> nukNone then
+      begin
+        FStore.CommitFileTx(Token);
+        Inc(FSkippedNonUnit);
+        ReportProgress(AJob.Path, 0, 0, 0);
+        Writeln('    NONUNIT: ' + NonUnitKindText(NonUnit) + ': not a compilation unit, no symbols stored');
+        Exit;
+      end;
       TProf:= ProfNow;
       StoreSymbols;
       Inc(GProfSymbols, ProfNow - TProf);

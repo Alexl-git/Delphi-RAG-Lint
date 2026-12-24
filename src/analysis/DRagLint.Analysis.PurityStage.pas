@@ -141,6 +141,8 @@ uses
 
 const
   KIND_TEXT_TYPE      = 'type';
+  /// <summary>PURITYRAISE25: the unit whose runtime / resource-cache helpers GlobalDropped knows by name.</summary>
+  SYSTEM_UNIT         = 'System';
   /// <summary>How many unbound callee names the summary line lists.</summary>
   TOP_UNBOUND_COUNT = 10;
   PERCENT_SCALE     = 100;
@@ -228,6 +230,12 @@ type
     ArgsLexed: Boolean;
     ArgsKnown: Boolean;
     Args     : TArray<TArgInfo>;
+    { PURITYRAISE25: the callee's 'g' does not reach this caller (GlobalDropped): a raise-path call
+      or a System runtime / resource-cache helper. Its h, s, p<k> and '?' still do. }
+    DropGlobal: Boolean;
+    { PURITYLAZY25: the lazily created own fields (LazyBackingRegion) whose creation block holds this call; an
+      argument naming one passes the new object being filled, which reaches nothing of the caller's. }
+    LazyArgs: TArray<string>;
   end;
 
   /// <summary>The caller-side names one routine classifies against. The sets
@@ -288,6 +296,8 @@ type
     FProcTypes   : TNameSet;   // lower-case names of plain procedural types, not reference-to
     FRefOwner    : TDictionary<Int64, Int64>;     // PURITYG24: target id -> the one enclosing routine of every ref to it in the file being scanned, -1 = several / none
     FMemoIds     : TDictionary<Int64, Boolean>;   // PURITYG24: the routine being scanned: its private memo-cache variables (CollectMemoStatics)
+    FRaisesHere  : Boolean;                       // PURITYRAISE25: the routine being scanned always ends in a raise (BodyEndsInRaise)
+    FLazyRegions : TDictionary<string, TPair<Integer, Integer>>;   // PURITYLAZY25: the routine being scanned: lazily created own field (lower) -> its creation block's first / last line
     { INCR18 step 4: the routines this run re-derives. Every routine when the run is not
       scoped; otherwise the closure DetermineScope computes, and every other routine keeps its
       stored verdict as a constant of the fixpoint. }
@@ -310,6 +320,7 @@ type
     function  SymbolById(AId: Int64): TSymbol;
     function  ClassIdOf(const ASym: TSymbol): Int64;
     function  AncestorsOf(AClassId: Int64): TArray<TTypeAncestor>;
+    function  IsInstanceVar(const AMember: TSymbol): Boolean;  // dl:ok query-name-with-effect@fd46 -- REVIEWED 2026-12-23 PURITYRAISE25: the effect is LinesOf filling the bounded line cache (a memo); the answer does not depend on it
     procedure ClassMemberNames(AClassId: Int64; out AFields, AProps: TArray<string>);
     function  FieldsOfClass(AClassId: Int64): TNameSet;
     function  PropsOfClass(AClassId: Int64): TNameSet;
@@ -348,13 +359,25 @@ type
     procedure AddInheritedUse(AIndex: Integer; var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
     procedure CollectEscapes(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     function  IsResultByName(AIndex: Integer; const AKey: string): Boolean;
+    function  IsEnclosingFrameParam(AIndex: Integer; const AKey: string): Boolean;  // dl:ok query-name-with-effect@495a -- REVIEWED 2026-12-23 PURITYNESTED25: the effect is SymbolById filling the symbol cache (a memo); the answer does not depend on it
     procedure CollectMemoStatics(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
+    procedure CollectSentinelGlobals(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
+    function  IsOwnImplGlobal(AIndex: Integer; const ARef: TReference): Boolean;  // dl:ok query-name-with-effect@5e36 -- REVIEWED 2026-12-23 PURITYMEMO25: its only effect is SymbolById's lookup cache and profiling counters, which every classifier in this class shares
     procedure NonLocalWrite(AIndex: Integer; const ARef: TReference; var ASum: TEffectSummary; var AChanged: Boolean);
+    function  KeepEagerFields(AIndex: Integer; const ALines: TArray<string>; const ANames: TArray<string>): TArray<string>;
+    function  InLazyRegion(const AText: string; ALine: Integer): Boolean;
+    function  LazyMemberWrite(const ARef: TReference): Boolean;
+    procedure LocaliseLazyUses(AUses: TList<TCalleeUse>);
+    procedure AddSelfLazyFields(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
+    procedure AddVarFieldWrites(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>;
+      var ASum: TEffectSummary; var AChanged: Boolean);
+    function  GlobalDropped(const ARef: TReference; const ALines: TArray<string>; AIsCtor, AInSystem: Boolean;
+                const ABareName: string): Boolean;
     procedure BoundCall(AIndex: Integer; const ARef: TReference; ATargetId: Int64; const ALines: TArray<string>;
       var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
       function LibCallee(const AQName: string): TLibCallee;
     function LibFileIsDeep(AFileId: Int64): Boolean;
-    function LibraryCall(AIndex: Integer; const ARef: TReference; AUses: TList<TCalleeUse>): Boolean;
+    function LibraryCall(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>; AUses: TList<TCalleeUse>): Boolean;
     procedure CallRef(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>;
       var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
     procedure MemberRef(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>;
@@ -415,6 +438,7 @@ begin
   FProcTypes  := NewSet;
   FRefOwner   := TDictionary<Int64, Int64>.Create;
   FMemoIds    := TDictionary<Int64, Boolean>.Create;
+  FLazyRegions:= TDictionary<string, TPair<Integer, Integer>>.Create;
   FEmptySet   := NewSet;
   FEmptyMap   := NewMap;
 end;
@@ -422,6 +446,7 @@ end;
 destructor TPurityRun.Destroy;
 begin
   FProcTypes := nil;
+  FLazyRegions.Free;
   FMemoIds.Free;
   FRefOwner.Free;
   FLibDeep.Free;
@@ -499,6 +524,16 @@ begin
   end;
 end;
 
+{ PURITYRAISE25: a variable child of a class or record is an instance field when its declaration sits in a
+  plain `var` section of the type (`private var`, `var`); a `class var` is static storage and stays out of
+  the field set, so a write to it keeps scoring 'g'. The index stores both kinds as a variable child. }
+function TPurityRun.IsInstanceVar(const AMember: TSymbol): Boolean;
+var
+  Lines: TArray<string>;
+begin
+  Result:= LinesOf(AMember.FileId, Lines) and IsInstanceVarSection(Lines, AMember.StartLine);
+end;
+
 { A class's own field and property names, read ONCE per class (IDXPERF P2 PURITYLOAD).
   FieldsOfClass and PropsOfClass each walk the class AND every resolved ancestor, so without
   this the store was asked for one base class's children twice per descendant -- on a library
@@ -518,7 +553,7 @@ begin
   P:= TList<string>.Create;
   try
     for var C in FStore.FindAllChildSymbols(AClassId) do
-      if C.Kind in FIELD_KINDS then F.Add(LowerKey(C.Name))
+      if (C.Kind in FIELD_KINDS) or ((C.Kind = skVarDecl) and IsInstanceVar(C)) then F.Add(LowerKey(C.Name))  // dl:ok side-effect-in-short-circuit@9f90 -- REVIEWED 2026-12-23 PURITYRAISE25: IsInstanceVar's only write is the bounded source-line cache (LinesOf), a memo; skipping it for a non-variable child is the point
       else if C.Kind = skProperty then P.Add(LowerKey(C.Name));
     AFields:= F.ToArray;
     AProps := P.ToArray;
@@ -1521,13 +1556,19 @@ begin
     { The same display grammar as mutates_params (', '-joined, capped with
       ' (+N more)'); only the first name is needed for the witness. }
     Names:= ParseMutatedParamNames(AFacts.WritesFields, Capped);
-    Witness:= 'writes field ' + (if Length(Names) > 0 then Names[0] else AFacts.WritesFields);
-    if Length(Names) > 0 then
+    { PURITYLAZY25: a field the routine only creates on first use is a memo of its own storage. A capped list
+      may hide a field the check never sees: every name keeps scoring then. }
+    var Kept: TArray<string>:= if Capped then Names else KeepEagerFields(AIndex, ALines, Names);
+    if (Length(Names) = 0) or (Length(Kept) > 0) then
     begin
-      Decl:= DeclaringAncestorOfField(FCtx[AIndex].ClassId, Names[0]);
-      if Decl <> '' then Witness:= Witness + ' (declared on ' + Decl + ')';
+      Witness:= 'writes field ' + (if Length(Kept) > 0 then Kept[0] else AFacts.WritesFields);
+      if Length(Kept) > 0 then
+      begin
+        Decl:= DeclaringAncestorOfField(FCtx[AIndex].ClassId, Kept[0]);
+        if Decl <> '' then Witness:= Witness + ' (declared on ' + Decl + ')';
+      end;
+      ASum.AddFlag(efSelfFields, Witness, AChanged);
     end;
-    ASum.AddFlag(efSelfFields, Witness, AChanged);
   end;
   if AFacts.MutatesParams <> '' then
   begin
@@ -1663,19 +1704,43 @@ begin
   end;
 end;
 
+{ PURITYNESTED25: a nested routine writing a BY-VALUE parameter of a routine around it writes the enclosing
+  frame, exactly like an outer local (System.SysUtils FloatToDecimal.CurrToDecimal writes the outer Decimals):
+  no effect for the nested routine, none for the outer routine's callers. The nearest enclosing routine that
+  declares the name decides; a `var` / `out` parameter there (IsVarOrOutParam) reaches the outer routine's
+  caller and keeps scoring as before. The caller has already let the nested routine's own locals, params and
+  the merged enclosing locals win. }
+function TPurityRun.IsEnclosingFrameParam(AIndex: Integer; const AKey: string): Boolean;
+var
+  Up : TSymbol;
+  Map: TParamMap;
+  K  : Integer;
+begin
+  Up:= SymbolById(FRoutines[AIndex].ParentId);
+  while (Up.Id > 0) and (Up.Kind in ROUTINE_KINDS) do
+  begin
+    if FParamsOf.TryGetValue(Up.Id, Map) and Map.TryGetValue(AKey, K) then Exit(not IsVarOrOutParam(Up.Signature, K));
+    Up:= SymbolById(Up.ParentId);
+  end;
+  Result:= False;
+end;
+
 procedure TPurityRun.NonLocalWrite(AIndex: Integer; const ARef: TReference; var ASum: TEffectSummary; var AChanged: Boolean);
 var
   Key: string;
 begin
   if Trim(ARef.ReceiverText) <> '' then
   begin
-    MemberWrite(AIndex, ARef.ReceiverText, ARef.NameText, ASum, AChanged);
+    { PURITYLAZY25: filling the object a lazy creation block just built writes nothing of the caller's }
+    if not LazyMemberWrite(ARef) then
+      MemberWrite(AIndex, ARef.ReceiverText, ARef.NameText, ASum, AChanged);
     Exit;
   end;
   Key:= LowerKey(ARef.NameText);
   if Key = NAME_RESULT then Exit;
   if FCtx[AIndex].Locals.ContainsKey(Key) or FCtx[AIndex].Params.ContainsKey(Key) or FCtx[AIndex].Fields.ContainsKey(Key) then Exit;
   if IsResultByName(AIndex, Key) then Exit;
+  if IsEnclosingFrameParam(AIndex, Key) then Exit;
   if FCtx[AIndex].Props.ContainsKey(Key) then
   begin
     ASum.AddFlag(efUnknown, 'writes property ' + ARef.NameText + ' (setter not followed)', AChanged);
@@ -1684,6 +1749,184 @@ begin
   { PURITYG24: a routine-private memo cache (CollectMemoStatics) is the routine's own state, not global state. }
   if (ARef.SymbolId > 0) and FMemoIds.ContainsKey(ARef.SymbolId) then Exit;
   ASum.AddFlag(efGlobal, 'writes ' + ARef.NameText + ' (non-local)', AChanged);
+end;
+
+{ PURITYLAZY25: the lowercase root of a receiver / argument text, `Self.` dropped: `Self.FMap.Items` -> 'fmap'. }
+function LazyRootKey(const AText: string): string;
+const
+  CSelfDot = 'self.';
+begin
+  Result:= LowerCase(Trim(AText));
+  if StartsStr(CSelfDot, Result) then Result:= Copy(Result, Length(CSelfDot) + 1, MaxInt);
+  for var I: Integer:= 1 to Length(Result) do
+    if not CharInSet(Result[I], ['a'..'z', '0'..'9', '_']) then Exit(Copy(Result, 1, I - 1));
+end;
+
+{ PURITYLAZY25: ANames (the routine's written fields) without the ones it only creates on first use
+  (LazyBackingRegion over the routine's own implementation); each of those is recorded in FLazyRegions with its
+  creation block. A name that is not an instance field of the routine's class (a class var, a global spelled
+  like a field) is always kept.
+  PURITYMEMO25: so are the fields it fills under a sentinel test of the same field (MemoSentinelRegion: a tri-state
+  probe, a sentinel constant, a tried flag), recorded in FLazyRegions too (the Self.FX spelling); and the companion
+  of a tried flag (AssignedOnlyInRegion: assigned only in the flag's block), which is NOT recorded, so a call on it
+  in the block keeps its effect. }
+function TPurityRun.KeepEagerFields(AIndex: Integer; const ALines: TArray<string>; const ANames: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  var R: TSymbol:= FRoutines[AIndex];
+  var Tried: TArray<TPair<Integer, Integer>>:= nil;
+  var Rest: TArray<string>:= nil;
+  for var N: string in ANames do
+  begin
+    var F, L: Integer;
+    var IsTried: Boolean;
+    if not FCtx[AIndex].Fields.ContainsKey(LowerKey(N)) then Rest:= Rest + [N]
+    else if LazyBackingRegion(ALines, R.ImplStartLine, R.ImplEndLine, N, F, L) then
+      FLazyRegions.AddOrSetValue(LazyRootKey(N), TPair<Integer, Integer>.Create(F, L))
+    else if MemoSentinelRegion(ALines, R.ImplStartLine, R.ImplEndLine, N, F, L, IsTried) then
+    begin
+      FLazyRegions.AddOrSetValue(LazyRootKey(N), TPair<Integer, Integer>.Create(F, L));
+      if IsTried then Tried:= Tried + [TPair<Integer, Integer>.Create(F, L)];
+    end
+    else
+      Rest:= Rest + [N];
+  end;
+  for var N: string in Rest do
+  begin
+    var Companion: Boolean:= False;
+    if FCtx[AIndex].Fields.ContainsKey(LowerKey(N)) then
+      for var T: TPair<Integer, Integer> in Tried do
+        Companion:= Companion or AssignedOnlyInRegion(ALines, R.ImplStartLine, R.ImplEndLine, N, T.Key, T.Value);
+    if not Companion then Result:= Result + [N];
+  end;
+end;
+
+{ PURITYMEMO25: the unit-level variables of the routine's own implementation section that it fills under a
+  sentinel test of the same variable -- a lazy singleton `if GReg = nil then GReg:= TReg.Create` (LazyBackingRegion),
+  a tri-state / sentinel-constant probe or a tried flag (MemoSentinelRegion), and a tried flag's companion
+  (AssignedOnlyInRegion) -- join FMemoIds: their write establishes a cached value, it is not global state. An
+  interface-section variable (another unit can read or reset it), a class var, a variable of another unit and
+  every other write in the block keep 'g'. }
+{ PURITYMEMO25: the bare write ARef names a unit-level variable declared in the implementation section of the routine's
+  own file, not shadowed by a local, parameter or field. }
+function TPurityRun.IsOwnImplGlobal(AIndex: Integer; const ARef: TReference): Boolean;
+begin
+  var Key: string:= LowerKey(ARef.NameText);
+  if FCtx[AIndex].Locals.ContainsKey(Key) or FCtx[AIndex].Params.ContainsKey(Key) or
+     FCtx[AIndex].Fields.ContainsKey(Key) then Exit(False);
+  var S: TSymbol:= SymbolById(ARef.SymbolId);
+  if (S.Kind <> skVarDecl) or (S.FileId <> FRoutines[AIndex].FileId) or not SameText(S.Section, 'implementation') then
+    Exit(False);
+  var Parent: TSymbol:= SymbolById(S.ParentId);
+  Result:= Parent.Kind in [skUnit, skProgram, skPackage];
+end;
+
+procedure TPurityRun.CollectSentinelGlobals(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
+begin
+  var R: TSymbol:= FRoutines[AIndex];
+  var Seen: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+  var Pending: TList<TReference>:= TList<TReference>.Create;
+  try
+    var Tried: TArray<TPair<Integer, Integer>>:= nil;
+    for var Ref: TReference in ARefs do
+    begin
+      var Fresh: Boolean:= (Ref.Kind = REF_KIND_WRITE) and (Ref.SymbolId > 0) and (Trim(Ref.ReceiverText) = '') and
+        not Seen.ContainsKey(Ref.SymbolId);
+      if Fresh then Seen.Add(Ref.SymbolId, True);
+      var Own: Boolean:= False;
+      if Fresh then Own:= IsOwnImplGlobal(AIndex, Ref);
+      if not Own then Continue;
+      var F, L: Integer;
+      var IsTried: Boolean:= False;
+      if LazyBackingRegion(ALines, R.ImplStartLine, R.ImplEndLine, Ref.NameText, F, L) or
+         MemoSentinelRegion(ALines, R.ImplStartLine, R.ImplEndLine, Ref.NameText, F, L, IsTried) then
+      begin
+        FMemoIds.AddOrSetValue(Ref.SymbolId, True);
+        if IsTried then Tried:= Tried + [TPair<Integer, Integer>.Create(F, L)];
+      end
+      else
+        Pending.Add(Ref);
+    end;
+    for var Ref: TReference in Pending do
+      for var T: TPair<Integer, Integer> in Tried do
+        if AssignedOnlyInRegion(ALines, R.ImplStartLine, R.ImplEndLine, Ref.NameText, T.Key, T.Value) then
+          FMemoIds.AddOrSetValue(Ref.SymbolId, True);
+  finally
+    Pending.Free;
+    Seen.Free;
+  end;
+end;
+
+{ PURITYLAZY25: True when AText's root is a lazily created own field of the routine being scanned and ALine lies in
+  that field's creation block. }
+function TPurityRun.InLazyRegion(const AText: string; ALine: Integer): Boolean;
+begin
+  var Region: TPair<Integer, Integer>;
+  Result:= (FLazyRegions.Count > 0) and FLazyRegions.TryGetValue(LazyRootKey(AText), Region) and
+    InRange(ALine, Region.Key, Region.Value);
+end;
+
+{ PURITYLAZY25: a field written as `Self.FX:= ..` is no writes_fields entry (it is a member write on Self), so its
+  lazy creation is looked for among the routine's write refs too. }
+procedure TPurityRun.AddSelfLazyFields(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);  // dl:ok data-clump@766a -- REVIEWED 2026-12-23 PURITYLAZY25: (index, lines, refs) is the house signature of every per-routine scan step here (CollectEscapes, CollectMemoStatics); a record for it would be one more type for no reader
+begin
+  var R: TSymbol:= FRoutines[AIndex];
+  for var Ref: TReference in ARefs do
+  begin
+    var Key: string:= LazyRootKey(Ref.NameText);
+    if (Ref.Kind <> REF_KIND_WRITE) or not SameText(Trim(Ref.ReceiverText), NAME_SELF) or FLazyRegions.ContainsKey(Key) or
+       not FCtx[AIndex].Fields.ContainsKey(Key) then Continue;
+    var F, L: Integer;
+    if LazyBackingRegion(ALines, R.ImplStartLine, R.ImplEndLine, Ref.NameText, F, L) then
+      FLazyRegions.Add(Key, TPair<Integer, Integer>.Create(F, L));
+  end;
+end;
+
+{ INT25: a bare write to an instance field declared in a plain `var` section of the class (IsInstanceVar) is the
+  routine's own state, 's'. The writes_fields fact lists skField members only, so ApplyFacts never sees it, and
+  NonLocalWrite leaves every name of the field set to ApplyFacts: without this step such a method was proven
+  effect-free. The memo exemptions of KeepEagerFields apply as they do to any other field. }
+procedure TPurityRun.AddVarFieldWrites(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>;  // dl:ok data-clump@b802 -- REVIEWED 2026-12-23 INT25: (index, lines, summary, changed) is the house signature of the per-routine scan steps that score a flag
+  var ASum: TEffectSummary; var AChanged: Boolean);
+begin
+  var Names: TArray<string>:= nil;
+  for var Ref: TReference in ARefs do
+  begin
+    var Key: string:= LowerKey(Ref.NameText);
+    if (Ref.Kind <> REF_KIND_WRITE) or (Trim(Ref.ReceiverText) <> '') or not FCtx[AIndex].Fields.ContainsKey(Key) or
+       FCtx[AIndex].Locals.ContainsKey(Key) or FCtx[AIndex].Params.ContainsKey(Key) then Continue;
+    if (SymbolById(Ref.SymbolId).Kind = skVarDecl) and not MatchText(Ref.NameText, Names) then Names:= Names + [Ref.NameText];
+  end;
+  if Length(Names) = 0 then Exit;
+  Names:= KeepEagerFields(AIndex, ALines, Names);
+  if Length(Names) > 0 then ASum.AddFlag(efSelfFields, 'writes field ' + Names[0], AChanged);
+end;
+
+{ PURITYLAZY25: True when the member write ARef lands in a lazy creation block on the new object (FX.Prop:= V) or is
+  the creation itself spelled Self.FX:= TX.Create. }
+function TPurityRun.LazyMemberWrite(const ARef: TReference): Boolean;
+begin
+  Result:= InLazyRegion(ARef.ReceiverText, ARef.StartLine) or
+    (SameText(Trim(ARef.ReceiverText), NAME_SELF) and InLazyRegion(ARef.NameText, ARef.StartLine));
+end;
+
+{ PURITYLAZY25: a call inside a lazy creation block whose receiver is the field being created works on the new
+  object: its own-field writes reach nothing of the caller's (the receiver is classed like a non-escaping local).
+  Its arguments are classed at first need (LexUse), so the block's fields are kept on the use for that. }
+procedure TPurityRun.LocaliseLazyUses(AUses: TList<TCalleeUse>);
+begin
+  if FLazyRegions.Count = 0 then Exit;
+  for var I: Integer:= 0 to AUses.Count - 1 do
+  begin
+    var U: TCalleeUse:= AUses[I];
+    for var Pair: TPair<string, TPair<Integer, Integer>> in FLazyRegions do
+      if (U.Line > 0) and InRange(U.Line, Pair.Value.Key, Pair.Value.Value) then U.LazyArgs:= U.LazyArgs + [Pair.Key];
+    if Length(U.LazyArgs) > 0 then
+    begin
+      if (U.Receiver.Cls = acSelfOrField) and InLazyRegion(U.Receiver.Text, U.Line) then U.Receiver.Cls:= acLocal;
+      AUses[I]:= U;
+    end;
+  end;
 end;
 
 { The 1-based column of the ')' that closes the '(' at AOpen on one masked line; 0 when it does not close there. }
@@ -1735,7 +1978,8 @@ end;
   of 1824 side-effect-in-short-circuit hits on DL itself. A variable is this routine's PRIVATE MEMO CACHE when
     * it is a unit-level THREADVAR (PURITYG24C: a plain var is shared by every thread, so a memo in it is global
       state and a miss path with an unproven call must still fire, v230tsfacts23) declared in the IMPLEMENTATION section of the routine's own file (so no other
-      unit can name it),
+      unit can name it); THREADVARFLAG25: "threadvar" is symbols.directives = VAR_DIRECTIVE_THREADVAR, set by the
+      indexer from the parse tree,
     * every reference to it in that file lies in this one routine (FRefOwner; a nested routine counts as another
       routine), and
     * the routine reads it on a cache-hit line `.. then Exit(<expr>)` whose Exit value reads one of its private
@@ -1744,25 +1988,6 @@ end;
   value it cached. A private counter whose early exit returns a literal (`if G > N then Exit(False); G:= G + 1`), a
   variable another routine reads, and an interface-section variable all stay `g`. }
 procedure TPurityRun.CollectMemoStatics(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
-
-  { PURITYG24C: True when the declaration on line ADeclLine sits in a `threadvar` block (the nearest section keyword
-    at or above it is `threadvar`). A plain unit var is shared by every thread, so its memo is global state. }
-  function InThreadvarBlock(ADeclLine: Integer): Boolean;
-  const
-    CSections: array[0..6] of string = ('threadvar', 'var', 'const', 'type', 'resourcestring', 'implementation', 'interface');
-  begin
-    Result:= False;
-    for var L: Integer:= Min(ADeclLine, Length(ALines)) downto 1 do
-    begin
-      var T: string:= LowerCase(Trim(ALines[L - 1]));
-      for var Sec: string in CSections do
-      begin
-        if (T = Sec) or StartsStr(Sec + ' ', T) then
-          Exit(Sec = 'threadvar');
-      end;
-    end;
-  end;
-
 begin
   FMemoIds.Clear;
   var Me: Int64:= FRoutines[AIndex].Id;
@@ -1779,7 +2004,9 @@ begin
       begin
         var S: TSymbol:= SymbolById(R.SymbolId);
         Known:= (S.Kind = skVarDecl) and (S.FileId = FRoutines[AIndex].FileId) and SameText(S.Section, 'implementation') and
-          (SymbolById(S.ParentId).Kind in [skUnit, skProgram, skPackage]) and InThreadvarBlock(S.StartLine);
+          (SymbolById(S.ParentId).Kind in [skUnit, skProgram, skPackage]) and  // dl:ok side-effect-in-short-circuit@fca3 -- REVIEWED 2026-12-23 INT25: the only effect is the resolver's own symbol cache; the answer does not depend on evaluation order
+          { THREADVARFLAG25: the indexer's threadvar flag, not a scan of the source text }
+          SameText(S.Directives, VAR_DIRECTIVE_THREADVAR);
         First:= MaxInt;
         if Known then Priv.Add(R.SymbolId, First);
       end;
@@ -1838,7 +2065,31 @@ begin
   U.FileId:= FRoutines[AIndex].FileId;
   U.Line:= ARef.StartLine;
   U.ColAfter:= ARef.StartCol + Length(ARef.NameText);
+  var Owner: TSymbol:= SymbolById(T.ParentId);
+  U.DropGlobal:= GlobalDropped(ARef, ALines, T.Kind = skConstructor,
+    (Owner.Kind = skUnit) and SameText(Owner.Name, SYSTEM_UNIT), T.Name);
   AUses.Add(U);
+end;
+
+{ PURITYRAISE25: True when the 'g' of the callee at ARef does not reach the routine being scanned.
+    1. a raise path: the call is part of a `raise` statement (the raised object's constructor or a call in
+       its arguments, IsRaiseStatementSite), or it is a constructor called in a routine that always ends by
+       raising (BodyEndsInRaise: the exception being built). What builds an exception runs only on the way
+       out of the normal path. A direct write on that path (`GLast:= K; raise ...`) is not a call and still
+       scores 'g' (NonLocalWrite); so does a constructor call in a routine that may return normally.
+    2. a System resource-string cache routine (IsResourceCacheRoutine): the lazy module load is a memo.
+    3. a System runtime data helper (IsRuntimeDataHelper): it writes the caller's own storage through its
+       arguments, or the runtime's reference counts and allocator.
+    4. PURITYNESTED25: a System runtime-error routine (IsRuntimeErrorRoutine: Error, ErrorAt, _RunError ...,
+       noreturn) -- the raise path of 1., spelled as a call.
+  Only 'g' is dropped: h, s (through the receiver), p<k> (through the arguments) and '?' still translate. }
+function TPurityRun.GlobalDropped(const ARef: TReference; const ALines: TArray<string>; AIsCtor, AInSystem: Boolean;
+  const ABareName: string): Boolean;
+begin
+  var SystemHelper: Boolean:= AInSystem and (IsResourceCacheRoutine(ABareName) or IsRuntimeDataHelper(ABareName) or
+    IsRuntimeErrorRoutine(ABareName));
+  var BuildsRaised: Boolean:= AIsCtor and FRaisesHere;
+  Result:= SystemHelper or BuildsRaised or IsRaiseStatementSite(ALines, ARef.StartLine, ARef.StartCol);
 end;
 
 { E-BIND-LIB-EFFECTS: one library target's joined verdict, cached by name. Overloads join
@@ -1903,7 +2154,7 @@ end;
 
 { True when ARef was taken over as a library use. The use rides the built-in path of the
   fixpoint: TranslateCallee moves s through the receiver and p<k> through the lexed args. }
-function TPurityRun.LibraryCall(AIndex: Integer; const ARef: TReference; AUses: TList<TCalleeUse>): Boolean;
+function TPurityRun.LibraryCall(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>; AUses: TList<TCalleeUse>): Boolean;  // dl:ok separate-query-from-modifier@d0eb -- REVIEWED 2026-12-23 PURITYRAISE25: pre-existing shape (E-BIND-LIB-EFFECTS) -- 'taken over' answer plus the use it adds; the write is the per-routine target cache. Flagged only because ALines joined the signature
 var
   U: TCalleeUse;
 begin
@@ -1951,6 +2202,11 @@ begin
   U.FileId:= FRoutines[AIndex].FileId;
   U.Line:= ARef.StartLine;
   U.ColAfter:= ARef.StartCol + Length(ARef.NameText);
+  { PURITYRAISE25: a System routine's qualified name is `System.<Name>` with no further dot. }
+  var Bare: string:= Copy(Target, Length(SYSTEM_UNIT) + 2, MaxInt);
+  var InSystem: Boolean:= StartsText(SYSTEM_UNIT + '.', Target) and not Bare.Contains('.');
+  if not InSystem then Bare:= ARef.NameText;
+  U.DropGlobal:= GlobalDropped(ARef, ALines, C.IsCtor, InSystem, Bare);
   AUses.Add(U);
   Inc(FLibBound);
 end;
@@ -2009,7 +2265,7 @@ begin
     AUses.Add(U);
     Exit;
   end;
-  if (TPurityStage.LibraryEffects <> nil) and LibraryCall(AIndex, ARef, AUses) then Exit;
+  if Assigned(TPurityStage.LibraryEffects) and LibraryCall(AIndex, ARef, ALines, AUses) then Exit;  // dl:ok side-effect-in-short-circuit@a4b7 -- REVIEWED 2026-12-23 PURITYRAISE25: the left operand IS the guard (no library store, no library lookup); LibraryCall's only write is its per-routine target cache
   Witness:= 'calls ' + ARef.NameText + ' (unbound';
   if Trim(ARef.ReceiverText) <> '' then Witness:= Witness + '; receiver ' + ARef.ReceiverText;
   ASum.AddFlag(efUnknown, Witness + ')', AChanged);
@@ -2064,7 +2320,11 @@ begin
         Exit;
       end;
     end;
-    if M.MemberMode = MEMBER_MODE_WRITE then MemberWrite(AIndex, ARef.ReceiverText, ARef.NameText, ASum, AChanged)
+    if M.MemberMode = MEMBER_MODE_WRITE then
+    begin
+      { PURITYLAZY25: a member of the object a lazy creation block just built }
+      if not LazyMemberWrite(ARef) then MemberWrite(AIndex, ARef.ReceiverText, ARef.NameText, ASum, AChanged);
+    end
     else if (M.MemberMode = MEMBER_MODE_READ) and IsProcTypedTarget(M.TargetSymbolId) and IsImplicitProcCall(ALines, ARef) then
       ASum.AddFlag(efUnknown, 'reads procedural member ' + ARef.ReceiverText + '.' + ARef.NameText + ' (implicit call, target not followed)', AChanged);
     Exit;
@@ -2088,6 +2348,8 @@ begin
   Changed:= False;
   UseList:= TList<TCalleeUse>.Create;
   try
+    FRaisesHere:= BodyEndsInRaise(ALines, FRoutines[AIndex].ImplStartLine, FRoutines[AIndex].ImplEndLine);
+    FLazyRegions.Clear;
     if FFacts.TryGetValue(FRoutines[AIndex].Id, Facts) then
       ApplyFacts(AIndex, ALines, Facts, Sum, Changed);
     var Tk0: Int64:= TStopwatch.GetTimeStamp;
@@ -2107,6 +2369,9 @@ begin
       CollectEscapes(AIndex, ALines, ARefs);
       Inc(FTkEsc, TStopwatch.GetTimeStamp - Tk0);
       CollectMemoStatics(AIndex, ALines, ARefs);
+      CollectSentinelGlobals(AIndex, ALines, ARefs);
+      AddSelfLazyFields(AIndex, ALines, ARefs);
+      if not Gated then AddVarFieldWrites(AIndex, ALines, ARefs, Sum, Changed);
       Tk0:= TStopwatch.GetTimeStamp;
       CallLine:= 0;
       CallCol:= 0;
@@ -2128,6 +2393,12 @@ begin
             (`if AFlag and BumpCounter then`) is a call -- the library summary, or unbound `?`. }
           if R.ExternalKind = EXTERNAL_KIND_PARENLESS_CALL then
             CallRef(AIndex, R, ALines, Sum, Changed, UseList)
+          { PURITYRECV25: a bare read the resolver bound to a PROJECT routine by a call edge is a
+            paren-less call too -- most often a receiver (`GetBag.Count`, `Self.GetBag.Count`,
+            `GetBag.Bump.Value`). Before, it was dropped and the caller read as effect-free while
+            the callee writes state. An 'address' edge (`M:= GetBag`) still runs nothing (CallRef). }
+          else if IsBound(R) then
+            CallRef(AIndex, R, ALines, Sum, Changed, UseList)
           { FIX-3 part 2: a paren-less read of a procedural-type variable runs
             whatever it holds -- an unknown callee. }
           else if IsProcTypedTarget(R.SymbolId) and IsImplicitProcCall(ALines, R) then
@@ -2145,6 +2416,7 @@ begin
     { Last, so a concrete witness found above (a field write from the facts)
       keeps the witness slot; the flag alone already makes the verdict '?'. }
     if AShallow then Sum.AddFlag(efUnknown, WITNESS_SHALLOW, Changed);
+    LocaliseLazyUses(UseList);
     FLocal[AIndex]:= Sum;
     FUses[AIndex]:= UseList.ToArray;
   finally
@@ -2168,7 +2440,12 @@ begin
   if LinesOf(U.FileId, Lines) and LexCallArguments(Lines, U.Line, U.ColAfter, Texts) then
   begin
     SetLength(U.Args, Length(Texts));
-    for var K:= 0 to High(Texts) do U.Args[K]:= Classify(AIndex, Texts[K]);
+    for var K: Integer:= 0 to High(Texts) do
+    begin
+      U.Args[K]:= Classify(AIndex, Texts[K]);
+      { PURITYLAZY25: the new object a lazy creation block passes to a routine that fills it }
+      if (U.Args[K].Cls = acSelfOrField) and MatchStr(LazyRootKey(U.Args[K].Text), U.LazyArgs) then U.Args[K].Cls:= acLocal;
+    end;
     U.ArgsKnown:= True;
   end
   else
@@ -2203,6 +2480,7 @@ begin
       'calls ' + FUses[AIndex][AUse].Name + ' (callee lost its facts row between load and fixpoint)', AChanged);
     Exit;
   end;
+  if FUses[AIndex][AUse].DropGlobal then Exclude(CalleeSum.Flags, efGlobal);   { PURITYRAISE25: GlobalDropped }
   if (Length(CalleeSum.Params) > 0) and not FUses[AIndex][AUse].ArgsLexed then LexUse(AIndex, AUse);
   TranslateCallee(CalleeSum, FUses[AIndex][AUse].Name, FUses[AIndex][AUse].Args, FUses[AIndex][AUse].ArgsKnown,
     FUses[AIndex][AUse].Receiver, ASum, AChanged);

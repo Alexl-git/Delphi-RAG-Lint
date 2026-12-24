@@ -137,7 +137,7 @@ uses
   System.SysUtils, System.Classes, System.StrUtils, System.Math, System.IOUtils, System.RegularExpressions, System.Variants,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
-  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ExtractInterface.Units, DRagLint.Storage.SQLite;
+  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ExtractInterface.Units, DRagLint.Storage.SQLite, DRagLint.Core.Model;
 
 const
   CCrLf            = #13#10;
@@ -444,7 +444,7 @@ begin
       M.Id:= Q.Fields[0].AsLargeInt;
       M.Kind:= Q.Fields[1].AsString;
       M.Name:= Q.Fields[2].AsString;
-      M.Visibility:= Q.Fields[3].AsString;
+      M.Visibility:= VisibilityOfModifiers(Q.Fields[3].AsString); { CLASSCONSTVIS25: a typed class const stores 'private typed' }
       M.VisExplicit:= Q.Fields[4].AsInteger <> 0;
       M.Directives:= Q.Fields[5].AsString;
       M.StartLine:= Q.Fields[6].AsInteger;

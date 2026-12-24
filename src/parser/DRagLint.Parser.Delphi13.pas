@@ -659,6 +659,10 @@ begin
   References.Add(Ref);
 end;
 
+const
+  /// <summary>Kinds of type declaration that can be nested in a class, record or interface (MISSINGDOCALIAS25).</summary>
+  NESTABLE_TYPE_KINDS = [skClass, skRecord, skInterface, skEnum, skTypeAlias, skClassRef];
+
 function TWalkState.Emit(AKind: TSymbolKind; const AName, AQualifiedName: string; AParentSymbolIdx: Integer; const ARangeNode: TTSNode; const ASignature,
   AModifiers, AHeritage: string; AIsVirtual: Boolean; AIsHelper: Boolean; const APropAccess: string;
   const ADirectives: string; AVisExplicit: Boolean; const AGenericParams: string): Integer;
@@ -671,6 +675,11 @@ begin
   Sym.QualifiedName:= AQualifiedName;
   Sym.Signature    := ASignature;
   Sym.Modifiers    := AModifiers;
+  { 2.5 MISSINGDOCALIAS25: a type nested in a class/record/interface carries its section's visibility, as a field
+    or method does; unstamped, missing-doc's public-only SQL could not tell a strict private alias from a public one. }
+  if (AModifiers = '') and (AKind in NESTABLE_TYPE_KINDS) and (AParentSymbolIdx >= 0) and (AParentSymbolIdx < Symbols.Count) and
+     (Symbols[AParentSymbolIdx].Kind in [skClass, skRecord, skInterface]) then
+    Sym.Modifiers:= CurrentVisibility;
   Sym.Section      := CurrentSection;
   Sym.PropAccess   := APropAccess; { v17 (Task 6/R1): ro/rw/wo for a property; '' otherwise }
   Sym.Heritage     := AHeritage; { v11 (M1): class/interface ancestor list text; v15: helper target when IsHelper }
@@ -5005,7 +5014,14 @@ begin
         { EXT-E4: a TYPED constant (a `type` field) carries the 'typed' modifier;
           the signature text stays as it was, so no consumer re-pins. }
         var KMods: string:= if ANode.ChildByField('type').IsNull then '' else 'typed';
-        KIdx  := AState.Emit(skConstDecl, KName, KQName, AParentSymbolIdx, ANode, ConstSignatureOf(ANode, AState.Source), KMods);
+        { 2.5 CLASSCONSTVIS25: a class constant carries its section's visibility, as a field does, BEFORE the typed
+          marker ('strict private typed'); readers that took modifiers whole read it through VisibilityOfModifiers. }
+        var KInType: Boolean:= (AParentSymbolIdx >= 0) and (AParentSymbolIdx < AState.Symbols.Count) and
+          (AState.Symbols[AParentSymbolIdx].Kind in [skClass, skRecord, skInterface]);
+        if KInType and (AState.CurrentVisibility <> '') then
+          KMods:= if KMods = '' then AState.CurrentVisibility else AState.CurrentVisibility + ' ' + KMods;
+        KIdx  := AState.Emit(skConstDecl, KName, KQName, AParentSymbolIdx, ANode, ConstSignatureOf(ANode, AState.Source), KMods,
+                             '', False, False, '', '', if KInType then AState.CurrentVisExplicit else True);
         KOwner:= KQName;
       end;
     end;
@@ -5065,6 +5081,17 @@ begin
     end;
     var VFirstIdx  : Integer:= -1;
     var VFirstQName: string := '';
+    { 2.5 THREADVARFLAG25: a variable of a `threadvar` block is marked from the tree (the declVars keyword), not
+      from the source text, so a conditional or commented-out keyword cannot mislead a reader. }
+    var VDirs  : string := '';
+    var VBlock : TTSNode:= ANode.Parent;
+    if (not VBlock.IsNull) and (VBlock.NodeType = 'declVars') then
+      for i:= 0 to VBlock.NamedChildCount - 1 do
+        if VBlock.NamedChild(i).NodeType = 'kThreadvar' then
+        begin
+          VDirs:= VAR_DIRECTIVE_THREADVAR;
+          Break;
+        end;
     for i:= 0 to ANode.NamedChildCount - 1 do
     begin
       var VChild:= ANode.NamedChild(i);
@@ -5078,7 +5105,11 @@ begin
       if VName = '' then Continue;
       var VQName: string;
       VQName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + VName else VName;
-      var VIdx:= AState.Emit(skVarDecl, VName, VQName, AParentSymbolIdx, VChild, VTypeText);
+      { 2.5 CLASSCONSTVIS25: a class var carries its section's visibility, as a field does (modifiers stayed ''). }
+      var VInType: Boolean:= (AParentSymbolIdx >= 0) and (AParentSymbolIdx < AState.Symbols.Count) and
+        (AState.Symbols[AParentSymbolIdx].Kind in [skClass, skRecord, skInterface]);
+      var VIdx: Integer:= AState.Emit(skVarDecl, VName, VQName, AParentSymbolIdx, VChild, VTypeText, if VInType then AState.CurrentVisibility else '',
+                             '', False, False, '', VDirs, if VInType then AState.CurrentVisExplicit else True);
       if VFirstIdx < 0 then
       begin
         VFirstIdx  := VIdx;

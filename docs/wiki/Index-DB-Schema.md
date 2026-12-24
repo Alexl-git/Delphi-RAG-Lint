@@ -640,7 +640,7 @@ copied into (assignment or argument, up to 8 hops). Indexes on `ref_id`, `caller
 | kind | `method-pointer` (`Slot := Routine` / `Slot := @Routine`, slot = field, variable, parameter), `event` (the same through a property; the slot is the field behind it), `callback-arg` (`Callee(.., Routine, ..)`, slot = the callee's parameter at that position), `dfm-event` (`OnClick = Button1Click` in a .dfm, target = method of the form class) |
 | via_text | the slot as written AT THE BINDING SITE: `FOnChange`, `FEmitter.OnChange`, the parameter name, the callee name when the callee is not in the index, `Button1.OnClick` for a .dfm |
 | bind_file_id, bind_line, bind_col | position of the routine name at the binding site (the handler name in the .dfm); 0 = unknown |
-| confidence | `resolved` = slot and target tied by symbol ids / lexical scope; `by-name` = one link matched by name only (a unit variable of a used unit; the component class of a .dfm object found by its class name) |
+| confidence | `resolved` = slot and target tied by symbol ids / lexical scope; `by-name` = one link matched by name only (a unit variable of a used unit; the component class of a .dfm object found by its class name). A .dfm binding with `ref_id` NULL is `resolved` when its form is; the same binding paired with a call through the event is `by-name`, because the pairing rests on the class name -- the handler is no less certain, so filter on `target_symbol_id`, not on `confidence`, to ask whether a handler is bound |
 
 Declined, never guessed: a FUNCTION name without `@` whose slot type is not known to be procedural
 (it is a paren-less call); a setter method behind an event property; anonymous methods; `with`

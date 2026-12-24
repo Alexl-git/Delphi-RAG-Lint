@@ -1822,7 +1822,7 @@ begin
   for Kid in Kids do
   begin
     if Kid.Id = AConst.Id then Continue;
-    if Trim(Kid.Modifiers) = '' then Continue;         // no visibility signal on this sibling
+    if VisibilityOfModifiers(Kid.Modifiers) = '' then Continue; // no visibility signal on this sibling ('typed' is none)
     if Kid.StartLine > AConst.StartLine then Continue; // must precede the const textually
     if (not HaveBest) or (Kid.StartLine > Best.StartLine) or
        ((Kid.StartLine = Best.StartLine) and (Kid.StartCol > Best.StartCol)) then
@@ -1831,8 +1831,7 @@ begin
       HaveBest:= True;
     end;
   end;
-  if HaveBest then Result:= Trim(Best.Modifiers)
-  else Result:= 'public'; // no earlier sibling at all -- Delphi's own implicit-section default
+  Result:= if HaveBest then VisibilityOfModifiers(Best.Modifiers) else 'public'; // no earlier sibling: Delphi's implicit-section default
 end;
 
 // RESIDUAL resolver -- the lazy ancestry BRIDGE. Runs only when ParseTypeToken
@@ -2328,8 +2327,11 @@ begin
     // ResolveConstVisibilityByProximity's comment) -- recovered from the nearest
     // visibility-bearing sibling. Since EXT-E4 (1ca04f79) a TYPED const's
     // Modifiers is 'typed', which is not a visibility either, so a const is
-    // ALWAYS recovered, whatever its Modifiers holds.
-    FVis:= if Fld.Kind = skConstDecl then ResolveConstVisibilityByProximity(AClass, Fld) else Trim(Fld.Modifiers);
+    // recovered. 2.5 CLASSCONSTVIS25: the parser now stamps a class const's section visibility ('private' /
+    // 'strict private typed'), so it is read from the const itself; the proximity guess is kept for a DB indexed
+    // before that.
+    FVis:= if Fld.Kind <> skConstDecl then Trim(Fld.Modifiers) else VisibilityOfModifiers(Fld.Modifiers);
+    if (Fld.Kind = skConstDecl) and (FVis = '') then FVis:= ResolveConstVisibilityByProximity(AClass, Fld);
     if FVis = 'strict private'        then FVis:= 'private'
     else if FVis = 'strict protected' then FVis:= 'protected';
     if FVis = 'private' then // e.g. a const whose recovered section is private
