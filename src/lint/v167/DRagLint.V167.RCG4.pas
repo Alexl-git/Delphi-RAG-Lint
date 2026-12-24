@@ -1075,7 +1075,7 @@ end;
 { item 2 (1), qualified link from another form file (DataSet = dmData.qryShared); (4) Pascal string literals }
 procedure TUnusedRun.LoadProjectNames;
 begin
-  LoadNames('SELECT DISTINCT value_text FROM dfm_properties WHERE value_text LIKE ''%.%'' AND value_kind = ''ident''',
+  LoadNames('SELECT DISTINCT value_text FROM dfm_properties WHERE value_text LIKE ''%.%'' AND value_kind = ''ident''',  // dl:ok sql-like-leading-wildcard@1f12 -- REVIEWED 2026-12-24 FPFIX26-3: one whole-table read per project run
     True, FQualified);
   LoadNames('SELECT DISTINCT text FROM string_literals WHERE source = ''pas'' AND kind NOT IN (''comment'', ''doc'') ' +
     'AND LENGTH(text) BETWEEN 1 AND 128', False, FLiterals);

@@ -53,7 +53,7 @@ uses
   DLT.Paths;
 
 const
-  LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win32-D13.sqlite';  // dl:ok hardcoded-absolute-path -- the platform library DB lives at this fixed machine path; read only
+  LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win32-D13.sqlite';  // dl:ok hardcoded-absolute-path@3270 -- REVIEWED 2026-12-24 FPFIX26-3: the platform library DB lives at this fixed machine path; read only
   STEP_TIMEOUT_MS = 300000;
   EXIT_FINDINGS = 1; { lint-all: 0 = no finding, 1 = findings }
   MSG_LEN = 900;
