@@ -145,6 +145,26 @@ function ReadSourceFileLines(const APath: string): TArray<string>;
 /// </remarks>
 function ReadSourceFileText(const APath: string): string;
 
+var
+  /// <summary>2.6 LOCKENABLE26: set by a lint / lint-all run for its duration. When a source file cannot be opened
+  /// (locked, no access), the readers here call it with the path and the reason instead of raising.</summary>
+  /// <remarks>nil (the default): the read error is raised, so no other verb treats an unreadable file as empty.
+  /// Process-wide; set and cleared by the calling (single) thread.</remarks>
+  OnUnreadableSource: TProc<string, string>; // dl:ok mutable-global-variable@0f5a -- REVIEWED 2026-12-24 LOCKENABLE26: one lint run at a time sets and clears it
+
+/// <summary>TFile.ReadAllBytes that reports an unreadable file to OnUnreadableSource.</summary>
+/// <param name="APath">The file to read.</param>
+/// <param name="ABytes">Receives the bytes; nil when the result is False.</param>
+/// <returns>False when the file could not be opened and OnUnreadableSource took the report.</returns>
+/// <exception cref="EInOutError">The read failed and OnUnreadableSource is nil.</exception>
+function TryReadSourceBytes(const APath: string; out ABytes: TBytes): Boolean;
+
+/// <summary>For a reader that opens the file itself (LoadFromFile): may it? Reports an unreadable file.</summary>
+/// <param name="APath">An existing file.</param>
+/// <returns>False only when OnUnreadableSource is set and the file cannot be opened; it has then been reported.</returns>
+/// <remarks>A probe: a lock taken after it is not covered.</remarks>
+function CanReadSource(const APath: string): Boolean;
+
 implementation
 
 uses
@@ -323,7 +343,9 @@ var
 begin
   Lines:= TStringList.Create;
   try
-    Lines.Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(APath)));
+    var LBytes: TBytes;
+    TryReadSourceBytes(APath, LBytes);
+    Lines.Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(LBytes));
     Result:= Lines.ToStringArray;
   finally
     Lines.Free;
@@ -332,7 +354,40 @@ end; // function
 
 function ReadSourceFileText(const APath: string): string;
 begin
-  Result:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(APath)));
+  var LBytes: TBytes;
+  TryReadSourceBytes(APath, LBytes);
+  Result:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(LBytes));
 end; // function
+
+function CanReadSource(const APath: string): Boolean;
+begin
+  Result:= True;
+  if not Assigned(OnUnreadableSource) then Exit;
+  try
+    TFileStream.Create(APath, fmOpenRead or fmShareDenyNone).Free;
+  except
+    on E: EStreamError do
+    begin
+      OnUnreadableSource(APath, E.Message);
+      Result:= False;
+    end;
+  end;
+end;
+
+function TryReadSourceBytes(const APath: string; out ABytes: TBytes): Boolean;
+begin
+  ABytes:= nil;
+  try
+    ABytes:= TFile.ReadAllBytes(APath);
+    Result:= True;
+  except
+    on E: EInOutError do
+    begin
+      if not Assigned(OnUnreadableSource) then raise;
+      OnUnreadableSource(APath, E.Message);
+      Result:= False;
+    end;
+  end;
+end;
 
 end.

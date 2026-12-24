@@ -583,6 +583,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.V156.TAINTEXC  // dl:ok circular-uses@d430 -- REVIEWED LINTFIX-B 2026-11-27 (re-stamped): implementation-only cycle by design (v156 plan settlement, PLAN-HPS 7); see the matching marker in DRagLint.V156.TAINTEXC
   , System.Generics.Defaults
   , System.Math
@@ -1793,7 +1794,7 @@ begin
   if FLines.TryGetValue(K, Result) then Exit;
   Result:= nil;
   Path  := PathOf(AStore, AFileId);
-  if (Path <> '') and TFile.Exists(Path) then Result:= TFile.ReadAllLines(Path);
+  if (Path <> '') and TFile.Exists(Path) and CanReadSource(Path) then Result:= TFile.ReadAllLines(Path);
   FLines.Add(K, Result);
 end;
 

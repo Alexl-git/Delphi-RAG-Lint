@@ -21,6 +21,7 @@ stale index lints code that no longer exists. A second `--db` is the library slo
 - `--db <file.sqlite>` / `--project <.dproj>`: the index to lint; `--project` reports only the units that project compiles.
 - `--rule <id>[,<id>...]`: run and report only those rules; naming an off-by-default rule opts it in for the run.
 - `--disable id,...`: switch rules off for this run; `--profile <name>` picks a rule profile.
+- A source file that cannot be opened (locked, no access) is skipped and named on stderr (notice `unreadable-files`); the other files are linted, and a run that would exit 0 exits 2.
 - `--changed-since <rev>`: keep only findings on lines changed since a git or hg revision (exit 2 when it cannot decide).
 - `--json`, `--output <report.txt>`, `--labels`, `--quiet`: report format, destination and progress output.
 - `--fix [--apply]`: repair every fixable finding across the project; a dry run without `--apply`.

@@ -633,6 +633,8 @@ uses
   DLT.V240unusedshared24.SharedHost in 'areas\v240unusedshared24\DLT.V240unusedshared24.SharedHost.pas',
   DLT.Area.V250boundperf25 in 'areas\v250boundperf25\DLT.Area.V250boundperf25.pas',
   DLT.V250boundperf25.Bounds in 'areas\v250boundperf25\DLT.V250boundperf25.Bounds.pas',
+  DLT.Area.V260lockenable26 in 'areas\v260lockenable26\DLT.Area.V260lockenable26.pas',
+  DLT.V260lockenable26.LockedFile in 'areas\v260lockenable26\DLT.V260lockenable26.LockedFile.pas',
   DLT.Area.V240lintjson24 in 'areas\v240lintjson24\DLT.Area.V240lintjson24.pas',
   DLT.V240lintjson24.EnableEmpty in 'areas\v240lintjson24\DLT.V240lintjson24.EnableEmpty.pas',
   DLT.Area.V240clibugs24a in 'areas\v240clibugs24a\DLT.Area.V240clibugs24a.pas',

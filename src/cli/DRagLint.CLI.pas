@@ -667,6 +667,7 @@ begin
   Writeln('  These answer 0 even when EMPTY: find-callees (once --qname resolves), usages,');
   Writeln('  outline, ambiguous-calls, query name-like|type-usage|unit-usage.');
   Writeln('  lint / lint-all use the opposite polarity: 1 = findings survived (see --fail-on).');
+  Writeln('  A source file that cannot be opened (locked) is skipped and named on stderr; such a run exits 2, never 0.');
   Writeln('');
   Writeln('Defaults:');
   Writeln('  --db   no default. A verb with no --db resolves its database from the');
@@ -13367,7 +13368,7 @@ var
     if not LineCache.TryGetValue(AFile, Result) then
     begin
       { B07: decode through EnsureUtf8Bytes -- a BOM file with a stray ANSI byte must not die in the strict UTF-8 reader. }
-      if TFile.Exists(AFile) then Result:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(AFile))).Replace(#13#10, #10).Split([#10]) else SetLength(Result, 0);
+      if TFile.Exists(AFile) then Result:= ReadSourceFileText(AFile).Replace(#13#10, #10).Split([#10]) else SetLength(Result, 0); { 2.6 LOCKENABLE26 }
       LineCache.Add(AFile, Result);
     end;
   end;
@@ -16824,6 +16825,7 @@ begin
     for var StaleRow: TJSONObject in StaleIndexNoteRows do
       NoticeRows.Add(StaleRow);
     for var MissRow: TJSONObject in MissingIndexedNoteRows do NoticeRows.Add(MissRow); { 2.5 STALEDBNOTICE25 }
+    for var LockRow: TJSONObject in UnreadableNoteRows do NoticeRows.Add(LockRow); { 2.6 LOCKENABLE26 }
     for var NRow: TJSONObject in NoticeRows do MarkNoticeRow(NRow);
     if AArgs.NoticesFile <> '' then
     begin
@@ -19020,6 +19022,13 @@ begin
     the fix path. }
   EffPath:= if AArgs.Path <> '' then AArgs.Path else AArgs.InFile;
   if (EffPath = '') and (AArgs.ProjectPath = '') then begin ReportNotFound(AArgs, 'ERROR: lint requires a <path> or --project <file.dproj>'); Exit(2); end;
+  if TFile.Exists(EffPath) then
+  begin
+    if SkipUnreadable(EffPath) then { 2.6 LOCKENABLE26: nothing to analyse; the wrapper exits 2 }
+    begin
+      Exit(FinalizeAndOutput(AArgs, nil, nil, procedure(ASurv: TArray<TLintFinding>) begin Writeln(Format('%d finding(s)', [Length(ASurv)])); end));
+    end;
+  end;
   { 1.69 SONAR-4 (SQ-4): a configuration file (.ini .json .dproj .env ..) is not Pascal -- the parser answered
     parser-error. It goes to the secret scan instead, and to nothing else. }
   var IsSql: Boolean:= TV200SqlRules.IsSqlFile(EffPath);  { 2.0: a .sql file goes to the SQL text rules the same way }
@@ -19330,6 +19339,7 @@ begin
               end
               else
                 Result:= True;
+              if SkipUnreadable(AFile) then Exit(False); { 2.6 LOCKENABLE26 }
               KeepList.Add(AFile);
             end;
           try
@@ -25521,7 +25531,7 @@ begin
           SkippedThird:= SkippedThird + [PasPath];
           Continue;
         end;
-      FilePaths:= FilePaths + [PasPath];
+      if not SkipUnreadable(PasPath) then FilePaths:= FilePaths + [PasPath];
     end;
   end;
   { The banner is prose: on --json / --format sarif it belongs on stderr, or the
@@ -26571,7 +26581,7 @@ begin
         + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else '') { 1.67 TAILS167-LINT T1 }
         + LibNotRun.SummarySuffix { 1.70 LIBWARN }
         + (if Length(ProgNotRun.Ids) > 0 then Format(' -- %d program-file rule(s) not run (no .dpr)', [Length(ProgNotRun.Ids)]) else '') { 2.5 DPRLESSRULES25 }
-        + Withheld.SummarySuffix; { 1.71 DOCFIX }
+        + Withheld.SummarySuffix + UnreadableSummarySuffix; { 1.71 DOCFIX }
       OL:= TStringBuilder.Create;
       try
         { CIRCULAR USES SECTION, at the TOP of the report (owner request).

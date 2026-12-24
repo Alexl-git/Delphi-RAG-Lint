@@ -283,6 +283,7 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > manifest-resolved list whose every database is stale) -- nothing was answered; `3` = FATAL,
 > including a stdout pipe the reader closed early (`| head`), so a truncated run never reads as
 > clean. `lint` / `lint-all` use the opposite polarity: `1` = findings survived (`--fail-on`).
+> A source file that exists but cannot be opened (locked by another process, no access) is skipped and named on stderr (`drag-lint: notice: unreadable-files -- SKIP <path>: ...`; notice row `unreadable-files`); the other files are linted, and a run that would exit 0 exits 2.
 
 
 **The traps, because each one turns a correct command into a silent zero:**

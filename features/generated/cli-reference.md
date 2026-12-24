@@ -1659,7 +1659,7 @@ drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule 
 | `--enable` | `<rule>` | comma list of rule ids switched on for this run (also rules that are off by default). |  |
 | `--config` | `<file>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
 | `--repo` | `<file.dlrepo>` | the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes. |  |
-| `--notices-file` |  | write the run notices (rule-skipped-budget, lint-edges, stale-index, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only |  |
+| `--notices-file` |  | write the run notices (rule-skipped-budget, lint-edges, stale-index, unreadable-files, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only |  |
 | `--notices-in-findings` |  | the 2.3 shape: the notice rows go back into the --json findings array (will be removed in a later release) |  |
 | `--no-reindex` |  | lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay |  |
 | `--verify-edits` |  | compile-check each edit and roll back one that breaks the build. |  |
@@ -1805,7 +1805,7 @@ drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-ru
 | `--fix-naming` |  |  |  |
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
 | `--repo` | `<file.dlrepo>` | the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes. |  |
-| `--notices-file` |  | write the run notices (rule-skipped-budget, lint-edges, stale-index, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only |  |
+| `--notices-file` |  | write the run notices (rule-skipped-budget, lint-edges, stale-index, unreadable-files, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only |  |
 | `--notices-in-findings` |  | the 2.3 shape: the notice rows go back into the --json findings array (will be removed in a later release) |  |
 | `--no-reindex` |  | lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay |  |
 

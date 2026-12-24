@@ -254,7 +254,8 @@ type
 implementation
 
 uses
-  System.StrUtils;
+  System.StrUtils,
+  DRagLint.Core.Encoding;
 
 const
   SYM_CACHE_MAX = 200000;  { rows SymbolById keeps before it starts over (the store's pass memo uses the same cap) }
@@ -431,7 +432,7 @@ begin
     ImplLine:= MaxInt;
     SrcPath:= FStore.GetFilePath(AFileId);
     if not FileExists(SrcPath) then SrcPath:= AFallbackPath;
-    if FileExists(SrcPath) then
+    if FileExists(SrcPath) and CanReadSource(SrcPath) then
     begin
       Lines:= TStringList.Create;
       try

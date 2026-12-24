@@ -45,6 +45,7 @@ A finding row never has a `kind` member.
 | `shared-unit-checks-withheld` | checks on a shared unit were withheld because a sibling index is not current |
 | `stale-index` | the project index was stale when the run started; says whether it was refreshed first (see [stale-index-reindex](stale-index-reindex)) |
 | `missing-indexed-files` | N of M indexed files are gone from disk (a moved or deleted source tree), so they were not linted; row members `missing`, `indexed`, `example`. When ALL are gone `lint-all` stops with exit 2 and `nothing to lint` -- reindex, or point `--db` at the right tree |
+| `unreadable-files` | a source file exists but could not be opened (locked, no access), so it was skipped: one row and one stderr line `SKIP <path>: <reason>` per file, printed even with `--quiet`; the lint-all summary ends `-- N file(s) not read`; a run that would exit 0 exits 2 |
 
 `drag-lint rules --json` carries `"notice": true` on these ids (when the catalog lists them) and
 `"notice": false` on every finding rule, so a tool can ask the engine instead of keeping its own list.
