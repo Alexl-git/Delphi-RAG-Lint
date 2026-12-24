@@ -1980,3 +1980,6 @@ autodoc__run_doc_p3_param_structure	45ef01827	PASS	PASS	exe
 autotest__run_cyclefix_cyc_string_literal	1b1b81e96	PASS	PASS	exe
 autotest__run_v165_RG_B	1b1b81e96	PASS	PASS	exe
 autotest__run_v163_lookup_layer_sdk	41e59995b	PASS	PASS	exe
+autotest__run_help_env_table	1b1b81e96+ENVROWS	PASS	PASS	exe
+autotest__run_v152_HOVERCAP	1b1b81e96	PASS	PASS	exe
+autotest__run_v153_GH18_SYMID	1b1b81e96	PASS	PASS	exe

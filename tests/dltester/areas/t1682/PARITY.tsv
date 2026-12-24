@@ -1,0 +1,6 @@
+autotest__run_help_env_table	E1 source scan finds the variables (non-empty answer)	TDLT1682EnvHelpTableRunnerTest.T1EnvTableRunnerCheck	exe	check-for-check
+autotest__run_help_env_table	E2 --help prints the Environment variables section	TDLT1682EnvHelpTableRunnerTest.T1EnvTableRunnerCheck	exe	check-for-check
+autotest__run_help_env_table	E3 every DRAGLINT_* literal under src\ is in the section	TDLT1682EnvHelpTableRunnerTest.T1EnvTableRunnerCheck	exe	check-for-check
+autotest__run_help_env_table	E4 no stale row (every row is read under src\)	TDLT1682EnvHelpTableRunnerTest.T1EnvTableRunnerCheck	exe	check-for-check
+autotest__run_help_env_table	E4 no duplicate row	TDLT1682EnvHelpTableRunnerTest.T1EnvTableRunnerCheck	exe	check-for-check
+autotest__run_help_env_table	E5 control: a fake name in a fixture source is reported missing	TDLT1682EnvHelpTableRunnerTest.T1EnvTableRunnerCheck	exe	check-for-check
