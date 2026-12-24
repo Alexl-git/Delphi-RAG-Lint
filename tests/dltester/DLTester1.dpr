@@ -442,6 +442,7 @@ uses
   DLT.Area.V230pwdlit23 in 'areas\v230pwdlit23\DLT.Area.V230pwdlit23.pas',
   DLT.Area.V210n17 in 'areas\v210n17\DLT.Area.V210n17.pas',
   DLT.Area.V230loopjumps23 in 'areas\v230loopjumps23\DLT.Area.V230loopjumps23.pas',
+  DLT.Area.V250fpfix25_2 in 'areas\v250fpfix25_2\DLT.Area.V250fpfix25_2.pas',
   DLT.Area.V210sonar18 in 'areas\v210sonar18\DLT.Area.V210sonar18.pas',
   DLT.Area.V230idxbound23 in 'areas\v230idxbound23\DLT.Area.V230idxbound23.pas',
   DLT.Area.V240idxevid24 in 'areas\v240idxevid24\DLT.Area.V240idxevid24.pas',

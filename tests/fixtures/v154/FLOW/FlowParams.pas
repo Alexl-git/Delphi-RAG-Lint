@@ -167,7 +167,7 @@ end;
 
 procedure ValueText(S: string);
 begin
-  if S = '' then S := 'none'; // FIRE value-param-assigned
+  if S = '' then S := 'none'; // silent (FPFIX25-2): entry normalise of the parameter
   GTotal := Length(S);
 end;
 
