@@ -313,6 +313,28 @@ binary streams stay `Double`: load, save, `Assign` and the generated tests go th
 `SPENT_Stored: double`, so a load followed by a save writes back the same bits, and setting `SPENT` to the value it already
 shows does not mark the object modified. The units of the type and the functions go into the uses clauses.
 
+The functions are yours. For days in a `Double` these keep every value a form shows:
+
+```pascal
+function DaysToSpan(const Days: Double): TTimeSpan;    // not TTimeSpan.FromDays: it rounds to whole milliseconds
+begin
+  Result:= TTimeSpan.FromTicks(Round(Days * TTimeSpan.TicksPerDay));
+end;
+
+function SpanToDays(const Span: TTimeSpan): Double;    // not Span.TotalDays: its last bits differ
+begin
+  Result:= Span.Ticks / TTimeSpan.TicksPerDay;
+end;
+
+function SameSpan(const A, B: TTimeSpan): Boolean;
+begin
+  Result:= A.Ticks = B.Ticks;
+end;
+```
+
+0 days is `TTimeSpan.Zero` in both directions. The binding is a setting, not DDL: `repo ddl` does not write it, so a new
+repository filled by `seed-fb` needs the option once.
+
 `--save` with `--apply` stores the binding in the repository (DL_META `domain_bind:<DOMAIN>`); it survives `refresh-schema`,
 `migrate`, `backup` and `restore`, and later runs need no option. `repo info` lists it (`domain binding: ...`, `--json`:
 `domainBindings`). A binding given on the command line replaces the whole saved binding of its domain for that run.

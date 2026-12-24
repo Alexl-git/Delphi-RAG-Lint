@@ -996,6 +996,8 @@ uses
   DLT.Area.V260ormbind26 in 'areas\v260ormbind26\DLT.Area.V260ormbind26.pas',
   DLT.V260ormbind26.Common in 'areas\v260ormbind26\DLT.V260ormbind26.Common.pas',
   DLT.V260ormbind26.Binding in 'areas\v260ormbind26\DLT.V260ormbind26.Binding.pas',
+  DLT.Area.V260ormdur26 in 'areas\v260ormdur26\DLT.Area.V260ormdur26.pas',
+  DLT.V260ormdur26.Duration in 'areas\v260ormdur26\DLT.V260ormdur26.Duration.pas',
   DLT.Area.V250staledbnotice25 in 'areas\v250staledbnotice25\DLT.Area.V250staledbnotice25.pas',
   DLT.V250staledbnotice25.Missing in 'areas\v250staledbnotice25\DLT.V250staledbnotice25.Missing.pas',
   DLT.Area.V250ambighint25 in 'areas\v250ambighint25\DLT.Area.V250ambighint25.pas',
