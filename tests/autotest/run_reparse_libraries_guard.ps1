@@ -165,7 +165,8 @@ Check 'A6 first summary line says phase=done' ($r.Summary[0] -match '^REPARSE ph
 $lib = $r.Seen['libraries']
 Check 'A7 mid-run line: libraries phase carries a dated ETA' ($null -ne $lib -and $lib[0] -match 'eta=\d{4}-\d\d-\d\dT\d\d:\d\d \(left ') ($lib -join ' | ')
 Check 'A8 mid-run progress counts stdout files against the DB total' ($null -ne $lib -and (($lib -join "`n") -match 'parsed 2/7000')) ($lib -join ' | ')
-Check 'A9 mid-run: projects are waiting while libraries run' ($null -ne $lib -and (($lib -join "`n") -match '(?m)^projects\s+waiting')) ($lib -join ' | ')
+# since 5cbbc5df5 a project group starts when ITS library has ended (win32 here), so win64 may still run beside it
+Check 'A9 mid-run: projects are waiting while their library runs' ($null -ne $lib -and ((($lib -join "`n") -match '(?m)^projects\s+waiting') -or (($lib -join "`n") -match '(?m)^library-win32\s+exit=0'))) ($lib -join ' | ')
 
 # D: -Platforms through `pwsh -File` arrives as ONE comma string (wave 151 incident, O10): the script splits it.
 $r = Invoke-Runner 'commas' '' @('-AllowBusy', '-Platforms', 'win32,win64')
@@ -238,12 +239,12 @@ Check 'G4 the summary counts the copies' (($r.Summary -join "`n") -match 'OLD CO
 $r = Invoke-Runner 'oldcopy' '' @('-AllowBusy', '-OldCopyDir', $old)
 Check 'G5 a re-run never overwrites the old side' ((Test-Path -LiteralPath (Get-OldName $hidDb)) -and ([IO.File]::ReadAllText((Get-OldName $hidDb)) -eq 'hidden v1') -and (($r.Summary -join "`n") -match 'OLD COPY: 0 project database\(s\) copied to .*, 2 already there kept')) ($r.Summary -join ' | ')
 
-# B: a failed library stops the run before the projects.
-$r = Invoke-Runner 'fail' 'win64'
+# B: a failed library stops the run before its projects (P1 and P2 belong to win32, so win32 is the one to fail).
+$r = Invoke-Runner 'fail' 'win32'
 Check 'B1 exit 1' ($r.Exit -eq 1) "exit=$($r.Exit)"
 Check 'B2 projects never started' (@($r.Calls | Where-Object { $_ -match '^START (projects|catchup)' }).Count -eq 0) ($r.Calls -join ' | ')
-Check 'B3 the other library still ran to its end' (@($r.Calls | Where-Object { $_ -match '^END library win32' }).Count -eq 1) ($r.Calls -join ' | ')
-Check 'B4 the summary names the failure' (($r.Summary[-1] -match '^REPARSE FAILED in phase libraries: library-win64=7') -and ($r.Summary -notcontains 'REPARSE DONE')) ($r.Summary -join ' | ')
+Check 'B3 the other library still ran to its end' (@($r.Calls | Where-Object { $_ -match '^END library win64' }).Count -eq 1) ($r.Calls -join ' | ')
+Check 'B4 the summary names the failure' (($r.Summary[-1] -match '^REPARSE FAILED: library-win32=7 ') -and ($r.Summary -notcontains 'REPARSE DONE')) ($r.Summary -join ' | ')
 
 # C: alone means alone. A renamed cmd.exe is a process that looks like a busy engine.
 $fakeDir = Join-Path $Scratch 'busy'
