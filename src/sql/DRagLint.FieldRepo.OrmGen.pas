@@ -40,6 +40,7 @@ uses
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.DomainBind,
   DRagLint.FieldRepo.OrmHeaders,
+  DRagLint.FieldRepo.OrmUnitSet,
   DRagLint.FieldRepo.OrmUses;
 
 const
@@ -317,6 +318,7 @@ type
     FKeptEdited: TArray<string>;
     FKeptForeign: TArray<TOrmForeignRegion>;
     FChangedRegions: TArray<string>;
+    FDrafts: TArray<TOrmRegionDraft>;
     { 1.65 ORMT-A3: True only inside an UpdateRegions pass that could not place the missing regions 16 / 17; region 2
       then writes no stored False, so the enumerations keep their published streaming }
     FNoByteStream: Boolean;
@@ -1372,6 +1374,9 @@ type
     /// no generator form writes (OrmLegacyForeignLines: hand code in a legacy region), each with those lines. Their ids
     /// are in KeptEdited too, so OverwriteEdited and the ask callback decide them like a hand-edited region.</summary>
     property KeptForeign: TArray<TOrmForeignRegion> read FKeptForeign;
+    /// <summary>2.6 ORMWHOLE26: every region the last UpdateRegions call looked at, with its old and its generated body, kept or not;
+    /// FileName is left to the caller.</summary>
+    property Drafts: TArray<TOrmRegionDraft> read FDrafts;
     /// <summary>Per region the last UpdateRegions call regenerated with another body: `&lt;id&gt;: &lt;n&gt;`, n = the
     /// lines removed plus the lines added (a longest-common-subsequence line diff of the two bodies).</summary>
     property ChangedRegions: TArray<string> read FChangedRegions;
@@ -6149,16 +6154,20 @@ begin
     GenerateSection19(pCode);
 end;
 
+{ The ids GenerateRegion knows, as an array of the size a caller wants. }
+function KnownRegionIds: TArray<string>;
+begin
+  Result:= nil;
+  for var Id: string in REGION_IDS do
+    Result:= Result + [Id];
+end;
+
 { The regions of a unit, or EOrmRegionError. }
 function TrustedRegions(const pText: string): TArray<TDlfrRegion>;
 var
-  Reason, Id: string;
-  KnownIds: TArray<string>;
+  Reason: string;
 begin
-  KnownIds:= nil;
-  for Id in REGION_IDS do
-    KnownIds:= KnownIds + [Id];
-  Reason:= ReadOrmRegions(pText, KnownIds, Result);
+  Reason:= ReadOrmRegions(pText, KnownRegionIds, Result);
   if Reason <> '' then
     raise EOrmRegionError.Create(Reason);
 end;
@@ -6606,6 +6615,19 @@ var
     FKeptEdited:= FKeptEdited + [pId];
   end;
 
+  { 2.6 ORMWHOLE26: PlanUpdateOrm decides over the regions of a table's units together }
+  procedure AddDraft(const pId, pOld, pNew: string; pKept: Boolean);
+  var
+    Draft: TOrmRegionDraft;
+  begin
+    Draft.FileName:= '';
+    Draft.Id:= pId;
+    Draft.OldBody:= pOld;
+    Draft.NewBody:= pNew;
+    Draft.Kept:= pKept;
+    FDrafts:= FDrafts + [Draft];
+  end;
+
 begin
   pRegionCount:= 0;
   if FLoadedTable <> pTableName then
@@ -6614,6 +6636,7 @@ begin
   FKeptEdited:= nil;
   FKeptForeign:= nil;
   FChangedRegions:= nil;
+  FDrafts:= nil;
   FStreamNotes:= nil;
   Text:= pText;
   if not pIsInterface and HasHandStreamed(FFieldList) then
@@ -6637,13 +6660,6 @@ begin
     Kept:= 1;
     for Region in Regions do
     begin
-      { 1.55 UPDORM Q2: a hand-edited body is kept unless its id (or ALL) is in OverwriteEdited }
-      if OrmRegionEdited(Text, Region) and not MatchText(Region.Id, FOverwriteEdited) and
-        not MatchText(OVERWRITE_ALL, FOverwriteEdited) then
-      begin
-        FKeptEdited:= FKeptEdited + [Region.Id];
-        Continue;
-      end;
       Code.Clear;
       GenerateRegion(Region.Id, pIsInterface, Code);
       ApplyParamNames(Code);
@@ -6652,14 +6668,26 @@ begin
       TrimLineEnds(Code);
       Body:= OrmJoinLines(Code);
       OldBody:= Copy(Text, Region.Body.First, Region.Body.Last - Region.Body.First);
+      { 1.55 UPDORM Q2: a hand-edited body is kept unless its id (or ALL) is in OverwriteEdited }
+      if OrmRegionEdited(Text, Region) and not MatchText(Region.Id, FOverwriteEdited) and
+        not MatchText(OVERWRITE_ALL, FOverwriteEdited) then
+      begin
+        FKeptEdited:= FKeptEdited + [Region.Id];
+        AddDraft(Region.Id, OldBody, Body, {pKept=}True);
+        Continue;
+      end;
       { 1.55 R-155-ORMWS: a body that differs only in whitespace is the generated one: kept byte for byte, not listed }
       if OrmContentHash(OldBody) = OrmContentHash(Body) then
         Body:= OldBody
       else if (Region.Hash = '') and not MatchText(Region.Id, FOverwriteEdited) and
         not MatchText(OVERWRITE_ALL, FOverwriteEdited) and KeepsForeign(Region.Id, OldBody, Body) then
-        Continue
+      begin
+        AddDraft(Region.Id, OldBody, Body, {pKept=}True);
+        Continue;
+      end
       else
         FChangedRegions:= FChangedRegions + [Format('%s: %d', [Region.Id, DifferingLines(OldBody, Body)])];
+      AddDraft(Region.Id, OldBody, Body, {pKept=}False);
       SB.Append(Copy(Text, Kept, Region.Start.Start - Kept)).Append(OrmStartMarker(Region.Start.RegionName, Body))
         .Append(Copy(Text, Region.Start.Finish, Region.Body.First - Region.Start.Finish)).Append(Body);
       Kept:= Region.Body.Last;
@@ -6792,7 +6820,7 @@ begin
   end;
 end;
 
-function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@fdfb -- REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind, 11 now; was v155 UPDORM): pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
+function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@f31a -- REVIEWED 2026-12-24 v260 ORMWHOLE26 (12 with 2.6 pDomainBinds; no new one here; was v250 ORMBINDTS25, v155 UPDORM): pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm;
   const pOverwrite: TArray<string>; const pAsk: TOrmAskOverwrite; const pResolver: TOrmUnitResolver;
   const pTimeStampBind: string; const pDomainBinds: TArray<TOrmDomainBind>): TArray<TOrmFileChange>;
@@ -6801,6 +6829,11 @@ var
   L: TList<TOrmFileChange>;
   Helper: TStringList;
   T, Ident: string;
+  { 2.6 ORMWHOLE26: the units of table T, planned together (CloseSet) }
+  SetPlan: TArray<TOrmFileChange>;
+  SetDrafts: TArray<TOrmRegionDraft>;
+  SetFiles, Unreadable: TArray<string>;
+  HandScan: TOrmHandCodeScan;
 
   function StreamHelperNeeded(pPlan: TList<TOrmFileChange>): Boolean;
   var
@@ -6812,9 +6845,33 @@ var
     Result:= False;
   end;
 
+  { why a unit is refused before its regions are read; '' = it is not }
+  function EarlyRefusal(const pText: string): string;
+  begin
+    Result:= '';
+    { REVFIX-165: the plan is written as 7-bit ASCII (ApplyOrmChanges); a character above 127 (an accented comment) would become '?' in a unit the verb merely meant to refresh, so the unit is refused like adopt-regions does }
+    if not IsAsciiText(pText) then
+      Exit('REFUSED, the unit is left unchanged: the unit holds a character above 127; update-orm writes 7-bit ASCII only');
+    if (Gen.HasColumn('SOURCE') and HasOrmWithHeader(pText, Ident, 'Source')) or
+      (Gen.HasColumn('DEST') and HasOrmWithHeader(pText, Ident, 'Dest')) then
+      Result:= 'REFUSED, the unit is left unchanged: a column named SOURCE / DEST hides the parameter inside the old ''with'' header; ' +
+        'run repo upgrade-orm-headers first';
+  end;
+
+  { 2.6 ORMWHOLE26: hands the regions of the last UpdateRegions call to the set; those of a refused unit are all kept }
+  procedure TakeDrafts(const pFile: string; pUnitRefused: Boolean);
+  begin
+    for var Draft: TOrmRegionDraft in Gen.Drafts do
+    begin
+      SetDrafts:= SetDrafts + [Draft];
+      SetDrafts[High(SetDrafts)].FileName:= pFile;
+      SetDrafts[High(SetDrafts)].Kept:= Draft.Kept or pUnitRefused;
+    end;
+  end;
+
   procedure One(const pFile: string; pIsInterface: Boolean);
   var
-    OldL, NewL, Id: string;
+    OldL, NewL, Id, Refusal: string;
     N: Integer;
     Yes: TArray<string>;
     Change: TOrmFileChange;
@@ -6825,22 +6882,18 @@ var
       Exit;
     end;
     OldL:= ReadUnitText(pFile);
-    { REVFIX-165: the plan is written as 7-bit ASCII (ApplyOrmChanges); a character above 127 (an accented comment) would become '?' in a unit the verb merely meant to refresh, so the unit is refused like adopt-regions does }
-    if not IsAsciiText(OldL) then
-    begin
-      pSkipped.Add(pFile + ': REFUSED, the unit is left unchanged: the unit holds a character above 127; update-orm writes 7-bit ASCII only');
-      Exit;
-    end;
-    if (Gen.HasColumn('SOURCE') and HasOrmWithHeader(OldL, Ident, 'Source')) or
-      (Gen.HasColumn('DEST') and HasOrmWithHeader(OldL, Ident, 'Dest')) then
-    begin
-      pSkipped.Add(pFile + ': a column named SOURCE / DEST hides the parameter inside the old ''with'' header; ' +
-        'run repo upgrade-orm-headers first');
-      Exit;
-    end;
+    SetFiles:= SetFiles + [pFile];
+    Refusal:= EarlyRefusal(OldL);
+    if Refusal <> '' then
+      pSkipped.Add(pFile + ': ' + Refusal);
     try
       Gen.OverwriteEdited:= pOverwrite;
       NewL:= Gen.UpdateRegions(OldL, T, pIsInterface, N);
+      if Refusal <> '' then
+      begin
+        TakeDrafts(pFile, {pUnitRefused=}True);
+        Exit;
+      end;
       { 1.55 UPDORM Q2: ask about each kept hand-edited region; the yes ones are overwritten in a second pass }
       Yes:= nil;
       if Assigned(pAsk) then
@@ -6860,6 +6913,7 @@ var
       { 2.5 ORMBINDSETTING25, 2.6 ORMBIND26: the unit uses a timestamp routine or a domain binding that neither the options nor
         the settings name: refuse it -- never a silent revert; none says the revert is meant }
       var Lost: string:= Gen.LostBinding(OldL, NewL, pTimeStampBind);
+      TakeDrafts(pFile, Lost <> '');
       if Lost <> '' then
       begin
         pSkipped.Add(pFile + ': ' + Lost);
@@ -6868,14 +6922,51 @@ var
       Change:= ChangeOf(pFile, OldL, NewL, True);
       Change.Regions:= Gen.ChangedRegions;
       Change.UsesChanges:= Gen.UsesChanges;
-      L.Add(Change);
+      SetPlan:= SetPlan + [Change];
     except
       on E: EOrmRegionError do
-        pSkipped.Add(pFile + ': REFUSED, the unit is left unchanged: ' + E.Message);
+      begin
+        Unreadable:= Unreadable + [pFile];
+        if Refusal = '' then
+          pSkipped.Add(pFile + ': REFUSED, the unit is left unchanged: ' + E.Message);
+      end;
     end;
   end;
 
+  { the text a unit of the set has after the run }
+  function FinalText(const pFile: string): string;
+  begin
+    for var Change: TOrmFileChange in SetPlan do
+      if Change.FileName = pFile then
+        Exit(Change.NewText);
+    Result:= ReadUnitText(pFile);
+  end;
+
+  { 2.6 ORMWHOLE26: the units of table T go into the plan together, or none does when a kept region shares a changed column with a
+    region that would be written; what the set no longer declares is looked for in the hand code }
+  procedure CloseSet;
+  begin
+    if SetFiles = nil then
+      Exit;
+    var Shared: TArray<TOrmSharedChange>:= OrmSharedChanges(SetDrafts, Unreadable);
+    if Shared <> nil then
+    begin
+      pSkipped.Add(OrmSetRefusalLine(T, TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT), SetFiles, Shared));
+      SetPlan:= nil;
+      SetDrafts:= nil;
+    end;
+    L.AddRange(SetPlan);
+    var Texts: TArray<string>:= nil;
+    for var FileName: string in SetFiles do
+    begin
+      Texts:= Texts + [FinalText(FileName)];
+      HandScan.AddText(FileName, Texts[High(Texts)]);
+    end;
+    HandScan.AddTable(Ident, OrmGoneMembers(SetDrafts, Texts), Texts);
+  end;
+
 begin
+  HandScan:= TOrmHandCodeScan.Create(KnownRegionIds);
   L:= TList<TOrmFileChange>.Create;
   Gen:= TOrmGenerator.Create(pRepo);
   Gen.SaveForm:= pSaveForm;
@@ -6894,13 +6985,22 @@ begin
         pSkipped.Add(T + ': no field row with FIELD_KIND = 1; regions left unchanged');
         Continue;
       end;
+      SetPlan:= nil;
+      SetDrafts:= nil;
+      SetFiles:= nil;
+      Unreadable:= nil;
       One(TPath.Combine(pCodeDir, ORM_INTF_PREFIX + Ident + ORM_FILE_EXT), True);
       One(TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT), False);
       if pServerDir <> '' then
         One(TPath.Combine(pServerDir, ORM_PAS_PREFIX + Ident + '_SERVER' + ORM_FILE_EXT), False);
       if pClientDir <> '' then
         One(TPath.Combine(pClientDir, ORM_PAS_PREFIX + Ident + '_CLIENT' + ORM_FILE_EXT), False);
+      CloseSet;
     end;
+    { the lines of hand code that use what the units no longer declare }
+    for var Dir: string in [pCodeDir, pServerDir, pClientDir] do
+      HandScan.AddFolder(Dir);
+    HandScan.Run(pSkipped);
     { v166 ORMSF166: regions 10 / 11 put uMicStreamFields into a unit's uses clause; like gen-orm, plan the helper once when it is in neither the code folder nor the index (an existing one is never touched) }
     if StreamHelperNeeded(L) and not TFile.Exists(TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT)) and
       not (Assigned(pResolver) and (pResolver('StreamOut') <> '')) then
@@ -6916,6 +7016,7 @@ begin
     PlanEnumHelperUnit(Gen, pCodeDir, L);
     Result:= L.ToArray;
   finally
+    HandScan.Free;
     Gen.Free;
     L.Free;
   end;

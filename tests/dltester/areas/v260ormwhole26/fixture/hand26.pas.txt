@@ -1,0 +1,61 @@
+unit uHand26;
+
+interface
+
+uses
+  iOWHOLE26, uOWHOLE26, uOOTHER26;
+
+type
+  { a class of its own with the same member names }
+  TOwnNote = class
+    NOTE: string;
+    procedure AssignI(const pValue: TOwnNote);
+  end;
+
+  THandCopy = class
+  private
+    FRow: TmcOWHOLE26;
+    FOwn: TOwnNote;
+  public
+    function Copied(const Base: ImcOWHOLE26): ImcOWHOLE26;
+    procedure Notes(const pRow: ImcOWHOLE26; pObject: TObject);
+    procedure Others(pOther: TmcOOTHER26; pOwn: TOwnNote);
+  end;
+
+implementation
+
+procedure TOwnNote.AssignI(const pValue: TOwnNote);
+begin
+  NOTE:= pValue.NOTE;
+end;
+
+function THandCopy.Copied(const Base: ImcOWHOLE26): ImcOWHOLE26;
+var
+  Typed: TmcOWHOLE26;
+begin
+  Typed:= TmcOWHOLE26.Create(nil);
+  Typed.AssignI(Base); // HIT
+  Typed.Assign(Base);
+  // Typed.AssignI(Base) was the old form
+  Result:= Typed;
+end;
+
+procedure THandCopy.Notes(const pRow: ImcOWHOLE26; pObject: TObject);
+begin
+  FRow.NOTE:= 'a'; // HIT
+  if pRow.NOTE <> 'pRow.NOTE' then // HIT
+    FRow.PRICE:= 1;
+  FRow.SetNOTE('b'); // HIT
+  TmcOWHOLE26(pObject).NOTE:= ''; // HIT
+  (pObject as TmcOWHOLE26).NOTE:= ''; // HIT
+end;
+
+procedure THandCopy.Others(pOther: TmcOOTHER26; pOwn: TOwnNote);
+begin
+  pOther.NOTE:= 'c';
+  pOwn.NOTE:= 'pRow.NOTE';
+  pOwn.AssignI(FOwn);
+  FOwn.AssignI(pOwn);
+end;
+
+end.

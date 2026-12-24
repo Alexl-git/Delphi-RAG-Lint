@@ -169,8 +169,9 @@ begin
     H:= TFile.ReadAllBytes(Iu);
     Run1:= TDLEngine.Run(['repo', 'update-orm', '--repo', Rp, '--code-dir', O, '--table', 'ORDERS', '--no-backup', '--apply'], Fx.Work);
     R:= TT2i.Lf(Run1.Both);
-    FRec.Add('U7', (Run1.ExitCode = 1) and C4Rx(R, 'iORDERS\.PAS: REFUSED region 2, hand-edited') and Same(Iu, H) and (Edited <> Inew), R);
-    FRec.Add('U7b', (Run1.ExitCode = 1) and not C4Rx(R, 'Overwrite it with the generated code') and Same(Iu, H), 'stdin = NUL: ' + R);
+    { 2.6: update-orm ends with 4 when it kept a region, 5 when it left a unit unchanged; the ported labels (PARITY.tsv) still say exit 1 }
+    FRec.Add('U7', (Run1.ExitCode = 4) and C4Rx(R, 'iORDERS\.PAS: REFUSED region 2, hand-edited') and Same(Iu, H) and (Edited <> Inew), R);
+    FRec.Add('U7b', (Run1.ExitCode = 4) and not C4Rx(R, 'Overwrite it with the generated code') and Same(Iu, H), 'stdin = NUL: ' + R);
     for var W: string in ['2', 'all'] do
     begin
       WriteAnsi(Iu, Edited);
@@ -181,13 +182,15 @@ begin
     WriteAnsi(Iu, Edited);
     Run1:= TDLEngine.Run(['repo', 'update-orm', '--repo', Rp, '--code-dir', O, '--table', 'ORDERS', '--no-backup', '--apply', '--overwrite-edited', '5'], Fx.Work);
     R:= TT2i.Lf(Run1.Both);
-    FRec.Add('U9', (Run1.ExitCode = 1) and C4Rx(R, 'REFUSED region 2') and (ReadAnsi(Iu) = Edited), R);
+    FRec.Add('U9', (Run1.ExitCode = 4) and C4Rx(R, 'REFUSED region 2') and (ReadAnsi(Iu) = Edited), R);
     WriteAnsi(Iu, Iold);
     WriteAnsi(Uu, 'unit uORDERS;'#13#10#13#10'interface'#13#10#13#10'implementation'#13#10#13#10'  {$REGION ''DB-RAD 4''}'#13#10'  hand code with no end marker'#13#10#13#10'end.'#13#10);
     var Hu: TBytes:= TFile.ReadAllBytes(Uu);
     Run1:= TDLEngine.Run(['repo', 'update-orm', '--repo', Rp, '--code-dir', O, '--table', 'ORDERS', '--no-backup', '--apply'], Fx.Work);
     R:= TT2i.Lf(Run1.Both);
-    FRec.Add('U3', (Run1.ExitCode = 1) and C4Rx(R, 'skipped .*uORDERS\.PAS: REFUSED.*without an end marker: DB-RAD 4') and Same(Uu, Hu) and (ReadAnsi(Iu) = Inew) and C4Rx(R, '1 written'), R);
+    { 2.6: the i unit has a changed column (AAA) and its u unit cannot be read, so the i unit is left unchanged too (the label is the
+      ported one); that another TABLE is still written: area v260ormwhole26 }
+    FRec.Add('U3', (Run1.ExitCode = 5) and C4Rx(R, 'the unit set of table ORDERS is left unchanged') and C4Rx(R, 'skipped .*uORDERS\.PAS: REFUSED.*without an end marker: DB-RAD 4') and Same(Uu, Hu) and (ReadAnsi(Iu) = Iold) and C4Rx(R, '0 written'), R);
     WriteAnsi(Iu, Iold);
     var Hi: TBytes:= TFile.ReadAllBytes(Iu);
     Run1:= TDLEngine.Run(['repo', 'update-orm', '--repo', Rp, '--code-dir', O, '--table', 'ORDERS', '--no-backup'], Fx.Work);

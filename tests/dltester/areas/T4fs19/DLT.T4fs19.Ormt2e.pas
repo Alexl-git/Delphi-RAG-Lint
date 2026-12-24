@@ -170,9 +170,10 @@ begin
       R:= Upd(D, []);
       FRec.Add('E1a dry run: REFUSED region 3, hand code in a region without a hash, the hand line named', (R.ExitCode = 0) and
         TRegEx.IsMatch(R.Both, 'uORDERS\.PAS: REFUSED region 3, hand code in a region without a hash \(1 line\(s\) no generator form writes, the first: fNAME := ''hand default'';', [roIgnoreCase]), R.Both);
+      { 2.6: 4 = done, a region was kept; the label is the ported one }
       R:= Upd(D, ['--apply']);
       var T: string:= ReadText(TPath.Combine(D, 'uORDERS.PAS'));
-      FRec.Add('E1b --apply (exit 1: a refused apply, as for a hand-edited region) keeps the hand line, region 3 stays unhashed', (R.ExitCode = 1) and T.Contains('''hand default''') and
+      FRec.Add('E1b --apply (exit 1: a refused apply, as for a hand-edited region) keeps the hand line, region 3 stays unhashed', (R.ExitCode = 4) and T.Contains('''hand default''') and
         SameText(Marker(T, '3'), '{$REGION ''DB-RAD 3''}'), 'code=' + IntToStr(R.ExitCode) + ' hand=' + BoolToStr(T.Contains('''hand default'''), True) + ' marker=' + Marker(T, '3'));
 
       // E2 legacy forms only: case, tail comment

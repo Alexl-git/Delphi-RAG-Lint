@@ -20,7 +20,8 @@ uses
 /// <param name="pWritten">Files written (0 for a dry run).</param>
 /// <returns>A new object (the caller owns it): "verb", "apply", "units" (OrmUnitJson per planned file, same order as
 /// pPlan), "skipped" (one {"text", "refused"} per line) and "summary" {"new", "changed", "unchanged", "skipped",
-/// "refused", "written"}.</returns>
+/// "refused", "unit_sets_not_written", "written"}. "hand_code" (2.6) lists the lines of hand-written code to change; they are not
+/// in "skipped".</returns>
 /// <remarks>
 /// The document only describes the plan; it never writes a file. adopt-regions adds its own members to the
 /// unit objects and the summary (DRagLint.FieldRepo.OrmAdopt).
@@ -56,7 +57,8 @@ function IsRefusedLine(const pLine: string): Boolean;
 implementation
 
 uses
-  System.SysUtils;
+  System.SysUtils,
+  DRagLint.FieldRepo.OrmUnitSet;  // dl:ok uses-global-census@0f06 -- the hand-code line prefix belongs to the unit that writes those lines; the pair travels together
 
 const
   KIND_WORD: array [TOrmChangeKind] of string = ('new', 'changed', 'unchanged');
@@ -115,12 +117,12 @@ end;
 function OrmPlanJson(const pSub: string; pApply: Boolean; const pPlan: TArray<TOrmFileChange>; pSkipped: TStrings;
   pWritten: Integer): TJSONObject;
 var
-  VUnits, VSkipped: TJSONArray;
+  VUnits, VSkipped, VHand: TJSONArray;
   VSkip, VSummary: TJSONObject;
   VChange: TOrmFileChange;
   VLine: string;
   VCounts: array [TOrmChangeKind] of Integer;
-  VRefused: Integer;
+  VRefused, VSets: Integer;
 begin
   Result := TJSONObject.Create;
   Result.AddPair('verb', pSub);
@@ -138,8 +140,18 @@ begin
   VSkipped := TJSONArray.Create;
   Result.AddPair('skipped', VSkipped);
   VRefused := 0;
+  VHand := TJSONArray.Create;
+  Result.AddPair('hand_code', VHand);
+  VSets := 0;
   for VLine in pSkipped do
   begin
+    if VLine.StartsWith(ORM_HAND_CODE_PREFIX) then
+    begin
+      VHand.Add(VLine.Substring(Length(ORM_HAND_CODE_PREFIX)));
+      Continue;
+    end;
+    if IsOrmSetRefusal(VLine) then
+      Inc(VSets);
     VSkip := TJSONObject.Create;
     VSkipped.AddElement(VSkip);
     VSkip.AddPair('text', VLine);
@@ -152,8 +164,9 @@ begin
   VSummary.AddPair('new', TJSONNumber.Create(VCounts[ockNew]));
   VSummary.AddPair('changed', TJSONNumber.Create(VCounts[ockChanged]));
   VSummary.AddPair('unchanged', TJSONNumber.Create(VCounts[ockUnchanged]));
-  VSummary.AddPair('skipped', TJSONNumber.Create(pSkipped.Count));
+  VSummary.AddPair('skipped', TJSONNumber.Create(VSkipped.Count));
   VSummary.AddPair('refused', TJSONNumber.Create(VRefused));
+  VSummary.AddPair('unit_sets_not_written', TJSONNumber.Create(VSets));
   VSummary.AddPair('written', TJSONNumber.Create(pWritten));
 end;
 

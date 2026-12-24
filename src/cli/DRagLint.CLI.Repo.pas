@@ -635,6 +635,7 @@ begin
   begin
     if MatchText(ParamStr(I), OTHER_VERB_FLAGS) then Exit(ParamStr(I));
     if MatchText(pSub, ['adopt-regions', 'upgrade-orm-headers']) and SameText(ParamStr(I), '--domain-bind') then Exit(ParamStr(I));
+    if not SameText(pSub, 'update-orm') and SameText(ParamStr(I), '--legacy-exit-codes') then Exit(ParamStr(I));
     if SameText(pSub, 'gen-orm') and MatchText(ParamStr(I), ['--overwrite-edited', '--include-edited', '--fix-callers', '--tests-dir']) then
       Exit(ParamStr(I));
   end;
@@ -662,6 +663,7 @@ begin
   Opt.Apply:= CommandLineFlag('--apply');
   Opt.Backup:= not CommandLineFlag('--no-backup');
   Opt.OverwriteEdited:= CommandLineValue('--overwrite-edited', '');
+  Opt.LegacyExitCodes:= CommandLineFlag('--legacy-exit-codes');
   Opt.Resolver:= IndexUnitResolver();
   Opt.Json:= pJson;
   Opt.IncludeEdited:= CommandLineFlag('--include-edited');

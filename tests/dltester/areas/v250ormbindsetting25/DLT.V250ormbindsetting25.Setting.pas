@@ -73,7 +73,7 @@ type
     /// <summary>No setting, no option, a hashed region 9 calling the routine: the dry run lists REFUSED naming the routine
     /// and the option (exit 0).</summary>
     [Test] procedure GuardDryRunListsRefusal;
-    /// <summary>The same with --apply: exit 1 and the unit is byte-identical (never a silent revert).</summary>
+    /// <summary>The same with --apply: exit 5 (a unit not written) and the unit is byte-identical (never a silent revert).</summary>
     [Test] procedure GuardApplyRefusesAndKeepsUnit;
     /// <summary>`--timestamp-bind none` on the same unit regenerates it on purpose: exit 0, AsSQLTimeStamp.</summary>
     [Test] procedure NoneAcceptsTheRevert;
@@ -274,7 +274,7 @@ end;
 procedure TDLV250OrmBindSetting25.GuardApplyRefusesAndKeepsUnit;
 begin
   Assert.AreEqual('', FSetupError, 'setup');
-  Assert.AreEqual(1, FGuardApplyExit, 'apply exit: ' + Copy(FGuardApplyLog, 1, MSG_LEN));
+  Assert.AreEqual(5, FGuardApplyExit, 'apply exit: ' + Copy(FGuardApplyLog, 1, MSG_LEN));
   var Parts: TArray<string>:= FGuardUnit.Split([#0]);
   Assert.AreEqual(Parts[0], Parts[1], 'the refused unit changed');
   Assert.IsTrue(TRegEx.IsMatch(Parts[1], PAT_BIND_CALL), 'bind form gone');
