@@ -140,7 +140,9 @@ const
     { DEFAULTS168 (1.68): design-tier floods switched OFF -- the measured reason is DefaultReasonFor(id) }
     'boolean-flag-parameter', 'data-clump',
     { 2.4 IDXEVID24 (owner O-FP8): the proof-failure sweep is OFF; fixed-array-counter-unchecked reports by evidence }
-    'index-possibly-out-of-range'];
+    'index-possibly-out-of-range',
+    { STYLEDEFAULTS25 (2.5, owner ruling 2026-12-23): style opinions, opt-in; a house profile may enable them }
+    'property-accessor-name', 'method-could-be-static'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (DLTester DLT.T4as5.V152Idxrange3) }
@@ -535,7 +537,11 @@ const
     MEASURE-168A (judged samples) and the lane's own default-state run of the seven LOOPZERO-DL flood rules (R12-R18).
     INBOX-151 (1.69 Q151-REST): rows 16 and 19, whose default the owner left to measurement (2026-12-04), with the
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
-  DEFAULT_REASONS: array[0..11] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..13] of TDefaultReason = (
+    (Id: 'property-accessor-name';
+     Why: 'OFF since 2.5 (STYLEDEFAULTS25, owner ruling 2026-12-23): a naming-style opinion; enable with --enable property-accessor-name or a house profile'),
+    (Id: 'method-could-be-static';
+     Why: 'OFF since 2.5 (STYLEDEFAULTS25, owner ruling 2026-12-23): a refactoring-style opinion; enable with --enable method-could-be-static or a house profile'),
     (Id: 'index-possibly-out-of-range';
      Why: 'OFF since 2.4 (IDXEVID24, owner O-FP8): 562 findings on the four FPMEAS corpora, 5 of 61 judged true; ' +
        'the ON rule fixed-array-counter-unchecked reports the step-counter / count-copy overruns by evidence'),
@@ -1100,7 +1106,7 @@ begin
     B('misleading-indentation', 'bug-patterns', 'warning', 'Statement is indented as if it were controlled by the preceding if/while/for but is not -- likely a missing begin/end');
     B('missing-const-param', 'refactoring', 'hint', 'Parameter is never modified, assigned or passed as var -- declare it const to avoid a copy or refcount (not on a method that may implement an interface method)', True);
     B('local-shadows-field', 'structure', 'info', 'Local variable or parameter has the same name as a field of the class -- it hides the field and invites mistakes', True);
-    B('method-could-be-static', 'refactoring', 'hint', 'Method never uses Self or any instance member (nested routines included) -- make it a class function or a free routine (not on an RTTI-attributed method such as a DUnitX [Test])', True);
+    B('method-could-be-static', 'refactoring', 'hint', 'Method never uses Self or any instance member (nested routines included) -- make it a class function or a free routine (not on an RTTI-attributed method such as a DUnitX [Test])', False);
     B('large-stack-local', 'complexity', 'info', 'Local variable is very large -- it can overflow the thread stack; allocate it on the heap', True, [MkParam('threshold','int','65536')]);
     B('too-many-bool-fields', 'refactoring', 'info', 'Class has many Boolean fields -- they are probably a state machine or a set of flags in disguise', False, [MkParam('threshold','int','5')]);
     B('inline-on-large-routine', 'complexity', 'hint', 'inline on a long or try-containing routine -- the compiler will not inline it or code bloat outweighs the gain', True, [MkParam('threshold','int','20')]);
@@ -1130,7 +1136,7 @@ begin
     B('hides-ancestor-virtual', 'bug-patterns', 'warning', 'Method has the same name as an ancestor virtual method but is neither override nor reintroduce -- the ancestor method is hidden; ancestors outside the project index are read from the platform library (1.68)');
     B('needless-exit', 'dead-code', 'hint', 'Exit as the last statement of a routine does nothing -- remove it');
     B('free-of-parameter', 'resource-lifetime', 'warning', 'Free of a by-value or const parameter -- the caller''s reference now dangles');
-    B('property-accessor-name', 'naming', 'info', 'Property accessor is not named F<Prop> / Get<Prop> / Set<Prop> -- the convention makes accessors findable');
+    B('property-accessor-name', 'naming', 'info', 'Property accessor is not named F<Prop> / Get<Prop> / Set<Prop> -- the convention makes accessors findable', False);
     B('unused-loop-variable', 'dead-code', 'hint', 'for-loop counter is never used in the body -- the loop only repeats; check the intent', False);
     B('ancestor-not-in-project', 'project-wide', 'error', 'A form / frame / data module inherits from a class declared in no unit of the project and not in the platform library -- the project compiles only where that unit happens to be on the search path; add the unit to the .dproj / .dpr');
     B('dfm-event-handler-missing', 'project-wide', 'warning', 'A .dfm names an event handler that the form class and its ancestors do not declare -- the form fails to load');

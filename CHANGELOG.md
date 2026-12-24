@@ -72,6 +72,11 @@ Extraction (extractor 2.4.0) and resolution (resolver 2.4.0) both changed: the f
 - 30 `.dfm` event bindings in the platform libraries drop from `resolved` to `by-name` after the re-parse (probably rows weakened on purpose because a call through the event slot exists); to be confirmed or fixed in 2.5.
 - One call edge is lost: in JVCL `JvJCLUtils.pas` a call to the other `DrawTextW` overload of the same unit stored an `ambiguous` edge in 2.3 and none in 2.4; fix in 2.5.
 
+## Unreleased (2.5)
+
+### Lint
+- `property-accessor-name` and `method-could-be-static` are OFF by default (style opinions; 544 rules on by default). Enable with `--enable property-accessor-name,method-could-be-static`, `--rule <id>`, a config `enabled` list, or a house profile.
+
 ## v2.3.0 -- 2026-12-22
 
 Extraction (extractor 2.3.0) and resolution (resolver 2.3.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls.

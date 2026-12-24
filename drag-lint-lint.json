@@ -22,6 +22,7 @@
     "by the operator with their own rights, so the source is switched off HERE, per project",
     "(SLZ-RULE1 2026-11-19: ~230 taint-path-traversal findings on this repo, all false)."
   ],
+  "enabled": ["property-accessor-name", "method-could-be-static"],
   "taint": {
     "disable": ["getenvironmentvariable"]
   },
