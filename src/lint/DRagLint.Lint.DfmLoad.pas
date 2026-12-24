@@ -180,6 +180,7 @@ type
     FLits       : TDictionary<string, TArray<TStringLiteral>>;
     FTypes      : TDictionary<string, TTypeInfoRow>;
     FInForm     : TDictionary<string, TClassNode>;
+    FSources    : TDictionary<string, TArray<string>>;
     FAliases    : TStringList;
     FUnits      : TStringList;
     function KeyOf(const AStore: ISymbolStore; AId: Int64): string;
@@ -191,7 +192,8 @@ type
     class function TypeCandidates(const AStore: ISymbolStore; const AQualifier, AName: string; const AUnits: TArray<string>;
       AScope: TClassNode): TArray<TSymbol>; static;
     function ShapeOf(const AStore: ISymbolStore; const ASym: TSymbol; ADepth: Integer): TTypeInfoRow;
-    class function EnumShape(const AStore: ISymbolStore; const ASym: TSymbol): TTypeInfoRow; static;
+    function SourceOf(const AStore: ISymbolStore; const ASym: TSymbol): TArray<string>;
+    function EnumShape(const AStore: ISymbolStore; const ASym: TSymbol): TTypeInfoRow;
     function ResolveIn(const AStore: ISymbolStore; AFileId: Int64; AScope: TClassNode; const AType: string; ADepth: Integer): TTypeInfoRow;
   public
     constructor Create(const AStore, ALibStore: ISymbolStore);
@@ -213,6 +215,7 @@ type
     function TypeOfProperty(AOwner: TClassNode; const AName: string): TTypeInfoRow;
     { The type of a dotted path from ANode; tsUnknown as soon as a step is not published. ATypeName = as declared. }
     function TypeOfPath(ANode: TClassNode; const APath: string; out ATypeName: string): TTypeInfoRow;
+    function InOtherBranch(ANode: TClassNode; const AName: string): Boolean;
     function IsValueAlias(const AValue: string): Boolean;
     function UnitIndexed(const AUnit: string): Boolean;
   end;
@@ -281,6 +284,7 @@ begin
   FLib  := ALibStore;
   FNodes:= TObjectDictionary<string, TClassNode>.Create([doOwnsValues]);
   FUses := TDictionary<string, TArray<string>>.Create;
+  FSources:= TDictionary<string, TArray<string>>.Create;
   FLits := TDictionary<string, TArray<TStringLiteral>>.Create;
   FTypes:= TDictionary<string, TTypeInfoRow>.Create;
   FInForm:= TDictionary<string, TClassNode>.Create;
@@ -293,6 +297,7 @@ begin
   FInForm .Free;
   FTypes  .Free;
   FLits   .Free;
+  FSources.Free;
   FUses   .Free;
   FNodes  .Free;
   inherited;
@@ -598,8 +603,52 @@ begin
   Result:= if Nested <> nil then Nested else (if Own <> nil then Own else Used) + Above;
 end;
 
-{ An enumeration with holes or assigned values has no names at run time: only 0, 1, 2 .. is a known one. }
-class function TDfmClasses.EnumShape(const AStore: ISymbolStore; const ASym: TSymbol): TTypeInfoRow;
+{ The source lines ASym is declared on; empty when the file is gone. }
+function TDfmClasses.SourceOf(const AStore: ISymbolStore; const ASym: TSymbol): TArray<string>;
+begin
+  var Path: string:= AStore.GetFilePath(ASym.FileId);
+  var All: TArray<string>;
+  if not FSources.TryGetValue(Path, All) then
+  begin
+    All:= nil;
+    if FileExists(Path) then
+    begin
+      var Text: TStringList:= TStringList.Create;
+      try
+        Text.LoadFromFile(Path);
+        All:= Text.ToStringArray;
+      finally
+        Text.Free;
+      end;
+    end;
+    FSources.Add(Path, All);
+  end;
+  Result:= Copy(All, Max(ASym.StartLine, 1) - 1, ASym.EndLine - ASym.StartLine + 1);
+end;
+
+{ True when a class of the chain has `property AName` on a source line where the index has no such property: it stands in a
+  conditional branch the index did not take (its define often comes from an include file), and the built class may have it. }
+function TDfmClasses.InOtherBranch(ANode: TClassNode; const AName: string): Boolean;
+const
+  PROP = 'property ';
+begin
+  while ANode <> nil do
+  begin
+    var Lines: TArray<string>:= SourceOf(ANode.Store, ANode.Sym);
+    for var I: Integer:= 0 to High(Lines) do
+    begin
+      var At: Integer:= Pos(PROP + LowerCase(AName), LowerCase(Lines[I]));
+      if (At = 0) or IsTypeName(Copy(Lines[I], At + Length(PROP) + Length(AName), 1)) then Continue;
+      var Indexed: Boolean:= False;
+      for var P: TSymbol in ANode.Props do Indexed:= Indexed or (P.StartLine = ANode.Sym.StartLine + I);
+      if not Indexed then Exit(True);
+    end;
+    ANode:= ANode.Parent;
+  end;
+  Result:= False;
+end;
+
+function TDfmClasses.EnumShape(const AStore: ISymbolStore; const ASym: TSymbol): TTypeInfoRow;
 begin
   Result:= Default(TTypeInfoRow);
   var Values: TArray<string>:= nil;
@@ -612,7 +661,8 @@ begin
       Top   := Max(Top, Ordinal);
       Values:= Values + [V.Name];
     end;
-  if (Values = nil) or (Top <> High(Values)) then Exit;
+  { Holes or assigned values: no names at run time. A directive inside: other builds may have other values. }
+  if (Values = nil) or (Top <> High(Values)) or string.Join(' ', SourceOf(AStore, ASym)).Contains('{$') then Exit;
   Result.Shape := tsEnum;
   Result.Values:= Values;
 end;
@@ -831,11 +881,13 @@ begin
         { A root that is no component: the .dfm is left over beside a unit without a form, and nobody loads it. }
         if (Comp.Kind = skForm) and (Node <> nil) and (Trim(Node.Sym.Heritage) <> '') and not Classes.DescendsFrom(Node, 'TComponent') then Continue;
         if not Classes.ChainKnown(Node) or Classes.Streams(Node, Head) or Classes.Streams(Node, Lit.OwnerName) then Continue;
-        if not Classes.Declares(Node, Head) then
+        var IsDeclared: Boolean:= Classes.Declares(Node, Head);
+        if IsDeclared and (Classes.PropertyState(Node, Head, Decl, Owner) <> psHidden) or Classes.InOtherBranch(Node, Head) then Continue;
+        if not IsDeclared then
           Result:= Result + [DfmFinding(DFM_PROPERTY_NOT_DECLARED_RULE, F.Path, Lit.StartLine, Lit.StartCol, Lit.EndLine, Lit.EndCol,
             Format('.dfm sets "%s" on %s: %s, but neither that class nor any of its ancestors declares it -- the form ' +
             'will fail to load or drop the setting', [Lit.OwnerName, Comp.Name, Trim(Comp.Signature)]))]
-        else if (Classes.PropertyState(Node, Head, Decl, Owner) = psHidden) and Certain(F, Comp.StartLine) then
+        else if Certain(F, Comp.StartLine) then
           Result:= Result + [DfmFinding(DFM_PROPERTY_NOT_DECLARED_RULE, F.Path, Lit.StartLine, Lit.StartCol, Lit.EndLine, Lit.EndCol,
             Format('.dfm sets "%s" on %s: %s, but the property is only %s there (declared in %s) and no class of the chain ' +
             'publishes it -- the form will fail to load ("Property %s does not exist")',

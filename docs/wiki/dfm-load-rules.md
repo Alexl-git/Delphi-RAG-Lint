@@ -56,7 +56,8 @@ ancestors are not all known.
 ## Common to all three
 
 A class whose ancestor chain is not completely known is never judged. The class written after `inherited Name:` can be out
-of date, so its values count only when some form creates an object of that name and class.
+of date, so its values count only when some form creates an object of that name and class. A property or value that the
+source declares in a conditional branch the index did not take is not reported.
 
 ## Measured
 

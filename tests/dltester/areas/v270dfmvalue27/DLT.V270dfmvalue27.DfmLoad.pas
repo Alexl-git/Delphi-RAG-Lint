@@ -46,10 +46,10 @@ const
 
   { Component names in the fixture say what they stand for: Bad* must be reported, Ok* must not. }
   CBadValues: array[0..7] of string = ('BadEnum', 'BadBool', 'BadNumber', 'BadSet', 'BadAlias', 'BadPath', 'BadInherited', 'BadRoot');
-  COkValues: array[0..15] of string = ('OkEnum', 'OkCase', 'OkAliasType', 'OkSet', 'OkEmptySet', 'OkValueAlias', 'OkTwoTypes', 'OkRange',
-    'OkInt', 'OkHoles', 'OkStreamed', 'OkUnknownChain', 'OkItems', 'OkRestated', 'OkStale', 'OkNestedInAncestor');
+  COkValues: array[0..16] of string = ('OkEnum', 'OkCase', 'OkAliasType', 'OkSet', 'OkEmptySet', 'OkValueAlias', 'OkTwoTypes', 'OkRange',
+    'OkInt', 'OkHoles', 'OkStreamed', 'OkUnknownChain', 'OkItems', 'OkRestated', 'OkStale', 'OkNestedInAncestor', 'OkOtherBranchValue');
   CBadProps: array[0..2] of string = ('BadPublic', 'BadProtected', 'BadPrivate');
-  COkProps: array[0..4] of string = ('OkStreamedPublic', 'OkHiddenAgain', 'OkUnlabelled', 'OkUnknownPublic', 'OkRedeclared');
+  COkProps: array[0..5] of string = ('OkStreamedPublic', 'OkHiddenAgain', 'OkUnlabelled', 'OkUnknownPublic', 'OkRedeclared', 'OkOtherBranch');
   CBadClasses: array[0..2] of string = ('BadItemClass', 'BadNoClass', 'BadInline');
   COkClasses: array[0..4] of string = ('OkComp', 'OkRegisteredAlias', 'OkTypeAlias', 'OkTwoClasses', 'OkBroken');
 
@@ -80,6 +80,7 @@ const
       THoles = (hoOne = 1, hoFive = 5);
       TRange = sdNone..sdTop;
       TShade = -5..5;
+      TDepth = (deLow {$IFDEF LIB_NEW}, deHigh{$ENDIF});
     procedure AddEnumElementAliases(AInfo: Pointer; const ANames: array of string);
     implementation
     procedure AddEnumElementAliases(AInfo: Pointer; const ANames: array of string);
@@ -143,6 +144,7 @@ const
       protected
         procedure DefineProperties(AFiler: Pointer);
         property ProtectedSide: TSide read FSide write FSide;
+        property ProtectedDock: TSide read FSide write FSide;
       public
         property PublicSide: TSide read FSide write FSide;
         property Side: TSide read FSide write FSide;
@@ -161,7 +163,12 @@ const
       TComp = class(TBase)
       private
         FLook: TLook;
+        FDepth: TDepth;
       published
+        {$IFDEF LIB_NEW}
+        property ProtectedDock;
+        {$ENDIF}
+        property Depth: TDepth read FDepth write FDepth;
         property Side;
         property Look: TLook read FLook write FLook;
       end;
@@ -329,6 +336,9 @@ const
       object OkNestedInAncestor: TComp
         Look = loNew
       end
+      object OkOtherBranchValue: TComp
+        Depth = deHigh
+      end
       object OkRestated: TCompAgain
         Side = sdBottom
       end
@@ -369,6 +379,9 @@ const
       end
       object OkUnknownPublic: TLost
         Side = sdTop
+      end
+      object OkOtherBranch: TComp
+        ProtectedDock = sdTop
       end
       object OkRedeclared: TComp
         Side = sdTop
