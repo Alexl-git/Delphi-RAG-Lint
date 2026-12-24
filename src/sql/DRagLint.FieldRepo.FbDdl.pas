@@ -112,6 +112,7 @@ implementation
 uses
   System.Classes,
   System.IOUtils,
+  System.Math,
   System.StrUtils,
   System.Generics.Collections,
   DRagLint.FieldRepo.Schema;  // dl:ok uses-global-census@7cd7 -- the REPO_* schema-8 vocabulary consts of FieldRepo.Schema are the one source of the values the DDL reader stores
@@ -129,8 +130,12 @@ const
   FB_DEC34 = 25;
   FB_INT128 = 26;
   FB_DOUBLE = 27;
+  FB_TIME_TZ = 28;
+  FB_TIMESTAMP_TZ = 29;
   FB_TIMESTAMP = 35;
   FB_VARCHAR = 37;
+  SIZE_TIMESTAMP_TZ = 12;
+  TIME_ZONE_WORDS = 3;            { WITH TIME ZONE }
   FB_BLOB = 261;
   SIZE_SHORT = 2;
   SIZE_LONG = 4;
@@ -709,11 +714,26 @@ begin
     Exit;
   end;
   if IsWord(pIdx, 'WITH') or IsWord(pIdx, 'WITHOUT') then
-    Inc(pIdx, 3);  // dl:ok magic-literal@98ac -- REVIEWED 2026-11-22 FR-SCHEMA: column width / type code of a schema table definition, named by the column beside it
+  begin
+    { [WITH | WITHOUT] TIME ZONE after TIME / TIMESTAMP; any other words are listed, never dropped silently }
+    if ((pSpec.FieldType = FB_TIME) or (pSpec.FieldType = FB_TIMESTAMP)) and IsWord(pIdx + 1, 'TIME')
+      and IsWord(pIdx + 2, 'ZONE') then
+    begin
+      if IsWord(pIdx, 'WITH') then
+        pSpec.FieldType := if pSpec.FieldType = FB_TIME then FB_TIME_TZ else FB_TIMESTAMP_TZ;
+      Inc(pIdx, TIME_ZONE_WORDS);
+    end
+    else
+    begin
+      AddUnknown(FFile, pLine, 'type clause not understood: ' + SpanText(pIdx, Min(pIdx + TIME_ZONE_WORDS, Length(FToks))));
+      Inc(pIdx, TIME_ZONE_WORDS);
+    end;
+  end;
   case pSpec.FieldType of
     FB_SHORT: pSpec.FieldLength := SIZE_SHORT;
     FB_LONG, FB_FLOAT, FB_DATE, FB_TIME: pSpec.FieldLength := SIZE_LONG;
-    FB_INT64, FB_DOUBLE, FB_TIMESTAMP, FB_DEC16: pSpec.FieldLength := SIZE_INT64;
+    FB_INT64, FB_DOUBLE, FB_TIMESTAMP, FB_DEC16, FB_TIME_TZ: pSpec.FieldLength := SIZE_INT64;
+    FB_TIMESTAMP_TZ: pSpec.FieldLength := SIZE_TIMESTAMP_TZ;
     FB_INT128, FB_DEC34: pSpec.FieldLength := SIZE_INT128;
     FB_BOOLEAN: pSpec.FieldLength := SIZE_BOOLEAN;
     FB_BLOB: pSpec.FieldLength := SIZE_BLOB;
