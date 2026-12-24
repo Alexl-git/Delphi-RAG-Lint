@@ -2035,3 +2035,4 @@ autotest__run_hover_callers_scope_guard	f0b2f679d	PASS	PASS	exe
 autotest__run_pp_profile_in_guard	f0b2f679d	PASS	PASS	exe
 autotest__run_verify_index_guard	f0b2f679d	PASS	PASS	exe
 autotest__run_pipemod_layout_guard	f0b2f679d	PASS	PASS	exe
+autotest__run_vscode_extension_installed_guard	f0b2f679d	PASS	PASS	exe
