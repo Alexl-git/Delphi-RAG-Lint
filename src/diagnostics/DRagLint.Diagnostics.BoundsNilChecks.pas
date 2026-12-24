@@ -289,6 +289,7 @@ type
     function ProvesLower(const E: TTSNode; AStrict: Boolean; const AArr: string; const AInfo: TDeclInfo): Boolean;
     function ProvesUpper(const E: TTSNode; AStrict: Boolean; const AArr: string; const AInfo: TDeclInfo): Boolean;
     procedure CompareFacts(var ACtx: TIdxCtx; const E: TTSNode; ANegate: Boolean);
+    function InRangeOf(const E: TTSNode; const AX: string; out ALow, AHigh: TTSNode): Boolean;
     procedure CondFacts(var ACtx: TIdxCtx; const C: TTSNode; ANegate: Boolean);
     function IsLeaveStmt(const N: TTSNode): Boolean;
     function IsGrowOf(const N: TTSNode; const AArr: string): Boolean;
@@ -357,7 +358,11 @@ type
     function IsSizeChangeOf(const N: TTSNode; const AArr: string): Boolean;
     function DomSetLength(const AArr: string): TTSNode;
     function SizeChangedIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
+    function AppendsTo(const N: TTSNode; const AArr: string): Boolean;
+    function OnlyAppendsIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
     function DomLenOf(const AArr: string): TSym;
+    function LeastWhereFails(const E: TTSNode; const AArr: string): Integer;
+    function LeastLenAt(const AArr: string; const AAt: TTSNode): Integer;
     function IsStepUp(const W: TTSNode; const AX: string): Boolean;
     function LocalLeast(const AX: string; ADepth: Integer; out AValue: Integer): Boolean;
     function IsLookupWrite(const W: TTSNode; out AText: string): Boolean;
@@ -2121,12 +2126,29 @@ begin
   end;
 end;
 
-{ The bound facts condition C proves about ACtx.Idx for ACtx.Arr (ANegate: the facts of `not C`). }
-procedure TBnRun.CondFacts(var ACtx: TIdxCtx; const C: TTSNode; ANegate: Boolean);
+{ 2.5 BOUNDTAIL25: E is `InRange(AX, ALow, AHigh)`, also qualified (`Math.InRange`, `System.Math.InRange`): the call
+  manual-inrange tells users to write for `(AX >= ALow) and (AX <= AHigh)`. }
+function TBnRun.InRangeOf(const E: TTSNode; const AX: string; out ALow, AHigh: TTSNode): Boolean;
 const
   INRANGE_ARGS = 3;
 var
-  E, Args: TTSNode;
+  Args: TTSNode;
+begin
+  ALow:= Default(TTSNode);
+  AHigh:= Default(TTSNode);
+  if E.IsNull or (E.NodeType <> 'exprCall') then Exit(False);
+  Args:= E.ChildByField('args');
+  Result:= (not Args.IsNull) and (Args.NamedChildCount = INRANGE_ARGS) and (BareIdent(Args.NamedChild(0)) = AX)
+    and MatchStr(DottedPath(E.ChildByField('entity')), ['inrange', 'math.inrange', 'system.math.inrange']);
+  if not Result then Exit;
+  ALow:= Args.NamedChild(1);
+  AHigh:= Args.NamedChild(INRANGE_ARGS - 1);
+end;
+
+{ The bound facts condition C proves about ACtx.Idx for ACtx.Arr (ANegate: the facts of `not C`). }
+procedure TBnRun.CondFacts(var ACtx: TIdxCtx; const C: TTSNode; ANegate: Boolean);
+var
+  E, LowE, HighE: TTSNode;
   Op: string;
 begin
   E:= C;
@@ -2136,13 +2158,11 @@ begin
     CondFacts(ACtx, E.ChildByField('operand'), not ANegate)
   else if E.NodeType = 'exprCall' then
   begin
-    Args:= E.ChildByField('args');
-    if (not ANegate) and (BareIdent(E.ChildByField('entity')) = 'inrange') and (not Args.IsNull)
-      and (Args.NamedChildCount = INRANGE_ARGS) and (BareIdent(Args.NamedChild(0)) = ACtx.Idx) then
+    if (not ANegate) and InRangeOf(E, ACtx.Idx, LowE, HighE) then
     begin
-      ACtx.Lo:= ACtx.Lo or ProvesLower(Args.NamedChild(1), False, ACtx.Arr, ACtx.Info);
-      if ProvesUpper(Args.NamedChild(2), False, ACtx.Arr, ACtx.Info) then ACtx.Hi:= True
-      else NoteForeign(ACtx, Args.NamedChild(2), False, Default(TTSNode));
+      ACtx.Lo:= ACtx.Lo or ProvesLower(LowE, False, ACtx.Arr, ACtx.Info);
+      if ProvesUpper(HighE, False, ACtx.Arr, ACtx.Info) then ACtx.Hi:= True
+      else NoteForeign(ACtx, HighE, False, Default(TTSNode));
     end;
   end
   else if E.NodeType = 'exprBinary' then
@@ -3322,7 +3342,7 @@ end;
 { The upper bound condition C proves for AIdx (ANegate: the bound of `not C`), as idx <= AU. }
 function TBnRun.CondUpperSym(const C: TTSNode; const AIdx: string; ANegate: Boolean; out AU: TSym): Boolean;
 var
-  E, Other: TTSNode;
+  E, Other, LowE: TTSNode;
   Op: string;
 begin
   Result:= False;
@@ -3332,6 +3352,11 @@ begin
   if E.IsNull then Exit;
   if (E.NodeType = 'exprUnary') and (OperatorType(E) = 'kNot') then
     Exit(CondUpperSym(E.ChildByField('operand'), AIdx, not ANegate, AU));
+  if (not ANegate) and InRangeOf(E, AIdx, LowE, Other) then
+  begin
+    AU:= SymOf(Other);
+    Exit(AU.Ok);
+  end;
   if E.NodeType <> 'exprBinary' then Exit;
   Op:= OperatorType(E);
   if ((Op = 'kAnd') and not ANegate) or ((Op = 'kOr') and ANegate) then
@@ -4095,7 +4120,9 @@ end;
 { Blueprint4:1722/2009, uBroadcastServer:373: Length(AArr) at the access under analysis from the
   nearest DOMINATING `SetLength(AArr, n)` (an earlier statement of an enclosing statement list) when
   nothing else changes AArr's size between it and the access, nor anywhere in the loops around the
-  access that start after it (a trim `SetLength(A, Count)` after the loop does not count). }
+  access that start after it (a trim `SetLength(A, Count)` after the loop does not count).
+  2.5 BOUNDTAIL25: appends in that stretch are fine -- the length is then at least n, and every caller reads
+  the answer as a least length (UpperWithin) -- unless n itself reads Length(AArr). }
 function TBnRun.DomLenOf(const AArr: string): TSym;
 var
   Found, P: TTSNode;
@@ -4112,7 +4139,44 @@ begin
     if ((P.NodeType = 'while') or (P.NodeType = 'repeat') or (P.NodeType = 'for') or (P.NodeType = 'foreach')) and (P.EndByte > Hi) then Hi:= P.EndByte;
     P:= P.Parent;
   end;
-  if not SizeChangedIn(AArr, Found.EndByte, Hi) then Result:= SymOf(Found.ChildByField('args').NamedChild(1));
+  if not SizeChangedIn(AArr, Found.EndByte, Hi) then Exit(SymOf(Found.ChildByField('args').NamedChild(1)));
+  if not OnlyAppendsIn(AArr, Found.EndByte, Hi) then Exit;
+  Result:= SymOf(Found.ChildByField('args').NamedChild(1));
+  if Result.Base = LEN_BASE + AArr then Result:= Default(TSym);
+end;
+
+{ 2.5 BOUNDTAIL25: the write N of AArr never makes it shorter: `A := A + ..`, Insert(.., A, ..) or
+  `SetLength(A, Length(A) + k)` with a constant k >= 0. Stricter than GrowsOnly, which reads guards as well. }
+function TBnRun.AppendsTo(const N: TTSNode; const AArr: string): Boolean;
+var
+  E, Args: TTSNode;
+  K: Integer;
+begin
+  Result:= False;
+  if N.NodeType = 'assignment' then
+  begin
+    E:= Peeled(N.ChildByField('rhs'));
+    if E.IsNull or (E.NodeType <> 'exprBinary') then Exit;
+    while (not E.IsNull) and (E.NodeType = 'exprBinary') and (OperatorType(E) = 'kAdd') do E:= Peeled(E.ChildByField('lhs'));
+    Exit(BareIdent(E) = AArr);
+  end;
+  if BareIdent(N.ChildByField('entity')) = 'insert' then Exit(True);
+  Args:= N.ChildByField('args');
+  if (BareIdent(N.ChildByField('entity')) <> 'setlength') or (Args.NamedChildCount <> 2) then Exit;
+  E:= Peeled(Args.NamedChild(1));
+  Result:= (E.NodeType = 'exprBinary') and (OperatorType(E) = 'kAdd') and (TightText(Txt(E.ChildByField('lhs'))) = 'length(' + AArr + ')')
+    and EvalIndex(E.ChildByField('rhs'), K) and (K >= 0);
+end;
+
+{ 2.5 BOUNDTAIL25: between the bytes AFrom and ATo the routine writes AArr by appends only (or not at all); a call that
+  may take AArr by reference, also one the rule cannot see, counts as a shrink. }
+function TBnRun.OnlyAppendsIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
+var
+  W: TTSNode;
+begin
+  Result:= True;
+  for W in EventsOf(AArr) do
+    if (W.EndByte > AFrom) and (W.StartByte < ATo) and not AppendsTo(W, AArr) then Exit(False);
 end;
 
 { ORM3 Blueprint4:1722: idx starts at a constant before a for loop and takes ONE step per trip (one
@@ -4852,9 +4916,9 @@ end;
 
 { The bound condition C (ANegate: `not C`) puts on the local AX: an upper (AUpper) or lower bound
   against a constant, through not / and / or and `AX in [..]`. }
-function TBnRun.CondBound(const C: TTSNode; const AX: string; ANegate, AUpper: Boolean; out AV: Integer): Boolean;  // dl:ok too-many-exit-points@2a53, cyclomatic-complexity@f73a -- REVIEWED 2026-11-18 IDXRANGE3: one flow pass over the writes in text order; the branches share its per-event state, a split scatters it
+function TBnRun.CondBound(const C: TTSNode; const AX: string; ANegate, AUpper: Boolean; out AV: Integer): Boolean;  // dl:ok too-many-exit-points@773a, cyclomatic-complexity@f73a -- REVIEWED 2026-11-18 IDXRANGE3: one flow pass over the writes in text order; the branches share its per-event state, a split scatters it; re-checked 2026-12-23 BOUNDTAIL25: InRange read through InRangeOf
 var
-  E, Other: TTSNode;
+  E, Other, LowE, HighE: TTSNode;
   Op: string;
   A, B, K, V, V2: Integer;
   HaveA, HaveB: Boolean;
@@ -4866,6 +4930,12 @@ begin
   if E.IsNull then Exit;
   if (E.NodeType = 'exprUnary') and (OperatorType(E) = 'kNot') then
     Exit(CondBound(E.ChildByField('operand'), AX, not ANegate, AUpper, AV));
+  if (not ANegate) and InRangeOf(E, AX, LowE, HighE) then
+  begin
+    Sy:= SymOf(if AUpper then HighE else LowE);
+    AV:= Sy.Off;
+    Exit(Sy.Ok and (Sy.Base = ''));
+  end;
   if E.NodeType <> 'exprBinary' then Exit;
   Op:= OperatorType(E);
   if ((Op = 'kAnd') and not ANegate) or ((Op = 'kOr') and ANegate) then
@@ -6550,11 +6620,9 @@ begin
 end;
 
 { Condition C (ANegate: `not C`) puts AX + AOff on the side AQ asks for. }
-function TBnRun.FactSide(const C: TTSNode; const AX: string; ANegate: Boolean; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;  // dl:ok too-many-exit-points@01f6, cyclomatic-complexity@0ee7 -- REVIEWED 2026-11-23 SLZ-IDXFP: guard clauses per syntax shape; each early exit is a classification; REVIEWED 2026-11-23 SLZ-IDXFP: one branch per condition form, in one place
-const
-  INRANGE_ARGS = 3;
+function TBnRun.FactSide(const C: TTSNode; const AX: string; ANegate: Boolean; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;  // dl:ok too-many-exit-points@4eca, cyclomatic-complexity@c5b5 -- REVIEWED 2026-11-23 SLZ-IDXFP: guard clauses per syntax shape; each early exit is a classification; REVIEWED 2026-11-23 SLZ-IDXFP: one branch per condition form, in one place; re-checked 2026-12-23 BOUNDTAIL25: InRange read through InRangeOf
 var
-  E, Args, Other, Slack: TTSNode;
+  E, LowE, HighE, Other, Slack: TTSNode;
   Op: string;
   K, V, V2, Lo, Strict: Integer;
   Q0: TSideQ;
@@ -6568,11 +6636,9 @@ begin
   Lo:= if AQ.Info.Kind = dkArray then AQ.Info.Lo else 0;
   if E.NodeType = 'exprCall' then
   begin
-    Args:= E.ChildByField('args');
-    if ANegate or Args.IsNull then Exit;
-    if BareIdent(E.ChildByField('entity')) <> 'inrange' then Exit(PredicateSide(E, AX, AQ, AOff, ADepth));
-    if (Args.NamedChildCount <> INRANGE_ARGS) or (BareIdent(Args.NamedChild(0)) <> AX) then Exit;
-    Exit(SideOf(if AQ.Lower then Args.NamedChild(1) else Args.NamedChild(2), AQ, AOff, ADepth + 1));
+    if ANegate or E.ChildByField('args').IsNull then Exit;
+    if InRangeOf(E, AX, LowE, HighE) then Exit(SideOf(if AQ.Lower then LowE else HighE, AQ, AOff, ADepth + 1));
+    Exit(PredicateSide(E, AX, AQ, AOff, ADepth));
   end;
   if E.NodeType <> 'exprBinary' then Exit;
   Op:= OperatorType(E);
@@ -7955,8 +8021,81 @@ begin
   Result:= (AB <> '') and ((Fn = FN_HIGH) or (Fn = FN_LENGTH));
 end;
 
+{ 2.5 BOUNDTAIL25: how many elements AArr surely holds where the condition E fails (0: E says nothing): `Length(A) = 0`,
+  `Length(A) < K`, `High(A) < K`, their <= forms and `A = nil`, through or. By the text `Length(A)` itself: an alias
+  read earlier may be out of date. }
+function TBnRun.LeastWhereFails(const E: TTSNode; const AArr: string): Integer;
+var
+  C: TTSNode;
+  Op, Lhs: string;
+  K: Integer;
+begin
+  Result:= 0;
+  C:= Peeled(E);
+  if C.IsNull or (C.NodeType <> 'exprBinary') then Exit;
+  Op:= OperatorType(C);
+  if Op = 'kOr' then
+  begin
+    Result:= LeastWhereFails(C.ChildByField('lhs'), AArr);
+    K:= LeastWhereFails(C.ChildByField('rhs'), AArr);
+    Exit(if K > Result then K else Result);
+  end;
+  if TightText(Txt(C)) = AArr + '=nil' then Exit(1);
+  Lhs:= TightText(Txt(C.ChildByField('lhs')));
+  if not (MatchStr(Lhs, [FN_LENGTH + '(' + AArr + ')', FN_HIGH + '(' + AArr + ')']) and EvalIndex(C.ChildByField('rhs'), K)) then Exit;
+  if StartsStr(FN_HIGH, Lhs) then Inc(K);  { High(A) < K: Length(A) < K + 1 }
+  if Op = 'kLt' then Result:= K
+  else if Op = 'kLte' then Result:= K + 1
+  else if (Op = 'kEq') and (K = 0) then Result:= 1;  { the length is not 0 }
+end;
+
+{ 2.5 BOUNDTAIL25: the local array AArr holds at least this many elements where AAt reads its size (0: unknown):
+  a leave guard ahead of AAt (LeastWhereFails) or the dominating SetLength(A, <constant>), with appends only from
+  there to AAt and round the loops in between -- and up to the access under analysis (FAccess): the upper side
+  reads a shrink after the bound in text order only, so a shrink there must keep the lower side, and with it the
+  finding, open. }
+function TBnRun.LeastLenAt(const AArr: string; const AAt: TTSNode): Integer;
+var
+  S, Dom, OldAccess: TTSNode;
+
+  function AppendsOnlySince(const ANode: TTSNode): Boolean;
+  begin
+    Result:= OnlyAppendsIn(AArr, ANode.EndByte, AccessReach(AAt, ANode.EndByte))
+      and OnlyAppendsIn(AArr, ANode.EndByte, AccessReach(OldAccess, ANode.EndByte));
+  end;
+
+var
+  Guards: TList<TTSNode>;
+  D: TSym;
+  K: Integer;
+begin
+  Result:= 0;
+  if (not IsOwnLocal(AArr)) or FAccess.IsNull or not (NodeWithin(AAt, FCurProc) and NodeWithin(FAccess, FCurProc)) then Exit;
+  OldAccess:= FAccess;
+  FAccess:= AAt;  { DomSetLength looks from FAccess }
+  Guards:= TList<TTSNode>.Create;
+  try
+    Dom:= DomSetLength(AArr);
+    if (not Dom.IsNull) and AppendsOnlySince(Dom) then
+    begin
+      D:= SymOf(Dom.ChildByField('args').NamedChild(1));
+      if D.Ok and (D.Base = '') then Result:= D.Off;
+    end;
+    LeaveGuardsBefore(AAt, Guards);
+    for S in Guards do
+    begin
+      K:= LeastWhereFails(S.ChildByField('condition'), AArr);
+      if (K > Result) and AppendsOnlySince(S) then Result:= K;
+    end;
+    if (Result > 0) and NamedElsewhere(FCurProc, AArr) then Result:= 0;
+  finally
+    Guards.Free;
+    FAccess:= OldAccess;
+  end;
+end;
+
 { E + AOff is on the side AQ asks for by E's own text: a constant, a symbol, a length. }
-function TBnRun.SymSide(const N: TTSNode; const AQ: TSideQ; AOff: Integer): Boolean;
+function TBnRun.SymSide(const N: TTSNode; const AQ: TSideQ; AOff: Integer): Boolean;  // dl:ok too-many-exit-points@3b6b -- REVIEWED 2026-12-23 BOUNDTAIL25: guard clauses, each early exit is one way the text proves the side
 var
   S, H: TSym;
   V, K, Lo: Integer;
@@ -7966,7 +8105,12 @@ begin
   Lo:= if AQ.Info.Kind = dkArray then AQ.Info.Lo else 0;
   S:= SymOf(N);
   if AQ.Lower then
-    Exit((S.Ok and ((S.Base = '') or IsCountBase(S.Base)) and (S.Off + AOff >= Lo)) or ((AOff >= Lo) and NonNegOf(N)));  // dl:ok boolean-expression-complexity@45c1 -- REVIEWED 2026-11-23 SLZ-IDXFP: one syntax-shape test, split it and the shape is lost
+  begin
+    if S.Ok and ((S.Base = '') or IsCountBase(S.Base)) and (S.Off + AOff >= Lo) then Exit(True);
+    if (AOff >= Lo) and NonNegOf(N) then Exit(True);
+    { 2.5 BOUNDTAIL25: High(B) / Length(B) - k of an array proven to hold enough elements }
+    Exit((N.NodeType = 'exprCall') and LengthNamed(N, B, K) and (LeastLenAt(B, N) + K + AOff >= Lo));
+  end;
   if S.Ok and UpperWithin(MkSym(S.Base, S.Off + AOff), AQ.Arr, AQ.Info) then Exit(True);
   if UpperConstOf(N, 0, V) and UpperWithin(MkSym('', V + AOff), AQ.Arr, AQ.Info) then Exit(True);
   if AQ.Info.Kind = dkArray then Exit;

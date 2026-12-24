@@ -597,6 +597,8 @@ uses
   DLT.V250idxmidfp25.Mid in 'areas\v250idxmidfp25\DLT.V250idxmidfp25.Mid.pas',
   DLT.Area.V250boundfn25 in 'areas\v250boundfn25\DLT.Area.V250boundfn25.pas',
   DLT.V250boundfn25.Shapes in 'areas\v250boundfn25\DLT.V250boundfn25.Shapes.pas',
+  DLT.Area.V250boundtail25 in 'areas\v250boundtail25\DLT.Area.V250boundtail25.pas',
+  DLT.V250boundtail25.Shapes in 'areas\v250boundtail25\DLT.V250boundtail25.Shapes.pas',
   DLT.Area.V230specgen23 in 'areas\v230specgen23\DLT.Area.V230specgen23.pas',
   DLT.Area.V220extrnread in 'areas\v220extrnread\DLT.Area.V220extrnread.pas',
   DLT.Area.V230memoex23 in 'areas\v230memoex23\DLT.Area.V230memoex23.pas',
