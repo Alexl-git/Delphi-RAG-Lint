@@ -34,7 +34,7 @@ scripts `feature-registry.ps1` and `build-feature-pages.ps1`). It is not on PATH
 3. `featuregen normalise`, then `featuregen build --all`, and commit the regenerated pages,
    blocks, manifest, `cli-reference.md` and website set WITH the feature.
 4. `featuregen verify --id <id> --by <TEAM>` once the entry matches what you shipped -- your own entries only.
-5. `pwsh -File tests\autotest\run_feature_registry_guard.ps1` -- it names exactly
+5. `pwsh -File tests\dltester\run_dltester.ps1 -Run DLT.Ps2606a.FeatureRegistryGuard` -- it names exactly
    what is missing and prints a JSON skeleton for it.
 6. Moving or renaming a menu item? `featuregen blast-radius --menu-path "drag-lint > Uses & Dependencies"`
    first, then `featuregen move-menu --from "<old prefix>" --to "<new prefix>"`, in the same commit

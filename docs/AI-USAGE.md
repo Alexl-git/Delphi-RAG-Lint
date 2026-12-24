@@ -2486,7 +2486,7 @@ page: `docs\wiki\Feature-Registry.md`.
 2. Write or update the wiki page named in `wikiPage` -- you own it; the registry links to it.
 3. Run `featuregen normalise` and `featuregen build --all` and commit the regenerated `docs\wiki` pages, the
    README / AI-USAGE blocks and `features\generated\manifest.json` WITH the feature.
-4. Run `tests\autotest\run_feature_registry_guard.ps1` -- it names exactly what is missing and
+4. Run `tests\dltester\run_dltester.ps1 -Run DLT.Ps2606a.FeatureRegistryGuard` -- it names exactly what is missing and
    prints the JSON skeleton; a red battery is the only reminder there is.
 5. Never hand-edit `Home.md`, `Features.md`, `Feature-Index.md`, `Quick-Help.md` or a
    `dl:registry` block -- edit the entry or the template under `features\templates\` and
@@ -2610,7 +2610,7 @@ grammar, an extractor emitting different symbols/refs/uses/call edges, or the
 preprocessor changing which branches are parsed. NOT for lint rules, output
 formatting, docs, the IDE plugin, or the LSP.
 
-Guarded by `tests\autotest\run_extractor_version_guard.ps1`, which fails when
+Guarded by `tests\dltester\run_dltester.ps1 -Run DLT.T4fs1.ExtractorVersionGuard`, which fails when
 extractor sources change without the constant moving. The failure mode it
 introduces, stated plainly: forgetting to bump after a real extractor change
 leaves SILENTLY STALE PARSES, which is worse than a redundant re-parse, because

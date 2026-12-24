@@ -69,8 +69,8 @@ const
   COL_EXIT = 2;
   COL_LOG = 4;
   COL_BUDGET = 5;
-  { Two read-only guards of the real tree: source scans, no engine, no DB. }
-  REAL_SUBSET = 'tests/autotest/run_encoding_guard.ps1,tests/autotest/run_extractor_version_guard.ps1';
+  { Two read-only guards of the real tree: source scans, no engine, no DB. Both stay PowerShell (PS-KEEP list of 2.6). }
+  REAL_SUBSET = 'tests/autotest/run_encoding_guard.ps1,tests/autotest/run_stage_engine_scope_guard.ps1';
 
 procedure WriteAscii(const pPath, pText: string);
 begin

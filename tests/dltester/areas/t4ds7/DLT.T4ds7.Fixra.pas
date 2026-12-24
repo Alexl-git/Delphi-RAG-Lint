@@ -1,7 +1,7 @@
 unit DLT.T4ds7.Fixra;
 
 /// <summary>Twin of run_v156_FIXRA.ps1: taint walker drops value rows (an Integer parameter written to a field / unit variable is no taint carrier, the string twin still fires), the extractor-version guard hashes the row-writing units (touch makes it FAIL, touch outside the surface does not), and the ValClass doc-comment names the readers it describes.</summary>
-/// <remarks>All 17 checks (1:1). F1 indexes tests\fixtures\v156-fixra and runs lint-all; F4 stages the guard plus the hashed source folders under the scratch folder (a pwsh child runs the guard); F7 reads three repo sources. Spawned engine. Category t4ds7.</remarks>
+/// <remarks>All 17 checks (1:1). F1 indexes tests\fixtures\v156-fixra and runs lint-all; F4 stages the sources the guard reads under the scratch folder and runs the native guard there (ExtractorGuardRun); F7 reads three repo sources. Spawned engine. Category t4ds7.</remarks>
 
 interface
 
@@ -36,19 +36,19 @@ uses
   System.JSON,
   System.Classes,
   DLT.Paths,
-  DLT.Process,
   DLT.TwinKit,
   DLT.T3s1.Common,
+  DLT.T4fs1.ExtractorVersionGuard,
   System.RegularExpressions,
   System.Generics.Collections;
 
-function RunGuard(const pGuard: string; out pCode: Integer): string;
+/// <summary>The native extractor version guard on a staged tree: its red checks and their number; pLine receives the baseline line of that tree.</summary>
+function RunGuard(const pStage: string; out pRed: Integer; out pLine: string): string;
 begin
-  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', pGuard], '', 600000);  // dl:ok large-magic-number@3453 -- REVIEWED 2026-12-06 DTEST4D: expected fixture value, line number or limit copied 1:1 from the runner check
-  pCode:= R.ExitCode;
-  Result:= R.Both;
+  var V, H: string;
+  pRed:= ExtractorGuardRun(pStage, V, H, Result);
+  pLine:= V + '|' + H;
 end;
-
 function AtLine(const pAll: TArray<TTwinFind>; pLine: Integer): TArray<TTwinFind>;
 begin
   Result:= nil;
@@ -84,22 +84,15 @@ begin
       FRec.Add('F1 a value row written to a field / global is no taint carrier (' + M + ')', Length(AtLine(All, LineOf(M))) = 0, 'a finding fired');
     // F4
     var Stage: string:= Fx.P('guard');
-    for var D: string in ['src\parser', 'src\preprocess', 'src\index', 'src\doc', 'src\analysis', 'src\storage', 'src\lint'] do
-      TDirectory.Copy(TDLPaths.Repo(D), Stage + '\' + D);
-    for var F: string in ['src\core\DRagLint.Core.Indexer.pas', 'src\core\DRagLint.Core.Model.pas', 'src\cli\DRagLint.CLI.pas', 'tests\autotest\run_extractor_version_guard.ps1'] do
-    begin
-      TDirectory.CreateDirectory(ExtractFilePath(Stage + '\' + F));
-      TFile.Copy(TDLPaths.Repo(F), Stage + '\' + F, True);
-    end;
-    var Guard: string:= Stage + '\tests\autotest\run_extractor_version_guard.ps1';
+    ExtractorGuardStage(Stage);
     var Base: string:= Stage + '\tests\extractor-version.baseline';
     TFile.WriteAllText(Base, '0.0.0|0'#10, TEncoding.ASCII);
     var Code: Integer;
-    var Out0: string:= RunGuard(Guard, Code);
-    var Mt: TMatch:= TRegEx.Match(Out0, '(?m)^\s+(\d+\.\d+\.\d+[^\s|]*\|[0-9a-f]{64})\s*$');
-    FRec.Add('F4 staging: the guard printed the current baseline line', Mt.Success and (Mt.Groups[1].Value <> ''), Out0);
-    TFile.WriteAllText(Base, Mt.Groups[1].Value + #10, TEncoding.ASCII);
-    var Out1: string:= RunGuard(Guard, Code);
+    var Line, Ignored: string;
+    var Out0: string:= RunGuard(Stage, Code, Line);
+    FRec.Add('F4 staging: the guard printed the current baseline line', TRegEx.IsMatch(Line, '^\d+\.\d+\.\d+[^\s|]*\|[0-9a-f]{64}$'), Line + ' ' + Out0);
+    TFile.WriteAllText(Base, Line + #10, TEncoding.ASCII);
+    var Out1: string:= RunGuard(Stage, Code, Ignored);
     FRec.Add('F4 POSITIVE CONTROL: the untouched staged tree passes', Code = 0, Out1);
     for var Rel: string in ['src\analysis\DRagLint.Analysis.Cfg.pas', 'src\doc\DRagLint.Doc.SymbolFacts.pas'] do
     begin
@@ -107,7 +100,7 @@ begin
       var Orig: TBytes:= TFile.ReadAllBytes(P);
       try
         TFile.WriteAllBytes(P, Orig + TEncoding.ASCII.GetBytes('touched'#13#10));
-        RunGuard(Guard, Code);
+        RunGuard(Stage, Code, Ignored);
         FRec.Add('F4 a touched ' + Rel + ' makes the guard FAIL', Code <> 0, 'guard stayed green');
       finally
         TFile.WriteAllBytes(P, Orig);
@@ -119,7 +112,7 @@ begin
     var OrigL: TBytes:= TFile.ReadAllBytes(LintPas);
     try
       TFile.WriteAllBytes(LintPas, OrigL + TEncoding.ASCII.GetBytes('touched'#13#10));
-      var OutL: string:= RunGuard(Guard, Code);
+      var OutL: string:= RunGuard(Stage, Code, Ignored);
       FRec.Add('F4 control: a touched src\lint unit (outside the surface) leaves the guard green', Code = 0, OutL);
     finally
       TFile.WriteAllBytes(LintPas, OrigL);

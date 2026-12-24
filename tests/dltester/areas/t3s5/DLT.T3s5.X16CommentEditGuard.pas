@@ -1,7 +1,7 @@
 unit DLT.T3s5.X16CommentEditGuard;
 
-/// <summary>Twin of run_v165_X16_comment_edit_guard.ps1 (v165 EXT-PIN X16): a COMMENT-ONLY edit in a hashed unit must not force a re-pin of the extractor or the resolver version guard; a CODE edit still must. Part A: the guards' PascalCodeOnly normaliser (drops // { } (* *) comments, keeps {$..} directives and '..' strings, collapses whitespace). Part B: on a scratch copy of src\ + the two guards + their baselines each guard is pinned, then one file is edited at a time and the guard's exit code read.</summary>
-/// <remarks>Same 27 checks as the runner (A0 x2, A1-A14, B0 x2, B1-B9 -> 27 tests; the runner's B-check names end in "(exit N, want W)", here that is the failure detail). The extractor guard is a PowerShell script (the resolver guard is native since 2.2 PSF22E2, run through ResolverGuardRun of DLT.T4cs5.ResolverVersionGuard; A0r compares its reducer with the extractor block on a 12-sample corpus), so the script parts run in pwsh children through TDLProcess (Job Object, hard timeout): Part A as tests\dltester\areas\t3s5\fixtures\x16_part_a.ps1 (the runner's expressions verbatim, one "id PASS|FAIL" line each), Part B on a scratch copy of src\**\*.pas, tests\*.baseline and resolver-surface.txt (the runner's robocopy), every edit restored byte-identical after its guard run. The real tree is never written. Category t3s5.</remarks>
+/// <summary>Twin of run_v165_X16_comment_edit_guard.ps1 (v165 EXT-PIN X16): a COMMENT-ONLY edit in a hashed unit must not force a re-pin of the extractor or the resolver version guard; a CODE edit still must. Part A: the guards' PascalCodeOnly normaliser (drops // { } (* *) comments, keeps {$..} directives and '..' strings, collapses whitespace). Part B: on a scratch copy of src\ + their baselines each guard is pinned, then one file is edited at a time and the guard's exit code read.</summary>
+/// <remarks>Same 27 checks as the runner (A0 x2, A1-A14, B0 x2, B1-B9 -> 27 tests; the runner's B-check names end in "(exit N, want W)", here that is the failure detail). Both guards are native: the extractor guard through ExtractorGuardRun / ExtractorCodeOnly of DLT.T4fs1.ExtractorVersionGuard (since 2.6 PS26-06A), the resolver guard through ResolverGuardRun / ResolverCodeOnly of DLT.T4cs5.ResolverVersionGuard (since 2.2 PSF22E2). Part A runs the runner's expressions on the extractor reducer; the second A0 check compares the two reducers, two units with their own code, on the 12-sample corpus and on the whole parser unit. Part B restores every edit byte-identical after its guard run. No process is started and the real tree is never written. Category t3s5.</remarks>
 
 interface
 
@@ -33,11 +33,9 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.Generics.Collections,
   System.RegularExpressions,
-  System.NetEncoding,
-  DLT.Process,
   DLT.Paths,
+  DLT.T4fs1.ExtractorVersionGuard,
   DLT.T4cs5.ResolverVersionGuard;
 
 type
@@ -45,114 +43,85 @@ type
   TEditFn = reference to function(const pText: string): string;
 
 const
-  PartAIds: array[0..15] of string = ('A0e', 'A0r', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14');
-  PartANames: array[0..15] of string = (
-    'A0 the extractor guard carries the PascalCodeOnly block',
-    'A0 the native resolver guard reduces code exactly as the extractor guard block (no drift between the two guards)',
-    'A1 // line comment dropped',
-    'A2 { } comment separates tokens (a{x}b = a b)',
-    'A3 (* *) comment over lines dropped',
-    'A4 /// doc line dropped',
-    'A5 {$..} directive kept (IFDEF X <> IFDEF Y)',
-    'A6 (*$..*) directive kept',
-    'A7 // inside a string kept',
-    'A8 { } inside a string kept',
-    'A9 '''' escape inside a string',
-    'A10 whitespace runs collapse',
-    'A11 positive control: a code change differs',
-    'A12 // inside a triple-quote multi-line string is code (REVFIX-EXT 1)',
-    'A13 { } inside a triple-quote multi-line string is code (REVFIX-EXT 1)',
-    'A14 the four-quote char literal does not open a multi-line string');
+  A0E = 'A0 the extractor guard carries the PascalCodeOnly block';
+  A0R = 'A0 the native resolver guard reduces code exactly as the extractor guard block (no drift between the two guards)';
   Parser = 'src\parser\DRagLint.Parser.Delphi13.pas';
   Resolver = 'src\index\DRagLint.Index.CallResolver.pas';
   Storage = 'src\storage\DRagLint.Storage.SQLite.pas';
-  ExtractorGuard = 'run_extractor_version_guard.ps1';
-  /// <summary>Marker name of the resolver guard: run natively (DLT.T4cs5.ResolverVersionGuard), not as a script (the PowerShell runner is retired).</summary>
-  ResolverGuard = 'native:resolver';
+  /// <summary>Which guard a check runs.</summary>
+  ExtractorGuard = 'extractor';
+  ResolverGuard = 'resolver';
   Crlf = #13#10;
   /// <summary>Folder of the scratch repo copy inside the fixture.</summary>
   WorkName = 'w';
-  /// <summary>Hard limit of the Part A child (ms).</summary>
-  ChildTimeoutMs = 300000;
-  /// <summary>Hard limit of one guard run (ms).</summary>
-  GuardTimeoutMs = 600000;
 
-/// <summary>Part A: the normaliser expressions, run by pwsh; the id -> verdict map of its output lines.</summary>
-function RunPartA: TDictionary<string, string>;
+/// <summary>Part A: the runner's normaliser expressions on the extractor reducer, and the two reducers compared.</summary>
+procedure RunPartA(pRec: TC4Rec);
+const
+  Q3 = #39#39#39;
+  Corpus: array[0..11] of string = ('a := 1; // note'#13#10'b := 2;', 'a{x}b', 'a (* x'#13#10' y *) b', '/// <summary>x</summary>'#13#10'procedure P;', '{$IFDEF X}a{$ENDIF}',
+    '(*$I foo.inc*)', 's := ''// not a comment'';', 's := ''it''''s''; // c', 'a  :='#9'1;', 's:= ' + Q3 + #13#10'abc // x'#13#10 + Q3 + ';', 's:= ' + Q3 + #13#10'abc { x }'#13#10 + Q3 + ';',
+    'q:= '''''''';  // c');
 begin
-  Result:= TDictionary<string, string>.Create;
-  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\dltester\areas\t3s5\fixtures\x16_part_a.ps1'), '-Autotest', TDLPaths.Repo('tests\autotest')], '', ChildTimeoutMs);
-  for var L: string in R.StdOut.Replace(Crlf, #10).Split([#10]) do
-  begin
-    var P: Integer:= L.IndexOf(' ');
-    if P > 0 then
-      Result.AddOrSetValue(L.Substring(0, P), L.Substring(P + 1).Trim);
-  end;
+  pRec.Add(A0E, ExtractorCodeOnly('a { c } := // d'#13#10' (* e *) 1;') = 'a := 1;', ExtractorCodeOnly('a { c } := // d'#13#10' (* e *) 1;'));
+  var Differ: TArray<string>:= nil;
+  for var S: string in Corpus do
+    if ResolverCodeOnly(S) <> ExtractorCodeOnly(S) then
+      Differ:= Differ + ['[' + S + ']'];
+  var Whole: string:= TFile.ReadAllText(TDLPaths.Repo(Parser), TEncoding.UTF8);
+  if ResolverCodeOnly(Whole) <> ExtractorCodeOnly(Whole) then
+    Differ:= Differ + [Parser];
+  pRec.Add(A0R, Differ = nil, 'the reducers differ on: ' + string.Join(' ', Differ));
+  pRec.Add('A1 // line comment dropped', ExtractorCodeOnly(Corpus[0]) = 'a := 1; b := 2;');
+  pRec.Add('A2 { } comment separates tokens (a{x}b = a b)', ExtractorCodeOnly('a{x}b') = 'a b');
+  pRec.Add('A3 (* *) comment over lines dropped', ExtractorCodeOnly('a (* x'#13#10' y *) b') = 'a b');
+  pRec.Add('A4 /// doc line dropped', ExtractorCodeOnly('/// <summary>x</summary>'#13#10'procedure P;') = 'procedure P;');
+  pRec.Add('A5 {$..} directive kept (IFDEF X <> IFDEF Y)', ExtractorCodeOnly('{$IFDEF X}a{$ENDIF}') <> ExtractorCodeOnly('{$IFDEF Y}a{$ENDIF}'));
+  pRec.Add('A6 (*$..*) directive kept', ExtractorCodeOnly('(*$I foo.inc*)') = '(*$I foo.inc*)');
+  pRec.Add('A7 // inside a string kept', ExtractorCodeOnly('s := ''// not a comment'';') = 's := ''// not a comment'';');
+  pRec.Add('A8 { } inside a string kept', ExtractorCodeOnly('s := ''{x}'';') <> ExtractorCodeOnly('s := ''{y}'';'));
+  pRec.Add('A9 '''' escape inside a string', ExtractorCodeOnly('s := ''it''''s''; // c') = 's := ''it''''s'';');
+  pRec.Add('A10 whitespace runs collapse', ExtractorCodeOnly('a  :='#9'1;') = 'a := 1;');
+  pRec.Add('A11 positive control: a code change differs', ExtractorCodeOnly('a := 1;') <> ExtractorCodeOnly('a := 2;'));
+  pRec.Add('A12 // inside a triple-quote multi-line string is code (REVFIX-EXT 1)',
+    ExtractorCodeOnly('s:= ' + Q3 + #13#10'abc // x'#13#10 + Q3 + ';') <> ExtractorCodeOnly('s:= ' + Q3 + #13#10'abc // y'#13#10 + Q3 + ';'));
+  pRec.Add('A13 { } inside a triple-quote multi-line string is code (REVFIX-EXT 1)',
+    ExtractorCodeOnly('s:= ' + Q3 + #13#10'abc { x }'#13#10 + Q3 + ';') <> ExtractorCodeOnly('s:= ' + Q3 + #13#10'abc { y }'#13#10 + Q3 + ';'));
+  pRec.Add('A14 the four-quote char literal does not open a multi-line string', ExtractorCodeOnly('q:= '''''''';  // c') = 'q:= '''''''';');
 end;
 
-/// <summary>A0r: the native resolver reducer gives the extractor guard block's output on every corpus sample of Part A (S0..S11, base64 input and output).</summary>
-function ReducersAgree(pA: TDictionary<string, string>): Boolean;
+/// <summary>Copies what the two guards read into a scratch tree.</summary>
+procedure CopyWork(pFx: TC4Fx; const pWork: string);
 begin
-  Result:= True;
-  for var I: Integer:= 0 to 11 do  // dl:ok magic-literal@a853 -- the corpus size of x16_part_a.ps1
-  begin
-    var V: string;
-    if not pA.TryGetValue('S' + IntToStr(I), V) then
-      Exit(False);
-    var Parts: TArray<string>:= V.Split([' ']);
-    if Length(Parts) <> 2 then
-      Exit(False);
-    var Inp: string:= TEncoding.UTF8.GetString(TNetEncoding.Base64.DecodeStringToBytes(Parts[0]));
-    var Want: string:= TEncoding.UTF8.GetString(TNetEncoding.Base64.DecodeStringToBytes(Parts[1]));
-    if ResolverCodeOnly(Inp) <> Want then
-      Result:= False;
-  end;
-end;
-
-/// <summary>Copies the pieces of the repo the two guards read into a scratch tree (the runner's robocopy of src\**\*.pas, the guards, the three baseline files).</summary>
-procedure CopyWork(pFx: TC4Fx; const pWork: string);  // dl:ok duplicate-code@ecf9 -- REVIEWED 2026-12-05 DTEST3: the same scratch copy of src, the guard and its baselines as the t3s2 twin of run_v163_P1_guard_drift: a different runner in another area, kept self-contained so each twin stays independent
-begin
-  var Src: string:= TDLPaths.Repo('src');
-  for var F: string in TDirectory.GetFiles(Src, '*.pas', TSearchOption.soAllDirectories) do
-  begin
-    var Dst: string:= TPath.Combine(pFx.P(pWork + '\src'), F.Substring(Src.Length + 1));
-    TDirectory.CreateDirectory(ExtractFileDir(Dst));
-    TFile.Copy(F, Dst, True);
-  end;
-  TDirectory.CreateDirectory(pFx.P(pWork + '\tests\autotest'));
-  for var F: string in ['extractor-version.baseline', 'resolver-version.baseline', 'resolver-surface.txt'] do
+  ExtractorGuardStage(pFx.P(pWork));
+  for var F: string in ['resolver-version.baseline', 'resolver-surface.txt'] do
     TFile.Copy(TDLPaths.Repo('tests\' + F), pFx.P(pWork + '\tests\' + F), True);
-  TFile.Copy(TDLPaths.Repo('tests\autotest\' + ExtractorGuard), pFx.P(pWork + '\tests\autotest\' + ExtractorGuard), True);
 end;
 
-/// <summary>The runner's Invoke-Guard: one guard of the scratch copy in a pwsh child, output merged.</summary>
-function InvokeGuard(pFx: TC4Fx; const pWork, pName: string): TDLProcResult;
+/// <summary>One guard on the scratch copy; 1 when it has a red check, else 0 (the runner's exit code).</summary>
+/// <param name="pFx">The fixture.</param>
+/// <param name="pWork">Scratch repo folder in it.</param>
+/// <param name="pName">ExtractorGuard or ResolverGuard.</param>
+/// <param name="pLine">Receives the CURRENT version|hash of the copy.</param>
+/// <param name="pFailed">Receives the red checks.</param>
+function InvokeGuard(pFx: TC4Fx; const pWork, pName: string; out pLine, pFailed: string): Integer;
 begin
-  if pName = ResolverGuard then
-  begin
-    var V, H, Failed: string;
-    Result:= Default(TDLProcResult);
-    Result.ExitCode:= Ord(ResolverGuardRun(pFx.P(pWork), V, H, Failed) > 0);
-    Result.StdOut:= V + '|' + H + #13#10 + Failed;
-    Exit;
-  end;
-  Result:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', pFx.P(pWork + '\tests\autotest\' + pName)], '', GuardTimeoutMs);
+  var V, H: string;
+  var Red: Integer:= (if pName = ResolverGuard then ResolverGuardRun(pFx.P(pWork), V, H, pFailed) else ExtractorGuardRun(pFx.P(pWork), V, H, pFailed));
+  pLine:= V + '|' + H;
+  Result:= Ord(Red > 0);
 end;
-
-/// <summary>The runner's Set-Pin: a probe baseline makes the guard print the CURRENT version|hash, which becomes the baseline; True when the guard then exits 0.</summary>
+/// <summary>The runner's Set-Pin: the CURRENT version|hash of the copy becomes the baseline; True when the guard then passes.</summary>
 function SetPin(pFx: TC4Fx; const pWork, pGuard, pBaseline: string): Boolean;
 begin
   var Bl: string:= pFx.P(pWork + '\tests\' + pBaseline);
   TFile.WriteAllText(Bl, '0.0.0-probe|x' + Crlf, TEncoding.ASCII);
-  var R: TDLProcResult:= InvokeGuard(pFx, pWork, pGuard);
-  var Last: string:= '';
-  for var M: TMatch in TRegEx.Matches(R.Both, '(?m)(\d+\.\d+\.\d+[^|\s]*\|[0-9a-f]{64})\s*$') do
-    Last:= M.Groups[1].Value;
-  if Last = '' then
+  var Line, Failed: string;
+  InvokeGuard(pFx, pWork, pGuard, Line, Failed);
+  if not TRegEx.IsMatch(Line, '^\d+\.\d+\.\d+[^|\s]*\|[0-9a-f]{64}$') then
     Exit(False);
-  TFile.WriteAllText(Bl, Last + Crlf, TEncoding.ASCII);
-  Result:= InvokeGuard(pFx, pWork, pGuard).ExitCode = 0;
-end;
+  TFile.WriteAllText(Bl, Line + Crlf, TEncoding.ASCII);
+  Result:= InvokeGuard(pFx, pWork, pGuard, Line, Failed) = 0;end;
 
 /// <summary>The runner's Test-Edit: one edit, one guard run, the file restored byte-identical; records the check.</summary>
 procedure TestEdit(pFx: TC4Fx; pRec: TC4Rec; const pRel: string; const pEdit: TEditFn; const pGuard: string; pWant: Integer; const pWhat: string);
@@ -160,13 +129,14 @@ begin
   var P: string:= pFx.P(WorkName + '\' + pRel);
   var Orig: TBytes:= TFile.ReadAllBytes(P);
   TFile.WriteAllBytes(P, TEncoding.ASCII.GetBytes(pEdit(TEncoding.ASCII.GetString(Orig))));
-  var R: TDLProcResult;
+  var Line, Failed: string;
+  var Rc: Integer;
   try
-    R:= InvokeGuard(pFx, WorkName, pGuard);
+    Rc:= InvokeGuard(pFx, WorkName, pGuard, Line, Failed);
   finally
     TFile.WriteAllBytes(P, Orig);
   end;
-  pRec.Add(pWhat, R.ExitCode = pWant, 'exit ' + IntToStr(R.ExitCode) + ', want ' + IntToStr(pWant));
+  pRec.Add(pWhat, Rc = pWant, 'exit ' + IntToStr(Rc) + ', want ' + IntToStr(pWant) + ' ' + Failed);
 end;
 
 /// <summary>Inserts a text right after the first match of a regular expression (the runner's `Regex.Replace(t, "$1...", 1)`).</summary>
@@ -183,18 +153,7 @@ procedure TDLT3s5X16CommentEditGuardTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   // ---- Part A: the normaliser
-  var A: TDictionary<string, string>:= RunPartA;
-  try
-    for var I: Integer:= 0 to High(PartAIds) do
-    begin
-      var V: string;
-      if (PartAIds[I] <> 'A0r') and A.TryGetValue(PartAIds[I], V) then
-        FRec.Add(PartANames[I], V = 'PASS', V);
-    end;
-    FRec.Add(PartANames[1], ReducersAgree(A), 'native resolver reducer vs the extractor guard block');
-  finally
-    A.Free;
-  end;
+  RunPartA(FRec);
   // ---- Part B: both guards on a scratch repo copy
   var Fx: TC4Fx:= TC4Fx.Create('t3s5x16');
   try

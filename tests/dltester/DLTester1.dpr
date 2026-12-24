@@ -1018,7 +1018,10 @@ uses
   DLT.Ps2512.UriHandler in 'areas\ps2512\DLT.Ps2512.UriHandler.pas',
   DLT.Ps2512.ProtocolVerb in 'areas\ps2512\DLT.Ps2512.ProtocolVerb.pas',
   DLT.Area.Ps2513 in 'areas\ps2513\DLT.Area.Ps2513.pas',
-  DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas';
+  DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas',
+  DLT.Area.Ps2606a in 'areas\ps2606a\DLT.Area.Ps2606a.pas',
+  DLT.Ps2606a.ExtractorGuardControls in 'areas\ps2606a\DLT.Ps2606a.ExtractorGuardControls.pas',
+  DLT.Ps2606a.FeatureRegistryGuard in 'areas\ps2606a\DLT.Ps2606a.FeatureRegistryGuard.pas';
 
 const
   EXIT_FAILED = 1;
