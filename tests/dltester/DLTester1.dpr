@@ -100,6 +100,8 @@ uses
   DLT.Area.FixRegex25 in 'areas\fixregex25\DLT.Area.FixRegex25.pas',
   DLT.Area.V250fixregex25b in 'areas\v250fixregex25b\DLT.Area.V250fixregex25b.pas',
   DLT.V250fixregex25b.Groups in 'areas\v250fixregex25b\DLT.V250fixregex25b.Groups.pas',
+  DLT.Area.V260regexgrp26 in 'areas\v260regexgrp26\DLT.Area.V260regexgrp26.pas',
+  DLT.V260regexgrp26.Groups in 'areas\v260regexgrp26\DLT.V260regexgrp26.Groups.pas',
   DLT.Area.Fp1682 in 'areas\fp1682\DLT.Area.Fp1682.pas',
   DLT.Area.V169read169rules in 'areas\v169read169rules\DLT.Area.V169read169rules.pas',
   DLT.Area.V169allowfix in 'areas\v169allowfix\DLT.Area.V169allowfix.pas',
