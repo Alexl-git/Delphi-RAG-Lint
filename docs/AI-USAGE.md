@@ -313,6 +313,8 @@ A routine with a body also carries `[impl A-B]` in the text row (`impl_start_lin
      `--rebuild` (from scratch). `--rebuild` clears the WHOLE database, so a folder or file
      target narrower than what the database holds (`index <subdir> --rebuild --db <library>`)
      is refused (exit 2, nothing written); use `--force-reparse` to re-parse only that target.
+     When two manifest sections share one database, `index --all --rebuild` clears it once and
+     keeps the files of both (2.6); `--only <Section> --rebuild` clears all of it.
    - The run prints its scope **capped at 20 paths** plus the count, then the
      stage lines and a `Done.` summary. `--dry-run` lists every scope entry and
      indexes nothing -- use it when you need the whole closure.

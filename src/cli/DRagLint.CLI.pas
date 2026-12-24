@@ -5637,6 +5637,33 @@ begin
     V:= CompilerVersionOfStudioRoot(TStudioEnv.RootOrEmpty);
   SetTargetCompilerVersion(V);
 end;
+/// <summary>Index of the first plan item that writes a database (2.6 INDEXTAIL26).</summary>
+/// <param name="AItems">The plan, in run order.</param>
+/// <param name="ADbPath">The database, in any spelling.</param>
+/// <returns>The item's index, -1 when no item writes that database.</returns>
+/// <remarks>--rebuild clears the WHOLE database, so only the first section on it may clear it: a later one would
+/// delete the rows the earlier sections of the same run have just written. The later one still re-parses its files,
+/// because --rebuild implies --force-reparse.</remarks>
+function FirstItemOnDb(const AItems: TArray<TPlanSection>; const ADbPath: string): Integer;
+begin
+  for var K: Integer:= 0 to High(AItems) do
+    if SameFileName(ExpandFileName(AItems[K].DbPath), ExpandFileName(ADbPath)) then Exit(K);
+  Result:= -1;
+end;
+
+/// <summary>True when a child still in the pool writes the given database (2.6 INDEXTAIL26).</summary>
+/// <param name="AItems">The plan the pool was filled from.</param>
+/// <param name="APooled">Plan index per pool slot; the first ACount are live.</param>
+/// <param name="ACount">How many slots are live.</param>
+/// <param name="ADbPath">The database of the section about to be spawned.</param>
+/// <returns>True while a new child on ADbPath would be refused by the database's index lock.</returns>
+function PoolWritesDb(const AItems: TArray<TPlanSection>; const APooled: TArray<Integer>; ACount: Integer; const ADbPath: string): Boolean;
+begin
+  for var Slot: Integer:= 0 to ACount - 1 do
+    if SameFileName(ExpandFileName(AItems[APooled[Slot]].DbPath), ExpandFileName(ADbPath)) then Exit(True);
+  Result:= False;
+end;
+
 // v0.45: index --all [--config <path>] [--dry-run [--json]] [--only <Secs>] [--platform <P>]
 // Loads the manifest (from --config if given, else TManifestIO.Load(enginedir, cwd)),
 // validates it, resolves the build plan, optionally filters by --only / --platform,
@@ -5938,7 +5965,7 @@ begin
     begin
       if BatchStandDownTaken then Exit(CONTROL_EXIT_STOOD_DOWN);
       ApplySectionCompilerVersion(Plan.Items[i], AArgs);
-      if not BuildPlanItem(Plan.Items[i], AArgs.Docs, not AArgs.NoPreprocess, AArgs.ForceReparse, AArgs.Rebuild, AArgs.NoPrune, AArgs.ResolveOnly, AArgs.BuildConfig, AArgs.WaitLibraryMin, AArgs.RequireLibrary,
+      if not BuildPlanItem(Plan.Items[i], AArgs.Docs, not AArgs.NoPreprocess, AArgs.ForceReparse, AArgs.Rebuild and (FirstItemOnDb(Plan.Items, Plan.Items[i].DbPath) = i), AArgs.NoPrune, AArgs.ResolveOnly, AArgs.BuildConfig, AArgs.WaitLibraryMin, AArgs.RequireLibrary,
         Manifest.Settings.ConditionalCopies) then FailedNames:= FailedNames + [SectionLabel(Plan.Items[i])];
     end;
     Result:= ReportFailedSections(FailedNames, Length(Plan.Items));
@@ -6022,8 +6049,9 @@ begin
           WaitBroken:= not ReapOneChild(ProcHandles, ProcItemIdx, PoolCount, DoneItem, ExitCode);
           if (not WaitBroken) and (ExitCode <> 0) then FailedNames:= FailedNames + [SectionLabel(Plan.Items[DoneItem])];
         end;
-      // Drain one slot from pool if it is full.
-      while PoolCount >= EffJobs do
+      // Drain one slot from pool if it is full, or while a running child writes this section's database
+      // (2.6 INDEXTAIL26: the index lock allows one writer, so the second child would only be refused).
+      while (PoolCount >= EffJobs) or PoolWritesDb(Plan.Items, ProcItemIdx, PoolCount, Plan.Items[i].DbPath) do
       begin
         { F9: a failed wait names no slot. Every running section's outcome is
           unknown and nothing more can be scheduled, so all of them -- running
@@ -6062,8 +6090,10 @@ begin
         propagate. A child that defaulted to --recompile would turn
         `index --all --rebuild --jobs 4` into an incremental refresh, reported as
         a rebuild. --rebuild also implies --force-reparse in the child's own
-        ParseArgs, so the reparse travels with it. }
-      if AArgs.Rebuild then ChildCmdLine:= ChildCmdLine + ' --rebuild';
+        ParseArgs, so the reparse travels with it. Only the FIRST section on a
+        database may clear it (FirstItemOnDb); a later one gets --force-reparse,
+        added below. }
+      if AArgs.Rebuild and (FirstItemOnDb(Plan.Items, Plan.Items[i].DbPath) = i) then ChildCmdLine:= ChildCmdLine + ' --rebuild';
       { And so does --no-prune, for the same reason: the child re-parses its own
         arguments, so a flag left off this line simply does not exist over there
         -- `index --all --no-prune --jobs 4` would evict from every section it

@@ -52,6 +52,12 @@ A section's **type is declared by its target**: an `include` entry ending in
 folder section. The **mode is chosen per run**: `--rebuild` (from scratch) or
 `--recompile` (incremental, the default).
 
+Two sections may name the same `db`. From 2.6 `index --all --rebuild` clears that
+database once, before the first of them, and the sections on it run one after
+another even with `--jobs N`, so the files of every section are present at the end.
+`--only <Section> --rebuild` still clears the whole database: name every section
+that shares it.
+
 A **project index is exactly the compile closure** -- the `.dproj` members, the
 units they transitively use, each unit's sibling `.dfm`, `{$I}` includes, and the
 project file. Units on the Delphi Library/Browsing path are excluded (they belong
