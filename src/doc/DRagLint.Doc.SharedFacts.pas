@@ -603,6 +603,14 @@ type
 /// </remarks>
 procedure ResetSharedFactsRunState;
 
+/// <summary>Does this index hold a source file of the given unit?</summary>
+/// <param name="AStore">The index asked; nil answers False.</param>
+/// <param name="AUnitName">The unit name without extension, any letter case.</param>
+/// <returns>True when a file with that base name is indexed.</returns>
+/// <remarks>A name the index does not hold can only come from another project's index, so it is no evidence
+/// that a stored fact is out of date. Cached per store; not thread-safe.</remarks>
+function IndexHoldsUnit(const AStore: ISymbolStore; const AUnitName: string): Boolean;
+
 implementation
 
 uses
@@ -1130,6 +1138,11 @@ begin
   FClosureKey:= nil;
   TSharedFacts.ProjectTag:= '';
   TSharedFacts.MigrateLegacyPure:= False;
+end;
+
+function IndexHoldsUnit(const AStore: ISymbolStore; const AUnitName: string): Boolean;
+begin
+  Result:= (AStore <> nil) and ClosureNames(AStore).ContainsKey(LowerCase(AUnitName));
 end;
 
 function UnitInClosure(const AStore: ISymbolStore; const AEntry: string): Boolean;

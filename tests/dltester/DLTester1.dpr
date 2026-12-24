@@ -1170,7 +1170,27 @@ uses
   DLT.Area.Ps2604b in 'areas\ps2604b\DLT.Area.Ps2604b.pas',
   DLT.Ps2604b.BusyBeat in 'areas\ps2604b\DLT.Ps2604b.BusyBeat.pas',
   DLT.Area.V260declaredif26 in 'areas\v260declaredif26\DLT.Area.V260declaredif26.pas',
-  DLT.V260declaredif26.ProjectDeclared in 'areas\v260declaredif26\DLT.V260declaredif26.ProjectDeclared.pas';
+  DLT.V260declaredif26.ProjectDeclared in 'areas\v260declaredif26\DLT.V260declaredif26.ProjectDeclared.pas',
+  DLT.Area.V260xfp261 in 'areas\v260xfp261\DLT.Area.V260xfp261.pas',
+  DLT.V260xfp261.DfmClassScope in 'areas\v260xfp261\DLT.V260xfp261.DfmClassScope.pas',
+  DLT.V260xfp261.PureResult in 'areas\v260xfp261\DLT.V260xfp261.PureResult.pas',
+  DLT.Area.V260fpfix263 in 'areas\v260fpfix263\DLT.Area.V260fpfix263.pas', { 2.6 FPFIX26-3 },
+  DLT.V260fpfix263.Kit in 'areas\v260fpfix263\DLT.V260fpfix263.Kit.pas',
+  DLT.V260fpfix263.Packages in 'areas\v260fpfix263\DLT.V260fpfix263.Packages.pas',
+  DLT.V260fpfix263.PrivateAndForms in 'areas\v260fpfix263\DLT.V260fpfix263.PrivateAndForms.pas',
+  DLT.V260xfp262.UnitCase in 'areas\v260xfp262\DLT.V260xfp262.UnitCase.pas',
+  DLT.Area.V260fpfix266 in 'areas\v260fpfix266\DLT.Area.V260fpfix266.pas',
+  DLT.V260fpfix266.Rules in 'areas\v260fpfix266\DLT.V260fpfix266.Rules.pas',
+  DLT.V260effrule26.QueryMemo in 'areas\v260effrule26\DLT.V260effrule26.QueryMemo.pas',
+  DLT.Area.V260fpfix265 in 'areas\v260fpfix265\DLT.Area.V260fpfix265.pas',
+  DLT.V260fpfix265.DocRefresh in 'areas\v260fpfix265\DLT.V260fpfix265.DocRefresh.pas',
+  DLT.V260fpfix265.DriftAndMarkers in 'areas\v260fpfix265\DLT.V260fpfix265.DriftAndMarkers.pas',
+  DLT.Area.V260fpfix261 in 'areas\v260fpfix261\DLT.Area.V260fpfix261.pas',
+  DLT.V260fpfix261.Names in 'areas\v260fpfix261\DLT.V260fpfix261.Names.pas',
+  DLT.Area.V260fpfix262 in 'areas\v260fpfix262\DLT.Area.V260fpfix262.pas',
+  DLT.V260fpfix262.FlowExprFp in 'areas\v260fpfix262\DLT.V260fpfix262.FlowExprFp.pas',
+  DLT.Area.V260lintperf26 in 'areas\v260lintperf26\DLT.Area.V260lintperf26.pas',
+  DLT.V260lintperf26.RunMemos in 'areas\v260lintperf26\DLT.V260lintperf26.RunMemos.pas';
 
 const
   EXIT_FAILED = 1;

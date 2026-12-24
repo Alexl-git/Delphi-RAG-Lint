@@ -78,14 +78,14 @@ const
   FIXTURE = 'unit doc152b;'#10#10'interface'#10#10'type'#10'  TFx = class'#10'  public'#10 +
     '    /// <summary>Attribute argument is not a parameter.</summary>'#10 +
     '    [Test] [Ignore(''awaits Task 4 reader (doc section 8)'')]'#10'    procedure StoredLayout;'#10#10 +
-    '    /// <summary>Real param, no tag: control.</summary>'#10'    [Test] [Ignore(''x'')]'#10 +
-    '    procedure Real(AValue: Integer);'#10'  end;'#10#10'/// <summary>Position of a word.</summary>'#10 +
+    '    /// <summary>Real param, no tag: control.</summary>'#10'    /// <param name="AFirst">First.</param>'#10'    [Test] [Ignore(''x'')]'#10 +
+    '    procedure Real(AFirst, AValue: Integer);'#10'  end;'#10#10'/// <summary>Position of a word.</summary>'#10 +
     '/// <param name="N"> (cardinal) </param>'#10'/// <param name="S, WordDelims"> (string) </param>'#10 +
     '/// <param name="var Pos"> (cardinal) </param>'#10 +
     'function WordPosition(const N: cardinal; const S, WordDelims: string; var Pos: cardinal): Boolean;'#10#10 +
     '/// <summary>Cell value.</summary>'#10'/// <param name="AView"> (view) </param>'#10 +
     '/// <param name="AViewInfo"> (gone) </param>'#10'function CellValueToDouble(AView: Integer): Double;'#10#10 +
-    'implementation'#10#10'procedure TFx.StoredLayout;'#10'begin'#10'end;'#10#10'procedure TFx.Real(AValue: Integer);'#10 +
+    'implementation'#10#10'procedure TFx.StoredLayout;'#10'begin'#10'end;'#10#10'procedure TFx.Real(AFirst, AValue: Integer);'#10 +
     'begin'#10'end;'#10#10 +
     'function WordPosition(const N: cardinal; const S, WordDelims: string; var Pos: cardinal): Boolean;'#10'begin'#10 +
     '  Result:= True;'#10'end;'#10#10'function CellValueToDouble(AView: Integer): Double;'#10'begin'#10'  Result:= 0;'#10 +

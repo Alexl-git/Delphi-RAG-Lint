@@ -109,7 +109,7 @@ const
   PAT_MINABLE = '^function MinableReturn\(Key: Integer\): string;';
   PAT_NOMIN = '^function NoMinableReturn\(Key: Integer\): string;';
   PAT_BLANK = '^function BlankReturnsSlot\(Key: Integer\): string;';
-  PAT_MARKED = '^function MarkedReturns\(Key: Integer\): string;';
+  PAT_MARKED = '^function MarkedReturns\(Key: Integer; Width: Integer\): string;';
   KIND_VALUE = 'ddValueButNoReturns';
   STALE_MSG = 'managed facts block is out of date';
 

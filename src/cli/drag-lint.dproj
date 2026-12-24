@@ -176,6 +176,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.TargetCompiler.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Baseline.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.QueryRules.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.QueryShapes.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Linter.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ExceptionNaming.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ExceptionUnitWriter.pas"/>
@@ -223,6 +224,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.ClassMetrics.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.DocRules.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.Resolver.pas"/>
+        <DCCReference Include="..\project\DRagLint.Project.RequiredPackages.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.TargetStudio.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.OwnRoots.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.Settings.pas"/>
@@ -318,6 +320,7 @@
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.LifetimeShapeChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.CloneChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.ParseCache.pas"/>
+        <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.TextOrigin.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Cfg.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.DataFlow.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Purity.pas"/>
@@ -498,6 +501,7 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.NestedComment.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.DanglingElse.pas"/>
         <DCCReference Include="..\lint\v260\DRagLint.V260.LockOnSelf.pas"/>
+        <DCCReference Include="..\lint\v260\DRagLint.V260.IdAlias.pas"/>
         <DCCReference Include="..\lint\v260\DRagLint.V260.CreateProcQuote.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ReadOnlyWrite.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.OnlyReraises.pas"/>

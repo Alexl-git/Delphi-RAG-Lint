@@ -56627,7 +56627,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "This type is only an alias of the other type, so the two are interchangeable; write = type X for a distinct type (structure, hint)",
+        "summary": "A plain alias of a named integer or string type (TPlanID = TSystID): the two are interchangeable, so ids of two kinds mix. Write = type X f... (structure, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {

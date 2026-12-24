@@ -1064,7 +1064,8 @@ procedure NoteSourceFilesRead(const APaths: TArray<string>);
 /// <summary>Opens a facts run memo on this thread (2.2 PERF22A): until EndFactsRunMemo the raise miners'
 /// name lookups (is `raise F(..)` a cast or a factory call, and which class does a factory return) read each
 /// name from a store once and keep what they need of the answer, and Build's class-relation reads (a method's
-/// parent, its ancestors, siblings and descendant classes) are read once per store and class.</summary>
+/// parent, its ancestors, siblings and descendant classes) are read once per store and class. Whether a routine
+/// name is unique in a store is read once per store and name (2.6 LINTPERF26).</summary>
 /// <remarks>The store must not change while the memo is open; TDocDrift.BeginRunMemo opens it for one
 /// doc-drift run, where the index is read-only. Without an open memo every lookup reads the store, as before.
 /// Per thread; a second Begin drops what the first kept.</remarks>
@@ -1088,6 +1089,14 @@ function ClassRelationReads: Integer;
 
 /// <summary>Sets ClassRelationReads of this thread back to zero.</summary>
 procedure ResetClassRelationReads;
+
+/// <summary>Store reads made on this thread by Build's "is this routine name unique?" test (the gate of the
+/// unresolved-name callers) since ResetLeafNameReads (a test seam, 2.6 LINTPERF26).</summary>
+/// <returns>The number of those reads that went to a store, not to the facts run memo.</returns>
+function LeafNameReads: Integer;  // dl:ok unused-public-symbol@482f -- FPMERGE26: test seam of the run memo, called by DLT.V260lintperf26.RunMemos
+
+/// <summary>Sets LeafNameReads of this thread back to zero.</summary>
+procedure ResetLeafNameReads;  // dl:ok unused-public-symbol@3efa -- FPMERGE26: test seam of the run memo, called by DLT.V260lintperf26.RunMemos
 
 /// <summary>True when pSym is the signature-less `external` completion clause of a routine declared in
 /// full just before it (`function InitializeAcl; external advapi32 name 'InitializeAcl';`).</summary>
@@ -4195,6 +4204,17 @@ end;
 threadvar
   GRaiseNameLookups: Integer; { RaiseNameLookups }
   GClassRelationReads: Integer; { ClassRelationReads }
+  GLeafNameReads: Integer; { LeafNameReads }
+
+function LeafNameReads: Integer;
+begin
+  Result:= GLeafNameReads;
+end;
+
+procedure ResetLeafNameReads;
+begin
+  GLeafNameReads:= 0;
+end;
 
 function ClassRelationReads: Integer;
 begin
@@ -4238,6 +4258,7 @@ type
     Children : TDictionary<string, TArray<TSymbol>>      ;
     DescNames: TDictionary<string, TArray<string>>       ;
     Exact    : TDictionary<string, TArray<TSymbol>>      ;
+    UniqueLeaf: TDictionary<string, Boolean>             ; { LeafNameIsUnambiguous answers }
     function Key(const AStore: ISymbolStore; const AWhat: string): string;
     constructor Create;
     destructor Destroy; override;
@@ -4256,10 +4277,12 @@ begin
   Children := TDictionary<string, TArray<TSymbol>>.Create;
   DescNames:= TDictionary<string, TArray<string>>.Create;
   Exact    := TDictionary<string, TArray<TSymbol>>.Create;
+  UniqueLeaf:= TDictionary<string, Boolean>.Create;
 end;
 
 destructor TFactsRunMemo.Destroy;
 begin
+  UniqueLeaf.Free;
   Exact.Free;
   DescNames.Free;
   Children.Free;
@@ -4350,6 +4373,21 @@ begin
   Inc(GClassRelationReads);
   Result:= AStore.FindSymbolsByExactName(AName);
   GFactsMemo.Exact.Add(K, Result);
+end;
+
+{ LeafNameIsUnambiguous, read once per store and name inside a facts run memo: it reads every symbol of the name,
+  and each routine that shares a common name (Create, Add) asked it again. Only the answer is kept. }
+function MemoLeafNameIsUnambiguous(const AStore: ISymbolStore; const ALeaf: string): Boolean;
+begin
+  var K: string:= '';
+  if Assigned(GFactsMemo) then
+  begin
+    K:= GFactsMemo.Key(AStore, ALeaf);
+    if GFactsMemo.UniqueLeaf.TryGetValue(K, Result) then Exit;
+  end;
+  Inc(GLeafNameReads);
+  Result:= LeafNameIsUnambiguous(AStore, ALeaf);
+  if K <> '' then GFactsMemo.UniqueLeaf.Add(K, Result);
 end;
 
 procedure BeginFactsRunMemo;
@@ -5258,7 +5296,7 @@ begin
     if not NameUnambiguous then
     begin
       var TG0: Int64:= BTick;
-      NameUnambiguous:= LeafNameIsUnambiguous(AStore, LastSeg(ASym.QualifiedName));
+      NameUnambiguous:= MemoLeafNameIsUnambiguous(AStore, LastSeg(ASym.QualifiedName));
       Inc(GBUnresGate, BTick - TG0);
       Inc(GCUnresGate);
     end;

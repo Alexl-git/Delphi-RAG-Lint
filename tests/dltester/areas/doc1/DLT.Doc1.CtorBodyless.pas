@@ -89,7 +89,8 @@ uses
       '    destructor Destroy; override;' + #10 +
       '    function ClearAll: Integer;' + #10 +
       '    /// <summary>A real function, documented, with no returns tag.</summary>' + #10 +
-      '    function Named: string;' + #10 +
+      '    /// <param name="pKey">The key.</param>' + #10 +
+      '    function Named(pKey: Integer): string;' + #10 +
       '    /// <summary>Documents an exception its body demonstrably never raises.</summary>' + #10 +
       '    /// <exception cref="ENeverRaised">Claimed by a human, raised by nobody.</exception>' + #10 +
       '    function Bogus: Integer;' + #10 +
@@ -107,7 +108,7 @@ uses
       'begin' + #10 +
       '  Result:= 0;' + #10 +
       'end;' + #10 +
-      'function TThing.Named: string;' + #10 +
+      'function TThing.Named(pKey: Integer): string;' + #10 +
       'begin' + #10 +
       '  Result:= ''x'';' + #10 +
       'end;' + #10 +
@@ -169,7 +170,7 @@ begin
     end;
   FCtorDoc:= DocAboveLine(Lines, FCtorIdx);
   for var I: Integer:= 0 to High(Lines) do
-    if TD1.M(Lines[I], '^\s*function Named: string;\s*$') then
+    if TD1.M(Lines[I], '^\s*function Named\(pKey: Integer\): string;\s*$') then
     begin
       FNamedDoc:= DocAboveLine(Lines, I);
       Break;

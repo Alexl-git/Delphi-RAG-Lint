@@ -69,6 +69,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsMetaclass(const ALeaf: string): Boolean;
+    /// <summary>Whether a bare name is an enum value or a constant the PROJECT declares.</summary>
+    /// <param name="AName">The name; matched exactly first, then without regard to case.</param>
+    /// <returns>True when the project index knows the name and every symbol of that name is an enum value or a constant.</returns>
+    /// <remarks>The library index is not asked: a VCL colour is a constant too, but not one that names a project number.</remarks>
+    function IsProjectConstant(const AName: string): Boolean;
   end;
 
   /// <summary>One entry of a rule sidecar's "fix" key (autofix wave A0,
@@ -943,6 +948,7 @@ uses
   , DRagLint.Core.Encoding { 1.52 EXTGAPS2: Utf8ByteColToCharCol -- the oracle is keyed by index CHARACTER columns }
   , DRagLint.Storage.SQLite { TSQLiteSymbolStore -- the connection behind ISymbolStore }
   , DRagLint.Lint.RefTypeRules { TExprTypeReader -- ancestry for the class oracle }
+  , DRagLint.Lint.QueryShapes { the structural questions behind EvalShape }
   , System.Diagnostics       { TStopwatch -- the per-rule .scm timing below }
   , System.Threading        { TParallel.For -- the loader compiles the .scm queries in parallel }
   , System.StrUtils        { IndexText -- capture-name lookup for sidecar fixes }
@@ -1683,13 +1689,14 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..29] of string = (
+  KNOWN_PREDICATES: array[0..34] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
     'not-declared-type?', 'oracle-via?', 'not-oracle-via?', 'not-metaclass-receiver?', 'enclosing-class-descends?',
     'not-enclosing-class-descends?', 'not-declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
-    'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?');
+    'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
+    'not-conditional-body?', 'not-normal-inherited?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -2587,6 +2594,7 @@ type
       function TypeAt(ALine, ACol: Integer; const AName: string; out ALeaf, AVia: string): Boolean;
       function ClassDescends(const AClassLeaf, AAncestorLeaf: string): Boolean;
       function IsMetaclass(const ALeaf: string): Boolean;
+      function IsProjectConstant(const AName: string): Boolean;
   end;
 
 constructor TStoreTypeOracle.Create(const AStore: ISymbolStore; AFileId: Int64; const ALib: ISymbolStore; const AOpener: TFunc<ISymbolStore>);
@@ -2708,6 +2716,17 @@ begin
   Result:= FReader.Descends(AClassLeaf, AAncestorLeaf) = tdYes;
 end;
 
+function TStoreTypeOracle.IsProjectConstant(const AName: string): Boolean;
+begin
+  Result:= False;
+  if FStore = nil then Exit;
+  for var S: TSymbol in FStore.FindSymbolsByExactName(AName) do
+  begin
+    Result:= S.Kind in [skEnumValue, skConstDecl];
+    if not Result then Exit;
+  end;
+end;
+
 function TStoreTypeOracle.IsMetaclass(const ALeaf: string): Boolean;
 
   function Answer(const AStore: ISymbolStore; out AKnown: Boolean): Boolean;
@@ -2773,6 +2792,8 @@ type
   strict private
     FScopes: TObjectDictionary<string, TDictionary<string, TArray<TScopeDecl>>>;
     FOracle: ITypeOracle;
+    FFilePath: string;
+    FRawSource: TBytes;
     class procedure AddNames(AMap: TDictionary<string, TArray<TScopeDecl>>; const ADecl: TTSNode;
       const ASource: TBytes; AEndByte: UInt32; AIsInline: Boolean); static;
     class function Build(const AScope: TTSNode; const ASource: TBytes): TDictionary<string, TArray<TScopeDecl>>; static;
@@ -2784,6 +2805,9 @@ type
     { O2: the oracle of this Run, or nil. Rides on the per-Run cache because that is already
       handed to every predicate. }
     property Oracle: ITypeOracle read FOracle write FOracle;
+    { 2.6 FPFIX26-2: the path of this Run's file and its bytes before the preprocessor blanked inactive branches. }
+    property FilePath: string read FFilePath write FFilePath;
+    property RawSource: TBytes read FRawSource write FRawSource;
   end;
 
 constructor TDeclScopeCache.Create;
@@ -3365,8 +3389,48 @@ begin
   Result:= Hit <> ANegate;
 end;
 
+const
+  { EvalShape picks by position }
+  SHAPE_PREDICATES: array[0..4] of string = ('not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
+    'not-conditional-body?', 'not-normal-inherited?');
+
+{ 2.6 FPFIX26-2: the five predicates whose question DRagLint.Lint.QueryShapes answers. Each one is the negative form: it
+  passes, and the rule fires, unless the shape is proven harmless. Malformed arguments pass, like every predicate here.
+    (#not-self-named-case? @case)       the case is a calendar table or gives each number its project constant
+    (#not-cursor-reset? @call @dataset) nothing after the Locate needs the found record
+    (#not-test-double? @defProc)        test code, and the method is a virtual one or its class implements an interface
+    (#not-conditional-body? @node)      the raw text of the node holds a conditional directive
+    (#not-normal-inherited? @inherited) message method, form event handler or parameterless constructor }
+function EvalShape(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>; ACache: TDeclScopeCache;
+  const AOp: string): Boolean;
+const
+  OP_CAPTURE = 2; // the operator + one capture
+  CAP_ARG    = 1;
+  NAME_ARG   = 2;
+begin
+  if (Length(AArgs) < OP_CAPTURE) or not AArgs[CAP_ARG].IsCapture then Exit(True);
+  var Node: TTSNode:= ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex);
+  if Node.IsNull then Exit(True);
+  var Harmless: Boolean;
+  case IndexStr(AOp, SHAPE_PREDICATES) of
+    0: Harmless:= CaseNamesItsNumbers(Node, ASource,
+         function(AName: string): Boolean
+         begin
+           Result:= (ACache.Oracle <> nil) and ACache.Oracle.IsProjectConstant(AName);
+         end);
+    1: Harmless:= (Length(AArgs) > NAME_ARG) and AArgs[NAME_ARG].IsCapture
+         and OnlyPutsCursorBack(Node, ASource, ResolveCaptureText(AMatch, AArgs[NAME_ARG].CaptureIndex, ASource));
+    2: Harmless:= IsTestCode(ASource, ACache.FilePath)
+         and (InInterfaceClass(Node, ASource) or InVirtualMethod(Node.ChildByField('body'), ASource));
+    3: Harmless:= HoldsConditionalDirective(Node, ACache.RawSource); // dl:ok case-magic-numbers@61bf -- index into SHAPE_PREDICATES, named there
+    4: Harmless:= BareInheritedIsNormal(Node, ASource);              // dl:ok case-magic-numbers@41b2 -- index into SHAPE_PREDICATES, named there
+    else Harmless:= False;
+  end;
+  Result:= not Harmless;
+end;
+
 // Evaluate one predicate. Returns True if it passes.
-function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@24b5, cyclomatic-complexity@0ac7, cognitive-complexity@e317 -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch
+function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@16f7, cyclomatic-complexity@0ac7, cognitive-complexity@e317 -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch; REVIEWED 2026-12-24 FPFIX26-2: +1 dispatch line for the five shape predicates, the work is in EvalShape
   ACache: TDeclScopeCache): Boolean;
 const
   { #in? / #not-in? argument positions: (#in? @cap "nodeType" ["nameRegex"]) }
@@ -3488,6 +3552,8 @@ begin
     Exit(EvalScopeText(AMatch, ASource, AArgs, SameText(Op, 'not-in-scope-text?')));
   if SameText(Op, 'not-in-receiver-text?') then
     Exit(EvalNotInReceiverText(AMatch, ASource, AArgs));
+  if MatchStr(Op, SHAPE_PREDICATES) then
+    Exit(EvalShape(AMatch, ASource, AArgs, ACache, Op));
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then
     Exit(EvalEnclosingDescends(AMatch, ASource, AArgs, ACache, Op = 'not-enclosing-class-descends?'));
   if (Op = 'declared-class-descends?') or (Op = 'not-declared-class-descends?') then
@@ -3688,6 +3754,8 @@ begin
     try
       DeclCache.Oracle:= AOracle;
       if DeclCache.Oracle = nil then DeclCache.Oracle:= TQueryTypeOracleScope.Current;
+      DeclCache.FilePath:= AFilePath;
+      DeclCache.RawSource:= ColSrc;
       Cursor.Execute(FQuery, ARootNode);
       while Cursor.NextMatch(Match) do
         if (Possible = nil) or Possible[Match.pattern_index] then
@@ -3833,6 +3901,8 @@ begin
   var Decls: TDeclScopeCache:= TDeclScopeCache.Create; { one tree, one oracle: shared by the rules }
   try
     Decls.Oracle:= TQueryTypeOracleScope.Current;
+    Decls.FilePath:= AFilePath;
+    Decls.RawSource:= ColSrc;
     for var G: Integer:= 0 to BATCH_GROUPS - 1 do
     begin
       if not InGroup[G] or (FGroups[G].Query = nil) then Continue;

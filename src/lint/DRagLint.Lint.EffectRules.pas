@@ -236,6 +236,18 @@ function PurityAllFacts(const AStore: ISymbolStore): TArray<TSymbolFacts>;
 /// fresh read.</returns>
 function PurityRoutines(const AStore: ISymbolStore): TArray<TSymbol>;
 
+/// <summary>True when every proven effect of ASym is a write to its own lazy memo or keyed cache: the test
+/// side-effect-in-short-circuit exempts a call by, for the other rules that ask the same.</summary>
+/// <param name="AStore">The project index ASym is a symbol of.</param>
+/// <param name="AFacts">Symbol id -> facts, of the same store; the caller owns it.</param>
+/// <param name="ASym">A routine with facts.</param>
+/// <returns>False for any other effect (a global, a written parameter, SQL, a touch), for a cache whose inserts are
+/// not on the key-absent side of a probe, and for a routine that is not in AFacts or cannot be parsed.</returns>
+/// <remarks>A batch fill, an exit guard with statements before its Exit, and a cycle of such routines count as a
+/// memo.</remarks>
+function WritesOnlyOwnMemo(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;
+  const ASym: TSymbol): Boolean;
+
 implementation
 
 uses
@@ -694,6 +706,7 @@ type
     FBody   : TTSNode;
     FOwnName: string;
     FLocals : TDictionary<string, Boolean>;
+    FAliases: TDictionary<string, Boolean>;
     FAssigns: TList<TTSNode>;
     FDots   : TList<TTSNode>;
     FCalls  : TList<TTSNode>;
@@ -702,6 +715,7 @@ type
     FRefused: Boolean;
     procedure Scan(const N: TTSNode);
     procedure ScanDecl(const N: TTSNode);
+    procedure NoteAlias(const ATarget, ASource: TTSNode);
     function Squeezed(const N: TTSNode): string;
     class function Arg(const ACall: TTSNode; AIndex: Integer): TTSNode;
     class function CallOfDot(const ADot: TTSNode): TTSNode;
@@ -720,6 +734,8 @@ type
     destructor Destroy; override;
     function OnlyFills: Boolean;
     function IsState(const ARoot: string): Boolean;
+    { Is AReceiver rooted in a local that was not read out of the routine's own or global state? }
+    function IsLocalObject(const AReceiver: string): Boolean;  // dl:ok member-could-be-private@a49a -- REVIEWED 2026-12-24 EFFRULE26-2: called by TMemoChainJudge, the other class of this unit
     function PassesLocal(const ACallee: string; AOrdinal: Integer): Boolean;
   end;
 
@@ -745,6 +761,8 @@ type
     function WritesOnlyMemo(const ASym: TSymbol; AVisited: TDictionary<Int64, Boolean>): Boolean;
     function CalleeWritesOnlyMemo(const ACallee: TSymbol; const ASum: TEffectSummary; ABody: TCacheFillBody;
       AVisited: TDictionary<Int64, Boolean>): Boolean;
+    function StaysInLocalObject(const AEdge: TCallEdge; const ACallee: TSymbol; const ASum: TEffectSummary;
+      ABody: TCacheFillBody): Boolean;
     function StateCallsAreFills(const ASym: TSymbol; ABody: TCacheFillBody): Boolean;
     procedure CollectBodyNodes(const ASym: TSymbol; const ATypes: TArray<string>; AOut: TList<string>);
     function AssignsMemberOf(const ASym: TSymbol; const AParam: string): Boolean;
@@ -759,7 +777,8 @@ type
       is a write to a MEMO field of its own. Summary: no global, heap or parameter write; witness neither a touch nor
       a SQL write; every non-local write of the body a guarded memo or a keyed cache insert (RoutineAtWritesOnlyMemo,
       or TCacheFillBody for the shapes it refuses); every resolved callee with an effect of its own either a cache
-      member or itself such a routine, whose written parameters receive locals of the caller. A call cycle is judged
+      member, a call that writes only an object the caller made itself, or such a routine, whose written parameters
+      receive locals of the caller. A call cycle is judged
       on the writes of its members (one refused member refuses the whole chain). An unresolved call (a `?` gap) is no
       evidence of an effect here, as in FPFIX24-6 P1. A routine absent from the facts or the parse answers False. }
     function WritesOnlyMemoField(const ASym: TSymbol): Boolean;
@@ -1219,6 +1238,7 @@ begin
   FBody   := AProc.ChildByField('body');
   FOwnName:= LowerCase(ARoutineName);
   FLocals := TDictionary<string, Boolean>.Create;
+  FAliases:= TDictionary<string, Boolean>.Create;
   FAssigns:= TList<TTSNode>.Create;
   FDots   := TList<TTSNode>.Create;
   FCalls  := TList<TTSNode>.Create;
@@ -1234,6 +1254,7 @@ begin
   FCalls.Free;
   FDots.Free;
   FAssigns.Free;
+  FAliases.Free;
   FLocals.Free;
   inherited Destroy;
 end;
@@ -1253,6 +1274,25 @@ begin
   end;
 end;
 
+{ Remembers the local ATarget names when ASource reads it out of state: FBag, FItems[0], FMap.Get(K), an item of a loop
+  over FItems. An object made by a constructor or answered by a routine of the unit is no alias. }
+procedure TCacheFillBody.NoteAlias(const ATarget, ASource: TTSNode);
+const
+  CCreate = 'create';
+begin
+  if ATarget.IsNull or ASource.IsNull or not MatchStr(ATarget.NodeType, ['identifier', 'varAssignDef']) then Exit;
+  var Src: TTSNode:= Unparen(ASource);
+  var Callee: TTSNode:= if Src.NodeType = 'exprCall' then Src.ChildByField('entity') else Src;
+  if Callee.IsNull or ((Src.NodeType = 'exprCall') and (Callee.NodeType = 'identifier')) then Exit;
+  if (Callee.NodeType = 'exprDot') and SameText(Squeezed(Callee.ChildByField('rhs')), CCreate) then Exit;
+  if not IsState(TargetRoot(NodeText(Src, FSrc))) then Exit;
+  var Name: string:= TargetRoot(NodeText(ATarget, FSrc));
+  if ATarget.NodeType = 'varAssignDef' then
+    for var I: Integer:= ATarget.NamedChildCount - 1 downto 0 do
+      if ATarget.NamedChild(I).NodeType = 'identifier' then Name:= LowerCase(NodeText(ATarget.NamedChild(I), FSrc));
+  FAliases.AddOrSetValue(Name, True);
+end;
+
 procedure TCacheFillBody.Scan(const N: TTSNode);
 begin
   if N.IsNull or FRefused then Exit;
@@ -1267,7 +1307,9 @@ begin
   begin
     { `var X:= e` is an assignment to a varAssignDef: a declaration, no write }
     if N.ChildByField('lhs').NodeType <> 'varAssignDef' then FAssigns.Add(N);
+    NoteAlias(N.ChildByField('lhs'), N.ChildByField('rhs'));
   end
+  else if T = 'foreach' then NoteAlias(N.ChildByField('iterator'), N.ChildByField('iterable'))
   else if T = 'exprDot' then FDots.Add(N)
   else if T = 'exprCall' then FCalls.Add(N)
   else if T = 'if' then FIfs.Add(N);
@@ -1303,6 +1345,18 @@ end;
 function TCacheFillBody.IsState(const ARoot: string): Boolean;
 begin
   Result:= (ARoot <> '') and not FLocals.ContainsKey(ARoot);
+end;
+
+function TCacheFillBody.IsLocalObject(const AReceiver: string): Boolean;
+begin
+  var Root: string:= TargetRoot(AReceiver);
+  if (Root = '') or IsState(Root) or FAliases.ContainsKey(Root) then Exit(False);
+  if IsAnswerName(Root) then Exit(True);
+  { a local a lookup fills holds an object of the container it was looked up in }
+  for var D: TTSNode in FDots do
+    if SameText(Squeezed(D.ChildByField('rhs')), CLookup) and SameText(Squeezed(Arg(CallOfDot(D), 1)), Root) and
+       IsState(TargetRoot(NodeText(D.ChildByField('lhs'), FSrc))) then Exit(False);
+  Result:= True;
 end;
 
 function TCacheFillBody.IsAnswerName(const AName: string): Boolean;
@@ -1370,6 +1424,9 @@ end;
 { Fills FInserts; sets FRefused for an insert that is no plain `FCache.Add(Key, ..)`, whose arguments read the cache, or for
   a TryGetValue that writes a non-local. }
 procedure TCacheFillBody.CollectInserts;
+const
+  { as a statement these change what a container holds, also when the callee stores no effect (a library Clear) }
+  COtherStores: array[0..4] of string = ('insert', 'append', 'delete', 'remove', 'clear');
 begin
   for var D: TTSNode in FDots do
   begin
@@ -1378,6 +1435,8 @@ begin
     var Member: string:= Squeezed(D.ChildByField('rhs'));
     var Call: TTSNode:= CallOfDot(D);
     if SameText(Member, CLookup) then FRefused:= FRefused or IsState(TargetRoot(Squeezed(Arg(Call, 1))));
+    var Whole: TTSNode:= if Call.IsNull then D else Call;
+    FRefused:= FRefused or (MatchStr(Member, COtherStores) and (Whole.Parent.NodeType = 'statement'));
     if not MatchStr(Member, ['add', 'addorsetvalue', 'tryadd']) then Continue;
     var Ins: TCacheInsert:= Default(TCacheInsert);
     Ins.Root:= Root;
@@ -1566,6 +1625,7 @@ begin
       var CSym: TSymbol:= FStore.GetSymbolById(E.TargetSymbolId);
       if CSym.Id <> E.TargetSymbolId then Exit;
       if MatchText(CSym.Name, CCacheMember) and (CSum.Flags * [efGlobal, efHeap] = []) then Continue;
+      if StaysInLocalObject(E, CSym, CSum, Body) then Continue;
       if not CalleeWritesOnlyMemo(CSym, CSum, Body, AVisited) then Exit;
     end;
     Result:= True;
@@ -1686,6 +1746,17 @@ begin
           CallsPlainFieldWriter(CSym, CF.EffectWitness, AVisited);
     end;
 end;
+function WritesOnlyOwnMemo(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;
+  const ASym: TSymbol): Boolean;
+begin
+  var Judge: TMemoChainJudge:= TMemoChainJudge.Create(AStore, AFacts);
+  try
+    Result:= Judge.WritesOnlyMemoField(ASym);
+  finally
+    Judge.Free;
+  end;
+end;
+
 { ACallee, called from the routine of ABody: its written parameters receive locals there, its other writes are memos. }
 function TMemoChainJudge.CalleeWritesOnlyMemo(const ACallee: TSymbol; const ASum: TEffectSummary; ABody: TCacheFillBody;
   AVisited: TDictionary<Int64, Boolean>): Boolean;
@@ -1693,6 +1764,17 @@ begin
   for var PIdx: Integer in ASum.Params do
     if not (IsByValueScalarParam(ACallee.Signature, PIdx) or ABody.PassesLocal(ACallee.Name, PIdx)) then Exit(False);
   Result:= WritesOnlyMemo(ACallee, AVisited);
+end;
+
+{ Does the call AEdge write nothing but the fields of an object the caller holds in a local, or of the object a
+  constructor called on its class makes? The effect summaries read such a call the same way (TranslateCallee). }
+function TMemoChainJudge.StaysInLocalObject(const AEdge: TCallEdge; const ACallee: TSymbol; const ASum: TEffectSummary;
+  ABody: TCacheFillBody): Boolean;
+begin
+  if (ASum.Flags * [efGlobal, efHeap] <> []) or (Length(ASum.Params) > 0) then Exit(False);
+  if ABody.IsLocalObject(AEdge.ReceiverText) then Exit(True);
+  if (ACallee.Kind <> skConstructor) or (AEdge.ReceiverTypeSymbolId = 0) then Exit(False);
+  Result:= SameText(FStore.GetSymbolById(AEdge.ReceiverTypeSymbolId).Name, TargetRoot(AEdge.ReceiverText));
 end;
 
 { Every unresolved call ASym makes ON its own or global state is a cache member (the inserts are judged by the body

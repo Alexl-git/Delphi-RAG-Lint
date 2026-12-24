@@ -1,7 +1,7 @@
 # FP-F2 (1.67): feature-envy binds a receiver by its DECLARED type, never by a bare member name, and counts the
 # method's use of its own state (own fields, including an own field used as a call receiver, and own methods).
-# TReport.Render (decl line 26) works on its PARAMETER AFmt: TFormatter 4x (Bold/Italic/Indent/Wrap) and on its own
-# class 1x (Header) -> maxForeign=4 > own=1 AND 4 >= minAccess(3) -> fires, at the declaration line.
+# TReport.Render (decl line 26) works on its PARAMETER AFmt: TFormatter 5x (Bold twice/Italic/Indent/Wrap) and on its own
+# class 1x (Header) -> maxForeign=5 is 4 ahead of own=1 (the lead a method with own use needs, 2.6) AND 5 >= minAccess(3) -> fires, at the declaration line.
 feature-envy sample.pas:26
 # TReport.Print (decl line 24) makes the same four calls through its OWN field FFmt: delegation to a collaborator
 # the class holds is its own state -> must NOT fire (it was the 0.82 positive; 34/36 measured samples were this

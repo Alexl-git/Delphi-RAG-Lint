@@ -17,7 +17,8 @@ const
 /// <param name="AUnit">The parsed unit; needs an index.</param>
 /// <returns>One hit per call, spanning the arguments that can go. Fixable when all of them are literals. Silent without an
 /// index, when the call does not bind to one routine, and for an overloaded routine: with fewer arguments another overload
-/// could be chosen.</returns>
+/// could be chosen. Silent as well for a row of a table: three or more calls written the same way that follow each other as
+/// statements or as elements of one list, where the argument is a column.</returns>
 function CheckDefaultArgument(AUnit: TBugShapeUnit): TArray<TModernHit>;
 
 implementation
@@ -33,6 +34,8 @@ uses
 const
   LITERALS: array[0..4] of string = ('literalNumber', 'literalString', 'kTrue', 'kFalse', 'kNil');
   ARGUMENT_KINDS: array[0..7] of string = ('literalNumber', 'literalString', 'kTrue', 'kFalse', 'kNil', 'identifier', 'exprUnary', 'exprBrackets');
+  ROW_LISTS: array[0..3] of string = ('block', 'statements', 'exprBrackets', 'arrInitializer');
+  MIN_ROWS = 3;
   QUOTE = '''';
   MSG_ONE = '%s is what %s uses when the argument is left out';
   MSG_MANY = '%s are what %s uses when the arguments are left out';
@@ -118,6 +121,35 @@ begin
   if Length(LFound) = 1 then Result:= LFound[0];
 end;
 
+{ True when the call is one of at least MIN_ROWS neighbours that are the same text up to the name of the routine:
+  statements (`Add(Rule(..));` below each other) or elements of one bracket list / array constant. }
+function IsTableRow(AUnit: TBugShapeUnit; const ACall: TTSNode): Boolean;
+begin
+  Result:= False;
+  var LItem: TTSNode:= ACall;
+  while (not LItem.Parent.IsNull) and not MatchStr(LItem.Parent.NodeType, ROW_LISTS) do
+  begin
+    LItem:= LItem.Parent;
+    if LItem.NodeType = 'defProc' then Exit;
+  end;
+  if LItem.Parent.IsNull then Exit;
+  var LText: string:= AUnit.Text(LItem);
+  var LHead: string:= Copy(LText, 1, AUnit.Text(LItem).IndexOf(AUnit.Text(ACall))) + AUnit.Text(ACall.ChildByField('entity'));
+  LHead:= LHead.ToLower.Replace(' ', '') + '(';
+  var LRows: Integer:= 0;
+  var LSeen: Boolean:= False;
+  for var I: Integer:= 0 to LItem.Parent.NamedChildCount - 1 do
+  begin
+    var LNext: TTSNode:= LItem.Parent.NamedChild(I);
+    if LNext.NodeType = 'comment' then Continue;
+    if AUnit.Key(LNext).StartsWith(LHead) then Inc(LRows)
+    else if LSeen then Break
+    else LRows:= 0;
+    LSeen:= LSeen or (LNext.StartByte = LItem.StartByte);
+  end;
+  Result:= LRows >= MIN_ROWS;
+end;
+
 { Position of the first trailing argument that repeats its default; the argument count when there is none. }
 function FirstRepeated(AUnit: TBugShapeUnit; const ACall: TTSNode; const ADefaults: TArray<string>; out AAllLiteral: Boolean): Integer;
 begin
@@ -177,7 +209,7 @@ begin
     var LDefaults: TArray<string>:= LReader.Defaults(LRoutine.Signature);
     if LCount > Length(LDefaults) then Continue;
     var LFirst: Integer:= FirstRepeated(AUnit, LCall, LDefaults, LLiteral);
-    if LFirst < LCount then Result:= Result + [HitOf(AUnit, LCall, LFirst, LRoutine.Name, LLiteral)];
+    if (LFirst < LCount) and not IsTableRow(AUnit, LCall) then Result:= Result + [HitOf(AUnit, LCall, LFirst, LRoutine.Name, LLiteral)];
   end;
 end;
 

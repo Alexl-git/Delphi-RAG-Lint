@@ -13231,13 +13231,18 @@ end; // function
 
   ARulesNotEvaluable (FPFIX25-8) names rules the scanned store cannot evaluate at all (FinalizeAndOutput:
   unit-used-by-no-unit when a lint-all store holds no .dpr); an unaccounted marker for one is not reported unused.
-  Unlike AUnjudgedRules it does not switch on the file-scoped behaviour. }
+  Unlike AUnjudgedRules it does not switch on the file-scoped behaviour.
+
+  AOwnProject (FPFIX26-5) is the project file the run's index was built from; '' = unknown. An unaccounted
+  unit-used-by-no-unit marker in a unit that another program lists too is not reported unused: the finding it
+  answers is that program's (ORM3: 128 "reserve bench" markers the SERVER run called dead and the package test
+  needed). }
 function ApplyLineMarkers(const AFindings: TArray<TLintFinding>;
   const AScannedFiles: TArray<string> = nil;
   AReviewMaxAgeDays: Integer = REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS;
   const AUnjudgedRules: TArray<string> = nil; AUnion: TMarkerUnion = nil;
   const ARulesDir: string = ''; AAccepted: TList<TLintFinding> = nil;
-  const ARulesNotEvaluable: TArray<string> = nil): TArray<TLintFinding>;
+  const ARulesNotEvaluable: TArray<string> = nil; const AOwnProject: string = ''): TArray<TLintFinding>;
 const
   { Rules that count a comment as content, so the marker itself stops them
     firing. Measured, not assumed -- see the note at the unused-marker scan. }
@@ -13269,6 +13274,7 @@ var
   M         : TReviewMarker                      ;
   Want      : string                             ;
   SharedProjects: TDictionary<string, Integer>   ;
+  OtherPrograms : TOtherPrograms                 ;
   AccountOut: string                             ;
   PeerStale : TList<TPeerStaleHint>              ;
   PeerUnjudged: TDictionary<string, Boolean>     ;
@@ -13395,6 +13401,7 @@ begin
   Accounted:= TDictionary<string, Boolean>.Create;
   Emitted  := TDictionary<string, Boolean>.Create;
   SharedProjects:= TDictionary<string, Integer>.Create;
+  OtherPrograms := TOtherPrograms.Create(AOwnProject);
   AccountOut:= GetEnvironmentVariable(MARKER_ACCOUNT_ENV);
   PeerStale := TList<TPeerStaleHint>.Create;
   PeerUnjudged:= TDictionary<string, Boolean>.Create;
@@ -13880,6 +13887,10 @@ begin
             { DLOK-UNDECIDED: the shared-unit verdict was svUndecided (a listing project's index
               is missing or stale), so the finding was withheld -- the marker cannot be judged. }
             if IsUndecidedSite(SF, LN, M.RuleId) then Continue;
+            { FPFIX26-5: the unit is listed by another program as well, and unused there is what the marker may answer.
+              Not with a union run: that one asked the other indexes. }
+            if (AUnion = nil) and SameText(M.RuleId, PROGRAM_FILE_RULES[0])
+               and not Accounted.ContainsKey(MarkerKey(SF, LN, M.RuleId)) and (OtherPrograms.Lists(SF) <> '') then Continue;
             { A line the preprocessor blanked was seen by no rule, so "no longer
               matches" would be a claim the run has no evidence for (YADF FP #6:
               a try..except behind a DECLARED gate with no library to answer it). }
@@ -13924,6 +13935,7 @@ begin
     PeerStale.Free;
     PpLineCache.Free;
     SharedProjects.Free;
+    OtherPrograms.Free;
     Emitted.Free;
     Accounted.Free;
     Extra.Free;
@@ -15853,7 +15865,7 @@ begin
       end);
     AFindings:= ApplyLineMarkers(AFindings, ScopedScan,
       Cfg.ThresholdFor('review-marker-reason-unreviewed', REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS), AUnjudgedRules, AMarkerUnion,
-      AArgs.RulesDir, AcceptedList, RulesNotEvaluableHere);
+      AArgs.RulesDir, AcceptedList, RulesNotEvaluableHere, ProjectFileOfStore(AStore));
     if AcceptedList <> nil then Accepted:= AcceptedList.ToArray;
   finally
     AcceptedList.Free;
@@ -35184,9 +35196,11 @@ begin
   V151BeginRun;  { 1.68 LINTPERF3: the v151 lanes may reuse a store answer across the files of this run }
   DRagLint.Diagnostics.AstChecks.TAstChecker.BeginRunMemo; { v170b LINTPERF: enum-bare-read-scoped, same scope }
   DRagLint.Lint.RefTypeRules.TExprTypeReader.BeginRunMemo; { 2.0 LINTSPEED: one load of a file's refs per file, same scope }
+  DRagLint.Diagnostics.FlowChecks.TFlowChecker.BeginRunMemo; { 2.6 LINTPERF26: helper names read once per run, same scope }
   try
     Result:= DoLintAll(AArgs);
   finally
+    DRagLint.Diagnostics.FlowChecks.TFlowChecker.EndRunMemo;
     DRagLint.Lint.RefTypeRules.TExprTypeReader.EndRunMemo;
     DRagLint.Diagnostics.AstChecks.TAstChecker.EndRunMemo;
     V151EndRun;

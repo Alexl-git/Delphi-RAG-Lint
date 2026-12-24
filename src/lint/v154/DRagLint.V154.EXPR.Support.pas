@@ -134,7 +134,6 @@ uses
   , System.Types
   , System.Character
   , System.StrUtils
-  , System.Math
   , System.Generics.Collections
   , System.RegularExpressions
   , TreeSitter
@@ -396,10 +395,11 @@ begin
   Result:= True;
 end;
 
-{ exact equality of two literal values (CompareValue without an epsilon) }
+{ exact equality of two literal values. Not CompareValue: its default epsilon is 1E-12 near zero, so 1E-300 read as 0 and
+  `(V > 0) and (V <= 1E-300)` as a contradiction (2.6 FPFIX26-2) }
 function SameNum(A, B: Double): Boolean;
 begin
-  Result:= CompareValue(A, B) = EqualsValue;
+  Result:= not ((A < B) or (A > B));
 end;
 
 { The interval of ABound holds no value. }
