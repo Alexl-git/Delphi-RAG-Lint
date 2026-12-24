@@ -3967,6 +3967,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetAllFileIds: TArray<Int64>                                                  ;
+      /// <summary>Implements ISymbolStore.GetUnitFileIds.</summary>
+      /// <returns>files.id without the .pas files marked as non-units, in GetAllFileIds order.</returns>
+      function GetUnitFileIds: TArray<Int64>;
       /// <summary>Implements ISymbolStore.GetAllFileStamps.</summary>
       /// <returns><!-- drag-lint:auto -->TArray&lt;TFileStamp&gt; -- Observed: L.ToArray.</returns>
       /// <remarks>
@@ -5059,6 +5062,14 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PutIncVariants(const AToken: TFileTxToken; const ARows: TArray<TIncVariantRow>);
+      /// <summary>Implements ISymbolStore.IsNonUnitFile.</summary>
+      /// <param name="AFileId">files.id.</param>
+      /// <returns>True for a marked file.</returns>
+      function IsNonUnitFile(AFileId: Int64): Boolean;
+      /// <summary>Implements ISymbolStore.MarkNonUnit (a schema_meta row, FILE_NON_UNIT_META_KEY).</summary>
+      /// <param name="AToken">The file's open tx.</param>
+      /// <param name="AKind">The kind text.</param>
+      procedure MarkNonUnit(const AToken: TFileTxToken; const AKind: string);
       /// <summary>1.67 COND-EXT: implements ISymbolStore.HasCondFacts (file_conditionals and
       /// file_build, V167_COND_FACT_TABLES); probed once, forgotten by Migrate.</summary>
       /// <returns>True when both tables exist.</returns>
@@ -7443,6 +7454,15 @@ const
   /// list (SetFileIncludes); the full key is this plus the lowercased stored host
   /// path, the value the include paths joined by '|'. Public for lint-all (lane INC2).</summary>
   FILE_INCLUDES_META_KEY = 'file_includes:';
+
+  /// <summary>2.5 LIBBIND25: the schema_meta key prefix of the mark MarkNonUnit writes; the full key is this plus the
+  /// stored files.path, the value the kind text (DRagLint.Index.NonUnit.NonUnitKindText).</summary>
+  FILE_NON_UNIT_META_KEY = 'file_non_unit:';
+  /// <summary>SQL condition on a row of files (used without an alias): the file may be looked up by its unit name.
+  /// False for a .pas the walk stored as a non-unit. The mark decides, not the symbol count: a real unit whose parse
+  /// failed stores no symbols either and is still the unit of its name.</summary>
+  SQL_FILE_MAY_BE_UNIT = '(LOWER(files.path) NOT LIKE ''%.pas'' OR NOT EXISTS (SELECT 1 FROM schema_meta nu WHERE nu.key = ''' +
+    FILE_NON_UNIT_META_KEY + ''' || files.path))';
 
 implementation
 
@@ -9881,6 +9901,39 @@ begin
   if FHasIncVariants < 0 then
     FHasIncVariants:= if TableExists('inc_variants') then 1 else 0;
   Result:= FHasIncVariants = 1;
+end;
+
+function TSQLiteSymbolStore.IsNonUnitFile(AFileId: Int64): Boolean;
+begin
+  Result:= Integer(FConn.ExecSQLScalar('SELECT COUNT(*) FROM schema_meta m JOIN files f ON m.key = ''' + FILE_NON_UNIT_META_KEY +
+    ''' || f.path WHERE f.id = ?', [AFileId])) > 0;
+end;
+
+{ The per-file tables are read from the schema, so a table added later is cleared too. Left out: symbols and refs (OpenFileTx
+  and the symbol claims own them) and project_copies (says which copy a files row is, not what its text holds). }
+procedure TSQLiteSymbolStore.MarkNonUnit(const AToken: TFileTxToken; const AKind: string);
+const
+  SQL_FILE_TABLES = 'SELECT m.name FROM sqlite_master m WHERE m.type = ''table'' AND m.sql NOT LIKE ''CREATE VIRTUAL%'' ' +
+    'AND m.name NOT IN (''symbols'', ''refs'', ''project_copies'') ' +
+    'AND EXISTS (SELECT 1 FROM pragma_table_info(m.name) p WHERE p.name = ''file_id'')';
+begin
+  DeleteStringLiteralsForFile(AToken.FileId); { with its text index }
+  var Tables: TArray<string>:= [];
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.Open(SQL_FILE_TABLES);
+    while not Q.Eof do
+    begin
+      Tables:= Tables + [Q.Fields[0].AsString];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  for var T: string in Tables do FConn.ExecSQL('DELETE FROM ' + T + ' WHERE file_id = ?', [AToken.FileId]);
+  FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) SELECT ''' + FILE_NON_UNIT_META_KEY + ''' || path, ? FROM files WHERE id = ?',
+    [AKind, AToken.FileId]);
 end;
 
 procedure TSQLiteSymbolStore.PutIncVariants(const AToken: TFileTxToken; const ARows: TArray<TIncVariantRow>);
@@ -13248,7 +13301,8 @@ begin
   FStatementsPrepared:= True;
 end; // begin
 
-function TSQLiteSymbolStore.GetAllFileIds: TArray<Int64>;
+{ The ids of the files rows pWhere ('' = all) keeps. }
+function FileIdsWhere(pConn: TFDConnection; const pWhere: string): TArray<Int64>;
 var
   Q: TFDQuery    ;
   L: TList<Int64>;
@@ -13256,9 +13310,9 @@ begin
   L:= TList<Int64>.Create;
   Q:= TFDQuery.Create(nil);
   try
-    Q.Connection:= FConn;
+    Q.Connection:= pConn;
     { 1.71 IDORDER: by path, so a run over the files reports (and stops at a cap) alike whatever order they were stored in }
-    Q.SQL.Text:= 'SELECT id FROM files ORDER BY path COLLATE NOCASE, path';
+    Q.SQL.Text:= 'SELECT id FROM files' + pWhere + ' ORDER BY path COLLATE NOCASE, path';
     Q.Open;
     var LIdField := Q.FieldByName('id');
     while not Q.Eof do
@@ -13271,6 +13325,16 @@ begin
     Q.Free;
     L.Free;
   end;
+end;
+
+function TSQLiteSymbolStore.GetAllFileIds: TArray<Int64>;
+begin
+  Result:= FileIdsWhere(FConn, '');
+end;
+
+function TSQLiteSymbolStore.GetUnitFileIds: TArray<Int64>;
+begin
+  Result:= FileIdsWhere(FConn, ' WHERE ' + SQL_FILE_MAY_BE_UNIT);
 end;
 
 function TSQLiteSymbolStore.GetAllFileStamps: TArray<TFileStamp>;
@@ -15418,6 +15482,7 @@ begin
     finally
       Q.Free;
     end;
+    FConn.ExecSQL('DELETE FROM schema_meta WHERE key = ?', [FILE_NON_UNIT_META_KEY + NP]); { LIBBIND25: this parse decides again }
 
     { RESOLVE SCOPE: read the outgoing names while they still exist. Must precede
       the deletes below -- once FQDeleteFileSymbols has run, the names this file
@@ -25199,6 +25264,12 @@ procedure TSQLiteSymbolStore.ResolveUnitUseTargets;
   I-N, which name the file they expect rather than the extension set this code
   happens to allow.
 
+  NOR IS A .pas MARKED AS A NON-UNIT (2.5 LIBBIND25, MarkNonUnit). A folder / library walk keeps the files row of a
+  macro template or a script sample (DRagLint.Index.NonUnit) and stores no symbols from it. JVCL's
+  devtools\JvExVCL\src\JvExControls.pas sorts before run\JvExControls.pas, so 821 library uses rows were bound to a file
+  without symbols and every binding through them was lost. Such a file is no candidate for rules A, B and B2; alone it
+  leaves the row NULL. A real unit without symbols (a failed parse) has no mark and stays a candidate.
+
   NOT GUARANTEED: that a resolved target is the unit the Delphi compiler would
   have picked. Two indexed .pas copies of the same unit (two source trees)
   collide on one stem and the LAST one read wins arbitrarily -- unchanged from
@@ -25258,7 +25329,7 @@ begin
     { 1.71 IDORDER: the LAST row of a stem wins (AddOrSetValue), so a descending walk binds two files of one unit
       name to the first path -- the row FindSymbolsByQualifiedName answers first too. In rowid order the target
       changed with the order the files were stored in. }
-    QFiles.SQL.Text:= 'SELECT id, path, language FROM files ORDER BY path COLLATE NOCASE DESC, path DESC';
+    QFiles.SQL.Text:= 'SELECT id, path, language FROM files WHERE ' + SQL_FILE_MAY_BE_UNIT + ' ORDER BY path COLLATE NOCASE DESC, path DESC';
     QFiles.Open;
     var LPathField := QFiles.FieldByName('path');
     var LLanguageField := QFiles.FieldByName('language');

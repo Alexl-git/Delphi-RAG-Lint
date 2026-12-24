@@ -14295,7 +14295,7 @@ begin
 
   { Locate the exceptions unit through the index, the same way the writer does. }
   UnitPath:= '';
-  for var Fid: Int64 in AStore.GetAllFileIds do
+  for var Fid: Int64 in AStore.GetUnitFileIds do
   begin
     var P2: string:= AStore.GetFilePath(Fid);
     if SameText(TPath.GetFileNameWithoutExtension(P2), Cfg.ExceptionsUnit) and TFile.Exists(P2) then
@@ -29324,7 +29324,7 @@ begin
   RefImpl:= TDictionary<string, Boolean>.Create;
   Lines:= TStringList.Create;
   try
-    for Fid in Store.GetAllFileIds do begin U:= UnitStemOf(Store.GetFilePath(Fid)); if U <> '' then IndexedUnits.AddOrSetValue(U, Fid); end;
+    for Fid in Store.GetUnitFileIds do begin U:= UnitStemOf(Store.GetFilePath(Fid)); if U <> '' then IndexedUnits.AddOrSetValue(U, Fid); end;
 
     TotalMove:= 0; TotalUnused:= 0; UnitsWithChanges:= 0;
     Writeln('Project uses sweep (DRY-RUN, index proposal -- apply per-unit to verify):');
@@ -30048,7 +30048,7 @@ begin
   Items:= TList<TUsesFixItem>.Create;
   SkippedInc:= TList<TUnitUse>.Create; { N-06 }
   try
-    for var Fid2 in Store.GetAllFileIds do begin U:= UnitStemOf(Store.GetFilePath(Fid2)); if U <> '' then IndexedUnits.AddOrSetValue(U, Fid2); end;
+    for var Fid2 in Store.GetUnitFileIds do begin U:= UnitStemOf(Store.GetFilePath(Fid2)); if U <> '' then IndexedUnits.AddOrSetValue(U, Fid2); end;
     ThisStem:= UnitStemOf(AArgs.Target);
     if not IndexedUnits.TryGetValue(ThisStem, FileId) then begin Writeln('Not indexed (re-run "drag-lint index"): ', AArgs.Target); Exit(2); end;
     { normalise separators: stored paths can be mixed ('C:/x\y.pas'), which

@@ -9462,7 +9462,7 @@ begin
   if FUnitFiles = nil then
   begin
     FUnitFiles:= TObjectDictionary<string, TList<Int64>>.Create([doOwnsValues]);
-    for var Id: Int64 in FStore.GetAllFileIds do
+    for var Id: Int64 in FStore.GetUnitFileIds do { 2.5 LIBBIND25: a non-unit proves no absence }
     begin
       var Path: string:= FStore.GetFilePath(Id);
       if not SameText(ExtractFileExt(Path), '.pas') then Continue;

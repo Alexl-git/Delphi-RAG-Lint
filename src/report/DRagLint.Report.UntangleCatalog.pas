@@ -179,7 +179,7 @@ begin
   Paths:= TDictionary<string, Int64>.Create;
   Why  := TList<string>.Create;
   try
-    for var F in pStore.GetAllFileIds do
+    for var F in pStore.GetUnitFileIds do
     begin
       var P:= pStore.GetFilePath(F);
       if not SameText(ExtractFileExt(P), CPasExt) then Continue;
