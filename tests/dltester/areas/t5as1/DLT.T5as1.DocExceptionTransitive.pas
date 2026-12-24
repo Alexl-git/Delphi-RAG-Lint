@@ -54,6 +54,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.IOUtils,
   System.RegularExpressions,
   DLT.WorkDir,
   DLT.FX,
@@ -67,6 +68,13 @@ begin
     if (R.Kind = 'ddExceptionNotRaised') and TD1.M(R.Detail, TRegEx.Escape(pType)) then Exit(True);
 end;
 
+const
+  { 2.5 DOCDRIFTEXC25: without a library a cref naming a class the project does not declare cannot be verified, so the controls
+    on Exception / EOSError / EAbort attach this one. It has no raiser, and does not know Abort (CONTROL-7). }
+  FakeRtl = 'unit System.SysUtils;'#13#10'interface'#13#10'type'#13#10'  Exception = class(TObject)'#13#10'  end;'#13#10 +
+    '  EOSError = class(Exception);'#13#10'  EAbort = class(Exception);'#13#10'function IntToStr(AValue: Integer): string;'#13#10 +
+    'implementation'#13#10'function IntToStr(AValue: Integer): string;'#13#10'begin'#13#10'  Result:= '''';'#13#10'end;'#13#10'end.'#13#10;
+
 procedure TDLT5as1DocExceptionTransitiveTest.SetupFixture;
 begin
   FRec:= TT5Rec.Create;
@@ -76,26 +84,31 @@ begin
   var Db: string:= FWork + '\transitive.sqlite';
   var DbOs: string:= FWorkOs + '\os.sqlite';
   TD1.Idx(Src, Db, FWork);
+  var LibSrc: string:= FWork + '\lib';
+  TDirectory.CreateDirectory(LibSrc);
+  TFile.WriteAllText(LibSrc + '\System.SysUtils.pas', FakeRtl, TEncoding.ASCII);
+  var Lib: string:= FWork + '\lib.sqlite';
+  TD1.Idx(LibSrc, Lib, FWork);
   var SW: TArray<TD1Drift>:= TD1.Drift(Db, FWork, 'transitive.StillWrong');
   FRec.Note('c01', Length(SW) >= 1);
   FRec.Note('c02', TD1.LacksKind(TD1.Drift(Db, FWork, 'transitive.Go'), 'ddExceptionNotRaised'));
   FRec.Note('c03', TD1.LacksKind(TD1.Drift(Db, FWork, 'transitive.ViaHelper'), 'ddExceptionNotRaised'));
   FRec.Note('c04', HasEx(SW, 'ENever'));
-  FRec.Note('c05', HasEx(TD1.Drift(Db, FWork, 'transitive.AncestorCref'), 'Exception'));
+  FRec.Note('c05', HasEx(TD1.Drift(Db, FWork, 'transitive.AncestorCref', Lib), 'Exception'));
   FRec.Note('c06', HasEx(TD1.Drift(Db, FWork, 'transitive.Unresolved'), 'EFoo'));
   FRec.Note('c07', TD1.LacksKind(TD1.Drift(Db, FWork, 'transitive.TwoHops'), 'ddExceptionNotRaised'));
   FRec.Note('c08', TD1.LacksKind(TD1.Drift(Db, FWork, 'transitive.ThreeHops'), 'ddExceptionNotRaised'));
   FRec.Note('c09', HasEx(TD1.Drift(Db, FWork, 'transitive.FourHops'), 'EBoom'));
   FRec.Note('c10', HasEx(TD1.Drift(Db, FWork, 'transitive.Ping'), 'ENever'));
   TD1.Idx(SrcOs, DbOs, FWorkOs);
-  var None: TArray<TD1Drift>:= TD1.Drift(DbOs, FWorkOs, 'transitive_osraise.OsNone');
+  var None: TArray<TD1Drift>:= TD1.Drift(DbOs, FWorkOs, 'transitive_osraise.OsNone', Lib);
   FRec.Note('c11', Length(None) >= 1);
   FRec.Note('c12', TD1.LacksKind(TD1.Drift(DbOs, FWorkOs, 'transitive_osraise.OsBare'), 'ddExceptionNotRaised'));
   FRec.Note('c13', TD1.LacksKind(TD1.Drift(DbOs, FWorkOs, 'transitive_osraise.OsQualified'), 'ddExceptionNotRaised'));
   FRec.Note('c14', TD1.LacksKind(TD1.Drift(DbOs, FWorkOs, 'transitive_osraise.OsWin32'), 'ddExceptionNotRaised'));
   FRec.Note('c15', TD1.LacksKind(TD1.Drift(DbOs, FWorkOs, 'transitive_osraise.OsCheck'), 'ddExceptionNotRaised'));
   FRec.Note('c16', HasEx(None, 'EOSError'));
-  FRec.Note('c17', HasEx(TD1.Drift(DbOs, FWorkOs, 'transitive_osraise.AbortCref'), 'EAbort'));
+  FRec.Note('c17', HasEx(TD1.Drift(DbOs, FWorkOs, 'transitive_osraise.AbortCref', Lib), 'EAbort'));
   FRec.Note('c18', HasEx(TD1.Drift(DbOs, FWorkOs, 'transitive_osraise.TShadow.Run'), 'EOSError'));
   var Wr: string:= TT5.DocFor('transitive_osraise.OsWriter', DbOs, FWorkOs);
   FRec.Note('c19', TD1.M(Wr, 'exception cref="EOSError"'), Wr);

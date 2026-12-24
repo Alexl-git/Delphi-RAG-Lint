@@ -1687,7 +1687,12 @@ begin
       begin
         for var R in UnresolvedCallsOf(AStore, Id) + ShapeRefsOf(AStore, Id) do
         begin
-          if Lib = nil then Exit(True); { cannot verify: see the header }
+          if Lib = nil then
+          begin
+            { cannot verify: see the header; a flow statement is no routine and raises nothing }
+            if MatchText(R.NameText, ['Exit', 'Break', 'Continue']) then Continue;
+            Exit(True);
+          end;
           var Key: string:= LowerCase(IntToStr(R.FileId) + '|' + R.ExternalTarget + '|' + R.ReceiverTypeText + '|' + R.ReceiverText + '|' + R.NameText);
           if Asked.ContainsKey(Key) then Continue;
           Asked.Add(Key, True);
