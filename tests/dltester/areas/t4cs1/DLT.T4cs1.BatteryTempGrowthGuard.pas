@@ -91,7 +91,7 @@ begin
     var Native: string:= NamesBelow(Tmp, TDLTempGrowth.Watched([Tmp]));
     FRec.Add(ID_D1, Native.ToLower = WATCHED, 'watched: ' + Native);
     var Roots: TArray<string>:= TDLTempGrowth.DefaultRoots;
-    FRec.Add(ID_D2, (Length(Roots) = 2) and SameText(Roots[0], 'C:\TEMP') and SameText(ExcludeTrailingPathDelimiter(Roots[1]),
+    FRec.Add(ID_D2, (Length(Roots) = 2) and SameText(Roots[0], 'C:\TEMP') and SameText(ExcludeTrailingPathDelimiter(Roots[1]),  // dl-hyg:ok compares the name of a watched root, writes nothing
       ExcludeTrailingPathDelimiter(TPath.GetTempPath)), string.Join(' ', Roots));  // dl-hyg:ok compares the watched roots, writes nothing
   finally
     Fx.Free;
