@@ -366,7 +366,7 @@ begin
         Q.Connection:= pConn;
         if KindListed(pKinds, KIND_REPO_TABLE) and (Dot = 0) then
         begin
-          Q.Open('SELECT DISTINCT table_name FROM (SELECT table_name FROM concept_fields UNION ' + // dl:ok path-traversal@fa5e -- SQL text, not a file path
+          Q.Open('SELECT DISTINCT table_name FROM (SELECT table_name FROM concept_fields UNION ' +
             'SELECT table_name FROM concept_texts WHERE place = ''repository'' AND table_name <> '''') ' +
             'WHERE table_name = :n ORDER BY table_name', [pName]);
           ColTable:= Q.FieldByName('table_name');
@@ -385,11 +385,11 @@ begin
         if KindListed(pKinds, KIND_REPO_FIELD) then
         begin
           if Dot > 0 then
-            Q.Open('SELECT table_name, field_name, caption, type_text FROM concept_fields ' + // dl:ok path-traversal@b2d8 -- SQL text, not a file path
+            Q.Open('SELECT table_name, field_name, caption, type_text FROM concept_fields ' +
               'WHERE table_name = :t AND field_name = :f ORDER BY table_name, field_name',
               [Copy(pName, 1, Dot - 1), Copy(pName, Dot + 1, MaxInt)])
           else
-            Q.Open('SELECT table_name, field_name, caption, type_text FROM concept_fields ' + // dl:ok path-traversal@b2d8 -- SQL text, not a file path
+            Q.Open('SELECT table_name, field_name, caption, type_text FROM concept_fields ' +
               'WHERE field_name = :f ORDER BY table_name, field_name', [pName]);
           ColTable:= Q.FieldByName('table_name');
           ColField:= Q.FieldByName('field_name');

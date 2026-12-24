@@ -13184,7 +13184,7 @@ begin
   // v0.20: completion helpers
   // LIKE pattern: escape _ and % in user input, then append %.
   // SQLite LIKE is case-insensitive for ASCII by default.
-  FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name, qualified_name, ' + SQL_BY_FILE_PATH + ', start_line LIMIT :lim');  // dl:ok sql-injection-concat@4188 -- SQL_BY_FILE_PATH is a compile-time const, no input reaches it
+  FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name, qualified_name, ' + SQL_BY_FILE_PATH + ', start_line LIMIT :lim');
 
   FQFindAllChildren:= NewQuery(SQL_ALL_CHILDREN);
 
@@ -14943,7 +14943,7 @@ begin
   if AIds.Count = 0 then Exit;
   FillSymIdSet(AIds);
   { A procedure, a destructor and a method without a result have no type to hand on. }
-  FConn.ExecSQL('DELETE FROM temp.dl_symid_ids WHERE id IN (SELECT id FROM symbols WHERE ' + SQL_SYMBOL_TYPELESS + ')');  // dl:ok sql-injection-concat@fbf6 -- REVIEWED 2026-11-23 GH18-FIN: SQL_SYMBOL_TYPELESS is a constant of this unit
+  FConn.ExecSQL('DELETE FROM temp.dl_symid_ids WHERE id IN (SELECT id FROM symbols WHERE ' + SQL_SYMBOL_TYPELESS + ')');
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -21734,7 +21734,7 @@ begin
   try
     if not (TableExists('symbol_search_fts') and TableExists('symbol_search')) then Exit;
     Result:= ProbeExists('SELECT 1 FROM symbol_search LIMIT 1') or
-             not ProbeExists('SELECT 1 FROM symbols WHERE kind IN (' + CONCEPT_SEARCH_KINDS + ') LIMIT 1');  // dl:ok sql-injection-concat@1b60 -- CONCEPT_SEARCH_KINDS is a compile-time const, no input reaches it
+             not ProbeExists('SELECT 1 FROM symbols WHERE kind IN (' + CONCEPT_SEARCH_KINDS + ') LIMIT 1');
   except  // dl:ok bare-except@79dc -- contract: any failure (locked DB, missing fts5 module) means "not ready", never a crash
     Result:= False;
   end;
@@ -26304,7 +26304,7 @@ begin
   Suffix     := '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + PARENLESS_WRITTEN + Suffix);  // dl:ok sql-injection-concat@4232 -- REVIEWED 2026-09-23: Suffix is SQL this pass BUILT -- MaterializeResolveScope's and the stale prescan's own refs predicates -- never user text, the identical construction ResolveEnumValueRefs uses. It cannot be parameterised: the scope predicate names a temp table and the stale one an IN-list of file ids.
+  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + PARENLESS_WRITTEN + Suffix);
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -26424,7 +26424,7 @@ begin
   Suffix     := '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + MEMBER_WRITTEN + Suffix);  // dl:ok sql-injection-concat@2cfc -- REVIEWED 2026-09-23: Suffix is SQL this pass BUILT -- MaterializeResolveScope's and the stale prescan's own refs predicates -- never user text, the identical construction ResolveParenlessCallRefs uses. It cannot be parameterised: the scope predicate names a temp table and the stale one an IN-list of file ids.
+  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + MEMBER_WRITTEN + Suffix);
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -26576,7 +26576,7 @@ begin
   Suffix     := '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + VALUE_WRITTEN + Suffix);  // dl:ok sql-injection-concat@9ac3 -- REVIEWED 2026-10-23: Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text -- the construction ResolveMemberReadRefs uses; a temp-table name and an IN-list cannot be parameters.
+  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + VALUE_WRITTEN + Suffix);
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -26667,7 +26667,7 @@ begin
   Suffix:= '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET external_target = NULL, external_kind = NULL WHERE ' + LIBREAD_WRITTEN + Suffix);  // dl:ok sql-injection-concat@0037 -- REVIEWED 2026-11-16 (1.51.1 RES): Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text -- the construction ResolveValueReadRefs uses; a temp-table name and an IN-list cannot be parameters.
+  FConn.ExecSQL('UPDATE refs SET external_target = NULL, external_kind = NULL WHERE ' + LIBREAD_WRITTEN + Suffix);
   Seen:= 0;
   Q  := TFDQuery.Create(nil);
   Upd:= TFDQuery.Create(nil);
@@ -26765,7 +26765,7 @@ begin
   Suffix:= '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET external_target = NULL, external_kind = NULL WHERE ' + LIBTYPE_WRITTEN + Suffix);  // dl:ok sql-injection-concat@d9d4 -- REVIEWED 2026-12-05 (1.67 EXT-CATCH TYU-1): Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text -- the construction ResolveLibraryReadRefs uses
+  FConn.ExecSQL('UPDATE refs SET external_target = NULL, external_kind = NULL WHERE ' + LIBTYPE_WRITTEN + Suffix);
   Seen:= 0;
   Q  := TFDQuery.Create(nil);
   Upd:= TFDQuery.Create(nil);
@@ -26932,7 +26932,7 @@ begin
   Suffix:= '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + ATTR_ROWS + ' AND refs.symbol_id IS NOT NULL' + Suffix);  // dl:ok sql-injection-concat@0f74 -- Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text -- the construction ResolveExceptionTypeRefs uses.
+  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + ATTR_ROWS + ' AND refs.symbol_id IS NOT NULL' + Suffix);
   BindRefStream(ATTR_UNIVERSE, ATTR_KIND, Suffix, AResolver.ResolveAttribute, ACandidates, ABound);
 end;
 
@@ -26951,7 +26951,7 @@ begin
   Suffix:= '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + CAST_WRITTEN + Suffix);  // dl:ok sql-injection-concat@1334 -- Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text -- the construction ResolveTypeUseRefs uses; a temp-table name and an IN-list cannot be parameters.
+  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + CAST_WRITTEN + Suffix);
   BindRefStream(CAST_UNIVERSE, REF_KIND_CALL, Suffix, AResolver.ResolveEnumCast, ACandidates, ABound);
 end;
 
@@ -26971,7 +26971,7 @@ begin
   Suffix:= '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + TREAD_WRITTEN + Suffix);  // dl:ok sql-injection-concat@6ada -- Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text -- the construction ResolveTypeUseRefs uses.
+  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + TREAD_WRITTEN + Suffix);
   BindRefStream(TREAD_UNIVERSE, 'read', Suffix, AResolver.ResolveTypeRead, ACandidates, ABound);
 end;
 
@@ -27140,7 +27140,7 @@ begin
   FConn.ExecSQL('DROP TABLE IF EXISTS temp.dl_scope_rt_files');
   FConn.ExecSQL('CREATE TEMP TABLE dl_scope_rt (r INTEGER PRIMARY KEY)');
   FConn.ExecSQL('CREATE TEMP TABLE dl_scope_rt_files (f INTEGER PRIMARY KEY)');
-  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_rt(r) SELECT refs.id FROM refs WHERE ' + DS_UNIVERSE + ' AND (' + AScopeWhere + ')');  // dl:ok sql-injection-concat@a2ea -- AScopeWhere is SQL this pass BUILT (MaterializeResolveScope), never user text
+  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_rt(r) SELECT refs.id FROM refs WHERE ' + DS_UNIVERSE + ' AND (' + AScopeWhere + ')');
   FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_symid_typed(r INTEGER PRIMARY KEY)');
   FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_rt(r) SELECT id FROM refs WHERE id IN (SELECT r FROM temp.dl_symid_typed)'); { 1.53.0 GH18 }
   FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_rt(r) SELECT ref_id FROM ref_types WHERE type_symbol_id IS NULL AND type_qname IN (SELECT qualified_name FROM symbols)');
@@ -27166,11 +27166,11 @@ begin
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
   if Suffix = '' then FConn.ExecSQL('DELETE FROM ref_types')  // dl:ok sql-update-delete-without-where@556b -- a whole-database pass rewrites every row of this derived table
-  else FConn.ExecSQL('DELETE FROM ref_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@472b -- Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text
+  else FConn.ExecSQL('DELETE FROM ref_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');
   if Suffix = '' then FConn.ExecSQL('DELETE FROM ref_element_types')  // dl:ok sql-update-delete-without-where@38e7 -- a whole-database pass rewrites every row of this derived table, as ref_types above (146 int)
-  else FConn.ExecSQL('DELETE FROM ref_element_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@b7c1 -- Suffix is built from the engine's own scope predicates, as ref_types above; no user text (146 int)
+  else FConn.ExecSQL('DELETE FROM ref_element_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');
   if Suffix = '' then FConn.ExecSQL('DELETE FROM ref_subscript_types')  // dl:ok sql-update-delete-without-where@62dc -- a whole-database pass rewrites every row of this derived table, as ref_types above (1.63 F6)
-  else FConn.ExecSQL('DELETE FROM ref_subscript_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@c46f -- Suffix is built from the engine's own scope predicates, as ref_types above; no user text (1.63 F6)
+  else FConn.ExecSQL('DELETE FROM ref_subscript_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');
   Q  := TFDQuery.Create(nil);
   Ins:= TFDQuery.Create(nil);
   var InsElem: TFDQuery:= TFDQuery.Create(nil);
@@ -27312,7 +27312,7 @@ begin
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
   if Suffix = '' then FConn.ExecSQL('DELETE FROM ref_receivers')  // dl:ok sql-update-delete-without-where@cf4d -- a whole-database pass rewrites every row of this derived table
-  else FConn.ExecSQL('DELETE FROM ref_receivers WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RR_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@3449 -- Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text
+  else FConn.ExecSQL('DELETE FROM ref_receivers WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RR_UNIVERSE + Suffix + ')');
   Q      := TFDQuery.Create(nil);
   Ins    := TFDQuery.Create(nil);
   EndAt  := TDictionary<Int64, TRcvCand>.Create;
@@ -28218,7 +28218,7 @@ begin
       '(' + CallSiteRefKindSql('refs') + ' OR refs.kind IN (''member-access'', ''' + REF_KIND_PROP_SPEC + ''', ''' + REF_KIND_REC_FIELD + ''', ''' + REF_KIND_INDEX_ACCESS + ''', ''' + REF_KIND_EXPORT + '''))';
     { The scoped pass narrows the SAME universe rather than defining its own:
       widen the kind test above and the scoped path follows automatically. }
-    if Scoped then Q.SQL.Text:= Q.SQL.Text + ' AND (' + ScopeWhere + ')';  // dl:ok taint-sql-injection@847b -- REVIEWED 2026-11-22 INT-FINAL: ScopeWhere is MaterializeResolveScope's constant subquery on temp.dl_scope_refs; no text reaches it
+    if Scoped then Q.SQL.Text:= Q.SQL.Text + ' AND (' + ScopeWhere + ')';
 
     { ---- STALE-FILE PRESCAN (INBOX-whole-db-resolve-degrades-a-stale-index) ----
 
@@ -28244,7 +28244,7 @@ begin
       QStale.Connection:= FConn;
       QStale.SQL.Text  := 'SELECT DISTINCT file_id FROM refs WHERE ' +
         '(' + CallSiteRefKindSql('refs') + ' OR refs.kind IN (''member-access'', ''' + REF_KIND_PROP_SPEC + ''', ''' + REF_KIND_REC_FIELD + ''', ''' + REF_KIND_INDEX_ACCESS + ''', ''' + REF_KIND_EXPORT + '''))';
-      if Scoped then QStale.SQL.Text:= QStale.SQL.Text + ' AND (' + ScopeWhere + ')';  // dl:ok taint-sql-injection@9e79 -- REVIEWED 2026-11-22 INT-FINAL: ScopeWhere is MaterializeResolveScope's constant subquery on temp.dl_scope_refs; no text reaches it
+      if Scoped then QStale.SQL.Text:= QStale.SQL.Text + ' AND (' + ScopeWhere + ')';
       QStale.Open;
       var LFile_idField := QStale.FieldByName('file_id');
       while not QStale.Eof do
@@ -28275,7 +28275,7 @@ begin
         finally
           SB.Free;
         end;
-        Q.SQL.Text:= Q.SQL.Text + ' AND (' + StaleWhere + ')';  // dl:ok taint-sql-injection@6163 -- REVIEWED 2026-11-22 INT-FINAL: StaleWhere is built here from Int64 file ids only (SB.Append(StaleIds[I])); no text reaches it
+        Q.SQL.Text:= Q.SQL.Text + ' AND (' + StaleWhere + ')';
       end;
       StaleFileCount:= StaleIds.Count;
     finally

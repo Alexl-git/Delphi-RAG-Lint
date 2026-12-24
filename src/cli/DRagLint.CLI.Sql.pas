@@ -347,7 +347,7 @@ begin
             replace it with its empty value) and `:name` as a parameter; a LIKE '%a&b%' came back as '%ab%'. }
           Q.ResourceOptions.MacroCreate:= False;
           Q.ResourceOptions.MacroExpand:= False;
-          Q.SQL.Text:= SqlText;  // dl:ok taint-sql-injection@a6d0 -- REVIEWED 2026-12-23 FPFIX25-5B: genuine by design -- the sql verb runs the operator's own SQL on a read-only index copy behind TSqlGuard (authorizer blocks ATTACH/writes, timeout, row cap); the rule's sink is the verb itself, so no rule exemption
+          Q.SQL.Text:= SqlText;
           try
             Q.Open;
 

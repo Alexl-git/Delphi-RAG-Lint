@@ -1,4 +1,4 @@
-unit DLT.Area.V250typefactsbudget25;
+unit DLT.Area.V250typefactsbudget25;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-24 INT25: area manifest, listed by the tester program only
 
 /// <summary>Area manifest "v250typefactsbudget25": tests of the `typefacts` budget report, file grouping and sitesClass (2.5).</summary>
 /// <remarks>Slicing rule (tests\dltester\README.md): a lane that owns an area edits only

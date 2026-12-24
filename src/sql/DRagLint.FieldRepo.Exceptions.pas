@@ -114,7 +114,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pConn;
-    VQuery.Open('SELECT "RULE_ID", "DATASET_KEY", "TABLE_NAME", "FIELD_NAME", "PROP", "REASON" ' +  // dl:ok path-traversal@652f -- REVIEWED 2026-11-23: SQL text, not a path -- TFDQuery.Open of a constant SELECT, no variable part
+    VQuery.Open('SELECT "RULE_ID", "DATASET_KEY", "TABLE_NAME", "FIELD_NAME", "PROP", "REASON" ' +
       'FROM "DL_EXCEPTIONS" ORDER BY "RULE_ID", "DATASET_KEY", "TABLE_NAME", "FIELD_NAME", "PROP"');
     while not VQuery.Eof do
     begin

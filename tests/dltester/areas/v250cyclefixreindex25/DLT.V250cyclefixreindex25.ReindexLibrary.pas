@@ -15,6 +15,8 @@ type
   TDLV250CyclefixReindexLibraryTest = class
   strict private
     /// <summary>The ReindexCmd line for a scratch DB whose external_stores meta is pStores ('' = never set).</summary>
+    /// <param name="pStores">Value of the external_stores meta row; '' writes no row.</param>
+    /// <returns>The re-index command line.</returns>
     function CmdFor(const pStores: string): string;
   public
     /// <summary>A DB built without a library: the re-index line carries no --library-db.</summary>

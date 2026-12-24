@@ -4588,7 +4588,7 @@ begin
   while AtomicCmpExchange(P.Done, 0, 0) = 0 do
   begin
     if not AWait then Exit(False);
-    FWake.WaitFor(WAKE_POLL_MS);  // dl:ok waitfor-result-ignored@9777 -- REVIEWED 2026-12-20 INT21: a poll tick; the loop re-reads P.Done whatever the wait returned
+    FWake.WaitFor(WAKE_POLL_MS);
     try
       RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: stop-now lands while the writer waits }
     except

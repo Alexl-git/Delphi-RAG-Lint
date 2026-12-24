@@ -1418,7 +1418,7 @@ begin
   Q := TFDQuery.Create(nil);
   try
     Q.Connection := pConnection;
-    Q.Open('SELECT "META_VALUE" FROM ' + QuoteRepoIdent(REPO_META_TABLE) + ' WHERE "META_KEY" = :k', [pKey]);  // dl:ok path-traversal@7615 -- SQL text, not a path: the identifier goes through QuoteRepoIdent
+    Q.Open('SELECT "META_VALUE" FROM ' + QuoteRepoIdent(REPO_META_TABLE) + ' WHERE "META_KEY" = :k', [pKey]);
     Result := if Q.Eof then '' else Q.Fields[0].AsString;
   finally
     Q.Free;

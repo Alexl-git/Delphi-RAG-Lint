@@ -226,7 +226,7 @@ var
     { Step 2: gather every unit_uses edge, group by global source file index. }
     FileIdToGlobal:= TDictionary<Int64, Integer>.Create;
     try
-      for GlobalIdx:= 0 to AllFiles.Count - 1 do FileIdToGlobal.AddOrSetValue( (Int64(AllFiles[GlobalIdx].StoreIndex) shl 40) or Int64(AllFiles[GlobalIdx].FileId), GlobalIdx);  // dl:ok large-magic-number@64e7, magic-literal@64e7 -- REVIEWED 2026-11-22 SLZ-S02: large-magic-number 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a); magic-literal 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
+      for GlobalIdx:= 0 to AllFiles.Count - 1 do FileIdToGlobal.AddOrSetValue( (Int64(AllFiles[GlobalIdx].StoreIndex) shl 40) or Int64(AllFiles[GlobalIdx].FileId), GlobalIdx);  // dl:ok large-magic-number@64e7 -- REVIEWED 2026-11-22 SLZ-S02: large-magic-number 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a); magic-literal 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
 
       for StoreIdx:= 0 to High(Stores) do
       begin
@@ -239,7 +239,7 @@ var
           while not QUses.Eof do
           begin
             LocalFileId:= QUses.FieldByName('file_id').AsLargeInt;  // dl:ok field-by-name-in-loop@5a31 -- REVIEWED 2026-11-22 SLZ-S02: field-by-name-in-loop per-row FieldByName over a small CLI report result set; caching the TFields is a refactor with no measurable gain here
-            if not FileIdToGlobal.TryGetValue( (Int64(StoreIdx) shl 40) or LocalFileId, GlobalIdx) then  // dl:ok large-magic-number@6e9e, magic-literal@6e9e -- REVIEWED 2026-11-22 SLZ-S02: large-magic-number 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a); magic-literal 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
+            if not FileIdToGlobal.TryGetValue( (Int64(StoreIdx) shl 40) or LocalFileId, GlobalIdx) then  // dl:ok large-magic-number@6e9e -- REVIEWED 2026-11-22 SLZ-S02: large-magic-number 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a); magic-literal 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
             begin
               QUses.Next;
               Continue;
@@ -254,7 +254,7 @@ var
             if not QUses.FieldByName('target_file_id').IsNull then
             begin
               TargetFid:= QUses.FieldByName('target_file_id').AsLargeInt;
-              if FileIdToGlobal.TryGetValue( (Int64(StoreIdx) shl 40) or TargetFid, TargetGlobal) then Edge.TargetFileId:= TargetGlobal;  // dl:ok large-magic-number@190e, magic-literal@190e -- REVIEWED 2026-11-22 SLZ-S02: large-magic-number 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a); magic-literal 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
+              if FileIdToGlobal.TryGetValue( (Int64(StoreIdx) shl 40) or TargetFid, TargetGlobal) then Edge.TargetFileId:= TargetGlobal;  // dl:ok large-magic-number@190e -- REVIEWED 2026-11-22 SLZ-S02: large-magic-number 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a); magic-literal 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
             end;
             { v(ADP3 T4f, register K39): TWO passes, most specific first, the same
               order ResolveUnitUseTargets uses. StemToGlobal is keyed on the FULL

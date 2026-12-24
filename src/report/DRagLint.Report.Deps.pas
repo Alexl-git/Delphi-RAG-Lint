@@ -423,7 +423,7 @@ begin
     try
       for GlobalIdx:= 0 to AAllFiles.Count - 1 do
         FileIdToGlobal.AddOrSetValue(
-          (Int64(AAllFiles[GlobalIdx].StoreIndex) shl 40) or Int64(AAllFiles[GlobalIdx].FileId), GlobalIdx);  // dl:ok large-magic-number@0991, magic-literal@0991 -- REVIEWED 2026-11-22 SLZ-S07: large-magic-number 40 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up; magic-literal 40 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+          (Int64(AAllFiles[GlobalIdx].StoreIndex) shl 40) or Int64(AAllFiles[GlobalIdx].FileId), GlobalIdx);  // dl:ok large-magic-number@0991 -- REVIEWED 2026-11-22 SLZ-S07: large-magic-number 40 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up; magic-literal 40 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
 
       for StoreIdx:= 0 to High(AStores) do
       begin
@@ -436,7 +436,7 @@ begin
           while not QUses.Eof do
           begin
             LocalFileId:= QUses.FieldByName('file_id').AsLargeInt;
-            if not FileIdToGlobal.TryGetValue((Int64(StoreIdx) shl 40) or LocalFileId, GlobalIdx) then  // dl:ok large-magic-number@6e9e, magic-literal@6e9e -- REVIEWED 2026-11-22 SLZ-S07: large-magic-number 40 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up; magic-literal 40 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+            if not FileIdToGlobal.TryGetValue((Int64(StoreIdx) shl 40) or LocalFileId, GlobalIdx) then  // dl:ok large-magic-number@6e9e -- REVIEWED 2026-11-22 SLZ-S07: large-magic-number 40 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up; magic-literal 40 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
             begin
               QUses.Next;
               Continue;
@@ -451,7 +451,7 @@ begin
             if not QUses.FieldByName('target_file_id').IsNull then
             begin
               TargetFid:= QUses.FieldByName('target_file_id').AsLargeInt;
-              if FileIdToGlobal.TryGetValue((Int64(StoreIdx) shl 40) or TargetFid, TargetGlobal) then  // dl:ok large-magic-number@3dc4, magic-literal@3dc4 -- REVIEWED 2026-11-22 SLZ-S07: large-magic-number 40 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up; magic-literal 40 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
+              if FileIdToGlobal.TryGetValue((Int64(StoreIdx) shl 40) or TargetFid, TargetGlobal) then  // dl:ok large-magic-number@3dc4 -- REVIEWED 2026-11-22 SLZ-S07: large-magic-number 40 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up; magic-literal 40 is a length/offset/limit tied to the literal, format or loop on this line; kept inline under the SLZ batch default (Q10 a); where it repeats in the unit a shared named constant is a follow-up
                 Edge.TargetFileId:= TargetGlobal;
             end;
             { v(ADP3 T4f, register K39): full stem first, dotted tail second --

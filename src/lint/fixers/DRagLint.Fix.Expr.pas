@@ -984,7 +984,7 @@ end;
   `try` line with the finding's indent must be reached through strictly deeper lines only; the line
   before `try` must end a statement (`;`) or open a block (`begin`), so a `try` that is the body of
   `if .. then` / `else` / `do` is left alone; the last body line must end in `;`. }
-function FixEmptyFinally(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@7c3d -- REVIEWED 2026-11-13: a fixer declines (Exit) on every source shape it was not written for; guard clauses by design
+function FixEmptyFinally(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@9f67 -- REVIEWED 2026-12-23 SELFLZ25: a fixer declines (Exit) on every source shape it was not written for; guard clauses by design
 var
   Line  : string;
   Ind   : Integer;

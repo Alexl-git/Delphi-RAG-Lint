@@ -428,7 +428,7 @@ begin
   try
     Query.Connection := pSource;
     Query.FormatOptions.StrsTrim := False;
-    Query.Open('SELECT * FROM ' + QuoteRepoIdent(pTable.SourceName));  // dl:ok path-traversal@83c8 -- SQL text; identifier quoted
+    Query.Open('SELECT * FROM ' + QuoteRepoIdent(pTable.SourceName));
     Result.CopiedRows := ImportSourceDataSet(Query, pTarget, pTable.Name);
     Result.SourceRows := Result.CopiedRows;
   finally

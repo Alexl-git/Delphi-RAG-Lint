@@ -524,7 +524,7 @@ begin
   end;
 end;
 
-class function TDeadCodeChecker.Check(const AFile: string; AMinCaseBranches: Integer;  // dl:ok too-many-parameters@886a, routine-nesting-depth@94e4 -- REVIEWED 2026-11-21 SLZ-S04: 8 parameters; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-21 v210 INTLINT: the nested routines are one-purpose checks sharing the enclosing routine state by closure; hoisting them would need that state passed around; REVIEWED 2026-12-21 v210 INTLINT: 9 parameters (grew by one); design-level, restructuring deferred
+class function TDeadCodeChecker.Check(const AFile: string; AMinCaseBranches: Integer;  // dl:ok too-many-parameters@886a, routine-nesting-depth@94e4, cyclomatic-complexity@e133 -- REVIEWED 2026-11-21 SLZ-S04: 8 parameters; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-21 v210 INTLINT: the nested routines are one-purpose checks sharing the enclosing routine state by closure; hoisting them would need that state passed around; REVIEWED 2026-12-21 v210 INTLINT: 9 parameters (grew by one); design-level, restructuring deferred; REVIEWED 2026-12-23 SELFLZ25: one gate per rule of the profile, then one pass each; every branch is a rule being on or off
   AMaxBoolOps: Integer; AMaxUnitLines: Integer; AMaxChainHops: Integer; const AStore: ISymbolStore; AFileId: Int64;
   const ALibStore: ISymbolStore; ASkipEmptyBodyParams: Boolean; const AKeep: TFunc<string, Boolean>): TArray<TLintFinding>;
 var
@@ -1563,7 +1563,7 @@ var
   end;
 
   { Check one defProc for unused-parameter findings. }
-  procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@5719, cyclomatic-complexity@f0c9 -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+  procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@5719, cyclomatic-complexity@f0c9, cognitive-complexity@b6a9 -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out)
   var
     HdrNode   : TTSNode;
     ArgsNode  : TTSNode;
@@ -2709,7 +2709,7 @@ var
     Cur:= ANode.Parent;
     while not Cur.IsNull do
     begin
-      if MatchStr(Cur.NodeType, ['defProc', 'lambda']) and Declares(Cur) then Exit(True);  // dl:ok side-effect-in-short-circuit@67f4 -- REVIEWED 2026-12-23 FPFIX26-A: Declares is a read-only tree walk; effect-analysis FP (FP-CANDIDATES.md); the nested-if form trips collapsible-if
+      if MatchStr(Cur.NodeType, ['defProc', 'lambda']) and Declares(Cur) then Exit(True);
       Cur:= Cur.Parent;
     end;
   end;
@@ -2999,7 +2999,7 @@ var
               only inside nested loops, a flag the body resets at its top level (fixpoint), or one named again
               after the loop (it carries the answer) }
             if LcfBodyAssignsFlag(LcfBody, LcfName) and (LcfName <> 'result')
-               and LcfSetOutsideTry(LcfBody, LcfName)  // dl:ok side-effect-in-short-circuit@e7fb -- REVIEWED 2026-12-23 FPFIX26-A: LcfSetOutsideTry is a pure tree query (no writes); effect-analysis FP, FP-CANDIDATES.md
+               and LcfSetOutsideTry(LcfBody, LcfName)
                and (not LcfResetsAtTop(LcfBody, LcfName)) and (not LcfNamedAfter(N, LcfName)) then
             begin
               LcfFlagName:= LcfName;
@@ -3069,7 +3069,7 @@ var
         hides nothing; a virtual custom destructor of an ancestor is the compiler's W1010. }
       var NamedDestroy: Boolean:= (not NameN.IsNull) and (NameN.NodeType = 'identifier')
         and SameText(Trim(NodeStr(NameN)), 'Destroy');
-      if NamedDestroy and SubtreeHasNodeType(N, 'kDestructor') and not SubtreeHasNodeType(N, 'kClass')  // dl:ok side-effect-in-short-circuit@8e44 -- REVIEWED 2026-12-23 FPFIX25-3: SubtreeHasNodeType is a pure tree walk; the same calls sat in this condition before (FP of the effect analysis, FP-CANDIDATES)
+      if NamedDestroy and SubtreeHasNodeType(N, 'kDestructor') and not SubtreeHasNodeType(N, 'kClass')
          and not HasVirtOverrideAttr(N) then
         EmitAt(N, 'destructor-without-override',
           'Destructor is not declared ''override'' -- it hides the inherited destructor (objects leak). Add ''override''.');
@@ -3186,8 +3186,8 @@ var
             { 2.5 FPFIX26-A: a BARE target that no enclosing routine declares is a field or a global
               (zero-initialised); qualified targets keep the Fix 4 behaviour. }
             if (CtorLhsNorm <> '') and TryFinallyFreesVar(N, CtorLhsNorm)
-              and not (NilAssignedBeforeTry(N, CtorLhsNorm) and TryFinallyFreesVar(N, CtorLhsNorm, False))  // dl:ok side-effect-in-short-circuit@2ba1 -- REVIEWED 2026-12-23 FPFIX26-A: NilAssignedBeforeTry / TryFinallyFreesVar are pure tree queries (no writes); effect-analysis FP, FP-CANDIDATES.md
-              and ((CtorLhs.NodeType <> 'identifier') or DeclaredInEnclosingRoutine(N, CtorLhsNorm)) then  // dl:ok side-effect-in-short-circuit@c845 -- REVIEWED 2026-12-23 FPFIX26-A: DeclaredInEnclosingRoutine is a pure tree query (no writes); effect-analysis FP, FP-CANDIDATES.md
+              and not (NilAssignedBeforeTry(N, CtorLhsNorm) and TryFinallyFreesVar(N, CtorLhsNorm, False))
+              and ((CtorLhs.NodeType <> 'identifier') or DeclaredInEnclosingRoutine(N, CtorLhsNorm)) then
               EmitAt(Stmt, 'create-inside-try',
                 'Object is constructed as the first statement INSIDE its try..finally -- if the constructor raises, the finally frees an undefined reference. Construct it before the try.');
           end;
@@ -3329,7 +3329,7 @@ var
       unit names use distinct node types ('typerefDot', 'moduleName') so they
       never reach here -- no separate exemption needed. Flag once, at the
       outermost link of the chain, so a long chain gets exactly one finding. }
-    if W[dcMessageChain] and (N.NodeType = 'exprDot') and IsTopOfChain(N) then // dl:ok side-effect-in-short-circuit@6fbd -- REVIEWED 2026-12-23 PROFILECERT26: skipping the call when the rule is dropped IS the point; whatever it computes serves only this rule
+    if W[dcMessageChain] and (N.NodeType = 'exprDot') and IsTopOfChain(N) then
     begin
       var Hops: Integer:= CountChainHops(N);
       if Hops > AMaxChainHops then

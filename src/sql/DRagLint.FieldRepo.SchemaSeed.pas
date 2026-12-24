@@ -669,7 +669,7 @@ begin
   try
     Q.Connection := FConn;
     Q.Open(
-      'SELECT ' + Cols + 'CAST("CUSTOM_TYPE" AS INTEGER), CAST("ISENUM" AS INTEGER), "ENUMTYPE" ' +  // dl:ok path-traversal@c160 -- SQL text, not a path: identifiers go through QuoteRepoIdent
+      'SELECT ' + Cols + 'CAST("CUSTOM_TYPE" AS INTEGER), CAST("ISENUM" AS INTEGER), "ENUMTYPE" ' +
       'FROM ' + QuoteRepoIdent(FIELDS_TABLE) + ' WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F',
       [pTable, pField]);
     SetLength(pOld, Length(SCHEMA_COLS));
@@ -823,7 +823,7 @@ begin
   try
     Q.Connection := FConn;
     Q.Open(
-      'SELECT rowid, TRIM("TABLE_NAME"), TRIM("FIELD_NAME") FROM ' + QuoteRepoIdent(FIELDS_TABLE) +  // dl:ok path-traversal@366d -- SQL text, not a path: identifiers go through QuoteRepoIdent
+      'SELECT rowid, TRIM("TABLE_NAME"), TRIM("FIELD_NAME") FROM ' + QuoteRepoIdent(FIELDS_TABLE) +
       ' WHERE "ISCALCULATED" = 0 AND "ISLOOKUP" = 0 AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" = 1) AND ' +
       SQL_NOT_SYSTEM + ' ORDER BY 2, 3');
     while not Q.Eof do
@@ -939,7 +939,7 @@ begin
         KeyField];
 
       Q.Open(
-        'SELECT "DS_ID", "SELECT_SQL", "INSERT_SQL", "UPDATE_SQL", "DELETE_SQL", "REFRESH_SQL", ' +  // dl:ok path-traversal@1e3d -- SQL text, not a path: identifiers go through QuoteRepoIdent
+        'SELECT "DS_ID", "SELECT_SQL", "INSERT_SQL", "UPDATE_SQL", "DELETE_SQL", "REFRESH_SQL", ' +
         '"NAME_GENERATOR", "KEY_FIELD" FROM ' + QuoteRepoIdent(DATASETS_TABLE) +
         ' WHERE TRIM("UPDATE_TABLE_NAME") = :T ORDER BY "DS_ID" LIMIT 1', [Table]);
       if Q.Eof then
@@ -1184,7 +1184,7 @@ begin
   Q := TFDQuery.Create(nil);
   try
     Q.Connection := FConn;
-    Q.Open('SELECT ' + List + ' FROM ' + QuoteRepoIdent(FIELDS_TABLE) +  // dl:ok path-traversal@9c5b -- REVIEWED 2026-12-01 RG-MODEL.2: SQL text, not a path: the identifiers go through QuoteRepoIdent
+    Q.Open('SELECT ' + List + ' FROM ' + QuoteRepoIdent(FIELDS_TABLE) +
       ' WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F', [pTable, pField]);
     if not Q.Eof then
       for i := 0 to High(pCols) do
@@ -1390,7 +1390,7 @@ begin
     for Col in FModel.Columns do
       Seen.AddOrSetValue(Col.TableName + KEY_SEP + Col.ColumnName, True);
     Q.Connection := FConn;
-    Q.Open('SELECT "TABLE_NAME", "FIELD_NAME", "FIELD_TYPE", "FIELD_LENGTH" FROM ' + QuoteRepoIdent(FIELDS_TABLE) +  // dl:ok path-traversal@b689 -- SQL text, not a path: the identifier goes through QuoteRepoIdent
+    Q.Open('SELECT "TABLE_NAME", "FIELD_NAME", "FIELD_TYPE", "FIELD_LENGTH" FROM ' + QuoteRepoIdent(FIELDS_TABLE) +
       ' WHERE "ISCALCULATED" = 0 AND "ISLOOKUP" = 0 AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" = 1) AND ' +
       SQL_NOT_SYSTEM + ' ORDER BY 1, 2');
     while not Q.Eof do
@@ -1435,7 +1435,7 @@ begin
   try
     Wanted.Sorted := True;
     Q.Connection := FConn;
-    Q.Open('SELECT ' + ColList + ' FROM ' + QuoteRepoIdent(pTable) + ' ORDER BY ' + OrderBy);  // dl:ok path-traversal@5d57 -- SQL text, not a path: identifiers go through QuoteRepoIdent
+    Q.Open('SELECT ' + ColList + ' FROM ' + QuoteRepoIdent(pTable) + ' ORDER BY ' + OrderBy);
     while not Q.Eof do
     begin
       SetLength(KeyV, NKey);

@@ -1857,6 +1857,7 @@ uses
   DRagLint.FieldRepo.OrmLegacyForm,
   Winapi.Windows,
   System.IOUtils,
+  System.Math,
   System.StrUtils,
   System.RegularExpressions,
   System.Generics.Defaults,
@@ -1988,8 +1989,8 @@ begin
   MaxOrd:= -MaxInt;
   for Member in pDecl.Members do
   begin
-    MinOrd:= if Member.Ordinal < MinOrd then Member.Ordinal else MinOrd;
-    MaxOrd:= if Member.Ordinal > MaxOrd then Member.Ordinal else MaxOrd;
+    MinOrd:= Min(MinOrd, Member.Ordinal);
+    MaxOrd:= Max(MaxOrd, Member.Ordinal);
     if (Member.Ordinal < ENUM_ORD_MIN) or (Member.Ordinal > ENUM_ORD_MAX) or Seen[Byte(Member.Ordinal and $FF)] then
       pDecl.Fits:= False
     else
@@ -2537,9 +2538,9 @@ begin
   if M.Groups.Count > G_FRACTION then
     MSec:= StrToInt(Copy(M.Groups[G_FRACTION].Value.PadRight(MSEC_DIGITS, '0'), 1, MSEC_DIGITS));
   DateValue:= 0;
-  if HasDate and not TryEncodeDate(Num(G_YEAR), Num(G_MONTH), Num(G_DAY), DateValue) then
+  if HasDate and not TryEncodeDate(Num(G_YEAR), Num(G_MONTH), Num(G_DAY), DateValue) then  // dl:ok argument-narrows@acb9 -- REVIEWED 2026-12-23 SELFLZ25: the regex groups hold 1..4 digits and the fraction is cut to 3, so every value fits a Word; TryEncode refuses the out-of-range ones
     Exit;
-  if not TryEncodeTime(Num(G_HOUR), Num(G_MINUTE), Num(G_SECOND), MSec, TimeValue) then
+  if not TryEncodeTime(Num(G_HOUR), Num(G_MINUTE), Num(G_SECOND), MSec, TimeValue) then  // dl:ok argument-narrows@6568 -- REVIEWED 2026-12-23 SELFLZ25: the regex groups hold 1..4 digits and the fraction is cut to 3, so every value fits a Word; TryEncode refuses the out-of-range ones
     Exit;
   var DateText: string:= if DateValue = 0 then '' else Format('EncodeDate(%d, %d, %d)', [Num(G_YEAR), Num(G_MONTH), Num(G_DAY)]);
   var TimeText: string:= if TimeValue = 0 then '' else
@@ -2895,7 +2896,7 @@ begin
   pCode.Add(Format('%s%s:= %s.FromByte(%s);', [pIndent, pTarget, pEnumType, Local]));
 end;
 
-function TOrmGenerator.NewGuid: TGUID;  // dl:ok method-order@af45 -- REVIEWED 2026-12-07 INT-MERGE2: rule reports the FIRST out-of-order body per class; moving NewGuid only moves the finding to GetFieldName -- TOrmGenerator bodies follow the verbatim TableTools generator order, a whole-class reorder is a 1.68 item
+function TOrmGenerator.NewGuid: TGUID;
 begin
   if Assigned(FGuidProvider) then
     Exit(FGuidProvider());
@@ -2944,7 +2945,7 @@ end;
 
 const
   { 1.67 TT-1: the real tables only; a dataset home (@Form.Dataset, schema 9) is no Firebird table. }
-  SQL_TABLE_NAMES = 'SELECT DISTINCT TABLE_NAME FROM DL_FIELDS_INFO WHERE ' + FR_SQL_NOT_DATASET_HOME + ' ORDER BY TABLE_NAME';  // dl:ok sql-injection-concat@763b -- REVIEWED 2026-12-04 v167 TT-1: a constant made of constants (the dataset-home predicate of DRagLint.FieldRepo.Kinds); no runtime value
+  SQL_TABLE_NAMES = 'SELECT DISTINCT TABLE_NAME FROM DL_FIELDS_INFO WHERE ' + FR_SQL_NOT_DATASET_HOME + ' ORDER BY TABLE_NAME';
 
 function TOrmGenerator.TableNames: TArray<string>;
 var
