@@ -233,6 +233,7 @@ uses
   System.Diagnostics,
   System.SyncObjs,
   System.Math,
+  DLT.FbScratch,
   DLT.Paths,
   DLT.WorkDir;
 
@@ -669,28 +670,7 @@ end;
 
 class function TT4eDcc.FirebirdEmbed(const pTarget: string): string;
 begin
-  Result:= '';
-  var Src: string:= '';
-  for var C: string in ['C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0'] do // dl:ok hardcoded-absolute-path@f426 -- REVIEWED 2026-12-06 DTEST4E: the two Firebird 4 install folders lib\FirebirdEmbed.ps1 probes
-    if (Src = '') and TFile.Exists(TPath.Combine(C, 'plugins\engine13.dll')) then
-      Src:= C;
-  if Src = '' then  // dl:ok duplicate-code@f473 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
-    Exit;
-  for var D: string in [pTarget, pTarget + '\plugins', pTarget + '\intl', pTarget + '\tzdata'] do  // dl:ok duplicate-code@83df -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
-    TDirectory.CreateDirectory(D);
-  for var N: string in ['fbclient.dll', 'firebird.msg', 'ib_util.dll', 'plugins.conf', 'isql.exe'] do
-    TFile.Copy(TPath.Combine(Src, N), TPath.Combine(pTarget, N), True);
-  for var F: string in TDirectory.GetFiles(Src) do
-    if TRegEx.IsMatch(TPath.GetFileName(F), '^(icu|msvcp|vcruntime|zlib)', [roIgnoreCase]) then
-      TFile.Copy(F, TPath.Combine(pTarget, TPath.GetFileName(F)), True);
-  TFile.Copy(TPath.Combine(Src, 'plugins\engine13.dll'), TPath.Combine(pTarget, 'plugins\engine13.dll'), True);
-  for var Sub: string in ['intl', 'tzdata'] do
-    for var F: string in TDirectory.GetFiles(TPath.Combine(Src, Sub)) do
-      TFile.Copy(F, TPath.Combine(pTarget + '\' + Sub, TPath.GetFileName(F)), True);
-  TFile.WriteAllText(TPath.Combine(pTarget, 'firebird.conf'), 'Providers = Engine13'#13#10'ServerMode = Super'#13#10 +
-    'DefaultDbCachePages = 256'#13#10, TEncoding.ASCII);
-  TFile.WriteAllText(TPath.Combine(pTarget, 'databases.conf'), '', TEncoding.ASCII);
-  Result:= pTarget;
+  Result:= TDLFbScratch.Embed(pTarget);
 end;
 
 { TT4eExeSpec }

@@ -364,6 +364,7 @@ uses
   DLT.Area.V171genrows in 'areas\v171genrows\DLT.Area.V171genrows.pas',
   DLT.Detached in 'common\DLT.Detached.pas',
   DLT.HoldHelper in 'common\DLT.HoldHelper.pas',
+  DLT.FbScratch in 'common\DLT.FbScratch.pas',
   DLT.Area.T170at in 'areas\t170at\DLT.Area.T170at.pas',
   DLT.Area.AsyncProc in 'areas\asyncproc\DLT.Area.AsyncProc.pas',
   DLT.Area.V171g41g46 in 'areas\v171g41g46\DLT.Area.V171g41g46.pas',
@@ -855,7 +856,11 @@ uses
   DLT.V240pluginfix24.Fixes in 'areas\v240pluginfix24\DLT.V240pluginfix24.Fixes.pas',
   DLT.Area.V250idetheme25 in 'areas\v250idetheme25\DLT.Area.V250idetheme25.pas',
   DLT.Area.V250markerunusedfp25 in 'areas\v250markerunusedfp25\DLT.Area.V250markerunusedfp25.pas',
-  DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas';
+  DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas',
+  DLT.Area.Ps2602a in 'areas\ps2602a\DLT.Area.Ps2602a.pas',
+  DLT.Ps2602a.Common in 'areas\ps2602a\DLT.Ps2602a.Common.pas',
+  DLT.Ps2602a.ImportFbLive in 'areas\ps2602a\DLT.Ps2602a.ImportFbLive.pas',
+  DLT.Ps2602a.SeedLive in 'areas\ps2602a\DLT.Ps2602a.SeedLive.pas';
 
 const
   EXIT_FAILED = 1;
