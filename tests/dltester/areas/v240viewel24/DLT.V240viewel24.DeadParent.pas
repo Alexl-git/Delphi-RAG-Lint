@@ -37,6 +37,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  DLT.GuiDriver,
   DLT.Paths,
   DLT.Process,
   DLT.Temp;
@@ -85,19 +86,27 @@ end;
 
 procedure TDLTV240Viewel24Test.DeadParentHwnd_ExitsZero;
 begin
-  var R: TDLProcResult := TDLProcess.Run(FExe, ['--parent-hwnd', DEAD_HWND, '--bundle',
-    TPath.Combine(FDir, 'page.html')], FDir, RUN_TIMEOUT_MS);
-  Assert.IsFalse(R.TimedOut, 'host did not exit within ' + IntToStr(RUN_TIMEOUT_MS) +
-    ' ms (an error dialog is waiting: the dead parent handle was docked into)');
-  Assert.AreEqual(EXIT_OK, R.ExitCode, 'exit code for a parent window that is gone');
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var R: TDLProcResult := TDLProcess.Run(FExe, ['--parent-hwnd', DEAD_HWND, '--bundle',
+        TPath.Combine(FDir, 'page.html')], FDir, RUN_TIMEOUT_MS);
+      Assert.IsFalse(R.TimedOut, 'host did not exit within ' + IntToStr(RUN_TIMEOUT_MS) +
+        ' ms (an error dialog is waiting: the dead parent handle was docked into)');
+      Assert.AreEqual(EXIT_OK, R.ExitCode, 'exit code for a parent window that is gone');
+    end);
 end;
 
 procedure TDLTV240Viewel24Test.MalformedParentHwnd_ExitsUsage;
 begin
-  var R: TDLProcResult := TDLProcess.Run(FExe, ['--parent-hwnd', '12ab', '--bundle',
-    TPath.Combine(FDir, 'page.html')], FDir, RUN_TIMEOUT_MS);
-  Assert.IsFalse(R.TimedOut, 'host did not exit within the timeout');
-  Assert.AreEqual(EXIT_USAGE, R.ExitCode, 'exit code for a malformed --parent-hwnd');
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var R: TDLProcResult := TDLProcess.Run(FExe, ['--parent-hwnd', '12ab', '--bundle',
+        TPath.Combine(FDir, 'page.html')], FDir, RUN_TIMEOUT_MS);
+      Assert.IsFalse(R.TimedOut, 'host did not exit within the timeout');
+      Assert.AreEqual(EXIT_USAGE, R.ExitCode, 'exit code for a malformed --parent-hwnd');
+    end);
 end;
 
 initialization

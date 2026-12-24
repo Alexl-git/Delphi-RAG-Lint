@@ -273,97 +273,117 @@ procedure TDLTV170ConsoleJoinGuiTest.Gui_ExclusiveFieldsExcludeEachOther;
 var
   App: TDLGuiApp;
 begin
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', FEngine]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', 3), 'list from the json');
-    App.SelectTreeItem('trvCommands', 'pick');
-    Assert.IsTrue(App.WaitControl('prm--one'), 'form');
-    Assert.IsTrue(App.Enabled('prm--two'), 'positive control: both on at first');
-    App.SetText('prm--one', 'a');
-    Assert.IsFalse(App.Enabled('prm--two'), 'the other alternative is off');
-    Assert.IsTrue(App.Enabled('prm--one'), 'the filled one stays on');
-    App.SetText('prm--one', '');
-    Assert.IsTrue(App.Enabled('prm--two'), 'on again when the first is emptied');
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', FEngine]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', 3), 'list from the json');
+        App.SelectTreeItem('trvCommands', 'pick');
+        Assert.IsTrue(App.WaitControl('prm--one'), 'form');
+        Assert.IsTrue(App.Enabled('prm--two'), 'positive control: both on at first');
+        App.SetText('prm--one', 'a');
+        Assert.IsFalse(App.Enabled('prm--two'), 'the other alternative is off');
+        Assert.IsTrue(App.Enabled('prm--one'), 'the filled one stays on');
+        App.SetText('prm--one', '');
+        Assert.IsTrue(App.Enabled('prm--two'), 'on again when the first is emptied');
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV170ConsoleJoinGuiTest.Gui_JsonWriteAsks;
 var
   App: TDLGuiApp;
 begin
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', FEngine]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', 3), 'list from the json');
-    { the tree comes from the json at once, while the start-up --version may still run: 'nothing started' below
-      counts children, so it waits for that one first (the cause of a red-once, green-on-rerun run) }
-    Assert.IsTrue(App.WaitNoChildren, 'the start-up --version ends before the check that counts children');
-    App.SelectTreeItem('trvCommands', 'zap');
-    Assert.IsTrue(App.WaitControl('prm--x'), 'form');
-    App.ClickAsync('btnRun');
-    Assert.IsTrue(App.WaitControl('btnConfirmCancel'), 'the question appears; ' + App.Text('lblStatus'));
-    Assert.Contains(App.Text('lblConfirmReason'), 'zap');
-    App.Click('btnConfirmCancel');
-    Assert.IsTrue(App.WaitText('lblStatus', 'not run'), App.Text('lblStatus'));
-    Assert.AreEqual(0, App.ChildCount, 'nothing started');
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', FEngine]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', 3), 'list from the json');
+        { the tree comes from the json at once, while the start-up --version may still run: 'nothing started' below
+          counts children, so it waits for that one first (the cause of a red-once, green-on-rerun run) }
+        Assert.IsTrue(App.WaitNoChildren, 'the start-up --version ends before the check that counts children');
+        App.SelectTreeItem('trvCommands', 'zap');
+        Assert.IsTrue(App.WaitControl('prm--x'), 'form');
+        App.ClickAsync('btnRun');
+        Assert.IsTrue(App.WaitControl('btnConfirmCancel'), 'the question appears; ' + App.Text('lblStatus'));
+        Assert.Contains(App.Text('lblConfirmReason'), 'zap');
+        App.Click('btnConfirmCancel');
+        Assert.IsTrue(App.WaitText('lblStatus', 'not run'), App.Text('lblStatus'));
+        Assert.AreEqual(0, App.ChildCount, 'nothing started');
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV170ConsoleJoinGuiTest.Gui_JsonParamAsksWhenGiven;
 var
   App: TDLGuiApp;
 begin
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', FEngine]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', 3), 'list from the json');
-    App.SelectTreeItem('trvCommands', 'pick');
-    Assert.IsTrue(App.WaitControl('prm--go'), 'form');
-    App.Click('btnRun');  { --go not given: no question, the engine runs (and refuses the unknown verb) }
-    Assert.IsTrue(App.WaitText('lblStatus', 'exit '), 'ran without a question: ' + App.Text('lblStatus'));
-    App.Click('prm--go');
-    App.ClickAsync('btnRun');
-    Assert.IsTrue(App.WaitControl('btnConfirmCancel'), 'asks once --go is given');
-    Assert.Contains(App.Text('lblConfirmReason'), '--go');
-    App.Click('btnConfirmCancel');
-    Assert.IsTrue(App.WaitText('lblStatus', 'not run'), App.Text('lblStatus'));
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', FEngine]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', 3), 'list from the json');
+        App.SelectTreeItem('trvCommands', 'pick');
+        Assert.IsTrue(App.WaitControl('prm--go'), 'form');
+        App.Click('btnRun');  { --go not given: no question, the engine runs (and refuses the unknown verb) }
+        Assert.IsTrue(App.WaitText('lblStatus', 'exit '), 'ran without a question: ' + App.Text('lblStatus'));
+        App.Click('prm--go');
+        App.ClickAsync('btnRun');
+        Assert.IsTrue(App.WaitControl('btnConfirmCancel'), 'asks once --go is given');
+        Assert.Contains(App.Text('lblConfirmReason'), '--go');
+        App.Click('btnConfirmCancel');
+        Assert.IsTrue(App.WaitText('lblStatus', 'not run'), App.Text('lblStatus'));
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV170ConsoleJoinGuiTest.Gui_JsonReadMarkRunsSilently;
 var
   App: TDLGuiApp;
 begin
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', FEngine]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', 3), 'list from the json');
-    App.SelectTreeItem('trvCommands', 'format');
-    Assert.IsTrue(App.WaitControl('prm--in'), 'form');
-    App.SetText('prm--in', TPath.Combine(ExtractFilePath(FEngine), 'nope.pas'));
-    App.Click('btnRun');
-    Assert.IsTrue(App.WaitText('lblStatus', 'exit '), 'no question: ' + App.Text('lblStatus'));
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', FEngine]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', 3), 'list from the json');
+        App.SelectTreeItem('trvCommands', 'format');
+        Assert.IsTrue(App.WaitControl('prm--in'), 'form');
+        App.SetText('prm--in', TPath.Combine(ExtractFilePath(FEngine), 'nope.pas'));
+        App.Click('btnRun');
+        Assert.IsTrue(App.WaitText('lblStatus', 'exit '), 'no question: ' + App.Text('lblStatus'));
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV170ConsoleJoinGuiTest.Gui_ShowsAboutAndWikiPage;
 var
   App: TDLGuiApp;
 begin
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', FEngine]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', 3), 'list from the json');
-    App.SelectTreeItem('trvCommands', 'zap');
-    Assert.IsTrue(App.WaitText('memHelp', 'Zaps the thing'), App.Text('memHelp'));
-    Assert.Contains(App.Text('memHelp'), 'Zap-Page');
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', FEngine]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', 3), 'list from the json');
+        App.SelectTreeItem('trvCommands', 'zap');
+        Assert.IsTrue(App.WaitText('memHelp', 'Zaps the thing'), App.Text('memHelp'));
+        Assert.Contains(App.Text('memHelp'), 'Zap-Page');
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 initialization

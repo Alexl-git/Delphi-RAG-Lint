@@ -84,34 +84,42 @@ end;
 
 procedure TDLV220G14GuiTest.Gui_CommunitiesJsonIsRows;
 begin
-  var Expected:= TRegEx.Matches(FFx.Run(['communities', '--db', FFx.Db, '--json']).Out, '"id":').Count;
-  Assert.IsTrue(Expected > 0, 'positive control: the engine reports groups');
-  var App:= TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', FFx.P('s1.json')]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
-    Assert.IsTrue(RunLine(App, 'communities --db "' + FFx.Db + '" --json'), App.Text('lblStatus'));
-    Assert.IsTrue(App.WaitViewCount('lvResults', Expected), 'rows: ' + App.Text('memOutput'));
-    Assert.AreEqual(Expected, App.ViewCount('lvResults'), 'one row per group');
-    Assert.IsTrue(App.Shown('lvResults'), 'the list is shown');
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var Expected:= TRegEx.Matches(FFx.Run(['communities', '--db', FFx.Db, '--json']).Out, '"id":').Count;
+      Assert.IsTrue(Expected > 0, 'positive control: the engine reports groups');
+      var App:= TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', FFx.P('s1.json')]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
+        Assert.IsTrue(RunLine(App, 'communities --db "' + FFx.Db + '" --json'), App.Text('lblStatus'));
+        Assert.IsTrue(App.WaitViewCount('lvResults', Expected), 'rows: ' + App.Text('memOutput'));
+        Assert.AreEqual(Expected, App.ViewCount('lvResults'), 'one row per group');
+        Assert.IsTrue(App.Shown('lvResults'), 'the list is shown');
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLV220G14GuiTest.Gui_InteractiveGraphRunOpensThePage;
 begin
-  var Log:= FFx.P('open.txt');
-  var App:= TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', FFx.P('s2.json'), '--open-log', Log]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
-    Assert.IsTrue(RunLine(App, 'graph --db "' + FFx.Db + '" --format html --output "' + FFx.P('plain.html') + '"'), App.Text('lblStatus'));
-    Assert.IsTrue(TFile.Exists(FFx.P('plain.html')), 'positive control: the plain page was written');
-    Assert.IsFalse(TFile.Exists(Log), 'a run without --interactive opens nothing');
-    Assert.IsTrue(RunLine(App, 'graph --db "' + FFx.Db + '" --format html --interactive --output "' + FFx.P('inter.html') + '"'), App.Text('lblStatus'));
-    Assert.IsTrue(WaitFileText(Log, 'inter.html:0'), 'the page was opened: ' + App.Text('lblStatus'));
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var Log:= FFx.P('open.txt');
+      var App:= TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', FFx.P('s2.json'), '--open-log', Log]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
+        Assert.IsTrue(RunLine(App, 'graph --db "' + FFx.Db + '" --format html --output "' + FFx.P('plain.html') + '"'), App.Text('lblStatus'));
+        Assert.IsTrue(TFile.Exists(FFx.P('plain.html')), 'positive control: the plain page was written');
+        Assert.IsFalse(TFile.Exists(Log), 'a run without --interactive opens nothing');
+        Assert.IsTrue(RunLine(App, 'graph --db "' + FFx.Db + '" --format html --interactive --output "' + FFx.P('inter.html') + '"'), App.Text('lblStatus'));
+        Assert.IsTrue(WaitFileText(Log, 'inter.html:0'), 'the page was opened: ' + App.Text('lblStatus'));
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 initialization

@@ -79,51 +79,59 @@ procedure TDLTV210R19SettingsGuiTest.Tab_HoldsPluginPagesAndAskSwitch;
 var
   App: TDLGuiApp;
 begin
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
-    App.MenuClick(MENU_OPTIONS, ITEM_SETTINGS);
-    Assert.IsTrue(App.WaitControl('btnSettingsSave'), 'Save button');
-    Assert.IsTrue(App.HasControl('btnSettingsRevert'), 'Reload button');
-    Assert.AreEqual('Save plugin settings', App.Text('btnSettingsSave'));
-    Assert.IsTrue(App.HasControl('frmGeneralSettings'), 'General page');
-    Assert.IsTrue(App.HasControl('frmIndexerSettings'), 'Indexer page');
-    Assert.IsTrue(App.HasControl('frmLinterSettings'), 'Linter page');
-    Assert.IsTrue(App.HasControl('frmEditorSettings'), 'Editor page');
-    Assert.AreEqual('Ask before a command that changes files', App.Text('chkAskBeforeWrites'));
-    Assert.IsTrue(App.IsChecked('chkAskBeforeWrites'), 'asks by default');
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+        App.MenuClick(MENU_OPTIONS, ITEM_SETTINGS);
+        Assert.IsTrue(App.WaitControl('btnSettingsSave'), 'Save button');
+        Assert.IsTrue(App.HasControl('btnSettingsRevert'), 'Reload button');
+        Assert.AreEqual('Save plugin settings', App.Text('btnSettingsSave'));
+        Assert.IsTrue(App.HasControl('frmGeneralSettings'), 'General page');
+        Assert.IsTrue(App.HasControl('frmIndexerSettings'), 'Indexer page');
+        Assert.IsTrue(App.HasControl('frmLinterSettings'), 'Linter page');
+        Assert.IsTrue(App.HasControl('frmEditorSettings'), 'Editor page');
+        Assert.AreEqual('Ask before a command that changes files', App.Text('chkAskBeforeWrites'));
+        Assert.IsTrue(App.IsChecked('chkAskBeforeWrites'), 'asks by default');
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210R19SettingsGuiTest.Tab_TwoConsolesAndRestart;
 var
   A, B: TDLGuiApp;
 begin
-  A := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
-  try
-    B := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
-    try
-      A.MenuClick(MENU_OPTIONS, ITEM_SETTINGS);
-      B.MenuClick(MENU_OPTIONS, ITEM_SETTINGS);
-      Assert.IsTrue(A.WaitControl('frmEditorSettings'), 'first console, Editor page');
-      Assert.IsTrue(B.WaitControl('frmEditorSettings'), 'second console, Editor page');
-      Assert.IsTrue(A.Responds and B.Responds, 'no modal error box blocks either console');
-    finally
-      B.Free;
-    end;
-  finally
-    A.Free;
-  end;
-  A := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
-  try
-    A.MenuClick(MENU_OPTIONS, ITEM_SETTINGS);
-    Assert.IsTrue(A.WaitControl('frmGeneralSettings'), 'restarted console, General page');
-    Assert.IsTrue(A.Responds, 'no modal error box');
-  finally
-    A.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      A := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
+      try
+        B := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
+        try
+          A.MenuClick(MENU_OPTIONS, ITEM_SETTINGS);
+          B.MenuClick(MENU_OPTIONS, ITEM_SETTINGS);
+          Assert.IsTrue(A.WaitControl('frmEditorSettings'), 'first console, Editor page');
+          Assert.IsTrue(B.WaitControl('frmEditorSettings'), 'second console, Editor page');
+          Assert.IsTrue(A.Responds and B.Responds, 'no modal error box blocks either console');
+        finally
+          B.Free;
+        end;
+      finally
+        A.Free;
+      end;
+      A := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
+      try
+        A.MenuClick(MENU_OPTIONS, ITEM_SETTINGS);
+        Assert.IsTrue(A.WaitControl('frmGeneralSettings'), 'restarted console, General page');
+        Assert.IsTrue(A.Responds, 'no modal error box');
+      finally
+        A.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210R19SettingsGuiTest.Revoke_FromTheSettingsTab;
@@ -131,28 +139,32 @@ var
   App: TDLGuiApp;
   State: string;
 begin
-  State := Scratch('state-revoke.json');
-  TFile.WriteAllText(State, '{"alwaysRunWrites":true}');
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', State]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
-    Assert.IsTrue(App.WaitNoChildren, 'the start-up --version ends first');
-    App.MenuClick(MENU_OPTIONS, ITEM_SETTINGS);
-    Assert.IsTrue(App.WaitControl('chkAskBeforeWrites'));
-    Assert.IsFalse(App.IsChecked('chkAskBeforeWrites'), 'the tab shows the permanent yes');
-    Assert.IsFalse(App.MenuChecked(MENU_OPTIONS, ITEM_ASK), 'and so does the menu');
-    App.Click('chkAskBeforeWrites');
-    Assert.IsTrue(App.IsChecked('chkAskBeforeWrites'));
-    Assert.IsTrue(App.MenuChecked(MENU_OPTIONS, ITEM_ASK), 'the menu item follows the tab');
-    Assert.IsFalse(TFile.ReadAllText(State).Contains('"alwaysRunWrites":true'), 'revoked in the state file: ' + TFile.ReadAllText(State));
-    App.SetText('edtCommand', ApplyLine);
-    App.ClickAsync('btnRun');
-    Assert.IsTrue(App.WaitControl('btnConfirmCancel'), 'the question is back; status: ' + App.Text('lblStatus'));
-    App.Click('btnConfirmCancel');
-    Assert.AreEqual(TARGET_TEXT, TFile.ReadAllText(Scratch('nope.pas')), 'the file is untouched');
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      State := Scratch('state-revoke.json');
+      TFile.WriteAllText(State, '{"alwaysRunWrites":true}');
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', State]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+        Assert.IsTrue(App.WaitNoChildren, 'the start-up --version ends first');
+        App.MenuClick(MENU_OPTIONS, ITEM_SETTINGS);
+        Assert.IsTrue(App.WaitControl('chkAskBeforeWrites'));
+        Assert.IsFalse(App.IsChecked('chkAskBeforeWrites'), 'the tab shows the permanent yes');
+        Assert.IsFalse(App.MenuChecked(MENU_OPTIONS, ITEM_ASK), 'and so does the menu');
+        App.Click('chkAskBeforeWrites');
+        Assert.IsTrue(App.IsChecked('chkAskBeforeWrites'));
+        Assert.IsTrue(App.MenuChecked(MENU_OPTIONS, ITEM_ASK), 'the menu item follows the tab');
+        Assert.IsFalse(TFile.ReadAllText(State).Contains('"alwaysRunWrites":true'), 'revoked in the state file: ' + TFile.ReadAllText(State));
+        App.SetText('edtCommand', ApplyLine);
+        App.ClickAsync('btnRun');
+        Assert.IsTrue(App.WaitControl('btnConfirmCancel'), 'the question is back; status: ' + App.Text('lblStatus'));
+        App.Click('btnConfirmCancel');
+        Assert.AreEqual(TARGET_TEXT, TFile.ReadAllText(Scratch('nope.pas')), 'the file is untouched');
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210R19SettingsGuiTest.Untick_IsThePermanentYes;
@@ -160,25 +172,29 @@ var
   App: TDLGuiApp;
   State: string;
 begin
-  State := Scratch('state-untick.json');
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', State]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
-    Assert.IsTrue(App.WaitNoChildren, 'the start-up --version ends first');
-    App.MenuClick(MENU_OPTIONS, ITEM_SETTINGS);
-    Assert.IsTrue(App.WaitControl('chkAskBeforeWrites'));
-    Assert.IsTrue(App.IsChecked('chkAskBeforeWrites'), 'asking first (positive control)');
-    App.Click('chkAskBeforeWrites');
-    Assert.IsFalse(App.IsChecked('chkAskBeforeWrites'));
-    Assert.IsFalse(App.MenuChecked(MENU_OPTIONS, ITEM_ASK), 'the menu item follows the tab');
-    Assert.IsTrue(TFile.ReadAllText(State).Contains('"alwaysRunWrites":true'), 'state file: ' + TFile.ReadAllText(State));
-    App.SetText('edtCommand', ApplyLine);
-    App.Click('btnRun');
-    Assert.IsFalse(App.HasControl('btnConfirmRun'), 'no question');
-    Assert.IsTrue(App.WaitText('lblStatus', 'exit '), App.Text('lblStatus'));
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      State := Scratch('state-untick.json');
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', State]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+        Assert.IsTrue(App.WaitNoChildren, 'the start-up --version ends first');
+        App.MenuClick(MENU_OPTIONS, ITEM_SETTINGS);
+        Assert.IsTrue(App.WaitControl('chkAskBeforeWrites'));
+        Assert.IsTrue(App.IsChecked('chkAskBeforeWrites'), 'asking first (positive control)');
+        App.Click('chkAskBeforeWrites');
+        Assert.IsFalse(App.IsChecked('chkAskBeforeWrites'));
+        Assert.IsFalse(App.MenuChecked(MENU_OPTIONS, ITEM_ASK), 'the menu item follows the tab');
+        Assert.IsTrue(TFile.ReadAllText(State).Contains('"alwaysRunWrites":true'), 'state file: ' + TFile.ReadAllText(State));
+        App.SetText('edtCommand', ApplyLine);
+        App.Click('btnRun');
+        Assert.IsFalse(App.HasControl('btnConfirmRun'), 'no question');
+        Assert.IsTrue(App.WaitText('lblStatus', 'exit '), App.Text('lblStatus'));
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 initialization
