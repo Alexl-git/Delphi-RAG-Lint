@@ -40688,6 +40688,14 @@
           "command": "drag-lint repo gen-param-array --in <unit.pas> --plan"
         },
         {
+          "ask": "How do I give every column of a Firebird domain my own Delphi type, for example TTimeSpan?",
+          "command": "drag-lint repo update-orm --repo <file> --code-dir <dir> --domain-bind \"<DOMAIN>:type=<Unit>.<Type>;read=<Unit>.<Fn>;write=<Unit>.<Fn>;same=<Unit>.<Fn>\" --save --apply"
+        },
+        {
+          "ask": "W_DOMAIN_CHANGED: a refresh or import takes a domain with my binding away from a column -- which ones?",
+          "command": "drag-lint repo refresh-schema --ddl <schema.sql> --repo <file>   (dry run: names the column, the domain and the binding)"
+        },
+        {
           "ask": "How do I refresh the repository schema from a DDL script, without a database connection?",
           "command": "drag-lint repo refresh-schema --ddl <schema.sql> --repo <file>"
         },
@@ -40720,8 +40728,8 @@
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "63bacd01762973570b71a3045a11c72ff01f757ba3ed569e1e85477c4922f853"
+        "build": "2.5.0",
+        "surfaceHash": "3e4b485fdd6fe8aa177a4f2646da44c611d6c6a413cdf120784eaa6e8796fae4"
       }
     },
     {

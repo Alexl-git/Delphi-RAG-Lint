@@ -118,8 +118,8 @@ still updates the other regions of the unit, lists it as
 ### The uses clauses (2.6)
 
 With `--db` (the project index) and `--library-db`, `update-orm` adds the units the text needs and removes the ones nothing
-needs. A removal needs every identifier of the unit to be known; one that is not is named: `uses ?-<unit> (kept: no unit is
-known for <name>)`. Local types of every form, local enumeration values and `Slice` count as known since 2.6.
+needs. A removal needs every identifier of the unit to be known; one that is not is named:
+`uses ?-<unit> (kept: no unit is known for <name>)`. Local types of every form, local enumeration values and `Slice` count as known since 2.6.
 A name several units declare keeps every LISTED unit that declares it, and never adds another one: the unit last in the
 clause wins the name. A unit linked for its initialization, a unit no index knows and one named as a qualifier always stay.
 
