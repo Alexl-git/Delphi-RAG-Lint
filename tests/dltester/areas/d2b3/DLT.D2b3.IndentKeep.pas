@@ -257,9 +257,9 @@ begin
   // K4: an unreadable source file must never crash drift
   TDLEngine.Run(['index', '--project', D1, '--db', B1], FWork);
   var Fs: TFileStream:= TFileStream.Create(U1, fmOpenRead or fmShareExclusive);
-  var R4: TDLProcResult;
+  var R4: TDLRunResult;
   try
-    R4:= TD1.Spawn(['lint-all', '--db', B1, '--rule', 'doc-drift', '--project-rules', '--json'], FWork);
+    R4:= TDLEngine.Run(['lint-all', '--db', B1, '--rule', 'doc-drift', '--project-rules', '--json'], FWork, True);  // pAllowCrash: an unreadable file may end the run with exit 3
   finally
     Fs.Free;
   end;
@@ -268,9 +268,9 @@ begin
   Chk(ckK4LockedNoException, not TD1.M(O4, 'Access violation|Unhandled|Runtime error'), O4.Trim);
   var Moved: string:= U1 + '.moved';
   TFile.Move(U1, Moved);
-  var R4b: TDLProcResult;
+  var R4b: TDLRunResult;
   try
-    R4b:= TD1.Spawn(['lint-all', '--db', B1, '--rule', 'doc-drift', '--project-rules', '--json'], FWork);
+    R4b:= TDLEngine.Run(['lint-all', '--db', B1, '--rule', 'doc-drift', '--project-rules', '--json'], FWork, True);  // pAllowCrash: an unreadable file may end the run with exit 3
   finally
     TFile.Move(Moved, U1);
   end;
