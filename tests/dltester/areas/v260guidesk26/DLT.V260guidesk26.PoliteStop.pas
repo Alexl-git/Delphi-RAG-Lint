@@ -45,8 +45,8 @@ implementation
 uses
   Winapi.Windows,
   System.Classes,
-  System.SysUtils,
   System.IOUtils,
+  System.SysUtils,
   DUnitX.Exceptions,
   DLT.GuiDriver,
   DLT.GuiStop,
@@ -160,7 +160,8 @@ end;
 function TDLTV260PoliteStopTest.StartAndEnd(const pExe: string; out pLeft: Integer; pKill: Boolean): Integer;
 var
   Held: Integer;
-  Pid, Thread: DWORD;
+  Pid: DWORD;
+  Thread: DWORD;
   Module: HINST;
 begin
   TDLGuiApp.OnOwnDesktop(
@@ -240,9 +241,11 @@ begin
   StartAndEnd(FDeafExe, Left);
   Assert.AreEqual(Kills + 1, TDLGuiStop.Kills, 'the kill is counted');
 end;
+
 procedure TDLTV260PoliteStopTest.EndFromAnotherDesktop_StillCloses;
 var
-  Pid, Thread: DWORD;
+  Pid: DWORD;
+  Thread: DWORD;
   Module: HINST;
   Ended: Boolean;
 begin

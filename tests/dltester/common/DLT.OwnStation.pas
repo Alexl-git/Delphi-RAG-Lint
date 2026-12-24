@@ -62,10 +62,11 @@ const
 { The command line of the second process: this one without the switch. }
 function OwnCommandLine: string;
 begin
-  Result := TDLProcess.QuoteArg(ParamStr(0));
-  for var I: Integer := 1 to ParamCount do
+  var Parts: TArray<string> := [];
+  for var I: Integer := 0 to ParamCount do
     if not SameText(ParamStr(I), TDLOwnStation.SWITCH) then
-      Result := Result + ' ' + TDLProcess.QuoteArg(ParamStr(I));
+      Parts := Parts + [TDLProcess.QuoteArg(ParamStr(I))];
+  Result := string.Join(' ', Parts);
 end;
 
 function Asked: Boolean;
@@ -93,7 +94,7 @@ end;
 function RunOn(const pDesktop: string): Integer;
 var
   Si: TStartupInfo;
-  Pi: TProcessInformation;
+  Child: TProcessInformation;
   Code: DWORD;
 begin
   Si := Default(TStartupInfo);
@@ -107,14 +108,14 @@ begin
     SetHandleInformation(H, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT);
   var Cmd: string := OwnCommandLine;
   UniqueString(Cmd);
-  Win32Check(CreateProcess(nil, PChar(Cmd), nil, nil, True, 0, nil, nil, Si, Pi));
+  Win32Check(CreateProcess(PChar(ParamStr(0)), PChar(Cmd), nil, nil, True, 0, nil, nil, Si, Child));
   try
-    WaitForSingleObject(Pi.hProcess, INFINITE);
-    Win32Check(GetExitCodeProcess(Pi.hProcess, Code));
+    WaitForSingleObject(Child.hProcess, INFINITE);
+    Win32Check(GetExitCodeProcess(Child.hProcess, Code));
     Result := Integer(Code);
   finally
-    CloseHandle(Pi.hThread);
-    CloseHandle(Pi.hProcess);
+    CloseHandle(Child.hThread);
+    CloseHandle(Child.hProcess);
   end;
 end;
 

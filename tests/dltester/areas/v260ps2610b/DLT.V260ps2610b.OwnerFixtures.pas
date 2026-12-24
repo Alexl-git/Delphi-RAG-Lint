@@ -140,7 +140,7 @@ begin
     var Cycles: TJSONArray:= nil;
     var Edge: string:= '';
     var Verdict: string:= '';
-    var HasCycles: Boolean:= (Cy.J <> nil) and Cy.J.TryGetValue<TJSONArray>('cycles', Cycles);
+    var HasCycles: Boolean:= Assigned(Cy.J) and Cy.J.TryGetValue<TJSONArray>('cycles', Cycles);
     if HasCycles and (Cycles.Count > 0) then
     begin
       Cycles.Items[0].TryGetValue<string>('edge', Edge);

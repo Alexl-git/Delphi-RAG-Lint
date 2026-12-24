@@ -27,7 +27,7 @@ type
     class function CloseOnThisDesktop(pProcess: THandle; pPid, pWaitMs: DWORD; out pHadWindow: Boolean): Boolean; static;
   public
     /// <summary>The free-atom limit ShortOfAtoms uses; a test changes it and restores it.</summary>
-    class var MinFreeAtoms: Integer; // dl:ok mutable-global-variable -- REVIEWED 2026-12-24 INTPS26: test seam, the skip is proved with a limit no table can meet
+    class var MinFreeAtoms: Integer; // dl:ok mutable-global-variable@a786 -- REVIEWED 2026-12-24 INTPS26: test seam, the skip is proved with a limit no table can meet
     /// <summary>Closes the visible windows of a process (WM_CLOSE, repeated: a dialog first, then the main window) and waits for its end.</summary>
     /// <param name="pProcess">Handle with SYNCHRONIZE access.</param>
     /// <param name="pPid">Its process id.</param>
@@ -35,7 +35,7 @@ type
     /// <param name="pWaitMs">How long to wait.</param>
     /// <returns>True when the process has ended. False = the caller must kill it; when it had a window, that kill is counted and named on stderr.</returns>
     /// <remarks>A program without a visible window (every console child) returns False at once: nothing is lost for it.</remarks>
-    class function CloseWindows(pProcess: THandle; pPid: DWORD; const pDesktop: string = ''; pWaitMs: DWORD = GUI_CLOSE_MS): Boolean; static; // dl:ok default-parameter -- REVIEWED 2026-12-24 INTPS26: test helper, every caller is rebuilt with it
+    class function CloseWindows(pProcess: THandle; pPid: DWORD; const pDesktop: string = ''; pWaitMs: DWORD = GUI_CLOSE_MS): Boolean; static; // dl:ok default-parameter@26cb -- REVIEWED 2026-12-24 INTPS26: test helper, every caller is rebuilt with it
     /// <summary>Whether this process works on the interactive station (WinSta0), where the owner sees the windows.</summary>
     /// <returns>True for the interactive station.</returns>
     class function Interactive: Boolean; static;
@@ -86,6 +86,7 @@ const
   FIRST_ATOM = $C000; // string atoms are $C000..$FFFF
   LAST_ATOM = $FFFF;
   TABLE_SIZE = LAST_ATOM - FIRST_ATOM + 1;
+  HEX_DIGITS = 8; // the VCL formats every id in an atom name with %.8X
   NAME_CHARS = 256; // an atom or desktop name has at most 255 characters
   ROUND_MS = 500; // between two rounds of WM_CLOSE
   DESKTOP_RIGHTS = DESKTOP_READOBJECTS or DESKTOP_WRITEOBJECTS or DESKTOP_ENUMERATE or DESKTOP_CREATEWINDOW;
@@ -145,7 +146,8 @@ end;
 
 class function TDLGuiStop.CloseWindows(pProcess: THandle; pPid: DWORD; const pDesktop: string; pWaitMs: DWORD): Boolean;
 var
-  Ended, HadWindow: Boolean;
+  Ended: Boolean;
+  HadWindow: Boolean;
   Desk: HDESK;
 begin
   if WaitForSingleObject(pProcess, 0) = WAIT_OBJECT_0 then
@@ -199,7 +201,7 @@ begin
     Exit;
   var Wnd: HWND := pWnd;
   repeat
-    if (GetWindowLong(Wnd, GWL_STYLE) and WS_VISIBLE) = 0 then
+    if (GetWindowLongPtr(Wnd, GWL_STYLE) and WS_VISIBLE) = 0 then
       Exit;
     Wnd := GetAncestor(Wnd, GA_PARENT);
   until (Wnd = 0) or (Wnd = GetDesktopWindow);
@@ -218,11 +220,11 @@ begin
     GetWindowThreadProcessId(Wnd, Pid);
     if (Pid = pPid) and TDLGuiStop.Shown(Wnd) then
     begin
-      SetString(Result, Buffer, GetClassName(Wnd, Buffer, NAME_CHARS));
+      var Kind: string;
+      SetString(Kind, Buffer, GetClassName(Wnd, Buffer, NAME_CHARS));
       var Caption: string;
       SetString(Caption, Buffer, GetWindowText(Wnd, Buffer, NAME_CHARS));
-      Result := Result + ' "' + Caption + '"';
-      Exit;
+      Exit(Format('%s "%s"', [Kind, Caption]));
     end;
     Wnd := FindWindowEx(0, Wnd, nil, nil);
   end;
@@ -256,11 +258,12 @@ class function TDLGuiStop.VclAtoms(pPid, pThread: DWORD; pInstance: HINST): TArr
 begin
   Result := [];
   var ByPid: string := Format('Delphi%.8X', [pPid]);
-  var ByThread: string := IntToHex(pInstance, 8) + IntToHex(pThread, 8); // the VCL formats both with %.8X
+  var ByThread: string := IntToHex(pInstance, HEX_DIGITS) + IntToHex(pThread, HEX_DIGITS);
   for var Name: string in [ByPid, 'ControlOfs' + ByThread, 'WndProcPtr' + ByThread] do
     if GlobalFindAtom(PChar(Name)) <> 0 then
       Result := Result + [Name];
 end;
+
 class function TDLGuiStop.ShortOfAtoms(out pWhy: string): Boolean;
 begin
   var Free: Integer := FreeAtoms;

@@ -73,7 +73,7 @@ begin
   Result:= '';
   for var L: string in TFile.ReadAllLines(pScript) do
   begin
-    var M: TMatch:= TRegEx.Match(L, '^\s*if \(-not \$Exe\) \{ \$Exe = (.+?) \}\s*(?:#.*)?$');  // dl:ok regex-created-in-loop@8dd0 -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
+    var M: TMatch:= TRegEx.Match(L, '^\s*if \(-not \$Exe\) \{ \$Exe = (.+?) \}\s*(?:#.*)?$');  // dl:ok regex-created-in-loop@14ad -- REVIEWED 2026-12-24 INTPS26: test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
     if M.Success then Exit(M.Groups[1].Value);
   end;
 end;

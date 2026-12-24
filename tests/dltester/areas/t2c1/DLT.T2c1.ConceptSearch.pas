@@ -331,7 +331,8 @@ begin
     Rec('beforedrop', (Before.ExitCode = 0) and BeforeTop.EndsWith('TDeltaPipe.ApplyRowDelta'), Before.Brief);
 
     var DropDetail: string;
-    Rec('drop', DropConceptTables(FDb, DropDetail), DropDetail);
+    var Dropped: Boolean:= DropConceptTables(FDb, DropDetail);
+    Rec('drop', Dropped, DropDetail);
 
     var Q: TDLRunResult:= TDLEngine.Run(['query', '--concept', 'apply row changes', '--db', FDb], FWork);
     Rec('exit3', (Q.ExitCode = EXIT_NO_CONCEPT_TABLES)
