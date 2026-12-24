@@ -542,12 +542,15 @@ type
   /// </remarks>
   TFreedState = class(TInterfacedObject, IDataFlowAnalysis<TFreedVal>)
   strict private
-    FVars: TRoutineVarTable;
-    FSrc : TBytes;
+    FVars     : TRoutineVarTable;
+    FSrc      : TBytes;
+    FParamMode: TParamModeLookup;
   public
     /// <summary><!-- drag-lint:auto sum -->----- TFreedState -----</summary>
     /// <param name="AVars"><!-- drag-lint:auto type -->TRoutineVarTable</param>
     /// <param name="ASrc"><!-- drag-lint:auto type -->const TBytes</param>
+    /// <param name="AParamMode">Optional callee parameter-mode lookup (2.5 FPFIX25-3): a local passed WHOLE as a
+    /// var / out argument is re-pointed by the call (ApplyCallArgRebinds). Nil = no call re-points anything.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas)</para>
@@ -560,7 +563,7 @@ type
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TFreedState.Join"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    constructor Create(AVars: TRoutineVarTable; const ASrc: TBytes);
+    constructor Create(AVars: TRoutineVarTable; const ASrc: TBytes; const AParamMode: TParamModeLookup = nil);  // dl:ok default-parameter@20bf -- REVIEWED 2026-12-23 FPFIX25-3: same optional-lookup shape as TDefiniteAssignment.Create / CollectReadsAndCallDefs; nil = the store-free path, one in-unit caller
     /// <returns><!-- drag-lint:auto -->TFlowDir -- Observed: fdForward.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -1247,6 +1250,39 @@ function AssignmentBaseIndex(const ANode: TTSNode; const ASrc: TBytes;
 /// </remarks>
 procedure ApplyEntryDefs(const ABlock: TCfgBlock; AVars: TRoutineVarTable;
   var AMust, AMay: TArray<Boolean>; AValue: Boolean);
+
+/// <summary>Visits every bare identifier argument that a call re-points: one passed WHOLE to a var or out parameter, per
+/// AParamMode, of a call under ANode.</summary>
+/// <param name="ANode">Any node; its whole subtree is searched for calls, nested routines and anonymous methods excluded.</param>
+/// <param name="ASrc">Source bytes of the unit.</param>
+/// <param name="AParamMode">Callee parameter-mode lookup by bare callee name; nil makes this a no-op.</param>
+/// <param name="AIsTracked">Asked first for each identifier argument; False skips it without a signature lookup (the lookup
+/// is the expensive step). Nil = every identifier is asked.</param>
+/// <param name="AOnRebind">Called with the identifier node of each re-pointed argument.</param>
+/// <remarks>2.5 USEAFTERFREE25: the ONE statement of the refill rule, shared by double-free (ApplyCallArgRebinds) and
+/// use-after-free (DRagLint.Diagnostics.AstChecks). Only a KNOWN var / out mode counts (pmUnknown, by-value and const do
+/// not); System.Assigned is excluded (its untyped var only tests the argument); a named argument and a non-identifier
+/// (`P.Child`, `P[I]`) never count.</remarks>
+procedure ForEachRebindingArg(const ANode: TTSNode; const ASrc: TBytes; const AParamMode: TParamModeLookup;
+  const AIsTracked: TFunc<TTSNode, Boolean>; const AOnRebind: TProc<TTSNode>);
+
+/// <summary>Marks NOT-DANGLING (False in AMust and AMay) every routine var that ANode passes WHOLE (a bare
+/// identifier argument) to a call whose parameter at that position is var or out, per AParamMode.</summary>
+/// <param name="ANode">One CFG item's node; its whole subtree is searched for calls, nested routines and
+/// anonymous methods excluded.</param>
+/// <param name="ASrc">Source bytes of the unit.</param>
+/// <param name="AVars">The routine's variable table.</param>
+/// <param name="AParamMode">Callee parameter-mode lookup by bare callee name; nil makes this a no-op.</param>
+/// <param name="AMust">Must-dangling bit vector, updated in place.</param>
+/// <param name="AMay">May-dangling bit vector, updated in place.</param>
+/// <remarks>2.5 FPFIX25-3, double-free: `LoadPlan(Id, P); P.Free; LoadPlan(Id2, P); P.Free;` frees two
+/// objects -- the var parameter re-points P exactly as `P := ...` does -- and was reported as a double free (all
+/// 10 sampled ORM3 findings, CPSched.pas). Only a KNOWN var / out mode re-points: pmUnknown (a method call, a
+/// callee the store cannot resolve) and by-value / const leave the state alone, so `P.Free; Show(P); P.Free;`
+/// keeps firing; so does `P.Free; if Assigned(P) then P.Free;` (System.Assigned's untyped var only tests P). Only a bare identifier argument counts; `P.Child` or `P[I]` is not P re-pointed. Pure apart
+/// from AMust / AMay.</remarks>
+procedure ApplyCallArgRebinds(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable;
+  const AParamMode: TParamModeLookup; var AMust, AMay: TArray<Boolean>);
 
 implementation
 
@@ -2045,6 +2081,71 @@ begin
       end;
 end;
 
+procedure ForEachRebindingArg(const ANode: TTSNode; const ASrc: TBytes; const AParamMode: TParamModeLookup;
+  const AIsTracked: TFunc<TTSNode, Boolean>; const AOnRebind: TProc<TTSNode>);
+
+  procedure Walk(const N: TTSNode);
+  var
+    I       : Integer;
+    Ent     : TTSNode;
+    ArgsN   : TTSNode;
+    V       : TTSNode;
+    Arg     : TTSNode;
+    CalleeNm: string;
+  begin
+    if N.IsNull or (N.NodeType = 'defProc') or (N.NodeType = 'lambda') then Exit;
+    if N.NodeType = 'exprCall' then
+    begin
+      Ent := N.ChildByField('entity');
+      ArgsN := N.ChildByField('args');
+      CalleeNm := if (not Ent.IsNull) and (Ent.NodeType = 'identifier') then Trim(NodeStr(Ent, ASrc)) else '';
+      { System.Assigned is declared `Assigned(var P)` -- an untyped var that only TESTS P. Answered pmVar by the
+        intrinsic table, it would hide `P.Free; if Assigned(P) then P.Free;`, the classic double free. }
+      if SameText(CalleeNm, 'Assigned') then CalleeNm := '';
+      if (CalleeNm <> '') and (not ArgsN.IsNull) then
+        for I := 0 to ArgsN.NamedChildCount - 1 do
+        begin
+          Arg := ArgsN.NamedChild(I);
+          { a named argument's position says nothing about the signature }
+          if Arg.NodeType = 'exprArgNamed' then Continue;
+          V := ArgValueNode(Arg);
+          if V.IsNull or (V.NodeType <> 'identifier') then Continue;
+          if Assigned(AIsTracked) and (not AIsTracked(V)) then Continue;
+          if AParamMode(CalleeNm, I) in [pmVar, pmOut] then AOnRebind(V);
+        end;
+    end;
+    for I := 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I));
+  end;
+
+begin
+  if Assigned(AParamMode) then Walk(ANode);
+end;
+
+procedure ApplyCallArgRebinds(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable;  // dl:ok data-clump@8279 -- REVIEWED 2026-12-23 FPFIX25-3: (node, source, var table) is this unit's free-routine convention, shared by the 10 lattice helpers it names; a record for it is a unit-wide refactor
+  const AParamMode: TParamModeLookup; var AMust, AMay: TArray<Boolean>);
+var
+  Must: TArray<Boolean>;
+  May : TArray<Boolean>;
+begin
+  { a var parameter of this routine cannot be captured by the closures below, so work on copies and hand them back }
+  Must := AMust;
+  May  := AMay;
+  ForEachRebindingArg(ANode, ASrc, AParamMode,
+    function(AId: TTSNode): Boolean
+    begin
+      Result := AVars.IndexOfAt(LowerCase(Trim(NodeStr(AId, ASrc))), Integer(AId.StartByte)) >= 0;
+    end,
+    procedure(AId: TTSNode)
+    var
+      Idx: Integer;
+    begin
+      Idx := AVars.IndexOfAt(LowerCase(Trim(NodeStr(AId, ASrc))), Integer(AId.StartByte));
+      { AMust / AMay are sized AVars.Count, the table Idx comes from }
+      Must[Idx] := False;
+      May[Idx] := False;
+    end);
+  { TArray is a reference: Must / May alias AMust / AMay, so the writes above already landed }
+end;
 { ----- TDefiniteAssignment ----- }
 
 { DRAGLINT_VERIFY_GEN turns on the gen-set self-check in Transfer.
@@ -2277,10 +2378,11 @@ end;
 
 { ----- TFreedState ----- }
 
-constructor TFreedState.Create(AVars: TRoutineVarTable; const ASrc: TBytes);
+constructor TFreedState.Create(AVars: TRoutineVarTable; const ASrc: TBytes; const AParamMode: TParamModeLookup);
 begin inherited Create;
 FVars := AVars;
-FSrc := ASrc; end;
+FSrc := ASrc;
+FParamMode := AParamMode; end;
 
 function TFreedState.Direction: TFlowDir; begin Result := fdForward; end;
 
@@ -2344,6 +2446,7 @@ begin
       end;
       Continue; { a free site is not also a whole-var assignment }
     end;
+    ApplyCallArgRebinds(It.Node, FSrc, FVars, FParamMode, Result.Must, Result.May);
     if It.Node.NodeType = 'assignment' then
     begin
       Tgt := AssignmentTargetIndex(It.Node, FSrc, FVars); { whole-identifier lhs only }
