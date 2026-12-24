@@ -276,7 +276,7 @@ begin
   FCredited    := TDictionary<Int64, TArray<string>>.Create;
   FSyms        := TDictionary<Int64, TSymbol>.Create;
   FSymFiles    := TDictionary<Int64, Boolean>.Create;
-  for Fid in FStore.GetAllFileIds do
+  for Fid in FStore.GetUnitFileIds do
   begin
     U:= StemOf(FStore.GetFilePath(Fid));
     if U <> '' then FIndexedUnits.AddOrSetValue(U, Fid);

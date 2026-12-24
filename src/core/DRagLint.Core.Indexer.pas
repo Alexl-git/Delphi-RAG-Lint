@@ -1501,7 +1501,7 @@ begin
   Result:= False;
   if not MatchText(ExtractFileExt(AFilePath), ['.dpr', '.dpk']) then Exit;
   var FileId:= AStore.FindFileIdByPath(AFilePath);
-  if FileId <= 0 then Exit;
+  if (FileId <= 0) or AStore.IsNonUnitFile(FileId) then Exit; { a non-unit stores no settings, so nothing here is out of date }
   var Dproj:= ChangeFileExt(AFilePath, '.dproj');
   Result:= not Same(ReadDprojMembers(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_DCC_REFERENCE, FileId))
     or not Same(ReadDprojUnitScopes(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_DCC_NAMESPACE, FileId))
@@ -4375,6 +4375,7 @@ begin
       Inc(GProfOpenTx, ProfNow - TProf);
       if NonUnit <> nukNone then
       begin
+        FStore.MarkNonUnit(Token, NonUnitKindText(NonUnit));
         FStore.CommitFileTx(Token);
         Inc(FSkippedNonUnit);
         ReportProgress(AJob.Path, 0, 0, 0);

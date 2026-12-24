@@ -232,42 +232,85 @@ begin
   Result:= R.Contains('.' + pFixtureTest.ToLower + '.') or R.Contains('.' + pFixtureTest.ToLower + '(');
 end;
 
+{ The last dot-separated part of a test name, lower case, without a '(case)' tail. TestMatches(pResultName, pFixtureTest) implies that this
+  key of pFixtureTest is the key of one of the parts of pResultName, so a lookup by it misses no match. }
+function PartKey(const pPart: string): string;
+begin
+  Result:= pPart.ToLower;
+  var Paren: Integer:= Result.IndexOf('(');
+  if Paren >= 0 then Result:= Result.Substring(0, Paren);
+end;
+
+function LastPart(const pName: string): string;
+begin
+  Result:= pName.Substring(pName.LastIndexOf('.') + 1);
+end;
+
+{ Evidence positions (ascending) by the key of every part of the line's name: 35,000 table rows against 45,000 lines, compared pair by pair,
+  took longer than a shard may run. Caller frees. }
+function EvidenceIndex(const pEvidence: TArray<TDLP4Line>): TObjectDictionary<string, TList<Integer>>;
+begin
+  Result:= TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
+  for var I: Integer:= 0 to High(pEvidence) do
+    for var Part: string in pEvidence[I].Name.Split(['.']) do
+    begin
+      var Key: string:= PartKey(Part);
+      var At: TList<Integer>;
+      if not Result.TryGetValue(Key, At) then
+      begin
+        At:= TList<Integer>.Create;
+        Result.Add(Key, At);
+      end;
+      if (At.Count = 0) or (At.Last <> I) then At.Add(I);
+    end;
+end;
+
 class function TDLParityP4P5.CheckP4(const pParityRows: TArray<TArray<string>>;
   const pEvidence: TArray<TDLP4Line>): TArray<string>;
 begin
   Result:= [];
-  for var Row: TArray<string> in pParityRows do
-  begin
-    if Length(Row) < PAR_MIN_COLS then Continue; { shape is GATE-A's P1 }
-    var Mode: string:= Row[PAR_MODE].Trim;
-    if SameText(Mode, DLT_P4_MODE_NONE) then Continue;
-    var Who: string:= Row[PAR_KEY] + ' -> ' + Row[PAR_TEST];
-    if not SameText(Mode, DLT_P4_MODE_EXE) then
+  var ByPart: TObjectDictionary<string, TList<Integer>>:= EvidenceIndex(pEvidence);
+  var None: TList<Integer>:= TList<Integer>.Create; { the candidates of a test no line names }
+  try
+    for var Row: TArray<string> in pParityRows do
     begin
-      Result:= Result + [Format('P4 %s: mode "%s" is neither %s nor %s', [Who, Mode, DLT_P4_MODE_EXE, DLT_P4_MODE_NONE])];
-      Continue;
+      if Length(Row) < PAR_MIN_COLS then Continue; { shape is GATE-A's P1 }
+      var Mode: string:= Row[PAR_MODE].Trim;
+      if SameText(Mode, DLT_P4_MODE_NONE) then Continue;
+      var Who: string:= Row[PAR_KEY] + ' -> ' + Row[PAR_TEST];
+      if not SameText(Mode, DLT_P4_MODE_EXE) then
+      begin
+        Result:= Result + [Format('P4 %s: mode "%s" is neither %s nor %s', [Who, Mode, DLT_P4_MODE_EXE, DLT_P4_MODE_NONE])];
+        Continue;
+      end;
+      var Seen: Integer:= 0;
+      var Spawned: Int64:= 0;
+      var SkippedLines: Integer:= 0;
+      var Candidates: TList<Integer>;
+      if not ByPart.TryGetValue(PartKey(LastPart(Row[PAR_TEST].Trim)), Candidates) then Candidates:= None;
+      for var At: Integer in Candidates do
+      begin
+        var E: TDLP4Line:= pEvidence[At];
+        if not TestMatches(E.Name, Row[PAR_TEST].Trim) then Continue;
+        Inc(Spawned, E.Spawns);
+        if E.InProc > 0 then
+          Result:= Result + [Format('P4 %s: %s ran the engine in-process %d time(s) in exe mode', [Who, E.Name, E.InProc])];
+        { 2.0: a SKIP line ran no checks (no archived engine, no real DB): it proves neither a spawn nor its absence }
+        if E.Skipped then
+          Inc(SkippedLines)
+        else
+          Inc(Seen);
+      end;
+      { A provider test (one [Test] with many cases) does its engine work once, in [SetupFixture]: the harness books it to the
+        first case, so the spawn evidence is the SUM over the test's lines, not each case. }
+      if (Seen > 0) and (Spawned <= 0) then
+        Result:= Result + [Format('P4 %s: spawned no child in exe mode (engine_spawns=0 over %d line(s))', [Who, Seen])];
+      if (Seen = 0) and (SkippedLines = 0) then
+        Result:= Result + [Format('P4 %s: no exe-mode results line', [Who])];
     end;
-    var Seen: Integer:= 0;
-    var Spawned: Int64:= 0;
-    var SkippedLines: Integer:= 0;
-    for var E: TDLP4Line in pEvidence do
-    begin
-      if not TestMatches(E.Name, Row[PAR_TEST].Trim) then Continue;
-      Inc(Spawned, E.Spawns);
-      if E.InProc > 0 then
-        Result:= Result + [Format('P4 %s: %s ran the engine in-process %d time(s) in exe mode', [Who, E.Name, E.InProc])];
-      { 2.0: a SKIP line ran no checks (no archived engine, no real DB): it proves neither a spawn nor its absence }
-      if E.Skipped then
-        Inc(SkippedLines)
-      else
-        Inc(Seen);
-    end;
-    { A provider test (one [Test] with many cases) does its engine work once, in [SetupFixture]: the harness books it to the
-      first case, so the spawn evidence is the SUM over the test's lines, not each case. }
-    if (Seen > 0) and (Spawned <= 0) then
-      Result:= Result + [Format('P4 %s: spawned no child in exe mode (engine_spawns=0 over %d line(s))', [Who, Seen])];
-    if (Seen = 0) and (SkippedLines = 0) then
-      Result:= Result + [Format('P4 %s: no exe-mode results line', [Who])];
+  finally
+    None.Free;
+    ByPart.Free;
   end;
 end;
 

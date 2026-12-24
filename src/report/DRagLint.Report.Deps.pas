@@ -399,7 +399,7 @@ begin
       QFiles:= TFDQuery.Create(nil);
       try
         QFiles.Connection:= SQLiteStore.GetConnection;
-        QFiles.Sql.Text:= 'SELECT id, path FROM files WHERE language NOT IN (''dfm'', ''json'', ''text'', ''markdown'')';  // dl:ok duplicate-code@5477 -- sibling verb plumbing (lazy-init / extract-interface / deps share the refactor-verb shape); a shared helper is a 148 row (147 INT sweep)
+        QFiles.Sql.Text:= 'SELECT id, path, ' + SQL_FILE_MAY_BE_UNIT + ' AS may_be_unit FROM files WHERE language NOT IN (''dfm'', ''json'', ''text'', ''markdown'')';  // dl:ok duplicate-code@5477 -- sibling verb plumbing (lazy-init / extract-interface / deps share the refactor-verb shape); a shared helper is a 148 row (147 INT sweep)
         QFiles.Open;
         while not QFiles.Eof do
         begin
@@ -410,7 +410,7 @@ begin
           Meta.FileId:= QFiles.FieldByName('id').AsLargeInt;
           AAllFiles.Add(Meta);
           { First-write-wins: first --db takes priority, matching DoUsesReport. }
-          if not AStemToGlobal.ContainsKey(Meta.Stem) then AStemToGlobal.Add(Meta.Stem, AAllFiles.Count - 1);
+          if (QFiles.Fields[2].AsInteger <> 0) and not AStemToGlobal.ContainsKey(Meta.Stem) then AStemToGlobal.Add(Meta.Stem, AAllFiles.Count - 1);
           QFiles.Next;
         end;
       finally

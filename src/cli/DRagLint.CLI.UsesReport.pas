@@ -203,7 +203,7 @@ var
         QFiles.Connection:= SQLiteStore.GetConnection;
         { Filter out DFM rows ? uses clauses only exist in pascal sources.
           Language tag is 'delphi13' for .pas/.dpr/.dpk in v0.40.x indexes. }
-        QFiles.Sql.Text:= 'SELECT id, path FROM files ' + 'WHERE language NOT IN (''dfm'', ''json'', ''text'', ''markdown'') ' +
+        QFiles.Sql.Text:= 'SELECT id, path, ' + SQL_FILE_MAY_BE_UNIT + ' AS may_be_unit FROM files ' + 'WHERE language NOT IN (''dfm'', ''json'', ''text'', ''markdown'') ' +
           'ORDER BY path COLLATE NOCASE, path'; { 1.71 IDORDER: the first file of a stem wins below }
         QFiles.Open;
         while not QFiles.Eof do
@@ -215,7 +215,7 @@ var
           Meta.FileId:= QFiles.FieldByName('id').AsLargeInt;
           AllFiles.Add(Meta);
           { First-write-wins: project DB (first --db) takes priority. }
-          if not StemToGlobal.ContainsKey(Meta.Stem) then StemToGlobal.Add(Meta.Stem, AllFiles.Count - 1);
+          if (QFiles.Fields[2].AsInteger <> 0) and not StemToGlobal.ContainsKey(Meta.Stem) then StemToGlobal.Add(Meta.Stem, AllFiles.Count - 1);
           QFiles.Next;
         end;
       finally

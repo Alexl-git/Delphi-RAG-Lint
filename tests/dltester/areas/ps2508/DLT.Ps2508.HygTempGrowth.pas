@@ -92,7 +92,7 @@ function TestTempGrowth(const pCategories: string; const pExtraEnv: array of str
 begin
   var Pr: TList<string>:= TList<string>.Create;
   var Sb: TPs2508Sandbox:= TPs2508Sandbox.Create('ps2508grow');
-  var RealTemp: string:= GetEnvironmentVariable('TEMP');
+  var RealTemp: string:= GetEnvironmentVariable('TEMP'); // dl-hyg:ok only listed, before and after the child run: the check is that nothing is added there
   try
     var RealBefore: TArray<string>:= TPs2508Sandbox.TopNames(RealTemp);
     var P: TDLProcResult:= Sb.Run(['--exitbehavior:Continue', '--xml:' + Sb.Xml, '--include:' + pCategories], pExtraEnv, RUN_TIMEOUT_MS);

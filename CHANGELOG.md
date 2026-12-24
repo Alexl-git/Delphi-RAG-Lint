@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.5.0 -- unreleased
+## v2.5.0 -- 2026-12-24
 
 Extraction (extractor 2.5.0) and resolution (resolver 2.5.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
 
@@ -21,8 +21,10 @@ Extraction (extractor 2.5.0) and resolution (resolver 2.5.0) both changed: the f
 - Many false positives are gone, among them in `string-equality-comparison`, `index-possibly-out-of-range`, `unsafe-typecast-without-is`, `unused-unit-in-uses`, `uses-movable-to-implementation`, `hardcoded-string`, `taint-sql-injection`, `interface-reference-cycle`, `ui-call-in-console-or-service`, `missing-doc`, `doc-drift`, `use-after-free`, `god-class`, `rtti-unavailable` and `unused-enum-value`.
 - `index-possibly-out-of-range` also reports an array shrunk on the way round a loop, which it missed, and is much faster on routines with many subscripts.
 - `lint-all` output no longer depends on how busy the machine is: the time budget per rule applies only when the lint configuration sets `rule_time_budget_ms`.
+- `sql-injection-concat` and `sql-injection-format` judge every part of a `+` chain: a named constant, a literal or `QuotedStr(..)` no longer answers for a variable beside it (`'.. A = ' + QuotedStr(V) + Suffix` is reported), and a statement built only from literals, ALL_CAPS constants and quoted or numeric values is not.
 - `lint-all` names the program-file rules it cannot run on an index without a `.dpr`, and `rules --json` names the opposite-style rule that stands down (`yields_to`).
 - `lint-all --fix` no longer stops with `ERegularExpressionError` on an unused review marker that is not the first comment of its line.
+- `case-magic-numbers` no longer reports the case labels 0, 1 and 2, on purpose: naming them rarely helps the reader. Every other literal label is still reported, so expect fewer findings.
 - `property-accessor-name` and `method-could-be-static` are OFF by default (style opinions; 544 rules on by default). Enable with `--enable property-accessor-name,method-could-be-static`, `--rule <id>`, a config `enabled` list, or a house profile.
 
 ### Other
@@ -34,6 +36,7 @@ Extraction (extractor 2.5.0) and resolution (resolver 2.5.0) both changed: the f
 - **ORM units with your own timestamp binding (2.5)**: when region 9 of a `_SERVER` unit binds timestamps through your routine (`MyBind(QRYSave.Params[0], Obj.CREATEDON);`), `update-orm` leaves the whole unit as it is and lists `REFUSED region 9 ... pass --timestamp-bind <Unit>.MyBind (add --save to keep it)`. Such a unit does not get the `DATE` / `TIME` fix below until you run `update-orm` with that option. A `TIMESTAMP` column whose default is `'NOW'` also needs a routine: a new object holds a null timestamp, and the plain `.AsSQLTimeStamp` save of it fails with `value exceeds the range for valid timestamps`.
 - **ORM DATE / TIME / SMALLINT / text BLOB columns (2.5)**: the generated `Save` of a table with such a column, and `Load` by such a key, failed with FireDAC `-338 Param type changed` (also in 2.4; `Save` of `SMALLINT` and text BLOB in the default legacy save form only): the parameter was set with `.AsDateTime:=`, `.AsInteger:=` or `.AsString:=`. It is `.Value:=` now, and a number outside the `SMALLINT` range raises `ERangeError`; run `update-orm` over units generated before. Other columns are unchanged.
 - **ORM date defaults (2.5)**: `repo gen-orm` / `update-orm` write an ISO date, time or timestamp default (`'1899-12-30 00:00:00'`, also `TIMESTAMP '...'`) as a constant (`DateTimeToSQLTimeStamp(0)`, `EncodeDate(...)`). Up to 2.4 the generated `StrToSQLTimeStamp` / `StrToDateTime` raised `EConvertError` in `Create` unless the Windows short date was `yyyy-mm-dd`; run `update-orm` over units generated before.
+- **`update-orm --db` uses clauses (2.5)**: a program (`.dpr` / `.dpk`) is no longer listed as a unit (F2613), and a name that a listed unit already declares no longer adds a second unit that declares it (the added unit won the name, for example a one-parameter `BoolToStr`: E2034). 2.4.0 has both faults. Each name is looked up in the index once per run, so a run over many units is much faster.
 - **Missing indexed files (2.5)**: `lint-all` over an index whose files no longer exist on disk (a moved tree, a DB copy) used to scan 0 of them in silence. It now counts them: one stderr line `drag-lint: notice: missing-indexed-files -- N of M indexed file(s) are missing on disk (e.g. <path>); they were not linted -- reindex or point --db at the right tree`, a `missing-indexed-files` row in `--notices-file`, and when ALL are gone exit 2 with `nothing to lint`.
 - **RAD Studio plugin**: the language server's messages you can act on (no library index, no project known, project not indexed, failed re-index, invalid target compiler) appear in the Messages pane and the plugin log, once per session per project; never a dialog box.
 - **Report pairs**: the engine and `Ask-Report.ps1` now pick the same `report-pairs.json`; the user's `%APPDATA%` file still comes before the charts-home copy, and `DRAGLINT_CHARTS_DIR` overrides both.

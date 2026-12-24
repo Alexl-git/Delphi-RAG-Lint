@@ -1,6 +1,6 @@
 unit Blueprint4;
 
-{ Synthetic fixture for run_compare_real / DLT.Cfx25.CompareReal: one form field read by two
+{ Synthetic fixture for DLT.T2c1.CompareReal: one form field read by two
   methods and written by one, so who-reads has a known, small answer.
   AFTER state of the frozen pair: Rebuild no longer reads FNoRecursion, the new Toggle does. }
 

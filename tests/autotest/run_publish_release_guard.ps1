@@ -124,6 +124,9 @@ Copy-Item -LiteralPath (Join-Path $Repo 'build\pack-lint-release.ps1') -Destinat
 foreach ($lib in 'VcRuntime.ps1', 'PeImports.ps1', 'PipeModLayout.ps1') { Copy-Item -LiteralPath (Join-Path $Repo "build\$lib") -Destination (Join-Path $g "build\$lib") }
 Write-Ascii (Join-Path $g 'docs\wiki\Home.md') "# stub`n"
 Write-Ascii (Join-Path $g 'WWW\help\dl\index.json') "[]`n"   # 1.52.2 fac6e68ee: pack refuses up front without it (WWW is its own repo)
+# The pack script checks its inputs by name before it stages (engine for the gate, every payload exe): give it stub files, one per row of its own list.
+foreach ($m in [regex]::Matches((Get-Content -LiteralPath (Join-Path $g 'build\pack-lint-release.ps1') -Raw), "Rel = '([^']+\.exe)'")) { Write-Ascii (Join-Path $g $m.Groups[1].Value) "stub`n" }
+Write-Ascii (Join-Path $g 'src\cli\Win64\Debug\drag-lint.exe') "stub`n"
 $wikiWork = Join-Path $WorkDir 'wiki-work'
 $noRemote = Join-Path $WorkDir 'no-such-wiki-repo.git'   # LOCAL and absent: a clone can only fail, never reach a network
 $packVer = "zz-guard-$PID"
@@ -143,7 +146,8 @@ Check 'POSITIVE CONTROL: pack-lint-release.ps1 passes a current gate through to 
 $pw = Get-Content -LiteralPath (Join-Path $Repo 'tools\publish-wiki.ps1') -Raw
 Check 'publish-wiki.ps1 runs featuregen-gate.ps1 before cloning' (($pw -match 'featuregen-gate\.ps1') -and ($pw.IndexOf('featuregen-gate.ps1') -lt $pw.IndexOf('git clone')))
 $pk = Get-Content -LiteralPath (Join-Path $Repo 'build\pack-lint-release.ps1') -Raw
-Check 'pack-lint-release.ps1 runs featuregen-gate.ps1 before msbuild' (($pk -match 'featuregen-gate\.ps1') -and ($pk.IndexOf('featuregen-gate.ps1') -lt $pk.IndexOf('msbuild')))
+$pkCode = ($pk -replace '(?s)<#.*?#>', '') -replace '(?m)^\s*#.*$', ''   # the calls, not the comments that name them
+Check 'pack-lint-release.ps1 runs featuregen-gate.ps1 before msbuild' (($pk -match 'featuregen-gate\.ps1') -and ($pkCode.IndexOf('featuregen-gate.ps1"') -ge 0) -and ($pkCode.IndexOf('featuregen-gate.ps1"') -lt $pkCode.IndexOf('msbuild /t:Build')))
 $or = Get-Content -LiteralPath $orch -Raw
 Check 'step 6 invokes installer\Build-Installer.ps1 and builds no zip' (($or -match 'installer\\Build-Installer\.ps1') -and ($or -notmatch 'Invoke-WithEngineBackup') -and ($or -notmatch '(?m)^\s*Invoke-Step[^\r\n]*pack-lint-release'))
 Check 'the plugin build is opt-in (it deploys into the live IDE)' ($or -match '\[switch\]\$BuildPlugin')

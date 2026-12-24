@@ -30,11 +30,12 @@ implementation
 uses
   System.SysUtils, System.IOUtils,
   FireDAC.Comp.Client, FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.SQLite, FireDAC.DApt,
+  DLT.Temp,
   DRagLint.CLI.CycleFix;
 
 function TDLV250CyclefixReindexLibraryTest.CmdFor(const pStores: string): string;
 begin
-  var Db:= TPath.Combine(TPath.GetTempPath, 'cfri25-' + TGUID.NewGuid.ToString + '.sqlite');
+  var Db:= TPath.Combine(TDLTemp.NewTestDir('v250cyclefixreindex25', 'db'), 'cfri25.sqlite');
   try
     var Conn:= TFDConnection.Create(nil);
     try

@@ -35,7 +35,7 @@ var X: Integer;
 begin
   case X of
     1: WriteLn('one');
-    2: WriteLn('two');
+    7: WriteLn('seven');
   end;
 end;
 
@@ -89,7 +89,7 @@ type
   end;
 
   TDerivedClass = class(TBaseClass)
-    procedure DoSomething; override;
+    procedure DoSomething; reintroduce;
   end;
 
 procedure TBaseClass.DoSomething;

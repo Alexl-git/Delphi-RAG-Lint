@@ -21,10 +21,11 @@
 ; machine itself, so `Host := '127.0.0.1'` / `pHost = '127.0.0.1'` ties the code to nothing. (2) The version rule above
 ; also covers the other places a version string sits: the target of an ASSIGNMENT whose name carries VERSION / VER
 ; (`FileVersion := '1.0.21.0'`) and an ARGUMENT of a call whose name carries it (`CheckVersion(x, '1.0.21.0')`). A non-loopback
-; address in a host-like place (`Host := '10.1.2.3'`) still fires. Fixture: tests\dltester\areas\v250fpfix255.
+; address in a host-like place (`Host := '10.1.2.3'`) still fires, and so does Server / Driver / Receiver / Resolver, which only
+; end in the letters "ver" (2.5 SQLINJNEG25). Fixture: tests\dltester\areas\v250fpfix255.
 ((literalString) @warn
   (#match? @warn "^'([0-9]{1,3}\\.){3}[0-9]{1,3}")
   (#not-match? @warn "^'127\\.")
   (#not-in? @warn "declConst" "(?i)(version|(^|_)ver(_|$)|ver$)")
-  (#not-in? @warn "assignment" "(?i)(version|(^|_)ver(_|$)|ver$)")
-  (#not-in? @warn "exprCall" "(?i)(version|(^|_)ver(_|$)|ver$)"))
+  (#not-in? @warn "assignment" "(?i)(version|(^|_)ver(_|$)|(?<!ser)(?<!dri)(?<!cei)(?<!sol)ver$)")
+  (#not-in? @warn "exprCall" "(?i)(version|(^|_)ver(_|$)|(?<!ser)(?<!dri)(?<!cei)(?<!sol)ver$)"))

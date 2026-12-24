@@ -3969,6 +3969,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetAllFileIds: TArray<Int64>                                                  ;
+      /// <summary>Implements ISymbolStore.GetUnitFileIds.</summary>
+      /// <returns>files.id without the .pas files marked as non-units, in GetAllFileIds order.</returns>
+      function GetUnitFileIds: TArray<Int64>;
       /// <summary>Implements ISymbolStore.GetAllFileStamps.</summary>
       /// <returns><!-- drag-lint:auto -->TArray&lt;TFileStamp&gt; -- Observed: L.ToArray.</returns>
       /// <remarks>
@@ -5064,6 +5067,14 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PutIncVariants(const AToken: TFileTxToken; const ARows: TArray<TIncVariantRow>);
+      /// <summary>Implements ISymbolStore.IsNonUnitFile.</summary>
+      /// <param name="AFileId">files.id.</param>
+      /// <returns>True for a marked file.</returns>
+      function IsNonUnitFile(AFileId: Int64): Boolean;
+      /// <summary>Implements ISymbolStore.MarkNonUnit (a schema_meta row, FILE_NON_UNIT_META_KEY).</summary>
+      /// <param name="AToken">The file's open tx.</param>
+      /// <param name="AKind">The kind text.</param>
+      procedure MarkNonUnit(const AToken: TFileTxToken; const AKind: string);
       /// <summary>1.67 COND-EXT: implements ISymbolStore.HasCondFacts (file_conditionals and
       /// file_build, V167_COND_FACT_TABLES); probed once, forgotten by Migrate.</summary>
       /// <returns>True when both tables exist.</returns>
@@ -7448,6 +7459,15 @@ const
   /// list (SetFileIncludes); the full key is this plus the lowercased stored host
   /// path, the value the include paths joined by '|'. Public for lint-all (lane INC2).</summary>
   FILE_INCLUDES_META_KEY = 'file_includes:';
+
+  /// <summary>2.5 LIBBIND25: the schema_meta key prefix of the mark MarkNonUnit writes; the full key is this plus the
+  /// stored files.path, the value the kind text (DRagLint.Index.NonUnit.NonUnitKindText).</summary>
+  FILE_NON_UNIT_META_KEY = 'file_non_unit:';
+  /// <summary>SQL condition on a row of files (used without an alias): the file may be looked up by its unit name.
+  /// False for a .pas the walk stored as a non-unit. The mark decides, not the symbol count: a real unit whose parse
+  /// failed stores no symbols either and is still the unit of its name.</summary>
+  SQL_FILE_MAY_BE_UNIT = '(LOWER(files.path) NOT LIKE ''%.pas'' OR NOT EXISTS (SELECT 1 FROM schema_meta nu WHERE nu.key = ''' +
+    FILE_NON_UNIT_META_KEY + ''' || files.path))';
 
 implementation
 
@@ -9893,6 +9913,39 @@ begin
   if FHasIncVariants < 0 then
     FHasIncVariants:= if TableExists('inc_variants') then 1 else 0;
   Result:= FHasIncVariants = 1;
+end;
+
+function TSQLiteSymbolStore.IsNonUnitFile(AFileId: Int64): Boolean;
+begin
+  Result:= Integer(FConn.ExecSQLScalar('SELECT COUNT(*) FROM schema_meta m JOIN files f ON m.key = ''' + FILE_NON_UNIT_META_KEY +
+    ''' || f.path WHERE f.id = ?', [AFileId])) > 0;
+end;
+
+{ The per-file tables are read from the schema, so a table added later is cleared too. Left out: symbols and refs (OpenFileTx
+  and the symbol claims own them) and project_copies (says which copy a files row is, not what its text holds). }
+procedure TSQLiteSymbolStore.MarkNonUnit(const AToken: TFileTxToken; const AKind: string);
+const
+  SQL_FILE_TABLES = 'SELECT m.name FROM sqlite_master m WHERE m.type = ''table'' AND m.sql NOT LIKE ''CREATE VIRTUAL%'' ' +
+    'AND m.name NOT IN (''symbols'', ''refs'', ''project_copies'') ' +
+    'AND EXISTS (SELECT 1 FROM pragma_table_info(m.name) p WHERE p.name = ''file_id'')';
+begin
+  DeleteStringLiteralsForFile(AToken.FileId); { with its text index }
+  var Tables: TArray<string>:= [];
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.Open(SQL_FILE_TABLES);
+    while not Q.Eof do
+    begin
+      Tables:= Tables + [Q.Fields[0].AsString];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  for var T: string in Tables do FConn.ExecSQL('DELETE FROM ' + T + ' WHERE file_id = ?', [AToken.FileId]);
+  FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) SELECT ''' + FILE_NON_UNIT_META_KEY + ''' || path, ? FROM files WHERE id = ?',
+    [AKind, AToken.FileId]);
 end;
 
 procedure TSQLiteSymbolStore.PutIncVariants(const AToken: TFileTxToken; const ARows: TArray<TIncVariantRow>);
@@ -13265,7 +13318,8 @@ begin
   FStatementsPrepared:= True;
 end; // begin
 
-function TSQLiteSymbolStore.GetAllFileIds: TArray<Int64>;
+{ The ids of the files rows pWhere ('' = all) keeps. }
+function FileIdsWhere(pConn: TFDConnection; const pWhere: string): TArray<Int64>;
 var
   Q: TFDQuery    ;
   L: TList<Int64>;
@@ -13273,9 +13327,9 @@ begin
   L:= TList<Int64>.Create;
   Q:= TFDQuery.Create(nil);
   try
-    Q.Connection:= FConn;
+    Q.Connection:= pConn;
     { 1.71 IDORDER: by path, so a run over the files reports (and stops at a cap) alike whatever order they were stored in }
-    Q.SQL.Text:= 'SELECT id FROM files ORDER BY path COLLATE NOCASE, path';
+    Q.SQL.Text:= 'SELECT id FROM files' + pWhere + ' ORDER BY path COLLATE NOCASE, path';
     Q.Open;
     var LIdField := Q.FieldByName('id');
     while not Q.Eof do
@@ -13288,6 +13342,16 @@ begin
     Q.Free;
     L.Free;
   end;
+end;
+
+function TSQLiteSymbolStore.GetAllFileIds: TArray<Int64>;
+begin
+  Result:= FileIdsWhere(FConn, '');
+end;
+
+function TSQLiteSymbolStore.GetUnitFileIds: TArray<Int64>;
+begin
+  Result:= FileIdsWhere(FConn, ' WHERE ' + SQL_FILE_MAY_BE_UNIT);
 end;
 
 function TSQLiteSymbolStore.GetAllFileStamps: TArray<TFileStamp>;
@@ -15435,6 +15499,7 @@ begin
     finally
       Q.Free;
     end;
+    FConn.ExecSQL('DELETE FROM schema_meta WHERE key = ?', [FILE_NON_UNIT_META_KEY + NP]); { LIBBIND25: this parse decides again }
 
     { RESOLVE SCOPE: read the outgoing names while they still exist. Must precede
       the deletes below -- once FQDeleteFileSymbols has run, the names this file
@@ -25237,6 +25302,12 @@ procedure TSQLiteSymbolStore.ResolveUnitUseTargets;
   I-N, which name the file they expect rather than the extension set this code
   happens to allow.
 
+  NOR IS A .pas MARKED AS A NON-UNIT (2.5 LIBBIND25, MarkNonUnit). A folder / library walk keeps the files row of a
+  macro template or a script sample (DRagLint.Index.NonUnit) and stores no symbols from it. JVCL's
+  devtools\JvExVCL\src\JvExControls.pas sorts before run\JvExControls.pas, so 821 library uses rows were bound to a file
+  without symbols and every binding through them was lost. Such a file is no candidate for rules A, B and B2; alone it
+  leaves the row NULL. A real unit without symbols (a failed parse) has no mark and stays a candidate.
+
   NOT GUARANTEED: that a resolved target is the unit the Delphi compiler would
   have picked. Two indexed .pas copies of the same unit (two source trees)
   collide on one stem and the LAST one read wins arbitrarily -- unchanged from
@@ -25296,7 +25367,7 @@ begin
     { 1.71 IDORDER: the LAST row of a stem wins (AddOrSetValue), so a descending walk binds two files of one unit
       name to the first path -- the row FindSymbolsByQualifiedName answers first too. In rowid order the target
       changed with the order the files were stored in. }
-    QFiles.SQL.Text:= 'SELECT id, path, language FROM files ORDER BY path COLLATE NOCASE DESC, path DESC';
+    QFiles.SQL.Text:= 'SELECT id, path, language FROM files WHERE ' + SQL_FILE_MAY_BE_UNIT + ' ORDER BY path COLLATE NOCASE DESC, path DESC';
     QFiles.Open;
     var LPathField := QFiles.FieldByName('path');
     var LLanguageField := QFiles.FieldByName('language');
@@ -26342,7 +26413,7 @@ begin
   Suffix     := '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + PARENLESS_WRITTEN + Suffix);
+  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + PARENLESS_WRITTEN + Suffix);  // dl:ok sql-injection-concat@4232 -- REVIEWED 2026-09-23: Suffix is SQL this pass BUILT -- MaterializeResolveScope's and the stale prescan's own refs predicates -- never user text, the identical construction ResolveEnumValueRefs uses. It cannot be parameterised: the scope predicate names a temp table and the stale one an IN-list of file ids.
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -26462,7 +26533,7 @@ begin
   Suffix     := '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + MEMBER_WRITTEN + Suffix);
+  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + MEMBER_WRITTEN + Suffix);  // dl:ok sql-injection-concat@2cfc -- REVIEWED 2026-09-23: Suffix is SQL this pass BUILT -- MaterializeResolveScope's and the stale prescan's own refs predicates -- never user text, the identical construction ResolveParenlessCallRefs uses. It cannot be parameterised: the scope predicate names a temp table and the stale one an IN-list of file ids.
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -26614,7 +26685,7 @@ begin
   Suffix     := '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + VALUE_WRITTEN + Suffix);
+  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + VALUE_WRITTEN + Suffix);  // dl:ok sql-injection-concat@9ac3 -- REVIEWED 2026-10-23: Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text -- the construction ResolveMemberReadRefs uses; a temp-table name and an IN-list cannot be parameters.
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -26705,7 +26776,7 @@ begin
   Suffix:= '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET external_target = NULL, external_kind = NULL WHERE ' + LIBREAD_WRITTEN + Suffix);
+  FConn.ExecSQL('UPDATE refs SET external_target = NULL, external_kind = NULL WHERE ' + LIBREAD_WRITTEN + Suffix);  // dl:ok sql-injection-concat@0037 -- REVIEWED 2026-11-16 (1.51.1 RES): Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text -- the construction ResolveValueReadRefs uses; a temp-table name and an IN-list cannot be parameters.
   Seen:= 0;
   Q  := TFDQuery.Create(nil);
   Upd:= TFDQuery.Create(nil);
@@ -26803,7 +26874,7 @@ begin
   Suffix:= '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET external_target = NULL, external_kind = NULL WHERE ' + LIBTYPE_WRITTEN + Suffix);
+  FConn.ExecSQL('UPDATE refs SET external_target = NULL, external_kind = NULL WHERE ' + LIBTYPE_WRITTEN + Suffix);  // dl:ok sql-injection-concat@d9d4 -- REVIEWED 2026-12-05 (1.67 EXT-CATCH TYU-1): Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text -- the construction ResolveLibraryReadRefs uses
   Seen:= 0;
   Q  := TFDQuery.Create(nil);
   Upd:= TFDQuery.Create(nil);
@@ -26970,7 +27041,7 @@ begin
   Suffix:= '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + ATTR_ROWS + ' AND refs.symbol_id IS NOT NULL' + Suffix);
+  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + ATTR_ROWS + ' AND refs.symbol_id IS NOT NULL' + Suffix);  // dl:ok sql-injection-concat@0f74 -- Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text -- the construction ResolveExceptionTypeRefs uses.
   BindRefStream(ATTR_UNIVERSE, ATTR_KIND, Suffix, AResolver.ResolveAttribute, ACandidates, ABound);
 end;
 
@@ -26989,7 +27060,7 @@ begin
   Suffix:= '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + CAST_WRITTEN + Suffix);
+  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + CAST_WRITTEN + Suffix);  // dl:ok sql-injection-concat@1334 -- Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text -- the construction ResolveTypeUseRefs uses; a temp-table name and an IN-list cannot be parameters.
   BindRefStream(CAST_UNIVERSE, REF_KIND_CALL, Suffix, AResolver.ResolveEnumCast, ACandidates, ABound);
 end;
 
@@ -27009,7 +27080,7 @@ begin
   Suffix:= '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
-  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + TREAD_WRITTEN + Suffix);
+  FConn.ExecSQL('UPDATE refs SET symbol_id = NULL WHERE ' + TREAD_WRITTEN + Suffix);  // dl:ok sql-injection-concat@6ada -- Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text -- the construction ResolveTypeUseRefs uses.
   BindRefStream(TREAD_UNIVERSE, 'read', Suffix, AResolver.ResolveTypeRead, ACandidates, ABound);
 end;
 
@@ -27178,7 +27249,7 @@ begin
   FConn.ExecSQL('DROP TABLE IF EXISTS temp.dl_scope_rt_files');
   FConn.ExecSQL('CREATE TEMP TABLE dl_scope_rt (r INTEGER PRIMARY KEY)');
   FConn.ExecSQL('CREATE TEMP TABLE dl_scope_rt_files (f INTEGER PRIMARY KEY)');
-  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_rt(r) SELECT refs.id FROM refs WHERE ' + DS_UNIVERSE + ' AND (' + AScopeWhere + ')');
+  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_rt(r) SELECT refs.id FROM refs WHERE ' + DS_UNIVERSE + ' AND (' + AScopeWhere + ')');  // dl:ok sql-injection-concat@a2ea -- AScopeWhere is SQL this pass BUILT (MaterializeResolveScope), never user text
   FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_symid_typed(r INTEGER PRIMARY KEY)');
   FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_rt(r) SELECT id FROM refs WHERE id IN (SELECT r FROM temp.dl_symid_typed)'); { 1.53.0 GH18 }
   FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_rt(r) SELECT ref_id FROM ref_types WHERE type_symbol_id IS NULL AND type_qname IN (SELECT qualified_name FROM symbols)');
@@ -27204,11 +27275,11 @@ begin
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
   if Suffix = '' then FConn.ExecSQL('DELETE FROM ref_types')  // dl:ok sql-update-delete-without-where@556b -- a whole-database pass rewrites every row of this derived table
-  else FConn.ExecSQL('DELETE FROM ref_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');
+  else FConn.ExecSQL('DELETE FROM ref_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@472b -- Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text
   if Suffix = '' then FConn.ExecSQL('DELETE FROM ref_element_types')  // dl:ok sql-update-delete-without-where@38e7 -- a whole-database pass rewrites every row of this derived table, as ref_types above (146 int)
-  else FConn.ExecSQL('DELETE FROM ref_element_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');
+  else FConn.ExecSQL('DELETE FROM ref_element_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@b7c1 -- Suffix is built from the engine's own scope predicates, as ref_types above; no user text (146 int)
   if Suffix = '' then FConn.ExecSQL('DELETE FROM ref_subscript_types')  // dl:ok sql-update-delete-without-where@62dc -- a whole-database pass rewrites every row of this derived table, as ref_types above (1.63 F6)
-  else FConn.ExecSQL('DELETE FROM ref_subscript_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');
+  else FConn.ExecSQL('DELETE FROM ref_subscript_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@c46f -- Suffix is built from the engine's own scope predicates, as ref_types above; no user text (1.63 F6)
   Q  := TFDQuery.Create(nil);
   Ins:= TFDQuery.Create(nil);
   var InsElem: TFDQuery:= TFDQuery.Create(nil);
@@ -27350,7 +27421,7 @@ begin
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
   if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
   if Suffix = '' then FConn.ExecSQL('DELETE FROM ref_receivers')  // dl:ok sql-update-delete-without-where@cf4d -- a whole-database pass rewrites every row of this derived table
-  else FConn.ExecSQL('DELETE FROM ref_receivers WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RR_UNIVERSE + Suffix + ')');
+  else FConn.ExecSQL('DELETE FROM ref_receivers WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RR_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@3449 -- Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text
   Q      := TFDQuery.Create(nil);
   Ins    := TFDQuery.Create(nil);
   EndAt  := TDictionary<Int64, TRcvCand>.Create;

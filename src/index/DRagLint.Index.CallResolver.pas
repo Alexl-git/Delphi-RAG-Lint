@@ -2328,6 +2328,25 @@ type
     /// <remarks>Delphi resolves a name inside a class through the class's members and its ancestors' before the
     /// unit's types; a type moved to an ancestor (and re-aliased in the descendant) is then the same type.</remarks>
     function ResolveTypeNameInScope(const ATypeText: string; AFileId, AScopeId: Int64; ADepth: Integer = 0): Int64;
+    /// <summary>AName as a nested type of ATypeId or of one of its resolved ancestors, nearest first.</summary>
+    /// <param name="ATypeId">A class, interface or record of this index.</param>
+    /// <param name="AName">The bare name of the nested type.</param>
+    /// <returns>The nested type's row; an empty row (Id 0) when none declares it.</returns>
+    function NestedOnChain(ATypeId: Int64; const AName: string): TSymbol;
+    /// <summary>2.5 LIBBIND25-B: the one top-level type AName names in AFileId, once no class around the text declares
+    /// the name: a type nested in some OTHER class is not visible by its bare name there.</summary>
+    /// <param name="AName">A plain identifier, no qualifier and no type arguments.</param>
+    /// <param name="AFileId">The unit that wrote the name.</param>
+    /// <returns>The type symbol id; 0 when no visible unit, or more than one type, declares it at unit level.</returns>
+    /// <remarks>Declines (0) on an implementation-section type of AFileId itself: its position decides, OwnImplTypeAt's
+    /// question. Two unit-level candidates stay undecided here, as ResolveTypeNameToSymbol left them.</remarks>
+    function TopLevelTypeInScope(const AName: string; AFileId: Int64): Int64;
+    /// <summary>2.5 LIBBIND25-B: the type a routine declares as its result, read where the routine is declared --
+    /// inside a class, the class's (and its ancestors') nested types answer before the unit's.</summary>
+    /// <param name="ARoutine">The function or method; its Signature carries the declared result.</param>
+    /// <returns>The type symbol id, or 0 when no type is declared or the name does not resolve.</returns>
+    /// <remarks>An argument and a parameter are compared by type id, so both must be read by the same scope rule.</remarks>
+    function DeclaredResultTypeId(const ARoutine: TSymbol): Int64;
     /// <summary>1.70 K2: True when the symbol is a top-level declaration of the unit System, which every unit uses
     /// without naming it.</summary>
     /// <param name="AId">A symbol id of this index.</param>
@@ -5978,6 +5997,7 @@ function TreeSitterDelphi13: PTSLanguage; cdecl; external 'tree-sitter-delphi13'
 const
   // The set of type-defining kinds a receiver can be typed to.
   TYPE_KINDS: TSymbolKindSet = [skClass, skInterface, skRecord];
+  NESTED_KINDS: TSymbolKindSet = [skClass, skInterface, skRecord, skEnum, skTypeAlias]; // a type nested in a class
   // Method-shaped children we accept as a call target on a resolved type.
   METHOD_KINDS: TSymbolKindSet = [skMethod, skProcedure, skFunction, skConstructor, skDestructor];
   // The `overload` token inside a space-padded symbols.directives value.
@@ -7419,6 +7439,13 @@ var
   end;
 
 begin
+  { 2.5 LIBBIND25-B: `TDictionary<string,TForm>.TKeyCollection` names the nested type, not TDictionary }
+  var TailPos: Integer:= Pos('>.', ATypeText);
+  if (TailPos > 0) and IsValidIdent(Copy(ATypeText, TailPos + 2, MaxInt)) then
+  begin
+    var Owner: Int64:= ResolveTypeNameToSymbol(Copy(ATypeText, 1, TailPos), ADeclFileId);
+    Exit(if Owner > 0 then NestedOnChain(Owner, Copy(ATypeText, TailPos + 2, MaxInt)).Id else 0);
+  end;
   var PfMark: Int64:= ProfBegin(cpsResolveTypeNameToSymbol); { 151 PF: DRAGLINT_PROFILE_CALLS }
   try
   Result:= 0;
@@ -7529,11 +7556,22 @@ begin
   end;
 end;
 
+function TCallResolver.NestedOnChain(ATypeId: Int64; const AName: string): TSymbol;
+begin
+  Result:= FindChildOfKind(ATypeId, AName, NESTED_KINDS);
+  if Result.Id > 0 then Exit;
+  for var A: TTypeAncestor in AncestorsOf(ATypeId) do
+    if A.Resolved and (A.SymbolId > 0) then
+    begin
+      Result:= FindChildOfKind(A.SymbolId, AName, NESTED_KINDS);
+      if Result.Id > 0 then Exit;
+    end;
+end;
+
 function TCallResolver.ResolveTypeNameInScope(const ATypeText: string; AFileId, AScopeId: Int64; ADepth: Integer): Int64;
 const
   MAX_SCOPE_HOPS = 16; // routine -> nested routines -> class -> outer classes
   MAX_ALIAS_HOPS = 4;
-  NESTED_KINDS: TSymbolKindSet = [skClass, skInterface, skRecord, skEnum, skTypeAlias];
 
   { A plain (dotted) name: no generic arguments, no "type X" / "array of" text. }
   function IsPlainName(const AText: string): Boolean;
@@ -7541,18 +7579,6 @@ const
     Result:= (AText <> '') and IsIdentStart(AText[1]) and not AText.Contains('<') and not AText.Contains(' ');
   end;
 
-  { AName as a nested type of ATypeId or of one of its resolved ancestors, nearest first. }
-  function NestedOnChain(ATypeId: Int64; const AName: string): TSymbol;
-  begin
-    Result:= FindChildOfKind(ATypeId, AName, NESTED_KINDS);
-    if Result.Id > 0 then Exit;
-    for var A: TTypeAncestor in AncestorsOf(ATypeId) do
-      if A.Resolved and (A.SymbolId > 0) then
-      begin
-        Result:= FindChildOfKind(A.SymbolId, AName, NESTED_KINDS);
-        if Result.Id > 0 then Exit;
-      end;
-  end;
 
 begin
   var Text: string:= Trim(ATypeText);
@@ -7595,6 +7621,30 @@ begin
     end;
   end;
   Result:= ResolveTypeNameToSymbol(ATypeText, AFileId);
+  { 2.5 LIBBIND25-B: undecided only because other classes nest a type of the name -- those are not visible here }
+  if (Result = 0) and (AScopeId > 0) and IsValidIdent(Text) then Result:= TopLevelTypeInScope(Text, AFileId);
+end;
+
+function TCallResolver.TopLevelTypeInScope(const AName: string; AFileId: Int64): Int64;
+var
+  Cands: TList<TSymbol>;
+begin
+  Result:= 0;
+  var Lc: string:= LowerCase(AName);
+  if IsSystemBuiltinTypeName(Lc) or not FNameToCands.TryGetValue(Lc, Cands) then Exit;
+  for var C: TSymbol in Cands do
+    if CandInScope(AFileId, C.FileId) then
+    begin
+      var S  : TSymbol:= SymbolById(C.Id);
+      var Own: Boolean:= DeclInRefUnit(S.FileId, AFileId);
+      var Hidden: Boolean:= SameText(S.Section, 'implementation');
+      if not IsUnitLevelDecl(S) or (Trim(S.GenericParams) <> '') or (Hidden and not Own) then Continue;
+      if IsOneLineForward(S) then Continue;
+      if Hidden or (Result > 0) then Exit(0);
+      Result:= S.Id;
+    end;
+  if Result <= 0 then Exit;
+  if LibraryTypeLaterInUses(Result, AFileId, '') then Result:= 0;
 end;
 
 function TCallResolver.ChildrenOf(AParentId: Int64): TList<TSymbol>;
@@ -8422,10 +8472,11 @@ begin
     Params[C]:= ParamTypeKey(AFit[C].Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
     if not SignatureArityRange(AFit[C].Signature, Lo, Hi) or (Length(Params[C]) <> Hi) or (AArgCount > Hi) then Exit;
     { X9: each parameter type resolved where the candidate is declared -- `TFoo` there may be another unit's TFoo
-      than the argument's }
+      than the argument's; 2.5 LIBBIND25-B: a type nested in the candidate's class (TLabelKind of TContactPhone,
+      one of eight in FMX.AddressBook.Types) by the scope rule the argument is typed with }
     SetLength(Ids[C], AArgCount);
     for var I:= 0 to AArgCount - 1 do
-      Ids[C][I]:= ResolveTypeNameToSymbol(ParamTypeOfKey(Params[C][I]), AFit[C].FileId);
+      Ids[C][I]:= ResolveTypeNameInScope(ParamTypeOfKey(Params[C][I]), AFit[C].FileId, AFit[C].ParentId);
   end;
   Decided:= False;
   Keep   := TList<TSymbol>.Create;
@@ -8963,7 +9014,7 @@ var
   // declares no `Implicit` operator -- never takes a number (NUM_NEVER_KEY); TDateTime / TDate / TTime are
   // Doubles; anything else (an alias, a subrange, a record with operators, a type the index does not hold) stays
   // as it is, which NumParamOf reads as doubt.
-  function MappedKey(const AParamKey: string; AFile: Int64): string;
+  function MappedKey(const AParamKey: string; const ACand: TSymbol): string;
   begin
     Result:= AParamKey;
     var Colon  : Integer:= Pos(':', AParamKey);
@@ -8973,7 +9024,7 @@ var
     if (Colon = 0) or (TypeKey = '') or (ParamFamily(TypeKey) <> pfOther) or NumIsKnownArray(TypeKey) then Exit;
     if MatchStr(Leaf, ['tdatetime', 'tdate', 'ttime']) then Exit(Prefix + 'double');
     if Leaf = 'tobject' then Exit(Prefix + NUM_NEVER_KEY); { System.pas is often not indexed }
-    var Id: Int64:= ResolveTypeNameToSymbol(TypeKey, AFile);
+    var Id: Int64:= ResolveTypeNameInScope(TypeKey, ACand.FileId, ACand.ParentId);
     if Id <= 0 then Exit;
     var Kind : TSymbolKind:= SymbolById(Id).Kind;
     var Never: Boolean    := Kind in [skClass, skInterface, skEnum, skRecord];
@@ -9024,7 +9075,7 @@ var
       for var I:= 0 to AArgCount - 1 do
         if Diff[I] then
         begin
-          Cls[C][I]:= NumParamOf(MappedKey(Params[C][I], AFit[C].FileId), Args[I]);
+          Cls[C][I]:= NumParamOf(MappedKey(Params[C][I], AFit[C]), Args[I]);
           Result   := Result and (Cls[C][I].Cls <> npDoubt);
           Live[C]  := Live[C] and (Cls[C][I].Cls <> npNever);
         end;
@@ -9486,7 +9537,7 @@ begin
   if FUnitFiles = nil then
   begin
     FUnitFiles:= TObjectDictionary<string, TList<Int64>>.Create([doOwnsValues]);
-    for var Id: Int64 in FStore.GetAllFileIds do
+    for var Id: Int64 in FStore.GetUnitFileIds do { 2.5 LIBBIND25: a non-unit proves no absence }
     begin
       var Path: string:= FStore.GetFilePath(Id);
       if not SameText(ExtractFileExt(Path), '.pas') then Continue;
@@ -11097,6 +11148,12 @@ begin
   FWith.Statements.Add(AFileId, Result);
 end;
 
+function TCallResolver.DeclaredResultTypeId(const ARoutine: TSymbol): Int64;
+begin
+  var RetType: string:= SignatureReturnType(ARoutine.Signature);
+  Result:= if RetType = '' then 0 else ResolveTypeNameInScope(RetType, ARoutine.FileId, ARoutine.ParentId);
+end;
+
 function TCallResolver.TypeOfMember(ATypeId: Int64; const AName: string): Int64;
 var
   M     : TSymbol;
@@ -11112,7 +11169,7 @@ begin
   Target:= LookupMethodOnType(ATypeId, AName, 0, True, Conf);
   if (Target <= 0) or (Conf <> 'certain') then Exit;
   R:= SymbolById(Target);
-  if IsParenlessCallable(R) then Result:= ResolveTypeNameToSymbol(SignatureReturnType(R.Signature), R.FileId);
+  if IsParenlessCallable(R) then Result:= DeclaredResultTypeId(R);
 end;
 
 function TCallResolver.ChainSegmentValue(ATypeId: Int64; const AName: string; var AResolveFile: Int64): TSymbol;
@@ -11417,8 +11474,7 @@ begin
       written. }
     for S in Matches do
     begin
-      RetType:= SignatureReturnType(S.Signature);
-      TypeId := if RetType = '' then 0 else ResolveTypeNameToSymbol(RetType, S.FileId);
+      TypeId:= DeclaredResultTypeId(S);
       if (TypeId = 0) or ((Result > 0) and (TypeId <> Result)) then Exit(0);
       Result:= TypeId;
     end;
@@ -11884,7 +11940,7 @@ begin
       var Conf: string;
       var FnId: Int64:= LookupMethodOnType(LT, Segs[0], CallArgs, True, Conf);
       if (FnId > 0) and (Conf = 'certain') then
-        Result:= ResolveTypeNameToSymbol(SignatureReturnType(SymbolById(FnId).Signature), SymbolById(FnId).FileId);
+        Result:= DeclaredResultTypeId(SymbolById(FnId));
     end;
     if (Result = 0) and not CallHead then Txt:= WithMemberTypeText(LT, Segs[0], TxtFile, TxtLine);
     for J:= 1 to High(Segs) do
@@ -13411,14 +13467,13 @@ var
       var Shared: string:= ChainMemberText(AOwner, Name, True, SharedFile, SharedScope);
       if Shared = '' then Exit;
       AStepText:= NormalizeTypeLeaf(Shared);
-      Exit(DerefPointerAlias(ResolveTypeNameToSymbol(Shared, SharedFile)));
+      Exit(DerefPointerAlias(ResolveTypeNameInScope(Shared, SharedFile, SharedScope)));
     end;
     if Target <= 0 then Exit;
     var Method: TSymbol:= SymbolById(Target);
     var RetType: string:= SignatureReturnType(Method.Signature);
     AStepText:= NormalizeTypeLeaf(RetType);
-    if RetType <> '' then
-      Result:= DerefPointerAlias(ResolveTypeNameToSymbol(RetType, Method.FileId));
+    Result:= DerefPointerAlias(DeclaredResultTypeId(Method));
   end;
 
   { Item 4: the last segment's plain name -- `Mk` of `Mk('a')` -- or '' for a
@@ -18156,7 +18211,7 @@ begin
   var Conf: string;
   var Target:= LookupMethodOnType(Parent, Rest, 0, False, Conf);
   if (Target > 0) and (Conf = 'certain') then
-    Result:= ResolveTypeNameToSymbol(SignatureReturnType(SymbolById(Target).Signature), SymbolById(Target).FileId);
+    Result:= DeclaredResultTypeId(SymbolById(Target));
 end;
 
 { 1.71: a type text that is an inline `record ..` (packed or not), not a name. }

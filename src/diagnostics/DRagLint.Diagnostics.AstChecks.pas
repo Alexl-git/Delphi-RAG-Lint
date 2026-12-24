@@ -3370,7 +3370,7 @@ var
     'value cast' like TDateTime(d) is not a downcast). Name-only heuristic for the
     no-store file-harness path; backs unsafe-typecast-without-is. When a store is
     present it is authoritative (tcClass). }
-  function LooksLikeClassType(const T: string): Boolean;
+  function LooksLikeClassType(const T: string; pMayBeRoutine: Boolean = False): Boolean;
   var
     S, L: string;
     C   : TTypeCategory;
@@ -3398,9 +3398,10 @@ var
     if not Result then Exit;
     C:= CatOf(S);
     { 2.5 LOOKSLIKECLASS25: the lower-case-prefix shape (TfrmMain, TcxGrid) is also the shape of an ordinary
-      routine name (ThenAlwaysLeaves(G)), so the shape alone proves nothing: the index must know the name as a
-      class, or this file must declare it as a type. }
-    if (not CharInSet(S[2], ['A'..'Z'])) and (C <> tcClass) and (not FileTypes.ContainsKey(LowerCase(S))) then
+      routine name (ThenAlwaysLeaves(G)), so where the name can be a call (pMayBeRoutine) the shape alone proves
+      nothing: the index must know the name as a class, or this file must declare it as a type. A name read from a
+      declaration is a type already. }
+    if pMayBeRoutine and (not CharInSet(S[2], ['A'..'Z'])) and (C <> tcClass) and (not FileTypes.ContainsKey(LowerCase(S))) then
     begin
       Result:= False;
       Exit;
@@ -4012,7 +4013,7 @@ var
              and not (OperandIsCodeTokenLiteral(L) or OperandIsCodeTokenLiteral(R));
   end;
 
-  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@2153, deep-nesting@77c1, cyclomatic-complexity@83f6, cognitive-complexity@a636 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@5c46, deep-nesting@77c1, cyclomatic-complexity@83f6, cognitive-complexity@a636 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-24 v250 INT25: receiver-cast exemption added; deferral stands
   var
     I     : Integer    ;
     Op    : TTSNode    ;
@@ -4338,7 +4339,9 @@ var
       begin
         var Un: string:= NodeStr(Entity);
         var FactLeafU: string;
-        if LooksLikeClassType(Un) and not SameText(Un, 'TObject') then
+        { a cast whose result is used as an object, TfrmMain(Sender).Caption, is not a call of a Boolean / statement routine }
+        var IsReceiver: Boolean:= (not N.Parent.IsNull) and (N.Parent.NodeType = 'exprDot');
+        if LooksLikeClassType(Un, not IsReceiver) and not SameText(Un, 'TObject') then
         begin
           Args:= N.ChildByField('args');
           if (not Args.IsNull) and (Args.NamedChildCount = 1) then
@@ -8499,13 +8502,14 @@ var
   end;
 
   { 2.5 FPFIX25-1: the concatenation is SQL text, not a path: its leftmost operand is a string literal
-    that starts with an SQL statement verb (`Q.Open('SELECT * FROM ' + T)`, FireDAC / dataset Open). }
+    that starts with an SQL statement verb and a blank (`Q.Open('SELECT * FROM ' + T)`, FireDAC / dataset Open).
+    2.5 SQLINJNEG25: a folder named like a verb (`'Update\' + FileName`) is a path. }
   function IsSqlText(const AConcat: TTSNode): Boolean;
   begin
     var Lhs: TTSNode:= AConcat;
     while (not Lhs.IsNull) and (Lhs.NodeType = 'exprBinary') do Lhs:= Lhs.ChildByField('lhs');
     Result:= (not Lhs.IsNull) and (Lhs.NodeType = 'literalString')
-      and TRegEx.IsMatch(NodeStr(Lhs), '^''\s*(SELECT|WITH|INSERT|UPDATE|DELETE|MERGE|EXECUTE|EXEC)\b', [roIgnoreCase]);
+      and TRegEx.IsMatch(NodeStr(Lhs), '^''\s*(SELECT|WITH|INSERT|UPDATE|DELETE|MERGE|EXECUTE|EXEC)(\s|''$)', [roIgnoreCase]);
   end;
 
   procedure Visit(const N: TTSNode);

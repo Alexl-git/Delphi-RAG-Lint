@@ -11,13 +11,16 @@ unit PipeMod.ConfFixture.Excel;
   * MIXED    -- a column of numbers and text: delivered as text + W_MIXED_COLUMN (the warning the suite expects)
   * EMPTY    -- a header row and no data
   * BIG      -- generated rows (cancel / memory); at most BIG_MAX rows (a sheet holds 1 048 576)
-  Excel is read-only: the write checks of the suite are skipped by the caps. Test-only. }
+  The write groups (2.4: the kind writes) use a sample of its own: no blob, bytes or f32 / f64 (a sheet has no blob, and a
+  number with a fraction reads back as dec), i64 in place of i32. Test-only. }
 
 interface
 
 uses
   System.SysUtils,
   System.JSON,
+  DRagLint.PipeMod.Protocol,
+  DRagLint.PipeMod.Wire,
   PipeMod.ConfFixtures;
 
 const
@@ -43,8 +46,7 @@ type
     /// <summary>The read conn of the prepared workbook.</summary>
     /// <returns>A new object.</returns>
     function ReadConn: TJSONObject; override;
-    /// <summary>A conn naming a workbook in pDir (excel is read-only; the suite skips the write groups by the caps).
-    /// </summary>
+    /// <summary>A conn naming a new workbook in pDir.</summary>
     /// <param name="pDir">The folder.</param>
     /// <returns>A new object.</returns>
     function WriteConn(const pDir: string): TJSONObject; override;
@@ -59,6 +61,25 @@ type
     /// <summary>The workbook (C-RO hashes it before and after).</summary>
     /// <returns>The absolute path.</returns>
     function FixtureFiles: TArray<string>; override;
+    /// <summary>ID i64, T text, D dec, G bool, S ts, Y date, M text with line breaks.</summary>
+    /// <returns>The columns.</returns>
+    function SampleColumns: TArray<TPipeModColumn>; override;
+    /// <summary>Nine rows, one with a NULL text.</summary>
+    /// <returns>The rows.</returns>
+    function SampleRows: TArray<TPipeModRow>; override;
+    /// <summary>A i64, B text.</summary>
+    /// <returns>The columns.</returns>
+    function NoKeyColumns: TArray<TPipeModColumn>; override;
+    /// <summary>ALLTYPES has an i64 beyond 2^53: the import writes it as text and says so.</summary>
+    /// <returns>W_PRECISION_TEXT.</returns>
+    function ExpectedImportWarnings: TArray<string>; override;
+    /// <summary>MIXED on top of the common tables: a table whose import gives back the exported chain.</summary>
+    /// <returns>ALLTYPES, EMPTY, MIXED.</returns>
+    function CliTables: TArray<string>; override;
+    /// <summary>The text cell of W_PRECISION_TEXT makes ALLTYPES.ID a text column in the new workbook.</summary>
+    /// <param name="pTable">A name of CliTables.</param>
+    /// <returns>True for ALLTYPES.</returns>
+    function ImportChangesTypes(const pTable: string): Boolean; override;
   end;
 
 implementation
@@ -67,8 +88,6 @@ uses
   System.Classes,
   System.IOUtils,
   System.Math,
-  DRagLint.PipeMod.Protocol,
-  DRagLint.PipeMod.Wire,
   PipeMod.XlsxFixture;
 
 const
@@ -82,6 +101,9 @@ const
   XML_HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + #13#10;
   SHEET_NAMES: array[0..3] of string = ('ALLTYPES', 'MIXED', 'EMPTY', 'BIG');
   UNITS_PER_HOUR = 36_000_000;
+  SAMPLE_ROWS = 9;
+  SAMPLE_NULL_ROW = 2;
+  SAMPLE_YEAR = 2023;
   ID_MAX = '9223372036854775807';
   { cellXfs index -> number format: 1 = 14 (date), 2 = 22 (date and time) }
   STYLES = XML_HEAD + '<styleSheet xmlns="' + NS_MAIN + '"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font>' +
@@ -359,6 +381,42 @@ end;
 function TPmConfExcelFixture.BadOpenConn(const pPath: string): TJSONObject;
 begin
   Result := ConnOn(TPath.Combine(pPath, WORKBOOK_NAME));
+end;
+
+function TPmConfExcelFixture.SampleColumns: TArray<TPipeModColumn>;
+begin
+  Result := [Col('ID', pwI64), Col('T', pwText), Col('D', pwDec), Col('G', pwBool), Col('S', pwTs), Col('Y', pwDate),
+    Col('M', pwText)];
+end;
+
+function TPmConfExcelFixture.SampleRows: TArray<TPipeModRow>;
+begin
+  Result := nil;
+  for var r := 1 to SAMPLE_ROWS do
+    Result := Result + [[TPipeModValue.OfInt(r), if r = SAMPLE_NULL_ROW then TPipeModValue.Null else
+      TPipeModValue.OfText('t' + IntToStr(r) + #$00FC), TPipeModValue.OfText(IntToStr(r) + '.5'), TPipeModValue.OfBool(
+      Odd(r)), Stamp(SAMPLE_YEAR, 1, r, r), TPipeModValue.OfStamp(PmDaysOf(EncodeDate(SAMPLE_YEAR, r, 1)), 0),
+      TPipeModValue.OfText('m' + IntToStr(r) + #10'x')]];
+end;
+
+function TPmConfExcelFixture.NoKeyColumns: TArray<TPipeModColumn>;
+begin
+  Result := [Col('A', pwI64), Col('B', pwText)];
+end;
+
+function TPmConfExcelFixture.ExpectedImportWarnings: TArray<string>;
+begin
+  Result := [W_PRECISION_TEXT];
+end;
+
+function TPmConfExcelFixture.CliTables: TArray<string>;
+begin
+  Result := inherited CliTables + ['MIXED'];
+end;
+
+function TPmConfExcelFixture.ImportChangesTypes(const pTable: string): Boolean;
+begin
+  Result := pTable = KeyedTable;
 end;
 
 function TPmConfExcelFixture.FixtureFiles: TArray<string>;
