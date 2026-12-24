@@ -801,8 +801,8 @@ begin
     { 2.6 DECLAREDIF26: T = (a, b = 5) and set of (a, b) declare their values in the unit too. }
     if FParen = 0 then
     begin
-      FInEnum:= (AText = '(') and (FSection = secType) and (FBlocks.Count = 0)
-        and ((FState = dsTypeBody) or ((FState = dsSkipToSemi) and SameText(FPrevTok, 'of')));
+      var TypeText: Boolean:= (FState = dsTypeBody) or ((FState = dsSkipToSemi) and SameText(FPrevTok, 'of'));
+      FInEnum:= TypeText and (AText = '(') and (FSection = secType) and (FBlocks.Count = 0);
       FEnumNext:= FInEnum;
     end;
     Inc(FParen);
@@ -819,7 +819,10 @@ begin
   begin
     if FInEnum and (FParen = 1) then
     begin
-      if AIsIdent and FEnumNext then AddDecl(AText, False, False, Default(TPPValue));
+      if AIsIdent and FEnumNext then
+      begin
+        AddDecl(AText, False, False, Default(TPPValue));
+      end;
       FEnumNext:= AText = ',';
     end;
     FPrevTok:= AText;

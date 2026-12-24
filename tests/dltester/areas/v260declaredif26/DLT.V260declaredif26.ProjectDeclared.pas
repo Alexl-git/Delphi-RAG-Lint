@@ -135,11 +135,15 @@ end;
 { The probes of one DB as ';A;B;', in name order. }
 function ProbeRows(const pExe, pCwd, pDb: string): string;
 begin
-  Result:= ';';
+  var Names: TArray<string>:= [''];
   for var Line: string in TT4.OutOf(pExe, pCwd, ['sql', '--query', ProbesSql, '--db', pDb]).Split([#13, #10]) do
   begin
-    if Line.Trim.StartsWith('Pr') then Result:= Result + Line.Trim + ';';
+    if Line.Trim.StartsWith('Pr') then
+    begin
+      Names:= Names + [Line.Trim];
+    end;
   end;
+  Result:= string.Join(';', Names + ['']);
 end;
 
 procedure TDLV260DeclaredIfTest.SetupFixture;
@@ -243,12 +247,14 @@ begin
   var Resolver: TPPUnitSourceResolver:= TPPUnitSourceResolver.Create(Profile, nil, nil, nil);
   var Hold: IPPUnitSource:= Resolver;
   Resolver.AddUnitFiles([pSystemPas], nil);
-  Result:= '';
+  var Answers: TArray<string>:= nil;
   for var N: string in pNames do
   begin
     var V: TPPValue;
-    Result:= Result + (if Hold.LookupInUnit('System', N, V) = pnkDeclared then '1' else '0');
+    var Kind: TPPNameKind:= Hold.LookupInUnit('System', N, V);
+    Answers:= Answers + [if Kind = pnkDeclared then '1' else '0'];
   end;
+  Result:= string.Join('', Answers);
 end;
 
 procedure TDLV260DeclaredIfTest.P5_CompilerNamesFollowTheTarget;

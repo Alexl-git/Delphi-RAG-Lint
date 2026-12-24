@@ -184,6 +184,8 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AskLibrary(const AUnit, AName: string): TAnswer;
+    /// <summary>Fills FLibUnits from the file lists of the library DBs, once per resolver.</summary>
+    procedure LoadLibraryUnits;
     /// <summary>True when a library DB holds the unit AUnit (scoped or unscoped name, any case), so a
     /// name AskLibrary did not find in it is proven absent.</summary>
     /// <param name="AUnit">The unit name as the uses clause spells it.</param>
@@ -579,15 +581,20 @@ begin
     end, AValue);
 end;
 
+// The qualified name without its last part ('' for an undotted name).
+function OwnerName(const pQualifiedName: string): string;
+begin
+  Result:= Copy(pQualifiedName, 1, LastDelimiter('.', pQualifiedName) - 1);
+end;
+
 // 2.6 DECLAREDIF26: a value of an enumeration declared at unit level is named Unit.TEnum.Value in the
 // index and visible as Value: True when pSym is one of the unit pUnit (scoped or unscoped name).
 function IsEnumValueOfUnit(const pSym: TSymbol; const pUnit: string): Boolean;
 begin
   Result:= False;
-  if (pSym.Kind <> skEnumValue) or (pSym.Section = 'implementation') then Exit;
-  var Owner: string:= LowerCase(pSym.QualifiedName);
-  for var I: Integer:= 1 to 2 do Owner:= Copy(Owner, 1, LastDelimiter('.', Owner) - 1);
-  Result:= (Owner = LowerCase(pUnit)) or ((not pUnit.Contains('.')) and Owner.EndsWith('.' + LowerCase(pUnit)));
+  if (pSym.Kind <> skEnumValue) or SameText(pSym.Section, 'implementation') then Exit;
+  var UnitName: string:= OwnerName(OwnerName(pSym.QualifiedName));
+  Result:= SameText(UnitName, pUnit) or ((not pUnit.Contains('.')) and EndsText('.' + pUnit, UnitName));
 end;
 
 // FindSymbolsByNameAnyCase that answers nothing when the DB is busy or locked.
@@ -667,29 +674,31 @@ begin
   end;
 end;
 
-function TPPUnitSourceResolver.LibraryHoldsUnit(const AUnit: string): Boolean;
+procedure TPPUnitSourceResolver.LoadLibraryUnits;
 begin
-  if FLibUnits = nil then
+  if Assigned(FLibUnits) then Exit;
+  FLibUnits:= TDictionary<string, Boolean>.Create;
+  for var S: ISymbolStore in FLibStores do
   begin
-    FLibUnits:= TDictionary<string, Boolean>.Create;
-    for var S: ISymbolStore in FLibStores do
+    for var Stamp: TFileStamp in S.GetAllFileStamps do
     begin
-      for var Stamp: TFileStamp in S.GetAllFileStamps do
+      if not SameText(ExtractFileExt(Stamp.Path), '.pas') then Continue;
+      var Tail: string:= LowerCase(TPath.GetFileNameWithoutExtension(Stamp.Path));
+      FLibUnits.AddOrSetValue(Tail, True);
+      while Tail.Contains('.') do
       begin
-        if not SameText(ExtractFileExt(Stamp.Path), '.pas') then Continue;
-        var Tail: string:= LowerCase(TPath.GetFileNameWithoutExtension(Stamp.Path));
+        Tail:= Copy(Tail, Pos('.', Tail) + 1, MaxInt);
         FLibUnits.AddOrSetValue(Tail, True);
-        while Tail.Contains('.') do
-        begin
-          Tail:= Copy(Tail, Pos('.', Tail) + 1, MaxInt);
-          FLibUnits.AddOrSetValue(Tail, True);
-        end;
       end;
     end;
   end;
-  Result:= FLibUnits.ContainsKey(LowerCase(AUnit));
 end;
 
+function TPPUnitSourceResolver.LibraryHoldsUnit(const AUnit: string): Boolean;
+begin
+  LoadLibraryUnits;
+  Result:= FLibUnits.ContainsKey(LowerCase(AUnit));
+end;
 function TPPUnitSourceResolver.IsCompilerIntrinsic(const AName: string): Boolean;
 var
   Target: Integer;
@@ -756,8 +765,14 @@ begin
         a name the compiler declares itself. }
       if A.Kind = pnkUnknown then
       begin
-        if SameText(AUnit, SYSTEM_UNIT) and IsCompilerIntrinsic(AName) then A.Kind:= pnkDeclared
-        else if not LibraryHoldsUnit(AUnit) then A.Kind:= pnkNoEvidence;
+        if SameText(AUnit, SYSTEM_UNIT) and IsCompilerIntrinsic(AName) then
+        begin
+          A.Kind:= pnkDeclared;
+        end
+        else if not LibraryHoldsUnit(AUnit) then
+        begin
+          A.Kind:= pnkNoEvidence;
+        end;
       end;
       FAnswers.AddOrSetValue(Key + '.' + LowerCase(AName), A);
     end;
