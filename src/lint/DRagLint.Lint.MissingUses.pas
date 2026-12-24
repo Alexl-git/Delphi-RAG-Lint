@@ -23,9 +23,9 @@ unit DRagLint.Lint.MissingUses;
   since the index records no receiver past 512 chars); the source still holds the name
   at the indexed position (a stale index answers nothing); no declaration of
   that name exists in this file (locals, fields, generic parameters...); no
-  unit-level interface declaration of it lives in this unit, in System/SysInit
-  or in any unit the text already uses; and at least one does live in some
-  other unit. Inside a method body a name that is a member of ANY class is
+  unit-level interface declaration of it -- spelled in any letter case -- lives
+  in this unit, in System/SysInit or in any unit the text already uses; and at
+  least one does live in some other unit. Inside a method body a name that is a member of ANY class is
   skipped (an inherited member the index could not see), and inside a routine
   holding a `with` a name that is a member of any type is skipped. Code in an
   inactive preprocessor branch has no refs, so it is never reported. Several
@@ -275,6 +275,9 @@ const
   MAX_LISTED_CANDIDATES = 5;
   MAX_CYCLE_VISITS      = 20000;
   MAX_NESTING           = 32; { routine nesting walked out of before giving up }
+  { every kind InfoOf reads: IsTopLevelKind + IsMemberKind + enum values }
+  NAME_INFO_KINDS: TSymbolKindFilter = [skClass, skInterface, skRecord, skEnum, skEnumValue, skProcedure, skFunction,
+    skVarDecl, skConstDecl, skTypeAlias, skMethod, skConstructor, skDestructor, skProperty, skField];
 
 type
   TNameInfo = record
@@ -612,12 +615,15 @@ var
     Result:= False;
   end;
 
+  { Where AName is declared, in ANY letter case: the exact-case lookup answers the
+    other spellings only when nothing has this one, so ApfPdEng.DWord hid
+    Winapi.Windows.DWORD and a file using Winapi.Windows was reported. }
   function InfoOf(const AName: string): TNameInfo;
   begin
     if Infos.TryGetValue(LowerCase(AName), Result) then Exit;
     Result:= Default(TNameInfo);
     for var Si: Integer:= 0 to High(Stores) do
-      for var S: TSymbol in Stores[Si].FindSymbolsByExactName(AName) do
+      for var S: TSymbol in Stores[Si].FindSymbolsByNameOfKinds(AName, NAME_INFO_KINDS) do  // dl:ok multiple-loop-jumps@6eef -- REVIEWED 2026-12-23 XFP26-2: each Continue sets one class of declaration aside (member, not visible, already in scope); one test for all three would hide the order the contract states
       begin
         if not SameText(S.Name, AName) then Continue;
         if IsMemberKind(S.Kind) then
