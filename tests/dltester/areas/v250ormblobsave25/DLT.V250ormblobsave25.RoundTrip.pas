@@ -33,6 +33,7 @@ type
     FHandLog: string;
     FHandAfter: string;
     FPlusLog: string;
+    FCurrentLog: string;
     procedure Generate;
     procedure RunUpdate;
     procedure RunProbe;
@@ -58,6 +59,9 @@ type
     [Test] procedure HandSetAsMemoIsReportedAndKept;
     /// <summary>Control: a hand-changed value behind the old accessor (`Obj.RANK + 1`) is still hand code.</summary>
     [Test] procedure ControlHandValueStaysRefused;
+    /// <summary>With --save-form current every column takes .Value:=, so an old .AsString:= line of a VARCHAR column proves
+    /// nothing about its origin: region 9 is refused, as before 2.5.</summary>
+    [Test] procedure CurrentFormKeepsOldLinesRefused;
   end;
 
 implementation
@@ -142,6 +146,9 @@ begin
   FFx.Put(OLD_UNIT, Old.Replace('.AsString:= Obj.NOTES.Text', '.AsMemo:= Obj.NOTES.Text'));
   FHandLog:= TT3.Go(FFx, Args + ['--apply']).Both;
   FHandAfter:= FFx.Text(OLD_UNIT);
+  { the text BLOB line in its current form: a refusal can only come from the .AsString / .AsInteger lines }
+  FFx.Put(OLD_UNIT, Old.Replace('.AsString:= Obj.NOTES.Text', '.AsWideMemo:= Obj.NOTES.Text'));
+  FCurrentLog:= TT3.Go(FFx, Args + ['--save-form', 'current']).Both;
   FFx.Put(OLD_UNIT, Old);
   var R: TDLProcResult:= TT3.Go(FFx, Args + ['--apply']);
   FOldLog:= R.Both;
@@ -252,6 +259,12 @@ procedure TDLV250OrmBlobSave25.ControlHandValueStaysRefused;
 begin
   Assert.AreEqual('', FSetupError, 'setup');
   Assert.Contains(FPlusLog, REFUSED_9);
+end;
+
+procedure TDLV250OrmBlobSave25.CurrentFormKeepsOldLinesRefused;
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  Assert.Contains(FCurrentLog, REFUSED_9);
 end;
 
 initialization
