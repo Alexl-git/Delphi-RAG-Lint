@@ -14,7 +14,7 @@ interface
 
 uses
   DRagLint.FieldRepo.FbSchemaRead,
-  DRagLint.FieldRepo.NoneRecord;  // dl:ok uses-global-census -- REVIEWED 2026-12-24 ORMNONE26: the word off has one source, the unit that reads it; the refusal names it
+  DRagLint.FieldRepo.NoneRecord;  // dl:ok uses-global-census@bb58 -- REVIEWED 2026-12-24 ORMNONE26: the word off has one source, the unit that reads it; the refusal names it
 
 const
   /// <summary>File name of phase 1 (domains, tables, computed columns, primary keys).</summary>

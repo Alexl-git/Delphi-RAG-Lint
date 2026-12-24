@@ -214,7 +214,7 @@ type
     Line: Integer;
   end;
 
-  TDdlParser = class  // dl:ok high-response@d1aa -- REVIEWED 2026-11-22 FR-SCHEMA: one parser object holds the token list and the model being built; the clause routines share both
+  TDdlParser = class  // dl:ok god-class@d1aa, high-response@d1aa -- REVIEWED 2026-12-24 ORMNONE26: the INSERT list is one more thing read from the same tokens; REVIEWED 2026-11-22 FR-SCHEMA: one parser object holds the token list and the model being built; the clause routines share both
   strict private
     FFile: string;
     FChunk: string;
@@ -234,13 +234,9 @@ type
     FNextPos: TDictionary<string, Integer>;
     { 2.6 ORMNONE26 }
     FInserts: TList<TInsert>;
-    FNone: TArray<TNoneRecord>;
     function ValueList(pOpen, pClose: Integer): TArray<string>;
     function ParseInsert: Boolean;
-    function KeyOf(const pTable: string): TArray<string>;
-    function DefaultOf(const pTable, pColumn: string): string;
-    function NoneRecordOf(const pInsert: TInsert): TArray<TNoneRecord>;
-    procedure ApplyInserts;
+    procedure KeepInsertOrUnknown;
     procedure Fail(pLine: Integer; const pMsg: string);
     procedure AddUnknown(const pFile: string; pLine: Integer; const pText: string);
     function IntAt(var pIdx: Integer): Int64;
@@ -1483,31 +1479,38 @@ begin
     FInserts.Add(VInsert);
 end;
 
-function TDdlParser.KeyOf(const pTable: string): TArray<string>;
+{ the end of the statement dispatcher: an INSERT is judged after the last file, anything else is unknown }
+procedure TDdlParser.KeepInsertOrUnknown;
+begin
+  if not ParseInsert then
+    AddUnknown(FFile, FToks[0].Line, FChunk);
+end;
+
+function KeyOf(const pModel: TFbSchemaModel; const pTable: string): TArray<string>;
 begin
   Result := nil;
-  for var VConstraint: TFbConstraint in FConstraints do
+  for var VConstraint: TFbConstraint in pModel.Constraints do
     if SameText(VConstraint.Kind, 'PK') and SameText(VConstraint.TableName, pTable) then
       Exit(VConstraint.Columns);
 end;
 
 { the effective default of a column without the word DEFAULT; '' without one }
-function TDdlParser.DefaultOf(const pTable, pColumn: string): string;
+function DefaultOf(const pModel: TFbSchemaModel; const pTable, pColumn: string): string;
 begin
   Result := '';
-  for var VColumn: TFbColumn in FColumns do
+  for var VColumn: TFbColumn in pModel.Columns do
     if SameText(VColumn.TableName, pTable) and SameText(VColumn.ColumnName, pColumn) then
       Result := VColumn.DefaultSource.Trim;
   if StartsText(DEFAULT_PREFIX, Result) then
     Result := Trim(Copy(Result, Length(DEFAULT_PREFIX) + 1, MaxInt));
 end;
 
-{ the none record the INSERT is, as one element; nil when it is none, or its table has one already }
-function TDdlParser.NoneRecordOf(const pInsert: TInsert): TArray<TNoneRecord>;
+{ the none record the INSERT is, as one element; nil when it is none, or pKept has one of its table already }
+function NoneRecordOf(const pModel: TFbSchemaModel; const pInsert: TInsert; const pKept: TArray<TNoneRecord>): TArray<TNoneRecord>;
 begin
   Result := nil;
-  var VKey: TArray<string> := KeyOf(pInsert.Table);
-  if (VKey = nil) or (NoneRecordIndex(FNone, pInsert.Table) >= 0) then
+  var VKey: TArray<string> := KeyOf(pModel, pInsert.Table);
+  if (VKey = nil) or (NoneRecordIndex(pKept, pInsert.Table) >= 0) then
     Exit;
   var VKeys: Integer := 0;
   var VPairs: TArray<string> := nil;
@@ -1518,7 +1521,7 @@ begin
       Exit;
     if VIsKey then
       Inc(VKeys);
-    if VIsKey or (pInsert.Values[VIdx] <> DefaultOf(pInsert.Table, pInsert.Columns[VIdx])) then
+    if VIsKey or (pInsert.Values[VIdx] <> DefaultOf(pModel, pInsert.Table, pInsert.Columns[VIdx])) then
       VPairs := VPairs + [pInsert.Columns[VIdx] + '=' + pInsert.Values[VIdx]];
   end;
   if VKeys = Length(VKey) then
@@ -1528,17 +1531,6 @@ begin
       on ENoneRecordError do
         Result := nil; { a value that is no literal, or too long to keep: the statement is listed as unknown }
     end;
-end;
-
-procedure TDdlParser.ApplyInserts;
-begin
-  for var VInsert: TInsert in FInserts do
-  begin
-    var VRecord: TArray<TNoneRecord> := NoneRecordOf(VInsert);
-    if VRecord = nil then
-      AddUnknown(VInsert.FileName, VInsert.Line, VInsert.Statement);
-    FNone := FNone + VRecord;
-  end;
 end;
 
 function TDdlParser.IsPsqlModule: Boolean;
@@ -1563,9 +1555,8 @@ begin
     Inc(FSkipped);
 end;
 
-procedure TDdlParser.Statement(const pChunk: string; pFirstLine: Integer; pInBlock: Boolean);  // dl:ok too-many-exit-points@b636 -- REVIEWED 2026-12-01 RG-MODEL.2: statement dispatcher, one guard Exit per statement kind (schema 8 added ALTER SEQUENCE / ALTER INDEX / COMMENT ON / CREATE INDEX)
+procedure TDdlParser.Statement(const pChunk: string; pFirstLine: Integer; pInBlock: Boolean);  // dl:ok too-many-exit-points@b63f -- REVIEWED 2026-12-01 RG-MODEL.2: statement dispatcher, one guard Exit per statement kind (schema 8 added ALTER SEQUENCE / ALTER INDEX / COMMENT ON / CREATE INDEX)
 var
-  VUnknown: TFbDdlUnknown;
   VIdx: Integer;
   VTemporary, VUnique, VDescending: Boolean;
 begin
@@ -1633,15 +1624,8 @@ begin
   begin
     ParseComment;
     Exit;
-  end
-  else if ParseInsert then
-    Exit;
-  VUnknown := Default(TFbDdlUnknown);
-  VUnknown.FileName := FFile;
-  VUnknown.Line := FToks[0].Line;
-  VUnknown.Text := LeftStr(string.Join(' ', Trim(pChunk).Split([#13, #10, #9, ' '], TStringSplitOptions.ExcludeEmpty)),
-    UNKNOWN_TEXT_MAX);
-  FUnknown.Add(VUnknown);
+  end;
+  KeepInsertOrUnknown;
 end;
 
 procedure TDdlParser.Feed(const pText, pFileName: string);
@@ -1847,7 +1831,6 @@ begin
     FConstraints[VIdx] := VFk;
   end;
   ApplyPending;
-  ApplyInserts;
 end;
 
 function TDdlParser.Result(const pDatabase: string): TFbDdlResult;
@@ -1868,9 +1851,15 @@ begin
   Result.Model.Indices := FIndices.ToArray;
   Result.Model.FactsVersion := REPO_SCHEMA_VERSION_REGEN;
   SortSchemaModel(Result.Model);
+  for var VInsert: TInsert in FInserts do
+  begin
+    var VRecord: TArray<TNoneRecord> := NoneRecordOf(Result.Model, VInsert, Result.NoneRecords);
+    if VRecord = nil then
+      AddUnknown(VInsert.FileName, VInsert.Line, VInsert.Statement);
+    Result.NoneRecords := Result.NoneRecords + VRecord;
+  end;
   Result.Unknown := FUnknown.ToArray;
   Result.SkippedBlockStatements := FSkipped;
-  Result.NoneRecords := FNone;
 end;
 
 { ---- API -------------------------------------------------------------------- }

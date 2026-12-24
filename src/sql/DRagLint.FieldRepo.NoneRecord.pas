@@ -156,7 +156,7 @@ begin
 end;
 
 { one TABLE:COLUMN=value;... or TABLE:off }
-function ParseNoneRecord(const pOption: string): TNoneRecord;  // dl:ok duplicate-code -- REVIEWED 2026-12-24 ORMNONE26: the frame of ParseDomainBind (NAME:key=value, off / none); the two differ in the pair syntax, the error class and every message, a shared routine would take all of them as parameters
+function ParseNoneRecord(const pOption: string): TNoneRecord;  // dl:ok duplicate-code@1675 -- REVIEWED 2026-12-24 ORMNONE26: the frame of ParseDomainBind (NAME:key=value, off / none); the two differ in the pair syntax, the error class and every message, a shared routine would take all of them as parameters
 begin
   Result:= Default(TNoneRecord);
   var At: Integer:= pOption.IndexOf(':');

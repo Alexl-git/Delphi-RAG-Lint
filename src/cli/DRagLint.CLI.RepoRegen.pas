@@ -262,7 +262,7 @@ uses
   DRagLint.FieldRepo.RegenBuildFb,
   DRagLint.FieldRepo.RegenSql,
   DRagLint.FieldRepo.RegenDdl,
-  DRagLint.FieldRepo.NoneRecord,  // dl:ok uses-global-census -- REVIEWED 2026-12-24 ORMNONE26: the word off has one source, the unit that reads it; the usage message names it
+  DRagLint.FieldRepo.NoneRecord,  // dl:ok uses-global-census@28b0 -- REVIEWED 2026-12-24 ORMNONE26: the word off has one source, the unit that reads it; the usage message names it
   DRagLint.Sql.FbConnString;
 
 const
