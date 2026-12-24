@@ -47,7 +47,8 @@ on the database host (or copy the finished file there).
 ## repo ddl -- a NEW empty database in three phase files (2.5)
 
 ```
-drag-lint repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--json]
+drag-lint repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late]
+               [--none-record "<TABLE>:<COLUMN>=<value>;..." [--save]] [--json]
 ```
 
 Writes the DDL of a NEW empty Firebird 4 database from the repository's schema-8 facts (the same statements as
@@ -56,7 +57,7 @@ regen-plan, from the same code) as three files a loader runs around its own load
 | Phase | File | Holds |
 |---|---|---|
 | 1 | `ddl-1-tables.sql` | domains (type, DEFAULT, NOT NULL, CHECK), tables with their stored columns (DEFAULT, NOT NULL, COLLATE; no key, no foreign key inside CREATE TABLE), computed columns, primary keys |
-| 2 | `ddl-2-sequences.sql` | sequences (generators), START WITH / INCREMENT BY as in the repository |
+| 2 | `ddl-2-sequences.sql` | sequences (generators), START WITH / INCREMENT BY as in the repository; then the none records (2.6), one INSERT each |
 | 3 | `ddl-3-constraints.sql` | unique keys, table CHECK constraints, foreign keys (with ON UPDATE / ON DELETE), secondary indices (and INACTIVE ones), `COMMENT ON` domains / tables / columns / sequences / indices |
 
 `--constraints-late` moves NOT NULL, DEFAULT and the domain CHECKs out of phase 1 to the head of phase 3, in this
@@ -80,6 +81,45 @@ isql -b -i ddl-2-sequences.sql  <db>
   ... the loader fills the tables, adding missing parent rows ...
 isql -b -i ddl-3-constraints.sql <db>
 ```
+
+### None records (2.6)
+
+A schema without NULL needs a row in each parent table that a child row without a real parent can point to: key 0, or
+'N/A' for a text key. That none record is repository data:
+
+```
+drag-lint repo ddl --repo app.dlrepo --output ddl --none-record "COUNTRY:ID=0;NAME='N/A'" --none-record "MEASURE:CODE='N/A'" --save
+```
+
+writes at the end of `ddl-2-sequences.sql`, before the foreign keys of phase 3:
+
+```sql
+INSERT INTO "COUNTRY" ("ID", "NAME", "CODE", "KIND", "CHANGED") VALUES (0, 'N/A', '-', x'00', CURRENT_TIMESTAMP);
+INSERT INTO "MEASURE" ("CODE", "LABEL") VALUES ('N/A', '-');
+```
+
+- Give the key and every NOT NULL column that has no default. A column that is not given takes its default, written out
+  (with `--constraints-late` the defaults do not exist yet in phase 2). A nullable column without a default is left out.
+- A value is an SQL literal in 7-bit ASCII -- `0`, `'N/A'`, `x'00'`, `DATE '2000-01-01'`, `TRUE`, `NULL` -- or a context
+  variable such as `CURRENT_TIMESTAMP`. A `;` inside quotes belongs to the text. A number for a one-byte binary column is
+  written as a byte.
+- `--save` keeps the records of the run in the repository (one `none:<TABLE>` line each in `repo info`); every later
+  `repo ddl` writes them without the option. `--none-record "COUNTRY:off" --save` removes one. A record of the run
+  replaces the whole saved record of its table.
+- Refused with exit 2, nothing written or saved: a table or column the DDL does not create, a computed column, a table
+  without a primary key, a key that is neither 0 nor 'N/A', a NOT NULL column with neither value nor default (named), a
+  record longer than 1000 characters.
+- `repo seed-fb` and `repo refresh-schema` with `--ddl` read such an INSERT back: a one-row `INSERT INTO t (...) VALUES (...)`
+  whose key columns are all 0 or 'N/A' is listed as `none record <TABLE>: ...` and kept with `--apply` (not with
+  `--select`). Every other INSERT stays an unknown statement. With `--connection` no rows are read.
+- A table without a none record gets no INSERT. regen-plan / regen-build do not write none records: their rows come from
+  the source or the seed folder.
+- A none record is a child row too: a foreign key column that defaults to 0 or 'N/A' needs the none record of that parent,
+  or a row your loader adds, else phase 3 stops naming the key.
+- A loader must not load the same key again: the primary key exists since phase 1.
+
+Proof (2.6, on copies only): a production script (121 tables) gave 36 none records through `seed-fb --ddl`; with 23 more by
+option, one for each remaining parent, all three phases ran on a new embedded Firebird 4 file in both modes.
 
 A row that breaks a key stops phase 3 with Firebird's own message, e.g.
 

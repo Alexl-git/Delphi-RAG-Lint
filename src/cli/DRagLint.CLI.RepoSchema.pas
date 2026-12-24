@@ -32,6 +32,8 @@ function IsRepoSchemaSub(const pSub: string): Boolean;
 /// writes the checked changes; `--select &lt;file&gt;` writes exactly the ids the file names (it replaces the default
 /// checks, so it is how a vanished row is deleted). A connection string's password never reaches the output, not even
 /// inside a driver error message. seed-fb on a missing repository creates it, but only when a write is requested.
+/// 2.6: the none records of a --ddl script (an INSERT whose key is 0 or 'N/A') are printed, and kept with --apply; a saved
+/// record the script does not have stays.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
 /// <para>Calls: DRagLint.CLI.RepoSchema.CommandLineFlag, DRagLint.CLI.RepoSchema.CommandLineValue, DRagLint.CLI.RepoSchema.ReadModel, DRagLint.CLI.RepoSchema.ScrubSecrets, DRagLint.CLI.RepoSchema.SyncOnRepo, Writeln</para>
@@ -62,7 +64,8 @@ uses
   DRagLint.FieldRepo.SchemaSeed,
   DRagLint.FieldRepo.FbSchemaRead,
   DRagLint.FieldRepo.FbDdl,
-  DRagLint.FieldRepo.FbImport;
+  DRagLint.FieldRepo.FbImport,
+  DRagLint.FieldRepo.NoneRecord;
 
 const
   EXIT_OK = 0;
@@ -117,8 +120,16 @@ begin
   end;
 end;
 
-{ The schema from --ddl or --connection; pWarnings gets the DDL statements the subset parser did not know. }
-function ReadModel(const pConnection, pDdl: string; out pWarnings: TArray<string>): TFbSchemaModel;
+type
+  { what a --ddl script gives beside the schema; empty for a database, which is not asked for rows }
+  TScriptExtras = record
+    { the DDL statements the subset parser did not know }
+    Warnings: TArray<string>;
+    NoneRecords: TArray<TNoneRecord>;
+  end;
+
+{ The schema from --ddl or --connection. }
+function ReadModel(const pConnection, pDdl: string; out pExtras: TScriptExtras): TFbSchemaModel;
 var
   VDdl: TFbDdlResult;
   VUnknown: TFbDdlUnknown;
@@ -126,12 +137,13 @@ var
   VSources: TFbSchemaSources;
   VDatabase: string;
 begin
-  pWarnings := nil;
+  pExtras := Default(TScriptExtras);
   if pDdl <> '' then
   begin
     VDdl := ReadDdlFiles(pDdl.Split([';'], TStringSplitOptions.ExcludeEmpty));
     for VUnknown in VDdl.Unknown do
-      pWarnings := pWarnings + [Format('unknown statement %s(%d): %s', [VUnknown.FileName, VUnknown.Line, VUnknown.Text])];
+      pExtras.Warnings := pExtras.Warnings + [Format('unknown statement %s(%d): %s', [VUnknown.FileName, VUnknown.Line, VUnknown.Text])];
+    pExtras.NoneRecords := VDdl.NoneRecords;
     Exit(VDdl.Model);
   end;
   VFb := OpenSourceConnection(pConnection, VDatabase);
@@ -181,8 +193,22 @@ begin
     Say(pJson, 'warning: ' + VLine);
 end;
 
+{ --apply keeps the none records of the script; a --select file names schema changes only }
+procedure KeepNoneRecords(pRepo: TFDConnection; const pNone: TArray<TNoneRecord>; const pSelectFile: string; pJson: Boolean);
+begin
+  if pNone = nil then
+    Exit;
+  if pSelectFile <> '' then
+    Say(pJson, 'none records: not written (--select names schema changes only; use --apply)')
+  else
+  begin
+    SaveNoneRecords(pRepo, pNone);
+    Say(pJson, Format('none records kept: %d', [Length(pNone)]));
+  end;
+end;
+
 function SyncOnRepo(const pSub, pPath: string; const pModel: TFbSchemaModel; pWrite, pJson: Boolean;
-  const pSelectFile: string; const pWarnings: TArray<string>): Integer;
+  const pSelectFile: string; const pExtras: TScriptExtras): Integer;
 var
   VRepo: TFDConnection;
   VMode: TSchemaSeedMode;
@@ -213,8 +239,10 @@ begin
     else
       for VLine in RenderChangeSetText(VSet) do
         Writeln(VLine);
-    for VLine in pWarnings + VWarn do
+    for VLine in pExtras.Warnings + VWarn do
       Say(pJson, 'warning: ' + VLine);
+    for var VNone: TNoneRecord in pExtras.NoneRecords do
+      Say(pJson, Format('none record %s: %s', [VNone.Table, VNone.Text]));
     if not pWrite then
     begin
       Say(pJson, 'dry run: nothing written (add --apply, or --select <file>, to write)');
@@ -225,6 +253,7 @@ begin
     if (VMode = ssmSeed) and (pModel.Source = 'live') then
       SetRepoMeta(VRepo, 'source_database', pModel.Database);
     PrintApplied(VRes, VMode = ssmSeed, pJson);
+    KeepNoneRecords(VRepo, pExtras.NoneRecords, pSelectFile, pJson);
   finally
     VRepo.Free;
   end;
@@ -235,7 +264,7 @@ function RunRepoSchemaVerb(const pSub, pPath, pConnection: string; pJson: Boolea
 var
   VDdl, VSelect: string;
   VModel: TFbSchemaModel;
-  VWarnings: TArray<string>;
+  VExtras: TScriptExtras;
 begin
   VDdl := CommandLineValue('--ddl');
   VSelect := CommandLineValue('--select');
@@ -250,8 +279,8 @@ begin
     Exit(EXIT_FAIL);
   end;
   try
-    VModel := ReadModel(pConnection, VDdl, VWarnings);
-    Result := SyncOnRepo(pSub, pPath, VModel, (CommandLineFlag('--apply') or (VSelect <> '')) and not CommandLineFlag('--dry-run'), pJson, VSelect, VWarnings);
+    VModel := ReadModel(pConnection, VDdl, VExtras);
+    Result := SyncOnRepo(pSub, pPath, VModel, (CommandLineFlag('--apply') or (VSelect <> '')) and not CommandLineFlag('--dry-run'), pJson, VSelect, VExtras);
   except
     on E: EFrChangeSetError do
     begin

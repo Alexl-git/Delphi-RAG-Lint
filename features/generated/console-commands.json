@@ -11811,8 +11811,8 @@
       "title": "Database regeneration: plan, build and verify",
       "about": "Plans, builds and verifies a NEW Firebird database from the field repository and a source database; never writes the source -- the swap stays yours",
       "wikiPage": "repo-regen-db",
-      "usage": "repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--json]",
-      "summary": "(2.5; the DDL of a NEW empty Firebird 4 database from the repository's schema-8 facts, in three files, each one transaction and runnable on its own: ddl-1-tables.sql = domains, tables, computed columns, primary keys (no foreign key inside CREATE TABLE); ddl-2-sequences.sql = sequences; ddl-3-constraints.sql = unique keys, CHECK constraints, foreign keys, secondary indices, comments -- a loader fills the tables between phase 2 and 3; NOT NULL / DEFAULT stay in phase 1 unless --constraints-late moves them and the domain CHECKs to the head of phase 3 (ALTER DOMAIN / ALTER TABLE .. ALTER COLUMN .. SET NOT NULL / SET DEFAULT; a primary-key column keeps NOT NULL); --phase writes one file; on a one-byte binary column (BINARY(1), CHAR(1) CHARACTER SET OCTETS) a number DEFAULT is written as x'NN' and a CHECK comparing it with a number as ASCII_VAL(column), as in regen-plan; no triggers, procedures, views or grants; opens no database; exit 0 written, 2 refused)",
+      "usage": "repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--none-record \"<TABLE>:<COLUMN>=<value>;...\" [--save]] [--json]",
+      "summary": "(2.5; the DDL of a NEW empty Firebird 4 database from the repository's schema-8 facts, in three files, each one transaction and runnable on its own: ddl-1-tables.sql = domains, tables, computed columns, primary keys (no foreign key inside CREATE TABLE); ddl-2-sequences.sql = sequences; ddl-3-constraints.sql = unique keys, CHECK constraints, foreign keys, secondary indices, comments -- a loader fills the tables between phase 2 and 3; NOT NULL / DEFAULT stay in phase 1 unless --constraints-late moves them and the domain CHECKs to the head of phase 3 (ALTER DOMAIN / ALTER TABLE .. ALTER COLUMN .. SET NOT NULL / SET DEFAULT; a primary-key column keeps NOT NULL); --phase writes one file; on a one-byte binary column (BINARY(1), CHAR(1) CHARACTER SET OCTETS) a number DEFAULT is written as x'NN' and a CHECK comparing it with a number as ASCII_VAL(column), as in regen-plan; 2.6: --none-record (repeatable) writes the row with key 0 or 'N/A' of a parent table as an INSERT at the end of phase 2, before the foreign keys -- values are SQL literals, a column not given takes its default, a NOT NULL column with neither is refused by name; --save keeps the records in the repository, <TABLE>:off --save removes one; seed-fb --ddl reads such an INSERT back; no triggers, procedures, views or grants; opens no database; exit 0 written, 2 refused)",
       "writes": true,
       "params": [
         {
@@ -11849,6 +11849,18 @@
           "name": "--constraints-late",
           "help": "NOT NULL, DEFAULT and domain CHECKs leave phase 1 and open phase 3 as ALTER statements (a primary-key column keeps NOT NULL)",
           "kind": "switch"
+        },
+        {
+          "name": "--none-record",
+          "arg": "\"<TABLE>:<COLUMN>=<value>;...\"",
+          "help": "the none record of a parent table (key 0 or 'N/A'), written as an INSERT at the end of phase 2; repeatable, one per table; `<TABLE>:off` takes a saved one away (2.6)",
+          "kind": "value"
+        },
+        {
+          "name": "--save",
+          "help": "keep the --none-record values in the repository, so every later run writes them (2.6)",
+          "kind": "switch",
+          "writes": true
         },
         {
           "name": "--json",

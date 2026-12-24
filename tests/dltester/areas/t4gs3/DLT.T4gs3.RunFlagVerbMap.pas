@@ -83,7 +83,7 @@ const
     // 2.2 LSPSTATS: lsp-stats parses --dl-version and --examples itself (DRagLint.CLI.LspStats), not into TArgs.
     '--dl-version', '--examples',
     // 2.5 ORMDDL25: repo ddl parses these itself (DRagLint.CLI.RepoRegen.ParseRegenArgs), not into TArgs.
-    '--phase', '--constraints-late'];
+    '--phase', '--constraints-late', '--none-record'];
 
 type
   TGap = record
