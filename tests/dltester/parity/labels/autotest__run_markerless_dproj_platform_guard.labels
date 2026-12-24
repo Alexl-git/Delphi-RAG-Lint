@@ -1,0 +1,5 @@
+A: owning .dproj found	static+runtime	1	
+A: marker-less Win32-only .dproj -> platform=Win32	static+runtime	1	
+A: profile holds WIN32, not WIN64	static+runtime	1	
+B control: a Win64 marker still decides -> platform=Win64	static+runtime	1	
+C control: --platform win64 wins -> platform=Win64	static+runtime	1	

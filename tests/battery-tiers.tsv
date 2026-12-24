@@ -12,9 +12,7 @@ tests/autotest/run_charts_interface_loop.ps1	release	default: fast (0.7 s)	0.7
 tests/autotest/run_encoding_guard.ps1	weekly	rule node: runs node	11.9
 tests/autotest/run_extractor_version_guard.ps1	release	default: fast (4.3 s)	4.3
 tests/autotest/run_feature_registry_guard.ps1	weekly	rule realdb: needs a real project or library DB	107.2
-tests/autotest/run_hermetic_engine_guard.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_hover_callers_scope_guard.ps1	release	default: fast (1.4 s)	1.4
-tests/autotest/run_markerless_dproj_platform_guard.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_pack_vcruntime_guard.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_pipemod_layout_guard.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_pp_profile_in_guard.ps1	release	default: fast (2.7 s)	2.7

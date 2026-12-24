@@ -2029,3 +2029,5 @@ autotest__run_completion_text_guard	f0b2f679d	PASS	PASS	exe
 autotest__run_cyclefix_dryrun	f0b2f679d	PASS	PASS	exe
 autotest__run_generated_output_current_guard	f0b2f679d	PASS	PASS	exe
 autotest__run_guard_cwd_hygiene	f0b2f679d	PASS	PASS	exe
+autotest__run_hermetic_engine_guard	f0b2f679d	PASS	PASS	exe
+autotest__run_markerless_dproj_platform_guard	f0b2f679d	PASS	PASS	exe

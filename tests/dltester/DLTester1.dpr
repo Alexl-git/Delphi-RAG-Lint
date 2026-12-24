@@ -1026,7 +1026,10 @@ uses
   DLT.Ps2602a.SeedLive in 'areas\ps2602a\DLT.Ps2602a.SeedLive.pas',
   DLT.Area.Ps2606b in 'areas\ps2606b\DLT.Area.Ps2606b.pas',
   DLT.Ps2606b.GeneratedOutputCurrent in 'areas\ps2606b\DLT.Ps2606b.GeneratedOutputCurrent.pas',
-  DLT.Ps2606b.GuardCwdHygiene in 'areas\ps2606b\DLT.Ps2606b.GuardCwdHygiene.pas';
+  DLT.Ps2606b.GuardCwdHygiene in 'areas\ps2606b\DLT.Ps2606b.GuardCwdHygiene.pas',
+  DLT.Area.Ps2607a in 'areas\ps2607a\DLT.Area.Ps2607a.pas',
+  DLT.Ps2607a.HermeticEngineGuard in 'areas\ps2607a\DLT.Ps2607a.HermeticEngineGuard.pas',
+  DLT.Ps2607a.MarkerlessDprojPlatform in 'areas\ps2607a\DLT.Ps2607a.MarkerlessDprojPlatform.pas';
 
 const
   EXIT_FAILED = 1;
