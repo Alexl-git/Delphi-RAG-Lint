@@ -1073,7 +1073,7 @@ begin
   Result:= MatchText(AVerb, ['compare', 'metrics']);
   if SameText(AVerb, 'repo') then
     for var K: Integer:= 2 to ParamCount do
-      Result:= Result or MatchText(ParamStr(K), ['update-orm', 'gen-dataservice']);  // dl:ok repeated-string-literal -- REVIEWED 2026-12-24 KNOWN26: CLI words, typed as the user types them, like in the repo dispatcher
+      Result:= Result or MatchText(ParamStr(K), ['update-orm', 'gen-dataservice']);
 end;
 
 /// <summary>Prints the own help of a menu verb (menu-tree --help / menu-drift --help): the `help` line of its surface in features\entries\menu-tree.json, not the global banner.</summary>
@@ -19834,6 +19834,7 @@ begin
         var FileCtx: TV151FileCtx:= TV151FileCtx.Make(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore, NarrowRule);
         if (FlowStore <> nil) or (AArgs.ProjectPath <> '') then
           FileCtx.ProgramHasConsole:= ProgramConsoleProbe(FlowStore, FlowDb, AArgs.ProjectPath);
+        FileCtx.Keep:= GateKept; { 2.6 KNOWN26: as in lint-all; without it the lanes ran every rule and --disable only hid the findings }
         for F in TV151Dispatch.CheckFile(FileCtx) do
           if (NarrowRule = '') or SameText(NarrowRule, F.RuleId) then Findings:= Findings + [F];
       end;
