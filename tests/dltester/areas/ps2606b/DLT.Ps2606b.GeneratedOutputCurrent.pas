@@ -157,7 +157,7 @@ begin
     for var E: string in TDirectory.GetFileSystemEntries(Src) do
     begin
       var Name: string:= ExtractFileName(E);
-      if ((Group = '') and MatchText(Name, ['src', '.git'])) or ((Group = 'src') and SameText(Name, 'cli')) then
+      if ((Group = '') and MatchText(Name, ['src', '.git'])) or (SameText(Group, 'src') and SameText(Name, 'cli')) then
         Continue;
       var Target: string:= TPath.Combine(Dst, Name);
       if TDirectory.Exists(E) then

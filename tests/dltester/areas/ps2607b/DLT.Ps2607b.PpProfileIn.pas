@@ -92,7 +92,7 @@ end;
 /// <summary>The first five lines of pRaw joined by a blank (the runner's failure detail).</summary>
 function Head(const pRaw: string): string;
 begin
-  const HEAD_LINES = 5;
+  const HEAD_LINES: Integer = 5;
   Result:= string.Join(' ', Copy(pRaw.Split([#10]), 0, HEAD_LINES));
 end;
 

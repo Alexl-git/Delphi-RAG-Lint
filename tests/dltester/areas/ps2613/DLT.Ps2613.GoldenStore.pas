@@ -62,7 +62,7 @@ type
   end;
 
   /// <summary>One harness run in one working folder.</summary>
-  TGoldenHarness = class
+  TGoldenHarness = class  // dl:ok high-response@8d5f -- REVIEWED 2026-12-24 INTPS26: one harness holds the whole golden run (unpack, index, edit, compare); a split would only move the same calls between two classes
   strict private
     FWork: string;
     FExeA: string;
@@ -161,6 +161,7 @@ const
   DIFF_LINES = 200; { rows per side written to a diff file }
   DETAIL_LINES = 3; { rows per side shown in the verdict }
   INDEX_TIMEOUT_MS = 1_800_000; { the full corpus takes minutes }
+  SETTLE_MS = 1_100; { longer than one second of file time }
   LATIN1 = 28591; { byte-preserving code page }
   MISSING_TABLE = '<table missing>';
   DANGLING = '<dangling>';
@@ -841,6 +842,7 @@ begin
   for var Name: string in ['base', 'a', 'b'] do
     CopyStore(Store(GOLDEN_FRESH_A), Store('inplace\' + Name)); { the fresh A store is the index of the pristine corpus }
   FEdits:= ApplyEdits(FWork);
+  Sleep(SETTLE_MS); { a file read inside the second of its last write is stored unsettled (files.size = -(size + 1)); A and B may fall on either side of it }
   IndexPair(Store(GOLDEN_INPLACE_A), Store('inplace\b'));
   Result:= Compare(Store(GOLDEN_INPLACE_A), Store('inplace\b'), 'inplace', Default(TGoldenMutation));
 end;
