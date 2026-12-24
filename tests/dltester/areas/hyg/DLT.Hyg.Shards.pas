@@ -240,10 +240,10 @@ begin
   TDLTemp.EnsureDir(Dir);
   TDLTemp.EnsureDir(Own);
   for var F: string in ['drag-lint.exe', 'WebView2Loader.dll', 'drag-lint.json'] do TFile.WriteAllText(TPath.Combine(Dir, F), 'fake', TEncoding.ASCII);
-  var Copy: string:= TDLBEngine.Hermetic(TPath.Combine(Dir, 'drag-lint.exe'), Own);
-  Assert.IsTrue(Copy.StartsWith(Own + '\', True) and TFile.Exists(Copy), 'the copy lies under the run''s own folder; ' + Copy);
-  Assert.IsTrue(TFile.Exists(TPath.Combine(ExtractFileDir(Copy), 'WebView2Loader.dll')), 'with its companion DLL');
-  Assert.IsFalse(TFile.Exists(TPath.Combine(ExtractFileDir(Copy), 'drag-lint.json')), 'without the manifest, which names real databases');
+  var OwnExe: string:= TDLBEngine.Hermetic(TPath.Combine(Dir, 'drag-lint.exe'), Own);
+  Assert.IsTrue(OwnExe.StartsWith(Own + '\', True) and TFile.Exists(OwnExe), 'the copy lies under the run''s own folder; ' + OwnExe);
+  Assert.IsTrue(TFile.Exists(TPath.Combine(ExtractFileDir(OwnExe), 'WebView2Loader.dll')), 'with its companion DLL');
+  Assert.IsFalse(TFile.Exists(TPath.Combine(ExtractFileDir(OwnExe), 'drag-lint.json')), 'without the manifest, which names real databases');
 end;
 
 procedure THygShardDeathTests.HermeticEngineIsTheNamedFile;

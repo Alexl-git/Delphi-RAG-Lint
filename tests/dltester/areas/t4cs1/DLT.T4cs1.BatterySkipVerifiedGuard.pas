@@ -96,9 +96,9 @@ begin
     FRec.Add(ID_CONTROL, (A <> '') and (B <> '') and Has(Base, A) and Has(Base, B), 'listed=' + IntToStr(Length(Base)));
     FRec.Add(ID_NO_LINE, CountMatching(R0.Both, 'skipped \d+ runner') = 0);
     // one absolute Windows path, one repo-relative path, a comment, a blank line and a runner that does not exist
-    var Abs: string:= Arena + '\' + A.Replace('/', '\');
+    var AbsPath: string:= Arena + '\' + A.Replace('/', '\');
     var F: string:= TPath.Combine(Fx.Work, 'VERIFIED.txt');
-    TFile.WriteAllText(F, '# proven twins'#13#10 + Abs + #13#10#13#10 + B + #13#10'tests/autotest/run_no_such_runner_xyz.ps1'#13#10, TEncoding.ASCII);
+    TFile.WriteAllText(F, '# proven twins'#13#10 + AbsPath + #13#10#13#10 + B + #13#10'tests/autotest/run_no_such_runner_xyz.ps1'#13#10, TEncoding.ASCII);
     var R1: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'skip', ['--tier', 'all', '--list', '--skip-verified', F]);
     var Skip: TArray<string>:= Listed(R1.Both);
     FRec.Add(ID_EXIT0, R1.ExitCode = 0, 'exit=' + IntToStr(R1.ExitCode));

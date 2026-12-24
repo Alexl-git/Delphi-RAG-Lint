@@ -122,7 +122,7 @@ procedure TDLT220psfhelpDocsSurfaceHarvestLibTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   var Repo: string:= TDLPaths.RepoRoot;
-  const PLANTED_HELP = 'Usage:'#13#10'  drag-lint query [--name X]'#13#10'  drag-lint zz-planted-verb --x'#13#10'     continuation line'#13#10;
+  const PLANTED_HELP: string = 'Usage:'#13#10'  drag-lint query [--name X]'#13#10'  drag-lint zz-planted-verb --x'#13#10'     continuation line'#13#10;
   FRec.Add(ID_PV, string.Join(' ', TT4gDocsHarvest.HelpVerbList(PLANTED_HELP)) = 'query zz-planted-verb');
   FRec.Add(ID_CK, (TT4gDocsHarvest.CaptionKey('Uses && Dependencies') = 'uses & dependencies') and (TT4gDocsHarvest.CaptionKey('Who calls this routine...') = 'who calls this routine')
     and (TT4gDocsHarvest.CaptionKey('Call Graph (Butterfly)...') = 'call graph (butterfly'), TT4gDocsHarvest.CaptionKey('Call Graph (Butterfly)...'));

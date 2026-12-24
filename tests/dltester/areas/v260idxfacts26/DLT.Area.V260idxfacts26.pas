@@ -1,4 +1,4 @@
-unit DLT.Area.V260idxfacts26;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-24 SELFLZ26: area manifest, listed by the tester program only
+unit DLT.Area.V260idxfacts26;  // dl:ok unit-used-by-no-unit@8cac -- REVIEWED 2026-12-24 SELFLZ26: area manifest, listed by the tester program only
 
 /// <summary>Area manifest "v260idxfacts26": the index stores what a routine promises about array indexes and sizes, and
 /// index-possibly-out-of-range uses it for a routine of another unit.</summary>

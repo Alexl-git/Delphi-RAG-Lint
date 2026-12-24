@@ -400,7 +400,7 @@ begin
         FDone:= 0;
         for var S: TDLBShard in R.Shards do
           if S.State <> '' then Inc(FDone);
-        Heartbeat(pWhat);
+        Heartbeat(pWhat);  // dl:ok function-result-ignored@7b29 -- REVIEWED 2026-12-24 SELFLZ26: the clean-up / heartbeat runs for its effect here; other callers read the answer
       end;
     if Code = GO_ON then Code:= R.Execute;
     var Ran: Boolean:= False;
@@ -444,7 +444,7 @@ begin
   Inc(FDone);
 end;
 
-function TDLBattery.Heartbeat(const pRunning: string): Boolean;
+function TDLBattery.Heartbeat(const pRunning: string): Boolean;  // dl:ok separate-query-from-modifier@e1e9 -- REVIEWED 2026-12-24 SELFLZ26: a step of the run: it does its work and answers with a count or whether to go on
 begin
   Result:= False;
   if FBeatEvery <= 0 then Exit;
@@ -583,9 +583,10 @@ begin
   end;
 end;
 
-function TDLBattery.FilterTier: Integer;
+function TDLBattery.FilterTier: Integer;  // dl:ok separate-query-from-modifier@58dd -- REVIEWED 2026-12-24 SELFLZ26: a step of the run: it does its work and answers with a count or whether to go on
 var
-  Rows, Row: TArray<TDLBTierRow>;
+  Rows: TArray<TDLBTierRow>;
+  Row: TArray<TDLBTierRow>;
 begin
   Result:= GO_ON;
   var Tier: string:= FOpt.Tier;
@@ -619,7 +620,7 @@ begin
   FKept:= Kept;
 end;
 
-function TDLBattery.FilterVerified: Integer;
+function TDLBattery.FilterVerified: Integer;  // dl:ok separate-query-from-modifier@945a -- REVIEWED 2026-12-24 SELFLZ26: a step of the run: it does its work and answers with a count or whether to go on
 begin
   Result:= GO_ON;
   if FOpt.SkipVerified = '' then Exit;
@@ -647,7 +648,7 @@ begin
   FKept:= Kept;
 end;
 
-function TDLBattery.Enumerate: Integer;
+function TDLBattery.Enumerate: Integer;  // dl:ok separate-query-from-modifier@4acb -- REVIEWED 2026-12-24 SELFLZ26: a step of the run: it does its work and answers with a count or whether to go on
 begin
   FAll:= TDLBDiscover.BatteryItems(FRepo, FOpt.Tester);
   FKept:= nil;
@@ -939,7 +940,7 @@ begin
   if FShardCount > 0 then Say(Format('  tests in %d shard(s): %d pass / %d skip / %d fail out of %d', [FShardCount, Pass, Skip, Fail, Pass + Skip + Fail]));
 end;
 
-function TDLBCounts.ExitCode(pGrowthOk, pIncomplete, pStrict: Boolean): Integer;
+function TDLBCounts.ExitCode(pGrowthOk, pIncomplete, pStrict: Boolean): Integer;  // dl:ok boolean-flag-parameter@5d50 -- REVIEWED 2026-12-24 SELFLZ26: a fact of the one caller (interactive shard, killed shard, EurekaLog, keep the exe, strict), not a mode of the code
 begin
   if (Fail > 0) or (TimeOut > 0) or not pGrowthOk or (pStrict and pIncomplete) then Exit(EXIT_RED);
   Result:= if Pass > 0 then EXIT_GREEN else DLB_EXIT_SKIP;

@@ -60,9 +60,9 @@ implementation
 
 uses
   Winapi.Windows,
-  System.StrUtils,
   System.IOUtils,
   System.RegularExpressions,
+  System.StrUtils,
   DLB.Build,
   DLB.Engine,  // dl:ok uses-global-census@0dd2 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.Inputs,
@@ -97,7 +97,7 @@ begin
   FWork:= TPath.Combine(TPath.GetTempPath, Format('dlb-prepare-%d', [GetCurrentProcessId]));
 end;
 
-function TDLBPrepare.Repo(const pRel: string): string;
+function TDLBPrepare.Repo(const pRel: string): string;  // dl:ok method-order@6fed -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
   Result:= TPath.Combine(FOpt.Repo, pRel);
 end;

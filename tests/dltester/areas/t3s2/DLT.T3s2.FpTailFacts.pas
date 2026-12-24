@@ -78,7 +78,7 @@ end;
 /// <summary>True when version pA is below version pB.</summary>
 function Below(const pA, pB: TArray<Integer>): Boolean;
 begin
-  for var I: Integer:= 0 to High(pA) do
+  for var I: Integer:= 0 to High(pA) do  // dl:ok index-possibly-out-of-range@c993 -- REVIEWED 2026-12-24 SELFLZ26: both are versions of three numbers, made by VersionIn
     if pA[I] <> pB[I] then Exit(pA[I] < pB[I]);
   Result:= False;
 end;
@@ -90,7 +90,7 @@ begin
   Result:= GetEnvironmentVariable('DRAGLINT_OLD_EXE');
   if (Result = '') or not TFile.Exists(Result) then Exit('');
   var Limit: TArray<Integer>:= VersionIn(FIRST_WITH_FACTS);
-  var Own: TArray<Integer>:= VersionIn(TDLProcess.Run(Result, ['--version'], '').StdOut);
+  var Own: TArray<Integer>:= VersionIn(TDLProcess.Run(Result, ['--version'], '').StdOut);  // dl:ok argument-equals-default@663b -- REVIEWED 2026-12-24 SELFLZ26: an empty work folder is meant: only the version line is read
   if Below(VersionIn(''), Own) and Below(Own, Limit) then Exit;
   var Root: string:= ExtractFileDir(ExtractFileDir(ExtractFileDir(TPath.GetFullPath(Result))));
   Result:= '';

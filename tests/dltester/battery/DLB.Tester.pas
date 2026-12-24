@@ -71,7 +71,7 @@ type
     /// <summary>The process; nil before the start and after the end.</summary>
     Child: TDLBChild;  // dl:ok public-field@9686 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Counts. A shard that died or was killed counts as ONE failed test: how many it would have run is not known.</summary>
-    Pass, Fail, Skip: Integer;  // dl:ok public-field@ce58 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    Pass, Fail, Skip: Integer;  // dl:ok public-field@ce58, grouped-declaration@ce58 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard; REVIEWED 2026-12-24 SELFLZ26: the counters of one test result, always read together
     /// <summary>PASS, SKIP (nothing was checked), FAIL, TIMEOUT; '' = never ran.</summary>
     State: string;  // dl:ok public-field@0bdf -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Exit code; '' when killed or not started.</summary>
@@ -161,7 +161,6 @@ uses
   Winapi.Windows,
   System.StrUtils,
   System.Math,
-  System.Diagnostics,
   System.IOUtils,
   System.RegularExpressions,
   DLB.Build,
@@ -289,7 +288,7 @@ end;
 destructor TDLBTesterRun.Destroy;
 begin
   FShards.Free;
-  if FSavedEnv <> nil then
+  if Assigned(FSavedEnv) then
     for var E: TPair<string, string> in FSavedEnv do
       SetEnvironmentVariable(PChar(E.Key), if E.Value = '' then nil else PChar(E.Value));
   FSavedEnv.Free;
@@ -297,7 +296,7 @@ begin
   inherited;
 end;
 
-procedure TDLBTesterRun.SetEnv(const pName, pValue: string);
+procedure TDLBTesterRun.SetEnv(const pName, pValue: string);  // dl:ok method-order@72c2 -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
   FSavedEnv.TryAdd(pName, GetEnvironmentVariable(pName));
   SetEnvironmentVariable(PChar(pName), PChar(pValue));
@@ -330,7 +329,7 @@ begin
       end;
 end;
 
-procedure TDLBTesterRun.AddShard(const pName, pFilter: string; pGui: Boolean);
+procedure TDLBTesterRun.AddShard(const pName, pFilter: string; pGui: Boolean);  // dl:ok boolean-flag-parameter@fbaf -- REVIEWED 2026-12-24 SELFLZ26: a fact of the one caller (interactive shard, killed shard, EurekaLog, keep the exe, strict), not a mode of the code
 begin
   var S: TDLBShard:= TDLBShard.Create;
   FShards.Add(S);
@@ -342,7 +341,7 @@ begin
   S.CapMin:= TDLBInputs.ShardCapMin(if TFile.Exists(CapsFile) then TFile.ReadAllText(CapsFile) else '', pName, FOpt.TimeoutMin);
 end;
 
-function TDLBTesterRun.PlanSharded: Integer;
+function TDLBTesterRun.PlanSharded: Integer;  // dl:ok separate-query-from-modifier@9e50 -- REVIEWED 2026-12-24 SELFLZ26: a step of the run: it does its work and answers with a count or whether to go on
 begin
   var All: TArray<string>:= TDLBDiscover.Categories(AreasDir);
   if Length(All) = 0 then Exit(Fatal('no [Category(''x'')] attribute found under ' + AreasDir));
@@ -398,7 +397,7 @@ begin
   if FOpt.Run <> '' then FShards[0].Argv:= FShards[0].Argv + ['--run:' + FOpt.Run];
 end;
 
-function TDLBTesterRun.MakePlan: Integer;
+function TDLBTesterRun.MakePlan: Integer;  // dl:ok separate-query-from-modifier@6311 -- REVIEWED 2026-12-24 SELFLZ26: a step of the run: it does its work and answers with a count or whether to go on
 begin
   FMode:= ResolveMode(FOpt, GetEnvironmentVariable('DLTESTER_ENGINE_MODE'));
   if (FMode = MODE_INPROC) and (FOpt.Exe <> '') then
@@ -479,7 +478,7 @@ begin
   end;
 end;
 
-procedure TDLBTesterRun.Reap(pShard: TDLBShard; pKilled: Boolean);
+procedure TDLBTesterRun.Reap(pShard: TDLBShard; pKilled: Boolean);  // dl:ok boolean-flag-parameter@0dec -- REVIEWED 2026-12-24 SELFLZ26: a fact of the one caller (interactive shard, killed shard, EurekaLog, keep the exe, strict), not a mode of the code
 begin
   pShard.Seconds:= pShard.Child.ElapsedMs / MS_PER_SEC;
   if not pKilled then pShard.ExitCode:= pShard.Child.ExitCode.ToString;
@@ -551,7 +550,7 @@ begin
         if FP4 and (Queue.Peek.Name = PARITY_SHARD) and (Running.Count > 0) then Break;
         var S: TDLBShard:= Queue.Dequeue;
         Start(S);
-        if S.Child <> nil then Running.Add(S);
+        if Assigned(S.Child) then Running.Add(S);
       end;
       if Running.Count = 0 then Continue;
       Handles:= nil;
@@ -676,7 +675,7 @@ begin
     CheckAreas;
     Result:= Verdict;
   finally
-    CleanUp(Result);
+    CleanUp(Result);  // dl:ok function-result-ignored@38d6 -- REVIEWED 2026-12-24 SELFLZ26: the clean-up / heartbeat runs for its effect here; other callers read the answer
   end;
 end;
 

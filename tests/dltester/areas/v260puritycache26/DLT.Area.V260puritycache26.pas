@@ -1,4 +1,4 @@
-unit DLT.Area.V260puritycache26;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-24 SELFLZ26: area manifest, listed by the tester program only
+unit DLT.Area.V260puritycache26;  // dl:ok unit-used-by-no-unit@5f8a -- REVIEWED 2026-12-24 SELFLZ26: area manifest, listed by the tester program only
 
 /// <summary>Area manifest "v260puritycache26": the purity stage does not score as a write three more cache fills -- a
 /// probe asked again until it answers yes (`if F &lt;&gt; 1`), a `= 0` sentinel and the early-exit lazy creation.

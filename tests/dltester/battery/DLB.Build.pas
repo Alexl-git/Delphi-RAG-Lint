@@ -59,7 +59,7 @@ type
     /// <param name="pDir">Working folder of the command.</param>
     /// <param name="pCmd">The command line.</param>
     /// <returns>Exit code and output; the last output line is BUILD_EXITCODE=n of the command.</returns>
-    class function Run(const pWork, pName, pDir, pCmd: string): TDLBStep; static;
+    class function Run(const pWork, pName, pDir, pCmd: string): TDLBStep; static;  // dl:ok primitive-obsession@1c22 -- REVIEWED 2026-12-24 SELFLZ26: parts of one run, named at the parameter
     /// <summary>Reads search path and scopes of a project for Win64, the way MSBuild evaluates them.</summary>
     /// <param name="pDproj">The .dproj.</param>
     /// <returns>The paths; a later property group that ends in $(Prop) goes in front of the earlier value.</returns>
@@ -140,7 +140,7 @@ end;
 function Merge(const pRaw, pProp: string; const pOld: TArray<string>; const pDir: string): TArray<string>;
 begin
   Result:= nil;
-  for var Part: string in pRaw.Split([';']) do
+  for var Part: string in pRaw.Split([';']) do  // dl:ok multiple-loop-jumps@9e9a -- REVIEWED 2026-12-24 SELFLZ26: line filter: the lines or parts to pass over are skipped one after the other
   begin
     var T: string:= Part.Trim;
     if SameText(T, '$(' + pProp + ')') then
@@ -163,7 +163,7 @@ begin
   Result.EurekaLogDir:= EUREKA_DIR;
 end;
 
-class function TDLBBuild.Run(const pWork, pName, pDir, pCmd: string): TDLBStep;
+class function TDLBBuild.Run(const pWork, pName, pDir, pCmd: string): TDLBStep;  // dl:ok data-clump@dc77 -- REVIEWED 2026-12-24 SELFLZ26: the parts of one build step, named at the parameter
 begin
   TDirectory.CreateDirectory(pWork);
   var Bat: string:= TPath.Combine(pWork, pName + '.bat');
@@ -306,7 +306,7 @@ begin
 end;
 
 { The dcc64 command line of a tester. }
-function CompilerLine(const pOpt: TDLBBuildOptions; const pHere, pOut, pDcu: string; pUseEl: Boolean; const pDirs, pNamespaces: TArray<string>): string;
+function CompilerLine(const pOpt: TDLBBuildOptions; const pHere, pOut, pDcu: string; pUseEl: Boolean; const pDirs, pNamespaces: TArray<string>): string;  // dl:ok boolean-flag-parameter@eb36 -- REVIEWED 2026-12-24 SELFLZ26: a fact of the one caller (interactive shard, killed shard, EurekaLog, keep the exe, strict), not a mode of the code
 begin
   var Dirs: TArray<string>:= Copy(pDirs);
   for var I: Integer:= 0 to High(Dirs) do Dirs[I]:= Rel(pHere, Dirs[I]);

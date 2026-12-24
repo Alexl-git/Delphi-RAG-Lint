@@ -139,9 +139,7 @@ begin
   for var L: string in TD1.Lines(Text) do
   begin
     if TD1.M(L, 'uStale\.pas:\d+:\d+.*' + RULE) then
-    begin
       Found:= Found + [L.Trim];
-    end;
   end;
   Result:= string.Join(NL, Found);
 end;

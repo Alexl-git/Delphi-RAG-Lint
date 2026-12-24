@@ -74,7 +74,6 @@ implementation
 
 uses
   System.SysUtils,
-  System.StrUtils,
   System.IOUtils,
   System.RegularExpressions,
   DLT.WorkDir,
@@ -235,7 +234,7 @@ end;
 procedure TDLV260Fpfix265DocRefreshTest.DroppedRegistrationIsRemoved;
 begin
   for var U: string in ['uRegOne', 'uRegTwo'] do
-    TD1.Put(TPath.Combine(FSrc, U + '.pas'), TRegEx.Replace(Format(REG, [U]), '\s*GlobalContainer[^\n]*', ''));
+    TD1.Put(TPath.Combine(FSrc, U + '.pas'), TRegEx.Replace(Format(REG, [U]), '\s*GlobalContainer[^\n]*', ''));  // dl:ok regex-created-in-loop@ac6c -- REVIEWED 2026-12-24 SELFLZ26: two fixture units, rewritten once per test
   Index('ProjA.dpr', FDb);
   Assert.Contains(RefreshRows(FDb), RULE);
   Document(FDb);
@@ -329,7 +328,7 @@ begin
 end;
 
 { Golf calls the unit's routine Alfa; its stored block then names the callee pName, and no see-also link of Alfa. }
-procedure TDLV260Fpfix265DocRefreshTest.StoreCallee(const pName: string);
+procedure TDLV260Fpfix265DocRefreshTest.StoreCallee(const pName: string);  // dl:ok method-order@7cb8 -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
   TD1.Put(FUnit, THING.Replace('implementation' + NL, 'procedure Alfa;' + NL + 'implementation' + NL + 'procedure Alfa; begin end;' + NL)
     .Replace('TThing.Golf; begin end;', 'TThing.Golf; begin Alfa; end;'));

@@ -134,7 +134,7 @@ begin
   if Result then StageCompanions(pRepo, ExtractFileDir(TPath.GetFullPath(pExe)));
 end;
 
-class function TDLBEngine.StageDeployed(const pRepo: string; pKeep: Boolean): Boolean;
+class function TDLBEngine.StageDeployed(const pRepo: string; pKeep: Boolean): Boolean;  // dl:ok boolean-flag-parameter@6481 -- REVIEWED 2026-12-24 SELFLZ26: a fact of the one caller (interactive shard, killed shard, EurekaLog, keep the exe, strict), not a mode of the code
 begin
   var Built: string:= TPath.Combine(pRepo, DLB_BUILT_ENGINE);
   var Dst: string:= TPath.Combine(pRepo, DLB_DEPLOYED_ENGINE);
