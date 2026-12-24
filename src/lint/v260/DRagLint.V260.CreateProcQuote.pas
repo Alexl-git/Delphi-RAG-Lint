@@ -129,7 +129,7 @@ begin
   else if LFirst.NodeType = N_LITERAL then Result:= LiteralPathUnquoted(LiteralValue(AUnit.Text(LFirst)))
   else Result:= (AChain >= 2)
     and not ((LFirst.NodeType = N_CALL) and MatchStr(AUnit.Key(LFirst.ChildByField(F_ENTITY)), QUOTE_FUNCS))
-    and not AUnit.IsConstantName(LFirst);  // dl:ok side-effect-in-short-circuit@3151 -- INTFP26: IsConstantName fills only the unit's own local-type cache, so a skipped call changes nothing
+    and not AUnit.IsConstantName(LFirst);  // dl:ok side-effect-in-short-circuit@3151 -- REVIEWED 2026-12-24 INTFP26: IsConstantName fills only the unit's own local-type cache, so a skipped call changes nothing
 end;
 { True when the command line expression ACmd (through casts and one assignment) is an unquoted program path. }
 function CmdUnquoted(AUnit: TBugShapeUnit; const ACall, ACmd: TTSNode): Boolean;

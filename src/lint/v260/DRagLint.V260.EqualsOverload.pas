@@ -128,8 +128,8 @@ begin
       if LDecl.Overrides then LHasOverride:= True;
     for var LDecl: TEqualsDecl in LDecls do
       if (LDecl.TypeName <> '') and not LHasOverride and not LDecl.Reintroduced and (CmpLeaf(Trim(LDecl.TypeName)).ToLower <> ROOT_TYPE)
-          and (AUnit.Reader.Descends(CmpLeaf(Trim(LDecl.TypeName)), ROOT_CLASS) = tdYes) then
-        Result:= Result + [AUnit.Finding(RULE_EQUALS_OVERLOAD_NOT_OVERRIDE, LDecl.Header,  // dl:ok side-effect-in-short-circuit@b353 -- INTFP26: Reader is the unit's lazily created class reader and Ready was asked above, so a skipped call changes nothing
+          and (AUnit.Reader.Descends(CmpLeaf(Trim(LDecl.TypeName)), ROOT_CLASS) = tdYes) then  // dl:ok side-effect-in-short-circuit@ca5f -- REVIEWED 2026-12-24 INTFP26: Reader is the unit's lazily created class reader and Ready was asked above, so a skipped call changes nothing
+        Result:= Result + [AUnit.Finding(RULE_EQUALS_OVERLOAD_NOT_OVERRIDE, LDecl.Header,
           Format(MSG_OVERLOAD, [AUnit.ClassKey(LClass), Trim(LDecl.TypeName)]))];
   end;
 end;
