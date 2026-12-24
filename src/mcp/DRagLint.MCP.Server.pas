@@ -1023,7 +1023,7 @@ begin
       'find_callers', 'USE FOR "who calls Y" -- pass the BARE member name (Bar, not TFoo.Bar). '
         + 'Find the callers of a method/event-handler (bare or qualified name), resolved through the '
         + 'call graph like `query find-callers --resolved`: one row per caller with file:line and confidence; a '
-        + 'routine passed as a value is marked [callback]. Only when nothing resolves does it fall back to '
+        + 'routine passed as a value is marked [callback] [address]. Only when nothing resolves does it fall back to '
         + 'references by name (said so; may include homonyms). When context > 0 each result includes surrounding '
         + 'source lines.',
       '{"type":"object","properties":{' + '"name":{"type":"string","description":"Callee/handler name"},'
@@ -1292,7 +1292,8 @@ begin
     for R in ARefs do
     begin
       Path:= FStore.GetFilePath(R.FileId);
-      Sb.AppendLine(Format('%s:%d:%d  %s  [%s]%s', [Path, R.StartLine, R.StartCol, R.NameText, R.Kind, (if R.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));
+      Sb.AppendLine(Format('%s:%d:%d  %s  [%s]%s', [Path, R.StartLine, R.StartCol, R.NameText, R.Kind,
+        (if R.EdgeKind <> '' then '  [' + R.EdgeKind + ']' else '') + (if R.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));  { 2.6 ADDREDGE26: + address }
     end;
     if Length(ARefs) = 0 then Sb.AppendLine('No references.')
     else Sb.AppendLine(Format('%d reference(s).', [Length(ARefs)]));
@@ -1542,7 +1543,7 @@ begin
         var Where: string:= if Row.FullPath <> '' then Row.FullPath else Row.FilePath;
         if Row.CallSiteLine > 0 then Where:= Format('%s:%d', [Where, Row.CallSiteLine]);
         if Row.Confidence = 'callback' then
-          Sb.AppendLine(Format('  %s  (%s)  [callback]', [Row.CallerQName, Where]))
+          Sb.AppendLine(Format('  %s  (%s)  [callback]%s', [Row.CallerQName, Where, (if Row.EdgeKind <> '' then '  [' + Row.EdgeKind + ']' else '')]))
         else
         begin
           if Row.FirstOfTarget then Sb.AppendLine(Row.TargetQName + ':');
@@ -1637,6 +1638,7 @@ begin
     FilePath:= if Store <> nil then Store.GetFilePath(ARefs[I].FileId) else '';
     Parts[I]:= '{"file":"' + JsonEscape(FilePath) + '"' + ',"line":' + IntToStr(ARefs[I].StartLine) + ',"col":' + IntToStr(ARefs[I].StartCol) +
     ',"context":"' + JsonEscape(ARefs[I].ContextText) + '"' +
+    (if ARefs[I].EdgeKind <> '' then ',"edge":"' + JsonEscape(ARefs[I].EdgeKind) + '"' else '') +
     (if ARefs[I].ResolvedBy <> '' then ',"resolved_by":"' + JsonEscape(ARefs[I].ResolvedBy) + '"' else '') + '}';  { 2.2 LSPS7P }
   end;
   Result:= '{"callers":[' + string.Join(',', Parts) + ']}';

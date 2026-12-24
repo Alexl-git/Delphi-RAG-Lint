@@ -20774,7 +20774,8 @@ begin
       else '';
     var NoBareInh: string:= UnboundBareInheritedFilter('refs');
     { 2.2 LSPS7P: the provenance of the site's edge, only when an lsp edge was ever written (the column is lazy). }
-    var EdgeByCol: string:= if HasCallEdgeResolvedBy then ', ce.resolved_by AS edge_by' else '';
+    var EdgeByCol: string:= (if HasCallEdgeResolvedBy then ', ce.resolved_by AS edge_by' else '') +
+      (if HasCallEdgeKind then ', ce.edge_kind AS edge_is' else ''); { 2.6 ADDREDGE26: 'address' or NULL }
     Q.SQL.Text:=
       if HasMemberAccesses then
         'SELECT refs.*, ma.mode AS ma_mode, ce.confidence AS edge_conf' + EdgeByCol + HostCols + ' FROM refs ' +
@@ -20842,6 +20843,8 @@ begin
       var ExtF : TField:= Q.FindField('external_target');
       var ByF  : TField:= Q.FindField('edge_by');
       if (ByF <> nil) and not ByF.IsNull then R.ResolvedBy:= ByF.AsString;
+      var IsF  : TField:= Q.FindField('edge_is');
+      if Assigned(IsF) and not IsF.IsNull then R.EdgeKind:= IsF.AsString;
       if (EdgeF <> nil) and not EdgeF.IsNull then
         R.Resolution:= (if SameText(EdgeF.AsString, 'ambiguous') then RESOLUTION_AMBIGUOUS else RESOLUTION_EXACT)
       else if (ExtF <> nil) and not ExtF.IsNull and (ExtF.AsString <> '') then
