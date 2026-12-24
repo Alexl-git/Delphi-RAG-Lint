@@ -38,6 +38,8 @@ Extraction and resolution both changed in 2.6: the first `index` run after the u
 - `lint-all` on a large project is faster (20 % less processor time on a 4,704-unit test program, same findings): the class-helper test of the flow rules and the unique-name test of doc-drift read the index once per name, not once per routine of that name.
 
 ### Other
+- **Upgrade from a zip:** delete `rules\type-alias-not-distinct.json` and `rules\type-alias-not-distinct.scm` when you unpack 2.6 over an older folder. The rule is built into the engine now, and the engine still loads old copies of the two files. The installer removes them.
+- VS Code extension 1.6.19: comments only, no change in behaviour.
 - An index run that was stopped, crashed or was killed marks its database: `info`, `query`, `lint`, `lint-all`, the MCP server and the language server say that the index is incomplete, and `info` names the command that finishes it.
 - `stop-now --exe-dir <folder>` stands down only the engines that run from that folder. The installer uses it, so an update no longer stops engines of another installation.
 - `document --apply` run twice changes nothing the second time, also when a comment holds an empty `<returns>` tag.

@@ -30,6 +30,7 @@ Classes as in KNOWN-ISSUES-2.5: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | T4fs19 YadfMirror. | XTEAM | Copy ReviewMarker.pas to the YADF repository again. |
 | T4fs19 VscodeInstalled. | OWNER | The engine copy of the installed VS Code extension is 1.70.0: reload the window. |
 | parity P4. | DESIGN | Needs the full exe-mode run. |
+| v169int T2PlainWriteIsReported: `thread-writes-global-unlocked` is silent on the planted write in `DRagLint.LSP.Proxy.pas`. | DESIGN | Red since 2.2, a missed finding. The source changed its shape; the 2.1 engine is silent on it too. |
 | A test with an embedded Firebird (seen: v260ormsave26, 5 reds) fails with "Timeout when waiting callback from other process" while other Firebird processes start or end. Firebird keeps one user mapping per machine (C:\ProgramData\firebird\fb13_user_mapping); a private lock folder does not separate it (KNOWN-ISSUES-2.2). | ENV | Repeat the area alone; v260ormsave26 is then green (9 of 9). |
 | v250ormbindts25: `ControlExplicitOrdinalEnumHasNoTypeInfo` was red twice and then green twice on the same sources (2.6 integration tree). The compiler ended with exit code 1 and no error line. | OPEN | Cause not known. The test now prints the end of the compiler output; read it at the next red. |
 
@@ -39,6 +40,8 @@ Classes as in KNOWN-ISSUES-2.5: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 |---|---|---|
 | A routine that lazily creates a unit-level object and then adds to it has no `g` witness. Never stored effect-free. | DESIGN | Do not treat the creation as a memo when the same routine writes through the object. |
 | LspClient.pas is at the unit-too-large limit (2000 lines). | DESIGN | Split. |
+| One call that 2.5.0 bound is unbound in 2.6, on each platform: `CircleClock` inside `with FClockRect do` in the archived JVCL unit `JvxClock.pas` (line 544). 2.5.0 bound it to `TJvxClock.CircleClock`, which reads right. | OPEN | Found when the library indexes were compared (945 more bindings on Win64, 477 on Win32). |
+| A 2.6 zip unpacked over an older folder keeps `rules\type-alias-not-distinct.json` and `.scm`, and the engine loads them. | DESIGN | Delete the two files by hand. The installer deletes them. |
 | DRagLint.CLI.pas is at 94 % of the largest file the engine parses (2048 KB): 1,968,275 of 2,097,152 bytes. | DESIGN | Split in 2.7; do not let it grow. |
 | `lint` and `lint-all` end with FATAL when another program holds `drag-lint-lint.json` open without read sharing. | DESIGN | Read the settings file with a retry. |
 | `lint-all --fix --json --output FILE` ignores `--output` without a message. | DESIGN | Open. |

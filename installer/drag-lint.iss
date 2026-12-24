@@ -128,6 +128,13 @@ Name: "yadfot64";  Description: "YADF IDE plugin (64-bit IDE)";               Ty
 Name: "protocol"; Description: "Register draglint:// links (click a chart node to open the source in the IDE)"; Components: core
 Name: "mcp";      Description: "Register drag-lint as an MCP server for Claude Code, VS Code and Cursor"; Components: core; Flags: unchecked
 
+[InstallDelete]
+; Rule files an older setup installed and this version no longer ships (the rule is compiled in since 2.6). The engine
+; loads every file in bin\rules, so an old copy would bring the old rule back. One line per file, never a wildcard: the
+; folder may hold the user's own rules. DLT.T4e4.ReleasePackPayloadGuard names a missing line.
+Type: files; Name: "{app}\bin\rules\type-alias-not-distinct.json"
+Type: files; Name: "{app}\bin\rules\type-alias-not-distinct.scm"
+
 [Files]
 ; ---- core: the engine and what it loads at start-up -------------------------
 Source: "{#EngineDir}\drag-lint.exe";            DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
