@@ -1018,7 +1018,12 @@ uses
   DLT.Ps2512.UriHandler in 'areas\ps2512\DLT.Ps2512.UriHandler.pas',
   DLT.Ps2512.ProtocolVerb in 'areas\ps2512\DLT.Ps2512.ProtocolVerb.pas',
   DLT.Area.Ps2513 in 'areas\ps2513\DLT.Area.Ps2513.pas',
-  DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas';
+  DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas',
+  DLT.FbScratch in 'common\DLT.FbScratch.pas',
+  DLT.Area.Ps2602a in 'areas\ps2602a\DLT.Area.Ps2602a.pas',
+  DLT.Ps2602a.Common in 'areas\ps2602a\DLT.Ps2602a.Common.pas',
+  DLT.Ps2602a.ImportFbLive in 'areas\ps2602a\DLT.Ps2602a.ImportFbLive.pas',
+  DLT.Ps2602a.SeedLive in 'areas\ps2602a\DLT.Ps2602a.SeedLive.pas';
 
 const
   EXIT_FAILED = 1;

@@ -1,0 +1,3 @@
+# PS26-02A (2.6) -- tests\autotest runners retired into DLTester twins (area ps2602a); proof rows PARITY / RED here, AGREE in parity\AGREE.tsv
+run_repo_cli_import_fb_live.ps1 -> DLT.Ps2602a.ImportFbLive   (8 tests, 1:1 with the runner labels; private embedded Firebird 4 + FIB$ scratch database, common\DLT.FbScratch) DELETED 2.6 PS26-02A (exe-mode AGREE PASS/PASS 8/8, same engine; RED: stub engine fails 8 of 8 in the twin, 7 in the runner)
+run_repo_cli_seed_live.ps1 -> DLT.Ps2602a.SeedLive   (6 tests, 1:1 with the runner labels; private embedded Firebird 4 + schema scratch database, common\DLT.FbScratch) DELETED 2.6 PS26-02A (exe-mode AGREE PASS/PASS 6/6, same engine; RED: stub engine fails the same 5 of 6, a password that the output contains fails S5 in both)

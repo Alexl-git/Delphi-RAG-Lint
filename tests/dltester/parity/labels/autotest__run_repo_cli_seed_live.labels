@@ -1,0 +1,6 @@
+S1 seed-fb --dry-run -> exit 0, nothing written	static+runtime	1	
+S2 seed-fb -> exit 0, fields + datasets filled, source_database set	static+runtime	1	
+S3 seed-fb on a filled repo -> exit 1, counts unchanged	static+runtime	1	
+S4 refresh-schema --dry-run -> exit 0, counts unchanged	static+runtime	1	
+S4b refresh-schema -> exit 0, field count unchanged	static+runtime	1	
+S5 the password never appears in any output	static+runtime	1	
