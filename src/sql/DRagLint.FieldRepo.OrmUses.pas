@@ -215,7 +215,7 @@ uses
 
 const
   { every symbol the templates name -> its unit (the TableTools / ORM3 runtime layout) }
-  DEFAULT_UNITS: array [0 .. 84] of array [0 .. 1] of string = (
+  DEFAULT_UNITS: array [0 .. 85] of array [0 .. 1] of string = (
     ('Format', 'System.SysUtils'), ('Exception', 'System.SysUtils'), ('Trim', 'System.SysUtils'),
     { 2.3 ORMN15: region 5 refuses a nil interface }
     ('EConvertError', 'System.SysUtils'),
@@ -252,7 +252,9 @@ const
     { v166 ORMGEN6: the region 10 / 11 stream helpers (generated once, beside the units) }
     ('StreamOut', 'uMicStreamFields'), ('StreamIn', 'uMicStreamFields'),
     { 1.66 ORMT2-A: the Binary object format of regions 18 / 19 }
-    ('TMicBinaryWriter', 'uMicBinaryStream'), ('TMicBinaryReader', 'uMicBinaryStream'));
+    ('TMicBinaryWriter', 'uMicBinaryStream'), ('TMicBinaryReader', 'uMicBinaryStream'),
+    { 2.5 ORMENUMTYPED25: the member check of an explicit-ordinal enumeration (regions 19 / 8) }
+    ('EMicStreamError', 'uMicBinaryStream'));
 
   { a member access whose type (helper, inline setter) must be in scope although no identifier names it }
   MEMBER_NEEDS: array [0 .. 9] of array [0 .. 1] of string = (

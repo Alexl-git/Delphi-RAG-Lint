@@ -234,6 +234,10 @@ type
     Key: Boolean;
     /// <summary>1.67 ORM167: True when NULL_FLAG = 1 (the column is NOT NULL); False when it is 0 or NULL.</summary>
     NotNull: Boolean;
+    /// <summary>2.5 ORMENUMTYPED25: for an enumeration with explicit ordinals (no RTTI, TOrmGenerator.EnumSource) its member
+    /// bytes in ascending order, comma separated ('0, 1, 65, 255' for None = -1, OK, Bad, Letter = 65); '' for any other
+    /// column. Set: BinRead checks the byte against them and calls FromByte, never ReadEnumByte&lt;T&gt;.</summary>
+    MemberBytes: string;
   end;
 
   /// <summary>1.66 ORMT2-E: a region without a hash that update-orm keeps because it holds hand code.</summary>
@@ -270,6 +274,11 @@ type
     FGuidProvider: TFunc<TGUID>;
     FSaveForm: TOrmSaveForm;
     FTimeStampBind: string;
+    { 2.5 ORMENUMTYPED25: the enumeration source (MSCTYPES.PAS) and the explicit-ordinal enumerations read from it
+      (type name -> member bytes); loaded on the first question, nil until then }
+    FEnumSource: string;
+    FExplicitEnums: TDictionary<string, string>;
+    FHandHelpers: TDictionary<string, Boolean>;
     FOverwriteEdited: TArray<string>;
     FKeptEdited: TArray<string>;
     FKeptForeign: TArray<TOrmForeignRegion>;
@@ -288,6 +297,22 @@ type
     { v159 ORMGEN2 S6: the index the uses clauses are computed from; nil = the generator's table only }
     FUnitResolver: TOrmUnitResolver;
     FUsesChanges: TArray<string>;
+    { 2.5 ORMENUMTYPED25: EnumSource writer -- forgets what an earlier source said }
+    procedure SetEnumSource(const pValue: string);
+    { 2.5 ORMENUMTYPED25: the member bytes of pEnumType when EnumSource declares it with explicit ordinals (no RTTI),
+      ascending and comma separated; '' for an enumeration with RTTI, an unknown one or no source }
+    function ExplicitEnumBytes(const pEnumType: string): string;
+    { 2.5 ORMENUMTYPED25: True when a column of the loaded table has an explicit-ordinal enumeration whose helper is the
+      generated one (uMicEnumHelpers), i.e. the source has no record helper for it }
+    function UsesGeneratedEnumHelper: Boolean;
+    { 2.5 ORMENUMTYPED25: True when a column of the loaded table has an explicit-ordinal enumeration }
+    function HasExplicitEnum: Boolean;
+    { 2.5 ORMENUMTYPED25: ENUMTYPE of every enumeration column of the repository (all tables), distinct }
+    function RepositoryEnumTypes: TArray<string>;
+    { 2.5 ORMENUMTYPED25: the checked read of an explicit-ordinal enumeration column: pSource (an expression giving the
+      byte) into a local, the member check raising EMicStreamError '<TABLE>.<pColumn>: enum byte n is not a member of T',
+      then pTarget:= T.FromByte(local); each line starts with pIndent }
+    procedure AddCheckedEnumRead(pCode: TStrings; const pIndent, pColumn, pSource, pTarget, pEnumType: string);
     { the generator's symbol -> unit table plus the loaded table's own names }
     /// <summary><!-- drag-lint:auto sum -->the generator's symbol -&gt; unit table plus
     /// the loaded table's own names</summary>
@@ -1275,6 +1300,16 @@ type
     /// adds it to the uses clause of a unit whose regions call the routine (also without --db). The routine takes
     /// (TFDParam; const TSQLTimeStamp); what it stores for an empty timestamp is the routine's business.</remarks>
     property TimeStampBind: string read FTimeStampBind write FTimeStampBind;
+    /// <summary>2.5 ORMENUMTYPED25: the enumeration source file (ORM3: COMMON\MSCTYPES.PAS, found by OrmEnumSourceFile);
+    /// '' (the default) = none, every enumeration column is generated as one with RTTI.</summary>
+    /// <remarks>Read only, on the first enumeration question after it is set. An enumeration it declares with explicit
+    /// ordinals that are not exactly 0..n (None = -1, Letter = 65, gaps: no RTTI) keeps its type in the row interface and
+    /// the row class (the class lists it under public: a published property needs RTTI), BinRead (region 19) and the
+    /// _SERVER Load of a byte column (region 8) check the byte against its members -- EMicStreamError
+    /// '&lt;TABLE&gt;.&lt;COLUMN&gt;: enum byte n is not a member of T' -- and call T.FromByte; never ReadEnumByte&lt;T&gt;,
+    /// GetEnumName or TypeInfo. The helper (ToInteger / ToByte / FromInteger / FromByte) is the source's own when it
+    /// declares a record helper for T, else the generated unit uMicEnumHelpers (GenerateEnumHelperUnit).</remarks>
+    property EnumSource: string read FEnumSource write SetEnumSource;
     /// <summary>Ids of hand-edited regions UpdateRegions overwrites (case-insensitive); ALL (OVERWRITE_ALL) = every one.
     /// Empty (the default) keeps every hand-edited region.</summary>
     property OverwriteEdited: TArray<string> read FOverwriteEdited write FOverwriteEdited;
@@ -1561,6 +1596,26 @@ function PlanUpgradeOrmHeaders(pRepo: TFDConnection; const pCodeDir: string; con
 /// </remarks>
 function OrmPlanFile(const pFileName: string; pLines: TStrings): TOrmFileChange;
 
+/// <summary>2.5 ORMENUMTYPED25: the enumeration source of the ORM units -- MSCTYPES.PAS in the first of pDirs that holds
+/// it, else in the parent folder of that dir (ORM3: --code-dir COMMON\OBJECTS finds COMMON\MSCTYPES.PAS).</summary>
+/// <param name="pDirs">The folders to look in, in order; '' entries are skipped.</param>
+/// <returns>The full file name, or '' when no folder (nor its parent) has the file.</returns>
+/// <remarks>Touches the file system (existence checks only).</remarks>
+function OrmEnumSourceFile(const pDirs: array of string): string;
+
+/// <summary>2.5 ORMENUMTYPED25: the unit uMicEnumHelpers -- one record helper (ToInteger, ToByte, FromInteger, FromByte)
+/// per enumeration of pEnumSource that has explicit ordinals (no RTTI), is named by pUsedTypes and has no record helper in
+/// pEnumSource.</summary>
+/// <param name="pEnumSource">The enumeration source file (OrmEnumSourceFile); read only, never changed.</param>
+/// <param name="pUsedTypes">The enumeration types of the repository's enumeration columns (case-insensitive).</param>
+/// <param name="pOut">Receives the unit's lines; cleared first.</param>
+/// <returns>True when at least one helper was written; False (pOut empty) when none is needed.</returns>
+/// <remarks>The members keep their declared ordinals: no filler, no renumbering. ToInteger gives the ordinal (-1 stays -1),
+/// ToByte its byte (-1 = 255); FromInteger / FromByte raise EConvertError naming the type and the value for a value that is
+/// no member. An enumeration whose ordinals do not fit one byte (below -128, above 255, or two members on one byte) gets no
+/// helper. The unit uses the source's own unit (its file name).</remarks>
+function GenerateEnumHelperUnit(const pEnumSource: string; const pUsedTypes: TArray<string>; pOut: TStrings): Boolean;
+
 /// <summary>1.66 ORMT2-C: the tables a generator verb works on (public since gen-orm-tests plans outside this unit).</summary>
 /// <param name="pGen">A generator on the open repository.</param>
 /// <param name="pTables">The --table names; empty = every table of the repository.</param>
@@ -1773,6 +1828,303 @@ const
   { opening of the VALUES list of section 9A (TableTools tested Length > 9; after the first
     ':FIELD' the length is at least 10, so '> Length(VALUES_OPEN)' decides the same) }
   VALUES_OPEN = 'VALUES (';
+  { 2.5 ORMENUMTYPED25: the generated unit of the record helpers of explicit-ordinal enumerations without one }
+  ORM_ENUM_HELPER_UNIT = 'uMicEnumHelpers';
+  { 2.5 ORMENUMTYPED25: the file OrmEnumSourceFile looks for }
+  ENUM_SOURCE_FILE = ENUM_UNIT + '.PAS';
+  { 2.5 ORMENUMTYPED25: the ORM3 stream error a byte that is no member raises (uMicBinaryStream) }
+  ENUM_CHECK_RAISE = 'raise EMicStreamError.CreateFmt(''%%s: enum byte %%d is not a member of %%s'', [''%s.%s'', %s, ''%s'']);';
+  { the lowest / highest ordinal one byte can hold (a negative ordinal is its two's complement byte) }
+  ENUM_ORD_MIN = -128;
+  ENUM_ORD_MAX = 255;
+  BYTE_VALUES = 256;
+
+type
+  { 2.5 ORMENUMTYPED25: one member of an enumeration declared in the enumeration source }
+  TOrmEnumMember = record
+    Name: string;
+    Ordinal: Integer;
+  end;
+
+  { 2.5 ORMENUMTYPED25: an enumeration of the enumeration source. Explicit = its ordinals are not exactly 0..n (then it has
+    no RTTI: E2134 in a published property, ReadEnumByte raises); Fits = every ordinal has its own byte (-128..255) }
+  TOrmEnumDecl = record
+    Name: string;
+    Members: TArray<TOrmEnumMember>;
+    Explicit: Boolean;
+    Fits: Boolean;
+  end;
+
+{ text without comments, so a commented-out declaration is no declaration (string literals are kept: Ord('A')) }
+function WithoutPascalComments(const pText: string): string;
+begin
+  Result:= TRegEx.Replace(pText, '\{[^}]*\}|\(\*.*?\*\)|//[^\r\n]*', ' ', [roSingleLine]);
+end;
+
+{ the ordinal an explicit value spells: 65, -1, $41, Ord('A'), #65; False for anything else }
+function EnumValueOf(const pText: string; out pValue: Integer): Boolean;
+var
+  S: string;
+  M: TMatch;
+begin
+  { a group that did not take part is missing from TMatch.Groups (Index out of bounds), so one pattern per form }
+  pValue:= 0;
+  S:= pText.Trim;
+  if TRegEx.IsMatch(S, '\A-?\d+\z') then
+    Exit(TryStrToInt(S, pValue));
+  if TRegEx.IsMatch(S, '\A\$[0-9A-Fa-f]+\z') then
+    Exit(TryStrToInt(S, pValue));
+  if TRegEx.IsMatch(S, '\A#\d+\z') then
+    Exit(TryStrToInt(S.Substring(1), pValue));
+  M:= TRegEx.Match(S, '\AOrd\s*\(\s*''(.)''\s*\)\z', [roIgnoreCase]);
+  Result:= M.Success;
+  if Result then
+    pValue:= Ord(M.Groups[1].Value[1]);
+end;
+
+{ the members of one '(a = 1, b, c = 65)' list; False when a member is not 'Ident' or 'Ident = <value EnumValueOf reads>' }
+function ParseEnumMembers(const pList: string; out pMembers: TArray<TOrmEnumMember>; out pExplicitValue: Boolean): Boolean;
+var
+  Item: string;
+  M: TMatch;
+  Member: TOrmEnumMember;
+  Next: Integer;
+  ItemPattern: TRegEx;
+begin
+  ItemPattern:= TRegEx.Create('\A([A-Za-z_]\w*)\s*(?:=\s*(.+))?\z', [roSingleLine]);
+  pMembers:= nil;
+  pExplicitValue:= False;
+  Next:= 0;
+  for Item in pList.Split([',']) do
+  begin
+    M:= ItemPattern.Match(Item.Trim);
+    if not M.Success then
+      Exit(False);
+    Member.Name:= M.Groups[1].Value;
+    Member.Ordinal:= Next;
+    if (M.Groups.Count > 2) and (M.Groups[2].Value <> '') then
+    begin
+      if not EnumValueOf(M.Groups[2].Value, Member.Ordinal) then
+        Exit(False);
+      pExplicitValue:= True;
+    end;
+    pMembers:= pMembers + [Member];
+    Next:= Member.Ordinal + 1;
+  end;
+  Result:= pMembers <> nil;
+end;
+
+{ Explicit / Fits of a parsed enumeration: RTTI exists exactly when the ordinals are 0..n, each once (dcc64 37.0: (A = 1, B)
+  and (A = 0, C = 2) are E2134, (A = 0, B, C) is not) }
+procedure ClassifyEnum(var pDecl: TOrmEnumDecl; pExplicitValue: Boolean);
+var
+  Seen: array [0 .. BYTE_VALUES - 1] of Boolean;
+  Member: TOrmEnumMember;
+  MinOrd, MaxOrd: Integer;
+begin
+  FillChar(Seen, SizeOf(Seen), 0);
+  pDecl.Fits:= True;
+  MinOrd:= MaxInt;
+  MaxOrd:= -MaxInt;
+  for Member in pDecl.Members do
+  begin
+    MinOrd:= if Member.Ordinal < MinOrd then Member.Ordinal else MinOrd;
+    MaxOrd:= if Member.Ordinal > MaxOrd then Member.Ordinal else MaxOrd;
+    if (Member.Ordinal < ENUM_ORD_MIN) or (Member.Ordinal > ENUM_ORD_MAX) or Seen[Byte(Member.Ordinal and $FF)] then
+      pDecl.Fits:= False
+    else
+      Seen[Byte(Member.Ordinal and $FF)]:= True;
+  end;
+  pDecl.Explicit:= pExplicitValue and not ((MinOrd = 0) and (MaxOrd = High(pDecl.Members)) and pDecl.Fits);
+end;
+
+{ every enumeration type declaration of pText ('TName = (...);' after ';' or 'type'; not a typed constant '...: T = (...)' or
+  'array of T = (...)'), and the names that have a 'record helper for' }
+procedure ParseEnumSource(const pText: string; pDecls: TList<TOrmEnumDecl>; pHelpers: TDictionary<string, Boolean>);
+var
+  Code: string;
+  M: TMatch;
+  Decl: TOrmEnumDecl;
+  ExplicitValue: Boolean;
+begin
+  Code:= WithoutPascalComments(pText);
+  for M in TRegEx.Matches(Code, '(?:(?<=;)|(?<=\btype))\s*([A-Za-z_]\w*)\s*=\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*(?=;)', [roIgnoreCase]) do
+  begin
+    Decl:= Default(TOrmEnumDecl);
+    Decl.Name:= M.Groups[1].Value;
+    if not ParseEnumMembers(M.Groups[2].Value, Decl.Members, ExplicitValue) then
+      Continue;
+    ClassifyEnum(Decl, ExplicitValue);
+    pDecls.Add(Decl);
+  end;
+  for M in TRegEx.Matches(Code, '\brecord\s+helper\s+for\s+([A-Za-z_]\w*)', [roIgnoreCase]) do
+    pHelpers.AddOrSetValue(M.Groups[1].Value, True);
+end;
+
+{ the byte of an ordinal (-1 = 255) }
+function OrdinalByte(pOrdinal: Integer): Integer;
+begin
+  Result:= pOrdinal and $FF;
+end;
+
+{ the member bytes of an enumeration, ascending, comma separated }
+function MemberBytesOf(const pDecl: TOrmEnumDecl): string;
+var
+  Bytes: TList<Integer>;
+  Member: TOrmEnumMember;
+  Parts: TArray<string>;
+  B: Integer;
+begin
+  Bytes:= TList<Integer>.Create;
+  try
+    for Member in pDecl.Members do
+      Bytes.Add(OrdinalByte(Member.Ordinal));
+    Bytes.Sort;
+    Parts:= nil;
+    for B in Bytes do
+      Parts:= Parts + [IntToStr(B)];
+    Result:= string.Join(', ', Parts);
+  finally
+    Bytes.Free;
+  end;
+end;
+
+{ the enumerations of an enumeration source file and the names with a record helper there; pDecls / pHelpers stay empty
+  when the file does not exist }
+procedure LoadEnumSourceFile(const pFile: string; pDecls: TList<TOrmEnumDecl>; pHelpers: TDictionary<string, Boolean>);
+begin
+  if (pFile <> '') and TFile.Exists(pFile) then
+    ParseEnumSource(TFile.ReadAllText(pFile, TEncoding.ANSI), pDecls, pHelpers);
+end;
+
+function OrmEnumSourceFile(const pDirs: array of string): string;
+var
+  Dir: string;
+begin
+  for Dir in pDirs do
+  begin
+    if Dir = '' then
+      Continue;
+    Result:= TPath.Combine(Dir, ENUM_SOURCE_FILE);
+    if TFile.Exists(Result) then
+      Exit;
+    Result:= TPath.Combine(TPath.GetDirectoryName(ExcludeTrailingPathDelimiter(TPath.GetFullPath(Dir))), ENUM_SOURCE_FILE);
+    if TFile.Exists(Result) then
+      Exit;
+  end;
+  Result:= '';
+end;
+
+{ the four helper bodies of one enumeration }
+procedure AddEnumHelperBodies(const pDecl: TOrmEnumDecl; pOut: TStrings);
+var
+  Helper: string;
+  Member: TOrmEnumMember;
+begin
+  Helper:= pDecl.Name + 'Helper';
+  pOut.Add('');
+  pOut.Add(Format('function %s.ToInteger: Integer;', [Helper]));
+  pOut.Add('begin');
+  pOut.Add('  Result:= Ord(Self);');
+  pOut.Add('end;');
+  pOut.Add('');
+  pOut.Add(Format('function %s.ToByte: Byte;', [Helper]));
+  pOut.Add('begin');
+  pOut.Add('  Result:= Byte(Ord(Self) and $FF);');
+  pOut.Add('end;');
+  pOut.Add('');
+  pOut.Add(Format('class function %s.FromInteger(const pValue: Integer): %s;', [Helper, pDecl.Name]));
+  pOut.Add('begin');
+  pOut.Add('  case pValue of');
+  for Member in pDecl.Members do
+    pOut.Add(Format('    %d: Result:= %s;', [Member.Ordinal, Member.Name]));
+  pOut.Add('  else');
+  pOut.Add(Format('    raise EConvertError.CreateFmt(''%s: %%d is not a member'', [pValue]);', [pDecl.Name]));
+  pOut.Add('  end;');
+  pOut.Add('end;');
+  pOut.Add('');
+  pOut.Add(Format('class function %s.FromByte(const pValue: Byte): %s;', [Helper, pDecl.Name]));
+  pOut.Add('begin');
+  pOut.Add('  case pValue of');
+  for Member in pDecl.Members do
+    pOut.Add(Format('    %d: Result:= %s;', [OrdinalByte(Member.Ordinal), Member.Name]));
+  pOut.Add('  else');
+  pOut.Add(Format('    raise EConvertError.CreateFmt(''%s: byte %%d is not a member'', [pValue]);', [pDecl.Name]));
+  pOut.Add('  end;');
+  pOut.Add('end;');
+end;
+
+function GenerateEnumHelperUnit(const pEnumSource: string; const pUsedTypes: TArray<string>; pOut: TStrings): Boolean;
+var
+  Decls, Chosen: TList<TOrmEnumDecl>;
+  Helpers: TDictionary<string, Boolean>;
+  Decl: TOrmEnumDecl;
+  NoneMember: string;
+begin
+  pOut.Clear;
+  Decls:= TList<TOrmEnumDecl>.Create;
+  Chosen:= TList<TOrmEnumDecl>.Create;
+  Helpers:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
+  try
+    LoadEnumSourceFile(pEnumSource, Decls, Helpers);
+    for Decl in Decls do
+      if Decl.Explicit and Decl.Fits and MatchText(Decl.Name, pUsedTypes) and not Helpers.ContainsKey(Decl.Name) then
+        Chosen.Add(Decl);
+    Result:= Chosen.Count > 0;
+    if not Result then
+      Exit;
+    pOut.Add(Format('unit %s;', [ORM_ENUM_HELPER_UNIT]));
+    pOut.Add('');
+    pOut.Add(Format('{ Generated by drag-lint (repo gen-orm / update-orm) from %s: one record helper per enumeration with explicit',
+      [TPath.GetFileName(pEnumSource)]));
+    pOut.Add('  ordinals (no RTTI) that an enumeration column names and that has no helper there. Do not edit: the next run writes');
+    pOut.Add('  the file again; a helper written in the enumeration source replaces the one here. }');
+    pOut.Add('');
+    pOut.Add('interface');
+    pOut.Add('');
+    pOut.Add('uses');
+    pOut.Add(Format('  %s;', [TPath.GetFileNameWithoutExtension(pEnumSource)]));
+    pOut.Add('');
+    pOut.Add('type');
+    for Decl in Chosen do
+    begin
+      NoneMember:= Decl.Members[0].Name;
+      pOut.Add(Format('  /// <summary>ToInteger / ToByte / FromInteger / FromByte of %s (explicit ordinals, no RTTI).</summary>', [Decl.Name]));
+      pOut.Add(Format('  %sHelper = record helper for %s', [Decl.Name, Decl.Name]));
+      pOut.Add(Format('    /// <summary>The declared ordinal (%s = %d).</summary>', [NoneMember, Decl.Members[0].Ordinal]));
+      pOut.Add('    /// <returns>The ordinal, negative for a negative member.</returns>');
+      pOut.Add('    function ToInteger: Integer;');
+      pOut.Add(Format('    /// <summary>The stored byte: the ordinal, a negative one as its two''s complement (%s = %d).</summary>',
+        [NoneMember, OrdinalByte(Decl.Members[0].Ordinal)]));
+      pOut.Add('    /// <returns>The byte.</returns>');
+      pOut.Add('    function ToByte: Byte;');
+      pOut.Add('    /// <summary>The member with the declared ordinal pValue.</summary>');
+      pOut.Add('    /// <param name="pValue">The ordinal (ToInteger).</param>');
+      pOut.Add('    /// <returns>The member.</returns>');
+      pOut.Add('    /// <exception cref="EConvertError">pValue is no member.</exception>');
+      pOut.Add(Format('    class function FromInteger(const pValue: Integer): %s; static;', [Decl.Name]));
+      pOut.Add('    /// <summary>The member stored as the byte pValue.</summary>');
+      pOut.Add('    /// <param name="pValue">The byte (ToByte).</param>');
+      pOut.Add('    /// <returns>The member.</returns>');
+      pOut.Add('    /// <exception cref="EConvertError">pValue is no member.</exception>');
+      pOut.Add(Format('    class function FromByte(const pValue: Byte): %s; static;', [Decl.Name]));
+      pOut.Add('  end;');
+      pOut.Add('');
+    end;
+    pOut.Add('implementation');
+    pOut.Add('');
+    pOut.Add('uses');
+    pOut.Add('  System.SysUtils;');
+    for Decl in Chosen do
+      AddEnumHelperBodies(Decl, pOut);
+    pOut.Add('');
+    pOut.Add('end.');
+  finally
+    Helpers.Free;
+    Chosen.Free;
+    Decls.Free;
+  end;
+end;
 
 { 2.5 ORMBINDTS25: the routine / the unit of a TimeStampBind value ('uX.Bind' -> 'Bind' / 'uX'; 'Bind' -> 'Bind' / '') }
 function BindRoutineOf(const pBind: string): string;
@@ -2193,11 +2545,103 @@ end;
 
 destructor TOrmGenerator.Destroy;
 begin
+  FHandHelpers.Free;
+  FExplicitEnums.Free;
   FKeyGens.Free;
   FKeyTypes.Free;
   FKeyFields.Free;
   FFieldList.Free;
   inherited;
+end;
+
+procedure TOrmGenerator.SetEnumSource(const pValue: string);
+begin
+  FEnumSource:= pValue;
+  FreeAndNil(FExplicitEnums);
+  FreeAndNil(FHandHelpers);
+end;
+
+function TOrmGenerator.ExplicitEnumBytes(const pEnumType: string): string;
+var
+  Decls: TList<TOrmEnumDecl>;
+  Decl: TOrmEnumDecl;
+begin
+  if FEnumSource = '' then
+    Exit('');
+  if FExplicitEnums = nil then
+  begin
+    FExplicitEnums:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
+    FHandHelpers:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
+    Decls:= TList<TOrmEnumDecl>.Create;
+    try
+      LoadEnumSourceFile(FEnumSource, Decls, FHandHelpers);
+      for Decl in Decls do
+        if Decl.Explicit and Decl.Fits then
+          FExplicitEnums.AddOrSetValue(Decl.Name, MemberBytesOf(Decl));
+    finally
+      Decls.Free;
+    end;
+  end;
+  if not FExplicitEnums.TryGetValue(pEnumType, Result) then
+    Result:= '';
+end;
+
+function TOrmGenerator.HasExplicitEnum: Boolean;
+var
+  F: TOrmField;
+begin
+  for F in FFieldList do
+    if F.ISENUM and (ExplicitEnumBytes(F.ENUMTYPE) <> '') then
+      Exit(True);
+  Result:= False;
+end;
+
+function TOrmGenerator.UsesGeneratedEnumHelper: Boolean;
+var
+  F: TOrmField;
+begin
+  for F in FFieldList do
+    if F.ISENUM and (ExplicitEnumBytes(F.ENUMTYPE) <> '') and not FHandHelpers.ContainsKey(F.ENUMTYPE) then
+      Exit(True);
+  Result:= False;
+end;
+
+function TOrmGenerator.RepositoryEnumTypes: TArray<string>;
+var
+  Q: TFDQuery;
+  Seen: TDictionary<string, Boolean>;
+begin
+  Result:= nil;
+  Seen:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FRepo;
+    Q.Open('SELECT DISTINCT ENUMTYPE, ISENUM FROM DL_FIELDS_INFO WHERE FIELD_KIND = 1');
+    while not Q.Eof do
+    begin
+      var Name: string:= Q.Fields[0].AsString.Trim;
+      if Q.Fields[1].AsBoolean and (Name <> '') and not Seen.ContainsKey(Name) then
+      begin
+        Seen.Add(Name, True);
+        Result:= Result + [Name];
+      end;
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+    Seen.Free;
+  end;
+end;
+
+procedure TOrmGenerator.AddCheckedEnumRead(pCode: TStrings; const pIndent, pColumn, pSource, pTarget, pEnumType: string);
+var
+  Local: string;
+begin
+  Local:= 'Byte' + GetFieldName(pColumn);
+  pCode.Add(Format('%svar %s: Byte:= %s;', [pIndent, Local, pSource]));
+  pCode.Add(Format('%sif not (%s in [%s]) then', [pIndent, Local, ExplicitEnumBytes(pEnumType)]));
+  pCode.Add(pIndent + '  ' + Format(ENUM_CHECK_RAISE, [FLoadedTable, pColumn, Local, pEnumType]));
+  pCode.Add(Format('%s%s:= %s.FromByte(%s);', [pIndent, pTarget, pEnumType, Local]));
 end;
 
 function TOrmGenerator.NewGuid: TGUID;  // dl:ok method-order@af45 -- REVIEWED 2026-12-07 INT-MERGE2: rule reports the FIRST out-of-order body per class; moving NewGuid only moves the finding to GetFieldName -- TOrmGenerator bodies follow the verbatim TableTools generator order, a whole-class reorder is a 1.68 item
@@ -3213,6 +3657,7 @@ begin
     Bin.Column:= CurField.FIELD_NAME;
     Bin.Key:= FKeyFields.IndexOf(CurField.FIELD_NAME) >= 0;
     Bin.NotNull:= CurField.NotNull;
+    Bin.MemberBytes:= if Bin.Kind = obkEnumByte then ExplicitEnumBytes(CurField.ENUMTYPE) else '';
     Result:= Result + [Bin];
   end;
 end;
@@ -3251,7 +3696,12 @@ begin
     if BinReadAssigns(Bin) and (Length(Bin.Name) > Pad) then
       Pad:= Length(Bin.Name);
   for Bin in Fields do
-    pCode.Add(BinReadLine(Bin, Pad));
+    if Bin.MemberBytes <> '' then
+      { 2.5 ORMENUMTYPED25: an explicit-ordinal enumeration has no RTTI (ReadEnumByte raises): its byte is checked against
+        the members, then FromByte }
+      AddCheckedEnumRead(pCode, '  ', Bin.Column, 'AReader.ReadByte', 'f' + Bin.Name.PadRight(Pad), Bin.EnumType)
+    else
+      pCode.Add(BinReadLine(Bin, Pad));
   pCode.Add('end;');
 end;
 
@@ -3589,7 +4039,11 @@ begin
       pCode.Add(Format('      TBlobField(QRYLoad.Fields[%d]).SaveToStream(Obj.%s);', [I, CurField.GetCurrentFieldName]))
     else if CurField.ISENUM then
     begin
-      if CurField.FIELD_AS_TYPE.ToLower = 'asbyte' then
+      if (CurField.FIELD_AS_TYPE.ToLower = 'asbyte') and (ExplicitEnumBytes(CurField.ENUMTYPE) <> '') then
+        { 2.5 ORMENUMTYPED25: a byte that is no member of an explicit-ordinal enumeration is an error naming the column }
+        AddCheckedEnumRead(pCode, '     ', CurField.FIELD_NAME, Format('Get1Byte(QRYLoad.Fields[%d])', [I]),
+          'Obj.' + CurField.GetCurrentFieldName, CurField.ENUMTYPE)
+      else if CurField.FIELD_AS_TYPE.ToLower = 'asbyte' then
         pCode.Add(Format('     Obj.%s:= %s.FromByte(Get1Byte(QRYLoad.Fields[%d]));', [CurField.GetCurrentFieldName, CurField.ENUMTYPE, I]))
       else
         pCode.Add(Format('     Obj.%s:= %s.FromInteger(QRYLoad.Fields[%d].AsInteger);', [CurField.GetCurrentFieldName, CurField.ENUMTYPE, I]))
@@ -3722,6 +4176,9 @@ begin
       Result.AddOrSetValue(F.VAR_TYPE, ENUM_UNIT);
       Result.AddOrSetValue('@enum-helper', ENUM_UNIT);
     end;
+  { 2.5 ORMENUMTYPED25: the helper of an explicit-ordinal enumeration the source has none for is the generated unit's }
+  if UsesGeneratedEnumHelper then
+    Result.AddOrSetValue('@enum-helper', ORM_ENUM_HELPER_UNIT);
   { 2.5 ORMBINDTS25: the opt-in timestamp binding routine lives in the unit TimeStampBind names }
   if BindUnitOf(FTimeStampBind) <> '' then
     Result.AddOrSetValue(BindRoutineOf(FTimeStampBind), BindUnitOf(FTimeStampBind));
@@ -4469,35 +4926,52 @@ var
   CurField: TOrmField;
   RealType: string;
   SS      : string;
+  Target  : TStrings;
+  NoRtti  : TStringList;
+  Explicit: Boolean;
 begin
-  for CurField in FFieldList do
-  begin
-
-    RealType:= if CurField.ISENUM then CurField.ENUMTYPE else CurField.VAR_TYPE;
-    SectionCode.Add('{$REGION ''Documentation''}  ');
-    if CurField.DOC_SUMMARY.Count > 0 then
+  NoRtti:= TStringList.Create;
+  try
+    for CurField in FFieldList do
     begin
-      SectionCode.Add('/// <summary>                ');
-      for SS in CurField.DOC_SUMMARY do SectionCode.Add(Format('/// %s', [SS]));
-      SectionCode.Add('/// </summary>               ');
-    end;
-    if CurField.DOC_REMARKS.Count > 0 then
+      { 2.5 ORMENUMTYPED25: a property of an explicit-ordinal enumeration (no RTTI) cannot be published (E2134); it keeps its
+        type in a public section behind the published ones -- region 2 closes the class (every ORM3 unit: `end;` follows it, so
+        no published keyword is restored) -- and streams by regions 16 / 17 all the same }
+      Explicit:= CurField.ISENUM and (ExplicitEnumBytes(CurField.ENUMTYPE) <> '');
+      Target:= if Explicit then NoRtti else SectionCode;
+      RealType:= if CurField.ISENUM then CurField.ENUMTYPE else CurField.VAR_TYPE;
+      Target.Add('{$REGION ''Documentation''}  ');
+      if CurField.DOC_SUMMARY.Count > 0 then
+      begin
+        Target.Add('/// <summary>                ');
+        for SS in CurField.DOC_SUMMARY do Target.Add(Format('/// %s', [SS]));
+        Target.Add('/// </summary>               ');
+      end;
+      if CurField.DOC_REMARKS.Count > 0 then
+      begin
+        Target.Add('/// <remarks>                ');
+        for SS in CurField.DOC_REMARKS do Target.Add(Format('/// %s', [SS]));
+        Target.Add('/// </remarks>               ');
+      end;
+      Target.Add('{$ENDREGION}                 ');
+      { 1.65 ORMT-A1 (E2b): an enumeration streams as its byte (region 17), never by identifier; ORMT-A3: unless update-orm
+        could not give the unit its regions 16 / 17 -- then the identifier stream stays }
+      SS:= Format('    property %s: %s read Get%s write Set%s%s; ',
+          [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType, CurField.GetCurrentFieldName, CurField.GetCurrentFieldName,
+          if CurField.ISENUM and not FNoByteStream and not Explicit then ' stored False' else '']);
+      { v240 ORMGEN24: a record column regions 16 / 17 stream by hand (DefineProperties) stays published and needs no
+        marker: rtti-unavailable is silent when DefineProperties names the property. Without regions 16 / 17
+        (FNoByteStream) the rule warns (value lost from the stream), as it should }
+      Target.Add(SS);
+    end; // for
+    if NoRtti.Count > 0 then
     begin
-      SectionCode.Add('/// <remarks>                ');
-      for SS in CurField.DOC_REMARKS do SectionCode.Add(Format('/// %s', [SS]));
-      SectionCode.Add('/// </remarks>               ');
+      SectionCode.Add('  public');
+      SectionCode.AddStrings(NoRtti);
     end;
-    SectionCode.Add('{$ENDREGION}                 ');
-    { 1.65 ORMT-A1 (E2b): an enumeration streams as its byte (region 17), never by identifier; ORMT-A3: unless update-orm
-      could not give the unit its regions 16 / 17 -- then the identifier stream stays }
-    SS:= Format('    property %s: %s read Get%s write Set%s%s; ',
-        [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType, CurField.GetCurrentFieldName, CurField.GetCurrentFieldName,
-        if CurField.ISENUM and not FNoByteStream then ' stored False' else '']);
-    { v240 ORMGEN24: a record column regions 16 / 17 stream by hand (DefineProperties) stays published and needs no
-      marker: rtti-unavailable is silent when DefineProperties names the property. Without regions 16 / 17
-      (FNoByteStream) the rule warns (value lost from the stream), as it should }
-    SectionCode.Add(SS);
-  end; // for
+  finally
+    NoRtti.Free;
+  end;
 end; // procedure
 
 procedure TOrmGenerator.GenerateSection1A(SectionCode: TStringList);
@@ -5643,6 +6117,11 @@ begin
         AddOnly:= ORM_REGION_UNITS;
         if BindUnitOf(FTimeStampBind) <> '' then
           AddOnly:= AddOnly + [BindUnitOf(FTimeStampBind)];
+        { 2.5 ORMENUMTYPED25: the member check names EMicStreamError; the helper may be the generated unit's }
+        if HasExplicitEnum then
+          AddOnly:= AddOnly + [BIN_STREAM_UNIT];
+        if UsesGeneratedEnumHelper then
+          AddOnly:= AddOnly + [ORM_ENUM_HELPER_UNIT];
       end;
       Result:= OrmRefreshUses(Result, Resolver, Map, FUsesChanges, AddOnly);
     finally
@@ -5711,6 +6190,24 @@ end;
 
 { v166 ORMSF166: defined below beside PlanGenOrm; update-orm plans the same helper unit }
 procedure GenerateStreamFieldsUnit(pOut: TStrings); forward;
+
+{ 2.5 ORMENUMTYPED25: gen-orm / update-orm plan uMicEnumHelpers in the code folder when an enumeration column names an
+  explicit-ordinal enumeration the source has no helper for (the whole repository decides, not the --table list, so a
+  run for one table never drops another table's helper); nothing without an enumeration source }
+procedure PlanEnumHelperUnit(pGen: TOrmGenerator; const pCodeDir: string; pPlan: TList<TOrmFileChange>);
+var
+  Text: TStringList;
+begin
+  if pGen.EnumSource = '' then
+    Exit;
+  Text:= TStringList.Create;
+  try
+    if GenerateEnumHelperUnit(pGen.EnumSource, pGen.RepositoryEnumTypes, Text) then
+      pPlan.Add(OrmPlanFile(TPath.Combine(pCodeDir, ORM_ENUM_HELPER_UNIT + ORM_FILE_EXT), Text));
+  finally
+    Text.Free;
+  end;
+end;
 
 function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@fdfb -- REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind, 11 now; was v155 UPDORM): pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm;
@@ -5802,6 +6299,7 @@ begin
   Gen.SaveForm:= pSaveForm;
   Gen.TimeStampBind:= if SameText(pTimeStampBind, ORM_TS_BIND_NONE) then '' else pTimeStampBind;
   Gen.UnitResolver:= pResolver;
+  Gen.EnumSource:= OrmEnumSourceFile([pCodeDir]);
   try
     for T in CheckedTables(Gen, pTables) do
     begin
@@ -5832,6 +6330,7 @@ begin
         Helper.Free;
       end;
     end;
+    PlanEnumHelperUnit(Gen, pCodeDir, L);
     Result:= L.ToArray;
   finally
     Gen.Free;
@@ -6396,6 +6895,13 @@ begin
   var Helpers: TArray<string>:= nil;
   if HelperThere then
     Helpers:= [ORM_STREAM_UNIT];
+  { 2.5 ORMENUMTYPED25: the generated enumeration helpers, the same way }
+  var EnumHelperFile: string:= TPath.Combine(pCodeDir, ORM_ENUM_HELPER_UNIT + ORM_FILE_EXT);
+  var EnumHelperThere: Boolean:= TFile.Exists(EnumHelperFile);
+  for var C: TOrmFileChange in pPlan do
+    EnumHelperThere:= EnumHelperThere or SameText(C.FileName, EnumHelperFile);
+  if EnumHelperThere then
+    Helpers:= Helpers + [ORM_ENUM_HELPER_UNIT];
   Text:= TStringList.Create;
   try
     GenerateRegisterUnit(Units, Text);
@@ -6426,6 +6932,7 @@ begin
   try
     Gen.GuidProvider:= pGuidProvider;
     Gen.UnitResolver:= pResolver;
+    Gen.EnumSource:= OrmEnumSourceFile([pCodeDir]);
     for T in CheckedTables(Gen, pTables) do
     begin
       { v162 ORMGEN5.2 D1: a column with no type cannot be generated: refuse the table, name the column }
@@ -6459,6 +6966,8 @@ begin
       GenerateStreamFieldsUnit(Pas);
       L.Add(OrmPlanFile(TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT), Pas));
     end;
+    if L.Count > 0 then
+      PlanEnumHelperUnit(Gen, pCodeDir, L);
     { v170 REGSPLIT (owner 2026-12-06, ORMGEN8): the units register nothing; one design-time unit + package do }
     if L.Count > 0 then
       PlanDesignTimePair(pCodeDir, L);
