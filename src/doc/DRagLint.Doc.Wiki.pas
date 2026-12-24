@@ -15,7 +15,7 @@ unit DRagLint.Doc.Wiki;
   ruling R2).
 
   That property is LOAD-BEARING, not incidental. src\doc is outside the set of
-  directories run_extractor_version_guard.ps1 hashes (src\parser, src\preprocess,
+  directories DLT.T4fs1.ExtractorVersionGuard hashes (src\parser, src\preprocess,
   src\index, src\core\DRagLint.Core.Indexer.pas). Moving this unit into any of
   those would make every future edit to it demand a multi-hour reindex of the
   whole box. If a genuine extraction change is ever needed here, STOP and

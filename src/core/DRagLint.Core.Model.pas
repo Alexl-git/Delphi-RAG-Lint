@@ -53,7 +53,7 @@ const
   /// after a real extractor change leaves SILENTLY STALE PARSES -- strictly
   /// worse than a redundant re-parse, because the index then looks complete and
   /// answers confidently with fewer results. `--force-reparse` is the manual
-  /// escape hatch. Guarded by tests\autotest\run_extractor_version_guard.ps1,
+  /// escape hatch. Guarded by DLT.T4fs1.ExtractorVersionGuard,
   /// which fails when extractor sources change without this constant moving.
   /// </remarks>
   { 1.14.0-alpha -> 1.15.0-alpha (2026-09-09, PLAN-routine-directives-in-index.md).

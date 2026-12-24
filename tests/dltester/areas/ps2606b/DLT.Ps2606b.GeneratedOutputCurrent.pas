@@ -43,6 +43,7 @@ uses
   DLT.T2c4.Common,
   DLT.Paths,
   DLT.Process,
+  DLT.T4e.FeatureGen,
   DLT.WorkDir;
 
 const
@@ -51,7 +52,6 @@ const
   ID_CTL_RED = 'control: hand-edited HelpText.pas exits 1';
   ID_REAL = 'featuregen would rewrite nothing (HelpText.pas, wiki pages, README/AI-USAGE blocks, features\generated)';
   HELP = 'src\cli\DRagLint.CLI.HelpText.pas';
-  BUILD_LIMIT_MS = 600000;
   CHECK_LIMIT_MS = 600000;
 
 type
@@ -61,58 +61,6 @@ type
     Changed: Integer;
     Out: string;
   end;
-
-/// <summary>Newest write time of the featuregen sources (the *.pas / *.dpr of its folder and the console model unit), as featuregen-ensure.ps1 judged staleness.</summary>
-function NewestSource: TDateTime;
-begin
-  Result:= 0;
-  for var F: string in TDirectory.GetFiles(TDLPaths.Repo('src\tools\featuregen')) do
-  begin
-    var Ext: string:= LowerCase(ExtractFileExt(F));
-    if MatchText(Ext, ['.pas', '.dpr']) and (TFile.GetLastWriteTimeUtc(F) > Result) then
-      Result:= TFile.GetLastWriteTimeUtc(F);
-  end;
-  var Model: string:= TDLPaths.Repo('src\tools\dl-console\DRagLint.Console.Model.pas');
-  if TFile.Exists(Model) and (TFile.GetLastWriteTimeUtc(Model) > Result) then
-    Result:= TFile.GetLastWriteTimeUtc(Model);
-end;
-
-/// <summary>featuregen.exe up to date, or '' with pWhy filled (the runner's Get-FeatureGenExe, rebuilding when missing or stale).</summary>
-/// <param name="pWhy">The failure text when the result is ''.</param>
-/// <returns>The exe path, or ''.</returns>
-function FeatureGenExe(out pWhy: string): string;
-begin
-  pWhy:= '';
-  var Env: string:= GetEnvironmentVariable('FEATUREGEN_EXE');
-  if Env <> '' then
-  begin
-    if TFile.Exists(Env) then
-      Exit(Env);
-    pWhy:= 'featuregen.exe not found: ' + Env;
-    Exit('');
-  end;
-  var Exe: string:= TDLPaths.Repo('src\tools\featuregen\featuregen.exe');
-  var Reason: string:= '';
-  if not TFile.Exists(Exe) then
-    Reason:= 'featuregen.exe is missing: ' + Exe
-  else if TFile.GetLastWriteTimeUtc(Exe) < NewestSource then
-    Reason:= 'featuregen.exe is older than its sources: ' + Exe;
-  if Reason = '' then
-    Exit(Exe);
-  var Bat: string:= TDLPaths.Repo('build\_build_featuregen_local.bat');
-  if not TFile.Exists(Bat) then
-  begin
-    pWhy:= Reason + '; build script missing: ' + Bat;
-    Exit('');
-  end;
-  var Log: string:= TDLProcess.Run('cmd.exe', ['/c', Bat], TDLPaths.Repo(''), BUILD_LIMIT_MS).Both;
-  if (not ContainsStr(Log, 'BUILD_EXITCODE=0')) or TRegEx.IsMatch(Log, '\[dcc\w*\] Error|: error ') or (not TFile.Exists(Exe)) then
-  begin
-    pWhy:= Reason + '; the rebuild FAILED';
-    Exit('');
-  end;
-  Result:= Exe;
-end;
 
 /// <summary>Runs featuregen build --check against pRepoDir (the runner's Invoke-Check).</summary>
 /// <param name="pExe">featuregen.exe.</param>
@@ -200,7 +148,12 @@ procedure TDLPs2606bGeneratedOutputCurrentTest.RunAll(pDone: TStrings);
 begin
   var Repo: string:= TDLPaths.RepoRoot;
   var Why: string:= '';
-  var Exe: string:= FeatureGenExe(Why);
+  var Exe: string:= '';
+  try
+    Exe:= FeatureGenExe;
+  except
+    on E: Exception do Why:= E.Message; // a missing exe is a red check with this text, not an abort
+  end;
   var Engine: string:= '';
   try
     Engine:= TDLPaths.EngineExe;

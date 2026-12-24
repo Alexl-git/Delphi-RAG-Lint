@@ -43,7 +43,8 @@ uses
   System.DateUtils,
   System.RegularExpressions,
   DLT.Paths,
-  DLT.Process;
+  DLT.Process,
+  DLT.T4e.FeatureGen;
 
 const
   ID_FRESH = 'control: the freshness rule refuses a missing and a stale featuregen.exe and accepts a fresh one';
@@ -67,39 +68,6 @@ begin
   Result:= '';
 end;
 
-/// <summary>Why the featuregen.exe of pRepo may not be used as it is ('' = it is current): missing, or older than its own *.pas / *.dpr or the console model unit it compiles (the rule of tools\featuregen-ensure.ps1).</summary>
-function StaleReason(const pRepo: string): string;
-begin
-  var Dir: string:= TPath.Combine(pRepo, FG_DIR);
-  var Exe: string:= TPath.Combine(Dir, 'featuregen.exe');
-  if not TFile.Exists(Exe) then Exit('featuregen.exe is missing: ' + Exe);
-  var Sources: TArray<string>:= TDirectory.GetFiles(Dir, '*.pas') + TDirectory.GetFiles(Dir, '*.dpr');
-  var Model: string:= TPath.Combine(pRepo, 'src\tools\dl-console\DRagLint.Console.Model.pas');
-  if TFile.Exists(Model) then Sources:= Sources + [Model];
-  for var F: string in Sources do
-    if TFile.GetLastWriteTimeUtc(F) > TFile.GetLastWriteTimeUtc(Exe) then
-      Exit('featuregen.exe is older than its sources (' + ExtractFileName(F) + '): ' + Exe);
-  Result:= '';
-end;
-
-/// <summary>An up-to-date featuregen.exe of this checkout (FEATUREGEN_EXE when set), rebuilt when missing or stale.</summary>
-/// <exception cref="EFileNotFoundException">FEATUREGEN_EXE names no file, or the rebuild failed.</exception>
-function FeatureGenExe: string;
-begin
-  Result:= GetEnvironmentVariable('FEATUREGEN_EXE');
-  if Result <> '' then
-  begin
-    if not TFile.Exists(Result) then raise EFileNotFoundException.Create('featuregen.exe not found: ' + Result);
-    Exit;
-  end;
-  Result:= TDLPaths.Repo(FG_DIR + '\featuregen.exe');
-  var Reason: string:= StaleReason(TDLPaths.RepoRoot);
-  if Reason = '' then Exit;
-  var Log: string:= TDLProcess.Run('cmd.exe', ['/c', TDLPaths.Repo('build\_build_featuregen_local.bat')], TDLPaths.RepoRoot, LIMIT_MS).Both;
-  if (not Log.Contains('BUILD_EXITCODE=0')) or TRegEx.IsMatch(Log, '\[dcc\w*\] Error|: error ') or not TFile.Exists(Result) then
-    raise EFileNotFoundException.Create(Reason + '; the rebuild with build\_build_featuregen_local.bat FAILED');
-end;
-
 /// <summary>The part of a featuregen output a red check shows: its lines without the [NOTE] ones.</summary>
 function FailText(const pR: TDLProcResult): string;
 begin
@@ -116,12 +84,12 @@ begin
   var Root: string:= pFx.P('fresh');
   var Exe: string:= TPath.Combine(Root, FG_DIR + '\featuregen.exe');
   pFx.Put('fresh\' + FG_DIR + '\x.pas', 'unit x;'#13#10);
-  var Missing: string:= StaleReason(Root);
+  var Missing: string:= FeatureGenStaleReason(Root);
   pFx.Put('fresh\' + FG_DIR + '\featuregen.exe', 'x');
   TFile.SetLastWriteTimeUtc(Exe, IncHour(TTimeZone.Local.ToUniversalTime(Now), -1));
-  var Old: string:= StaleReason(Root);
+  var Old: string:= FeatureGenStaleReason(Root);
   TFile.SetLastWriteTimeUtc(Exe, IncHour(TTimeZone.Local.ToUniversalTime(Now), 1));
-  var Fresh: string:= StaleReason(Root);
+  var Fresh: string:= FeatureGenStaleReason(Root);
   Result:= Missing.Contains('is missing') and Old.Contains('older than its sources') and (Fresh = '');
   pDetail:= 'missing: "' + Missing + '", stale: "' + Old + '", fresh: "' + Fresh + '"';
 end;

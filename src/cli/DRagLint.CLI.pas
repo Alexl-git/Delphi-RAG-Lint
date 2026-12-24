@@ -4854,7 +4854,7 @@ begin
 
     { A2: a LIBRARY section must not descend into another platform's folders.
       Computed here, in the CLI, and deliberately NOT in DRagLint.Index.Plan or
-      TIndexer.ShouldPruneDir: run_extractor_version_guard.ps1 hashes ALL of
+      TIndexer.ShouldPruneDir: DLT.T4fs1.ExtractorVersionGuard hashes ALL of
       src\parser, src\preprocess and src\index plus src\core\DRagLint.Core.Indexer.pas,
       so either of those placements would move DRAGLINT_EXTRACTOR_VERSION and bill
       a ~5 h full re-parse for a change that alters no parse. (INBOX-nested-library-

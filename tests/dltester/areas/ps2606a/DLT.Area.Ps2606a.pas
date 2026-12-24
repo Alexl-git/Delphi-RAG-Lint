@@ -9,6 +9,7 @@ implementation
 
 uses
   DLT.Ps2606a.ExtractorGuardControls,
+  DLT.Ps2606a.FeatureGenEnsure,
   DLT.Ps2606a.FeatureRegistryGuard;
 
 end.

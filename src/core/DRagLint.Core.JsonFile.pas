@@ -29,7 +29,7 @@ unit DRagLint.Core.JsonFile;
   Two reasons, both learned the hard way in one battery run:
 
     * src\index is inside the extraction surface that
-      run_extractor_version_guard.ps1 hashes, so a helper living there makes
+      DLT.T4fs1.ExtractorVersionGuard hashes, so a helper living there makes
       every future edit to it argue about DRAGLINT_EXTRACTOR_VERSION -- for code
       that cannot affect a parse.
     * the IDE plugin's design-time package compiles against src\delphi-plugin,

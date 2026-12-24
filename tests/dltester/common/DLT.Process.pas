@@ -116,7 +116,8 @@ type
     /// <summary>pArgs as the engine will get them: for lint / lint-all with RulesOff set, `--disable ids` appended (merged into an existing --disable value).</summary>
     /// <param name="pArgs">The verb and its arguments, without the exe.</param>
     /// <returns>pArgs unchanged when the hook is off, the verb is not lint / lint-all, or pArgs is empty.</returns>
-    class function WithRulesOff(const pArgs: array of string): TArray<string>;    /// <summary>Counts a child that a test started with its own CreateProcess (a reader that closes the pipe early, a kill job):
+    class function WithRulesOff(const pArgs: array of string): TArray<string>;
+    /// <summary>Counts a child that a test started with its own CreateProcess (a reader that closes the pipe early, a kill job):
     /// without it the P4 evidence says the test ran no engine.</summary>
     class procedure NoteSpawn;
     /// <summary>The desktop a child must start on, for STARTUPINFO.lpDesktop.</summary>
@@ -675,6 +676,7 @@ begin
     not SameText(PChar(@Buffer), 'Default') then
     Result:= PChar(@Buffer);
 end;
+
 class procedure TDLProcess.NoteSpawn;
 begin
   TInterlocked.Increment(GSpawnCount);
