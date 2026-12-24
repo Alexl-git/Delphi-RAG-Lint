@@ -224,8 +224,10 @@ end;
 function PartsByName(const pBody: string): TDictionary<string, string>;
 var
   Parts: TStringList;
+  Words: TRegEx;
 begin
   Result:= TDictionary<string, string>.Create;
+  Words:= TRegEx.Create(PAT_WORD);
   Parts:= TStringList.Create;
   try
     for var Line: string in CodeOfBody(pBody).Split([#10, ',']) do
@@ -236,7 +238,7 @@ begin
     begin
       var Norm: string:= Compact(Part);
       var Seen: TArray<string>:= nil;
-      for var M: TMatch in TRegEx.Matches(Part.ToLower, PAT_WORD) do
+      for var M: TMatch in Words.Matches(Part.ToLower) do
         if not MatchStr(M.Value, Seen) then
         begin
           Seen:= Seen + [M.Value];
@@ -263,8 +265,11 @@ end;
 constructor TFacts.Create(const pBody: string);
 var
   M: TMatch;
+  ParamRx, SelectedRx: TRegEx;
 begin
   inherited Create;
+  ParamRx:= TRegEx.Create(PAT_PARAM);
+  SelectedRx:= TRegEx.Create(PAT_SELECTED);
   FValues:= TDictionary<string, string>.Create;
   FSpelled:= TDictionary<string, string>.Create;
   var Code: string:= CodeOfBody(pBody);
@@ -279,13 +284,13 @@ begin
   var Selected: Integer:= 0;
   for var Literal: TMatch in TRegEx.Matches(Code, PAT_LITERAL) do
   begin
-    for M in TRegEx.Matches(Literal.Value, PAT_PARAM) do
+    for M in ParamRx.Matches(Literal.Value) do
       if ValueOf(KIND_PARAM + M.Groups[1].Value.ToLower) = '' then
       begin
         Inc(Params);
         Add(KIND_PARAM, M.Groups[1].Value, IntToStr(Params));
       end;
-    for M in TRegEx.Matches(Literal.Value, PAT_SELECTED) do
+    for M in SelectedRx.Matches(Literal.Value) do
       if ValueOf(KIND_SELECTED + M.Groups[1].Value.ToLower) = '' then
       begin
         Inc(Selected);
@@ -338,9 +343,10 @@ end;
 { the places a region gives a name: the [n] beside it and its place in the SQL text }
 function PlacesOf(const pParts: string; pFacts: TFacts; const pKey: string): string;
 begin
-  Result:= pFacts.ValueOf(pKey);
+  var Places: TArray<string>:= [pFacts.ValueOf(pKey)];
   for var M: TMatch in TRegEx.Matches(pParts, PAT_INDEX) do
-    Result:= Result + M.Value;
+    Places:= Places + [M.Value];
+  Result:= string.Join('', Places);
 end;
 
 function TRegionView.Follows(const pKey: string; pMoved: Boolean): Boolean;
@@ -417,10 +423,13 @@ end;
 
 { the first line pNew has about pName and pOld lacks, trimmed }
 function FirstNewLine(const pOld, pNew, pName: string): string;
+var
+  NameRx: TRegEx;
 begin
+  NameRx:= TRegEx.Create('\b' + pName + '\b', [roIgnoreCase]);
   var OldCode: string:= #10 + TRegEx.Replace(WithoutComments(pOld).ToLower, '[^\S\n]+', '') + #10;
   for var Line: string in WithoutComments(pNew).Split([#10]) do
-    if TRegEx.IsMatch(Line, '\b' + pName + '\b', [roIgnoreCase]) and not OldCode.Contains(#10 + Compact(Line) + #10) then
+    if NameRx.IsMatch(Line) and not OldCode.Contains(#10 + Compact(Line) + #10) then
     begin
       Result:= Line.Trim;
       Exit(if Result.Length > LINE_LIMIT then Result.Substring(0, LINE_LIMIT) + '...' else Result);
@@ -733,11 +742,8 @@ function TOrmHandCodeScan.IsGone(const pTable, pMember: string): Boolean;
 var
   Members: TArray<string>;
 begin
-  if FGone.TryGetValue(pTable, Members) then
-    Result:= MatchText(pMember, Members)
-  else
-    { a table this run did not read: only AssignI is known to be gone, and only when nothing declares it }
-    Result:= SameText(pMember, ASSIGNI_NAME) and not FAnyAssignI;
+  { a table this run did not read: only AssignI is known to be gone, and only when nothing declares it }
+  Result:= if FGone.TryGetValue(pTable, Members) then MatchText(pMember, Members) else SameText(pMember, ASSIGNI_NAME) and not FAnyAssignI;
 end;
 
 procedure TOrmHandCodeScan.ScanFile(const pFile: string; pOut: TStrings);

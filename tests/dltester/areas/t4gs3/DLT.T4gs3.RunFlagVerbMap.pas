@@ -76,7 +76,7 @@ const
     '--workers', '--hook', '--safe-path', '--backup-dir', '--verify', '--keep', '--ddl', '--select', '--local', '--sample',
     '--seed', '--warmup-ms', '--delphi-lsp-config', '--columns', '--field', '--form', '--impl', '--kinds', '--tables',
     '--view', '--server-unit', '--mode', '--plan-dir', '--seed-dir', '--backup-manifest', '--for-swap', '--legacy',
-    '--discard', '--include-edited', '--map', '--to-bytetag', '--before', '--after', '--run', '--run-dir', '--no-manifest',
+    '--discard', '--include-edited', '--map', '--to-bytetag', '--before', '--after', '--run', '--run-dir', '--no-manifest', '--legacy-exit-codes',
     '--fix-callers', '--tests-dir', '--via-modules', '--no-user-defaults',
     // 2.4 FIELDIMP24: repo import-fields parses these itself (DRagLint.CLI.RepoImportFields.FlagValue), not into TArgs.
     '--conn-env', '--conn-file', '--password-stdin', '--table-prefix', '--text-size', '--zone',

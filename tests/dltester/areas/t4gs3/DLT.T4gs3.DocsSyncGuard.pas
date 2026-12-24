@@ -146,17 +146,17 @@ function RepoVerbFlagExempt: TArray<TRepoExempt>;
 begin
   SetLength(Result, REPO_EXEMPT_VERBS);
   Result[0].Verb:= 'gen-orm';
-  Result[0].Flags:= ['--client-dir', '--fix-callers', '--include-edited', '--overwrite-edited', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
+  Result[0].Flags:= ['--legacy-exit-codes', '--client-dir', '--fix-callers', '--include-edited', '--overwrite-edited', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
   Result[1].Verb:= 'gen-dataservice';
-  Result[1].Flags:= ['--fix-callers', '--include-edited', '--overwrite-edited', '--tests-dir'];
+  Result[1].Flags:= ['--legacy-exit-codes', '--fix-callers', '--include-edited', '--overwrite-edited', '--tests-dir'];
   Result[2].Verb:= 'update-orm';
   Result[2].Flags:= ['--fix-callers', '--include-edited', '--tests-dir'];
   Result[3].Verb:= 'upgrade-orm-headers';
-  Result[3].Flags:= ['--client-dir', '--include-edited', '--library-db', '--overwrite-edited', '--save', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
+  Result[3].Flags:= ['--legacy-exit-codes', '--client-dir', '--include-edited', '--library-db', '--overwrite-edited', '--save', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
   Result[4].Verb:= 'adopt-regions';
-  Result[4].Flags:= ['--db', '--fix-callers', '--library-db', '--overwrite-edited', '--save', '--save-form', '--tests-dir', '--timestamp-bind'];
+  Result[4].Flags:= ['--legacy-exit-codes', '--db', '--fix-callers', '--library-db', '--overwrite-edited', '--save', '--save-form', '--tests-dir', '--timestamp-bind'];
   Result[5].Verb:= 'gen-orm-tests';
-  Result[5].Flags:= ['--client-dir', '--code-dir', '--db', '--fix-callers', '--include-edited', '--library-db', '--no-manifest',
+  Result[5].Flags:= ['--legacy-exit-codes', '--client-dir', '--code-dir', '--db', '--fix-callers', '--include-edited', '--library-db', '--no-manifest',
     '--overwrite-edited', '--run-dir', '--save', '--save-form', '--server-dir', '--timestamp-bind'];
 end;
 

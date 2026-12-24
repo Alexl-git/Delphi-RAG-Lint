@@ -6820,7 +6820,7 @@ begin
   end;
 end;
 
-function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@fdfb -- REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind, 11 now; was v155 UPDORM): pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
+function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@f31a -- REVIEWED 2026-12-24 v260 ORMWHOLE26 (12 with 2.6 pDomainBinds; no new one here; was v250 ORMBINDTS25, v155 UPDORM): pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm;
   const pOverwrite: TArray<string>; const pAsk: TOrmAskOverwrite; const pResolver: TOrmUnitResolver;
   const pTimeStampBind: string; const pDomainBinds: TArray<TOrmDomainBind>): TArray<TOrmFileChange>;
@@ -6965,14 +6965,6 @@ var
     HandScan.AddTable(Ident, OrmGoneMembers(SetDrafts, Texts), Texts);
   end;
 
-  { the lines of hand code that use what the units no longer declare }
-  procedure ListHandCode;
-  begin
-    for var Dir: string in [pCodeDir, pServerDir, pClientDir] do
-      HandScan.AddFolder(Dir);
-    HandScan.Run(pSkipped);
-  end;
-
 begin
   HandScan:= TOrmHandCodeScan.Create(KnownRegionIds);
   L:= TList<TOrmFileChange>.Create;
@@ -7005,7 +6997,10 @@ begin
         One(TPath.Combine(pClientDir, ORM_PAS_PREFIX + Ident + '_CLIENT' + ORM_FILE_EXT), False);
       CloseSet;
     end;
-    ListHandCode;
+    { the lines of hand code that use what the units no longer declare }
+    for var Dir: string in [pCodeDir, pServerDir, pClientDir] do
+      HandScan.AddFolder(Dir);
+    HandScan.Run(pSkipped);
     { v166 ORMSF166: regions 10 / 11 put uMicStreamFields into a unit's uses clause; like gen-orm, plan the helper once when it is in neither the code folder nor the index (an existing one is never touched) }
     if StreamHelperNeeded(L) and not TFile.Exists(TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT)) and
       not (Assigned(pResolver) and (pResolver('StreamOut') <> '')) then

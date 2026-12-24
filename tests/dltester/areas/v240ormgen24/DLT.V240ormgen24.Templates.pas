@@ -335,7 +335,7 @@ begin
   { P: column EXTRA unknown -> update-orm refuses the u unit's regions (exit 1); the header upgrade alone shapes Assign }
   FPart:= NewFx('v240ormgen24p', DDL_PART);
   Headers(FPart);
-  UpdateOrm(FPart, 'update-orm (partial)', '', 1, FPartLog);
+  UpdateOrm(FPart, 'update-orm (partial)', '', {pAllowed: hand regions kept, 2.6=}4, FPartLog);
   FPartUnit:= FPart.Text(TPath.Combine(ORM_DIR, U_FILE));
 
   { F: every column known, no --db }
