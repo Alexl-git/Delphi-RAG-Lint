@@ -1,0 +1,33 @@
+
+# autotest__run_v153_AUTODOC	static+runtime labels; seed run: PS25-02 2026-12-23 on a fresh HEAD 1b1b81e96 engine
+BANNER control: the apply wrote docs	static+runtime	1	
+BANNER every four-slash line survives, in order	static+runtime	1	
+BANNER no slashes harvested into a summary	static+runtime	1	
+BANNER TArr got its facts block	static+runtime	1	
+BANNER a genuine summary between banners is kept once, with facts	static+runtime	1	
+BANNER a genuine summary is still carried (positive control)	static+runtime	1	
+NOTE a multi-line note keeps its lines	static+runtime	1	
+NOTE a one-line note stays one line	static+runtime	1	
+BANNER/NOTE pass 2 is a no-op	static+runtime	1	
+FIXER control: the member and its doc were deleted	static+runtime	1	
+FIXER the banner above it stays	static+runtime	1	
+COMMENT CDocOnly (comments only) is reported	static+runtime	1	
+COMMENT CBraceOnly (comments only) is reported	static+runtime	1	
+COMMENT CDirective (code, directive or string) stays silent	static+runtime	1	
+COMMENT CInString (code, directive or string) stays silent	static+runtime	1	
+COMMENT CBound (code, directive or string) stays silent	static+runtime	1	
+COMMENT CAfterUrl (code, directive or string) stays silent	static+runtime	1	
+RESCAN control: the project index carries its own build (win64, cfg)	static+runtime	1	
+RESCAN an attribute line above a heading is not tampering (no WARN)	static+runtime	1	
+RESCAN control: the dry run still proposes docs	static+runtime	1	
+RESCAN a dry run leaves the fingerprint of the project index alone	static+runtime	1	
+RESCAN pass 2 of uSvcB is a no-op after a reindex	static+runtime	1	
+RESCAN pass 2 of uSvcA is a no-op after a reindex	static+runtime	1	
+RESCAN a genuine tamper still WARNs (control)	static+runtime	1	
+RESCAN document --project re-parses the tampered file only	static+runtime	1	
+RESCAN the rescan keeps the build fingerprint (--project)	static+runtime	1	
+RESCAN control: --unit on a genuine tamper WARNs	static+runtime	1	
+RESCAN the rescan keeps the build fingerprint (--unit)	static+runtime	1	
+DI one entry for a type registered twice alike	static+runtime	1	
+DI no entry is repeated	static+runtime	1	
+DI two DIFFERENT registrations both stay (control)	static+runtime	1	

@@ -13,3 +13,4 @@ run_cyclefix_b3.ps1	DLT.T4bs1.CyclefixB3	t4bs1	28 tests	twin
 run_cyclefix_a1_reindex.ps1	DLT.T4bs1.CyclefixA1Reindex	t4bs1	9 tests	full twin (main arm and control 4 compile through the dcc gate)
 run_cyclefix_atomic.ps1	DLT.T4bs1.CyclefixAtomic	t4bs1	63 tests	full twin
 run_cyclefix_cancel.ps1	DLT.T4bs1.CyclefixCancel	t4bs1	16 tests	full twin
+run_v153_AUTODOC.ps1	DLT.T4bs1.V153Autodoc	t4bs1	31 tests	full twin

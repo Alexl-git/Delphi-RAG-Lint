@@ -1,0 +1,38 @@
+unit uGlob;
+
+interface
+
+const
+  CDocOnly = 1;
+  CBraceOnly = 2;
+  CDirective = 3;
+  CInString = 4;
+  CBound = 5;
+  CAfterUrl = 6;
+
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Used by: CDocOnly (uGlob.pas)</para>
+/// <seealso cref="uGlob.CDocOnly"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
+procedure Run;
+
+implementation
+
+{ CBraceOnly is (* CDocOnly *) mentioned here }
+(* CBraceOnly { again *)
+
+{$IF CDirective > 1}
+{$ENDIF}
+
+procedure Run;
+var
+  A: array[0..CBound - 1] of Integer;
+  U: string;
+begin
+  A[0]:= 1;
+  U:= '{ http://CInString'; U:= U + 'it''s'; Writeln(U, A[0]); {$IF CAfterUrl > 1} {$IFEND}
+end;
+
+end.

@@ -1,0 +1,7 @@
+program P;
+uses
+  uSvcA in 'uSvcA.pas',
+  uSvcB in 'uSvcB.pas';
+begin
+  Go;
+end.

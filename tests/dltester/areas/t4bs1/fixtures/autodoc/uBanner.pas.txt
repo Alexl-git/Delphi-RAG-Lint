@@ -1,0 +1,73 @@
+unit uBanner;
+
+interface
+
+  @BAR@
+  // arrays
+  @BAR@
+type
+  TArr = array of Integer;
+
+@BAR@
+/// <summary>Genuine summary.</summary>
+@BAR@
+procedure Both;
+
+/// <summary>Plain summary.</summary>
+procedure Plain;
+
+//////////
+procedure Bare;
+
+//// four slash prose
+procedure FourSlash;
+
+/// Sets the mode.
+/// To use:
+/// 1. Open the options
+/// 2. Pick two themes
+///
+/// Then restart.
+procedure NoteLines;
+
+/// One line note.
+procedure NoteOne;
+
+implementation
+
+procedure Both;
+begin
+  Plain;
+end;
+
+procedure Plain;
+begin
+  Bare;
+end;
+
+procedure Bare;
+var
+  A: TArr;
+begin
+  A:= nil;
+  FourSlash;
+end;
+
+procedure FourSlash;
+begin
+  Writeln('x');
+  NoteLines;
+end;
+
+procedure NoteLines;
+begin
+  Writeln('y');
+  NoteOne;
+end;
+
+procedure NoteOne;
+begin
+  Writeln('z');
+end;
+
+end.

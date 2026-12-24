@@ -230,3 +230,34 @@ autotest__run_cyclefix_cancel	c10 no line says Verdict: mechanical	TDLT4bs1Cycle
 autotest__run_cyclefix_cancel	t1 exit 1 with refusal build-timeout within 60 s	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
 autotest__run_cyclefix_cancel	t2 nothing written	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
 autotest__run_cyclefix_cancel	v1 exit 2 and the message names --build-timeout	TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	BANNER control: the apply wrote docs	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	BANNER every four-slash line survives, in order	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	BANNER no slashes harvested into a summary	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	BANNER TArr got its facts block	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	BANNER a genuine summary between banners is kept once, with facts	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	BANNER a genuine summary is still carried (positive control)	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	NOTE a multi-line note keeps its lines	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	NOTE a one-line note stays one line	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	BANNER/NOTE pass 2 is a no-op	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	FIXER control: the member and its doc were deleted	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	FIXER the banner above it stays	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	COMMENT CDocOnly (comments only) is reported	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	COMMENT CBraceOnly (comments only) is reported	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	COMMENT CDirective (code, directive or string) stays silent	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	COMMENT CInString (code, directive or string) stays silent	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	COMMENT CBound (code, directive or string) stays silent	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	COMMENT CAfterUrl (code, directive or string) stays silent	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	RESCAN control: the project index carries its own build (win64, cfg)	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	RESCAN an attribute line above a heading is not tampering (no WARN)	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	RESCAN control: the dry run still proposes docs	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	RESCAN a dry run leaves the fingerprint of the project index alone	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	RESCAN pass 2 of uSvcB is a no-op after a reindex	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	RESCAN pass 2 of uSvcA is a no-op after a reindex	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	RESCAN a genuine tamper still WARNs (control)	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	RESCAN document --project re-parses the tampered file only	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	RESCAN the rescan keeps the build fingerprint (--project)	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	RESCAN control: --unit on a genuine tamper WARNs	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	RESCAN the rescan keeps the build fingerprint (--unit)	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	DI one entry for a type registered twice alike	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	DI no entry is repeated	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
+autotest__run_v153_AUTODOC	DI two DIFFERENT registrations both stay (control)	TDLT4bs1V153AutodocTest.T1V153AutodocCheck	exe	check-for-check
