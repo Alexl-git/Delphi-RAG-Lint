@@ -232,7 +232,10 @@ begin
     FRec.Add('c3', not Has(G62rQuietLine), 'F.Quiet fires; lines: ' + Lines);
     FRec.Add('c4', Has(G62rPingLine), 'F.Ping (a cycle reaching a dialog) does not fire; lines: ' + Lines);
     FRec.Add('c5', not Has(G62rLoopLine), 'F.Loop1 (a cycle with no dialog) fires; lines: ' + Lines);
-    FRec.Add('c6', Has(G62rShowDoneLine) and M18.StartsWith('Call to ShowDone (unit ufoo) shows a dialog in a console program'), 'ShowDone lost its 1.52 message: ' + M18);
+    // 2.5 UICALLREACH25: the 1.52 text-pass message ("Call to ShowDone (unit ufoo) shows a dialog") is gone; every
+    // finding names its entry point and a path that ends in the UI call
+    FRec.Add('c6', Has(G62rShowDoneLine) and M18.Contains('reachable from the main block of console program ConsoleProg') and
+      M18.Contains('ConsoleProg -> UFoo.ShowDone -> '), 'ShowDone message: ' + M18);
     FRec.Add('c7', Lines = '13,14,16,18', 'lines: ' + Lines);
 
     var Fs: TArray<TTwinFind>:= TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.P('service.sqlite')]);

@@ -21,15 +21,15 @@ end;
 
 begin
   I:= TGreeter.Create;
-  I.Greet;  // REACH ui-call-reachable-in-console-or-service
+  I.Greet;  // HOST ui-call-in-console-or-service
   B:= TDerived.Create;
-  B.Run;  // REACH ui-call-reachable-in-console-or-service
+  B.Run;  // HOST ui-call-in-console-or-service
   O:= TOther.Create;
   O.Run;
   Dv:= TDerived.Create;
   Dv.Run;  // HOST ui-call-in-console-or-service
   D:= TDeep.Create;
-  D.D1;  // REACH ui-call-reachable-in-console-or-service
+  D.D1;  // HOST ui-call-in-console-or-service
   F:= TFoo.Create;
   V:= F.Value;  // HOST ui-call-in-console-or-service
   F.Run;  // HOST ui-call-in-console-or-service

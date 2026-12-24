@@ -65298,7 +65298,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Dialog call in a console program or a Windows service (bug-patterns, warning)",
+        "summary": "Dialog call proven reachable from a console program's main block or a Windows service method (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {

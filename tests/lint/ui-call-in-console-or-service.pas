@@ -15,4 +15,7 @@ end;
 
 begin
   Report;
+  ShowMessage('main');
+  if MessageDlg('go?', mtConfirmation, [mbYes], 0) = 0 then
+    Writeln('y');
 end.

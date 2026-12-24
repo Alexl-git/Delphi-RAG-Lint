@@ -1,6 +1,6 @@
 unit DLT.UiReach.Walk;
 
-/// <summary>ui-call-reachable-in-console-or-service (1.67 IB-D, INBOX-151 #1): the index walk from console / service entry points through interface and virtual dispatch, with no hop cap, into unit initialization sections; OFF by default; the ON host rule ui-call-in-console-or-service keeps its findings.</summary>
+/// <summary>ui-call-reachable-in-console-or-service (1.67 IB-D, INBOX-151 #1): the index walk from console / service entry points through interface and virtual dispatch, with no hop cap, into unit initialization sections; OFF by default; the ON host rule ui-call-in-console-or-service keeps its findings. Since 2.5 UICALLREACH25 the host rule IS that walk from console main blocks and TService methods (dispatch and deep chains included); the OFF rule adds service-program main blocks, initialization sections and ui_affinity seeds.</summary>
 /// <remarks>
 /// Fixtures tests\fixtures\v167-uireach\{console,service}; every expected finding is a marker in the fixture:
 /// "// REACH ui-call-reachable-..." (only the new rule reports it), "// HOST ui-call-in-console-or-service" (the
@@ -51,9 +51,10 @@ const
   ReachRule = 'ui-call-reachable-in-console-or-service';
   FixRel    = 'tests\fixtures\v167-uireach';
   MarkerRe  = '// (REACH|HOSTTEXT|HOST|DIRECT) ';
-  ConsoleReachMarks = 5;  // UiProg I.Greet, B.Run, D.D1; UStart Boot, ShowMessage
-  ConsoleHostMarks  = 5;  // UiProg Dv.Run, F.Value, F.Run, LocalRun, ShowDone (F.Talk is HOSTTEXT: reported by neither rule)
-  ServiceReachMarks = 3;  // SvcProg StartupCheck; USvc FWorker.Work, FDeep.D1
+  ConsoleReachMarks = 2;  // UStart Boot, ShowMessage (2.5: I.Greet, B.Run, D.D1 moved to the host rule)
+  ConsoleHostMarks  = 8;  // UiProg I.Greet, B.Run, Dv.Run, D.D1, F.Value, F.Run, LocalRun, ShowDone (F.Talk is HOSTTEXT: reported by neither rule)
+  ServiceReachMarks = 1;  // SvcProg StartupCheck (2.5: USvc FWorker.Work, FDeep.D1 moved to the host rule)
+  ServiceHostMarks  = 3;  // USvc FWorker.Work, FPlain.Hello, FDeep.D1
 
 type
   /// <summary>The marker lines of one fixture folder, as "file:line rule" texts.</summary>
@@ -171,7 +172,7 @@ begin
     FRec.Add('c:db', TFile.Exists(Db), 'no index for the console fixture');
     var Mk: TMarks:= MarksOf(Fx.P('console'));
     FRec.Add('c:marks', (Length(Mk.Reach) = ConsoleReachMarks) and (Length(Mk.Host) = ConsoleHostMarks) and (Length(Mk.Direct) = 1),
-      Format('fixture markers: reach %d host %d direct %d (want 5/5/1)', [Length(Mk.Reach), Length(Mk.Host), Length(Mk.Direct)]));
+      Format('fixture markers: reach %d host %d direct %d (want 2/8/1)', [Length(Mk.Reach), Length(Mk.Host), Length(Mk.Direct)]));
     var Def: TArray<string>:= TT2i.Found(Fx, ['lint-all', '--db', Db]);
     // 1.67 TAILS167: the host's G-62 walk no longer starts from a routine whose only "dialog call" is comment / string text
     FRec.Add('c:hosttext', (Length(Mk.HostText) = 1) and (Length(TT2i.Minus(Mk.HostText, TT2i.OfRule(Def, HostRule))) = 1),
@@ -203,15 +204,16 @@ begin
     FRec.Add('c:comma', SameSet(TT2i.OfRule(Comma, ReachRule), Mk.Reach) and (Length(Overlap(Comma)) = 0),
       '--rule host,reach: ' + Diff(Mk.Reach, TT2i.OfRule(Comma, ReachRule)) + ' overlap [' + TT2i.Join(Overlap(Comma)) + ']');
     var Prog: string:= Fx.P('console\UiProg.dpr');
-    var MGreet: string:= MsgAt(OnOut, 'UiProg.dpr', LineOf(Prog, 'I.Greet;'), ReachRule);
+    var MGreet: string:= MsgAt(OnOut, 'UiProg.dpr', LineOf(Prog, 'I.Greet;'), HostRule);
     FRec.Add('c:msg-dispatch', MGreet.Contains('IGreeter.Greet => TGreeter.Greet') and MGreet.Contains('dispatch'),
       'message: ' + MGreet);
-    var MDeep: string:= MsgAt(OnOut, 'UiProg.dpr', LineOf(Prog, 'D.D1;'), ReachRule);
+    var MDeep: string:= MsgAt(OnOut, 'UiProg.dpr', LineOf(Prog, 'D.D1;'), HostRule);
     FRec.Add('c:msg-deep', MDeep.Contains('TDeep.D1 -> TDeep.D2') and MDeep.Contains('TDeep.D10'), 'message: ' + MDeep);
     var MInit: string:= MsgAt(OnOut, 'UStart.pas', LineOf(Fx.P('console\UStart.pas'), 'ShowMessage(''init'')'), ReachRule);
     FRec.Add('c:msg-init', MInit.Contains('initialization') and MInit.Contains('UStart'), 'message: ' + MInit);
     FRec.Add('c:inherited', not TT2i.Has(OnF, 'UiProg.dpr:' + IntToStr(LineOf(Prog, 'O.Run;')) + ' ' + ReachRule) and
-      TT2i.Has(OnF, 'UiProg.dpr:' + IntToStr(LineOf(Prog, 'B.Run;')) + ' ' + ReachRule),
+      not TT2i.Has(OnF, 'UiProg.dpr:' + IntToStr(LineOf(Prog, 'O.Run;')) + ' ' + HostRule) and
+      TT2i.Has(OnF, 'UiProg.dpr:' + IntToStr(LineOf(Prog, 'B.Run;')) + ' ' + HostRule),
       'O.Run (TOther.Run only calls inherited TBase.Run) must be silent while B.Run (TBase.Run may dispatch to TDerived.Run) fires');
     var OnReach: TArray<string>:= TT2i.OfRule(OnF, ReachRule);
     FRec.Add('c:unused', (Length(TT2i.WithPrefix(OnReach, 'UUnused.pas:')) = 0) and (Length(TT2i.WithPrefix(OnReach, 'UStart.pas:')) = 2),
@@ -221,8 +223,8 @@ begin
     Db:= Fx.P('service.sqlite');
     FRec.Add('s:db', TFile.Exists(Db), 'no index for the service fixture');
     Mk:= MarksOf(Fx.P('service'));
-    FRec.Add('s:marks', (Length(Mk.Reach) = ServiceReachMarks) and (Length(Mk.Host) = 1) and (Length(Mk.Direct) = 1),
-      Format('fixture markers: reach %d host %d direct %d (want 3/1/1)', [Length(Mk.Reach), Length(Mk.Host), Length(Mk.Direct)]));
+    FRec.Add('s:marks', (Length(Mk.Reach) = ServiceReachMarks) and (Length(Mk.Host) = ServiceHostMarks) and (Length(Mk.Direct) = 1),
+      Format('fixture markers: reach %d host %d direct %d (want 1/3/1)', [Length(Mk.Reach), Length(Mk.Host), Length(Mk.Direct)]));
     Def:= TT2i.Found(Fx, ['lint-all', '--db', Db]);
     FRec.Add('s:p0', SameSet(TT2i.OfRule(Def, HostRule), Both(Mk.Host, Mk.Direct)),
       'default run, host rule: ' + Diff(Both(Mk.Host, Mk.Direct), TT2i.OfRule(Def, HostRule)));
