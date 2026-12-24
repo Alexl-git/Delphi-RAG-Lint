@@ -4172,6 +4172,11 @@ const
   { exit code <> 0 (2.6: also for a file that could not be restored) }
   GHOST_RECOVER_FAILED = 'drag-lint: ghost-recover FAILED: a file left by an interrupted buffer-compile was not restored. '
     + 'Close what holds the file, then use About > Recover Buffer-Compile Files.';
+  GHOST_RECOVERED = 'drag-lint: recovered file(s) left by an interrupted buffer-compile -- originals restored; crash-time '
+    + 'content kept in the project _D-RAG folder.';
+  GHOST_RECOVERED_BOX = 'drag-lint: recovered file(s) from an interrupted buffer-compile.'#13#10
+    + '(Originals restored; crash-time content saved in _D-RAG.)';
+  GHOST_NOTHING = 'drag-lint: nothing to recover.';
 var
   ProjFile: string;
   ExePath : string;
@@ -4181,14 +4186,41 @@ begin
   begin if AInteractive then IdeShowMessage('drag-lint: no active project.'); Exit; end;
   ExePath:= DLExe64;
   CreateOwnedAnonymousThread(
-    procedure var CmdLine, Output: string; ExitCode: Integer; DidRecover, DidFail: Boolean; begin DidRecover:= False; DidFail:= False; try CmdLine:= Format('"%s" ghost-recover "%s"', [ExePath,
-            ProjFile]); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 60000); DidRecover:= Pos('Recovered ', Output) > 0; DidFail:= (ExitCode <> 0) and Output.Contains(GHOST_RECOVER_RAN); DebugLog(Format('GhostRecover: exit=%d recovered=%s', [ExitCode,
-              BoolToStr(DidRecover, True)])); except on E: Exception do DebugLog('GhostRecover: EXC ' + E.Message); end; if DidRecover
-      or DidFail or AInteractive then QueueOwned(procedure var MS: IOTAMessageServices; begin if DidFail and Supports(BorlandIDEServices, IOTAMessageServices, MS) then
-            MS.AddTitleMessage(GHOST_RECOVER_FAILED); if DidRecover and Supports(BorlandIDEServices, IOTAMessageServices,
-            MS) then MS.AddTitleMessage('drag-lint: recovered file(s) left by an ' + 'interrupted buffer-compile -- originals restored; crash-time '
-      + 'content kept in the project _D-RAG folder.'); if AInteractive then begin if DidFail then IdeShowMessage(GHOST_RECOVER_FAILED) else if DidRecover then IdeShowMessage('drag-lint: recovered file(s) from an interrupted '
-      + 'buffer-compile.'#13#10 + '(Originals restored; crash-time content saved in _D-RAG.)') else IdeShowMessage('drag-lint: nothing to recover.'); end; end); end
+    procedure
+    var
+      CmdLine   : string;
+      Output    : string;
+      ExitCode  : Integer;
+      DidRecover: Boolean;
+      DidFail   : Boolean;
+    begin
+      DidRecover:= False;
+      DidFail:= False;
+      try
+        CmdLine:= Format('"%s" ghost-recover "%s"', [ExePath, ProjFile]);
+        ExitCode:= RunAndCaptureStdout(CmdLine, Output);
+        DidRecover:= Output.Contains('Recovered ');
+        DidFail:= (ExitCode <> 0) and Output.Contains(GHOST_RECOVER_RAN);
+        DebugLog(Format('GhostRecover: exit=%d recovered=%s', [ExitCode, BoolToStr(DidRecover, True)]));
+      except
+        on E: Exception do DebugLog('GhostRecover: EXC ' + E.Message);
+      end;
+      if DidRecover or DidFail or AInteractive then
+        QueueOwned(
+          procedure
+          var
+            MS: IOTAMessageServices;
+          begin
+            if DidFail and Supports(BorlandIDEServices, IOTAMessageServices, MS) then MS.AddTitleMessage(GHOST_RECOVER_FAILED);
+            if DidRecover and Supports(BorlandIDEServices, IOTAMessageServices, MS) then MS.AddTitleMessage(GHOST_RECOVERED);
+            if AInteractive then
+            begin
+              if DidFail then IdeShowMessage(GHOST_RECOVER_FAILED)
+              else if DidRecover then IdeShowMessage(GHOST_RECOVERED_BOX)
+              else IdeShowMessage(GHOST_NOTHING);
+            end;
+          end);
+    end
   ).Start;
 end;
 
