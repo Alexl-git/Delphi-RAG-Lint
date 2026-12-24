@@ -142,13 +142,16 @@ begin
     FRec.Add('B7 --no-budget: writeln-in-gui-app reported', TTwinKit.Has(B7, 'writeln-in-gui-app'));
     FRec.Add('B7 --no-budget: no note', not TTwinKit.Has(B7, 'rule-skipped-budget'));
 
-    // B8: lint-all names the skipped rules once in its summary (stderr note line); the default budget applies
+    // B8: lint-all names the skipped rules once in its summary (stderr note line); 2.5 NONDET25: lint-all applies
+    // only an EXPLICIT budget, so the config gives the old 2000 ms default
     var Fdir: string:= Fx.P('fx');
     TDirectory.CreateDirectory(Fdir);
     TFile.Copy(Fixture, TPath.Combine(Fdir, 'BudgetFixture.pas'), True);
     var Fdb: string:= Fx.P('fx.sqlite');
     TT3.Go(Fx, ['index', Fdir, '--db', Fdb]);
-    var B8: TArray<string>:= LinesOfText(RunSeam(Fx, ['lint-all', '--db', Fdb, '--notices-in-findings'], 'writeln-in-gui-app=2600', '').Both);
+    var Cfg8: string:= Fx.P('cfg8.json');
+    TFile.WriteAllText(Cfg8, '{ "rule_time_budget_ms": 2000 }', TEncoding.ASCII);
+    var B8: TArray<string>:= LinesOfText(RunSeam(Fx, ['lint-all', '--db', Fdb, '--config', Cfg8, '--notices-in-findings'], 'writeln-in-gui-app=2600', '').Both);
     var Sum: TArray<string>:= nil;
     var PerFile: Integer:= 0;
     for var L: string in B8 do

@@ -9,7 +9,8 @@ file, and the file gets one `rule-skipped-budget` note that names it.
 
 | Setting | Meaning |
 |---|---|
-| default | 2000 ms per rule per file |
+| default for `lint` (one file, the IDE path) | 2000 ms per rule per file |
+| default for `lint-all` (2.5) | a coarse 60000 ms ceiling per rule per file (scaled like any budget); a `rule_time_budget_ms` the lint config gives replaces it |
 | `"rule_time_budget_ms": 5000` in the lint config (`drag-lint-lint.json`, or `--config`) | another budget |
 | `"rule_time_budget_ms": 0` | budget off: no rule is ever skipped |
 | `--no-budget` on `lint` / `lint-all` | budget off for this run (release measurements) |
@@ -51,8 +52,12 @@ narrowed `--rule <id> --json` run no longer drops a skipped rule's findings with
 ## Things to know
 
 - Wall time on a machine at 100% CPU is longer than on an idle one, so a rule near the
-  budget can be skipped on one run and not on the next. For a comparison between two
-  engines run with `--no-budget` (or budget 0).
+  budget can be skipped on one run and not on the next. That is why `lint-all` has only a
+  coarse 60 s ceiling by default since 2.5 (only a pathological unit reaches it): the same engine, index and sources gave 13513 findings on
+  one run and 13514 on the next on a busy machine. A `lint-all` report now depends only
+  on the engine, the index, the sources and the lint config. Give `rule_time_budget_ms`
+  in the lint config to bound a `lint-all` run anyway, and accept that its counts then
+  depend on machine load.
 - With `--rule <id>` the note is only shown when `<id>` is `rule-skipped-budget`; the
   skipped rule's findings are still dropped.
 - Only the v151/v152 rule groups are budgeted in 1.52; the tree-sitter query rules, the AST
