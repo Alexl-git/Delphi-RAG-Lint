@@ -215,9 +215,9 @@ IDE's Messages pane too. Never a dialog box, and the same text only once per IDE
 |---|---|---|
 | `no library index for platform ...` | warning | Messages pane + log |
 | `re-index of ... failed`, `... answers may be incomplete` (index not resolved) | warning | Messages pane + log |
-| invalid target compiler, linted at the default target | warning | Messages pane + log |
+| invalid target compiler, linted at the default target | warning | Messages pane + log, once per project whatever the file |
 | `settings ignored: ...` ([[project-settings]]) | warning | Messages pane + log, every time the server sends it |
-| `no project is known for ...` | info | Messages pane + log |
+| `no project is known for ...` | info | Messages pane + log; the pane says to open the project instead of naming the VS Code command |
 | `... has no index here ...` (with the `index` command to run) | info | Messages pane + log |
 | `re-index in progress for ...` (ends by itself) | warning | log |
 | a stale `.dlcontext.json` (the `.dproj` is read instead) | warning | log |

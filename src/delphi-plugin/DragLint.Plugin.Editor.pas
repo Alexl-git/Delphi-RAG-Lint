@@ -927,8 +927,8 @@ begin
       if Route = lmrNone then Exit;
       DebugLog('LSP ' + AMethod.Replace('window/', '') + ': ' + ShowText);
       if (Route <> lmrPane) or not Supports(BorlandIDEServices, IOTAMessageServices, MS) then Exit;
-      MS.AddTitleMessage(ShowText);
-      DebugLog('Messages pane: ' + ShowText);
+      MS.AddTitleMessage(LspPaneText(ShowText));
+      DebugLog('Messages pane: ' + LspPaneText(ShowText));
     end);
 end;
 

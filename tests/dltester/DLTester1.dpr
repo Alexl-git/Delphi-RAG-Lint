@@ -881,20 +881,15 @@ uses
   DLT.V250ormddl25.Phases in 'areas\v250ormddl25\DLT.V250ormddl25.Phases.pas',
   DLT.V250ormddl25.ByteLiteral in 'areas\v250ormddl25\DLT.V250ormddl25.ByteLiteral.pas',
   DLT.Area.V250seedfbbinary25 in 'areas\v250seedfbbinary25\DLT.Area.V250seedfbbinary25.pas',
-  DLT.V250seedfbbinary25.Binary in 'areas\v250seedfbbinary25\DLT.V250seedfbbinary25.Binary.pas';
-  DLT.V240stalereidx24.Reindex in 'areas\v240stalereidx24\DLT.V240stalereidx24.Reindex.pas',
+  DLT.V250seedfbbinary25.Binary in 'areas\v250seedfbbinary25\DLT.V250seedfbbinary25.Binary.pas',
   DLT.Area.V250staledbnotice25 in 'areas\v250staledbnotice25\DLT.Area.V250staledbnotice25.pas',
-  DLT.V250staledbnotice25.Missing in 'areas\v250staledbnotice25\DLT.V250staledbnotice25.Missing.pas';
-  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.V250staledbnotice25.Missing in 'areas\v250staledbnotice25\DLT.V250staledbnotice25.Missing.pas',
   DLT.Area.V250ambighint25 in 'areas\v250ambighint25\DLT.Area.V250ambighint25.pas',
-  DLT.V250ambighint25.Hint in 'areas\v250ambighint25\DLT.V250ambighint25.Hint.pas';
-  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.V250ambighint25.Hint in 'areas\v250ambighint25\DLT.V250ambighint25.Hint.pas',
   DLT.Area.V250workspaceidx25 in 'areas\v250workspaceidx25\DLT.Area.V250workspaceidx25.pas',
-  DLT.V250workspaceidx25.Index in 'areas\v250workspaceidx25\DLT.V250workspaceidx25.Index.pas';
-  DLT.V240pluginfix24.Fixes in 'areas\v240pluginfix24\DLT.V240pluginfix24.Fixes.pas',
+  DLT.V250workspaceidx25.Index in 'areas\v250workspaceidx25\DLT.V250workspaceidx25.Index.pas',
   DLT.Area.V250lspstderr25 in 'areas\v250lspstderr25\DLT.Area.V250lspstderr25.pas',
-  DLT.V250lspstderr25.Fixes in 'areas\v250lspstderr25\DLT.V250lspstderr25.Fixes.pas';
-  DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas',
+  DLT.V250lspstderr25.Fixes in 'areas\v250lspstderr25\DLT.V250lspstderr25.Fixes.pas',
   DragLint.Plugin.LspNotices in '..\..\src\delphi-plugin\DragLint.Plugin.LspNotices.pas',
   DLT.Area.V250showmsg25 in 'areas\v250showmsg25\DLT.Area.V250showmsg25.pas',
   DLT.V250showmsg25.Notices in 'areas\v250showmsg25\DLT.V250showmsg25.Notices.pas';

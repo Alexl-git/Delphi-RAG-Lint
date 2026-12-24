@@ -25,6 +25,12 @@ type
     [Test] procedure RepeatIsSilentWithinOneProject;
     /// <summary>Info texts without an action and the self-clearing warnings are logged, not shown.</summary>
     [Test] procedure NothingToDoIsLoggedOnly;
+    /// <summary>The invalid-target-compiler warning names the opened file; it shows once per project all the same, and again
+    /// for another project.</summary>
+    [Test] procedure InvalidTargetShowsOncePerProject;
+    /// <summary>The pane text of "no project is known" says what to do in RAD Studio and names no VS Code command; control:
+    /// every other text is unchanged.</summary>
+    [Test] procedure PaneTextHasIdeWording;
     /// <summary>Control: a plain window/logMessage is logged and never makes a pane line, even with the text of a
     /// message that is shown when it comes as window/showMessage; other methods and empty texts give nothing.</summary>
     [Test] procedure ControlLogMessageNeverReachesThePane;
@@ -64,7 +70,9 @@ const
 
   { the server's texts (DRagLint.LSP.Server.pas, ContextNotice) with sample values }
   NO_LIBRARY = 'drag-lint: no library index for platform Win64 -- library answers are refused. Index that library, or set libraries.Win64.libraryDb in C:\x\context-defaults.json.';
-  NO_PROJECT = 'drag-lint: no project is known for A.pas -- answering from the Win64 library only. Pick one with dragLint.selectProject';
+  NO_PROJECT = 'drag-lint: no project is known for A.pas -- answering from the Win64 library only. '
+    + 'Pick one with dragLint.selectProject (draglint.setContext outside VS Code) or name it in a .dlcontext.json.';
+  BAD_TARGET = 'drag-lint: target compiler D99 is not known -- linting %s at the default target D13.';
   NO_INDEX   = 'drag-lint: Alpha.dproj has no index here -- answering from the Win64 library only. Build it with: drag-lint index --project "C:\Work\Alpha.dproj"';
   NO_PLATFORM = 'drag-lint: no platform is known for A.pas -- using the default Win64. Pick one with dragLint.selectPlatform';
   SEVERAL    = 'drag-lint: A.pas belongs to several projects -- using Alpha.dproj, also in Beta.dproj. Pick another with dragLint.selectProject.';
@@ -118,6 +126,23 @@ begin
   CheckRoute(lmrLog, LSP_METHOD_SHOW_MESSAGE, MT_WARNING, RUNNING);
   CheckRoute(lmrLog, LSP_METHOD_SHOW_MESSAGE, MT_WARNING, STALE_CTX);
   CheckRoute(lmrLog, LSP_METHOD_SHOW_MESSAGE, MT_WARNING, FALLBACK);
+end;
+
+procedure TDLV250ShowMsg25Test.InvalidTargetShowsOncePerProject;
+begin
+  var LNotices: TDLLspNotices:= Default(TDLLspNotices);
+  Assert.AreEqual<TDLLspMessageRoute>(lmrPane, LNotices.Route(PROJ_A, LSP_METHOD_SHOW_MESSAGE, MT_WARNING, Format(BAD_TARGET, ['A.pas'])), 'first file');
+  Assert.AreEqual<TDLLspMessageRoute>(lmrNone, LNotices.Route(PROJ_A, LSP_METHOD_SHOW_MESSAGE, MT_WARNING, Format(BAD_TARGET, ['B.pas'])), 'second file, same project');
+  Assert.AreEqual<TDLLspMessageRoute>(lmrPane, LNotices.Route(PROJ_B, LSP_METHOD_SHOW_MESSAGE, MT_WARNING, Format(BAD_TARGET, ['B.pas'])), 'another project');
+end;
+
+procedure TDLV250ShowMsg25Test.PaneTextHasIdeWording;
+begin
+  var LText: string:= LspPaneText(NO_PROJECT);
+  Assert.IsFalse(LText.Contains('dragLint.') or LText.Contains('VS Code') or LText.Contains('draglint.'), 'a VS Code command: ' + LText);
+  Assert.IsTrue(LText.StartsWith('drag-lint: no project is known for A.pas'), 'the finding itself stays: ' + LText);
+  Assert.IsTrue(LText.Contains('Open the project') and LText.Contains('.dlcontext.json'), 'what to do in RAD Studio: ' + LText);
+  Assert.AreEqual(NO_LIBRARY, LspPaneText(NO_LIBRARY), 'control: another text');
 end;
 
 procedure TDLV250ShowMsg25Test.ControlLogMessageNeverReachesThePane;
@@ -191,6 +216,8 @@ begin
   var LServer: string:= Source('src\lsp\DRagLint.LSP.Server.pas');
   for var LPart: string in LSP_INFO_FOR_PANE do Assert.IsTrue(LServer.Contains(LPart), 'not in the server source: ' + LPart);
   for var LPart: string in LSP_WARNING_FOR_LOG do Assert.IsTrue(LServer.Contains(LPart), 'not in the server source: ' + LPart);
+  Assert.IsTrue(LServer.Contains(LSP_PICK_PROJECT_VSCODE), 'not in the server source: ' + LSP_PICK_PROJECT_VSCODE);
+  Assert.IsTrue(LServer.Contains(LSP_BAD_TARGET_PART), 'not in the server source: ' + LSP_BAD_TARGET_PART);
   Assert.IsTrue(Source('src\project\DRagLint.Project.Settings.pas').Contains(LSP_SETTINGS_IGNORED_PREFIX), 'settings prefix');
 end;
 
@@ -201,7 +228,7 @@ begin
   Assert.IsTrue(LFrom >= 0, 'Editor: ShowServerMessage is missing');
   var LBody: string:= LEditor.Substring(LFrom, LEditor.IndexOf('procedure HandleNotification(') - LFrom);
   Assert.IsTrue(LBody.Contains('GServerNotices.Route('), 'the router decides');
-  Assert.IsTrue(LBody.Contains('AddTitleMessage('), 'the Messages pane');
+  Assert.IsTrue(LBody.Contains('AddTitleMessage(LspPaneText('), 'the Messages pane, in IDE wording');
   Assert.IsFalse(LBody.Contains('IdeShowMessage') or LBody.Contains('MessageDlg') or LBody.Contains('MessageBox'), 'never a dialog box');
   Assert.IsTrue(Source('src\delphi-plugin\dclDragLintWizard.dpk').Contains('DragLint.Plugin.LspNotices in'), 'dpk');
   Assert.IsTrue(Source('src\delphi-plugin\dclDragLintWizard.dproj').Contains('DragLint.Plugin.LspNotices.pas'), 'dproj');
