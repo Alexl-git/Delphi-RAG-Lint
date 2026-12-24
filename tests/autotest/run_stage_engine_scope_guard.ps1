@@ -12,7 +12,7 @@ $fail = 0
 function Check([string]$n, [bool]$ok, [string]$d = '') { if ($ok) { Write-Host "PASS $n" } else { Write-Host "FAIL $n $d"; $script:fail++ } }
 function Get-SplatArgs([string]$line, [string]$db = '') {
   $StandDownDb = $db
-  $Target = 'C:\some folder\bin\drag-lint.exe'
+  $Target = 'C:\some folder\bin\engine.exe'
   Invoke-Expression $line
   $got = & { $args } @StandDownScope
   return ,@($got)
