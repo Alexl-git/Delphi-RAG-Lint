@@ -477,6 +477,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ClassifyContainer(const N: TTSNode);
+    /// <summary>ALoop walks ASource, the container itself or a view of its items (`for V in D.Values do`): its loop
+    /// variable holds an item from then on.</summary>
+    /// <param name="ALoop">The `foreach` node.</param>
+    /// <param name="ASource">The walked expression.</param>
+    /// <remarks>A loop without a plain loop variable counts as handing the items on (2.6 FPFIX26-2).</remarks>
+    procedure ClassifyLoop(const ALoop, ASource: TTSNode);
     /// <summary><!-- drag-lint:auto sum -->N = the container's name used as a value:
     /// assigned, passed, returned, captured by "with".</summary>
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
@@ -718,6 +724,8 @@ const
   QUIET_CALLS: array[0..0] of string = ('assigned');
   CONTAINER_FREE_CALL = 'freeandnil';
   OWNS_MEMBER = 'ownsobjects';
+  KEYS_MEMBER = 'keys';
+  TO_ARRAY    = 'toarray';
   { first constructor argument that names an owner: the owner frees the instance }
   OWNER_ARGS: array[0..4] of string = ('self', 'owner', 'aowner', 'application', 'parent');
   OWNER_SUFFIX = 'owner';
@@ -1268,14 +1276,23 @@ begin
     Up:= E.Parent;
     if (not Up.IsNull) and (Up.NodeType = NODE_SUB) and SameNode(Up.ChildByField(FIELD_ENTITY), E) then
       E:= Up;
-    ClassifyItem(E);
+    { D.Values.ToArray: still all the items }
+    if (not Up.IsNull) and (Up.NodeType = NODE_DOT) and (LowerText(Up.ChildByField(FIELD_RHS)) = TO_ARRAY) then
+    begin
+      E:= Up;
+      Up:= E.Parent;
+    end;
+    if (Member <> KEYS_MEMBER) and (not Up.IsNull) and (Up.NodeType = NODE_EACH) then
+      ClassifyLoop(Up, E) { for V in D.Values do }
+    else
+      ClassifyItem(E);
   end;
 end;
 
 { N = one use of the container's name. }
 procedure TMemaRun.ClassifyContainer(const N: TTSNode);
 var
-  P, V: TTSNode;
+  P: TTSNode;
 begin
   P:= N.Parent;
   if P.IsNull then Exit;
@@ -1291,16 +1308,21 @@ begin
   else if (P.NodeType = NODE_SUB) and SameNode(P.ChildByField(FIELD_ENTITY), N) then
     ClassifyItem(P)
   else if P.NodeType = NODE_EACH then
-  begin
-    { for V in X do: V holds an item }
-    V:= FirstIdent(P.ChildByField(FIELD_ITERATOR));
-    if IsIdent(V) and not SameNode(V, N) then
-      AddAlias(LowerCase(NodeStr(V)))
-    else
-      FEscaped:= True;
-  end
+    ClassifyLoop(P, N)
   else
     ClassifyValue(N);
+end;
+
+{ ALoop walks ASource, the container or a view of its items (for V in X do): V holds an item. }
+procedure TMemaRun.ClassifyLoop(const ALoop, ASource: TTSNode);
+var
+  V: TTSNode;
+begin
+  V:= FirstIdent(ALoop.ChildByField(FIELD_ITERATOR));
+  if IsIdent(V) and not SameNode(V, ASource) then
+    AddAlias(LowerCase(NodeStr(V)))
+  else
+    FEscaped:= True;
 end;
 
 { N = the container's name used as a value: assigned, passed, returned, captured by "with". }

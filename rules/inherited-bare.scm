@@ -21,4 +21,8 @@
 ; the ancestor's parameter list can differ. Same-file declaration lookup (see EvalVirtualMethod).
 ((inherited) @warn
   (#match? @warn "(?i)^inherited\\s*;?\\s*$")
-  (#not-in-virtual-method? @warn))
+  (#not-in-virtual-method? @warn)
+  ; 2.6 FPFIX26-2: silent in a message method (the bare form is the only one), in a form's event handler (the form the IDE
+  ; writes) and in a parameterless constructor. The compiler refuses the bare form over an ancestor routine with another
+  ; parameter list (E2008), so what is left to verify is a routine whose ancestor may not have it at all.
+  (#not-normal-inherited? @warn))

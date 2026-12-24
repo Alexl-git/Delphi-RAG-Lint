@@ -1,6 +1,6 @@
 ; Sleep() on the main VCL thread freezes the UI. Use TTimer or TThread.Sleep
-; in a background thread instead. Sleep(0) as a yield hint is also flagged --
-; prefer Application.ProcessMessages or TThread.Yield if that is the intent.
+; in a background thread instead. Sleep(0) is silent (2.6 FPFIX26-2): it only gives up the
+; rest of the time slice and freezes nothing.
 ;
 ; SCOPE. This query matches ANY bare `Sleep(` call -- it cannot see threads, and
 ; a tree-sitter query has no type or ancestry information to see them with. The
@@ -21,6 +21,7 @@
 ; #not-enclosing-class-descends? passes whenever the proof is missing -- no index, a class the
 ; index cannot follow to TThread, a plain routine -- so those runs fire exactly as before.
 ; Still not covered: an anonymous thread body inside a UI method.
-((exprCall entity: (identifier) @fn) @warn
+((exprCall entity: (identifier) @fn args: (exprArgs . (_) @ms)) @warn
+ (#not-match? @ms "^0+$")
  (#eq? @fn "Sleep")
  (#not-enclosing-class-descends? @warn "TThread"))
