@@ -4550,6 +4550,10 @@ var
 /// <returns>Explicit --platform, else the item's own platform, else the active platform of the
 /// section's .dproj. '' (after one visible NOTE) when none is known; never a silent Win32.</returns>
 /// <remarks>Before this a closure section arrived with Platform = '' and the library was picked
+  RSharedRebuildWhy     = '  --rebuild clears the WHOLE database before the walk, so the files of those sections would be lost. Nothing was changed.';
+  RSharedReparseProject = '  To re-parse only this project:     index --project "%s" --db "%s" --force-reparse';
+  RSharedOutsideClosure = 'scope: %d indexed file(s) are outside this project''s compile closure (NOT evicted -- the database is shared with section(s) %s).';
+  RSharedMarkStays      = 'note: %s stays marked as an unfinished rebuild: it is shared by several sections. Finish it with: index --all --only "%s"';
 /// from the CWD / manifest default, so a Win64 project could bind against library-Win32.</remarks>
 function SectionLibraryPlatform(const AItem: TPlanSection): string;
 begin
@@ -4769,6 +4773,83 @@ var
   T0             : TStopwatch                                ;
   Elapsed        : Double                                    ;
   ProjectFile    : string                                    ;
+/// <summary>Adds what the other sections on a database cover to an eviction scope (2.6 INDEXTAIL26-2, KNOWN26).</summary>
+/// <param name="APeers">The other sections (SharedDbPeers or ProjectRunPeers); nil adds nothing.</param>
+/// <param name="AStore">The shared database.</param>
+/// <param name="AParser">The run's Delphi parser; a folder section's walk needs it to know the file types.</param>
+/// <param name="ADocs">The run's documentation settings.</param>
+/// <param name="ABuildConfig">The run's --config-name, or empty.</param>
+/// <param name="AScope">The run's own files; the peers' files are appended.</param>
+/// <returns>False when a peer's project resolved no source (said on stdout): what it covers is then unknown, so the
+/// caller must not evict.</returns>
+function AddPeerFiles(const APeers: TArray<TPlanSection>; const AStore: ISymbolStore; const AParser: IParser;
+  const ADocs: TDocConfig; const ABuildConfig: string; var AScope: TArray<string>): Boolean;
+begin
+  Result:= True;
+  for var Peer: TPlanSection in APeers do
+    if Peer.Mode = smClosure then
+    begin
+      var PeerFiles: TArray<string>;
+      if not ProjectSectionFiles(Peer, SectionIndexBuild(Peer, ABuildConfig).Platform, PeerFiles) then
+      begin
+        Result:= False;
+        Writeln(Format(RSharedNothingEvicted, [Peer.Name]));
+      end;
+      AScope:= AScope + PeerFiles;
+    end
+    else
+    begin
+      var Walker: IIndexer:= TIndexer.Create(AStore,
+        [AParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], ADocs);
+      AScope:= AScope + FolderSectionFiles(Peer, Walker);
+    end;
+end;
+
+/// <summary>The names of the manifest's sections that write a database (2.6 KNOWN26).</summary>
+/// <param name="AManifest">The manifest the run loaded.</param>
+/// <param name="ADb">The database, in any spelling.</param>
+/// <returns>The names in manifest order.</returns>
+function ManifestSectionsOnDb(const AManifest: TIndexManifest; const ADb: string): TArray<string>;
+begin
+  Result:= nil;
+  for var Sec: TIndexSection in AManifest.Sections do
+    if SameFileName(ExpandFileName(ExpandSectionDb(AManifest, Sec)), ExpandFileName(ADb)) then Result:= Result + [Sec.Name];
+end;
+
+/// <summary>The manifest's other sections on the database an `index --project` run writes (2.6 KNOWN26).</summary>
+/// <param name="AManifest">The manifest the run loaded.</param>
+/// <param name="ADb">The database the run writes.</param>
+/// <param name="AProject">The project it indexes; the section of exactly this project (.dpr or .dproj) is not a peer.</param>
+/// <returns>The peers in plan order; nil unless at least two sections name the database.</returns>
+/// <remarks>The --project form of SharedDbPeers. A database only one section names is that project's own, whatever
+/// project is indexed into it: the project_tag check speaks for that case.</remarks>
+function ProjectRunPeers(const AManifest: TIndexManifest; const ADb, AProject: string): TArray<TPlanSection>;
+begin
+  Result:= nil;
+  if Length(ManifestSectionsOnDb(AManifest, ADb)) < 2 then Exit; { the usual case costs no plan }
+  var Own: string:= ChangeFileExt(ExpandFileName(AProject), '');
+  var Resolver: DRagLint.Project.Resolver.TProjectResolver:= DRagLint.Project.Resolver.TProjectResolver.Create;
+  try
+    for var Item: TPlanSection in PlanBuildable(ResolvePlan(AManifest, nil, Resolver)) do
+      if SameFileName(ExpandFileName(Item.DbPath), ExpandFileName(ADb)) and
+         not ((Item.Mode = smClosure) and (Length(Item.Roots) = 1) and SameFileName(ChangeFileExt(ExpandFileName(Item.Roots[0]), ''), Own)) then
+        Result:= Result + [Item];
+  finally
+    Resolver.Free;
+  end;
+end;
+
+/// <summary>The names of plan sections, comma-separated, each once.</summary>
+/// <param name="AItems">The sections; a library section has one item per platform.</param>
+/// <returns>The names in plan order.</returns>
+function SectionNamesText(const AItems: TArray<TPlanSection>): string;
+begin
+  var Names: TArray<string>:= nil;
+  for var Item: TPlanSection in AItems do
+    if not MatchText(Item.Name, Names) then Names:= Names + [Item.Name];
+  Result:= string.Join(',', Names);
+end;
+
   ExcludePatterns: TArray<string>                            ;
   Scope          : TArray<string>                            ; { ExpandProjectScope's result: what the guard tests AND what gets indexed }
   { One formatted reason per project file in this section that yielded NO source,
@@ -5183,23 +5264,7 @@ begin
       evicted then, for the reason given above for this section's own dead projects. }
     var PeersKnown: Boolean:= True;
     if (Length(DeadProjects) = 0) and (Length(SectionScope) > 0) then
-      for var Peer: TPlanSection in Peers do
-        if Peer.Mode = smClosure then
-        begin
-          var PeerFiles: TArray<string>;
-          if not ProjectSectionFiles(Peer, SectionIndexBuild(Peer, ABuildConfig).Platform, PeerFiles) then
-          begin
-            PeersKnown:= False;
-            Writeln(Format(RSharedNothingEvicted, [Peer.Name]));
-          end;
-          SectionScope:= SectionScope + PeerFiles;
-        end
-        else
-        begin
-          var Walker: IIndexer:= TIndexer.Create(Store,
-            [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], ADocs);
-          SectionScope:= SectionScope + FolderSectionFiles(Peer, Walker);
-        end;
+      PeersKnown:= AddPeerFiles(Peers, Store, DParser, ADocs, ABuildConfig, SectionScope);
     if (Length(DeadProjects) = 0) and PeersKnown and (Length(SectionScope) > 0) then
     begin
       Evicted:= Store.EvictOutOfScopeFiles(EvictRoots, SectionScope, ANoPrune);
@@ -5798,7 +5863,7 @@ begin
     Result:= True;
     Writeln(ErrOutput, Format(RSharedRebuildRefused,
       [AItems[K].DbPath, string.Join(', ', Others)]));
-    Writeln(ErrOutput, '  --rebuild clears the WHOLE database before the walk, so the files of those sections would be lost. Nothing was changed.');
+    Writeln(ErrOutput, RSharedRebuildWhy);
     Writeln(ErrOutput, Format(RSharedRebuildAll, [Common, string.Join(',', All)]));
     Writeln(ErrOutput, Format(RSharedReparseNamed, [Common, string.Join(',', Named)]));
   end;
@@ -7654,6 +7719,18 @@ begin
     project_tag every project-scoped run stamps (D27).
 
     BEFORE Migrate, so a refusal leaves the file byte-identical. A blank tag (a
+  { 2.6 KNOWN26: the protections `index --all` has for a database that several sections share (INDEXTAIL26). }
+  var RunPeers: TArray<TPlanSection>:= nil;
+  if AArgs.ProjectPath <> '' then RunPeers:= ProjectRunPeers(TargetManifest, ResolvedDb, AArgs.ProjectPath);
+  if AArgs.Rebuild and (Length(RunPeers) > 0) and TFile.Exists(ResolvedDb) then
+  begin
+    Writeln(ErrOutput, Format(RSharedRebuildRefused, [ResolvedDb, SectionNamesText(RunPeers)]));
+    Writeln(ErrOutput, RSharedRebuildWhy);
+    Writeln(ErrOutput, Format(RSharedRebuildAll, ['', string.Join(',', ManifestSectionsOnDb(TargetManifest, ResolvedDb))]));
+    Writeln(ErrOutput, Format(RSharedReparseProject, [AArgs.ProjectPath, ResolvedDb]));
+    Exit(2);
+  end;
+
     fresh DB, a folder scan, an index older than 1.18.0) carries no claim and
     proceeds.
 
@@ -8250,6 +8327,8 @@ begin
       for var StoredCopy: TProjectCopyRow in Store.GetProjectCopies do
         CondScope:= CondScope + [StoredCopy.Path];
     { --prune: drop rows for source that has been deleted, moved or renamed since
+      for var Peer: TPlanSection in RunPeers do
+        if Peer.Mode = smClosure then CondIn.KeepOthers:= True; { 2.6 KNOWN26: its copies are in the same project_copies table }
       the last run. The incremental walk adds and refreshes but has no notion of
       a file that went away, so without this the linter goes on reporting against
       paths that do not exist (measured: ~249 of 674 findings on a project after
@@ -8365,7 +8444,12 @@ begin
           end;
         end;
       end;
-      var Evicted: TArray<string>:= Store.EvictOutOfScopeFiles(EvictRoots, InScope, DrySweep);
+      { 2.6 KNOWN26: what the other sections on this database cover is in scope too. Their files are listed only when
+        a dry sweep finds something to evict, so an unchanged run (and every --watch tick) costs one query. }
+      var PeersKnown: Boolean:= True;
+      if (Length(RunPeers) > 0) and (Length(Store.EvictOutOfScopeFiles(EvictRoots, InScope, True)) > 0) then
+        PeersKnown:= AddPeerFiles(RunPeers, Store, Parser, AArgs.Docs, AArgs.BuildConfig, InScope);
+      var Evicted: TArray<string>:= if PeersKnown then Store.EvictOutOfScopeFiles(EvictRoots, InScope, DrySweep) else nil;
       Inc(SweptRows, Length(Evicted));
       if Length(Evicted) > 0 then
       begin
@@ -8412,7 +8496,9 @@ begin
           if not ClosureSet.ContainsKey(LowerCase(Stamp.Path)) then
             Outside:= Outside + [Stamp.Path];
         Store.SetMetaValue(OUT_OF_CLOSURE_KEY, IntToStr(Length(Outside)));
-        if Length(Outside) > 0 then
+        if (Length(Outside) > 0) and (Length(RunPeers) > 0) then
+          Writeln(Format(RSharedOutsideClosure, [Length(Outside), SectionNamesText(RunPeers)]))
+        else if Length(Outside) > 0 then
         begin
           Writeln(Format('scope: %d indexed file(s) are outside this project''s compile closure ' +
             '(NOT evicted -- they lie outside every eviction root; pass --rebuild to drop them):',
@@ -8551,7 +8637,11 @@ begin
       stamp waits until here rather than happening before the walk. }
     if AArgs.ResolveOnly then CommitAfterResolveOnly(Store, not NoPp, PpPlatform, IdxCfgLimb)
     else if OneFile.Applies then FinishOneFileRun(Store, not NoPp, PpPlatform, IdxCfgLimb)
-    else CommitIndexerFingerprint(Store, not NoPp, PpPlatform, IdxCfgLimb);
+    { 2.6 KNOWN26: one project cannot say that a rebuild of a SHARED database is over. A --rebuild that reaches this
+      point created the database, so there it can. }
+    else CommitIndexerFingerprint(Store, not NoPp, PpPlatform, IdxCfgLimb, (Length(RunPeers) > 0) and not AArgs.Rebuild);
+    if (Length(RunPeers) > 0) and (Store.GetMetaValue(REBUILD_IN_PROGRESS_META_KEY) <> '') then
+      Writeln(ErrOutput, Format(RSharedMarkStays, [ResolvedDb, string.Join(',', ManifestSectionsOnDb(TargetManifest, ResolvedDb))]));
     { --watch: ResolverStale was read ONCE, before the loop. This tick derived
       the edges with the current resolver and stamped it, so a later tick must
       not clear every edge again (it did, on every tick of a new or restamped DB,
