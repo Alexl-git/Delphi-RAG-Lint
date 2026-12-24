@@ -219,12 +219,12 @@ uses
   System.IOUtils           { 1.68 EXT168-GH22DFMEV: TFile in DfmRootMethodNames }
   , System.RegularExpressions { 1.68 EXT168-GH22DFMEV: the sibling unit's implementation headers }
   , DRagLint.Core.Encoding { 150 DF2: EnsureUtf8Bytes in ExtractDfmEventBindings }
+  , DRagLint.Parser.TreeErrors
   , DRagLint.Parser.DfmNav { 150 Y2: ScanDfmNav in TDFMParser.Parse }
   ;
 
 const
   MaxDfmLiteralText   = 256; { stored literal text cap (the property-value backstop in WalkProperty) }
-  MaxParseErrorDepth  = 30;  { CollectParseErrors recursion cap }
   MaxParseDiagnostics = 10;  { diagnostics kept per file by TDFMParser.Parse }
 
 { v22: collapse every run of whitespace to ONE space and trim.
@@ -959,32 +959,17 @@ begin
   end;
 end; // function
 
-/// <summary>Walks the parse tree collecting ERROR/MISSING node positions into ADiags (max AMaxErrors).</summary>
-/// <remarks>Only recurses into subtrees where HasError is set; exits early once the cap is reached.
+/// <summary>Appends one diagnostic per ERROR / MISSING node of the tree to ADiags (at most AMaxErrors of them).</summary>
+/// <remarks>The nodes come from CollectErrorNodes: any depth, none inside another ERROR node.
 /// The column is a CHARACTER (UTF-16) column, like every other .dfm column since 1.52 BK-COLS2
 /// (BK-TAILS-ENG: this message still printed the tree-sitter byte column).</remarks>
-procedure CollectParseErrors(const ARoot: TTSNode; const ASource: TBytes; const AFilePath: string; var ADiags: TArray<string>; AMaxErrors, ADepth: Integer);
-var
-  ChildIdx: Integer;
-  Child   : TTSNode;
-  Pt      : TTSPoint;
+procedure CollectParseErrors(const ARoot: TTSNode; const ASource: TBytes; const AFilePath: string; var ADiags: TArray<string>; AMaxErrors: Integer);
 begin
-  if ARoot.IsNull then Exit;
-  if ADepth > MaxParseErrorDepth then Exit;
-  if Length(ADiags) >= AMaxErrors then Exit;
-  if ARoot.IsError or ARoot.IsMissing then
+  for var Node: TTSNode in CollectErrorNodes(ARoot, AMaxErrors) do
   begin
-    Pt:= ARoot.StartPoint;
-    ADiags:= ADiags + [Format('%s(%d,%d): parse error [%s]', [AFilePath, Integer(Pt.row) + 1, Utf8ByteColToCharCol(ASource, ARoot.StartByte, Pt.column) + 1, ARoot.NodeType])];
-    Exit; { don't descend into ERROR node's children - they are noise }
+    var Pt: TTSPoint:= Node.StartPoint;
+    ADiags:= ADiags + [Format('%s(%d,%d): parse error [%s]', [AFilePath, Integer(Pt.row) + 1, Utf8ByteColToCharCol(ASource, Node.StartByte, Pt.column) + 1, Node.NodeType])];
   end;
-  if ARoot.HasError then
-    for ChildIdx:= 0 to ARoot.ChildCount - 1 do
-    begin
-      if Length(ADiags) >= AMaxErrors then Break;
-      Child:= ARoot.Child(ChildIdx);
-      CollectParseErrors(Child, ASource, AFilePath, ADiags, AMaxErrors, ADepth + 1);
-    end;
 end;
 
 { TDFMParser }
@@ -1036,7 +1021,7 @@ begin
     State:= TDfmState.Create(Source);
     if AFilePath <> '' then State.PasPath:= ChangeFileExt(AFilePath, '.pas'); { 1.68 EXT168-GH22DFMEV layer 2 }
     Root:= Tree.RootNode;
-    if Root.HasError then CollectParseErrors(Root, Source, AFilePath, Result.Diagnostics, MaxParseDiagnostics, 0);
+    if Root.HasError then CollectParseErrors(Root, Source, AFilePath, Result.Diagnostics, MaxParseDiagnostics);
     // source_file -> [object ...]. Top-level objects are forms.
     for i:= 0 to Root.NamedChildCount - 1 do
     begin

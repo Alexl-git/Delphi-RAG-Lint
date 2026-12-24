@@ -91,6 +91,7 @@ uses
   DRagLint.Parser.Delphi13 in '..\parser\DRagLint.Parser.Delphi13.pas',
   DRagLint.Parser.SpringDI in '..\parser\DRagLint.Parser.SpringDI.pas',
   DRagLint.Parser.DFM in '..\parser\DRagLint.Parser.DFM.pas',
+  DRagLint.Parser.TreeErrors in '..\parser\DRagLint.Parser.TreeErrors.pas',
   DRagLint.Parser.DfmNav in '..\parser\DRagLint.Parser.DfmNav.pas',
   DRagLint.Parser.DFMProps in '..\parser\DRagLint.Parser.DFMProps.pas',
   DRagLint.Parser.Sql in '..\parser\DRagLint.Parser.Sql.pas',
