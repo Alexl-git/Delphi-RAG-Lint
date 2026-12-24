@@ -156,6 +156,7 @@ const
   HOLE_SHOWN = '<expr>';  // how a computed part of a pattern reads in a message
   KEY_COLUMN = '(^|_)(id|key|pk|guid|uuid)$';  // a column name that stands for an indexed key
   QUOTED_SPEC ='^%(\d+:)?[sd](?![A-Za-z])';  // the same inside a quoted pattern: '%s%%', not '%smith'
+  SUFFIX_FILTER = '^%\.[A-Za-z0-9]{1,8}''?$';  // a file-extension suffix filter: '%.pas', '%.dfm' (2.5 FPFIX25-5)
 
   PAIRS: array[0..9] of string = ('<>', '!=', '^=', '~=', '<=', '>=', '||', '::', ':=', '=>');
   EQUALITY: array[0..4] of string = ('=', '<>', '!=', '^=', '~=');
@@ -519,7 +520,9 @@ begin
   end;
 end;
 
-{ LIKE '%x'. '%s' may be a Format place holder, NOT LIKE never uses an index and a key equality AND-ed beside it narrows the scan: all silent. }
+{ LIKE '%x'. '%s' may be a Format place holder, NOT LIKE never uses an index, a key equality AND-ed beside it narrows the scan and a
+  file-extension suffix filter ('%.pas': one dot and a short extension, no other wildcard) is the extension test of a small catalog
+  table (2.5 FPFIX25-5): all silent. A contains-search ('%smith%') and any other leading wildcard still report. }
 function LeadingWildcard(const ATokens: TSqlTokens; ALike: Integer; out AIssue: TSqlIssue): Boolean;
 begin
   AIssue:= Default(TSqlIssue);
@@ -527,7 +530,7 @@ begin
   if TokenAt(ATokens, ALike - 1).IsWord('NOT') or (Value.Kind <> stkString) then Exit(False);
   if KeyEqualityBeside(ATokens, ALike) then Exit(False);
   var Pattern: string:= Copy(Value.Text, PAIR, MaxInt);
-  Result:= Pattern.StartsWith('%') and (not TRegEx.IsMatch(Pattern, QUOTED_SPEC));
+  Result:= Pattern.StartsWith('%') and (not TRegEx.IsMatch(Pattern, QUOTED_SPEC)) and (not TRegEx.IsMatch(Pattern, SUFFIX_FILTER));
   if Result then AIssue:= Issue(sikLeadingWildcard, TokenAt(ATokens, ALike), Value, Value.Text.Replace(SQL_HOLE, HOLE_SHOWN));
 end;
 { The check the word at AAt asks for. }

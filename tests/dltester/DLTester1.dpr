@@ -890,6 +890,11 @@ uses
   DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas';
   DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
   DLT.Area.V250fpfix257 in 'areas\v250fpfix257\DLT.Area.V250fpfix257.pas';
+  DLT.V240fpfix244.Rules in 'areas\v240fpfix244\DLT.V240fpfix244.Rules.pas',
+  DLT.Area.V250fpfix255 in 'areas\v250fpfix255\DLT.Area.V250fpfix255.pas',
+  DLT.V250fpfix255.Rules in 'areas\v250fpfix255\DLT.V250fpfix255.Rules.pas',
+  DLT.Area.V250taintguard26 in 'areas\v250taintguard26\DLT.Area.V250taintguard26.pas',
+  DLT.V250taintguard26.Rules in 'areas\v250taintguard26\DLT.V250taintguard26.Rules.pas';
 
 const
   EXIT_FAILED = 1;

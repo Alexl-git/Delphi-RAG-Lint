@@ -7,10 +7,14 @@
      args: (exprArgs . (literalString) @key))
    rhs: (literalString) @val) @warn
   (#match? @key "(?i)^'(password|pwd|pass|passwd)'$")
-  (#match? @val "^''$"))
+  (#match? @val "^''$")
+  (#not-in-scope-text? @warn "routine" "(?i)osauthent[^;]{0,24}(yes|true|on)\\b"))
 ; (b) X.Password := ''  /  X.Params.Password := ''
 ((assignment
    lhs: (exprDot rhs: (identifier) @prop)
    rhs: (literalString) @val) @warn
   (#match? @prop "(?i)^(password|pwd|dbpassword)$")
-  (#match? @val "^''$"))
+  (#match? @val "^''$")
+  (#not-in-scope-text? @warn "routine" "(?i)osauthent[^;]{0,24}(yes|true|on)\\b"))
+; 2.5 FPFIX25-5: an empty password beside OSAuthent = Yes in the SAME routine is operating-system (trusted) authentication --
+; the login carries no password on purpose. Only the routine that also switches OS authentication on is exempt.
