@@ -115,6 +115,14 @@ still updates the other regions of the unit, lists it as
   A pipe, a file, no console or a redirected stderr (a script, an agent, a CI step, the IDE menu command) never waits: the
   region is kept and refused, the refusals are listed and the exit code is 1 after the other units were written.
 
+### The uses clauses (2.6)
+
+With `--db` (the project index) and `--library-db`, `update-orm` adds the units the text needs and removes the ones nothing
+needs. A removal needs every identifier of the unit to be known; one that is not is named: `uses ?-<unit> (kept: no unit is
+known for <name>)`. Local types of every form, local enumeration values and `Slice` count as known since 2.6.
+A name several units declare keeps every LISTED unit that declares it, and never adds another one: the unit last in the
+clause wins the name. A unit linked for its initialization, a unit no index knows and one named as a qualifier always stay.
+
 ### Hand code in a region without a hash (1.66)
 
 A marker without a hash cannot tell a hand edit by its hash, so `update-orm` reads the body line by line. A line is
@@ -123,7 +131,8 @@ parameters, `end; // procedure` tails, autodoc lines, `QRYLoad` / `FQryLoad` fie
 statement may be wrapped differently), or (2) it is one of the named TableTools line forms of that region
 (`ORM_LEGACY_LINE_FORMS`: `/// Summary here` placeholders, `fX:= X;` in 4, `X:= fX;` in 6, `fX:= Value.X;` in 5,
 `GetZNAME` / `SetZNAME`, the `if STmp <> '' then ...` key check of 8 / 9, `Result:= QRYLoad.RecordCount > 0;`, the
-client key guards and `CL-NEXTID` line). Any other line -- a hand statement, a changed string, a hand comment -- is hand
+client key guards and `CL-NEXTID` line), or (3) in region 3 the date default as written up to 2.5 (`StrToDateTime` and
+its siblings over the column's own default text, 2.6). Any other line -- a hand statement, a changed string, a hand comment -- is hand
 code: the region is kept byte for byte (still without a hash) and listed as
 `<file>: REFUSED region <id>, hand code in a region without a hash (<n> line(s) no generator form writes, the first: <line>); kept -- --overwrite-edited <id> overwrites it`.
 When region 9 of a `_SERVER` unit binds its timestamps through your own routine (`MyBind(QRYSave.Params[0], Obj.CREATEDON);`) and
@@ -253,6 +262,8 @@ Load with `Set1Byte(QRYLoad.ParamByName('X'), Obj.X.ToByte)`: the older `.AsByte
 without a hash as generator output and replaces it (on a copy of a production code base: all 31 such lines, no new
 REFUSED region). `current` is TableTools
 2026-05-19: `.Value`, `.AsWideMemo` (FB-338), `Set1Byte` for an enum, `Clear` when the timestamp `Year = 0`.
+A `TIMESTAMP WITH TIME ZONE` column is a record, so `current` sets it with `.AsSQLTimeStampOffset` and the same `Clear` since 2.6
+(`.Value` did not compile, E2010).
 
 **DATE, TIME, SMALLINT and text BLOB columns (2.5).** The generated query is prepared before its parameters are set, so FireDAC
 has already typed each parameter. Region 9 therefore writes `QRYSave.Params[n].Value:= Obj.X` for a `DATE`, `TIME` or
@@ -272,7 +283,9 @@ that no Windows date format changes: `'1899-12-30'` is `0`, `'2026-01-02 03:04:0
 `EncodeDate(2026, 1, 2) + EncodeTime(3, 4, 5, 0)`, and a `TSQLTimeStamp` column wraps it in `DateTimeToSQLTimeStamp(...)`. The
 keyword form (`DEFAULT TIMESTAMP '...'`, `DATE '...'`, `TIME '...'`) reads the same. Up to 2.4 the line was
 `StrToSQLTimeStamp('...')` / `StrToDateTime('...', FormatSettings)`, which raises `EConvertError` in `Create` unless the
-Windows short date is `yyyy-mm-dd`: run `update-orm` over units generated before. A literal in another form (`'01/02/2026'`)
+Windows short date is `yyyy-mm-dd`: run `update-orm` over units generated before. Since 2.6 Firebird's other numeric dates are
+constants too, read as the server reads them: `'01/02/2026'` and `'01-02-2026'` are 2 January, `'01.02.2026'` is 1 February,
+`'2026/01/02'` and `'2026.01.02'` are 2 January. A two-digit year (its century depends on the server's date) or a month name
 keeps the `StrToDateTime` line, and `CURRENT_TIMESTAMP`, `'NOW'` or no default stay `NullSQLTimeStamp` / `0`.
 
 `--timestamp-bind <Unit>.<Routine>` (2.5, opt-in, `update-orm` and `gen-dataservice`) hands every `TSQLTimeStamp`

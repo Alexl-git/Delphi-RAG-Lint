@@ -5,7 +5,7 @@ unit DLT.V260intorm26.AllTypes;
 /// <para>TYPES has one row per column type. The test seeds a repository with two tables per type (D_x: the type as a data column,
 /// K_x: the type as the key; a BLOB is no key), generates the units in both save forms, compiles one probe program per form and
 /// runs it on a private embedded Firebird 4 database. A step saves an object, compares the stored value with an SQL literal and
-/// loads it again.</para>
+/// loads it again; a second run of the program only loads.</para>
 /// <para>A type that is known to fail has the failure as its expected result, so a repair and a new defect both turn the test red.</para>
 /// <para>The scratch folder is a TC4Fx, deleted in TearDownFixture. Category v260intorm26.</para>
 /// </remarks>
@@ -184,7 +184,9 @@ begin
   if not TT4eDcc.BuildOk(Build, ['BUILD_EXITCODE=0'], 'Error:|Fatal:') then
     raise EAllTypes26Setup.Create('dcc64 ' + pForm + ': ' + RightStr(Build, MSG_LEN));
   SetEnvironmentVariable('DL_ORMTEST_FDB', PChar(FFx.P(pForm + '.fdb')));
-  Result:= TDLProcess.Run(TPath.Combine(Work, 'bin\AllTypes26.exe'), [], Work, RUN_TIMEOUT_MS).Both;
+  var Exe: string:= TPath.Combine(Work, 'bin\AllTypes26.exe');
+  Result:= TDLProcess.Run(Exe, [], Work, RUN_TIMEOUT_MS).Both;
+  Result:= Result + TDLProcess.Run(Exe, ['load'], Work, RUN_TIMEOUT_MS).Both;
 end;
 
 procedure TDLV260IntOrmAllTypes.SetupFixture;
@@ -241,6 +243,12 @@ begin
   Assert.AreEqual<Integer>(TYPE_COUNT, Length(Seen));
 end;
 
+{ what the load-only run says when the first run said pWant }
+function LoadOnlyWant(const pWant: string): string;
+begin
+  Result:= if pWant = GOOD then 'loaded' else if pWant = MISREAD then 'Load differs' else if pWant = KEY_REFUSED then 'Load raises -338' else '';
+end;
+
 { every step whose line is not in the output, with what came instead }
 function Differences(const pOutput: string; pCurrent: Boolean): string;
 begin
@@ -253,12 +261,13 @@ begin
       if Want = NO_KEY then
         Continue;
       var Prefix: string:= (if IsKey then 'K_' else 'D_') + T.Tag + '|';
-      if MatchStr(Prefix + Want, Lines) then
+      var Loaded: string:= LoadOnlyWant(Want);
+      if MatchStr(Prefix + Want, Lines) and ((Loaded = '') or MatchStr('LOAD_' + Prefix + Loaded, Lines)) then
         Continue;
       Result:= Result + #13#10 + Prefix + ' expected: ' + Want + '; came: ';
       for var S: string in Lines do
-        if S.StartsWith(Prefix) then
-          Result:= Result + S;
+        if S.StartsWith(Prefix) or S.StartsWith('LOAD_' + Prefix) then
+          Result:= Result + S + ' ';
     end;
 end;
 

@@ -2513,9 +2513,35 @@ begin
   Result:= Format('%d, %d', [if West then -Hours else Hours, Minutes]);
 end;
 
+{ 2.6 ORMRESID26: a date literal in one of Firebird's other numeric notations with the date part rewritten to yyyy-mm-dd, as
+  the server reads it whatever the client's format: the year first with any separator, d.m.yyyy, m/d/yyyy and m-d-yyyy.
+  Anything else comes back unchanged, a two-digit year too: its century depends on the server's current date. }
+function IsoDateLiteral(const pLiteral: string): string;
+const
+  NUMERIC_DATE = '^((?:TIMESTAMP|DATE)?\s*''\s*)(\d{1,4})([-/.])(\d{1,2})\3(\d{1,4})(?!\d)';
+  G_PREFIX = 1;
+  G_FIRST = 2;
+  G_SEPARATOR = 3;
+  G_SECOND_PART = 4;
+  G_THIRD = 5;
+  YEAR_DIGITS = 4;
+begin
+  var M: TMatch:= TRegEx.Match(pLiteral, NUMERIC_DATE, [roIgnoreCase]);
+  if not M.Success then
+    Exit(pLiteral);
+  var First: string:= M.Groups[G_FIRST].Value;
+  var Second: string:= M.Groups[G_SECOND_PART].Value;
+  var Third: string:= M.Groups[G_THIRD].Value;
+  var Date: string:= if (First.Length = YEAR_DIGITS) and (Third.Length < YEAR_DIGITS - 1) then First + '-' + Second + '-' + Third
+    else if (First.Length > 2) or (Third.Length <> YEAR_DIGITS) then ''
+    else if M.Groups[G_SEPARATOR].Value = '.' then Third + '-' + Second + '-' + First
+    else Third + '-' + First + '-' + Second;
+  Result:= if Date = '' then pLiteral else M.Groups[G_PREFIX].Value + Date + pLiteral.Substring(M.Length);
+end;
+
 { 2.5 ORMDEFTS25: the default of a date / time / timestamp column as a Pascal expression that does not depend on the
   Windows date format; '' = pDefault is not an ISO literal ('2026-01-02', '2026-01-02 03:04:05.1230', '08:30:15', with
-  or without the keyword TIMESTAMP / DATE / TIME) that fits the column type. StrToDateTime / StrToSQLTimeStamp of
+  or without the keyword TIMESTAMP / DATE / TIME; IsoDateLiteral adds the other numeric dates) that fits the column type. StrToDateTime / StrToSQLTimeStamp of
   '1899-12-30' raises in Create under every date format but yyyy-mm-dd. TDateTime 0 is 1899-12-30, so that date is 0
   and needs no System.SysUtils; the time part of an earlier date is subtracted, as TDateTime counts it. Firebird keeps
   1/10000 s, TDateTime and TSQLTimeStamp 1 ms: the 4th digit is cut.
@@ -2546,7 +2572,7 @@ var
 
 begin
   Result:= '';
-  M:= TRegEx.Match(pDefault.Trim, ISO_LITERAL, [roIgnoreCase, roSingleLine]);
+  M:= TRegEx.Match(IsoDateLiteral(pDefault.Trim), ISO_LITERAL, [roIgnoreCase, roSingleLine]);
   if not M.Success then
     Exit;
   var HasDate: Boolean:= Num(G_YEAR) > 0;
@@ -5394,6 +5420,34 @@ begin
   if pVarType.StartsWith('T', True) and not MatchText(pVarType, VALUE_T_TYPES) then
     Result:= '';
 end;
+
+{ 2.6 ORMRESID26: the lines region 3 held up to 2.5 for the date / time defaults of pFields (the column's own default text
+  handed to StrToDateTime and its siblings), for the hand-code test of a region without a hash: a line with another literal
+  was changed by hand and stays hand code. A zero time also as TableTools wrote it. }
+function OldDateDefaultLines(pFields: TObjectList<TOrmField>): string;
+const
+  OLD_LINE = '    f%0:s:= StrToDate(%1:s);' + #13#10 + '    f%0:s:= StrToTime(%1:s);' + #13#10 + '    f%0:s:= StrToDateTime(%1:s);' + #13#10 +
+    '    f%0:s:= StrToSQLTimeStamp(%1:s);' + #13#10;
+var
+  Lines: TStringBuilder;
+begin
+  Lines:= TStringBuilder.Create;
+  try
+    for var Field: TOrmField in pFields do
+      if not Field.ISENUM and MatchText(Field.VAR_TYPE, ['TDate', 'TTime', 'TDateTime', 'TSQLTimeStamp']) then
+      begin
+        var Def: string:= DefaultLiteral(Field.DEFAULTVAL, Field.VAR_TYPE);
+        if Def <> '' then
+          Lines.Append(Format(OLD_LINE, [Field.GetCurrentFieldName, Def]));
+        if (Def <> '') and ZeroTime(Def) then
+          Lines.Append(Format(OLD_LINE, [Field.GetCurrentFieldName, '''0:0:0''']));
+      end;
+    Result:= Lines.ToString;
+  finally
+    Lines.Free;
+  end;
+end;
+
 procedure TOrmGenerator.GenerateSection3(SectionCode: TStringList);
 var
   CurField: TOrmField;
@@ -5420,6 +5474,12 @@ begin
     Def:= IsoDefaultExpression(CurField.DEFAULTVAL, CurField.VAR_TYPE);
     if Def <> '' then
     begin
+      { 2.6 ORMRESID26: a real date / time value gets a name (magic-literal) }
+      if Def.Contains('Encode') then
+      begin
+        SectionCode.Add(Format('    const %s_DEFAULT: %s = %s;', [CurField.GetCurrentFieldName, CurField.VAR_TYPE, Def]));
+        Def:= CurField.GetCurrentFieldName + '_DEFAULT';
+      end;
       SectionCode.Add(Format('    f%s:= %s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), Def]));
       Continue;
     end;
@@ -5763,12 +5823,16 @@ begin
   { 1.65 ORMT-A2 (A15 = H5): a miss leaves the object as it was -- the row is read only when there is one }
   SectionCode.Add('        result:= not qryLoad.IsEmpty;');
   SectionCode.Add('        if result then');
-  SectionCode.Add('        begin');
   ReadFrom:= SectionCode.Count;
   EmitRowReads(SectionCode);
   for I:= ReadFrom to SectionCode.Count - 1 do
     SectionCode[I]:= '    ' + SectionCode[I];
-  SectionCode.Add('        end;');
+  { 2.6 ORMRESID26: a table of one column has one statement here, no block (redundant-begin-end) }
+  if SectionCode.Count - ReadFrom <> 1 then
+  begin
+    SectionCode.Insert(ReadFrom, '        begin');
+    SectionCode.Add('        end;');
+  end;
   SectionCode.Add('      finally');
   SectionCode.Add('        QRYLoad.Close;');
   SectionCode.Add('      end;');
@@ -6530,7 +6594,10 @@ var
     for var Field in FFieldList do
       Columns:= Columns + [Field.FIELD_NAME];
     Foreign.Id:= pId;
-    Foreign.Lines:= OrmLegacyForeignLines(pId, pOld, [pNew], pTableName.Replace('$', '_'), Columns);
+    var Generated: TArray<string>:= [pNew];
+    if pId = '3' then
+      Generated:= Generated + [OldDateDefaultLines(FFieldList)];
+    Foreign.Lines:= OrmLegacyForeignLines(pId, pOld, Generated, pTableName.Replace('$', '_'), Columns);
     Result:= Foreign.Lines <> nil;
     if not Result then
       Exit;

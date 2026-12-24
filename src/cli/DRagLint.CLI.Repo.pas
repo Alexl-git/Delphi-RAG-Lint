@@ -55,6 +55,8 @@ uses
   Winapi.Windows,
   System.SysUtils,
   System.Classes,
+  System.Generics.Collections,
+  System.Generics.Defaults,
   System.IOUtils,
   System.StrUtils,
   System.RegularExpressions,
@@ -442,15 +444,79 @@ begin
     end;
 end;
 
+{ 2.6 ORMRESID26: what pStore knows of pName, for OrmPickUnit; a program or package is no unit to list }
+function HitsOf(const pStore: ISymbolStore; const pName: string): TArray<TOrmSymbolHit>;
+begin
+  Result:= nil;
+  for var S: TSymbol in pStore.FindSymbolsByExactName(pName) do
+  begin
+    var FileName: string:= ExtractFileName(pStore.GetFilePath(S.FileId));
+    if MatchText(ExtractFileExt(FileName), ['.dpr', '.dpk']) then
+      Continue;
+    var H: TOrmSymbolHit:= Default(TOrmSymbolHit);
+    H.UnitName:= ChangeFileExt(FileName, '');
+    { unit level, or the value of an unscoped enumeration (visible unqualified: Unit.TEnum.Value) }
+    H.AtUnitLevel:= SameText(S.QualifiedName, H.UnitName + '.' + S.Name);
+    H.UnscopedEnumValue:= (S.Kind = skEnumValue) and
+      TRegEx.IsMatch(S.QualifiedName, '(?i)^' + TRegEx.Escape(H.UnitName) + '\.\w+\.' + TRegEx.Escape(S.Name) + '$') and
+      not pStore.GetSymbolById(S.ParentId).Directives.Contains('scopedenums');
+    H.InImplementation:= SameText(S.Section, 'implementation');
+    Result:= Result + [H];
+  end;
+end;
+
+type
+  { 2.6 ORMRESID26: the answers a resolver gave in this run; an interface, so it lives as long as the closure that holds it }
+  IResolverAnswers = interface
+    ['{1E500230-38C9-4A00-9638-19219151EC91}']
+    function TryGet(const pSymbol: string; out pAnswer: string): Boolean;
+    procedure Keep(const pSymbol, pAnswer: string);
+  end;
+
+  TResolverAnswers = class(TInterfacedObject, IResolverAnswers)
+  private
+    FAnswers: TDictionary<string, string>;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    function TryGet(const pSymbol: string; out pAnswer: string): Boolean;
+    procedure Keep(const pSymbol, pAnswer: string);
+  end;
+
+constructor TResolverAnswers.Create;
+begin
+  inherited Create;
+  FAnswers:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
+end;
+
+destructor TResolverAnswers.Destroy;
+begin
+  FAnswers.Free;
+  inherited;
+end;
+
+function TResolverAnswers.TryGet(const pSymbol: string; out pAnswer: string): Boolean;
+begin
+  Result:= FAnswers.TryGetValue(pSymbol, pAnswer);
+end;
+
+procedure TResolverAnswers.Keep(const pSymbol, pAnswer: string);
+begin
+  FAnswers.AddOrSetValue(pSymbol, pAnswer);
+end;
+
 { v159 ORMGEN2 S6 (owner Q158-ORM-4): symbol -> declaring unit from the index DBs the generator verbs are given
   (--db = the project, --library-db = the platform library; the project answers first). A symbol counts when it is
   declared at unit level (qualified name = unit + name) outside an implementation section; two or more declaring
   units = '' (the generator's own table decides). nil when no DB is given or none opens.
   v160 ORMGEN3 item 9: the rows are weighed by OrmPickUnit -- a unit-level declaration beats an unscoped enum value,
-  a compiler intrinsic (Integer) is System, never a library enum value of that name. }
+  a compiler intrinsic (Integer) is System, never a library enum value of that name.
+  2.6 ORMRESID26: '@units:X' (ORM_UNITS_QUERY) = every unit that declares X; each question reaches the index once. }
 function IndexUnitResolver: TOrmUnitResolver;
 var
   Stores: TArray<ISymbolStore>;
+  Ask: TOrmUnitResolver;
+  Answers: IResolverAnswers;
 begin
   Result:= nil;
   Stores:= nil;
@@ -464,9 +530,7 @@ begin
     end;
   if Stores = nil then
     Exit;
-  Result:= function(const pSymbol: string): string
-    var
-      Hits: TArray<TOrmSymbolHit>;
+  Ask:= function(const pSymbol: string): string
     begin
       Result:= '';
       { v240 ORMGEN24: '@unit:X' asks whether an index knows unit X at all (OrmRefreshUses removes only such a unit) }
@@ -483,25 +547,27 @@ begin
         end;
         Exit;
       end;
-      for var St: ISymbolStore in Stores do
+      if pSymbol.StartsWith(ORM_UNITS_QUERY, True) then
       begin
-        Hits:= nil;
-        for var S: TSymbol in St.FindSymbolsByExactName(pSymbol) do
-        begin
-          var H: TOrmSymbolHit:= Default(TOrmSymbolHit);
-          H.UnitName:= ChangeFileExt(ExtractFileName(St.GetFilePath(S.FileId)), '');
-          { unit level, or the value of an unscoped enumeration (visible unqualified: Unit.TEnum.Value) }
-          H.AtUnitLevel:= SameText(S.QualifiedName, H.UnitName + '.' + S.Name);
-          H.UnscopedEnumValue:= (S.Kind = skEnumValue) and
-            TRegEx.IsMatch(S.QualifiedName, '(?i)^' + TRegEx.Escape(H.UnitName) + '\.\w+\.' + TRegEx.Escape(S.Name) + '$') and
-            not St.GetSymbolById(S.ParentId).Directives.Contains('scopedenums');
-          H.InImplementation:= SameText(S.Section, 'implementation');
-          Hits:= Hits + [H];
-        end;
-        if OrmPickUnit(pSymbol, Hits, Result) then
-          Exit;
+        var Units: TArray<string>:= nil;
+        for var St: ISymbolStore in Stores do
+          for var H: TOrmSymbolHit in HitsOf(St, pSymbol.Substring(Length(ORM_UNITS_QUERY))) do
+            if (H.AtUnitLevel or H.UnscopedEnumValue) and not H.InImplementation and not MatchText(H.UnitName, Units) then
+              Units:= Units + [H.UnitName];
+        Exit(string.Join(',', Units));
       end;
+      for var St: ISymbolStore in Stores do
+        if OrmPickUnit(pSymbol, HitsOf(St, pSymbol), Result) then
+          Exit;
       Result:= '';
+    end;
+  Answers:= TResolverAnswers.Create;
+  Result:= function(const pSymbol: string): string
+    begin
+      if Answers.TryGet(pSymbol, Result) then
+        Exit;
+      Result:= Ask(pSymbol);
+      Answers.Keep(pSymbol, Result);
     end;
 end;
 
