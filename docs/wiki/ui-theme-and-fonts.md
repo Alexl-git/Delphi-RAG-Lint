@@ -1,7 +1,7 @@
 # UI theme and fonts
 
 Every stand-alone drag-lint window -- **dl-console.exe**, **drag-lint-config.exe**, **ConvRulesEditor.exe**,
-**dl-field-repo.exe**, **dl-project-setup.exe** and the chart viewer **drag-lint-view.exe** -- follows light or dark
+**dl-field-repo.exe**, **dl-project-setup.exe** and the chart viewer **drag-lint-view.exe** and the graph viewer **drag_lint_graph.exe** (repo Delphi-RAG-Lint-Graph; it links this theme unit from the DL tree, env DL_COMMON overrides the path; its canvas has a dark and a light palette) -- follows light or dark
 mode and uses the Windows UI font. The rules live in one shared unit, `src\common\DRagLint.UI.Theme.pas`; no window
 has its own copy, and none sets a fixed font or surface colour.
 
