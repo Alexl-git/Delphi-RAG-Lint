@@ -5,7 +5,7 @@ unit DragLint.Plugin.CompletionText;
 
   PURE, and separate from DragLint.Plugin.CompletionForm because that unit pulls
   in the VCL and ToolsAPI and so cannot be exercised by a console harness. This
-  can -- run_completion_text_guard.ps1 does -- which matters because everything
+  can -- DLT.T4e6.CompletionTextGuard does -- which matters because everything
   here is user-visible text that drifts silently when it is wrong.
 
   WHAT THE OWNER ASKED FOR (live IDE, 2026-08-19):
