@@ -762,6 +762,7 @@ uses
   DLT.V250attralias25.AliasAttr in 'areas\v250attralias25\DLT.V250attralias25.AliasAttr.pas',
   DLT.Area.V250procvalueedge25 in 'areas\v250procvalueedge25\DLT.Area.V250procvalueedge25.pas',
   DLT.V250procvalueedge25.ProcValue in 'areas\v250procvalueedge25\DLT.V250procvalueedge25.ProcValue.pas',
+  DLT.Area.V250ancestorfield25 in 'areas\v250ancestorfield25\DLT.Area.V250ancestorfield25.pas',
   DLT.V230xres23k.TypeShadow in 'areas\v230xres23k\DLT.V230xres23k.TypeShadow.pas',
   DLT.Area.V240genpacwd24 in 'areas\v240genpacwd24\DLT.Area.V240genpacwd24.pas',
   DLT.V240genpacwd24.GateRoot in 'areas\v240genpacwd24\DLT.V240genpacwd24.GateRoot.pas',
