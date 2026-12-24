@@ -1,0 +1,136 @@
+program DurTrip;
+
+{ ORMDUR26: load -> object -> stream -> object -> save -> load of a duration, bit for bit, against the generated uDUR26 and
+  a private embedded Firebird. The load and save lines are those of regions 8 and 9 (<column>_Stored, AsFloat).
+  Prints ROUNDTRIP OK; exit 1 with FAIL <what> otherwise. }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.TimeSpan, Data.DB, Data.SqlTimSt, FireDAC.Comp.Client, FireDAC.Stan.Def,
+  FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait,
+  uMicBinaryStream, uBindFx, uDUR26;
+
+type
+  TCrack = class(TmcDUR26);
+
+procedure Need(pOk: Boolean; const pWhat: string);
+begin
+  if pOk then
+    Exit;
+  Writeln('FAIL ', pWhat);
+  Halt(1);
+end;
+
+{ BinWrite of pFrom, BinRead into pTo }
+procedure ThroughStream(pFrom, pTo: TCrack);
+begin
+  var M: TMemoryStream:= TMemoryStream.Create;
+  try
+    var W: TMicBinaryWriter:= TMicBinaryWriter.Create(M);
+    try
+      pFrom.BinWrite(W);
+    finally
+      W.Free;
+    end;
+    M.Position:= 0;
+    var R: TMicBinaryReader:= TMicBinaryReader.Create(M);
+    try
+      pTo.BinRead(R);
+    finally
+      R.Free;
+    end;
+    Need(M.Position = M.Size, 'the stream was not read to its end');
+  finally
+    M.Free;
+  end;
+end;
+
+{ a new database beside the exe, on the private engine in the folder fb }
+function OpenScratch(pLink: TFDPhysFBDriverLink): TFDConnection;
+begin
+  var Home: string:= ExtractFilePath(ParamStr(0));
+  pLink.VendorLib:= Home + 'fb\fbclient.dll';
+  pLink.Embedded:= True;
+  Result:= TFDConnection.Create(nil);
+  Result.DriverName:= 'FB';
+  Result.Params.Values['Database']:= Home + 'scratch.fdb';
+  Result.Params.Values['User_Name']:= 'SYSDBA';
+  Result.Params.Values['CreateDatabase']:= 'Yes';
+  Result.LoginPrompt:= False;
+  Result.Open;
+end;
+
+function Bits(const pValue: Double): Int64;
+begin
+  Result:= PInt64(@pValue)^;
+end;
+
+const
+  { days as stored: 0, 30 h, 3062 d, 1.5 ms, 1 s, 1 min, 1/3 d, -2.5 h, 100 ns, and two results of a subtraction of
+    timestamps (last bits that no tick count reproduces) }
+  VALUE_BITS: array [0 .. 10] of Int64 = (0, $3FF4000000000000, $40A7EC0000000000, $3E52A42F961F79B9, $3EE845C8A0CE5129,
+    $3F46C16C16C16C17, $3FD5555555555555, Int64($BFBAAAAAAAAAAAAB), $3D745C7FE3BC40B0, $3FD5555540000000, $3FF3C0CA45880000);
+  VALUE_TICKS: array [0 .. 8] of Int64 = (0, 1080000000000, 2645568000000000, 15000, 10000000, 600000000, 288000000000,
+    -90000000000, 1);
+
+procedure Trip(pConnection: TFDConnection; pId: Integer);
+var
+  A, B, C: TCrack;
+  Q: TFDQuery;
+begin
+  var Stored: Double:= PDouble(@VALUE_BITS[pId])^;
+  Q:= TFDQuery.Create(nil);
+  A:= TCrack.Create(nil);
+  B:= TCrack.Create(nil);
+  C:= TCrack.Create(nil);
+  try
+    Q.Connection:= pConnection;
+    pConnection.ExecSQL('INSERT INTO DUR26 (ID, RUN_TIME) VALUES (:I, :D)', [pId, Stored], [ftInteger, ftFloat]);
+    Q.Open('SELECT RUN_TIME FROM DUR26 WHERE ID = ' + IntToStr(pId));
+    A.RUN_TIME_Stored:= Q.Fields[0].AsFloat;
+    Q.Close;
+    A.Modified:= False;
+    if pId <= High(VALUE_TICKS) then
+      Need(A.RUN_TIME.Ticks = VALUE_TICKS[pId], Format('value %d: ticks %d', [pId, A.RUN_TIME.Ticks]));
+    A.RUN_TIME:= A.RUN_TIME;
+    Need(not A.Modified, Format('value %d: setting the same duration marked the object modified', [pId]));
+    ThroughStream(A, B);
+    C.Assign(B);
+    Q.SQL.Text:= 'UPDATE DUR26 SET RUN_TIME = :D WHERE ID = ' + IntToStr(pId);
+    Q.Params[0].AsFloat:= C.RUN_TIME_Stored;
+    Q.ExecSQL;
+    Q.Open('SELECT RUN_TIME FROM DUR26 WHERE ID = ' + IntToStr(pId));
+    Need(Bits(Q.Fields[0].AsFloat) = VALUE_BITS[pId], Format('value %d: load and save without an edit changed the bits to %x',
+      [pId, Bits(Q.Fields[0].AsFloat)]));
+    A.RUN_TIME:= TTimeSpan.FromTicks(A.RUN_TIME.Ticks + 1);
+    Need(A.Modified, Format('value %d: an edit of one tick did not mark the object modified', [pId]));
+  finally
+    C.Free;
+    B.Free;
+    A.Free;
+    Q.Free;
+  end;
+end;
+
+begin
+  try
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    var Connection: TFDConnection:= OpenScratch(Link);
+    Connection.ExecSQL('CREATE DOMAIN D_DURATION AS DOUBLE PRECISION DEFAULT 0 NOT NULL');
+    Connection.ExecSQL('CREATE TABLE DUR26 (ID INTEGER NOT NULL PRIMARY KEY, RUN_TIME D_DURATION)');
+    for var I: Integer:= Low(VALUE_BITS) to High(VALUE_BITS) do
+      Trip(Connection, I);
+    { control: what a read function on TTimeSpan.FromDays would do to 1.5 ms }
+    Need(TTimeSpan.FromDays(1.5 / MSecsPerDay).Ticks <> 15000, 'TTimeSpan.FromDays no longer rounds to milliseconds');
+    Connection.Free;
+    Link.Free;
+    Writeln('ROUNDTRIP OK');
+  except
+    on E: Exception do
+    begin
+      Writeln('FAIL ', E.ClassName, ': ', E.Message);
+      Halt(1);
+    end;
+  end;
+end.

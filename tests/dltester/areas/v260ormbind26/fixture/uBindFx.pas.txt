@@ -1,0 +1,69 @@
+unit uBindFx;
+
+{ The project unit a domain binding names, as a fixture: Double days <-> TTimeSpan and the instant helpers. }
+
+interface
+
+uses
+  System.SysUtils, System.TimeSpan, Data.SqlTimSt, FireDAC.Stan.Param;
+
+{ read: rounds to the nearest tick (100 ns); TTimeSpan.FromDays rounds to whole milliseconds and would turn 1.5 ms into 2 ms }
+function DaysToSpan(const pDays: Double): TTimeSpan;
+{ write: a division, not TTimeSpan.TotalDays (a product, wrong in the last bit for about 27 % of the whole seconds) }
+function SpanToDays(const pSpan: TTimeSpan): Double;
+function SameSpan(const pA, pB: TTimeSpan): Boolean;
+{ the empty instant: the default of the domain, 0001-01-01 00:00 UTC }
+function NoInstant: TSQLTimeStampOffset;
+{ the same moment, whatever the offsets }
+function SameInstant(const pA, pB: TSQLTimeStampOffset): Boolean;
+procedure SaveStamp(pParam: TFDParam; const pValue: TSQLTimeStamp);
+
+implementation
+
+function DaysToSpan(const pDays: Double): TTimeSpan;
+begin
+  Result:= TTimeSpan.FromTicks(Round(pDays * TTimeSpan.TicksPerDay));
+end;
+
+function SpanToDays(const pSpan: TTimeSpan): Double;
+begin
+  Result:= pSpan.Ticks / TTimeSpan.TicksPerDay;
+end;
+
+function SameSpan(const pA, pB: TTimeSpan): Boolean;
+begin
+  Result:= pA.Ticks = pB.Ticks;
+end;
+
+function NoInstant: TSQLTimeStampOffset;
+begin
+  Result:= NullSQLTimeStampOffset;
+  Result.Year:= 1;
+  Result.Month:= 1;
+  Result.Day:= 1;
+end;
+
+{ milliseconds since 0001-01-01 00:00 UTC; the minutes of an offset carry the sign of its hours }
+function UtcMs(const pValue: TSQLTimeStampOffset): Int64;
+begin
+  if pValue.Year = 0 then
+    Exit(-1);
+  var Zone: Integer:= Abs(pValue.TimeZoneHour) * MinsPerHour + pValue.TimeZoneMinute;
+  if pValue.TimeZoneHour < 0 then
+    Zone:= -Zone;
+  Result:= Int64(Trunc(EncodeDate(pValue.Year, pValue.Month, pValue.Day)) + DateDelta) * MinsPerDay + pValue.Hour * MinsPerHour +
+    pValue.Minute - Zone;
+  Result:= (Result * SecsPerMin + pValue.Second) * MSecsPerSec + pValue.Fractions;
+end;
+
+function SameInstant(const pA, pB: TSQLTimeStampOffset): Boolean;
+begin
+  Result:= UtcMs(pA) = UtcMs(pB);
+end;
+
+procedure SaveStamp(pParam: TFDParam; const pValue: TSQLTimeStamp);
+begin
+  pParam.AsSQLTimeStamp:= pValue;
+end;
+
+end.
