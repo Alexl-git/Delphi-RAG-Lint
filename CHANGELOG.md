@@ -5,7 +5,19 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.6.0 -- unreleased
 
+Extraction and resolution both changed in 2.6: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
+
+### Index and call resolution
+- `@G:= @X` on a unit-level variable is stored as a write of `G`; the routine is no longer recorded as free of side effects.
+- A function passed without parentheses to an overloaded routine follows the compiler: result types are compared as types, also when they are nested in a class. `find-callers` marks the places that only take an address.
+- A field or property with an attribute starts at its name (or the `property` keyword), not at the bracket.
+- Effect facts: `FileAge` no longer counts as a global write, and three more shapes of a cache fill are recognised. The file writers of `System.SysUtils` and `Winapi.Windows` (`DeleteFile`, `RenameFile`, `ForceDirectories`, ..) count as a file system touch.
+- The index keeps bounds facts per routine, so `index-possibly-out-of-range` can use what a routine in another unit guarantees.
+- `parse-errors=` counts a file with a syntax error at any depth; errors nested deeper than 30 nodes were missed.
+- `index --all` with several sections that share one database: `--rebuild` clears it once and indexes those sections one after another, sections no longer evict each other's files, and `--only <Section> --rebuild` is refused there. `index --project` keeps the other sections too.
+
 ### Lint
+- `empty-db-password`: `OSAuthent` excuses only the connection it is set on.
 - **Four new rules, all OFF by default** (745 rules, 544 on by default): `bare-reraise-outside-handler` (a `raise;` outside every `except` handler), `equals-overload-not-override` (a typed `Equals(T)` that the RTL never calls), `lock-on-shared-object` (`TMonitor.Enter(Self)` in a class other units can see) and `createprocess-unquoted-path` (a `CreateProcess` / `WinExec` command line whose program path is not in double quotes, CWE-428). Enable one with `--rule <id>` or `--enable <id>`.
 - `unit-missing-from-uses` looks a name up in every letter case: a unit that spells a type `DWord` no longer hides `Winapi.Windows.DWORD`, so files that already use the right unit are not reported (160 -> 24 findings on the sample projects, none added).
 - `side-effect-in-short-circuit` skips a callee whose only write is the match state `TRegEx.IsMatch` keeps, and more cache-fill shapes (inline variables, an exit guard with a statement before `Exit`, a batch fill, a recursive pair). It now reports a Boolean callee that stores something in an object it was given (`if Ok and FirstTime(Seen, Key)`); up to 2.5 such a write counted as a fetched value and was silent.
@@ -18,6 +30,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The per-rule limit of 200 findings in a unit counts each type-aware rule by itself, so a frequent rule no longer cuts off a rare one.
 
 ### Other
+- Every `--json` answer escapes control characters; `sql --json` could print a document that does not parse.
+- `--save` on a verb that does not take it is refused (exit 3), and the message names the verbs that do.
+- `ghost-recover` ends with exit 1 when a file was not restored.
+- `lint --disable <rule>` skips the work of the built-in checkers, as `lint-all` does.
 - **ORM bindings per domain (2.6)**: `--domain-bind "<DOMAIN>:type=..;read=..;write=..;same=..;reset=..;save=.."` (kept with `--save`) gives every column of a Firebird domain your own Delphi type, for example days in a `DOUBLE PRECISION` domain as `TTimeSpan`. Without a binding the output is unchanged.
 - **`TIMESTAMP WITH TIME ZONE` (2.6)**: read from a DDL script and written by `repo ddl` with its zone; the generated units load and save it as `TSQLTimeStampOffset`, and `Save` leaves a stored value alone that differs only in what FireDAC cannot carry.
 - **ORM NUMERIC / DECIMAL up to 9 digits (2.6)**: the generated `Save` failed with FireDAC `-338`; key columns of type `NUMERIC`, `DECIMAL`, `DECFLOAT`, `INT128`, `BINARY(n)` and `VARBINARY(n)` gave a unit that did not compile.

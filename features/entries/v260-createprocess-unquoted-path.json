@@ -4,7 +4,7 @@
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "2.4.0",
+  "since": "2.6.0",
   "summary": "An opt-in rule: a CreateProcess or WinExec command line whose program path is not in double quotes (CWE-428)",
   "intro": "Read this to see when createprocess-unquoted-path reports, which command lines stay silent, and why it ships OFF.",
   "help": {

@@ -521,10 +521,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "9b8008da7c40559a76846d628652ac47e6cb2057298ad4988ec0c117d3e38921"
+        "build": "2.4.0",
+        "surfaceHash": "93903392ea76dab68cb0c0657e575feb32408665ae7a38c2bb5a599d4b3f73bd"
       }
     },
     {
@@ -700,10 +700,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "83d4cf800202f18ff68977fb3f1fade85e5d7cd925d2e25153c1073b7ee7107b"
+        "build": "2.4.0",
+        "surfaceHash": "100ffe50c1cd17793f6bf6089d19594203d6d4ec6cb1852be253d2d6336e1525"
       }
     },
     {
@@ -869,9 +869,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "cab6d90e590158aacf44a70c64d70873a60b8f35d27e17238918625528c516c7"
       }
     },
@@ -923,10 +923,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "83d4cf800202f18ff68977fb3f1fade85e5d7cd925d2e25153c1073b7ee7107b"
+        "build": "2.4.0",
+        "surfaceHash": "100ffe50c1cd17793f6bf6089d19594203d6d4ec6cb1852be253d2d6336e1525"
       }
     },
     {
@@ -1228,10 +1228,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "d087c7ef13251389e63ce1a9ee501fb8f39ea87495f144955fa8bc85de9fdd80"
+        "build": "2.4.0",
+        "surfaceHash": "10c0fb06e96ac3eefb4afcd89ed90f0fb716dbe0408d3e6e55ea3d05a63a89b8"
       }
     },
     {
@@ -1642,10 +1642,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "4a8cabdc28bdf98c6a69fc10e478def0135ecd3d699ab27e3043b82d93884e15"
+        "build": "2.4.0",
+        "surfaceHash": "f671fd77268009eb61fe3e4d3f9d5234d19f266fcec79e8e06fe07b6d4d963da"
       }
     },
     {
@@ -1736,10 +1736,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "83d4cf800202f18ff68977fb3f1fade85e5d7cd925d2e25153c1073b7ee7107b"
+        "build": "2.4.0",
+        "surfaceHash": "100ffe50c1cd17793f6bf6089d19594203d6d4ec6cb1852be253d2d6336e1525"
       }
     },
     {
@@ -2582,9 +2582,9 @@
       ],
       "notes": "Shipped 1.52 (lanes HBSKEL, HBSOLVER, HBFIELDS, HBEVORD, HBDOCS). HBFIX: receiver-unproven is produced (a read through another object), --max-seconds S wall-clock cap (default 60, 0 = off; MCP max_seconds, hover 5 s). Plan docs\\superpowers\\plans\\2026-11-17-happens-before-phase1.md; guard tests\\autotest\\run_check_init_surface.ps1",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "b7d43cd93bafbfd7a40d7f2bdbcd157e946d80eb13b8ccfcbc0526e6138e40a2"
       }
     },
@@ -5148,9 +5148,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "42a2985a0cd3b716fb4b342d41394fbbe74319a5abb1f22a04c9ce5d700f2cba"
       }
     },
@@ -5352,9 +5352,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "4c1a593080462bd3cf246e56cd2cb187f43cc1cbac498d369ed21ce83eb7a0d7"
       }
     },
@@ -5840,6 +5840,36 @@
         "by": "ENGINE",
         "build": "2.3.0",
         "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+      }
+    },
+    {
+      "id": "v260-bare-reraise-and-equals-overload",
+      "title": "Bare re-raise and Equals overload lint rules (both OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.6.0",
+      "summary": "Two opt-in rules: a raise; outside every except handler, and a typed Equals(T) that never overrides Equals(TObject)",
+      "intro": "Read this to see when bare-reraise-outside-handler and equals-overload-not-override report, which shapes stay silent, and why both ship OFF.",
+      "help": {
+        "what": "The lint rules `bare-reraise-outside-handler` (OFF, warning: a raise; with no exception object outside the handler part of a try..except of its own routine) and `equals-overload-not-override` (OFF, warning: a class method Equals with one class-typed parameter and no override of Equals(TObject), no reintroduce and no IEquatable). Neither has an automatic fix.",
+        "when": "Use bare-reraise-outside-handler to find a re-raise that fails at run time with an invalid-pointer error; use equals-overload-not-override to find an Equals that TList.Contains and TDictionary never call.",
+        "example": "drag-lint lint Demo.pas --db demo.sqlite --rule bare-reraise-outside-handler",
+        "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --db names the index. --json prints the findings as JSON. Both rules are OFF by default."
+      },
+      "wikiPage": "reraise-and-equals-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-23",
+        "by": "ENGINE",
+        "build": "2.4.0",
+        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
       }
     },
     {
@@ -9230,6 +9260,11 @@
               "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
             },
             {
+              "name": "--format",
+              "arg": "json",
+              "summary": "same as --json: print the explanation as JSON."
+            },
+            {
               "name": "--rules-dir",
               "arg": "<dir>",
               "summary": "folder holding the rule definition files; default: rules\\ next to the exe."
@@ -9256,9 +9291,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "acdc4cb4e3bc2de65ef0defe5e9b4bfd85dcf2d7011de5636d6fb065754d5373"
       }
     },
@@ -10311,10 +10346,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "4f7ea5622ac7c452134512db3635a4b0e8e0ada7bb61f271400e8ed483b77eb2"
+        "build": "2.4.0",
+        "surfaceHash": "4e9bee5ec405e16955d3e72e07391a20144af78f7063ddcbea45a02f06ac689e"
       }
     },
     {
@@ -16811,6 +16846,11 @@
               "arg": "<f.json>"
             },
             {
+              "name": "--changed-since",
+              "arg": "<rev>",
+              "summary": "revision to compare against; only changes since it are considered."
+            },
+            {
               "name": "--platform"
             },
             {
@@ -16845,9 +16885,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "721e077b60d3b9b5baaf1b6cd7f56fc07910090e4702c137c42428b6dec41a6b"
       }
     },
@@ -17509,6 +17549,36 @@
         "by": "ENGINE",
         "build": "2.4.0",
         "surfaceHash": "229e058d9cc088420cae5a6a4f3978daf67b815c330c5f746be8604d03701022"
+      }
+    },
+    {
+      "id": "v260-lock-on-shared-object",
+      "title": "Monitor on Self lint rule (OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.6.0",
+      "summary": "An opt-in rule: TMonitor.Enter(Self) in a class other units can see, where any caller can take the same lock",
+      "intro": "Read this to see when lock-on-shared-object reports, which locks stay silent, and why it ships OFF.",
+      "help": {
+        "what": "The lint rule `lock-on-shared-object` (OFF, warning) reports TMonitor.Enter / TryEnter and MonitorEnter / MonitorTryEnter on Self inside a method of a class declared in the interface section: any code that holds the instance can take the same lock. It has no automatic fix.",
+        "when": "Use it when you look for deadlocks or review the locking of a class: a private lock object cannot be taken from outside, Self can.",
+        "example": "drag-lint lint Demo.pas --db demo.sqlite --rule lock-on-shared-object",
+        "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --db names the index. --json prints the findings as JSON."
+      },
+      "wikiPage": "lock-on-shared-object",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-23",
+        "by": "ENGINE",
+        "build": "2.4.0",
+        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
       }
     },
     {
@@ -18264,10 +18334,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "e9b1704b4c9ac493d04cb1e0a19f4fd45173084d9e684917bcc57701c0377540"
+        "build": "2.4.0",
+        "surfaceHash": "1bec862a4c9b43e92189ddf1336e793967882940296364bc9e17570da5cf4382"
       }
     },
     {
@@ -20512,7 +20582,7 @@
       "help": {
         "what": "Some rules are superseded by a broader one that reports the same site. When both would report one site, drag-lint drops the superseded rule's row, so one `dl:ok` review covers it. `drag-lint rules --json` names the superseding rule in the `superseded_by` field of the superseded rule's row.",
         "when": "Use it when an all-rules run reported the same field twice, when a `dl:ok` marker did not silence the second row, or when a tool needs to know which rule wins.",
-        "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (741 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
+        "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (745 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
         "flags": "--json prints the rule table as JSON; each row has superseded_by when the rule is superseded, and notice: true for a run notice rather than a finding rule."
       },
       "wikiPage": "superseded-rules",
@@ -20545,7 +20615,7 @@
         "date": "2026-12-23",
         "by": "ENGINE",
         "build": "2.4.0",
-        "surfaceHash": "fb386bd7345e60aa21e31449c9de350272d8a70928b7ef4034a7cae87d76a566"
+        "surfaceHash": "069c27b8db05dbacc99114beaeca2a3a6fd5d0c023b4accf37938567d71e33ba"
       }
     },
     {
@@ -20669,7 +20739,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n741 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, 740 of them, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n745 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, 740 of them, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -22040,6 +22110,36 @@
       }
     },
     {
+      "id": "v260-createprocess-unquoted-path",
+      "title": "Unquoted program path lint rule (OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.6.0",
+      "summary": "An opt-in rule: a CreateProcess or WinExec command line whose program path is not in double quotes (CWE-428)",
+      "intro": "Read this to see when createprocess-unquoted-path reports, which command lines stay silent, and why it ships OFF.",
+      "help": {
+        "what": "The lint rule `createprocess-unquoted-path` (OFF, warning) reports CreateProcess with a nil application name, and WinExec, when the command line starts with a program path that holds a runtime value or a space and is not wrapped in double quotes (CWE-428). It has no automatic fix.",
+        "when": "Use it before a release or a security review, when your program starts other programs: without the quotes Windows can run a planted file from an earlier folder of the path.",
+        "example": "drag-lint lint Demo.pas --db demo.sqlite --rule createprocess-unquoted-path",
+        "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --db names the index. --json prints the findings as JSON."
+      },
+      "wikiPage": "createprocess-unquoted-path",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-23",
+        "by": "ENGINE",
+        "build": "2.4.0",
+        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
+      }
+    },
+    {
       "id": "v210-n45-lint-stubs",
       "title": "unused-parameter on stubs, duplicate-global-decl wording",
       "group": "linting",
@@ -22687,9 +22787,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "3496cc23a3e541c58fc9b356b31ea03966f3d2ca79cf716f85a43321c5580729"
       }
     },
@@ -22761,9 +22861,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "30e073867914380c13da25a124d8cc0edd5676e67b1eae4c1595f69c5ce00fcc"
       }
     },
@@ -23109,9 +23209,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "b32f3c9cd7754da096d53d842e22d4873af63e79424d1991c86231bc8171b27a"
       }
     },
@@ -23182,9 +23282,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "5e520d30f1e4fabc661cfc06fb17e5fb9de4cbe76b9a806d2d55932d7e1b49e4"
       }
     },
@@ -23247,9 +23347,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "2d975c881c7521730a5380a407ac0c394f6425439006a3ed8231630742855b52"
       }
     },
@@ -23677,10 +23777,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "facc59e1160ac0a60d663c5145fe364a5686f7d86e2dc04f67170d04b7430137"
+        "build": "2.4.0",
+        "surfaceHash": "17e4e12874a25004aa263e5fe7433842fdd8e76f0e36578da1efd8149fb6e25a"
       }
     },
     {
@@ -24620,9 +24720,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "e5c8d7805e5e6dd154411fe6358b3e05c354848f461ea6b8e27de5f30e83b466"
       }
     },
@@ -24906,9 +25006,9 @@
       ],
       "notes": "issued by the plugin from InvokeExtractMethod (DragLint.Plugin.Keyboard.pas)",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "cc7475704a8220d5c86877ebb6749b046ce820a88ea4ec5463f691db2441e3eb"
       }
     },
@@ -25030,9 +25130,9 @@
       "audience": "both",
       "pitfalls": ["Limits: --base-unit refuses a generic, nested or helper class (generic-class, nested-class, unparsed-shape), a class in a program or in the implementation section, a pulled member that names anything declared in the class's unit (names-source-unit), a pulled private or protected member used in that unit outside the class (visibility-narrows) and a file of that name the index does not know (base-unit-exists); --base-unit naming an EXISTING unit of the index takes TBase in its interface, the bodies in its implementation and the uses the pulled code needs and it lacks (a unit only the pulled bodies need stays in, or goes to, its implementation uses; a unit the pulled declarations need and it lists in its implementation uses only is refused with unparsed-shape), and refuses with base-unit-cycle when that unit already uses the class unit through interface uses or would gain a uses entry that uses it", "Limits: a record helper is not a class and is not found (no-target); the MCP tool extract_superclass takes base_unit and plans only (it never writes)"],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "1e6614ccb9b7d7f0d626c7b42582648033a01be7b30c56405a81b4932895540d"
       }
     },
@@ -25492,9 +25592,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "71a512aa039fb851f0d639162de3f53e8973e2ce45468786e9530da4c2a6c328"
       }
     },
@@ -25628,9 +25728,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "2beb2239f9a7fdb0558beab858338c58972bd1716da078edaa45f8c835977b3e"
       }
     },
@@ -26136,9 +26236,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "dd9b1061f5ed8e0ae336fd6cc4f85c23165f7233ab1bfb76c61390e8d6bd9cd4"
       }
     },
@@ -26232,9 +26332,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "b919da268855458b6c6e879bfc89cbd4414e7279fc20b1f6c68e3065044fb477"
       }
     },
@@ -26468,10 +26568,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "5209fb3ba7c211ae72ec442156ec3760ec70cfe15d5ca491d94520266890a987"
+        "build": "2.4.0",
+        "surfaceHash": "9dd0b9831cc2305c0d91e69607bf7a652bc3c3328da10c987461665d8cd92177"
       }
     },
     {
@@ -26566,9 +26666,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "f091b0c4b210d9e5851f2dfeb1358127a0936511c8984ffd1035e480a56611ec"
       }
     },
@@ -28304,6 +28404,15 @@
               "summary": "follow call edges only; ignore the type and uses edges."
             },
             {
+              "name": "--json",
+              "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+            },
+            {
+              "name": "--render",
+              "arg": "<folder>",
+              "summary": "Graphviz lays the chart out into a bundle in this folder: index.html, graph.svg, graph.png; exit 3 and a DOT file without Graphviz."
+            },
+            {
               "name": "--db",
               "arg": "PATH",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -28331,9 +28440,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "aa970930d7afbec71ffca6ee880f913ae772e0aeaaf41c0fe56527cc909e9259"
       }
     },
@@ -28853,9 +28962,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "f3e477594f45a1b0b8a984ec283c9750740c8a7672874f7b4621055e280ddd33"
       }
     },
@@ -29039,9 +29148,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "539a09a350c1d817d0399d15d8cbeee6d55d366abb98f4ac62ddef3918673786"
       }
     },
@@ -30259,9 +30368,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "c59fe0134fcf17daa7da37fdf0229350a73024ffc5c32db319b75a32906dda21"
       }
     },
@@ -30803,9 +30912,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "c59fe0134fcf17daa7da37fdf0229350a73024ffc5c32db319b75a32906dda21"
       }
     },
@@ -32371,9 +32480,9 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "d46c4f27ff97228a52ab17d88af51da63db5684f1b6504d93cd2ed735dceb38c"
       }
     },
@@ -32872,6 +32981,11 @@
               "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
             },
             {
+              "name": "--out-root",
+              "arg": "<dir>",
+              "summary": "root folder the compare output is written under."
+            },
+            {
               "name": "--open",
               "summary": "open the result in the default application when done."
             },
@@ -32931,9 +33045,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "cfc371bfe6954799e2e9988e7dc02a9462c458f2764898b86a96ac374d8b82c4"
       }
     },
@@ -34293,9 +34407,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "c818fec68d6407a39d45f10c646052b8ca8a12c97c72f770b2d7398988fbbe60"
       }
     },
@@ -34587,9 +34701,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "0d0fae9b811328f06e081c70594d77e6e809fdcb36128d567c6ac5446fefb71b"
       }
     },
@@ -34831,10 +34945,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "82dd3575bc30c872336d640acf3d7c915824ee78c3e49ff7bf5b7804f344402b"
+        "build": "2.4.0",
+        "surfaceHash": "c63a3da361e82997d0b5279c79c421e1fffe645aec93305287d1173cc2c60f38"
       }
     },
     {
@@ -36092,9 +36206,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "b5f80ced846660c364a5479dac4f078746b2addadc27f3fe64fdfc3338ac9bd4"
       }
     },
@@ -36621,9 +36735,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "ca1f0d0eefb6b148bfabefee60f927bdf5daf68fe3ab07c7e26aeb08a07f7a81"
       }
     },
@@ -37170,9 +37284,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "4cb17aa42ed8f4cfdef41b2b8a847fe812032c602a12c3d2962f5c84bc08707c"
       }
     },
@@ -37815,9 +37929,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "3ddb9bdcc8e613d5d67f2a827702f55e0a01fa5daa80d007403fe052ae2c8fc1"
       }
     },
@@ -38239,9 +38353,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "31758f84e5d4ab873b40b6be8e8e1e94a2d79c9a5fd7ceb40159ab667756d142"
       }
     },
@@ -38308,9 +38422,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "34ddbf5f53cceb6df89a6acfc515be9f623783a4b0a42d34f4ca8648629d33a9"
       }
     },
@@ -38393,9 +38507,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "a9730ad2e9beca72408a6b8114627de018ae9310b92201fefea40645d1baa99c"
       }
     },
@@ -38574,9 +38688,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "5d35559b822dfbfbc459fd6f493c3fb2dc62c05f81d7b73836c65490148646e5"
       }
     },
@@ -38660,9 +38774,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "8470460d0f1b6fb2bbed452dee511f8746f605d97cb00c0e5b4cb2b7f5ddb99d"
       }
     },
@@ -38718,9 +38832,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "b4b3310fa20f6ad672eead8918f90365606226cd7deb8e4158acf29f2af79d26"
       }
     },
@@ -38790,9 +38904,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "311e1f82b2b4f0a6e860fc239d5e686e7b0539a2e3f408ac4029b05009741104"
       }
     },
@@ -38891,9 +39005,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "cec76f13261e8f909f7d472d5bb4fb2fb2759d688c08914ad0a3a95108c76142"
       }
     },
@@ -38972,9 +39086,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "5d66b88f7fd11208ee24128fe3088d3fd5a1bc0e9bec747dc36802f8e6b5e6a1"
       }
     },
@@ -39231,10 +39345,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "15d85035a346ec311ca4c23cd5fc020301c26988c98cf223a7603c5f91fe3252"
+        "build": "2.4.0",
+        "surfaceHash": "94a3b84f579380185a555b8b0697d87a4b7d7c8951495bb259c7e4d05bad5f74"
       }
     },
     {
@@ -39399,9 +39513,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "9613dfa27ea680af1aa8e2bf9f7f63c905f303ae9c0ccb27b84179274851e589"
       }
     },
@@ -39520,9 +39634,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "0de6c6271c414f3c6c7478dc3bd9a8bfd3191026cb0ed92331ad78b4c703fa0a"
       }
     },
@@ -40849,9 +40963,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "cfe0fa145695d4648e37d30c046f2e1b0f75d4919e3c46df5cb7bbd21183743f"
       }
     },
@@ -40940,9 +41054,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "a337555c27a0b2c4ecc36d5da28980c5bc25bf8b1bb1bec33b1614f4b50595ce"
       }
     },
@@ -41255,9 +41369,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "cfe5a6609e5623962f7175f076e3d94e1543d9ff20f6e70cb92303f9f7252527"
       }
     },
@@ -41442,10 +41556,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "b6337c537df580c8e6eef77c492e12d8a17a4dc136df8f18b26592d09af3ebe4"
+        "build": "2.4.0",
+        "surfaceHash": "04f85e3c52f491252b0ea86f9de6d4a764d26175bfe401508021fccd290d6d96"
       }
     },
     {
@@ -41473,6 +41587,16 @@
           "usage": "drag-lint repo read-origins (--repo <file> | --project <project file>) --db <project index> [--apply]",
           "flags": [
             {
+              "name": "--repo",
+              "arg": "<file>",
+              "summary": "the repository file to read; give this or --project."
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>",
+              "summary": "the project file the repository is found from; give this or --repo."
+            },
+            {
               "name": "--db",
               "arg": "<project index>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -41488,9 +41612,9 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "665174c7f908fe9ce19c0dd74d614f6f5359073c5bc5f15f24c997011f6e7f12"
       }
     },
@@ -41668,9 +41792,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "34ddbf5f53cceb6df89a6acfc515be9f623783a4b0a42d34f4ca8648629d33a9"
       }
     },
@@ -41853,6 +41977,11 @@
             },
             {
               "name": "--json"
+            },
+            {
+              "name": "--format",
+              "arg": "json",
+              "summary": "same as --json: print the result as JSON."
             }
           ],
           "help": ["  drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)"]
@@ -41879,9 +42008,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "51211977d794e6edf60b41b4660a128a02069cfdfd6d07770bbd61c688d59b4b"
       }
     },
@@ -41988,9 +42117,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "3ddb9bdcc8e613d5d67f2a827702f55e0a01fa5daa80d007403fe052ae2c8fc1"
       }
     },
@@ -42090,9 +42219,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "58fe0368e8319f08af1f50a3225c5a1fa47156a2c1d4b294892dc5a26984c12d"
       }
     },
@@ -42217,9 +42346,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "36a92a754f4fb0036fcd2905c632bed1cb48ee9213065901f254d8efbac7f7e4"
       }
     },
@@ -42612,9 +42741,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "b4b3310fa20f6ad672eead8918f90365606226cd7deb8e4158acf29f2af79d26"
       }
     },
@@ -42681,9 +42810,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "ab2e5e7e21bb576b9ea4f9add708dea8450b323ed6ae10d016791aa6d27a8445"
       }
     },
@@ -42780,9 +42909,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "3397f342a14bb24725529c2f0bdd6b91b7dab85e721d62fcc82fdd6ed8503c11"
       }
     },
@@ -42892,9 +43021,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "9f2baf3d7e3440bb10effe2e92d9acab9d9ffd4440cf878f4918c8a829df91cf"
       }
     },
@@ -42994,9 +43123,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "95b3f436f9a176841f6da4d0882df3338e7ba363947c7a5ce654d33b2b2059b0"
       }
     },
@@ -43622,6 +43751,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "bare-except"
+      },
+      {
+        "id": "rule.bare-reraise-outside-handler",
+        "title": "bare-reraise-outside-handler",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Bare raise outside every except handler: no exception to re-raise, fails at run time (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule bare-reraise-outside-handler"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "bare-reraise-outside-handler"
       },
       {
         "id": "rule.begin-end-pair-not-in-finally",
@@ -45002,6 +45151,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "createprocess-readonly-commandline"
+      },
+      {
+        "id": "rule.createprocess-unquoted-path",
+        "title": "createprocess-unquoted-path",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Program path in a CreateProcess / WinExec command line that holds a runtime value or a space and is not wrapped in double quotes (CWE... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule createprocess-unquoted-path"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "createprocess-unquoted-path"
       },
       {
         "id": "rule.credential-compared-to-literal",
@@ -47442,6 +47611,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "equals-constant-result"
+      },
+      {
+        "id": "rule.equals-overload-not-override",
+        "title": "equals-overload-not-override",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Equals(T) declared without an override of Equals(TObject): the RTL never calls it (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule equals-overload-not-override"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "equals-overload-not-override"
       },
       {
         "id": "rule.equals-unrelated-types",
@@ -50582,6 +50771,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "lock-empty-region"
+      },
+      {
+        "id": "rule.lock-on-shared-object",
+        "title": "lock-on-shared-object",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Monitor taken on Self of a class other units can see: any caller holding the instance can take the same lock (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule lock-on-shared-object"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "lock-on-shared-object"
       },
       {
         "id": "rule.lock-on-unsuitable-object",

@@ -4,7 +4,7 @@
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "2.4.0",
+  "since": "2.6.0",
   "summary": "An opt-in rule: TMonitor.Enter(Self) in a class other units can see, where any caller can take the same lock",
   "intro": "Read this to see when lock-on-shared-object reports, which locks stay silent, and why it ships OFF.",
   "help": {
