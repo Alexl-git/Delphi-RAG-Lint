@@ -400,7 +400,7 @@
     "version": "2.3.0"
   },
   "features/drag-lint-options.md": {
-    "hash": "9718607e9e77dbf53b2695535063f5614201b49fc337e3fd857b97a54a40ddf8",
+    "hash": "cd42756748311e314a451a86897ef39b1a03b53b0041aa3875bb59e89cf2d3ff",
     "version": "2.4.0"
   },
   "features/drag-lint-panel-dockable.md": {
@@ -556,7 +556,7 @@
     "version": "2.4.0"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "64868c86ac3e6fa629dcfedaf3eba7c94c7286d2d3f08485a9c1a2b00cf7ccb1",
+    "hash": "d064bd9522c78f3d8d200a6335102a0bd2e80f66d80f1c7a7857798693378512",
     "version": "2.4.0"
   },
   "features/fix-all-reliability.md": {
@@ -564,7 +564,7 @@
     "version": "2.4.0"
   },
   "features/fix-it.md": {
-    "hash": "a89eacdeadf0c966526c0722318654d0a9d38c154867dbdb3348c31447e248ca",
+    "hash": "5c2f7ddf4a1d7d2ebda2a499ecaec5d6cf106a960e50bf566ab2a642e42fcf92",
     "version": "2.4.0"
   },
   "features/flow-out-arg-rules.md": {
@@ -788,7 +788,7 @@
     "version": "2.4.0"
   },
   "features/lint-rules.md": {
-    "hash": "addf5e1e024a90d16543c57ec5fb9d497b225bba9eb55efa4fcbb13603058c0c",
+    "hash": "11006e09da0e6a30ce4c8a3d6d3bf50c04a42f72c6bd3d66fc092791a339432d",
     "version": "2.4.0"
   },
   "features/lint-tree.md": {
@@ -1184,7 +1184,7 @@
     "version": "2.4.0"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "793a3719776e6f208f45290078ea436b4ccbc2d73b8407a89525dc93817258df",
+    "hash": "d8a580dc68fed77144c19d0a93a8751629e1a36d9bf0ec1b03ba619eac725a8a",
     "version": "2.4.0"
   },
   "features/safe-delete.md": {
@@ -1736,7 +1736,7 @@
     "version": "2.4.0"
   },
   "features/v240-superseded-rules.md": {
-    "hash": "93e6a947c2aa8270ca2136654c062cebc4f2f7a0fac0bce1b6397796a7ec83ac",
+    "hash": "6fa1b2734023c393245e71ece0b25e86dec305ad98faf717cfb61fd27b13d43f",
     "version": "2.4.0"
   },
   "features/v240-taint-desktop-profile.md": {
@@ -1755,6 +1755,10 @@
     "hash": "663a3ac192a7b0c72f06cfd9838bf6aa5fae55465c9c2600fcdc7f3ea534292a",
     "version": "2.4.0"
   },
+  "features/v270-dfm-load-rules.md": {
+    "hash": "355ca6d00ea2642dfa61b2a36b059f4912330ac71609d88b060bdc936d8f69ea",
+    "version": "2.4.0"
+  },
   "features/verify-before-write.md": {
     "hash": "8f9b901af296ea6623259a68446dfafbd692f00c07927a77548c12efef44838a",
     "version": "2.4.0"
@@ -1768,11 +1772,11 @@
     "version": "2.4.0"
   },
   "features/warm-rule-cache.md": {
-    "hash": "f3d8e24f6ac26229dbc7c29a9c5bbb730040a7148800791551b2ceb817bc5467",
+    "hash": "24cf55d8d82e190006002ea396122c80dca8e12c83993d4597cf0f4a4f78c09b",
     "version": "2.4.0"
   },
   "features/weak-tls-version.md": {
-    "hash": "a1bcc0b2d97ec374cad75fdffe459340ed0d52a6263888b4a51cff054bf2f887",
+    "hash": "c37a0e7f8f23ba075d854a2bfc6a315063a576e4a03f794121950d00341b7924",
     "version": "2.4.0"
   },
   "features/wiki-blocks-authoring.md": {

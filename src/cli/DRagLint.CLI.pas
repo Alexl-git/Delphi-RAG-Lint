@@ -16697,9 +16697,9 @@ const
     'used-before-assignment', 'not-assigned-interface', 'double-free', 'function-result-not-set',
     'out-param-not-set', 'overwrite-before-read', 'write-only-local', 'split-variable',
     'loop-var-after-loop', 'object-leak', 'local-only-out-arg', 'dead-store-before-out-arg');
-  LINT_GATE_PROJECT_RULES: array[0..52] of string = (
+  LINT_GATE_PROJECT_RULES: array[0..54] of string = (
     'unused-public-symbol', 'unused-private-member', 'circular-uses', 'cycle-participant-unit', 'global-only-uses-edge',
-    'dfm-property-not-declared', 'dependent-project-not-recompiled', 'duplicate-global-decl',
+    'dfm-property-not-declared', 'dfm-invalid-property-value', 'dfm-class-not-component', 'dependent-project-not-recompiled', 'duplicate-global-decl',
     'uses-global-census', 'discarded-effect-free-result', 'query-name-with-effect',
     'assert-with-side-effect', 'enum-helper-separate-units', 'repeated-type-switch',
     'unused-unit-in-uses', 'god-class', 'enum-ordinal-persisted', 'duplicate-unit-on-search-path',
@@ -16716,8 +16716,8 @@ const
     cannot be judged unused there (LintUnjudgedMarkerRules). Pinned against the
     OptedIn('<id>') calls in DRagLint.Lint.ProjectRules.pas by
     DLTester DLT.T4cs3.MarkerUnusedOptinGatedRules. }
-  PROJECT_RULES_OPTIN_GATED: array[0..37] of string = (
-    'global-only-uses-edge', 'uses-global-census', 'dfm-property-not-declared',
+  PROJECT_RULES_OPTIN_GATED: array[0..39] of string = (
+    'global-only-uses-edge', 'uses-global-census', 'dfm-property-not-declared', 'dfm-invalid-property-value', 'dfm-class-not-component',
     'dependent-project-not-recompiled', 'discarded-effect-free-result', 'cycle-participant-unit',
     'query-name-with-effect', 'assert-with-side-effect', 'virtual-never-overridden',
     'unused-enum-value', 'unused-global', 'read-never-assigned',
@@ -16731,6 +16731,7 @@ const
     -- so the IDE gutter and lint-all agree. Every other PROJECT_RULES_OPTIN_GATED
     id ships OFF and runs on this verb when --rule names it or the config / --enable turns it on (1.61).
     DLTester DLT.T4ds2.LintFileDiscardedEffectFree. }
+  DFM_LOAD_RULES: array[0..1] of string = ('dfm-invalid-property-value', 'dfm-class-not-component');  { 2.7: gated, OFF }
   LINT_FILE_OPTIN_ON: array[0..6] of string = ('discarded-effect-free-result', 'is-always-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast');
   { The store rules of lane B-EFFECT and 1.42 (DRagLint.Lint.EffectRules). Only side-effect-in-short-circuit ships OFF (1.43, owner Q3); the loops below pass that per id. }
   LANE_BEFFECT_RULES: array[0..3] of string = (
@@ -23590,8 +23591,8 @@ const
   { FED: the collector runs without the library, but every subject only the library can classify (a form that
     descends from TdxRibbonForm, a library ancestor's member, a library global) is unknown to it, so its 0 is not
     "none found": datamodule-form-global gave 0 for 75 on a Loader2025 copy (lane DMGLOBAL). }
-  LIBRARY_FED_RULES: array[0..26] of string = (
-    'global-only-uses-edge', 'dfm-property-not-declared', 'read-never-assigned', 'heavy-initialization',
+  LIBRARY_FED_RULES: array[0..28] of string = (
+    'global-only-uses-edge', 'dfm-property-not-declared', 'dfm-invalid-property-value', 'dfm-class-not-component', 'read-never-assigned', 'heavy-initialization',
     'global-set-in-initialization-never-freed', 'datamodule-form-global', 'parameter-type-too-wide',
     'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted',
     'argument-narrows', 'redundant-cast', 'unsafe-typecast-without-is', 'ui-access-in-thread-typed', 'quit-from-thread',
@@ -25661,6 +25662,7 @@ begin
       and looks exactly like a rule that found nothing. }
     if Cfg.ShouldKeep('dfm-property-not-declared', {ADefaultDisabled=}False) then
       OptIn:= OptIn + ['dfm-property-not-declared'];
+    for var Dl in DFM_LOAD_RULES do if Cfg.ShouldKeep(Dl, {ADefaultDisabled=}True) then OptIn:= OptIn + [Dl];
     if Cfg.ShouldKeep('dependent-project-not-recompiled', {ADefaultDisabled=}False) then
       OptIn:= OptIn + ['dependent-project-not-recompiled'];
     { Purity v2 (spec section 14). ADefaultDisabled=True, unlike the four above:
@@ -26388,6 +26390,7 @@ begin
       OptIn2:= OptIn2 + ['uses-global-census'];
     if LoadLintConfig(AArgs).ShouldKeep('dfm-property-not-declared', {ADefaultDisabled=}False) then
       OptIn2:= OptIn2 + ['dfm-property-not-declared'];
+    for var Dl in DFM_LOAD_RULES do if LoadLintConfig(AArgs).ShouldKeep(Dl, {ADefaultDisabled=}True) then OptIn2:= OptIn2 + [Dl];
     if LoadLintConfig(AArgs).ShouldKeep('dependent-project-not-recompiled', {ADefaultDisabled=}False) then
       OptIn2:= OptIn2 + ['dependent-project-not-recompiled'];
     { Purity v2 (spec section 14) -- see DoLintAll for why these two pass True

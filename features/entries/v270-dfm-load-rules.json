@@ -1,0 +1,29 @@
+{
+  "id": "v270-dfm-load-rules",
+  "title": "Form files that fail to load (lint rules)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.4.0",
+  "summary": "Three rules report a .dfm line that stops the form from loading: an unpublished property, an invalid value, a class that is no component",
+  "intro": "Read this to see which .dfm lines raise EReadError or EClassNotFound at run time, how the three rules find them, and which odd-looking lines stay silent because they load.",
+  "help": {
+    "what": "The lint rules `dfm-property-not-declared` (ON), `dfm-invalid-property-value` (OFF) and `dfm-class-not-component` (OFF) report the lines of a form file that TReader cannot read.",
+    "when": "Use them before a release: the compiler does not check a .dfm, so a wrong line is found only when the form is created.",
+    "example": "drag-lint lint-all --db demo.sqlite --enable dfm-invalid-property-value,dfm-class-not-component",
+    "flags": "--enable `<ids>` turns the two OFF rules on. --rule `<id>` limits the run to one rule. --db names the project index and --library-db the platform library."
+  },
+  "wikiPage": "dfm-load-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-24",
+    "by": "alexanderl",
+    "build": "2.4.0"
+  }
+}

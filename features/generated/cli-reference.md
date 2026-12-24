@@ -1897,6 +1897,7 @@ Described in:
 * [Run notices stay out of the findings (--notices-file)](../../docs/wiki/run-notices.md)
 * [lint / lint-all refresh a stale project index first (--no-reindex)](../../docs/wiki/stale-index-reindex.md)
 * [Desktop taint source profile](../../docs/wiki/v240-taint-desktop-profile.md)
+* [Form files that fail to load (lint rules)](../../docs/wiki/dfm-load-rules.md)
 
 ### lint-project
 

@@ -10138,6 +10138,35 @@
       }
     },
     {
+      "id": "v270-dfm-load-rules",
+      "title": "Form files that fail to load (lint rules)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.4.0",
+      "summary": "Three rules report a .dfm line that stops the form from loading: an unpublished property, an invalid value, a class that is no component",
+      "intro": "Read this to see which .dfm lines raise EReadError or EClassNotFound at run time, how the three rules find them, and which odd-looking lines stay silent because they load.",
+      "help": {
+        "what": "The lint rules `dfm-property-not-declared` (ON), `dfm-invalid-property-value` (OFF) and `dfm-class-not-component` (OFF) report the lines of a form file that TReader cannot read.",
+        "when": "Use them before a release: the compiler does not check a .dfm, so a wrong line is found only when the form is created.",
+        "example": "drag-lint lint-all --db demo.sqlite --enable dfm-invalid-property-value,dfm-class-not-component",
+        "flags": "--enable `<ids>` turns the two OFF rules on. --rule `<id>` limits the run to one rule. --db names the project index and --library-db the platform library."
+      },
+      "wikiPage": "dfm-load-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-24",
+        "by": "alexanderl",
+        "build": "2.4.0"
+      }
+    },
+    {
       "id": "v151-dfmb-rules",
       "title": "Form-file data-binding rules",
       "group": "linting",
@@ -20572,7 +20601,7 @@
       "help": {
         "what": "Some rules are superseded by a broader one that reports the same site. When both would report one site, drag-lint drops the superseded rule's row, so one `dl:ok` review covers it. `drag-lint rules --json` names the superseding rule in the `superseded_by` field of the superseded rule's row.",
         "when": "Use it when an all-rules run reported the same field twice, when a `dl:ok` marker did not silence the second row, or when a tool needs to know which rule wins.",
-        "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (745 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
+        "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (747 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
         "flags": "--json prints the rule table as JSON; each row has superseded_by when the rule is superseded, and notice: true for a run notice rather than a finding rule."
       },
       "wikiPage": "superseded-rules",
@@ -45793,6 +45822,26 @@
         "wikiAnchor": "dfm-circular-datasource"
       },
       {
+        "id": "rule.dfm-class-not-component",
+        "title": "dfm-class-not-component",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A .dfm object names a class that is no component or that does not exist -- the form fails to load (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-class-not-component"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-class-not-component"
+      },
+      {
         "id": "rule.dfm-component-unused",
         "title": "dfm-component-unused",
         "group": "linting",
@@ -46053,6 +46102,26 @@
         "wikiAnchor": "dfm-input-control-on-form-root"
       },
       {
+        "id": "rule.dfm-invalid-property-value",
+        "title": "dfm-invalid-property-value",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A .dfm gives an enumeration, Boolean or set property a value that the property's type does not have -- the form fails to load (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-invalid-property-value"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-invalid-property-value"
+      },
+      {
         "id": "rule.dfm-master-without-fields",
         "title": "dfm-master-without-fields",
         "group": "linting",
@@ -46099,7 +46168,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A .dfm sets a property that the component's class and its ancestors do not declare -- the form fails to load or silently drops the se... (project-wide, warning)",
+        "summary": "A .dfm sets a property that the component's class and its ancestors do not declare, or declare without publishing it -- the form fail... (project-wide, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {

@@ -1036,6 +1036,8 @@ uses
   DLT.Area.V260xfp261 in 'areas\v260xfp261\DLT.Area.V260xfp261.pas',
   DLT.V260xfp261.DfmClassScope in 'areas\v260xfp261\DLT.V260xfp261.DfmClassScope.pas',
   DLT.V260xfp261.PureResult in 'areas\v260xfp261\DLT.V260xfp261.PureResult.pas',
+  DLT.Area.V270dfmvalue27 in 'areas\v270dfmvalue27\DLT.Area.V270dfmvalue27.pas',
+  DLT.V270dfmvalue27.DfmLoad in 'areas\v270dfmvalue27\DLT.V270dfmvalue27.DfmLoad.pas',
   DLT.Area.V260xfp262 in 'areas\v260xfp262\DLT.Area.V260xfp262.pas',
   DLT.V260xfp262.AnyCaseScope in 'areas\v260xfp262\DLT.V260xfp262.AnyCaseScope.pas',
   DLT.V260xfp262.UnitCase in 'areas\v260xfp262\DLT.V260xfp262.UnitCase.pas',
