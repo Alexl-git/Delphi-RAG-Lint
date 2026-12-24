@@ -6266,14 +6266,24 @@ begin
   Result:= pTables;
 end;
 
+const
+  SAVE_REGION_ID = '9'; // the save command's parameters
+
 { The pSkipped line of a region UpdateRegions kept: hand code in a region without a hash (pForeign names it) or a body
-  that no longer matches the hash of its start marker. }
-function RefusedRegionLine(const pFile, pId: string; const pForeign: TArray<TOrmForeignRegion>): string;
+  that no longer matches the hash of its start marker. pBindRoutine: the timestamp binding routine this unit's region 9 calls
+  while the run names none ('' = no such case); the line then names --timestamp-bind, the option that keeps those calls. }
+function RefusedRegionLine(const pFile, pId: string; const pForeign: TArray<TOrmForeignRegion>; const pBindRoutine: string): string;
 begin
   for var Foreign in pForeign do
     if SameText(Foreign.Id, pId) then
+    begin
+      if (pBindRoutine <> '') and SameText(pId, SAVE_REGION_ID) then
+        Exit(Format('%s: REFUSED region %s, hand code in a region without a hash (%d line(s) no generator form writes, ' +
+          'the first: %s); kept -- the region binds a timestamp with %s: pass --timestamp-bind <Unit>.%s (add --save to keep it)',
+          [pFile, pId, Length(Foreign.Lines), Foreign.Lines[0], pBindRoutine, pBindRoutine]));
       Exit(Format('%s: REFUSED region %s, hand code in a region without a hash (%d line(s) no generator form writes, ' +
         'the first: %s); kept -- --overwrite-edited %s overwrites it', [pFile, pId, Length(Foreign.Lines), Foreign.Lines[0], pId]));
+    end;
   Result:= Format('%s: REFUSED region %s, hand-edited (its body does not match the hash of its start marker); ' +
     'kept -- --overwrite-edited %s overwrites it', [pFile, pId, pId]);
 end;
@@ -6359,13 +6369,13 @@ var
         Gen.OverwriteEdited:= pOverwrite + Yes;
         NewL:= Gen.UpdateRegions(OldL, T, pIsInterface, N);
       end;
+      var Dropped: string:= if SameText(pTimeStampBind, ORM_TS_BIND_NONE) or (pTimeStampBind <> '') then '' else SaveRegionBindRoutine(OldL);
       for Id in Gen.KeptEdited do
-        pSkipped.Add(RefusedRegionLine(pFile, Id, Gen.KeptForeign));
+        pSkipped.Add(RefusedRegionLine(pFile, Id, Gen.KeptForeign, Dropped));
       for Id in Gen.StreamNotes do
         pSkipped.Add(pFile + ': ' + Id);
       { 2.5 ORMBINDSETTING25: neither the option nor the setting names a routine, yet the unit's save region calls one the
         rewrite would drop: refuse the unit -- never a silent revert to AsSQLTimeStamp; ORM_TS_BIND_NONE says it is meant }
-      var Dropped: string:= if SameText(pTimeStampBind, ORM_TS_BIND_NONE) or (pTimeStampBind <> '') then '' else SaveRegionBindRoutine(OldL);
       if (Dropped <> '') and (SaveRegionBindRoutine(NewL) = '') then
       begin
         pSkipped.Add(pFile + ': REFUSED, the unit is left unchanged: region 9 binds a timestamp with ' + Dropped + ' and no ' +

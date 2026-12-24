@@ -126,6 +126,9 @@ statement may be wrapped differently), or (2) it is one of the named TableTools 
 client key guards and `CL-NEXTID` line). Any other line -- a hand statement, a changed string, a hand comment -- is hand
 code: the region is kept byte for byte (still without a hash) and listed as
 `<file>: REFUSED region <id>, hand code in a region without a hash (<n> line(s) no generator form writes, the first: <line>); kept -- --overwrite-edited <id> overwrites it`.
+When region 9 of a `_SERVER` unit binds its timestamps through your own routine (`MyBind(QRYSave.Params[0], Obj.CREATEDON);`) and
+the run names none, the line ends with the option that keeps those calls instead:
+`pass --timestamp-bind <Unit>.<Routine> (add --save to keep it)`. The unit is not written until you pass it.
 `--overwrite-edited` and the console question decide it like a hand-edited region. Before 1.66 such a region was
 overwritten without a word. A column whose type changed or that left the repository also shows up here: review it, then
 `--overwrite-edited`.
