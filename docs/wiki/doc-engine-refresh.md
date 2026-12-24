@@ -49,6 +49,11 @@ writes the present spelling, once; a second run changes nothing.
 - A block without the `Effect-free (proven)` line. A block that has the line on a routine that is no longer
   effect-free is reported.
 
+When a block passes only because of this list, the engine-written `<returns>` and `<exception>` tags above it are
+compared as well: a list of observed values that is too short, or an exception tag that is missing or no longer
+true, is reported as `engine-written tag above the managed facts block is out of date: <returns>`. Hand-written
+tags are never compared.
+
 A unit compiled by several projects keeps what this index can neither render nor refute, in the check and in
 the writer, so two projects no longer rewrite each other's comment: a `Registered as:` entry whose unit list
 names only units this index does not hold, and an `Overrides:` / `Implements:` line that names a unit it does
