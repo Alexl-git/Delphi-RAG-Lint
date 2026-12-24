@@ -3352,15 +3352,15 @@ begin
          and OnlyPutsCursorBack(Node, ASource, ResolveCaptureText(AMatch, AArgs[NAME_ARG].CaptureIndex, ASource));
     2: Harmless:= IsTestCode(ASource, ACache.FilePath)
          and (InInterfaceClass(Node, ASource) or InVirtualMethod(Node.ChildByField('body'), ASource));
-    3: Harmless:= HoldsConditionalDirective(Node, ACache.RawSource); // dl:ok case-magic-numbers -- index into SHAPE_PREDICATES, named there
-    4: Harmless:= BareInheritedIsNormal(Node, ASource);              // dl:ok case-magic-numbers -- index into SHAPE_PREDICATES, named there
+    3: Harmless:= HoldsConditionalDirective(Node, ACache.RawSource); // dl:ok case-magic-numbers@61bf -- index into SHAPE_PREDICATES, named there
+    4: Harmless:= BareInheritedIsNormal(Node, ASource);              // dl:ok case-magic-numbers@41b2 -- index into SHAPE_PREDICATES, named there
     else Harmless:= False;
   end;
   Result:= not Harmless;
 end;
 
 // Evaluate one predicate. Returns True if it passes.
-function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@24b5, cyclomatic-complexity@0ac7, cognitive-complexity@e317 -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch
+function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@16f7, cyclomatic-complexity@0ac7, cognitive-complexity@e317 -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch; REVIEWED 2026-12-24 FPFIX26-2: +1 dispatch line for the five shape predicates, the work is in EvalShape
   ACache: TDeclScopeCache): Boolean;
 const
   { #in? / #not-in? argument positions: (#in? @cap "nodeType" ["nameRegex"]) }
