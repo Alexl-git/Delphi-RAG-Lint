@@ -106,7 +106,17 @@ type
     /// P4: the results logger writes the per-test delta as results.tsv column engine_spawns).</summary>
     /// <returns>The running count; monotonic, thread-safe. A CreateProcess that failed is not counted.</returns>
     class function SpawnCount: Int64;
-    /// <summary>Counts a child that a test started with its own CreateProcess (a reader that closes the pipe early, a kill job):
+    /// <summary>The rule ids the per-area rule-disable hook switches off (ABSCTRL26), read from DLTESTER_RULES_OFF on every call.</summary>
+    /// <returns>The comma-separated ids, '' when the hook is off.</returns>
+    /// <remarks>Test seam for "an absence check needs a positive control": run an area with the rule(s) it tests listed here; every
+    /// lint / lint-all call (in-process, TDLEngine exe mode, or a drag-lint child of RunStdIn) then gets `--disable ids`, so an area whose
+    /// absence assertions are paired with a control must go RED, and one that stays green is vacuous. Unset in every normal run.
+    /// Map: tests\dltester\parity\absence-controls.tsv.</remarks>
+    class function RulesOff: string;
+    /// <summary>pArgs as the engine will get them: for lint / lint-all with RulesOff set, `--disable ids` appended (merged into an existing --disable value).</summary>
+    /// <param name="pArgs">The verb and its arguments, without the exe.</param>
+    /// <returns>pArgs unchanged when the hook is off, the verb is not lint / lint-all, or pArgs is empty.</returns>
+    class function WithRulesOff(const pArgs: array of string): TArray<string>;    /// <summary>Counts a child that a test started with its own CreateProcess (a reader that closes the pipe early, a kill job):
     /// without it the P4 evidence says the test ran no engine.</summary>
     class procedure NoteSpawn;
   end;
@@ -284,6 +294,25 @@ end;
 
 { TDLProcess }
 
+class function TDLProcess.RulesOff: string;
+begin
+  Result:= Trim(GetEnvironmentVariable('DLTESTER_RULES_OFF'));
+end;
+
+class function TDLProcess.WithRulesOff(const pArgs: array of string): TArray<string>;
+begin
+  SetLength(Result, Length(pArgs));
+  for var I: Integer:= 0 to High(pArgs) do Result[I]:= pArgs[I];
+  var Off: string:= RulesOff;
+  if (Off = '') or (Length(pArgs) = 0) or ((pArgs[0] <> 'lint') and (pArgs[0] <> 'lint-all')) then Exit;
+  for var I: Integer:= 1 to High(Result) - 1 do
+    if Result[I] = '--disable' then
+    begin
+      Result[I + 1]:= Result[I + 1] + ',' + Off;
+      Exit;
+    end;
+  Result:= Result + ['--disable', Off];
+end;
 class function TDLProcess.Run(const pExe: string; const pArgs: array of string; const pWorkDir: string;
   pTimeoutMs: Cardinal; pAllowCrash: Boolean): TDLProcResult;
 begin
@@ -303,7 +332,13 @@ var
 begin
   Result:= Default(TDLProcResult);
   var CmdLine: string:= QuoteArg(pExe);
-  for var A: string in pArgs do CmdLine:= CmdLine + ' ' + QuoteArg(A);
+  var EngineArgs: TArray<string>:= WithRulesOff(pArgs);
+  if not LowerCase(ExtractFileName(pExe)).StartsWith('drag-lint') then { the hook is for the engine only }
+  begin
+    SetLength(EngineArgs, Length(pArgs));
+    for var I: Integer:= 0 to High(pArgs) do EngineArgs[I]:= pArgs[I];
+  end;
+  for var A: string in EngineArgs do CmdLine:= CmdLine + ' ' + QuoteArg(A);
   var Tag: string:= Format('dltester-p%d-%s', [GetCurrentProcessId, TDLWorkDir.UniqueTag]);
   var OutPath: string:= TPath.Combine(TDLWorkDir.Root, Tag + '.out');
   var ErrPath: string:= TPath.Combine(TDLWorkDir.Root, Tag + '.err');

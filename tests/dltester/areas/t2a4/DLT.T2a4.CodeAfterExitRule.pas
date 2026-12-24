@@ -84,6 +84,7 @@ end;
 
 procedure TDLT2a4CodeAfterExitRuleTest.AfterConditionalExitSilent;
 begin
+  Assert.IsTrue(FFired.Contains(FLnDead), 'control: the rule fires on the unconditional exit in this run, so the silence below is real');
   Assert.IsFalse(FFired.Contains(FLnLive), Format('line %d must NOT fire', [FLnLive]));
 end;
 

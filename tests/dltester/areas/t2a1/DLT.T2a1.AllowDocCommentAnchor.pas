@@ -166,6 +166,7 @@ end;
 
 procedure TDLT2a1AllowDocCommentAnchorTest.LintAllNoDriftOnWrong;
 begin
+  Assert.IsTrue(FAfterFs.Has('doc-drift', 15), 'control: Wrong2 still reports doc-drift in the same run, so the silence below is real');
   Assert.IsFalse(FAfterFs.Has('doc-drift', 11), 'C: lint-all: no doc-drift left on Wrong; ' + FAfterRaw);
 end;
 
@@ -175,6 +176,7 @@ begin
   for var F: TDLFinding in FAfterFs.Items do
     if F.Rule.StartsWith('review-marker-') then
       Inc(N);
+  Assert.IsTrue(FAfterFs.Has('doc-drift', 15), 'control: the run reports findings (Wrong2 doc-drift), so 0 marker findings is not an empty run');
   Assert.AreEqual(0, N, 'C: lint-all: the marker is neither unused nor stale; ' + FAfterFs.Summary);
 end;
 
@@ -185,6 +187,7 @@ end;
 
 procedure TDLT2a1AllowDocCommentAnchorTest.ProjectRulesNoDriftOnWrong;
 begin
+  Assert.IsTrue(FLintFs.Has('doc-drift', 15), 'control: Wrong2 still reports doc-drift in the same run, so the silence below is real');
   Assert.IsFalse(FLintFs.Has('doc-drift', 11), 'E: lint <file> --project-rules: no doc-drift on Wrong; ' + FLintRaw);
 end;
 

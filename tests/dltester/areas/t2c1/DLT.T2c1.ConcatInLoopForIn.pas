@@ -100,12 +100,14 @@ end;
 procedure TDLT2cConcatForInTest.OutsideLoopSilent;
 begin
   var L: Integer:= TT2c.LineOf(FPas, 'S3 := S3 + X;');
+  Assert.IsTrue(TT2c.Has(FFired, TT2c.LineOf(FPas, 'for X in Arr do S := S + X;')), 'control: the foreach concat fires in this run, so the silence below is real');
   Assert.IsFalse(TT2c.Has(FFired, L), Format('concat outside a loop (line %d) must not fire; fired: %s', [L, TT2c.Show(FFired)]));
 end;
 
 procedure TDLT2cConcatForInTest.ResetInForInSilent;
 begin
   var L: Integer:= TT2c.LineOf(FPas, 'T := T + X;');
+  Assert.IsTrue(TT2c.Has(FFired, TT2c.LineOf(FPas, 'for X in Arr do S := S + X;')), 'control: the foreach concat fires in this run, so the silence below is real');
   Assert.IsFalse(TT2c.Has(FFired, L), Format('L6 reset in a foreach (line %d) must not fire; fired: %s', [L, TT2c.Show(FFired)]));
 end;
 
