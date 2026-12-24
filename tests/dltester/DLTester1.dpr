@@ -1020,7 +1020,8 @@ uses
   DLT.Area.Ps2513 in 'areas\ps2513\DLT.Area.Ps2513.pas',
   DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas',
   DLT.Area.V260indextail26 in 'areas\v260indextail26\DLT.Area.V260indextail26.pas',
-  DLT.V260indextail26.SharedDbRebuild in 'areas\v260indextail26\DLT.V260indextail26.SharedDbRebuild.pas';
+  DLT.V260indextail26.SharedDbRebuild in 'areas\v260indextail26\DLT.V260indextail26.SharedDbRebuild.pas',
+  DLT.V260indextail26.SharedCopies in 'areas\v260indextail26\DLT.V260indextail26.SharedCopies.pas';
 
 const
   EXIT_FAILED = 1;

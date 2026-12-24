@@ -34,8 +34,44 @@ type
     [Test] procedure DofEdit_WithDproj_ParsesNothing;
   end;
 
-implementation
+  /// <summary>INDEXTAIL26-2: sections that share a database do not evict each other's files, a partial --rebuild of a
+  /// shared database is refused, and the "rebuild in progress" mark lasts until every section on it succeeded.</summary>
+  [TestFixture]
+  [Category('v260indextail26')]
+  TDLTV260SharedSectionsTest = class
+  public
+    /// <summary>dedupAgainst a section in the same database: its files stay, after --rebuild and after a plain run.</summary>
+    [TestCase('Sequential', '1')]
+    [TestCase('Parallel', '3')]
+    procedure Dedup_SameDb_KeepsTheOtherSectionsFiles(pJobs: Integer);
+    /// <summary>Two project sections in one folder and one database: neither evicts the other's units.</summary>
+    [Test] procedure Projects_SameFolderSameDb_KeepBoth;
+    /// <summary>Control: dedupAgainst a section in ANOTHER database still evicts the files that section covers.</summary>
+    [Test] procedure Dedup_OtherDb_StillEvicts;
+    /// <summary>Control: a file no section covers any more (gone from disk, or out of the closure) leaves the shared database.</summary>
+    [Test] procedure SharedDb_StaleFile_StillEvicted;
+    /// <summary>--only one section with --rebuild on a shared database: exit 2, the message names the others and the
+    /// command that rebuilds all of them, and no row is lost.</summary>
+    [TestCase('Sequential', '1')]
+    [TestCase('Parallel', '3')]
+    procedure PartialRebuild_SharedDb_IsRefused(pJobs: Integer);
+    /// <summary>Control: --only naming every section of the shared database rebuilds it.</summary>
+    [Test] procedure Rebuild_AllSectionsNamed_Runs;
+    /// <summary>Control: --only a section with its own database rebuilds it.</summary>
+    [Test] procedure PartialRebuild_OwnDb_Runs;
+    /// <summary>A failed section, in the middle or last, leaves the mark; one section alone does not clear it; a run
+    /// in which every section succeeds does.</summary>
+    [TestCase('MiddleSequential', '1,SecB')]
+    [TestCase('MiddleParallel', '3,SecB')]
+    [TestCase('LastSequential', '1,SecC')]
+    procedure FailedSection_KeepsTheMark(pJobs: Integer; const pFailing: string);
+    /// <summary>Control: a --rebuild in which every section succeeds leaves no mark.</summary>
+    [TestCase('Sequential', '1')]
+    [TestCase('Parallel', '3')]
+    procedure Rebuild_AllSucceed_ClearsTheMark(pJobs: Integer);
+  end;
 
+implementation
 uses
   System.SysUtils,
   System.IOUtils,
@@ -277,7 +313,187 @@ begin
   AssertSymbolCount(Fx, 'OldWork', 1);
 end;
 
+/// <summary>One manifest section with more JSON keys.</summary>
+/// <param name="pName">Section name.</param>
+/// <param name="pDb">Database file name inside outDir.</param>
+/// <param name="pInclude">The folder or project file it includes.</param>
+/// <param name="pMore">More JSON pairs, without the leading comma.</param>
+/// <returns>The JSON object text.</returns>
+function SectionWith(const pName, pDb, pInclude, pMore: string): string;
+begin
+  Result:= Section(pName, pDb, pInclude).TrimRight(['}', ' ']) + ', ' + pMore + ' }';
+end;
+
+/// <summary>Writes a program and the units it uses, in one folder.</summary>
+/// <param name="pFolder">The folder.</param>
+/// <param name="pProgram">Program name, also the .dpr's base name.</param>
+/// <param name="pUnits">Used units, each written with WriteUnit.</param>
+procedure WriteProgram(const pFolder, pProgram: string; const pUnits: TArray<string>);
+begin
+  for var UnitName: string in pUnits do WriteUnit(pFolder, UnitName);
+  TFile.WriteAllText(TPath.Combine(pFolder, pProgram + '.dpr'), 'program ' + pProgram + ';' + CRLF + 'uses' + CRLF + '  ' +
+    string.Join(', ', pUnits) + ';' + CRLF + 'begin' + CRLF + 'end.' + CRLF, TEncoding.ASCII);
+end;
+
+/// <summary>SecSub includes src\sub, SecAll includes src and dedups against SecSub.</summary>
+/// <param name="pTag">Scratch tag.</param>
+/// <param name="pDbAll">SecAll's database; SecSub always uses SHARED_DB.</param>
+/// <returns>The fixture; nothing is indexed yet.</returns>
+function DedupFixture(const pTag, pDbAll: string): TFixture;
+begin
+  Result:= NewFixture(pTag);
+  WriteUnit(Result.At('src\sub'), 'UnitA');
+  WriteUnit(Result.At('src'), 'UnitB');
+  WriteManifest(Result, [Section('SecSub', SHARED_DB, Result.At('src\sub')),
+    SectionWith('SecAll', pDbAll, Result.At('src'), '"dedupAgainst": ["SecSub"]')]);
+end;
+
+/// <summary>Asserts whether the shared database carries the rebuild_in_progress mark.</summary>
+/// <param name="pFx">The fixture.</param>
+/// <param name="pExpected">How many marks: 1 set, 0 clear.</param>
+/// <param name="pWhen">What ran before, for the message.</param>
+procedure AssertMark(const pFx: TFixture; pExpected: Integer; const pWhen: string);
+begin
+  var R: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, ['sql', '--db', pFx.At('out\' + SHARED_DB), '--json',
+    '--query', 'SELECT ''mark-'' || value AS m FROM schema_meta WHERE key = ''rebuild_in_progress'''], pFx.Root, INDEX_TIMEOUT_MS);
+  Assert.AreEqual(0, Integer(R.ExitCode), 'sql: ' + R.Both);
+  Assert.AreEqual(pExpected, Integer(TRegEx.Matches(R.StdOut, '"mark-1"').Count), 'rebuild_in_progress ' + pWhen + ': ' + R.Both);
+end;
+
+/// <summary>Runs `index --all` and asserts its exit code.</summary>
+/// <param name="pFx">The fixture.</param>
+/// <param name="pArgs">Everything after --config &lt;cfg&gt;.</param>
+/// <param name="pExit">The expected exit code.</param>
+/// <returns>The run's whole output.</returns>
+function IndexAllExit(const pFx: TFixture; const pArgs: TArray<string>; pExit: Integer): string;
+begin
+  var Args: TArray<string>:= ['index', '--all', '--config', pFx.Cfg];
+  Args:= Args + pArgs;
+  var R: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, Args, pFx.Root, INDEX_TIMEOUT_MS);
+  Result:= R.Both;
+  Assert.AreEqual(pExit, Integer(R.ExitCode), 'index --all: ' + Result);
+end;
+
+procedure TDLTV260SharedSectionsTest.Dedup_SameDb_KeepsTheOtherSectionsFiles(pJobs: Integer);
+begin
+  var Fx: TFixture:= DedupFixture('v260itded' + IntToStr(pJobs), SHARED_DB);
+  RunIndexAll(Fx, pJobs, ['--rebuild']);
+  AssertFileRows(Fx, SHARED_DB, 'UnitA.pas', 1);
+  AssertFileRows(Fx, SHARED_DB, 'UnitB.pas', 1);
+  RunIndexAll(Fx, pJobs, nil);
+  AssertFileRows(Fx, SHARED_DB, 'UnitA.pas', 1);
+  AssertFileRows(Fx, SHARED_DB, 'UnitB.pas', 1);
+end;
+
+procedure TDLTV260SharedSectionsTest.Projects_SameFolderSameDb_KeepBoth;
+begin
+  var Fx: TFixture:= NewFixture('v260itprj');
+  WriteProgram(Fx.At('src'), 'AppOne', ['UnitA']);
+  WriteProgram(Fx.At('src'), 'AppTwo', ['UnitB']);
+  WriteManifest(Fx, [Section('One', SHARED_DB, Fx.At('src\AppOne.dpr')), Section('Two', SHARED_DB, Fx.At('src\AppTwo.dpr'))]);
+  RunIndexAll(Fx, JOBS_SEQUENTIAL, ['--rebuild']);
+  RunIndexAll(Fx, JOBS_SEQUENTIAL, nil);
+  for var FileName: string in TArray<string>.Create('UnitA.pas', 'UnitB.pas', 'AppOne.dpr', 'AppTwo.dpr') do
+    AssertFileRows(Fx, SHARED_DB, FileName, 1);
+end;
+
+procedure TDLTV260SharedSectionsTest.Dedup_OtherDb_StillEvicts;
+begin
+  var Fx: TFixture:= DedupFixture('v260itother', 'all.sqlite');
+  var WithDedup: string:= TFile.ReadAllText(Fx.Cfg);
+  WriteManifest(Fx, [Section('SecSub', SHARED_DB, Fx.At('src\sub')), Section('SecAll', 'all.sqlite', Fx.At('src'))]);
+  RunIndexAll(Fx, JOBS_SEQUENTIAL, nil);
+  AssertFileRows(Fx, 'all.sqlite', 'UnitA.pas', 1);
+  TFile.WriteAllText(Fx.Cfg, WithDedup, TEncoding.ASCII);
+  RunIndexAll(Fx, JOBS_SEQUENTIAL, nil);
+  AssertFileRows(Fx, 'all.sqlite', 'UnitA.pas', 0);
+  AssertFileRows(Fx, 'all.sqlite', 'UnitB.pas', 1);
+  AssertFileRows(Fx, SHARED_DB, 'UnitA.pas', 1);
+end;
+
+procedure TDLTV260SharedSectionsTest.SharedDb_StaleFile_StillEvicted;
+begin
+  var Fx: TFixture:= NewFixture('v260itstale');
+  WriteProgram(Fx.At('src'), 'AppOne', ['UnitA', 'UnitC']);
+  WriteUnit(Fx.At('more'), 'UnitB');
+  WriteUnit(Fx.At('more'), 'UnitD');
+  WriteManifest(Fx, [Section('One', SHARED_DB, Fx.At('src\AppOne.dpr')), Section('More', SHARED_DB, Fx.At('more'))]);
+  RunIndexAll(Fx, JOBS_SEQUENTIAL, nil);
+  AssertFileRows(Fx, SHARED_DB, 'UnitC.pas', 1);
+  AssertFileRows(Fx, SHARED_DB, 'UnitD.pas', 1);
+  WriteProgram(Fx.At('src'), 'AppOne', ['UnitA']);
+  TFile.Delete(Fx.At('more\UnitD.pas'));
+  RunIndexAll(Fx, JOBS_SEQUENTIAL, nil);
+  AssertFileRows(Fx, SHARED_DB, 'UnitA.pas', 1);
+  AssertFileRows(Fx, SHARED_DB, 'UnitB.pas', 1);
+  AssertFileRows(Fx, SHARED_DB, 'UnitC.pas', 0);
+  AssertFileRows(Fx, SHARED_DB, 'UnitD.pas', 0);
+end;
+
+procedure TDLTV260SharedSectionsTest.PartialRebuild_SharedDb_IsRefused(pJobs: Integer);
+const
+  EXIT_REFUSED = 2;
+begin
+  var Fx: TFixture:= SharedFixture('v260itref' + IntToStr(pJobs));
+  RunIndexAll(Fx, JOBS_SEQUENTIAL, nil);
+  var Output: string:= IndexAllExit(Fx, ['--jobs', IntToStr(pJobs), '--only', 'SecA,SecC', '--rebuild'], EXIT_REFUSED);
+  Assert.Contains(Output, '--rebuild refused');
+  Assert.Contains(Output, 'section(s) SecB');
+  Assert.Contains(Output, '--only "SecA,SecB" --rebuild');
+  AssertFileRows(Fx, SHARED_DB, 'UnitA.pas', 1);
+  AssertFileRows(Fx, SHARED_DB, 'UnitB.pas', 1);
+end;
+
+procedure TDLTV260SharedSectionsTest.Rebuild_AllSectionsNamed_Runs;
+begin
+  var Fx: TFixture:= SharedFixture('v260itnamed');
+  RunIndexAll(Fx, JOBS_SEQUENTIAL, nil);
+  RunIndexAll(Fx, JOBS_PARALLEL, ['--only', 'SecA,SecB', '--rebuild']);
+  AssertFileRows(Fx, SHARED_DB, 'UnitA.pas', 1);
+  AssertFileRows(Fx, SHARED_DB, 'UnitB.pas', 1);
+end;
+
+procedure TDLTV260SharedSectionsTest.PartialRebuild_OwnDb_Runs;
+begin
+  var Fx: TFixture:= SharedFixture('v260itownonly');
+  RunIndexAll(Fx, JOBS_SEQUENTIAL, nil);
+  var Output: string:= IndexAllOutput(Fx, JOBS_SEQUENTIAL, ['--only', 'SecC', '--rebuild']);
+  Assert.Contains(Output, '--rebuild: cleared 1 indexed file(s)');
+  AssertFileRows(Fx, 'own.sqlite', 'UnitC.pas', 1);
+end;
+
+procedure TDLTV260SharedSectionsTest.FailedSection_KeepsTheMark(pJobs: Integer; const pFailing: string);
+const
+  EXIT_SECTION_FAILED = 1;
+begin
+  var Fx: TFixture:= NewFixture('v260itmark' + IntToStr(pJobs) + pFailing);
+  var Sections: TArray<string>:= nil;
+  for var Name: string in TArray<string>.Create('SecA', 'SecB', 'SecC') do
+  begin
+    WriteProgram(Fx.At(Name), 'App' + Name, ['Unit' + Name]);
+    Sections:= Sections + [Section(Name, SHARED_DB, Fx.At(Name + '\App' + Name + '.dpr'))];
+  end;
+  WriteManifest(Fx, Sections);
+  var Failing: string:= Fx.At(pFailing + '\App' + pFailing + '.dpr');
+  TFile.Move(Failing, Failing + '.off');
+  Assert.Contains(IndexAllExit(Fx, ['--jobs', IntToStr(pJobs), '--rebuild'], EXIT_SECTION_FAILED), 'FAILED sections (1 of 3): ' + pFailing);
+  AssertMark(Fx, 1, 'after a failed section');
+  RunIndexAll(Fx, JOBS_SEQUENTIAL, ['--only', 'SecA']);
+  AssertMark(Fx, 1, 'after another section alone');
+  TFile.Move(Failing + '.off', Failing);
+  RunIndexAll(Fx, pJobs, nil);
+  AssertMark(Fx, 0, 'after every section succeeded');
+end;
+
+procedure TDLTV260SharedSectionsTest.Rebuild_AllSucceed_ClearsTheMark(pJobs: Integer);
+begin
+  var Fx: TFixture:= SharedFixture('v260itmarkok' + IntToStr(pJobs));
+  RunIndexAll(Fx, pJobs, ['--rebuild']);
+  AssertMark(Fx, 0, 'after a whole --rebuild');
+end;
+
 initialization
+  TDUnitX.RegisterTestFixture(TDLTV260SharedSectionsTest);
   TDUnitX.RegisterTestFixture(TDLTV260IndexTailTest);
 
 end.

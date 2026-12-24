@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
-  DLT.V260indextail26.SharedDbRebuild;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-24 INDEXTAIL26: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V260indextail26.SharedDbRebuild,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-24 INDEXTAIL26: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V260indextail26.SharedCopies;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-24 INDEXTAIL26: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
