@@ -33,6 +33,10 @@ type
     [Test] procedure NoIterationStillFires;
     /// <summary>Control: `for K in S` over a set variable (subrange set, so the set declaration is no ordinal use) does not silence kC.</summary>
     [Test] procedure ForInOverSetVariableDoesNotSilence;
+    /// <summary>Control: `for var K: TKind in S` over a set variable names the enum type before `in`; kC still fires.</summary>
+    [Test] procedure InlineTypedVarOverSetDoesNotSilence;
+    /// <summary>`for var K: TKind in TKind do` iterates the type itself: silent.</summary>
+    [Test] procedure InlineTypedVarOverEnumTypeSilences;
     /// <summary>'a' and 'A' differ: no finding.</summary>
     [Test] procedure ElseIfQuotedCaseDiffers;
     /// <summary>The same quoted literal twice: one finding.</summary>
@@ -105,6 +109,19 @@ begin
   Assert.AreEqual(1, Lint('ouset', RULE_ENUM, ['unit ouset;', 'interface', 'type', '  TKind = (kA, kB, kC);', '  TKinds = set of kA..kB;',
     'procedure P(const S: TKinds);', 'implementation', 'procedure P(const S: TKinds);', 'var K: TKind;', 'begin', '  for K in S do',
     '    if K = kA then Exit;', 'end;', 'end.']), 'kC is still unused: the loop runs over a set variable, not the enum type');
+end;
+
+procedure TDLV250OrdinalUse25Test.InlineTypedVarOverSetDoesNotSilence;
+begin
+  Assert.AreEqual(1, Lint('ouvarset', RULE_ENUM, ['unit ouvarset;', 'interface', 'type', '  TKind = (kA, kB, kC);', '  TKinds = set of kA..kB;',
+    'procedure P(const S: TKinds);', 'implementation', 'procedure P(const S: TKinds);', 'begin', '  for var K: TKind in S do',
+    '    if (K = kA) or (K = kB) then Exit;', 'end;', 'end.']), 'kC is still unused: TKind before `in` is the type of K, not what the loop runs over');
+end;
+
+procedure TDLV250OrdinalUse25Test.InlineTypedVarOverEnumTypeSilences;
+begin
+  Assert.AreEqual(0, Lint('ouvarenum', RULE_ENUM, ['unit ouvarenum;', 'interface', 'type', '  TKind = (kA, kB, kC);', 'procedure P;',
+    'implementation', 'procedure P;', 'begin', '  for var K: TKind in TKind do', '    if K = kA then Exit;', 'end;', 'end.']));
 end;
 
 procedure TDLV250OrdinalUse25Test.ElseIfQuotedCaseDiffers;
