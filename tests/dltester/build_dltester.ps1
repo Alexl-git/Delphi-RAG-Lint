@@ -56,7 +56,9 @@ $cliDir = Split-Path -Parent $cliDpr
 $text = [IO.File]::ReadAllText($cliDpr)
 $m = [regex]::Match($text, '(?ms)^uses\s*(.*?);\s*$')
 if (-not $m.Success) { Write-Host "FATAL: no uses clause in $cliDpr" -ForegroundColor Red; exit 2 }
-$body = [regex]::Replace($m.Groups[1].Value, '(?s)\{[^$].*?\}|\(\*.*?\*\)|//[^\r\n]*', '')
+# ENGINEEL26: the engine's own conditional EurekaLog units go first -- the tester .dpr lists them itself.
+$usesText = [regex]::Replace($m.Groups[1].Value, '(?s)\{\$IFDEF DL_EUREKALOG\}.*?\{\$ENDIF[^}]*\}', '')
+$body = [regex]::Replace($usesText, '(?s)\{[^$].*?\}|\(\*.*?\*\)|//[^\r\n]*', '')
 $units = New-Object System.Collections.Generic.List[string]
 foreach ($entry in ($body -split ',')) {
   $e = $entry.Trim()
