@@ -306,6 +306,13 @@ begin
       Check(Format('T4 NUMERIC/DECIMAL type %d sub_type %d maps to AsBCD/TBCD', [vType, vSub]),
         TryFbFieldAccessor(vType, vSub, vAcc) and TryFbFieldVarType(vType, vSub, 8, vVar) and
         (vAcc = 'AsBCD') and (vVar = 'TBCD'), vAcc + '/' + vVar);
+  { T5 (FBINT128-25): NUMERIC/DECIMAL with precision 19..38 are stored as INT128 (type 26) with sub_type 1 / 2. }
+  for vSub := 1 to 2 do
+    Check(Format('T5 NUMERIC/DECIMAL INT128 (type 26) sub_type %d maps to AsBCD/TBCD', [vSub]),
+      TryFbFieldAccessor(26, vSub, vAcc) and TryFbFieldVarType(26, vSub, 16, vVar) and
+      (vAcc = 'AsBCD') and (vVar = 'TBCD'), vAcc + '/' + vVar);
+  Check('T5b DECFLOAT(16) type 24 sub_type 1 still has no entry (control)', not TryFbFieldAccessor(24, 1, vAcc));
+  Check('T5c INT128 sub_type 3 still has no entry (control)', not TryFbFieldAccessor(26, 3, vAcc));
   Check('T4b sub_type 3 on type 16 still has no entry (control)', not TryFbFieldAccessor(16, 3, vAcc));
   Check('T4e NUMERIC does not widen the 20-key dictionary', Length(FbTypeEntries) = 20);
   Check('T4c unknown code 9 has no entry', not TryFbFieldVarType(9, 0, 4, vVar) and (vVar = ''));

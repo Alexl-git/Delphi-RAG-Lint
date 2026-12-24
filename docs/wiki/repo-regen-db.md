@@ -82,7 +82,7 @@ the load map and the BLOCKED count; nothing is written.
 With `--apply`: dropped-column CSVs (`<plan>\dropped\TABLE.COLUMN.csv`) first, then create the file (page size and default
 character set of the source), 10-domains / 20-tables / 25-generators (one transaction per file), the load (ONE read-only
 SNAPSHOT of the source for every table, one commit per table; seed tables from their CSV), 40-keys / 45-computed /
-50-checks / 55-fks / 57-indices (statement by statement), sequences and identity columns to the source values,
+50-checks / 55-fks / 57-indices (statement by statement), sequences and identity columns to the source values (a generator the source cannot feed -- a load fed by a data module -- is raised to the largest value of its DL_FIELDS_INFO.SEQUENCE_NAME column, never lowered; 2.4),
 70-procedural / 80-grants / 90-comments (compiled under the character set the source's PSQL depends on), index
 statistics, then regen-verify. When the build is verified and has a source, it prints the next steps -- all of them
 yours:
