@@ -107,13 +107,13 @@ begin
     end;
 end;
 
-/// <summary>Asserts the summary line exists and ends with parse-errors=pCount.</summary>
+/// <summary>Asserts the summary line exists and ends with parse-errors=pCount skipped-non-unit=0 (a .dpr is never a non-unit).</summary>
 /// <param name="pRun">The run.</param>
 /// <param name="pCount">Expected parse-errors value.</param>
 procedure AssertParseErrors(const pRun: TFixtureRun; pCount: Integer);
 begin
   Assert.IsTrue(pRun.Summary <> '', 'summary line found: ' + pRun.Output);
-  Assert.IsTrue(TRegEx.IsMatch(pRun.Summary, 'parse-errors=' + IntToStr(pCount) + ' ===$'),
+  Assert.IsTrue(TRegEx.IsMatch(pRun.Summary, 'parse-errors=' + IntToStr(pCount) + ' skipped-non-unit=0 ===$'),
     'expected parse-errors=' + IntToStr(pCount) + ': ' + pRun.Summary);
 end;
 

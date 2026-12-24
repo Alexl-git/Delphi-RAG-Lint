@@ -425,7 +425,10 @@ function Get-FtsQuery([string]$Fts) { # -> @(sql, group expr)
 }
 function Get-RowSet([long]$H, [string]$Sql, $GroupExpr, [string]$Group) {
   if (-not $GroupExpr) { return , [DlDbDiff]::RowSet($H, $Sql, $null) }
-  $where = if ($Sql.Contains(' WHERE ')) { ' AND ' } else { ' WHERE ' }
+  # a WHERE inside a (sub-select) is not the statement's own: without this the filter was appended with AND, a syntax error
+  # on files and a no-op inside the last LEFT JOIN on symbols (every differing file listed the whole table's rows)
+  $outer = $Sql; do { $prev = $outer; $outer = $outer -replace '\([^()]*\)', '' } while ($outer -ne $prev)
+  $where = if ($outer.Contains(' WHERE ')) { ' AND ' } else { ' WHERE ' }
   , [DlDbDiff]::RowSet($H, $Sql + $where + "$GroupExpr = ?", $Group)
 }
 function Get-FileShas([long]$H) {

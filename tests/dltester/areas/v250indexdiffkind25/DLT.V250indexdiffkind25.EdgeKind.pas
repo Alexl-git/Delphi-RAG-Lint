@@ -29,6 +29,10 @@ type
     [Test] procedure EdgeKindOnlyChangeIsReported;
     /// <summary>Control: a column nothing covers stops the tool with exit 2 naming it.</summary>
     [Test] procedure UncoveredColumnStopsTheTool;
+    /// <summary>A files row that differs is re-read and its column named (the query carries a sub-select with its own WHERE).</summary>
+    [Test] procedure FilesRowChangeIsReported;
+    /// <summary>The sample rows of a changed symbol are those of its own file, not of the whole table.</summary>
+    [Test] procedure SymbolSamplesStayInTheirFile;
   end;
 
 implementation
@@ -50,6 +54,8 @@ uses
 const
   UNIT_TEXT = 'unit U;' + #13#10 + 'interface' + #13#10 + 'procedure A;' + #13#10 + 'implementation' + #13#10 +
     'procedure B; begin end;' + #13#10 + 'procedure A; begin B; end;' + #13#10 + 'end.' + #13#10;
+  UNIT2_TEXT = 'unit V;' + #13#10 + 'interface' + #13#10 + 'procedure Z;' + #13#10 + 'implementation' + #13#10 +
+    'procedure Z; begin end;' + #13#10 + 'end.' + #13#10;
 
 procedure ExecOn(const pDb, pSql: string);
 begin
@@ -94,6 +100,7 @@ begin
   var Src: string:= TPath.Combine(FDir, 'src');
   TDirectory.CreateDirectory(Src);
   TFile.WriteAllText(TPath.Combine(Src, 'U.pas'), UNIT_TEXT, TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Src, 'V.pas'), UNIT2_TEXT, TEncoding.ASCII);
   var R: TDLRunResult:= TDLEngine.Run(['index', Src, '--db', TPath.Combine(FDir, 'a.sqlite')]);
   Assert.AreEqual(0, R.ExitCode, 'fixture index: ' + R.Both);
   Assert.IsTrue(CountOf(TPath.Combine(FDir, 'a.sqlite'), 'SELECT count(*) FROM call_edges') > 0, 'fixture has a call edge');
@@ -138,6 +145,29 @@ begin
   var Text: string;
   Assert.AreEqual(2, DiffCode(A, B, Text), 'exit; ' + Text);
   Assert.IsTrue(Text.Contains('call_edges.zz_ctl'), Text);
+end;
+
+procedure TDLV250indexdiffkind25EdgeKindTest.FilesRowChangeIsReported;
+begin
+  var B: string:= TPath.Combine(FDir, 'files.sqlite');
+  TFile.Copy(TPath.Combine(FDir, 'a.sqlite'), B, True);
+  ExecOn(B, 'UPDATE files SET framework = ''zz'' WHERE lower(path) LIKE ''%u.pas''');
+  var Text: string;
+  Assert.AreEqual(1, DiffCode(TPath.Combine(FDir, 'a.sqlite'), B, Text), 'exit; ' + Text);
+  Assert.IsTrue(Text.Contains('[framework]'), 'per-column line names framework; ' + Text);
+  Assert.IsFalse(Text.Contains('syntax error'), Text);
+end;
+
+procedure TDLV250indexdiffkind25EdgeKindTest.SymbolSamplesStayInTheirFile;
+begin
+  var B: string:= TPath.Combine(FDir, 'syms.sqlite');
+  TFile.Copy(TPath.Combine(FDir, 'a.sqlite'), B, True);
+  ExecOn(B, 'UPDATE symbols SET modifiers = ''zz'' WHERE name IN (''A'', ''Z'')');
+  Assert.AreEqual(2, CountOf(B, 'SELECT count(*) FROM symbols WHERE modifiers = ''zz'''), 'CONTROL: one changed symbol per file');
+  var Text: string;
+  Assert.AreEqual(1, DiffCode(TPath.Combine(FDir, 'a.sqlite'), B, Text), 'exit; ' + Text);
+  Assert.IsTrue(Text.Contains('u.pas: only A 1, only B 1'), 'u.pas counts its own row; ' + Text);
+  Assert.IsTrue(Text.Contains('v.pas: only A 1, only B 1'), 'v.pas counts its own row; ' + Text);
 end;
 
 initialization
