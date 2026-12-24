@@ -536,7 +536,7 @@ begin
     if Change.Id = '' then
     begin
       AnyUnreadable:= True;
-      Reasons:= Reasons + [Format('%s cannot be updated (its own line says why)', [Name])];
+      Reasons:= Reasons + [Format('%s is refused (its own line says why) and may need the change of %s', [Name, string.Join(', ', Change.Names)])];
     end
     else
     begin
