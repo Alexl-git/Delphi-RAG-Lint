@@ -4453,7 +4453,8 @@ begin
       var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
       if Sum.Flags * [efGlobal, efHeap, efSelfFields] = [] then Continue;
       if not WitnessShowsChange(Sum, SF.EffectWitness) then Continue;
-      if OnlyMemoOrRead(Sym, Sum, SF.EffectWitness, 0) or WritesOnlyOwnMemo(AStore, Facts, Sym) then Continue;
+      if OnlyMemoOrRead(Sym, Sum, SF.EffectWitness, 0) then Continue;
+      if WritesOnlyOwnMemo(AStore, Facts, Sym) then Continue;
       var Fd: TLintFinding:= Default(TLintFinding);
       Fd.RuleId    := 'query-name-with-effect';
       Fd.FileId    := Sym.FileId;

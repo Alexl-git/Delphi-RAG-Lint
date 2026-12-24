@@ -1,8 +1,9 @@
 unit DLT.V260effrule26.QueryMemo;
 
 /// <summary>2.6 EFFRULE26-2: query-name-with-effect accepts the memo shapes side-effect-in-short-circuit accepts: a batch
-/// fill of a second cache behind one probe, and cached routines that call each other. The same shapes beside a write of
-/// a plain field are still reported.</summary>
+/// fill of a second cache behind one probe, cached routines that call each other, and a cached answer computed with an
+/// object the routine made. The same shapes beside a write of a plain field, or of an object that belongs to an own
+/// list, are still reported.</summary>
 /// <remarks>The cache class is in the fixture, so its members carry stored effects. Findings are looked up by the
 /// line of the declaration, where the rule anchors.</remarks>
 
@@ -13,7 +14,7 @@ uses
   DLT.T2c4.Common;
 
 type
-  /// <summary>The memo shapes of query-name-with-effect, with two controls that must fire.</summary>
+  /// <summary>The memo shapes of query-name-with-effect, with four controls that must fire.</summary>
   [TestFixture]
   [Category('v260effrule26')]
   TDLTV260QueryMemoTest = class
@@ -40,12 +41,15 @@ uses
 
 const
   CRule = 'query-name-with-effect';
-  CIds: array[0..4] of string = (
+  CIds: array[0..7] of string = (
     'index exit 0',
     'NEG: a batch fill of a second cache behind one probe',
     'NEG: cached routines that call each other',
     'PC: the batch fill beside a plain field write fires',
-    'PC: the call cycle with a plain field write fires');
+    'PC: the call cycle with a plain field write fires',
+    'NEG: a cached answer computed with an object made here',
+    'PC: a cached answer that writes an object of an own list fires',
+    'PC: a cached answer that writes an object looked up in an own list fires');
 
   CSrc = '''
     unit uAsk;
@@ -60,8 +64,26 @@ const
         function TryGetValue(AKey: Integer; out AValue: Boolean): Boolean;
         procedure Add(AKey: Integer; AValue: Boolean);
       end;
+      TNote = class
+      private
+        FText: Integer;
+      public
+        Owner: TObject;
+        constructor Create(AText: Integer);
+        procedure SetText(AText: Integer);
+        function Text: Integer;
+      end;
+      TNoteList = class
+      private
+        FOnly: TNote;
+      public
+        function At(AKey: Integer): TNote;
+        function TryGetValue(AKey: Integer; out AValue: TNote): Boolean;
+      end;
       TAsk = class
       private
+        FNotes: TNoteList;
+        FOwner: TObject;
         FSeen: TKeyCache;
         FTags: TKeyCache;
         FKinds: TKeyCache;
@@ -73,6 +95,9 @@ const
         function HasTagCounted(AKey: Integer): Boolean;
         function IsKind(AKey, ADepth: Integer): Boolean;
         function IsKindLogged(AKey, ADepth: Integer): Boolean;
+        function IsNoted(AKey: Integer): Boolean;
+        function IsNotedOwn(AKey: Integer): Boolean;
+        function IsNotedFound(AKey: Integer): Boolean;
       end;
     implementation
     function TKeyCache.ContainsKey(AKey: Integer): Boolean;
@@ -88,6 +113,57 @@ const
     begin
       FLast:= AKey;
       FCount:= FCount + 1;
+    end;
+    constructor TNote.Create(AText: Integer);
+    begin
+      FText:= AText;
+    end;
+    procedure TNote.SetText(AText: Integer);
+    begin
+      FText:= AText;
+    end;
+    function TNote.Text: Integer;
+    begin
+      Result:= FText;
+    end;
+    function TNoteList.At(AKey: Integer): TNote;
+    begin
+      Result:= FOnly;
+    end;
+    function TNoteList.TryGetValue(AKey: Integer; out AValue: TNote): Boolean;
+    begin
+      AValue:= FOnly;
+      Result:= AKey > 0;
+    end;
+    function TAsk.IsNoted(AKey: Integer): Boolean;
+    var
+      N: TNote;
+    begin
+      if FKinds.TryGetValue(AKey, Result) then Exit;
+      N:= TNote.Create(1);
+      N.Owner:= FOwner;
+      N.SetText(AKey);
+      Result:= N.Text > 5;
+      FKinds.Add(AKey, Result);
+    end;
+    function TAsk.IsNotedOwn(AKey: Integer): Boolean;
+    var
+      N: TNote;
+    begin
+      if FKinds.TryGetValue(AKey, Result) then Exit;
+      N:= FNotes.At(AKey);
+      N.SetText(AKey);
+      Result:= N.Text > 5;
+      FKinds.Add(AKey, Result);
+    end;
+    function TAsk.IsNotedFound(AKey: Integer): Boolean;
+    var
+      N: TNote;
+    begin
+      if FKinds.TryGetValue(AKey, Result) then Exit;
+      if FNotes.TryGetValue(AKey, N) then N.SetText(AKey);
+      Result:= N.Text > 5;
+      FKinds.Add(AKey, Result);
     end;
     function TAsk.HasTag(AKey: Integer): Boolean;
     begin
@@ -158,6 +234,9 @@ begin
     FRec.Add(CIds[2], not Fires('IsKind'), Text);
     FRec.Add(CIds[3], Fires('HasTagCounted'), Text);
     FRec.Add(CIds[4], Fires('IsKindLogged'), Text);
+    FRec.Add(CIds[5], not Fires('IsNoted'), Text);
+    FRec.Add(CIds[6], Fires('IsNotedOwn'), Text);
+    FRec.Add(CIds[7], Fires('IsNotedFound'), Text);
   finally
     Fx.Free;
   end;
