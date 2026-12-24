@@ -489,6 +489,9 @@ end;
 function MenuItemId(pForm: HWND; pTop, pItem: Integer; out pSub: HMENU): UINT;
 begin
   pSub := GetSubMenu(GetMenu(pForm), pTop);
+  { a VCL style detaches the native menu: the program then publishes each drop-down as the property 'dl:menu<n>' }
+  if pSub = 0 then
+    pSub := GetProp(pForm, PChar(PROP_PREFIX + 'menu' + IntToStr(pTop)));
   if pSub = 0 then
     raise EDLGuiDriver.CreateFmt('GuiDriver: no menu %d', [pTop]);
   Result := GetMenuItemID(pSub, pItem);
