@@ -12,6 +12,7 @@ uses
   Data.SqlTimSt,
   Data.FmtBcd,
   FireDAC.Comp.Client,
+  FireDAC.Stan.Intf,
   FireDAC.Stan.Param;
 
 type
@@ -232,9 +233,15 @@ begin
   Result := AField.AsBytes;
 end;
 
+{ 2.6 ORMINST26: as the ORM3 unit: the size Prepare gave the parameter decides how many bytes are sent }
 procedure SetBytes(AParam: TFDParam; const B: TBytes);
+var
+  S: TFDByteString;
 begin
-  AParam.Clear;
+  SetLength(S, AParam.Size);
+  if (Length(B) > 0) and (Length(S) > 0) then
+    Move(B[0], S[1], if Length(B) < Length(S) then Length(B) else Length(S));
+  AParam.AsByteStr := S;
 end;
 
 procedure LoadImageField(const qry: TFDQuery; const F: TField; const IMG: TPicture);

@@ -125,9 +125,18 @@ begin
     Obj.WEIGHT:= 0.1 * Round;
     Store(Obj);
     var B: ImcSAVE26:= Loaded(40);
-    Writeln('COLUMNS', Round, '|', (B.BIG = Obj.BIG) and (Length(B.CODE) = 4) and CompareMem(@B.CODE[0], @Obj.CODE[0], 4) and
-      (SQLTimeStampToDateTime(B.CREATED) = SQLTimeStampToDateTime(Obj.CREATED)) and
-      (B.TITLE = Obj.TITLE) and (B.WEIGHT = Obj.WEIGHT), '|', Scalar('SELECT COUNT(*) FROM SAVE26 WHERE ID = 40'));
+    var Bad: string:= '';
+    if B.BIG <> Obj.BIG then
+      Bad:= Bad + ' BIG=' + IntToStr(B.BIG);
+    if (Length(B.CODE) <> Length(Obj.CODE)) or not CompareMem(@B.CODE[0], @Obj.CODE[0], Length(Obj.CODE)) then
+      Bad:= Bad + ' CODE has ' + IntToStr(Length(B.CODE)) + ' bytes, stored ' + Scalar('SELECT HEX_ENCODE(CODE) FROM SAVE26 WHERE ID = 40');
+    if SQLTimeStampToDateTime(B.CREATED) <> SQLTimeStampToDateTime(Obj.CREATED) then
+      Bad:= Bad + ' CREATED=' + SQLTimeStampToStr('', B.CREATED);
+    if B.TITLE <> Obj.TITLE then
+      Bad:= Bad + ' TITLE=' + B.TITLE;
+    if B.WEIGHT <> Obj.WEIGHT then
+      Bad:= Bad + ' WEIGHT';
+    Writeln('COLUMNS', Round, '|', Bad, '|', Scalar('SELECT COUNT(*) FROM SAVE26 WHERE ID = 40'));
   end;
 end;
 

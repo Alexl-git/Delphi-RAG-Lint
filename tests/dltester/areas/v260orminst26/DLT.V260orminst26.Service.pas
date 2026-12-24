@@ -164,8 +164,8 @@ end;
 
 procedure TDLV260OrmInst26Service.OtherColumnsSurvive;
 begin
-  Check('COLUMNS1|TRUE|1');
-  Check('COLUMNS2|TRUE|1');
+  Check('COLUMNS1||1');
+  Check('COLUMNS2||1');
   Assert.Contains(FCurrentOutput, 'MEMO1|TRUE');
   Assert.Contains(FCurrentOutput, 'MEMO2|TRUE');
 end;
