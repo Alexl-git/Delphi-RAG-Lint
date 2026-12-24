@@ -113,7 +113,7 @@ Name: "full";   Description: "Full installation"
 Name: "custom"; Description: "Custom installation"; Flags: iscustom
 
 [Components]
-Name: "core";      Description: "drag-lint engine, rules and chart scripts"; Types: full custom; Flags: fixed
+Name: "core";      Description: "drag-lint engine, rules and tools"; Types: full custom; Flags: fixed
 Name: "convrules"; Description: "ConvRulesEditor (conversion rules editor)"; Types: full
 Name: "console";   Description: "DL Console (a window for every drag-lint command; Start menu entry)"; Types: full
 Name: "graph";     Description: "drag-lint-graph (call-graph tool)";          Types: full
@@ -126,7 +126,7 @@ Name: "yadfot64";  Description: "YADF IDE plugin (64-bit IDE)";               Ty
 
 [Tasks]
 Name: "protocol"; Description: "Register draglint:// links (click a chart node to open the source in the IDE)"; Components: core
-Name: "mcp";      Description: "Register drag-lint as an MCP server for Claude Code and VS Code"; Components: core; Flags: unchecked
+Name: "mcp";      Description: "Register drag-lint as an MCP server for Claude Code, VS Code and Cursor"; Components: core; Flags: unchecked
 
 [Files]
 ; ---- core: the engine and what it loads at start-up -------------------------
