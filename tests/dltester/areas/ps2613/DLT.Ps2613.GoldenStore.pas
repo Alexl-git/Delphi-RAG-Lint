@@ -3,10 +3,10 @@ unit DLT.Ps2613.GoldenStore;
 /// <summary>Golden ROW-IDENTITY harness for storage changes: two index stores (or two engines indexing one frozen corpus) must hold the same rows in every table. Delphi port of golden_store_diff.ps1 and golden_store_corpus.ps1 (2.6 PS26-13).</summary>
 /// <remarks>Comparison, per table of sqlite_master (union of both stores):
 /// surrogate ids are remapped to content keys (files = path; symbols = path, position, kind, qualified name; refs = path, range, kind, name; fb_relations = name) along the declared foreign keys plus the implicit ones of IMPLICIT_FK; a table's own "id" primary key is dropped; an id that points nowhere reads &lt;dangling&gt;.
-/// Masked: columns ending in _at, _at_unix, _at_fingerprint; unix times and version stamps inside schema_meta.
+/// Masked: columns ending in _at, _at_unix, _at_fingerprint; unix times and (unless KeepVersionStamps) version stamps inside schema_meta.
 /// FTS5 tables are compared through fts5vocab and their shadow tables skipped; "~schema" compares sqlite_master itself.
 /// Rows are rendered as TAB-separated text, sorted ordinally and compared as multisets.
-/// The corpus is a zip of the 193 Delphi sources of commit 4f1aa886e, so no git call is needed; SQLite is the engine's own sqlite3.dll.
+/// The small corpus is a zip of the 193 Delphi sources of commit 4f1aa886e, so no git call is needed; only the full corpus asks git for that commit; SQLite is the engine's own sqlite3.dll.
 /// One instance per thread; no real DB is ever opened for writing.</remarks>
 
 interface
@@ -70,6 +70,10 @@ type
     FDll: string;
     FEdits: string;
     FCorpusSrc: string;
+    FRoot: string;
+    FDeep: Boolean;
+    FKeepVersionStamps: Boolean;
+    function Seal: string;
     procedure WriteManifest;
     procedure RestoreCorpus;
     procedure IndexPair(const pDbA, pDbB: string);
@@ -83,6 +87,11 @@ type
     /// <param name="pZip">The corpus zip.</param>
     /// <returns>SHA-256 of the manifest ("&lt;sha256&gt; &lt;path&gt;" per file, ordinal order, CRLF), lower case.</returns>
     function UnpackCorpus(const pZip: string): string;
+    /// <summary>Builds the full corpus (about 1550 files: the whole engine and the form-heavy fixtures) from commit 4f1aa886e with git archive; minutes per index, on demand only.</summary>
+    /// <param name="pRepo">The repository root.</param>
+    /// <returns>SHA-256 of the manifest, as UnpackCorpus.</returns>
+    /// <exception cref="EGoldenStore">git archive failed.</exception>
+    function UnpackFullCorpus(const pRepo: string): string;
     /// <summary>Uses a copy of any source folder as the corpus instead.</summary>
     /// <param name="pDir">The folder.</param>
     procedure CopyCorpus(const pDir: string);
@@ -115,6 +124,12 @@ type
     function Store(const pName: string): string;
     /// <summary>The in-place edits as "kind count" pairs, e.g. "add 1, addproc 6, touch 7"; '' before InPlace.</summary>
     property Edits: string read FEdits;
+    /// <summary>Folder prefix cut from every text cell before the compare; the corpus of this run unless set. Set it to the indexed folder when two stores from elsewhere are compared.</summary>
+    property Root: string read FRoot write FRoot;
+    /// <summary>Index with --deep (usage refs are recorded too).</summary>
+    property Deep: Boolean read FDeep write FDeep;
+    /// <summary>Compare the version stamps of schema_meta (fingerprints, grammar DLLs, derived stamps) instead of masking them.</summary>
+    property KeepVersionStamps: Boolean read FKeepVersionStamps write FKeepVersionStamps;
   end;
 
 implementation
@@ -145,11 +160,12 @@ const
   DOUBLE_DIGITS = 17; { digits that round-trip a Double }
   DIFF_LINES = 200; { rows per side written to a diff file }
   DETAIL_LINES = 3; { rows per side shown in the verdict }
-  INDEX_TIMEOUT_MS = 600000;
+  INDEX_TIMEOUT_MS = 1800000; { the full corpus takes minutes }
   LATIN1 = 28591; { byte-preserving code page }
   MISSING_TABLE = '<table missing>';
   DANGLING = '<dangling>';
   MANIFEST = 'corpus.manifest.txt';
+  CORPUS_COMMIT = '4f1aa886e';
   VERSION_KEYS = '''indexer_fingerprint'',''resolver_fingerprint'',''grammar_dlls'',''purity_inputs'',''concept_derived_stamp_unix''';
   FILE_OF_X = 'coalesce((SELECT f.path FROM files f WHERE f.id = x.file_id), ''?'')';
   { content key of one row (alias x) of each table other tables point at }
@@ -378,7 +394,7 @@ begin
     [pColumn, EntityKey(pTarget), pTarget, DANGLING]);
 end;
 
-function TableItem(pDb: TGoldenDb; const pTable: string): TDumpItem;
+function TableItem(pDb: TGoldenDb; const pTable, pVersionKeys: string): TDumpItem;
 begin
   Result:= Default(TDumpItem);
   var Select: TArray<string>:= nil;
@@ -397,7 +413,7 @@ begin
       if OwnId or Name.EndsWith('_at') or Name.EndsWith('_at_unix') or Name.EndsWith('_at_fingerprint') then
         Continue;
       if SameText(pTable + '.' + Name, 'schema_meta.value') then
-        Select:= Select + ['CASE WHEN t.key IN (' + VERSION_KEYS + ') THEN ''<version>'' ELSE t.value END']
+        Select:= Select + ['CASE WHEN t.key IN (' + pVersionKeys + ') THEN ''<version>'' ELSE t.value END']
       else if EntityKey(Target) <> '' then
         Select:= Select + [RemapSql('t."' + Name + '"', Target)]
       else
@@ -421,7 +437,7 @@ begin
       Exit(True);
 end;
 
-function DumpPlan(pDb: TGoldenDb): TDumpPlan;
+function DumpPlan(pDb: TGoldenDb; const pVersionKeys: string): TDumpPlan;
 const
   CIsFts = 'instr(replace(lower(coalesce(sql, '''')), '' '', ''''), ''usingfts5('') > 0';
 begin
@@ -437,7 +453,7 @@ begin
   end;
   for var T: string in pDb.Rows('SELECT name FROM sqlite_master WHERE type = ''table'' AND NOT (' + CIsFts + ')') do  // dl:ok sql-injection-concat@07d3 -- REVIEWED 2026-12-23 PS26-13: test harness: the concatenated text is a constant of this routine
     if not IsShadowOf(T, Fts) then
-      Result.Add(T, TableItem(pDb, T));
+      Result.Add(T, TableItem(pDb, T, pVersionKeys));
   Item.Prep:= '';
   Item.Sql:= 'SELECT type, name, tbl_name, coalesce(sql, '''') FROM sqlite_master WHERE name NOT LIKE ''sqlite_autoindex%''';
   Item.Header:= 'type'#9'name'#9'tbl_name'#9'sql';
@@ -567,9 +583,16 @@ end;
 { A and B index the same corpus path side by side, each into its own store; cwd = the working folder, so no repo configuration is picked up }
 procedure TGoldenHarness.IndexPair(const pDbA, pDbB: string);
 begin
-  var RunA: TDLAsyncProcess:= TDLAsyncProcess.Create(FExeA, ['index', FWork + '\corpus', '--db', pDbA], FWork);
+  var ArgsA: TArray<string>:= ['index', FWork + '\corpus', '--db', pDbA];
+  var ArgsB: TArray<string>:= ['index', FWork + '\corpus', '--db', pDbB];
+  if FDeep then
+  begin
+    ArgsA:= ArgsA + ['--deep'];
+    ArgsB:= ArgsB + ['--deep'];
+  end;
+  var RunA: TDLAsyncProcess:= TDLAsyncProcess.Create(FExeA, ArgsA, FWork);
   try
-    var RunB: TDLAsyncProcess:= TDLAsyncProcess.Create(FExeB, ['index', FWork + '\corpus', '--db', pDbB], FWork);
+    var RunB: TDLAsyncProcess:= TDLAsyncProcess.Create(FExeB, ArgsB, FWork);
     try
       CheckIndexed(RunA, pDbA);
       CheckIndexed(RunB, pDbB);
@@ -586,6 +609,7 @@ begin
   inherited Create;
   FWork:= pWork;
   FCorpusSrc:= pWork + '\corpus-src';
+  FRoot:= pWork + '\corpus';
   FExeA:= pExeA;
   FExeB:= pExeB;
   FDll:= TPath.Combine(TPath.GetDirectoryName(pExeA), 'sqlite3.dll');
@@ -594,6 +618,26 @@ end;
 function TGoldenHarness.UnpackCorpus(const pZip: string): string;
 begin
   TZipFile.ExtractZipFile(pZip, FCorpusSrc);
+  Result:= Seal;
+end;
+
+function TGoldenHarness.UnpackFullCorpus(const pRepo: string): string;
+begin
+  var Zip: string:= FWork + '\corpus-full.zip';
+  var Git: TDLProcResult:= TDLProcess.Run('git.exe', ['-C', pRepo, 'archive', '--format=zip', '-o', Zip, CORPUS_COMMIT, '--', 'src', 'tests/callresolve',
+    'tests/lint-project', 'tests/fixtures/fieldrepo', 'tests/fixtures/v156', 'tests/fixtures/formsmap-v6'], FWork);
+  if Git.ExitCode <> 0 then
+    raise EGoldenStore.Create('git archive ' + CORPUS_COMMIT + ' failed: ' + Git.Both);
+  TZipFile.ExtractZipFile(Zip, FCorpusSrc);
+  for var F: string in RelFiles(FCorpusSrc) do
+    if not MatchText(TPath.GetExtension(F), ['.pas', '.dfm', '.dpr', '.dpk', '.inc']) then
+      TFile.Delete(FCorpusSrc + '\' + F);
+  Result:= Seal;
+end;
+
+{ stamps every corpus file with the commit time and writes the manifest; its SHA-256 }
+function TGoldenHarness.Seal: string;
+begin
   var Stamp: TDateTime:= ISO8601ToDate('2026-12-04T16:36:22Z'); { commit time of 4f1aa886e }
   for var F: string in RelFiles(FCorpusSrc) do
     TFile.SetLastWriteTimeUtc(FCorpusSrc + '\' + F, Stamp);
@@ -833,11 +877,11 @@ begin
   end;
 end;
 
-function PlanOf(const pDll, pFile: string): TDumpPlan;
+function PlanOf(const pDll, pFile, pVersionKeys: string): TDumpPlan;
 begin
   var Db: TGoldenDb:= TGoldenDb.Create(pDll, pFile, OPEN_READONLY);
   try
-    Result:= DumpPlan(Db);
+    Result:= DumpPlan(Db, pVersionKeys);
   finally
     Db.Free;
   end;
@@ -902,16 +946,17 @@ begin
   var PlanA: TDumpPlan:= nil;
   var PlanB: TDumpPlan:= nil;
   try
-    PlanA:= PlanOf(FDll, pDbA);
-    PlanB:= PlanOf(FDll, DbB);
+    var MaskedKeys: string:= (if FKeepVersionStamps then '''''' else VERSION_KEYS);
+    PlanA:= PlanOf(FDll, pDbA, MaskedKeys);
+    PlanB:= PlanOf(FDll, DbB, MaskedKeys);
     var Names: TArray<string>:= UnionNames(PlanA, PlanB);
     Result.Tables:= Length(Names);
     for var Name: string in Names do
     begin
       var HeaderA: string;
       var HeaderB: string;
-      var RowsA: TArray<string>:= Dump(FDll, pDbA, Name, PlanA, FWork + '\corpus', HeaderA);
-      var RowsB: TArray<string>:= Dump(FDll, DbB, Name, PlanB, FWork + '\corpus', HeaderB);
+      var RowsA: TArray<string>:= Dump(FDll, pDbA, Name, PlanA, FRoot, HeaderA);
+      var RowsB: TArray<string>:= Dump(FDll, DbB, Name, PlanB, FRoot, HeaderB);
       Inc(Result.RowsA, Length(RowsA));
       Inc(Result.RowsB, Length(RowsB));
       var Report: string:= ItemReport(Name, RowsA, RowsB, HeaderA, HeaderB, OutDir + '\' + Name + '.diff');

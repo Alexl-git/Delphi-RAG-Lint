@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
+  DLT.Ps2613.StoreCompare,
   DLT.Ps2613.Store2Golden;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

@@ -1,7 +1,7 @@
 unit DLT.T4fs13.V1523WorkdirCleanup;
 
-/// <summary>Twin of run_v1523_workdir_cleanup.ps1 (1.52.3 TESTS-ENV (c)): runners must not leave the 3.4 GB library-copy.sqlite behind. W1 Remove-WorkDir -Keep removes library-copy.sqlite but keeps the rest of the dir; W2 Remove-WorkDir (no -Keep) removes the whole dir; W3 Remove-RunnerTempDirs removes drag-lint-*-pid (with its library-copy.sqlite) and leaves other pids alone; W4 a real runner that dot-sources the lib (run_pack_vcruntime_guard.ps1, a PS-KEEP script, given a scratch folder under %TEMP%\drag-lint-*) exits 0, leaves no NEW library-copy.sqlite there and removes its scratch folder (the sample was run_cyclefix_dryrun.ps1 until PS26-05).</summary>
-/// <remarks>Twin of run_v1523_workdir_cleanup.ps1; 4 checks as the runner (1:1, same labels). The functions under test are PowerShell (tests\autotest\lib\WorkDirCleanup.ps1), so each arm spawns a pwsh child that dot-sources the lib; W4 spawns the sample runner with a scratch folder under the run's tmp. Scratch folders are TC4Fx folders. Category t4fs13.</remarks>
+/// <summary>Twin of run_v1523_workdir_cleanup.ps1 (1.52.3 TESTS-ENV (c)): runners must not leave the 3.4 GB library-copy.sqlite behind. W1 Remove-WorkDir -Keep removes library-copy.sqlite but keeps the rest of the dir; W2 Remove-WorkDir (no -Keep) removes the whole dir; W3 Remove-RunnerTempDirs removes drag-lint-*-pid (with its library-copy.sqlite) and leaves other pids alone; W4 a real runner that dot-sources the lib (run_pack_vcruntime_guard.ps1, a PS-KEEP script, given a scratch folder under %TEMP%\drag-lint-*) exits 0, leaves no NEW library-copy.sqlite there and removes its scratch folder, in which a library-copy.sqlite was planted before the run (the sample was run_cyclefix_dryrun.ps1 until PS26-05; no PowerShell runner copies the library any more). W5 controls of the W4 verdict: a planted runner that makes a library copy and does not clean up is red and its file is named; the same runner with the cleanup call is green.</summary>
+/// <remarks>Twin of run_v1523_workdir_cleanup.ps1; 4 checks as the runner (1:1, same labels) plus the two W5 controls of this twin. The functions under test are PowerShell (tests\autotest\lib\WorkDirCleanup.ps1), so each arm spawns a pwsh child that dot-sources the lib; W4 spawns the sample runner with a scratch folder under the run's tmp. Scratch folders are TC4Fx folders. Category t4fs13.</remarks>
 
 interface
 
@@ -43,6 +43,8 @@ const
   IdW2 = 'W2 plain Remove-WorkDir removes the dir';
   IdW3 = 'W3 sweep removes the dead runner pid dir (count 1), not another pid';
   IdW4 = 'W4 real runner ran (PASS or SKIP) and left no new library-copy.sqlite';
+  IdW5Leak = 'W5 CONTROL a runner that leaves its library-copy folder is red';
+  IdW5Clean = 'W5 CONTROL the same runner with its cleanup call is green';
   FakePidBase = 2000000000;  // dl:ok unreadable-literal@0005 -- REVIEWED 2026-12-09 DTEST4F: fake PID base value mirrors the runner constant
   FakePidSpan = 99999;
 
@@ -81,6 +83,38 @@ begin
       Exit(True);
 end;
 
+type
+  { what one runner left behind }
+  TRunnerVerdict = record
+    Clean: Boolean;
+    Detail: string;
+  end;
+
+{ The W4 verdict: runs a PowerShell runner with -Scratch pScratch; clean = exit 0, no new library-copy.sqlite below the run's tmp and no scratch folder left. }
+function JudgeRunner(const pScript, pScratch, pWork: string; pPlantCopy: Boolean): TRunnerVerdict;
+begin
+  var Before: TArray<string>:= LibCopies;
+  if pPlantCopy then
+    NewPlanted(pScratch); { after the listing: a runner that keeps it has left a NEW copy }
+  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', pScript, '-Scratch', pScratch], pWork);
+  var NewOnes: string:= '';
+  for var A: string in LibCopies do
+    if not Contains(Before, A) then
+      NewOnes:= NewOnes + A + ';';
+  var Left: Boolean:= TDirectory.Exists(pScratch);
+  Result.Clean:= (R.ExitCode = 0) and (NewOnes = '') and not Left;
+  Result.Detail:= 'exit=' + IntToStr(R.ExitCode) + ' new=' + NewOnes + ' scratch=' + BoolToStr(Left, True);
+end;
+
+{ A runner that copies a library into its scratch folder, with or without the cleanup call. }
+function PlantedRunner(const pWork, pName: string; pCleans: Boolean): string;
+begin
+  Result:= TPath.Combine(pWork, pName);
+  TFile.WriteAllText(Result, 'param([string]$Scratch)'#13#10'. ''' + TDLPaths.Repo('tests\autotest\lib\WorkDirCleanup.ps1') + ''''#13#10 +
+    '[void][IO.Directory]::CreateDirectory($Scratch)'#13#10'[IO.File]::WriteAllText((Join-Path $Scratch ''library-copy.sqlite''), ''x'')'#13#10 +
+    (if pCleans then 'Remove-WorkDir $Scratch'#13#10 else '') + 'exit 0'#13#10, TEncoding.ASCII);
+end;
+
 procedure TDLT4fs13V1523WorkdirCleanupTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -105,15 +139,16 @@ begin
     var N: Integer:= (if M.Success then StrToInt(M.Groups[1].Value) else -1);
     FRec.Add(IdW3, (N = 1) and (not TDirectory.Exists(Mine)) and TDirectory.Exists(Other), 'n=' + IntToStr(N));
 
-    var Before: TArray<string>:= LibCopies;
-    var Scratch4: string:= TPath.Combine(TPath.Combine(TDLTemp.Run.Root, 'tmp'), 'drag-lint-w4-pack-' + IntToStr(Fake));
-    var R4: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\autotest\run_pack_vcruntime_guard.ps1'), '-Scratch', Scratch4], Fx.Work);
-    var After: TArray<string>:= LibCopies;
-    var NewOnes: string:= '';
-    for var A: string in After do
-      if not Contains(Before, A) then
-        NewOnes:= NewOnes + A + ';';
-    FRec.Add(IdW4, (R4.ExitCode = 0) and (NewOnes = '') and (not TDirectory.Exists(Scratch4)), 'exit=' + IntToStr(R4.ExitCode) + ' new=' + NewOnes + ' scratch=' + BoolToStr(TDirectory.Exists(Scratch4), True));
+    var Tmp: string:= TPath.Combine(TDLTemp.Run.Root, 'tmp');
+    var Real: TRunnerVerdict:= JudgeRunner(TDLPaths.Repo('tests\autotest\run_pack_vcruntime_guard.ps1'), TPath.Combine(Tmp, 'drag-lint-w4-pack-' + IntToStr(Fake)), Fx.Work, True);
+    FRec.Add(IdW4, Real.Clean, Real.Detail);
+    var LeakDir: string:= TPath.Combine(Tmp, 'drag-lint-w5-leak-' + IntToStr(Fake));
+    var Leak: TRunnerVerdict:= JudgeRunner(PlantedRunner(Fx.Work, 'w5leak.ps1', False), LeakDir, Fx.Work, False);
+    FRec.Add(IdW5Leak, (not Leak.Clean) and Leak.Detail.Contains('exit=0 ') and Leak.Detail.Contains(TPath.Combine(LeakDir, 'library-copy.sqlite')), Leak.Detail);
+    if TDirectory.Exists(LeakDir) then
+      TDirectory.Delete(LeakDir, True);
+    var Tidy: TRunnerVerdict:= JudgeRunner(PlantedRunner(Fx.Work, 'w5clean.ps1', True), TPath.Combine(Tmp, 'drag-lint-w5-clean-' + IntToStr(Fake)), Fx.Work, False);
+    FRec.Add(IdW5Clean, Tidy.Clean, Tidy.Detail);
   finally
     Fx.Free;
   end;
@@ -130,7 +165,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1S13WorkdirCleanupCheck', [IdW1, IdW2, IdW3, IdW4]);
+  TC4Registry.Add('T1S13WorkdirCleanupCheck', [IdW1, IdW2, IdW3, IdW4, IdW5Leak, IdW5Clean]);
   TDUnitX.RegisterTestFixture(TDLT4fs13V1523WorkdirCleanupTest);
 
 end.

@@ -2,7 +2,7 @@ unit DLT.Ps2613.Store2Golden;
 
 /// <summary>Twin of run_v168_STORE2_golden.ps1: the golden row-identity harness over the frozen corpus. G* = the harness itself, P* = positive controls (a real difference must be found and its table named), N1 = negative control (renumbered ids compare identical).</summary>
 /// <remarks>All 9 checks (1:1). Engine A against itself by default: the index is deterministic and the harness sees no difference where there is none. Spawned engine. Category ps2613.
-/// Row-identity proof of a storage change, by environment variable: DLTESTER_ENGINE_EXE = the base engine, DLTESTER_GOLDEN_EXEB = the changed engine; DLTESTER_GOLDEN_CORPUS = another source folder as the corpus (G1 is then a SKIP); DLTESTER_GOLDEN_OUT = a missing or empty folder that keeps the stores, diffs and verdicts.</remarks>
+/// Row-identity proof of a storage change, by environment variable: DLTESTER_ENGINE_EXE = the base engine, DLTESTER_GOLDEN_EXEB = the changed engine; DLTESTER_GOLDEN_CORPUS = another source folder as the corpus (G1 is then a SKIP); DLTESTER_GOLDEN_FULL = 1 builds the full corpus of the runner's -Full from git (G1 checks its pinned manifest); DLTESTER_GOLDEN_DEEP = 1 indexes with --deep; DLTESTER_GOLDEN_OUT = a missing or empty folder that keeps the stores, diffs and verdicts. Two existing stores are compared by DLT.Ps2613.StoreCompare.</remarks>
 
 interface
 
@@ -54,6 +54,7 @@ const
   N1 = 'N1 every files / symbols / refs id renumbered: still IDENTICAL (ids are remapped to content)';
   CORPUS_ZIP = 'tests\dltester\areas\ps2613\fixtures\golden-corpus-small.zip';
   CORPUS_MANIFEST_SHA = '7ff019a481ea894ce0fb964b1324498d2f99d5957c65d57a69f71056b95122ad';
+  FULL_MANIFEST_SHA = 'e8fcbdfe54da739c3b1442e382082495b988635436f95e69c53c114cd20e0dd0';
   MIN_TABLES = 40;
   MIN_ROWS = 50000;
 
@@ -66,8 +67,9 @@ begin
     FRec.Add(G1, True, 'SKIP: DLTESTER_GOLDEN_CORPUS names another corpus: ' + Custom);
     Exit;
   end;
-  var Sha: string:= pHarness.UnpackCorpus(TDLPaths.Repo(CORPUS_ZIP));
-  FRec.Add(G1, Sha = CORPUS_MANIFEST_SHA, 'manifest sha256 ' + Sha);
+  var Full: Boolean:= GetEnvironmentVariable('DLTESTER_GOLDEN_FULL') = '1';
+  var Sha: string:= (if Full then pHarness.UnpackFullCorpus(TDLPaths.RepoRoot) else pHarness.UnpackCorpus(TDLPaths.Repo(CORPUS_ZIP)));
+  FRec.Add(G1, Sha = (if Full then FULL_MANIFEST_SHA else CORPUS_MANIFEST_SHA), 'manifest sha256 ' + Sha);
 end;
 
 procedure TDLPs2613Store2GoldenTest.RunHarness(pHarness: TGoldenHarness);
@@ -119,6 +121,7 @@ begin
   TDirectory.CreateDirectory(Work);
   var Harness: TGoldenHarness:= TGoldenHarness.Create(Work, TDLPaths.EngineExe, ExeB);
   try
+    Harness.Deep:= GetEnvironmentVariable('DLTESTER_GOLDEN_DEEP') = '1';
     RunCorpus(Harness);
     try
       RunHarness(Harness);

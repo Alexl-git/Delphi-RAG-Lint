@@ -1,1 +1,0 @@
-run_verify_index_guard	verify-index against a scripted fake DelphiLSP: the runner builds tests\autotest\fixtures\lspproxy\LspStubServer.dpr with dcc64 and the verb drives that stub as the language server -- skipped: lsp + needs dcc and a compiled helper exe (runner not run)

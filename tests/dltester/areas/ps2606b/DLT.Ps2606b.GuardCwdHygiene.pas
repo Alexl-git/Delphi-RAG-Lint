@@ -1,7 +1,7 @@
 unit DLT.Ps2606b.GuardCwdHygiene;
 
 /// <summary>Twin of the control arm of run_guard_cwd_hygiene.ps1 (150 H1 item 2): a guard must not leave files in its caller's cwd, and the check that finds them must be able to fail. The control writes a throwaway script that drops stray.txt into its cwd (a fresh empty folder), runs it there and requires the leftover scan to list stray.txt, so the scan cannot pass vacuously.</summary>
-/// <remarks>PS26-06B reduces the runner to this one check (plan row 2.6): the runner's other checks ran two PowerShell guards (run_lintfix_compilegate.ps1, ergonomics\run_pipeline_tests.ps1) in an empty cwd and watched the repo root for lint-report-*.txt / "1"; a twin may not spawn PowerShell (parity P5) and both guards are runners of their own areas, so those checks, the -All / -Guards / -Jobs / -TimeoutSec / -Exe switches and the root watch are not ported. The throwaway script is a .cmd (the runner's was a .ps1). Category ps2606b.</remarks>
+/// <remarks>PS26-06B reduces the runner to this one check (plan row 2.6): the runner's other checks ran two PowerShell guards (run_lintfix_compilegate.ps1, ergonomics\run_pipeline_tests.ps1) in an empty cwd and watched the repo root for lint-report-*.txt / "1"; both guards were retired in 2.1, so the script judged files that no longer existed. INTPS26 put those checks on the two Delphi twins, with the root watch, in DLT.Hyg.CwdStray (CwdHygieneSubjectsLeaveNoStray, RootWatchFlagsPlantedStrays). The -All sweep and its -Guards / -Jobs / -TimeoutSec / -Exe switches are not ported: they swept the PowerShell runners. The throwaway script is a .cmd (the runner's was a .ps1). Category ps2606b.</remarks>
 
 interface
 

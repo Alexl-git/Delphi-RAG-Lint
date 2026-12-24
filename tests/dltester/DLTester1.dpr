@@ -1044,6 +1044,7 @@ uses
   DLT.Area.Ps2613 in 'areas\ps2613\DLT.Area.Ps2613.pas',
   DLT.Ps2613.GoldenStore in 'areas\ps2613\DLT.Ps2613.GoldenStore.pas',
   DLT.Ps2613.Store2Golden in 'areas\ps2613\DLT.Ps2613.Store2Golden.pas',
+  DLT.Ps2613.StoreCompare in 'areas\ps2613\DLT.Ps2613.StoreCompare.pas',
   DLT.Area.Ps2601a in 'areas\ps2601a\DLT.Area.Ps2601a.pas',
   DLT.Ps2601a.FlowEngine in 'areas\ps2601a\DLT.Ps2601a.FlowEngine.pas',
   DLT.Ps2601a.VscodeEngineCopy in 'areas\ps2601a\DLT.Ps2601a.VscodeEngineCopy.pas',

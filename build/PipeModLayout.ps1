@@ -16,7 +16,7 @@
     Copy-PipeModules <engine dir> <stage>       the pack step: validate, copy the shipped set, hash + bitness assert; throws
 
   Used by build\stage-pipemod.ps1, build\pack-lint-release.ps1, installer\Build-Installer.ps1 and guarded by
-  tests\autotest\run_pipemod_layout_guard.ps1 (which also checks build_pipemod_all.bat builds this same set).
+  DLTester DLT.Ps2608a.PipemodLayout (which also checks build_pipemod_all.bat builds this same set).
 #>
 . (Join-Path $PSScriptRoot 'PeImports.ps1')
 

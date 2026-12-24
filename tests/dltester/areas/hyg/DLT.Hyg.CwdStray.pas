@@ -5,7 +5,10 @@ unit DLT.Hyg.CwdStray;
 /// runners are run by a SPAWNED copy of this tester from a fresh empty directory; any file or folder in
 /// that directory afterwards fails the test.</summary>
 /// <remarks>POSITIVE CONTROL: the hygplant test PlantedCwdLeak (DLTESTER_PLANT_CWD_LEAK=1) drops a file into
-/// its cwd and MUST be flagged; the clean twin run must not be. Category hyg.</remarks>
+/// its cwd and MUST be flagged; the clean twin run must not be. Since 2.6 this unit also holds the per-guard checks of
+/// run_guard_cwd_hygiene.ps1 (its two PowerShell subjects were retired in 2.1, so the script judged files that no longer
+/// existed): their twins run from an empty directory, and the repo root is watched for lint-report-*.txt and a file named
+/// 1, the strays a guard that changes to the repo root leaves there. Category hyg.</remarks>
 
 interface
 
@@ -25,6 +28,13 @@ type
     /// run_v1511_RES_parenless_library_call and run_v151_TXT_chars, run by a spawned tester from an empty directory,
     /// pass and leave nothing in that directory.</summary>
     [Test] procedure RetiredRunnerTwinsLeaveNoStray;
+    /// <summary>The twins of run_lintfix_compilegate and ergonomics\run_pipeline_tests (the subjects of run_guard_cwd_hygiene.ps1),
+    /// run by a spawned tester from an empty directory, pass, leave nothing in that directory and no lint-report-*.txt / 1 in the
+    /// repo root.</summary>
+    [Test] procedure CwdHygieneSubjectsLeaveNoStray;
+    /// <summary>Control of the repo-root watch: a new lint-report-*.txt and a new file named 1 are reported, another file and a
+    /// lint-report older than the start are not.</summary>
+    [Test] procedure RootWatchFlagsPlantedStrays;
   end;
 
 implementation
@@ -32,6 +42,7 @@ implementation
 uses
   Winapi.Windows,
   System.SysUtils,
+  System.DateUtils,
   System.IOUtils,
   DLT.Paths,
   DLT.Process,
@@ -47,6 +58,9 @@ const
     'DLT.T4ds6.V1511ResLibraryReads.TDLT4ds6V1511ResLibraryReadsTest',
     'DLT.T4ds6.V1511ResParenlessLibraryCall.TDLT4ds6V1511ResParenlessLibraryCallTest',
     'DLT.T3s8.V151TxtChars.TDLT3s8V151TxtCharsTest');
+  CWD_HYGIENE_FIXTURES: array[0..1] of string = (
+    'DLT.T4e7.LintfixCompilegate.TDLT4e7LintfixCompilegateTest',
+    'DLT.T5bs1.PipelineTests.TDLT5bs1PipelineTestsTest');
 
 /// <summary>Runs this tester again for the given fixtures with pCwd as its current directory; its run root,
 /// results file and XML go to a separate scratch folder so only a real stray can appear in pCwd.</summary>
@@ -73,6 +87,21 @@ begin
     Result:= Result + (if Result = '' then '' else ',') + ExtractFileName(P);
 end;
 
+/// <summary>Names of the lint-report-*.txt files and of a file named 1 in pDir written at or after pSinceUtc, comma separated.</summary>
+/// <param name="pDir">The folder to watch (not its subfolders).</param>
+/// <param name="pSinceUtc">Start of the watched run, UTC.</param>
+/// <returns>The names; '' when there is no stray.</returns>
+function RootStrays(const pDir: string; pSinceUtc: TDateTime): string;
+begin
+  Result:= '';
+  for var P: string in TDirectory.GetFiles(pDir) do
+  begin
+    var Name: string:= ExtractFileName(P);
+    if ((Name = '1') or TPath.MatchesPattern(Name, 'lint-report-*.txt', False)) and (TFile.GetLastWriteTimeUtc(P) >= pSinceUtc) then
+      Result:= Result + (if Result = '' then '' else ',') + Name;
+  end;
+end;
+
 procedure THygCwdStrayTests.PlantedCwdLeakIsFlagged;
 begin
   var Saved: string:= GetEnvironmentVariable(PLANT_VAR);
@@ -96,6 +125,26 @@ begin
   var R: TDLProcResult:= RunChild(TWIN_FIXTURES, Cwd, TDLTemp.NewTestDir('HygCwd', 'twins-s'));
   Assert.AreEqual(0, R.ExitCode, 'the twins pass in the child; ' + Copy(R.Both, 1, SHOW_CHARS));
   Assert.AreEqual('', Strays(Cwd), 'a twin left files in its start directory (scratch belongs under the run root)');
+end;
+
+procedure THygCwdStrayTests.CwdHygieneSubjectsLeaveNoStray;
+begin
+  var Cwd: string:= TDLTemp.NewTestDir('HygCwd', 'subjects');
+  var Start: TDateTime:= TTimeZone.Local.ToUniversalTime(Now);
+  var R: TDLProcResult:= RunChild(CWD_HYGIENE_FIXTURES, Cwd, TDLTemp.NewTestDir('HygCwd', 'subjects-s'));
+  Assert.AreEqual(0, R.ExitCode, 'the twins pass in the child; ' + Copy(R.Both, 1, SHOW_CHARS));
+  Assert.AreEqual('', Strays(Cwd), 'a twin left files in its start directory (scratch belongs under the run root)');
+  Assert.AreEqual('', RootStrays(TDLPaths.RepoRoot, Start), 'a stray was written into the repo root during the run');
+end;
+
+procedure THygCwdStrayTests.RootWatchFlagsPlantedStrays;
+begin
+  var Dir: string:= TDLTemp.NewTestDir('HygCwd', 'root-watch');
+  var Start: TDateTime:= IncMinute(TTimeZone.Local.ToUniversalTime(Now), -1);
+  for var Name: string in ['1', 'lint-report-20260102.txt', 'lint-report-20260101.txt', 'notes.txt'] do
+    TFile.WriteAllText(TPath.Combine(Dir, Name), 'planted');
+  TFile.SetLastWriteTimeUtc(TPath.Combine(Dir, 'lint-report-20260101.txt'), IncHour(Start, -1));
+  Assert.AreEqual('1,lint-report-20260102.txt', RootStrays(Dir, Start));
 end;
 
 initialization

@@ -4,7 +4,7 @@
 #   SUBJECT: the twin's subject is a PowerShell product script OUTSIDE tests\ (plan risk R6); subject = its repo path.
 #   PENDING: still to port; subject = the area whose slice removes the spawn. MAX-PENDING caps them: lower it, never raise it.
 # A row whose unit no longer names the exe fails as stale: delete the row (and lower MAX-PENDING) in the same commit.
-MAX-PENDING	31
+MAX-PENDING	28
 areas\t2o1\DLT.T2o1.ViewhostStage.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a fake repo
 areas\t2c1\DLT.T2c1.CompareReal.pas	SUBJECT	charts\src\Ask-Report.ps1	runs Ask-Report (the old side) and checks drag-lint compare agrees with it
 areas\t4ds5\DLT.T4ds5.ThirdpartyHeadGuard.pas	SUBJECT	build\check-thirdparty-head.ps1	runs the third-party head check

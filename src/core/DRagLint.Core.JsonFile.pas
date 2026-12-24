@@ -33,7 +33,7 @@ unit DRagLint.Core.JsonFile;
       every future edit to it argue about DRAGLINT_EXTRACTOR_VERSION -- for code
       that cannot affect a parse.
     * the IDE plugin's design-time package compiles against src\delphi-plugin,
-      src\lint and src\core only (tests\fixtures\T64_lint_options_compile.bat).
+      src\lint and src\core only (DLTester DLT.V260ps2610a.LegacyCompiled, fixture T64).
       A plugin unit that reached into src\index simply did not build.
 
   So the shared helper belongs where both halves already look. }

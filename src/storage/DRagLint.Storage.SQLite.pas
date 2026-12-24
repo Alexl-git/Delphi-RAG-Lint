@@ -7782,7 +7782,7 @@ begin
 end;
 
 { 1.68 STORE2: one array-DML execution per DF_PUT_CHUNK rows instead of one ExecSQL per row (the
-  rows, their order and so their ids are unchanged -- golden_store_diff proves it). The params are
+  rows, their order and so their ids are unchanged -- DLTester area ps2613 proves it). The params are
   fetched once per call, not by name per row. }
 procedure TSQLiteSymbolStore.PutDataFlows(const AToken: TFileTxToken; const ARows: TArray<TDataFlowRow>);
 const
