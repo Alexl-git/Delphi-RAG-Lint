@@ -4153,7 +4153,7 @@ var
           Fires only when BOTH operands resolve to a string type -- replaces the
           broad .scm rule on store-bearing paths (lint-all drops the .scm finding
           when a store is present; check-ast never runs the .scm). }
-        if (AStore <> nil) and (Reported[taStringEquality] < TA_MAX_PER_RULE) and (Op.NodeType = 'kEq') and BothCaseSensitiveStrings(L, R) then { a full rule pays for no more store lookups }
+        if Assigned(AStore) and (Reported[taStringEquality] < TA_MAX_PER_RULE) and (Op.NodeType = 'kEq') and BothCaseSensitiveStrings(L, R) then { a full rule pays for no more store lookups }  // dl:ok side-effect-in-short-circuit@267a -- REVIEWED 2026-12-24 TYPEAWARECAP26: the effect is the lookup cache of the type reader; skipping the call when an earlier operand is False is the point
         begin
           P:= N.StartPoint;
           F:= Default(TLintFinding);
