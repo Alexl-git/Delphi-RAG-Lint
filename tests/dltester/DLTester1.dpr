@@ -894,6 +894,10 @@ uses
   DLT.V240pluginfix24.Fixes in 'areas\v240pluginfix24\DLT.V240pluginfix24.Fixes.pas',
   DLT.Area.V250lspstderr25 in 'areas\v250lspstderr25\DLT.Area.V250lspstderr25.pas',
   DLT.V250lspstderr25.Fixes in 'areas\v250lspstderr25\DLT.V250lspstderr25.Fixes.pas';
+  DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas',
+  DragLint.Plugin.LspNotices in '..\..\src\delphi-plugin\DragLint.Plugin.LspNotices.pas',
+  DLT.Area.V250showmsg25 in 'areas\v250showmsg25\DLT.Area.V250showmsg25.pas',
+  DLT.V250showmsg25.Notices in 'areas\v250showmsg25\DLT.V250showmsg25.Notices.pas';
 
 const
   EXIT_FAILED = 1;

@@ -784,6 +784,7 @@ uses
   , DragLint.Plugin.Keyboard
   , DragLint.Plugin.CallerFilter   { v(hover-callers scope): pure caret-selection policy }
   , DragLint.Plugin.StatusBar      { SetDragLintNote -- the ONE drag-lint status strip }
+  , DragLint.Plugin.LspNotices     { TDLLspNotices -- which server messages reach the Messages pane }
   , DragLint.Plugin.HoverNote      { DLCaretTokenInText / DLEmptyAnswerNote -- the hover note's text }
   , DragLint.Plugin.HoverSignature { v(property type): pure header-signature composer }
   , DRagLint.Core.GhostText        { v1.7 B3: the completion endpoint KAI calls }
@@ -899,10 +900,37 @@ type
     Col     : Integer;
   end;
 
-const
-  { The engine's SETTINGS_IGNORED_PREFIX (DRagLint.Project.Settings, not in this package): the start of the
-    window/showMessage text for an unreadable project settings file. }
-  LSP_SETTINGS_IGNORED_PREFIX = 'drag-lint: settings ignored: ';
+var
+  { What the language server's messages already said in this IDE session (main thread only). Not reset with the client:
+    a restarted server repeats itself. }
+  GServerNotices: TDLLspNotices;
+
+{ 2.4 IDESETTINGS24, 2.5 SHOWMSG25: a window/showMessage or window/logMessage of the server goes to the plugin log and,
+  when the user can act on it, to the IDE Messages pane, where the LSP diagnostics go too (DragLint.Plugin.LspNotices
+  decides). No modal box: it arrives from a background save, and stacked modal boxes over a closing IDE crashed it
+  once. Runs on the LSP reader thread; the decision and the pane line on the main thread. }
+procedure ShowServerMessage(const AMethod: string; AParams: TJSONValue);
+begin
+  if AParams is not TJSONObject then Exit;
+  var ShowText: string := '';
+  var ShowType: Integer:= 0;
+  (AParams as TJSONObject).TryGetValue<string>('message', ShowText);
+  (AParams as TJSONObject).TryGetValue<Integer>('type', ShowType);
+  QueueOwned(
+    procedure
+    var
+      MS: IOTAMessageServices;
+    begin
+      var Client: TDragLintLspClient:= CurrentLspClient; { never starts one }
+      var ServedProject: string:= if Assigned(Client) then Client.ProjectFile else '';
+      var Route: TDLLspMessageRoute:= GServerNotices.Route(ServedProject, AMethod, ShowType, ShowText);
+      if Route = lmrNone then Exit;
+      DebugLog('LSP ' + AMethod.Replace('window/', '') + ': ' + ShowText);
+      if (Route <> lmrPane) or not Supports(BorlandIDEServices, IOTAMessageServices, MS) then Exit;
+      MS.AddTitleMessage(ShowText);
+      DebugLog('Messages pane: ' + ShowText);
+    end);
+end;
 
 procedure HandleNotification(const AMethod: string; AParams: TJSONValue);
 var
@@ -916,27 +944,7 @@ var
   Entries : TArray<TDiagEntry>;
   E       : TDiagEntry        ;
 begin
-  { 2.4 IDESETTINGS24: the engine's "settings ignored" window/showMessage (a malformed _D-RAG\drag-lint-project.json,
-    the CLI's stderr text) goes to the plugin log and the IDE Messages pane, where this handler posts the LSP
-    diagnostics. No modal box: it arrives from a background save, and stacked modal boxes over a closing IDE crashed
-    it once. Every other window/showMessage is dropped here, as before (the reader thread logs the raw message). }
-  if AMethod = 'window/showMessage' then  // dl:ok string-equality-comparison@e5f9 -- REVIEWED 2026-12-23 IDESETTINGS24: JSON-RPC method names are case-sensitive by the LSP spec; an exact compare is the contract (as the publishDiagnostics test below)
-  begin
-    var ShowText: string:= '';
-    if AParams is TJSONObject then (AParams as TJSONObject).TryGetValue<string>('message', ShowText);
-    if not ShowText.StartsWith(LSP_SETTINGS_IGNORED_PREFIX) then Exit;
-    DebugLog('LSP showMessage: ' + ShowText);
-    QueueOwned(
-      procedure
-      var
-        MS: IOTAMessageServices;
-      begin
-        if not Supports(BorlandIDEServices, IOTAMessageServices, MS) then Exit;
-        MS.AddTitleMessage(ShowText);
-        DebugLog('Messages pane: ' + ShowText);
-      end);
-    Exit;
-  end;
+  if (AMethod = LSP_METHOD_SHOW_MESSAGE) or (AMethod = LSP_METHOD_LOG_MESSAGE) then ShowServerMessage(AMethod, AParams);
   if AMethod <> 'textDocument/publishDiagnostics' then Exit;
   if not (AParams is TJSONObject) then Exit;
 
