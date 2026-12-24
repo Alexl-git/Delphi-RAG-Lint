@@ -472,7 +472,7 @@ begin
     VStart := 0;
     while VStart <= Length(VItem) do
     begin
-      VNext := FindAtDepthZero(VItem, VStart, JOIN_WORDS);  // dl:ok index-possibly-out-of-range@3e33 -- REVIEWED 2026-11-23 TT-DFMREAD: VNext is tested against Length(VItem) in the same condition
+      VNext := FindAtDepthZero(VItem, VStart, JOIN_WORDS);
       VPiece := Copy(VItem, VStart, VNext - VStart);
       if not ReadTable(VPiece, VTable, pSource.Reason) then
         Exit(False);

@@ -631,6 +631,10 @@ const
   SCHEMA_DDL_V156_ALTER: array[0..1] of string = (
     'ALTER TABLE data_flows ADD COLUMN val_class TEXT NOT NULL DEFAULT ''''',
     'ALTER TABLE symbol_facts ADD COLUMN must_writes TEXT');
+  /// <summary>2.6: the column symbol_facts.index_facts (TSymbolFacts.IndexFacts).</summary>
+  /// <remarks>NULL = nothing proven, or an index of an older engine. ADDITIVE: run by Migrate through TryExec, never
+  /// referenced from SCHEMA_DDL (its INVARIANT); readers probe for it.</remarks>
+  SCHEMA_DDL_V260_INDEX_FACTS = 'ALTER TABLE symbol_facts ADD COLUMN index_facts TEXT';
   /// <summary>Index into SCHEMA_DDL_V156_ALTER: data_flows.val_class.</summary>
   V156_ALTER_VAL_CLASS   = 0;
   /// <summary>Index into SCHEMA_DDL_V156_ALTER: symbol_facts.must_writes.</summary>

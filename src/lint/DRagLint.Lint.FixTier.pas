@@ -440,7 +440,7 @@ begin
 end;
 
 { The identifier the finding renames: SymbolName when the rule set it, else the identifier at the finding's
-  column -- past an attribute group `[Mapped] Tag` (the index places such a field at the attribute's column). }
+  column -- past an attribute group `[Mapped] Tag` when a finding starts at the bracket. }
 function TFixNets.NameAt(const AFinding: TLintFinding): string;
 begin
   if AFinding.SymbolName <> '' then Exit(AFinding.SymbolName);
@@ -452,17 +452,21 @@ begin
   if M.Success then Result:= M.Groups['n'].Value;
 end;
 
-{ An attribute on the field's own line or the line above it, or on the line above its class header. }
+{ An attribute on the field's own line or the line above it, or on the line above its class header.
+  2.6 ATTRCOL26: on its own line also behind a comment or another field on the line (`A: T; [Mapped] Tag`). The index
+  used to place such a field at the bracket, which stopped its rename by accident; now this net has to. }
 function TFixNets.IsAttributed(const AFinding: TLintFinding): Boolean;
 const
   ATTR_LINE_RE = '^\s*\[[^\]]+\]\s*$';
   ATTR_LEAD_RE = '^\s*\[[^\]]+\]';
+  ATTR_BEFORE_NAME_RE = '\](\s|,|\w|\{[^}]*\}|\(\*.*?\*\))*$'; // the text before the name: a bracket, then only comments and names of the same list
   CLASS_HEAD_RE = '=\s*(packed\s+)?(class|record)\b';
 begin
   Result:= False;
   var SL: TStringList:= LinesOf(AFinding.FilePath);
   if (AFinding.StartLine < 1) or (AFinding.StartLine > SL.Count) then Exit;
   if TRegEx.IsMatch(SL[AFinding.StartLine - 1], ATTR_LEAD_RE) then Exit(True);
+  if TRegEx.IsMatch(Copy(SL[AFinding.StartLine - 1], 1, AFinding.StartCol - 1), ATTR_BEFORE_NAME_RE) then Exit(True);
   if (AFinding.StartLine >= 2) and TRegEx.IsMatch(SL[AFinding.StartLine - 2], ATTR_LINE_RE) then Exit(True);
   var ClassHead: TRegEx:= TRegEx.Create(CLASS_HEAD_RE, [roIgnoreCase]);
   var AttrLine: TRegEx:= TRegEx.Create(ATTR_LINE_RE);

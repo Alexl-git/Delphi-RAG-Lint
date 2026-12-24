@@ -693,6 +693,11 @@ uses
   DLT.V250purityrecv25.ReceiverCall in 'areas\v250purityrecv25\DLT.V250purityrecv25.ReceiverCall.pas',
   DLT.Area.V250puritymemo25 in 'areas\v250puritymemo25\DLT.Area.V250puritymemo25.pas',
   DLT.V250puritymemo25.MemoSentinel in 'areas\v250puritymemo25\DLT.V250puritymemo25.MemoSentinel.pas',
+  DLT.Area.V260purityfileage26 in 'areas\v260purityfileage26\DLT.Area.V260purityfileage26.pas',
+  DLT.V260purityfileage26.PurityFixture in 'areas\v260purityfileage26\DLT.V260purityfileage26.PurityFixture.pas',
+  DLT.V260purityfileage26.LazyImport in 'areas\v260purityfileage26\DLT.V260purityfileage26.LazyImport.pas',
+  DLT.Area.V260puritycache26 in 'areas\v260puritycache26\DLT.Area.V260puritycache26.pas',
+  DLT.V260puritycache26.CacheShapes in 'areas\v260puritycache26\DLT.V260puritycache26.CacheShapes.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
   DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',
@@ -929,6 +934,8 @@ uses
   DLT.Area.V250fpfix2510b in 'areas\v250fpfix2510b\DLT.Area.V250fpfix2510b.pas',
   DLT.Area.V250unusedenumfn25 in 'areas\v250unusedenumfn25\DLT.Area.V250unusedenumfn25.pas',
   DLT.Area.V250ordinaluse25 in 'areas\v250ordinaluse25\DLT.Area.V250ordinaluse25.pas',
+  DLT.Area.V260enumset26 in 'areas\v260enumset26\DLT.Area.V260enumset26.pas',
+  DLT.Area.V260boundleft26 in 'areas\v260boundleft26\DLT.Area.V260boundleft26.pas',
   DLT.Area.V250streqtok25 in 'areas\v250streqtok25\DLT.Area.V250streqtok25.pas',
   DLT.V250streqtok25.Streq in 'areas\v250streqtok25\DLT.V250streqtok25.Streq.pas',
   DLT.Area.V250streqfp25 in 'areas\v250streqfp25\DLT.Area.V250streqfp25.pas',
@@ -1006,6 +1013,14 @@ uses
   DLT.V250ambighint25.Hint in 'areas\v250ambighint25\DLT.V250ambighint25.Hint.pas',
   DLT.Area.V250workspaceidx25 in 'areas\v250workspaceidx25\DLT.Area.V250workspaceidx25.pas',
   DLT.V250workspaceidx25.Index in 'areas\v250workspaceidx25\DLT.V250workspaceidx25.Index.pas',
+  DLT.Area.V260attrcol26 in 'areas\v260attrcol26\DLT.Area.V260attrcol26.pas',
+  DLT.V260attrcol26.StartCol in 'areas\v260attrcol26\DLT.V260attrcol26.StartCol.pas',
+  DLT.Area.V260addredge26 in 'areas\v260addredge26\DLT.Area.V260addredge26.pas',
+  DLT.V260addredge26.AddressSites in 'areas\v260addredge26\DLT.V260addredge26.AddressSites.pas',
+  DLT.Area.V260idxfacts26 in 'areas\v260idxfacts26\DLT.Area.V260idxfacts26.pas',
+  DLT.V260idxfacts26.Facts in 'areas\v260idxfacts26\DLT.V260idxfacts26.Facts.pas',
+  DLT.Area.V260atassign26 in 'areas\v260atassign26\DLT.Area.V260atassign26.pas',
+  DLT.V260atassign26.StoreThroughAt in 'areas\v260atassign26\DLT.V260atassign26.StoreThroughAt.pas',
   DLT.Area.V250lspstderr25 in 'areas\v250lspstderr25\DLT.Area.V250lspstderr25.pas',
   DLT.V250lspstderr25.Fixes in 'areas\v250lspstderr25\DLT.V250lspstderr25.Fixes.pas',
   DragLint.Plugin.LspNotices in '..\..\src\delphi-plugin\DragLint.Plugin.LspNotices.pas',
@@ -1027,7 +1042,10 @@ uses
   DLT.Ps2512.UriHandler in 'areas\ps2512\DLT.Ps2512.UriHandler.pas',
   DLT.Ps2512.ProtocolVerb in 'areas\ps2512\DLT.Ps2512.ProtocolVerb.pas',
   DLT.Area.Ps2513 in 'areas\ps2513\DLT.Area.Ps2513.pas',
-  DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas';
+  DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas',
+  DLT.Area.V260indextail26 in 'areas\v260indextail26\DLT.Area.V260indextail26.pas',
+  DLT.V260indextail26.SharedDbRebuild in 'areas\v260indextail26\DLT.V260indextail26.SharedDbRebuild.pas',
+  DLT.V260indextail26.SharedCopies in 'areas\v260indextail26\DLT.V260indextail26.SharedCopies.pas';
 
 const
   EXIT_FAILED = 1;

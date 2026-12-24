@@ -54,6 +54,7 @@ Never open a real DB with a writer to "look": copy it first, or use the read-onl
     `fb_datasets`, `fb_enum_values`, `orm_links`
   * 1.56 per-file facts (additive, probed): `symbol_extras`, `ds_field_accesses`, `loop_facts`, `call_literal_args`; derived: `indirect_edges`
   * 1.56 caption concepts (additive, probed; only `index --project`): `repo_copy`, `concept_fields`, `concept_texts` (+ FTS5 `concept_texts_fts`), `concept_links`
+  * 2.6 column `symbol_facts.index_facts`
   * 1.56 columns on existing tables: `data_flows.val_class`, `symbol_facts.must_writes`
 
 ### ER diagram
@@ -539,6 +540,19 @@ delimited lists), `cyclomatic INTEGER`, `body_loc INTEGER`, and the purity colum
 writes on EVERY path that returns normally, comma separated, in first-write order: `Result`, a
 var / out parameter by name, an own field by name; `''` = none proven, or the routine was not
 analysed; an index written before 1.56 has no such column and reads `''`.
+
+2.6 adds `index_facts TEXT`: what the routine promises about array indexes and sizes, entries joined by `;`.
+NULL = nothing proven; an older index has no such column and reads `''`. A slot is `r` (`Result`) or a
+0-based parameter number.
+
+| Entry | Meaning |
+|---|---|
+| `nr` | the routine never returns (a `raise` in its own statement list, no `Exit`) |
+| `size:S=cnt.K` / `len.K` / `n.V` | a call that returns leaves `Length(S)` = parameter K's `Count` / its `Length` / the constant V |
+| `pair:S\|T` | S and T get the same length |
+| `least:S=L?K,K&C/T/M/A` | S is at least L (0 or -1) when the parameters K are at least 0 and each call of C (a routine of the same unit) keeps slot T at least M, given that its arguments A are at least 0 |
+| `top:S=K` | S is an index of the array parameter K, or negative |
+| `idx:K=T` / `idx:K=.name` | parameter K, never written nor compared, indexes the array parameter T / the array field or unit variable `name` |
 
 ### string_literals (+ string_fts, string_fts_tri)
 `id PK`, `file_id FK files (cascade)`, `symbol_id FK symbols (set null)`, `source TEXT`

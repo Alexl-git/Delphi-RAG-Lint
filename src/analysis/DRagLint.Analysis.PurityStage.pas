@@ -1804,7 +1804,8 @@ end;
 { PURITYMEMO25: the unit-level variables of the routine's own implementation section that it fills under a
   sentinel test of the same variable -- a lazy singleton `if GReg = nil then GReg:= TReg.Create` (LazyBackingRegion),
   a tri-state / sentinel-constant probe or a tried flag (MemoSentinelRegion), and a tried flag's companion
-  (AssignedOnlyInRegion) -- join FMemoIds: their write establishes a cached value, it is not global state. An
+  (AssignedOnlyInRegion) -- join FMemoIds: their write establishes a cached value, it is not global state.
+  PURITYFILEAGE26: so does an imported routine's address bound on first use (IsLazyImportBinding). An
   interface-section variable (another unit can read or reset it), a class var, a variable of another unit and
   every other write in the block keep 'g'. }
 { PURITYMEMO25: the bare write ARef names a unit-level variable declared in the implementation section of the routine's
@@ -1839,7 +1840,8 @@ begin
       var F, L: Integer;
       var IsTried: Boolean:= False;
       if LazyBackingRegion(ALines, R.ImplStartLine, R.ImplEndLine, Ref.NameText, F, L) or
-         MemoSentinelRegion(ALines, R.ImplStartLine, R.ImplEndLine, Ref.NameText, F, L, IsTried) then
+         MemoSentinelRegion(ALines, R.ImplStartLine, R.ImplEndLine, Ref.NameText, F, L, IsTried) or
+         IsLazyImportBinding(ALines, R.ImplStartLine, R.ImplEndLine, Ref.NameText) then
       begin
         FMemoIds.AddOrSetValue(Ref.SymbolId, True);
         if IsTried then Tried:= Tried + [TPair<Integer, Integer>.Create(F, L)];
@@ -2221,6 +2223,16 @@ begin
            and IsForInImplicitSite(ARef.NameText, ARef.ReceiverText, ALines[ARef.StartLine - 1], ARef.StartCol);
 end;
 
+{ PURITYFILEAGE26: a call the resolver bound to no project routine names the Windows API that writes a file's attributes
+  or times, bare or qualified by its unit. System.SysUtils FileSetAttr / FileSetReadOnly and System.IOUtils
+  SetDateTimeInfo write the file system through it and through no other effect the stage sees: they were 'g' only by
+  the symlink helper's lazy import. }
+function IsFileAttributeWriter(const ARef: TReference): Boolean;
+begin
+  Result:= MatchText(ARef.NameText, ['SetFileAttributes', 'SetFileAttributesA', 'SetFileAttributesW', 'SetFileTime']) and
+    MatchText(Trim(ARef.ReceiverText), ['', 'Windows', 'Winapi.Windows']);
+end;
+
 procedure TPurityRun.CallRef(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>;
   var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
 var
@@ -2250,6 +2262,7 @@ begin
   if ((ARef.SymbolId > 0) and (SymbolById(ARef.SymbolId).Kind in CAST_KINDS))
      or IsPurityAxiom(ARef.NameText) or UnfollowedForInSite(ARef, ALines)
      or IsReadOnlyFactCall(ARef.NameText, ARef.ReceiverText) then Exit;
+  if IsFileAttributeWriter(ARef) then ASum.AddFlag(efGlobal, 'calls ' + ARef.NameText + ' (writes file system)', AChanged);
   if BuiltinSummary(ARef.NameText, B) then
   begin
     U:= Default(TCalleeUse);

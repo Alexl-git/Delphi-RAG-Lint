@@ -322,6 +322,8 @@ type
       FHasDfmPasSymbol       : Integer      ;
       FHasClassRefQName      : Integer      ; { 1.69 CLASSREF-LIB: -1 unprobed, 0 absent, 1 present -- see HasClassRefQName } { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
       FQExtFacts             : array[0..69] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@d355 -- REVIEWED 2026-12-20 FACTSPEED: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 2.1 resize (plain inserts, probe, statements without FK columns)
+      FHasIndexFacts         : Integer      ; { 2.6: -1 unprobed, 0 absent, 1 present -- see HasIndexFacts }
+      FQPutIndexFacts        : TFDQuery     ; { 2.6: symbol_facts.index_facts UPDATE, prepared on first use }
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
     FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
       FQInsSymbolDoc         : TFDQuery     ; { 1.65 X13: FQUpsertSymbolDoc's INSERT OR IGNORE twin, prepared on first use }
@@ -4674,6 +4676,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasMustWrites: Boolean;
+      /// <summary>2.6: True when symbol_facts has the index_facts column; probed once, forgotten by Migrate.</summary>
+      /// <returns>False on an index no 2.6 writer has opened: facts then read IndexFacts ''.</returns>
+      function HasIndexFacts: Boolean;
       /// <summary>1.63 F8: True when symbol_extras has the variant_path column; probed once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.63 writer has opened: rows then read VariantPath ''.</returns>
       /// <remarks>
@@ -7683,6 +7688,7 @@ begin
   FHasConceptTables   := -1;
   FHasDataFlowValClass:= -1;
   FHasMustWrites      := -1;
+  FHasIndexFacts      := -1;
   FHasVariantPath     := -1;
   FLateAncCache  := TDictionary<string, TSymbol>.Create;
   FAnchorCache   := TDictionary<Int64, string>.Create; // Task 3c; see FrameworkAnchorForFile
@@ -8331,6 +8337,12 @@ function TSQLiteSymbolStore.HasDataFlowValClass: Boolean;
 begin
   if FHasDataFlowValClass < 0 then FHasDataFlowValClass:= if ColumnExists('data_flows', 'val_class') then 1 else 0;
   Result:= FHasDataFlowValClass = 1;
+end;
+
+function TSQLiteSymbolStore.HasIndexFacts: Boolean;
+begin
+  if FHasIndexFacts < 0 then FHasIndexFacts:= if ColumnExists('symbol_facts', 'index_facts') then 1 else 0;
+  Result:= FHasIndexFacts = 1;
 end;
 
 function TSQLiteSymbolStore.HasMustWrites: Boolean;
@@ -11310,6 +11322,7 @@ begin
   Result:= SYMBOL_FACTS_BASE_COLS;
   if HasEffectCols then Result:= Result + SYMBOL_FACTS_EFFECT_COLS;
   if HasMustWrites then Result:= Result + ', must_writes'; { 1.56 B5 }
+  if HasIndexFacts then Result:= Result + ', index_facts'; { 2.6 }
 end;
 
 function TSQLiteSymbolStore.Fts5TableExists: Boolean;
@@ -11470,6 +11483,7 @@ begin
   for var FFQ: TFDQuery in FQFileFacts do FFQ.Free; { 149 EX2 }
   for var EXQ: TFDQuery in FQExtFacts do EXQ.Free; { 1.56 EXT-S }
   FQPutMustWrites.Free;
+  FQPutIndexFacts.Free;
   FQInsSymbolFacts.Free;
   FQInsSymbolDoc.Free;
   FQSymFileBlock.Free;
@@ -12033,6 +12047,9 @@ begin
   { 1.56 EXT-S (B5): symbol_facts.must_writes, here so the re-point below sees it. }
   TryExec(SCHEMA_DDL_V156_ALTER[V156_ALTER_MUST_WRITES]);
   FHasMustWrites:= -1;
+  { 2.6: symbol_facts.index_facts, for the same reason here }
+  TryExec(SCHEMA_DDL_V260_INDEX_FACTS);
+  FHasIndexFacts:= -1;
   { The columns may have just appeared: forget the HasEffectCols memo, and if
     the constructor already built FQGetSymbolFacts (it prepares BEFORE Migrate
     on a schema-current DB, and the PrepareStatements call below is then a
@@ -19678,6 +19695,7 @@ begin
   Result.Touches      := AQ.FieldByName('touches'       ).AsString;
   Result.Wiring       := AQ.FieldByName('wiring'        ).AsString;
   if AQ.FindField('must_writes') <> nil then Result.MustWrites:= AQ.FieldByName('must_writes').AsString; { 1.56 B5; absent before 1.56 }
+  if AQ.FindField('index_facts') <> nil then Result.IndexFacts:= AQ.FieldByName('index_facts').AsString; { absent before 2.6 }
   if AQ.FindField('effect_free') <> nil then { tolerate a pre-purity (un-migrated) DB }
   begin
     if not AQ.FieldByName('effect_free').IsNull then
@@ -19972,11 +19990,11 @@ end;
 function TRawStatement.FactRows(ARows: TList<TSymbolFacts>): Boolean;
 type
   TFactCol = (fcSymbol, fcReads, fcWrites, fcOwner, fcCyclomatic, fcBodyLoc, fcDfm, fcSqlReads, fcSqlWrites, fcCovered,
-    fcMutates, fcUi, fcTouches, fcWiring, fcMust, fcFree, fcSummary, fcWitness);
+    fcMutates, fcUi, fcTouches, fcWiring, fcMust, fcIndex, fcFree, fcSummary, fcWitness);
 const
   FACT_COLS: array[TFactCol] of string = ('symbol_id', 'reads_fields', 'writes_fields', 'returns_owner', 'cyclomatic',
     'body_loc', 'dfm_event', 'sql_reads', 'sql_writes', 'covered_by', 'mutates_params', 'ui_affinity', 'touches', 'wiring',
-    'must_writes', 'effect_free', 'effect_summary', 'effect_witness');
+    'must_writes', 'index_facts', 'effect_free', 'effect_summary', 'effect_witness');
 var
   Col: array[TFactCol] of Integer;
   F  : TSymbolFacts;
@@ -20012,6 +20030,7 @@ begin
       F.Touches      := Text(Col[fcTouches]);
       F.Wiring       := Text(Col[fcWiring]);
       F.MustWrites   := Text(Col[fcMust]);
+      F.IndexFacts   := Text(Col[fcIndex]);
       F.EffectFree   := if (Col[fcFree] < 0) or (FLib.Fsqlite3_column_type(FStmt, Col[fcFree]) = SQLITE_NULL) then -1
                         else Int32Of(Col[fcFree]);
       F.EffectSummary:= Text(Col[fcSummary]);
@@ -20839,7 +20858,8 @@ begin
       else '';
     var NoBareInh: string:= UnboundBareInheritedFilter('refs');
     { 2.2 LSPS7P: the provenance of the site's edge, only when an lsp edge was ever written (the column is lazy). }
-    var EdgeByCol: string:= if HasCallEdgeResolvedBy then ', ce.resolved_by AS edge_by' else '';
+    var EdgeByCol: string:= (if HasCallEdgeResolvedBy then ', ce.resolved_by AS edge_by' else '') +
+      (if HasCallEdgeKind then ', ce.edge_kind AS edge_is' else ''); { 2.6 ADDREDGE26: 'address' or NULL }
     Q.SQL.Text:=
       if HasMemberAccesses then
         'SELECT refs.*, ma.mode AS ma_mode, ce.confidence AS edge_conf' + EdgeByCol + HostCols + ' FROM refs ' +
@@ -20907,6 +20927,8 @@ begin
       var ExtF : TField:= Q.FindField('external_target');
       var ByF  : TField:= Q.FindField('edge_by');
       if (ByF <> nil) and not ByF.IsNull then R.ResolvedBy:= ByF.AsString;
+      var IsF  : TField:= Q.FindField('edge_is');
+      if Assigned(IsF) and not IsF.IsNull then R.EdgeKind:= IsF.AsString;
       if (EdgeF <> nil) and not EdgeF.IsNull then
         R.Resolution:= (if SameText(EdgeF.AsString, 'ambiguous') then RESOLUTION_AMBIGUOUS else RESOLUTION_EXACT)
       else if (ExtF <> nil) and not ExtF.IsNull and (ExtF.AsString <> '') then
@@ -21324,6 +21346,22 @@ begin
     FQPutMustWrites.ParamByName('mw' ).Value     := AFacts.MustWrites;
     FQPutMustWrites.ParamByName('sid').AsLargeInt:= AFacts.SymbolId;
     FQPutMustWrites.ExecSQL;
+  end;
+  { 2.6: index_facts, apart for the same reason }
+  if (AFacts.IndexFacts <> '') and HasIndexFacts then
+  begin
+    if FQPutIndexFacts = nil then
+    begin
+      FQPutIndexFacts:= TFDQuery.Create(nil);
+      FQPutIndexFacts.Connection:= FConn;
+      FQPutIndexFacts.SQL.Text  := 'UPDATE symbol_facts SET index_facts = :xf WHERE symbol_id = :sid';
+      FQPutIndexFacts.ParamByName('xf' ).DataType:= ftWideMemo;
+      FQPutIndexFacts.ParamByName('sid').DataType:= ftLargeint;
+      FQPutIndexFacts.Prepare;
+    end;
+    FQPutIndexFacts.ParamByName('xf' ).Value     := AFacts.IndexFacts;
+    FQPutIndexFacts.ParamByName('sid').AsLargeInt:= AFacts.SymbolId;
+    FQPutIndexFacts.ExecSQL;
   end;
 end; // procedure
 

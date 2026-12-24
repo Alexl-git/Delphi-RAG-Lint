@@ -73,6 +73,10 @@ begin
   Writeln('                               .sqlite: schema, migrations and settings survive and no open handle is');
   Writeln('                               dropped. Implies --force-reparse. The two are mutually exclusive, and BOTH');
   Writeln('                               apply to index --all: each manifest section honours the mode it was given.');
+  Writeln('                               Sections that share one database: --rebuild clears it once, they run one after another');
+  Writeln('                               and never evict each other''s files. --only with some of them and --rebuild is refused');
+  Writeln('                               (exit 2, nothing written); the message names the others and the command for all. The');
+  Writeln('                               database reads as an unfinished rebuild until every section on it has succeeded.');
   Writeln('                               [--force-reparse]: re-parse every walked file even when');
   Writeln('                               path+mtime+sha are unchanged. Needed once per DB after an engine upgrade that');
   Writeln('                               extracts something new -- see INBOX 2.3.');
@@ -125,6 +129,7 @@ begin
   Writeln('                               sent people to grep for prose the index already had.)');
   Writeln('  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--dl-only] [--db ...] [--json]');
   Writeln('                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries "resolved_by": "lsp"; --dl-only answers from the reproducible DL edges alone');
+  Writeln('                               2.6: a site that takes the routine''s address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json "edge": "address"); the total names their number');
   Writeln('  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)');
   Writeln('  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]');
   Writeln('                               only the call sites whose RECEIVER''s static type matches (case-insensitive; * ? masks);');
@@ -1190,6 +1195,10 @@ begin
     Writeln('                               .sqlite: schema, migrations and settings survive and no open handle is');
     Writeln('                               dropped. Implies --force-reparse. The two are mutually exclusive, and BOTH');
     Writeln('                               apply to index --all: each manifest section honours the mode it was given.');
+    Writeln('                               Sections that share one database: --rebuild clears it once, they run one after another');
+    Writeln('                               and never evict each other''s files. --only with some of them and --rebuild is refused');
+    Writeln('                               (exit 2, nothing written); the message names the others and the command for all. The');
+    Writeln('                               database reads as an unfinished rebuild until every section on it has succeeded.');
     Writeln('                               [--force-reparse]: re-parse every walked file even when');
     Writeln('                               path+mtime+sha are unchanged. Needed once per DB after an engine upgrade that');
     Writeln('                               extracts something new -- see INBOX 2.3.');
@@ -1246,6 +1255,7 @@ begin
     Writeln('                               sent people to grep for prose the index already had.)');
     Writeln('  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--dl-only] [--db ...] [--json]');
     Writeln('                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries "resolved_by": "lsp"; --dl-only answers from the reproducible DL edges alone');
+    Writeln('                               2.6: a site that takes the routine''s address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json "edge": "address"); the total names their number');
     Writeln('  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)');
     Writeln('  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]');
     Writeln('                               only the call sites whose RECEIVER''s static type matches (case-insensitive; * ? masks);');
