@@ -74,13 +74,14 @@ Build and maintain the per-project and library indexes.
 
 | Feature | Surfaces | Status |
 |---|---|---|
-| [Auto-Document Whole Project](Auto-Document-Whole-Project) | drag-lint > Generate & Export > Auto-Document Whole Project...; `index`; `document` |  |
+| [Auto-Document Whole Project](Auto-Document-Whole-Project) | drag-lint > Generate & Export > Auto-Document Whole Project... |  |
 | [Conditional-define-aware indexing](conditional-index) | `index`; `hover`; `resolve-dbs`; `migrate-dbs`; `mcp get_symbol_doc`; `mcp find_symbol`; `lsp textDocument/hover`; `lsp textDocument/definition` |  |
 | [Custom attributes in the index](Index-DB-Schema) | `sql` |  |
 | [Include-file indexing and IF evaluation](inc-indexing) | `index` |  |
 | [Index a project against its active build config](index-build-config) | `index` |  |
 | [Index DB schema reference](Index-DB-Schema) | `schema`; `sql` |  |
 | [Index on several extraction threads](index-workers) | `index` |  |
+| [index](index) | `index` |  |
 | [Library bindings for bare reads, paren-less calls and function-result receivers](library-first-resolve) | `usages`; `index` |  |
 | [Library path of the project's Delphi](target-bds-library-path) | `index`; `reconcile-project` |  |
 | [migrate-dbs](migrate-dbs) | `migrate-dbs`; drag-lint > Index & Maintenance > Migrate Index DBs to _D-RAG... |  |
@@ -134,6 +135,7 @@ Find symbols, callers, callees, text and types in the index.
 | [query type-usage](query-type-usage) | `query type-usage` |  |
 | [query typecat](query-typecat) | `query typecat` |  |
 | [query unit-usage](query-unit-usage) | `query unit-usage` |  |
+| [query](query) | `query` |  |
 | [Show Completion](Show-Completion) | drag-lint > Show Completion |  |
 | [Show Signature Help](Show-Signature-Help) | drag-lint > Show Signature Help |  |
 | [Show Structure](Show-Structure) | drag-lint > Show Structure |  |
@@ -191,7 +193,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Component-authoring lint rules](component-authoring-rules) | `lint`; `lint-all` |  |
 | [Connection and input security rules](v210-connection-and-input-security) | `lint-all`; `lint` |  |
 | [const-string-param-mutated: const string parameter mutated in place](v169-const-string-param-mutated) | `lint` |  |
-| [Copy All Diagnostics](Copy-All-Diagnostics) | Structure form: Copy All Diagnostics; `lint` |  |
+| [Copy All Diagnostics](Copy-All-Diagnostics) | Structure form: Copy All Diagnostics |  |
 | [Copy Diagnostics (Current File)](Copy-Diagnostics-Current-File) | About window: Copy Diagnostics (Current File); `lint` |  |
 | [Copy Selected Diagnostics](Copy-Selected-Diagnostics) | Structure form: Copy |  |
 | [Credentials in URLs, logs and errors; SQL macro text](v200-credential-rules) | `lint-all`; `lint` |  |
@@ -222,7 +224,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Field repository DFM lint rules (repo-size-drift and five more)](repo-lint-rules) | `lint-all`; `lint-all` |  |
 | [Field repository lookup lint rules (keyfields drift, dataset missing)](repo-lint-rules) | `lint-all`; `lint-all` |  |
 | [Finalization reaching a unit already finalized (lint rule)](finalization-after-dependency) | `lint-all` |  |
-| [Fix all in project](Fix-all-in-project) | Structure form: Fix all in project; `lint-all` |  |
+| [Fix all in project](Fix-all-in-project) | Structure form: Fix all in project |  |
 | [Fix all in unit](Fix-all-in-unit) | Structure form: Fix all in unit; `lint` |  |
 | [Fix all reliability (1.31.3)](Fix-all-reliability) | Structure form: Fix all in unit; `lint` |  |
 | [Fix it](Fix-it) | Structure form: Fix it; `lint`; `uses-fix` |  |
@@ -271,9 +273,10 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
 | [Lint rules](rules) | 745 rules, 166 fixable; `rules` |  |
-| [lint-all](lint-all) | `lint-all` |  |
+| [lint-all](lint-all) | `lint-all`; `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
+| [lint](lint) | `lint` |  |
 | [Lock misuse rules](lock-misuse-rules) | `lint`; `lint-all` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
 | [Lost object and local time rules](v200-lost-object-and-local-time-rules) | `lint`; `lint`; `lint` |  |
@@ -356,6 +359,7 @@ DocInsight comments generated from the index, and drift detection.
 | [Document unit](Document-unit) | Structure form: Document unit; `document` |  |
 | [document-all](document-all) | `document-all`; drag-lint > Generate & Export > Auto-Document Every Indexed Unit... |  |
 | [Documentation policy: missing-doc, doc-placeholder, doc-malformed-summary](v152-docpol) | `lint-all` |  |
+| [document](document) | `document` |  |
 | [Effect Summary Legend](Effect-Summary-Legend) | procedure: `docs\wiki\Effect-Summary-Legend.md`; drag-lint > Help > Effect Summary Legend |  |
 | [shared-unit](shared-unit) | `shared-unit` |  |
 
