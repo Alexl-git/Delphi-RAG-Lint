@@ -2267,7 +2267,7 @@ end;
 
 { True when ARef was taken over as a library use. The use rides the built-in path of the
   fixpoint: TranslateCallee moves s through the receiver and p<k> through the lexed args. }
-function TPurityRun.LibraryCall(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>; AUses: TList<TCalleeUse>): Boolean;  // dl:ok separate-query-from-modifier@d0eb -- REVIEWED 2026-12-23 PURITYRAISE25: pre-existing shape (E-BIND-LIB-EFFECTS) -- 'taken over' answer plus the use it adds; the write is the per-routine target cache. Flagged only because ALines joined the signature
+function TPurityRun.LibraryCall(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>; AUses: TList<TCalleeUse>): Boolean;
 var
   U: TCalleeUse;
 begin
@@ -2460,7 +2460,7 @@ const
   begin
     Result:= False;
     AClass:= tyScalar;
-    if AStore = nil then Exit;
+    if not Assigned(AStore) then Exit;
     for var S: TSymbol in AStore.FindSymbolsByNameOfKinds(AName, TYPE_KINDS) do
     begin
       var One: TTypeClass;
@@ -2503,10 +2503,9 @@ begin
     if StartsStr(Prefix, T) then T:= TrimLeft(Copy(T, Length(Prefix) + 1, MaxInt));
   if (T = '') or (T[1] = '^') then Exit(tyReference);
   if StartsStr('array', T) then Exit(if TrimLeft(Copy(T, Length('array') + 1, MaxInt)).StartsWith('[') then tyValue else tyReference);
-  var Name: string:= '';
-  for var C: Char in T do
-    if CharInSet(C, ['a'..'z', '0'..'9', '_', '.', '&']) then Name:= Name + C
-    else Break;
+  var Len: Integer:= 0;
+  while (Len < Length(T)) and CharInSet(T[Len + 1], ['a'..'z', '0'..'9', '_', '.', '&']) do Inc(Len);
+  var Name: string:= Copy(T, 1, Len);
   Name:= Copy(Name, Name.LastIndexOf('.') + 2, MaxInt);
   if (Name = '') or CharInSet(Name[1], ['0'..'9']) then Exit(tyScalar);
   if MatchStr(Name, CReferences) then Exit(tyReference);
@@ -2612,7 +2611,7 @@ begin
   Result:= nil;
   var E: TCallEdge;
   if FEdges.TryGetValue(ARef.Id, E) and (E.TargetSymbolId <> 0) then Exit(TArray<string>.Create(SymbolById(E.TargetSymbolId).Signature));
-  if TPurityStage.LibraryEffects = nil then Exit;   { an unbound call is `?` already }
+  if not Assigned(TPurityStage.LibraryEffects) then Exit;   { an unbound call is `?` already }
   var Target: string:= LibTargetOf(ARoutineId, ARef);
   if Target = '' then Exit;
   for var S: TSymbol in TPurityStage.LibraryEffects.FindSymbolsByQualifiedName(Target) do
@@ -2624,7 +2623,7 @@ end;
 procedure TPurityRun.SeedVarArguments(const ARoutine: TSymbol; ARoutineId: Int64; ABody: TPointerBody);
 begin
   var Refs: TList<TReference>;
-  if (FFileRefs <> nil) and FFileRefs.TryGetValue(ARoutineId, Refs) then
+  if Assigned(FFileRefs) and FFileRefs.TryGetValue(ARoutineId, Refs) then
     for var R: TReference in Refs do
     begin
       if R.Kind <> REF_KIND_CALL then Continue;

@@ -87,8 +87,9 @@ type
   TPointerBody = class
   private type
     TSpan = record
-      First, Last: Integer;
-      Element    : Boolean;    // a for-in source: the elements, not the container
+      First  : Integer;
+      Last   : Integer;
+      Element: Boolean;    // a for-in source: the elements, not the container
     end;
   private
     FToks    : TArray<TBodyToken>;
@@ -120,7 +121,7 @@ type
     procedure CollectAssignments;
     procedure CollectForIn(AFor: Integer);
     function StatementStart(AAssign: Integer): Integer;
-    function DeclaredNames(AStart, AAssign: Integer; out ANames: TArray<string>): Boolean;
+    function DeclaredNames(AStart: Integer; out ANames: TArray<string>): Boolean;
     function ExpressionEnd(AFirst: Integer): Integer;
     function PathEnd(AFirst, ALast: Integer; out ALastWord: Integer; out AGeneric: Boolean): Integer;
     function RootReach(const AKey: string; AHasSuffix, APointerCast: Boolean; out AScalar: Boolean): TReach;
@@ -285,39 +286,6 @@ begin
   inherited Destroy;
 end;
 
-procedure TPointerBody.Tokenise(const ALines: TArray<string>; AFrom, ATo: Integer);
-begin
-  var Toks: TList<TBodyToken>:= TList<TBodyToken>.Create;
-  try
-    var InBrace: Boolean:= False;
-    var InParen: Boolean:= False;
-    for var L: Integer:= AFrom to ATo do
-    begin
-      var M: string:= LowerCase(MaskLineKeepingColumns(ALines[L - 1], InBrace, InParen));
-      var P: Integer:= 1;
-      while P <= Length(M) do
-      begin
-        var S: Integer:= P;
-        if IsWordChar(M[P]) then
-        begin
-          while (P <= Length(M)) and IsWordChar(M[P]) do Inc(P);
-        end
-        else if (P < Length(M)) and (M[P] = ':') and (M[P + 1] = '=') then Inc(P, Length(TOK_ASSIGN))
-        else Inc(P);
-        if M[S] <= ' ' then Continue;
-        var T: TBodyToken;
-        T.Text:= Copy(M, S, P - S);
-        T.Line:= L;
-        T.Col := S;
-        Toks.Add(T);
-      end;
-    end;
-    FToks:= Toks.ToArray;
-  finally
-    Toks.Free;
-  end;
-end;
-
 { The text of token AIndex; '' outside the body, so a look past either end matches nothing. }
 function TPointerBody.Tok(AIndex: Integer): string;
 begin
@@ -421,6 +389,39 @@ begin
   List.Add(S);
 end;
 
+procedure TPointerBody.Tokenise(const ALines: TArray<string>; AFrom, ATo: Integer);
+begin
+  var Toks: TList<TBodyToken>:= TList<TBodyToken>.Create;
+  try
+    var InBrace: Boolean:= False;
+    var InParen: Boolean:= False;
+    for var L: Integer:= AFrom to ATo do
+    begin
+      var M: string:= LowerCase(MaskLineKeepingColumns(ALines[L - 1], InBrace, InParen));
+      var P: Integer:= 1;
+      while P <= Length(M) do
+      begin
+        var S: Integer:= P;
+        if IsWordChar(M[P]) then
+        begin
+          while (P <= Length(M)) and IsWordChar(M[P]) do Inc(P);
+        end
+        else if (P < Length(M)) and (M[P] = ':') and (M[P + 1] = '=') then Inc(P, Length(TOK_ASSIGN))
+        else Inc(P);
+        if M[S] <= ' ' then Continue;
+        var T: TBodyToken;
+        T.Text:= Copy(M, S, P - S);
+        T.Line:= L;
+        T.Col := S;
+        Toks.Add(T);
+      end;
+    end;
+    FToks:= Toks.ToArray;
+  finally
+    Toks.Free;
+  end;
+end;
+
 { The first token of the statement whose `:=` is at AAssign. }
 function TPointerBody.StatementStart(AAssign: Integer): Integer;
 begin
@@ -437,7 +438,7 @@ begin
 end;
 
 { True when the tokens before AStart make the assignment the initialiser of an inline `var A, B: T:=` / `var A:=`. }
-function TPointerBody.DeclaredNames(AStart, AAssign: Integer; out ANames: TArray<string>): Boolean;
+function TPointerBody.DeclaredNames(AStart: Integer; out ANames: TArray<string>): Boolean;
 begin
   ANames:= nil;
   if MatchStr(Tok(AStart - 1), [WORD_VAR, 'const']) then
@@ -530,12 +531,12 @@ begin
   var List: TList<TSpan>;
   if FSeeds.ContainsKey(AKey) or not FResized.TryGetValue(AKey, List) then Exit;
   var Sources: TList<TSpan>;
-  if not FSources.TryGetValue(AKey, Sources) then Sources:= nil;
+  var HasSources: Boolean:= FSources.TryGetValue(AKey, Sources);
   for var S: TSpan in List do
   begin
     if not InRange(AWrite, S.First, S.Last) then Continue;
     var Reassigned: Boolean:= False;
-    if Sources <> nil then
+    if HasSources then
       for var A: TSpan in Sources do Reassigned:= Reassigned or InRange(A.First, S.First, S.Last);
     if not Reassigned then Exit(True);
   end;
@@ -562,7 +563,7 @@ begin
       S.Element:= False;
       var Names: TArray<string>;
       var Rhs: Integer:= ExpressionEnd(I + 1);
-      if DeclaredNames(S.First, I, Names) then
+      if DeclaredNames(S.First, Names) then
       begin
         for var N: string in Names do AddSource(N, I + 1, Rhs, False);
       end
@@ -604,16 +605,16 @@ function TPointerBody.BareArguments(ALine, ACol: Integer): TArray<string>;
 begin
   Result:= nil;
   { the tokens are in line / column order }
-  var Lo: Integer:= 0;
-  var Hi: Integer:= High(FToks);
-  while Lo < Hi do
+  var FromTok: Integer:= 0;
+  var ToTok: Integer:= High(FToks);
+  while FromTok < ToTok do
   begin
-    var Mid: Integer:= (Lo + Hi) div 2;
-    if (FToks[Mid].Line < ALine) or ((FToks[Mid].Line = ALine) and (FToks[Mid].Col < ACol)) then Lo:= Mid + 1
-    else Hi:= Mid;
+    var Mid: Integer:= (FromTok + ToTok) div 2;
+    if (FToks[Mid].Line < ALine) or ((FToks[Mid].Line = ALine) and (FToks[Mid].Col < ACol)) then FromTok:= Mid + 1
+    else ToTok:= Mid;
   end;
-  if (Lo > High(FToks)) or (FToks[Lo].Line <> ALine) or (FToks[Lo].Col <> ACol) then Exit;
-  var Open: Integer:= GenericEnd(Lo + 1);
+  if (FromTok > High(FToks)) or (FToks[FromTok].Line <> ALine) or (FToks[FromTok].Col <> ACol) then Exit;
+  var Open: Integer:= GenericEnd(FromTok + 1);
   if Tok(Open) <> TOK_OPEN then Exit;
   var Close: Integer:= CloseOf(Open);
   var First: Integer:= Open + 1;
@@ -918,10 +919,11 @@ begin
   case N.Kind of
     nkValue : Result.Unknown:= Derefs or (Tok(AFirst + 1) = TOK_DEREF);
     nkAlias :
-      { `X[i]:=` after SetLength(X, ..) writes the routine's own copy }
-      if (Tok(AFirst + 1) = TOK_SUB) and (CloseOf(AFirst + 1) = ALast) and IsOwnCopy(Root, AFirst) then Exit
-      else if Derefs then Result:= Inside(ReachOfName(Root))
-      else Result:= ReachOfName(Root);
+      begin
+        { `X[i]:=` after SetLength(X, ..) writes the routine's own copy }
+        if (Tok(AFirst + 1) = TOK_SUB) and (CloseOf(AFirst + 1) = ALast) and IsOwnCopy(Root, AFirst) then Exit;
+        Result:= if Derefs then Inside(ReachOfName(Root)) else ReachOfName(Root);
+      end;
     nkParam : Result.Params:= [N.Ordinal];
     nkSelf  : Result.OwnFields:= True;
     nkGlobal: Result.GlobalState:= True;
