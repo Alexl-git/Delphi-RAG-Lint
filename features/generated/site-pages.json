@@ -156,8 +156,8 @@
     "version": "2.4.0"
   },
   "features/compiler-message-passthrough.md": {
-    "hash": "a5cdf8a0dcb27636d482b9765b879e4cad753e3a4b516f4292bacff6e40a0a16",
-    "version": "2.3.0"
+    "hash": "4936a00f202748feb7bcaf77bf57ef3a548110b3004da01fe77eb8f0900c5368",
+    "version": "2.4.0"
   },
   "features/complexity-if-expression.md": {
     "hash": "f93e5198d85d311b5c41c2b16e603d2de0483c72453570458e714cea353a2949",
@@ -1308,7 +1308,7 @@
     "version": "2.4.0"
   },
   "features/taint-analysis.md": {
-    "hash": "71122535ea57e7437adaa479b0207ed67e729eeaba1142e36997ecd380511c2e",
+    "hash": "1edc64ba10ff8cfa9c5246bfda784c7a27b94c168a61f6c8ca8c242c1a071df5",
     "version": "2.4.0"
   },
   "features/target-bds-library-path.md": {
@@ -1536,7 +1536,7 @@
     "version": "2.4.0"
   },
   "features/v152-index-possibly-out-of-range.md": {
-    "hash": "b1d4f68a82e696559b20eede0a3af9a0504de129be10c189e8cb99e098eb6443",
+    "hash": "58aecb9f3a0211d321ad67710bd59839d8fd2d98c94d0b68aa67a9dca605df3e",
     "version": "2.4.0"
   },
   "features/v152-per-rule-budget.md": {
@@ -1688,7 +1688,7 @@
     "version": "2.4.0"
   },
   "features/v200-credential-rules.md": {
-    "hash": "2ab181060eb2e002f5a2056bf74805a5e97040976d0485db2f7eb5ca0ab0f139",
+    "hash": "42dcdee5e6a0930a4c955ba3e5583d722042c04477670218850e0a80b90466db",
     "version": "2.4.0"
   },
   "features/v200-lost-object-local-time-rules.md": {
