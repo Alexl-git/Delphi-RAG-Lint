@@ -4,8 +4,9 @@ unit DLT.V260fpfix261.Names;
 /// param-name-prefix accepts prefix + underscore + name (p_Code); type-name-prefix is silent on a class that already
 /// wears the class prefix when its ancestor is in no index, unless that ancestor is itself named like an exception;
 /// local-field-prefix does not read a two-letter abbreviation (FS) as prefix plus name; no naming rule asks for a
-/// rename in a type library import unit; property-accessor-name is silent on a Get/Set name with one letter put in
-/// front of the property name while the class's ancestry leaves the indexes.</summary>
+/// rename in a type library import unit; property-accessor-name is silent when BOTH accessors put the same letter in
+/// front of the property name (GetZNAME, SetZNAME) while the class's ancestry leaves the indexes. A Z in the getter
+/// alone shows that the plain name was free, so it is reported.</summary>
 /// <remarks>Spawned engine: a fixture library and a fixture project are indexed, then lint-all runs with the five
 /// rules. A declaration is found by its `// <id>` mark. Category v260fpfix261.</remarks>
 
@@ -46,15 +47,15 @@ const
   RULES = 'param-name-prefix,type-name-prefix,local-field-prefix,const-casing,property-accessor-name';
 
   { marks in the fixtures: the first SILENT_COUNT must be silent, the rest must fire }
-  SILENT_COUNT = 18;
-  IDS: array[0..36] of string = ('par_p_under', 'par_p_under_lower', 'par_a_under', 'typ_t_gap', 'typ_t_generic_gap',
+  SILENT_COUNT = 17;
+  IDS: array[0..38] of string = ('par_p_under', 'par_p_under_lower', 'par_a_under', 'typ_t_gap', 'typ_t_generic_gap',
     'loc_two_letters', 'loc_two_digits', 'tlb_const', 'tlb_type', 'tlb_param', 'hdr_const', 'hdr_type',
-    'acc_gap_get', 'acc_gap_set', 'acc_gap_getter_only', 'acc_gap_indirect', 'acc_virtual', 'acc_exact',
+    'acc_gap_get', 'acc_gap_set', 'acc_gap_indirect', 'acc_virtual', 'acc_exact',
     'par_bare', 'par_under_only', 'par_field_under', 'par_upper_p',
     'typ_plain', 'typ_e_known', 'typ_bare_gap', 'typ_t_exception_gap',
     'loc_name', 'loc_acronym', 'loc_param',
     'const_plain', 'typ_words', 'hdr_quoted',
-    'acc_gap_other_verb', 'acc_gap_word_infix', 'acc_known', 'acc_no_ancestor', 'acc_gap_interface_only');
+    'acc_gap_getter_only', 'acc_gap_read_only', 'acc_gap_two_letters', 'acc_gap_other_verb', 'acc_gap_word_infix', 'acc_known', 'acc_no_ancestor', 'acc_gap_interface_only');
 
   LIB_BASE = '''
     unit FixLib;
@@ -205,8 +206,11 @@ const
         FNAME: string;
         function GetZNAME: string;
         procedure SetZNAME(const pValue: string);
-        function GetZID: Integer;
-        procedure SetID(const pValue: Integer);
+        function GetZLSL: string;
+        procedure SetLSL(const pValue: string);
+        function GetZKIND: string;
+        function GetZMODE: string;
+        procedure SetXMODE(const pValue: string);
         function FetchCOUNT: Integer;
         function GetRowTITLE: string;
         function GetSIZE: Integer;
@@ -214,9 +218,14 @@ const
         property NAME: string
           read GetZNAME // acc_gap_get
           write SetZNAME; // acc_gap_set
-        property ID: Integer
-          read GetZID // acc_gap_getter_only
-          write SetID;
+        property LSL: string
+          read GetZLSL // acc_gap_getter_only
+          write SetLSL;
+        property KIND: string
+          read GetZKIND; // acc_gap_read_only
+        property MODE: string
+          read GetZMODE // acc_gap_two_letters
+          write SetXMODE;
         property COUNT: Integer
           read FetchCOUNT; // acc_gap_other_verb
         property TITLE: string
@@ -229,19 +238,23 @@ const
       TGapLeaf = class(TGapMid)
       private
         function GetZCODE: string;
+        procedure SetZCODE(const pValue: string);
       public
         property CODE: string
-          read GetZCODE; // acc_gap_indirect
+          read GetZCODE // acc_gap_indirect
+          write SetZCODE;
       end;
       TNamedRow = class(TLibComp)
       private
         function GetZNAME: string;
         function GetZCODE: string;
+        procedure SetZCODE(const pValue: string);
       public
         property NAME: string
           read GetZNAME; // acc_virtual
         property CODE: string
-          read GetZCODE; // acc_known
+          read GetZCODE // acc_known
+          write SetZCODE;
       end;
       TPlainRow = class
       private
@@ -253,9 +266,11 @@ const
       TIntfRow = class(TObject, IUnknownRow)
       private
         function GetZCODE: string;
+        procedure SetZCODE(const pValue: string);
       public
         property CODE: string
-          read GetZCODE; // acc_gap_interface_only
+          read GetZCODE // acc_gap_interface_only
+          write SetZCODE;
       end;
     implementation
     end.
@@ -290,7 +305,7 @@ begin
           Found:= True;
           for var F: TTwinFind in Finds do
             if SameText(F.FileName, UNITS[U] + '.pas') and (F.Line = L + 1) then
-              Hits:= Hits + F.Rule + ': ' + F.Msg + '; ';  // dl:ok concat-in-loop@bb16 -- REVIEWED 2026-12-24 FPFIX26-1: at most two findings per mark
+              Hits:= Hits + F.Rule + ': ' + F.Msg + '; ';
         end;
       end;
       FRec.Add(IDS[I], Found and ((Hits <> '') = (I >= SILENT_COUNT)), 'mark found: ' + BoolToStr(Found, True) + ' hits: ' + Hits);

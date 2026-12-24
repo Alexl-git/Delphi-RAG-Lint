@@ -47,7 +47,8 @@ type
     /// reads it for ancestors the project index cannot climb (a TComponent's virtual SetName), so a property whose
     /// Get/Set name is an inherited library virtual is not reported, and (1.68) hides-ancestor-virtual reports a method
     /// that hides a library virtual (TComponent.Loaded) without override. When the class's ancestry ends at a name in
-    /// no index, property-accessor-name is silent on Get/Set + one letter + the property's name (GetZNAME for NAME).</param>
+    /// no index, property-accessor-name is silent on a getter and a setter that put the same letter before the
+    /// property's name (GetZNAME and SetZNAME for NAME).</param>
     /// <returns>One finding per violation; empty when clean or unparsable. The CLI filters by --rule.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -547,7 +548,7 @@ var
   Hop    : Integer;
 begin
   Result:= False;
-  if (FStore = nil) or (FLibStore = nil) then Exit;
+  if not (Assigned(FStore) and Assigned(FLibStore)) then Exit;
   Cur:= AClass;
   for Hop:= 0 to MAX_CHAIN do
   begin
@@ -573,9 +574,10 @@ end;
 { 1.66 TAILS166-I: a property whose conventional Get<Prop> or Set<Prop> is a virtual method the class inherits
   cannot take that name without hiding it (DB-RAD's GetZNAME / SetZNAME for NAME on a TComponent descendant,
   whose SetName is virtual), so neither accessor of that property is reported: the pair keeps one stem.
-  FPFIX26-1: when the ancestry leaves the indexes (AncestryLeavesIndexes) that question has no answer. Get / Set, ONE
-  letter and the property name is then taken as such a sidestep and stays silent; any other name (FetchNumber,
-  GetRowTitle) is reported as before. }
+  FPFIX26-1: when the ancestry leaves the indexes (AncestryLeavesIndexes) that question has no answer. A getter AND a
+  setter with the same ONE letter before the property name (GetZNAME, SetZNAME) are then taken as such a sidestep and
+  stay silent. The letter in one accessor alone is reported (GetZLSL beside SetLSL: the plain name was free), as is any
+  other name (FetchNumber, GetRowTitle). }
 procedure TParityRun.CheckAccessorNames(const ACls: TTSNode; const AName: string);
 var
   Members : TList<TTSNode>;
@@ -594,11 +596,17 @@ var
     AccUses.AddOrSetValue(K, Cnt + 1);
   end;
 
-  { AAccessor (lower case) is APrefix, one letter and the property's name: getzname for name. }
-  function StepsAside(const AAccessor, APrefix: string): Boolean;
+  { Both accessors of M are Get / Set, the same one letter and the property's name: getzname and setzname for name. }
+  function PairStepsAside: Boolean;
+  const
+    VERB_LEN = 3; { 'get', 'set' }
+  var
+    G, W: string;
   begin
-    Result:= (Length(AAccessor) = Length(APrefix) + 1 + Length(Prop)) and StartsStr(LowerCase(APrefix), AAccessor)
-      and EndsStr(Prop, AAccessor) and CharInSet(AAccessor[Length(APrefix) + 1], ['a'..'z']);
+    G:= LowerText(M.ChildByField('getter'));
+    W:= LowerText(M.ChildByField('setter'));
+    Result:= StartsStr('get', G) and StartsStr('set', W) and (Length(G) = VERB_LEN + 1 + Length(Prop)) and EndsStr(Prop, G)
+      and CharInSet(G[VERB_LEN + 1], ['a'..'z']) and SameStr(Copy(G, VERB_LEN + 1, MaxInt), Copy(W, VERB_LEN + 1, MaxInt));
   end;
 
   procedure Verify(const AAcc: TTSNode; const APrefix: string);
@@ -607,7 +615,7 @@ var
     A:= LowerText(AAcc);
     if (A = 'f' + Prop) or (A = LowerCase(APrefix) + Prop) then Exit;
     if AccUses.TryGetValue(A, Cnt) and (Cnt > 1) then Exit;
-    if StepsAside(A, APrefix) and AncestryLeavesIndexes(AName) then Exit;
+    if PairStepsAside and AncestryLeavesIndexes(AName) then Exit;
     EmitAt(AAcc, 'property-accessor-name',
       Format('Accessor "%s" of property "%s" should be named F%s or %s%s',
         [Trim(NodeStr(AAcc)), Trim(NodeStr(M.ChildByField('name'))),
