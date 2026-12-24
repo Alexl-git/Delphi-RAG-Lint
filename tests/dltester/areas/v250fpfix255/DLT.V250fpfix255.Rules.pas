@@ -176,8 +176,8 @@ begin
   { hardcoded-credential }
   Add(Result, 'fix hc1 const KEY_SECRET = ''password'' names a JSON key: 0', 'hardcoded-credential',
     'unit u;' + CRLF + 'interface' + CRLF + 'const' + CRLF + '  KEY_SECRET = ''password'';' + CRLF + 'implementation' + CRLF + UNIT_TAIL, 0);
-  Add(Result, 'tp hc2 POSITIVE CONTROL: ROLE_SYNC_ADMIN_PASSWORD = ''masterkey'' still fires: 1', 'hardcoded-credential',
-    'unit u;' + CRLF + 'interface' + CRLF + 'const' + CRLF + '  ROLE_SYNC_ADMIN_PASSWORD = ''masterkey'';' + CRLF + 'implementation' + CRLF + UNIT_TAIL, 1);
+  Add(Result, 'tp hc2 POSITIVE CONTROL: APP_ADMIN_PASSWORD = ''masterkey'' still fires: 1', 'hardcoded-credential',
+    'unit u;' + CRLF + 'interface' + CRLF + 'const' + CRLF + '  APP_ADMIN_PASSWORD = ''masterkey'';' + CRLF + 'implementation' + CRLF + UNIT_TAIL, 1);
   { sql-like-leading-wildcard }
   Add(Result, 'fix lk1 LIKE ''%.pas'' is an extension suffix filter: 0', 'sql-like-leading-wildcard',
     'unit u;' + CRLF + 'interface' + CRLF + 'uses FireDAC.Comp.Client;' + CRLF + LIKE_HEAD + 'implementation' + CRLF + LIKE_PRE
