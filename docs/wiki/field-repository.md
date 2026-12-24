@@ -263,6 +263,27 @@ generated, not as hand code: on a copy of a production code base this took 29 of
 lines away; the 30th region also held other hand-written lines and stays REFUSED. Pass the option on EVERY run that
 touches those units: once a region is hashed, a run without it puts `.AsSQLTimeStamp` back without asking.
 
+**Enumerations with explicit ordinals (2.5).** `gen-orm`, `update-orm` and `gen-dataservice` read the enumeration
+source `MSCTYPES.PAS` from the code folder or its parent (ORM3: `--code-dir COMMON\OBJECTS` finds `COMMON\MSCTYPES.PAS`;
+read only, never changed). An enumeration declared there with ordinals that are not exactly 0..n -- `stNone = -1`,
+`stLetter = 65`, gaps -- has no RTTI, and the generated units handle it without any:
+
+- the property keeps the enumeration type in the row interface and the row class; the class lists it in a `public`
+  section at the end of region 2 (a published property of such a type is E2134). Nothing writes `{$M+}` into an `i` unit;
+  the base interface `IMicObject` must not declare it either (ORM3 removed it);
+- `BinRead` (region 19) and the `_SERVER` Load of a one-byte column (region 8) read the byte, check it against the
+  members and call `T.FromByte`; a byte that is no member raises
+  `EMicStreamError('ENT25.STATUS: enum byte 7 is not a member of TSampleState')`. Never `ReadEnumByte<T>`, `GetEnumName` or
+  `TypeInfo`. Save writes `Set1Byte(QRYSave.Params[n], Obj.X.ToByte)`;
+- the helper (`ToInteger` gives -1, never 255; `ToByte`, `FromInteger`, `FromByte`) is the one `MSCTYPES.PAS` declares
+  (`record helper for T`) when it has one -- kept, no duplicate -- else the generated unit `uMicEnumHelpers.PAS` in the
+  code folder (written again on every run, for every such enumeration a column of the repository names; it raises
+  `EConvertError` for a value that is no member). The members keep their ordinals: no filler, no renumbering.
+
+An enumeration with RTTI (0..n, the `enum-gen` form with fillers) is generated exactly as before; so is every unit when
+no `MSCTYPES.PAS` is found. On a copy of a production code base (no explicit-ordinal enumeration column yet) the
+`update-orm` dry run is line-for-line the same as 2.4's. Text above the `unit` line (a `dl:wiki` block, a `//` pointer)
+is kept byte for byte and is no hand code.
 Golden (release gate): `tests\autotest\run_fieldrepo_ormgen_golden.ps1 -RequireForm -RepoFile <dev.dlrepo>` runs
 `update-orm` over a COPY of a production code base: 521 of 528 units come out the same ignoring blanks and case, 260 of them only
 after the 1.54 changes above are turned back (`@region` lines of the drift file), and nothing outside the regions moves; the 7 others are listed with their reason in `tests\fieldrepo\ormgen-golden-known-drift.txt`

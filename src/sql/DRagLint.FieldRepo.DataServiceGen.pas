@@ -311,6 +311,8 @@ begin
   Gen.SaveForm:= pSaveForm;
   Gen.TimeStampBind:= pTimeStampBind;
   Gen.UnitResolver:= pResolver;
+  { 2.5 ORMENUMTYPED25: region 8 checks the byte of an explicit-ordinal enumeration (MSCTYPES.PAS beside / above the code folder) }
+  Gen.EnumSource:= OrmEnumSourceFile(pSearchDirs + [pServerDir]);
   PasText:= TStringList.Create;
   DIText:= TStringList.Create;
   DIText2:= TStringList.Create;
