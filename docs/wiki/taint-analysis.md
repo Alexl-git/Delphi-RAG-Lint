@@ -66,8 +66,10 @@ letter into it:
 * the entry names of an archive: `TZipFile.FileNames` and `TZipFile.FileName[I]` (path rule only);
 * the file name of an upload: `TAbstractWebRequestFile.FileName`. The RTL hands it over as the client sent it.
 
-`TZipFile.Extract(Name, Folder)` is a new sink for the name. The RTL joins the two without a check, so an entry
-`../x.txt` is written outside the folder. `Extract(Name, Folder, False)` drops the folders of the entry and is silent.
+`TZipFile.Extract(Name, Folder)` is a new sink for the name. An RTL that joins the two without a check writes
+an entry `../x.txt` outside the folder. The RTL of RAD Studio 13.2 checks: `Extract`, `ExtractAll` and `ExtractZipFile` raise
+`EZipException` there, so with that version such a finding matters only for code that is also built with an older one.
+Code that reads an entry and writes the file itself has no such guard in any version. `Extract(Name, Folder, False)` drops the folders of the entry and is silent.
 
 A finding is dropped when the routine tests the path first: `Full.StartsWith(Root)`, `StartsText(Root, Full)`,
 `Pos(Root, Full) = 1`, `Name.Contains('..')`, `TPath.HasValidFileNameChars(Name)`, or a call whose name says so
@@ -75,7 +77,7 @@ A finding is dropped when the routine tests the path first: `Full.StartsWith(Roo
 routine. A prefix that is a string literal (`Name.StartsWith('tmp')`) is no test. A project function that makes the test
 itself returns a checked path. `ExtractFileName` and `TPath.GetFileName` clean a name as before.
 
-Not read: `TZipFile.ExtractAll` and `TZipFile.ExtractZipFile`. They write outside the folder in the same way, but the
+Not read: `TZipFile.ExtractAll` and `TZipFile.ExtractZipFile`. They behave like `Extract`, but the
 call does not say where the archive comes from. For an archive from another party, loop over `FileNames`, test each
 target, then extract. The attachment names of Indy's MIME decoder are no source: Indy replaces the path characters.
 

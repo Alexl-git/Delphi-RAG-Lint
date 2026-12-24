@@ -165,6 +165,47 @@ begin
   TFile.WriteAllText(ADest + APart.FileName, LText); // HIT
 end;
 
+{ v260: the tested value stands inside the call that resolves the `..` parts. }
+procedure WriteResolved(const AZip: TZipFile; const ADest: string; const AData: TBytes);
+var
+  LTarget: string;
+begin
+  LTarget := TPath.Combine(ADest, AZip.FileName[0]);
+  if not StartsText(IncludeTrailingPathDelimiter(ADest), ExpandFileName(LTarget)) then
+    Exit;
+  TFile.WriteAllBytes(LTarget, AData);
+end;
+
+procedure WriteResolvedMethod(const AZip: TZipFile; const ADest: string; const AData: TBytes);
+var
+  LTarget: string;
+begin
+  LTarget := TPath.Combine(ADest, AZip.FileName[0]);
+  if TPath.GetFullPath(LTarget).StartsWith(IncludeTrailingPathDelimiter(ADest)) then
+    TFile.WriteAllBytes(LTarget, AData);
+end;
+
+{ controls: a test of another value, and a test of the bare file name, prove nothing about the target }
+procedure WriteOtherTested(const AZip: TZipFile; const ADest, AOther: string; const AData: TBytes);
+var
+  LTarget: string;
+begin
+  LTarget := TPath.Combine(ADest, AZip.FileName[0]);
+  if not StartsText(IncludeTrailingPathDelimiter(ADest), ExpandFileName(AOther)) then
+    Exit;
+  TFile.WriteAllBytes(LTarget, AData); // HIT
+end;
+
+procedure WriteNameTested(const AZip: TZipFile; const ADest, AHead: string; const AData: TBytes);
+var
+  LTarget: string;
+begin
+  LTarget := TPath.Combine(ADest, AZip.FileName[0]);
+  if not StartsText(AHead, ExtractFileName(LTarget)) then
+    Exit;
+  TFile.WriteAllBytes(LTarget, AData); // HIT
+end;
+
 procedure TUnpack.ExtractKnown(const AZip: TZipFile; const ADest: string);
 begin
   AZip.Extract('settings.xml', ADest);
