@@ -1045,6 +1045,8 @@ uses
   DLT.Area.V260fpfix265 in 'areas\v260fpfix265\DLT.Area.V260fpfix265.pas',
   DLT.V260fpfix265.DocRefresh in 'areas\v260fpfix265\DLT.V260fpfix265.DocRefresh.pas',
   DLT.V260fpfix265.DriftAndMarkers in 'areas\v260fpfix265\DLT.V260fpfix265.DriftAndMarkers.pas',
+  DLT.Area.V260doctwice26 in 'areas\v260doctwice26\DLT.Area.V260doctwice26.pas',
+  DLT.V260doctwice26.ApplyTwice in 'areas\v260doctwice26\DLT.V260doctwice26.ApplyTwice.pas',
   DLT.Area.V260newrule261 in 'areas\v260newrule261\DLT.Area.V260newrule261.pas',
   DLT.V260newrule261.Rules in 'areas\v260newrule261\DLT.V260newrule261.Rules.pas',
   DLT.Area.V260newrule264 in 'areas\v260newrule264\DLT.Area.V260newrule264.pas',

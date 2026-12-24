@@ -4237,9 +4237,11 @@ begin
   // prose); for an engine-owned <returns> they fill the tag itself
   // (ObservedSuffix, below). Never both. v(ADP3 T3): "hand-written" now
   // requires AExisting.HasReturnsTag (the tag literally exists) as well as
-  // not-engine-owned -- so a human's deliberately EMPTY <returns></returns>
-  // is ALSO hand-written (gets a Returns: fact line, exactly like non-empty
-  // prose), whereas NO tag at all (HasReturnsTag False) is never
+  // not-engine-owned. DOCTWICE26: and as a body with text in it. An EMPTY
+  // <returns></returns> counted as hand-written here, while McEmitReturns
+  // refills a blank one with the engine's own text: the first run wrote the
+  // cases in both places, the second saw the now marked tag and took the fact
+  // line (or the whole block) out again. NO tag at all (HasReturnsTag False) is never
   // "hand-written": its mined cases go straight into the (possibly
   // newly-added) tag instead of ALSO duplicating into a fact line. v(ADP3
   // T1): ownership is otherwise marker-keyed; the pre-v(ADP3)
@@ -4251,12 +4253,7 @@ begin
   // AExistingHasAnyTag, not AExisting.HasContent -- since AExistingHasAnyTag
   // (not just HasContent) is what now decides whether the repair path runs
   // at all (see below), gating "hand-written" on the narrower HasContent
-  // here would be internally inconsistent: a comment consisting ONLY of an
-  // unmarked, blank <returns></returns> (HasReturnsTag True, HasContent
-  // False) correctly enters the repair path via AExistingHasAnyTag, and
-  // must ALSO be recognized as hand-written there (preserved verbatim) --
-  // not silently regenerated because a narrower, pre-Finding-4 gate never
-  // anticipated reaching this code with HasContent still False.
+  // here would be internally inconsistent with that path.
   // v(ADP3 T3b review round 3, STRUCTURAL 1): reads StandaloneReturns.
   // HasReturnsTag, not AExisting.HasReturnsTag -- a <returns> genuinely
   // nested inside e.g. <deprecated>'s own text (reproduced: '<deprecated>
@@ -4272,7 +4269,7 @@ begin
   // case into a 'Returns:' fact line, breaking "never both".
   C.ReturnsHandWritten:= 
     C.AExistingHasAnyTag and C.StandaloneReturns.HasReturnsTag
-    and (not McIsEngineOwnedRegardlessOfContent(C.BodyReturns));
+    and (not McIsEngineOwnedRegardlessOfContent(C.BodyReturns)) and (not McIsBlankBody(C.BodyReturns));
   C.IncludeReturns:= 
     C.ReturnsHandWritten and C.AHasReturn and (Length(C.AFacts.ReturnCases) > 0);
   C.Facts:= TDocFactsRenderer.RenderFactsBlock(C.AFacts, C.APrefix, C.IncludeReturns, C.AComplexityMin);
@@ -4672,9 +4669,10 @@ begin
     // PHASE C B7: the "deliberate blank slot" is no longer honoured. The user's
     // 2026-08-09 ruling is that an empty section is omitted, and a blank
     // <returns> is a blank tooltip like any other -- 2 of them in YADF, frozen
-    // by exactly this preserve arm. A hand-written blank falls through to the
-    // engine arm, which refills it from the mined cases or writes nothing.
-    if C.ReturnsHandWritten and (not McIsBlankBody(C.BodyReturns)) then
+    // by exactly this preserve arm. A blank one is not ReturnsHandWritten (see
+    // McPrepareFacts) and falls through to the engine arm, which refills it
+    // from the mined cases or writes nothing.
+    if C.ReturnsHandWritten then
       // hand-written, with content -- preserved verbatim; its mined cases (if
       // any) went into the 'Returns:' fact line above (IncludeReturns) instead
       // of disturbing this text.
