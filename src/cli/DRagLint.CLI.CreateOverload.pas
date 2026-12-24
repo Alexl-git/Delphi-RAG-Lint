@@ -101,7 +101,7 @@ begin
       var R:= TJSONObject.Create;
       R.AddPair('code', CreateOverloadRefusalCode(pPlan.Refusal));
       R.AddPair('reason', pPlan.Reason);
-      if pHint <> '' then R.AddPair('hint', pHint);
+      if pHint <> '' then R.AddPair(AMBIG_HINT_FIELD, pHint);
       O.AddPair('refused', R);
     end
     else
@@ -129,7 +129,7 @@ begin
   Req.Roots:= pOpts.Roots;
   Req.LibraryStore:= pLib;
   var Plan:= PlanCreateOverload(pStore, Req);
-  var Hint:= if Plan.Refused then HintForRefusal(CreateOverloadRefusalCode(Plan.Refusal), pOpts.Hint) else '';
+  var Hint: string:= if Plan.Refused then HintForRefusal(CreateOverloadRefusalCode(Plan.Refusal), pOpts.Hint) else '';
   if pOpts.PreviewJson then
   begin
     var P:= TRefactorPreview.Make(VERB, pOpts.Name, PreviewApplyCmdOfProcess);

@@ -39,9 +39,8 @@ function MakeTypeFactsOnSave(const pArgs: TArgs; out pWhy: string): TProxyFactsO
 /// project itself for a .dpr / .dpk) followed by every DCCReference / in '...' unit, lower-cased and made absolute.</summary>
 /// <param name="pProject">Path of the .dproj, .dpr or .dpk; must exist and be readable.</param>
 /// <returns>The absolute lower-case member paths, main source first.</returns>
-/// <exception cref="EInOutError">Raised (via TFile.ReadAllText) when the project file cannot be read.</exception>
 /// <remarks>A .dproj with no MainSource element (FIXREGEX25B: the unmatched Groups[1] raised ERegularExpressionError) takes the
-/// project's own name with the .dpr extension. Pure function of the file text; no shared state.</remarks>
+/// project's own name with the .dpr extension. TFile.ReadAllText raises when the project file cannot be read. No shared state.</remarks>
 function ProjectMemberFiles(const pProject: string): TArray<string>;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-23 INT25-C: public for DLTester v250fixregex25b, which calls it directly
 
 implementation
@@ -260,15 +259,15 @@ end;
   holds one fact per position. }
 function GroupByFile(const pSites: TArray<TSite>): TArray<TSite>;
 var
-  Order : TDictionary<string, Integer>;
+  Order : TDictionary<string, NativeInt>;
   Groups: TObjectList<TList<TSite>>;
   Seen  : TDictionary<string, Boolean>;
   Forms : TList<string>;
-  Slot  : Integer;
+  Slot  : NativeInt;
   S     : TSite;
 begin
   Result:= nil;
-  Order:= TDictionary<string, Integer>.Create;
+  Order:= TDictionary<string, NativeInt>.Create;
   Groups:= TObjectList<TList<TSite>>.Create(True);
   Seen:= TDictionary<string, Boolean>.Create;
   Forms:= TList<string>.Create;
@@ -279,7 +278,7 @@ begin
       if not Seen.TryAdd(Format('%s|%d|%d', [Key, X.Line, X.Col]), True) then Continue;
       if not Order.TryGetValue(Key, Slot) then
       begin
-        Slot:= Integer(Groups.Add(TList<TSite>.Create));
+        Slot:= Groups.Add(TList<TSite>.Create);
         Forms.Add(X.Path);
         Order.Add(Key, Slot);
       end;
@@ -698,10 +697,7 @@ begin
           Pick.Add(S);
         end;
       end
-      else
-      begin
-        Pick.Add(S);
-      end;
+      else Pick.Add(S);
     end;
     Todo:= Pick.ToArray;   { RunTypeFacts grouped the sites by file (GroupByFile) }
   finally

@@ -176,7 +176,7 @@ function SameCyclesOutputBesideCopies(const pPredicted, pActual: string; const p
 /// <param name="pProject">The .dproj to re-index.</param>
 /// <param name="pOpts">The run's options (Db, LibraryDbs).</param>
 /// <returns>The command line.</returns>
-function ReindexCmd(const pExe, pProject: string; const pOpts: TCycleFixOptions): string;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-23 CYCLEFIXREINDEX25: public for DLTester DLT.V250cyclefixreindex, which calls it directly
+function ReindexCmd(const pExe, pProject: string; const pOpts: TCycleFixOptions): string;  // dl:ok unused-public-symbol@2f9f -- REVIEWED 2026-12-23 CYCLEFIXREINDEX25: public for DLTester DLT.V250cyclefixreindex, which calls it directly
 
 
 /// <summary>Runs `cycles --fix` (dry run, or --apply) and prints the result to stdout.</summary>
@@ -1249,7 +1249,7 @@ end;
 function ReindexCmd(const pExe, pProject: string; const pOpts: TCycleFixOptions): string;
 begin
   Result:= Format('"%s" index --project "%s" --db "%s"', [pExe, pProject, pOpts.Db]);
-  if TFile.Exists(pOpts.Db) and not DbBoundWithLibrary(pOpts.Db) then Exit;  // dl:ok side-effect-in-short-circuit -- REVIEWED 2026-12-23 INT25-C: the call only opens the DB read-only, and only when the file exists. 2.5 CYCLEFIXREINDEX25: a DB built without a library is re-indexed without one (same lookup as its rows, see UNWITHREBIND24)
+  if TFile.Exists(pOpts.Db) and not DbBoundWithLibrary(pOpts.Db) then Exit;  // dl:ok side-effect-in-short-circuit@9752 -- REVIEWED 2026-12-23 INT25-C: the call only opens the DB read-only, and only when the file exists. 2.5 CYCLEFIXREINDEX25: a DB built without a library is re-indexed without one (same lookup as its rows, see UNWITHREBIND24)
   for var Lib in pOpts.LibraryDbs do Result:= Result + Format(' --library-db "%s"', [Lib]);  // dl:ok concat-in-loop@49ad -- REVIEWED 2026-12-14 CYC-REINDEX: one entry per --library-db flag (1-3), not a data loop
 end;
 

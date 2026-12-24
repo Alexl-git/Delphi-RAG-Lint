@@ -93,7 +93,7 @@ begin
       var R:= TJSONObject.Create;
       R.AddPair('code', MoveMemberRefusalCode(pPlan.Refusal));
       R.AddPair('reason', pPlan.Reason);
-      if pHint <> '' then R.AddPair('hint', pHint);
+      if pHint <> '' then R.AddPair(AMBIG_HINT_FIELD, pHint);
       J.AddPair('refused', R);
     end;
     var UsesArr:= TJSONArray.Create;

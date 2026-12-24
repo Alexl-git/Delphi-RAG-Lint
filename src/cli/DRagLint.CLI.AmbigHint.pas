@@ -50,7 +50,7 @@ begin
     if pStore is not TSQLiteSymbolStore then Exit;
     if StoreBoundWithLibrary(pStore) then Exit;
   except  // dl:ok try-except-swallowed@a25a -- REVIEWED 2026-12-23 AMBIGHINT25: the hint is advice on a refusal already being printed; an unreadable meta row must not replace it
-    on Exception do Exit;  // dl:ok catch-all-not-handled -- REVIEWED 2026-12-23 INT25-C: advice only, as the line above
+    on Exception do Exit;  // dl:ok catch-all-not-handled@85fa -- REVIEWED 2026-12-23 INT25-C: advice only, as the line above
   end;
   Result:= Format('re-index with the platform library: drag-lint index --project %s --library-db %s',
     [if pProject <> '' then pProject else '<project.dproj>', if pLibraryDb <> '' then pLibraryDb else '<library db>']);

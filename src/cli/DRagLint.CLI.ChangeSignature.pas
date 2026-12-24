@@ -43,12 +43,13 @@ function BuildChangeSignatureRequest(const pFlags: TChangeSignatureFlags; const 
 /// <param name="pHint">2.5 AMBIGHINT25: the re-index hint of a refusal an index without the platform library may have caused; '' = none.</param>
 /// <returns>An object: schema, target, operation, refused, refusal (stable code), reason, hint (only when pHint is not ''),
 /// before, after, applied, callSites[], edits[] (file, line, col, endLine, endCol, text); the edits are empty when refused.</returns>
-function ChangeSignaturePlanJson(const pPlan: TChangeSignaturePlan; pApplied: Boolean; const pHint: string = ''): string;  // dl:ok default-parameter -- REVIEWED 2026-12-23 INT25-C: '' = no hint, the plain plan print
+function ChangeSignaturePlanJson(const pPlan: TChangeSignaturePlan; pApplied: Boolean; const pHint: string = ''): string;  // dl:ok default-parameter@848c -- REVIEWED 2026-12-23 INT25-C: '' = no hint, the plain plan print
 
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.JSON;
+  System.SysUtils, System.Classes, System.JSON,
+  DRagLint.CLI.AmbigHint;
 
 function SplitList(const pText: string): TArray<string>;
 begin
@@ -125,7 +126,7 @@ begin
     Doc.AddPair('refused', TJSONBool.Create(pPlan.Refused));
     Doc.AddPair('refusal', ChangeSignatureRefusalCode(pPlan.Refusal));
     Doc.AddPair('reason', pPlan.Reason);
-    if pHint <> '' then Doc.AddPair('hint', pHint);
+    if pHint <> '' then Doc.AddPair(AMBIG_HINT_FIELD, pHint);
     Doc.AddPair('before', pPlan.Before);
     Doc.AddPair('after', pPlan.After);
     Doc.AddPair('applied', TJSONBool.Create(pApplied));

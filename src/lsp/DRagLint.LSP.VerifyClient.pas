@@ -329,7 +329,8 @@ type
     /// <summary>Exit code of the child captured by Shutdown (0 = clean, 0xC0000005 = DelphiLSP crashed, 1 = Shutdown had to
     /// terminate it); High(Cardinal) before any Shutdown. Read CrashedAtShutdown to tell a crash from a termination.</summary>
     property ExitCode: Cardinal read FExitCode;
-    /// <summary>Process id of the running child; 0 before Start and after Shutdown.</summary>
+    /// <summary>Process id of the running child.</summary>
+    /// <returns>The id; 0 before Start and after Shutdown.</returns>
     function ProcessId: Cardinal;
     /// <summary>Message of the last write, trace or shutdown failure that was absorbed instead of raised; '' = none.</summary>
     property LastError: string read FLastError;

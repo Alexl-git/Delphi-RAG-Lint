@@ -1911,7 +1911,7 @@ begin
     pMembers:= pMembers + [Member];
     Next:= Member.Ordinal + 1;
   end;
-  Result:= pMembers <> nil;
+  Result:= Length(pMembers) > 0;
 end;
 
 { Explicit / Fits of a parsed enumeration: RTTI exists exactly when the ordinals are 0..n, each once (dcc64 37.0: (A = 1, B)
@@ -1920,7 +1920,8 @@ procedure ClassifyEnum(var pDecl: TOrmEnumDecl; pExplicitValue: Boolean);
 var
   Seen: array [0 .. BYTE_VALUES - 1] of Boolean;
   Member: TOrmEnumMember;
-  MinOrd, MaxOrd: Integer;
+  MinOrd: Integer;
+  MaxOrd: Integer;
 begin
   FillChar(Seen, SizeOf(Seen), 0);
   pDecl.Fits:= True;
@@ -2056,7 +2057,8 @@ end;
 
 function GenerateEnumHelperUnit(const pEnumSource: string; const pUsedTypes: TArray<string>; pOut: TStrings): Boolean;
 var
-  Decls, Chosen: TList<TOrmEnumDecl>;
+  Decls: TList<TOrmEnumDecl>;
+  Chosen: TList<TOrmEnumDecl>;
   Helpers: TDictionary<string, Boolean>;
   Decl: TOrmEnumDecl;
   NoneMember: string;
@@ -2568,7 +2570,7 @@ var
 begin
   if FEnumSource = '' then
     Exit('');
-  if FExplicitEnums = nil then
+  if not Assigned(FExplicitEnums) then
   begin
     FExplicitEnums:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
     FHandHelpers:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);

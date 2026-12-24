@@ -109,7 +109,7 @@ function SameIndexPath(const pA, pB: string): Boolean;
 /// copy. CHARTSDIR25 made the engine and Ask-Report.ps1 agree: the script used to ignore DRAGLINT_CHARTS_DIR.
 /// Reads the environment; otherwise pure.
 /// </remarks>
-function ResolveReportPairsFile(const pScriptPath: string = ''): string;  // dl:ok unused-public-symbol, default-parameter -- REVIEWED 2026-12-23 INT25-C: public for DLTester v250chartsdir25; '' is the documented no-script case
+function ResolveReportPairsFile(const pScriptPath: string = ''): string;  // dl:ok unused-public-symbol@81ba, default-parameter@81ba -- REVIEWED 2026-12-23 INT25-C: public for DLTester v250chartsdir25; '' is the documented no-script case
 
 /// <summary>Loads a pairing file.</summary>
 /// <param name="pFile">The report-pairs.json; '' = ResolveReportPairsFile(pScriptPath).</param>

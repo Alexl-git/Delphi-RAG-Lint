@@ -160,8 +160,8 @@ function DbBoundWithLibrary(const pDb: string): Boolean;
 /// <summary>The same question for an open store.</summary>
 /// <param name="pStore">The project index; not owned.</param>
 /// <returns>True when schema_meta external_stores starts a JSON store list; False for an index built without a library.</returns>
-/// <exception cref="EInvalidCast">pStore is not a TSQLiteSymbolStore.</exception>
-/// <remarks>The one reader of that row (INT25): DbBoundWithLibrary and the refactor hint (CLI.AmbigHint) both use it.</remarks>
+/// <remarks>The one reader of that row (INT25): DbBoundWithLibrary and the refactor hint (CLI.AmbigHint) both use it. pStore must be a
+/// TSQLiteSymbolStore: the checked cast raises EInvalidCast on any other store.</remarks>
 function StoreBoundWithLibrary(const pStore: ISymbolStore): Boolean;
 
 implementation
