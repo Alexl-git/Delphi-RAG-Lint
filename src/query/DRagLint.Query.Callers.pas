@@ -1112,9 +1112,7 @@ begin
   if not AApply then Exit(ARefs);
   Result:= nil;
   for var R: TReference in ARefs do
-  begin
-    if (R.EdgeKind = '') and not SameText(R.Kind, KIND_EVENT_BINDING) then begin Result:= Result + [R]; end;
-  end;
+    if (R.EdgeKind = '') and not SameText(R.Kind, KIND_EVENT_BINDING) then Result:= Result + [R];
 end;
 
 function CallRowsOnly(const ARows: TQueryCallerRows; AApply: Boolean): TQueryCallerRows;  // dl:ok boolean-flag-parameter@2716 -- REVIEWED 2026-12-24 CALLSONLY26: the verb's --calls-only switch passed through, as CallRefsOnly
@@ -1122,9 +1120,7 @@ begin
   if not AApply then Exit(ARows);
   Result:= nil;
   for var Row: TQueryCallerRow in ARows do
-  begin
-    if Row.Confidence <> CONF_CALLBACK_ROW then begin Result:= Result + [Row]; end;
-  end;
+    if Row.Confidence <> CONF_CALLBACK_ROW then Result:= Result + [Row];
 end;
 
 function NameCallersForName(const AStore: ISymbolStore; const AName: string; AContextLines: Integer): TQueryCallerRows;

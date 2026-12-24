@@ -58,7 +58,7 @@ implementation
 
 uses
   System.SysUtils,
-  DRagLint.FieldRepo.OrmUnitSet;  // dl:ok uses-global-census@0f06 -- the hand-code line prefix belongs to the unit that writes those lines; the pair travels together
+  DRagLint.FieldRepo.OrmUnitSet;  // dl:ok uses-global-census@0f06 -- REVIEWED 2026-12-24 SELFLZ26: the hand-code line prefix belongs to the unit that writes those lines; the pair travels together
 
 const
   KIND_WORD: array [TOrmChangeKind] of string = ('new', 'changed', 'unchanged');
@@ -117,12 +117,15 @@ end;
 function OrmPlanJson(const pSub: string; pApply: Boolean; const pPlan: TArray<TOrmFileChange>; pSkipped: TStrings;
   pWritten: Integer): TJSONObject;
 var
-  VUnits, VSkipped, VHand: TJSONArray;
+  VUnits  : TJSONArray;
+  VSkipped: TJSONArray;
+  VHand   : TJSONArray;
   VSkip, VSummary: TJSONObject;
   VChange: TOrmFileChange;
   VLine: string;
   VCounts: array [TOrmChangeKind] of Integer;
-  VRefused, VSets: Integer;
+  VRefused: Integer;
+  VSets   : Integer;
 begin
   Result := TJSONObject.Create;
   Result.AddPair('verb', pSub);

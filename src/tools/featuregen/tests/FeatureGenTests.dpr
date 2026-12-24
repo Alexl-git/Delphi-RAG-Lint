@@ -631,7 +631,7 @@ begin
   Check('Site.UndocumentedEmptyBlockFails', Pos('no verb rows', lMsg) > 0, lMsg);
 end;
 
-procedure TestSite;  // dl:ok too-many-locals@c367, cyclomatic-complexity@c5b1 -- REVIEWED 2026-10-19: one routine per ported check or command, kept 1:1 with the PowerShell original; one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
+procedure TestSite;  // dl:ok too-many-locals@3b96, cyclomatic-complexity@4b2a -- REVIEWED 2026-10-19: one routine per ported check or command, kept 1:1 with the PowerShell original; one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like; REVIEWED 2026-12-24 SELFLZ26: one routine per ported check or command, kept 1:1 with the PowerShell original; one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like; REVIEWED 2026-12-24 SELFLZ26: one routine per ported check or command, kept 1:1 with the PowerShell original; one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like; one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
 var
   lHelp: TLiveHelp;
   lOutA, lOutB, lFile, lIndex, lJson, lCli, lIde, lNew, lMap, lAll, lRel, lLeaf, lSentI, lSentN: string;
@@ -1448,7 +1448,7 @@ begin
   lCases[0] := TArray<string>.Create('"pitfalls": ["Run <ask> now"]', 'pitfalls', 'raw HTML');
   lCases[1] := TArray<string>.Create('"questions": [ { "ask": "What <is> it?", "command": "x" } ]', 'questions', 'raw HTML');
   lCases[2] := TArray<string>.Create('"surfaces": [ { "type": "cli", "verb": "ask", "usage": "drag-lint ask \u00e9" } ]', 'usage', 'non-ASCII');
-  lCases[3] := TArray<string>.Create('"surfaces": [ { "type": "cli", "verb": "ask", "flags": [ { "name": "--a", "summary": "Takes <b> raw" } ] } ]', 'flags', 'raw HTML');  // dl:ok magic-literal@2e91 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
+  lCases[3] := TArray<string>.Create('"surfaces": [ { "type": "cli", "verb": "ask", "flags": [ { "name": "--a", "summary": "Takes <b> raw" } ] } ]', 'flags', 'raw HTML');
   for i := 0 to High(lCases) do
   begin
     lRepo := CopySiteRepo('v2guard-repo' + IntToStr(i));
@@ -2063,7 +2063,7 @@ begin
     lLive := TLiveSurface.Create;
     try
       lLive.Harvest(pRepo, pEngine);
-    except  // dl:ok bare-except@ec5d -- REVIEWED 2026-10-19: cleanup-and-re-raise: frees the half-built result, then raises the original exception
+    except
       lLive.Free;
       raise;
     end;
@@ -2568,7 +2568,7 @@ end;
   many failures (a seeded repo). pMcpExpected / pNestedExpected: the exact size of each
   Delphi-only class; pNewDExpected: the exact number of check D findings on the outputs the
   PowerShell generator did not own (-1: any number above zero, a seeded tree). }
-procedure TestCheckParity(const pRepo, pCheckRepo, pLevelName: string; pLevel: TCheckLevel; const pName: string;  // dl:ok too-many-parameters@cc7e -- REVIEWED 2026-10-26 (re-stamped: pProseExpected added): test helper: each parameter is one expected count of the parity comparison
+procedure TestCheckParity(const pRepo, pCheckRepo, pLevelName: string; pLevel: TCheckLevel; const pName: string;  // dl:ok too-many-parameters@6722 -- REVIEWED 2026-10-26 (re-stamped: pProseExpected added): test helper: each parameter is one expected count of the parity comparison
   pMinFindings, pMcpExpected, pNestedExpected, pNewDExpected, pProseExpected, pDocsExpected: Integer);
 var
   lFile, lMsg, lLine, lName: string;
@@ -2749,8 +2749,8 @@ begin
   Check('Check.DCleanOnRefreshedCopy', lClean = GOLDEN_CONSOLE, IntToStr(lClean) + ' D finding(s) on a freshly rendered copy');
   for lJ := 0 to 2 do
     case lJ of
-      0: TFile.AppendAllText(TPath.Combine(lDst, 'features\generated\cli-reference.md'), 'x', TEncoding.ASCII);  // dl:ok case-magic-numbers@f15e -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
-      1: TFile.AppendAllText(TPath.Combine(lDst, 'WWW\help\dl\cli.md'), 'x', TEncoding.ASCII);  // dl:ok case-magic-numbers@89a8 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
+      0: TFile.AppendAllText(TPath.Combine(lDst, 'features\generated\cli-reference.md'), 'x', TEncoding.ASCII);
+      1: TFile.AppendAllText(TPath.Combine(lDst, 'WWW\help\dl\cli.md'), 'x', TEncoding.ASCII);
     else
       TFile.AppendAllText(TPath.Combine(lDst, 'features\generated\site-pages.json'), ' ', TEncoding.ASCII);
     end;
@@ -4763,9 +4763,9 @@ begin
       TestCheckParity(lRepo, lGold, 'Full', clFull, 'Full', 0, ExpectedMcpExclusions(lGold, GoldenLive(lRepo).McpTools), 0, GOLDEN_CONSOLE, GOLDEN_PROSE_FULL, -1);
       lSeeded := SeededRepo(lGold);
       // the seeded copy carries the same MCP server source, so the live tool list is the same
-      TestCheckParity(lRepo, lSeeded, 'WellFormed', clWellFormed, 'SeededWellFormed', 5, 0, 1, 0, GOLDEN_PROSE_A, 0);  // dl:ok magic-literal@d0f0 -- REVIEWED 2026-10-26 (re-stamped: GOLDEN_PROSE_A argument added): test expectation: the literal is the asserted value
+      TestCheckParity(lRepo, lSeeded, 'WellFormed', clWellFormed, 'SeededWellFormed', 5, 0, 1, 0, GOLDEN_PROSE_A, 0);
       Check('Check.HelpRequiredStillFiresOnFrozenEntries', GHelpRequiredFindings > 0, 'no frozen entry was refused for missing help');
-  TestCheckParity(lRepo, lSeeded, 'Full', clFull, 'SeededFull', 8, ExpectedMcpExclusions(lSeeded, GoldenLive(lRepo).McpTools), 1, -1, GOLDEN_PROSE_FULL, -1);  // dl:ok magic-literal@468e -- REVIEWED 2026-10-26 (re-stamped: GOLDEN_PROSE_FULL argument added): test expectation: the literal is the asserted value
+  TestCheckParity(lRepo, lSeeded, 'Full', clFull, 'SeededFull', 8, ExpectedMcpExclusions(lSeeded, GoldenLive(lRepo).McpTools), 1, -1, GOLDEN_PROSE_FULL, -1);
       TestCheckDCoversAllOutputs(lRepo);
       TestDocsStaleNotes;
       TestHarvestErrorGoesOn(lRepo);

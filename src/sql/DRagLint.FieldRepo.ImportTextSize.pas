@@ -114,7 +114,7 @@ end;
 
 function IndexOfTarget(const pSizes: TArray<TImportTextSize>; const pTable, pName: string): Integer;
 begin
-  for var i := 0 to High(pSizes) do
+  for var i: Integer := 0 to High(pSizes) do
     if SameText(pSizes[i].Table, pTable) and SameText(pSizes[i].Name, pName) then
       Exit(i);
   Result := -1;
@@ -133,8 +133,10 @@ end;
 
 function ParseOne(const pText: string; out pSize: TImportTextSize): Boolean;
 var
-  VAt, VDot: Integer;
-  VTarget, VValue: string;
+  VAt : Integer;
+  VDot: Integer;
+  VTarget: string;
+  VValue : string;
 begin
   pSize := Default(TImportTextSize);
   VAt := Pos('=', pText);
@@ -162,7 +164,7 @@ var
 begin
   pSizes := nil;
   pBad := '';
-  for var VText in pValues do
+  for var VText: string in pValues do
   begin
     if not ParseOne(VText, VSize) then
     begin
@@ -177,7 +179,7 @@ end;
 
 function TableIsInPlan(const pPlan: TModuleImportPlan; const pTable: string): Boolean;
 begin
-  for var VTable in pPlan.Tables do
+  for var VTable: TModuleImportTable in pPlan.Tables do
     if SameText(VTable.Name, pTable) then
       Exit(True);
   Result := False;
@@ -185,7 +187,7 @@ end;
 
 function ColumnIndex(const pPlan: TModuleImportPlan; const pTable, pField: string): Integer;
 begin
-  for var i := 0 to High(pPlan.Model.Columns) do
+  for var i: Integer := 0 to High(pPlan.Model.Columns) do
     if SameText(pPlan.Model.Columns[i].TableName, pTable) and SameText(pPlan.Model.Columns[i].ColumnName, pField) then
       Exit(i);
   Result := -1;
@@ -193,7 +195,7 @@ end;
 
 function IsKeyColumn(const pPlan: TModuleImportPlan; const pColumn: TFbColumn): Boolean;
 begin
-  for var VCon in pPlan.Model.Constraints do
+  for var VCon: TFbConstraint in pPlan.Model.Constraints do
     if SameText(VCon.TableName, pColumn.TableName) and (IndexText(pColumn.ColumnName, VCon.Columns) >= 0) then
       Exit(True);
   Result := False;
@@ -222,7 +224,7 @@ var
   VAt: Integer;
   VWhy: string;
 begin
-  for var VSize in pSizes do
+  for var VSize: TImportTextSize in pSizes do
     if VSize.Table <> '' then
     begin
       if not TableIsInPlan(pPlan, VSize.Table) then
@@ -246,7 +248,7 @@ procedure ReadSaved(pRepo: TFDConnection; const pKey, pTable: string; var pSizes
 var
   VSize: TImportTextSize;
 begin
-  for var VItem in GetRepoMeta(pRepo, pKey).Split([ITEM_SEP], TStringSplitOptions.ExcludeEmpty) do
+  for var VItem: string in GetRepoMeta(pRepo, pKey).Split([ITEM_SEP], TStringSplitOptions.ExcludeEmpty) do
     if ParseOne((if pTable = '' then '' else pTable + '.') + VItem, VSize) then
       Put(pSizes, VSize);
 end;
@@ -255,7 +257,7 @@ end;
 function StoredValue(const pSizes: TArray<TImportTextSize>; const pTable: string): string;
 begin
   Result := '';
-  for var VSize in pSizes do
+  for var VSize: TImportTextSize in pSizes do
     if SameText(VSize.Table, pTable) and (VSize.Chars <> TEXT_SIZE_NONE) then
       Result := Result + (if Result = '' then '' else ITEM_SEP) + VSize.Name + '=' + VSize.Value;
 end;
@@ -299,7 +301,7 @@ function CheckDomains(pRepo: TFDConnection; var pPlan: TModuleImportPlan; const 
 var
   VDomain: TFbDomain;
 begin
-  for var VSize in pFlags do
+  for var VSize: TImportTextSize in pFlags do
     if (VSize.Table = '') and (VSize.Chars <> TEXT_SIZE_NONE) then
       if ReadDomain(pRepo, VSize.Name, VDomain) then
       begin
@@ -321,7 +323,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
-    for var VTable in pPlan.Tables do
+    for var VTable: TModuleImportTable in pPlan.Tables do
     begin
       VQuery.Open('SELECT "FIELD_NAME", "DOMAIN_NAME" FROM ' + QuoteRepoIdent(FIELDS_TABLE) +
         ' WHERE "TABLE_NAME" = :T AND COALESCE("DOMAIN_NAME", '''') <> ''''', [VTable.Name]);
@@ -349,7 +351,7 @@ begin
     pPlan.Model.Columns[pColumn].Charset, pSize.Chars);
   { the "no measured maximum" line speaks about a type that is no longer planned }
   VKept := nil;
-  for var VLine in pPlan.Warnings do
+  for var VLine: string in pPlan.Warnings do
     if not VLine.StartsWith(VWhat + ': ' + IMPORT_UNSIZED_TEXT) then
       VKept := VKept + [VLine];
   pPlan.Warnings := VKept;
@@ -404,14 +406,15 @@ procedure SizeColumns(pRepo: TFDConnection; var pPlan: TModuleImportPlan; const 
 var
   VDomains: TDictionary<string, string>;
   VUsed: TArray<Boolean>;
-  VDomain, VWhy: string;
+  VDomain: string;
+  VWhy   : string;
   VAt: Integer;
 begin
   SetLength(VUsed, Length(pSizes));
   VDomains := TDictionary<string, string>.Create;
   try
     ReadColumnDomains(pRepo, pPlan, VDomains);
-    for var i := 0 to High(pPlan.Model.Columns) do
+    for var i: Integer := 0 to High(pPlan.Model.Columns) do  // dl:ok multiple-loop-jumps@a375 -- REVIEWED 2026-12-24 SELFLZ26: two guards at the head of the step
     begin
       VAt := ActiveSize(pSizes, pPlan.Model.Columns[i].TableName, pPlan.Model.Columns[i].ColumnName);
       VDomain := '';
@@ -434,7 +437,7 @@ begin
   finally
     VDomains.Free;
   end;
-  for var i := 0 to High(pSizes) do
+  for var i: Integer := 0 to High(pSizes) do
     if (pSizes[i].Table = '') and VUsed[i] then
       SizeDomain(pRepo, pPlan, pSizes[i])
     else if (pSizes[i].Table = '') and pSizes[i].FromFlag and (pSizes[i].Chars <> TEXT_SIZE_NONE) then
@@ -452,9 +455,9 @@ begin
   if not CheckDomains(pRepo, pPlan, pFlags) then
     Exit(False);
   ReadSaved(pRepo, META_DOMAINS, '', pMerged);
-  for var VTable in pPlan.Tables do
+  for var VTable: TModuleImportTable in pPlan.Tables do
     ReadSaved(pRepo, META_TABLE_PREFIX + VTable.Name, VTable.Name, pMerged);
-  for var VSize in pFlags do
+  for var VSize: TImportTextSize in pFlags do
   begin
     if (VSize.Chars = TEXT_SIZE_NONE) and (IndexOfTarget(pMerged, VSize.Table, VSize.Name) < 0) then
       pPlan.Warnings := pPlan.Warnings + [Format('%s %s: no size was saved, nothing to remove', [W_TEXT_SIZE,
@@ -462,7 +465,7 @@ begin
     Put(pMerged, VSize);
   end;
   { refused before anything is written: a longer value would not fit DL_META }
-  for var VSize in pFlags do
+  for var VSize: TImportTextSize in pFlags do
     if Length(StoredValue(pMerged, VSize.Table)) > MAX_META_VALUE then
       Exit(RefuseSize(pPlan, E_TEXT_SIZE, VSize, Format('too many sizes to store for one table (over %d characters)',
         [MAX_META_VALUE])));
@@ -480,7 +483,7 @@ end;
 
 procedure SaveTextSizes(pRepo: TFDConnection; const pPlan: TModuleImportPlan; const pMerged: TArray<TImportTextSize>);
 begin
-  for var VTable in pPlan.Tables do
+  for var VTable: TModuleImportTable in pPlan.Tables do
     StoreValue(pRepo, META_TABLE_PREFIX + VTable.Name, StoredValue(pMerged, VTable.Name));
   StoreValue(pRepo, META_DOMAINS, StoredValue(pMerged, ''));
 end;

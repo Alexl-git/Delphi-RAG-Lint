@@ -4864,7 +4864,7 @@ begin
   Result:= string.Join(',', Names);
 end;
 
-function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@3f75, cyclomatic-complexity@0db5, method-too-long@2d6b, too-many-parameters@5cab -- REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail
+function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@7a2a, cyclomatic-complexity@b2ca, method-too-long@f19a, too-many-parameters@5cab -- REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
   ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
@@ -11355,7 +11355,7 @@ begin
           for var DeclSym: TSymbol in Store.FindSymbolsByExactName(AArgs.Name) do DeclFiles:= DeclFiles + [Store.GetFilePath(DeclSym.FileId)];
           if Length(DeclFiles) > 0 then ResDfm:= ResDfm + DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, DeclFiles);  // dl:ok query-in-loop@c301 -- REVIEWED 2026-12-05 DATAMOD-2: one DfmBindingsOf call per database of the scope (a handful), each a DIFFERENT store, scoped to the declarations of that store
         end; // for DbPath
-        if AArgs.CallsOnly then begin ResDfm:= nil; end; { 2.6 CALLSONLY26: a .dfm binding is no call }
+        if AArgs.CallsOnly then ResDfm:= nil; { 2.6 CALLSONLY26: a .dfm binding is no call }
         for var DfmIdx: Integer:= 0 to High(ResDfm) do
         begin
           var B: TDfmBinding:= ResDfm[DfmIdx];
@@ -11476,7 +11476,7 @@ begin
         { v167 DATAMOD-2: the .dfm properties that bind a component of that name (DataSet = dmMain.qryCust), every
           component so named (the plain form is name-based); kind dfm_binding, after the code rows. }
         var StoreDfm: TArray<TDfmBinding>:= DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, nil);  // dl:ok query-in-loop@232a -- REVIEWED 2026-12-05 DATAMOD-2: one DfmBindingsOf call per database of the scope (a handful), each a DIFFERENT store; the refs lookups beside it run per database the same way
-        if AArgs.CallsOnly then begin StoreDfm:= nil; end; { nor is it one here }
+        if AArgs.CallsOnly then StoreDfm:= nil; { nor is it one here }
         if AArgs.AsJson then
           for var B: TDfmBinding in StoreDfm do
           begin
@@ -28362,7 +28362,7 @@ begin
         try TFile.Delete(J); except end;  // dl:ok empty-except@e57f, try-except-swallowed@e57f -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
         Inc(Recovered);
         Writeln('Recovered ', UnitPath, ' (crash content kept at ', CrashBuf, ')');
-      except  // dl:ok bare-except@ad49 -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
+      except  // dl:ok bare-except@c169 -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
         Inc(Failed);
         Writeln('FAILED to recover ', UnitPath, ' -- the original is kept at ', OrigBak);
       end; // try

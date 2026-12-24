@@ -76,7 +76,7 @@ procedure WriteJsonFileAtomic(const APath: string; ARoot: TJSONObject);
 /// U+0020 in a string; the RTL's Format and ToString escape only backspace, tab, line feed, form feed and carriage
 /// return and write the others raw, so one literal such as #31 in the indexed source made the whole answer unreadable
 /// for a strict parser. ToJSON is safe, but it is one line.</remarks>
-function JsonDocText(const AValue: TJSONAncestor; AIndent: Integer = 2): string;
+function JsonDocText(const AValue: TJSONAncestor; AIndent: Integer = 2): string;  // dl:ok default-parameter@c527 -- REVIEWED 2026-12-24 SELFLZ26: two spaces is what every writer uses; the parameter exists for the rare other indent, an overload would be the same call
 
 implementation
 

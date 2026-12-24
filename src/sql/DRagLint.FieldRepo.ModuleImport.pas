@@ -131,7 +131,7 @@ function IsImportText(pFieldType, pSubType: Integer): Boolean;
 /// <param name="pCharLength">Receives the length in characters (0 for the BLOB).</param>
 /// <param name="pCharset">Receives UTF8.</param>
 /// <param name="pChars">Characters, 1..IMPORT_MAX_TEXT_CHARS; 0 = BLOB SUB_TYPE TEXT.</param>
-procedure SetImportTextType(var pFieldType, pSubType, pLength, pCharLength: Integer; var pCharset: string;
+procedure SetImportTextType(var pFieldType, pSubType, pLength, pCharLength: Integer; var pCharset: string;  // dl:ok primitive-obsession@f66f -- REVIEWED 2026-12-24 SELFLZ26: sets the five system-table numbers of a text column
   pChars: Integer);
 
 /// <summary>Reports the generators of the repository that do not have the name GEN_&lt;TABLE&gt;_&lt;FIELD&gt; (report only:
@@ -363,7 +363,7 @@ begin
     ((pFieldType = FB_BLOB) and (pSubType = FB_SUB_TEXT));
 end;
 
-procedure SetImportTextType(var pFieldType, pSubType, pLength, pCharLength: Integer; var pCharset: string;
+procedure SetImportTextType(var pFieldType, pSubType, pLength, pCharLength: Integer; var pCharset: string;  // dl:ok data-clump@f66f -- REVIEWED 2026-12-24 SELFLZ26: the shape of a Firebird text column, passed to one small setter
   pChars: Integer);
 begin
   pFieldType := if pChars > 0 then FB_VARCHAR else FB_BLOB;
@@ -771,7 +771,7 @@ begin
   if VAt = 0 then
     Exit(False);
   Delete(VText, VAt, Length(pTable) + 1);
-  for var VPart in VText.Split([SUFFIX_SEP], TStringSplitOptions.ExcludeEmpty) do
+  for var VPart: string in VText.Split([SUFFIX_SEP], TStringSplitOptions.ExcludeEmpty) do
     if (IndexText(VPart, WORDS) < 0) and (IndexText(VPart, pField.Split([SUFFIX_SEP])) < 0) then
       Exit(False);
   Result := True;
@@ -799,23 +799,26 @@ end;
 function Without(const pNames: TArray<string>; const pName: string): TArray<string>;
 begin
   Result := nil;
-  for var VName in pNames do
+  for var VName: string in pNames do
     if not SameText(VName, pName) then
       Result := Result + [VName];
 end;
 
 procedure ReportForeignGenerators(pRepo: TFDConnection; var pPlan: TModuleImportPlan);
 var
-  VKnown, VUsed, VPlanned: TArray<string>;
-  VField, VStored: string;
+  VKnown  : TArray<string>;
+  VUsed   : TArray<string>;
+  VPlanned: TArray<string>;
+  VField : string;
+  VStored: string;
 begin
   VKnown := ReadNames(pRepo, 'SELECT "GENERATOR_NAME" FROM ' + QuoteRepoIdent(REPO_TABLE_GENERATORS) + ' ORDER BY 1');
   VUsed := ReadNames(pRepo, 'SELECT DISTINCT "SEQUENCE_NAME" FROM ' + QuoteRepoIdent(FIELDS_TABLE) +
     ' WHERE COALESCE("SEQUENCE_NAME", '''') <> ''''');
-  for var i := 0 to High(pPlan.Tables) do
+  for var i: Integer := 0 to High(pPlan.Tables) do
   begin
     VPlanned := pPlan.Tables[i].Generators; { the loop replaces the table's array }
-    for var VGen in VPlanned do
+    for var VGen: string in VPlanned do
     begin
       VField := Copy(VGen, Length(GEN_PREFIX + pPlan.Tables[i].Name + '_') + 1, MaxInt);
       VStored := Trim(VarToStr(pRepo.ExecSQLScalar('SELECT "SEQUENCE_NAME" FROM ' + QuoteRepoIdent(FIELDS_TABLE) +
@@ -828,7 +831,7 @@ begin
         pPlan.Model.Generators := Without(pPlan.Model.Generators, VGen);
       end
       else
-        for var VName in VKnown do
+        for var VName: string in VKnown do
           if not SameText(VName, VGen) and (IndexText(VName, VUsed) < 0) and
             LooksLikeGeneratorOf(VName, pPlan.Tables[i].Name, VField) then
             pPlan.Warnings := pPlan.Warnings + [Format('%s %s.%s: the repository also has generator %s, which looks like ' +

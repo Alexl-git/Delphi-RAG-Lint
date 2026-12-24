@@ -196,7 +196,7 @@ begin
     Result := Length(TFile.ReadAllText(lFile, TEncoding.UTF8));
 end;
 
-function VerifiedAgeDays(const pDate: string; pToday: TDateTime; out pAge: Integer): Boolean;  // dl:ok out-param-not-set@2908 -- REVIEWED 2026-10-19: set on the success path; every caller reads it only after a True result
+function VerifiedAgeDays(const pDate: string; pToday: TDateTime; out pAge: Integer): Boolean;
 var
   lM: TMatch;
   lD: TDateTime;

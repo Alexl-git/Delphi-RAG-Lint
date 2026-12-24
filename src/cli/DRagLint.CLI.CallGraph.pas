@@ -995,7 +995,7 @@ begin
         finally Visited.Free; end;
       end;
       // A single root prints the bare object; multiple (overloads) print an array.
-      if JRoots.Count = 1 then Writeln(JsonDocText(JRoots.Items[0] as TJSONObject))
+      if JRoots.Count = 1 then Writeln(JsonDocText(JRoots[0] as TJSONObject))
       else Writeln(JsonDocText(JRoots));
     finally JRoots.Free; end;
   end
@@ -1228,7 +1228,7 @@ begin
           JRoots.AddElement(JTree);
         end;
         // A single root prints the bare object; multiple (overloads) print an array.
-        if JRoots.Count = 1 then EmitRendering(JsonDocText(JRoots.Items[0] as TJSONObject))
+        if JRoots.Count = 1 then EmitRendering(JsonDocText(JRoots[0] as TJSONObject))
         else EmitRendering(JsonDocText(JRoots));
       finally
         JRoots.Free;
