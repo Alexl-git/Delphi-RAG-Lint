@@ -211,7 +211,7 @@ try {
   Check 'OOP exit 0 after close' ($r.Code -eq 0) "exit=$($r.Code) err=$($r.Err)"
   Check 'OOP stdout holds frames only' (-not $s.Noise)
   Check 'OOP hello kind paradox, bitness 32' (($hello.kind -eq 'paradox') -and ($hello.bitness -eq 32)) ($hello | ConvertTo-Json -Compress)
-  Check 'OOP hello caps = read order-by count-exact blob-stream (no write-new)' ((($hello.caps | Sort-Object) -join ',') -eq 'blob-stream,count-exact,order-by,read') ($hello.caps -join ',')
+  Check 'OOP hello caps = read order-by count-exact blob-stream field-meta (no write-new)' ((($hello.caps | Sort-Object) -join ',') -eq 'blob-stream,count-exact,field-meta,order-by,read') ($hello.caps -join ',')
   $errs = @($msgs | Where-Object { $_.t -eq 'error' })
   Check 'OOP open write-new = E_READ_ONLY' (($errs | Where-Object { $_.id -eq 2 }).code -eq 'E_READ_ONLY') ($errs | ConvertTo-Json -Compress)
   Check 'OOP opened read-only' ((($msgs | Where-Object { $_.t -eq 'opened' }).read_only) -eq $true)

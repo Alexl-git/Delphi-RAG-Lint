@@ -1,0 +1,3 @@
+# PS26-02B (2.6) -- pipemod runners and their DLTester twins (area ps2602b); proof rows PARITY / RED here, AGREE in parity\AGREE.tsv
+run_fb_regen_profile.ps1 -> DLT.Ps2602b.FbRegenProfile   (5 exit conditions of the runner = 5 tests, + 1 new: every build configuration printed twice; private embedded Firebird 4, common\DLT.FbScratch) DELETED 2.6 PS26-02B (exe-mode AGREE PASS/PASS, same sources; RED: stub exes fail both)
+run_pipemod_paradox.ps1 -> DLT.Ps2602b.PipemodParadox + DLT.Ps2602b.PipemodParadoxMem   (runner KEPT: the final twin run is still to do, it needs a machine where no other program uses the BDE)

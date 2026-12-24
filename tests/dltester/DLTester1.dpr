@@ -1055,7 +1055,15 @@ uses
   DLT.Ps2601a.PascalGrammarTheme in 'areas\ps2601a\DLT.Ps2601a.PascalGrammarTheme.pas',
   DLT.Area.Ps2604a in 'areas\ps2604a\DLT.Area.Ps2604a.pas',
   DLT.Ps2604a.BacklogIndexGuard in 'areas\ps2604a\DLT.Ps2604a.BacklogIndexGuard.pas',
-  DLT.Ps2604a.BatteryJobsGuard in 'areas\ps2604a\DLT.Ps2604a.BatteryJobsGuard.pas';
+  DLT.Ps2604a.BatteryJobsGuard in 'areas\ps2604a\DLT.Ps2604a.BatteryJobsGuard.pas',
+  DLT.BdeGate in 'common\DLT.BdeGate.pas',
+  DLT.Area.Ps2602b in 'areas\ps2602b\DLT.Area.Ps2602b.pas',
+  DLT.Ps2602b.Common in 'areas\ps2602b\DLT.Ps2602b.Common.pas',
+  DLT.Ps2602b.BdeGate in 'areas\ps2602b\DLT.Ps2602b.BdeGate.pas',
+  DLT.Ps2602b.Pdx in 'areas\ps2602b\DLT.Ps2602b.Pdx.pas',
+  DLT.Ps2602b.FbRegenProfile in 'areas\ps2602b\DLT.Ps2602b.FbRegenProfile.pas',
+  DLT.Ps2602b.PipemodParadox in 'areas\ps2602b\DLT.Ps2602b.PipemodParadox.pas',
+  DLT.Ps2602b.PipemodParadoxMem in 'areas\ps2602b\DLT.Ps2602b.PipemodParadoxMem.pas';
 
 const
   EXIT_FAILED = 1;

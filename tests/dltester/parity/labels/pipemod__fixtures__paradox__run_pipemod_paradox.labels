@@ -1,0 +1,50 @@
+# pipemod__fixtures__paradox__run_pipemod_paradox	static labels + the green run on T1 (49 checks); <*> = a value the runner prints
+build PdxTests (Win32)	static+runtime	1	
+build dl-data-paradox (Win32)	static+runtime	1	
+module exe exists	static+runtime	1	
+module exe is PE32 (machine i386)	static+runtime	1	
+committed fixture = fixture.json (<*> files, SHA-256)	static+runtime	1	
+committed fixture holds no file the descriptor does not name	static+runtime	1	
+PdxTests in-process: SUMMARY pass=<*> fail=<*> (exit 0, at least <*>)	static+runtime	1	
+OOP exit 0 after close	static+runtime	1	
+OOP stdout holds frames only	static+runtime	1	
+OOP hello kind paradox, bitness 32	static+runtime	1	
+OOP hello caps = read order-by count-exact blob-stream field-meta (no write-new)	static+runtime	1	
+OOP open write-new = E_READ_ONLY	static+runtime	1	
+OOP opened read-only	static+runtime	1	
+OOP list-tables = 6 tables	static+runtime	1	
+OOP describe ALLTYPES 17 columns, key ID	static+runtime	1	
+OOP read ALLTYPES (batch_rows 2) = 3 rows in 2 batches	static+runtime	1	
+OOP read CP866 = 2 rows	static+runtime	1	
+OOP W_FMTMEMO_RAW warning sent	static+runtime	1	
+OOP count KEYLESS = 3	static+runtime	1	
+OOP write-begin on read = E_READ_ONLY	static+runtime	1	
+OOP PASSWD with a wrong password = E_OPEN (no prompt, module alive)	static+runtime	1	
+OOP closed	static+runtime	1	
+C-CRED canary password in no byte of stdout	static+runtime	1	
+C-CRED canary password not on stderr	static+runtime	1	
+C-TMP BDE net file inside job.tmp_dir	static+runtime	1	
+BIGBLOB generated (5 MiB + 70,000 bytes in row 1)	static+runtime	1	
+BIGBLOB read: exit 0, frames only, read-end rows 3	static+runtime	1	
+BIGBLOB batch 0 blob <*>: <*> bytes in <*> B frame(s), bytes = the pattern	static+runtime	2	
+HOLD helper holds ALLTYPES exclusively	static+runtime	1	
+HOLD own net file: describe of the held directory = E_OPEN with BDE text, module alive (exit 0)	static+runtime	1	
+HOLD shared netdir: the held table = E_OPEN with BDE text	static+runtime	1	
+HOLD shared netdir: another table of the directory still counts (3)	static+runtime	1	
+CLI --caps --json = hello caps	static+runtime	1	
+CLI list names ALLTYPES and KEYLESS	static+runtime	1	
+CLI export exit 1 (done with the W_FMTMEMO_RAW warning)	static+runtime	1	
+CLI export.json lists 3 tables, ALLTYPES 3 rows	static+runtime	1	
+CLI KEYLESS.csv = header + c,a,b in physical order (CORE dialect: every field quoted)	static+runtime	1	
+CLI CP866.csv holds the Cyrillic text as UTF-8	static+runtime	1	
+CLI ALLTYPES.csv row 1 money / bcd / date / time / ts	static+runtime	1	
+CLI a password inside --conn is refused (exit 2)	static+runtime	1	
+CLI export into a non-empty folder is refused (exit 2)	static+runtime	1	
+C-RO fixture copy: same SHA-256 per file, no file came or went (after OOP + CLI)	static+runtime	1	
+C-RO positive control: one flipped byte IS detected	static+runtime	1	
+runner: <*>	static+runtime	1	
+C-MEM generated BIG (<*> rows) in <*> s	static+runtime	1	
+C-MEM module exit 0	static+runtime	1	
+C-MEM read-end rows = R-frame rows = <*>	static+runtime	1	
+C-MEM peak working set measured (> 4 MiB: not a vacuous measurement)	static+runtime	1	
+C-MEM peak working set < 64 MiB + 3 batches	static+runtime	1	
