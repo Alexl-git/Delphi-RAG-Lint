@@ -388,7 +388,7 @@ begin
   while lI < Length(pArgs) do
   begin
     lArg := pArgs[lI];
-    if lArg = '--all' then  // dl:ok string-equality-comparison -- REVIEWED 2026-12-24 KNOWN26: switches are case-sensitive in this tool, like the ones below
+    if lArg = '--all' then  // dl:ok string-equality-comparison@0d24 -- REVIEWED 2026-12-24 KNOWN26: switches are case-sensitive in this tool, like the ones below
       lAllNotes := True
     else if (lArg = '--repo') or (lArg = '--engine') or (lArg = '--level') then
     begin

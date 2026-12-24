@@ -3128,7 +3128,7 @@ begin
 end;
 
 { AText with every comment and (when AStrings) every string literal blanked; the length does not change. }
-function BlankNonCode(const AText: string; AStrings: Boolean): string;  // dl:ok boolean-flag-parameter -- REVIEWED 2026-12-24 KNOWN26: one scan, the flag only widens what it blanks; two routines would repeat the token pattern
+function BlankNonCode(const AText: string; AStrings: Boolean): string;  // dl:ok boolean-flag-parameter@5d8b -- REVIEWED 2026-12-24 KNOWN26: one scan, the flag only widens what it blanks; two routines would repeat the token pattern
 const
   TOKENS = '''(?:[^''\r\n]|'''')*''|\{[^}]*\}|\(\*[\s\S]*?\*\)|//[^\r\n]*';
 begin

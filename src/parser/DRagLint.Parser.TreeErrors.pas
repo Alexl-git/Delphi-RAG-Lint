@@ -6,7 +6,7 @@ interface
 
 uses
   TreeSitter
-  
+
   ;
 
 /// <summary>The ERROR and MISSING nodes below a node, in source order.</summary>

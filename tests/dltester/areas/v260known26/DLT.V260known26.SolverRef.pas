@@ -73,7 +73,7 @@ end;
 
 function TCounted.Equals(const A, B: Integer): Boolean;
 begin
-  Result:= A = B;  // dl:ok string-equality-comparison -- REVIEWED 2026-12-24 KNOWN26: two Integers; no string here
+  Result:= A = B;  // dl:ok string-equality-comparison@e89d -- REVIEWED 2026-12-24 KNOWN26: two Integers; no string here
 end;
 
 procedure SolveInline(const pCfg: TCfg);

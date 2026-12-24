@@ -134,7 +134,7 @@ function RunChecks(const pReg: TRegistry; const pLive: TLiveSurface; pLevel: TCh
 /// <param name="pAllNotes">True: the docs-stale note lists every entry, one note each, not the first 12.</param>
 /// <returns>Every failure, in check order.</returns>
 function RunChecks(const pReg: TRegistry; const pLive: TLiveSurface; pLevel: TCheckLevel; const pExtraEntries: TArray<TJSONObject>;
-  pSkipGenerated: Boolean; out pNotes: TArray<string>; pAllNotes: Boolean = False): TArray<TFinding>; overload;  // dl:ok default-parameter -- REVIEWED 2026-12-24 KNOWN26: an internal tool, always built whole; a third overload of the same list would say less
+  pSkipGenerated: Boolean; out pNotes: TArray<string>; pAllNotes: Boolean = False): TArray<TFinding>; overload;  // dl:ok default-parameter@8359 -- REVIEWED 2026-12-24 KNOWN26: an internal tool, always built whole; a third overload of the same list would say less
 
 /// <summary>The docs-stale notes (C4) for the entries whose verb's source changed after they were verified.</summary>
 /// <param name="pRows">One text per entry: "id (verified date, source changed date)".</param>
@@ -150,7 +150,7 @@ function DocsStaleNotes(const pRows: TArray<string>; pAll: Boolean): TArray<stri
 /// <param name="pAllNotes">True: list every docs-stale entry (check --all).</param>
 /// <returns>Every failure; a harvest failure is one B finding beside those of the checks that need no live surface.</returns>
 function RunCheckCommand(const pRepo, pEngine: string; pLevel: TCheckLevel; out pNotes: TArray<string>;
-  pAllNotes: Boolean = False): TArray<TFinding>;  // dl:ok default-parameter -- REVIEWED 2026-12-24 KNOWN26: as RunChecks above
+  pAllNotes: Boolean = False): TArray<TFinding>;  // dl:ok default-parameter@5e02 -- REVIEWED 2026-12-24 KNOWN26: as RunChecks above
 
 /// <summary>A finding as the PowerShell guard prints it.</summary>
 /// <param name="pFinding">The finding.</param>
@@ -2857,7 +2857,7 @@ begin
       Fail('C', pCheck + ' ' + lF.Text);
 end;
 
-function DocsStaleNotes(const pRows: TArray<string>; pAll: Boolean): TArray<string>;  // dl:ok boolean-flag-parameter -- REVIEWED 2026-12-24 KNOWN26: the --all switch itself
+function DocsStaleNotes(const pRows: TArray<string>; pAll: Boolean): TArray<string>;  // dl:ok boolean-flag-parameter@48e6 -- REVIEWED 2026-12-24 KNOWN26: the --all switch itself
 const
   HEAD = 'docs-stale: %d shipped entries were verified before their verb''s source last changed (%s) -- re-read the entry, then featuregen verify (a note, not a failure)';
 var

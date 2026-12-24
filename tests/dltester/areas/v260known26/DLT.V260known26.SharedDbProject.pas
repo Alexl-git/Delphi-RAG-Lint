@@ -69,7 +69,7 @@ end;
 
 procedure TFixture.CheckFile(const pName: string; pExpected: Integer);
 begin
-  CheckRows('SELECT count(*) AS n FROM files WHERE path LIKE ''%' + pName + '''', pExpected, pName);  // dl:ok sql-injection-concat, sql-like-leading-wildcard -- REVIEWED 2026-12-24 KNOWN26: pName is a literal of this unit; the fixture has two rows
+  CheckRows('SELECT count(*) AS n FROM files WHERE path LIKE ''%' + pName + '''', pExpected, pName);  // dl:ok sql-injection-concat@0864, sql-like-leading-wildcard@0864 -- REVIEWED 2026-12-24 KNOWN26: pName is a literal of this unit; the fixture has two rows
 end;
 
 { What a killed `index --all --rebuild` leaves: section Loose's only root is missing, so its build fails. }
@@ -86,7 +86,7 @@ begin
 end;
 
 { pShared: a second section, the whole folder p, writes the same database. }
-function NewFixture(const pTag: string; pShared: Boolean): TFixture;  // dl:ok boolean-flag-parameter -- REVIEWED 2026-12-24 KNOWN26: the fixture and its one-section control
+function NewFixture(const pTag: string; pShared: Boolean): TFixture;  // dl:ok boolean-flag-parameter@a694 -- REVIEWED 2026-12-24 KNOWN26: the fixture and its one-section control
 begin
   Result:= Default(TFixture);
   Result.Root:= TDLWorkDir.New(pTag);
