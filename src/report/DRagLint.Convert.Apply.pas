@@ -5924,8 +5924,9 @@ var
       if Hit.Found then
       begin
         R.Kind         := PasUseKind(Hit.Member.Kind, Hit.Member.Name, True);
-        { A const's Modifiers is never a visibility ('typed' since EXT-E4, 1ca04f79; see 14746d88): report unknown ('') rather than 'typed'. }
-        R.Visibility   := if Hit.Member.Kind = skConstDecl then '' else Trim(Hit.Member.Modifiers);
+        { A const's Modifiers held no visibility before 2.5 ('typed' since EXT-E4, 1ca04f79; see 14746d88); since
+          CLASSCONSTVIS25 it holds the section's ('private typed'): read the visibility word, '' on an older DB. }
+        R.Visibility   := if Hit.Member.Kind = skConstDecl then VisibilityOfModifiers(Hit.Member.Modifiers) else Trim(Hit.Member.Modifiers);
         R.DeclaredIn   := Hit.Owner;
         R.DeclaringUnit:= Hit.DeclUnit;
       end

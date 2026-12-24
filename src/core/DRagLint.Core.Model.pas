@@ -4996,6 +4996,16 @@ function IncludeEditRefusal(const AKind, ASymbol, AIncPath: string; AIncLine: In
 /// </remarks>
 function IsInlineConst(const ASym: TSymbol): Boolean;
 
+/// <summary>The visibility phrase held in a symbols.modifiers value, without the other words stored beside it.</summary>
+/// <param name="AModifiers">A symbols.modifiers value, any case: 'private', 'strict protected', 'private typed',
+/// 'typed', 'inline', ''.</param>
+/// <returns>'strict private', 'strict protected', 'private', 'protected', 'public' or 'published' (lower case), or ''
+/// when the value names no visibility.</returns>
+/// <remarks>Since 2.5 (CLASSCONSTVIS25) a class constant stores its section's visibility and a typed one adds
+/// 'typed' after it ('strict private typed'), so a reader that took the whole value for a visibility reads it
+/// through this. Pure; thread-safe.</remarks>
+function VisibilityOfModifiers(const AModifiers: string): string;
+
 implementation
 
 uses
@@ -5515,6 +5525,16 @@ end;
 function IsInlineConst(const ASym: TSymbol): Boolean;
 begin
   Result:= (ASym.Kind = skConstDecl) and (' ' + ASym.Modifiers.ToLower + ' ').Contains(' ' + CONST_MOD_INLINE + ' ');
+end;
+
+function VisibilityOfModifiers(const AModifiers: string): string;
+begin
+  Result:= '';
+  var IsStrict: Boolean:= False;
+  for var W: string in AModifiers.ToLower.Split([' '], TStringSplitOptions.ExcludeEmpty) do
+    if SameText(W, 'strict') then IsStrict:= True
+    else if SameText(W, 'private') or SameText(W, 'protected') then Exit(if IsStrict then 'strict ' + W else W)
+    else if SameText(W, 'public') or SameText(W, 'published') then Exit(W);
 end;
 
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;
