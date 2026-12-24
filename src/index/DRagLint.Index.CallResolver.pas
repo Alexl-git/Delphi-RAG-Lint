@@ -3123,6 +3123,18 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsAddressTakenProcedure(const ARef: TReference; ATargetId: Int64): Boolean;
+    /// <summary>2.5 PROCVALUEEDGE25: is the member-access ref ARef, bound to the routine ATargetId, the routine's
+    /// ADDRESS rather than a call? True for IsAddressTakenProcedure's shape (`X := Recv.Proc;` with a procedure),
+    /// and, as on the bare parenless path (ParenlessIsProcValue), for `@Recv.Name`, the whole right side of an
+    /// assignment to a PROCEDURAL target (`MF := Obj.Fn` with `MF: function: Integer of object`) and a whole
+    /// argument to a procedural parameter (`Attach(Obj.Handler)`) -- procedure or function alike.</summary>
+    /// <param name="ARef">The member-access ref (receiver_text set by the parser).</param>
+    /// <param name="ATargetId">The routine rung 3 bound it to.</param>
+    /// <returns>False for a call site: a function whose result is assigned to or passed as a non-procedural value
+    /// (`I := Obj.Fn`, `TakeInt(Obj.Fn)`), a function passed where any overload of the callee takes a value there
+    /// (`WriteOutputFile(P, G.Render)`), or a target whose type text cannot be read (dcc semantics: the
+    /// target type decides; unknown stays a call, as before).</returns>
+    function IsMemberProcValue(const ARef: TReference; ATargetId: Int64): Boolean;  // dl:ok query-name-with-effect@8ec1 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's memo caches (LinesOf), as IsAddressTakenProcedure
     /// <summary>1.68 EXT168-PROCVAR: binds a `call` ref to the SLOT it calls through -- a local, parameter,
     /// field, property or own-unit var / typed const whose declared type is procedural
     /// (`vF(1)`, `pF(2)`, `FOnPing(Self)`, `pT[0].GetVal(1)`).</summary>
@@ -4053,6 +4065,12 @@ type
     /// (a zero-argument function); otherwise leaves AMatches untouched.</summary>
     /// <param name="ARef">The parenless receiver ref (its file decides own unit and uses scope).</param>
     /// <param name="AMatches">The candidate set FindParenlessCandidates returned; not empty.</param>
+    /// <remarks>2.5 X6PARENLESS25: the used units join in uses order (UsesOrderKeep with the own set innermost):
+    /// walked from the last unit back, a unit whose routines of the name all carry `overload` joins, and the first
+    /// one with a plain routine is hidden behind the own set and cuts off every earlier unit (dcc64 13.2). Where an
+    /// unresolved unit may end the walk, the function a compiling world (exactly one callable) names is kept; with
+    /// none, every joined function is kept (ambiguous). Without a usable uses order every used `overload` function
+    /// joins, as before. Tests: DLT.V220x6.ScopeTies (D*), DLT.V250x6parenless25.ParenlessOrder.</remarks>
     procedure AddCrossUnitParenlessOverloads(const ARef: TReference; AMatches: TList<TSymbol>);
     /// <summary>2.3 XRES23B X1: when every own-unit candidate in AMatches is marked `overload`, appends the used
     /// units' interface `overload` routines of the name from ACands that uses order lets the compiler see (Delphi
@@ -4451,6 +4469,9 @@ type
     /// <param name="AArgIndex">0-based argument position of the ref.</param>
     /// <param name="AResultType">The parenless target's return type; a
     /// parameter of exactly that type takes the CALL's result.</param>
+    /// <param name="AEveryCandidate">2.5 PROCVALUEEDGE25: True = EVERY candidate that has a parameter at AArgIndex
+    /// must declare it procedural (and at least one must), so one value overload (`WriteOutputFile(P, G.Render)`:
+    /// a string overload beside a TTextSource one) keeps the site a call. False (default) = ANY candidate.</param>
     /// <returns>True when the argument may be a procedure value.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -4466,7 +4487,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CalleeTakesProcedural(const ARef: TReference; const ALine: string;
-      AOpenCol, AArgIndex: Integer; const AResultType: string): Boolean;
+      AOpenCol, AArgIndex: Integer; const AResultType: string; AEveryCandidate: Boolean = False): Boolean;
     /// <summary>True when the site hands the routine over as a VALUE rather than
     /// calling it: `@Name`, or Name as the whole right side of an assignment /
     /// a whole argument whose declared type is procedural.</summary>
@@ -4477,6 +4498,8 @@ type
     /// `RegisterGen(` + newline + `NextId)` look like no argument at all.</param>
     /// <param name="AReceiver">'' or 'Self'.</param>
     /// <param name="AResultType">The target's return type text.</param>
+    /// <param name="AStrictArgument">Passed to CalleeTakesProcedural as AEveryCandidate (2.5 PROCVALUEEDGE25: True
+    /// for a member-access FUNCTION, whose call is the reading unless every overload takes a procedure).</param>
     /// <returns>True when the read is (or may be) a procedure value.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -4492,7 +4515,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ParenlessIsProcValue(const ARef: TReference; ALines: TStringList; const AReceiver,
-      AResultType: string): Boolean;
+      AResultType: string; AStrictArgument: Boolean = False): Boolean;
     /// <summary>The shared first step of the two `read` passes that read the
     /// site's text: the ref's source lines and the receiver written before it.</summary>
     /// <param name="ARef">The candidate read ref.</param>
@@ -5603,7 +5626,12 @@ type
     /// <returns>The class's id, or 0.</returns>
     /// <remarks>
     /// Two lookups through LookupTypeName (same scope order, a unit qualifier left of the
-    /// span honoured): the name as written and the name + 'Attribute'. Only a class binds.
+    /// span honoured): the name as written and the name + 'Attribute'. Only a class binds;
+    /// 2.5 ATTRALIAS25: a type alias found by either lookup is followed, hop by hop in the
+    /// alias's own unit, to the class at the end of its chain (DUnitX.TestFramework's
+    /// `TestFixtureAttribute = DUnitX.Attributes.TestFixtureAttribute`), and the ref binds that
+    /// class. An alias of an instantiated generic (dcc E2565), a pointer, a distinct `type X`
+    /// copy or a non-class end stays unbound.
     /// Certain or nothing: one answer, or both lookups agreeing. Identity only, not counted
     /// into TypeUseStats.
     /// <!-- drag-lint:auto BEGIN -->
@@ -6573,7 +6601,7 @@ begin
     { rung 3, on the copy's declaring type }
     AEdge.TargetSymbolId:= Target;
     AEdge.Confidence    := Conf;
-    if SameText(ARef.Kind, 'member-access') and IsAddressTakenProcedure(ARef, Target) then
+    if SameText(ARef.Kind, 'member-access') and IsMemberProcValue(ARef, Target) then  // dl:ok side-effect-in-short-circuit@dae7 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
       if SameText(Conf, 'certain') then
       begin
         AEdge.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
@@ -11162,21 +11190,59 @@ begin
 end;
 
 procedure TCallResolver.AddCrossUnitParenlessOverloads(const ARef: TReference; AMatches: TList<TSymbol>);
+
+  function IsOverload(const ASym: TSymbol): Boolean;
+  begin
+    Result:= ContainsText(' ' + SymbolById(ASym.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN);
+  end;
+
+  { the zero-argument `overload` functions among the first ACount routines the uses-order walk kept }
+  function CallableIn(AKept: TList<TSymbol>; ACount: Integer): TArray<TSymbol>;
+  begin
+    Result:= nil;
+    for var I: Integer:= 0 to ACount - 1 do
+      if IsParenlessCallable(AKept[I]) and IsOverload(AKept[I]) then Result:= Result + [AKept[I]];
+  end;
+
 begin
   for var S: TSymbol in AMatches do
-    if IsParenlessCallable(S) or not DeclInRefUnit(S.FileId, ARef.FileId)
-       or not ContainsText(' ' + SymbolById(S.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then Exit;
+    if IsParenlessCallable(S) or not DeclInRefUnit(S.FileId, ARef.FileId) or not IsOverload(S) then Exit;
   var Cands: TList<TSymbol>;
   if not FNameToRoutines.TryGetValue(LowerCase(AMatches[0].Name), Cands) then Exit;
-  var Added: TArray<TSymbol>:= nil;
-  for var S: TSymbol in Cands do
-    if not DeclInRefUnit(S.FileId, ARef.FileId) and SameText(S.Section, 'interface')
-       and CandInScope(ARef.FileId, S.FileId) and IsParenlessCallable(S)
-       and ContainsText(' ' + SymbolById(S.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then
-      Added:= Added + [S];
-  if Added = nil then Exit;
-  AMatches.Clear;
-  AMatches.AddRange(Added);
+  var Visible: TList<TSymbol>:= TList<TSymbol>.Create;
+  var Kept   : TList<TSymbol>:= TList<TSymbol>.Create;
+  try
+    { X6PARENLESS25: every visible used routine of the name, plain ones too -- a plain one cuts off the earlier units }
+    for var S: TSymbol in Cands do
+      if not DeclInRefUnit(S.FileId, ARef.FileId) and SameText(S.Section, 'interface')
+         and CandInScope(ARef.FileId, S.FileId) then
+        Visible.Add(S);
+    if Visible.Count = 0 then Exit;
+    var NoOrder: Boolean;
+    var Cuts   : TArray<Integer>;
+    if not UsesOrderKeep(Visible, ARef.FileId, ARef.StartLine, True, Kept, NoOrder, Cuts) then Exit;
+    if NoOrder then Kept.AddRange(Visible);
+    var Added: TArray<TSymbol>:= CallableIn(Kept, Kept.Count);
+    { An unresolved unit that may declare the name may end the walk at a Cuts[] position. Only a world with exactly
+      one callable function compiles; the kept routines of a cut are a prefix of the full walk's, so two such worlds
+      cannot name different functions: the first one found is the answer. }
+    if Length(Added) <> 1 then
+      for var Cut: Integer in Cuts do
+      begin
+        var InCut: TArray<TSymbol>:= CallableIn(Kept, Cut);
+        if Length(InCut) = 1 then
+        begin
+          Added:= InCut;
+          Break;
+        end;
+      end;
+    if Length(Added) = 0 then Exit;
+    AMatches.Clear;
+    AMatches.AddRange(Added);
+  finally
+    Kept.Free;
+    Visible.Free;
+  end;
 end;
 
 function TCallResolver.TypeOfFunctionResult(const ARef: TReference; const AName: string; out ARetText: string;
@@ -11794,7 +11860,7 @@ begin
 end;
 
 function TCallResolver.CalleeTakesProcedural(const ARef: TReference; const ALine: string;
-  AOpenCol, AArgIndex: Integer; const AResultType: string): Boolean;
+  AOpenCol, AArgIndex: Integer; const AResultType: string; AEveryCandidate: Boolean): Boolean;  // dl:ok boolean-flag-parameter@7dea -- REVIEWED 2026-12-23 PROCVALUEEDGE25: one policy bit (any vs every overload) over a shared candidate lookup; two routines would duplicate the lookup
 var
   NameEnd  : Integer;
   NameStart: Integer;
@@ -11833,8 +11899,9 @@ begin
     for C in Cands do
     begin
       PType:= ParamTypeAt(C.Signature, AArgIndex);
-      if (PType <> '') and not SameText(PType, AResultType)
-         and IsProceduralTypeText(PType, C.FileId) then Result:= True;
+      if PType = '' then Continue;
+      if not SameText(PType, AResultType) and IsProceduralTypeText(PType, C.FileId) then Result:= True  // dl:ok side-effect-in-short-circuit@fc79 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
+      else if AEveryCandidate then Exit(False);
     end;
   finally
     Cands.Free;
@@ -11842,7 +11909,7 @@ begin
 end;
 
 function TCallResolver.ParenlessIsProcValue(const ARef: TReference; ALines: TStringList; const AReceiver,
-  AResultType: string): Boolean;
+  AResultType: string; AStrictArgument: Boolean): Boolean;
 var
   Line    : string ;
   Prev    : string ;
@@ -11904,7 +11971,7 @@ begin
     WholeArg:= (EndsStr('(', Before) or EndsStr(',', Before))
                and (StartsStr(')', After) or StartsStr(',', After));
     Result  := WholeArg and FindArgumentListOpen(Before, OpenCol, ArgIndex)
-               and CalleeTakesProcedural(ARef, Before, OpenCol, ArgIndex, AResultType);
+               and CalleeTakesProcedural(ARef, Before, OpenCol, ArgIndex, AResultType, AStrictArgument);  // dl:ok side-effect-in-short-circuit@3c30 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
   end;
 end;
 
@@ -14284,6 +14351,18 @@ begin
   { right: the statement ends -- no argument list, no further member, no operator }
   After:= TrimLeft(Copy(Line, ARef.StartCol + Length(ARef.NameText), MaxInt));
   Result:= (After = '') or After.StartsWith(';') or StartsText('end', After) or StartsText('else', After);
+end;
+
+function TCallResolver.IsMemberProcValue(const ARef: TReference; ATargetId: Int64): Boolean;
+begin
+  Result:= IsAddressTakenProcedure(ARef, ATargetId);
+  if Result or (ARef.StartLine <> ARef.EndLine) or (ARef.StartCol < 1) then Exit;
+  var Sym: TSymbol:= SymbolById(ATargetId);
+  if Sym.Kind not in [skProcedure, skFunction, skMethod] then Exit;
+  var Lines: TStringList:= LinesOf(ARef.FileId);
+  if not Assigned(Lines) or (ARef.StartLine < 1) or (ARef.StartLine > Lines.Count) then Exit;
+  var RetType: string:= SignatureReturnType(Sym.Signature);
+  Result:= ParenlessIsProcValue(ARef, Lines, ARef.ReceiverText, RetType, RetType <> '');
 end;
 
 function TCallResolver.BindProceduralSlot(const ACallRef: TReference; const AReceiver: string;
@@ -17492,23 +17571,41 @@ end;
 function TCallResolver.ResolveAttribute(const ARef: TReference; out AReason: string): Int64;
 const
   ATTRIBUTE_CLASS_SUFFIX = 'Attribute';
+  MAX_ALIAS_HOPS         = 16;
 var
   Probe    : TReference;
   AsWritten: Int64;
   Suffixed : Int64;
   ProbeWhy : string;
+
+  { 2.5 ATTRALIAS25: the class a type found by name stands for -- itself when a class, else the end of its plain
+    alias chain (`TestFixtureAttribute = DUnitX.Attributes.TestFixtureAttribute`, as DUnitX.TestFramework
+    re-exports its attributes; each hop read in the alias's own unit). 0 for a non-class, a distinct `type X`
+    copy, a pointer, an alias of an instantiated generic (dcc64 13.2 E2565: not usable as a custom attribute), a
+    hop that does not resolve, or a chain longer than MAX_ALIAS_HOPS. }
+  function AttributeClassOf(ATypeId: Int64): Int64;
+  begin
+    Result:= ATypeId;
+    for var Hop: Integer:= 0 to MAX_ALIAS_HOPS do
+    begin
+      if Result <= 0 then Exit(0);
+      var S: TSymbol:= SymbolById(Result);
+      if S.Kind = skClass then Exit;
+      if (S.Kind <> skTypeAlias) or (Hop = MAX_ALIAS_HOPS) then Exit(0);
+      var Target: string:= Trim(S.Signature);
+      if not IsValidIdent(Target, True) then Exit(0);
+      Result:= ResolveTypeNameToSymbol(Target, S.FileId);
+      if Result = S.Id then Exit(0);
+    end;
+  end;
+
 begin
   Result:= 0;
-  AsWritten:= LookupTypeName(ARef, AReason);
-  if (AsWritten > 0) and (SymbolById(AsWritten).Kind <> skClass) then
-  begin
-    AsWritten:= 0;
-    AReason  := 'not-class';
-  end;
+  AsWritten:= AttributeClassOf(LookupTypeName(ARef, AReason));
+  if (AsWritten = 0) and (AReason = '') then AReason:= 'not-class';
   Probe:= ARef;
   Probe.NameText:= ARef.NameText + ATTRIBUTE_CLASS_SUFFIX;
-  Suffixed:= LookupTypeName(Probe, ProbeWhy);
-  if (Suffixed > 0) and (SymbolById(Suffixed).Kind <> skClass) then Suffixed:= 0;
+  Suffixed:= AttributeClassOf(LookupTypeName(Probe, ProbeWhy));
   if (AsWritten > 0) and (Suffixed > 0) and (AsWritten <> Suffixed) then
   begin
     AReason:= 'ambiguous';
@@ -18408,8 +18505,10 @@ begin
         (an event binding). A function stays a call (its value is the common reading).
         1.68 EXT168-GH24ADDR (GitHub #24): a CERTAIN address site earns a call_edges row of kind
         'address' (the store writes refs.symbol_id with it, as the identity-only bind did);
-        an ambiguous one keeps the 1.52 identity-only bind (ValueOnly), no edge. }
-      if SameText(ACallRef.Kind, 'member-access') and IsAddressTakenProcedure(ACallRef, Target) then
+        an ambiguous one keeps the 1.52 identity-only bind (ValueOnly), no edge.
+        2.5 PROCVALUEEDGE25: also a function or procedure named as a whole procedural ARGUMENT or
+        assigned to a procedural target (`MF := O.Fn` with MF a function of object), IsMemberProcValue. }
+      if SameText(ACallRef.Kind, 'member-access') and IsMemberProcValue(ACallRef, Target) then  // dl:ok side-effect-in-short-circuit@cf0a -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
         if SameText(Conf, 'certain') then
         begin
           Result.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
