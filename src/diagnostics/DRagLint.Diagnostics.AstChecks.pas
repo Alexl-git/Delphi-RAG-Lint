@@ -4013,7 +4013,7 @@ var
              and not (OperandIsCodeTokenLiteral(L) or OperandIsCodeTokenLiteral(R));
   end;
 
-  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@2153, deep-nesting@77c1, cyclomatic-complexity@83f6, cognitive-complexity@a636 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@5c46, deep-nesting@77c1, cyclomatic-complexity@83f6, cognitive-complexity@a636 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-24 v250 INT25: receiver-cast exemption added; deferral stands
   var
     I     : Integer    ;
     Op    : TTSNode    ;

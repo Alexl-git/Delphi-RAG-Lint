@@ -16,6 +16,7 @@ Classes as in KNOWN-ISSUES-2.4: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | t4fs13 RfLintFalsePositives 6a / 6b | A lower-case type prefix (`TfrmMain(Sender).Caption`) no longer counted as a class cast: a real 2.5 regression. | The cast counts when its result is a receiver. |
 | v240fpfix245b (38), v200rulesec2 (26), t4fs8 LintWalkScopeGuard (15) | The crash guard judged a refusal that the test asks for. | These calls allow the refusal; a real crash stays red. |
 | ps2508 HygTempGrowth (2) | A nested tester's exit cleaner was ended together with the tester's job object. | The cleaner may leave the job. |
+| d2b3 R2StderrNamesCore | In exe mode lint refreshed the stale index first (since 2.4), so the check never saw a stale one; red on 2.4.0 too. | The test lints with `--no-reindex`. |
 | ps2509 excel-exe | The conformance suite wrote a BLOB column to a workbook, which the module refuses on purpose. | The suite writes the types the kind supports and checks the refusal. |
 | run_flowengine_tests, T63, T64, T65 | Did not compile, also in 2.4.0: stale unit path. | Paths completed; 61 of 61 flow engine tests pass. |
 | run_publish_release_guard | Its scratch copy lacked the inputs that the pack script now checks by name. | Stub inputs from the script's own list; the order check reads code, not comments. |
@@ -27,6 +28,7 @@ These are NOT counted as passed. The proof is an earlier run and a comparison of
 | Test | Why | Proof |
 |---|---|---|
 | v210r21 Gui_QueryJsonIsOneRow, Gui_QueryTextKeepsMemo, Gui_ViewButtonShowsText; v210r22 Menu_EnterRunsTheHighlightedItem light and dark | They need a visible or focused window. The atom table of the build machine's session is full, so a VCL program cannot start there; in a private window station IsWindowVisible is false, for the 2.4.0 console too. | v210r21 9 of 9 and v210r22 13 of 13 on 2abe56a19 with a console built from that tree. Since then the console sources changed only in review comments and the version number; the linked shared units and both test areas did not change. That run used the console with a private-desktop version of the two test units, with the same assertions. |
+| t4e10 V158ViewerDriver: checks A (three probes, two tabs, node count, two sizes with fit and scrollbar, two views) and E (tall chart scroll), 9 in all | They need a visible window, like the tests above. | Area t4e10 716 of 716 on dfeef6e86 in the normal session; the viewer, the chart units and the area have not changed since. The other checks of the area run in the private window station. |
 | ps2509 paradox-exe | A program on the build machine uses the BDE; its state is machine-wide. | Passed once (72 pass, 1 skip) on module and suite sources equal to this commit. Two other runs of that night did not pass: PdxTests --make-blob ended with an access violation, and a later run hung. Both fell in the time when other BDE processes hung; the cause is not proven. 2.5 runs the same Paradox code as 2.4.0: the module, the five shared units it links and the host side differ only in removed review comments and the version text it reports. Module start, handshake and capabilities were run on this source (v220d01). Repeat it when the BDE is free, also after the release. |
 | tests/pipemod/fixtures/paradox/run_pipemod_paradox.ps1 | Same. | On 2abe56a19: 47 pass, 2 fail, both because the runner did not expect the `field-meta` capability; 49 of 49 with the corrected expectation, which this commit has. Module sources since then: one review comment. One check of the later DLTester twin (module memory) was red once and has no explanation; the next run was 56 of 56. |
 
@@ -36,7 +38,7 @@ These are NOT counted as passed. The proof is an earlier run and a comparison of
 |---|---|---|
 | v170console, v210n49b, v210r19, v220r20gui, part of v210r21 / v210r22, in the normal session | ENV | Session atom table full (15,7xx of 16,384). In a private window station: 79 of 79, 8 of 8, 6 of 6, 4 of 4. |
 | v210r21, v210r22 build step in parallel shards | LOAD | Several shards build the same dl-console.exe (F2039). Alone they build. |
-| d2b3 R2StderrNamesCore, t4e5 IndexAllProjectVersion (2), t4ds1b E2, t220psf22f LintPhaseBudget | LOAD | Pass alone. |
+| t4e5 IndexAllProjectVersion (2), t4ds1b E2, t220psf22f LintPhaseBudget | LOAD | Pass alone. |
 | t170at (3) | PIN | As in 2.4. |
 | t170a LintDisablePrunes, v171factspeed H1 | DESIGN | Timing ratios, as in 2.4. |
 | T4fs19 and v169 YadfMirror | XTEAM | As in 2.4. |

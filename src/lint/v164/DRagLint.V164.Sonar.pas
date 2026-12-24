@@ -358,7 +358,7 @@ end;
 function PlusParts(const AArg: string): TArray<string>;
 begin
   Result:= nil;
-  var LDepth: Integer:= 0;
+  var LDepth: Integer:= 0;  // dl:ok duplicate-code@43c0 -- REVIEWED 2026-12-24 v250 INT25: a small bracket-aware splitter; the twin is a nested routine of the resolver with another separator, and a shared one would add a resolver to rule edge
   var LInStr: Boolean:= False;
   var LStart: Integer:= 1;
   for var I: Integer:= 1 to Length(AArg) do
