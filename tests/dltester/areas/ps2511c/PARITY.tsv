@@ -1,0 +1,162 @@
+autotest__run_unwith	baseline program runs	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(a) neither --plan nor --apply -> exit 2	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(a) --apply without --project -> exit 2	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(a) --line without --in -> exit 2	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) schema unwith/1	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) no candidate in UwRefused	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 34 refuses target-property-getter	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 41 refuses target-indexer	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 48 refuses target-call	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 59 refuses target-call	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 69 refuses target-constructor	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 76 refuses multiple-targets	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 83 refuses target-cast	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 90 refuses cast-after-side-effect	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 100 refuses null-type	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 111 refuses null-type	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 129 refuses unresolved-ancestor	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 142 refuses target-used-bare	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 160 refuses target-used-bare	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 170 refuses target-field-reassigned	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 185 refuses target-field-reassigned	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 192 refuses conditional-in-body	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 204 refuses closure-conditional	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 213 refuses anonymous-method	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 221 refuses inline-decl	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 234 refuses invisible-member	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 241 refuses nested-type-member	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) line 248 refuses inner-with-first	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) the fixture states at least 20 refusals (the parse of its comments did not go vacuous)	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) at least 17 distinct kinds	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) --plan writes nothing	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(c) candidates: all but the outer of the nested pair	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(c) the one refusal is inner-with-first	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(c) Count prefixed, member of the ANCESTOR, not the local	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(c) Value prefixed, member, not the local	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(c) Tag prefixed (a property of the ancestor)	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(c) Writeln stays bare	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(c) TObject.Free through the library is prefixed	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(c) a helper's member is prefixed	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(c) a variant-part field is prefixed	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(d) --library-db none: class targets refuse unresolved-ancestor	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(d) --library-db none: a record target stays a candidate	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(e) under-prefixed: exit 1	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(e) refusal rebind-after (the build passed: the proof caught it)	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(e) names the member -> the local	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(e) restored byte-identically	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(e) control: the under-prefixed text builds and prints another number	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(f) a rewrite that does not compile: compile-error, exit 1	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(f) rolled back byte-identically	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(f) a project that does not build: dirty-baseline, nothing written	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(g) applied, exit 0	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(g) no copy of the DB outlives the run	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(g) the after-proof compared refs	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(g) 7-bit ASCII	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(g) CRLF only	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(g) one with left: the outer of the nested pair	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(g) a silent-rebind name carries its prefix	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(g) as-cast prefix has its parentheses	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(g) the then-branch kept its begin..end	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(g) a block in a statement list is unwrapped	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(g) the program prints exactly what it printed	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(h) the outer with applies after a reindex	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(h) no with left	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(h) outer prefix on the name the inner left bare	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(h) the program still prints exactly what it printed	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(i) a file edited after the index refuses stale-file	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(j) no log folder is left in C:\TEMP by this run	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(k) the scope sees both forms of this run's folder and not a foreign run's	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	check-for-check
+autotest__run_unwith	(b) the fixture still states exactly the 22 refusal sites of the static label list	TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck	exe	twin-only (guards the static (b) label list against fixture drift)
+autotest__run_multi_project_rename	F1 fixture indexes (A, B, C via .dproj, D)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	F2 C (transitive, via DCC_UnitSearchPath) holds uShared -- else the FIXTURE is wrong	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	F3 premise: My_Const is a const-casing finding on line 6	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	P1 preview: rename-owners: 3 of 4 indexes (8e)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	P2 preview: rename-project lines for A, B and C, preferred A first (criterion 2, 14)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	P3 preview: no rename-project line for D (twin, same unit name, other path: 8a)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	P4 preview: the plan names the new name and per-project refs (criterion 11, 14)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	P5 preview writes nothing	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	P6 --json: the finding carries projects[] with name/index/refs (criterion 14)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	A1 apply: MyConst declared once in uShared, on the declaration line	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	A2 apply: uA, uB and uMid all read MyConst	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	A3 apply: no My_Const left in shared, A, B or C	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	A4 apply: twin\uShared.pas and uD byte-identical (Review Focus 2)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	A5 apply: rename-target counts match the real references (1 per project)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	S0 reset: uB declares a global MyConst	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	S1 the next candidate MY_CONST is chosen for ALL projects (Review Focus 1)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	S2 ... and written in shared, uA, uB and uMid; uB's own MyConst kept	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	S3 reset: uB declares MyConst AND MY_CONST	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	S4 single fix with every candidate taken in B writes nothing (criterion 9)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	S5 ... the LAST autofix line is the refusal and names project B	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	D0 reset: two consts; OtherConst taken in B; const_case PascalCase only	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	D1 batch: the free rename is applied in A, B and C	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	D2 batch: the taken one is left untouched everywhere	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	D3 batch: the drop is reported with the project (criterion 10)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	R0 reset	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	RP1 preview: a stale owner is reported index=stale with its changed-file count (Ruling 12)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	RP2 ... the preview did not write B.sqlite (size+mtime, -wal/-shm)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	RP3 ... does not block: the target is still planned apply	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	RP4 ... and writes no source file	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	R1 a stale owner is reindexed (rename-project: B index=reindexed)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	R2 ... and the apply is correct in uB at its NEW position	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	WD0 reset, then C.sqlite indexed from project A	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	WD1 preview: C is unverified, the reason names the tag and the rebuild	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	WD2 ... and the target is dropped for project C: unverified	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	WD3 --apply writes nothing	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	WD4 ... the last autofix line is the refusal naming project C	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	WD5 ... and C.sqlite was not reindexed (size+mtime, -wal/-shm)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	MM0 reset	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	MM1 preview: C is stale and names the member the index lacks (Ruling 12)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	MM2 ... does not block: the target is still planned apply	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	MM3 ... and writes nothing: no source, not C.sqlite	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	MM4 apply: C is reindexed	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	MM5 ... uLate is rewritten	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	MM6 ... and C counts both of its references	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	TM0 reset with uMid using uShared AND uExtra (absent at index time)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	TM1 preview: C is stale and names the transitive unit the index lacks (Ruling 12)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	TM2 ... and writes nothing: no source, not C.sqlite	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	TM3 apply: C is reindexed	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	TM4 ... uExtra is rewritten; no My_Const left in uMid or uExtra	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	TM5 ... and C counts both of its references	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	TM6 ... re-indexed C holds no My_Const symbol or reference	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	TM7 ... and project C COMPILES after the apply (dcc64, C.exe produced)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	W0 reset with a section E whose DB was never built	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	W1 a single-project unit still fixes (no refusal)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	W2 ... and names the project with no index: rename-unindexed: E (<db>)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	W3 ... and is not rename-unknown	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	W4 a shared unit: the rename still applies in A, B and C	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	W5 ... rename-owners counts only real indexes (3 of 4)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	W6 ... and the missing DB was not created	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	X0 reset	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	X1 an unreadable DB: nothing written (Review Focus 3)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	X2 ... rename-unknown names B.sqlite	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	X3 ... and the refusal is the last autofix line	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	L0 reset with a library section over shared\	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	L1 a library owner refuses the rename, nothing written (8d)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	L2 ... and the reason names the library	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	M0 reset	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	M1 a manifest that did not fully load: single fix writes nothing (8b, 9)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	M2 ... and the refusal names the manifest problem	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	V0 reset	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	V1 two owners, both unverified: single fix writes nothing (criterion 9)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	V2 ... the target is reported dropped, not silently gone	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	V3 ... and the last autofix line is the refusal	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	V4 batch: the same target is listed dropped (criterion 10), nothing written	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	K0 reset	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	K1 0 owners + an unreadable DB: single fix writes nothing (8c, 9)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	K2 ... rename-unknown names BAD.sqlite and the refusal says ownership unknown	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	N0 reset: default config (no brake)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	N1 batch preview with NO flag prints the plan for A, B and C	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	N2 ... no opt-out note, the preview writes nothing, and it says what it will rename	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	N3 --fix-naming is a no-op: the same plan	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	N4 reset (autofix_off lists const-casing)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	N4b the brake: the note names autofix_off, no rename plan, nothing renamed	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	N4c reset (default)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	N5 batch --fix --apply (no flag) renames in shared, uA, uB and uMid	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	N6 reset (default)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	N7 single-project batch with --fix-naming: rename-local: 1 (the IDE's single-project confirm count)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	N8 ... and no rename-local line without --fix-naming (criterion 15)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	U0 reset	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	U1 single-project unit: NO rename- lines (criterion 15)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	U2 ... and today's autofix line shape	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	Z1 the engine copy never loaded C:\Projects\.drag-lint.json	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check
+autotest__run_multi_project_rename	Z2 the real Micronite2027.sqlite and DMTEST.sqlite were not touched (size+mtime)	TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck	exe	check-for-check

@@ -867,6 +867,10 @@ uses
   DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
   DLT.Area.Ps2511 in 'areas\ps2511\DLT.Area.Ps2511.pas',
   DLT.Ps2511.UsesFixForcedLibraryUnit in 'areas\ps2511\DLT.Ps2511.UsesFixForcedLibraryUnit.pas';
+  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.Area.Ps2511c in 'areas\ps2511c\DLT.Area.Ps2511c.pas',
+  DLT.Ps2511c.Unwith in 'areas\ps2511c\DLT.Ps2511c.Unwith.pas',
+  DLT.Ps2511c.MultiProjectRename in 'areas\ps2511c\DLT.Ps2511c.MultiProjectRename.pas';
 
 const
   EXIT_FAILED = 1;

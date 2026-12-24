@@ -153,7 +153,7 @@ begin
   Writeln('rc.unknown=', Txt.Contains('X.sqlite: database disk image is malformed'));
   Writeln('rc.counts=', Txt.Contains('4 indexed project(s)') and Txt.Contains('37 index(es) checked'));
 
-  { rr: the engine's real refusal shape (run_multi_project_rename S4) }
+  { rr: the engine's real refusal shape (DLT.Ps2511c.MultiProjectRename S4) }
   Prev:= ParseRenamePreview(
     'rename-owners: 3 of 4 indexes'#13#10 +
     'rename-project: A index=fresh'#13#10 +
