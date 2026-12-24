@@ -468,7 +468,7 @@ begin
   Check('O6 unrelated class (TStringList, another table object): EConvertError', vHit = 2);
   Inc(vD0); { the TmcPLAINFIX of O6 was destroyed }
   { nil: the literal and a nil TPersistent go to the class overload (EConvertError, as TPersistent.Assign(nil));
-    a nil interface reaches the copy code of the Imc overload and raises EAccessViolation (unchanged from AssignI) }
+    a nil interface is refused by the Imc overload with the same exception (2.3; before that an EAccessViolation) }
   vHit := 0;
   try
     vDst.Assign(nil);
@@ -489,10 +489,10 @@ begin
   try
     vDst.Assign(vNilI);
   except
-    on E: EAccessViolation do
+    on E: EConvertError do
       Inc(vHit);
   end;
-  Check('O8 nil interface: EAccessViolation (the Imc overload reads Value), nothing freed', (vHit = 1) and (MicDestroyCount = vD0));
+  Check('O8 nil interface: EConvertError from the Imc overload, nothing freed', (vHit = 1) and (MicDestroyCount = vD0));
   vDstI := nil;
   vSrcI := nil;
   Check('O9 releasing the interfaces frees both objects', MicDestroyCount = vD0 + 2);
