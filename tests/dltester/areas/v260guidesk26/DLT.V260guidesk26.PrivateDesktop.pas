@@ -37,9 +37,9 @@ implementation
 
 uses
   Winapi.Windows,
-  System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
+  System.SysUtils,
   DUnitX.TestFramework,
   DLT.GuiDriver,
   DLT.Paths,

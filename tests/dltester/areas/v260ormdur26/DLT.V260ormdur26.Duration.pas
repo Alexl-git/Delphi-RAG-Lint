@@ -156,13 +156,13 @@ begin
   Assert.AreEqual(FRig.Text('bound' + U_PAS), FRig.Text('again' + U_PAS));
 
   var Second: string:= FRig.P('second.dlrepo');
-  R:= FRig.VerbOn(Second, 'init', []);
+  R:= FRig.VerbOn(Second, 'init', []);  // dl:ok split-variable@62be -- REVIEWED 2026-12-24 SELFLZ26: the result of the call above, asserted on the next line
   Assert.AreEqual(0, R.ExitCode, 'repo init: ' + Copy(R.Both, 1, MSG_LEN));
-  R:= FRig.VerbOn(Second, 'seed-fb', ['--ddl', FRig.P('again.sql'), '--apply']);
+  R:= FRig.VerbOn(Second, 'seed-fb', ['--ddl', FRig.P('again.sql'), '--apply']);  // dl:ok split-variable@7cb6 -- REVIEWED 2026-12-24 SELFLZ26: the result of the call above, asserted on the next line
   Assert.AreEqual(0, R.ExitCode, 'seed-fb: ' + Copy(R.Both, 1, MSG_LEN));
   Assert.AreEqual(Script, Ddl(FRig, Second, 'ddl2'), 'the script of the second repository');
   TDirectory.CreateDirectory(FRig.P('second\orm'));
-  R:= FRig.VerbOn(Second, 'gen-orm', ['--code-dir', FRig.P('second\orm'), '--apply', '--no-backup', '--no-manifest', OPT_BIND, BIND]);
+  R:= FRig.VerbOn(Second, 'gen-orm', ['--code-dir', FRig.P('second\orm'), '--apply', '--no-backup', '--no-manifest', OPT_BIND, BIND]);  // dl:ok split-variable@c13b -- REVIEWED 2026-12-24 SELFLZ26: the result of the call above, asserted on the next line
   Assert.AreEqual(0, R.ExitCode, 'gen-orm: ' + Copy(R.Both, 1, MSG_LEN));
   Assert.AreEqual(FRig.Text('bound' + U_PAS), FRig.Text('second' + U_PAS), 'the unit of the second repository');
 end;

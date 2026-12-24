@@ -14,6 +14,7 @@ type
   TDLTV260FileWritersTest = class
   public
     /// <summary>A writer, bare or qualified by its unit; also beside a path-text call.</summary>
+    /// <param name="pStatement">The one statement of the routine.</param>
     [TestCase('ForceDirectories', 'ForceDirectories(S);')]
     [TestCase('CreateDir', 'if CreateDir(S) then S := '''';')]
     [TestCase('DeleteFile', 'DeleteFile(S);')]
@@ -21,6 +22,7 @@ type
     [TestCase('Qualified', 'System.SysUtils.DeleteFile(S);')]
     procedure Writer_Touches(const pStatement: string);
     /// <summary>Control: an object's own method, a call without arguments, path text and a query touch nothing.</summary>
+    /// <param name="pStatement">The one statement of the routine.</param>
     [TestCase('ObjectMethod', 'O.DeleteFile(S);')]
     [TestCase('NoArguments', 'CreateDir;')]
     [TestCase('PathText', 'S := TPath.Combine(S; S);')]

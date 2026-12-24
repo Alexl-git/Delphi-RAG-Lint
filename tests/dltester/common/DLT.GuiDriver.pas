@@ -386,7 +386,7 @@ begin
   end;
 end;
 
-procedure TDLGuiApp.EndTree;
+procedure TDLGuiApp.EndTree;  // dl:ok method-order@ac3b -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
   if FProcess <> 0 then
     TDLGuiStop.CloseWindows(FProcess, FPid, FDesktop);

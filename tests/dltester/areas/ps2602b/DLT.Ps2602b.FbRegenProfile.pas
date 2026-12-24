@@ -59,7 +59,7 @@ const
     'each of the 4 build configurations printed its line twice');
 
 /// <summary>Runs the tests exe in profile mode against the embedded Firebird.</summary>
-function Profile(const pBin, pModule, pEmbed, pWork: string): string;
+function Profile(const pBin, pModule, pEmbed, pWork: string): string;  // dl:ok primitive-obsession@db8a -- REVIEWED 2026-12-24 SELFLZ26: parts of one call of a test helper, named at the parameter
 begin
   var SavedFb: string:= TDLFbScratch.UseEmbed(pEmbed);
   var SavedEmbed: string:= SwapEnv('DL_TEST_FB_EMBED', pEmbed);

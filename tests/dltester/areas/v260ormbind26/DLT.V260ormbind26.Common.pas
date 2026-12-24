@@ -29,6 +29,7 @@ type
     FFx: TC4Fx;
   public
     /// <summary>The scratch repository file.</summary>
+    /// <returns>Its full path.</returns>
     function Repo: string;
     /// <summary>Creates the folder, copies the area's fixture files and seeds r.dlrepo from pScript.</summary>
     /// <param name="pTag">Name of the scratch folder.</param>
@@ -39,20 +40,38 @@ type
     /// <summary>Deletes the scratch folder.</summary>
     destructor Destroy; override;
     /// <summary>gen-orm and gen-dataservice of every table into pDir, both with pExtra appended.</summary>
+    /// <param name="pDir">Output folder below the scratch folder.</param>
+    /// <param name="pExtra">Switches appended to the command line.</param>
     /// <exception cref="EOrmBind26Setup">A run ended with an exit code other than 0.</exception>
     procedure Generate(const pDir: string; const pExtra: TArray<string>);
     /// <summary>update-orm over pDir with pExtra appended; the caller judges the exit code.</summary>
+    /// <param name="pDir">Folder generated before.</param>
+    /// <param name="pExtra">Switches appended to the command line.</param>
+    /// <returns>Exit code and output of the run.</returns>
     function Update(const pDir: string; const pExtra: TArray<string>): TDLProcResult;
     /// <summary>Any engine run on r.dlrepo: `repo pSub --repo r.dlrepo pExtra`.</summary>
+    /// <param name="pSub">Sub-verb of repo.</param>
+    /// <param name="pExtra">Switches appended to the command line.</param>
+    /// <returns>Exit code and output of the run.</returns>
     function Verb(const pSub: string; const pExtra: TArray<string>): TDLProcResult;
     /// <summary>Runs repo &lt;pSub&gt; on another repository file.</summary>
+    /// <param name="pRepo">The repository file.</param>
+    /// <param name="pSub">Sub-verb of repo.</param>
+    /// <param name="pExtra">Switches appended to the command line.</param>
+    /// <returns>Exit code and output of the run.</returns>
     function VerbOn(const pRepo, pSub: string; const pExtra: TArray<string>): TDLProcResult;
     /// <summary>Text of a file of the scratch folder.</summary>
+    /// <param name="pName">Name relative to the scratch folder.</param>
+    /// <returns>The text.</returns>
     function Text(const pName: string): string;
     /// <summary>Full path of a file of the scratch folder.</summary>
+    /// <param name="pName">Name relative to the scratch folder.</param>
+    /// <returns>The full path.</returns>
     function P(const pName: string): string;
     /// <summary>dcc64 of fixture program pProgram (copied as .dpr.txt) against the units of pDir, then runs it with a
     /// private embedded Firebird 4 in the folder fb beside the exe.</summary>
+    /// <param name="pDir">Folder of the generated units.</param>
+    /// <param name="pProgram">Name of the fixture program, without extension.</param>
     /// <returns>'' when it compiled and ended with exit code 0, else what went wrong.</returns>
     function CompileAndRun(const pDir, pProgram: string): string;
     /// <summary>The scratch folder, for direct file access.</summary>

@@ -190,7 +190,7 @@ begin
     R:= TT2i.Lf(Run1.Both);
     { 2.6: the i unit has a changed column (AAA) and its u unit cannot be read, so the i unit is left unchanged too (the label is the
       ported one); that another TABLE is still written: area v260ormwhole26 }
-    FRec.Add('U3', (Run1.ExitCode = 5) and C4Rx(R, 'the unit set of table ORDERS is left unchanged') and C4Rx(R, 'skipped .*uORDERS\.PAS: REFUSED.*without an end marker: DB-RAD 4') and Same(Uu, Hu) and (ReadAnsi(Iu) = Iold) and C4Rx(R, '0 written'), R);
+    FRec.Add('U3', (Run1.ExitCode = 5) and C4Rx(R, 'the unit set of table ORDERS is left unchanged') and C4Rx(R, 'skipped .*uORDERS\.PAS: REFUSED.*without an end marker: DB-RAD 4') and Same(Uu, Hu) and (ReadAnsi(Iu) = Iold) and C4Rx(R, '0 written'), R);  // dl:ok boolean-expression-complexity@c401 -- REVIEWED 2026-12-24 SELFLZ26: one check of the twin with its four expected texts
     WriteAnsi(Iu, Iold);
     var Hi: TBytes:= TFile.ReadAllBytes(Iu);
     Run1:= TDLEngine.Run(['repo', 'update-orm', '--repo', Rp, '--code-dir', O, '--table', 'ORDERS', '--no-backup'], Fx.Work);

@@ -548,7 +548,7 @@ begin
               Sleep(SETTLE_MS);
               var D2: HWND:= GetDialog(Pid);
               if D2 <> 0 then
-                CloseDialog(D2);
+                CloseDialog(D2);  // dl:ok function-result-ignored@168b -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
               FRec.Add(CS[60], Sha(GJson) = GBefore);
             end;
             var Pcs: TArray<HWND>:= nil;
@@ -588,7 +588,7 @@ begin
               var D3: HWND:= WaitDialog(Pid, FORM_WAIT_MS);
               FRec.Add(CS[64], D3 <> 0, DescribeTop(Pid));
               if D3 <> 0 then
-                CloseDialog(D3);
+                CloseDialog(D3);  // dl:ok function-result-ignored@bdc7 -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
               Sleep(SETTLE_MS);
               FRec.Add(CS[65], Sha(GJson) = GBefore);
             end;
@@ -601,7 +601,7 @@ begin
               var Ok: Boolean:= WaitEnabled(Save, True, FORM_WAIT_MS);
               var D4: HWND:= GetDialog(Pid);
               if D4 <> 0 then
-                CloseDialog(D4);
+                CloseDialog(D4);  // dl:ok function-result-ignored@ec24 -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
               FRec.Add(CS[67], Ok);
               FRec.Add(CS[68], D4 = 0);
             end;

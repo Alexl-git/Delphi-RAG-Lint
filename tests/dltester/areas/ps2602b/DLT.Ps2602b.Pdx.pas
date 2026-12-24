@@ -45,7 +45,7 @@ type
     /// <param name="pType">Value of "t".</param>
     /// <param name="pIndex">0 = the first.</param>
     /// <returns>The message (owned by this object), nil when there is none.</returns>
-    function Msg(const pType: string; pIndex: Integer = 0): TJSONObject;
+    function Msg(const pType: string; pIndex: Integer = 0): TJSONObject;  // dl:ok default-parameter@907d -- REVIEWED 2026-12-24 SELFLZ26: test helper; most checks want the default
     /// <summary>The value of one key of an error answer.</summary>
     /// <param name="pId">Id of the request that failed.</param>
     /// <param name="pKey">code, native, message.</param>
@@ -130,7 +130,7 @@ type
     /// <param name="pPeak">Receives the peak working set in bytes, 0 when unreadable.</param>
     /// <returns>Exit code.</returns>
     /// <exception cref="EPdxRun">The limit was reached (the process is killed).</exception>
-    class function Raw(const pExe, pIn, pOut, pErr: string; pTimeoutMs: Cardinal; out pPeak: UInt64): Integer;
+    class function Raw(const pExe, pIn, pOut, pErr: string; pTimeoutMs: Cardinal; out pPeak: UInt64): Integer;  // dl:ok primitive-obsession@6590 -- REVIEWED 2026-12-24 SELFLZ26: parts of one call of a test helper, named at the parameter
   end;
 
 const
@@ -255,7 +255,7 @@ begin
 end;
 
 /// <summary>Starts pExe with the three redirect files; the handles this process holds are closed again.</summary>
-function Spawn(const pExe, pIn, pOut, pErr: string): TProcessInformation;
+function Spawn(const pExe, pIn, pOut, pErr: string): TProcessInformation;  // dl:ok data-clump@e252, primitive-obsession@e252 -- REVIEWED 2026-12-24 SELFLZ26: the parts of one call of a test helper; a record would be filled and read once; REVIEWED 2026-12-24 SELFLZ26: parts of one call of a test helper, named at the parameter
 begin
   var Si: TStartupInfo:= Default(TStartupInfo);
   Si.cb:= SizeOf(Si);
@@ -284,24 +284,24 @@ end;
 class function TPdx.Raw(const pExe, pIn, pOut, pErr: string; pTimeoutMs: Cardinal; out pPeak: UInt64): Integer;
 begin
   pPeak:= 0;
-  var Pi: TProcessInformation:= Spawn(pExe, pIn, pOut, pErr);
+  var Proc: TProcessInformation:= Spawn(pExe, pIn, pOut, pErr);
   try
-    if WaitForSingleObject(Pi.hProcess, pTimeoutMs) <> WAIT_OBJECT_0 then
+    if WaitForSingleObject(Proc.hProcess, pTimeoutMs) <> WAIT_OBJECT_0 then
     begin
-      TerminateProcess(Pi.hProcess, 1);
-      WaitForSingleObject(Pi.hProcess, KILL_MS);
+      TerminateProcess(Proc.hProcess, 1);
+      WaitForSingleObject(Proc.hProcess, KILL_MS);
       raise EPdxRun.CreateFmt('module %s did not exit in %d s', [pExe, pTimeoutMs div MSecsPerSec]);
     end;
     var Code: DWORD:= 0;
-    Win32Check(GetExitCodeProcess(Pi.hProcess, Code));
+    Win32Check(GetExitCodeProcess(Proc.hProcess, Code));
     Result:= Integer(Code);
     var Mem: TProcessMemoryCounters:= Default(TProcessMemoryCounters);
     Mem.cb:= SizeOf(Mem);
-    if GetProcessMemoryInfo(Pi.hProcess, @Mem, SizeOf(Mem)) then
+    if GetProcessMemoryInfo(Proc.hProcess, @Mem, SizeOf(Mem)) then
       pPeak:= Mem.PeakWorkingSetSize;
   finally
-    CloseHandle(Pi.hThread);
-    CloseHandle(Pi.hProcess);
+    CloseHandle(Proc.hThread);
+    CloseHandle(Proc.hProcess);
   end;
 end;
 
@@ -333,26 +333,26 @@ begin
   inherited;
 end;
 
-procedure TPdxRun.Split;
+procedure TPdxRun.Split;  // dl:ok method-order@ddcd -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
-  var Pos: Integer:= 0;
-  while Pos < Length(FOut) do
+  var At: Integer:= 0;
+  while At < Length(FOut) do
   begin
-    FNoise:= (Length(FOut) - Pos < PDX_HEADER) or (FOut[Pos] <> Ord('D')) or (FOut[Pos + 1] <> Ord('L'));
+    FNoise:= (Length(FOut) - At < PDX_HEADER) or (FOut[At] <> Ord('D')) or (FOut[At + 1] <> Ord('L'));
     if FNoise then
       Exit;
-    var Size: Int64:= PCardinal(@FOut[Pos + 4])^;
-    FNoise:= Pos + PDX_HEADER + Size > Length(FOut);
+    var Size: Int64:= PCardinal(@FOut[At + 4])^;
+    FNoise:= At + PDX_HEADER + Size > Length(FOut);
     if FNoise then
       Exit;
     var F: TPdxFrame;
-    F.Kind:= Char(FOut[Pos + 2]);
-    F.Start:= Pos + PDX_HEADER;
+    F.Kind:= Char(FOut[At + 2]);
+    F.Start:= At + PDX_HEADER;
     F.Len:= Integer(Size);  { at most Length(FOut), checked above }
     FFrames:= FFrames + [F];
     if F.Kind = 'J' then
       FMsgs.Add(TJSONObject.ParseJSONValue(TEncoding.UTF8.GetString(FOut, F.Start, F.Len), False, True) as TJSONObject);
-    Pos:= F.Start + F.Len;
+    At:= F.Start + F.Len;
   end;
 end;
 

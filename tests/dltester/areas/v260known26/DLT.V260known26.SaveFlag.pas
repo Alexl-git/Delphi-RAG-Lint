@@ -14,11 +14,13 @@ type
   TDLTV260SaveFlagTest = class
   public
     /// <summary>A verb without --save: exit 3 and the message.</summary>
+    /// <param name="pVerb">The verb and its arguments.</param>
     [TestCase('Query', 'query --name X')]
     [TestCase('RepoGenOrmTests', 'repo gen-orm-tests')]
     [TestCase('Rules', 'rules')]
     procedure Refused(const pVerb: string);
     /// <summary>Control: the verbs that take --save do not refuse the switch.</summary>
+    /// <param name="pVerb">The verb and its arguments.</param>
     [TestCase('Compare', 'compare')]
     [TestCase('Metrics', 'metrics')]
     [TestCase('RepoGenOrm', 'repo gen-orm')]
@@ -31,7 +33,6 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.Process,
   DLT.WorkDir,
   DLT.V260known26.Common;
 

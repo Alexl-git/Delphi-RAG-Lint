@@ -197,7 +197,7 @@ end;
 /// <param name="pSink">Receives each check.</param>
 /// <param name="pWriteControls">True = also run the two controls on a scratch copy (the runner's non-quiet run).</param>
 /// <returns>The SKIP reason; empty when the guard ran.</returns>
-function RunGuard(const pRoot: string; pUpdate: Boolean; const pSink: TCheckSink; pWriteControls: Boolean): string;  // dl:ok boolean-flag-parameter@c37e -- REVIEWED 2026-12-24 PS26-04A: mirrors the runner's -Update and non-quiet (self-test) switches one to one
+function RunGuard(const pRoot: string; pUpdate: Boolean; const pSink: TCheckSink; pWriteControls: Boolean): string;  // dl:ok boolean-flag-parameter@c37e, data-clump@c37e -- REVIEWED 2026-12-24 PS26-04A: mirrors the runner's -Update and non-quiet (self-test) switches one to one; REVIEWED 2026-12-24 SELFLZ26: the parts of one call of a test helper; a record would be filled and read once
 begin
   Result:= '';
   if not TDirectory.Exists(pRoot) then
@@ -237,7 +237,7 @@ begin
     begin
       var Pointers: Integer:= 0;
       for var N: string in Notes do
-        if TRegEx.IsMatch(ExtractFileName(N), 'editor-integration', [roIgnoreCase]) then
+        if TRegEx.IsMatch(ExtractFileName(N), 'editor-integration', [roIgnoreCase]) then  // dl:ok regex-created-in-loop@0beb -- REVIEWED 2026-12-24 SELFLZ26: a few hundred short lines, read once per guard run
           Inc(Pointers);
       var EiN: Integer:= 0;
       for var E: string in FilesIn(EiDir, '*.md') do
@@ -338,7 +338,7 @@ begin
           TFile.Copy(Idx, TPath.Combine(Scratch, INDEX_FILE), True);  // dl:ok taint-path-traversal@f3ce -- REVIEWED 2026-12-24 PS26-04A: test harness reads the tree named by DLTESTER_BACKLOG_DOCS / DLTESTER_JOBS_REPO (the runner's -Root / -RepoRoot, set by the tester's own caller); read-only, no untrusted input
         TFile.WriteAllText(TPath.Combine(Scratch, PLANT_NAME), PLANT_TEXT, TEncoding.ASCII);
         var Planted: Boolean:= False;
-        RunGuard(Scratch, False,
+        RunGuard(Scratch, False,  // dl:ok function-result-ignored@5557 -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
           procedure(const pId: string; pOk: Boolean; const pDetail: string)
           begin
             if (pId = ID_HEADER) and not pOk and pDetail.Contains(PLANT_NAME) then
@@ -353,7 +353,7 @@ begin
           T:= TRegEx.Replace(T, 'dl:counts\s+total=\d+\s+open=\d+\s+retired=\d+', 'dl:counts total=' + DRIFT + ' open=' + DRIFT + ' retired=' + DRIFT, [roIgnoreCase]);
           T:= RewriteGroups(T, '(?m)^(>?\s*\|\s*`open`\s*\|[^|]*\|\s*)(\d+)', ['', DRIFT]);
           TFile.WriteAllText(SIdx, T, TUTF8Encoding.Create(False));
-          RunGuard(Scratch, True, procedure(const pId: string; pOk: Boolean; const pDetail: string) begin end, False);
+          RunGuard(Scratch, True, procedure(const pId: string; pOk: Boolean; const pDetail: string) begin end, False);  // dl:ok function-result-ignored@173d -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
           var U: string:= TFile.ReadAllText(SIdx, TEncoding.UTF8);
           // retired = terminal notes only here: the scratch copy has no INBOX-Done folder
           var OkU: Boolean:= TRegEx.IsMatch(U, Format('dl:counts\s+total=%d\s+open=%d\s+retired=%d\b', [Total, Open, Term]), [roIgnoreCase])

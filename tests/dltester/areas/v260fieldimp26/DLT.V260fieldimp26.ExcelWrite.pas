@@ -100,11 +100,12 @@ begin
   end;
 end;
 
-procedure TDLV260ExcelWrite.RunGroup(const pGroup: string; pFloor: Integer; pControls: Boolean);
+procedure TDLV260ExcelWrite.RunGroup(const pGroup: string; pFloor: Integer; pControls: Boolean);  // dl:ok method-could-be-static@e6fe -- REVIEWED 2026-12-24 SELFLZ26: helper of a DUnitX fixture, kept beside the tests that call it
 var
   VFixture: TPmConfFixture;
   VLines: TStringList;
-  VRan, VFailed: Integer;
+  VRan: Integer;
+  VFailed: Integer;
 begin
   VLines := TStringList.Create;
   VFixture := TPmConfExcelFixture.Create(BIG_ROWS);
@@ -137,7 +138,8 @@ procedure TDLV260ExcelWrite.BentReadBackFails;
 var
   VFixture: TPmConfFixture;
   VLines: TStringList;
-  VRan, VFailed: Integer;
+  VRan: Integer;  // dl:ok local-only-out-arg@ba4f -- REVIEWED 2026-12-24 SELFLZ26: the callee fills it for its other callers; this test asserts on the text or the result
+  VFailed: Integer;  // dl:ok local-only-out-arg@a95f -- REVIEWED 2026-12-24 SELFLZ26: the callee fills it for its other callers; this test asserts on the text or the result
 begin
   VLines := TStringList.Create;
   VFixture := TBentReadBackFixture.Create(BIG_ROWS);

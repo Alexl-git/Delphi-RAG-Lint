@@ -15,12 +15,18 @@ type
   TDLTV260ParseErrorsTest = class
   public
     /// <summary>A Delphi unit: the error sits inside pDepth nested ifs. Deep is the defect, Shallow and NoError are controls.</summary>
+    /// <param name="pDepth">Number of nested ifs.</param>
+    /// <param name="pStatement">The innermost statement.</param>
+    /// <param name="pErrors">Expected parse-errors count.</param>
     [TestCase('Deep20', '20,A:= A B,1')]
     [TestCase('Deep60', '60,A:= A B,1')]
     [TestCase('Shallow', '3,A:= A B,1')]
     [TestCase('DeepNoError', '20,A:= 2,0')]
     procedure Pas(pDepth: Integer; const pStatement: string; pErrors: Integer);
     /// <summary>A form file: the error sits inside pDepth nested objects.</summary>
+    /// <param name="pDepth">Number of nested objects.</param>
+    /// <param name="pLeft">Value of the innermost Left property; empty is the error.</param>
+    /// <param name="pErrors">Expected parse-errors count.</param>
     [TestCase('Deep40', '40,,1')]
     [TestCase('Shallow', '3,,1')]
     [TestCase('DeepNoError', '40,3,0')]
@@ -33,7 +39,6 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
-  DLT.Process,
   DLT.WorkDir,
   DLT.V260known26.Common;
 

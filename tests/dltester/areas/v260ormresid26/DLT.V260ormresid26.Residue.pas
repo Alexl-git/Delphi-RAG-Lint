@@ -189,7 +189,7 @@ begin
   GenServer('srvold', 'legacy');
 end;
 
-procedure TDLV260OrmResid26.RunProbe;
+procedure TDLV260OrmResid26.RunProbe;  // dl:ok method-order@86e8 -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
   if not TT4eDcc.Available then
     raise EOrmResid26Setup.Create('no compiler: ' + T4E_RSVARS);
@@ -208,7 +208,7 @@ begin
     Calls:= Calls + ' C' + S.Table + ';';  // dl:ok concat-in-loop@b46c -- REVIEWED 2026-12-23 v260 ORMRESID26: seven lines of a probe program
     Asks:= Asks + Format('  Stored(''%0:s'', ''SELECT CAST(CAST(''''%1:s'''' AS %2:s) AS TIMESTAMP) FROM RDB$DATABASE'');', [S.Table, S.Literal, S.ColType]) + #13#10;  // dl:ok concat-in-loop@d885 -- REVIEWED 2026-12-23 v260 ORMRESID26: seven lines of a probe program
   end;
-  FGen.Put('probe\P26.dpr', Format(PROBE_HEAD, [UsesText]) + Body + 'begin' + #13#10 + (if FHasFirebird then '  Offset;' + #13#10 + Asks else '') +
+  FGen.Put('probe\P26.dpr', Format(PROBE_HEAD, [UsesText]) + Body + 'begin' + #13#10 + (if FHasFirebird then '  Offset;' + #13#10 + Asks else '') +  // dl:ok duplicate-code@a2fe -- REVIEWED 2026-12-24 SELFLZ26: fixture set-up of one test area; areas share no code but the common units
     '  for F in [''' + string.Join(''', ''', FORMATS) + '''] do' + #13#10 + '  begin' + #13#10 + '    FormatSettings:= TFormatSettings.Create(F);' + #13#10 +
     '   ' + Calls + #13#10 + '  end;' + #13#10 + 'end.' + #13#10);
   var Search: string:= FGen.P('orm') + ';' + FGen.P('srv') + ';' + TDLPaths.Repo(STUB_DIR);

@@ -71,9 +71,16 @@ const
 
 type
   TTypeRow = record
-    Tag, Sql, Assign, Literal, Same: string;
+    Tag: string;
+    Sql: string;
+    Assign: string;
+    Literal: string;
+    Same: string;
     { the expected results: data column legacy / current, key column legacy / current }
-    Data, DataNew, Key, KeyNew: string;
+    Data: string;
+    DataNew: string;
+    Key: string;
+    KeyNew: string;
   end;
 
 const

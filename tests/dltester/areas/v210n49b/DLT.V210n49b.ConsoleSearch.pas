@@ -236,7 +236,7 @@ begin
     begin
       lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
       try
-        Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 200), 'list');
+        Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 200), 'list');  // dl:ok large-magic-number@7883 -- REVIEWED 2026-12-24 SELFLZ26: least number of commands the console must list
         lApp.SetText('edtSearch', 'qfc');
         Assert.IsTrue(lApp.WaitTreeCount('trvSearchResults', 1), 'initials hit on the real catalogue');
         lApp.SelectTreeItem('trvSearchResults', 'query find-callers');

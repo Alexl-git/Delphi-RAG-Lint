@@ -36,7 +36,6 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.RegularExpressions,
-  DLT.Engine,
   DLT.TwinKit;
 
 const

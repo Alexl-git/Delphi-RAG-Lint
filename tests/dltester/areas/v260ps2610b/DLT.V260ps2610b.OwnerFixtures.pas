@@ -143,8 +143,8 @@ begin
     var HasCycles: Boolean:= Assigned(Cy.J) and Cy.J.TryGetValue<TJSONArray>('cycles', Cycles);
     if HasCycles and (Cycles.Count > 0) then
     begin
-      Cycles.Items[0].TryGetValue<string>('edge', Edge);
-      Cycles.Items[0].TryGetValue<string>('verdict', Verdict);
+      Cycles[0].TryGetValue<string>('edge', Edge);
+      Cycles[0].TryGetValue<string>('verdict', Verdict);
     end;
     FRec.Add(CF_EXIT, Cy.Code = 0, 'exit=' + IntToStr(Cy.Code) + ' ' + Cy.Out);
     FRec.Add(CF_ONE, HasCycles and (Cycles.Count = 1), (if HasCycles then 'groups=' + IntToStr(Cycles.Count) else 'no json'));
@@ -202,7 +202,7 @@ begin
     var Req: TJSONObject:= TJSONObject.Create;
     try
       Req.AddPair('schema', 'convert-request/1');
-      Req.AddPair('written', FormatDateTime('yyyy-mm-dd"T"hh:nn:ss', Now));
+      Req.AddPair('written', FormatDateTime('yyyy-mm-dd"T"hh:nn:ss', Now));  // dl:ok local-time-as-instant@28a8 -- REVIEWED 2026-12-24 SELFLZ26: written as a note into a test request, never compared
       Req.AddPair('source', 'owner-sandbox');
       Req.AddPair('ide_pid', TJSONNumber.Create(0));
       Req.AddPair('scope', 'selected');

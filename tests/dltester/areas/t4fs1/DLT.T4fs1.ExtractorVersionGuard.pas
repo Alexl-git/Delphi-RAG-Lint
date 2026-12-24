@@ -38,7 +38,7 @@ const
 /// <param name="pHash">Receives the SHA-256 of the extraction surface; pVersion + '|' + pHash is the line the baseline must hold.</param>
 /// <param name="pFailed">Receives the red check ids with their detail.</param>
 /// <returns>The number of red checks; 0 = the guard passes.</returns>
-function ExtractorGuardRun(const pRepo: string; out pVersion, pHash, pFailed: string): Integer;
+function ExtractorGuardRun(const pRepo: string; out pVersion, pHash, pFailed: string): Integer;  // dl:ok primitive-obsession@dedc -- REVIEWED 2026-12-24 SELFLZ26: parts of one call of a test helper, named at the parameter
 
 /// <summary>Copies what the guard reads (src\**\*.pas and the baseline) from this checkout into a scratch root.</summary>
 /// <param name="pDest">Scratch root; created when missing, files in it are overwritten.</param>

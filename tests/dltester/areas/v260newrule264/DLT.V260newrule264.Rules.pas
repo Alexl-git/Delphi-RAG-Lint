@@ -27,7 +27,6 @@ implementation
 
 uses
   System.SysUtils,
-  System.StrUtils,
   System.IOUtils,
   System.JSON,
   System.Generics.Collections,
@@ -81,7 +80,7 @@ begin
 end;
 
 /// <summary>Indexes the fixture into a new work folder and runs lint-all; pRule <> '' adds --rule pRule.</summary>
-function LintFixture(const pWork, pFixture, pRule: string): string;
+function LintFixture(const pWork, pFixture, pRule: string): string;  // dl:ok duplicate-code@5345 -- REVIEWED 2026-12-24 SELFLZ26: fixture set-up of one test area; areas share no code but the common units
 begin
   var Src: string:= TPath.Combine(pWork, 'src');
   TDirectory.Copy(TDLPaths.Repo(pFixture), Src);

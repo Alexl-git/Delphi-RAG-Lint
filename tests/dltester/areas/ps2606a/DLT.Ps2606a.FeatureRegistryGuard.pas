@@ -41,7 +41,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.DateUtils,
-  System.RegularExpressions,
   DLT.Paths,
   DLT.Process,
   DLT.T4e.FeatureGen;
@@ -88,7 +87,7 @@ begin
   pFx.Put('fresh\' + FG_DIR + '\featuregen.exe', 'x');
   TFile.SetLastWriteTimeUtc(Exe, IncHour(TTimeZone.Local.ToUniversalTime(Now), -1));
   var Old: string:= FeatureGenStaleReason(Root);
-  TFile.SetLastWriteTimeUtc(Exe, IncHour(TTimeZone.Local.ToUniversalTime(Now), 1));
+  TFile.SetLastWriteTimeUtc(Exe, IncHour(TTimeZone.Local.ToUniversalTime(Now), 1));  // dl:ok argument-equals-default@827b -- REVIEWED 2026-12-24 SELFLZ26: the hour is the point of the control, spelled out
   var Fresh: string:= FeatureGenStaleReason(Root);
   Result:= Missing.Contains('is missing') and Old.Contains('older than its sources') and (Fresh = '');
   pDetail:= 'missing: "' + Missing + '", stale: "' + Old + '", fresh: "' + Fresh + '"';

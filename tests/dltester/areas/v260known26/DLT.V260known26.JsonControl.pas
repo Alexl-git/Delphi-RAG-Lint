@@ -39,7 +39,6 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DLT.Process,
   DLT.WorkDir,
   DLT.V260known26.Common;
 
@@ -67,7 +66,7 @@ begin
   Result:= TPath.Combine(FDir, 'ctl.sqlite');
 end;
 
-procedure TDLTV260JsonControlTest.CheckJson(const pArgs: TArray<string>);
+procedure TDLTV260JsonControlTest.CheckJson(const pArgs: TArray<string>);  // dl:ok method-order@48bf -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
   var Answer: string:= EngineExits(0, FDir, pArgs + ['--db', Db, '--json']).StdOut;
   Assert.Contains(Answer, ESCAPED, 'the character is escaped');
