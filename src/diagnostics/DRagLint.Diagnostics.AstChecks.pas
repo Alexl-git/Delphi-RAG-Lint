@@ -1183,6 +1183,7 @@ uses
   DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }  // dl:ok circular-uses@de84 -- REVIEWED 2026-12-21: existing unit cycle through ParseCache, broken by interface-only coupling; tracked by the cycles verb, not new in this slice
   DRagLint.V220.TypeOnlyFacts, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
   DRagLint.Diagnostics.ParseCache,
+  DRagLint.Diagnostics.TextOrigin, { FPFIX26-6: string comparisons that are exact by construction }
   DRagLint.Analysis.Flow.Lattices, { ForEachRebindingArg, TParamModeLookup: the refill rule of use-after-free }
   DRagLint.Diagnostics.FlowChecks, { MakeParamModeLookup }
   System.Math,
@@ -3274,6 +3275,7 @@ var
   Scopes  : TObjectList<TDictionary<string,string>>; { INLINEVAR-SCOPE: routine / block decl maps, innermost last }
   ScopeEnd: TObjectList<TDictionary<string,Int64>>;  { parallel: an inline var's statement end byte; empty for a routine }
   Reader  : TExprTypeReader;  { 1.45 la: F1 types of dotted / call operands; nil without a store (OperandType) }
+  Origin  : TTextOrigin;      { FPFIX26-6: where the sides of a string comparison come from }
 
   { v11 (M1): the store's resolved category for a declared type text, or
     tcUnknown when there is no store / it can't resolve (caller then falls back
@@ -4015,6 +4017,8 @@ var
              and not BothCaseNormalised(L, R) and not IsTokenVsLiteral(L, R)
              and not InsideAssertCall(L)
              and not (OperandIsCodeTokenLiteral(L) or OperandIsCodeTokenLiteral(R));
+    { 2.6 FPFIX26-6: one letter case on both sides, a command-line switch or a closed list of codes }
+    if Result then Result:= not Origin.IsExactByDesign(L, R);
   end;
 
   { 2.6 TYPEAWARECAP26: one rule's finding, up to TA_MAX_PER_RULE of that rule per file. The count is per rule, so what
@@ -4703,6 +4707,7 @@ begin
   end;
   Src:= PF.Src;
   Reader:= nil;
+  Origin:= nil;
   FillChar(Reported, SizeOf(Reported), 0);
   Findings:= TList<TLintFinding>.Create;
   TypeMap := TDictionary<string,string>.Create;
@@ -4713,6 +4718,7 @@ begin
   ScopeEnd:= TObjectList<TDictionary<string,Int64>>.Create(True);
   try
     if (AStore <> nil) and (AFileId > 0) then Reader:= TExprTypeReader.Create(AStore, ALibStore, AFileId, Src);
+    Origin:= TTextOrigin.Create(PF.Tree.RootNode, Src, Reader);
     if PF.Tree <> nil then
     begin
       CollectDeclTypes(PF.Tree.RootNode, Src, TypeMap, True); { inline `var X: T` too (Gitea #5) }
@@ -4726,6 +4732,7 @@ begin
   finally
     for var Ml in EnumMems.Values do Ml.Free;
     EnumMems.Free;
+    Origin.Free;
     Reader.Free;
     ScopeEnd.Free;
     Scopes.Free;
@@ -7956,6 +7963,21 @@ begin
       Exit(True);
 end;
 
+{ FPFIX26-6: a function of any type whose name begins with a verb of doing (`NextID`, `RunAll`, `TakeRow`, `ExecuteDml`):
+  the name says that it acts, the result is what the action gave. `RunCount` / `LoadFactor` name a value and stay a query;
+  so does `NewName`, where `New` is an adjective. }
+function IsVerbCommand(const ADefProc: TTSNode; const ASrc: TBytes): Boolean;
+begin
+  var Hdr: TTSNode:= ADefProc.ChildByField('header');
+  if Hdr.IsNull then Exit(False);
+  var Nm: string:= Trim(SrcText(Hdr.ChildByField('name'), ASrc));
+  Nm:= Copy(Nm, Nm.LastIndexOf('.') + 2, MaxInt);
+  Result:= TRegEx.IsMatch(Nm, '^(Next|Take|Pop|Push|Dequeue|Enqueue|Run|Exec|Execute|Await|Wait|Acquire|Apply|Start|Stop|Resume|' +
+      'Process|Parse|Seek|Send|Receive|Post|Save|Load|Read|Write|Open|Close|Connect|Add|Insert|Delete|Remove|Register|Reserve|' +
+      'Allocate|Refuse|Fail|NewInstance)($|[A-Z0-9_])')
+    and not TRegEx.IsMatch(Nm, '(Count|Length|Size|Total|Factor|Time|Name|Index|State|Status|Mode|Only)$');
+end;
+
 class function TAstChecker.CheckSeparateQueryFromModifier(const AFile: string): TArray<TLintFinding>;
 var
   Src     : TBytes;
@@ -7986,6 +8008,33 @@ var
     Result:= (not Hdr.IsNull) and (not Hdr.ChildByField('type').IsNull);
   end;
 
+  { FPFIX26-6: a write under a test that the field is still empty (`if FX = nil then`, `if not Assigned(FX) then`,
+    `if not FLoaded then FLoaded:= True`) creates or loads something on first use: the caller sees the same answer. }
+  function IsFirstUseWrite(const AAssign, ABody: TTSNode; const AField: string): Boolean;
+  begin
+    var Name: string:= TRegEx.Escape(AField);
+    var Empty: TRegEx:= TRegEx.Create('^\(?\s*((Self\.)?' + Name + '\s*=\s*(nil|'''')|not\s+Assigned\s*\(\s*(Self\.)?' + Name +
+      '\s*\)|not\s+(Self\.)?' + Name + ')\s*\)?$', [roIgnoreCase]);
+    var Child: TTSNode:= AAssign;
+    var Up: TTSNode:= Child.Parent;
+    while (not Up.IsNull) and (Child.StartByte <> ABody.StartByte) do
+    begin
+      if MatchStr(Up.NodeType, ['if', 'ifElse']) and (Child.StartByte = Up.ChildByField('then').StartByte) and
+         Empty.IsMatch(Trim(NodeStr(Up.ChildByField('condition')))) then Exit(True);
+      Child:= Up;
+      Up:= Up.Parent;
+    end;
+    Result:= False;
+  end;
+
+  { FPFIX26-6: every value the function returns is Self: a setter that can be chained, not a query. }
+  function ReturnsOnlySelf(const ABody: TTSNode): Boolean;
+  begin
+    var Values: TMatchCollection:= TRegEx.Matches(NodeStr(ABody), '(?i)(?<![\w.])(?:Result\s*:=\s*|Exit\s*\(\s*)([^;)]*)');
+    Result:= Values.Count > 0;
+    for var V: TMatch in Values do Result:= Result and SameText(Trim(V.Groups[1].Value), 'Self');
+  end;
+
   { Scan a function body for a state mutation: 'Self.X := ...' OR 'FXxx := ...'
     (F-prefixed, not a local/param). Returns True on the first hit. Does not
     descend into nested defProcs (own scope). }
@@ -8007,7 +8056,7 @@ var
             Base:= Lhs.ChildByField('lhs');
             Mem := Lhs.ChildByField('rhs');
             if (not Base.IsNull) and (Base.NodeType = 'identifier')
-               and SameText(NodeStr(Base), 'Self') and (not Mem.IsNull) then
+               and SameText(NodeStr(Base), 'Self') and (not Mem.IsNull) and not IsFirstUseWrite(N, ABody, NodeStr(Mem)) then
             begin Hit:= True;
             Exit; end;
           end
@@ -8015,7 +8064,7 @@ var
           else if Lhs.NodeType = 'identifier' then
           begin
             Nm:= NodeStr(Lhs);
-            if LooksLikeFieldName(Nm) and (not ALocals.ContainsKey(LowerCase(Nm))) then
+            if LooksLikeFieldName(Nm) and (not ALocals.ContainsKey(LowerCase(Nm))) and not IsFirstUseWrite(N, ABody, Nm) then
             begin Hit:= True;
             Exit; end;
           end;
@@ -8045,7 +8094,7 @@ var
       { 2.3 CQSMEMO23: a lazy memo (RoutineWritesOnlyMemo) changes nothing a caller can observe, and a Boolean
         verb command (Save, TryLock, StartClient) returns the status of what it does: neither is a CQS breach. }
       if BodyMutatesField(Body, Locals) and not RoutineWritesOnlyMemo(ADefProc, Src) and
-         not IsBooleanVerbCommand(ADefProc, Src) then
+         not IsBooleanVerbCommand(ADefProc, Src) and not IsVerbCommand(ADefProc, Src) and not ReturnsOnlySelf(Body) then
       begin
         Hdr:= ADefProc.ChildByField('header');
         P:= Hdr.StartPoint;

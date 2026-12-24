@@ -776,7 +776,7 @@
     "version": "2.4.0"
   },
   "features/lint-rules-167.md": {
-    "hash": "5701ebfb5d21408dda263b0bdaef795e4d3318b744f02290c4ebc9e92592868c",
+    "hash": "1cb07700100170dd773c9d47d32b7b6a2fe35e703537120ac2a4cc38252d61d8",
     "version": "2.4.0"
   },
   "features/lint-rules-210-call-order.md": {
@@ -788,7 +788,7 @@
     "version": "2.4.0"
   },
   "features/lint-rules.md": {
-    "hash": "addf5e1e024a90d16543c57ec5fb9d497b225bba9eb55efa4fcbb13603058c0c",
+    "hash": "20b3a53e6c8918cfc1125a9f430c000ebd48520ac45379db939ee72c19746b2d",
     "version": "2.4.0"
   },
   "features/lint-tree.md": {

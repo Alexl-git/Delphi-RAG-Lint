@@ -231,7 +231,8 @@ type
 implementation
 
 uses
-  DRagLint.Analysis.Flow.Lattices
+  System.RegularExpressions
+  , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Lint.RefTypeRules
   , TreeSitter;
 
@@ -617,6 +618,26 @@ var
     var Full: string:= Trim(NodeStr(NameN));
     Result:= SameText(Full, 'Initialize') or Full.EndsWith('.Initialize', True);
   end;
+  { FPFIX26-6 (magic-literal): True when AAt stands in the arguments of an assertion: Assert(..), the Assert.* methods of
+    DUnitX, the Check* methods of DUnit (CheckEquals, CheckTrue ..), or Check(..) with a text that names the check. }
+  function IsInsideAssertion(const AAt: TTSNode): Boolean;
+  begin
+    Result:= False;
+    var AssertCall: TRegEx:= TRegEx.Create('^(Assert(\.\w+(<.+>)?)?|Check(Equals|NotEquals|True|False|Same|Is|Null|NotNull)\w*)$', [roIgnoreCase]);
+    var Labelled: TRegEx:= TRegEx.Create('^\(?\s*''');
+    var Up: TTSNode:= AAt.Parent;
+    while (not Up.IsNull) and not MatchStr(Up.NodeType, ['defProc', 'block', 'statement', 'assignment']) do
+    begin
+      if Up.NodeType = 'exprCall' then
+      begin
+        var Callee: string:= Trim(NodeStr(Up.ChildByField('entity')));
+        if AssertCall.IsMatch(Callee) then Exit(True);
+        if SameText(Callee, 'Check') and Labelled.IsMatch(NodeStr(Up.ChildByField('args'))) then Exit(True);
+      end;
+      Up:= Up.Parent;
+    end;
+  end;
+
   { True when the source right before ANode is a generic argument list
     `Ident<T, ...>` (nesting allowed), i.e. ANode is the argument list of a
     generic call such as `GetValue<string>('x')`. Inside a larger expression the
@@ -2952,6 +2973,8 @@ var
         if (not IsExempt) and (IsColourOrMaskHex(LitTxt) or IsLongPrecisionFloat(LitTxt)) then IsExempt:= True;
         { FPFIX24-3 P1: a test unit pins expected numbers; a time-unit constant or BOM byte names itself. }
         if (not IsExempt) and (IsTestUnit or IsKnownConstantLiteral(LitTxt)) then IsExempt:= True;
+        { FPFIX26-6: an expected number inside an assertion is what the assertion says }
+        if (not IsExempt) and IsInsideAssertion(N) then IsExempt:= True;
         { FPFIX24-3 P1: the width of a shift (`X shl 8`, `X shr 16`) is a bit position, not a quantity. }
         if (not IsExempt) and (LitPT = 'exprBinary') and (LitPrnt.ChildByField('rhs') = N) then
         begin
@@ -4350,7 +4373,8 @@ begin
       var SrcText: string:= TEncoding.UTF8.GetString(Src);
       SrcRows:= SrcText.Split([#13#10, #10]);
       DbRadFile:= ContainsText(SrcText.Replace(' ', ''), DB_RAD_REGION_MARK);
-      IsTestUnit:= ContainsText(SrcText, '[Test]') or ContainsText(SrcText, '[TestFixture') or ContainsText(SrcText, 'TestFramework');
+      { FPFIX26-6: a support unit of a test project (unit Test.Helpers.X) holds test data as well }
+      IsTestUnit:= TRegEx.IsMatch(SrcText, '(?im)^\s*unit\s+Tests?\.') or ContainsText(SrcText, '[Test]') or ContainsText(SrcText, '[TestFixture') or ContainsText(SrcText, 'TestFramework');
     end;
     { Pass 2: walk defProc bodies, ifElse, exprParens, comments, exprCall. }
     Visit(PF.Tree.RootNode);

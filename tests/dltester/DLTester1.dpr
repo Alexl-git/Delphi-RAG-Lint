@@ -1043,6 +1043,8 @@ uses
   DLT.Area.V260xfp262 in 'areas\v260xfp262\DLT.Area.V260xfp262.pas',
   DLT.V260xfp262.AnyCaseScope in 'areas\v260xfp262\DLT.V260xfp262.AnyCaseScope.pas',
   DLT.V260xfp262.UnitCase in 'areas\v260xfp262\DLT.V260xfp262.UnitCase.pas',
+  DLT.Area.V260fpfix266 in 'areas\v260fpfix266\DLT.Area.V260fpfix266.pas',
+  DLT.V260fpfix266.Rules in 'areas\v260fpfix266\DLT.V260fpfix266.Rules.pas',
   DLT.Area.V260effrule26 in 'areas\v260effrule26\DLT.Area.V260effrule26.pas',
   DLT.V260effrule26.CacheFill in 'areas\v260effrule26\DLT.V260effrule26.CacheFill.pas',
   DLT.V260effrule26.QueryMemo in 'areas\v260effrule26\DLT.V260effrule26.QueryMemo.pas',
