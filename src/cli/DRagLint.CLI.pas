@@ -23122,7 +23122,7 @@ begin
     Request.LibraryStore:= OpenReadOnlyStore(LibPath, LibOk, True);
   end;
   var Plan:= PlanChangeSignature(Store, Request);
-  var Hint:= if Plan.Refused then HintForRefusal(ChangeSignatureRefusalCode(Plan.Refusal), LibraryHintFor(Store, AArgs.ProjectPath, HintLibraryDb(AArgs))) else '';  { 2.5 AMBIGHINT25 }
+  var Hint: string:= if Plan.Refused then HintForRefusal(ChangeSignatureRefusalCode(Plan.Refusal), LibraryHintFor(Store, AArgs.ProjectPath, HintLibraryDb(AArgs))) else '';  { 2.5 AMBIGHINT25 }
   var Touched: Integer;
   { 2.1 F12: --preview-json prints the plan --apply would write (or the planner's refusal) as refactor-preview/1 and writes nothing. }
   if AArgs.PreviewJson then
@@ -25007,11 +25007,11 @@ begin
         for var MRow: TJSONObject in GoneRows do MarkNoticeRow(MRow);
         var GoneJson: TJSONArray:= TJSONArray.Create;
         try
-          for var NRow: TJSONObject in GoneRows do GoneJson.AddElement(TJSONObject(NRow.Clone));
+          for var NRow: TJSONObject in GoneRows do GoneJson.AddElement(NRow.Clone as TJSONObject);
           if AArgs.NoticesFile <> '' then WriteOutputFile(AArgs.NoticesFile, GoneJson.Format(2) + sLineBreak);
           if (AArgs.AsJson or SameText(AArgs.Format, 'json')) and AArgs.NoticesInFindings then
           begin
-            for var LRow: TJSONValue in GoneJson do TJSONObject(LRow).RemovePair('kind').Free;
+            for var LRow: TJSONValue in GoneJson do (LRow as TJSONObject).RemovePair('kind').Free;
             EmitFindingsDoc(AArgs, GoneJson.Format(2));
           end;
         finally

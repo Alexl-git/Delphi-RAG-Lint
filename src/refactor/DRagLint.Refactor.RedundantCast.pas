@@ -468,18 +468,18 @@ var
     DirAt[LineNo]:= True;
     // a directive comment with no word (an empty or sign-only one) does not match, and Groups[1] of a failed match raises
     var WordMatch: TMatch:= TRegEx.Match(Copy(Text, pFrom, pTo - pFrom), '^\s*\$\s*(\w+)');
-    var Word:= if WordMatch.Success then UpperCase(WordMatch.Groups[1].Value) else '';
-    if MatchStr(Word, ['IF', 'IFDEF', 'IFNDEF', 'IFOPT']) then
+    var DirWord: string:= if WordMatch.Success then UpperCase(WordMatch.Groups[1].Value) else '';
+    if MatchStr(DirWord, ['IF', 'IFDEF', 'IFNDEF', 'IFOPT']) then
     begin
       Inc(Depth);
       CondAt[LineNo]:= True;
     end
-    else if MatchStr(Word, ['ENDIF', 'IFEND']) then
+    else if MatchStr(DirWord, ['ENDIF', 'IFEND']) then
     begin
       CondAt[LineNo]:= True;
       if Depth > 0 then Dec(Depth);
     end
-    else if MatchStr(Word, ['ELSE', 'ELSEIF']) then CondAt[LineNo]:= True;
+    else if MatchStr(DirWord, ['ELSE', 'ELSEIF']) then CondAt[LineNo]:= True;
   end;
 
   procedure Blank(pFrom, pTo: Integer; pWith: Char);

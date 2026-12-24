@@ -622,7 +622,8 @@ var
   VPlan: TRgPlan;
   VFiles: TArray<TRgDdlFile>;
   VFile: TRgDdlFile;
-  VDir, VPath: string;
+  VDir: string;
+  VPath: string;
   VWritten: Integer;
 begin
   if pArgs.Output = '' then

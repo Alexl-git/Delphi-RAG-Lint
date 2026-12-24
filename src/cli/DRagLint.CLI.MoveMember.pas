@@ -146,7 +146,7 @@ begin
     Req.Roots     := pOpts.Roots;
     Plan:= PlanMoveMember(pStore, Req);
   end;
-  var Hint:= if Plan.Refused then HintForRefusal(MoveMemberRefusalCode(Plan.Refusal), pOpts.Hint) else '';
+  var Hint: string:= if Plan.Refused then HintForRefusal(MoveMemberRefusalCode(Plan.Refusal), pOpts.Hint) else '';
   if pOpts.PreviewJson then Exit(EmitPlanPreview(Plan, Hint));
   var Applied:= False;
   Result:= if Plan.Refused then CExitRefused else CExitOk;

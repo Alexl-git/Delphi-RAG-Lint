@@ -43,7 +43,7 @@ function BuildChangeSignatureRequest(const pFlags: TChangeSignatureFlags; const 
 /// <param name="pHint">2.5 AMBIGHINT25: the re-index hint of a refusal an index without the platform library may have caused; '' = none.</param>
 /// <returns>An object: schema, target, operation, refused, refusal (stable code), reason, hint (only when pHint is not ''),
 /// before, after, applied, callSites[], edits[] (file, line, col, endLine, endCol, text); the edits are empty when refused.</returns>
-function ChangeSignaturePlanJson(const pPlan: TChangeSignaturePlan; pApplied: Boolean; const pHint: string = ''): string;
+function ChangeSignaturePlanJson(const pPlan: TChangeSignaturePlan; pApplied: Boolean; const pHint: string = ''): string;  // dl:ok default-parameter -- REVIEWED 2026-12-23 INT25-C: '' = no hint, the plain plan print
 
 implementation
 

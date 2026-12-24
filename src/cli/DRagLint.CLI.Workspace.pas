@@ -122,10 +122,7 @@ var
   Claimants: TArray<string>;
 begin
   ADb:= ASharedDb;
-  if AEntry.ScanDir then
-  begin
-    Exit(True);
-  end;
+  if AEntry.ScanDir then Exit(True);
   try
     Manifest:= LoadManifestForProject(ExtractFilePath(ParamStr(0)), AAbsPath);
   except
@@ -136,10 +133,7 @@ begin
     end;
   end;
   Result:= ResolveOwnProjectDb(Manifest, AAbsPath, ADb, Claimants) <> pdmAmbiguous;
-  if not Result then
-  begin
-    ReportAmbiguousProject('workspace', AAbsPath, Claimants);
-  end;
+  if not Result then ReportAmbiguousProject('workspace', AAbsPath, Claimants);
 end;
 
 { Files of one workspace entry: every row of a project entry's own index, or the
@@ -306,14 +300,8 @@ begin
       AbsProjPath:= TPath.GetFullPath( TPath.Combine(Cfg.RootDir, P.Path));
       if not WorkspaceEntryDb(SharedDbPath, AbsProjPath, P, EntryDb) then Continue;
       FileCount:= WorkspaceEntryFileCount(EntryDb, AbsProjPath, P);  // dl:ok query-in-loop@0141 -- REVIEWED 2026-12-23 WORKSPACEIDX25: each entry is counted in its OWN database, so there is no one set to read
-      if FileCount < 0 then
-      begin
-        Writeln(Format('  %-50s  not indexed yet (run "workspace index")  [%s]', [P.Path, EntryDb]));
-      end
-      else
-      begin
-        Writeln(Format('  %-50s  %d file(s)  [%s]', [P.Path, FileCount, EntryDb]));
-      end;
+      if FileCount < 0 then Writeln(Format('  %-50s  not indexed yet (run "workspace index")  [%s]', [P.Path, EntryDb]))
+      else Writeln(Format('  %-50s  %d file(s)  [%s]', [P.Path, FileCount, EntryDb]));
     end;
     Exit(0);
   end; // if

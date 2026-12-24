@@ -109,7 +109,7 @@ function SameIndexPath(const pA, pB: string): Boolean;
 /// copy. CHARTSDIR25 made the engine and Ask-Report.ps1 agree: the script used to ignore DRAGLINT_CHARTS_DIR.
 /// Reads the environment; otherwise pure.
 /// </remarks>
-function ResolveReportPairsFile(const pScriptPath: string = ''): string;
+function ResolveReportPairsFile(const pScriptPath: string = ''): string;  // dl:ok unused-public-symbol, default-parameter -- REVIEWED 2026-12-23 INT25-C: public for DLTester v250chartsdir25; '' is the documented no-script case
 
 /// <summary>Loads a pairing file.</summary>
 /// <param name="pFile">The report-pairs.json; '' = ResolveReportPairsFile(pScriptPath).</param>
@@ -308,13 +308,13 @@ begin
   { 1: DRAGLINT_CHARTS_DIR, the explicit override }
   if (GetEnvironmentVariable(CHARTS_DIR_ENV_VAR) <> '') and ResolveChartsHome('', Root, Scripts, Why) then
   begin
-    var Override:= TPath.Combine(Root, PAIRS_FILE_NAME);
+    var Override: string:= TPath.Combine(Root, PAIRS_FILE_NAME);
     if TFile.Exists(Override) then Exit(Override);
   end;
   { 2: the user's own file }
   if (User <> '') and TFile.Exists(User) then Exit(User);
   { 3: the copy in the charts home }
-  var Shipped:= if ResolveChartsHome(pScriptPath, Root, Scripts, Why) then TPath.Combine(Root, PAIRS_FILE_NAME) else '';
+  var Shipped: string:= if ResolveChartsHome(pScriptPath, Root, Scripts, Why) then TPath.Combine(Root, PAIRS_FILE_NAME) else '';
   if (Shipped <> '') and TFile.Exists(Shipped) then Exit(Shipped);
   { 4: where to create it }
   Result:= if User <> '' then User else Shipped;

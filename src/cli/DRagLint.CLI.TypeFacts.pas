@@ -42,7 +42,7 @@ function MakeTypeFactsOnSave(const pArgs: TArgs; out pWhy: string): TProxyFactsO
 /// <exception cref="EInOutError">Raised (via TFile.ReadAllText) when the project file cannot be read.</exception>
 /// <remarks>A .dproj with no MainSource element (FIXREGEX25B: the unmatched Groups[1] raised ERegularExpressionError) takes the
 /// project's own name with the .dpr extension. Pure function of the file text; no shared state.</remarks>
-function ProjectMemberFiles(const pProject: string): TArray<string>;
+function ProjectMemberFiles(const pProject: string): TArray<string>;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-23 INT25-C: public for DLTester v250fixregex25b, which calls it directly
 
 implementation
 
@@ -279,7 +279,7 @@ begin
       if not Seen.TryAdd(Format('%s|%d|%d', [Key, X.Line, X.Col]), True) then Continue;
       if not Order.TryGetValue(Key, Slot) then
       begin
-        Slot:= Groups.Add(TList<TSite>.Create);
+        Slot:= Integer(Groups.Add(TList<TSite>.Create));
         Forms.Add(X.Path);
         Order.Add(Key, Slot);
       end;
@@ -289,9 +289,7 @@ begin
     end;
     var N: Integer:= 0;
     for var G: TList<TSite> in Groups do
-    begin
       Inc(N, G.Count);
-    end;
     SetLength(Result, N);
     N:= 0;
     for var G: TList<TSite> in Groups do
@@ -1022,9 +1020,7 @@ begin
   Lines:= TStringList.Create;
   try
     for var S: TSite in pSites do
-    begin
       Lines.Add(Format('%s:%d:%d', [ExpandFileName(S.Path), S.Line, S.Col]));
-    end;
     Lines.WriteBOM:= False;
     Lines.SaveToFile(Result, TEncoding.UTF8);
   finally
@@ -1138,10 +1134,8 @@ begin
     Report(Opts, State, Exe, Listed, Run.Counts, Watch.ElapsedMilliseconds);
     if Run.BudgetHit then Writeln(ErrOutput, 'typefacts: budget of ', Opts.BudgetS, ' s reached; run again to ask the rest');
     if Listed <> '' then
-    begin
       Writeln(ErrOutput, Format('typefacts: %d site(s) not asked, listed in %s (a --sites-file); a re-run asks them, answered sites are kept',
         [Run.UnaskedSites.Count, Listed]));
-    end;
     if Run.Lost then Writeln(ErrOutput, 'typefacts: DelphiLSP stopped answering after one restart');
     { LSPINCOMPLETE24: name every site that has no fact after its retry, with DelphiLSP's reason }
     for var i: Integer:= 0 to Min(High(Run.Failed), MAX_FAILED_LINES - 1) do
