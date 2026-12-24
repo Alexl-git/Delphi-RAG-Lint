@@ -1,7 +1,7 @@
 unit DLT.T4bs5.BkTooling;
 
 /// <summary>Twin of run_v152_BK-TOOLING.ps1 (1.52 BK-TOOLING, B13 B27 B28 B37 B46): the DFM corpus A/B comparator (tools\dfm\compare-corpus.ps1) accepts a clean pair and rejects a regression / a fixture that still fails / a short run; run_encoding_guard.ps1 passes from this tree in under 90 s and flags a lone LF; run_check_init_handlers.ps1 -Exe has a non-empty default (the B46 -Exe check of the resolver guard went with its retirement, 2.2 PSF22E2: the guard is native and takes no -Exe); an engine whose manifest says settings.ignoreLocalConfig loads no .drag-lint.json from the cwd (the same engine without the key does).</summary>
-/// <remarks>COMPLETE: all 11 of the runner's checks (12 before the resolver guard B46 check was dropped from both). B27 (run_hermetic_engine_guard.ps1 passes) was left out while that guard was red on the lane tip (six newer guards without Get-HermeticEngine, N2 skipped.lst names); it is green on the 2.3.0 tree, so it is twinned again. The script subjects run in pwsh children; the B28 engine copies are scratch folders beside a written drag-lint.json. Category t4bs5.</remarks>
+/// <remarks>COMPLETE: 10 of the runner's 11 checks (12 before the resolver guard B46 check was dropped from both). The 11th, B27 (the hermetic engine guard passes), moved to its own twin DLT.Ps2607a.HermeticEngineGuard (PS26-07A). The script subjects run in pwsh children; the B28 engine copies are scratch folders beside a written drag-lint.json. Category t4bs5.</remarks>
 
 interface
 
@@ -101,7 +101,6 @@ end;
 
 procedure TDLT4bs5BkToolingTest.ArmB37(pFx: TC4Fx);
 begin
-  FRec.Add('B27 run_hermetic_engine_guard passes', TT5.Pwsh(pFx, 'tests\autotest\run_hermetic_engine_guard.ps1', []).ExitCode = 0);
   var Sw: TStopwatch:= TStopwatch.StartNew;
   var R: TDLProcResult:= TT5.Pwsh(pFx, 'tests\autotest\run_encoding_guard.ps1', []);
   Sw.Stop;
@@ -177,7 +176,6 @@ end;
 initialization
   TC4Registry.Add('T1BkToolingCheck', ['B13 clean pair (B fixes b + both fixtures) passes', 'B13 CONTROL a regression in B is rejected',
     'B13 CONTROL a fixture that still fails in B is rejected', 'B13 CONTROL a short run (different file set) is rejected',
-    'B27 run_hermetic_engine_guard passes',
     'B37 default run from this tree passes', 'B37 default run finishes in under 90 s', 'B37 CONTROL a lone-LF .pas is reported',
     'B46 run_check_init_handlers -Exe has a non-empty default',
     'B28 CONTROL engine without the key loads the local defaults file', 'B28 engine with settings.ignoreLocalConfig loads NO local defaults file']);

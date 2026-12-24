@@ -201,7 +201,7 @@ $rulesDir = Join-Path (Split-Path -Parent $engineUsed) 'rules'
 if (-not (Test-Path -LiteralPath $rulesDir -PathType Container)) { Write-Host "FATAL: no rules folder beside the engine: $rulesDir (engine $engineUsed): copy rules\ there" -ForegroundColor Red; exit 2 }
 $work = Join-Path ([IO.Path]::GetTempPath()) ("dltester-run-{0}-{1}" -f $PID, [guid]::NewGuid().ToString('N').Substring(0, 8))
 [void][IO.Directory]::CreateDirectory($work)
-# A machine drag-lint.json beside -Exe would outrank the ported guards' fixtures (run_hermetic_engine_guard H1): run a manifest-less copy.
+# A machine drag-lint.json beside -Exe would outrank the ported guards' fixtures (DLT.Ps2607a.HermeticEngineGuard H1): run a manifest-less copy.
 # TEMPISO 1.70: the copy lives in THIS run's work folder (deleted with it), never the shared %TEMP%\drag-lint-hermetic cache whose
 # eviction, run by a parallel lane, deleted the engine of a running DLTester (3888 "names an engine that is not there" in one run).
 if ($Exe) {
