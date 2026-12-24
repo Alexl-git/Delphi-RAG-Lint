@@ -1571,7 +1571,7 @@ function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClient
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm = osfLegacy;
   const pOverwrite: TArray<string> = nil; const pAsk: TOrmAskOverwrite = nil;
   const pResolver: TOrmUnitResolver = nil; const pTimeStampBind: string = '';
-  const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;  // dl:ok default-parameter@6e1d -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
+  const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;  // dl:ok default-parameter@2b8c -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
 
 /// <summary>The numbered regions update-orm would regenerate in a unit.</summary>
 /// <param name="pText">The unit text.</param>
@@ -1842,7 +1842,7 @@ implementation
 uses
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.Kinds,
-  DRagLint.FieldRepo.Schema,
+  DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- DOMAIN_NAME exists above the first schema version, which that unit owns
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
   DRagLint.FieldRepo.HandlersRegions,
@@ -2663,9 +2663,8 @@ end;
 function TOrmField.PropertyType: string;
 begin
   if FIsEnum then
-    Result:= FEnumType
-  else
-    Result:= if FBind.Converted then BindRefName(FBind.TypeRef) else FVarType;
+    Exit(FEnumType);
+  Result:= if FBind.Converted then BindRefName(FBind.TypeRef) else FVarType;
 end;
 
 { TOrmGenerator }

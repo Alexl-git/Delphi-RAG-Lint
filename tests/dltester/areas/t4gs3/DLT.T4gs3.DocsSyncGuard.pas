@@ -152,9 +152,9 @@ begin
   Result[2].Verb:= 'update-orm';
   Result[2].Flags:= ['--fix-callers', '--include-edited', '--tests-dir'];
   Result[3].Verb:= 'upgrade-orm-headers';
-  Result[3].Flags:= ['--client-dir', '--domain-bind', '--include-edited', '--library-db', '--overwrite-edited', '--save', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
+  Result[3].Flags:= ['--client-dir', '--include-edited', '--library-db', '--overwrite-edited', '--save', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
   Result[4].Verb:= 'adopt-regions';
-  Result[4].Flags:= ['--db', '--domain-bind', '--fix-callers', '--library-db', '--overwrite-edited', '--save', '--save-form', '--tests-dir', '--timestamp-bind'];
+  Result[4].Flags:= ['--db', '--fix-callers', '--library-db', '--overwrite-edited', '--save', '--save-form', '--tests-dir', '--timestamp-bind'];
   Result[5].Verb:= 'gen-orm-tests';
   Result[5].Flags:= ['--client-dir', '--code-dir', '--db', '--fix-callers', '--include-edited', '--library-db', '--no-manifest',
     '--overwrite-edited', '--run-dir', '--save', '--save-form', '--server-dir', '--timestamp-bind'];

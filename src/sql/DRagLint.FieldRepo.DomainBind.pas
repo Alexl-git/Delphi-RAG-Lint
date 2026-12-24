@@ -7,7 +7,7 @@ interface
 
 uses
   FireDAC.Comp.Client,
-  DRagLint.FieldRepo.Schema;
+  DRagLint.FieldRepo.Schema; // dl:unit DRagLint.FieldRepo.Schema accepted -- DOMAIN_NAME exists above the first schema version, which that unit owns
 
 const
   /// <summary>The value that says "this domain is plain on purpose" (stored, never deleted).</summary>
@@ -61,17 +61,12 @@ function BindRefName(const pRef: string): string;
 /// <returns>The text before the last dot; '' without a dot.</returns>
 function BindRefUnit(const pRef: string): string;
 
-/// <summary>Reads one --domain-bind value.</summary>
-/// <param name="pOption">DOMAIN:none or DOMAIN:key=Unit.Name;...</param>
-/// <returns>The binding.</returns>
-/// <exception cref="EDomainBindError">No domain or no value, an unknown or repeated key, a value that is no Unit.Name, an
-/// incomplete converted binding (the missing keys are named), a domain name or a value too long for DL_META.</exception>
-function ParseDomainBind(const pOption: string): TOrmDomainBind;
-
 /// <summary>Reads every --domain-bind value of one run.</summary>
 /// <param name="pOptions">The values in command line order.</param>
 /// <returns>One binding per value.</returns>
-/// <exception cref="EDomainBindError">See ParseDomainBind; also one domain given twice.</exception>
+/// <exception cref="EDomainBindError">No domain or no value, an unknown or repeated key, a value that is no Unit.Name, an
+/// incomplete converted binding (the missing keys are named), a domain name or a value too long for DL_META, one domain given
+/// twice.</exception>
 function ParseDomainBinds(const pOptions: TArray<string>): TArray<TOrmDomainBind>;
 
 /// <summary>Finds the binding of a domain.</summary>
@@ -270,6 +265,7 @@ begin
     Refuse(pBind.Domain, 'type, read, write and same belong together; missing: ' + string.Join(', ', Missing));
 end;
 
+{ one DOMAIN:none or DOMAIN:key=Unit.Name;... }
 function ParseDomainBind(const pOption: string): TOrmDomainBind;
 begin
   Result:= Default(TOrmDomainBind);

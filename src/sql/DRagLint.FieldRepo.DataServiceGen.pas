@@ -56,7 +56,7 @@ uses
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm = osfLegacy; const pResolver: TOrmUnitResolver = nil;
   const pSearchDirs: TArray<string> = nil; pSkipped: TStrings = nil; const pTimeStampBind: string = '';
-  const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;  // dl:ok default-parameter@f09d -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
+  const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;  // dl:ok default-parameter@2b8c -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
 
 type
   /// <summary>Options of the generator verbs (repo gen-orm / update-orm / gen-dataservice /
@@ -97,7 +97,7 @@ type
     /// (ORM_TS_BIND_NONE clears it); only together with Apply, for update-orm and gen-dataservice.</summary>
     SaveSetting: Boolean;
     /// <summary>2.6 ORMBIND26: the --domain-bind values, '&lt;DOMAIN&gt;:&lt;key&gt;=&lt;Unit&gt;.&lt;Name&gt;;...' or
-    /// '&lt;DOMAIN&gt;:none' (ParseDomainBind); gen-orm, update-orm, gen-dataservice and gen-orm-tests. nil = the saved
+    /// '&lt;DOMAIN&gt;:none' (ParseDomainBinds); gen-orm, update-orm, gen-dataservice and gen-orm-tests. nil = the saved
     /// bindings. SaveSetting saves them (gen-orm, update-orm, gen-dataservice).</summary>
     DomainBinds: TArray<string>;
     /// <summary>update-orm: comma-separated ids of hand-edited regions to overwrite (--overwrite-edited), ALL = every

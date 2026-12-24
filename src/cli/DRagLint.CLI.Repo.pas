@@ -66,7 +66,7 @@ uses
   DRagLint.FieldRepo.FbImport,
   DRagLint.FieldRepo.Locate,
   DRagLint.FieldRepo.CsvMemTable,
-  DRagLint.FieldRepo.DomainBind,
+  DRagLint.FieldRepo.DomainBind, // dl:unit DRagLint.FieldRepo.DomainBind accepted -- repo info hides the raw DL_META rows by the key prefix that unit owns
   DRagLint.FieldRepo.OrmGen,
   DRagLint.FieldRepo.OrmUses,
   DRagLint.FieldRepo.OrmHeaders,
