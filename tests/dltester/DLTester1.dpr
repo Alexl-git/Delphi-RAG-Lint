@@ -924,10 +924,9 @@ uses
   DLT.Area.V250fpfix251 in 'areas\v250fpfix251\DLT.Area.V250fpfix251.pas',
   DLT.Area.V250isnotguard25 in 'areas\v250isnotguard25\DLT.Area.V250isnotguard25.pas',
   DLT.Area.V250lookslikeclass25 in 'areas\v250lookslikeclass25\DLT.Area.V250lookslikeclass25.pas',
-  DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas';
-  DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas',
   DLT.Area.V250app2regex25 in 'areas\v250app2regex25\DLT.Area.V250app2regex25.pas',
-  DLT.V250app2regex25.BigNames in 'areas\v250app2regex25\DLT.V250app2regex25.BigNames.pas';
+  DLT.V250app2regex25.BigNames in 'areas\v250app2regex25\DLT.V250app2regex25.BigNames.pas',
+  DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas';
 
 const
   EXIT_FAILED = 1;
