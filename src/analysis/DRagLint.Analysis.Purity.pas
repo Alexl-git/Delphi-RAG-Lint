@@ -285,6 +285,90 @@ function IsReadOnlyFactCall(const AName, AReceiver: string): Boolean;
 /// </remarks>
 function BuiltinSummary(const AName: string; out ASummary: TEffectSummary): Boolean;
 
+/// <summary>2.5 PURITYRAISE25: whether the call whose callee NAME starts at <c>ACol</c> on line
+/// <c>ALine</c> is part of a <c>raise</c> statement -- the raised object's constructor
+/// (<c>raise EFoo.CreateFmt(..)</c>) or a call in its arguments (<c>raise EFoo.Create(Format(..))</c>).</summary>
+/// <param name="ALines">The unit's lines.</param>
+/// <param name="ALine">1-based line of the callee name.</param>
+/// <param name="ACol">1-based column of the callee name (the receiver, if any, lies before it).</param>
+/// <returns>True when, reading backwards from the name over masked text (at most <c>CMaxArgListLines</c>
+/// lines), the word <c>raise</c> comes before any <c>;</c>, <c>:=</c> or statement keyword
+/// (<c>begin end then else do try except finally repeat until of case if while for with exit</c>).</returns>
+/// <remarks>Comments and string literals are masked per line. Incomplete, never unsound in the other
+/// direction: a raise statement the scan cannot see keeps the call's effects.</remarks>
+function IsRaiseStatementSite(const ALines: TArray<string>; ALine, ACol: Integer): Boolean;
+
+/// <summary>2.5 PURITYRAISE25: whether a routine always ends by raising -- the last statement of its
+/// body, at the body's top level, is a <c>raise</c>, and the body holds no <c>Exit</c>.</summary>
+/// <param name="ALines">The unit's lines.</param>
+/// <param name="AImplStart">1-based first line of the routine's implementation (its header).</param>
+/// <param name="AImplEnd">1-based last line of the implementation (its closing <c>end;</c>).</param>
+/// <returns>True for <c>... ; raise E;</c> or <c>begin raise E.Create(..) end;</c> as the final
+/// statement. False when the last statement is anything else, when the raise is conditional
+/// (<c>then raise</c>, <c>else raise</c>, <c>do raise</c>, a case label) or sits inside a nested
+/// compound (<c>try</c> / <c>begin</c> / <c>case</c> ... <c>end</c>), and when an <c>Exit</c> occurs
+/// anywhere in the range (nested routines included: conservative).</returns>
+/// <remarks>Comments and string literals do not count (masked across lines).</remarks>
+function BodyEndsInRaise(const ALines: TArray<string>; AImplStart, AImplEnd: Integer): Boolean;
+
+/// <summary>2.5 PURITYRAISE25: whether <c>AName</c>, declared in unit <c>System</c>, is a runtime
+/// helper that works on the CALLER's own data -- a compiler helper of the managed-type, string,
+/// dynamic-array, interface, variant or memory-manager families (<c>_LStrAsg</c>, <c>_UStrAsg</c>,
+/// <c>_DynArrayCopy</c>, <c>_CopyArray</c>, <c>_GetMem</c> ...) or their public twins
+/// (<c>CopyArray</c>, <c>FinalizeArray</c>, <c>InitializeArray</c>, <c>CopyRecord</c>,
+/// <c>DynArraySetLength</c>, <c>Move</c>, <c>FillChar</c>, <c>UniqueString</c>, <c>GetMem</c> ...).</summary>
+/// <param name="AName">Bare routine name. The CALLER checks that it is declared in unit System.</param>
+/// <returns>True for a name of the closed list or prefix families; a System routine outside them
+/// (<c>SetMemoryManager</c>, <c>Randomize</c>, <c>_Halt</c>, <c>_RunError</c> ...) is False.</returns>
+/// <remarks>Case-insensitive. What such a helper writes is the caller's storage (through its
+/// pointer arguments) or the runtime's own reference counts and allocator, never program state:
+/// the purity stage drops the helper's 'g' at the call site and keeps its h, p&lt;k&gt; and '?'.</remarks>
+function IsRuntimeDataHelper(const AName: string): Boolean;
+
+/// <summary>2.5 PURITYRAISE25: whether <c>AName</c>, declared in unit <c>System</c>, is part of the
+/// resource-string lookup whose module cache is a benign memo: <c>LoadResString</c>,
+/// <c>FindResourceHInstance</c>, <c>DelayLoadResourceModule</c>.</summary>
+/// <param name="AName">Bare routine name. The CALLER checks that it is declared in unit System.</param>
+/// <returns>True for exactly those three names (case-insensitive).</returns>
+/// <remarks>The lazy load of the language resource module is not observable program state: a second
+/// call returns the same string. The purity stage drops their 'g' at the call site.</remarks>
+function IsResourceCacheRoutine(const AName: string): Boolean;
+
+/// <summary>2.5 PURITYNESTED25: whether <c>AName</c>, declared in unit <c>System</c>, is a runtime-error
+/// routine: <c>Error</c>, <c>ErrorAt</c>, <c>RunError</c>, <c>RunErrorAt</c>, <c>_RunError</c>,
+/// <c>_Run0Error</c>.</summary>
+/// <param name="AName">Bare routine name. The CALLER checks that it is declared in unit System.</param>
+/// <returns>True for exactly those names (case-insensitive); <c>Halt</c> and every other System routine
+/// is False.</returns>
+/// <remarks>They are <c>noreturn</c>: they record the error address and raise (ErrorProc) or end the
+/// process. A call to one is the raise path, like a call inside a <c>raise</c> statement: the purity
+/// stage drops their 'g' at the call site (TList&lt;T&gt;.Create -> UpdateComparer -> _LookupVtableInfo
+/// -> System.Error was 'g').</remarks>
+function IsRuntimeErrorRoutine(const AName: string): Boolean;
+
+/// <summary>2.5 PURITYNESTED25: whether parameter number <c>AOrdinal</c> of a stored signature is passed
+/// by reference as a <c>var</c> or <c>out</c> parameter.</summary>
+/// <param name="ASignature">The routine's stored signature, <c>(params): TResult</c>.</param>
+/// <param name="AOrdinal">0-based parameter position, in declaration order.</param>
+/// <returns>True for a <c>var</c> / <c>out</c> parameter, and when the position cannot be placed in the
+/// signature or the group starts with an attribute (unknown is by reference); False for a by-value or
+/// <c>const</c> parameter.</returns>
+/// <remarks>A write to a by-value parameter lands in the routine's own frame; only a <c>var</c> /
+/// <c>out</c> one reaches the caller's variable.</remarks>
+function IsVarOrOutParam(const ASignature: string; AOrdinal: Integer): Boolean;
+
+/// <summary>2.5 PURITYRAISE25: whether the class or record member declared as a variable on line
+/// <c>ADeclLine</c> is an INSTANCE field -- it sits in a plain <c>var</c> section of the type
+/// (<c>private var</c>, <c>var</c>, <c>strict private var</c> ...), not in a <c>class var</c> one.</summary>
+/// <param name="ALines">The unit's lines.</param>
+/// <param name="ADeclLine">1-based line of the member's declaration.</param>
+/// <returns>True when the nearest section header at or above the declaration (at most 400 lines
+/// up) is a var section without <c>class</c>; False for <c>class var</c> / <c>class threadvar</c>,
+/// for a method, property or type header met first, and when no header is found.</returns>
+/// <remarks>The index stores both kinds as a variable child of the type; only the instance kind
+/// is the object's own storage (a write in a method is 's', never 'g').</remarks>
+function IsInstanceVarSection(const ALines: TArray<string>; ADeclLine: Integer): Boolean;
+
 /// <summary>Lexes the argument list that follows a callee name (spec 3.4
 /// option 1): the FIRST parenthesised group after the name, split on
 /// top-level commas.</summary>
@@ -569,6 +653,10 @@ const
 var
   { Compiled once; TRegEx.IsMatch(Input, Pattern) would recompile per line. }
   RxBegin, RxVarBlock, RxInlineVar, RxWith, RxBareInherited, RxCappedTail: TRegEx;
+  { IsInstanceVarSection }
+  RxVarSection: TRegEx;
+  RxMemberDecl: TRegEx;
+  RxTypeHeader: TRegEx;
 
 { ---------------------------------------------------------------- TEffectSummary }
 
@@ -686,6 +774,149 @@ begin
     end;
   ASummary:= Default(TEffectSummary);
   Result:= False;
+end;
+
+{ ------------------------------------------------- raise path / runtime helpers }
+
+const
+  { IsRaiseStatementSite: a word that ends the statement before a raise could be met. }
+  RAISE_STOP_WORDS: array[0..17] of string = ('begin', 'end', 'then', 'else', 'do', 'try', 'except',
+    'finally', 'repeat', 'until', 'of', 'case', 'if', 'while', 'for', 'with', 'exit', 'goto');
+  WORD_RAISE = 'raise';
+  { IsRuntimeDataHelper: compiler-helper families of unit System that act on the caller's data. }
+  RUNTIME_HELPER_PREFIXES: array[0..6] of string = ('_LStr', '_UStr', '_WStr', '_DynArray', '_AddRef',
+    '_Intf', '_Var');
+  RUNTIME_HELPER_NAMES: array[0..29] of string = ('_CopyArray', '_CopyRecord', '_CopyObject',
+    '_FinalizeArray', '_FinalizeRecord', '_InitializeArray', '_InitializeRecord', '_NewAnsiString',
+    '_NewUnicodeString', '_NewWideString', '_GetMem', '_FreeMem', '_ReallocMem', 'CopyArray', 'CopyRecord',
+    'FinalizeArray', 'FinalizeRecord', 'InitializeArray', 'InitializeRecord', 'DynArraySetLength',
+    'DynArrayClear', 'Move', 'MoveChars', 'FillChar', 'UniqueString', 'GetMem', 'FreeMem', 'ReallocMem',
+    'AllocMem', 'Finalize');
+  RESOURCE_CACHE_NAMES: array[0..2] of string = ('LoadResString', 'FindResourceHInstance',
+    'DelayLoadResourceModule');
+  RUNTIME_ERROR_NAMES: array[0..5] of string = ('Error', 'ErrorAt', 'RunError', 'RunErrorAt', '_RunError',
+    '_Run0Error');
+  { IsInstanceVarSection: the optional visibility words before a section keyword. }
+  VISIBILITY_PREFIX = '^(strict\s+)?((private|protected|public|published)\s+)?';
+  { IsInstanceVarSection: how far up the declaration's section header is looked for. }
+  VAR_SECTION_LOOKBACK = 400;
+
+function IsIdentChar(AC: Char): Boolean;
+begin
+  Result:= CharInSet(AC, ['a'..'z', 'A'..'Z', '0'..'9', '_']);
+end;
+
+function InList(const AName: string; const AList: array of string): Boolean;
+begin
+  for var S: string in AList do
+    if SameText(AName, S) then Exit(True);
+  Result:= False;
+end;
+
+{ BodyEndsInRaise: a token that ends the statement before it (a ';', a case label's ':', or a keyword). }
+function IsStatementBoundary(const AToken: string): Boolean;
+begin
+  Result:= (AToken = ';') or (AToken = ':') or InList(AToken, RAISE_STOP_WORDS);
+end;
+
+function IsRaiseStatementSite(const ALines: TArray<string>; ALine, ACol: Integer): Boolean;  // dl:ok data-clump@88b1 -- REVIEWED 2026-12-23 PURITYRAISE25: (lines, line, col) is the house signature of every per-site source reader here (LexCallArguments, PrecededByInherited ...); a record for it would be one more type for no reader
+begin
+  Result:= False;
+  if (ALine < 1) or (ALine > Length(ALines)) then Exit;
+  for var L: Integer:= ALine downto Max(1, ALine - CMaxArgListLines) do
+  begin
+    var M: string:= LowerCase(MaskLinePreservingColumns(ALines[L - 1]));
+    if L = ALine then M:= Copy(M, 1, ACol - 1);
+    var P: Integer:= Length(M);
+    while P >= 1 do
+    begin
+      if M[P] = ';' then Exit(False);
+      if (M[P] = '=') and (P > 1) and (M[P - 1] = ':') then Exit(False);
+      if IsIdentChar(M[P]) then
+      begin
+        var E: Integer:= P;
+        while (P >= 1) and IsIdentChar(M[P]) do Dec(P);
+        var W: string:= Copy(M, P + 1, E - P);
+        if W = WORD_RAISE then Exit(True);
+        if InList(W, RAISE_STOP_WORDS) then Exit(False);
+        Continue;
+      end;
+      Dec(P);
+    end;
+  end;
+end;
+
+function BodyEndsInRaise(const ALines: TArray<string>; AImplStart, AImplEnd: Integer): Boolean;  // dl:ok data-clump@6e9e -- REVIEWED 2026-12-23 PURITYRAISE25: same (lines, impl range) shape as ScanRoutineBody, deliberately
+var
+  Toks: TList<string>;
+begin
+  Result:= False;
+  if (AImplStart < 1) or (AImplEnd > Length(ALines)) or (AImplEnd < AImplStart) then Exit;
+  Toks:= TList<string>.Create;
+  try
+    var InBrace: Boolean:= False;
+    var InParen: Boolean:= False;
+    for var L: Integer:= AImplStart to AImplEnd do
+    begin
+      var M: string:= LowerCase(StripCommentsAndStrings(ALines[L - 1], InBrace, InParen));
+      var P: Integer:= 1;
+      while P <= Length(M) do
+      begin
+        if IsIdentChar(M[P]) then
+        begin
+          var S: Integer:= P;
+          while (P <= Length(M)) and IsIdentChar(M[P]) do Inc(P);
+          Toks.Add(Copy(M, S, P - S));
+          Continue;
+        end;
+        if CharInSet(M[P], [';', ':']) then Toks.Add(M[P]);
+        Inc(P);
+      end;
+    end;
+    if Toks.Contains('exit') then Exit;
+    var E: Integer:= Toks.LastIndexOf('end');
+    if E < 1 then Exit;
+    { The statement before the closing `end`: back to the last `;` or `begin`. }
+    var Last: Integer:= E - 1;
+    while (Last >= 0) and (Toks[Last] = ';') do Dec(Last);
+    var B: Integer:= Last;
+    while (B >= 0) and not IsStatementBoundary(Toks[B]) do Dec(B);
+    Result:= (B >= 0) and (B < Last) and ((Toks[B] = ';') or (Toks[B] = 'begin')) and (Toks[B + 1] = WORD_RAISE);
+  finally
+    Toks.Free;
+  end;
+end;
+
+function IsRuntimeDataHelper(const AName: string): Boolean;
+begin
+  for var Pre: string in RUNTIME_HELPER_PREFIXES do
+    if StartsText(Pre, AName) then Exit(True);
+  Result:= InList(AName, RUNTIME_HELPER_NAMES);
+end;
+
+function IsResourceCacheRoutine(const AName: string): Boolean;
+begin
+  Result:= InList(AName, RESOURCE_CACHE_NAMES);
+end;
+
+function IsRuntimeErrorRoutine(const AName: string): Boolean;
+begin
+  Result:= InList(AName, RUNTIME_ERROR_NAMES);
+end;
+
+function IsInstanceVarSection(const ALines: TArray<string>; ADeclLine: Integer): Boolean;
+begin
+  Result:= False;
+  if (ADeclLine < 1) or (ADeclLine > Length(ALines)) then Exit;
+  for var L: Integer:= ADeclLine downto Max(1, ADeclLine - VAR_SECTION_LOOKBACK) do
+  begin
+    var T: string:= Trim(LowerCase(MaskLinePreservingColumns(ALines[L - 1])));
+    if T = '' then Continue;
+    var M: TMatch:= RxVarSection.Match(T);
+    if M.Success then Exit(M.Groups[4].Value = '');
+    if RxMemberDecl.IsMatch(T) or RxTypeHeader.IsMatch(T) then
+      Exit(False);
+  end;
 end;
 
 { ------------------------------------------------------------------- masking }
@@ -1181,6 +1412,24 @@ begin
   Result:= False;
 end;
 
+function IsVarOrOutParam(const ASignature: string; AOrdinal: Integer): Boolean;
+begin
+  var First: Integer:= 0;
+  for var G: string in SignatureGroups(ASignature) do
+  begin
+    var Colon: Integer:= Pos(':', G);
+    var NamePart: string:= if Colon = 0 then G else Copy(G, 1, Colon - 1);
+    var Names: TArray<string>:= Trim(NamePart).Split([',']);
+    if AOrdinal < First + Length(Names) then
+    begin
+      var Head: string:= Trim(Names[0]);
+      Exit(StartsText('var ', Head) or StartsText('out ', Head) or Head.StartsWith('['));
+    end;
+    Inc(First, Length(Names));
+  end;
+  Result:= True;
+end;
+
 function ParseMutatedParamNames(const AMutatesParams: string; out ACapped: Boolean): TArray<string>;
 var
   Names: TList<string>;
@@ -1220,5 +1469,8 @@ initialization
   RxWith:= TRegEx.Create('\bwith\b', [roIgnoreCase]);
   RxBareInherited:= TRegEx.Create('\binherited\s*;', [roIgnoreCase]);
   RxCappedTail:= TRegEx.Create('\s*\(\+\d+ more\)\s*$');
+  RxVarSection:= TRegEx.Create(VISIBILITY_PREFIX + '(class\s+)?(var|threadvar)\b');
+  RxMemberDecl:= TRegEx.Create(VISIBILITY_PREFIX + '(class\s+)?(procedure|function|constructor|destructor|property|operator)\b');
+  RxTypeHeader:= TRegEx.Create('=\s*(packed\s+)?(class|record|object)\b');
 
 end.

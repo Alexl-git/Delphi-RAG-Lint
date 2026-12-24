@@ -141,6 +141,8 @@ uses
 
 const
   KIND_TEXT_TYPE      = 'type';
+  /// <summary>PURITYRAISE25: the unit whose runtime / resource-cache helpers GlobalDropped knows by name.</summary>
+  SYSTEM_UNIT         = 'System';
   /// <summary>How many unbound callee names the summary line lists.</summary>
   TOP_UNBOUND_COUNT = 10;
   PERCENT_SCALE     = 100;
@@ -228,6 +230,9 @@ type
     ArgsLexed: Boolean;
     ArgsKnown: Boolean;
     Args     : TArray<TArgInfo>;
+    { PURITYRAISE25: the callee's 'g' does not reach this caller (GlobalDropped): a raise-path call
+      or a System runtime / resource-cache helper. Its h, s, p<k> and '?' still do. }
+    DropGlobal: Boolean;
   end;
 
   /// <summary>The caller-side names one routine classifies against. The sets
@@ -288,6 +293,7 @@ type
     FProcTypes   : TNameSet;   // lower-case names of plain procedural types, not reference-to
     FRefOwner    : TDictionary<Int64, Int64>;     // PURITYG24: target id -> the one enclosing routine of every ref to it in the file being scanned, -1 = several / none
     FMemoIds     : TDictionary<Int64, Boolean>;   // PURITYG24: the routine being scanned: its private memo-cache variables (CollectMemoStatics)
+    FRaisesHere  : Boolean;                       // PURITYRAISE25: the routine being scanned always ends in a raise (BodyEndsInRaise)
     { INCR18 step 4: the routines this run re-derives. Every routine when the run is not
       scoped; otherwise the closure DetermineScope computes, and every other routine keeps its
       stored verdict as a constant of the fixpoint. }
@@ -310,6 +316,7 @@ type
     function  SymbolById(AId: Int64): TSymbol;
     function  ClassIdOf(const ASym: TSymbol): Int64;
     function  AncestorsOf(AClassId: Int64): TArray<TTypeAncestor>;
+    function  IsInstanceVar(const AMember: TSymbol): Boolean;  // dl:ok query-name-with-effect@fd46 -- REVIEWED 2026-12-23 PURITYRAISE25: the effect is LinesOf filling the bounded line cache (a memo); the answer does not depend on it
     procedure ClassMemberNames(AClassId: Int64; out AFields, AProps: TArray<string>);
     function  FieldsOfClass(AClassId: Int64): TNameSet;
     function  PropsOfClass(AClassId: Int64): TNameSet;
@@ -348,13 +355,16 @@ type
     procedure AddInheritedUse(AIndex: Integer; var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
     procedure CollectEscapes(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     function  IsResultByName(AIndex: Integer; const AKey: string): Boolean;
+    function  IsEnclosingFrameParam(AIndex: Integer; const AKey: string): Boolean;  // dl:ok query-name-with-effect@495a -- REVIEWED 2026-12-23 PURITYNESTED25: the effect is SymbolById filling the symbol cache (a memo); the answer does not depend on it
     procedure CollectMemoStatics(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     procedure NonLocalWrite(AIndex: Integer; const ARef: TReference; var ASum: TEffectSummary; var AChanged: Boolean);
+    function  GlobalDropped(const ARef: TReference; const ALines: TArray<string>; AIsCtor, AInSystem: Boolean;
+                const ABareName: string): Boolean;
     procedure BoundCall(AIndex: Integer; const ARef: TReference; ATargetId: Int64; const ALines: TArray<string>;
       var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
       function LibCallee(const AQName: string): TLibCallee;
     function LibFileIsDeep(AFileId: Int64): Boolean;
-    function LibraryCall(AIndex: Integer; const ARef: TReference; AUses: TList<TCalleeUse>): Boolean;
+    function LibraryCall(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>; AUses: TList<TCalleeUse>): Boolean;
     procedure CallRef(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>;
       var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
     procedure MemberRef(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>;
@@ -499,6 +509,16 @@ begin
   end;
 end;
 
+{ PURITYRAISE25: a variable child of a class or record is an instance field when its declaration sits in a
+  plain `var` section of the type (`private var`, `var`); a `class var` is static storage and stays out of
+  the field set, so a write to it keeps scoring 'g'. The index stores both kinds as a variable child. }
+function TPurityRun.IsInstanceVar(const AMember: TSymbol): Boolean;
+var
+  Lines: TArray<string>;
+begin
+  Result:= LinesOf(AMember.FileId, Lines) and IsInstanceVarSection(Lines, AMember.StartLine);
+end;
+
 { A class's own field and property names, read ONCE per class (IDXPERF P2 PURITYLOAD).
   FieldsOfClass and PropsOfClass each walk the class AND every resolved ancestor, so without
   this the store was asked for one base class's children twice per descendant -- on a library
@@ -518,7 +538,7 @@ begin
   P:= TList<string>.Create;
   try
     for var C in FStore.FindAllChildSymbols(AClassId) do
-      if C.Kind in FIELD_KINDS then F.Add(LowerKey(C.Name))
+      if (C.Kind in FIELD_KINDS) or ((C.Kind = skVarDecl) and IsInstanceVar(C)) then F.Add(LowerKey(C.Name))  // dl:ok side-effect-in-short-circuit@9f90 -- REVIEWED 2026-12-23 PURITYRAISE25: IsInstanceVar's only write is the bounded source-line cache (LinesOf), a memo; skipping it for a non-variable child is the point
       else if C.Kind = skProperty then P.Add(LowerKey(C.Name));
     AFields:= F.ToArray;
     AProps := P.ToArray;
@@ -1663,6 +1683,27 @@ begin
   end;
 end;
 
+{ PURITYNESTED25: a nested routine writing a BY-VALUE parameter of a routine around it writes the enclosing
+  frame, exactly like an outer local (System.SysUtils FloatToDecimal.CurrToDecimal writes the outer Decimals):
+  no effect for the nested routine, none for the outer routine's callers. The nearest enclosing routine that
+  declares the name decides; a `var` / `out` parameter there (IsVarOrOutParam) reaches the outer routine's
+  caller and keeps scoring as before. The caller has already let the nested routine's own locals, params and
+  the merged enclosing locals win. }
+function TPurityRun.IsEnclosingFrameParam(AIndex: Integer; const AKey: string): Boolean;
+var
+  Up : TSymbol;
+  Map: TParamMap;
+  K  : Integer;
+begin
+  Up:= SymbolById(FRoutines[AIndex].ParentId);
+  while (Up.Id > 0) and (Up.Kind in ROUTINE_KINDS) do
+  begin
+    if FParamsOf.TryGetValue(Up.Id, Map) and Map.TryGetValue(AKey, K) then Exit(not IsVarOrOutParam(Up.Signature, K));
+    Up:= SymbolById(Up.ParentId);
+  end;
+  Result:= False;
+end;
+
 procedure TPurityRun.NonLocalWrite(AIndex: Integer; const ARef: TReference; var ASum: TEffectSummary; var AChanged: Boolean);
 var
   Key: string;
@@ -1676,6 +1717,7 @@ begin
   if Key = NAME_RESULT then Exit;
   if FCtx[AIndex].Locals.ContainsKey(Key) or FCtx[AIndex].Params.ContainsKey(Key) or FCtx[AIndex].Fields.ContainsKey(Key) then Exit;
   if IsResultByName(AIndex, Key) then Exit;
+  if IsEnclosingFrameParam(AIndex, Key) then Exit;
   if FCtx[AIndex].Props.ContainsKey(Key) then
   begin
     ASum.AddFlag(efUnknown, 'writes property ' + ARef.NameText + ' (setter not followed)', AChanged);
@@ -1822,7 +1864,31 @@ begin
   U.FileId:= FRoutines[AIndex].FileId;
   U.Line:= ARef.StartLine;
   U.ColAfter:= ARef.StartCol + Length(ARef.NameText);
+  var Owner: TSymbol:= SymbolById(T.ParentId);
+  U.DropGlobal:= GlobalDropped(ARef, ALines, T.Kind = skConstructor,
+    (Owner.Kind = skUnit) and SameText(Owner.Name, SYSTEM_UNIT), T.Name);
   AUses.Add(U);
+end;
+
+{ PURITYRAISE25: True when the 'g' of the callee at ARef does not reach the routine being scanned.
+    1. a raise path: the call is part of a `raise` statement (the raised object's constructor or a call in
+       its arguments, IsRaiseStatementSite), or it is a constructor called in a routine that always ends by
+       raising (BodyEndsInRaise: the exception being built). What builds an exception runs only on the way
+       out of the normal path. A direct write on that path (`GLast:= K; raise ...`) is not a call and still
+       scores 'g' (NonLocalWrite); so does a constructor call in a routine that may return normally.
+    2. a System resource-string cache routine (IsResourceCacheRoutine): the lazy module load is a memo.
+    3. a System runtime data helper (IsRuntimeDataHelper): it writes the caller's own storage through its
+       arguments, or the runtime's reference counts and allocator.
+    4. PURITYNESTED25: a System runtime-error routine (IsRuntimeErrorRoutine: Error, ErrorAt, _RunError ...,
+       noreturn) -- the raise path of 1., spelled as a call.
+  Only 'g' is dropped: h, s (through the receiver), p<k> (through the arguments) and '?' still translate. }
+function TPurityRun.GlobalDropped(const ARef: TReference; const ALines: TArray<string>; AIsCtor, AInSystem: Boolean;
+  const ABareName: string): Boolean;
+begin
+  var SystemHelper: Boolean:= AInSystem and (IsResourceCacheRoutine(ABareName) or IsRuntimeDataHelper(ABareName) or
+    IsRuntimeErrorRoutine(ABareName));
+  var BuildsRaised: Boolean:= AIsCtor and FRaisesHere;
+  Result:= SystemHelper or BuildsRaised or IsRaiseStatementSite(ALines, ARef.StartLine, ARef.StartCol);
 end;
 
 { E-BIND-LIB-EFFECTS: one library target's joined verdict, cached by name. Overloads join
@@ -1887,7 +1953,7 @@ end;
 
 { True when ARef was taken over as a library use. The use rides the built-in path of the
   fixpoint: TranslateCallee moves s through the receiver and p<k> through the lexed args. }
-function TPurityRun.LibraryCall(AIndex: Integer; const ARef: TReference; AUses: TList<TCalleeUse>): Boolean;
+function TPurityRun.LibraryCall(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>; AUses: TList<TCalleeUse>): Boolean;  // dl:ok separate-query-from-modifier@d0eb -- REVIEWED 2026-12-23 PURITYRAISE25: pre-existing shape (E-BIND-LIB-EFFECTS) -- 'taken over' answer plus the use it adds; the write is the per-routine target cache. Flagged only because ALines joined the signature
 var
   U: TCalleeUse;
 begin
@@ -1935,6 +2001,11 @@ begin
   U.FileId:= FRoutines[AIndex].FileId;
   U.Line:= ARef.StartLine;
   U.ColAfter:= ARef.StartCol + Length(ARef.NameText);
+  { PURITYRAISE25: a System routine's qualified name is `System.<Name>` with no further dot. }
+  var Bare: string:= Copy(Target, Length(SYSTEM_UNIT) + 2, MaxInt);
+  var InSystem: Boolean:= StartsText(SYSTEM_UNIT + '.', Target) and not Bare.Contains('.');
+  if not InSystem then Bare:= ARef.NameText;
+  U.DropGlobal:= GlobalDropped(ARef, ALines, C.IsCtor, InSystem, Bare);
   AUses.Add(U);
   Inc(FLibBound);
 end;
@@ -1993,7 +2064,7 @@ begin
     AUses.Add(U);
     Exit;
   end;
-  if (TPurityStage.LibraryEffects <> nil) and LibraryCall(AIndex, ARef, AUses) then Exit;
+  if Assigned(TPurityStage.LibraryEffects) and LibraryCall(AIndex, ARef, ALines, AUses) then Exit;  // dl:ok side-effect-in-short-circuit@a4b7 -- REVIEWED 2026-12-23 PURITYRAISE25: the left operand IS the guard (no library store, no library lookup); LibraryCall's only write is its per-routine target cache
   Witness:= 'calls ' + ARef.NameText + ' (unbound';
   if Trim(ARef.ReceiverText) <> '' then Witness:= Witness + '; receiver ' + ARef.ReceiverText;
   ASum.AddFlag(efUnknown, Witness + ')', AChanged);
@@ -2072,6 +2143,7 @@ begin
   Changed:= False;
   UseList:= TList<TCalleeUse>.Create;
   try
+    FRaisesHere:= BodyEndsInRaise(ALines, FRoutines[AIndex].ImplStartLine, FRoutines[AIndex].ImplEndLine);
     if FFacts.TryGetValue(FRoutines[AIndex].Id, Facts) then
       ApplyFacts(AIndex, ALines, Facts, Sum, Changed);
     var Tk0: Int64:= TStopwatch.GetTimeStamp;
@@ -2187,6 +2259,7 @@ begin
       'calls ' + FUses[AIndex][AUse].Name + ' (callee lost its facts row between load and fixpoint)', AChanged);
     Exit;
   end;
+  if FUses[AIndex][AUse].DropGlobal then Exclude(CalleeSum.Flags, efGlobal);   { PURITYRAISE25: GlobalDropped }
   if (Length(CalleeSum.Params) > 0) and not FUses[AIndex][AUse].ArgsLexed then LexUse(AIndex, AUse);
   TranslateCallee(CalleeSum, FUses[AIndex][AUse].Name, FUses[AIndex][AUse].Args, FUses[AIndex][AUse].ArgsKnown,
     FUses[AIndex][AUse].Receiver, ASum, AChanged);
