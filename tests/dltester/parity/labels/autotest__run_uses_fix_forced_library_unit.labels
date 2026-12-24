@@ -1,0 +1,15 @@
+# autotest__run_uses_fix_forced_library_unit	static+runtime labels; seed log: C:\TEMP\claude\lanes\v250\PS25-11\scratch\seed\tests__autotest__run_uses_fix_forced_library_unit.ps1.log
+fixture indexed	static+runtime	1	
+P1 premise: with no --only, no library unit is a candidate	static+runtime	1	
+R1 an unused no-init library unit is a candidate (not unmatched)	static+runtime	1	
+R2 ... it is REMOVED, and the removal verified	static+runtime	1	
+S1 a no-init unit used only in the implementation is MOVED (its removal does not compile)	static+runtime	1	
+I1 a unit WITH an initialization section is moved, never removed	static+runtime	1	
+C1 an UNUSED unit with an initialization section is still not removed (moved instead)	static+runtime	1	
+U1 CONTROL: a unit the interface needs is skipped -- neither edit compiles	static+runtime	1	
+X1 CONTROL: a name that is not in the uses clause stays unmatched	static+runtime	1	
+W1 --apply reports applied=true	static+runtime	1	
+W2 ... the entry is commented out in the file	static+runtime	1	
+W3 ... no other entry was touched	static+runtime	1	
+W4 ... a .bak holds the original	static+runtime	1	
+W5 ... and the backup is named in the document	static+runtime	1	

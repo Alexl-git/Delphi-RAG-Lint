@@ -2,7 +2,7 @@ run_rename_precise.ps1	DLT.T3s4.RenamePrecise	t3s4	76 tests	full twin (runner DE
 run_rename_owners_harness.ps1	DLT.T3s4.RenameOwnersHarness	t3s4	81 tests	twin runs the harness body in-process (B1, the dcc64 build of the harness, has no twin)
 run_rename_field_dirword.ps1	DLT.T3s4.RenameFieldDirword	t3s4	14 tests	twin
 run_rename_ranges_dfm.ps1	DLT.T3s4.RenameRangesDfm	t3s4	56 tests	twin; per-edit range checks folded to one test per case
-run_rename_form_component.ps1	DLT.T3s4.RenameFormComponent	t3s4	17 tests	PARTIAL twin (the dcc64 load proof stays in the runner)
+run_rename_form_component.ps1	DLT.T3s4.RenameFormComponent	t3s4	21 tests	full twin incl. the dcc64 load proof (runner DELETED 2.5 PS25-11)
 run_rename_other_paths.ps1	DLT.T3s4.RenameOtherPaths	t3s4	12 tests	PARTIAL twin, superseded by the full t4fs5 twin (runner DELETED 1.70.1 TESTCONVBI)
 run_rename_qname_local_hints.ps1	DLT.T3s4.RenameQnameLocalHints	t3s4	14 tests	twin
 run_rename_write_explicit_library.ps1	DLT.T3s4.RenameWriteExplicitLibrary	t3s4	7 tests	full twin (CLI + MCP arms; the t4fs7 MCP unit was merged in)

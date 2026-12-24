@@ -2006,3 +2006,5 @@ plugin__run_unsaved_policy	7f71e3721	PASS	PASS	exe
 plugin__run_update_check	7f71e3721	PASS	PASS	exe
 plugin__run_v154_TTDIALOG	7f71e3721	PASS	PASS	exe
 plugin__run_v160_chartframe	7f71e3721	PASS	PASS	exe
+autotest__run_rename_form_component	da2118858	PASS	PASS	exe
+autotest__run_uses_fix_forced_library_unit	da2118858	PASS	PASS	exe

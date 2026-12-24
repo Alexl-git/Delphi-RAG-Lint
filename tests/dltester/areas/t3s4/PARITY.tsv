@@ -268,3 +268,24 @@ autotest__run_rename_multiproject_gate	c4 nothing written	TDLT3s4RenameMultiproj
 autotest__run_rename_multiproject_gate	c5 --plan: exit 0, names project B and B's refusal, writes nothing	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
 autotest__run_rename_multiproject_gate	c6 control: a unit only A owns: renamed, exit 0, one project	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
 autotest__run_rename_multiproject_gate	c7 a library owner refuses by name, exit 2, nothing written	TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck	exe	check-for-check
+autotest__run_rename_form_component	f1 0 undecided	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=f1 0 undecided
+autotest__run_rename_form_component	f1 3 form edits: object, Prop = Name, inherited	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=f1 3 form edits: object, Prop = Name, inherited
+autotest__run_rename_form_component	f2 applies, exit 0	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=f2 applies, exit 0
+autotest__run_rename_form_component	f2 object header	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=f2 object header
+autotest__run_rename_form_component	f2 property value	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=f2 property value
+autotest__run_rename_form_component	f2 a string stays	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=f2 a string stays
+autotest__run_rename_form_component	f2 descendant inherited header	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=f2 descendant inherited header
+autotest__run_rename_form_component	f2 the field	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=f2 the field
+autotest__run_rename_form_component	f3 the unrelated form is byte-identical	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=f3 the unrelated form is byte-identical
+autotest__run_rename_form_component	f3 the unrelated unit is byte-identical	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=f3 the unrelated unit is byte-identical
+autotest__run_rename_form_component	f4 0 undecided, 2 form edits	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=f4 0 undecided, 2 form edits
+autotest__run_rename_form_component	f4 applies, Prop = Owner.Name followed	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=f4 applies, Prop = Owner.Name followed
+autotest__run_rename_form_component	f5 builds	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=f5 builds
+autotest__run_rename_form_component	f5 every form loads; each FocusControl and the cross-form menu bound	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=f5 every form loads; each FocusControl and the cross-form menu bound
+autotest__run_rename_form_component	pc1 a field renamed without its form compiles	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=pc1 a field renamed without its form compiles
+autotest__run_rename_form_component	pc1 and the field is nil at run time	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=pc1 and the field is nil at run time
+autotest__run_rename_form_component	n1 a frame's component overridden under an inline: [dfm-name-unbound]	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=n1 a frame's component overridden under an inline: [dfm-name-unbound]
+autotest__run_rename_form_component	n1b its sibling, not overridden there, is proved	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=n1b its sibling, not overridden there, is proved
+autotest__run_rename_form_component	n2 a published property stays refused: [dfm-name-unbound]	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=n2 a published property stays refused: [dfm-name-unbound]
+autotest__run_rename_form_component	n3 a plain list value is a form edit, not refused	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=n3 a plain list value is a form edit, not refused
+autotest__run_rename_form_component	n4 a form whose root class is not indexed: [dfm-name-unbound]	TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck	exe	case=n4 a form whose root class is not indexed: [dfm-name-unbound]
