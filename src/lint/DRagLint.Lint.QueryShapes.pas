@@ -1,0 +1,345 @@
+unit DRagLint.Lint.QueryShapes;
+
+{ 2.6 FPFIX26-2: the structural questions behind five .scm predicates (rules\README.md, predicate table). Each one answers
+  "is this the harmless shape?" from the syntax tree of the unit, so the .scm file states the rule and this unit states
+  the exemption. Kept out of DRagLint.Lint.QueryRules, which only decodes the arguments and calls in here. }
+
+interface
+
+uses
+  System.SysUtils
+  , TreeSitter
+  ;
+
+/// <summary>Whether a case statement over numbers already says what its numbers mean.</summary>
+/// <param name="ACase">The `case` node.</param>
+/// <param name="ASource">UTF-8 bytes the tree was parsed from.</param>
+/// <param name="AIsConstant">Answers whether a bare name is an enum value or a constant of the project; nil = never.</param>
+/// <returns>True for a calendar selector whose labels are all calendar numbers (month 1..12, weekday 0..7), and for a
+/// table of two or more arms that gives each single number its own project constant (`1: Result:= lvLow; 2: Result:= lvMid`).</returns>
+/// <remarks>One arm that does anything else, two numbers that share a value, or a value the project does not declare (a VCL
+/// colour) answers False: there the number is the only place the meaning could be written. Pure; the case's else arm is not judged.</remarks>
+function CaseNamesItsNumbers(const ACase: TTSNode; const ASource: TBytes; const AIsConstant: TFunc<string, Boolean>): Boolean;
+
+/// <summary>Whether a statement that positions a dataset (Locate, FindKey) is followed by nothing that needs the found record.</summary>
+/// <param name="ACall">The positioning call or its statement node.</param>
+/// <param name="ASource">UTF-8 bytes the tree was parsed from.</param>
+/// <param name="ADataSet">The dataset identifier as written.</param>
+/// <returns>True when no statement that can run after it in the same routine touches the dataset beyond EnableControls and
+/// other position-free members, an identifier that starts with the dataset's name (a persistent field) or any field value.</returns>
+/// <remarks>Statements after it = the later siblings at each enclosing level; the other branch of an if or case is not one,
+/// and a loop counts whole. A caller that reads the record after the routine returns is not seen. Pure.</remarks>
+function OnlyPutsCursorBack(const ACall: TTSNode; const ASource: TBytes; const ADataSet: string): Boolean;
+
+/// <summary>Whether the text of a unit or its folder marks it as test code.</summary>
+/// <param name="ASource">UTF-8 bytes of the unit.</param>
+/// <param name="AFilePath">Full path of the unit.</param>
+/// <returns>True when the unit uses DUnitX or DUnit, or lies in a folder named Test or Tests.</returns>
+function IsTestCode(const ASource: TBytes; const AFilePath: string): Boolean;
+
+/// <summary>Whether a method body belongs to a class that implements an interface, by the class's own heritage list.</summary>
+/// <param name="ADef">The method's `defProc` node.</param>
+/// <param name="ASource">UTF-8 bytes the tree was parsed from.</param>
+/// <returns>True when the class is declared in this unit with a second heritage entry (only an interface can stand there).</returns>
+function InInterfaceClass(const ADef: TTSNode; const ASource: TBytes): Boolean;
+
+/// <summary>Whether the text of a node holds a conditional directive ({$IFDEF}, {$IF}, {$IFNDEF}, {$IFOPT}).</summary>
+/// <param name="ANode">Any node.</param>
+/// <param name="ARawSource">The bytes BEFORE the preprocessor blanked the inactive branches, same offsets as the tree.</param>
+/// <returns>False too when the offsets do not fit the bytes.</returns>
+function HoldsConditionalDirective(const ANode: TTSNode; const ARawSource: TBytes): Boolean;
+
+/// <summary>Whether a bare `inherited;` stands in a routine where the bare form is the normal one.</summary>
+/// <param name="ANode">The `inherited` node.</param>
+/// <param name="ASource">UTF-8 bytes the tree was parsed from.</param>
+/// <returns>True in a message method, in a parameterless constructor, and in an event handler of a form unit: a method with
+/// parameters in the published part of its class, in a unit that links a .dfm.</returns>
+/// <remarks>The class declaration is looked up in the same file; one matching overload is enough.</remarks>
+function BareInheritedIsNormal(const ANode: TTSNode; const ASource: TBytes): Boolean;
+
+implementation
+
+uses
+  System.StrUtils
+  , System.RegularExpressions
+  , System.Generics.Collections
+  ;
+
+const
+  NODE_DEF    = 'defProc';
+  NODE_DECL   = 'declProc';
+  NODE_ARM    = 'caseCase';
+  NODE_DOT    = 'exprDot';
+  NODE_IDENT  = 'identifier';
+  FIELD_NAME  = 'name';
+  LAST_MONTH  = 12;
+  LAST_WEEKDAY= 7;
+  { members of a dataset that neither read nor change the record the cursor stands on, or that move the cursor anyway }
+  QUIET_MEMBERS: array[0..13] of string = ('enablecontrols', 'disablecontrols', 'controlsdisabled', 'active', 'isempty',
+    'recordcount', 'first', 'last', 'locate', 'findkey', 'open', 'close', 'refresh', 'free');
+  MIN_FIELD_PREFIX = 3; { a dataset named Q says nothing about an identifier Qty }
+
+function TextOf(const ANode: TTSNode; const ASource: TBytes): string;
+begin
+  Result:= '';
+  if ANode.IsNull then Exit;
+  var First: Integer:= Integer(ANode.StartByte);
+  var Count: Integer:= Integer(ANode.EndByte) - First;
+  if (Count <= 0) or (First + Count > Length(ASource)) then Exit;
+  Result:= TEncoding.UTF8.GetString(ASource, First, Count);
+end;
+
+{ the name after the last dot, type arguments cut }
+function LeafOf(const AText: string): string;
+begin
+  var Bare: string:= TRegEx.Replace(AText, '<[^>]*>|\s', '');
+  Result:= Copy(Bare, LastDelimiter('.', Bare) + 1, MaxInt);
+end;
+
+function RoutineOf(const ANode: TTSNode): TTSNode;
+begin
+  Result:= ANode.Parent;
+  while (not Result.IsNull) and (Result.NodeType <> NODE_DEF) do Result:= Result.Parent;
+end;
+
+{ ---- case ---- }
+
+{ The numbers of one arm's label; a range gives its two ends. False when a label is not a plain number. }
+function LabelNumbers(const AArm: TTSNode; const ASource: TBytes; out ANumbers: TArray<Integer>): Boolean;
+begin
+  ANumbers:= nil;
+  var Lbl: TTSNode:= AArm.ChildByField('label');
+  if Lbl.IsNull then Exit(False);
+  for var Part: string in TextOf(Lbl, ASource).Replace(':', '').Replace('..', ',').Split([',']) do
+  begin
+    var Num: Integer;
+    if not TryStrToInt(Trim(Part), Num) then Exit(False);
+    ANumbers:= ANumbers + [Num];
+  end;
+  Result:= Length(ANumbers) > 0;
+end;
+
+function IsCalendarCase(const ASelector: TTSNode; const AArms: TArray<TTSNode>; const ASource: TBytes): Boolean;
+begin
+  var Sel: TTSNode:= if ASelector.NodeType = 'exprCall' then ASelector.ChildByField('entity') else ASelector;
+  var Name: string:= LeafOf(TextOf(Sel, ASource));
+  var Hi: Integer;
+  if TRegEx.IsMatch(Name, 'month(no|num|number|of|oftheyear)?$', [roIgnoreCase]) then Hi:= LAST_MONTH
+  else if TRegEx.IsMatch(Name, '(dayof(the)?week|weekday)$', [roIgnoreCase]) then Hi:= LAST_WEEKDAY
+  else Exit(False);
+  var Lo: Integer:= if Hi = LAST_MONTH then 1 else 0;
+  for var Arm: TTSNode in AArms do
+  begin
+    var Numbers: TArray<Integer>;
+    if not LabelNumbers(Arm, ASource, Numbers) then Exit(False);
+    for var Num: Integer in Numbers do
+      if (Num < Lo) or (Num > Hi) then Exit(False);
+  end;
+  Result:= Length(AArms) > 0;
+end;
+
+{ The one assignment an arm consists of, with or without begin..end; a null node when the arm does anything else. }
+function OnlyAssignment(const AArm: TTSNode): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  var Holder: TTSNode:= AArm;
+  if (AArm.NamedChildCount > 0) and (AArm.NamedChild(AArm.NamedChildCount - 1).NodeType = 'block') then
+    Holder:= AArm.NamedChild(AArm.NamedChildCount - 1);
+  for var I: Integer:= 0 to Holder.NamedChildCount - 1 do
+  begin
+    var Kid: TTSNode:= Holder.NamedChild(I);
+    if MatchStr(Kid.NodeType, ['caseLabel', 'kBegin', 'kEnd', 'comment']) then Continue;
+    if (Kid.NodeType <> 'assignment') or not Result.IsNull then Exit(Default(TTSNode));
+    Result:= Kid;
+  end;
+end;
+
+function IsNamingTable(const AArms: TArray<TTSNode>; const ASource: TBytes; const AIsConstant: TFunc<string, Boolean>): Boolean;
+const
+  MIN_ARMS = 2;
+begin
+  Result:= False;
+  if (Length(AArms) < MIN_ARMS) or not Assigned(AIsConstant) then Exit;
+  var Target: string:= '';
+  var Seen: TList<string>:= TList<string>.Create;
+  try
+    for var Arm: TTSNode in AArms do
+    begin
+      var Numbers: TArray<Integer>;
+      if not LabelNumbers(Arm, ASource, Numbers) or (Length(Numbers) <> 1) then Exit;
+      var Assign: TTSNode:= OnlyAssignment(Arm);
+      if Assign.IsNull then Exit;
+      var Lhs: string:= LowerCase(Trim(TextOf(Assign.ChildByField('lhs'), ASource)));
+      var Rhs: TTSNode:= Assign.ChildByField('rhs');
+      if Rhs.IsNull or (Rhs.NodeType <> NODE_IDENT) or ((Target <> '') and (Lhs <> Target)) then Exit;
+      var Name: string:= TextOf(Rhs, ASource);
+      if Seen.Contains(LowerCase(Name)) or not AIsConstant(Name) then Exit;
+      Seen.Add(LowerCase(Name));
+      Target:= Lhs;
+    end;
+    Result:= True;
+  finally
+    Seen.Free;
+  end;
+end;
+
+function CaseNamesItsNumbers(const ACase: TTSNode; const ASource: TBytes; const AIsConstant: TFunc<string, Boolean>): Boolean;
+begin
+  var Arms: TArray<TTSNode>:= nil;
+  var Selector: TTSNode:= Default(TTSNode);
+  for var I: Integer:= 0 to ACase.NamedChildCount - 1 do
+  begin
+    var Kid: TTSNode:= ACase.NamedChild(I);
+    if Kid.NodeType = NODE_ARM then Arms:= Arms + [Kid]
+    else if Selector.IsNull and not MatchStr(Kid.NodeType, ['kCase', 'comment']) then Selector:= Kid;
+  end;
+  if Selector.IsNull then Exit(False);
+  Result:= IsCalendarCase(Selector, Arms, ASource) or IsNamingTable(Arms, ASource, AIsConstant);
+end;
+
+{ ---- dataset position ---- }
+
+{ ANode uses the record: the dataset itself beyond a quiet member, a persistent field of it, or a field value. ASkip (the
+  positioning call) is not looked into. }
+function UsesRecord(const ANode, ASkip: TTSNode; const ASource: TBytes; const ADataSet: string): Boolean;
+begin
+  if ANode.IsNull or ((ANode.StartByte = ASkip.StartByte) and (ANode.EndByte = ASkip.EndByte)) then Exit(False);
+  if ANode.NodeType = NODE_IDENT then
+  begin
+    var Name: string:= TextOf(ANode, ASource);
+    Exit(SameText(Name, ADataSet) or ((Length(ADataSet) >= MIN_FIELD_PREFIX) and StartsText(ADataSet, Name)));
+  end;
+  if ANode.NodeType = NODE_DOT then
+  begin
+    var Member: string:= LowerCase(TextOf(ANode.ChildByField('rhs'), ASource));
+    if SameText(TextOf(ANode.ChildByField('lhs'), ASource), ADataSet) and MatchStr(Member, QUIET_MEMBERS) then Exit(False);
+    if TRegEx.IsMatch(Member, '^(as(string|widestring|ansistring|integer|largeint|float|currency|bcd|boolean|datetime|variant|bytes|guid|single|extended)|value|displaytext)$') then Exit(True);
+  end;
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if UsesRecord(ANode.NamedChild(I), ASkip, ASource, ADataSet) then Exit(True);
+  Result:= False;
+end;
+
+function OnlyPutsCursorBack(const ACall: TTSNode; const ASource: TBytes; const ADataSet: string): Boolean;
+begin
+  var Cur: TTSNode:= ACall;
+  while (not Cur.IsNull) and (Cur.NodeType <> 'statement') do Cur:= Cur.Parent;
+  if Cur.IsNull then Exit(False);
+  var Skip: TTSNode:= Cur;
+  var Up: TTSNode:= Cur.Parent;
+  while (not Up.IsNull) and not MatchStr(Up.NodeType, [NODE_DEF, 'lambda']) do
+  begin
+    if MatchStr(Up.NodeType, ['for', 'foreach', 'while', 'repeat']) then
+    begin
+      if UsesRecord(Up, Skip, ASource, ADataSet) then Exit(False);
+    end
+    else if not MatchStr(Up.NodeType, ['if', 'ifElse', 'case', NODE_ARM]) then
+      for var I: Integer:= 0 to Up.NamedChildCount - 1 do
+        if (Up.NamedChild(I).StartByte >= Cur.EndByte) and UsesRecord(Up.NamedChild(I), Skip, ASource, ADataSet) then Exit(False);
+    Cur:= Up;
+    Up:= Up.Parent;
+  end;
+  Result:= True;
+end;
+
+{ ---- declarations of the enclosing class ---- }
+
+function IsTestCode(const ASource: TBytes; const AFilePath: string): Boolean;
+begin
+  Result:= TRegEx.IsMatch(AFilePath, '[\\/]tests?[\\/]', [roIgnoreCase])
+    or TRegEx.IsMatch(TEncoding.UTF8.GetString(ASource), '\bDUnitX\.\w+\s*[,;]|(\buses\b|,)\s*TestFramework\s*[,;]', [roIgnoreCase]);
+end;
+
+{ Every node of kind AKind at or below ANode; routine bodies are not entered. }
+procedure Collect(const ANode: TTSNode; const AKind: string; AInto: TList<TTSNode>);
+begin
+  if ANode.NodeType = AKind then AInto.Add(ANode);
+  if ANode.NodeType = NODE_DEF then Exit;
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do Collect(ANode.NamedChild(I), AKind, AInto);
+end;
+
+{ The class body that declares the method ADef implements; a null node for a plain routine or a class of another file. }
+function ClassBodyOf(const ADef: TTSNode; const ASource: TBytes): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  var Qual: string:= TRegEx.Replace(TextOf(ADef.ChildByField('header').ChildByField(FIELD_NAME), ASource), '<[^>]*>|\s', '');
+  var Dot: Integer:= LastDelimiter('.', Qual);
+  if Dot = 0 then Exit;
+  var ClassNm: string:= LeafOf(Copy(Qual, 1, Dot - 1));
+  var Root: TTSNode:= ADef;
+  while not Root.Parent.IsNull do Root:= Root.Parent;
+  var Types: TList<TTSNode>:= TList<TTSNode>.Create;
+  try
+    Collect(Root, 'declClass', Types);
+    for var Body: TTSNode in Types do
+    begin
+      var Decl: TTSNode:= Body.Parent;
+      while (not Decl.IsNull) and (Decl.NodeType <> 'declType') do Decl:= Decl.Parent;
+      if (not Decl.IsNull) and SameText(LeafOf(TextOf(Decl.ChildByField(FIELD_NAME), ASource)), ClassNm) then Exit(Body);
+    end;
+  finally
+    Types.Free;
+  end;
+end;
+
+function InInterfaceClass(const ADef: TTSNode; const ASource: TBytes): Boolean;
+const
+  MIN_HERITAGE = 2; { the class it descends from, then interfaces }
+begin
+  Result:= False;
+  if ADef.IsNull then Exit;
+  var Body: TTSNode:= ClassBodyOf(ADef, ASource);
+  if Body.IsNull then Exit;
+  var Count: Integer:= 0;
+  for var I: Integer:= 0 to Body.NamedChildCount - 1 do
+    if Body.NamedChild(I).NodeType = 'typeref' then Inc(Count);
+  Result:= Count >= MIN_HERITAGE;
+end;
+
+function HoldsConditionalDirective(const ANode: TTSNode; const ARawSource: TBytes): Boolean;
+begin
+  Result:= TRegEx.IsMatch(TextOf(ANode, ARawSource), '(\{|\(\*)\$IF', [roIgnoreCase]);
+end;
+
+function BareInheritedIsNormal(const ANode: TTSNode; const ASource: TBytes): Boolean;
+
+  function HasKid(const AParent: TTSNode; const AKind: string): Boolean;
+  begin
+    Result:= False;
+    for var I: Integer:= 0 to AParent.NamedChildCount - 1 do
+      if AParent.NamedChild(I).NodeType = AKind then Exit(True);
+  end;
+
+  function IsMessageMethod(const ADecl: TTSNode): Boolean;
+  begin
+    Result:= False;
+    for var I: Integer:= 0 to ADecl.NamedChildCount - 1 do
+      if (ADecl.NamedChild(I).NodeType = 'procAttribute') and HasKid(ADecl.NamedChild(I), 'kMessage') then Exit(True);
+  end;
+
+begin
+  Result:= False;
+  var Def: TTSNode:= RoutineOf(ANode);
+  if Def.IsNull then Exit;
+  var Header: TTSNode:= Def.ChildByField('header');
+  if HasKid(Header, 'kConstructor') and not HasKid(Header, 'declArgs') then Exit(True);
+  var Body: TTSNode:= ClassBodyOf(Def, ASource);
+  if Body.IsNull then Exit;
+  var Method: string:= LeafOf(TextOf(Header.ChildByField(FIELD_NAME), ASource));
+  var IsFormUnit: Boolean:= TRegEx.IsMatch(TEncoding.UTF8.GetString(ASource), '\{\$R(ESOURCE)?\s+\*\.dfm', [roIgnoreCase]);
+  var Decls: TList<TTSNode>:= TList<TTSNode>.Create;
+  try
+    Collect(Body, NODE_DECL, Decls);
+    for var Decl: TTSNode in Decls do
+    begin
+      if not SameText(TextOf(Decl.ChildByField(FIELD_NAME), ASource), Method) then Continue;
+      if IsMessageMethod(Decl) then Exit(True);
+      var Section: TTSNode:= Decl.Parent;
+      if IsFormUnit and HasKid(Decl, 'declArgs') and ((Section.NodeType = 'declClass') or HasKid(Section, 'kPublished')) then Exit(True);
+    end;
+  finally
+    Decls.Free;
+  end;
+end;
+
+end.

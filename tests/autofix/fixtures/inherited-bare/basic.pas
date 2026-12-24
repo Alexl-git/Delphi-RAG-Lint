@@ -5,7 +5,7 @@ interface
 type
   TBase = class
   public
-    constructor Create;
+    constructor Create(A: Integer);
     destructor Destroy; override;
     procedure Run(const A: Integer; var B: string; C: Integer = 3); virtual;
     procedure Pair(X, Y: Integer); virtual;
@@ -13,7 +13,7 @@ type
 
   TFoo = class(TBase)
   public
-    constructor Create;
+    constructor Create(A: Integer);
     destructor Destroy; override;
     procedure Run(const A: Integer; var B: string; C: Integer = 3); override;
     procedure Pair(X, Y: Integer); override;
@@ -21,9 +21,9 @@ type
 
 implementation
 
-constructor TBase.Create;
+constructor TBase.Create(A: Integer);
 begin
-  inherited;
+  inherited Create;
 end;
 
 destructor TBase.Destroy;
@@ -41,7 +41,7 @@ begin
   X := Y;
 end;
 
-constructor TFoo.Create;
+constructor TFoo.Create(A: Integer);
 begin
   inherited;
 end;

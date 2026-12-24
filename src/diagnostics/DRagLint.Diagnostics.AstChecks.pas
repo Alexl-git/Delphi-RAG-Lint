@@ -3812,7 +3812,10 @@ var
 
   { 2.5 FPFIX25-1: a float = / <> whose exactness is the point, three shapes:
     (a) the routine IS the equality primitive: `Result:= A = B` where A and B are both parameters of the
-        enclosing routine (AP_FP_Eq, C_Equal) -- its callers are where tolerance belongs;
+        enclosing routine (AP_FP_Eq, C_Equal) -- its callers are where tolerance belongs. 2.6 FPFIX26-2: the old
+        `FuncName:= A = B` counts too, and a routine NAMED as an equality test may compare members of its parameters
+        and join the comparisons (`C_Equal:= (Z1.X = Z2.X) and (Z1.Y = Z2.Y)`); a limit test joined that way
+        (`AtLimit:= (V = Lsl) or (V = Usl)`) stays reported;
     (b) the degenerate-range guard: the routine divides by the difference of the same two operands (`if Hi = Lo
         then Exit; ... / (Hi - Lo)`), so the compare exists to keep that divisor from being exactly zero;
     (c) a file time stamp compared with the stamp stored for it (TFile.GetLastWriteTime[Utc], FileAge):
@@ -3839,15 +3842,31 @@ var
       if (Lp = 0) or (Rp <= Lp) then Exit;
       Result:= TRegEx.IsMatch(Copy(Hdr, Lp + 1, Rp - Lp - 1), '(?i)(^|[^\w])' + TRegEx.Escape(Trim(NodeStr(AId))) + '([^\w]|$)');
     end;
+    { a parameter, or a member path that starts at one: Z1.X }
+    function IsParamPath(const AProc, AExpr: TTSNode): Boolean;
+    begin
+      var Root: TTSNode:= AExpr;
+      while (not Root.IsNull) and (Root.NodeType = 'exprDot') do Root:= Root.ChildByField('lhs');
+      Result:= IsParamOf(AProc, Root);
+    end;
+    { the comparison (with AJoined: an and / or of comparisons) is the whole value assigned to Result or to AOwnName }
+    function IsResultOf(const AComparison: TTSNode; const AOwnName: string; AJoined: Boolean): Boolean;
+    begin
+      var Up: TTSNode:= AComparison.Parent;
+      while (not Up.IsNull) and ((Up.NodeType = 'exprParens') or (AJoined and (Up.NodeType = 'exprBinary')
+        and MatchStr(Up.ChildByField('operator').NodeType, ['kAnd', 'kOr']))) do Up:= Up.Parent;
+      Result:= (not Up.IsNull) and (Up.NodeType = 'assignment') and MatchText(Trim(NodeStr(Up.ChildByField('lhs'))), ['Result', AOwnName]);
+    end;
   begin
     if IsStampCall(L) or IsStampCall(R) then Exit(True);
     var Proc: TTSNode:= EnclosingProc(ABin);
     if Proc.IsNull then Exit(False);
     { (a) Result:= A = B, parentheses allowed }
-    var Up: TTSNode:= ABin.Parent;
-    while (not Up.IsNull) and (Up.NodeType = 'exprParens') do Up:= Up.Parent;
-    if (not Up.IsNull) and (Up.NodeType = 'assignment') and SameText(Trim(NodeStr(Up.ChildByField('lhs'))), 'Result')
-       and IsParamOf(Proc, L) and IsParamOf(Proc, R) then Exit(True);
+    var OwnName: string:= Trim(NodeStr(Proc.ChildByField('header').ChildByField('name')));
+    OwnName:= Copy(OwnName, LastDelimiter('.', OwnName) + 1, MaxInt);
+    if IsResultOf(ABin, OwnName, False) and IsParamOf(Proc, L) and IsParamOf(Proc, R) then Exit(True);
+    if TRegEx.IsMatch(OwnName, '(?i)equal|same|(^|_)n?eq($|_)') and IsResultOf(ABin, OwnName, True)
+       and IsParamPath(Proc, L) and IsParamPath(Proc, R) then Exit(True);
     { (b) the routine DIVIDES by the difference of the same two operands: `/ (Hi - Lo)` or `/ (Lo - Hi)`. A plain
       subtraction elsewhere is not enough -- `if (V = LSL) or (V = USL)` beside `T:= V - LSL` is a value-at-limit
       test, which stays reported. }

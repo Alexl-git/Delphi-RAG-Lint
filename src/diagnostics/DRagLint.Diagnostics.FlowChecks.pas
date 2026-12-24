@@ -6125,6 +6125,26 @@ begin
     end;
 end;
 
+{ 2.6 FPFIX26-2: AInner, except that a call to a routine NOBODY declares -- not the project index, not the library index, not
+  this unit -- counts as re-pointing its second and later arguments. `P.Free; LoadPlan(Id, P); P.Free;` with an unindexed
+  LoadPlan is the reload idiom: a routine that only reads P would read a freed object. The first argument is left alone,
+  because TFoo(P) of an unindexed type parses as such a call. Without a project index nothing is known to be undeclared. }
+function WithUndeclaredAsVar(const AInner: TParamModeLookup; const AStore, ALibStore: ISymbolStore; const ASrc: TBytes): TParamModeLookup;
+begin
+  Result := AInner;
+  if AStore = nil then Exit;
+  Result :=
+    function(const ACalleeName: string; AIndex: Integer): TParamMode
+    begin
+      Result := AInner(ACalleeName, AIndex);
+      if (Result <> pmUnknown) or (AIndex < 1) or (ACalleeName = '') then Exit;
+      if (IntrinsicSignature(ACalleeName) <> '') or (Length(AStore.FindSymbolsByExactName(ACalleeName)) > 0) then Exit;
+      if (ALibStore <> nil) and (Length(ALibStore.FindSymbolsByExactName(ACalleeName)) > 0) then Exit;
+      if not TRegEx.IsMatch(TEncoding.ANSI.GetString(ASrc), '(?i)\b(procedure|function)\s+(\w+\.)?' + TRegEx.Escape(ACalleeName) + '\b') then
+        Result := pmVar;
+    end;
+end;
+
 class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@daf9, cyclomatic-complexity@2019, routine-nesting-depth@efa5, cognitive-complexity@7750 -- REVIEWED 2026-11-21 SLZ-S04: measured 122 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-23 USEAFTERFREE25: the callee-mode lookup moved out to MakeParamModeLookup (method-too-long no longer fires; exits and complexity re-measured, hashes re-stamped); deferral stands; REVIEWED 2026-12-23 INT25-B: sum of two merged 2.5 lanes
   AFileId: Int64; const ALibStore: ISymbolStore;
   const AKeep: TFunc<string, Boolean>; ACaseElseExhaustive: Boolean): TArray<TLintFinding>;
@@ -6138,6 +6158,7 @@ var
   OwnsOracle: TCallArgOwns;
   RecMethodDef: TRecordMethodDefPredicate;
   ParamMode   : TParamModeLookup;
+  FreedMode   : TParamModeLookup; { ParamMode as double-free asks it, see WithUndeclaredAsVar }
   SameUnitClassKinds: TDictionary<string, Boolean>; { when the store answers tcUnknown }
   SameUnitRecMethods: TDictionary<string, string>; { QRULES24: record methods, when the store answers tcUnknown }
   StoreRecDef : TRecordMethodDefPredicate; { the store half of RecMethodDef }
@@ -6788,7 +6809,7 @@ var
           if the var may already be dangling here, this free is itself a
           double-free (freeing an already-dangling pointer, whichever kind of
           free it is). Then advance the state per the free's own kind. }
-        FreedAna := TFreedState.Create(Vars, PF.Src, ParamMode);
+        FreedAna := TFreedState.Create(Vars, PF.Src, FreedMode);
         { Everything since the definite-assignment SOLVE tick is the per-item
           REPLAY, not the solve -- charged separately as of session 47. }
         FlowTick(7, TickAt, TickEx);  // dl:ok magic-literal@b792 -- REVIEWED 2026-11-21 SLZ-S04: literal 7; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
@@ -6833,7 +6854,7 @@ var
                 Continue;
               end;
               { 2.5 FPFIX25-3: a var / out argument re-points the local (mirror TFreedState.Transfer) }
-              ApplyCallArgRebinds(It.Node, PF.Src, Vars, ParamMode, CurFMust, CurFMay);
+              ApplyCallArgRebinds(It.Node, PF.Src, Vars, FreedMode, CurFMust, CurFMay);
               if It.Node.NodeType = 'assignment' then
               begin
                 Tgt := AssignmentTargetIndex(It.Node, PF.Src, Vars);
@@ -7580,6 +7601,7 @@ begin
   { 2.5 USEAFTERFREE25: the callee-mode lookup (store, then same-unit signatures) lives in MakeParamModeLookup,
     shared with use-after-free. Built after PF is parsed: the same-unit half reads PF.Src. }
   ParamMode := MakeParamModeLookup(AStore, ALibStore, PF.Src);
+  FreedMode := WithUndeclaredAsVar(ParamMode, AStore, ALibStore, PF.Src);
 
   SameUnitClassKinds := nil; { built on first need, see CheckRoutine }
   SameUnitRecMethods := nil; { built on first need, see RecMethodDef }
@@ -7647,6 +7669,7 @@ begin
       hosts) that left the index open: lint-all --db could not be renamed or re-indexed. }
     ArgMode := nil;
     ParamMode := nil;
+    FreedMode := nil;
     RecMethodDef := nil;
     StoreRecDef := nil;
     OwnsOracle := nil;
