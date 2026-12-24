@@ -101,6 +101,7 @@ implementation
 
 uses
   System.SysUtils
+  , System.Math
   , System.Classes
   , System.Generics.Collections
   , System.Generics.Defaults
@@ -418,6 +419,10 @@ type
     function OnlyAppendsIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
     function DomLenOf(const AArr: string): TSym;
     function LeastWhereFails(const E: TTSNode; const AArr: string): Integer;
+    function LeastWhereHolds(const E: TTSNode; const AArr: string): Integer;
+    function LiteralCount(const ARhs: TTSNode): Integer;
+    function MayShorten(const N: TTSNode; const AArr, AIdx: string; AOff: Integer): Boolean;
+    function StaleSizeCopy(const ACtx: TIdxCtx): Boolean;
     function LeastLenAt(const AArr: string; const AAt: TTSNode): Integer;
     function IsStepUp(const W: TTSNode; const AX: string): Boolean;
     function LocalLeast(const AX: string; ADepth: Integer; out AValue: Integer): Boolean;
@@ -2667,7 +2672,7 @@ begin
         ACtx.Lo:= ACtx.Lo and WriteKeeps(ACtx, W, True);
         Reach.Add(W);
       end;
-    ACtx.Hi:= UpperSides(ACtx, Reach);
+    ACtx.Hi:= UpperSides(ACtx, Reach) and not StaleSizeCopy(ACtx);
   finally
     Reach.Free;
   end;
@@ -3299,7 +3304,7 @@ begin
     if not ACtx.Hi then
     begin
       U:= SymOf(ACtx.Access.ChildByField('args').NamedChild(0));
-      if U.Ok and (U.Base <> '') and UpperWithin(U, ACtx.Arr, ACtx.Info) then ACtx.Hi:= True;
+      if U.Ok and (U.Base <> '') and UpperWithin(U, ACtx.Arr, ACtx.Info) and not StaleSizeCopy(ACtx) then ACtx.Hi:= True;
     end;
     if ACtx.Lo and ACtx.Hi then Exit;
     { 1.53 SLZ-IDXFP: each side through guards, writes, callers and equal lengths }
@@ -8835,14 +8840,113 @@ begin
   else if (Op = 'kEq') and (K = 0) then Result:= 1;  { the length is not 0 }
 end;
 
+{ 2.6 BOUNDLEFT26: how many elements AArr surely holds where the condition E is true (0: E says nothing): `Length(A) > K`,
+  `High(A) >= K`, `Length(A) <> 0`, `Length(A) = K` and `A <> nil`, through and / not. }
+function TBnRun.LeastWhereHolds(const E: TTSNode; const AArr: string): Integer;
+var
+  C  : TTSNode;
+  Op : string;
+  Lhs: string;
+  K  : Integer;
+begin
+  Result:= 0;
+  C:= Peeled(E);
+  if C.IsNull then Exit;
+  Op:= OperatorType(C);
+  if (C.NodeType = 'exprUnary') and (Op = 'kNot') then Exit(LeastWhereFails(C.ChildByField('operand'), AArr));
+  if Op = 'kAnd' then Exit(Max(LeastWhereHolds(C.ChildByField('lhs'), AArr), LeastWhereHolds(C.ChildByField('rhs'), AArr)));
+  if TightText(Txt(C)) = AArr + '<>nil' then Exit(1);
+  Lhs:= TightText(Txt(C.ChildByField('lhs')));
+  if not (MatchStr(Lhs, [FN_LENGTH + '(' + AArr + ')', FN_HIGH + '(' + AArr + ')']) and EvalIndex(C.ChildByField('rhs'), K)) then Exit;
+  if StartsStr(FN_HIGH, Lhs) then Inc(K);  { High(A) > K: Length(A) > K + 1 }
+  if Op = 'kGt' then Result:= K + 1
+  else if (Op = 'kGte') or (Op = 'kEq') then Result:= K
+  else if (Op = 'kNeq') and (K = 0) then Result:= 1;  { the length is not 0 }
+  Result:= Max(Result, 0);
+end;
+
+{ 2.6 BOUNDLEFT26: the number of elements of the array literal ARhs, `[a, b]` or `TArray<T>.Create(a, b)`; 0 when it is none. }
+function TBnRun.LiteralCount(const ARhs: TTSNode): Integer;
+var
+  N: TTSNode;
+  I: Integer;
+begin
+  Result:= 0;
+  N:= Peeled(ARhs);
+  if N.IsNull then Exit;
+  if (N.NodeType = 'exprCall') and EndsStr('.create', TightText(Txt(N.ChildByField('entity')))) then N:= N.ChildByField('args')
+  else if N.NodeType <> 'exprBrackets' then Exit;
+  if N.IsNull then Exit;
+  for I:= 0 to N.NamedChildCount - 1 do
+  begin
+    if N.NamedChild(I).NodeType = 'range' then Exit(0);
+    if not IsTrivia(N.NamedChild(I)) then Inc(Result);
+  end;
+end;
+
+{ 2.6 BOUNDLEFT26: the size change N of AArr may leave the index AIdx = Length(AArr) + AOff, read from the size AArr had before,
+  outside it: Delete, `A := nil`, `A := []`, `A := Copy(..)`, or a SetLength not shown to keep that many elements (SetLength(A,
+  AIdx + k) is). An assignment of anything else says nothing about the size (`A := Sorted(A)`) and does not count. }
+function TBnRun.MayShorten(const N: TTSNode; const AArr, AIdx: string; AOff: Integer): Boolean;
+var
+  T: string;
+  S: TSym;
+begin
+  if GrowsOnly(N, AArr) then Exit(False);
+  if N.NodeType = 'assignment' then
+  begin
+    T:= TightText(Txt(N.ChildByField('rhs')));
+    Exit(MatchStr(T, ['nil', '[]']) or StartsStr('copy(', T));
+  end;
+  if BareIdent(N.ChildByField('entity')) <> FN_SETLENGTH then Exit(True);
+  if StartsStr(FN_SETLENGTH + '(' + AArr + ',' + AIdx + '+', TightText(Txt(N))) then Exit(False);
+  S:= SymOf(N.ChildByField('args').NamedChild(1));
+  Result:= not (S.Ok and (S.Base = LEN_BASE + AArr) and (S.Off > AOff));
+end;
+
+{ 2.6 BOUNDLEFT26: the index is a copy of AArr's size, taken once (`Hi := High(A)`), and AArr may be shorter when
+  the access reads it: a shrink between the copy and the access, or later in a loop around the access that starts after the copy
+  (`if Hi < 0 then Exit; for .. do begin A[Hi]; SetLength(A, Length(A) - 1) end`). }
+function TBnRun.StaleSizeCopy(const ACtx: TIdxCtx): Boolean;
+const
+  OFFSET_GROUP = 3;
+var
+  W    : TTSNode;
+  N    : TTSNode;
+  M    : TMatch;
+  Reach: Cardinal;
+  Off  : Integer;
+begin
+  Result:= False;
+  if ACtx.Writes.Count <> 1 then Exit;
+  W:= ACtx.Writes[0];
+  if (W.NodeType <> 'assignment') or (W.EndByte > ACtx.Access.StartByte) then Exit;
+  M:= TRegEx.Match(TightText(Txt(W.ChildByField('rhs'))), '^(high|length)\((\w+)\)([+-]\d+)?$');
+  if (not M.Success) or (M.Groups[2].Value <> ACtx.Arr) then Exit;
+  Off:= if M.Groups.Count > OFFSET_GROUP then StrToIntDef(M.Groups[OFFSET_GROUP].Value, 0) else 0;
+  if M.Groups[1].Value = FN_HIGH then Dec(Off);
+  Reach:= AccessReach(ACtx.Access, W.EndByte);
+  for N in SizeEvents(ACtx.Arr, FCurProc.ChildByField('body')) do
+  begin
+    if (N.StartByte < W.EndByte) or (N.StartByte >= Reach) or not MayShorten(N, ACtx.Arr, ACtx.Idx, Off) then Continue;
+    if LeavesBefore(N, ACtx.Access, W.EndByte, True) then Continue;
+    if (Reach = ACtx.Access.EndByte) and ExclusiveBranches(N, ACtx.Access) then Continue;
+    Exit(True);
+  end;
+  Result:= PassedByRefIn(ACtx.Arr, W.EndByte, ACtx.Access.StartByte) or PassedByRefIn(ACtx.Arr, ACtx.Access.EndByte, Reach);
+end;
+
 { 2.5 BOUNDTAIL25: the local array AArr holds at least this many elements where AAt reads its size (0: unknown):
-  a leave guard ahead of AAt (LeastWhereFails) or the dominating SetLength(A, <constant>), with appends only from
+  a leave guard ahead of AAt (LeastWhereFails), 2.6 BOUNDLEFT26: the condition of an if / while around AAt (LeastWhereHolds),
+  the dominating `A := [a, b]` (LiteralCount) or the dominating SetLength(A, <constant>), with appends only from
   there to AAt and round the loops in between -- and up to the access under analysis (FAccess): the upper side
   reads a shrink after the bound in text order only, so a shrink there must keep the lower side, and with it the
   finding, open. }
 function TBnRun.LeastLenAt(const AArr: string; const AAt: TTSNode): Integer;
 var
   S, Dom, OldAccess: TTSNode;
+  C: TTSNode;
+  P: TTSNode;
 
   function AppendsOnlySince(const ANode: TTSNode): Boolean;
   begin
@@ -8872,6 +8976,28 @@ begin
     begin
       K:= LeastWhereFails(S.ChildByField('condition'), AArr);
       if (K > Result) and AppendsOnlySince(S) then Result:= K;
+    end;
+    for S in EventsOf(AArr) do
+      if (S.NodeType = 'assignment') and StmtDominates(S, AAt) then
+      begin
+        K:= LiteralCount(S.ChildByField('rhs'));
+        if (K > Result) and AppendsOnlySince(S) then Result:= K;
+      end;
+    C:= AAt;
+    P:= C.Parent;
+    while (not P.IsNull) and (P.NodeType <> 'defProc') and (P.NodeType <> 'lambda') do
+    begin
+      S:= P.ChildByField('condition');
+      K:= 0;
+      if (P.NodeType = 'if') or (P.NodeType = 'ifElse') then
+      begin
+        if P.ChildByField('then') = C then K:= LeastWhereHolds(S, AArr)
+        else if P.ChildByField('else') = C then K:= LeastWhereFails(S, AArr);
+      end
+      else if (P.NodeType = 'while') and (P.ChildByField('body') = C) then K:= LeastWhereHolds(S, AArr);
+      if (K > Result) and AppendsOnlySince(S) then Result:= K;
+      C:= P;
+      P:= C.Parent;
     end;
     if (Result > 0) and NamedElsewhere(FCurProc, AArr) then Result:= 0;
   finally
@@ -8911,7 +9037,7 @@ function TBnRun.ConstSide(AV: Integer; const AQ: TSideQ): Boolean;
 begin
   if AQ.Lower then Exit(AV >= (if AQ.Info.Kind = dkArray then AQ.Info.Lo else 0));
   Result:= UpperWithin(MkSym('', AV), AQ.Arr, AQ.Info)
-    or ((AQ.Info.Kind <> dkArray) and ((AV < 0) or (AV < GuardMinLen(AQ.Arr))));
+    or ((AQ.Info.Kind <> dkArray) and ((AV < 0) or (AV < GuardMinLen(AQ.Arr)) or (AV < LeastLenAt(AQ.Arr, FAccess))));
 end;
 
 { E + AOff is on the side AQ asks for (its lower side: at least Low; upper: at most High). }

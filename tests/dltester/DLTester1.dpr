@@ -928,6 +928,8 @@ uses
   DLT.Area.V250fpfix2510b in 'areas\v250fpfix2510b\DLT.Area.V250fpfix2510b.pas',
   DLT.Area.V250unusedenumfn25 in 'areas\v250unusedenumfn25\DLT.Area.V250unusedenumfn25.pas',
   DLT.Area.V250ordinaluse25 in 'areas\v250ordinaluse25\DLT.Area.V250ordinaluse25.pas',
+  DLT.Area.V260enumset26 in 'areas\v260enumset26\DLT.Area.V260enumset26.pas',
+  DLT.Area.V260boundleft26 in 'areas\v260boundleft26\DLT.Area.V260boundleft26.pas',
   DLT.Area.V250streqtok25 in 'areas\v250streqtok25\DLT.Area.V250streqtok25.pas',
   DLT.V250streqtok25.Streq in 'areas\v250streqtok25\DLT.V250streqtok25.Streq.pas',
   DLT.Area.V250streqfp25 in 'areas\v250streqfp25\DLT.Area.V250streqfp25.pas',

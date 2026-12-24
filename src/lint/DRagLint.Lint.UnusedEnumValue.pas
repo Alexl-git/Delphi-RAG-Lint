@@ -12,7 +12,10 @@ unit DRagLint.Lint.UnusedEnumValue;
   ordinal cast out (`Ord(V)` stored as an integer), RTTI (TypeInfo,
   GetEnumName, GetEnumValue) and DFM streaming of a property of the type. Any
   of those on the TYPE silences the whole type -- the decision is per type, the
-  finding per value. A type none of whose values is named is left to
+  finding per value. A `set of TEnum` is not one of them (ENUMSET26): a set holds
+  only what was put into it. The same uses of the SET (a cast `TSet(N)`, `Byte(S)`,
+  RTTI, a streamed property, an external parameter) are. A range `kA..kC` names
+  every value between its ends. A type none of whose values is named is left to
   `unused-public-symbol` / implicit use and never reported.
 
   ENUMRULES (2026-10-28, owner): ON by default. Two more silences, both for the
@@ -43,15 +46,17 @@ const
 /// value some ref DOES name and (2) shows no implicit use: no line holding a ref
 /// bound to the type, one of its values, or a symbol declared of the type also
 /// names Low / High / Succ / Pred / Inc / Dec / an ordinal cast / TypeInfo /
-/// GetEnumName / GetEnumValue; no cast bound to the type; no for-in loop (for K in TKind do) over the type itself (ORDINALUSE25; a loop over a SET variable does not count); no property declared
-/// of the type; no parameter of an `external` routine declared of the type (an FFI mirror enum, FPFIX25-10B). A type with five or more such values is reported ONCE, at its first unused value (FPFIX25-10). A filler value -- named for its own ordinal, Dummy0 at 0 -- is
+/// GetEnumName / GetEnumValue; no cast bound to the type; no for-in loop (for K in TKind do) over the type itself, on one line or several (ORDINALUSE25, ENUMSET26; a loop over a SET variable does not count); no array indexed by the type; no property declared
+/// of the type; no parameter of an `external` routine declared of the type (an FFI mirror enum, FPFIX25-10B). A `set of` the type is no implicit use by itself; a cast, RTTI, property or external parameter of the SET type is, and a range `kA..kC` names the values between its ends (ENUMSET26). A type with five or more such values is reported ONCE, at its first unused value (FPFIX25-10). A filler value -- named for its own ordinal, Dummy0 at 0 -- is
 /// never reported. Each finding's ScopeFile / ScopeLine is the enum type's
 /// declaration, where one dl:ok reviews every value of the type.</returns>
 /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
 /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem; via System.Generics.Collections.TDictionary.SetItem</exception>
 /// <remarks>
-/// Reads refs file by file (one query per file) and symbols by kind;
-/// never reads source text. A same-named enum pair makes typed symbols ambiguous:
+/// Reads refs file by file (one query per file) and symbols by kind. Reads source
+/// text only to tell the range `kA..kC` from the list `kA, kC`, for two neighbouring
+/// refs with a never named value between them; a missing file reads as a list. An unbound
+/// ref keeps every value of its name silent, and never makes the other values of an enum reportable. A same-named enum pair makes typed symbols ambiguous:
 /// they bind to neither, so an implicit use through such a variable is missed
 /// and its type may be reported -- the documented false-positive shape.
 /// <!-- drag-lint:auto BEGIN -->
@@ -90,7 +95,9 @@ implementation
 
 uses
   System.SysUtils
+  , System.IOUtils
   , System.Generics.Collections
+  , DRagLint.Core.Encoding
   ;
 
 const
@@ -105,6 +112,8 @@ const
   KIND_PROPERTY = 'property';
   REF_CALL      = 'call';
   REF_READ      = 'read';
+  REF_MEMBER    = 'member-access';
+  KIND_TYPE     = 'type';
   NAME_GET_ENUMERATOR = 'getenumerator';
   NO_ORDINAL    = -1;
   { FPFIX25-10: a type with this many unused values or more is ONE finding (anchored at its first unused value), not one per value }
@@ -114,8 +123,20 @@ const
   KIND_PARAM = 'param';
   DIRECTIVE_EXTERNAL = 'external';
   SET_OF_WORDS = 'set of ';
-  { UNUSEDENUMFN25: the symbol kinds whose signature can spell `array[TEnum] of X` / `set of TEnum` }
-  CONTAINER_KINDS: array[0..4] of string = ('type', 'const', 'var', 'field', 'local_var');
+  ARRAY_OPEN   = 'array[';
+  RANGE_DOTS   = '..';
+  { UNUSEDENUMFN25: the symbol kinds whose signature can spell `array[TEnum] of X` }
+  CONTAINER_KINDS: array[0..4] of string = (KIND_TYPE, 'const', 'var', 'field', 'local_var');
+
+type
+  { ENUMSET26: two neighbouring refs to values of one enum that leave values out between them: a range or a list. }
+  TValuePair = record
+    EnumId: Int64;
+    FirstRef: TReference;
+    LastRef: TReference;
+    FirstOrdinal: Integer;
+    LastOrdinal: Integer;
+  end;
 
 { True when AWord appears in AText as a whole word (letters, digits and _ bound a word). }
 function ContainsWord(const AText, AWord: string): Boolean;
@@ -132,26 +153,66 @@ begin
   Result:= False;
 end;
 
-{ UNUSEDENUMFN25: True when ASignature (lower case) indexes an array by the enum (`array[TKind] of X`) or is a `set of` it. }
-function IsOrdinalContainer(const ASignature, AEnumLc: string): Boolean;
+{ UNUSEDENUMFN25: the index part of the first `array[...]` in ASignature (lower case), '' when there is none. }
+function ArrayIndexText(const ASignature: string): string;
 begin
-  var P: Integer:= Pos('array[', ASignature);
-  if P > 0 then
-  begin
-    var Q: Integer:= Pos(']', ASignature, P);
-    if (Q > P) and ContainsWord(Copy(ASignature, P, Q - P), AEnumLc) then Exit(True);
-  end;
-  P:= Pos(SET_OF_WORDS, ASignature);
-  var Tail: string:= Copy(ASignature, P + Length(SET_OF_WORDS), MaxInt);
-  Result:= (P > 0) and (Copy(Tail, 1, Length(AEnumLc)) = AEnumLc) and ContainsWord(Tail, AEnumLc);
+  var P: Integer:= Pos(ARRAY_OPEN, ASignature);
+  if P = 0 then Exit('');
+  Result:= Copy(ASignature, P, Pos(']', ASignature, P) - P);
 end;
 
-{ ORDINALUSE25: True when ARefs[AFrom..ATo] (one source line) hold the synthetic GetEnumerator call of a `for K in <expr>` loop. }
-function LineHasForIn(const ARefs: TArray<TReference>; AFrom, ATo: Integer): Boolean;
+{ ENUMSET26: the element type of the `set of X` ASignature (lower case) spells, '' when it spells none. }
+function SetElementName(const ASignature: string): string;
 begin
-  for var I:= AFrom to ATo do
-    if SameText(ARefs[I].Kind, REF_CALL) and SameText(ARefs[I].NameText, NAME_GET_ENUMERATOR) then Exit(True);
+  var P: Integer:= Pos(SET_OF_WORDS, ASignature);
+  if P = 0 then Exit('');
+  Result:= DeclaredTypeName(Copy(ASignature, P + Length(SET_OF_WORDS), MaxInt));
+end;
+
+{ True when position (ALine, ACol) is not after (AEndLine, AEndCol). }
+function NotAfter(ALine, ACol, AEndLine, AEndCol: Integer): Boolean;
+begin
+  Result:= (ALine < AEndLine) or ((ALine = AEndLine) and (ACol <= AEndCol));
+end;
+
+{ True when position (ALine, ACol) lies in the span of ARef, both ends included. }
+function InSpan(const ARef: TReference; ALine, ACol: Integer): Boolean;
+begin
+  Result:= NotAfter(ARef.StartLine, ARef.StartCol, ALine, ACol) and NotAfter(ALine, ACol, ARef.EndLine, ARef.EndCol);
+end;
+
+{ ORDINALUSE25 / ENUMSET26: True when ARefs[AIndex], a ref that spells an enum type, is what a `for K in <expr>` loop runs over.
+  The synthetic GetEnumerator call spans <expr>, on however many lines; `TKind.kA` in it only qualifies a value. }
+function IsIteratedType(const ARefs: TArray<TReference>; AIndex: Integer; const AEnumerators: TArray<TReference>): Boolean;
+begin
   Result:= False;
+  var R: TReference:= ARefs[AIndex];
+  if not SameText(R.Kind, REF_READ) and not SameText(R.Kind, REF_MEMBER) then Exit;
+  if (AIndex < High(ARefs)) and (ARefs[AIndex + 1].StartLine = R.EndLine) and (ARefs[AIndex + 1].StartCol = R.EndCol + 1) then Exit;
+  for var G: TReference in AEnumerators do
+    if InSpan(G, R.StartLine, R.StartCol) and InSpan(G, R.EndLine, R.EndCol) then Exit(True);
+end;
+
+{ The synthetic GetEnumerator calls among ARefs, one per for-in loop. }
+function EnumeratorCalls(const ARefs: TArray<TReference>): TArray<TReference>;
+begin
+  Result:= nil;
+  for var R: TReference in ARefs do
+    if SameText(R.Kind, REF_CALL) and SameText(R.NameText, NAME_GET_ENUMERATOR) then Result:= Result + [R];
+end;
+
+{ ENUMSET26: True when only `..` (and the qualifier of the second value) stands between the two refs of APair in ALines. }
+function IsRangeInSource(const APair: TValuePair; const ALines: TArray<string>): Boolean;
+begin
+  if APair.LastRef.StartLine > Length(ALines) then Exit(False);
+  var Between: string:= Copy(ALines[APair.FirstRef.EndLine - 1], APair.FirstRef.EndCol, MaxInt);
+  Between:= if APair.FirstRef.EndLine = APair.LastRef.StartLine then Copy(Between, 1, APair.LastRef.StartCol - APair.FirstRef.EndCol)
+    else Between + ' ' + Copy(ALines[APair.LastRef.StartLine - 1], 1, APair.LastRef.StartCol - 1);
+  Between:= Trim(Between);
+  if not Between.StartsWith(RANGE_DOTS) then Exit(False);
+  for var C: Char in Between do
+    if not CharInSet(C, ['.', ' ', #9, '_', '0'..'9', 'A'..'Z', 'a'..'z']) then Exit(False);
+  Result:= True;
 end;
 
 function DeclaredTypeName(const ASignature: string): string;
@@ -192,17 +253,117 @@ var
   EnumByName : TDictionary<string, Int64>;    { lower name -> type id; 0 when two share it }
   ValueOf    : TDictionary<Int64, TSymbol>;   { value id -> value }
   BoundToEnum: TDictionary<Int64, Int64>;     { value / typed symbol id -> type id }
+  SetTypes   : TDictionary<Int64, Int64>;     { set type id -> its enum id }
   Named      : TDictionary<Int64, Boolean>;   { value ids some ref names }
   Implicit   : TDictionary<Int64, Boolean>;   { type ids with an implicit use }
   Implicits  : TDictionary<string, Boolean>;
+  SetByName  : TDictionary<string, Int64>;    { lower name of a set type -> its enum id; 0 when two share it }
+  ValueByName: TDictionary<string, Int64>;    { lower value name -> value id; 0 when two share it }
+  Spelled    : TDictionary<string, Boolean>;  { lower value names an unbound ref spells }
+  InRange    : TDictionary<Int64, Boolean>;   { value ids inside a range `kA..kC` }
+  Pairs      : TList<TValuePair>;             { neighbouring value refs that may be a range }
   Findings   : TList<TLintFinding>;
+
+  { The enum a lower-case type name stands for, directly or as the name of a set type; 0 when none or ambiguous. }
+  function EnumOfTypeName(const ANameLc: string): Int64;
+  begin
+    if not EnumByName.TryGetValue(ANameLc, Result) and not SetByName.TryGetValue(ANameLc, Result) then Result:= 0;
+  end;
+
+  { The enum the declared type of a symbol stands for: TKind, a set type of it, or `set of TKind` in place. }
+  function EnumOfSignature(const ASignature: string): Int64;
+  begin
+    Result:= EnumOfTypeName(LowerCase(DeclaredTypeName(ASignature)));
+    if Result = 0 then EnumByName.TryGetValue(LowerCase(SetElementName(LowerCase(ASignature))), Result);
+  end;
+
+  { ENUMSET26: a set type (`TKinds = set of TKind`, or an alias of one) stands for its enum: a cast to it, or an implicit-use
+    call on it, reaches the members by ordinal. The declaration alone does not. }
+  procedure BindSetTypes;
+  begin
+    for var S: TSymbol in AStore.FindSymbolsByKind(KIND_TYPE, False, MaxInt) do
+    begin
+      var Lc: string:= LowerCase(S.Name);
+      var E: Int64:= 0;
+      if not EnumByName.TryGetValue(LowerCase(SetElementName(LowerCase(S.Signature))), E) then
+        SetByName.TryGetValue(LowerCase(DeclaredTypeName(S.Signature)), E);
+      if E <= 0 then Continue;
+      SetTypes.AddOrSetValue(S.Id, E);
+      var Known: Int64;
+      if not SetByName.TryGetValue(Lc, Known) then Known:= if EnumByName.ContainsKey(Lc) then 0 else E;
+      SetByName.AddOrSetValue(Lc, if Known = E then E else 0);
+      { set types of two enums share the name: a use by that name cannot be told apart, so both enums stay silent }
+      if Known <> E then Implicit.AddOrSetValue(E, True);
+      if (Known <> E) and (Known > 0) then Implicit.AddOrSetValue(Known, True);
+    end;
+  end;
+
+  { ENUMSET26: the value an UNBOUND ref spells when one enum value alone has that name (a unit whose uses the resolver could
+    not follow, `Result := [capCanWrite]`), else 0. The spelling keeps the value silent; it is no proof that the TYPE is
+    used, so it never makes the other values of an enum reportable. }
+  function UnboundValue(const ARef: TReference): Int64;
+  begin
+    Result:= 0;
+    if not SameText(ARef.Kind, REF_READ) and not SameText(ARef.Kind, REF_MEMBER) then Exit;
+    var Lc: string:= LowerCase(ARef.NameText);
+    if ValueByName.TryGetValue(Lc, Result) then Spelled.AddOrSetValue(Lc, True);
+  end;
+
+  { ENUMSET26: remembers ARef and the value ref before it when they may be the ends of a range over other values. }
+  procedure NotePair(const APrev, ARef: TReference);
+  var
+    First: TSymbol;
+    Last : TSymbol;
+    P: TValuePair;
+  begin
+    if not ValueOf.TryGetValue(APrev.SymbolId, First) or not ValueOf.TryGetValue(ARef.SymbolId, Last) then Exit;
+    if (First.ParentId <> Last.ParentId) or (ARef.StartLine > APrev.EndLine + 1) then Exit;
+    P.EnumId      := First.ParentId;
+    P.FirstRef    := APrev;
+    P.LastRef     := ARef;
+    P.FirstOrdinal:= StrToIntDef(Trim(First.Signature), NO_ORDINAL);
+    P.LastOrdinal := StrToIntDef(Trim(Last.Signature), NO_ORDINAL);
+    if (P.FirstOrdinal <> NO_ORDINAL) and (P.LastOrdinal > P.FirstOrdinal + 1) then Pairs.Add(P);
+  end;
+
+  { ENUMSET26: the values inside a range `kA..kC` are used. Source is read only for a pair with an unnamed value between. }
+  procedure NameRangeMembers(const AByEnum: TObjectDictionary<Int64, TList<TSymbol>>);
+  begin
+    var LinesOf: TDictionary<Int64, TArray<string>>:= TDictionary<Int64, TArray<string>>.Create;
+    try
+      for var P: TValuePair in Pairs do
+      begin
+        if Implicit.ContainsKey(P.EnumId) then Continue;
+        for var V: TSymbol in AByEnum[P.EnumId] do
+        begin
+          var Ordinal: Integer:= StrToIntDef(Trim(V.Signature), NO_ORDINAL);
+          if (Ordinal <= P.FirstOrdinal) or (Ordinal >= P.LastOrdinal) or Named.ContainsKey(V.Id) then Continue;
+          var Lines: TArray<string>;
+          if not LinesOf.TryGetValue(P.FirstRef.FileId, Lines) then
+          begin
+            var Path: string:= AStore.GetFilePath(P.FirstRef.FileId);
+            Lines:= if TFile.Exists(Path) then ReadSourceFileLines(Path) else nil;
+            LinesOf.Add(P.FirstRef.FileId, Lines);
+          end;
+          if not IsRangeInSource(P, Lines) then Break;
+          InRange.AddOrSetValue(V.Id, True);
+        end;
+      end;
+    finally
+      LinesOf.Free;
+    end;
+  end;
 
   procedure ScanFile(AFileId: Int64);
   var
     Refs     : TArray<TReference>;
+    ForIns   : TArray<TReference>;
+    PrevValue: TReference;
     LineStart: Integer;
   begin
     Refs:= AStore.GetReferencesFromFile(AFileId);
+    ForIns:= EnumeratorCalls(Refs);
+    PrevValue:= Default(TReference);
     { refs arrive ordered by line: walk one line at a time }
     LineStart:= 0;
     while LineStart < Length(Refs) do
@@ -211,7 +372,6 @@ var
       while (LineEnd + 1 < Length(Refs)) and (Refs[LineEnd + 1].StartLine = Refs[LineStart].StartLine) do
         Inc(LineEnd);
       var HasImplicitName: Boolean:= False;
-      var HasForIn: Boolean:= LineHasForIn(Refs, LineStart, LineEnd);
       for var I:= LineStart to LineEnd do
         { UNUSEDENUMFN25: only a CALL-shaped ref (Ord(X), Integer(X), Low(T)) is an implicit use; the type word in a
           signature, `function F(K: TKind): Integer`, is a type_use ref }
@@ -221,24 +381,33 @@ var
         var R: TReference:= Refs[I];
         { an UNBOUND ref spelled like a (unique) enum type on an implicit-use line:
           `Low(TFlag)` whose TFlag the resolver left unbound (measured on the engine tree) }
-        var ByNm: Int64;
-        if HasImplicitName and (R.SymbolId <= 0) and EnumByName.TryGetValue(LowerCase(R.NameText), ByNm) and (ByNm > 0) then
-          Implicit.AddOrSetValue(ByNm, True);
-        { ORDINALUSE25: for K in TKind do iterates every member; the TYPE is read on the loop line. A set variable
-          (for K in S) names no enum type there, so it never lands here. }
-        if HasForIn and SameText(R.Kind, REF_READ) and (R.SymbolId <= 0) and EnumByName.TryGetValue(LowerCase(R.NameText), ByNm) and (ByNm > 0) then
-          Implicit.AddOrSetValue(ByNm, True);
-        if R.SymbolId <= 0 then Continue;
+        if R.SymbolId <= 0 then
+        begin
+          var ByNm: Int64:= EnumOfTypeName(LowerCase(R.NameText));
+          { ORDINALUSE25: for K in TKind do iterates every member. A set variable (for K in S) names no enum type there. }
+          if (ByNm > 0) and (HasImplicitName or SameText(R.Kind, REF_CALL) or IsIteratedType(Refs, I, ForIns)) then Implicit.AddOrSetValue(ByNm, True);
+          R.SymbolId:= UnboundValue(R);
+          if R.SymbolId > 0 then
+          begin
+            NotePair(PrevValue, R);
+            PrevValue:= R;
+          end;
+          Continue;
+        end;
         var V: TSymbol;
         if ValueOf.TryGetValue(R.SymbolId, V) then
         begin
           { a ref sitting on the value's own declaration is not a use }
           if not ((R.FileId = V.FileId) and (R.StartLine = V.StartLine) and (R.StartCol = V.StartCol)) then
             Named.AddOrSetValue(R.SymbolId, True);
+          NotePair(PrevValue, R);
+          PrevValue:= R;
         end
-        else if Enums.ContainsKey(R.SymbolId) and (SameText(R.Kind, REF_CALL) or (HasForIn and SameText(R.Kind, REF_READ))) then
+        else if Enums.ContainsKey(R.SymbolId) and (SameText(R.Kind, REF_CALL) or IsIteratedType(Refs, I, ForIns)) then
           Implicit.AddOrSetValue(R.SymbolId, True);              { cast-in TEnum(x); for K in TEnum }
         var E: Int64;
+        if SetTypes.TryGetValue(R.SymbolId, E) and (HasImplicitName or SameText(R.Kind, REF_CALL)) then
+          Implicit.AddOrSetValue(E, True);                       { cast-in TSet(x); TypeInfo(TSet) }
         if HasImplicitName then
           if Enums.ContainsKey(R.SymbolId) then Implicit.AddOrSetValue(R.SymbolId, True)
           else if BoundToEnum.TryGetValue(R.SymbolId, E) then Implicit.AddOrSetValue(E, True);
@@ -274,6 +443,12 @@ begin
   Named      := TDictionary<Int64, Boolean>.Create;
   Implicit   := TDictionary<Int64, Boolean>.Create;
   Implicits  := TDictionary<string, Boolean>.Create;
+  SetTypes   := TDictionary<Int64, Int64>.Create;
+  SetByName  := TDictionary<string, Int64>.Create;
+  ValueByName:= TDictionary<string, Int64>.Create;
+  Spelled    := TDictionary<string, Boolean>.Create;
+  InRange    := TDictionary<Int64, Boolean>.Create;
+  Pairs      := TList<TValuePair>.Create;
   Findings   := TList<TLintFinding>.Create;
   try
     for var E in AStore.FindSymbolsByKind('enum', False, MaxInt) do
@@ -289,7 +464,10 @@ begin
       begin
         ValueOf.AddOrSetValue(V.Id, V);
         BoundToEnum.AddOrSetValue(V.Id, V.ParentId);
+        var ValueLc: string:= LowerCase(V.Name);
+        if ValueByName.ContainsKey(ValueLc) then ValueByName[ValueLc]:= 0 else ValueByName.Add(ValueLc, V.Id);
       end;
+    BindSetTypes;
     { FPFIX25-10B: routines declared `external` (a DLL / C import). An enum typing one of their parameters mirrors the
       foreign header value for value; its values are the foreign ABI, not the project's to remove. }
     var ExternalIds: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
@@ -300,8 +478,8 @@ begin
       for var K: string in TYPED_KINDS do
         for var S: TSymbol in AStore.FindSymbolsByKind(K, False, MaxInt) do
         begin
-          var E: Int64;
-          if not EnumByName.TryGetValue(LowerCase(DeclaredTypeName(S.Signature)), E) or (E <= 0) then Continue;
+          var E: Int64:= EnumOfSignature(S.Signature);
+          if E <= 0 then Continue;
           BoundToEnum.AddOrSetValue(S.Id, E);
           { a property of the type may be streamed (DFM) by name }
           if K = KIND_PROPERTY then Implicit.AddOrSetValue(E, True);
@@ -311,11 +489,15 @@ begin
     finally
       ExternalIds.Free;
     end;
-    { UNUSEDENUMFN25: `array[TEnum] of X` / `set of TEnum` index or hold the enum by ordinal }
+    { UNUSEDENUMFN25: `array[TEnum] of X` indexes by ordinal }
     for var CK: string in CONTAINER_KINDS do
       for var S: TSymbol in AStore.FindSymbolsByKind(CK, False, MaxInt) do
+      begin
+        var IndexText: string:= ArrayIndexText(LowerCase(S.Signature));
+        if IndexText = '' then Continue;
         for var EnumPair in EnumByName do
-          if (EnumPair.Value > 0) and IsOrdinalContainer(LowerCase(S.Signature), EnumPair.Key) then Implicit.AddOrSetValue(EnumPair.Value, True);
+          if (EnumPair.Value > 0) and ContainsWord(IndexText, EnumPair.Key) then Implicit.AddOrSetValue(EnumPair.Value, True);
+      end;
     for var N in IMPLICIT_USE do Implicits.AddOrSetValue(N, True);
     for var Fi in AStore.GetAllFileIds do ScanFile(Fi);
 
@@ -332,6 +514,7 @@ begin
         end;
         L.Add(V);
       end;
+      NameRangeMembers(ByEnum);
       for var Pair in ByEnum do
       begin
         if Implicit.ContainsKey(Pair.Key) then Continue;
@@ -342,7 +525,8 @@ begin
         var Unused: TList<TSymbol>:= TList<TSymbol>.Create;
         try
           for var V in Pair.Value do
-            if not Named.ContainsKey(V.Id) and not IsOrdinalFiller(V) then Unused.Add(V);
+            if not (Named.ContainsKey(V.Id) or InRange.ContainsKey(V.Id) or Spelled.ContainsKey(LowerCase(V.Name)) or IsOrdinalFiller(V)) then
+              Unused.Add(V);
           if Unused.Count >= COLLAPSE_MIN_VALUES then
           begin
             var First: TSymbol:= Unused[0];
@@ -363,6 +547,12 @@ begin
     Result:= Findings.ToArray;
   finally
     Findings.Free;
+    Pairs.Free;
+    InRange.Free;
+    Spelled.Free;
+    ValueByName.Free;
+    SetByName.Free;
+    SetTypes.Free;
     Implicits.Free;
     Implicit.Free;
     Named.Free;
