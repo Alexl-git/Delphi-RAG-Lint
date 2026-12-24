@@ -1,24 +1,24 @@
-plugin__run_procrun_jobs	1  KillProcess on an exited child answers True	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	2a grandchild was observed	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	2b KillProcess answers True	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	2c grandchild is gone when KillProcess returns	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	2d the killed run returns promptly	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	3a streaming quick child ran	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	3b streaming exit 0	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	3c every line arrives, CR stripped	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	4a streaming grandchild was observed	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	4b streaming run returns within timeout + 2 s	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	4c streaming timeout reported distinctly	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	4d last line names the timeout	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	4e streaming tree is gone	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	5a cancelled run returns within the bound	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	5b cancel reported distinctly	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	5c cancelled tree is gone	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	5d pre-set cancel returns at once	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	5e pre-set cancel spawns nothing	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	6a the queued job is running (grandchild observed)	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	6b queue Free returns within the bound	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
-plugin__run_procrun_jobs	6c the running job's tree is gone	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	exe	check-for-check
+plugin__run_procrun_jobs	1  KillProcess on an exited child answers True	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	2a grandchild was observed	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	2b KillProcess answers True	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	2c grandchild is gone when KillProcess returns	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	2d the killed run returns promptly	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	3a streaming quick child ran	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	3b streaming exit 0	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	3c every line arrives, CR stripped	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	4a streaming grandchild was observed	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	4b streaming run returns within timeout + 2 s	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	4c streaming timeout reported distinctly	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	4d last line names the timeout	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	4e streaming tree is gone	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	5a cancelled run returns within the bound	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	5b cancel reported distinctly	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	5c cancelled tree is gone	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	5d pre-set cancel returns at once	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	5e pre-set cancel spawns nothing	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	6a the queued job is running (grandchild observed)	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	6b queue Free returns within the bound	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
+plugin__run_procrun_jobs	6c the running job's tree is gone	TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	none	check-for-check; white-box, starts no child
 autotest__run_regen_verify_exit_codes	repo init exits 0	TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck	exe	check-for-check
 autotest__run_regen_verify_exit_codes	seed-fb --ddl exits 0	TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck	exe	check-for-check
 autotest__run_regen_verify_exit_codes	regen-plan exits 0	TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck	exe	check-for-check

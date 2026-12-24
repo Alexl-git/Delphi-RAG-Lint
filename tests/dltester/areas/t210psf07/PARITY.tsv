@@ -172,6 +172,6 @@ autotest__run_sql_verb_guard	a missing --db is a usage error	TDLT4fs5SqlVerbGuar
 autotest__run_sql_verb_guard	and it did NOT create the file it was pointed at	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
 autotest__run_sql_verb_guard	the data fingerprint was actually read	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
 autotest__run_sql_verb_guard	the index DATA is unchanged after every query above	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
-autotest__run_index_db_diff_coverage_guard	control 1: a schema table with its comparison entry removed (<*>) is reported	TDLT2f1IndexDbDiffCoverageGuardTest.RemovedEntryIsReported	exe	check-for-check
-autotest__run_index_db_diff_coverage_guard	control 2: a new schema table with no entry (<*>) is reported	TDLT2f1IndexDbDiffCoverageGuardTest.NewTableWithoutEntryIsReported	exe	check-for-check
-autotest__run_index_db_diff_coverage_guard	every schema table has a comparison entry in index_db_diff.ps1 (<*> schema tables; uncovered: none)	TDLT2f1IndexDbDiffCoverageGuardTest.EverySchemaTableIsCovered	exe	check-for-check
+autotest__run_index_db_diff_coverage_guard	control 1: a schema table with its comparison entry removed (<*>) is reported	TDLT2f1IndexDbDiffCoverageGuardTest.RemovedEntryIsReported	none	check-for-check; reads source text, starts no child
+autotest__run_index_db_diff_coverage_guard	control 2: a new schema table with no entry (<*>) is reported	TDLT2f1IndexDbDiffCoverageGuardTest.NewTableWithoutEntryIsReported	none	check-for-check; reads source text, starts no child
+autotest__run_index_db_diff_coverage_guard	every schema table has a comparison entry in index_db_diff.ps1 (<*> schema tables; uncovered: none)	TDLT2f1IndexDbDiffCoverageGuardTest.EverySchemaTableIsCovered	none	check-for-check; reads source text, starts no child

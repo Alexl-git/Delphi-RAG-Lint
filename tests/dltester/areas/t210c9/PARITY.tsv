@@ -8,7 +8,7 @@ autotest__run_v163_X71_usages_modes	C mode/access_mode/accessor_kind line 38 = r
 autotest__run_v163_X71_usages_modes	C mode/access_mode/accessor_kind line 39 = read/var/var-arg (X7-1 TakeVar(P.Filtered): the var-arg write persisted)	TDLT3s3X71UsagesModesTest.T1X71UsagesModesCheck	exe	check-for-check
 autotest__run_v163_X71_usages_modes	C mode/access_mode/accessor_kind line 35 = read/read/ (control if P.Filtered)	TDLT3s3X71UsagesModesTest.T1X71UsagesModesCheck	exe	check-for-check
 autotest__run_v163_X71_usages_modes	C mode/access_mode/accessor_kind line 37 = write/write/ (control P.Filtered :=)	TDLT3s3X71UsagesModesTest.T1X71UsagesModesCheck	exe	check-for-check
-autotest__run_v167_L1_SENTINEL	S1 detector flags a bare TryGetValue (positive control)	TDLT210c9V167L1SentinelTest.S1_DetectorFlagsBareTryGetValue	exe	check-for-check
-autotest__run_v167_L1_SENTINEL	S2 MergeIncVariantV163Facts found	TDLT210c9V167L1SentinelTest.S2_RoutineFound	exe	check-for-check
-autotest__run_v167_L1_SENTINEL	S3 no bare TryGetValue statement in MergeIncVariantV163Facts	TDLT210c9V167L1SentinelTest.S3_NoBareTryGetValue	exe	check-for-check
-autotest__run_v167_L1_SENTINEL	S4 SeSeen miss keeps the -1 sentinel	TDLT210c9V167L1SentinelTest.S4_SeSeenMissKeepsSentinel	exe	check-for-check
+autotest__run_v167_L1_SENTINEL	S1 detector flags a bare TryGetValue (positive control)	TDLT210c9V167L1SentinelTest.S1_DetectorFlagsBareTryGetValue	none	check-for-check; reads source text, starts no child
+autotest__run_v167_L1_SENTINEL	S2 MergeIncVariantV163Facts found	TDLT210c9V167L1SentinelTest.S2_RoutineFound	none	check-for-check; reads source text, starts no child
+autotest__run_v167_L1_SENTINEL	S3 no bare TryGetValue statement in MergeIncVariantV163Facts	TDLT210c9V167L1SentinelTest.S3_NoBareTryGetValue	none	check-for-check; reads source text, starts no child
+autotest__run_v167_L1_SENTINEL	S4 SeSeen miss keeps the -1 sentinel	TDLT210c9V167L1SentinelTest.S4_SeSeenMissKeepsSentinel	none	check-for-check; reads source text, starts no child

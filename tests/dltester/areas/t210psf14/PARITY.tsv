@@ -116,13 +116,13 @@ lintconfig__run_lintconfig_tests	O3c the other override stays	TDLT210psf14LintCo
 lintconfig__run_lintconfig_tests	O3d top-level disabled untouched by the revert	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
 lintconfig__run_lintconfig_tests	O4 reverting an id with no override reports False	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
 lintconfig__run_lintconfig_tests	O5 reverting the last entry drops the block	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
-lsp__run_lsp_codeaction	... compiles	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	exe	check-for-check
-lsp__run_lsp_codeaction	LSP server executable exists	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	exe	check-for-check
-lsp__run_lsp_codeaction	HandleCodeAction is wired in Run dispatch	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	exe	check-for-check
-lsp__run_lsp_codeaction	codeActionProvider is enabled in Initialize	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	exe	check-for-check
-lsp__run_lsp_codeaction	BuildCodeActions creates ChangesMap (URI->TextEdit[] structure)	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	exe	check-for-check
-lsp__run_lsp_codeaction	ReviewMarker import present in Completion	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	exe	check-for-check
-lsp__run_lsp_codeaction	TReviewMarkers.InsertInto is called	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	exe	check-for-check
+lsp__run_lsp_codeaction	... compiles	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	none	check-for-check; reads source text, starts no child
+lsp__run_lsp_codeaction	LSP server executable exists	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	none	check-for-check; reads source text, starts no child
+lsp__run_lsp_codeaction	HandleCodeAction is wired in Run dispatch	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	none	check-for-check; reads source text, starts no child
+lsp__run_lsp_codeaction	codeActionProvider is enabled in Initialize	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	none	check-for-check; reads source text, starts no child
+lsp__run_lsp_codeaction	BuildCodeActions creates ChangesMap (URI->TextEdit[] structure)	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	none	check-for-check; reads source text, starts no child
+lsp__run_lsp_codeaction	ReviewMarker import present in Completion	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	none	check-for-check; reads source text, starts no child
+lsp__run_lsp_codeaction	TReviewMarkers.InsertInto is called	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	none	check-for-check; reads source text, starts no child
 lint-store__run_store_tests	abstract-method	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
 lint-store__run_store_tests	circular-uses	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
 lint-store__run_store_tests	ck-fan-coupling	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check

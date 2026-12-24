@@ -75,7 +75,7 @@ reviewmarker__run_allow_command	L3 the command says the stamp was dropped	TDLMis
 reviewmarker__run_allow_command	L3b control: ...and its marker was re-hashed	TDLMiscAllowCommandTest.UnstampedMarkerRehashed	exe	auto 1.00
 reviewmarker__run_allow_command	L3b control: stamp then text -> 'logged upstream' (got '<*>')	TDLMiscAllowCommandTest.StampThenTextControl	exe	auto 0.89
 reviewmarker__run_allow_command	L3b control: an unstamped reason is untouched (got '<*>')	TDLMiscAllowCommandTest.UnstampedReasonUntouched	exe	auto 0.86
-reviewmarker__run_allow_refuses_codeless_line	fixture lines located	TDLMiscAllowCodelessTest.FixtureLinesLocated	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	fixture lines located	TDLMiscAllowCodelessTest.FixtureLinesLocated	none	auto 1.00; checks the fixture text, starts no child
 reviewmarker__run_allow_refuses_codeless_line	1 allow on the /// line exits 0 (redirected, not refused)	TDLMiscAllowCodelessTest.DocLineExitsZero	exe	auto 1.00
 reviewmarker__run_allow_refuses_codeless_line	1 the doc comment line is byte-identical	TDLMiscAllowCodelessTest.DocLineUnchanged	exe	auto 1.00
 reviewmarker__run_allow_refuses_codeless_line	1 no dl:ok was written into any doc comment	TDLMiscAllowCodelessTest.NoMarkerInDocComment	exe	auto 1.00
