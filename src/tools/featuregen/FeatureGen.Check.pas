@@ -610,7 +610,7 @@ var
     pOut.Add(SchemaMessage(pMsg, pPtr));
   end;
 
-  function IntOf(const pKey: string; out pN: Integer): Boolean;  // dl:ok out-param-not-set@01a7 -- REVIEWED 2026-10-19: set on the success path; every caller reads it only after a True result
+  function IntOf(const pKey: string; out pN: Integer): Boolean;
   var
     lX: TJSONValue;
   begin
@@ -2890,7 +2890,11 @@ end;
 { C4: a note, never a failure -- an entry verified before its verb's source last changed. }
 procedure TChecker.CheckDocsStale(const pHand: TArray<TJSONObject>);
 var
-  lGit, lLog, lVerified, lNewer, lId: string;
+  lGit     : string;
+  lLog     : string;
+  lVerified: string;
+  lNewer   : string;
+  lId      : string;
   lDates: TDictionary<string, string>;
   lFiles: TList<string>;
   lPaths: TList<string>;
