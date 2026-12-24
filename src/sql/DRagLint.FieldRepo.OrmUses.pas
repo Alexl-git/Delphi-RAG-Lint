@@ -215,7 +215,7 @@ uses
 
 const
   { every symbol the templates name -> its unit (the TableTools / ORM3 runtime layout) }
-  DEFAULT_UNITS: array [0 .. 85] of array [0 .. 1] of string = (
+  DEFAULT_UNITS: array [0 .. 86] of array [0 .. 1] of string = (
     ('Format', 'System.SysUtils'), ('Exception', 'System.SysUtils'), ('Trim', 'System.SysUtils'),
     { 2.3 ORMN15: region 5 refuses a nil interface }
     ('EConvertError', 'System.SysUtils'),
@@ -223,6 +223,8 @@ const
     ('StrToDate', 'System.SysUtils'), ('StrToTime', 'System.SysUtils'), ('StrToDateTime', 'System.SysUtils'),
     ('FormatSettings', 'System.SysUtils'), ('IntToStr', 'System.SysUtils'), ('Now', 'System.SysUtils'),
     ('Date', 'System.SysUtils'), ('Time', 'System.SysUtils'), ('EncodeDate', 'System.SysUtils'),
+    { 2.5 ORMDEFTS25: region 3 writes a time default as EncodeTime }
+    ('EncodeTime', 'System.SysUtils'),
     ('TStringHelper', 'System.SysUtils'), ('TPersistent', 'System.Classes'), ('TComponent', 'System.Classes'),
     ('TStringList', 'System.Classes'), ('TStrings', 'System.Classes'), ('TStream', 'System.Classes'),
     ('TCollection', 'System.Classes'), ('pidWin32', 'System.Classes'), ('pidWin64', 'System.Classes'),
