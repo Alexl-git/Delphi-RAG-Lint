@@ -473,3 +473,19 @@ autotest__run_comment_facts_parity	P3 non-vacuous (doc >= 1000, ok >= 50, bk >= 
 autotest__run_comment_facts_parity	PC1 dropping '//' rows makes OK parity FAIL	TDLT4e6CommentFactsParityTest.TT4e6CommentFactsParityCheck	exe	check-for-check
 autotest__run_comment_facts_parity	PC2 dropping '///' rows makes DOC parity FAIL	TDLT4e6CommentFactsParityTest.TT4e6CommentFactsParityCheck	exe	check-for-check
 autotest__run_config_build	(drag-lint-config 1.70.0-alpha)	TDLT4e6ConfigBuildTest.TT4e6ConfigBuildCheck	exe	check-for-check
+autotest__run_completion_text_guard	CompletionTextHarness.dpr builds (Win64 Debug)	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	harness ran to completion	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	FUNC: the kind is a WORD, not a letter	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	FUNC: the OLD row used the letter (guard discriminates)	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	FUNC: parameters stay attached to the name -- Split(...)	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	FUNC: the return type is rendered after a colon	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	PROC: a procedure shows parameters and NO return type	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	PROP: a property shows its declared type	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	CONTROL: a nested parenthesis does not split the parameter list	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	CONTROL: the nested parameter list survives whole	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	CONTROL: no signature -> nothing appended	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	CONTROL: an unbalanced signature is shown verbatim	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	CONST: a typed const keeps its colon	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	CONST: a const with no inferable type drops the colon	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	CONST: no stray colon before an "=" value	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check
+autotest__run_completion_text_guard	CONST: a declared array type keeps its colon	TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck	none	check-for-check

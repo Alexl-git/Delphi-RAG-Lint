@@ -1,7 +1,7 @@
 unit DLT.T4fs13.V1523WorkdirCleanup;
 
-/// <summary>Twin of run_v1523_workdir_cleanup.ps1 (1.52.3 TESTS-ENV (c)): runners must not leave the 3.4 GB library-copy.sqlite behind. W1 Remove-WorkDir -Keep removes library-copy.sqlite but keeps the rest of the dir; W2 Remove-WorkDir (no -Keep) removes the whole dir; W3 Remove-RunnerTempDirs removes drag-lint-*-pid (with its library-copy.sqlite) and leaves other pids alone; W4 a real runner (run_cyclefix_dryrun.ps1) leaves no NEW library-copy.sqlite under %TEMP%\drag-lint-*.</summary>
-/// <remarks>Twin of run_v1523_workdir_cleanup.ps1; 4 checks as the runner (1:1, same labels). The functions under test are PowerShell (tests\autotest\lib\WorkDirCleanup.ps1), so each arm spawns a pwsh child that dot-sources the lib; W4 spawns the real runner with the private engine as -Exe. Scratch folders are TC4Fx folders. Category t4fs13.</remarks>
+/// <summary>Twin of run_v1523_workdir_cleanup.ps1 (1.52.3 TESTS-ENV (c)): runners must not leave the 3.4 GB library-copy.sqlite behind. W1 Remove-WorkDir -Keep removes library-copy.sqlite but keeps the rest of the dir; W2 Remove-WorkDir (no -Keep) removes the whole dir; W3 Remove-RunnerTempDirs removes drag-lint-*-pid (with its library-copy.sqlite) and leaves other pids alone; W4 a real runner that dot-sources the lib (run_pack_vcruntime_guard.ps1, a PS-KEEP script, given a scratch folder under %TEMP%\drag-lint-*) exits 0, leaves no NEW library-copy.sqlite there and removes its scratch folder (the sample was run_cyclefix_dryrun.ps1 until PS26-05).</summary>
+/// <remarks>Twin of run_v1523_workdir_cleanup.ps1; 4 checks as the runner (1:1, same labels). The functions under test are PowerShell (tests\autotest\lib\WorkDirCleanup.ps1), so each arm spawns a pwsh child that dot-sources the lib; W4 spawns the sample runner with a scratch folder under the run's tmp. Scratch folders are TC4Fx folders. Category t4fs13.</remarks>
 
 interface
 
@@ -36,8 +36,7 @@ uses
   System.RegularExpressions,
   DLT.Paths,
   DLT.Process,
-  DLT.Temp,
-  DLT.T3s1.Common;
+  DLT.Temp;
 
 const
   IdW1 = 'W1 -Keep drops library-copy.sqlite, keeps the rest';
@@ -107,13 +106,14 @@ begin
     FRec.Add(IdW3, (N = 1) and (not TDirectory.Exists(Mine)) and TDirectory.Exists(Other), 'n=' + IntToStr(N));
 
     var Before: TArray<string>:= LibCopies;
-    var R4: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\autotest\run_cyclefix_dryrun.ps1'), '-Exe', TT3.Exe], Fx.Work);
+    var Scratch4: string:= TPath.Combine(TPath.Combine(TDLTemp.Run.Root, 'tmp'), 'drag-lint-w4-pack-' + IntToStr(Fake));
+    var R4: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\autotest\run_pack_vcruntime_guard.ps1'), '-Scratch', Scratch4], Fx.Work);
     var After: TArray<string>:= LibCopies;
     var NewOnes: string:= '';
     for var A: string in After do
       if not Contains(Before, A) then
         NewOnes:= NewOnes + A + ';';
-    FRec.Add(IdW4, (R4.ExitCode = 0) and (NewOnes = ''), 'exit=' + IntToStr(R4.ExitCode) + ' new=' + NewOnes);
+    FRec.Add(IdW4, (R4.ExitCode = 0) and (NewOnes = '') and (not TDirectory.Exists(Scratch4)), 'exit=' + IntToStr(R4.ExitCode) + ' new=' + NewOnes + ' scratch=' + BoolToStr(TDirectory.Exists(Scratch4), True));
   finally
     Fx.Free;
   end;

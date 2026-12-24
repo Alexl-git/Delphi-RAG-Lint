@@ -39,7 +39,7 @@ areas\T4fs18\DLT.T4fs18.VsixMissingCodeGuard.pas	SUBJECT	build\install-vsix-all-
 areas\T4fs19\DLT.T4fs19.HoldOwners.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a locked target (part B)
 areas\T4fs19\DLT.T4fs19.DltesterShards.pas	PENDING	T4fs19	runs tests\dltester\run_dltester.ps1 and build_dltester.ps1 (retires with X01)
 areas\t4fs11\DLT.T4fs11.CliFollowupsGuard.pas	PENDING	t4fs11	dot-sources tests\autotest\g8-common.ps1 (Get-ExeStartFailureHint)
-areas\t4fs13\DLT.T4fs13.V1523WorkdirCleanup.pas	PENDING	t4fs13	runs tests\autotest\lib\WorkDirCleanup.ps1 and run_cyclefix_dryrun.ps1
+areas\t4fs13\DLT.T4fs13.V1523WorkdirCleanup.pas	PENDING	t4fs13	runs tests\autotest\lib\WorkDirCleanup.ps1 and run_pack_vcruntime_guard.ps1
 areas\t4fs9\DLT.T4fs9.ReparseAcceptanceSelftest.pas	SUBJECT	tools\reparse_acceptance.ps1	drives the re-parse acceptance tool on scratch DBs (the script is the subject)
 areas\t4fs9\DLT.T4fs9.V152BkTooling2b.pas	PENDING	t4fs9	runs run_exception_unit_writer.ps1 and PS 5.1 / 7 temp scripts (the -File default-param pattern)
 areas\t4fs6\DLT.T4fs6.ControlWide.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a locked target
