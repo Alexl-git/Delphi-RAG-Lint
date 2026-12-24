@@ -430,7 +430,9 @@ type
     /// `// dl:ok concat-in-loop@1a2b -- REVIEWED 2026-09-23 the loop is bounded`.
     /// The keyword is CASE-SENSITIVE and must stand as a whole word, so ordinary
     /// prose ("reviewed, the loop is bounded") is never mistaken for a stamp. The
-    /// FIRST occurrence is the one classified.
+    /// FIRST occurrence is the one classified. FPFIX25-8: ONE lane tag may stand between the
+    /// word and the date (`REVIEWED SLZ-S11 2026-11-22: why`): a letter, then letters, digits,
+    /// `_`, `-` or `.`; a tag with no date after it (`REVIEWED TAG-1: why`) is still rssMalformed.
     /// The stamp lives in the `//` comment, which NormalizeLine drops, so adding
     /// or refreshing a stamp never changes the marker's @hash and never makes it
     /// stale -- pinned by ReviewMarkerTests R7/R7b and
@@ -1346,7 +1348,16 @@ begin
 
   Q:= P + Length(STAMP_WORD);
   while (Q <= Length(AReason)) and CharInSet(AReason[Q], [' ', #9]) do Inc(Q);
-  if not TryParseIsoDateAt(AReason, Q, AStampDate) then Exit(rssMalformed);
+  if not TryParseIsoDateAt(AReason, Q, AStampDate) then
+  begin
+    { FPFIX25-8: a lane tag may stand between the word and the date -- `REVIEWED SLZ-S11 2026-11-22`.
+      One tag token (a letter, then letters / digits / `_` `-` `.`) and blanks; anything else stays malformed. }
+    if (Q > Length(AReason)) or not CharInSet(AReason[Q], ['A'..'Z', 'a'..'z']) then Exit(rssMalformed);
+    while (Q <= Length(AReason)) and CharInSet(AReason[Q], WORD_CHARS + ['-', '.']) do Inc(Q);
+    if (Q > Length(AReason)) or not CharInSet(AReason[Q], [' ', #9]) then Exit(rssMalformed);
+    while (Q <= Length(AReason)) and CharInSet(AReason[Q], [' ', #9]) do Inc(Q);
+    if not TryParseIsoDateAt(AReason, Q, AStampDate) then Exit(rssMalformed);
+  end;
 
   if AStampDate > Trunc(AToday) then Result:= rssFuture
   else if (AMaxAgeDays > 0) and (Trunc(AToday) - AStampDate > AMaxAgeDays) then Result:= rssExpired
@@ -1379,7 +1390,7 @@ end;
   stamp comes back trimmed and otherwise unchanged. }
 function StripReviewStamp(const AReason: string): string;
 const
-  STAMP_RX   = '\(?\bREVIEWED\s+\d{4}-\d{2}-\d{2}\b\)?';
+  STAMP_RX   = '\(?\bREVIEWED\s+(?:[A-Za-z][\w.\-]*\s+)?\d{4}-\d{2}-\d{2}\b\)?';
   { The punctuation branch has no lookahead ON PURPOSE, unlike the dash one:
     the pre-D29 pattern took `;` `,` `.` unconditionally, so
     `REVIEWED 2026-09-23;reason` -> `reason` must not regress, and punctuation

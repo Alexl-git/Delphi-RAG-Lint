@@ -588,8 +588,39 @@ begin
   if ASym.VisExplicit or not Vis.StartsWith('public') or (ASym.ParentId <= 0) then Exit;
   Result:= ClassLooksLikeComponent(AStore, AStore.GetSymbolById(ASym.ParentId));
 end;
+/// <summary>FPFIX25-8: True when ASym carries a DUnitX fixture-method attribute ([Test], [TestCase], [Setup],
+/// [TearDown], [SetupFixture], [TearDownFixture]; short or dotted spelling, with or without the Attribute suffix).</summary>
+/// <param name="AStore">The store that holds ASym.</param>
+/// <param name="ASym">An undocumented routine.</param>
+/// <param name="ALoaded">Files whose attributes are already in ATestSyms; owned by the caller, one run.</param>
+/// <param name="ATestSyms">Symbol ids carrying such an attribute, filled lazily per file; owned by the caller.</param>
+/// <returns>True when the fixture method is named by the framework attribute, not called by a reader of the API.</returns>
+/// <remarks>A DUnitX runner finds the method by RTTI and its name says what it tests, so a doc-comment there is noise.
+/// A public undocumented method WITHOUT the attribute (a helper of the fixture, or any other class) still fires.</remarks>
+function IsFixtureTestMethod(const AStore: ISymbolStore; const ASym: TSymbol;
+  const ALoaded, ATestSyms: TDictionary<Int64, Boolean>): Boolean;
+const
+  TEST_ATTRS: array[0..5] of string = ('Test', 'TestCase', 'Setup', 'TearDown', 'SetupFixture', 'TearDownFixture');
+begin
+  if not AStore.HasAttributes then Exit(False);
+  if not ALoaded.ContainsKey(ASym.FileId) then
+  begin
+    ALoaded.Add(ASym.FileId, True);
+    for var Atr: TAttributeRow in AStore.GetAttributes(ASym.FileId) do
+    begin
+      var AName: string:= Copy(Atr.Name, LastDelimiter('.', Atr.Name) + 1, MaxInt);
+      if AName.EndsWith('Attribute', True) then AName:= Copy(AName, 1, Length(AName) - Length('Attribute'));
+      for var T: string in TEST_ATTRS do
+        if SameText(AName, T) then ATestSyms.AddOrSetValue(Atr.SymbolId, True);
+    end;
+  end;
+  Result:= ATestSyms.ContainsKey(ASym.Id);
+end;
+
 class function TDocLintRules.RunMissingDoc(const AStore: ISymbolStore; AFileId: Int64 = 0): TArray<TLintFinding>;
 var
+  Loaded  : TDictionary<Int64, Boolean>;
+  TestSyms: TDictionary<Int64, Boolean>;
   Findings: TList<TLintFinding>;
   Syms    : TArray<TSymbol>    ;
   Sym     : TSymbol            ;
@@ -601,6 +632,8 @@ begin
   if AStore = nil then Exit;
   Handlers:= nil;
   Findings:= TList<TLintFinding>.Create;
+  Loaded  := TDictionary<Int64, Boolean>.Create;
+  TestSyms:= TDictionary<Int64, Boolean>.Create;
   try
     { kind='' -> every kind; filter down to the documentable subset below so we
       don't ask CDD questions of fields/locals/units/SQL-DDL symbols. }
@@ -617,6 +650,7 @@ begin
         if IsAccessorOfDocumentedProperty(AStore, Sym) then Continue;
         if IsAccessorOfUndocumentedProperty(AStore, Sym) then Continue;
         if DeclIsOverride(AStore.GetFilePath(Sym.FileId), Sym.StartLine) then Continue;
+        if IsFixtureTestMethod(AStore, Sym, Loaded, TestSyms) then Continue;
         if Handlers = nil then Handlers:= DfmBoundHandlers(AStore);
         Bound:= Handlers.ContainsKey(LowerCase(ChangeFileExt(AStore.GetFilePath(Sym.FileId), '.dfm')) + '|' + LowerCase(Sym.Name));
         if IsPublishedEventHandler(AStore, Sym, Bound) then Continue;
@@ -638,6 +672,8 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
+    TestSyms.Free;
+    Loaded.Free;
     Handlers.Free;
     Findings.Free;
   end;
