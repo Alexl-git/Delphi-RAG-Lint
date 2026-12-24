@@ -98,8 +98,7 @@ type
     function NoKeyColumns: TArray<TPipeModColumn>; virtual;
     /// <summary>Rows of NoKeyColumns.</summary>
     /// <returns>PmConfNoKeyRows.</returns>
-    // dl:ok virtual-never-overridden -- REVIEWED 2026-12-24 v260 FIELDIMP26: overridable with NoKeyColumns: a kind that changes the types needs both
-    function NoKeyRows: TArray<TPipeModRow>; virtual;
+    function NoKeyRows: TArray<TPipeModRow>; virtual;  // dl:ok virtual-never-overridden@a68f -- REVIEWED 2026-12-24 v260 FIELDIMP26: overridable with NoKeyColumns: a kind that changes the types needs both
     /// <summary>Spec of a table.</summary>
     /// <param name="pName">Table.</param>
     /// <returns>The spec.</returns>
