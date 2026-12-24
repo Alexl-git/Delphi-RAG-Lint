@@ -41,7 +41,7 @@ function MakeTypeFactsOnSave(const pArgs: TArgs; out pWhy: string): TProxyFactsO
 /// <returns>The absolute lower-case member paths, main source first.</returns>
 /// <remarks>A .dproj with no MainSource element (FIXREGEX25B: the unmatched Groups[1] raised ERegularExpressionError) takes the
 /// project's own name with the .dpr extension. TFile.ReadAllText raises when the project file cannot be read. No shared state.</remarks>
-function ProjectMemberFiles(const pProject: string): TArray<string>;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-23 INT25-C: public for DLTester v250fixregex25b, which calls it directly
+function ProjectMemberFiles(const pProject: string): TArray<string>;  // dl:ok unused-public-symbol@248a -- REVIEWED 2026-12-23 INT25-C: public for DLTester v250fixregex25b, which calls it directly
 
 implementation
 
