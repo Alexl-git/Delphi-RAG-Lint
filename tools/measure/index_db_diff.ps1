@@ -335,7 +335,7 @@ function FileOf([string]$expr) { "(SELECT lower(zf.path) FROM files zf WHERE zf.
 function SymOf([string]$expr) { "(SELECT lower(zf.path) || '|' || zs.kind || '|' || zs.qualified_name || '|' || zs.start_line || '|' || zs.start_col FROM symbols zs JOIN files zf ON zf.id = zs.file_id WHERE zs.id = $expr)" }
 $OptionalCols = @{
   'data_flows' = @(,@('val_class', 'x.val_class'))   # 1.63 X6-1
-  'symbol_facts' = @(,@('must_writes', 'x.must_writes'))
+  'symbol_facts' = @(@('must_writes', 'x.must_writes'), @('index_facts', 'x.index_facts'))
   'refs' = @(@('access_mode', 'r.access_mode'), @('receiver_type_text', 'r.receiver_type_text'), @('external_kind', 'r.external_kind'), @('inc_variant', 'r.inc_variant'))
   'call_edges' = @(,@('edge_kind', 'c.edge_kind'))
   # size: -size-1 marks a read in the write's own second (2.1 STAMPHASH racy stamp); the sign depends on the clock, the size does not

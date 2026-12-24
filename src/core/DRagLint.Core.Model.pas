@@ -1149,6 +1149,10 @@ type
     /// comma separated, in first-write order: `Result`, a var / out parameter by name, an own field by
     /// name. '' = none proven, or the routine was not analysed. Column symbol_facts.must_writes.</summary>
     MustWrites   : string;
+    /// <summary>2.6: what the routine promises about array indexes and array sizes (format:
+    /// DRagLint.Index.IndexFacts). '' = nothing proven, or the routine was not analysed. Column
+    /// symbol_facts.index_facts.</summary>
+    IndexFacts   : string;
     /// <summary>False when no symbol_facts row exists for SymbolId -- the
     /// renderer's cue to omit every derived doc-comment line entirely.</summary>
     Present     : Boolean;

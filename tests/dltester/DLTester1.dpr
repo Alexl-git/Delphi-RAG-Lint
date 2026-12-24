@@ -1003,6 +1003,8 @@ uses
   DLT.V260attrcol26.StartCol in 'areas\v260attrcol26\DLT.V260attrcol26.StartCol.pas',
   DLT.Area.V260addredge26 in 'areas\v260addredge26\DLT.Area.V260addredge26.pas',
   DLT.V260addredge26.AddressSites in 'areas\v260addredge26\DLT.V260addredge26.AddressSites.pas',
+  DLT.Area.V260idxfacts26 in 'areas\v260idxfacts26\DLT.Area.V260idxfacts26.pas',
+  DLT.V260idxfacts26.Facts in 'areas\v260idxfacts26\DLT.V260idxfacts26.Facts.pas',
   DLT.Area.V260atassign26 in 'areas\v260atassign26\DLT.Area.V260atassign26.pas',
   DLT.V260atassign26.StoreThroughAt in 'areas\v260atassign26\DLT.V260atassign26.StoreThroughAt.pas',
   DLT.Area.V250lspstderr25 in 'areas\v250lspstderr25\DLT.Area.V250lspstderr25.pas',

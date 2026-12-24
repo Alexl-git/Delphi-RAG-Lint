@@ -599,6 +599,7 @@
         <DCCReference Include="..\lint\v156\DRagLint.V156.TAINTEXC.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.DataFlowExc.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.FieldLineage.pas"/>
+        <DCCReference Include="..\index\DRagLint.Index.IndexFacts.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.AliasFacts.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.IndirectCalls.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.RepoCopy.pas"/>
