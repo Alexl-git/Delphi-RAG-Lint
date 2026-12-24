@@ -1,0 +1,3 @@
+narrow-param	static+runtime	1
+redundant-cast	static+runtime	1
+RESULT	static+runtime	1

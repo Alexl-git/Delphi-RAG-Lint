@@ -1,0 +1,16 @@
+autotest__run_v1511_CAST_shutdown	narrow-param	TDLPs2507CastShutdownTest.TPs2507CastShutdownCheck	exe	check-for-check
+autotest__run_v1511_CAST_shutdown	redundant-cast	TDLPs2507CastShutdownTest.TPs2507CastShutdownCheck	exe	check-for-check
+autotest__run_v1511_CAST_shutdown	RESULT	TDLPs2507CastShutdownTest.TPs2507CastShutdownCheck	exe	check-for-check
+autotest__run_v1511_CYC_loader_gate	l0	TDLPs2507CycLoaderGateTest.TPs2507CycLoaderGateCheck	exe	check-for-check
+autotest__run_v1511_CYC_loader_gate	l1	TDLPs2507CycLoaderGateTest.TPs2507CycLoaderGateCheck	exe	check-for-check
+autotest__run_v1511_CYC_loader_gate	l2	TDLPs2507CycLoaderGateTest.TPs2507CycLoaderGateCheck	exe	check-for-check
+autotest__run_v1511_CYC_loader_gate	l3	TDLPs2507CycLoaderGateTest.TPs2507CycLoaderGateCheck	exe	check-for-check
+autotest__run_v1523_PROXY_shutdown	LspStubServer.exe built	TDLPs2507ProxyShutdownTest.TPs2507ProxyShutdownCheck	exe	check-for-check
+autotest__run_v1523_PROXY_shutdown	(a) plain relay: exit 0 after shutdown + exit	TDLPs2507ProxyShutdownTest.TPs2507ProxyShutdownCheck	exe	check-for-check
+autotest__run_v1523_PROXY_shutdown	(a) stderr names the child's exit code	TDLPs2507ProxyShutdownTest.TPs2507ProxyShutdownCheck	exe	check-for-check
+autotest__run_v1523_PROXY_shutdown	(e) every client frame reaches the child unchanged	TDLPs2507ProxyShutdownTest.TPs2507ProxyShutdownCheck	exe	check-for-check
+autotest__run_v1523_PROXY_shutdown	(b) --merge-hover: exit 0 after shutdown + exit	TDLPs2507ProxyShutdownTest.TPs2507ProxyShutdownCheck	exe	check-for-check
+autotest__run_v1523_PROXY_shutdown	(c) control: no shutdown -> the child's 42 is relayed	TDLPs2507ProxyShutdownTest.TPs2507ProxyShutdownCheck	exe	check-for-check
+autotest__run_v1523_PROXY_shutdown	(d) control: "shutdown" in a didOpen text -> still 42	TDLPs2507ProxyShutdownTest.TPs2507ProxyShutdownCheck	exe	check-for-check
+autotest__run_v1523_PROXY_shutdown	(f) real DelphiLSP, no config: exit 0 in every round	TDLPs2507ProxyShutdownTest.TPs2507ProxyShutdownCheck	exe	check-for-check
+autotest__run_v1523_PROXY_shutdown	run_v1523_PROXY_shutdown: PASS	TDLPs2507ProxyShutdownTest.TPs2507ProxyShutdownCheck	exe	check-for-check

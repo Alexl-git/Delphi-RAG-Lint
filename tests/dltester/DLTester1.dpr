@@ -126,6 +126,7 @@ uses
   DLT.Area.T4bs2 in 'areas\t4bs2\DLT.Area.T4bs2.pas',
   DLT.Area.T4bs6 in 'areas\t4bs6\DLT.Area.T4bs6.pas',
   DLT.Area.T4bs5 in 'areas\t4bs5\DLT.Area.T4bs5.pas',
+  DLT.Area.Ps2507 in 'areas\ps2507\DLT.Area.Ps2507.pas',
   DLT.Area.T4cs1 in 'areas\t4cs1\DLT.Area.T4cs1.pas',
   DLT.Area.T1682 in 'areas\t1682\DLT.Area.T1682.pas',
   DLT.Area.T4cs2 in 'areas\t4cs2\DLT.Area.T4cs2.pas',
