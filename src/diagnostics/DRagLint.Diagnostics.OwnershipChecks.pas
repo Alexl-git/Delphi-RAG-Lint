@@ -601,7 +601,8 @@ begin
         if not CreateArgs(A.ChildByField('rhs'), Args) then Continue;
         Owned:= False;
         for Arg in Args do
-          if (Arg = 'self') or (Arg = 'aowner') or (Arg = 'owner') or (Arg = 'powner') then Owned:= True;
+          { FPFIX25-7: the Application singleton is an owner too -- TTable.Create(Application) hands the object on }
+          if MatchStr(Arg, ['self', 'aowner', 'owner', 'powner', 'application']) then Owned:= True;
         if Owned then Continue;
         if (Length(Args) > 0) and IsOwnedControlCreate(Canon(NodeStr(A.ChildByField('rhs')))) then Continue;
         if (Length(FldType) > 1) and (FldType[1] = 'I') and CharInSet(FldType[2], ['A'..'Z']) then Continue;
