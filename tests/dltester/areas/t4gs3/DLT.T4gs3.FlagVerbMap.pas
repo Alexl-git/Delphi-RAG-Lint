@@ -964,9 +964,9 @@ begin
         end;
         for var P: string in ['RuleConflict', 'Apply', 'Fix', 'LibraryDbs'] do  // LibraryDbs: LibraryDbArgRefused (1.69.1)
           if not Glob.Remove(P) then
-            raise ET4gFlagVerbMap.CreateFmt('refusal-only field ''%s'' is no longer read before dispatch -- renamed or moved? update CliFlagVerbMap.ps1', [P]);
+            raise ET4gFlagVerbMap.CreateFmt('refusal-only field ''%s'' is no longer read before dispatch -- renamed or moved? update DLT.T4gs3.FlagVerbMap', [P]);
         if not Result.Routines.ContainsKey('ResolveConsumerDbs') then
-          raise ET4gFlagVerbMap.Create('cross-verb DB resolver ''ResolveConsumerDbs'' not found in the routine map -- renamed? update CliFlagVerbMap.ps1');
+          raise ET4gFlagVerbMap.Create('cross-verb DB resolver ''ResolveConsumerDbs'' not found in the routine map -- renamed? update DLT.T4gs3.FlagVerbMap');
         var Rc: TT4gStrSet:= Closure('ResolveConsumerDbs', Result.Routines, nil, ckFields);
         try  // dl:ok nested-try-depth@dccf -- REVIEWED 2026-12-06 DTEST4G: try-finally per owned object, mirroring the runner scopes; splitting would pass half the run state around
           Glob.AddAll(Rc);
