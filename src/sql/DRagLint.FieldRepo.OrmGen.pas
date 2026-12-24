@@ -106,6 +106,7 @@ type
     FDocSummary: TStringList;
     FDocRemarks: TStringList;
     FNotNull: Boolean;
+    FIsDateOrTime: Boolean;
   public
     /// <summary>Builds a field from repository values.</summary>
     /// <param name="pFieldName">FIELD_NAME, may contain '$'.</param>
@@ -176,6 +177,9 @@ type
     property DOC_REMARKS: TStringList read FDocRemarks;  // dl:ok property-accessor-name@a9a7 -- REVIEWED 2026-11-17 v152 TTGEN: properties carry the DL_FIELDS_INFO column names so the ported generator code reads unchanged
     /// <summary>1.67 ORM167: NULL_FLAG = 1 (NOT NULL); LoadTable sets it after Create.</summary>
     property NotNull: Boolean read FNotNull write FNotNull;
+    /// <summary>2.5 ORMDATESAVE25: FIELD_TYPE is DATE or TIME (IsFbDateOrTime); LoadTable sets it after Create. False when the
+    /// repository has no FIELD_TYPE for the column.</summary>
+    property IsDateOrTime: Boolean read FIsDateOrTime write FIsDateOrTime;
   end;
 
   /// <summary>Generates ORM units (i/u/_SERVER/_CLIENT) for repository tables and
@@ -185,7 +189,7 @@ type
   /// <summary>How region 9 (Save, _SERVER unit) binds its query parameters.</summary>
   /// <remarks>
   /// osfLegacy (the default, B33) = TableTools before 2026-05-19, the form the ORM3
-  /// units carry: the FIELD_AS_TYPE accessor, .AsString for a TStringList,
+  /// units carry: the FIELD_AS_TYPE accessor (.Value for a DATE / TIME column since 2.5), .AsString for a TStringList,
   /// a timestamp without a NULL guard (an enum of a byte column was .AsByte before 2.5; it is Set1Byte in both forms now:
   /// .AsByte raises on a BINARY(1) parameter). osfCurrent = TableTools 2026-05-19: .Value, .AsWideMemo
   /// (FB-338), Set1Byte for an enum, Clear when the timestamp Year = 0.
@@ -1793,6 +1797,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.FieldRepo.FbTypes,
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
@@ -2803,10 +2808,11 @@ const
   FC_LABEL = 13;
   FC_DOCUMENTATION = 14;
   FC_NULL = 15;
+  FC_TYPE = 16;
 
   SQL_FIELDS =
     'SELECT FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, ENUMTYPE, DEFAULTVAL, ISENUM, FIELD_SIZE, ' +
-    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG ' +
+    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG, FIELD_TYPE ' +
     'FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T AND FIELD_KIND = 1 ORDER BY FIELD_NAME';
 var
   Q: TFDQuery;
@@ -2858,6 +2864,7 @@ begin
           SummaryOfRow,
           RemarksOfRow);
         Field.NotNull:= Q.Fields[FC_NULL].AsInteger = 1;
+        Field.IsDateOrTime:= IsFbDateOrTime(Q.Fields[FC_TYPE].AsInteger);
         FFieldList.Add(Field);
         if Q.Fields[FC_PK].AsBoolean then
         begin
@@ -4134,6 +4141,14 @@ begin
   Result:= if SameText(pField.FIELD_AS_TYPE, 'AsByte') then '.ToByte' else '.ToInteger';
 end;
 
+{ 2.5 ORMDATESAVE25: the TFDParam property that takes the value of a column. The query is prepared before it is bound, so a
+  DATE / TIME parameter is ftDate / ftTime already; .AsDateTime would retype it to ftDateTime and FireDAC refuses the
+  statement (-338). .Value keeps the prepared type. }
+function ParamAccessor(pField: TOrmField): string;
+begin
+  Result:= if pField.IsDateOrTime and SameText(pField.FIELD_AS_TYPE, 'AsDateTime') then 'Value' else pField.FIELD_AS_TYPE;
+end;
+
 { The "key column is set" test of a thin unit's CheckKeys call; '' = the column is not checked. Load (8K) checks
   Byte keys too, Save (9K) the integer and string keys only -- as the fat regions 8 / 9 do. An enumeration key is
   never checked (1.65 ORMT-A2, A16). }
@@ -4186,7 +4201,7 @@ begin
     if CurField.ISENUM and SameText(EnumToStored(CurField), '.ToByte') then { 2.5 ORMBINDTS25: .AsByte raises on BINARY(1) }
       pCode.Add(Format('  Set1Byte(QRYLoad.ParamByName(''%s''), Obj.%s.ToByte);', [Name, Name]))
     else
-      pCode.Add(Format('  QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s;', [Name, CurField.FIELD_AS_TYPE, Name,
+      pCode.Add(Format('  QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s;', [Name, ParamAccessor(CurField), Name,
         if CurField.ISENUM then EnumToStored(CurField) else '']));
   end;
 end;
@@ -5402,7 +5417,7 @@ begin
         SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s ;', [GetFieldName(FKeyFields[I]), CurField.FIELD_AS_TYPE,
           GetFieldName(FKeyFields[I]), EnumToStored(CurField)]))
       else
-        SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s ;', [GetFieldName(FKeyFields[I]), CurField.FIELD_AS_TYPE, GetFieldName(FKeyFields[I])]))
+        SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s ;', [GetFieldName(FKeyFields[I]), ParamAccessor(CurField), GetFieldName(FKeyFields[I])]))
     end;
   end; // if
   { v158 ORMGEN S3 (dataset-open-without-close): the query is closed in a finally once the row is read }
@@ -5582,8 +5597,8 @@ begin
       SectionCode.Add(Format('      QRYSave.Params[%d].AsFMTBCD:= Obj.%s ;', [I, CurField.GetCurrentFieldName]))
     else if FSaveForm = osfLegacy then
       { B33 (1.52): the FIELD_AS_TYPE accessor (TableTools before 2026-05-19), the form every
-        ORM3 _SERVER unit carries, so update-orm leaves them unchanged }
-      SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s ;', [I, CurField.FIELD_AS_TYPE, CurField.GetCurrentFieldName]))
+        ORM3 _SERVER unit carries, so update-orm leaves them unchanged -- except a DATE / TIME column (ParamAccessor) }
+      SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s ;', [I, ParamAccessor(CurField), CurField.GetCurrentFieldName]))
     else
       SectionCode.Add(Format('      QRYSave.Params[%d].Value:= Obj.%s ;', [I, CurField.GetCurrentFieldName]));
     Inc(I);

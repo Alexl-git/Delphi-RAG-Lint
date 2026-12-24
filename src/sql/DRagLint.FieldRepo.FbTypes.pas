@@ -80,6 +80,11 @@ function TryFbFieldAccessor(pType, pSubType: Integer; out pAccessor: string): Bo
 /// </remarks>
 function TryFbFieldVarType(pType, pSubType, pLength: Integer; out pVarType: string): Boolean;
 
+/// <summary>Whether a Firebird column type is DATE or TIME (with or without time zone), not TIMESTAMP.</summary>
+/// <param name="pType">RDB$FIELD_TYPE.</param>
+/// <returns>True for 12 (DATE), 13 (TIME) and 28 (TIME WITH TIME ZONE); FireDAC types such a parameter ftDate / ftTime.</returns>
+function IsFbDateOrTime(pType: Integer): Boolean;
+
 implementation
 
 uses
@@ -177,6 +182,11 @@ begin
   pVarType := Item.VarType;
   if Result and (pType = FB_TYPE_CHAR) and (pSubType = 1) and (pLength = 1) then
     pVarType := 'Byte';
+end;
+
+function IsFbDateOrTime(pType: Integer): Boolean;
+begin
+  Result := pType in [FB_TYPE_DATE, FB_TYPE_TIME, FB_TYPE_TIME_TZ];
 end;
 
 end.
