@@ -16383,6 +16383,7 @@ begin
     { 2.4 STALEREIDX24 + META24: the stale-index outcome is a notice too (the registry lists it), not a finding }
     for var StaleRow: TJSONObject in StaleIndexNoteRows do
       NoticeRows.Add(StaleRow);
+    for var MissRow: TJSONObject in MissingIndexedNoteRows do NoticeRows.Add(MissRow); { 2.5 STALEDBNOTICE25 }
     for var NRow: TJSONObject in NoticeRows do MarkNoticeRow(NRow);
     if AArgs.NoticesFile <> '' then
     begin
@@ -24927,6 +24928,9 @@ begin
   var OwnKept : TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, nil);
   SetOwnFilterCallbacks(OwnSetup, OwnProject, OwnAsked, OwnKept);
   var OwnFilter: IOwnFilter:= MakeOwnFilter(OwnSetup);
+  var IndexedFiles : Integer:= 0;
+  var MissingFiles : Integer:= 0;
+  var MissingExample: string:= '';
   for Fid in Store.GetAllFileIds do
   begin
     PasPath:= Store.GetFilePath(Fid);
@@ -24944,8 +24948,19 @@ begin
       See docs\INBOX-lint-all-never-scans-dpr-files.md. }
     { Lane INC2: .dpk and .inc too -- every file the indexer parses as Pascal. An
       include is linted from its includer's context (InstallLintIncludeContexts). }
-    if MatchText(ExtractFileExt(PasPath), ['.pas', '.dpr', '.dpk', '.inc'])
-       and TFile.Exists(PasPath) then
+    var Lintable: Boolean:= MatchText(ExtractFileExt(PasPath), ['.pas', '.dpr', '.dpk', '.inc']);
+    var Present : Boolean:= Lintable and TFile.Exists(PasPath);
+    { 2.5 STALEDBNOTICE25: an indexed file that is gone from disk is not linted -- say how many, never drop it silently }
+    if Lintable and (not Assigned(ScopeSet) or ScopeSet.ContainsKey(ScopeKey(PasPath))) then
+    begin
+      Inc(IndexedFiles);
+      if not Present then
+      begin
+        Inc(MissingFiles);
+        if Length(MissingExample) = 0 then MissingExample:= PasPath;
+      end;
+    end;
+    if Present then
     begin
       { 1.54 OWNFILTER: a file outside --project's closure is the scope filter's business: on a shared index it is
         neither an exclude_paths nor a third-party skip of THIS project }
@@ -24967,6 +24982,36 @@ begin
   end;
   { The banner is prose: on --json / --format sarif it belongs on stderr, or the
     document it precedes will not parse (docs\INBOX-lint-all-json-stdout-banner.md). }
+  if MissingFiles > 0 then
+  begin
+    NoteMissingIndexedFiles(MissingFiles, IndexedFiles, MissingExample, ProjectDb);
+    Writeln(ErrOutput, MissingIndexedNoticeLine);
+    if MissingFiles = IndexedFiles then
+    begin
+      Writeln(ErrOutput, 'ERROR: lint-all: nothing to lint -- every indexed file is missing on disk; reindex or point --db at the right tree');
+      { 2.5 STALEDBNOTICE25B: the early exit still writes the notice row to --notices-file (and to the --json array on --notices-in-findings) }
+      var GoneRows: TObjectList<TJSONObject>:= TObjectList<TJSONObject>.Create(True);
+      try
+        for var GoneRow: TJSONObject in MissingIndexedNoteRows do GoneRows.Add(GoneRow);
+        for var MRow: TJSONObject in GoneRows do MarkNoticeRow(MRow);
+        var GoneJson: TJSONArray:= TJSONArray.Create;
+        try
+          for var NRow: TJSONObject in GoneRows do GoneJson.AddElement(TJSONObject(NRow.Clone));
+          if AArgs.NoticesFile <> '' then WriteOutputFile(AArgs.NoticesFile, GoneJson.Format(2) + sLineBreak);
+          if (AArgs.AsJson or SameText(AArgs.Format, 'json')) and AArgs.NoticesInFindings then
+          begin
+            for var LRow: TJSONValue in GoneJson do TJSONObject(LRow).RemovePair('kind').Free;
+            EmitFindingsDoc(AArgs, GoneJson.Format(2));
+          end;
+        finally
+          GoneJson.Free;
+        end;
+      finally
+        GoneRows.Free;
+      end;
+      Exit(2);
+    end;
+  end;
   EmitNoteLine(AArgs, Format('lint-all: scanning %d .pas file(s)', [Length(FilePaths)]));
   { E-BIND-STALE-NOTE: the effect and caller rules read call_edges; say when a stale file has none. Stderr, like the freshness note: a --json / sarif stdout stays one document. }
   var EdgelessStale: Integer:= CountStaleFilesWithoutCallEdges(Store, ProjectDb);

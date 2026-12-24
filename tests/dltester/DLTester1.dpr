@@ -869,6 +869,9 @@ uses
   DLT.V250ormddl25.ByteLiteral in 'areas\v250ormddl25\DLT.V250ormddl25.ByteLiteral.pas',
   DLT.Area.V250seedfbbinary25 in 'areas\v250seedfbbinary25\DLT.Area.V250seedfbbinary25.pas',
   DLT.V250seedfbbinary25.Binary in 'areas\v250seedfbbinary25\DLT.V250seedfbbinary25.Binary.pas';
+  DLT.V240stalereidx24.Reindex in 'areas\v240stalereidx24\DLT.V240stalereidx24.Reindex.pas',
+  DLT.Area.V250staledbnotice25 in 'areas\v250staledbnotice25\DLT.Area.V250staledbnotice25.pas',
+  DLT.V250staledbnotice25.Missing in 'areas\v250staledbnotice25\DLT.V250staledbnotice25.Missing.pas';
 
 const
   EXIT_FAILED = 1;
