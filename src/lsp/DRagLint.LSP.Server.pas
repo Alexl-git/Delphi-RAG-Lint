@@ -5156,7 +5156,7 @@ begin
   for var RunDb: string in [ADbs.ProjectDb, ADbs.LibraryDb] do
   begin
     var RunStore: ISymbolStore:= OpenStoreOf(RunDb);
-    if RunStore = nil then Continue;
+    if not Assigned(RunStore) then Continue;
     var RunNote: string:= IndexRunNote(RunDb, RunStore.GetMetaValue(INDEX_RUN_STATE_META_KEY));
     if RunNote <> '' then Add('interrupted-index', 'drag-lint: ' + RunNote, RunNote);
   end;

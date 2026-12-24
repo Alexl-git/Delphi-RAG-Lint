@@ -440,8 +440,8 @@
     "version": "2.3.0"
   },
   "features/engine-heartbeat.md": {
-    "hash": "d4cabaee8333d1a5eb5694bde587b6d8041bdb12ae77f79d469739bab31141c8",
-    "version": "2.3.0"
+    "hash": "31445144b583698f4edd8b369be8c29bb88519577b8c1c5970eb6be3ea58d919",
+    "version": "2.5.0"
   },
   "features/enum-candidates.md": {
     "hash": "93d743091d1e707be5801e284ab60204411fa183bddf7048df92caf25227b7c0",
@@ -664,7 +664,7 @@
     "version": "2.3.0"
   },
   "features/ide-release.md": {
-    "hash": "107f48e3c59b8c5a884872523a06ff018736f93d3e9108ea2a70195bce3849ce",
+    "hash": "c7f287a5304ce53cbfe650c38ca79ad6e729cbef87a115b2329a54ee436bc142",
     "version": "2.5.0"
   },
   "features/ide-theme-and-fonts.md": {
@@ -1492,8 +1492,8 @@
     "version": "2.3.0"
   },
   "features/v1511-res-fixes.md": {
-    "hash": "b90dcce0fc8ff41022ed1453257a0e8f597ee98e951bedf604c7d9d0917256b4",
-    "version": "2.3.0"
+    "hash": "5d6b0bae0c1066f6bd48b57c7ff5d81ccf2146b722e292d810c48ff044202a69",
+    "version": "2.5.0"
   },
   "features/v152-atla-rules.md": {
     "hash": "571229f5c47047a2bdaaeadf1f4edcf603cda517fd743d60c43287371083919e",
@@ -1524,8 +1524,8 @@
     "version": "2.4.0"
   },
   "features/v152-extr-resolve.md": {
-    "hash": "0b6744299a6307acc17ca0f1a5e2d3cff07cc0bc906eeeb567dbc9eebfa27e94",
-    "version": "2.3.0"
+    "hash": "7c79f40cc574c03dbf0e2b95362fd83f35f4d40adb5397fff74d9971fc3fde73",
+    "version": "2.5.0"
   },
   "features/v152-extract-constant.md": {
     "hash": "ce3dea90e574b689bf07f2069727b14feacdd332eea25766f5b1d7937e4316f3",

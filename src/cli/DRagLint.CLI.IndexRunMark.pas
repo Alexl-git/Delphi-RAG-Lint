@@ -103,7 +103,7 @@ var
 
 function SkippedSoFar: Integer;
 begin
-  Result:= if GRun.Indexer = nil then 0 else IIndexer(GRun.Indexer).SkippedUpToDate - GRun.SkippedBase;
+  Result:= if not Assigned(GRun.Indexer) then 0 else IIndexer(GRun.Indexer).SkippedUpToDate - GRun.SkippedBase;
 end;
 
 { Writes the active run's mark over its previous one; the marks of other targets stay. }
@@ -132,7 +132,7 @@ begin
   WriteMark(AStore);
 end;
 
-procedure BeginTargetRunMark(const AStore: ISymbolStore; const AIndexer: IIndexer; const AArgs: TArgs; const ADbPath: string);
+procedure BeginTargetRunMark(const AStore: ISymbolStore; const AIndexer: IIndexer; const AArgs: TArgs; const ADbPath: string); // dl:ok data-clump@a60e -- REVIEWED 2026-12-24 STAGETAIL26: the run's store, command line and database path; a record for one call site adds nothing
 begin
   var Project: string:= if AArgs.ProjectPath <> '' then AArgs.ProjectPath
     else if SameText(ExtractFileExt(AArgs.Path), '.dproj') or SameText(ExtractFileExt(AArgs.Path), '.dpr') or
@@ -148,7 +148,7 @@ begin
   BeginIndexRunMark(AStore, AIndexer, Target, Cmd, Cover);
 end;
 
-procedure BeginSectionRunMark(const AStore: ISymbolStore; const AIndexer: IIndexer; const AItem: TPlanSection; AResolveOnly: Boolean);
+procedure BeginSectionRunMark(const AStore: ISymbolStore; const AIndexer: IIndexer; const AItem: TPlanSection; AResolveOnly: Boolean); // dl:ok boolean-flag-parameter@7c69 -- REVIEWED 2026-12-24 STAGETAIL26: the caller's --resolve-only flag, passed through
 begin
   var Cmd: string:= 'drag-lint index --all --only "' + AItem.Name + '"';
   if AItem.Platform <> '' then Cmd:= Cmd + ' --platform ' + AItem.Platform;
@@ -178,7 +178,7 @@ end;
 
 function IsActive(AStore: TObject): Boolean;
 begin
-  Result:= (GRun.StoreObj <> nil) and (GRun.StoreObj = AStore) and (GRun.Mark.Phase = irpFiles);
+  Result:= Assigned(GRun.StoreObj) and (GRun.StoreObj = AStore) and (GRun.Mark.Phase = irpFiles);
 end;
 
 procedure WriteMarkOf(AStore: TObject);
@@ -190,7 +190,7 @@ end;
 
 procedure ExpectIndexRunFiles(ACount: Integer);
 begin
-  if GRun.StoreObj = nil then Exit;
+  if not Assigned(GRun.StoreObj) then Exit;
   Inc(GRun.Mark.FilesTotal, ACount);
   WriteMarkOf(GRun.StoreObj); { before the walk's first batch opens, where the caller can: a kill then still leaves the total }
 end;
@@ -222,7 +222,7 @@ end;
 { Does the completed run also complete AMark? }
 function Covers(const AMark: TIndexRunMark): Boolean;
 begin
-  Result:= (GRun.Cover = ircDatabase) or (AMark.Phase = irpLinks) or (AMark.Target = GRun.Mark.Target)
+  Result:= (GRun.Cover = ircDatabase) or (AMark.Phase = irpLinks) or (AMark.Target = GRun.Mark.Target) // dl:ok string-equality-comparison@54bb -- REVIEWED 2026-12-24 STAGETAIL26: both targets are stored lower case
     or ((GRun.Cover = ircFolder) and AMark.Target.StartsWith(IncludeTrailingPathDelimiter(GRun.Mark.Target)));
 end;
 

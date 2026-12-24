@@ -184,8 +184,9 @@ a kill only as the last resort:
    `stop-now --exe-dir <target folder>` (2.6): only the engines running FROM the
    folder it writes to are asked, because only they can hold the file. An engine
    copy in another folder is not contacted at all, so its index run goes on. (Up
-   to 2.5 every engine of the user was asked.) The installer still asks all, with
-   the hidden alias `shutdown --all --wait 30`. Every engine asked that listens on
+   to 2.5 every engine of the user was asked.) The installer does the same for its
+   own `bin` folder (2.6), with the new engine run from its temporary folder, so an
+   installed engine that does not know `--exe-dir` is asked too. Every engine asked that listens on
    the control channel stands down: `lsp`, `lsp --proxy` (1.65), `cycles --fix`, and (since DEC-13) the long one-shot runs
    `index` (single root, `--project`, `--all` with its `--jobs` pool) and `lint-all`.
    * `index` stops BETWEEN FILES, at the storage layer's file-transaction gate:

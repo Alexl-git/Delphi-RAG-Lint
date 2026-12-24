@@ -388,7 +388,7 @@ begin
   FRec.Add(ID_ST2B, (Ex2 = 0) and Out2.Contains('stopped PID'), Out2);
   FRec.Add(ID_ST2C, Exited(S2, EXIT_MS) and (Md5Of(Tgt2) = Md5Of(TS2.Exe)));
   var Text: string:= TS6.Repo('installer\drag-lint.iss');
-  FRec.Add(ID_ST3, Text.Contains('sh' + 'utdown --all --wait') and TS6.Has(Text, '(?s)function PrepareToInstall.*?StopRunningEngines;'));
+  FRec.Add(ID_ST3, Text.Contains('stop-now --exe-dir') and TS6.Has(Text, '(?s)function PrepareToInstall.*?StopRunningEngines;'));
 end;
 
 procedure TWide.Go;

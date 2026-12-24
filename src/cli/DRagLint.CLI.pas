@@ -4943,7 +4943,11 @@ begin
         end;
         for F in WalkRoots do
         begin
-          if TDirectory.Exists(F) then begin ExpectIndexRunFolder(F = WalkRoots[High(WalkRoots)]); Indexer.IndexFolder(F, True); EvictRoots:= EvictRoots + [F]; end
+          if TDirectory.Exists(F) then begin
+            ExpectIndexRunFolder(F = WalkRoots[High(WalkRoots)]);
+            Indexer.IndexFolder(F);
+            EvictRoots:= EvictRoots + [F];
+          end
           { A single-FILE root gets the same isolation the folder walk gives every
             file it visits -- without it, the one arm of this case statement that
             does not go through WalkAndIndex was still unprotected. }
