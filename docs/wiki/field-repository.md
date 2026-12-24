@@ -658,7 +658,7 @@ inserts and updates, unchecked deletes, `--apply` / `--select`. No row data move
   * `W_TEXT_SIZE` warns when the size is shorter than the source text, and when tables outside the run use the domain.
 * **Existing generators (2.6).** The import plans `GEN_<TABLE>_<FIELD>` for an autoincrement column. When the repository
   already names another generator for that field, `W_GENERATOR_NAME` reports it, the name stays and no second generator is
-  planned. A generator in `DL_GENERATORS` whose name only looks like the table's is reported too. Nothing is renamed.
+  added. A generator in `DL_GENERATORS` whose name only looks like the table's is reported too. Nothing is renamed.
 
 ## Reading a form
 
