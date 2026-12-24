@@ -4,36 +4,29 @@
 #   SUBJECT: the twin's subject is a PowerShell product script OUTSIDE tests\ (plan risk R6); subject = its repo path.
 #   PENDING: still to port; subject = the area whose slice removes the spawn. MAX-PENDING caps them: lower it, never raise it.
 # A row whose unit no longer names the exe fails as stale: delete the row (and lower MAX-PENDING) in the same commit.
-MAX-PENDING	22
+MAX-PENDING	14
 areas\t2o1\DLT.T2o1.ViewhostStage.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a fake repo
 areas\t2c1\DLT.T2c1.CompareReal.pas	SUBJECT	charts\src\Ask-Report.ps1	runs Ask-Report (the old side) and checks drag-lint compare agrees with it
 areas\t4ds5\DLT.T4ds5.ThirdpartyHeadGuard.pas	SUBJECT	build\check-thirdparty-head.ps1	runs the third-party head check
 areas\t4e8\DLT.T4e8.ScoreCyclePlaybookSelftest.pas	SUBJECT	tools\score-cycle-playbook.ps1	runs the playbook scorer self-test
-areas\hyg\DLT.Hyg.Shards.pas	PENDING	hyg	runs tests\dltester\run_dltester.ps1 (retires with X01)
-areas\t3s2\DLT.T3s2.FpTailFacts.pas	PENDING	t3s2	runs tests\autotest\lib\OldEngineBelow.ps1
-areas\t4bs5\DLT.T4bs5.BkTooling.pas	PENDING	t4bs5	runs tests\autotest guards (encoding, resolver version, check_init) beside tools\dfm\compare-corpus.ps1
+areas\t4bs5\DLT.T4bs5.BkTooling.pas	PENDING	t4bs5	runs run_encoding_guard.ps1 beside tools\dfm\compare-corpus.ps1
 areas\t4bs5\DLT.T4bs5.Common.pas	PENDING	t4bs5	generic pwsh -File helper
-areas\t4cs1\DLT.T4cs1.BatteryPwsh7Guard.pas	PENDING	t4cs1	runs tests\run_battery.ps1 under PS 5 and 7 (retires with X01)
-areas\t4cs1\DLT.T4cs1.Common.pas	PENDING	t4cs1	runs tests\run_battery.ps1 (retires with X01)
+areas\t4cs1\DLT.T4cs1.Common.pas	PENDING	t4cs1	generic pwsh helper of the script subjects (TT4cs1.Pwsh)
 areas\t4cs4\DLT.T4cs4.Common.pas	PENDING	t4cs4	generic pwsh helper (PwshExe)
 areas\t4cs7\DLT.T4cs7.V166SbomVex.pas	PENDING	t4cs7	Test-Json schema check through pwsh
 areas\t4e10\DLT.T4e10.Common.pas	PENDING	t4e10	a generic -EncodedCommand helper (the follower is native since TAILS23A)
-areas\t4e3\DLT.T4e3.FieldrepoOrmgenGolden.pas	PENDING	t4e3	runs tests\autotest\lib\GoldenDrift.ps1
 areas\t4e7\DLT.T4e7.Common.pas	PENDING	t4e7	a generic -EncodedCommand helper (the follower is native since TAILS23A)
 areas\t4e8\DLT.T4e8.Common.pas	PENDING	t4e8	a generic -EncodedCommand helper (the follower is native since TAILS23A)
 areas\t4e9\DLT.T4e9.Common.pas	PENDING	t4e9	a generic -EncodedCommand helper (the follower is native since TAILS23A)
 areas\t4fs1\DLT.T4fs1.AutocreateProjectDb.pas	PENDING	t4fs1	pwsh as a file-lock holder (a Delphi handle can hold it)
-areas\t4gs3\DLT.T4gs3.HarvestParity.pas	PENDING	t4gs3	runs the PS docs-surface harvest libs (retire with the PS guards)
 areas\t5cs3\DLT.T5cs3.ProcrunTimeout.pas	PENDING	t5cs3	Windows PowerShell as a CPU-busy child (any busy child will do)
-battery\DLB.Battery.pas	PENDING	X01	DLBattery runs the PowerShell runners until X01 makes it the whole battery
-battery\tests\DLB.Tests.Parity.pas	PENDING	X01	DLBattery self-test drives the PowerShell runner path (retires with it in X01)
+battery\DLB.Battery.pas	PENDING	X01	the battery starts the script tests of tests\PS-KEEP.txt
 areas\t4fS10\DLT.T4fS10.V1521Incr18.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index DB diff tool on two scratch DBs
 areas\T4fs16\DLT.T4fs16.H2Common.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index DB diff tool on two scratch DBs (the incremental twins V1522 / V1523)
 areas\T4fs16\DLT.T4fs16.Gh18Symid.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index DB diff tool on two scratch DBs (the GH18_SYMID twin)
 areas\T4fs18\DLT.T4fs18.VsixMissingCodeGuard.pas	SUBJECT	build\install-vsix-all-profiles.ps1	runs the vsix install script with a missing / stub code CLI
 areas\T4fs19\DLT.T4fs19.HoldOwners.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a locked target (part B)
-areas\T4fs19\DLT.T4fs19.DltesterShards.pas	PENDING	T4fs19	runs tests\dltester\run_dltester.ps1 and build_dltester.ps1 (retires with X01)
-areas\t4fs13\DLT.T4fs13.V1523WorkdirCleanup.pas	PENDING	t4fs13	runs tests\autotest\lib\WorkDirCleanup.ps1 and run_pack_vcruntime_guard.ps1
+areas\t4fs13\DLT.T4fs13.V1523WorkdirCleanup.pas	PENDING	t4fs13	runs run_pack_vcruntime_guard.ps1 and planted script runners, and judges what they leave behind
 areas\t4fs9\DLT.T4fs9.ReparseAcceptanceSelftest.pas	SUBJECT	tools\reparse_acceptance.ps1	drives the re-parse acceptance tool on scratch DBs (the script is the subject)
 areas\t4fs9\DLT.T4fs9.V152BkTooling2b.pas	PENDING	t4fs9	runs run_exception_unit_writer.ps1 and PS 5.1 / 7 temp scripts (the -File default-param pattern)
 areas\t4fs6\DLT.T4fs6.ControlWide.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a locked target
@@ -43,7 +36,6 @@ areas\t170ai\DLT.T170ai.CyclefixPartAll.pas	SUBJECT	tools\score-cycle-playbook.p
 areas\v171reparsea\DLT.V171reparsea.Scheduler.pas	SUBJECT	tools\reparse-libraries.ps1	runs the re-parse scheduler with a stub engine (the script is the subject)
 areas\v171acceptexpl\DLT.V171acceptexpl.Header.pas	SUBJECT	tools\reparse_acceptance.ps1	drives the re-parse acceptance tool on scratch DBs (the script is the subject)
 areas\t220psf22a2\DLT.T220psf22a2.V158RcFreshHold.pas	SUBJECT	tools\reparse-fresh-move.ps1	runs the fresh-move tool against a stand-in editor holding a fake library
-areas\t4e3\DLT.T4e3.FieldrepoParamarrayGolden.pas	PENDING	PSLIB26	dot-sources tests\autotest\lib\GoldenDrift.ps1 for its known-drift positive control (Test-GoldenDriftControl); the spawn goes when PSLIB26 ports GoldenDrift.ps1 (INTPS24, PS24-04 twin)
 areas\t2i1\DLT.T2i1.OwnFilter.pas	SUBJECT	tools\measure\capture_rule_baseline.ps1	runs the rule-baseline capture tool on a fake .cmd engine (section L of the retired run_v154_OWNFILTER)
 areas\ps2608a\DLT.Ps2608a.PipemodLayout.pas	SUBJECT	build\PipeModLayout.ps1	runs the data module layout functions on synthetic layouts
 areas\v250chartsdir25\DLT.V250chartsdir25.ChartsDir.pas	SUBJECT	charts\src\Emit-Common.ps1	runs Resolve-ReportPairsFile, the function that picks the report-pairs file

@@ -448,8 +448,8 @@ begin
 end;
 
 { Test aid (not in PrintUsage): prints the live help verbs and the main-menu captions this tool
-  harvests, one "verb<TAB>x" / "caption<TAB>x" line each, so run_docs_surface_harvest_lib.ps1 can
-  compare them with the PowerShell harvest (tests\autotest\lib\DocsSurfaceHarvest.ps1). }
+  harvests, one "verb<TAB>x" / "caption<TAB>x" line each, so the test
+  DLT.T220psfhelp.DocsSurfaceHarvestLib can compare them with the harvest of the docs guards. }
 function DumpLiveCommand(pArgs: TArray<string>): Integer;
 var
   lRepo, lEngine, lS: string;

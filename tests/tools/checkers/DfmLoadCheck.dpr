@@ -6,7 +6,7 @@ program DfmLoadCheck;
     text -> binary (ObjectTextToBinary, what the IDE / dcc do to load a form)
     binary -> text (ObjectBinaryToText) -> binary again, byte-identical.
   Prints one line per file, 'OK <path>' or 'FAIL <path>: <Class>: <message>',
-  and exits 1 when any file failed. Built on demand by DfmLoadCheck.ps1. }
+  and exits 1 when any file failed. Built on demand by the tests that use it. }
 
 {$APPTYPE CONSOLE}
 

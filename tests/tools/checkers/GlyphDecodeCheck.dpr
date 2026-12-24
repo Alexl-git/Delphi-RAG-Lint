@@ -24,7 +24,7 @@ program GlyphDecodeCheck;
 
   The graphic is DECODED by reading Width/Height, which is where TdxSmartGlyph
   creates its handle and raises on bytes it cannot read. Built on demand by
-  GlyphDecodeCheck.ps1. }
+  the tests that use it. }
 
 {$APPTYPE CONSOLE}
 

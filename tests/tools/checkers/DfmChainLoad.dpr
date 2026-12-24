@@ -13,7 +13,7 @@ program DfmChainLoad;
   WHY: a .dfm can parse (DfmLoadCheck) and still load DIFFERENTLY -- the `[n]`
   child-position marker on a header decides where a parent's child lands
   (TReader.ReadComponent -> Parent.SetChildOrder), so a dataset's Fields
-  order only shows after a real load. Built on demand by DfmChainLoad.ps1. }
+  order only shows after a real load. Built on demand by the tests that use it. }
 
 {$APPTYPE CONSOLE}
 

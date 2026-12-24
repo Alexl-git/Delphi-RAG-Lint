@@ -32,7 +32,7 @@ param(
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
-if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.66: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build
+if (-not $Exe) { $Exe = @($env:DRAGLINT_EXE, "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe", "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe") | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1 }
 $ErrorActionPreference = 'Stop'
 $script:Failed = $false
 $script:Passed = 0
@@ -42,7 +42,7 @@ function Check($n, $ok, $d = '') {
   Write-Host ("  [{0}] {1}" -f $s, $n) -ForegroundColor $c
   if ($ok) { $script:Passed++ } else { if ($d) { Write-Host "      $d" -ForegroundColor DarkGray }; $script:Failed = $true }
 }
-if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
+if (-not $Exe -or -not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $Exe  = (Resolve-Path $Exe).Path
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $Emit = Join-Path $Repo 'charts\src\Emit-Cycles.ps1'

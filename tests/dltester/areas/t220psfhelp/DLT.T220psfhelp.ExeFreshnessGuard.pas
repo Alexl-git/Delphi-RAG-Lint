@@ -3,7 +3,7 @@ unit DLT.T220psfhelp.ExeFreshnessGuard;
 /// <summary>Twin of run_exe_freshness.ps1 (register E8, T3k): every exe a PowerShell runner resolves must exist and be no older than the newest source file of the CLI.</summary>
 /// <remarks>Runner checks -> tests, 1:1 (26 ids; the runner prints the two canonical-exe freshness lines twice, the twin ANDs both into one id, and
 /// one extra id covers a resolved target outside the two canonical exes). Pure Delphi: the scan of tests\run_*.ps1 for quoted ...\drag-lint.exe
-/// literals (block and line comments stripped, '# exe-freshness: absent' exemption, RunnerDefaultExe call = the tree's dll-win64 exe), the
+/// literals (block and line comments stripped, '# exe-freshness: absent' exemption), the
 /// resolution against the runner dir / repo root / main-checkout remap (W1), the .dproj search-path union (K5), and the mtime comparison are ported
 /// from the runner. 2.3 PSFHELP5 ruling (controller): the coverage floor (95 % since 2.3 INT23B, two controls) counts runners retired into a DLTester twin (a parity row
 /// autotest__run_X whose file is gone) in numerator and denominator, so retiring a runner no longer lowers it. The twin judges the repo it runs in
@@ -55,16 +55,12 @@ type
 
 const
   EXE_NAME = 'drag-lint.exe';
-  RDE_CALL = '["'']\$PSScriptRoot[\\/]lib[\\/]RunnerDefaultExe\.ps1["'']';
-  RDE_TARGET = '$PSScriptRoot\..\..\third_party\dll-win64\' + EXE_NAME;
   REL_DBG = 'src\cli\Win64\Debug\' + EXE_NAME;
   REL_DEP = 'third_party\dll-win64\' + EXE_NAME;
   ID_DPROJ = 'CLI .dproj present';
   ID_K5 = 'search-path parse reads EVERY build configuration, not just the first (K5)';
   ID_DIRS = 'source dirs read from the .dproj search path';
   ID_NEWEST = 'newest source file located';
-  ID_RDE = 'a RunnerDefaultExe.ps1 call is an exe site naming this tree''s dll-win64 exe (1.66 TAILS166)';
-  ID_RDEC = 'CONTROL: a RunnerDefaultExe.ps1 call inside a comment is not a site';
   ID_K11A = 'a # inside a STRING LITERAL does not hide a following exe literal (K11)';
   ID_K11B = 'a # that really does start a comment still hides the rest of the line (K11)';
   ID_K11C = 'code before a trailing comment counts, the comment after it does not (K11)';
@@ -92,7 +88,7 @@ const
 
 function CheckIds: TArray<string>;
 begin
-  Result:= [ID_DPROJ, ID_K5, ID_DIRS, ID_NEWEST, ID_RDE, ID_RDEC, ID_K11A, ID_K11B, ID_K11C, ID_ABS, ID_ABSS, ID_ABSN, ID_W1A, ID_W1B, ID_W1C,
+  Result:= [ID_DPROJ, ID_K5, ID_DIRS, ID_NEWEST, ID_K11A, ID_K11B, ID_K11C, ID_ABS, ID_ABSS, ID_ABSN, ID_W1A, ID_W1B, ID_W1C,
     ID_RUNNERS, ID_FOREIGN, ID_ATLEAST1, ID_K10, ID_FLOOR, ID_FLOORB, ID_FLOORT, ID_FLOORD, ID_RESOLVE, ID_DBG_OLD, ID_DEP_OLD, ID_DBG_EX, ID_DEP_EX, ID_OTHER];
 end;
 
@@ -157,14 +153,6 @@ begin
         var Site: TExeSite;
         Site.Line:= N;
         Site.Literal:= M.Groups[1].Value;
-        Site.Absent:= Absent;
-        L.Add(Site);
-      end;
-      if TRegEx.IsMatch(Code, RDE_CALL) then  // dl:ok regex-created-in-loop@1ffd -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
-      begin
-        var Site: TExeSite;
-        Site.Line:= N;
-        Site.Literal:= RDE_TARGET;
         Site.Absent:= Absent;
         L.Add(Site);
       end;
@@ -263,10 +251,7 @@ begin
       end;
     FRec.Add(ID_NEWEST, HasNewest, NewestFile);
 
-    // K11 / RunnerDefaultExe / B-33 probes
-    var Rde: TArray<TExeSite>:= ExeLiterals(['if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }']);
-    FRec.Add(ID_RDE, (Length(Rde) = 1) and (Rde[0].Literal = RDE_TARGET));
-    FRec.Add(ID_RDEC, Length(ExeLiterals(['$X = 1   # $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1"'])) = 0);
+    // K11 / B-33 probes
     var Keep: TArray<TExeSite>:= ExeLiterals(['$Tag = "rc#1"; $Exe = "..\..\third_party\dll-win64\' + EXE_NAME + '"']);
     FRec.Add(ID_K11A, (Length(Keep) = 1) and (Keep[0].Literal = '..\..\third_party\dll-win64\' + EXE_NAME));
     FRec.Add(ID_K11B, Length(ExeLiterals(['$X = 1   # see ..\..\src\cli\Win32\Debug\' + EXE_NAME])) = 0);
@@ -349,9 +334,9 @@ begin
           if P.StartsWith(MainRoot + '\', True) then Inc(Foreign);
       FRec.Add(ID_FOREIGN, Foreign = 0, Format('%d foreign (main %s)', [Foreign, MainRoot]));
       FRec.Add(ID_ATLEAST1, Targets.Count > 0, Format('%d targets from %d sites', [Targets.Count, SiteCount]));
-      var Battery: string:= TPath.Combine(Repo, 'tests\run_battery.ps1');
+      var Battery: string:= TPath.Combine(Repo, 'tests\dltester\battery\DLB.Battery.pas');
       var BatText: string:= (if TFile.Exists(Battery) then TFile.ReadAllText(Battery) else '');
-      FRec.Add(ID_K10, TRegEx.IsMatch(BatText, 'Start-Process.*?-WorkingDirectory\s+\$repoRoot', [roSingleLine]), Format('%d bare-relative site(s)', [BareRel]));
+      FRec.Add(ID_K10, BatText.Contains('Child.Start(FPwsh, Args, FRepo,'), Format('%d bare-relative site(s)', [BareRel]));
 
       // coverage floor: runners retired into a twin (a parity row whose runner file is gone) count in numerator and denominator
       var Twinned: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;

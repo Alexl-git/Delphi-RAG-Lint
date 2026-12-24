@@ -2,7 +2,7 @@ program FireDacLoad;
 
 { Loads each .dfm named on the command line into a TDataModule through VCL's
   own reader with the REAL FireDAC classes registered, then prints what landed
-  in every TFDQuery / TFDStoredProc's Params. Driven by FireDacLoad.ps1.
+  in every TFDQuery / TFDStoredProc's Params. Built and driven by the tests that use it.
 
   Output, one line each:
     FAIL <file>: <message>         a reader error (unknown property, bad value)

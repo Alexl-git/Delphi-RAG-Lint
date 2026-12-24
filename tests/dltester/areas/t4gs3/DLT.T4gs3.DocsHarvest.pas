@@ -1,10 +1,9 @@
 unit DLT.T4gs3.DocsHarvest;
 
-/// <summary>Delphi port of tests\autotest\lib\DocsSurfaceHarvest.ps1: the live CLI verb list from --help, the
+/// <summary>What the docs guards read from the tree: the live CLI verb list from --help, the
 /// IDE plugin's menu / dialog-button captions from its sources, caption keys, and the repo verbs'
 /// CommandLineValue / CommandLineFlag flags.</summary>
-/// <remarks>Same regexes and case rules as the PowerShell module. Pure functions over text and the plugin sources
-/// on disk. Parity with the .ps1 is proven by DLT.T4gs3.HarvestParity.</remarks>
+/// <remarks>Pure functions over text and the plugin sources on disk. Tests: DLT.T220psfhelp.DocsSurfaceHarvestLib, which also compares them with featuregen's own harvest.</remarks>
 
 interface
 
@@ -17,7 +16,7 @@ type
   /// <summary>Ordered name -> source text (the -Sources hashtable of Get-CommandLineFlagVerbs).</summary>
   TT4gSources = TArray<TPair<string, string>>;
 
-  /// <summary>The functions of DocsSurfaceHarvest.ps1, one class function each.</summary>
+  /// <summary>The harvest functions.</summary>
   TT4gDocsHarvest = class  // dl:ok high-response@7990 -- REVIEWED 2026-12-06 DTEST4G: one class per ported .ps1 module: the response set is the module function count
   public
     /// <summary>Get-HelpVerbList: verbs of the `  drag-lint verb` lines.</summary>

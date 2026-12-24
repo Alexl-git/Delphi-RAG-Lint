@@ -182,7 +182,7 @@ type
     /// <param name="pDpr">Project file name inside the folder.</param>
     /// <returns>The compiler output, ending in BUILD_EXITCODE=n.</returns>
     function CompileProject(const pDir, pDpr: string): string;
-    /// <summary>Builds (once per process) a small Delphi checker from tests\autotest\lib\<pName>.dpr with dcc64.</summary>
+    /// <summary>Builds (once per process) a small Delphi checker from tests\tools\checkers\<pName>.dpr with dcc64.</summary>
     /// <param name="pName">Checker name, e.g. DfmLoadCheck.</param>
     /// <param name="pNamespaces">dcc64 -NS value (unit scope names).</param>
     /// <returns>The exe path, or '' when it could not be built.</returns>
@@ -735,7 +735,7 @@ begin
     GCheckDir:= TDLWorkDir.New('t2c4checkers');
   var Dir: string:= TPath.Combine(GCheckDir, pName);
   TDirectory.CreateDirectory(Dir);
-  TFile.Copy(TDLPaths.Repo('tests\autotest\lib\' + pName + '.dpr'), TPath.Combine(Dir, pName + '.dpr'), True);
+  TFile.Copy(TDLPaths.Repo('tests\tools\checkers\' + pName + '.dpr'), TPath.Combine(Dir, pName + '.dpr'), True);
   var Bat: string:= TPath.Combine(Dir, 'build.bat');
   TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + RSVARS + '"'#13#10'cd /d "' + Dir + '"'#13#10'dcc64 -Q -B -NS' + pNamespaces + ' ' + pName + '.dpr'#13#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);

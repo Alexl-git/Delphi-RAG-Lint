@@ -2307,7 +2307,7 @@ begin
 end;
 
 { Why the real repo's live surface cannot be harvested HERE, or '' when it can. Only the ABSENT
-  plugin index qualifies: a fresh worktree has none (it is gitignored, prepare_battery.ps1 builds
+  plugin index qualifies: a fresh worktree has none (it is gitignored, tests\battery.bat prepare builds
   it). A stale index, a dead engine or an empty kind are not skips: they still fail. }
 function PluginIndexSkipReason(const pRepo: string): string;
 begin

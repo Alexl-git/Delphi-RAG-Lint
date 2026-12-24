@@ -7,23 +7,13 @@
 #   TWIN: the twin unit that may name the exe; the area TWINNED.txt must hold a `run_x.ps1 -> DLT.Unit` row; a TWIN row whose
 #         runner has no RUNNER row grants nothing; a TWIN row whose unit no longer names the exe is stale (delete it).
 RULING	2026-12-21	owner: helper-script tests may spawn pwsh from the Delphi twin (12 runners, lane PSFHELP); helper stays PS, PS test runner goes
-MAX-RUNNERS	10
+MAX-RUNNERS	5
 RUNNER	run_encoding_guard.ps1	tests\autotest\run_encoding_guard.ps1	the guard itself is the helper (also the battery encoding gate); stays PS, twin of its two variants spawns it
 RUNNER	run_encoding_guard_barecr_control.ps1	tests\autotest\run_encoding_guard.ps1	tests the bare-CR clause of the PS guard by running it on scratch repos
 RUNNER	run_encoding_guard_ps51_parity.ps1	tests\autotest\run_encoding_guard.ps1	runs the PS guard under 5.1 and 7 and compares
 RUNNER	run_engine_hold.ps1	build\stage-engine.ps1	tests the stage-engine hold sentinel
-RUNNER	run_deployed_engine_stage_guard.ps1	tests\autotest\lib\EngineCompanions.ps1	tests Initialize-DeployedEngineStage
-RUNNER	run_engine_companion_dlls_guard.ps1	tests\autotest\lib\EngineCompanions.ps1	tests Test-/Assert-EngineCompanions and Copy-EngineFolder
-RUNNER	run_engine_companions_guard.ps1	tests\autotest\lib\EngineCompanions.ps1	tests Initialize-EngineCompanions
-RUNNER	run_default_engine_fallback_guard.ps1	tests\autotest\lib\FreshEngineExe.ps1	tests the fresh-engine fallback helper
-RUNNER	run_v166_TAILS_runner_default_exe.ps1	tests\autotest\lib\RunnerDefaultExe.ps1	tests the runner default-exe helper on a fake tree (lane PS25-08, 12 of 12)
-RUNNER	run_docs_surface_harvest_lib.ps1	tests\autotest\lib\DocsSurfaceHarvest.ps1	tests the docs surface harvest lib
+RUNNER	run_engine_companion_dlls_guard.ps1	build\stage-engine.ps1	tests that staging an engine refreshes the tool programs beside it
 TWIN	run_encoding_guard_barecr_control.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
 TWIN	run_encoding_guard_ps51_parity.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
-TWIN	run_engine_companions_guard.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
-TWIN	run_deployed_engine_stage_guard.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
-TWIN	run_docs_surface_harvest_lib.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
 TWIN	run_engine_hold.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
 TWIN	run_engine_companion_dlls_guard.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
-TWIN	run_default_engine_fallback_guard.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
-TWIN	run_v166_TAILS_runner_default_exe.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin (areas\ps2508\DLT.Ps2508.TailsDefaultExe) spawns the PS helper through the shared Common unit

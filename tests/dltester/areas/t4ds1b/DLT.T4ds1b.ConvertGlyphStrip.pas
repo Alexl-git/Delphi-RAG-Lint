@@ -369,7 +369,7 @@ end;
 function DecodeChecker: string;
 begin
   Result:= '';
-  var Dpr: string:= TDLPaths.Repo('tests\autotest\lib\GlyphDecodeCheck.dpr');
+  var Dpr: string:= TDLPaths.Repo('tests\tools\checkers\GlyphDecodeCheck.dpr');
   if not TFile.Exists(Dpr) then
     Exit;
   var Hash: string:= THashSHA2.GetHashStringFromFile(Dpr).Substring(0, 12).ToUpper;  // dl:ok magic-literal@a0d5 -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
