@@ -512,7 +512,7 @@
     "version": "2.4.0"
   },
   "features/field-repository.md": {
-    "hash": "17889965780d8dd4c1301a47674488b3f6c1f79f0fa163deb7dcd21b22073bba",
+    "hash": "6f85159dcfc1f6f74155bc50cda3873691d5e7f48a972d7476759c31e4b59a89",
     "version": "2.5.0"
   },
   "features/fieldrepo-describe.md": {
@@ -1136,8 +1136,8 @@
     "version": "2.4.0"
   },
   "features/repo-regen-db.md": {
-    "hash": "8955757f7a78c08768d010bdc5f8926cd7cbb34fd83c4a13b41541c715aa6416",
-    "version": "2.4.0"
+    "hash": "ebc5365361d03f0a46d83d7bcbdcb85e62d9c9dedb0c97fcdf84ca8945ea1479",
+    "version": "2.5.0"
   },
   "features/repo-verify-preserve.md": {
     "hash": "39eeb3a5ebcb5b2e46b1261e84ddc39ad34e798406d2182b8d321f9121519c9c",

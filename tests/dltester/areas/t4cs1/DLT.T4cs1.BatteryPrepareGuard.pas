@@ -44,15 +44,17 @@ const
   GATE_RX = '(?s)-not\s+\$List\s+-and\s+-not\s+\$SkipPrepare\s+-and\s+-not\s+\$env:DRAGLINT_BATTERY_PREPARED';
   CALLS_TOKEN = '''tests\calls.sqlite''';
   LSP_TOKEN = '''LspStubServer.exe''';
+  FAKE_TOKEN = '''dl-data-fake.exe''';
 
-/// <summary>Missing-Rows of the runner: what the prepare text lacks for the two guards.</summary>
+/// <summary>Missing-Rows of the runner: what the prepare text lacks for the three guards.</summary>
 function MissingRows(const pPrepText: string): TArray<string>;
 begin
   Result:= nil;
   // the lifecycle and mcp_protocol runners were retired into their twins (1.70): the twins now name LspStubServer.exe / calls.sqlite
-  var Guards: TArray<string>:= ['tests\dltester\areas\t4fs5\DLT.T4fs5.McpProtocolGuard.pas', 'tests\dltester\areas\t4fs4\DLT.T4fs4.LspProxyLifecycleGuard.pas'];
-  var Leafs: TArray<string>:= ['calls.sqlite', 'LspStubServer.exe'];
-  var Tokens: TArray<string>:= [CALLS_TOKEN, LSP_TOKEN];
+  var Guards: TArray<string>:= ['tests\dltester\areas\t4fs5\DLT.T4fs5.McpProtocolGuard.pas', 'tests\dltester\areas\t4fs4\DLT.T4fs4.LspProxyLifecycleGuard.pas',
+    'tests\dltester\areas\v260fieldimp26\DLT.V260fieldimp26.TextSize.pas'];
+  var Leafs: TArray<string>:= ['calls.sqlite', 'LspStubServer.exe', 'dl-data-fake.exe'];
+  var Tokens: TArray<string>:= [CALLS_TOKEN, LSP_TOKEN, FAKE_TOKEN];
   for var R: Integer:= 0 to High(Guards) do
   begin
     var GText: string:= '';

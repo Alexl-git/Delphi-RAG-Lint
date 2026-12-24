@@ -14,6 +14,8 @@
                                              run_lsp_switch_params_guard (msbuild)
     src\tools\uri-handler\Win64\Debug\drag-lint-open.exe
                                              DLT.Ps2512 twins (area ps2512) (msbuild)
+    src\tools\data-modules\fake|firebird\Win64\Debug\dl-data-*.exe
+                                             v240fieldimp24, v260fieldimp26, v260intorm26 (msbuild)
     src\cli\_D-RAG\drag-lint.sqlite          self-index several guards query
         = engine `index --project src\cli\drag-lint.dproj` (slow: minutes)
     src\delphi-plugin\_D-RAG\dclDragLintWizard.sqlite
@@ -115,6 +117,12 @@ Need $openExe 'drag-lint-open.exe' {
   $null = Invoke-Wrapped 'open' 'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal src\tools\uri-handler\drag-lint-open.dproj'
 }
 
+# --- data modules the ORM / import-fields twins copy (v240fieldimp24, v260fieldimp26, v260intorm26) ---
+foreach ($m in @(@{ Exe = 'dl-data-fake.exe';     Dir = 'fake';     Bat = 'build_fake.bat' },
+                 @{ Exe = 'dl-data-firebird.exe'; Dir = 'firebird'; Bat = 'build_firebird.bat' })) {
+  $mDir = Join-Path $root ('src\tools\data-modules\' + $m.Dir)
+  Need (Join-Path $mDir ('Win64\Debug\' + $m.Exe)) $m.Exe { $null = Invoke-Wrapped $m.Dir ('call "{0}"' -f (Join-Path $mDir $m.Bat)) }
+}
 # --- v164 test exes (R0/R1/R2 field-repo lint) + DLTester1 (DTEST0) -------
 # Each lane bat is itself a 3-line rsvars wrapper; run it from Invoke-Wrapped so its output lands in a log.
 foreach ($t in @(@{ Exe = 'V164RepoFactsTests';  Bat = '_build_v164_repofacts_tests_local.bat' },
