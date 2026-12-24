@@ -1199,7 +1199,9 @@ uses
   DLT.V260lintperf26.RunMemos in 'areas\v260lintperf26\DLT.V260lintperf26.RunMemos.pas',
   DLT.Area.V260doctwice26 in 'areas\v260doctwice26\DLT.Area.V260doctwice26.pas',
   DLT.V260doctwice26.ApplyTwice in 'areas\v260doctwice26\DLT.V260doctwice26.ApplyTwice.pas',
-  DLT.V260doctwice26.StaleTags in 'areas\v260doctwice26\DLT.V260doctwice26.StaleTags.pas';
+  DLT.V260doctwice26.StaleTags in 'areas\v260doctwice26\DLT.V260doctwice26.StaleTags.pas',
+  DLT.Area.V260lineshift26 in 'areas\v260lineshift26\DLT.Area.V260lineshift26.pas',
+  DLT.V260lineshift26.LineNumbers in 'areas\v260lineshift26\DLT.V260lineshift26.LineNumbers.pas';
 
 const
   EXIT_FAILED = 1;
