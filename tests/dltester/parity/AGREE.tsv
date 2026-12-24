@@ -1997,3 +1997,7 @@ autotest__run_v166_DTEST_HYG_progress	c95a53531	PASS	PASS	exe
 autotest__run_v166_DTEST_HYG_results	c95a53531	PASS	PASS	exe
 autotest__run_v166_DTEST_HYG_temp_growth	c95a53531	PASS	PASS	exe
 autotest__run_v166_TAILS_runner_default_exe	c95a53531	PASS	PASS	exe
+autotest__run_v167_DOTFIX	89db868a2	PASS	PASS	exe
+autotest__run_v167_PIPEMOD_host	89db868a2	PASS	PASS	exe
+autotest__run_v167_PIPEMOD_cancel	89db868a2	PASS	PASS	exe
+autotest__run_pipemod_conformance	89db868a2	PASS	PASS	exe

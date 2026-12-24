@@ -1,0 +1,10 @@
+helper exists	static+runtime	1
+H1 env wins	static+runtime	1
+H2 env naming a missing file falls through to settings	static+runtime	1
+H3 settings "dot" beats PATH	static+runtime	1
+H4 PATH beats known folders	static+runtime	1
+H5 known folder beats GraphWiz	static+runtime	1
+H6 GraphWiz newest version	static+runtime	1
+H7 nothing found -> empty	static+runtime	1
+R1 no runner hard-codes the GraphWiz folder	static+runtime	1
+R2 unfindable dot: the Site2Depth twin SKIPs (DotExe empty -> Assert.Pass SKIP: DotSkipReason)	static+runtime	1

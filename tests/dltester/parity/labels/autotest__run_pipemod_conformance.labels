@@ -1,0 +1,5 @@
+fake-exe	static+runtime	1
+csv-exe	static+runtime	1
+excel-exe	static+runtime	1
+paradox-exe	static+runtime	1
+firebird	static+runtime	1

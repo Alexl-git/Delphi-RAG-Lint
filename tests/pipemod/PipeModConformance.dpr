@@ -4,7 +4,7 @@ program PipeModConformance;
 
 { drag-lint 1.67 lane PIPEMOD-CONF (SPEC-PIPEMOD section 7 / 10): the conformance suite as a console program -- the
   out-of-process half (a module exe) and, for the fake, the in-process half too. Runner:
-  tests\autotest\run_pipemod_conformance.ps1.
+  the DLTester twin DLT.Ps2509.PipemodConformance (tests\dltester\areas\ps2509).
 
     PipeModConformance.exe --kind fake|csv|paradox|excel (--exe <dl-data-KIND.exe> | --inproc) [--scratch <dir>] [--groups C-READ,...]
                            [--huge-rows N] [--big-rows N] [--expect-version V] [--results <file>] [--keep]

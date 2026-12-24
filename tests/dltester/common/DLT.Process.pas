@@ -126,6 +126,7 @@ type
     FKilled: Boolean;
     FCpuMs: Int64;
     FEndMs: Int64;
+    FPid: Cardinal;
     procedure Reap;
     procedure TerminateTree;
   public
@@ -133,15 +134,16 @@ type
     /// <param name="pExe">Full path of the executable (or a name on PATH).</param>
     /// <param name="pArgs">Arguments, quoted as in TDLProcess.Run.</param>
     /// <param name="pWorkDir">Child's current directory ('' = this process's).</param>
+    /// <param name="pNewGroup">True = the child starts in its own process group and shares this process's console (no CREATE_NO_WINDOW), so CtrlBreak can reach it; False = hidden, no console (the default of every other twin).</param>
     /// <exception cref="EOSError">CreateProcess or the job set-up failed.</exception>
-    constructor Create(const pExe: string; const pArgs: array of string; const pWorkDir: string = '');
+    constructor Create(const pExe: string; const pArgs: array of string; const pWorkDir: string = ''; pNewGroup: Boolean = False);  // dl:ok default-parameter@7a0e -- REVIEWED 2026-12-23 PS25-09: same default style as Run beside it; every caller is rebuilt with it
     /// <summary>Starts a child and returns the handle object (see Create).</summary>
     /// <param name="pExe">Full path of the executable (or a name on PATH).</param>
     /// <param name="pArgs">Arguments, quoted as in TDLProcess.Run.</param>
     /// <param name="pWorkDir">Child's current directory ('' = this process's).</param>
     /// <returns>The running child; the caller owns and frees it.</returns>
     /// <exception cref="EOSError">CreateProcess or the job set-up failed.</exception>
-    class function Start(const pExe: string; const pArgs: array of string; const pWorkDir: string = ''): TDLAsyncProcess;
+    class function Start(const pExe: string; const pArgs: array of string; const pWorkDir: string = ''; pNewGroup: Boolean = False): TDLAsyncProcess;  // dl:ok default-parameter@4c50 -- REVIEWED 2026-12-23 PS25-09: same default style as Create beside it
     /// <summary>Kills a child that still runs (with its descendants) and deletes the capture files.</summary>
     destructor Destroy; override;
     /// <summary>Non-blocking poll.</summary>
@@ -157,9 +159,14 @@ type
     function WaitOrKill(pTimeoutMs: Cardinal): Boolean;
     /// <summary>Terminates the child and every descendant now; a no-op once the child has ended.</summary>
     procedure Kill;
-    /// <summary>Process id of the child (the DLTester pipe of a recursive tester run is named after it).</summary>
-    /// <returns>The pid; 0 once the handle is closed.</returns>
+    /// <summary>Terminates ONLY the child process (TerminateProcess); its descendants are left to whatever the child arranged for them (a host's own job object), so a test can prove no orphan survives.</summary>
+    procedure KillRoot;
+    /// <summary>Process id of the child.</summary>
+    /// <returns>The id.</returns>
     function ProcessId: Cardinal;
+    /// <summary>Sends a console Ctrl+Break to the child's process group.</summary>
+    /// <returns>True when Windows accepted the event (needs a child started with pNewGroup = True and a console on this process).</returns>
+    function CtrlBreak: Boolean;
     /// <summary>Exit code of the child.</summary>
     /// <returns>The code; -1 while it runs or when it was killed.</returns>
     function ExitCode: Integer;
@@ -384,7 +391,7 @@ end;
 
 { TDLAsyncProcess }
 
-constructor TDLAsyncProcess.Create(const pExe: string; const pArgs: array of string; const pWorkDir: string);
+constructor TDLAsyncProcess.Create(const pExe: string; const pArgs: array of string; const pWorkDir: string; pNewGroup: Boolean);  // dl:ok boolean-flag-parameter@ff0b -- REVIEWED 2026-12-23 PS25-09: the flag only selects the CreateProcess creation flags (own process group + shared console for a Ctrl+Break test); two routines would duplicate the whole spawn
 var
   Si  : TStartupInfo;
   Pi  : TProcessInformation;
@@ -417,10 +424,12 @@ begin
     Si.hStdError:= HErr;
     UniqueString(CmdLine); { CreateProcessW may write into the buffer }
     FSw:= TStopwatch.StartNew;
-    if not CreateProcess(PChar(ResolveExe(pExe)), PChar(CmdLine), nil, nil, True, CREATE_SUSPENDED or CREATE_NO_WINDOW, nil,
+    if not CreateProcess(PChar(ResolveExe(pExe)), PChar(CmdLine), nil, nil, True,
+      CREATE_SUSPENDED or (if pNewGroup then CREATE_NEW_PROCESS_GROUP else CREATE_NO_WINDOW), nil,
       if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
     TInterlocked.Increment(GSpawnCount);
     FProc:= Pi.hProcess;
+    FPid:= Pi.dwProcessId;
     AssignProcessToJobObject(FJob, FProc);
     ResumeThread(Pi.hThread);
     CloseHandle(Pi.hThread);
@@ -431,9 +440,9 @@ begin
   end;
 end;
 
-class function TDLAsyncProcess.Start(const pExe: string; const pArgs: array of string; const pWorkDir: string): TDLAsyncProcess;
+class function TDLAsyncProcess.Start(const pExe: string; const pArgs: array of string; const pWorkDir: string; pNewGroup: Boolean): TDLAsyncProcess;
 begin
-  Result:= TDLAsyncProcess.Create(pExe, pArgs, pWorkDir);
+  Result:= TDLAsyncProcess.Create(pExe, pArgs, pWorkDir, pNewGroup);
 end;
 
 destructor TDLAsyncProcess.Destroy;
@@ -498,9 +507,23 @@ begin
   FEndMs:= FSw.ElapsedMilliseconds;
 end;
 
+procedure TDLAsyncProcess.KillRoot;
+begin
+  Reap;
+  if FExited or (FProc = 0) then Exit;
+  TerminateProcess(FProc, Cardinal(-1));
+  WaitForSingleObject(FProc, KILL_WAIT_MS);
+  Reap;
+end;
+
 function TDLAsyncProcess.ProcessId: Cardinal;
 begin
-  Result:= if FProc = 0 then 0 else GetProcessId(FProc);
+  Result:= FPid;
+end;
+
+function TDLAsyncProcess.CtrlBreak: Boolean;
+begin
+  Result:= GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, FPid);
 end;
 
 function TDLAsyncProcess.ExitCode: Integer;

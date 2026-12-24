@@ -1,5 +1,5 @@
 # drag-lint 1.67 lane PIPEMOD-CSV: out-of-process smoke of dl-data-csv.exe (SPEC-PIPEMOD 8.3, 10).
-# The in-process half is tests\CsvDriverTests.dpr; the full suite is PIPEMOD-CONF's run_pipemod_conformance.ps1 -Kind csv.
+# The in-process half is tests\CsvDriverTests.dpr; the full suite is the DLTester twin DLT.Ps2509.PipemodConformance (check csv-exe; ex run_pipemod_conformance.ps1 -Kind csv).
 # Checks: --version / --caps --json (kind, bitness 64, caps), PE32+ header, protocol dl-data 1 on stdio (hello, open,
 # list-tables, describe, count, read with its R frame, close, exit 0, nothing but frames on stdout), the standalone CLI
 # (list, export, import --new, re-export: rows and chains equal), a password on the command line refused (S6).

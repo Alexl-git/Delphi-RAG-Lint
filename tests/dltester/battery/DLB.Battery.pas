@@ -571,7 +571,7 @@ end;
 procedure TDLBattery.Enumerate;
 begin
   FAll:= TDLBDiscover.AllRunners(FRepo);
-  var ExcludePats: TArray<string>:= ['tests/run_battery.ps1', 'tests/autotest/run_pipemod_conformance.ps1'] + FOpt.Exclude;
+  var ExcludePats: TArray<string>:= ['tests/run_battery.ps1'] + FOpt.Exclude;
   FKept:= nil;
   FExcluded:= 0;
   for var F: string in FAll do
@@ -613,8 +613,7 @@ begin
   if Dark > 0 then Say('      see docs\INBOX-68-bat-tests-are-invisible-to-the-battery.md');
   Say(Format('  excluded by policy                               : %d', [FExcluded]));
   Say('      tests/run_battery.ps1  -- this driver itself -- it is named run_*.ps1 and would recurse into itself forever');
-  Say('      tests/autotest/run_pipemod_conformance.ps1  -- parametrised per-kind suite: -Kind is mandatory (fake|csv|firebird|paradox|excel), run by hand or from the DLTester pipemod twin, never bare');
-  for var K: string in FOpt.Exclude do Say(Format('      %s  -- (caller-supplied -Exclude)', [K]));
+  Say('  for var K: string in FOpt.Exclude do Say(Format('      %s  -- (caller-supplied -Exclude)', [K]));
   if Length(FOpt.Exclude) > 0 then
   begin
     Say('  -Exclude filter                                  : ' + string.Join(', ', FOpt.Exclude));
