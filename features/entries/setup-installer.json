@@ -5,10 +5,10 @@
   "owner": "ENGINE",
   "status": "experimental",
   "since": "1.28.3-alpha",
-  "summary": "One Inno Setup installer for the engine, Graphviz dot, the IDE plugin, ConvRulesEditor, drag-lint-graph and YADF",
+  "summary": "One Inno Setup installer for the engine, Graphviz dot, the IDE plugin, the DL Console, ConvRulesEditor, drag-lint-graph and YADF",
   "intro": "`drag-lint-setup-<version>.exe` installs the whole tool set per user or for all users, registers the IDE plugins only where RAD Studio 13 is installed, and uninstalls only what it wrote. It carries the Microsoft C runtime the parser DLLs need, so no VC++ redistributable is required.",
   "help": {
-    "what": "`drag-lint-setup-<version>.exe` (page `docs\\wiki\\Setup-Installer.md`) is one Inno Setup installer for the engine, Graphviz dot, the IDE plugin, ConvRulesEditor, drag-lint-graph and YADF. It installs per user or for all users, registers the IDE plugins only where RAD Studio 13 is installed, uninstalls only what it wrote, and carries the Microsoft C runtime that the parser DLLs need, so no VC++ redistributable is required.",
+    "what": "`drag-lint-setup-<version>.exe` (page `docs\\wiki\\Setup-Installer.md`) is one Inno Setup installer for the engine, Graphviz dot, the IDE plugin, the DL Console, ConvRulesEditor, drag-lint-graph and YADF. It installs per user or for all users, registers the IDE plugins only where RAD Studio 13 is installed, uninstalls only what it wrote, and carries the Microsoft C runtime that the parser DLLs need, so no VC++ redistributable is required.",
     "when": "Use it to install or upgrade the whole tool set on a machine; it is the first step of the Quick Start.",
     "example": "Run `drag-lint-setup-2.3.0.exe`, choose per user or all users, tick the components you want and finish. Afterwards `drag-lint --version` prints the installed version and drag-lint appears in the RAD Studio menu bar."
   },
@@ -42,9 +42,9 @@
     "build": "1.28.3-alpha"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-24",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.5.0",
     "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
   }
 }
