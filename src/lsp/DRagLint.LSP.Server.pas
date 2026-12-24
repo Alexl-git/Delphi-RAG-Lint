@@ -2650,7 +2650,7 @@ function IsRepositoryRoot(const ADir: string): Boolean;  // dl:ok unused-public-
 implementation
 
 uses
-  DRagLint.Core.IndexRunState, { 2.6: the note on an index whose last run did not finish }
+  DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   DRagLint.Core.DirWalk, { v240 DIRWALK24: ParentDirOrEmpty -- the drive-root-safe parent step }
   System.StrUtils, { LSP-1 CORE: MatchText }
   System.Diagnostics, { v152 ASYNC: TStopwatch -- the per-section hover timing }

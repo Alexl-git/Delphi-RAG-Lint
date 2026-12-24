@@ -68,7 +68,7 @@ uses
   , System.IOUtils
   , DRagLint.Core.ControlChannel { BeatSnapshot: the folder walk's file count }
   , DRagLint.Core.FileTime       { NowUnixUtc }
-  , DRagLint.Core.IndexRunState
+  , DRagLint.Core.IndexRunState  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   ;
 
 const

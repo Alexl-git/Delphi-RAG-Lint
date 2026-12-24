@@ -618,7 +618,7 @@ uses
   , System.Generics.Defaults
   , DRagLint.Storage.IndexAge { EIndexTooOld, the note on an index of an older version }
   , DRagLint.Core.Versions { INDEXER_FINGERPRINT_META_KEY }
-  , DRagLint.Core.IndexRunState { the note on an index whose last run did not finish }
+  , DRagLint.Core.IndexRunState  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   , DRagLint.Storage.Schema { 150 SC: IsSchemaReadable, the read gate of OpenStore }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
   , DRagLint.Doc.Regions
   , DRagLint.Query.Implementors { get_implementors (interface report, 1.40) }

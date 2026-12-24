@@ -359,7 +359,7 @@ uses
   , DRagLint.CLI.Workspace { workspace / forms-csv / menu-tree / menu-drift verbs (v1511 SPLIT) }
   , DRagLint.CLI.Sql { sql verb (v1511 SPLIT) }
   , DRagLint.CLI.Wiki { wiki verb (v1511 SPLIT) }
-  , DRagLint.Core.IndexRunState { 2.6: info reads the mark }
+  , DRagLint.Core.IndexRunState  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   , DRagLint.CLI.IndexRunMark { 2.6: the started-not-finished mark of an index run }
   , DRagLint.CLI.Shutdown { ide-release / shutdown verbs (v1511 SPLIT) }
   , DRagLint.CLI.Schema { schema verb (v1511 SPLIT) }

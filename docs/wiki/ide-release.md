@@ -192,8 +192,8 @@ a kill only as the last resort:
      no file row is half written, the WAL is checkpointed and the connection
      closed (no `-wal`/`-shm` sidecar), the resolver stamp is cleared so the
      resume re-derives every edge, and the process exits **4** (stood down, did
-     not finish). The same command resumes. Since 2.6 the database is marked
-     until then: `info`, `query`, `lint`, `lint-all`, the MCP server and the
+     not finish). The same command resumes. Since 2.6 the database stays
+     marked while the run is unfinished: `info`, `query`, `lint`, `lint-all`, the MCP server and the
      language server say that it is incomplete (see [info](info)).
      Since 1.69 (L-CTRLPIPE) it also stops INSIDE a long file (per routine of the
      facts analysis and inside the data-flow fixpoint: that file's savepoint is
