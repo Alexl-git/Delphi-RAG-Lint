@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
-  DLT.V260orminst26.Instant;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V260orminst26.Instant,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V260orminst26.Service;
 
 end.

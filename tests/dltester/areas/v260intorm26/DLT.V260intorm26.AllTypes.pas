@@ -212,7 +212,7 @@ begin
       end;
       FLegacy:= Probe(FORM_LEGACY);
       FCurrent:= Probe(FORM_CURRENT);
-    except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-24 v260 INTORM26: not swallowed: the message is kept in FSetupError and every test asserts it is empty first
+    except  // dl:ok try-except-swallowed@836a -- REVIEWED 2026-12-24 v260 INTORM26: not swallowed: the message is kept in FSetupError and every test asserts it is empty first
       on E: Exception do
         FSetupError:= E.ClassName + ': ' + E.Message;
     end;
