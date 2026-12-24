@@ -109,9 +109,13 @@ type
     FDocRemarks: TStringList;
     FNotNull: Boolean;
     FFbType: Integer;
+    FOctets: Boolean;
     FDomainName: string;
     FBind: TOrmDomainBind;
     FBindKnown: Boolean;
+    /// <summary>2.6 ORMSAVE26: whether the column holds text in OCTETS: Octets, VAR_TYPE string and an accessor for text.</summary>
+    /// <returns>True when Save and Load convert between the string and bytes, one byte per character of the ANSI code page.</returns>
+    function IsOctetsText: Boolean;
   public
     /// <summary>Builds a field from repository values.</summary>
     /// <param name="pFieldName">FIELD_NAME, may contain '$'.</param>
@@ -185,6 +189,9 @@ type
     /// <summary>2.5 ORMDATESAVE25: FIELD_TYPE (RDB$FIELD_TYPE); LoadTable sets it after Create. 0 when the repository has none for
     /// the column.</summary>
     property FbType: Integer read FFbType write FFbType;
+    /// <summary>2.6 ORMSAVE26: the column is a CHAR / VARCHAR CHARACTER SET OCTETS, BINARY or VARBINARY (FbIsOctets); LoadTable sets it
+    /// after Create. False when the repository knows neither the sub type nor the character set.</summary>
+    property Octets: Boolean read FOctets write FOctets;
     /// <summary>2.6 ORMBIND26: takes the domain of the column and its binding from the bindings in force.</summary>
     /// <param name="pDomainName">DOMAIN_NAME; '' = none.</param>
     /// <param name="pBinds">The bindings in force.</param>
@@ -2717,6 +2724,11 @@ begin
   Result:= FFieldName.Replace('$', '_');
 end;
 
+function TOrmField.IsOctetsText: Boolean;
+begin
+  Result:= FOctets and not FIsEnum and SameText(FVarType, 'string') and MatchText(FFieldAsType, ['AsString', 'AsWideString']);
+end;
+
 procedure TOrmField.SetDomain(const pDomainName: string; const pBinds: TArray<TOrmDomainBind>);
 begin
   FDomainName:= pDomainName;
@@ -3054,16 +3066,22 @@ const
   FC_NULL = 15;
   FC_TYPE = 16;
   FC_DOMAIN = 17;
+  FC_SUBTYPE = 18;
+  FC_CHARSET = 19;
+
+  SQL_CHARSET =
+    'COALESCE(NULLIF(TRIM(CHARSET), ''''), (SELECT D.CHARSET FROM DL_DOMAINS D WHERE D.DOMAIN_NAME = DL_FIELDS_INFO.DOMAIN_NAME))';
 
   SQL_FIELDS =
     'SELECT FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, ENUMTYPE, DEFAULTVAL, ISENUM, FIELD_SIZE, ' +
-    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG, FIELD_TYPE, %s ' +
+    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG, FIELD_TYPE, %s, FIELD_SUBTYPE, %s ' +
     'FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T AND FIELD_KIND = 1 ORDER BY FIELD_NAME';
 var
   Q: TFDQuery;
   Field: TOrmField;
   S: string;
   Rows: Integer;
+  SchemaVersion: Integer;
 
   function SummaryOfRow: string;
   begin
@@ -3095,7 +3113,10 @@ begin
     Q.Connection:= FRepo;
     Rows:= FRepo.ExecSQLScalar('SELECT COUNT(*) FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T', [pTableName]);
     { 2.6 ORMBIND26: DOMAIN_NAME came with schema 2 }
-    Q.Open(Format(SQL_FIELDS, [if RepoSchemaVersion(FRepo) > REPO_SCHEMA_MIN_VERSION then 'DOMAIN_NAME' else 'NULL']), [pTableName]);
+    SchemaVersion:= RepoSchemaVersion(FRepo);
+    { 2.6 ORMSAVE26: CHARSET came with schema 8; a column of a domain may have it in DL_DOMAINS only }
+    Q.Open(Format(SQL_FIELDS, [if SchemaVersion > REPO_SCHEMA_MIN_VERSION then 'DOMAIN_NAME' else 'NULL',
+      if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then SQL_CHARSET else 'NULL']), [pTableName]);
     while not Q.Eof do
     begin
       { calculated / lookup fields have no real column: they never enter the list (TableTools 2026-05-19) }
@@ -3113,6 +3134,7 @@ begin
           RemarksOfRow);
         Field.NotNull:= Q.Fields[FC_NULL].AsInteger = 1;
         Field.FbType:= Q.Fields[FC_TYPE].AsInteger;
+        Field.Octets:= FbIsOctets(Field.FbType, Q.Fields[FC_SUBTYPE].AsInteger, Q.Fields[FC_CHARSET].AsString.Trim);
         Field.SetDomain(Q.Fields[FC_DOMAIN].AsString.TrimRight, FDomainBinds);
         FFieldList.Add(Field);
         if Q.Fields[FC_PK].AsBoolean then
@@ -4378,6 +4400,11 @@ begin
       pCode.Add(Format('      Obj.%s.Text:= QRYLoad.Fields[%d].AsString;', [CurField.GetCurrentFieldName, I]))
     else if CurField.VAR_TYPE.ToUpper = 'TPICTURE' then
       pCode.Add(Format('     LoadImageField(QRYLoad, QRYLoad.Fields[%d], Obj.%s);', [I, CurField.GetCurrentFieldName]))
+    else if CurField.IsOctetsText then
+      { 2.6 ORMSAVE26: .AsString of a bytes field reads two bytes as one character. FireDAC cuts the zero bytes Firebird fills
+        a CHAR with, except in a CHAR(8) (it could be RDB$DB_KEY) }
+      pCode.Add(Format('      Obj.%s:= string(QRYLoad.Fields[%d].AsAnsiString)%s ;', [CurField.StoredName, I,
+        if FbIsVarying(CurField.FbType) then '' else '.TrimRight([#0])']))
     else
       pCode.Add(Format('      Obj.%s:= QRYLoad.Fields[%d].%s ;', [CurField.StoredName, I, CurField.FIELD_AS_TYPE]));
     Inc(I);
@@ -4397,16 +4424,27 @@ end;
   FireDAC refuse the Save (-338). .Value keeps the prepared type. }
 function ParamAccessor(pField: TOrmField): string;
 begin
-  Result:= if FbAccessorRetypes(pField.FbType, pField.FIELD_AS_TYPE) then 'Value' else pField.FIELD_AS_TYPE;
+  Result:= if FbAccessorRetypes(pField.FbType, pField.FIELD_AS_TYPE) or pField.IsOctetsText then 'Value' else pField.FIELD_AS_TYPE;
 end;
 
 { The line before a SMALLINT parameter is set: FireDAC cuts a number .Value gives it to 16 bits without an error, so Save would
   store another number and Load read another row. System.Error raises ERangeError and needs no uses entry (a thin unit does
-  not use System.SysUtils). No line for a column of another type. }
+  not use System.SysUtils). 2.6 ORMSAVE26: the same for text in OCTETS, where FireDAC stores '?' or a similar letter for a
+  character the ANSI code page does not have. No line for a column of another type. }
 procedure AddRangeCheck(pCode: TStringList; pField: TOrmField; const pIndent, pName: string);
 begin
   if SameText(pField.FIELD_AS_TYPE, 'AsInteger') and (ParamAccessor(pField) = 'Value') then
-    pCode.Add(Format('%0:sif SmallInt(Obj.%1:s) <> Obj.%1:s then System.Error(reRangeError);', [pIndent, pName]));
+    pCode.Add(Format('%0:sif SmallInt(Obj.%1:s) <> Obj.%1:s then System.Error(reRangeError);', [pIndent, pName]))
+  else if pField.IsOctetsText then
+    pCode.Add(Format('%0:sif string(AnsiString(Obj.%1:s)) <> Obj.%1:s then System.Error(reRangeError);', [pIndent, pName]));
+end;
+
+{ 2.6 ORMSAVE26: the statement that binds a TBytes column. The project's SetBytes makes the parameter ftBytes and fills it up to
+  the column size, right for BINARY(n); FireDAC typed the one of a VARBINARY(n) ftVarBytes (-338) and .Value keeps that. }
+function BindByteArray(pField: TOrmField; const pParam, pName: string): string;
+begin
+  Result:= if pField.Octets and FbIsVarying(pField.FbType) then Format('%s.Value:= Obj.%s ;', [pParam, pName])
+    else Format('SetBytes(%s, Obj.%s);', [pParam, pName]);
 end;
 
 { 2.6 INTORM26: the statement that binds a TBcd column. FireDAC types the parameter of a NUMERIC / DECIMAL of up to 9 digits
@@ -4426,8 +4464,10 @@ begin
     Exit;
   if SameText(pField.VAR_TYPE, 'TBcd') then
     Result:= BindBcd(pField, pParam, pName)
-  else if MatchText(pField.VAR_TYPE, ['Byte', 'TBytes']) then
-    Result:= Format('%s(%s, Obj.%s);', [if SameText(pField.VAR_TYPE, 'Byte') then 'Set1Byte' else 'SetBytes', pParam, pName]);
+  else if SameText(pField.VAR_TYPE, 'Byte') then
+    Result:= Format('Set1Byte(%s, Obj.%s);', [pParam, pName])
+  else if SameText(pField.VAR_TYPE, 'TBytes') then
+    Result:= BindByteArray(pField, pParam, pName);
 end;
 
 { The "key column is set" test of a thin unit's CheckKeys call; '' = the column is not checked. Load (8K) checks
@@ -6064,7 +6104,7 @@ begin
     else if CurField.VAR_TYPE.ToUpper = 'BYTE' then
       SectionCode.Add(Format('      Set1Byte(QRYSave.Params[%d], Obj.%s);', [I, CurField.StoredName]))
     else if CurField.VAR_TYPE.ToUpper = 'TBYTES' then
-      SectionCode.Add(Format('      SetBytes(QRYSave.Params[%d], Obj.%s);', [I, CurField.StoredName]))
+      SectionCode.Add('      ' + BindByteArray(CurField, Format('QRYSave.Params[%d]', [I]), CurField.StoredName))
     else if CurField.VAR_TYPE.ToUpper = 'TSTRINGLIST' then
       SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s.Text;',
         [I, if FSaveForm <> osfLegacy then 'AsWideMemo' else if FbAccessorRetypes(CurField.FbType, 'AsString') then 'Value' else 'AsString',

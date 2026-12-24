@@ -40793,6 +40793,10 @@
       "audience": "both",
       "questions": [
         {
+          "ask": "The generated Save raises FireDAC -338 (Param type changed) for a CHARACTER SET OCTETS or VARBINARY column: what do I do?",
+          "command": "drag-lint repo update-orm --repo <file> --code-dir <folder> --server-dir <folder> --apply   (2.6: saves, loads and loads by key; the repository needs the character set or sub type, which seed-fb and import-fb write)"
+        },
+        {
           "ask": "How do I create a field repository from my Firebird database?",
           "command": "drag-lint repo seed-fb --connection \"Database=host:db;User=..;Password=..\" --repo <file>"
         },

@@ -6,7 +6,7 @@ unit DLT.V260intorm26.AllTypes;
 /// K_x: the type as the key; a BLOB is no key), generates the units in both save forms, compiles one probe program per form and
 /// runs it on a private embedded Firebird 4 database. A step saves an object, compares the stored value with an SQL literal and
 /// loads it again; a second run of the program only loads.</para>
-/// <para>A type that is known to fail has the failure as its expected result, so a repair and a new defect both turn the test red.</para>
+/// <para>Every type is expected to work in both forms (2.6 ORMSAVE26); a type that fails gets the failure as its expected result.</para>
 /// <para>The scratch folder is a TC4Fx, deleted in TearDownFixture. Category v260intorm26.</para>
 /// </remarks>
 
@@ -67,11 +67,6 @@ const
   MSG_LEN = 1500;
   RUN_TIMEOUT_MS = 120000;
   GOOD = 'saved, stored, loaded';
-  { FireDAC -338 "Param type changed" }
-  REFUSED = 'Save raises -338';
-  KEY_REFUSED = 'saved, stored, Load raises -338';
-  { the bytes of an OCTETS column come back as another string }
-  MISREAD = 'saved, stored, Load differs';
   NO_KEY = '';
 
 type
@@ -107,12 +102,12 @@ const
     (Tag: 'CH1'; Sql: 'CHAR(1)'; Assign: 'O.C:= ''A'''; Literal: '= ''A'''; Same: 'L.C = ''A'''; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
     (Tag: 'CH10'; Sql: 'CHAR(10)'; Assign: 'O.C:= ''AB'''; Literal: '= ''AB'''; Same: 'L.C.TrimRight = ''AB'''; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
     (Tag: 'VC20'; Sql: 'VARCHAR(20)'; Assign: 'O.C:= ''AB'''; Literal: '= ''AB'''; Same: 'L.C = ''AB'''; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
-    (Tag: 'CHO1'; Sql: 'CHAR(1) CHARACTER SET OCTETS'; Assign: 'O.C:= ''A'''; Literal: '= x''41'''; Same: 'L.C = ''A'''; Data: REFUSED; DataNew: GOOD; Key: REFUSED; KeyNew: KEY_REFUSED),
-    (Tag: 'CHO8'; Sql: 'CHAR(8) CHARACTER SET OCTETS'; Assign: 'O.C:= ''ABCDEFGH'''; Literal: EIGHT_SQL; Same: 'L.C = ''ABCDEFGH'''; Data: REFUSED; DataNew: MISREAD; Key: REFUSED; KeyNew: KEY_REFUSED),
-    (Tag: 'VCO8'; Sql: 'VARCHAR(8) CHARACTER SET OCTETS'; Assign: 'O.C:= ''AB'''; Literal: '= x''4142'''; Same: 'L.C = ''AB'''; Data: REFUSED; DataNew: MISREAD; Key: REFUSED; KeyNew: KEY_REFUSED),
+    (Tag: 'CHO1'; Sql: 'CHAR(1) CHARACTER SET OCTETS'; Assign: 'O.C:= ''A'''; Literal: '= x''41'''; Same: 'L.C = ''A'''; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
+    (Tag: 'CHO8'; Sql: 'CHAR(8) CHARACTER SET OCTETS'; Assign: 'O.C:= ''ABCDEFGH'''; Literal: EIGHT_SQL; Same: 'L.C = ''ABCDEFGH'''; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
+    (Tag: 'VCO8'; Sql: 'VARCHAR(8) CHARACTER SET OCTETS'; Assign: 'O.C:= ''AB'''; Literal: '= x''4142'''; Same: 'L.C = ''AB'''; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
     (Tag: 'BIN1'; Sql: 'BINARY(1)'; Assign: 'O.C:= 65'; Literal: '= x''41'''; Same: 'L.C = 65'; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
     (Tag: 'BIN8'; Sql: 'BINARY(8)'; Assign: EIGHT; Literal: EIGHT_SQL; Same: EIGHT_SAME; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
-    (Tag: 'VBIN8'; Sql: 'VARBINARY(8)'; Assign: EIGHT; Literal: EIGHT_SQL; Same: EIGHT_SAME; Data: REFUSED; DataNew: REFUSED; Key: REFUSED; KeyNew: REFUSED),
+    (Tag: 'VBIN8'; Sql: 'VARBINARY(8)'; Assign: EIGHT; Literal: EIGHT_SQL; Same: EIGHT_SAME; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
     (Tag: 'DAT'; Sql: 'DATE'; Assign: 'O.C:= EncodeDate(2026, 1, 2)'; Literal: '= DATE ''2026-01-02'''; Same: 'L.C = EncodeDate(2026, 1, 2)'; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
     (Tag: 'TIM'; Sql: 'TIME'; Assign: 'O.C:= EncodeTime(6, 0, 0, 0)'; Literal: '= TIME ''06:00'''; Same: 'L.C = EncodeTime(6, 0, 0, 0)'; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
     (Tag: 'TIMTZ'; Sql: 'TIME WITH TIME ZONE'; Assign: 'O.C:= EncodeTime(6, 0, 0, 0)'; Literal: 'IS NOT NULL'; Same: 'L.C = EncodeTime(6, 0, 0, 0)'; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
@@ -246,7 +241,7 @@ end;
 { what the load-only run says when the first run said pWant }
 function LoadOnlyWant(const pWant: string): string;
 begin
-  Result:= if pWant = GOOD then 'loaded' else if pWant = MISREAD then 'Load differs' else if pWant = KEY_REFUSED then 'Load raises -338' else '';
+  Result:= if pWant = GOOD then 'loaded' else '';
 end;
 
 { every step whose line is not in the output, with what came instead }

@@ -1077,6 +1077,8 @@ uses
   DLT.Area.V260ormwhole26 in 'areas\v260ormwhole26\DLT.Area.V260ormwhole26.pas',
   DLT.V260ormwhole26.UnitSet in 'areas\v260ormwhole26\DLT.V260ormwhole26.UnitSet.pas',
   DLT.V260ormwhole26.HandCode in 'areas\v260ormwhole26\DLT.V260ormwhole26.HandCode.pas',
+  DLT.Area.V260ormsave26 in 'areas\v260ormsave26\DLT.Area.V260ormsave26.pas',
+  DLT.V260ormsave26.Octets in 'areas\v260ormsave26\DLT.V260ormsave26.Octets.pas',
   DLT.Area.V260intorm26 in 'areas\v260intorm26\DLT.Area.V260intorm26.pas',
   DLT.V260intorm26.AllTypes in 'areas\v260intorm26\DLT.V260intorm26.AllTypes.pas',
   DLT.V260intorm26.Together in 'areas\v260intorm26\DLT.V260intorm26.Together.pas',
