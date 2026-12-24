@@ -55,8 +55,18 @@ folder section. The **mode is chosen per run**: `--rebuild` (from scratch) or
 Two sections may name the same `db`. From 2.6 `index --all --rebuild` clears that
 database once, before the first of them, and the sections on it run one after
 another even with `--jobs N`, so the files of every section are present at the end.
-`--only <Section> --rebuild` still clears the whole database: name every section
-that shares it.
+
+* They never evict each other's files, also when one lists the other in
+  `dedupAgainst`. A file that no section on the database covers any more still
+  leaves the index. (With `dedupAgainst` a section in *another* database, the
+  covered files leave this one, as before.)
+* `--only <Section> --rebuild` is refused (exit 2, nothing written) when it leaves
+  out a section on that database: the clear would lose its files. The message names
+  the missing sections and the command that rebuilds all of them; `--force-reparse`
+  re-parses only the sections you name.
+* The database is marked as an unfinished rebuild until every section on it has
+  succeeded. If one fails, fix it and run the `index --all --only ...` command the
+  note prints.
 
 A **project index is exactly the compile closure** -- the `.dproj` members, the
 units they transitively use, each unit's sibling `.dfm`, `{$I}` includes, and the

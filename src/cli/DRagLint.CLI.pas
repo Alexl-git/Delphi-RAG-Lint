@@ -4520,6 +4520,13 @@ begin
     'Re-resolve once the library is ready: drag-lint ', IndexRemedyFor(AStore, ADb, {AResolveOnly=}True));
 end;
 
+resourcestring { 2.6 INDEXTAIL26-2: sections that share one database }
+  RSharedNothingEvicted = '  scope: nothing evicted -- section %s shares this database and its project resolved no source.';
+  RSharedRebuildRefused = 'ERROR: --rebuild refused: %s is shared with section(s) %s, which this run does not build.';
+  RSharedRebuildAll     = '  To rebuild the whole database:     index --all%s --only "%s" --rebuild';
+  RSharedReparseNamed   = '  To re-parse only what you named:   index --all%s --only "%s" --force-reparse';
+  RSharedMarkNotCleared = 'ERROR: %s: the rebuild_in_progress mark could not be cleared: %s: %s';
+
 var
   { The explicit --platform of this `index --all` run ('' = none). TPlanSection.Platform
     is '' for closure / folder sections (ResolvePlan, src\index -- extractor-hashed, so not
@@ -4715,7 +4722,7 @@ function ProjectSectionFiles(const APeer: TPlanSection; const APlatform: string;
 begin
   AFiles:= nil;
   Result:= True;
-  var Exclude: TArray<string>:= Concat(APeer.Filter.GlobalExclude, APeer.Filter.SectionExclude);
+  var ExcludeGlobs: TArray<string>:= Concat(APeer.Filter.GlobalExclude, APeer.Filter.SectionExclude);
   var Resolver: DRagLint.Project.Resolver.TProjectResolver:= SectionTargetStudio(APeer).OpenResolver;
   try
     var Tail: TArray<string>:= Resolver.ClosureSearchTail(APlatform);
@@ -4725,7 +4732,7 @@ begin
       for var Root: string in APeer.Roots do
       begin
         if not TFile.Exists(Root) then Exit(False);
-        var Scope: TArray<string>:= DropExcludedDocs(ExpandProjectScope(Root, ResolveTargetClosure(Closure, Root, Exclude, Tail).Files), Exclude);
+        var Scope: TArray<string>:= DropExcludedDocs(ExpandProjectScope(Root, ResolveTargetClosure(Closure, Root, ExcludeGlobs, Tail).Files), ExcludeGlobs);
         if not ScopeHasIndexableFile(Scope) then Exit(False);
         AFiles:= AFiles + Scope;
       end;
@@ -5175,7 +5182,7 @@ begin
           if not ProjectSectionFiles(Peer, SectionIndexBuild(Peer, ABuildConfig).Platform, PeerFiles) then
           begin
             PeersKnown:= False;
-            Writeln(Format('  scope: nothing evicted -- section %s shares this database and its project resolved no source.', [Peer.Name]));
+            Writeln(Format(RSharedNothingEvicted, [Peer.Name]));
           end;
           SectionScope:= SectionScope + PeerFiles;
         end
@@ -5766,6 +5773,7 @@ end;
 function PartialRebuildRefused(const AItems: TArray<TPlanSection>; const AArgs: TArgs): Boolean;
 begin
   Result:= False;
+  if (not AArgs.Rebuild) or (GetEnvironmentVariable(INDEX_ALL_CHILD_ENV) <> '') then Exit;
   var Built: TArray<string>:= nil;
   for var Item: TPlanSection in AItems do Built:= Built + [Item.Name];
   var Common: string:= (if AArgs.WorkspaceConfig <> '' then ' --config "' + AArgs.WorkspaceConfig + '"' else '')
@@ -5780,11 +5788,11 @@ begin
       if MatchText(Name, Built) then Named:= Named + [Name] else Others:= Others + [Name];
     if Length(Others) = 0 then Continue;
     Result:= True;
-    Writeln(ErrOutput, Format('ERROR: --rebuild refused: %s is shared with section(s) %s, which this run does not build.',
+    Writeln(ErrOutput, Format(RSharedRebuildRefused,
       [AItems[K].DbPath, string.Join(', ', Others)]));
     Writeln(ErrOutput, '  --rebuild clears the WHOLE database before the walk, so the files of those sections would be lost. Nothing was changed.');
-    Writeln(ErrOutput, Format('  To rebuild the whole database:     index --all%s --only "%s" --rebuild', [Common, string.Join(',', All)]));
-    Writeln(ErrOutput, Format('  To re-parse only what you named:   index --all%s --only "%s" --force-reparse', [Common, string.Join(',', Named)]));
+    Writeln(ErrOutput, Format(RSharedRebuildAll, [Common, string.Join(',', All)]));
+    Writeln(ErrOutput, Format(RSharedReparseNamed, [Common, string.Join(',', Named)]));
   end;
 end;
 
@@ -5800,6 +5808,7 @@ end;
 function ClearSharedRebuildMarks(const AItems: TArray<TPlanSection>; const AFailed: TArray<string>; AResolveOnly: Boolean): Boolean;
 begin
   Result:= True;
+  if GetEnvironmentVariable(INDEX_ALL_CHILD_ENV) <> '' then Exit; { the --jobs parent does this, after its last child }
   for var K: Integer:= 0 to High(AItems) do
   begin
     var Db: string:= AItems[K].DbPath;
@@ -5811,7 +5820,7 @@ begin
     for var Item: TPlanSection in SharedDbPeers(AItems[K]) + [AItems[K]] do
       Complete:= Complete and MatchText(SectionLabel(Item), Done);
     try
-      var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(Db, {AReadOnly=}True);
+      var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(Db, {AReadOnly=}True);  // dl:ok query-in-loop@f7f3 -- REVIEWED 2026-12-24 INDEXTAIL26-2: one open per shared database of the manifest, not per row
       var Marked: Boolean:= Store.GetMetaValue(REBUILD_IN_PROGRESS_META_KEY) <> '';
       Store:= nil;
       if not Marked then Continue;
@@ -5828,7 +5837,7 @@ begin
       on E: Exception do
       begin
         Result:= False;
-        Writeln(ErrOutput, Format('ERROR: %s: the rebuild_in_progress mark could not be cleared: %s: %s', [Db, E.ClassName, E.Message]));
+        Writeln(ErrOutput, Format(RSharedMarkNotCleared, [Db, E.ClassName, E.Message]));
       end;
     end;
   end;
@@ -6107,7 +6116,7 @@ begin
     library exists. Dropped here, after the dry run, so the dry run still names it. }
   Plan.Items:= PlanBuildable(Plan);
 
-  if AArgs.Rebuild and (GetEnvironmentVariable(INDEX_ALL_CHILD_ENV) = '') and PartialRebuildRefused(Plan.Items, AArgs) then Exit(2);
+  if PartialRebuildRefused(Plan.Items, AArgs) then Exit(2);
 
   // Build each section: sequential or parallel based on --jobs / manifest.maxJobs.
   { DEC-13: `index --all` listens too. In-process sections stop at the storage gate; the
@@ -6372,8 +6381,9 @@ begin
   Writeln(Format('parallel build: %d/%d sections OK (jobs=%d)', [OkCount, TotalSections, EffJobs]));
 
   Result:= ReportFailedSections(FailedNames, TotalSections);
-  if not (WaitBroken or BatchStandDownTaken) then
-    if not ClearSharedRebuildMarks(Plan.Items, FailedNames, AArgs.ResolveOnly) then Result:= 1;
+  var MarksOk: Boolean:= True;
+  if not (WaitBroken or BatchStandDownTaken) then MarksOk:= ClearSharedRebuildMarks(Plan.Items, FailedNames, AArgs.ResolveOnly);
+  if not MarksOk then Result:= 1;
   if BatchStandDownTaken then Result:= CONTROL_EXIT_STOOD_DOWN;
 end; // function
 
@@ -6986,7 +6996,7 @@ begin
 end;
 
 procedure CommitIndexerFingerprint(const AStore: ISymbolStore;
-  APreprocess: Boolean; const APlatform, ACfgLimb: string; AKeepRebuildMark: Boolean = False);
+  APreprocess: Boolean; const APlatform, ACfgLimb: string; AKeepRebuildMark: Boolean = False);  // dl:ok boolean-flag-parameter@2cee -- REVIEWED 2026-12-24 INDEXTAIL26-2: the one stamp of the set a shared database's section may not write; splitting would let a caller forget it
 begin
   var NewFp: string:= IndexerFingerprint(AStore, APreprocess, APlatform, ACfgLimb);
   { grammar_dlls: read the PREVIOUS fingerprint and the rebuild flag before either is rewritten. }

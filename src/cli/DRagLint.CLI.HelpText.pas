@@ -73,6 +73,10 @@ begin
   Writeln('                               .sqlite: schema, migrations and settings survive and no open handle is');
   Writeln('                               dropped. Implies --force-reparse. The two are mutually exclusive, and BOTH');
   Writeln('                               apply to index --all: each manifest section honours the mode it was given.');
+  Writeln('                               Sections that share one database: --rebuild clears it once, they run one after another');
+  Writeln('                               and never evict each other''s files. --only with some of them and --rebuild is refused');
+  Writeln('                               (exit 2, nothing written); the message names the others and the command for all. The');
+  Writeln('                               database reads as an unfinished rebuild until every section on it has succeeded.');
   Writeln('                               [--force-reparse]: re-parse every walked file even when');
   Writeln('                               path+mtime+sha are unchanged. Needed once per DB after an engine upgrade that');
   Writeln('                               extracts something new -- see INBOX 2.3.');
@@ -1190,6 +1194,10 @@ begin
     Writeln('                               .sqlite: schema, migrations and settings survive and no open handle is');
     Writeln('                               dropped. Implies --force-reparse. The two are mutually exclusive, and BOTH');
     Writeln('                               apply to index --all: each manifest section honours the mode it was given.');
+    Writeln('                               Sections that share one database: --rebuild clears it once, they run one after another');
+    Writeln('                               and never evict each other''s files. --only with some of them and --rebuild is refused');
+    Writeln('                               (exit 2, nothing written); the message names the others and the command for all. The');
+    Writeln('                               database reads as an unfinished rebuild until every section on it has succeeded.');
     Writeln('                               [--force-reparse]: re-parse every walked file even when');
     Writeln('                               path+mtime+sha are unchanged. Needed once per DB after an engine upgrade that');
     Writeln('                               extracts something new -- see INBOX 2.3.');
