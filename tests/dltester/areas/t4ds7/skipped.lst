@@ -1,1 +1,1 @@
-run_v168_STORE2_golden	pure wrapper of golden_store_diff.ps1 / golden_store_corpus.ps1 (corpus rebuilt from git, C# sqlite shim, about 150 s). Redesign: port the golden row-identity harness to Delphi
+

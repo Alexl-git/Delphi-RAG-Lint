@@ -1,0 +1,10 @@
+# autotest__run_v168_STORE2_golden	from the runner's PASS lines (9 checks); the twin's case ids are the labels
+G1 corpus (small) rebuilt from 4f1aa886e with the pinned manifest	static+runtime	1	
+G2 harness exits 0 (no difference, no error)	static+runtime	1	
+G3 fresh: IDENTICAL over > 40 tables and > 50000 rows	static+runtime	1	
+G4 in place: IDENTICAL	static+runtime	1	
+G5 the in-place edit set covers add / add routine / append / delete / DFM / shift / touch	static+runtime	1	
+G6 in-place DB holds the added routines + new unit and lost the deleted units	static+runtime	1	
+P1 one dropped call edge: exit 1, exactly table call_edges named	static+runtime	1	
+P2 one changed symbol row: exit 1, exactly table symbols named	static+runtime	1	
+N1 every files / symbols / refs id renumbered: still IDENTICAL (ids are remapped to content)	static+runtime	1	

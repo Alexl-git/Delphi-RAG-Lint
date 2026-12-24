@@ -1,0 +1,4 @@
+PS26-13 (2.6) -- golden row-identity harness for storage changes in Delphi, area ps2613
+run_v168_STORE2_golden.ps1 -> DLT.Ps2613.Store2Golden   (9 tests, 1:1)   DELETED 2.6 PS26-13 (exe-mode AGREE PASS/PASS, same engine: both 72 tables, 180756 rows fresh and 177833 in place, same edit list; RED: stub engine fails 8 of 9)
+Replaced with it: golden_store_corpus.ps1 (corpus frozen as fixtures\golden-corpus-small.zip, no git call) and golden_store_diff.ps1 (DLT.Ps2613.GoldenStore, no C# shim).
+Not ported: -Full, -Deep, -KeepDumps, -KeepVersionStamps, free SQL -PerturbB / two-file compare from the command line. A/B run: see the remarks of DLT.Ps2613.Store2Golden (DLTESTER_GOLDEN_EXEB / _CORPUS / _OUT).

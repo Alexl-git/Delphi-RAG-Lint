@@ -1040,7 +1040,10 @@ uses
   DLT.V260ps2610a.Common in 'areas\v260ps2610a\DLT.V260ps2610a.Common.pas',
   DLT.V260ps2610a.Registry in 'areas\v260ps2610a\DLT.V260ps2610a.Registry.pas',
   DLT.V260ps2610a.Doctests in 'areas\v260ps2610a\DLT.V260ps2610a.Doctests.pas',
-  DLT.V260ps2610a.LegacyCompiled in 'areas\v260ps2610a\DLT.V260ps2610a.LegacyCompiled.pas';
+  DLT.V260ps2610a.LegacyCompiled in 'areas\v260ps2610a\DLT.V260ps2610a.LegacyCompiled.pas',
+  DLT.Area.Ps2613 in 'areas\ps2613\DLT.Area.Ps2613.pas',
+  DLT.Ps2613.GoldenStore in 'areas\ps2613\DLT.Ps2613.GoldenStore.pas',
+  DLT.Ps2613.Store2Golden in 'areas\ps2613\DLT.Ps2613.Store2Golden.pas';
 
 const
   EXIT_FAILED = 1;

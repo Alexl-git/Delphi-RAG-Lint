@@ -2038,3 +2038,4 @@ autotest__run_pipemod_layout_guard	f0b2f679d	PASS	PASS	exe
 autotest__run_vscode_extension_installed_guard	f0b2f679d	PASS	PASS	exe
 run_doctests_v021	f0b2f679d	PASS	PASS	exe
 run_legacy_cli_fixtures	f0b2f679d	PASS	PASS	exe
+autotest__run_v168_STORE2_golden	f0b2f679d	PASS	PASS	exe
