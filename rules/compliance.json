@@ -371,6 +371,7 @@
   "local-var-casing": {},
   "locale-sensitive-conversion": {},
   "lock-empty-region": {"cwe": ["CWE-585"]},
+  "lock-on-shared-object": {"cwe": ["CWE-667"]},
   "lock-on-unsuitable-object": {"cwe": ["CWE-667"]},
   "lock-order-inversion": {"cwe": ["CWE-833"]},
   "lock-record-copied": {"cwe": ["CWE-667"]},

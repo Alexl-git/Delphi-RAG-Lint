@@ -61,6 +61,7 @@ uses
   , DRagLint.V210.OnlyReraises // dl:unit DRagLint.V210.OnlyReraises accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V210.DocDeprecated // dl:unit DRagLint.V210.DocDeprecated accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V210.RepeatedWord // dl:unit DRagLint.V210.RepeatedWord accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V260.LockOnSelf // dl:unit DRagLint.V260.LockOnSelf accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V230.NilNoLeave // dl:unit DRagLint.V230.NilNoLeave accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V260.BareReraise // dl:unit DRagLint.V260.BareReraise accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V260.EqualsOverload // dl:unit DRagLint.V260.EqualsOverload accepted -- rule ids are declared beside their checks; this unit registers those rules
@@ -120,6 +121,7 @@ begin
   Add(RULE_EXCEPT_ONLY_RERAISES, CheckOnlyReraises, 'try..except whose handlers only raise the exception again has no effect', True, LEVEL_HINT);
   Add(RULE_DOC_DEPRECATED, CheckDocDeprecated, 'Comment calls a routine or a type deprecated, the declaration has no deprecated directive', True, LEVEL_HINT);
   Add(RULE_REPEATED_WORD, CheckRepeatedWord, 'A small word written twice in a row in a comment or a text: the the', True, LEVEL_HINT);
+  Add(RULE_LOCK_ON_SHARED_OBJECT, CheckLockOnShared, 'Monitor taken on Self of a class other units can see: any caller holding the instance can take the same lock', False);
   Add(RULE_MULTIPLE_LOOP_JUMPS, CheckLoopJumps, 'A loop with more than one Break or Continue (Sonar S135)', False, LEVEL_HINT);
   Add(RULE_NIL_TEST_NO_LEAVE, CheckNilNoLeave, 'Reference tested for nil, the branch does not leave, and it is dereferenced after', False);
   Add(RULE_BARE_RERAISE_OUTSIDE, CheckBareReraise, 'Bare raise outside every except handler: no exception to re-raise, fails at run time', False);
