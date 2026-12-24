@@ -1055,7 +1055,9 @@ uses
   DLT.Area.V260fpfix261 in 'areas\v260fpfix261\DLT.Area.V260fpfix261.pas',
   DLT.V260fpfix261.Names in 'areas\v260fpfix261\DLT.V260fpfix261.Names.pas',
   DLT.Area.V260fpfix262 in 'areas\v260fpfix262\DLT.Area.V260fpfix262.pas',
-  DLT.V260fpfix262.FlowExprFp in 'areas\v260fpfix262\DLT.V260fpfix262.FlowExprFp.pas';
+  DLT.V260fpfix262.FlowExprFp in 'areas\v260fpfix262\DLT.V260fpfix262.FlowExprFp.pas',
+  DLT.Area.V260lintperf26 in 'areas\v260lintperf26\DLT.Area.V260lintperf26.pas',
+  DLT.V260lintperf26.RunMemos in 'areas\v260lintperf26\DLT.V260lintperf26.RunMemos.pas';
 
 const
   EXIT_FAILED = 1;

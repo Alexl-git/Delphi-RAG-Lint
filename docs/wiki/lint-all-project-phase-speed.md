@@ -18,6 +18,19 @@ fewer times.
 | `init-order-hazard`, `finalization-after-dependency`, `heavy-initialization`, `global-set-in-init-never-freed` | each built and filled its own copy of the unit / reference graph | one graph for the four; children and reach walks remembered |
 | `duplicate-global-decl` | re-read every global declaration site for each compared group | read once |
 
+## 2.6: names shared by many routines
+
+Two more questions are asked once per name instead of once per routine that has the name
+(`Create`, `Add` and `Free` have thousands of owners in a large project plus its platform library).
+Nothing to switch on, and the findings are the same.
+
+| Where | Before | After |
+|---|---|---|
+| `used-before-assignment`, `local-only-out-arg`, `dead-store-before-out-arg` (what a method does with an argument) | for every same-named method, one name lookup to see whether its owner is a class helper, again in each file | one lookup per owner name for the run |
+| doc-drift (is a routine name unique, so that an unresolved call can be credited to it) | every routine of the name read all of them | one read per name for the run |
+
+On a test program of 4,704 units (1.2 GB index) `lint-all` needed 20 % less processor time.
+
 ## A copy of an index and the library
 
 `lint-all` on a COPY of an index (a `--db` the manifest does not register) treats the
