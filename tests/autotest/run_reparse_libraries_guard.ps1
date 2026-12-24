@@ -107,7 +107,7 @@ function Invoke-Runner([string]$Tag, [string]$FailPlat = '', [string[]]$Extra = 
   $env:STUB_FAIL = $FailPlat
   $shell = (Get-Process -Id $PID).Path
   $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$runner`"", '-Engine', "`"$stub`"", '-OutDir', "`"$out`"",
-    '-WorkDir', "`"$Scratch`"", '-ProjectsCsv', 'P1,P2', '-PollSec', '1') + $Extra
+    '-WorkDir', "`"$Scratch`"", '-ProjectsCsv', 'P1,P2', '-PollSec', '1', '-SummarySec', '1') + $Extra
   $p = Start-Process $shell -ArgumentList $argList -PassThru -WindowStyle Hidden; $null = $p.Handle
   [void]$p.Handle
   $seen = @{}
