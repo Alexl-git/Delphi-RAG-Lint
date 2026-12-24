@@ -4,7 +4,7 @@ interface
 
 uses
   System.SysUtils, System.JSON, System.IOUtils, System.Hash,
-  System.Generics.Collections, DRagLint.Core.Model, DRagLint.Core.JsonFile;
+  System.Generics.Collections, DRagLint.Core.Model;
 
 const
   /// <summary>The baseline file version TBaseline.Write writes: portable fingerprints (path relative to the root).</summary>
@@ -288,6 +288,9 @@ type
   end;
 
 implementation
+
+uses
+  DRagLint.Core.JsonFile;
 
 const
   INDEX_FOLDER = '_D-RAG';

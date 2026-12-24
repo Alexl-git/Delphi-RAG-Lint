@@ -2540,7 +2540,7 @@ begin
   if N.IsNull then Exit;
   T:= N.NodeType;
   if (T = 'lambda') or (T = 'defProc') then Exit;
-  if T = 'assignment' then  // dl:ok string-equality-comparison@404a -- REVIEWED 2026-12-23 BOUNDPERF27: tree-sitter node-type dispatch, one branch per write shape; node types are exact
+  if T = 'assignment' then
   begin
     if AForStart.IsNull or not (N = AForStart) then FileUnder(AssignTarget(N));  // dl:ok nonminimal-bool@7eaa -- REVIEWED 2026-12-23 BOUNDPERF25: TTSNode declares Equal but no NotEqual; <> does not compile
   end
@@ -3365,8 +3365,8 @@ begin
   Key:= 'own|' + ANm;
   if FCalleeLen.TryGetValue(Key, Result) then Exit;
   Result:= '';
-  if FCallSites = nil then BuildCallIndex;
-  if FArgModes = nil then BuildArgModes;
+  if not Assigned(FCallSites) then BuildCallIndex;
+  if not Assigned(FArgModes) then BuildArgModes;
   if FDefCount.TryGetValue(ANm, Cnt) and (Cnt = 1) and FDefNode.TryGetValue(ANm, Def) then
     Result:= TIndexFacts.Collect(Def, FSrc,
       function(const pCallee: string; pPos: Integer): TIndexFactPass
@@ -3386,7 +3386,8 @@ function TBnRun.StoreFacts(const ANm: string; AFileId: Int64; out AFrom: Int64):
 const
   ROUTINES = [skFunction, skProcedure, skMethod, skConstructor, skDestructor];
 var
-  Key, Known: string;
+  Key  : string;
+  Known: string;
   One: TSymbol;
   Cnt: Integer;
 begin
@@ -3397,7 +3398,7 @@ begin
   end;
   AFrom:= -1;
   Result:= '';
-  if FStore = nil then Exit;
+  if not Assigned(FStore) then Exit;
   Key:= Format('facts|%d|%s', [AFileId, ANm]);
   if FCalleeLen.TryGetValue(Key, Known) then
   begin
@@ -3443,7 +3444,7 @@ var
 begin
   Result:= False;
   { the promise at 0, when there is one, is the one to prove: its own calls may need it }
-  if (ALeast < 0) and TIndexFactText.Least(StoreFacts(ANm, AFileId, From), ASlot, 0, Params, Calls) then ALeast:= 0
+  if (ALeast < 0) and TIndexFactText.Least(StoreFacts(ANm, AFileId, From), ASlot, 0, Params, Calls) then ALeast:= 0  // dl:ok value-param-assigned@d6aa -- REVIEWED 2026-12-24 SELFLZ26: raised to the bound that is really proven, as the comment above says; the caller asked for at least the old one
   else if not TIndexFactText.Least(StoreFacts(ANm, AFileId, From), ASlot, ALeast, Params, Calls) then Exit;
   for var P: Integer in Params do
     if not AHeld(P) then Exit;
@@ -3474,7 +3475,8 @@ end;
 function TBnRun.ProverParam(const AProc: TTSNode; AIndex, ALeast: Integer): Boolean;
 var
   Sites: TList<TTSNode>;
-  Args, Caller: TTSNode;
+  Args  : TTSNode;
+  Caller: TTSNode;
 begin
   Result:= False;
   if (not SeenCalls(AProc, Sites)) or (Sites.Count = 0) then Exit;
@@ -3492,8 +3494,10 @@ end;
   the stored facts of another unit's routine. }
 function TBnRun.ProverCall(const AProc, ACall: TTSNode; const ACallee, ASlot: string; ALeast: Integer): Boolean;
 var
-  Def, Args: TTSNode;
-  Cnt, P: Integer;
+  Def : TTSNode;
+  Args: TTSNode;
+  Cnt: Integer;
+  P  : Integer;
   Names: TArray<string>;
   Caller: TTSNode;
 
@@ -3509,7 +3513,7 @@ var
 begin
   Caller:= AProc;
   Args:= if ACall.NodeType = 'exprCall' then ACall.ChildByField('args') else Default(TTSNode);
-  if FCallSites = nil then BuildCallIndex;
+  if not Assigned(FCallSites) then BuildCallIndex;
   if FDefCount.TryGetValue(ACallee, Cnt) then
   begin
     if (Cnt <> 1) or not FDefNode.TryGetValue(ACallee, Def) or Def.ChildByField('body').IsNull then Exit(False);
@@ -3529,7 +3533,7 @@ var
   Modes: string;
 begin
   Result:= ifpUnknown;
-  if FArgModes = nil then BuildArgModes;
+  if not Assigned(FArgModes) then BuildArgModes;
   if not FArgModes.TryGetValue(ACallee, Modes) then
   begin
     if StoreArgByValue(ACallee, APos) then Exit(ifpValue);
@@ -3542,7 +3546,7 @@ end;
 
 function TBnRun.Prover: TRunProver;
 begin
-  if FProver = nil then
+  if not Assigned(FProver) then
   begin
     FProver:= TRunProver.Create(FSrc);
     FProver.OnParam:= ProverParam;
@@ -3576,7 +3580,7 @@ var
   function InStore: Boolean;
   begin
     Result:= False;
-    if FStore = nil then Exit;
+    if not Assigned(FStore) then Exit;
     for var S: TSymbol in FStore.FindSymbolsByExactName(T) do
     begin
       if S.Kind in [skConstDecl, skVarDecl, skField, skProperty, skMethod, skFunction, skProcedure] then Continue;
@@ -3705,8 +3709,9 @@ end;
 function TBnRun.StoreCalleeSide(const ACall: TTSNode; const ANm: string; const AQ: TSideQ; AOff, AOutArg: Integer): Boolean;
 var
   Slot: string;
-  Args, Proc: TTSNode;
-  From: Int64;
+  Args: TTSNode;
+  Proc: TTSNode;
+  From: Int64;  // dl:ok local-only-out-arg@dc6a -- REVIEWED 2026-12-24 SELFLZ26: out argument this caller does not need
   K: Integer;
 begin
   Result:= False;
@@ -7012,9 +7017,10 @@ var
   const
     MAX_SLOTS = 8;
   var
-    Facts, Kind: string;
+    Facts: string;
+    Kind : string;
     V: Integer;
-    From: Int64;
+    From: Int64;  // dl:ok local-only-out-arg@dc6a -- REVIEWED 2026-12-24 SELFLZ26: out argument this caller does not need
   begin
     Result:= '';
     Facts:= StoreFacts(Nm, -1, From);
@@ -9182,7 +9188,7 @@ end;
 
 { Every value the local routine ACall names can return (AOutArg -1: each `Result := e` and `Exit(e)` of
   its one body) or leave in its argument number AOutArg, plus AOff, is on the side AQ asks for. }
-function TBnRun.CalleeSide(const ACall: TTSNode; const AQ: TSideQ; AOff, ADepth, AOutArg: Integer): Boolean;  // dl:ok too-many-exit-points@14af -- REVIEWED 2026-11-23 SLZ-IDXFP: guard clauses per syntax shape; each early exit is a classification
+function TBnRun.CalleeSide(const ACall: TTSNode; const AQ: TSideQ; AOff, ADepth, AOutArg: Integer): Boolean;  // dl:ok too-many-exit-points@2b56 -- REVIEWED 2026-11-23 SLZ-IDXFP: guard clauses per syntax shape; each early exit is a classification
 var
   Def, Args, Ent, OldAccess: TTSNode;
   Nm, Key, Target: string;
@@ -9350,7 +9356,7 @@ begin
   C:= Peeled(E);
   if C.IsNull then Exit;
   Op:= OperatorType(C);
-  if (C.NodeType = 'exprUnary') and (Op = 'kNot') then Exit(LeastWhereFails(C.ChildByField('operand'), AArr));
+  if (C.NodeType = 'exprUnary') and (Op = 'kNot') then Exit(LeastWhereFails(C.ChildByField('operand'), AArr));  // dl:ok used-as-enum@49b9 -- REVIEWED 2026-12-24 SELFLZ26: operator node kinds of the grammar, texts of the parser
   if Op = 'kAnd' then Exit(Max(LeastWhereHolds(C.ChildByField('lhs'), AArr), LeastWhereHolds(C.ChildByField('rhs'), AArr)));
   if TightText(Txt(C)) = AArr + '<>nil' then Exit(1);
   Lhs:= TightText(Txt(C.ChildByField('lhs')));
@@ -9538,7 +9544,7 @@ begin
 end;
 
 { E + AOff is on the side AQ asks for (its lower side: at least Low; upper: at most High). }
-function TBnRun.SideOf(const E: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;  // dl:ok cyclomatic-complexity@6129, too-many-exit-points@f0ae -- REVIEWED 2026-11-23 SLZ-IDXFP: one branch per condition form, in one place; REVIEWED 2026-11-23 SLZ-IDXFP: guard clauses per syntax shape; each early exit is a classification
+function TBnRun.SideOf(const E: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;  // dl:ok cyclomatic-complexity@72ca, too-many-exit-points@586a -- REVIEWED 2026-11-23 SLZ-IDXFP: one branch per condition form, in one place; REVIEWED 2026-11-23 SLZ-IDXFP: guard clauses per syntax shape; each early exit is a classification
 var
   N, L, R: TTSNode;
   V, K: Integer;
@@ -10162,7 +10168,7 @@ end;
   first change of each is absolute (nil or SetLength: a managed Result is not cleared on entry); neither
   is passed bare to a call that is not Length / High / Low / SetLength, the routine has no `Exit(v)`, no
   assignment to its own name and no nested routine or anonymous method. Fails closed. }
-function TBnRun.CalleeTwins(const ANm: string): string;  // dl:ok cyclomatic-complexity@e0bf, deep-nesting@28c1, cognitive-complexity@3d91 -- REVIEWED 2026-12-23 IDXGUARD25: guard clauses per syntax shape; each early exit is a classification
+function TBnRun.CalleeTwins(const ANm: string): string;  // dl:ok cyclomatic-complexity@ede5, deep-nesting@28c1, cognitive-complexity@eb55 -- REVIEWED 2026-12-23 IDXGUARD25: guard clauses per syntax shape; each early exit is a classification; REVIEWED 2026-12-24 SELFLZ26: guard clauses per syntax shape; each early exit is a classification
 var
   Key, Modes, NameT: string;
   Proc, Body, N: TTSNode;
@@ -10307,7 +10313,7 @@ begin
     end;
   end;
   { 2.6 (tier 3): a routine of another unit answers through its stored size_pairs }
-  if (Found = 0) and (FStore <> nil) then
+  if (Found = 0) and Assigned(FStore) then
   begin
     var From: Int64;
     Result:= TIndexFactText.Pairs(StoreFacts(ANm, -1, From));

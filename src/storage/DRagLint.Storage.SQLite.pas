@@ -19695,7 +19695,7 @@ begin
   Result.Touches      := AQ.FieldByName('touches'       ).AsString;
   Result.Wiring       := AQ.FieldByName('wiring'        ).AsString;
   if AQ.FindField('must_writes') <> nil then Result.MustWrites:= AQ.FieldByName('must_writes').AsString; { 1.56 B5; absent before 1.56 }
-  if AQ.FindField('index_facts') <> nil then Result.IndexFacts:= AQ.FieldByName('index_facts').AsString; { absent before 2.6 }
+  if Assigned(AQ.FindField('index_facts')) then Result.IndexFacts:= AQ.FieldByName('index_facts').AsString; { absent before 2.6 }
   if AQ.FindField('effect_free') <> nil then { tolerate a pre-purity (un-migrated) DB }
   begin
     if not AQ.FieldByName('effect_free').IsNull then
@@ -21350,7 +21350,7 @@ begin
   { 2.6: index_facts, apart for the same reason }
   if (AFacts.IndexFacts <> '') and HasIndexFacts then
   begin
-    if FQPutIndexFacts = nil then
+    if not Assigned(FQPutIndexFacts) then
     begin
       FQPutIndexFacts:= TFDQuery.Create(nil);
       FQPutIndexFacts.Connection:= FConn;

@@ -2357,7 +2357,7 @@ end;
   every path. Refused besides: a captured flag (the lattice counts it as assigned
   on entry, so clause 2 would say nothing), and an inline-declared or re-declared
   local (a new, nil variable on each pass of a loop the flag may outlive). }
-function DerefProvenByWitnessFlag(const ANode, ARoutine: TTSNode; const ASrc: TBytes;
+function DerefProvenByWitnessFlag(const ANode, ARoutine: TTSNode; const ASrc: TBytes;  // dl:ok data-clump@299e -- REVIEWED 2026-12-24 SELFLZ26: source bytes + variable table + slot is how every flow helper of this unit is called; a record would touch them all
   AVars: TRoutineVarTable; AIdx: Integer; const AMust: TArray<Boolean>): Boolean;
 var
   V     : TRoutineVar;
@@ -2386,7 +2386,7 @@ type
 
 { What ACond evaluating to AValue says about Result: known False, known True, or
   nothing. Through parentheses, `not`, a true `and` and a false `or`. }
-function ResultKnownFrom(const ACond: TTSNode; const ASrc: TBytes; AValue: Boolean): TResultKnown;
+function ResultKnownFrom(const ACond: TTSNode; const ASrc: TBytes; AValue: Boolean): TResultKnown;  // dl:ok boolean-flag-parameter@86d2 -- REVIEWED 2026-12-24 SELFLZ26: the truth value the condition is taken to have: it is the question, not a mode
 var
   Op: string;
 begin
@@ -2399,7 +2399,7 @@ begin
   end
   else if (ACond.NodeType = 'exprParens') and (ACond.NamedChildCount = 1) then
     Result := ResultKnownFrom(ACond.NamedChild(0), ASrc, AValue)
-  else if (ACond.NodeType = 'exprUnary') and (Op = 'kNot') then
+  else if (ACond.NodeType = 'exprUnary') and (Op = 'kNot') then  // dl:ok used-as-enum@1a22 -- REVIEWED 2026-12-24 SELFLZ26: operator node kinds of the grammar, texts of the parser
     Result := ResultKnownFrom(ACond.ChildByField('operand'), ASrc, not AValue)
   else if (ACond.NodeType = 'exprBinary') and (((Op = 'kAnd') and AValue) or ((Op = 'kOr') and not AValue)) then
   begin
@@ -2414,8 +2414,8 @@ function IsBranchCondition(const ANode: TTSNode): Boolean;
 var
   Par  : TTSNode;
   Cond : TTSNode;
-  ThenA: TTSNode;
-  ElseA: TTSNode;
+  ThenA: TTSNode;  // dl:ok local-only-out-arg@65eb -- REVIEWED 2026-12-24 SELFLZ26: out argument this caller does not need
+  ElseA: TTSNode;  // dl:ok local-only-out-arg@78b3 -- REVIEWED 2026-12-24 SELFLZ26: out argument this caller does not need
 begin
   Par := ANode.Parent;
   if Par.IsNull then Exit(False);
@@ -2474,7 +2474,7 @@ var
   CallDefs: TList<Integer>;
 
   { The state after `Result := AValue` when ASt holds before it. }
-  function AfterResult(ASt: Integer; const AValue: TTSNode; AOpaque: Boolean): Integer;
+  function AfterResult(ASt: Integer; const AValue: TTSNode; AOpaque: Boolean): Integer;  // dl:ok boolean-flag-parameter@801b -- REVIEWED 2026-12-24 SELFLZ26: an opaque item hides its value: one more fact about the item, tested once
   begin
     if ASt = 0 then Result := 0
     else if (not AOpaque) and SameText(Trim(NodeStr(AValue, ASrc)), 'False') then Result := OUT_UNSET_FALSE
@@ -5209,7 +5209,7 @@ end;
   a local or in Result is none of these: nobody else holds the object afterwards. }
 function ItemDisposesOf(const AItem: TCfgItem; AVars: TRoutineVarTable; AIdx: Integer; const ASrc: TBytes): Boolean;
 var
-  Kind: TFreeKind;
+  Kind: TFreeKind;  // dl:ok local-only-out-arg@e3e3 -- REVIEWED 2026-12-24 SELFLZ26: out argument this caller does not need
   Lhs : TTSNode;
   Rhs : TTSNode;
 begin

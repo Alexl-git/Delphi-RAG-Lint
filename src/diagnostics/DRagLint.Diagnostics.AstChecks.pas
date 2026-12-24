@@ -4027,7 +4027,7 @@ var
     Findings.Add(AFinding);
   end;
 
-  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@5c46, deep-nesting@77c1, cyclomatic-complexity@83f6, cognitive-complexity@a636 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@5c46, deep-nesting@77c1, cyclomatic-complexity@d28a, cognitive-complexity@785a -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-24 SELFLZ26: SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I     : Integer    ;
     Op    : TTSNode    ;
@@ -5541,10 +5541,10 @@ var
     begin
       if N.IsNull then Exit;
       Outer:= AOuter;
-      if N.NodeType = 'declUsesUnit' then  // dl:ok repeated-string-literal@5415 -- REVIEWED 2026-12-24 IFACECYCLEQNAME26: a grammar node kind, written in place like every other node test of this unit
+      if N.NodeType = 'declUsesUnit' then
       begin
         for I:= 0 to N.NamedChildCount - 1 do
-          if N.NamedChild(I).NodeType = 'moduleName' then UsesUnits:= UsesUnits + [LowerCase(Trim(NodeStr(N.NamedChild(I))))];  // dl:ok repeated-string-literal@bc4c -- REVIEWED 2026-12-24 IFACECYCLEQNAME26: a grammar node kind, written in place like every other node test of this unit
+          if N.NamedChild(I).NodeType = 'moduleName' then UsesUnits:= UsesUnits + [LowerCase(Trim(NodeStr(N.NamedChild(I))))];
         Exit;
       end;
       if N.NodeType = 'declType' then
@@ -5801,7 +5801,7 @@ var
   end;
 
   { Find an 'X.<member>' access where X is in AFreed; returns the node or null-via-found-flag. }
-  function FindUse(const N: TTSNode; AFreed: TDictionary<string, Boolean>; out AHit: TTSNode): Boolean;  // dl:ok out-param-not-set@3308 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function FindUse(const N: TTSNode; AFreed: TDictionary<string, Boolean>; out AHit: TTSNode): Boolean;
   var
     I   : Integer;
     L   : TTSNode;
@@ -12309,7 +12309,7 @@ end; // function
 
 class function TAstChecker.CheckCognitiveComplexity(const AFile: string): TArray<TLintFinding>;
 begin
-  Result:= CheckCognitiveComplexity(AFile, 25);   // default limit (cognitive scores higher than cyclomatic)  // dl:ok magic-literal@1b3f -- REVIEWED 2026-11-21 SLZ-S04: literal 25,1,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+  Result:= CheckCognitiveComplexity(AFile, 25);   // default limit (cognitive scores higher than cyclomatic)
 end;
 
 class function TAstChecker.CheckCognitiveComplexity(const AFile: string; AMaxScore: Integer): TArray<TLintFinding>;

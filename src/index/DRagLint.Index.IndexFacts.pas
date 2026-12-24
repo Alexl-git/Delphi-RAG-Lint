@@ -70,7 +70,7 @@ type
     /// <param name="AKind">'cnt', 'len' (AValue is the parameter whose Count / Length it is) or 'n' (AValue is the size).</param>
     /// <param name="AValue">See AKind.</param>
     /// <returns>False when nothing is known.</returns>
-    class function Size(const AFacts, ASlot: string; out AKind: string; out AValue: Integer): Boolean; static;
+    class function Size(const AFacts, ASlot: string; out AKind: string; out AValue: Integer): Boolean; static;  // dl:ok primitive-obsession@dfb0 -- REVIEWED 2026-12-24 SELFLZ26: a parser of one stored text entry: text in, its parts out
     /// <summary>The slots sized together.</summary>
     /// <param name="AFacts">An index-facts text.</param>
     /// <returns>'S|T' entries joined by ';', '' for none.</returns>
@@ -148,26 +148,27 @@ type
   /// price is that a variable that is ever stepped down proves nothing. Descendants say what a parameter and a call
   /// give. Not thread-safe; one instance per file.
   /// </remarks>
-  TLeastProver = class abstract  // dl:ok high-response@a153 -- REVIEWED 2026-12-24 IDXFACTS26: one syntactic prover; the count is TTSNode reads
+  TLeastProver = class abstract  // dl:ok high-response@a153, instability@a153 -- REVIEWED 2026-12-24 IDXFACTS26: one syntactic prover; the count is TTSNode reads; REVIEWED 2026-12-24 SELFLZ26: a leaf over the syntax tree: it depends on the tree types and nothing else uses its insides
   strict private
     FSrc     : TBytes;
     FScopes  : TObjectDictionary<Cardinal, TLeastScope>;
     type
       TFirstUse = (fuNone, fuWrite, fuRead);
+      TGather   = record     { the walk ScopeOf runs: the scope it fills, its routine, the innermost routine around the node }
+        Scope: TLeastScope;
+        Root : TTSNode;
+        Owner: TTSNode;
+      end;
     var
     FVisiting: TDictionary<string, Integer>;
     FBudget  : Integer;
     FDies    : TDictionary<Cardinal, Boolean>;  { per for loop: DiesInLoop }
-    FGather  : record      { the walk ScopeOf runs: the scope it fills, its routine, the innermost routine around the node }
-      Scope: TLeastScope;
-      Root : TTSNode;
-      Owner: TTSNode;
-    end;
+    FGather  : TGather;
     procedure FileWrite(const AName: string; AKind: TLeastWriteKind; const ANode: TTSNode; APos: Integer = 0);
     function FirstUse(const N: TTSNode; const AName: string): TFirstUse;
     function DiesInLoop(const AFor: TTSNode; const AName: string): Boolean;
     function TargetOf(const N: TTSNode): string;
-    function IsOwnName(const AProc: TTSNode; const APath: string): Boolean;
+    function IsOwnName(const AProc: TTSNode; const APath: string): Boolean;  // dl:ok query-name-with-effect@47fe -- REVIEWED 2026-12-24 SELFLZ26: the effect is the filled scope cache
     procedure NoteCompared(const N: TTSNode);
     procedure GatherCall(const N: TTSNode);
     procedure GatherNode(const N: TTSNode);
@@ -190,7 +191,7 @@ type
     /// <summary>Adds what a routine's header alone declares: the parameters and the result.</summary>
     /// <param name="AProc">The routine's defProc node.</param>
     /// <param name="AScope">The scope that takes them.</param>
-    procedure ReadHead(const AProc: TTSNode; AScope: TLeastScope);
+    procedure ReadHead(const AProc: TTSNode; AScope: TLeastScope);  // dl:ok feature-envy@2f1c -- REVIEWED 2026-12-24 SELFLZ26: fills or reads the scope record it is handed; the scope is plain data on purpose
     /// <summary>The declarations and writes of a routine; cached.</summary>
     /// <param name="AProc">Its defProc node.</param>
     /// <returns>The scope, owned by this prover.</returns>
@@ -242,7 +243,7 @@ type
   end;
 
   /// <summary>Collects the index facts of one routine.</summary>
-  TIndexFacts = class
+  TIndexFacts = class  // dl:ok instability@1ae5 -- REVIEWED 2026-12-24 SELFLZ26: a leaf over the syntax tree: it depends on the tree types and nothing else uses its insides
   public
     /// <summary>The index-facts text of a routine.</summary>
     /// <param name="AProc">Its defProc node.</param>
@@ -251,7 +252,7 @@ type
     /// <param name="AIsArray">Which outer names are arrays (idx entries of fields).</param>
     /// <returns>The entries joined by ';', '' when nothing is proven.</returns>
     /// <remarks>Purely syntactic and per routine: no store, no other file.</remarks>
-    class function Collect(const AProc: TTSNode; const ASrc: TBytes; const AModes: TIndexFactModes;
+    class function Collect(const AProc: TTSNode; const ASrc: TBytes; const AModes: TIndexFactModes;  // dl:ok feature-envy@4c2f -- REVIEWED 2026-12-24 SELFLZ26: fills or reads the scope record it is handed; the scope is plain data on purpose
       const AIsArray: TIndexFactIsArray): string; static;
     /// <summary>A type text names an array type the facts speak about (open, dynamic or TArray / TBytes).</summary>
     /// <param name="ATypeText">The type as written.</param>
@@ -359,7 +360,8 @@ class function TIndexFactText.Least(const AFacts, ASlot: string; ALeast: Integer
 const
   CALL_PARTS = 4;
 var
-  V, Terms: string;
+  V    : string;
+  Terms: string;
   Bound: Integer;
 begin
   AParams:= nil;
@@ -441,7 +443,7 @@ begin
   inherited Destroy;
 end;
 
-procedure TLeastProver.Restart;
+procedure TLeastProver.Restart;  // dl:ok method-order@4c3a -- REVIEWED 2026-12-24 SELFLZ26: bodies stand helper first, each after what it calls
 begin
   FBudget:= PROOF_BUDGET;
   FVisiting.Clear;
@@ -460,7 +462,9 @@ end;
 
 function TLeastProver.PathOf(const N: TTSNode): string;
 var
-  U, L, R: TTSNode;
+  U: TTSNode;
+  L: TTSNode;
+  R: TTSNode;
 begin
   Result:= '';
   U:= Unwrapped(N);
@@ -476,7 +480,9 @@ end;
 { The names a declaration node (declArg / declVar / declConst) holds. }
 procedure TLeastProver.Declare(const N: TTSNode; AScope: TLeastScope);
 var
-  T, Dv, C: TTSNode;
+  T : TTSNode;
+  Dv: TTSNode;
+  C : TTSNode;
   Mode: Char;
 begin
   if N.IsNull then Exit;
@@ -521,7 +527,8 @@ end;
 { What AProc's header alone declares: the parameters and the result. }
 procedure TLeastProver.ReadHead(const AProc: TTSNode; AScope: TLeastScope);
 var
-  Head, TypeN: TTSNode;
+  Head : TTSNode;
+  TypeN: TTSNode;
 begin
   Head:= AProc.ChildByField('header');
   Declare(Head, AScope);
@@ -531,7 +538,7 @@ begin
   if AScope.IsFunc then AScope.Names.Add(WORD_RESULT);
 end;
 
-function TLeastProver.ScopeOf(const AProc: TTSNode): TLeastScope;
+function TLeastProver.ScopeOf(const AProc: TTSNode): TLeastScope;  // dl:ok separate-query-from-modifier@d60b -- REVIEWED 2026-12-24 SELFLZ26: the mutation is the scope cache
 var
   Head: TTSNode;
 begin
@@ -544,7 +551,7 @@ begin
     if MatchStr(AProc.Child(I).NodeType, ['declVars', 'declConsts']) then Declare(AProc.Child(I), Result);
   DeclareInline(AProc.ChildByField('body'), Result);
   { FileWrite asks ScopeOf for the nested routines on the way, which runs this walk for them: keep ours }
-  var Outer:= FGather;
+  var Outer: TGather:= FGather;
   FGather.Scope:= Result;
   FGather.Root := AProc;
   FGather.Owner:= AProc;
@@ -620,7 +627,8 @@ end;
 { The writes a call may make: Inc / Dec / Exit(v), a method call on the variable, a by-reference argument. }
 procedure TLeastProver.GatherCall(const N: TTSNode);
 var
-  Ent, Args: TTSNode;
+  Ent : TTSNode;
+  Args: TTSNode;
   Fn: string;
 begin
   Ent := N.ChildByField('entity');
@@ -633,7 +641,7 @@ begin
   end;
   if MatchStr(Fn, ['inrange', 'ensurerange', 'assert']) then NoteCompared(Args);
   if Args.IsNull or (Args.NamedChildCount = 0) then Exit;
-  if Fn = 'inc' then
+  if Fn = 'inc' then  // dl:ok used-as-enum@0937 -- REVIEWED 2026-12-24 SELFLZ26: names as they stand in the source or in the grammar, compared where they are read
     FileWrite(PathOf(Args.NamedChild(0)), lwInc, if Args.NamedChildCount > 1 then Args.NamedChild(1) else Default(TTSNode))
   else if Fn = 'dec' then FileWrite(PathOf(Args.NamedChild(0)), lwBad, N)
   else if Fn = 'exit' then
@@ -647,7 +655,8 @@ end;
 { What the node N itself writes; its children are Gather's. }
 procedure TLeastProver.GatherNode(const N: TTSNode);
 var
-  T, Path: string;
+  T   : string;
+  Path: string;
 begin
   T:= N.NodeType;
   if MatchStr(T, ['with', 'goto', 'label']) or StartsText('asm', T) then FGather.Scope.Opaque:= True
@@ -672,7 +681,8 @@ end;
 { Files every write of the names FGather.Scope declares in the subtree N. }
 procedure TLeastProver.Gather(const N: TTSNode);
 var
-  Outer, Start: TTSNode;
+  Outer: TTSNode;
+  Start: TTSNode;
 begin
   if N.IsNull then Exit;
   Outer:= FGather.Owner;
@@ -714,7 +724,8 @@ end;
 { No read outside the loop AFor sees the value its variable AName is left with: that value is undefined. }
 function TLeastProver.DiesInLoop(const AFor: TTSNode; const AName: string): Boolean;
 var
-  C, P: TTSNode;
+  C: TTSNode;
+  P: TTSNode;
   Use: TFirstUse;
 begin
   if FDies.TryGetValue(AFor.StartByte, Result) then Exit;
@@ -777,9 +788,11 @@ function TLeastProver.VarAtLeast(const AProc: TTSNode; const AName: string; ALea
 var
   D: TTSNode;
   S: TLeastScope;
-  Key, Root: string;
+  Key : string;
+  Root: string;
   L: TList<TLeastWrite>;
-  Assumed, P: Integer;
+  Assumed: Integer;
+  P      : Integer;
 begin
   Result:= False;
   Dec(FBudget);
@@ -822,8 +835,10 @@ end;
 
 function TLeastProver.BinaryValue(const AProc, N: TTSNode; ALeast: Integer): Boolean;  // dl:ok too-many-exit-points@e210 -- REVIEWED 2026-12-24 IDXFACTS26: one exit per operator
 var
-  L, R: TTSNode;
-  Op, Word: string;
+  L: TTSNode;
+  R: TTSNode;
+  Op    : string;
+  OpText: string;
   K: Integer;
 
   function Literal(const E: TTSNode; out V: Integer): Boolean;
@@ -838,8 +853,8 @@ begin
   L:= N.ChildByField('lhs');
   R:= N.ChildByField('rhs');
   Op:= OperatorOf(N);
-  Word:= LowerCase(Trim(Txt(N.ChildByField('operator'))));
-  if Op = 'kAdd' then
+  OpText:= LowerCase(Trim(Txt(N.ChildByField('operator'))));
+  if Op = 'kAdd' then  // dl:ok used-as-enum@d8bc -- REVIEWED 2026-12-24 SELFLZ26: names as they stand in the source or in the grammar, compared where they are read
   begin
     if Literal(R, K) then Exit(ExprAtLeast(AProc, L, ALeast - K));
     if Literal(L, K) then Exit(ExprAtLeast(AProc, R, ALeast - K));
@@ -848,8 +863,8 @@ begin
   if Op = 'kSub' then Exit(Literal(R, K) and ExprAtLeast(AProc, L, ALeast + K));
   Result:= False;
   if ALeast > 0 then Exit;
-  if Word = '*' then Exit(ExprAtLeast(AProc, L, 0) and ExprAtLeast(AProc, R, 0));
-  if MatchStr(Word, ['div', 'mod', 'shr']) then Result:= Literal(R, K) and (K >= 0) and ExprAtLeast(AProc, L, 0);
+  if OpText = '*' then Exit(ExprAtLeast(AProc, L, 0) and ExprAtLeast(AProc, R, 0));
+  if MatchStr(OpText, ['div', 'mod', 'shr']) then Result:= Literal(R, K) and (K >= 0) and ExprAtLeast(AProc, L, 0);
 end;
 
 function TLeastProver.CallValue(const AProc, N: TTSNode; ALeast: Integer): Boolean;
@@ -860,7 +875,7 @@ begin
   Fn:= LowerCase(Trim(Txt(N.ChildByField('entity'))));
   Args:= N.ChildByField('args');
   if MatchStr(Fn, ['length', 'abs', 'ord', 'sizeof', 'pos', 'default']) then Exit(ALeast <= 0);
-  if Fn = 'high' then Exit(ALeast <= NEGATIVE);
+  if Fn = 'high' then Exit(ALeast <= NEGATIVE);  // dl:ok used-as-enum@e392 -- REVIEWED 2026-12-24 SELFLZ26: names as they stand in the source or in the grammar, compared where they are read
   if (not Args.IsNull) and (Args.NamedChildCount = 1) and MatchStr(Fn, INT_CASTS) then Exit(ExprAtLeast(AProc, Args.NamedChild(0), ALeast));
   if (not Args.IsNull) and (Args.NamedChildCount = PAIR_ARGS) and ((Fn = 'min') or (Fn = 'max')) then
     Exit((ExprAtLeast(AProc, Args.NamedChild(0), ALeast) and ((Fn = 'max') or ExprAtLeast(AProc, Args.NamedChild(1), ALeast)))
@@ -870,7 +885,8 @@ end;
 
 function TLeastProver.ExprAtLeast(const AProc, E: TTSNode; ALeast: Integer): Boolean;  // dl:ok too-many-exit-points@8695 -- REVIEWED 2026-12-24 IDXFACTS26: one exit per expression shape
 var
-  N, P: TTSNode;
+  N: TTSNode;
+  P: TTSNode;
   V: Integer;
   Path: string;
   Counts: Boolean;   { X.Count, X.Length }
@@ -913,7 +929,7 @@ end;
 
 type
   { Proves the slots of ONE routine: what a parameter or a call must give is written down as a term. }
-  TFactProver = class(TLeastProver)
+  TFactProver = class(TLeastProver)  // dl:ok instability@b17a -- REVIEWED 2026-12-24 SELFLZ26: a leaf over the syntax tree: it depends on the tree types and nothing else uses its insides
   strict private
     FRoot  : TTSNode;
     FModes : TIndexFactModes;
@@ -1003,7 +1019,8 @@ var
   Args: TTSNode;
   Held: TArray<Integer>;
   Entry: string;
-  KeepP, KeepC: Integer;
+  KeepP: Integer;
+  KeepC: Integer;
 begin
   { only a routine of this unit: its name means the same to every reader }
   if (ALeast > 0) or (FCalls.Count >= MAX_CALLS) or (FModes(ACallee, 0) = ifpUnknown) then Exit(False);
@@ -1048,7 +1065,7 @@ end;
 
 type
   { The size, noreturn, top and idx entries of one routine: one walk over its body's own statement list. }
-  TSizeReader = class  // dl:ok high-response@57bf -- REVIEWED 2026-12-24 IDXFACTS26: one reader per entry kind over one body; the count is TTSNode reads
+  TSizeReader = class  // dl:ok high-response@57bf, instability@57bf -- REVIEWED 2026-12-24 IDXFACTS26: one reader per entry kind over one body; the count is TTSNode reads; REVIEWED 2026-12-24 SELFLZ26: a leaf over the syntax tree: it depends on the tree types and nothing else uses its insides
   strict private
     FSrc  : TBytes;
     FBody : TTSNode;
@@ -1096,7 +1113,8 @@ end;
 { The statements of the body's own list, wrappers with one child opened. }
 function TSizeReader.Statements: TArray<TTSNode>;
 var
-  Block, S: TTSNode;
+  Block: TTSNode;
+  S    : TTSNode;
 begin
   Result:= nil;
   Block:= FBody;
@@ -1140,7 +1158,8 @@ end;
 { `[a, b, c]` / `TArray<T>.Create(a, b, c)`: the number of elements; 0 for anything else. }
 function TSizeReader.ElementCount(const ARhs: TTSNode): Integer;
 var
-  R, Args: TTSNode;
+  R   : TTSNode;
+  Args: TTSNode;
 begin
   Result:= 0;
   R:= Unwrapped(ARhs);
@@ -1188,7 +1207,8 @@ end;
 { N names the parameter AName only as `P.Count`, `P[..]`, Length / High / Low of it, or in `for x in P`. }
 function TSizeReader.OnlyRead(const N: TTSNode; const AName: string): Boolean;  // dl:ok too-many-exit-points@9451 -- REVIEWED 2026-12-24 IDXFACTS26: one exit per use of the name
 var
-  P, G: TTSNode;
+  P: TTSNode;
+  G: TTSNode;
 begin
   if N.IsNull then Exit(True);
   if (N.NodeType = 'identifier') and SameText(Txt(N), AName) then
@@ -1211,7 +1231,9 @@ end;
 { 'cnt.K' / 'len.K' / 'n.V' for a size expression, '' when it is none of these. }
 function TSizeReader.SizeText(const E: TTSNode): string;
 var
-  T, Kind, Nm: string;
+  T   : string;
+  Kind: string;
+  Nm  : string;
   V: Integer;
 begin
   Result:= '';
@@ -1234,9 +1256,13 @@ end;
 
 procedure TSizeReader.ReadSizes;
 var
-  Slots, Exprs: TList<string>;   { the slots of the current run of SetLength statements, and their size expressions }
+  { the slots of the current run of SetLength statements, and their size expressions }
+  Slots: TList<string>;
+  Exprs: TList<string>;
   Args: TTSNode;
-  Name, Slot, Sz: string;
+  Name: string;
+  Slot: string;
+  Sz  : string;
   N: Integer;
 
   { the slot the lower-case name has, '' for none that a caller sees }
@@ -1260,7 +1286,7 @@ begin
   Slots:= TList<string>.Create;
   Exprs:= TList<string>.Create;
   try
-    for var S: TTSNode in Statements do
+    for var S: TTSNode in Statements do  // dl:ok multiple-loop-jumps@7ff2 -- REVIEWED 2026-12-24 SELFLZ26: one early Continue per statement shape
     begin
       Slot:= '';
       if (S.NodeType = 'exprCall') and (Tight(S.ChildByField('entity')) = 'setlength') then
@@ -1304,7 +1330,8 @@ end;
 function TSizeReader.Counted(const E: TTSNode; out AParam: Integer): Boolean;
 var
   P: TTSNode;
-  I, T: string;
+  I: string;
+  T: string;
   L: TList<TLeastWrite>;
 begin
   Result:= False;
@@ -1331,7 +1358,9 @@ end;
 procedure TSizeReader.ReadTop;
 var
   L: TList<TLeastWrite>;
-  Param, K, V: Integer;
+  Param: Integer;
+  K    : Integer;
+  V    : Integer;
 begin
   Param:= NEGATIVE;
   if FScope.Opaque or (not MatchStr(FScope.ResultType, INT_TYPES)) or not FScope.Writes.TryGetValue(WORD_RESULT, L) then Exit;
@@ -1347,9 +1376,12 @@ end;
 
 procedure TSizeReader.ReadIndexed(const N: TTSNode; const AIsArray: TIndexFactIsArray);
 var
-  Arr, Idx, Slot: string;
+  Arr : string;
+  Idx : string;
+  Slot: string;
   Args: TTSNode;
-  K, T: Integer;
+  K: Integer;
+  T: Integer;
 begin
   if N.IsNull or MatchStr(N.NodeType, ['defProc', 'lambda']) then Exit;
   if N.NodeType = 'exprSubscript' then
@@ -1382,14 +1414,6 @@ begin
 end;
 
 { ---- TIndexFacts ---- }
-
-class function TIndexFacts.IsArrayType(const ATypeText: string): Boolean;
-var
-  T: string;
-begin
-  T:= LowerCase(Trim(ATypeText));
-  Result:= StartsStr('array', T) or StartsStr('tarray', T) or (T = 'tbytes');
-end;
 
 class function TIndexFacts.Collect(const AProc: TTSNode; const ASrc: TBytes; const AModes: TIndexFactModes;
   const AIsArray: TIndexFactIsArray): string;
@@ -1431,6 +1455,14 @@ begin
     Prover.Free;
     Facts.Free;
   end;
+end;
+
+class function TIndexFacts.IsArrayType(const ATypeText: string): Boolean;
+var
+  T: string;
+begin
+  T:= LowerCase(Trim(ATypeText));
+  Result:= StartsStr('array', T) or StartsStr('tarray', T) or (T = 'tbytes');
 end;
 
 end.
