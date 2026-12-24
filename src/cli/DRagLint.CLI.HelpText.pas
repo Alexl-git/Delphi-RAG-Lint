@@ -465,6 +465,7 @@ begin
   Writeln('  drag-lint safe-delete --name <QName> [--json|--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]   - delete a symbol iff it has zero references');
   Writeln('  drag-lint change-signature --name <QName[/N]> (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last ' +
     'position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine''s name refuses the plan.');
+  Writeln('                               An ambiguous refusal that ends with ''hint: re-index with the platform library'' (also move-member, create-overload): the index was built without the library; run the printed command, then plan again.');
   Writeln('  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method');
   Writeln('  drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]  - remove with blocks, proved binding by binding');
   Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]');
@@ -479,6 +480,7 @@ begin
   Writeln('                               Backs the IDE''s "Compile Buffer (unsaved)". Restores the original on exit.');
   Writeln('  drag-lint ghost-recover <dproj>   (restore any file left overlaid by an INTERRUPTED ghost-check)');
   Writeln('                               Safe to run any time: prints "nothing pending." when there is nothing to do.');
+  Writeln('                               Exit 1 when a file could not be restored (its journal stays, run it again).');
   Writeln('  drag-lint check-unit <unit.pas> [--project <dproj>] [--platform win32|win64] [--shadow <dir>] [--resolve-uses] [--db PATH] [--format json|text]');
   Writeln('  drag-lint verify-edit (<unit.pas> [--buffer <file>] | --stdin) [--project <x.dproj>] [--delphi-lsp-config <file>] [--db PATH] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--json | --format json|text]');
   Writeln('                               compile errors of the edited unit AND of the units that depend on it, from DelphiLSP; writes nothing.');
@@ -1827,6 +1829,7 @@ begin
   begin
     Writeln('  drag-lint change-signature --name <QName[/N]> (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last ' +
     'position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine''s name refuses the plan.');
+    Writeln('                               An ambiguous refusal that ends with ''hint: re-index with the platform library'' (also move-member, create-overload): the index was built without the library; run the printed command, then plan again.');
     Exit;
   end;
   if pVerb = 'extract-method' then
@@ -1873,6 +1876,7 @@ begin
   begin
     Writeln('  drag-lint ghost-recover <dproj>   (restore any file left overlaid by an INTERRUPTED ghost-check)');
     Writeln('                               Safe to run any time: prints "nothing pending." when there is nothing to do.');
+    Writeln('                               Exit 1 when a file could not be restored (its journal stays, run it again).');
     Exit;
   end;
   if pVerb = 'check-unit' then

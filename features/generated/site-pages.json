@@ -604,8 +604,8 @@
     "version": "2.4.0"
   },
   "features/ghost-recover.md": {
-    "hash": "79f72d52330f9d5173e091ff44da8f52f1b0f7267bc8a8b5f82b35159511b1d7",
-    "version": "2.3.0"
+    "hash": "980314cf0326cb16ee96f6daaec619cb4cbbb26450ef085ca044329c0d0c9d85",
+    "version": "2.5.0"
   },
   "features/global-set-in-initialization-never-freed.md": {
     "hash": "e189d94a2e7b40eed93d758dbcc938de185568a15d97214f0502af90b09a1f32",
@@ -736,8 +736,8 @@
     "version": "2.4.0"
   },
   "features/library-fresh-rebuild.md": {
-    "hash": "9bdb520abf1ed52190c8c1ba4b9d7d5fe5934f182e80f853e862f668cf405e02",
-    "version": "2.4.0"
+    "hash": "398e3f5f0690cfdf251c9d5262735ca22fc1e02a9c231733c766f6c41689a25d",
+    "version": "2.5.0"
   },
   "features/link-orm.md": {
     "hash": "ebf99deb14a27f533f1b86604c935a5dfe728adc5a1f3430dabfa1994715e10d",
@@ -832,8 +832,8 @@
     "version": "2.4.0"
   },
   "features/maintenance.md": {
-    "hash": "bcd410343aed8998e3032746d310e347b1011cf95599bb25558a9251bec0f933",
-    "version": "2.4.0"
+    "hash": "cf5507a3895745f39399e5ce742b824e23f15591eb6b1edecd2dfa9e14ac4d1d",
+    "version": "2.5.0"
   },
   "features/map-report.md": {
     "hash": "bbfb4fc07ee5cc1286d3bd3cdae3653fc716cd655b2b3c8bdfcb962401e75bc9",

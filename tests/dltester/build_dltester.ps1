@@ -84,7 +84,19 @@ $own = @((Join-Path $here 'common')) + @(Get-ChildItem -LiteralPath (Join-Path $
 # passed 32767 chars from a lane worktree path and CreateProcess refused dcc64 ("The system cannot execute the
 # specified program", exit 9020, no compiler output).
 $uArg = '-U"{0}"' -f ((@($own) + @($cli.SearchDirs) | ForEach-Object { [IO.Path]::GetRelativePath($here, $_) }) -join ';')
-$mode = if ($Rebuild) { '-B' } else { '-M' }
+# -M compiles a unit only when its source is NEWER than its .dcu. A source replaced by an OLDER file (a copy that keeps the
+# file time, a restored backup) was not compiled, and the old exe could pass: a false GREEN. So the file times of the last
+# good build are kept, and any source that is older now than it was then forces -B. (2.6 KNOWN26)
+$stamp = Join-Path $out "$Tester.sources.tsv"
+$before = @{}
+if (Test-Path -LiteralPath $stamp) { foreach ($row in [IO.File]::ReadAllLines($stamp)) { $c = $row.Split("`t"); if ($c.Count -eq 2) { $before[$c[0]] = [long]$c[1] } } }
+$now = @{}
+foreach ($dir in (@($own) + @($cli.SearchDirs) | Select-Object -Unique)) {
+  if (Test-Path -LiteralPath $dir) { foreach ($src in [IO.Directory]::EnumerateFiles($dir, '*.pas')) { $now[$src.ToLowerInvariant()] = [IO.File]::GetLastWriteTimeUtc($src).Ticks } }
+}
+$movedBack = @($now.Keys | Where-Object { $before.ContainsKey($_) -and $now[$_] -lt $before[$_] })
+if ($movedBack.Count -gt 0 -and -not $Rebuild) { Write-Host "full rebuild: $($movedBack.Count) source file(s) are older than at the last build, e.g. $($movedBack[0])" }
+$mode = if ($Rebuild -or $movedBack.Count -gt 0) { '-B' } else { '-M' }
 
 $bat = Join-Path $out "build_$Tester.bat"
 $log = Join-Path $out "build_$Tester.log"
@@ -107,6 +119,7 @@ if (-not $ok) {
   ($logText -split "`r?`n") | Where-Object { $_ -match '\) Error: E\d+|Fatal: F\d+' } | Select-Object -First 25 | ForEach-Object { Write-Host "  $_" }
   exit 1
 }
+[IO.File]::WriteAllLines($stamp, @($now.Keys | Sort-Object | ForEach-Object { "$_`t$($now[$_])" }))
 
 # --- 2a. EurekaLog post-process (injects the options; map file read from beside the exe) ---
 if ($useEl) {

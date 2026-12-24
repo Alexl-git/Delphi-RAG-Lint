@@ -23976,7 +23976,7 @@
             }
           ],
           "helpOrder": 68,
-          "help": ["  drag-lint change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine's name refuses the plan."]
+          "help": ["  drag-lint change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine's name refuses the plan.", "                               An ambiguous refusal that ends with 'hint: re-index with the platform library' (also move-member, create-overload): the index was built without the library; run the printed command, then plan again."]
         },
         {
           "type": "mcp",
@@ -24011,14 +24011,18 @@
         {
           "ask": "How do I apply the plan and build it?",
           "command": "drag-lint change-signature --name <QName> --add \"<decl>=<default>\" --db <db> --apply --project <X.dproj>"
+        },
+        {
+          "ask": "Why is the refusal ambiguous, with \"hint: re-index with the platform library\"?",
+          "command": "drag-lint index --project <X.dproj> --db <db> --library-db <library db>"
         }
       ],
       "notes": "The MCP tool change_signature is plan-only (--plan --json). Planner: src\\refactor\\DRagLint.Refactor.ChangeSignature.pas; verb: DoChangeSignature in DRagLint.CLI.pas.",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "d27be1e82e47bbf08b20326fd0f96bb6ea7b4c2eff3427cb305f81848486fc3f"
+        "build": "2.5.0",
+        "surfaceHash": "0c34b7d3ec38b1d493c5f86fe854d88bfa842ef255a203197f0eddc43d8221ea"
       }
     },
     {
@@ -24213,12 +24217,16 @@
         {
           "ask": "How do I add a shorter or differently typed form of a routine without breaking its callers?",
           "command": "drag-lint create-overload --name <Unit.TClass.Method> --signature \"<new parameter list>\" --body-args \"<values>\" --plan --db <db>"
+        },
+        {
+          "ask": "Why is the refusal ambiguous, with \"hint: re-index with the platform library\"?",
+          "command": "drag-lint index --project <X.dproj> --db <db> --library-db <library db>"
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.5.0",
         "surfaceHash": "5db9341e425dea1f0a8e1b77a5b58d491b7e0cea2bf866fcfe13f637e1e64de6"
       }
     },
@@ -25330,13 +25338,17 @@
         {
           "ask": "Can I pull a private method up into a base class that lives in another unit?",
           "command": "drag-lint move-member --name <unit.TFoo.Member> --to-class <TBase> --widen-visibility --plan --db <db>"
+        },
+        {
+          "ask": "Why is the refusal ambiguous, with \"hint: re-index with the platform library\"?",
+          "command": "drag-lint index --project <X.dproj> --db <db> --library-db <library db>"
         }
       ],
       "notes": "2.1 F20 engine + F21 verb; 2.2 F23 class members (--to-class, --via); 2.2 F23C target class in another unit (--widen-visibility); guard areas v210f20 / v210f21 / v220f23 / v220f23c",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.5.0",
         "surfaceHash": "89aa39153a294f3910747180c65b4973fdf9da38dc5426eef03d4b4c61f25892"
       }
     },
@@ -33684,7 +33696,7 @@
           "verb": "ghost-recover",
           "usage": "drag-lint ghost-recover <dproj> (restore any file left overlaid by an INTERRUPTED ghost-check)",
           "helpOrder": 75,
-          "help": ["  drag-lint ghost-recover <dproj>   (restore any file left overlaid by an INTERRUPTED ghost-check)", "                               Safe to run any time: prints \"nothing pending.\" when there is nothing to do."]
+          "help": ["  drag-lint ghost-recover <dproj>   (restore any file left overlaid by an INTERRUPTED ghost-check)", "                               Safe to run any time: prints \"nothing pending.\" when there is nothing to do.", "                               Exit 1 when a file could not be restored (its journal stays, run it again)."]
         },
         {
           "type": "ide-about",
@@ -33706,10 +33718,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "ce217d8cb4fe040453398b524f62d7c5009f82a4079e263383b6a58f4f046db3"
+        "build": "2.5.0",
+        "surfaceHash": "a5fea702e2c540f8111522c760f59cf243cd5d842bdeed0c8160c8ec960db76c"
       }
     },
     {
@@ -41281,6 +41293,10 @@
         {
           "ask": "How do I rebuild a database that several manifest sections share?",
           "command": "drag-lint index --all --only <Sec1,Sec2> --rebuild"
+        },
+        {
+          "ask": "How do I refresh one project in a database that several manifest sections share?",
+          "command": "drag-lint index --project <X.dproj> --db <db>"
         }
       ],
       "notes": "seed: since unknown",
@@ -41292,7 +41308,7 @@
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.5.0",
         "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
       },
       "homeOrder": 30
