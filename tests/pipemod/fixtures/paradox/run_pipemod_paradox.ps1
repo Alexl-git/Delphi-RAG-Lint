@@ -1,5 +1,5 @@
 # drag-lint 1.67 lane PIPEMOD-PDX -- runner of the Paradox data module (SPEC-PIPEMOD 8.2, sections 4 and 7).
-#   0. exit 77 = SKIP when no BDE is installed (HKLM 32-bit view "Borland\Database Engine" DLLPATH + idapi32.dll);
+#   0. exit 77 = SKIP while a process named -BusyProcess runs (default Loader*), and when no BDE is installed (HKLM 32-bit view "Borland\Database Engine" DLLPATH + idapi32.dll);
 #   1. builds PdxTests.exe and dl-data-paradox.exe (Win32 ONLY) unless -SkipBuild;
 #   2. checks the committed fixture against fixture.json (SHA-256 per file) and copies it to a private scratch folder
 #      (the committed set is never opened by BDE);
@@ -20,11 +20,18 @@ param([string]$Repo = '',
       [switch]$SkipBuild,
       [switch]$SkipMem,
       [int]$BigRows = 2000000,
-      [int]$ExpectedPass = 86)
+      [int]$ExpectedPass = 86,
+      [string]$BusyProcess = 'Loader*')
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..\..\..").Path }
 $ErrorActionPreference = 'Stop'
 
-# ---- 0. BDE present? ----
+# ---- 0. is somebody's data load running? is the BDE present? ----
+# The BDE keeps one state for the whole machine: a test beside a running Loader can stop the load.
+$busy = @(Get-Process -Name $BusyProcess -ErrorAction SilentlyContinue)
+if ($busy.Count -gt 0) {
+  Write-Host "SKIP paradox: $($busy[0].ProcessName) (pid $($busy[0].Id)) is running and may use the BDE"
+  exit 77
+}
 $bdeKey = 'HKLM:\SOFTWARE\WOW6432Node\Borland\Database Engine'
 if (-not [Environment]::Is64BitOperatingSystem) { $bdeKey = 'HKLM:\SOFTWARE\Borland\Database Engine' }
 $dllPath = (Get-ItemProperty $bdeKey -ErrorAction SilentlyContinue).DLLPath
