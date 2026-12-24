@@ -1,0 +1,5 @@
+# plugin__run_v160_chartframe	static labels; the runner prints only the DUnitX summary, so its four own steps are the labels
+stub host and tests build (Win64)	static	1	
+ChartHostTests.exe exits 0	static	1	
+at least 33 tests ran (22 pure + 11 driver cases), none failed	static	1	
+no StubViewHost process left running	static	1	

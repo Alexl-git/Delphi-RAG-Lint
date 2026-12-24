@@ -1,7 +1,7 @@
 unit DLT.T5cs4.V154Ttdialog;
 
 /// <summary>Twin of tests\plugin\run_v154_TTDIALOG.ps1 (TT-DIALOG, 1.54): the field dialogs of the IDE plugin -- the VCL-free model (FieldSelectTests.dpr, linked in-process over src\delphi-plugin\DragLint.Plugin.FieldSelectModel.pas), the model on what the lane engine prints for tests\fixtures\fieldrepo\dialog (read-dfm / write-dfm), the registry entry and wiki page, and the source anchors of Cmd.FieldRepo.</summary>
-/// <remarks>142 tests: the 117 FieldSelectTests.dpr unit cases (they replace M0 build and M1 pinned summary), E1a-E6 (12; the model modes --rows / --names / --plan are called as functions), R1-R2, S1 x3, S2-S8 (11). PARTIAL: F0-F1, the FieldSelectForms.dpr smoke test, shows real VCL windows off screen at 100 / 200 % (ProcessMessages, PaintTo) -- not run inside the DLTester console host (the runner is compared with -SkipForms); redesign: a DLTester child mode that hosts the forms in its own process. E5-E6 always run (the runner SKIPs them on an engine without repo write-dfm unless -RequireWrite). Category t5cs4.</remarks>
+/// <remarks>144 tests: the 117 FieldSelectTests.dpr unit cases (they replace M0 build and M1 pinned summary), E1a-E6 (12; the model modes --rows / --names / --plan are called as functions), R1-R2, S1 x3, S2-S8 (11). F0-F1 build FieldSelectForms.dpr with dcc64 and run it as a child (real VCL windows off screen at 100 / 200 %, 74 checks pinned like the runner). E5-E6 always run (the runner SKIPs them on an engine without repo write-dfm unless -RequireWrite). Category t5cs4.</remarks>
 
 interface
 
@@ -33,11 +33,13 @@ implementation
 uses
   DLT.T2c4.Common,
   System.SysUtils,
+  System.Math,
   System.StrUtils,
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
   DLT.Paths,
+  DLT.Process,
   DLT.T3s1.Common,
   DLT.T5cs4.Common,
   DRagLint.FieldRepo.Kinds,
@@ -45,7 +47,11 @@ uses
   DragLint.Plugin.FieldSelectModel;
 
 const
-  CHECKS = 142;
+  CHECKS = 144;
+  FORMS_PASS_LINE = 'Summary: pass=74 fail=0';  { the runner's pin of FieldSelectForms.exe's last line }
+  DCC64 = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe';  // dl:ok hardcoded-absolute-path@2bb0 -- REVIEWED 2026-12-23 PS25-10: the installed Delphi compiler, as DLT.CR.BindNearestDcc and the runner's rsvars call; the F0/F1 checks fail (not skip) without it
+  FORMS_TIMEOUT_MS = 300000;
+  TAIL_CHARS = 300;  { how much of the compiler output a failed build reports }
   BODY_INDEX = 4;        { the runner's @(...tableFields)[4].body }
   MIN_DIALOG_SITES = 3;  { read confirm, select fields, pick dataset }
   GUARDED_STEPS = 6;     { the runner's pinned count of Form.Guarded( steps }
@@ -579,6 +585,28 @@ begin
   Check('E6 the same file again: refused, nothing written', (S.Code <> 0) and (TFile.ReadAllText(Dfm) = After), S.Text);
 end;
 
+/// <summary>The runner's F section: builds FieldSelectForms.dpr with dcc64 (F0) and runs the form smoke test, real VCL windows off screen at 100 / 200 % (F1).</summary>
+/// <param name="pFx">The workspace the build output goes into.</param>
+procedure RunForms(pFx: TC4Fx);
+begin
+  var Dir: string:= pFx.P('forms');
+  TDirectory.CreateDirectory(TPath.Combine(Dir, 'dcu'));
+  var B: TDLProcResult:= TDLProcess.Run(DCC64, ['-B', '-Q', '-NU' + TPath.Combine(Dir, 'dcu'), '-E' + Dir, '-NSSystem;Winapi;System.Win;Vcl',
+    'FieldSelectForms.dpr'], TDLPaths.Repo('tests\plugin\fieldselect'), FORMS_TIMEOUT_MS);
+  var Exe: string:= TPath.Combine(Dir, 'FieldSelectForms.exe');
+  Check('F0 the forms build without ToolsAPI', (B.ExitCode = 0) and TFile.Exists(Exe), B.Both.Substring(System.Math.Max(0, B.Both.Length - TAIL_CHARS)));
+  var Last: string:= '';
+  var Code: Integer:= -1;
+  if TFile.Exists(Exe) then
+  begin
+    var R: TDLProcResult:= TDLProcess.Run(Exe, [], Dir, FORMS_TIMEOUT_MS);
+    Code:= R.ExitCode;
+    var Lines: TArray<string>:= R.Both.Replace(#13#10, #10).TrimRight([#10]).Split([#10]);
+    Last:= Lines[High(Lines)];
+  end;
+  Check('F1 form tests (' + Last + '), none skipped', (Code = 0) and SameText(Last, FORMS_PASS_LINE), 'exit ' + IntToStr(Code));
+end;
+
 /// <summary>The runner's R section: the registry entry and its wiki page.</summary>
 procedure RunEntry;
 const
@@ -641,6 +669,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t5cs4ttdialog');
   try
     RunProgram;
+    RunForms(Fx);
     RunEngine(Fx);
     RunEntry;
     RunAnchors;

@@ -1,0 +1,13 @@
+# plugin__run_unsaved_policy	static+runtime labels; seed log: C:\TEMP\claude\lanes\v250\PS25-10\rf_run_unsaved_policy.log
+1a clean interactive -> nothing	runtime	1	
+1b clean teardown -> nothing	runtime	1	
+1c dirty but never loaded, interactive -> nothing	runtime	1	
+1d dirty but never loaded, teardown -> nothing	runtime	1	
+2a dirty interactive -> ask	runtime	1	
+3a dirty teardown -> discard	runtime	1	
+3b teardown never asks, any input	runtime	1	
+4a interactive never discards silently	runtime	1	
+5a log line names the page	runtime	1	
+5b log line says discarded	runtime	1	
+5c log line is one line	runtime	1	
+program builds and passes with -$Q+ -$R+ (overflow and range checks, dcc64)	runtime	1	

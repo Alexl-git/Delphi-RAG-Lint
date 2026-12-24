@@ -1,7 +1,7 @@
 unit DLT.T5cs4.UnsavedPolicy;
 
 /// <summary>Twin of tests\plugin\run_unsaved_policy.ps1: what the Lint Options page does with unsaved changes (ask while interactive, discard and log at teardown, never a dialog or save from a destructor) -- UnsavedPolicyTests.dpr, linked in-process over src\delphi-plugin\DragLint.Plugin.UnsavedPolicy.pas.</summary>
-/// <remarks>11 tests: the 11 checks of UnsavedPolicyTests.dpr. PARTIAL fidelity: the runner builds with -$Q+ -$R+, DLTester without (redesign: a checked DLTester build). Category t5cs4.</remarks>
+/// <remarks>12 tests: the 11 checks of UnsavedPolicyTests.dpr. Q1 builds the program as a child with -$Q+ -$R+ like the runner (the in-process checks run without them). Category t5cs4.</remarks>
 
 interface
 
@@ -32,11 +32,12 @@ implementation
 
 uses
   DLT.T2c4.Common,
+  DLT.T5cs4.Common,
   System.SysUtils,
   DragLint.Plugin.UnsavedPolicy;
 
 const
-  CHECKS = 11;
+  CHECKS = 12;
 
 procedure Check(const AName: string; ACond: Boolean; const ADetail: string = '');
 begin
@@ -97,12 +98,21 @@ begin
   Check('5c log line is one line', not Line.Contains(#13) and not Line.Contains(#10));
 end;
 
+/// <summary>The runner's own build: the program compiled with -$Q+ -$R+ (the BPL's overflow and range checks, which DLTester does not have) must pass 11/0 too.</summary>
+procedure RunChecked;
+begin
+  var Code: Integer;
+  var Last: string;
+  S4BuildRunChecked('tests\UnsavedPolicyTests.dpr', 't5cs4unsaved', Code, Last);
+  Check('Q1 the program built with -$Q+ -$R+ passes (11 checks)', (Code = 0) and SameText(Last, '11 passed, 0 failed'), 'exit ' + IntToStr(Code) + ', ' + Last);
+end;
 procedure TDLT5cs4UnsavedPolicyTest.SetupFixture;
 begin
   FRec:= TS3Rec.Create(CHECKS);
   GS3Rec:= FRec;
   try
     RunProgram;
+    RunChecked;
   finally
     GS3Rec:= nil;
   end;

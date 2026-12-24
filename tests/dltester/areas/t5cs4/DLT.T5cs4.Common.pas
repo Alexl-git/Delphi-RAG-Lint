@@ -33,13 +33,24 @@ function S4EntrySurfaces(const pEntry, pType, pField: string; const pHost: strin
 /// <returns>True when found.</returns>
 function S4Has(const pList: array of string; const pValue: string): Boolean;
 
+/// <summary>The runner's own way of testing a headless program: dcc64 -B -$Q+ -$R+ (the design-time BPL's overflow and range checks, which the DLTester build does not have), then run the exe.</summary>
+/// <param name="pDprRel">Repo-relative program, e.g. tests\SurfaceSplitTests.dpr.</param>
+/// <param name="pWorkTag">Fixture tag for the build folder.</param>
+/// <param name="pCode">Exit code of the program; -1 when it did not build.</param>
+/// <param name="pLast">Last non-empty output line ('' when it did not build); on a build failure the compiler's error lines.</param>
+/// <remarks>Spawns dcc64 and the exe through TDLProcess; the build folder is deleted before returning. Fixture thread only.</remarks>
+procedure S4BuildRunChecked(const pDprRel, pWorkTag: string; out pCode: Integer; out pLast: string);  // dl:ok primitive-obsession@3ea3 -- REVIEWED 2026-12-23 PS25-10: two inputs and the child's exit code plus last output line; a record would only rename them
+
 implementation
 
 uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
-  DLT.Paths;
+  System.Math,
+  DLT.Paths,
+  DLT.Process,
+  DLT.Temp;
 
 function S4AddItem(pParent: TMenuItem; const pCaption: string; pClick: TCmd152Click): TMenuItem;  // dl:ok unused-parameter@9b69 -- REVIEWED 2026-12-07 DTEST5C: signature fixed by TCmd152AddItem; the programs ignore the click too
 begin
@@ -76,4 +87,34 @@ begin
       Exit(True);
 end;
 
+
+const
+  DCC64_EXE = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe';  // dl:ok hardcoded-absolute-path@0a19 -- REVIEWED 2026-12-23 PS25-10: the installed Delphi compiler, as the runners' rsvars call; the callers' check fails (not skips) without it
+  CHILD_TIMEOUT_MS = 300000;
+  TAIL_CHARS = 300;  { how much of the compiler output a failed build reports }
+
+procedure S4BuildRunChecked(const pDprRel, pWorkTag: string; out pCode: Integer; out pLast: string);
+begin
+  pCode:= -1;
+  pLast:= '';
+  var Work: string:= TDLTemp.NewTestDir(pWorkTag, 'qr');
+  try
+    TDirectory.CreateDirectory(TPath.Combine(Work, 'dcu'));
+    var Dpr: string:= TDLPaths.Repo(pDprRel);
+    var B: TDLProcResult:= TDLProcess.Run(DCC64_EXE, ['-B', '-Q', '-$Q+', '-$R+', '-NSSystem;Winapi;System.Win;Vcl', '-E' + Work,
+      '-N0' + TPath.Combine(Work, 'dcu'), ExtractFileName(Dpr)], ExtractFilePath(Dpr), CHILD_TIMEOUT_MS);
+    var Exe: string:= TPath.Combine(Work, ChangeFileExt(ExtractFileName(Dpr), '.exe'));
+    if (B.ExitCode <> 0) or not TFile.Exists(Exe) then
+    begin
+      pLast:= 'build failed: ' + B.Both.Substring(System.Math.Max(0, B.Both.Length - TAIL_CHARS));  // dl:ok hardcoded-string@8ca3 -- REVIEWED 2026-12-23 PS25-10: a test diagnostic line for the failing assertion, never shown to a user
+      Exit;
+    end;
+    var R: TDLProcResult:= TDLProcess.Run(Exe, [], Work, CHILD_TIMEOUT_MS);
+    pCode:= R.ExitCode;
+    var Lines: TArray<string>:= R.Both.Replace(#13#10, #10).TrimRight([#10]).Split([#10]);
+    pLast:= Lines[High(Lines)];
+  finally
+    TDLTemp.DeleteTree(Work);
+  end;
+end;
 end.

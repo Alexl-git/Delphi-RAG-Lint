@@ -1,6 +1,6 @@
 unit ChartHostTests.Driver;
 
-{ TChartHostPanel against StubViewHost.exe (built beside the test exe by tests\plugin\run_v160_chartframe.ps1):
+{ TChartHostPanel against StubViewHost.exe (built beside the test exe by the DLTester twin DLT.T5cs4.V160Chartframe (tests\dltester\areas\t5cs4)):
   launch -> embed, resize reaches the child, bundles sent before the embed are delivered in order, the host's open /
   recentre events arrive decoded, a "no WebView2" host reports exit 3, and freeing the panel leaves no host process.
   A recreated or re-parented panel window (dock, undock, style change) closes the host with the old window and
@@ -344,7 +344,7 @@ begin
   Exe:= RealHost;
   if Exe = '' then
   begin
-    Assert.Pass('skipped: DRAGLINT_CHART_REAL_HOST is not set (run_v160_chartframe.ps1 -HostExe)');
+    Assert.Pass('skipped: DRAGLINT_CHART_REAL_HOST is not set (the DLTester twin DLT.T5cs4.V160Chartframe -HostExe)');
     Exit;
   end;
   Assert.IsTrue(FPanel.Launch(Exe, MakeBundle('r1'), GetCurrentProcessId), 'launch');

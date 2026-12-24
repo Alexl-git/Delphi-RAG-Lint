@@ -1,0 +1,30 @@
+# plugin__run_v154_TTDIALOG	static+runtime labels; seed log: C:\TEMP\claude\lanes\v250\PS25-10\rf_ttd.log (run with the lane engine, forms on)
+E1a without --dataset: the datasets, no field lists	runtime	1	
+E1b with --dataset: persistent fields with component, table, column	runtime	1	
+E1c with --dataset: the repository's fields with kind and body	runtime	1	
+E2 the rows of the dialog	runtime	1	
+E3 clicks -> --names	runtime	1	
+E4a the change set of a read: one change, checked, no plan id	runtime	1	
+E4b its --select file has no plan line	runtime	1	
+E4c the engine takes it and writes exactly that change	runtime	1	
+E5a plan: two added fields checked, two removals not	runtime	1	
+E5b the engine takes plan line and ids	runtime	1	
+E5c exactly the checked changes	runtime	1	
+E6 the same file again: refused, nothing written	runtime	1	
+F0 the forms build without ToolsAPI	runtime	1	
+F1 form tests (Summary: pass=74 fail=0), none skipped	runtime	1	
+M0 the model tests build	runtime	1	
+M1 model tests (Summary: pass=117 fail=0), none skipped	runtime	1	
+R1 the entry registers exactly the ten ide-menu paths	runtime	1	
+R2 the wiki page names the seven items	runtime	1	
+S1 a visible row: Read Field Info from All Datasets on Form	runtime	1	
+S1 a visible row: Read Field Info from Dataset	runtime	1	
+S1 a visible row: Write Field Info into Dataset...	runtime	1	
+S2 every dialog call passes the theme	runtime	1	
+S3 a form edited after the dry run is not written	runtime	1	
+S4 a read is applied only when a second dry run is the same	runtime	1	
+S5 --apply is never used: only --select writes	runtime	1	
+S6 the form is looked at again after the write	runtime	1	
+S6b AfterWrite asks for dirty, then reloads or says why not	runtime	1	
+S7 a read looks for unsaved changes before it writes	runtime	1	
+S8 an exception of a step is shown, not only logged	runtime	1	

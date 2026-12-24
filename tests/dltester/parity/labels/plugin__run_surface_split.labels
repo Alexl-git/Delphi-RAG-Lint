@@ -1,0 +1,41 @@
+# plugin__run_surface_split	static+runtime labels; seed log: C:\TEMP\claude\lanes\v250\PS25-10\rf_run_surface_split.log
+10 NEGATIVE CONTROL: an implementation body edit does not move the hash	runtime	1	
+11 POSITIVE CONTROL: an interface edit does move the hash	runtime	1	
+12 a comment above the interface keyword does not move the hash	runtime	1	
+13 first sight of a file baselines and does NOT launch	runtime	1	
+14a an interface edit does not launch immediately	runtime	1	
+14b nor part-way through the idle period	runtime	1	
+14c it launches once the interface half has held still	runtime	1	
+14d and reports a generation	runtime	1	
+15 it does not launch again with nothing changed	runtime	1	
+16a an implementation edit does not launch, however long it idles	runtime	1	
+16b nor on a later poll	runtime	1	
+17a switching file does not launch	runtime	1	
+17b and the new file still fans out on ITS first real edit	runtime	1	
+18a the first change launches	runtime	1	
+18b back to the original shape launches -- no answer has repeated yet	runtime	1	
+18c an intervening shape still launches	runtime	1	
+18d undoing back to the marked shape does NOT re-run it	runtime	1	
+18e POSITIVE CONTROL: a shape that was never marked still launches	runtime	1	
+19a the settled interface change launches	runtime	1	
+19b after UndoLaunch the SAME shape launches again	runtime	1	
+19c NEGATIVE CONTROL: a launch that STANDS goes quiet again	runtime	1	
+19d the generation is NOT reused after an undo	runtime	1	
+1a the interface half starts at the interface keyword	runtime	1	
+1b it contains the declaration	runtime	1	
+1c it stops before the body	runtime	1	
+2a a // comment BEFORE the keyword does not split early	runtime	1	
+2b a // comment AFTER the keyword does not split late	runtime	1	
+3a a brace comment BEFORE the keyword does not split early	runtime	1	
+3b a brace comment AFTER the keyword does not split late	runtime	1	
+4a a (* *) comment BEFORE the keyword does not split early	runtime	1	
+4b a (* *) comment AFTER the keyword does not split late	runtime	1	
+5a a string literal BEFORE the keyword does not split early	runtime	1	
+5b a string literal AFTER the keyword does not split late	runtime	1	
+6 an identifier merely CONTAINING the keyword does not split	runtime	1	
+7 a buffer with no implementation is ALL interface (conservative)	runtime	1	
+8a two candidates are counted	runtime	1	
+8b the LAST candidate wins, so the declaration stays in the interface half	runtime	1	
+8c a dead branch AFTER the real one splits late -- over-fires, never misses	runtime	1	
+9 an unterminated literal ends at the line break, not at EOF	runtime	1	
+program builds and passes with -$Q+ -$R+ (overflow and range checks, dcc64)	runtime	1	

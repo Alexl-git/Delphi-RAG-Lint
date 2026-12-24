@@ -7,7 +7,7 @@ program FieldSelectTests;
   FieldSelectTests --rows FILE                      rows of the first dataset of a read-dfm --json output
   FieldSelectTests --names FILE [+FIELD|-FIELD]...  --names after the clicks, then the removed components
   FieldSelectTests --plan FILE OUT [+ID|-ID]...     writes the --select file of a dry run
-  (the last three let run_v154_TTDIALOG.ps1 use what a real engine printed) }
+  (the last three let the DLTester twin DLT.T5cs4.V154Ttdialog use what a real engine printed) }
 
 {$APPTYPE CONSOLE}
 

@@ -53,3 +53,128 @@ plugin__run_v162_shutdown_av	S1 Stop abandoned the busy thread	TDLT5cs4V162Shutd
 plugin__run_v162_shutdown_av	S1 abandoned thread finished its loop after Free	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
 plugin__run_v162_shutdown_av	C: GhostTextStopTests all pass	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
 plugin__run_v162_shutdown_av	F: <*> finalization is bracketed BEGIN/END	TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck	exe	check-for-check
+plugin__run_surface_split	10 NEGATIVE CONTROL: an implementation body edit does not move the hash	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	11 POSITIVE CONTROL: an interface edit does move the hash	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	12 a comment above the interface keyword does not move the hash	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	13 first sight of a file baselines and does NOT launch	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	14a an interface edit does not launch immediately	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	14b nor part-way through the idle period	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	14c it launches once the interface half has held still	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	14d and reports a generation	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	15 it does not launch again with nothing changed	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	16a an implementation edit does not launch, however long it idles	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	16b nor on a later poll	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	17a switching file does not launch	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	17b and the new file still fans out on ITS first real edit	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	18a the first change launches	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	18b back to the original shape launches -- no answer has repeated yet	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	18c an intervening shape still launches	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	18d undoing back to the marked shape does NOT re-run it	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	18e POSITIVE CONTROL: a shape that was never marked still launches	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	19a the settled interface change launches	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	19b after UndoLaunch the SAME shape launches again	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	19c NEGATIVE CONTROL: a launch that STANDS goes quiet again	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	19d the generation is NOT reused after an undo	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	1a the interface half starts at the interface keyword	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	1b it contains the declaration	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	1c it stops before the body	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	2a a // comment BEFORE the keyword does not split early	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	2b a // comment AFTER the keyword does not split late	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	3a a brace comment BEFORE the keyword does not split early	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	3b a brace comment AFTER the keyword does not split late	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	4a a (* *) comment BEFORE the keyword does not split early	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	4b a (* *) comment AFTER the keyword does not split late	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	5a a string literal BEFORE the keyword does not split early	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	5b a string literal AFTER the keyword does not split late	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	6 an identifier merely CONTAINING the keyword does not split	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	7 a buffer with no implementation is ALL interface (conservative)	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	8a two candidates are counted	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	8b the LAST candidate wins, so the declaration stays in the interface half	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	8c a dead branch AFTER the real one splits late -- over-fires, never misses	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	9 an unterminated literal ends at the line break, not at EOF	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_surface_split	program builds and passes with -$Q+ -$R+ (overflow and range checks, dcc64)	TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck	exe	check-for-check
+plugin__run_unsaved_policy	1a clean interactive -> nothing	TDLT5cs4UnsavedPolicyTest.T5cs4UnsavedPolicyCheck	exe	check-for-check
+plugin__run_unsaved_policy	1b clean teardown -> nothing	TDLT5cs4UnsavedPolicyTest.T5cs4UnsavedPolicyCheck	exe	check-for-check
+plugin__run_unsaved_policy	1c dirty but never loaded, interactive -> nothing	TDLT5cs4UnsavedPolicyTest.T5cs4UnsavedPolicyCheck	exe	check-for-check
+plugin__run_unsaved_policy	1d dirty but never loaded, teardown -> nothing	TDLT5cs4UnsavedPolicyTest.T5cs4UnsavedPolicyCheck	exe	check-for-check
+plugin__run_unsaved_policy	2a dirty interactive -> ask	TDLT5cs4UnsavedPolicyTest.T5cs4UnsavedPolicyCheck	exe	check-for-check
+plugin__run_unsaved_policy	3a dirty teardown -> discard	TDLT5cs4UnsavedPolicyTest.T5cs4UnsavedPolicyCheck	exe	check-for-check
+plugin__run_unsaved_policy	3b teardown never asks, any input	TDLT5cs4UnsavedPolicyTest.T5cs4UnsavedPolicyCheck	exe	check-for-check
+plugin__run_unsaved_policy	4a interactive never discards silently	TDLT5cs4UnsavedPolicyTest.T5cs4UnsavedPolicyCheck	exe	check-for-check
+plugin__run_unsaved_policy	5a log line names the page	TDLT5cs4UnsavedPolicyTest.T5cs4UnsavedPolicyCheck	exe	check-for-check
+plugin__run_unsaved_policy	5b log line says discarded	TDLT5cs4UnsavedPolicyTest.T5cs4UnsavedPolicyCheck	exe	check-for-check
+plugin__run_unsaved_policy	5c log line is one line	TDLT5cs4UnsavedPolicyTest.T5cs4UnsavedPolicyCheck	exe	check-for-check
+plugin__run_unsaved_policy	program builds and passes with -$Q+ -$R+ (overflow and range checks, dcc64)	TDLT5cs4UnsavedPolicyTest.T5cs4UnsavedPolicyCheck	exe	check-for-check
+plugin__run_update_check	1a plain four-field tag survives	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	1b a leading v is stripped	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	1c an uppercase V is stripped too	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	1d a prerelease suffix is dropped	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	1e build metadata is dropped	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	1f missing fields pad with zero, they do not fail	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	1g non-numeric text does NOT normalise to a version	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	2a equal versions compare equal	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	2b a higher FIRST field wins regardless of the rest	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	2c then the second field	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	2d then the third	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	2e then the fourth	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	2f 1.10.1 is NEWER than 1.4.0 (string compare says the opposite)	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	2g and the reverse is negative, not zero	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	2h shapes are normalised before comparing	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	3a a genuinely newer remote IS an update	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	3b an equal remote is NOT an update	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	3c a local build AHEAD of the release is NOT an update	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	3d ... and it says so, rather than "up to date"	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	3e an empty remote tag is NOT an update	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	3f ... and it is reported as UNKNOWN, not as up to date	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	3g unparseable remote text is UNKNOWN too	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	3h an unknown LOCAL version is also unknown, not an update	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	4a drag-lint and YADF are both registered	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	4b drag-lint names a repo	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	4b YADF names a repo	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	4c drag-lint has a releases URL	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	4c YADF has a releases URL	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	4d drag-lint has a changelog URL	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	4d YADF has a changelog URL	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	5a nothing anywhere -> empty	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	5b beside the BPL wins (release zip layout)	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	5c Win32 BPL dir -> repo Win64 Debug when no Release	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	5d Release is preferred over Debug	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	5e a Win64 BPL dir resolves the same repo layout	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	5f PATH is the last resort	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	5g a BPL outside the repo layout still falls to PATH	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	5h the exe name is honoured (YADFSetup not found when only YADF exists)	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	5i no BPL registered -> PATH only	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_update_check	program builds and passes with -$Q+ -$R+ (overflow and range checks, dcc64)	TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	E1a without --dataset: the datasets, no field lists	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	E1b with --dataset: persistent fields with component, table, column	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	E1c with --dataset: the repository's fields with kind and body	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	E2 the rows of the dialog	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	E3 clicks -> --names	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	E4a the change set of a read: one change, checked, no plan id	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	E4b its --select file has no plan line	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	E4c the engine takes it and writes exactly that change	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	E5a plan: two added fields checked, two removals not	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	E5b the engine takes plan line and ids	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	E5c exactly the checked changes	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	E6 the same file again: refused, nothing written	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	F0 the forms build without ToolsAPI	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	F1 form tests (Summary: pass=74 fail=0), none skipped	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	M0 the model tests build	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	M1 model tests (Summary: pass=117 fail=0), none skipped	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	R1 the entry registers exactly the ten ide-menu paths	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	R2 the wiki page names the seven items	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	S1 a visible row: Read Field Info from All Datasets on Form	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	S1 a visible row: Read Field Info from Dataset	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	S1 a visible row: Write Field Info into Dataset...	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	S2 every dialog call passes the theme	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	S3 a form edited after the dry run is not written	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	S4 a read is applied only when a second dry run is the same	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	S5 --apply is never used: only --select writes	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	S6 the form is looked at again after the write	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	S6b AfterWrite asks for dirty, then reloads or says why not	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	S7 a read looks for unsaved changes before it writes	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v154_TTDIALOG	S8 an exception of a step is shown, not only logged	TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck	exe	check-for-check
+plugin__run_v160_chartframe	stub host and tests build (Win64)	TDLT5cs4ChartHostDriverTests.StubAndTestsBuild	exe	check-for-check
+plugin__run_v160_chartframe	ChartHostTests.exe exits 0	TDLT5cs4ChartHostDriverTests.DriverCasesAllPass	exe	check-for-check
+plugin__run_v160_chartframe	at least 33 tests ran (22 pure + 11 driver cases), none failed	TDLT5cs4ChartHostDriverTests.DriverCasesAllPass	exe	check-for-check
+plugin__run_v160_chartframe	no StubViewHost process left running	TDLT5cs4ChartHostDriverTests.NoStubHostLeft	exe	check-for-check
