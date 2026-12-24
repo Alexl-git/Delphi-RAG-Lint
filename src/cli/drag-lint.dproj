@@ -112,6 +112,7 @@
         <DCCReference Include="..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Model.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Versions.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.IndexRunState.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DeclText.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.ForwardStub.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Interfaces.pas"/>
@@ -911,6 +912,7 @@
         <DCCReference Include="DRagLint.CLI.Sql.pas"/>
         <DCCReference Include="DRagLint.CLI.Wiki.pas"/>
         <DCCReference Include="DRagLint.CLI.Shutdown.pas"/>
+        <DCCReference Include="DRagLint.CLI.IndexRunMark.pas"/>
         <DCCReference Include="DRagLint.CLI.Schema.pas"/>
         <DCCReference Include="DRagLint.CLI.Export.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesReport.pas"/>

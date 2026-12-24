@@ -17,7 +17,7 @@ library: <path> (<platform>) READY
 library: <path> (<platform>) NOT READY -- <why>
 ```
 
-Not-ready reasons: rebuilding, stale extractor, schema old, never completed, missing.
+Not-ready reasons: rebuilding, stale extractor, schema old, never completed, incomplete (2.6: an index run of the library, also an incremental one, did not finish; the line names the command that finishes it), missing.
 
 | Situation | Behaviour |
 |---|---|

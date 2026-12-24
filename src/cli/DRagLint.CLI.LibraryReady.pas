@@ -17,7 +17,7 @@ uses
 type
   /// <summary>Why a library can (lrReady) or cannot be consulted.</summary>
   /// <remarks>
-  /// lrReady = schema current, not rebuilding, completed, extractor limb equal. lrMissing = no file or the other platform's DB. lrRebuilding = rebuild_in_progress=1 (B-23). lrStaleExtractor / lrNewerThanEngine = extractor limb older / newer than this engine. lrNeverCompleted = no completed-walk stamp.
+  /// lrReady = schema current, not rebuilding, completed, extractor limb equal. lrMissing = no file or the other platform's DB. lrRebuilding = rebuild_in_progress=1 (B-23). lrStaleExtractor / lrNewerThanEngine = extractor limb older / newer than this engine. lrNeverCompleted = no completed-walk stamp. lrIncomplete (2.6) = a later index run started and did not finish, and none is writing now (DRagLint.Core.IndexRunState).
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.LibraryReady.ClassifyLibraryStamps (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.LibraryReady.LibraryReadinessToken (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.LibraryReady.ProbeLibraryReadiness (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.PlanLibraryResolve (DRagLint.CLI.pas)</para>
   /// <!-- drag-lint:auto END -->
@@ -30,7 +30,8 @@ type
     lrRebuilding,
     lrStaleExtractor,
     lrNewerThanEngine,
-    lrNeverCompleted
+    lrNeverCompleted,
+    lrIncomplete
   );
 
   /// <summary>The outcome of evaluating the library an index run would consult (the readiness API
@@ -61,7 +62,7 @@ type
 /// <summary>Short stable token for a state, as printed in notices and stored in the marker.</summary>
 /// <param name="AState">The probe result.</param>
 /// <returns>'ready', 'missing', 'unreadable', 'schema-old', 'rebuilding', 'stale-extractor',
-/// 'newer-than-engine' or 'never-completed'.</returns>
+/// 'newer-than-engine', 'never-completed' or 'incomplete'.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.EvaluateLibraryGate (DRagLint.CLI.pas), DRagLint.CLI.PlanLibraryResolve (DRagLint.CLI.pas)</para>
@@ -76,7 +77,8 @@ function LibraryReadinessToken(AState: TLibraryReadiness): string;
 /// <param name="APlatform">Platform the project binds against ('Win64'); '' skips the platform check.</param>
 /// <param name="AWhy">Human reason, filled for every state including lrReady (the completed-at stamp).</param>
 /// <param name="AStampFp">The library's stored indexer_fingerprint ('' when absent).</param>
-/// <returns>lrReady only when every stamp says the library finished a walk under this engine's extractor.</returns>
+/// <returns>lrReady only when every stamp says the library finished a walk under this engine's extractor and no later index run
+/// (an incremental one keeps the older stamps) was left unfinished; then lrIncomplete, with the reason and the command that finishes it.</returns>
 /// <remarks>
 /// Read-only (query_only handle, 5 s busy). A stale extractor counts as NOT ready (plan Q1
 /// default): binding against an old parse would record a fingerprint the next `info` calls stale.
@@ -170,6 +172,7 @@ uses
     System.SysUtils
   , System.DateUtils
   , System.IOUtils
+  , DRagLint.Core.IndexRunState  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser of its value
   , DRagLint.Core.Model
   , DRagLint.Core.Versions
   , DRagLint.Index.Freshness
@@ -199,6 +202,7 @@ begin
     lrRebuilding     : Result:= 'rebuilding';
     lrStaleExtractor : Result:= 'stale-extractor';
     lrNewerThanEngine: Result:= 'newer-than-engine';
+    lrIncomplete     : Result:= 'incomplete';
   else                 Result:= 'never-completed';
   end;
 end;
@@ -292,6 +296,17 @@ begin
     AStampFp:= Store.GetMetaValue(INDEXER_FINGERPRINT_META_KEY);
     Result  := ClassifyLibraryStamps(AStampFp, Store.GetMetaValue(INDEXED_AT_KEY),
       Store.GetMetaValue(REBUILD_IN_PROGRESS_META_KEY) = '1', APlatform, DRAGLINT_EXTRACTOR_VERSION, AWhy);
+    { 2.6: an incremental run keeps the last completed run's stamps, so only its mark says the library is partial.
+      While a run is writing, the mark is the running one's and says nothing yet. }
+    if (Result = lrReady) and not IndexRunIsLive(ALibDb) then
+    begin
+      var Marks: TArray<TIndexRunMark>:= ParseIndexRunMarks(Store.GetMetaValue(INDEX_RUN_STATE_META_KEY));
+      if Length(Marks) > 0 then
+      begin
+        AWhy  := IndexRunReason(Marks) + '; finish it with: ' + Marks[0].Command;
+        Result:= lrIncomplete;
+      end;
+    end;
   except
     on E: Exception do
     begin

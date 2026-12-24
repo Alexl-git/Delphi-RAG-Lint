@@ -33,7 +33,7 @@
     },
     {
       "ask": "Is my long index slow or stuck, and how far has it got?",
-      "command": "drag-lint stop-now --all --dry-run"
+      "command": "drag-lint stop-now --dry-run"
     }
   ],
   "access": "cli-only",
@@ -47,9 +47,9 @@
     "build": "1.39.2-alpha"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-24",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.5.0",
     "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
   }
 }
