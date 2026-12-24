@@ -11,7 +11,7 @@ uses
 
 type
   /// <summary>run_flowengine_tests.ps1 twin.</summary>
-  [TestFixture]  // dl:ok middle-man@4238 -- PS26-01A: DUnitX fixture shape: the runner calls SetupFixture, TearDownFixture and the provider test by RTTI, the recorder holds the verdicts
+  [TestFixture]  // dl:ok middle-man@4238 -- REVIEWED 2026-12-23 PS26-01A: DUnitX fixture shape: the runner calls SetupFixture, TearDownFixture and the provider test by RTTI, the recorder holds the verdicts
   [Category('ps2601a')]
   TDLPs2601aFlowEngineTest = class
   strict private
@@ -43,7 +43,7 @@ uses
 
 const
   METHOD_NAME = 'T1FlowEngineCheck';
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- PS26-01A: the RAD Studio 37.0 install path is fixed on every build box (as in delphi-build)
+  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-23 PS26-01A: the RAD Studio 37.0 install path is fixed on every build box (as in delphi-build)
   NAMESPACES = 'System;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win';
   ID_BUILD = 'FlowEngineTests.dpr builds (dcc64 Win64)';
   ID_EXIT = 'FlowEngineTests.exe exits 0 and prints only listed checks';
