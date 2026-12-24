@@ -12,7 +12,9 @@ unit DLT.V250purityraise25.RaisePath;
 ///   3. System.CopyArray (a runtime data helper) adds no 'g'. Control: System.SetRt, a System routine outside
 ///      the helper list (UseSetRt).
 ///   4. a constructor's write to its own instance field declared in a `private var` section is the new
-///      object's storage, not global state. Control: a `class var` write (CreateCounted, NewCounted).</summary>
+///      object's storage, not global state. Control: a `class var` write (CreateCounted, NewCounted).
+///      A METHOD's write to such a field is its own state 's' (SetCount), a class var write 'g' (SetTotal), and a
+///      sentinel memo of it stays free (Size).</summary>
 /// <remarks>Spawned in-process engine; index --deep over two fixture units (a stand-in `System` unit, named in
 /// the project unit's uses so its calls bind, and the project unit), the stored effect_summary read back with sql, then lint-all --library-db none with
 /// side-effect-in-short-circuit. Line numbers come from the fixture text. Category v250purityraise25.</remarks>
@@ -64,7 +66,8 @@ const
     '  EFx = class'#10'  private'#10'    FMsg: string;'#10'  public'#10 +
     '    constructor Make(const S: string);'#10'    constructor MakeN(N: Integer);'#10'  end;'#10#10 +
     '  TBox = class'#10'  private var'#10'    FCount: Integer;'#10'  private'#10'    class var FTotal: Integer;'#10 +
-    '  public'#10'    constructor Create;'#10'    constructor CreateCounted;'#10'  end;'#10#10 +
+    '  public'#10'    constructor Create;'#10'    constructor CreateCounted;'#10 +
+    '    procedure SetCount(N: Integer);'#10'    procedure SetTotal(N: Integer);'#10'    function Size: Integer;'#10'  end;'#10#10 +
     'var'#10'  GLast: Integer;'#10#10 +
     'function RaiseIf(K: Integer): Integer;'#10 +
     'function RaiseArg(K: Integer): Integer;'#10 +
@@ -103,6 +106,9 @@ const
     'function UseSetRt(K: Integer): Integer;'#10'begin'#10'  SetRt(K);'#10'  Result:= K;'#10'end;'#10#10 +
     'constructor TBox.Create;'#10'begin'#10'  FCount:= 1;'#10'end;'#10#10 +
     'constructor TBox.CreateCounted;'#10'begin'#10'  FCount:= 1;'#10'  FTotal:= FTotal + 1;'#10'end;'#10#10 +
+    'procedure TBox.SetCount(N: Integer);'#10'begin'#10'  FCount:= N;'#10'end;'#10#10 +
+    'procedure TBox.SetTotal(N: Integer);'#10'begin'#10'  FTotal:= N;'#10'end;'#10#10 +
+    'function TBox.Size: Integer;'#10'begin'#10'  if FCount < 0 then FCount:= 5;'#10'  Result:= FCount;'#10'end;'#10#10 +
     'function NewBox(K: Integer): Integer;'#10'var'#10'  B: TBox;'#10'begin'#10 +
     '  B:= TBox.Create;'#10'  Result:= K;'#10'end;'#10#10 +
     'function NewCounted(K: Integer): Integer;'#10'var'#10'  B: TBox;'#10'begin'#10 +
@@ -172,7 +178,7 @@ begin
     var Q: TC4Res:= Fx.Run(['sql', '--db', Db, '--query',
       'SELECT s.name || ''='' || COALESCE(f.effect_summary, '''') || '' '' || COALESCE(f.effect_witness, '''') AS row ' +
       'FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id ' +
-      'WHERE s.kind IN (''function'', ''procedure'', ''constructor'') ORDER BY s.name']);
+      'WHERE s.kind IN (''function'', ''procedure'', ''constructor'', ''method'') ORDER BY s.name']);
     { id, routine, expected 'g' in its summary 1/0 }
     var Sums: TArray<TArray<string>>:= [
       ['sum_raise_operand_not_global', 'RaiseIf', '0'],
@@ -197,6 +203,13 @@ begin
       FRec.Add(C[0], (S <> '#') and (HasG = (C[2] <> '0')), C[1] + ' effect_summary ''' + S + ''' sql out ' +
         Copy(Q.Out, 1, COutHead));
     end;
+    { INT25: a method's write to a plain `var` section field is its own state ('s'), never effect-free }
+    var Own: string:= SummaryOf(Q.Out, 'SetCount');
+    FRec.Add('sum_method_var_field_self', Own = 's', 'SetCount effect_summary ''' + Own + '''');
+    var Shared: string:= SummaryOf(Q.Out, 'SetTotal');
+    FRec.Add('sum_method_class_var_global', Shared = 'g', 'SetTotal effect_summary ''' + Shared + '''');
+    var Memo: string:= SummaryOf(Q.Out, 'Size');
+    FRec.Add('sum_method_var_field_memo_free', Memo = '', 'Size effect_summary ''' + Memo + '''');
     var Src: TArray<string>:= Fx.Text('src\PrFx.pas').Replace(#13, '').Split([#10]);
     var Lint: TC4Res:= Fx.Run(['lint-all', '--db', Db, '--library-db', 'none', '--enable', CSesc]);
     var Hits: string:= HitLines(Lint.Out, CSesc);
@@ -239,6 +252,7 @@ initialization
     'sum_ctor_may_return_global', 'sum_ctor_cond_raise_global', 'sum_ctor_itself_global',
     'sum_runtime_helper_not_global', 'sum_resource_cache_not_global', 'sum_system_other_global',
     'sum_ctor_var_field_not_global', 'sum_new_box_not_global', 'sum_ctor_class_var_global', 'sum_new_counted_global',
+    'sum_method_var_field_self', 'sum_method_class_var_global', 'sum_method_var_field_memo_free',
     'sesc_raise_operand_silent', 'sesc_raise_argument_silent', 'sesc_raise_direct_write_fires',
     'sesc_calls_raiser_silent', 'sesc_runtime_helper_silent', 'sesc_resource_cache_silent', 'sesc_system_other_fires',
     'sesc_new_box_silent', 'sesc_new_counted_fires']);

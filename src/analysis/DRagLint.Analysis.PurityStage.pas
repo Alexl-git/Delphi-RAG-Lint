@@ -369,6 +369,8 @@ type
     function  LazyMemberWrite(const ARef: TReference): Boolean;
     procedure LocaliseLazyUses(AUses: TList<TCalleeUse>);
     procedure AddSelfLazyFields(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
+    procedure AddVarFieldWrites(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>;
+      var ASum: TEffectSummary; var AChanged: Boolean);
     function  GlobalDropped(const ARef: TReference; const ALines: TArray<string>; AIsCtor, AInSystem: Boolean;
                 const ABareName: string): Boolean;
     procedure BoundCall(AIndex: Integer; const ARef: TReference; ATargetId: Int64; const ALines: TArray<string>;
@@ -1880,6 +1882,26 @@ begin
   end;
 end;
 
+{ INT25: a bare write to an instance field declared in a plain `var` section of the class (IsInstanceVar) is the
+  routine's own state, 's'. The writes_fields fact lists skField members only, so ApplyFacts never sees it, and
+  NonLocalWrite leaves every name of the field set to ApplyFacts: without this step such a method was proven
+  effect-free. The memo exemptions of KeepEagerFields apply as they do to any other field. }
+procedure TPurityRun.AddVarFieldWrites(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>;
+  var ASum: TEffectSummary; var AChanged: Boolean);
+begin
+  var Names: TArray<string>:= nil;
+  for var Ref: TReference in ARefs do
+  begin
+    var Key: string:= LowerKey(Ref.NameText);
+    if (Ref.Kind <> REF_KIND_WRITE) or (Trim(Ref.ReceiverText) <> '') or not FCtx[AIndex].Fields.ContainsKey(Key) or
+       FCtx[AIndex].Locals.ContainsKey(Key) or FCtx[AIndex].Params.ContainsKey(Key) then Continue;
+    if (SymbolById(Ref.SymbolId).Kind = skVarDecl) and not MatchText(Ref.NameText, Names) then Names:= Names + [Ref.NameText];
+  end;
+  if Names = nil then Exit;
+  Names:= KeepEagerFields(AIndex, ALines, Names);
+  if Length(Names) > 0 then ASum.AddFlag(efSelfFields, 'writes field ' + Names[0], AChanged);
+end;
+
 { PURITYLAZY25: True when the member write ARef lands in a lazy creation block on the new object (FX.Prop:= V) or is
   the creation itself spelled Self.FX:= TX.Create. }
 function TPurityRun.LazyMemberWrite(const ARef: TReference): Boolean;
@@ -2349,6 +2371,7 @@ begin
       CollectMemoStatics(AIndex, ALines, ARefs);
       CollectSentinelGlobals(AIndex, ALines, ARefs);
       AddSelfLazyFields(AIndex, ALines, ARefs);
+      if not Gated then AddVarFieldWrites(AIndex, ALines, ARefs, Sum, Changed);
       Tk0:= TStopwatch.GetTimeStamp;
       CallLine:= 0;
       CallCol:= 0;
