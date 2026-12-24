@@ -43,10 +43,10 @@ begin
   Writeln('      --all: both (--out not allowed);');
   Writeln('      --check writes nothing and exits 1 when any file would change.');
   Writeln('  import-help [--blocks] [--dry-run] [--repo <dir>] [--engine <exe>]');
-  Writeln('  dedupe-shared-verb --verb <verb> [--dry-run] [--repo <dir>]');
-  Writeln('      strips the usage line and flags byte-identical to the entry named <verb> from every other entry''s cli surface of that verb;');
   Writeln('      seeds usage / flags / pitfalls of cli surfaces that lack them from the engine --help;');
   Writeln('      never overwrites a present field and never writes verified.');
+  Writeln('  dedupe-shared-verb --verb <verb> [--dry-run] [--repo <dir>]');
+  Writeln('      strips the usage line and flags byte-identical to the entry named <verb> from every other entry''s cli surface of that verb;');
   Writeln('  check [--level wellformed|full] [--repo <dir>] [--engine <exe>]');
   Writeln('      the registry guard''s checks A-E; wellformed = check A only (no engine);');
   Writeln('      full (default) adds the live surface (B, C), generated outputs (D) and staleness notes (E).');

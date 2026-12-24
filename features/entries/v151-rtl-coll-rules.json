@@ -80,84 +80,7 @@
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <db> --rule dictionary-get-without-check",
-      "usage": "drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only] [--preview-json]",
-      "flags": [
-        {
-          "name": "--profile",
-          "arg": "<name>"
-        },
-        {
-          "name": "--target-compiler",
-          "arg": "<ver|auto>"
-        },
-        {
-          "name": "--db",
-          "arg": "<file.sqlite>"
-        },
-        {
-          "name": "--project",
-          "arg": "<.dproj>"
-        },
-        {
-          "name": "--build-config",
-          "arg": "<name>"
-        },
-        {
-          "name": "--rule",
-          "arg": "<id>"
-        },
-        {
-          "name": "--disable"
-        },
-        {
-          "name": "--output",
-          "arg": "<report.txt>"
-        },
-        {
-          "name": "--json"
-        },
-        {
-          "name": "--labels"
-        },
-        {
-          "name": "--quiet",
-          "summary": "suppress per-file progress lines written to stderr"
-        },
-        {
-          "name": "--lint-third-party"
-        },
-        {
-          "name": "--no-preprocess"
-        },
-        {
-          "name": "--shared-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--library-db"
-        },
-        {
-          "name": "--no-budget"
-        },
-        {
-          "name": "--changed-since",
-          "arg": "<rev>"
-        },
-        {
-          "name": "--counterpart-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--fix"
-        },
-        {
-          "name": "--fix-naming"
-        },
-        {
-          "name": "--apply"
-        }
-      ]
+      "example": "drag-lint lint-all --db <db> --rule dictionary-get-without-check"
     }
   ],
   "audience": "both",
@@ -179,7 +102,7 @@
   "verified": {
     "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "a8ce004a132be2e0ac49814da922c805e016d09a0a1b483f06b578458c9da5e4"
+    "build": "2.4.0",
+    "surfaceHash": "229e058d9cc088420cae5a6a4f3978daf67b815c330c5f746be8604d03701022"
   }
 }

@@ -18,84 +18,7 @@
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite>",
-      "usage": "drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only] [--preview-json]",
-      "flags": [
-        {
-          "name": "--profile",
-          "arg": "<name>"
-        },
-        {
-          "name": "--target-compiler",
-          "arg": "<ver|auto>"
-        },
-        {
-          "name": "--db",
-          "arg": "<file.sqlite>"
-        },
-        {
-          "name": "--project",
-          "arg": "<.dproj>"
-        },
-        {
-          "name": "--build-config",
-          "arg": "<name>"
-        },
-        {
-          "name": "--rule",
-          "arg": "<id>"
-        },
-        {
-          "name": "--disable"
-        },
-        {
-          "name": "--output",
-          "arg": "<report.txt>"
-        },
-        {
-          "name": "--json"
-        },
-        {
-          "name": "--labels"
-        },
-        {
-          "name": "--quiet",
-          "summary": "suppress per-file progress lines written to stderr"
-        },
-        {
-          "name": "--lint-third-party"
-        },
-        {
-          "name": "--no-preprocess"
-        },
-        {
-          "name": "--shared-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--library-db"
-        },
-        {
-          "name": "--no-budget"
-        },
-        {
-          "name": "--changed-since",
-          "arg": "<rev>"
-        },
-        {
-          "name": "--counterpart-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--fix"
-        },
-        {
-          "name": "--fix-naming"
-        },
-        {
-          "name": "--apply"
-        }
-      ]
+      "example": "drag-lint lint-all --db <project.sqlite>"
     }
   ],
   "audience": "both",
@@ -118,7 +41,7 @@
   "verified": {
     "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "95cb7ef37e0666e690a31c6414d1419d8f28eb96d0d0ad213a5b8b14abe80378"
+    "build": "2.4.0",
+    "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
   }
 }

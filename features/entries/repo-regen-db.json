@@ -247,10 +247,10 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "722be0bded395a00777b1955b869c340095e55879c34a5be1c8bbd3167276080"
+    "build": "2.4.0",
+    "surfaceHash": "7a3d414d8236bccd1a9e1584442e4906fb1e26d67b3e18d02f93ba7b1c9308ff"
   },
   "tests": ["tests\\dltester\\areas\\t4bs6\\DLT.T4bs6.RgD.pas", "tests\\dltester\\areas\\t4e1\\DLT.T4e1.FieldrepoRegenPlan.pas", "tests\\dltester\\areas\\t4e1\\DLT.T4e1.FieldrepoRegenVerify.pas", "tests\\dltester\\areas\\t4cs4\\DLT.T4cs4.RegenVerifyExitCodes.pas", "tests\\dltester\\areas\\t4e2\\DLT.T4e2.V165RgB.pas", "tests\\dltester\\areas\\t4e3\\DLT.T4e3.V166RgCLegacy.pas", "tests\\dltester\\areas\\t4e10\\DLT.T4e10.V167PipemodFb.pas"]
 }

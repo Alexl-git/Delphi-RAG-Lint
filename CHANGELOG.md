@@ -3,6 +3,12 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.5.0 -- unreleased
+
+- **Missing indexed files (2.5)**: `lint-all` over an index whose files no longer exist on disk (a moved tree, a DB copy) used to scan 0 of them in silence. It now counts them: one stderr line `drag-lint: notice: missing-indexed-files -- N of M indexed file(s) are missing on disk (e.g. <path>); they were not linted -- reindex or point --db at the right tree`, a `missing-indexed-files` row in `--notices-file`, and when ALL are gone exit 2 with `nothing to lint`.
+- **RAD Studio plugin**: the language server's messages you can act on (no library index, no project known, project not indexed, failed re-index, invalid target compiler) appear in the Messages pane and the plugin log, once per session per project; never a dialog box.
+- **Report pairs**: the engine and `Ask-Report.ps1` now pick the same `report-pairs.json`; the user's `%APPDATA%` file still comes before the charts-home copy, and `DRAGLINT_CHARTS_DIR` overrides both.
+
 ## v2.4.0 -- 2026-12-23
 
 Extraction (extractor 2.4.0) and resolution (resolver 2.4.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls.
@@ -71,7 +77,6 @@ Extraction (extractor 2.4.0) and resolution (resolver 2.4.0) both changed: the f
 ### Known issues
 - 30 `.dfm` event bindings in the platform libraries drop from `resolved` to `by-name` after the re-parse (probably rows weakened on purpose because a call through the event slot exists); to be confirmed or fixed in 2.5.
 - One call edge is lost: in JVCL `JvJCLUtils.pas` a call to the other `DrawTextW` overload of the same unit stored an `ambiguous` edge in 2.3 and none in 2.4; fix in 2.5.
-- **Missing indexed files (2.5)**: `lint-all` over an index whose files no longer exist on disk (a moved tree, a DB copy) used to scan 0 of them in silence. It now counts them: one stderr line `drag-lint: notice: missing-indexed-files -- N of M indexed file(s) are missing on disk (e.g. <path>); they were not linted -- reindex or point --db at the right tree`, a `missing-indexed-files` row in `--notices-file`, and when ALL are gone exit 2 with `nothing to lint`.
 
 ## v2.3.0 -- 2026-12-22
 

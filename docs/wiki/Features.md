@@ -270,6 +270,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
 | [Lint rules](rules) | 741 rules, 166 fixable; `rules` |  |
+| [lint-all](lint-all) | `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock misuse rules](lock-misuse-rules) | `lint`; `lint-all` |  |

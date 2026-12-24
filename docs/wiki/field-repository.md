@@ -269,13 +269,13 @@ the option AND without a setting, `update-orm` REFUSES a unit whose region 9 alr
 the two ways out (`--timestamp-bind <Unit>.<Routine>`, or `none` to revert on purpose); an `--apply` run exits 1.
 
 **Enumerations with explicit ordinals (2.5).** `gen-orm`, `update-orm` and `gen-dataservice` read the enumeration
-source `MSCTYPES.PAS` from the code folder or its parent (ORM3: `--code-dir COMMON\OBJECTS` finds `COMMON\MSCTYPES.PAS`;
+source `MSCTYPES.PAS` from the code folder or its parent (for example `--code-dir COMMON\OBJECTS` finds `COMMON\MSCTYPES.PAS`;
 read only, never changed). An enumeration declared there with ordinals that are not exactly 0..n -- `stNone = -1`,
 `stLetter = 65`, gaps -- has no RTTI, and the generated units handle it without any:
 
 - the property keeps the enumeration type in the row interface and the row class; the class lists it in a `public`
   section at the end of region 2 (a published property of such a type is E2134). Nothing writes `{$M+}` into an `i` unit;
-  the base interface `IMicObject` must not declare it either (ORM3 removed it);
+  the base interface `IMicObject` must not declare it either;
 - `BinRead` (region 19) and the `_SERVER` Load of a one-byte column (region 8) read the byte, check it against the
   members and call `T.FromByte`; a byte that is no member raises
   `EMicStreamError('ENT25.STATUS: enum byte 7 is not a member of TSampleState')`. Never `ReadEnumByte<T>`, `GetEnumName` or

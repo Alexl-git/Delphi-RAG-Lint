@@ -896,11 +896,9 @@ uses
   DLT.V250lspstderr25.Fixes in 'areas\v250lspstderr25\DLT.V250lspstderr25.Fixes.pas',
   DragLint.Plugin.LspNotices in '..\..\src\delphi-plugin\DragLint.Plugin.LspNotices.pas',
   DLT.Area.V250showmsg25 in 'areas\v250showmsg25\DLT.Area.V250showmsg25.pas',
-  DLT.V250showmsg25.Notices in 'areas\v250showmsg25\DLT.V250showmsg25.Notices.pas';
-  DLT.V240pluginfix24.Fixes in 'areas\v240pluginfix24\DLT.V240pluginfix24.Fixes.pas',
+  DLT.V250showmsg25.Notices in 'areas\v250showmsg25\DLT.V250showmsg25.Notices.pas',
   DLT.Area.V250fixatcursor25 in 'areas\v250fixatcursor25\DLT.Area.V250fixatcursor25.pas',
-  DLT.V250fixatcursor25.RuleAtLine in 'areas\v250fixatcursor25\DLT.V250fixatcursor25.RuleAtLine.pas';
-  DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas',
+  DLT.V250fixatcursor25.RuleAtLine in 'areas\v250fixatcursor25\DLT.V250fixatcursor25.RuleAtLine.pas',
   DLT.Area.V250chartsdir25 in 'areas\v250chartsdir25\DLT.Area.V250chartsdir25.pas',
   DLT.V250chartsdir25.ChartsDir in 'areas\v250chartsdir25\DLT.V250chartsdir25.ChartsDir.pas';
 

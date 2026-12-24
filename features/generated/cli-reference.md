@@ -1769,7 +1769,7 @@ Described in:
 Project-wide lint rule (error): a form, frame or data module whose ancestor class is declared in no project unit and not in the platform library.
 
 ```text
-drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only] [--preview-json]
+drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1781,25 +1781,25 @@ drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--target
 | `--build-config` | `<name>` | build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one. |  |
 | `--rule` | `<id>` | rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules. |  |
 | `--disable` |  | comma list of rule ids switched off for this run. |  |
-| `--output` | `<report.txt>` |  |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--labels` |  | print the finding's rule label (the short text) in front of each message. |  |
-| `--quiet` |  | suppress per-file progress lines written to stderr |  |
 | `--lint-third-party` |  | also lint units outside the project folder (library sources). |  |
 | `--no-preprocess` |  | parse the file as written, without evaluating {$IFDEF} / {$IF} branches. |  |
-| `--shared-db` | `<db>` |  |  |
 | `--library-db` |  | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 | `--no-budget` |  | no time or size budget: the run takes as long as it needs. |  |
 | `--changed-since` | `<rev>` | only files changed since this revision (hg or git rev) are analysed. |  |
 | `--counterpart-db` | `<db>` | the index of the counterpart (tests or main code) used to judge whether a symbol is really unused. |  |
 | `--fix` |  | apply the fixes the rule can compute itself (a mechanical, safe rewrite); findings without a fix are only reported. |  |
-| `--fix-naming` |  |  |  |
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
 | `--fix-rule` | `<id>` | the id of the rule whose finding is fixed or allowed (with --fix-line). |  |
 | `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
+| `--output` | `<report.txt>` |  |  |
+| `--quiet` |  | suppress per-file progress lines written to stderr |  |
+| `--shared-db` | `<db>` |  |  |
+| `--taint-profile` | `strict\|desktop` | the taint source profile (2.4); desktop trusts the command line, environment, own registry / INI and dialog file names; strict is the default. |  |
 | `--preview-json` |  | with --fix: print the certain edits as one refactor-preview/1 JSON document (notes[] for the possible and suggestion tiers) and keep stdout clean; nothing is written. |  |
+| `--fix-naming` |  |  |  |
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
-| `--taint-profile` | `strict\|desktop` | taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names (2.4) |  |
 | `--repo` | `<file.dlrepo>` | the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes. |  |
 | `--notices-file` |  | write the run notices (rule-skipped-budget, lint-edges, stale-index, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only |  |
 | `--notices-in-findings` |  | the 2.3 shape for one release: the notice rows go back into the --json findings array (removed in 2.5) |  |
@@ -1829,6 +1829,7 @@ Described in:
 * [Identifier case mismatch (lint rule)](../../docs/wiki/identifier-case-mismatch.md)
 * [Initialization reaching a unit that initializes later (lint rule)](../../docs/wiki/init-order-hazard.md)
 * [Interfaced object set to nil (lint rule)](../../docs/wiki/interfaced-object-nil-leak.md)
+* [lint-all](../../docs/wiki/lint-all.md)
 * [Lint only what changed since a revision](../../docs/wiki/lint-changed-since.md)
 * [Estimated repair time (lint-all line)](../../docs/wiki/smell-rules-and-repair-time.md)
 * [Lint rules new in 1.65](../../docs/wiki/lint-rules-165.md)
