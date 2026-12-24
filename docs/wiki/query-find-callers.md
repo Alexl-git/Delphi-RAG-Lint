@@ -18,6 +18,24 @@ TFoo.Bar` silently returns 0 rows; `--name Bar` returns the call sites.
 Several `--db` give ONE answer: `--json` is a single array holding every
 database's rows, and the text form ends with one `N caller(s)` total.
 
+## Address sites
+
+A routine can be named without being called: `P := Handler`, `Q := @Handler`, `R.Attach(Handler)`. Such a site takes the
+routine's address. Since 2.6 the plain form marks it, and the total says how many rows it is about:
+
+```
+uSites.pas:27:7  Handler  [address]
+uSites.pas:29:3  Handler
+2 caller(s) (2 exact), address sites, not calls: 1
+```
+
+In `--json` the row carries `"edge": "address"`, before `resolution`; a call has no `edge` key. `--resolved` prints
+`[callback]  [address]`, and the MCP tool `find_callers` shows the same.
+
+A function named as a whole argument (`Add(NextValue)`) can be either. When the called routine has an overload that takes
+exactly the function's result -- the same type, or a class it descends from -- the site is a call, as the compiler
+binds it. When every value overload would need a conversion (`Integer` to `Int64`, `Double` or `Variant`) or another
+number of arguments, and an overload takes a procedural type, the site is an address.
 ## Plain vs `--resolved`
 
 Without `--resolved` the answer is every site whose NAME matches -- complete,
@@ -26,7 +44,7 @@ what the resolver bound, grouped by target:
 
 | You name | `--resolved` lists | Tag |
 |---|---|---|
-| a routine | its resolved call sites (`call_edges`) | `certain` or `ambiguous` |
+| a routine | its resolved call sites (`call_edges`) | `certain` or `ambiguous`; `[callback]  [address]` where its address is taken |
 | a property or field | every bound access (`member_accesses`) | `[certain, read]` / `[certain, write]` |
 | an **enum value** | every bound READ, bare (`cmdDelta`) or qualified (`TCommandID.cmdDelta`) -- one row per site | `[certain, read]` |
 

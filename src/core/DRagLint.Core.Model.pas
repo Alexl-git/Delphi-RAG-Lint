@@ -1384,6 +1384,10 @@ type
     /// RESOLVED_BY_LSP when the edge was bound from a DelphiLSP type fact.</summary>
     /// <remarks>Filled by FindCallersByName (so also FindCallersByNameWithContext) when the column exists.</remarks>
     ResolvedBy: string;
+    /// <summary>2.6 ADDREDGE26: call_edges.edge_kind of the site's edge -- '' for a call, an index without the column or no
+    /// edge, CALL_EDGE_KIND_ADDRESS when the site takes the routine's address (`P:= Proc`, `@Proc`) and does not call it.</summary>
+    /// <remarks>Filled where ResolvedBy is.</remarks>
+    EdgeKind: string;
   end;
 
   /// <summary>v14 (D5): one resolved call-site edge, written by the

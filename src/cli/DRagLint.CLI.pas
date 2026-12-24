@@ -2368,6 +2368,12 @@ begin
   Result:= if AResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '';
 end; // function
 
+{ 2.6 ADDREDGE26: the text tag of a site that takes the routine's address, as find-callees prints it; '' for a call. }
+function EdgeKindSuffix(const AEdgeKind: string): string;
+begin
+  Result:= if AEdgeKind = '' then '' else '  [' + AEdgeKind + ']';
+end; // function
+
 /// <summary>Appends one JSON object per reference to AJArr: id, kind,
 ///  name_text, file_path, start/end line and column, plus `context` when the
 ///  row carries source lines (--context N) and `resolution` (LAST key) when known.</summary>
@@ -2398,6 +2404,7 @@ begin
     { D08 / D10 (owner ruling 2026-11-08): an event firing or a built-in, not a routine call. }
     if R.ExternalKind = EXTERNAL_KIND_INDIRECT then JObj.AddPair('mode', CALLER_MODE_EVENT)
     else if R.ExternalKind = EXTERNAL_KIND_INTRINSIC then JObj.AddPair('mode', CALLER_MODE_BUILT_IN);
+    if R.EdgeKind <> '' then JObj.AddPair('edge', R.EdgeKind); { 2.6 ADDREDGE26: address sites only }
     if R.ResolvedBy <> '' then JObj.AddPair('resolved_by', R.ResolvedBy); { 2.2 LSPS7P: lsp rows only }
     if R.Resolution <> '' then JObj.AddPair('resolution', R.Resolution); { XERJ item 3: LAST key }
     AJArr.AddElement(JObj);
@@ -10951,7 +10958,7 @@ begin
                 { A callback reach is reported WITHOUT a target header -- it is a
                   reach, not a call, and the shape is what keeps the two from
                   being confused. }
-                Writeln(Format('    %s  (%s)  [callback]', [Row.CallerQName, Where]))
+                Writeln(Format('    %s  (%s)  [callback]%s', [Row.CallerQName, Where, EdgeKindSuffix(Row.EdgeKind)]))
               else
               begin
                 { Header per TARGET, not per distinct name -- two OVERLOADS share
@@ -11024,6 +11031,7 @@ begin
       emitted an array per --db -- not a JSON document -- and nothing at all
       under --json when no store had a hit. }
     var TotalRefs:= 0;
+    var AddressSites: Integer:= 0; { 2.6 ADDREDGE26: rows of TotalRefs that take the address }
     var RefFiles: TArray<string>:= nil;
     var PlainDfm: TArray<TDfmBinding>:= nil; { v167 DATAMOD-2 }
     var RefTally: TResolutionTally:= Default(TResolutionTally);
@@ -11081,14 +11089,18 @@ begin
         else
           for var Rf: TReference in Refs do
           begin
-            Writeln(Format('%s:%d:%d  %s%s%s%s', [Store.GetFilePath(Rf.FileId), Rf.StartLine, Rf.StartCol, Rf.NameText, ResolutionSuffix(Rf.Resolution), LspSuffix(Rf.ResolvedBy),
+            Writeln(Format('%s:%d:%d  %s%s%s%s%s', [Store.GetFilePath(Rf.FileId), Rf.StartLine, Rf.StartCol, Rf.NameText, ResolutionSuffix(Rf.Resolution), EdgeKindSuffix(Rf.EdgeKind), LspSuffix(Rf.ResolvedBy),
               if SameText(Rf.Kind, 'write') or SameText(Rf.Kind, 'read') then '  [' + LowerCase(Rf.Kind) + ']'
               else if MatchText(Rf.AccessMode, ['read', 'write', 'readwrite', 'var']) then '  [' + LowerCase(Rf.AccessMode) + ']' else '']));
             if Rf.ContextText <> '' then Writeln('  ' + StringReplace(Rf.ContextText, sLineBreak, sLineBreak + '  ', [rfReplaceAll]));
             RefTally.Add(Rf.Resolution);
           end;
         Inc(TotalRefs, Length(Refs));
-        for var Rf: TReference in Refs do RefFiles:= RefFiles + [Store.GetFilePath(Rf.FileId)];
+        for var Rf: TReference in Refs do
+        begin
+          RefFiles:= RefFiles + [Store.GetFilePath(Rf.FileId)];
+          if Rf.EdgeKind <> '' then Inc(AddressSites);
+        end;
         { v167 DATAMOD-2: the .dfm properties that bind a component of that name (DataSet = dmMain.qryCust), every
           component so named (the plain form is name-based); kind dfm_binding, after the code rows. }
         var StoreDfm: TArray<TDfmBinding>:= DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, nil);  // dl:ok query-in-loop@232a -- REVIEWED 2026-12-05 DATAMOD-2: one DfmBindingsOf call per database of the scope (a handful), each a DIFFERENT store; the refs lookups beside it run per database the same way
@@ -11114,7 +11126,8 @@ begin
       if AArgs.AsJson then Writeln(JRefs.Format(2))
       else
       begin
-        Writeln(Format('%d caller(s)%s', [TotalRefs, (if RefTally.ToText <> '' then ' (' + RefTally.ToText + ')' else '')]));
+        Writeln(Format('%d caller(s)%s%s', [TotalRefs, (if RefTally.ToText <> '' then ' (' + RefTally.ToText + ')' else ''),
+          (if AddressSites > 0 then Format(', address sites, not calls: %d', [AddressSites]) else '')]));
         if Length(PlainDfm) > 0 then
         begin
           Writeln(Format('dfm bindings: %d in %d .dfm file(s)', [Length(PlainDfm), Length(DfmBindingFiles(PlainDfm))]));
