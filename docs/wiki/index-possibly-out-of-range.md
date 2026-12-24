@@ -133,6 +133,28 @@ towards the bound since) is not reported again; the first access carries the fin
 
 Still reported: an index from an unproven parameter, a list or queue filled elsewhere, a call without a guard on its
 not-found value, an array parameter bounded by another parameter's length.
+## Length known from a condition or a literal, and a stale size copy (2.6)
+
+- **Silent:** an index taken from the size of `A` where the code around it shows how many elements `A` holds:
+  inside `if Length(A) > 0 then` (also `>= K`, `<> 0`, `= K`, `High(A) >= 0`, `A <> nil`, joined by `and`; the `else` of the
+  opposite test; a `while` with such a condition), and after `A := [1, 2, 3]` or `TArray<Integer>.Create(1, 2, 3)`. Only appends
+  may stand between the condition or literal and the access.
+- **Reported:** an index copied ONCE from the size (`Hi := High(A)`) while `A` gets shorter before the access or later in the
+  loop around it. A check of `Hi` before the loop does not help:
+
+```pascal
+Hi := High(A);
+if Hi < 0 then Exit;
+for J := 0 to 3 do
+begin
+  Inc(Total, A[Hi]);               // second pass: Hi is past the end
+  SetLength(A, Length(A) - 1);
+end;
+```
+
+  A shrink that leaves the loop (`Exit`, `Break`), a new `Hi := High(A)` after it, or a test of `Hi` against `Length(A)` in the
+  loop keeps it silent.
+
 ## Autofix (risky, MANUAL ONLY)
 
 `drag-lint lint --in <f.pas> --fix --fix-rule index-possibly-out-of-range [--apply]` inserts,
