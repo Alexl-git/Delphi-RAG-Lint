@@ -8499,13 +8499,14 @@ var
   end;
 
   { 2.5 FPFIX25-1: the concatenation is SQL text, not a path: its leftmost operand is a string literal
-    that starts with an SQL statement verb (`Q.Open('SELECT * FROM ' + T)`, FireDAC / dataset Open). }
+    that starts with an SQL statement verb and a blank (`Q.Open('SELECT * FROM ' + T)`, FireDAC / dataset Open).
+    2.5 SQLINJNEG25: a folder named like a verb (`'Update\' + FileName`) is a path. }
   function IsSqlText(const AConcat: TTSNode): Boolean;
   begin
     var Lhs: TTSNode:= AConcat;
     while (not Lhs.IsNull) and (Lhs.NodeType = 'exprBinary') do Lhs:= Lhs.ChildByField('lhs');
     Result:= (not Lhs.IsNull) and (Lhs.NodeType = 'literalString')
-      and TRegEx.IsMatch(NodeStr(Lhs), '^''\s*(SELECT|WITH|INSERT|UPDATE|DELETE|MERGE|EXECUTE|EXEC)\b', [roIgnoreCase]);
+      and TRegEx.IsMatch(NodeStr(Lhs), '^''\s*(SELECT|WITH|INSERT|UPDATE|DELETE|MERGE|EXECUTE|EXEC)(\s|''$)', [roIgnoreCase]);
   end;
 
   procedure Visit(const N: TTSNode);

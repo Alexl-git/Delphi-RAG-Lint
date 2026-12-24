@@ -29,11 +29,11 @@
 ; rejected as "end of literal", so the form was missed. The value may now open with '' followed by a value
 ; character; a lone '' + end of literal ('Password=''' + X: the value is spliced) and a placeholder still do not fire.
 ((literalString) @warn
-  (#match? @warn "(?i)(password|pwd|user id|uid|data source|initial catalog|server)=\\s*([^\\s'%<]|''[^\\s'%<])")
+  (#match? @warn "(?i)(password|pwd|user id|uid|data source|initial catalog|server)=\\s*(?![a-z]+ [a-z]+)([^\\s'%<]|''[^\\s'%<])")
   (#not-match? @warn "(?i)(password|pwd|uid|user id|data source|initial catalog|server)=\\s*\\.\\.\\.")
-  (#not-match? @warn "(?i)(password|pwd|uid|user id|data source|initial catalog|server)=\\s*[a-z]+ [a-z]+")
   (#not-in-scope-text? @warn "unit" "(?i)(TestFramework|DUnitX|TTestCase)"))
 ; TIGHTENED 2026-12-23 (2.5 FPFIX25-5) -- TWO MORE NON-CONNECTION-STRINGS. (1) PROSE: a keyword whose "value" is two plain
 ; lower-case words (`SERVER=not walked: the trace stopped at [01]`, a notes line) is English, not a value an engine can parse.
+; Judged per keyword (2.5 SQLINJNEG25): Password=hunter2 beside a prose Server=my box still fires.
 ; (2) A TEST UNIT (DUnitX / DUnit) builds literal connection strings to test the parameter builder; Server=LOCALHOST there is a
 ; fixture. Password=hunter2 / Server=prod01;... in a non-test unit still fire.
