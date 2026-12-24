@@ -91,7 +91,7 @@
   "cors-allow-any-origin": {"type": "security", "owasp": ["A05:2021"]},
   "create-inside-try": {"type": "reliability"},
   "createprocess-readonly-commandline": {"type": "reliability"},
-  "createprocess-unquoted-path": {"type": "security"},
+  "createprocess-unquoted-path": {"type": "security", "owasp": ["A03:2021"]},
   "credential-compared-to-literal": {"type": "security", "owasp": ["A07:2021"]},
   "credential-exposure": {"type": "security", "owasp": ["A09:2021"]},
   "credential-in-url-or-header": {"type": "security", "owasp": ["A07:2021"]},
