@@ -10,6 +10,9 @@
 ; reports. Known FN: a comment on the NEXT line counts as well.
 ((_ (pp) @warn . (_) @next)
   (#match? @warn "(?i)^\\{\\$\\s*((R|Q)-|(RANGECHECKS|OVERFLOWCHECKS)\\s+OFF)")
-  (#not-match? @next "^(//|\\(\\*|\\{[^$])"))
+  (#not-match? @next "^(//|\\(\\*|\\{[^$])")
+  ; FPFIX25-9: the IDE-generated .dpk header block is boilerplate (see checks-disabled-directive).
+  (#not-in? @warn "package"))
 ((_ (pp) @warn .)
-  (#match? @warn "(?i)^\\{\\$\\s*((R|Q)-|(RANGECHECKS|OVERFLOWCHECKS)\\s+OFF)"))
+  (#match? @warn "(?i)^\\{\\$\\s*((R|Q)-|(RANGECHECKS|OVERFLOWCHECKS)\\s+OFF)")
+  (#not-in? @warn "package"))

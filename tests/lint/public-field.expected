@@ -1,3 +1,5 @@
 # public field Count (10) fires; private FName (8) must not
 public-field 10
 !public-field 8
+# FPFIX25-9: TDto (Value, 16) declares no method or property: a data holder, silent.
+!public-field 16

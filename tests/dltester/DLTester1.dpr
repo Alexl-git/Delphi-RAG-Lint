@@ -687,6 +687,8 @@ uses
   DLT.V240purityg24.MemoCache in 'areas\v240purityg24\DLT.V240purityg24.MemoCache.pas',
   DLT.Area.V240purityg24b in 'areas\v240purityg24b\DLT.Area.V240purityg24b.pas',
   DLT.V240purityg24b.FileRead in 'areas\v240purityg24b\DLT.V240purityg24b.FileRead.pas',
+  DLT.Area.V250fpfix259 in 'areas\v250fpfix259\DLT.Area.V250fpfix259.pas',
+  DLT.V250fpfix259.CheckerFp in 'areas\v250fpfix259\DLT.V250fpfix259.CheckerFp.pas',
   DLT.Area.V240fptails24 in 'areas\v240fptails24\DLT.Area.V240fptails24.pas',
   DLT.V240fptails24.TailFp in 'areas\v240fptails24\DLT.V240fptails24.TailFp.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',

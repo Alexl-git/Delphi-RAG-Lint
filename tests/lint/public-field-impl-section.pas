@@ -5,7 +5,7 @@ interface
 type
   TVisible = class
   public
-    Count: Integer;
+    Count: Integer; procedure Touch;
   end;
 
 implementation
