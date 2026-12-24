@@ -122,14 +122,14 @@ begin
 end;
 
 { True when the first operand of a command line chain of AChain operands starts an unquoted program path. }
-function FirstTokenUnquoted(AUnit: TBugShapeUnit; const AFirst: TTSNode; AChain: Integer): Boolean;
+function FirstTokenUnquoted(AUnit: TBugShapeUnit; const AFirst: TTSNode; AChain: NativeInt): Boolean;
 begin
   var LFirst: TTSNode:= Peel(AUnit, AFirst);
   if LFirst.IsNull then Result:= False
   else if LFirst.NodeType = N_LITERAL then Result:= LiteralPathUnquoted(LiteralValue(AUnit.Text(LFirst)))
   else Result:= (AChain >= 2)
     and not ((LFirst.NodeType = N_CALL) and MatchStr(AUnit.Key(LFirst.ChildByField(F_ENTITY)), QUOTE_FUNCS))
-    and not AUnit.IsConstantName(LFirst);
+    and not AUnit.IsConstantName(LFirst);  // dl:ok side-effect-in-short-circuit@3151 -- INTFP26: IsConstantName fills only the unit's own local-type cache, so a skipped call changes nothing
 end;
 { True when the command line expression ACmd (through casts and one assignment) is an unquoted program path. }
 function CmdUnquoted(AUnit: TBugShapeUnit; const ACall, ACmd: TTSNode): Boolean;

@@ -82,7 +82,7 @@ function CheckLockOnShared(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 begin
   Result:= nil;
   var LCalls: TArray<TTSNode>:= AUnit.Nodes(N_CALL);
-  if LCalls = nil then Exit;
+  if Length(LCalls) = 0 then Exit;
   var LRoot: TTSNode:= LCalls[0];
   while not LRoot.Parent.IsNull do LRoot:= LRoot.Parent;
   var LImplRow: Integer:= ImplementationRow(AUnit.Text(LRoot));
@@ -90,7 +90,7 @@ begin
   var LPublic: TArray<string>:= nil;
   for var LClass: TTSNode in AUnit.Nodes(N_CLASS) do
     if Integer(LClass.StartPoint.Row) < LImplRow then LPublic:= LPublic + [AUnit.ClassKey(LClass)];
-  if LPublic = nil then Exit;
+  if Length(LPublic) = 0 then Exit;
   for var LCall: TTSNode in LCalls do
   begin
     if not MatchStr(AUnit.Key(LCall.ChildByField(F_ENTITY)), ENTER_CALLS) then Continue;

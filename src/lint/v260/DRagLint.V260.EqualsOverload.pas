@@ -2,7 +2,7 @@ unit DRagLint.V260.EqualsOverload;
 
 { `function Equals(const AOther: TFoo): Boolean;` in a class, without an override of Equals(TObject) beside it, is a
   new overload, not the override the author meant: TList.Contains, TDictionary, IndexOf and every other RTL caller go
-  through Equals(TObject) and never reach it. A typed Equals marked eintroduce is a deliberate API method (the author named the hiding) and is not reported. A class that lists IEquatable<T> is exempt: the typed Equals is the
+  through Equals(TObject) and never reach it. A typed Equals marked reintroduce is a deliberate API method (the author named the hiding) and is not reported. A class that lists IEquatable<T> is exempt: the typed Equals is the
   interface method there and the generic comparers do call it. }
 
 interface
@@ -122,17 +122,14 @@ begin
   begin
     var LDecls: TArray<TEqualsDecl>:= nil;
     CollectEquals(AUnit, LClass, LDecls);
-    if LDecls = nil then Continue;
-    if IsRecord(AUnit, LClass) then Continue;
-    if ContainsText(AUnit.Text(LClass), EQUATABLE) then Continue;
+    if (Length(LDecls) = 0) or IsRecord(AUnit, LClass) or ContainsText(AUnit.Text(LClass), EQUATABLE) then Continue;
     var LHasOverride: Boolean:= False;
     for var LDecl: TEqualsDecl in LDecls do
       if LDecl.Overrides then LHasOverride:= True;
-    if LHasOverride then Continue;
     for var LDecl: TEqualsDecl in LDecls do
-      if (LDecl.TypeName <> '') and not LDecl.Reintroduced and (CmpLeaf(Trim(LDecl.TypeName)).ToLower <> ROOT_TYPE)
+      if (LDecl.TypeName <> '') and not LHasOverride and not LDecl.Reintroduced and (CmpLeaf(Trim(LDecl.TypeName)).ToLower <> ROOT_TYPE)
           and (AUnit.Reader.Descends(CmpLeaf(Trim(LDecl.TypeName)), ROOT_CLASS) = tdYes) then
-        Result:= Result + [AUnit.Finding(RULE_EQUALS_OVERLOAD_NOT_OVERRIDE, LDecl.Header,
+        Result:= Result + [AUnit.Finding(RULE_EQUALS_OVERLOAD_NOT_OVERRIDE, LDecl.Header,  // dl:ok side-effect-in-short-circuit@b353 -- INTFP26: Reader is the unit's lazily created class reader and Ready was asked above, so a skipped call changes nothing
           Format(MSG_OVERLOAD, [AUnit.ClassKey(LClass), Trim(LDecl.TypeName)]))];
   end;
 end;

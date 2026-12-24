@@ -1371,7 +1371,7 @@ end;
   a TryGetValue that writes a non-local. }
 procedure TCacheFillBody.CollectInserts;
 begin
-  for var D: TTSNode in FDots do  // dl:ok multiple-loop-jumps@0a7d -- REVIEWED 2026-12-23 EFFRULE26: two filter Continues at the top of the loop
+  for var D: TTSNode in FDots do
   begin
     var Root: string:= TargetRoot(NodeText(D.ChildByField('lhs'), FSrc));
     if not IsState(Root) then Continue;
@@ -1558,7 +1558,7 @@ begin
   try
     if not (RoutineAtWritesOnlyMemo(Path, ASym.ImplStartLine) or (Body.OnlyFills and StateCallsAreFills(ASym, Body))) then
       Exit;
-    for var E: TCallEdge in FStore.GetCallEdgesFromSymbol(ASym.Id) do  // dl:ok multiple-loop-jumps@d9f0 -- REVIEWED 2026-12-23 EFFRULE26: a filter Continue plus the refusing Exit, one line each
+    for var E: TCallEdge in FStore.GetCallEdgesFromSymbol(ASym.Id) do
     begin
       if (E.TargetSymbolId = ASym.Id) or not FFacts.TryGetValue(E.TargetSymbolId, CF) then Continue;
       var CSum: TEffectSummary:= TEffectSummary.Decode(CF.EffectSummary);
@@ -1594,9 +1594,10 @@ begin
         { a record passed by value is a copy: what the routine does to it is gone when it returns }
         var IsObject: Boolean:= SameText(P.Mode, 'const') or
           (FStore.ResolveTypeCategory(P.TypeName, ASym.FileId) in [tcClass, tcInterface]);
-        Result:= Result or InsertsInto(ASym, P.Name) or (IsObject and (AssignsMemberOf(ASym, P.Name) or
-          (ContainsText(SF.EffectWitness, '; receiver ' + P.Name + ' is a parameter') and
-          CallsPlainFieldWriter(ASym, SF.EffectWitness, Visited))));
+        if IsObject and ContainsText(SF.EffectWitness, '; receiver ' + P.Name + ' is a parameter') then
+          Result:= Result or CallsPlainFieldWriter(ASym, SF.EffectWitness, Visited);
+        if IsObject then Result:= Result or AssignsMemberOf(ASym, P.Name);
+        Result:= Result or InsertsInto(ASym, P.Name);
       end;
   finally
     Visited.Free;
@@ -1703,7 +1704,7 @@ const
   CStringHelper = 'TStringHelper';
 begin
   Result:= False;
-  for var R: TReference in FStore.GetUnresolvedCallsFromSymbol(ASym.Id) do  // dl:ok multiple-loop-jumps@d2db -- REVIEWED 2026-12-23 EFFRULE26: a filter Continue plus the refusing Exit, one line each
+  for var R: TReference in FStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
   begin
     var Root: string:= TargetRoot(R.ReceiverText);
     if not ABody.IsState(Root) or MatchText(R.NameText, CCalmMember) or IsRegexMatchCall(R) then Continue;
