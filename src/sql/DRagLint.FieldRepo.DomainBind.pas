@@ -203,7 +203,7 @@ begin
       Result:= Result + [Ref];
 end;
 
-procedure Refuse(const pDomain, pReason: string);
+procedure Refuse(const pDomain, pReason: string); noreturn;
 begin
   raise EDomainBindError.CreateFmt('--domain-bind %s: %s', [pDomain, pReason]);
 end;
