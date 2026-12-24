@@ -3192,7 +3192,7 @@ function ApplyIndexerFingerprint(const AStore: ISymbolStore; const AIndexer: IIn
   See CommitIndexerFingerprint's own comment for why the stamp cannot happen up
   front. }
 procedure CommitIndexerFingerprint(const AStore: ISymbolStore;
-  APreprocess: Boolean; const APlatform, ACfgLimb: string); forward;
+  APreprocess: Boolean; const APlatform, ACfgLimb: string; AKeepRebuildMark: Boolean = False); forward;
 { What a completed --resolve-only may stamp: it walked nothing. See its own comment. }
 procedure CommitAfterResolveOnly(const AStore: ISymbolStore;
   APreprocess: Boolean; const APlatform, ACfgLimb: string; const AWhat: string = 'Resolve-only'); forward;
@@ -5298,7 +5298,7 @@ begin
       the OLD fingerprint in place, so the next run re-parses it. A --resolve-only
       section walked nothing: it stamps only what it can vouch for. }
     if AResolveOnly then CommitAfterResolveOnly(Store, APreprocess, SectionBuild.Platform, SectionCfgLimb)
-    else CommitIndexerFingerprint(Store, APreprocess, SectionBuild.Platform, SectionCfgLimb);
+    else CommitIndexerFingerprint(Store, APreprocess, SectionBuild.Platform, SectionCfgLimb, Length(Peers) > 0);
     { The manifest path must stamp the scan type too, and this is the site that
       matters MOST: nearly every project database is built through
       `index --all --only <Section>`, not through a bare `index`. Stamping only
@@ -5788,6 +5788,52 @@ begin
   end;
 end;
 
+/// <summary>Ends an `index --all` run for the databases that several sections share: clears rebuild_in_progress
+/// where every section on the database was built and succeeded (2.6 INDEXTAIL26-2).</summary>
+/// <param name="AItems">The sections this run built.</param>
+/// <param name="AFailed">SectionLabel of each one that failed.</param>
+/// <param name="AResolveOnly">True for --resolve-only: nothing was walked, so no mark is cleared.</param>
+/// <returns>False when a mark that should go could not be read or cleared (said on stderr).</returns>
+/// <remarks>A single section never clears the mark of a shared database (CommitIndexerFingerprint's
+/// AKeepRebuildMark), so a failed or missing one leaves the database reading as unfinished; a note then names the
+/// run that finishes it. Call it when no section is running any more.</remarks>
+function ClearSharedRebuildMarks(const AItems: TArray<TPlanSection>; const AFailed: TArray<string>; AResolveOnly: Boolean): Boolean;
+begin
+  Result:= True;
+  for var K: Integer:= 0 to High(AItems) do
+  begin
+    var Db: string:= AItems[K].DbPath;
+    if (FirstItemOnDb(AItems, Db) <> K) or (Length(SharedDbPeers(AItems[K])) = 0) or not TFile.Exists(Db) then Continue;
+    var Done: TArray<string>:= nil;
+    for var Item: TPlanSection in AItems do
+      if not MatchText(SectionLabel(Item), AFailed) then Done:= Done + [SectionLabel(Item)];
+    var Complete: Boolean:= not AResolveOnly;
+    for var Item: TPlanSection in SharedDbPeers(AItems[K]) + [AItems[K]] do
+      Complete:= Complete and MatchText(SectionLabel(Item), Done);
+    try
+      var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(Db, {AReadOnly=}True);
+      var Marked: Boolean:= Store.GetMetaValue(REBUILD_IN_PROGRESS_META_KEY) <> '';
+      Store:= nil;
+      if not Marked then Continue;
+      if Complete then
+      begin
+        Store:= TSQLiteSymbolStore.Create(Db);
+        Store.SetMetaValue(REBUILD_IN_PROGRESS_META_KEY, '');
+        Store.Checkpoint;
+      end
+      else
+        Writeln(ErrOutput, Format('note: %s stays marked as an unfinished rebuild: not every section on it was built. Finish it with: index --all --only "%s"',
+          [Db, string.Join(',', SectionNamesOnDb(Db))]));
+    except
+      on E: Exception do
+      begin
+        Result:= False;
+        Writeln(ErrOutput, Format('ERROR: %s: the rebuild_in_progress mark could not be cleared: %s: %s', [Db, E.ClassName, E.Message]));
+      end;
+    end;
+  end;
+end;
+
 /// <summary>True when a child still in the pool writes the given database (2.6 INDEXTAIL26).</summary>
 /// <param name="AItems">The plan the pool was filled from.</param>
 /// <param name="APooled">Plan index per pool slot; the first ACount are live.</param>
@@ -6110,6 +6156,7 @@ begin
         Manifest.Settings.ConditionalCopies) then FailedNames:= FailedNames + [SectionLabel(Plan.Items[i])];
     end;
     Result:= ReportFailedSections(FailedNames, Length(Plan.Items));
+    if not ClearSharedRebuildMarks(Plan.Items, FailedNames, AArgs.ResolveOnly) then Result:= 1;
     Exit;
   end;
 
@@ -6325,6 +6372,8 @@ begin
   Writeln(Format('parallel build: %d/%d sections OK (jobs=%d)', [OkCount, TotalSections, EffJobs]));
 
   Result:= ReportFailedSections(FailedNames, TotalSections);
+  if not (WaitBroken or BatchStandDownTaken) then
+    if not ClearSharedRebuildMarks(Plan.Items, FailedNames, AArgs.ResolveOnly) then Result:= 1;
   if BatchStandDownTaken then Result:= CONTROL_EXIT_STOOD_DOWN;
 end; // function
 
@@ -6937,7 +6986,7 @@ begin
 end;
 
 procedure CommitIndexerFingerprint(const AStore: ISymbolStore;
-  APreprocess: Boolean; const APlatform, ACfgLimb: string);
+  APreprocess: Boolean; const APlatform, ACfgLimb: string; AKeepRebuildMark: Boolean = False);
 begin
   var NewFp: string:= IndexerFingerprint(AStore, APreprocess, APlatform, ACfgLimb);
   { grammar_dlls: read the PREVIOUS fingerprint and the rebuild flag before either is rewritten. }
@@ -6966,8 +7015,10 @@ begin
   AStore.SetMetaValue(RESOLVER_FP_KEY, ResolverFingerprint(AStore));
   { B-23: the walk completed, so a --rebuild that cleared this DB is over and
     DbMembership may answer member / notmember again. Same guarantee as above:
-    a killed rebuild never reaches here and its DB keeps reading UNKNOWN. }
-  AStore.SetMetaValue(REBUILD_IN_PROGRESS_META_KEY, '');
+    a killed rebuild never reaches here and its DB keeps reading UNKNOWN.
+    2.6 INDEXTAIL26-2: one section of a SHARED database cannot say that; index --all does, after the
+    last of them (ClearSharedRebuildMarks). }
+  if not AKeepRebuildMark then AStore.SetMetaValue(REBUILD_IN_PROGRESS_META_KEY, '');
 end;
 
 { 1.43 RESOLVE-ONLY-STAMPS-OVER-STALE-PARSES. The stamp after a --resolve-only run,
