@@ -3,6 +3,12 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.6.0 -- unreleased
+
+### Other
+- **ORM date defaults (2.6)**: a default in one of Firebird's other numeric notations (`'01/02/2026'`, `'01.02.2026'`, `'2026/01/02'`) is an `EncodeDate` constant with the meaning the server gives it; the generated `StrToDateTime` raised or swapped day and month depending on the Windows date format.
+- **ORM Save, `--save-form current` (2.6)**: a `TIMESTAMP WITH TIME ZONE` column is set with `.AsSQLTimeStampOffset`; the generated `.Value:=` did not compile (E2010).
+
 ## v2.5.0 -- unreleased
 
 ### Lint

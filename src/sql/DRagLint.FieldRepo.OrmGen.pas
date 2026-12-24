@@ -2432,9 +2432,35 @@ begin
   Result:= Format('  f%s:= %s;', [pField.Name.PadRight(pPad), Value]);
 end;
 
+{ 2.6 ORMRESID26: a date literal in one of Firebird's other numeric notations with the date part rewritten to yyyy-mm-dd, as
+  the server reads it whatever the client's format: the year first with any separator, d.m.yyyy, m/d/yyyy and m-d-yyyy.
+  Anything else comes back unchanged, a two-digit year too: its century depends on the server's current date. }
+function IsoDateLiteral(const pLiteral: string): string;
+const
+  NUMERIC_DATE = '^((?:TIMESTAMP|DATE)?\s*''\s*)(\d{1,4})([-/.])(\d{1,2})\3(\d{1,4})(?!\d)';
+  G_PREFIX = 1;
+  G_FIRST = 2;
+  G_SEPARATOR = 3;
+  G_SECOND_PART = 4;
+  G_THIRD = 5;
+  YEAR_DIGITS = 4;
+begin
+  var M: TMatch:= TRegEx.Match(pLiteral, NUMERIC_DATE, [roIgnoreCase]);
+  if not M.Success then
+    Exit(pLiteral);
+  var First: string:= M.Groups[G_FIRST].Value;
+  var Second: string:= M.Groups[G_SECOND_PART].Value;
+  var Third: string:= M.Groups[G_THIRD].Value;
+  var Date: string:= if (First.Length = YEAR_DIGITS) and (Third.Length < YEAR_DIGITS - 1) then First + '-' + Second + '-' + Third
+    else if (First.Length > 2) or (Third.Length <> YEAR_DIGITS) then ''
+    else if M.Groups[G_SEPARATOR].Value = '.' then Third + '-' + Second + '-' + First
+    else Third + '-' + First + '-' + Second;
+  Result:= if Date = '' then pLiteral else M.Groups[G_PREFIX].Value + Date + pLiteral.Substring(M.Length);
+end;
+
 { 2.5 ORMDEFTS25: the default of a date / time / timestamp column as a Pascal expression that does not depend on the
   Windows date format; '' = pDefault is not an ISO literal ('2026-01-02', '2026-01-02 03:04:05.1230', '08:30:15', with
-  or without the keyword TIMESTAMP / DATE / TIME) that fits the column type. StrToDateTime / StrToSQLTimeStamp of
+  or without the keyword TIMESTAMP / DATE / TIME; IsoDateLiteral adds the other numeric dates) that fits the column type. StrToDateTime / StrToSQLTimeStamp of
   '1899-12-30' raises in Create under every date format but yyyy-mm-dd. TDateTime 0 is 1899-12-30, so that date is 0
   and needs no System.SysUtils; the time part of an earlier date is subtracted, as TDateTime counts it. Firebird keeps
   1/10000 s, TDateTime and TSQLTimeStamp 1 ms: the 4th digit is cut. }
@@ -2462,7 +2488,7 @@ var
 
 begin
   Result:= '';
-  M:= TRegEx.Match(pDefault.Trim, ISO_LITERAL, [roIgnoreCase, roSingleLine]);
+  M:= TRegEx.Match(IsoDateLiteral(pDefault.Trim), ISO_LITERAL, [roIgnoreCase, roSingleLine]);
   if not M.Success then
     Exit;
   var HasDate: Boolean:= Num(G_YEAR) > 0;
@@ -5568,6 +5594,12 @@ begin
     begin
       SectionCode.Add(Format('      if Obj.%s.Year = 0 then QRYSave.Params[%d].Clear', [CurField.GetCurrentFieldName, I]));
       SectionCode.Add(Format('      else QRYSave.Params[%d].AsSQLTimeStamp:= Obj.%s;', [I, CurField.GetCurrentFieldName]));
+    end
+    else if SameText(CurField.VAR_TYPE, 'TSQLTimeStampOffset') and (FSaveForm = osfCurrent) then
+    begin
+      { 2.6 ORMRESID26: a record, so .Value does not compile (E2010); the lines of a TSQLTimeStamp column }
+      SectionCode.Add(Format('      if Obj.%s.Year = 0 then QRYSave.Params[%d].Clear', [CurField.GetCurrentFieldName, I]));
+      SectionCode.Add(Format('      else QRYSave.Params[%d].AsSQLTimeStampOffset:= Obj.%s;', [I, CurField.GetCurrentFieldName]));
     end
     else if CurField.VAR_TYPE.ToUpper = 'BYTE' then
       SectionCode.Add(Format('      Set1Byte(QRYSave.Params[%d], Obj.%s);', [I, CurField.GetCurrentFieldName]))

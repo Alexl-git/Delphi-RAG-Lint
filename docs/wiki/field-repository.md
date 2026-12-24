@@ -250,13 +250,17 @@ Load with `Set1Byte(QRYLoad.ParamByName('X'), Obj.X.ToByte)`: the older `.AsByte
 without a hash as generator output and replaces it (on a copy of a production code base: all 31 such lines, no new
 REFUSED region). `current` is TableTools
 2026-05-19: `.Value`, `.AsWideMemo` (FB-338), `Set1Byte` for an enum, `Clear` when the timestamp `Year = 0`.
+A `TIMESTAMP WITH TIME ZONE` column is a record, so `current` sets it with `.AsSQLTimeStampOffset` and the same `Clear` since 2.6
+(`.Value` did not compile, E2010).
 
 **Date and time defaults (2.5).** Region 3 (`Initialize`) of `u<T>.PAS` writes an ISO column or domain default as a constant
 that no Windows date format changes: `'1899-12-30'` is `0`, `'2026-01-02 03:04:05'` is
 `EncodeDate(2026, 1, 2) + EncodeTime(3, 4, 5, 0)`, and a `TSQLTimeStamp` column wraps it in `DateTimeToSQLTimeStamp(...)`. The
 keyword form (`DEFAULT TIMESTAMP '...'`, `DATE '...'`, `TIME '...'`) reads the same. Up to 2.4 the line was
 `StrToSQLTimeStamp('...')` / `StrToDateTime('...', FormatSettings)`, which raises `EConvertError` in `Create` unless the
-Windows short date is `yyyy-mm-dd`: run `update-orm` over units generated before. A literal in another form (`'01/02/2026'`)
+Windows short date is `yyyy-mm-dd`: run `update-orm` over units generated before. Since 2.6 Firebird's other numeric dates are
+constants too, read as the server reads them: `'01/02/2026'` and `'01-02-2026'` are 2 January, `'01.02.2026'` is 1 February,
+`'2026/01/02'` and `'2026.01.02'` are 2 January. A two-digit year (its century depends on the server's date) or a month name
 keeps the `StrToDateTime` line, and `CURRENT_TIMESTAMP`, `'NOW'` or no default stay `NullSQLTimeStamp` / `0`.
 
 `--timestamp-bind <Unit>.<Routine>` (2.5, opt-in, `update-orm` and `gen-dataservice`) hands every `TSQLTimeStamp`
