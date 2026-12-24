@@ -108,6 +108,7 @@ begin
   Line := AFmt.Italic(Line);
   Line := AFmt.Indent(Line);
   Line := AFmt.Wrap(Line);
+  Line := AFmt.Bold(Line);
 end;
 
 procedure TReport.Describe;
