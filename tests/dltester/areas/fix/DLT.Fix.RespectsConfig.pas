@@ -62,6 +62,7 @@ end;
 procedure TDLFixRespectsConfigTest.DisabledRuleNotReported;
 begin
   Assert.IsTrue(FRows.Parsed, 'positive control: the fix output is a JSON array');
+  Assert.IsTrue(FRows.CountOf('redundant-not-not') > 0, 'positive control: an enabled rule of the same run still reports: ' + FRows.Summary);
   Assert.AreEqual(0, FRows.CountOf('self-assignment'), 'self-assignment rows: ' + FRows.Summary);
 end;
 

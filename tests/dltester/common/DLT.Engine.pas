@@ -73,7 +73,7 @@ type
   TDLEngine = class
   private
     class var FEngineHome: string;
-    class function RunExe(const pArgs: array of string; const pWorkDir: string): TDLRunResult;
+    class function RunExe(const pArgs: array of string; const pWorkDir: string; pAllowCrash: Boolean): TDLRunResult;
   public
     /// <summary>Hard limit of one exe-mode engine call in ms; 0 = ENGINE_EXE_TIMEOUT_MS. A twin that must fail fast when the engine hangs sets it and restores 0 (TWINTIMEOUT 1.71).</summary>
     class var ExeTimeoutMs: Cardinal; // dl:ok mutable-global-variable@t171 -- REVIEWED 2026-12-18 TWINTIMEOUT: test seam, set and restored by the one twin that needs a short bound
@@ -99,7 +99,8 @@ type
     /// <exception cref="EDLEngineBusy">In-process only: another Run is in flight.</exception>
     /// <exception cref="EDLEngineMode">DLTESTER_ENGINE_MODE is unknown, or exe mode finds no engine exe.</exception>
     /// <exception cref="EDirectoryNotFoundException">pWorkDir is given and does not exist (both modes).</exception>
-    class function Run(const pArgs: array of string; const pWorkDir: string = ''): TDLRunResult;
+    /// <param name="pAllowCrash">False (default): a lint / lint-all / query run that crashed (stderr FATAL:, or --json output that is not JSON) FAILS the test (TDLCrashGuard, FATALGUARD25); True for a test whose subject is the crash.</param>
+    class function Run(const pArgs: array of string; const pWorkDir: string = ''; pAllowCrash: Boolean = False): TDLRunResult;
     /// <summary>Run that stays in this process in every engine mode: for a test whose subject IS the in-process engine (its rule
     /// cache, its engine home, its missing control channel), which a spawned engine cannot show.</summary>
     /// <param name="pArgs">As Run.</param>
@@ -109,7 +110,8 @@ type
     /// <exception cref="EDLEngineBusy">Another in-process run is in flight.</exception>
     /// <exception cref="EDirectoryNotFoundException">pWorkDir is given and does not exist.</exception>
     /// <remarks>P4 counts it as an in-process run: never use it in a twin whose PARITY row says exe.</remarks>
-    class function RunInProc(const pArgs: array of string; const pWorkDir: string = ''): TDLRunResult;
+    /// <param name="pAllowCrash">As Run.</param>
+    class function RunInProc(const pArgs: array of string; const pWorkDir: string = ''; pAllowCrash: Boolean = False): TDLRunResult;
     /// <summary>The mode Run uses now, read from DLTESTER_ENGINE_MODE on every call.</summary>
     /// <returns>emInProc for '' or 'inproc', emExe for 'exe' (case-insensitive).</returns>
     /// <exception cref="EDLEngineMode">Any other value: a typo must not silently run in-process.</exception>
@@ -330,7 +332,7 @@ begin
   Result:= TInterlocked.Read(GInProcCount);
 end;
 
-class function TDLEngine.RunExe(const pArgs: array of string; const pWorkDir: string): TDLRunResult;
+class function TDLEngine.RunExe(const pArgs: array of string; const pWorkDir: string; pAllowCrash: Boolean): TDLRunResult;
 begin
   Result:= Default(TDLRunResult);
   CommandLineFor(pArgs); { the same argument rules as in-process: a twin must not pass in one mode only }
@@ -340,7 +342,7 @@ begin
   if Exe = '' then
     raise EDLEngineMode.Create('DLT.Engine: exe mode found no engine (set DLTESTER_ENGINE_EXE or build src\cli)');
   var Limit: Cardinal:= if ExeTimeoutMs = 0 then ENGINE_EXE_TIMEOUT_MS else ExeTimeoutMs;
-  var P: TDLProcResult:= TDLProcess.Run(Exe, pArgs, pWorkDir, Limit);
+  var P: TDLProcResult:= TDLProcess.Run(Exe, pArgs, pWorkDir, Limit, pAllowCrash);
   Result.ExitCode:= P.ExitCode;
   Result.StdOut:= P.StdOut;
   Result.StdErr:= P.StdErr;
@@ -349,12 +351,12 @@ begin
     Result.Escaped:= Format('DLT.Engine: exe mode killed %s after %d ms', [ExtractFileName(Exe), Limit]);
 end;
 
-class function TDLEngine.Run(const pArgs: array of string; const pWorkDir: string): TDLRunResult;
+class function TDLEngine.Run(const pArgs: array of string; const pWorkDir: string; pAllowCrash: Boolean): TDLRunResult;
 begin
-  Result:= if Mode = emExe then RunExe(pArgs, pWorkDir) else RunInProc(pArgs, pWorkDir);
+  Result:= if Mode = emExe then RunExe(pArgs, pWorkDir, pAllowCrash) else RunInProc(pArgs, pWorkDir, pAllowCrash);
 end;
 
-class function TDLEngine.RunInProc(const pArgs: array of string; const pWorkDir: string): TDLRunResult;
+class function TDLEngine.RunInProc(const pArgs: array of string; const pWorkDir: string; pAllowCrash: Boolean): TDLRunResult;
 var
   OutPath, ErrPath: string;
   HOut, HErr, HIn : THandle;
@@ -440,6 +442,7 @@ begin
   finally
     TInterlocked.Exchange(GBusy, 0);
   end;
+  if not pAllowCrash and (Result.Escaped = '') then TDLCrashGuard.Verify(pArgs, Result.ExitCode, Result.StdOut, Result.StdErr);
 end;
 
 initialization

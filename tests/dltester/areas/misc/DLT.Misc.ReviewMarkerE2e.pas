@@ -101,6 +101,8 @@ end;
 
 procedure TDLMiscReviewMarkerE2eTest.HashlessSuppresses;
 begin
+  WriteFixture('  except');
+  Assert.IsTrue(TMisc.Has(Rules, RULE), 'control: the unmarked fixture reports the rule, so the suppression below is real');
   WriteFixture('  except // dl:ok try-except-swallowed');
   Assert.IsFalse(TMisc.Has(Rules, RULE), 'hashless marker suppresses');
 end;
@@ -130,24 +132,34 @@ end;
 
 procedure TDLMiscReviewMarkerE2eTest.CorrectHashSuppresses;
 begin
+  WriteFixture('  except');
+  Assert.IsTrue(TMisc.Has(Rules, RULE), 'control: the unmarked fixture reports the rule, so the suppression below is real');
   WriteFixture('  except // dl:ok try-except-swallowed@' + FHash + ' -- rethrown by the caller');
   Assert.IsFalse(TMisc.Has(Rules, RULE), 'correct hash suppresses');
 end;
 
 procedure TDLMiscReviewMarkerE2eTest.CorrectHashSilent;
 begin
+  WriteFixture('  except');
+  Assert.IsTrue(TMisc.Has(Rules, RULE), 'control: the unmarked fixture reports the rule, so the suppression below is real');
+  WriteFixture('  except // dl:ok try-except-swallowed@dead -- deliberately wrong');
+  Assert.IsTrue(TMisc.Has(Rules, 'review-marker-stale'), 'control: a wrong hash reports stale, so the silence below is real');
   WriteFixture('  except // dl:ok try-except-swallowed@' + FHash + ' -- rethrown by the caller');
   Assert.IsFalse(TMisc.Has(Rules, 'review-marker-stale'), 'correct hash is silent');
 end;
 
 procedure TDLMiscReviewMarkerE2eTest.SurvivesReformat;
 begin
+  WriteFixture('  except');
+  Assert.IsTrue(TMisc.Has(Rules, RULE), 'control: the unmarked fixture reports the rule, so the suppression below is real');
   WriteFixture('      EXCEPT   // dl:ok try-except-swallowed@' + FHash + ' -- rethrown by the caller');
   Assert.IsFalse(TMisc.Has(Rules, RULE), 'survives reindent + recase');
 end;
 
 procedure TDLMiscReviewMarkerE2eTest.NoFalseStaleAfterReformat;
 begin
+  WriteFixture('  except');
+  Assert.IsTrue(TMisc.Has(Rules, RULE), 'control: the unmarked fixture reports the rule, so the suppression below is real');
   WriteFixture('      EXCEPT   // dl:ok try-except-swallowed@' + FHash + ' -- rethrown by the caller');
   Assert.IsFalse(TMisc.Has(Rules, 'review-marker-stale'), 'no false stale after reformat');
 end;

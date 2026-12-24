@@ -174,6 +174,7 @@ end;
 
 procedure TDLT5as2MarkedProseSurvivesTest.RefStaleTextGone;
 begin
+  Assert.IsTrue(FWhole.Contains('<summary>'), 'control: the whole file was read back and carries doc blocks');
   Assert.IsFalse(FWhole.Contains('Stale engine text from an earlier run.'), 'stale text still there');
 end;
 

@@ -131,6 +131,10 @@ begin
   Assert.AreEqual(EXIT_USAGE, R.ExitCode, R.Both);
   Assert.IsTrue(R.StdErr.Contains('ERROR: index: --library-db') and R.StdErr.Contains(pLib), R.StdErr);
   Assert.IsFalse(TFile.Exists(Db), 'nothing written');
+  { positive control: a valid --library-db DOES write its index, so 'nothing written' above is the refusal }
+  var OkDb:= TPath.Combine(FWork, pTag + '-ok.sqlite');
+  Assert.AreEqual(0, TDLEngine.Run(['index', FApp, '--db', OkDb, LIB_FLAG, FLib], FWork).ExitCode, 'control: valid library indexes');
+  Assert.IsTrue(TFile.Exists(OkDb), 'control: the index file is written');
 end;
 
 procedure TDLV169LibraryDbArgTest.IndexRefusesAFolder;
@@ -156,6 +160,8 @@ begin
   var R:= TDLEngine.Run(['index', FApp, '--db', TPath.Combine(FWork, 'none.sqlite'), LIB_FLAG, 'NONE'], FWork);
   Assert.AreEqual(0, R.ExitCode, R.Both);
   Assert.IsFalse(R.StdOut.Contains('+ library-db'), R.StdOut);
+  R:= TDLEngine.Run(['index', FApp, '--db', TPath.Combine(FWork, 'lib-ctl.sqlite'), LIB_FLAG, FLib], FWork);
+  Assert.IsTrue(R.StdOut.Contains('+ library-db'), 'control: a real library prints the line, so its absence for NONE is real: ' + R.StdOut);
 end;
 
 procedure TDLV169LibraryDbArgTest.IndexTakesALibraryFile;
