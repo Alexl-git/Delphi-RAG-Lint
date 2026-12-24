@@ -12,6 +12,7 @@ uses
   , Winapi.Windows
   , DRagLint.Core.JobObject
   , DragLint.Plugin.LspWriteQueue
+  , DragLint.Plugin.LspStderr
   ;
 
 /// <param name="AMsg"><!-- drag-lint:auto type -->const string</param>
@@ -120,6 +121,10 @@ type
       FProcessId      : DWORD                           ;
       FStdInWrite     : THandle                         ;
       FStdOutRead     : THandle                         ;
+      { LSPSTDERR25: the engine's stderr, on its own pipe, drained by a thread. }
+      FStdErrRead     : THandle                         ;
+      FStderrThread   : TLspStderrDrainer               ;
+      FOnStderrLine   : TProc<string>                   ;
       FReaderThread   : TThread                         ;
       FPendingRequests: TDictionary<Integer, TEvent>    ;
       FResponses      : TDictionary<Integer, TJSONValue>;
@@ -423,7 +428,15 @@ type
       /// <seealso cref="DragLint.Plugin.LspClient.TDragLintLspClient.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      procedure AttachPipes(AStdInWrite, AStdOutRead: THandle);
+      procedure AttachPipes(AStdInWrite, AStdOutRead: THandle); overload;
+
+      /// <summary>As the two-handle overload, plus the engine's stderr: a drainer thread logs each
+      /// non-empty line ("lsp stderr: ...") and hands it to OnStderrLine.</summary>
+      /// <param name="AStdInWrite">Write end for frames; owned (closed by Stop).</param>
+      /// <param name="AStdOutRead">Read end of stdout (JSON-RPC only); owned (closed by Stop).</param>
+      /// <param name="AStdErrRead">Read end of stderr; owned (closed by Stop); INVALID_HANDLE_VALUE = none.</param>
+      /// <remarks>Start uses this overload. Stop cancels and joins the drainer within its budget.</remarks>
+      procedure AttachPipes(AStdInWrite, AStdOutRead, AStdErrRead: THandle); overload;
 
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -711,6 +724,9 @@ type
       function ServesProject(const AActiveProject: string): Boolean;
 
       property OnNotification: TLspNotificationHandler read FOnNotification write FOnNotification;
+      /// <summary>Every non-empty engine stderr line, called on the drainer thread (not the main
+      /// thread); set before Start. The line is in the plugin log either way.</summary>
+      property OnStderrLine: TProc<string> read FOnStderrLine write FOnStderrLine;
       /// <summary>Current lifecycle state; never raises.</summary>
       property State    : TDragLintLspState read FState    ;
       /// <summary>The --db list the running server was started with; empty before Start.
@@ -1052,6 +1068,8 @@ begin
   FProcessHandle:= 0;
   FStdInWrite   := INVALID_HANDLE_VALUE;
   FStdOutRead   := INVALID_HANDLE_VALUE;
+  FStdErrRead   := INVALID_HANDLE_VALUE;
+  FStderrThread := nil;
   FReaderThread:= nil;
   FState    := dlsDown;
   FLastError:= '';
@@ -1108,10 +1126,23 @@ end;
 
 procedure TDragLintLspClient.AttachPipes(AStdInWrite, AStdOutRead: THandle);
 begin
+  AttachPipes(AStdInWrite, AStdOutRead, INVALID_HANDLE_VALUE);
+end;
+
+procedure TDragLintLspClient.AttachPipes(AStdInWrite, AStdOutRead, AStdErrRead: THandle);
+begin
   FStdInWrite:= AStdInWrite;
   FStdOutRead:= AStdOutRead;
+  FStdErrRead:= AStdErrRead;
   StartWorkers;
   FReaderThread:= TLspReaderThread.Create(Self, FStdOutRead);
+  if FStdErrRead <> INVALID_HANDLE_VALUE then
+    FStderrThread:= TLspStderrDrainer.Create(FStdErrRead,
+      procedure(ALine: string)
+      begin
+        DebugLog('lsp stderr: ' + ALine);
+        if Assigned(FOnStderrLine) then FOnStderrLine(ALine);
+      end);
 end;
 
 { Called by the ticker thread. An async request past its budget gets ONE
@@ -1284,7 +1315,9 @@ var
   hWriteIn : THandle            ;
   hReadOut : THandle            ;
   hWriteOut: THandle            ;
-  SI       : TStartupInfoW      ;
+  hReadErr : THandle            ;  // dl:ok local-var-casing@5807 -- REVIEWED 2026-12-23 LSPSTDERR25: same h-prefixed handle style as the neighbouring hReadIn/hWriteOut locals of Start
+  hWriteErr: THandle            ;  // dl:ok local-var-casing@ab68 -- REVIEWED 2026-12-23 LSPSTDERR25: same h-prefixed handle style as the neighbouring hReadIn/hWriteOut locals of Start
+  SI      : TStartupInfoW      ;
   PI       : TProcessInformation;
   CmdLine  : string             ;
   CmdLineW : array of WideChar  ;
@@ -1325,12 +1358,24 @@ begin
   { don't let child inherit the read end }
   SetHandleInformation(hReadOut, HANDLE_FLAG_INHERIT, 0);
 
+  { stderr pipe (LSPSTDERR25): its OWN pipe, so a stderr note never lands inside the
+    Content-Length framed JSON-RPC stream; a drainer thread logs it }
+  if not CreatePipe(hReadErr, hWriteErr, @SA, 0) then
+  begin
+    CloseHandle(hReadIn  );
+    CloseHandle(hWriteIn );
+    CloseHandle(hReadOut );
+    CloseHandle(hWriteOut);
+    Exit;
+  end;
+  SetHandleInformation(hReadErr, HANDLE_FLAG_INHERIT, 0);
+
   ZeroMemory(@SI, SizeOf(SI));
   SI.cb:= SizeOf(SI);
   SI.dwFlags   := STARTF_USESTDHANDLES;
   SI.hStdInput := hReadIn;
   SI.hStdOutput:= hWriteOut;
-  SI.hStdError := hWriteOut;
+  SI.hStdError := hWriteErr;
 
   ZeroMemory(@PI, SizeOf(PI));
 
@@ -1358,6 +1403,8 @@ begin
     CloseHandle(hWriteIn );
     CloseHandle(hReadOut );
     CloseHandle(hWriteOut);
+    CloseHandle(hReadErr );
+    CloseHandle(hWriteErr);
     Exit;
   end;
   DebugLog('Start: CreateProcessW OK, ProcessId=' + IntToStr(PI.dwProcessId));
@@ -1365,6 +1412,7 @@ begin
   { Close child-side handles in the parent }
   CloseHandle(hReadIn  );
   CloseHandle(hWriteOut);
+  CloseHandle(hWriteErr);
   CloseHandle(PI.hThread);
 
   FProcessHandle:= PI.hProcess;
@@ -1381,7 +1429,7 @@ begin
   end;
   { v0.47: OS force-kills the engine when the IDE process dies (crash/kill too). }
   AssignToDragLintJob(FProcessHandle);
-  AttachPipes(hWriteIn, hReadOut);
+  AttachPipes(hWriteIn, hReadOut, hReadErr);
   Result:= True;
   DebugLog('Start: success, reader thread launched');
 end; // function
@@ -1459,6 +1507,12 @@ begin
     CloseHandle(FStdOutRead);
     FStdOutRead:= INVALID_HANDLE_VALUE;
   end;
+  if FStdErrRead <> INVALID_HANDLE_VALUE then
+  begin
+    if Assigned(FStderrThread) then CancelSynchronousIo(FStderrThread.Handle);
+    CloseHandle(FStdErrRead);
+    FStdErrRead:= INVALID_HANDLE_VALUE;
+  end;
   Step('pipes closed');
 
   { Step 3: join the reader within what is left of the budget. WaitForSingleObject
@@ -1475,6 +1529,14 @@ begin
     end
     else Step('reader did NOT exit in budget -- abandoned to keep the IDE responsive');
     FReaderThread:= nil;
+  end;
+  { Step 3b: the stderr drainer, same budget and same abandon rule. }
+  if Assigned(FStderrThread) then
+  begin
+    FStderrThread.Terminate;
+    if JoinOrPin(FStderrThread, Left, 'lsp stderr') then FStderrThread.Free
+    else Step('stderr drainer did NOT exit in budget -- abandoned');
+    FStderrThread:= nil;
   end;
 
   { Step 4: reap the child. v0.40.8h: the exe image lock is released only once
