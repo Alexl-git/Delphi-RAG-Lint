@@ -237,9 +237,11 @@ procedure TDLV260FieldTextSize.Refused(const pRepo, pSize, pCode, pNamed: string
 var
   VBefore: TBytes;
   VText: string;
+  VCode: Integer;
 begin
   VBefore := TFile.ReadAllBytes(pRepo);
-  Assert.AreEqual(EXIT_REFUSED, Import(pRepo, ['--text-size', pSize, '--apply'], VText), pSize + ': ' + VText);
+  VCode := Import(pRepo, ['--text-size', pSize, '--apply'], VText);
+  Assert.AreEqual(EXIT_REFUSED, VCode, pSize + ': ' + VText);
   Assert.IsTrue(VText.Contains('REFUSED ' + pCode), pSize + ': ' + VText);
   Assert.IsTrue(VText.Contains(pNamed), pSize + ' must name ' + pNamed + ': ' + VText);
   Assert.IsTrue(SameBytes(VBefore, TFile.ReadAllBytes(pRepo)), pSize + ' changed the repository');
@@ -268,6 +270,7 @@ var
   VKey: TFbConstraint;
   VSizes: TArray<TImportTextSize>;
   VBad: string;
+  VTaken: Boolean;
 begin
   VTable := Default(TModuleImportTable);
   VTable.Name := 'CODES';
@@ -283,9 +286,12 @@ begin
   VPlan.Tables := [VTable];
   VPlan.Model.Columns := [VColumn];
   VPlan.Model.Constraints := [VKey];
-  Assert.IsTrue(ParseTextSizes(['CODES.CODE=50'], VSizes, VBad), VBad);
-  Assert.IsTrue(CheckTextSizes(VPlan, VSizes), 'control: a key column takes a VARCHAR size: ' + VPlan.RefusalMessage);
-  Assert.IsTrue(ParseTextSizes(['CODES.CODE=text'], VSizes, VBad), VBad);
+  VTaken := ParseTextSizes(['CODES.CODE=50'], VSizes, VBad);
+  Assert.IsTrue(VTaken, VBad);
+  VTaken := CheckTextSizes(VPlan, VSizes);
+  Assert.IsTrue(VTaken, 'control: a key column takes a VARCHAR size: ' + VPlan.RefusalMessage);
+  VTaken := ParseTextSizes(['CODES.CODE=text'], VSizes, VBad);
+  Assert.IsTrue(VTaken, VBad);
   Assert.IsFalse(CheckTextSizes(VPlan, VSizes), 'a key column cannot be a BLOB');
   Assert.AreEqual(E_TEXT_SIZE, VPlan.RefusalCode);
   Assert.IsTrue(VPlan.RefusalMessage.Contains('CODES.CODE'), VPlan.RefusalMessage);

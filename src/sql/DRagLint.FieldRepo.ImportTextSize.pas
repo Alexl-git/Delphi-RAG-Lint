@@ -363,7 +363,7 @@ procedure SizeDomain(pRepo: TFDConnection; var pPlan: TModuleImportPlan; const p
 var
   VDomain: TFbDomain;
   VQuery: TFDQuery;
-  VOther: string;
+  VOther: TArray<string>;
 begin
   if not ReadDomain(pRepo, pSize.Name, VDomain) then
     Exit;
@@ -372,7 +372,7 @@ begin
   pPlan.Model.Domains := pPlan.Model.Domains + [VDomain];
   if not pSize.FromFlag then
     Exit;
-  VOther := '';
+  VOther := nil;
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
@@ -381,15 +381,15 @@ begin
     while not VQuery.Eof do
     begin
       if not TableIsInPlan(pPlan, VQuery.Fields[0].AsString) then
-        VOther := VOther + ' ' + VQuery.Fields[0].AsString;
+        VOther := VOther + [VQuery.Fields[0].AsString];
       VQuery.Next;
     end;
   finally
     VQuery.Free;
   end;
-  if VOther <> '' then
-    pPlan.Warnings := pPlan.Warnings + [Format('%s %s: tables outside this run use the domain too:%s', [W_TEXT_SIZE,
-      pSize.Name, VOther])];
+  if VOther <> nil then
+    pPlan.Warnings := pPlan.Warnings + [Format('%s %s: tables outside this run use the domain too: %s', [W_TEXT_SIZE,
+      pSize.Name, string.Join(' ', VOther)])];
 end;
 
 { the size in force for a target, -1 when there is none (or it is being removed) }

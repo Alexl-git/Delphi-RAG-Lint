@@ -389,6 +389,26 @@ begin
     Result := nil;
 end;
 
+function TPmConfFixture.SampleColumns: TArray<TPipeModColumn>;
+begin
+  Result := PmConfSampleColumns;
+end;
+
+function TPmConfFixture.SampleRows: TArray<TPipeModRow>;
+begin
+  Result := PmConfSampleRows;
+end;
+
+function TPmConfFixture.NoKeyColumns: TArray<TPipeModColumn>;
+begin
+  Result := PmConfNoKeyColumns;
+end;
+
+function TPmConfFixture.NoKeyRows: TArray<TPipeModRow>;
+begin
+  Result := PmConfNoKeyRows;
+end;
+
 function TPmConfFixture.Table(const pName: string): TPmConfTableSpec;
 begin
   for var VSpec in FTables do
@@ -843,26 +863,6 @@ end;
 function PmConfNoKeyColumns: TArray<TPipeModColumn>;
 begin
   Result := [PmConfColumn('A', pwI32), PmConfColumn('B', pwText)];
-end;
-
-function TPmConfFixture.SampleColumns: TArray<TPipeModColumn>;
-begin
-  Result := PmConfSampleColumns;
-end;
-
-function TPmConfFixture.SampleRows: TArray<TPipeModRow>;
-begin
-  Result := PmConfSampleRows;
-end;
-
-function TPmConfFixture.NoKeyColumns: TArray<TPipeModColumn>;
-begin
-  Result := PmConfNoKeyColumns;
-end;
-
-function TPmConfFixture.NoKeyRows: TArray<TPipeModRow>;
-begin
-  Result := PmConfNoKeyRows;
 end;
 
 function PmConfNoKeyRows: TArray<TPipeModRow>;

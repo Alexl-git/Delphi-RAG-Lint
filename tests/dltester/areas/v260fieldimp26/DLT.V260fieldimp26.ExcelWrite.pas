@@ -82,7 +82,7 @@ begin
   VTarget.Factory :=
     function(const pFaults: string): TPipeModDriverFactory
     begin
-      Result := ExcelDriverFactory();  // dl:ok empty-argument-list -- REVIEWED 2026-12-23 v260 FIELDIMP26: ExcelDriverFactory returns the factory reference; without () Delphi would pass the function itself (E2010)
+      Result := ExcelDriverFactory();
     end;
   VOptions := TPmConfOptions.Defaults(TDLTemp.NewTestDir(AREA, 'conf'));
   VOptions.Groups := pGroups;

@@ -2037,9 +2037,7 @@ begin
   pSink.Add('lost-ack.resumed-equals-uninterrupted', VOk and (VFinal = VChainA), Format('%s %s; final chain %s, ' +
     'uninterrupted %s', [VWhy, VBranch, VFinal, VChainA]));
   { R3: killed mid-blob -- batch 2 holds the 1.5 MiB blob: its R frame and ONE of its two chunks }
-  if not SampleHasBlob then
-    pSink.Skip('mid-blob', 'the kind writes no blob')
-  else
+  if SampleHasBlob then
   begin
     VDir := NewDir('resume-d');
     VOk := Interrupted(VDir, 'conf-rd',
@@ -2052,7 +2050,9 @@ begin
       [VWhy, VCount, VJournalRows, VBranch]));
     pSink.Add('mid-blob.resumed-equals-uninterrupted', VOk and (VFinal = VChainA), Format('final chain %s, ' +
       'uninterrupted %s', [VFinal, VChainA]));
-  end;
+  end
+  else
+    pSink.Skip('mid-blob', 'the kind writes no blob');
   { R4: a table without a key restarts: truncate + reload equals the uninterrupted run }
   VDir := NewDir('resume-e');
   VOk := KilledAfterTwoAcks(pFaults, VDir, 'conf-re', NOKEY_SAMPLE, FFixture.NoKeyColumns, VNoKey, VWhy);
@@ -2320,8 +2320,11 @@ begin
     pSink.Add('claimed-with-job-id', TFile.Exists(VJobFile) and (Trim(TFile.ReadAllText(VJobFile)) = 'conf-own'),
       'no ' + JOB_DIR + '\' + JOB_ID_FILE + ' naming the job');
     if VOk then
-      pSink.Add('new-dir-written', WriteTable(VClient, SAMPLE, FFixture.SampleColumns, PmConfEncodeBatches(
-        FFixture.SampleColumns, FFixture.SampleRows, WRITE_BATCH), 0, '', VWhy), VWhy);
+    begin
+      VOk := WriteTable(VClient, SAMPLE, FFixture.SampleColumns, PmConfEncodeBatches(FFixture.SampleColumns,
+        FFixture.SampleRows, WRITE_BATCH), 0, '', VWhy);
+      pSink.Add('new-dir-written', VOk, VWhy);
+    end;
     VClient.Close;
   finally
     FreeAndNil(VClient);
