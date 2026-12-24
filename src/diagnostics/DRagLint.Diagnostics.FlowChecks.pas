@@ -235,6 +235,19 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function OracleCount: Integer; static;
+    /// <summary>Starts a run over many files (lint-all): "which types does a helper of this name extend" is then
+    /// read once per name for the whole run (2.6 LINTPERF26). Without a run each Check keeps its own answers.</summary>
+    /// <remarks>Pair with EndRunMemo in a finally. Only while the indexes do not change; for the thread that
+    /// opened it. A second call drops what the first kept. The findings are the same with and without it.</remarks>
+    class procedure BeginRunMemo; static;
+    /// <summary>Ends the run BeginRunMemo opened and drops what it kept; does nothing without one.</summary>
+    class procedure EndRunMemo; static;
+    /// <summary>Helper-name questions that went to a store since ResetHelperNameReads (a test seam).</summary>
+    /// <returns>The number of names read, not answered from a kept result.</returns>
+    /// <remarks>Counts every thread; not thread-safe.</remarks>
+    class function HelperNameReads: Integer; static;
+    /// <summary>Sets HelperNameReads back to zero.</summary>
+    class procedure ResetHelperNameReads; static;
   end;
 
 /// <summary>True when a constructor call builds an object that something else frees: a component given an owner, or a thread
@@ -277,6 +290,7 @@ uses
   DRagLint.Analysis.Cfg,
   DRagLint.Analysis.DataFlow,
   System.Math,
+  System.Classes, { TThread: the run memo belongs to the thread that opened it }
   DRagLint.V156.FACTA.Support,
   DRagLint.Lint.RefTypeRules; { TExprTypeReader: the receiver's static type, index fact F1 }
 
@@ -3663,6 +3677,86 @@ begin
 end;
 
 type
+  { TMethodArgModes.HelperTargets' kept answers, shared by the files of a run. }
+  IHelperTargets = interface
+    ['{BDD02A7E-C609-4A2A-9258-5BE8714657F2}']
+    function Map: TDictionary<string, TArray<string>>;
+  end;
+
+  THelperTargets = class(TInterfacedObject, IHelperTargets)
+    strict private
+      FMap: TDictionary<string, TArray<string>>;
+    public
+      constructor Create;
+      destructor Destroy; override;
+      function Map: TDictionary<string, TArray<string>>;
+  end;
+
+  { The open run (TFlowChecker.BeginRunMemo). It keeps its stores alive, so a store freed and another made at the
+    same address are never taken for one. }
+  THelperRun = record
+    Thread    : TThreadID     ; { 0 = no run open }
+    Store     : ISymbolStore  ;
+    Lib       : ISymbolStore  ;
+    Targets   : IHelperTargets;
+  end;
+
+var
+  GHelperRun      : THelperRun;
+  GHelperNameReads: Integer   ; { TFlowChecker.HelperNameReads }
+
+constructor THelperTargets.Create;
+begin
+  inherited Create;
+  FMap:= TDictionary<string, TArray<string>>.Create;
+end;
+
+destructor THelperTargets.Destroy;
+begin
+  FMap.Free;
+  inherited Destroy;
+end;
+
+function THelperTargets.Map: TDictionary<string, TArray<string>>;
+begin
+  Result:= FMap;
+end;
+
+class procedure TFlowChecker.BeginRunMemo;
+begin
+  EndRunMemo;
+  GHelperRun.Thread:= TThread.CurrentThread.ThreadID;
+end;
+
+class procedure TFlowChecker.EndRunMemo;
+begin
+  GHelperRun:= Default(THelperRun);
+end;
+
+class function TFlowChecker.HelperNameReads: Integer;
+begin
+  Result:= GHelperNameReads;
+end;
+
+class procedure TFlowChecker.ResetHelperNameReads;
+begin
+  GHelperNameReads:= 0;
+end;
+
+{ The kept answers for these two stores: the open run's on its own thread, else a new empty set. }
+function HelperTargetsFor(const AStore, ALib: ISymbolStore): IHelperTargets;
+begin
+  if (GHelperRun.Thread = 0) or (GHelperRun.Thread <> TThread.CurrentThread.ThreadID) then Exit(THelperTargets.Create);
+  if (not Assigned(GHelperRun.Targets)) or (GHelperRun.Store <> AStore) or (GHelperRun.Lib <> ALib) then
+  begin
+    GHelperRun.Store  := AStore;
+    GHelperRun.Lib    := ALib;
+    GHelperRun.Targets:= THelperTargets.Create;
+  end;
+  Result:= GHelperRun.Targets;
+end;
+
+type
   /// <summary>What a METHOD does with an argument, from the receiver's static type (index fact F1,
   /// ref_types): receiver type -> the method's overload set over that type's ancestry -> var/out.</summary>
   /// <remarks>Answers pmVar, pmOut or pmConst only when the proof is whole, and pmUnknown otherwise,
@@ -3683,9 +3777,13 @@ type
       FReader: TExprTypeReader;
       FMemo  : TDictionary<string, TParamMode>;
       FFileId: Int64;
+      FTargets: IHelperTargets; { HelperTargets answers: the run's (TFlowChecker.BeginRunMemo) or this file's own }
       { Lower-case used-unit name -> its place in the unit's uses (later = higher); nil until UnitRank first runs. }
       FRank  : TDictionary<string, Integer>;
       function SymbolsOf(const AName: string): TArray<TSymbol>;
+      { The type each helper named AName extends (leaf, lower case; '' = the index did not record it), in store order;
+        nil when no helper has the name. Kept: the owner of every same-named method is asked about, for each method. }
+      function HelperTargets(const AName: string): TArray<string>;
       { True when a helper named AHelperLeaf extends the receiver's type or one of its ancestors (ATypeLeaf /
         AClosure), or names a target the index did not record; a helper of an unrelated type hides nothing. }
       function HelperHides(const AHelperLeaf, ATypeLeaf: string; AIsRecord, AScoped: Boolean;
@@ -3768,6 +3866,7 @@ begin
   FFileId:= AFileId;
   FReader:= TExprTypeReader.Create(AStore, ALib, AFileId, ASrc);
   FMemo  := TDictionary<string, TParamMode>.Create;
+  FTargets:= HelperTargetsFor(AStore, ALib);
 end;
 
 destructor TMethodArgModes.Destroy;
@@ -3784,14 +3883,23 @@ begin
   if FLib <> nil then Result:= Result + FLib.FindSymbolsByExactName(AName);
 end;
 
+function TMethodArgModes.HelperTargets(const AName: string): TArray<string>;
+begin
+  { The key is the name as written: a lookup spelled in another case may answer other rows. }
+  if FTargets.Map.TryGetValue(AName, Result) then Exit;
+  Inc(GHelperNameReads);
+  Result:= nil;
+  for var H: TSymbol in SymbolsOf(AName) do
+    if H.IsHelper then Result:= Result + [LeafName(H.Heritage).ToLower];
+  FTargets.Map.Add(AName, Result);
+end;
+
 function TMethodArgModes.HelperHides(const AHelperLeaf, ATypeLeaf: string; AIsRecord, AScoped: Boolean;
   const AClosure: TArray<string>): Boolean;
 begin
   Result:= False;
-  for var H: TSymbol in SymbolsOf(AHelperLeaf) do
+  for var Target: string in HelperTargets(AHelperLeaf) do
   begin
-    if not H.IsHelper then Continue;
-    var Target: string:= LeafName(H.Heritage).ToLower;
     if (Target = '') or SameText(Target, ATypeLeaf) then Exit(True);
     if AScoped then
     begin

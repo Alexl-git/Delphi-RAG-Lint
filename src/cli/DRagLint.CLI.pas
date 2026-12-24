@@ -34812,9 +34812,11 @@ begin
   V151BeginRun;  { 1.68 LINTPERF3: the v151 lanes may reuse a store answer across the files of this run }
   DRagLint.Diagnostics.AstChecks.TAstChecker.BeginRunMemo; { v170b LINTPERF: enum-bare-read-scoped, same scope }
   DRagLint.Lint.RefTypeRules.TExprTypeReader.BeginRunMemo; { 2.0 LINTSPEED: one load of a file's refs per file, same scope }
+  DRagLint.Diagnostics.FlowChecks.TFlowChecker.BeginRunMemo; { 2.6 LINTPERF26: helper names read once per run, same scope }
   try
     Result:= DoLintAll(AArgs);
   finally
+    DRagLint.Diagnostics.FlowChecks.TFlowChecker.EndRunMemo;
     DRagLint.Lint.RefTypeRules.TExprTypeReader.EndRunMemo;
     DRagLint.Diagnostics.AstChecks.TAstChecker.EndRunMemo;
     V151EndRun;
