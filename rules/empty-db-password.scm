@@ -8,13 +8,13 @@
    rhs: (literalString) @val) @warn
   (#match? @key "(?i)^'(password|pwd|pass|passwd)'$")
   (#match? @val "^''$")
-  (#not-in-scope-text? @warn "routine" "(?i)osauthent[^;]{0,24}(yes|true|on)\\b"))
+  (#not-in-receiver-text? @warn "(?i)osauthent[^;]{0,24}(yes|true|on)\\b"))
 ; (b) X.Password := ''  /  X.Params.Password := ''
 ((assignment
    lhs: (exprDot rhs: (identifier) @prop)
    rhs: (literalString) @val) @warn
   (#match? @prop "(?i)^(password|pwd|dbpassword)$")
   (#match? @val "^''$")
-  (#not-in-scope-text? @warn "routine" "(?i)osauthent[^;]{0,24}(yes|true|on)\\b"))
+  (#not-in-receiver-text? @warn "(?i)osauthent[^;]{0,24}(yes|true|on)\\b"))
 ; 2.5 FPFIX25-5: an empty password beside OSAuthent = Yes in the SAME routine is operating-system (trusted) authentication --
-; the login carries no password on purpose. Only the routine that also switches OS authentication on is exempt.
+; the login carries no password on purpose. 2.6 KNOWN26: only for the connection that switches OS authentication on, not for another one in the routine.
