@@ -4525,6 +4525,10 @@ var
     is '' for closure / folder sections (ResolvePlan, src\index -- extractor-hashed, so not
     touched), so the explicit choice has to reach BuildPlanItem some other way. }
   GIndexAllPlatformArg: string = '';
+  { 2.6 INDEXTAIL26-2: every section the manifest of this `index --all` run builds, BEFORE --only. A section
+    finds the other sections on its database here (SharedDbPeers). nil outside index --all. Not a TPlanSection
+    field, for the same reason as above. }
+  GIndexAllPlan: TArray<TPlanSection> = nil;
 
 /// <summary>The platform whose library a manifest section resolves against.</summary>
 /// <param name="AItem">The plan item; closure roots are the .dpr/.dproj the section builds.</param>
@@ -4673,6 +4677,66 @@ begin
 end;
 
 
+/// <summary>The other sections of this `index --all` manifest that write a section's database (2.6 INDEXTAIL26-2).</summary>
+/// <param name="AItem">The section asked about.</param>
+/// <returns>Its peers in plan order, whether or not --only selected them; nil when the database is its own.</returns>
+/// <remarks>Reads GIndexAllPlan, which DoIndexAll fills; a library section's platforms are separate items.</remarks>
+function SharedDbPeers(const AItem: TPlanSection): TArray<TPlanSection>;
+begin
+  Result:= nil;
+  for var Other: TPlanSection in GIndexAllPlan do
+    if SameFileName(ExpandFileName(Other.DbPath), ExpandFileName(AItem.DbPath))
+       and not (SameText(Other.Name, AItem.Name) and SameText(Other.Platform, AItem.Platform)) then
+      Result:= Result + [Other];
+end;
+
+/// <summary>The files a folder or library section admits, without indexing anything.</summary>
+/// <param name="APeer">The section.</param>
+/// <param name="AWalker">A fresh indexer used only for this walk; its filter and exclude roots are set here.</param>
+/// <returns>What the section's own walk would visit, under its own filter and dedup roots.</returns>
+function FolderSectionFiles(const APeer: TPlanSection; const AWalker: IIndexer): TArray<string>;
+begin
+  Result:= nil;
+  AWalker.SetWalkFilter(APeer.Filter);
+  for var Covered: string in APeer.DedupExcludeRoots do AWalker.AddExcludeRoot(Covered);
+  for var Root: string in APeer.Roots do
+    if TDirectory.Exists(Root) then Result:= Result + AWalker.AdmittedFiles(Root, True)
+    else if TFile.Exists(Root) then Result:= Result + [Root];
+end;
+
+/// <summary>The files a project section covers, without indexing anything.</summary>
+/// <param name="APeer">The section; its roots are project files.</param>
+/// <param name="APlatform">The platform whose library paths end the unit search.</param>
+/// <param name="AFiles">The closure of every root, expanded as the section's own walk expands it.</param>
+/// <returns>False when a project file is missing or yields no source: AFiles is then partial.</returns>
+/// <remarks>The closure is resolved over ALL conditional branches (no define profile), so it is a superset of what
+/// the section indexes: a caller that spares these files never evicts one the section needs.</remarks>
+function ProjectSectionFiles(const APeer: TPlanSection; const APlatform: string; out AFiles: TArray<string>): Boolean;
+begin
+  AFiles:= nil;
+  Result:= True;
+  var Exclude: TArray<string>:= Concat(APeer.Filter.GlobalExclude, APeer.Filter.SectionExclude);
+  var Resolver: DRagLint.Project.Resolver.TProjectResolver:= SectionTargetStudio(APeer).OpenResolver;
+  try
+    var Tail: TArray<string>:= Resolver.ClosureSearchTail(APlatform);
+    var Closure: TClosureResolver:= TClosureResolver.Create(Resolver.ClosureLibraryRoots);
+    try
+      Closure.SetPreprocess(False, Default(TDefineProfile));
+      for var Root: string in APeer.Roots do
+      begin
+        if not TFile.Exists(Root) then Exit(False);
+        var Scope: TArray<string>:= DropExcludedDocs(ExpandProjectScope(Root, ResolveTargetClosure(Closure, Root, Exclude, Tail).Files), Exclude);
+        if not ScopeHasIndexableFile(Scope) then Exit(False);
+        AFiles:= AFiles + Scope;
+      end;
+    finally
+      Closure.Free;
+    end;
+  finally
+    Resolver.Free;
+  end;
+end;
+
 function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@3f75, cyclomatic-complexity@0db5, method-too-long@2d6b, too-many-parameters@5cab -- REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
@@ -4728,6 +4792,7 @@ begin
     Store.Migrate;
     { V-C (1.31.5): a section DB with no files yet has no stale stamp to report. }
     var SecDbWasEmpty: Boolean:= Store.CountFiles = 0;
+    var Peers: TArray<TPlanSection>:= SharedDbPeers(AItem); { 2.6 INDEXTAIL26-2 }
     { Library-first resolve: say BEFORE the walk whether the platform library is ready (and wait or
       refuse when asked); the resolve stage below re-probes. }
     var ItemDproj: string:= '';
@@ -5059,6 +5124,8 @@ begin
       CondIn.SearchPaths:= SectionSearchPaths;
       CondIn.Scope      := SectionScope;
       CondIn.DryEvict   := ANoPrune;
+      for var Peer: TPlanSection in Peers do
+        if Peer.Mode = smClosure then CondIn.KeepOthers:= True; { its copies are in the same project_copies table }
       { 1.70 LIBSPEED2: a NEW section index bound against a READY platform library may take the copies' finished rows
         from a seed, as `index --project --library-db` does. The library the calls pass will bind against (the pre-walk
         gate's) joins the key; the stage below adopts only when that same library is attached. }
@@ -5096,7 +5163,29 @@ begin
     computed and still reported -- as "would remove" -- and nothing is deleted.
     A flag that merely skipped the call would leave an operator facing a
     multi-gigabyte Library sweep with no way to see what it is about to take. }
+    { 2.6 INDEXTAIL26-2: sections that share this database must not evict each other's files, so what the
+      peers cover joins the scope. A peer whose project cannot be resolved covers an unknown set: nothing is
+      evicted then, for the reason given above for this section's own dead projects. }
+    var PeersKnown: Boolean:= True;
     if (Length(DeadProjects) = 0) and (Length(SectionScope) > 0) then
+      for var Peer: TPlanSection in Peers do
+        if Peer.Mode = smClosure then
+        begin
+          var PeerFiles: TArray<string>;
+          if not ProjectSectionFiles(Peer, SectionIndexBuild(Peer, ABuildConfig).Platform, PeerFiles) then
+          begin
+            PeersKnown:= False;
+            Writeln(Format('  scope: nothing evicted -- section %s shares this database and its project resolved no source.', [Peer.Name]));
+          end;
+          SectionScope:= SectionScope + PeerFiles;
+        end
+        else
+        begin
+          var Walker: IIndexer:= TIndexer.Create(Store,
+            [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], ADocs);
+          SectionScope:= SectionScope + FolderSectionFiles(Peer, Walker);
+        end;
+    if (Length(DeadProjects) = 0) and PeersKnown and (Length(SectionScope) > 0) then
     begin
       Evicted:= Store.EvictOutOfScopeFiles(EvictRoots, SectionScope, ANoPrune);
       if Length(Evicted) > 0 then
@@ -5736,6 +5825,8 @@ begin
   // 0 = unlimited (explicit opt-out); positive = new limit.
   if AArgs.MaxFileKBSet then
     for i:= 0 to High(Plan.Items) do begin var PS2:= Plan.Items[i]; PS2.Filter.MaxFileKB:= AArgs.MaxFileKB; Plan.Items[i]:= PS2; end;
+
+  GIndexAllPlan:= PlanBuildable(Plan);
 
   // Apply --only filter: keep only items whose Name is in OnlySections.
   if Length(AArgs.OnlySections) > 0 then
