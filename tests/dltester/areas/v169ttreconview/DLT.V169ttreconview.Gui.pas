@@ -49,6 +49,7 @@ uses
   Winapi.Messages,
   DLT.GuiDriver,
   DLT.GuiStop,
+  DLT.OwnStation,
   DLT.Paths,
   DLT.Process,
   DLT.T4e2.Common;
@@ -134,7 +135,7 @@ var
   W: TWin;
   R: TRect;
 begin
-  if IsWindowVisible(pH) then
+  if TDLGuiStop.Shown(pH) then
   begin
     GetWindowRect(pH, R);
     W.H := pH;
@@ -152,7 +153,7 @@ var
   Pid: DWORD;
 begin
   GetWindowThreadProcessId(pH, Pid);
-  if (Pid = GFormPid) and IsWindowVisible(pH) and SameText(WinClass(pH), FORM_CLASS) then
+  if (Pid = GFormPid) and TDLGuiStop.Shown(pH) and SameText(WinClass(pH), FORM_CLASS) then
     GFormFound := pH;
   Result := GFormFound = 0;
 end;
@@ -412,7 +413,7 @@ procedure TDLV169TtReconViewGuiTest.SetupFixture;
 var
   Why: string;
 begin
-  if TDLGuiStop.ShortOfAtoms(Why) then
+  if TDLGuiStop.ShortOfAtoms(Why) or TDLOwnStation.Lacks('the focus: a click selects a grid row only in a focused grid', Why) then
   begin
     FRec := TC4Rec.Create;
     for var Id: string in CHECKS do

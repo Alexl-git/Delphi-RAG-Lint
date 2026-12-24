@@ -55,6 +55,7 @@ implementation
 uses
   System.IOUtils,
   Winapi.Windows,
+  DLT.OwnStation,
   DLT.Paths,
   DLT.Process,
   DLT.Temp,
@@ -292,6 +293,7 @@ end;
 
 procedure TDLTV210R22ConfirmTest.Menu_EnterRunsTheHighlightedItem(const pTheme: string);
 begin
+  TDLOwnStation.RequireInteractive('the keyboard focus: a menu opens by its letter only in the active window');
   OnOwnDesktop(
     procedure
     var

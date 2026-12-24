@@ -137,3 +137,9 @@ max(requested cap, 30 min); every other shard keeps the requested cap (`--shard-
 `run_dltester.ps1 -Include <x>`: `<x>` is a DUnitX `[Category]`, not an area folder. A category in another case or an area folder name is
 mapped to its categories (`-Include l4ps` runs `lint`; a NOTE says so); a value that is neither stops with exit 2 and the list of known
 categories. A known category that still runs 0 tests prints why (stale exe, or area manifest not linked in `DLTester1.dpr`) instead of a bare FAIL.
+## GUI tests: polite end, atom table, own window station
+
+- `TDLGuiApp`, `TDLProcess` and `TDLAsyncProcess` end a windowed program with WM_CLOSE and kill it only when it is still there after 5 s (`DLT.GuiStop`). Every kill is counted and named on stderr (`DLT.Note: WARNING GUI kill`): a killed VCL program leaves its global atoms in the table of the logon session until sign-out, and a full table stops new VCL programs.
+- A GUI test on a session with fewer than 1,000 free atoms is a SKIP that names the remedy (sign out and in).
+- `DLTester1.exe --own-station ...` (or `DLTESTER_OWN_STATION=1`, which `run_dltester.ps1` passes on; `DLBattery --own-station a,b`) runs the whole tester in a window station that is not the owner's: other atom table, other desktops, no window on his screen. (Testers of one logon session that run at the same time share that station; only an administrator can name a separate one.) Such a station is not interactive; a test that needs a window on the screen or the focus calls `TDLOwnStation.RequireInteractive` and is a SKIP there. Exit code 4 = the station could not be made.
+- One test can move itself: `if TDLOwnStation.Delegated('<unit>.<class>.<method>') then Exit;` (see `DLT.V260guidesk26.PoliteStop`).

@@ -353,7 +353,7 @@ end;
 
 function Visible(pH: HWND): Boolean;
 begin
-  Result:= IsWindowVisible(pH);
+  Result:= TDLGuiStop.Shown(pH);
 end;
 
 function Enabled(pH: HWND): Boolean;

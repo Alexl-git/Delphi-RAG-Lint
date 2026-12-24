@@ -36,6 +36,14 @@ type
     /// <returns>True when the process has ended. False = the caller must kill it; when it had a window, that kill is counted and named on stderr.</returns>
     /// <remarks>A program without a visible window (every console child) returns False at once: nothing is lost for it.</remarks>
     class function CloseWindows(pProcess: THandle; pPid: DWORD; const pDesktop: string = ''; pWaitMs: DWORD = GUI_CLOSE_MS): Boolean; static; // dl:ok default-parameter -- REVIEWED 2026-12-24 INTPS26: test helper, every caller is rebuilt with it
+    /// <summary>Whether this process works on the interactive station (WinSta0), where the owner sees the windows.</summary>
+    /// <returns>True for the interactive station.</returns>
+    class function Interactive: Boolean; static;
+    /// <summary>Whether a window and all its parents are shown. In a window station that is not interactive IsWindowVisible is False for every window; there
+    /// the WS_VISIBLE styles are read, which is the rule IsWindowVisible applies on the screen.</summary>
+    /// <param name="pWnd">The window.</param>
+    /// <returns>True when it is shown.</returns>
+    class function Shown(pWnd: HWND): Boolean; static;
     /// <summary>The first visible window of a process on the desktop of the calling thread, for a failure message.</summary>
     /// <param name="pPid">Process id.</param>
     /// <returns>Its class and caption, 'none' when there is none.</returns>
@@ -53,7 +61,7 @@ type
     /// <param name="pPid">Process id.</param>
     /// <param name="pThread">Id of its main thread.</param>
     /// <param name="pInstance">Its module handle: Windows reuses thread ids, so the name of a dead program can end like this one's.</param>
-    /// <returns>Their names: 2 for a running VCL program and for a killed one (3 when it uses Vcl.Dialogs), none after a clean end.</returns>
+    /// <returns>Their names: 3 for a running VCL program and for a killed one, none after a clean end.</returns>
     class function VclAtoms(pPid, pThread: DWORD; pInstance: HINST): TArray<string>; static;
     /// <summary>Whether the table is too full to start VCL programs.</summary>
     /// <param name="pWhy">Receives the skip text with the remedy, '' when there is room.</param>
@@ -89,19 +97,13 @@ type
   end;
   PCloseSearch = ^TCloseSearch;
 
-{ The style bit, not IsWindowVisible: that one is False for every window in a window station that is not the interactive one. }
-function IsShown(pWnd: HWND): Boolean;
-begin
-  Result := (GetWindowLong(pWnd, GWL_STYLE) and WS_VISIBLE) <> 0;
-end;
-
 function CloseOne(pWnd: HWND; pSearch: LPARAM): BOOL; stdcall;
 var
   Pid: DWORD;
 begin
   Result := True;
   GetWindowThreadProcessId(pWnd, Pid);
-  if (Pid <> PCloseSearch(pSearch).Pid) or not IsShown(pWnd) then
+  if (Pid <> PCloseSearch(pSearch).Pid) or not TDLGuiStop.Shown(pWnd) then
     Exit;
   Inc(PCloseSearch(pSearch).Posted);
   { a disabled window waits for a dialog of its program: the dialog is closed first, this one in a later round }
@@ -177,8 +179,31 @@ begin
   end;
   Result := Ended;
   if HadWindow and not Ended then
-    System.Writeln(ErrOutput, Format('DLT.Note: WARNING GUI kill %d of this run: pid %d did not close within %d ms and is killed; a VCL program leaves its 2 or 3 global atoms behind, %d are free',
+    System.Writeln(ErrOutput, Format('DLT.Note: WARNING GUI kill %d of this run: pid %d did not close within %d ms and is killed; a VCL program leaves its 3 global atoms behind, %d are free',
       [TInterlocked.Increment(FKills), pPid, pWaitMs, FreeAtoms]));
+end;
+
+class function TDLGuiStop.Interactive: Boolean;
+var
+  Flags: TUserObjectFlags;
+  Needed: DWORD;
+begin
+  Win32Check(GetUserObjectInformation(GetProcessWindowStation, UOI_FLAGS, @Flags, SizeOf(Flags), Needed));
+  Result := (Flags.dwFlags and WSF_VISIBLE) <> 0;
+end;
+
+class function TDLGuiStop.Shown(pWnd: HWND): Boolean;
+begin
+  Result := IsWindowVisible(pWnd);
+  if Result or not IsWindow(pWnd) or TDLGuiStop.Interactive then
+    Exit;
+  var Wnd: HWND := pWnd;
+  repeat
+    if (GetWindowLong(Wnd, GWL_STYLE) and WS_VISIBLE) = 0 then
+      Exit;
+    Wnd := GetAncestor(Wnd, GA_PARENT);
+  until (Wnd = 0) or (Wnd = GetDesktopWindow);
+  Result := True;
 end;
 
 class function TDLGuiStop.WindowsOf(pPid: DWORD): string;
@@ -191,7 +216,7 @@ begin
   while Wnd <> 0 do
   begin
     GetWindowThreadProcessId(Wnd, Pid);
-    if (Pid = pPid) and IsShown(Wnd) then
+    if (Pid = pPid) and TDLGuiStop.Shown(Wnd) then
     begin
       SetString(Result, Buffer, GetClassName(Wnd, Buffer, NAME_CHARS));
       var Caption: string;

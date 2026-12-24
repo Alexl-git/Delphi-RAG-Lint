@@ -57,6 +57,8 @@ type
     Tester: string;
     /// <summary>Only these DLTester categories (no catch-all).</summary>
     Categories: TArray<string>;
+    /// <summary>DLTester shards that run in a window station of their own (DLT.OwnStation); 'all' = every shard.</summary>
+    OwnStation: TArray<string>;
     /// <summary>pwsh.exe; '' = found on PATH.</summary>
     Pwsh: string;
     /// <summary>The defaults of run_battery.ps1.</summary>
@@ -157,6 +159,7 @@ uses
   System.IOUtils,
   System.DateUtils,
   System.RegularExpressions,
+  System.StrUtils,
   System.Generics.Defaults,
   DLB.Glob,
   DLB.Spawn,
@@ -275,6 +278,7 @@ begin
       else if A = '--shard-timeout-min' then pOpts.ShardTimeoutMin:= IntValue
       else if A = '--tester' then pOpts.Tester:= Value
       else if A = '--categories' then pOpts.Categories:= SplitPatterns([Value])
+      else if A = '--own-station' then pOpts.OwnStation:= SplitPatterns([Value])
       else if A = '--pwsh' then pOpts.Pwsh:= Value
       else raise EArgumentException.Create('unknown argument: ' + pArgs[I]);
       Inc(I);
@@ -797,6 +801,8 @@ begin
     J.FullPath:= FTesterExe;
     J.ShardName:= Names[I];
     J.ShardArgs:= [Plan[I]];
+    if MatchText(Names[I], FOpt.OwnStation) or MatchText('all', FOpt.OwnStation) then
+      J.ShardArgs:= J.ShardArgs + ['--own-station'];
     J.Rel:= Format('tests/dltester/%s.exe#%s', [FOpt.Tester, J.ShardName]);
     J.Name:= FOpt.Tester + '.exe';
     J.Budget:= TDLBInputs.ShardCapMin(FCapsText, J.ShardName, FOpt.ShardTimeoutMin) * SEC_PER_MIN;

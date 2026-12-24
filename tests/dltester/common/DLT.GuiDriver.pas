@@ -70,7 +70,7 @@ type
     function ViewCount(const pName: string): Integer;
     /// <summary>Whether a control and all its parents are shown.</summary>
     /// <param name="pName">Control name.</param>
-    /// <returns>IsWindowVisible.</returns>
+    /// <returns>TDLGuiStop.Shown.</returns>
     function Shown(const pName: string): Boolean;
     /// <summary>Waits until a control and all its parents are shown.</summary>
     /// <param name="pName">Control name.</param>
@@ -343,7 +343,7 @@ begin
     if Result = 0 then
       Exit;
     GetWindowThreadProcessId(Result, Pid);
-  until (Pid = pPid) and IsWindowVisible(Result);
+  until (Pid = pPid) and TDLGuiStop.Shown(Result);
 end;
 
 constructor TDLGuiApp.Create(const pExe: string; const pArgs: array of string);
@@ -511,7 +511,7 @@ end;
 
 function TDLGuiApp.Shown(const pName: string): Boolean;
 begin
-  Result := IsWindowVisible(Control(pName));
+  Result := TDLGuiStop.Shown(Control(pName));
 end;
 
 function TDLGuiApp.WaitShown(const pName: string): Boolean;

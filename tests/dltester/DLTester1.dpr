@@ -1068,6 +1068,7 @@ uses
   DLT.Ps2604a.BatteryJobsGuard in 'areas\ps2604a\DLT.Ps2604a.BatteryJobsGuard.pas',
   DLT.BdeGate in 'common\DLT.BdeGate.pas',
   DLT.GuiStop in 'common\DLT.GuiStop.pas',
+  DLT.OwnStation in 'common\DLT.OwnStation.pas',
   DLT.Area.Ps2602b in 'areas\ps2602b\DLT.Area.Ps2602b.pas',
   DLT.Ps2602b.Common in 'areas\ps2602b\DLT.Ps2602b.Common.pas',
   DLT.Ps2602b.BdeGate in 'areas\ps2602b\DLT.Ps2602b.BdeGate.pas',
@@ -1111,6 +1112,11 @@ begin
   begin
     PlantedNil:= nil;
     PlantedNil^:= 1;
+  end;
+  if TDLOwnStation.HandleCommandLine(StatusExit) then
+  begin
+    System.ExitCode:= StatusExit;
+    Exit;
   end;
   if TDLTemp.HandleCleanupCommandLine(StatusExit) then
   begin

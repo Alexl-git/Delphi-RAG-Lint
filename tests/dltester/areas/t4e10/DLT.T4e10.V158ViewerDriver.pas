@@ -37,6 +37,7 @@ uses
   System.Classes,
   System.RegularExpressions,
   System.Generics.Collections,
+  DLT.OwnStation,
   DLT.Process,
   DLT.Paths,
   DLT.T4e10.Common;
@@ -354,8 +355,16 @@ begin
 end;
 
 procedure TDLT4e10V158ViewerDriverTest.SetupFixture;
+var
+  Why: string;
 begin
   FRec:= TC4Rec.Create;
+  if TDLOwnStation.Lacks('a WebView2 page on the screen: the page here does not follow a new window size', Why) then
+  begin
+    for var Id: string in Ids do
+      FRec.Add(Id, True, Why);
+    Exit;
+  end;
   var Fx: TT4e10Fx:= TT4e10Fx.Create('t4e10vdrv');
   var Vd: TVd:= TVd.Create;
   var Mine: TArray<string>:= Ids;

@@ -1,11 +1,10 @@
 unit DLT.V260guidesk26.PoliteStop;
 
 /// <summary>The GUI driver ends a program by closing it and kills it only when that fails; a full global atom table skips the GUI tests (INTPS26, 2.6).</summary>
-/// <remarks>The programs are compiled here: one small VCL program, and one plain Windows program that ignores WM_CLOSE (it registers no VCL
-/// atom, so killing it in every run costs nothing). Killing the VCL program leaves 2 atoms behind until sign-out, therefore that control runs
-/// only with DLTESTER_ATOM_KILL_CONTROL=1, which also lowers the free-atom limit (the proof on a nearly full table). A program that could not
-/// register its atoms proves nothing about their removal: such a cycle is repeated, not counted. The atoms are counted by the names one process registers, so other programs on the machine cannot
-/// disturb the counts; the totals of the table are written to stderr as a note.</remarks>
+/// <remarks>The programs are compiled here: one small VCL program, and one plain Windows program that ignores WM_CLOSE. Every test about atoms runs
+/// in the window station of DLT.OwnStation, whose atom table is nearly empty and goes away with the last process in it. Other testers of the
+/// same logon session may work in that station at the same time, so the checks count the names one program registers; the totals go to
+/// stderr as a note.</remarks>
 
 interface
 
@@ -21,21 +20,21 @@ type
     FDir: string;
     FVclExe: string;
     FDeafExe: string;
-    FMinFree: Integer;
     function BuildProgram(const pName, pSource: string): string;
-    procedure StartAndEnd(const pExe: string; out pRunning, pLeft: TArray<string>);
+    function StartAndEnd(const pExe: string; out pLeft: Integer; pKill: Boolean = False): Integer;
+    function InOwnStation(const pMethod: string): Boolean;
   public
-    /// <summary>Compiles both programs; lowers the free-atom limit in the on-demand mode.</summary>
+    /// <summary>Compiles both programs.</summary>
     [SetupFixture] procedure SetupFixture;
-    /// <summary>Restores the limit.</summary>
-    [TearDownFixture] procedure TearDownFixture;
     /// <summary>Five start / end cycles of a VCL program: its atoms are there while it runs (control) and gone afterwards, nothing was killed.</summary>
     [Test] procedure VclProgram_ClosesAndLeavesNoAtom;
     /// <summary>A program that ignores WM_CLOSE is killed, and the kill is counted.</summary>
     [Test] procedure DeafProgram_IsKilledAndCounted;
     /// <summary>The driver is freed on another desktop than the program's: it still closes it politely.</summary>
     [Test] procedure EndFromAnotherDesktop_StillCloses;
-    /// <summary>Control, on demand: a killed VCL program leaves its atoms in the table.</summary>
+    /// <summary>The station of its own: not WinSta0, a nearly empty atom table, and the driver starts its program there and not on WinSta0.</summary>
+    [Test] procedure OwnStation_HoldsTheProgramsOfTheDriver;
+    /// <summary>Control: a killed VCL program leaves its atoms in the table.</summary>
     [Test] procedure KilledVclProgram_LeavesAtoms;
     /// <summary>A table with fewer free atoms than the limit skips a GUI test, names the remedy and does not run the body.</summary>
     [Test] procedure FullAtomTable_SkipsWithTheRemedy;
@@ -46,22 +45,20 @@ implementation
 uses
   Winapi.Windows,
   System.Classes,
-  System.Generics.Collections,
   System.SysUtils,
   System.IOUtils,
   DUnitX.Exceptions,
   DLT.GuiDriver,
   DLT.GuiStop,
+  DLT.OwnStation,
   DLT.Process,
   DLT.T4e.Dcc,
   DLT.Temp;
 
 const
   CYCLES = 5;
-  VCL_ATOMS = 2;
-  MAX_TRIES = 30;
-  ON_DEMAND_MIN_FREE = 50;
-  KILL_ENV = 'DLTESTER_ATOM_KILL_CONTROL';
+  VCL_ATOMS = 3; // Delphi<process>, ControlOfs<module><thread>, WndProcPtr<module><thread>
+  NEARLY_EMPTY = 2_000; // of 16,384: the station also holds what the other testers in it use
   VCL_SOURCE = '''
     program GuiStopVcl;
     uses
@@ -76,10 +73,18 @@ const
       end;
     var
       Main: TMain;
+    function NameOf(H: THandle): string;
+    var
+      Buffer: array[0..255] of Char;
+      Needed: DWORD;
+    begin
+      GetUserObjectInformation(H, UOI_NAME, @Buffer, SizeOf(Buffer), Needed);
+      Result := PChar(@Buffer);
+    end;
     constructor TMain.Create(AOwner: TComponent);
     begin
       inherited CreateNew(AOwner);
-      Caption := 'GuiStopVcl';
+      Caption := NameOf(GetProcessWindowStation) + '\' + NameOf(GetThreadDesktop(GetCurrentThreadId));
     end;
     procedure TMain.CreateWnd;
     begin
@@ -133,94 +138,116 @@ end;
 
 procedure TDLTV260PoliteStopTest.SetupFixture;
 begin
-  FMinFree := TDLGuiStop.MinFreeAtoms;
-  if GetEnvironmentVariable(KILL_ENV) = '1' then
-    TDLGuiStop.MinFreeAtoms := ON_DEMAND_MIN_FREE;
   FDir := TDLTemp.NewTestDir('V260GuiDesk', 'politestop');
   TDirectory.CreateDirectory(FDir);
   FVclExe := BuildProgram('GuiStopVcl', VCL_SOURCE);
   FDeafExe := BuildProgram('GuiStopDeaf', DEAF_SOURCE);
 end;
 
-procedure TDLTV260PoliteStopTest.TearDownFixture;
+/// <summary>Moves the calling test to a station of its own.</summary>
+/// <param name="pMethod">Its method name.</param>
+/// <returns>True inside that station: run the body. False: it ran there already and passed.</returns>
+function TDLTV260PoliteStopTest.InOwnStation(const pMethod: string): Boolean;
 begin
-  TDLGuiStop.MinFreeAtoms := FMinFree;
+  Result := not TDLOwnStation.Delegated('DLT.V260guidesk26.PoliteStop.TDLTV260PoliteStopTest.' + pMethod);
 end;
 
-/// <summary>Starts a program with the driver and frees the driver; counts the VCL atoms of that program while it runs and afterwards.</summary>
-procedure TDLTV260PoliteStopTest.StartAndEnd(const pExe: string; out pRunning, pLeft: TArray<string>);
+/// <summary>Starts a program with the driver and frees the driver.</summary>
+/// <param name="pExe">The program.</param>
+/// <param name="pLeft">How many of its VCL atoms are in the table after its end.</param>
+/// <param name="pKill">Kill it first, as the driver did before.</param>
+/// <returns>How many of its VCL atoms were in the table while it ran.</returns>
+function TDLTV260PoliteStopTest.StartAndEnd(const pExe: string; out pLeft: Integer; pKill: Boolean): Integer;
 var
+  Held: Integer;
   Pid, Thread: DWORD;
   Module: HINST;
-  Running: TArray<string>;
 begin
-  var Before: TArray<string> := TDLGuiStop.AtomNames;
-  Pid := 0;
-  Thread := 0;
-  Module := 0;
-  Running := [];
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      var App: TDLGuiApp;
-      try
-        App := TDLGuiApp.Create(pExe, []);
-      except
-        on EDLGuiDriver do Exit; // it could not even mark its window: no atoms, the caller counts the try
-      end;
+      var App: TDLGuiApp := TDLGuiApp.Create(pExe, []);
       try
         Pid := App.ProcessId;
         Thread := App.MainThreadId;
         Module := App.ModuleInstance;
-        Running := TDLGuiStop.VclAtoms(Pid, Thread, Module);
+        Held := Length(TDLGuiStop.VclAtoms(Pid, Thread, Module));
+        if not pKill then
+          Exit;
+        var Process: THandle := OpenProcess(SYNCHRONIZE or PROCESS_TERMINATE, False, Pid);
+        try
+          TerminateProcess(Process, 1);
+          WaitForSingleObject(Process, GUI_CLOSE_MS);
+        finally
+          CloseHandle(Process);
+        end;
       finally
         App.Free;
       end;
     end);
-  pRunning := Running;
-  pLeft := [];
-  if Pid <> 0 then
-    for var Name: string in TDLGuiStop.VclAtoms(Pid, Thread, Module) do
-      if TArray.IndexOf<string>(Before, Name) < 0 then // else a dead program with the same id left it
-        pLeft := pLeft + [Name];
+  Result := Held;
+  pLeft := Length(TDLGuiStop.VclAtoms(Pid, Thread, Module));
 end;
 
 procedure TDLTV260PoliteStopTest.VclProgram_ClosesAndLeavesNoAtom;
 var
-  Running, Left: TArray<string>;
+  Left: Integer;
 begin
+  if not InOwnStation('VclProgram_ClosesAndLeavesNoAtom') then
+    Exit;
   var Kills: Integer := TDLGuiStop.Kills;
   var Before: Integer := TDLGuiStop.FreeAtoms;
-  var Tries: Integer := 0;
-  var Done: Integer := 0;
-  while (Done < CYCLES) and (Tries < MAX_TRIES) do
+  for var I: Integer := 1 to CYCLES do
   begin
-    Inc(Tries);
-    StartAndEnd(FVclExe, Running, Left);
-    Assert.AreEqual('', string.Join(' ', Left), Format('try %d: atoms left after the end; while it ran: %s', [Tries, string.Join(' ', Running)]));
-    if Length(Running) = VCL_ATOMS then
-      Inc(Done);
+    Assert.AreEqual(VCL_ATOMS, StartAndEnd(FVclExe, Left), Format('control, cycle %d: atoms of the running program', [I]));
+    Assert.AreEqual(0, Left, Format('cycle %d: atoms left after the end', [I]));
   end;
-  Assert.AreEqual(CYCLES, Done, Format('control: programs that held their %d atoms while they ran, in %d tries', [VCL_ATOMS, Tries]));
-  System.Writeln(ErrOutput, Format('DLT.Note: %d polite cycles (%d tries): %d global atoms free before, %d after', [Done, Tries, Before, TDLGuiStop.FreeAtoms]));
+  System.Writeln(ErrOutput, Format('DLT.Note: %d start / close cycles: %d global atoms free before, %d after', [CYCLES, Before, TDLGuiStop.FreeAtoms]));
   Assert.AreEqual(Kills, TDLGuiStop.Kills, 'programs killed');
+end;
+
+procedure TDLTV260PoliteStopTest.OwnStation_HoldsTheProgramsOfTheDriver;
+var
+  Desk: string;
+begin
+  if not InOwnStation('OwnStation_HoldsTheProgramsOfTheDriver') then
+    Exit;
+  Assert.IsFalse(TDLGuiStop.Interactive, 'the station is not the interactive one');
+  var Used: Integer := Length(TDLGuiStop.AtomNames);
+  System.Writeln(ErrOutput, Format('DLT.Note: %d global atoms used in %s', [Used, TDLGuiStop.ThreadDesktop]));
+  Assert.IsTrue(Used < NEARLY_EMPTY, Format('%d global atoms used at the start', [Used]));
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var App: TDLGuiApp := TDLGuiApp.Create(FVclExe, []);
+      try
+        Desk := TDLGuiStop.WindowsOf(App.ProcessId); // class and caption; the program writes the station and the desktop it really is on
+      finally
+        App.Free;
+      end;
+      Assert.IsTrue(Desk.Contains('"' + TDLGuiStop.ThreadDesktop + '"'), 'the program started on ' + Desk + ', the tester works on ' + TDLGuiStop.ThreadDesktop);
+    end);
+  Assert.IsFalse(Desk.Contains('WinSta0'), 'never on WinSta0, got ' + Desk);
 end;
 
 procedure TDLTV260PoliteStopTest.DeafProgram_IsKilledAndCounted;
 var
-  Running, Left: TArray<string>;
+  Left: Integer;
 begin
+  if not InOwnStation('DeafProgram_IsKilledAndCounted') then
+    Exit;
   var Kills: Integer := TDLGuiStop.Kills;
-  StartAndEnd(FDeafExe, Running, Left);
+  StartAndEnd(FDeafExe, Left);
   Assert.AreEqual(Kills + 1, TDLGuiStop.Kills, 'the kill is counted');
 end;
-
 procedure TDLTV260PoliteStopTest.EndFromAnotherDesktop_StillCloses;
 var
   Pid, Thread: DWORD;
   Module: HINST;
   Ended: Boolean;
 begin
+  if not InOwnStation('EndFromAnotherDesktop_StillCloses') then
+    Exit;
   var Kills: Integer := TDLGuiStop.Kills;
   TDLGuiApp.OnOwnDesktop(
     procedure
@@ -259,49 +286,15 @@ end;
 
 procedure TDLTV260PoliteStopTest.KilledVclProgram_LeavesAtoms;
 var
-  Pid, Thread: DWORD;
-  Module: HINST;
+  Left: Integer;
 begin
-  if GetEnvironmentVariable(KILL_ENV) <> '1' then
-    Assert.Pass('SKIP: this control leaves 2 atoms in the table until sign-out, it runs only with ' + KILL_ENV + '=1');
+  if not InOwnStation('KilledVclProgram_LeavesAtoms') then
+    Exit;
   var Before: Integer := TDLGuiStop.FreeAtoms;
-  var Held: Integer := 0;
-  for var I: Integer := 1 to MAX_TRIES do
-  begin
-    if Held = VCL_ATOMS then
-      Break;
-    TDLGuiApp.OnOwnDesktop(
-      procedure
-      begin
-        var App: TDLGuiApp;
-        try
-          App := TDLGuiApp.Create(FVclExe, []);
-        except
-          on EDLGuiDriver do Exit; // no atoms to leave: next try
-        end;
-        try
-          Pid := App.ProcessId;
-          Thread := App.MainThreadId;
-          Module := App.ModuleInstance;
-          Held := Length(TDLGuiStop.VclAtoms(Pid, Thread, Module));
-          if Held <> VCL_ATOMS then
-            Exit;
-          var Process: THandle := OpenProcess(SYNCHRONIZE or PROCESS_TERMINATE, False, Pid);
-          try
-            TerminateProcess(Process, 1);
-            WaitForSingleObject(Process, GUI_CLOSE_MS);
-          finally
-            CloseHandle(Process);
-          end;
-        finally
-          App.Free;
-        end;
-      end);
-  end;
+  StartAndEnd(FVclExe, Left, True);
   System.Writeln(ErrOutput, Format('DLT.Note: 1 killed VCL program: %d global atoms free before, %d after', [Before, TDLGuiStop.FreeAtoms]));
-  Assert.AreEqual(VCL_ATOMS, Integer(Length(TDLGuiStop.VclAtoms(Pid, Thread, Module))), 'atoms a killed program leaves');
+  Assert.AreEqual(VCL_ATOMS, Left, 'atoms a killed program leaves');
 end;
-
 procedure TDLTV260PoliteStopTest.FullAtomTable_SkipsWithTheRemedy;
 const
   MORE_THAN_THE_TABLE = 20_000;
