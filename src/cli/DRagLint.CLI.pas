@@ -1602,7 +1602,12 @@ begin
       Inc(i);
       Result.HoldOwner:= ParamStr(i);
     end
-    else if (A = '--exe-dir') and (i < ParamCount) then begin Inc(i); Result.ExeDir:= ParamStr(i); Result.ExeDirSet:= True; end
+    else if (A = '--exe-dir') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.ExeDir   := ParamStr(i);
+      Result.ExeDirSet:= True;
+    end
     else if (A = '--wait') and (i < ParamCount) then begin Inc(i); Result.WaitSeconds:= StrToIntDef(ParamStr(i), 0); end
     else if (A = '--stall-exit-min') and (i < ParamCount) then
     begin

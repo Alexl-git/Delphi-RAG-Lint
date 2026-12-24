@@ -14,7 +14,6 @@ uses
   , TreeSitter
   , DRagLint.Core    .Model
   , DRagLint.Core    .Versions // dl:unit DRagLint.Core.Versions accepted -- INDEXER_FINGERPRINT_META_KEY: the stamp each --db is reported with at startup; LIBRARY_RESOLVE_STATE_META_KEY: the lf-marker key
-  , DRagLint.Core    .IndexRunState { 2.6: the note on an index whose last run did not finish }
   , DRagLint.Core    .ControlChannel { W3: the maintenance control channel the lsp host cooperates with in Run }
   , DRagLint.Core    .Interfaces
   , DRagLint.Core    .Encoding
@@ -2651,6 +2650,7 @@ function IsRepositoryRoot(const ADir: string): Boolean;  // dl:ok unused-public-
 implementation
 
 uses
+  DRagLint.Core.IndexRunState, { 2.6: the note on an index whose last run did not finish }
   DRagLint.Core.DirWalk, { v240 DIRWALK24: ParentDirOrEmpty -- the drive-root-safe parent step }
   System.StrUtils, { LSP-1 CORE: MatchText }
   System.Diagnostics, { v152 ASYNC: TStopwatch -- the per-section hover timing }

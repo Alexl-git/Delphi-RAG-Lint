@@ -248,10 +248,13 @@ end; // function
 
 function QueryFullProcessImageNameW(hProcess: THandle; dwFlags: DWORD; lpExeName: LPWSTR; var lpdwSize: DWORD): BOOL; stdcall; external kernel32;
 
+const
+  PATH_BUFFER_CHARS = MAX_PATH * 4; { a longer path reads as 'unknown', so that engine is not asked }
+
 { One spelling per folder: junctions, subst drives and 8.3 names resolved. '' = no such folder. }
 function CanonicalFolder(const AFolder: string): string;
 var
-  Buf: array[0..MAX_PATH * 4] of Char;
+  Buf: array[0..PATH_BUFFER_CHARS] of Char;
 begin
   Result:= '';
   var H: THandle:= CreateFile(PChar(ExpandFileName(AFolder)), 0, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, nil,
@@ -268,7 +271,7 @@ end;
 { The folder of the exe a process runs, as CanonicalFolder spells it. '' = the process is gone or cannot be read. }
 function ExeFolderOfPid(APid: Cardinal): string;
 var
-  Buf: array[0..MAX_PATH * 4] of Char;
+  Buf: array[0..PATH_BUFFER_CHARS] of Char;
 begin
   Result:= '';
   var H: THandle:= OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION_ACCESS, False, APid);

@@ -2,7 +2,7 @@ unit DRagLint.CLI.IndexRunMark;
 
 /// <summary>Writes the "started, not finished" mark of an index run (DRagLint.Core.IndexRunState) into its database.</summary>
 /// <remarks>The counters are written inside the walk's file batch, so a kill rolls them back together with the files of that
-/// batch: what a reader sees is what is stored. Order: BeginIndexRunMark after every refusal and before the walk; ExpectIndexRunFiles /
+/// batch: what a reader sees is what is stored. Order: BeginTargetRunMark / BeginSectionRunMark after every refusal and before the walk; ExpectIndexRunFiles /
 /// ExpectIndexRunFolder while it walks; TickIndexRunMark from the storage layer's between-files gate;
 /// IndexRunFilesDone before the link stages; FinishIndexRunMark after the fingerprint is stamped. One run at a
 /// time per process (`index --all` builds its sections one after the other). The store and the indexer are
@@ -16,28 +16,8 @@ uses
   , DRagLint.Index.Plan
   , DRagLint.CLI.Common;
 
-type
-  /// <summary>What a run covers, which decides the marks it removes when it completes.</summary>
-  TIndexRunCover = (
-    /// <summary>The whole database: a project, a manifest section, a library scan, any --rebuild.</summary>
-    ircDatabase,
-    /// <summary>One folder: its own mark and those of targets inside it.</summary>
-    ircFolder,
-    /// <summary>One file: its own mark.</summary>
-    ircFile,
-    /// <summary>No file (--resolve-only): it completes the links only.</summary>
-    ircLinks);
-
-/// <summary>Marks the database as "an index run started and has not finished".</summary>
-/// <param name="AStore">The writer store of the run.</param>
-/// <param name="AIndexer">The run's indexer (its up-to-date count is read).</param>
-/// <param name="ATarget">What is indexed: project file, folder, file or section roots.</param>
-/// <param name="ACommand">The command line that finishes the run, shown by readers.</param>
-/// <param name="ACover">What the run covers.</param>
-procedure BeginIndexRunMark(const AStore: ISymbolStore; const AIndexer: IIndexer; const ATarget, ACommand: string; ACover: TIndexRunCover);
-
-/// <summary>Marks the database of an `index <target>` / `index --project` run (BeginIndexRunMark with the target, the cover
-/// and the finishing command taken from the command line).</summary>
+/// <summary>Marks the database of an `index <target>` / `index --project` run as started and not finished; the target,
+/// what the run covers and the finishing command come from the command line.</summary>
 /// <param name="AStore">The writer store of the run.</param>
 /// <param name="AIndexer">The run's indexer.</param>
 /// <param name="AArgs">The parsed command line.</param>
@@ -95,6 +75,17 @@ const
   TICK_WRITE_MS = 1000; { one schema_meta write a second: exact enough, and free beside a parse }
 
 type
+  /// <summary>What a run covers, which decides the marks it removes when it completes.</summary>
+  TIndexRunCover = (
+    /// <summary>The whole database: a project, a manifest section, a library scan, any --rebuild.</summary>
+    ircDatabase,
+    /// <summary>One folder: its own mark and those of targets inside it.</summary>
+    ircFolder,
+    /// <summary>One file: its own mark.</summary>
+    ircFile,
+    /// <summary>No file (--resolve-only): it completes the links only.</summary>
+    ircLinks);
+
   TActiveRun = record
     StoreObj   : TObject; { identity only }
     Indexer    : Pointer; { an IIndexer without a reference count }
@@ -108,7 +99,7 @@ type
   end;
 
 var
-  GRun: TActiveRun; // dl:ok mutable-global-variable -- one index run per process, like Storage.GFileTxGate that calls this
+  GRun: TActiveRun; // one index run per process, like Storage.GFileTxGate that calls this
 
 function SkippedSoFar: Integer;
 begin
