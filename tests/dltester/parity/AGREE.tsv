@@ -2048,3 +2048,5 @@ autotest__run_battery_jobs_guard	2abe56a19	PASS	PASS	exe
 lint-store__enclosing-attribution__verify	ac84dba89	PASS	PASS	exe
 pipemod__firebird__run_fb_regen_profile	2a27afa43	PASS	PASS	exe
 autotest__run_unwith	6732394fd	PASS	PASS	exe
+autotest__run_extractor_version_guard	2abe56a19	PASS	PASS	exe
+autotest__run_feature_registry_guard	2abe56a19	PASS	PASS	exe

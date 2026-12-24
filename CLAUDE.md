@@ -28,7 +28,7 @@ Spec: `docs\superpowers\specs\2026-10-19-featuregen-design.md` (the 2026-10-05 P
 the PowerShell scripts that did this are retired). `featuregen` below means
 `src\tools\featuregen\featuregen.exe` (not on PATH; run it from the repo root, e.g.
 `.\src\tools\featuregen\featuregen.exe --help`, which lists every verb). The gates
-(`tools\featuregen-gate.ps1`, `run_feature_registry_guard.ps1`) rebuild the exe themselves when
+(`tools\featuregen-gate.ps1`, DLTester `DLT.Ps2606a.FeatureRegistryGuard`) rebuild the exe themselves when
 it is missing or older than its sources.
 1. `featuregen add --id .. --title .. --group .. --owner .. --summary .. --intro ..
    --wiki-page .. --surface "<type>:<...> ;; <type>:<...>" --help-what .. --help-when .. --help-example ..
@@ -42,7 +42,7 @@ it is missing or older than its sources.
    site-pages.json) WITH the feature. `WWW\` is NOT in this repo (owner 2026-11-20: not on
    GitHub; it is its own local repo, ignored here): featuregen still writes `WWW\help\dl\` on
    disk and WEBSITE commits it in the WWW repo -- never `git add` anything under `WWW\` here.
-4. `tests\autotest\run_feature_registry_guard.ps1` -- names what is missing.
+4. `tests\dltester\run_dltester.ps1 -Run DLT.Ps2606a.FeatureRegistryGuard` -- names what is missing.
 5. Never hand-edit `Home.md`, `Features.md`, `Feature-Index.md`, `Quick-Help.md`, a
    `dl:registry` block or anything under `WWW\help\dl\`; edit the entry or `features\templates\`
    and regenerate. Groups and teams are data (`--new-group` / `--new-team`).
@@ -80,7 +80,7 @@ re-emit by `file_id`) and a unit dropped from the `.dproj` under a scope root (e
 * `DRAGLINT_EXTRACTOR_VERSION` -- part of the indexer fingerprint; a bump re-parses EVERY DB
   (hours). Bump ONLY when extraction changes: parser/grammar, emitted symbols / refs / uses /
   call edges, or which preprocessor branches parse -- never for lint rules, output, docs,
-  the plugin or the LSP. Guard `tests\autotest\run_extractor_version_guard.ps1`; a missed
+  the plugin or the LSP. Guard `tests\dltester\run_dltester.ps1 -Run DLT.T4fs1.ExtractorVersionGuard`; a missed
   real bump leaves silently stale parses.
 
 ## Encoding

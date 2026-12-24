@@ -403,6 +403,8 @@ try {
   $r = Write-TestCases $doc (Get-SkippedTests "$log.err")
   $pass = $r.Pass; $fail = $r.Fail
   $total = $pass + $fail + $r.Skip
+  # A passing test can still have a line for the reader ("DLT.Note: ", stderr): the version guard's re-pin line after a bump.
+  [IO.File]::ReadAllLines("$log.err") | Where-Object { $_.StartsWith('DLT.Note: ') } | ForEach-Object { Write-Host $_ -ForegroundColor Yellow }
   Write-Host ("DLTESTER {0} shard={1} tests={2} pass={3} fail={4} seconds={5:N1} skip={6}" -f $Tester, $shard, $total, $pass, $fail, $sw.Elapsed.TotalSeconds, $r.Skip)
   # Positive control: a shard that ran nothing is a broken filter, not a pass.
   if ($total -eq 0) {
