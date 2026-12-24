@@ -246,3 +246,32 @@ autotest__run_v166_GATE_B_rename_proof	l3 no source changed (the client applies 
 autotest__run_v166_GATE_B_rename_proof	l3 the mirror is deleted	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
 autotest__run_v166_GATE_B_rename_proof	l4 client project C never compiles the renamed units: -32803 naming not-compiled	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
 autotest__run_v166_GATE_B_rename_proof	l4 no source changed	TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck	exe	check-for-check
+autotest__run_v160_viewhost	driver builds (dcc64)	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	U1 no arguments -> exit 2	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	U2 unknown argument -> exit 2	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	U3 --bundle given twice -> exit 2	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	U4 flag with no value -> exit 2	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	U5 --parent-hwnd not a number -> exit 2	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	U6 --parent-pid negative -> exit 2	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	U7 bundle missing -> exit 2	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	R1 DRAGLINT_VIEW_NO_RUNTIME=1 -> exit 3	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	R2 no WebView2Loader.dll beside the exe -> exit 3	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	H1 the host announces itself (attached, hwnd + pid)	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	H2 docked: GetParent(host) = panel and the host fills the panel	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	H3 the bundle loads (loaded event, file: URL of a.html)	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	H4 the page ready message is relayed verbatim	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	H5 a draglint:// click = ONE link message with its URI, no navigation	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	H6 a bridge open message reaches the parent verbatim	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	H7 post: parent -> page message arrives (echoed back)	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	H8 recentre: navigate to a folder bundle loads its index.html	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	H9 back returns to A, forward to B (WebView2 history)	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	H10 the host follows a parent resize	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	H11 navigate to a missing bundle is refused with an error event	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	H12a every expect matched	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	H12 the parent dies -> the host exits 0 within 5 s (no orphan)	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	C1 close command -> the host exits 0 while the parent lives	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	N1 a post before the WebView2 exists -> error event, then the bundle still loads	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	S1 no --parent-pid: a foreign window's close is refused, the host answers on, the panel's close ends it	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	S2 with --parent-pid: another window of the parent process is trusted (close taken, host exits 0)	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	P1 the watched process dies -> the host exits 0 within 5 s	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check
+autotest__run_v160_viewhost	P2 control: with no --parent-pid the same host keeps running	TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck	exe	check-for-check

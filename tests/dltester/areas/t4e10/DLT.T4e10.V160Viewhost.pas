@@ -1,7 +1,10 @@
 unit DLT.T4e10.V160Viewhost;
 
 /// <summary>Twin of run_v160_viewhost.ps1: v160 VIEWHOST, drag-lint-view.exe, the WebView2 host the IDE plugin docks into its chart frame (CONTRACTS v160 section 2). tests\autotest\view-host-driver\ViewHostParent.dpr (built gated with dcc64 into the scratch folder) plays the IDE. Checks: usage exits U1-U7, runtime-missing R1/R2, host mode H1-H12 (attached, docked, loaded, ready relayed, one link message, open relayed, host -> page post, navigate / back / forward, resize, bad navigate refused, parent dies -> exit 0), close C1, early post N1, sender check S1/S2, parent-pid watch P1/P2.</summary>
-/// <remarks>The runner needs the built host (src\tools\view-host\Win64\Debug\drag-lint-view.exe) and the x64 WebView2Loader.dll (env DRAGLINT_WEBVIEW2_LOADER or third_party\webview2\x64). The runner exits 2 (FATAL) when the host exe is missing; the twin instead builds it once through TT4eDcc.MsBuild (gated, Debug Win64, output in the gitignored tree folder) and only then fails the same FATAL. 29 checks -> 29 tests. Category t4e10.</remarks>
+/// <remarks>The runner needs the built host (src\tools\view-host\Win64\Debug\drag-lint-view.exe) and the x64 WebView2Loader.dll (env DRAGLINT_WEBVIEW2_LOADER or third_party\webview2\x64). The runner exits 2 (FATAL) when the host exe is missing; the twin instead builds it once through TT4eDcc.MsBuild (gated, Debug Win64, output in the gitignored tree folder) and only then fails the same FATAL.
+/// The runner's switches: -HostExe = env DLTESTER_VIEW_HOST_EXE (a missing file is the FATAL, nothing is built), -Loader = env DRAGLINT_WEBVIEW2_LOADER, -DriverTimeoutMs = env DLTESTER_VIEW_DRIVER_TIMEOUT_MS, -Work = env DLTESTER_TEMP (DLTESTER_KEEP_TEMP=1 keeps a failed run).
+/// Every window opens on a private desktop, and the hosts get a LOCALAPPDATA of their own: all hosts of one user share the WebView2 browser of %LOCALAPPDATA%\drag-lint\view-host.WebView2, and a host cannot join a browser that runs on another desktop (exit 3), e.g. the one of an open IDE.
+/// Processes are stopped only through a handle this run holds: its own children, and a host whose parent IS the driver it started, never by image name (X1, X2). 29 checks + X1, X2 = 31 tests. Category t4e10.</remarks>
 
 interface
 
@@ -35,11 +38,14 @@ uses
   System.IOUtils,
   System.JSON,
   System.Classes,
+  System.Diagnostics,
   System.RegularExpressions,
   System.Generics.Collections,
   Winapi.Windows,
+  Winapi.TlHelp32,
   DLT.Process,
   DLT.Paths,
+  DLT.Temp,
   DLT.T4e.Dcc,
   DLT.T4e10.Common;
 
@@ -55,6 +61,11 @@ const
   PING_COUNT = '120';
   HOST_REL = 'src\tools\view-host\Win64\Debug\drag-lint-view.exe';
   HOST_DPROJ = 'src\tools\view-host\drag-lint-view.dproj';
+  VIEW_EXE = 'drag-lint-view.exe';
+  HOST_ENV = 'DLTESTER_VIEW_HOST_EXE';
+  LAD_ENV = 'LOCALAPPDATA';
+  UDF_DELETE_TRIES = 150;  // 200 ms apart
+  TIMEOUT_ENV = 'DLTESTER_VIEW_DRIVER_TIMEOUT_MS';
   LOADER_REL = 'third_party\webview2\x64\WebView2Loader.dll';
   BRIDGE = 'var host=window.chrome&&window.chrome.webview;';
   C_BUILD = 'driver builds (dcc64)';
@@ -86,21 +97,25 @@ const
   C_S2 = 'S2 with --parent-pid: another window of the parent process is trusted (close taken, host exits 0)';
   C_P1 = 'P1 the watched process dies -> the host exits 0 within 5 s';
   C_P2 = 'P2 control: with no --parent-pid the same host keeps running';
+  C_X1 = 'X1 control: a viewer this run did not start survives the run and its clean-up';
+  C_X2 = 'X2 a pid that is not a child of the driver is never adopted';
 
 function Ids: TArray<string>;
 begin
   Result:= [C_BUILD, C_U1, C_U2, C_U3, C_U4, C_U5, C_U6, C_U7, C_R1, C_R2, C_H1, C_H2, C_H3, C_H4, C_H5, C_H6, C_H7, C_H8, C_H9, C_H10,
-    C_H11, C_H12A, C_H12, C_C1, C_N1, C_S1, C_S2, C_P1, C_P2];
+    C_H11, C_H12A, C_H12, C_C1, C_N1, C_S1, C_S2, C_P1, C_P2, C_X1, C_X2];
 end;
 
 type
-  /// <summary>An already running process opened by id: exit code stays readable after it ends (Process handle of the runner).</summary>
+  /// <summary>The host the driver started, opened by the id the driver logged: exit code stays readable after it ends (Process handle of the runner).</summary>
+  /// <remarks>Windows may reuse the id of a host that is already gone, so the process is adopted only while its parent is the driver; Kill on a
+  /// process that was not adopted does nothing.</remarks>
   THostProc = class
   strict private
     FH: THandle;
   public
     Pid: Cardinal;
-    constructor Create(pPid: Cardinal);
+    constructor Create(pPid, pParentPid: Cardinal);
     destructor Destroy; override;
     function Valid: Boolean;
     function Exited: Boolean;
@@ -123,11 +138,38 @@ type
     Host: THostProc;
   end;
 
-constructor THostProc.Create(pPid: Cardinal);
+/// <summary>The id of the process that started pPid; 0 when pPid is not running.</summary>
+function ParentOf(pPid: Cardinal): Cardinal;
+begin
+  Result:= 0;
+  var Snap: THandle:= CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  if Snap = INVALID_HANDLE_VALUE then
+    Exit;
+  try
+    var E: TProcessEntry32;
+    E.dwSize:= SizeOf(E);
+    var More: Boolean:= Process32First(Snap, E);
+    while More and (Result = 0) do
+    begin
+      if E.th32ProcessID = pPid then
+        Result:= E.th32ParentProcessID;
+      More:= Process32Next(Snap, E);
+    end;
+  finally
+    CloseHandle(Snap);
+  end;
+end;
+
+constructor THostProc.Create(pPid, pParentPid: Cardinal);
 begin
   inherited Create;
   Pid:= pPid;
   FH:= OpenProcess(SYNCHRONIZE or PROCESS_QUERY_INFORMATION or PROCESS_TERMINATE, False, pPid);
+  if (FH <> 0) and (ParentOf(pPid) <> pParentPid) then  // the open handle pins the id, so the answer is about this process
+  begin
+    CloseHandle(FH);
+    FH:= 0;
+  end;
 end;
 
 destructor THostProc.Destroy;
@@ -185,11 +227,15 @@ type
     FDocs: TObjectList<TJSONValue>;
     FHosts: TObjectList<THostProc>;
     FBgs: TObjectList<TT4e10Bg>;
+    FDesk: TT4e10Desktop;
+    FDriverMs: Integer;
   public
     Work, Parent, HostA: string;
     constructor Create;
     destructor Destroy; override;
     procedure Own(pBg: TT4e10Bg);
+    function Start(const pExe: string; const pArgs: array of string; const pName: string): TT4e10Bg;
+    function RunExe(const pExe: string; const pArgs: array of string; out pMs: Int64): Integer;  // dl:ok feature-envy@eb33 -- REVIEWED 2026-12-23 PS26-03: Run-Exe of the runner; it needs the private desktop and work folder of TVh, the child object is only its handle
     function Drive(const pName: string; const pSteps: TArray<string>): TDriven;
     function Msgs(const pLog: TLog): TArray<TJSONValue>;
     procedure KillAll;
@@ -201,6 +247,8 @@ begin
   FDocs:= TObjectList<TJSONValue>.Create(True);
   FHosts:= TObjectList<THostProc>.Create(True);
   FBgs:= TObjectList<TT4e10Bg>.Create(True);
+  FDesk:= TT4e10Desktop.Create;
+  FDriverMs:= StrToIntDef(GetEnvironmentVariable(TIMEOUT_ENV), DRIVER_TIMEOUT_MS);
 end;
 
 destructor TVh.Destroy;
@@ -208,12 +256,32 @@ begin
   FBgs.Free;
   FHosts.Free;
   FDocs.Free;
+  FDesk.Free;
   inherited Destroy;
 end;
 
 procedure TVh.Own(pBg: TT4e10Bg);
 begin
   FBgs.Add(pBg);
+end;
+
+/// <summary>Starts a child on the private desktop; the caller owns it.</summary>
+function TVh.Start(const pExe: string; const pArgs: array of string; const pName: string): TT4e10Bg;
+begin
+  Result:= TT4e10Bg.CreateOn(FDesk.Name, pExe, pArgs, Work, TPath.Combine(Work, pName + '.out.txt'));
+end;
+
+/// <summary>The runner's Run-Exe: exit code (-1 = still running at the limit, killed) and elapsed time.</summary>
+function TVh.RunExe(const pExe: string; const pArgs: array of string; out pMs: Int64): Integer;
+begin
+  var Sw: TStopwatch:= TStopwatch.StartNew;
+  var B: TT4e10Bg:= Start(pExe, pArgs, 'usage');
+  try
+    Result:= (if B.WaitFor(USAGE_TIMEOUT_MS) then B.ExitCode else -1);
+    pMs:= Sw.ElapsedMilliseconds;
+  finally
+    B.Free;
+  end;
 end;
 
 procedure TVh.KillAll;
@@ -242,7 +310,7 @@ begin
   var Sf: string:= TPath.Combine(Work, pName + '.steps.txt');
   var Lf: string:= TPath.Combine(Work, pName + '.log.txt');
   TFile.WriteAllText(Sf, string.Join(#13#10, pSteps), TEncoding.ASCII);
-  var P: TT4e10Bg:= TT4e10Bg.Create(Parent, [Sf, Lf, DRIVER_TIMEOUT_MS.ToString], Work, TPath.Combine(Work, pName + '.out.txt'));
+  var P: TT4e10Bg:= Start(Parent, [Sf, Lf, FDriverMs.ToString], pName);
   FBgs.Add(P);
   Result.Host:= nil;
   var Deadline: TDateTime:= Now + HOSTPID_WAIT_MS / MSecsPerDay;
@@ -256,7 +324,7 @@ begin
         var Pid: Integer:= StrToIntDef(Parts[2], 0);
         if Pid > 0 then
         begin
-          var H: THostProc:= THostProc.Create(Cardinal(Pid));
+          var H: THostProc:= THostProc.Create(Cardinal(Pid), P.Pid);
           if H.Valid then
           begin
             FHosts.Add(H);
@@ -269,7 +337,7 @@ begin
     if Result.Host = nil then
       Sleep(POLL_MS);
   end;
-  if not P.WaitFor(DRIVER_TIMEOUT_MS + DRIVER_SLACK_MS) then
+  if not P.WaitFor(FDriverMs + DRIVER_SLACK_MS) then
     P.Kill;
   Result.Exit:= P.ExitCode;
   Result.Log.Kinds:= nil;
@@ -304,13 +372,6 @@ begin
   Result:= M.Success and (M.Groups[1].Value = M.Groups[3].Value) and (M.Groups[2].Value = M.Groups[4].Value);
 end;
 
-function RunExe(const pExe: string; const pArgs: array of string; out pMs: Int64): Integer;
-begin
-  var R: TDLProcResult:= TDLProcess.Run(pExe, pArgs, '', USAGE_TIMEOUT_MS);
-  pMs:= R.ElapsedMs;
-  Result:= (if R.TimedOut then -1 else R.ExitCode);
-end;
-
 procedure UsageChecks(pRec: TC4Rec; pVh: TVh; const pA, pHostB, pWork: string);
 begin
   var Names: TArray<string>:= [C_U1, C_U2, C_U3, C_U4, C_U5, C_U6, C_U7];
@@ -319,19 +380,19 @@ begin
   for var I: Integer:= 0 to High(Names) do
   begin
     var Ms: Int64;
-    var Code: Integer:= RunExe(pVh.HostA, Cases[I], Ms);
+    var Code: Integer:= pVh.RunExe(pVh.HostA, Cases[I], Ms);
     pRec.Add(Names[I], (Code = 2) and (Ms < USAGE_MAX_MS), 'exit=' + Code.ToString + ' ms=' + Ms.ToString);
   end;
   var Ms1: Int64;
   TT4e10.SetEnv('DRAGLINT_VIEW_NO_RUNTIME', '1');
   var C1: Integer;
   try
-    C1:= RunExe(pVh.HostA, ['--bundle', pA], Ms1);
+    C1:= pVh.RunExe(pVh.HostA, ['--bundle', pA], Ms1);
   finally
     TT4e10.SetEnv('DRAGLINT_VIEW_NO_RUNTIME', '');
   end;
   pRec.Add(C_R1, (C1 = 3) and (Ms1 < USAGE_MAX_MS), 'exit=' + C1.ToString + ' ms=' + Ms1.ToString);  // dl:ok magic-literal@ffae -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
-  var C2: Integer:= RunExe(pHostB, ['--bundle', pA], Ms1);
+  var C2: Integer:= pVh.RunExe(pHostB, ['--bundle', pA], Ms1);
   pRec.Add(C_R2, (C2 = 3) and (Ms1 < USAGE_MAX_MS), 'exit=' + C2.ToString + ' ms=' + Ms1.ToString);  // dl:ok magic-literal@2f36 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
 end;
 
@@ -448,12 +509,12 @@ end;
 procedure WatchChecks(pRec: TC4Rec; pVh: TVh; const pA: string);
 begin
   var Ping: string:= TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32\ping.exe');
-  var Dummy: TT4e10Bg:= TT4e10Bg.Create(Ping, ['-n', PING_COUNT, '127.0.0.1'], pVh.Work, TPath.Combine(pVh.Work, 'ping.out.txt'));  // dl:ok hardcoded-ip-address@8139 -- REVIEWED 2026-12-08 DTEST4E-LINT: loopback address of the endpoint guard fixture
+  var Dummy: TT4e10Bg:= pVh.Start(Ping, ['-n', PING_COUNT, '127.0.0.1'], 'ping');  // dl:ok hardcoded-ip-address@e845 -- REVIEWED 2026-12-08 DTEST4E-LINT: loopback address of the endpoint guard fixture
   pVh.Own(Dummy);
   var DummyPid: Cardinal:= Dummy.Pid;
-  var W1: TT4e10Bg:= TT4e10Bg.Create(pVh.HostA, ['--parent-pid', DummyPid.ToString, '--bundle', pA], pVh.Work, TPath.Combine(pVh.Work, 'w1.out.txt'));
+  var W1: TT4e10Bg:= pVh.Start(pVh.HostA, ['--parent-pid', DummyPid.ToString, '--bundle', pA], 'w1');
   pVh.Own(W1);
-  var W0: TT4e10Bg:= TT4e10Bg.Create(pVh.HostA, ['--bundle', pA], pVh.Work, TPath.Combine(pVh.Work, 'w0.out.txt'));
+  var W0: TT4e10Bg:= pVh.Start(pVh.HostA, ['--bundle', pA], 'w0');
   pVh.Own(W0);
   Sleep(SETTLE_MS);
   var Alive: Boolean:= (not W1.HasExited) and (not W0.HasExited);
@@ -465,19 +526,44 @@ begin
   pRec.Add(C_P2, Alive and (not W0.HasExited));
 end;
 
+/// <summary>X1 / X2: a viewer this run did not start is neither adopted nor stopped, whatever its image name.</summary>
+procedure OutsideChecks(pRec: TC4Rec; pVh: TVh; pOther: TT4e10Bg);
+begin
+  var H: THostProc:= THostProc.Create(pOther.Pid, pOther.Pid);  // its parent is this tester, not the "driver" named here
+  try
+    H.Kill;
+    var Mine: THostProc:= THostProc.Create(pOther.Pid, GetCurrentProcessId);  // positive control: the real parent is accepted
+    try
+      pRec.Add(C_X2, (not H.Valid) and Mine.Valid, 'foreign parent adopted=' + H.Valid.ToString + ' real parent adopted=' + Mine.Valid.ToString);
+    finally
+      Mine.Free;
+    end;
+  finally
+    H.Free;
+  end;
+  pVh.KillAll;
+  Sleep(SETTLE_MS);
+  pRec.Add(C_X1, not pOther.HasExited, 'outside viewer pid=' + pOther.Pid.ToString + ' exited=' + pOther.HasExited.ToString);
+end;
+
 procedure TDLT4e10V160ViewhostTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   var Fx: TT4e10Fx:= TT4e10Fx.Create('t4e10vhost');
   var Vh: TVh:= TVh.Create;
   var Mine: TArray<string>:= Ids;
+  var Lad: string:= GetEnvironmentVariable(LAD_ENV);
   Vh.Work:= Fx.P('vh');
   try
     try
       TDirectory.CreateDirectory(Vh.Work);
-      var Host: string:= TDLPaths.Repo(HOST_REL);
-      if (not TFile.Exists(Host)) and TT4eDcc.Available then
-        TT4eDcc.MsBuild(TDLPaths.Repo(HOST_DPROJ), 'Debug', 'Win64');
+      var Host: string:= GetEnvironmentVariable(HOST_ENV);
+      if Host = '' then
+      begin
+        Host:= TDLPaths.Repo(HOST_REL);
+        if (not TFile.Exists(Host)) and TT4eDcc.Available then
+          TT4eDcc.MsBuild(TDLPaths.Repo(HOST_DPROJ), 'Debug', 'Win64');
+      end;
       var Loader: string:= GetEnvironmentVariable('DRAGLINT_WEBVIEW2_LOADER');
       if Loader = '' then
         Loader:= TDLPaths.Repo(LOADER_REL);
@@ -501,10 +587,10 @@ begin
       var H2: string:= TPath.Combine(Vh.Work, 'host-noloader');
       TDirectory.CreateDirectory(H1);
       TDirectory.CreateDirectory(H2);
-      TFile.Copy(Host, TPath.Combine(H1, 'drag-lint-view.exe'), True);
-      TFile.Copy(Host, TPath.Combine(H2, 'drag-lint-view.exe'), True);
+      TFile.Copy(Host, TPath.Combine(H1, VIEW_EXE), True);
+      TFile.Copy(Host, TPath.Combine(H2, VIEW_EXE), True);
       TFile.Copy(Loader, TPath.Combine(H1, 'WebView2Loader.dll'), True);
-      Vh.HostA:= TPath.Combine(H1, 'drag-lint-view.exe');
+      Vh.HostA:= TPath.Combine(H1, VIEW_EXE);
       var A: string:= TPath.Combine(Vh.Work, 'a.html');
       var PageA: string:= '<!doctype html><html><head><meta charset="utf-8"><title>A</title></head><body style="margin:0">' +
         '<a id="row" href="draglint://open?file=C%3A%5Cx%5CU.pas&amp;line=42">row U.pas:42</a><script>' + BRIDGE +
@@ -518,16 +604,31 @@ begin
       var Bdir: string:= TPath.Combine(Vh.Work, 'bundle b');
       TDirectory.CreateDirectory(Bdir);
       TFile.WriteAllText(TPath.Combine(Bdir, 'index.html'), PageB, TEncoding.UTF8);
-      UsageChecks(FRec, Vh, A, TPath.Combine(H2, 'drag-lint-view.exe'), Vh.Work);
-      HostModeChecks(FRec, Vh, A, Bdir, Vh.Work);
-      ParentChecks(FRec, Vh, A);
-      WatchChecks(FRec, Vh, A);
+      TDirectory.CreateDirectory(Fx.P('lad'));
+      TT4e10.SetEnv(LAD_ENV, Fx.P('lad'));
+      // Somebody else's viewer: same image name, own folder, not registered with Vh.
+      var Outside: string:= TPath.Combine(Vh.Work, 'outside');
+      TDirectory.CreateDirectory(Outside);
+      TFile.Copy(Host, TPath.Combine(Outside, VIEW_EXE), True);
+      TFile.Copy(Loader, TPath.Combine(Outside, 'WebView2Loader.dll'), True);
+      var Other: TT4e10Bg:= Vh.Start(TPath.Combine(Outside, VIEW_EXE), ['--bundle', A], 'outside');
+      try
+        UsageChecks(FRec, Vh, A, TPath.Combine(H2, VIEW_EXE), Vh.Work);
+        HostModeChecks(FRec, Vh, A, Bdir, Vh.Work);
+        ParentChecks(FRec, Vh, A);
+        WatchChecks(FRec, Vh, A);
+        OutsideChecks(FRec, Vh, Other);
+      finally
+        Other.Free;
+      end;
     except
       on Ex: Exception do
         TT4e10.NotReached(FRec, Mine, FRec.Count, Ex.ClassName + ': ' + Ex.Message);
     end;
   finally
+    TT4e10.SetEnv(LAD_ENV, Lad);
     Vh.KillAll;
+    TDLTemp.DeleteTree(Fx.P('lad'), UDF_DELETE_TRIES);  // the browser processes leave by themselves a moment after the last host
     Sleep(SETTLE_MS div 5);  // dl:ok magic-literal@f492 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     Vh.Free;
     Fx.Free;

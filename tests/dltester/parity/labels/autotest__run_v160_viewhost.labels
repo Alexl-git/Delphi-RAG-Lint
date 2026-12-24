@@ -1,0 +1,29 @@
+driver builds (dcc64)	static+runtime	1	
+U1 no arguments -> exit 2	static+runtime	1	
+U2 unknown argument -> exit 2	static+runtime	1	
+U3 --bundle given twice -> exit 2	static+runtime	1	
+U4 flag with no value -> exit 2	static+runtime	1	
+U5 --parent-hwnd not a number -> exit 2	static+runtime	1	
+U6 --parent-pid negative -> exit 2	static+runtime	1	
+U7 bundle missing -> exit 2	static+runtime	1	
+R1 DRAGLINT_VIEW_NO_RUNTIME=1 -> exit 3	static+runtime	1	
+R2 no WebView2Loader.dll beside the exe -> exit 3	static+runtime	1	
+H1 the host announces itself (attached, hwnd + pid)	static+runtime	1	
+H2 docked: GetParent(host) = panel and the host fills the panel	static+runtime	1	
+H3 the bundle loads (loaded event, file: URL of a.html)	static+runtime	1	
+H4 the page ready message is relayed verbatim	static+runtime	1	
+H5 a draglint:// click = ONE link message with its URI, no navigation	static+runtime	1	
+H6 a bridge open message reaches the parent verbatim	static+runtime	1	
+H7 post: parent -> page message arrives (echoed back)	static+runtime	1	
+H8 recentre: navigate to a folder bundle loads its index.html	static+runtime	1	
+H9 back returns to A, forward to B (WebView2 history)	static+runtime	1	
+H10 the host follows a parent resize	static+runtime	1	
+H11 navigate to a missing bundle is refused with an error event	static+runtime	1	
+H12a every expect matched	static+runtime	1	
+H12 the parent dies -> the host exits 0 within 5 s (no orphan)	static+runtime	1	
+C1 close command -> the host exits 0 while the parent lives	static+runtime	1	
+N1 a post before the WebView2 exists -> error event, then the bundle still loads	static+runtime	1	
+S1 no --parent-pid: a foreign window's close is refused, the host answers on, the panel's close ends it	static+runtime	1	
+S2 with --parent-pid: another window of the parent process is trusted (close taken, host exits 0)	static+runtime	1	
+P1 the watched process dies -> the host exits 0 within 5 s	static+runtime	1	
+P2 control: with no --parent-pid the same host keeps running	static+runtime	1	

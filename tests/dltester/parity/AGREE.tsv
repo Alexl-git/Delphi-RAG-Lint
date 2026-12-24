@@ -2042,3 +2042,5 @@ autotest__run_v168_STORE2_golden	f0b2f679d	PASS	PASS	exe
 flowengine__run_flowengine_tests	f0b2f679d	PASS	PASS	exe
 vscode__run_vscode_engine_copy	f0b2f679d	PASS	PASS	exe
 vscode__run_pascal_grammar_and_theme	f0b2f679d	PASS	PASS	exe
+autotest__run_v160_viewhost	f0b2f679d	PASS	PASS	exe
+autotest__run_v160_viewhost_stage	f0b2f679d	PASS	PASS	exe
