@@ -5740,6 +5740,54 @@ begin
   Result:= -1;
 end;
 
+const
+  { Set by a --jobs parent for its children: the parent has checked the whole run (PartialRebuildRefused). }
+  INDEX_ALL_CHILD_ENV = 'DRAGLINT_INDEX_ALL_CHILD';
+
+/// <summary>The distinct names of the manifest's sections on one database, in plan order (2.6 INDEXTAIL26-2).</summary>
+/// <param name="ADbPath">The database, in any spelling.</param>
+/// <returns>The names; nil when no section of GIndexAllPlan writes it.</returns>
+function SectionNamesOnDb(const ADbPath: string): TArray<string>;
+begin
+  Result:= nil;
+  for var Item: TPlanSection in GIndexAllPlan do
+    if SameFileName(ExpandFileName(Item.DbPath), ExpandFileName(ADbPath)) and not MatchText(Item.Name, Result) then
+      Result:= Result + [Item.Name];
+end;
+
+/// <summary>Refuses `index --all --only ... --rebuild` when it would clear rows of sections it does not build
+/// (2.6 INDEXTAIL26-2).</summary>
+/// <param name="AItems">The sections this run builds.</param>
+/// <param name="AArgs">The parsed command line; --config and --platform are repeated in the suggested commands.</param>
+/// <returns>True when the run must stop: the reason, the other sections and the command that rebuilds all of them
+/// are on stderr, and nothing was written.</returns>
+/// <remarks>The --all form of IDXSUBREBUILD24's refusal: --rebuild clears the WHOLE database. A database that does
+/// not exist yet holds nothing to lose and is not refused.</remarks>
+function PartialRebuildRefused(const AItems: TArray<TPlanSection>; const AArgs: TArgs): Boolean;
+begin
+  Result:= False;
+  var Built: TArray<string>:= nil;
+  for var Item: TPlanSection in AItems do Built:= Built + [Item.Name];
+  var Common: string:= (if AArgs.WorkspaceConfig <> '' then ' --config "' + AArgs.WorkspaceConfig + '"' else '')
+    + (if AArgs.CheckPlatform <> '' then ' --platform ' + AArgs.CheckPlatform else '');
+  for var K: Integer:= 0 to High(AItems) do
+  begin
+    if (FirstItemOnDb(AItems, AItems[K].DbPath) <> K) or not TFile.Exists(AItems[K].DbPath) then Continue;
+    var All   : TArray<string>:= SectionNamesOnDb(AItems[K].DbPath);
+    var Named : TArray<string>:= nil;
+    var Others: TArray<string>:= nil;
+    for var Name: string in All do
+      if MatchText(Name, Built) then Named:= Named + [Name] else Others:= Others + [Name];
+    if Length(Others) = 0 then Continue;
+    Result:= True;
+    Writeln(ErrOutput, Format('ERROR: --rebuild refused: %s is shared with section(s) %s, which this run does not build.',
+      [AItems[K].DbPath, string.Join(', ', Others)]));
+    Writeln(ErrOutput, '  --rebuild clears the WHOLE database before the walk, so the files of those sections would be lost. Nothing was changed.');
+    Writeln(ErrOutput, Format('  To rebuild the whole database:     index --all%s --only "%s" --rebuild', [Common, string.Join(',', All)]));
+    Writeln(ErrOutput, Format('  To re-parse only what you named:   index --all%s --only "%s" --force-reparse', [Common, string.Join(',', Named)]));
+  end;
+end;
+
 /// <summary>True when a child still in the pool writes the given database (2.6 INDEXTAIL26).</summary>
 /// <param name="AItems">The plan the pool was filled from.</param>
 /// <param name="APooled">Plan index per pool slot; the first ACount are live.</param>
@@ -6013,6 +6061,8 @@ begin
     library exists. Dropped here, after the dry run, so the dry run still names it. }
   Plan.Items:= PlanBuildable(Plan);
 
+  if AArgs.Rebuild and (GetEnvironmentVariable(INDEX_ALL_CHILD_ENV) = '') and PartialRebuildRefused(Plan.Items, AArgs) then Exit(2);
+
   // Build each section: sequential or parallel based on --jobs / manifest.maxJobs.
   { DEC-13: `index --all` listens too. In-process sections stop at the storage gate; the
     parent of a --jobs pool stops spawning and forwards the stand-down to its children. }
@@ -6113,6 +6163,7 @@ begin
   { 1.67 MANIFEST-SAFE: the workers reload the same manifest pair; the parent already said
     whether a local .drag-lint.json replaces the manifest, so they stay quiet about it. }
   SetEnvironmentVariable(TManifestIO.SHADOW_NOTED_ENV, '1');
+  SetEnvironmentVariable(INDEX_ALL_CHILD_ENV, '1'); { taken back in the finally below: this process may run the verb again }
   TotalSections:= NSections;
   FailedNames  := nil;
   SetLength(ProcHandles, TotalSections);
@@ -6261,6 +6312,7 @@ begin
     end; // while
 
   finally
+    SetEnvironmentVariable(INDEX_ALL_CHILD_ENV, nil);
     // Safety net: close any handles still open after an exception.
     for i:= 0 to PoolCount - 1 do CloseHandle(ProcHandles[i]);
     PoolCount:= 0;
