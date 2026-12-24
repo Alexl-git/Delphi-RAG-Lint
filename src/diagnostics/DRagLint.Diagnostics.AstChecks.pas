@@ -319,9 +319,8 @@ type
       /// <param name="ALibStore"><!-- drag-lint:auto type -->const ISymbolStore = nil</param>
       /// <param name="AKeep">2.5 PROFILECERT26: the run's keep predicate (rule id -> its findings survive the report
       /// filter), or nil for every rule. Only the dual-handle pass (interface-object-mixing) is skipped when its id is
-      /// dropped: the expression walk stops at 200 findings of ANY of its rules, so skipping a dropped rule's branch
-      /// there would let a kept rule report findings past the point where the full run stops (measured on DRagLint.CLI.pas
-      /// under --profile misra) -- the kept findings stay those of a nil run.</param>
+      /// dropped; the expression walk computes all its rules. The kept findings are those of a nil run: each rule of the
+      /// walk stops at 200 findings of its OWN in a file (2.6 TYPEAWARECAP26), whatever the other rules find.</param>
       /// <returns><!-- drag-lint:auto -->TArray&lt;TLintFinding&gt; -- Observed: nil;
       /// Findings.ToArray.</returns>
       /// <remarks>
@@ -3241,6 +3240,7 @@ const
     'length-zero-compare', 'freeandnil-on-interface', 'win64-pointer-cast',
     'nativeint-truncation', 'redundant-cast', 'unsafe-typecast-without-is', 'lossy-cast',
     'abstract-method-instantiation', 'interface-object-mixing');
+  TA_MAX_PER_RULE = 200; { findings one rule of the CheckTypeAware walk reports per file }
 
 var
   { 2.5 PROFILECERT26: CheckTypeAware calls that entered each rule's work; interlocked. }
@@ -3266,6 +3266,7 @@ var
   Src     : TBytes                    ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>       ;
+  Reported: array[TTaRule] of Integer ; { 2.6 TYPEAWARECAP26: findings of the walk's rules so far, see AddCapped }
   TypeMap : TDictionary<string,string>;
   Guards  : TDictionary<string,Integer>; { v0.71: 'proc|x|TFoo' set of 'x is TFoo' guards; 2.5 LOOKSLIKECLASS25: keyed by the enclosing routine }
   FileTypes: TDictionary<string,Integer>; { 2.5 LOOKSLIKECLASS25: lower-cased names of the types this file declares }
@@ -4016,6 +4017,15 @@ var
              and not (OperandIsCodeTokenLiteral(L) or OperandIsCodeTokenLiteral(R));
   end;
 
+  { 2.6 TYPEAWARECAP26: one rule's finding, up to TA_MAX_PER_RULE of that rule per file. The count is per rule, so what
+    one rule finds never decides what another rule reports. }
+  procedure AddCapped(ARule: TTaRule; const AFinding: TLintFinding);
+  begin
+    if Reported[ARule] >= TA_MAX_PER_RULE then Exit;
+    Inc(Reported[ARule]);
+    Findings.Add(AFinding);
+  end;
+
   procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@2153, deep-nesting@77c1, cyclomatic-complexity@83f6, cognitive-complexity@a636 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   var
     I     : Integer    ;
@@ -4031,7 +4041,7 @@ var
     Call    : TTSNode  ; // v0.67: the Length() call side of a length-zero compare
     HaveCall: Boolean  ;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull then Exit;
     var Pushed:= PushScope(N);
     try
     { v0.74: exhaustive-enum-case -- a 'case' on an enum-typed selector that omits
@@ -4103,7 +4113,7 @@ var
                   F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
                   F.EndLine := F.StartLine;
                   F.EndCol  := F.StartCol + 4;  // dl:ok magic-literal@3fe8 -- REVIEWED 2026-11-21 SLZ-S04: literal 4; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-                  Findings.Add(F);
+                  AddCapped(taExhaustiveEnumCase, F);
                 end;
               end;
             finally
@@ -4137,13 +4147,13 @@ var
           F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
           F.EndLine:= F.StartLine;
           F.EndCol := F.StartCol + 1;
-          Findings.Add(F);
+          AddCapped(taFloatEquality, F);
         end;
         { v12 (M1): precise string-equality (store path only, '=' as in the .scm).
           Fires only when BOTH operands resolve to a string type -- replaces the
           broad .scm rule on store-bearing paths (lint-all drops the .scm finding
           when a store is present; check-ast never runs the .scm). }
-        if (AStore <> nil) and (Op.NodeType = 'kEq') and BothCaseSensitiveStrings(L, R) then
+        if (AStore <> nil) and (Reported[taStringEquality] < TA_MAX_PER_RULE) and (Op.NodeType = 'kEq') and BothCaseSensitiveStrings(L, R) then { a full rule pays for no more store lookups }
         begin
           P:= N.StartPoint;
           F:= Default(TLintFinding);
@@ -4155,7 +4165,7 @@ var
           F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
           F.EndLine:= F.StartLine;
           F.EndCol := F.StartCol + 1;
-          Findings.Add(F);
+          AddCapped(taStringEquality, F);
         end;
       end;
       { v0.67: type-aware length-zero-compare. Length(X) compared to 0 with
@@ -4196,7 +4206,7 @@ var
                 F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
                 F.EndLine:= F.StartLine;
                 F.EndCol := F.StartCol + 1;
-                Findings.Add(F);
+                AddCapped(taLengthZeroCompare, F);
               end;
             end;
           end;
@@ -4224,7 +4234,7 @@ var
             F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
             F.EndLine:= F.StartLine;
             F.EndCol := F.StartCol + 1;
-            Findings.Add(F);
+            AddCapped(taFreeAndNilOnInterface, F);
           end;
         end;
       end;
@@ -4251,7 +4261,7 @@ var
               F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
               F.EndLine:= F.StartLine;
               F.EndCol := F.StartCol + 1;
-              Findings.Add(F);
+              AddCapped(taWin64PointerCast, F);
             end;
           end;
         end;
@@ -4286,7 +4296,7 @@ var
                 F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
                 F.EndLine := F.StartLine;
                 F.EndCol  := F.StartCol + Length(NodeStr(Entity));
-                Findings.Add(F);
+                AddCapped(taNativeIntTruncation, F);
               end;
             end;
           end;
@@ -4324,7 +4334,7 @@ var
               F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
               F.EndLine := F.StartLine;
               F.EndCol  := F.StartCol + Length(En);
-              Findings.Add(F);
+              AddCapped(taRedundantCast, F);
             end;
           end;
         end;
@@ -4366,7 +4376,7 @@ var
                 F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
                 F.EndLine := F.StartLine;
                 F.EndCol  := F.StartCol + Length(Un);
-                Findings.Add(F);
+                AddCapped(taUnsafeTypecast, F);
               end;
             end;
           end;
@@ -4400,7 +4410,7 @@ var
                 F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
                 F.EndLine := F.StartLine;
                 F.EndCol  := F.StartCol + Length(NodeStr(Entity));
-                Findings.Add(F);
+                AddCapped(taLossyCast, F);
               end;
             end;
           end;
@@ -4469,7 +4479,7 @@ var
               F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
               F.EndLine := F.StartLine;
               F.EndCol  := F.StartCol + Length(ClsName);
-              Findings.Add(F);
+              AddCapped(taAbstractInstantiation, F);
             end;
           finally
             ClassIds.Free;
@@ -4688,11 +4698,12 @@ begin
   KeepDual:= (not Assigned(AKeep)) or AKeep(TA_RULE_IDS[taInterfaceObjectMixing]);
   for var R: TTaRule:= Low(TTaRule) to High(TTaRule) do { 2.5 PROFILECERT26: count the rules whose work runs on this file }
   begin
-    if (R <> taInterfaceObjectMixing) or (not Assigned(AKeep)) or AKeep(TA_RULE_IDS[R]) then { the capped walk: every rule, see AKeep }
+    if (R <> taInterfaceObjectMixing) or (not Assigned(AKeep)) or AKeep(TA_RULE_IDS[R]) then { the expression walk: every rule, see AKeep }
       AtomicIncrement(GTaEntered[R]);
   end;
   Src:= PF.Src;
   Reader:= nil;
+  FillChar(Reported, SizeOf(Reported), 0);
   Findings:= TList<TLintFinding>.Create;
   TypeMap := TDictionary<string,string>.Create;
   Guards  := TDictionary<string,Integer>.Create;
