@@ -216,7 +216,7 @@ begin
     end;
     Assert.IsFalse(GWerSeen, 'a WerFault.exe window appeared (crashes=' + IntToStr(Crashes) + ')');
     if Crashes = 0 then
-      Assert.Pass('no session crashed in ' + IntToStr(Sessions) + ' runs: the event-log half is not exercised')
+      Assert.Pass('SKIP: no session crashed in ' + IntToStr(Sessions) + ' runs: the event-log half is not exercised')
     else
       Assert.IsTrue(CrashEventsSince(T0) >= 1, 'Application-log event 1000 for DelphiLSP.exe (crashes=' + IntToStr(Crashes) + ')');
   finally

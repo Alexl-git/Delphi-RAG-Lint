@@ -39,7 +39,7 @@ type
   TDLPs2613StoreCompareTest = class
   strict private
     FWork: string;
-    FShallow: TGoldenHarness;
+    FDeep: TGoldenHarness;
     function Request(const pSql: string): TGoldenCompareRequest;
   public
     /// <summary>Indexes a two-unit corpus once.</summary>
@@ -56,8 +56,8 @@ type
     [Test] procedure VersionStampsAreMaskedUnlessKept;
     /// <summary>A missing store raises EGoldenStore instead of giving a verdict.</summary>
     [Test] procedure MissingStoreRaises;
-    /// <summary>Deep reaches the engine: the same corpus gives more refs than the shallow index.</summary>
-    [Test] procedure DeepIndexHoldsMoreRefs;
+    /// <summary>Depth reaches the engine: the same corpus gives fewer refs with --shallow than with --deep.</summary>
+    [Test] procedure ShallowIndexHoldsFewerRefs;
     /// <summary>Every DLTESTER_GOLDEN_* variable arrives in the request.</summary>
     [Test] procedure RequestIsReadFromEnvironment;
   end;
@@ -118,12 +118,12 @@ begin
 end;
 
 { a harness over the two-unit corpus, indexed }
-function IndexedHarness(const pWork, pCorpus: string; pDeep: Boolean): TGoldenHarness;
+function IndexedHarness(const pWork, pCorpus, pDepth: string): TGoldenHarness;
 begin
   TDirectory.CreateDirectory(pWork);
   Result:= TGoldenHarness.Create(pWork, TDLPaths.EngineExe, TDLPaths.EngineExe);
   try
-    Result.Deep:= pDeep;
+    Result.Depth:= pDepth;
     Result.CopyCorpus(pCorpus);
     Result.Fresh;
   except
@@ -141,20 +141,20 @@ begin
   TDirectory.CreateDirectory(Corpus);
   TFile.WriteAllText(TPath.Combine(Corpus, 'GoldenBase.pas'), BASE_UNIT, TEncoding.ASCII);
   TFile.WriteAllText(TPath.Combine(Corpus, 'GoldenUser.pas'), USER_UNIT, TEncoding.ASCII);
-  FShallow:= IndexedHarness(TPath.Combine(FWork, 'shallow'), Corpus, False);
+  FDeep:= IndexedHarness(TPath.Combine(FWork, 'deep'), Corpus, '--deep');
 end;
 
 procedure TDLPs2613StoreCompareTest.TearDownFixture;
 begin
-  FShallow.Free;
+  FDeep.Free;
   TDLWorkDir.Drop(FWork);
 end;
 
 function TDLPs2613StoreCompareTest.Request(const pSql: string): TGoldenCompareRequest;
 begin
-  Result.DbA:= FShallow.Store(GOLDEN_FRESH_A);
+  Result.DbA:= FDeep.Store(GOLDEN_FRESH_A);
   Result.DbB:= Result.DbA;
-  Result.Root:= FShallow.Root;
+  Result.Root:= FDeep.Root;
   Result.Mutation:= TGoldenMutation.BySql(pSql);
   Result.KeepVersionStamps:= False;
 end;
@@ -215,15 +215,15 @@ begin
     end, EGoldenStore);
 end;
 
-procedure TDLPs2613StoreCompareTest.DeepIndexHoldsMoreRefs;
+procedure TDLPs2613StoreCompareTest.ShallowIndexHoldsFewerRefs;
 begin
-  var Deep: TGoldenHarness:= IndexedHarness(TPath.Combine(FWork, 'deep'), TPath.Combine(FWork, 'units'), True);
+  var Shallow: TGoldenHarness:= IndexedHarness(TPath.Combine(FWork, 'shallow'), TPath.Combine(FWork, 'units'), '--shallow');
   try
-    var Shallow: Integer:= FShallow.Scalar(FShallow.Store(GOLDEN_FRESH_A), COUNT_REFS).ToInteger;
-    var Usage: Integer:= Deep.Scalar(Deep.Store(GOLDEN_FRESH_A), COUNT_REFS).ToInteger;
-    Assert.IsTrue(Usage > Shallow, Format('refs deep %d, shallow %d', [Usage, Shallow]));
+    var Few: Integer:= Shallow.Scalar(Shallow.Store(GOLDEN_FRESH_A), COUNT_REFS).ToInteger;
+    var Usage: Integer:= FDeep.Scalar(FDeep.Store(GOLDEN_FRESH_A), COUNT_REFS).ToInteger;
+    Assert.IsTrue(Usage > Few, Format('refs deep %d, shallow %d', [Usage, Few]));
   finally
-    Deep.Free;
+    Shallow.Free;
   end;
 end;
 

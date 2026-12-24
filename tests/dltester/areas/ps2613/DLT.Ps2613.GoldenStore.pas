@@ -71,7 +71,7 @@ type
     FEdits: string;
     FCorpusSrc: string;
     FRoot: string;
-    FDeep: Boolean;
+    FDepth: string;
     FKeepVersionStamps: Boolean;
     function Seal: string;
     procedure WriteManifest;
@@ -126,8 +126,8 @@ type
     property Edits: string read FEdits;
     /// <summary>Folder prefix cut from every text cell before the compare; the corpus of this run unless set. Set it to the indexed folder when two stores from elsewhere are compared.</summary>
     property Root: string read FRoot write FRoot;
-    /// <summary>Index with --deep (usage refs are recorded too).</summary>
-    property Deep: Boolean read FDeep write FDeep;
+    /// <summary>Depth switch of every index run: --deep (usage refs are recorded), --shallow, or '' = the engine's default for a folder.</summary>
+    property Depth: string read FDepth write FDepth;
     /// <summary>Compare the version stamps of schema_meta (fingerprints, grammar DLLs, derived stamps) instead of masking them.</summary>
     property KeepVersionStamps: Boolean read FKeepVersionStamps write FKeepVersionStamps;
   end;
@@ -585,10 +585,10 @@ procedure TGoldenHarness.IndexPair(const pDbA, pDbB: string);
 begin
   var ArgsA: TArray<string>:= ['index', FWork + '\corpus', '--db', pDbA];
   var ArgsB: TArray<string>:= ['index', FWork + '\corpus', '--db', pDbB];
-  if FDeep then
+  if FDepth <> '' then
   begin
-    ArgsA:= ArgsA + ['--deep'];
-    ArgsB:= ArgsB + ['--deep'];
+    ArgsA:= ArgsA + [FDepth];
+    ArgsB:= ArgsB + [FDepth];
   end;
   var RunA: TDLAsyncProcess:= TDLAsyncProcess.Create(FExeA, ArgsA, FWork);
   try

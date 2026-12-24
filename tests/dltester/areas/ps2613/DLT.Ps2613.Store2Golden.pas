@@ -2,7 +2,7 @@ unit DLT.Ps2613.Store2Golden;
 
 /// <summary>Twin of run_v168_STORE2_golden.ps1: the golden row-identity harness over the frozen corpus. G* = the harness itself, P* = positive controls (a real difference must be found and its table named), N1 = negative control (renumbered ids compare identical).</summary>
 /// <remarks>All 9 checks (1:1). Engine A against itself by default: the index is deterministic and the harness sees no difference where there is none. Spawned engine. Category ps2613.
-/// Row-identity proof of a storage change, by environment variable: DLTESTER_ENGINE_EXE = the base engine, DLTESTER_GOLDEN_EXEB = the changed engine; DLTESTER_GOLDEN_CORPUS = another source folder as the corpus (G1 is then a SKIP); DLTESTER_GOLDEN_FULL = 1 builds the full corpus of the runner's -Full from git (G1 checks its pinned manifest); DLTESTER_GOLDEN_DEEP = 1 indexes with --deep; DLTESTER_GOLDEN_OUT = a missing or empty folder that keeps the stores, diffs and verdicts. Two existing stores are compared by DLT.Ps2613.StoreCompare.</remarks>
+/// Row-identity proof of a storage change, by environment variable: DLTESTER_ENGINE_EXE = the base engine, DLTESTER_GOLDEN_EXEB = the changed engine; DLTESTER_GOLDEN_CORPUS = another source folder as the corpus (G1 is then a SKIP); DLTESTER_GOLDEN_FULL = 1 builds the full corpus of the runner's -Full from git (G1 checks its pinned manifest); DLTESTER_GOLDEN_DEPTH = --deep or --shallow is passed to every index run; DLTESTER_GOLDEN_OUT = a missing or empty folder that keeps the stores, diffs and verdicts. Two existing stores are compared by DLT.Ps2613.StoreCompare.</remarks>
 
 interface
 
@@ -121,7 +121,7 @@ begin
   TDirectory.CreateDirectory(Work);
   var Harness: TGoldenHarness:= TGoldenHarness.Create(Work, TDLPaths.EngineExe, ExeB);
   try
-    Harness.Deep:= GetEnvironmentVariable('DLTESTER_GOLDEN_DEEP') = '1';
+    Harness.Depth:= GetEnvironmentVariable('DLTESTER_GOLDEN_DEPTH');
     RunCorpus(Harness);
     try
       RunHarness(Harness);

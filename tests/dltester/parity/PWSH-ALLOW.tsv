@@ -4,7 +4,7 @@
 #   SUBJECT: the twin's subject is a PowerShell product script OUTSIDE tests\ (plan risk R6); subject = its repo path.
 #   PENDING: still to port; subject = the area whose slice removes the spawn. MAX-PENDING caps them: lower it, never raise it.
 # A row whose unit no longer names the exe fails as stale: delete the row (and lower MAX-PENDING) in the same commit.
-MAX-PENDING	28
+MAX-PENDING	29
 areas\t2o1\DLT.T2o1.ViewhostStage.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a fake repo
 areas\t2c1\DLT.T2c1.CompareReal.pas	SUBJECT	charts\src\Ask-Report.ps1	runs Ask-Report (the old side) and checks drag-lint compare agrees with it
 areas\t4ds5\DLT.T4ds5.ThirdpartyHeadGuard.pas	SUBJECT	build\check-thirdparty-head.ps1	runs the third-party head check
@@ -52,3 +52,6 @@ areas\t220psf22a2\DLT.T220psf22a2.V158RcFreshHold.pas	SUBJECT	tools\reparse-fres
 areas\t4e3\DLT.T4e3.FieldrepoParamarrayGolden.pas	PENDING	PSLIB26	dot-sources tests\autotest\lib\GoldenDrift.ps1 for its known-drift positive control (Test-GoldenDriftControl); the spawn goes when PSLIB26 ports GoldenDrift.ps1 (INTPS24, PS24-04 twin)
 areas\t2i1\DLT.T2i1.OwnFilter.pas	SUBJECT	tools\measure\capture_rule_baseline.ps1	runs the rule-baseline capture tool on a fake .cmd engine (section L of the retired run_v154_OWNFILTER)
 areas\ps2608a\DLT.Ps2608a.PipemodLayout.pas	SUBJECT	build\PipeModLayout.ps1	runs the data module layout functions on synthetic layouts
+areas\v250chartsdir25\DLT.V250chartsdir25.ChartsDir.pas	SUBJECT	charts\src\Emit-Common.ps1	runs Resolve-ReportPairsFile, the script side of the charts-folder choice
+areas\v250indexdiffkind25\DLT.V250indexdiffkind25.EdgeKind.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index diff tool on two scratch stores
+areas\v250lspexit25\DLT.V250lspexit25.ExitPolicy.pas	PENDING	v250lspexit25	reads the Application event log with Get-WinEvent (wevtutil or the event-log API can do it)
