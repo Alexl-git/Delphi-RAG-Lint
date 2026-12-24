@@ -189,6 +189,7 @@ end;
 
 procedure TDLT2a1AllowSupersedesMarkerTest.WrappedStatementSuppressed;
 begin
+  Assert.IsTrue(HasRule(FBefore, 'concat-in-loop', FAnchor), 'control: before the allow the wrapped statement reports concat-in-loop, so the silence below is real');
   Assert.IsFalse(HasRule(FAfter, 'concat-in-loop', FAnchor), '1. the wrapped statement''s concat-in-loop is SUPPRESSED (line ' + IntToStr(FAnchor) + ')');
 end;
 

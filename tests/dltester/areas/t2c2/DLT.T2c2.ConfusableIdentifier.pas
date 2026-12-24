@@ -153,6 +153,7 @@ end;
 procedure TDLT2c2ConfusableIdentifierTest.AllWarnings;
 begin
   Assert.IsNotNull(FHits, 'lint returned a JSON array');
+  Assert.IsTrue(Count > 0, 'control: the rule reported something, so "no non-warning severity" is not an empty list');
   var N: Integer:= 0;
   for var V: TJSONValue in FHits do
     if V.GetValue<string>('severity') <> 'warning' then
@@ -173,11 +174,13 @@ end;
 
 procedure TDLT2c2ConfusableIdentifierTest.DifferentRoutinesNotCompared;
 begin
+  Assert.IsTrue(HasLine(LINE_LOCAL_LATER), 'control: the rule fires on the same-routine pair (18), so the silence below is real');
   Assert.IsFalse(HasLine(LINE_Q_LOCAL) or HasLine(LINE_R_LOCAL), 'a finding on q_r (24) or qr (31)');
 end;
 
 procedure TDLT2c2ConfusableIdentifierTest.LocalNotComparedWithUnitLevel;
 begin
+  Assert.IsTrue(HasLine(LINE_VAR_LATER), 'control: the rule fires on the unit-level pair (12), so the silence below is real');
   Assert.IsFalse(HasLine(LINE_Q_MAXVAL), 'a finding on the local MaxVal (25)');
 end;
 

@@ -198,6 +198,7 @@ end;
 
 procedure TDLDoc1DriftPrivateMemberTest.ImplOnlyNotGraded;
 begin
+  Assert.IsTrue(FTotal > 0, 'control: lint-all reported findings in this run, so 0 impl-only hits is not an empty run');
   Assert.AreEqual(0, FImplHits, FImplText);
 end;
 
@@ -218,6 +219,7 @@ end;
 
 procedure TDLDoc1DriftPrivateMemberTest.SecondLintAllNoDrift;
 begin
+  Assert.IsTrue(FTotal > 0, 'control: the first lint-all reported findings, so the 0 below is a fix, not a silent rule');
   Assert.AreEqual(0, FLeft, 'drift findings left');
 end;
 
