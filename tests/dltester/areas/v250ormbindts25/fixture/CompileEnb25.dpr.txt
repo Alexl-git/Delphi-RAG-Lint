@@ -1,0 +1,9 @@
+program CompileEnb25;
+
+{$APPTYPE CONSOLE}
+
+uses
+  uENB25, uENB25_SERVER;
+
+begin
+end.

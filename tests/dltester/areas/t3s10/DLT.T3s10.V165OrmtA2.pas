@@ -123,7 +123,7 @@ begin
     FRec.Add(ID_A15, (R.Code = 0) and C4Rx(Base, 'Result:= not FQryLoad\.IsEmpty;\r\n\s+if Result then\r\n\s+ReadRow\(pObj\);') and not C4Rx(Base, 'RecordCount > 0'), R.Out);
     var Ek: string:= TT10.ReadText(TPath.Combine(S, 'uEK_SERVER.PAS'));
     var R8K: string:= TT10.Region(Ek, '8K');
-    FRec.Add(ID_A16, (R8K <> '') and not C4Rx(R8K, 'Ord\(') and C4Rx(R8K, 'ParamByName\(''KIND''\)\.AsByte:= pObj\.KIND\.ToByte;'), R8K);
+    FRec.Add(ID_A16, (R8K <> '') and not C4Rx(R8K, 'Ord\(') and C4Rx(R8K, 'Set1Byte\(\w+\.ParamByName\(''KIND''\), pObj\.KIND\.ToByte\);') { 2.5 ORMBINDTS25: .AsByte raises on BINARY(1) }, R8K);
 
     // update-orm: a copy of the generated units with stale bodies in regions 3, 7, 10, 11, 14 and 15
     var Uo: string:= Fx.P('upd');

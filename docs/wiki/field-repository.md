@@ -243,8 +243,30 @@ format drops every character above U+00FF (`MStreams.WriteB(string)` goes throug
 
 `--save-form legacy|current` picks how region 9 (Save) binds its parameters. `legacy` (the default) is the form
 existing generated units carry (TableTools before 2026-05-19): the `FIELD_AS_TYPE` accessor (`.AsString`, `.AsInteger`, ...),
-`.AsString` for a `TStringList`, `.AsByte` for an enum, a timestamp without a NULL guard. `current` is TableTools
+`.AsString` for a `TStringList`, a timestamp without a NULL guard. An enumeration of a one-byte (`BINARY(1)`, `AsByte`)
+column is bound with `Set1Byte(QRYSave.Params[n], Obj.X.ToByte)` in both forms since 2.5, and an enumeration key on
+Load with `Set1Byte(QRYLoad.ParamByName('X'), Obj.X.ToByte)`: the older `.AsByte:= Obj.X.ToByte` raises FireDAC
+`[Stan]-19 Data type conversion is not supported` on such a parameter. `update-orm` reads that older line in a region
+without a hash as generator output and replaces it (on a copy of a production code base: all 31 such lines, no new
+REFUSED region). `current` is TableTools
 2026-05-19: `.Value`, `.AsWideMemo` (FB-338), `Set1Byte` for an enum, `Clear` when the timestamp `Year = 0`.
+
+`--timestamp-bind <Unit>.<Routine>` (2.5, opt-in, `update-orm` and `gen-dataservice`) hands every `TSQLTimeStamp`
+parameter of region 9 to a routine of your own, in either save form: `BindTimeStamp(QRYSave.Params[2], Obj.CTIME);`
+instead of `QRYSave.Params[2].AsSQLTimeStamp:= Obj.CTIME;`. Use it when your project never stores NULL for an empty
+date (it writes a "none" date such as 1899-12-30 instead): the routine decides what an empty timestamp becomes. It takes
+`(pParam: TFDParam; const pValue: TSQLTimeStamp)`. The unit part (everything before the last dot) goes into the uses
+clause: a new `_SERVER` unit lists it in its implementation uses, and `update-orm` adds it to a unit whose regions call
+the routine (also without `--db`). A bare `<Routine>` writes the call and leaves the uses clauses alone. Without the
+option (the default) the output is unchanged. With it, an unhashed region 9 that already calls the routine counts as
+generated, not as hand code: on a copy of a production code base this took 29 of 30 `REFUSED region 9, hand code`
+lines away; the 30th region also held other hand-written lines and stays REFUSED. The option is per run unless you keep it: `--save` (with `--apply`) stores the value as the repository setting
+`timestamp_bind` (DL_META), and every later `update-orm` / `gen-dataservice` run WITHOUT `--timestamp-bind` uses it, so the
+29 regenerated units cannot silently go back to `.AsSQLTimeStamp`. `--timestamp-bind none` overrides the setting for ONE run
+(the setting stays); `--timestamp-bind none --save --apply` clears it. A dry run with `--save` stores nothing. Without
+the option AND without a setting, `update-orm` REFUSES a unit whose region 9 already calls a bind routine (the line
+`<Routine>(<query>.Params[n], <obj>.X);`) instead of putting `.AsSQLTimeStamp` back: the REFUSED line names the routine and
+the two ways out (`--timestamp-bind <Unit>.<Routine>`, or `none` to revert on purpose); an `--apply` run exits 1.
 
 Golden (release gate): `tests\autotest\run_fieldrepo_ormgen_golden.ps1 -RequireForm -RepoFile <dev.dlrepo>` runs
 `update-orm` over a COPY of a production code base: 521 of 528 units come out the same ignoring blanks and case, 260 of them only

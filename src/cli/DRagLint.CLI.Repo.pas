@@ -589,6 +589,21 @@ begin
     Writeln(ErrOutput, 'repo ', pSub, ': --save-form takes legacy or current');
     Exit(EXIT_FAIL);
   end;
+  { 2.5 ORMBINDTS25 (opt-in): region 9 binds a TSQLTimeStamp with the project's own routine, <Unit>.<Routine> }
+  Opt.TimeStampBind:= CommandLineValue('--timestamp-bind', '');
+  if (Opt.TimeStampBind <> '') and not TRegEx.IsMatch(Opt.TimeStampBind, '\A[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*\z') then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': --timestamp-bind takes <Unit>.<Routine>, <Routine> or ', ORM_TS_BIND_NONE, ', e.g. uMyDates.BindTimeStamp');
+    Exit(EXIT_FAIL);
+  end;
+  { 2.5 ORMBINDSETTING25: --save keeps the value as the repository setting (DL_META timestamp_bind) for every later run;
+    none clears it; written by --apply only }
+  Opt.SaveSetting:= CommandLineFlag('--save') and MatchText(pSub, ['update-orm', 'gen-dataservice']);
+  if Opt.SaveSetting and (Opt.TimeStampBind = '') then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': --save needs --timestamp-bind <Unit>.<Routine> (or ', ORM_TS_BIND_NONE, ' to clear the setting)');
+    Exit(EXIT_FAIL);
+  end;
   Lines:= TStringList.Create;
   try
     Result:= RunOrmGenVerb(Opt, Lines);
