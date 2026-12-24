@@ -15,13 +15,16 @@ unit DRagLint.FieldRepo.FbDdl;
   line, never fatal. A malformed CREATE TABLE is an error naming file and line; so is a line holding only ^ while ;
   ends statements (no SET TERM ^ ; before it: read as one statement up to the next ;, the first domain swallowed the
   rest and corrupt facts were stored -- 1.67 TAILS167-LINT). A malformed CREATE INDEX, a COMMENT ON another object kind
-  and a COMMENT ON / ALTER INDEX / ALTER SEQUENCE naming nothing declared are listed as unknown. }
+  and a COMMENT ON / ALTER INDEX / ALTER SEQUENCE naming nothing declared are listed as unknown.
+  2.6 ORMNONE26: a one-row INSERT .. VALUES whose key columns are all 0 or 'N/A' is the none record of its table; any other
+  INSERT stays unknown. }
 
 interface
 
 uses
   System.SysUtils,
-  DRagLint.FieldRepo.FbSchemaRead;
+  DRagLint.FieldRepo.FbSchemaRead,
+  DRagLint.FieldRepo.NoneRecord;
 
 type
   /// <summary>A statement the subset parser does not know.</summary>
@@ -53,6 +56,9 @@ type
     /// <summary>PSQL module statements (procedure / trigger / function / package, EXECUTE BLOCK) inside SET TERM
     /// blocks that were skipped silently; any other statement of a block is read.</summary>
     SkippedBlockStatements: Integer;
+    /// <summary>2.6: the none records (a one-row INSERT whose primary key columns are all 0 or 'N/A'), one per table; a
+    /// column that only repeats its default is left out.</summary>
+    NoneRecords: TArray<TNoneRecord>;
   end;
 
   /// <summary>A malformed statement; the message starts with 'file(line): '.</summary>
@@ -198,6 +204,14 @@ type
     Line: Integer;
   end;
 
+  { an INSERT judged after the last file: only then its table's key is known }
+  TInsert = record
+    Table: string;
+    Columns, Values: TArray<string>;
+    FileName, Statement: string;
+    Line: Integer;
+  end;
+
   TDdlParser = class  // dl:ok high-response@d1aa -- REVIEWED 2026-11-22 FR-SCHEMA: one parser object holds the token list and the model being built; the clause routines share both
   strict private
     FFile: string;
@@ -216,6 +230,15 @@ type
     FIndices: TList<TFbIndex>;
     FPending: TList<TPending>;
     FNextPos: TDictionary<string, Integer>;
+    { 2.6 ORMNONE26 }
+    FInserts: TList<TInsert>;
+    FNone: TArray<TNoneRecord>;
+    function ValueList(pOpen, pClose: Integer): TArray<string>;
+    function ParseInsert: Boolean;
+    function KeyOf(const pTable: string): TArray<string>;
+    function DefaultOf(const pTable, pColumn: string): string;
+    function KeepNoneRecord(const pInsert: TInsert): Boolean;
+    procedure ApplyInserts;
     procedure Fail(pLine: Integer; const pMsg: string);
     procedure AddUnknown(const pFile: string; pLine: Integer; const pText: string);
     function IntAt(var pIdx: Integer): Int64;
@@ -290,10 +313,12 @@ begin
   FIndices := TList<TFbIndex>.Create;
   FPending := TList<TPending>.Create;
   FNextPos := TDictionary<string, Integer>.Create;
+  FInserts := TList<TInsert>.Create;
 end;
 
 destructor TDdlParser.Destroy;
 begin
+  FInserts.Free;
   FNextPos.Free;
   FPending.Free;
   FIndices.Free;
@@ -1408,6 +1433,110 @@ end;
 
 { A PSQL module statement (its body holds ;, which is why a script wraps it in SET TERM): [CREATE [OR ALTER] |
   RECREATE | ALTER] PROCEDURE / TRIGGER / FUNCTION / PACKAGE [BODY], or EXECUTE BLOCK. Reads FToks. }
+{ the texts between the commas of the parenthesis pOpen .. pClose, as written }
+function TDdlParser.ValueList(pOpen, pClose: Integer): TArray<string>;
+begin
+  Result := nil;
+  var VDepth: Integer := 0;
+  var VFrom: Integer := pOpen + 1;
+  for var VIdx: Integer := pOpen + 1 to pClose do
+  begin
+    if (VDepth = 0) and (IsSym(VIdx, ',') or (VIdx = pClose)) then
+    begin
+      Result := Result + [SpanText(VFrom, VIdx)];
+      VFrom := VIdx + 1;
+    end;
+    if IsSym(VIdx, '(') then
+      Inc(VDepth)
+    else if IsSym(VIdx, ')') then
+      Dec(VDepth);
+  end;
+end;
+
+{ INSERT INTO table (columns) [OVERRIDING SYSTEM VALUE] VALUES (values): kept for ApplyInserts; False for any other shape }
+function TDdlParser.ParseInsert: Boolean;
+const
+  COLUMNS_TOKEN = 3;     { INSERT INTO table <(> }
+  OVERRIDING_WORDS = 3;  { OVERRIDING SYSTEM VALUE }
+begin
+  if not (IsWord(0, 'INSERT') and IsWord(1, 'INTO') and IsSym(COLUMNS_TOKEN, '(')) then
+    Exit(False);
+  var VClose: Integer := MatchClose(COLUMNS_TOKEN);
+  if VClose < 0 then
+    Exit(False);
+  var VIdx: Integer := VClose + 1;
+  if IsWord(VIdx, 'OVERRIDING') then
+    Inc(VIdx, OVERRIDING_WORDS);
+  if not (IsWord(VIdx, 'VALUES') and IsSym(VIdx + 1, '(') and (MatchClose(VIdx + 1) = High(FToks))) then
+    Exit(False);
+  var VInsert: TInsert := Default(TInsert);
+  VInsert.Table := NameAt(2);
+  VInsert.Columns := ColumnList(COLUMNS_TOKEN, VClose, FToks[0].Line);
+  VInsert.Values := ValueList(VIdx + 1, High(FToks));
+  VInsert.FileName := FFile;
+  VInsert.Statement := FChunk;
+  VInsert.Line := FToks[0].Line;
+  Result := Length(VInsert.Columns) = Length(VInsert.Values);
+  if Result then
+    FInserts.Add(VInsert);
+end;
+
+function TDdlParser.KeyOf(const pTable: string): TArray<string>;
+begin
+  Result := nil;
+  for var VConstraint: TFbConstraint in FConstraints do
+    if (VConstraint.Kind = 'PK') and SameText(VConstraint.TableName, pTable) then
+      Exit(VConstraint.Columns);
+end;
+
+{ the effective default of a column without the word DEFAULT; '' without one }
+function TDdlParser.DefaultOf(const pTable, pColumn: string): string;
+begin
+  Result := '';
+  for var VColumn: TFbColumn in FColumns do
+    if SameText(VColumn.TableName, pTable) and SameText(VColumn.ColumnName, pColumn) then
+      Result := VColumn.DefaultSource.Trim;
+  if StartsText(DEFAULT_PREFIX, Result) then
+    Result := Trim(Copy(Result, Length(DEFAULT_PREFIX) + 1, MaxInt));
+end;
+
+{ True when the INSERT is the first none record of its table and could be kept }
+function TDdlParser.KeepNoneRecord(const pInsert: TInsert): Boolean;
+var
+  VKnown: TNoneRecord;
+begin
+  var VKey: TArray<string> := KeyOf(pInsert.Table);
+  if (VKey = nil) or FindNoneRecord(FNone, pInsert.Table, VKnown) then
+    Exit(False);
+  var VKeys: Integer := 0;
+  var VPairs: TArray<string> := nil;
+  for var VIdx: Integer := 0 to High(pInsert.Columns) do
+  begin
+    var VIsKey: Boolean := MatchText(pInsert.Columns[VIdx], VKey);
+    if VIsKey and not IsNoneKey(pInsert.Values[VIdx]) then
+      Exit(False);
+    if VIsKey then
+      Inc(VKeys);
+    if VIsKey or (pInsert.Values[VIdx] <> DefaultOf(pInsert.Table, pInsert.Columns[VIdx])) then
+      VPairs := VPairs + [pInsert.Columns[VIdx] + '=' + pInsert.Values[VIdx]];
+  end;
+  Result := VKeys = Length(VKey);
+  if Result then
+    try
+      FNone := FNone + ParseNoneRecords([pInsert.Table + ':' + string.Join(';', VPairs)]);
+    except
+      on ENoneRecordError do
+        Result := False; { a value that is no literal, or too long to keep: the statement is listed as unknown }
+    end;
+end;
+
+procedure TDdlParser.ApplyInserts;
+begin
+  for var VInsert: TInsert in FInserts do
+    if not KeepNoneRecord(VInsert) then
+      AddUnknown(VInsert.FileName, VInsert.Line, VInsert.Statement);
+end;
+
 function TDdlParser.IsPsqlModule: Boolean;
 var
   VIdx: Integer;
@@ -1500,7 +1629,9 @@ begin
   begin
     ParseComment;
     Exit;
-  end;
+  end
+  else if ParseInsert then
+    Exit;
   VUnknown := Default(TFbDdlUnknown);
   VUnknown.FileName := FFile;
   VUnknown.Line := FToks[0].Line;
@@ -1712,6 +1843,7 @@ begin
     FConstraints[VIdx] := VFk;
   end;
   ApplyPending;
+  ApplyInserts;
 end;
 
 function TDdlParser.Result(const pDatabase: string): TFbDdlResult;
@@ -1734,6 +1866,7 @@ begin
   SortSchemaModel(Result.Model);
   Result.Unknown := FUnknown.ToArray;
   Result.SkippedBlockStatements := FSkipped;
+  Result.NoneRecords := FNone;
 end;
 
 { ---- API -------------------------------------------------------------------- }

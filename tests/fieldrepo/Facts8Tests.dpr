@@ -48,6 +48,7 @@ uses
   DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
   DRagLint.FieldRepo.ChangeSet in '..\..\src\sql\DRagLint.FieldRepo.ChangeSet.pas',
   DRagLint.FieldRepo.FbSchemaRead in '..\..\src\sql\DRagLint.FieldRepo.FbSchemaRead.pas',
+  DRagLint.FieldRepo.NoneRecord in '..\..\src\sql\DRagLint.FieldRepo.NoneRecord.pas',
   DRagLint.FieldRepo.FbDdl in '..\..\src\sql\DRagLint.FieldRepo.FbDdl.pas',
   DRagLint.FieldRepo.DomainBind in '..\..\src\sql\DRagLint.FieldRepo.DomainBind.pas',
   DRagLint.FieldRepo.SchemaSeed in '..\..\src\sql\DRagLint.FieldRepo.SchemaSeed.pas',

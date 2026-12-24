@@ -2608,7 +2608,7 @@ drag-lint repo read-origins (--repo <file> | --project <project file>) --db <pro
 drag-lint repo regen-plan (--repo <file> | --project <project file>) [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--select <id,...|all>] --output <plan dir> [--json]
 drag-lint repo regen-verify --plan-dir <plan dir> --source "<connection>" --target "<connection>" [--for-swap [--backup-manifest <file>]] [--json]
 drag-lint repo regen-build --plan-dir <plan dir> --target "<connection of a NEW local file>" [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--via-modules] [--json]
-drag-lint repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--json]
+drag-lint repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--none-record "<TABLE>:<COLUMN>=<value>;..." [--save]] [--json]
 drag-lint repo verify-preserve (--before <folder|file> --after <folder|file> | --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>]) [--json]
 drag-lint repo write-dfm --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]
@@ -2713,6 +2713,7 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--via-modules` |  | move the rows through the data modules modules\dl-data-firebird.exe (1.67, opt-in) |  |
 | `--phase` | `1\|2\|3` | write only that phase file (1 tables and primary keys, 2 sequences, 3 the other constraints, indices and comments) | `all three` |
 | `--constraints-late` |  | NOT NULL, DEFAULT and domain CHECKs leave phase 1 and open phase 3 as ALTER statements (a primary-key column keeps NOT NULL) |  |
+| `--none-record` | `"<TABLE>:<COLUMN>=<value>;..."` | the none record of a parent table (key 0 or 'N/A'), written as an INSERT at the end of phase 2; repeatable, one per table; `<TABLE>:off` takes a saved one away (2.6) |  |
 | `--before` | `<folder\|file>` | the folder or file of the state before the change. |  |
 | `--after` | `<folder\|file>` | the folder or file of the state after the change. |  |
 | `--run` | `<run id\|run folder\|manifest>` | the run to use: a run id, its folder or its manifest file. |  |

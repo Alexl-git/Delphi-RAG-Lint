@@ -37293,10 +37293,10 @@
       "summary": "Plans, builds and verifies a NEW Firebird database from the field repository and a source database; never writes the source -- the swap stays yours",
       "intro": "Regeneration in three steps that never touch a live database. regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash); a data-losing change is BLOCKED until you select its id. regen-build executes a reviewed plan into a NEW local file (one read-only snapshot of the source, a journal per step, --discard for a failed build) and ends with regen-verify. regen-verify --for-swap checks for a verified backup and prints the swap card: the swap itself is an owner step.",
       "help": {
-        "what": "Three verbs that regenerate a Firebird database without touching the live one. `drag-lint repo regen-plan` plans a NEW database from the field repository's schema facts and a source database and writes a plan directory (DDL in gbak order, load map, report, plan hash). `repo regen-build` executes a reviewed plan into a new local file and ends with verification. `repo regen-verify` compares the new database with the plan and the source; `--for-swap` also checks for a verified backup and prints the swap card.",
-        "when": "Use them when the database should be rebuilt from the repository (a rebuilt layout, cleaned objects) and you want every step reviewable: a data-losing change is BLOCKED until you select its id, and the swap itself stays your decision.",
+        "what": "Verbs that regenerate a Firebird database without touching the live one. `drag-lint repo regen-plan` plans a NEW database from the field repository's schema facts and a source database and writes a plan directory (DDL in gbak order, load map, report, plan hash). `repo regen-build` executes a reviewed plan into a new local file and ends with verification. `repo regen-verify` compares the new database with the plan and the source; `--for-swap` also checks for a verified backup and prints the swap card. `repo ddl` writes only the DDL, as three files around a load of your own, with the none records (key 0 or 'N/A') of the parent tables.",
+        "when": "Use `repo ddl` when a loader of your own fills a new database. Use the other three when the database should be rebuilt from the repository (a rebuilt layout, cleaned objects) and you want every step reviewable: a data-losing change is BLOCKED until you select its id, and the swap itself stays your decision.",
         "example": "```text\ndrag-lint repo regen-plan --repo plan.dlrepo --source \"localhost:D:\\Data\\App.fdb\" --output plan\nrepo regen-plan: the repository holds no schema-8 facts (DL_META schema_facts_version is not 8): run repo refresh-schema first\ndrag-lint repo regen-build --plan-dir plan --target \"D:\\Data\\App_new.fdb\" --source \"localhost:D:\\Data\\App.fdb\" --apply\n```\n\nthe first writes the reviewable plan once the repository holds schema-8 facts (here it refuses: the sample repository is empty); the second (not run here) builds the new file from it.",
-        "flags": "plan: `--repo <file>` or `--project <project file>`, `--source \"<connection>\"`, `--seed-dir <folder of TABLE.csv>`, `--select <id,...|all>`, `--output <plan dir>`. build: `--plan-dir`, `--target \"<connection of a NEW local file>\"`, `--source`, `--apply` or `--discard`, `--via-modules`. verify: `--plan-dir`, `--source`, `--target`, `--for-swap [--backup-manifest <file>]`. All take `--json`."
+        "flags": "plan: `--repo <file>` or `--project <project file>`, `--source \"<connection>\"`, `--seed-dir <folder of TABLE.csv>`, `--select <id,...|all>`, `--output <plan dir>`. build: `--plan-dir`, `--target \"<connection of a NEW local file>\"`, `--source`, `--apply` or `--discard`, `--via-modules`. verify: `--plan-dir`, `--source`, `--target`, `--for-swap [--backup-manifest <file>]`. ddl: `--output`, `--phase 1|2|3`, `--constraints-late`, `--none-record \"<TABLE>:<COLUMN>=<value>;...\"` with `--save`. All take `--json`."
       },
       "wikiPage": "repo-regen-db",
       "surfaces": [
@@ -37433,7 +37433,7 @@
           "type": "cli",
           "verb": "repo",
           "sub": "ddl",
-          "usage": "drag-lint repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--json]",
+          "usage": "drag-lint repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--none-record \"<TABLE>:<COLUMN>=<value>;...\" [--save]] [--json]",
           "flags": [
             {
               "name": "--repo",
@@ -37461,12 +37461,21 @@
               "summary": "NOT NULL, DEFAULT and domain CHECKs leave phase 1 and open phase 3 as ALTER statements (a primary-key column keeps NOT NULL)"
             },
             {
+              "name": "--none-record",
+              "arg": "\"<TABLE>:<COLUMN>=<value>;...\"",
+              "summary": "the none record of a parent table (key 0 or 'N/A'), written as an INSERT at the end of phase 2; repeatable, one per table; `<TABLE>:off` takes a saved one away (2.6)"
+            },
+            {
+              "name": "--save",
+              "summary": "keep the --none-record values in the repository, so every later run writes them (2.6)"
+            },
+            {
               "name": "--json",
               "summary": "one JSON summary on stdout"
             }
           ],
           "helpOrder": 135,
-          "help": ["  drag-lint repo ddl            (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--json]   (2.5; the DDL of a NEW empty Firebird 4 database from the repository's schema-8 facts, in three files, each one transaction and runnable on its own: ddl-1-tables.sql = domains, tables, computed columns, primary keys (no foreign key inside CREATE TABLE); ddl-2-sequences.sql = sequences; ddl-3-constraints.sql = unique keys, CHECK constraints, foreign keys, secondary indices, comments -- a loader fills the tables between phase 2 and 3; NOT NULL / DEFAULT stay in phase 1 unless --constraints-late moves them and the domain CHECKs to the head of phase 3 (ALTER DOMAIN / ALTER TABLE .. ALTER COLUMN .. SET NOT NULL / SET DEFAULT; a primary-key column keeps NOT NULL); --phase writes one file; on a one-byte binary column (BINARY(1), CHAR(1) CHARACTER SET OCTETS) a number DEFAULT is written as x'NN' and a CHECK comparing it with a number as ASCII_VAL(column), as in regen-plan; no triggers, procedures, views or grants; opens no database; exit 0 written, 2 refused)"]
+          "help": ["  drag-lint repo ddl            (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--none-record \"<TABLE>:<COLUMN>=<value>;...\" [--save]] [--json]   (2.5; the DDL of a NEW empty Firebird 4 database from the repository's schema-8 facts, in three files, each one transaction and runnable on its own: ddl-1-tables.sql = domains, tables, computed columns, primary keys (no foreign key inside CREATE TABLE); ddl-2-sequences.sql = sequences; ddl-3-constraints.sql = unique keys, CHECK constraints, foreign keys, secondary indices, comments -- a loader fills the tables between phase 2 and 3; NOT NULL / DEFAULT stay in phase 1 unless --constraints-late moves them and the domain CHECKs to the head of phase 3 (ALTER DOMAIN / ALTER TABLE .. ALTER COLUMN .. SET NOT NULL / SET DEFAULT; a primary-key column keeps NOT NULL); --phase writes one file; on a one-byte binary column (BINARY(1), CHAR(1) CHARACTER SET OCTETS) a number DEFAULT is written as x'NN' and a CHECK comparing it with a number as ASCII_VAL(column), as in regen-plan; 2.6: --none-record (repeatable) writes the row with key 0 or 'N/A' of a parent table as an INSERT at the end of phase 2, before the foreign keys -- values are SQL literals, a column not given takes its default, a NOT NULL column with neither is refused by name; --save keeps the records in the repository, <TABLE>:off --save removes one; seed-fb --ddl reads such an INSERT back; no triggers, procedures, views or grants; opens no database; exit 0 written, 2 refused)"]
         },
         {
           "type": "workflow",
@@ -37496,6 +37505,10 @@
       ],
       "pitfalls": ["drag-lint never replaces, renames or shuts down a database: the swap (shutdown, final delta check, two renames, online) is an owner step printed by regen-verify --for-swap", "regen-build creates a LOCAL file only; a server, share or relative --target is refused -- build on the database host or copy the file there", "--select all never selects a BLOCKED (data-losing) change; name its id; a dropped column's data goes to `<plan dir>\\dropped\\` first", "A plan directory is hash-checked: do not edit it, plan again; one a build has started from is never overwritten", "SQL dialect 1 databases and ARRAY columns are refused; legacy UDFs are declared again, but calling them needs their DLL on the server and UdfAccess in firebird.conf", "Firebird-named constraints (INTEG_n) are renumbered, and a NOT NULL on both a column and its NOT NULL domain is written once, on the domain"],
       "questions": [
+        {
+          "ask": "How do I create the row with ID 0 or N/A that child rows without a parent point to?",
+          "command": "drag-lint repo ddl --repo <file.dlrepo> --output <folder> --none-record \"COUNTRY:ID=0;NAME='N/A'\" --save"
+        },
         {
           "ask": "How do I rebuild a Firebird database from the field repository without touching the live one?",
           "command": "drag-lint repo regen-plan --repo <file.dlrepo> --source \"Database=<live.fdb>;User_Name=..;Password=..\" --output <plan dir>"
@@ -37537,7 +37550,7 @@
         "build": "2.4.0",
         "surfaceHash": "7a3d414d8236bccd1a9e1584442e4906fb1e26d67b3e18d02f93ba7b1c9308ff"
       },
-      "tests": ["tests\\dltester\\areas\\t4bs6\\DLT.T4bs6.RgD.pas", "tests\\dltester\\areas\\t4e1\\DLT.T4e1.FieldrepoRegenPlan.pas", "tests\\dltester\\areas\\t4e1\\DLT.T4e1.FieldrepoRegenVerify.pas", "tests\\dltester\\areas\\t4cs4\\DLT.T4cs4.RegenVerifyExitCodes.pas", "tests\\dltester\\areas\\t4e2\\DLT.T4e2.V165RgB.pas", "tests\\dltester\\areas\\t4e3\\DLT.T4e3.V166RgCLegacy.pas", "tests\\dltester\\areas\\t4e10\\DLT.T4e10.V167PipemodFb.pas"]
+      "tests": ["tests\\dltester\\areas\\v260ormnone26\\DLT.V260ormnone26.NoneRecord.pas", "tests\\dltester\\areas\\t4bs6\\DLT.T4bs6.RgD.pas", "tests\\dltester\\areas\\t4e1\\DLT.T4e1.FieldrepoRegenPlan.pas", "tests\\dltester\\areas\\t4e1\\DLT.T4e1.FieldrepoRegenVerify.pas", "tests\\dltester\\areas\\t4cs4\\DLT.T4cs4.RegenVerifyExitCodes.pas", "tests\\dltester\\areas\\t4e2\\DLT.T4e2.V165RgB.pas", "tests\\dltester\\areas\\t4e3\\DLT.T4e3.V166RgCLegacy.pas", "tests\\dltester\\areas\\t4e10\\DLT.T4e10.V167PipemodFb.pas"]
     },
     {
       "id": "tt1-dataset-homes",

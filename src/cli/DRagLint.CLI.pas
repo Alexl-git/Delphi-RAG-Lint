@@ -2295,6 +2295,7 @@ begin
     { v250 ORMDDL25: repo ddl; DRagLint.CLI.RepoRegen reads both with ParamStr }
     else if (Result.Command = 'repo') and (A = '--phase') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--constraints-late') then { switch }
+    else if (Result.Command = 'repo') and (A = '--none-record') and (i < ParamCount) then Inc(i) { 2.6 ORMNONE26: repeatable, read by CLI.RepoRegen with ParamStr }
     { v164 ENUMGEN: repo enum-gen; DRagLint.CLI.RepoEnumGen reads every --legacy with ParamStr }
     else if (Result.Command = 'repo') and (A = '--legacy') and (i < ParamCount) then Inc(i)
     { v165 ORMT-C: repo alter-table --to-bytetag (E3); DRagLint.CLI.RepoAlter reads both with ParamStr }

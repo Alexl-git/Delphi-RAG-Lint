@@ -6,17 +6,20 @@ unit DRagLint.FieldRepo.RegenDdl;
   constraints-late, NOT NULL, DEFAULT and domain CHECKs leave phase 1 and come back in phase 3 as ALTER DOMAIN /
   ALTER TABLE .. ALTER COLUMN statements (a primary-key column keeps NOT NULL: Firebird refuses a key on a nullable
   column). Pure: the regen-plan target model goes in, the three files come out; nothing here opens a database. The
-  statements are the regen-plan ones (DRagLint.FieldRepo.RegenSql), so repo ddl and regen-plan cannot drift. }
+  statements are the regen-plan ones (DRagLint.FieldRepo.RegenSql), so repo ddl and regen-plan cannot drift.
+  2.6 ORMNONE26: the none records (DRagLint.FieldRepo.NoneRecord) are INSERT statements at the end of phase 2, before the
+  foreign keys of phase 3. }
 
 interface
 
 uses
-  DRagLint.FieldRepo.FbSchemaRead;
+  DRagLint.FieldRepo.FbSchemaRead,
+  DRagLint.FieldRepo.NoneRecord;
 
 const
   /// <summary>File name of phase 1 (domains, tables, computed columns, primary keys).</summary>
   RG_DDL_PHASE1 = 'ddl-1-tables.sql';
-  /// <summary>File name of phase 2 (sequences).</summary>
+  /// <summary>File name of phase 2 (sequences, none records).</summary>
   RG_DDL_PHASE2 = 'ddl-2-sequences.sql';
   /// <summary>File name of phase 3 (late NOT NULL / DEFAULT, unique keys, checks, foreign keys, indices, comments).</summary>
   RG_DDL_PHASE3 = 'ddl-3-constraints.sql';
@@ -56,13 +59,18 @@ function ByteLiteralModel(const pModel: TFbSchemaModel; out pChanges: TArray<str
 /// <param name="pRepoName">Repository path for the header lines.</param>
 /// <param name="pByteNotes">Byte-literal rewrites already made on pModel (regen-plan's target is rewritten by
 /// ByteLiteralModel before it gets here); listed in the phase 1 and phase 3 headers with this call's own.</param>
+/// <param name="pNoneRecords">2.6: the none records in force (MergeNoneRecords), one INSERT each at the end of phase 2, in
+/// table order: the given values, for every other stored column its default written out (with constraints-late the
+/// defaults do not exist yet in phase 2), a nullable column without a default left out; nil = no INSERT.</param>
 /// <returns>Exactly three files, phase 1, 2, 3; each is one transaction and runs on its own (phase 1 into an empty
 /// database, phase 2 after it, phase 3 after the load).</returns>
 /// <exception cref="ERgSqlError">A domain, column or constraint has no DDL clause (as regen-plan).</exception>
+/// <exception cref="ENoneRecordError">A none record names a table or column the DDL does not create, or a computed column;
+/// its table has no primary key; a key column is neither 0 nor 'N/A'; a NOT NULL column has no value and no default.</exception>
 /// <remarks>Deterministic: the same model gives the same bytes. Triggers, procedures, views and grants are not part
 /// of it (regen-plan reads them from a --source).</remarks>
 function BuildPhasedDdl(const pModel: TFbSchemaModel; pConstraintsLate: Boolean; const pRepoName: string;
-  const pByteNotes: TArray<string>): TArray<TRgDdlFile>;
+  const pByteNotes: TArray<string>; const pNoneRecords: TArray<TNoneRecord> = nil): TArray<TRgDdlFile>;  // dl:ok default-parameter -- REVIEWED 2026-12-24 ORMNONE26: a trailing default keeps every earlier caller; nil means what they had
 
 implementation
 
@@ -79,6 +87,7 @@ const
   KIND_FK = 'FK';
   KIND_CHECK = 'CHECK';
   DEFAULT_WORD = 'DEFAULT ';
+  NULL_WORD = 'NULL';
   STMT_COMMIT = 'COMMIT';
   { one transaction per file (isql / TFDScript): a failing statement rolls the whole phase back, so the file can be
     run again after the data is fixed }
@@ -300,11 +309,126 @@ begin
   end;
 end;
 
+{ the table's primary key columns; nil without a key }
+function KeyColumns(const pModel: TFbSchemaModel; const pTable: string): TArray<string>;
+begin
+  Result := nil;
+  for var VConstraint: TFbConstraint in pModel.Constraints do
+    if (VConstraint.Kind = KIND_PK) and SameText(VConstraint.TableName, pTable) then
+      Exit(VConstraint.Columns);
+end;
+
+{ the default as an expression: the column's own, else the effective one, else the domain's; '' without one }
+function DefaultValue(const pModel: TFbSchemaModel; const pColumn: TFbColumn): string;
+begin
+  Result := if pColumn.OwnDefaultSource <> '' then pColumn.OwnDefaultSource else pColumn.DefaultSource;
+  if (Result = '') and (pColumn.DomainName <> '') then
+    for var VDomain: TFbDomain in pModel.Domains do
+      if SameText(VDomain.Name, pColumn.DomainName) then
+        Result := VDomain.DefaultSource;
+  Result := Result.Trim;
+  if Result.ToUpper.StartsWith(DEFAULT_WORD) then
+    Result := Result.Substring(Length(DEFAULT_WORD)).Trim;
+end;
+
+function IsByteColumn(const pModel: TFbSchemaModel; const pColumn: TFbColumn): Boolean;
+begin
+  if pColumn.DomainName <> '' then
+    for var VDomain: TFbDomain in pModel.Domains do
+      if SameText(VDomain.Name, pColumn.DomainName) then
+        Exit(IsByteType(VDomain.FieldType, VDomain.SubType, VDomain.FieldLength, VDomain.CharLength, VDomain.Charset));
+  Result := IsByteType(pColumn.FieldType, pColumn.SubType, pColumn.FieldLength, pColumn.CharLength, pColumn.Charset);
+end;
+
+{ the value of one column in the INSERT; '' leaves the column out }
+function NoneValue(const pModel: TFbSchemaModel; const pRecord: TNoneRecord; const pColumn: TFbColumn): string;
+var
+  VNumber: Integer;
+begin
+  Result := pRecord.ValueOf(pColumn.ColumnName);
+  if (Result = '') and (pColumn.Identity = fiNone) then
+    Result := DefaultValue(pModel, pColumn);
+  if TryStrToInt(Result, VNumber) and (VNumber >= BYTE_MIN) and (VNumber <= BYTE_MAX) and IsByteColumn(pModel, pColumn) then
+    Result := HexByte(VNumber); { the bare number would store the character, see ByteLiteralModel }
+end;
+
+procedure RefuseNone(const pTable, pReason: string); noreturn;
+begin
+  raise ENoneRecordError.CreateFmt('none record of %s: %s', [pTable, pReason]);
+end;
+
+{ every given column is a stored column of the table }
+procedure CheckNoneColumns(const pRecord: TNoneRecord; const pStored: TArray<TFbColumn>);
+begin
+  for var VName: string in pRecord.Columns do
+  begin
+    var VFound: Boolean := False;
+    for var VColumn: TFbColumn in pStored do
+      VFound := VFound or SameText(VColumn.ColumnName, VName);
+    if not VFound then
+      RefuseNone(pRecord.Table, 'the table has no stored column ' + VName + ' (a computed column takes no value)');
+  end;
+end;
+
+{ the INSERT of one none record; pTable is the table as the model spells it }
+function NoneInsert(const pModel: TFbSchemaModel; const pRecord: TNoneRecord; const pTable: string): string;
+var
+  VNames, VValues, VMissing: TArray<string>;
+  VOverride: string;
+begin
+  var VStored: TArray<TFbColumn> := TableColumns(pModel, pTable, False);
+  CheckNoneColumns(pRecord, VStored);
+  var VKey: TArray<string> := KeyColumns(pModel, pTable);
+  if VKey = nil then
+    RefuseNone(pTable, 'the table has no primary key');
+  VOverride := '';
+  for var VColumn: TFbColumn in VStored do
+  begin
+    var VValue: string := NoneValue(pModel, pRecord, VColumn);
+    var VIsKey: Boolean := MatchText(VColumn.ColumnName, VKey);
+    var VRequired: Boolean := VIsKey or (VColumn.NullFlag = 1) or DomainNotNull(pModel, VColumn.DomainName);
+    if VRequired and (SameText(VValue, NULL_WORD) or ((VValue = '') and (VIsKey or (VColumn.Identity = fiNone)))) then
+      VMissing := VMissing + [VColumn.ColumnName]
+    else if VValue <> '' then
+    begin
+      if VIsKey and not IsNoneKey(VValue) then
+        RefuseNone(pTable, Format('the key column %s is %s; the key of a none record is 0 or ''N/A''', [VColumn.ColumnName, VValue]));
+      if VColumn.Identity = fiAlways then
+        VOverride := ' OVERRIDING SYSTEM VALUE';
+      VNames := VNames + [QuoteName(VColumn.ColumnName)];
+      VValues := VValues + [VValue];
+    end;
+  end;
+  if VMissing <> nil then
+    RefuseNone(pTable, 'NOT NULL column(s) without a value and without a default: ' + string.Join(', ', VMissing));
+  Result := Format('INSERT INTO %s (%s)%s VALUES (%s)', [QuoteName(pTable), string.Join(', ', VNames), VOverride, string.Join(', ', VValues)]);
+end;
+
+{ one INSERT per record, in the order of the model's tables; a record whose table is not created is refused }
+function NoneInserts(const pModel: TFbSchemaModel; const pRecords: TArray<TNoneRecord>): TArray<string>;
+var
+  VRecord: TNoneRecord;
+begin
+  Result := nil;
+  for VRecord in pRecords do
+  begin
+    var VFound: Boolean := False;
+    for var VTable: TFbTable in pModel.Tables do
+      VFound := VFound or SameText(VTable.Name, VRecord.Table);
+    if not VFound then
+      RefuseNone(VRecord.Table, Format('no such table in the DDL to write; remove a saved record with --none-record %s:%s --save',
+        [VRecord.Table, NONE_RECORD_OFF]));
+  end;
+  for var VTable: TFbTable in pModel.Tables do
+    if FindNoneRecord(pRecords, VTable.Name, VRecord) then
+      Result := Result + [NoneInsert(pModel, VRecord, VTable.Name)];
+end;
+
 function BuildPhasedDdl(const pModel: TFbSchemaModel; pConstraintsLate: Boolean; const pRepoName: string;
-  const pByteNotes: TArray<string>): TArray<TRgDdlFile>;
+  const pByteNotes: TArray<string>; const pNoneRecords: TArray<TNoneRecord>): TArray<TRgDdlFile>;
 var
   VModel: TFbSchemaModel;
-  VLate, VOne, VTwo, VThree: TArray<string>;
+  VLate, VOne, VTwo, VThree, VNone, VNoneLine: TArray<string>;
   VDomain: TFbDomain;
   VTable: TFbTable;
   VGenerator: TFbGenerator;
@@ -317,6 +441,9 @@ begin
   for VLine in pByteNotes + VBytes do
     if not MatchStr('byte literal: ' + VLine, VByteLines) then
       VByteLines := VByteLines + ['byte literal: ' + VLine];
+  VNone := NoneInserts(VModel, pNoneRecords); { before MoveLate takes the defaults out of the model }
+  VNoneLine := if VNone = nil then nil else [Format('%d none record(s) (key 0 or ''N/A'') at the end: a loader must not load those keys again.',
+    [Length(VNone)])];
   VLate := if pConstraintsLate then MoveLate(VModel) else nil;
   VOne := nil;
   for VDomain in VModel.Domains do
@@ -329,6 +456,7 @@ begin
   VTwo := nil;
   for VGenerator in VModel.GeneratorFacts do
     VTwo := VTwo + [SequenceStatement(VGenerator)];
+  VTwo := VTwo + VNone;
   VThree := VLate + ConstraintsOf(VModel, KIND_UNIQUE) + ConstraintsOf(VModel, KIND_CHECK) + ConstraintsOf(VModel, KIND_FK);
   for VIndex in VModel.Indices do
     VThree := VThree + IndexStatements(VIndex);
@@ -337,8 +465,8 @@ begin
     MakeFile(PHASE_ONE, RG_DDL_PHASE1, Header('phase 1 of 3 -- domains, tables (stored columns), computed columns, primary keys',
       pRepoName, pConstraintsLate, ['no foreign key, unique key, check or secondary index here (phase 3).',
       'create the database first, e.g. isql: CREATE DATABASE ''<file>'' USER ''<user>'' PASSWORD ''<pw>'' DEFAULT CHARACTER SET UTF8;'] + VByteLines), VOne),
-    MakeFile(PHASE_TWO, RG_DDL_PHASE2, Header('phase 2 of 3 -- sequences (generators), starting values as in the repository',
-      pRepoName, pConstraintsLate, []), VTwo),
+    MakeFile(PHASE_TWO, RG_DDL_PHASE2, Header('phase 2 of 3 -- sequences (generators), starting values as in the repository' +
+      (if VNone = nil then '' else '; none records'), pRepoName, pConstraintsLate, VNoneLine), VTwo),
     MakeFile(PHASE_THREE, RG_DDL_PHASE3, Header('phase 3 of 3 -- run after the load: ' +
       (if pConstraintsLate then 'defaults, domain checks and NOT NULL, then ' else '') +
       'unique keys, checks, foreign keys, secondary indices, comments', pRepoName, pConstraintsLate,
