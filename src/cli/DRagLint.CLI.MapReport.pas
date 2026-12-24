@@ -31,6 +31,7 @@ function RunMapReportVerb: Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.SysUtils
 , System.JSON
 , System.Math
@@ -161,7 +162,7 @@ begin
       One.AddPair('segments', TJSONNumber.Create(Row.Segments));
       Units.AddElement(One);
     end;
-    Writeln(Root.Format(JSON_INDENT));
+    Writeln(JsonDocText(Root, JSON_INDENT));
   finally
     Root.Free;
   end;

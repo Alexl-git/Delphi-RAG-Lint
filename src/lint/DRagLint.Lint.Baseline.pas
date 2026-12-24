@@ -4,7 +4,7 @@ interface
 
 uses
   System.SysUtils, System.JSON, System.IOUtils, System.Hash,
-  System.Generics.Collections, DRagLint.Core.Model;
+  System.Generics.Collections, DRagLint.Core.Model, DRagLint.Core.JsonFile;
 
 const
   /// <summary>The baseline file version TBaseline.Write writes: portable fingerprints (path relative to the root).</summary>
@@ -456,7 +456,7 @@ begin
     Root.AddPair(KEY_FINGERPRINTS, Arr);
     for var Fp: string in PortableFingerprintsOf(AFindings, RunRoot) do
       Arr.Add(Fp);
-    TFile.WriteAllText(APath, Root.Format(2), TEncoding.UTF8);
+    TFile.WriteAllText(APath, JsonDocText(Root), TEncoding.UTF8);
   finally
     Root.Free;
   end;

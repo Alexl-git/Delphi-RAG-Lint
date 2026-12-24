@@ -54,6 +54,7 @@ function RunOverview(const ADbPath: string; AMaxRows: Integer; AJson: Boolean): 
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.SysUtils, System.Classes, System.Generics.Collections, System.IOUtils,
   System.DateUtils, System.Math, System.JSON,
   FireDAC.Comp.Client, FireDAC.Stan.Param,
@@ -469,7 +470,7 @@ begin
       Root:= TJSONObject.Create;
       try
         for i:= 0 to Sections.Count - 1 do Root.AddPair(CSectionNames[i], SectionToJson(CSectionNames[i], Sections[i]));
-        Writeln(Root.Format(2));
+        Writeln(JsonDocText(Root));
       finally
         Root.Free;
       end;

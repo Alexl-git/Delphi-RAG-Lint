@@ -648,6 +648,7 @@ function MenuKindName(pKind: TMenuNodeKind): string;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.JSON
   , System.DateUtils
   , System.RegularExpressions
@@ -1010,7 +1011,7 @@ begin
     Arr:= TJSONArray.Create;
     for S in FNotes do Arr.Add(S);
     O.AddPair('notes', Arr);
-    Result:= O.Format(2);
+    Result:= JsonDocText(O);
   finally
     O.Free;
   end;

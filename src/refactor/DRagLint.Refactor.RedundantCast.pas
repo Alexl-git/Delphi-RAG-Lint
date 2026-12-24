@@ -346,6 +346,7 @@ function LastCodeChar(const pMasked: string; pAt: Integer; out pOffset: Integer)
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions, System.Hash, System.Math, Winapi.Windows,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client, FireDAC.Phys.SQLiteWrapper,
@@ -1668,7 +1669,7 @@ var
         J.AddPair('schema', CSchema);
         J.AddPair('error', pMessage);
         J.AddPair('exit_code', TJSONNumber.Create(CExitError));
-        Writeln(J.Format(2));
+        Writeln(JsonDocText(J));
       finally
         J.Free;
       end;
@@ -1763,7 +1764,7 @@ begin
         for var W in Gate.Tx.Written do Written.Add(W);
       end;
       J.AddPair('exit_code', TJSONNumber.Create(Result));
-      Writeln(J.Format(2));
+      Writeln(JsonDocText(J));
     finally
       J.Free;
     end;

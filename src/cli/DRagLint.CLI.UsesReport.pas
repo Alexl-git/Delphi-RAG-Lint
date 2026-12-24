@@ -54,6 +54,7 @@ function DoDepsReport(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils,
   System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections,
   System.SyncObjs, System.Math, FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt,
@@ -647,7 +648,7 @@ var
         JRoot.AddPair('edges', JEdges);
       end;
 
-      Result:= JRoot.Format(2);
+      Result:= JsonDocText(JRoot);
     finally
       JRoot.Free;
     end;

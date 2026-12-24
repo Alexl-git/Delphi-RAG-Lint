@@ -99,6 +99,7 @@ procedure CleanGateScratch(const pLogDir: string);
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.IOUtils, System.JSON, Winapi.Windows,
   DRagLint.Refactor.ScratchGate;
 
@@ -116,7 +117,7 @@ begin
       J.AddPair('schema', pSchema);
       J.AddPair('error', pMessage);
       J.AddPair('exit_code', TJSONNumber.Create(CExitError));
-      Writeln(J.Format(2));
+      Writeln(JsonDocText(J));
     finally
       J.Free;
     end;

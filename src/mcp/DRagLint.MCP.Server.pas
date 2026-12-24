@@ -607,6 +607,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Refactor.RenameProof, // dl:ok uses-global-census@7543 -- its consts and routines are the public surface
   DRagLint.Refactor.MultiProjectRename,
   DRagLint.Core.Notices,
@@ -2204,7 +2205,7 @@ begin
       end;
       var WJson:= BuildWiringJson(WQName, WStore);
       try
-        ResultText:= WJson.Format(2);
+        ResultText:= JsonDocText(WJson);
       finally
         WJson.Free;
       end;

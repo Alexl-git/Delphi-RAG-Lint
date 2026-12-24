@@ -1036,7 +1036,10 @@ uses
   DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas',
   DLT.Area.V260indextail26 in 'areas\v260indextail26\DLT.Area.V260indextail26.pas',
   DLT.V260indextail26.SharedDbRebuild in 'areas\v260indextail26\DLT.V260indextail26.SharedDbRebuild.pas',
-  DLT.V260indextail26.SharedCopies in 'areas\v260indextail26\DLT.V260indextail26.SharedCopies.pas';
+  DLT.V260indextail26.SharedCopies in 'areas\v260indextail26\DLT.V260indextail26.SharedCopies.pas',
+  DLT.Area.V260known26 in 'areas\v260known26\DLT.Area.V260known26.pas',
+  DLT.V260known26.Common in 'areas\v260known26\DLT.V260known26.Common.pas',
+  DLT.V260known26.JsonControl in 'areas\v260known26\DLT.V260known26.JsonControl.pas';
 
 const
   EXIT_FAILED = 1;

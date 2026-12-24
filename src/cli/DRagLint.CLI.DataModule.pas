@@ -55,6 +55,7 @@ function RunDataModuleVerb: Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.SysUtils, System.JSON, System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.CliError, DRagLint.Core.Interfaces,
   DRagLint.Index.Manifest, DRagLint.CLI.Common, DRagLint.CLI.HelpText,
@@ -516,7 +517,7 @@ begin
           O.AddPair('unused', TJSONNumber.Create(Length(R.UnusedComponents)));
           JMods.AddElement(O);
         end;
-        Writeln(J.Format(2));
+        Writeln(JsonDocText(J));
       finally
         J.Free;
       end;
@@ -619,7 +620,7 @@ begin
     begin
       var J: TJSONObject:= PlanJson(Plan);
       try
-        Writeln(J.Format(2));
+        Writeln(JsonDocText(J));
       finally
         J.Free;
       end;
@@ -641,7 +642,7 @@ begin
     begin
       var J: TJSONObject:= ReportJson(Report);
       try
-        Writeln(J.Format(2));
+        Writeln(JsonDocText(J));
       finally
         J.Free;
       end;

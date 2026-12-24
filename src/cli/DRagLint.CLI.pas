@@ -89,6 +89,7 @@ function Run: Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.FileTime,
   Winapi.Windows
   , DRagLint.CLI.HeapMM { 2.1 PARWALK2: HeapMemoryManagerInstalled for the profile line }
@@ -6044,7 +6045,7 @@ begin
     begin
       JRoot:= PlanToJson(Manifest, Plan, AArgs.BuildConfig);
       try
-        Writeln(JRoot.Format(2));
+        Writeln(JsonDocText(JRoot));
       finally
         JRoot.Free;
       end;
@@ -10441,7 +10442,7 @@ begin
         JObj.AddPair('place', MatchPlaces[I]); { v156 TS-N }
         JArr.AddElement(JObj);
       end;
-      Writeln(JArr.Format(2));
+      Writeln(JsonDocText(JArr));
     finally
       JArr.Free;
     end; // try
@@ -10805,7 +10806,7 @@ begin
         JObj.AddPair('confidence'  , Rt.Confidence );
         JRt.AddElement(JObj);
       end;
-      Writeln(JRt.Format(2));
+      Writeln(JsonDocText(JRt));
     finally
       JRt.Free;
     end;
@@ -10934,7 +10935,7 @@ begin
         end; // for Span
       end; // for Stamp
     end; // for DbPath
-    if AArgs.AsJson then Writeln(JOut.Format(2))
+    if AArgs.AsJson then Writeln(JsonDocText(JOut))
     else
     begin
       if Length(KeyOrder) > 1 then
@@ -11241,7 +11242,7 @@ begin
             Writeln(Format('    %s.%s = %s  (%s:%d)  [%s]', [Caller, B.PropName, B.ValueText, B.FilePath, B.Line, DFM_BINDING_CONFIDENCE]));
           end;
         end;
-        if AArgs.AsJson then Writeln(JOut.Format(2))
+        if AArgs.AsJson then Writeln(JsonDocText(JOut))
         else if TotalCallers = 0 then Writeln('0 caller(s)')
         else Writeln(Format('%d callers (%s)', [TotalCallers, ResTally.ToText]));
         if (not AArgs.AsJson) and (Length(ResDfm) > 0) then
@@ -11357,7 +11358,7 @@ begin
           end;
         PlainDfm:= PlainDfm + StoreDfm;
       end; // for
-      if AArgs.AsJson then Writeln(JRefs.Format(2))
+      if AArgs.AsJson then Writeln(JsonDocText(JRefs))
       else
       begin
         Writeln(Format('%d caller(s)%s%s', [TotalRefs, (if RefTally.ToText <> '' then ' (' + RefTally.ToText + ')' else ''),
@@ -11434,7 +11435,7 @@ begin
             JO.AddPair('of'  , AArgs.OfName);
             JO.AddPair('is_descendant', TJSONBool.Create(IsDesc));
             JO.AddPair('implements'   , TJSONBool.Create(Impl  ));
-            Writeln(JO.Format(2));
+            Writeln(JsonDocText(JO));
           finally JO.Free; end;
         end
         else Writeln(Format('%s descends %s: %s; implements: %s', [AArgs.Name, AArgs.OfName, BoolToStr(IsDesc, True), BoolToStr(Impl, True)]));
@@ -11466,7 +11467,7 @@ begin
             Arr.AddElement(AO);
           end;
           JO.AddPair('ancestors', Arr);
-          Writeln(JO.Format(2));
+          Writeln(JsonDocText(JO));
         finally JO.Free; end;
       end // if
       else
@@ -11495,7 +11496,7 @@ begin
       Exit(0);
     end; // for DbPath
 
-    if AArgs.AsJson then Writeln(Format('{"name":"%s","ancestors":[]}', [AArgs.Name]))
+    if AArgs.AsJson then Writeln(Format('{"name":"%s","ancestors":[]}', [JsonEscape(AArgs.Name)]))
     else Writeln('type not found: ', AArgs.Name);
     Exit(1);
   end; // if
@@ -11540,7 +11541,7 @@ begin
           var Arr:= TJSONArray.Create;
           for var Nm in Names do Arr.Add(Nm);
           JO.AddPair('descendants', Arr);
-          Writeln(JO.Format(2));
+          Writeln(JsonDocText(JO));
         finally JO.Free; end;
       end
       else
@@ -11571,7 +11572,7 @@ begin
       try
         JO.AddPair('name', AArgs.Name);
         JO.AddPair('category', Cat);
-        Writeln(JO.Format(2));
+        Writeln(JsonDocText(JO));
       finally JO.Free; end;
     end
     else Writeln(Format('%s: %s', [AArgs.Name, Cat]));
@@ -12080,7 +12081,7 @@ begin
         JObj.AddPair('depth', TJSONNumber.Create(Rg.Depth));
         JArr.AddElement(JObj);
       end;
-      WriteStdoutDocument(JArr.Format(2) + sLineBreak); // after every stderr byte (T2i R18)
+      WriteStdoutDocument(JsonDocText(JArr) + sLineBreak); // after every stderr byte (T2i R18)
     finally
       JArr.Free;
     end; // try
@@ -12155,7 +12156,7 @@ begin
         for var P: string in PROJECT_LEVEL_RULES do JProject.Add(P);
         JRoot.AddPair('project_level', JProject);
       end;
-      Writeln(JRoot.Format(2));
+      Writeln(JsonDocText(JRoot));
     finally
       JRoot.Free;
     end; // try
@@ -12508,7 +12509,7 @@ begin
       JU.AddPair('other' , TJSONNumber.Create(Length(Unbound.Other)));
       JRoot.AddPair('unbound', JU);
       JRoot.AddPair('note', NOTE_DIRECTIONS);
-      Writeln(JRoot.Format(2));
+      Writeln(JsonDocText(JRoot));
     end
     else
     begin
@@ -12853,7 +12854,7 @@ begin
         CapGroup('events'       , JEvents, JTotals);
         CapGroup('dfm_bindings' , JDfm   , JTotals);
       end;
-      Writeln(JRoot.Format(2));
+      Writeln(JsonDocText(JRoot));
     end
     else
     begin
@@ -12928,7 +12929,7 @@ begin
         JArr.AddElement(JObj);
       end;
       JRoot.AddPair('chunks', JArr);
-      Writeln(JRoot.Format(2));
+      Writeln(JsonDocText(JRoot));
     finally
       JRoot.Free;
     end; // try
@@ -14036,7 +14037,7 @@ begin
     an unknown name raises ELintConfigError in TTaintRules.LoadConfig }
   if AArgs.TaintProfile <> '' then
   begin
-    Result.TaintJson:= Result.TaintJson + ['{"profile":"' + AArgs.TaintProfile.Replace('\', '\\').Replace('"', '\"') + '"}'];
+    Result.TaintJson:= Result.TaintJson + ['{"profile":"' + JsonEscape(AArgs.TaintProfile) + '"}'];
   end;
   if ProjSettings <> nil then Result.ApplyProjectSettings(ProjSettings.AsBool('taint.envSource'));
   finally
@@ -16523,7 +16524,7 @@ begin
             AddRenameJson(JObj, Rename.Plans, F);
             JArr.AddElement(JObj);
           end;
-          Writeln(JArr.Format(2));
+          Writeln(JsonDocText(JArr));
         finally
           JArr.Free;
         end; // try
@@ -16680,7 +16681,7 @@ begin
       var NJson: TJSONArray:= TJSONArray.Create;
       try
         for var NRow: TJSONObject in NoticeRows do NJson.AddElement(TJSONObject(NRow.Clone));
-        WriteOutputFile(AArgs.NoticesFile, NJson.Format(2) + sLineBreak);
+        WriteOutputFile(AArgs.NoticesFile, JsonDocText(NJson) + sLineBreak);
       finally
         NJson.Free;
       end;
@@ -16733,7 +16734,7 @@ begin
           Copy23.RemovePair('kind').Free;
           JArr.AddElement(Copy23);
         end;
-      EmitFindingsDoc(AArgs, JArr.Format(2));
+      EmitFindingsDoc(AArgs, JsonDocText(JArr));
     finally
       JArr.Free;
     end; // try
@@ -24418,7 +24419,7 @@ begin
         JOff.AddPair('changed'   , TJSONBool.Create(False));
         JOff.AddPair('added'     , TJSONArray.Create);
         JOff.AddPair('reason', 'no "exceptions" block in the lint config -- the feature is off');
-        Writeln(JOff.Format(2));
+        Writeln(JsonDocText(JOff));
       finally
         JOff.Free;
       end;
@@ -24604,7 +24605,7 @@ begin
           JAdd.AddElement(JE);
         end;
         JRoot.AddPair('added', JAdd);
-        Writeln(JRoot.Format(2));
+        Writeln(JsonDocText(JRoot));
       finally
         JRoot.Free;
       end;
@@ -25008,7 +25009,7 @@ begin
       JObj.AddPair('end_col', TJSONNumber.Create(F.EndCol));
       JObj.AddPair('message', F.Message);
     end;
-    Result:= JArr.Format(2);
+    Result:= JsonDocText(JArr);
   finally
     JArr.Free;
   end;
@@ -25377,11 +25378,11 @@ begin
         var GoneJson: TJSONArray:= TJSONArray.Create;
         try
           for var NRow: TJSONObject in GoneRows do GoneJson.AddElement(NRow.Clone as TJSONObject);
-          if AArgs.NoticesFile <> '' then WriteOutputFile(AArgs.NoticesFile, GoneJson.Format(2) + sLineBreak);
+          if AArgs.NoticesFile <> '' then WriteOutputFile(AArgs.NoticesFile, JsonDocText(GoneJson) + sLineBreak);
           if (AArgs.AsJson or SameText(AArgs.Format, 'json')) and AArgs.NoticesInFindings then
           begin
             for var LRow: TJSONValue in GoneJson do (LRow as TJSONObject).RemovePair('kind').Free;
-            EmitFindingsDoc(AArgs, GoneJson.Format(2));
+            EmitFindingsDoc(AArgs, JsonDocText(GoneJson));
           end;
         finally
           GoneJson.Free;
@@ -30235,7 +30236,7 @@ var
       JCnt.AddPair('deselected', TJSONNumber.Create(nDeselected));
       JRoot.AddPair('counts', JCnt);
 
-      Result:= JRoot.Format(2);
+      Result:= JsonDocText(JRoot);
     finally
       JRoot.Free;
     end;
@@ -32284,7 +32285,7 @@ begin
       var Cl: TJSONArray:= TJSONArray.Create;
       for var C: string in Res.Claimants do Cl.Add(C);
       O.AddPair('claimants', Cl);
-      Writeln(O.Format(2));
+      Writeln(JsonDocText(O));
     finally
       O.Free;
     end;
@@ -32521,7 +32522,7 @@ begin
               JO.AddPair('section', PClaimants[0]     );
               JO.AddPair('db'     , PDb               );
               JO.AddPair('repo'   , RepoLine          ); // 1.53 FR-SCHEMA: the resolved field repository, 'none' when there is none
-              Writeln(JO.ToString);
+              Writeln(JO.ToJSON);
             finally
               JO.Free;
             end;
@@ -34448,7 +34449,7 @@ begin
           JRoot.AddPair('coherence', JCoh);
         end;
 
-        Writeln(JRoot.Format(2));
+        Writeln(JsonDocText(JRoot));
       finally
         JRoot.Free;
       end; // try
@@ -34623,7 +34624,7 @@ begin
           JPlatArr.AddElement(JPlatObj);
         end; // for
         JRoot.AddPair('platforms', JPlatArr);
-        Writeln(JRoot.Format(2));
+        Writeln(JsonDocText(JRoot));
       finally
         JRoot.Free;
       end; // try

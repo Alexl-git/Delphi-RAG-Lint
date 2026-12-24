@@ -246,6 +246,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   FireDAC.Comp.Client,
+  DRagLint.Core.Model, { JsonEscape }
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.FbImport,
   DRagLint.FieldRepo.BackupManifest,
@@ -364,7 +365,7 @@ end;
 
 function JsonText(const pText: string): string;
 begin
-  Result := '"' + StringReplace(StringReplace(pText, '\', '\\', [rfReplaceAll]), '"', '\"', [rfReplaceAll]) + '"';
+  Result := '"' + JsonEscape(pText) + '"';
 end;
 
 function SeedTables(const pDir: string): TArray<string>;

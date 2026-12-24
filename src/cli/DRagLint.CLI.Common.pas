@@ -1412,6 +1412,7 @@ function FirstProjectDb(const AArgs: TArgs; const ADbs: TArray<string>): string;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, System.NetEncoding,
   System.StrUtils, System.DateUtils, System.Diagnostics, System.SyncObjs, System.Math, Data.DB,
   FireDAC.Stan.Async, FireDAC.DApt, DRagLint.Lint.RuleCache, DRagLint.Storage.SQLite, DRagLint.Storage.Schema, DRagLint.Storage.IndexAge,
@@ -1439,13 +1440,13 @@ begin
     Mark:= TGUID.NewGuid.ToString;
     AArray.Add(Mark);
     Mark:= '"' + Mark + '"';
-    Before:= AEnvelope.Format(JSON_INDENT);
+    Before:= JsonDocText(AEnvelope, JSON_INDENT);
     At:= Pos(Mark, Before);
     Assert(At > 0, 'the rows mark is missing from the JSON envelope');
     After:= Copy(Before, At + Length(Mark), MaxInt);
     SetLength(Before, At - 1);
   end
-  else Before:= AEnvelope.Format(JSON_INDENT);
+  else Before:= JsonDocText(AEnvelope, JSON_INDENT);
   Result:= procedure(const pEmit: TTextEmit)
     begin
       pEmit(Before);
@@ -1455,7 +1456,7 @@ begin
         var Row: TJSONValue:= MakeRow(i);
         try
           { a line break INSIDE a value is escaped, so every sLineBreak here is the formatter's own }
-          pEmit(Row.Format(JSON_INDENT).Replace(sLineBreak, Indent));
+          pEmit(JsonDocText(Row, JSON_INDENT).Replace(sLineBreak, Indent));
         finally
           Row.Free;
         end;
