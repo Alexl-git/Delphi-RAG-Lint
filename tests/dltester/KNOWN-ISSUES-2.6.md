@@ -27,7 +27,9 @@ Classes as in KNOWN-ISSUES-2.5: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | What | Class | Next step |
 |---|---|---|
 | ps2509, ps2602b, v220d01 (Paradox / BDE). | ENV | Repeat when no other program of the build machine uses the BDE. |
-| T4fs19 YadfMirror. | XTEAM | Copy ReviewMarker.pas to the YADF repository again. |
+| T4fs19 YadfMirror; v169allowfix ReviewMarkerMirrorIdentical (the same copy). | XTEAM | Copy ReviewMarker.pas to the YADF repository again. |
+| t4fS10 F1 (2 reds, now and then). The first `index --all --jobs N` into an output folder that does not exist yet can lose a section: two children create the folder together, the second ends with "FATAL: EInOutError: Cannot create a file when that file already exists", the run names the section under "FAILED sections" and exits 1. Not new: 8 sections, 8 jobs, new folder, 25 runs each: 9 failed with 2.5.0, 6 with 2.6; with 2 sections 4 of 269. | DESIGN | Create the folder first, or run the command again. The fix is on lane/v260-indexallrace. |
+| v169int T2PlainWriteIsReported. `thread-writes-global-unlocked` misses a plain write that is reached through three calls (Execute, PumpFramed, DrainFramed). Red since 2.2. | DESIGN | Engine: follow the calls of the thread routine further. |
 | T4fs19 VscodeInstalled. | OWNER | The engine copy of the installed VS Code extension is 1.70.0: reload the window. |
 | v169int T2PlainWriteIsReported: `thread-writes-global-unlocked` is silent on the planted write in `DRagLint.LSP.Proxy.pas`. | DESIGN | Red since 2.2, a missed finding. The source changed its shape; the 2.1 engine is silent on it too. |
 | t4e5 `jobs=2 ... index --all exits 0` (seen once; 5 of 240 runs under load). `index --all --jobs N` into an output folder that does not exist yet: two sections create it at the same moment and one of them ends with "Cannot create a file when that file already exists". | OPEN | Run it again, or create the folder first. The test now prints what the engine said. |
