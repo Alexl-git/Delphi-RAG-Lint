@@ -8,7 +8,8 @@ interface
 
 uses
   System.Classes,
-  Vcl.Controls;
+  Vcl.Controls,
+  Vcl.Menus;
 
 /// <summary>Switches the test marks on (the program does it for <c>--test-names</c>).</summary>
 /// <param name="pOn">True to mark controls.</param>
@@ -18,6 +19,14 @@ procedure SetTestNames(pOn: Boolean);
 /// <param name="pControl">The control; its window handle is created.</param>
 /// <param name="pName">The name the driver finds it by.</param>
 procedure MarkForTest(pControl: TWinControl; const pName: string);
+
+/// <summary>Publishes the drop-down menus of the main menu for the GUI tests when test marks are on.</summary>
+/// <param name="pForm">The window that carries the menu; its window handle is created.</param>
+/// <param name="pMenu">Its main menu.</param>
+/// <remarks>A VCL style draws the menu bar itself and detaches the native menu (GetMenu returns 0), so a test cannot find
+/// the menu through the window. The window property 'dl:menu&lt;n&gt;' (n = zero-based top item) holds the HMENU of the n-th
+/// drop-down: the driver reads its item ids and check marks from there and sends WM_COMMAND, as a click does.</remarks>
+procedure MarkMenuForTest(pForm: TWinControl; pMenu: TMainMenu);
 
 /// <summary>Marks every windowed component below pRoot (frames and their children) by its component name.</summary>
 /// <param name="pRoot">The form or frame whose owned components are walked.</param>
@@ -53,6 +62,15 @@ procedure MarkForTest(pControl: TWinControl; const pName: string);
 begin
   if GTestNames then
     SetProp(pControl.Handle, PChar(PROP_PREFIX + pName), 1);
+end;
+
+procedure MarkMenuForTest(pForm: TWinControl; pMenu: TMainMenu);
+var
+  I: Integer;
+begin
+  if GTestNames then
+    for I := 0 to pMenu.Items.Count - 1 do
+      SetProp(pForm.Handle, PChar(PROP_PREFIX + 'menu' + IntToStr(I)), pMenu.Items[I].Handle);
 end;
 
 procedure MarkTree(pRoot: TComponent);

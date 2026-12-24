@@ -218,6 +218,7 @@ begin
   if FTestNames then
   begin
     MarkTree(Self);
+    MarkMenuForTest(Self, mnuMain);
     FSettingsTab.MarkPages;
     FMcpTab.MarkForTests;
   end;
