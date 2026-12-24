@@ -1,0 +1,24 @@
+procedure CountGuarded;
+var M: TMatch;
+begin
+  M:= TRegEx.Match(S, '^(\w+)(=(\d+))?$');
+  Result:= if M.Groups.Count > 3 then M.Groups[3].Value else '';
+end;
+
+procedure OtherGroupGuarded;
+begin
+  var M: TMatch:= TRegEx.Match(L, '(?:a(\d+)|b(\w+))');
+  Result:= if M.Groups[1].Success then M.Groups[1].Value else M.Groups[2].Value;
+end;
+
+procedure Mandatory;
+begin
+  var M: TMatch:= TRegEx.Match(L, '^(\w+)=(\d+)$');
+  Result:= M.Groups[1].Value + M.Groups[2].Value;
+end;
+
+procedure FirstBranchOnly;
+begin
+  var M: TMatch:= TRegEx.Match(L, '\((\d+),\d+\):|:(\d+):\d+\s+\[');
+  Result:= M.Groups[1].Value;
+end;

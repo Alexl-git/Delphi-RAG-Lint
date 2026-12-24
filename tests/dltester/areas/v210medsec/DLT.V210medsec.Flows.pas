@@ -24,7 +24,7 @@ type
     /// <param name="pRule">Rule id.</param>
     /// <param name="pCount">Number of HIT marks, so an emptied fixture fails.</param>
     [Test]
-    [TestCase('ArchiveAndUpload', 'medsec-path,uMedsecPath,taint-path-traversal,6')]
+    [TestCase('ArchiveAndUpload', 'medsec-path,uMedsecPath,taint-path-traversal,8')]
     [TestCase('MailHeader', 'medsec-mail,uMedsecMail,taint-mail-header,6')]
     procedure ReportsHitLinesOnly(const pFolder, pUnit, pRule: string; pCount: Integer);
   end;

@@ -149,11 +149,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**741 rules. 166 have an auto-fix. 544 are on by default.** 583 are built-in checks; 158 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**745 rules. 166 have an auto-fix. 544 are on by default.** 587 are built-in checks; 158 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 285 | 48 |
+| bug-patterns | 289 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 13 | 3 |
@@ -175,7 +175,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 76 | 2 |
 | structure | 37 | 17 |
 | ui | 1 | 1 |
-| **Total** | **741** | **166** |
+| **Total** | **745** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -183,6 +183,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Application-level lint rules](application-level-rules) | `lint-all`; `lint`; `lint-all` |  |
 | [Array index possibly out of range lint rule (index-possibly-out-of-range)](index-possibly-out-of-range) | `lint` |  |
 | [Autofix for fixable rules](autofix-wave) | `lint` |  |
+| [Bare re-raise and Equals overload lint rules (both OFF)](reraise-and-equals-rules) | `lint` |  |
 | [Bug-shape rules: comparisons and calculations that cannot mean what they say](bug-shape-rules) | `lint`; `lint-all` |  |
 | [CLI fixes in 1.51.1](v1511-cli-fixes) | `lint-all`; `rules`; `info`; `index`; `find-deadcode` |  |
 | [Complexity counts the if-expression](complexity-if-expression) | `lint-all` |  |
@@ -269,7 +270,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 741 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 745 rules, 166 fixable; `rules` |  |
 | [lint-all](lint-all) | `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
@@ -280,6 +281,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Memory and string-pointer lint rules (PChar, raw memory, leaks, byte counts)](memory-string-pointer-rules) | `lint-all` |  |
 | [metrics duplication percentage, taint-ssrf](v169-sonar-3) | `metrics`; `lint-all` |  |
 | [Misread-code rules: code that does not do what it seems to do](misread-code-rules) | `lint`; `lint-all` |  |
+| [Monitor on Self lint rule (OFF)](lock-on-shared-object) | `lint` |  |
 | [New findings only (Structure form)](Structure-New-Only) | drag-lint > Show Structure |  |
 | [Object-model lint rules (Equals/hash, events, GUIDs, exports)](object-model-rules) | `lint-all` |  |
 | [Opaque to analysis (lint rule)](opaque-to-analysis) | `lint-all` |  |
@@ -328,6 +330,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Typed lint rules (DelphiLSP types)](typed-rules) | procedure: `docs\wiki\typed-rules.md` | experimental |
 | [Typing and ownership lint rules (casts, Self as interface, destructors)](typing-and-ownership-rules) | `lint-all`; `lint` |  |
 | [unit-used-by-no-unit rule; unit-not-in-dpr outside the project roots](v152-proj2) | `lint-all` |  |
+| [Unquoted program path lint rule (OFF)](createprocess-unquoted-path) | `lint` |  |
 | [unused-parameter on stubs, duplicate-global-decl wording](unused-parameter-stub-210) | `lint-all` |  |
 | [warm-rule-cache](warm-rule-cache) | `warm-rule-cache` |  |
 | [Weak crypto and certificate-check taint rule](v220-taint-weak-crypto) | `lint-all` |  |

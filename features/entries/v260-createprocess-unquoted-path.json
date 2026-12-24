@@ -1,0 +1,30 @@
+{
+  "id": "v260-createprocess-unquoted-path",
+  "title": "Unquoted program path lint rule (OFF)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.4.0",
+  "summary": "An opt-in rule: a CreateProcess or WinExec command line whose program path is not in double quotes (CWE-428)",
+  "intro": "Read this to see when createprocess-unquoted-path reports, which command lines stay silent, and why it ships OFF.",
+  "help": {
+    "what": "The lint rule `createprocess-unquoted-path` (OFF, warning) reports CreateProcess with a nil application name, and WinExec, when the command line starts with a program path that holds a runtime value or a space and is not wrapped in double quotes (CWE-428). It has no automatic fix.",
+    "when": "Use it before a release or a security review, when your program starts other programs: without the quotes Windows can run a planted file from an earlier folder of the path.",
+    "example": "drag-lint lint Demo.pas --db demo.sqlite --rule createprocess-unquoted-path",
+    "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --db names the index. --json prints the findings as JSON."
+  },
+  "wikiPage": "createprocess-unquoted-path",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-23",
+    "by": "ENGINE",
+    "build": "2.4.0",
+    "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
+  }
+}

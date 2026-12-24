@@ -1,0 +1,30 @@
+{
+  "id": "v260-bare-reraise-and-equals-overload",
+  "title": "Bare re-raise and Equals overload lint rules (both OFF)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.4.0",
+  "summary": "Two opt-in rules: a raise; outside every except handler, and a typed Equals(T) that never overrides Equals(TObject)",
+  "intro": "Read this to see when bare-reraise-outside-handler and equals-overload-not-override report, which shapes stay silent, and why both ship OFF.",
+  "help": {
+    "what": "The lint rules `bare-reraise-outside-handler` (OFF, warning: a raise; with no exception object outside the handler part of a try..except of its own routine) and `equals-overload-not-override` (OFF, warning: a class method Equals with one class-typed parameter and no override of Equals(TObject), no reintroduce and no IEquatable). Neither has an automatic fix.",
+    "when": "Use bare-reraise-outside-handler to find a re-raise that fails at run time with an invalid-pointer error; use equals-overload-not-override to find an Equals that TList.Contains and TDictionary never call.",
+    "example": "drag-lint lint Demo.pas --db demo.sqlite --rule bare-reraise-outside-handler",
+    "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --db names the index. --json prints the findings as JSON. Both rules are OFF by default."
+  },
+  "wikiPage": "reraise-and-equals-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-23",
+    "by": "ENGINE",
+    "build": "2.4.0",
+    "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
+  }
+}

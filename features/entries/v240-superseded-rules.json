@@ -10,7 +10,7 @@
   "help": {
     "what": "Some rules are superseded by a broader one that reports the same site. When both would report one site, drag-lint drops the superseded rule's row, so one `dl:ok` review covers it. `drag-lint rules --json` names the superseding rule in the `superseded_by` field of the superseded rule's row.",
     "when": "Use it when an all-rules run reported the same field twice, when a `dl:ok` marker did not silence the second row, or when a tool needs to know which rule wins.",
-    "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (741 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
+    "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (745 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
     "flags": "--json prints the rule table as JSON; each row has superseded_by when the rule is superseded, and notice: true for a run notice rather than a finding rule."
   },
   "wikiPage": "superseded-rules",
@@ -43,6 +43,6 @@
     "date": "2026-12-23",
     "by": "ENGINE",
     "build": "2.4.0",
-    "surfaceHash": "fb386bd7345e60aa21e31449c9de350272d8a70928b7ef4034a7cae87d76a566"
+    "surfaceHash": "069c27b8db05dbacc99114beaeca2a3a6fd5d0c023b4accf37938567d71e33ba"
   }
 }

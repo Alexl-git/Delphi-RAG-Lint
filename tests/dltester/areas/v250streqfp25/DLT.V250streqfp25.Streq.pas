@@ -25,6 +25,9 @@ type
     [Test]
     [TestCaseProvider('DLTC4Checks')]
     procedure V250streqfp25Check(const pId: string);
+    /// <summary>REGEXGRP26: a lint line in the "(12,3):" form takes the first alternative, whose Groups[2] is not in the collection; HitLines answers ",12," instead of raising ERegularExpressionError.</summary>
+    [Test]
+    procedure HitLinesParenForm;
   end;
 
 implementation
@@ -72,7 +75,7 @@ begin
     var M: TMatch:= TRegEx.Match(L, '\((\d+),\d+\):|:(\d+):\d+\s+\[');  // dl:ok regex-created-in-loop@22ea -- REVIEWED 2026-12-23 STREQFP25: test helper over a few lint-output lines
     if L.Contains(pRule) and M.Success then
     begin
-      Result:= Result + M.Groups[1].Value + M.Groups[2].Value + ',';  // dl:ok concat-in-loop@ff6b -- REVIEWED 2026-12-23 STREQFP25: test helper over a few lint-output lines
+      Result:= Result + M.Groups[1].Value + (if M.Groups.Count > 2 then M.Groups[2].Value else '') + ',';  // dl:ok concat-in-loop@a521 -- REVIEWED 2026-12-23 STREQFP25: test helper over a few lint-output lines
     end;
   end;
 end;
@@ -125,6 +128,12 @@ end;
 procedure TDLTV250streqfp25StreqTest.V250streqfp25Check(const pId: string);
 begin
   FRec.AssertCheck(pId);
+end;
+
+procedure TDLTV250streqfp25StreqTest.HitLinesParenForm;
+begin
+  Assert.AreEqual(',12,', HitLines('U.pas(12,3): [string-equality-comparison] x', 'string-equality-comparison'));
+  Assert.AreEqual(',7,', HitLines('U.pas:7:3 [string-equality-comparison] x', 'string-equality-comparison'), 'the colon form is unchanged');
 end;
 
 initialization

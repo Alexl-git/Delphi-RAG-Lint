@@ -300,10 +300,14 @@ param-type-mismatch	tests\dltester\areas\v220lsps5\DLT.V220lsps5.TypedRules.pas
 nullable-read-as-value	tests\dltester\areas\v220lsps3\DLT.V220lsps3.TypedSchema.pas
 schema-precision-loss	tests\dltester\areas\v220lsps2\DLT.V220lsps2.PrecisionLoss.pas
 nil-test-does-not-leave	tests\dltester\areas\v230nilnoleave23\DLT.V230nilnoleave23.Rules.pas
+bare-reraise-outside-handler	tests\dltester\areas\v260newrule261\DLT.V260newrule261.Rules.pas
+equals-overload-not-override	tests\dltester\areas\v260newrule261\DLT.V260newrule261.Rules.pas
 screen-cursor-not-restored	tests\dltester\areas\v230cursor23\DLT.V230cursor23.CursorRestore.pas
 regex-class-suspicious-range	tests\dltester\areas\v230regexeps23\DLT.V230regexeps23.Rules.pas
 epsilon-too-small	tests\dltester\areas\v230regexeps23\DLT.V230regexeps23.Rules.pas
 credential-compared-to-literal	tests\dltester\areas\v230pwdlit23\DLT.V230pwdlit23.Rules.pas
 label-accelerator-without-focuscontrol	tests\dltester\areas\v230labelfocus23\DLT.V230labelfocus23.Rules.pas
 for-reversed-bounds	tests\dltester\areas\v230forreverse23\DLT.V230forreverse23.Rules.pas
+lock-on-shared-object	tests\dltester\areas\v260newrule263\DLT.V260newrule263.Rules.pas
 fixed-array-counter-unchecked	tests\dltester\areas\v240idxevid24\DLT.V240idxevid24.Evidence.pas
+createprocess-unquoted-path	tests\dltester\areas\v260newrule264\DLT.V260newrule264.Rules.pas

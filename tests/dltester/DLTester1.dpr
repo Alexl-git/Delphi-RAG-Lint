@@ -1074,7 +1074,27 @@ uses
   DLT.V260orminst26.Service in 'areas\v260orminst26\DLT.V260orminst26.Service.pas',
   DLT.Area.V260intorm26 in 'areas\v260intorm26\DLT.Area.V260intorm26.pas',
   DLT.V260intorm26.AllTypes in 'areas\v260intorm26\DLT.V260intorm26.AllTypes.pas',
-  DLT.V260intorm26.Together in 'areas\v260intorm26\DLT.V260intorm26.Together.pas';
+  DLT.V260intorm26.Together in 'areas\v260intorm26\DLT.V260intorm26.Together.pas',
+  DLT.Area.V260regexgrp26 in 'areas\v260regexgrp26\DLT.Area.V260regexgrp26.pas',
+  DLT.V260regexgrp26.Groups in 'areas\v260regexgrp26\DLT.V260regexgrp26.Groups.pas',
+  DLT.Area.V260newrule263 in 'areas\v260newrule263\DLT.Area.V260newrule263.pas',
+  DLT.V260newrule263.Rules in 'areas\v260newrule263\DLT.V260newrule263.Rules.pas',
+  DLT.Area.V260ifacecycleqname26 in 'areas\v260ifacecycleqname26\DLT.Area.V260ifacecycleqname26.pas',
+  DLT.V260ifacecycleqname26.Cycle in 'areas\v260ifacecycleqname26\DLT.V260ifacecycleqname26.Cycle.pas',
+  DLT.Area.V260typeawarecap26 in 'areas\v260typeawarecap26\DLT.Area.V260typeawarecap26.pas',
+  DLT.V260typeawarecap26.Cap in 'areas\v260typeawarecap26\DLT.V260typeawarecap26.Cap.pas',
+  DLT.Area.V260flagflow26 in 'areas\v260flagflow26\DLT.Area.V260flagflow26.pas',
+  DLT.V260flagflow26.Rules in 'areas\v260flagflow26\DLT.V260flagflow26.Rules.pas',
+  DLT.Area.V260leakxfer26 in 'areas\v260leakxfer26\DLT.Area.V260leakxfer26.pas',
+  DLT.V260leakxfer26.Rules in 'areas\v260leakxfer26\DLT.V260leakxfer26.Rules.pas',
+  DLT.Area.V260xfp262 in 'areas\v260xfp262\DLT.Area.V260xfp262.pas',
+  DLT.V260xfp262.AnyCaseScope in 'areas\v260xfp262\DLT.V260xfp262.AnyCaseScope.pas',
+  DLT.Area.V260effrule26 in 'areas\v260effrule26\DLT.Area.V260effrule26.pas',
+  DLT.V260effrule26.CacheFill in 'areas\v260effrule26\DLT.V260effrule26.CacheFill.pas',
+  DLT.Area.V260newrule261 in 'areas\v260newrule261\DLT.Area.V260newrule261.pas',
+  DLT.V260newrule261.Rules in 'areas\v260newrule261\DLT.V260newrule261.Rules.pas',
+  DLT.Area.V260newrule264 in 'areas\v260newrule264\DLT.Area.V260newrule264.pas',
+  DLT.V260newrule264.Rules in 'areas\v260newrule264\DLT.V260newrule264.Rules.pas';
 
 const
   EXIT_FAILED = 1;

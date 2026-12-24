@@ -34,7 +34,7 @@ type
     [Test]
     [TestCase('UrlAndHeader', 'uSecUrl.pas,credential-in-url-or-header,7')]
     [TestCase('Exposure', 'uSecCred.pas,credential-exposure,15')]
-    [TestCase('SqlMacro', 'uSecMacro.pas,taint-sql-injection,11')]
+    [TestCase('SqlMacro', 'uSecMacro.pas,taint-sql-injection,18')]
     procedure MarkedLines(const pUnit, pRule: string; pExpected: Integer);
     /// <summary>The message names the weakness of its sink: log CWE-532, exception text CWE-209, file CWE-312.</summary>
     /// <param name="pMarker">Marker of the line.</param>

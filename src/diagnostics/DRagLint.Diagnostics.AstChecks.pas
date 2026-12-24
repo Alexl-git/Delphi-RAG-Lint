@@ -319,9 +319,8 @@ type
       /// <param name="ALibStore"><!-- drag-lint:auto type -->const ISymbolStore = nil</param>
       /// <param name="AKeep">2.5 PROFILECERT26: the run's keep predicate (rule id -> its findings survive the report
       /// filter), or nil for every rule. Only the dual-handle pass (interface-object-mixing) is skipped when its id is
-      /// dropped: the expression walk stops at 200 findings of ANY of its rules, so skipping a dropped rule's branch
-      /// there would let a kept rule report findings past the point where the full run stops (measured on DRagLint.CLI.pas
-      /// under --profile misra) -- the kept findings stay those of a nil run.</param>
+      /// dropped; the expression walk computes all its rules. The kept findings are those of a nil run: each rule of the
+      /// walk stops at 200 findings of its OWN in a file (2.6 TYPEAWARECAP26), whatever the other rules find.</param>
       /// <returns><!-- drag-lint:auto -->TArray&lt;TLintFinding&gt; -- Observed: nil;
       /// Findings.ToArray.</returns>
       /// <remarks>
@@ -421,14 +420,17 @@ type
       /// </remarks>
       class function CheckUnprotectedFree(const AFile: string): TArray<TLintFinding>;
       /// <summary>Detects interface reference cycles across the given files: class A holds an
-      /// interface implemented by class B, and B holds an interface implemented by A (mutual).</summary>
+      /// interface implemented by class B, and so on back to A -- a mutual pair or a longer ring.</summary>
       /// <param name="AFiles">Source files to parse (project-wide); typically the indexed file set.</param>
-      /// <returns>'interface-reference-cycle' findings (one per mutual pair); empty if none.</returns>
+      /// <returns>'interface-reference-cycle' findings, one per cycle, at its class with the lowest name; empty if none.</returns>
       /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem</exception>
       /// <remarks>
       /// Under ARC these mutual strong interface references leak; fix by marking one side
-      /// [weak] or [unsafe]. Interface detection uses the I-prefix convention; only mutual (2-cycle)
-      /// pairs are reported. A field declared [weak] / [unsafe] adds no edge. A same-interface wrapper field still
+      /// [weak] or [unsafe]. Interface detection uses the I-prefix convention. Every mutual pair is reported, then
+      /// the shortest cycle through each reference that no reported cycle holds yet (not every ring of a dense graph).
+      /// (2.6 IFACECYCLEQNAME26) Classes are told apart by unit and outer class; an interface name is looked up in
+      /// the class's own unit, then in its used units, last one first.
+      /// A field declared [weak] / [unsafe] adds no edge. A same-interface wrapper field still
       /// does (indistinguishable from a real cycle by type alone; mark it with dl:ok). Pure AST across all files; no DB.
       /// Never raises.
       /// <!-- drag-lint:auto BEGIN -->
@@ -1184,6 +1186,7 @@ uses
   DRagLint.Analysis.Flow.Lattices, { ForEachRebindingArg, TParamModeLookup: the refill rule of use-after-free }
   DRagLint.Diagnostics.FlowChecks, { MakeParamModeLookup }
   System.Math,
+  System.Generics.Defaults,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
 
 function tree_sitter_delphi13: PTSLanguage; cdecl;
@@ -3237,6 +3240,7 @@ const
     'length-zero-compare', 'freeandnil-on-interface', 'win64-pointer-cast',
     'nativeint-truncation', 'redundant-cast', 'unsafe-typecast-without-is', 'lossy-cast',
     'abstract-method-instantiation', 'interface-object-mixing');
+  TA_MAX_PER_RULE = 200; { findings one rule of the CheckTypeAware walk reports per file }
 
 var
   { 2.5 PROFILECERT26: CheckTypeAware calls that entered each rule's work; interlocked. }
@@ -3262,6 +3266,7 @@ var
   Src     : TBytes                    ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>       ;
+  Reported: array[TTaRule] of Integer ; { 2.6 TYPEAWARECAP26: findings of the walk's rules so far, see AddCapped }
   TypeMap : TDictionary<string,string>;
   Guards  : TDictionary<string,Integer>; { v0.71: 'proc|x|TFoo' set of 'x is TFoo' guards; 2.5 LOOKSLIKECLASS25: keyed by the enclosing routine }
   FileTypes: TDictionary<string,Integer>; { 2.5 LOOKSLIKECLASS25: lower-cased names of the types this file declares }
@@ -4013,7 +4018,16 @@ var
              and not (OperandIsCodeTokenLiteral(L) or OperandIsCodeTokenLiteral(R));
   end;
 
-  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@5c46, deep-nesting@77c1, cyclomatic-complexity@83f6, cognitive-complexity@a636 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-24 v250 INT25: receiver-cast exemption added; deferral stands
+  { 2.6 TYPEAWARECAP26: one rule's finding, up to TA_MAX_PER_RULE of that rule per file. The count is per rule, so what
+    one rule finds never decides what another rule reports. }
+  procedure AddCapped(ARule: TTaRule; const AFinding: TLintFinding);
+  begin
+    if Reported[ARule] >= TA_MAX_PER_RULE then Exit;
+    Inc(Reported[ARule]);
+    Findings.Add(AFinding);
+  end;
+
+  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@5c46, deep-nesting@77c1, cyclomatic-complexity@83f6, cognitive-complexity@a636 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   var
     I     : Integer    ;
     Op    : TTSNode    ;
@@ -4028,7 +4042,7 @@ var
     Call    : TTSNode  ; // v0.67: the Length() call side of a length-zero compare
     HaveCall: Boolean  ;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull then Exit;
     var Pushed:= PushScope(N);
     try
     { v0.74: exhaustive-enum-case -- a 'case' on an enum-typed selector that omits
@@ -4100,7 +4114,7 @@ var
                   F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
                   F.EndLine := F.StartLine;
                   F.EndCol  := F.StartCol + 4;
-                  Findings.Add(F);
+                  AddCapped(taExhaustiveEnumCase, F);
                 end;
               end;
             finally
@@ -4134,13 +4148,13 @@ var
           F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
           F.EndLine:= F.StartLine;
           F.EndCol := F.StartCol + 1;
-          Findings.Add(F);
+          AddCapped(taFloatEquality, F);
         end;
         { v12 (M1): precise string-equality (store path only, '=' as in the .scm).
           Fires only when BOTH operands resolve to a string type -- replaces the
           broad .scm rule on store-bearing paths (lint-all drops the .scm finding
           when a store is present; check-ast never runs the .scm). }
-        if (AStore <> nil) and (Op.NodeType = 'kEq') and BothCaseSensitiveStrings(L, R) then
+        if Assigned(AStore) and (Reported[taStringEquality] < TA_MAX_PER_RULE) and (Op.NodeType = 'kEq') and BothCaseSensitiveStrings(L, R) then { a full rule pays for no more store lookups }  // dl:ok side-effect-in-short-circuit@267a -- REVIEWED 2026-12-24 TYPEAWARECAP26: the effect is the lookup cache of the type reader; skipping the call when an earlier operand is False is the point
         begin
           P:= N.StartPoint;
           F:= Default(TLintFinding);
@@ -4152,7 +4166,7 @@ var
           F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
           F.EndLine:= F.StartLine;
           F.EndCol := F.StartCol + 1;
-          Findings.Add(F);
+          AddCapped(taStringEquality, F);
         end;
       end;
       { v0.67: type-aware length-zero-compare. Length(X) compared to 0 with
@@ -4193,7 +4207,7 @@ var
                 F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
                 F.EndLine:= F.StartLine;
                 F.EndCol := F.StartCol + 1;
-                Findings.Add(F);
+                AddCapped(taLengthZeroCompare, F);
               end;
             end;
           end;
@@ -4221,7 +4235,7 @@ var
             F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
             F.EndLine:= F.StartLine;
             F.EndCol := F.StartCol + 1;
-            Findings.Add(F);
+            AddCapped(taFreeAndNilOnInterface, F);
           end;
         end;
       end;
@@ -4248,7 +4262,7 @@ var
               F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
               F.EndLine:= F.StartLine;
               F.EndCol := F.StartCol + 1;
-              Findings.Add(F);
+              AddCapped(taWin64PointerCast, F);
             end;
           end;
         end;
@@ -4283,7 +4297,7 @@ var
                 F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
                 F.EndLine := F.StartLine;
                 F.EndCol  := F.StartCol + Length(NodeStr(Entity));
-                Findings.Add(F);
+                AddCapped(taNativeIntTruncation, F);
               end;
             end;
           end;
@@ -4321,7 +4335,7 @@ var
               F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
               F.EndLine := F.StartLine;
               F.EndCol  := F.StartCol + Length(En);
-              Findings.Add(F);
+              AddCapped(taRedundantCast, F);
             end;
           end;
         end;
@@ -4365,7 +4379,7 @@ var
                 F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
                 F.EndLine := F.StartLine;
                 F.EndCol  := F.StartCol + Length(Un);
-                Findings.Add(F);
+                AddCapped(taUnsafeTypecast, F);
               end;
             end;
           end;
@@ -4399,7 +4413,7 @@ var
                 F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
                 F.EndLine := F.StartLine;
                 F.EndCol  := F.StartCol + Length(NodeStr(Entity));
-                Findings.Add(F);
+                AddCapped(taLossyCast, F);
               end;
             end;
           end;
@@ -4468,7 +4482,7 @@ var
               F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
               F.EndLine := F.StartLine;
               F.EndCol  := F.StartCol + Length(ClsName);
-              Findings.Add(F);
+              AddCapped(taAbstractInstantiation, F);
             end;
           finally
             ClassIds.Free;
@@ -4687,11 +4701,12 @@ begin
   KeepDual:= (not Assigned(AKeep)) or AKeep(TA_RULE_IDS[taInterfaceObjectMixing]);
   for var R: TTaRule:= Low(TTaRule) to High(TTaRule) do { 2.5 PROFILECERT26: count the rules whose work runs on this file }
   begin
-    if (R <> taInterfaceObjectMixing) or (not Assigned(AKeep)) or AKeep(TA_RULE_IDS[R]) then { the capped walk: every rule, see AKeep }
+    if (R <> taInterfaceObjectMixing) or (not Assigned(AKeep)) or AKeep(TA_RULE_IDS[R]) then { the expression walk: every rule, see AKeep }
       AtomicIncrement(GTaEntered[R]);
   end;
   Src:= PF.Src;
   Reader:= nil;
+  FillChar(Reported, SizeOf(Reported), 0);
   Findings:= TList<TLintFinding>.Create;
   TypeMap := TDictionary<string,string>.Create;
   Guards  := TDictionary<string,Integer>.Create;
@@ -5298,32 +5313,74 @@ begin
 end; // function
 
 type
+  /// <summary>One class of the interface-reference-cycle graph.</summary>
   TCycNode = record
-    Disp : string         ; { display class name }
-    Path : string         ;
-    Line : Integer        ;
-    Col  : Integer        ;
-    Holds: TArray<string> ; { lowercased interface names held via fields }
+    Key      : string        ; { lowercased unit.outer.class: two units may declare the same class name }
+    NameLow  : string        ; { lowercased bare class name: the first sort key, so a cycle is reported at its lowest name }
+    Disp     : string        ; { display class name }
+    UnitKey  : string        ; { lowercased unit name; + '@path' for a second file of the same unit name }
+    UnitDisp : string        ;
+    Path     : string        ;
+    Line     : Integer       ;
+    Col      : Integer       ;
+    Holds    : TArray<string>; { lowercased interface names held via strong fields }
+    Impls    : TArray<string>; { lowercased interface names in the ancestor list }
+    UsesUnits: TArray<string>; { lowercased unit names of the uses clauses above the class, in source order }
   end;
+
+/// <summary>The shortest path from AFrom to ATo (both included); nil when ATo is not reachable.</summary>
+/// <remarks>Breadth-first over sorted neighbour lists, so equal-length paths always resolve the same way.</remarks>
+function CycShortestPath(const AAdj: TArray<TArray<Integer>>; AFrom, ATo: Integer): TArray<Integer>;
+var
+  Prev : TArray<Integer>; { node -> predecessor + 1; 0 = not visited }
+  Queue: TList<Integer>  ;
+  Head : Integer         ;
+  Cur  : Integer         ;
+  Nxt  : Integer         ;
+begin
+  Result:= nil;
+  SetLength(Prev, Length(AAdj));
+  Queue:= TList<Integer>.Create;
+  try
+    Queue.Add(AFrom);
+    Prev[AFrom]:= AFrom + 1;  // dl:ok index-possibly-out-of-range@fbea -- REVIEWED 2026-12-23 IFACECYCLEQNAME26: graph node index: every value comes from the 0..Length(AAdj)-1 loop that built the neighbour lists (BuildEdges), and Prev has Length(AAdj) elements
+    Head:= 0;
+    while (Head < Queue.Count) and (Prev[ATo] = 0) do  // dl:ok index-possibly-out-of-range@6119 -- REVIEWED 2026-12-23 IFACECYCLEQNAME26: graph node index: every value comes from the 0..Length(AAdj)-1 loop that built the neighbour lists (BuildEdges), and Prev has Length(AAdj) elements
+    begin
+      Cur:= Queue[Head];  // dl:ok index-possibly-out-of-range@f0b8 -- REVIEWED 2026-12-23 IFACECYCLEQNAME26: graph node index: every value comes from the 0..Length(AAdj)-1 loop that built the neighbour lists (BuildEdges), and Prev has Length(AAdj) elements
+      Inc(Head);
+      for Nxt in AAdj[Cur] do  // dl:ok index-possibly-out-of-range@e566 -- REVIEWED 2026-12-23 IFACECYCLEQNAME26: graph node index: every value comes from the 0..Length(AAdj)-1 loop that built the neighbour lists (BuildEdges), and Prev has Length(AAdj) elements
+        if Prev[Nxt] = 0 then
+        begin
+          Prev[Nxt]:= Cur + 1;
+          Queue.Add(Nxt);
+        end;
+    end;
+    if Prev[ATo] = 0 then Exit;
+    Cur:= ATo;
+    while Cur <> AFrom do
+    begin
+      Insert(Cur, Result, 0);
+      Cur:= Prev[Cur] - 1;  // dl:ok index-possibly-out-of-range@f0fd -- REVIEWED 2026-12-23 IFACECYCLEQNAME26: graph node index: every value comes from the 0..Length(AAdj)-1 loop that built the neighbour lists (BuildEdges), and Prev has Length(AAdj) elements
+    end;
+    Insert(AFrom, Result, 0);
+  finally
+    Queue.Free;
+  end;
+end;
 
 class function TAstChecker.CheckInterfaceCycles(const AFiles: TArray<string>): TArray<TLintFinding>;
 const
   CWEAK_LOOKBACK = 80; { bytes before a field searched for its [weak] / [unsafe] attribute list }
 var
-  Findings: TList<TLintFinding>             ;
-  Nodes   : TDictionary<string, TCycNode>  ; { classLower -> node }
-  ImplBy  : TDictionary<string, TStringList>; { intfLower -> classLowers implementing it }
-  Seen    : TDictionary<string, Boolean>   ; { reported "a|b" pairs }
-  Path    : string                         ;
-  Key     : string                         ;
-  Node    : TCycNode                        ;
-  Ix      : string                         ;
-  L       : TStringList                     ;
-  BLow    : string                         ;
-  LowKey  : string                         ;
-  HighKey : string                         ;
-  RptNode : TCycNode                        ;
-  F       : TLintFinding                    ;
+  Findings : TList<TLintFinding>                    ;
+  Nodes    : TList<TCycNode>                        ;
+  NodeIx   : TDictionary<string, Integer>           ; { TCycNode.Key -> index in Nodes (extraction only: Nodes is sorted later) }
+  UnitPath : TDictionary<string, string>            ; { unitLower -> the first file that declares it }
+  IntfUnits: TObjectDictionary<string, TStringList> ; { intfLower -> unit keys that declare it }
+  Covered  : TDictionary<Int64, Boolean>            ; { edges that are part of a reported cycle }
+  Adj      : TArray<TArray<Integer>>                ; { class -> classes that implement an interface it holds, ascending }
+  Path     : string                                 ;
 
   function IsIntfName(const S: string): Boolean;
   begin
@@ -5341,22 +5398,13 @@ var
     Result:= Copy(T, 1, I - 1);
   end;
 
-  procedure AddImpl(const AIntf, AClass: string);
-  var
-    Lst: TStringList;
-  begin
-    if not ImplBy.TryGetValue(AIntf, Lst) then
-    begin
-      Lst:= TStringList.Create;
-      ImplBy.Add(AIntf, Lst);
-    end;
-    if Lst.IndexOf(AClass) < 0 then Lst.Add(AClass);
-  end;
-
   procedure ExtractFile(const APath: string);
   var
-    Src   : TBytes   ;
-    PF    : TParsedFile;
+    Src      : TBytes        ;
+    PF       : TParsedFile   ;
+    UnitDisp : string        ;
+    UnitKey  : string        ;
+    UsesUnits: TArray<string>; { filled in source order, so a class sees exactly the clauses above it }
 
     function NodeStr(const N: TTSNode): string;
     var
@@ -5411,63 +5459,133 @@ var
       for I:= 0 to N.NamedChildCount - 1 do CollectFields(N.NamedChild(I), AHolds);
     end;
 
-    procedure HandleClass(const ADeclType: TTSNode);
-    var
-      NameN, TypeN, Cls, Ch: TTSNode      ;
-      I                    : Integer      ;
-      FoundCls             : Boolean      ;
-      Disp, Low, P         : string       ;
-      Holds                : TList<string>;
-      N2                   : TCycNode      ;
-      Pt                   : TTSPoint     ;
+    { the node of kind AKind that a type declaration's right side is, or holds directly }
+    function FindShape(const ATypeN: TTSNode; const AKind: string; out AShape: TTSNode): Boolean;
     begin
-      NameN:= ADeclType.ChildByField('name');
-      TypeN:= ADeclType.ChildByField('type');
-      if NameN.IsNull or TypeN.IsNull then Exit;
-      FoundCls:= False;
-      if TypeN.NodeType = 'declClass' then begin Cls:= TypeN;
-      FoundCls:= True; end
-      else
-        for I:= 0 to TypeN.ChildCount - 1 do
-          if TypeN.Child(I).NodeType = 'declClass' then begin Cls:= TypeN.Child(I);
-          FoundCls:= True;
-          Break; end;
-      if not FoundCls then Exit;
-      Disp:= NodeStr(NameN);
-      Low := LowerCase(Disp);
-      if Low = '' then Exit;
+      AShape:= ATypeN;
+      if ATypeN.NodeType = AKind then Exit(True);
+      for var I: Integer:= 0 to ATypeN.ChildCount - 1 do
+      begin
+        AShape:= ATypeN.Child(I);
+        if AShape.NodeType = AKind then Exit(True);
+      end;
+      Result:= False;
+    end;
+
+    procedure AddIntf(const AName: string);
+    var
+      Lst: TStringList;
+    begin
+      if not IntfUnits.TryGetValue(AName, Lst) then
+      begin
+        Lst:= TStringList.Create;
+        IntfUnits.Add(AName, Lst);
+      end;
+      if Lst.IndexOf(UnitKey) < 0 then Lst.Add(UnitKey);
+    end;
+
+    procedure AddClass(const ANameN, ACls: TTSNode; const AOuter: string);
+    var
+      Ch     : TTSNode      ;
+      I      : Integer      ;
+      Old    : Integer      ;
+      P      : string       ;
+      Holds  : TList<string>;
+      Nd     : TCycNode     ;
+      Pt     : TTSPoint     ;
+    begin
+      Nd:= Default(TCycNode);
+      Nd.Disp   := NodeStr(ANameN);
+      Nd.NameLow:= LowerCase(Nd.Disp);
+      Nd.Key    := UnitKey + '.' + AOuter + Nd.NameLow;
+      { implemented interfaces = direct typeref children with an I-prefix name }
+      for I:= 0 to ACls.ChildCount - 1 do
+      begin
+        Ch:= ACls.Child(I);
+        if Ch.NodeType = 'typeref' then
+        begin
+          P:= LeadIdent(NodeStr(Ch));
+          if IsIntfName(P) then Nd.Impls:= Nd.Impls + [LowerCase(P)];
+        end;
+      end;
       Holds:= TList<string>.Create;
       try
-        { implemented interfaces = direct typeref children with an I-prefix name }
-        for I:= 0 to Cls.ChildCount - 1 do
-        begin
-          Ch:= Cls.Child(I);
-          if Ch.NodeType = 'typeref' then
-          begin
-            P:= LeadIdent(NodeStr(Ch));
-            if IsIntfName(P) then AddImpl(LowerCase(P), Low);
-          end;
-        end;
-        CollectFields(Cls, Holds);
-        N2.Disp := Disp;
-        N2.Path := APath;
-        Pt:= NameN.StartPoint;
-        N2.Line := Integer(Pt.Row) + 1;
-        N2.Col  := TAstParseCache.CharCol(APath, Pt);
-        N2.Holds:= Holds.ToArray;
+        CollectFields(ACls, Holds);
+        Nd.Holds:= Holds.ToArray;
       finally
         Holds.Free;
       end;
-      Nodes.AddOrSetValue(Low, N2);
+      Pt:= ANameN.StartPoint;
+      Nd.UnitKey  := UnitKey;
+      Nd.UnitDisp := UnitDisp;
+      Nd.UsesUnits:= UsesUnits;
+      Nd.Path     := APath;
+      Nd.Line     := Integer(Pt.Row) + 1;
+      Nd.Col      := TAstParseCache.CharCol(APath, Pt);
+      if NodeIx.TryGetValue(Nd.Key, Old) then
+      begin
+        { a forward declaration or another $IFDEF arm: the last one stands, the ancestor lists add up }
+        Nd.Impls:= Nodes[Old].Impls + Nd.Impls;
+        Nodes[Old]:= Nd;
+      end
+      else NodeIx.Add(Nd.Key, Nodes.Add(Nd));
     end;
 
-    procedure Walk(const N: TTSNode);
+    procedure Walk(const N: TTSNode; const AOuter: string);
     var
-      I: Integer;
+      I    : Integer;
+      NameN: TTSNode;
+      TypeN: TTSNode;
+      Shp  : TTSNode;
+      Outer: string ;
     begin
       if N.IsNull then Exit;
-      if N.NodeType = 'declType' then HandleClass(N);
-      for I:= 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I));
+      Outer:= AOuter;
+      if N.NodeType = 'declUsesUnit' then  // dl:ok repeated-string-literal@5415 -- REVIEWED 2026-12-24 IFACECYCLEQNAME26: a grammar node kind, written in place like every other node test of this unit
+      begin
+        for I:= 0 to N.NamedChildCount - 1 do
+          if N.NamedChild(I).NodeType = 'moduleName' then UsesUnits:= UsesUnits + [LowerCase(Trim(NodeStr(N.NamedChild(I))))];  // dl:ok repeated-string-literal@bc4c -- REVIEWED 2026-12-24 IFACECYCLEQNAME26: a grammar node kind, written in place like every other node test of this unit
+        Exit;
+      end;
+      if N.NodeType = 'declType' then
+      begin
+        NameN:= N.ChildByField('name');
+        TypeN:= N.ChildByField('type');
+        if not NameN.IsNull and not TypeN.IsNull and (NodeStr(NameN) <> '') then
+          if FindShape(TypeN, 'declClass', Shp) then
+          begin
+            AddClass(NameN, Shp, AOuter);
+            Outer:= AOuter + LowerCase(NodeStr(NameN)) + '.';
+          end
+          else if FindShape(TypeN, 'declIntf', Shp) then AddIntf(LowerCase(LeadIdent(NodeStr(NameN))));
+      end;
+      for I:= 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I), Outer);
+    end;
+
+    { the unit's own name (the file name for a program or an include file) }
+    procedure ReadUnitName;
+    var
+      Root : TTSNode;
+      Top  : TTSNode;
+      First: string ;
+    begin
+      UnitDisp:= ChangeFileExt(ExtractFileName(APath), '');
+      Root:= PF.Tree.RootNode;
+      for var I: Integer:= 0 to Root.NamedChildCount - 1 do
+      begin
+        Top:= Root.NamedChild(I);
+        if Top.NodeType <> 'unit' then Continue;
+        for var J: Integer:= 0 to Top.NamedChildCount - 1 do
+          if Top.NamedChild(J).NodeType = 'moduleName' then
+          begin
+            UnitDisp:= Trim(NodeStr(Top.NamedChild(J)));
+            Break;
+          end;
+        Break;
+      end;
+      UnitKey:= LowerCase(UnitDisp);
+      if not UnitPath.TryGetValue(UnitKey, First) then UnitPath.Add(UnitKey, APath)
+      else if not SameText(First, APath) then UnitKey:= UnitKey + '@' + LowerCase(APath);
     end;
 
   begin
@@ -5475,70 +5593,149 @@ var
     PF:= TAstParseCache.Get(APath);
     if PF.Tree = nil then Exit;
     Src:= PF.Src;
-    Walk(PF.Tree.RootNode);
+    ReadUnitName;
+    Walk(PF.Tree.RootNode, '');
   end; // ExtractFile
 
-  { does class AFrom hold an interface implemented by class ATo? }
-  function HoldsImplementedBy(const AFrom, ATo: string): Boolean;
+  { the interface AName means inside class ANode, as 'unit|name': its own unit, else the last used unit that declares it,
+    else the only declaration there is. The bare name when no indexed unit declares it or the choice is open. }
+  function ResolveIntf(const ANode: TCycNode; const AName: string): string;
   var
-    Nd : TCycNode  ;
-    H  : string    ;
-    Lst: TStringList;
+    Units: TStringList;
   begin
-    Result:= False;
-    if not Nodes.TryGetValue(AFrom, Nd) then Exit;
-    for H in Nd.Holds do
-      if ImplBy.TryGetValue(H, Lst) and (Lst.IndexOf(ATo) >= 0) then Exit(True);
+    if not IntfUnits.TryGetValue(AName, Units) then Exit(AName);
+    if Units.IndexOf(ANode.UnitKey) >= 0 then Exit(ANode.UnitKey + '|' + AName);
+    for var I: Integer:= High(ANode.UsesUnits) downto 0 do
+      for var U: string in Units do
+        if (U = ANode.UsesUnits[I]) or U.EndsWith('.' + ANode.UsesUnits[I]) then Exit(U + '|' + AName); { second form: a unit scope name left out }
+    Result:= if Units.Count = 1 then Units[0] + '|' + AName else AName;
+  end;
+
+  procedure BuildEdges;
+  var
+    ImplBy : TObjectDictionary<string, TList<Integer>>; { resolved interface -> implementing classes }
+    Targets: TList<Integer>                           ;
+    Lst    : TList<Integer>                           ;
+    Nm     : string                                   ;
+    Id     : string                                   ;
+    At     : NativeInt                                ;
+  begin
+    SetLength(Adj, Nodes.Count);
+    ImplBy:= TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
+    Targets:= TList<Integer>.Create;
+    try
+      for var I: Integer:= 0 to Nodes.Count - 1 do
+        for Nm in Nodes[I].Impls do
+        begin
+          Id:= ResolveIntf(Nodes[I], Nm);
+          if not ImplBy.TryGetValue(Id, Lst) then
+          begin
+            Lst:= TList<Integer>.Create;
+            ImplBy.Add(Id, Lst);
+          end;
+          Lst.Add(I);
+        end;
+      for var I: Integer:= 0 to Nodes.Count - 1 do
+      begin
+        Targets.Clear;
+        for Nm in Nodes[I].Holds do
+          if ImplBy.TryGetValue(ResolveIntf(Nodes[I], Nm), Lst) then
+            for var B: Integer in Lst do
+              if (B <> I) and not Targets.BinarySearch(B, At) then Targets.Insert(At, B); { a self-reference is not a cycle }
+        Adj[I]:= Targets.ToArray;
+      end;
+    finally
+      Targets.Free;
+      ImplBy.Free;
+    end;
+  end;
+
+  function EdgeId(AFrom, ATo: Integer): Int64;
+  begin
+    Result:= Int64(AFrom) * Nodes.Count + ATo;
+  end;
+
+  { ACycle: the classes in holding order, starting at the lowest one }
+  procedure Report(const ACycle: TArray<Integer>);
+  var
+    F    : TLintFinding  ;
+    Names: TArray<string>;
+    Head : TCycNode      ;
+    Nd   : TCycNode      ;
+    Twin : Boolean       ;
+  begin
+    for var I: Integer:= 0 to High(ACycle) do
+    begin
+      Covered.AddOrSetValue(EdgeId(ACycle[I], ACycle[(I + 1) mod Length(ACycle)]), True);
+      Nd:= Nodes[ACycle[I]];
+      Twin:= False;
+      for var J: Integer in ACycle do Twin:= Twin or ((J <> ACycle[I]) and SameText(Nodes[J].NameLow, Nd.NameLow));
+      Names:= Names + [if Twin then Nd.UnitDisp + '.' + Nd.Disp else Nd.Disp];
+    end;
+    Head:= Nodes[ACycle[0]];
+    F:= Default(TLintFinding);
+    F.RuleId   := 'interface-reference-cycle';
+    F.Severity := 'warning';
+    F.Message  := if Length(ACycle) = 2
+      then Format('Interface reference cycle: %s and %s each hold an interface the other implements -- under ARC this leaks; mark one side''s field [weak] or [unsafe]', [Names[0], Names[1]])
+      else Format('Interface reference cycle: %s -> %s: each class holds an interface the next one implements -- under ARC this leaks; mark one of these fields [weak] or [unsafe]', [string.Join(' -> ', Names), Names[0]]);
+    F.FilePath := Head.Path;
+    F.StartLine:= Head.Line;
+    F.StartCol := Head.Col;
+    F.EndLine  := Head.Line;
+    F.EndCol   := Head.Col + Length(Head.Disp);
+    Findings.Add(F);
+  end;
+
+  { every pair first; then, for each edge no reported cycle covers, the shortest cycle through it }
+  procedure ReportCycles;
+  var
+    Cyc : TArray<Integer>;
+    At  : NativeInt      ;
+    Lead: Integer        ;
+  begin
+    for var A: Integer:= 0 to High(Adj) do
+      for var B: Integer in Adj[A] do
+        if (B > A) and TArray.BinarySearch<Integer>(Adj[B], A, At) then Report([A, B]);
+    for var A: Integer:= 0 to High(Adj) do
+      for var B: Integer in Adj[A] do
+      begin
+        if Covered.ContainsKey(EdgeId(A, B)) then Continue;
+        Cyc:= CycShortestPath(Adj, B, A);
+        if Length(Cyc) = 0 then Continue;
+        Lead:= 0;
+        for var I: Integer:= 1 to High(Cyc) do
+          if Cyc[I] < Cyc[Lead] then Lead:= I;
+        Report(Copy(Cyc, Lead, Length(Cyc)) + Copy(Cyc, 0, Lead));
+      end;
   end;
 
 begin
   Result:= nil;
-  Findings:= TList<TLintFinding>.Create;
-  Nodes   := TDictionary<string, TCycNode>.Create;
-  ImplBy  := TDictionary<string, TStringList>.Create;
-  Seen    := TDictionary<string, Boolean>.Create;
+  Findings := TList<TLintFinding>.Create;
+  Nodes    := TList<TCycNode>.Create;
+  NodeIx   := TDictionary<string, Integer>.Create;
+  UnitPath := TDictionary<string, string>.Create;
+  IntfUnits:= TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
+  Covered  := TDictionary<Int64, Boolean>.Create;
   try
     for Path in AFiles do
       if (SameText(ExtractFileExt(Path), '.pas')) or (SameText(ExtractFileExt(Path), '.inc')) then ExtractFile(Path);
-
-    for Key in Nodes.Keys do
-    begin
-      Node:= Nodes[Key];
-      for Ix in Node.Holds do
+    { IFACECYCLEORDER25: index order = lowest class name first, whatever the file / declaration order }
+    Nodes.Sort(TComparer<TCycNode>.Construct(
+      function(const L, R: TCycNode): Integer
       begin
-        if not ImplBy.TryGetValue(Ix, L) then Continue;
-        for var LItem in L do
-        begin
-          BLow:= LItem;
-          if BLow = Key then Continue;                 { self-reference, not a cycle }
-          if not Nodes.ContainsKey(BLow) then Continue;
-          if not HoldsImplementedBy(BLow, Key) then Continue; { B must also hold an interface A implements }
-          { IFACECYCLEORDER25: the pair is reported once, at the member with the lowest case-insensitive name,
-            whatever the dictionary / declaration / file order -- a stable finding location and message. }
-          if Key < BLow then begin LowKey:= Key; HighKey:= BLow; end
-          else begin LowKey:= BLow; HighKey:= Key; end;
-          if Seen.ContainsKey(LowKey + '|' + HighKey) then Continue;
-          Seen.Add(LowKey + '|' + HighKey, True);
-          RptNode:= Nodes[LowKey];
-          F:= Default(TLintFinding);
-          F.RuleId  := 'interface-reference-cycle';
-          F.Severity:= 'warning';
-          F.Message := Format('Interface reference cycle: %s and %s each hold an interface the other implements -- under ARC this leaks; mark one side''s field [weak] or [unsafe]', [RptNode.Disp, Nodes[HighKey].Disp]);
-          F.FilePath:= RptNode.Path;
-          F.StartLine:= RptNode.Line;
-          F.StartCol := RptNode.Col;
-          F.EndLine:= RptNode.Line;
-          F.EndCol := RptNode.Col + Length(RptNode.Disp);
-          Findings.Add(F);
-          if Findings.Count >= 200 then Break;  // dl:ok large-magic-number@d33b -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-        end;
-      end;
-    end;
+        Result:= CompareStr(L.NameLow, R.NameLow);
+        if Result = 0 then Result:= CompareStr(L.Key, R.Key);
+      end));
+    BuildEdges;
+    ReportCycles;
     Result:= Findings.ToArray;
   finally
-    for L in ImplBy.Values do L.Free;
-    Seen.Free;
-    ImplBy.Free;
+    Covered.Free;
+    IntfUnits.Free;
+    UnitPath.Free;
+    NodeIx.Free;
     Nodes.Free;
     Findings.Free;
   end;

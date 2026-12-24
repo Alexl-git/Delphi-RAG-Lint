@@ -1,0 +1,12 @@
+procedure Planted;
+var M: TMatch;
+begin
+  M:= TRegEx.Match(S, '^(\w+)(=(\d+))?$');
+  Result:= M.Groups[3].Value;
+end;
+
+procedure PlantedLastBranch;
+begin
+  var M: TMatch:= TRegEx.Match(L, '\((\d+),\d+\):|:(\d+):\d+\s+\[');
+  Result:= M.Groups[1].Value + M.Groups[2].Value;
+end;

@@ -1286,10 +1286,9 @@ end;
   on YADF were this exact shape (`ARec`, across several TryParse* helpers).
 
   Name-based on purpose. The precise test would be "every path that leaves the
-  parameter unassigned returns False", which needs the return VALUE tracked per
-  path, not just assignment-reachability; the solver here answers the latter. The
-  `Try` prefix IS the published contract for that behaviour, so it is the honest
-  proxy rather than a heuristic standing in for something better.
+  parameter unassigned returns False": UnsetOnlyWhenFalse asks exactly that for
+  every other Boolean function (2.6 FLAGFLOW26). The `Try` prefix stays a contract
+  of its own, for a Try function whose Result that test cannot follow.
 
   A `Try`-named PROCEDURE gets no exemption: with no Result there is no
   True/False contract for the caller to key off, so an unassigned `out` really is
@@ -2112,9 +2111,13 @@ end;
   THE WALK IS OVER THE BODY BLOCK, NOT THE defProc. The var section declares the
   flag, and a declaration is neither an assignment nor an if-condition, so
   walking the whole routine would refuse every proof on the declaration itself.
-  No body block -> no proof, which is the safe direction. }
+  No body block -> no proof, which is the safe direction.
+
+  2.6 FLAGFLOW26, AInlineFlag: True also reads the inline declaration of the flag,
+  `var HaveX: Boolean := False`, as the write it is (clauses 3 and 5 apply to its
+  initializer). False keeps the older refusal of every inline-declared flag. }
 function WitnessPairingProven(const ARoutine: TTSNode; const ASrc: TBytes;
-  const AVar, AFlag: string): Boolean;
+  const AVar, AFlag: string; AInlineFlag: Boolean = False): Boolean;
 var
   Ok         : Boolean;
   SawTrueSite: Boolean;
@@ -2228,11 +2231,17 @@ var
       Par := N.Parent;
       if Par.IsNull then begin Ok := False;
       Exit; end;
+      var Target: TTSNode := N; { what stands on the lhs: the flag, or its inline declaration }
+      if AInlineFlag and (Par.NodeType = 'varAssignDef') and (not Par.Parent.IsNull) then
+      begin
+        Target := Par;
+        Par    := Par.Parent;
+      end;
       if Par.NodeType = 'assignment' then
       begin
         Lhs := Par.ChildByField('lhs');
         Rhs := Par.ChildByField('rhs');
-        if (not Lhs.IsNull) and (Lhs.StartByte = N.StartByte) then
+        if (not Lhs.IsNull) and (Lhs.StartByte = Target.StartByte) then
         begin
           { CLAUSE 3: every write is a True/False LITERAL. }
           if Rhs.IsNull then Ok := False
@@ -2322,6 +2331,255 @@ begin
     was never a pairing, and "no counter-evidence found" must not read as
     proof. }
   Result := Ok and SawTrueSite;
+end;
+
+{ True when no OTHER slot of AVars carries the name of slot AIdx. The witness
+  proof matches names, so a name an inner block declares again could pair the
+  flag with an assignment to the other variable. }
+function OnlyVarOfItsName(AVars: TRoutineVarTable; AIdx: Integer): Boolean;
+begin
+  for var I: Integer := 0 to AVars.Count - 1 do
+    if (I <> AIdx) and SameText(AVars.Get(I).Name, AVars.Get(AIdx).Name) then Exit(False);
+  Result := True;
+end;
+
+{ 2.6 FLAGFLOW26, not-assigned-interface: True when the dereference of local AIdx in
+  item ANode runs only while a flag is True that is PROVEN to be set only beside an
+  assignment of that local:
+
+      Found := False;
+      for .. do begin X := Open(..); if .. then Continue; Found := True; Break; end;
+      if not Found then Exit;
+      X.Go;
+
+  The proof is WitnessPairingProven's; its clauses 1 and 2 are tested here, against
+  the must state AMust before the item: the flag is a routine local, assigned on
+  every path. Refused besides: a captured flag (the lattice counts it as assigned
+  on entry, so clause 2 would say nothing), and an inline-declared or re-declared
+  local (a new, nil variable on each pass of a loop the flag may outlive). }
+function DerefProvenByWitnessFlag(const ANode, ARoutine: TTSNode; const ASrc: TBytes;
+  AVars: TRoutineVarTable; AIdx: Integer; const AMust: TArray<Boolean>): Boolean;
+var
+  V     : TRoutineVar;
+  Guards: TList<string>;
+begin
+  Result := False;
+  V := AVars.Get(AIdx);
+  if (V.ScopeEnd > 0) or not OnlyVarOfItsName(AVars, AIdx) then Exit;
+  Guards := TList<string>.Create;
+  try
+    CollectWitnessGuards(ANode, ARoutine, ASrc, V.Name, Guards);
+    for var Token: string in Guards do
+    begin
+      var Flag: string := GuardVarOf(Token);
+      var FIx: Integer := AVars.IndexOfAt(Flag, Integer(ANode.StartByte));
+      if (FIx < 0) or (AVars.Get(FIx).Kind <> vkLocal) or AVars.Get(FIx).Captured or not AMust[FIx] then Continue;
+      if WitnessPairingProven(ARoutine, ASrc, V.Name, Flag, True) then Exit(True);
+    end;
+  finally
+    Guards.Free;
+  end;
+end;
+
+type
+  TResultKnown = (rkNothing, rkFalse, rkTrue);
+
+{ What ACond evaluating to AValue says about Result: known False, known True, or
+  nothing. Through parentheses, `not`, a true `and` and a false `or`. }
+function ResultKnownFrom(const ACond: TTSNode; const ASrc: TBytes; AValue: Boolean): TResultKnown;
+var
+  Op: string;
+begin
+  Result := rkNothing;
+  if ACond.IsNull then Exit;
+  Op := WitnessOpType(ACond);
+  if ACond.NodeType = 'identifier' then
+  begin
+    if SameText(Trim(NodeStr(ACond, ASrc)), 'result') then Result := if AValue then rkTrue else rkFalse;
+  end
+  else if (ACond.NodeType = 'exprParens') and (ACond.NamedChildCount = 1) then
+    Result := ResultKnownFrom(ACond.NamedChild(0), ASrc, AValue)
+  else if (ACond.NodeType = 'exprUnary') and (Op = 'kNot') then
+    Result := ResultKnownFrom(ACond.ChildByField('operand'), ASrc, not AValue)
+  else if (ACond.NodeType = 'exprBinary') and (((Op = 'kAnd') and AValue) or ((Op = 'kOr') and not AValue)) then
+  begin
+    Result := ResultKnownFrom(ACond.ChildByField('lhs'), ASrc, AValue);
+    if Result = rkNothing then Result := ResultKnownFrom(ACond.ChildByField('rhs'), ASrc, AValue);
+  end;
+end;
+
+{ True when ANode is the condition of an if or a while: the only blocks whose
+  first two successors are the True edge and the False edge, in that order. }
+function IsBranchCondition(const ANode: TTSNode): Boolean;
+var
+  Par  : TTSNode;
+  Cond : TTSNode;
+  ThenA: TTSNode;
+  ElseA: TTSNode;
+begin
+  Par := ANode.Parent;
+  if Par.IsNull then Exit(False);
+  if Par.NodeType = 'while' then Cond := Par.ChildByField('condition')
+  else if not IfArms(Par, Cond, ThenA, ElseA) then Exit(False);
+  Result := (not Cond.IsNull) and (Cond.StartByte = ANode.StartByte) and (Cond.EndByte = ANode.EndByte);
+end;
+
+{ True when an exception raised at ANode can reach a handler of ARoutine: ANode is
+  in the protected part of a try..except. }
+function InProtectedOfExcept(const ANode, ARoutine: TTSNode): Boolean;
+var
+  Cur: TTSNode;
+  Par: TTSNode;
+begin
+  Cur := ANode;
+  while Cur.StartByte <> ARoutine.StartByte do
+  begin
+    Par := Cur.Parent;
+    if Par.IsNull then Break;
+    if Par.NodeType = 'try' then
+      for var I: Integer := 0 to Par.ChildCount - 1 do
+        if (Par.Child(I).NodeType = 'kExcept') and (Cur.StartByte < Par.Child(I).StartByte) then Exit(True);
+    Cur := Par;
+  end;
+  Result := False;
+end;
+
+const
+  { The abstract state of one out parameter: the set of ways to be here with it UNSET.
+    0 = it is assigned on every path that reaches this point. }
+  OUT_UNSET_FALSE = 1; { .. and Result is False }
+  OUT_UNSET_OTHER = 2; { .. and Result is True, unknown or itself unset }
+
+{ 2.6 FLAGFLOW26, out-param-not-set: True when every path that RETURNS with out
+  parameter AOutIdx unset returns False -- the contract of a Boolean function
+  (`FindRow(Key, Row): Boolean`): the caller reads Row only after True.
+
+  A forward fixpoint over ACfg on the OUT_UNSET_* sets, the join is the union.
+  Result is known False after `Result := False` / `Exit(False)`, and on the edge
+  of an if / while condition that says so (`Result := Q > 0; if Result then ..`).
+  Every other value is "other", so one path that can return True with the
+  parameter unset keeps the finding. The defs of the parameter are those of
+  TDefiniteAssignment (assignment, call argument, `with` record).
+
+  Refused (False): Result is not a Boolean, or a nested routine or an anonymous
+  method mentions it. In the protected part of a try..except the state between
+  two statements goes to every successor, because the handler continues from it. }
+function UnsetOnlyWhenFalse(ACfg: TCfg; const ASrc: TBytes; AVars: TRoutineVarTable; AOutIdx: Integer;
+  const ARecMethodDef: TRecordMethodDefPredicate; const AParamMode: TParamModeLookup): Boolean;
+var
+  InSt    : TArray<Integer>;
+  OutSt   : TArray<Integer>;
+  ResIdx  : Integer;
+  Reads   : TList<Integer>;
+  CallDefs: TList<Integer>;
+
+  { The state after `Result := AValue` when ASt holds before it. }
+  function AfterResult(ASt: Integer; const AValue: TTSNode; AOpaque: Boolean): Integer;
+  begin
+    if ASt = 0 then Result := 0
+    else if (not AOpaque) and SameText(Trim(NodeStr(AValue, ASrc)), 'False') then Result := OUT_UNSET_FALSE
+    else Result := OUT_UNSET_OTHER;
+  end;
+
+  function AfterItem(const AItem: TCfgItem; ASt: Integer): Integer;
+  var
+    IsAsg: Boolean;
+    Call : TTSNode;
+  begin
+    Result := ASt;
+    Reads.Clear;
+    CallDefs.Clear;
+    IsAsg := AItem.Node.NodeType = 'assignment';
+    CollectReadsAndCallDefs(if IsAsg then AItem.Node.ChildByField('rhs') else AItem.Node, ASrc, AVars, Reads, CallDefs,
+      ARecMethodDef, AParamMode);
+    if not IsAsg then ApplyWithRecordEntity(AItem, ASrc, AVars, Reads, CallDefs, ARecMethodDef);
+    if CallDefs.IndexOf(AOutIdx) >= 0 then Result := 0;
+    if (Result <> 0) and (CallDefs.IndexOf(ResIdx) >= 0) then Result := OUT_UNSET_OTHER;
+    if IsAsg then
+    begin
+      var Base: Integer := AssignmentBaseIndex(AItem.Node, ASrc, AVars);
+      if Base = AOutIdx then Result := 0
+      else if Base = ResIdx then Result := AfterResult(Result, AItem.Node.ChildByField('rhs'), AItem.Opaque);
+    end
+    else if IsValuedExit(AItem.Node, ASrc) then
+    begin
+      Call := AItem.Node;
+      if Call.NodeType = 'statement' then Call := Call.NamedChild(0);
+      Result := AfterResult(Result, Call.ChildByField('args').NamedChild(0), False);
+    end;
+  end;
+
+  { ASt on the edge ABlock takes when its condition is AValue. }
+  function OnEdge(const ABlock: TCfgBlock; ASt: Integer; AValue: Boolean): Integer;
+  var
+    Item: TCfgItem;
+  begin
+    Result := ASt;
+    if (ASt = 0) or (ABlock.Items.Count = 0) then Exit;
+    Item := ABlock.Items.Last;
+    if Item.Opaque or not IsBranchCondition(Item.Node) then Exit;
+    Reads.Clear;
+    CallDefs.Clear;
+    CollectReadsAndCallDefs(Item.Node, ASrc, AVars, Reads, CallDefs, ARecMethodDef, AParamMode);
+    if CallDefs.IndexOf(ResIdx) >= 0 then Exit; { the condition itself can write Result }
+    var Known: TResultKnown := ResultKnownFrom(Item.Node, ASrc, AValue);
+    if Known = rkFalse then Result := OUT_UNSET_FALSE
+    else if Known = rkTrue then Result := ASt and OUT_UNSET_OTHER;
+  end;
+
+  { Pushes the in-state of block AIdx to its successors; True when one of them grew. }
+  function Push(AIdx: Integer): Boolean;
+  var
+    Blk    : TCfgBlock;
+    St     : Integer;
+    Between: Integer; { the states an exception can carry to a handler }
+    ToSucc : Integer;
+  begin
+    Result  := False;
+    Blk     := ACfg.Blocks[AIdx];
+    St      := InSt[AIdx];
+    Between := 0;
+    for var Item: TCfgItem in Blk.Items do
+    begin
+      if InProtectedOfExcept(Item.Node, ACfg.RoutineNode) then Between := Between or St;
+      St := AfterItem(Item, St);
+    end;
+    OutSt[AIdx] := St or Between;
+    for var S: Integer := 0 to Blk.Succ.Count - 1 do
+    begin
+      ToSucc := St;
+      if S <= 1 then ToSucc := OnEdge(Blk, St, S = 0);
+      ToSucc := ToSucc or Between;
+      if (InSt[Blk.Succ[S]] or ToSucc) = InSt[Blk.Succ[S]] then Continue;
+      InSt[Blk.Succ[S]] := InSt[Blk.Succ[S]] or ToSucc;
+      Result := True;
+    end;
+  end;
+
+begin
+  Result := False;
+  ResIdx := AVars.IndexOf('result');
+  if (ResIdx < 0) or AVars.Get(ResIdx).Captured or not SameText(AVars.Get(ResIdx).TypeText, 'Boolean') then Exit;
+  SetLength(InSt, ACfg.BlockCount);
+  SetLength(OutSt, ACfg.BlockCount);
+  InSt[ACfg.EntryIdx] := OUT_UNSET_OTHER;
+  Reads    := TList<Integer>.Create;
+  CallDefs := TList<Integer>.Create;
+  try
+    var Grew: Boolean := True;
+    while Grew do { ends: every in-state only grows, and has two bits }
+    begin
+      Grew := False;
+      for var B: Integer := 0 to ACfg.BlockCount - 1 do
+        if Push(B) then Grew := True;
+    end;
+  finally
+    CallDefs.Free;
+    Reads.Free;
+  end;
+  for var P: Integer in ACfg.Blocks[ACfg.ExitIdx].Pred do
+    if (not ACfg.Blocks[P].NoReturn) and ((OutSt[P] and OUT_UNSET_OTHER) <> 0) then Exit;
+  Result := True;
 end;
 
 function ContainsAtIdentBoundary(const S, AWhat: string): Boolean;
@@ -4909,6 +5167,259 @@ begin
   Result := not Bad;
 end;
 
+{ The one implementation in this unit that the bare (or Self.) call ACall inside ARoutine
+  runs, or a null node. The candidates are the routines named like the callee and the
+  methods of that name of ARoutine's own class; two candidates are an overload or a
+  shadowed name and give no answer. A unit-level routine called from a method gives none
+  either: an inherited method of that name would win, and it may be in another unit. }
+function SameUnitCallee(const ACall, ARoutine: TTSNode; const AProcs: TArray<TNamedProc>; const ASrc: TBytes): TTSNode;
+var
+  Ent      : TTSNode;
+  Callee   : string;
+  ClsName  : string; { with its trailing dot, '' outside a method }
+  Hits     : Integer;
+  Qualified: Integer; { hits a bare name in ARoutine surely means }
+begin
+  Result := Default(TTSNode);
+  Ent := ACall.ChildByField('entity');
+  if Ent.IsNull then Exit;
+  if (Ent.NodeType = 'exprDot') and SameText(Trim(NodeStr(Ent.ChildByField('lhs'), ASrc)), 'Self') then
+    Ent := Ent.ChildByField('rhs');
+  if Ent.IsNull or (Ent.NodeType <> 'identifier') then Exit;
+  Callee := LowerCase(Trim(NodeStr(Ent, ASrc)));
+  ClsName := '';
+  for var NP: TNamedProc in AProcs do
+    if NodeWithin(ARoutine, NP.Proc) and (LastDelimiter('.', NP.LowName) > 0) then
+      ClsName := Copy(NP.LowName, 1, LastDelimiter('.', NP.LowName));
+  Hits      := 0;
+  Qualified := 0;
+  for var NP: TNamedProc in AProcs do
+  begin
+    var IsMethod: Boolean := (ClsName <> '') and (NP.LowName = ClsName + Callee);
+    if not (IsMethod or SameText(NP.LowName, Callee)) then Continue;
+    Inc(Hits);
+    if IsMethod or NodeWithin(NP.Proc, ARoutine) then Inc(Qualified);
+    Result := NP.Proc;
+  end;
+  if (Hits <> 1) or ((ClsName <> '') and (Qualified = 0)) then Result := Default(TTSNode);
+end;
+
+{ True when AItem itself disposes of parameter AParam (slot AIdx of AVars): frees it, stores it
+  in a field or a global, or hands it to a JSON container (see HandedToJsonOwner). A store in
+  a local or in Result is none of these: nobody else holds the object afterwards. }
+function ItemDisposesOf(const AItem: TCfgItem; AVars: TRoutineVarTable; AIdx: Integer; const ASrc: TBytes): Boolean;
+var
+  Kind: TFreeKind;
+  Lhs : TTSNode;
+  Rhs : TTSNode;
+begin
+  if AItem.Opaque then Exit(False);
+  if DetectFreedVarKind(AItem.Node, ASrc, AVars, Kind) = AIdx then Exit(True);
+  if AItem.Node.NodeType <> 'assignment' then
+  begin
+    { the statement itself, not a call inside a condition that may not run }
+    if (AItem.Node.NodeType <> 'statement') and (AItem.Node.NodeType <> 'exprCall') then Exit(False);
+    Exit(HandedToJsonOwner(AItem.Node, AVars, AVars.Get(AIdx).Name, ASrc));
+  end;
+  Lhs := AItem.Node.ChildByField('lhs');
+  Rhs := AItem.Node.ChildByField('rhs');
+  Result := (Lhs.NodeType <> 'varAssignDef') and (LeftmostBaseVar(Lhs, ASrc, AVars) < 0)
+    and (Rhs.NodeType = 'identifier') and (AVars.IndexOfAt(LowerCase(Trim(NodeStr(Rhs, ASrc))), Integer(Rhs.StartByte)) = AIdx);
+end;
+
+{ 2.6 LEAKXFER26: True when routine ACallee disposes of its AArgIdx-th parameter on EVERY path
+  that leaves it, a raise included. Read from the callee's body: the stored alias_summaries
+  cannot answer it (their `cond` flag is False for a Free after an early Exit, and a hand-over
+  to a container is no summary). An exception out of a call before the disposal is not a path
+  here, as in the rest of this rule. False when the parameter is var / out, is assigned, or
+  is mentioned in a nested routine. }
+function CalleeAlwaysDisposes(const ACallee: TTSNode; AArgIdx: Integer; const ASrc: TBytes): Boolean;
+var
+  Cfg : TCfg;
+  Vars: TRoutineVarTable;
+  Open: TArray<Boolean>; { per block: entered with the parameter not disposed of }
+  Idx : Integer;
+
+  { True when block AIdx can be left with the parameter not disposed of. }
+  function OpenAfter(AIdx: Integer): Boolean;
+  begin
+    Result := Open[AIdx];
+    for var Item: TCfgItem in Cfg.Blocks[AIdx].Items do
+      if Result and ItemDisposesOf(Item, Vars, Idx, ASrc) then Result := False;
+  end;
+
+  function IsAssigned: Boolean;
+  begin
+    for var Blk: TCfgBlock in Cfg.Blocks do
+      for var Item: TCfgItem in Blk.Items do
+        if (Item.Node.NodeType = 'assignment') and (AssignmentTargetIndex(Item.Node, ASrc, Vars) = Idx) then Exit(True);
+    Result := False;
+  end;
+
+begin
+  Result := False;
+  Vars := nil;
+  Cfg := TCfgBuilder.Build(ACallee, ASrc, True);
+  try
+    Vars := TRoutineVarTable.Build(ACallee, ASrc);
+    Idx := Vars.IndexOf(ParamNameAtIndex(ACallee, AArgIdx, ASrc));
+    if Cfg.Skipped or (Idx < 0) or Vars.Get(Idx).Captured then Exit;
+    if (Vars.Get(Idx).Kind not in [vkParamConst, vkParamValue]) or IsAssigned then Exit;
+    SetLength(Open, Cfg.BlockCount);
+    Open[Cfg.EntryIdx] := True;
+    var Grew: Boolean := True;
+    while Grew do { ends: a block only ever turns open }
+    begin
+      Grew := False;
+      for var B: Integer := 0 to Cfg.BlockCount - 1 do
+        if OpenAfter(B) then
+          for var S: Integer in Cfg.Blocks[B].Succ do
+            if not Open[S] then
+            begin
+              Open[S] := True;
+              Grew := True;
+            end;
+    end;
+    Result := not Open[Cfg.ExitIdx];
+  finally
+    Vars.Free;
+    Cfg.Free;
+  end;
+end;
+
+{ 2.6 LEAKXFER26, object-leak: True when local AIdx is open at the exit only because of the
+  edge "the exception came before the first statement of the try", and that first statement
+  hands the local to a routine of this unit that always disposes of it:
+
+      Reply := TJSONObject.Create;
+      try
+        SendResult(AId, Reply);     // frees Reply on every path
+      except
+        on Exception do ;
+      end;
+
+  Nothing runs between entering the try and the call, so the callee owns the object whether
+  it returns or raises. The other arguments must be plain (an argument that is itself a call
+  could raise first). The escape analysis AEsc is solved again with that one edge closed for
+  AIdx; every other way to reach the exit with the object open keeps the finding. }
+function OpenOnlyBeforeTransferringTry(ACfg: TCfg; AVars: TRoutineVarTable; AIdx: Integer;
+  const AEsc: IDataFlowAnalysis<TArray<Boolean>>; const AProcs: TArray<TNamedProc>; const ASrc: TBytes): Boolean;
+var
+  InSt  : TArray<TArray<Boolean>>;
+  Closed: TArray<Integer>; { per block: handlers of the try whose protected part starts with the hand-over; 0 = none }
+
+  { How many handlers the try..except has whose protected part starts with ANode; 0 = not such a node. }
+  function HandlersWhenFirst(const ANode: TTSNode): Integer;
+  var
+    List      : TTSNode;
+    TryN      : TTSNode;
+    SeenExcept: Boolean;
+    K         : string;
+  begin
+    Result := 0;
+    List := ANode.Parent;
+    if List.IsNull or (List.NodeType <> 'statements') then Exit;
+    TryN := List.Parent;
+    if TryN.IsNull or (TryN.NodeType <> 'try') then Exit;
+    for var I: Integer := 0 to List.NamedChildCount - 1 do
+      if (List.NamedChild(I).NodeType <> 'comment') and (List.NamedChild(I).StartByte < ANode.StartByte) then Exit;
+    SeenExcept := False;
+    for var I: Integer := 0 to TryN.NamedChildCount - 1 do
+    begin
+      K := TryN.NamedChild(I).NodeType;
+      if K = 'kExcept' then
+      begin
+        if List.StartByte > TryN.NamedChild(I).StartByte then Exit(0); { ANode is in a handler }
+        SeenExcept := True;
+      end
+      else if SeenExcept and ((K = 'exceptionHandler') or (K = 'exceptionElse') or (K = 'statements')) then Inc(Result);
+    end;
+  end;
+
+  { True when statement ANode hands the local, as a whole argument, to a routine that always disposes of it. }
+  function HandsOver(const ANode: TTSNode): Boolean;
+  var
+    Call  : TTSNode;
+    Args  : TTSNode;
+    Arg   : TTSNode;
+    Callee: TTSNode;
+    ArgIdx: Integer;
+    VarIdx: Integer;
+  begin
+    Result := False;
+    Call := ANode;
+    if (Call.NodeType = 'statement') and (Call.NamedChildCount > 0) then Call := Call.NamedChild(0);
+    if Call.NodeType <> 'exprCall' then Exit;
+    Args := Call.ChildByField('args');
+    if Args.IsNull then Exit;
+    ArgIdx := -1;
+    for var I: Integer := 0 to Args.NamedChildCount - 1 do
+    begin
+      Arg := Args.NamedChild(I);
+      if Arg.NamedChildCount > 0 then Exit;
+      if Arg.NodeType <> 'identifier' then Continue;
+      VarIdx := AVars.IndexOfAt(LowerCase(Trim(NodeStr(Arg, ASrc))), Integer(Arg.StartByte));
+      if VarIdx < 0 then Exit; { may be a function without arguments }
+      if VarIdx = AIdx then ArgIdx := I;
+    end;
+    if ArgIdx < 0 then Exit;
+    Callee := SameUnitCallee(Call, ACfg.RoutineNode, AProcs, ASrc);
+    Result := (not Callee.IsNull) and CalleeAlwaysDisposes(Callee, ArgIdx, ASrc);
+  end;
+
+  { True when successor ASucc of block ABlock is a handler entered from before such a try. The
+    builder appends the edge into the protected part and then one edge per handler. }
+  function IsClosedEdge(ABlock, ASucc: Integer): Boolean;
+  begin
+    Result := False;
+    for var S: Integer := 0 to ASucc - 1 do
+      if ASucc - S <= Closed[ACfg.Blocks[ABlock].Succ[S]] then Exit(True);
+  end;
+
+  function Push(ABlock: Integer): Boolean;
+  var
+    After: TArray<Boolean>;
+    S    : Integer;
+  begin
+    Result := False;
+    After := AEsc.Transfer(ACfg.Blocks[ABlock], InSt[ABlock]);
+    for var I: Integer := 0 to ACfg.Blocks[ABlock].Succ.Count - 1 do
+    begin
+      S := ACfg.Blocks[ABlock].Succ[I];
+      for var X: Integer := 0 to High(After) do
+        if After[X] and (not InSt[S][X]) and not ((X = AIdx) and IsClosedEdge(ABlock, I)) then
+        begin
+          InSt[S][X] := True;
+          Result := True;
+        end;
+    end;
+  end;
+
+begin
+  SetLength(Closed, ACfg.BlockCount);
+  var Any: Boolean := False;
+  for var B: Integer := 0 to ACfg.BlockCount - 1 do
+  begin
+    if (ACfg.Blocks[B].Items.Count = 0) or ACfg.Blocks[B].Items[0].Opaque then Continue;
+    var N: Integer := HandlersWhenFirst(ACfg.Blocks[B].Items[0].Node);
+    if (N = 0) or not HandsOver(ACfg.Blocks[B].Items[0].Node) then Continue;
+    Closed[B] := N;
+    Any := True;
+  end;
+  if not Any then Exit(False);
+  SetLength(InSt, ACfg.BlockCount);
+  for var B: Integer := 0 to ACfg.BlockCount - 1 do InSt[B] := AEsc.Bottom;
+  var Grew: Boolean := True;
+  while Grew do { ends: the escape transfer is monotone and every in-state only grows }
+  begin
+    Grew := False;
+    for var B: Integer := 0 to ACfg.BlockCount - 1 do
+      if Push(B) then Grew := True;
+  end;
+  for var P: Integer in ACfg.Blocks[ACfg.ExitIdx].Pred do
+    if (not ACfg.Blocks[P].EndsProcess) and AEsc.Transfer(ACfg.Blocks[P], InSt[P])[AIdx] then Exit(False);
+  Result := True;
+end;
 { ===== v151 WID-FLOW: straight-line member checks =====
 
   The lattices above track ROUTINE variables only. These checks extend three
@@ -5819,7 +6330,7 @@ var
       end;
   end;
 
-  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@4fc6, deep-nesting@dbd0, cyclomatic-complexity@2fa2, cognitive-complexity@a082 -- REVIEWED 2026-11-21 SLZ-S04: measured 626 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands; REVIEWED 2026-12-20 v171 OBRPATH: dead-store path rule, its walk lives in DeadStoreFate; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24 + SELFLZ24: re-read after 2.4 growth (867 lines); still one dispatch over statement kinds, deferral stands
+  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@9ced, deep-nesting@dbd0, cyclomatic-complexity@065a, cognitive-complexity@5fea -- REVIEWED 2026-11-21 SLZ-S04: measured 626 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands; REVIEWED 2026-12-20 v171 OBRPATH: dead-store path rule, its walk lives in DeadStoreFate; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24 + SELFLZ24: re-read after 2.4 growth (867 lines); still one dispatch over statement kinds, deferral stands; REVIEWED 2026-12-24 INTFP26: three one-line silence guards added (witness flag, unset only when False, hand-over in try); deferral stands
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
     AIn, AOut: TArray<TDefAsgnVal>; ExitVal: TDefAsgnVal;
@@ -6238,6 +6749,7 @@ var
                 if V.Kind <> vkLocal then Continue;
                 if not CurMust[Dr.VarIdx] then
                 begin
+                  if CurMay[Dr.VarIdx] and DerefProvenByWitnessFlag(It.Node, Cfg.RoutineNode, PF.Src, Vars, Dr.VarIdx, CurMust) then Continue;
                   if CurMay[Dr.VarIdx] then
                     Emit('not-assigned-interface', 'info',
                       Format('Interface variable "%s" may be used before it is assigned (nil dereference).', [V.Name]),
@@ -6377,6 +6889,8 @@ var
           if (V.Kind = vkParamOut) and (not ExitVal.Must[I]) and (not TryFn)
              and not IsManagedType(V.TypeText, AStore, AFileId) then
           begin
+            { May arm only: a parameter NO path assigns stays reported, whatever the function returns. }
+            if ExitVal.May[I] and UnsetOnlyWhenFalse(Cfg, PF.Src, Vars, I, RecMethodDef, ParamMode) then Continue;
             if ExitVal.May[I] then
               Emit('out-param-not-set', 'info',
                 Format('Out parameter "%s" is not assigned on every path.', [V.Name]),
@@ -6856,7 +7370,9 @@ var
                  not a missed Free. }
                and not FreedInFinallyBlock(AProc, Vars.Get(I).Name, PF.Src)
                { handed to a documented owning JSON adder -- see HandedToJsonOwner }
-               and not HandedToJsonOwner(AProc, Vars, Vars.Get(I).Name, PF.Src) then
+               and not HandedToJsonOwner(AProc, Vars, Vars.Get(I).Name, PF.Src)
+               { its only open path is the exception before a hand-over that always disposes of it }
+               and not OpenOnlyBeforeTransferringTry(Cfg, Vars, I, EscAna, NamedProcsOf(PF.Tree.RootNode, PF.Src), PF.Src) then
               Emit('object-leak', 'info',
                 Format('Object "%s" may be leaked: created but not freed or transferred on some path.',
                   [Vars.Get(I).Name]), CreateRow[I], CreateCol[I]);
