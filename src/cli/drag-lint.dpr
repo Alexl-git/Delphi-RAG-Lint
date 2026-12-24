@@ -589,6 +589,7 @@ uses
   DRagLint.FieldRepo.ParamArray.Prepare in '..\sql\DRagLint.FieldRepo.ParamArray.Prepare.pas',
   DRagLint.FieldRepo.DomainBind in '..\sql\DRagLint.FieldRepo.DomainBind.pas',
   DRagLint.FieldRepo.OrmGen in '..\sql\DRagLint.FieldRepo.OrmGen.pas',
+  DRagLint.FieldRepo.OrmUnitSet in '..\sql\DRagLint.FieldRepo.OrmUnitSet.pas',
   DRagLint.FieldRepo.OrmUses in '..\sql\DRagLint.FieldRepo.OrmUses.pas',
   DRagLint.FieldRepo.OrmBase in '..\sql\DRagLint.FieldRepo.OrmBase.pas',
   DRagLint.FieldRepo.OrmHeaders in '..\sql\DRagLint.FieldRepo.OrmHeaders.pas',

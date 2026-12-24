@@ -122,7 +122,16 @@ type
     CallersUntyped: Integer;
     /// <summary>1.66 ORMT2-C: folder of the DUnitX round-trip test units (--tests-dir); gen-orm-tests.</summary>
     TestsDir: string;
+    /// <summary>2.6 ORMWHOLE26: update-orm --legacy-exit-codes: an --apply run that kept a region or left a unit unchanged ends with 1, as
+    /// it did before 2.6, in place of EXIT_ORM_REGIONS_KEPT / EXIT_ORM_SET_NOT_WRITTEN.</summary>
+    LegacyExitCodes: Boolean;
   end;
+
+const
+  /// <summary>update-orm --apply: done, but at least one hand-edited region was kept as it is.</summary>
+  EXIT_ORM_REGIONS_KEPT = 4;
+  /// <summary>update-orm --apply: at least one unit, or the whole unit set of a table, was not written; the rest is done.</summary>
+  EXIT_ORM_SET_NOT_WRITTEN = 5;
 
 /// <summary>Runs one generator verb: plans, then prints the dry-run diff (default) or writes
 /// the files (Apply). Output lines: one 'new|changed|unchanged &lt;file&gt;' per planned file (update-orm dry run:
@@ -137,7 +146,9 @@ type
 /// unknown table or a repository / generator error (the message is in pOut), or (Apply only) a unit or a region
 /// update-orm REFUSED, or a table gen-orm REFUSED because an existing unit declares a type the generated code names
 /// outside the DB-RAD regions (its 'skipped &lt;file&gt;: REFUSED ...' line is in pOut; the other units are still
-/// written). A dry run lists the same REFUSED lines and returns 0. adopt-regions (1.65 ORMT-B) plans with
+/// written). A dry run lists the same REFUSED lines and returns 0. update-orm (2.6) tells the two cases apart unless
+/// pOptions.LegacyExitCodes: EXIT_ORM_SET_NOT_WRITTEN when a unit or a unit set was left unchanged, else EXIT_ORM_REGIONS_KEPT when a
+/// region was kept; its 'hand code &lt;file&gt;(&lt;line&gt;): ...' lines are no refusal and change no code. adopt-regions (1.65 ORMT-B) plans with
 /// PlanAdoptRegions and reports with ReportAdoptPlan; it needs at least one of --code-dir / --server-dir / --client-dir.
 /// With pOptions.Json the plan is one JSON document (OrmPlanJson) in place of the text lines and diffs.</returns>
 /// <remarks>
@@ -169,6 +180,7 @@ uses
   DRagLint.FieldRepo.OrmPlanJson,
   DRagLint.FieldRepo.OrmRun,
   DRagLint.FieldRepo.OrmTestGen,
+  DRagLint.FieldRepo.OrmUnitSet,
   DRagLint.FieldRepo.Schema;
 
 const
@@ -458,7 +470,7 @@ var
   C: TOrmFileChange;
   Counts: array [TOrmChangeKind] of Integer;
   S, Tail, WarnTail: string;
-  Warned: Integer;
+  Warned, HandLines: Integer;
   Run: TOrmRunInfo;
 begin
   if pOptions.Json then
@@ -490,6 +502,7 @@ begin
       end;
   end;
   Warned:= 0;
+  HandLines:= 0;
   for S in pSkipped do
   begin
     { v169 ORM168: a WARNING line (gen-orm, hand-written type outside the regions) is not a skipped unit }
@@ -497,6 +510,11 @@ begin
     begin
       Inc(Warned);
       pOut.Add('warning ' + S);
+    end
+    else if S.StartsWith(ORM_HAND_CODE_PREFIX) then
+    begin
+      Inc(HandLines);
+      pOut.Add(S);
     end
     else
       pOut.Add('skipped ' + S);
@@ -513,8 +531,10 @@ begin
   Run:= Default(TOrmRunInfo);
   Tail:= if pOptions.Apply then Format('%d written', [ApplyOrmChangesRun(pPlan, pOptions.Backup, pOptions.RunDir, pOptions.Sub, Run)]) else 'dry run';
   WarnTail:= if Warned > 0 then Format(', %d warned', [Warned]) else '';
+  if HandLines > 0 then
+    WarnTail:= WarnTail + Format(', %d line(s) of hand code to change', [HandLines]);
   pOut.Add(Format('repo %s: %d new, %d changed, %d unchanged, %d skipped%s; %s',
-    [pOptions.Sub, Counts[ockNew], Counts[ockChanged], Counts[ockUnchanged], pSkipped.Count - Warned, WarnTail, Tail]));
+    [pOptions.Sub, Counts[ockNew], Counts[ockChanged], Counts[ockUnchanged], pSkipped.Count - Warned - HandLines, WarnTail, Tail]));
   AddOrmRunLine(Run, pOut);
 end;
 
@@ -527,6 +547,21 @@ begin
   for S in pSkipped do
     if IsRefusedLine(S) then
       Exit(True);
+end;
+
+{ the exit code of a run that got as far as its report. 1.55 UPDORM Q9 (owner 2026-11-26): a refused unit or region fails an --apply
+  run; the other units are written. A dry run lists the REFUSED lines and exits 0, so a dry-run-then-apply caller (the IDE menu command)
+  can still offer to write the units that are not refused. 2.6 ORMWHOLE26: update-orm says which of the two it was. }
+function ExitCodeOf(const pOptions: TOrmVerbOptions; pSkipped: TStrings): Integer;
+begin
+  if not (pOptions.Apply and AnyRefused(pSkipped)) then
+    Exit(0);
+  if pOptions.LegacyExitCodes or not SameText(pOptions.Sub, 'update-orm') then
+    Exit(1);
+  Result:= EXIT_ORM_REGIONS_KEPT;
+  for var S: string in pSkipped do
+    if IsOrmUnitRefusal(S) then
+      Exit(EXIT_ORM_SET_NOT_WRITTEN);
 end;
 
 { 2.5 ORMBINDSETTING25: --save writes the option as DL_META timestamp_bind; ORM_TS_BIND_NONE clears it }
@@ -624,10 +659,8 @@ begin
           SaveAfter:= pOptions.SaveSetting and pOptions.Apply;
           ReportPlan(pOptions, Plan, Skipped, pOut);
         end;
-        { 1.55 UPDORM Q9 (owner 2026-11-26): a refused unit or region fails an --apply run; the other units are written.
-          A dry run lists the REFUSED lines and exits 0, so a dry-run-then-apply caller (the IDE menu command) can still
-          offer to write the units that are not refused. }
-        Result:= if pOptions.Apply and AnyRefused(Skipped) then 1 else 0;
+        Result:= ExitCodeOf(pOptions, Skipped);
+
       finally
         Conn.Free;
       end;

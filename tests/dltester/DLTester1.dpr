@@ -1041,6 +1041,9 @@ uses
   DLT.Area.V260orminst26 in 'areas\v260orminst26\DLT.Area.V260orminst26.pas',
   DLT.V260orminst26.Instant in 'areas\v260orminst26\DLT.V260orminst26.Instant.pas',
   DLT.V260orminst26.Service in 'areas\v260orminst26\DLT.V260orminst26.Service.pas',
+  DLT.Area.V260ormwhole26 in 'areas\v260ormwhole26\DLT.Area.V260ormwhole26.pas',
+  DLT.V260ormwhole26.UnitSet in 'areas\v260ormwhole26\DLT.V260ormwhole26.UnitSet.pas',
+  DLT.V260ormwhole26.HandCode in 'areas\v260ormwhole26\DLT.V260ormwhole26.HandCode.pas',
   DLT.Area.V260intorm26 in 'areas\v260intorm26\DLT.Area.V260intorm26.pas',
   DLT.V260intorm26.AllTypes in 'areas\v260intorm26\DLT.V260intorm26.AllTypes.pas',
   DLT.V260intorm26.Together in 'areas\v260intorm26\DLT.V260intorm26.Together.pas';
