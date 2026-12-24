@@ -249,3 +249,31 @@ autotest__run_v154_SCHEMA	lint <file> reports the unit and its form	TDLT2i1Schem
 autotest__run_v154_SCHEMA	lint <file> without --rule reports it too	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
 autotest__run_v154_SCHEMA	the retry test builds	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
 autotest__run_v154_SCHEMA	a repository locked once is read when the lock is gone	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G0 the repository with three graphical rows and one DL_GRID_COLUMNS place	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G1a the column of the only view, unchecked	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G1b its two handlers, unchecked	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G1c the DL_GRID_COLUMNS place: name and index	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G1d a column the form has plans nothing, and no "not written" warning	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G2 --apply leaves the columns out	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G3 a handler without its column is refused, nothing written	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G4a the DL_GRID_COLUMNS place: first column of GridView	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G4b the only view: after its last column, with both handlers	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G4c the declarations beside their neighbours	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G4d the handler declarations	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G4e the methods: a DLFR region each, the macro is the field component	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G4f nothing else in the unit and the DFM	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G5 the form compiles and loads, the columns at their index, the handler runs	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G6a a second plan has nothing more to do for the columns	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G6b read-dfm: the handlers hold the stored code, no field row changes	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G7a a name the unit already has: the column is BLOCKED	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G7b a blocked column gets no handlers; the other column is planned	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G7c no cxGraphics: OnCustomDrawCell BLOCKED, OnGetDisplayText unchecked	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G7d two views and no DL_GRID_COLUMNS row: not written, said why; the named place still is	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G8 BDE full: the new grid column is \(unchecked\)	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G8b control (full): its handlers are offered	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G8 BDE readonly: the new grid column is BLOCKED: BDE dataset: read only \(project policy\)	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G8b BDE readonly: its handlers are not offered	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G8c BDE readonly: selecting it is refused, the DFM stays	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G8 BDE none: the new grid column is BLOCKED: BDE not allowed in this project	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G8b BDE none: its handlers are not offered	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check
+autotest__run_v155_GRIDCOL	G8c BDE none: selecting it is refused, the DFM stays	TDLT2i1V155GridcolTest.I1V155GridcolCheck	exe	check-for-check

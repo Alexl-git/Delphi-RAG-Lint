@@ -20,6 +20,7 @@ uses
   DLT.T2i1.Sql,
   DLT.T2i1.UiCall,
   DLT.T2i1.UpdOrm,
-  DLT.T2i1.V155Dfmwrite2;
+  DLT.T2i1.V155Dfmwrite2,
+  DLT.T2i1.V155Gridcol;
 
 end.
