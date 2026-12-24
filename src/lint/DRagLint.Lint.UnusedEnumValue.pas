@@ -43,7 +43,7 @@ const
 /// value some ref DOES name and (2) shows no implicit use: no line holding a ref
 /// bound to the type, one of its values, or a symbol declared of the type also
 /// names Low / High / Succ / Pred / Inc / Dec / an ordinal cast / TypeInfo /
-/// GetEnumName / GetEnumValue; no cast bound to the type; no property declared
+/// GetEnumName / GetEnumValue; no cast bound to the type; no for-in loop (for K in TKind do) over the type itself (ORDINALUSE25; a loop over a SET variable does not count); no property declared
 /// of the type; no parameter of an `external` routine declared of the type (an FFI mirror enum, FPFIX25-10B). A type with five or more such values is reported ONCE, at its first unused value (FPFIX25-10). A filler value -- named for its own ordinal, Dummy0 at 0 -- is
 /// never reported. Each finding's ScopeFile / ScopeLine is the enum type's
 /// declaration, where one dl:ok reviews every value of the type.</returns>
@@ -104,6 +104,8 @@ const
   TYPED_KINDS: array[0..4] of string = ('field', 'var', 'local_var', 'param', 'property');
   KIND_PROPERTY = 'property';
   REF_CALL      = 'call';
+  REF_READ      = 'read';
+  NAME_GET_ENUMERATOR = 'getenumerator';
   NO_ORDINAL    = -1;
   { FPFIX25-10: a type with this many unused values or more is ONE finding (anchored at its first unused value), not one per value }
   COLLAPSE_MIN_VALUES = 5;
@@ -142,6 +144,14 @@ begin
   P:= Pos(SET_OF_WORDS, ASignature);
   var Tail: string:= Copy(ASignature, P + Length(SET_OF_WORDS), MaxInt);
   Result:= (P > 0) and (Copy(Tail, 1, Length(AEnumLc)) = AEnumLc) and ContainsWord(Tail, AEnumLc);
+end;
+
+{ ORDINALUSE25: True when ARefs[AFrom..ATo] (one source line) hold the synthetic GetEnumerator call of a `for K in <expr>` loop. }
+function LineHasForIn(const ARefs: TArray<TReference>; AFrom, ATo: Integer): Boolean;
+begin
+  for var I:= AFrom to ATo do
+    if SameText(ARefs[I].Kind, REF_CALL) and SameText(ARefs[I].NameText, NAME_GET_ENUMERATOR) then Exit(True);
+  Result:= False;
 end;
 
 function DeclaredTypeName(const ASignature: string): string;
@@ -201,6 +211,7 @@ var
       while (LineEnd + 1 < Length(Refs)) and (Refs[LineEnd + 1].StartLine = Refs[LineStart].StartLine) do
         Inc(LineEnd);
       var HasImplicitName: Boolean:= False;
+      var HasForIn: Boolean:= LineHasForIn(Refs, LineStart, LineEnd);
       for var I:= LineStart to LineEnd do
         { UNUSEDENUMFN25: only a CALL-shaped ref (Ord(X), Integer(X), Low(T)) is an implicit use; the type word in a
           signature, `function F(K: TKind): Integer`, is a type_use ref }
@@ -213,6 +224,10 @@ var
         var ByNm: Int64;
         if HasImplicitName and (R.SymbolId <= 0) and EnumByName.TryGetValue(LowerCase(R.NameText), ByNm) and (ByNm > 0) then
           Implicit.AddOrSetValue(ByNm, True);
+        { ORDINALUSE25: for K in TKind do iterates every member; the TYPE is read on the loop line. A set variable
+          (for K in S) names no enum type there, so it never lands here. }
+        if HasForIn and SameText(R.Kind, REF_READ) and (R.SymbolId <= 0) and EnumByName.TryGetValue(LowerCase(R.NameText), ByNm) and (ByNm > 0) then
+          Implicit.AddOrSetValue(ByNm, True);
         if R.SymbolId <= 0 then Continue;
         var V: TSymbol;
         if ValueOf.TryGetValue(R.SymbolId, V) then
@@ -221,8 +236,8 @@ var
           if not ((R.FileId = V.FileId) and (R.StartLine = V.StartLine) and (R.StartCol = V.StartCol)) then
             Named.AddOrSetValue(R.SymbolId, True);
         end
-        else if Enums.ContainsKey(R.SymbolId) and SameText(R.Kind, REF_CALL) then
-          Implicit.AddOrSetValue(R.SymbolId, True);              { cast-in TEnum(x) }
+        else if Enums.ContainsKey(R.SymbolId) and (SameText(R.Kind, REF_CALL) or (HasForIn and SameText(R.Kind, REF_READ))) then
+          Implicit.AddOrSetValue(R.SymbolId, True);              { cast-in TEnum(x); for K in TEnum }
         var E: Int64;
         if HasImplicitName then
           if Enums.ContainsKey(R.SymbolId) then Implicit.AddOrSetValue(R.SymbolId, True)
