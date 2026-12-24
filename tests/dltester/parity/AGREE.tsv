@@ -2022,3 +2022,4 @@ lsp__run_lsp_codeaction_endtoend	617917fd4	PASS	PASS	exe
 textindex__fts5_spike	617917fd4	PASS	PASS	exe
 textindex__schema_v10	617917fd4	PASS	PASS	exe
 refactor__run_enum_helper	617917fd4	PASS	PASS	exe
+autotest__run_compare_real	1b1b81e96	PASS	PASS	exe
