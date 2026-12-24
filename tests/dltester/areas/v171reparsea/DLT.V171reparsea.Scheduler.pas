@@ -33,8 +33,11 @@ type
     FGrpFailSummary: string;
     FCappedLog: string;
     FWideLog: string;
+    FHeldExit: Integer;
+    FHeldSummary: string;
+    FHeldMs: Integer;
   public
-    /// <summary>Writes the stub engine and runs the script five times (library fails, no failure, group fails, small cap, large cap).</summary>
+    /// <summary>Writes the stub engine and runs the script six times (library fails, no failure, group fails, small cap, large cap, SUMMARY.txt held by a reader).</summary>
     [SetupFixture] procedure SetupFixture;
     /// <summary>Drops the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
@@ -48,6 +51,8 @@ type
     [Test] procedure RunningJobsStayWithinCoresMinusTwo;
     /// <summary>CONTROL: with a large -Cores the same timeline does exceed the small cap (the measure can fail).</summary>
     [Test] procedure ControlLargeCoresExceedsSmallCap;
+    /// <summary>A reader that holds SUMMARY.txt open for longer than one rewrite interval does not end the run: exit 0, last line REPARSE DONE.</summary>
+    [Test] procedure ReaderOfTheSummaryDoesNotEndTheRun;
   end;
 
 implementation
@@ -64,6 +69,8 @@ uses
 
 const
   RUN_TIMEOUT_MS = 240000;
+  HOLD_MS = 5000;   // longer than -SummarySec 2 plus one poll, so at least one rewrite meets the open file
+  HOLD_STEP_MS = 50;
   SMALL_CORES = 6;
   LARGE_CORES = 100;
   SMALL_CAP = SMALL_CORES - 2;
@@ -182,6 +189,33 @@ begin
   if TFile.Exists(TPath.Combine(Out_, 'SUMMARY.txt')) then pSummary:= TFile.ReadAllText(TPath.Combine(Out_, 'SUMMARY.txt'));
 end;
 
+{ Waits for the summary pFile, then keeps it open the way a plain reader does (others may read, not write) for HOLD_MS; pHeldMs = how long it was held. }
+function HoldSummary(const pFile: string; const pHeldMs: PInteger): TThread;
+begin
+  Result:= TThread.CreateAnonymousThread(
+    procedure
+    begin
+      for var I: Integer:= 1 to RUN_TIMEOUT_MS div HOLD_STEP_MS do
+      begin
+        if TFile.Exists(pFile) then
+        try
+          var Reader: TFileStream:= TFileStream.Create(pFile, fmOpenRead or fmShareDenyWrite);
+          try
+            Sleep(HOLD_MS);
+            pHeldMs^:= HOLD_MS;
+          finally
+            Reader.Free;
+          end;
+          Exit;
+        except
+          on EFOpenError do Sleep(HOLD_STEP_MS);   // the script is writing it: try again
+        end;
+        Sleep(HOLD_STEP_MS);
+      end;
+    end);
+  Result.FreeOnTerminate:= False;
+end;
+
 procedure TDLTV171ReparseaSchedulerTest.SetupFixture;
 var
   Dummy: string;
@@ -192,6 +226,15 @@ begin
   FGrpFailExit:= RunScript(TPath.Combine(FWork, 'grpfail'), 'ORM-c64', SMALL_CORES, FGrpFailLog, FGrpFailSummary);
   RunScript(TPath.Combine(FWork, 'capped'), '', SMALL_CORES, FCappedLog, Dummy);
   RunScript(TPath.Combine(FWork, 'wide'), '', LARGE_CORES, FWideLog, Dummy);
+  FHeldMs:= 0;
+  var Holder: TThread:= HoldSummary(TPath.Combine(FWork, 'held\out\SUMMARY.txt'), @FHeldMs);
+  try
+    Holder.Start;
+    FHeldExit:= RunScript(TPath.Combine(FWork, 'held'), '', SMALL_CORES, Dummy, FHeldSummary);
+    Holder.WaitFor;
+  finally
+    Holder.Free;
+  end;
 end;
 
 procedure TDLTV171ReparseaSchedulerTest.TearDownFixture;
@@ -240,6 +283,13 @@ var
 begin
   Peak:= MaxRunningJobs(FWideLog);
   Assert.IsTrue(Peak > SMALL_CAP, Format('with -Cores %d the peak %d must exceed %d, else the cap test measures nothing', [LARGE_CORES, Peak, SMALL_CAP]));
+end;
+
+procedure TDLTV171ReparseaSchedulerTest.ReaderOfTheSummaryDoesNotEndTheRun;
+begin
+  Assert.AreEqual(HOLD_MS, FHeldMs, 'control: the reader did hold SUMMARY.txt');
+  Assert.AreEqual(0, FHeldExit, 'a reader of SUMMARY.txt must not end the run');
+  Assert.IsTrue(FHeldSummary.TrimRight.EndsWith('REPARSE DONE'), 'the last summary is written after the reader let go: ' + FHeldSummary);
 end;
 
 initialization
