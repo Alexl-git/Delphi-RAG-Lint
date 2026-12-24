@@ -113,6 +113,9 @@ type
     FDomainName: string;
     FBind: TOrmDomainBind;
     FBindKnown: Boolean;
+    /// <summary>2.6 ORMSAVE26: whether the column holds text in OCTETS: Octets, VAR_TYPE string and an accessor for text.</summary>
+    /// <returns>True when Save and Load convert between the string and bytes, one byte per character of the ANSI code page.</returns>
+    function IsOctetsText: Boolean;
   public
     /// <summary>Builds a field from repository values.</summary>
     /// <param name="pFieldName">FIELD_NAME, may contain '$'.</param>
@@ -189,9 +192,6 @@ type
     /// <summary>2.6 ORMSAVE26: the column is a CHAR / VARCHAR CHARACTER SET OCTETS, BINARY or VARBINARY (FbIsOctets); LoadTable sets it
     /// after Create. False when the repository knows neither the sub type nor the character set.</summary>
     property Octets: Boolean read FOctets write FOctets;
-    /// <summary>2.6 ORMSAVE26: whether the column holds text in OCTETS: Octets, VAR_TYPE string and an accessor for text.</summary>
-    /// <returns>True when Save and Load convert between the string and bytes, one byte per character of the ANSI code page.</returns>
-    function IsOctetsText: Boolean;
     /// <summary>2.6 ORMBIND26: takes the domain of the column and its binding from the bindings in force.</summary>
     /// <param name="pDomainName">DOMAIN_NAME; '' = none.</param>
     /// <param name="pBinds">The bindings in force.</param>
