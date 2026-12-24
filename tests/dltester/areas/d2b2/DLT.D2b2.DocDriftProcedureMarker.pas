@@ -66,7 +66,7 @@ const
     'procedure Clean;  // dl:ok unused-public-symbol'#10#10 +
     '/// <summary>A parameterless procedure, no comment.</summary>'#10'procedure Clean3;'#10#10 +
     '/// <summary>A parameterless procedure with a brace comment.</summary>'#10'procedure Clean4; { note: keep }'#10#10 +
-    '/// <summary>A parameterless function, no returns tag.</summary>'#10 +
+    '/// <summary>A parameterless function, its returns tag left empty.</summary>'#10'/// <returns></returns>'#10 +
     'function Val: Integer;  // dl:ok unused-public-symbol'#10#10'implementation'#10#10 +
     'procedure Clean;'#10'begin'#10'  Clean3;'#10'end;'#10#10'procedure Clean3;'#10'begin'#10'  Clean4;'#10'end;'#10#10 +
     'procedure Clean4;'#10'begin'#10'  Clean;'#10'end;'#10#10'function Val: Integer;'#10'begin'#10'  Result:= 1;'#10'end;'#10#10 +

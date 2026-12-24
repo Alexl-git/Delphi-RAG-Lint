@@ -32,6 +32,11 @@ only by a free routine of a unit the calling file uses (or System / SysInit). On
 silences the finding: with no library, or a callee the library does not hold, it
 stands. A class the project itself declares is never asked about.
 
+## A comment that is only a summary (2.6)
+A parameter without a `<param>` tag, or a function without `<returns>`, is drift only when the comment
+documents parameters at all: at least one `<param>` tag (for `<returns>`, also an empty `<returns>` tag). A comment that
+is only a `<summary>` describes the routine as a whole and has not fallen behind the signature.
+
 ## `Used in units:` holds units only
 A class name found in a stored `Used in units:` list (one this index resolves
 as a class, interface or record and not as a unit) is drift: the fix moves it

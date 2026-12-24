@@ -80,6 +80,9 @@ const
     its entries (`IFoo (transient)`) name no unit, so the inbound rule "keep what
     names a unit this index does not hold" cannot judge them. }
   WIRING_LABEL = 'Registered as:';
+  /// <summary>The text between a `Registered as:` entry and the units that register it
+  /// (`IFoo (transient) in uA, uB`).</summary>
+  WIRING_UNITS_MARK = ' in ';
 
 type
   /// <summary>What one `doc-forget` pass does to the project tags on inbound
@@ -462,9 +465,6 @@ begin
   Result:= SplitTopLevel(AContent, TAG_OPEN, TAG_CLOSE);
 end;
 
-const
-  { The text between an entry and the units that register it (ComputeWiring). }
-  UNITS_MARK = ' in ';
 
 { Is AWord one Delphi unit name (identifiers joined by dots, no blank, no bracket)? }
 function IsUnitName(const AWord: string): Boolean;
@@ -491,7 +491,7 @@ begin
   Merged:= TList<string>.Create;
   try
     for I:= 0 to High(Parts) do
-      if (Merged.Count > 0) and Merged.Last.Contains(UNITS_MARK) and IsUnitName(Parts[I]) then
+      if (Merged.Count > 0) and Merged.Last.Contains(WIRING_UNITS_MARK) and IsUnitName(Parts[I]) then
         Merged[Merged.Count - 1]:= Merged.Last + ', ' + Parts[I]
       else Merged.Add(Parts[I]);
     Result:= Merged.ToArray;
