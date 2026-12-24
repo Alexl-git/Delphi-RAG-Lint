@@ -10,6 +10,8 @@ unit DRagLint.Lint.UsesCertainty;
 /// a unit that is not anchored. The anchor is judged in THIS project only, so a host outside every project folder of
 /// the index (a shared root, 2.4 UNUSEDSHARED24) makes the row possible (shared-unit) whenever the removed unit has an
 /// initialization / finalization / class constructor or that is unknown; a unit with none of them stays certain.
+/// 2.5 UNUSEDXPROJ25: such a row stays certain when this project and every other manifest project that compiles the
+/// host (TSharedScope listing set, all fresh, at least one) keep the unit linked through another unit.
 /// Every doubt is possible, never certain. Index reads plus the host / used unit source text;
 /// no extraction change. Not thread-safe: one instance per lint run.</remarks>
 
@@ -18,7 +20,8 @@ interface
 uses
   System.Generics.Collections,
   DRagLint.Core.Interfaces,
-  DRagLint.Core.Model;
+  DRagLint.Core.Model,
+  DRagLint.Lint.SharedScope;
 
 const
   /// <summary>TLintFinding.Certainty of a finding its fixer may apply.</summary>
@@ -56,15 +59,51 @@ type
         Store: ISymbolStore;
         Sym  : TSymbol;
       end;
+      /// <summary>The uses graph of ONE project index (own or sibling): unit lookup, roots and the anchor walk.</summary>
+      /// <remarks>The excluded edges are the run's candidate edges, borrowed from the owner; the stores are borrowed
+      /// too. Caches per instance; not thread-safe.</remarks>
+      TLinkGraph = class
+      strict private
+        FStore   : ISymbolStore;
+        FLibrary : ISymbolStore;
+        FExcluded: TDictionary<string, Boolean>;
+        FUnitAt  : TDictionary<string, TUnitAt>;
+        FUsesOf  : TDictionary<string, TArray<string>>;
+        FRoots   : TList<string>;
+        FAnchored: TDictionary<string, Boolean>;
+        function UsesOf(const ACanon: string): TArray<string>;
+        procedure EnsureRoots;
+      public
+        /// <summary>Binds the graph to one project index.</summary>
+        /// <param name="AStore">The project index; must not be nil.</param>
+        /// <param name="ALibrary">The platform library index, or nil.</param>
+        /// <param name="AExcluded">'host>unit' candidate edges the walk must not use; borrowed.</param>
+        constructor Create(const AStore, ALibrary: ISymbolStore; AExcluded: TDictionary<string, Boolean>);
+        /// <summary>Frees the caches; nothing borrowed is freed.</summary>
+        destructor Destroy; override;
+        /// <summary>The unit symbol named AName in the project or library index (scope prefixes tried for a bare
+        /// name); Found False when neither has it. Memoised.</summary>
+        /// <param name="AName">Unit name as written.</param>
+        /// <returns>Where the unit is declared.</returns>
+        function FindUnit(const AName: string): TUnitAt;  // dl:ok query-name-with-effect@f96d -- REVIEWED 2026-12-23 UNUSEDXPROJ25: memoised lookup, the Add fills its own cache only (moved unchanged from TUsesCertainty.FindUnit)
+        /// <summary>The lowercase declared name of unit AName (AName lowercased when unknown).</summary>
+        /// <param name="AName">Unit name as written.</param>
+        /// <returns>The canonical key of the unit.</returns>
+        function Canon(const AName: string): string;
+        /// <summary>True when unit ACanon is reachable from a root of this index other than itself, over uses edges
+        /// that are not excluded. Memoised.</summary>
+        /// <param name="ACanon">Canonical unit key (see Canon).</param>
+        /// <returns>True when the unit stays linked without the excluded edges.</returns>
+        function Anchored(const ACanon: string): Boolean;
+      end;
     var
       FStore      : ISymbolStore;
       FLibrary    : ISymbolStore;
       FCands      : TDictionary<string, TCand>;
       FExcluded   : TDictionary<string, Boolean>;
-      FUnitAt     : TDictionary<string, TUnitAt>;
-      FUsesOf     : TDictionary<string, TArray<string>>;
-      FRoots      : TList<string>;
-      FAnchored   : TDictionary<string, Boolean>;
+      FOwn        : TLinkGraph;
+      FSiblings   : TObjectDictionary<Pointer, TLinkGraph>;
+      FShared     : TSharedScope;   { borrowed; nil = no sibling judgement }
       FEffects    : TDictionary<string, TEffect>;
       FResources  : TDictionary<string, string>;
       FDfmClasses : TDictionary<string, string>;
@@ -74,9 +113,9 @@ type
     function IsOutsideProject(const APath: string): Boolean;
     function FindUnit(const AName: string): TUnitAt;
     function Canon(const AName: string): string;
-    function UsesOf(const ACanon: string): TArray<string>;
-    procedure EnsureRoots;
     function Anchored(const ACanon: string): Boolean;
+    function SiblingsKeep(const AHostPath, AUnitName: string; out AWho: string): Boolean;
+    function SharedReason(const ACand: TCand; const AHostPath: string; out AKeptBy: string): string;
     function EffectOf(const AUnitName: string): TEffect;
     function ResourceOf(const AUnitName: string): string;
     function DfmClassesOf(const AExports: TDictionary<string, Boolean>): string;
@@ -87,10 +126,12 @@ type
     function HostHasInit(AHostFid: Int64): Boolean;
     class function KeyOf(const AFinding: TLintFinding): string; static;
   public
-    /// <summary>Borrows the project store and the library store (may be nil).</summary>
+    /// <summary>Borrows the project store, the library store (may be nil) and the run's shared-unit scope.</summary>
     /// <param name="AStore">Project index; must not be nil.</param>
     /// <param name="ALibraryStore">Platform library index, or nil.</param>
-    constructor Create(const AStore, ALibraryStore: ISymbolStore);
+    /// <param name="AShared">The run's shared-unit scope (the manifest projects that compile a unit), or nil: then
+    /// no shared host is judged against other projects (2.5 UNUSEDXPROJ25). Must outlive the instance.</param>
+    constructor Create(const AStore, ALibraryStore: ISymbolStore; AShared: TSharedScope);
     /// <summary>Frees the caches; the stores are not owned.</summary>
     destructor Destroy; override;
     /// <summary>Records one unused-unit-in-uses candidate before it is added to the finding list.</summary>
@@ -106,8 +147,11 @@ type
     /// AddUnused.</summary>
     /// <param name="AFindings">The rule run's finding list; findings of other rules are left alone.</param>
     /// <remarks>certain when no reason applies; a host outside every .dpr / .dpk folder of the index adds shared-unit
-    /// when the removed unit has an initialization / finalization / class constructor (or that is unknown); possible
-    /// names its reason codes in the message:
+    /// when the removed unit has an initialization / finalization / class constructor (or that is unknown), unless the
+    /// unit stays linked in this project AND the shared scope finds at least one other manifest project that compiles the host
+    /// and every such project, checked fresh, keeps the unit linked through another unit (2.5 UNUSEDXPROJ25; the
+    /// certain message then names those projects). A project that would drop the unit is named in the shared-unit
+    /// evidence. possible names its reason codes in the message:
     /// '... POSSIBLE dead import (code: evidence; code: evidence). Not auto-fixed: ...'.</remarks>
     procedure ClassifyUnused(AFindings: TList<TLintFinding>);
     /// <summary>Sets Certainty and, for possible, the message of one uses-movable-to-implementation finding.</summary>
@@ -161,16 +205,16 @@ begin
     SameText(ARef.ReceiverText, 'TStyleManager');
 end;
 
-constructor TUsesCertainty.Create(const AStore, ALibraryStore: ISymbolStore);
+constructor TUsesCertainty.Create(const AStore, ALibraryStore: ISymbolStore; AShared: TSharedScope);
 begin
   inherited Create;
   FStore     := AStore;
   FLibrary   := ALibraryStore;
+  FShared    := AShared;
   FCands     := TDictionary<string, TCand>.Create;
   FExcluded  := TDictionary<string, Boolean>.Create;
-  FUnitAt    := TDictionary<string, TUnitAt>.Create;
-  FUsesOf    := TDictionary<string, TArray<string>>.Create;
-  FAnchored  := TDictionary<string, Boolean>.Create;
+  FOwn       := TLinkGraph.Create(AStore, ALibraryStore, FExcluded);
+  FSiblings  := TObjectDictionary<Pointer, TLinkGraph>.Create([doOwnsValues]);
   FEffects   := TDictionary<string, TEffect>.Create;
   FResources := TDictionary<string, string>.Create;
   FHostLines := TObjectDictionary<Int64, TList<string>>.Create([doOwnsValues]);
@@ -192,10 +236,8 @@ begin
   FDfmClasses.Free;
   FResources.Free;
   FEffects.Free;
-  FAnchored.Free;
-  FRoots.Free;
-  FUsesOf.Free;
-  FUnitAt.Free;
+  FSiblings.Free;
+  FOwn.Free;
   FExcluded.Free;
   FCands.Free;
   inherited;
@@ -206,7 +248,27 @@ begin
   Result:= LowerCase(AFinding.FilePath) + '|' + IntToStr(AFinding.StartLine) + '|' + IntToStr(AFinding.StartCol);
 end;
 
-function TUsesCertainty.FindUnit(const AName: string): TUnitAt;
+constructor TUsesCertainty.TLinkGraph.Create(const AStore, ALibrary: ISymbolStore; AExcluded: TDictionary<string, Boolean>);
+begin
+  inherited Create;
+  FStore   := AStore;
+  FLibrary := ALibrary;
+  FExcluded:= AExcluded;
+  FUnitAt  := TDictionary<string, TUnitAt>.Create;
+  FUsesOf  := TDictionary<string, TArray<string>>.Create;
+  FAnchored:= TDictionary<string, Boolean>.Create;
+end;
+
+destructor TUsesCertainty.TLinkGraph.Destroy;
+begin
+  FAnchored.Free;
+  FRoots.Free;
+  FUsesOf.Free;
+  FUnitAt.Free;
+  inherited Destroy;
+end;
+
+function TUsesCertainty.TLinkGraph.FindUnit(const AName: string): TUnitAt;
   function LookUp(const AN: string; out AAt: TUnitAt): Boolean;
   begin
     Result:= False;
@@ -234,13 +296,13 @@ begin
   FUnitAt.Add(Key, Result);
 end;
 
-function TUsesCertainty.Canon(const AName: string): string;
+function TUsesCertainty.TLinkGraph.Canon(const AName: string): string;
 begin
   var At: TUnitAt:= FindUnit(AName);
   Result:= if At.Found then LowerCase(At.Sym.Name) else LowerCase(AName);
 end;
 
-function TUsesCertainty.UsesOf(const ACanon: string): TArray<string>;
+function TUsesCertainty.TLinkGraph.UsesOf(const ACanon: string): TArray<string>;
 begin
   if FUsesOf.TryGetValue(ACanon, Result) then Exit;
   Result:= nil;
@@ -251,7 +313,7 @@ begin
 end;
 
 { The roots are every project file (.dpr included), keyed by file stem, with the uses of that file. }
-procedure TUsesCertainty.EnsureRoots;
+procedure TUsesCertainty.TLinkGraph.EnsureRoots;
 begin
   if FRoots <> nil then Exit;
   FRoots:= TList<string>.Create;
@@ -270,7 +332,7 @@ end;
 
 { Anchored = reachable from a project root other than the unit itself, over uses edges that are not candidate
   edges, without passing through the unit. The direct-importer test settles most units without a walk. }
-function TUsesCertainty.Anchored(const ACanon: string): Boolean;
+function TUsesCertainty.TLinkGraph.Anchored(const ACanon: string): Boolean;
 var
   Seen : TDictionary<string, Boolean>;
   Queue: TQueue<string>;
@@ -319,6 +381,74 @@ begin
     Seen.Free;
   end;
   FAnchored.Add(ACanon, Result);
+end;
+
+function TUsesCertainty.FindUnit(const AName: string): TUnitAt;
+begin
+  Result:= FOwn.FindUnit(AName);
+end;
+
+function TUsesCertainty.Canon(const AName: string): string;
+begin
+  Result:= FOwn.Canon(AName);
+end;
+
+function TUsesCertainty.Anchored(const ACanon: string): Boolean;
+begin
+  Result:= FOwn.Anchored(ACanon);
+end;
+
+{ 2.5 UNUSEDXPROJ25: True when at least one OTHER manifest project compiles the shared host and every one of them,
+  checked fresh, keeps AUnitName linked through another unit after this run's candidate edges go. AWho: the projects
+  (True), the project that would drop the unit, or why no verdict was reached (False). }
+function TUsesCertainty.SiblingsKeep(const AHostPath, AUnitName: string; out AWho: string): Boolean;
+begin
+  AWho:= '';
+  if not Assigned(FShared) then Exit(False);
+  var Asked: Integer:= 0;
+  var Verdict: TSharedVerdict:= FShared.Judge(AHostPath,
+    function(const ASibling: ISymbolStore): Boolean
+    begin
+      Inc(Asked);
+      var G: TLinkGraph;
+      if not FSiblings.TryGetValue(Pointer(ASibling), G) then
+      begin
+        G:= TLinkGraph.Create(ASibling, FLibrary, FExcluded);
+        FSiblings.Add(Pointer(ASibling), G);
+      end;
+      Result:= not G.Anchored(G.Canon(AUnitName));   { "used" = this sibling would drop the unit }
+    end, AWho);
+  Result:= Verdict = svUnusedEverywhere;
+  { Judge asks the listing projects in AWho's order and stops at the first that drops the unit. }
+  var Names: TArray<string>:= AWho.Split([', ']);
+  if (Verdict = svUsedElsewhere) and InRange(Asked, 1, Length(Names)) then
+    AWho:= Names[Asked - 1] + ' links it only through this unit';
+end;
+
+{ 2.4 UNUSEDSHARED24: the anchor gate and the init-dependency facts see THIS project only; another project that
+  compiles the shared host can lose the unit from its link, and with it the unit's sections. 2.5 UNUSEDXPROJ25: not
+  when this project and every other manifest project that compiles the host keep the unit linked through another
+  unit (AKeptBy then names those projects). Returns the shared-unit evidence, '' for none. }
+function TUsesCertainty.SharedReason(const ACand: TCand; const AHostPath: string; out AKeptBy: string): string;
+begin
+  Result:= '';
+  AKeptBy:= '';
+  var SE: TEffect:= EffectOf(ACand.UnitName);
+  if not SE.HasSections and (SE.Doubt = '') then Exit;
+  var Who: string:= '';
+  if Anchored(ACand.UnitCanon) then
+  begin
+    if SiblingsKeep(AHostPath, ACand.UnitName, Who) then
+    begin
+      AKeptBy:= Who;
+      Exit;
+    end;
+    if Who <> '' then Who:= ' (' + Who + ')';
+  end;
+  Result:= 'this unit lies outside the project folder (a shared root other projects compile) and ' +
+    (if SE.HasSections then ACand.UnitName + ' has an initialization / finalization / class constructor another ' +
+      'project''s link can lose' else 'whether ' + ACand.UnitName + ' has an initialization is unknown: ' + SE.Doubt) +
+    Who;
 end;
 
 { Check 1 + 2: what the unit's initialization / finalization sections and class constructors / destructors reach.
@@ -528,22 +658,11 @@ begin
     var Reasons: string:= '';
     var Why: string:= '';
     if C.Inactive <> '' then AddReason(Reasons, 'inactive-branch', C.Inactive);
+    var KeptBy: string:= '';
     if C.SharedHost then
     begin
-      { 2.4 UNUSEDSHARED24: the anchor gate and the init-dependency facts see THIS project only; another project
-        that compiles the shared host can lose the unit from its link, and with it the unit's sections. }
-      var SE: TEffect:= EffectOf(C.UnitName);
-      if SE.HasSections then
-      begin
-        AddReason(Reasons, 'shared-unit', 'this unit lies outside the project folder (a shared root other projects ' +
-          'compile) and ' + C.UnitName + ' has an initialization / finalization / class constructor another ' +
-          'project''s link can lose');
-      end
-      else if SE.Doubt <> '' then
-      begin
-        AddReason(Reasons, 'shared-unit', 'this unit lies outside the project folder (a shared root other projects ' +
-          'compile) and whether ' + C.UnitName + ' has an initialization is unknown: ' + SE.Doubt);
-      end;
+      var Shared: string:= SharedReason(C, F.FilePath, KeptBy);
+      if Shared <> '' then AddReason(Reasons, 'shared-unit', Shared);
     end;
     if not C.DeadByFacts then
     begin
@@ -570,6 +689,7 @@ begin
           KeptText:= string.Join(', ', Copy(Kept, 0, High(Kept))) + ' or ' + KeptText;
         Why:= 'It stays linked through another unit of the project, so removing this entry drops none of its ' +
           KeptText + '.';
+
       end
       else if HasEffect or (C.Dfm <> '') or (Res <> '') then
       begin
@@ -591,6 +711,9 @@ begin
     else if Reasons = '' then
     begin
       F.Certainty:= CERTAINTY_CERTAIN;
+      if KeptBy <> '' then
+        Why:= Why + ' Every other project that compiles this shared unit (' + KeptBy + ') keeps ' + C.UnitName +
+          ' linked through another unit too.';
       F.Message  := Format(HEAD + 'dead import. %s', [C.UnitName, Why]) + C.IncludeSuffix;
     end
     else

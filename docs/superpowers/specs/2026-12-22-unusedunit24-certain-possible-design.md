@@ -171,3 +171,14 @@ index without a project file has no project folder (unchanged). The anchored "st
 unit links (initialization / registrations / streamed classes / resources). Tests: DLTester area v240unusedshared24 (8).
 ORM3 CLIENT (DB copy + Win32 library copy): certain 2758 -> 1205, possible 18 -> 1571 (shared-unit 1558; OBJECTS 1537).
 Open: judge shared hosts against the sibling project DBs (TSharedScope listing set) to win most of those back.
+
+## 7. Cross-project anchor for shared hosts (UNUSEDXPROJ25, 2.5)
+
+Section 6 costs ~1550 certain rows on ORM3 CLIENT (RTL / VCL / FireDAC / Spring imports in generated OBJECTS). A
+shared-host row whose removed unit has sections (or unknown sections) is certain again when (a) the unit stays linked
+through another unit of THIS project and (b) TSharedScope.Judge over the host path finds at least one other manifest
+project that compiles the host, every one fresh, and in each of them the unit stays linked once this run's candidate
+edges are gone (the same anchor walk on the sibling index, TLinkGraph). The certain text names those projects. A
+project that would drop the unit is named in the shared-unit evidence ('<name> links it only through this unit'); a
+missing / stale sibling index names that instead. No other consumer in the manifest (svNotShared) = possible, as in 2.4.
+Tests: DLTester area v250unusedxproj25 (7). No extraction change.

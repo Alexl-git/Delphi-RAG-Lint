@@ -5693,10 +5693,10 @@ begin
   ProjRoots    := nil; { built on the first InitDepVerdict that needs a reach set }
   InlineUnitOfSym:= TDictionary<Int64, string>     .Create;
   InlineNeeds:= TInlineNeeds.Create(AStore, ALibraryStore);
-  Certainty  := TUsesCertainty.Create(AStore, ALibraryStore);
   RefdIds    := TDictionary<Int64 , Boolean>      .Create;
   RefdNames  := TDictionary<string, Boolean>      .Create;
   Shared     := TSharedScope.Create(AStore, ASiblingStore, ASiblingNames);
+  Certainty  := TUsesCertainty.Create(AStore, ALibraryStore, Shared); { 2.5 UNUSEDXPROJ25: judges shared hosts per project }
   Prof:= GetEnvironmentVariable('DRAGLINT_PROFILE') <> '';
   TraceRules:= GetEnvironmentVariable('DRAGLINT_DEBUG') <> '';
   TCirc:= 0;

@@ -1225,7 +1225,10 @@ begin
       if (St = nil) or (St.FindFileIdByPath(APath) <= 0) or IsSelf(St) then Continue;
       { 1.52 BK-XPROJ: another DB of THIS project (an older copy beside a --db copy, the same
         folder indexed twice) is not a sibling project -- its stale answer must not withhold. }
-      if (FStore <> nil) and SameText(St.GetMetaValue(META_PROJECT_TAG), FStore.GetMetaValue(META_PROJECT_TAG)) then Continue;
+      { 2.5 SHAREDTAG25: only a SET tag names a project. A folder / multi-root section index records a BLANK tag, and two blank
+        tags are no evidence of one project -- the same DB twice is already dropped by IsSelf. }
+      if Assigned(FStore) and (Trim(FStore.GetMetaValue(META_PROJECT_TAG)) <> '') and
+         SameText(Trim(St.GetMetaValue(META_PROJECT_TAG)), Trim(FStore.GetMetaValue(META_PROJECT_TAG))) then Continue;
       Names.Add(Trim(N));
     end;
     { 3. 1.52 BK-TAILS-ENG: a .groupproj peer that lists the unit but has no index cannot be asked -- as
