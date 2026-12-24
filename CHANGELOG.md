@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.6.0 -- unreleased
+## v2.6.0 -- 2026-12-24
 
 Extraction and resolution both changed in 2.6: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
 
@@ -13,6 +13,7 @@ Extraction and resolution both changed in 2.6: the first `index` run after the u
 - A field or property with an attribute starts at its name (or the `property` keyword), not at the bracket.
 - Effect facts: `FileAge` no longer counts as a global write, and three more shapes of a cache fill are recognised. The file writers of `System.SysUtils` and `Winapi.Windows` (`DeleteFile`, `RenameFile`, `ForceDirectories`, ..) count as a file system touch.
 - Effect facts: a write through a pointer, an array element or a cast, and an `asm` block, count as effects. A routine that writes this way was recorded as free of side effects.
+- Line numbers after a conditional directive that is written over several lines were too low by the number of its extra lines. They are right now.
 - The index keeps bounds facts per routine, so `index-possibly-out-of-range` can use what a routine in another unit guarantees.
 - A project index answers `{$IF Declared(X)}` with False only when the library index holds the unit that could declare `X`. Names the compiler declares itself and enum values are recognised too, so the branch the compiler takes is the one that is parsed.
 - `parse-errors=` counts a file with a syntax error at any depth; errors nested deeper than 30 nodes were missed.
