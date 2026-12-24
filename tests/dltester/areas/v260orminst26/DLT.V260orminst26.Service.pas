@@ -192,7 +192,7 @@ begin
   var U: string:= FRig.Text('gen\orm\uSAVE26.PAS');
   Assert.IsTrue(TRegEx.IsMatch(U, 'fAT1\s*:= DateTimeToSQLTimeStampOffset\(0, 0, 0\);'), 'AT1');
   Assert.IsTrue(TRegEx.IsMatch(U,
-    'fOFF_AT\s*:= DateTimeToSQLTimeStampOffset\(EncodeDate\(2026, 1, 2\) \+ EncodeTime\(3, 4, 5, 123\), -3, 30\);'), 'OFF_AT');
+    'const OFF_AT_DEFAULT: TSQLTimeStampOffset = DateTimeToSQLTimeStampOffset\(EncodeDate\(2026, 1, 2\) \+ EncodeTime\(3, 4, 5, 123\), -3, 30\);'), 'OFF_AT');
 end;
 
 procedure TDLV260OrmInst26Service.CurrentSaveForm;

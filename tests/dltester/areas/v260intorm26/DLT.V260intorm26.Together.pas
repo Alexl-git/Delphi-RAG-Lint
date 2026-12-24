@@ -65,6 +65,9 @@ type
     /// <summary>A region 9 without a hash that calls the save routine of a domain nobody declares: its REFUSED line names
     /// --domain-bind with the domain and the routine, not --overwrite-edited; the unit is unchanged.</summary>
     [Test] procedure KeptRegionNamesTheDomainOption;
+    /// <summary>RED on the merged lanes: 'fFREE26:= FREE26;' in the region 4 of an older unit (a copy inside a with block) is no
+    /// reset function of an undeclared binding, so the unit is regenerated. Control: a unit made with a reset function that was not saved is refused.</summary>
+    [Test] procedure CopyInAWithBlockIsNoReset;
   end;
 
 implementation
@@ -285,6 +288,25 @@ begin
   Assert.IsTrue(TRegEx.IsMatch(R.Both, 'REFUSED region 9, hand code in a region without a hash[^\r\n]*--domain-bind ' +
     '"D_I_AMT:save=<Unit>\.SaveDays"'), 'the refusal does not name the option: ' + Copy(R.Both, 1, MSG_LEN));
   Assert.AreEqual(Before, FRig.Text('legacy' + S_PAS), 'the refused unit changed');
+end;
+
+procedure TDLV260IntOrmUnits.CopyInAWithBlockIsNoReset;
+const
+  O_PAS = '\orm\uXINT26.PAS';
+  MSG_RESET = 'resets column FREE26';
+begin
+  Ready;
+  FRig.Generate('withform', []);
+  var Made: string:= FRig.Text('withform' + O_PAS);
+  var Old: string:= TRegEx.Replace(TRegEx.Replace(Made, '(DB-RAD 4) hash=[0-9a-f]+', '$1'), '(?i)Self\.(fFREE26\s*:=\s*)LSource\.FREE26\s*;', '$1FREE26;');
+  Assert.AreNotEqual(Made, Old, 'the fixture holds the older line');
+  TFile.WriteAllText(FRig.P('withform' + O_PAS), Old, TEncoding.ASCII);
+  var R: TDLProcResult:= FRig.Update('withform', ['--apply']);
+  Assert.IsFalse(R.Both.Contains(MSG_RESET), Copy(R.Both, 1, MSG_LEN));
+  Assert.AreEqual(Made, FRig.Text('withform' + O_PAS), 'regenerated: ' + Copy(R.Both, 1, MSG_LEN));
+  FRig.Generate('reset', [OPT_BIND, 'D_I_FREE:reset=uIntDays.EmptyDays']);
+  R:= FRig.Update('reset', ['--apply']);
+  Assert.IsTrue(R.Both.Contains(MSG_RESET), 'control: a reset function: ' + Copy(R.Both, 1, MSG_LEN));
 end;
 
 initialization

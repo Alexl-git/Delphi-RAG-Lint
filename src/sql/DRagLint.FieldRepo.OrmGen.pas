@@ -2200,11 +2200,11 @@ begin
 end;
 
 { 2.6 ORMBIND26: the function region 3 gives column pColumn its first value with, '' for a literal or a constant the
-  generator writes itself }
+  generator writes itself (X_DEFAULT too), and for fX:= X, the copy of region 4 inside the with block of an older unit }
 function ResetRegionRoutine(const pText, pColumn: string): string;
 begin
   var M: TMatch:= TRegEx.Match(pText, '(?mi)^\s*f' + TRegEx.Escape(pColumn) +
-    '\s*:=\s*(?!(?:nil|True|False|Value|NullSQLTimeStamp|NullSQLTimeStampOffset|NullBcd)\s*;)([A-Za-z_]\w*)\s*;');
+    '\s*:=\s*(?!(?:nil|True|False|Value|NullSQLTimeStamp|NullSQLTimeStampOffset|NullBcd|' + TRegEx.Escape(pColumn) + '(?:_DEFAULT)?)\s*;)([A-Za-z_]\w*)\s*;');
   Result:= if M.Success then M.Groups[1].Value else '';
 end;
 
