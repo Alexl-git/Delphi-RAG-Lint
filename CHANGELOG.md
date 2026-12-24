@@ -9,6 +9,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Four new rules, all OFF by default** (745 rules, 544 on by default): `bare-reraise-outside-handler` (a `raise;` outside every `except` handler), `equals-overload-not-override` (a typed `Equals(T)` that the RTL never calls), `lock-on-shared-object` (`TMonitor.Enter(Self)` in a class other units can see) and `createprocess-unquoted-path` (a `CreateProcess` / `WinExec` command line whose program path is not in double quotes, CWE-428). Enable one with `--rule <id>` or `--enable <id>`.
 - `unit-missing-from-uses` looks a name up in every letter case: a unit that spells a type `DWord` no longer hides `Winapi.Windows.DWORD`, so files that already use the right unit are not reported (160 -> 24 findings on the sample projects, none added).
 - `side-effect-in-short-circuit` skips a callee whose only write is the match state `TRegEx.IsMatch` keeps, and more cache-fill shapes (inline variables, an exit guard with a statement before `Exit`, a batch fill, a recursive pair). It now reports a Boolean callee that stores something in an object it was given (`if Ok and FirstTime(Seen, Key)`); up to 2.5 such a write counted as a fetched value and was silent.
+- `taint-sql-injection` follows text written to a FireDAC macro through `AsString` and `AsIdentifier`: neither escapes a closing brace, so the text can leave the literal. `MacroByName( 'W' )` with blanks is found too.
+- `taint-path-traversal` accepts `StartsText(Root, ExpandFileName(Dest))` and `TPath.GetFullPath(Dest).StartsWith(Root)` as a folder test.
+- `not-assigned-interface` and `out-param-not-set` understand a Boolean that tells whether the value was set (`if not Found then Exit;`, a function that returns False on every path that leaves the parameter unset). `object-leak` is silent when the first statement of a `try..except` hands the object to a routine of the same unit that disposes of it on every path.
+- `interface-reference-cycle` tells classes with the same name in two units apart and reports rings of three or more classes.
+- `unused-enum-value`: a `set of TEnum` alone no longer silences the rule; ranges and a `for .. in` over several lines count as uses.
+- `index-possibly-out-of-range` (OFF by default) reports an upper bound copied before the array was shortened, and takes a length proven by an enclosing condition or an array literal into account.
+- The per-rule limit of 200 findings in a unit counts each type-aware rule by itself, so a frequent rule no longer cuts off a rare one.
 ## v2.5.0 -- unreleased
 
 ### Lint
