@@ -118,7 +118,7 @@ type
     /// <param name="pWork">Scratch folder.</param>
     /// <param name="pEmbed">Receives the embedded folder, '' when no Firebird 4.</param>
     /// <returns>The connection string, or '' when no Firebird 4 is installed.</returns>
-    /// <exception cref="Exception">The database was not created.</exception>
+    /// <exception cref="EDLFbScratch">The database was not created.</exception>
     class function FbScratch(const pWork: string; out pEmbed: string): string;
   end;
 
@@ -129,6 +129,7 @@ uses
   System.Hash,
   System.IOUtils,
   System.RegularExpressions,
+  DLT.FbScratch,
   DLT.Paths;
 
 const
@@ -330,18 +331,7 @@ begin
 end;
 class function TT4e2.FbScratch(const pWork: string; out pEmbed: string): string;
 begin
-  Result:= '';
-  pEmbed:= TT4eDcc.FirebirdEmbed(TPath.Combine(pWork, 'fbembed'));
-  if pEmbed = '' then
-    Exit;
-  var Db: string:= TPath.Combine(pWork, 'scratch.fdb');
-  var Sql: string:= TFile.ReadAllText(TDLPaths.Repo('tests\fixtures\fieldrepo\fbscratch\schema.sql')).Replace('@DB@', Db);
-  var SqlFile: string:= TPath.Combine(pWork, 'scratch-schema.sql');
-  TFile.WriteAllText(SqlFile, Sql, TEncoding.ASCII);
-  var R: TDLProcResult:= TDLProcess.Run(TPath.Combine(pEmbed, 'isql.exe'), ['-q', '-i', SqlFile], pWork);
-  if not TFile.Exists(Db) then
-    raise Exception.Create('scratch Firebird database was not created: ' + R.Both);  // dl:ok raise-bare-exception@d1ee -- REVIEWED 2026-12-08 DTEST4E-LINT: test setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
-  Result:= Format('Database=%s;User_Name=SYSDBA;Password=masterkey;DriverID=FB;VendorLib=%s\fbclient.dll', [Db, pEmbed]);  // dl:ok hardcoded-connection-string@cf7c -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text for the engine under test, never opened as a connection
+  Result:= TDLFbScratch.SchemaDb(pWork, pEmbed);
 end;
 
 end.
