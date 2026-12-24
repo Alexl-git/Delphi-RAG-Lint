@@ -332,7 +332,7 @@ end;
 
 procedure TDLV240Ormgen24Templates.RunScenarios;
 begin
-  { P: column EXTRA unknown -> update-orm refuses the u unit's regions (exit 1); the header upgrade alone shapes Assign }
+  { P: column EXTRA unknown -> update-orm keeps the u unit's regions (exit 4); the header upgrade alone shapes Assign }
   FPart:= NewFx('v240ormgen24p', DDL_PART);
   Headers(FPart);
   UpdateOrm(FPart, 'update-orm (partial)', '', {pAllowed: hand regions kept, 2.6=}4, FPartLog);
