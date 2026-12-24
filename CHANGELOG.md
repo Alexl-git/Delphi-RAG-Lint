@@ -18,6 +18,8 @@ Extraction and resolution both changed in 2.6: the first `index` run after the u
 - `index --all` with several sections that share one database: `--rebuild` clears it once and indexes those sections one after another, sections no longer evict each other's files, and `--only <Section> --rebuild` is refused there. `index --project` keeps the other sections too.
 
 ### Lint
+- `lint` and `lint-all` skip a source file that another program holds locked and name it, instead of ending with `FATAL`. Such a run never exits 0 (1 with findings, 2 without).
+- `doc-drift` asks for missing param / returns tags only on a comment that documents parameters, and `doc-engine-refresh` accepts a block that states the same facts in an older spelling. A stale `<returns>` or `<exception>` the engine wrote is still reported.
 - `empty-db-password`: `OSAuthent` excuses only the connection it is set on.
 - **Four new rules, all OFF by default** (745 rules, 544 on by default): `bare-reraise-outside-handler` (a `raise;` outside every `except` handler), `equals-overload-not-override` (a typed `Equals(T)` that the RTL never calls), `lock-on-shared-object` (`TMonitor.Enter(Self)` in a class other units can see) and `createprocess-unquoted-path` (a `CreateProcess` / `WinExec` command line whose program path is not in double quotes, CWE-428). Enable one with `--rule <id>` or `--enable <id>`.
 - `unit-missing-from-uses` looks a name up in every letter case: a unit that spells a type `DWord` no longer hides `Winapi.Windows.DWORD`, so files that already use the right unit are not reported (160 -> 24 findings on the sample projects, none added).
@@ -34,6 +36,9 @@ Extraction and resolution both changed in 2.6: the first `index` run after the u
 - `lint-all` on a large project is faster (20 % less processor time on a 4,704-unit test program, same findings): the class-helper test of the flow rules and the unique-name test of doc-drift read the index once per name, not once per routine of that name.
 
 ### Other
+- An index run that was stopped, crashed or was killed marks its database: `info`, `query`, `lint`, `lint-all`, the MCP server and the language server say that the index is incomplete, and `info` names the command that finishes it.
+- `stop-now --exe-dir <folder>` stands down only the engines that run from that folder. The installer uses it, so an update no longer stops engines of another installation.
+- `document --apply` run twice changes nothing the second time, also when a comment holds an empty `<returns>` tag.
 - Every `--json` answer escapes control characters; `sql --json` could print a document that does not parse.
 - `query find-callers --calls-only` works: it lists calls only, without address sites, .dfm bindings and callback rows. The flag was accepted and ignored.
 - `--save` on a verb that does not take it is refused (exit 3), and the message names the verbs that do.

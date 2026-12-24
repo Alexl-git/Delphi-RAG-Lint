@@ -14,6 +14,7 @@ Classes as in KNOWN-ISSUES-2.5: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | `index --all` with two sections that share one database. | One clear, sections one after another, no eviction between them; `--only <Section> --rebuild` is refused there. |
 | The re-index hint after an ambiguity fix had no registry entry and no --help line. | A help line on change-signature, a question on change-signature, create-overload and move-member. |
 | t170a LintDisablePrunes (called a timing ratio). | No timing pin: `lint` did not hand the report filter to the built-in checkers. It does now. |
+| `lint` and `lint-all` ended with FATAL when another program held an indexed member file open without read sharing. | The file is skipped and named; the run exits 1 with findings, 2 without. |
 | t170at (3) | Two fixture pins were older than the 2.3 generator; re-pinned. |
 | Generated Save of NUMERIC / DECIMAL up to 9 digits (-338); a server unit whose KEY is NUMERIC, DECIMAL, DECFLOAT, INT128, BINARY(n) or VARBINARY(n) did not compile. | Fixed in the ORM generator. |
 | Generated Save of a TIMESTAMP WITH TIME ZONE column and Load by such a key (-338). | Bound as TSQLTimeStampOffset. |
@@ -34,8 +35,8 @@ Classes as in KNOWN-ISSUES-2.5: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 |---|---|---|
 | A routine that lazily creates a unit-level object and then adds to it has no `g` witness. Never stored effect-free. | DESIGN | Do not treat the creation as a memo when the same routine writes through the object. |
 | LspClient.pas is at the unit-too-large limit (2000 lines). | DESIGN | Split. |
-| DRagLint.CLI.pas is at 94 % of the largest file the engine parses (2048 KB): 1,963,759 of 2,097,152 bytes. | DESIGN | Split in 2.7; do not let it grow. |
-| `lint` and `lint-all` end with FATAL (exit 3) when another program holds an indexed member file open without read sharing. | DESIGN | Skip the file with a warning. |
+| DRagLint.CLI.pas is at 94 % of the largest file the engine parses (2048 KB): 1,968,297 of 2,097,152 bytes. | DESIGN | Split in 2.7; do not let it grow. |
+| `lint` and `lint-all` end with FATAL when another program holds `drag-lint-lint.json` open without read sharing. | DESIGN | Read the settings file with a retry. |
 | `lint-all --fix --json --output FILE` ignores `--output` without a message. | DESIGN | Open. |
 
 ## Known limits of the 2.6 ORM generator
