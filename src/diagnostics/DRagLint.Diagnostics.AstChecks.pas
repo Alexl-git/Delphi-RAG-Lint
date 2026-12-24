@@ -414,7 +414,9 @@ type
       /// <remarks>
       /// Under ARC these mutual strong interface references leak; fix by marking one side
       /// [weak] or [unsafe]. Interface detection uses the I-prefix convention; only mutual (2-cycle)
-      /// pairs are reported. Pure AST across all files; no DB. Never raises.
+      /// pairs are reported. A field declared [weak] / [unsafe] adds no edge. A same-interface wrapper field still
+      /// does (indistinguishable from a real cycle by type alone; mark it with dl:ok). Pure AST across all files; no DB.
+      /// Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
       /// <para>Calls: AddImpl, CharInSet, CollectFields, Copy, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles.ExtractFile, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles.HoldsImplementedBy, HandleClass, Integer, IsIntfName (+21 more)</para>
@@ -5242,6 +5244,8 @@ type
   end;
 
 class function TAstChecker.CheckInterfaceCycles(const AFiles: TArray<string>): TArray<TLintFinding>;
+const
+  CWEAK_LOOKBACK = 80; { bytes before a field searched for its [weak] / [unsafe] attribute list }
 var
   Findings: TList<TLintFinding>             ;
   Nodes   : TDictionary<string, TCycNode>  ; { classLower -> node }
@@ -5253,6 +5257,9 @@ var
   Ix      : string                         ;
   L       : TStringList                     ;
   BLow    : string                         ;
+  LowKey  : string                         ;
+  HighKey : string                         ;
+  RptNode : TCycNode                        ;
   F       : TLintFinding                    ;
 
   function IsIntfName(const S: string): Boolean;
@@ -5301,6 +5308,27 @@ var
       Result:= TEncoding.UTF8.GetString(Src, S, Ln);
     end;
 
+    { IFACECYCLE25: True when the field is declared [weak] / [unsafe] -- the attribute list sits before the
+      field name, in the node or just before it (back to the previous ';'). Such a reference is not counted. }
+    function IsWeakField(const N: TTSNode): Boolean;
+    var
+      Pre, Txt: string;
+      S, B, K : Integer;
+    begin
+      Txt:= NodeStr(N);
+      K:= Pos(':', Txt);
+      if K > 0 then Txt:= Copy(Txt, 1, K - 1);
+      S:= Integer(N.StartByte);
+      B:= Max(0, S - CWEAK_LOOKBACK);
+      Pre:= if S <= Length(Src) then TEncoding.UTF8.GetString(Src, B, S - B) else '';
+      K:= LastDelimiter(';', Pre);
+      if K > 0 then Pre:= Copy(Pre, K + 1, MaxInt);
+      Txt:= LowerCase(Pre + ' ' + Txt);
+      Result:= Txt.Contains('[weak') or Txt.Contains('[unsafe');
+    end;
+
+    { IFACECYCLE25: [weak]/[unsafe] fields hold no strong reference and add no edge. A same-interface wrapper
+      field is NOT skipped: static analysis cannot tell a decorator chain from a real cycle (folder/file nodes). }
     procedure CollectFields(const N: TTSNode; AHolds: TList<string>);
     var
       I  : Integer;
@@ -5314,7 +5342,7 @@ var
         if not Tn.IsNull then
         begin
           Nm:= LeadIdent(NodeStr(Tn));
-          if IsIntfName(Nm) then AHolds.Add(LowerCase(Nm));
+          if IsIntfName(Nm) and not IsWeakField(N) then AHolds.Add(LowerCase(Nm));
         end;
       end;
       for I:= 0 to N.NamedChildCount - 1 do CollectFields(N.NamedChild(I), AHolds);
@@ -5345,18 +5373,18 @@ var
       Disp:= NodeStr(NameN);
       Low := LowerCase(Disp);
       if Low = '' then Exit;
-      { implemented interfaces = direct typeref children with an I-prefix name }
-      for I:= 0 to Cls.ChildCount - 1 do
-      begin
-        Ch:= Cls.Child(I);
-        if Ch.NodeType = 'typeref' then
-        begin
-          P:= LeadIdent(NodeStr(Ch));
-          if IsIntfName(P) then AddImpl(LowerCase(P), Low);
-        end;
-      end;
       Holds:= TList<string>.Create;
       try
+        { implemented interfaces = direct typeref children with an I-prefix name }
+        for I:= 0 to Cls.ChildCount - 1 do
+        begin
+          Ch:= Cls.Child(I);
+          if Ch.NodeType = 'typeref' then
+          begin
+            P:= LeadIdent(NodeStr(Ch));
+            if IsIntfName(P) then AddImpl(LowerCase(P), Low);
+          end;
+        end;
         CollectFields(Cls, Holds);
         N2.Disp := Disp;
         N2.Path := APath;
@@ -5422,26 +5450,22 @@ begin
           if BLow = Key then Continue;                 { self-reference, not a cycle }
           if not Nodes.ContainsKey(BLow) then Continue;
           if not HoldsImplementedBy(BLow, Key) then Continue; { B must also hold an interface A implements }
-          { dedup the unordered pair }
-          if Key < BLow then
-          begin
-            if Seen.ContainsKey(Key + '|' + BLow) then Continue;
-            Seen.Add(Key + '|' + BLow, True);
-          end
-          else
-          begin
-            if Seen.ContainsKey(BLow + '|' + Key) then Continue;
-            Seen.Add(BLow + '|' + Key, True);
-          end;
+          { IFACECYCLEORDER25: the pair is reported once, at the member with the lowest case-insensitive name,
+            whatever the dictionary / declaration / file order -- a stable finding location and message. }
+          if Key < BLow then begin LowKey:= Key; HighKey:= BLow; end
+          else begin LowKey:= BLow; HighKey:= Key; end;
+          if Seen.ContainsKey(LowKey + '|' + HighKey) then Continue;
+          Seen.Add(LowKey + '|' + HighKey, True);
+          RptNode:= Nodes[LowKey];
           F:= Default(TLintFinding);
           F.RuleId  := 'interface-reference-cycle';
           F.Severity:= 'warning';
-          F.Message := Format('Interface reference cycle: %s and %s each hold an interface the other implements -- under ARC this leaks; mark one side''s field [weak] or [unsafe]', [Node.Disp, Nodes[BLow].Disp]);
-          F.FilePath:= Node.Path;
-          F.StartLine:= Node.Line;
-          F.StartCol := Node.Col;
-          F.EndLine:= Node.Line;
-          F.EndCol := Node.Col + Length(Node.Disp);
+          F.Message := Format('Interface reference cycle: %s and %s each hold an interface the other implements -- under ARC this leaks; mark one side''s field [weak] or [unsafe]', [RptNode.Disp, Nodes[HighKey].Disp]);
+          F.FilePath:= RptNode.Path;
+          F.StartLine:= RptNode.Line;
+          F.StartCol := RptNode.Col;
+          F.EndLine:= RptNode.Line;
+          F.EndCol := RptNode.Col + Length(RptNode.Disp);
           Findings.Add(F);
           if Findings.Count >= 200 then Break;  // dl:ok large-magic-number@d33b, magic-literal@d33b -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
         end;
