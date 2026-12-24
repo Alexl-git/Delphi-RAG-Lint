@@ -3319,6 +3319,11 @@ begin
   Result:= Hit <> ANegate;
 end;
 
+const
+  { EvalShape picks by position }
+  SHAPE_PREDICATES: array[0..4] of string = ('not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
+    'not-conditional-body?', 'not-normal-inherited?');
+
 { 2.6 FPFIX26-2: the five predicates whose question DRagLint.Lint.QueryShapes answers. Each one is the negative form: it
   passes, and the rule fires, unless the shape is proven harmless. Malformed arguments pass, like every predicate here.
     (#not-self-named-case? @case)       the case is a calendar table or gives each number its project constant
@@ -3337,22 +3342,20 @@ begin
   var Node: TTSNode:= ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex);
   if Node.IsNull then Exit(True);
   var Harmless: Boolean;
-  if AOp = 'not-self-named-case?' then
-    Harmless:= CaseNamesItsNumbers(Node, ASource,
-      function(AName: string): Boolean
-      begin
-        Result:= (ACache.Oracle <> nil) and ACache.Oracle.IsProjectConstant(AName);
-      end)
-  else if AOp = 'not-cursor-reset?' then
-    Harmless:= (Length(AArgs) > NAME_ARG) and AArgs[NAME_ARG].IsCapture
-      and OnlyPutsCursorBack(Node, ASource, ResolveCaptureText(AMatch, AArgs[NAME_ARG].CaptureIndex, ASource))
-  else if AOp = 'not-test-double?' then
-    Harmless:= IsTestCode(ASource, ACache.FilePath)
-      and (InInterfaceClass(Node, ASource) or InVirtualMethod(Node.ChildByField('body'), ASource))
-  else if AOp = 'not-conditional-body?' then
-    Harmless:= HoldsConditionalDirective(Node, ACache.RawSource)
-  else
-    Harmless:= BareInheritedIsNormal(Node, ASource);
+  case IndexStr(AOp, SHAPE_PREDICATES) of
+    0: Harmless:= CaseNamesItsNumbers(Node, ASource,
+         function(AName: string): Boolean
+         begin
+           Result:= (ACache.Oracle <> nil) and ACache.Oracle.IsProjectConstant(AName);
+         end);
+    1: Harmless:= (Length(AArgs) > NAME_ARG) and AArgs[NAME_ARG].IsCapture
+         and OnlyPutsCursorBack(Node, ASource, ResolveCaptureText(AMatch, AArgs[NAME_ARG].CaptureIndex, ASource));
+    2: Harmless:= IsTestCode(ASource, ACache.FilePath)
+         and (InInterfaceClass(Node, ASource) or InVirtualMethod(Node.ChildByField('body'), ASource));
+    3: Harmless:= HoldsConditionalDirective(Node, ACache.RawSource); // dl:ok case-magic-numbers -- index into SHAPE_PREDICATES, named there
+    4: Harmless:= BareInheritedIsNormal(Node, ASource);              // dl:ok case-magic-numbers -- index into SHAPE_PREDICATES, named there
+    else Harmless:= False;
+  end;
   Result:= not Harmless;
 end;
 
@@ -3477,7 +3480,7 @@ begin
     Exit(EvalValueMatch(AMatch, ASource, AArgs));
   if SameText(Op, 'in-scope-text?') or SameText(Op, 'not-in-scope-text?') then
     Exit(EvalScopeText(AMatch, ASource, AArgs, SameText(Op, 'not-in-scope-text?')));
-  if MatchStr(Op, ['not-self-named-case?', 'not-cursor-reset?', 'not-test-double?', 'not-conditional-body?', 'not-normal-inherited?']) then
+  if MatchStr(Op, SHAPE_PREDICATES) then
     Exit(EvalShape(AMatch, ASource, AArgs, ACache, Op));
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then
     Exit(EvalEnclosingDescends(AMatch, ASource, AArgs, ACache, Op = 'not-enclosing-class-descends?'));
