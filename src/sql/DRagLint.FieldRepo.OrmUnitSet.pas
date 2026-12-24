@@ -78,10 +78,12 @@ function OrmSetRefusalLine(const pTable, pUnitFile: string; const pUnits: TArray
 
 /// <summary>True for a line OrmSetRefusalLine made.</summary>
 /// <param name="pLine">One message line of the run.</param>
+/// <returns>True when pLine is a set refusal.</returns>
 function IsOrmSetRefusal(const pLine: string): Boolean;
 
 /// <summary>True for a line that says a unit, or a whole set, was left unchanged; False for a kept region.</summary>
 /// <param name="pLine">One message line of the run.</param>
+/// <returns>True when pLine refuses a unit or a set.</returns>
 function IsOrmUnitRefusal(const pLine: string): Boolean;
 
 /// <summary>The members the regions of a set declared before the run and no unit of the set declares after it.</summary>

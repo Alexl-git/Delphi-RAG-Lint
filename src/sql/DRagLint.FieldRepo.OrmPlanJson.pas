@@ -58,7 +58,7 @@ implementation
 
 uses
   System.SysUtils,
-  DRagLint.FieldRepo.OrmUnitSet;
+  DRagLint.FieldRepo.OrmUnitSet;  // dl:ok uses-global-census@0f06 -- the hand-code line prefix belongs to the unit that writes those lines; the pair travels together
 
 const
   KIND_WORD: array [TOrmChangeKind] of string = ('new', 'changed', 'unchanged');

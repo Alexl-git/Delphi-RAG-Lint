@@ -180,7 +180,7 @@ uses
   DRagLint.FieldRepo.OrmPlanJson,
   DRagLint.FieldRepo.OrmRun,
   DRagLint.FieldRepo.OrmTestGen,
-  DRagLint.FieldRepo.OrmUnitSet,
+  DRagLint.FieldRepo.OrmUnitSet,  // dl:ok uses-global-census@0232 -- the hand-code line prefix belongs to the unit that writes those lines; the pair travels together
   DRagLint.FieldRepo.Schema;
 
 const

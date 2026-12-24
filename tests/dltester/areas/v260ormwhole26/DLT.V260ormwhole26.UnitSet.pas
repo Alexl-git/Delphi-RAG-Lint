@@ -95,7 +95,7 @@ begin
       Assert.AreEqual(0, FRig.VerbOn(Repo, 'init', []).ExitCode, 'init ' + Name);
       Assert.AreEqual(0, FRig.VerbOn(Repo, 'seed-fb', ['--ddl', FRig.P(Name + '.sql'), '--apply']).ExitCode, 'seed-fb ' + Name);
     end;
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-24 v260 ORMWHOLE26: kept in FSetupError, Make asserts it is empty first
+  except  // dl:ok try-except-swallowed@836a -- REVIEWED 2026-12-24 v260 ORMWHOLE26: kept in FSetupError, Make asserts it is empty first
     on E: Exception do
       FSetupError:= E.ClassName + ': ' + E.Message;
   end;
