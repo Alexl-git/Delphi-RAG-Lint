@@ -80,6 +80,7 @@ const
   MSBUILD = 'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal ';
   MODULE_PREFIX = 'dl-data-';
   DATA_MODULES: array[0..1] of string = ('dl-data-fake.exe', 'dl-data-firebird.exe');
+  VERSION_UNIT = 'src\core\DRagLint.Core.Model.pas';
   TEST_EXES: array[0..4] of string = ('V164RepoFacts', 'V164RepoDfm', 'V164RepoLookup', 'V165RepoExt', 'V165RepoExt2');
 
 procedure Say(const pLine: string);
@@ -203,6 +204,13 @@ begin
   begin
     var Kind: string:= ChangeFileExt(Module, '').Substring(Length(MODULE_PREFIX));
     var Dir: string:= 'src\tools\data-modules\' + Kind;
+    var Built: string:= Repo(Dir + '\Win64\Debug\' + Module);
+    { a module carries the engine's version and the engine refuses another one (E_MODULE_VERSION): one built before a bump goes }
+    if TFile.Exists(Built) and (TFile.GetLastWriteTime(Built) < TFile.GetLastWriteTime(Repo(VERSION_UNIT))) then
+    begin
+      Say('stale   ' + Module);
+      TFile.Delete(Built);
+    end;
     Need(Dir + '\Win64\Debug\' + Module,
       procedure
       begin
