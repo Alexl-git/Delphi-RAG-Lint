@@ -399,7 +399,7 @@ begin
       QFiles:= TFDQuery.Create(nil);
       try
         QFiles.Connection:= SQLiteStore.GetConnection;
-        QFiles.Sql.Text:= 'SELECT id, path, ' + SQL_FILE_MAY_BE_UNIT + ' AS may_be_unit FROM files WHERE language NOT IN (''dfm'', ''json'', ''text'', ''markdown'')';  // dl:ok duplicate-code@aa64 -- sibling verb plumbing (lazy-init / extract-interface / deps share the refactor-verb shape); a shared helper is a 148 row (147 INT sweep)
+        QFiles.Sql.Text:= 'SELECT id, path, ' + SQL_FILE_MAY_BE_UNIT + ' AS may_be_unit FROM files WHERE language NOT IN (''dfm'', ''json'', ''text'', ''markdown'')';  // dl:ok duplicate-code@aa64 -- REVIEWED 2026-12-24 SELFLZ26: sibling verb plumbing (lazy-init / extract-interface / deps share the refactor-verb shape); a shared helper is a 148 row (147 INT sweep)
         QFiles.Open;
         while not QFiles.Eof do
         begin
