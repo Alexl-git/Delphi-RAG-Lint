@@ -33,11 +33,12 @@ type
     FGrpFailSummary: string;
     FCappedLog: string;
     FWideLog: string;
+    FUnstampedLog: string;
     FHeldExit: Integer;
     FHeldSummary: string;
     FHeldMs: Integer;
   public
-    /// <summary>Writes the stub engine and runs the script six times (library fails, no failure, group fails, small cap, large cap, SUMMARY.txt held by a reader).</summary>
+    /// <summary>Writes the stub engine and runs the script seven times (library fails, no failure, group fails, small cap, large cap, no stamped project, SUMMARY.txt held by a reader).</summary>
     [SetupFixture] procedure SetupFixture;
     /// <summary>Drops the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
@@ -51,6 +52,8 @@ type
     [Test] procedure RunningJobsStayWithinCoresMinusTwo;
     /// <summary>CONTROL: with a large -Cores the same timeline does exceed the small cap (the measure can fail).</summary>
     [Test] procedure ControlLargeCoresExceedsSmallCap;
+    /// <summary>When no project has a platform stamp, the projects still wait until every library has ended (nothing says which library they need).</summary>
+    [Test] procedure UnstampedProjectsWaitForEveryLibrary;
     /// <summary>A reader that holds SUMMARY.txt open for longer than one rewrite interval does not end the run: exit 0, last line REPARSE DONE.</summary>
     [Test] procedure ReaderOfTheSummaryDoesNotEndTheRun;
   end;
@@ -167,7 +170,7 @@ begin
 end;
 
 { One script run against the stub in pDir; returns the exit code and fills pLog / pSummary. }
-function RunScript(const pDir, pFail: string; pCores: Integer; out pLog, pSummary: string): Integer;
+function RunScript(const pDir, pFail: string; pCores: Integer; out pLog, pSummary: string; const pSections: string = SECTIONS): Integer;
 var
   Out_, Script, Sec: string;
   Res: TDLProcResult;
@@ -182,7 +185,7 @@ begin
   Script:= TDLPaths.Repo('tools\reparse-libraries.ps1');
   Res:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', Script,
     '-Engine', TPath.Combine(pDir, 'stub.cmd'), '-OutDir', Out_, '-WorkDir', pDir, '-Platforms', 'win32,win64',
-    '-ProjectsCsv', SECTIONS, '-AllowBusy', '-PollSec', '1', '-SummarySec', '2', '-Cores', IntToStr(pCores)], pDir, RUN_TIMEOUT_MS);
+    '-ProjectsCsv', pSections, '-AllowBusy', '-PollSec', '1', '-SummarySec', '2', '-Cores', IntToStr(pCores)], pDir, RUN_TIMEOUT_MS);
   Result:= Res.ExitCode;
   pLog:= TPath.Combine(pDir, 'stub.log');
   pSummary:= '';
@@ -193,7 +196,7 @@ end;
 function HoldSummary(const pFile: string; const pHeldMs: PInteger): TThread;
 begin
   Result:= TThread.CreateAnonymousThread(
-    procedure
+    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-24 EARLYBAT26: file handles and Sleep only, each returns a code and raises nothing
     begin
       for var I: Integer:= 1 to RUN_TIMEOUT_MS div HOLD_STEP_MS do
       begin
@@ -222,6 +225,7 @@ begin
   FGrpFailExit:= RunScript(TPath.Combine(FWork, 'grpfail'), 'ORM-c64', SMALL_CORES, FGrpFailLog, FGrpFailSummary);
   RunScript(TPath.Combine(FWork, 'capped'), '', SMALL_CORES, FCappedLog, Dummy);
   RunScript(TPath.Combine(FWork, 'wide'), '', LARGE_CORES, FWideLog, Dummy);
+  RunScript(TPath.Combine(FWork, 'unstamped'), '', LARGE_CORES, FUnstampedLog, Dummy, 'ORM-unk,ORM-unk2');   // two sections = a budget of two, so one ended library leaves room
   FHeldMs:= 0;
   var Holder: TThread:= HoldSummary(TPath.Combine(FWork, 'held\out\SUMMARY.txt'), @FHeldMs);
   try
@@ -279,6 +283,20 @@ var
 begin
   Peak:= MaxRunningJobs(FWideLog);
   Assert.IsTrue(Peak > SMALL_CAP, Format('with -Cores %d the peak %d must exceed %d, else the cap test measures nothing', [LARGE_CORES, Peak, SMALL_CAP]));
+end;
+
+procedure TDLTV171ReparseaSchedulerTest.UnstampedProjectsWaitForEveryLibrary;
+var
+  E: TEvent;
+  LibEnds: Integer;
+  AtStart: Integer;
+begin
+  LibEnds:= 0;
+  AtStart:= -1;   // libraries that had ended when the project step started; -1 = it never started
+  for E in ReadEvents(FUnstampedLog) do
+    if E.Text.Contains('--only Library') and not E.Start then Inc(LibEnds)
+    else if E.Start and E.Text.Contains('--only ORM-unk') then AtStart:= LibEnds;
+  Assert.AreEqual(2, AtStart, 'both libraries must have ended before the unstamped project starts: ' + TFile.ReadAllText(FUnstampedLog, TEncoding.ASCII));
 end;
 
 procedure TDLTV171ReparseaSchedulerTest.ReaderOfTheSummaryDoesNotEndTheRun;

@@ -540,7 +540,11 @@ function Split-ProjectSteps {
       $groups[$plat].Add($name)
     } else { $rest.Add($name) }
   }
-  if ($groups.Count -eq 0) { return }
+  if ($groups.Count -eq 0) {
+    # Nothing says which library the projects need: they wait for every one (an empty Dep let them start after the first).
+    if ($proj) { $proj.Dep = $libNames }
+    return
+  }
   foreach ($plat in @($groups.Keys | Sort-Object)) {
     $names = $groups[$plat]
     $jobs = [Math]::Max(1, [Math]::Min($names.Count, [int][Math]::Floor($ProjectJobs * $names.Count / $ProjectCount)))
