@@ -32,6 +32,8 @@ type
     Json: Boolean;
     /// <summary>--preview-json: print refactor-preview/1 of what --apply would write, write nothing.</summary>
     PreviewJson: Boolean;
+    /// <summary>2.5 AMBIGHINT25: the re-index hint (LibraryHintFor) printed under an ambiguity refusal; '' = none.</summary>
+    Hint: string;
   end;
 
   /// <summary>Writes a plan's edits (the compile gate); True when they are written and, when gated, the project builds.</summary>
@@ -52,7 +54,7 @@ implementation
 
 uses
   System.SysUtils, System.JSON, System.Generics.Collections,
-  DRagLint.Refactor.CreateOverload, DRagLint.Refactor.Preview;
+  DRagLint.Refactor.CreateOverload, DRagLint.Refactor.Preview, DRagLint.CLI.AmbigHint;
 
 const
   EXIT_APPLY_REFUSED = 1;
@@ -88,7 +90,7 @@ begin
 end;
 
 { The plan as the create-overload/1 document. }
-function PlanJson(const pPlan: TCreateOverloadPlan; pApplied, pApplyTried: Boolean): string;
+function PlanJson(const pPlan: TCreateOverloadPlan; pApplied, pApplyTried: Boolean; const pHint: string): string;
 begin
   var O:= TJSONObject.Create;
   try
@@ -99,6 +101,7 @@ begin
       var R:= TJSONObject.Create;
       R.AddPair('code', CreateOverloadRefusalCode(pPlan.Refusal));
       R.AddPair('reason', pPlan.Reason);
+      if pHint <> '' then R.AddPair('hint', pHint);
       O.AddPair('refused', R);
     end
     else
@@ -126,10 +129,11 @@ begin
   Req.Roots:= pOpts.Roots;
   Req.LibraryStore:= pLib;
   var Plan:= PlanCreateOverload(pStore, Req);
+  var Hint:= if Plan.Refused then HintForRefusal(CreateOverloadRefusalCode(Plan.Refusal), pOpts.Hint) else '';
   if pOpts.PreviewJson then
   begin
     var P:= TRefactorPreview.Make(VERB, pOpts.Name, PreviewApplyCmdOfProcess);
-    if Plan.Refused then P.Refuse(CreateOverloadRefusalCode(Plan.Refusal), Plan.Reason)
+    if Plan.Refused then P.Refuse(CreateOverloadRefusalCode(Plan.Refusal), Plan.Reason + (if Hint <> '' then ' (' + Hint + ')' else ''))
     else PreviewAddEdits(P, Plan.Edits);
     Exit(EmitPreview(P));
   end;
@@ -141,8 +145,12 @@ begin
     Applied:= pApply(Plan.Edits);
     if not Applied then Result:= EXIT_APPLY_REFUSED;
   end;
-  if pOpts.Json then Writeln(PlanJson(Plan, Applied, Tried))
-  else if Plan.Refused then Writeln(Format('%s: refused %s: %s', [VERB, CreateOverloadRefusalCode(Plan.Refusal), Plan.Reason]))
+  if pOpts.Json then Writeln(PlanJson(Plan, Applied, Tried, Hint))
+  else if Plan.Refused then
+  begin
+    Writeln(Format('%s: refused %s: %s', [VERB, CreateOverloadRefusalCode(Plan.Refusal), Plan.Reason]));
+    if Hint <> '' then Writeln('hint: ' + Hint);
+  end
   else if Tried then
   begin
     if Applied then Writeln(Format('%s: applied %s beside %s. Reindex the project.', [VERB, Plan.NewList, Plan.Existing]))

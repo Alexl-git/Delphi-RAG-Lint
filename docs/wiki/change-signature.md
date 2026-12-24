@@ -40,7 +40,7 @@ file and line. It never guesses.
 | Code | Meaning |
 |---|---|
 | `no-target`, `ambiguous-target` | No such routine, or an overload set without `/N`. |
-| `ambiguous-caller` | A call edge to the routine that is not certain, or an unresolved reference that carries its name. |
+| `ambiguous-caller` | A call edge to the routine that is not certain, or an unresolved reference that carries its name. On an index built without the platform library the refusal adds `hint: re-index with the platform library: drag-lint index --project <dproj> --library-db <library db>` (also the `hint` field of `--json`); with the library built in, there is no hint. |
 | `method-pointer` | The routine is used other than as a call (`@Routine`, an event assignment, a property accessor). |
 | `dfm-handler` | A `.dfm` binds an event to the routine. |
 | `overload-collision` | The new signature equals a sibling overload's. |

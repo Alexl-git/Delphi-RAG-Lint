@@ -878,6 +878,9 @@ uses
   DLT.V240stalereidx24.Reindex in 'areas\v240stalereidx24\DLT.V240stalereidx24.Reindex.pas',
   DLT.Area.V250staledbnotice25 in 'areas\v250staledbnotice25\DLT.Area.V250staledbnotice25.pas',
   DLT.V250staledbnotice25.Missing in 'areas\v250staledbnotice25\DLT.V250staledbnotice25.Missing.pas';
+  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.Area.V250ambighint25 in 'areas\v250ambighint25\DLT.Area.V250ambighint25.pas',
+  DLT.V250ambighint25.Hint in 'areas\v250ambighint25\DLT.V250ambighint25.Hint.pas';
 
 const
   EXIT_FAILED = 1;

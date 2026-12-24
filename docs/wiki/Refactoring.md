@@ -63,6 +63,7 @@ Every page above lists its full set. The common ones:
 | `outside-roots` | the edit would land outside the project's folders | all |
 | `no-library` | the proof needs the platform library database (`--library-db`) | Rename |
 | `ambiguous-caller`, `ambiguous-call`, `ambiguous-reference` | a reference of that name is unresolved, so it may be a call that would be left behind | Change Signature, Create Overload, Move Member |
+| (hint line under the three `ambiguous-*` codes) | 2.5: when the project index was built WITHOUT the platform library (schema_meta `external_stores` empty), the refusal ends with `hint: re-index with the platform library: drag-lint index --project <dproj> --library-db <library db>` (text, the `hint` field of `--json`, and the `--preview-json` reason the plugin shows); an index built with the library carries none | Change Signature, Create Overload, Move Member |
 | `override-family`, `interface-method`, `published-method`, `dfm-handler` | the routine is a contract with a base class, an interface or a form | Change Signature, Create Overload |
 | `param-read` | a parameter to remove is read by the body | Change Signature |
 | `name-taken`, `name-clash`, `overload-collision` | the new name or signature already exists in that scope | Rename, Extract, Move Member, Create Overload |
