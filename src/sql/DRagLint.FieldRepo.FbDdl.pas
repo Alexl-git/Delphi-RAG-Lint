@@ -207,8 +207,10 @@ type
   { an INSERT judged after the last file: only then its table's key is known }
   TInsert = record
     Table: string;
-    Columns, Values: TArray<string>;
-    FileName, Statement: string;
+    Columns: TArray<string>;
+    Values: TArray<string>;
+    FileName: string;
+    Statement: string;
     Line: Integer;
   end;
 
@@ -237,7 +239,7 @@ type
     function ParseInsert: Boolean;
     function KeyOf(const pTable: string): TArray<string>;
     function DefaultOf(const pTable, pColumn: string): string;
-    function KeepNoneRecord(const pInsert: TInsert): Boolean;
+    function NoneRecordOf(const pInsert: TInsert): TArray<TNoneRecord>;
     procedure ApplyInserts;
     procedure Fail(pLine: Integer; const pMsg: string);
     procedure AddUnknown(const pFile: string; pLine: Integer; const pText: string);
@@ -1485,7 +1487,7 @@ function TDdlParser.KeyOf(const pTable: string): TArray<string>;
 begin
   Result := nil;
   for var VConstraint: TFbConstraint in FConstraints do
-    if (VConstraint.Kind = 'PK') and SameText(VConstraint.TableName, pTable) then
+    if SameText(VConstraint.Kind, 'PK') and SameText(VConstraint.TableName, pTable) then
       Exit(VConstraint.Columns);
 end;
 
@@ -1500,41 +1502,43 @@ begin
     Result := Trim(Copy(Result, Length(DEFAULT_PREFIX) + 1, MaxInt));
 end;
 
-{ True when the INSERT is the first none record of its table and could be kept }
-function TDdlParser.KeepNoneRecord(const pInsert: TInsert): Boolean;
-var
-  VKnown: TNoneRecord;
+{ the none record the INSERT is, as one element; nil when it is none, or its table has one already }
+function TDdlParser.NoneRecordOf(const pInsert: TInsert): TArray<TNoneRecord>;
 begin
+  Result := nil;
   var VKey: TArray<string> := KeyOf(pInsert.Table);
-  if (VKey = nil) or FindNoneRecord(FNone, pInsert.Table, VKnown) then
-    Exit(False);
+  if (VKey = nil) or (NoneRecordIndex(FNone, pInsert.Table) >= 0) then
+    Exit;
   var VKeys: Integer := 0;
   var VPairs: TArray<string> := nil;
   for var VIdx: Integer := 0 to High(pInsert.Columns) do
   begin
     var VIsKey: Boolean := MatchText(pInsert.Columns[VIdx], VKey);
     if VIsKey and not IsNoneKey(pInsert.Values[VIdx]) then
-      Exit(False);
+      Exit;
     if VIsKey then
       Inc(VKeys);
     if VIsKey or (pInsert.Values[VIdx] <> DefaultOf(pInsert.Table, pInsert.Columns[VIdx])) then
       VPairs := VPairs + [pInsert.Columns[VIdx] + '=' + pInsert.Values[VIdx]];
   end;
-  Result := VKeys = Length(VKey);
-  if Result then
+  if VKeys = Length(VKey) then
     try
-      FNone := FNone + ParseNoneRecords([pInsert.Table + ':' + string.Join(';', VPairs)]);
+      Result := ParseNoneRecords([pInsert.Table + ':' + string.Join(';', VPairs)]);
     except
       on ENoneRecordError do
-        Result := False; { a value that is no literal, or too long to keep: the statement is listed as unknown }
+        Result := nil; { a value that is no literal, or too long to keep: the statement is listed as unknown }
     end;
 end;
 
 procedure TDdlParser.ApplyInserts;
 begin
   for var VInsert: TInsert in FInserts do
-    if not KeepNoneRecord(VInsert) then
+  begin
+    var VRecord: TArray<TNoneRecord> := NoneRecordOf(VInsert);
+    if VRecord = nil then
       AddUnknown(VInsert.FileName, VInsert.Line, VInsert.Statement);
+    FNone := FNone + VRecord;
+  end;
 end;
 
 function TDdlParser.IsPsqlModule: Boolean;

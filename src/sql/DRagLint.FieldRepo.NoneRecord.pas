@@ -52,9 +52,8 @@ function ParseNoneRecords(const pOptions: TArray<string>): TArray<TNoneRecord>;
 /// <summary>Finds the record of a table.</summary>
 /// <param name="pRecords">The records to search.</param>
 /// <param name="pTable">Table name; compared without case.</param>
-/// <param name="pRecord">Receives the record; empty when there is none.</param>
-/// <returns>True when pRecords has the table, also with IsOff.</returns>
-function FindNoneRecord(const pRecords: TArray<TNoneRecord>; const pTable: string; out pRecord: TNoneRecord): Boolean;
+/// <returns>Its index in pRecords, also with IsOff; -1 when there is none.</returns>
+function NoneRecordIndex(const pRecords: TArray<TNoneRecord>; const pTable: string): Integer;
 
 /// <summary>The records in force: the saved ones with the ones of this run on top.</summary>
 /// <param name="pSaved">The saved records.</param>
@@ -111,12 +110,15 @@ begin
 end;
 
 function TNoneRecord.Text: string;
+var
+  Pairs: TArray<string>;
 begin
   if IsOff then
     Exit(NONE_RECORD_OFF);
-  Result:= '';
+  SetLength(Pairs, Length(Columns));
   for var I: Integer:= 0 to High(Columns) do
-    Result:= Result + (if I = 0 then '' else ';') + Columns[I] + '=' + Values[I];
+    Pairs[I]:= Columns[I] + '=' + Values[I];
+  Result:= string.Join(';', Pairs);
 end;
 
 { the parts between the ';' that stand outside quoted text }
@@ -124,20 +126,18 @@ function SplitPairs(const pText: string): TArray<string>;
 begin
   Result:= nil;
   var Quoted: Boolean:= False;
-  var Part: string:= '';
-  for var Ch: Char in pText do
+  var From: Integer:= 0;
+  for var I: Integer:= 0 to pText.Length - 1 do
   begin
-    if Ch = QUOTE then
+    if pText.Chars[I] = QUOTE then
       Quoted:= not Quoted;
-    if (Ch = ';') and not Quoted then
+    if (pText.Chars[I] = ';') and not Quoted then
     begin
-      Result:= Result + [Part.Trim];
-      Part:= '';
-    end
-    else
-      Part:= Part + Ch;
+      Result:= Result + [pText.Substring(From, I - From).Trim];
+      From:= I + 1;
+    end;
   end;
-  Result:= Result + [Part.Trim];
+  Result:= Result + [pText.Substring(From).Trim];
 end;
 
 procedure ReadPair(var pRecord: TNoneRecord; const pPair: string);
@@ -156,7 +156,7 @@ begin
 end;
 
 { one TABLE:COLUMN=value;... or TABLE:off }
-function ParseNoneRecord(const pOption: string): TNoneRecord;
+function ParseNoneRecord(const pOption: string): TNoneRecord;  // dl:ok duplicate-code -- REVIEWED 2026-12-24 ORMNONE26: the frame of ParseDomainBind (NAME:key=value, off / none); the two differ in the pair syntax, the error class and every message, a shared routine would take all of them as parameters
 begin
   Result:= Default(TNoneRecord);
   var At: Integer:= pOption.IndexOf(':');
@@ -178,38 +178,30 @@ begin
 end;
 
 function ParseNoneRecords(const pOptions: TArray<string>): TArray<TNoneRecord>;
-var
-  Known: TNoneRecord;
 begin
   Result:= nil;
   for var Option: string in pOptions do
   begin
     var Rec: TNoneRecord:= ParseNoneRecord(Option);
-    if FindNoneRecord(Result, Rec.Table, Known) then
+    if NoneRecordIndex(Result, Rec.Table) >= 0 then
       Refuse(Rec.Table, 'the table is given twice; put all columns into one record');
     Result:= Result + [Rec];
   end;
 end;
 
-function FindNoneRecord(const pRecords: TArray<TNoneRecord>; const pTable: string; out pRecord: TNoneRecord): Boolean;
+function NoneRecordIndex(const pRecords: TArray<TNoneRecord>; const pTable: string): Integer;
 begin
-  pRecord:= Default(TNoneRecord);
-  Result:= False;
-  for var Rec: TNoneRecord in pRecords do
-    if SameText(Rec.Table, pTable) then
-    begin
-      pRecord:= Rec;
-      Exit(True);
-    end;
+  for var I: Integer:= 0 to High(pRecords) do
+    if SameText(pRecords[I].Table, pTable) then
+      Exit(I);
+  Result:= -1;
 end;
 
 function MergeNoneRecords(const pSaved, pRun: TArray<TNoneRecord>): TArray<TNoneRecord>;
-var
-  Known: TNoneRecord;
 begin
   Result:= nil;
   for var Rec: TNoneRecord in pSaved do
-    if not FindNoneRecord(pRun, Rec.Table, Known) then
+    if NoneRecordIndex(pRun, Rec.Table) < 0 then
       Result:= Result + [Rec];
   for var Rec: TNoneRecord in pRun do
     if not Rec.IsOff then
@@ -238,7 +230,7 @@ procedure SaveNoneRecords(pRepo: TFDConnection; const pRecords: TArray<TNoneReco
 begin
   for var Rec: TNoneRecord in pRecords do
   begin
-    pRepo.ExecSQL('DELETE FROM DL_META WHERE upper(META_KEY) = upper(:K)', [NONE_RECORD_META_PREFIX + Rec.Table]);
+    pRepo.ExecSQL('DELETE FROM DL_META WHERE upper(META_KEY) = upper(:K)', [NONE_RECORD_META_PREFIX + Rec.Table]);  // dl:ok query-in-loop@20c6 -- REVIEWED 2026-12-24 ORMNONE26: one SQLite delete per given record, a handful per run; each table name is its own parameter
     if not Rec.IsOff then
       SetRepoMeta(pRepo, NONE_RECORD_META_PREFIX + Rec.Table, Rec.Text);
   end;

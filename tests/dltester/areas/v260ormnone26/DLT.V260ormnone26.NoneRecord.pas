@@ -62,7 +62,7 @@ uses
   Winapi.Windows, System.SysUtils, System.IOUtils, System.RegularExpressions, DLT.Paths, DLT.T3s1.Common;
 
 const
-  FB_CANDIDATES: array[0..1] of string = ('C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0');  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-24 ORMNONE26: installed-Firebird probe, nothing is written there
+  FB_CANDIDATES: array[0..1] of string = ('C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0');
   FIXTURE_DIR = 'tests\dltester\areas\v260ormnone26\fixture';
   REPO = 'r.dlrepo';
   OPT = '--none-record';
@@ -92,8 +92,9 @@ procedure NewEmbed(const pSrc, pTarget: string);
 begin
   for var D: string in ['plugins', 'intl', 'tzdata'] do
     TDirectory.CreateDirectory(TPath.Combine(pTarget, D));
+  var Wanted: TRegEx:= TRegEx.Create('^(icu.*|msvcp.*|vcruntime.*|zlib.*|fbclient\.dll|firebird\.msg|ib_util\.dll|plugins\.conf|isql\.exe)$', [roIgnoreCase]);
   for var F: string in TDirectory.GetFiles(pSrc) do
-    if TRegEx.IsMatch(TPath.GetFileName(F), '^(icu.*|msvcp.*|vcruntime.*|zlib.*|fbclient\.dll|firebird\.msg|ib_util\.dll|plugins\.conf|isql\.exe)$', [roIgnoreCase]) then
+    if Wanted.IsMatch(TPath.GetFileName(F)) then
       TFile.Copy(F, TPath.Combine(pTarget, TPath.GetFileName(F)), True);
   TFile.Copy(TPath.Combine(pSrc, 'plugins\engine13.dll'), TPath.Combine(pTarget, 'plugins\engine13.dll'), True);
   for var D: string in ['intl', 'tzdata'] do
@@ -106,10 +107,11 @@ end;
 { the INSERT lines of a phase file }
 function Inserts(const pText: string): string;
 begin
-  Result:= '';
+  var Lines: TArray<string>:= nil;
   for var Line: string in pText.Split([#13#10]) do
     if Line.StartsWith(INSERT_WORD) then
-      Result:= Result + Line + #10;
+      Lines:= Lines + [Line + #10];
+  Result:= string.Join('', Lines);
 end;
 
 function TDLV260OrmNone26.P(const pName: string): string;
@@ -195,10 +197,11 @@ begin
     TFile.WriteAllText(P('child.sql'), 'INSERT INTO CITY (ID, COUNTRY_ID, MEASURE_CODE) VALUES (1, 0, ''N/A'');'#13#10'COMMIT;'#13#10, TEncoding.ASCII);
     TFile.WriteAllText(P('read.sql'), 'SELECT ''ROW='' || P.ID || ''|'' || P.NAME || ''|'' || P.CODE || ''|'' || ASCII_VAL(P.KIND) || ''|'' || P.RANK_NO || ''|'' || ' +
       'M.LABEL FROM CITY C JOIN COUNTRY P ON P.ID = C.COUNTRY_ID JOIN MEASURE M ON M.CODE = C.MEASURE_CODE;'#13#10, TEncoding.ASCII);
-    Result:= Isql([], P('create.sql'));
+    var Said: TArray<string>:= [Isql([], P('create.sql'))];
     for var F: string in [P(pOut + '\' + PHASE_FILES[PHASE_TABLES]), P(pOut + '\' + PHASE_FILES[PHASE_BEFORE_KEYS]), P('child.sql'),
       P(pOut + '\' + PHASE_FILES[PHASE_KEYS]), P('read.sql')] do
-      Result:= Result + Isql([P(pDb)], F);
+      Said:= Said + [Isql([P(pDb)], F)];
+    Result:= string.Join('', Said);
   finally
     SetEnvironmentVariable('FIREBIRD', (if Saved = '' then nil else PChar(Saved)));
   end;

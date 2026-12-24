@@ -188,11 +188,11 @@ begin
 end;
 
 { --apply keeps the none records of the script; a --select file names schema changes only }
-procedure KeepNoneRecords(pRepo: TFDConnection; const pNone: TArray<TNoneRecord>; pSelected, pJson: Boolean);
+procedure KeepNoneRecords(pRepo: TFDConnection; const pNone: TArray<TNoneRecord>; const pSelectFile: string; pJson: Boolean);
 begin
   if pNone = nil then
     Exit;
-  if pSelected then
+  if pSelectFile <> '' then
     Say(pJson, 'none records: not written (--select names schema changes only; use --apply)')
   else
   begin
@@ -247,7 +247,7 @@ begin
     if (VMode = ssmSeed) and (pModel.Source = 'live') then
       SetRepoMeta(VRepo, 'source_database', pModel.Database);
     PrintApplied(VRes, VMode = ssmSeed, pJson);
-    KeepNoneRecords(VRepo, pNone, pSelectFile <> '', pJson);
+    KeepNoneRecords(VRepo, pNone, pSelectFile, pJson);
   finally
     VRepo.Free;
   end;

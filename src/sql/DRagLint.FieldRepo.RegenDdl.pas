@@ -14,7 +14,7 @@ interface
 
 uses
   DRagLint.FieldRepo.FbSchemaRead,
-  DRagLint.FieldRepo.NoneRecord;
+  DRagLint.FieldRepo.NoneRecord;  // dl:ok uses-global-census -- REVIEWED 2026-12-24 ORMNONE26: the word off has one source, the unit that reads it; the refusal names it
 
 const
   /// <summary>File name of phase 1 (domains, tables, computed columns, primary keys).</summary>
@@ -70,7 +70,7 @@ function ByteLiteralModel(const pModel: TFbSchemaModel; out pChanges: TArray<str
 /// <remarks>Deterministic: the same model gives the same bytes. Triggers, procedures, views and grants are not part
 /// of it (regen-plan reads them from a --source).</remarks>
 function BuildPhasedDdl(const pModel: TFbSchemaModel; pConstraintsLate: Boolean; const pRepoName: string;
-  const pByteNotes: TArray<string>; const pNoneRecords: TArray<TNoneRecord> = nil): TArray<TRgDdlFile>;  // dl:ok default-parameter -- REVIEWED 2026-12-24 ORMNONE26: a trailing default keeps every earlier caller; nil means what they had
+  const pByteNotes: TArray<string>; const pNoneRecords: TArray<TNoneRecord> = nil): TArray<TRgDdlFile>;  // dl:ok default-parameter@d975 -- REVIEWED 2026-12-24 ORMNONE26: a trailing default keeps every earlier caller; nil means what they had
 
 implementation
 
@@ -373,7 +373,9 @@ end;
 { the INSERT of one none record; pTable is the table as the model spells it }
 function NoneInsert(const pModel: TFbSchemaModel; const pRecord: TNoneRecord; const pTable: string): string;
 var
-  VNames, VValues, VMissing: TArray<string>;
+  VNames: TArray<string>;
+  VValues: TArray<string>;
+  VMissing: TArray<string>;
   VOverride: string;
 begin
   var VStored: TArray<TFbColumn> := TableColumns(pModel, pTable, False);
@@ -406,11 +408,9 @@ end;
 
 { one INSERT per record, in the order of the model's tables; a record whose table is not created is refused }
 function NoneInserts(const pModel: TFbSchemaModel; const pRecords: TArray<TNoneRecord>): TArray<string>;
-var
-  VRecord: TNoneRecord;
 begin
   Result := nil;
-  for VRecord in pRecords do
+  for var VRecord: TNoneRecord in pRecords do
   begin
     var VFound: Boolean := False;
     for var VTable: TFbTable in pModel.Tables do
@@ -420,15 +420,20 @@ begin
         [VRecord.Table, NONE_RECORD_OFF]));
   end;
   for var VTable: TFbTable in pModel.Tables do
-    if FindNoneRecord(pRecords, VTable.Name, VRecord) then
-      Result := Result + [NoneInsert(pModel, VRecord, VTable.Name)];
+  begin
+    var VIndex: Integer := NoneRecordIndex(pRecords, VTable.Name);
+    if VIndex >= 0 then
+      Result := Result + [NoneInsert(pModel, pRecords[VIndex], VTable.Name)];
+  end;
 end;
 
 function BuildPhasedDdl(const pModel: TFbSchemaModel; pConstraintsLate: Boolean; const pRepoName: string;
   const pByteNotes: TArray<string>; const pNoneRecords: TArray<TNoneRecord>): TArray<TRgDdlFile>;
 var
   VModel: TFbSchemaModel;
-  VLate, VOne, VTwo, VThree, VNone, VNoneLine: TArray<string>;
+  VLate, VOne, VTwo, VThree: TArray<string>;
+  VNone: TArray<string>;
+  VNoneLine: TArray<string>;
   VDomain: TFbDomain;
   VTable: TFbTable;
   VGenerator: TFbGenerator;
