@@ -7,7 +7,8 @@ unit DLB.Prepare;
 interface
 
 uses
-  System.SysUtils;
+  System.SysUtils,
+  DLB.Programs;
 
 type
   /// <summary>Options of the prepare verb.</summary>
@@ -22,7 +23,7 @@ type
     SkipSelfIndex: Boolean;
     /// <summary>Never replace an engine in third_party\dll-win64.</summary>
     KeepDeployedExe: Boolean;
-    /// <summary>calls, stub, switch: only these; empty = everything.</summary>
+    /// <summary>Only these steps (DLB_PREPARE_STEPS); empty = everything.</summary>
     Only: TArray<string>;
   end;
 
@@ -39,6 +40,8 @@ type
     procedure Wrapped(const pName, pCmd: string);
     procedure Engine(const pArgs: array of string);
     procedure Artifacts;
+    procedure WindowProgram(const pProgram: TDLBProgram);
+    procedure GlyphChecker;
     procedure TestExes;
     procedure Inputs;
     procedure SelfIndex;
@@ -54,7 +57,7 @@ type
 
 const
   /// <summary>The steps Only can name.</summary>
-  DLB_PREPARE_STEPS: array[0..2] of string = ('calls', 'stub', 'switch');
+  DLB_PREPARE_STEPS: array[0..5] of string = ('calls', 'stub', 'switch', 'console', 'viewhost', 'glyph');
 
 implementation
 
@@ -80,6 +83,8 @@ const
   MSBUILD = 'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal ';
   MODULE_PREFIX = 'dl-data-';
   DATA_MODULES: array[0..1] of string = ('dl-data-fake.exe', 'dl-data-firebird.exe');
+  GLYPH_DIR = 'tests\tools\checkers\';
+  DX_LIB = 'C:\Program Files (x86)\DevExpress\VCL\Library\RS37\Win64';  // dl:ok hardcoded-absolute-path@9d3d -- REVIEWED 2026-12-24 PSCLOSE26: a deliberate developer machine default of the test driver
   VERSION_UNIT = 'src\core\DRagLint.Core.Model.pas';
   TEST_EXES: array[0..4] of string = ('V164RepoFacts', 'V164RepoDfm', 'V164RepoLookup', 'V165RepoExt', 'V165RepoExt2');
 
@@ -181,8 +186,57 @@ begin
       begin
         Wrapped('switch', MSBUILD + 'src\tools\lsp-switch\drag-lint-switch.dproj');
       end);
+  if Wants('console') then WindowProgram(TDLBProgram.Console);
+  if Wants('viewhost') then WindowProgram(TDLBProgram.ViewHost);
+  if Wants('glyph') then GlyphChecker;
 end;
 
+{ Built once, here: shards that each ran the batch file wrote the same exe, or met one that another shard had started. }
+procedure TDLBPrepare.WindowProgram(const pProgram: TDLBProgram);
+begin
+  SetEnvironmentVariable(PChar(pProgram.Flag), nil); { set, the batch file would keep the exe that has to go }
+  var Reason: string:= pProgram.Stale(FOpt.Repo);
+  if (Reason <> '') and TFile.Exists(pProgram.Path(FOpt.Repo)) then
+  begin
+    Say('stale   ' + Reason);
+    TFile.Delete(pProgram.Path(FOpt.Repo));
+  end;
+  var Bat: string:= Repo(pProgram.Bat);
+  Need(pProgram.Exe,
+    procedure
+    begin
+      Wrapped(ChangeFileExt(ExtractFileName(Bat), ''), 'call "' + Bat + '"');
+    end);
+  if pProgram.Stale(FOpt.Repo) = '' then SetEnvironmentVariable(PChar(pProgram.Flag), '1'); { the runners and shards inherit it }
+end;
+
+{ Reads converted glyphs with the real DevExpress classes, so it exists only where DevExpress is installed. }
+procedure TDLBPrepare.GlyphChecker;
+const
+  CHECKER = 'GlyphDecodeCheck';
+begin
+  if not TDirectory.Exists(DX_LIB) then
+  begin
+    Say(Format('MISSING-INPUT %s.exe: no DevExpress in %s (the glyph decode checks will SKIP)', [CHECKER, DX_LIB]));
+    Exit;
+  end;
+  var Source: string:= Repo(GLYPH_DIR + CHECKER + '.dpr');
+  var OutDir: string:= Repo(GLYPH_DIR + 'Win64\Debug');
+  var Built: string:= TPath.Combine(OutDir, CHECKER + '.exe');
+  if TFile.Exists(Built) and (TFile.GetLastWriteTimeUtc(Built) < TFile.GetLastWriteTimeUtc(Source)) then
+  begin
+    Say('stale   ' + ExtractFileName(Built));
+    TFile.Delete(Built);
+  end;
+  Need(GLYPH_DIR + 'Win64\Debug\' + CHECKER + '.exe',
+    procedure
+    begin
+      var Dcu: string:= TPath.Combine(FWork, 'dcu-glyph');
+      TDirectory.CreateDirectory(OutDir);
+      TDirectory.CreateDirectory(Dcu);
+      Wrapped('glyph', Format('dcc64 -Q -B -NSSystem;Vcl;Winapi;System.Win;Vcl.Imaging -NU"%s" -E"%s" -U"%s" -R"%s" "%s"', [Dcu, OutDir, DX_LIB, DX_LIB, Source]));
+    end);
+end;
 procedure TDLBPrepare.TestExes;
 begin
   Need('src\tools\uri-handler\Win64\Debug\drag-lint-open.exe',
@@ -276,7 +330,7 @@ begin
   for var S: string in FOpt.Only do
     if not MatchText(S, DLB_PREPARE_STEPS) then
     begin
-      Say('--only: unknown step ' + S + ' (calls, stub, switch)');
+      Say('--only: unknown step ' + S + ' (' + string.Join(', ', DLB_PREPARE_STEPS) + ')');
       Exit(EXIT_USAGE);
     end;
   TDLBEngine.NoErrorPopup;

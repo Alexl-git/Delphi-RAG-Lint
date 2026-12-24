@@ -34,6 +34,7 @@ uses
   System.IOUtils,
   DLB.Battery,
   DLB.Build,
+  DLB.Engine,
   DLB.Glob,
   DLB.Parity,
   DLB.Prepare,
@@ -249,7 +250,7 @@ begin
     '       DLBattery.exe build     build DLTester and stage it as an engine home',
     '         [--tester DLTester1] [--rebuild] [--no-eurekalog] [--eurekalog-dir <dir>]',
     '       DLBattery.exe prepare   make the untracked artifacts the battery needs',
-    '         [--exe <drag-lint.exe>] [--force] [--skip-self-index] [--keep-deployed-exe] [--only calls,stub,switch]',
+    '         [--exe <drag-lint.exe>] [--force] [--skip-self-index] [--keep-deployed-exe] [--only calls,stub,switch,console,viewhost,glyph]',
     '       DLBattery.exe tiers     write tests\battery-tiers.tsv',
     '         [--add-missing] [--timings <results.csv>] [--slow-sec N] [--lintall-sec N] [--manifest <tsv>] [--overrides <tsv>]',
     '       DLBattery.exe gen-dproj rewrite the search path of DLTester1.dproj (index only)',
@@ -266,6 +267,7 @@ type
 var
   Verb: TVerb;
 begin
+  TDLBEngine.NoErrorPopup; { every verb starts children, and they inherit it }
   if TDLBParityCli.Wants(pArgs) then Exit(TDLBParityCli.Main(pArgs));
   var First: string:= if Length(pArgs) > 0 then pArgs[0].ToLower else '';
   if MatchStr(First, ['--help', '-h', '/?', 'help']) then

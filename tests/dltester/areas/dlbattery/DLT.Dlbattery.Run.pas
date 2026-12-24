@@ -31,6 +31,10 @@ type
     [Test] procedure MissingInputAndStrict;
     /// <summary>A missing prerequisite stops the run before any runner starts, exit 2.</summary>
     [Test] procedure MissingPrerequisiteRefuses;
+    /// <summary>A runner is started without error boxes, so a program that lacks a DLL ends with an exit code and does not wait for a click.</summary>
+    [Test] procedure RunnersHaveNoErrorBoxes;
+    /// <summary>A battery that runs inside another one (DRAGLINT_BATTERY_PREPARED is set) does not prepare again.</summary>
+    [Test] procedure NestedBatteryDoesNotPrepare;
     /// <summary>A pattern that selects no runner is refused, exit 2.</summary>
     [Test] procedure EmptySelectionRefuses;
   end;
@@ -38,6 +42,7 @@ type
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
   DLT.T4e.BuiltExes,
@@ -172,6 +177,39 @@ begin
   Assert.AreEqual(EXIT_REFUSED, R.ExitCode, R.Both);
   Assert.Contains(R.StdOut, 'the tool');
   Assert.DoesNotContain(R.StdOut, 'BATTERY STARTED');
+end;
+
+procedure TDLTDlbatteryRunTest.RunnersHaveNoErrorBoxes;
+const
+  NO_BOXES = SEM_NOGPFAULTERRORBOX or SEM_NOOPENFILEERRORBOX; { pwsh sets SEM_FAILCRITICALERRORS itself, so that one proves nothing }
+begin
+  var F: string:= TPath.Combine(FTree, 'tests\gamma\run_errormode.ps1');
+  TFile.WriteAllText(F, 'Add-Type -Namespace T -Name M -MemberDefinition ''[DllImport("kernel32.dll")] public static extern uint GetErrorMode();'''#13#10 +
+    'exit ([T.M]::GetErrorMode() -band ' + NO_BOXES.ToString + ')'#13#10, TEncoding.ASCII);
+  var Before: UINT:= SetErrorMode(0); { a child inherits the mode; this process has its own from the battery that started it }
+  try
+    Run('errormode', ['--include', 'run_errormode']);
+  finally
+    SetErrorMode(Before);
+    TFile.Delete(F);
+  end;
+  Assert.AreEqual(Format('tests/gamma/run_errormode.ps1 FAIL %d'#10, [NO_BOXES]), CsvRows(TPath.Combine(ExtractFileDir(FTree), 'errormode\results.csv')), 'the runner exits with the two bits it has');
+end;
+
+procedure TDLTDlbatteryRunTest.NestedBatteryDoesNotPrepare;
+const
+  PREPARED = 'DRAGLINT_BATTERY_PREPARED';
+begin
+  var Before: string:= GetEnvironmentVariable(PREPARED);
+  SetEnvironmentVariable(PREPARED, '1');
+  try
+    var R: TDLProcResult:= RunDLBattery(['--repo', FTree, '--tier', 'all', '--heartbeat-min', '0', '--log-dir', TPath.Combine(ExtractFileDir(FTree), 'nested'),
+      '--include', 'run_rootlevel'], FTree, LIMIT_MS);
+    Assert.Contains(R.StdOut, '1 pass / 0 skip', 'control: the runner ran');
+    Assert.DoesNotContain(R.StdOut, '[prepare]');
+  finally
+    SetEnvironmentVariable(PREPARED, if Before = '' then nil else PChar(Before));
+  end;
 end;
 
 procedure TDLTDlbatteryRunTest.EmptySelectionRefuses;

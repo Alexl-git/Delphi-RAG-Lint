@@ -23,6 +23,8 @@ type
     [Test] procedure ScopeLimitsRows;
     /// <summary>A missing input is reported; control: present on disk -> ExportEnv sets its var and it is no longer missing.</summary>
     [Test] procedure MissingInputReportedAndExported;
+    /// <summary>An input path that is not absolute is looked for below the repo. Control: an absolute one is not.</summary>
+    [Test] procedure RelativeInputIsBelowTheRepo;
     /// <summary>A SKIP reason naming an input's marker is classified; an unrelated one is not.</summary>
     [Test] procedure SkipForMissingInputClassified;
     /// <summary>A named shard gets max(requested, file); an unnamed shard keeps the request; control: no file text = request.</summary>
@@ -120,6 +122,13 @@ begin
   end;
 end;
 
+procedure TInputsTests.RelativeInputIsBelowTheRepo;
+begin
+  var Rows: TArray<TDLBInputRow>:= TDLBInputs.Parse(Row('input', 'tool', '-', 'tests\x\tool.exe', 'tool.exe is not built', '-') + Row('input', 'data', '-', 'D:\d', '-', '-'));
+  Assert.AreEqual('C:\repo\tests\x\tool.exe', TDLBInputs.Resolve(Rows[0], 'C:\repo'));
+  Assert.AreEqual('D:\d', TDLBInputs.Resolve(Rows[1], 'C:\repo'), 'control');
+end;
+
 procedure TInputsTests.SkipForMissingInputClassified;
 begin
   var Rows: TArray<TDLBInputRow>:= TDLBInputs.Parse(Row('input', 'Loader2019 copy', 'DL_PS2507_CYC_LOADER', 'D:\l', 'DL_PS2507_CYC_LOADER', '-'));
@@ -152,6 +161,7 @@ begin
   var Names: string:= '|' + string.Join('|', NameList) + '|';
   for var N: string in ['LspStubServer.exe', 'drag-lint-switch.exe', 'stub-engine.exe'] do
     Assert.IsTrue(Names.Contains('|' + N + '|'), 'prereq row ' + N);
+  Assert.AreEqual('GlyphDecodeCheck.exe (needs DevExpress)', TDLBInputs.SkipInput(Rows, 'SKIP: GlyphDecodeCheck.exe is not built (tests\battery.bat prepare)'), 'the skipped glyph checks are named');
   Assert.AreEqual(3, Markers, 'three optional inputs with env + marker (Loader2019, old tree-sitter-dfm.dll, CLIENT-Micronite2027)');
   var Caps: string:= TFile.ReadAllText(TPath.Combine(Dir, 'shard-caps.tsv'));
   Assert.AreEqual(30, TDLBInputs.ShardCapMin(Caps, 'parity', 15));

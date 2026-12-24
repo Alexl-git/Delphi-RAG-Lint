@@ -1,6 +1,6 @@
 unit DLT.T4cs1.BatteryPrepareGuard;
 
-/// <summary>DLBattery.exe makes the gitignored prerequisites by default (skipped only by --skip-prepare), and every one of them (tests\calls.sqlite for the MCP protocol test, LspStubServer.exe for the LSP proxy test, dl-data-fake.exe for the import-fields tests) has a line in DLB.Prepare whose test still names the artifact. Positive control: a text without the calls.sqlite line is reported.</summary>
+/// <summary>DLBattery.exe makes the gitignored prerequisites by default (skipped only by --skip-prepare), and every one of them (tests\calls.sqlite for the MCP protocol test, LspStubServer.exe for the LSP proxy test, dl-data-fake.exe for the import-fields tests, GlyphDecodeCheck.exe for the glyph strip test) has a line in DLB.Prepare whose test still names the artifact. Positive control: a text without the calls.sqlite line is reported.</summary>
 /// <remarks>From run_battery_prepare_guard.ps1 (1.20.5 #3). The default is read from TDLBOptions; the artifact rows from the source of DLB.Prepare, because running it would build them. No child process. Category t4cs1.</remarks>
 interface
 
@@ -45,16 +45,17 @@ const
   CALLS_TOKEN = 'tests\calls.sqlite';
   LSP_TOKEN = 'LspStubServer.exe';
   FAKE_TOKEN = 'dl-data-fake.exe';
+  GLYPH_TOKEN = 'GlyphDecodeCheck';
 
-/// <summary>What the prepare text lacks for the three tests.</summary>
+/// <summary>What the prepare text lacks for the tests that need a prepared file.</summary>
 function MissingRows(const pPrepText: string): TArray<string>;
 begin
   Result:= nil;
   // the lifecycle and mcp_protocol runners were retired into their twins (1.70): the twins now name LspStubServer.exe / calls.sqlite
   var Guards: TArray<string>:= ['tests\dltester\areas\t4fs5\DLT.T4fs5.McpProtocolGuard.pas', 'tests\dltester\areas\t4fs4\DLT.T4fs4.LspProxyLifecycleGuard.pas',
-    'tests\dltester\areas\v260fieldimp26\DLT.V260fieldimp26.TextSize.pas'];
-  var Leafs: TArray<string>:= ['calls.sqlite', 'LspStubServer.exe', 'dl-data-fake.exe'];
-  var Tokens: TArray<string>:= [CALLS_TOKEN, LSP_TOKEN, FAKE_TOKEN];
+    'tests\dltester\areas\v260fieldimp26\DLT.V260fieldimp26.TextSize.pas', 'tests\dltester\areas\t4ds1b\DLT.T4ds1b.ConvertGlyphStrip.pas'];
+  var Leafs: TArray<string>:= ['calls.sqlite', 'LspStubServer.exe', 'dl-data-fake.exe', 'GlyphDecodeCheck.exe'];
+  var Tokens: TArray<string>:= [CALLS_TOKEN, LSP_TOKEN, FAKE_TOKEN, GLYPH_TOKEN];
   for var R: Integer:= 0 to High(Guards) do
   begin
     var GText: string:= '';

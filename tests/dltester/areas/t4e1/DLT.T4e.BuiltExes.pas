@@ -20,11 +20,17 @@ uses
 /// <exception cref="EFileNotFoundException">The build failed, or another process held the mutex for longer than the wait limit.</exception>
 function EnsureBuilt(const pName, pRepo, pExe: string; const pStale, pBuild: TFunc<string>): string;
 
-/// <summary>dl-console.exe of this checkout (Win64 Debug), built with build\build_dl_console.bat when missing or older than its sources.</summary>
+/// <summary>dl-console.exe of this checkout (Win64 Debug): the one DLBattery.exe prepare built (DL_CONSOLE_PREBUILT=1), else built with build\build_dl_console.bat when it is stale (TDLBProgram.Stale).</summary>
 /// <returns>The path of the exe.</returns>
 /// <exception cref="EFileNotFoundException">The build failed.</exception>
 /// <exception cref="ET4eDcc">The compiler gate could not be entered.</exception>
 function DlConsoleExe: string;
+
+/// <summary>drag-lint-view.exe of this checkout (Win64 Debug): the prebuilt one (DL_VIEW_HOST_PREBUILT=1), else built with build\build_view_host.bat when it is stale.</summary>
+/// <returns>The path of the exe.</returns>
+/// <exception cref="EFileNotFoundException">The build failed.</exception>
+/// <exception cref="ET4eDcc">The compiler gate could not be entered.</exception>
+function ViewHostExe: string;
 
 /// <summary>DLBattery.exe of this checkout, built with tests\dltester\battery\build_dlbattery.bat when missing or older than its sources.</summary>
 /// <returns>The path of the exe.</returns>
@@ -46,12 +52,12 @@ uses
   Winapi.Windows,
   System.Hash,
   System.IOUtils,
+  DLB.Programs,
   DLT.Paths,
   DLT.T4e.Dcc;
 
 const
   WAIT_LIMIT_MS = 1_500_000; // the gate budget (10 min) and one build (15 min) of the holder
-  CONSOLE_DIR = 'src\tools\dl-console';
   BATTERY_DIR = 'tests\dltester\battery';
   OUTER_RUN_VARS: array[0..2] of string = ('DLTESTER_P4_RESULTS', 'DLTESTER_RESULTS', 'DLTESTER_AREAREG_REPORT');
 
@@ -79,34 +85,53 @@ begin
   end;
 end;
 
-{ A program built by a bat of this checkout; its exit code is the verdict. }
-function FromBat(const pName, pExeRel, pBatRel: string; const pSources: TArray<string>; const pMarkers: TArray<string>): string;
+{ Runs a build batch file of this checkout; '' when its exit code and its text say that it worked, else its output. }
+function BatError(const pBatRel, pDone: string): string;
 begin
-  var Exe: string:= TDLPaths.Repo(pExeRel);
-  var Bat: string:= TDLPaths.Repo(pBatRel);
-  Result:= EnsureBuilt(pName, TDLPaths.RepoRoot, Exe,
+  var R: TDLProcResult:= TT4eDcc.RunRepoBat(TDLPaths.Repo(pBatRel), []);
+  Result:= if (R.ExitCode = 0) and TT4eDcc.BuildOk(R.Both, [pDone], '\[dcc\w*\] Error|: error ') then '' else pBatRel + sLineBreak + R.Both;
+end;
+
+{ A window program: every shard gets the exe that prepare built, and only a run without prepare builds one itself. }
+function ProgramExe(const pProgram: TDLBProgram): string;
+begin
+  var P: TDLBProgram:= pProgram;
+  var Root: string:= TDLPaths.RepoRoot;
+  if P.Prebuilt(Root) then Exit(P.Path(Root));
+  Result:= EnsureBuilt(P.Name, Root, P.Path(Root),
     function: string
     begin
-      Result:= if TT4eDcc.Fresh(Exe, Bat, pSources) then '' else ExtractFileName(Exe) + ' is missing or older than its sources';
+      Result:= if GetEnvironmentVariable('DLTESTER_T4E_REBUILD') = '1' then 'DLTESTER_T4E_REBUILD=1' else P.Stale(Root);
     end,
     function: string
     begin
-      var R: TDLProcResult:= TT4eDcc.RunRepoBat(Bat, []);
-      Result:= if (R.ExitCode = 0) and TT4eDcc.BuildOk(R.Both, pMarkers, '\[dcc\w*\] Error|: error ') then '' else pBatRel + sLineBreak + R.Both;
+      Result:= BatError(P.Bat, P.Done);
     end);
 end;
 
 function DlConsoleExe: string;
 begin
-  Result:= FromBat('DlConsole', CONSOLE_DIR + '\Win64\Debug\dl-console.exe', 'build\build_dl_console.bat',
-    [TDLPaths.Repo(CONSOLE_DIR), TDLPaths.Repo('src\delphi-plugin'), TDLPaths.Repo('src\common'), TDLPaths.Repo('src\core')], ['OK: built Win64 Debug dl-console.exe']);
+  Result:= ProgramExe(TDLBProgram.Console);
+end;
+
+function ViewHostExe: string;
+begin
+  Result:= ProgramExe(TDLBProgram.ViewHost);
 end;
 
 function DLBatteryExe: string;
 begin
-  Result:= FromBat('DLBattery', BATTERY_DIR + '\Win64\Debug\DLBattery.exe', BATTERY_DIR + '\build_dlbattery.bat', [TDLPaths.Repo(BATTERY_DIR)], ['BUILD_EXITCODE=0']);
+  var Exe: string:= TDLPaths.Repo(BATTERY_DIR + '\Win64\Debug\DLBattery.exe');
+  Result:= EnsureBuilt('DLBattery', TDLPaths.RepoRoot, Exe,
+    function: string
+    begin
+      Result:= if TT4eDcc.Fresh(Exe, TDLPaths.Repo(BATTERY_DIR + '\build_dlbattery.bat'), [TDLPaths.Repo(BATTERY_DIR)]) then '' else 'DLBattery.exe is missing or older than its sources';
+    end,
+    function: string
+    begin
+      Result:= BatError(BATTERY_DIR + '\build_dlbattery.bat', 'BUILD_EXITCODE=0');
+    end);
 end;
-
 function RunDLBattery(const pArgs: array of string; const pWorkDir: string; pTimeoutMs: Cardinal): TDLProcResult;
 begin
   var Exe: string:= DLBatteryExe;

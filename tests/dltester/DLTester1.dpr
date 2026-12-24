@@ -1172,6 +1172,7 @@ uses
   DLT.Dlbattery.Harvest in 'areas\dlbattery\DLT.Dlbattery.Harvest.pas',
   DLT.Dlbattery.Rules in 'areas\dlbattery\DLT.Dlbattery.Rules.pas',
   DLT.Dlbattery.Build in 'areas\dlbattery\DLT.Dlbattery.Build.pas',
+  DLT.Dlbattery.Prepare in 'areas\dlbattery\DLT.Dlbattery.Prepare.pas',
   DLT.Dlbattery.Run in 'areas\dlbattery\DLT.Dlbattery.Run.pas',
   DLT.Area.Ps2604b in 'areas\ps2604b\DLT.Area.Ps2604b.pas',
   DLT.Ps2604b.BusyBeat in 'areas\ps2604b\DLT.Ps2604b.BusyBeat.pas',
