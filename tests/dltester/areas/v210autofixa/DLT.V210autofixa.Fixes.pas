@@ -86,7 +86,7 @@ begin
     '  , System.SysUtils',
     '  , System.Math      { SameValue }',
     '  ;', '',
-    'function Eq(const A, B: Double): Boolean;', 'begin', '  Result := A = B;', 'end;', '',
+    'function Eq(const A, B: Double): Boolean;', 'begin', '  Result := (A > 0) and (A = B);', 'end;', '',
     'function Up(const A: string): string;', 'begin', '  Result := UpperCase(A);', 'end;', '', 'end.'], Work, Log);
   try
     Assert.Contains(Txt, 'System.Math.SameValue(A, B)', 'the float-equality fix ran: ' + Log);
@@ -104,7 +104,7 @@ begin
     '    System.Classes   // dl:unit System.Classes kept; this comment holds a semicolon',
     '  , System.SysUtils',
     '  ;', '',
-    'function Eq(const A, B: Double): Boolean;', 'begin', '  Result := A = B;', 'end;', '',
+    'function Eq(const A, B: Double): Boolean;', 'begin', '  Result := (A > 0) and (A = B);', 'end;', '',
     'function Up(const A: string): string;', 'begin', '  Result := UpperCase(A);', 'end;', '', 'end.'], Work, Log);
   try
     Assert.Contains(Txt, 'System.Math.SameValue(A, B)', 'the float-equality fix ran: ' + Log);

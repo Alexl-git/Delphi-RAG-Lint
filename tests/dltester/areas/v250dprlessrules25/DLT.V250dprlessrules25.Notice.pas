@@ -40,8 +40,7 @@ uses
   DLT.TwinKit,
   DLT.T3s1.Common,
   DLT.T4as1.Common,
-  DLT.T4ds6.Common,
-  DLT.T4fs1.Common;
+  DLT.T4ds6.Common;
 
 const
   CUnit = 'Dpr25Orphan.pas';

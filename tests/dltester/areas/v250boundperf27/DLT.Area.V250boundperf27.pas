@@ -1,4 +1,4 @@
-unit DLT.Area.V250boundperf27;
+unit DLT.Area.V250boundperf27;  // dl:ok unit-used-by-no-unit@9d30 -- REVIEWED 2026-12-23 INT25-B: area manifest, listed by DLTester1.dpr for its initialization
 
 /// <summary>Area manifest "v250boundperf27": 2.5 -- index-possibly-out-of-range over a list of many DISTINCT locals is near-linear (per-name body / list / declaration walks done once per routine, filed by name).</summary>
 

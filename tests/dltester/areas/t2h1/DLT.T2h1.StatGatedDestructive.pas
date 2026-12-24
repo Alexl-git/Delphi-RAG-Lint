@@ -49,8 +49,8 @@ begin
   Result:= Lns([
     'unit uStatGated;', '', 'interface', '', 'implementation', '', 'uses',
     '  System.SysUtils, System.IOUtils, System.Classes;', '',
-    'procedure P1_AppendElseRewrite(const F: string; var TF: TextFile);', 'begin',
-    '  if FileExists(F) then Append(TF) else Rewrite(TF);', 'end;', '',
+    'procedure P1_AppendElseRewrite(const F: string; var TF, TG: TextFile);', 'begin',
+    '  if FileExists(F) then Append(TF) else Rewrite(TG);', 'end;', '',
     'function P2_ShortCircuit(const LOut: string; var LErr: string): Boolean;', 'begin',
     '  Result := (not TFile.Exists(LOut)) or SafeDelete(LOut, LErr);', 'end;', '',
     'procedure P4_FilenameAppendWriter(const F: string);', 'var', '  W: TStreamWriter;', 'begin',

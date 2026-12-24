@@ -1,4 +1,4 @@
-unit DLT.Area.V250idxguard25;
+unit DLT.Area.V250idxguard25;  // dl:ok unit-used-by-no-unit@aa09 -- REVIEWED 2026-12-23 INT25-B: area manifest, listed by DLTester1.dpr for its initialization
 
 /// <summary>Area manifest "v250idxguard25": 2.5 -- index-possibly-out-of-range guard tier 2 (lock-step callee sizers, counts after / across loops, dataset walks).</summary>
 

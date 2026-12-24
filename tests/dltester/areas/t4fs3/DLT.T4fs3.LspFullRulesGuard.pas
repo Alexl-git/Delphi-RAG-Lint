@@ -46,7 +46,7 @@ uses
 
 const
   DirtySrc =
-    'unit FxDirty;'#13#10#13#10'interface'#13#10#13#10'type'#13#10'  TA = class'#13#10'    constructor Create;'#13#10'  end;'#13#10#13#10'implementation'#13#10#13#10'constructor TA.Create;'#13#10 +
+    'unit FxDirty;'#13#10#13#10'interface'#13#10#13#10'uses System.Classes;'#13#10'type'#13#10'  TA = class(TPersistent)'#13#10'    constructor Create;'#13#10'  end;'#13#10#13#10'implementation'#13#10#13#10'constructor TA.Create;'#13#10 +
     'begin'#13#10'  Writeln(1);'#13#10'end;'#13#10#13#10'procedure Go(const S: string);'#13#10'begin'#13#10'  Exit;'#13#10'  Writeln(S);'#13#10'end;'#13#10#13#10'end.'#13#10;
   CleanSrc =
     'unit FxClean;'#13#10#13#10'interface'#13#10#13#10'/// <summary>Answer.</summary>'#13#10'function Answer: Integer;'#13#10#13#10'implementation'#13#10#13#10'function Answer: Integer;'#13#10 +

@@ -249,7 +249,7 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 
   `lint-all --json` (and `--format json|sarif`) writes NOTHING to stderr on the success path (no
   progress lines, no control-channel line, no scope notes), so a `2>&1` capture is still one
-  parseable document; errors and warnings stay on stderr.
+  parseable document; errors and warnings stay on stderr. Run notices add one stderr line (`drag-lint: notices: N ...`); `--quiet` drops it.
 
   lint-all --json can also end with a run-level NOTE row, not a finding: rule `library-rules-not-run` (severity `info`,
   empty `file_path`, `reason` = `no-platform-library`, `rules` = {id: `not-run` or `degraded`}), written when no platform

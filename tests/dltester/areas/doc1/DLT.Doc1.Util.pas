@@ -98,7 +98,7 @@ type
     /// <param name="pWork">Working directory.</param>
     /// <param name="pQname">Qualified name.</param>
     /// <returns>The findings.</returns>
-    class function Drift(const pDb, pWork, pQname: string): TArray<TD1Drift>;
+    class function Drift(const pDb, pWork, pQname: string; const pLibDb: string = ''): TArray<TD1Drift>;
     /// <summary>Whether any row has a kind and fixable flag.</summary>
     /// <param name="pRows">Rows.</param>
     /// <param name="pKind">Kind.</param>
@@ -221,10 +221,12 @@ begin
   Result:= BlockAbove(Lines(pText), '^\s*(procedure|function)\s+' + pName + '\b');
 end;
 
-class function TD1.Drift(const pDb, pWork, pQname: string): TArray<TD1Drift>;
+class function TD1.Drift(const pDb, pWork, pQname, pLibDb: string): TArray<TD1Drift>;
 begin
   Result:= nil;
-  var R: TDLProcResult:= Spawn(['doc-drift', '--qname', pQname, '--db', pDb, '--json'], pWork);
+  var Args: TArray<string>:= ['doc-drift', '--qname', pQname, '--db', pDb, '--json'];
+  if pLibDb <> '' then Args:= Args + ['--library-db', pLibDb];
+  var R: TDLProcResult:= Spawn(Args, pWork);
   for var L: string in Lines(R.StdOut) do
   begin
     var T: string:= L.Trim;

@@ -168,7 +168,7 @@ begin
       Exit;
     // missing-inherited-ctor and code-after-exit: built-ins ON by default that the subset does not run
     var Dirty: string:= C.P('FxDirty.pas');
-    TFile.WriteAllText(Dirty, string.Join(#13#10, ['unit FxDirty;', '', 'interface', '', 'type', '  TA = class', '    constructor Create;', '  end;', '',
+    TFile.WriteAllText(Dirty, string.Join(#13#10, ['unit FxDirty;', '', 'interface', '', 'uses', '  System.Classes;', '', 'type', '  TA = class(TPersistent)', '    constructor Create;', '  end;', '',
       'implementation', '', 'constructor TA.Create;', 'begin', '  Writeln(1);', 'end;', '', 'procedure Go(const S: string);', 'begin', '  Exit;',
       '  Writeln(S);', 'end;', '', 'end.', '']), TEncoding.ASCII);
     var Want: TArray<string>:= LintRules(C, Dirty);
