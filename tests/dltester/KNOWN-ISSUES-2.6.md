@@ -17,6 +17,7 @@ Classes as in KNOWN-ISSUES-2.5: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | t170at (3) | Two fixture pins were older than the 2.3 generator; re-pinned. |
 | Generated Save of NUMERIC / DECIMAL up to 9 digits (-338); a server unit whose KEY is NUMERIC, DECIMAL, DECFLOAT, INT128, BINARY(n) or VARBINARY(n) did not compile. | Fixed in the ORM generator. |
 | Generated Save of a TIMESTAMP WITH TIME ZONE column and Load by such a key (-338). | Bound as TSQLTimeStampOffset. |
+| `update-orm` refused a hand-edited region and wrote the others, so a unit was left half changed. | The units of a table are written together or not at all; exit codes 4 and 5. |
 
 ## Open at stage 1 (to be closed or classed at the freeze)
 
@@ -36,4 +37,3 @@ Classes as in KNOWN-ISSUES-2.5: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | DRagLint.CLI.pas is at 94 % of the largest file the engine parses (2048 KB): 1,963,759 of 2,097,152 bytes. | DESIGN | Split in 2.7; do not let it grow. |
 | `lint` and `lint-all` end with FATAL (exit 3) when another program holds an indexed member file open without read sharing. | DESIGN | Skip the file with a warning. |
 | `lint-all --fix --json --output FILE` ignores `--output` without a message. | DESIGN | Open. |
-| `update-orm` without --overwrite-edited refuses hand-edited regions and writes the others, so a unit can be left half changed. | DESIGN | Refuse the whole unit set. |

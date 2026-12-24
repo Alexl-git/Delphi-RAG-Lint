@@ -15,12 +15,13 @@ type
   public
     /// <summary>A verb without --save: exit 3 and the message.</summary>
     [TestCase('Query', 'query --name X')]
-    [TestCase('RepoGenOrm', 'repo gen-orm')]
+    [TestCase('RepoGenOrmTests', 'repo gen-orm-tests')]
     [TestCase('Rules', 'rules')]
     procedure Refused(const pVerb: string);
     /// <summary>Control: the verbs that take --save do not refuse the switch.</summary>
     [TestCase('Compare', 'compare')]
     [TestCase('Metrics', 'metrics')]
+    [TestCase('RepoGenOrm', 'repo gen-orm')]
     [TestCase('RepoUpdateOrm', 'repo update-orm')]
     [TestCase('RepoGenDataService', 'repo gen-dataservice')]
     procedure Taken(const pVerb: string);
@@ -36,7 +37,7 @@ uses
 
 const
   EXIT_UNKNOWN_FLAG = 3;
-  TAKERS = 'only compare, metrics, repo update-orm and repo gen-dataservice take it';
+  TAKERS = 'only compare, metrics, repo gen-orm, repo update-orm and repo gen-dataservice take it';
 
 procedure TDLTV260SaveFlagTest.Refused(const pVerb: string);
 begin

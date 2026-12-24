@@ -31,6 +31,7 @@ Extraction and resolution both changed in 2.6: the first `index` run after the u
 
 ### Other
 - Every `--json` answer escapes control characters; `sql --json` could print a document that does not parse.
+- `query find-callers --calls-only` works: it lists calls only, without address sites, .dfm bindings and callback rows. The flag was accepted and ignored.
 - `--save` on a verb that does not take it is refused (exit 3), and the message names the verbs that do.
 - `ghost-recover` ends with exit 1 when a file was not restored.
 - `lint --disable <rule>` skips the work of the built-in checkers, as `lint-all` does.
