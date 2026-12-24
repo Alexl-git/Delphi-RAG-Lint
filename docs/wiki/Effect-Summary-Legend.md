@@ -11,11 +11,11 @@ key to it.
 
 | Token | Meaning |
 |---|---|
-| `g` | Touches state beyond the routine: writes a global or unit-level variable, uses an external resource (file system, registry, network, a transaction verb), or runs SQL -- a SQL READ counts too. |
+| `g` | Touches state beyond the routine: writes a global or unit-level variable or an element of one, uses an external resource (file system, registry, network, a transaction verb), or runs SQL -- a SQL READ counts too. |
 | `h` | Frees heap storage it did not allocate -- `Dispose` / `FreeMem`, directly or through a callee that does. |
-| `s` | Writes fields of its own instance (`Self`), directly or through a method of its own that does. |
-| `p<k>` | Writes through parameter `k`: a `var`/`out` parameter, or a field of an object passed in. `k` is **0-based**, counted over the routine's declared parameters (`p0` is the first). One token per parameter. |
-| `?` | Something could not be bound or classified -- an unresolved callee, a receiver the analysis could not place, a capped parameter list, or a stored token this build does not recognise. `?` is an ADMISSION, not an effect: it means "not proven", never "has an effect". |
+| `s` | Writes fields of its own instance (`Self`), directly or through a method of its own that does; a write through a pointer or array held in a field counts. |
+| `p<k>` | Writes through parameter `k`: a `var`/`out` parameter, a field of an object passed in, or the memory a pointer, dynamic array or untyped parameter gives access to (`P^:=`, `P[i]:=`, `(P + n)^:=`, `TRec(Buf).X:=`), also when the write goes through a local that was assigned from the parameter. Stepping a by-value pointer (`Inc(P)`) is no write. `k` is **0-based**, counted over the routine's declared parameters (`p0` is the first). One token per parameter. |
+| `?` | Something could not be bound or classified -- an unresolved callee, a receiver the analysis could not place, a capped parameter list, a write whose target could not be followed, an `asm` block (assembler is not analysed), or a stored token this build does not recognise. `?` is an ADMISSION, not an effect: it means "not proven", never "has an effect". |
 
 Tokens are comma-joined in a fixed order -- `g`, `h`, `s`, then each `p<k>`
 in ascending `k`, then `?` -- so `g,p0,p3,?` is a routine that writes global

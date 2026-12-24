@@ -726,6 +726,7 @@ uses
   DRagLint.Analysis.Cfg in '..\analysis\DRagLint.Analysis.Cfg.pas',
   DRagLint.Analysis.DataFlow in '..\analysis\DRagLint.Analysis.DataFlow.pas',
   DRagLint.Analysis.Purity in '..\analysis\DRagLint.Analysis.Purity.pas',
+  DRagLint.Analysis.PointerReach in '..\analysis\DRagLint.Analysis.PointerReach.pas',
   DRagLint.Analysis.PurityStage in '..\analysis\DRagLint.Analysis.PurityStage.pas',
   DRagLint.Analysis.Flow.Lattices in '..\analysis\DRagLint.Analysis.Flow.Lattices.pas',
   DRagLint.Diagnostics.FlowChecks in '..\diagnostics\DRagLint.Diagnostics.FlowChecks.pas',
