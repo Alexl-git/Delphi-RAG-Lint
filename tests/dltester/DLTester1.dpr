@@ -1040,6 +1040,7 @@ uses
   DLT.Area.V260known26 in 'areas\v260known26\DLT.Area.V260known26.pas',
   DLT.V260known26.Common in 'areas\v260known26\DLT.V260known26.Common.pas',
   DLT.V260known26.JsonControl in 'areas\v260known26\DLT.V260known26.JsonControl.pas',
+  DLT.V260known26.FileWriters in 'areas\v260known26\DLT.V260known26.FileWriters.pas',
   DLT.V260known26.GhostRecover in 'areas\v260known26\DLT.V260known26.GhostRecover.pas',
   DLT.V260known26.ParseErrors in 'areas\v260known26\DLT.V260known26.ParseErrors.pas',
   DLT.V260known26.PasswordScope in 'areas\v260known26\DLT.V260known26.PasswordScope.pas',
