@@ -13,10 +13,13 @@ unit DRagLint.Preprocess;
 // ALL blanking is done at the BYTE level: for each chunk we operate on the
 // ORIGINAL input bytes AUtf8[SrcStart..SrcEnd) (not a re-encoded copy of the
 // chunk's Value string), guaranteeing the byte count is preserved even if a
-// text span carries multi-byte UTF-8. A blanked byte is a space (byte 32); the
-// ONLY byte preserved through blanking is LF (byte 10) -- CR (byte 13) is
-// blanked like any other non-newline byte, matching the JS regex
-// text.replace(/[^\n]/g, ' ').
+// text span carries multi-byte UTF-8. A blanked byte is a space (byte 32); only
+// a LINE END is preserved through blanking: LF (byte 10), as the JS regex
+// text.replace(/[^\n]/g, ' ') does, and a LONE CR (byte 13 with no LF after it),
+// which the parser counts as a line end too (NormalizeLoneCR). The CR of a CRLF
+// is blanked. The same holds for a directive's own bytes: one written over
+// several lines keeps its line ends (2.6 LINESHIFT26 -- it lost them, and every
+// line after it was counted too low; System.pas ended 5 lines short).
 //
 // INCLUDES (PP-Task-6): an {$I}/{$INCLUDE} directive is handled per the
 // TPPOptions.IncludeMode of the new overload:
@@ -30,7 +33,7 @@ unit DRagLint.Preprocess;
 //                     the Task-6 bug-fix: a parent {$IFDEF X} AFTER
 //                     {$I config.inc} where config.inc defined X now resolves
 //                     correctly). The child's OUTPUT TEXT is DISCARDED; the
-//                     {$I} directive itself is BLANKED (srcLen spaces). NO body
+//                     {$I} directive itself is BLANKED (same length). NO body
 //                     splice -- offsets stay 1:1. Unresolved include / not
 //                     effectively active / depth >= 64 all BLANK.
 // The 'expand' body-splice branch of preprocess.js (lines 176-184) is
@@ -409,6 +412,8 @@ const
   SEARCH_LEVELS = 3;
   // N-06: the LF byte; the include site's host column counts back to the line start.
   LF_BYTE = 10;
+  CR_BYTE = 13;
+  SPACE_BYTE = 32;
 
 var
   // v1.2.1 port change #2: process-lifetime cache of directory listings for the
@@ -908,14 +913,18 @@ var
     Result:= True;
   end;
 
-  // Append a run of ACount space bytes (byte 32) at AOutPos.
-  procedure EmitSpaces(ACount: Integer);
+  // Append the input bytes [AStart, AEnd) blanked: a space each, line ends kept
+  // (LF, and a CR no LF follows) so every later line keeps its number.
+  procedure EmitBlanked(AStart, AEnd: Integer);
   var
     K: Integer;
   begin
-    for K:= 0 to ACount - 1 do
+    for K:= AStart to AEnd - 1 do
     begin
-      AOut[AOutPos]:= 32;
+      if (Bytes[K] = LF_BYTE) or ((Bytes[K] = CR_BYTE) and ((K = High(Bytes)) or (Bytes[K + 1] <> LF_BYTE))) then
+        AOut[AOutPos]:= Bytes[K]
+      else
+        AOut[AOutPos]:= SPACE_BYTE;
       Inc(AOutPos);
     end;
   end;
@@ -955,30 +964,30 @@ var
   end;
 
   // Emit the chunk's ORIGINAL input bytes [AStart, AEnd). If effectively active,
-  // copy them verbatim; else blank every byte to a space EXCEPT LF (byte 10),
-  // which is preserved so line numbers stay aligned. Byte-level -> byte-exact.
+  // copy them verbatim; else blank them (EmitBlanked). Byte-level -> byte-exact.
   procedure BlankifyOrEmit(AStart, AEnd: Integer);
   var
-    K   : Integer;
-    Live: Boolean;
+    K: Integer;
   begin
-    Live:= EffectivelyActive;
+    if not EffectivelyActive then
+    begin
+      EmitBlanked(AStart, AEnd);
+      Exit;
+    end;
     for K:= AStart to AEnd - 1 do
     begin
       // Copy from the BOM-blanked working buffer (Bytes), not ABytes, so a
       // leading UTF-8 BOM that was replaced with spaces below does not survive.
-      if Live then AOut[AOutPos]:= Bytes[K]
-      else if Bytes[K] = 10 then AOut[AOutPos]:= 10
-      else AOut[AOutPos]:= 32;
+      AOut[AOutPos]:= Bytes[K];
       Inc(AOutPos);
     end;
   end;
 
-  // A directive is ALWAYS blanked (its bytes -> spaces), regardless of active
-  // state -- directive text never survives into the resolved output.
+  // A directive is ALWAYS blanked, regardless of active state -- directive text
+  // never survives into the resolved output; the line ends inside it do.
   procedure BlankifyDirective(AStart, AEnd: Integer);
   begin
-    EmitSpaces(AEnd - AStart);
+    EmitBlanked(AStart, AEnd);
   end;
 
   // 'defines-only' handling for an ACTIVE {$I name}: resolve, read, recurse the
@@ -1388,8 +1397,6 @@ begin
 end;
 
 function PPActiveCodeFingerprint(const AOutput: TBytes; const ASites: TArray<TPPIncludeSite>): string;
-const
-  SPACE_BYTE = 32;
 var
   H   : THashSHA1;
   Site: TPPIncludeSite;

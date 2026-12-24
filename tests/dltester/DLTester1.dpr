@@ -1170,7 +1170,9 @@ uses
   DLT.Area.Ps2604b in 'areas\ps2604b\DLT.Area.Ps2604b.pas',
   DLT.Ps2604b.BusyBeat in 'areas\ps2604b\DLT.Ps2604b.BusyBeat.pas',
   DLT.Area.V260declaredif26 in 'areas\v260declaredif26\DLT.Area.V260declaredif26.pas',
-  DLT.V260declaredif26.ProjectDeclared in 'areas\v260declaredif26\DLT.V260declaredif26.ProjectDeclared.pas';
+  DLT.V260declaredif26.ProjectDeclared in 'areas\v260declaredif26\DLT.V260declaredif26.ProjectDeclared.pas',
+  DLT.Area.V260lineshift26 in 'areas\v260lineshift26\DLT.Area.V260lineshift26.pas',
+  DLT.V260lineshift26.LineNumbers in 'areas\v260lineshift26\DLT.V260lineshift26.LineNumbers.pas';
 
 const
   EXIT_FAILED = 1;
