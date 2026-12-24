@@ -44,7 +44,7 @@ order. The first step that matches decides the result.
 | 4 | A leaf is `TObject`; it counts as a known plain-class root, even with no library store | Known root; continue to the verdict on the remaining leaves |
 | 5 | A library index is open, and a leaf descends from `Exception` | `E` (the cross-store hop) |
 | 6 | A library index is open, and every leaf is known to the library | `T` |
-| 7 | A leaf is in **neither** the project nor the library index | Error-severity **index gap** finding; no prefix is guessed |
+| 7 | A leaf is in **neither** the project nor the library index | Error-severity **index gap** finding; no prefix is guessed. Since 2.6 silent when the class name already starts with the class prefix (`T`), unless the unknown ancestor is itself named like an exception (`E`) |
 | - | No library index, or no `--db` at all | Silent for untraceable classes. Only a missing ancestor or `TObject` (`T`) or `Exception` (`E`) decides the letter |
 
 Notes on the table:
@@ -54,6 +54,8 @@ Notes on the table:
 - The index-gap finding names the ancestor and the class, for example:
   `Ancestor "X" of class "Y" is in neither the project nor the library index ...`.
   It is reported once, at ERROR severity.
+- A type library import unit (`*_TLB.pas`, or the importer's warning above the
+  interface section) is skipped: its names come from the type library (since 2.6).
 - The 1.31.3 name heuristic (an `E` name prefix on the direct ancestor decides
   the letter) no longer picks a letter. An unknown origin is an index gap, not a
   guess.
