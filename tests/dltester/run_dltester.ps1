@@ -96,8 +96,47 @@ function Get-DltCategoryCounts([string]$pAreasDir) {
   return $count
 }
 
+# BATTERYPREREQ25: named slow shards get their own cap from battery\shard-caps.tsv (shard<TAB>minutes<TAB>why); a named shard runs under
+# max(-TimeoutMin, file value), every other shard keeps -TimeoutMin: no blanket raise. Same file DLBattery.exe reads.
+function Get-ShardCapTable([string]$pFile) {
+  $t = @{}
+  if (Test-Path -LiteralPath $pFile) {
+    foreach ($line in [IO.File]::ReadAllLines($pFile)) {
+      if ($line.TrimStart().StartsWith('#') -or ($line.Trim() -eq '')) { continue }
+      $c = $line -split "`t"
+      $m = 0
+      if (($c.Count -ge 2) -and [int]::TryParse($c[1].Trim(), [ref]$m) -and ($m -gt 0)) { $t[$c[0].Trim()] = $m }
+    }
+  }
+  return $t
+}
+$shardCaps = Get-ShardCapTable (Join-Path $PSScriptRoot 'battery\shard-caps.tsv')
+function Get-ShardCapMin([string]$pName) {
+  if ($shardCaps.ContainsKey($pName)) { return [Math]::Max($TimeoutMin, [int]$shardCaps[$pName]) }
+  return $TimeoutMin
+}
+
+# BATTERYPREREQ25: a -Include value is a DUnitX [Category], not an area folder name; a typo or a folder name used to select 0 tests and
+# report a bare "selected no test" FAIL. Map each token to the categories it means (exact, any case, or the categories an area folder
+# declares) and stop with the reason when it means none. Returns @{ Resolved = '<comma list>'; Unknown = @(...) }.
+function Resolve-IncludeTokens([string]$pInclude, [string]$pAreasDir) {
+  $known = Get-DltCategoryCounts $pAreasDir
+  $resolved = New-Object System.Collections.Generic.List[string]
+  $unknown = @()
+  foreach ($tok in @($pInclude -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })) {
+    $hit = @($known.Keys | Where-Object { $_ -ceq $tok })
+    if ($hit.Count -eq 0) { $hit = @($known.Keys | Where-Object { $_ -eq $tok }) }
+    if ($hit.Count -eq 0) {
+      $dir = Get-ChildItem -LiteralPath $pAreasDir -Directory | Where-Object { $_.Name -eq $tok } | Select-Object -First 1
+      if ($dir) { $hit = @((Get-DltCategoryCounts $dir.FullName).Keys) }
+    }
+    if ($hit.Count -eq 0) { $unknown += $tok } else { foreach ($h in $hit) { if (-not $resolved.Contains($h)) { $resolved.Add($h) } } }
+  }
+  return [pscustomobject]@{ Resolved = ($resolved -join ','); Unknown = $unknown; Known = @($known.Keys | Sort-Object) }
+}
+
 function New-Shard([string]$pName, [string[]]$pArgv) {
-  return [pscustomobject]@{ Name = $pName; Argv = $pArgv; Dir = ''; Xml = ''; Log = ''; Sw = $null; P = $null }
+  return [pscustomobject]@{ Name = $pName; Argv = $pArgv; Dir = ''; Xml = ''; Log = ''; Sw = $null; P = $null; CapMin = (Get-ShardCapMin $pName) }
 }
 
 # The one test whose correct outcome IS Ignored: the planted [Ignore] the parity gate (P2) must be able to see. Ignored = PASS, any
@@ -161,13 +200,22 @@ if ($sharded) {
   }
 } else {
   $argv1 = @()
-  if ($Include) { $argv1 += "--include:$Include" }
+  if ($Include) {
+    $ri = Resolve-IncludeTokens $Include (Join-Path $PSScriptRoot 'areas')
+    if ($ri.Unknown.Count -gt 0) {
+      Write-Host "FATAL: -Include selects no test: '$($ri.Unknown -join ', ')' is neither a DUnitX [Category] nor an area folder under $PSScriptRoot\areas (known categories: $($ri.Known -join ', '))" -ForegroundColor Red
+      exit 2
+    }
+    if ($ri.Resolved -ne $Include) { Write-Host "NOTE: -Include '$Include' resolved to categories: $($ri.Resolved)" }
+    $Include = $ri.Resolved
+    $argv1 += "--include:$Include"
+  }
   if ($Run)     { $argv1 += "--run:$Run" }
   $plan += New-Shard $(if ($Include) { $Include } else { $Run }) $argv1
 }
 if ($PlanOnly) {
   Write-Host ("DLTESTER {0} plan shards={1} jobs={2} mode={3}" -f $Tester, $plan.Count, $(if ($sharded) { $ShardJobs } else { 1 }), $EngineMode)
-  foreach ($s in $plan) { Write-Host ("PLAN shard={0} argv={1}" -f $s.Name, ($s.Argv -join ' ')) }
+  foreach ($s in $plan) { Write-Host ("PLAN shard={0} cap={2} argv={1}" -f $s.Name, ($s.Argv -join ' '), $s.CapMin) }
   exit 0
 }
 
@@ -263,14 +311,14 @@ if ($sharded) {
       foreach ($s in $running.ToArray()) {
         $timedOut = $false
         if (-not $s.P.WaitForExit(250)) {
-          if ($s.Sw.Elapsed.TotalMinutes -lt $TimeoutMin) { continue }
+          if ($s.Sw.Elapsed.TotalMinutes -lt $s.CapMin) { continue }
           & taskkill.exe /T /F /PID $s.P.Id | Out-Null
           $timedOut = $true
         }
         [void]$running.Remove($s)
         if ($timedOut) {
-          Write-Host "FATAL: $Tester shard=$($s.Name) exceeded $TimeoutMin min (killed with its tree)" -ForegroundColor Red
-          Add-DeadShard $s.Name "killed at the $TimeoutMin min cap"
+          Write-Host "FATAL: $Tester shard=$($s.Name) exceeded $($s.CapMin) min (killed with its tree)" -ForegroundColor Red
+          Add-DeadShard $s.Name "killed at the $($s.CapMin) min cap"
           $worst = 2; continue
         }
         $code = $s.P.ExitCode
@@ -349,7 +397,11 @@ try {
   $total = $pass + $fail + $r.Skip
   Write-Host ("DLTESTER {0} shard={1} tests={2} pass={3} fail={4} seconds={5:N1} skip={6}" -f $Tester, $shard, $total, $pass, $fail, $sw.Elapsed.TotalSeconds, $r.Skip)
   # Positive control: a shard that ran nothing is a broken filter, not a pass.
-  if ($total -eq 0) { Write-Host "FAIL: shard '$shard' selected no test" -ForegroundColor Red; exit 1 }
+  if ($total -eq 0) {
+    # The category resolved (a typo was stopped above), so the SOURCES declare it but the exe ran none of it: say which cause.
+    Write-Host "FAIL: shard '$shard' selected no test: the category is declared under areas\ but $Tester.exe holds no test of it -- the exe is stale or the area manifest is not linked in $Tester.dpr (rebuild without -NoBuild; an unregistered area runs 0 tests)" -ForegroundColor Red
+    exit 1
+  }
   if (($fail -gt 0) -or ($code -ne 0)) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }
   Write-Host 'PASS' -ForegroundColor Green
   exit 0

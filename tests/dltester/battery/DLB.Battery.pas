@@ -16,6 +16,7 @@ uses
   System.Diagnostics,
   System.Generics.Collections,
   DLB.Discover,
+  DLB.Inputs,
   DLB.Tree;
 
 type
@@ -39,6 +40,10 @@ type
     LogDir: string;
     /// <summary>Skip tests\autotest\prepare_battery.ps1.</summary>
     SkipPrepare: Boolean;
+    /// <summary>Run although a prerequisite of battery-inputs.tsv is missing (default: refuse with one list).</summary>
+    AllowMissingPrereqs: Boolean;
+    /// <summary>A missing optional input (checks SKIP without it) makes the run red (default: reported, exit unchanged).</summary>
+    StrictInputs: Boolean;
     /// <summary>Previous-release engine; '' = resolved.</summary>
     OldExe: string;
     /// <summary>True = shard DLTester natively instead of running run_dltester.ps1.</summary>
@@ -104,11 +109,17 @@ type
     FShardCount: Integer;
     FGrowthSnap: string;
     FGrowthGuard: string;
+    FInputRows: TArray<TDLBInputRow>;
+    FCapsText: string;
+    FMissingInputs: TArray<TDLBInputRow>;
+    FInputSkips: TArray<string>;
     function SetUpEnvironment: Integer;
     procedure Enumerate;
     function PrintHeader: Boolean;
     procedure PrintSuites;
     procedure PrintPreconditions;
+    function CheckInputs: Boolean;
+    procedure PrintInputCategory;
     procedure AddShardJobs;
     procedure BuildJobs;
     procedure RunJobs;
@@ -251,6 +262,8 @@ begin
       end
       else if A = '--log-dir' then pOpts.LogDir:= Value
       else if A = '--skip-prepare' then pOpts.SkipPrepare:= True
+      else if A = '--allow-missing-prereqs' then pOpts.AllowMissingPrereqs:= True
+      else if A = '--strict-inputs' then pOpts.StrictInputs:= True
       else if A = '--old-exe' then pOpts.OldExe:= Value
       else if A = '--dltester' then
       begin
@@ -393,7 +406,12 @@ begin
     Exit;
   end;
   for var F: string in Failed do TDLBReport.Say(Format('[FAIL] %s  (shard %s; detail in %s)', [F, pJob.ShardName, pJob.LogFile]));
-  for var S: string in Skipped do TDLBReport.Say('[SKIP] ' + S);
+  for var S: string in Skipped do
+  begin
+    var Inp: string:= TDLBInputs.SkipInput(FInputRows, S);
+    if Inp <> '' then FInputSkips:= FInputSkips + [Inp + ' :: ' + S];
+    TDLBReport.Say('[SKIP] ' + S + (if Inp <> '' then '  <-- INPUT-MISSING: ' + Inp else ''));
+  end;
   TDLBReport.Say(Line);
   TFile.AppendAllText(pJob.LogFile, Line + sLineBreak);
   if (pJob.ShardFail > 0) or (pJob.ExitCode <> '0') then pJob.State:= 'FAIL' else pJob.State:= 'PASS';
@@ -702,6 +720,60 @@ begin
   Say('');
 end;
 
+function TDLBattery.CheckInputs: Boolean;
+begin
+  Result:= True;
+  var Dir: string:= TPath.Combine(FRepo, 'tests\dltester\battery');
+  var CapsFile: string:= TPath.Combine(Dir, 'shard-caps.tsv');
+  if TFile.Exists(CapsFile) then FCapsText:= TFile.ReadAllText(CapsFile);
+  var InFile: string:= TPath.Combine(Dir, 'battery-inputs.tsv');
+  if not TFile.Exists(InFile) then
+  begin
+    Say('  WARNING: ' + InFile + ' not found -- prerequisites and inputs are not checked');
+    Exit;
+  end;
+  FInputRows:= TDLBInputs.Parse(TFile.ReadAllText(InFile));
+  var Runners: TArray<string>:= nil;
+  for var F: string in FKept do Runners:= Runners + [TDLBDiscover.RelPath(FRepo, F)];
+  TDLBInputs.ExportEnv(FInputRows, FRepo);
+  FMissingInputs:= TDLBInputs.Missing(FInputRows, ikInput, FRepo, Runners);
+  var Pre: TArray<TDLBInputRow>:= TDLBInputs.Missing(FInputRows, ikPrereq, FRepo, Runners);
+  if Length(Pre) = 0 then
+  begin
+    Say(Format('  battery prerequisites (battery-inputs.tsv)       : all present (%d optional input(s) missing)', [Length(FMissingInputs)]));
+    Exit;
+  end;
+  Say('');
+  Say(Format('  *** %d BATTERY PREREQUISITE(S) MISSING -- one list instead of scattered failures ***', [Length(Pre)]));
+  for var R: TDLBInputRow in Pre do
+  begin
+    Say('      missing : ' + R.Name + '  (' + TDLBInputs.Resolve(R, FRepo) + ')');
+    Say('        made by: ' + R.Provider);
+  end;
+  Say('      Fix: pwsh -File tests\autotest\prepare_battery.ps1   (or run without --skip-prepare), then re-run.');
+  if FOpt.AllowMissingPrereqs then
+  begin
+    Say('      --allow-missing-prereqs: continuing; every check that needs them will FAIL.');
+    Exit;
+  end;
+  Say('      Refusing to start (exit 2). Override with --allow-missing-prereqs.');
+  Say('');
+  Result:= False;
+end;
+
+procedure TDLBattery.PrintInputCategory;
+begin
+  if (Length(FMissingInputs) = 0) and (Length(FInputSkips) = 0) then Exit;
+  Say('');
+  Say('=== INPUT-MISSING (not a pass: these checks did not run) ===');
+  for var R: TDLBInputRow in FMissingInputs do
+  begin
+    Say('  input absent : ' + R.Name + '  (' + TDLBInputs.Resolve(R, FRepo) + ')');
+    Say('    made by    : ' + R.Provider);
+  end;
+  for var S: string in FInputSkips do Say('  skipped      : ' + S);
+  Say('  A green run with this block is INCOMPLETE; --strict-inputs makes it red.');
+end;
 procedure TDLBattery.AddShardJobs;
 begin
   var Names: TArray<string>:= FOpt.Categories;
@@ -726,7 +798,7 @@ begin
     J.ShardArgs:= [Plan[I]];
     J.Rel:= Format('tests/dltester/%s.exe#%s', [FOpt.Tester, J.ShardName]);
     J.Name:= FOpt.Tester + '.exe';
-    J.Budget:= FOpt.ShardTimeoutMin * SEC_PER_MIN;
+    J.Budget:= TDLBInputs.ShardCapMin(FCapsText, J.ShardName, FOpt.ShardTimeoutMin) * SEC_PER_MIN;
     J.WorkDir:= TPath.Combine(FLogDir, Format('dltester\s%.2d', [I + 1]));
     J.XmlPath:= TPath.Combine(J.WorkDir, 'results.xml');
     J.LogFile:= TPath.Combine(FLogDir, TDLBReport.LogName(J.Rel));
@@ -777,6 +849,7 @@ begin
       Say('');
       Say(Format('=== %s native: %d shard(s), %d in flight, cap %d min each (replaces %s) ===',
         [FOpt.Tester, Shards.Count, FOpt.ShardJobs, FOpt.ShardTimeoutMin, DLTESTER_RUNNER]));
+      if FCapsText <> '' then Say('  named slow shards run under their own cap from shard-caps.tsv (parity, t5as5, ...), never lower than the cap above');
       if not TFile.Exists(FTesterExe) then
         Say('  WARNING: ' + FTesterExe + ' not found -- every shard FAILs (run tests\dltester\build_dltester.ps1 or the prepare step)');
       RunPhase(Shards, FOpt.ShardJobs, STYLE_SHARD);
@@ -870,6 +943,7 @@ begin
     if Length(FOpt.Include) > 0 then Say('      -Include: ' + string.Join(', ', FOpt.Include));
   end;
   PrintLists(N);
+  PrintInputCategory;
   var Csv: string:= TPath.Combine(FLogDir, 'results.csv');
   TDLBReport.WriteCsv(Csv, FJobs);
   Say('');
@@ -878,16 +952,19 @@ begin
   var GrowthOk: Boolean:= RunPwshEcho(FGrowthGuard, ['-Compare', FGrowthSnap], False, GrowthText) = 0;
   Say(TrimRight(GrowthText));
   System.SysUtils.DeleteFile(FGrowthSnap);
-  var Green: Boolean:= (N.Fail = 0) and (N.TimeOut = 0) and GrowthOk;
+  var Incomplete: Boolean:= (Length(FMissingInputs) > 0) or (Length(FInputSkips) > 0);
+  var Green: Boolean:= (N.Fail = 0) and (N.TimeOut = 0) and GrowthOk and not (FOpt.StrictInputs and Incomplete);
   Result:= if Green then EXIT_GREEN else EXIT_RED;
   TDLBReport.WriteTsv(FJobs, IncMilliSecond(Now, -FSw.ElapsedMilliseconds), FSw.ElapsedMilliseconds, Result,
     [N.Pass, N.Fail + N.TimeOut, N.Skip]);
   var Title: string:= 'BATTERY FINISHED -- ALL GREEN';
   if not Green then Title:= 'BATTERY FINISHED -- RED'
+  else if Incomplete then Title:= Format('BATTERY FINISHED -- GREEN BUT INCOMPLETE: %d INPUT(S) MISSING, %d CHECK(S) SKIPPED FOR IT', [Length(FMissingInputs), Length(FInputSkips)])
   else if N.Skip > 0 then Title:= Format('BATTERY FINISHED -- GREEN, %d SKIPPED', [N.Skip]);
   TDLBReport.Banner(Title, [
     'finished  : ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Now),
     Format('result    : %d pass / %d skip / %d fail / %d timeout of %d executed', [N.Pass, N.Skip, N.Fail, N.TimeOut, FJobs.Count]),
+    Format('inputs    : %d missing, %d check(s) skipped for a missing input', [Length(FMissingInputs), Length(FInputSkips)]),
     'wall clock: ' + TDLBReport.N1(FSw.Elapsed.TotalMinutes) + ' min',
     'results   : ' + Csv,
     if Narrowed then 'NARROWED RUN -- this is NOT the full battery.' else 'Full battery -- no -Include/-Exclude narrowing.',
@@ -903,6 +980,7 @@ begin
   if not PrintHeader then Exit(EXIT_REFUSED);
   PrintSuites;
   PrintPreconditions;
+  if (not FOpt.List) and not CheckInputs then Exit(EXIT_REFUSED);
   if FOpt.List then
   begin
     for var F: string in FKept do Say(TDLBDiscover.RelPath(FRepo, F));
