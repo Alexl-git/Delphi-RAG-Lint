@@ -155,7 +155,8 @@ var
   function LintApp: TArray<TFinding>;
   begin
     Result:= nil;
-    var R: TDLProcResult:= TD1.Spawn(['lint', App, '--db', Db, '--project-rules', '--json'], FWork);
+    // --no-reindex: since 2.4 lint refreshes a stale project index first; these checks are about the index left stale
+    var R: TDLProcResult:= TD1.Spawn(['lint', App, '--db', Db, '--project-rules', '--json', '--no-reindex'], FWork);
     Err:= R.StdErr;
     var A: Integer:= R.StdOut.IndexOf('[');
     var B: Integer:= R.StdOut.LastIndexOf(']');
