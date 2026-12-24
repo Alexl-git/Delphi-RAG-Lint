@@ -49,15 +49,32 @@
   EVERY engine it packs is RUN before its zip is written (build\smoke-engine.ps1: index, query, cycles, lint on a
   small demo, the same counts from win64 and win32); a failure refuses the pack.
 
-  REQUIRES <repo>\WWW\help\dl\index.json (the IDE help line's offline feature list, shipped
+  NEEDS <repo>\WWW\help\dl\index.json (the IDE help line's offline feature list, shipped
   as help\dl\index.json beside the exe). WWW is NOT in this git repo (owner 2026-11-20: it is
-  its own local repo, ignored here), so a fresh clone does not have it: `featuregen build --all`
-  writes it on disk. The script checks for it FIRST and refuses (exit 1, path named) before
-  the gate and the builds.
+  its own local repo, ignored here), so a fresh clone does not have it. RELRECIPE26: when the
+  checkout has tools\featuregen-ensure.ps1 the script builds the feature-page generator and runs
+  `build --all` itself (engine: $env:DRAGLINT_EXE, else -EngineExe, else the deployed engine,
+  else this tree's Win64\Debug one); in a tree without that tooling, or when no engine is found,
+  it refuses FIRST (exit 1, path named) before the gate and the builds.
+
+  RELRECIPE26 (the 2.4 publish recipe gaps): the build step also builds drag-lint-config.exe
+  (msbuild Release Win64, src\config) and dl-project-setup.exe (src\tools\project-setup\build.bat),
+  and stages the themed tool set TOGETHER through stage-engine.ps1 into third_party\dll-win64:
+  drag-lint-view, drag-lint-config, ConvRulesEditor, dl-field-repo, dl-field-repo-std,
+  dl-project-setup and console-commands.json (a deploy that replaces the BPL replaces them all).
+  drag_lint_graph.exe has no source in this repo: stage-installer-engine.ps1 takes it from the
+  deployed folder and names where it came from. Every payload exe is checked BEFORE staging
+  starts; a missing one refuses the pack by name with the recipe that builds it.
+
+  -DryRun runs every pre-check (help index, feature-page gate, C runtime, payload inputs) and
+  prints the build / stage plan, then stops: nothing is built, staged, zipped or deleted, no
+  output folder is touched. Without -SkipBuild a missing exe is accepted when the recipe that
+  builds it exists; with -SkipBuild every payload exe must already be on disk.
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory=$true)][string]$Version,
       [switch]$SkipBuild,
+      [switch]$DryRun,
       [switch]$NoProfileInstall,
       [string]$EngineExe = "",
       [string]$EngineSha256 = "",
@@ -91,14 +108,39 @@ if ($EngineExe -ne "") {
 
 # WWW is a separate local repo since 2026-11-20 (not tracked here): check its one input first.
 $helpIndex = Join-Path $repo "WWW\help\dl\index.json"
+# The engine the feature pages are harvested from: the same order tools\featuregen-gate.ps1 uses, plus -EngineExe.
+$helpEngine = ''
+foreach ($cand in @($env:DRAGLINT_EXE, $EngineExe, (Join-Path $repo "third_party\dll-win64\drag-lint.exe"), (Join-Path $repo "src\cli\Win64\Debug\drag-lint.exe"))) {
+  if ($cand -and (Test-Path -LiteralPath $cand -PathType Leaf)) { $helpEngine = $cand; break }
+}
+if ((-not (Test-Path -LiteralPath $helpIndex)) -and (Test-Path -LiteralPath (Join-Path $repo "tools\featuregen-ensure.ps1"))) {
+  # RELRECIPE26 (PUBLISH240 gap 4): a fresh worktree has no WWW\; write the file here instead of leaving a hand step.
+  if ($helpEngine -eq '') {
+    Write-Host "PACK REFUSED: $helpIndex is missing and no engine was found to build it with (set DRAGLINT_EXE, pass -EngineExe, or build src\cli\Win64\Debug\drag-lint.exe)." -ForegroundColor Red
+    exit 1
+  }
+  try {
+    . (Join-Path $repo "tools\featuregen-ensure.ps1")
+    $genTool = Get-FeatureGenExe -Repo $repo
+    Write-Host "WWW\help\dl\index.json is missing: writing it with the feature-page generator (engine $helpEngine)" -ForegroundColor Yellow
+    & $genTool build --all --repo $repo --engine $helpEngine | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "build --all exited $LASTEXITCODE" }
+  } catch { Write-Host "PACK REFUSED: could not write $helpIndex : $_" -ForegroundColor Red; exit 1 }
+}
 if (-not (Test-Path -LiteralPath $helpIndex)) {
   Write-Host "PACK REFUSED: $helpIndex is missing. WWW is not in this git repo; run featuregen build --all (it writes WWW\help\dl\ on disk), then re-run." -ForegroundColor Red
+  exit 1
+}
+
+if ($helpEngine -eq '') {
+  Write-Host "PACK REFUSED: no engine for the featuregen gate: set DRAGLINT_EXE (or pass -EngineExe) to a drag-lint.exe of this version; this tree has neither third_party\dll-win64\drag-lint.exe nor src\cli\Win64\Debug\drag-lint.exe." -ForegroundColor Red
   exit 1
 }
 
 # GATE (feature registry, 2026-10-05): the manual and the wiki pages in the
 # archive are built from generated lists; refuse to pack while they are stale.
 # Runs before -SkipBuild is honoured, so a payload check is gated too.
+if ((-not $env:DRAGLINT_EXE) -and ($helpEngine -ne '')) { $env:DRAGLINT_EXE = $helpEngine }   # the gate must harvest from the engine the index was written with
 & pwsh -NoProfile -File (Join-Path $repo "tools\featuregen-gate.ps1") -Repo $repo
 if ($LASTEXITCODE -ne 0) { Write-Host "PACK REFUSED: generated feature pages are not current (or featuregen is missing) -- run featuregen build --all and commit" -ForegroundColor Red; exit 1 }
 
@@ -109,6 +151,50 @@ try {
   Assert-VcRuntimeFile (Join-Path (Resolve-VcRuntimeDir "x64" $VcRedistX64) "vcruntime140.dll") "x64"
   Assert-VcRuntimeFile (Join-Path (Resolve-VcRuntimeDir "x86" $VcRedistX86) "vcruntime140.dll") "x86"
 } catch { Write-Host "PACK REFUSED: $_" -ForegroundColor Red; exit 1 }
+# RELRECIPE26: every exe the win64 / win32 archives copy from $BinRoot, with the recipe that builds it. Checked before anything is
+# staged: a missing one refuses the pack BY NAME (it used to surface as a bare Copy-Item error half way through the staging).
+$payload = @(
+  @{ Name = 'drag-lint.exe (win64)';       Rel = 'src\cli\Win64\Release\drag-lint.exe';                 Recipe = 'src\cli\drag-lint.dproj' },
+  @{ Name = 'drag-lint.exe (win32)';       Rel = 'src\cli\Win32\Release\drag-lint.exe';                 Recipe = 'src\cli\drag-lint.dproj' },
+  @{ Name = 'ConvRulesEditor.exe';         Rel = 'src\tools\convrules-editor\ConvRulesEditor.exe';      Recipe = 'build\_build_convrules_editor_local.bat' },
+  @{ Name = 'drag-lint-switch.exe';        Rel = 'third_party\dll-win64\drag-lint-switch.exe';          Recipe = 'src\tools\lsp-switch\drag-lint-switch.dproj' },
+  @{ Name = 'drag-lint-view.exe';          Rel = 'src\tools\view-host\Win64\Debug\drag-lint-view.exe';  Recipe = 'build\build_view_host.bat' },
+  @{ Name = 'dl-console.exe';              Rel = 'third_party\dll-win64\dl-console.exe';                Recipe = 'build\build_dl_console.bat' },
+  @{ Name = 'dl-field-repo.exe';           Rel = 'src\tools\field-repo\dl-field-repo.exe';              Recipe = 'build\_build_field_repo_local.bat' },
+  @{ Name = 'dl-field-repo-std.exe';       Rel = 'src\tools\field-repo\dl-field-repo-std.exe';          Recipe = 'build\_build_field_repo_std_local.bat' },
+  @{ Name = 'drag-lint-config.exe';        Rel = 'src\config\Win64\Release\drag-lint-config.exe';       Recipe = 'src\config\drag-lint-config.dproj' },
+  @{ Name = 'dl-project-setup.exe';        Rel = 'src\tools\project-setup\dl-project-setup.exe';        Recipe = 'src\tools\project-setup\build.bat' },
+  @{ Name = 'drag-lint-open.exe';          Rel = 'src\tools\uri-handler\Win64\Release\drag-lint-open.exe'; Recipe = 'src\tools\uri-handler\drag-lint-open.dproj' },
+  @{ Name = 'drag_lint_graph.exe';         Rel = 'third_party\dll-win64\drag_lint_graph.exe';           Recipe = 'build\stage-installer-engine.ps1' })
+# drag_lint_graph.exe has no source or build in this repo (PUBLISH240 gap 3): a fresh worktree takes the deployed one, and says so.
+$graphDeployed = "C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag_lint_graph.exe"
+if (-not (Test-Path -LiteralPath (Join-Path $BinRoot "third_party\dll-win64\drag_lint_graph.exe")) -and (Test-Path -LiteralPath $graphDeployed)) {
+  $payload | Where-Object { $_.Name -eq "drag_lint_graph.exe" } | ForEach-Object { $_.Abs = $graphDeployed }
+}
+function Test-PayloadInputs([bool]$pPlanned) {
+  $bad = @()
+  foreach ($p in $payload) {
+    if (($p.Name -eq 'drag-lint.exe (win64)') -and ($EngineExe -ne '')) { continue }   # the pinned engine was checked above
+    $f = if ($p.Abs) { $p.Abs } else { Join-Path $BinRoot $p.Rel }
+    if (Test-Path -LiteralPath $f -PathType Leaf) { continue }
+    $recipe = Join-Path $repo $p.Recipe
+    if ($pPlanned -and ($BinRoot -eq $repo) -and (Test-Path -LiteralPath $recipe)) {
+      Write-Host ("  would build {0} -> {1}  (recipe {2})" -f $p.Name, $p.Rel, $p.Recipe)
+      continue
+    }
+    $bad += ("PACK REFUSED: missing {0}: {1} (built by {2})" -f $p.Name, $f, $p.Recipe)
+  }
+  if ($bad.Count -gt 0) { foreach ($b in $bad) { Write-Host $b -ForegroundColor Red }; exit 1 }
+}
+if ($DryRun) {
+  Write-Host "DRY RUN: pre-checks passed (help index, feature pages current, C runtime). Payload inputs:"
+  Test-PayloadInputs (-not $SkipBuild)
+  if (-not $SkipBuild) {
+    Write-Host "  would stage together through stage-engine.ps1 into third_party\dll-win64: drag-lint.exe, drag-lint-switch.exe, dl-console.exe, drag-lint-view.exe, drag-lint-config.exe, ConvRulesEditor.exe, dl-field-repo.exe, dl-field-repo-std.exe, dl-project-setup.exe, console-commands.json"
+  }
+  Write-Host "DRY RUN OK: nothing was built, staged, zipped or deleted."
+  exit 0
+}
 if ($SkipBuild) {
   $skipNote = if ($EngineExe -ne '') { 'Win64 engine pinned by hash' } else { 'NOT a releasable archive' }
   Write-Host "-SkipBuild: staging from the binaries already on disk ($skipNote)" -ForegroundColor Yellow
@@ -192,7 +278,49 @@ if (($LASTEXITCODE -ne 0) -or -not ($pmOut | Select-String -SimpleMatch "PIPEMOD
 }
 Write-Host "data modules: built + staged (firebird, csv, excel Win64; paradox Win32)"
 
+# drag-lint-config.exe (RELRECIPE26, PUBLISH240 gap 1): neither this script nor build_draglint_win64.bat built it, so a deploy shipped the last
+# one that happened to be on disk. Win64 Release; output src\config\Win64\Release.
+$cfProj = Join-Path $repo "src\config\drag-lint-config.dproj"
+$cfOut = cmd /c "$rs && msbuild /t:Build /p:Config=Release /p:Platform=Win64 /v:minimal `"$cfProj`"" 2>&1
+$cfErr = $cfOut | Select-String -Pattern "\bError\b|E2\d{3}|F2\d{3}|Fatal"
+if ($cfErr) { Write-Host "drag-lint-config BUILD FAILED:"; $cfErr | Select-Object -First 10; exit 1 }
+Write-Host "drag-lint-config: built Win64 Release"
+
+# drag-lint-open.exe (the drag-lint:// URI handler): only the engine build bat built it, so a fresh worktree pack left the installer
+# engine folder and the zip one exe short (found by the RELRECIPE26 real run). Win64 Release.
+$uhProj = Join-Path $repo "src\tools\uri-handler\drag-lint-open.dproj"
+$uhOut = cmd /c "$rs && msbuild /t:Build /p:Config=Release /p:Platform=Win64 /v:minimal `"$uhProj`"" 2>&1
+$uhErr = $uhOut | Select-String -Pattern "\bError\b|E2\d{3}|F2\d{3}|Fatal"
+if ($uhErr) { Write-Host "drag-lint-open BUILD FAILED:"; $uhErr | Select-Object -First 10; exit 1 }
+Write-Host "drag-lint-open: built Win64 Release"
+
+# dl-project-setup.exe (gap 2): dcc32 Win32 exe, src\tools\project-setup\build.bat (the 2.4 plugin passes --theme to it). Gated like the editor.
+$psOut = cmd /c "`"$(Join-Path $repo 'src\tools\project-setup\build.bat')`"" 2>&1
+if (($LASTEXITCODE -ne 0) -or -not ($psOut | Select-String -SimpleMatch "BUILD_EXITCODE=0" -Quiet)) {
+  Write-Host "dl-project-setup BUILD FAILED:"; $psOut | Select-Object -Last 15; exit 1
+}
+Write-Host "dl-project-setup: built Win32"
+
+# The themed tool set, staged TOGETHER (gap 5): a deploy that replaces the BPL replaces every one of these, and a half-refreshed set
+# (new view host, old console) disagrees on the --theme / IDE-theme contract. Each goes through stage-engine.ps1 (never a bare copy).
+foreach ($tool in @(
+    @('src\tools\view-host\Win64\Debug\drag-lint-view.exe', 'drag-lint-view.exe'),
+    @('src\config\Win64\Release\drag-lint-config.exe',      'drag-lint-config.exe'),
+    @('src\tools\convrules-editor\ConvRulesEditor.exe',     'ConvRulesEditor.exe'),
+    @('src\tools\field-repo\dl-field-repo.exe',             'dl-field-repo.exe'),
+    @('src\tools\field-repo\dl-field-repo-std.exe',         'dl-field-repo-std.exe'),
+    @('src\tools\project-setup\dl-project-setup.exe',       'dl-project-setup.exe'),
+    @('src\tools\uri-handler\Win64\Release\drag-lint-open.exe', 'drag-lint-open.exe'),
+    @('features\generated\console-commands.json',           'console-commands.json'))) {
+  & pwsh -NoProfile -File (Join-Path $repo "build\stage-engine.ps1") -FreshExe (Join-Path $repo $tool[0]) -Target (Join-Path $repo ("third_party\dll-win64\" + $tool[1]))
+  if ($LASTEXITCODE -ne 0) { Write-Host ("PACK STOPPED: could not stage {0} into third_party\dll-win64" -f $tool[1]); exit 1 }
+}
+Write-Host "themed tool set staged together: view, config, editor, field repo (+std), project setup, console-commands.json"
+
 }  # end -SkipBuild
+
+# Every exe the archives copy must be on disk NOW (after the builds, or as it stands with -SkipBuild): refuse by name, before $rel is touched.
+Test-PayloadInputs $false
 
 $rel = if ($OutDir -ne "") { $OutDir } else { "C:\TEMP\rel-$Version" }
 if (Test-Path $rel) { Remove-Item $rel -Recurse -Force }
@@ -278,6 +406,12 @@ foreach ($plat in 'win64','win32') {
     Copy-Item (Join-Path $BinRoot "third_party\dll-win64\drag-lint-switch.exe") $stg
     Copy-Item (Join-Path $BinRoot "src\tools\view-host\Win64\Debug\drag-lint-view.exe") $stg
     Copy-Item (Join-Path $BinRoot "third_party\dll-win64\dl-console.exe") $stg
+    # every end-user program ships in BOTH the zip and the setup (owner 2026-12-23): config, project setup, URI handler, graph viewer.
+    Copy-Item (Join-Path $BinRoot "src\config\Win64\Release\drag-lint-config.exe") $stg
+    Copy-Item (Join-Path $BinRoot "src\tools\project-setup\dl-project-setup.exe") $stg
+    Copy-Item (Join-Path $BinRoot "src\tools\uri-handler\Win64\Release\drag-lint-open.exe") $stg
+    $graphSrc = $payload | Where-Object { $_.Name -eq "drag_lint_graph.exe" }
+    Copy-Item $(if ($graphSrc.Abs) { $graphSrc.Abs } else { Join-Path $BinRoot $graphSrc.Rel }) $stg
     Copy-Item (Join-Path $repo "features\generated\console-commands.json") $stg
     Copy-Item (Join-Path $repo "third_party\webview2\x64\WebView2Loader.dll") $stg
     Copy-Item (Join-Path $repo "installer\licenses\WebView2-LICENSE.txt") $stg
@@ -317,7 +451,7 @@ foreach ($plat in 'win64','win32') {
     $root = "drag-lint-v$Version-$plat"
     $pmNeed = @(Get-PipeModShipped | ForEach-Object { $_.Rel.Replace('\','/') })
     # The literal list below is parsed by featuregen (live surface: release payload exes) -- keep it a quoted list.
-    foreach ($need in 'drag-lint.exe','ConvRulesEditor.exe','drag-lint-switch.exe','drag-lint-view.exe','WebView2Loader.dll','sqlite3.dll','vcruntime140.dll','dl-field-repo.exe','dl-field-repo-std.exe','dl-console.exe') {
+    foreach ($need in 'drag-lint.exe','ConvRulesEditor.exe','drag-lint-switch.exe','drag-lint-view.exe','WebView2Loader.dll','sqlite3.dll','vcruntime140.dll','dl-field-repo.exe','dl-field-repo-std.exe','dl-console.exe','drag-lint-config.exe','dl-project-setup.exe','drag-lint-open.exe','drag_lint_graph.exe') {
       if ($names -notcontains "$root/$need") {
         Write-Host "PACK FAILED: $z does not contain $root/$need" -ForegroundColor Red
         exit 1
@@ -336,6 +470,18 @@ foreach ($plat in 'win64','win32') {
         exit 1
       }
     }
+    # Owner requirement (2026-12-23): users without Delphi 13 / the BPL run DL without the IDE. The engine in the zip is 64-bit and the Paradox
+    # module is 32-bit (BDE); read both from the FINISHED zip, not the staging folder.
+    $zf = [IO.Compression.ZipFile]::OpenRead($z)
+    try {
+      foreach ($chk in @(@("drag-lint.exe", 64), @("modules/x86/dl-data-paradox.exe", 32))) {
+        $es = $zf.GetEntry("$root/" + $chk[0]).Open()
+        try { $hd = New-Object byte[] 4096; [void]$es.Read($hd, 0, 4096) } finally { $es.Dispose() }
+        $mach = [BitConverter]::ToUInt16($hd, [BitConverter]::ToInt32($hd, 0x3C) + 4)
+        $bits = if ($mach -eq 0x8664) { 64 } elseif ($mach -eq 0x14C) { 32 } else { 0 }
+        if ($bits -ne $chk[1]) { Write-Host ("PACK FAILED: {0} in {1} is {2}-bit, must be {3}-bit" -f $chk[0], $z, $bits, $chk[1]) -ForegroundColor Red; exit 1 }
+      }
+    } finally { $zf.Dispose() }
     if (@($names | Where-Object { $_ -match '/dl-data-fake\.exe$' }).Count) { Write-Host "PACK FAILED: $z contains the test-only dl-data-fake.exe" -ForegroundColor Red; exit 1 }
     Write-Host ("  verified: win64 zip holds drag-lint.exe, ConvRulesEditor.exe, drag-lint-switch.exe, dl-field-repo.exe, dl-field-repo-std.exe, dl-console.exe + console-commands.json and " + ($pmNeed -join ', '))
   }

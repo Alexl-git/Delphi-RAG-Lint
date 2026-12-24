@@ -5,6 +5,8 @@ plugin and no AI: it starts `drag-lint.exe`, shows what it prints and can stop i
 users of IDE versions that cannot load the plugin, and as a worked example of how to call the engine
 from your own program.
 
+**Without the IDE plugin (older Delphi versions, no Delphi 13).** If you cannot load the BPL, for example on Delphi 5, you still have all of DL: install the setup or unpack the Win64 zip, which both hold the 64-bit `drag-lint.exe`, `dl-console.exe` with `console-commands.json`, the 32-bit `modules\x86\dl-data-paradox.exe` (Paradox/BDE) beside the 64-bit data modules, and the settings, project-setup and graph tools. Open the console, pick your `.dproj` or `.dpr`, and run any command; no IDE, no plugin and no AI are involved.
+
 **State: 1.70.** The console ships: `dl-console.exe` and `console-commands.json` (the command data it reads
 beside the engine) are in the Win64 release zip and the installer (component **DL Console**, with a Start menu
 entry DL Console in the drag-lint group). It also runs from the source tree (below). The settings pages and the MCP tools are tabs of the window;

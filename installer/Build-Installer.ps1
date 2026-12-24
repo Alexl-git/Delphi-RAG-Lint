@@ -67,7 +67,7 @@ $need = @(
   "$YadfDir\Win32\Release\EXE\YADFOT.bpl", "$YadfDir\Win64\Release\EXE\YADFOT.bpl", "$YadfDir\LICENSE",
   "$repo\installer\drag-lint.starter.json", "$repo\installer\drag-lint.starter-v2.json", "$repo\charts\report-pairs.example.json",
   "$EngineDir\drag-lint-open.exe", "$EngineDir\drag-lint-view.exe", "$EngineDir\WebView2Loader.dll",
-  "$EngineDir\dl-console.exe", "$EngineDir\console-commands.json",
+  "$EngineDir\dl-console.exe", "$EngineDir\console-commands.json", "$EngineDir\dl-project-setup.exe",
   "$ToolsDir\dl-field-repo.exe", "$ToolsDir\dl-field-repo-std.exe",
   "$VcRedistDir\vcruntime140.dll", $HelpIndex,
   "$repo\docs\examples\convrules\casts.castlib", "$repo\convrules\sample.rules", "$repo\convrules\BDE-to-FireDAC.rules",
