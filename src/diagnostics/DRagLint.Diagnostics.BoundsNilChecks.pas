@@ -110,7 +110,6 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Refactor.TextEdit
   , DRagLint.Lint.Autofix
-  , System.Math
   , System.StrUtils
   , DRagLint.Core.LiveDocs
   , DRagLint.Core.LintBudget
