@@ -1041,6 +1041,7 @@ uses
   DLT.V260xfp262.UnitCase in 'areas\v260xfp262\DLT.V260xfp262.UnitCase.pas',
   DLT.Area.V260effrule26 in 'areas\v260effrule26\DLT.Area.V260effrule26.pas',
   DLT.V260effrule26.CacheFill in 'areas\v260effrule26\DLT.V260effrule26.CacheFill.pas',
+  DLT.V260effrule26.QueryMemo in 'areas\v260effrule26\DLT.V260effrule26.QueryMemo.pas',
   DLT.Area.V260newrule261 in 'areas\v260newrule261\DLT.Area.V260newrule261.pas',
   DLT.V260newrule261.Rules in 'areas\v260newrule261\DLT.V260newrule261.Rules.pas',
   DLT.Area.V260newrule264 in 'areas\v260newrule264\DLT.Area.V260newrule264.pas',

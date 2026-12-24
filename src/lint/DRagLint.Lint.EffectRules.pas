@@ -236,6 +236,18 @@ function PurityAllFacts(const AStore: ISymbolStore): TArray<TSymbolFacts>;
 /// fresh read.</returns>
 function PurityRoutines(const AStore: ISymbolStore): TArray<TSymbol>;
 
+/// <summary>True when every proven effect of ASym is a write to its own lazy memo or keyed cache: the test
+/// side-effect-in-short-circuit exempts a call by, for the other rules that ask the same.</summary>
+/// <param name="AStore">The project index ASym is a symbol of.</param>
+/// <param name="AFacts">Symbol id -> facts, of the same store; the caller owns it.</param>
+/// <param name="ASym">A routine with facts.</param>
+/// <returns>False for any other effect (a global, a written parameter, SQL, a touch), for a cache whose inserts are
+/// not on the key-absent side of a probe, and for a routine that is not in AFacts or cannot be parsed.</returns>
+/// <remarks>A batch fill, an exit guard with statements before its Exit, and a cycle of such routines count as a
+/// memo.</remarks>
+function WritesOnlyOwnMemo(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;
+  const ASym: TSymbol): Boolean;
+
 implementation
 
 uses
@@ -1686,6 +1698,17 @@ begin
           CallsPlainFieldWriter(CSym, CF.EffectWitness, AVisited);
     end;
 end;
+function WritesOnlyOwnMemo(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;
+  const ASym: TSymbol): Boolean;
+begin
+  var Judge: TMemoChainJudge:= TMemoChainJudge.Create(AStore, AFacts);
+  try
+    Result:= Judge.WritesOnlyMemoField(ASym);
+  finally
+    Judge.Free;
+  end;
+end;
+
 { ACallee, called from the routine of ABody: its written parameters receive locals there, its other writes are memos. }
 function TMemoChainJudge.CalleeWritesOnlyMemo(const ACallee: TSymbol; const ASum: TEffectSummary; ABody: TCacheFillBody;
   AVisited: TDictionary<Int64, Boolean>): Boolean;
