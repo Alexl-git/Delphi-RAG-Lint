@@ -13,6 +13,7 @@ Extraction and resolution both changed in 2.6: the first `index` run after the u
 - A field or property with an attribute starts at its name (or the `property` keyword), not at the bracket.
 - Effect facts: `FileAge` no longer counts as a global write, and three more shapes of a cache fill are recognised. The file writers of `System.SysUtils` and `Winapi.Windows` (`DeleteFile`, `RenameFile`, `ForceDirectories`, ..) count as a file system touch.
 - The index keeps bounds facts per routine, so `index-possibly-out-of-range` can use what a routine in another unit guarantees.
+- A project index answers `{$IF Declared(X)}` with False only when the library index holds the unit that could declare `X`. Names the compiler declares itself and enum values are recognised too, so the branch the compiler takes is the one that is parsed.
 - `parse-errors=` counts a file with a syntax error at any depth; errors nested deeper than 30 nodes were missed.
 - `index --all` with several sections that share one database: `--rebuild` clears it once and indexes those sections one after another, sections no longer evict each other's files, and `--only <Section> --rebuild` is refused there. `index --project` keeps the other sections too.
 
