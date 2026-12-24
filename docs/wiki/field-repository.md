@@ -251,6 +251,14 @@ without a hash as generator output and replaces it (on a copy of a production co
 REFUSED region). `current` is TableTools
 2026-05-19: `.Value`, `.AsWideMemo` (FB-338), `Set1Byte` for an enum, `Clear` when the timestamp `Year = 0`.
 
+**Date and time defaults (2.5).** Region 3 (`Initialize`) of `u<T>.PAS` writes an ISO column or domain default as a constant
+that no Windows date format changes: `'1899-12-30'` is `0`, `'2026-01-02 03:04:05'` is
+`EncodeDate(2026, 1, 2) + EncodeTime(3, 4, 5, 0)`, and a `TSQLTimeStamp` column wraps it in `DateTimeToSQLTimeStamp(...)`. The
+keyword form (`DEFAULT TIMESTAMP '...'`, `DATE '...'`, `TIME '...'`) reads the same. Up to 2.4 the line was
+`StrToSQLTimeStamp('...')` / `StrToDateTime('...', FormatSettings)`, which raises `EConvertError` in `Create` unless the
+Windows short date is `yyyy-mm-dd`: run `update-orm` over units generated before. A literal in another form (`'01/02/2026'`)
+keeps the `StrToDateTime` line, and `CURRENT_TIMESTAMP`, `'NOW'` or no default stay `NullSQLTimeStamp` / `0`.
+
 `--timestamp-bind <Unit>.<Routine>` (2.5, opt-in, `update-orm` and `gen-dataservice`) hands every `TSQLTimeStamp`
 parameter of region 9 to a routine of your own, in either save form: `BindTimeStamp(QRYSave.Params[2], Obj.CTIME);`
 instead of `QRYSave.Params[2].AsSQLTimeStamp:= Obj.CTIME;`. Use it when your project never stores NULL for an empty

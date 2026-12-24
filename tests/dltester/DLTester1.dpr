@@ -983,6 +983,8 @@ uses
   DLT.Area.V250lookslikeclass25 in 'areas\v250lookslikeclass25\DLT.Area.V250lookslikeclass25.pas',
   DLT.Area.V250app2regex25 in 'areas\v250app2regex25\DLT.Area.V250app2regex25.pas',
   DLT.V250app2regex25.BigNames in 'areas\v250app2regex25\DLT.V250app2regex25.BigNames.pas',
+  DLT.Area.V250ormdefts25 in 'areas\v250ormdefts25\DLT.Area.V250ormdefts25.pas',
+  DLT.V250ormdefts25.Defaults in 'areas\v250ormdefts25\DLT.V250ormdefts25.Defaults.pas',
   DLT.Area.V250ormddl25 in 'areas\v250ormddl25\DLT.Area.V250ormddl25.pas',
   DLT.V250ormddl25.BinaryType in 'areas\v250ormddl25\DLT.V250ormddl25.BinaryType.pas',
   DLT.V250ormddl25.Phases in 'areas\v250ormddl25\DLT.V250ormddl25.Phases.pas',

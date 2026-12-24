@@ -2432,11 +2432,73 @@ begin
   Result:= Format('  f%s:= %s;', [pField.Name.PadRight(pPad), Value]);
 end;
 
-{ True when the line region 3 writes for the default calls System.SysUtils: StrToTime / StrToDate /
-  StrToDateTime, or an expression such as Now (a word outside quotes). The default of an enumeration,
-  a Boolean or a timestamp is a constant, not a call of that unit. }
+{ 2.5 ORMDEFTS25: the default of a date / time / timestamp column as a Pascal expression that does not depend on the
+  Windows date format; '' = pDefault is not an ISO literal ('2026-01-02', '2026-01-02 03:04:05.1230', '08:30:15', with
+  or without the keyword TIMESTAMP / DATE / TIME) that fits the column type. StrToDateTime / StrToSQLTimeStamp of
+  '1899-12-30' raises in Create under every date format but yyyy-mm-dd. TDateTime 0 is 1899-12-30, so that date is 0
+  and needs no System.SysUtils; the time part of an earlier date is subtracted, as TDateTime counts it. Firebird keeps
+  1/10000 s, TDateTime and TSQLTimeStamp 1 ms: the 4th digit is cut. }
+function IsoDefaultExpression(const pDefault, pVarType: string): string;
+const
+  { groups: 1..3 the date, 4..6 the time, 7 the fraction }
+  ISO_LITERAL = '^(?:(?:TIMESTAMP|DATE|TIME)\s*)?''\s*(?:(\d{4})-(\d{1,2})-(\d{1,2}))?\s*(?:(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d{1,4}))?)?)?\s*''\s*(?:/\*.*)?$';
+  G_YEAR = 1;
+  G_MONTH = 2;
+  G_DAY = 3;
+  G_HOUR = 4;
+  G_MINUTE = 5;
+  G_SECOND = 6;
+  G_FRACTION = 7;
+  MSEC_DIGITS = 3;
+var
+  M: TMatch;
+  DateValue: TDateTime;
+  TimeValue: TDateTime;
+
+  function Num(pGroup: Integer): Integer;
+  begin
+    Result:= if pGroup < M.Groups.Count then StrToIntDef(M.Groups[pGroup].Value, 0) else 0;
+  end;
+
+begin
+  Result:= '';
+  M:= TRegEx.Match(pDefault.Trim, ISO_LITERAL, [roIgnoreCase, roSingleLine]);
+  if not M.Success then
+    Exit;
+  var HasDate: Boolean:= Num(G_YEAR) > 0;
+  var HasTime: Boolean:= (M.Groups.Count > G_HOUR) and (M.Groups[G_HOUR].Value <> '');
+  var Fits: Boolean:= if SameText(pVarType, 'TTime') then HasTime and not HasDate
+    else if SameText(pVarType, 'TDate') then HasDate and not HasTime
+    else if SameText(pVarType, 'TSQLTimeStamp') then HasDate
+    else SameText(pVarType, 'TDateTime') and (HasDate or HasTime);
+  if not Fits then
+    Exit;
+  var MSec: Integer:= 0;
+  if M.Groups.Count > G_FRACTION then
+    MSec:= StrToInt(Copy(M.Groups[G_FRACTION].Value.PadRight(MSEC_DIGITS, '0'), 1, MSEC_DIGITS));
+  DateValue:= 0;
+  if HasDate and not TryEncodeDate(Num(G_YEAR), Num(G_MONTH), Num(G_DAY), DateValue) then
+    Exit;
+  if not TryEncodeTime(Num(G_HOUR), Num(G_MINUTE), Num(G_SECOND), MSec, TimeValue) then
+    Exit;
+  var DateText: string:= if DateValue = 0 then '' else Format('EncodeDate(%d, %d, %d)', [Num(G_YEAR), Num(G_MONTH), Num(G_DAY)]);
+  var TimeText: string:= if TimeValue = 0 then '' else
+    Format('EncodeTime(%d, %d, %d, %d)', [Num(G_HOUR), Num(G_MINUTE), Num(G_SECOND), MSec]);
+  Result:= DateText + (if (DateText = '') or (TimeText = '') then '' else if DateValue < 0 then ' - ' else ' + ') + TimeText;
+  if Result = '' then
+    Result:= '0';
+  if SameText(pVarType, 'TSQLTimeStamp') then
+    Result:= 'DateTimeToSQLTimeStamp(' + Result + ')';
+end;
+
+{ True when the line region 3 writes for the default calls System.SysUtils: EncodeDate / EncodeTime, StrToTime /
+  StrToDate / StrToDateTime, or an expression such as Now (a word outside quotes). The default of an enumeration
+  or a Boolean is a constant, not a call of that unit. }
 function DefaultNeedsSysUtils(pField: TOrmField): Boolean;
 begin
+  var Iso: string:= if pField.ISENUM then '' else IsoDefaultExpression(pField.DEFAULTVAL, pField.VAR_TYPE);
+  if Iso <> '' then
+    Exit(Iso.Contains('Encode'));
   if MatchText(pField.VAR_TYPE, ['TTime', 'TDate', 'TDateTime']) then
     Exit((pField.DEFAULTVAL.Trim <> '') and not ZeroTime(pField.DEFAULTVAL.Trim)); { A14: a zero time is 0 }
   if pField.ISENUM or MatchText(pField.VAR_TYPE, ['TSQLTimeStamp', 'Boolean']) then
@@ -5048,6 +5110,14 @@ begin
         [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.ENUMTYPE]));
       Continue;
     end;
+    { 2.5 ORMDEFTS25: an ISO date / time default is a constant that no Windows date format changes; a zero time without
+      a date stays with ZeroTime below (0, NullSQLTimeStamp) }
+    Def:= IsoDefaultExpression(CurField.DEFAULTVAL, CurField.VAR_TYPE);
+    if Def <> '' then
+    begin
+      SectionCode.Add(Format('    f%s:= %s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), Def]));
+      Continue;
+    end;
     Def:= DefaultLiteral(CurField.DEFAULTVAL, CurField.VAR_TYPE);
     { 1.65 ORMT-A2 (A14): a zero-time default is 0, not a locale-dependent StrToDateTime('0:0:0') }
     if (Def <> '') and MatchText(CurField.VAR_TYPE, ['TTime', 'TDate', 'TDateTime']) and ZeroTime(Def) then
@@ -6124,6 +6194,9 @@ begin
           AddOnly:= AddOnly + [BIN_STREAM_UNIT];
         if UsesGeneratedEnumHelper then
           AddOnly:= AddOnly + [ORM_ENUM_HELPER_UNIT];
+        { 2.5 ORMDEFTS25: region 3 calls EncodeDate / EncodeTime for a date default }
+        if DefaultsNeedSysUtils(FFieldList) then
+          AddOnly:= AddOnly + ['System.SysUtils'];
       end;
       Result:= OrmRefreshUses(Result, Resolver, Map, FUsesChanges, AddOnly);
     finally

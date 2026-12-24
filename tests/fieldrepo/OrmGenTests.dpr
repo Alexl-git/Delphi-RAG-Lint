@@ -581,7 +581,7 @@ end;
 { v160 ORMGEN3 S8 (acceptance on MICRONITEV6A, 140 tables): a column whose Firebird default is a context
   variable ('NOW') was written as StrToSQLTimeStamp(''NOW'') -- the literal quoted twice, a unit that does not
   compile (uCOMPHIST). A server-side default has no client-side value: the field starts like a column without a
-  default (NullSQLTimeStamp, ORM3 uCOMPHIST). A quoted timestamp literal is passed as it is. }
+  default (NullSQLTimeStamp, ORM3 uCOMPHIST). A quoted ISO timestamp literal is a constant (2.5). }
 procedure TestServerDefaults;
 var
   LConn: TFDConnection;
@@ -602,8 +602,8 @@ begin
     LText := PlansText(LPlan);
     Check('SD1 a context-variable default (''NOW'') is NullSQLTimeStamp, never StrToSQLTimeStamp(''''NOW'''')',
       TRegEx.IsMatch(LText, 'fCTIME\s*:= NullSQLTimeStamp;') and not LText.Contains('''NOW'''), LText);
-    Check('SD2 a quoted timestamp literal is not quoted again',
-      LText.Contains('StrToSQLTimeStamp(''2026-01-02 03:04:05'')'));
+    Check('SD2 a quoted timestamp literal is a constant, no StrToSQLTimeStamp (2.5 ORMDEFTS25)',
+      LText.Contains('DateTimeToSQLTimeStamp(EncodeDate(2026, 1, 2) + EncodeTime(3, 4, 5, 0))'));
     Check('SD3 CURRENT_TIMESTAMP on a TDateTime column writes no StrToDateTime', not LText.Contains('CURRENT_TIMESTAMP'));
     { S8 MICRONITEV6A: the imported default carries the domain comment ('0 /* D_INTEGER = INTEGER */', cut off
       unterminated), a quoted number on a Byte column ('1'), a char on a BINARY(1) Byte column ('A'), a text on a
