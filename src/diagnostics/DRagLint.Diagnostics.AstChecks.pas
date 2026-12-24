@@ -4737,7 +4737,9 @@ begin
   ScopeEnd:= TObjectList<TDictionary<string,Int64>>.Create(True);
   try
     if (AStore <> nil) and (AFileId > 0) then Reader:= TExprTypeReader.Create(AStore, ALibStore, AFileId, Src);
-    Origin:= TTextOrigin.Create(PF.Tree.RootNode, Src, Reader);
+    var TypeLeaf: TTypeLeafFunc:= nil;
+    if Assigned(Reader) then TypeLeaf:= Reader.TypeLeafOf;
+    Origin:= TTextOrigin.Create(PF.Tree.RootNode, Src, TypeLeaf);
     if PF.Tree <> nil then
     begin
       CollectDeclTypes(PF.Tree.RootNode, Src, TypeMap, True); { inline `var X: T` too (Gitea #5) }

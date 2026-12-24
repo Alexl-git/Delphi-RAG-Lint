@@ -232,7 +232,7 @@ uses
   , System.StrUtils
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
-  , DRagLint.V260.IdAlias
+  , DRagLint.V260.IdAlias // dl:unit DRagLint.V260.IdAlias accepted -- the rule id travels with CheckTypeAlias, the check that reports it
   ;
 
 const

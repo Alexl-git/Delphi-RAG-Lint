@@ -15,15 +15,20 @@ uses
   System.SysUtils
   , System.Generics.Collections
   , TreeSitter
-  , DRagLint.Lint.RefTypeRules
   ;
 
 type
   /// <summary>The letter cases a text is certain to be in. Both for a text without letters; none when nothing is known.</summary>
   TLetterCases = set of (lcLower, lcUpper);
 
+  /// <summary>Names the static type of an expression node.</summary>
+  /// <param name="ANode">The expression node.</param>
+  /// <param name="ALeaf">The unqualified type name when the result is True.</param>
+  /// <returns>False when the type is not known.</returns>
+  TTypeLeafFunc = reference to function(const ANode: TTSNode; out ALeaf: string): Boolean;
+
   /// <summary>Answers for one parsed unit whether a string comparison is exact by construction.</summary>
-  /// <remarks>Not thread-safe. Reads the unit on the first question only. The tree, the bytes and the reader must outlive
+  /// <remarks>Not thread-safe. Reads the unit on the first question only. The tree, the bytes and what ATypeLeaf reads must outlive
   /// the instance, which owns none of them.</remarks>
   TTextOrigin = class  // dl:ok high-response@4bf8 -- REVIEWED 2026-12-24 FPMERGE26: one reader, one question; the response set is the node-type dispatch over the parse tree
   strict private type
@@ -48,7 +53,7 @@ type
   strict private
     FRoot    : TTSNode;
     FSrc     : TBytes;
-    FReader  : TExprTypeReader;
+    FTypeLeaf: TTypeLeafFunc;
     FRead    : Boolean;
     FRoutines: TObjectList<TRoutine>;
     FByStart : TDictionary<Cardinal, TRoutine>;
@@ -78,9 +83,9 @@ type
     /// <summary>Prepares the reader; no work is done before the first question.</summary>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
-    /// <param name="AReader">Types the owner of a member (`E.Kind`), so that members of two types are kept apart; may be nil.</param>
-    constructor Create(const ARoot: TTSNode; const ASrc: TBytes; AReader: TExprTypeReader);
-    /// <summary>Frees the facts read; the tree and the reader stay.</summary>
+    /// <param name="ATypeLeaf">Types the owner of a member (`E.Kind`), so that members of two types are kept apart; may be nil.</param>
+    constructor Create(const ARoot: TTSNode; const ASrc: TBytes; const ATypeLeaf: TTypeLeafFunc);
+    /// <summary>Frees the facts read; the tree stays.</summary>
     destructor Destroy; override;
     /// <summary>Tells whether `ALeft = ARight` cannot differ from a comparison without letter case, or must not.</summary>
     /// <param name="ALeft">Left operand of the comparison.</param>
@@ -160,12 +165,12 @@ begin
   inherited Destroy;
 end;
 
-constructor TTextOrigin.Create(const ARoot: TTSNode; const ASrc: TBytes; AReader: TExprTypeReader);
+constructor TTextOrigin.Create(const ARoot: TTSNode; const ASrc: TBytes; const ATypeLeaf: TTypeLeafFunc);
 begin
   inherited Create;
   FRoot:= ARoot;
   FSrc:= ASrc;
-  FReader:= AReader;
+  FTypeLeaf:= ATypeLeaf;
   FRoutines:= TObjectList<TRoutine>.Create(True);
   FByStart:= TDictionary<Cardinal, TRoutine>.Create;
   FByName:= TObjectDictionary<string, TList<TRoutine>>.Create([doOwnsValues]);
@@ -352,7 +357,7 @@ begin
     Exit(Low(AOperand) + '@' + (if Assigned(LRoutine) then UIntToStr(LRoutine.Node.StartByte) else ''));
   end;
   if AOperand.NodeType <> N_DOT then Exit;
-  if Assigned(FReader) and FReader.TypeLeafOf(AOperand.ChildByField('lhs'), LOwner) and (LOwner <> '') then
+  if Assigned(FTypeLeaf) and FTypeLeaf(AOperand.ChildByField('lhs'), LOwner) and (LOwner <> '') then
     Exit(LOwner.ToLower + '.' + Low(AOperand.ChildByField('rhs')));
   { an owner of unknown type: the same path inside one routine }
   var LUp: TTSNode:= AOperand.Parent;
