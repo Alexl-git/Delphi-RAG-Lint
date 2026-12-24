@@ -113,7 +113,7 @@ begin
   try
     FOutput:= RunProgram('gen', 'LEGACY');
     FCurrentOutput:= RunProgram('cur', 'CURRENT');
-  except  // dl:ok try-except-swallowed@c397 -- REVIEWED 2026-12-23 v260 ORMINST26: not swallowed: the tests of the program compare FOutput and show it
+  except  { not swallowed: the tests of the program compare FOutput and show it }
     on E: Exception do
     begin
       FCurrentOutput:= E.ClassName + ': ' + E.Message;
@@ -182,7 +182,7 @@ begin
   var Names: string:= '';
   for var M: TMatch in TRegEx.Matches(Region, ':([A-Z]\w*)') do
     if not (',' + Names + ',').Contains(',' + M.Groups[1].Value + ',') then
-      Names:= Names + (if Names = '' then '' else ',') + M.Groups[1].Value;  // dl:ok concat-in-loop -- REVIEWED 2026-12-23 v260 ORMINST26: eight names of one statement
+      Names:= Names + (if Names = '' then '' else ',') + M.Groups[1].Value;  // dl:ok concat-in-loop@40d3 -- REVIEWED 2026-12-23 v260 ORMINST26: eight names of one statement
   Assert.AreEqual('AT1,BIG,CODE,CREATED,ID,OFF_AT,TITLE,WEIGHT', Names);
 end;
 
