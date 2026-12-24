@@ -705,8 +705,13 @@ begin
   Result:= Run.NewTestDir(pFixture, pTest);
 end;
 
+var GCleanupExit: Integer;
+
 initialization
   GLock:= TObject.Create;
+  { The exit cleaner stops here, before any other unit starts: one of them opens a run root, and the cleaner inherits DLTESTER_TEMP, which can
+    point INTO the tree it must delete (area hyg sets it for a nested run). Its own new folder then kept that tree alive (area ps2508). }
+  if TDLTemp.HandleCleanupCommandLine(GCleanupExit) then ExitProcess(GCleanupExit);
 
 finalization
   TDLTemp.EndRun;

@@ -3370,7 +3370,7 @@ var
     'value cast' like TDateTime(d) is not a downcast). Name-only heuristic for the
     no-store file-harness path; backs unsafe-typecast-without-is. When a store is
     present it is authoritative (tcClass). }
-  function LooksLikeClassType(const T: string): Boolean;
+  function LooksLikeClassType(const T: string; pMayBeRoutine: Boolean = False): Boolean;
   var
     S, L: string;
     C   : TTypeCategory;
@@ -3398,9 +3398,10 @@ var
     if not Result then Exit;
     C:= CatOf(S);
     { 2.5 LOOKSLIKECLASS25: the lower-case-prefix shape (TfrmMain, TcxGrid) is also the shape of an ordinary
-      routine name (ThenAlwaysLeaves(G)), so the shape alone proves nothing: the index must know the name as a
-      class, or this file must declare it as a type. }
-    if (not CharInSet(S[2], ['A'..'Z'])) and (C <> tcClass) and (not FileTypes.ContainsKey(LowerCase(S))) then
+      routine name (ThenAlwaysLeaves(G)), so where the name can be a call (pMayBeRoutine) the shape alone proves
+      nothing: the index must know the name as a class, or this file must declare it as a type. A name read from a
+      declaration is a type already. }
+    if pMayBeRoutine and (not CharInSet(S[2], ['A'..'Z'])) and (C <> tcClass) and (not FileTypes.ContainsKey(LowerCase(S))) then
     begin
       Result:= False;
       Exit;
@@ -4338,7 +4339,9 @@ var
       begin
         var Un: string:= NodeStr(Entity);
         var FactLeafU: string;
-        if LooksLikeClassType(Un) and not SameText(Un, 'TObject') then
+        { a cast whose result is used as an object, TfrmMain(Sender).Caption, is not a call of a Boolean / statement routine }
+        var IsReceiver: Boolean:= (not N.Parent.IsNull) and (N.Parent.NodeType = 'exprDot');
+        if LooksLikeClassType(Un, not IsReceiver) and not SameText(Un, 'TObject') then
         begin
           Args:= N.ChildByField('args');
           if (not Args.IsNull) and (Args.NamedChildCount = 1) then
