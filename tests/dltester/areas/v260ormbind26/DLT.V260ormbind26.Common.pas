@@ -27,8 +27,9 @@ type
   TBindRig = class
   strict private
     FFx: TC4Fx;
-    function Repo: string;
   public
+    /// <summary>The scratch repository file.</summary>
+    function Repo: string;
     /// <summary>Creates the folder, copies the area's fixture files and seeds r.dlrepo from pScript.</summary>
     /// <param name="pTag">Name of the scratch folder.</param>
     /// <param name="pArea">Area whose fixture folder is copied.</param>
@@ -44,6 +45,8 @@ type
     function Update(const pDir: string; const pExtra: TArray<string>): TDLProcResult;
     /// <summary>Any engine run on r.dlrepo: `repo pSub --repo r.dlrepo pExtra`.</summary>
     function Verb(const pSub: string; const pExtra: TArray<string>): TDLProcResult;
+    /// <summary>Runs repo &lt;pSub&gt; on another repository file.</summary>
+    function VerbOn(const pRepo, pSub: string; const pExtra: TArray<string>): TDLProcResult;
     /// <summary>Text of a file of the scratch folder.</summary>
     function Text(const pName: string): string;
     /// <summary>Full path of a file of the scratch folder.</summary>
@@ -113,7 +116,12 @@ end;
 
 function TBindRig.Verb(const pSub: string; const pExtra: TArray<string>): TDLProcResult;
 begin
-  var Args: TArray<string>:= ['repo', pSub, '--repo', Repo];
+  Result:= VerbOn(Repo, pSub, pExtra);
+end;
+
+function TBindRig.VerbOn(const pRepo, pSub: string; const pExtra: TArray<string>): TDLProcResult;
+begin
+  var Args: TArray<string>:= ['repo', pSub, '--repo', pRepo];
   Result:= TT3.Go(FFx, Args + pExtra);
 end;
 

@@ -66,6 +66,7 @@ uses
   DRagLint.FieldRepo.FbImport,
   DRagLint.FieldRepo.Locate,
   DRagLint.FieldRepo.CsvMemTable,
+  DRagLint.FieldRepo.DomainBind,
   DRagLint.FieldRepo.OrmGen,
   DRagLint.FieldRepo.OrmUses,
   DRagLint.FieldRepo.OrmHeaders,
@@ -146,6 +147,15 @@ begin
     if SameText(ParamStr(I), pFlag) then Exit(ParamStr(I + 1));
 end;
 
+{ 2.6 ORMBIND26: every value of a repeatable option, in command line order }
+function CommandLineValues(const pFlag: string): TArray<string>;
+begin
+  Result:= nil;
+  for var I: Integer:= 1 to ParamCount - 1 do
+    if SameText(ParamStr(I), pFlag) then
+      Result:= Result + [ParamStr(I + 1)];
+end;
+
 function ResolveRepoPath(const pRepo, pProject: string; out pPath: string): Boolean;
 begin
   pPath:= '';
@@ -190,6 +200,7 @@ var
   Table: TRepoTable;
   Root, Tables, Meta: TJSONObject;
   Version: Integer;
+  Binds: TArray<TOrmDomainBind>;
 begin
   if not TFile.Exists(pPath) then
   begin
@@ -199,6 +210,7 @@ begin
   Conn:= OpenRepository(pPath, True);
   try
     Version:= RepoSchemaVersion(Conn);
+    Binds:= LoadDomainBinds(Conn);
     Query:= TFDQuery.Create(nil);
     try
       Query.Connection:= Conn;
@@ -221,6 +233,16 @@ begin
             Meta.AddPair(Query.Fields[0].AsString, Query.Fields[1].AsString);
             Query.Next;
           end;
+          { 2.6 ORMBIND26: the saved domain bindings }
+          var Bindings: TJSONArray:= TJSONArray.Create;
+          Root.AddPair('domainBindings', Bindings);
+          for var Bind: TOrmDomainBind in Binds do
+          begin
+            var Row: TJSONObject:= TJSONObject.Create;
+            Bindings.AddElement(Row);
+            Row.AddPair('domain', Bind.Domain);
+            Row.AddPair('binding', Bind.Text);
+          end;
           Writeln(Root.ToJSON);
         finally
           Root.Free;
@@ -234,9 +256,12 @@ begin
           Writeln(Table.Name, ': ', RepoRowCount(Conn, Table.Name), ' rows');
         while not Query.Eof do
         begin
-          Writeln('meta ', Query.Fields[0].AsString, ': ', Query.Fields[1].AsString);
+          if not Query.Fields[0].AsString.StartsWith(DOMAIN_BIND_META_PREFIX) then
+            Writeln('meta ', Query.Fields[0].AsString, ': ', Query.Fields[1].AsString);
           Query.Next;
         end;
+        for var Bind: TOrmDomainBind in Binds do
+          Writeln('domain binding: ', Bind.Domain, ' = ', Bind.Text);
       end;
     finally
       Query.Free;
@@ -543,6 +568,7 @@ begin
   for I:= 1 to ParamCount do
   begin
     if MatchText(ParamStr(I), OTHER_VERB_FLAGS) then Exit(ParamStr(I));
+    if MatchText(pSub, ['adopt-regions', 'upgrade-orm-headers']) and SameText(ParamStr(I), '--domain-bind') then Exit(ParamStr(I));
     if SameText(pSub, 'gen-orm') and MatchText(ParamStr(I), ['--overwrite-edited', '--include-edited', '--fix-callers', '--tests-dir']) then
       Exit(ParamStr(I));
   end;
@@ -598,10 +624,17 @@ begin
   end;
   { 2.5 ORMBINDSETTING25: --save keeps the value as the repository setting (DL_META timestamp_bind) for every later run;
     none clears it; written by --apply only }
-  Opt.SaveSetting:= CommandLineFlag('--save') and MatchText(pSub, ['update-orm', 'gen-dataservice']);
-  if Opt.SaveSetting and (Opt.TimeStampBind = '') then
+  { 2.6 ORMBIND26: --domain-bind, checked against the repository by RunOrmGenVerb; --save keeps it too, also from gen-orm }
+  Opt.DomainBinds:= CommandLineValues('--domain-bind');
+  Opt.SaveSetting:= CommandLineFlag('--save') and (MatchText(pSub, ['update-orm', 'gen-dataservice']) or (Opt.DomainBinds <> nil));
+  if Opt.SaveSetting and SameText(pSub, 'gen-orm-tests') then
   begin
-    Writeln(ErrOutput, 'repo ', pSub, ': --save needs --timestamp-bind <Unit>.<Routine> (or ', ORM_TS_BIND_NONE, ' to clear the setting)');
+    Writeln(ErrOutput, 'repo ', pSub, ': --save belongs to gen-orm, update-orm and gen-dataservice');
+    Exit(EXIT_FAIL);
+  end;
+  if Opt.SaveSetting and (Opt.TimeStampBind = '') and (Opt.DomainBinds = nil) then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': --save needs --timestamp-bind <Unit>.<Routine> (or ', ORM_TS_BIND_NONE, ' to clear the setting) or --domain-bind');
     Exit(EXIT_FAIL);
   end;
   Lines:= TStringList.Create;

@@ -52,8 +52,28 @@ type
     [Test] procedure TestGeneratorUsesSame;
     /// <summary>Saved: a later update-orm WITHOUT the option changes nothing, exit 0, no REFUSED.</summary>
     [Test] procedure SavedBindingSurvivesUpdateWithoutOption;
-    /// <summary>Saved: the binding is still used after seed-fb again, and after backup + restore into a new file.</summary>
-    [Test] procedure SavedBindingSurvivesSeedBackupRestore;
+    /// <summary>Saved: the binding is still used after a refresh-schema that writes a change, and after backup + restore.</summary>
+    [Test] procedure SavedBindingSurvivesRefreshBackupRestore;
+    /// <summary>Saved in a repository of an older schema: migrate keeps it.</summary>
+    [Test] procedure SavedBindingSurvivesMigrate;
+    /// <summary>--save without --apply stores nothing.</summary>
+    [Test] procedure DryRunSavesNothing;
+    /// <summary>`repo info --json` has the array domainBindings with domain and binding.</summary>
+    [Test] procedure InfoJsonListsBinding;
+    /// <summary>A reset function gives a new object its value, instead of the column default.</summary>
+    [Test] procedure ResetFunctionWinsOverDefault;
+    /// <summary>A unit with the reset function or the save routine of a domain nobody binds any more: REFUSED naming the
+    /// routine and the option, exit 1, unit untouched.</summary>
+    [Test] procedure UnknownResetAndSaveAreNeverRevertedSilently; // dl:ok feature-envy -- REVIEWED 2026-12-23 v260 ORMBIND26: a test drives the rig it owns; the assertions belong to the test
+    /// <summary>A converted binding is refused for a key column, beside a column &lt;COLUMN&gt;_STORED and for a type that is
+    /// no plain value; each message names the column.</summary>
+    [Test] procedure ConvertedBindingRefusedByColumn;
+    /// <summary>The stored setting timestamp_bind clashes with a save routine as the option does, also in gen-orm.</summary>
+    [Test] procedure ClashWithTimestampSettingRefused;
+    /// <summary>An enumeration column keeps its enumeration type; one note line names it.</summary>
+    [Test] procedure EnumColumnIgnoresBinding;
+    /// <summary>adopt-regions and upgrade-orm-headers refuse the option; gen-orm-tests refuses --save.</summary>
+    [Test] procedure OptionRefusedWhereItMeansNothing;
     /// <summary>`repo info` lists the saved binding by its domain.</summary>
     [Test] procedure InfoListsBinding;
     /// <summary>`&lt;DOMAIN&gt;:none --save --apply` gives every region of the plain units back (a settings change
@@ -76,12 +96,16 @@ type
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.RegularExpressions, DLT.Paths, DLT.Process;
+  System.SysUtils, System.IOUtils, System.RegularExpressions, FireDAC.Comp.Client, DRagLint.FieldRepo.Schema, DLT.Paths, DLT.Process,
+  DLT.WorkDir;
 
 const
   AREA = 'v260ormbind26';
   SPAN_BIND = 'D_X_TEST:type=System.TimeSpan.TTimeSpan;read=uBindFx.DaysToSpan;write=uBindFx.SpanToDays;same=uBindFx.SameSpan';
   WHEN_BIND = 'D_X_WHEN:save=uBindFx.SaveStamp';
+  RESET_KEY = 'reset=uBindFx.NoDays';
+  { the schema before the current one: migrate has a step to do }
+  OLD_SCHEMA = REPO_SCHEMA_VERSION - 1;
   U_PAS = '\orm\uXBIND26.PAS';
   I_PAS = '\orm\iXBIND26.PAS';
   S_PAS = '\srv\uXBIND26_SERVER.PAS';
@@ -97,6 +121,12 @@ end;
 procedure Has(const pText, pPattern, pWhat: string);
 begin
   Assert.IsTrue(TRegEx.IsMatch(pText, pPattern, [roIgnoreCase, roMultiLine]), pWhat + ': ' + Copy(pText, 1, MSG_LEN));
+end;
+
+{ gen-orm gives every new interface a GUID of its own }
+function NoGuid(const pText: string): string;
+begin
+  Result:= TRegEx.Replace(pText, '\[''\{[0-9A-F-]{36}\}''\]', '[GUID]');
 end;
 
 procedure TDLV260OrmBind26.RunSetup;
@@ -216,19 +246,162 @@ begin
   Assert.AreEqual(Before, FRig.Text('bound' + U_PAS) + FRig.Text('bound' + S_PAS));
 end;
 
-procedure TDLV260OrmBind26.SavedBindingSurvivesSeedBackupRestore;
+procedure TDLV260OrmBind26.SavedBindingSurvivesRefreshBackupRestore;
 begin
   Ready;
   var Bound: string:= FRig.Text('bound' + U_PAS);
-  Assert.AreEqual(0, FRig.Verb('seed-fb', ['--ddl', FRig.P('bind.sql'), '--apply']).ExitCode, 'seed again');
-  FRig.Generate('seeded', []);
-  Assert.AreEqual(Bound, FRig.Text('seeded' + U_PAS), 'after seed-fb');
+  TFile.WriteAllText(FRig.P('bind2.sql'), FRig.Text('bind.sql') + 'CREATE TABLE XNEW26 (ID INTEGER NOT NULL, CONSTRAINT PK_XNEW26 PRIMARY KEY (ID));');
+  var Fresh: TDLProcResult:= FRig.Verb('refresh-schema', ['--ddl', FRig.P('bind2.sql'), '--apply']);
+  Assert.AreEqual(0, Fresh.ExitCode, 'refresh-schema: ' + Copy(Fresh.Both, 1, MSG_LEN));
+  Has(Fresh.Both, 'XNEW26', 'control: refresh-schema had a change to write');
+  FRig.Generate('fresh', []);
+  Assert.AreEqual(Bound, FRig.Text('fresh' + U_PAS), 'after refresh-schema');
   var Saved: TDLProcResult:= FRig.Verb('backup', ['--output', FRig.P('b.txt')]);
   Assert.AreEqual(0, Saved.ExitCode, 'backup: ' + Copy(Saved.Both, 1, MSG_LEN));
   var Restored: TDLProcResult:= FRig.Verb('restore', ['--in', FRig.P('b.txt'), '--replace']);
   Assert.AreEqual(0, Restored.ExitCode, 'restore: ' + Copy(Restored.Both, 1, MSG_LEN));
   FRig.Generate('restored', []);
   Assert.AreEqual(Bound, FRig.Text('restored' + U_PAS), 'after backup and restore');
+end;
+
+procedure TDLV260OrmBind26.SavedBindingSurvivesMigrate;
+var
+  Conn: TFDConnection;
+begin
+  Ready;
+  var Work: string:= TDLWorkDir.New('v260ormbindm');
+  try
+    var Old: string:= TPath.Combine(Work, 'old.dlrepo');
+    CreateRepository(Old, OLD_SCHEMA);
+    Conn:= OpenRepository(Old, False);
+    try
+      SetRepoMeta(Conn, 'domain_bind:D_X_WHEN', 'save=uBindFx.SaveStamp');
+    finally
+      Conn.Free;
+    end;
+    var R: TDLProcResult:= FRig.VerbOn(Old, 'migrate', ['--apply']);
+    Assert.AreEqual(0, R.ExitCode, 'migrate: ' + Copy(R.Both, 1, MSG_LEN));
+    var Info: string:= FRig.VerbOn(Old, 'info', []).Both;
+    Has(Info, 'schema\D*' + IntToStr(REPO_SCHEMA_VERSION), 'control: migrated');
+    Has(Info, '^domain binding: D_X_WHEN = save=uBindFx\.SaveStamp', 'binding');
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
+procedure TDLV260OrmBind26.DryRunSavesNothing;
+begin
+  Ready;
+  var Before: string:= FPlain.Verb('info', []).Both;
+  var R: TDLProcResult:= FPlain.Update('base', [OPT_BIND, WHEN_BIND, '--save']);
+  Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
+  Assert.AreEqual(Before, FPlain.Verb('info', []).Both, 'the dry run stored something');
+end;
+
+procedure TDLV260OrmBind26.InfoJsonListsBinding;
+begin
+  Ready;
+  Has(FRig.Verb('info', ['--json']).Both, '"domainBindings":\[\{"domain":"D_X_TEST","binding":"type=System\.TimeSpan\.TTimeSpan;', 'repo info --json');
+end;
+
+procedure TDLV260OrmBind26.ResetFunctionWinsOverDefault;
+begin
+  Ready;
+  FRig.Generate('reset', [OPT_BIND, SPAN_BIND + ';' + RESET_KEY]);
+  Has(Region(FRig.Text('bound' + U_PAS), '3'), '^\s*fSPENT\s*:=\s*0', 'control: without reset the default');
+  var R3: string:= Region(FRig.Text('reset' + U_PAS), '3');
+  Has(R3, '^\s*fSPENT\s*:=\s*NoDays;', 'reset');
+  Assert.AreEqual(1, TRegEx.Matches(R3, '\bfSPENT\b').Count, 'SPENT is set once');
+end;
+
+procedure TDLV260OrmBind26.UnknownResetAndSaveAreNeverRevertedSilently;
+var
+  Rig: TBindRig;
+begin
+  Ready;
+  Rig:= TBindRig.Create('v260ormbindr', AREA, 'bind.sql');
+  try
+    Rig.Generate('w', [OPT_BIND, 'D_X_TEST:save=uBindFx.SaveDays;' + RESET_KEY]);
+    var Before: string:= Rig.Text('w' + U_PAS) + Rig.Text('w' + S_PAS);
+    var R: TDLProcResult:= Rig.Update('w', ['--apply']);
+    Assert.AreEqual(1, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
+    Has(R.Both, 'uXBIND26\.PAS.*REFUSED.*SPENT.*NoDays.*' + OPT_BIND, 'reset');
+    Has(R.Both, 'uXBIND26_SERVER\.PAS.*REFUSED.*SPENT.*SaveDays.*' + OPT_BIND, 'save');
+    Assert.AreEqual(Before, Rig.Text('w' + U_PAS) + Rig.Text('w' + S_PAS), 'a refused unit changed');
+    R:= Rig.Update('w', [OPT_BIND, 'D_X_TEST:none', '--apply']);
+    Assert.AreEqual(0, R.ExitCode, 'none: ' + Copy(R.Both, 1, MSG_LEN));
+    Assert.IsFalse(Rig.Text('w' + S_PAS).Contains('SaveDays('), 'none kept the save routine');
+  finally
+    Rig.Free;
+  end;
+end;
+
+procedure TDLV260OrmBind26.ConvertedBindingRefusedByColumn;
+begin
+  Ready;
+  Refused(SPAN_BIND.Replace('D_X_TEST', 'D_X_KEY'), 'XODD26.ID');
+  Refused(SPAN_BIND.Replace('D_X_TEST', 'D_X_NEAR'), 'NEARBY_STORED');
+  Refused(SPAN_BIND.Replace('D_X_TEST', 'D_X_NAME'), 'XODD26.TITLE');
+end;
+
+procedure TDLV260OrmBind26.ClashWithTimestampSettingRefused;
+var
+  Rig: TBindRig;
+begin
+  Ready;
+  Rig:= TBindRig.Create('v260ormbinds', AREA, 'bind.sql');
+  try
+    Rig.Generate('w', []);
+    var Saved: TDLProcResult:= Rig.Update('w', ['--timestamp-bind', 'uBindFx.SaveStamp', '--save', '--apply']);
+    Assert.AreEqual(0, Saved.ExitCode, 'control: the setting alone works: ' + Copy(Saved.Both, 1, MSG_LEN));
+    for var Sub: string in ['gen-orm', 'update-orm'] do
+    begin
+      var R: TDLProcResult:= Rig.Verb(Sub, ['--code-dir', Rig.P('w\orm'), OPT_BIND, WHEN_BIND]);
+      Assert.AreNotEqual(0, R.ExitCode, Sub + ' accepted the clash');
+      Has(R.Both, 'D_X_WHEN.*timestamp_bind', Sub);
+    end;
+  finally
+    Rig.Free;
+  end;
+end;
+
+procedure TDLV260OrmBind26.EnumColumnIgnoresBinding;
+var
+  Conn: TFDConnection;
+  Rig: TBindRig;
+begin
+  Ready;
+  Rig:= TBindRig.Create('v260ormbinde', AREA, 'bind.sql');
+  try
+    Conn:= OpenRepository(Rig.Repo, False);
+    try
+      Conn.ExecSQL('UPDATE DL_FIELDS_INFO SET ISENUM = 1, ENUMTYPE = ''TOddKind'' WHERE FIELD_NAME = ''KIND''');
+    finally
+      Conn.Free;
+    end;
+    var Bind: string:= SPAN_BIND.Replace('D_X_TEST', 'D_X_KIND');
+    var R: TDLProcResult:= Rig.Verb('gen-orm', ['--code-dir', Rig.P(''), '--table', 'XODD26', OPT_BIND, Bind]);
+    Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
+    Has(R.Both, '^note: .*D_X_KIND.*XODD26\.KIND', 'note');
+    Rig.Generate('w', [OPT_BIND, Bind]);
+    Has(Region(Rig.Text('w\orm\uXODD26.PAS'), '2'), 'property KIND\s*:\s*TOddKind\b', 'property');
+  finally
+    Rig.Free;
+  end;
+end;
+
+procedure TDLV260OrmBind26.OptionRefusedWhereItMeansNothing;
+begin
+  Ready;
+  for var Sub: string in ['adopt-regions', 'upgrade-orm-headers'] do
+  begin
+    var R: TDLProcResult:= FRig.Verb(Sub, ['--code-dir', FRig.P('base\orm'), OPT_BIND, WHEN_BIND]);
+    Assert.AreNotEqual(0, R.ExitCode, Sub + ' accepted ' + OPT_BIND);
+    Has(R.Both, OPT_BIND, Sub);
+  end;
+  var T: TDLProcResult:= FRig.Verb('gen-orm-tests', ['--tests-dir', FRig.P(''), OPT_BIND, WHEN_BIND, '--save']);
+  Assert.AreNotEqual(0, T.ExitCode, 'gen-orm-tests accepted --save');
+  Has(T.Both, '--save', 'gen-orm-tests');
 end;
 
 procedure TDLV260OrmBind26.InfoListsBinding;
@@ -305,7 +478,7 @@ procedure TDLV260OrmBind26.ControlOtherColumnsUnchanged;
 begin
   Ready;
   for var F: string in ['\orm\uXFREE26.PAS', '\orm\iXFREE26.PAS', '\srv\uXFREE26_SERVER.PAS'] do
-    Assert.AreEqual(FRig.Text('base' + F), FRig.Text('bound' + F), F);
+    Assert.AreEqual(NoGuid(FRig.Text('base' + F)), NoGuid(FRig.Text('bound' + F)), F);
   Has(Region(FRig.Text('bound' + U_PAS), '2'), 'property PLAIN\s*:\s*double\b', 'PLAIN');
 end;
 

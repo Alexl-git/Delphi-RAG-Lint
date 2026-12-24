@@ -38,6 +38,7 @@ uses
   System.Classes,
   System.Generics.Collections,
   FireDAC.Comp.Client,
+  DRagLint.FieldRepo.DomainBind,
   DRagLint.FieldRepo.OrmHeaders,
   DRagLint.FieldRepo.OrmUses;
 
@@ -106,6 +107,9 @@ type
     FDocSummary: TStringList;
     FDocRemarks: TStringList;
     FNotNull: Boolean;
+    FDomainName: string;
+    FBind: TOrmDomainBind;
+    FBindKnown: Boolean;
   public
     /// <summary>Builds a field from repository values.</summary>
     /// <param name="pFieldName">FIELD_NAME, may contain '$'.</param>
@@ -176,6 +180,23 @@ type
     property DOC_REMARKS: TStringList read FDocRemarks;  // dl:ok property-accessor-name@a9a7 -- REVIEWED 2026-11-17 v152 TTGEN: properties carry the DL_FIELDS_INFO column names so the ported generator code reads unchanged
     /// <summary>1.67 ORM167: NULL_FLAG = 1 (NOT NULL); LoadTable sets it after Create.</summary>
     property NotNull: Boolean read FNotNull write FNotNull;
+    /// <summary>2.6 ORMBIND26: takes the domain of the column and its binding from the bindings in force.</summary>
+    /// <param name="pDomainName">DOMAIN_NAME; '' = none.</param>
+    /// <param name="pBinds">The bindings in force.</param>
+    /// <remarks>An enumeration column ignores a binding: Bind stays empty, BindKnown is set all the same.</remarks>
+    procedure SetDomain(const pDomainName: string; const pBinds: TArray<TOrmDomainBind>);
+    /// <summary>The identifier that holds the stored value: X_Stored for a converted column (Bind.Converted), else X.</summary>
+    /// <returns>The property name load, save, streams of a test and copies use.</returns>
+    function StoredName: string;
+    /// <summary>The type of the property X.</summary>
+    /// <returns>ENUMTYPE for an enumeration, the bound type of a converted column, else VAR_TYPE.</returns>
+    function PropertyType: string;
+    /// <summary>2.6: DOMAIN_NAME of the column; '' = none (or a repository of schema 1).</summary>
+    property DomainName: string read FDomainName;
+    /// <summary>2.6: the binding of the domain; empty without one, for DOMAIN:none and for an enumeration column.</summary>
+    property Bind: TOrmDomainBind read FBind;
+    /// <summary>2.6: True when the domain has a binding in force, DOMAIN:none included; False = nobody decided.</summary>
+    property BindKnown: Boolean read FBindKnown;
   end;
 
   /// <summary>Generates ORM units (i/u/_SERVER/_CLIENT) for repository tables and
@@ -238,6 +259,12 @@ type
     /// bytes in ascending order, comma separated ('0, 1, 65, 255' for None = -1, OK, Bad, Letter = 65); '' for any other
     /// column. Set: BinRead checks the byte against them and calls FromByte, never ReadEnumByte&lt;T&gt;.</summary>
     MemberBytes: string;
+    /// <summary>2.6 ORMBIND26: the property that holds the stored value: Name_Stored for a column whose domain binding
+    /// converts, else Name.</summary>
+    StoredName: string;
+    /// <summary>2.6 ORMBIND26: the compare routine of the domain binding, Unit.Function, taking two values of property
+    /// Name; '' = none.</summary>
+    SameRef: string;
   end;
 
   /// <summary>1.66 ORMT2-E: a region without a hash that update-orm keeps because it holds hand code.</summary>
@@ -274,6 +301,9 @@ type
     FGuidProvider: TFunc<TGUID>;
     FSaveForm: TOrmSaveForm;
     FTimeStampBind: string;
+    { 2.6 ORMBIND26: the bindings in force; read from the repository by the first LoadTable unless given }
+    FDomainBinds: TArray<TOrmDomainBind>;
+    FDomainBindsSet: Boolean;
     { 2.5 ORMENUMTYPED25: the enumeration source (MSCTYPES.PAS) and the explicit-ordinal enumerations read from it
       (type name -> member bytes); loaded on the first question, nil until then }
     FEnumSource: string;
@@ -313,6 +343,15 @@ type
       byte) into a local, the member check raising EMicStreamError '<TABLE>.<pColumn>: enum byte n is not a member of T',
       then pTarget:= T.FromByte(local); each line starts with pIndent }
     procedure AddCheckedEnumRead(pCode: TStrings; const pIndent, pColumn, pSource, pTarget, pEnumType: string);
+    { 2.6 ORMBIND26: DomainBinds writer: from now on LoadTable does not read the saved ones }
+    procedure SetDomainBinds(const pValue: TArray<TOrmDomainBind>);
+    { 2.6 ORMBIND26: the Unit.Name references of the bindings of the loaded table's columns }
+    function BoundRefs: TArray<string>;
+    { 2.6 ORMBIND26: UnitResolver, but a name of BoundRefs is always in the unit the binding names; nil without a resolver }
+    function BoundResolver: TOrmUnitResolver;
+    { 2.6 ORMBIND26: what a rewrite from pOld to pNew would drop of a domain binding or timestamp routine nobody declares
+      any more, as the text of a REFUSED line; '' = nothing }
+    function LostBinding(const pOld, pNew, pTimeStampBind: string): string;
     { the generator's symbol -> unit table plus the loaded table's own names }
     /// <summary><!-- drag-lint:auto sum -->the generator's symbol -&gt; unit table plus
     /// the loaded table's own names</summary>
@@ -1300,6 +1339,11 @@ type
     /// adds it to the uses clause of a unit whose regions call the routine (also without --db). The routine takes
     /// (TFDParam; const TSQLTimeStamp); what it stores for an empty timestamp is the routine's business.</remarks>
     property TimeStampBind: string read FTimeStampBind write FTimeStampBind;
+    /// <summary>2.6 ORMBIND26: the domain bindings in force. Not set: the saved ones, read by the first LoadTable.</summary>
+    /// <remarks>Set it before LoadTable. A column whose domain has a converted binding keeps the stored type in its field; the
+    /// property has the bound type and converts, and the public property X_Stored gives load, save and copies the stored
+    /// value.</remarks>
+    property DomainBinds: TArray<TOrmDomainBind> read FDomainBinds write SetDomainBinds;
     /// <summary>2.5 ORMENUMTYPED25: the enumeration source file (ORM3: COMMON\MSCTYPES.PAS, found by OrmEnumSourceFile);
     /// '' (the default) = none, every enumeration column is generated as one with RTTI.</summary>
     /// <remarks>Read only, on the first enumeration question after it is set. An enumeration it declares with explicit
@@ -1503,6 +1547,8 @@ function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;
 /// <param name="pAsk">Asked once per hand-edited region not in pOverwrite; nil (non-interactive) = keep it.</param>
 /// <param name="pResolver">The drag-lint index; given, each unit's uses clauses are refreshed too (OrmRefreshUses); nil = left alone.</param>
 /// <param name="pTimeStampBind">TOrmGenerator.TimeStampBind of the run (2.5, --timestamp-bind); '' = the pSaveForm line; ORM_TS_BIND_NONE = the pSaveForm line on purpose (2.5 ORMBINDSETTING25: with '' a unit whose region 9 calls a bind routine is REFUSED instead of reverted).</param>
+/// <param name="pDomainBinds">2.6 ORMBIND26: domain bindings of this run; each replaces the saved one of its domain; nil = the
+/// saved ones. A unit that carries a binding nobody declares any more is left unchanged ('REFUSED').</param>
 /// <returns>One entry per existing file, in table order (i, u, _SERVER, _CLIENT). A unit with a kept hand-edited
 /// region is still planned (its other regions updated) and gets one pSkipped line per kept region:
 /// '&lt;file&gt;: REFUSED region &lt;id&gt;, hand-edited ...'.</returns>
@@ -1524,7 +1570,8 @@ function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;
 function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm = osfLegacy;
   const pOverwrite: TArray<string> = nil; const pAsk: TOrmAskOverwrite = nil;
-  const pResolver: TOrmUnitResolver = nil; const pTimeStampBind: string = ''): TArray<TOrmFileChange>;  // dl:ok default-parameter@6e1d -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
+  const pResolver: TOrmUnitResolver = nil; const pTimeStampBind: string = '';
+  const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;  // dl:ok default-parameter@6e1d -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
 
 /// <summary>The numbered regions update-orm would regenerate in a unit.</summary>
 /// <param name="pText">The unit text.</param>
@@ -1710,7 +1757,8 @@ function RefuseTypeless(pRepo: TFDConnection; const pTable, pUnitFile: string; p
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
-  const pGuidProvider: TFunc<TGUID>; const pResolver: TOrmUnitResolver = nil; pSkipped: TStrings = nil): TArray<TOrmFileChange>;
+  const pGuidProvider: TFunc<TGUID>; const pResolver: TOrmUnitResolver = nil; pSkipped: TStrings = nil;
+  const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;
 
 /// <summary>Writes every planned file whose Kind is not ockUnchanged as 7-bit ASCII
 /// (TableTools TEncoding.ASCII); an existing file is first copied to &lt;file&gt;.BCK&lt;n&gt;
@@ -1794,6 +1842,7 @@ implementation
 uses
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.Kinds,
+  DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
   DRagLint.FieldRepo.HandlersRegions,
@@ -1838,6 +1887,8 @@ const
   ENUM_ORD_MIN = -128;
   ENUM_ORD_MAX = 255;
   BYTE_VALUES = 256;
+  { 2.6 ORMBIND26: suffix of the property that gives the stored value of a converted column }
+  STORED_SUFFIX = '_Stored';
 
 type
   { 2.5 ORMENUMTYPED25: one member of an enumeration declared in the enumeration source }
@@ -2128,22 +2179,22 @@ begin
   end;
 end;
 
-{ 2.5 ORMBINDTS25: the routine / the unit of a TimeStampBind value ('uX.Bind' -> 'Bind' / 'uX'; 'Bind' -> 'Bind' / '') }
-function BindRoutineOf(const pBind: string): string;
+{ 2.5 ORMBINDSETTING25: the routine a unit's save region binds column pColumn with (<query>.Params[n], <obj>.X as the
+  arguments), '' when none; Set1Byte / SetBytes are the generator's own byte bindings. 2.6 ORMBIND26: per column, so the
+  save routine of a domain is never taken for the timestamp routine of another column }
+function SaveRegionBindRoutine(const pText, pColumn: string): string;
 begin
-  Result:= pBind.Substring(pBind.LastIndexOf('.') + 1);
+  var M: TMatch:= TRegEx.Match(pText, '(?mi)^\s*(?!Set1Byte\(|SetBytes\()([A-Za-z_]\w*)\(\w+\.Params\[\d+\],\s*\w+\.' +
+    TRegEx.Escape(pColumn) + '(?:_Stored)?\);');
+  Result:= if M.Success then M.Groups[1].Value else '';
 end;
 
-function BindUnitOf(const pBind: string): string;
+{ 2.6 ORMBIND26: the function region 3 gives column pColumn its first value with, '' for a literal or a constant the
+  generator writes itself }
+function ResetRegionRoutine(const pText, pColumn: string): string;
 begin
-  Result:= if pBind.LastIndexOf('.') < 0 then '' else pBind.Substring(0, pBind.LastIndexOf('.'));
-end;
-
-{ 2.5 ORMBINDSETTING25: the routine a unit's save region binds a timestamp with (<query>.Params[n], <obj>.X as the arguments), '' when none;
-  Set1Byte is the one-byte enumeration binding, not a timestamp routine }
-function SaveRegionBindRoutine(const pText: string): string;
-begin
-  var M: TMatch:= TRegEx.Match(pText, '(?m)^\s*(?!Set1Byte\()([A-Za-z_]\w*)\(\w+\.Params\[\d+\],\s*\w+\.\w+\);');
+  var M: TMatch:= TRegEx.Match(pText, '(?mi)^\s*f' + TRegEx.Escape(pColumn) +
+    '\s*:=\s*(?!(?:nil|True|False|Value|NullSQLTimeStamp|NullSQLTimeStampOffset|NullBcd)\s*;)([A-Za-z_]\w*)\s*;');
   Result:= if M.Success then M.Groups[1].Value else '';
 end;
 
@@ -2287,10 +2338,11 @@ begin
 end;
 
 { 1.67 L2C T-12: a column whose Delphi type is a record (TBcd, TSQLTimeStamp[Offset]) -- published, it has no RTTI
-  stream form (rtti-unavailable), so regions 16 / 17 stream it by hand }
+  stream form (rtti-unavailable), so regions 16 / 17 stream it by hand. 2.6 ORMBIND26: so is a converted column, by the
+  bytes of its field (the stored value) }
 function IsRecordColumn(pField: TOrmField): Boolean;
 begin
-  Result:= not pField.ISENUM and MatchText(pField.VAR_TYPE, ['TBcd', 'TSQLTimeStamp', 'TSQLTimeStampOffset']);
+  Result:= not pField.ISENUM and (pField.Bind.Converted or MatchText(pField.VAR_TYPE, ['TBcd', 'TSQLTimeStamp', 'TSQLTimeStampOffset']));
 end;
 
 { v170 ORMGENLINT: pLine with a generator review marker for pRule appended. The hash is the lint checker's own
@@ -2595,6 +2647,27 @@ begin
   Result:= FFieldName.Replace('$', '_');
 end;
 
+procedure TOrmField.SetDomain(const pDomainName: string; const pBinds: TArray<TOrmDomainBind>);
+begin
+  FDomainName:= pDomainName;
+  FBindKnown:= FindDomainBind(pBinds, pDomainName, FBind);
+  if FIsEnum then
+    FBind:= Default(TOrmDomainBind);
+end;
+
+function TOrmField.StoredName: string;
+begin
+  Result:= GetCurrentFieldName + (if FBind.Converted then STORED_SUFFIX else '');
+end;
+
+function TOrmField.PropertyType: string;
+begin
+  if FIsEnum then
+    Result:= FEnumType
+  else
+    Result:= if FBind.Converted then BindRefName(FBind.TypeRef) else FVarType;
+end;
+
 { TOrmGenerator }
 
 constructor TOrmGenerator.Create(pRepo: TFDConnection);
@@ -2616,6 +2689,93 @@ begin
   FKeyFields.Free;
   FFieldList.Free;
   inherited;
+end;
+
+procedure TOrmGenerator.SetDomainBinds(const pValue: TArray<TOrmDomainBind>);
+begin
+  FDomainBinds:= pValue;
+  FDomainBindsSet:= True;
+end;
+
+function TOrmGenerator.BoundRefs: TArray<string>;
+begin
+  Result:= nil;
+  for var Field: TOrmField in FFieldList do
+    Result:= Result + Field.Bind.Refs;
+end;
+
+function TOrmGenerator.BoundResolver: TOrmUnitResolver;
+begin
+  var Refs: TArray<string>:= BoundRefs;
+  var Inner: TOrmUnitResolver:= FUnitResolver;
+  if not Assigned(Inner) or (Refs = nil) then
+    Exit(Inner);
+  Result:= function(const pSymbol: string): string
+    begin
+      for var Ref: string in Refs do
+        if SameText(BindRefName(Ref), pSymbol) then
+          Exit(BindRefUnit(Ref));
+      Result:= Inner(pSymbol);
+    end;
+end;
+
+function TOrmGenerator.LostBinding(const pOld, pNew, pTimeStampBind: string): string;
+const
+  LEFT_ALONE = 'REFUSED, the unit is left unchanged: ';
+  { the way out of a refusal; %0:s = the domain, %1:s = the key }
+  DOMAIN_WAY = 'pass --domain-bind "%0:s:%1:s" (add --save to keep it), or --domain-bind "%0:s:none" to revert on purpose';
+
+  function DomainOf(pField: TOrmField): string;
+  begin
+    Result:= if pField.DomainName = '' then '<DOMAIN>' else pField.DomainName;
+  end;
+
+  function LostSave(pField: TOrmField): string;
+  begin
+    Result:= '';
+    var Dropped: string:= SaveRegionBindRoutine(pOld, pField.GetCurrentFieldName);
+    if (Dropped = '') or (SaveRegionBindRoutine(pNew, pField.GetCurrentFieldName) <> '') then
+      Exit;
+    if not SameText(pField.VAR_TYPE, 'TSQLTimeStamp') then
+    begin
+      if not pField.BindKnown then
+        Result:= Format('%sregion 9 binds column %s with %s and no binding of its domain is known; %s', [LEFT_ALONE,
+          pField.GetCurrentFieldName, Dropped, Format(DOMAIN_WAY, [DomainOf(pField), 'save=<Unit>.' + Dropped])]);
+      Exit;
+    end;
+    { DOMAIN:none and --timestamp-bind none both say the revert is meant }
+    if SameText(pTimeStampBind, ORM_TS_BIND_NONE) or (pField.BindKnown and (pField.Bind.Refs = nil)) then
+      Exit;
+    Result:= LEFT_ALONE + 'region 9 binds a timestamp with ' + Dropped + ' and no ' +
+      '--timestamp-bind <Unit>.' + Dropped + ' / repository setting timestamp_bind names it, so the rewrite would put .AsSQLTimeStamp back; ' +
+      'pass --timestamp-bind <Unit>.' + Dropped + ' (add --save to keep it), or --timestamp-bind ' + ORM_TS_BIND_NONE + ' to revert on purpose';
+    if pField.DomainName <> '' then
+      Result:= Result + Format('; for its domain only: --domain-bind "%s:save=<Unit>.%s"', [pField.DomainName, Dropped]);
+  end;
+
+begin
+  for var Field: TOrmField in FFieldList do
+  begin
+    if Field.ISENUM then
+      Continue;
+    var Name: string:= Field.GetCurrentFieldName;
+    if not Field.BindKnown and not HasColumn(Name + STORED_SUFFIX) and
+      TRegEx.IsMatch(CodeOnly(pOld), '(?i)\b' + TRegEx.Escape(Name + STORED_SUFFIX) + '\b') then
+    begin
+      var M: TMatch:= TRegEx.Match(CodeOnly(pOld), '(?i)\bproperty\s+' + TRegEx.Escape(Name) + '\s*:\s*([\w.]+)');
+      Exit(Format('%scolumn %s is %s through a binding of its domain that is not known, so the rewrite would make it %s again; %s',
+        [LEFT_ALONE, Name, if M.Success then M.Groups[1].Value else 'converted', Field.VAR_TYPE,
+        Format(DOMAIN_WAY, [DomainOf(Field), 'type=...;read=...;write=...;same=...'])]));
+    end;
+    Result:= LostSave(Field);
+    if Result <> '' then
+      Exit;
+    var Reset: string:= ResetRegionRoutine(pOld, Name);
+    if (Reset <> '') and not Field.BindKnown and (Field.DomainName <> '') and (ResetRegionRoutine(pNew, Name) = '') then
+      Exit(Format('%sregion 3 resets column %s with %s and no binding of its domain is known; %s', [LEFT_ALONE, Name, Reset,
+        Format(DOMAIN_WAY, [Field.DomainName, 'reset=<Unit>.' + Reset])]));
+  end;
+  Result:= '';
 end;
 
 procedure TOrmGenerator.SetEnumSource(const pValue: string);
@@ -2803,10 +2963,11 @@ const
   FC_LABEL = 13;
   FC_DOCUMENTATION = 14;
   FC_NULL = 15;
+  FC_DOMAIN = 16;
 
   SQL_FIELDS =
     'SELECT FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, ENUMTYPE, DEFAULTVAL, ISENUM, FIELD_SIZE, ' +
-    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG ' +
+    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG, %s ' +
     'FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T AND FIELD_KIND = 1 ORDER BY FIELD_NAME';
 var
   Q: TFDQuery;
@@ -2837,11 +2998,14 @@ begin
   FHasGenerator:= False;
   FGenName:= '';
   FLoadedTable:= pTableName;
+  if not FDomainBindsSet then
+    DomainBinds:= LoadDomainBinds(FRepo);
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FRepo;
     Rows:= FRepo.ExecSQLScalar('SELECT COUNT(*) FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T', [pTableName]);
-    Q.Open(SQL_FIELDS, [pTableName]);
+    { 2.6 ORMBIND26: DOMAIN_NAME came with schema 2 }
+    Q.Open(Format(SQL_FIELDS, [if RepoSchemaVersion(FRepo) > REPO_SCHEMA_MIN_VERSION then 'DOMAIN_NAME' else 'NULL']), [pTableName]);
     while not Q.Eof do
     begin
       { calculated / lookup fields have no real column: they never enter the list (TableTools 2026-05-19) }
@@ -2858,6 +3022,7 @@ begin
           SummaryOfRow,
           RemarksOfRow);
         Field.NotNull:= Q.Fields[FC_NULL].AsInteger = 1;
+        Field.SetDomain(Q.Fields[FC_DOMAIN].AsString.TrimRight, FDomainBinds);
         FFieldList.Add(Field);
         if Q.Fields[FC_PK].AsBoolean then
         begin
@@ -2971,8 +3136,8 @@ begin
       Units.Add('Data.DB');
     if HasVarType(FFieldList, 'TSQLTimeStamp') then
       Units.Add('Data.SqlTimSt');
-    if HasVarType(FFieldList, 'TSQLTimeStamp') and (BindUnitOf(FTimeStampBind) <> '') then
-      Units.Add(BindUnitOf(FTimeStampBind)); { 2.5 ORMBINDTS25: the opt-in region 9 binding routine }
+    if HasVarType(FFieldList, 'TSQLTimeStamp') and (BindRefUnit(FTimeStampBind) <> '') then
+      Units.Add(BindRefUnit(FTimeStampBind)); { 2.5 ORMBINDTS25: the opt-in region 9 binding routine }
     if HasVarType(FFieldList, 'TBcd') then
       Units.Add('Data.FmtBcd');
     Units.Add('FireDAC.DatS');
@@ -3722,6 +3887,8 @@ begin
     Bin.Key:= FKeyFields.IndexOf(CurField.FIELD_NAME) >= 0;
     Bin.NotNull:= CurField.NotNull;
     Bin.MemberBytes:= if Bin.Kind = obkEnumByte then ExplicitEnumBytes(CurField.ENUMTYPE) else '';
+    Bin.StoredName:= CurField.StoredName;
+    Bin.SameRef:= CurField.Bind.SameRef;
     Result:= Result + [Bin];
   end;
 end;
@@ -4113,7 +4280,7 @@ begin
         pCode.Add(Format('     Obj.%s:= %s.FromInteger(QRYLoad.Fields[%d].AsInteger);', [CurField.GetCurrentFieldName, CurField.ENUMTYPE, I]))
     end
     else if CurField.VAR_TYPE.ToUpper = 'BYTE' then
-      pCode.Add(Format('      Obj.%s:= Get1Byte(QRYLoad.Fields[%d]);', [CurField.GetCurrentFieldName, I]))
+      pCode.Add(Format('      Obj.%s:= Get1Byte(QRYLoad.Fields[%d]);', [CurField.StoredName, I]))
     else if CurField.VAR_TYPE.ToUpper = 'TBYTES' then
       pCode.Add(Format('      Obj.%s:= GetBytes(QRYLoad.Fields[%d]);', [CurField.GetCurrentFieldName, I]))
     else if CurField.VAR_TYPE.ToUpper = 'TSTRINGLIST' then
@@ -4121,7 +4288,7 @@ begin
     else if CurField.VAR_TYPE.ToUpper = 'TPICTURE' then
       pCode.Add(Format('     LoadImageField(QRYLoad, QRYLoad.Fields[%d], Obj.%s);', [I, CurField.GetCurrentFieldName]))
     else
-      pCode.Add(Format('      Obj.%s:= QRYLoad.Fields[%d].%s ;', [CurField.GetCurrentFieldName, I, CurField.FIELD_AS_TYPE]));
+      pCode.Add(Format('      Obj.%s:= QRYLoad.Fields[%d].%s ;', [CurField.StoredName, I, CurField.FIELD_AS_TYPE]));
     Inc(I);
   end; // for
 end;
@@ -4244,8 +4411,11 @@ begin
   if UsesGeneratedEnumHelper then
     Result.AddOrSetValue('@enum-helper', ORM_ENUM_HELPER_UNIT);
   { 2.5 ORMBINDTS25: the opt-in timestamp binding routine lives in the unit TimeStampBind names }
-  if BindUnitOf(FTimeStampBind) <> '' then
-    Result.AddOrSetValue(BindRoutineOf(FTimeStampBind), BindUnitOf(FTimeStampBind));
+  if BindRefUnit(FTimeStampBind) <> '' then
+    Result.AddOrSetValue(BindRefName(FTimeStampBind), BindRefUnit(FTimeStampBind));
+  { 2.6 ORMBIND26: so do the type and the routines of a domain binding }
+  for var Ref: string in BoundRefs do
+    Result.AddOrSetValue(BindRefName(Ref), BindRefUnit(Ref));
 end;
 
 procedure TOrmGenerator.FinishUses(pUnit: TStrings);
@@ -4254,7 +4424,7 @@ var
 begin
   Map:= UnitMap;
   try
-    pUnit.Text:= OrmComputeUses(pUnit.Text, FUnitResolver, Map);
+    pUnit.Text:= OrmComputeUses(pUnit.Text, BoundResolver(), Map);
   finally
     Map.Free;
   end;
@@ -4954,6 +5124,19 @@ begin
   end; // try
 end; // procedure
 
+{ 2.6 ORMBIND26: the property X_Stored of a converted column; an interface declares its accessors beside it (a class does so
+  in region 1A) }
+procedure AddStoredProperty(pCode: TStrings; pField: TOrmField; pInterface: Boolean);
+begin
+  if pInterface then
+  begin
+    pCode.Add(Format('    function Get%s: %s;', [pField.StoredName.PadRight(PAD_NAME), pField.VAR_TYPE]));
+    pCode.Add(Format('    procedure Set%s(const Value: %s);', [pField.StoredName, pField.VAR_TYPE]));
+  end;
+  pCode.Add(Format('    /// <summary>The stored value of %s: what the database and the streams hold.</summary>', [pField.GetCurrentFieldName]));
+  pCode.Add(Format('    property %s: %s read Get%s write Set%2:s;', [pField.StoredName.PadRight(PAD_NAME), pField.VAR_TYPE, pField.StoredName]));
+end;
+
 procedure TOrmGenerator.GenerateSection2I(SectionCode: TStringList);
 var
   CurField: TOrmField;
@@ -4962,7 +5145,7 @@ var
 begin
   for CurField in FFieldList do
   begin
-    RealType:= if CurField.ISENUM then CurField.ENUMTYPE else CurField.VAR_TYPE;
+    RealType:= CurField.PropertyType;
     SectionCode.Add(Format('    function Get%s: %s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType]));
     SectionCode.Add(Format('    procedure Set%s(const Value: %s);', [CurField.GetCurrentFieldName, RealType]));
     SectionCode.Add('{$REGION ''Documentation''}');
@@ -4982,6 +5165,8 @@ begin
     SectionCode.Add('{$ENDREGION}               ');
     SectionCode.Add(Format('    property %s: %s read Get%s write Set%s; ', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType.PadRight(PAD_NAME),
           CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.GetCurrentFieldName.PadRight(PAD_NAME)]));
+    if CurField.Bind.Converted then
+      AddStoredProperty(SectionCode, CurField, {pInterface=}True);
   end; // for
 end; // procedure
 
@@ -5003,7 +5188,7 @@ begin
         no published keyword is restored) -- and streams by regions 16 / 17 all the same }
       Explicit:= CurField.ISENUM and (ExplicitEnumBytes(CurField.ENUMTYPE) <> '');
       Target:= if Explicit then NoRtti else SectionCode;
-      RealType:= if CurField.ISENUM then CurField.ENUMTYPE else CurField.VAR_TYPE;
+      RealType:= CurField.PropertyType;
       Target.Add('{$REGION ''Documentation''}  ');
       if CurField.DOC_SUMMARY.Count > 0 then
       begin
@@ -5027,6 +5212,9 @@ begin
         marker: rtti-unavailable is silent when DefineProperties names the property. Without regions 16 / 17
         (FNoByteStream) the rule warns (value lost from the stream), as it should }
       Target.Add(SS);
+      { 2.6 ORMBIND26: the stored value of a converted column is public, not published: the component stream has it already }
+      if CurField.Bind.Converted then
+        AddStoredProperty(NoRtti, CurField, {pInterface=}False);
     end; // for
     if NoRtti.Count > 0 then
     begin
@@ -5045,10 +5233,15 @@ var
 begin
   for CurField in FFieldList do
   begin
-    RealType:= if CurField.ISENUM then CurField.ENUMTYPE else CurField.VAR_TYPE;
+    RealType:= CurField.PropertyType;
     SectionCode.Add(Format('    function Get%s: %s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType]));
     SectionCode.Add(Format('    procedure Set%s(const Value: %s);%s',
       [CurField.GetCurrentFieldName, RealType, SetterDirective(CurField.GetCurrentFieldName)]));
+    if CurField.Bind.Converted then
+    begin
+      SectionCode.Add(Format('    function Get%s: %s;', [CurField.StoredName.PadRight(PAD_NAME), CurField.VAR_TYPE]));
+      SectionCode.Add(Format('    procedure Set%s(const Value: %s);', [CurField.StoredName, CurField.VAR_TYPE]));
+    end;
   end;
 end;
 
@@ -5108,6 +5301,12 @@ begin
       { 1.71 UPDATEORM: a SET type has no Low (E2008) }
       SectionCode.Add(Format(if IsSetTypeName(CurField.ENUMTYPE) then '    f%s:= %s.FromByte(0);' else '    f%s:= Low(%s);',
         [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.ENUMTYPE]));
+      Continue;
+    end;
+    { 2.6 ORMBIND26: the empty value of the column's domain, whatever its default }
+    if CurField.Bind.ResetRef <> '' then
+    begin
+      SectionCode.Add(Format('    f%s:= %s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), BindRefName(CurField.Bind.ResetRef)]));
       Continue;
     end;
     { 2.5 ORMDEFTS25: an ISO date / time default is a constant that no Windows date format changes; a zero time without
@@ -5206,7 +5405,7 @@ begin
   if SameText(pField.VAR_TYPE, 'TBytes') then
     pCode.Add(Format('%s%s:= Copy(%s%s);', [pDest, pField.GetCurrentFieldName.PadRight(PAD_NAME), pSource, pField.GetCurrentFieldName]))
   else
-    pCode.Add(Format('%s%s:= %s%s;', [pDest, pField.GetCurrentFieldName.PadRight(PAD_NAME), pSource, pField.GetCurrentFieldName.PadRight(PAD_NAME)]));
+    pCode.Add(Format('%s%s:= %s%s;', [pDest, pField.GetCurrentFieldName.PadRight(PAD_NAME), pSource, pField.StoredName.PadRight(PAD_NAME)]));
 end;
 
 class procedure TOrmGenerator.EmitOwnedCopy(pCode: TStringList; const pField: TOrmField; const pIndent, pDest, pSource, pGuard: string);
@@ -5276,10 +5475,42 @@ begin
       EmitOwnedCopy(SectionCode, CurField, '      ', 'LDest.' + CurField.GetCurrentFieldName, 'Self.f' + CurField.GetCurrentFieldName, 'LDest <> Self');
     end
     else
-      SectionCode.Add(Format('      LDest.%s:= Self.f%s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.GetCurrentFieldName.PadRight(PAD_NAME)]));
+      SectionCode.Add(Format('      LDest.%s:= Self.f%s;', [CurField.StoredName.PadRight(PAD_NAME), CurField.GetCurrentFieldName.PadRight(PAD_NAME)]));
   { the property setters of the other columns set Modified; an owned column has none }
   if HasOwned then
     SectionCode.Add('      LDest.Modified:= True;');
+end;
+
+{ 2.6 ORMBIND26: the four accessors of a converted column. The property converts; setting the value it just showed changes
+  nothing (stored -> T -> stored may differ in the last bits). X_Stored gives and takes the stored value as it is }
+procedure AddConvertedAccessors(pCode: TStrings; pField: TOrmField; const pClass: string);
+begin
+  var Name: string:= pField.GetCurrentFieldName;
+  var ReadName: string:= BindRefName(pField.Bind.ReadRef);
+  pCode.Add(Format('function %s.Get%s: %s;', [pClass, Name, pField.PropertyType]));
+  pCode.Add('begin');
+  pCode.Add(Format('  result:= %s(f%s);', [ReadName, Name]));
+  pCode.Add('end;');
+  pCode.Add(' ');
+  pCode.Add(Format('procedure %s.Set%s(const Value: %s);', [pClass, Name, pField.PropertyType]));
+  pCode.Add('begin');
+  pCode.Add(Format('  if %s(Value, %s(f%s)) then', [BindRefName(pField.Bind.SameRef), ReadName, Name]));
+  pCode.Add('    Exit;');
+  pCode.Add(Format('  f%s:= %s(Value);', [Name, BindRefName(pField.Bind.WriteRef)]));
+  pCode.Add('  fModified:= True;');
+  pCode.Add('end;');
+  pCode.Add(' ');
+  pCode.Add(Format('function %s.Get%s: %s;', [pClass, pField.StoredName, pField.VAR_TYPE]));
+  pCode.Add('begin');
+  pCode.Add(Format('  result:= f%s;', [Name]));
+  pCode.Add('end;');
+  pCode.Add(' ');
+  pCode.Add(Format('procedure %s.Set%s(const Value: %s);', [pClass, pField.StoredName, pField.VAR_TYPE]));
+  pCode.Add('begin');
+  pCode.Add(Format('  f%s:= Value;', [Name]));
+  pCode.Add('  fModified:= True;');
+  pCode.Add('end;');
+  pCode.Add(' ');
 end;
 
 procedure TOrmGenerator.GenerateSection7(SectionCode: TStringList; const TableId: string);
@@ -5289,7 +5520,12 @@ var
 begin
   for CurField in FFieldList do
   begin
-    RealType:= if CurField.ISENUM then CurField.ENUMTYPE else CurField.VAR_TYPE;
+    if CurField.Bind.Converted then
+    begin
+      AddConvertedAccessors(SectionCode, CurField, 'Tmc' + TableId);
+      Continue;
+    end;
+    RealType:= CurField.PropertyType;
     SectionCode.Add(Format('function Tmc%s.Get%s: %s;', [TableId, CurField.GetCurrentFieldName, RealType]));
     SectionCode.Add('begin');
     SectionCode.Add(Format('  result:= f%s;', [CurField.GetCurrentFieldName]));
@@ -5559,33 +5795,36 @@ begin
         '.AsByte:= Obj.X.ToByte' raises FireDAC [Stan]-19 on such a parameter; update-orm reads that old line as
         generator output (OrmLegacyForm 'enum-asbyte') and replaces it }
       SectionCode.Add(Format('      Set1Byte(QRYSave.Params[%d], Obj.%s.ToByte);', [I, CurField.GetCurrentFieldName]))
+    else if CurField.Bind.SaveRef <> '' then
+      { 2.6 ORMBIND26: the save routine of the column's domain, in either save form }
+      SectionCode.Add(Format('      %s(QRYSave.Params[%d], Obj.%s);', [BindRefName(CurField.Bind.SaveRef), I, CurField.StoredName]))
     else if (CurField.VAR_TYPE.ToUpper = 'TSQLTIMESTAMP') and (FTimeStampBind <> '') then
       { 2.5 ORMBINDTS25 (opt-in): the project's own binding routine, in either save form }
-      SectionCode.Add(Format('      %s(QRYSave.Params[%d], Obj.%s);', [BindRoutineOf(FTimeStampBind), I, CurField.GetCurrentFieldName]))
+      SectionCode.Add(Format('      %s(QRYSave.Params[%d], Obj.%s);', [BindRefName(FTimeStampBind), I, CurField.StoredName]))
     else if (CurField.VAR_TYPE.ToUpper = 'TSQLTIMESTAMP') and (FSaveForm = osfLegacy) then
-      SectionCode.Add(Format('      QRYSave.Params[%d].AsSQLTimeStamp:= Obj.%s;', [I, CurField.GetCurrentFieldName]))
+      SectionCode.Add(Format('      QRYSave.Params[%d].AsSQLTimeStamp:= Obj.%s;', [I, CurField.StoredName]))
     else if CurField.VAR_TYPE.ToUpper = 'TSQLTIMESTAMP' then
     begin
-      SectionCode.Add(Format('      if Obj.%s.Year = 0 then QRYSave.Params[%d].Clear', [CurField.GetCurrentFieldName, I]));
-      SectionCode.Add(Format('      else QRYSave.Params[%d].AsSQLTimeStamp:= Obj.%s;', [I, CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('      if Obj.%s.Year = 0 then QRYSave.Params[%d].Clear', [CurField.StoredName, I]));
+      SectionCode.Add(Format('      else QRYSave.Params[%d].AsSQLTimeStamp:= Obj.%s;', [I, CurField.StoredName]));
     end
     else if CurField.VAR_TYPE.ToUpper = 'BYTE' then
-      SectionCode.Add(Format('      Set1Byte(QRYSave.Params[%d], Obj.%s);', [I, CurField.GetCurrentFieldName]))
+      SectionCode.Add(Format('      Set1Byte(QRYSave.Params[%d], Obj.%s);', [I, CurField.StoredName]))
     else if CurField.VAR_TYPE.ToUpper = 'TBYTES' then
-      SectionCode.Add(Format('      SetBytes(QRYSave.Params[%d], Obj.%s);', [I, CurField.GetCurrentFieldName]))
+      SectionCode.Add(Format('      SetBytes(QRYSave.Params[%d], Obj.%s);', [I, CurField.StoredName]))
     else if CurField.VAR_TYPE.ToUpper = 'TSTRINGLIST' then
       SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s.Text;',
-        [I, if FSaveForm = osfLegacy then 'AsString' else 'AsWideMemo', CurField.GetCurrentFieldName]))
+        [I, if FSaveForm = osfLegacy then 'AsString' else 'AsWideMemo', CurField.StoredName]))
     else if CurField.VAR_TYPE.ToUpper = 'TPICTURE' then
-      SectionCode.Add(Format('     SaveImageField(qrySave, QRYSave.Params[%d], Obj.%s);', [I, CurField.GetCurrentFieldName]))
+      SectionCode.Add(Format('     SaveImageField(qrySave, QRYSave.Params[%d], Obj.%s);', [I, CurField.StoredName]))
     else if CurField.VAR_TYPE.ToUpper = 'TBCD' then
-      SectionCode.Add(Format('      QRYSave.Params[%d].AsFMTBCD:= Obj.%s ;', [I, CurField.GetCurrentFieldName]))
+      SectionCode.Add(Format('      QRYSave.Params[%d].AsFMTBCD:= Obj.%s ;', [I, CurField.StoredName]))
     else if FSaveForm = osfLegacy then
       { B33 (1.52): the FIELD_AS_TYPE accessor (TableTools before 2026-05-19), the form every
         ORM3 _SERVER unit carries, so update-orm leaves them unchanged }
-      SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s ;', [I, CurField.FIELD_AS_TYPE, CurField.GetCurrentFieldName]))
+      SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s ;', [I, CurField.FIELD_AS_TYPE, CurField.StoredName]))
     else
-      SectionCode.Add(Format('      QRYSave.Params[%d].Value:= Obj.%s ;', [I, CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('      QRYSave.Params[%d].Value:= Obj.%s ;', [I, CurField.StoredName]));
     Inc(I);
   end; // for
 end; // procedure
@@ -6178,7 +6417,7 @@ begin
     try
       { v240 ORMGEN24: without an index nothing is removed, but the units the regenerated regions call are added --
         a region 10 / 11 calling StreamIn without uMicStreamFields does not compile }
-      var Resolver: TOrmUnitResolver:= FUnitResolver;
+      var Resolver: TOrmUnitResolver:= BoundResolver();
       var AddOnly: TArray<string>:= nil;
       if not Assigned(Resolver) then
       begin
@@ -6187,8 +6426,10 @@ begin
             Result:= '';
           end;
         AddOnly:= ORM_REGION_UNITS;
-        if BindUnitOf(FTimeStampBind) <> '' then
-          AddOnly:= AddOnly + [BindUnitOf(FTimeStampBind)];
+        if BindRefUnit(FTimeStampBind) <> '' then
+          AddOnly:= AddOnly + [BindRefUnit(FTimeStampBind)];
+        for var Ref: string in BoundRefs do
+          AddOnly:= AddOnly + [BindRefUnit(Ref)];
         { 2.5 ORMENUMTYPED25: the member check names EMicStreamError; the helper may be the generated unit's }
         if HasExplicitEnum then
           AddOnly:= AddOnly + [BIN_STREAM_UNIT];
@@ -6287,7 +6528,7 @@ end;
 function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@fdfb -- REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind, 11 now; was v155 UPDORM): pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm;
   const pOverwrite: TArray<string>; const pAsk: TOrmAskOverwrite; const pResolver: TOrmUnitResolver;
-  const pTimeStampBind: string): TArray<TOrmFileChange>;
+  const pTimeStampBind: string; const pDomainBinds: TArray<TOrmDomainBind>): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
@@ -6348,14 +6589,12 @@ var
         pSkipped.Add(RefusedRegionLine(pFile, Id, Gen.KeptForeign));
       for Id in Gen.StreamNotes do
         pSkipped.Add(pFile + ': ' + Id);
-      { 2.5 ORMBINDSETTING25: neither the option nor the setting names a routine, yet the unit's save region calls one the
-        rewrite would drop: refuse the unit -- never a silent revert to AsSQLTimeStamp; ORM_TS_BIND_NONE says it is meant }
-      var Dropped: string:= if SameText(pTimeStampBind, ORM_TS_BIND_NONE) or (pTimeStampBind <> '') then '' else SaveRegionBindRoutine(OldL);
-      if (Dropped <> '') and (SaveRegionBindRoutine(NewL) = '') then
+      { 2.5 ORMBINDSETTING25, 2.6 ORMBIND26: the unit uses a timestamp routine or a domain binding that neither the options nor
+        the settings name: refuse it -- never a silent revert; none says the revert is meant }
+      var Lost: string:= Gen.LostBinding(OldL, NewL, pTimeStampBind);
+      if Lost <> '' then
       begin
-        pSkipped.Add(pFile + ': REFUSED, the unit is left unchanged: region 9 binds a timestamp with ' + Dropped + ' and no ' +
-          '--timestamp-bind <Unit>.' + Dropped + ' / repository setting timestamp_bind names it, so the rewrite would put .AsSQLTimeStamp back; ' +
-          'pass --timestamp-bind <Unit>.' + Dropped + ' (add --save to keep it), or --timestamp-bind ' + ORM_TS_BIND_NONE + ' to revert on purpose');
+        pSkipped.Add(pFile + ': ' + Lost);
         Exit;
       end;
       Change:= ChangeOf(pFile, OldL, NewL, True);
@@ -6376,6 +6615,7 @@ begin
   Gen.UnitResolver:= pResolver;
   Gen.EnumSource:= OrmEnumSourceFile([pCodeDir]);
   try
+    Gen.DomainBinds:= MergeDomainBinds(LoadDomainBinds(pRepo), pDomainBinds);
     for T in CheckedTables(Gen, pTables) do
     begin
       Gen.LoadTable(T);
@@ -6990,7 +7230,8 @@ begin
 end;
 
 function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
-  const pGuidProvider: TFunc<TGUID>; const pResolver: TOrmUnitResolver; pSkipped: TStrings): TArray<TOrmFileChange>;
+  const pGuidProvider: TFunc<TGUID>; const pResolver: TOrmUnitResolver; pSkipped: TStrings;
+  const pDomainBinds: TArray<TOrmDomainBind>): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
@@ -7008,6 +7249,7 @@ begin
     Gen.GuidProvider:= pGuidProvider;
     Gen.UnitResolver:= pResolver;
     Gen.EnumSource:= OrmEnumSourceFile([pCodeDir]);
+    Gen.DomainBinds:= MergeDomainBinds(LoadDomainBinds(pRepo), pDomainBinds);
     for T in CheckedTables(Gen, pTables) do
     begin
       { v162 ORMGEN5.2 D1: a column with no type cannot be generated: refuse the table, name the column }
