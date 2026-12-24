@@ -601,13 +601,14 @@ var
   const
     VERB_LEN = 3; { 'get', 'set' }
   var
-    G, W: string;
+    G: string;
+    W: string;
   begin
     G:= LowerText(M.ChildByField('getter'));
     W:= LowerText(M.ChildByField('setter'));
-    if not (StartsStr('get', G) and StartsStr('set', W) and EndsStr(Prop, G)) then Exit(False);
-    Result:= (Length(G) = VERB_LEN + 1 + Length(Prop)) and CharInSet(G[VERB_LEN + 1], ['a'..'z'])
-      and SameStr(Copy(G, VERB_LEN + 1, MaxInt), Copy(W, VERB_LEN + 1, MaxInt));
+    if not (StartsStr('get', G) and StartsStr('set', W)) then Exit(False);
+    Result:= (Length(G) = VERB_LEN + 1 + Length(Prop)) and EndsStr(Prop, G)
+      and CharInSet(G[VERB_LEN + 1], ['a'..'z']) and SameStr(Copy(G, VERB_LEN + 1, MaxInt), Copy(W, VERB_LEN + 1, MaxInt));
   end;
 
   procedure Verify(const AAcc: TTSNode; const APrefix: string);
