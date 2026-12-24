@@ -3,7 +3,7 @@ program FlowEngineTests;
 // M2 engine TDD harness: control-flow graph (CFG) builder, generic data-flow
 // solver, and the concrete lattices. Parses real .pas fixtures via the shared
 // TAstParseCache, so the exe needs tree-sitter.dll + tree-sitter-delphi13.dll
-// on PATH at runtime (run_flowengine_tests.ps1 prepends third_party\dll-win64).
+// beside it at runtime (DLT.Ps2601a.FlowEngine copies them from third_party\dll-win64).
 
 {$APPTYPE CONSOLE}
 

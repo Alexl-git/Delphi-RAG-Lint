@@ -1,0 +1,63 @@
+FlowEngineTests.dpr builds (dcc64 Win64)	static	1	
+FlowEngineTests.exe exits 0 and prints only listed checks	static	1	
+ifElse: cfg built	static+runtime	1	
+ifElse: not skipped	static+runtime	1	
+ifElse: >= 5 blocks	static+runtime	1	
+ifElse: entry has a successor	static+runtime	1	
+while: built + not skipped	static+runtime	1	
+while: has a back-edge	static+runtime	1	
+goto: routine marked Skipped	static+runtime	1	
+for: built + not skipped	static+runtime	1	
+for: records 1 loop var	static+runtime	1	
+for: loop var is "i"	static+runtime	1	
+try: built + not skipped	static+runtime	1	
+try: Exit reachable from Entry	static+runtime	1	
+bare exit: built + not skipped	static+runtime	1	
+bare exit: the exit statement is in a block	static+runtime	1	
+bare exit: exactly one successor	static+runtime	1	
+bare exit: successor is the CFG Exit block	static+runtime	1	
+bare exit: does not fall through to the code after the guard	static+runtime	1	
+exit(v): built + not skipped	static+runtime	1	
+exit(v): the exit statement is in a block	static+runtime	1	
+exit(v): successor is the CFG Exit block	static+runtime	1	
+exit(v): does not fall through to the code after the guard	static+runtime	1	
+break: built + not skipped	static+runtime	1	
+break: the break statement is in a block	static+runtime	1	
+break: exactly one successor	static+runtime	1	
+break: rest of the loop body is unreachable from it	static+runtime	1	
+break: the loop header is unreachable from it	static+runtime	1	
+continue: built + not skipped	static+runtime	1	
+continue: the continue statement is in a block	static+runtime	1	
+continue: exactly one successor	static+runtime	1	
+continue: its successor is the loop header	static+runtime	1	
+solver: cfg built	static+runtime	1	
+solver: solved	static+runtime	1	
+solver: reaches true at Exit	static+runtime	1	
+def-assign: built	static+runtime	1	
+def-assign: x must-assigned at Exit	static+runtime	1	
+def-assign: Result must-assigned at Exit	static+runtime	1	
+def-assign-may: x may at Exit	static+runtime	1	
+def-assign-may: x NOT must at Exit	static+runtime	1	
+liveness: value param "a" live at entry	static+runtime	1	
+liveness: local "x" not live at entry	static+runtime	1	
+escape: created+unfreed is open at exit	static+runtime	1	
+escape: freed is not open at exit	static+runtime	1	
+freedstate: linear raw-free -> must-dangling at exit	static+runtime	1	
+freedstate: linear raw-free -> may-dangling at exit	static+runtime	1	
+freedstate: reassign-between -> still ends dangling (final Free)	static+runtime	1	
+freedstate: reassign-after-free clears dangling (must)	static+runtime	1	
+freedstate: reassign-after-free clears dangling (may)	static+runtime	1	
+freedstate: FreeAndNil -> not dangling (must)	static+runtime	1	
+freedstate: FreeAndNil -> not dangling (may)	static+runtime	1	
+freedstate: branch-merge -> may-dangling	static+runtime	1	
+freedstate: branch-merge -> NOT must-dangling	static+runtime	1	
+boundary-liveness: cfg built + not skipped	static+runtime	1	
+boundary-liveness: var table has x and y	static+runtime	1	
+boundary-liveness: found "x := a"	static+runtime	1	
+boundary-liveness: after "x := a", x is live	static+runtime	1	
+boundary-liveness: after "x := a", y is not live	static+runtime	1	
+boundary-liveness: found "writeln(y)"	static+runtime	1	
+boundary-liveness: after "Writeln(y)", x is not live	static+runtime	1	
+boundary-liveness: after "Writeln(y)", y is not live	static+runtime	1	
+boundary-liveness: before "Writeln(y)", y is live	static+runtime	1	
+boundary-liveness: before "Writeln(y)", x is not live	static+runtime	1	

@@ -1980,3 +1980,6 @@ autodoc__run_doc_p3_param_structure	45ef01827	PASS	PASS	exe
 autotest__run_cyclefix_cyc_string_literal	1b1b81e96	PASS	PASS	exe
 autotest__run_v165_RG_B	1b1b81e96	PASS	PASS	exe
 autotest__run_v163_lookup_layer_sdk	41e59995b	PASS	PASS	exe
+flowengine__run_flowengine_tests	f0b2f679d	PASS	PASS	exe
+vscode__run_vscode_engine_copy	f0b2f679d	PASS	PASS	exe
+vscode__run_pascal_grammar_and_theme	f0b2f679d	PASS	PASS	exe
