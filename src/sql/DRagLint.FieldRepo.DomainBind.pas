@@ -293,7 +293,7 @@ end;
 
 function ParseDomainBinds(const pOptions: TArray<string>): TArray<TOrmDomainBind>;
 var
-  Known: TOrmDomainBind;
+  Known: TOrmDomainBind;  // dl:ok local-only-out-arg@8f0d -- REVIEWED 2026-12-24 SELFLZ26: only whether the domain is bound matters here
 begin
   Result:= nil;
   for var Option: string in pOptions do
@@ -321,7 +321,7 @@ end;
 
 function MergeDomainBinds(const pSaved, pRun: TArray<TOrmDomainBind>): TArray<TOrmDomainBind>;
 var
-  Known: TOrmDomainBind;
+  Known: TOrmDomainBind;  // dl:ok local-only-out-arg@8f0d -- REVIEWED 2026-12-24 SELFLZ26: only whether the domain is bound matters here
 begin
   Result:= nil;
   for var Bind: TOrmDomainBind in pSaved do

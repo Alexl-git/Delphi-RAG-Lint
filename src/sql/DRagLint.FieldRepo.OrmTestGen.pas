@@ -66,7 +66,7 @@ uses
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGenOrmTests(pRepo: TFDConnection; const pTestsDir: string; const pTables: TArray<string>;
-  pSkipped: TStrings; const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;
+  pSkipped: TStrings; const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;  // dl:ok default-parameter@b07e -- REVIEWED 2026-12-24 SELFLZ26: trailing default keeps the callers without domain bindings unchanged
 
 implementation
 

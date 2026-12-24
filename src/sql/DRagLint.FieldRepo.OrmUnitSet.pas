@@ -267,7 +267,8 @@ end;
 constructor TFacts.Create(const pBody: string);
 var
   M: TMatch;
-  ParamRx, SelectedRx: TRegEx;
+  ParamRx   : TRegEx;
+  SelectedRx: TRegEx;
 begin
   inherited Create;
   ParamRx:= TRegEx.Create(PAT_PARAM);
@@ -353,7 +354,8 @@ end;
 
 function TRegionView.Follows(const pKey: string; pMoved: Boolean): Boolean;
 var
-  OldPart, NewPart: string;
+  OldPart: string;
+  NewPart: string;
 begin
   if not FOldParts.TryGetValue(NameOf(pKey), OldPart) then
     OldPart:= '';
@@ -478,7 +480,7 @@ begin
     for var Name: TChangedName in ChangedNames(Views) do
     begin
       var Follower: TRegionView:= WrittenFollower(Views, Name);
-      if Follower <> nil then
+      if Assigned(Follower) then
       begin
         Shared:= Shared + [Name];
         Followers:= Followers + [Follower];
@@ -526,7 +528,10 @@ end;
 function OrmSetRefusalLine(const pTable, pUnitFile: string; const pUnits: TArray<string>;
   const pChanges: TArray<TOrmSharedChange>): string;
 var
-  Units, Reasons, Ids, Lines: TArray<string>;
+  Units  : TArray<string>;
+  Reasons: TArray<string>;
+  Ids    : TArray<string>;
+  Lines  : TArray<string>;
   AnyUnreadable: Boolean;
 begin
   AnyUnreadable:= False;
@@ -575,7 +580,8 @@ end;
 
 function OrmGoneMembers(const pDrafts: TArray<TOrmRegionDraft>; const pUnitTexts: TArray<string>): TArray<string>;
 var
-  After, Before: TFacts;
+  After : TFacts;
+  Before: TFacts;
 begin
   Result:= nil;
   { most runs change no declaration: ask the texts only then }
@@ -727,7 +733,7 @@ begin
 end;
 
 { the code of a unit with comments, literals and the generated region bodies blanked; offsets and lines stay }
-function TOrmHandCodeScan.HandText(const pText: string): string;
+function TOrmHandCodeScan.HandText(const pText: string): string;  // dl:ok method-order@4aed -- REVIEWED 2026-12-24 SELFLZ26: beside the scan that calls it
 var
   Regions: TArray<TDlfrRegion>;
 begin

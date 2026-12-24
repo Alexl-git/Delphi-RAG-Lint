@@ -107,7 +107,7 @@ begin
   FConn.ResourceOptions.EscapeExpand:= False;
   { the statements a test runs on the connection itself see what Save committed (the FB default is a snapshot) }
   FConn.TxOptions.Isolation:= xiReadCommitted;
-  FConn.Open;  // dl:ok dataset-open-without-close@e055 -- v167 ORM167: the one connection of the test process lives as long as GStorage; Destroy closes and frees it
+  FConn.Open;
   if IsNew then
     for Ddl in TFile.ReadAllLines(EnvOrRaise('DL_ORMTEST_DDL')) do
       if Ddl.Trim <> '' then

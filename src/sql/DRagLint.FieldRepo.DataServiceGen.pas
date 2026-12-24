@@ -55,7 +55,7 @@ uses
 /// </remarks>
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm = osfLegacy; const pResolver: TOrmUnitResolver = nil;
-  const pSearchDirs: TArray<string> = nil; pSkipped: TStrings = nil; const pTimeStampBind: string = '';
+  const pSearchDirs: TArray<string> = nil; pSkipped: TStrings = nil; const pTimeStampBind: string = '';  // dl:ok default-parameter@4487 -- REVIEWED 2026-12-24 SELFLZ26: trailing defaults keep the callers written before the option unchanged, as on the parameters beside it
   const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;  // dl:ok default-parameter@2b8c -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
 
 type
@@ -180,7 +180,7 @@ uses
   DRagLint.FieldRepo.OrmPlanJson,
   DRagLint.FieldRepo.OrmRun,
   DRagLint.FieldRepo.OrmTestGen,
-  DRagLint.FieldRepo.OrmUnitSet,  // dl:ok uses-global-census@0232 -- the hand-code line prefix belongs to the unit that writes those lines; the pair travels together
+  DRagLint.FieldRepo.OrmUnitSet,  // dl:ok uses-global-census@0232 -- REVIEWED 2026-12-24 SELFLZ26: the hand-code line prefix belongs to the unit that writes those lines; the pair travels together
   DRagLint.FieldRepo.Schema;
 
 const
@@ -320,7 +320,7 @@ begin
   Result:= if Assigned(pResolver) and (pResolver(pClass) <> '') then 'the index' else '';
 end;
 
-function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@7dba -- REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind, 9 now; was v160 ORMGEN3): trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one
+function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@71cd -- REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind; 2.6 + pDomainBinds, 10 now; was v160 ORMGEN3): trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm; const pResolver: TOrmUnitResolver;
   const pSearchDirs: TArray<string>; pSkipped: TStrings; const pTimeStampBind: string;
   const pDomainBinds: TArray<TOrmDomainBind>): TArray<TOrmFileChange>;
@@ -405,7 +405,7 @@ begin
     pOut.Add(Format('repo %s: give %s <existing folder>', [pSub, pFlag]));
 end;
 
-function PlanVerb(pConn: TFDConnection; const pOptions: TOrmVerbOptions; const pTables: TArray<string>; const pBinds: TArray<TOrmDomainBind>;
+function PlanVerb(pConn: TFDConnection; const pOptions: TOrmVerbOptions; const pTables: TArray<string>; const pBinds: TArray<TOrmDomainBind>;  // dl:ok too-many-exit-points@324c -- REVIEWED 2026-12-24 SELFLZ26: one refusal exit per sub-verb
   pSkipped: TStrings; out pPlan: TArray<TOrmFileChange>; pOut: TStrings): Boolean;
 begin
   Result:= False;
@@ -470,7 +470,8 @@ var
   C: TOrmFileChange;
   Counts: array [TOrmChangeKind] of Integer;
   S, Tail, WarnTail: string;
-  Warned, HandLines: Integer;
+  Warned   : Integer;
+  HandLines: Integer;
   Run: TOrmRunInfo;
 begin
   if pOptions.Json then

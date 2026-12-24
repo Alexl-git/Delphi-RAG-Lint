@@ -364,10 +364,10 @@ type
     function BoundResolver: TOrmUnitResolver;
     { 2.6 ORMBIND26: what a rewrite from pOld to pNew would drop of a domain binding or timestamp routine nobody declares
       any more, as the text of a REFUSED line; '' = nothing }
-    function LostBinding(const pOld, pNew, pTimeStampBind: string): string;
+    function LostBinding(const pOld, pNew, pTimeStampBind: string): string;  // dl:ok feature-envy@2057 -- REVIEWED 2026-12-24 SELFLZ26: a check of the generator over one field; it needs the run options that live here
     { 2.6 INTORM26: how a run keeps the binding routine region 9 of pOld calls while nothing declares it, for the line of a
       region that is kept (RefusedRegionLine); '' = region 9 calls none, or it is declared, or none says the revert is meant }
-    function UndeclaredSaveBinding(const pOld, pTimeStampBind: string): string;
+    function UndeclaredSaveBinding(const pOld, pTimeStampBind: string): string;  // dl:ok feature-envy@98d8 -- REVIEWED 2026-12-24 SELFLZ26: a check of the generator over one field; it needs the run options that live here
     { the generator's symbol -> unit table plus the loaded table's own names }
     /// <summary><!-- drag-lint:auto sum -->the generator's symbol -&gt; unit table plus
     /// the loaded table's own names</summary>
@@ -1590,7 +1590,7 @@ function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;
 function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm = osfLegacy;
   const pOverwrite: TArray<string> = nil; const pAsk: TOrmAskOverwrite = nil;
-  const pResolver: TOrmUnitResolver = nil; const pTimeStampBind: string = '';
+  const pResolver: TOrmUnitResolver = nil; const pTimeStampBind: string = '';  // dl:ok default-parameter@7779 -- REVIEWED 2026-12-24 SELFLZ26: trailing defaults keep the callers written before the option unchanged, as on the parameters beside it
   const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;  // dl:ok default-parameter@2b8c -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
 
 /// <summary>The numbered regions update-orm would regenerate in a unit.</summary>
@@ -1777,8 +1777,8 @@ function RefuseTypeless(pRepo: TFDConnection; const pTable, pUnitFile: string; p
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
-  const pGuidProvider: TFunc<TGUID>; const pResolver: TOrmUnitResolver = nil; pSkipped: TStrings = nil;
-  const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;
+  const pGuidProvider: TFunc<TGUID>; const pResolver: TOrmUnitResolver = nil; pSkipped: TStrings = nil;  // dl:ok default-parameter@e48b -- REVIEWED 2026-12-24 SELFLZ26: trailing defaults keep the callers written before the option unchanged, as on the parameters beside it
+  const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;  // dl:ok default-parameter@2b8c -- REVIEWED 2026-12-24 SELFLZ26: trailing defaults keep the callers written before the option unchanged, as on the parameters beside it
 
 /// <summary>Writes every planned file whose Kind is not ockUnchanged as 7-bit ASCII
 /// (TableTools TEncoding.ASCII); an existing file is first copied to &lt;file&gt;.BCK&lt;n&gt;
@@ -2724,7 +2724,7 @@ begin
   Result:= FFieldName.Replace('$', '_');
 end;
 
-function TOrmField.IsOctetsText: Boolean;
+function TOrmField.IsOctetsText: Boolean;  // dl:ok method-order@aa72 -- REVIEWED 2026-12-24 SELFLZ26: beside the routines it works with
 begin
   Result:= FOctets and not FIsEnum and SameText(FVarType, 'string') and MatchText(FFieldAsType, ['AsString', 'AsWideString']);
 end;
@@ -2772,7 +2772,7 @@ begin
   inherited;
 end;
 
-procedure TOrmGenerator.SetDomainBinds(const pValue: TArray<TOrmDomainBind>);
+procedure TOrmGenerator.SetDomainBinds(const pValue: TArray<TOrmDomainBind>);  // dl:ok method-order@108f -- REVIEWED 2026-12-24 SELFLZ26: beside the routines it works with
 begin
   FDomainBinds:= pValue;
   FDomainBindsSet:= True;
@@ -4449,7 +4449,7 @@ end;
 
 { 2.6 INTORM26: the statement that binds a TBcd column. FireDAC types the parameter of a NUMERIC / DECIMAL of up to 9 digits
   ftCurrency, which .AsFMTBCD would change (-338). }
-function BindBcd(pField: TOrmField; const pParam, pName: string): string;
+function BindBcd(pField: TOrmField; const pParam, pName: string): string;  // dl:ok data-clump@2e46 -- REVIEWED 2026-12-24 SELFLZ26: field, name and parameter of one emitted line, shared by the small emitters of this method
 begin
   Result:= if FbAccessorRetypes(pField.FbType, 'AsFMTBCD') then Format('%s.Value:= VarFMTBcdCreate(Obj.%s) ;', [pParam, pName])
     else Format('%s.AsFMTBCD:= Obj.%s ;', [pParam, pName]);
@@ -5303,7 +5303,7 @@ end; // procedure
 
 { 2.6 ORMBIND26: the property X_Stored of a converted column; an interface declares its accessors beside it (a class does so
   in region 1A) }
-procedure AddStoredProperty(pCode: TStrings; pField: TOrmField; pInterface: Boolean);
+procedure AddStoredProperty(pCode: TStrings; pField: TOrmField; pInterface: Boolean);  // dl:ok boolean-flag-parameter@ae1c -- REVIEWED 2026-12-24 SELFLZ26: the interface and the implementation text of one property; two routines would repeat its name rules
 begin
   if pInterface then
   begin
@@ -5825,8 +5825,8 @@ begin
     begin
       CurField:= LocateField(FKeyFields[I]);
       if CurField.ISENUM then
-        Continue
-      else if SameText(CurField.VAR_TYPE, 'TBytes') then
+        Continue;
+      if SameText(CurField.VAR_TYPE, 'TBytes') then
       begin
         SectionCode.Add(Format('      if Length(Obj.%s) = 0 then', [GetFieldName(FKeyFields[I])]));
         SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
@@ -6644,7 +6644,7 @@ var
       Columns:= Columns + [Field.FIELD_NAME];
     Foreign.Id:= pId;
     var Generated: TArray<string>:= [pNew];
-    if pId = '3' then
+    if pId = '3' then  // dl:ok used-as-enum@b519 -- REVIEWED 2026-12-24 SELFLZ26: region ids as they are written in the generated units
       Generated:= Generated + [OldDateDefaultLines(FFieldList)];
     { the current save form writes .Value for every column of region 9, so there an old accessor line is no proof of generator output }
     Foreign.Lines:= OrmLegacyForeignLines(pId, pOld, Generated, pTableName.Replace('$', '_'), Columns, (FSaveForm = osfLegacy) or (pId <> '9'));
@@ -6656,7 +6656,7 @@ var
   end;
 
   { 2.6 ORMWHOLE26: PlanUpdateOrm decides over the regions of a table's units together }
-  procedure AddDraft(const pId, pOld, pNew: string; pKept: Boolean);
+  procedure AddDraft(const pId, pOld, pNew: string; pKept: Boolean);  // dl:ok primitive-obsession@9258 -- REVIEWED 2026-12-24 SELFLZ26: fills one TOrmRegionDraft, the record is built here
   var
     Draft: TOrmRegionDraft;
   begin
@@ -6872,7 +6872,8 @@ var
   { 2.6 ORMWHOLE26: the units of table T, planned together (CloseSet) }
   SetPlan: TArray<TOrmFileChange>;
   SetDrafts: TArray<TOrmRegionDraft>;
-  SetFiles, Unreadable: TArray<string>;
+  SetFiles  : TArray<string>;
+  Unreadable: TArray<string>;
   HandScan: TOrmHandCodeScan;
 
   function StreamHelperNeeded(pPlan: TList<TOrmFileChange>): Boolean;
@@ -6911,7 +6912,10 @@ var
 
   procedure One(const pFile: string; pIsInterface: Boolean);
   var
-    OldL, NewL, Id, Refusal: string;
+    OldL   : string;
+    NewL   : string;
+    Id     : string;
+    Refusal: string;
     N: Integer;
     Yes: TArray<string>;
     Change: TOrmFileChange;
