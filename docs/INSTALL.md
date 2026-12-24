@@ -10,7 +10,7 @@ SQLite index, no cloud, no Python/Node at runtime.
 |---|---|---|
 | `drag-lint.exe` | The engine (64-bit only): indexer, query CLI, and the LSP server the plugin talks to | `third_party\dll-win64\`, the BPL folder's sibling |
 | `dclDragLintWizard.bpl` | The RAD Studio IDE plugin (menu, dock panel, hover, diagnostics) | `third_party\dll-win32\` |
-| `library-Win32.sqlite` / `library-Win64.sqlite` | The shared **library** index (RTL/VCL/DevExpress/Spring4D/...), one per platform | the manifest's `outDir` (also read next to the BPL) |
+| `library-Win32-D13.sqlite` / `library-Win64-D13.sqlite` | The shared **library** index (RTL/VCL/DevExpress/Spring4D/...), one per platform | the manifest's `outDir` (also read next to the BPL) |
 | `drag_lint_graph.exe` | Standalone graph viewer | next to the BPL (already copied) |
 | `DragLintGraph*.bpl` (x3) | Graph **component** packages (optional -- to drop the graph control on your own forms) | `Delphi-RAG-Lint-Graph\bin\Win32\` |
 
@@ -140,7 +140,7 @@ drag-lint index --all --only Library --platform win64
 ```
 - This is the per-platform build: a manifest section with
   `"source": "registry-libraries"` (see section c) expands into one database per
-  listed platform, `library-Win32.sqlite` and `library-Win64.sqlite` under the
+  listed platform, `library-Win32-D13.sqlite` and `library-Win64-D13.sqlite` under the
   manifest's `outDir`. Use the section name your manifest gives it.
 - `drag-lint index --scan-libraries --db <file.sqlite>` (alias of
   `--scan-libraries-win`) needs no manifest, but it walks the **Win32 + Win64**
@@ -149,8 +149,8 @@ drag-lint index --all --only Library --platform win64
 - Defaults **shallow** (no usage refs) -- usage refs would ~double the ~1.3 GB
   library DB, and you query libraries by *definition/call*, not usage.
 - Includes `.inc` files (so include-file symbols like `csmRed` are findable).
-- **One library DB per platform.** The IDE plugin looks for `library-Win32.sqlite`
-  then `library-Win64.sqlite` beside the BPL, and still falls back to the legacy
+- **One library DB per platform.** The IDE plugin looks for `library-Win32-D13.sqlite`
+  then `library-Win64-D13.sqlite` beside the BPL, and still falls back to the legacy
   single-file `drag-lint-library.sqlite` if neither exists, so older installs keep
   working (`DRagLint.Plugin.DbResolver`). New installs should build the
   per-platform pair.
