@@ -95,7 +95,7 @@ begin
     begin
       var Ln: Integer:= LineOf(Src, C[1]);
       var Hit: Boolean:= Hits.Contains(',' + IntToStr(Ln) + ',');
-      FRec.Add(C[0], (Ln > 0) and (Hit = SameText(C[2], '1')), C[3] + (if Hit then ' flagged' else ' not flagged') +
+      FRec.Add(C[0], (Ln > 0) and (Hit = SameText(C[2], '1')), C[3] + (if Hit then ' flagged' else ' not flagged') +  // dl:ok string-equality-comparison@f231 -- REVIEWED 2026-12-23 INT25: FALSE POSITIVE: both operands are Boolean, see FP-CANDIDATES
         ' (line ' + IntToStr(Ln) + '), hits ' + Hits + ' out ' + Copy(Lint.Out, 1, COUT_HEAD));
     end;
   finally
