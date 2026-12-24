@@ -84,7 +84,9 @@ const
 /// is deliberate too -- the parse chain `if ReadStr(P, S) and ScanNumber(P, N)`. 2.4 PURITYG24B: not when this run
 /// has a library (ALibraryStore) and the callee calls a library-bound routine that is no purity axiom or effect-free
 /// built-in: that callee was seen and left unproven (a shallow or virtual library routine), so the `?` is a possible
-/// effect and the finding stays. Never raises.
+/// effect and the finding stays. 2.6: neither parameter-only exemption covers a callee shown to STORE something in an
+/// object it was given (a parameter that is neither var nor out: a member assigned, an insert with no read back, a method
+/// that assigns a plain field); a cache kept in that object and a TRegEx.IsMatch on it stay exempt. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
 /// <para>Calls: Default, DRagLint.Analysis.Purity.TEffectSummary.Decode, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsWithFacts, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAllSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.ResolvedCallsOnly, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get (+28 more)</para>
@@ -433,16 +435,20 @@ begin
   Result:= MatchText(T, CBoolTypes);
 end;
 
-{ Is the 0-based parameter AOrdinal of a stored signature declared BY VALUE with a scalar or string type? Writing
-  such a parameter (Inc(AIdx)) changes a local copy: the caller never sees it, so it is no effect. var, out and
-  const are never by-value here; an array, class, pointer or untyped parameter is not judged (False). }
-function IsByValueScalarParam(const ASignature: string; AOrdinal: Integer): Boolean;
-const
-  CScalarTypes: array[0..21] of string = ('Integer', 'Cardinal', 'Int64', 'UInt64', 'NativeInt', 'NativeUInt',
-    'SmallInt', 'ShortInt', 'Byte', 'Word', 'LongInt', 'LongWord', 'Boolean', 'Char', 'string', 'Double',
-    'Single', 'Extended', 'Real', 'Currency', 'AnsiChar', 'WideChar');
+type
+  { One parameter of a stored signature: Mode is 'var', 'out', 'const' or empty (by value); TypeName is empty for an
+    untyped parameter. }
+  TSignatureParam = record
+    Mode    : string;
+    Name    : string;
+    TypeName: string;
+  end;
+
+{ The 0-based parameter AOrdinal of a stored signature; False when the signature has no such parameter. }
+function SignatureParam(const ASignature: string; AOrdinal: Integer; out AParam: TSignatureParam): Boolean;
 begin
   Result:= False;
+  AParam:= Default(TSignatureParam);
   var S: string:= Trim(ASignature);
   var Open: Integer:= Pos('(', S);
   if Open = 0 then Exit;
@@ -465,17 +471,36 @@ begin
   for var G in Groups do
   begin
     var Colon: Integer:= Pos(':', G);
-    if Colon = 0 then Exit;
-    var Names: TArray<string>:= Trim(Copy(G, 1, Colon - 1)).Split([',']);
-    var TypeName: string:= Trim(Copy(G, Colon + 1, MaxInt));
+    var Names: TArray<string>:= Trim(if Colon = 0 then G else Copy(G, 1, Colon - 1)).Split([',']);
     if AOrdinal < Index + Length(Names) then
     begin
       var First: string:= Trim(Names[0]);
-      if StartsText('var ', First) or StartsText('out ', First) or StartsText('const ', First) then Exit;
-      Exit(MatchText(TypeName, CScalarTypes));
+      for var Mode: string in ['var', 'out', 'const'] do
+        if StartsText(Mode + ' ', First) then
+        begin
+          AParam.Mode:= Mode;
+          Names[0]:= Trim(Copy(First, Length(Mode) + 1, MaxInt));
+        end;
+      AParam.Name:= Trim(Names[AOrdinal - Index]);
+      if Colon > 0 then AParam.TypeName:= Trim(Copy(G, Colon + 1, MaxInt));
+      Exit(True);
     end;
     Inc(Index, Length(Names));
   end;
+end;
+
+{ Is the 0-based parameter AOrdinal of a stored signature declared BY VALUE with a scalar or string type? Writing
+  such a parameter (Inc(AIdx)) changes a local copy: the caller never sees it, so it is no effect. var, out and
+  const are never by-value here; an array, class, pointer or untyped parameter is not judged (False). }
+function IsByValueScalarParam(const ASignature: string; AOrdinal: Integer): Boolean;
+const
+  CScalarTypes: array[0..21] of string = ('Integer', 'Cardinal', 'Int64', 'UInt64', 'NativeInt', 'NativeUInt',
+    'SmallInt', 'ShortInt', 'Byte', 'Word', 'LongInt', 'LongWord', 'Boolean', 'Char', 'string', 'Double',
+    'Single', 'Extended', 'Real', 'Currency', 'AnsiChar', 'WideChar');
+var
+  P: TSignatureParam;
+begin
+  Result:= SignatureParam(ASignature, AOrdinal, P) and P.Mode.IsEmpty and MatchText(P.TypeName, CScalarTypes);
 end;
 
 { ---- side-effect-in-short-circuit ------------------------------------------ }
@@ -721,6 +746,11 @@ type
     function CalleeWritesOnlyMemo(const ACallee: TSymbol; const ASum: TEffectSummary; ABody: TCacheFillBody;
       AVisited: TDictionary<Int64, Boolean>): Boolean;
     function StateCallsAreFills(const ASym: TSymbol; ABody: TCacheFillBody): Boolean;
+    procedure CollectBodyNodes(const ASym: TSymbol; const ATypes: TArray<string>; AOut: TList<string>);
+    function AssignsMemberOf(const ASym: TSymbol; const AParam: string): Boolean;
+    function InsertsInto(const ASym: TSymbol; const AParam: string): Boolean;
+    function CallsPlainFieldWriter(const ASym: TSymbol; const AWitness: string;
+      AVisited: TDictionary<Int64, Boolean>): Boolean;
   public
     constructor Create(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>);
     destructor Destroy; override;
@@ -731,7 +761,13 @@ type
       or TCacheFillBody for the shapes it refuses); every resolved callee with an effect of its own either a cache
       member or itself such a routine, whose written parameters receive locals of the caller. A call cycle is judged
       on the writes of its members (one refused member refuses the whole chain). An unresolved call (a `?` gap) is no
-      evidence of an effect here, as in FPFIX24-6 P1. A routine absent from the facts or the parse answers False. }    function WritesOnlyMemoField(const ASym: TSymbol): Boolean;
+      evidence of an effect here, as in FPFIX24-6 P1. A routine absent from the facts or the parse answers False. }
+    function WritesOnlyMemoField(const ASym: TSymbol): Boolean;
+    { 2.6 INTFP26: True when ASym is shown to STORE something in an object it is given: one of the parameters AWritten is
+      neither var nor out, and the routine assigns a member of it, inserts into or removes from it without ever reading a
+      value back, or calls a method on it that assigns a plain (non-memo) field. Such a write outlives the call and is no
+      fetched value. False means "not shown": a cache kept in the parameter object, or a write only the index sees. }
+    function StoresInParamObject(const ASym: TSymbol; const AWritten: TArray<Integer>): Boolean;
   end;
 
 { The callee-level half of the deliberate-short-circuit exemption; see the
@@ -834,6 +870,15 @@ begin
   Result:= ContainsStr(AWitness, '(unbound') or ContainsStr(AWitness, '(no facts for callee)') or
     ContainsStr(AWitness, '(unbound member)');
 end;
+{ An unresolved call known to have no effect: a purity axiom, a read-only fact call or an effect-free built-in. }
+function IsProvenFreeCall(const ARef: TReference): Boolean;
+var
+  BSum: TEffectSummary;
+begin
+  Result:= IsPurityAxiom(ARef.NameText) or IsReadOnlyFactCall(ARef.NameText, ARef.ReceiverText) or
+    (BuiltinSummary(ARef.NameText, BSum) and BSum.IsEffectFree);
+end;
+
 { 2.4 PURITYG24B: True when ASym calls a routine the index bound to a library (an unresolved call with an
   external_target) that is not a purity axiom, a read-only fact call, a regex match or an effect-free built-in. Such a callee was
   SEEN and not proven free -- a shallow library verdict or a virtual library routine (RTLFACTS23 c5 / c6) -- so a
@@ -844,12 +889,7 @@ function CallsUnprovenLibraryRoutine(const AStore: ISymbolStore; const ASym: TSy
 begin
   Result:= False;
   for var R: TReference in AStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
-  begin
-    var BSum: TEffectSummary;
-    var Free: Boolean:= IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) or
-      IsRegexMatchCall(R) or (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree);
-    if (not R.ExternalTarget.IsEmpty) and not Free then Exit(True);
-  end;
+    if (not R.ExternalTarget.IsEmpty) and not (IsProvenFreeCall(R) or IsRegexMatchCall(R)) then Exit(True);
 end;
 
 function CollectSideEffectInShortCircuit(const AStore: ISymbolStore;
@@ -902,6 +942,9 @@ begin
         CallsUnprovenLibraryRoutine(AStore, Sym);
       if ParamOnly and not SeenUnproven then
         Deliberate:= True;
+      { 2.6 INTFP26: neither exemption covers a value stored in an OBJECT the callee was given: nothing is fetched. }
+      if ParamOnly and Deliberate and not IsTryName(Sym.Name) and Memo.StoresInParamObject(Sym, Written) then
+        Deliberate:= False;
       for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
         var FileId: Int64;
@@ -1531,6 +1574,117 @@ begin
   end;
 end;
 
+const
+  { container members that change what the container holds; judged by the shape of the routine, never by their own body }
+  CContainerStores: array[0..7] of string = ('Add', 'AddOrSetValue', 'TryAdd', 'Insert', 'Append', 'Delete', 'Remove', 'Clear');
+  CEnumeration: array[0..1] of string = ('GetEnumerator', 'MoveNext');
+
+function TMemoChainJudge.StoresInParamObject(const ASym: TSymbol; const AWritten: TArray<Integer>): Boolean;
+var
+  P : TSignatureParam;
+  SF: TSymbolFacts;
+begin
+  Result:= False;
+  if not FFacts.TryGetValue(ASym.Id, SF) then Exit;
+  var Visited: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+  try
+    for var PIdx: Integer in AWritten do
+      if SignatureParam(ASym.Signature, PIdx, P) and not MatchText(P.Mode, ['var', 'out']) then
+      begin
+        { a record passed by value is a copy: what the routine does to it is gone when it returns }
+        var IsObject: Boolean:= SameText(P.Mode, 'const') or
+          (FStore.ResolveTypeCategory(P.TypeName, ASym.FileId) in [tcClass, tcInterface]);
+        Result:= Result or InsertsInto(ASym, P.Name) or (IsObject and (AssignsMemberOf(ASym, P.Name) or
+          (ContainsText(SF.EffectWitness, '; receiver ' + P.Name + ' is a parameter') and
+          CallsPlainFieldWriter(ASym, SF.EffectWitness, Visited))));
+      end;
+  finally
+    Visited.Free;
+  end;
+end;
+
+{ The texts of the nodes of the given types in the body of ASym; of an assignment, its target only. }
+procedure TMemoChainJudge.CollectBodyNodes(const ASym: TSymbol; const ATypes: TArray<string>; AOut: TList<string>);
+var
+  Nodes: TList<TTSNode>;
+begin
+  if ASym.ImplStartLine <= 0 then Exit;
+  var PF: TParsedFile:= TAstParseCache.Get(FStore.GetFilePath(ASym.FileId));
+  if not Assigned(PF.Tree) then Exit;
+  var Proc: TTSNode:= FindDefProcAt(PF.Tree.RootNode, ASym.ImplStartLine - 1);
+  if Proc.IsNull then Exit;
+  Nodes:= TList<TTSNode>.Create;
+  try
+    for var NodeType: string in ATypes do CollectNodesOfType(Proc.ChildByField('body'), NodeType, Nodes);
+    for var N: TTSNode in Nodes do
+    begin
+      var Lhs: TTSNode:= N.ChildByField('lhs');
+      AOut.Add(Trim(NodeText(if (N.NodeType = 'assignment') and not Lhs.IsNull then Lhs else N, PF.Src)));
+    end;
+  finally
+    Nodes.Free;
+  end;
+end;
+
+{ `P.F:= ..` or `P.Items[I]:= ..` in the body of ASym. }
+function TMemoChainJudge.AssignsMemberOf(const ASym: TSymbol; const AParam: string): Boolean;
+begin
+  Result:= False;
+  var Targets: TList<string>:= TList<string>.Create;
+  try
+    CollectBodyNodes(ASym, ['assignment'], Targets);
+    for var Target: string in Targets do
+      Result:= Result or (SameText(TargetRoot(Target), AParam) and not SameText(Target, AParam));
+  finally
+    Targets.Free;
+  end;
+end;
+
+{ A container insert or removal on the parameter itself (`ASeen.Add(..)`). A body that reads a value back from it
+  (`P.TryGetValue`, `P[K]`) uses it as a cache handed in, so its inserts do not count. }
+function TMemoChainJudge.InsertsInto(const ASym: TSymbol; const AParam: string): Boolean;
+begin
+  Result:= False;
+  var ReadsBack: Boolean:= False;
+  var Texts: TList<string>:= TList<string>.Create;
+  try
+    CollectBodyNodes(ASym, ['exprDot', 'exprSubscript'], Texts);
+    for var Text: string in Texts do
+    begin
+      ReadsBack:= ReadsBack or SameText(Text, AParam + '.TryGetValue') or StartsText(AParam + '[', Text);
+      Result:= Result or (StartsText(AParam + '.', Text) and MatchText(Copy(Text, Length(AParam) + 2, MaxInt), CContainerStores));
+    end;
+  finally
+    Texts.Free;
+  end;
+  Result:= Result and not ReadsBack;
+end;
+{ Does the callee that the witness AWitness of ASym names (`calls Note (writes its own fields; ..`) assign a field of its
+  own that is no memo, itself or through the callee its own witness names? A container member (an insert into a field is
+  as often a cache fill as not) and a loop enumeration show nothing. }
+function TMemoChainJudge.CallsPlainFieldWriter(const ASym: TSymbol; const AWitness: string;
+  AVisited: TDictionary<Int64, Boolean>): Boolean;
+const
+  CCalls       = 'calls ';
+  CWritesOwn   = ' (writes its own fields';
+  CWritesField = 'writes field ';
+var
+  CF: TSymbolFacts;
+begin
+  Result:= False;
+  var Stop: Integer:= Pos(CWritesOwn, AWitness);
+  if not StartsStr(CCalls, AWitness) or (Stop = 0) or not AVisited.TryAdd(ASym.Id, True) then Exit;
+  var Callee: string:= Copy(AWitness, Length(CCalls) + 1, Stop - Length(CCalls) - 1);
+  if MatchText(Callee, CContainerStores) or MatchText(Callee, CEnumeration) then Exit;
+  for var E: TCallEdge in FStore.GetCallEdgesFromSymbol(ASym.Id) do
+    if FFacts.TryGetValue(E.TargetSymbolId, CF) then
+    begin
+      var CSym: TSymbol:= FStore.GetSymbolById(E.TargetSymbolId);
+      if SameText(CSym.Name, Callee) then
+        Result:= Result or (StartsStr(CWritesField, CF.EffectWitness) and not WritesOnlyMemoField(CSym)) or
+          CallsPlainFieldWriter(CSym, CF.EffectWitness, AVisited);
+    end;
+end;
 { ACallee, called from the routine of ABody: its written parameters receive locals there, its other writes are memos. }
 function TMemoChainJudge.CalleeWritesOnlyMemo(const ACallee: TSymbol; const ASum: TEffectSummary; ABody: TCacheFillBody;
   AVisited: TDictionary<Int64, Boolean>): Boolean;

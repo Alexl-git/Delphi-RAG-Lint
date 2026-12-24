@@ -4,6 +4,8 @@ unit DLT.V260effrule26.CacheFill;
 /// (a) A Boolean routine whose only proven effect is the match state TRegEx.IsMatch keeps in the TRegEx it is given.
 /// (b) A routine whose every own-field write fills a keyed cache, directly or through its callees: inline variables, an
 /// exit guard with a statement before Exit, a mutually recursive pair with an out result, a once-per-key batch fill.
+/// (c) 2.6 INTFP26: the exemption for a routine that only writes its parameters covers a fetched value (var / out), a
+/// match state and a cache kept in an object parameter, never a value stored in an object the routine was given.
 /// Each shape has positive controls that must stay reported.</summary>
 /// <remarks>Spawned engine: a two-unit fixture library indexed --deep, a project resolved against it, then lint-all
 /// --rule side-effect-in-short-circuit. A call site is found by its `// <id>` mark. Category v260effrule26.</remarks>
@@ -46,9 +48,10 @@ const
   RULE = 'side-effect-in-short-circuit';
 
   { call marks in FX_SRC: the first SILENT_COUNT must be silent, the rest must fire }
-  SILENT_COUNT = 9;
-  IDS: array[0..21] of string = ('rx_param', 'rx_field', 'inline_var', 'exit_block', 'recursive_out', 'batch_fill',
-    'nested_probe', 'chain', 'else_fill',
+  SILENT_COUNT = 13;
+  IDS: array[0..29] of string = ('rx_param', 'rx_field', 'inline_var', 'exit_block', 'recursive_out', 'batch_fill',
+    'nested_probe', 'chain', 'else_fill', 'rx_const_param', 'obj_param_memo', 'obj_param_cache', 'rec_param_copy',
+    'obj_param_write', 'obj_param_rx', 'obj_param_field', 'obj_param_collect',
     'rx_param_and_global', 'rx_param_assigned', 'fill_and_counter', 'first_time',
     'first_time_early', 'unprobed_fill', 'other_key', 'batch_unread', 'out_to_field', 'read_ahead', 'fill_and_clear',
     'config_refused', 'rx_param_other_lib');
@@ -161,15 +164,113 @@ const
         function FillAndClear(AKey: Integer): Integer;
         procedure Run(Ok: Boolean; K: Integer; const S: string);
       end;
+      TRec = record
+        A: Integer;
+        procedure Bump;
+      end;
+      TMemo = class
+      private
+        FKey: Integer;
+      public
+        procedure Add(AKey, AValue: Integer);
+        function TryGetValue(AKey: Integer; out AValue: Integer): Boolean;
+      end;
+      TSink = class
+      private
+        FCount: Integer;
+        FVals: TDictionary<Integer, Integer>;
+      public
+        procedure Note;
+        function Cached(AKey: Integer): Integer;
+      end;
     var
       GRx: TRegEx;
+      GSink: TSink;
+      GMemo: TMemo;
+      GRec: TRec;
       GCount: Integer;
     function RxParam(var ARule: TRegEx; const S: string): Boolean;
     function RxParamGlobal(var ARule: TRegEx; const S: string): Boolean;
     function RxParamAssigned(var ARule: TRegEx; const S: string): Boolean;
     function RxParamReset(var ARule: TRegEx; const S: string): Boolean;
     function ConfigRefused(const S: string): Boolean;
+    function RxConstParam(const ARule: TRegEx; const S: string): Boolean;
+    function ObjParamMemo(const ASink: TSink; var ARule: TRegEx; const S: string): Boolean;
+    function ObjParamWrite(const ASink: TSink; const S: string): Boolean;
+    function ObjParamRx(const ASink: TSink; var ARule: TRegEx; const S: string): Boolean;
+    function ObjParamField(const ASink: TSink; var ARule: TRegEx; const S: string): Boolean;
+    function ObjParamCache(ACache: TMemo; AKey: Integer): Boolean;
+    function ObjParamCollect(ASeen: TDictionary<Integer, Integer>; AKey: Integer): Boolean;
+    function RecParamCopy(ARec: TRec; AKey: Integer): Boolean;
     implementation
+    procedure TRec.Bump;
+    begin
+      A := A + 1;
+    end;
+    function RecParamCopy(ARec: TRec; AKey: Integer): Boolean;
+    begin
+      ARec.A := AKey;
+      ARec.Bump;
+      Result := ARec.A > 5;
+    end;
+    function ObjParamCache(ACache: TMemo; AKey: Integer): Boolean;
+    var
+      N: Integer;
+    begin
+      if not ACache.TryGetValue(AKey, N) then
+      begin
+        N := AKey * 2;
+        ACache.Add(AKey, N);
+      end;
+      Result := N > 5;
+    end;
+    function ObjParamCollect(ASeen: TDictionary<Integer, Integer>; AKey: Integer): Boolean;
+    begin
+      ASeen.AddOrSetValue(AKey, 1);
+      Result := AKey > 5;
+    end;
+    procedure TMemo.Add(AKey, AValue: Integer);
+    begin
+      FKey := AKey;
+    end;
+    function TMemo.TryGetValue(AKey: Integer; out AValue: Integer): Boolean;
+    begin
+      AValue := FKey;
+      Result := AKey = FKey;
+    end;
+    procedure TSink.Note;
+    begin
+      FCount := FCount + 1;
+    end;
+    function TSink.Cached(AKey: Integer): Integer;
+    begin
+      if FVals.TryGetValue(AKey, Result) then Exit;
+      Result := AKey * 2;
+      FVals.Add(AKey, Result);
+    end;
+    function RxConstParam(const ARule: TRegEx; const S: string): Boolean;
+    begin
+      Result := ARule.IsMatch(S);
+    end;
+    function ObjParamMemo(const ASink: TSink; var ARule: TRegEx; const S: string): Boolean;
+    begin
+      Result := ARule.IsMatch(S) and (ASink.Cached(1) > 0);
+    end;
+    function ObjParamWrite(const ASink: TSink; const S: string): Boolean;
+    begin
+      ASink.Note;
+      Result := S <> '';
+    end;
+    function ObjParamRx(const ASink: TSink; var ARule: TRegEx; const S: string): Boolean;
+    begin
+      ASink.Note;
+      Result := ARule.IsMatch(S);
+    end;
+    function ObjParamField(const ASink: TSink; var ARule: TRegEx; const S: string): Boolean;
+    begin
+      ASink.FCount := 1;
+      Result := ARule.IsMatch(S);
+    end;
     function RxParam(var ARule: TRegEx; const S: string): Boolean;
     begin
       Result := ARule.IsMatch(S);
@@ -365,6 +466,14 @@ const
       if Ok and (NestedProbe(K) > 0) then X := 1; // nested_probe;
       if Ok and Chain(K) then X := 1; // chain;
       if Ok and (ElseFill(K) > 0) then X := 1; // else_fill;
+      if Ok and RxConstParam(GRx, S) then X := 1; // rx_const_param;
+      if Ok and ObjParamMemo(GSink, GRx, S) then X := 1; // obj_param_memo;
+      if Ok and ObjParamCache(GMemo, K) then X := 1; // obj_param_cache;
+      if Ok and ObjParamCollect(GSink.FVals, K) then X := 1; // obj_param_collect;
+      if Ok and RecParamCopy(GRec, K) then X := 1; // rec_param_copy;
+      if Ok and ObjParamWrite(GSink, S) then X := 1; // obj_param_write;
+      if Ok and ObjParamRx(GSink, GRx, S) then X := 1; // obj_param_rx;
+      if Ok and ObjParamField(GSink, GRx, S) then X := 1; // obj_param_field;
       if Ok and RxParamGlobal(GRx, S) then X := 1; // rx_param_and_global;
       if Ok and RxParamAssigned(GRx, S) then X := 1; // rx_param_assigned;
       if Ok and RxParamReset(GRx, S) then X := 1; // rx_param_other_lib;
