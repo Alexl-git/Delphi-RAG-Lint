@@ -166,19 +166,25 @@ function Resolve-GraphvizDot([string] $Explicit,
   ) "Pass -Dot, set DRAGLINT_DOT, or add `"dot`" to $(if ($SettingsPath) { $SettingsPath } else { 'settings.json' })."
 }
 
-# Resolve-ReportPairsFile -- the default report-pairs.json for Ask-Report -PairsFile (installer layout v2,
-# 2026-10-13). Pairs are user data, so %APPDATA%\drag-lint\report-pairs.json comes first; the repo's
-# <scripts>\..\report-pairs.json (charts\report-pairs.json) keeps the dev box working. When NEITHER exists
-# the %APPDATA% path is returned, so the "not found" message names the place to create it.
+# Resolve-ReportPairsFile -- the default report-pairs.json for Ask-Report -PairsFile. ONE order, the same as the
+# engine's DRagLint.Charts.Pairs.ResolveReportPairsFile (CHARTSDIR25, 2.5). Pairs are user data (the installer ships
+# only report-pairs.example.json), so after an explicit -PairsFile: (1) <DRAGLINT_CHARTS_DIR>\..\report-pairs.json when
+# the variable is set (a scripts folder, or a file in it) and that file exists -- the explicit override; (2) the user's
+# %APPDATA%\drag-lint\report-pairs.json when it exists; (3) the charts home's <ScriptDir>\..\report-pairs.json when it
+# exists; (4) the %APPDATA% path, the place to create it (the charts-home path when APPDATA is unset).
 function Resolve-ReportPairsFile([string] $AppData = $env:APPDATA, [string] $ScriptDir = $PSScriptRoot) {
   $user = $(if ($AppData) { Join-Path $AppData 'drag-lint\report-pairs.json' } else { '' })
   $repo = [IO.Path]::GetFullPath((Join-Path $ScriptDir '..\report-pairs.json'))
+  if ($env:DRAGLINT_CHARTS_DIR) {
+    $envDir = [IO.Path]::GetFullPath($env:DRAGLINT_CHARTS_DIR)
+    if (Test-Path -LiteralPath $envDir -PathType Leaf) { $envDir = Split-Path -Parent $envDir }
+    $override = [IO.Path]::GetFullPath((Join-Path $envDir '..\report-pairs.json'))
+    if (Test-Path -LiteralPath $override -PathType Leaf) { return $override }
+  }
   if ($user -and (Test-Path -LiteralPath $user -PathType Leaf)) { return $user }
-  if ((Test-Path -LiteralPath $repo -PathType Leaf) -or -not $user) { return $repo }
-  $user
-}
-
-# ---- database safety ---------------------------------------------------------
+  if (Test-Path -LiteralPath $repo -PathType Leaf) { return $repo }
+  $(if ($user) { $user } else { $repo })
+}# ---- database safety ---------------------------------------------------------
 
 # Resolve a database path and REFUSE a live corpus DB.
 #

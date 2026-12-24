@@ -140,6 +140,7 @@ var
   RxStepCell   : TRegEx;
   RxStepWord   : TRegEx;
   RxSpaces     : TRegEx;
+  RxBundleOpen : TRegEx;
 
 function FirstWord(const pText: string): string;
 begin
@@ -348,6 +349,7 @@ begin
     Exit('');
   if ContainsStr(S, AS_OF) then
     Exit('');
+  S:= RxBundleOpen.Replace(S, '(no anchored result rows)');
   S:= RxAnchorLine.Replace(S, '($1)');
   S:= RxStepBracket.Replace(S, '');
   S:= RxStepDot.Replace(S, '');
@@ -364,5 +366,7 @@ initialization
   RxStepCell:= TRegEx.Create('^\s*\|\s*\d+\s*\|', [roCompiled]);
   RxStepWord:= TRegEx.Create('\bstep \d+\b', [roCompiled, roIgnoreCase]);
   RxSpaces:= TRegEx.Create('\s+', [roCompiled]);
+  { CHARTSDIR25: the 'no rows' line names the run's bundle page, which differs on every run }
+  RxBundleOpen:= TRegEx.Create('\(no anchored result rows -- open [^\r\n]*\)', [roCompiled]);
 
 end.
