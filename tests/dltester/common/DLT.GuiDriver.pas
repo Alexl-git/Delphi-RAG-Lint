@@ -142,6 +142,12 @@ type
     /// <remarks>For tests that open a drop-down: nothing shows on the user's screen and the foreground window stays. Within it
     /// a program started by the driver runs on the same desktop.</remarks>
     class procedure OnPrivateDesktop(const pBody: TProc); static;
+    /// <summary>OnPrivateDesktop for a DUnitX test: the body runs on the private desktop, and the test thread asserts that every step ran.</summary>
+    /// <param name="pBody">Creates, drives and frees its TDLGuiApp.</param>
+    /// <exception cref="EOSError">The desktop could not be created or used.</exception>
+    /// <remarks>DUnitX counts assertions per thread and the body runs on another one, so the last line asserts here. Every test that
+    /// opens a window goes through it (guard: area v260guidesk26).</remarks>
+    class procedure OnOwnDesktop(const pBody: TProc); static;
     /// <summary>Opens a main menu drop-down as Alt+letter does and waits until its first item is highlighted.</summary>
     /// <param name="pTop">Zero-based position of the top menu.</param>
     /// <param name="pLetter">Its accelerator letter.</param>
@@ -220,6 +226,7 @@ uses
   Winapi.CommCtrl,
   Winapi.Messages,
   Winapi.TlHelp32,
+  DUnitX.TestFramework,
   DLT.Process;
 
 const
@@ -643,6 +650,19 @@ begin
     raise Failure;
 end;
 
+class procedure TDLGuiApp.OnOwnDesktop(const pBody: TProc);
+var
+  Finished: Boolean;
+begin
+  Finished := False;
+  OnPrivateDesktop(
+    procedure
+    begin
+      pBody();
+      Finished := True;
+    end);
+  Assert.IsTrue(Finished, 'every step ran');
+end;
 function TDLGuiApp.MenuOpenByLetter(pTop: Integer; pLetter: Char): Boolean;
 begin
   ShowWindow(FForm, SW_SHOWNORMAL);

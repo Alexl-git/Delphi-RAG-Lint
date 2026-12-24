@@ -268,22 +268,26 @@ var
   App: TDLGuiApp;
   Db: string;
 begin
-  Db := Scratch('caf' + E_ACUTE + '.sqlite');
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
-    Assert.IsTrue(App.WaitNoChildren, 'the start-up --version ends first');
-    { the engine echoes the missing database path; the default output is ASCII }
-    App.SetText('edtCommand', 'drag-lint query --name Foo --db "' + Db + '"');
-    App.Click('btnRun');
-    Assert.IsTrue(App.WaitText('lblStatus', 'exit '), App.Text('lblStatus'));
-    Assert.IsFalse(App.Text('memOutput').Contains(E_ACUTE), 'positive control: ASCII mode has no accent: ' + App.Text('memOutput'));
-    App.SetText('edtCommand', 'drag-lint query --name Foo --db "' + Db + '" --output-encoding utf8');
-    App.Click('btnRun');
-    Assert.IsTrue(App.WaitText('memOutput', 'caf' + E_ACUTE), 'UTF-8 shown: ' + App.Text('memOutput'));
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      Db := Scratch('caf' + E_ACUTE + '.sqlite');
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+        Assert.IsTrue(App.WaitNoChildren, 'the start-up --version ends first');
+        { the engine echoes the missing database path; the default output is ASCII }
+        App.SetText('edtCommand', 'drag-lint query --name Foo --db "' + Db + '"');
+        App.Click('btnRun');
+        Assert.IsTrue(App.WaitText('lblStatus', 'exit '), App.Text('lblStatus'));
+        Assert.IsFalse(App.Text('memOutput').Contains(E_ACUTE), 'positive control: ASCII mode has no accent: ' + App.Text('memOutput'));
+        App.SetText('edtCommand', 'drag-lint query --name Foo --db "' + Db + '" --output-encoding utf8');
+        App.Click('btnRun');
+        Assert.IsTrue(App.WaitText('memOutput', 'caf' + E_ACUTE), 'UTF-8 shown: ' + App.Text('memOutput'));
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210R22ConfirmTest.Menu_EnterRunsTheHighlightedItem(const pTheme: string);

@@ -47,6 +47,7 @@ uses
   System.RegularExpressions,
   Winapi.Windows,
   Winapi.Messages,
+  DLT.GuiDriver,
   DLT.Paths,
   DLT.Process,
   DLT.T4e2.Common;
@@ -178,6 +179,9 @@ begin
     Cmd := Cmd + ' ' + TDLProcess.QuoteArg(Arg);
   Si := Default(TStartupInfo);
   Si.cb := SizeOf(Si);
+  var Desk: string := TDLProcess.ChildDesktop;
+  if Desk <> '' then
+    Si.lpDesktop := PChar(Desk);
   UniqueString(Cmd);
   Result := CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, False, CREATE_NEW_CONSOLE, nil,
     PChar(TPath.GetDirectoryName(pExe)), Si, Pi);
@@ -405,8 +409,12 @@ end;
 
 procedure TDLV169TtReconViewGuiTest.SetupFixture;
 begin
-  FRec := TC4Rec.Create;
-  Execute(FRec);
+  TDLGuiApp.OnPrivateDesktop(
+    procedure
+    begin
+      FRec := TC4Rec.Create;
+      Execute(FRec);
+    end);
 end;
 
 procedure TDLV169TtReconViewGuiTest.TearDownFixture;

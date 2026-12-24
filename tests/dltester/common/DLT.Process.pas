@@ -109,6 +109,10 @@ type
     /// <summary>Counts a child that a test started with its own CreateProcess (a reader that closes the pipe early, a kill job):
     /// without it the P4 evidence says the test ran no engine.</summary>
     class procedure NoteSpawn;
+    /// <summary>The desktop a child must start on, for STARTUPINFO.lpDesktop.</summary>
+    /// <returns>The name of the desktop this thread works on when it is not Default (a body inside TDLGuiApp.OnPrivateDesktop); else an empty string, and the child inherits as before.</returns>
+    /// <remarks>A new process does not follow the thread desktop on its own. Run and TDLAsyncProcess set it; a test that calls CreateProcess for a window sets it too.</remarks>
+    class function ChildDesktop: string; static;
   end;
 
   /// <summary>One child process started WITHOUT waiting (the asynchronous twin of TDLProcess.Run): the caller polls or waits with a
@@ -321,6 +325,9 @@ begin
       HIn:= OpenInheritable(if pStdInPath = '' then 'NUL' else pStdInPath, GENERIC_READ, OPEN_EXISTING);
       Si:= Default(TStartupInfo);
       Si.cb:= SizeOf(Si);
+      var Desk: string:= TDLProcess.ChildDesktop;
+      if Desk <> '' then
+        Si.lpDesktop:= PChar(Desk);
       Si.dwFlags:= STARTF_USESTDHANDLES;
       Si.hStdInput:= HIn;
       Si.hStdOutput:= HOut;
@@ -432,6 +439,9 @@ begin
     HIn:= OpenInheritable('NUL', GENERIC_READ, OPEN_EXISTING);
     Si:= Default(TStartupInfo);
     Si.cb:= SizeOf(Si);
+    var Desk: string:= TDLProcess.ChildDesktop;
+    if Desk <> '' then
+      Si.lpDesktop:= PChar(Desk);
     Si.dwFlags:= STARTF_USESTDHANDLES;
     Si.hStdInput:= HIn;
     Si.hStdOutput:= HOut;
@@ -617,6 +627,16 @@ begin
   Result:= Result + StringOfChar('\', Slashes * 2) + '"';
 end;
 
+class function TDLProcess.ChildDesktop: string;
+var
+  Buffer: array[0..255] of Char;
+  Needed: DWORD;
+begin
+  Result:= '';
+  if GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId), UOI_NAME, @Buffer, SizeOf(Buffer), Needed) and
+    not SameText(PChar(@Buffer), 'Default') then
+    Result:= PChar(@Buffer);
+end;
 class procedure TDLProcess.NoteSpawn;
 begin
   TInterlocked.Increment(GSpawnCount);

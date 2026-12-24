@@ -16,6 +16,7 @@ type
   TDLT4e10V160ViewhostTest = class
   strict private
     FRec: TC4Rec;
+    procedure RunChecks;
   public
     /// <summary>Runs the whole runner script once and records every check.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -38,6 +39,7 @@ uses
   System.RegularExpressions,
   System.Generics.Collections,
   Winapi.Windows,
+  DLT.GuiDriver,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,
@@ -465,7 +467,7 @@ begin
   pRec.Add(C_P2, Alive and (not W0.HasExited));
 end;
 
-procedure TDLT4e10V160ViewhostTest.SetupFixture;
+procedure TDLT4e10V160ViewhostTest.RunChecks;
 begin
   FRec:= TC4Rec.Create;
   var Fx: TT4e10Fx:= TT4e10Fx.Create('t4e10vhost');
@@ -532,6 +534,15 @@ begin
     Vh.Free;
     Fx.Free;
   end;
+end;
+
+procedure TDLT4e10V160ViewhostTest.SetupFixture;
+begin
+  TDLGuiApp.OnPrivateDesktop(
+    procedure
+    begin
+      RunChecks;
+    end);
 end;
 
 procedure TDLT4e10V160ViewhostTest.TearDownFixture;
