@@ -655,6 +655,8 @@ uses
   DLT.V250exetheme25.Layout in 'areas\v250exetheme25\DLT.V250exetheme25.Layout.pas',
   ProjectSetup.ContextJson in '..\..\src\tools\project-setup\ProjectSetup.ContextJson.pas',
   ProjectSetup.MainForm in '..\..\src\tools\project-setup\ProjectSetup.MainForm.pas',
+  DLT.Area.V250lspexit25 in 'areas\v250lspexit25\DLT.Area.V250lspexit25.pas',
+  DLT.V250lspexit25.ExitPolicy in 'areas\v250lspexit25\DLT.V250lspexit25.ExitPolicy.pas',
   DLT.Area.V230specgen23 in 'areas\v230specgen23\DLT.Area.V230specgen23.pas',
   DLT.Area.V220extrnread in 'areas\v220extrnread\DLT.Area.V220extrnread.pas',
   DLT.Area.V230memoex23 in 'areas\v230memoex23\DLT.Area.V230memoex23.pas',
