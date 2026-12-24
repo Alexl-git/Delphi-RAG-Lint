@@ -5437,12 +5437,16 @@ begin
   { 1.65 ORMT-A2 (A15 = H5): a miss leaves the object as it was -- the row is read only when there is one }
   SectionCode.Add('        result:= not qryLoad.IsEmpty;');
   SectionCode.Add('        if result then');
-  SectionCode.Add('        begin');
   ReadFrom:= SectionCode.Count;
   EmitRowReads(SectionCode);
   for I:= ReadFrom to SectionCode.Count - 1 do
     SectionCode[I]:= '    ' + SectionCode[I];
-  SectionCode.Add('        end;');
+  { 2.6 ORMRESID26: a table of one column has one statement here, no block (redundant-begin-end) }
+  if SectionCode.Count - ReadFrom <> 1 then
+  begin
+    SectionCode.Insert(ReadFrom, '        begin');
+    SectionCode.Add('        end;');
+  end;
   SectionCode.Add('      finally');
   SectionCode.Add('        QRYLoad.Close;');
   SectionCode.Add('      end;');

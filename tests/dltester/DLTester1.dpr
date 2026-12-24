@@ -987,6 +987,7 @@ uses
   DLT.V250ormdefts25.Defaults in 'areas\v250ormdefts25\DLT.V250ormdefts25.Defaults.pas',
   DLT.Area.V260ormresid26 in 'areas\v260ormresid26\DLT.Area.V260ormresid26.pas',
   DLT.V260ormresid26.Residue in 'areas\v260ormresid26\DLT.V260ormresid26.Residue.pas',
+  DLT.V260ormresid26.UsesClean in 'areas\v260ormresid26\DLT.V260ormresid26.UsesClean.pas',
   DLT.Area.V250ormddl25 in 'areas\v250ormddl25\DLT.Area.V250ormddl25.pas',
   DLT.V250ormddl25.BinaryType in 'areas\v250ormddl25\DLT.V250ormddl25.BinaryType.pas',
   DLT.V250ormddl25.Phases in 'areas\v250ormddl25\DLT.V250ormddl25.Phases.pas',

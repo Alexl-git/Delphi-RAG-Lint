@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
+  DLT.V260ormresid26.UsesClean,
   DLT.V260ormresid26.Residue;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
