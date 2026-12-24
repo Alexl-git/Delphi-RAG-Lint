@@ -31,16 +31,14 @@ function FeatureGenExe: string;
 implementation
 
 uses
-  Winapi.Windows,
-  System.Hash,
   System.IOUtils,
   DLT.Paths,
+  DLT.T4e.BuiltExes,
   DLT.T4e.Dcc;
 
 const
   FG_DIR = 'src\tools\featuregen';
   FG_BAT = 'build\_build_featuregen_local.bat';
-  WAIT_LIMIT_MS = 1_500_000; // the gate budget (10 min) and one build (15 min) of the holder
 
 function FeatureGenStaleReason(const pRepo: string): string;
 begin
@@ -58,28 +56,16 @@ end;
 
 function EnsureFeatureGen(const pRepo: string; const pBuild: TFunc<string>): string;
 begin
-  Result:= TPath.Combine(pRepo, FG_DIR + '\featuregen.exe');
-  var Mutex: THandle:= CreateMutex(nil, False, PChar('Global\DLTester.FeatureGen.' + THashSHA2.GetHashString(ExcludeTrailingPathDelimiter(pRepo).ToLower)));
-  if Mutex = 0 then RaiseLastOSError;
-  try
-    var Wait: DWORD:= WaitForSingleObject(Mutex, WAIT_LIMIT_MS);
-    if (Wait <> WAIT_OBJECT_0) and (Wait <> WAIT_ABANDONED) then
-      raise EFileNotFoundException.Create('featuregen.exe: another process holds the rebuild mutex of ' + pRepo);
-    try
-      var Reason: string:= FeatureGenStaleReason(pRepo);
-      if (Reason = '') and (Wait = WAIT_ABANDONED) then Reason:= 'the last rebuild of featuregen.exe was cut off: ' + Result;
-      if Reason = '' then Exit;
-      var Log: string:= pBuild();
-      if not TT4eDcc.BuildOk(Log, ['BUILD_EXITCODE=0'], '\[dcc\w*\] Error|: error ') or not TFile.Exists(Result) then
-        raise EFileNotFoundException.Create(Reason + '; the rebuild with ' + FG_BAT + ' FAILED');
-    finally
-      ReleaseMutex(Mutex); // dl:ok ignored-must-use-result@34ce -- REVIEWED 2026-12-24 INTPS26: fails only for a thread that does not own the mutex, and this one does; a raise here would hide the build error
-    end;
-  finally
-    CloseHandle(Mutex);
-  end;
+  Result:= EnsureBuilt('FeatureGen', pRepo, TPath.Combine(pRepo, FG_DIR + '\featuregen.exe'),
+    function: string
+    begin
+      Result:= FeatureGenStaleReason(pRepo);
+    end,
+    function: string
+    begin
+      Result:= if TT4eDcc.BuildOk(pBuild(), ['BUILD_EXITCODE=0'], '\[dcc\w*\] Error|: error ') then '' else FG_BAT;
+    end);
 end;
-
 function FeatureGenExe: string;
 begin
   Result:= GetEnvironmentVariable('FEATUREGEN_EXE');

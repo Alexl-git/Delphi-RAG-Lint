@@ -14,7 +14,7 @@ unit DLT.EngineHost;
 /// <para>Route (decision 2026-12-11, 1.69 full-run A/B): SPAWN is the default, because the in-process full run was slower and its t4e10 shard hit the 240 min cap. DLTESTER_HOST_ROUTE=inproc opts in; spawn or unset both mean spawn (spawn kept as a no-op).
 /// DLTESTER_ENGINE_MODE=exe still spawns through TDLEngine.Run's own exe mode.</para>
 /// <para>In-process the timeout is not enforced (a call cannot be killed); a twin that tests a hang
-/// must spawn. Engine home in-process = the tester's own folder (staged by build_dltester.ps1), not
+/// must spawn. Engine home in-process = the tester's own folder (staged by DLBattery.exe build), not
 /// the folder of TDLPaths.EngineExe. Thread-safety: as TDLEngine -- one in-process Run at a time.</para>
 /// </remarks>
 

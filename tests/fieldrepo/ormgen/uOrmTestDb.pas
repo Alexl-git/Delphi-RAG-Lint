@@ -3,7 +3,7 @@ unit uOrmTestDb;
 { drag-lint 1.67 lane ORM167 (ORM redo T11): the unit a test project writes ONCE for the Test.ServerLoad.<T> units
   `repo gen-orm-tests` generates -- it hands out the thread storage and the log the generated SERVER tests give
   TDataService_<T>_SERVER. This one is the drag-lint test stand-in: a PRIVATE embedded Firebird database
-  (tests\autotest\lib\FirebirdEmbed.ps1) named by the environment:
+  (DLT.FbScratch) named by the environment:
     DL_ORMTEST_FBLIB  fbclient.dll of the private embed (Providers = Engine13: local files only)
     DL_ORMTEST_FDB    the database file; created on first use when it does not exist
     DL_ORMTEST_DDL    a file of DDL statements, one per line, run when the file is created

@@ -1,7 +1,7 @@
 unit DLT.T170cf.V166TailsFLsp;
 
 /// <summary>Twin of run_v166_TAILS_F_lsp.ps1 (lane TAILS166-F, N14): with `lsp --proxy --merge-diagnostics`, didOpen only lints a real Pascal file. An untitled: buffer, a non-Pascal file and a Pascal URI whose file does not exist must not reach the linter (no publishDiagnostics for the URI on the client side, no `skipped a lint` stderr line); a real .pas file still does (positive control: it is linted, merged, a publishDiagnostics carrying a drag-lint finding).</summary>
-/// <remarks>The runner's 4 Check lines = 4 tests, 1:1 (control + three N14 cases). Each case is one live session as in the runner: the didOpen frame, an 8 s pause, an idle `initialized` frame, 1.5 s, stdin closed, the child is waited for 60 s (killed after). Uses the prebuilt fixture LspStubServer.exe (tests\autotest\fixtures\lspproxy\Win64\Debug, built by prepare_battery.ps1) as the language server; SKIP when it is absent. The sessions spawn the engine and a stub child (the runner is dl:serial: LSP proxy family); the stub dies with the proxy's job object. Category t170cf.</remarks>
+/// <remarks>The runner's 4 Check lines = 4 tests, 1:1 (control + three N14 cases). Each case is one live session as in the runner: the didOpen frame, an 8 s pause, an idle `initialized` frame, 1.5 s, stdin closed, the child is waited for 60 s (killed after). Uses the prebuilt fixture LspStubServer.exe (tests\autotest\fixtures\lspproxy\Win64\Debug, built by tests\battery.bat prepare) as the language server; SKIP when it is absent. The sessions spawn the engine and a stub child (the runner is dl:serial: LSP proxy family); the stub dies with the proxy's job object. Category t170cf.</remarks>
 
 interface
 
@@ -98,7 +98,7 @@ begin
   var Stub: string:= TDLPaths.Repo('tests\autotest\fixtures\lspproxy\Win64\Debug\LspStubServer.exe');
   if not TFile.Exists(Stub) then
   begin
-    FSkip:= 'LspStubServer.exe not built (prepare_battery.ps1 -Only stub)';
+    FSkip:= 'LspStubServer.exe not built (tests\battery.bat prepare --only stub)';
     Exit;
   end;
   var Fx: TC4Fx:= TC4Fx.Create('t170cftf');

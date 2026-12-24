@@ -1,7 +1,8 @@
 unit DLT.Ps2508.TailsDefaultExe;
 
-/// <summary>Twin of run_v166_TAILS_runner_default_exe.ps1 (1.66 TAILS166, GH166-B note): the PowerShell helper tests\autotest\lib\RunnerDefaultExe.ps1 picks DRAGLINT_EXE, this tree's dll-win64 engine, this tree's Debug build, else prints a clear stderr line; and no runner keeps the old dll-win64-only default line.</summary>
-/// <remarks>Same checks as the runner, one test each (8 plus a final PASS line). A: the helper is copied into a fake tree (a TC4Fx scratch folder) and run there in a pwsh child (owner ruling 2026-12-21, tests\dltester\parity\PWSH-SPAWN-ALLOWED.txt: the helper stays PowerShell, the pwsh child goes through DLT.T220psfhelp.Common) with DRAGLINT_EXE unset, then set; each candidate wins in its turn. B: a sweep of this tree's tests\autotest\run_*.ps1 for the old default line, with a positive control that at least one runner with an exe default calls the helper. No engine needed. Category ps2508. The child's DRAGLINT_EXE is set around each spawn and restored at once; not thread-safe.</remarks>
+/// <summary>The engine a test run takes when nobody names one: DLTESTER_ENGINE_EXE, else this tree's own build, else its deployed copy, never the engine of another checkout; a named engine that is not there is an error, not a silent fallback. No script test keeps a default that knows only the deployed engine.</summary>
+/// <remarks>From run_v166_TAILS_runner_default_exe.ps1 (1.66 TAILS166), whose subject was a PowerShell helper with the deployed copy first. A: TDLPaths.DefaultEngine on a fake tree, and
+/// TDLPaths.EngineExe with DLTESTER_ENGINE_EXE set around the call and restored at once (not thread-safe). B: a sweep of tests\autotest\run_*.ps1. No engine needed. Category ps2508.</remarks>
 
 interface
 
@@ -36,23 +37,19 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   System.Generics.Collections,
-  DLT.Paths,
-  DLT.Process,
-  DLT.T220psfhelp.Common;
+  DLT.Paths;
 
 const
-  ID_HELPER = 'helper exists';
-  ID_A1_ERR = 'A1 nothing built: stderr names the fix (build / DRAGLINT_EXE / -Exe)';
-  ID_A1_OUT = 'A1 nothing built: prints the dll-win64 path';
-  ID_A2 = 'A2 lane worktree (own Debug build only) -> the Debug build';
-  ID_A3 = 'A3 deployed exe present -> dll-win64 (main-tree default unchanged)';
-  ID_A4 = 'A4 DRAGLINT_EXE wins';
-  ID_A5 = 'A5 DRAGLINT_EXE naming no file is ignored';
+  ID_A1_OUT = 'A1 nothing built: no engine, and none from elsewhere';
+  ID_A2 = 'A2 own build only -> the build';
+  ID_A2B = 'A2b deployed copy only -> the deployed copy';
+  ID_A3 = 'A3 both -> the build';
+  ID_A4 = 'A4 DLTESTER_ENGINE_EXE wins';
+  ID_A5 = 'A5 DLTESTER_ENGINE_EXE naming no file is an error';
   ID_B_SWEEP = 'B no runner keeps the dll-win64-only default';
-  ID_B_CTRL = 'B positive control: at least 1 runner with an exe default calls the helper';
+  ID_B_CTRL = 'B positive control: at least 1 runner has an exe default';
   ID_PASS = 'v166 TAILS runner default exe: PASS';
-  ENV_EXE = 'DRAGLINT_EXE';
-  HELPER_REL = 'tests\autotest\lib\RunnerDefaultExe.ps1';
+  ENV_EXE = 'DLTESTER_ENGINE_EXE';
   ENGINE_NAME = 'drag-' + 'lint.exe';
   DEP_DIR = 'third_party\dll-' + 'win64';
   DBG_DIR = 'src\cli\Win64\Debug';
@@ -61,36 +58,21 @@ const
   RE_EXE_DEFAULT = '(?m)^if \(-not \$Exe\)';
   MAX_NAMES = 5;
 
-type
-  /// <summary>stdout and stderr of one helper run.</summary>
-  TAsk = record
-    /// <summary>Trimmed stdout.</summary>
-    Output: string;
-    /// <summary>stderr.</summary>
-    Err: string;
-  end;
-
-/// <summary>Runs the fake tree's helper in a pwsh child with DRAGLINT_EXE as given ('' = unset), restored afterwards.</summary>
-/// <param name="pHelper">The helper copy in the fake tree.</param>
-/// <param name="pExe">The child's DRAGLINT_EXE; '' unsets it.</param>
-/// <returns>The child's output.</returns>
-function Ask(const pHelper, pExe: string): TAsk;
+/// <summary>TDLPaths.EngineExe with DLTESTER_ENGINE_EXE as given, restored afterwards.</summary>
+/// <param name="pExe">The engine asked for.</param>
+/// <returns>The answer, or 'ERROR ' and the message.</returns>
+function Asked(const pExe: string): string;
 begin
-  var Had: Boolean:= GetEnvironmentVariable(PChar(ENV_EXE), nil, 0) > 0;
   var Saved: string:= GetEnvironmentVariable(ENV_EXE);
-  if pExe = '' then
-    SetEnvironmentVariable(PChar(ENV_EXE), nil)
-  else
-    SetEnvironmentVariable(PChar(ENV_EXE), PChar(pExe));
+  SetEnvironmentVariable(PChar(ENV_EXE), PChar(pExe));
   try
-    var P: TDLProcResult:= PsfRunCommand('& ' + PsfQ(pHelper));
-    Result.Output:= P.StdOut.Trim;
-    Result.Err:= P.StdErr;
+    try
+      Result:= TDLPaths.EngineExe;
+    except
+      on E: EDLPathError do Result:= 'ERROR ' + E.Message;
+    end;
   finally
-    if Had then
-      SetEnvironmentVariable(PChar(ENV_EXE), PChar(Saved))
-    else
-      SetEnvironmentVariable(PChar(ENV_EXE), nil);
+    SetEnvironmentVariable(PChar(ENV_EXE), if Saved = '' then nil else PChar(Saved));
   end;
 end;
 
@@ -100,33 +82,25 @@ begin
   TFile.WriteAllText(pPath, 'x');
 end;
 
-procedure CheckHelper(pRec: TC4Rec; const pHelper: string);
+procedure CheckChoice(pRec: TC4Rec);
 begin
   var Fx: TC4Fx:= TC4Fx.Create('ps2508rdx');
   try
     var W: string:= Fx.Work;
-    var Lib: string:= TPath.Combine(W, 'tests\autotest\lib');
-    TDirectory.CreateDirectory(Lib);
-    if TFile.Exists(pHelper) then
-      TFile.Copy(pHelper, TPath.Combine(Lib, TPath.GetFileName(pHelper)));
-    var Fh: string:= TPath.Combine(Lib, TPath.GetFileName(pHelper));
     var Dep: string:= TPath.Combine(TPath.Combine(W, DEP_DIR), ENGINE_NAME);
     var Dbg: string:= TPath.Combine(TPath.Combine(W, DBG_DIR), ENGINE_NAME);
     var Pin: string:= TPath.Combine(TPath.Combine(W, 'pinned'), ENGINE_NAME);
-    var R: TAsk:= Ask(Fh, '');
-    pRec.Add(ID_A1_ERR, R.Err.Contains('not found') and R.Err.Contains('-Exe'), 'stderr: ' + R.Err.Trim);
-    pRec.Add(ID_A1_OUT, SameText(R.Output, Dep), 'got ' + R.Output);
-    Touch(Dbg);
-    R:= Ask(Fh, '');
-    pRec.Add(ID_A2, SameText(R.Output, Dbg), 'got ' + R.Output);
+    pRec.Add(ID_A1_OUT, TDLPaths.DefaultEngine(W) = '', 'got ' + TDLPaths.DefaultEngine(W));
     Touch(Dep);
-    R:= Ask(Fh, '');
-    pRec.Add(ID_A3, SameText(R.Output, Dep), 'got ' + R.Output);
+    pRec.Add(ID_A2B, SameText(TDLPaths.DefaultEngine(W), Dep), 'got ' + TDLPaths.DefaultEngine(W));
+    Touch(Dbg);
+    pRec.Add(ID_A3, SameText(TDLPaths.DefaultEngine(W), Dbg), 'got ' + TDLPaths.DefaultEngine(W));
+    TFile.Delete(Dep);
+    pRec.Add(ID_A2, SameText(TDLPaths.DefaultEngine(W), Dbg), 'got ' + TDLPaths.DefaultEngine(W));
     Touch(Pin);
-    R:= Ask(Fh, Pin);
-    pRec.Add(ID_A4, SameText(R.Output, Pin), 'got ' + R.Output);
-    R:= Ask(Fh, TPath.Combine(TPath.Combine(W, 'nope'), ENGINE_NAME));
-    pRec.Add(ID_A5, SameText(R.Output, Dep), 'got ' + R.Output);
+    pRec.Add(ID_A4, SameText(Asked(Pin), Pin), 'got ' + Asked(Pin));
+    var Gone: string:= TPath.Combine(TPath.Combine(W, 'nope'), ENGINE_NAME);
+    pRec.Add(ID_A5, Asked(Gone).StartsWith('ERROR ') and Asked(Gone).Contains(Gone), 'got ' + Asked(Gone));
   finally
     Fx.Free;
   end;
@@ -137,7 +111,6 @@ begin
   var Left: TList<string>:= TList<string>.Create;
   try
     var NLeft: Integer:= 0;
-    var NNew: Integer:= 0;
     var NDflt: Integer:= 0;
     var DefaultRe: TRegEx:= TRegEx.Create(RE_EXE_DEFAULT);
     for var F: string in TDirectory.GetFiles(TDLPaths.Repo('tests\autotest'), 'run_*.ps1') do
@@ -149,13 +122,11 @@ begin
         if NLeft <= MAX_NAMES then
           Left.Add(TPath.GetFileName(F));
       end;
-      if Text.Contains('lib\RunnerDefaultExe.ps1') then
-        Inc(NNew);
       if DefaultRe.IsMatch(Text) then
         Inc(NDflt);
     end;
     pRec.Add(ID_B_SWEEP, NLeft = 0, Format('%d left%s', [NLeft, if Left.Count > 0 then ': ' + string.Join(', ', Left.ToArray) else '']));
-    pRec.Add(ID_B_CTRL, (NDflt > 0) and (NNew >= 1), Format('%d of %d', [NNew, NDflt]));
+    pRec.Add(ID_B_CTRL, NDflt > 0, IntToStr(NDflt));
   finally
     Left.Free;
   end;
@@ -164,9 +135,7 @@ end;
 procedure TDLPs2508TailsDefaultExeTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  var Helper: string:= TDLPaths.Repo(HELPER_REL);
-  FRec.Add(ID_HELPER, TFile.Exists(Helper), Helper);
-  CheckHelper(FRec, Helper);
+  CheckChoice(FRec);
   CheckSweep(FRec);
   var Failed: string;
   var N: Integer:= FRec.Failures(Failed);
@@ -184,7 +153,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('TPs2508TailsDefaultExeCheck', [ID_HELPER, ID_A1_ERR, ID_A1_OUT, ID_A2, ID_A3, ID_A4, ID_A5, ID_B_SWEEP, ID_B_CTRL, ID_PASS]);
+  TC4Registry.Add('TPs2508TailsDefaultExeCheck', [ID_A1_OUT, ID_A2, ID_A2B, ID_A3, ID_A4, ID_A5, ID_B_SWEEP, ID_B_CTRL, ID_PASS]);
   TDUnitX.RegisterTestFixture(TDLPs2508TailsDefaultExeTest);
 
 end.

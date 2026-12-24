@@ -2,7 +2,7 @@ unit DLT.T4e10.Tt;
 
 /// <summary>DTEST4E slice t4e10: helpers shared by the twins of run_v167_TT1.ps1 and run_v167_TT2.ps1 (the table-tools `repo` verbs on a
 /// scratch repository): an engine call with LF-normalised output, the runners' Line / Has / Count / BlockOf / ItemOf text helpers,
-/// the schema-8 repository maker and the DFM load checker (tests\autotest\lib\DfmLoadCheck.dpr, built through the compile gate).</summary>
+/// the schema-8 repository maker and the DFM load checker (tests\tools\checkers\DfmLoadCheck.dpr, built through the compile gate).</summary>
 /// <remarks>Engine calls take the process route (TT4e10Fx). The checker build holds one TT4eDcc.Slot (TT4e10.GatedBat). Not thread-safe.</remarks>
 
 interface
@@ -68,7 +68,7 @@ type
     /// <param name="pTo">Target repository.</param>
     /// <returns>The restore result.</returns>
     class function Schema8(pFx: TT4e10Fx; const pFrom, pTo: string): TTtRes;
-    /// <summary>Builds tests\autotest\lib\DfmLoadCheck.dpr (dcc64, gated) into a scratch subfolder.</summary>
+    /// <summary>Builds tests\tools\checkers\DfmLoadCheck.dpr (dcc64, gated) into a scratch subfolder.</summary>
     /// <param name="pFx">Scratch folder owner.</param>
     /// <returns>The exe path; '' when it could not be built.</returns>
     class function BuildChecker(pFx: TT4e10Fx): string;  // dl:ok parameter-type-too-wide@ec75 -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
@@ -158,7 +158,7 @@ class function TTt.BuildChecker(pFx: TT4e10Fx): string;
 begin
   var Dir: string:= pFx.P('dfmchk');
   TDirectory.CreateDirectory(Dir);
-  TFile.Copy(TDLPaths.Repo('tests\autotest\lib\DfmLoadCheck.dpr'), TPath.Combine(Dir, 'DfmLoadCheck.dpr'), True);
+  TFile.Copy(TDLPaths.Repo('tests\tools\checkers\DfmLoadCheck.dpr'), TPath.Combine(Dir, 'DfmLoadCheck.dpr'), True);
   TT4e10.GatedBat(Dir, 'build_chk.bat', ['cd /d "' + Dir + '"', 'dcc64 -Q -B -NSSystem DfmLoadCheck.dpr']);
   Result:= TPath.Combine(Dir, 'DfmLoadCheck.exe');
   if not TFile.Exists(Result) then

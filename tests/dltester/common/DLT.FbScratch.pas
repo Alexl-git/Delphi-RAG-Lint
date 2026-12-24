@@ -1,6 +1,6 @@
 unit DLT.FbScratch;
 
-/// <summary>The ONE scratch-Firebird helper of the DLTester twins (port of tests\autotest\lib\FirebirdEmbed.ps1 and
+/// <summary>The ONE scratch-Firebird helper of the DLTester twins (first made as FirebirdEmbed.ps1 and
 /// FirebirdScratch.ps1): a private embedded Firebird 4 copied into a scratch folder, and scratch databases created with it.</summary>
 /// <remarks>Safety contract: the copy runs with `Providers = Engine13` and an empty databases.conf, so it opens local files only -
 /// no server, no alias, no network database. No connection string is ever read from the environment (DL_TEST_FB_CONNECTION is

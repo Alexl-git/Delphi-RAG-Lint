@@ -131,7 +131,7 @@ positive controls on the fixture (a deleted entry -> `UNREGISTERED`, a changed
 caption -> `MISSING` with `renamed?`, a changed parent -> `MOVED`, a renamed
 helper -> no drift, a caption made dynamic -> a note, a touched unit -> exit 3),
 then the real run, which passes only on exit 0. The plugin index is a
-`tests\autotest\prepare_battery.ps1` artifact (`src\delphi-plugin\_D-RAG\dclDragLintWizard.sqlite`).
+`tests\battery.bat prepare` artifact (`src\delphi-plugin\_D-RAG\dclDragLintWizard.sqlite`).
 ## Confidence
 
 `certain` (literal caption, direct parenting or a recognised helper),

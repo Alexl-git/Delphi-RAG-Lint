@@ -4,7 +4,7 @@ unit DLT.Paths;
 /// engine home it runs in.</summary>
 /// <remarks>The tester exe IS the engine home for white-box runs: the engine resolves
 /// rules\, casts.castlib and its DLLs from ParamStr(0)'s folder, so
-/// build_dltester.ps1 stages those companions beside DLTesterN.exe. No drag-lint.json
+/// DLBattery.exe build stages those companions beside DLTesterN.exe. No drag-lint.json
 /// is staged there (hermetic: the machine manifest never reaches a test).</remarks>
 
 interface
@@ -37,6 +37,10 @@ type
     /// <remarks>A test that needs it and gets '' FAILS (the runners' FATAL exit 2); it never
     /// passes vacuously.</remarks>
     class function EngineExe: string;
+    /// <summary>The engine of a tree when nobody names one: its own build, else its deployed copy.</summary>
+    /// <param name="pRepo">Root of the tree.</param>
+    /// <returns>Full path; '' when the tree has neither. Never the engine of another checkout.</returns>
+    class function DefaultEngine(const pRepo: string): string;
   end;
 
   /// <summary>Raised when the harness cannot locate a path it needs.</summary>
@@ -100,10 +104,14 @@ begin
     if TFile.Exists(Result) then Exit;
     raise EDLPathError.Create('DLTESTER_ENGINE_EXE names an engine that is not there: ' + Result);
   end;
-  { The same order as tests\autotest\lib\DefaultEngineExe.ps1: this tree's build, then its deployed copy. }
-  Result:= Repo('src\cli\Win64\Debug\drag-lint.exe');
+  Result:= DefaultEngine(RepoRoot);
+end;
+
+class function TDLPaths.DefaultEngine(const pRepo: string): string;
+begin
+  Result:= TPath.Combine(pRepo, 'src\cli\Win64\Debug\drag-lint.exe');
   if TFile.Exists(Result) then Exit;
-  Result:= Repo('third_party\dll-win64\drag-lint.exe');
+  Result:= TPath.Combine(pRepo, 'third_party\dll-win64\drag-lint.exe');
   if not TFile.Exists(Result) then Result:= '';
 end;
 

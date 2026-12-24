@@ -16,7 +16,13 @@
 #>
 param([string]$Scratch = '', [switch]$KeepWorkDir)
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot\lib\WorkDirCleanup.ps1"
+# A child that still runs holds the folder for a moment: three tries, then a warning, never an exception.
+function Remove-WorkDir([string]$Path, [switch]$Keep) {
+  if (-not $Path -or -not (Test-Path -LiteralPath $Path)) { return }
+  if ($Keep) { Write-Host "work dir kept: $Path" -ForegroundColor DarkGray; return }
+  foreach ($i in 1..3) { try { [IO.Directory]::Delete($Path, $true); return } catch { if ($i -lt 3) { Start-Sleep -Seconds 1 } } }
+  Write-Host "WARNING: could not remove work dir (locked?): $Path" -ForegroundColor Yellow
+}
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 if ($Scratch -eq '') { $Scratch = Join-Path ([IO.Path]::GetTempPath()) "pack_vcrt_guard_$PID" }
 [void][IO.Directory]::CreateDirectory($Scratch)

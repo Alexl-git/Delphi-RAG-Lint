@@ -1249,7 +1249,7 @@ function TDLT4e6ConvertApplyUsesReconcileTest.DfmLoads(const pPaths: TArray<stri
 begin
   var Dir: string:= FFx.P('dfmloadcheck');
   TDirectory.CreateDirectory(Dir);
-  TFile.Copy(TDLPaths.Repo('tests\autotest\lib\DfmLoadCheck.dpr'), TPath.Combine(Dir, 'DfmLoadCheck.dpr'), True);
+  TFile.Copy(TDLPaths.Repo('tests\tools\checkers\DfmLoadCheck.dpr'), TPath.Combine(Dir, 'DfmLoadCheck.dpr'), True);
   TT4e6.GatedBat(Dir, ['cd /d "' + Dir + '"', 'dcc64 -Q -B -NSSystem DfmLoadCheck.dpr']);
   var Exe: string:= TPath.Combine(Dir, 'DfmLoadCheck.exe');
   Result:= ['FAIL <checker>: DfmLoadCheck.exe could not be built (rsvars.bat / dcc64)'];

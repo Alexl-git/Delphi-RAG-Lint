@@ -496,7 +496,7 @@
     "version": "2.4.0"
   },
   "features/feature-registry.md": {
-    "hash": "cee629b6102f79f5468dcf95dc3e7401f2c547031ad4ebe73f767e6c40cfa287",
+    "hash": "c440cf1c8cd710d7a55c3174405d31687ab0c9fadcf76405492a2cd57abd984b",
     "version": "2.5.0"
   },
   "features/field-repository-calc-gen.md": {
@@ -872,8 +872,8 @@
     "version": "2.4.0"
   },
   "features/menu-tree.md": {
-    "hash": "2e55b4721aeea925a61390b4f93127a4f3f1dd1d04b897969c407b5ea8802561",
-    "version": "2.4.0"
+    "hash": "ec4dfd624225509b8a3b6b235c4eb696ac911f6d9f9b881b36003b25f46321ac",
+    "version": "2.5.0"
   },
   "features/metrics-halstead.md": {
     "hash": "1ef0368c957233248a74cb169b31a6ab189769041291acc3b3472e9ec52e0db6",

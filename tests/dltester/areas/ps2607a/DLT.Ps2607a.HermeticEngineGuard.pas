@@ -1,7 +1,7 @@
 unit DLT.Ps2607a.HermeticEngineGuard;
 
-/// <summary>Twin of run_hermetic_engine_guard.ps1 (1.52 HG1, static: no engine is run). A PowerShell guard that takes -Exe and relies on an ABSENT manifest ("no / without / absent ... drag-lint.json | manifest") must call Get-HermeticEngine (tests\autotest\lib\HermeticEngine.ps1), because a machine drag-lint.json beside the exe outranks its fixtures (H1, H2, controls P1, P2); no list, skipped.lst or fixture comment names a retired runner as if it were live (N1, N2, N4, controls N3, N5).</summary>
-/// <remarks>All 9 checks the runner prints, one test case each (the ids are the runner's messages), plus H2c, a control for H2. The runner's C1 loop is left out: the three runners it names are retired, so it printed nothing. It also is the B27 check of run_v152_BK-TOOLING.ps1 (that runner only asked for this guard's exit code). RATCHET: a new flagged guard fails H1 until it calls Get-HermeticEngine or is reviewed into REPORTED with a one-line reason. Only scratch folders are written. Category ps2607a.</remarks>
+/// <summary>Twin of run_hermetic_engine_guard.ps1 (1.52 HG1, static: no engine is run). A PowerShell guard that takes -Exe and relies on an ABSENT manifest ("no / without / absent ... drag-lint.json | manifest") must be reviewed into REPORTED (a native test gets a private engine copy from DLBattery.exe), because a machine drag-lint.json beside the exe outranks its fixtures (H1, H2, controls P1, P2); no list, skipped.lst or fixture comment names a retired runner as if it were live (N1, N2, N4, controls N3, N5).</summary>
+/// <remarks>All 9 checks the runner prints, one test case each (the ids are the runner's messages), plus H2c, a control for H2. The runner's C1 loop is left out: the three runners it names are retired, so it printed nothing. It also is the B27 check of run_v152_BK-TOOLING.ps1 (that runner only asked for this guard's exit code). RATCHET: a new flagged guard fails H1 until it is reviewed into REPORTED with a one-line reason. Only scratch folders are written. Category ps2607a.</remarks>
 
 interface
 
@@ -47,14 +47,14 @@ const
   ID_H1 = 'H1 no unreviewed guard relies on an absent manifest without Get-HermeticEngine';
   ID_H2 = 'H2 every reported guard is still flagged (list stays honest)';
   ID_H2C = 'H2c CONTROL a live reported guard that is no longer flagged is stale; a flagged one and a retired one are not';
-  ID_P1 = 'P1 POSITIVE CONTROL fixture without the call is flagged';
-  ID_P2 = 'P2 CONTROL fixture with the call / without the phrase is not flagged';
+  ID_P1 = 'P1 POSITIVE CONTROL fixture with -Exe and the phrase is flagged';
+  ID_P2 = 'P2 CONTROL fixture without -Exe / without the phrase is not flagged';
   ID_N1 = 'N1 every runner named in the Reported list exists';
   ID_N2 = 'N2 every runner named in a skipped.lst exists';
   ID_N3 = 'N3 POSITIVE CONTROL a planted missing runner name is reported, a present one and a DLTester entry are not';
   ID_N4 = 'N4 no fixture comment names a retired runner as if it were live';
   ID_N5 = 'N5 POSITIVE CONTROL a planted bare dead runner name in a fixture comment is reported; a live one and a "retired runner" one are not';
-  /// <summary>Guards reviewed as not needing Get-HermeticEngine: a runner file name (run_x.ps1), or 'DLTester DLT.Unit' for the twin that took it over.</summary>
+  /// <summary>Guards reviewed as not needing a private engine copy: a runner file name (run_x.ps1), or 'DLTester DLT.Unit' for the twin that took it over.</summary>
   REPORTED: array[0..1] of string = (
     'DLTester DLT.T4gs3.RunFlagVerbMap',    // names '--no-manifest' in its no-TArgs-field flag list; source scan + --help only (help text reads no config)
     'DLTester DLT.T170a.LintDisablePrunes'  // the phrase is a comment saying the ratio no longer depends on the exe-side drag-lint.json
@@ -70,7 +70,7 @@ begin
       Result:= Result + [Name];
 end;
 
-/// <summary>The run_*.ps1 names below pRoot that take [string]$Exe, speak of an absent manifest and do not call Get-HermeticEngine.</summary>
+/// <summary>The run_*.ps1 names below pRoot that take [string]$Exe, speak of an absent manifest.</summary>
 function FlaggedGuards(const pRoot: string): TArray<string>;
 begin
   Result:= nil;
@@ -79,7 +79,7 @@ begin
   for var F: string in TDirectory.GetFiles(pRoot, 'run_*.ps1', TSearchOption.soAllDirectories) do  // dl:ok taint-path-traversal@1074 -- REVIEWED 2026-12-23 PS26-07A: test harness reads the repo named by DLTESTER_REPO (the tester own repo root); no untrusted input
   begin
     var T: string:= TFile.ReadAllText(F, TEncoding.ANSI);
-    if ExeParam.IsMatch(T) and Phrase.IsMatch(T) and not ContainsText(T, 'Get-HermeticEngine') then
+    if ExeParam.IsMatch(T) and Phrase.IsMatch(T) then
       Result:= Result + [ExtractFileName(F)];
   end;
 end;
@@ -180,7 +180,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('ps2607a-flag');
   try
     Fx.Put('run_bad.ps1', 'param([string]$Exe = ''x'')'#13#10'# Default -Exe has no drag-lint.json beside it.'#13#10);
-    Fx.Put('run_good.ps1', 'param([string]$Exe = ''x'')'#13#10'# no drag-lint.json'#13#10'$Exe = Get-HermeticEngine $Exe'#13#10);
+    Fx.Put('run_good.ps1', '# Starts no engine: no drag-lint.json is read.'#13#10);
     Fx.Put('run_unrelated.ps1', 'param([string]$Exe = ''x'')'#13#10'# plain'#13#10);
     var Flagged: TArray<string>:= FlaggedGuards(Fx.Work);
     FRec.Add(ID_P1, TTwinKit.Has(Flagged, 'run_bad.ps1'), Shown('flagged', Flagged));

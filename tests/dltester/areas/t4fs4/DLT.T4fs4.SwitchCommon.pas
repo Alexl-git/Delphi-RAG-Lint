@@ -1,7 +1,7 @@
 unit DLT.T4fs4.SwitchCommon;
 
 /// <summary>Shared helpers of the two drag-lint-switch twins (1.68 parity lane TB): where the staged drag-lint-switch.exe is and how to run it.</summary>
-/// <remarks>drag-lint-switch.exe is a staged ARTIFACT (built by prepare_battery.ps1 -Only switch, a Delphi compile), never built by a twin. Lookup order: the DLTESTER_SWITCH_EXE environment variable, the folder of the engine exe (DLTESTER_ENGINE_EXE), then src\tools\lsp-switch\Win64\Debug of the tree. A missing exe is a hard failure of the twin, never a pass. Category t4fs4.</remarks>
+/// <remarks>drag-lint-switch.exe is a staged ARTIFACT (built by tests\battery.bat prepare --only switch, a Delphi compile), never built by a twin. Lookup order: the DLTESTER_SWITCH_EXE environment variable, the folder of the engine exe (DLTESTER_ENGINE_EXE), then src\tools\lsp-switch\Win64\Debug of the tree. A missing exe is a hard failure of the twin, never a pass. Category t4fs4.</remarks>
 
 interface
 

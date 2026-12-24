@@ -103,7 +103,7 @@ type
   end;
 
 const
-  /// <summary>Start of the stderr line that names a skipped test (read by run_dltester.ps1 and DLB.Battery).</summary>
+  /// <summary>Start of the stderr line that names a skipped test (read by DLBattery.exe).</summary>
   DLT_SKIP_PREFIX = 'DLT.Skip: ';
   /// <summary>Exit code of a run ended by a `stop` request.</summary>
   DLT_EXIT_STOPPED = 4;

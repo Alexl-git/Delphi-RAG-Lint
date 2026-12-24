@@ -52,7 +52,7 @@ REM
 REM WHAT GUARDS THIS: nothing dedicated, by choice. Remove this copy and the first
 REM suite run without an explicit -Exe dies at process start, before its first
 REM check, across all 51 -- loud and immediate. A .bat-level guard would be a
-REM second implementation of the copy below. tests\run_battery.ps1 and
+REM second implementation of the copy below. DLBattery.exe and
 REM tests\autotest\run_exe_freshness.ps1 do not close it either: the freshness
 REM guard checks exe existence and mtime-vs-newest-source only -- it never looks
 REM for tree-sitter DLLs beside the exe, so it could not catch a regression here.
@@ -82,7 +82,7 @@ REM went blank for a session. The fallback itself is now GONE (owner ruling
 REM 2026-08-26: the engine is 64-bit only), so there is no 32-bit engine left to
 REM keep a catalogue for. Do not re-add it without re-adding the fallback.
 REM
-REM tests\run_battery.ps1 (register K41) hashes rules\ against both of these
+REM DLBattery.exe (register K41) hashes rules\ against both of these
 REM and shouts on drift, so this copy and that check are a matched pair: the
 REM build makes them right, the battery proves they stayed right.
 for %%D in (%STAGEDIRS%) do (
