@@ -354,6 +354,7 @@ if ($sharded) {
       $arLog = Join-Path $work 'areareg.log'
       $arP = Start-Process -FilePath $testerExe -ArgumentList @('--exitbehavior:Continue', '--run:DLT.SelfTest.AreaReg.TDLAreaRegCases.NoAreaRanZeroTestsInTheBatteryReport') `
                -WorkingDirectory $work -NoNewWindow -PassThru -Wait -RedirectStandardOutput $arLog -RedirectStandardError "$arLog.err"
+      $null = $arP.Handle
       if ($arP.ExitCode -ne 0) {
         Write-Host "[FAIL] $Tester areareg: an area ran 0 tests in this run (see AREAREG-ALLOW.tsv)" -ForegroundColor Red
         Get-Content -LiteralPath $arLog -ErrorAction SilentlyContinue | Select-String 'Message:' | ForEach-Object { Write-Host "  $($_.Line.Trim())" }

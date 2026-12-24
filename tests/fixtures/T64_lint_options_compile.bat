@@ -12,7 +12,7 @@ REM -DDRAGLINT_TEST_REGROOT: Settings then writes HKCU\...\DelphiPlugin.Test, ne
 REM -NU: DCUs go to a private folder, never beside the sources in src\ -- a stray
 REM src\*.dcu is reused by any later build that searches that directory.
 if not exist "%HERE%_dcu\T64_lint_options_compile" mkdir "%HERE%_dcu\T64_lint_options_compile"
-dcc64 -NU"%HERE%_dcu\T64_lint_options_compile" -B -DDRAGLINT_TEST_REGROOT -E%HERE% -U%PLUGIN_SRC% -U%LINT_SRC% -U%CORE_SRC% "-U%IDELIB%" -LUdesignide %HERE%T64_lint_options_compile.dpr 2>&1 | findstr /v "Found compiler" > "%HERE%t64_build.txt"
+dcc64 -NU"%HERE%_dcu\T64_lint_options_compile" -B -DDRAGLINT_TEST_REGROOT -E%HERE% -U%PLUGIN_SRC% -U%LINT_SRC% -U%CORE_SRC% -U%ROOT%\src\project "-U%IDELIB%" -LUdesignide %HERE%T64_lint_options_compile.dpr 2>&1 | findstr /v "Found compiler" > "%HERE%t64_build.txt"
 if not exist "%HERE%T64_lint_options_compile.exe" (echo FAIL: build failed && type "%HERE%t64_build.txt" && exit /b 1)
 "%HERE%T64_lint_options_compile.exe" > "%HERE%t64_out.txt"
 type "%HERE%t64_out.txt"

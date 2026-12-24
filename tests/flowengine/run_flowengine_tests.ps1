@@ -34,7 +34,11 @@ $usp = @(
   '..\..\src\analysis'
   '..\..\src\diagnostics'
   '..\..\third_party\delphi-tree-sitter'
-) -join ';'
+)
+# Every folder of src\ that holds units of the engine: AstChecks reaches the rule units in src\lint\<version>, and a fixed list went stale with each new one.
+$srcRoot = (Resolve-Path (Join-Path $dir '..\..\src')).Path
+$usp += Get-ChildItem -LiteralPath $srcRoot -Directory -Recurse | Where-Object { $_.FullName -notmatch '\\(tools|delphi-plugin|config|charts-host|Win32|Win64|_dcu|__history|__recovery)(\\|$)' -and (Test-Path (Join-Path $_.FullName '*.pas')) } | ForEach-Object { '..\..\src' + $_.FullName.Substring($srcRoot.Length) }
+$usp = ($usp | Select-Object -Unique) -join ';'
 # Private DCU dir (-NU): a bare dcc64 writes each unit's DCU beside its source, i.e. under src\, where a battery-parallel run_legacy_cli_fixtures sees it.
 New-Item -ItemType Directory -Force (Join-Path $dir '_dcu') | Out-Null
 $out = & { $ErrorActionPreference = 'Continue'; cmd /c "call `"$rs`" && cd /d `"$dir`" && dcc64 -B -NU`"$dir\_dcu`" -NS$ns -U`"$usp`" -E`"$dir`" `"$dir\FlowEngineTests.dpr`"" 2>&1 | ForEach-Object { "$_" } }
