@@ -8,6 +8,12 @@ type
     FName: string;
   public
     Count: Integer;
+    procedure Touch;
+  end;
+
+  TDto = class
+  public
+    Value: Integer;
   end;
 
 implementation

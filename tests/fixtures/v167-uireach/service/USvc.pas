@@ -25,7 +25,7 @@ uses
 
 procedure TMySvc.DoWork;
 begin
-  FWorker.Work;  // REACH ui-call-reachable-in-console-or-service
+  FWorker.Work;  // HOST ui-call-in-console-or-service
 end;
 
 procedure TMySvc.DoHello;
@@ -35,7 +35,7 @@ end;
 
 procedure TMySvc.DoDeep;
 begin
-  FDeep.D1;  // REACH ui-call-reachable-in-console-or-service
+  FDeep.D1;  // HOST ui-call-in-console-or-service
 end;
 
 procedure TMySvc.DoDirect;

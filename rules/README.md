@@ -119,6 +119,7 @@ The runner evaluates these standard tree-sitter predicates:
 | `#in? @cap "nodeType" ["nameRegex"]` / `#not-in?` | **drag-lint's own (2026-09-16):** some ANCESTOR of the captured node has that node type and, when the regex is given, its `name:` field matches it. Walks parents, so it needs no knowledge of which syntactic context the capture sits in. Put it last -- it runs only for matches that passed the cheaper predicates. Born for `hardcoded-ip-address`: `(#not-in? @warn "declConst" "(?i)version")` keeps a dotted-quad VERSION const from reading as an IPv4 address. Two node types read another field than `name:`: `"assignment"` reads `lhs` (the variable written), and `"exprCall"` reads `entity` of the NEAREST call holding the capture inside its `args` only (a call reached through its entity is skipped; the first argument host decides) -- `weak-hash` uses it to silence `FCache.Add(MD5(x))` (QRULES24) |
 | `#parent? @cap "nodeType" ["field"]` / `#not-parent?` | **drag-lint's own (2026-11-18):** the DIRECT parent of the captured node has that node type and, when the field is given, the node sits in that field of it. Unlike `#in?` it does not walk ancestors. Born for `ifthen-to-if-expression`: `(#not-parent? @warn "ifElse" "else")` skips the tail of an else-if chain without skipping an if/else nested in a begin..end branch |
 | `#value-match? @cap "regex"` | **drag-lint's own (1.70):** the VALUE at the capture matches the regex: a literal's own text, or -- for an identifier -- the value of the `const` of that name declared in the same file (every declaration of the name must match). An identifier that is no const of this file (variable, parameter, field, another unit's const) fails, so the rule stays silent on what it cannot read. Put it last -- it walks the tree. Born for `seeded-csprng` / `crypto-key-too-short`: `const KEY_BITS = 512; ... DH_generate_parameters_ex(pDh, KEY_BITS, ..)` |
+| `#enclosing-class-descends? @cap "TClass"` / `#not-enclosing-class-descends?` | The class of the routine enclosing the capture is PROVEN (index) to descend from the named class. Takes **exactly one** class name: with two or more names the predicate is malformed and silently always passes, so write one predicate per class (`(#not-enclosing-class-descends? @w "TForm") (#not-enclosing-class-descends? @w "TDataModule")`). The negative form also passes when there is no proof. |
 
 **Escaping in `#match?` regexes.** A backslash escape does not reliably survive the engine's predicate handling, so write a metacharacter as a one-member class instead: `[$]` for a dollar sign, `[[]` for `[` and `[]]` for `]` (see `rules\mixed-case-hex.scm`). A literal dot is `[.]`; `\\.` also works inside the `.scm` string, as in `ifthen-both-branches.scm`. A `.scm` string keeps only the escapes `\n \r \t \0 \\ \"`; any other `\w`, `\s`, `\d`, `\.` loses its backslash (the regex sees `w`), so write `\\w`. The loader warns on stderr (`RULE-LOAD-WARN <file>:<line>: rule "<id>": string escape ...`) for such an escape and for a `#match?` / `#declared-type?` regex that does not compile; a warned rule is dead or looser than written.
 
@@ -297,7 +298,7 @@ Pascal (`src/diagnostics/DRagLint.Diagnostics.AstChecks.pas`) and run from `drag
   `TTask.Run`/`Create`/`Future` or `TParallel.For`. Not inside `Synchronize`/`Queue`/`ForceQueue`. Needs no
   index; the typed answer is the project rule `ui-access-in-thread-typed`.
 
-Index-wide rules (need `--db`, run via `drag-lint lint-project`): **`god-class`**, **`unused-public-symbol`**,
+Index-wide rules (need `--db`, run via `drag-lint lint-project`): **`god-class`** (skips classes of vendored / third-party units; `god_class_include_vendored: true` or `lint-all --lint-third-party` reports them), **`unused-public-symbol`**,
 **`interface-reference-cycle`** (class A holds an interface implemented by B and vice-versa -- ARC leak;
 mark one side `[weak]`/`[unsafe]`), **`layering-violation`** (config-driven architecture enforcement via
 `--layers <file.json>` -- flags forbidden cross-layer `uses`; see CHANGELOG for the config shape).
@@ -573,7 +574,7 @@ authoritative catalog; `rules\compliance.json` carries their CWE labels.
 | `thread-use-after-free-on-terminate` | bug-patterns | warning | ON | built-in | Thread used after Start although it frees itself on termination |
 | `threadvar-managed` | bug-patterns | warning | ON | built-in | threadvar of a managed type is never finalized |
 | `transaction-without-rollback` | bug-patterns | warning | ON | built-in | Transaction is started and committed but never rolled back |
-| `ui-call-in-console-or-service` | bug-patterns | warning | ON | built-in | Dialog call in a console program or a Windows service |
+| `ui-call-in-console-or-service` | bug-patterns | warning | ON | built-in | Dialog call proven reachable from a console program's main block or a Windows service method |
 | `ui-call-reachable-in-console-or-service` | bug-patterns | warning | OFF | built-in | Dialog reachable from a console program or a Windows service through other units (index walk: interface / virtual dispatch, any depth, initialization sections) |
 | `unchecked-conversion` | bug-patterns | hint | OFF | `.scm` | User input (a control's Text, a grid cell, ParamStr) is converted straight away: invalid text raises EConvertError. Use TryStrToInt/StrToIntDef (TryStrToFloat, TryStrToDate ...) or wrap the conversion in a try..except that tells the user what is wrong. |
 | `unrelated-class-cast` | bug-patterns | warning | ON | built-in | Hard cast between two classes neither of which descends from the other |
@@ -600,7 +601,7 @@ authoritative catalog; `rules\compliance.json` carries their CWE labels.
 | `missing-begin-end` | refactoring | hint | OFF | `.scm` | The body of this if/else/for/while/with is a single statement without begin..end; bracket it so a later added statement stays inside the branch. |
 | `prefer-case` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same name with three or more ordinal constants; a case statement states this directly. |
 | `redundant-begin-end` | refactoring | hint | ON | `.scm` | begin..end around a single statement; the brackets can be removed. |
-| `string-if-chain` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same string against three or more literals; a lookup (TDictionary, IndexText + case) reads and extends better. |
+| `string-if-chain` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same string against four or more literals; a lookup (TDictionary, IndexText + case) reads and extends better. |
 | `trivial-accessor` | refactoring | hint | ON | built-in | Accessor method only reads or writes a field |
 | `destructor-not-nil-safe` | resource-lifetime | warning | ON | built-in | Destructor dereferences a field that a raising constructor may have left nil |
 | `field-free-without-nil` | resource-lifetime | warning | ON | built-in | Field freed outside the destructor keeps its dangling reference |
@@ -618,3 +619,5 @@ authoritative catalog; `rules\compliance.json` carries their CWE labels.
 | `method-order` | structure | hint | ON | built-in | Method bodies are not in the order of the class declaration |
 | `sql-select-star` | structure | info | OFF | `.scm` | SELECT * returns whatever columns the table has today -- name the columns you need. |
 | `write-only-property` | structure | hint | ON | built-in | Property has a write accessor but no read accessor |
+
+**Opposite style rules.** `missing-begin-end` (OFF) and `redundant-begin-end` (ON) ask for opposite spellings of a one-statement body; while `missing-begin-end` is enabled, `redundant-begin-end` stands down (since 2.1), so with every rule on the bracketed body is clean. `rules --json` reports it as `"yields_to": "missing-begin-end"` on `redundant-begin-end` (2.5). No other shipped pair excludes each other on one construct.

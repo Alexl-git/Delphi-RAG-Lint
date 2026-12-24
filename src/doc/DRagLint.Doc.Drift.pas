@@ -1314,11 +1314,34 @@ begin
     end).Names;
 end;
 
+function LibraryCandidatesRaise(const ALib: ISymbolStore; const ACands: TArray<TSymbol>;
+  const ATypeName: string): Boolean; forward;
+
+{ 2.5 DOCDRIFTEXC25: the routines a library property names after read / write -- the `property-spec` refs
+  the parser puts on the lines of its declaration. A property has no body of its own; what it raises is
+  what its accessors raise (`FList[I]` on a TList raises through TList.Get). Kept per property for a run. }
+function LibraryPropertyAccessors(const ALib: ISymbolStore; const AProp: TSymbol): TArray<TSymbol>;
+begin
+  Result:= nil;
+  var Ids: TArray<string>:= Kept(KeptKey('propspec', ALib, AProp.Id),
+    function: TKeptAnswer
+    begin
+      Result:= Default(TKeptAnswer);
+      for var R in ALib.GetReferencesFromFile(AProp.FileId) do
+        if (R.Kind = REF_KIND_PROP_SPEC) and (R.SymbolId > 0)
+           and (R.StartLine >= AProp.StartLine) and (R.StartLine <= Max(AProp.StartLine, AProp.EndLine)) then
+          Result.Names:= Result.Names + [IntToStr(R.SymbolId)];
+    end).Names;
+  for var Id in Ids do Result:= Result + [SymbolOf(ALib, StrToInt64(Id))];
+end;
+
 { One library routine: its own raises and its callees within the library, or the
-  contract when it has no body. }
+  contract when it has no body. A property is judged by its accessors. }
 function MineLibraryRoutine(const ALib: ISymbolStore; const ACand: TSymbol;
   const ATypeName: string): Boolean;
 begin
+  if ACand.Kind = skProperty then
+    Exit(LibraryCandidatesRaise(ALib, LibraryPropertyAccessors(ALib, ACand), ATypeName));
   if ACand.ImplStartLine <= 0 then Exit(CalleeContractDeclares(ALib, ACand.Id, ATypeName));
   for var Raised in LibraryRaisedClasses(ALib, ACand) do
     if LibraryRaiseMatches(ALib, Raised, ATypeName) then Exit(True);
@@ -1421,6 +1444,26 @@ begin
   Result:= False;
 end;
 
+{ 2.5 DOCDRIFTEXC25: `X[I]` on the library type ATypeLeaf -- what its `default` indexed property (or the
+  nearest ancestor's) raises. Same rule as Resolver.TypeAt.DefaultPropertyOf, which this layer cannot use. }
+function LibraryIndexRaises(const ALib: ISymbolStore; const ATypeLeaf, ATypeName: string): Boolean;
+const
+  DEFAULT_INDEXED = 'indexed default';
+begin
+  for var Ty in ALib.FindSymbolsByExactName(ATypeLeaf) do
+  begin
+    if not IsLibTypeKind(Ty.Kind) then Continue;
+    var Owners: TArray<Int64>:= [Ty.Id];
+    for var A in ALib.GetTransitiveAncestors(Ty.Id) do
+      if A.SymbolId > 0 then Owners:= Owners + [A.SymbolId];
+    for var Owner in Owners do
+      for var Kid in ALib.FindAllChildSymbols(Owner) do
+        if (Kid.Kind = skProperty) and ContainsText(Kid.Directives, DEFAULT_INDEXED)
+           and LibraryCandidatesRaise(ALib, [Kid], ATypeName) then Exit(True);
+  end;
+  Result:= False;
+end;
+
 { True when library unit AUnitName is one the calling file can see: System and
   SysInit always, else a name in AUses, whole or as the unit-scope short form
   (`SysUtils` for System.SysUtils). AUses = nil means the uses list is unknown
@@ -1461,6 +1504,7 @@ end;
 function LibraryCallRaises(const ALib: ISymbolStore; const ARef: TReference;
   const ATypeName: string; const AUses: TArray<string>): Boolean;
 begin
+  if ARef.Kind = REF_KIND_INDEX_ACCESS then Exit(LibraryIndexRaises(ALib, ARef.ReceiverTypeText, ATypeName));
   if (ARef.ExternalTarget <> '')
      and LibraryCandidatesRaise(ALib, ALib.FindSymbolsByQualifiedName(ARef.ExternalTarget), ATypeName) then
     Exit(True);
@@ -1547,16 +1591,89 @@ begin
       Exit(True);
 end;
 
+{ The type a field / variable / parameter symbol declares, as a bare identifier (`TList<TFoo>` and
+  `System.Classes.TList` both give their last name part without generic arguments); '' for anything else. }
+function DeclaredTypeIdent(const ASym: TSymbol): string;
+begin
+  Result:= '';
+  if ASym.Kind not in [skField, skVarDecl, skLocalVar, skParam] then Exit;
+  var Sig: string:= Trim(ASym.Signature);
+  var N: Integer:= 0;
+  while (N < Length(Sig)) and (IsIdentPart(Sig[N + 1]) or (Sig[N + 1] = '.')) do Inc(N);
+  Result:= Copy(Sig, 1, N);
+  if (Result = '') or not IsIdentStart(Result[1]) then Exit('');
+  Result:= Copy(Result, LastDelimiter('.', Result) + 1, MaxInt);
+end;
+
+{ 2.5 DOCDRIFTEXC25: the refs of one source file that are no CALL ref and still reach a routine -- a member
+  access with a known receiver type (`FList.Items`, a property read without parentheses) and an index access
+  `X[I]` whose receiver is a field / variable / parameter of a declared type (the type is filled into the
+  returned copy's ReceiverTypeText; the index records none). Kept per file for a run. }
+function ShapeRefsOfFile(const AStore: ISymbolStore; AFileId: Int64): TArray<TReference>;
+const
+  MEMBER_ACCESS = 'member-access';
+begin
+  var K: string:= '';
+  if GRaiseMemo <> nil then
+  begin
+    K:= GRaiseMemo.Key(AStore, -AFileId);
+    if GRaiseMemo.Calls.TryGetValue(K, Result) then Exit;
+  end;
+  var All: TArray<TReference>:= AStore.GetReferencesFromFile(AFileId);
+  var Bound: TDictionary<string, Int64>:= TDictionary<string, Int64>.Create;
+  var Found: TList<TReference>:= TList<TReference>.Create;
+  try
+    for var R in All do
+      if (R.SymbolId > 0) and (R.Kind <> REF_KIND_INDEX_ACCESS) then
+        Bound.TryAdd(IntToStr(R.EnclosingSymbolId) + '|' + LowerCase(R.NameText), R.SymbolId);
+    for var R in All do
+    begin
+      var Fixed: TReference:= R;
+      if R.Kind = REF_KIND_INDEX_ACCESS then
+      begin
+        var Sid: Int64;
+        if Bound.TryGetValue(IntToStr(R.EnclosingSymbolId) + '|' + LowerCase(R.ReceiverText), Sid) then
+          Fixed.ReceiverTypeText:= DeclaredTypeIdent(SymbolOf(AStore, Sid));
+      end
+      else if R.Kind <> MEMBER_ACCESS then Continue;
+      if Fixed.ReceiverTypeText <> '' then Found.Add(Fixed);
+    end;
+    Result:= Found.ToArray;
+  finally
+    Found.Free;
+    Bound.Free;
+  end;
+  if GRaiseMemo <> nil then GRaiseMemo.Calls.Add(K, Result);
+end;
+
+{ The refs ShapeRefsOfFile finds that sit inside routine AId. }
+function ShapeRefsOf(const AStore: ISymbolStore; AId: Int64): TArray<TReference>;
+begin
+  Result:= nil;
+  var Sym: TSymbol:= SymbolOf(AStore, AId);
+  var Files: TArray<Int64>:= [Sym.FileId];
+  if (Sym.ImplFileId > 0) and (Sym.ImplFileId <> Sym.FileId) then Files:= Files + [Sym.ImplFileId];
+  for var F in Files do
+    for var R in ShapeRefsOfFile(AStore, F) do
+      if R.EnclosingSymbolId = AId then Result:= Result + [R];
+end;
+
 { The routine and the project callees CalleeRaisesType walks: any of their
-  unresolved calls may land in the library. Asked last, only for a cref nothing
-  else satisfied, and a class the project declares is never the library's to raise. }
+  unresolved calls, property reads and index accesses may land in the library.
+  Asked last, only for a cref nothing else satisfied, and a class the project
+  declares is never the library's to raise.
+  2.5 DOCDRIFTEXC25 FAIL-CLOSED: with NO library to ask (none attached, or its answer is nil) a class the
+  project does not declare cannot be judged -- any routine of the walk that reaches something unresolved may
+  raise it -- so the cref is "cannot verify", read as plausible, never as drift. A library that does not
+  declare the class still means nothing in it can raise it: the cref drifts. }
 function LibraryCalleeRaisesType(const AStore: ISymbolStore; const ASym: TSymbol;
   const ATypeName: string): Boolean;
 begin
   Result:= False;
-  if (not Assigned(GLibraryLocator)) or StoreDeclares(AStore, ATypeName) then Exit;
-  var Lib: ISymbolStore:= GLibraryLocator();
-  if (Lib = nil) or (not StoreDeclares(Lib, ATypeName)) then Exit;
+  if StoreDeclares(AStore, ATypeName) then Exit;
+  var Lib: ISymbolStore:= nil;
+  if Assigned(GLibraryLocator) then Lib:= GLibraryLocator();
+  if (Lib <> nil) and (not StoreDeclares(Lib, ATypeName)) then Exit;
   var Visited: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
   var Asked: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   var UsesOf: TDictionary<Int64, TArray<string>>:= TDictionary<Int64, TArray<string>>.Create;
@@ -1568,8 +1685,9 @@ begin
       var Next: TArray<Int64>:= nil;
       for var Id in Frontier do
       begin
-        for var R in UnresolvedCallsOf(AStore, Id) do
+        for var R in UnresolvedCallsOf(AStore, Id) + ShapeRefsOf(AStore, Id) do
         begin
+          if Lib = nil then Exit(True); { cannot verify: see the header }
           var Key: string:= LowerCase(IntToStr(R.FileId) + '|' + R.ExternalTarget + '|' + R.ReceiverTypeText + '|' + R.ReceiverText + '|' + R.NameText);
           if Asked.ContainsKey(Key) then Continue;
           Asked.Add(Key, True);

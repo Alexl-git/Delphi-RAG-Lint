@@ -7,4 +7,7 @@
   name: (identifier)
   (declIntf
     !guid
-    (kInterface)) @warn))
+    (kInterface)) @warn)
+  ; FPFIX25-9: a FORWARD declaration `IFoo = interface;` has no body to carry a GUID; the full
+  ; declaration is the one that must have it.
+  (#not-match? @warn "(?i)^interface\\s*;?\\s*$"))

@@ -65,7 +65,7 @@ begin
 end;
 
 { Jumps under ANode that belong to the loop whose body this is; nested loops and routines are not entered.
-  Guard clauses at the top of a block (before its first other statement) are not counted. }
+  Guard clauses at the top of a block (before its first other statement; plain assignments between them do not end that run) are not counted. }
 function CountJumps(AUnit: TBugShapeUnit; const ANode: TTSNode): Integer;
 begin
   Result:= 0;
@@ -78,6 +78,8 @@ begin
     var LChild: TTSNode:= ANode.NamedChild(I);
     if (LChild.NodeType = 'comment') or IsKeywordNode(LChild) then Continue;
     if LLeading and IsGuard(AUnit, Unwrapped(LChild)) then Continue;
+    { a plain assignment (P:= Pos(..)) between guards is part of the filter chain, not work: it holds no jump (FPFIX25-2) }
+    if LLeading and (Unwrapped(LChild).NodeType = 'assignment') then Continue;
     LLeading:= False;
     Inc(Result, CountJumps(AUnit, LChild));
   end;

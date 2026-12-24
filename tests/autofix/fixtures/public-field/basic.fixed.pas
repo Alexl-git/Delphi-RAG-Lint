@@ -11,6 +11,7 @@ type
   public
     property Name: string read FName write FName;
     property Size: Integer read FSize write FSize;
+    procedure Touch; virtual; abstract;
   end;
 
   TNoPrivate = class
@@ -18,6 +19,7 @@ type
     FTag: Integer;
   public
     property Tag: Integer read FTag write FTag;
+    procedure Touch; virtual; abstract;
   end;
 
 implementation

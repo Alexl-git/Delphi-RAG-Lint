@@ -28490,6 +28490,10 @@
         {
           "ask": "How do I silence one finding on a single line?",
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        },
+        {
+          "ask": "With every rule on, does missing-begin-end or redundant-begin-end win?",
+          "command": "drag-lint rules --json"
         }
       ],
       "access": "cli-only",
@@ -65294,7 +65298,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Dialog call in a console program or a Windows service (bug-patterns, warning)",
+        "summary": "Dialog call proven reachable from a console program's main block or a Windows service method (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {

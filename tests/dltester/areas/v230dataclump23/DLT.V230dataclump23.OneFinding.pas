@@ -44,8 +44,8 @@ uses
 
 const
   CRoutineDecl = '(pLeft: Integer; pTop: Integer; pWidth: Integer; pHeight: Integer)';
-  CRoutine3 = '(pLeft: Integer; pTop: Integer; pWidth: Integer)';
-  CRoutineB3 = '(pAlpha: Integer; pBeta: Integer; pGamma: Integer)';
+  CRoutine3 = '(pLeft: Integer; pTop: Integer; pWidth: string)';
+  CRoutineB3 = '(pAlpha: Integer; pBeta: Integer; pGamma: string)';
 
 function TDLV230dataclump23OneFindingTest.Lint(const pName, pRule, pUnit: string): TArray<string>;
 begin

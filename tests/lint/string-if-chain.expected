@@ -1,4 +1,5 @@
 string-if-chain 9
-string-if-chain 29
+# FPFIX25-9: 3 links then a final else (29) is a 3-way selector and is silent; the 4-link chain (9) fires.
+!string-if-chain 29
 !string-if-chain 17
 !string-if-chain 23

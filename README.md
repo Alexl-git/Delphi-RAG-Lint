@@ -15,7 +15,7 @@
 > [Issue](https://github.com/Alexl-git/Delphi-RAG-Lint/issues) with ideas, bugs,
 > or "I wish it could...".
 
-A Delphi code index + linter + refactorer (741 lint rules, 546 on by default, 166 auto-fixable) that AI assistants and the IDE query instead of grepping.
+A Delphi code index + linter + refactorer (741 lint rules, 544 on by default, 166 auto-fixable) that AI assistants and the IDE query instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -1185,7 +1185,7 @@ Win64 build.
 
 #### Lint
 
-**741 rules across 22 categories -- 583 built-in + 158 external `.scm`, 546
+**741 rules across 22 categories -- 583 built-in + 158 external `.scm`, 544
 enabled by default, 166 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1521,7 +1521,7 @@ CLI-only verbs).
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
 external `.scm`). Today: **741 rules across 22 categories -- 583
-built-in and 158 external `.scm`, 546 enabled by default, and 166 with an
+built-in and 158 external `.scm`, 544 enabled by default, and 166 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |

@@ -12,6 +12,7 @@ type
   public
     Name: string;
     Hits: Integer;
+    procedure Touch; virtual; abstract;
   end;
 
 implementation

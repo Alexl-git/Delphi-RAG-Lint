@@ -7,6 +7,7 @@ type
   public
     Count: Integer;
     Plain: Integer;
+    procedure Touch; virtual; abstract;
   end;
 
 implementation

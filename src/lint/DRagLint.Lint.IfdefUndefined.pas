@@ -28,7 +28,7 @@ unit DRagLint.Lint.IfdefUndefined;
 // the .dpr. The compiler scopes a $DEFINE to the module that contains it, so
 // such a define never reaches this unit and the branch here really is dead.
 //
-// CONSERVATIVE EXITS (no finding rather than a guess):
+// INTENTIONAL OFF SWITCHES (FPFIX25-10): a symbol with no near spelling among the defined ones that the\r\n// files of the run test two or more times is a deliberate OFF switch (TRACE_CODESITE, ARM_NO_VFP_USE) and is\r\n// silent; a once-tested symbol, and any symbol with a did you mean neighbour, still fires.\r\n//\r\n// CONSERVATIVE EXITS (no finding rather than a guess):
 //   * no .dproj known -> the caller does not run the rule at all;
 //   * a {$I} include that cannot be found beside the unit, beside the .dproj
 //     or on the .dproj's literal (macro-free) include/search paths -> the whole
@@ -241,6 +241,8 @@ const
   MAX_INCLUDE_DEPTH = 16;
   // Largest edit distance for which a "did you mean" suggestion is offered.
   MAX_SUGGEST_DISTANCE = 2;
+  { FPFIX25-10: tests of one unhinted symbol across the run that make it a deliberate OFF switch, not a typo }
+  OFF_SWITCH_MIN_TESTS = 2;
   // Shortest symbol a suggestion is offered for: at distance 2 a three-letter
   // name is "near" half the define list.
   MIN_SUGGEST_LENGTH = 4;
@@ -692,6 +694,10 @@ var
   Hint       : string;
   ProjName   : string;
   Sets       : TScanSets;
+  Unhinted   : TList<Integer>;
+  SymUses    : TDictionary<string, Integer>;
+  UseCount   : Integer;
+  UnhintedIdx: Integer;
 begin
   Result:= nil;
   if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
@@ -702,6 +708,8 @@ begin
   Visited    := TDictionary<string, Byte>.Create;
   Tests      := TList<TConditionalTest>.Create;
   Findings   := TList<TLintFinding>.Create;
+  Unhinted   := TList<Integer>.Create;
+  SymUses    := TDictionary<string, Integer>.Create;
   try
     // Read the dproj ONCE for every file of the run.
     CollectDprojDefines(ADprojPath, ProjectDefs, nil);
@@ -745,10 +753,24 @@ begin
         if Hint <> '' then
           Finding.Message:= Finding.Message + Format(' (did you mean ''%s''?)', [Hint]);
         Findings.Add(Finding);
+        if Hint = '' then
+        begin
+          Unhinted.Add(Findings.Count - 1);
+          if SymUses.TryGetValue(Sym, UseCount) then Inc(UseCount) else UseCount:= 1;
+          SymUses.AddOrSetValue(Sym, UseCount);
+        end;
       end;
     end;
+    { FPFIX25-10: a symbol with no near spelling among the defined ones that the run tests twice or more is an
+      intentional OFF switch (TRACE_CODESITE, ARM_NO_VFP_USE), not a typo: a typo is spelled once and sits beside a
+      defined symbol. Such tests are dropped; a hinted test and a once-tested symbol keep their finding. }
+    for UnhintedIdx:= Unhinted.Count - 1 downto 0 do
+      if SymUses[LowerCase(Findings[Unhinted[UnhintedIdx]].SymbolName)] >= OFF_SWITCH_MIN_TESTS then
+        Findings.Delete(Unhinted[UnhintedIdx]);
     Result:= Findings.ToArray;
   finally
+    SymUses.Free;
+    Unhinted.Free;
     Findings.Free;
     Tests.Free;
     Visited.Free;

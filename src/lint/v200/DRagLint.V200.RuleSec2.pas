@@ -275,6 +275,11 @@ const
   PIPE_OUTBOUND = 'pipe_access_outbound';
   PIPE_DUPLEX = 'pipe_access_duplex';
   DESCRIPTOR_FIELD = '.lpsecuritydescriptor';
+  NAME_ANON_PIPE = 'createpipe';
+  { a routine that also creates one of these objects makes a NULL DACL reachable by name (2.5 FPFIX25-5) }
+  NAMED_OBJECT_CREATORS = '^(createnamedpipe|createmutex|createevent|createsemaphore|createfilemapping|createfile|createjobobject|' +
+    'createwaitabletimer|regcreatekey|createdirectory|createdesktop|createwindowstation|createprocess)';
+  TEST_UNIT = '(\bDUnitX\b|\bTestFramework\b|\bTTestCase\b|^\s*unit\s+[\w.]*Tests?\b)';
 
   MAX_HELPER_DEPTH = 3;
   MAX_PATH_DEPTH = 12;
@@ -835,6 +840,30 @@ class function TSec2AccessChecks.WorldDacl(const AFile: string; const ASrc: TByt
       IsNil(ASrc, AArgs[ARG_RIGHTS]);
   end;
 
+  { 2.5 FPFIX25-5: the NULL DACL sits in a routine whose only kernel object is an anonymous pipe (CreatePipe): a pipe with no
+    name cannot be opened by another user, the descriptor only lets the child process inherit the handle. }
+  function InAnonymousPipeRoutine(const ACall: TTSNode): Boolean;
+  begin
+    var LRoutine: TTSNode:= ACall.Parent;
+    while (not LRoutine.IsNull) and (LRoutine.NodeType <> N_ROUTINE) do
+      LRoutine:= LRoutine.Parent;
+    if LRoutine.IsNull then Exit(False);
+    var LCalls: TList<TTSNode>:= TList<TTSNode>.Create;
+    try
+      CollectOwn(LRoutine, [N_CALL], LCalls);
+      var LCreators: TRegEx:= TRegEx.Create(NAMED_OBJECT_CREATORS);
+      Result:= False;
+      for var LOther: TTSNode in LCalls do
+      begin
+        var LName: string:= LeafOf(ASrc, LOther.ChildByField(F_ENTITY));
+        if SameText(LName, NAME_ANON_PIPE) then Result:= True
+        else if LCreators.IsMatch(LName) then Exit(False);
+      end;
+    finally
+      LCalls.Free;
+    end;
+  end;
+
   { BuildExplicitAccessWithName(EA, 'EVERYONE', <write rights>, <not deny>, ..) }
   function IsWorldEntry(const AName: string; const AArgs: TArray<TTSNode>): Boolean;
   begin
@@ -858,13 +887,22 @@ begin
       var LName: string:= LeafOf(ASrc, LCall.ChildByField(F_ENTITY));
       var LArgs: TArray<TTSNode>:= ArgsOf(LCall);
       if IsNullDacl(LName, LArgs) then
-        Result:= Result + [Finding(LCall, 'A nil access list (a NULL DACL) gives full access to everyone')]
+      begin
+        if not InAnonymousPipeRoutine(LCall) then
+          Result:= Result + [Finding(LCall, 'A nil access list (a NULL DACL) gives full access to everyone')];
+      end
       else if IsWorldEntry(LName, LArgs) then
         Result:= Result + [Finding(LCall, 'This access entry gives write or full access to everyone')];
     end;
   finally
     LNodes.Free;
   end;
+end;
+
+{ True for a unit of a test framework (DUnitX / DUnit) or one named ...Test(s): a pipe or descriptor there is a test fixture. }
+function IsTestUnit(const ASrc: TBytes): Boolean;
+begin
+  Result:= TRegEx.IsMatch(TEncoding.ANSI.GetString(ASrc), TEST_UNIT, [roIgnoreCase, roMultiLine]);
 end;
 
 { True for @SA where the routine sets SA.lpSecurityDescriptor, and only to nil. }
@@ -887,6 +925,7 @@ const
   TEXT_INBOUND = 'other users cannot write to this inbound pipe, but another process can own the name first';
 begin
   var LFound: TArray<TLintFinding>:= nil;
+  if IsTestUnit(ASrc) then Exit(LFound);  // 2.5 FPFIX25-5: a test helper / fixture unit creates its pipes with the default descriptor
   EachRoutine(ASrc, ARoot,
     procedure(const ARoutine: TSec2Routine)
     begin

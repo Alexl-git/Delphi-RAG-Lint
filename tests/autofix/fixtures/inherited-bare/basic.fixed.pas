@@ -53,12 +53,12 @@ end;
 
 procedure TFoo.Run(const A: Integer; var B: string; C: Integer);
 begin
-  inherited Run(A, B, C);
+  inherited;
 end;
 
 procedure TFoo.Pair(X, Y: Integer);
 begin
-  inherited Pair(X, Y);
+  inherited;
 end;
 
 end.

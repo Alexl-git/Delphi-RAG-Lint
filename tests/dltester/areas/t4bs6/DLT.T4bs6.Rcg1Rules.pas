@@ -113,7 +113,7 @@ initialization
     'overlap ctor-dtor-name L8: near rules silent (others: none)',
     'overlap ctor-dtor-name L9: near rules silent (others: none)',
     'overlap ctor-dtor-name L16: near rules silent (others: none)',
-    'overlap ctor-dtor-name L17: near rules silent (others: destructor-without-override)',
+    'overlap ctor-dtor-name L17: near rules silent (others: none)',
     'fires grouped-declaration L8',
     'fires grouped-declaration L19',
     'grouped-declaration silent elsewhere in grouped-declaration (2 FIRE line(s))',

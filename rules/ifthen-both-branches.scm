@@ -1,3 +1,8 @@
+; FPFIX25-9: in the 3-argument patterns (A, B, B2) a CONSTANT-LOOKING identifier branch is inert too: a
+; prefixed enum / VCL constant (clGreen, mrOk, wrSignaled: 1-3 lowercase letters then a capital) or an
+; ALL_CAPS constant. Evaluating those costs nothing (IfThen(B, clGreen, clYellow)). A parenless FUNCTION
+; (Expensive, GetValue), a call, an index (A[0]), a member access and a dereference keep firing; the
+; 2-argument form (C) and identical branches (D) are unchanged.
 ; SysUtils.IfThen evaluates ALL arguments before calling -- unlike if/then/else.
 ; Side-effecting expressions (function calls, DB reads) in either branch always execute.
 ; Replace with a real if/then/else when branches have side effects.
@@ -41,7 +46,7 @@
       (_) @b1
       (_) @b2)) @warn
   (#eq? @fn "IfThen")
-  (#not-match? @b1 "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil)$")
+  (#not-match? @b1 "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil|(?-i:[a-z]{1,3}[A-Z][A-Za-z0-9_]*|[A-Z][A-Z0-9_]{2,}))$")
   (#not-oracle-via? @b1 "^(decl|inline)$")
   (#not-eq? @b1 @b2)
 )
@@ -54,8 +59,8 @@
       (_) @b1
       (_) @b2)) @warn
   (#eq? @fn "IfThen")
-  (#match?     @b1 "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil)$")
-  (#not-match? @b2 "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil)$")
+  (#match?     @b1 "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil|(?-i:[a-z]{1,3}[A-Z][A-Za-z0-9_]*|[A-Z][A-Z0-9_]{2,}))$")
+  (#not-match? @b2 "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil|(?-i:[a-z]{1,3}[A-Z][A-Za-z0-9_]*|[A-Z][A-Z0-9_]{2,}))$")
   (#not-oracle-via? @b2 "^(decl|inline)$")
   (#not-eq? @b1 @b2)
 )
@@ -72,7 +77,7 @@
       (_) @b2)) @warn
   (#eq? @fn "IfThen")
   (#oracle-via? @b1 "^(decl|inline)$")
-  (#not-match? @b2 "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil)$")
+  (#not-match? @b2 "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil|(?-i:[a-z]{1,3}[A-Z][A-Za-z0-9_]*|[A-Z][A-Z0-9_]{2,}))$")
   (#not-oracle-via? @b2 "^(decl|inline)$")
   (#not-eq? @b1 @b2)
 )

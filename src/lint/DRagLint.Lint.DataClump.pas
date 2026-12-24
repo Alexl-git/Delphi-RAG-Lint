@@ -57,6 +57,7 @@ uses
   System.SysUtils
   , System.IOUtils
   , System.Generics.Collections
+  , System.StrUtils
   , DRagLint.Query.Metrics { LoadMetrics -- the G-58 section this rule promotes }
   ;
 
@@ -71,6 +72,38 @@ const
   { FP-F2: a routine body of at most this many lines (header to end) that calls another routine of its group is a
     forwarding layer, not a carrier -- a one-statement wrapper is 4 lines, a guard plus the forward 6 }
   THIN_WRAPPER_MAX_LINES = 6;
+  { FPFIX25-10: the numeric scalar types: a group of exactly PARAM_GROUP_MIN_PARAMS parameters all of ONE of these is a
+    coincidence of shape (x, y, z / lsl, usl, sigma), not a missing record }
+  NUMERIC_TYPES: array[0..15] of string = ('integer', 'int64', 'cardinal', 'byte', 'word', 'smallint', 'shortint',
+    'longint', 'longword', 'uint64', 'nativeint', 'nativeuint', 'double', 'single', 'extended', 'real');
+  { FPFIX25-10: a tree-sitter node handle; every helper takes it beside the source text it indexes }
+  NODE_TYPES: array[0..1] of string = ('ttsnode', 'tsnode');
+  STRING_TYPE = 'string';
+
+{ The lower-case type of a 'name: type' group entry; '' when it has no colon. }
+function ParamType(const AParam: string): string;
+begin
+  var Colon: Integer:= AParam.IndexOf(':');
+  Result:= if Colon < 0 then '' else AParam.Substring(Colon + 1).Trim;
+end;
+
+{ FPFIX25-10: True when the group is a shape no record would fix: exactly three parameters of one numeric type, or a
+  tree-sitter node handle travelling with the source text it indexes. }
+function ScalarOrNodeShape(const AGroup: TParamGroup): Boolean;
+begin
+  var HasNode: Boolean:= False;
+  var HasText: Boolean:= False;
+  var SameNumeric: Boolean:= Length(AGroup.Params) = PARAM_GROUP_MIN_PARAMS;
+  var First: string:= ParamType(AGroup.Params[0]);
+  for var P in AGroup.Params do
+  begin
+    var T: string:= ParamType(P);
+    if MatchText(T, NODE_TYPES) then HasNode:= True;
+    if T = STRING_TYPE then HasText:= True;
+    if (T <> First) or not MatchText(T, NUMERIC_TYPES) then SameNumeric:= False;
+  end;
+  Result:= SameNumeric or (HasNode and HasText);
+end;
 
 { True when a project interface named in AHeritage declares a member named AName. }
 function InterfaceDeclares(const AStore: ISymbolStore; const AHeritage, AName: string): Boolean;
@@ -135,6 +168,7 @@ end;
 function FreeCarriers(const AStore: ISymbolStore; const AGroup: TParamGroup): TArray<TMetricSite>;
 begin
   Result:= nil;
+  if (Length(AGroup.Params) > 0) and ScalarOrNodeShape(AGroup) then Exit;
   for var P in AGroup.Params do
     if P.StartsWith(SENDER_PARAM) then Exit;
   var Syms: TArray<TSymbol>:= nil;

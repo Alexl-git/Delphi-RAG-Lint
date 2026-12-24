@@ -256,6 +256,11 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
   library is attached and a library-dependent rule was wanted (`--library-db none` writes no row). It takes no part in
   `--fail-on`, the baseline or the exit code. A consumer that counts or iterates the rows must skip it by its `rule` id
   (the same goes for the `third-party-skipped` row), never by position.
+  Since 2.5 a run notice `program-file-rules-not-run` (in `--notices-file`; same shape, `reason` = `no-program-file`, `rules` = {id: `not-run`})
+  is written when the index holds no program file (.dpr) and unit-used-by-no-unit, init-order-hazard or
+  finalization-after-dependency was wanted: those rules start at a program file, so a folder / library / section index
+  cannot run them (a project index can). The console prints the same note, the report has the line and the summary a
+  ` -- N program-file rule(s) not run (no .dpr)` suffix. Skip the row by its `rule` id like the others.
   Since 2.0 a second note row, `shared-unit-checks-withheld` (same shape, `reason` = `sibling-index-not-current`,
   `rules` = {id: `withheld`}, `projects` = {project name in lower case: checks withheld}), is written when an unused-symbol
   check on a unit that other projects list could not be decided because the index of one of them is missing or not fresh.
@@ -1766,6 +1771,14 @@ Example MCP client config (Claude Desktop / Cursor style):
 
 ---
 
+**Opposite style rules (2.5).** `missing-begin-end` (off) and `redundant-begin-end` (on) ask for opposite
+spellings of a one-statement body. In one run they never both fire: while `missing-begin-end` is enabled,
+`redundant-begin-end` stands down, so with every rule on the bracketed body is the clean spelling. `rules --json`
+says so with `"yields_to": "missing-begin-end"` on `redundant-begin-end` (the only rule that carries the field).
+An "every off-by-default rule" enable list built from `rules --json` that should keep the default
+no-brackets style leaves out each rule named by a `yields_to`. No other pair of shipped rules excludes each
+other on one construct (2.5 sweep).
+
 ## 4b. AutoFix (`--fix`)
 
 A subset of rules have a registered, mechanical quick-fix. `rules --json` marks
@@ -2220,7 +2233,7 @@ For ANY Delphi/Pascal symbol lookup ("find X", "where is Y called/used", "what i
   - **AUTHORITATIVE SET = PLATFORM LIBRARY + PROJECT DB, and nothing else (owner ruling 2026-08-13).** A project DB is built ONLY from that project's member units (which may live in several folders); the platform library DB covers RTL/VCL/third-party. Every OTHER database -- another project's DB above all -- is noise and misleading, and is not to be passed. This SUPERSEDES the old "repeat `--db` for cross-project questions" advice: a cross-project caller surfaced through an unverified name match, which is exactly the mechanism that wrote `dxXMLWriter`, `FireDAC.Comp.QBE`, `Spring.Data.ExpressionParser` and `System.JSON` into YADF's shared source on 2026-08-13.
   - **AUTHORITY IS PER-QUESTION, not per-database.** The library DB is the right answer for "which unit declares X" (`find-unit`, type resolution) and the WRONG answer for "who calls X" -- a name match against the RTL is not a caller. Do not read "authoritative" as "may contribute to any fact".
   - **A stale DB is not authoritative.** Before trusting an answer, the project DB must be fresh against its member units; if it is not, RESCAN rather than reporting. Freshness = per-file mtime/sha (already stored) plus a DB-level last-indexed stamp, and must account for units modified in the IDE but not yet saved. Design: `docs/superpowers/specs/2026-08-13-db-authority-and-freshness.md`.
-  - **`lint-all` reports only the project's own code, not everything the compile closure touched.** Ownership is declared in `<project folder>\_D-RAG\drag-lint-project.json` (key `ownRoots`, entries absolute or relative to that folder), defaulting to the project's own folder when the file is absent; since 1.54 an undeclared file outside it is still yours unless it is third-party (a vendored folder name, an IDE / manifest library path and not listed in the project file; `own_paths` / `vendored_folders` in `drag-lint-lint.json` correct that, wiki page v154-own-filter). An optional `excludeRoots` array (same path rules) carves a vendored subfolder out of an owned root, e.g. `{ "ownRoots": ["."], "excludeRoots": ["vendor"] }`; a non-array `excludeRoots`, or one covering every own root, is a usage error (exit 2) like an empty `ownRoots`. A vendored/third-party root is reported as skipped (named, with its file count), not silently dropped (`--json` ends with a `third-party-skipped` note row, no finding); pass `--lint-third-party` to restore the old unscoped count.
+  - **`lint-all` reports only the project's own code, not everything the compile closure touched.** Ownership is declared in `<project folder>\_D-RAG\drag-lint-project.json` (key `ownRoots`, entries absolute or relative to that folder), defaulting to the project's own folder when the file is absent; since 1.54 an undeclared file outside it is still yours unless it is third-party (a vendored folder name, an IDE / manifest library path and not listed in the project file; `own_paths` / `vendored_folders` in `drag-lint-lint.json` correct that, wiki page v154-own-filter). An optional `excludeRoots` array (same path rules) carves a vendored subfolder out of an owned root, e.g. `{ "ownRoots": ["."], "excludeRoots": ["vendor"] }`; a non-array `excludeRoots`, or one covering every own root, is a usage error (exit 2) like an empty `ownRoots`. A vendored/third-party root is reported as skipped (named, with its file count), not silently dropped (`--json` ends with a `third-party-skipped` note row, no finding); pass `--lint-third-party` to restore the old unscoped count. `god-class` alone also skips a vendored unit when there is no project (folder index), by the same signals; `"god_class_include_vendored": true` in `drag-lint-lint.json` or `--lint-third-party` reports it.
 - **Scan TYPE and MODE are two independent axes.** TYPE is *declared* by the target in the manifest: an `include` entry ending `.dpr`/`.dproj` makes a **Project** section, a folder makes a **Library** section. MODE is *chosen* per run: `--rebuild` (from scratch) or `--recompile` (incremental, the default).
   - A **project index is exactly the compile closure**: the `.dproj` members + transitively-used project-local units + each unit's sibling `.dfm` + `{$I}` includes + the project file. Units on a Delphi Library/Browsing path are EXCLUDED (they belong to the library index), and loose unreferenced files sitting in the project folder are EXCLUDED.
 - index manifest: named-DB config in `...\dll-win64\drag-lint.json` (`settings`+`indexes`). Build all: `drag-lint index --all --jobs 0`; preview: `... index --all --dry-run`; one section: `... index --all --only <Section>`. Consumers (query/lsp/serve/graph) auto-select DBs from the manifest + platform when no `--db` is given.

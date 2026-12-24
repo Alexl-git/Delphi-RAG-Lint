@@ -625,7 +625,22 @@ var
     Txt: string;
     Seen: TDictionary<string, Integer>;
     FirstLine: Integer;
+    ElseTxt: string;
+    InElse: Boolean;
   begin
+    { The else part is a run of bare siblings between kElse and kEnd, not a node (Analysis.Cfg). An arm whose body equals
+      it is a listed member of an exhaustive enumeration, not a duplicate to merge (FPFIX25-2). }
+    ElseTxt:= '';
+    InElse:= False;
+    for I:= 0 to N.NamedChildCount - 1 do
+    begin
+      Arm:= N.NamedChild(I);
+      if Arm.NodeType = 'kElse' then InElse:= True
+      else if InElse and (Arm.NodeType <> 'kEnd') and (Arm.NodeType <> 'comment') then
+        ElseTxt:= ElseTxt + ' ' + NodeText(Arm, Src);
+    end;
+    ElseTxt:= Squash(ElseTxt);
+    while (ElseTxt <> '') and (ElseTxt[Length(ElseTxt)] = ';') do ElseTxt:= Trim(Copy(ElseTxt, 1, Length(ElseTxt) - 1));
     Seen:= TDictionary<string, Integer>.Create;
     try
       for I:= 0 to N.NamedChildCount - 1 do
@@ -636,7 +651,7 @@ var
         if Body.IsNull then Continue;
         Txt:= Squash(NodeText(Body, Src));
         while (Txt <> '') and (Txt[Length(Txt)] = ';') do Txt:= Trim(Copy(Txt, 1, Length(Txt) - 1));
-        if Txt = '' then Continue;
+        if (Txt = '') or (Txt = ElseTxt) then Continue;
         if Seen.TryGetValue(Txt, FirstLine) then
           EmitAt(Arm, 'case-same-branches',
             Format('Case branch has the same body as the branch at line %d; merge the labels', [FirstLine]),
@@ -653,8 +668,8 @@ var
   procedure CheckIndent(const AParent: TTSNode);
   var
     I, J, Indent, NextIndent: Integer;
-    IKind, NKind: Char;
-    Stmt, Body, Nxt: TTSNode;
+    IKind, NKind, PKind: Char;
+    Stmt, Body, Nxt, Prv, Fst: TTSNode;
     T: string;
   begin
     for I:= 0 to AParent.NamedChildCount - 1 do
@@ -679,6 +694,32 @@ var
       Indent    := LeadingIndent(PF.RawSrc, Integer(Stmt.StartByte), IKind);
       NextIndent:= LeadingIndent(PF.RawSrc, Integer(Nxt.StartByte), NKind);
       if (Indent < 0) or (NextIndent < 0) then Continue;
+      if IndentDeeper(Indent, IKind, NextIndent, NKind) then
+      begin
+        { The statement before the if and the block's first statement both sit where Nxt sits, so the if is the mis-indented one: blame it, not its aligned sibling. }
+        Prv:= Default(TTSNode);
+        for J:= I - 1 downto 0 do
+          if AParent.NamedChild(J).NodeType <> 'comment' then
+          begin
+            Prv:= AParent.NamedChild(J);
+            Break;
+          end;
+        Fst:= Default(TTSNode);
+        for J:= 0 to I - 1 do
+          if (AParent.NamedChild(J).NodeType <> 'comment') and (not ((Length(AParent.NamedChild(J).NodeType) > 1)
+             and (AParent.NamedChild(J).NodeType[1] = 'k') and CharInSet(AParent.NamedChild(J).NodeType[2], ['A'..'Z']))) then
+          begin
+            Fst:= AParent.NamedChild(J);
+            Break;
+          end;
+        if (not Prv.IsNull) and (not Fst.IsNull) and (Prv.EndPoint.Row < Stmt.StartPoint.Row)
+          and (LeadingIndent(PF.RawSrc, Integer(Prv.StartByte), PKind) = NextIndent) and (PKind = NKind)
+          and (LeadingIndent(PF.RawSrc, Integer(Fst.StartByte), PKind) = NextIndent) and (PKind = NKind) then
+        begin
+          EmitAt(Stmt, 'misleading-indentation', 'Statement is indented less than the statements around it', 'warning');
+          Continue;
+        end;
+      end;
       if IndentDeeper(Indent, IKind, NextIndent, NKind) then
         EmitAt(Nxt, 'misleading-indentation',
           Format('Statement is indented as if controlled by the %s at line %d, but it is not',

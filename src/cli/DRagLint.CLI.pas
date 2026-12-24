@@ -770,6 +770,7 @@ function LintLibraryDb     (const AArgs: TArgs): string        ; forward;
 function CondSelectLibraryDbs(const AArgs: TArgs; const APlatform: string): TArray<string>; forward;
 function CondSeedKeyOf(const AOptions, AFingerprint, AProfileDigest: string): string; forward; { 1.70 LIBSPEED2: the seed key of index --all too }
 function IndexerFingerprint(const AStore: ISymbolStore; APreprocess: Boolean; const APlatform, ACfgLimb: string): string; forward;
+function StoreHasProgramFile(const AStore: ISymbolStore): Boolean; forward; { 2.5 DPRLESSRULES25 }
 function ResolveFrameworkContextDb(const AArgs: TArgs; const APathsToScan: TArray<string>): string; forward;
 function MakeSiblingStoreResolver(const AArgs: TArgs;
   const AKeepAlive: TList<ISymbolStore>;
@@ -1049,6 +1050,12 @@ const
   PR_REPORT_VERB = 'pr-report';
   { The --json note row of the library rules a run could not do: a note, not a finding (no part in --fail-on, the baseline or the exit code). }
   LIBRARY_RULES_ROW = 'library-rules-not-run';
+  { 2.5 DPRLESSRULES25: the --json note row of the rules that grade a program file (.dpr) when the index holds none. }
+  PROGRAM_FILE_RULES_ROW = 'program-file-rules-not-run';
+  { Every rule whose collector starts at a program file: unit-used-by-no-unit grades the units a .dpr lists; init-order-hazard and
+    finalization-after-dependency walk the unit order from the .dpr's uses list (an index holding no .dpr has no root and yields
+    nothing, DRagLint.Lint.InitSections). Read from the collectors, pinned by DLT.V250dprlessrules25. A .dpk is not a root. }
+  PROGRAM_FILE_RULES: array[0..2] of string = ('unit-used-by-no-unit', 'init-order-hazard', 'finalization-after-dependency');
 
 /// <summary>Prints the own help of a menu verb (menu-tree --help / menu-drift --help): the `help` line of its surface in features\entries\menu-tree.json, not the global banner.</summary>
 /// <param name="AVerb">menu-tree or menu-drift.</param>
@@ -6377,6 +6384,7 @@ var
   GScanT     : array[0..SCAN_SLOTS - 1] of Int64; { compute ticks per slot   }
   GScanN     : array[0..SCAN_SLOTS - 1] of Int64; { files the slot ran on    }
   GScanAppend: Int64;                             { pooled cost of the appends }
+  GProjectRulesSkipped: Integer;                  { 2.5 PROFILECERT25: project-rule ids the run did not hand TProjectLintRules.Run }
   GScanPrev  : Int64;                             { start of the current slot  }
   GScanTgt   : TList<TLintFinding>;               { the scan's findings; nil outside the loop }
 
@@ -12840,12 +12848,17 @@ end; // function
   same catalogue the linter runs, so review-marker-malformed never calls a loaded external rule "not a rule id".
   Pinned by the DLTester twin DLT.T4cs3.MarkerRulesDir.
 
-  AAccepted, when given, receives every finding a marker or an ignore directive suppressed (team-export). }
+  AAccepted, when given, receives every finding a marker or an ignore directive suppressed (team-export).
+
+  ARulesNotEvaluable (FPFIX25-8) names rules the scanned store cannot evaluate at all (FinalizeAndOutput:
+  unit-used-by-no-unit when a lint-all store holds no .dpr); an unaccounted marker for one is not reported unused.
+  Unlike AUnjudgedRules it does not switch on the file-scoped behaviour. }
 function ApplyLineMarkers(const AFindings: TArray<TLintFinding>;
   const AScannedFiles: TArray<string> = nil;
   AReviewMaxAgeDays: Integer = REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS;
   const AUnjudgedRules: TArray<string> = nil; AUnion: TMarkerUnion = nil;
-  const ARulesDir: string = ''; AAccepted: TList<TLintFinding> = nil): TArray<TLintFinding>;
+  const ARulesDir: string = ''; AAccepted: TList<TLintFinding> = nil;
+  const ARulesNotEvaluable: TArray<string> = nil): TArray<TLintFinding>;
 const
   { Rules that count a comment as content, so the marker itself stops them
     firing. Measured, not assumed -- see the note at the unused-marker scan. }
@@ -13443,6 +13456,9 @@ begin
               have accounted its marker, so "no longer matches" would be a claim the
               run has no evidence for. See LintUnjudgedMarkerRules. }
             if MatchStr(LowerCase(M.RuleId), AUnjudgedRules) then Continue;
+            { FPFIX25-8: a rule the scanned store cannot evaluate at all (unit-used-by-no-unit on a folder index
+              with no .dpr) -- the same "no evidence" argument, for a lint-all run. }
+            if MatchStr(LowerCase(M.RuleId), ARulesNotEvaluable) then Continue;
             { A TYPE-SCOPE marker (ENUMRULES) reviews findings that may sit in
               OTHER units -- the casts of an enum declared here. A file-scoped run
               (AUnjudgedRules is never nil there) did not evaluate those units, so
@@ -15267,6 +15283,16 @@ var
   RemeasuredSeen: Integer        ; { NOISEFIX-167: review-marker-remeasured hints before the config filter }
   EdgeCensus: TEdgeCensus        ; { 2.2 LSPLINT: which call edges this run read (guards 1 and 3) }
 
+  { FPFIX25-8: the rules a `lint-all` over this store CANNOT evaluate, so a dl:ok naming one is not judged unused.
+    unit-used-by-no-unit grades the units a program file (.dpr) lists; a folder index with no .dpr never runs it
+    (236 of 559 DLT.Area.* manifests carried a marker for it and read unused). nil elsewhere. }
+  function RulesNotEvaluableHere: TArray<string>;
+  begin
+    Result:= nil;
+    if (not Assigned(AStore)) or not SameText(AArgs.Command, 'lint-all') then Exit;
+    if not StoreHasProgramFile(AStore) then Result:= TArray<string>.Create(PROGRAM_FILE_RULES[0], PROGRAM_FILE_RULES[1], PROGRAM_FILE_RULES[2]);
+  end;
+
   { NOISEFIX-167: True when the rule a review-marker-unused hint is about (its message names
     it as `dl:ok marker for "<id>"`) is kept by this run's config. A hint whose rule cannot be
     read from the message is kept, as before. }
@@ -15448,7 +15474,7 @@ begin
       end);
     AFindings:= ApplyLineMarkers(AFindings, ScopedScan,
       Cfg.ThresholdFor('review-marker-reason-unreviewed', REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS), AUnjudgedRules, AMarkerUnion,
-      AArgs.RulesDir, AcceptedList);
+      AArgs.RulesDir, AcceptedList, RulesNotEvaluableHere);
     if AcceptedList <> nil then Accepted:= AcceptedList.ToArray;
   finally
     AcceptedList.Free;
@@ -16569,6 +16595,9 @@ begin
         O.AddPair('fix_opt_in', TJSONBool.Create(False)); // deprecated: every fix is on by default (1.37.0); emitted for the IDE plugin
         { 1.52 IDXRANGE2: true = the fix runs only when --fix-rule names the rule (never in a batch fix) }
         O.AddPair('fix_manual_only', TJSONBool.Create(IsFixManualOnly(R.Id)));
+        { 2.5 RULECONFLICT25: the opposite-style rule this one stands down for when both are enabled }
+        var YieldsTo: string:= RuleYieldsTo(R.Id);
+        if YieldsTo <> '' then O.AddPair('yields_to', YieldsTo);
         AddParamsJson(O, R.Params);
         O.AddPair('compliance', ComplianceToJson(R.Compliance, True));
         { 1.38 two-way modernize: the gate's inputs, and whether the rule runs by
@@ -16822,6 +16851,24 @@ begin
     if MatchText(Want, AIds) then Result:= (Result + ',' + Want).TrimLeft([',']);
 end;
 
+{ 2.5 PROFILECERT25: the project-rule ids (LINT_GATE_PROJECT_RULES) this run keeps, for TProjectLintRules.Run's
+  comma-list narrowing, so a rule block whose findings the report filter (--profile, --disable, the config,
+  default-off) would drop is not entered. An id that needs an opt-in (PROJECT_RULES_OPTIN_GATED) and has none is
+  not listed: Run would not have computed it either, and listing it WOULD opt it in.
+  AList = '' with a True result means every id is kept (Run with no list, as before); False = none kept, skip Run. }
+function ProjectRulesKept(const AKept: TFunc<string, Boolean>; const AOptIn: TArray<string>; out AList: string): Boolean;
+begin
+  AList:= '';
+  var Dropped: Integer:= 0;
+  for var Id: string in LINT_GATE_PROJECT_RULES do
+    if AKept(Id) and (not MatchText(Id, PROJECT_RULES_OPTIN_GATED) or MatchText(Id, AOptIn)) then
+      AList:= (AList + ',' + Id).TrimLeft([','])
+    else
+      Inc(Dropped);
+  GProjectRulesSkipped:= Dropped;
+  if Dropped = 0 then AList:= '';
+  Result:= (AList <> '') or (Dropped = 0);
+end;
 { True when at least one taint rule survives this run's config (--disable, the
   config's disabled list, a marker): the taint stage is the most expensive pass and
   runs not at all when every rule it emits would be dropped. }
@@ -19227,7 +19274,7 @@ begin
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_TYPE_AWARE) and (not FlowIsLibrary) then
       begin
         TraceLintChecker('type-aware');
-        for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware(EffPath, FlowStore, FlowFid, FlowLibStore) do
+        for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware(EffPath, FlowStore, FlowFid, FlowLibStore, GateKept) do { 2.5 PROFILECERT26: a dropped id's branch is not computed }
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       end;
       { v0.49: FireDAC Open/ExecSQL vs SQL-kind mismatch }
@@ -19235,7 +19282,7 @@ begin
       { v0.50: object created + freed without try-finally (leak on exception) }
       if LintGateOpen(NarrowRule, GateKept, ['unprotected-object-free']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnprotectedFree(EffPath);
       { v0.52: use of an object after X.Free (dangling reference) }
-      if LintGateOpen(NarrowRule, GateKept, ['use-after-free']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUseAfterFree(EffPath);
+      if LintGateOpen(NarrowRule, GateKept, ['use-after-free']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUseAfterFree(EffPath, FlowStore, FlowLibStore);
       { v0.56: UI access inside a TThread.Execute (not thread-safe) }
       if LintGateOpen(NarrowRule, GateKept, ['ui-access-in-thread']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUiThread(EffPath);
       { v0.61: unit-level global variable whose type is the form class -- potential leak }
@@ -19340,7 +19387,7 @@ begin
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_DEAD_CODE) then
         for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
           EffPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),
-          Cfg.ThresholdFor('message-chain', 4), FlowStore, FlowFid, FlowLibStore, Cfg.ThresholdFor('unused-parameter-skip-empty-body', 1) <> 0) do
+          Cfg.ThresholdFor('message-chain', 4), FlowStore, FlowFid, FlowLibStore, Cfg.ThresholdFor('unused-parameter-skip-empty-body', 1) <> 0, GateKept) do { 2.5 PROFILECERT26 }
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { Clippy-parity wave (L0): the seven new per-file checker units. }
       TraceLintChecker('controlflow');
@@ -23609,6 +23656,65 @@ begin
     Result:= Result + [Trim(Id)];
 end;
 
+/// <summary>2.5 DPRLESSRULES25: whether an index holds a program file (.dpr), the root the PROGRAM_FILE_RULES start at.</summary>
+/// <param name="AStore">The scanned index; nil has none.</param>
+/// <returns>True when a .dpr is among the indexed files.</returns>
+function StoreHasProgramFile(const AStore: ISymbolStore): Boolean;
+begin
+  Result:= False;
+  if not Assigned(AStore) then Exit;
+  for var Fid: Int64 in AStore.GetAllFileIds do
+    if SameText(ExtractFileExt(AStore.GetFilePath(Fid)), '.dpr') then Exit(True);
+end;
+
+type
+  /// <summary>2.5 DPRLESSRULES25: the program-file rules a lint-all run wanted over an index that holds no .dpr.</summary>
+  TProgramFileRulesNotRun = record
+    /// <summary>The wanted rules of PROGRAM_FILE_RULES, catalog order.</summary>
+    Ids: TArray<string>;
+    /// <summary>The note, e.g. 'lint-all: note: no program file (.dpr) in this index: 1 rule(s) NOT RUN: unit-used-by-no-unit -- ...'.</summary>
+    /// <returns>'' when Ids is empty.</returns>
+    function NoteLine: string;
+    /// <summary>The --json note row: rule 'program-file-rules-not-run', severity info, reason 'no-program-file',
+    /// "rules": {"&lt;id&gt;": "not-run"}. The caller owns the object.</summary>
+    /// <returns>The row; nil when Ids is empty.</returns>
+    function JsonRow: TJSONObject;
+  end;
+
+function TProgramFileRulesNotRun.NoteLine: string;
+begin
+  if Length(Ids) = 0 then Exit('');
+  Result:= Format('lint-all: note: no program file (.dpr) in this index: %d rule(s) NOT RUN: %s -- they grade the units a program file lists; ' +
+    'index with --project <App.dproj> (or add the .dpr) to run them', [Length(Ids), string.Join(', ', Ids)]);
+end;
+
+function TProgramFileRulesNotRun.JsonRow: TJSONObject;
+begin
+  if Length(Ids) = 0 then Exit(nil);
+  Result:= TJSONObject.Create;
+  AddNoteRowPairs(Result, PROGRAM_FILE_RULES_ROW, NoteLine, 'no-program-file');
+  var Rules: TJSONObject:= TJSONObject.Create;
+  for var Id: string in Ids do Rules.AddPair(Id, 'not-run');
+  Result.AddPair('rules', Rules);
+end;
+
+/// <summary>2.5 DPRLESSRULES25: the program-file rules this lint-all run wants over an index with no .dpr.</summary>
+/// <param name="AArgs">The run's arguments: --rule / --rules narrow "wanted" as in LibraryRulesNotRun.</param>
+/// <param name="ACfg">The run's lint config (enable / disable over the catalog default).</param>
+/// <param name="AStore">The scanned index.</param>
+/// <returns>Empty Ids when the index holds a .dpr; else the wanted rules of PROGRAM_FILE_RULES.</returns>
+function ProgramFileRulesNotRun(const AArgs: TArgs; const ACfg: TLintConfig; const AStore: ISymbolStore): TProgramFileRulesNotRun;
+begin
+  Result:= Default(TProgramFileRulesNotRun);
+  if StoreHasProgramFile(AStore) then Exit;
+  var Listed: TArray<string>:= AskedRuleIds(AArgs);
+  for var Info: TRuleInfo in TRuleCatalog.BuiltinRegistry do
+  begin
+    if not MatchText(Info.Id, PROGRAM_FILE_RULES) then Continue;
+    var Wanted: Boolean:= if Assigned(Listed) then MatchText(Info.Id, Listed) else ACfg.ShouldKeep(Info.Id, not Info.DefaultEnabled);
+    if Wanted then Result.Ids:= Result.Ids + [Info.Id];
+  end;
+end;
 /// <summary>1.70 LIBWARN: the library-dependent rules this lint-all run wants while it has no platform library.</summary>
 /// <param name="AArgs">The run's arguments: --rule / --rules narrow "wanted" as in ProjectRulesNotRun.</param>
 /// <param name="ACfg">The run's lint config (enable / disable over the catalog default).</param>
@@ -25025,6 +25131,8 @@ begin
     FinalizeAndOutput, so the class-metrics and taint gates reuse this one scan. }
   var RunMarked: TArray<string>:= MarkedRuleIds(FilePaths);
   var FlowKeep: TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, RunMarked);
+  DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.ResetRuleCounters; { 2.5 PROFILECERT26: per-run rule-work counters }
+  DRagLint.Diagnostics.AstChecks.TAstChecker.ResetTypeAwareCounters;
   V151Wanted:= V151Wanted and LintGateOpen(Nr, FlowKeep, V151Ids); { TAILS168: every v151 id dropped -> no dispatch }
   { DEC-13: lint-all listens for a maintenance stand-down; the scan stops between files.
     1.52 B17: --no-stand-down keeps a measurement run whole -- no channel, so BatchStandDownTaken stays False. }
@@ -25113,7 +25221,7 @@ begin
           for F in RoutineMetricFindings(PasPath, 'method-too-long', Cfg) do ScanList.Add(F);
         ScanMark(8);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_TYPE_AWARE) then
-          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware(PasPath, Store, ScanFid, LibStore) do { v11 (M1): exact type resolution }
+          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware(PasPath, Store, ScanFid, LibStore, FlowKeep) do { v11 (M1): exact type resolution; 2.5 PROFILECERT26: a dropped id's branch is not computed }
             ScanList.Add(F);
         ScanMark(9);
         if LintGateOpen(Nr, FlowKeep, ['firedac-open-execsql-mismatch']) then
@@ -25121,7 +25229,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, ['unprotected-object-free']) then
           ScanAdd(11, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnprotectedFree          (PasPath));
         if LintGateOpen(Nr, FlowKeep, ['use-after-free']) then
-          ScanAdd(12, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUseAfterFree             (PasPath));
+          ScanAdd(12, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUseAfterFree             (PasPath, Store, LibStore));
         if LintGateOpen(Nr, FlowKeep, ['ui-access-in-thread']) then
           ScanAdd(13, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUiThread                 (PasPath));
         if LintGateOpen(Nr, FlowKeep, ['global-form-variable']) then
@@ -25181,7 +25289,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_DEAD_CODE) then
           for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
             PasPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),  // dl:ok large-magic-number@489a -- REVIEWED 2026-12-03 INT-165: catalog default thresholds passed through ThresholdFor (the config overrides them)
-            Cfg.ThresholdFor('message-chain', 4), Store, ScanFid, LibStore, Cfg.ThresholdFor('unused-parameter-skip-empty-body', 1) <> 0) do ScanList.Add(F);
+            Cfg.ThresholdFor('message-chain', 4), Store, ScanFid, LibStore, Cfg.ThresholdFor('unused-parameter-skip-empty-body', 1) <> 0, FlowKeep) do ScanList.Add(F); { 2.5 PROFILECERT26 }
         ScanMark(35);  // dl:ok magic-literal@4d39, large-magic-number@4d39 -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
         { Clippy-parity wave (L0): the seven new per-file checker units. }
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_CONTROL_FLOW) then
@@ -25299,6 +25407,14 @@ begin
     for var PLine: string in TV151Dispatch.ProfileLines({AProject=}False, V151_PROFILE_TOP) do  { 1.68 LINTPERF3: the V151Dispatch.CheckFile row by lane }
       Writeln(ErrOutput, '      v151 lane ' + PLine);
     Writeln(ErrOutput, Format('    v151 keep-filter: %d rule request(s) skipped', [V151KeepDropped])); { 2.4 PROFILECERT24 }
+    Writeln(ErrOutput, Format('    project-rule keep-filter: %d id(s) not run', [GProjectRulesSkipped])); { 2.5 PROFILECERT25 }
+    { 2.5 PROFILECERT26: the dead-code and type-aware ids whose work ran, with the files it ran on }
+    for var CkId: string in LINT_GATE_DEAD_CODE do
+      if DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.RuleEnteredFiles(CkId) > 0 then
+        Writeln(ErrOutput, Format('      checker-rule dead-code/%s entered on %d file(s)', [CkId, DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.RuleEnteredFiles(CkId)]));
+    for var CkId: string in LINT_GATE_TYPE_AWARE do
+      if DRagLint.Diagnostics.AstChecks.TAstChecker.TypeAwareRuleEnteredFiles(CkId) > 0 then
+        Writeln(ErrOutput, Format('      checker-rule type-aware/%s entered on %d file(s)', [CkId, DRagLint.Diagnostics.AstChecks.TAstChecker.TypeAwareRuleEnteredFiles(CkId)]));
     Writeln(ErrOutput, Format('    %-28s %9.4f s  <-- the quadratic accumulation, measured at last',
       ['(Findings append)', GScanAppend / TStopwatch.Frequency]));
     Writeln(ErrOutput, Format('      %-26s %d bound-ref lookup(s), %d store read(s)',
@@ -25535,9 +25651,13 @@ begin
     if AArgs.RuleList <> '' then OptIn:= OptIn + AArgs.RuleList.Split([',']); { v1511 B16: each listed id, as one }
     { D17: entered only when --rule can be one of its ids, and HANDED the
       rule so it narrows inside -- the same two halves `lint` uses. }
-    if LintRuleWants(Nr, LINT_GATE_PROJECT_RULES) then
+    var ProjRules: string:= LintListedRules(Nr, LINT_GATE_PROJECT_RULES);
+    var ProjWanted: Boolean:= LintRuleWants(Nr, LINT_GATE_PROJECT_RULES);
+    if ProjWanted and (Nr = '') then { 2.5 PROFILECERT25: hand Run the project ids this run keeps -- a rule block the filter would empty is not entered }
+      ProjWanted:= ProjectRulesKept(FlowKeep, OptIn, ProjRules);
+    if ProjWanted then
       Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
-        Store, LintListedRules(Nr, LINT_GATE_PROJECT_RULES), MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,
+        Store, ProjRules, MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,
         MakeSiblingProjectLister(AArgs), Cfg.EffectiveIdeRequiredUnits, V151Counterpart);
     { E18 T16: a circular-uses message ends in a `cycles --fix` pointer; --project names the real
       project in it instead of the placeholder (the stem stays the finding's anchor unit). }
@@ -25719,6 +25839,9 @@ begin
     (datamodule-form-global: 0 for 75 on Loader2025). Counted in the summary line; named in the report and in a --json
     note row (not on the console: text consumers grep finding lines by rule id); the exit code is unchanged. }
   var LibNotRun: TLibraryRulesNotRun:= LibraryRulesNotRun(AArgs, Cfg, (if LibStore = nil then '' else LibDb)); { a stale-schema library is not opened }
+  { 2.5 DPRLESSRULES25: an index with no .dpr cannot run the program-file rules: said, never silent. }
+  var ProgNotRun: TProgramFileRulesNotRun:= ProgramFileRulesNotRun(AArgs, Cfg, Store);
+  if Length(ProgNotRun.Ids) > 0 then EmitNoteLine(AArgs, ProgNotRun.NoteLine);
   var LibDeclined: Boolean:= (Length(AArgs.LibraryDbs) > 0) and SameText(AArgs.LibraryDbs[0], 'none');
   { Used-unit resolvability (used-unit-not-resolvable) }
   LintPhase('used-unit-resolvable');
@@ -25818,6 +25941,28 @@ begin
     end;
     SetLength(Ours, OursCount);
     Findings:= Ours;
+  end;
+  { 2.5 GODCLASSVENDOR25: god-class (and only it) skips a vendored / third-party unit. Judge above already dropped
+    those of a project run; this is the folder-index run (no project, Judge says srOwn), by the same signals
+    (TOwnFilter.VendoredReason). lint-all --lint-third-party and the lint config god_class_include_vendored bring them back. }
+  if not (AArgs.LintThirdParty or Cfg.GodClassIncludeVendored) then
+  begin
+    var GodKept: TArray<TLintFinding>;
+    SetLength(GodKept, Length(Findings));
+    var GodN: Integer:= 0;
+    for F in Findings do
+    begin
+      var Why: TSkipReason:= srOwn;
+      if SameStr(F.RuleId, 'god-class') then Why:= OwnFilter.VendoredReason(F.FilePath);
+      if Why = srOwn then  // dl:ok string-equality-comparison -- REVIEWED 2026-12-23: Why is a TSkipReason enum, not a string
+      begin
+        GodKept[GodN]:= F;
+        Inc(GodN);
+      end
+      else if (ScopeSet = nil) or ScopeSet.ContainsKey(ScopeKey(F.FilePath)) then OwnFilter.NoteFinding(F.FilePath, F.RuleId, Why);  // dl:ok nil-comparison@99c9 -- same scope test as the ownership filter above; ScopeSet is a dictionary object, Assigned adds nothing
+    end;
+    SetLength(GodKept, GodN);
+    Findings:= GodKept;
   end;
   { 1.54 OWNFILTER: how many findings, and why -- the same lines on the console and in the report }
   for var DropLine: string in OwnFilter.SummaryLines do
@@ -25940,6 +26085,7 @@ begin
         [Length(ASurv), EC, WC, IC, HC, Length(FilePaths)]) + OwnFilter.SummarySuffix
         + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else '') { 1.67 TAILS167-LINT T1 }
         + LibNotRun.SummarySuffix { 1.70 LIBWARN }
+        + (if Length(ProgNotRun.Ids) > 0 then Format(' -- %d program-file rule(s) not run (no .dpr)', [Length(ProgNotRun.Ids)]) else '') { 2.5 DPRLESSRULES25 }
         + Withheld.SummarySuffix; { 1.71 DOCFIX }
       OL:= TStringBuilder.Create;
       try
@@ -26015,6 +26161,7 @@ begin
         for FF in ASurv do OL.AppendLine(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
         OL.AppendLine(Summary);
         if not LibNotRun.IsEmpty then OL.AppendLine(LibNotRun.NoteLine); { 1.70 LIBWARN: the rules, by name }
+        if Length(ProgNotRun.Ids) > 0 then OL.AppendLine(ProgNotRun.NoteLine); { 2.5 DPRLESSRULES25 }
         if Withheld.Total > 0 then OL.AppendLine(Withheld.NoteLine); { 1.71 DOCFIX: rules and projects, by name }
         { Fix 1 (2026-08-11 review): the skip-block ("N file(s) outside the
           project's own roots skipped" + per-root breakdown) used to reach only
@@ -26055,7 +26202,7 @@ begin
     AArgs.ChangedSince, { the review-marker-* hints are narrowed to it too (v159 LINTCLI) }
     { 1.70 LIBWARN: asked only on the --json path, which owns the row. --library-db none declares "no library" and
       keeps the JSON document as it was (the warning line is silenced the same way); the text note still says it. }
-    function: TArray<TJSONObject> begin Result:= [(if LibDeclined then nil else LibNotRun.JsonRow), Withheld.JsonRow]; end
+    function: TArray<TJSONObject> begin Result:= [(if LibDeclined then nil else LibNotRun.JsonRow), Withheld.JsonRow, ProgNotRun.JsonRow]; end
   );
   if MarkerUnion <> nil then
     EmitNoteLine(AArgs, Format('lint-all: --shared-db: %d marker(s) judged across %d DB(s), %d left unjudged ' +

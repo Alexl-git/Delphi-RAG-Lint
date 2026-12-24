@@ -35,7 +35,7 @@ procedure Typed(var N: Integer);
 var
   W: array[0..1] of Word absolute N; // FIRE absolute-overlay
   L: Single;
-  I: Integer absolute L; // FIRE absolute-overlay
+  I: Integer absolute L; // silent (FPFIX25-2): Single / Integer, equal-size numeric reinterpretation
 begin
   L := 1;
   W[0] := I and $FF;

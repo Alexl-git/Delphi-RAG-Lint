@@ -786,6 +786,13 @@ type
     Names: string ;
   end;
 
+  { 2.5 TAINTGUARD26: one whitelist guard in a routine body (SqlGuardsOf): the guarded value as a lower-case dotted
+    chain without blanks, and the line on which the guard statement (its exit branch included) ends. }
+  TSqlGuard = record
+    Expr   : string ;
+    EndLine: Integer;
+  end;
+
   TTaintWalker = class  // dl:ok god-class@700f, high-response@700f, class-too-large@700f -- REVIEWED 2026-10-27: ONE demand-driven fixpoint; its fields are the per-run caches (refs, edges, symbols, rows, memo, stack) every slot evaluator shares, and its methods are the mutually recursive evaluators of plan section 4 (ref, call, slot, callers, field, global). Splitting them would hand the memo and the cycle stack a second owner.; REVIEWED 2026-12-09 LINTPERF2: the per-run read-through caches and the site memo are walker state the mutually recursive evaluators share (see god-class review on this line); moving them out would give the memo a second owner
   private
     FStores      : array[STORE_PROJECT..STORE_LIB] of ISymbolStore;
@@ -814,6 +821,9 @@ type
     FPaths       : TDictionary<string, string>;
     FLines       : TDictionary<string, TArray<string>>;
     FFolderTests : TDictionary<string, TArray<TFolderTest>>;  { FolderTestsOf, per routine }
+    FQuoteFns    : TDictionary<string, Boolean>;  { QuoteDoubler, per routine (2.5 FPFIX25-5) }
+    FGuardFns    : TDictionary<string, Boolean>;  { RestrictsChars, per predicate name (2.5 TAINTGUARD26) }
+    FSqlGuards   : TDictionary<string, TArray<TSqlGuard>>;  { SqlGuardsOf, per routine (2.5 TAINTGUARD26) }
     FFolderRx    : TRegEx;
     FDotDotRx    : TRegEx;
     FAssignRx    : TRegEx;
@@ -918,6 +928,14 @@ type
     function  ExistsGuarded(const X: TSymbol; const ARow: TDataFlowRow): Boolean;
     function  FolderTestsOf(AStore: Integer; const X: TSymbol): TArray<TFolderTest>;
     function  FolderChecked(AStore: Integer; const X: TSymbol; ALastLine: Integer; const AUse: string): Boolean;
+    function  QuoteDoubler(AStore: Integer; const X: TSymbol): Boolean;
+    function  ProvesCharSet(const S: TSymbol): Boolean;
+    function  RestrictsChars(const AName: string): Boolean;
+    function  SqlGuardsOf(AStore: Integer; const X: TSymbol): TArray<TSqlGuard>;
+    function  GuardHolds(AStore: Integer; const X: TSymbol; const AExpr: string; ASiteLine: Integer): Boolean;
+    function  GuardFiltered(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
+                            const ARows: TArray<TDataFlowRow>): TArray<TDataFlowRow>;
+    function  NumericFormatIds(AStore: Integer; AFileId: Int64; ALine, ACol: Integer): TArray<string>;
     function  BreaksHandled(AStore: Integer; const X: TSymbol; ALastLine: Integer): Boolean;
     function  Trusts(const ASource: TTaintSourceEntry): Boolean;
     class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; const AVia: string = ''); static;
@@ -1577,7 +1595,10 @@ begin
   FPaths       := FCache.Paths;
   FLines       := FCache.Lines;
   FFolderTests := TDictionary<string, TArray<TFolderTest>>.Create;
-  FFolderRx    := TRegEx.Create(FOLDER_GUARD_RX, [roIgnoreCase]);
+  FQuoteFns    := TDictionary<string, Boolean>.Create;
+  FGuardFns    := TDictionary<string, Boolean>.Create;
+  FSqlGuards   := TDictionary<string, TArray<TSqlGuard>>.Create;
+  FFolderRx   := TRegEx.Create(FOLDER_GUARD_RX, [roIgnoreCase]);
   FDotDotRx    := TRegEx.Create(DOTDOT_GUARD_RX, [roIgnoreCase]);
   FAssignRx    := TRegEx.Create(ANY_ASSIGN_RX, [roIgnoreCase]);
   FValueRx     := TRegEx.Create(VALUE_RX);
@@ -1634,6 +1655,9 @@ begin
   FSiteMemo.Free;
   FArgSites.Free;
   FFolderTests.Free;
+  FQuoteFns.Free;
+  FGuardFns.Free;
+  FSqlGuards.Free;
   FFileRowsQry.Free;
   FSrcByName.Free;
   FSanByName.Free;
@@ -2062,6 +2086,516 @@ begin
   end;
   Result:= Found;
   FFolderTests.Add(Key, Result);
+end;
+
+{ 2.5 FPFIX25-5B: splits S at the commas that sit outside quotes and brackets. }
+function SplitTopLevel(const S: string): TArray<string>;
+begin
+  Result:= nil;
+  var Depth: Integer:= 0;
+  var InStr: Boolean:= False;
+  var From : Integer:= 1;
+  for var I: Integer:= 1 to Length(S) do
+    if S[I] = '''' then InStr:= not InStr
+    else if not InStr then
+      if CharInSet(S[I], ['(', '[']) then Inc(Depth)
+      else if CharInSet(S[I], [')', ']']) then Dec(Depth)
+      else if (S[I] = ',') and (Depth = 0) then
+      begin
+        Result:= Result + [Copy(S, From, I - From)];
+        From:= I + 1;
+      end;
+  Result:= Result + [Copy(S, From, Length(S))];
+end;
+
+{ 2.5 FPFIX25-5B: the format types of a literal format text, one per argument slot (`%d` -> 'd', `%-8.3f` -> 'f');
+  nil when the text uses an argument index (`%1:s`) or a `*` width, where slot and argument no longer pair by order. }
+function FormatTypes(const AFormat: string): TArray<Char>;
+begin
+  Result:= nil;
+  var I: Integer:= 1;
+  while I <= Length(AFormat) do
+    if AFormat[I] <> '%' then Inc(I)
+    else if (I < Length(AFormat)) and (AFormat[I + 1] = '%') then Inc(I, 2)
+    else
+    begin
+      Inc(I);
+      while (I <= Length(AFormat)) and CharInSet(AFormat[I], ['-', '0'..'9', '.']) do Inc(I);
+      if (I > Length(AFormat)) or CharInSet(AFormat[I], [':', '*']) then Exit(nil);
+      Result:= Result + [AFormat[I]];
+      Inc(I);
+    end;
+end;
+
+{ 2.5 FPFIX25-5B: reads `Name(<format literal>, [<list>])` at the start of AText: the two argument texts, or False when the
+  text is not that shape (a format that is not a literal, a list that is not a bracket, a third argument). }
+function FormatCallArgs(const AText: string; out AFormat, AList: string): Boolean;
+begin
+  Result:= False;
+  AFormat:= '';
+  AList  := '';
+  var Open: Integer:= Pos('(', AText);
+  var Depth: Integer:= 0;
+  var InStr: Boolean:= False;
+  var Close: Integer:= 0;
+  for var I: Integer:= Max(Open, 1) to Length(AText) do
+    if AText[I] = '''' then InStr:= not InStr
+    else if (not InStr) and (Close = 0) then
+      if CharInSet(AText[I], ['(', '[']) then Inc(Depth)
+      else if CharInSet(AText[I], [')', ']']) then
+      begin
+        Dec(Depth);
+        if Depth = 0 then Close:= I;
+      end;
+  if (Open = 0) or (Close = 0) then Exit;
+  var Args: TArray<string>:= SplitTopLevel(Copy(AText, Open + 1, Close - Open - 1));
+  if Length(Args) <> 2 then Exit;
+  AFormat:= Trim(Args[0]);
+  AList  := Trim(Args[1]);
+  Result:= (AFormat <> '') and (AFormat[1] = '''') and (Length(AList) > 1) and (AList[1] = '[') and (AList[Length(AList)] = ']');
+end;
+
+{ 2.5 FPFIX25-5B: the lower-case names that occur ONLY in argument slots whose format type is a number (`%d`, `%u`, `%x`,
+  `%e`, `%f`, `%g`, `%n`, `%m`) in the Format call written at ALine/ACol, with a literal format text and a bracketed
+  argument list. Such a slot prints digits: it cannot carry SQL text, whatever the name's flow says. A name that also
+  occurs in a text slot is not listed. Text-level on the call, which may span lines; nil when the call is not that shape. }
+function TTaintWalker.NumericFormatIds(AStore: Integer; AFileId: Int64; ALine, ACol: Integer): TArray<string>;
+const
+  MAX_CALL_LINES = 12;
+  NUMERIC_TYPES  = ['d', 'D', 'u', 'U', 'x', 'X', 'e', 'E', 'f', 'F', 'g', 'G', 'n', 'N', 'm', 'M'];
+begin
+  Result:= nil;
+  var Lines: TArray<string>:= LinesOf(AStore, AFileId);
+  if (ALine < 1) or (ALine > Length(Lines)) or (ACol < 1) then Exit;
+  var Text: string:= Copy(Lines[ALine - 1], ACol, MaxInt) + ' ' + string.Join(' ', Copy(Lines, ALine, MAX_CALL_LINES));
+  var FormatArg, ListArg: string;
+  if not FormatCallArgs(Text, FormatArg, ListArg) then Exit;
+  var StrRx: TRegEx:= TRegEx.Create('''(([^'']|'''')*)''');
+  { a format text that is one literal, or literals joined by +: anything else is not read }
+  if not StrRx.Replace(FormatArg, '').Trim([' ', '+']).IsEmpty then Exit;
+  var Joined: string:= TRegEx.Replace(FormatArg, '''\s*\+\s*''', '');
+  var Literal: string:= Copy(Joined, 2, Length(Joined) - 2);
+  var Types: TArray<Char>:= FormatTypes(Literal);
+  var Elems: TArray<string>:= SplitTopLevel(Copy(ListArg, 2, Length(ListArg) - 2));
+  if (Length(Types) = 0) or (Length(Elems) <> Length(Types)) then Exit;
+  var IdRx   : TRegEx:= TRegEx.Create('[A-Za-z_][A-Za-z0-9_]*');
+  var NumIds : TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  var TextIds: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    for var E: Integer:= 0 to High(Elems) do
+      for var M: TMatch in IdRx.Matches(StrRx.Replace(Elems[E], '')) do
+        if CharInSet(Types[E], NUMERIC_TYPES) then NumIds.AddOrSetValue(LowerCase(M.Value), True)
+        else TextIds.AddOrSetValue(LowerCase(M.Value), True);
+    for var Id: string in NumIds.Keys do
+      if not TextIds.ContainsKey(Id) then Result:= Result + [Id];
+  finally
+    TextIds.Free;
+    NumIds.Free;
+  end;
+end;
+{ 2.5 FPFIX25-5: True when the project function X quotes an identifier or a value: its body doubles the quote character
+  (`Replace('"', '""')`, `Replace('''', '''''')`), so the text it hands back cannot end the quoted piece early -- the same
+  protection QuotedStr gives. Text-level on the routine's own lines, cached per routine; a routine the lines of which are
+  unreadable is not a quoter. }
+function TTaintWalker.QuoteDoubler(AStore: Integer; const X: TSymbol): Boolean;
+const
+  DOUBLES_RX = 'Replace\b[^\r\n]*(''"''\s*,\s*''""''|''''''''\s*,\s*''''''''''''(?!''))';
+begin
+  var Key: string:= Format('%d|%d', [AStore, X.Id]);
+  if FQuoteFns.TryGetValue(Key, Result) then Exit;
+  Result:= False;
+  var Lines: TArray<string>:= LinesOf(AStore, X.FileId);
+  var Doubles: TRegEx:= TRegEx.Create(DOUBLES_RX, [roIgnoreCase]);
+  if (X.ImplStartLine > 0) and (X.ImplEndLine <= Length(Lines)) then
+    for var I: Integer:= X.ImplStartLine - 1 to X.ImplEndLine - 1 do
+      if Doubles.IsMatch(Lines[I]) then
+      begin
+        Result:= True;
+        Break;
+      end;
+  FQuoteFns.Add(Key, Result);
+end;
+
+{ 2.5 TAINTGUARD26: the class of a set bound -- a range is safe only inside one of A-Z, a-z, 0-9. }
+type
+  TBoundKind = (bkOther, bkUpper, bkLower, bkDigit);
+
+function BoundKind(C: Char): TBoundKind;
+begin
+  case C of
+    'A'..'Z': Result:= bkUpper;
+    'a'..'z': Result:= bkLower;
+    '0'..'9': Result:= bkDigit;
+  else
+    Result:= bkOther;
+  end;
+end;
+
+{ 2.5 TAINTGUARD26: S without its blanks (a dotted chain `ACol . TableName` -> `ACol.TableName`). }
+function NoBlanks(const S: string): string;
+begin
+  Result:= S.Replace(' ', '').Replace(#9, '');
+end;
+
+{ 2.5 TAINTGUARD26: True when the word AWord starts at AIndex of S and ends there (no identifier character follows). }
+function WordAt(const S: string; AIndex: Integer; const AWord: string): Boolean;
+begin
+  var After: Integer:= AIndex + Length(AWord);
+  Result:= SameText(Copy(S, AIndex, Length(AWord)), AWord)
+    and ((After > Length(S)) or not CharInSet(S[After], ['A'..'Z', 'a'..'z', '0'..'9', '_']));
+end;
+
+{ 2.5 TAINTGUARD26: the `and` parts of the condition ACond (outer brackets already dropped); nil when a top-level `or` /
+  `xor` joins it. }
+function Conjuncts(const ACond: string): TArray<string>;
+const
+  KW_AND = 'and';
+begin
+  Result:= nil;
+  var Depth: Integer:= 0;
+  var From : Integer:= 1;
+  for var I: Integer:= 1 to Length(ACond) do
+    if ACond[I] = '(' then Inc(Depth)
+    else if ACond[I] = ')' then Dec(Depth)
+    else if (Depth = 0) and ((I = 1) or not CharInSet(ACond[I - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_'])) then
+      if WordAt(ACond, I, 'or') or WordAt(ACond, I, 'xor') then Exit(nil)
+      else if WordAt(ACond, I, KW_AND) then
+      begin
+        Result:= Result + [Trim(Copy(ACond, From, I - From))];
+        From:= I + Length(KW_AND);
+      end;
+  Result:= Result + [Trim(Copy(ACond, From, MaxInt))];
+end;
+
+{ 2.5 TAINTGUARD26: True when every element of the set text AItems (`'A'..'Z', '0'..'9', '_'`) is a letter, digit, `_`, `$`
+  or `.`, or a range inside one of A-Z, a-z, 0-9: no quote, blank, separator or operator can pass the set. }
+function SafeCharSet(const AItems: string): Boolean;
+const
+  SAFE_ONE = ['A'..'Z', 'a'..'z', '0'..'9', '_', '$', '.'];
+begin
+  Result:= AItems.Trim <> '';
+  var OneRx  : TRegEx:= TRegEx.Create('^''(?<c>.)''$');
+  var RangeRx: TRegEx:= TRegEx.Create('^''(?<lo>.)''\s*\.\.\s*''(?<hi>.)''$');
+  for var Item: string in AItems.Split([',']) do
+  begin
+    var M: TMatch:= RangeRx.Match(Trim(Item));
+    if M.Success then
+    begin
+      var Lo: Char:= M.Groups['lo'].Value[1];
+      var Hi: Char:= M.Groups['hi'].Value[1];
+      if (Lo > Hi) or (BoundKind(Lo) = bkOther) or (BoundKind(Lo) <> BoundKind(Hi)) then Result:= False;
+    end
+    else
+    begin
+      M:= OneRx.Match(Trim(Item));
+      if not (M.Success and CharInSet(M.Groups['c'].Value[1], SAFE_ONE)) then Result:= False;
+    end;
+  end;
+end;
+
+{ 2.5 TAINTGUARD26: True when the project routine S is a Boolean function of ONE parameter whose body admits only letters,
+  digits, `_`, `$` and `.`: a character loop over the parameter that exits False (or sets Result False) on
+  `not CharInSet(C, [..])` / `not (C in [..])`, or an anchored `TRegEx.IsMatch(P, '^[..]..$')` built of such character
+  classes only; and no `Exit(True)` elsewhere. Text-level on the routine's own lines. }
+function TTaintWalker.ProvesCharSet(const S: TSymbol): Boolean;
+const
+  SIG_RX  = '^\(\s*(?:const\s+)?(?<p>[A-Za-z_]\w*)\s*:\s*\w+\s*\)\s*:\s*Boolean\s*;?\s*$';
+  RX_SAFE = '^\^(?:\[(?:[A-Za-z0-9]-[A-Za-z0-9]|[A-Za-z0-9_$.])+\](?:[*+?]|\{\d+(?:,\d*)?\})?)+\$$';
+  NOT_LEN = Length('not');
+  ISM_LEN = Length('TRegEx');
+begin
+  Result:= False;
+  var Sig: TMatch:= TRegEx.Match(Trim(S.Signature), SIG_RX, [roIgnoreCase]);
+  var Lines: TArray<string>:= LinesOf(STORE_PROJECT, S.FileId);
+  if not (Sig.Success and (S.ImplStartLine > 0) and (S.ImplEndLine >= S.ImplStartLine) and (S.ImplEndLine <= Length(Lines))) then Exit;
+  var P: string:= Sig.Groups['p'].Value;
+  var Raw: string:= string.Join(' ', Copy(Lines, S.ImplStartLine - 1, S.ImplEndLine - S.ImplStartLine + 1));
+  var Code: string:= string.Join(' ', CodeOnly(Lines, S.ImplStartLine - 1, S.ImplEndLine - 1));
+  if TRegEx.IsMatch(Code, '\bExit\s*\(\s*True\s*\)', [roIgnoreCase]) then Exit;
+  var Elem: string:= '';
+  var M: TMatch:= TRegEx.Match(Code, '\bfor\s+(?:var\s+)?(?<c>\w+)\s*(?::\s*\w+\s*)?in\s+' + P + '\b', [roIgnoreCase]);
+  if M.Success then Elem:= M.Groups['c'].Value
+  else
+  begin
+    M:= TRegEx.Match(Code, '\bfor\s+(?:var\s+)?(?<c>\w+)\s*(?::\s*\w+\s*)?:=.*?\bto\s+(?:High|Length)\s*\(\s*' + P + '\s*\)', [roIgnoreCase]);
+    if M.Success then Elem:= P + '\s*\[\s*' + M.Groups['c'].Value + '\s*\]';
+  end;
+  if Elem <> '' then
+    for var T: TMatch in TRegEx.Matches(Raw, '\bnot\s*(?:CharInSet\s*\(\s*' + Elem + '\s*,\s*\[(?<a>[^\]]*)\]\s*\)|\(\s*' + Elem
+        + '\s+in\s*\[(?<b>[^\]]*)\]\s*\))\s*then\s+(?:Exit\s*\(\s*False\s*\)|Result\s*:=\s*False)', [roIgnoreCase]) do
+      if (Copy(Code, T.Index, NOT_LEN) = Copy(Raw, T.Index, NOT_LEN))
+         and SafeCharSet(if T.Groups['a'].Success then T.Groups['a'].Value else T.Groups['b'].Value) then Result:= True;
+  var SafeRx: TRegEx:= TRegEx.Create(RX_SAFE);
+  if not Result then
+    for var T: TMatch in TRegEx.Matches(Raw, 'TRegEx\s*\.\s*IsMatch\s*\(\s*' + P + '\s*,\s*''(?<rx>[^'']*)''\s*\)', [roIgnoreCase]) do
+      if (Copy(Code, T.Index, ISM_LEN) = Copy(Raw, T.Index, ISM_LEN)) and SafeRx.IsMatch(T.Groups['rx'].Value) then Result:= True;
+end;
+
+{ 2.5 TAINTGUARD26: True when every project routine named AName (at least one) proves a restricted character set
+  (ProvesCharSet), or when the taint config lists AName as a sanitizer of the sql category. Cached per name; anything
+  not proven is no guard. }
+function TTaintWalker.RestrictsChars(const AName: string): Boolean;
+begin
+  var Key: string:= LowerCase(AName);
+  if FGuardFns.TryGetValue(Key, Result) then Exit;
+  Result:= False;
+  for var SanNo: Integer in EntriesNamed(FSanByName, AName) do
+    if InStrs(TAINT_CAT_SQL, FCfg.Sanitizers[SanNo].Sanitizes) then Result:= True;
+  if not Result then
+  begin
+    var Any: Boolean:= False;
+    var All: Boolean:= True;
+    for var S: TSymbol in SymbolsNamed(STORE_PROJECT, AName) do
+      if IsRoutine(S) then
+      begin
+        Any:= True;
+        All:= All and ProvesCharSet(S);
+      end;
+    Result:= Any and All;
+  end;
+  FGuardFns.Add(Key, Result);
+end;
+
+{ 2.5 TAINTGUARD26: the whitelist guards in the main block of X: `if not G(E) then Exit | Exit(..) | raise .. | begin ..
+  Exit; end` and `if not (G1(E1) and G2(E2) ..) then ..`, where G is a RestrictsChars predicate of one argument. A guard
+  nested in another statement, a top-level `or` / `xor`, or an exit branch whose last statement is not Exit / raise:
+  none. Cached per routine. }
+function TTaintWalker.SqlGuardsOf(AStore: Integer; const X: TSymbol): TArray<TSqlGuard>;
+const
+  KW_THEN  = 'then';
+  KW_BEGIN = 'begin';
+  IF_SPAN  = 64;
+var
+  Code  : string;
+  Starts: TArray<Integer>;
+  Found : TArray<TSqlGuard>;
+  IdRx  : TRegEx;
+  ExitRx: TRegEx;
+  PartRx: TRegEx;
+  WordRx: TRegEx;
+
+  function LineAt(APos: Integer): Integer;
+  begin
+    Result:= X.ImplStartLine;
+    for var I: Integer:= 0 to High(Starts) do
+      if Starts[I] <= APos then Result:= X.ImplStartLine + I;
+  end;
+
+  { the index just past the bracket that closes the one at AOpen; 0 when none }
+  function CloseOf(AOpen: Integer): Integer;
+  begin
+    Result:= 0;
+    var Depth: Integer:= 0;
+    var I: Integer:= AOpen;
+    while (Result = 0) and (I <= Length(Code)) do
+    begin
+      if Code[I] = '(' then Inc(Depth)
+      else if Code[I] = ')' then
+      begin
+        Dec(Depth);
+        if Depth = 0 then Result:= I + 1;
+      end;
+      Inc(I);
+    end;
+  end;
+
+  function SkipBlanks(APos: Integer): Integer;
+  begin
+    Result:= APos;
+    while (Result <= Length(Code)) and (Code[Result] <= ' ') do Inc(Result);
+  end;
+
+  { the end of the condition `G(..)` or `( .. )` that starts at AFrom; 0 when it is neither }
+  function CondEnd(AFrom: Integer): Integer;
+  begin
+    Result:= 0;
+    var P: Integer:= AFrom;
+    if (P <= Length(Code)) and (Code[P] <> '(') then
+    begin
+      var Id: TMatch:= IdRx.Match(Copy(Code, P, MaxInt));
+      P:= if Id.Success then P + Id.Length else 0;
+    end;
+    if (P > 0) and (P <= Length(Code)) and (Code[P] = '(') then Result:= CloseOf(P);
+  end;
+
+  { the end of the exit branch that starts at P: Exit / raise up to its `;`, or a begin .. end whose last statement is
+    Exit / raise; 0 when the branch is not one of those }
+  function ExitBranchEnd(P: Integer): Integer;
+  begin
+    Result:= 0;
+    var Tail: string:= Copy(Code, P, MaxInt);
+    if ExitRx.IsMatch(Tail) then Exit(P + Max(Pos(';', Tail), 1) - 1);
+    if not WordAt(Tail, 1, KW_BEGIN) then Exit;
+    var Depth: Integer:= 0;
+    for var W: TMatch in WordRx.Matches(Tail) do
+    begin
+      if SameText(W.Value, 'end') then Dec(Depth)
+      else if not SameText(W.Value, 'if') then Inc(Depth);
+      if Depth = 0 then
+      begin
+        var Inner: string:= Copy(Tail, Length(KW_BEGIN) + 1, W.Index - Length(KW_BEGIN) - 1).Trim.TrimRight([';', ' ', #9, #10, #13]);
+        var Last: string:= Trim(Copy(Inner, LastDelimiter(';', Inner) + 1, MaxInt));
+        if ExitRx.IsMatch(Last) then Result:= P + W.Index - 1;
+        Break;
+      end;
+    end;
+  end;
+
+  procedure Parse(AAfterNot: Integer);
+  begin
+    var CondFrom: Integer:= SkipBlanks(AAfterNot);
+    var CondTo  : Integer:= CondEnd(CondFrom);
+    if CondTo = 0 then Exit;
+    var P: Integer:= SkipBlanks(CondTo);
+    var EndPos: Integer:= if WordAt(Code, P, KW_THEN) then ExitBranchEnd(SkipBlanks(P + Length(KW_THEN))) else 0;
+    if EndPos = 0 then Exit;
+    var Cond: string:= Trim(Copy(Code, CondFrom, CondTo - CondFrom));
+    if Cond.StartsWith('(') and (CloseOf(CondFrom) = CondTo) then Cond:= Trim(Copy(Cond, 2, Length(Cond) - 2));
+    for var Part: string in Conjuncts(Cond) do
+    begin
+      var C: TMatch:= PartRx.Match(Part);
+      if C.Success and RestrictsChars(C.Groups['g'].Value) then
+      begin
+        var G: TSqlGuard;
+        G.Expr:= LowerCase(NoBlanks(C.Groups['e'].Value));
+        G.EndLine:= LineAt(EndPos);
+        Found:= Found + [G];
+      end;
+    end;
+  end;
+
+begin
+  var Key: string:= Format('%d|%d', [AStore, X.Id]);
+  if FSqlGuards.TryGetValue(Key, Result) then Exit;
+  Found:= nil;
+  IdRx  := TRegEx.Create('^[A-Za-z_]\w*\s*');
+  ExitRx:= TRegEx.Create('^(Exit|raise)\b', [roIgnoreCase]);
+  PartRx:= TRegEx.Create('^(?<g>[A-Za-z_]\w*)\s*\(\s*(?<e>[A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*)\s*\)$');
+  WordRx:= TRegEx.Create('\b(begin|try|case|asm|end|if)\b', [roIgnoreCase]);
+  var Lines: TArray<string>:= LinesOf(AStore, X.FileId);
+  if (X.ImplStartLine > 0) and (X.ImplEndLine >= X.ImplStartLine) and (X.ImplEndLine <= Length(Lines)) then
+  begin
+    var Parts: TArray<string>:= CodeOnly(Lines, X.ImplStartLine - 1, X.ImplEndLine - 1);
+    SetLength(Starts, Length(Parts));
+    var At0: Integer:= 1;
+    for var I: Integer:= 0 to High(Parts) do
+    begin
+      Starts[I]:= At0;
+      Inc(At0, Length(Parts[I]) + 1);
+    end;
+    Code:= string.Join(#10, Parts);
+    { the main block: the last `begin` met at depth 0; a guard counts at depth 1 of it, after `;` or that `begin` }
+    var Depth: Integer:= 0;
+    var MainAt: Integer:= 0;
+    var Cands: TArray<Integer>:= nil;
+    for var W: TMatch in WordRx.Matches(Code) do
+      if SameText(W.Value, 'if') then
+      begin
+        var Before: string:= TrimRight(Copy(Code, 1, W.Index - 1));
+        if (Depth = 1) and (Before.EndsWith(';') or Before.ToLower.EndsWith(KW_BEGIN)) then Cands:= Cands + [W.Index];
+      end
+      else if SameText(W.Value, 'end') then Dec(Depth)
+      else
+      begin
+        if (Depth = 0) and SameText(W.Value, KW_BEGIN) then
+        begin
+          MainAt:= W.Index;
+          Cands:= nil;
+        end;
+        Inc(Depth);
+      end;
+    var IfNotRx: TRegEx:= TRegEx.Create('^if\s+not\b', [roIgnoreCase]);
+    for var At: Integer in Cands do
+      if At > MainAt then
+      begin
+        var N: TMatch:= IfNotRx.Match(Copy(Code, At, IF_SPAN));
+        if N.Success then Parse(At + N.Length);
+      end;
+  end;
+  Result:= Found;
+  FSqlGuards.Add(Key, Result);
+end;
+
+{ 2.5 TAINTGUARD26: True when a guard of X proves the dotted chain AExpr (lower case, no blanks) before line ASiteLine and
+  nothing between the guard's end and ASiteLine writes it: no assignment to AExpr or a prefix of it, no prefix passed
+  bare as a call argument (a var parameter), no `with`. }
+function TTaintWalker.GuardHolds(AStore: Integer; const X: TSymbol; const AExpr: string; ASiteLine: Integer): Boolean;
+begin
+  Result:= False;
+  var Segs: TArray<string>:= AExpr.Split(['.']);
+  var Prefixes: TArray<string>:= nil;
+  for var K: Integer:= 1 to Length(Segs) do
+    Prefixes:= Prefixes + [string.Join('\s*\.\s*', Copy(Segs, 0, K))];
+  var WriteRx: TRegEx:= TRegEx.Create('\bwith\b|(?<![\w.])(?:' + string.Join('|', Prefixes) + ')\s*(?:(?:\[[^\]]*\]\s*)?:=|[,)])',
+    [roIgnoreCase]);
+  for var G: TSqlGuard in SqlGuardsOf(AStore, X) do
+    if (G.Expr = AExpr) and (G.EndLine < ASiteLine) then
+    begin
+      var Clean: Boolean:= True;
+      for var S: string in CodeOnly(LinesOf(AStore, X.FileId), G.EndLine, ASiteLine - 2) do
+        if WriteRx.IsMatch(S) then Clean:= False;
+      if Clean then Exit(True);
+    end;
+end;
+
+{ 2.5 TAINTGUARD26: ARows (the rows of the sink or propagator call written at ALine/ACol in X) without the rows whose value
+  a whitelist guard proves (GuardHolds). A row with a position reads the dotted chain there; a parameter row reads every
+  chain of the statement that starts with its name and is dropped only when there is one and each is guarded. A row that
+  came through a local, a chain followed by `(` or `[`, or a statement that cannot be read: kept. }
+function TTaintWalker.GuardFiltered(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
+                                    const ARows: TArray<TDataFlowRow>): TArray<TDataFlowRow>;
+const
+  MAX_STMT_LINES = 12;
+  CHAIN_RX = '[A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*';
+
+  { the chain M of S is a plain value: no call bracket or index follows it }
+  function PlainValue(const S: string; const M: TMatch): Boolean;
+  begin
+    var Rest: string:= TrimLeft(Copy(S, M.Index + M.Length, MaxInt));
+    Result:= (Rest = '') or not CharInSet(Rest[1], ['(', '[']);
+  end;
+
+begin
+  Result:= ARows;
+  if (AStore <> STORE_PROJECT) or (SqlGuardsOf(AStore, X) = nil) then Exit;
+  var Lines: TArray<string>:= LinesOf(AStore, AFileId);
+  if (ALine < 1) or (ALine > Length(Lines)) or (ACol < 1) then Exit;
+  var Last: Integer:= Min(Min(ALine - 1 + MAX_STMT_LINES, Length(Lines) - 1), Max(X.ImplEndLine - 1, ALine - 1));
+  var Code: TArray<string>:= CodeOnly(Lines, ALine - 1, Last);
+  Code[0]:= StringOfChar(' ', ACol - 1) + Copy(Code[0], ACol, MaxInt);
+  var Stmt: string:= string.Join(' ', Code);
+  if Stmt.Contains(';') then Stmt:= Copy(Stmt, 1, Pos(';', Stmt) - 1);
+  var ChainRx: TRegEx:= TRegEx.Create(CHAIN_RX);
+  Result:= nil;
+  for var Row: TDataFlowRow in ARows do
+  begin
+    var Drop: Boolean:= False;
+    if (not Row.ViaLocal) and (Row.SrcLine > 0) then
+    begin
+      if InRange(Row.SrcLine, ALine, Length(Lines)) then
+      begin
+        var S: string:= CodeOnly(Lines, Row.SrcLine - 1, Row.SrcLine - 1)[0];
+        for var M: TMatch in ChainRx.Matches(S) do
+          if InRange(Row.SrcCol, M.Index, M.Index + M.Length - 1) then
+            Drop:= PlainValue(S, M) and GuardHolds(AStore, X, LowerCase(NoBlanks(M.Value)), ALine);
+      end;
+    end
+    else if (not Row.ViaLocal) and (Row.SrcKind = DF_SRC_PARAM) then
+    begin
+      var Name: string:= LowerCase(Row.SrcName);
+      var Seen: Integer:= 0;
+      var Held: Integer:= 0;
+      for var M: TMatch in ChainRx.Matches(Stmt) do
+      begin
+        var Ch: string:= LowerCase(NoBlanks(M.Value));
+        if (Ch <> Name) and not Ch.StartsWith(Name + '.') then Continue;
+        Inc(Seen);
+        if PlainValue(Stmt, M) and GuardHolds(AStore, X, Ch, ALine) then Inc(Held);
+      end;
+      Drop:= (Seen > 0) and (Held = Seen);
+    end;
+    if not Drop then Result:= Result + [Row];
+  end;
 end;
 
 { True when the body of X, up to line ALastLine, tests that a path stays inside a folder, or holds no parent-folder part,
@@ -3436,7 +3970,7 @@ begin
 end;
 
 { A src 'ref' row: the value of the call / read at (SrcLine, SrcCol) inside X. }
-function TTaintWalker.EvalRef(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;  // dl:ok cyclomatic-complexity@88ec, too-many-exit-points@a51f -- REVIEWED 2026-12-20 SELFLINT2: one flat dispatch over the data-flow row source kinds; splitting scatters the shared Result/memo state; REVIEWED 2026-12-20 INT21: same flat dispatch; each arm exits with its summary; REVIEWED 2026-12-21 TAINT23: plus the argv-sanitizer arm; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+function TTaintWalker.EvalRef(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;  // dl:ok cyclomatic-complexity@4151, too-many-exit-points@1594 -- REVIEWED 2026-12-20 SELFLINT2: one flat dispatch over the data-flow row source kinds; splitting scatters the shared Result/memo state; REVIEWED 2026-12-20 INT21: same flat dispatch; each arm exits with its summary; REVIEWED 2026-12-21 TAINT23: plus the argv-sanitizer arm; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 var
   R   : TResolved;
   Src : TTaintSourceEntry;
@@ -3517,7 +4051,22 @@ begin
     Prp:= FCfg.Propagators[PrpNo];
     if SameText(Prp.ToSlot, SLOT_RESULT) and NameMatches(Prp.Name, R, ARow.FileId, Weak) then
     begin
-      Result:= EvalRows(AStore, X, ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, Prp.Args));
+      var PrpRows: TArray<TDataFlowRow>:= ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, Prp.Args);
+      { 2.5 FPFIX25-5B: a Format argument printed through %d / %u / %x / %f .. is digits, not SQL text }
+      if SameText(FCat, TAINT_CAT_SQL) and SameText(R.Name, 'Format') and (Length(PrpRows) > 0) then
+      begin
+        var DigitIds: TArray<string>:= NumericFormatIds(AStore, ARow.FileId, ARow.SrcLine, ARow.SrcCol);
+        if Length(DigitIds) > 0 then
+        begin
+          var Kept: TArray<TDataFlowRow>:= nil;
+          for var PR: TDataFlowRow in PrpRows do
+            if (PR.DstIndex <> 1) or not InStrs(LowerCase(PR.SrcName), DigitIds) then Kept:= Kept + [PR];
+          PrpRows:= Kept;
+        end;
+      end;
+      { 2.5 TAINTGUARD26: an argument a whitelist guard checked before this call is no SQL text an attacker shapes }
+      if SameText(FCat, TAINT_CAT_SQL) then PrpRows:= GuardFiltered(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, PrpRows);
+      Result:= EvalRows(AStore, X, PrpRows);
       if R.Found and (R.Store = STORE_PROJECT) then Result:= ViaCall(Result);
       if Weak then
         for I:= 0 to High(Result.Hits) do Result.Hits[I].Weak:= True;
@@ -3529,6 +4078,9 @@ begin
      and FolderChecked(R.Store, R.Sym, R.Sym.ImplEndLine, SLOT_RESULT) then Exit;
   if SameText(FCat, TAINT_CAT_MAIL) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)
      and BreaksHandled(R.Store, R.Sym, R.Sym.ImplEndLine) then Exit;
+  { c2b. 2.5 FPFIX25-5: a project function that doubles the quote character (QuoteRepoIdent) hands back a quoted piece of SQL }
+  if SameText(FCat, TAINT_CAT_SQL) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)  // dl:ok string-equality-comparison@d982 -- REVIEWED 2026-12-23 FPFIX25-5: R.Store and STORE_PROJECT are Integers; the rule reads the record-field compare as a string compare (FP-CANDIDATES)
+     and QuoteDoubler(R.Store, R.Sym) then Exit;
   { c3. 2.2 CRYPTOSINK: a cast to a number, a flag, an enumeration or a set (Byte(N), TIdSSLVerifyModeSet(B)) keeps
     the attacker's choice under taint-weak-crypto }
   if SameText(FCat, TAINT_CAT_CRYPTO)
@@ -3822,7 +4374,22 @@ begin
     Prp:= FCfg.Propagators[PrpNo];
     if SameText(Prp.ToSlot, SLOT_OUTPARAM) and (Prp.OutIndex = ARow.SrcIndex) and NameMatches(Prp.Name, R, ARow.FileId, Weak) then
     begin
-      Result:= EvalRows(AStore, X, ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, Prp.Args));
+      var PrpRows: TArray<TDataFlowRow>:= ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, Prp.Args);
+      { 2.5 FPFIX25-5B: a Format argument printed through %d / %u / %x / %f .. is digits, not SQL text }
+      if SameText(FCat, TAINT_CAT_SQL) and SameText(R.Name, 'Format') and (Length(PrpRows) > 0) then
+      begin
+        var DigitIds: TArray<string>:= NumericFormatIds(AStore, ARow.FileId, ARow.SrcLine, ARow.SrcCol);
+        if Length(DigitIds) > 0 then
+        begin
+          var Kept: TArray<TDataFlowRow>:= nil;
+          for var PR: TDataFlowRow in PrpRows do
+            if (PR.DstIndex <> 1) or not InStrs(LowerCase(PR.SrcName), DigitIds) then Kept:= Kept + [PR];
+          PrpRows:= Kept;
+        end;
+      end;
+      { 2.5 TAINTGUARD26: an argument a whitelist guard checked before this call is no SQL text an attacker shapes }
+      if SameText(FCat, TAINT_CAT_SQL) then PrpRows:= GuardFiltered(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, PrpRows);
+      Result:= EvalRows(AStore, X, PrpRows);
       if R.Found and (R.Store = STORE_PROJECT) then Result:= ViaCall(Result);
       Exit;
     end;
@@ -4580,7 +5147,10 @@ begin
             FArgvSink:= SameText(FCat, TAINT_CAT_CMD) and NoShell[I]
               and not FShellRx.IsMatch(CallArgText(STORE_PROJECT, Dst.FileId, Dst.DstLine, Dst.DstCol));
             try
-              Sum:= EvalSink(S, if FValuesCarry then Group else GroupPlain);
+              { 2.5 TAINTGUARD26: a value a whitelist guard checked before the sink is no SQL text an attacker shapes }
+              var SinkRows: TArray<TDataFlowRow>:= if FValuesCarry then Group else GroupPlain;
+              if SameText(FCat, TAINT_CAT_SQL) then SinkRows:= GuardFiltered(STORE_PROJECT, S, Row.FileId, Row.DstLine, Row.DstCol, SinkRows);
+              Sum:= EvalSink(S, SinkRows);
             finally
               FValuesCarry:= False;
               FArgvSink:= False;

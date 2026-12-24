@@ -3725,6 +3725,7 @@ var
   Findings : TList<TLintFinding>              ;
   Groups   : TDictionary<string, TList<TSwitchSite>>; { normalised selector key -> sites }
   KeyOrder : TStringList                      ; { sorted, dedup group keys for stable output }
+  HelperTypes: TDictionary<string, Boolean>   ; { lowercased helper type names declared in the current file }
   Fid      : Int64                            ;
   Path     : string                           ;
   PF       : TParsedFile                      ;
@@ -3813,7 +3814,22 @@ var
   { Recursively walk N carrying the enclosing-method key. On entering a defProc/
     defFunc, the new current method = Path + ':' + row; nested procs replace it for
     their own subtree. At each 'case' node extract + record the selector text. }
-  procedure Walk(const N: TTSNode; const AMethodKey: string);
+  { 2.5 FPFIX25-4: True when the method header of ADef ("function TColorKHelper.Name: string") is
+    qualified by a helper type this file declares. A helper is the one place an enum / record type's
+    behaviour can live, so a `case Self of` there is no polymorphism candidate. }
+  function IsHelperMethod(const ADef: TTSNode): Boolean;
+  var
+    Head: string;
+    M   : TMatch;
+  begin
+    Head:= NodeStr(ADef);
+    var Stop: Integer:= Head.IndexOfAny(['(', ':', ';']);
+    if Stop > 0 then Head:= Head.Substring(0, Stop);
+    M:= TRegEx.Match(Head, '^\s*(?:class\s+)?(?:function|procedure|constructor|destructor|operator)\s+([A-Za-z_]\w*)\s*\.', [roIgnoreCase]);
+    Result:= M.Success and HelperTypes.ContainsKey(LowerCase(M.Groups[1].Value));
+  end;
+
+  procedure Walk(const N: TTSNode; const AMethodKey: string; AInHelper: Boolean);
   var
     I       : Integer;
     Cur     : string ;
@@ -3821,14 +3837,19 @@ var
     St      : string ;
     RawSel  : string ;
     Key     : string ;
+    InHelper: Boolean;
   begin
     if N.IsNull then Exit;
     Cur:= AMethodKey;
+    InHelper:= AInHelper;
     St := N.NodeType;
     if (St = 'defProc') or (St = 'defFunc') then
+    begin
       Cur:= Path + ':' + IntToStr(Integer(N.StartPoint.Row));
+      InHelper:= InHelper or ((HelperTypes.Count > 0) and IsHelperMethod(N));
+    end;
 
-    if St = 'case' then
+    if (St = 'case') and not InHelper then
     begin
       { Selector = the 'selector' field when present, else the first named child that
         is not a caseCase arm / statement body and is not a keyword token (k...). }
@@ -3852,7 +3873,7 @@ var
       end;
     end;
 
-    for I:= 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I), Cur);
+    for I:= 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I), Cur, InHelper);
   end;
 
   function CountDistinctMethods(const ASites: TList<TSwitchSite>): Integer;
@@ -3882,6 +3903,7 @@ begin
   Findings:= TList<TLintFinding>.Create;
   Groups  := TDictionary<string, TList<TSwitchSite>>.Create;
   KeyOrder:= TStringList.Create;
+  HelperTypes:= TDictionary<string, Boolean>.Create;
   try
     KeyOrder.CaseSensitive:= True;
     KeyOrder.Duplicates:= dupIgnore;
@@ -3895,7 +3917,10 @@ begin
       PF:= TAstParseCache.Get(Path);
       if PF.Tree = nil then Continue;
       Src:= PF.Src;
-      Walk(PF.Tree.RootNode, '');
+      HelperTypes.Clear;
+      for var Hs: TSymbol in AStore.FindSymbolsByFile(Path) do
+        if Hs.IsHelper then HelperTypes.AddOrSetValue(LowerCase(Hs.Name), True);
+      Walk(PF.Tree.RootNode, '', False);
     end;
 
     { 2) deterministic order: sort the group keys, then within each qualifying group
@@ -3936,6 +3961,7 @@ begin
   finally
     for var L in Groups.Values do L.Free;
     Groups.Free;
+    HelperTypes.Free;
     KeyOrder.Free;
     Findings.Free;
   end;
@@ -5667,10 +5693,10 @@ begin
   ProjRoots    := nil; { built on the first InitDepVerdict that needs a reach set }
   InlineUnitOfSym:= TDictionary<Int64, string>     .Create;
   InlineNeeds:= TInlineNeeds.Create(AStore, ALibraryStore);
-  Certainty  := TUsesCertainty.Create(AStore, ALibraryStore);
   RefdIds    := TDictionary<Int64 , Boolean>      .Create;
   RefdNames  := TDictionary<string, Boolean>      .Create;
   Shared     := TSharedScope.Create(AStore, ASiblingStore, ASiblingNames);
+  Certainty  := TUsesCertainty.Create(AStore, ALibraryStore, Shared); { 2.5 UNUSEDXPROJ25: judges shared hosts per project }
   Prof:= GetEnvironmentVariable('DRAGLINT_PROFILE') <> '';
   TraceRules:= GetEnvironmentVariable('DRAGLINT_DEBUG') <> '';
   TCirc:= 0;

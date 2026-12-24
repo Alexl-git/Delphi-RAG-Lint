@@ -245,6 +245,9 @@ type
 
 implementation
 
+uses
+  System.StrUtils;
+
 const
   SYM_CACHE_MAX = 200000;  { rows SymbolById keeps before it starts over (the store's pass memo uses the same cap) }
 
@@ -325,6 +328,13 @@ begin
     end;
   end;
   Result:= UnitsDefining(ARef.NameText);
+  { 2.5 FPFIX25-4: an attribute `[TestFixture]` names the class TestFixtureAttribute (the compiler tries
+    Name + 'Attribute' first). The ref is unbound and carries the short name, so the unit that declares the
+    attribute class was never credited and DUnitX.TestFramework read as movable in every test unit. Only an
+    attribute ref: a plain `Default` must not credit System.Classes through DefaultAttribute. }
+  if SameText(ARef.Kind, 'attribute') and not EndsText('Attribute', ARef.NameText) then
+    for var St: string in UnitsDefining(ARef.NameText + 'Attribute') do
+      if IndexText(St, Result) < 0 then Result:= Result + [St];
 end;
 
 { 1.52 USESAUD: does a unit EXPORT this symbol? Same notion as the rule unused-unit-in-uses: a top-level

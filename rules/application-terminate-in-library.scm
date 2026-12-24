@@ -5,4 +5,7 @@
      lhs: (identifier) @a
      rhs: (identifier) @m)) @warn
  (#eq? @a "Application")
- (#eq? @m "Terminate"))
+  (#eq? @m "Terminate")
+  ; FPFIX25-9: a form / data module is the application's own UI; Terminate there is the app closing itself.
+  (#not-enclosing-class-descends? @warn "TForm")
+  (#not-enclosing-class-descends? @warn "TDataModule"))

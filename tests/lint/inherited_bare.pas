@@ -52,7 +52,7 @@ end;
 
 procedure TDerived.Refresh;
 begin
-  Paint;
+  inherited;
 end;
 
 end.

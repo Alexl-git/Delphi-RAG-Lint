@@ -673,6 +673,8 @@ var
   LNames, LMethods: TList<string>;
 begin
   if ASites.Count < DERIVED_MIN_SITES then Exit;
+  { FPFIX25-10: a bare identifier on the right is a COPY (a drag start, a saved value, a state flag), not a computation }
+  if ASites[0].Rhs.NodeType = N_IDENT then Exit;
   var LExpr: string:= Low(ASites[0].Rhs);
   for var LSite: TFieldSite in ASites do
     if Low(LSite.Rhs) <> LExpr then Exit;

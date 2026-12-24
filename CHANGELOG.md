@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## Unreleased (2.5)
+
+### Lint
+- `property-accessor-name` and `method-could-be-static` are OFF by default (style opinions; 544 rules on by default). Enable with `--enable property-accessor-name,method-could-be-static`, `--rule <id>`, a config `enabled` list, or a house profile.
+
 ## v2.4.0 -- 2026-12-23
 
 Extraction (extractor 2.4.0) and resolution (resolver 2.4.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls.

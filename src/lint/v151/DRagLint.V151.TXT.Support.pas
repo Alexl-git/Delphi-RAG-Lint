@@ -475,6 +475,19 @@ begin
     if Lead[I - 1].IsLower and Lead[I].IsUpper then Exit(True);
 end;
 
+{ 2.5 HARDCODEDSTR25 (FPRISE24 sample, 'index --all' in ManifestWriteRefused): command-line text -- it opens with a
+  lower-case word and holds a --switch token. A sentence a person reads opens with a capital (Run index --all
+  first), so that still fires. }
+function LooksLikeCommandLine(const AText: string): Boolean;
+var
+  Word: string;
+begin
+  Result:= False;
+  if (AText = '') or not AText[1].IsLower then Exit;
+  for Word in AText.Split([' '], TStringSplitOptions.ExcludeEmpty) do
+    if StartsStr('--', Word) and (Length(Word) > 2) then Exit(True);
+end;
+
 { hardcoded-string: words a person would read, not a key, path, SQL or format token. }
 function IsHumanText(const AText: string): Boolean;
 const
@@ -491,7 +504,7 @@ begin
   if S.IndexOfAny(['\', '/', '<', '>', '{', '}', '=', ';', '|']) >= 0 then Exit;
   for I:= Low(CSQL) to High(CSQL) do
     if StartsWithWord(S, CSQL[I]) and not IsUiLeadIn(S) then Exit;
-  if LooksLikeSqlFragment(S) then Exit;
+  if LooksLikeSqlFragment(S) or LooksLikeCommandLine(S) then Exit;
   Letters:= 0;
   for I:= 1 to Length(S) do
     if S[I].IsLetter or (S[I] = ' ') then Inc(Letters);
@@ -518,7 +531,7 @@ const
 var
   I: Integer;
 begin
-  Result:= SameText(ASeg, 'Assert') or SameText(ASeg, 'OutputDebugString')
+  Result:= SameText(ASeg, 'Assert') or SameText(ASeg, 'OutputDebugString') or SameText(ASeg, 'DLT')  { 2.5: DLT = the plugin's trace call }
     or StartsText('Trace', ASeg);
   if Result or StartsText('Debug', ASeg) or StartsText('Dbg', ASeg) or StartsText('CodeSite', ASeg) then Exit(True);
   for I:= Low(CLogCalls) to High(CLogCalls) do
@@ -647,6 +660,30 @@ begin
   APending.Clear;
 end;
 
+{ 2.5 HARDCODEDSTR25 (FPRISE24 sample B+D 14/20 TP): a literal in a statement whose assignment target shows no text to a
+  person. (a) A trace variable (`p_Tracer:= p_Tracer + ' Est %NC'`): the last segment of the target holds `Trace` or
+  starts with Debug / Dbg; `pnlTracer.Caption:=` names a control, its last segment is Caption, so it still fires.
+  (b) Test data in a data field (`MyFolder.PartNmbr:= 'ALEX TEST'`): a dotted target whose last segment is not a
+  text-showing property, and an all-capitals literal (no lower-case letter). A lower-case message in a field, or an
+  all-capitals Caption, still fires. }
+function DiagnosticAssignment(const ATarget, AContent: string): Boolean;
+const
+  CTextProps: array[0..12] of string = ('Caption', 'Text', 'Hint', 'Title', 'DisplayLabel', 'DisplayName', 'Header',
+    'Prompt', 'Message', 'Msg', 'Description', 'TextHint', 'Lines');
+var
+  Last: string;
+  C: Char;
+begin
+  Result:= False;
+  if ATarget = '' then Exit;
+  Last:= ATarget.Substring(ATarget.LastIndexOf('.') + 1);
+  if ContainsText(Last, 'Trace') or StartsText('Debug', Last) or StartsText('Dbg', Last) then Exit(True);
+  if (Last = ATarget) or MatchText(Last, CTextProps) then Exit;
+  for C in AContent do
+    if C.IsLower then Exit;
+  Result:= True;
+end;
+
 { v230 HARDSTR23: one unit name of a uses clause that makes the unit a UI unit (VCL / FMX / DevExpress). }
 function IsUiUnitName(const AUnit: string): Boolean;
 begin
@@ -718,12 +755,12 @@ begin
     Result:= False;
 end;
 
-procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>; const AMessageExceptions: string);  // dl:ok deep-nesting@bc44, cyclomatic-complexity@ec44, cognitive-complexity@18b4, too-many-locals@ca73, boolean-flag-parameter@c1a2 -- v1522 INT: one hand-written scanner over the source text; each branch is one lexical shape, splitting it would scatter the scanner state INTFIX-167 ITEM2: carried mode switch: one body, two call-site shapes; splitting it would duplicate the body and change the signature its callers share, out of scope for a lint pass
+procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>; const AMessageExceptions: string);  // dl:ok deep-nesting@bc44, cyclomatic-complexity@dbf8, cognitive-complexity@9bb8, too-many-locals@88e5, boolean-flag-parameter@c1a2 -- v1522 INT: one hand-written scanner over the source text; each branch is one lexical shape, splitting it would scatter the scanner state INTFIX-167 ITEM2: carried mode switch: one body, two call-site shapes; splitting it would duplicate the body and change the signature its callers share, out of scope for a lint pass
 var
   S: string;
   I, N, Line, LineStart, Depth, J, StartLine, StartCol, NTodo, NHard, K: Integer;
   C: Char;
-  Word, Lower, LastIdent, Snippet, Content, PrevOp: string;
+  Word, Lower, LastIdent, Snippet, Content, PrevOp, AssignTarget: string;
   Parens: TList<string>;
   Pending: TList<TLintFinding>;
   PrecededByDot, InExcluded, Closed, StmtSql, StmtPlus: Boolean;
@@ -801,7 +838,7 @@ begin
           if AWantHard and (Depth > 0) and (NHard < TXT_MAX_PER_RULE) and IsHumanText(Content)  // dl:ok boolean-expression-complexity@c4a9 -- REVIEWED 2026-11-14 v151 INT: one flat predicate over fixed values; splitting it does not make it clearer
             and (PrevOp <> '=') and (PrevOp <> '<>') then
           begin
-            InExcluded:= CodeLocationOutsideDialog(Content, Parens);
+            InExcluded:= CodeLocationOutsideDialog(Content, Parens) or DiagnosticAssignment(AssignTarget, Content);
             for var LItem in Parens do
               if ExcludedCallee(LItem, ProgErr) then InExcluded:= True;
             if not InExcluded then
@@ -902,6 +939,7 @@ begin
           begin
             FlushStatement(Pending, AOut, StmtSql and StmtPlus, NHard);
             StmtSql:= False; StmtPlus:= False;  // dl:ok multiple-statements-per-line@81da -- REVIEWED 2026-11-20 Q19: compact state reset in a scanner step, kept on one line like its siblings
+            AssignTarget:= '';
           end;
         end;
         LastIdent:= if PrecededByDot and (LastIdent <> '') then LastIdent + '.' + Word else Word;
@@ -926,6 +964,7 @@ begin
           PrevOp:= PrevOp + S[I];  // dl:ok concat-in-loop@344e -- REVIEWED 2026-11-14 v151 INT: a few short pieces per call, not an accumulating large string
           Inc(I);
         end;
+        if (PrevOp = ':=') and (Parens.Count = 0) then AssignTarget:= LastIdent;
         LastIdent:= '';
       end
       else
@@ -936,6 +975,7 @@ begin
         begin
           FlushStatement(Pending, AOut, StmtSql and StmtPlus, NHard);
           StmtSql:= False; StmtPlus:= False;  // dl:ok multiple-statements-per-line@81da -- REVIEWED 2026-11-20 Q19: compact state reset in a scanner step, kept on one line like its siblings
+          AssignTarget:= '';
         end;
         if C <> '.' then LastIdent:= '';
         Inc(I);

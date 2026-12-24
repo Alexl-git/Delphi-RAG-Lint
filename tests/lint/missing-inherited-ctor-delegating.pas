@@ -3,7 +3,7 @@ unit MissingInheritedCtorDelegating;
 interface
 
 type
-  TFoo = class
+  TFoo = class(TPersistent)
     constructor Create(A: Integer); overload;
     constructor Create(A, B: Integer); overload;
     constructor CreateSelf(A: Integer);

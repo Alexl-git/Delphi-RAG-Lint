@@ -114,6 +114,7 @@ uses
   , DRagLint.Core.LintBudget
   ;
 
+
 const
   MAX_FINDINGS = 200;
   { 2.4 CLIBUGS24-B: index-possibly-out-of-range stands down on a routine whose subscripts x syntax nodes exceed
@@ -222,6 +223,22 @@ type
     Steps: Integer;
   end;
 
+  { 2.5 BOUNDPERF27: one statement of a list ListGuards may keep, with the parts of its test that do not depend
+    on the index name. }
+  TListGuardRow = record
+    Node    : TTSNode;
+    Free    : Boolean;   { an `if` whose branch leaves or grows the array: kept for every index }
+    Clamp   : Boolean;   { an `if` whose branch is the one assignment ClampTo := e }
+    ClampTo : string;
+    IsAssert: Boolean;   { an Assert call: kept when it mentions the index }
+  end;
+
+  { 2.5 BOUNDPERF27: RoutineConst's answer for one name (Ok, and the value it leaves, also on False). }
+  TRoutineConstHit = record
+    Ok   : Boolean;
+    Value: Integer;
+  end;
+
   { One walk over one parsed file. Private to this unit. }
   TBnRun = class
   strict private
@@ -262,9 +279,13 @@ type
     FPrivDecls : TDictionary<string, Integer>;    { member name -> 1: its one declaration is private to the file and not virtual; 0 otherwise }
     FSideVisit : TDictionary<string, TSideMark>;  { SideOf: what is being proven (chains back) }
     FSideNodes : TDictionary<string, TArray<TTSNode>>; { EventsOf / AccessesOf per routine and name }
-    FIdxWrites : TDictionary<string, TArray<TTSNode>>; { 2.5 BOUNDPERF25: CollectIdxWrites per subtree and name (the tree is fixed for the run) }
+    FIdxWrites : TObjectDictionary<string, TDictionary<string, TArray<TTSNode>>>; { 2.5 BOUNDPERF27: CollectIdxWrites per subtree, every name at once (the tree is fixed for the run) }
+    FElseNames : TObjectDictionary<string, THashSet<string>>; { 2.5 BOUNDPERF27: NamedElsewhere's names per routine, found in one walk }
+    FRoutineConsts: TObjectDictionary<string, TDictionary<string, TRoutineConstHit>>; { 2.5 BOUNDPERF27: RoutineConst per routine, every name at once }
+    FListRows  : TDictionary<string, TArray<TListGuardRow>>; { 2.5 BOUNDPERF27: ListGuards' candidate statements per routine, list and array }
     FEscapes   : TDictionary<string, Boolean>;      { 2.5 BOUNDPERF25: NameEscapes of a whole routine per name and AWithCalls }
     FByRefEv   : TDictionary<string, TArray<TTSNode>>; { 2.5 BOUNDPERF25: BoundAt's for-counter / by-reference events per routine and name }
+    FRoutineAsk: TDictionary<string, Boolean>;     { 2.5 BOUNDPERF25B: NamedElsewhere per routine and name, with / goto per routine }
     FStoreModes: TDictionary<string, string>;     { routine name -> by-value letters of its parameters in the index }
     FSideBudget: Integer;                         { SideOf: expressions left to read for this access }
     FSideWrites: Integer;                         { SideOf: writes passed on the current path }
@@ -277,6 +298,7 @@ type
     function StoreArgByValue(const AFn: string; APos: Integer): Boolean;
     function LocalArgByValue(const ACall: TTSNode; APos: Integer): Boolean;
     function Txt(const N: TTSNode): string;
+    function FirstLetter(const N: TTSNode): Char;
     class function IsTrivia(const N: TTSNode): Boolean; static;
     procedure EmitAt(const ANode: TTSNode; const ARuleId, AMessage, ASeverity: string);
     function BareIdent(const N: TTSNode): string;
@@ -317,6 +339,7 @@ type
     function ProvesLower(const E: TTSNode; AStrict: Boolean; const AArr: string; const AInfo: TDeclInfo): Boolean;
     function ProvesUpper(const E: TTSNode; AStrict: Boolean; const AArr: string; const AInfo: TDeclInfo): Boolean;
     procedure CompareFacts(var ACtx: TIdxCtx; const E: TTSNode; ANegate: Boolean);
+    function InRangeOf(const E: TTSNode; const AX: string; out ALow, AHigh: TTSNode): Boolean;
     procedure CondFacts(var ACtx: TIdxCtx; const C: TTSNode; ANegate: Boolean);
     function IsLeaveStmt(const N: TTSNode): Boolean;
     function IsGrowOf(const N: TTSNode; const AArr: string): Boolean;
@@ -324,7 +347,7 @@ type
     function AssignTarget(const AAssign: TTSNode): string;
     function Mentions(const N: TTSNode; const AIdent: string): Boolean;
     procedure CollectIdxWrites(const N: TTSNode; const AIdx: string; AList: TList<TTSNode>);
-    procedure WalkIdxWrites(const N, AForStart: TTSNode; const AIdx: string; AList: TList<TTSNode>);
+    procedure WalkIdxWrites(const N, AForStart: TTSNode; AByName: TObjectDictionary<string, TList<TTSNode>>);
     function WriteKeeps(const ACtx: TIdxCtx; const W: TTSNode; ALower: Boolean): Boolean;
     function CaseOn(const ACase: TTSNode; const AIdx: string): Boolean;
     function HoldsSince(const ACtx: TIdxCtx; AFrom: Cardinal): Boolean;
@@ -336,6 +359,8 @@ type
     procedure ApplyForBounds(var ACtx: TIdxCtx; const P: TTSNode);
     procedure ApplyLoop(var ACtx: TIdxCtx; const C, P: TTSNode);
     procedure ApplySiblings(var ACtx: TIdxCtx; const C: TTSNode);
+    function ListGuards(const AList: TTSNode; const AArr, AIdx: string): TArray<TTSNode>;
+    class function CountBefore(const ANodes: TArray<TTSNode>; AAt: Cardinal): Integer; static;
     procedure ClimbGuards(var ACtx: TIdxCtx);
     function InScopes(const AName: string): Boolean;
     function WritesOf(const AName: string): Integer;
@@ -359,10 +384,21 @@ type
     function UpperSides(const ACtx: TIdxCtx; const AReach: TList<TTSNode>): Boolean;
     function OnePastWhile(const ACtx: TIdxCtx): Boolean;
     function CountInvariant(const ACtx: TIdxCtx): Boolean;
+    { 2.5 IDXGUARD25 (index guard tier 2): counting arguments beyond CountInvariant }
+    function ConstInitBefore(const ACtx: TIdxCtx; const AStep, AAt: TTSNode; AFrom, ASkipFrom: Cardinal; out AC0: Integer): Boolean;
+    function CountAfterLoop(const ACtx: TIdxCtx): Boolean;
+    function TwinCountLoop(const ACtx: TIdxCtx): Boolean;
+    function DatasetWalk(const ACtx: TIdxCtx): Boolean;
+    function MidpointSearch(const ACtx: TIdxCtx): Boolean;
+    function DatasetTouched(const AX: string; AFrom, ATo: Cardinal; AAllowFirst: Boolean): Boolean;
+    function ExactCountType(const AX: string): Boolean;
+    function FetchedAllBefore(const AX: string; ABefore: Cardinal): Boolean;
     { 1.52 BK-RULEFP: the FP classes of the IDXRANGE2 12-sample }
     function KeepsSince(const ACtx: TIdxCtx; AFrom: Cardinal; ALower: Boolean): Boolean;
     procedure ApplyKeptGuard(var ACtx: TIdxCtx; const ACond: TTSNode; AFrom: Cardinal);
     function IsClampOf(const AThen: TTSNode; const ACtx: TIdxCtx): Boolean;
+    function ClampWrite(const AThen: TTSNode; const AIdx: string): TTSNode;
+    function ClampShape(const AThen: TTSNode): TTSNode;
     procedure SetFacts(var ACtx: TIdxCtx; const E: TTSNode);
     function SetRange(const S: TTSNode; out AMin, AMax: Integer): Boolean;
     function IsUnwrittenParam(const E: TTSNode): Boolean;
@@ -375,8 +411,14 @@ type
     function GuardMinLen(const AArr: string): Integer;
     function IsSizeChangeOf(const N: TTSNode; const AArr: string): Boolean;
     function DomSetLength(const AArr: string): TTSNode;
+    function StmtSetLength(const S: TTSNode; const AArr: string): TTSNode;
+    function ListSetLengths(const AList: TTSNode; const AArr: string): TArray<TTSNode>;
     function SizeChangedIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
+    function AppendsTo(const N: TTSNode; const AArr: string): Boolean;
+    function OnlyAppendsIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
     function DomLenOf(const AArr: string): TSym;
+    function LeastWhereFails(const E: TTSNode; const AArr: string): Integer;
+    function LeastLenAt(const AArr: string; const AAt: TTSNode): Integer;
     function IsStepUp(const W: TTSNode; const AX: string): Boolean;
     function LocalLeast(const AX: string; ADepth: Integer; out AValue: Integer): Boolean;
     function IsLookupWrite(const W: TTSNode; out AText: string): Boolean;
@@ -426,6 +468,8 @@ type
     function AccessesOf(const AArr: string): TArray<TTSNode>;
     function GrowsOnly(const N: TTSNode; const AArr: string): Boolean;
     function ShrunkIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
+    function PassedByRefIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
+    function ShrunkReaching(const AArr: string; const W, AAt: TTSNode): Boolean;
     function SideKept(const AX: string; AFrom: Cardinal; const AAt: TTSNode; ALower: Boolean): Boolean;
     function SplitName(const ANode: TTSNode; const AX: string; out AK: Integer; out ASlack: TTSNode): Boolean;
     function FactSide(const C: TTSNode; const AX: string; ANegate: Boolean; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
@@ -433,6 +477,8 @@ type
     function GuardHolds(const ACond: TTSNode; ANegate: Boolean; AFrom: Cardinal; const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
     function LastStatement(const ABlock: TTSNode): TTSNode;
     function SiblingSide(const S: TTSNode; const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
+    function SiblingMayAnswer(const S: TTSNode; const AX: string; const AQ: TSideQ): Boolean;
+    function SiblingCandidates(const AList: TTSNode; const AX: string; const AQ: TSideQ): TArray<TTSNode>;
     class function RunsInBlock(const N, AThen: TTSNode): Boolean; static;
     function GuardSide(const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
     function RunsBefore(const N, AAt: TTSNode): Boolean;
@@ -441,6 +487,8 @@ type
     procedure FactsAt(const AX: string; const AAt: TTSNode; AFacts: TList<string>);
     function GuardedBefore(const S: TTSNode; const AX: string; const AAt: TTSNode; ALower: Boolean): Boolean;
     function NamedElsewhere(const AProc: TTSNode; const AX: string): Boolean;
+    function NamedElsewhereSet(const AProc: TTSNode): THashSet<string>;
+    function HasWithGoto(const AProc: TTSNode): Boolean;
     function CheckedAccess(const S: TTSNode; const AX: string; const AQ: TSideQ): Boolean;
     function PriorSide(const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff: Integer): Boolean;
     function GrownAfter(const W: TTSNode; const AX: string; const AQ: TSideQ): Boolean;
@@ -493,6 +541,8 @@ type
     function LengthCond(const C: TTSNode; ANegate: Boolean; const A, B: string): Boolean;
     function MappedArray(const A, B: string): Boolean;
     function LenAtLeast(const A, B: string): Boolean;
+    function LockStepCall(const A, B: string): Boolean;
+    function CalleeTwins(const ANm: string): string;
     function AccessSide(const ACtx: TIdxCtx; ALower: Boolean): Boolean;
     procedure EmitIndexFinding(const AProc: TTSNode; const ACtx: TIdxCtx; AReported: TDictionary<string, Boolean>);
     function IsStepOf(const W: TTSNode; const AName: string): Boolean;
@@ -535,9 +585,13 @@ begin
   FStoreModes:= TDictionary<string, string>.Create;
   FSideVisit:= TDictionary<string, TSideMark>.Create;
   FSideNodes:= TDictionary<string, TArray<TTSNode>>.Create;
-  FIdxWrites:= TDictionary<string, TArray<TTSNode>>.Create;
+  FIdxWrites:= TObjectDictionary<string, TDictionary<string, TArray<TTSNode>>>.Create([doOwnsValues]);
+  FElseNames:= TObjectDictionary<string, THashSet<string>>.Create([doOwnsValues]);
+  FRoutineConsts:= TObjectDictionary<string, TDictionary<string, TRoutineConstHit>>.Create([doOwnsValues]);
+  FListRows:= TDictionary<string, TArray<TListGuardRow>>.Create;
   FEscapes:= TDictionary<string, Boolean>.Create;
   FByRefEv:= TDictionary<string, TArray<TTSNode>>.Create;
+  FRoutineAsk:= TDictionary<string, Boolean>.Create;
   FMinLen  := TDictionary<string, Integer>.Create;
   FFindings:= TList<TLintFinding>.Create;
   FGlobals := TDictionary<string, TDeclInfo>.Create;
@@ -562,8 +616,12 @@ begin
   FStoreArr.Free;
   FCallOk.Free;
   FStoreModes.Free;
+  FRoutineAsk.Free;
   FByRefEv.Free;
   FEscapes.Free;
+  FListRows.Free;
+  FRoutineConsts.Free;
+  FElseNames.Free;
   FIdxWrites.Free;
   FSideNodes.Free;
   FSideVisit.Free;
@@ -597,6 +655,26 @@ begin
   E:= Integer(N.EndByte);
   if (E <= S) or (S < 0) or (E > Length(FSrc)) then Exit;
   Result:= TEncoding.UTF8.GetString(FSrc, S, E - S);
+end;
+
+{ 2.5 BOUNDPERF25B: the first character of N's text after leading blanks, lower-cased when it is an ASCII letter
+  (#0 when N is empty or starts beyond ASCII). A cheap test that rules a statement out before Txt builds its whole
+  text -- Trim removes exactly the characters <= ' ', which are the same bytes in UTF-8. }
+function TBnRun.FirstLetter(const N: TTSNode): Char;
+const
+  LAST_BLANK = 32;   { Trim removes every character up to and including the space }
+  ASCII_LIMIT = 128;
+var
+  S: Integer;
+  E: Integer;
+begin
+  Result:= #0;
+  if N.IsNull then Exit;
+  S:= Integer(N.StartByte);
+  E:= Integer(N.EndByte);
+  if (S < 0) or (E > Length(FSrc)) then Exit;
+  while (S < E) and (FSrc[S] <= LAST_BLANK) do Inc(S);
+  if (S < E) and (FSrc[S] < ASCII_LIMIT) then Result:= LowerCase(Char(FSrc[S]))[1];
 end;
 
 class function TBnRun.IsTrivia(const N: TTSNode): Boolean;
@@ -2215,12 +2293,29 @@ begin
   end;
 end;
 
-{ The bound facts condition C proves about ACtx.Idx for ACtx.Arr (ANegate: the facts of `not C`). }
-procedure TBnRun.CondFacts(var ACtx: TIdxCtx; const C: TTSNode; ANegate: Boolean);
+{ 2.5 BOUNDTAIL25: E is `InRange(AX, ALow, AHigh)`, also qualified (`Math.InRange`, `System.Math.InRange`): the call
+  manual-inrange tells users to write for `(AX >= ALow) and (AX <= AHigh)`. }
+function TBnRun.InRangeOf(const E: TTSNode; const AX: string; out ALow, AHigh: TTSNode): Boolean;
 const
   INRANGE_ARGS = 3;
 var
-  E, Args: TTSNode;
+  Args: TTSNode;
+begin
+  ALow:= Default(TTSNode);
+  AHigh:= Default(TTSNode);
+  if E.IsNull or (E.NodeType <> 'exprCall') then Exit(False);
+  Args:= E.ChildByField('args');
+  Result:= (not Args.IsNull) and (Args.NamedChildCount = INRANGE_ARGS) and (BareIdent(Args.NamedChild(0)) = AX)
+    and MatchStr(DottedPath(E.ChildByField('entity')), ['inrange', 'math.inrange', 'system.math.inrange']);
+  if not Result then Exit;
+  ALow:= Args.NamedChild(1);
+  AHigh:= Args.NamedChild(INRANGE_ARGS - 1);
+end;
+
+{ The bound facts condition C proves about ACtx.Idx for ACtx.Arr (ANegate: the facts of `not C`). }
+procedure TBnRun.CondFacts(var ACtx: TIdxCtx; const C: TTSNode; ANegate: Boolean);
+var
+  E, LowE, HighE: TTSNode;
   Op: string;
 begin
   E:= C;
@@ -2230,13 +2325,11 @@ begin
     CondFacts(ACtx, E.ChildByField('operand'), not ANegate)
   else if E.NodeType = 'exprCall' then
   begin
-    Args:= E.ChildByField('args');
-    if (not ANegate) and (BareIdent(E.ChildByField('entity')) = 'inrange') and (not Args.IsNull)
-      and (Args.NamedChildCount = INRANGE_ARGS) and (BareIdent(Args.NamedChild(0)) = ACtx.Idx) then
+    if (not ANegate) and InRangeOf(E, ACtx.Idx, LowE, HighE) then
     begin
-      ACtx.Lo:= ACtx.Lo or ProvesLower(Args.NamedChild(1), False, ACtx.Arr, ACtx.Info);
-      if ProvesUpper(Args.NamedChild(2), False, ACtx.Arr, ACtx.Info) then ACtx.Hi:= True
-      else NoteForeign(ACtx, Args.NamedChild(2), False, Default(TTSNode));
+      ACtx.Lo:= ACtx.Lo or ProvesLower(LowE, False, ACtx.Arr, ACtx.Info);
+      if ProvesUpper(HighE, False, ACtx.Arr, ACtx.Info) then ACtx.Hi:= True
+      else NoteForeign(ACtx, HighE, False, Default(TTSNode));
     end;
   end
   else if E.NodeType = 'exprBinary' then
@@ -2270,7 +2363,11 @@ begin
       if not IsTrivia(N.NamedChild(I)) then Exit(IsLeaveStmt(N.NamedChild(I)));
     Exit;
   end;
-  Result:= TRegEx.IsMatch(LowerCase(Trim(Txt(N))), '^(exit|continue|break)\b') or RaisingCall(N);  { 2.4 T1c }
+  if RaisingCall(N) then Exit(True);  { 2.4 T1c }
+  { 2.5 BOUNDPERF25B: SiblingSide asks this of every earlier statement of a caller, for every access: only a
+    statement that begins with e / c / b can be exit / continue / break, so the rest never builds its text }
+  if not CharInSet(FirstLetter(N), ['e', 'c', 'b']) then Exit;
+  Result:= TRegEx.IsMatch(LowerCase(Trim(Txt(N))), '^(exit|continue|break)\b');
 end;
 
 { A then-branch that grows AArr: `SetLength(A, ...)`, or a block ending in one (the grow-on-demand
@@ -2288,6 +2385,7 @@ begin
     Exit;
   end;
   { by text, like IsLeaveStmt: a statement wrapper node may sit between the branch and the call }
+  if FirstLetter(N) <> 's' then Exit;  // 2.5 BOUNDPERF25B: only `SetLength` begins with s
   Result:= TRegEx.IsMatch(LowerCase(Trim(Txt(N))), '^setlength\s*\(\s*' + TRegEx.Escape(AArr) + '\s*,');
 end;
 
@@ -2326,32 +2424,51 @@ end;
 procedure TBnRun.CollectIdxWrites(const N: TTSNode; const AIdx: string; AList: TList<TTSNode>);
 var
   Key: string;
+  ByName: TDictionary<string, TArray<TTSNode>>;
+  Lists: TObjectDictionary<string, TList<TTSNode>>;
+  Pair: TPair<string, TList<TTSNode>>;
   Found: TArray<TTSNode>;
-  L: TList<TTSNode>;
   P: TTSNode;
 begin
   if N.IsNull then Exit;
   { 2.5 BOUNDPERF25: every access of a routine asked this for the same body and name (BoundAt, CheckIndexFlow),
-    and one walk of a long body costs ~13 ms (ts_node_child / ts_node_parent are linear in the siblings) }
-  Key:= Format('%p:%d:%d:%s', [N.id, N.StartByte, N.EndByte, AIdx]);
-  if not FIdxWrites.TryGetValue(Key, Found) then
+    and one walk of a long body costs ~13 ms (ts_node_child / ts_node_parent are linear in the siblings).
+    2.5 BOUNDPERF27: a body with many DISTINCT index names still walked once per name; one walk now files every
+    write under its own name, in text order, so each name's answer is the list the per-name walk built. }
+  Key:= Format('%p:%d:%d', [N.id, N.StartByte, N.EndByte]);
+  if not FIdxWrites.TryGetValue(Key, ByName) then
   begin
-    L:= TList<TTSNode>.Create;
+    ByName:= TDictionary<string, TArray<TTSNode>>.Create;
+    FIdxWrites.Add(Key, ByName);
+    Lists:= TObjectDictionary<string, TList<TTSNode>>.Create([doOwnsValues]);
     try
       P:= N.Parent;
-      WalkIdxWrites(N, if (not P.IsNull) and (P.NodeType = 'for') then P.ChildByField('start') else Default(TTSNode), AIdx, L);
-      Found:= L.ToArray;
+      WalkIdxWrites(N, if (not P.IsNull) and (P.NodeType = 'for') then P.ChildByField('start') else Default(TTSNode), Lists);
+      for Pair in Lists do ByName.Add(Pair.Key, Pair.Value.ToArray);
     finally
-      L.Free;
+      Lists.Free;
     end;
-    FIdxWrites.Add(Key, Found);
   end;
-  AList.AddRange(Found);
+  if ByName.TryGetValue(AIdx, Found) then AList.AddRange(Found);
 end;
 
-{ CollectIdxWrites' walk; AForStart: the `start` of N's parent for loop (null when the parent is no for loop) --
-  N being it is the loop's own counter assignment. }
-procedure TBnRun.WalkIdxWrites(const N, AForStart: TTSNode; const AIdx: string; AList: TList<TTSNode>);
+{ CollectIdxWrites' walk: files each write under the name it writes (AByName, in text order); AForStart: the
+  `start` of N's parent for loop (null when the parent is no for loop) -- N being it is the loop's own counter
+  assignment, no write. }
+procedure TBnRun.WalkIdxWrites(const N, AForStart: TTSNode; AByName: TObjectDictionary<string, TList<TTSNode>>);
+
+  procedure FileUnder(const AName: string);
+  var
+    L: TList<TTSNode>;
+  begin
+    if not AByName.TryGetValue(AName, L) then
+    begin
+      L:= TList<TTSNode>.Create;
+      AByName.Add(AName, L);
+    end;
+    L.Add(N);
+  end;
+
 var
   T: string;
   I: Integer;
@@ -2361,19 +2478,21 @@ begin
   if N.IsNull then Exit;
   T:= N.NodeType;
   if (T = 'lambda') or (T = 'defProc') then Exit;
-  if (T = 'assignment') and (AssignTarget(N) = AIdx) and (AForStart.IsNull or not (N = AForStart)) then  // dl:ok nonminimal-bool@e268 -- REVIEWED 2026-12-23 BOUNDPERF25: TTSNode declares Equal but no NotEqual; <> does not compile
-    AList.Add(N)
+  if T = 'assignment' then  // dl:ok string-if-chain@404a, string-equality-comparison@404a -- REVIEWED 2026-12-23 BOUNDPERF27: tree-sitter node-type dispatch, one branch per write shape; node types are exact
+  begin
+    if AForStart.IsNull or not (N = AForStart) then FileUnder(AssignTarget(N));  // dl:ok nonminimal-bool@7eaa -- REVIEWED 2026-12-23 BOUNDPERF25: TTSNode declares Equal but no NotEqual; <> does not compile
+  end
   else if T = 'exprCall' then
   begin
     Args:= N.ChildByField('args');
     if ((BareIdent(N.ChildByField('entity')) = 'inc') or (BareIdent(N.ChildByField('entity')) = 'dec'))
-      and (not Args.IsNull) and (Args.NamedChildCount >= 1) and (BareIdent(Args.NamedChild(0)) = AIdx) then
-      AList.Add(N);
+      and (not Args.IsNull) and (Args.NamedChildCount >= 1) then
+      FileUnder(BareIdent(Args.NamedChild(0)));
   end
-  else if (T = 'foreach') and (BareIdent(N.ChildByField('iterator')) = AIdx) then
-    AList.Add(N);
+  else if T = 'foreach' then  // dl:ok string-equality-comparison@a135 -- REVIEWED 2026-12-23 BOUNDPERF27: tree-sitter node types are exact; a case-sensitive compare is the intent
+    FileUnder(BareIdent(N.ChildByField('iterator')));
   Start:= if T = 'for' then N.ChildByField('start') else Default(TTSNode);
-  for I:= 0 to N.ChildCount - 1 do WalkIdxWrites(N.Child(I), Start, AIdx, AList);
+  for I:= 0 to N.ChildCount - 1 do WalkIdxWrites(N.Child(I), Start, AByName);
 end;
 
 { Does write W keep the lower (ALower) / upper side of ACtx.Idx within ACtx.Arr's range by itself? }
@@ -2635,10 +2754,15 @@ end;
 procedure TBnRun.ApplySiblings(var ACtx: TIdxCtx; const C: TTSNode);
 var
   S, ThenN: TTSNode;
+  Cands: TArray<TTSNode>;
+  I: Integer;
 begin
-  S:= C.PrevSibling;
-  while not S.IsNull do
+  { 2.5 BOUNDPERF26: only the statements that can act (ListGuards), nearest first; every other earlier statement
+    changes nothing, and walking them all again for every access was quadratic in the list's length }
+  Cands:= ListGuards(C.Parent, ACtx.Arr, ACtx.Idx);
+  for I:= CountBefore(Cands, C.StartByte) - 1 downto 0 do
   begin
+    S:= Cands[I];
     ThenN:= S.ChildByField('then');
     if (S.NodeType = 'if') and (IsLeaveStmt(ThenN) or IsGrowOf(ThenN, ACtx.Arr)) then
     begin
@@ -2649,8 +2773,83 @@ begin
       CondFacts(ACtx, S.ChildByField('condition'), True)  { 1.52 BK-RULEFP (STATS:1988): `if not c then idx := k` }
     else if (S.NodeType = 'exprCall') and (BareIdent(S.ChildByField('entity')) = 'assert') and Mentions(S, ACtx.Idx) then
       ACtx.Silent:= True;
-    S:= S.PrevSibling;
   end;
+end;
+
+{ 2.5 BOUNDPERF26: the children of AList (in text order) ApplySiblings can act on for the array AArr and index AIdx:
+  an `if` whose branch leaves, grows AArr or is the clamp `AIdx := e`, and an Assert naming AIdx. Each test is the
+  context-free part of ApplySiblings' own; kept per routine, list, array and index. }
+function TBnRun.ListGuards(const AList: TTSNode; const AArr, AIdx: string): TArray<TTSNode>;
+var
+  Key: string;
+  RowsKey: string;
+  Rows: TArray<TListGuardRow>;
+  Row: TListGuardRow;
+  RowList: TList<TListGuardRow>;
+  L: TList<TTSNode>;
+  S: TTSNode;
+  ThenN: TTSNode;
+  Clamp: TTSNode;
+  I: Integer;
+begin
+  Key:= Format('%d^%d:%d:%s|%s', [FCurProc.StartByte, AList.StartByte, AList.EndByte, AArr, AIdx]);
+  if FSideNodes.TryGetValue(Key, Result) then Exit;
+  { 2.5 BOUNDPERF27: a list read for many DISTINCT index names walked all of its statements once per name; the
+    statements that can be kept for some name are found once per list and array, and each name only filters them }
+  RowsKey:= Format('%d^%d:%d:%s', [FCurProc.StartByte, AList.StartByte, AList.EndByte, AArr]);
+  if not FListRows.TryGetValue(RowsKey, Rows) then
+  begin
+    RowList:= TList<TListGuardRow>.Create;
+    try
+      for I:= 0 to AList.ChildCount - 1 do
+      begin
+        S:= AList.Child(I);
+        Row:= Default(TListGuardRow);
+        Row.Node:= S;
+        if S.NodeType = 'if' then
+        begin
+          ThenN:= S.ChildByField('then');
+          Row.Free:= IsLeaveStmt(ThenN) or IsGrowOf(ThenN, AArr);
+          Clamp:= ClampShape(ThenN);
+          Row.Clamp:= not Clamp.IsNull;
+          if Row.Clamp then Row.ClampTo:= AssignTarget(Clamp);
+        end
+        else
+          Row.IsAssert:= (S.NodeType = 'exprCall') and (BareIdent(S.ChildByField('entity')) = 'assert');  // dl:ok string-equality-comparison@b563 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+        if Row.Free or Row.Clamp or Row.IsAssert then RowList.Add(Row);
+      end;
+      Rows:= RowList.ToArray;
+    finally
+      RowList.Free;
+    end;
+    FListRows.Add(RowsKey, Rows);
+  end;
+  L:= TList<TTSNode>.Create;
+  try
+    for Row in Rows do
+      if Row.Free or (Row.Clamp and (Row.ClampTo = AIdx)) or (Row.IsAssert and Mentions(Row.Node, AIdx)) then L.Add(Row.Node);  // dl:ok string-equality-comparison@a104 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+    Result:= L.ToArray;
+  finally
+    L.Free;
+  end;
+  FSideNodes.Add(Key, Result);
+end;
+
+{ 2.5 BOUNDPERF26: how many of ANodes (in text order) start before byte AAt -- a binary search. }
+class function TBnRun.CountBefore(const ANodes: TArray<TTSNode>; AAt: Cardinal): Integer;
+var
+  Below: Integer;
+  Above: Integer;
+  Mid: Integer;
+begin
+  Below:= 0;
+  Above:= Length(ANodes);
+  while Below < Above do
+  begin
+    Mid:= (Below + Above) div 2;  // dl:ok index-possibly-out-of-range@e759 -- REVIEWED 2026-12-23 BOUNDPERF26: binary search, Below <= Mid < Above <= Length(ANodes); the rule does not read the loop invariant (FP candidate)
+    if ANodes[Mid].StartByte < AAt then Below:= Mid + 1 else Above:= Mid;
+  end;
+  Result:= Below;
 end;
 
 { Every dominating guard from the access up to its routine. }
@@ -3085,7 +3284,11 @@ begin
     { 1.52.1 SLZ-RULE2 (D): a call-derived index behind a sentinel guard (CyclePlan.pas:2680) }
     if ACtx.Sentinel and CallDerived(ACtx) then Exit;
     if (not ACtx.Hi) and (OnePastWhile(ACtx) or CountInvariant(ACtx)) then ACtx.Hi:= True;
+    { 2.5 IDXGUARD25 (tier 2): a count read after its loop, twin loops, a dataset walk }
+    if (not ACtx.Hi) and (CountAfterLoop(ACtx) or TwinCountLoop(ACtx) or DatasetWalk(ACtx)) then ACtx.Hi:= True;
     if ACtx.Lo and ACtx.Hi then Exit;
+    { 2.5 IDXMIDFP25: a binary search midpoint lies within the array on both sides }
+    if MidpointSearch(ACtx) then Exit;
     { 1.52 IDXRANGE3: the bounds the index's writes and guards give (index chains, a constant cap,
       a for counter copied out of its loop, a rounded float behind a range guard) }
     if (not ACtx.Lo) and BoundAt(ACtx.Idx, ACtx.Access, False, 0, V) and (not IsNeutralBound(V))
@@ -3746,7 +3949,7 @@ end;
 { The upper bound condition C proves for AIdx (ANegate: the bound of `not C`), as idx <= AU. }
 function TBnRun.CondUpperSym(const C: TTSNode; const AIdx: string; ANegate: Boolean; out AU: TSym): Boolean;
 var
-  E, Other: TTSNode;
+  E, Other, LowE: TTSNode;
   Op: string;
 begin
   Result:= False;
@@ -3756,6 +3959,11 @@ begin
   if E.IsNull then Exit;
   if (E.NodeType = 'exprUnary') and (OperatorType(E) = 'kNot') then
     Exit(CondUpperSym(E.ChildByField('operand'), AIdx, not ANegate, AU));
+  if (not ANegate) and InRangeOf(E, AIdx, LowE, Other) then
+  begin
+    AU:= SymOf(Other);
+    Exit(AU.Ok);
+  end;
   if E.NodeType <> 'exprBinary' then Exit;
   Op:= OperatorType(E);
   if ((Op = 'kAnd') and not ANegate) or ((Op = 'kOr') and ANegate) then
@@ -4055,9 +4263,26 @@ end;
 function TBnRun.IsClampOf(const AThen: TTSNode; const ACtx: TIdxCtx): Boolean;
 var
   N: TTSNode;
+begin
+  N:= ClampWrite(AThen, ACtx.Idx);
+  Result:= (not N.IsNull) and WriteKeeps(ACtx, N, True) and WriteKeeps(ACtx, N, False);
+end;
+
+{ The shape IsClampOf reads: AThen is `AIdx := e`, alone or the only statement of a block; that assignment, else null. }
+function TBnRun.ClampWrite(const AThen: TTSNode; const AIdx: string): TTSNode;
+begin
+  Result:= ClampShape(AThen);
+  if (not Result.IsNull) and (AssignTarget(Result) <> AIdx) then Result:= Default(TTSNode);
+end;
+
+{ 2.5 BOUNDPERF27: ClampWrite without the name: AThen is one assignment, alone or the only statement of a block;
+  that assignment, else null. }
+function TBnRun.ClampShape(const AThen: TTSNode): TTSNode;
+var
+  N: TTSNode;
   I, Cnt: Integer;
 begin
-  Result:= False;
+  Result:= Default(TTSNode);
   N:= AThen;
   if N.IsNull then Exit;
   if N.NodeType = 'block' then
@@ -4071,8 +4296,7 @@ begin
       end;
     if Cnt <> 1 then Exit;
   end;
-  Result:= (N.NodeType = 'assignment') and (AssignTarget(N) = ACtx.Idx)
-    and WriteKeeps(ACtx, N, True) and WriteKeeps(ACtx, N, False);
+  if N.NodeType = 'assignment' then Result:= N;
 end;
 
 { STATS:1988: `idx in [a, b, c..d]` with constant elements -- the least element proves the lower
@@ -4131,30 +4355,54 @@ end;
   value (`const HIST_BINS = 9;` before the body). }
 function TBnRun.RoutineConst(const AName: string; out AValue: Integer): Boolean;
 var
+  Key: string;
+  Hits: TDictionary<string, TRoutineConstHit>;
+  Hit: TRoutineConstHit;
   Stack: TList<TTSNode>;
   N, Val: TTSNode;
+  Nm: string;
   I: Integer;
 begin
   Result:= False;
   AValue:= 0;
   if FCurProc.IsNull then Exit;
-  Stack:= TList<TTSNode>.Create;
-  try
-    Stack.Add(FCurProc);
-    while Stack.Count > 0 do
-    begin
-      N:= Stack.Last;
-      Stack.Delete(Stack.Count - 1);
-      if (N.NodeType = 'block') or (N.NodeType = 'lambda') or ((N.NodeType = 'defProc') and not (N = FCurProc)) then Continue;  // dl:ok nonminimal-bool@d04b -- REVIEWED 2026-11-18 BK-RULEFP: TTSNode declares Equal but no NotEqual; <> does not compile
-      if (N.NodeType = 'declConst') and (LowerCase(Txt(N.ChildByField('name'))) = AName) then
+  { 2.5 BOUNDPERF27: every constant-looking index of a routine asked this, and each answer walked the routine's
+    declarations again (quadratic in a routine with many locals); one walk in the same order now files the first
+    const of each name with the answer the per-name walk gave }
+  Key:= Format('%d:%d', [FCurProc.StartByte, FCurProc.EndByte]);
+  if not FRoutineConsts.TryGetValue(Key, Hits) then
+  begin
+    Hits:= TDictionary<string, TRoutineConstHit>.Create;
+    FRoutineConsts.Add(Key, Hits);
+    Stack:= TList<TTSNode>.Create;
+    try
+      Stack.Add(FCurProc);
+      while Stack.Count > 0 do
       begin
-        Val:= N.ChildByField('defaultValue');
-        Exit((not Val.IsNull) and (Val.NamedChildCount >= 1) and TryStrToInt(Txt(Val.NamedChild(Val.NamedChildCount - 1)), AValue));
+        N:= Stack.Last;
+        Stack.Delete(Stack.Count - 1);
+        if (N.NodeType = 'block') or (N.NodeType = 'lambda') or ((N.NodeType = 'defProc') and not (N = FCurProc)) then Continue;  // dl:ok nonminimal-bool@d04b -- REVIEWED 2026-11-18 BK-RULEFP: TTSNode declares Equal but no NotEqual; <> does not compile
+        if N.NodeType = 'declConst' then
+        begin
+          Nm:= LowerCase(Txt(N.ChildByField('name')));
+          if not Hits.ContainsKey(Nm) then
+          begin
+            Hit.Value:= 0;
+            Val:= N.ChildByField('defaultValue');
+            Hit.Ok:= (not Val.IsNull) and (Val.NamedChildCount >= 1) and TryStrToInt(Txt(Val.NamedChild(Val.NamedChildCount - 1)), Hit.Value);
+            Hits.Add(Nm, Hit);
+          end;
+        end;
+        for I:= 0 to N.ChildCount - 1 do Stack.Add(N.Child(I));
       end;
-      for I:= 0 to N.ChildCount - 1 do Stack.Add(N.Child(I));
+    finally
+      Stack.Free;
     end;
-  finally
-    Stack.Free;
+  end;
+  if Hits.TryGetValue(AName, Hit) then
+  begin
+    AValue:= Hit.Value;
+    Result:= Hit.Ok;
   end;
 end;
 
@@ -4427,7 +4675,10 @@ end;
   access that start after it (a trim `SetLength(A, Count)` after the loop does not count). }
 function TBnRun.DomSetLength(const AArr: string): TTSNode;
 var
-  C, P, S, N: TTSNode;
+  C: TTSNode;
+  P: TTSNode;
+  Sets: TArray<TTSNode>;
+  K: Integer;
 begin
   Result:= Default(TTSNode);
   C:= FAccess;
@@ -4436,20 +4687,48 @@ begin
   begin
     if (P.NodeType = 'block') or (P.NodeType = 'statements') then
     begin
-      S:= C.PrevSibling;
-      while (not S.IsNull) and Result.IsNull do
-      begin
-        N:= S;
-        { a statement wrapper node may sit between the list and the call (see IsGrowOf) }
-        while (not N.IsNull) and (N.NodeType <> 'exprCall') and (N.NamedChildCount = 1) do N:= N.NamedChild(0);
-        if (not N.IsNull) and (N.NodeType = 'exprCall') and (BareIdent(N.ChildByField('entity')) = 'setlength') and IsSizeChangeOf(N, AArr) then Result:= N
-        else if S.NodeType = 'try' then Result:= TryBodySetLength(S, AArr);  { 1.52 IDXRANGE3 (Blueprint4.ViewModel:2490) }
-        S:= S.PrevSibling;
-      end;
+      { 2.5 BOUNDPERF26: the nearest earlier statement that sets AArr's length, from the list's once-found ones
+        (walking every earlier statement again for each access was quadratic in the list's length) }
+      Sets:= ListSetLengths(P, AArr);
+      K:= CountBefore(Sets, C.StartByte);
+      if K > 0 then Result:= StmtSetLength(Sets[K - 1], AArr);
     end;
     C:= P;
     P:= C.Parent;
   end;
+end;
+
+{ The statement S of a list sets AArr's length: the `SetLength(AArr, ..)` call it is (through statement wrapper
+  nodes, see IsGrowOf), or the one a try..finally body holds; null otherwise. }
+function TBnRun.StmtSetLength(const S: TTSNode; const AArr: string): TTSNode;
+var
+  N: TTSNode;
+begin
+  Result:= Default(TTSNode);
+  N:= S;
+  while (not N.IsNull) and (N.NodeType <> 'exprCall') and (N.NamedChildCount = 1) do N:= N.NamedChild(0);
+  if (not N.IsNull) and (N.NodeType = 'exprCall') and (BareIdent(N.ChildByField('entity')) = 'setlength') and IsSizeChangeOf(N, AArr) then Result:= N  // dl:ok string-equality-comparison@c96a -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+  else if S.NodeType = 'try' then Result:= TryBodySetLength(S, AArr);  { 1.52 IDXRANGE3 (Blueprint4.ViewModel:2490) }  // dl:ok string-equality-comparison@d5ff -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+end;
+
+{ 2.5 BOUNDPERF26: the children of AList (in text order) StmtSetLength answers for; kept per routine, list and array. }
+function TBnRun.ListSetLengths(const AList: TTSNode; const AArr: string): TArray<TTSNode>;
+var
+  Key: string;
+  L: TList<TTSNode>;
+  I: Integer;
+begin
+  Key:= Format('%d$%d:%d:%s', [FCurProc.StartByte, AList.StartByte, AList.EndByte, AArr]);
+  if FSideNodes.TryGetValue(Key, Result) then Exit;
+  L:= TList<TTSNode>.Create;
+  try
+    for I:= 0 to AList.ChildCount - 1 do
+      if not StmtSetLength(AList.Child(I), AArr).IsNull then L.Add(AList.Child(I));
+    Result:= L.ToArray;
+  finally
+    L.Free;
+  end;
+  FSideNodes.Add(Key, Result);
 end;
 
 { ATry is a try..finally (no except: an exception never falls through past it) whose body holds
@@ -4520,7 +4799,9 @@ end;
 { Blueprint4:1722/2009, uBroadcastServer:373: Length(AArr) at the access under analysis from the
   nearest DOMINATING `SetLength(AArr, n)` (an earlier statement of an enclosing statement list) when
   nothing else changes AArr's size between it and the access, nor anywhere in the loops around the
-  access that start after it (a trim `SetLength(A, Count)` after the loop does not count). }
+  access that start after it (a trim `SetLength(A, Count)` after the loop does not count).
+  2.5 BOUNDTAIL25: appends in that stretch are fine -- the length is then at least n, and every caller reads
+  the answer as a least length (UpperWithin) -- unless n itself reads Length(AArr). }
 function TBnRun.DomLenOf(const AArr: string): TSym;
 var
   Found, P: TTSNode;
@@ -4537,7 +4818,44 @@ begin
     if ((P.NodeType = 'while') or (P.NodeType = 'repeat') or (P.NodeType = 'for') or (P.NodeType = 'foreach')) and (P.EndByte > Hi) then Hi:= P.EndByte;
     P:= P.Parent;
   end;
-  if not SizeChangedIn(AArr, Found.EndByte, Hi) then Result:= SymOf(Found.ChildByField('args').NamedChild(1));
+  if not SizeChangedIn(AArr, Found.EndByte, Hi) then Exit(SymOf(Found.ChildByField('args').NamedChild(1)));
+  if not OnlyAppendsIn(AArr, Found.EndByte, Hi) then Exit;
+  Result:= SymOf(Found.ChildByField('args').NamedChild(1));
+  if Result.Base = LEN_BASE + AArr then Result:= Default(TSym);
+end;
+
+{ 2.5 BOUNDTAIL25: the write N of AArr never makes it shorter: `A := A + ..`, Insert(.., A, ..) or
+  `SetLength(A, Length(A) + k)` with a constant k >= 0. Stricter than GrowsOnly, which reads guards as well. }
+function TBnRun.AppendsTo(const N: TTSNode; const AArr: string): Boolean;
+var
+  E, Args: TTSNode;
+  K: Integer;
+begin
+  Result:= False;
+  if N.NodeType = 'assignment' then
+  begin
+    E:= Peeled(N.ChildByField('rhs'));
+    if E.IsNull or (E.NodeType <> 'exprBinary') then Exit;
+    while (not E.IsNull) and (E.NodeType = 'exprBinary') and (OperatorType(E) = 'kAdd') do E:= Peeled(E.ChildByField('lhs'));
+    Exit(BareIdent(E) = AArr);
+  end;
+  if BareIdent(N.ChildByField('entity')) = 'insert' then Exit(True);
+  Args:= N.ChildByField('args');
+  if (BareIdent(N.ChildByField('entity')) <> 'setlength') or (Args.NamedChildCount <> 2) then Exit;
+  E:= Peeled(Args.NamedChild(1));
+  Result:= (E.NodeType = 'exprBinary') and (OperatorType(E) = 'kAdd') and (TightText(Txt(E.ChildByField('lhs'))) = 'length(' + AArr + ')')
+    and EvalIndex(E.ChildByField('rhs'), K) and (K >= 0);
+end;
+
+{ 2.5 BOUNDTAIL25: between the bytes AFrom and ATo the routine writes AArr by appends only (or not at all); a call that
+  may take AArr by reference, also one the rule cannot see, counts as a shrink. }
+function TBnRun.OnlyAppendsIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
+var
+  W: TTSNode;
+begin
+  Result:= True;
+  for W in EventsOf(AArr) do
+    if (W.EndByte > AFrom) and (W.StartByte < ATo) and not AppendsTo(W, AArr) then Exit(False);
 end;
 
 { ORM3 Blueprint4:1722: idx starts at a constant before a for loop and takes ONE step per trip (one
@@ -4665,6 +4983,462 @@ begin
   Result:= UpperWithin(U, ACtx.Arr, ACtx.Info);
 end;
 
+{ 2.5 IDXGUARD25: every write of the index but AStep (writes from ASkipFrom on are ignored: they cannot
+  reach the access) ends before AFrom; the last of them that dominates AAt hides the earlier ones and
+  each one left is a constant >= 0 -- the greatest into AC0. False when there is none. }
+function TBnRun.ConstInitBefore(const ACtx: TIdxCtx; const AStep, AAt: TTSNode; AFrom, ASkipFrom: Cardinal; out AC0: Integer): Boolean;
+var
+  W, Init: TTSNode;
+  U: TSym;
+begin
+  Result:= False;
+  AC0:= 0;
+  Init:= Default(TTSNode);
+  for W in ACtx.Writes do
+  begin
+    if (W = AStep) or (W.StartByte >= ASkipFrom) then Continue;
+    if W.EndByte > AFrom then Exit;
+    if StmtDominates(W, AAt) and (Init.IsNull or (W.StartByte > Init.StartByte)) then Init:= W;
+  end;
+  for W in ACtx.Writes do
+  begin
+    if (W = AStep) or (W.StartByte >= ASkipFrom) or ((not Init.IsNull) and (W.StartByte < Init.StartByte)) then Continue;
+    if (not WriteUpper(W, U)) or (U.Base <> '') or (U.Off < 0) then Exit(False);
+    Result:= True;
+    if U.Off > AC0 then AC0:= U.Off;
+  end;
+end;
+
+{ 2.5 IDXGUARD25 (tier 2 T2b, SemanticTokens:194): the access is in no loop and comes after the for
+  loop F (in no loop, counting up from a constant start) that holds the index's one step (+1, in no
+  loop nested in F, under any condition: at most one per trip); every other write is a constant >= 0
+  before F. Then the index is at most c0 + trips at the access. The end of F must be a length or a
+  count (never negative) and F must make at least zero trips by its own offsets, so c0 + trips is
+  never below c0. }
+function TBnRun.CountAfterLoop(const ACtx: TIdxCtx): Boolean;  // dl:ok too-many-exit-points@7d81 -- REVIEWED 2026-12-23 IDXGUARD25: guard clauses per syntax shape; each early exit is a classification
+var
+  F, W, Step, StartE: TTSNode;
+  C0, SLo, I: Integer;
+  S, E: TSym;
+begin
+  Result:= False;
+  if ACtx.IdxInfo.IsParam or IsInLoop(ACtx.Access) then Exit;
+  Step:= Default(TTSNode);
+  for W in ACtx.Writes do
+    if (W.StartByte < ACtx.Access.StartByte) and IsInLoop(W) then
+    begin
+      if (not Step.IsNull) or not StepWrite(W, ACtx.Idx) then Exit;
+      Step:= W;
+    end;
+  if Step.IsNull then Exit;
+  F:= Step.Parent;
+  while (not F.IsNull) and not IsLoopNode(F) do F:= F.Parent;
+  if F.IsNull or (F.NodeType <> 'for') or IsInLoop(F) or (F.EndByte > ACtx.Access.StartByte)
+    or (AssignTarget(F.ChildByField('start')) = ACtx.Idx) then Exit;
+  for I:= 0 to F.ChildCount - 1 do
+    if F.Child(I).NodeType = 'kDownto' then Exit;
+  if not ConstInitBefore(ACtx, Step, F, F.StartByte, ACtx.Access.EndByte, C0) then Exit;
+  StartE:= F.ChildByField('start').ChildByField('rhs');
+  S:= SymOf(StartE);
+  E:= SymOf(F.ChildByField('end'));
+  if (not S.Ok) or (S.Base <> '') or (not E.Ok) then Exit;
+  SLo:= S.Off;
+  if not (StartsStr(LEN_BASE, E.Base) or StartsStr('cnt:', E.Base)) or (E.Off - SLo + 1 < 0) then Exit;
+  Result:= UpperWithin(MkSym(E.Base, E.Off - SLo + 1 + C0), ACtx.Arr, ACtx.Info);
+end;
+
+{ 2.5 IDXGUARD25 (tier 2 T2b, Tolerance:280): twin for loops. The access and the index's one step (+1,
+  after the access) sit in the then-branch of `if P` in for loop F; an earlier loop F1 with the same
+  header is `if P then Inc(C)` -- C written nowhere else but a constant c1 before F1 --, and
+  `SetLength(A, C [+ k])` after F1 dominates the access. P, F's bounds and nothing they read change
+  from F1 to the access, so F takes the then-branch exactly as often as F1 stepped C: the index is at
+  most c0 + (C - c1) - 1 there, within A when c0 - c1 <= k. }
+function TBnRun.TwinCountLoop(const ACtx: TIdxCtx): Boolean;  // dl:ok too-many-exit-points@eab3, cyclomatic-complexity@6773, cognitive-complexity@cad3 -- REVIEWED 2026-12-23 IDXGUARD25: guard clauses per syntax shape; each early exit is a classification
+var
+  F, F1, P, IfN, ThenN, Step, Dom, W, Body1, Inner: TTSNode;
+  Cond, CName, Hdr: string;
+  M, Id: TMatch;
+  K, C0, C1, CWrites: Integer;
+  U: TSym;
+  CW: TList<TTSNode>;
+
+  function HeaderOf(const L: TTSNode): string;
+  var
+    J: Integer;
+    Dn: Boolean;
+  begin
+    Dn:= False;
+    for J:= 0 to L.ChildCount - 1 do
+      if L.Child(J).NodeType = 'kDownto' then Dn:= True;
+    Result:= TightText(Txt(L.ChildByField('start'))) + '|' + TightText(Txt(L.ChildByField('end'))) + '|' + BoolToStr(Dn);
+  end;
+
+  { the single statement of a begin..end (or N itself) }
+  function OneStmt(const N: TTSNode): TTSNode;
+  var
+    R: TTSNode;
+  begin
+    R:= N;
+    while (not R.IsNull) and ((R.NodeType = 'block') or (R.NodeType = 'statements') or (R.NodeType = 'statement')) do
+    begin
+      if R.NamedChildCount <> 1 then Exit(Default(TTSNode));
+      R:= R.NamedChild(0);
+    end;
+    Result:= R;
+  end;
+
+begin
+  Result:= False;
+  if ACtx.IdxInfo.IsParam then Exit;
+  { the innermost loop around the access is a for loop in no loop; the access in `if P then` of it }
+  F:= ACtx.Access.Parent;
+  IfN:= Default(TTSNode);
+  while (not F.IsNull) and not IsLoopNode(F) do
+  begin
+    if IfN.IsNull and (F.NodeType = 'if') and NodeWithin(ACtx.Access, F.ChildByField('then')) then IfN:= F;
+    if (F.NodeType = 'defProc') or (F.NodeType = 'lambda') then Exit;
+    F:= F.Parent;
+  end;
+  if F.IsNull or IfN.IsNull or (F.NodeType <> 'for') or IsInLoop(F) then Exit;
+  { IfN is a statement of F's body itself, not under another control statement }
+  P:= IfN.Parent;
+  while not (P = F) do  // dl:ok nonminimal-bool@311a -- REVIEWED 2026-12-23 IDXGUARD25: TTSNode declares Equal but no NotEqual; <> does not compile
+  begin
+    if (P.NodeType <> 'block') and (P.NodeType <> 'statements') and (P.NodeType <> 'statement') then Exit;
+    P:= P.Parent;
+  end;
+  ThenN:= IfN.ChildByField('then');
+  Cond:= TightText(Txt(IfN.ChildByField('condition')));
+  if (Cond = '') or ContainsStr(Cond, '(') then Exit;
+  { the step: the one write of the index in F, after the access, in IfN's then-branch, in no nested loop }
+  Step:= Default(TTSNode);
+  for W in ACtx.Writes do
+    if (W.StartByte >= F.StartByte) and (W.EndByte <= F.EndByte) then
+    begin
+      if (not Step.IsNull) or (not StepWrite(W, ACtx.Idx)) or (W.StartByte < ACtx.Access.EndByte) or not NodeWithin(W, ThenN) then Exit;
+      Step:= W;
+    end;
+  if Step.IsNull then Exit;
+  Inner:= Step.Parent;
+  while (not Inner.IsNull) and not IsLoopNode(Inner) do Inner:= Inner.Parent;
+  if not (Inner = F) then Exit;  // dl:ok nonminimal-bool@b1d1 -- REVIEWED 2026-12-23 IDXGUARD25: TTSNode declares Equal but no NotEqual; <> does not compile
+  if not ConstInitBefore(ACtx, Step, F, F.StartByte, F.EndByte, C0) then Exit;
+  { the size: SetLength(A, C [+ k]) dominating the access }
+  Dom:= DomSetLength(ACtx.Arr);
+  if Dom.IsNull then Exit;
+  M:= TRegEx.Match(TightText(Txt(Dom.ChildByField('args').NamedChild(1))), '^([a-z_]\w*)(\+(\d+))?$');
+  if not M.Success then Exit;
+  CName:= M.Groups[1].Value;
+  K:= if (M.Groups.Count > 3) and (M.Groups[3].Value <> '') then StrToIntDef(M.Groups[3].Value, -1) else 0;  // dl:ok magic-literal@e4a2 -- REVIEWED 2026-12-23 IDXGUARD25: a regex group number
+  if (K < 0) or (CName = ACtx.Idx) or SizeChangedIn(ACtx.Arr, Dom.EndByte, AccessReach(ACtx.Access, Dom.StartByte)) then Exit;
+  { F1: an earlier statement of Dom's list, a for loop with F's header: `if P then <step of C>` }
+  Hdr:= HeaderOf(F);
+  F1:= Dom;
+  while (not F1.IsNull) and (not F1.Parent.IsNull) and (F1.Parent.NodeType <> 'block') and (F1.Parent.NodeType <> 'statements') do
+  begin
+    if F1.NodeType = 'defProc' then Exit;
+    F1:= F1.Parent;
+  end;
+  if F1.IsNull or F1.Parent.IsNull then Exit;
+  F1:= F1.PrevNamedSibling;
+  while (not F1.IsNull) and not ((F1.NodeType = 'for') and (HeaderOf(F1) = Hdr)) do F1:= F1.PrevNamedSibling;
+  if F1.IsNull or (TightText(Txt(F1.ChildByField('start'))) <> TightText(Txt(F.ChildByField('start')))) then Exit;
+  Body1:= OneStmt(F1.ChildByField('body'));
+  if Body1.IsNull or (Body1.NodeType <> 'if') or (TightText(Txt(Body1.ChildByField('condition'))) <> Cond)
+    or not Body1.ChildByField('else').IsNull then Exit;
+  W:= OneStmt(Body1.ChildByField('then'));
+  if W.IsNull or not StepWrite(W, CName) or ((W.NodeType = 'exprCall') and (BareIdent(W.ChildByField('args').NamedChild(0)) <> CName)) then Exit;
+  { C: that step plus constant writes before F1, nothing else; no pass by reference }
+  if NameEscapes(FCurProc, CName, True) then Exit;
+  CWrites:= 0;
+  C1:= -1;
+  CW:= TList<TTSNode>.Create;
+  try
+  CollectIdxWrites(FCurProc.ChildByField('body'), CName, CW);
+  for W in CW do
+  begin
+    if NodeWithin(W, F1) then
+    begin
+      Inc(CWrites);
+      Continue;
+    end;
+    if (W.EndByte > F1.StartByte) or not StmtDominates(W, F1) or not WriteUpper(W, U) or (U.Base <> '') or (U.Off < 0) then Exit;
+    C1:= U.Off;  { the last dominating constant (writes arrive in text order) }
+  end;
+  finally
+    CW.Free;
+  end;
+  if (CWrites <> 1) or (C1 < 0) then Exit;
+  { P and F's bounds read the same from F1 to the access (F's counter excepted) }
+  for Id in TRegEx.Matches(Cond + '|' + Hdr, '[a-z_]\w*(\.[a-z_]\w*)*') do
+  begin
+    if MatchStr(Id.Value, [AssignTarget(F.ChildByField('start')), 'true', 'false', 'and', 'or', 'not', 'xor', 'div', 'mod', 'nil']) then Continue;
+    if TouchedPath(Id.Value, F1.EndByte, ACtx.Access.StartByte) then Exit;
+  end;
+  Result:= C0 - C1 <= K;
+end;
+
+{ 2.5 IDXGUARD25: between the bytes AFrom and ATo of the current routine the dataset path AX may be
+  repositioned, refetched, filtered or changed: a member of it that moves the cursor or changes the
+  record set (X.First too unless AAllowFirst), an assignment to it or a prefix, a pass of it to a call. }
+function TBnRun.DatasetTouched(const AX: string; AFrom, ATo: Cardinal; AAllowFirst: Boolean): Boolean;  // dl:ok deep-nesting@5cd4, boolean-flag-parameter@8815 -- REVIEWED 2026-12-23 IDXGUARD25: one tree walk, one test per node kind; the flag picks the window (before the loop / inside it)
+const
+  MOVERS: array[0..27] of string = ('prior', 'last', 'moveby', 'locate', 'findfirst', 'findnext', 'findprior',
+    'findlast', 'findkey', 'findnearest', 'gotokey', 'gotonearest', 'gotobookmark', 'bookmark', 'recno', 'append',
+    'appendrecord', 'insert', 'insertrecord', 'delete', 'post', 'refresh', 'open', 'close', 'active', 'filter',
+    'filtered', 'fetchoptions');
+  MOVERS2: array[0..6] of string = ('setrange', 'setrangestart', 'setrangeend', 'applyrange', 'cancelrange',
+    'requery', 'resync');
+var
+  Stack: TList<TTSNode>;
+  N, Args: TTSNode;
+  I: Integer;
+  Lhs, Rhs: string;
+begin
+  Result:= True;
+  Stack:= TList<TTSNode>.Create;
+  try
+    Stack.Add(FCurProc.ChildByField('body'));
+    while Stack.Count > 0 do
+    begin
+      N:= Stack.Last;
+      Stack.Delete(Stack.Count - 1);
+      if N.IsNull or (N.EndByte <= AFrom) or (N.StartByte >= ATo) then Continue;
+      if N.StartByte >= AFrom then
+      begin
+        if N.NodeType = 'exprDot' then
+        begin
+          Lhs:= DottedPath(N.ChildByField('lhs'));
+          Rhs:= LowerCase(Trim(Txt(N.ChildByField('rhs'))));
+          if SameText(Lhs, AX) and ((IndexStr(Rhs, MOVERS) >= 0) or (IndexStr(Rhs, MOVERS2) >= 0) or ((Rhs = 'first') and not AAllowFirst)) then Exit;
+        end;
+        if N.NodeType = 'assignment' then
+        begin
+          Lhs:= DottedPath(N.ChildByField('lhs'));
+          if (Lhs <> '') and (SameText(Lhs, AX) or StartsText(Lhs + '.', AX)) then Exit;
+        end;
+        if N.NodeType = 'exprCall' then
+        begin
+          Args:= N.ChildByField('args');
+          if not Args.IsNull then
+            for I:= 0 to Args.NamedChildCount - 1 do
+              if SameText(DottedPath(Args.NamedChild(I)), AX) then Exit;
+        end;
+      end;
+      for I:= 0 to N.ChildCount - 1 do Stack.Add(N.Child(I));
+    end;
+    Result:= False;
+  finally
+    Stack.Free;
+  end;
+end;
+
+{ 2.5 IDXGUARD25 (tier 2 T2c, Blueprint4 PDF / CAD import): a dataset walk. `SetLength(A, X.RecordCount
+  [+ k])` (or through a local n written once as `n := X.RecordCount [+ k]`) dominates the access; the
+  access is in `while not X.Eof` (in no loop) whose body takes exactly one `X.Next` as a statement of its
+  own and no Continue / goto; the index's one step (+1) follows the access in no nested loop and its
+  other writes are constants c0 >= 0 before the loop. From the RecordCount read to the end of the loop X
+  is not repositioned, refetched, filtered, posted or passed anywhere (DatasetTouched; `X.First` only
+  before the loop), and A keeps its size. At most RecordCount trips, one step each after the access:
+  the index is at most c0 + RecordCount - 1 there, within A when c0 <= k. }
+{ 2.5 IDXGUARD25: AX (a bare name) is declared in this routine (local / parameter) or, failing that, in this
+  file with one type only, and that type is TFDMemTable or TClientDataSet. A dotted path, an unknown or a
+  second type fails closed. }
+function TBnRun.ExactCountType(const AX: string): Boolean;
+var
+  M: TMatch;
+  Ty, Src: string;
+  Pass: Integer;
+begin
+  Result:= False;
+  if (AX = '') or ContainsStr(AX, '.') then Exit;
+  for Pass:= 0 to 1 do
+  begin
+    Src:= if Pass = 0 then Txt(FCurProc) else Txt(FRoot);
+    Ty:= '';
+    for M in TRegEx.Matches(Src, '(?i)(?<![\w.])' + TRegEx.Escape(AX) + '\s*(?:,\s*[A-Za-z_]\w*\s*)*:\s*([A-Za-z_][\w.]*)') do
+    begin
+      if (Ty <> '') and not SameText(Ty, M.Groups[1].Value) then Exit(False);
+      Ty:= M.Groups[1].Value;
+    end;
+    if Ty <> '' then Exit(MatchText(Ty, ['tfdmemtable', 'tclientdataset']));
+  end;
+end;
+
+{ 2.5 IDXGUARD25: before the byte ABefore the current routine calls AX.FetchAll or sets
+  AX.FetchOptions.Mode := fmAll. }
+function TBnRun.FetchedAllBefore(const AX: string; ABefore: Cardinal): Boolean;
+var
+  Body: TTSNode;
+  Pre: string;
+begin
+  Body:= FCurProc.ChildByField('body');
+  Result:= False;
+  if Body.IsNull or (ABefore <= Body.StartByte) then Exit;
+  Pre:= LowerCase(Copy(Txt(Body), 1, Integer(ABefore - Body.StartByte)));
+  Result:= TRegEx.IsMatch(Pre, '(?<![\w.])' + TRegEx.Escape(AX) + '\s*\.\s*(fetchall\b|fetchoptions\s*\.\s*mode\s*:=\s*fmall\b)');
+end;
+function TBnRun.DatasetWalk(const ACtx: TIdxCtx): Boolean;  // dl:ok too-many-exit-points@286c, cyclomatic-complexity@8c3c -- REVIEWED 2026-12-23 IDXGUARD25: guard clauses per syntax shape; each early exit is a classification
+var
+  Wh, Dom, W, Step, Inner, Body, RcAt: TTSNode;
+  X, SizeT, NName: string;
+  M: TMatch;
+  K, C0, NextCnt, I: Integer;
+  NW: TList<TTSNode>;
+
+  { `<X>.recordcount [+ k]`: k into AK }
+  function RecCount(const AText: string; out AK: Integer): Boolean;
+  var
+    R: TMatch;
+  begin
+    R:= TRegEx.Match(AText, '^' + TRegEx.Escape(X) + '\.recordcount(\+(\d+))?$');
+    Result:= R.Success;
+    AK:= if Result and (R.Groups.Count > 2) then StrToIntDef(R.Groups[2].Value, 0) else 0;
+  end;
+
+begin
+  Result:= False;
+  if ACtx.IdxInfo.IsParam then Exit;
+  Wh:= ACtx.Access.Parent;
+  while (not Wh.IsNull) and not IsLoopNode(Wh) do
+  begin
+    if (Wh.NodeType = 'defProc') or (Wh.NodeType = 'lambda') then Exit;
+    Wh:= Wh.Parent;
+  end;
+  if Wh.IsNull or (Wh.NodeType <> 'while') or IsInLoop(Wh) then Exit;
+  M:= TRegEx.Match(TightText(Txt(Wh.ChildByField('condition'))), '^not\(?([a-z_]\w*(\.[a-z_]\w*)*)\.eof\)?$');
+  if not M.Success then Exit;
+  X:= M.Groups[1].Value;
+  if TRegEx.IsMatch(Txt(Wh), '(?i)\b(continue|goto)\b') then Exit;
+  { exactly one X.Next in the loop, a statement of the body's own list }
+  if TRegEx.Matches(TightText(Txt(Wh)), '(?<![\w.])' + TRegEx.Escape(X) + '\.next\b').Count <> 1 then Exit;
+  Body:= Wh.ChildByField('body');
+  if Body.IsNull then Exit;
+  NextCnt:= 0;
+  for I:= 0 to Body.NamedChildCount - 1 do
+    if TRegEx.IsMatch(TightText(Txt(Body.NamedChild(I))), '^' + TRegEx.Escape(X) + '\.next(\(\))?;?$') then Inc(NextCnt);
+  if NextCnt <> 1 then Exit;
+  { the size }
+  Dom:= DomSetLength(ACtx.Arr);
+  if Dom.IsNull or (Dom.EndByte > Wh.StartByte) then Exit;
+  SizeT:= TightText(Txt(Dom.ChildByField('args').NamedChild(1)));
+  RcAt:= Dom;
+  if not RecCount(SizeT, K) then
+  begin
+    { n := X.RecordCount [+ k2], n's only write, dominating the SetLength; SetLength(A, n [+ k]) }
+    M:= TRegEx.Match(SizeT, '^([a-z_]\w*)(\+(\d+))?$');
+    if not M.Success then Exit;
+    NName:= M.Groups[1].Value;
+    K:= if (M.Groups.Count > 3) then StrToIntDef(M.Groups[3].Value, 0) else 0;  // dl:ok magic-literal@f27b -- REVIEWED 2026-12-23 IDXGUARD25: a regex group number
+    if (NName = ACtx.Idx) or NameEscapes(FCurProc, NName, True) then Exit;
+    NW:= TList<TTSNode>.Create;
+    try
+      CollectIdxWrites(FCurProc.ChildByField('body'), NName, NW);
+      if (NW.Count <> 1) or (NW[0].NodeType <> 'assignment') or not StmtDominates(NW[0], Dom) then Exit;
+      RcAt:= NW[0];
+    finally
+      NW.Free;
+    end;
+    if not RecCount(TightText(Txt(RcAt.ChildByField('rhs'))), I) then Exit;
+    K:= K + I;
+  end;
+  if SizeChangedIn(ACtx.Arr, Dom.EndByte, AccessReach(ACtx.Access, Dom.StartByte)) then Exit;
+  if DatasetTouched(X, RcAt.EndByte, Wh.StartByte, True) or DatasetTouched(X, Wh.StartByte, Wh.EndByte, False) then Exit;
+  { controller ruling 2026-12-23: RecordCount is exact only for a memtable / client dataset, or after a visible
+    FetchAll / FetchOptions.Mode := fmAll before the sizing (on-demand fetch can undercount a query or table) }
+  if not (ExactCountType(X) or FetchedAllBefore(X, RcAt.StartByte)) then Exit;
+  { the step: the one write of the index in the loop, after the access, in no nested loop }
+  Step:= Default(TTSNode);
+  for W in ACtx.Writes do
+    if (W.StartByte >= Wh.StartByte) and (W.EndByte <= Wh.EndByte) then
+    begin
+      if (not Step.IsNull) or (not StepWrite(W, ACtx.Idx)) or (W.StartByte < ACtx.Access.EndByte) then Exit;
+      Step:= W;
+    end;
+  if Step.IsNull then Exit;
+  Inner:= Step.Parent;
+  while (not Inner.IsNull) and not IsLoopNode(Inner) do Inner:= Inner.Parent;
+  if not (Inner = Wh) then Exit;  // dl:ok nonminimal-bool@dfbe -- REVIEWED 2026-12-23 IDXGUARD25: TTSNode declares Equal but no NotEqual; <> does not compile
+  if not ConstInitBefore(ACtx, Step, Wh, Wh.StartByte, Wh.EndByte, C0) then Exit;
+  Result:= C0 <= K;
+end;
+
+{ 2.5 IDXMIDFP25: a classic binary search. `Lo := 0 (Low(A)); Hi := High(A) (Length(A) - 1); while Lo <= Hi do
+  begin Mid := (Lo + Hi) div 2; .. A[Mid] ..; Lo := Mid + 1 / Hi := Mid - 1 end` -- Mid is the midpoint of two
+  bounds that start within the array and only move inward, so it lies within it. Fail closed: Lo, Hi, Mid local,
+  Mid written once (a statement ahead of the access in this loop), Lo / Hi each written once outside the loop (the
+  dominating initialiser, of the same array) and inside it only by the two inward steps, after Mid's write; no size
+  change of the array FromB the initialisers to the end of the loop. Any other write, another array or a bound of
+  Length(A) without the - 1 gets no proof. }
+function TBnRun.MidpointSearch(const ACtx: TIdxCtx): Boolean;  // dl:ok too-many-exit-points@2ea3, cyclomatic-complexity@5541 -- REVIEWED 2026-12-23 IDXMIDFP25: guard clauses per syntax shape; each early exit is a classification, one test per part of the idiom
+var
+  Wh, Mid, InitLo, InitHi, Inner: TTSNode;
+  LoN, HiN, LowT, HighT: string;
+  M: TMatch;
+  Evs: TArray<TTSNode>;
+  FromB: Cardinal;
+
+  { every write of AName: one initialiser before the loop (AInit), the rest the inward step AStep after Mid }
+  function Steps(const AName, AStep: string; out AInit: TTSNode): Boolean;
+  var
+    W: TTSNode;
+  begin
+    Result:= False;
+    AInit:= Default(TTSNode);
+    if not DeclaresLocal(FCurProc, AName) then Exit;
+    for W in EventsOf(AName) do
+    begin
+      if (W.NodeType <> 'assignment') or (AssignTarget(W) <> AName) then Exit;
+      if NodeWithin(W, Wh) then
+      begin
+        if (W.StartByte < Mid.EndByte) or (TightText(Txt(W.ChildByField('rhs'))) <> AStep) then Exit;
+      end
+      else
+      begin
+        if (not AInit.IsNull) or (W.EndByte > Wh.StartByte) or not StmtDominates(W, Wh) then Exit;
+        AInit:= W;
+      end;
+    end;
+    Result:= not AInit.IsNull;
+  end;
+
+begin
+  Result:= False;
+  if ACtx.IdxInfo.IsParam or (ACtx.Info.Kind < dkArray) or ACtx.Info.Ambig then Exit;  { dkArray, dkDynArray: the last two kinds }
+  Wh:= ACtx.Access.Parent;
+  while (not Wh.IsNull) and not IsLoopNode(Wh) do
+  begin
+    if (Wh.NodeType = 'defProc') or (Wh.NodeType = 'lambda') then Exit;
+    Wh:= Wh.Parent;
+  end;
+  if Wh.IsNull or (Wh.NodeType <> 'while') then Exit;
+  M:= TRegEx.Match(TightText(Txt(Wh.ChildByField('condition'))), '^\(?([a-z_]\w*)<=([a-z_]\w*)\)?$');
+  if not M.Success then Exit;
+  LoN:= M.Groups[1].Value;
+  HiN:= M.Groups[2].Value;
+  if (LoN = HiN) or (LoN = ACtx.Idx) or (HiN = ACtx.Idx) or (LoN = ACtx.Arr) or (HiN = ACtx.Arr) then Exit;
+  { Mid: its one write, a statement of an enclosing list ahead of the access, in this loop, the midpoint }
+  Evs:= EventsOf(ACtx.Idx);
+  if (Length(Evs) <> 1) or not DeclaresLocal(FCurProc, ACtx.Idx) then Exit;
+  Mid:= Evs[0];
+  if (Mid.NodeType <> 'assignment') or not NodeWithin(Mid, Wh) or not StmtDominates(Mid, ACtx.Access) then Exit;
+  Inner:= Mid.Parent;
+  while (not Inner.IsNull) and not IsLoopNode(Inner) do Inner:= Inner.Parent;
+  if not (Inner = Wh) then Exit;  // dl:ok nonminimal-bool@dfbe -- REVIEWED 2026-12-23 IDXMIDFP25: TTSNode declares Equal but no NotEqual; <> does not compile
+  M:= TRegEx.Match(TightText(Txt(Mid.ChildByField('rhs'))),
+    '^(\(' + LoN + '\+' + HiN + '\)|\(' + HiN + '\+' + LoN + '\)|' + LoN + '\+\(' + HiN + '-' + LoN + '\))(div2|shr1)$');
+  if not M.Success then Exit;
+  if not (Steps(LoN, ACtx.Idx + '+1', InitLo) and Steps(HiN, ACtx.Idx + '-1', InitHi)) then Exit;
+  { the starting bounds: within the array on both sides (a static array with a low bound other than 0 needs Low / High) }
+  LowT:= TightText(Txt(InitLo.ChildByField('rhs')));
+  HighT:= TightText(Txt(InitHi.ChildByField('rhs')));
+  if (LowT <> 'low(' + ACtx.Arr + ')') and not ((LowT = '0') and ((ACtx.Info.Kind = dkDynArray) or (ACtx.Info.Lo = 0))) then Exit;
+  if (HighT <> 'high(' + ACtx.Arr + ')') and not ((HighT = 'length(' + ACtx.Arr + ')-1') and ((ACtx.Info.Kind = dkDynArray) or (ACtx.Info.Lo = 0))) then Exit;
+  { the array keeps its size FromB the initialisers to the end of the loop }
+  FromB:= if InitLo.EndByte < InitHi.EndByte then InitLo.EndByte else InitHi.EndByte;
+  Result:= not (SizeChangedIn(ACtx.Arr, FromB, Wh.EndByte) or PassedByRefIn(ACtx.Arr, FromB, Wh.EndByte));
+end;
+
 { ORM3 uJobList:997: `idx := Map.GetValueOrDefault(..)`, `Map.Items[..]`, `Map[k]` -- an index read
   from a lookup whose value range the rule cannot see (reported as a hint). }
 function TBnRun.IsLookupWrite(const W: TTSNode; out AText: string): Boolean;
@@ -4723,7 +5497,7 @@ begin
     if IsLoopNode(Q) then AList.Add(Q);
     Q:= Q.Parent;
   end;
-  Result:= AList.Count;
+  Result:= Integer(AList.Count);  // dl:ok nativeint-truncation@5642 -- REVIEWED 2026-12-23 INT25-B: number of statements in one list, far below 2^31
 end;
 
 { The `for AX := ...` loop whose body holds AAt (null when there is none). }
@@ -4821,9 +5595,9 @@ end;
 
 { The bound condition C (ANegate: `not C`) puts on the local AX: an upper (AUpper) or lower bound
   against a constant, through not / and / or and `AX in [..]`. }
-function TBnRun.CondBound(const C: TTSNode; const AX: string; ANegate, AUpper: Boolean; out AV: Integer): Boolean;  // dl:ok too-many-exit-points@2a53, cyclomatic-complexity@f73a -- REVIEWED 2026-11-18 IDXRANGE3: one flow pass over the writes in text order; the branches share its per-event state, a split scatters it
+function TBnRun.CondBound(const C: TTSNode; const AX: string; ANegate, AUpper: Boolean; out AV: Integer): Boolean;  // dl:ok too-many-exit-points@773a, cyclomatic-complexity@f73a -- REVIEWED 2026-11-18 IDXRANGE3: one flow pass over the writes in text order; the branches share its per-event state, a split scatters it; re-checked 2026-12-23 BOUNDTAIL25: InRange read through InRangeOf
 var
-  E, Other: TTSNode;
+  E, Other, LowE, HighE: TTSNode;
   Op: string;
   A, B, K, V, V2: Integer;
   HaveA, HaveB: Boolean;
@@ -4835,6 +5609,12 @@ begin
   if E.IsNull then Exit;
   if (E.NodeType = 'exprUnary') and (OperatorType(E) = 'kNot') then
     Exit(CondBound(E.ChildByField('operand'), AX, not ANegate, AUpper, AV));
+  if (not ANegate) and InRangeOf(E, AX, LowE, HighE) then
+  begin
+    Sy:= SymOf(if AUpper then HighE else LowE);
+    AV:= Sy.Off;
+    Exit(Sy.Ok and (Sy.Base = ''));
+  end;
   if E.NodeType <> 'exprBinary' then Exit;
   Op:= OperatorType(E);
   if ((Op = 'kAnd') and not ANegate) or ((Op = 'kOr') and ANegate) then
@@ -6341,10 +7121,22 @@ end;
 function TBnRun.EventsIn(const AX: string; const ANode: TTSNode): TArray<TTSNode>;
 var
   W: TTSNode;
+  Key: string;
+  L: TList<TTSNode>;
 begin
-  Result:= nil;
-  for W in EventsOf(AX) do
-    if NodeWithin(W, ANode) then Result:= Result + [W];
+  { 2.5 BOUNDPERF25B: SiblingSide asks this of every earlier statement of a caller for every access, and each
+    answer scans all of the routine's events of AX; it depends only on the routine, the name and ANode's span }
+  Key:= Format('%d#%d:%d:%s', [FCurProc.StartByte, ANode.StartByte, ANode.EndByte, AX]);
+  if FSideNodes.TryGetValue(Key, Result) then Exit;
+  L:= TList<TTSNode>.Create;
+  try
+    for W in EventsOf(AX) do
+      if NodeWithin(W, ANode) then L.Add(W);
+    Result:= L.ToArray;
+  finally
+    L.Free;
+  end;
+  FSideNodes.Add(Key, Result);
 end;
 
 { Every `AArr[..]` of the current routine's own body, in text order. Cached per routine and array. }
@@ -6433,6 +7225,68 @@ begin
   end;
 end;
 
+{ 2.5 BOUNDFN25: a call between the bytes AFrom and ATo passes the bare AArr where its callee is known to take
+  it by reference -- a var / out parameter of a routine of this file, or of every routine of that name the
+  index knows (lint --db) -- and so may resize it. SetLength / Delete / Insert are ShrunkIn's; a callee the
+  rule cannot see counts as no change (an unknown method taking a const array is the common case). }
+function TBnRun.PassedByRefIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
+var
+  Stack: TList<TTSNode>;
+  N, Args, Ent: TTSNode;
+  I, J: Integer;
+  Fn, Modes: string;
+  First: Boolean;
+begin
+  Result:= False;
+  if ATo <= AFrom then Exit;
+  if not Assigned(FArgModes) then BuildArgModes;
+  Stack:= TList<TTSNode>.Create;
+  try
+    Stack.Add(FCurProc.ChildByField('body'));
+    while (Stack.Count > 0) and not Result do
+    begin
+      N:= Stack.Last;
+      Stack.Delete(Stack.Count - 1);
+      if N.IsNull or (N.EndByte <= AFrom) or (N.StartByte >= ATo) or (N.NodeType = 'lambda') then Continue;
+      Ent:= N.ChildByField('entity');
+      Args:= N.ChildByField('args');
+      if (N.StartByte >= AFrom) and (N.NodeType = 'exprCall') and (not Ent.IsNull) and (Ent.NodeType = 'identifier')
+        and (not Args.IsNull) then
+      begin
+        Fn:= LowerCase(Trim(Txt(Ent)));
+        if not FArgModes.TryGetValue(Fn, Modes) then
+        begin
+          First:= StoreArgByValue(Fn, 0);  { caches Fn's letters in FStoreModes }
+          if not FStoreModes.TryGetValue(Fn, Modes) then Modes:= if First then 'v' else '';
+        end;
+        for J:= 0 to Args.NamedChildCount - 1 do
+          if (BareIdent(Args.NamedChild(J)) = AArr) and (J < Length(Modes)) and (Modes[J + 1] = 'r') then Result:= True;
+      end;
+      for I:= 0 to N.ChildCount - 1 do Stack.Add(N.Child(I));
+    end;
+  finally
+    Stack.Free;
+  end;
+end;
+
+{ 2.5 BOUNDFN25: AArr may get shorter on a way from the write W (ahead of AAt) to the access AAt: a shrink
+  or a by-reference pass between them in text -- or, when W reads AArr's size (`Hi := High(A)`, `n :=
+  Length(A) - 1`), after AAt in a loop around AAt that starts after W: the loop's back edge brings it round to
+  a bound that is stale by then (`Hi := High(A); while .. do begin .. A[Mid] ..; SetLength(A, ..) end`). Text
+  order alone missed those (fail open). A change inside AAt itself is not one that reaches it; a constant start
+  (`Count := 0`) keeps the text order -- its bound to the array comes from guards, not from W. }
+function TBnRun.ShrunkReaching(const AArr: string; const W, AAt: TTSNode): Boolean;
+var
+  UpTo: Cardinal;
+  Rhs: string;
+begin
+  Result:= ShrunkIn(AArr, W.EndByte, AAt.StartByte) or PassedByRefIn(AArr, W.EndByte, AAt.StartByte);
+  if Result then Exit;
+  Rhs:= TightText(Txt(W.ChildByField('rhs')));
+  if not (ContainsStr(Rhs, FN_LENGTH + '(' + AArr + ')') or ContainsStr(Rhs, FN_HIGH + '(' + AArr + ')')) then Exit;
+  UpTo:= AccessReach(AAt, W.EndByte);
+  Result:= ShrunkIn(AArr, AAt.EndByte, UpTo) or PassedByRefIn(AArr, AAt.EndByte, UpTo);
+end;
 { A fact about AX read at byte AFrom still holds on its side (ALower) at AAt: no write of AX between
   them -- nor in a loop around AAt that starts after AFrom -- leaves that side. }
 function TBnRun.SideKept(const AX: string; AFrom: Cardinal; const AAt: TTSNode; ALower: Boolean): Boolean;
@@ -6498,11 +7352,9 @@ begin
 end;
 
 { Condition C (ANegate: `not C`) puts AX + AOff on the side AQ asks for. }
-function TBnRun.FactSide(const C: TTSNode; const AX: string; ANegate: Boolean; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;  // dl:ok too-many-exit-points@01f6, cyclomatic-complexity@0ee7 -- REVIEWED 2026-11-23 SLZ-IDXFP: guard clauses per syntax shape; each early exit is a classification; REVIEWED 2026-11-23 SLZ-IDXFP: one branch per condition form, in one place
-const
-  INRANGE_ARGS = 3;
+function TBnRun.FactSide(const C: TTSNode; const AX: string; ANegate: Boolean; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;  // dl:ok too-many-exit-points@4eca, cyclomatic-complexity@c5b5 -- REVIEWED 2026-11-23 SLZ-IDXFP: guard clauses per syntax shape; each early exit is a classification; REVIEWED 2026-11-23 SLZ-IDXFP: one branch per condition form, in one place; re-checked 2026-12-23 BOUNDTAIL25: InRange read through InRangeOf
 var
-  E, Args, Other, Slack: TTSNode;
+  E, LowE, HighE, Other, Slack: TTSNode;
   Op: string;
   K, V, V2, Lo, Strict: Integer;
   Q0: TSideQ;
@@ -6516,11 +7368,9 @@ begin
   Lo:= if AQ.Info.Kind = dkArray then AQ.Info.Lo else 0;
   if E.NodeType = 'exprCall' then
   begin
-    Args:= E.ChildByField('args');
-    if ANegate or Args.IsNull then Exit;
-    if BareIdent(E.ChildByField('entity')) <> 'inrange' then Exit(PredicateSide(E, AX, AQ, AOff, ADepth));
-    if (Args.NamedChildCount <> INRANGE_ARGS) or (BareIdent(Args.NamedChild(0)) <> AX) then Exit;
-    Exit(SideOf(if AQ.Lower then Args.NamedChild(1) else Args.NamedChild(2), AQ, AOff, ADepth + 1));
+    if ANegate or E.ChildByField('args').IsNull then Exit;
+    if InRangeOf(E, AX, LowE, HighE) then Exit(SideOf(if AQ.Lower then LowE else HighE, AQ, AOff, ADepth + 1));
+    Exit(PredicateSide(E, AX, AQ, AOff, ADepth));
   end;
   if E.NodeType <> 'exprBinary' then Exit;
   Op:= OperatorType(E);
@@ -6674,6 +7524,55 @@ begin
     Result:= GuardHolds(S.ChildByField('condition'), S.NodeType = 'while', S.EndByte, AX, AAt, AQ, AOff, ADepth);
 end;
 
+{ 2.5 BOUNDPERF26: SiblingSide(S, AX, ..) may answer True, or reads an expression (spends FSideBudget), for some
+  point and offset. False only where SiblingSide returns False before any EventSide / FactSide / GuardHolds past
+  Mentions -- so skipping S changes no answer and no budget. Depends on the routine, S, AX, AQ.Lower, AQ.Arr. }
+function TBnRun.SiblingMayAnswer(const S: TTSNode; const AX: string; const AQ: TSideQ): Boolean;
+var
+  ThenN: TTSNode;
+  Last: TTSNode;
+  Evs: TArray<TTSNode>;
+begin
+  Result:= False;
+  if S.NodeType = 'if' then  // dl:ok string-equality-comparison@424f -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+  begin
+    ThenN:= S.ChildByField('then');
+    if IsLeaveStmt(ThenN) or ((not AQ.Lower) and IsGrowOf(ThenN, AQ.Arr)) then
+      Exit((not S.ChildByField('condition').IsNull) and Mentions(S.ChildByField('condition'), AX));
+    Evs:= EventsIn(AX, ThenN);
+    if Length(Evs) = 0 then Exit;
+    { EventSide reads nothing of a write that is no call, for-in loop or assignment (a for loop's counter) }
+    if (Length(Evs) = 1) and RunsInBlock(Evs[0], ThenN) then
+      Exit(IndexStr(Evs[0].NodeType, ['exprCall', 'foreach', 'assignment']) >= 0);
+    Last:= LastStatement(ThenN);
+    Exit((not Last.IsNull) and (Last.NodeType = 'if') and IsLeaveStmt(Last.ChildByField('then')));  // dl:ok string-equality-comparison@b8d6 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+  end;
+  if (S.NodeType = 'repeat') or (S.NodeType = 'while') then  // dl:ok string-equality-comparison@a9a3 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+    Result:= (not S.ChildByField('condition').IsNull) and Mentions(S.ChildByField('condition'), AX)
+      and not TRegEx.IsMatch(Txt(S), '(?i)\b(break|goto)\b');
+end;
+
+{ 2.5 BOUNDPERF26: the statements of AList (every child, in text order) SiblingMayAnswer keeps -- found once per
+  routine, list, name and question, so GuardSide's look-back no longer walks every earlier statement per access. }
+function TBnRun.SiblingCandidates(const AList: TTSNode; const AX: string; const AQ: TSideQ): TArray<TTSNode>;
+var
+  Key: string;
+  L: TList<TTSNode>;
+  I: Integer;
+begin
+  Key:= Format('%d~%d:%d:%s|%s|%s', [FCurProc.StartByte, AList.StartByte, AList.EndByte, AX, BoolToStr(AQ.Lower), AQ.Arr]);
+  if FSideNodes.TryGetValue(Key, Result) then Exit;
+  L:= TList<TTSNode>.Create;
+  try
+    for I:= 0 to AList.ChildCount - 1 do
+      if SiblingMayAnswer(AList.Child(I), AX, AQ) then L.Add(AList.Child(I));
+    Result:= L.ToArray;
+  finally
+    L.Free;
+  end;
+  FSideNodes.Add(Key, Result);
+end;
+
 { N is AThen, or a statement of AThen's own list (it runs whenever AThen does). }
 class function TBnRun.RunsInBlock(const N, AThen: TTSNode): Boolean;
 var
@@ -6691,10 +7590,13 @@ end;
 { A guard that dominates AAt proves AX + AOff there. }
 function TBnRun.GuardSide(const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
 var
-  C, P, S, Cond: TTSNode;
+  C: TTSNode;
+  P: TTSNode;
+  Cond: TTSNode;
   T, Op: string;
   ElseAt: Cardinal;
   I: Integer;
+  Cands: TArray<TTSNode>;
 begin
   Result:= False;
   C:= AAt;
@@ -6727,11 +7629,13 @@ begin
     end
     else if (T = 'block') or (T = 'statements') then
     begin
-      S:= C.PrevSibling;
-      while (not S.IsNull) and not Result do
+      { 2.5 BOUNDPERF26: the earlier statements that may answer, nearest first (the others answer False and read nothing) }
+      Cands:= SiblingCandidates(P, AX, AQ);
+      I:= CountBefore(Cands, C.StartByte) - 1;
+      while (I >= 0) and not Result do
       begin
-        Result:= SiblingSide(S, AX, AAt, AQ, AOff, ADepth);
-        S:= S.PrevSibling;
+        Result:= SiblingSide(Cands[I], AX, AAt, AQ, AOff, ADepth);
+        Dec(I);
       end;
     end;
     if Result then Exit;
@@ -6961,7 +7865,7 @@ var
   OldAccess: TTSNode;
 begin
   Result:= False;
-  if NamedElsewhere(FCurProc, AX) or TRegEx.IsMatch(Txt(FCurProc.ChildByField('body')), '(?i)\b(with|goto)\b') then Exit;
+  if NamedElsewhere(FCurProc, AX) or HasWithGoto(FCurProc) then Exit;
   Ctx:= Default(TIdxCtx);
   Ctx.Access:= S;
   Ctx.Idx:= AX;
@@ -7176,7 +8080,7 @@ begin
         else (Common = W) or D.IsNull or (D = W) or not NodeWithin(D, Common)  // dl:ok boolean-expression-complexity@b562 -- REVIEWED 2026-11-23 SLZ-IDXFP: one syntax-shape test, split it and the shape is lost
           or ((D.StartByte < W.StartByte) and (W.StartByte < AAt.StartByte));
       if not Reaches then Continue;
-      if (not AQ.Lower) and (W.NodeType = 'assignment') and (W.EndByte <= AAt.StartByte) and ShrunkIn(AQ.Arr, W.EndByte, AAt.StartByte)
+      if (not AQ.Lower) and (W.NodeType = 'assignment') and (W.EndByte <= AAt.StartByte) and ShrunkReaching(AQ.Arr, W, AAt)
         and not ResizedSide(W, AAt, AQ, AOff, ADepth) then Exit;
       Any:= True;
       Inc(FSideWrites);
@@ -7903,8 +8807,81 @@ begin
   Result:= (AB <> '') and ((Fn = FN_HIGH) or (Fn = FN_LENGTH));
 end;
 
+{ 2.5 BOUNDTAIL25: how many elements AArr surely holds where the condition E fails (0: E says nothing): `Length(A) = 0`,
+  `Length(A) < K`, `High(A) < K`, their <= forms and `A = nil`, through or. By the text `Length(A)` itself: an alias
+  read earlier may be out of date. }
+function TBnRun.LeastWhereFails(const E: TTSNode; const AArr: string): Integer;
+var
+  C: TTSNode;
+  Op, Lhs: string;
+  K: Integer;
+begin
+  Result:= 0;
+  C:= Peeled(E);
+  if C.IsNull or (C.NodeType <> 'exprBinary') then Exit;
+  Op:= OperatorType(C);
+  if Op = 'kOr' then
+  begin
+    Result:= LeastWhereFails(C.ChildByField('lhs'), AArr);
+    K:= LeastWhereFails(C.ChildByField('rhs'), AArr);
+    Exit(if K > Result then K else Result);
+  end;
+  if TightText(Txt(C)) = AArr + '=nil' then Exit(1);
+  Lhs:= TightText(Txt(C.ChildByField('lhs')));
+  if not (MatchStr(Lhs, [FN_LENGTH + '(' + AArr + ')', FN_HIGH + '(' + AArr + ')']) and EvalIndex(C.ChildByField('rhs'), K)) then Exit;
+  if StartsStr(FN_HIGH, Lhs) then Inc(K);  { High(A) < K: Length(A) < K + 1 }
+  if Op = 'kLt' then Result:= K
+  else if Op = 'kLte' then Result:= K + 1
+  else if (Op = 'kEq') and (K = 0) then Result:= 1;  { the length is not 0 }
+end;
+
+{ 2.5 BOUNDTAIL25: the local array AArr holds at least this many elements where AAt reads its size (0: unknown):
+  a leave guard ahead of AAt (LeastWhereFails) or the dominating SetLength(A, <constant>), with appends only from
+  there to AAt and round the loops in between -- and up to the access under analysis (FAccess): the upper side
+  reads a shrink after the bound in text order only, so a shrink there must keep the lower side, and with it the
+  finding, open. }
+function TBnRun.LeastLenAt(const AArr: string; const AAt: TTSNode): Integer;
+var
+  S, Dom, OldAccess: TTSNode;
+
+  function AppendsOnlySince(const ANode: TTSNode): Boolean;
+  begin
+    Result:= OnlyAppendsIn(AArr, ANode.EndByte, AccessReach(AAt, ANode.EndByte))
+      and OnlyAppendsIn(AArr, ANode.EndByte, AccessReach(OldAccess, ANode.EndByte));
+  end;
+
+var
+  Guards: TList<TTSNode>;
+  D: TSym;
+  K: Integer;
+begin
+  Result:= 0;
+  if (not IsOwnLocal(AArr)) or FAccess.IsNull or not (NodeWithin(AAt, FCurProc) and NodeWithin(FAccess, FCurProc)) then Exit;
+  OldAccess:= FAccess;
+  FAccess:= AAt;  { DomSetLength looks from FAccess }
+  Guards:= TList<TTSNode>.Create;
+  try
+    Dom:= DomSetLength(AArr);
+    if (not Dom.IsNull) and AppendsOnlySince(Dom) then
+    begin
+      D:= SymOf(Dom.ChildByField('args').NamedChild(1));
+      if D.Ok and (D.Base = '') then Result:= D.Off;
+    end;
+    LeaveGuardsBefore(AAt, Guards);
+    for S in Guards do
+    begin
+      K:= LeastWhereFails(S.ChildByField('condition'), AArr);
+      if (K > Result) and AppendsOnlySince(S) then Result:= K;
+    end;
+    if (Result > 0) and NamedElsewhere(FCurProc, AArr) then Result:= 0;
+  finally
+    Guards.Free;
+    FAccess:= OldAccess;
+  end;
+end;
+
 { E + AOff is on the side AQ asks for by E's own text: a constant, a symbol, a length. }
-function TBnRun.SymSide(const N: TTSNode; const AQ: TSideQ; AOff: Integer): Boolean;
+function TBnRun.SymSide(const N: TTSNode; const AQ: TSideQ; AOff: Integer): Boolean;  // dl:ok too-many-exit-points@3b6b -- REVIEWED 2026-12-23 BOUNDTAIL25: guard clauses, each early exit is one way the text proves the side
 var
   S, H: TSym;
   V, K, Lo: Integer;
@@ -7914,7 +8891,12 @@ begin
   Lo:= if AQ.Info.Kind = dkArray then AQ.Info.Lo else 0;
   S:= SymOf(N);
   if AQ.Lower then
-    Exit((S.Ok and ((S.Base = '') or IsCountBase(S.Base)) and (S.Off + AOff >= Lo)) or ((AOff >= Lo) and NonNegOf(N)));  // dl:ok boolean-expression-complexity@45c1 -- REVIEWED 2026-11-23 SLZ-IDXFP: one syntax-shape test, split it and the shape is lost
+  begin
+    if S.Ok and ((S.Base = '') or IsCountBase(S.Base)) and (S.Off + AOff >= Lo) then Exit(True);
+    if (AOff >= Lo) and NonNegOf(N) then Exit(True);
+    { 2.5 BOUNDTAIL25: High(B) / Length(B) - k of an array proven to hold enough elements }
+    Exit((N.NodeType = 'exprCall') and LengthNamed(N, B, K) and (LeastLenAt(B, N) + K + AOff >= Lo));
+  end;
   if S.Ok and UpperWithin(MkSym(S.Base, S.Off + AOff), AQ.Arr, AQ.Info) then Exit(True);
   if UpperConstOf(N, 0, V) and UpperWithin(MkSym('', V + AOff), AQ.Arr, AQ.Info) then Exit(True);
   if AQ.Info.Kind = dkArray then Exit;
@@ -8477,7 +9459,230 @@ begin
     C:= P;
     P:= C.Parent;
   end;
-  Result:= MappedArray(A, B) or TwinArrays(A, B, 0);
+  Result:= MappedArray(A, B) or TwinArrays(A, B, 0) or LockStepCall(A, B);
+end;
+
+{ 2.5 IDXGUARD25 (tier 2 T2a, uPdfScanRescan:720): the nearest earlier statement (of a list around the
+  access) that names A or B is one call of a routine of this file -- `B := F(.., A, ..)` or
+  `F(.., A, .., B, ..)`, each passed once -- whose CalleeTwins pair the two slots: F leaves them the same
+  length. Neither changes size, nor is passed to a routine of this file by reference, from there to the
+  end of the loops around the access. }
+function TBnRun.LockStepCall(const A, B: string): Boolean;  // dl:ok too-many-exit-points@70c9, cyclomatic-complexity@e10c -- REVIEWED 2026-12-23 IDXGUARD25: guard clauses per syntax shape; each early exit is a classification
+var
+  C, P, S, N, Call, Args: TTSNode;
+  SA, SB, Spec: string;
+
+  { a call starting in [AFrom, ATo) passes A or B to a routine of this file by reference }
+  function ByRefAfter(const AN: TTSNode; AFrom, ATo: Cardinal): Boolean;
+  var
+    J: Integer;
+  begin
+    Result:= False;
+    if AN.IsNull or (AN.EndByte <= AFrom) or (AN.StartByte >= ATo) then Exit;
+    if (AN.NodeType = 'exprCall') and (AN.StartByte >= AFrom) then Exit(PassedByRefLocally(AN, A, B));
+    for J:= 0 to AN.ChildCount - 1 do
+      if ByRefAfter(AN.Child(J), AFrom, ATo) then Exit(True);
+  end;
+
+  function SlotOf(const AName: string): string;
+  var
+    J: Integer;
+  begin
+    Result:= '';
+    if (N.NodeType = 'assignment') and (AssignTarget(N) = AName) then Result:= 'r';
+    for J:= 0 to Args.NamedChildCount - 1 do
+      if BareIdent(Args.NamedChild(J)) = AName then
+      begin
+        if Result <> '' then Exit('');
+        Result:= IntToStr(J);
+      end;
+  end;
+
+begin
+  Result:= False;
+  if (A = B) or FAccess.IsNull or not NodeWithin(FAccess, FCurProc) then Exit;
+  S:= Default(TTSNode);
+  C:= FAccess;
+  P:= C.Parent;
+  while S.IsNull and (not P.IsNull) and (P.NodeType <> 'defProc') and (P.NodeType <> 'lambda') do
+  begin
+    if (P.NodeType = 'block') or (P.NodeType = 'statements') then
+    begin
+      S:= C.PrevNamedSibling;
+      while (not S.IsNull) and not (Mentions(S, A) or Mentions(S, B)) do S:= S.PrevNamedSibling;
+    end;
+    C:= P;
+    P:= C.Parent;
+  end;
+  if S.IsNull then Exit;
+  N:= S;
+  while (not N.IsNull) and (N.NodeType <> 'exprCall') and (N.NodeType <> 'assignment') and (N.NamedChildCount = 1) do N:= N.NamedChild(0);
+  if N.IsNull then Exit;
+  Call:= if N.NodeType = 'assignment' then Peeled(N.ChildByField('rhs')) else N;
+  if Call.IsNull or (Call.NodeType <> 'exprCall') or Call.ChildByField('entity').IsNull
+    or (Call.ChildByField('entity').NodeType <> 'identifier') then Exit;
+  Args:= Call.ChildByField('args');
+  if Args.IsNull then Exit;
+  SA:= SlotOf(A);
+  SB:= SlotOf(B);
+  if (SA = '') or (SB = '') or (SA = SB) then Exit;
+  Spec:= ';' + CalleeTwins(LowerCase(Trim(Txt(Call.ChildByField('entity'))))) + ';';
+  if not (ContainsStr(Spec, ';' + SA + '|' + SB + ';') or ContainsStr(Spec, ';' + SB + '|' + SA + ';')) then Exit;
+  Result:= SizesKept(A, B, S.EndByte) and SizesKept(B, A, S.EndByte) and not ByRefAfter(FCurProc.ChildByField('body'), S.EndByte, AccessReach(FAccess, S.EndByte));
+end;
+
+{ 2.5 IDXGUARD25 (tier 2 T2a): the slot pairs ('r' = Result, else a parameter number) the one routine
+  of this file named ANm always leaves with the same length, joined by ';' as 'x|y' ('' none; cached).
+  Each slot is Result or a var / out parameter; every size change of one has the same change (SizeKey)
+  of the other in the same statement list, no leave and no change of what the size reads between; the
+  first change of each is absolute (nil or SetLength: a managed Result is not cleared on entry); neither
+  is passed bare to a call that is not Length / High / Low / SetLength, the routine has no `Exit(v)`, no
+  assignment to its own name and no nested routine or anonymous method. Fails closed. }
+function TBnRun.CalleeTwins(const ANm: string): string;  // dl:ok cyclomatic-complexity@e0bf, deep-nesting@28c1, cognitive-complexity@3d91 -- REVIEWED 2026-12-23 IDXGUARD25: guard clauses per syntax shape; each early exit is a classification
+var
+  Key, Modes, NameT: string;
+  Proc, Body, N: TTSNode;
+  Stack: TList<TTSNode>;
+  Pairs, Slots, Names: TList<string>;
+  Found, I, J, Q: Integer;
+  PNames: TArray<string>;
+  EvX, EvY: TArray<TTSNode>;
+  KX: string;
+  Ok: Boolean;
+
+  { AX is passed bare to a call other than Length / High / Low / SetLength / Delete / Insert somewhere in N }
+  function PassedBare(const AN: TTSNode; const AX: string): Boolean;
+  var
+    J2: Integer;
+    Args: TTSNode;
+  begin
+    Result:= False;
+    if AN.IsNull then Exit;
+    if AN.NodeType = 'exprCall' then
+    begin
+      Args:= AN.ChildByField('args');
+      if (not Args.IsNull) and not MatchStr(CallName(AN), ['length', 'high', 'low', FN_SETLENGTH, 'delete', 'insert']) then
+        for J2:= 0 to Args.NamedChildCount - 1 do
+          if BareIdent(Args.NamedChild(J2)) = AX then Exit(True);
+    end;
+    for J2:= 0 to AN.ChildCount - 1 do
+      if PassedBare(AN.Child(J2), AX) then Exit(True);
+  end;
+
+  { W is a statement of a list through no control statement (an if around it would make it conditional) }
+  function InOwnList(const W: TTSNode): Boolean;
+  var
+    P2: TTSNode;
+  begin
+    P2:= W.Parent;
+    while (not P2.IsNull) and (P2.NodeType <> 'block') and (P2.NodeType <> 'statements') do
+    begin
+      if (IndexStr(P2.NodeType, CONTROL_NODES) >= 0) or (P2.NodeType = 'defProc') then Exit(False);
+      P2:= P2.Parent;
+    end;
+    Result:= not P2.IsNull;
+  end;
+
+begin
+  Key:= 'twins|' + ANm;
+  if FCalleeLen.TryGetValue(Key, Result) then Exit;
+  Result:= '';
+  { the one defProc of that name (its last dotted part) in this file }
+  Found:= 0;
+  Proc:= Default(TTSNode);
+  Stack:= TList<TTSNode>.Create;
+  try
+    Stack.Add(FRoot);
+    while Stack.Count > 0 do
+    begin
+      N:= Stack.Last;
+      Stack.Delete(Stack.Count - 1);
+      if N.IsNull then Continue;
+      if N.NodeType = 'defProc' then
+      begin
+        NameT:= LowerCase(Trim(Txt(N.ChildByField('header').ChildByField('name'))));
+        if Copy(NameT, LastDelimiter('.', NameT) + 1, MaxInt) = ANm then
+        begin
+          Inc(Found);
+          Proc:= N;
+        end;
+      end;
+      for I:= 0 to N.ChildCount - 1 do Stack.Add(N.Child(I));
+    end;
+  finally
+    Stack.Free;
+  end;
+  if not Assigned(FArgModes) then BuildArgModes;
+  if (Found = 1) and FArgModes.TryGetValue(ANm, Modes) and (Modes <> '?') then
+  begin
+    Body:= Proc.ChildByField('body');
+    Ok:= (not Body.IsNull) and not TRegEx.IsMatch(Txt(Proc), '(?i)\bexit\s*\(\s*[^)\s]');
+    { no nested routine / anonymous method anywhere in the routine }
+    if Ok then
+    begin
+      Stack:= TList<TTSNode>.Create;
+      try
+        for I:= 0 to Proc.ChildCount - 1 do Stack.Add(Proc.Child(I));
+        while Ok and (Stack.Count > 0) do
+        begin
+          N:= Stack.Last;
+          Stack.Delete(Stack.Count - 1);
+          if N.IsNull then Continue;
+          if (N.NodeType = 'defProc') or (N.NodeType = 'lambda') or ((N.NodeType = 'assignment') and (AssignTarget(N) = ANm)) then Ok:= False;
+          for I:= 0 to N.ChildCount - 1 do Stack.Add(N.Child(I));
+        end;
+      finally
+        Stack.Free;
+      end;
+    end;
+    if Ok then
+    begin
+      PNames:= ParamNames(Proc);
+      Pairs:= TList<string>.Create;
+      Slots:= TList<string>.Create;
+      Names:= TList<string>.Create;
+      try
+        if StartsText('function', TightText(Txt(Proc.ChildByField('header')))) or StartsText('classfunction', TightText(Txt(Proc.ChildByField('header')))) then
+        begin
+          Slots.Add('r');
+          Names.Add('result');
+        end;
+        for I:= 0 to High(PNames) do
+          if (I < Length(Modes)) and (Modes[I + 1] = 'r') then
+          begin
+            Slots.Add(IntToStr(I));
+            Names.Add(PNames[I]);
+          end;
+        for I:= 0 to Slots.Count - 1 do
+          for J:= I + 1 to Slots.Count - 1 do  // dl:ok multiple-loop-jumps@6d1d -- REVIEWED 2026-12-23 IDXGUARD25: Continue skips a slot pair, Break ends one pair check: both are classifications
+          begin
+            if PassedBare(Body, Names[I]) or PassedBare(Body, Names[J]) then Continue;
+            EvX:= SizeEvents(Names[I], Proc);
+            EvY:= SizeEvents(Names[J], Proc);
+            if (Length(EvX) = 0) or (Length(EvX) <> Length(EvY)) then Continue;
+            if StartsStr(KEY_APPEND, SizeKey(EvX[0], Names[I])) or StartsStr(KEY_APPEND, SizeKey(EvY[0], Names[J])) then Continue;
+            Ok:= True;
+            for Q:= 0 to High(EvX) do
+            begin
+              KX:= SizeKey(EvX[Q], Names[I]);
+              if (KX <> SizeKey(EvY[Q], Names[J])) or (SizePrefix(EvX[Q], Names[I]) <> '') or (SizePrefix(EvY[Q], Names[J]) <> '')  // dl:ok boolean-expression-complexity@70fa -- REVIEWED 2026-12-23 IDXGUARD25: one pair test; each operand is one fail-closed reason
+                or not (InOwnList(EvX[Q]) and InOwnList(EvY[Q])) or not SizedTogether(EvX[Q], EvY[Q]) or SizeReadChanged(EvX[Q], EvY[Q], KX) then
+              begin
+                Ok:= False;
+                Break;
+              end;
+            end;
+            if Ok then Pairs.Add(Slots[I] + '|' + Slots[J]);
+          end;
+        Result:= string.Join(';', Pairs.ToArray);
+      finally
+        Names.Free;
+        Slots.Free;
+        Pairs.Free;
+      end;
+    end;
+  end;
+  FCalleeLen.Add(Key, Result);
 end;
 
 { One side of the access under analysis by the provers above. }
@@ -8498,25 +9703,76 @@ end;
 { A nested routine of AProc or a lambda in its body names AX and may write it: the routine-local view is
   blind there. }
 function TBnRun.NamedElsewhere(const AProc: TTSNode; const AX: string): Boolean;
+var
+  Key: string;
+  Names: THashSet<string>;
+begin
+  { 2.5 BOUNDPERF25B: every access of a routine asked this for the same routine and name, and each answer walks the whole body.
+    2.5 BOUNDPERF27: a routine with many DISTINCT names still walked once per name; the names a lambda or a nested
+    routine holds are now read once per routine, and the answer is a lookup (Mentions' SameText = ASCII LowerCase). }
+  Key:= IntToStr(AProc.StartByte);
+  if not FElseNames.TryGetValue(Key, Names) then
+  begin
+    Names:= NamedElsewhereSet(AProc);
+    FElseNames.Add(Key, Names);
+  end;
+  Result:= Names.Contains(LowerCase(AX));
+end;
 
-  function InLambda(const N: TTSNode): Boolean;
+{ Does the body of AProc hold a `with` or a goto (by text)? Kept per routine. }
+function TBnRun.HasWithGoto(const AProc: TTSNode): Boolean;
+var
+  Key: string;
+begin
+  Key:= Format('%d:with', [AProc.StartByte]);
+  if not FRoutineAsk.TryGetValue(Key, Result) then
+  begin
+    Result:= TRegEx.IsMatch(Txt(AProc.ChildByField('body')), '(?i)\b(with|goto)\b');
+    FRoutineAsk.Add(Key, Result);
+  end;
+end;
+
+{ Every identifier (lower case) inside a lambda of AProc's body or inside a routine nested in AProc: the names
+  NamedElsewhere answers True for. The caller owns the set. }
+function TBnRun.NamedElsewhereSet(const AProc: TTSNode): THashSet<string>;
+var
+  Names: THashSet<string>;
+
+  procedure AddIdents(const N: TTSNode);
   var
     J: Integer;
   begin
-    Result:= False;
     if N.IsNull then Exit;
-    if N.NodeType = 'lambda' then Exit(Mentions(N, AX));
-    for J:= 0 to N.ChildCount - 1 do
-      if InLambda(N.Child(J)) then Exit(True);
+    if N.NodeType = 'identifier' then Names.Add(LowerCase(Txt(N)));
+    for J:= 0 to N.ChildCount - 1 do AddIdents(N.Child(J));
+  end;
+
+  procedure InLambda(const N: TTSNode);
+  var
+    J: Integer;
+  begin
+    if N.IsNull then Exit;
+    if N.NodeType = 'lambda' then
+    begin
+      AddIdents(N);
+      Exit;
+    end;
+    for J:= 0 to N.ChildCount - 1 do InLambda(N.Child(J));
   end;
 
 var
   I: Integer;
 begin
-  Result:= InLambda(AProc.ChildByField('body'));
-  if not Result then
+  Names:= THashSet<string>.Create;
+  try
+    InLambda(AProc.ChildByField('body'));
     for I:= 0 to AProc.ChildCount - 1 do
-      if (AProc.Child(I).NodeType = 'defProc') and Mentions(AProc.Child(I), AX) then Exit(True);
+      if AProc.Child(I).NodeType = 'defProc' then AddIdents(AProc.Child(I));
+  except
+    Names.Free;
+    raise;
+  end;
+  Result:= Names;
 end;
 
 { Every A[idx] of one routine, where A is a bounded array and idx a routine local or parameter. }

@@ -63,8 +63,12 @@
 ((exprBinary
   lhs: (literalString) @sql
   operator: (kAdd)
-  rhs: (identifier)) @warn
+  rhs: (identifier) @rhs) @warn
   (#match? @sql "(?i)^'\\s*(select|insert|update|delete|merge|with)\\b")
   (#match? @sql "(?i)( from | where | values| set | into | join )")
   (#not-match? @sql "[\"\\[`]\\s*'$")
-  (#not-match? @sql "(?i)(\\b(from|join|into|update|table|set)\\s+|\\b(order|group)\\s+by\\s+|\\binto\\s+[^\\s(]+\\s*\\(\\s*|\\b[a-z_][a-z0-9_$]*\\.)'$"))
+  (#not-match? @sql "(?i)(\\b(from|join|into|update|table|set)\\s+|\\b(order|group)\\s+by\\s+|\\binto\\s+[^\\s(]+\\s*\\(\\s*|\\b[a-z_][a-z0-9_$]*\\.)'$")
+  (#not-match? @rhs "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$"))
+; TIGHTENED A FIFTH TIME 2026-12-23 (2.5 FPFIX25-5) -- A NAMED STRING CONSTANT IS NOT USER DATA. An ALL-CAPS name with an
+; underscore (MIC_NONE_DATE_SQL, SQL_TAIL) is a declared constant by Delphi convention: ... + MIC_NONE_DATE_SQL + ... splices
+; source text the developer wrote, exactly like a literal. A variable, parameter, field or property (any other spelling) still fires.

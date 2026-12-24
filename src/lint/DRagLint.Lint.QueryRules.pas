@@ -1683,12 +1683,13 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..26] of string = (
+  KNOWN_PREDICATES: array[0..28] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
     'not-declared-type?', 'oracle-via?', 'not-oracle-via?', 'not-metaclass-receiver?', 'enclosing-class-descends?',
-    'not-enclosing-class-descends?', 'not-declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?');
+    'not-enclosing-class-descends?', 'not-declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
+    'in-scope-text?', 'not-in-scope-text?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -3094,6 +3095,37 @@ begin
   end;
 end;
 
+{ (#in-scope-text? @cap "routine"|"unit" "regex") / (#not-in-scope-text? ...) -- 2.5 FPFIX25-5. Passes (#in-) when the
+  SOURCE TEXT of the scope around the capture matches the regex: "routine" = the nearest enclosing routine body (defProc), "unit" =
+  the whole file. A capture outside a routine under "routine" does not match. Born for rules that must stand down on a fact
+  stated elsewhere in the same routine (Password := '' beside OSAuthent := 'Yes') or in the same unit (a DUnitX test unit).
+  Put it LAST in a pattern: it reads the scope text. A malformed rule regex answers no match; malformed arguments pass, like every
+  predicate here. }
+function EvalScopeText(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>; ANegate: Boolean): Boolean;
+const
+  OP_SCOPE_RX = 4; // the operator + one capture + the scope + the regex
+  CAP_ARG     = 1;
+  SCOPE_ARG   = 2;
+  RX_ARG      = 3;
+begin
+  if (Length(AArgs) <> OP_SCOPE_RX) or not AArgs[CAP_ARG].IsCapture or AArgs[SCOPE_ARG].IsCapture or AArgs[RX_ARG].IsCapture then Exit(True);
+  var Scope: TTSNode:= ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex);
+  if Scope.IsNull then Exit(True);
+  if SameText(AArgs[SCOPE_ARG].StringValue, 'routine') then
+    while (not Scope.IsNull) and (Scope.NodeType <> 'defProc') do
+      Scope:= Scope.Parent
+  else
+    while not Scope.Parent.IsNull do
+      Scope:= Scope.Parent;
+  var Hit: Boolean:= False;
+  if not Scope.IsNull then
+    try
+      Hit:= TRegEx.IsMatch(NodeText(Scope, ASource), AArgs[RX_ARG].StringValue);
+    except
+      on ERegularExpressionError do Hit:= False;  // a malformed rule regex answers no match, never aborts the scan
+    end;
+  Result:= Hit <> ANegate;
+end;
 function EvalOracleVia(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;
   ACache: TDeclScopeCache; ANegate: Boolean): Boolean;
 const
@@ -3264,7 +3296,7 @@ begin
 end;
 
 // Evaluate one predicate. Returns True if it passes.
-function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@584f, cyclomatic-complexity@38af, cognitive-complexity@362f -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch
+function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@24b5, cyclomatic-complexity@0ac7, cognitive-complexity@e317 -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch
   ACache: TDeclScopeCache): Boolean;
 const
   { #in? / #not-in? argument positions: (#in? @cap "nodeType" ["nameRegex"]) }
@@ -3382,6 +3414,8 @@ begin
     Exit(EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache));
   if Op = 'value-match?' then
     Exit(EvalValueMatch(AMatch, ASource, AArgs));
+  if SameText(Op, 'in-scope-text?') or SameText(Op, 'not-in-scope-text?') then
+    Exit(EvalScopeText(AMatch, ASource, AArgs, SameText(Op, 'not-in-scope-text?')));
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then
     Exit(EvalEnclosingDescends(AMatch, ASource, AArgs, ACache, Op = 'not-enclosing-class-descends?'));
   if (Op = 'declared-class-descends?') or (Op = 'not-declared-class-descends?') then

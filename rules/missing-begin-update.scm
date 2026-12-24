@@ -7,4 +7,6 @@
      lhs: (exprDot lhs: (_) @ctl rhs: (identifier) @list)
      rhs: (identifier) @verb)) @warn
   (#match? @list "^(?i)(Items|Lines|Nodes|Strings)$")
+  ; FPFIX25-9: a non-visual list (TStringList, TCollection, TList) has no repaint to batch.
+  (#not-declared-type? @ctl "(?i)^(System\\.Classes\\.|System\\.Generics\\.Collections\\.)?(TStringList|TCollection|TOwnedCollection|TObjectList|TList)(<.*)?$")
   (#match? @verb "^(?i)(Add|AddObject|Append|Insert)$"))

@@ -63,7 +63,7 @@ const
   EXTERNAL_OFF = 'grouped-declaration';
   UNIT_TEXT = 'unit uRuleFlag;'#13#10'interface'#13#10'var'#13#10'  GA, GB: Integer;'#13#10 +
     'procedure Foo(P: Pointer);'#13#10'implementation'#13#10'procedure Foo(P: Pointer);'#13#10'var'#13#10 +
-    '  LUnused: Integer;'#13#10'  LBase: Cardinal;'#13#10'  LOver: Integer absolute LBase;'#13#10'begin'#13#10 +
+    '  LUnused: Integer;'#13#10'  LBase: Cardinal;'#13#10'  LOver: Word absolute LBase;'#13#10'begin'#13#10 +
     '  LBase:= 1;'#13#10'  if LOver = 1 then'#13#10'    Exit;'#13#10 +
     '  if P = nil then'#13#10'    Exit;'#13#10'  with TObject.Create do Free;'#13#10 +
     '  try'#13#10'    Foo(nil);'#13#10'  except'#13#10'  end;'#13#10'end;'#13#10'end.'#13#10;

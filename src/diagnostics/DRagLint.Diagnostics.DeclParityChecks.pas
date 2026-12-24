@@ -98,6 +98,7 @@ type
     procedure EmitAt(const N: TTSNode; const ARule, AMsg, ASev: string);
     class function StripGeneric(const S: string): string; static;
     class function LastSegment(const S: string): string; static;
+    class function IsFreeingRoutine(const ALowerName: string): Boolean; static;
     class function HasKeyword(const N: TTSNode; const AKinds: array of string): Boolean; static;
     class function IsDotRhs(const N: TTSNode): Boolean; static;
     class function InPrivateSection(const N: TTSNode): Boolean; static;
@@ -109,6 +110,7 @@ type
     function StoreVirtOf(const AParent: string): TDictionary<string, Boolean>;
     function LibVirtOf(const AParent: string): TDictionary<string, Boolean>;
     function InheritsVirtual(const AClass, AName: string; ADepth: Integer): Boolean;
+    function ImplementsInterfaceMember(const AClass, AMethod: string): Boolean;
     procedure CheckHides(const ACls: TTSNode; const AName: string);
     procedure CheckAccessorNames(const ACls: TTSNode; const AName: string);
     procedure CheckClasses(const N: TTSNode);
@@ -224,6 +226,14 @@ var
 begin
   P:= LastDelimiter('.', S);
   Result:= if P > 0 then Copy(S, P + 1, MaxInt) else S;
+end;
+
+{ FPFIX25-7: a routine named Free<X> / Destroy<X> / Dispose<X> / Release<X> / Cleanup<X> exists to free what it is handed, so
+  freeing its parameter is its contract and the caller knows it (FreeParts(parts)). }
+class function TParityRun.IsFreeingRoutine(const ALowerName: string): Boolean;
+begin
+  Result:= StartsStr('free', ALowerName) or StartsStr('destroy', ALowerName) or StartsStr('dispose', ALowerName)
+    or StartsStr('release', ALowerName) or StartsStr('cleanup', ALowerName);
 end;
 
 class function TParityRun.HasKeyword(const N: TTSNode; const AKinds: array of string): Boolean;
@@ -463,6 +473,26 @@ begin
   end;
 end;
 
+{ FPFIX25-7: True when a resolved INTERFACE ancestor of AClass declares a member named AMethod. A method of that name is then the
+  class implementing the interface member (function Equals(const A, B: T): Boolean for IEqualityComparer<T>), not a
+  redeclaration of the ancestor class's virtual. Name-based, like the doc facts' Implements; needs the project index. }
+function TParityRun.ImplementsInterfaceMember(const AClass, AMethod: string): Boolean;
+var
+  Sy : TSymbol;
+  Anc: TTypeAncestor;
+begin
+  Result:= False;
+  if not Assigned(FStore) then Exit;
+  for Sy in FStore.FindSymbolsByNameAnyCase(AClass) do
+  begin
+    if (Sy.Kind <> skClass) or ((FFileId > 0) and (Sy.FileId <> FFileId)) then Continue;
+    for Anc in FStore.GetTransitiveAncestors(Sy.Id) do
+      if SameText(Anc.Kind, 'interface') and Anc.Resolved and (Anc.SymbolId > 0)
+         and (FStore.FindChildSymbolByName(Anc.SymbolId, AMethod).Id > 0) then Exit(True);
+    Break;
+  end;
+end;
+
 procedure TParityRun.CheckHides(const ACls: TTSNode; const AName: string);
 var
   Members: TList<TTSNode>;
@@ -479,7 +509,8 @@ begin
       if InPrivateSection(M) then Continue;
       Nm:= M.ChildByField('name');
       Method:= LastSegment(LowerText(Nm));
-      if (Method <> '') and InheritsVirtual(AName, Method, 0) then
+      if (Method <> '') and InheritsVirtual(AName, Method, 0)
+         and not ImplementsInterfaceMember(AName, LastSegment(Trim(NodeStr(Nm)))) then
         EmitAt(Nm, 'hides-ancestor-virtual',
           Format('Method "%s" hides a virtual method of an ancestor: add override (or reintroduce)',
             [Trim(NodeStr(Nm))]), 'warning');
@@ -644,6 +675,7 @@ begin
   if Hdr.IsNull or Body.IsNull then Exit;
   Args:= Hdr.ChildByField('args');
   if Args.IsNull then Exit;
+  if IsFreeingRoutine(LastSegment(LowerText(Hdr.ChildByField('name')))) then Exit;
   Params:= TDictionary<string, Boolean>.Create;
   try
     for I:= 0 to Args.NamedChildCount - 1 do
@@ -676,7 +708,9 @@ var
   I        : Integer;
   Lhs, Rhs : TTSNode;
 begin
-  if N.IsNull or (N.NodeType = 'defProc') then Exit;
+  { 2.5 FPFIX26-A: `inherited Visible` reads the ANCESTOR's property (a static call), never this
+    accessor -- ORM3 uCalc GetVisible. }
+  if N.IsNull or (N.NodeType = 'defProc') or (N.NodeType = 'inherited') then Exit;
   if N.NodeType = 'exprDot' then
   begin
     Lhs:= N.ChildByField('lhs');

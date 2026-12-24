@@ -108,7 +108,7 @@ begin
   var LMsg: string:= '';
   for var LF: string in Findings(['lint', TPath.Combine(FDir, F_LIKE), '--enable', RULE_LIKE]) do
     if LF.Contains(':' + RULE_LIKE + ':') and (LMsg = '') then LMsg:= LF.Substring(LF.IndexOf(RULE_LIKE + ':') + Length(RULE_LIKE) + 1);
-  Assert.IsTrue(LMsg.StartsWith('LIKE ''%.dfm'' begins with a wildcard'), 'message: ' + LMsg);
+  Assert.IsTrue(LMsg.StartsWith('LIKE ''%form'' begins with a wildcard'), 'message: ' + LMsg);
   var LHole: string:= '';
   for var LF: string in Findings(['lint', TPath.Combine(FDir, F_LIKE), '--enable', RULE_LIKE]) do
     if LF.Contains(':22:' + RULE_LIKE + ':') then LHole:= LF;

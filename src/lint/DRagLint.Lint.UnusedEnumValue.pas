@@ -43,8 +43,8 @@ const
 /// value some ref DOES name and (2) shows no implicit use: no line holding a ref
 /// bound to the type, one of its values, or a symbol declared of the type also
 /// names Low / High / Succ / Pred / Inc / Dec / an ordinal cast / TypeInfo /
-/// GetEnumName / GetEnumValue; no cast bound to the type; no property declared
-/// of the type. A filler value -- named for its own ordinal, Dummy0 at 0 -- is
+/// GetEnumName / GetEnumValue; no cast bound to the type; no for-in loop (for K in TKind do) over the type itself (ORDINALUSE25; a loop over a SET variable does not count); no property declared
+/// of the type; no parameter of an `external` routine declared of the type (an FFI mirror enum, FPFIX25-10B). A type with five or more such values is reported ONCE, at its first unused value (FPFIX25-10). A filler value -- named for its own ordinal, Dummy0 at 0 -- is
 /// never reported. Each finding's ScopeFile / ScopeLine is the enum type's
 /// declaration, where one dl:ok reviews every value of the type.</returns>
 /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
@@ -104,7 +104,55 @@ const
   TYPED_KINDS: array[0..4] of string = ('field', 'var', 'local_var', 'param', 'property');
   KIND_PROPERTY = 'property';
   REF_CALL      = 'call';
+  REF_READ      = 'read';
+  NAME_GET_ENUMERATOR = 'getenumerator';
   NO_ORDINAL    = -1;
+  { FPFIX25-10: a type with this many unused values or more is ONE finding (anchored at its first unused value), not one per value }
+  COLLAPSE_MIN_VALUES = 5;
+  { FPFIX25-10B: the routine kinds an `external` import is declared as, and the directive word }
+  ROUTINE_KINDS: array[0..1] of string = ('procedure', 'function');
+  KIND_PARAM = 'param';
+  DIRECTIVE_EXTERNAL = 'external';
+  SET_OF_WORDS = 'set of ';
+  { UNUSEDENUMFN25: the symbol kinds whose signature can spell `array[TEnum] of X` / `set of TEnum` }
+  CONTAINER_KINDS: array[0..4] of string = ('type', 'const', 'var', 'field', 'local_var');
+
+{ True when AWord appears in AText as a whole word (letters, digits and _ bound a word). }
+function ContainsWord(const AText, AWord: string): Boolean;
+begin
+  var P: Integer:= Pos(AWord, AText);
+  while P > 0 do
+  begin
+    var Before: Boolean:= (P = 1) or not CharInSet(AText[P - 1], ['a'..'z', '0'..'9', '_']);
+    var AfterIx: Integer:= P + Length(AWord);
+    var After: Boolean:= (AfterIx > Length(AText)) or not CharInSet(AText[AfterIx], ['a'..'z', '0'..'9', '_']);
+    if Before and After then Exit(True);
+    P:= Pos(AWord, AText, P + 1);
+  end;
+  Result:= False;
+end;
+
+{ UNUSEDENUMFN25: True when ASignature (lower case) indexes an array by the enum (`array[TKind] of X`) or is a `set of` it. }
+function IsOrdinalContainer(const ASignature, AEnumLc: string): Boolean;
+begin
+  var P: Integer:= Pos('array[', ASignature);
+  if P > 0 then
+  begin
+    var Q: Integer:= Pos(']', ASignature, P);
+    if (Q > P) and ContainsWord(Copy(ASignature, P, Q - P), AEnumLc) then Exit(True);
+  end;
+  P:= Pos(SET_OF_WORDS, ASignature);
+  var Tail: string:= Copy(ASignature, P + Length(SET_OF_WORDS), MaxInt);
+  Result:= (P > 0) and (Copy(Tail, 1, Length(AEnumLc)) = AEnumLc) and ContainsWord(Tail, AEnumLc);
+end;
+
+{ ORDINALUSE25: True when ARefs[AFrom..ATo] (one source line) hold the synthetic GetEnumerator call of a `for K in <expr>` loop. }
+function LineHasForIn(const ARefs: TArray<TReference>; AFrom, ATo: Integer): Boolean;
+begin
+  for var I:= AFrom to ATo do
+    if SameText(ARefs[I].Kind, REF_CALL) and SameText(ARefs[I].NameText, NAME_GET_ENUMERATOR) then Exit(True);
+  Result:= False;
+end;
 
 function DeclaredTypeName(const ASignature: string): string;
 var
@@ -163,8 +211,11 @@ var
       while (LineEnd + 1 < Length(Refs)) and (Refs[LineEnd + 1].StartLine = Refs[LineStart].StartLine) do
         Inc(LineEnd);
       var HasImplicitName: Boolean:= False;
+      var HasForIn: Boolean:= LineHasForIn(Refs, LineStart, LineEnd);
       for var I:= LineStart to LineEnd do
-        if Implicits.ContainsKey(LowerCase(Refs[I].NameText)) then HasImplicitName:= True;
+        { UNUSEDENUMFN25: only a CALL-shaped ref (Ord(X), Integer(X), Low(T)) is an implicit use; the type word in a
+          signature, `function F(K: TKind): Integer`, is a type_use ref }
+        if SameText(Refs[I].Kind, REF_CALL) and Implicits.ContainsKey(LowerCase(Refs[I].NameText)) then HasImplicitName:= True;
       for var I:= LineStart to LineEnd do
       begin
         var R: TReference:= Refs[I];
@@ -172,6 +223,10 @@ var
           `Low(TFlag)` whose TFlag the resolver left unbound (measured on the engine tree) }
         var ByNm: Int64;
         if HasImplicitName and (R.SymbolId <= 0) and EnumByName.TryGetValue(LowerCase(R.NameText), ByNm) and (ByNm > 0) then
+          Implicit.AddOrSetValue(ByNm, True);
+        { ORDINALUSE25: for K in TKind do iterates every member; the TYPE is read on the loop line. A set variable
+          (for K in S) names no enum type there, so it never lands here. }
+        if HasForIn and SameText(R.Kind, REF_READ) and (R.SymbolId <= 0) and EnumByName.TryGetValue(LowerCase(R.NameText), ByNm) and (ByNm > 0) then
           Implicit.AddOrSetValue(ByNm, True);
         if R.SymbolId <= 0 then Continue;
         var V: TSymbol;
@@ -181,8 +236,8 @@ var
           if not ((R.FileId = V.FileId) and (R.StartLine = V.StartLine) and (R.StartCol = V.StartCol)) then
             Named.AddOrSetValue(R.SymbolId, True);
         end
-        else if Enums.ContainsKey(R.SymbolId) and SameText(R.Kind, REF_CALL) then
-          Implicit.AddOrSetValue(R.SymbolId, True);              { cast-in TEnum(x) }
+        else if Enums.ContainsKey(R.SymbolId) and (SameText(R.Kind, REF_CALL) or (HasForIn and SameText(R.Kind, REF_READ))) then
+          Implicit.AddOrSetValue(R.SymbolId, True);              { cast-in TEnum(x); for K in TEnum }
         var E: Int64;
         if HasImplicitName then
           if Enums.ContainsKey(R.SymbolId) then Implicit.AddOrSetValue(R.SymbolId, True)
@@ -192,7 +247,7 @@ var
     end;
   end;
 
-  procedure Report(const AEnum: TSymbol; const AValue: TSymbol);
+  procedure Report(const AEnum: TSymbol; const AValue: TSymbol; AUnusedCount: Integer);
   begin
     var Fd: TLintFinding:= TLintFinding.AtSymbol(UNUSED_ENUM_VALUE_RULE, AStore.GetFilePath(AValue.FileId), AValue, 'hint');
     { the TYPE scope: one dl:ok on the enum's declaration reviews every value }
@@ -202,6 +257,10 @@ var
       'Enum value %s.%s is never named in the project, and %s shows no implicit use (Low/High, ' +
       'Succ/Pred, a cast, RTTI, a streamed property) -- remove it, or name it where it is meant.',
       [AEnum.Name, AValue.Name, AEnum.Name]);
+    if AUnusedCount > 1 then
+      Fd.Message:= Format('Enum %s has %d values never named in the project (first: %s), and it shows no implicit use (Low/High, ' +
+        'Succ/Pred, a cast, RTTI, a streamed property) -- remove them, or name them where they are meant.',
+        [AEnum.Name, AUnusedCount, AValue.Name]);
     Findings.Add(Fd);
   end;
 
@@ -231,15 +290,32 @@ begin
         ValueOf.AddOrSetValue(V.Id, V);
         BoundToEnum.AddOrSetValue(V.Id, V.ParentId);
       end;
-    for var K in TYPED_KINDS do
-      for var S in AStore.FindSymbolsByKind(K, False, MaxInt) do
-      begin
-        var E: Int64;
-        if not EnumByName.TryGetValue(LowerCase(DeclaredTypeName(S.Signature)), E) or (E <= 0) then Continue;
-        BoundToEnum.AddOrSetValue(S.Id, E);
-        { a property of the type may be streamed (DFM) by name }
-        if K = KIND_PROPERTY then Implicit.AddOrSetValue(E, True);
-      end;
+    { FPFIX25-10B: routines declared `external` (a DLL / C import). An enum typing one of their parameters mirrors the
+      foreign header value for value; its values are the foreign ABI, not the project's to remove. }
+    var ExternalIds: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+    try
+      for var K: string in ROUTINE_KINDS do
+        for var S: TSymbol in AStore.FindSymbolsByKind(K, False, MaxInt) do
+          if ContainsWord(LowerCase(S.Directives), DIRECTIVE_EXTERNAL) then ExternalIds.AddOrSetValue(S.Id, True);
+      for var K: string in TYPED_KINDS do
+        for var S: TSymbol in AStore.FindSymbolsByKind(K, False, MaxInt) do
+        begin
+          var E: Int64;
+          if not EnumByName.TryGetValue(LowerCase(DeclaredTypeName(S.Signature)), E) or (E <= 0) then Continue;
+          BoundToEnum.AddOrSetValue(S.Id, E);
+          { a property of the type may be streamed (DFM) by name }
+          if K = KIND_PROPERTY then Implicit.AddOrSetValue(E, True);
+          { a parameter of an external routine: the enum is an FFI mirror }
+          if (K = KIND_PARAM) and ExternalIds.ContainsKey(S.ParentId) then Implicit.AddOrSetValue(E, True);
+        end;
+    finally
+      ExternalIds.Free;
+    end;
+    { UNUSEDENUMFN25: `array[TEnum] of X` / `set of TEnum` index or hold the enum by ordinal }
+    for var CK: string in CONTAINER_KINDS do
+      for var S: TSymbol in AStore.FindSymbolsByKind(CK, False, MaxInt) do
+        for var EnumPair in EnumByName do
+          if (EnumPair.Value > 0) and IsOrdinalContainer(LowerCase(S.Signature), EnumPair.Key) then Implicit.AddOrSetValue(EnumPair.Value, True);
     for var N in IMPLICIT_USE do Implicits.AddOrSetValue(N, True);
     for var Fi in AStore.GetAllFileIds do ScanFile(Fi);
 
@@ -263,8 +339,22 @@ begin
         for var V in Pair.Value do
           if Named.ContainsKey(V.Id) then AnyNamed:= True;
         if not AnyNamed then Continue;
-        for var V in Pair.Value do
-          if not Named.ContainsKey(V.Id) and not IsOrdinalFiller(V) then Report(Enums[Pair.Key], V);
+        var Unused: TList<TSymbol>:= TList<TSymbol>.Create;
+        try
+          for var V in Pair.Value do
+            if not Named.ContainsKey(V.Id) and not IsOrdinalFiller(V) then Unused.Add(V);
+          if Unused.Count >= COLLAPSE_MIN_VALUES then
+          begin
+            var First: TSymbol:= Unused[0];
+            for var V in Unused do
+              if (V.StartLine < First.StartLine) or ((V.StartLine = First.StartLine) and (V.StartCol < First.StartCol)) then First:= V;
+            Report(Enums[Pair.Key], First, Integer(Unused.Count));  // dl:ok nativeint-truncation@a5c7 -- REVIEWED 2026-12-23 INT25-B: number of members of one enum, far below 2^31
+          end
+          else
+            for var V in Unused do Report(Enums[Pair.Key], V, 1);
+        finally
+          Unused.Free;
+        end;
       end;
     finally
       ByEnum.Free;

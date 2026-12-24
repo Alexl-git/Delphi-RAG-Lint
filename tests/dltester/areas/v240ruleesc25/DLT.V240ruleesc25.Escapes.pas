@@ -137,7 +137,7 @@ begin
   TRuleTextFixture.Check('inherited-bare', HIT, [
     'unit uFx;', 'interface', 'implementation',
     'type', '  TA = class', '    procedure Go; virtual;', '    procedure Stop(pN: Integer); virtual;', '  end;',
-    '  TB = class(TA)', '    procedure Go; override;', '    procedure Stop(pN: Integer); override;', '  end;',
+    '  TB = class(TA)', '    procedure Go; reintroduce;', '    procedure Stop(pN: Integer); override;', '  end;',
     'procedure TA.Go; begin end;', 'procedure TA.Stop(pN: Integer); begin end;',
     'procedure TB.Go;', 'begin', '  inherited;  ' + HIT, 'end;',
     'procedure TB.Stop(pN: Integer);', 'begin', '  inherited Stop(pN);', 'end;',

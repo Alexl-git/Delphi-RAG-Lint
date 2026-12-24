@@ -34,8 +34,8 @@ type
     [Test] procedure S3TwinSilent;
     /// <summary>CONTROL V2Static still reports (static hide).</summary>
     [Test] procedure V2StaticReports;
-    /// <summary>CONTROL C5 V1Virtual reports with --library-db none.</summary>
-    [Test] procedure C5NoLibraryReports;
+    /// <summary>CONTROL C5 V1Virtual is not reported with --library-db none (DOCDRIFTEXC25: cannot verify).</summary>
+    [Test] procedure C5NoLibraryCannotVerify;
   end;
 
 implementation
@@ -265,9 +265,9 @@ begin
   Assert.IsTrue(TD2b3.Has(FWith, 'V2Static'), 'reported: ' + FWith);
 end;
 
-procedure TDLD2b3ExceptionRtlCalleeScopeTest.C5NoLibraryReports;
+procedure TDLD2b3ExceptionRtlCalleeScopeTest.C5NoLibraryCannotVerify;
 begin
-  Assert.IsTrue(TD2b3.Has(FNone, 'V1Virtual'), 'reported: ' + FNone);
+  Assert.IsFalse(TD2b3.Has(FNone, 'V1Virtual'), 'reported: ' + FNone);
 end;
 
 initialization

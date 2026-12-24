@@ -43,6 +43,22 @@ end;
 
 procedure AddedFree;
 var
+  L: TObjectList;
+  O: TObject;
+begin
+  L:= TComponentList.Create;
+  try
+    O:= TObject.Create;
+    L.Add(O);
+    O.Free; {HIT}
+  finally
+    L.Free;
+  end;
+end;
+
+{ 2.5 FPFIX25-7B: TComponentList extracts a freed component (FreeNotification), so this is no double free. }
+procedure AddedFreeComponent;
+var
   L: TComponentList;
   O: TComponent;
 begin
@@ -50,7 +66,7 @@ begin
   try
     O:= TComponent.Create(nil);
     L.Add(O);
-    O.Free; {HIT}
+    O.Free; {OK}
   finally
     L.Free;
   end;

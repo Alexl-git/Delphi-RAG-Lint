@@ -13,6 +13,7 @@ type
     Hits: Integer;
     Misses: Integer;
     Raw: Integer;
+    procedure Touch; virtual; abstract;
   end;
 
 implementation

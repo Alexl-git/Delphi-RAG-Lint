@@ -46,8 +46,8 @@ type
     [Test] procedure C3OwnReports;
     /// <summary>CONTROL C4None still reports.</summary>
     [Test] procedure C4NoneReports;
-    /// <summary>CONTROL C5 R1Direct reports with --library-db none.</summary>
-    [Test] procedure C5NoLibraryReports;
+    /// <summary>CONTROL C5 R1Direct is not reported with --library-db none (DOCDRIFTEXC25: cannot verify).</summary>
+    [Test] procedure C5NoLibraryCannotVerify;
   end;
 
 implementation
@@ -359,9 +359,9 @@ begin
   Assert.IsTrue(TD2b3.Has(FWith, 'C4None'), 'reported: ' + FWith);
 end;
 
-procedure TDLD2b3ExceptionRtlCalleeTest.C5NoLibraryReports;
+procedure TDLD2b3ExceptionRtlCalleeTest.C5NoLibraryCannotVerify;
 begin
-  Assert.IsTrue(TD2b3.Has(FNone, 'R1Direct'), 'reported: ' + FNone);
+  Assert.IsFalse(TD2b3.Has(FNone, 'R1Direct'), 'reported: ' + FNone);
 end;
 
 initialization

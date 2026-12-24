@@ -437,6 +437,8 @@ const
   UI_SAFE_MEMBERS: array[0..13] of string = ('classname', 'classtype', 'classinfo', 'classparent', 'inheritsfrom',
     'unitname', 'qualifiedclassname', 'tag', 'name', 'gethashcode', 'tostring', 'equals', 'fieldaddress', 'instancesize');
   UI_SAFE_APP_MEMBERS: array[0..2] of string = ('terminated', 'exename', 'handle');
+  LF_BYTE = 10;
+  HALT_REVIEW_LINES = 2; { the call's own line and the one above it }
   MARSHAL_CALLS: array[0..2] of string = ('synchronize', 'queue', 'forcequeue');
   THREAD_STARTS: array[0..4] of string = ('tthread.createanonymousthread', 'ttask.run', 'ttask.create', 'ttask.future', 'tparallel.for');
   { Upper case: a body that names a main-thread check took care of itself. }
@@ -620,6 +622,7 @@ type
       procedure AddTouch(const ANode: TTSNode; AIsCall: Boolean; const AText: string; ATarget: Int64);
       procedure AddAccess(const ANode: TTSNode; const ATypeName, ARoot: string);
       procedure CollectDot(const ANode: TTSNode);
+      function IsPostMessageHandle(const ANode: TTSNode; const AMember: string): Boolean;
       procedure CollectBare(const ANode: TTSNode);
       procedure CollectThreadCode(const ANode: TTSNode);
       procedure CollectBody(const ABody: TTSNode);
@@ -633,6 +636,7 @@ type
       procedure EmitReach(const ATouch: TThreadTouch; const AEntry: string);
       procedure CheckThreadBody(const ABody: TTSNode; const AEntry: string);
     procedure CheckQuits(const ANode: TTSNode; const AEntry: string);
+    function IsReviewedHalt(const ANode: TTSNode): Boolean;
       procedure CheckExecuteEntry(const ANode: TTSNode);
       procedure CheckThreadStart(const ANode: TTSNode);
       function Wants(const ARuleId: string): Boolean;
@@ -664,6 +668,12 @@ type
       procedure CollectGuards(const ANode: TTSNode);
       function IsOwnCracker(const AOuter: TTypeFacts): Boolean;
       procedure CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
+    /// <summary>The paired-variable guard of unsafe-typecast-without-is (2.5 FPFIX25-7B): `Y:= X; if X is T then T(Y)`.</summary>
+    /// <param name="ANode">The cast; its enclosing routine is searched.</param>
+    /// <param name="AY">The cast operand, a plain identifier.</param>
+    /// <param name="AClass">The cast's target class.</param>
+    /// <returns>True when every assignment to AY in the routine is `AY:= X` from the SAME plain identifier X, the first one ends before the cast, X is not assigned at or after it, and an `X is AClass` guard exists in the file; anything else is False (fail-closed).</returns>
+    function IsPairedGuarded(const ANode: TTSNode; const AY, AClass: string): Boolean;
       procedure CheckCast(const ANode: TTSNode);
       procedure CheckWith(const ANode: TTSNode);
       function OwnRefCountClasses: TArray<string>;
@@ -1581,7 +1591,57 @@ begin
       Exit(FStore.GetSymbolById(AOuter.SymbolId).FileId = FFileId);
 end;
 
-procedure TRefTypeScan.CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);  // dl:ok too-many-exit-points@4064 -- REVIEWED 2026-11-05: guard clauses, each declining a shape the rule cannot prove; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+function TRefTypeScan.IsPairedGuarded(const ANode: TTSNode; const AY, AClass: string): Boolean;
+var
+  Proc  : TTSNode;
+  SrcX  : string;
+  FirstY: Cardinal;
+  Ok    : Boolean;
+  Seen  : Boolean;
+
+  procedure Walk(const N: TTSNode; APass: Integer);
+  begin
+    if N.IsNull or not Ok then Exit;
+    if N.NodeType = NODE_ASSIGN then
+    begin
+      var Lhs: string:= Text(N.ChildByField(FIELD_LHS)).Trim;
+      var Rhs: TTSNode:= N.ChildByField('rhs');
+      if APass = 1 then
+      begin
+        if SameText(Lhs, AY) then
+        begin
+          var RhsText: string:= if Rhs.IsNull then '' else Text(Rhs).Trim;
+          if (Rhs.IsNull) or (Rhs.NodeType <> 'identifier') or SameText(RhsText, AY) or (N.EndByte > ANode.StartByte) then Ok:= False
+          else if not Seen then
+          begin
+            Seen  := True;
+            SrcX  := RhsText;
+            FirstY:= N.StartByte;
+          end
+          else if not SameText(SrcX, RhsText) then Ok:= False;
+        end;
+      end
+      else if SameText(Lhs, SrcX) and (N.StartByte >= FirstY) then Ok:= False;
+    end;
+    for var K: Integer:= 0 to Integer(N.NamedChildCount) - 1 do Walk(N.NamedChild(K), APass);
+  end;
+
+begin
+  Result:= False;
+  Proc:= ANode.Parent;
+  while (not Proc.IsNull) and (Proc.NodeType <> NODE_DEFPROC) do Proc:= Proc.Parent;
+  if Proc.IsNull then Exit;
+  Ok    := True;
+  Seen  := False;
+  SrcX  := '';
+  FirstY:= 0;
+  Walk(Proc, 1);
+  if (not Ok) or (not Seen) then Exit;
+  Walk(Proc, 2);
+  Result:= Ok and FGuards.ContainsKey(SrcX.ToLower + '|' + AClass.ToLower);
+end;
+
+procedure TRefTypeScan.CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);  // dl:ok too-many-exit-points@5ed1 -- REVIEWED 2026-12-23 FPFIX25-7B (first 2026-11-05): guard clauses, each declining a shape the rule cannot prove; the paired-variable guard is one more
 var
   Inner  : TTypeFacts;
   InnerOp: TTSNode;
@@ -1603,6 +1663,7 @@ begin
   var OperandText: string:= Text(AOperand).Trim;
   if FGuards.ContainsKey(OperandText.ToLower + '|' + AOuter.Name.ToLower)
     or FGuards.ContainsKey(OperandText.ToLower + '|' + ANY_CLASS) then Exit;
+  if IsPairedGuarded(ANode, OperandText, AOuter.Name) then Exit; { 2.5 FPFIX25-7B: Y:= X; if X is T then T(Y) }
   Emit(UNSAFE_TYPECAST_RULE, ANode,
     Format('Unchecked hard cast %s(%s): its static type is %s, with no ''is %s'' guard; a wrong run-time type crashes or corrupts. Guard with ''is'' or use the ''as'' operator.',
       [AOuter.Name, OperandText, Source.Facts.Name, AOuter.Name]));
@@ -1801,6 +1862,9 @@ begin
     if (ArgW = 0) or (ParamW = 0) then Continue;
     if (ArgW > WIDTH_FLOAT_BASE) <> (ParamW > WIDTH_FLOAT_BASE) then Continue;
     if ArgW <= ParamW then Continue;
+    { FPFIX25-7: TComponent.Tag is a NativeInt only so a pointer fits (4 bytes on Win32); a Tag handed to an Integer
+      parameter carries a small index in practice and does not narrow there. }
+    if SameText(Arg.TypeQName, 'NativeInt') and SameText(LeafOf(Text(ArgN)), 'Tag') then Continue;
     Emit(ARGUMENT_NARROWS_RULE, ArgN,
       Format('%s is %s but parameter %d of %s is %s: the value is truncated silently. Widen the parameter, or narrow it explicitly after a range check.',
         [Text(ArgN), ArgType, I + 1, Sym.Name, ParamType]));
@@ -1946,6 +2010,19 @@ begin
   else AddTouch(ANode, False, Format('%s (%s, a %s)', [Quoted, ATypeName, ARoot]), 0);
 end;
 
+{ FPFIX25-7: the window handle handed to PostMessage as its first argument -- PostMessage(MainFrm.Handle, ..) -- is the sanctioned
+  way for a worker thread to reach the UI thread; reading Handle there touches no control state. }
+function TRefTypeScan.IsPostMessageHandle(const ANode: TTSNode; const AMember: string): Boolean;
+begin
+  Result:= False;
+  if AMember <> 'handle' then Exit;
+  var Args: TTSNode:= ANode.Parent;
+  if Args.IsNull or Args.Parent.IsNull or (Args.Parent.NodeType <> NODE_CALL) then Exit;
+  if (Args.NamedChildCount = 0) or (Args.NamedChild(0).StartByte <> ANode.StartByte) then Exit;
+  var Ent: TTSNode:= Args.Parent.ChildByField(FIELD_ENTITY);
+  Result:= (not Ent.IsNull) and Text(Ent).ToLower.EndsWith('postmessage');
+end;
+
 procedure TRefTypeScan.CollectDot(const ANode: TTSNode);
 var
   Fact: TRefFact;
@@ -1991,6 +2068,7 @@ begin
       var Safe: Boolean:= False;
       for var S: string in UI_SAFE_MEMBERS do
         if S = Member then Safe:= True;
+      if (not Safe) and IsPostMessageHandle(ANode, Member) then Safe:= True;
       if Root = ROOT_APPLICATION_NAME then
         for var S: string in UI_SAFE_APP_MEMBERS do
           if S = Member then Safe:= True;
@@ -2269,6 +2347,23 @@ begin
   end;
 end;
 
+{ FPFIX25-7: True when the line of ANode, or the line above it, carries a `dl:ok halt-in-library` review: the author has
+  already judged this process exit deliberate (a watcher thread's ExitProcess), and halt-in-library and quit-from-thread
+  ask the same question of the same call, so one marker answers both. }
+function TRefTypeScan.IsReviewedHalt(const ANode: TTSNode): Boolean;
+begin
+  var First: Integer:= Integer(ANode.StartByte);
+  var Last : Integer:= First;
+  var Lines: Integer:= 0;
+  while (First > 0) and (First <= Length(FSrc)) and (Lines < HALT_REVIEW_LINES) do
+  begin
+    if FSrc[First - 1] = LF_BYTE then Inc(Lines);
+    if Lines < HALT_REVIEW_LINES then Dec(First);
+  end;
+  while (Last >= 0) and (Last < Length(FSrc)) and (FSrc[Last] <> LF_BYTE) do Inc(Last);
+  Result:= (Last > First) and TEncoding.UTF8.GetString(FSrc, First, Last - First).ToLower.Contains('dl:ok halt-in-library');
+end;
+
 { quit-from-thread: a call that ends the process or posts WM_QUIT, found anywhere in the thread body outside
   Synchronize/Queue arguments, nested routines and lambdas (those are entries of their own or not thread code). }
 procedure TRefTypeScan.CheckQuits(const ANode: TTSNode; const AEntry: string);
@@ -2288,6 +2383,7 @@ begin
     else if (not Ent.IsNull) and (Ent.NodeType = NODE_DOT) then Callee:= Text(Ent.ChildByField(FIELD_RHS));
     if MatchStr(Callee.ToLower, MARSHAL_CALLS) then Exit;
   end;
+  if (Hit <> '') and IsReviewedHalt(ANode) then Exit;
   if Hit <> '' then
   begin
     var T: TThreadTouch:= Default(TThreadTouch);

@@ -166,14 +166,14 @@ autotest__run_doc_exception_rtl_ancestor	0. sanity: the fixture produced finding
 autotest__run_doc_exception_rtl_ancestor	A1Anc SILENT (the library body raises a descendant of the cref)	TDLD2b3ExceptionRtlAncestorTest.A1AncSilent	exe	check-for-check
 autotest__run_doc_exception_rtl_ancestor	CONTROL A2Unrelated still reports (unrelated raise)	TDLD2b3ExceptionRtlAncestorTest.A2UnrelatedReports	exe	check-for-check
 autotest__run_doc_exception_rtl_ancestor	CONTROL A4Exact silent (exact name)	TDLD2b3ExceptionRtlAncestorTest.A4ExactSilent	exe	check-for-check
-autotest__run_doc_exception_rtl_ancestor	CONTROL A3 A1Anc reports with --library-db none	TDLD2b3ExceptionRtlAncestorTest.A3NoLibraryReports	exe	check-for-check
+autotest__run_doc_exception_rtl_ancestor	CONTROL A3 A1Anc reports with --library-db none	TDLD2b3ExceptionRtlAncestorTest.A3NoLibraryCannotVerify	exe	check-for-check
 autotest__run_doc_exception_rtl_callee_scope	0. sanity: the fixture produced findings at all	TDLD2b3ExceptionRtlCalleeScopeTest.SanityFindingsExist	exe	check-for-check
 autotest__run_doc_exception_rtl_callee_scope	S1Twin REPORTS (only an unused unit raises)	TDLD2b3ExceptionRtlCalleeScopeTest.S1TwinReports	exe	check-for-check
 autotest__run_doc_exception_rtl_callee_scope	V1Virtual SILENT (an override raises)	TDLD2b3ExceptionRtlCalleeScopeTest.V1VirtualSilent	exe	check-for-check
 autotest__run_doc_exception_rtl_callee_scope	CONTROL S2Twin silent (the used unit raises)	TDLD2b3ExceptionRtlCalleeScopeTest.S2TwinSilent	exe	check-for-check
 autotest__run_doc_exception_rtl_callee_scope	CONTROL S3Twin silent (unit-scope short name)	TDLD2b3ExceptionRtlCalleeScopeTest.S3TwinSilent	exe	check-for-check
 autotest__run_doc_exception_rtl_callee_scope	CONTROL V2Static still reports (static hide)	TDLD2b3ExceptionRtlCalleeScopeTest.V2StaticReports	exe	check-for-check
-autotest__run_doc_exception_rtl_callee_scope	CONTROL C5 V1Virtual reports with --library-db none	TDLD2b3ExceptionRtlCalleeScopeTest.C5NoLibraryReports	exe	check-for-check
+autotest__run_doc_exception_rtl_callee_scope	CONTROL C5 V1Virtual reports with --library-db none	TDLD2b3ExceptionRtlCalleeScopeTest.C5NoLibraryCannotVerify	exe	check-for-check
 autotest__run_doc_fact_wrap_readers	setup: ProjA indexed	TDLD2b3FactWrapReadersTest.SetupIndexed	exe	check-for-check
 autotest__run_doc_fact_wrap_readers	setup: the stored Target list spans 3 physical lines	TDLD2b3FactWrapReadersTest.SetupTargetSpansThreeLines	exe	check-for-check
 autotest__run_doc_fact_wrap_readers	setup: every stored line is within the limit	TDLD2b3FactWrapReadersTest.SetupWithinLimit	exe	check-for-check
@@ -241,7 +241,7 @@ autotest__run_doc_exception_rtl_callee	CONTROL <*> still reports	TDLD2b3Exceptio
 autotest__run_doc_exception_rtl_callee	CONTROL <*> still reports	TDLD2b3ExceptionRtlCalleeTest.C2OtherReports	exe	check-for-check
 autotest__run_doc_exception_rtl_callee	CONTROL <*> still reports	TDLD2b3ExceptionRtlCalleeTest.C3OwnReports	exe	check-for-check
 autotest__run_doc_exception_rtl_callee	CONTROL <*> still reports	TDLD2b3ExceptionRtlCalleeTest.C4NoneReports	exe	check-for-check
-autotest__run_doc_exception_rtl_callee	CONTROL C5 R1Direct reports with --library-db none	TDLD2b3ExceptionRtlCalleeTest.C5NoLibraryReports	exe	check-for-check
+autotest__run_doc_exception_rtl_callee	CONTROL C5 R1Direct reports with --library-db none	TDLD2b3ExceptionRtlCalleeTest.C5NoLibraryCannotVerify	exe	check-for-check
 autotest__run_doc_fact_line_length_guard	setup: fixture indexed	TDLD2b3FactLineLengthGuardTest.SetupIndexed	exe	check-for-check
 autotest__run_doc_fact_line_length_guard	E1: document --apply ran	TDLD2b3FactLineLengthGuardTest.E1DocumentRan	exe	check-for-check
 autotest__run_doc_fact_line_length_guard	E1: POSITIVE CONTROL -- the folded Called from list holds <*> entries	TDLD2b3FactLineLengthGuardTest.E1ControlEntries	exe	check-for-check

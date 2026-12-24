@@ -45,7 +45,7 @@ const
     '  var Ty: string:= Node.NodeType;'#10 +
     '  if Ty = ''identifier'' then Exit;'#10 +
     '  if ANodeType = ''exprCall'' then Exit;'#10 +
-    '  if Kind = ''kEq'' then Exit;'#10 +
+    '  if Kind = ''Key Equal'' then Exit;'#10 +
     '  if S1 = S2 then Exit;'#10 +
     '  if Rec.Name = ''yes'' then Exit;'#10'end;'#10#10'end.'#10;
 
@@ -86,7 +86,7 @@ begin
     var Loc: Integer:= LineOf(Seq, 'K = ''statement''');
     var Inl: Integer:= LineOf(Seq, 'Ty = ''identifier''');
     var Prm: Integer:= LineOf(Seq, 'ANodeType =');
-    var Kd: Integer:= LineOf(Seq, 'Kind = ''kEq''');
+    var Kd: Integer:= LineOf(Seq, 'Kind = ''Key Equal''');
     var Gen: Integer:= LineOf(Seq, 'if S1 = S2');
     var Mem: Integer:= LineOf(Seq, 'Rec.Name =');
     FRec.Add('nt_local', not Hits.Contains(',' + IntToStr(Loc) + ','), 'FP on K = literal, K:= Node.NodeType (line ' + IntToStr(Loc) + '), hits ' + Hits);
