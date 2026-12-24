@@ -509,7 +509,7 @@ end;
 procedure WatchChecks(pRec: TC4Rec; pVh: TVh; const pA: string);
 begin
   var Ping: string:= TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32\ping.exe');
-  var Dummy: TT4e10Bg:= pVh.Start(Ping, ['-n', PING_COUNT, '127.0.0.1'], 'ping');  // dl:ok hardcoded-ip-address@e845 -- REVIEWED 2026-12-08 DTEST4E-LINT: loopback address of the endpoint guard fixture
+  var Dummy: TT4e10Bg:= pVh.Start(Ping, ['-n', PING_COUNT, '127.0.0.1'], 'ping');
   pVh.Own(Dummy);
   var DummyPid: Cardinal:= Dummy.Pid;
   var W1: TT4e10Bg:= pVh.Start(pVh.HostA, ['--parent-pid', DummyPid.ToString, '--bundle', pA], 'w1');

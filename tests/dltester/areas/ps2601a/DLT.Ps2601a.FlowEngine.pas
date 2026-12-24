@@ -43,7 +43,7 @@ uses
 
 const
   METHOD_NAME = 'T1FlowEngineCheck';
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-23 PS26-01A: the RAD Studio 37.0 install path is fixed on every build box (as in delphi-build)
+  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
   NAMESPACES = 'System;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win';
   ID_BUILD = 'FlowEngineTests.dpr builds (dcc64 Win64)';
   ID_EXIT = 'FlowEngineTests.exe exits 0 and prints only listed checks';

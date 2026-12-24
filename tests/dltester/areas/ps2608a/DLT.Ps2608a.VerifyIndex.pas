@@ -62,7 +62,7 @@ const
     'missing config -> exit 2', 'missing config -> ERROR: verify-index: on stderr, stdout empty',
     'missing DelphiLSP exe -> exit 2, stdout empty', 'config without settings -> exit 2', 'no --db and no --project -> exit 2',
     'DB bytes unchanged across all runs');
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-23 PS26-08A: the RAD Studio 37.0 install path is fixed on every build box (as in delphi-build)
+  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
   STUB_VARS: array[0..3] of string = ('DRAGLINT_STUB_PUBLISH_FILE', 'DRAGLINT_STUB_SCRIPT', 'DRAGLINT_STUB_LOG', 'DRAGLINT_STUB_LINGER');
   VERB_TIMEOUT_MS = 120000;
   ERR_PREFIX = 'ERROR: verify-index:';
@@ -351,10 +351,10 @@ begin
     var AnsB: TArray<string>:= nil;
     for var I: Integer:= 0 to N - 1 do
       case I of
-        0: AnsB:= AnsB + ['null'];  // dl:ok case-magic-numbers@9a02 -- REVIEWED 2026-12-23 PS26-08A: row numbers of the scripted answers, copied from the runner
-        1: AnsB:= AnsB + ['[{"targetUri":"' + Uri(JStr(RowsL[1], 'dl.path')).Replace('\', '\\') + '","targetRange":{"start":{"line":0,"character":0}},"targetSelectionRange":{"start":{"line":' +  // dl:ok case-magic-numbers@3dea -- REVIEWED 2026-12-23 PS26-08A: row numbers of the scripted answers, copied from the runner
+        0: AnsB:= AnsB + ['null'];
+        1: AnsB:= AnsB + ['[{"targetUri":"' + Uri(JStr(RowsL[1], 'dl.path')).Replace('\', '\\') + '","targetRange":{"start":{"line":0,"character":0}},"targetSelectionRange":{"start":{"line":' +
              (JInt(RowsL[1], 'dl.line') - 1).ToString + ',"character":0}}}]'];
-        2: AnsB:= AnsB + [NO_ANSWER];  // dl:ok case-magic-numbers@b044 -- REVIEWED 2026-12-23 PS26-08A: row numbers of the scripted answers, copied from the runner
+        2: AnsB:= AnsB + [NO_ANSWER];
       else
         AnsB:= AnsB + [Right(RowsL[I])];
       end;
@@ -374,7 +374,7 @@ begin
     var E1: TDLProcResult:= Verb(Common + ['--delphi-lsp', Stub, '--delphi-lsp-config', Fx.P('nope.json')]);
     FRec.Add(IDS[30], E1.ExitCode = 2, 'code=' + E1.ExitCode.ToString);
     FRec.Add(IDS[31], ContainsStr(E1.StdErr, ERR_PREFIX) and (E1.StdOut.Trim = ''), 'err=' + E1.StdErr + ' out=' + E1.StdOut);
-    var E2: TDLProcResult:= Verb(Common + ['--delphi-lsp', 'C:\nonexistent\DelphiLSP.exe', '--delphi-lsp-config', Cfg]);  // dl:ok hardcoded-absolute-path@1cbd -- REVIEWED 2026-12-23 PS26-08A: a path that must NOT exist is the test input (missing DelphiLSP exe)
+    var E2: TDLProcResult:= Verb(Common + ['--delphi-lsp', 'C:\nonexistent\DelphiLSP.exe', '--delphi-lsp-config', Cfg]);
     FRec.Add(IDS[32], (E2.ExitCode = 2) and ContainsStr(E2.StdErr, ERR_PREFIX) and (E2.StdOut.Trim = ''), 'code=' + E2.ExitCode.ToString + ' err=' + E2.StdErr);
     var NoSett: string:= Fx.P('nosettings.delphilsp.json');
     TFile.WriteAllText(NoSett, '{"other":1}', TEncoding.ASCII);

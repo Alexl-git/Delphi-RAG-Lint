@@ -27,7 +27,7 @@ type
     /// <summary>One test case per Check of the runner.</summary>
     /// <param name="pId">Check id.</param>
     [Test]
-    [TestCaseProvider('DLTC4Checks')]  // dl:ok repeated-string-literal@5cbb -- REVIEWED 2026-12-23 PS26-07A: the DUnitX provider name every DLTester twin writes in its own attribute; the areas stay independent
+    [TestCaseProvider('DLTC4Checks')]
     procedure T1HermeticEngineGuardCheck(const pId: string);
   end;
 

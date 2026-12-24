@@ -44,7 +44,7 @@ uses
 
 const
   LOG_TAIL_LINES = 6; { of the build log, shown when the build fails }
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-23 PS26-07B: the RAD Studio 37.0 install path is fixed on every build box (as in delphi-build)
+  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
   ID_BUILD = 'CallerFilterHarness.dpr builds (Win64 Debug)';
   ID_RAN = 'harness ran to completion';
   ID_A_QUAL = 'class qualifier is TEurekaExceptionInfo.Create';

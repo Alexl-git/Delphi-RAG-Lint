@@ -7,7 +7,7 @@ unit DLT.Ps2613.Store2Golden;
 interface
 
 uses
-  DUnitX.TestFramework,  // dl:ok uses-movable-to-implementation@0925 -- REVIEWED 2026-12-23 PS26-13: the DUnitX attributes of the interface class need the unit
+  DUnitX.TestFramework,
   DLT.T2c4.Common,
   DLT.Ps2613.GoldenStore;  // dl:unit DLT.Ps2613.GoldenStore accepted
 
@@ -30,7 +30,7 @@ type
     /// <summary>One test per Check of the runner.</summary>
     /// <param name="pId">Check id.</param>
     [Test]
-    [TestCaseProvider('DLTC4Checks')]  // dl:ok repeated-string-literal@adfd -- REVIEWED 2026-12-23 PS26-13: provider name registered by DLT.T2c4.Common, every twin names it in its attribute
+    [TestCaseProvider('DLTC4Checks')]
     procedure Ps2613Store2GoldenCheck(const pId: string);
   end;
 

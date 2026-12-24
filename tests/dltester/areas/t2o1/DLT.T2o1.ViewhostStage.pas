@@ -110,7 +110,7 @@ begin
     pRec.Add(C_X1, not Other.HasExited, 'outside viewer pid=' + Other.Pid.ToString);
     pRec.Add('S2 a newer deployed drag-lint-view.exe is not downgraded', TextOrEmpty(V2) = 'VIEWOLDBUTNEWER', 'got "' + TextOrEmpty(V2) + '"');  // dl:ok string-equality-comparison@c5fc -- REVIEWED 2026-12-23 PS26-03: the staged file must hold exactly this text, letter case included, as in the runner
 
-    var Iss: string:= TFile.ReadAllText(TPath.Combine(pRepo, 'installer\drag-lint.iss'));  // dl:ok repeated-string-literal@3141 -- REVIEWED 2026-12-23 PS26-03: each twin names the installer script it checks itself; a shared constant would hide the path the check is about
+    var Iss: string:= TFile.ReadAllText(TPath.Combine(pRepo, 'installer\drag-lint.iss'));
     pRec.Add('S3 drag-lint.iss ships drag-lint-view.exe to {app}\bin (core)', TRegEx.IsMatch(Iss, '^Source: "\{#EngineDir\}\\drag-lint-view\.exe";\s+DestDir: "\{app\}\\bin"; Components: core', [roMultiLine]));
     pRec.Add('S3 drag-lint.iss ships WebView2Loader.dll to {app}\bin (core)', TRegEx.IsMatch(Iss, '^Source: "\{#EngineDir\}\\WebView2Loader\.dll";\s+DestDir: "\{app\}\\bin"; Components: core', [roMultiLine]));
     var Bi: string:= TFile.ReadAllText(TPath.Combine(pRepo, 'installer\Build-Installer.ps1'));

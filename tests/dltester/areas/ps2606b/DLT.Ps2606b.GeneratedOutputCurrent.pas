@@ -12,7 +12,7 @@ uses
 
 type
   /// <summary>run_generated_output_current_guard.ps1 twin.</summary>
-  [TestFixture]  // dl:ok middle-man@6b10 -- REVIEWED 2026-12-23 PS26-06B: DUnitX fixture shape: the runner calls SetupFixture, TearDownFixture and the provider test by RTTI, the recorder holds the verdicts
+  [TestFixture]
   [Category('ps2606b')]
   TDLPs2606bGeneratedOutputCurrentTest = class
   strict private
