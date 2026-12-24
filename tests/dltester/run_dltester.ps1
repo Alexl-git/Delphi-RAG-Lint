@@ -37,14 +37,15 @@
     pwsh -File tests\dltester\run_dltester.ps1 -NoBuild -ShardJobs 4 -Categories selftest,ported
   -Include   : DUnitX categories (comma list), ONE process; default = sharded run of every test.
   -Run       : fixture / test names (DUnitX --run), ONE process, e.g. a unit name or Unit.TClass.Test.
-  -Exe       : the black-box engine for process-route tests (sets DLTESTER_ENGINE_EXE).
+  -Exe       : the engine under test (sets DLTESTER_ENGINE_EXE); it selects exe mode, unless -EngineMode is given.
   -ShardJobs : sharded mode only: shard processes in flight at once (default 4).
   -Categories: sharded mode only: comma list; shard just these categories, no catch-all.
   -ExcludeCategories: sharded mode only: comma list; these categories are NOT run and each is named "NOT RUN" (a test that must not
                start now, e.g. one that loads the BDE while another program uses it). The run stays the full run; P4 then reports their rows.
   -PlanOnly  : print the shard plan (`PLAN shard=<name> argv=<DUnitX filter>`) and exit 0; does not build or run.
   -EngineMode: exe = every TDLEngine.Run spawns the engine (DLTESTER_ENGINE_MODE=exe), inproc = in-process. Default:
-               DLTESTER_ENGINE_MODE when set; else exe for the FULL sharded run (no -Include / -Run / -Categories: what the
+               exe when -Exe is given (2.6: a narrowed run judged the code linked into the tester and passed beside any -Exe);
+               else DLTESTER_ENGINE_MODE when set; else exe for the FULL sharded run (no -Include / -Run / -Categories: what the
                release battery runs, owner Q5) and inproc for every narrowed run.
   PARITY RULE P4 (1.69): a full exe-mode run is its own evidence. All shards write one fresh results file
   (<TEMP>\dltester-exe-<pid>\results.tsv, or DLTESTER_P4_RESULTS) and shard `parity` starts after every other shard has
@@ -182,7 +183,8 @@ function Write-TestCases($pDoc, $pSkips) {
 $sharded = (-not $Include) -and (-not $Run)
 $fullRun = $sharded -and (-not $Categories)
 # The full run is the release run: exe mode, so P4 has evidence. Nothing set the mode before 1.69 and P4 only ever SKIPped.
-if (-not $EngineMode) { $EngineMode = if ($env:DLTESTER_ENGINE_MODE) { $env:DLTESTER_ENGINE_MODE } elseif ($fullRun) { 'exe' } else { 'inproc' } }
+if (-not $EngineMode) { $EngineMode = if ($Exe) { 'exe' } elseif ($env:DLTESTER_ENGINE_MODE) { $env:DLTESTER_ENGINE_MODE } elseif ($fullRun) { 'exe' } else { 'inproc' } }
+elseif ($Exe -and ($EngineMode -eq 'inproc')) { Write-Host 'NOTE: -EngineMode inproc: -Exe is not the engine of TDLEngine.Run, only of the process-route tests' }
 $env:DLTESTER_ENGINE_MODE = $EngineMode
 $parityShard = 'parity'
 $p4Run = $fullRun -and ($EngineMode -eq 'exe')

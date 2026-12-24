@@ -59,6 +59,11 @@ type
     /// <summary>An engine with no rules\ folder beside it stops the run before any test: -Exe, DLTESTER_ENGINE_EXE and the tree's own
     /// build each give exit 2 and a FATAL line naming the missing folder. Control: with rules\ the shards start.</summary>
     [Test] procedure EngineWithoutRulesIsFatal;
+    /// <summary>A narrowed run judges the engine -Exe names: with a stub engine as -Exe one test that runs the engine is red, and
+    /// green with the real engine. -Exe selects exe mode over DLTESTER_ENGINE_MODE; an explicit -EngineMode wins, and inproc beside
+    /// -Exe is named in a note. Control: without -Exe a narrowed run stays inproc.</summary>
+    /// <remarks>2.6: a narrowed run was inproc even with -Exe, so it judged the code linked into the tester.</remarks>
+    [Test] procedure NarrowedRunJudgesTheNamedEngine;
   strict private
     /// <summary>A scratch tree with a copy of run_dltester.ps1, a fake area, where.exe as the tester and where.exe as the tree's own
     /// engine (without one the runner stops at once; a full run hands this process no DLTESTER_ENGINE_EXE).</summary>
@@ -371,6 +376,53 @@ begin
     Assert.IsTrue(R.Both.Contains('FATAL: no rules folder'), 'a FATAL line names the missing folder; ' + R.Both);
     Assert.IsFalse(R.Both.Contains(' shard='), 'no shard ran; ' + R.Both);
   end;
+end;
+
+procedure THygShardDeathTests.NarrowedRunJudgesTheNamedEngine;
+const
+  MODE_VAR = 'DLTESTER_ENGINE_MODE';
+  ONE_TEST = 'DLT.SelfTest.Harness.TDLHarnessSelfTest.VersionRunsInProcess';
+  ONE_LINE = 'TDLHarnessSelfTest.VersionRunsInProcess';
+
+  function RunReal(const pArgs: array of string): TDLProcResult;
+  begin
+    var A: TArray<string>:= ['-NoProfile', '-File', TDLPaths.Repo('tests\dltester\run_dltester.ps1'), '-NoBuild', '-Tester',
+      TPath.GetFileNameWithoutExtension(ParamStr(0)), '-Run', ONE_TEST];
+    for var S: string in pArgs do
+      A:= A + [S];
+    Result:= TDLProcess.Run('pwsh.exe', A, '', RUNNER_TIMEOUT_MS);
+  end;
+
+begin
+  var Real: string:= TDLPaths.EngineExe;
+  var Dir: string:= TDLTemp.NewTestDir('HygShards', 'stubexe');
+  var Stub: string:= TPath.Combine(Dir, 'drag-lint.exe');
+  TFile.Copy(TPath.Combine(TDLPaths.ExeDir, 'stub-engine.exe'), Stub);
+  TDLTemp.EnsureDir(TPath.Combine(Dir, 'rules'));
+  var Saved: string:= GetEnvironmentVariable(MODE_VAR);
+  var ByStub, ByReal, OverVar, Forced: TDLProcResult;
+  var NoExe: string;
+  try
+    SetEnvironmentVariable(PChar(MODE_VAR), nil);
+    ByStub:= RunReal(['-Exe', Stub]);
+    ByReal:= RunReal(['-Exe', Real]);
+    Forced:= RunReal(['-Exe', Stub, '-EngineMode', 'inproc']);
+    NoExe := RunReal(['-PlanOnly']).Both;
+    SetEnvironmentVariable(PChar(MODE_VAR), 'inproc');
+    OverVar:= RunReal(['-Exe', Stub]);
+  finally
+    SetEnvironmentVariable(PChar(MODE_VAR), if Saved = '' then nil else PChar(Saved));
+  end;
+  for var R: TDLProcResult in [ByStub, OverVar] do
+  begin
+    Assert.AreEqual(1, R.ExitCode, 'a stub engine turns the narrowed run red; ' + R.Both);
+    Assert.IsTrue(R.Both.Contains('[FAIL] ') and R.Both.Contains(ONE_LINE), 'the engine test is the failed one; ' + R.Both);
+  end;
+  Assert.AreEqual(0, ByReal.ExitCode, 'control: the real engine passes the same test; ' + ByReal.Both);
+  Assert.IsTrue(ByReal.Both.Contains('mode=exe'), 'control: it ran in exe mode; ' + ByReal.Both);
+  Assert.AreEqual(0, Forced.ExitCode, 'an explicit -EngineMode inproc tests the linked code; ' + Forced.Both);
+  Assert.IsTrue(Forced.Both.Contains('NOTE: -EngineMode inproc: -Exe is not the engine'), 'and the run says so; ' + Forced.Both);
+  Assert.IsTrue(NoExe.Contains(' mode=inproc'), 'control: without -Exe a narrowed run stays inproc; ' + NoExe);
 end;
 
 procedure THygSkipVisibleTests.SkippedTestIsNotAPass;
