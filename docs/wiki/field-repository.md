@@ -346,6 +346,22 @@ Refused by name, before anything is written: an unknown key or domain, an incomp
 value that is no `<Unit>.<Name>`, a `type` for a key column, for a stored type that is no plain value (text, blob) or beside a
 column named `X_STORED`, and a `save` for a `TIMESTAMP` domain while `--timestamp-bind` or its setting is active. A column with an
 enumeration type keeps it; one `note:` line names such columns.
+
+**Instants: `TIMESTAMP WITH TIME ZONE` (2.6).** Such a column is a `TSQLTimeStampOffset`, loaded and saved through
+`AsSQLTimeStampOffset` only, in either save form; `AsDateTime` would lose the offset. The object, the binary streams and the
+database keep the offset, so 01:10 -05:00 and 01:10 -06:00 of an autumn night stay two values.
+
+- *New object.* A default with a fixed zone (`'1899-12-30 00:00:00 UTC'`, `GMT`, `+05:30`) is a constant in region 3:
+  `DateTimeToSQLTimeStampOffset(0, 0, 0)`. A default without a zone, with a region name or with `-00:30` has no such constant:
+  the field starts as `NullSQLTimeStampOffset`, which cannot be saved in the legacy save form (`current` stores NULL). Give
+  the domain a `reset` function then.
+- *Save.* Firebird keeps 0.1 ms and a region name (`America/Chicago`); FireDAC gives the object neither. So region 9A of a table
+  with such a column (outside its key) is a `MERGE` instead of `UPDATE OR INSERT`: when the stored value is in the same
+  millisecond and has the same offset as the one being saved, the stored value stays. Any other value is written, with whole
+  milliseconds and an offset. Regions of tables without such a column do not change.
+- *Compare.* The generated tests compare the moment in UTC (or with the `same` function of the domain) and check the offset on
+  its own after every round trip.
+- Do not store offsets from -00:59 to -00:01: FireDAC reads them with the wrong sign.
 **Enumerations with explicit ordinals (2.5).** `gen-orm`, `update-orm` and `gen-dataservice` read the enumeration
 source `MSCTYPES.PAS` from the code folder or its parent (for example `--code-dir COMMON\OBJECTS` finds `COMMON\MSCTYPES.PAS`;
 read only, never changed). An enumeration declared there with ordinals that are not exactly 0..n -- `stNone = -1`,

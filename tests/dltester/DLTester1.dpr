@@ -1031,6 +1031,9 @@ uses
   DLT.V260fieldimp26.ExcelWrite in 'areas\v260fieldimp26\DLT.V260fieldimp26.ExcelWrite.pas',
   DLT.Area.V260ormtzddl26 in 'areas\v260ormtzddl26\DLT.Area.V260ormtzddl26.pas',
   DLT.V260ormtzddl26.TimeZone in 'areas\v260ormtzddl26\DLT.V260ormtzddl26.TimeZone.pas',
+  DLT.Area.V260orminst26 in 'areas\v260orminst26\DLT.Area.V260orminst26.pas',
+  DLT.V260orminst26.Instant in 'areas\v260orminst26\DLT.V260orminst26.Instant.pas',
+  DLT.V260orminst26.Service in 'areas\v260orminst26\DLT.V260orminst26.Service.pas',
   DLT.Area.V260intorm26 in 'areas\v260intorm26\DLT.Area.V260intorm26.pas',
   DLT.V260intorm26.Together in 'areas\v260intorm26\DLT.V260intorm26.Together.pas';
 

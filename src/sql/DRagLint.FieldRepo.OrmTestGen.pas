@@ -319,13 +319,32 @@ begin
       '    if (pA.Graphic <> nil) and not pA.Graphic.Empty then', '      pA.SaveToStream(BytesA);',
       '    if (pB.Graphic <> nil) and not pB.Graphic.Empty then', '      pB.SaveToStream(BytesB);',
       '    Result:= SameStream(BytesA, BytesB);', '  finally', '    BytesB.Free;', '    BytesA.Free;', '  end;', 'end;', '']);
-  { the two timestamp records have no padding: their bytes are their fields }
+  { a timestamp record has no padding: its bytes are its fields }
   if HasKind(Compared, obkTimeStamp) then
     AddLines(pLines, ['function SameStamp(const pA, pB: TSQLTimeStamp): Boolean;', 'begin',
       '  Result:= CompareMem(@pA, @pB, SizeOf(TSQLTimeStamp));', 'end;', '']);
   if HasKind(Compared, obkTimeStampOffset) then
-    AddLines(pLines, ['function SameStampOffset(const pA, pB: TSQLTimeStampOffset): Boolean;', 'begin',
-      '  Result:= CompareMem(@pA, @pB, SizeOf(TSQLTimeStampOffset));', 'end;', '']);
+    AddLines(pLines, ['{ the same moment, whatever the offsets; the minutes of an offset carry the sign of its hours }',
+      'function SameStampOffset(const pA, pB: TSQLTimeStampOffset): Boolean;', '',
+      '  function UtcMSecs(const pValue: TSQLTimeStampOffset): Int64;', '  begin', '    if pValue.Year = 0 then', '      Exit(Low(Int64));',
+      '    var Zone: Integer:= Abs(pValue.TimeZoneHour) * MinsPerHour + pValue.TimeZoneMinute;', '    if pValue.TimeZoneHour < 0 then',
+      '      Zone:= -Zone;', '    Result:= Int64(Trunc(EncodeDate(pValue.Year, pValue.Month, pValue.Day))) * MinsPerDay +',
+      '      pValue.Hour * MinsPerHour + pValue.Minute - Zone;',
+      '    Result:= (Result * SecsPerMin + pValue.Second) * MSecsPerSec + pValue.Fractions;', '  end;', '', 'begin',
+      '  Result:= UtcMSecs(pA) = UtcMSecs(pB);', 'end;', '']);
+  if HasKind(pAllFields, obkTimeStampOffset) then
+    AddLines(pLines, ['{ the same offset: a round trip keeps it, and the comparison of moments does not see it }',
+      'function SameZone(const pA, pB: TSQLTimeStampOffset): Boolean;', 'begin',
+      '  Result:= (pA.TimeZoneHour = pB.TimeZoneHour) and (pA.TimeZoneMinute = pB.TimeZoneMinute);', 'end;', '']);
+end;
+
+{ 2.6 ORMINST26: the asserts that A and B hold the same offset, one per TIMESTAMP WITH TIME ZONE column }
+function ZoneChecks(const pFields: TArray<TOrmBinField>): TArray<string>;
+begin
+  Result:= nil;
+  for var Field: TOrmBinField in pFields do
+    if Field.Kind = obkTimeStampOffset then
+      Result:= Result + [Format('    Assert.IsTrue(SameZone(A.%0:s, B.%0:s), ''the offset of %0:s differs'');', [Field.StoredName])];
 end;
 
 { the change statement of column pField on object pObj ('B', 'pObj', ...) }
@@ -480,7 +499,7 @@ var
 begin
   Fix:= 'TOrmFixture' + pIdent;
   CheckEqual:= [Format('    Diff:= %s.FirstDiff(A, B);', [Fix]), CHECK_EQUAL_MSG,
-    '    Assert.AreEqual(S.Size, S.Position, ''BinRead leaves bytes of the stream unread'');'];
+    '    Assert.AreEqual(S.Size, S.Position, ''BinRead leaves bytes of the stream unread'');'] + ZoneChecks(pFields);
   AddTestHead(pLines, pTest, pClass, 'FilledRoundTrip', 'TMemoryStream', True, False);
   AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), '    WriteObj(A, S);', '    S.Position:= 0;', '    ReadObj(B, S);']);
   AddLines(pLines, CheckEqual);
@@ -509,7 +528,7 @@ begin
 end;
 
 { 1.67 ORM167: the six object tests of a table with stored columns (fixture TOrmObject<T>Tests) }
-procedure AddObjectTests(pLines: TStrings; const pTest, pClass, pIdent: string);
+procedure AddObjectTests(pLines: TStrings; const pFields: TArray<TOrmBinField>; const pTest, pClass, pIdent: string);
 var
   Diff, Fix: string;
 begin
@@ -520,16 +539,19 @@ begin
   AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), Format('    Assert.IsTrue(%sAccess(A).Writer(S), ''Writer reported a failure'');',
     [pClass]), '    S.Position:= 0;', Format('    Assert.IsTrue(%sAccess(B).Reader(S), ''Reader reported a failure'');', [pClass]),
     Diff, CHECK_EQUAL_MSG, '    Assert.AreEqual(S.Size, S.Position, ''Reader leaves bytes of the stream unread'');']);
+  AddLines(pLines, ZoneChecks(pFields));
   AddTestTail(pLines, True, False);
   { the TComponent stream: the published properties and DefineProperties (regions 2, 16 / 17) }
   AddTestHead(pLines, pTest, pClass, 'ComponentRoundTrip', 'TMemoryStream', True, False);
   AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), '    S.WriteComponent(A);', '    S.Position:= 0;',
     '    S.ReadComponent(B);', Diff, CHECK_EQUAL_MSG]);
+  AddLines(pLines, ZoneChecks(pFields));
   AddTestTail(pLines, True, False);
   { Assign (region 4) }
   AddTestHead(pLines, pTest, pClass, 'AssignCopiesEveryColumn', '', True, False);
   AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), '    B.Assign(TPersistent(A));', Diff,
     '    Assert.AreEqual('''', Diff, ''first column Assign did not copy: '' + Diff);']);
+  AddLines(pLines, ZoneChecks(pFields));
   AddTestTail(pLines, False, False);
   AddTestHead(pLines, pTest, pClass, 'AssignSharesNoObject', '', True, True);
   AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), Format('    %s.Fill(C);', [Fix]), '    B.Assign(TPersistent(A));',
@@ -677,7 +699,7 @@ begin
   else
   begin
     AddColumnTests(pLines, pFields, TestClass, ClassName0, Ident);
-    AddObjectTests(pLines, 'TOrmObject' + Ident + 'Tests', ClassName0, Ident);
+    AddObjectTests(pLines, pFields, 'TOrmObject' + Ident + 'Tests', ClassName0, Ident);
   end;
   pLines.Add('initialization');
   pLines.Add(Format('  TDUnitX.RegisterTestFixture(%s);', [TestClass]));
