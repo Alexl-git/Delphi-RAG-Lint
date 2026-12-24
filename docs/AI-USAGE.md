@@ -175,6 +175,7 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 >
 > These answer `0` even when empty: `usages`, `outline`, `ambiguous-calls`, `query name-like|type-usage|unit-usage`, and `sql` (zero rows is exit `0`, owner ruling 1.52 -- the one exception to the grep convention among the query verbs).
 > `lint` / `lint-all` use the opposite polarity: `1` = findings survived (see `--fail-on`).
+> A source file that exists but cannot be opened (locked by another process, no access) is skipped and named on stderr (`drag-lint: notice: unreadable-files -- SKIP <path>: ...`; notice row `unreadable-files`); the other files are linted, and a run that would exit 0 exits 2.
 
 
 **The traps, because each one turns a correct command into a silent zero:**

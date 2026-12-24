@@ -407,7 +407,13 @@ begin
     // v0.86 (Task 3): transcode ANSI/UTF-16 sources to valid UTF-8 up front.
     // PF.Src is fed to tree-sitter below AND sliced by every AST rule
     // downstream (all assume UTF-8), so transcoding here fixes them all.
-    PF.RawSrc:= EnsureUtf8Bytes(TFile.ReadAllBytes(AFile));
+    var LBytes: TBytes;
+    if not TryReadSourceBytes(AFile, LBytes) then { 2.6 LOCKENABLE26: a lint run sees an unreadable file as it sees a missing one (nil Tree) }
+    begin
+      GMap.Add(Key, PF);
+      Exit(PF);
+    end;
+    PF.RawSrc:= EnsureUtf8Bytes(LBytes);
     PF.Src   := PF.RawSrc;
     PF.LineStarts:= LineStartsIfNonAscii(PF.RawSrc);
     { THE LINT WALK NOW PREPROCESSES, and before this it never did -- not "with

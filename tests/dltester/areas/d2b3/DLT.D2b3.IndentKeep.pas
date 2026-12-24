@@ -259,12 +259,13 @@ begin
   var Fs: TFileStream:= TFileStream.Create(U1, fmOpenRead or fmShareExclusive);
   var R4: TDLRunResult;
   try
-    R4:= TDLEngine.Run(['lint-all', '--db', B1, '--rule', 'doc-drift', '--project-rules', '--json'], FWork, True);  // pAllowCrash: an unreadable file may end the run with exit 3
+    R4:= TDLEngine.Run(['lint-all', '--db', B1, '--rule', 'doc-drift', '--project-rules', '--json'], FWork);
   finally
     Fs.Free;
   end;
   var O4: string:= R4.StdOut + R4.StdErr;
-  Chk(ckK4LockedEndsCleanly, (R4.ExitCode = CExitOk) or (R4.ExitCode = CExitFindings) or (R4.ExitCode = CExitFatal), 'exit ' + R4.ExitCode.ToString);
+  // 2.6 LOCKENABLE26: the locked file is skipped and named; the run is never clean (2) unless findings make it 1
+  Chk(ckK4LockedEndsCleanly, ((R4.ExitCode = 2) or (R4.ExitCode = CExitFindings)) and TD1.M(O4, 'unreadable-files'), 'exit ' + R4.ExitCode.ToString + ' ' + O4.Trim);
   Chk(ckK4LockedNoException, not TD1.M(O4, 'Access violation|Unhandled|Runtime error'), O4.Trim);
   var Moved: string:= U1 + '.moved';
   TFile.Move(U1, Moved);
