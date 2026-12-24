@@ -139,7 +139,10 @@ function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLe
 /// (2) it is one of the TableTools line forms of region pId (ORM_LEGACY_LINE_FORMS: a fixed line pattern over the
 /// columns and the table, compared without whitespace and case), e.g. 'fX:= X;' in region 4.
 /// (3) 2.5, with pValueRetyped: it sets a query parameter with .AsInteger, .AsString or .AsFMTBCD and the generated line sets the
-/// same parameter to the same value with .Value (ORM_RETYPED_LINE): the older binding of a SMALLINT / BLOB / NUMERIC column.
+/// same parameter to the same value with .Value (ORM_RETYPED_LINE): the older binding of a SMALLINT / BLOB / NUMERIC / OCTETS column.
+/// (4) 2.6, with or without pValueRetyped: SetBytes(parameter, column) where the generated line sets the same parameter to the
+/// same column with .Value (a VARBINARY column), or .AsString of the field that the generated line reads with .AsAnsiString
+/// into the same column (text in OCTETS).
 /// A hand statement, argument, string or comment line is none of these. Blank lines and lines that hold only dropped tokens
 /// are never returned. Pure.
 /// <!-- drag-lint:auto BEGIN -->
@@ -676,6 +679,27 @@ begin
   end;
 end;
 
+{ The LineKey of a row read of text in OCTETS and of the .AsString line it had before 2.6, one text for both; '' for any other line. }
+function OctetsReadKey(const pLine: string): string;
+const
+  PAT_READ = '^P?(OBJ\.\w+):=F?(QRYLOAD\.FIELDS\[\d+\])\.ASSTRING;$';
+  PAT_READ_OCTETS = '^P?(OBJ\.\w+):=STRING\(F?(QRYLOAD\.FIELDS\[\d+\])\.ASANSISTRING\)(?:\.TRIMRIGHT\(\[#0\]\))?;$';
+begin
+  Result := '';
+  for var VPattern: string in [PAT_READ, PAT_READ_OCTETS] do
+  begin
+    var VMatch: TMatch := TRegEx.Match(LineKey(pLine), VPattern);
+    if VMatch.Success then
+      Result := VMatch.Groups[1].Value + ':=' + VMatch.Groups[2].Value;
+  end;
+end;
+
+{ SetBytes(parameter, value); as the .Value line of the same parameter and value; any other line as it is. }
+function SetBytesAsValue(const pLine: string): string;
+begin
+  Result := TRegEx.Replace(LineKey(pLine), '^SETBYTES\((F?QRY(?:SAVE|LOAD)\.PARAM(?:S\[\d+\]|BYNAME\(''\w+''\))),(P?OBJ\.\w+)\);$', '$1.VALUE:=$2;');
+end;
+
 { The LineKey of a parameter setter without its accessor, the F of the query field and the p of the parameter Obj. }
 function ParamLineKey(const pLine: string): string;
 begin
@@ -688,6 +712,7 @@ const
   { LineKey patterns: a parameter set with .Value, and one set with an accessor .Value replaced in 2.5 }
   ORM_VALUE_LINE = '^F?QRY(SAVE|LOAD)\.PARAM[^:]*\.VALUE:=';
   ORM_RETYPED_LINE = '^F?QRY(SAVE|LOAD)\.PARAM[^:]*\.AS(INTEGER|STRING|FMTBCD):=';
+  READ_OCTETS = '.AsAnsiString)';
 var
   VForms: TArray<TRegEx>;
   VLineText: string;
@@ -697,11 +722,13 @@ var
   VLines: TDictionary<Integer, string>;
   VOrder: TList<Integer>;
   VValueLines: TArray<string>;
+  VOctetsReads: TArray<string>;
   VValueForm, VRetypedForm: TRegEx;
 begin
   Result := nil;
   VWritten := nil;
   VValueLines := nil;
+  VOctetsReads := nil;
   VValueForm := TRegEx.Create(ORM_VALUE_LINE);
   VRetypedForm := TRegEx.Create(ORM_RETYPED_LINE);
   VForms := LineFormsOf(pId, pTable, pColumns);
@@ -710,7 +737,9 @@ begin
     VWritten := VWritten + [' ' + OrmLegacyCompareForm(VText, ORM_LEGACY_ALL)];
     for var VGenLine in VText.Split([#10]) do
       if VValueForm.IsMatch(LineKey(VGenLine)) then
-        VValueLines := VValueLines + [ParamLineKey(VGenLine)];
+        VValueLines := VValueLines + [ParamLineKey(VGenLine)]
+      else if ContainsText(VGenLine, READ_OCTETS) then
+        VOctetsReads := VOctetsReads + [OctetsReadKey(VGenLine)];
   end;
   VText := WithoutAutoDoc(pOld);
   VSource := VText.Split([#10]);
@@ -739,6 +768,8 @@ begin
       for var VForm in VForms do
         VFound := VFound or VForm.IsMatch(LineKey(VLineText));
       VFound := VFound or (pValueRetyped and VRetypedForm.IsMatch(LineKey(VLineText)) and MatchStr(ParamLineKey(VLineText), VValueLines));
+      VFound := VFound or ((SetBytesAsValue(VLineText) <> LineKey(VLineText)) and MatchStr(ParamLineKey(SetBytesAsValue(VLineText)), VValueLines));
+      VFound := VFound or ((OctetsReadKey(VLineText) <> '') and MatchStr(OctetsReadKey(VLineText), VOctetsReads));
       if not VFound then
         Result := Result + [VLineText];
     end;

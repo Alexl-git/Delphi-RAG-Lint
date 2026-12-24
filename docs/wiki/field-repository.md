@@ -318,8 +318,18 @@ were `.AsDateTime:=`, `.AsInteger:=` and `.AsString:=`, which change the type, a
 `-338 Param type changed`. `update-orm` reads those older lines in a region without a hash as
 generator output and replaces them; another accessor written by hand (`.AsMemo:=`) stays hand code and is reported as REFUSED.
 The column needs its `FIELD_TYPE` (7, 12, 13, 28 or 261) in the repository, which `seed-fb` and `import-fb` write; without it the
-line keeps the old accessor. A NULL date still loads as 0 and is saved as the none date `1899-12-30` / `00:00:00`. Column types
-whose generated Save still fails are listed in `tests/dltester/KNOWN-ISSUES-2.5.md`.
+line keeps the old accessor. A NULL date still loads as 0 and is saved as the none date `1899-12-30` / `00:00:00`.
+
+**Text in `CHARACTER SET OCTETS` and `VARBINARY` (2.6).** FireDAC treats such a column as bytes, whatever its Delphi type is. A
+`string` property of a `CHAR` / `VARCHAR` `CHARACTER SET OCTETS` column is saved with `.Value:= Obj.X` and loaded with
+`string(QRYLoad.Fields[n].AsAnsiString)`: one byte per character of the Windows ANSI code page. The line before the save raises
+`ERangeError` for a character that code page does not have; otherwise `?` would be stored without a word. A `CHAR` is read without the
+zero bytes Firebird fills it with. A `TBytes` property of a `VARBINARY(n)` column is saved with `.Value:= Obj.X`; `BINARY(n)` and one-byte
+columns keep `SetBytes` / `Set1Byte`. An empty text or array is stored as an empty value, not as NULL, and a value longer than the
+column raises FireDAC `-345`. The same lines bind such a key on Load. Firebird itself takes `x'01'` and `x'0100'` for the same key.
+Up to 2.5 Save failed with `-338`, or (text, `--save-form current`) Load gave other characters. `update-orm` replaces the older
+`.AsString` and `SetBytes` lines of a region without a hash; a line of your own stays and is reported as REFUSED. The repository must
+know the character set or the sub type (`seed-fb` and `import-fb` write both); without them the text lines stay as they were.
 
 **Date and time defaults (2.5).** Region 3 (`Initialize`) of `u<T>.PAS` writes an ISO column or domain default as a constant
 that no Windows date format changes: `'1899-12-30'` is `0`, `'2026-01-02 03:04:05'` is
