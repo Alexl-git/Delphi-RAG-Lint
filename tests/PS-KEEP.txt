@@ -1,0 +1,14 @@
+# tests\PS-KEEP.txt -- the .ps1 scripts under tests\ that stay (PLAN-260 PS26-12, lane 2026-12-23).
+# Format: path<TAB>reason<TAB>owner<TAB>ledger refs (C:\TEMP\claude\lanes\v171\LEDGER.md line numbers).
+# Owner is not recorded in the ledger for any entry: "unassigned" until the owner names one.
+tests\autotest\run_encoding_guard.ps1	encoding guard, kept (PLAN-260 PS26-12)	unassigned	754, 825, 854
+tests\autotest\run_pack_vcruntime_guard.ps1	pack_vcruntime guard, kept (PLAN-260 PS26-12)	unassigned	none found
+tests\autotest\run_publish_release_guard.ps1	publish_release guard, kept (PLAN-260 PS26-12)	unassigned	none found
+tests\autotest\run_reparse_libraries_guard.ps1	reparse_libraries guard, kept (PLAN-260 PS26-12)	unassigned	none found
+tests\autotest\run_stage_engine_scope_guard.ps1	stage_engine_scope guard, kept (PLAN-260 PS26-12)	unassigned	none found
+tests\autotest\run_usage_log_contract_guard.ps1	usage_log_contract guard, kept (PLAN-260 PS26-12)	unassigned	none found
+tests\autotest\run_v154_DFM.ps1	v154 DFM check, kept (PLAN-260 PS26-12)	unassigned	752
+tests\autotest\run_v154_EXPR.ps1	v154 EXPR check, kept (PLAN-260 PS26-12)	unassigned	752
+tests\autotest\run_charts_cycles_fixit.ps1	charts cycles fixit check, kept (PLAN-260 PS26-12)	unassigned	1300, 1301, 1376
+tests\autotest\run_charts_interface_loop.ps1	charts interface loop check, kept (PLAN-260 PS26-12)	unassigned	1300, 1301, 1376
+tests\autotest\run_v152_PS5STDERR.ps1	PS5 stderr check, kept with the last non-KEEP script (PLAN-260 PS26-12; PS25-01 leftover)	unassigned	1584
