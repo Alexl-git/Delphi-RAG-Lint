@@ -29,8 +29,9 @@ Classes as in KNOWN-ISSUES-2.5: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | ps2509, ps2602b, v220d01 (Paradox / BDE). | ENV | Repeat when no other program of the build machine uses the BDE. |
 | T4fs19 YadfMirror. | XTEAM | Copy ReviewMarker.pas to the YADF repository again. |
 | T4fs19 VscodeInstalled. | OWNER | The engine copy of the installed VS Code extension is 1.70.0: reload the window. |
-| parity P4. | DESIGN | Needs the full exe-mode run. |
 | v169int T2PlainWriteIsReported: `thread-writes-global-unlocked` is silent on the planted write in `DRagLint.LSP.Proxy.pas`. | DESIGN | Red since 2.2, a missed finding. The source changed its shape; the 2.1 engine is silent on it too. |
+| t4e5 `jobs=2 ... index --all exits 0` (seen once; 5 of 240 runs under load). `index --all --jobs N` into an output folder that does not exist yet: two sections create it at the same moment and one of them ends with "Cannot create a file when that file already exists". | OPEN | Run it again, or create the folder first. The test now prints what the engine said. |
+| v220lsps1t `T2_DeathRestartsOnceThenIncomplete` (seen once under load). A type server that is ending has closed its pipe but still counts as running, so it is not restarted: the run says INCOMPLETE, with fewer sites answered. | OPEN | Repeat the area. |
 | A test with an embedded Firebird (seen: v260ormsave26, 5 reds) fails with "Timeout when waiting callback from other process" while other Firebird processes start or end. Firebird keeps one user mapping per machine (C:\ProgramData\firebird\fb13_user_mapping); a private lock folder does not separate it (KNOWN-ISSUES-2.2). | ENV | Repeat the area alone; v260ormsave26 is then green (9 of 9). |
 | v250ormbindts25: `ControlExplicitOrdinalEnumHasNoTypeInfo` was red twice and then green twice on the same sources (2.6 integration tree). The compiler ended with exit code 1 and no error line. | OPEN | Cause not known. The test now prints the end of the compiler output; read it at the next red. |
 
