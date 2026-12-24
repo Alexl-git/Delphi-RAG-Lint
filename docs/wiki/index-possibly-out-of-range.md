@@ -133,6 +133,50 @@ towards the bound since) is not reported again; the first access carries the fin
 
 Still reported: an index from an unproven parameter, a list or queue filled elsewhere, a call without a guard on its
 not-found value, an array parameter bounded by another parameter's length.
+## Length known from a condition or a literal, and a stale size copy (2.6)
+
+- **Silent:** an index taken from the size of `A` where the code around it shows how many elements `A` holds:
+  inside `if Length(A) > 0 then` (also `>= K`, `<> 0`, `= K`, `High(A) >= 0`, `A <> nil`, joined by `and`; the `else` of the
+  opposite test; a `while` with such a condition), and after `A := [1, 2, 3]` or `TArray<Integer>.Create(1, 2, 3)`. Only appends
+  may stand between the condition or literal and the access.
+- **Reported:** an index copied ONCE from the size (`Hi := High(A)`) while `A` gets shorter before the access or later in the
+  loop around it. A check of `Hi` before the loop does not help:
+
+```pascal
+Hi := High(A);
+if Hi < 0 then Exit;
+for J := 0 to 3 do
+begin
+  Inc(Total, A[Hi]);               // second pass: Hi is past the end
+  SetLength(A, Length(A) - 1);
+end;
+```
+
+  A shrink that leaves the loop (`Exit`, `Break`), a new `Hi := High(A)` after it, or a test of `Hi` against `Length(A)` in the
+  loop keeps it silent.
+
+## What another unit's routine tells (2.6, needs the index)
+
+With `--db` the rule reads the facts the index stores per routine (`symbol_facts.index_facts`), so these are silent:
+
+* `A := Captions` where the other unit's `Captions` returns a fixed number of elements, or an array sized by a
+  parameter's `Count` / `Length`;
+* `if (i < 0) or (i > High(A)) then Fail('range');` where `Fail` never returns;
+* two arrays one call sizes together (`Two(n, A, B)`);
+* `i := NextPos(i)` where the other unit's `NextPos` never returns less than 0 for an argument of at least 0, and
+  `i := FindIdx(A, V)` where it returns an index of `A` or a negative number (the upper side).
+
+Without an index, or with one an older engine wrote, only a routine whose body starts with the `SetLength` is read.
+Also new in 2.6, with or without an index:
+
+* the lower side is proven when no write of the index can go below it, through nested routines, `var` / `out`
+  arguments and the callers of a routine only this unit can call; a public function of this unit counts for the
+  very arguments of the call;
+* an array a call sizes through an `out` argument in the enclosing routine;
+* `L[k]` on a `TList<T>` / `TStrings` that ran first proves `k` is not negative: that list raises;
+* a variable declared with a subrange type (`Count: 0 .. 1000`) stays inside it, and so does a field that this
+  routine sets first and that the whole file only sets to such values.
+
 ## Autofix (risky, MANUAL ONLY)
 
 `drag-lint lint --in <f.pas> --fix --fix-rule index-possibly-out-of-range [--apply]` inserts,

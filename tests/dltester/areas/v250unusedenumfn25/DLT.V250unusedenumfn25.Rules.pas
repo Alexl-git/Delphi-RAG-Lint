@@ -1,8 +1,8 @@
 unit DLT.V250unusedenumfn25.Rules;
 
 /// <summary>Tests of UNUSEDENUMFN25: a routine with an enum parameter and an Integer result does NOT silence the enum
-/// (the unused values are still reported); a real ordinal use (Ord, Integer cast, Low/High, array[TEnum], set of TEnum)
-/// does.</summary>
+/// (the unused values are still reported); a real ordinal use (Ord, Integer cast, Low/High, array[TEnum])
+/// does. A set of TEnum type alone does not (changed by ENUMSET26, area v260enumset26).</summary>
 /// <remarks>Fixtures are written into a scratch folder, indexed, and linted with `lint-all --rule`. Category v250unusedenumfn25.</remarks>
 
 interface
@@ -34,8 +34,8 @@ type
     [Test] procedure ArrayIndexedByEnumSilences;
     /// <summary>Control: a const `array[TKind] of string` silences the enum.</summary>
     [Test] procedure ConstArrayIndexedByEnumSilences;
-    /// <summary>Control: a type `set of TKind` silences the enum.</summary>
-    [Test] procedure SetOfEnumSilences;
+    /// <summary>A type `set of TKind` alone does not silence the enum: kB and kC are reported (ENUMSET26).</summary>
+    [Test] procedure SetOfEnumDoesNotSilence;
   end;
 
 implementation
@@ -105,9 +105,9 @@ begin
     ['procedure P(K: TKind);', 'begin', '  if K = kA then Exit;', 'end;']));
 end;
 
-procedure TDLV250UnusedEnumFn25Test.SetOfEnumSilences;
+procedure TDLV250UnusedEnumFn25Test.SetOfEnumDoesNotSilence;
 begin
-  Assert.AreEqual(0, Lint('enset', ['  TSet = set of TKind;', 'procedure P(K: TKind);'],
+  Assert.AreEqual(2, Lint('enset', ['  TSet = set of TKind;', 'procedure P(K: TKind);'],
     ['procedure P(K: TKind);', 'begin', '  if K = kA then Exit;', 'end;']));
 end;
 

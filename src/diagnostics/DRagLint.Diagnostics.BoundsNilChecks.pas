@@ -101,6 +101,7 @@ implementation
 
 uses
   System.SysUtils
+  , System.Math
   , System.Classes
   , System.Generics.Collections
   , System.Generics.Defaults
@@ -113,6 +114,7 @@ uses
   , System.StrUtils
   , DRagLint.Core.LiveDocs
   , DRagLint.Core.LintBudget
+  , DRagLint.Index.IndexFacts  // dl:ok uses-global-census@cfad -- REVIEWED 2026-12-24 IDXFACTS26: IXF_RESULT is the slot letter of the facts format that unit owns; nothing to move
   ;
 
 
@@ -122,6 +124,8 @@ const
     this (about 10 s of analysis on 2026 hardware); --no-budget lifts it. }
   INDEX_FLOW_WORK_CAP = 1_000_000;
   MIN_RUN_ROWS = 3;
+  WORD_RESULT = 'result';
+  OWN_FILE = -2;  { StoreFacts: the file being checked, where a file id of the index is asked }
   RULE_NIL_CHECK = 'nil-check-after-dereference';
   RULE_ADDR_LOCAL = 'address-of-local-returned';
   RULE_CONST_INDEX = 'constant-index-out-of-range';
@@ -153,6 +157,7 @@ type
     Ambig  : Boolean;  { the file declares the name with different shapes }
     Unsigned: Boolean; { 1.52.1 SLZ-RULE2: declared Cardinal / Word / Byte / UInt64 ... (never negative) }
     TypeText: string;  { 2.4 IDXEVID24: the declared type, lower-cased and trimmed ('' when inferred) }
+    TypeMixed: Boolean; { 2.6: the file declares the name with different type texts (TypeText is the last one) }
   end;
 
   { One assignment row of a copy-paste run. }
@@ -240,6 +245,27 @@ type
     Value: Integer;
   end;
 
+  { 2.6 (index guard tier 3): the lower side from every write of a variable, whatever their order; the run answers
+    what a parameter and a call give. }
+  TRunProver = class(TLeastProver)
+  protected
+    function ParamAtLeast(const AProc: TTSNode; AIndex, ALeast: Integer): Boolean; override;
+    function CallAtLeast(const AProc, ACall: TTSNode; const ACallee, ASlot: string; ALeast: Integer): Boolean; override;
+    function ArgPass(const ACallee: string; APos: Integer): TIndexFactPass; override;
+    function ConstOf(const AName: string; out AValue: Integer): Boolean; override;
+  public
+    OnParam: function(const AProc: TTSNode; AIndex, ALeast: Integer): Boolean of object;
+    OnCall : function(const AProc, ACall: TTSNode; const ACallee, ASlot: string; ALeast: Integer): Boolean of object;
+    OnPass : function(const ACallee: string; APos: Integer): TIndexFactPass of object;
+    OnConst: function(const AName: string; out AValue: Integer): Boolean of object;
+    { E in AProc is at least ALeast, asked afresh }
+    function Ask(const AProc, E: TTSNode; ALeast: Integer): Boolean;
+    { how ACallee takes its argument APos; '' reads as unknown }
+    function ArgMode(const ACallee: string; APos: Integer): TIndexFactPass;
+    { the call ACall in AProc leaves at least ALeast in ASlot, asked afresh }
+    function CallLeaves(const AProc, ACall: TTSNode; const ACallee, ASlot: string; ALeast: Integer): Boolean;
+  end;
+
   { One walk over one parsed file. Private to this unit. }
   TBnRun = class
   strict private
@@ -295,7 +321,22 @@ type
     FEvidenceOn: Boolean;                         { 2.4 IDXEVID24: fixed-array-counter-unchecked is reported this run -- the sweep defers to it }
     FStepped   : TDictionary<string, Boolean>;    { SteppedInFile cache }
     FLeaveDepth: Integer;                         { 2.4 T1c: IsLeaveStmt follows a same-file call one level only }
+    FProver    : TRunProver;                      { 2.6: made on first use }
+    FFactVisit : TDictionary<string, Integer>;    { 2.6 StoredLeast: routine + slot + terms -> the value being proven }
     procedure BuildArgModes;
+    function OwnFacts(const ANm: string): string;
+    function StoreFacts(const ANm: string; AFileId: Int64; out AFrom: Int64): string;
+    function StoredLeast(const ANm, ASlot: string; ALeast: Integer; AFileId: Int64; const AHeld: TPredicate<Integer>): Boolean;
+    function ProverParam(const AProc: TTSNode; AIndex, ALeast: Integer): Boolean;
+    function ProverCall(const AProc, ACall: TTSNode; const ACallee, ASlot: string; ALeast: Integer): Boolean;
+    function ProverPass(const ACallee: string; APos: Integer): TIndexFactPass;
+    function Prover: TRunProver;
+    function LowerByWrites(const ACtx: TIdxCtx): Boolean;
+    function ListTouched(const ACtx: TIdxCtx): Boolean;
+    function RangeCheckedList(const AName: string): Boolean;
+    function FieldSide(const AAt: TTSNode; const AName: string; const AQ: TSideQ; AOff: Integer): Boolean;
+    function DeclaredSide(const AName: string; const AQ: TSideQ; AOff: Integer): Boolean;
+    function StoreCalleeSide(const ACall: TTSNode; const ANm: string; const AQ: TSideQ; AOff, AOutArg: Integer): Boolean;
     function StoreArgByValue(const AFn: string; APos: Integer): Boolean;
     function LocalArgByValue(const ACall: TTSNode; APos: Integer): Boolean;
     function Txt(const N: TTSNode): string;
@@ -419,6 +460,10 @@ type
     function OnlyAppendsIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
     function DomLenOf(const AArr: string): TSym;
     function LeastWhereFails(const E: TTSNode; const AArr: string): Integer;
+    function LeastWhereHolds(const E: TTSNode; const AArr: string): Integer;
+    function LiteralCount(const ARhs: TTSNode): Integer;
+    function MayShorten(const N: TTSNode; const AArr, AIdx: string; AOff: Integer): Boolean;
+    function StaleSizeCopy(const ACtx: TIdxCtx): Boolean;
     function LeastLenAt(const AArr: string; const AAt: TTSNode): Integer;
     function IsStepUp(const W: TTSNode; const AX: string): Boolean;
     function LocalLeast(const AX: string; ADepth: Integer; out AValue: Integer): Boolean;
@@ -605,10 +650,13 @@ begin
   FBoundMemo := TDictionary<string, string>.Create;
   FCalleeLen := TDictionary<string, string>.Create;
   FStepped   := TDictionary<string, Boolean>.Create;
+  FFactVisit := TDictionary<string, Integer>.Create;
 end;
 
 destructor TBnRun.Destroy;
 begin
+  FProver.Free;
+  FFactVisit.Free;
   FStepped.Free;
   FArgModes.Free;
   FCalleeLen.Free;
@@ -901,6 +949,7 @@ begin
   New:= AInfo;
   if AMergeAmbig and ADict.TryGetValue(AName, Old) then
   begin
+    New.TypeMixed:= Old.TypeMixed or (Old.TypeText <> New.TypeText);
     if Old.Ambig or (Old.Kind <> New.Kind) or (Old.Lo <> New.Lo) or (Old.Hi <> New.Hi) then
     begin
       New.Kind := dkOther;
@@ -1746,6 +1795,19 @@ var
     end;
   end;
 
+  { 2.6: N passes AArr to a routine that sizes that argument (CalleeSizes) }
+  function SizedByCall(const ACall: TTSNode): Boolean;
+  var
+    Args: TTSNode;
+  begin
+    Result:= False;
+    if ACall.NodeType <> 'exprCall' then Exit;
+    Args:= ACall.ChildByField('args');
+    if Args.IsNull then Exit;
+    for var J: Integer:= 0 to Args.NamedChildCount - 1 do
+      if (BareIdent(Args.NamedChild(J)) = AArr) and CalleeArgLen(ACall, IntToStr(J)).Ok then Exit(True);
+  end;
+
 begin
   Result:= Default(TSym);
   if (FTraceDepth > 0) or FCurProc.IsNull or (FScopes.Count < 2) then Exit;
@@ -1780,7 +1842,7 @@ begin
       N:= Stack.Last;
       Stack.Delete(Stack.Count - 1);
       if N.IsNull then Continue;
-      if IsSizeChangeOf(N, AArr) then
+      if IsSizeChangeOf(N, AArr) or SizedByCall(N) then
       begin
         if (not NodeWithin(N, OBody)) or not (EnclosingProc(N) = Outer) then Exit;  // dl:ok nonminimal-bool@3fbb -- REVIEWED 2026-11-18 IDXRANGE3: TTSNode declares Equal but no NotEqual; <> does not compile
         if N.StartByte < First then First:= N.StartByte;
@@ -2668,7 +2730,7 @@ begin
         ACtx.Lo:= ACtx.Lo and WriteKeeps(ACtx, W, True);
         Reach.Add(W);
       end;
-    ACtx.Hi:= UpperSides(ACtx, Reach);
+    ACtx.Hi:= UpperSides(ACtx, Reach) and not StaleSizeCopy(ACtx);
   finally
     Reach.Free;
   end;
@@ -3180,7 +3242,12 @@ begin
   M:= TRegEx.Match(LowerCase(Trim(Txt(N))), '^([a-z_]\w*)\s*(\(.*\))?\s*;?$', [roSingleLine]);
   if not M.Success or MatchText(M.Groups[1].Value, ['exit', 'continue', 'break', 'halt', 'abort']) then Exit;
   if FCallSites = nil then BuildCallIndex;
-  if not FDefNode.TryGetValue(M.Groups[1].Value, Def) then Exit;
+  if not FDefNode.TryGetValue(M.Groups[1].Value, Def) then
+  begin
+    { 2.6 (tier 3): a routine of another unit the index knows never to return }
+    var From: Int64;
+    Exit(TIndexFactText.NoReturn(StoreFacts(M.Groups[1].Value, -1, From)));
+  end;
   Inc(FLeaveDepth);
   try
     Result:= IsLeaveStmt(Def.ChildByField('body'));
@@ -3250,6 +3317,411 @@ begin
     B:= Only;
   end;
 end;
+{ ---- index-possibly-out-of-range tier 3 (2.6 IDXFACTS26): facts of other routines ------------------ }
+
+function TRunProver.ParamAtLeast(const AProc: TTSNode; AIndex, ALeast: Integer): Boolean;
+begin
+  Result:= OnParam(AProc, AIndex, ALeast);
+end;
+
+function TRunProver.CallAtLeast(const AProc, ACall: TTSNode; const ACallee, ASlot: string; ALeast: Integer): Boolean;
+begin
+  Result:= OnCall(AProc, ACall, ACallee, ASlot, ALeast);
+end;
+
+function TRunProver.ArgPass(const ACallee: string; APos: Integer): TIndexFactPass;
+begin
+  Result:= OnPass(ACallee, APos);
+end;
+
+function TRunProver.ConstOf(const AName: string; out AValue: Integer): Boolean;
+begin
+  Result:= OnConst(AName, AValue);
+end;
+
+function TRunProver.Ask(const AProc, E: TTSNode; ALeast: Integer): Boolean;
+begin
+  Restart;
+  Result:= ExprAtLeast(AProc, E, ALeast);
+end;
+
+function TRunProver.ArgMode(const ACallee: string; APos: Integer): TIndexFactPass;
+begin
+  Result:= if ACallee = '' then ifpUnknown else OnPass(ACallee, APos);
+end;
+
+function TRunProver.CallLeaves(const AProc, ACall: TTSNode; const ACallee, ASlot: string; ALeast: Integer): Boolean;
+begin
+  Restart;
+  Result:= OnCall(AProc, ACall, ACallee, ASlot, ALeast);
+end;
+
+{ The index facts of the one body of this file named ANm (its last dotted part), read from the tree. Cached. }
+function TBnRun.OwnFacts(const ANm: string): string;
+var
+  Key: string;
+  Def: TTSNode;
+  Cnt: Integer;
+begin
+  Key:= 'own|' + ANm;
+  if FCalleeLen.TryGetValue(Key, Result) then Exit;
+  Result:= '';
+  if FCallSites = nil then BuildCallIndex;
+  if FArgModes = nil then BuildArgModes;
+  if FDefCount.TryGetValue(ANm, Cnt) and (Cnt = 1) and FDefNode.TryGetValue(ANm, Def) then
+    Result:= TIndexFacts.Collect(Def, FSrc,
+      function(const pCallee: string; pPos: Integer): TIndexFactPass
+      begin
+        Result:= if FArgModes.ContainsKey(pCallee) then ProverPass(pCallee, pPos) else ifpUnknown;
+      end,
+      function(const pName: string): Boolean
+      begin
+        Result:= False;
+      end);
+  FCalleeLen.Add(Key, Result);
+end;
+
+{ The index facts of the one routine ANm of another unit: a plain routine every same-named symbol of the index agrees
+  on (AFileId -1), or any routine of file AFileId (OWN_FILE: this one). AFrom: its file. '' when none, ambiguous or not known. Cached. }
+function TBnRun.StoreFacts(const ANm: string; AFileId: Int64; out AFrom: Int64): string;
+const
+  ROUTINES = [skFunction, skProcedure, skMethod, skConstructor, skDestructor];
+var
+  Key, Known: string;
+  One: TSymbol;
+  Cnt: Integer;
+begin
+  if AFileId = OWN_FILE then
+  begin
+    AFrom:= OWN_FILE;
+    Exit(OwnFacts(ANm));
+  end;
+  AFrom:= -1;
+  Result:= '';
+  if FStore = nil then Exit;
+  Key:= Format('facts|%d|%s', [AFileId, ANm]);
+  if FCalleeLen.TryGetValue(Key, Known) then
+  begin
+    if Known = '' then Exit;
+    AFrom:= StrToInt64Def(Copy(Known, 1, Pos('|', Known) - 1), -1);
+    Exit(Copy(Known, Pos('|', Known) + 1, MaxInt));
+  end;
+  Cnt:= 0;
+  One:= Default(TSymbol);
+  for var S: TSymbol in FStore.FindSymbolsByExactName(ANm) do
+  begin
+    if AFileId >= 0 then
+    begin
+      if (S.FileId <> AFileId) or (S.Kind not in ROUTINES) then Continue;
+    end
+    else if S.Kind not in [skFunction, skProcedure] then
+    begin
+      Cnt:= 0;
+      Break;
+    end;
+    Inc(Cnt);
+    One:= S;
+  end;
+  if (Cnt = 1) and ((AFileId >= 0) or not SameText(FStore.GetFilePath(One.FileId), FFile)) then
+  begin
+    Result:= FStore.GetSymbolFacts(One.Id).IndexFacts;
+    AFrom:= One.FileId;
+  end;
+  FCalleeLen.Add(Key, if Result = '' then '' else IntToStr(AFrom) + '|' + Result);
+end;
+
+{ A call of the other-unit routine ANm leaves at least ALeast in ASlot, when AHeld says which of its arguments are at
+  least 0. The calls its promise stands on are routines of its own file; one met again is taken as proven. }
+function TBnRun.StoredLeast(const ANm, ASlot: string; ALeast: Integer; AFileId: Int64; const AHeld: TPredicate<Integer>): Boolean;
+const
+  MAX_ARGS = 16;
+var
+  Key: string;
+  From: Int64;
+  Assumed: Integer;
+  Params: TArray<Integer>;
+  Calls: TArray<TIndexFactCall>;
+begin
+  Result:= False;
+  { the promise at 0, when there is one, is the one to prove: its own calls may need it }
+  if (ALeast < 0) and TIndexFactText.Least(StoreFacts(ANm, AFileId, From), ASlot, 0, Params, Calls) then ALeast:= 0
+  else if not TIndexFactText.Least(StoreFacts(ANm, AFileId, From), ASlot, ALeast, Params, Calls) then Exit;
+  for var P: Integer in Params do
+    if not AHeld(P) then Exit;
+  Key:= Format('%d|%s|%s|', [From, ANm, ASlot]);
+  for var I: Integer:= 0 to MAX_ARGS do
+    if (Length(Calls) > 0) and AHeld(I) then Key:= Key + IntToStr(I) + ',';  // dl:ok concat-in-loop@c03f -- REVIEWED 2026-12-24 IDXFACTS26: at most MAX_ARGS numbers
+  if FFactVisit.TryGetValue(Key, Assumed) then Exit(ALeast <= Assumed);
+  FFactVisit.Add(Key, ALeast);
+  try
+    for var C: TIndexFactCall in Calls do
+    begin
+      var Held: TArray<Integer>:= C.Args;
+      if not StoredLeast(C.Callee, C.Slot, C.Least, From,
+        function(AArg: Integer): Boolean
+        begin
+          Result:= False;
+          for var H: Integer in Held do
+            if H = AArg then Exit(True);
+        end) then Exit;
+    end;
+    Result:= True;
+  finally
+    FFactVisit.Remove(Key);
+  end;
+end;
+
+{ TLeastProver: every caller the file sees passes at least ALeast for parameter AIndex of AProc. }
+function TBnRun.ProverParam(const AProc: TTSNode; AIndex, ALeast: Integer): Boolean;
+var
+  Sites: TList<TTSNode>;
+  Args, Caller: TTSNode;
+begin
+  Result:= False;
+  if (not SeenCalls(AProc, Sites)) or (Sites.Count = 0) then Exit;
+  for var Site: TTSNode in Sites do
+  begin
+    Args:= Site.ChildByField('args');
+    Caller:= EnclosingProc(Site);
+    if Args.IsNull or Caller.IsNull or (AIndex >= Args.NamedChildCount) then Exit;
+    if not Prover.ExprAtLeast(Caller, Args.NamedChild(AIndex), ALeast) then Exit;
+  end;
+  Result:= True;
+end;
+
+{ TLeastProver: what the call ACall leaves in ASlot is at least ALeast -- the one body of that name in this file, else
+  the stored facts of another unit's routine. }
+function TBnRun.ProverCall(const AProc, ACall: TTSNode; const ACallee, ASlot: string; ALeast: Integer): Boolean;
+var
+  Def, Args: TTSNode;
+  Cnt, P: Integer;
+  Names: TArray<string>;
+  Caller: TTSNode;
+
+  function FromFacts(AFile: Int64): Boolean;
+  begin
+    Result:= StoredLeast(ACallee, ASlot, ALeast, AFile,
+      function(AArg: Integer): Boolean
+      begin
+        Result:= (not Args.IsNull) and (AArg < Args.NamedChildCount) and Prover.ExprAtLeast(Caller, Args.NamedChild(AArg), 0);
+      end);
+  end;
+
+begin
+  Caller:= AProc;
+  Args:= if ACall.NodeType = 'exprCall' then ACall.ChildByField('args') else Default(TTSNode);
+  if FCallSites = nil then BuildCallIndex;
+  if FDefCount.TryGetValue(ACallee, Cnt) then
+  begin
+    if (Cnt <> 1) or not FDefNode.TryGetValue(ACallee, Def) or Def.ChildByField('body').IsNull then Exit(False);
+    { its promise for these very arguments; else every call of it }
+    if FromFacts(OWN_FILE) then Exit(True);
+    if ASlot = IXF_RESULT then
+      Exit((not Def.ChildByField('header').ChildByField('type').IsNull) and Prover.VarAtLeast(Def, WORD_RESULT, ALeast));
+    Names:= ParamNames(Def);
+    P:= StrToIntDef(ASlot, -1);
+    Exit(InRange(P, 0, High(Names)) and Prover.VarAtLeast(Def, Names[P], ALeast));
+  end;
+  Result:= FromFacts(-1);
+end;
+
+function TBnRun.ProverPass(const ACallee: string; APos: Integer): TIndexFactPass;
+var
+  Modes: string;
+begin
+  Result:= ifpUnknown;
+  if FArgModes = nil then BuildArgModes;
+  if not FArgModes.TryGetValue(ACallee, Modes) then
+  begin
+    if StoreArgByValue(ACallee, APos) then Exit(ifpValue);
+    if not FStoreModes.TryGetValue(ACallee, Modes) then Exit;
+  end;
+  if (APos < 0) or (APos >= Length(Modes)) then Exit;
+  if Modes[APos + 1] = 'v' then Result:= ifpValue
+  else if Modes[APos + 1] = 'r' then Result:= ifpRef;
+end;
+
+function TBnRun.Prover: TRunProver;
+begin
+  if FProver = nil then
+  begin
+    FProver:= TRunProver.Create(FSrc);
+    FProver.OnParam:= ProverParam;
+    FProver.OnCall := ProverCall;
+    FProver.OnPass := ProverPass;
+    FProver.OnConst:= ConstValue;
+  end;
+  Result:= FProver;
+end;
+
+{ No write of the index in any routine that can reach it goes below the array's first index. }
+function TBnRun.LowerByWrites(const ACtx: TIdxCtx): Boolean;
+var
+  Proc: TTSNode;
+begin
+  Proc:= EnclosingProc(ACtx.Access);
+  Result:= (not Proc.IsNull) and Prover.Ask(Proc, ACtx.Access.ChildByField('args').NamedChild(0),
+    if ACtx.Info.Kind = dkArray then ACtx.Info.Lo else 0);
+end;
+
+{ AName is declared as a list whose [] raises on an index out of range, directly or through one alias. }
+function TBnRun.RangeCheckedList(const AName: string): Boolean;
+const
+  LIST_PATTERN = '^(tlist\s*<|tobjectlist\s*<|tlist$|tobjectlist$|tstringlist$|tstrings$)';
+var
+  Info: TDeclInfo;
+  Listed: TRegEx;
+  T: string;
+
+  { every type of that name in the index is such a list }
+  function InStore: Boolean;
+  begin
+    Result:= False;
+    if FStore = nil then Exit;
+    for var S: TSymbol in FStore.FindSymbolsByExactName(T) do
+    begin
+      if S.Kind in [skConstDecl, skVarDecl, skField, skProperty, skMethod, skFunction, skProcedure] then Continue;
+      if not Listed.IsMatch(LowerCase(Trim(S.Signature))) then Exit(False);
+      Result:= True;
+    end;
+  end;
+
+  { the alias's right side in this file, else the index }
+  function ByAlias: Boolean;
+  begin
+    var M: TMatch:= TRegEx.Match(TEncoding.ANSI.GetString(FSrc), '\b' + T + '\s*=\s*(\w+\s*<[^;>]*>)\s*;', [roIgnoreCase]);
+    Result:= if M.Success then Listed.IsMatch(LowerCase(M.Groups[1].Value)) else InStore;
+  end;
+
+begin
+  Result:= False;
+  if (AName = '') or not Lookup(AName, Info) then Exit;
+  T:= LowerCase(Trim(Info.TypeText));
+  Listed:= TRegEx.Create(LIST_PATTERN);
+  Result:= Listed.IsMatch(T) or (TRegEx.IsMatch(T, '^\w+$') and ByAlias);
+end;
+
+{ The body reads `L[k]` before the access on every path, L a list that raises on a negative index, and k has not gone
+  down since. }
+function TBnRun.ListTouched(const ACtx: TIdxCtx): Boolean;
+var
+  X: string;
+
+  { N reads a range-checked list with X }
+  function ReadsList(const N: TTSNode): Boolean;
+  begin
+    if N.NodeType <> 'exprSubscript' then Exit(False);
+    var Args: TTSNode:= N.ChildByField('args');
+    Result:= (not Args.IsNull) and (Args.NamedChildCount = 1) and (BareIdent(Args.NamedChild(0)) = X)
+      and RangeCheckedList(BareIdent(N.ChildByField('entity')));
+  end;
+
+  function Found(const N: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if N.IsNull or (N.StartByte >= ACtx.Access.StartByte) or MatchStr(N.NodeType, ['defProc', 'lambda']) then Exit;
+    if ReadsList(N) and RunsBefore(N, ACtx.Access) and SideKept(X, N.EndByte, ACtx.Access, True) then Exit(True);
+    for var I: Integer:= 0 to N.ChildCount - 1 do
+      if Found(N.Child(I)) then Exit(True);
+  end;
+
+begin
+  Result:= False;
+  if (ACtx.Info.Kind = dkArray) and (ACtx.Info.Lo > 0) then Exit;
+  X:= BareIdent(ACtx.Access.ChildByField('args').NamedChild(0));
+  Result:= (X <> '') and SideLocal(X) and (not NameEscapes(FCurProc, X, False)) and Found(FCurProc.ChildByField('body'));
+end;
+{ AName is declared with a subrange type that, plus AOff, stays on the side AQ asks for. }
+function TBnRun.DeclaredSide(const AName: string; const AQ: TSideQ; AOff: Integer): Boolean;
+var
+  Info: TDeclInfo;
+  M: TMatch;
+  V: Integer;
+begin
+  if (AQ.Info.Kind <> dkArray) or (not Lookup(AName, Info)) or Info.Ambig or Info.TypeMixed then Exit(False);
+  M:= TRegEx.Match(LowerCase(Trim(Info.TypeText)), '^(-?\w+)\s*\.\.\s*(-?\w+)$');
+  if not M.Success then Exit(False);
+  if AQ.Lower then Exit(BoundValue(M.Groups[1].Value, V) and (V + AOff >= AQ.Info.Lo));
+  Result:= BoundValue(M.Groups[2].Value, V) and (V + AOff <= AQ.Info.Hi);
+end;
+
+{ The field or unit variable AName, read at AAt: this routine sets it before AAt on every path, and every write of that
+  name in the file is a constant or a name with a fitting subrange type, + / - a constant. }
+function TBnRun.FieldSide(const AAt: TTSNode; const AName: string; const AQ: TSideQ; AOff: Integer): Boolean;
+var
+  SetHere: Boolean;
+
+  function ValueFits(const E: TTSNode; AAdd: Integer): Boolean;
+  var
+    N: TTSNode;
+    K: Integer;
+  begin
+    N:= ValuePeeled(E);
+    if N.IsNull then Exit(False);
+    if EvalIndex(N, K) then Exit(ConstSide(K + AAdd, AQ));
+    if N.NodeType = 'identifier' then Exit(DeclaredSide(LowerCase(Txt(N)), AQ, AAdd));
+    if (N.NodeType <> 'exprBinary') or not EvalIndex(ValuePeeled(N.ChildByField('rhs')), K) then Exit(False);
+    if OperatorType(N) = 'kAdd' then Exit(ValueFits(N.ChildByField('lhs'), AAdd + K));
+    Result:= (OperatorType(N) = 'kSub') and ValueFits(N.ChildByField('lhs'), AAdd - K);
+  end;
+
+  { N names the field, bare or as a member }
+  function Names(const N: TTSNode): Boolean;
+  begin
+    Result:= (BareIdent(N) = AName) or ((not N.IsNull) and (N.NodeType = 'exprDot') and SameText(Trim(Txt(N.ChildByField('rhs'))), AName));
+  end;
+
+  function AllFit(const N: TTSNode): Boolean;
+  var
+    Args: TTSNode;
+  begin
+    if N.IsNull then Exit(True);
+    if (N.NodeType = 'exprUnary') and (OperatorType(N) = 'kAt') and Names(N.ChildByField('operand')) then Exit(False);
+    if N.NodeType = 'assignment' then
+    begin
+      if Names(N.ChildByField('lhs')) then
+      begin
+        if not ValueFits(N.ChildByField('rhs'), AOff) then Exit(False);
+        if NodeWithin(N, FCurProc) and StmtDominates(N, AAt) then SetHere:= True;
+      end;
+    end
+    else if N.NodeType = 'exprCall' then
+    begin
+      Args:= N.ChildByField('args');
+      if not Args.IsNull then
+        for var I: Integer:= 0 to Args.NamedChildCount - 1 do
+          if Names(Args.NamedChild(I)) and (Prover.ArgMode(BareIdent(N.ChildByField('entity')), I) <> ifpValue) then Exit(False);
+    end;
+    for var I: Integer:= 0 to N.ChildCount - 1 do
+      if not AllFit(N.Child(I)) then Exit(False);
+    Result:= True;
+  end;
+
+begin
+  SetHere:= False;
+  Result:= (AQ.Info.Kind = dkArray) and FGlobals.ContainsKey(AName) and (not InScopes(AName)) and AllFit(FRoot) and SetHere;
+end;
+
+{ CalleeSide for a routine of another unit: its stored low / top facts. AOutArg -1: its Result. }
+function TBnRun.StoreCalleeSide(const ACall: TTSNode; const ANm: string; const AQ: TSideQ; AOff, AOutArg: Integer): Boolean;
+var
+  Slot: string;
+  Args, Proc: TTSNode;
+  From: Int64;
+  K: Integer;
+begin
+  Result:= False;
+  Proc:= EnclosingProc(ACall);
+  if Proc.IsNull then Exit;
+  Slot:= if AOutArg < 0 then IXF_RESULT else IntToStr(AOutArg);
+  if AQ.Lower then
+    Exit(Prover.CallLeaves(Proc, ACall, ANm, Slot, (if AQ.Info.Kind = dkArray then AQ.Info.Lo else 0) - AOff));
+  if (AOff > 0) or (ACall.NodeType <> 'exprCall') then Exit;
+  K:= TIndexFactText.Top(StoreFacts(ANm, -1, From), Slot);
+  Args:= ACall.ChildByField('args');
+  Result:= (K >= 0) and (not Args.IsNull) and (K < Args.NamedChildCount) and (BareIdent(Args.NamedChild(K)) = AQ.Arr);
+end;
+
 { One access A[idx]: proves both sides or reports the write that made it unsafe. }
 procedure TBnRun.CheckIndexAccess(const AProc: TTSNode; var ACtx: TIdxCtx; AReported: TDictionary<string, Boolean>);
 var
@@ -3300,7 +3772,7 @@ begin
     if not ACtx.Hi then
     begin
       U:= SymOf(ACtx.Access.ChildByField('args').NamedChild(0));
-      if U.Ok and (U.Base <> '') and UpperWithin(U, ACtx.Arr, ACtx.Info) then ACtx.Hi:= True;
+      if U.Ok and (U.Base <> '') and UpperWithin(U, ACtx.Arr, ACtx.Info) and not StaleSizeCopy(ACtx) then ACtx.Hi:= True;
     end;
     if ACtx.Lo and ACtx.Hi then Exit;
     { 1.53 SLZ-IDXFP: each side through guards, writes, callers and equal lengths }
@@ -3308,6 +3780,8 @@ begin
     if (not ACtx.Hi) and AccessSide(ACtx, False) then ACtx.Hi:= True;
     { 2.4 IDXEVID24 T1e: upper side proven against this array, lower side by the routine's contract }
     if ACtx.Hi and (not ACtx.Lo) and (ACtx.FgnText = '') and LowerByContract(ACtx) then ACtx.Lo:= True;
+    { 2.6 (tier 3): the same index was used on a list that checks it, or no write in any routine goes below }
+    if (not ACtx.Lo) and (ListTouched(ACtx) or LowerByWrites(ACtx)) then ACtx.Lo:= True;
     if ACtx.Lo and ACtx.Hi then Exit;
     { 2.4 IDXEVID24: fixed-array-counter-unchecked -- positive evidence of an overrun; the sweep defers to it }
     if FTraceDepth = 0 then
@@ -6534,19 +7008,45 @@ var
     Result:= SizerSpec(Proc, PF.Src);
   end;
 
+  { 2.6 (tier 3): the stored size facts of a routine of another unit, as spec entries; a constant size is 'V:n' }
+  function FactSpec: string;
+  const
+    MAX_SLOTS = 8;
+  var
+    Facts, Kind: string;
+    V: Integer;
+    From: Int64;
+  begin
+    Result:= '';
+    Facts:= StoreFacts(Nm, -1, From);
+    if Facts = '' then Exit;
+    for var Slot: Integer:= -1 to MAX_SLOTS do
+    begin
+      var S: string:= if Slot < 0 then IXF_RESULT else IntToStr(Slot);
+      if TIndexFactText.Size(Facts, S, Kind, V) then Result:= Result + (if Result = '' then '' else ';') + Format('%s=%d:%s', [S, V, Kind]);  // dl:ok concat-in-loop@1d41 -- REVIEWED 2026-12-24 IDXFACTS26: a handful of slots, cached per name
+    end;
+  end;
+
 var
   Proc: TTSNode;
   Found: Integer;
+  Info: TDeclInfo;
 begin
   Result:= '';
-  if ACall.IsNull or (ACall.NodeType <> 'exprCall') then Exit;
-  Ent:= ACall.ChildByField('entity');
+  if ACall.IsNull then Exit;
+  { 2.6: a call without parentheses is a bare name no declaration of the file explains }
+  Ent:= if ACall.NodeType = 'exprCall' then ACall.ChildByField('entity') else ACall;
   if Ent.IsNull or (Ent.NodeType <> 'identifier') then Exit;
   Nm:= LowerCase(Txt(Ent));
+  if (ACall.NodeType <> 'exprCall') and (InScopes(Nm) or Lookup(Nm, Info) or (Nm = 'nil')) then Exit;
   if FCalleeLen.TryGetValue(Nm, Result) then Exit;
   Found:= FindProc(FRoot, FSrc, Proc);
   if Found = 1 then Result:= SizerSpec(Proc, FSrc)
-  else if Found = 0 then Result:= StoreSpec;
+  else if Found = 0 then
+  begin
+    Result:= FactSpec;
+    if Result = '' then Result:= StoreSpec;
+  end;
   FCalleeLen.Add(Nm, Result);
 end;
 
@@ -6565,6 +7065,8 @@ begin
     Src:= Copy(Entry, Length(ATarget) + 2, MaxInt);
     P:= StrToIntDef(Copy(Src, 1, Pos(':', Src) - 1), -1);
     Kind:= Copy(Src, Pos(':', Src) + 1, MaxInt);
+    if Kind = 'n' then Exit(MkSym('', P));
+    if ACall.NodeType <> 'exprCall' then Exit;
     Args:= ACall.ChildByField('args');
     if (P < 0) or Args.IsNull or (P >= Args.NamedChildCount) or (BareIdent(Args.NamedChild(P)) = '') then Exit;
     Exit(MkSym(Kind + ':' + BareIdent(Args.NamedChild(P)), 0));
@@ -7000,7 +7502,6 @@ const
   FN_LENGTH        = 'length';
   FN_HIGH          = 'high';
   FN_SETLENGTH     = 'setlength';
-  WORD_RESULT      = 'result';
   KEY_NIL          = 'nil';  { SizeKey: the array is emptied }
   EMPTY_LIST_PATTERN = '^(nil|\[\]|t\w+(<[\w.,<>]+>)?\.create(\((\[\w*\])?\))?)$';  { by TightText: an empty array, a new list }
   KEY_TEXT         = 'txt:'; { SizeKey: + the text of the assigned value }
@@ -8739,6 +9240,7 @@ begin
   if Ent.IsNull or (Ent.NodeType <> 'identifier') then Exit;
   if FCallSites = nil then BuildCallIndex;
   Nm:= LowerCase(Txt(Ent));
+  if not FDefCount.ContainsKey(Nm) then Exit(StoreCalleeSide(ACall, Nm, AQ, AOff, AOutArg));
   if not (FDefCount.TryGetValue(Nm, Cnt) and (Cnt = 1) and FDefNode.TryGetValue(Nm, Def)) then Exit;
   if Def.ChildByField('body').IsNull then Exit;
   Target:= WORD_RESULT;
@@ -8836,14 +9338,113 @@ begin
   else if (Op = 'kEq') and (K = 0) then Result:= 1;  { the length is not 0 }
 end;
 
+{ 2.6 BOUNDLEFT26: how many elements AArr surely holds where the condition E is true (0: E says nothing): `Length(A) > K`,
+  `High(A) >= K`, `Length(A) <> 0`, `Length(A) = K` and `A <> nil`, through and / not. }
+function TBnRun.LeastWhereHolds(const E: TTSNode; const AArr: string): Integer;
+var
+  C  : TTSNode;
+  Op : string;
+  Lhs: string;
+  K  : Integer;
+begin
+  Result:= 0;
+  C:= Peeled(E);
+  if C.IsNull then Exit;
+  Op:= OperatorType(C);
+  if (C.NodeType = 'exprUnary') and (Op = 'kNot') then Exit(LeastWhereFails(C.ChildByField('operand'), AArr));
+  if Op = 'kAnd' then Exit(Max(LeastWhereHolds(C.ChildByField('lhs'), AArr), LeastWhereHolds(C.ChildByField('rhs'), AArr)));
+  if TightText(Txt(C)) = AArr + '<>nil' then Exit(1);
+  Lhs:= TightText(Txt(C.ChildByField('lhs')));
+  if not (MatchStr(Lhs, [FN_LENGTH + '(' + AArr + ')', FN_HIGH + '(' + AArr + ')']) and EvalIndex(C.ChildByField('rhs'), K)) then Exit;
+  if StartsStr(FN_HIGH, Lhs) then Inc(K);  { High(A) > K: Length(A) > K + 1 }
+  if Op = 'kGt' then Result:= K + 1
+  else if (Op = 'kGte') or (Op = 'kEq') then Result:= K
+  else if (Op = 'kNeq') and (K = 0) then Result:= 1;  { the length is not 0 }
+  Result:= Max(Result, 0);
+end;
+
+{ 2.6 BOUNDLEFT26: the number of elements of the array literal ARhs, `[a, b]` or `TArray<T>.Create(a, b)`; 0 when it is none. }
+function TBnRun.LiteralCount(const ARhs: TTSNode): Integer;
+var
+  N: TTSNode;
+  I: Integer;
+begin
+  Result:= 0;
+  N:= Peeled(ARhs);
+  if N.IsNull then Exit;
+  if (N.NodeType = 'exprCall') and EndsStr('.create', TightText(Txt(N.ChildByField('entity')))) then N:= N.ChildByField('args')
+  else if N.NodeType <> 'exprBrackets' then Exit;
+  if N.IsNull then Exit;
+  for I:= 0 to N.NamedChildCount - 1 do
+  begin
+    if N.NamedChild(I).NodeType = 'range' then Exit(0);
+    if not IsTrivia(N.NamedChild(I)) then Inc(Result);
+  end;
+end;
+
+{ 2.6 BOUNDLEFT26: the size change N of AArr may leave the index AIdx = Length(AArr) + AOff, read from the size AArr had before,
+  outside it: Delete, `A := nil`, `A := []`, `A := Copy(..)`, or a SetLength not shown to keep that many elements (SetLength(A,
+  AIdx + k) is). An assignment of anything else says nothing about the size (`A := Sorted(A)`) and does not count. }
+function TBnRun.MayShorten(const N: TTSNode; const AArr, AIdx: string; AOff: Integer): Boolean;
+var
+  T: string;
+  S: TSym;
+begin
+  if GrowsOnly(N, AArr) then Exit(False);
+  if N.NodeType = 'assignment' then
+  begin
+    T:= TightText(Txt(N.ChildByField('rhs')));
+    Exit(MatchStr(T, ['nil', '[]']) or StartsStr('copy(', T));
+  end;
+  if BareIdent(N.ChildByField('entity')) <> FN_SETLENGTH then Exit(True);
+  if StartsStr(FN_SETLENGTH + '(' + AArr + ',' + AIdx + '+', TightText(Txt(N))) then Exit(False);
+  S:= SymOf(N.ChildByField('args').NamedChild(1));
+  Result:= not (S.Ok and (S.Base = LEN_BASE + AArr) and (S.Off > AOff));
+end;
+
+{ 2.6 BOUNDLEFT26: the index is a copy of AArr's size, taken once (`Hi := High(A)`), and AArr may be shorter when
+  the access reads it: a shrink between the copy and the access, or later in a loop around the access that starts after the copy
+  (`if Hi < 0 then Exit; for .. do begin A[Hi]; SetLength(A, Length(A) - 1) end`). }
+function TBnRun.StaleSizeCopy(const ACtx: TIdxCtx): Boolean;
+const
+  OFFSET_GROUP = 3;
+var
+  W    : TTSNode;
+  N    : TTSNode;
+  M    : TMatch;
+  Reach: Cardinal;
+  Off  : Integer;
+begin
+  Result:= False;
+  if ACtx.Writes.Count <> 1 then Exit;
+  W:= ACtx.Writes[0];
+  if (W.NodeType <> 'assignment') or (W.EndByte > ACtx.Access.StartByte) then Exit;
+  M:= TRegEx.Match(TightText(Txt(W.ChildByField('rhs'))), '^(high|length)\((\w+)\)([+-]\d+)?$');
+  if (not M.Success) or (M.Groups[2].Value <> ACtx.Arr) then Exit;
+  Off:= if M.Groups.Count > OFFSET_GROUP then StrToIntDef(M.Groups[OFFSET_GROUP].Value, 0) else 0;
+  if M.Groups[1].Value = FN_HIGH then Dec(Off);
+  Reach:= AccessReach(ACtx.Access, W.EndByte);
+  for N in SizeEvents(ACtx.Arr, FCurProc.ChildByField('body')) do
+  begin
+    if (N.StartByte < W.EndByte) or (N.StartByte >= Reach) or not MayShorten(N, ACtx.Arr, ACtx.Idx, Off) then Continue;
+    if LeavesBefore(N, ACtx.Access, W.EndByte, True) then Continue;
+    if (Reach = ACtx.Access.EndByte) and ExclusiveBranches(N, ACtx.Access) then Continue;
+    Exit(True);
+  end;
+  Result:= PassedByRefIn(ACtx.Arr, W.EndByte, ACtx.Access.StartByte) or PassedByRefIn(ACtx.Arr, ACtx.Access.EndByte, Reach);
+end;
+
 { 2.5 BOUNDTAIL25: the local array AArr holds at least this many elements where AAt reads its size (0: unknown):
-  a leave guard ahead of AAt (LeastWhereFails) or the dominating SetLength(A, <constant>), with appends only from
+  a leave guard ahead of AAt (LeastWhereFails), 2.6 BOUNDLEFT26: the condition of an if / while around AAt (LeastWhereHolds),
+  the dominating `A := [a, b]` (LiteralCount) or the dominating SetLength(A, <constant>), with appends only from
   there to AAt and round the loops in between -- and up to the access under analysis (FAccess): the upper side
   reads a shrink after the bound in text order only, so a shrink there must keep the lower side, and with it the
   finding, open. }
 function TBnRun.LeastLenAt(const AArr: string; const AAt: TTSNode): Integer;
 var
   S, Dom, OldAccess: TTSNode;
+  C: TTSNode;
+  P: TTSNode;
 
   function AppendsOnlySince(const ANode: TTSNode): Boolean;
   begin
@@ -8873,6 +9474,28 @@ begin
     begin
       K:= LeastWhereFails(S.ChildByField('condition'), AArr);
       if (K > Result) and AppendsOnlySince(S) then Result:= K;
+    end;
+    for S in EventsOf(AArr) do
+      if (S.NodeType = 'assignment') and StmtDominates(S, AAt) then
+      begin
+        K:= LiteralCount(S.ChildByField('rhs'));
+        if (K > Result) and AppendsOnlySince(S) then Result:= K;
+      end;
+    C:= AAt;
+    P:= C.Parent;
+    while (not P.IsNull) and (P.NodeType <> 'defProc') and (P.NodeType <> 'lambda') do
+    begin
+      S:= P.ChildByField('condition');
+      K:= 0;
+      if (P.NodeType = 'if') or (P.NodeType = 'ifElse') then
+      begin
+        if P.ChildByField('then') = C then K:= LeastWhereHolds(S, AArr)
+        else if P.ChildByField('else') = C then K:= LeastWhereFails(S, AArr);
+      end
+      else if (P.NodeType = 'while') and (P.ChildByField('body') = C) then K:= LeastWhereHolds(S, AArr);
+      if (K > Result) and AppendsOnlySince(S) then Result:= K;
+      C:= P;
+      P:= C.Parent;
     end;
     if (Result > 0) and NamedElsewhere(FCurProc, AArr) then Result:= 0;
   finally
@@ -8912,7 +9535,7 @@ function TBnRun.ConstSide(AV: Integer; const AQ: TSideQ): Boolean;
 begin
   if AQ.Lower then Exit(AV >= (if AQ.Info.Kind = dkArray then AQ.Info.Lo else 0));
   Result:= UpperWithin(MkSym('', AV), AQ.Arr, AQ.Info)
-    or ((AQ.Info.Kind <> dkArray) and ((AV < 0) or (AV < GuardMinLen(AQ.Arr))));
+    or ((AQ.Info.Kind <> dkArray) and ((AV < 0) or (AV < GuardMinLen(AQ.Arr)) or (AV < LeastLenAt(AQ.Arr, FAccess))));
 end;
 
 { E + AOff is on the side AQ asks for (its lower side: at least Low; upper: at most High). }
@@ -8933,6 +9556,7 @@ begin
   begin
     Word:= LowerCase(Txt(N));
     if SideLocal(Word) then Exit(IdentSide(Word, N, AQ, AOff, ADepth));
+    if DeclaredSide(Word, AQ, AOff) or FieldSide(N, Word, AQ, AOff) then Exit(True);
     Exit((not InScopes(Word)) and CalleeSide(N, AQ, AOff, ADepth, -1));
   end;
   if N.NodeType = 'exprIf' then
@@ -9682,6 +10306,12 @@ begin
         Pairs.Free;
       end;
     end;
+  end;
+  { 2.6 (tier 3): a routine of another unit answers through its stored size_pairs }
+  if (Found = 0) and (FStore <> nil) then
+  begin
+    var From: Int64;
+    Result:= TIndexFactText.Pairs(StoreFacts(ANm, -1, From));
   end;
   FCalleeLen.Add(Key, Result);
 end;
