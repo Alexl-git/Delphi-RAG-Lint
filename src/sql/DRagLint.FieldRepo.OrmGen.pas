@@ -533,6 +533,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure EmitSaveParams(pCode: TStringList);
+    function EmitInstantSave(pCode: TStringList; const pTable: string): Boolean;
     { the v2 names for a fresh unit; the legacy name where a column of the v2 name would be hidden }
     /// <summary><!-- drag-lint:auto sum -->the v2 names for a fresh unit; the legacy name
     /// where a column of the v2 name would be hidden</summary>
@@ -2484,16 +2485,37 @@ begin
   Result:= Format('  f%s:= %s;', [pField.Name.PadRight(pPad), Value]);
 end;
 
+{ 2.6 ORMINST26: 'hours, minutes' of a time zone literal as TSQLTimeStampOffset holds them; '' = no zone, a zone Firebird
+  does not take, or -00:mm, whose sign the record cannot hold }
+function ZoneArguments(const pZone: string): string;
+const
+  MAX_ZONE_HOUR = 14;
+begin
+  if MatchText(pZone, ['UTC', 'GMT']) then
+    Exit('0, 0');
+  var M: TMatch:= TRegEx.Match(pZone, '^([+-])(\d{1,2}):(\d{2})$');
+  if not M.Success then
+    Exit('');
+  var Hours: Integer:= StrToInt(M.Groups[2].Value);
+  var Minutes: Integer:= StrToInt(M.Groups[3].Value);
+  var West: Boolean:= M.Groups[1].Value = '-';
+  if (Hours > MAX_ZONE_HOUR) or (Minutes >= MinsPerHour) or (West and (Hours = 0) and (Minutes > 0)) then
+    Exit('');
+  Result:= Format('%d, %d', [if West then -Hours else Hours, Minutes]);
+end;
+
 { 2.5 ORMDEFTS25: the default of a date / time / timestamp column as a Pascal expression that does not depend on the
   Windows date format; '' = pDefault is not an ISO literal ('2026-01-02', '2026-01-02 03:04:05.1230', '08:30:15', with
   or without the keyword TIMESTAMP / DATE / TIME) that fits the column type. StrToDateTime / StrToSQLTimeStamp of
   '1899-12-30' raises in Create under every date format but yyyy-mm-dd. TDateTime 0 is 1899-12-30, so that date is 0
   and needs no System.SysUtils; the time part of an earlier date is subtracted, as TDateTime counts it. Firebird keeps
-  1/10000 s, TDateTime and TSQLTimeStamp 1 ms: the 4th digit is cut. }
+  1/10000 s, TDateTime and TSQLTimeStamp 1 ms: the 4th digit is cut.
+  2.6 ORMINST26: the default of a TIMESTAMP WITH TIME ZONE column needs a fixed zone (UTC, GMT, +hh:mm, -hh:mm); without one,
+  or with a region name, the moment depends on the session or on time zone data: ''. }
 function IsoDefaultExpression(const pDefault, pVarType: string): string;
 const
-  { groups: 1..3 the date, 4..6 the time, 7 the fraction }
-  ISO_LITERAL = '^(?:(?:TIMESTAMP|DATE|TIME)\s*)?''\s*(?:(\d{4})-(\d{1,2})-(\d{1,2}))?\s*(?:(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d{1,4}))?)?)?\s*''\s*(?:/\*.*)?$';
+  { groups: 1..3 the date, 4..6 the time, 7 the fraction, 8 the zone }
+  ISO_LITERAL = '^(?:(?:TIMESTAMP|DATE|TIME)\s*)?''\s*(?:(\d{4})-(\d{1,2})-(\d{1,2}))?\s*(?:(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d{1,4}))?)?)?\s*(UTC|GMT|[+-]\d{1,2}:\d{2})?\s*''\s*(?:/\*.*)?$';
   G_YEAR = 1;
   G_MONTH = 2;
   G_DAY = 3;
@@ -2501,6 +2523,7 @@ const
   G_MINUTE = 5;
   G_SECOND = 6;
   G_FRACTION = 7;
+  G_ZONE = 8;
   MSEC_DIGITS = 3;
 var
   M: TMatch;
@@ -2519,9 +2542,14 @@ begin
     Exit;
   var HasDate: Boolean:= Num(G_YEAR) > 0;
   var HasTime: Boolean:= (M.Groups.Count > G_HOUR) and (M.Groups[G_HOUR].Value <> '');
+  var IsOffset: Boolean:= SameText(pVarType, 'TSQLTimeStampOffset');
+  var ZoneText: string:= if M.Groups.Count > G_ZONE then M.Groups[G_ZONE].Value else '';
+  var Zone: string:= ZoneArguments(ZoneText);
+  if (IsOffset and (Zone = '')) or (not IsOffset and (ZoneText <> '')) then
+    Exit;
   var Fits: Boolean:= if SameText(pVarType, 'TTime') then HasTime and not HasDate
     else if SameText(pVarType, 'TDate') then HasDate and not HasTime
-    else if SameText(pVarType, 'TSQLTimeStamp') then HasDate
+    else if IsOffset or SameText(pVarType, 'TSQLTimeStamp') then HasDate
     else SameText(pVarType, 'TDateTime') and (HasDate or HasTime);
   if not Fits then
     Exit;
@@ -2540,7 +2568,9 @@ begin
   if Result = '' then
     Result:= '0';
   if SameText(pVarType, 'TSQLTimeStamp') then
-    Result:= 'DateTimeToSQLTimeStamp(' + Result + ')';
+    Result:= 'DateTimeToSQLTimeStamp(' + Result + ')'
+  else if IsOffset then
+    Result:= Format('DateTimeToSQLTimeStampOffset(%s, %s)', [Result, Zone]);
 end;
 
 { True when the line region 3 writes for the default calls System.SysUtils: EncodeDate / EncodeTime, StrToTime /
@@ -2553,7 +2583,7 @@ begin
     Exit(Iso.Contains('Encode'));
   if MatchText(pField.VAR_TYPE, ['TTime', 'TDate', 'TDateTime']) then
     Exit((pField.DEFAULTVAL.Trim <> '') and not ZeroTime(pField.DEFAULTVAL.Trim)); { A14: a zero time is 0 }
-  if pField.ISENUM or MatchText(pField.VAR_TYPE, ['TSQLTimeStamp', 'Boolean']) then
+  if pField.ISENUM or MatchText(pField.VAR_TYPE, ['TSQLTimeStamp', 'TSQLTimeStampOffset', 'Boolean']) then
     Exit(False);
   Result:= TRegEx.IsMatch(TRegEx.Replace(pField.DEFAULTVAL, '''[^'']*''', ''), '[A-Za-z_]');
 end;
@@ -3134,7 +3164,7 @@ begin
     Units.Add('System.SysUtils');
     if HasVarType(FFieldList, STPicture) then { TBlobField }
       Units.Add('Data.DB');
-    if HasVarType(FFieldList, 'TSQLTimeStamp') then
+    if HasVarType(FFieldList, 'TSQLTimeStamp') or HasVarType(FFieldList, 'TSQLTimeStampOffset') then
       Units.Add('Data.SqlTimSt');
     if HasVarType(FFieldList, 'TSQLTimeStamp') and (BindRefUnit(FTimeStampBind) <> '') then
       Units.Add(BindRefUnit(FTimeStampBind)); { 2.5 ORMBINDTS25: the opt-in region 9 binding routine }
@@ -5658,6 +5688,66 @@ begin
   SectionCode.Add('      end;');
 end; // procedure
 
+{ 2.6 ORMINST26: region 9A of a table with a TIMESTAMP WITH TIME ZONE column; False = no such column (or no key): the
+  UPDATE OR INSERT stays. FireDAC gives such a value cut to 1 ms and without its region name, and UPDATE OR INSERT cannot name
+  the stored value: a MERGE keeps the stored one while it reads as the parameter (same millisecond, same offset).
+  Every parameter stands once, in the order of the column list: region 9 binds them by index, and update-orm may keep a
+  hand-edited region 9 or 9A beside a new other one. }
+function TOrmGenerator.EmitInstantSave(pCode: TStringList; const pTable: string): Boolean;
+const
+  STORED = 'T.%0:s = CASE WHEN DATEDIFF(MILLISECOND FROM N.%0:s TO T.%0:s) BETWEEN 0 AND 0.9 ' +
+    'AND EXTRACT(TIMEZONE_HOUR FROM T.%0:s) = EXTRACT(TIMEZONE_HOUR FROM N.%0:s) ' +
+    'AND EXTRACT(TIMEZONE_MINUTE FROM T.%0:s) = EXTRACT(TIMEZONE_MINUTE FROM N.%0:s) THEN T.%0:s ELSE N.%0:s END';
+
+  function IsKey(pField: TOrmField): Boolean;
+  begin
+    Result:= IndexText(pField.FIELD_NAME, FKeyFields.ToArray) >= 0;
+  end;
+
+  function IsInstant(pField: TOrmField): Boolean;
+  begin
+    Result:= not pField.ISENUM and SameText(pField.VAR_TYPE, 'TSQLTimeStampOffset');
+  end;
+
+  { one line per item, joined by pSeparator }
+  procedure AddList(const pItems: TArray<string>; const pSeparator: string);
+  begin
+    for var I: Integer:= 0 to High(pItems) do
+      pCode.Add(Format('    QRYSave.CommandText.Add(''  %s%s'');', [pItems[I], if I < High(pItems) then pSeparator else '']));
+  end;
+
+begin
+  var Sources, Matches, Changes, Names, Values: TArray<string>;
+  Result:= False;
+  for var Field: TOrmField in FFieldList do
+  begin
+    var Name: string:= Field.FIELD_NAME;
+    Result:= Result or (IsInstant(Field) and not IsKey(Field));
+    Sources:= Sources + [Format('CAST(:%s AS TYPE OF COLUMN %s.%s) AS %2:s', [Field.GetCurrentFieldName, pTable, Name])];
+    if IsKey(Field) then
+      Matches:= Matches + [Format('T.%0:s = N.%0:s', [Name])]
+    else
+      Changes:= Changes + [Format(if IsInstant(Field) then STORED else 'T.%0:s = N.%0:s', [Name])];
+    Names:= Names + [Name];
+    Values:= Values + ['N.' + Name];
+  end;
+  Result:= Result and (Matches <> nil);
+  if not Result then
+    Exit;
+  pCode.Add(Format('    QRYSave.CommandText.Add(''MERGE INTO %s T USING (SELECT'');', [pTable]));
+  AddList(Sources, ',');
+  pCode.Add('    QRYSave.CommandText.Add(''FROM RDB$DATABASE) N ON'');');
+  AddList(Matches, ' AND');
+  pCode.Add('    QRYSave.CommandText.Add(''WHEN MATCHED THEN UPDATE SET'');');
+  AddList(Changes, ',');
+  pCode.Add('    QRYSave.CommandText.Add(''WHEN NOT MATCHED THEN INSERT ('');');
+  AddList(Names, ',');
+  pCode.Add('    QRYSave.CommandText.Add('') VALUES ('');');
+  AddList(Values, ',');
+  pCode.Add('    QRYSave.CommandText.Add('')'');');
+  pCode.Add('      QRYSave.Prepare;');
+end;
+
 procedure TOrmGenerator.GenerateSection9A(SectionCode: TStringList; const TableName0: string);
 var
   CurField: TOrmField;
@@ -5667,6 +5757,8 @@ var
   SBKeys  : TStringBuilder;
   SBValues: TStringBuilder;
 begin
+  if EmitInstantSave(SectionCode, TableName0) then
+    Exit;
 
   SBKeys  := TStringBuilder.Create('MATCHING (');
   SBFields:= TStringBuilder.Create('('         );
@@ -5807,6 +5899,12 @@ begin
     begin
       SectionCode.Add(Format('      if Obj.%s.Year = 0 then QRYSave.Params[%d].Clear', [CurField.StoredName, I]));
       SectionCode.Add(Format('      else QRYSave.Params[%d].AsSQLTimeStamp:= Obj.%s;', [I, CurField.StoredName]));
+    end
+    else if SameText(CurField.VAR_TYPE, 'TSQLTimeStampOffset') and (FSaveForm <> osfLegacy) then
+    begin
+      { 2.6 ORMINST26: '.Value:=' takes no TSQLTimeStampOffset (E2010); a zero record is no moment, as for a TSQLTimeStamp }
+      SectionCode.Add(Format('      if Obj.%s.Year = 0 then QRYSave.Params[%d].Clear', [CurField.StoredName, I]));
+      SectionCode.Add(Format('      else QRYSave.Params[%d].AsSQLTimeStampOffset:= Obj.%s;', [I, CurField.StoredName]));
     end
     else if CurField.VAR_TYPE.ToUpper = 'BYTE' then
       SectionCode.Add(Format('      Set1Byte(QRYSave.Params[%d], Obj.%s);', [I, CurField.StoredName]))
