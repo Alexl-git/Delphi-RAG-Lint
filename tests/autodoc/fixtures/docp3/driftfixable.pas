@@ -28,10 +28,12 @@ interface
 
 /// <summary>A function whose body assigns Result, so the engine CAN mine a
 /// return case and synthesise the missing tag. No returns tag on purpose.</summary>
+/// <param name="Key">The lookup key.</param>
 function MinableReturn(Key: Integer): string;
 
 /// <summary>A function whose body assigns nothing at all, so no return case is
 /// minable and no fix for the missing tag exists. No returns tag on purpose.</summary>
+/// <param name="Key">The lookup key.</param>
 function NoMinableReturn(Key: Integer): string;
 
 /// <summary>A function carrying a HUMAN's deliberately empty returns tag. The
