@@ -1033,6 +1033,8 @@ uses
   DLT.Ps2512.ProtocolVerb in 'areas\ps2512\DLT.Ps2512.ProtocolVerb.pas',
   DLT.Area.Ps2513 in 'areas\ps2513\DLT.Area.Ps2513.pas',
   DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas',
+  DLT.Area.V260xfp261 in 'areas\v260xfp261\DLT.Area.V260xfp261.pas',
+  DLT.V260xfp261.DfmClassScope in 'areas\v260xfp261\DLT.V260xfp261.DfmClassScope.pas',
   DLT.Area.V260xfp262 in 'areas\v260xfp262\DLT.Area.V260xfp262.pas',
   DLT.V260xfp262.AnyCaseScope in 'areas\v260xfp262\DLT.V260xfp262.AnyCaseScope.pas',
   DLT.Area.V260effrule26 in 'areas\v260effrule26\DLT.Area.V260effrule26.pas',
