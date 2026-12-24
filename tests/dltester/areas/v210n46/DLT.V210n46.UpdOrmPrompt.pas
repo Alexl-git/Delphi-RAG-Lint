@@ -183,7 +183,7 @@ begin
     var Before: TBytes:= TFile.ReadAllBytes(O.UnitPath);
     var R: TConsoleRun:= RunWithConsoleStdin(['repo', 'update-orm', '--repo', O.Repo, '--code-dir', O.CodeDir, '--table', 'ORDERS', '--no-backup', '--apply'], Fx.Work);
     Assert.IsFalse(R.TimedOut, 'update-orm waited for an answer on stdin (' + IntToStr(LIMIT_MS) + ' ms): ' + R.Text);
-    Assert.AreEqual(1, R.ExitCode, 'refusals exit 1: ' + R.Text);
+    Assert.AreEqual(4, R.ExitCode, 'a kept region exits 4: ' + R.Text);
     Assert.IsTrue(TRegEx.IsMatch(R.Text, 'iORDERS\.PAS: REFUSED region 2, hand-edited'), 'the refusal is reported: ' + R.Text);
     Assert.IsFalse(R.Text.Contains('Overwrite it with the generated code'), 'no hidden question: ' + R.Text);
     var After: TBytes:= TFile.ReadAllBytes(O.UnitPath);

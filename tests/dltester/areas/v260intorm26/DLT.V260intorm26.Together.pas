@@ -260,7 +260,7 @@ begin
     Assert.IsFalse(R.Both.Contains(W_CHANGED + ' XINT26.FREE26'), 'control: a domain without a binding: ' + Copy(R.Both, 1, MSG_LEN));
     var Before: string:= Rig.Text('bound\orm\uXINT26.PAS');
     var U: TDLProcResult:= Rig.Update('bound', ['--apply']);
-    Assert.AreEqual(1, U.ExitCode, Copy(U.Both, 1, MSG_LEN));
+    Assert.AreEqual(5, U.ExitCode, Copy(U.Both, 1, MSG_LEN));
     Assert.IsTrue(U.Both.Contains('REFUSED, the unit is left unchanged: column SPENT'), Copy(U.Both, 1, MSG_LEN));
     Assert.AreEqual(Before, Rig.Text('bound\orm\uXINT26.PAS'));
   finally

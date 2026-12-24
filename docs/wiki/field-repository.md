@@ -77,8 +77,8 @@ Every verb prints a dry-run diff (`new` / `changed` / `unchanged` per file, then
 `update-orm` pairs region markers by id with a Pascal scan (1.53.1; 1.54 reads `DLFR n` as `DB-RAD n`). A region whose id it does not
 generate (`DB-RAD 99`, `DB-RAD notes`, `DLFR 99`) is hand code (1.55): it is kept byte for byte, whatever its markers look
 like, and the known regions of the unit are still updated. It refuses a whole unit --
-`<file>: REFUSED, the unit is left unchanged: <why>` among the skipped files, the other units go on, and an `--apply` run exits 1
-(1.55; a dry run lists the same lines and exits 0, so the IDE command can still offer Apply) -- when:
+`<file>: REFUSED, the unit is left unchanged: <why>` among the skipped files, the other units go on, and an `--apply` run exits 5
+(1.55; 1 before 2.6, see "Exit codes of update-orm" below; a dry run lists the same lines and exits 0, so the IDE command can still offer Apply) -- when:
 
 * the regions do not nest: an end marker without a start, or a start marker without an end, whatever the id;
 * a start and its end name different ids and either id is one it generates (`DB-RAD 4` closed by `DB-RAD 99`, an
@@ -106,17 +106,60 @@ whitespace-blind hash on the first run).
 
 A region whose body no longer matches the hash of its marker was edited by hand. `update-orm` keeps it byte for byte,
 still updates the other regions of the unit, lists it as
-`<file>: REFUSED region <id>, hand-edited (...); kept -- --overwrite-edited <id> overwrites it` and (with `--apply`) exits 1. To overwrite:
+`<file>: REFUSED region <id>, hand-edited (...); kept -- --overwrite-edited <id> overwrites it` and (with `--apply`) exits 4. To overwrite:
 
 * `--overwrite-edited 4,9` overwrites the hand-edited regions 4 and 9 of every unit of the run; `--overwrite-edited all`
   every one;
 * with `--apply` and BOTH stdin and stderr a console (a person at a terminal), `update-orm` asks per region:
   `WARNING: <file>: region <id> is hand-edited ...  Overwrite it with the generated code? YES overwrite / NO keep it for now [y/N]`.
   A pipe, a file, no console or a redirected stderr (a script, an agent, a CI step, the IDE menu command) never waits: the
-  region is kept and refused, the refusals are listed and the exit code is 1 after the other units were written.
+  region is kept and refused, the refusals are listed and the exit code is 4 after the other units were written.
+
+### One table, one unit set (2.6)
+
+The units of a table (`i<T>`, `u<T>`, `u<T>_SERVER`, `u<T>_CLIENT`) share its columns. When a region is kept as hand code, or a unit is
+refused, and the other regions of the set need the same change, writing only those would leave units that do not compile, or a `Save`
+that binds the wrong parameter. `update-orm` then writes nothing of that table and lists
+
+`<u unit>: REFUSED, the unit set of table <T> is left unchanged (<units>): region <id> of <unit> is kept and needs the change of <column>, ...`
+
+with the kept regions, a region that would have been written, the first generated lines the kept ones lack, and two ways out: write
+those lines into the kept region by hand and run again, or give up its hand code with `--table <T> --overwrite-edited <id>`. The other
+tables of the run are written.
+
+The regions decide this, not a list of names: a column, member, SQL parameter or selected column whose declaration or place changes
+in this run, and whose lines differ from the generated ones both in a kept region and in a region to be written. A kept region about
+something else holds nothing back: a hand-written `Params[4].AsMemo` line stays as it is while the other regions are written, and so
+does a kept region that already has the generated lines of the changed column. A new column that the kept `Load` / `Save` regions do
+not have holds the set back too: its property would never be loaded or saved.
+
+### Hand code that needs a change (2.6)
+
+`update-orm` also reads the `.pas` files below `--code-dir`, `--server-dir` and `--client-dir` and lists hand code, outside the
+generated regions, that uses a member the units of a table no longer declare:
+
+`hand code <file>(<line>): calls AssignI of TmcORDERS, which is no longer generated: change it to Assign`
+
+It finds the member behind a variable, field, parameter or cast declared in the same file as `Tmc<T>` / `Imc<T>`, and in the methods of
+the class. Line numbers are those of the file after the run (in a dry run: as it would be). A receiver declared in another file is
+listed for `AssignI` only, and only when no scanned file declares an `AssignI`; the compiler names the rest. The lines are not
+refusals: they do not change the exit code, and nothing edits these files. `--json` has them in `hand_code`, and the number of sets left
+unchanged in `summary.unit_sets_not_written`.
+
+### Exit codes of update-orm (2.6)
+
+| code | meaning |
+|---|---|
+| 0 | everything is written, or a dry run |
+| 1 | the run failed: a wrong option value, folder, table or repository |
+| 3 | unknown flag |
+| 4 | done; one or more regions of hand code were kept |
+| 5 | done, but a unit or the unit set of a table was not written (also when regions were kept elsewhere) |
+
+Up to 2.5 the codes 4 and 5 were 1. `--legacy-exit-codes` keeps that for a script that tests for 1; a script that tests for "not 0"
+needs no change.
 
 ### The uses clauses (2.6)
-
 With `--db` (the project index) and `--library-db`, `update-orm` adds the units the text needs and removes the ones nothing
 needs. A removal needs every identifier of the unit to be known; one that is not is named:
 `uses ?-<unit> (kept: no unit is known for <name>)`. Local types of every form, local enumeration values and `Slice` count as known since 2.6.
@@ -303,7 +346,7 @@ lines away; the 30th region also held other hand-written lines and stays REFUSED
 (the setting stays); `--timestamp-bind none --save --apply` clears it. A dry run with `--save` stores nothing. Without
 the option AND without a setting, `update-orm` REFUSES a unit whose region 9 already calls a bind routine (the line
 `<Routine>(<query>.Params[n], <obj>.X);`) instead of putting `.AsSQLTimeStamp` back: the REFUSED line names the routine and
-the two ways out (`--timestamp-bind <Unit>.<Routine>`, or `none` to revert on purpose); an `--apply` run exits 1.
+the two ways out (`--timestamp-bind <Unit>.<Routine>`, or `none` to revert on purpose); an `--apply` run exits 5.
 
 **A binding per domain (2.6).** `--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."` (opt-in, repeatable; `gen-orm`,
 `update-orm`, `gen-dataservice`, `gen-orm-tests`) says how the generators treat every column whose Firebird domain is
@@ -360,7 +403,7 @@ uses it there), the run warns, also as a dry run: `W_DOMAIN_CHANGED <TABLE>.<FIE
 `domainBindings`). A binding given on the command line replaces the whole saved binding of its domain for that run.
 `<DOMAIN>:none --save --apply` gives the plain code back; `none` stays stored. When a unit already uses a binding and
 neither the option nor the repository names it, `update-orm` REFUSES the unit, names the column and the option, and
-exits 1 with `--apply`.
+exits 5 with `--apply`.
 
 Refused by name, before anything is written: an unknown key or domain, an incomplete `type` / `read` / `write` / `same` set, a
 value that is no `<Unit>.<Name>`, a `type` for a key column, for a stored type that is no plain value (text, blob) or beside a

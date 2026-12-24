@@ -63,7 +63,7 @@ type
     /// <summary>A reset function gives a new object its value, instead of the column default.</summary>
     [Test] procedure ResetFunctionWinsOverDefault;
     /// <summary>A unit with the reset function or the save routine of a domain nobody binds any more: REFUSED naming the
-    /// routine and the option, exit 1, unit untouched.</summary>
+    /// routine and the option, exit 5, unit untouched.</summary>
     [Test] procedure UnknownResetAndSaveAreNeverRevertedSilently; // dl:ok feature-envy -- REVIEWED 2026-12-23 v260 ORMBIND26: a test drives the rig it owns; the assertions belong to the test
     /// <summary>A converted binding is refused for a key column, beside a column &lt;COLUMN&gt;_STORED and for a type that is
     /// no plain value; each message names the column.</summary>
@@ -79,7 +79,7 @@ type
     /// <summary>`&lt;DOMAIN&gt;:none --save --apply` gives every region of the plain units back (a settings change
     /// only; a unit left in the uses clause is allowed), and a later run without the option is not refused.</summary>
     [Test] procedure NoneSavedGivesPlainUnitsBack;
-    /// <summary>No binding known (never saved, no option) and a unit that has one: REFUSED, naming the option, exit 1,
+    /// <summary>No binding known (never saved, no option) and a unit that has one: REFUSED, naming the option, exit 5,
     /// unit untouched.</summary>
     [Test] procedure UnknownBindingIsNeverRevertedSilently; // dl:ok feature-envy@4442 -- REVIEWED 2026-12-23 v260 ORMDESIGN26: a test drives the rig it owns; the assertions belong to the test
     /// <summary>A binding that is not complete, names an unknown key, an unknown domain or a key column is refused by
@@ -324,7 +324,7 @@ begin
     Rig.Generate('w', [OPT_BIND, 'D_X_TEST:save=uBindFx.SaveDays;' + RESET_KEY]);
     var Before: string:= Rig.Text('w' + U_PAS) + Rig.Text('w' + S_PAS);
     var R: TDLProcResult:= Rig.Update('w', ['--apply']);
-    Assert.AreEqual(1, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
+    Assert.AreEqual(5, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
     Has(R.Both, 'uXBIND26\.PAS.*REFUSED.*SPENT.*NoDays.*' + OPT_BIND, 'reset');
     Has(R.Both, 'uXBIND26_SERVER\.PAS.*REFUSED.*SPENT.*SaveDays.*' + OPT_BIND, 'save');
     Assert.AreEqual(Before, Rig.Text('w' + U_PAS) + Rig.Text('w' + S_PAS), 'a refused unit changed');
@@ -442,7 +442,7 @@ begin
     Rig.Generate('w', [OPT_BIND, SPAN_BIND]);
     var Before: string:= Rig.Text('w' + U_PAS);
     var R: TDLProcResult:= Rig.Update('w', ['--apply']);
-    Assert.AreEqual(1, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
+    Assert.AreEqual(5, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
     Has(R.Both, 'REFUSED.*SPENT.*' + OPT_BIND, 'message');
     Assert.AreEqual(Before, Rig.Text('w' + U_PAS), 'the refused unit changed');
   finally
