@@ -25,23 +25,23 @@ type
   /// <summary>Answers for one parsed unit whether a string comparison is exact by construction.</summary>
   /// <remarks>Not thread-safe. Reads the unit on the first question only. The tree, the bytes and the reader must outlive
   /// the instance, which owns none of them.</remarks>
-  TTextOrigin = class
+  TTextOrigin = class  // dl:ok high-response@4bf8 -- REVIEWED 2026-12-24 FPMERGE26: one reader, one question; the response set is the node-type dispatch over the parse tree
   strict private type
     TRoutine = class
     public
-      Node   : TTSNode;
-      Names  : TDictionary<string, Boolean>;   { declared here; True for a parameter }
-      Writes : TList<TTSNode>;                 { assignments, nested routines included }
-      Args   : TDictionary<string, Boolean>;   { names handed whole to a call that could write them }
-      Loops  : TDictionary<string, TTSNode>;   { for-in variable -> what it runs over }
-      Exits  : TList<TTSNode>;                 { the values of Exit(..) }
+      Node   : TTSNode;  // dl:ok public-field@4d6f -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
+      Names  : TDictionary<string, Boolean>;   { declared here; True for a parameter }  // dl:ok public-field@53b8 -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
+      Writes : TList<TTSNode>;                 { assignments, nested routines included }  // dl:ok public-field@8e76 -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
+      Args   : TDictionary<string, Boolean>;   { names handed whole to a call that could write them }  // dl:ok public-field@58d5 -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
+      Loops  : TDictionary<string, TTSNode>;   { for-in variable -> what it runs over }  // dl:ok public-field@fc8c -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
+      Exits  : TList<TTSNode>;                 { the values of Exit(..) }  // dl:ok public-field@57fc -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
       constructor Create(const ANode: TTSNode);
       destructor Destroy; override;
     end;
     TCodes = class
     public
-      Texts: TDictionary<string, Boolean>;
-      Cases: TLetterCases;                     { what all the texts have in common }
+      Texts: TDictionary<string, Boolean>;  // dl:ok public-field@0b4c -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
+      Cases: TLetterCases;                     { what all the texts have in common }  // dl:ok public-field@aa2e -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
       constructor Create;
       destructor Destroy; override;
     end;
@@ -458,10 +458,10 @@ begin
     if MatchStr(LName, PART_MEMBERS) then Exit(CasesOf(LEntity.ChildByField('lhs')));
     if Low(LEntity.ChildByField('lhs')) <> 'self' then Exit;
   end;
-  if FByName.ContainsKey(LName) then Exit(CasesOfRoutine(LName));
-  if MatchStr(LName, LOWER_CALLS) then Exit([lcLower]);
-  if MatchStr(LName, UPPER_CALLS) then Exit([lcUpper]);
-  if MatchStr(LName, PART_CALLS) and (not LArgs.IsNull) and (LArgs.NamedChildCount > 0) then Result:= CasesOf(LArgs.NamedChild(0));
+  if FByName.ContainsKey(LName) then Result:= CasesOfRoutine(LName)
+  else if MatchStr(LName, LOWER_CALLS) then Result:= [lcLower]
+  else if MatchStr(LName, UPPER_CALLS) then Result:= [lcUpper]
+  else if MatchStr(LName, PART_CALLS) and (not LArgs.IsNull) and (LArgs.NamedChildCount > 0) then Result:= CasesOf(LArgs.NamedChild(0));
 end;
 
 function TTextOrigin.CasesOf(const ANode: TTSNode): TLetterCases;

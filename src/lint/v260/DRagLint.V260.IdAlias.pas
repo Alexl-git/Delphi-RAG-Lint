@@ -135,9 +135,8 @@ var
 begin
   Result:= nil;
   var LLocal: TDictionary<string, string>:= TDictionary<string, string>.Create;
-  var LDecls: TList<TTSNode>:= nil;
+  var LDecls: TList<TTSNode>:= TList<TTSNode>.Create;
   try
-    LDecls:= TList<TTSNode>.Create;
     CmpCollect(ARoot, 'declType', LDecls);
     for var LDecl: TTSNode in LDecls do
     begin
