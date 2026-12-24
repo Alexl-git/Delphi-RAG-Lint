@@ -16,7 +16,7 @@ autotest__run_backlog_index_guard	POSITIVE CONTROL: a planted unstamped note mak
 autotest__run_backlog_index_guard	UPDATE CONTROL: -Update rewrites drifted counts in a scratch index back to the enumeration	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	check-for-check
 autotest__run_battery_jobs_guard	run_battery.ps1 declares [int]$Jobs	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
 autotest__run_battery_jobs_guard	the driver reads the dl:serial marker	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
-autotest__run_battery_jobs_guard	the quarantine is not empty	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
+autotest__run_battery_jobs_guard	the quarantine is not empty	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check; since INTPS26 an empty quarantine passes when a planted marker is read, the last quarantined runner was retired by PS26-08A
 autotest__run_battery_jobs_guard	no quarantine entry has a stub reason	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
 autotest__run_battery_jobs_guard	every load-sensitive runner carries dl:serial	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
 autotest__run_battery_jobs_guard	every proxy runner carries dl:serial	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check

@@ -121,6 +121,22 @@ begin
   end;
 end;
 
+/// <summary>Proves the marker reader on a planted quarantine: a marked runner gives its reason, one that only quotes the marker gives none.</summary>
+/// <returns>True when both read as expected.</returns>
+/// <remarks>The last real quarantined runner (run_verify_index_guard.ps1) was retired by PS26-08A, so an empty quarantine is no longer a defect by itself.</remarks>
+function MarkerIsRead: Boolean;
+begin
+  var Plant: string:= TDLWorkDir.New('ps2604a-jobs-marker');
+  try
+    var Marked: string:= TPath.Combine(Plant, 'run_plant_marked.ps1');
+    var Quoting: string:= TPath.Combine(Plant, 'run_plant_quoting.ps1');
+    TFile.WriteAllText(Marked, 'param()' + #13#10 + '# dl:serial: planted reason, long enough' + #13#10, TEncoding.ASCII);
+    TFile.WriteAllText(Quoting, '$m = ''# dl:serial: quoted only''' + #13#10, TEncoding.ASCII);
+    Result:= (SerialReason(Marked) = 'planted reason, long enough') and (SerialReason(Quoting) = '');
+  finally
+    TDLWorkDir.Drop(Plant);
+  end;
+end;
 /// <summary>Every run_*.ps1 below a folder, recursively (Get-ChildItem -Recurse -File -Filter).</summary>
 /// <param name="pRoot">The folder.</param>
 /// <returns>Full paths; empty when the folder is absent.</returns>
@@ -285,7 +301,7 @@ begin
   for var I: Integer:= 0 to High(Marked) do
     if Length(Reasons[I]) < MIN_REASON then
       Vague:= Vague + IfThen(Vague = '', '', ', ') + ExtractFileName(Marked[I]);
-  FRec.Add(ID_NOT_EMPTY, Length(Marked) > 0, Format('%d runner(s) enumerated, %d quarantined: an empty quarantine means the marker regex stopped matching, not that the hazard went away', [Length(Runners), Length(Marked)]));
+  FRec.Add(ID_NOT_EMPTY, (Length(Marked) > 0) or MarkerIsRead, Format('%d runner(s) enumerated, %d quarantined, and the reader misses a planted marker: the marker regex stopped matching', [Length(Runners), Length(Marked)]));
   FRec.Add(ID_REASON, Vague = '', 'vague: ' + Vague);
 
   // runners measured flaky under -Jobs 8 stay quarantined; the list is empty since every member was retired into a DLTester twin
