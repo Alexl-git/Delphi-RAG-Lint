@@ -69,7 +69,7 @@ end;
 { A real exe with the resource that ecc32 writes. }
 procedure PutExeWithOptions(const pFile: string);
 begin
-  TFile.Copy(TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32\where.exe'), pFile, True);
+  TFile.Copy(TPath.Combine(TDLPaths.ExeDir, 'stub-engine.exe'), pFile, True);
   var Data: AnsiString:= 'x';
   var H: THandle:= BeginUpdateResource(PChar(pFile), False);
   Win32Check(H <> 0);
