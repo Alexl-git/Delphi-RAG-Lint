@@ -1,6 +1,6 @@
 # DLTester known issues at the 2.5 freeze (INT25)
 
-DRAFT: the battery counts and the "Still red" table are filled in after the 2.5 freeze battery. Not yet a freeze statement.
+@@COUNTS@@
 
 Classes as in KNOWN-ISSUES-2.4: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 
@@ -13,6 +13,40 @@ Classes as in KNOWN-ISSUES-2.4: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | t4e6 ConfigBuild / ConfigSaveGuard (22), t4e3 V156Gcpp (10) | Themed units (src\common, ThemeHook) missing from the scratch copy / the test program. | Both lists completed. |
 | t2e2 NoFormatSpecifierDigits | Could match a piece of the random scratch folder name. | The scratch folder is removed before the match. |
 | v250fpfix254 movable attribute | ATTRALIAS25 binds an attribute through a type alias, so the unit with the alias lost its credit. | uses-audit credits Name + 'Attribute' for bound refs too. |
+| t4fs13 RfLintFalsePositives 6a / 6b | A lower-case type prefix (`TfrmMain(Sender).Caption`) no longer counted as a class cast: a real 2.5 regression. | The cast counts when its result is a receiver. |
+| v240fpfix245b (38), v200rulesec2 (26), t4fs8 LintWalkScopeGuard (15) | The crash guard judged a refusal that the test asks for. | These calls allow the refusal; a real crash stays red. |
+| ps2508 HygTempGrowth (2) | A nested tester's exit cleaner was ended together with the tester's job object. | The cleaner may leave the job. |
+| ps2509 excel-exe | The conformance suite wrote a BLOB column to a workbook, which the module refuses on purpose. | The suite writes the types the kind supports and checks the refusal. |
+| run_flowengine_tests, T63, T64, T65 | Did not compile, also in 2.4.0: stale unit path. | Paths completed; 61 of 61 flow engine tests pass. |
+| run_publish_release_guard | Its scratch copy lacked the inputs that the pack script now checks by name. | Stub inputs from the script's own list; the order check reads code, not comments. |
+
+## Not run on the final commit
+
+These are NOT counted as passed. The proof is an earlier run and a comparison of the sources.
+
+| Test | Why | Proof |
+|---|---|---|
+| v210r21 Gui_QueryJsonIsOneRow, Gui_QueryTextKeepsMemo, Gui_ViewButtonShowsText; v210r22 Menu_EnterRunsTheHighlightedItem light and dark | They need a visible or focused window. The atom table of the build machine's session is full, so a VCL program cannot start there; in a private window station IsWindowVisible is false, for the 2.4.0 console too. | v210r21 9 of 9 and v210r22 13 of 13 on 2abe56a19 with a console built from that tree. Since then the console sources changed only in review comments and the version number; the linked shared units and both test areas did not change. That run used the console with a private-desktop version of the two test units, with the same assertions. |
+| ps2509 paradox-exe | A program on the build machine uses the BDE; its state is machine-wide. | Passed once (72 pass, 1 skip) on module and suite sources equal to this commit. Two other runs of that night did not pass: PdxTests --make-blob ended with an access violation, and a later run hung. Both fell in the time when other BDE processes hung; the cause is not proven. Run it alone before the release if the BDE is free. |
+| tests/pipemod/fixtures/paradox/run_pipemod_paradox.ps1 | Same. | On 2abe56a19: 47 pass, 2 fail, both because the runner did not expect the `field-meta` capability; 49 of 49 with the corrected expectation, which this commit has. Module sources since then: one review comment. One check of the later DLTester twin (module memory) was red once and has no explanation; the next run was 56 of 56. |
+
+## Still red
+
+| Area / runner | Class | Reason |
+|---|---|---|
+| v170console, v210n49b, v210r19, v220r20gui, part of v210r21 / v210r22, in the normal session | ENV | Session atom table full (15,7xx of 16,384). In a private window station: 79 of 79, 8 of 8, 6 of 6, 4 of 4. |
+| v210r21, v210r22 build step in parallel shards | LOAD | Several shards build the same dl-console.exe (F2039). Alone they build. |
+| d2b3 R2StderrNamesCore, t4e5 IndexAllProjectVersion (2), t4ds1b E2, t220psf22f LintPhaseBudget | LOAD | Pass alone. |
+| t170at (3) | PIN | As in 2.4. |
+| t170a LintDisablePrunes, v171factspeed H1 | DESIGN | Timing ratios, as in 2.4. |
+| T4fs19 and v169 YadfMirror | XTEAM | As in 2.4. |
+| T4fs19 VscodeInstalled, run_vscode_extension_installed_guard | OWNER | The VS Code copy on the build machine is older than the deployed engine. |
+| t220psfhelp ExeFreshness | BYDESIGN | dll-win64 holds the previous release until the deploy. |
+| v169int T2PlainWriteIsReported | DESIGN | Red on 2.4.0 too. |
+| parity P4 | DESIGN | 906 rows say `exe` for white-box tests that start no child; the other rows belong to ps2509, which was not in that run. |
+| run_reparse_libraries_guard (10 checks) | DESIGN | Guard and script are the same files as in 2.4.0. The guard expects the step order and the search estimate from before 2.1; area v171reparsea covers the new behaviour. 2.6: retire or correct it. |
+| run_v152_PS5STDERR | DESIGN | Four calls in build_dltester.ps1 and fix-parity-rows.ps1, unchanged since 2.4.0; they matter under Windows PowerShell 5 only. |
+| DLBatteryTests RealTreeList | DESIGN | The floor counts PowerShell runners that DLTester areas have replaced. |
 
 ## Known limits of the 2.5 facts
 
@@ -34,3 +68,5 @@ Classes as in KNOWN-ISSUES-2.4: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | `index --all` with two manifest sections that share one database is not reliable: with --rebuild the second section clears the rows of the first (--jobs 1), or is refused by the index lock (parallel, exit 1); with `dedupAgainst` inside the same database, files are evicted without a message. | DESIGN | Use one database per section, or index the sections one by one without --rebuild. Fixed in 2.6. |
 | LspClient.pas is at the unit-too-large limit (2000 lines). | DESIGN | Split in 2.6. |
 | The re-index hint after an ambiguity fix (AMBIGHINT25) has no registry entry and no --help line. | DESIGN | ENGINE, 2.6. |
+| `lint` and `lint-all` end with FATAL (exit 3) when another program holds an indexed member file open without read sharing. 2.4.0 does the same. | DESIGN | 2.6: skip the file with a warning. |
+| `lint-all --fix --json --output FILE` ignores `--output` without a message. | DESIGN | 2.6. |

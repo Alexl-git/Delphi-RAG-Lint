@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.5.0 -- unreleased
+## v2.5.0 -- 2026-12-24
 
 Extraction (extractor 2.5.0) and resolution (resolver 2.5.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
 
