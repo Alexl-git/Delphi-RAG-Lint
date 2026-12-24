@@ -39,6 +39,7 @@ uses
   DUnitX.Loggers.Console,
   DUnitX.Loggers.Xml.NUnit,
   DLT.Paths in 'common\DLT.Paths.pas',
+  DLT.BdeGate in 'common\DLT.BdeGate.pas',
   DLT.RuleCounts in 'common\DLT.RuleCounts.pas',
   DLT.Engine in 'common\DLT.Engine.pas',
   DLT.Process in 'common\DLT.Process.pas',
@@ -1023,7 +1024,14 @@ uses
   DLT.Area.Ps2602a in 'areas\ps2602a\DLT.Area.Ps2602a.pas',
   DLT.Ps2602a.Common in 'areas\ps2602a\DLT.Ps2602a.Common.pas',
   DLT.Ps2602a.ImportFbLive in 'areas\ps2602a\DLT.Ps2602a.ImportFbLive.pas',
-  DLT.Ps2602a.SeedLive in 'areas\ps2602a\DLT.Ps2602a.SeedLive.pas';
+  DLT.Ps2602a.SeedLive in 'areas\ps2602a\DLT.Ps2602a.SeedLive.pas',
+  DLT.Area.Ps2602b in 'areas\ps2602b\DLT.Area.Ps2602b.pas',
+  DLT.Ps2602b.Common in 'areas\ps2602b\DLT.Ps2602b.Common.pas',
+  DLT.Ps2602b.BdeGate in 'areas\ps2602b\DLT.Ps2602b.BdeGate.pas',
+  DLT.Ps2602b.Pdx in 'areas\ps2602b\DLT.Ps2602b.Pdx.pas',
+  DLT.Ps2602b.FbRegenProfile in 'areas\ps2602b\DLT.Ps2602b.FbRegenProfile.pas',
+  DLT.Ps2602b.PipemodParadox in 'areas\ps2602b\DLT.Ps2602b.PipemodParadox.pas',
+  DLT.Ps2602b.PipemodParadoxMem in 'areas\ps2602b\DLT.Ps2602b.PipemodParadoxMem.pas';
 
 const
   EXIT_FAILED = 1;

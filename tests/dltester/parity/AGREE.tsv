@@ -2025,3 +2025,4 @@ refactor__run_enum_helper	617917fd4	PASS	PASS	exe
 autotest__run_compare_real	1b1b81e96	PASS	PASS	exe
 autotest__run_repo_cli_import_fb_live	f0b2f679d	PASS	PASS	exe
 autotest__run_repo_cli_seed_live	f0b2f679d	PASS	PASS	exe
+pipemod__firebird__run_fb_regen_profile	2a27afa43	PASS	PASS	exe
