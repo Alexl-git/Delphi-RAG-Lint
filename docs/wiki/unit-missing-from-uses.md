@@ -43,7 +43,7 @@ edge:
 
 The rule is built to be quiet rather than wrong. It reports nothing when:
 
-* the unit is already in either uses clause (also as `SysUtils` for `System.SysUtils`);
+* the unit is already in either uses clause (in any letter case, and also as `SysUtils` for `System.SysUtils`);
 * a unit in either uses clause declares the name in another letter case
   (`DWord` is `Winapi.Windows.DWORD`);
 * the file declares the name itself (a local, a field, a parameter, a generic
