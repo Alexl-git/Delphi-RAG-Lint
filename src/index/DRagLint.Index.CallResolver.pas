@@ -11289,7 +11289,7 @@ end;
 
 procedure TCallResolver.AddCrossUnitParenlessOverloads(const ARef: TReference; AMatches: TList<TSymbol>);
 
-  function IsOverload(const ASym: TSymbol): Boolean;
+  function IsOverload(const ASym: TSymbol): Boolean;  // dl:ok query-name-with-effect@7e8e -- REVIEWED 2026-12-23 INT25: the only effect is the resolver's own symbol cache; the answer does not depend on evaluation order
   begin
     Result:= ContainsText(' ' + SymbolById(ASym.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN);
   end;
@@ -11299,12 +11299,12 @@ procedure TCallResolver.AddCrossUnitParenlessOverloads(const ARef: TReference; A
   begin
     Result:= nil;
     for var I: Integer:= 0 to ACount - 1 do
-      if IsParenlessCallable(AKept[I]) and IsOverload(AKept[I]) then Result:= Result + [AKept[I]];
+      if IsParenlessCallable(AKept[I]) and IsOverload(AKept[I]) then Result:= Result + [AKept[I]];  // dl:ok side-effect-in-short-circuit@89d5 -- REVIEWED 2026-12-23 INT25: the only effect is the resolver's own symbol cache; the answer does not depend on evaluation order
   end;
 
 begin
   for var S: TSymbol in AMatches do
-    if IsParenlessCallable(S) or not DeclInRefUnit(S.FileId, ARef.FileId) or not IsOverload(S) then Exit;
+    if IsParenlessCallable(S) or not DeclInRefUnit(S.FileId, ARef.FileId) or not IsOverload(S) then Exit;  // dl:ok side-effect-in-short-circuit@765e -- REVIEWED 2026-12-23 INT25: the only effect is the resolver's own symbol cache; the answer does not depend on evaluation order
   var Cands: TList<TSymbol>;
   if not FNameToRoutines.TryGetValue(LowerCase(AMatches[0].Name), Cands) then Exit;
   var Visible: TList<TSymbol>:= TList<TSymbol>.Create;
@@ -11320,7 +11320,7 @@ begin
     var Cuts   : TArray<Integer>;
     if not UsesOrderKeep(Visible, ARef.FileId, ARef.StartLine, True, Kept, NoOrder, Cuts) then Exit;
     if NoOrder then Kept.AddRange(Visible);
-    var Added: TArray<TSymbol>:= CallableIn(Kept, Kept.Count);
+    var Added: TArray<TSymbol>:= CallableIn(Kept, Kept.Count);  // dl:ok argument-narrows@890c -- REVIEWED 2026-12-23 INT25: a list of the same-named routines one site sees, never near MaxInt
     { An unresolved unit that may declare the name may end the walk at a Cuts[] position. Only a world with exactly
       one callable function compiles; the kept routines of a cut are a prefix of the full walk's, so two such worlds
       cannot name different functions: the first one found is the answer. }

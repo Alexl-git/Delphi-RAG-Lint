@@ -109,7 +109,7 @@ begin
   Assert.IsTrue(CountOf(TPath.Combine(FDir, 'a.sqlite'), 'SELECT count(*) FROM call_edges') > 0, 'fixture has a call edge');
 end;
 
-function TDLV250indexdiffkind25EdgeKindTest.DiffCode(const pA, pB: string; out pText: string): Integer;
+function TDLV250indexdiffkind25EdgeKindTest.DiffCode(const pA, pB: string; out pText: string): Integer;  // dl:ok method-could-be-static@dc91 -- REVIEWED 2026-12-23 INT25: a helper of this one fixture
 begin
   var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tools\measure\index_db_diff.ps1'), pA, pB]);
   pText:= R.Both;
@@ -154,7 +154,7 @@ procedure TDLV250indexdiffkind25EdgeKindTest.FilesRowChangeIsReported;
 begin
   var B: string:= TPath.Combine(FDir, 'files.sqlite');
   TFile.Copy(TPath.Combine(FDir, 'a.sqlite'), B, True);
-  ExecOn(B, 'UPDATE files SET framework = ''zz'' WHERE lower(path) LIKE ''%u.pas''');
+  ExecOn(B, 'UPDATE files SET framework = ''zz'' WHERE lower(path) LIKE ''%u.pas''');  // dl:ok sql-like-leading-wildcard@eb49 -- REVIEWED 2026-12-23 INT25: two-row fixture table
   var Text: string;
   Assert.AreEqual(1, DiffCode(TPath.Combine(FDir, 'a.sqlite'), B, Text), 'exit; ' + Text);
   Assert.IsTrue(Text.Contains('[framework]'), 'per-column line names framework; ' + Text);

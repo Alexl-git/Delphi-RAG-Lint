@@ -200,14 +200,14 @@ begin
     begin
       var S: string:= SummaryOf(Q.Out, C[1]);
       var HasG: Boolean:= (',' + S + ',').Contains(',g,');
-      FRec.Add(C[0], (S <> '#') and (HasG = (C[2] <> '0')), C[1] + ' effect_summary ''' + S + ''' sql out ' +
+      FRec.Add(C[0], (S <> '#') and (HasG = not SameText(C[2], '0')), C[1] + ' effect_summary ''' + S + ''' sql out ' +
         Copy(Q.Out, 1, COutHead));
     end;
     { INT25: a method's write to a plain `var` section field is its own state ('s'), never effect-free }
     var Own: string:= SummaryOf(Q.Out, 'SetCount');
-    FRec.Add('sum_method_var_field_self', Own = 's', 'SetCount effect_summary ''' + Own + '''');
+    FRec.Add('sum_method_var_field_self', SameText(Own, 's'), 'SetCount effect_summary ''' + Own + '''');
     var Shared: string:= SummaryOf(Q.Out, 'SetTotal');
-    FRec.Add('sum_method_class_var_global', Shared = 'g', 'SetTotal effect_summary ''' + Shared + '''');
+    FRec.Add('sum_method_class_var_global', SameText(Shared, 'g'), 'SetTotal effect_summary ''' + Shared + '''');
     var Memo: string:= SummaryOf(Q.Out, 'Size');
     FRec.Add('sum_method_var_field_memo_free', Memo = '', 'Size effect_summary ''' + Memo + '''');
     var Src: TArray<string>:= Fx.Text('src\PrFx.pas').Replace(#13, '').Split([#10]);
@@ -228,7 +228,7 @@ begin
     begin
       var Ln: Integer:= LineOf(Src, C[1]);
       var Hit: Boolean:= Hits.Contains(',' + IntToStr(Ln) + ',');
-      FRec.Add(C[0], (Ln > 0) and (Hit = (C[2] <> '0')), C[3] + (if Hit then ' flagged' else ' not flagged') +
+      FRec.Add(C[0], (Ln > 0) and (Hit = not SameText(C[2], '0')), C[3] + (if Hit then ' flagged' else ' not flagged') +
         ' (line ' + IntToStr(Ln) + '), hits ' + Hits + ' out ' + Copy(Lint.Out, 1, COutHead));
     end;
   finally

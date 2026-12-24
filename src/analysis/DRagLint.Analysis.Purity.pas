@@ -922,7 +922,7 @@ begin
   end;
 end;
 
-function BodyEndsInRaise(const ALines: TArray<string>; AImplStart, AImplEnd: Integer): Boolean;  // dl:ok data-clump@6e9e -- REVIEWED 2026-12-23 PURITYRAISE25: same (lines, impl range) shape as ScanRoutineBody, deliberately
+function BodyEndsInRaise(const ALines: TArray<string>; AImplStart, AImplEnd: Integer): Boolean;
 var
   Toks: TList<string>;
 begin
@@ -1082,7 +1082,7 @@ end;
 
 { LazyBackingRegion: ATok[AFrom..ATo] is a constructor call -- an identifier chain (generic arguments allowed)
   that ends in `create`, then at most one balanced argument list. }
-function IsCtorCall(const ATok: TArray<TLazyTok>; AFrom, ATo: Integer): Boolean;
+function IsCtorCall(const ATok: TArray<TLazyTok>; AFrom, ATo: Integer): Boolean;  // dl:ok data-clump@0cf4 -- REVIEWED 2026-12-23 INT25: (tokens, from, to) is the house shape of the token-range predicates here; a record would be one more type for no reader
 begin
   Result:= False;
   var LastIdx: Integer:= Min(ATo, High(ATok));
@@ -1215,7 +1215,7 @@ end;
 { LazyBackingRegion: every use of AKey fits the shape -- each assignment inside the guarded block assigns a
   constructor call, none outside it, and outside the block and its guard the field is never an argument, under @ or
   with. AWrites counts the assignments. }
-function FieldUsesAreLazy(const ATok: TArray<TLazyTok>; const AKey: string; const AGuard: TLazyGuard;
+function FieldUsesAreLazy(const ATok: TArray<TLazyTok>; const AKey: string; const AGuard: TLazyGuard;  // dl:ok data-clump@db79 -- REVIEWED 2026-12-23 INT25: (tokens, key, guard) is the house shape of the lazy / memo block predicates; a record would be one more type for no reader
   out AWrites: Integer): Boolean;
 begin
   AWrites:= 0;
@@ -1253,7 +1253,7 @@ begin
   if not FindLazyGuard(Tok, Key, Guard) then Exit;
   AFirstLine:= Tok[Guard.First].Line;
   ALastLine:= Tok[Guard.Last].Line;
-  Result:= BlockOwnsItsLines(Tok, Guard) and FieldUsesAreLazy(Tok, Key, Guard, Writes) and (Writes > 0);
+  Result:= BlockOwnsItsLines(Tok, Guard) and FieldUsesAreLazy(Tok, Key, Guard, Writes) and (Writes > 0);  // dl:ok side-effect-in-short-circuit@4d78 -- REVIEWED 2026-12-23 INT25: Writes is this scan's own out counter, reset by it and read only after it, in the next operand
 end;
 
 type
@@ -1430,7 +1430,7 @@ begin
   var Kind: TMemoSentinelKind:= FindSentinelGuard(ALines, Tok, Key, Guard);
   if Kind = mskNone then Exit;
   var Writes: Integer;
-  if not (BlockOwnsItsLines(Tok, Guard) and VarUsesAreMemo(Tok, Key, Guard, Kind, Writes) and (Writes > 0)) then Exit;
+  if not (BlockOwnsItsLines(Tok, Guard) and VarUsesAreMemo(Tok, Key, Guard, Kind, Writes) and (Writes > 0)) then Exit;  // dl:ok side-effect-in-short-circuit@8151 -- REVIEWED 2026-12-23 INT25: Writes is this scan's own out counter, reset by it and read only after it, in the next operand
   AFirstLine:= Tok[Guard.First].Line;
   ALastLine:= Tok[Guard.Last].Line;
   ATriedFlag:= Kind = mskTried;

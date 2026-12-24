@@ -121,7 +121,7 @@ begin
       var S: string:= ValueOf(Q.Out, C[1]);
       var HasG: Boolean:= (',' + S + ',').Contains(',g,');
       var WantG: Boolean:= SameStr(C[2], '1');
-      FRec.Add(C[0], (not SameStr(S, '#')) and (HasG = WantG), C[1] + ' effect_summary ''' + S + ''' sql out ' +
+      FRec.Add(C[0], (not SameStr(S, '#')) and (HasG = WantG), C[1] + ' effect_summary ''' + S + ''' sql out ' +  // dl:ok string-equality-comparison@155d -- REVIEWED 2026-12-23 INT25: FALSE POSITIVE: both operands are Boolean, see FP-CANDIDATES
         Copy(Q.Out, 1, COutHead));
     end;
   finally

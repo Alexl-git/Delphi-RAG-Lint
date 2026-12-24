@@ -113,9 +113,9 @@ end;
 function Leaf(pJ: TJSONValue; const pPath: string): TJSONObject;
 begin
   Result:= nil;
-  if pJ = nil then Exit;
+  if not Assigned(pJ) then Exit;
   for var O: TJSONObject in C4Objs(pJ, 'properties') do
-    if C4Str(O, 'path') = pPath then Exit(O);
+    if SameText(C4Str(O, 'path'), pPath) then Exit(O);
 end;
 
 procedure TDLV250classconstvis25ClassConstsTest.SetupFixture;

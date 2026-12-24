@@ -1886,7 +1886,7 @@ end;
   routine's own state, 's'. The writes_fields fact lists skField members only, so ApplyFacts never sees it, and
   NonLocalWrite leaves every name of the field set to ApplyFacts: without this step such a method was proven
   effect-free. The memo exemptions of KeepEagerFields apply as they do to any other field. }
-procedure TPurityRun.AddVarFieldWrites(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>;
+procedure TPurityRun.AddVarFieldWrites(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>;  // dl:ok data-clump@b802 -- REVIEWED 2026-12-23 INT25: (index, lines, summary, changed) is the house signature of the per-routine scan steps that score a flag
   var ASum: TEffectSummary; var AChanged: Boolean);
 begin
   var Names: TArray<string>:= nil;
@@ -1897,7 +1897,7 @@ begin
        FCtx[AIndex].Locals.ContainsKey(Key) or FCtx[AIndex].Params.ContainsKey(Key) then Continue;
     if (SymbolById(Ref.SymbolId).Kind = skVarDecl) and not MatchText(Ref.NameText, Names) then Names:= Names + [Ref.NameText];
   end;
-  if Names = nil then Exit;
+  if Length(Names) = 0 then Exit;
   Names:= KeepEagerFields(AIndex, ALines, Names);
   if Length(Names) > 0 then ASum.AddFlag(efSelfFields, 'writes field ' + Names[0], AChanged);
 end;
@@ -2004,7 +2004,7 @@ begin
       begin
         var S: TSymbol:= SymbolById(R.SymbolId);
         Known:= (S.Kind = skVarDecl) and (S.FileId = FRoutines[AIndex].FileId) and SameText(S.Section, 'implementation') and
-          (SymbolById(S.ParentId).Kind in [skUnit, skProgram, skPackage]) and
+          (SymbolById(S.ParentId).Kind in [skUnit, skProgram, skPackage]) and  // dl:ok side-effect-in-short-circuit@fca3 -- REVIEWED 2026-12-23 INT25: the only effect is the resolver's own symbol cache; the answer does not depend on evaluation order
           { THREADVARFLAG25: the indexer's threadvar flag, not a scan of the source text }
           SameText(S.Directives, VAR_DIRECTIVE_THREADVAR);
         First:= MaxInt;

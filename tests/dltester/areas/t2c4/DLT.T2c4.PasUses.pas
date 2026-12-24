@@ -356,7 +356,7 @@ begin
   // a TYPED class const: since 2.5 (CLASSCONSTVIS25) its Modifiers is 'public typed'; the row says its section's visibility,
   // never 'typed' ('' only on a DB indexed before 2.5)
   X:= Row(R.J, 'pic1', 'TypedK');
-  FRec.Add('V2', Eq(X, 'kind', 'const') and (C4Str(X, 'visibility') = 'public'), Show(X));
+  FRec.Add('V2', Eq(X, 'kind', 'const') and SameText(C4Str(X, 'visibility'), 'public'), Show(X));
   var Dry: string:= (if TT2a1.Path(R.J, 'pas_uses') <> nil then TT2a1.Path(R.J, 'pas_uses').ToString else '');
   // ---- discrimination: the same member, no #link -> same-name
   var R2: TC4Res:= J('F1Form.pas', 'p2.rules', []);

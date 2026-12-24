@@ -88,7 +88,7 @@ end;
 /// <param name="pFx">The fixture.</param>
 /// <param name="pRebuild">True for the first (full) run, False for an incremental one.</param>
 /// <returns>The summary line; the test fails when absent.</returns>
-function RunIndex(const pFx: TFixture; pRebuild: Boolean): string;
+function RunIndex(const pFx: TFixture; pRebuild: Boolean): string;  // dl:ok boolean-flag-parameter@4aec -- REVIEWED 2026-12-23 INT25: one optional command-line switch of a test helper
 begin
   var Args: TArray<string>:= ['index', '--all', '--config', pFx.Cfg, '--jobs', '1'];
   if pRebuild then Args:= Args + ['--rebuild'];

@@ -435,7 +435,7 @@ function SummaryMeets(const pSum, pWant: string): Boolean;
 begin
   var S: string:= ',' + pSum + ',';
   var Flag: string:= ',' + Copy(pWant, 2, MaxInt) + ',';
-  Result:= S.Contains(Flag) = pWant.StartsWith('+');
+  Result:= S.Contains(Flag) = pWant.StartsWith('+');  // dl:ok string-equality-comparison@86ed -- REVIEWED 2026-12-23 INT25: FALSE POSITIVE: both operands are Boolean, see FP-CANDIDATES
 end;
 
 procedure TDLTV250puritymemo25MemoSentinelTest.SetupFixture;
@@ -507,7 +507,7 @@ begin
       var Ln: Integer:= LineOf(Src, C[2]);
       var Hit: Boolean:= Hits.Contains(',' + IntToStr(Ln) + ',');
       var Want: Boolean:= SameText(C[3], '1');
-      FRec.Add(C[0], (Ln > 0) and (Hit = Want), C[4] + (if Hit then ' flagged' else ' not flagged') +
+      FRec.Add(C[0], (Ln > 0) and (Hit = Want), C[4] + (if Hit then ' flagged' else ' not flagged') +  // dl:ok string-equality-comparison@6fba -- REVIEWED 2026-12-23 INT25: FALSE POSITIVE: both operands are Boolean, see FP-CANDIDATES
         ' by ' + C[1] + ' (line ' + IntToStr(Ln) + '), hits ' + Hits + ' out ' + Copy(Lint.Out, 1, COutHead));
     end;
   finally
