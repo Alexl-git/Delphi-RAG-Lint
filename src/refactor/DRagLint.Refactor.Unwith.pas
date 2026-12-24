@@ -319,7 +319,7 @@ uses
   FireDAC.Comp.Client,
   TreeSitter,
   DRagLint.Core.Model, DRagLint.Core.FileTime, DRagLint.Core.Encoding,
-  DRagLint.Diagnostics.ParseCache, DRagLint.Storage.SQLite,
+  DRagLint.Diagnostics.ParseCache, DRagLint.Storage.SQLite, DRagLint.CLI.LibraryReady,
   DRagLint.Refactor.TextEdit, DRagLint.Refactor.CompileGate;
 
 const
@@ -1710,14 +1710,6 @@ begin
 end;
 
 { ---- apply ---- }
-
-{ True when the DB's refs were resolved against a library (its schema_meta external_stores names one). Read from the
-  scratch COPY; the store is released before the child index opens the file. }
-function DbBoundWithLibrary(const pDbCopy: string): Boolean;
-begin
-  var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pDbCopy);
-  Result:= (Store as TSQLiteSymbolStore).GetMetaValue('external_stores').StartsWith('[{');
-end;
 
 { 2.4 UNWITHREBIND24: the BEFORE side of every proof point is the project DB's own row, so the child index must bind
   with the SAME lookup that DB was built with. A DB built with a library (external_stores) gets the plan's library

@@ -40,7 +40,7 @@ implementation
 
 uses
   System.SysUtils,
-  DRagLint.Storage.SQLite;
+  DRagLint.Storage.SQLite, DRagLint.CLI.LibraryReady;
 
 function RefusalMayNeedLibrary(const pCode: string): Boolean;
 begin
@@ -53,7 +53,7 @@ begin
   Result:= '';
   try
     if pStore is not TSQLiteSymbolStore then Exit;
-    if (pStore as TSQLiteSymbolStore).GetMetaValue('external_stores').StartsWith('[{') then Exit;
+    if StoreBoundWithLibrary(pStore) then Exit;
   except  // dl:ok try-except-swallowed@a25a -- REVIEWED 2026-12-23 AMBIGHINT25: the hint is advice on a refusal already being printed; an unreadable meta row must not replace it
     on Exception do Exit;
   end;
