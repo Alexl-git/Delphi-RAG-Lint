@@ -2410,11 +2410,12 @@ begin
     Check('X2b LegacyForm 8: no try, the read dedented', LegacyForm('8', Body).Contains('      QRYLoad.Open;'#13#10'      result:= qryLoad.RecordCount > 0;') and
       not LegacyForm('8', Body).Contains('finally'), LegacyForm('8', Body));
     AddRow(pRepo, 'DTDEF', 'ID', 'Int64', 'AsLargeInt', True, '');
-    AddRow(pRepo, 'DTDEF', 'WHENAT', 'TDateTime', 'AsDateTime', False, '', False, '', False, 1, '', '''01/01/2020''');
+    { a two-digit year: every other numeric date is an EncodeDate constant since 2.6 }
+    AddRow(pRepo, 'DTDEF', 'WHENAT', 'TDateTime', 'AsDateTime', False, '', False, '', False, 1, '', '''01/01/20''');
     try
       Body := RegionOf('3', 'DTDEF');
-      Check('X3 region 3: StrToDateTime with FormatSettings', Body.Contains('StrToDateTime(''01/01/2020'', FormatSettings);'), Body);
-      Check('X3b LegacyForm 3 drops it', LegacyForm('3', Body).Contains('StrToDateTime(''01/01/2020'');'), LegacyForm('3', Body));
+      Check('X3 region 3: StrToDateTime with FormatSettings', Body.Contains('StrToDateTime(''01/01/20'', FormatSettings);'), Body);
+      Check('X3b LegacyForm 3 drops it', LegacyForm('3', Body).Contains('StrToDateTime(''01/01/20'');'), LegacyForm('3', Body));
     finally
       pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''DTDEF''');
     end;

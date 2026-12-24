@@ -591,7 +591,7 @@ var
         Exit(True);
   end;
 
-  { 2.6 ORMRESID26: the listed units among those that declare an ambiguous name; nil = none }
+  { 2.6 ORMRESID26: the listed units among those that declare a name; nil = none }
   function ListedDeclarers(const pName: string): TArray<string>;
   begin
     Result:= nil;
@@ -622,6 +622,14 @@ begin
         { a field, a parameter or a case label: never a reason to add, always one to keep }
         if (U <> '') and not MatchText(U, Result.Keep) then
           Result.Keep:= Result.Keep + [U];
+      end
+      else if MatchText(U, pListed) then
+      begin
+        { another listed unit may be the one the name is bound to; with one declarer the unit may still move to the
+          implementation clause }
+        var Several: TArray<string>:= ListedDeclarers(Ident);
+        if Length(Several) > 1 then
+          Result.Keep:= Result.Keep + Several;
       end
       else if (U = '') and not ((pMap <> nil) and pMap.TryGetValue(Ident, Mapped) and (Mapped = '')) then
       begin
@@ -1150,8 +1158,15 @@ begin
   Listed:= Intf.Units + Impl.Units;
   Resolver:= function(const pSymbol: string): string
     begin
-      if not (pMap.TryGetValue(pSymbol, Result) and MatchText(Result, Listed)) then
-        Result:= pResolver(pSymbol);
+      if pMap.TryGetValue(pSymbol, Result) and MatchText(Result, Listed) then
+        Exit;
+      Result:= pResolver(pSymbol);
+      if (Result = '') or pSymbol.StartsWith('@') or SameText(Result, 'System') or SameText(Result, Own) or MatchText(Result, Listed) then
+        Exit;
+      { 2.6 ORMRESID26: a listed unit declares the name too: the code compiles with that one, a unit added after it would win }
+      for var Declarer: string in pResolver(ORM_UNITS_QUERY + pSymbol).Split([',']) do
+        if MatchText(Declarer, Listed) then
+          Result:= Declarer;
     end;
   ScanIntf:= ScanSection(Copy(pText, Intf.Keyword, Impl.Keyword - Intf.Keyword), AllCode, Own, Listed, Resolver, pMap);
   ScanImpl:= ScanSection(Copy(pText, Impl.Keyword, MaxInt), AllCode, Own, Listed, Resolver, pMap);

@@ -55,6 +55,8 @@ uses
   Winapi.Windows,
   System.SysUtils,
   System.Classes,
+  System.Generics.Collections,
+  System.Generics.Defaults,
   System.IOUtils,
   System.StrUtils,
   System.RegularExpressions,
@@ -438,16 +440,57 @@ begin
   end;
 end;
 
+type
+  { 2.6 ORMRESID26: the answers a resolver gave in this run; an interface, so it lives as long as the closure that holds it }
+  IResolverAnswers = interface
+    function TryGet(const pSymbol: string; out pAnswer: string): Boolean;
+    procedure Keep(const pSymbol, pAnswer: string);
+  end;
+
+  TResolverAnswers = class(TInterfacedObject, IResolverAnswers)
+  private
+    FAnswers: TDictionary<string, string>;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    function TryGet(const pSymbol: string; out pAnswer: string): Boolean;
+    procedure Keep(const pSymbol, pAnswer: string);
+  end;
+
+constructor TResolverAnswers.Create;
+begin
+  inherited Create;
+  FAnswers:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
+end;
+
+destructor TResolverAnswers.Destroy;
+begin
+  FAnswers.Free;
+  inherited;
+end;
+
+function TResolverAnswers.TryGet(const pSymbol: string; out pAnswer: string): Boolean;
+begin
+  Result:= FAnswers.TryGetValue(pSymbol, pAnswer);
+end;
+
+procedure TResolverAnswers.Keep(const pSymbol, pAnswer: string);
+begin
+  FAnswers.AddOrSetValue(pSymbol, pAnswer);
+end;
+
 { v159 ORMGEN2 S6 (owner Q158-ORM-4): symbol -> declaring unit from the index DBs the generator verbs are given
   (--db = the project, --library-db = the platform library; the project answers first). A symbol counts when it is
   declared at unit level (qualified name = unit + name) outside an implementation section; two or more declaring
   units = '' (the generator's own table decides). nil when no DB is given or none opens.
   v160 ORMGEN3 item 9: the rows are weighed by OrmPickUnit -- a unit-level declaration beats an unscoped enum value,
   a compiler intrinsic (Integer) is System, never a library enum value of that name.
-  2.6 ORMRESID26: '@units:X' (ORM_UNITS_QUERY) = every unit that declares X. }
+  2.6 ORMRESID26: '@units:X' (ORM_UNITS_QUERY) = every unit that declares X; each question reaches the index once. }
 function IndexUnitResolver: TOrmUnitResolver;
 var
   Stores: TArray<ISymbolStore>;
+  Ask: TOrmUnitResolver;
+  Answers: IResolverAnswers;
 begin
   Result:= nil;
   Stores:= nil;
@@ -461,7 +504,7 @@ begin
     end;
   if Stores = nil then
     Exit;
-  Result:= function(const pSymbol: string): string
+  Ask:= function(const pSymbol: string): string
     begin
       Result:= '';
       { v240 ORMGEN24: '@unit:X' asks whether an index knows unit X at all (OrmRefreshUses removes only such a unit) }
@@ -490,6 +533,14 @@ begin
         if OrmPickUnit(pSymbol, HitsOf(St, pSymbol), Result) then
           Exit;
       Result:= '';
+    end;
+  Answers:= TResolverAnswers.Create;
+  Result:= function(const pSymbol: string): string
+    begin
+      if Answers.TryGet(pSymbol, Result) then
+        Exit;
+      Result:= Ask(pSymbol);
+      Answers.Keep(pSymbol, Result);
     end;
 end;
 

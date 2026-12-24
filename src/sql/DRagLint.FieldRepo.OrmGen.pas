@@ -5121,6 +5121,34 @@ begin
   if pVarType.StartsWith('T', True) and not MatchText(pVarType, VALUE_T_TYPES) then
     Result:= '';
 end;
+
+{ 2.6 ORMRESID26: the lines region 3 held up to 2.5 for the date / time defaults of pFields (the column's own default text
+  handed to StrToDateTime and its siblings), for the hand-code test of a region without a hash: a line with another literal
+  was changed by hand and stays hand code. A zero time also as TableTools wrote it. }
+function OldDateDefaultLines(pFields: TObjectList<TOrmField>): string;
+const
+  OLD_LINE = '    f%0:s:= StrToDate(%1:s);' + #13#10 + '    f%0:s:= StrToTime(%1:s);' + #13#10 + '    f%0:s:= StrToDateTime(%1:s);' + #13#10 +
+    '    f%0:s:= StrToSQLTimeStamp(%1:s);' + #13#10;
+var
+  Lines: TStringBuilder;
+begin
+  Lines:= TStringBuilder.Create;
+  try
+    for var Field: TOrmField in pFields do
+      if not Field.ISENUM and MatchText(Field.VAR_TYPE, ['TDate', 'TTime', 'TDateTime', 'TSQLTimeStamp']) then
+      begin
+        var Def: string:= DefaultLiteral(Field.DEFAULTVAL, Field.VAR_TYPE);
+        if Def <> '' then
+          Lines.Append(Format(OLD_LINE, [Field.GetCurrentFieldName, Def]));
+        if (Def <> '') and ZeroTime(Def) then
+          Lines.Append(Format(OLD_LINE, [Field.GetCurrentFieldName, '''0:0:0''']));
+      end;
+    Result:= Lines.ToString;
+  finally
+    Lines.Free;
+  end;
+end;
+
 procedure TOrmGenerator.GenerateSection3(SectionCode: TStringList);
 var
   CurField: TOrmField;
@@ -6140,7 +6168,10 @@ var
     for var Field in FFieldList do
       Columns:= Columns + [Field.FIELD_NAME];
     Foreign.Id:= pId;
-    Foreign.Lines:= OrmLegacyForeignLines(pId, pOld, [pNew], pTableName.Replace('$', '_'), Columns);
+    var Generated: TArray<string>:= [pNew];
+    if pId = '3' then
+      Generated:= Generated + [OldDateDefaultLines(FFieldList)];
+    Foreign.Lines:= OrmLegacyForeignLines(pId, pOld, Generated, pTableName.Replace('$', '_'), Columns);
     Result:= Foreign.Lines <> nil;
     if not Result then
       Exit;
