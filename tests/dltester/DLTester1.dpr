@@ -963,6 +963,8 @@ uses
   DLT.V250fpfix26a.Rules in 'areas\v250fpfix26a\DLT.V250fpfix26a.Rules.pas',
   DLT.Area.V260flagflow26 in 'areas\v260flagflow26\DLT.Area.V260flagflow26.pas',
   DLT.V260flagflow26.Rules in 'areas\v260flagflow26\DLT.V260flagflow26.Rules.pas',
+  DLT.Area.V260leakxfer26 in 'areas\v260leakxfer26\DLT.Area.V260leakxfer26.pas',
+  DLT.V260leakxfer26.Rules in 'areas\v260leakxfer26\DLT.V260leakxfer26.Rules.pas',
   DLT.V250implfield25.Rules in 'areas\v250implfield25\DLT.V250implfield25.Rules.pas',
   DLT.Area.V250uicallreach25 in 'areas\v250uicallreach25\DLT.Area.V250uicallreach25.pas',
   DLT.Area.V250fpfix257 in 'areas\v250fpfix257\DLT.Area.V250fpfix257.pas',

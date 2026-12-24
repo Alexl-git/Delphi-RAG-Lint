@@ -5167,6 +5167,259 @@ begin
   Result := not Bad;
 end;
 
+{ The one implementation in this unit that the bare (or Self.) call ACall inside ARoutine
+  runs, or a null node. The candidates are the routines named like the callee and the
+  methods of that name of ARoutine's own class; two candidates are an overload or a
+  shadowed name and give no answer. A unit-level routine called from a method gives none
+  either: an inherited method of that name would win, and it may be in another unit. }
+function SameUnitCallee(const ACall, ARoutine: TTSNode; const AProcs: TArray<TNamedProc>; const ASrc: TBytes): TTSNode;
+var
+  Ent      : TTSNode;
+  Callee   : string;
+  ClsName  : string; { with its trailing dot, '' outside a method }
+  Hits     : Integer;
+  Qualified: Integer; { hits a bare name in ARoutine surely means }
+begin
+  Result := Default(TTSNode);
+  Ent := ACall.ChildByField('entity');
+  if Ent.IsNull then Exit;
+  if (Ent.NodeType = 'exprDot') and SameText(Trim(NodeStr(Ent.ChildByField('lhs'), ASrc)), 'Self') then
+    Ent := Ent.ChildByField('rhs');
+  if Ent.IsNull or (Ent.NodeType <> 'identifier') then Exit;
+  Callee := LowerCase(Trim(NodeStr(Ent, ASrc)));
+  ClsName := '';
+  for var NP: TNamedProc in AProcs do
+    if NodeWithin(ARoutine, NP.Proc) and (LastDelimiter('.', NP.LowName) > 0) then
+      ClsName := Copy(NP.LowName, 1, LastDelimiter('.', NP.LowName));
+  Hits      := 0;
+  Qualified := 0;
+  for var NP: TNamedProc in AProcs do
+  begin
+    var IsMethod: Boolean := (ClsName <> '') and (NP.LowName = ClsName + Callee);
+    if not (IsMethod or SameText(NP.LowName, Callee)) then Continue;
+    Inc(Hits);
+    if IsMethod or NodeWithin(NP.Proc, ARoutine) then Inc(Qualified);
+    Result := NP.Proc;
+  end;
+  if (Hits <> 1) or ((ClsName <> '') and (Qualified = 0)) then Result := Default(TTSNode);
+end;
+
+{ True when AItem itself disposes of parameter AParam (slot AIdx of AVars): frees it, stores it
+  in a field or a global, or hands it to a JSON container (see HandedToJsonOwner). A store in
+  a local or in Result is none of these: nobody else holds the object afterwards. }
+function ItemDisposesOf(const AItem: TCfgItem; AVars: TRoutineVarTable; AIdx: Integer; const ASrc: TBytes): Boolean;
+var
+  Kind: TFreeKind;
+  Lhs : TTSNode;
+  Rhs : TTSNode;
+begin
+  if AItem.Opaque then Exit(False);
+  if DetectFreedVarKind(AItem.Node, ASrc, AVars, Kind) = AIdx then Exit(True);
+  if AItem.Node.NodeType <> 'assignment' then
+  begin
+    { the statement itself, not a call inside a condition that may not run }
+    if (AItem.Node.NodeType <> 'statement') and (AItem.Node.NodeType <> 'exprCall') then Exit(False);
+    Exit(HandedToJsonOwner(AItem.Node, AVars, AVars.Get(AIdx).Name, ASrc));
+  end;
+  Lhs := AItem.Node.ChildByField('lhs');
+  Rhs := AItem.Node.ChildByField('rhs');
+  Result := (Lhs.NodeType <> 'varAssignDef') and (LeftmostBaseVar(Lhs, ASrc, AVars) < 0)
+    and (Rhs.NodeType = 'identifier') and (AVars.IndexOfAt(LowerCase(Trim(NodeStr(Rhs, ASrc))), Integer(Rhs.StartByte)) = AIdx);
+end;
+
+{ 2.6 LEAKXFER26: True when routine ACallee disposes of its AArgIdx-th parameter on EVERY path
+  that leaves it, a raise included. Read from the callee's body: the stored alias_summaries
+  cannot answer it (their `cond` flag is False for a Free after an early Exit, and a hand-over
+  to a container is no summary). An exception out of a call before the disposal is not a path
+  here, as in the rest of this rule. False when the parameter is var / out, is assigned, or
+  is mentioned in a nested routine. }
+function CalleeAlwaysDisposes(const ACallee: TTSNode; AArgIdx: Integer; const ASrc: TBytes): Boolean;
+var
+  Cfg : TCfg;
+  Vars: TRoutineVarTable;
+  Open: TArray<Boolean>; { per block: entered with the parameter not disposed of }
+  Idx : Integer;
+
+  { True when block AIdx can be left with the parameter not disposed of. }
+  function OpenAfter(AIdx: Integer): Boolean;
+  begin
+    Result := Open[AIdx];
+    for var Item: TCfgItem in Cfg.Blocks[AIdx].Items do
+      if Result and ItemDisposesOf(Item, Vars, Idx, ASrc) then Result := False;
+  end;
+
+  function IsAssigned: Boolean;
+  begin
+    for var Blk: TCfgBlock in Cfg.Blocks do
+      for var Item: TCfgItem in Blk.Items do
+        if (Item.Node.NodeType = 'assignment') and (AssignmentTargetIndex(Item.Node, ASrc, Vars) = Idx) then Exit(True);
+    Result := False;
+  end;
+
+begin
+  Result := False;
+  Vars := nil;
+  Cfg := TCfgBuilder.Build(ACallee, ASrc, True);
+  try
+    Vars := TRoutineVarTable.Build(ACallee, ASrc);
+    Idx := Vars.IndexOf(ParamNameAtIndex(ACallee, AArgIdx, ASrc));
+    if Cfg.Skipped or (Idx < 0) or Vars.Get(Idx).Captured then Exit;
+    if (Vars.Get(Idx).Kind not in [vkParamConst, vkParamValue]) or IsAssigned then Exit;
+    SetLength(Open, Cfg.BlockCount);
+    Open[Cfg.EntryIdx] := True;
+    var Grew: Boolean := True;
+    while Grew do { ends: a block only ever turns open }
+    begin
+      Grew := False;
+      for var B: Integer := 0 to Cfg.BlockCount - 1 do
+        if OpenAfter(B) then
+          for var S: Integer in Cfg.Blocks[B].Succ do
+            if not Open[S] then
+            begin
+              Open[S] := True;
+              Grew := True;
+            end;
+    end;
+    Result := not Open[Cfg.ExitIdx];
+  finally
+    Vars.Free;
+    Cfg.Free;
+  end;
+end;
+
+{ 2.6 LEAKXFER26, object-leak: True when local AIdx is open at the exit only because of the
+  edge "the exception came before the first statement of the try", and that first statement
+  hands the local to a routine of this unit that always disposes of it:
+
+      Reply := TJSONObject.Create;
+      try
+        SendResult(AId, Reply);     // frees Reply on every path
+      except
+        on Exception do ;
+      end;
+
+  Nothing runs between entering the try and the call, so the callee owns the object whether
+  it returns or raises. The other arguments must be plain (an argument that is itself a call
+  could raise first). The escape analysis AEsc is solved again with that one edge closed for
+  AIdx; every other way to reach the exit with the object open keeps the finding. }
+function OpenOnlyBeforeTransferringTry(ACfg: TCfg; AVars: TRoutineVarTable; AIdx: Integer;
+  const AEsc: IDataFlowAnalysis<TArray<Boolean>>; const AProcs: TArray<TNamedProc>; const ASrc: TBytes): Boolean;
+var
+  InSt  : TArray<TArray<Boolean>>;
+  Closed: TArray<Integer>; { per block: handlers of the try whose protected part starts with the hand-over; 0 = none }
+
+  { How many handlers the try..except has whose protected part starts with ANode; 0 = not such a node. }
+  function HandlersWhenFirst(const ANode: TTSNode): Integer;
+  var
+    List      : TTSNode;
+    TryN      : TTSNode;
+    SeenExcept: Boolean;
+    K         : string;
+  begin
+    Result := 0;
+    List := ANode.Parent;
+    if List.IsNull or (List.NodeType <> 'statements') then Exit;
+    TryN := List.Parent;
+    if TryN.IsNull or (TryN.NodeType <> 'try') then Exit;
+    for var I: Integer := 0 to List.NamedChildCount - 1 do
+      if (List.NamedChild(I).NodeType <> 'comment') and (List.NamedChild(I).StartByte < ANode.StartByte) then Exit;
+    SeenExcept := False;
+    for var I: Integer := 0 to TryN.NamedChildCount - 1 do
+    begin
+      K := TryN.NamedChild(I).NodeType;
+      if K = 'kExcept' then
+      begin
+        if List.StartByte > TryN.NamedChild(I).StartByte then Exit(0); { ANode is in a handler }
+        SeenExcept := True;
+      end
+      else if SeenExcept and ((K = 'exceptionHandler') or (K = 'exceptionElse') or (K = 'statements')) then Inc(Result);
+    end;
+  end;
+
+  { True when statement ANode hands the local, as a whole argument, to a routine that always disposes of it. }
+  function HandsOver(const ANode: TTSNode): Boolean;
+  var
+    Call  : TTSNode;
+    Args  : TTSNode;
+    Arg   : TTSNode;
+    Callee: TTSNode;
+    ArgIdx: Integer;
+    VarIdx: Integer;
+  begin
+    Result := False;
+    Call := ANode;
+    if (Call.NodeType = 'statement') and (Call.NamedChildCount > 0) then Call := Call.NamedChild(0);
+    if Call.NodeType <> 'exprCall' then Exit;
+    Args := Call.ChildByField('args');
+    if Args.IsNull then Exit;
+    ArgIdx := -1;
+    for var I: Integer := 0 to Args.NamedChildCount - 1 do
+    begin
+      Arg := Args.NamedChild(I);
+      if Arg.NamedChildCount > 0 then Exit;
+      if Arg.NodeType <> 'identifier' then Continue;
+      VarIdx := AVars.IndexOfAt(LowerCase(Trim(NodeStr(Arg, ASrc))), Integer(Arg.StartByte));
+      if VarIdx < 0 then Exit; { may be a function without arguments }
+      if VarIdx = AIdx then ArgIdx := I;
+    end;
+    if ArgIdx < 0 then Exit;
+    Callee := SameUnitCallee(Call, ACfg.RoutineNode, AProcs, ASrc);
+    Result := (not Callee.IsNull) and CalleeAlwaysDisposes(Callee, ArgIdx, ASrc);
+  end;
+
+  { True when successor ASucc of block ABlock is a handler entered from before such a try. The
+    builder appends the edge into the protected part and then one edge per handler. }
+  function IsClosedEdge(ABlock, ASucc: Integer): Boolean;
+  begin
+    Result := False;
+    for var S: Integer := 0 to ASucc - 1 do
+      if ASucc - S <= Closed[ACfg.Blocks[ABlock].Succ[S]] then Exit(True);
+  end;
+
+  function Push(ABlock: Integer): Boolean;
+  var
+    After: TArray<Boolean>;
+    S    : Integer;
+  begin
+    Result := False;
+    After := AEsc.Transfer(ACfg.Blocks[ABlock], InSt[ABlock]);
+    for var I: Integer := 0 to ACfg.Blocks[ABlock].Succ.Count - 1 do
+    begin
+      S := ACfg.Blocks[ABlock].Succ[I];
+      for var X: Integer := 0 to High(After) do
+        if After[X] and (not InSt[S][X]) and not ((X = AIdx) and IsClosedEdge(ABlock, I)) then
+        begin
+          InSt[S][X] := True;
+          Result := True;
+        end;
+    end;
+  end;
+
+begin
+  SetLength(Closed, ACfg.BlockCount);
+  var Any: Boolean := False;
+  for var B: Integer := 0 to ACfg.BlockCount - 1 do
+  begin
+    if (ACfg.Blocks[B].Items.Count = 0) or ACfg.Blocks[B].Items[0].Opaque then Continue;
+    var N: Integer := HandlersWhenFirst(ACfg.Blocks[B].Items[0].Node);
+    if (N = 0) or not HandsOver(ACfg.Blocks[B].Items[0].Node) then Continue;
+    Closed[B] := N;
+    Any := True;
+  end;
+  if not Any then Exit(False);
+  SetLength(InSt, ACfg.BlockCount);
+  for var B: Integer := 0 to ACfg.BlockCount - 1 do InSt[B] := AEsc.Bottom;
+  var Grew: Boolean := True;
+  while Grew do { ends: the escape transfer is monotone and every in-state only grows }
+  begin
+    Grew := False;
+    for var B: Integer := 0 to ACfg.BlockCount - 1 do
+      if Push(B) then Grew := True;
+  end;
+  for var P: Integer in ACfg.Blocks[ACfg.ExitIdx].Pred do
+    if (not ACfg.Blocks[P].EndsProcess) and AEsc.Transfer(ACfg.Blocks[P], InSt[P])[AIdx] then Exit(False);
+  Result := True;
+end;
 { ===== v151 WID-FLOW: straight-line member checks =====
 
   The lattices above track ROUTINE variables only. These checks extend three
@@ -7117,7 +7370,9 @@ var
                  not a missed Free. }
                and not FreedInFinallyBlock(AProc, Vars.Get(I).Name, PF.Src)
                { handed to a documented owning JSON adder -- see HandedToJsonOwner }
-               and not HandedToJsonOwner(AProc, Vars, Vars.Get(I).Name, PF.Src) then
+               and not HandedToJsonOwner(AProc, Vars, Vars.Get(I).Name, PF.Src)
+               { its only open path is the exception before a hand-over that always disposes of it }
+               and not OpenOnlyBeforeTransferringTry(Cfg, Vars, I, EscAna, NamedProcsOf(PF.Tree.RootNode, PF.Src), PF.Src) then
               Emit('object-leak', 'info',
                 Format('Object "%s" may be leaked: created but not freed or transferred on some path.',
                   [Vars.Get(I).Name]), CreateRow[I], CreateCol[I]);

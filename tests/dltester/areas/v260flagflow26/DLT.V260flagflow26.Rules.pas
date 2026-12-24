@@ -97,6 +97,11 @@ uses
 const
   CR = #13#10;
 
+  RULE_IFACE = 'not-assigned-interface';
+  RULE_OUT   = 'out-param-not-set';
+  IFACE_FILE = 'uIface26.pas';
+  OUT_FILE   = 'uOut26.pas';
+
   IFACE_UNIT =
     'unit uIface26;' + CR +
     'interface' + CR +
@@ -434,12 +439,12 @@ const
 procedure TDLV260FlagFlow26RulesTest.SetupFixture;
 begin
   FFx:= TC4Fx.Create('v260flagflow26');
-  FFx.Put('src\uIface26.pas', IFACE_UNIT);
-  FFx.Put('src\uOut26.pas', OUT_UNIT);
+  FFx.Put('src\' + IFACE_FILE, IFACE_UNIT);
+  FFx.Put('src\' + OUT_FILE, OUT_UNIT);
   FFx.Put('empty.json', '{ }');
   Assert.AreEqual(0, TTwinKit.Eng(FFx, ['index', FFx.P('src'), '--db', FFx.Db, '--library-db', 'none', '--quiet']).ExitCode, 'index exit code');
   var R: TDLRunResult:= TTwinKit.Eng(FFx, ['lint-all', '--db', FFx.Db, '--config', FFx.P('empty.json'), '--quiet', '--no-budget',
-    '--library-db', 'none', '--rule', 'not-assigned-interface,out-param-not-set', '--rules-dir', TDLPaths.Repo('rules'), '--json']);
+    '--library-db', 'none', '--rule', RULE_IFACE + ',' + RULE_OUT, '--rules-dir', TDLPaths.Repo('rules'), '--json']);
   Assert.IsFalse(R.StdErr.Contains('FATAL'), R.StdErr);  { a run that dies reports nothing: every _Silent test would pass }
   FAll:= TTwinKit.FindsOf(R.StdOut);
   Assert.IsTrue(Length(FAll) > 0, 'the run reported nothing at all');
@@ -459,132 +464,132 @@ end;
 
 procedure TDLV260FlagFlow26RulesTest.Iface_LoopBreakGuard_Silent;
 begin
-  Assert.AreEqual(0, Hits('not-assigned-interface', 'uIface26.pas', 'ThLoop'));
+  Assert.AreEqual(0, Hits(RULE_IFACE, IFACE_FILE, 'ThLoop'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Iface_ThenArmGuard_Silent;
 begin
-  Assert.AreEqual(0, Hits('not-assigned-interface', 'uIface26.pas', 'ThThen'));
+  Assert.AreEqual(0, Hits(RULE_IFACE, IFACE_FILE, 'ThThen'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Iface_FlagSetOnAnotherPath_Reported;
 begin
-  Assert.AreEqual(1, Hits('not-assigned-interface', 'uIface26.pas', 'ThStray'));
+  Assert.AreEqual(1, Hits(RULE_IFACE, IFACE_FILE, 'ThStray'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Iface_FlagNotInitialised_Reported;
 begin
-  Assert.AreEqual(1, Hits('not-assigned-interface', 'uIface26.pas', 'ThNoInit'));
+  Assert.AreEqual(1, Hits(RULE_IFACE, IFACE_FILE, 'ThNoInit'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Iface_FlagComputed_Reported;
 begin
-  Assert.AreEqual(1, Hits('not-assigned-interface', 'uIface26.pas', 'ThComp'));
+  Assert.AreEqual(1, Hits(RULE_IFACE, IFACE_FILE, 'ThComp'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Iface_InvertedGuard_Reported;
 begin
-  Assert.AreEqual(1, Hits('not-assigned-interface', 'uIface26.pas', 'ThWrong'));
+  Assert.AreEqual(1, Hits(RULE_IFACE, IFACE_FILE, 'ThWrong'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Iface_RedeclaredName_Reported;
 begin
-  Assert.AreEqual(1, Hits('not-assigned-interface', 'uIface26.pas', 'ThTwice'));
+  Assert.AreEqual(1, Hits(RULE_IFACE, IFACE_FILE, 'ThTwice'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Iface_FlagSetInNested_Reported;
 begin
-  Assert.AreEqual(1, Hits('not-assigned-interface', 'uIface26.pas', 'ThNested'));
+  Assert.AreEqual(1, Hits(RULE_IFACE, IFACE_FILE, 'ThNested'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Iface_NoGuard_Reported;
 begin
-  Assert.AreEqual(1, Hits('not-assigned-interface', 'uIface26.pas', 'ThBare'));
+  Assert.AreEqual(1, Hits(RULE_IFACE, IFACE_FILE, 'ThBare'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Iface_OtherFlag_Reported;
 begin
-  Assert.AreEqual(1, Hits('not-assigned-interface', 'uIface26.pas', 'ThOther'));
+  Assert.AreEqual(1, Hits(RULE_IFACE, IFACE_FILE, 'ThOther'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Iface_FlagBeforeAssign_Reported;
 begin
-  Assert.AreEqual(1, Hits('not-assigned-interface', 'uIface26.pas', 'ThLate'));
+  Assert.AreEqual(1, Hits(RULE_IFACE, IFACE_FILE, 'ThLate'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_LoopExitTrue_Silent;
 begin
-  Assert.AreEqual(0, Hits('out-param-not-set', 'uOut26.pas', 'OLoop'));
+  Assert.AreEqual(0, Hits(RULE_OUT, OUT_FILE, 'OLoop'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_IfResultThenSet_Silent;
 begin
-  Assert.AreEqual(0, Hits('out-param-not-set', 'uOut26.pas', 'OThen'));
+  Assert.AreEqual(0, Hits(RULE_OUT, OUT_FILE, 'OThen'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_TrueThenSet_Silent;
 begin
-  Assert.AreEqual(0, Hits('out-param-not-set', 'uOut26.pas', 'OBeside'));
+  Assert.AreEqual(0, Hits(RULE_OUT, OUT_FILE, 'OBeside'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_ExitFalseFirst_Silent;
 begin
-  Assert.AreEqual(0, Hits('out-param-not-set', 'uOut26.pas', 'OExit'));
+  Assert.AreEqual(0, Hits(RULE_OUT, OUT_FILE, 'OExit'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_NotResultExit_Silent;
 begin
-  Assert.AreEqual(0, Hits('out-param-not-set', 'uOut26.pas', 'ONot'));
+  Assert.AreEqual(0, Hits(RULE_OUT, OUT_FILE, 'ONot'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_TrueWithoutSet_Reported;
 begin
-  Assert.AreEqual(1, Hits('out-param-not-set', 'uOut26.pas', 'KTrue'));
+  Assert.AreEqual(1, Hits(RULE_OUT, OUT_FILE, 'KTrue'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_UnknownResult_Reported;
 begin
-  Assert.AreEqual(1, Hits('out-param-not-set', 'uOut26.pas', 'KUnknown'));
+  Assert.AreEqual(1, Hits(RULE_OUT, OUT_FILE, 'KUnknown'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_FalseThenTrue_Reported;
 begin
-  Assert.AreEqual(1, Hits('out-param-not-set', 'uOut26.pas', 'KLater'));
+  Assert.AreEqual(1, Hits(RULE_OUT, OUT_FILE, 'KLater'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_SetWhenFalse_Reported;
 begin
-  Assert.AreEqual(1, Hits('out-param-not-set', 'uOut26.pas', 'KInverted'));
+  Assert.AreEqual(1, Hits(RULE_OUT, OUT_FILE, 'KInverted'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_IntegerFunction_Reported;
 begin
-  Assert.AreEqual(1, Hits('out-param-not-set', 'uOut26.pas', 'KInt'));
+  Assert.AreEqual(1, Hits(RULE_OUT, OUT_FILE, 'KInt'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_Procedure_Reported;
 begin
-  Assert.AreEqual(1, Hits('out-param-not-set', 'uOut26.pas', 'KProc'));
+  Assert.AreEqual(1, Hits(RULE_OUT, OUT_FILE, 'KProc'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_NeverSet_Reported;
 begin
-  Assert.AreEqual(1, Hits('out-param-not-set', 'uOut26.pas', 'KNever'));
+  Assert.AreEqual(1, Hits(RULE_OUT, OUT_FILE, 'KNever'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_RaisedBetween_Reported;
 begin
-  Assert.AreEqual(1, Hits('out-param-not-set', 'uOut26.pas', 'KRaise'));
+  Assert.AreEqual(1, Hits(RULE_OUT, OUT_FILE, 'KRaise'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_ResultFromNested_Reported;
 begin
-  Assert.AreEqual(1, Hits('out-param-not-set', 'uOut26.pas', 'KNested'));
+  Assert.AreEqual(1, Hits(RULE_OUT, OUT_FILE, 'KNested'));
 end;
 
 procedure TDLV260FlagFlow26RulesTest.Out_ResultByVar_Reported;
 begin
-  Assert.AreEqual(1, Hits('out-param-not-set', 'uOut26.pas', 'KByVar'));
+  Assert.AreEqual(1, Hits(RULE_OUT, OUT_FILE, 'KByVar'));
 end;
 
 initialization
