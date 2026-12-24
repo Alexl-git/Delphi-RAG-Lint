@@ -601,11 +601,13 @@ var
   const
     VERB_LEN = 3; { 'get', 'set' }
   var
-    G, W: string;
+    G: string;
+    W: string;
   begin
     G:= LowerText(M.ChildByField('getter'));
     W:= LowerText(M.ChildByField('setter'));
-    Result:= StartsStr('get', G) and StartsStr('set', W) and (Length(G) = VERB_LEN + 1 + Length(Prop)) and EndsStr(Prop, G)
+    if not (StartsStr('get', G) and StartsStr('set', W)) then Exit(False);
+    Result:= (Length(G) = VERB_LEN + 1 + Length(Prop)) and EndsStr(Prop, G)
       and CharInSet(G[VERB_LEN + 1], ['a'..'z']) and SameStr(Copy(G, VERB_LEN + 1, MaxInt), Copy(W, VERB_LEN + 1, MaxInt));
   end;
 
