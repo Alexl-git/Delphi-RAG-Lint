@@ -483,6 +483,8 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.ArgumentName.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.NilCheckOther.pas"/>
         <DCCReference Include="..\lint\v230\DRagLint.V230.NilNoLeave.pas"/>
+        <DCCReference Include="..\lint\v260\DRagLint.V260.BareReraise.pas"/>
+        <DCCReference Include="..\lint\v260\DRagLint.V260.EqualsOverload.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.SelfNil.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.NestedComment.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.DanglingElse.pas"/>

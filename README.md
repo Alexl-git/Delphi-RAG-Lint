@@ -15,7 +15,7 @@
 > [Issue](https://github.com/Alexl-git/Delphi-RAG-Lint/issues) with ideas, bugs,
 > or "I wish it could...".
 
-A Delphi code index + linter + refactorer (741 lint rules, 546 on by default, 166 auto-fixable) that AI assistants and the IDE query instead of grepping.
+A Delphi code index + linter + refactorer (743 lint rules, 546 on by default, 166 auto-fixable) that AI assistants and the IDE query instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -972,7 +972,7 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 |---|---:|---|
 | [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 22 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 41 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
-| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 154 (+ 741 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
+| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 155 (+ 743 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 14 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 31 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
@@ -1185,7 +1185,7 @@ Win64 build.
 
 #### Lint
 
-**741 rules across 22 categories -- 583 built-in + 158 external `.scm`, 546
+**743 rules across 22 categories -- 585 built-in + 158 external `.scm`, 546
 enabled by default, 166 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1517,10 +1517,10 @@ CLI-only verbs).
 | `datamodule_split_plan` | How a data module would split into smaller ones, plan only (2.1); `name`, `threshold`: the JSON of `datamodule split --plan --json` |
 | `datamodule_split_preview` | Preview moving one part of a data module into a new module (plan only, never applies; 2.2); `name`, `part`, `project`, `threshold`: the refactor-preview/1 JSON of `datamodule split --part N --preview-json` |
 
-### Lint rule pack (741 rules)
+### Lint rule pack (743 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). Today: **741 rules across 22 categories -- 583
+external `.scm`). Today: **743 rules across 22 categories -- 585
 built-in and 158 external `.scm`, 546 enabled by default, and 166 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 

@@ -278,6 +278,8 @@ uses
   DRagLint.V210.ArgumentName in '..\lint\v210\DRagLint.V210.ArgumentName.pas',
   DRagLint.V210.NilCheckOther in '..\lint\v210\DRagLint.V210.NilCheckOther.pas',
   DRagLint.V230.NilNoLeave in '..\lint\v230\DRagLint.V230.NilNoLeave.pas',
+  DRagLint.V260.BareReraise in '..\lint\v260\DRagLint.V260.BareReraise.pas',
+  DRagLint.V260.EqualsOverload in '..\lint\v260\DRagLint.V260.EqualsOverload.pas',
   DRagLint.V210.SelfNil in '..\lint\v210\DRagLint.V210.SelfNil.pas',
   DRagLint.V210.NestedComment in '..\lint\v210\DRagLint.V210.NestedComment.pas',
   DRagLint.V210.DanglingElse in '..\lint\v210\DRagLint.V210.DanglingElse.pas',
