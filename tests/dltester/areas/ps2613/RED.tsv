@@ -1,0 +1,1 @@
+TDLPs2613Store2GoldenTest.Ps2613Store2GoldenCheck	engine replaced by a stub (hostname.exe as drag-lint.exe beside sqlite3.dll and rules)	8 of 9 cases failed; first: G2 harness exits 0 (no difference, no error) failed: EGoldenStore: index ... failed: exit 1 (the runner on the same stub: G2-G5 FAIL, then FATAL at G6)
