@@ -348,7 +348,7 @@ begin
             var First: TSymbol:= Unused[0];
             for var V in Unused do
               if (V.StartLine < First.StartLine) or ((V.StartLine = First.StartLine) and (V.StartCol < First.StartCol)) then First:= V;
-            Report(Enums[Pair.Key], First, Integer(Unused.Count));
+            Report(Enums[Pair.Key], First, Integer(Unused.Count));  // dl:ok nativeint-truncation@a5c7 -- REVIEWED 2026-12-23 INT25-B: number of members of one enum, far below 2^31
           end
           else
             for var V in Unused do Report(Enums[Pair.Key], V, 1);

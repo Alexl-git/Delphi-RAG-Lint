@@ -5497,7 +5497,7 @@ begin
     if IsLoopNode(Q) then AList.Add(Q);
     Q:= Q.Parent;
   end;
-  Result:= Integer(AList.Count);
+  Result:= Integer(AList.Count);  // dl:ok nativeint-truncation@5642 -- REVIEWED 2026-12-23 INT25-B: number of statements in one list, far below 2^31
 end;
 
 { The `for AX := ...` loop whose body holds AAt (null when there is none). }

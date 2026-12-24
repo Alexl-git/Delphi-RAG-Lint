@@ -15,12 +15,12 @@ type
 
   TPfClass = class
   public
-    ClassZ: Integer;
+    ClassZ: Integer; procedure Touch;
   end;
 
   TPfObject = object
   public
-    ObjectW: Integer;
+    ObjectW: Integer; procedure Touch;
   end;
 
 implementation
