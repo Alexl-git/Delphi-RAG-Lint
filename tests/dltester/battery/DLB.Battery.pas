@@ -15,8 +15,8 @@ uses
   DLB.Discover,
   DLT.TempGrowth,
   DLB.Inputs,
-  DLB.Load,
-  DLB.Tester,
+  DLB.Load,  // dl:ok uses-global-census@b5f5 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
+  DLB.Tester,  // dl:ok uses-global-census@fa7e -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.Tree;
 
 type
@@ -175,13 +175,13 @@ uses
   System.RegularExpressions,
   System.StrUtils,
   System.Generics.Defaults,
-  DLB.Engine,
+  DLB.Engine,  // dl:ok uses-global-census@0dd2 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.Glob,
   DLB.Prepare,
   DLB.Report,
   DLB.Spawn,
   DLB.TestXml,
-  DLB.Tiers;
+  DLB.Tiers;  // dl:ok uses-global-census@eddf -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
 
 const
   SLICE_MS = 500;

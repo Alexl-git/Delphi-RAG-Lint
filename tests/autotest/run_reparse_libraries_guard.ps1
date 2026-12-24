@@ -42,6 +42,7 @@ echo %* | findstr /c:"before-fresh" >nul && ( echo {"rows":[[7000]]} & exit /b 0
 if "%STUB_DBCOUNT%"=="" ( echo {"rows":[[7000]]} ) else ( echo {"rows":[[%STUB_DBCOUNT%]]} )
 exit /b 0
 :nosql
+echo %* | findstr /c:"--dry-run" >nul && ( echo {"sections":[]} & exit /b 0 )
 if "%1"=="logtest" ( set LINE=T%2& call :log& exit /b 0 )
 set NAME=catchup
 echo %* | findstr /c:"--only Library" >nul && set NAME=library

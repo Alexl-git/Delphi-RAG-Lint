@@ -47,9 +47,9 @@ function ResultFile(const pGood, pBad: array of string): string;
 begin
   Result:= '<test-results><test-suite name="T"><results>'#13#10;
   for var N: string in pGood do
-    Result:= Result + '<test-case name="' + N + '" result="Success" success="True" />'#13#10;
+    Result:= Result + '<test-case name="' + N + '" result="Success" success="True" />'#13#10;  // dl:ok concat-in-loop@2708 -- REVIEWED 2026-12-24 PSINFRA26: a few hundred short entries at most, once per run
   for var N: string in pBad do
-    Result:= Result + '<test-case name="' + N + '" result="Failure" success="False"><failure><message>no</message></failure></test-case>'#13#10;
+    Result:= Result + '<test-case name="' + N + '" result="Failure" success="False"><failure><message>no</message></failure></test-case>'#13#10;  // dl:ok concat-in-loop@915f -- REVIEWED 2026-12-24 PSINFRA26: a few hundred short entries at most, once per run
   Result:= Result + '</results></test-suite></test-results>';
 end;
 

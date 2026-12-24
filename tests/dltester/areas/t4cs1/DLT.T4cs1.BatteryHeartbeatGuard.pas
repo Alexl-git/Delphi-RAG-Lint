@@ -79,7 +79,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4cs1heartbeat');
   try
     var Beats10: Double:= TDLBOptions.Defaults.HeartbeatMin;
-    FRec.Add(ID_DECL, SameValue(Beats10, DEFAULT_BEAT_MIN), FloatToStr(Beats10));
+    FRec.Add(ID_DECL, SameValue(Beats10, DEFAULT_BEAT_MIN), FloatToStr(Beats10));  // dl:ok locale-sensitive-conversion@c0f2 -- REVIEWED 2026-12-24 PSINFRA26: the value is only shown in a failure detail
     var Arena: string:= TT4cs1.Arena(Fx, SLOW, 'arena');
     var Beat: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'beat', ['--include', SLOW, '--timeout-sec', '3', '--heartbeat-min', '0.01']);
     var None: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'none', ['--include', SLOW, '--timeout-sec', '3', '--heartbeat-min', '0']);

@@ -39,8 +39,8 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLB.Battery,
-  DLB.Load,
-  DLB.Tester,
+  DLB.Load,  // dl:ok uses-global-census@b5f5 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
+  DLB.Tester,  // dl:ok uses-global-census@fa7e -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.TestXml,
   DLT.Temp;
 

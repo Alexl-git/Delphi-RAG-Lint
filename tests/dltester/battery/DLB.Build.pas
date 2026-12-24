@@ -51,7 +51,7 @@ type
   end;
 
   /// <summary>The build steps.</summary>
-  TDLBBuild = class
+  TDLBBuild = class  // dl:ok high-response@5522 -- REVIEWED 2026-12-24 PSINFRA26: one driver class per battery phase, RTL file and string calls make up the count
   public
     /// <summary>Runs one command after rsvars.bat in pDir, through a generated batch file.</summary>
     /// <param name="pWork">Folder of the batch file and its log.</param>
@@ -111,8 +111,8 @@ const
   EXIT_OK = 0;
   EXIT_FAILED = 1;
   EXIT_INPUT = 2;
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
-  EUREKA_DIR = 'C:\Program Files (x86)\Neos Eureka S.r.l\EurekaLog 7';
+  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
+  EUREKA_DIR = 'C:\Program Files (x86)\Neos Eureka S.r.l\EurekaLog 7';  // dl:ok hardcoded-absolute-path@9929 -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
   EXIT_MARK = 'BUILD_EXITCODE=';
   ERROR_RX = '\) Error: E\d+|Fatal: F\d+';
   ERRORS_SHOWN = 25;
@@ -187,7 +187,7 @@ begin
   for var G: TMatch in TRegEx.Matches(TFile.ReadAllText(pDproj), '(?s)<PropertyGroup(?:\s+Condition="([^"]*)")?\s*>(.*?)</PropertyGroup>') do
   begin
     { Not \b: '_' is a word character, so \bWin32 misses '$(Base_Win32)'. }
-    if TRegEx.IsMatch(G.Groups[1].Value, '(?<![A-Za-z0-9])(' + OTHER_PLATFORMS + ')(?![A-Za-z0-9])', [roIgnoreCase]) then Continue;
+    if TRegEx.IsMatch(G.Groups[1].Value, '(?<![A-Za-z0-9])(' + OTHER_PLATFORMS + ')(?![A-Za-z0-9])', [roIgnoreCase]) then Continue;  // dl:ok regex-created-in-loop@8f6a -- REVIEWED 2026-12-24 PSINFRA26: a short log or uses list, once per build; cost is not measurable
     var M: TMatch:= TRegEx.Match(G.Groups[2].Value, '(?s)<' + PROP_PATH + '>(.*?)</');
     if M.Success then Result.SearchDirs:= Merge(M.Groups[1].Value, PROP_PATH, Result.SearchDirs, ExtractFileDir(TPath.GetFullPath(pDproj)));
     M:= TRegEx.Match(G.Groups[2].Value, '(?s)<' + PROP_NS + '>(.*?)</');
@@ -208,12 +208,12 @@ begin
   begin
     var E: string:= Entry.Trim;
     if E = '' then Continue;
-    var U: TMatch:= TRegEx.Match(E, '^([A-Za-z_][\w\.]*)(?:\s+in\s+''([^'']+)'')?$');
+    var U: TMatch:= TRegEx.Match(E, '^([A-Za-z_][\w\.]*)(?:\s+in\s+''([^'']+)'')?$');  // dl:ok regex-created-in-loop@af88 -- REVIEWED 2026-12-24 PSINFRA26: a short log or uses list, once per build; cost is not measurable
     if not U.Success then raise EDLBBuildInput.CreateFmt('cannot read the uses entry ''%s'' in drag-lint.dpr', [E]);
     if U.Groups.Count > 2 then
-      Result:= Result + Format('  %s in ''%s'','#13#10, [U.Groups[1].Value, TPath.GetFullPath(TPath.Combine(pCliDir, U.Groups[2].Value))])
+      Result:= Result + Format('  %s in ''%s'','#13#10, [U.Groups[1].Value, TPath.GetFullPath(TPath.Combine(pCliDir, U.Groups[2].Value))])  // dl:ok concat-in-loop@57c4 -- REVIEWED 2026-12-24 PSINFRA26: a few hundred short entries at most, once per run
     else
-      Result:= Result + Format('  %s,'#13#10, [U.Groups[1].Value]);
+      Result:= Result + Format('  %s,'#13#10, [U.Groups[1].Value]);  // dl:ok concat-in-loop@de6a -- REVIEWED 2026-12-24 PSINFRA26: a few hundred short entries at most, once per run
   end;
 end;
 
@@ -249,7 +249,7 @@ begin
     [TPath.Combine(pOut, 'dcu-stub'), pOut, TPath.Combine(pRepo, 'tests\tools\stub-engine\StubEngine.dpr')]));
   if not S.Text.Contains(EXIT_MARK + '0') then Exit(FailBuild('stub-engine (log ' + S.LogFile + ')'));
   var Target: string:= TPath.Combine(pOut, 'stub-engine.exe');
-  if TFile.Exists(Target) then TFile.Delete(Target);
+  if TFile.Exists(Target) then TFile.Delete(Target);  // dl:ok stat-gated-destructive@549e -- REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
   TFile.Move(TPath.Combine(pOut, 'StubEngine.exe'), Target);
 end;
 
@@ -354,7 +354,7 @@ begin
     Result:= FailBuild(Format('%s (log %s)', [pOpt.Tester, S.LogFile]));
     var Shown: Integer:= 0;
     for var L: string in S.Text.Split([#10]) do
-      if (Shown < ERRORS_SHOWN) and TRegEx.IsMatch(L, ERROR_RX) then
+      if (Shown < ERRORS_SHOWN) and TRegEx.IsMatch(L, ERROR_RX) then  // dl:ok regex-created-in-loop@5644 -- REVIEWED 2026-12-24 PSINFRA26: a short log or uses list, once per build; cost is not measurable
       begin
         TDLBReport.Say('  ' + L.TrimRight);
         Inc(Shown);
@@ -372,7 +372,7 @@ begin
   if Result <> EXIT_OK then Exit;
   TDLBEngine.StageCompanions(pOpt.Repo, OutDir);
   var Stray: string:= TPath.Combine(OutDir, 'drag-lint.json');
-  if TFile.Exists(Stray) then TFile.Delete(Stray); { a tester run is hermetic: no machine manifest beside it }
+  if TFile.Exists(Stray) then TFile.Delete(Stray); { a tester run is hermetic: no machine manifest beside it }  // dl:ok stat-gated-destructive@7dd6 -- REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
   TDLBReport.Say(Format('DLTESTER_BUILD seconds=%s exe=%s', [TDLBReport.N1(Sw.ElapsedMilliseconds / MS_PER_SEC), Exe]));
 end;
 

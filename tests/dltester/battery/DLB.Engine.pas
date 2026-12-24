@@ -69,7 +69,7 @@ uses
   DLB.Tree;
 
 const
-  SQLITE_SRC = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin64\sqlite3.dll';
+  SQLITE_SRC = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin64\sqlite3.dll';  // dl:ok hardcoded-absolute-path@075f -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
   MANIFEST = 'drag-lint.json';
   CASTLIB = 'casts.castlib';
   RULE_TEXTS: array[0..2] of string = ('builtin-symbols.txt', 'enum-persist-sinks.txt', 'form-object-without-field.exempt.txt');
@@ -122,7 +122,7 @@ begin
   var Dst: string:= TPath.Combine(pDir, 'rules');
   TDirectory.CreateDirectory(Dst);
   for var F: string in TDirectory.GetFiles(Dst) do
-    if IsRuleFile(F) and not TFile.Exists(TPath.Combine(Src, ExtractFileName(F))) then TFile.Delete(F);
+    if IsRuleFile(F) and not TFile.Exists(TPath.Combine(Src, ExtractFileName(F))) then TFile.Delete(F);  // dl:ok stat-gated-destructive@68ce -- REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
   for var F: string in TDirectory.GetFiles(Src) do
     if IsRuleFile(F) or MatchText(ExtractFileName(F), RULE_TEXTS) then SyncFile(F, TPath.Combine(Dst, ExtractFileName(F)));
 end;

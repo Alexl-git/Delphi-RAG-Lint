@@ -33,7 +33,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DLB.Discover,
+  DLB.Discover,  // dl:ok uses-global-census@f8e2 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.Tiers,
   DLT.Process,
   DLT.Paths,

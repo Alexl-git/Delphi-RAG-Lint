@@ -27,7 +27,7 @@ type
   end;
 
   /// <summary>One preparation.</summary>
-  TDLBPrepare = class
+  TDLBPrepare = class  // dl:ok high-response@d821 -- REVIEWED 2026-12-24 PSINFRA26: one driver class per battery phase, RTL file and string calls make up the count
   strict private
     FOpt: TDLBPrepareOptions;
     FWork: string;
@@ -64,7 +64,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLB.Build,
-  DLB.Engine,
+  DLB.Engine,  // dl:ok uses-global-census@0dd2 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.Inputs,
   DLB.Report,
   DLB.Spawn;
@@ -74,7 +74,7 @@ const
   EXIT_MISSING = 1;
   EXIT_USAGE = 2;
   ERRORS_SHOWN = 5;
-  LOADER_SRC = 'C:\Projects\Loader2019';
+  LOADER_SRC = 'C:\Projects\Loader2019';  // dl:ok hardcoded-absolute-path@b43c -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
   DFM_DLL = 'tree-sitter-dfm.dll';
   CLONE = 'CLIENT-Micronite2027.sqlite';
   MSBUILD = 'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal ';
@@ -124,7 +124,7 @@ begin
   if (FLastLog = '') or not TFile.Exists(FLastLog) then Exit;
   var Shown: Integer:= 0;
   for var L: string in TFile.ReadAllLines(FLastLog, TEncoding.ANSI) do
-    if (Shown < ERRORS_SHOWN) and TRegEx.IsMatch(L, 'Error|Fatal') then
+    if (Shown < ERRORS_SHOWN) and TRegEx.IsMatch(L, 'Error|Fatal') then  // dl:ok regex-created-in-loop@c3a2 -- REVIEWED 2026-12-24 PSINFRA26: a short log or uses list, once per build; cost is not measurable
     begin
       Say('  ' + L);
       Inc(Shown);
@@ -159,7 +159,7 @@ begin
     Need('tests\calls.sqlite',
       procedure
       begin
-        if TFile.Exists(FOpt.Exe) and TFile.Exists(Repo('tests\calls.sqlite')) then TFile.Delete(Repo('tests\calls.sqlite'));
+        if TFile.Exists(FOpt.Exe) and TFile.Exists(Repo('tests\calls.sqlite')) then TFile.Delete(Repo('tests\calls.sqlite'));  // dl:ok stat-gated-destructive@9618 -- REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
         Engine(['index', Repo('tests\fixtures\Calls.pas'), '--db', Repo('tests\calls.sqlite')]);
       end);
   if Wants('stub') then
@@ -205,7 +205,7 @@ begin
 end;
 
 { Optional data a twin skips without. A source that is not there is no error of this step: the battery lists it as INPUT-MISSING. }
-procedure TDLBPrepare.Inputs;
+procedure TDLBPrepare.Inputs;  // dl:ok method-could-be-static@a663 -- REVIEWED 2026-12-24 PSINFRA26: one of the prepare steps, called like its siblings
 begin
   var Root: string:= TDLBInputs.InputsRoot;
   TDirectory.CreateDirectory(Root);

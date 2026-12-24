@@ -84,7 +84,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   System.Generics.Collections,
-  DLB.Discover,
+  DLB.Discover,  // dl:ok uses-global-census@f8e2 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.Report;
 
 type
@@ -104,7 +104,7 @@ const
   CSV_SECONDS = 3;
   RULES: array[0..4] of TRule = (
     (Id: 'gui'; Name: ''; Code: 'MainWindowHandle|SendKeys|UIAutomation|EnumWindows|FindWindow|LVM_GETITEMCOUNT|WM_GETTEXT|drive-[a-z-]+\.ps1|drag-lint-view\.exe|\bDLView\.exe'; Reason: 'GUI driver (window handles / a GUI exe)'),
-    (Id: 'realdb'; Name: ''; Code: 'C:\\Projects\\(?!Delphi-RAG-lint\\)[^''"\r\n]*\.(sqlite|dproj)|src\\(cli|delphi-plugin)\\_D-RAG\\|\\\.drag-lint\\library-Win(32|64)[^''"\r\n]*\.sqlite|MicroniteMW1Service'; Reason: 'needs a real project or library DB'),
+    (Id: 'realdb'; Name: ''; Code: 'C:\\Projects\\(?!Delphi-RAG-lint\\)[^''"\r\n]*\.(sqlite|dproj)|src\\(cli|delphi-plugin)\\_D-RAG\\|\\\.drag-lint\\library-Win(32|64)[^''"\r\n]*\.sqlite|MicroniteMW1Service'; Reason: 'needs a real project or library DB'),  // dl:ok hardcoded-absolute-path@510e -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
     (Id: 'python'; Name: ''; Code: 'Get-Command\s+python|&\s*[''"]?(python3?|py)(\.exe)?[''"]?\s|python3?\.exe|\bpy\.exe'; Reason: 'runs python'),
     (Id: 'node'; Name: ''; Code: 'Get-Command\s+(node|npm|npx)\b|&\s*[''"]?(node|npm|npx)(\.exe|\.cmd)?[''"]?\s|\bnode\.exe|\bnpm(\.cmd)?\s+(test|run|install|ci)\b|\bnpx\s'; Reason: 'runs node'),
     (Id: 'soak'; Name: 'soak|scaling|stress|_load_'; Code: ''; Reason: 'load / soak / scaling guard'));

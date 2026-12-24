@@ -10,7 +10,7 @@ interface
 uses
   System.SysUtils,
   System.Generics.Collections,
-  DLB.Load,
+  DLB.Load,  // dl:ok uses-global-census@b5f5 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.Spawn,
   DLB.TestXml;
 
@@ -57,29 +57,29 @@ type
   TDLBShard = class
   public
     /// <summary>Category, or the selection of a narrowed run.</summary>
-    Name: string;
+    Name: string;  // dl:ok public-field@bc8e -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Filter arguments.</summary>
-    Argv: TArray<string>;
+    Argv: TArray<string>;  // dl:ok public-field@cd34 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Cap in minutes.</summary>
-    CapMin: Integer;
+    CapMin: Integer;  // dl:ok public-field@15c9 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Working folder.</summary>
-    Dir: string;
+    Dir: string;  // dl:ok public-field@e0ed -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>NUnit XML.</summary>
-    Xml: string;
+    Xml: string;  // dl:ok public-field@377c -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>stdout file; stderr = this + '.err'.</summary>
-    Log: string;
+    Log: string;  // dl:ok public-field@5e98 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>The process; nil before the start and after the end.</summary>
-    Child: TDLBChild;
+    Child: TDLBChild;  // dl:ok public-field@9686 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Counts. A shard that died or was killed counts as ONE failed test: how many it would have run is not known.</summary>
-    Pass, Fail, Skip: Integer;
+    Pass, Fail, Skip: Integer;  // dl:ok public-field@ce58 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>PASS, SKIP (nothing was checked), FAIL, TIMEOUT; '' = never ran.</summary>
-    State: string;
+    State: string;  // dl:ok public-field@0bdf -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Exit code; '' when killed or not started.</summary>
-    ExitCode: string;
+    ExitCode: string;  // dl:ok public-field@cf21 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Elapsed seconds.</summary>
-    Seconds: Double;
+    Seconds: Double;  // dl:ok public-field@6efb -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>The test cases.</summary>
-    Cases: TArray<TDLBTestCase>;
+    Cases: TArray<TDLBTestCase>;  // dl:ok public-field@5656 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Ends the process when it still runs.</summary>
     destructor Destroy; override;
     /// <summary>All tests of the shard.</summary>
@@ -89,7 +89,7 @@ type
 
   /// <summary>One run of a tester.</summary>
   /// <remarks>Create, MakePlan, Execute, Free; Main does it all.</remarks>
-  TDLBTesterRun = class
+  TDLBTesterRun = class  // dl:ok high-response@e494 -- REVIEWED 2026-12-24 PSINFRA26: one driver class per battery phase, RTL file and string calls make up the count
   strict private
     FOpt: TDLBTestOptions;
     FShards: TObjectList<TDLBShard>;
@@ -165,7 +165,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLB.Build,
-  DLB.Discover,
+  DLB.Discover,  // dl:ok uses-global-census@f8e2 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.Engine,
   DLB.Inputs,
   DLB.Report,
@@ -191,7 +191,7 @@ const
   AREAREG_TEST = 'DLT.SelfTest.AreaReg.TDLAreaRegCases.NoAreaRanZeroTestsInTheBatteryReport';
   GUI_UNITS = '\bDLT\.(GuiDriver|GuiStop|OwnStation)\b';
   { the dev machines' Graphviz }
-  DEV_GRAPHVIZ = 'C:\Projects\GraphWiz';
+  DEV_GRAPHVIZ = 'C:\Projects\GraphWiz';  // dl:ok hardcoded-absolute-path@95d5 -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
   { a released engine, read only, for the twins that compare with one from before 1.63 }
   OLD_ENGINE = '\TEMP\rel-1.62.0-alpha\drag-lint-v1.62.0-alpha-win64\drag-lint.exe';
 
@@ -444,7 +444,7 @@ begin
     TDirectory.CreateDirectory(FP4Dir);
     FP4File:= TPath.Combine(FP4Dir, 'results.tsv');
   end;
-  if TFile.Exists(FP4File) then TFile.Delete(FP4File); { evidence of another build is no evidence }
+  if TFile.Exists(FP4File) then TFile.Delete(FP4File); { evidence of another build is no evidence }  // dl:ok stat-gated-destructive@c15b -- REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
   SetEnv('DLTESTER_P4_RESULTS', FP4File);
   SetEnv('DLTESTER_RESULTS', FP4File);
   Say(Format('DLTESTER %s mode=exe P4 evidence: %s (shard %s runs last)', [FOpt.Tester, FP4File, PARITY_SHARD]));
@@ -664,7 +664,7 @@ begin
   if GetEnvironmentVariable('DRAGLINT_LAYOUT') = '' then SetEnv('DRAGLINT_LAYOUT', 'v1');
   FWork:= FOpt.WorkDir;
   if FWork = '' then
-    FWork:= TPath.Combine(TPath.GetTempPath, Format('dltester-run-%d-%s', [GetCurrentProcessId, TGUID.NewGuid.ToString.Substring(1, 8)]));
+    FWork:= TPath.Combine(TPath.GetTempPath, Format('dltester-run-%d-%s', [GetCurrentProcessId, TGUID.NewGuid.ToString.Substring(1, 8)]));  // dl:ok magic-literal@502c -- REVIEWED 2026-12-24 PSINFRA26: 8 GUID characters make the temp folder name unique and short
   TDirectory.CreateDirectory(FWork);
   Result:= EXIT_FATAL;
   try

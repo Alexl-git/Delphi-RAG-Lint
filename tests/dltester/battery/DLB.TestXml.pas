@@ -77,12 +77,12 @@ end;
 function Decode(const pText: string): string;
 begin
   var Raw: string:= pText.Replace('<![CDATA[', '').Replace(']]>', '');
-  if Pos('&', Raw) = 0 then Exit(Raw);
+  if Pos('&', Raw) = 0 then Exit(Raw);  // dl:ok pos-for-contains@9ba9 -- REVIEWED 2026-12-24 PSINFRA26: fast exit before the regex, reads as intended
   Result:= '';
   var From: Integer:= 1;
   for var M: TMatch in TRegEx.Matches(Raw, '&(#[xX][0-9A-Fa-f]{1,5}|#\d{1,6}|lt|gt|quot|apos|amp);') do
   begin
-    Result:= Result + Copy(Raw, From, M.Index - From) + EntityText(M.Groups[1].Value);
+    Result:= Result + Copy(Raw, From, M.Index - From) + EntityText(M.Groups[1].Value);  // dl:ok concat-in-loop@790a -- REVIEWED 2026-12-24 PSINFRA26: a few hundred short entries at most, once per run
     From:= M.Index + M.Length;
   end;
   Result:= Result + Copy(Raw, From);

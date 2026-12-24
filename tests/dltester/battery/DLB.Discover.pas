@@ -33,7 +33,7 @@ type
     /// <summary>Wall-clock budget in seconds (set by the battery).</summary>
     Budget: Integer;
     /// <summary>Shard: its passed, failed and skipped tests.</summary>
-    TestPass, TestFail, TestSkip: Integer;
+    TestPass, TestFail, TestSkip: Integer;  // dl:ok public-field@3a9e -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>The running child (nil before start and after reaping).</summary>
     Child: TDLBChild;
     /// <summary>PASS / SKIP / FAIL / TIMEOUT; '' = no result.</summary>
