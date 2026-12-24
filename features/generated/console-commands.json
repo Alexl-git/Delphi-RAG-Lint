@@ -7385,10 +7385,10 @@
       "groupId": "editor-integration",
       "entry": "workspace-index",
       "title": "workspace index",
-      "about": "Indexes every project registered in a .drag-lint-workspace.json workspace config in one pass",
+      "about": "Indexes every project of a .drag-lint-workspace.json config in one pass: each project into its own index, scan_dir folders into the workspace index",
       "wikiPage": "workspace-index",
       "usage": "workspace index [--config <.drag-lint-workspace.json>]",
-      "summary": "Indexes every project registered in a .drag-lint-workspace.json workspace config in one pass",
+      "summary": "Indexes every project of a .drag-lint-workspace.json config in one pass: each project into its own index, scan_dir folders into the workspace index",
       "writes": true,
       "params": [
         {

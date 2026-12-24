@@ -885,6 +885,9 @@ uses
   DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
   DLT.Area.V250ambighint25 in 'areas\v250ambighint25\DLT.Area.V250ambighint25.pas',
   DLT.V250ambighint25.Hint in 'areas\v250ambighint25\DLT.V250ambighint25.Hint.pas';
+  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.Area.V250workspaceidx25 in 'areas\v250workspaceidx25\DLT.Area.V250workspaceidx25.pas',
+  DLT.V250workspaceidx25.Index in 'areas\v250workspaceidx25\DLT.V250workspaceidx25.Index.pas';
 
 const
   EXIT_FAILED = 1;

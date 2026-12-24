@@ -1651,7 +1651,7 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `wiki` | [dl:wiki concept blocks](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Wiki-Blocks-Authoring) | The format of a dl:wiki block -- the concept notes the wiki verb reads | index |
 | `wiring` | [Show Wiring (Spring4D DI + DFM events)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Show-Wiring-Spring4D-DI-DFM-events) | Surfaces bindings the compiler does not make obvious: Spring4D container registrations and DFM event hookups for a type |  |
 | `workspace add` | [workspace add](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/workspace-add) | Registers a project file into a .drag-lint-workspace.json workspace config, so multi-project workspace commands know about it |  |
-| `workspace index` | [workspace index](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/workspace-index) | Indexes every project registered in a .drag-lint-workspace.json workspace config in one pass |  |
+| `workspace index` | [workspace index](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/workspace-index) | Indexes every project of a .drag-lint-workspace.json config in one pass: each project into its own index, scan_dir folders into the workspace index |  |
 | `workspace status` | [workspace status](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/workspace-status) | Reports the status of every project registered in a .drag-lint-workspace.json workspace config |  |
 <!-- dl:registry:end agent-verbs -->
 
