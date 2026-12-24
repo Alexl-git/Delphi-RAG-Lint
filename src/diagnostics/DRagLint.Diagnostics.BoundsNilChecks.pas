@@ -9188,7 +9188,7 @@ end;
 
 { Every value the local routine ACall names can return (AOutArg -1: each `Result := e` and `Exit(e)` of
   its one body) or leave in its argument number AOutArg, plus AOff, is on the side AQ asks for. }
-function TBnRun.CalleeSide(const ACall: TTSNode; const AQ: TSideQ; AOff, ADepth, AOutArg: Integer): Boolean;  // dl:ok too-many-exit-points@2b56 -- REVIEWED 2026-11-23 SLZ-IDXFP: guard clauses per syntax shape; each early exit is a classification
+function TBnRun.CalleeSide(const ACall: TTSNode; const AQ: TSideQ; AOff, ADepth, AOutArg: Integer): Boolean;  // dl:ok too-many-exit-points@2b56, separate-query-from-modifier@945a, data-clump@945a -- REVIEWED 2026-11-23 SLZ-IDXFP: guard clauses per syntax shape; each early exit is a classification; REVIEWED 2026-12-24 SELFLZ26: the write is the reading budget and the saved context of the call; REVIEWED 2026-12-24 SELFLZ26: question, offset and depth are the state of one recursive descent and change separately per step
 var
   Def, Args, Ent, OldAccess: TTSNode;
   Nm, Key, Target: string;

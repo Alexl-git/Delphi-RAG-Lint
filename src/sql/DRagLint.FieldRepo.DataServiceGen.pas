@@ -320,7 +320,7 @@ begin
   Result:= if Assigned(pResolver) and (pResolver(pClass) <> '') then 'the index' else '';
 end;
 
-function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@71cd -- REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind; 2.6 + pDomainBinds, 10 now; was v160 ORMGEN3): trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one
+function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@71cd, data-clump@0574 -- REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind; 2.6 + pDomainBinds, 10 now; was v160 ORMGEN3): trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one; REVIEWED 2026-12-24 SELFLZ26: the entry points of the generator verbs share the trailing optional arguments of the command line
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm; const pResolver: TOrmUnitResolver;
   const pSearchDirs: TArray<string>; pSkipped: TStrings; const pTimeStampBind: string;
   const pDomainBinds: TArray<TOrmDomainBind>): TArray<TOrmFileChange>;
