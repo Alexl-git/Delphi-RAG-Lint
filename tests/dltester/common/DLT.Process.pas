@@ -51,15 +51,19 @@ type
     /// <param name="pExitCode">The exit code of the run.</param>
     /// <param name="pStdOut">Captured stdout.</param>
     /// <param name="pStdErr">Captured stderr.</param>
+    /// <param name="pWorkDir">The run's working folder, for a relative --output path; '' = the current folder.</param>
     /// <returns>A one-line reason, '' for a healthy run or a verb the guard does not cover.</returns>
-    class function CrashReason(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string): string;
+    /// <remarks>With --output FILE (or --out / --report) the engine writes the JSON to FILE and leaves stdout empty, so the
+    /// FILE is judged: a missing, empty or non-JSON file is a crash like empty stdout is.</remarks>
+    class function CrashReason(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string; const pWorkDir: string = ''): string;
     /// <summary>Fails the running test when CrashReason is not empty.</summary>
     /// <param name="pArgs">As CrashReason.</param>
     /// <param name="pExitCode">As CrashReason.</param>
     /// <param name="pStdOut">As CrashReason.</param>
     /// <param name="pStdErr">As CrashReason.</param>
+    /// <param name="pWorkDir">As CrashReason.</param>
     /// <exception cref="ETestFailure">The run crashed (DUnitX Assert.Fail).</exception>
-    class procedure Verify(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string);
+    class procedure Verify(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string; const pWorkDir: string = '');
   end;
 
   /// <summary>Spawns one child process with captured output and a hard timeout.</summary>
@@ -193,6 +197,7 @@ uses
   Winapi.Windows,
   System.IOUtils,
   System.SyncObjs,
+  System.RegularExpressions,
   System.StrUtils,
   DUnitX.TestFramework,
   DLT.WorkDir;
@@ -356,14 +361,14 @@ begin
   Result.StdErr:= ReadAndDrop(ErrPath) + StartFailureHint(pExe, Result.ExitCode);
   var Base: string:= LowerCase(ExtractFileName(pExe));
   if not pAllowCrash and not Result.TimedOut and (Base.StartsWith('drag-lint') or Base.StartsWith('dltester')) then
-    TDLCrashGuard.Verify(pArgs, Result.ExitCode, Result.StdOut, Result.StdErr);
+    TDLCrashGuard.Verify(pArgs, Result.ExitCode, Result.StdOut, Result.StdErr, pWorkDir);
 end;
 
 { TDLCrashGuard }
 
-class function TDLCrashGuard.CrashReason(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string): string;
+class function TDLCrashGuard.CrashReason(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string; const pWorkDir: string): string;
 const
-  USAGE_PREFIX = 'FATAL: Unknown argument';
+  USAGE_ERROR = '^\s*FATAL: (\w+: )?Unknown argument'; { the engine prints the exception class first: FATAL: EArgumentException: Unknown argument: --x }
 begin
   Result:= '';
   { the verb is the first argument that is not a /switch (a cmd.exe stub engine of the self-test is run as /c lint ...) }
@@ -371,19 +376,28 @@ begin
   while (VerbAt < Length(pArgs)) and pArgs[VerbAt].StartsWith('/') do Inc(VerbAt);
   if (VerbAt >= Length(pArgs)) or not MatchText(pArgs[VerbAt], ['lint', 'lint-all', 'query']) then Exit;
   for var L: string in pStdErr.Split([#10]) do
-    if L.TrimLeft.StartsWith('FATAL:') and not L.TrimLeft.StartsWith(USAGE_PREFIX) then
+    if L.TrimLeft.StartsWith('FATAL:') and not TRegEx.IsMatch(L, USAGE_ERROR) then
       Exit('engine printed ' + Copy(L.Trim, 1, 160) + ' (exit ' + IntToStr(pExitCode) + ')');
   var Json: Boolean:= False;
-  for var A: string in pArgs do
-    if A = '--json' then Json:= True;
+  var OutFile: string:= '';
+  for var I: Integer:= 0 to High(pArgs) do
+  begin
+    if pArgs[I] = '--json' then Json:= True;
+    if (I < High(pArgs)) and MatchStr(pArgs[I], ['--output', '--out', '--report']) then OutFile:= pArgs[I + 1];
+  end;
   var Out: string:= pStdOut.Trim;
+  if Json and (OutFile <> '') then
+  begin
+    if pWorkDir <> '' then OutFile:= TPath.Combine(pWorkDir, OutFile);
+    Out:= if TFile.Exists(OutFile) then TFile.ReadAllText(OutFile).Trim else '';
+  end;
   if Json and (pExitCode in [0, 1]) and ((Out = '') or not CharInSet(Out[1], ['[', '{'])) then
     Result:= '--json output is not JSON (exit ' + IntToStr(pExitCode) + '): ' + Copy(Out, 1, 80);
 end;
 
-class procedure TDLCrashGuard.Verify(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string);
+class procedure TDLCrashGuard.Verify(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string; const pWorkDir: string);
 begin
-  var Why: string:= CrashReason(pArgs, pExitCode, pStdOut, pStdErr);
+  var Why: string:= CrashReason(pArgs, pExitCode, pStdOut, pStdErr, pWorkDir);
   if Why <> '' then
     Assert.Fail('ENGINE CRASH (FATALGUARD25; an absence check over this run would pass vacuously): ' + Why
       + '. A test that expects the crash passes pAllowCrash=True.');

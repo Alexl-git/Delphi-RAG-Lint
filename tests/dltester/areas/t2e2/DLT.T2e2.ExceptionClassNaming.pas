@@ -143,7 +143,8 @@ begin
   FO.Rec('ApostropheDeleted', OnOut.Contains('EInternalErrorCantIdentifyButton'), 'splitting on the apostrophe loses the negation');
   var Names: TList<string>:= TList<string>.Create;
   try
-    for var M: TMatch in TRegEx.Matches(OnOut, '\bE[A-Za-z][A-Za-z0-9]*\b') do
+    // without the scratch folder: a piece of its random name (E12...) is no class name
+    for var M: TMatch in TRegEx.Matches(StringReplace(OnOut, FWork, '', [rfReplaceAll, rfIgnoreCase]), '\bE[A-Za-z][A-Za-z0-9]*\b') do
       if (M.Value <> 'Exception') and not Names.Contains(M.Value) then
         Names.Add(M.Value);
     var Illegal: string:= '';

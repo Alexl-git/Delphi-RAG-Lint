@@ -52,7 +52,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TT4e6Fx:= TT4e6Fx.Create('t4e6configbuild');
   try
-    for var D: string in ['config', 'index', 'project', 'core', 'preprocess'] do
+    for var D: string in ['config', 'index', 'project', 'core', 'preprocess', 'common'] do
       Fx.CopyFixture('src\' + D, 'src\' + D);
     var B: TDLProcResult:= TT4eDcc.MsBuild(Fx.P('src\config\drag-lint-config.dproj'), 'Debug', 'Win64');
     var Ok: Boolean:= B.Both.Contains('BUILD_EXITCODE=0');

@@ -835,7 +835,7 @@ begin
     var GuiDir: string:= Fx.P('gui');
     TDirectory.CreateDirectory(TPath.Combine(GuiDir, 'dcu'));
     // msbuild runs on a scratch copy of src\config and the folders its search path names: nothing is written into the tree
-    for var SrcSub: string in ['config', 'index', 'project', 'core', 'preprocess'] do
+    for var SrcSub: string in ['config', 'index', 'project', 'core', 'preprocess', 'common'] do
       Fx.CopyFixture('src\' + SrcSub, 'guisrc\src\' + SrcSub);
     var G: TDLProcResult:= TT4e6.GatedBat(Work, ['cd /d "' + Fx.P('guisrc\src\config') + '"',
       'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /p:DCC_ExeOutput="' + GuiDir + '" /p:DCC_DcuOutput="' + GuiDir +

@@ -26,6 +26,8 @@ type
     [Test]
     [TestCaseProvider('DLTC4Checks')]
     procedure T1ScopedCallsCheck(const pId: string);
+    /// <summary>The files.size comparison ignores the clock-dependent racy sign and nothing else: another byte count still differs.</summary>
+    [Test] procedure SizeSignIgnoredRealSizeReported;
   end;
 
 implementation
@@ -105,7 +107,17 @@ begin
       Result:= Result + (if Result = '' then '' else ' / ') + Trim(L);
 end;
 
-/// <summary>The runner's Dump-All: every table but schema_meta, every column, rows sorted, files.parsed_at volatile, null shown as a marker, the scratch path as a placeholder.</summary>
+/// <summary>files.size without its racy-stamp sign: -size-1 marks a read in the write's own second (2.1 STAMPHASH), so
+/// the sign depends on the clock and the size does not (the same rule as tools\measure\index_db_diff.ps1).</summary>
+/// <param name="pText">The stored size as text.</param>
+/// <returns>The byte count; any other text (null, not a number) unchanged.</returns>
+function StableSize(const pText: string): string;
+begin
+  var Size: Int64;
+  Result:= (if TryStrToInt64(pText, Size) and (Size < 0) then IntToStr(-Size - 1) else pText);
+end;
+
+/// <summary>The runner's Dump-All: every table but schema_meta, every column, rows sorted, files.parsed_at volatile, files.size without its clock-dependent sign, null shown as a marker, the scratch path as a placeholder.</summary>
 /// <returns>Table name -> dump text.</returns>
 function DumpAll(const pS: TScope; const pDb: string): TDictionary<string, string>;
 begin
@@ -121,11 +133,15 @@ begin
       var J: TJSONValue:= (if B < 0 then nil else TJSONObject.ParseJSONValue(Txt.Substring(B)));
       try
         var Skip: Integer:= -1;
+        var SizeCol: Integer:= -1;
         var Cols: TJSONValue:= (if J = nil then nil else J.FindValue('columns'));
         if (Name = 'files') and (Cols is TJSONArray) then
           for var K: Integer:= 0 to TJSONArray(Cols).Count - 1 do
-            if C4Str(TJSONArray(Cols).Items[K], 'name') = 'parsed_at' then
-              Skip:= K;
+          begin
+            var ColName: string:= C4Str(TJSONArray(Cols).Items[K], 'name');
+            if ColName = 'parsed_at' then Skip:= K;
+            if ColName = 'size' then SizeCol:= K;
+          end;
         var Rs: TJSONValue:= (if J = nil then nil else J.FindValue('rows'));
         if Rs is TJSONArray then
           for var R: TJSONValue in TJSONArray(Rs) do
@@ -135,7 +151,7 @@ begin
             if R is TJSONArray then
               for var V: TJSONValue in TJSONArray(R) do
               begin
-                Cells:= Cells + [(if Idx = Skip then '<volatile>' else if V is TJSONNull then '<null>' else V.Value)];
+                Cells:= Cells + [(if Idx = Skip then '<volatile>' else if V is TJSONNull then '<null>' else if Idx = SizeCol then StableSize(V.Value) else V.Value)];
                 Inc(Idx);
               end;
             Lines.Add(string.Join('|', Cells));
@@ -269,6 +285,14 @@ end;
 procedure TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck(const pId: string);
 begin
   FRec.AssertCheck(pId);
+end;
+
+procedure TDLT3s8ScopedCallsAllTablesGuardTest.SizeSignIgnoredRealSizeReported;
+begin
+  Assert.AreEqual(StableSize('236'), StableSize('-237'), 'the same 236 bytes, read in the write''s own second');
+  Assert.AreNotEqual(StableSize('237'), StableSize('-237'), 'a real size difference');
+  Assert.AreEqual('-1', '-' + StableSize('-2'), 'size 1 stored racy');
+  Assert.AreEqual('<null>', StableSize('<null>'), 'text stays');
 end;
 
 initialization

@@ -20,6 +20,8 @@ type
   public
     /// <summary>CrashReason flags FATAL stderr and non-JSON --json output, and nothing healthy (positive controls included).</summary>
     [Test] procedure ReasonClassifiesRuns;
+    /// <summary>With --output FILE the file is judged, not the empty stdout: JSON in it is healthy; a missing, empty or non-JSON file is a crash.</summary>
+    [Test] procedure OutputFileIsJudged;
     /// <summary>A stub engine printing FATAL and exiting 3 fails an absence check; pAllowCrash opts out; a healthy stub passes.</summary>
     [Test] procedure StubCrashFailsTheTest;
   end;
@@ -43,8 +45,29 @@ begin
   Assert.AreEqual('', TDLCrashGuard.CrashReason(['lint', '--json'], 1, '[]', ''), 'empty finding array is healthy');
   Assert.AreEqual('', TDLCrashGuard.CrashReason(['lint', '--json'], 1, '[{"rule":"x"}]', ''), 'findings are healthy');
   Assert.AreEqual('', TDLCrashGuard.CrashReason(['lint', '--bogus'], 3, '', 'FATAL: Unknown argument: --bogus'), 'usage error is not a crash');
+  Assert.AreEqual('', TDLCrashGuard.CrashReason(['lint', '--bogus'], 3, '', 'FATAL: EArgumentException: Unknown argument: --bogus'), 'usage error as the engine prints it');
+  Assert.AreEqual('', TDLCrashGuard.CrashReason(['lint', '--shared-db', 'x'], 3, '', 'FATAL: Exception: Unknown argument: --shared-db (lint-all only)'), 'option of another verb');
+  Assert.AreNotEqual('', TDLCrashGuard.CrashReason(['lint', 'x.pas'], 3, '', 'FATAL: EAccessViolation: read of Unknown argument'), 'a crash that only mentions the words');
   Assert.AreEqual('', TDLCrashGuard.CrashReason(['index', 'x'], 3, '', 'FATAL: EFoo'), 'verb outside lint/lint-all/query');
   Assert.AreEqual('', TDLCrashGuard.CrashReason(['lint', 'x.pas'], 0, 'text report', ''), 'text mode is not JSON-checked');
+end;
+
+procedure TDLCrashGuardCases.OutputFileIsJudged;
+begin
+  var Dir: string:= TPath.Combine(TDLWorkDir.Root, 'crashguard-' + TDLWorkDir.UniqueTag);
+  TDirectory.CreateDirectory(Dir);
+  try
+    var Args: TArray<string>:= ['lint-all', '--json', '--output', 'out.json'];
+    Assert.AreNotEqual('', TDLCrashGuard.CrashReason(Args, 1, '', '', Dir), 'no file written');
+    TFile.WriteAllText(TPath.Combine(Dir, 'out.json'), '');
+    Assert.AreNotEqual('', TDLCrashGuard.CrashReason(Args, 1, '', '', Dir), 'empty file');
+    TFile.WriteAllText(TPath.Combine(Dir, 'out.json'), 'half a rep');
+    Assert.AreNotEqual('', TDLCrashGuard.CrashReason(Args, 1, '', '', Dir), 'non-JSON file');
+    TFile.WriteAllText(TPath.Combine(Dir, 'out.json'), '[]');
+    Assert.AreEqual('', TDLCrashGuard.CrashReason(Args, 1, '', '', Dir), 'JSON in the file is healthy');
+  finally
+    TDirectory.Delete(Dir, True);
+  end;
 end;
 
 procedure TDLCrashGuardCases.StubCrashFailsTheTest;
