@@ -68,7 +68,7 @@
     "version": "2.4.0"
   },
   "features/butterfly.md": {
-    "hash": "a171bcaf4fe3189bc7e4ab3c85aa6ef42dd28338b14bc5980616370867f06825",
+    "hash": "1ceff96e382f1a5ced644a9041c3dfa0858102fcee410fb93522e6fd24141f1e",
     "version": "2.4.0"
   },
   "features/call-graph-butterfly.md": {
@@ -132,7 +132,7 @@
     "version": "2.4.0"
   },
   "features/compare.md": {
-    "hash": "157c598d88a675716ab2358b6b45748e6c1a642e4daffb437f644d31988df937",
+    "hash": "34ef2a396fb84ee2ae655f7ff535e9445eeb5d5ed37b5dd9e016b3e582d69035",
     "version": "2.4.0"
   },
   "features/compile-buffer-unsaved.md": {
@@ -460,7 +460,7 @@
     "version": "2.4.0"
   },
   "features/explain.md": {
-    "hash": "84d1160be86cde59e2dfa085fd12df8b18cdce6367b18f90b0d5845784b63112",
+    "hash": "2351ef71397a102e133ec1a119fb1f909d8f24684f38e7892ef40b55e532ac28",
     "version": "2.4.0"
   },
   "features/explorer.md": {
@@ -792,7 +792,7 @@
     "version": "2.4.0"
   },
   "features/lint-tree.md": {
-    "hash": "470e126517bb9e17c479023fdbb823e3024602f0a101a51f40adfef015d4025e",
+    "hash": "acbceefe7cc7da169de6c1de0231b4947b01e30ca0ccb8a0c6f5c37c1abd0fcc",
     "version": "2.4.0"
   },
   "features/lock-misuse-rules.md": {
@@ -952,7 +952,7 @@
     "version": "2.4.0"
   },
   "features/project-settings.md": {
-    "hash": "f7dce5d7db29d56c295bdd1b7d197cc2d1d299ffc41dab0be617379acb780bf0",
+    "hash": "31d9f5bf5dbab28bd5ad57d96bcc3ca197beb561a01d8a97a7642fe6336fb820",
     "version": "2.4.0"
   },
   "features/proptree.md": {
@@ -1132,7 +1132,7 @@
     "version": "2.4.0"
   },
   "features/repo-read-origins.md": {
-    "hash": "3a98b9f4a5cab6d9f8c8d3432eec5786dba219baff75380e68798bcfea0f36f1",
+    "hash": "2da083c112c3ad485e7c125a84ffdd43f99d20e803fb4020b83a44bc0c383e14",
     "version": "2.4.0"
   },
   "features/repo-regen-db.md": {

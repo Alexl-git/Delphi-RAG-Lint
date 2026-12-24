@@ -67,6 +67,11 @@
           "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
+          "name": "--out-root",
+          "arg": "<dir>",
+          "summary": "root folder the compare output is written under."
+        },
+        {
           "name": "--open",
           "summary": "open the result in the default application when done."
         },
@@ -131,9 +136,9 @@
     "build": "1.26.7-alpha"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-24",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.4.0",
     "surfaceHash": "cfc371bfe6954799e2e9988e7dc02a9462c458f2764898b86a96ac374d8b82c4"
   }
 }

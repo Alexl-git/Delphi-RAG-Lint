@@ -3994,7 +3994,7 @@
         {
           "name": "--format",
           "arg": "json",
-          "help": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text.",
+          "help": "same as --json: print the explanation as JSON.",
           "kind": "enum",
           "values": ["json"]
         },
@@ -7194,7 +7194,7 @@
         {
           "name": "--render",
           "arg": "<folder>",
-          "help": "folder the rendered graph (SVG and the dot source) is written to; needs Graphviz.",
+          "help": "Graphviz lays the chart out into a bundle in this folder: index.html, graph.svg, graph.png; exit 3 and a DOT file without Graphviz.",
           "kind": "path-dir"
         },
         {
@@ -10621,7 +10621,7 @@
         {
           "name": "--repo",
           "arg": "<file>",
-          "help": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes.",
+          "help": "the repository file to read; give this or --project.",
           "kind": "path-file",
           "required": true,
           "alternative": true
@@ -10629,7 +10629,7 @@
         {
           "name": "--project",
           "arg": "<project file>",
-          "help": "the Delphi project (.dproj) whose compile closure and index database the command works on.",
+          "help": "the project file the repository is found from; give this or --repo.",
           "kind": "path-file",
           "required": true,
           "alternative": true

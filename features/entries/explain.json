@@ -25,6 +25,11 @@
           "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
+          "name": "--format",
+          "arg": "json",
+          "summary": "same as --json: print the explanation as JSON."
+        },
+        {
           "name": "--rules-dir",
           "arg": "<dir>",
           "summary": "folder holding the rule definition files; default: rules\\ next to the exe."
@@ -51,9 +56,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-24",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.4.0",
     "surfaceHash": "acdc4cb4e3bc2de65ef0defe5e9b4bfd85dcf2d7011de5636d6fb065754d5373"
   }
 }
