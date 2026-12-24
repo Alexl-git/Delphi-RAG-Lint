@@ -6552,6 +6552,16 @@ var
       if SameText(U, ARef.NameText) or StartsText(ARef.NameText + '.', U) then Exit(True);
   end;
 
+  { 2.6 XFP26-3: is ARef used as a type: cast or called (`TObject(X)`), or asked to construct (`TObject.Create`)? No
+    enum value can stand there. The index need not hold System's own TObject, so the name alone does not tell. }
+  function AtTypeUse(const ARef: TReference): Boolean;
+  const
+    CCreate = '.Create';
+  begin
+    var After: string:= TrimLeft(Copy(SourceLine(ARef.StartLine), RefEnd(ARef), MaxInt));
+    Result:= StartsStr('(', After) or StartsText(CCreate, After);
+  end;
+
   { The type the site's TARGET expects, from the source line and the refs on
     it: the LHS of ':=' (a write ref), or the other operand of '=', '<>' or
     'in' (the element type of a 'set of T'). Only an operator standing ALONE
@@ -6624,6 +6634,7 @@ begin
       var Vals: TArray<TScopedVal>:= ScopedValuesNamed(R.NameText);
       if Vals = nil then Continue;
       if AtUnitHead(R) then Continue;
+      if AtTypeUse(R) then Continue;
       var Bound: TSymbol:= Default(TSymbol);
       if R.SymbolId > 0 then Bound:= AStore.GetSymbolById(R.SymbolId);
       { An index parsed before E14 may still bind the bare name to the scoped

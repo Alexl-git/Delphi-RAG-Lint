@@ -3,7 +3,7 @@ unit DLT.V260xfp261.PureResult;
 /// <summary>XFP26-3: discarded-effect-free-result says "the call does nothing" only when that holds for every method the
 /// call can run. A call bound to a pure virtual method with an override that writes is silent, a stream or list method
 /// whose result is ignored is silent, and a pure function -- plain, virtual without a writing override, or reached by
-/// `inherited` -- still fires. enum-bare-read-scoped stays silent on the first segment of a unit-qualified call, and
+/// `inherited` -- still fires. enum-bare-read-scoped stays silent on the first segment of a unit-qualified call and on a class name, and
 /// is-never-true stays silent on a descendant declared in the library index.</summary>
 /// <remarks>The is-never-true check pins an answer the 2.5 engine already gives; the others were red on it.</remarks>
 
@@ -43,7 +43,7 @@ const
   CPure  = 'discarded-effect-free-result';
   CEnum  = 'enum-bare-read-scoped';
   CNever = 'is-never-true';
-  CIds: array[0..9] of string = (
+  CIds: array[0..10] of string = (
     'both indexes exit 0',
     'NEG: a pure virtual method with an override that writes',
     'NEG: a grandchild override that writes',
@@ -53,7 +53,8 @@ const
     'PC: an inherited call of the pure method fires',
     'NEG: the unit head of a qualified call is no enum value',
     'PC: a bare value of a scoped enum fires',
-    'is-never-true: silent on a library descendant, fires on an unrelated class');
+    'is-never-true: silent on a library descendant, fires on an unrelated class',
+    'NEG: a class name that is also a scoped enum value, constructed or cast to');
 
   { the marker comment on each line is what the checks look the finding up by }
   CMain = '''
@@ -93,7 +94,7 @@ const
       TOther = class
       end;
     {$SCOPEDENUMS ON}
-      THead = (System, Solo);
+      THead = (System, Solo, TObject);
     {$SCOPEDENUMS OFF}
     function Twice(pValue: Integer): Integer;
     procedure Go(pPlan: TPlan; pList: TMyList; pStream: TMemStream);
@@ -146,6 +147,7 @@ const
     procedure Go(pPlan: TPlan; pList: TMyList; pStream: TMemStream);
     var
       H: THead;
+      Any: Pointer;
     begin
       pPlan.Describe; // mark-loud
       pPlan.Deep; // mark-deep
@@ -155,6 +157,8 @@ const
       pStream.Write(1); // mark-stream
       System.Texts.ShowText('x'); // mark-head
       H:= Solo; // mark-solo
+      Any:= TObject.Create; // mark-create
+      Any:= TObject(Any); // mark-cast
     end;
     function Pick(pRow: TRowField): Boolean;
     begin
@@ -239,6 +243,7 @@ begin
     FRec.Add(CIds[7], not Fires(CEnum, 'mark-head'), Text);
     FRec.Add(CIds[8], Fires(CEnum, 'mark-solo'), Text);
     FRec.Add(CIds[9], not Fires(CNever, 'mark-descendant') and Fires(CNever, 'mark-unrelated'), Text);
+    FRec.Add(CIds[10], not Fires(CEnum, 'mark-create') and not Fires(CEnum, 'mark-cast'), Text);
   finally
     Fx.Free;
   end;
