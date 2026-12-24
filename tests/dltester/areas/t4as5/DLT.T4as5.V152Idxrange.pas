@@ -35,6 +35,7 @@ uses
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
+  DLT.Process,
   DLT.Paths,
   DLT.T4as5.Common;
 
@@ -243,7 +244,8 @@ begin
       end;
     end;
     Fx.Put('bad.json', '{ "enabled": ["' + RULE + '"], "params": { "' + RULE + '": { "exception_class": "E Bad; x" } } }');
-    var ErrText: string:= TT45.Go(Fx, ['lint', Pas, '--config', Fx.P('bad.json'), '--json']).Both;
+    var ErrText: string:= TDLProcess.Run(TDLPaths.EngineExe, ['lint', Pas, '--config', Fx.P('bad.json'), '--json'], Fx.Work, DLT_DEFAULT_TIMEOUT_MS, True).Both;
+    { pAllowCrash: the config-error FATAL is what this check asserts }
     FRec.Add('invalid exception_class is a config error', TT45.Rx(ErrText, 'exception_class must be a Pascal class name'), ErrText);
   finally
     R4.Free;

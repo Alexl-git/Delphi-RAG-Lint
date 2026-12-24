@@ -385,6 +385,7 @@ begin
   begin
     if pArgs[I] = '--json' then Json:= True;
     if pArgs[I] = '--fix' then Fix:= True;
+    if pArgs[I] = '--help' then Exit; { help wins over --json: its text is the right answer. A FATAL was already judged above }
     if (I < High(pArgs)) and MatchStr(pArgs[I], ['--output', '--out', '--report']) then OutFile:= pArgs[I + 1];
   end;
   var Out: string:= pStdOut.Trim;

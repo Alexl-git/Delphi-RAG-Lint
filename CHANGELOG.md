@@ -23,6 +23,7 @@ Extraction (extractor 2.5.0) and resolution (resolver 2.5.0) both changed: the f
 - `lint-all` output no longer depends on how busy the machine is: the time budget per rule applies only when the lint configuration sets `rule_time_budget_ms`.
 - `lint-all` names the program-file rules it cannot run on an index without a `.dpr`, and `rules --json` names the opposite-style rule that stands down (`yields_to`).
 - `lint-all --fix` no longer stops with `ERegularExpressionError` on an unused review marker that is not the first comment of its line.
+- `case-magic-numbers` no longer reports the case labels 0, 1 and 2, on purpose: naming them rarely helps the reader. Every other literal label is still reported, so expect fewer findings.
 - `property-accessor-name` and `method-could-be-static` are OFF by default (style opinions; 544 rules on by default). Enable with `--enable property-accessor-name,method-could-be-static`, `--rule <id>`, a config `enabled` list, or a house profile.
 
 ### Other
