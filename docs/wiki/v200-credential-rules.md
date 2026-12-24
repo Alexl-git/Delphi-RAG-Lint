@@ -64,10 +64,20 @@ A FireDAC macro is pasted into the statement, so a parameter cannot protect it. 
 |---|---|
 | `Q.MacroByName('W').AsRaw := S`, `Q.Macros[0].AsRaw := S`, the same through a `TFDMacro` variable | yes |
 | `.Value := S` on a macro (the data type is raw by default) | yes, unless the routine sets `DataType` |
-| `.AsString`, `.AsIdentifier`, `.AsInteger` on a macro | no, FireDAC writes them as a typed value |
+| `.AsString := S`, `.AsIdentifier := S` on a macro (2.6) | yes, a `}` in the value ends the escape, see below |
+| `.AsInteger` and the other typed setters on a macro | no, only a number or a date is written |
 | `Q.SQL[0] := S`, `Q.SQL.Strings[0] := S`, `Q.SQL.SetText(..)` | yes |
 | `TFDCommand.Execute(S)`, `TFDCommand.Prepare(S)` | yes |
 | `Q.ParamByName('P').Value := S` | no, that is the safe way |
+
+FireDAC writes `AsString` as `{s 'value'}` and `AsIdentifier` as `{id 'value'}` and parses that text again, without
+escaping a `}` in the value. On `select * from T where NAME = &M` the value `x} or 1=1 --` in `AsString` returns every
+row (RAD Studio 13.2, SQLite). Take a table or column name from a fixed list, and a value through `ParamByName`:
+
+```pascal
+Q.MacroByName('T').AsIdentifier := TABLES[Index];     // silent: a name of your own list
+Q.MacroByName('T').AsIdentifier := Edit1.Text;        // reported
+```
 
 Two optional keys of a sink row are new: `"proven": true` (a receiver of unknown type is no match) and
 `"unless_mentions": "<identifier>"` (no sink in a routine whose code names that identifier). See

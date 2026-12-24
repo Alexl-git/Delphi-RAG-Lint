@@ -622,8 +622,11 @@ const
     TFile.Exists / TDirectory.Exists of X); group 1 = X }
   EXISTS_GUARD_RX = '\b(?:FileExists|DirectoryExists|T(?:File|Directory)\s*\.\s*Exists)\s*\(\s*([A-Za-z_]\w*)\s*\)';
   { a test that a path stays inside a folder; the groups name the tested value. A prefix that is a literal
-    (S.StartsWith('tmp')) proves nothing and does not match. }
+    (S.StartsWith('tmp')) proves nothing and does not match. The value may stand inside the call that resolves its '..' parts. }
+  FULL_PATH_CALL_RX = '(?:ExpandFileName|TPath\s*\.\s*GetFullPath)\s*\(\s*([A-Za-z_]\w*)\s*\)';
   FOLDER_GUARD_RX = '\b([A-Za-z_]\w*)\s*\.\s*(?:(?:ToLower|ToUpper)(?:\(\))?\s*\.\s*)?StartsWith\s*\(\s*[^''\s]'
+    + '|\b' + FULL_PATH_CALL_RX + '\s*\.\s*(?:(?:ToLower|ToUpper)(?:\(\))?\s*\.\s*)?StartsWith\s*\(\s*[^''\s]'
+    + '|\b(?:Ansi)?Starts(?:Text|Str)\s*\(\s*[^''\s][^;]*,\s*' + FULL_PATH_CALL_RX + '\s*\)'
     + '|\b(?:Ansi)?Starts(?:Text|Str)\s*\(\s*[^''\s][^;]*,\s*([A-Za-z_]\w*)\s*\)'
     + '|\b(?:Ansi)?Pos\s*\(\s*[^''\s][^;]*,\s*([A-Za-z_]\w*)\s*\)\s*=\s*1\b'
     + '|\bSame(?:Text|Str|FileName)\s*\(\s*Copy\s*\(\s*([A-Za-z_]\w*)\s*,\s*1\s*,'
@@ -4761,13 +4764,14 @@ begin
 end;
 
 { v200 SEC-015: a write to a member of a call's result (`Q.MacroByName('W').AsRaw := S`) is a 'dsfield' row
-  without a member name; the ref at its position names the member. Any other row is returned as it is. }
+  without a member name; the ref at its position names the member. The ref's receiver text holds no blanks around the
+  arguments, the row's text is as written (Q.MacroByName( 'W' )). Any other row is returned as it is. }
 function TTaintWalker.SinkRow(const ARow: TDataFlowRow): TDataFlowRow;
 begin
   Result:= ARow;
   if (ARow.DstKind <> DF_DST_DSFIELD) or (ARow.DstReceiver = '') then Exit;
   for var R: TReference in RefsAt(STORE_PROJECT, ARow.FileId, ARow.DstLine, ARow.DstCol) do
-    if SameText(R.ReceiverText, ARow.DstReceiver) then
+    if SameText(R.ReceiverText.Replace(' ', ''), ARow.DstReceiver.Replace(' ', '')) then
     begin
       Result.DstKind:= DF_DST_WRITE;
       Result.DstName:= R.NameText;
