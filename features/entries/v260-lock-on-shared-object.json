@@ -1,0 +1,30 @@
+{
+  "id": "v260-lock-on-shared-object",
+  "title": "Monitor on Self lint rule (OFF)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.4.0",
+  "summary": "An opt-in rule: TMonitor.Enter(Self) in a class other units can see, where any caller can take the same lock",
+  "intro": "Read this to see when lock-on-shared-object reports, which locks stay silent, and why it ships OFF.",
+  "help": {
+    "what": "The lint rule `lock-on-shared-object` (OFF, warning) reports TMonitor.Enter / TryEnter and MonitorEnter / MonitorTryEnter on Self inside a method of a class declared in the interface section: any code that holds the instance can take the same lock. It has no automatic fix.",
+    "when": "Use it when you look for deadlocks or review the locking of a class: a private lock object cannot be taken from outside, Self can.",
+    "example": "drag-lint lint Demo.pas --db demo.sqlite --rule lock-on-shared-object",
+    "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --db names the index. --json prints the findings as JSON."
+  },
+  "wikiPage": "lock-on-shared-object",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-23",
+    "by": "ENGINE",
+    "build": "2.4.0",
+    "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
+  }
+}

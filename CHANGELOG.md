@@ -3,6 +3,12 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.6.0 -- unreleased
+
+### Lint
+- **Four new rules, all OFF by default** (745 rules, 544 on by default): `bare-reraise-outside-handler` (a `raise;` outside every `except` handler), `equals-overload-not-override` (a typed `Equals(T)` that the RTL never calls), `lock-on-shared-object` (`TMonitor.Enter(Self)` in a class other units can see) and `createprocess-unquoted-path` (a `CreateProcess` / `WinExec` command line whose program path is not in double quotes, CWE-428). Enable one with `--rule <id>` or `--enable <id>`.
+- `unit-missing-from-uses` looks a name up in every letter case: a unit that spells a type `DWord` no longer hides `Winapi.Windows.DWORD`, so files that already use the right unit are not reported (160 -> 24 findings on the sample projects, none added).
+- `side-effect-in-short-circuit` skips a callee whose only write is the match state `TRegEx.IsMatch` keeps, and more cache-fill shapes (inline variables, an exit guard with a statement before `Exit`, a batch fill, a recursive pair). It now reports a Boolean callee that stores something in an object it was given (`if Ok and FirstTime(Seen, Key)`); up to 2.5 such a write counted as a fetched value and was silent.
 ## v2.5.0 -- unreleased
 
 ### Lint

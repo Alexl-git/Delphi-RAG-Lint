@@ -1762,6 +1762,8 @@ Described in:
 * [lint / lint-all refresh a stale project index first (--no-reindex)](../../docs/wiki/stale-index-reindex.md)
 * [Desktop taint source profile](../../docs/wiki/v240-taint-desktop-profile.md)
 * [Bare re-raise and Equals overload lint rules (both OFF)](../../docs/wiki/reraise-and-equals-rules.md)
+* [Unquoted program path lint rule (OFF)](../../docs/wiki/createprocess-unquoted-path.md)
+* [Monitor on Self lint rule (OFF)](../../docs/wiki/lock-on-shared-object.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 

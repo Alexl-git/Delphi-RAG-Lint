@@ -1,4 +1,4 @@
-# bare-reraise-outside-handler and equals-overload-not-override (NEWRULE26-1, 2.6)
+# bare-reraise-outside-handler and equals-overload-not-override
 
 Two lint rules for code that compiles cleanly and fails, or does nothing, at run time. Both are
 **OFF** by default (`drag-lint lint <file> --rule <id>` or `--enable <id>`), category `bug-patterns`,
