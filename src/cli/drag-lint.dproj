@@ -317,6 +317,7 @@
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.LifetimeShapeChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.CloneChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.ParseCache.pas"/>
+        <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.TextOrigin.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Cfg.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.DataFlow.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Purity.pas"/>
@@ -497,6 +498,7 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.NestedComment.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.DanglingElse.pas"/>
         <DCCReference Include="..\lint\v260\DRagLint.V260.LockOnSelf.pas"/>
+        <DCCReference Include="..\lint\v260\DRagLint.V260.IdAlias.pas"/>
         <DCCReference Include="..\lint\v260\DRagLint.V260.CreateProcQuote.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ReadOnlyWrite.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.OnlyReraises.pas"/>

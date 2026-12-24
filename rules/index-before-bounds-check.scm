@@ -8,6 +8,8 @@
 ; (`(A[I] > 0) and X and (I < Length(A))`). A check-first chain, a different index variable and a different
 ; array stay silent. index-possibly-out-of-range does not see this order (it reads bounds guards that DOMINATE
 ; the access; a bound on the right of an `and` is not one).
+; A character test plus a STRICT Length bound is a look-ahead, not a late guard (FPFIX26-6): a string is 1-based, so S[Length(S)] is
+; valid and `(S[I] = 'x') and (I < Length(S))` asks for one MORE character. `I <= Length(S)` after the access still fires.
 ; Access = left operand of the chain (bare or inside a parenthesized comparison), bound = right operand.
 ((exprBinary
    lhs: [(exprSubscript entity: (_) @a args: (exprArgs . (_) @i .))
@@ -18,7 +20,8 @@
                      (exprBinary lhs: (_) @i2 rhs: (exprDot lhs: (_) @a2 rhs: (identifier) @fn))
                      (exprBinary lhs: (exprCall entity: (identifier) @fn args: (exprArgs . (_) @a2 .)) rhs: (_) @i2)
                      (exprBinary lhs: (exprDot lhs: (_) @a2 rhs: (identifier) @fn) rhs: (_) @i2)])) @warn
-  (#match? @fn "^(?i)(Length|High|Count)$") (#eq? @a @a2) (#eq? @i @i2))
+  (#match? @fn "^(?i)(Length|High|Count)$") (#eq? @a @a2) (#eq? @i @i2)
+  (#not-match? @warn "(?is)^\\(*(CharInSet *\\( *)?[\\w.]+\\[[^\\]]*\\] *(= *|<> *|in *\\[ *|, *\\[ *)['#].*(< *Length *\\([^()]*\\)|Length *\\([^()]*\\) *>[^=][^()]*) *\\)*$"))
 ; Access = left operand of a LEFT-nested chain (`(A[I] > 0) and X and (I < Length(A))`), bound = right operand.
 ((exprBinary
    lhs: (exprBinary
@@ -31,4 +34,5 @@
                      (exprBinary lhs: (_) @i2 rhs: (exprDot lhs: (_) @a2 rhs: (identifier) @fn))
                      (exprBinary lhs: (exprCall entity: (identifier) @fn args: (exprArgs . (_) @a2 .)) rhs: (_) @i2)
                      (exprBinary lhs: (exprDot lhs: (_) @a2 rhs: (identifier) @fn) rhs: (_) @i2)])) @warn
-  (#match? @fn "^(?i)(Length|High|Count)$") (#eq? @a @a2) (#eq? @i @i2))
+  (#match? @fn "^(?i)(Length|High|Count)$") (#eq? @a @a2) (#eq? @i @i2)
+  (#not-match? @warn "(?is)^\\(*(CharInSet *\\( *)?[\\w.]+\\[[^\\]]*\\] *(= *|<> *|in *\\[ *|, *\\[ *)['#].*(< *Length *\\([^()]*\\)|Length *\\([^()]*\\) *>[^=][^()]*) *\\)*$"))
