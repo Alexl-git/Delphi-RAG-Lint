@@ -639,44 +639,65 @@ end;
 
 function IsMemoRoutine(const ARoot: TTSNode; const ASrc: TBytes; const ARoutine: TSymbol): Boolean; forward;
 
-{ 2.4 FPTAILS24 (the memo-field shape left open by FPFIX24-6): True when every proven effect of ASym is a write to
-  a MEMO field of its own. Summary: no global or heap write, no parameter write; witness neither a touch nor a SQL
-  write; the body's every non-local write a guarded memo or a keyed cache insert (RoutineAtWritesOnlyMemo, syntax
-  only); and every resolved callee with an effect of its own either a cache member (Add / AddOrSetValue / TryAdd /
-  TryGetValue / ContainsKey, no global or heap effect) or itself such a routine, to CMaxDepth hops. An unresolved call
-  (a `?` gap) is no evidence of an effect here, as in FPFIX24-6 P1. A routine absent from the facts or the parse
-  answers False. }
-function RoutineWritesOnlyMemoField(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;  // dl:ok too-many-exit-points@a9ab -- REVIEWED 2026-12-23 INTFP24: guard clauses, each Exit refuses one non-memo shape before the field test
-  const ASym: TSymbol; ADepth: Integer): Boolean;
+{ 2.6 EFFRULE26: a call bound to the library's TRegEx.IsMatch. It writes the subject and match scratch inside the
+  TRegEx it is called on; every call sets them again from its own argument, so no later answer depends on them. }
+function IsRegexMatchCall(const ARef: TReference): Boolean;
 const
-  CMaxDepth    = 4;
-  CTouches     = 'touches ';
-  CSqlWrite    = 'writes SQL ';
-  CCacheMember: array[0..4] of string = ('Add', 'AddOrSetValue', 'TryAdd', 'TryGetValue', 'ContainsKey');
-var
-  SF: TSymbolFacts;
-  CF: TSymbolFacts;
+  CRegexMatch = 'System.RegularExpressions.TRegEx.IsMatch';
 begin
-  Result:= False;
-  if (ADepth > CMaxDepth) or (ASym.ImplStartLine <= 0) or not AFacts.TryGetValue(ASym.Id, SF) then Exit;
-  var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
-  if (Sum.Flags * [efGlobal, efHeap] <> []) or (Length(Sum.Params) > 0) then Exit;
-  if StartsStr(CTouches, SF.EffectWitness) or StartsStr(CSqlWrite, SF.EffectWitness) then Exit;
-  if not RoutineAtWritesOnlyMemo(AStore.GetFilePath(ASym.FileId), ASym.ImplStartLine) then Exit;
-  for var E in AStore.GetCallEdgesFromSymbol(ASym.Id) do
-  begin
-    if (E.TargetSymbolId = ASym.Id) or not AFacts.TryGetValue(E.TargetSymbolId, CF) then Continue;
-    var CSum: TEffectSummary:= TEffectSummary.Decode(CF.EffectSummary);
-    if (CSum.Flags * [efGlobal, efHeap, efSelfFields] = []) and (Length(CSum.Params) = 0) then Continue;
-    var CSym: TSymbol:= AStore.GetSymbolById(E.TargetSymbolId);
-    if CSym.Id <> E.TargetSymbolId then Exit;
-    if MatchText(CSym.Name, CCacheMember) and (CSum.Flags * [efGlobal, efHeap] = []) then Continue;
-    if not RoutineWritesOnlyMemoField(AStore, AFacts, CSym, ADepth + 1) then Exit;
-  end;
-  Result:= True;
+  Result:= SameText(ARef.ExternalTarget, CRegexMatch);
 end;
 
 type
+  { One `FCache.Add(Key, ..)` / AddOrSetValue / TryAdd on a non-local container. Guard = the if whose probe of Key
+    keeps the insert on the key-absent side, a null node when that is an exit guard at the top of the body. }
+  TCacheInsert = record
+    Root : string;
+    Key  : string;
+    Dot  : TTSNode;
+    Guard: TTSNode;
+  end;
+
+  { 2.6 EFFRULE26: the body test for keyed caches, beside RoutineAtWritesOnlyMemo: it knows inline variables, an exit
+    guard with statements before its Exit, and a batch fill (`if not FSeen.ContainsKey(K) then begin FSeen.Add(K, ..);
+    FOther.AddOrSetValue(..) end`). Syntax only, strict: no assignment to a non-local, no nested routine, closure or
+    with, every insert on the key-absent side of a probe for the same key, and an answer that reads what was filled. }
+  TCacheFillBody = class  // dl:ok high-response@b889, instability@b889 -- REVIEWED 2026-12-23 EFFRULE26: one body test, its small helpers called only from OnlyFills; REVIEWED 2026-12-23 EFFRULE26: unit-private helper with one caller, it depends on the AST types
+  strict private
+    FSrc    : TBytes;
+    FProc   : TTSNode;
+    FBody   : TTSNode;
+    FOwnName: string;
+    FLocals : TDictionary<string, Boolean>;
+    FAssigns: TList<TTSNode>;
+    FDots   : TList<TTSNode>;
+    FCalls  : TList<TTSNode>;
+    FIfs    : TList<TTSNode>;
+    FInserts: TArray<TCacheInsert>;
+    FRefused: Boolean;
+    procedure Scan(const N: TTSNode);
+    procedure ScanDecl(const N: TTSNode);
+    function Squeezed(const N: TTSNode): string;
+    class function Arg(const ACall: TTSNode; AIndex: Integer): TTSNode;
+    class function CallOfDot(const ADot: TTSNode): TTSNode;
+    function IsAnswerName(const AName: string): Boolean;
+    function ProbeSign(const AIf: TTSNode; const ARoot, AKey: string): Integer;
+    function EndsInExit(const AIf: TTSNode): Boolean;
+    function EnclosingIf(const N: TTSNode): TTSNode;
+    function OnAbsentSide(const N, AIf: TTSNode; const ARoot, AKey: string): Boolean;
+    procedure CollectInserts;
+    function FindGuard(var AInsert: TCacheInsert): Boolean;
+    function InBatchFill(const AInsert: TCacheInsert): Boolean;
+    function AnswerReads(const AInsert: TCacheInsert): Boolean;
+    function BuiltinWritesState: Boolean;
+  public
+    constructor Create(const AProc: TTSNode; const ASrc: TBytes; const ARoutineName: string);
+    destructor Destroy; override;
+    function OnlyFills: Boolean;
+    function IsState(const ARoot: string): Boolean;
+    function PassesLocal(const ACallee: string; AOrdinal: Integer): Boolean;
+  end;
+
   { 2.3 MEMOEX23: is a routine's every effect a MEMO, directly or through its callees? A routine is a memo chain
     when it is proven effect-free, or when ALL of these hold:
     * its summary has no heap write, no '?' gap and no parameter write (a by-value scalar aside);
@@ -696,12 +717,21 @@ type
     FVerdict: TDictionary<Int64, Boolean>;
     function BodyIsMemo(const ASym: TSymbol): Boolean;
     function CallsAreMemo(const ASym: TSymbol): Boolean;
+    function WritesOnlyMemo(const ASym: TSymbol; AVisited: TDictionary<Int64, Boolean>): Boolean;
+    function CalleeWritesOnlyMemo(const ACallee: TSymbol; const ASum: TEffectSummary; ABody: TCacheFillBody;
+      AVisited: TDictionary<Int64, Boolean>): Boolean;
+    function StateCallsAreFills(const ASym: TSymbol; ABody: TCacheFillBody): Boolean;
   public
     constructor Create(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>);
     destructor Destroy; override;
     function IsMemoChain(ASymbolId: Int64): Boolean;
-    /// <summary>2.4 FPTAILS24: <see cref="RoutineWritesOnlyMemoField"/> for ASym over this judge's store and facts.</summary>
-    function WritesOnlyMemoField(const ASym: TSymbol): Boolean;
+    { 2.4 FPTAILS24 (the memo-field shape left open by FPFIX24-6), 2.6 EFFRULE26: True when every proven effect of ASym
+      is a write to a MEMO field of its own. Summary: no global, heap or parameter write; witness neither a touch nor
+      a SQL write; every non-local write of the body a guarded memo or a keyed cache insert (RoutineAtWritesOnlyMemo,
+      or TCacheFillBody for the shapes it refuses); every resolved callee with an effect of its own either a cache
+      member or itself such a routine, whose written parameters receive locals of the caller. A call cycle is judged
+      on the writes of its members (one refused member refuses the whole chain). An unresolved call (a `?` gap) is no
+      evidence of an effect here, as in FPFIX24-6 P1. A routine absent from the facts or the parse answers False. }    function WritesOnlyMemoField(const ASym: TSymbol): Boolean;
   end;
 
 { The callee-level half of the deliberate-short-circuit exemption; see the
@@ -805,7 +835,7 @@ begin
     ContainsStr(AWitness, '(unbound member)');
 end;
 { 2.4 PURITYG24B: True when ASym calls a routine the index bound to a library (an unresolved call with an
-  external_target) that is not a purity axiom, a read-only fact call or an effect-free built-in. Such a callee was
+  external_target) that is not a purity axiom, a read-only fact call, a regex match or an effect-free built-in. Such a callee was
   SEEN and not proven free -- a shallow library verdict or a virtual library routine (RTLFACTS23 c5 / c6) -- so a
   `?` beside it is a possible effect, not the gap an unbound callee (no index saw it) leaves. The library verdict
   itself is not read (this rule has no library store), so a library callee a deep library proved free blocks the
@@ -817,7 +847,7 @@ begin
   begin
     var BSum: TEffectSummary;
     var Free: Boolean:= IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) or
-      (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree);
+      IsRegexMatchCall(R) or (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree);
     if (not R.ExternalTarget.IsEmpty) and not Free then Exit(True);
   end;
 end;
@@ -1127,6 +1157,295 @@ begin
   Result:= not P.IsNull;
 end;
 
+{ ---- keyed cache fill (2.6 EFFRULE26) ----------------------------------------- }
+
+const
+  CLookup = 'trygetvalue';
+
+{ Is N inside AOuter? }
+function IsWithin(const N, AOuter: TTSNode): Boolean;
+begin
+  Result:= (not AOuter.IsNull) and (N.StartByte >= AOuter.StartByte) and (N.EndByte <= AOuter.EndByte);
+end;
+
+constructor TCacheFillBody.Create(const AProc: TTSNode; const ASrc: TBytes; const ARoutineName: string);
+begin
+  inherited Create;
+  FSrc    := ASrc;
+  FProc   := AProc;
+  FBody   := AProc.ChildByField('body');
+  FOwnName:= LowerCase(ARoutineName);
+  FLocals := TDictionary<string, Boolean>.Create;
+  FAssigns:= TList<TTSNode>.Create;
+  FDots   := TList<TTSNode>.Create;
+  FCalls  := TList<TTSNode>.Create;
+  FIfs    := TList<TTSNode>.Create;
+  FLocals.Add('result', True);
+  FLocals.AddOrSetValue(FOwnName, True);
+  Scan(AProc);
+end;
+
+destructor TCacheFillBody.Destroy;
+begin
+  FIfs.Free;
+  FCalls.Free;
+  FDots.Free;
+  FAssigns.Free;
+  FLocals.Free;
+  inherited Destroy;
+end;
+
+{ The names a parameter, variable or inline variable declaration introduces. An inline one without a type counts its
+  first name only: `var L:= FList` must not make FList a local. }
+procedure TCacheFillBody.ScanDecl(const N: TTSNode);
+begin
+  var Ty: TTSNode:= N.ChildByField('type');
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do
+  begin
+    var Ch: TTSNode:= N.NamedChild(I);
+    if Ch.NodeType <> 'identifier' then Continue;
+    if (not Ty.IsNull) and (Ch.StartByte >= Ty.StartByte) then Exit;
+    FLocals.AddOrSetValue(LowerCase(NodeText(Ch, FSrc)), True);
+    if Ty.IsNull then Exit;
+  end;
+end;
+
+procedure TCacheFillBody.Scan(const N: TTSNode);
+begin
+  if N.IsNull or FRefused then Exit;
+  var T: string:= N.NodeType;
+  if MatchStr(T, ['lambda', 'with']) or ((T = 'defProc') and not SameNode(N, FProc)) then
+  begin
+    FRefused:= True;
+    Exit;
+  end;
+  if MatchStr(T, ['declArg', 'declVar', 'varDef', 'varAssignDef']) then ScanDecl(N)
+  else if T = 'assignment' then
+  begin
+    { `var X:= e` is an assignment to a varAssignDef: a declaration, no write }
+    if N.ChildByField('lhs').NodeType <> 'varAssignDef' then FAssigns.Add(N);
+  end
+  else if T = 'exprDot' then FDots.Add(N)
+  else if T = 'exprCall' then FCalls.Add(N)
+  else if T = 'if' then FIfs.Add(N);
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do Scan(N.NamedChild(I));
+end;
+
+{ Lowercased text without blanks and without a leading `self.`. }
+function TCacheFillBody.Squeezed(const N: TTSNode): string;
+const
+  CSelfDot = 'self.';
+begin
+  Result:= LowerCase(NodeText(N, FSrc)).Replace(' ', '').Replace(#9, '').Replace(#10, '').Replace(#13, '');
+  if StartsStr(CSelfDot, Result) then Delete(Result, 1, Length(CSelfDot));
+end;
+
+{ Argument AIndex (0-based) of ACall, a null node when there is none. }
+class function TCacheFillBody.Arg(const ACall: TTSNode; AIndex: Integer): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  if ACall.IsNull then Exit;
+  var Args: TTSNode:= ACall.ChildByField('args');
+  if (not Args.IsNull) and (AIndex < Args.NamedChildCount) then Result:= Args.NamedChild(AIndex);
+end;
+
+{ The call whose callee is ADot, a null node for a member used without an argument list. }
+class function TCacheFillBody.CallOfDot(const ADot: TTSNode): TTSNode;
+begin
+  Result:= ADot.Parent;
+  if Result.IsNull or (Result.NodeType <> 'exprCall') or not SameNode(Result.ChildByField('entity'), ADot) then
+    Result:= Default(TTSNode);
+end;
+
+function TCacheFillBody.IsState(const ARoot: string): Boolean;
+begin
+  Result:= (ARoot <> '') and not FLocals.ContainsKey(ARoot);
+end;
+
+function TCacheFillBody.IsAnswerName(const AName: string): Boolean;
+begin
+  Result:= MatchText(AName, ['result', FOwnName]);
+end;
+
+{ 1 = the condition of AIf is ARoot.ContainsKey(AKey) or ARoot.TryGetValue(AKey, <one name>), -1 = `not` that probe,
+  0 = anything else, a combined condition included. }
+function TCacheFillBody.ProbeSign(const AIf: TTSNode; const ARoot, AKey: string): Integer;
+begin
+  Result:= 1;
+  var Cond: TTSNode:= Unparen(AIf.ChildByField('condition'));
+  if Cond.IsNull then Exit(0);
+  if (Cond.NodeType = 'exprUnary') and SameText(OperatorOf(Cond), 'kNot') then
+  begin
+    Result:= -1;
+    Cond:= Unparen(Cond.ChildByField('operand'));
+  end;
+  var S: string:= Squeezed(Cond);
+  if SameText(S, ARoot + '.containskey(' + AKey + ')') then Exit;
+  var Probe: string:= ARoot + '.trygetvalue(' + AKey + ',';
+  if not (StartsStr(Probe, S) and EndsStr(')', S)) then Exit(0);
+  var OutArg: string:= Copy(S, Length(Probe) + 1, Length(S) - Length(Probe) - 1);
+  if (OutArg = '') or (TargetRoot(OutArg) <> OutArg) then Result:= 0;
+end;
+
+{ Does the then branch of AIf always end in Exit? }
+function TCacheFillBody.EndsInExit(const AIf: TTSNode): Boolean;
+const
+  CBegin = 'begin';
+  CEnd   = 'end';
+begin
+  var S: string:= Squeezed(AIf.ChildByField('then'));
+  if StartsStr(CBegin, S) and EndsStr(CEnd, S.TrimRight([';'])) then
+  begin
+    S:= S.TrimRight([';']);
+    S:= Copy(S, Length(CBegin) + 1, Length(S) - Length(CBegin) - Length(CEnd));
+  end;
+  S:= S.TrimRight([';']);
+  var Last: string:= Copy(S, LastDelimiter(';', S) + 1, MaxInt);
+  Result:= SameText(Last, 'exit') or StartsStr('exit(', Last);
+end;
+
+{ The nearest if / if-else around N inside the body, else a null node. }
+function TCacheFillBody.EnclosingIf(const N: TTSNode): TTSNode;
+begin
+  Result:= N.Parent;
+  while (not Result.IsNull) and not SameNode(Result, FBody) do
+  begin
+    if MatchStr(Result.NodeType, ['if', 'ifElse']) then Exit;
+    Result:= Result.Parent;
+  end;
+  Result:= Default(TTSNode);
+end;
+
+{ Is N in the branch of AIf that runs only when ARoot does not hold AKey? }
+function TCacheFillBody.OnAbsentSide(const N, AIf: TTSNode; const ARoot, AKey: string): Boolean;
+begin
+  if (not IsWithin(N, AIf)) or IsWithin(N, AIf.ChildByField('condition')) then Exit(False);
+  var Sign: Integer:= ProbeSign(AIf, ARoot, AKey);
+  Result:= if IsWithin(N, AIf.ChildByField('then')) then Sign < 0 else Sign > 0;
+end;
+
+{ Fills FInserts; sets FRefused for an insert that is no plain `FCache.Add(Key, ..)`, whose arguments read the cache, or for
+  a TryGetValue that writes a non-local. }
+procedure TCacheFillBody.CollectInserts;
+begin
+  for var D: TTSNode in FDots do  // dl:ok multiple-loop-jumps@0a7d -- REVIEWED 2026-12-23 EFFRULE26: two filter Continues at the top of the loop
+  begin
+    var Root: string:= TargetRoot(NodeText(D.ChildByField('lhs'), FSrc));
+    if not IsState(Root) then Continue;
+    var Member: string:= Squeezed(D.ChildByField('rhs'));
+    var Call: TTSNode:= CallOfDot(D);
+    if SameText(Member, CLookup) then FRefused:= FRefused or IsState(TargetRoot(Squeezed(Arg(Call, 1))));
+    if not MatchStr(Member, ['add', 'addorsetvalue', 'tryadd']) then Continue;
+    var Ins: TCacheInsert:= Default(TCacheInsert);
+    Ins.Root:= Root;
+    Ins.Key := Squeezed(Arg(Call, 0));
+    Ins.Dot := D;
+    FRefused:= FRefused or Ins.Key.IsEmpty or not SameText(Squeezed(D.ChildByField('lhs')), Root) or
+      NamesRoot(Call.ChildByField('args'), FSrc, Root);
+    FInserts:= FInserts + [Ins];
+  end;
+end;
+
+{ The probe that keeps AInsert on the key-absent side: an enclosing if, or an exit guard that ran before it. }
+function TCacheFillBody.FindGuard(var AInsert: TCacheInsert): Boolean;
+begin
+  var P: TTSNode:= EnclosingIf(AInsert.Dot);
+  while not P.IsNull do
+  begin
+    if OnAbsentSide(AInsert.Dot, P, AInsert.Root, AInsert.Key) then
+    begin
+      AInsert.Guard:= P;
+      Exit(True);
+    end;
+    P:= EnclosingIf(P);
+  end;
+  for var G: TTSNode in FIfs do
+    if (G.EndByte <= AInsert.Dot.StartByte) and AtBodyTop(G, FBody) and EndsInExit(G) and
+       (ProbeSign(G, AInsert.Root, AInsert.Key) > 0) then Exit(True);
+  Result:= False;
+end;
+
+{ Is AInsert part of a once-per-key fill: beside an insert into ANOTHER container, both under the if that found that
+  container's key absent, and that insert under no further condition? }
+function TCacheFillBody.InBatchFill(const AInsert: TCacheInsert): Boolean;
+begin
+  for var K: TCacheInsert in FInserts do
+  begin
+    if SameText(K.Root, AInsert.Root) or K.Guard.IsNull or not SameNode(K.Guard, EnclosingIf(K.Dot)) then Continue;
+    if OnAbsentSide(AInsert.Dot, K.Guard, K.Root, K.Key) then Exit(True);
+  end;
+  Result:= False;
+end;
+
+{ Is what AInsert stored read for the answer: by `TryGetValue(.., Result)` anywhere, or by an Exit(..) value or an
+  assignment to Result AFTER the insert (before it, `Result:= not FSeen.ContainsKey(K)` asks "first time?")? }
+function TCacheFillBody.AnswerReads(const AInsert: TCacheInsert): Boolean;
+begin
+  for var D: TTSNode in FDots do
+    if SameText(Squeezed(D.ChildByField('lhs')), AInsert.Root) and SameText(Squeezed(D.ChildByField('rhs')), CLookup) and
+       IsAnswerName(Squeezed(Arg(CallOfDot(D), 1))) then Exit(True);
+  for var A: TTSNode in FAssigns do
+    if (A.StartByte > AInsert.Dot.EndByte) and IsAnswerName(TargetRoot(NodeText(A.ChildByField('lhs'), FSrc))) and
+       NamesRoot(A.ChildByField('rhs'), FSrc, AInsert.Root) then Exit(True);
+  for var C: TTSNode in FCalls do
+    if (C.StartByte > AInsert.Dot.EndByte) and SameText(Squeezed(C.ChildByField('entity')), 'exit') and
+       NamesRoot(C.ChildByField('args'), FSrc, AInsert.Root) then Exit(True);
+  Result:= False;
+end;
+
+{ Does a built-in that writes its first argument (Inc, SetLength, ..) get a non-local one? }
+function TCacheFillBody.BuiltinWritesState: Boolean;
+begin
+  for var C: TTSNode in FCalls do
+  begin
+    var BSum: TEffectSummary;
+    var Entity: TTSNode:= C.ChildByField('entity');
+    if (not Entity.IsNull) and (Entity.NodeType = 'identifier') and BuiltinSummary(NodeText(Entity, FSrc), BSum) then
+      for var PIdx: Integer in BSum.Params do
+        if IsState(TargetRoot(Squeezed(Arg(C, PIdx)))) then Exit(True);
+  end;
+  Result:= False;
+end;
+
+{ True when the body writes nothing but locals and keyed caches the answer reads. A cache that only guards a batch
+  fill counts as read when a cache filled in that batch is. }
+function TCacheFillBody.OnlyFills: Boolean;
+begin
+  Result:= False;
+  CollectInserts;
+  if FRefused or BuiltinWritesState then Exit;
+  for var A: TTSNode in FAssigns do
+  begin
+    var Root: string:= TargetRoot(NodeText(A.ChildByField('lhs'), FSrc));
+    if (Root = '') or IsState(Root) then Exit;
+  end;
+  var Guarded: TArray<Boolean>;
+  SetLength(Guarded, Length(FInserts));
+  for var I: Integer:= 0 to High(FInserts) do Guarded[I]:= FindGuard(FInserts[I]);
+  for var I: Integer:= 0 to High(FInserts) do
+  begin
+    if not (Guarded[I] or InBatchFill(FInserts[I])) then Exit;
+    var Read: Boolean:= AnswerReads(FInserts[I]);
+    for var Other: TCacheInsert in FInserts do
+      Read:= Read or ((Other.Root <> FInserts[I].Root) and IsWithin(Other.Dot, FInserts[I].Guard) and AnswerReads(Other));
+    if not Read then Exit;
+  end;
+  Result:= True;
+end;
+
+{ Does every call of ACallee in the body pass a plain local (or Result) as argument AOrdinal? False without a call. }
+function TCacheFillBody.PassesLocal(const ACallee: string; AOrdinal: Integer): Boolean;
+begin
+  Result:= False;
+  for var C: TTSNode in FCalls do
+  begin
+    if not SameText(NodeText(CalleeIdentOf(C), FSrc), ACallee) then Continue;
+    var A: TTSNode:= Arg(C, AOrdinal);
+    if A.IsNull or (A.NodeType <> 'identifier') or IsState(Squeezed(A)) then Exit(False);
+    Result:= True;
+  end;
+end;
+
 constructor TMemoChainJudge.Create(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>);
 begin
   inherited Create;
@@ -1162,7 +1481,86 @@ end;
 
 function TMemoChainJudge.WritesOnlyMemoField(const ASym: TSymbol): Boolean;
 begin
-  Result:= RoutineWritesOnlyMemoField(FStore, FFacts, ASym, 0);
+  Result:= False;
+  var SF: TSymbolFacts;
+  if not FFacts.TryGetValue(ASym.Id, SF) or (Length(TEffectSummary.Decode(SF.EffectSummary).Params) > 0) then Exit;
+  var Visited: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+  try
+    Result:= WritesOnlyMemo(ASym, Visited);
+  finally
+    Visited.Free;
+  end;
+end;
+
+function TMemoChainJudge.WritesOnlyMemo(const ASym: TSymbol; AVisited: TDictionary<Int64, Boolean>): Boolean;  // dl:ok too-many-exit-points@4d49 -- REVIEWED 2026-12-23 EFFRULE26: guard clauses, each Exit refuses one non-memo shape
+const
+  CTouches     = 'touches ';
+  CSqlWrite    = 'writes SQL ';
+  CCacheMember: array[0..4] of string = ('Add', 'AddOrSetValue', 'TryAdd', 'TryGetValue', 'ContainsKey');
+var
+  SF: TSymbolFacts;
+  CF: TSymbolFacts;
+begin
+  if not AVisited.TryAdd(ASym.Id, True) then Exit(True); { a cycle: judged where it was entered }
+  Result:= False;
+  if (ASym.ImplStartLine <= 0) or not FFacts.TryGetValue(ASym.Id, SF) then Exit;
+  if TEffectSummary.Decode(SF.EffectSummary).Flags * [efGlobal, efHeap] <> [] then Exit;
+  if StartsStr(CTouches, SF.EffectWitness) or StartsStr(CSqlWrite, SF.EffectWitness) then Exit;
+  var Path: string:= FStore.GetFilePath(ASym.FileId);
+  var PF: TParsedFile:= TAstParseCache.Get(Path);
+  if not Assigned(PF.Tree) then Exit;
+  var Proc: TTSNode:= FindDefProcAt(PF.Tree.RootNode, ASym.ImplStartLine - 1);
+  if Proc.IsNull or Proc.ChildByField('body').IsNull then Exit;
+  var Body: TCacheFillBody:= TCacheFillBody.Create(Proc, PF.Src, ASym.Name);
+  try
+    if not (RoutineAtWritesOnlyMemo(Path, ASym.ImplStartLine) or (Body.OnlyFills and StateCallsAreFills(ASym, Body))) then
+      Exit;
+    for var E: TCallEdge in FStore.GetCallEdgesFromSymbol(ASym.Id) do  // dl:ok multiple-loop-jumps@d9f0 -- REVIEWED 2026-12-23 EFFRULE26: a filter Continue plus the refusing Exit, one line each
+    begin
+      if (E.TargetSymbolId = ASym.Id) or not FFacts.TryGetValue(E.TargetSymbolId, CF) then Continue;
+      var CSum: TEffectSummary:= TEffectSummary.Decode(CF.EffectSummary);
+      if (CSum.Flags * [efGlobal, efHeap, efSelfFields] = []) and (Length(CSum.Params) = 0) then Continue;
+      var CSym: TSymbol:= FStore.GetSymbolById(E.TargetSymbolId);
+      if CSym.Id <> E.TargetSymbolId then Exit;
+      if MatchText(CSym.Name, CCacheMember) and (CSum.Flags * [efGlobal, efHeap] = []) then Continue;
+      if not CalleeWritesOnlyMemo(CSym, CSum, Body, AVisited) then Exit;
+    end;
+    Result:= True;
+  finally
+    Body.Free;
+  end;
+end;
+
+{ ACallee, called from the routine of ABody: its written parameters receive locals there, its other writes are memos. }
+function TMemoChainJudge.CalleeWritesOnlyMemo(const ACallee: TSymbol; const ASum: TEffectSummary; ABody: TCacheFillBody;
+  AVisited: TDictionary<Int64, Boolean>): Boolean;
+begin
+  for var PIdx: Integer in ASum.Params do
+    if not (IsByValueScalarParam(ACallee.Signature, PIdx) or ABody.PassesLocal(ACallee.Name, PIdx)) then Exit(False);
+  Result:= WritesOnlyMemo(ACallee, AVisited);
+end;
+
+{ Every unresolved call ASym makes ON its own or global state is a cache member (the inserts are judged by the body
+  test), a loop enumeration, a regex match or proven free. FList.Clear or FStream.Write is none of these. }
+function TMemoChainJudge.StateCallsAreFills(const ASym: TSymbol; ABody: TCacheFillBody): Boolean;
+const
+  CCalmMember: array[0..6] of string = ('Add', 'AddOrSetValue', 'TryAdd', 'TryGetValue', 'ContainsKey', 'GetEnumerator',
+    'MoveNext');
+  CStringHelper = 'TStringHelper';
+begin
+  Result:= False;
+  for var R: TReference in FStore.GetUnresolvedCallsFromSymbol(ASym.Id) do  // dl:ok multiple-loop-jumps@d2db -- REVIEWED 2026-12-23 EFFRULE26: a filter Continue plus the refusing Exit, one line each
+  begin
+    var Root: string:= TargetRoot(R.ReceiverText);
+    if not ABody.IsState(Root) or MatchText(R.NameText, CCalmMember) or IsRegexMatchCall(R) then Continue;
+    { a call on a type name (a constructor, a class function) writes no field of ours }
+    if SameText(R.ReceiverTypeText, CStringHelper) or SameText(TargetRoot(R.ReceiverTypeText), Root) then Continue;
+    var BSum: TEffectSummary;
+    if IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) or
+       (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Continue;
+    Exit;
+  end;
+  Result:= True;
 end;
 
 function TMemoChainJudge.BodyIsMemo(const ASym: TSymbol): Boolean;

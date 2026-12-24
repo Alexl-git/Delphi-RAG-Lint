@@ -665,6 +665,8 @@ uses
   DLT.V240purityg24b.FileRead in 'areas\v240purityg24b\DLT.V240purityg24b.FileRead.pas',
   DLT.Area.V240fptails24 in 'areas\v240fptails24\DLT.Area.V240fptails24.pas',
   DLT.V240fptails24.TailFp in 'areas\v240fptails24\DLT.V240fptails24.TailFp.pas',
+  DLT.Area.V260effrule26 in 'areas\v260effrule26\DLT.Area.V260effrule26.pas',
+  DLT.V260effrule26.CacheFill in 'areas\v260effrule26\DLT.V260effrule26.CacheFill.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
   DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',
