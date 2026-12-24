@@ -1,0 +1,1 @@
+verify.ps1 -> DLT.Ps2601b.EnclosingAttribution   (4 checks, labels in parity\labels\lint-store__enclosing-attribution__verify.labels; sample.pas stays in tests\lint-store\enclosing-attribution as the twin's fixture) DELETED 2.6 PS26-01B (exe-mode AGREE PASS/PASS 4/4 on engine 2.4.0; RED: stub engine fails the same 3 of 4 on both sides)

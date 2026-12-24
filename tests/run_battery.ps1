@@ -27,8 +27,7 @@
   Exclusions
   ----------
   Only the -Exclude patterns below, each with a stated reason. Non-runner .ps1
-  helpers (tests\autotest\_manifest_common.ps1, tests\preprocess\lib\oracle.ps1,
-  tests\lint-store\enclosing-attribution\verify.ps1) are not
+  helpers (tests\autotest\_manifest_common.ps1) are not
   excluded -- they are simply not named run_*.ps1, so they never enter the set.
 
   Usage
