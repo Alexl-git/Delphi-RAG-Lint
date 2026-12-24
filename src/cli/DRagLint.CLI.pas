@@ -28202,7 +28202,9 @@ end; // function
 { v0.47: ghost-recover -- on IDE startup, scan a project's hidden _D-RAG folder
   for ghost-check journals left by a crash mid-overlay and put the file back. To
   lose NOTHING without a prompt, the crash-time content (current on disk) is first
-  copied to _D-RAG\<unit>.crash-buffer, THEN the saved original is restored. }
+  copied to _D-RAG\<unit>.crash-buffer, THEN the saved original is restored.
+  Exit 1 when a file could not be restored (2.6 KNOWN26: it was 0 beside "FAILED to recover"); its journal stays,
+  so a later run tries again. A SKIP (the file was written since) is a decision, not a failure. }
 function DoGhostRecover(const AArgs: TArgs): Integer;
 var
   Root     : string        ;
@@ -28217,6 +28219,7 @@ var
   Journals : TArray<string>;
   Lines    : TArray<string>;
   Recovered: Integer       ;
+  Failed   : Integer       ;
   FtVal    : Int64         ;
   OvlFtStr : string        ;
   OvlFtVal : Int64         ;
@@ -28228,6 +28231,7 @@ begin
   if SameText(ExtractFileExt(Root), '.dproj') then Root:= ExtractFilePath(Root);
   DragDir:= TPath.Combine(Root, DRAG_HOME_DIR);
   Recovered:= 0;
+  Failed:= 0;
   if not TDirectory.Exists(DragDir) then begin Writeln('ghost-recover: nothing pending.'); Exit (0 ); end;
   try
     Journals:= TDirectory.GetFiles(DragDir, '*.ghost-journal');
@@ -28274,6 +28278,7 @@ begin
           on Ex: Exception do
           begin
             Writeln(ErrOutput, 'ghost-recover: WARNING: could not keep the crash-time content of ', UnitPath, ' at ', CrashBuf, ' (', Ex.Message, '); NOT restoring the original so nothing is lost.');
+            Inc(Failed);
             Continue;
           end;
         end;
@@ -28290,7 +28295,8 @@ begin
         Inc(Recovered);
         Writeln('Recovered ', UnitPath, ' (crash content kept at ', CrashBuf, ')');
       except  // dl:ok bare-except@ad49 -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
-        Writeln('FAILED to recover ', UnitPath);
+        Inc(Failed);
+        Writeln('FAILED to recover ', UnitPath, ' -- the original is kept at ', OrigBak);
       end; // try
     end // if
     else
@@ -28301,7 +28307,8 @@ begin
     end;
   end; // for
   Writeln(Format('ghost-recover: %d file(s) restored.', [Recovered]));
-  Result:= 0;
+  if Failed > 0 then Writeln(ErrOutput, Format('ERROR: ghost-recover: %d file(s) could NOT be restored; close what holds them and run it again.', [Failed]));
+  Result:= if Failed > 0 then 1 else 0;
 end; // function
 
 { ====================================================================== }
