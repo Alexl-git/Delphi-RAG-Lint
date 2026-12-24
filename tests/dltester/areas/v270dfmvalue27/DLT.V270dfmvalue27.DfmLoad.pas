@@ -34,6 +34,9 @@ type
 
 implementation
 
+// positive-control: dfm-invalid-property-value
+// positive-control: dfm-class-not-component
+
 uses
   System.SysUtils,
   DLT.Engine,
