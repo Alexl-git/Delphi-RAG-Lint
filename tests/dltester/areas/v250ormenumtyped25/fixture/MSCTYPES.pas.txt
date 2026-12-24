@@ -1,0 +1,74 @@
+unit MSCTYPES;
+
+{ ORMENUMTYPED25 fixture: the enumerations of table ENT25.
+  TSampleState: explicit ordinals from -1 with a letter and a gap (no RTTI), NO helper here -- the generator writes one.
+  TResultFlag : explicit ordinals from -1 (no RTTI) WITH a hand-written helper -- the generator must keep it (no duplicate).
+  TPlainMode  : contiguous from 0 (RTTI) with its helper -- the control, generated code unchanged. }
+
+interface
+
+type
+  TSampleState = (stNone = -1, stOK = 0, stBad = 1, stLetter = 65);
+
+  TResultFlag = (rfNone = -1, rfOK = 0, rfWarning = 1, rfDefect = 4);
+
+  TResultFlagHelper = record helper for TResultFlag
+    class function FromByte(const pValue: Byte): TResultFlag; static;
+    function ToByte: Byte;
+  end;
+
+  TPlainMode = (pmOff, pmOn, pmAuto);
+
+  TPlainModeHelper = record helper for TPlainMode
+    class function FromByte(const pValue: Byte): TPlainMode; static;
+    class function FromInteger(const pValue: Integer): TPlainMode; static;
+    function ToByte: Byte;
+    function ToInteger: Integer;
+  end;
+
+implementation
+
+uses
+  System.SysUtils;
+
+class function TResultFlagHelper.FromByte(const pValue: Byte): TResultFlag;
+begin
+  case pValue of
+    0: Result:= rfOK;
+    1: Result:= rfWarning;
+    4: Result:= rfDefect;
+  else
+    Result:= rfNone;
+  end;
+end;
+
+function TResultFlagHelper.ToByte: Byte;
+begin
+  Result:= Byte(Ord(Self));
+end;
+
+class function TPlainModeHelper.FromByte(const pValue: Byte): TPlainMode;
+begin
+  if pValue > Ord(High(TPlainMode)) then
+    raise EConvertError.CreateFmt('TPlainMode: %d is not a member', [pValue]);
+  Result:= TPlainMode(pValue);
+end;
+
+class function TPlainModeHelper.FromInteger(const pValue: Integer): TPlainMode;
+begin
+  if (pValue < 0) or (pValue > Ord(High(TPlainMode))) then
+    raise EConvertError.CreateFmt('TPlainMode: %d is not a member', [pValue]);
+  Result:= TPlainMode(pValue);
+end;
+
+function TPlainModeHelper.ToByte: Byte;
+begin
+  Result:= Ord(Self);
+end;
+
+function TPlainModeHelper.ToInteger: Integer;
+begin
+  Result:= Ord(Self);
+end;
+
+end.

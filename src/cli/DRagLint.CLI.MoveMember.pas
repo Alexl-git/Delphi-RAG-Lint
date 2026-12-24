@@ -37,6 +37,8 @@ type
     PreviewJson: Boolean;
     /// <summary>--json: print move-member/1 instead of the plan text.</summary>
     Json: Boolean;
+    /// <summary>2.5 AMBIGHINT25: the re-index hint (LibraryHintFor) printed under an ambiguity refusal; '' = none.</summary>
+    Hint: string;
   end;
 
   /// <summary>How a write of a plan ended.</summary>
@@ -64,7 +66,7 @@ implementation
 
 uses
     System.SysUtils, System.JSON,
-    DRagLint.Refactor.MoveMember, DRagLint.Refactor.MoveClassMember, DRagLint.Refactor.Preview;
+    DRagLint.Refactor.MoveMember, DRagLint.Refactor.MoveClassMember, DRagLint.Refactor.Preview, DRagLint.CLI.AmbigHint;
 
 const
   CExitOk      = 0;
@@ -72,7 +74,7 @@ const
   CExitRefused = 2;
 
 { The move-member/1 document of a plan; pApplied = the edits are on disk. }
-function PlanToJson(const pPlan: TMoveMemberPlan; pApplied: Boolean; pExit: Integer): string;
+function PlanToJson(const pPlan: TMoveMemberPlan; pApplied: Boolean; pExit: Integer; const pHint: string): string;
 begin
   var J:= TJSONObject.Create;
   try
@@ -91,6 +93,7 @@ begin
       var R:= TJSONObject.Create;
       R.AddPair('code', MoveMemberRefusalCode(pPlan.Refusal));
       R.AddPair('reason', pPlan.Reason);
+      if pHint <> '' then R.AddPair(AMBIG_HINT_FIELD, pHint);
       J.AddPair('refused', R);
     end;
     var UsesArr:= TJSONArray.Create;
@@ -113,10 +116,10 @@ begin
 end;
 
 { The refactor-preview/1 document of a plan, printed; returns its exit code. }
-function EmitPlanPreview(const pPlan: TMoveMemberPlan): Integer;
+function EmitPlanPreview(const pPlan: TMoveMemberPlan; const pHint: string): Integer;
 begin
   var P:= TRefactorPreview.Make('move-member', pPlan.Symbol, PreviewApplyCmdOfProcess);
-  if pPlan.Refused then P.Refuse(MoveMemberRefusalCode(pPlan.Refusal), pPlan.Reason)
+  if pPlan.Refused then P.Refuse(MoveMemberRefusalCode(pPlan.Refusal), pPlan.Reason + (if pHint <> '' then ' (' + pHint + ')' else ''))
   else PreviewAddEdits(P, pPlan.Edits);
   Result:= EmitPreview(P);
 end;
@@ -143,7 +146,8 @@ begin
     Req.Roots     := pOpts.Roots;
     Plan:= PlanMoveMember(pStore, Req);
   end;
-  if pOpts.PreviewJson then Exit(EmitPlanPreview(Plan));
+  var Hint: string:= if Plan.Refused then HintForRefusal(MoveMemberRefusalCode(Plan.Refusal), pOpts.Hint) else '';
+  if pOpts.PreviewJson then Exit(EmitPlanPreview(Plan, Hint));
   var Applied:= False;
   Result:= if Plan.Refused then CExitRefused else CExitOk;
   if pOpts.Apply and not Plan.Refused and (Length(Plan.Edits) > 0) then
@@ -154,10 +158,11 @@ begin
     end;
   if pOpts.Json then
   begin
-    Writeln(PlanToJson(Plan, Applied, Result));
+    Writeln(PlanToJson(Plan, Applied, Result, Hint));
     Exit;
   end;
   Writeln(RenderMoveMemberPlan(Plan));
+  if Hint <> '' then Writeln('hint: ' + Hint);
   if Plan.Refused then Exit;
   if Applied then Writeln(Format('move-member: %s moved to %s, %d edit(s) written', [Plan.Symbol, if Plan.TargetClass <> '' then Plan.TargetClass else Plan.TargetUnit, Length(Plan.Edits)]))
   else if not pOpts.Apply then Writeln(Format('move-member: %d edit(s) planned -- pass --apply to write', [Length(Plan.Edits)]));

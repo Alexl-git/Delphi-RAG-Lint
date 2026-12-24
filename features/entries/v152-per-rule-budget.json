@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.52.0-alpha",
-  "summary": "A v151/v152 rule slower than rule_time_budget_ms (2000 ms) on a file is skipped there with one rule-skipped-budget note; index warns near the parse limit",
+  "summary": "A v151/v152 rule over rule_time_budget_ms (2000 ms) on a file is skipped there with one note (lint-all: explicit budget only); index warns near the parse limit",
   "intro": "Read this when a lint run shows a rule-skipped-budget note, when you want to change or turn off the per-rule time budget, or when index warns that a unit is near the parse limit.",
   "help": {
     "what": "Each rule of `drag-lint lint` and `lint-all` has a time budget (`rule_time_budget_ms`, 2000 ms) on a file; a slower rule is skipped on that file and one `rule-skipped-budget` note names it and the time it took. At the end of a lint-all run one `rule budget: N skip(s) on M file(s): <rule> (K files)` line sums the skips. `drag-lint index` warns when a unit nears the parse limit. `--no-budget` turns the budget off for one run.",
@@ -33,12 +33,7 @@
     {
       "type": "cli",
       "verb": "lint-all",
-      "usage": "drag-lint lint-all --db <file.sqlite> [--no-budget] (same budget; one \"rule budget:\" note line lists the skipped rules of the run)",
-      "flags": [
-        {
-          "name": "--no-budget"
-        }
-      ]
+      "usage": "drag-lint lint-all --db <file.sqlite> [--no-budget] (2.5: only a coarse 60000 ms ceiling unless the lint config gives rule_time_budget_ms, so the report does not depend on machine load; with a skip, one \"rule budget:\" note line lists the skipped rules of the run)"
     },
     {
       "type": "cli",
@@ -121,9 +116,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "beaa67f0b9c7fe666094f53946024dab07976aa46a0f06d06c31d3849aeb82e1"
+    "build": "2.4.0",
+    "surfaceHash": "d2e0226b085c2c78d2f31b662a8c34eff7736462388fb1f061c22398f5fcd4d1"
   }
 }

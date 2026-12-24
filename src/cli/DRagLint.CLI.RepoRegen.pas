@@ -12,7 +12,7 @@ interface
 
 const
   /// <summary>The sub-verb list fragment this unit adds to `repo` (appended to SUB_VERBS).</summary>
-  REPO_REGEN_SUBS = ', regen-plan, regen-verify, regen-build';
+  REPO_REGEN_SUBS = ', regen-plan, regen-verify, regen-build, ddl';
 
 type
   /// <summary>The flags of the two verbs, parsed from the command line (or from a test's array).</summary>
@@ -48,6 +48,12 @@ type
     /// <summary>--via-modules (1.67, experimental): regen-build moves the rows through the data modules
     /// (modules\dl-data-firebird.exe) with one durable batch per transaction and a BATCH journal line each.</summary>
     ViaModules: Boolean;
+    /// <summary>--phase 1|2|3 (repo ddl, 2.5): write only that phase file; 0 = all three.</summary>
+    Phase: Integer;
+    /// <summary>--constraints-late (repo ddl, 2.5): NOT NULL / DEFAULT / domain CHECKs go to phase 3.</summary>
+    ConstraintsLate: Boolean;
+    /// <summary>True when --phase was given with a value other than 1, 2 or 3.</summary>
+    PhaseInvalid: Boolean;
   end;
 
 /// <summary>True for a sub-verb this unit runs that needs a repository (regen-plan).</summary>
@@ -224,6 +230,16 @@ function RunRepoRegenBuild(const pArgs: TRegenArgs): Integer;
 /// </remarks>
 function RunRepoRegenBuildVerb: Integer;
 
+/// <summary>True for repo ddl (2.5, ORMDDL25), which needs a repository.</summary>
+/// <param name="pSub">The `repo` sub-verb.</param>
+/// <returns>True for ddl (any case).</returns>
+function IsRepoDdlSub(const pSub: string): Boolean;
+
+/// <summary>`drag-lint repo ddl (--repo F | --project P) --output DIR [--phase 1|2|3] [--constraints-late] [--json]`.</summary>
+/// <param name="pRepoPath">Resolved repository file.</param>
+/// <returns>As RunRepoDdl.</returns>
+function RunRepoDdlVerb(const pRepoPath: string): Integer;
+
 implementation
 
 uses
@@ -239,12 +255,16 @@ uses
   DRagLint.FieldRepo.RegenVerifyFb,
   DRagLint.FieldRepo.RegenBuild,
   DRagLint.FieldRepo.RegenBuildFb,
+  DRagLint.FieldRepo.RegenSql,
+  DRagLint.FieldRepo.RegenDdl,
   DRagLint.Sql.FbConnString;
 
 const
   SUB_PLAN = 'regen-plan';
   SUB_VERIFY = 'regen-verify';
   SUB_BUILD = 'regen-build';
+  SUB_DDL = 'ddl';
+  PHASE_LAST = 3;
   EXIT_OK = 0;
   EXIT_DIFF = 1;
   EXIT_REFUSED = 2;
@@ -298,7 +318,7 @@ begin
       Result.Target := NextValue
     else if SameText(pArgs[i], '--plan-dir') then
       Result.PlanDir := NextValue
-    else if SameText(pArgs[i], '--output') then
+    else if SameText(pArgs[i], '--output') or SameText(pArgs[i], '--out') then
       Result.Output := NextValue
     else if SameText(pArgs[i], '--seed-dir') then
       Result.SeedDir := NextValue
@@ -315,7 +335,14 @@ begin
     else if SameText(pArgs[i], '--discard') then
       Result.Discard := True
     else if SameText(pArgs[i], '--via-modules') then
-      Result.ViaModules := True;
+      Result.ViaModules := True
+    else if SameText(pArgs[i], '--constraints-late') then
+      Result.ConstraintsLate := True
+    else if SameText(pArgs[i], '--phase') then
+    begin
+      Result.Phase := StrToIntDef(NextValue, -1);
+      Result.PhaseInvalid := (Result.Phase < 1) or (Result.Phase > PHASE_LAST);
+    end;
     Inc(i);
   end;
 end;
@@ -576,6 +603,85 @@ end;
 function RunRepoRegenBuildVerb: Integer;
 begin
   Result := RunRepoRegenBuild(ParseRegenArgs(CommandLine));
+end;
+
+function IsRepoDdlSub(const pSub: string): Boolean;
+begin
+  Result := SameText(pSub, SUB_DDL);
+end;
+
+/// <summary>Runs repo ddl with parsed flags: reads the repository's schema-8 facts and writes the phase files of a NEW
+/// empty Firebird 4 database into --output: ddl-1-tables.sql (domains, tables, computed columns, primary keys),
+/// ddl-2-sequences.sql (sequences), ddl-3-constraints.sql (unique keys, checks, foreign keys, secondary indices,
+/// comments; with --constraints-late first the NOT NULL / DEFAULT / domain CHECK statements).</summary>
+/// <param name="pRepoPath">The resolved repository file.</param>
+/// <param name="pArgs">The flags; --output is required; --phase writes one file only.</param>
+/// <returns>0 = written; 2 = refused (no --output, a --phase other than 1 / 2 / 3, the repository lacks schema-8
+/// facts, a type or constraint without a DDL clause).</returns>
+/// <remarks>Reads only the repository; opens no database. Not thread-safe; main thread only.</remarks>
+function RunRepoDdl(const pRepoPath: string; const pArgs: TRegenArgs): Integer;
+var
+  VRepo: TFDConnection;
+  VInput: TRgPlanInput;
+  VPlan: TRgPlan;
+  VFiles: TArray<TRgDdlFile>;
+  VFile: TRgDdlFile;
+  VDir: string;
+  VPath: string;
+  VWritten: Integer;
+begin
+  if pArgs.Output = '' then
+    Exit(Refuse(SUB_DDL, 'give --output <folder> (the phase files go there; there is no default)'));
+  if pArgs.PhaseInvalid then
+    Exit(Refuse(SUB_DDL, '--phase takes 1, 2 or 3'));
+  if not TFile.Exists(pRepoPath) then
+    Exit(Refuse(SUB_DDL, 'the repository does not exist: ' + pRepoPath));
+  try
+    VInput := Default(TRgPlanInput);
+    VRepo := OpenRepository(pRepoPath, True);
+    try
+      VInput.Repo := ReadRepoSchemaModel(VRepo);
+    finally
+      VRepo.Free;
+    end;
+    VInput.RepoName := pRepoPath;
+    VPlan := BuildRegenPlan(VInput);
+    VFiles := BuildPhasedDdl(VPlan.Target, pArgs.ConstraintsLate, pRepoPath, VPlan.ByteLiterals);
+  except
+    on E: Exception do
+    begin
+      if not ((E is ERgRepoReadError) or (E is ERgPlanError) or (E is ERgSqlError)) then
+        raise;
+      Exit(Refuse(SUB_DDL, E.Message));
+    end;
+  end;
+  VDir := ExpandFileName(pArgs.Output);
+  TDirectory.CreateDirectory(VDir);
+  VWritten := 0;
+  for VFile in VFiles do
+    if (pArgs.Phase = 0) or (pArgs.Phase = VFile.Phase) then
+    begin
+      VPath := TPath.Combine(VDir, VFile.Name);
+      TFile.WriteAllText(VPath, VFile.Text, TEncoding.ASCII);
+      Inc(VWritten);
+      if not pArgs.Json then
+        Writeln(Format('phase %d: %s (%d statement(s))', [VFile.Phase, VPath, Length(VFile.Statements) - 2])); { without SET AUTODDL OFF and COMMIT }
+    end;
+  if (Length(VPlan.ByteLiterals) > 0) and not pArgs.Json then
+    Writeln(Format('byte literals: %d note(s) on defaults / checks of one-byte binary columns (listed in the phase 1 header)',
+      [Length(VPlan.ByteLiterals)]));
+  if pArgs.Json then
+    Writeln(Format('{"output": %s, "files": %d, "constraints_late": %s, "left_out": %d}', [JsonText(VDir), VWritten,
+      BoolToStr(pArgs.ConstraintsLate, True).ToLower, Length(VPlan.Skipped)]))
+  else if Length(VPlan.Skipped) > 0 then
+    Writeln(Format('left out: %d object(s) the repository cannot create (external tables, keys onto missing tables): ' +
+      'run repo regen-plan --output <dir> and read report.txt', [Length(VPlan.Skipped)]));
+  Result := EXIT_OK;
+end;
+
+function RunRepoDdlVerb(const pRepoPath: string): Integer;
+begin
+  Result := RunRepoDdl(pRepoPath, ParseRegenArgs(CommandLine));
 end;
 
 end.

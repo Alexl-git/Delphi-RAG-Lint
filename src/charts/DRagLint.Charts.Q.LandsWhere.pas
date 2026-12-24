@@ -499,7 +499,7 @@ begin
       raise EChartsQuestion.CreateFmt('lands-where: %s is on %s -- %s.', [FSel, FSelSym.PName, NOT_ORM]);
     FKind:= KIND_ORM;
     { refuse BEFORE the index-wide work: the class name must name a table }
-    var Tn0:= TRegEx.Match(FSelSym.PName, ORM_CLASS_RX).Groups[ORM_TABLE_GROUP].Value;
+    var Tn0: string:= TRegEx.Match(FSelSym.PName, ORM_CLASS_RX, [roIgnoreCase]).Groups[ORM_TABLE_GROUP].Value;
     if FCatalog.TableSet.Table(Tn0) = nil then
     begin
       { the FIB$ tables: `$` is not legal in a Delphi identifier, so the class says `_` }
@@ -659,7 +659,7 @@ begin
       if not TRegEx.IsMatch(Cls, DATASERVICE_RX, [roIgnoreCase]) then
         Continue;
       Inc(FPbn.InDataService);
-      var T:= TSet.Table(TRegEx.Match(Cls, DATASERVICE_RX).Groups[1].Value);
+      var T: TSqlTable:= TSet.Table(TRegEx.Match(Cls, DATASERVICE_RX, [roIgnoreCase]).Groups[1].Value);
       if (T <> nil) and T.IsColumn(R.S('txt')) then
         Inc(FPbn.Column);
     end;
@@ -671,7 +671,7 @@ end;
 { ---- 3. resolve an ORM selection to T and PROP ---- }
 procedure TLandsWhereChart.ResolveOrm;
 begin
-  FTName:= TRegEx.Match(FSelSym.PName, ORM_CLASS_RX).Groups[ORM_TABLE_GROUP].Value;
+  FTName:= TRegEx.Match(FSelSym.PName, ORM_CLASS_RX, [roIgnoreCase]).Groups[ORM_TABLE_GROUP].Value;
   if SameText(FSelSym.Kind, 'field') then
   begin
     { a backing field `fREASON` -> its property REASON, by the f<PROP> naming }

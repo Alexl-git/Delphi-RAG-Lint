@@ -214,14 +214,15 @@ begin
       form the ORM3 units were generated with, not .Value }
     Check('L5b region 9 plain param uses FIELD_AS_TYPE (old .AsString form)',
       (Pos('      QRYSave.Params[1].AsString:= Obj.NAME ;', vBody) > 0) and (Pos('.Value:=', vBody) = 0), vBody);
-    Check('L6 region 9 enum param is AsByte (legacy form)', Pos('      QRYSave.Params[2].AsByte:= Obj.STATUS.ToByte ;', vBody) > 0, vBody);
+    { 2.5 ORMBINDTS25: Set1Byte in the legacy form too -- .AsByte raises FireDAC [Stan]-19 on a BINARY(1) parameter }
+    Check('L6 region 9 enum param is Set1Byte (legacy form too, 2.5)', vBody.Contains('      Set1Byte(QRYSave.Params[2], Obj.STATUS.ToByte);'), vBody);
     { --save-form current: the TableTools 2026-05-19 forms }
     vGen.SaveForm := osfCurrent;
     vBody := RegionBody(vGen.UpdateRegions(vText, 'ORDERS', False, vCount), '9');
     vGen.SaveForm := osfLegacy;
     Check('L6b current form: .Value and Set1Byte',
       (Pos('      QRYSave.Params[1].Value:= Obj.NAME ;', vBody) > 0) and
-      (Pos('      Set1Byte(QRYSave.Params[2], Obj.STATUS.ToByte);', vBody) > 0), vBody);
+      (vBody.Contains('      Set1Byte(QRYSave.Params[2], Obj.STATUS.ToByte);')), vBody);
     { positive control (1.66 ORMT2-E): the same regions holding hand text and no hash are kept byte for byte and named }
     vOut := vGen.UpdateRegions('unit uORDERS;'#13#10 + Region('1', '    junk'#13#10) + Region('9', 'old'#13#10), 'ORDERS', False, vCount);
     Check('L6c hand text in regions 1 and 9 without a hash: kept byte for byte',
@@ -2466,7 +2467,7 @@ begin
       Check('X8b LegacyForm 8 binds it with ToByte', LegacyForm('8', Body).Contains('QRYLoad.ParamByName(''KIND'').AsSmallInt:= Obj.KIND.ToByte ;'), LegacyForm('8', Body));
       Body := RegionOf('9', 'ENUMSI');
       Check('X9 region 9: the SMALLINT enumeration is saved with ToInteger, the byte one with ToByte',
-        Body.Contains('QRYSave.Params[0].AsSmallInt:= Obj.KIND.ToInteger ;') and Body.Contains('QRYSave.Params[1].AsByte:= Obj.STATUS.ToByte ;'), Body);
+        Body.Contains('QRYSave.Params[0].AsSmallInt:= Obj.KIND.ToInteger ;') and Body.Contains('Set1Byte(QRYSave.Params[1], Obj.STATUS.ToByte);'), Body);
       Check('X9b LegacyForm 9 saves both as a byte', LegacyForm('9', Body).Contains('QRYSave.Params[0].AsByte:= Obj.KIND.ToByte ;'), LegacyForm('9', Body));
       { 1.65 ORMT-A2 (A16): the enumeration key is never tested -- not on load, not on save }
       Body := RegionOf('8', 'ENUMSI');

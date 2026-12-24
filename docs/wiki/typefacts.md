@@ -62,8 +62,16 @@ is the only useful value today.
 
 Retry: a hover that fails -- an error reply (DelphiLSP 13.2 answers the session's first hover `-32800 Request removed`
 while it loads the project, and now and then a hover `Server not responding`) or a timeout -- is asked once more after
-the rest of its file (`retried=`). A site that still fails counts as `error` and stderr names it:
+the rest of its file (`retried=`). A site that still times out is listed as unasked (below); one that still fails otherwise counts as `error` and stderr names it:
 `typefacts: not answered (asked twice): <file>(<line>,<col>) <name>: <reason>` (at most 20 lines, then a count).
+
+Sites are asked file by file: every site of a unit goes into one open/close of that unit, files in the order of their first
+site (so the doubtful sites come first), and a position listed twice is asked once. A large project's `--sites rules`
+selection can exceed one budget: a run cut short by `--budget-s`, `--max-sites` or a lost DelphiLSP writes the sites it did
+not ask to `<facts base>.unasked.txt` beside the sidecar, one `file:line:col` per line in asking order, and names it on
+stderr and in the JSON (`unaskedFile`). The list is a `--sites-file`; a plain re-run also asks them (answered sites are
+kept), and a run that leaves no site unasked removes the list. Under `--sites-file` the JSON `sitesClass` is `file`.
+A hover DelphiLSP does not answer within `--timeout-ms`, asked twice, is not an answered site (2.5): the JSON counts it as `timedOut` and `unasked`, it is listed in the unasked list and stores no fact; re-run the list with a longer `--timeout-ms`.
 
 Output: one line `typefacts: <STATE> sites= asked= answered= null= error= skipped= cached= stale= unasked=` and one line
 with the sidecar path, definition requests, restarts, retried sites and milliseconds; `--json` writes the same as one object.

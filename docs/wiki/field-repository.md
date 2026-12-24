@@ -243,9 +243,52 @@ format drops every character above U+00FF (`MStreams.WriteB(string)` goes throug
 
 `--save-form legacy|current` picks how region 9 (Save) binds its parameters. `legacy` (the default) is the form
 existing generated units carry (TableTools before 2026-05-19): the `FIELD_AS_TYPE` accessor (`.AsString`, `.AsInteger`, ...),
-`.AsString` for a `TStringList`, `.AsByte` for an enum, a timestamp without a NULL guard. `current` is TableTools
+`.AsString` for a `TStringList`, a timestamp without a NULL guard. An enumeration of a one-byte (`BINARY(1)`, `AsByte`)
+column is bound with `Set1Byte(QRYSave.Params[n], Obj.X.ToByte)` in both forms since 2.5, and an enumeration key on
+Load with `Set1Byte(QRYLoad.ParamByName('X'), Obj.X.ToByte)`: the older `.AsByte:= Obj.X.ToByte` raises FireDAC
+`[Stan]-19 Data type conversion is not supported` on such a parameter. `update-orm` reads that older line in a region
+without a hash as generator output and replaces it (on a copy of a production code base: all 31 such lines, no new
+REFUSED region). `current` is TableTools
 2026-05-19: `.Value`, `.AsWideMemo` (FB-338), `Set1Byte` for an enum, `Clear` when the timestamp `Year = 0`.
 
+`--timestamp-bind <Unit>.<Routine>` (2.5, opt-in, `update-orm` and `gen-dataservice`) hands every `TSQLTimeStamp`
+parameter of region 9 to a routine of your own, in either save form: `BindTimeStamp(QRYSave.Params[2], Obj.CTIME);`
+instead of `QRYSave.Params[2].AsSQLTimeStamp:= Obj.CTIME;`. Use it when your project never stores NULL for an empty
+date (it writes a "none" date such as 1899-12-30 instead): the routine decides what an empty timestamp becomes. It takes
+`(pParam: TFDParam; const pValue: TSQLTimeStamp)`. The unit part (everything before the last dot) goes into the uses
+clause: a new `_SERVER` unit lists it in its implementation uses, and `update-orm` adds it to a unit whose regions call
+the routine (also without `--db`). A bare `<Routine>` writes the call and leaves the uses clauses alone. Without the
+option (the default) the output is unchanged. With it, an unhashed region 9 that already calls the routine counts as
+generated, not as hand code: on a copy of a production code base this took 29 of 30 `REFUSED region 9, hand code`
+lines away; the 30th region also held other hand-written lines and stays REFUSED. The option is per run unless you keep it: `--save` (with `--apply`) stores the value as the repository setting
+`timestamp_bind` (DL_META), and every later `update-orm` / `gen-dataservice` run WITHOUT `--timestamp-bind` uses it, so the
+29 regenerated units cannot silently go back to `.AsSQLTimeStamp`. `--timestamp-bind none` overrides the setting for ONE run
+(the setting stays); `--timestamp-bind none --save --apply` clears it. A dry run with `--save` stores nothing. Without
+the option AND without a setting, `update-orm` REFUSES a unit whose region 9 already calls a bind routine (the line
+`<Routine>(<query>.Params[n], <obj>.X);`) instead of putting `.AsSQLTimeStamp` back: the REFUSED line names the routine and
+the two ways out (`--timestamp-bind <Unit>.<Routine>`, or `none` to revert on purpose); an `--apply` run exits 1.
+
+**Enumerations with explicit ordinals (2.5).** `gen-orm`, `update-orm` and `gen-dataservice` read the enumeration
+source `MSCTYPES.PAS` from the code folder or its parent (for example `--code-dir COMMON\OBJECTS` finds `COMMON\MSCTYPES.PAS`;
+read only, never changed). An enumeration declared there with ordinals that are not exactly 0..n -- `stNone = -1`,
+`stLetter = 65`, gaps -- has no RTTI, and the generated units handle it without any:
+
+- the property keeps the enumeration type in the row interface and the row class; the class lists it in a `public`
+  section at the end of region 2 (a published property of such a type is E2134). Nothing writes `{$M+}` into an `i` unit;
+  the base interface `IMicObject` must not declare it either;
+- `BinRead` (region 19) and the `_SERVER` Load of a one-byte column (region 8) read the byte, check it against the
+  members and call `T.FromByte`; a byte that is no member raises
+  `EMicStreamError('ENT25.STATUS: enum byte 7 is not a member of TSampleState')`. Never `ReadEnumByte<T>`, `GetEnumName` or
+  `TypeInfo`. Save writes `Set1Byte(QRYSave.Params[n], Obj.X.ToByte)`;
+- the helper (`ToInteger` gives -1, never 255; `ToByte`, `FromInteger`, `FromByte`) is the one `MSCTYPES.PAS` declares
+  (`record helper for T`) when it has one -- kept, no duplicate -- else the generated unit `uMicEnumHelpers.PAS` in the
+  code folder (written again on every run, for every such enumeration a column of the repository names; it raises
+  `EConvertError` for a value that is no member). The members keep their ordinals: no filler, no renumbering.
+
+An enumeration with RTTI (0..n, the `enum-gen` form with fillers) is generated exactly as before; so is every unit when
+no `MSCTYPES.PAS` is found. On a copy of a production code base (no explicit-ordinal enumeration column yet) the
+`update-orm` dry run is line-for-line the same as 2.4's. Text above the `unit` line (a `dl:wiki` block, a `//` pointer)
+is kept byte for byte and is no hand code.
 Golden (release gate): `tests\autotest\run_fieldrepo_ormgen_golden.ps1 -RequireForm -RepoFile <dev.dlrepo>` runs
 `update-orm` over a COPY of a production code base: 521 of 528 units come out the same ignoring blanks and case, 260 of them only
 after the 1.54 changes above are turned back (`@region` lines of the drift file), and nothing outside the regions moves; the 7 others are listed with their reason in `tests\fieldrepo\ormgen-golden-known-drift.txt`
@@ -593,6 +636,9 @@ inserts and updates, unchecked deletes, `--apply` / `--select`. No row data move
   `hh:mm:ss` -> `hh:nn:ss`, `yyyy-mm-dd hh:mm:ss`), a width, a default, an edit mask, a comment. An update never
   writes these hand-kept columns.
 * **Exit codes.** 0 done (a dry run included), 1 failure, 2 refused (`repo import-fields: REFUSED <code> <kind> <table>: <message>`), 3 unknown flag.
+
+* **Not built yet (2.5).** (a) A per-column override of the text bucket (`VARCHAR(n)` vs `BLOB SUB_TYPE TEXT`): the shape (a `--text-size <TABLE>.<FIELD>=<n|text>` flag or a `--type-file`, and whether it survives a refresh) is an open owner / ORM question. (b) Reporting an existing non-conforming generator and offering rename / reuse: import-fields moves no rows, so the check belongs to the migration / `repo regen-build` step. (c) Excel `display_format` / `width` keys come with the XLSXMETA25 row. (d) The `data modules` listing does not print the protocol `rev` of each module yet.
+
 ## Reading a form
 
 `repo read-dfm` (1.54) reads the persistent fields, lookup wiring, calc and event code and the grid column order of a DFM: see [Read a form into the field repository](repo-read-dfm).

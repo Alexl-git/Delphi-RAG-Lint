@@ -80,84 +80,7 @@
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "--db <db> --target-compiler 10.4",
-      "usage": "drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only] [--preview-json]",
-      "flags": [
-        {
-          "name": "--profile",
-          "arg": "<name>"
-        },
-        {
-          "name": "--target-compiler",
-          "arg": "<ver|auto>"
-        },
-        {
-          "name": "--db",
-          "arg": "<file.sqlite>"
-        },
-        {
-          "name": "--project",
-          "arg": "<.dproj>"
-        },
-        {
-          "name": "--build-config",
-          "arg": "<name>"
-        },
-        {
-          "name": "--rule",
-          "arg": "<id>"
-        },
-        {
-          "name": "--disable"
-        },
-        {
-          "name": "--output",
-          "arg": "<report.txt>"
-        },
-        {
-          "name": "--json"
-        },
-        {
-          "name": "--labels"
-        },
-        {
-          "name": "--quiet",
-          "summary": "suppress per-file progress lines written to stderr"
-        },
-        {
-          "name": "--lint-third-party"
-        },
-        {
-          "name": "--no-preprocess"
-        },
-        {
-          "name": "--shared-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--library-db"
-        },
-        {
-          "name": "--no-budget"
-        },
-        {
-          "name": "--changed-since",
-          "arg": "<rev>"
-        },
-        {
-          "name": "--counterpart-db",
-          "arg": "<db>"
-        },
-        {
-          "name": "--fix"
-        },
-        {
-          "name": "--fix-naming"
-        },
-        {
-          "name": "--apply"
-        }
-      ]
+      "example": "--db <db> --target-compiler 10.4"
     },
     {
       "type": "cli",
@@ -283,6 +206,6 @@
     "date": "2026-12-23",
     "by": "ENGINE",
     "build": "2.4.0",
-    "surfaceHash": "20b632fc6e34785cf7966a2868f37cfea1cf8f71d1fb3c95c393057420dc5c1c"
+    "surfaceHash": "d500f36beacd7e8e20256f6b7d548626c03c4fb43721d02fc757068fe14d18bf"
   }
 }

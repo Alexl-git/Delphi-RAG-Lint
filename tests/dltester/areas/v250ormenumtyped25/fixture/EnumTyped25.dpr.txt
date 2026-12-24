@@ -1,0 +1,118 @@
+program EnumTyped25;
+
+{ ORMENUMTYPED25: the generated helper (uMicEnumHelpers) and the generated BinWrite / BinRead of uENT25 for an enumeration
+  with explicit ordinals (stNone = -1, stLetter = 65): -1 travels as 255, 65 as 'A', a byte that is no member raises
+  EMicStreamError naming ENT25.STATUS. Prints ROUNDTRIP OK; exit 1 with FAIL <what> otherwise. }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, MSCTYPES, uMicEnumHelpers, uMicBinaryStream, uENT25;
+
+type
+  TCrack = class(TmcENT25);
+
+procedure Fail(const pWhat: string);
+begin
+  Writeln('FAIL ', pWhat);
+  Halt(1);
+end;
+
+function LastByte(pStream: TMemoryStream): Byte;
+begin
+  Result:= PByte(pStream.Memory)[pStream.Size - 1];
+end;
+
+function Written(pState: TSampleState): TMemoryStream;
+var
+  O: TCrack;
+  W: TMicBinaryWriter;
+begin
+  Result:= TMemoryStream.Create;
+  O:= TCrack.Create(nil);
+  try
+    O.STATUS:= pState;
+    O.FLAG:= rfWarning;
+    O.MODE:= pmAuto;
+    W:= TMicBinaryWriter.Create(Result);
+    try
+      O.BinWrite(W);
+    finally
+      W.Free;
+    end;
+  finally
+    O.Free;
+  end;
+end;
+
+function ReadBack(pStream: TMemoryStream): TSampleState;
+var
+  O: TCrack;
+  R: TMicBinaryReader;
+begin
+  pStream.Position:= 0;
+  O:= TCrack.Create(nil);
+  try
+    R:= TMicBinaryReader.Create(pStream);
+    try
+      O.BinRead(R);
+    finally
+      R.Free;
+    end;
+    if O.MODE <> pmAuto then
+      Fail('MODE control');
+    Result:= O.STATUS;
+  finally
+    O.Free;
+  end;
+end;
+
+var
+  M: TMemoryStream;
+  Msg: string;
+begin
+  { the helper: -1 <-> 255, 65 <-> 'A', never a filler }
+  if stNone.ToByte <> 255 then Fail('stNone.ToByte');
+  if stNone.ToInteger <> -1 then Fail('stNone.ToInteger');
+  if TSampleState.FromByte(255) <> stNone then Fail('FromByte(255)');
+  if TSampleState.FromInteger(-1) <> stNone then Fail('FromInteger(-1)');
+  if stLetter.ToByte <> Ord('A') then Fail('stLetter.ToByte');
+  if TSampleState.FromByte(Ord('A')) <> stLetter then Fail('FromByte(A)');
+  if TSampleState.FromInteger(65) <> stLetter then Fail('FromInteger(65)');
+  if TSampleState.FromByte(1) <> stBad then Fail('FromByte(1)');
+  Msg:= '';
+  try
+    TSampleState.FromByte(7);
+  except
+    on E: EConvertError do
+      Msg:= E.Message;
+  end;
+  if Msg = '' then Fail('FromByte(7) did not raise');
+  { the object stream: STATUS is the last column in name order (FLAG, ID, MODE, NAME, STATUS) }
+  M:= Written(stNone);
+  try
+    if LastByte(M) <> 255 then Fail('stNone not stored as 255');
+    if ReadBack(M) <> stNone then Fail('stNone read back');
+    Writeln('NONE byte=255');
+  finally
+    M.Free;
+  end;
+  M:= Written(stLetter);
+  try
+    if LastByte(M) <> Ord('A') then Fail('stLetter not stored as A');
+    if ReadBack(M) <> stLetter then Fail('stLetter read back');
+    PByte(M.Memory)[M.Size - 1]:= 7;
+    Msg:= '';
+    try
+      ReadBack(M);
+    except
+      on E: EMicStreamError do
+        Msg:= E.Message;
+    end;
+    if Pos('ENT25.STATUS', Msg) = 0 then Fail('byte 7: no EMicStreamError naming ENT25.STATUS: ' + Msg);
+    Writeln('NONMEMBER ' + Msg);
+  finally
+    M.Free;
+  end;
+  Writeln('ROUNDTRIP OK');
+end.

@@ -5,12 +5,12 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "0.6.0-alpha",
-  "summary": "Indexes every project registered in a .drag-lint-workspace.json workspace config in one pass",
+  "summary": "Indexes every project of a .drag-lint-workspace.json config in one pass: each project into its own index, scan_dir folders into the workspace index",
   "intro": "Read this when you want to (re)build the indexes of every project in a workspace in one pass instead of one project at a time.",
   "help": {
-    "what": "`drag-lint workspace index` indexes every project registered in the `.drag-lint-workspace.json` workspace config in one pass, into the shared index.",
+    "what": "`drag-lint workspace index` indexes every project registered in the `.drag-lint-workspace.json` workspace config in one pass: each project into its own index (the database `resolve-dbs --project` names), each scan_dir folder into the workspace's shared folder index.",
     "when": "Use it to build or refresh all indexes of a multi-project workspace at once, after a pull or when a new project was added with `workspace add`.",
-    "example": "```text\ndrag-lint workspace index --config .drag-lint-workspace.json\nWorkspace: <name>\nSharedDB:  <path of the shared index>\nProjects:  1\n\n[C:\\...\\drag-lint.dproj]\n\"<drag-lint.exe>\" index --project \"C:\\...\\drag-lint.dproj\" --db \"<shared index>\"\n```\n\nprints that header, then for each registered project its name and the index command it runs (followed by that command's own output); a failing project prints `WARNING: index returned exit code N for: <project>`. Check the result with `drag-lint workspace status`. (Header and command line are from the code; the index run itself was not started here.)",
+    "example": "```text\ndrag-lint workspace index --config .drag-lint-workspace.json\nWorkspace: <name>\nSharedDB:  <path of the shared index>\nProjects:  1\n\n[C:\\...\\drag-lint.dproj]\n\"<drag-lint.exe>\" index --project \"C:\\...\\drag-lint.dproj\" --db \"<project folder>\\_D-RAG\\drag-lint.sqlite\"\n```\n\nprints that header, then for each registered project its name and the index command it runs (followed by that command's own output); a failing project prints `WARNING: index returned exit code N for: <project>`. Check the result with `drag-lint workspace status`. (Header and command line are from the code; the index run itself was not started here.)",
     "flags": "--config names the workspace config file, which must exist; without it the command looks for .drag-lint-workspace.json in the current folder and its parents."
   },
   "wikiPage": "workspace-index",
@@ -45,9 +45,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.4.0",
     "surfaceHash": "db4afd0474ece949eb777c51d0aab98f32d10c14e86170c52addee3e779ae69d"
   }
 }

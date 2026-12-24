@@ -18,13 +18,7 @@
     {
       "type": "cli",
       "verb": "lint-all",
-      "usage": "drag-lint lint-all --rule member-could-be-private --db <db> (default OFF in 1.52; naming it with --rule runs it, category project-wide, hint)",
-      "flags": [
-        {
-          "name": "--rule",
-          "arg": "<id>"
-        }
-      ]
+      "usage": "drag-lint lint-all --rule member-could-be-private --db <db> (default OFF in 1.52; naming it with --rule runs it, category project-wide, hint)"
     }
   ],
   "audience": "both",
@@ -46,7 +40,7 @@
   "verified": {
     "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "95cb7ef37e0666e690a31c6414d1419d8f28eb96d0d0ad213a5b8b14abe80378"
+    "build": "2.4.0",
+    "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
   }
 }

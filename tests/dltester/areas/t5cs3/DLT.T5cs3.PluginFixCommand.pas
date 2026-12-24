@@ -81,7 +81,8 @@ const
     + '  const pProject: string): string;'#13#10'begin'#13#10
     + '  Result:= Format(''"%s" lint --in "%s" --db "%s" --fix --fix-line %d --fix-rule "%s"%s'','#13#10
     + '    [pExe, pFileName, pDb, pLine1, pRule, IfThen(pApply, '' --apply'', '''')]);'#13#10'end;'#13#10#13#10
-    + 'function FixBlockedReason(const pRule, pProject: string): string;'#13#10'begin'#13#10'  Result:= '''';'#13#10'end;'#13#10#13#10'end.'#13#10;
+    + 'function FixBlockedReason(const pRule, pProject: string): string;'#13#10'begin'#13#10'  Result:= '''';'#13#10'end;'#13#10#13#10
+    + 'function FixOutputForDialog(const pOutput: string; pMax: Integer): string;'#13#10'begin'#13#10'  Result:= Copy(pOutput, 1, pMax);'#13#10'end;'#13#10#13#10'end.'#13#10;
 begin
   var Fx: TT4e6Fx:= TT4e6Fx.Create('t5cs3fixcmd');
   try

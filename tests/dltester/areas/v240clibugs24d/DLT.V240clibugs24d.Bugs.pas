@@ -29,7 +29,7 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>RED on the base (prints 0): the .dproj entry shows its 2 files.</summary>
     [Test] procedure StatusCountsTheFilesOfADprojEntry;
-    /// <summary>Control: a second .dproj entry in another folder (the shared index holds one project only, so none of its files are there) shows 0, so an entry counts only its own folder.</summary>
+    /// <summary>Control: a second .dproj entry in another folder is indexed into its OWN database (2.5 WORKSPACEIDX25) and shows its 1 file, not the 2 of the first entry.</summary>
     [Test] procedure StatusDoesNotCountAnotherFoldersFiles;
     /// <summary>RED on the base (build fails on NULL): a trailing blank line of a one-column seed loads the 2 real rows only.</summary>
     [Test] procedure TrailingBlankLineOfOneColumnSeedIsNotARow;
@@ -164,7 +164,7 @@ end;
 
 procedure TDLV240clibugs24dBugs.StatusDoesNotCountAnotherFoldersFiles;
 begin
-  Assert.IsTrue(TRegEx.IsMatch(FStatus, 'P2\\P2\.dproj\s+0 file\(s\)'), 'workspace status of the second .dproj entry (a folder that holds none of the indexed files): ' + FStatus);
+  Assert.IsTrue(TRegEx.IsMatch(FStatus, 'P2\\P2\.dproj\s+1 file\(s\)'), 'workspace status of the second .dproj entry (its own index holds its 1 unit): ' + FStatus);
 end;
 
 procedure TDLV240clibugs24dBugs.TrailingBlankLineOfOneColumnSeedIsNotARow;

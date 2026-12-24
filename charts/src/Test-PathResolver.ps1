@@ -214,8 +214,8 @@ try {
   }
 
   # ---- report-pairs.json (Ask-Report -PairsFile default, installer layout v2) ----------------
-  # %APPDATA%\drag-lint\report-pairs.json if it exists, else <scripts>\..\report-pairs.json if it exists,
-  # else the %APPDATA% path -- the place a user is told to create it
+  # user file (%APPDATA%\drag-lint\report-pairs.json) if it exists, else <scripts>\..\report-pairs.json if it exists,
+  # else the %APPDATA% path -- the place a user is told to create it; DRAGLINT_CHARTS_DIR's copy beats both (CHARTSDIR25)
   $pfApp = Join-Path $root 'pf\appdata'
   $pfScripts = Join-Path $root 'pf\charts\src'
   New-Item -ItemType Directory -Force $pfScripts | Out-Null
@@ -225,8 +225,14 @@ try {
   $null = New-Exe $pfRepoFile
   Chk 'PF-REPO'     (Resolve-ReportPairsFile -AppData $pfApp -ScriptDir $pfScripts) $pfRepoFile
   $null = New-Exe $pfAppFile
+  Chk 'PF-USER-BEATS-HOME' (Resolve-ReportPairsFile -AppData $pfApp -ScriptDir $pfScripts) $pfAppFile
+  Remove-Item -LiteralPath $pfRepoFile
   Chk 'PF-APPDATA'  (Resolve-ReportPairsFile -AppData $pfApp -ScriptDir $pfScripts) $pfAppFile
+  $null = New-Exe $pfRepoFile
   Chk 'PF-NOAPPDATA' (Resolve-ReportPairsFile -AppData '' -ScriptDir $pfScripts) $pfRepoFile
+  # DRAGLINT_CHARTS_DIR (the explicit override) beats the user's file when its charts home holds a report-pairs.json
+  $prevCd = $env:DRAGLINT_CHARTS_DIR
+  try { $env:DRAGLINT_CHARTS_DIR = $pfScripts; Chk 'PF-ENV' (Resolve-ReportPairsFile -AppData $pfApp -ScriptDir (Join-Path $root 'pf\other')) $pfRepoFile } finally { $env:DRAGLINT_CHARTS_DIR = $prevCd }
 } finally {
   foreach ($n in $saved.Keys) {
     if ($null -eq $saved[$n]) { Remove-Item "Env:\$n" -ErrorAction SilentlyContinue } else { Set-Item "Env:\$n" $saved[$n] }

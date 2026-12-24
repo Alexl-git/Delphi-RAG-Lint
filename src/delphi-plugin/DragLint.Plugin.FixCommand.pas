@@ -31,10 +31,21 @@ function FixCommandLine(const pExe, pFileName, pDb, pRule: string; pLine1: Integ
 /// <returns>A user-facing sentence naming what is missing, or ''.</returns>
 function FixBlockedReason(const pRule, pProject: string): string;
 
+/// <summary>The part of a fix run's output the result dialog shows: the engine's advisory lines are left out, then
+/// the head of what remains.</summary>
+/// <param name="pOutput">The merged stdout + stderr of the `lint --fix` run.</param>
+/// <param name="pMax">The most characters to return.</param>
+/// <returns>pOutput without the lines that start with 'drag-lint: note:', 'drag-lint: NOTE:', '(loaded defaults' or
+/// 'edges:', cut to pMax characters; the head of pOutput itself when nothing else is left.</returns>
+/// <remarks>FIXATCURSOR25: the engine prints its notes (about 1.9 KB on DemoShop) before the fixer's
+/// "File: ... delete lines 54..54", so a plain 800-character head showed the notes and never the preview.</remarks>
+function FixOutputForDialog(const pOutput: string; pMax: Integer): string;
+
 implementation
 
 uses
   System.SysUtils,
+  System.Classes,
   System.StrUtils;
 
 function FixRuleNeedsProject(const pRule: string): Boolean;
@@ -56,6 +67,28 @@ begin
   Result:= '';
   if FixRuleNeedsProject(pRule) and (pProject = '') then
     Result:= Format('drag-lint: the fix for %s builds the project to prove each change, so it needs an active project. Open the project (.dproj) in the IDE and try again.', [pRule]);
+end;
+
+function FixOutputForDialog(const pOutput: string; pMax: Integer): string;
+begin
+  var Kept: TStringBuilder:= TStringBuilder.Create;
+  var Lines: TStringList:= TStringList.Create;
+  try
+    Lines.Text:= pOutput;
+    for var Line: string in Lines do
+      if not (StartsText('drag-lint: note:', Line) or StartsText('(loaded defaults', Line) or
+              StartsText('edges:', Line)) then
+      begin
+        if Kept.Length > 0 then Kept.Append(sLineBreak);
+        Kept.Append(Line);
+      end;
+    Result:= Trim(Kept.ToString);
+  finally
+    Lines.Free;
+    Kept.Free;
+  end;
+  if Result = '' then Result:= pOutput;
+  Result:= Copy(Result, 1, pMax);
 end;
 
 end.

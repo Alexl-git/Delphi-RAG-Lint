@@ -320,6 +320,7 @@
         <DCCReference Include="..\refactor\DRagLint.Refactor.ExtractMethod.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ChangeSignature.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ChangeSignature.Family.pas"/>
+        <DCCReference Include="DRagLint.CLI.AmbigHint.pas"/>
         <DCCReference Include="DRagLint.CLI.ChangeSignature.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.Unwith.pas"/>
         <DCCReference Include="DRagLint.CLI.Unwith.pas"/>
@@ -612,6 +613,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EnumCandDb.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EnumGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenSql.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenDdl.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenRepoRead.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenPlan.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenVerify.pas"/>

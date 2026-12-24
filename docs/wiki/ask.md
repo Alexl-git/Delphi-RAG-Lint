@@ -46,7 +46,7 @@ drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db
 | `--min-support N` | `change-coupling` only: the least number of shared commits a pair needs to be listed (default 2). |
 | `--coverage-db <idx>` | `risk` only: the index that holds `import-coverage` and `import-tests` (the test project's), when `--db` is the production project. Routines are matched to the report by file and name. The chart heading names the date of the coverage and the last test result; with no import it shows neither. `tested-by` marks each test with its last result and the date of the import (a fixture with a failure is red); `context` adds one line under the routine with its coverage and the last test result. A number without its date is not shown, and a missing import shows nothing, not 0 %. |
 | `--out-root <dir>` | Where the bundle folder (chart, page, trace) is written. Default `%TEMP%\drag-lint-reports`. |
-| `--pairs-file <f>` | The pairing file. Default `%APPDATA%\drag-lint\report-pairs.json`, else the repository's `charts\report-pairs.json`. |
+| `--pairs-file <f>` | The pairing file. Default, the same order in the engine and `Ask-Report.ps1` (2.5): `report-pairs.json` in the charts home `DRAGLINT_CHARTS_DIR` names, when set and present; else your own `%APPDATA%\drag-lint\report-pairs.json`; else the repository's `charts\report-pairs.json` (the layout beside the exe). |
 | `--allow-stale` | Answer from a stale index anyway, with a note on stderr. |
 | `--plain` | Print the plain answer instead of the DocInsight block. |
 | `--open` | Open the bundle's `index.html` in the browser. |

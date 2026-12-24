@@ -26,40 +26,9 @@
       "usage": "drag-lint lint-all [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--rule <id>] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--no-stand-down] [--changed-since <rev>]",
       "flags": [
         {
-          "name": "--db",
-          "arg": "<file.sqlite>"
-        },
-        {
-          "name": "--project",
-          "arg": "<.dproj>"
-        },
-        {
-          "name": "--rule",
-          "arg": "<id>"
-        },
-        {
-          "name": "--disable"
-        },
-        {
           "name": "--output",
           "arg": "<report.txt>",
           "summary": "default `lint-report-YYYYMMDD.txt` in `<temp>\\drag-lint\\reports\\<db base name>\\` (never the source tree)"
-        },
-        {
-          "name": "--json"
-        },
-        {
-          "name": "--labels"
-        },
-        {
-          "name": "--quiet",
-          "summary": "suppress per-file progress lines written to stderr"
-        },
-        {
-          "name": "--lint-third-party"
-        },
-        {
-          "name": "--no-preprocess"
         },
         {
           "name": "--no-stand-down",
@@ -69,15 +38,6 @@
           "name": "--shared-db",
           "arg": "<db>",
           "summary": "another project index, repeatable: evidence for a closure-dependent dl:ok on a dl:shared unit; on a --db copy inside a _D-RAG folder of a git worktree (1.58) the sibling DBs are taken from the same relative place under the worktree root"
-        },
-        {
-          "name": "--fix"
-        },
-        {
-          "name": "--fix-naming"
-        },
-        {
-          "name": "--apply"
         }
       ]
     }
@@ -103,9 +63,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "e0ea1e0c33511d191e213b04c8a7f0521427a8b20043bbff8b8c537b363cd4f9"
+    "build": "2.4.0",
+    "surfaceHash": "47cd897a8e26d6576a2e55fcb4925b5ef29b407be75b25744056641d8702f8da"
   }
 }

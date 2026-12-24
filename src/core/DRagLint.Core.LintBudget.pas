@@ -58,6 +58,10 @@ const
   ENV_RULE_BUDGET_TEST_SLEEP = 'DRAGLINT_TEST_RULE_SLEEP_MS';
   /// <summary>v164: the budget grows by one base budget per this many KB of the file (see RuleBudgetScaledMs).</summary>
   RULE_BUDGET_SCALE_STEP_KB = 256;
+  /// <summary>2.5 NONDET25: lint-all's per-rule, per-file ceiling when the lint config gives no budget, in ms. 30x the
+  /// lint default, so only a pathological rule/unit (LINTSLOW24: VARINSP.PAS over 900 s) reaches it; scaled with the
+  /// file like any budget and reported with the same rule-skipped-budget note.</summary>
+  LINT_ALL_RULE_CEILING_MS = 60000;
   /// <summary>v164: the scaled budget is at most this many times the base budget.</summary>
   RULE_BUDGET_SCALE_MAX = 8;
   /// <summary>A unit this close (percent) below the parse limit gets a warning at index time.</summary>
@@ -145,6 +149,32 @@ function IsLibrarySourceFile(const pFilePath: string; const pLibraryRoots: array
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SetRuleBudgetDisabled(pDisabled: Boolean);
+
+/// <summary>Makes the per-rule budget opt-in for the whole process (2.5 NONDET25: lint-all).</summary>
+/// <param name="pExplicitOnly">True = only a budget the lint config gives explicitly ("rule_time_budget_ms")
+/// applies; without one the coarse LINT_ALL_RULE_CEILING_MS does. False = the default applies when the config gives
+/// none (lint).</param>
+/// <remarks>
+/// A wall-clock budget makes the result depend on how busy the machine is: on a loaded box a rule overran 2 s on
+/// one file and its findings were swapped for a rule-skipped-budget note, so the same engine, DB and sources gave
+/// 13513 or 13514 findings. A batch run (lint-all) must be a function of its inputs, so it sets this; an explicit
+/// config value is an input and still applies. Set once before linting starts; lint-all takes it through
+/// RuleBudgetExplicitOnlyScope so a long-running host gets the default back.
+/// </remarks>
+procedure SetRuleBudgetExplicitOnly(pExplicitOnly: Boolean);
+
+/// <summary>Turns the explicit-only mode on until the returned guard is released (2.5 NONDET25 follow-up).</summary>
+/// <returns>A guard; releasing it (end of the holder's scope, or := nil) restores the mode that was in force before.</returns>
+/// <remarks>lint-all holds it for its whole run, so an LSP / MCP / test host that runs lint-all and then lints
+/// in-process without the lint verb still gets the 2000 ms default. Not re-entrant across threads.</remarks>
+function RuleBudgetExplicitOnlyScope: IInterface;
+
+/// <summary>The budget the lint config asks for, after the explicit-only mode (SetRuleBudgetExplicitOnly).</summary>
+/// <param name="pConfigMs">The config's budget with the default applied (TLintConfig.RuleTimeBudgetMs).</param>
+/// <param name="pConfigGiven">True when the config gave "rule_time_budget_ms" itself.</param>
+/// <returns>LINT_ALL_RULE_CEILING_MS when the explicit-only mode is on and pConfigGiven is False; else pConfigMs.</returns>
+/// <remarks>Pure apart from the process-wide mode; thread-safe.</remarks>
+function RuleBudgetConfiguredMs(pConfigMs: Integer; pConfigGiven: Boolean): Integer;
 
 /// <summary>The budget that applies to a file, after the process-wide switches.</summary>
 /// <param name="pConfigMs">The lint config's rule_time_budget_ms (0 = off).</param>
@@ -389,7 +419,8 @@ threadvar
 
 var
   GDisabled    : Boolean;
-  GSummaryLock : TCriticalSection;
+  GExplicitOnly: Boolean;
+  GSummaryLock: TCriticalSection;
   GSummaryRules: TDictionary<string, Integer>;  // rule -> files it was skipped on
   GSummaryFiles: Integer;
   GSummarySkips: Integer;
@@ -495,6 +526,44 @@ end;
 procedure SetRuleBudgetDisabled(pDisabled: Boolean);
 begin
   GDisabled:= pDisabled;
+end;
+
+procedure SetRuleBudgetExplicitOnly(pExplicitOnly: Boolean);
+begin
+  GExplicitOnly:= pExplicitOnly;
+end;
+
+function RuleBudgetConfiguredMs(pConfigMs: Integer; pConfigGiven: Boolean): Integer;
+begin
+  Result:= if GExplicitOnly and not pConfigGiven then LINT_ALL_RULE_CEILING_MS else pConfigMs;
+end;
+
+type
+  { Restores the explicit-only mode that was in force when it was made. }
+  TExplicitOnlyScope = class(TInterfacedObject)
+  strict private
+    FWas: Boolean;
+  public
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+constructor TExplicitOnlyScope.Create;
+begin
+  inherited Create;
+  FWas:= GExplicitOnly;
+  GExplicitOnly:= True;
+end;
+
+destructor TExplicitOnlyScope.Destroy;
+begin
+  GExplicitOnly:= FWas;
+  inherited Destroy;
+end;
+
+function RuleBudgetExplicitOnlyScope: IInterface;
+begin
+  Result:= TExplicitOnlyScope.Create;
 end;
 
 function RuleBudgetEffectiveMs(pConfigMs: Integer): Integer;

@@ -45,6 +45,8 @@ begin
   Writeln('  import-help [--blocks] [--dry-run] [--repo <dir>] [--engine <exe>]');
   Writeln('      seeds usage / flags / pitfalls of cli surfaces that lack them from the engine --help;');
   Writeln('      never overwrites a present field and never writes verified.');
+  Writeln('  dedupe-shared-verb --verb <verb> [--dry-run] [--repo <dir>]');
+  Writeln('      strips the usage line and flags byte-identical to the entry named <verb> from every other entry''s cli surface of that verb;');
   Writeln('  check [--level wellformed|full] [--repo <dir>] [--engine <exe>]');
   Writeln('      the registry guard''s checks A-E; wellformed = check A only (no engine);');
   Writeln('      full (default) adds the live surface (B, C), generated outputs (D) and staleness notes (E).');
@@ -309,8 +311,64 @@ begin
   end;
 end;
 
-function CheckCommand(pArgs: TArray<string>): Integer;
+function DedupeCommand(pArgs: TArray<string>): Integer;
 var
+  lDry: Boolean;
+  lRepo, lVerb, lArg: string;
+  lI: Integer;
+  lTotals: TDedupeTotals;
+begin
+  lDry := False;
+  lRepo := '';
+  lVerb := '';
+  lI := 0;
+  while lI < Length(pArgs) do
+  begin
+    lArg := pArgs[lI];
+    if lArg = '--dry-run' then
+      lDry := True
+    else if ((lArg = '--repo') or (lArg = '--verb')) and (lI + 1 < Length(pArgs)) then
+    begin
+      Inc(lI);
+      if lArg = '--repo' then
+        lRepo := pArgs[lI]
+      else
+        lVerb := pArgs[lI];
+    end
+    else
+    begin
+      Writeln('featuregen: unknown option or missing value ', lArg);
+      Exit(2);
+    end;
+    Inc(lI);
+  end;
+  if lVerb = '' then
+  begin
+    Writeln('featuregen: dedupe-shared-verb needs --verb <verb>');
+    Exit(2);
+  end;
+  Result := 1;
+  try
+    if lRepo = '' then
+      lRepo := FindRepo(GetCurrentDir);
+    if lRepo = '' then
+      lRepo := FindRepo(ExtractFilePath(ParamStr(0)));
+    if lRepo = '' then
+      raise EFeatureGen.Create('no repo found (no features\entries above the current dir); pass --repo');
+    lTotals := DedupeSharedVerb(TPath.GetFullPath(lRepo), lVerb, lDry,
+      procedure(pLine: string)
+      begin
+        Writeln(pLine);
+      end);
+    Writeln(Format('%sentries=%d usage=%d flags=%d', [IfThen(lDry, 'dry-run: ', ''), lTotals.Entries, lTotals.Usage, lTotals.Flags]));
+    Result := 0;
+  except
+    on E: Exception do
+      Writeln('featuregen: ', E.Message);
+  end;
+end;
+
+function CheckCommand(pArgs: TArray<string>): Integer;var
   lRepo, lEngine, lArg, lLevelText, lNote: string;
   lI: Integer;
   lLevel: TCheckLevel;
@@ -478,8 +536,14 @@ begin
       lArgs[lI - 2] := Arg(lI);
     ExitCode := ImportHelpCommand(lArgs);
   end
-  else if (ArgCount >= 1) and (Arg(1) = 'check') then
+  else if (ArgCount >= 1) and (Arg(1) = 'dedupe-shared-verb') then
   begin
+    SetLength(lArgs, ArgCount - 1);
+    for lI := 2 to ArgCount do
+      lArgs[lI - 2] := Arg(lI);
+    ExitCode := DedupeCommand(lArgs);
+  end
+  else if (ArgCount >= 1) and (Arg(1) = 'check') then  begin
     SetLength(lArgs, ArgCount - 1);
     for lI := 2 to ArgCount do
       lArgs[lI - 2] := Arg(lI);

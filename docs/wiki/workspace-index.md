@@ -10,6 +10,28 @@ indexes together, rather than one project at a time.
 drag-lint workspace index [--config <.drag-lint-workspace.json>]
 ```
 
+## Where each entry is indexed
+
+* A **project** entry (a `.dproj` / `.dpr`) goes into that project's OWN
+  index: the database `drag-lint resolve-dbs --project <file>` names -- the
+  manifest section that claims the project, else
+  `<project folder>\_D-RAG\<project name>.sqlite`. One index per project is
+  the rule everywhere else in drag-lint, so `query`, `lint-all` and the IDE
+  plugin read the index this command refreshed.
+* A **`scan_dir`** entry (a folder) goes into the workspace's shared folder
+  index, `shared_db` in the config (default `.drag-lint-workspace.sqlite`).
+  Several `scan_dir` entries share it.
+
+Before 2.5 every entry went into the one shared database, so `index` refused
+the second project ("ANOTHER project's database") and every `scan_dir` entry
+("a FOLDER into a PROJECT database"), and only the first entry was indexed. A
+shared database left over from that version is still stamped as the first
+project's index and still refuses folders: delete that file once so the
+`scan_dir` entries can rebuild it.
+
+The run ends with `Done: N/M projects indexed ...` and exits 0 only when every
+entry indexed.
+
 ## Reaching it in the IDE
 
 CLI+internal: the plugin calls this internally from

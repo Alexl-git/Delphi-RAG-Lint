@@ -1,0 +1,37 @@
+# lint-all
+
+`drag-lint lint-all` lints every unit of a project index with the full rule set. `drag-lint lint <file>` is a
+strict subset: the project-wide rules (unused-public-symbol, unused-unit-in-uses, the uses-edge and
+duplicate-global rules and every taint-* rule) can only fire here, because they need the whole index.
+
+```
+drag-lint lint-all --db <db>
+drag-lint lint-all --project <App.dproj>
+drag-lint lint-all --db <db> --rule god-class,unused-public-symbol --json
+drag-lint lint-all --db <db> --changed-since <rev>
+drag-lint lint-all --db <db> --fix            (preview; --fix --apply writes)
+```
+
+## What it needs
+An up-to-date index of the project: reindex first (`drag-lint index --project <App.dproj> --db <db>`), because a
+stale index lints code that no longer exists. A second `--db` is the library slot, not another project;
+`--library-db <lib>|none` names it explicitly and a missing file refuses with exit 2.
+
+## Main options
+- `--db <file.sqlite>` / `--project <.dproj>`: the index to lint; `--project` reports only the units that project compiles.
+- `--rule <id>[,<id>...]`: run and report only those rules; naming an off-by-default rule opts it in for the run.
+- `--disable id,...`: switch rules off for this run; `--profile <name>` picks a rule profile.
+- `--changed-since <rev>`: keep only findings on lines changed since a git or hg revision (exit 2 when it cannot decide).
+- `--json`, `--output <report.txt>`, `--labels`, `--quiet`: report format, destination and progress output.
+- `--fix [--apply]`: repair every fixable finding across the project; a dry run without `--apply`.
+- `--shared-db <db>`, `--counterpart-db <db>`, `--dl-only`, `--no-budget`, `--lint-third-party`, `--no-preprocess`: see `drag-lint --help`.
+
+## Pitfalls
+- A vendored folder inside the project folder is linted as your own code until `excludeRoots` names it in
+  `<project>\_D-RAG\drag-lint-project.json`.
+- Run both `lint <file>` and `lint-all` before calling code lint-clean; the per-file run misses the project-wide rules.
+- `--fix` can rewrite many files at once: read the preview first.
+
+## Per-rule examples
+Pages that show one rule or switch through lint-all (for example the taint rules, secret-files or the
+changed-since gate) carry their own example; this page owns the verb's usage, flags and pitfalls.

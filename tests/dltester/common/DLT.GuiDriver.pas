@@ -69,6 +69,10 @@ type
     /// <param name="pName">Control name.</param>
     /// <returns>IsWindowVisible.</returns>
     function Shown(const pName: string): Boolean;
+    /// <summary>Waits until a control and all its parents are shown.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <returns>False on timeout.</returns>
+    function WaitShown(const pName: string): Boolean;
     /// <summary>Waits until a list view holds at least pCount rows.</summary>
     /// <param name="pName">Control name.</param>
     /// <param name="pCount">Rows wanted.</param>
@@ -132,6 +136,43 @@ type
     /// <param name="pItem">Zero-based position of the item in its drop-down.</param>
     /// <returns>MF_CHECKED is set.</returns>
     function MenuChecked(pTop, pItem: Integer): Boolean;
+    /// <summary>Runs a test body on a desktop of its own, where no real mouse or key press and no other window reaches it.</summary>
+    /// <param name="pBody">Creates, drives and frees its TDLGuiApp; runs on a new thread. Its exception is re-raised here.</param>
+    /// <exception cref="EOSError">The desktop could not be created or used.</exception>
+    /// <remarks>For tests that open a drop-down: nothing shows on the user's screen and the foreground window stays. Within it
+    /// a program started by the driver runs on the same desktop.</remarks>
+    class procedure OnPrivateDesktop(const pBody: TProc); static;
+    /// <summary>Opens a main menu drop-down as Alt+letter does and waits until its first item is highlighted.</summary>
+    /// <param name="pTop">Zero-based position of the top menu.</param>
+    /// <param name="pLetter">Its accelerator letter.</param>
+    /// <returns>False when it did not open with item 0 highlighted in time.</returns>
+    /// <remarks>Call it inside OnPrivateDesktop: the window is restored and the drop-down is shown.</remarks>
+    function MenuOpenByLetter(pTop: Integer; pLetter: Char): Boolean;
+    /// <summary>Opens the first main menu drop-down as a mouse press on the menu bar does; no item is highlighted.</summary>
+    /// <returns>False when it did not open in time.</returns>
+    /// <remarks>Call it inside OnPrivateDesktop. Works for a menu bar drawn by a VCL style.</remarks>
+    function MenuOpenByMouse: Boolean;
+    /// <summary>Presses a key in the open drop-down: the messages go to the window with the focus, as real keys do.</summary>
+    /// <param name="pKey">Virtual key code, e.g. VK_RETURN or Ord('S').</param>
+    procedure MenuKey(pKey: Word);
+    /// <summary>Clicks an item of the open drop-down with the left mouse button.</summary>
+    /// <param name="pItem">Zero-based position of the item.</param>
+    /// <exception cref="EDLGuiDriver">No drop-down is open.</exception>
+    procedure MenuMouseClick(pItem: Integer);
+    /// <summary>Waits until an item of a drop-down is highlighted.</summary>
+    /// <param name="pTop">Zero-based position of the top menu.</param>
+    /// <param name="pItem">Zero-based position of the item.</param>
+    /// <returns>False on timeout.</returns>
+    function WaitMenuHighlight(pTop, pItem: Integer): Boolean;
+    /// <summary>Waits until no drop-down of the program is open.</summary>
+    /// <returns>False on timeout.</returns>
+    function WaitMenuClosed: Boolean;
+    /// <summary>Waits until a main menu item has or lacks its check mark.</summary>
+    /// <param name="pTop">Zero-based position of the top menu.</param>
+    /// <param name="pItem">Zero-based position of the item.</param>
+    /// <param name="pChecked">The state wanted.</param>
+    /// <returns>False on timeout.</returns>
+    function WaitMenuChecked(pTop, pItem: Integer; pChecked: Boolean): Boolean;
     /// <summary>Number of nodes of a tree view, collapsed ones included.</summary>
     /// <param name="pName">Control name.</param>
     /// <returns>TVM_GETCOUNT.</returns>
@@ -174,6 +215,7 @@ type
 implementation
 
 uses
+  System.Classes,
   System.Diagnostics,
   Winapi.CommCtrl,
   Winapi.Messages,
@@ -190,6 +232,21 @@ const
   BS_TYPE_BITS = $0F;  { the button type is the low nibble of the style }
   CLICK_X = 12;  // inside the first column of a list view
   WORD_BITS = 16;  // WM_COMMAND wParam: the notification code is the high word
+
+  { the messages a drop-down window (class #32768) handles for the mouse; undocumented, Vcl.Forms uses them too }
+  MN_SELECTITEM = $01E5;
+  MN_BUTTONDOWN = $01ED;
+  MN_BUTTONUP = $01EF;
+  POPUP_CLASS = '#32768';
+  KEYDATA_ALT = $20000000;  // WM_SYSCHAR lParam: Alt is down
+  KEYDATA_UP = $C0000001;  // WM_KEYUP lParam: was down, goes up, one repeat
+  MENU_BAR_X = 25;  // inside the first item of the menu bar
+  MENU_BAR_MAX_Y = 100;  // the menu bar is above this line of the window
+  MENU_BAR_INSET = 4;
+  NAME_CHARS = 256;
+
+function CreateDesktop(pName, pDevice, pDevMode: PChar; pFlags, pAccess: DWORD; pSecurity: Pointer): HDESK; stdcall;
+  external user32 name 'CreateDesktopW';
 
 type
   TSearch = record
@@ -250,13 +307,39 @@ begin
     Result := pCond();
     if Result then
       Exit;
-    Sleep(POLL_MS);
+    Sleep(POLL_MS);  // dl:ok sleep-in-vcl@003d -- REVIEWED 2026-12-23 MENUENTER25: the test driver is a console program without a VCL user interface
   until Watch.ElapsedMilliseconds > WAIT_MS;
+end;
+
+{ The visible drop-down window of process pPid; 0 = none. }
+function FindPopup(pPid: DWORD): HWND;
+var
+  Pid: DWORD;
+begin
+  Result := 0;
+  repeat
+    Result := FindWindowEx(0, Result, POPUP_CLASS, nil);
+    if Result = 0 then
+      Exit;
+    GetWindowThreadProcessId(Result, Pid);
+  until (Pid = pPid) and IsWindowVisible(Result);
+end;
+
+{ The name of the desktop this thread works on. }
+function ThreadDesktopName: string;
+var
+  Buffer: array[0..NAME_CHARS - 1] of Char;
+  Needed: DWORD;
+begin
+  if not GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId), UOI_NAME, @Buffer, SizeOf(Buffer), Needed) then
+    RaiseLastOSError;
+  Result := PChar(@Buffer);
 end;
 
 constructor TDLGuiApp.Create(const pExe: string; const pArgs: array of string);
 var
   Cmd: string;
+  Desktop: string;
   Si: TStartupInfo;
   Pi: TProcessInformation;
 begin
@@ -269,6 +352,8 @@ begin
   Si.cb := SizeOf(Si);
   Si.dwFlags := STARTF_USESHOWWINDOW;
   Si.wShowWindow := SW_SHOWMINNOACTIVE;
+  Desktop := ThreadDesktopName;
+  Si.lpDesktop := PChar(Desktop);
   FJob := CreateJobObject(nil, nil);
   if not CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, False, CREATE_SUSPENDED, nil, nil, Si, Pi) then
     RaiseLastOSError;
@@ -409,6 +494,15 @@ begin
   Result := IsWindowVisible(Control(pName));
 end;
 
+function TDLGuiApp.WaitShown(const pName: string): Boolean;
+begin
+  Result := Poll(
+    function: Boolean
+    begin
+      Result := Shown(pName);
+    end);
+end;
+
 function TDLGuiApp.WaitViewCount(const pName: string; pCount: Integer): Boolean;
 begin
   Result := Poll(
@@ -489,6 +583,9 @@ end;
 function MenuItemId(pForm: HWND; pTop, pItem: Integer; out pSub: HMENU): UINT;
 begin
   pSub := GetSubMenu(GetMenu(pForm), pTop);
+  { a VCL style detaches the native menu: the program then publishes each drop-down as the property 'dl:menu<n>' }
+  if pSub = 0 then
+    pSub := GetProp(pForm, PChar(PROP_PREFIX + 'menu' + IntToStr(pTop)));
   if pSub = 0 then
     raise EDLGuiDriver.CreateFmt('GuiDriver: no menu %d', [pTop]);
   Result := GetMenuItemID(pSub, pItem);
@@ -510,6 +607,122 @@ begin
   MenuItemId(FForm, pTop, pItem, Sub);
   Result := (GetMenuState(Sub, pItem, MF_BYPOSITION) and MF_CHECKED) <> 0;
 end;
+
+class procedure TDLGuiApp.OnPrivateDesktop(const pBody: TProc);
+var
+  Desktop: HDESK;
+  Worker: TThread;
+  Failure: TObject;
+begin
+  Desktop := CreateDesktop(PChar(Format('dltester%d', [GetCurrentProcessId])), nil, nil, 0, GENERIC_ALL, nil);
+  if Desktop = 0 then
+    RaiseLastOSError;
+  Failure := nil;
+  try
+    Worker := TThread.CreateAnonymousThread(
+      procedure
+      begin
+        try
+          Win32Check(SetThreadDesktop(Desktop));
+          pBody();
+        except  // dl:ok bare-except@b457, try-except-swallowed@b457 -- REVIEWED 2026-12-23 MENUENTER25: nothing is lost, the exception object is carried to the calling thread and re-raised there
+          Failure := AcquireExceptionObject;
+        end;
+      end);
+    try
+      Worker.FreeOnTerminate := False;
+      Worker.Start;
+      Worker.WaitFor;
+    finally
+      Worker.Free;
+    end;
+  finally
+    CloseDesktop(Desktop);
+  end;
+  if Assigned(Failure) then
+    raise Failure;
+end;
+
+function TDLGuiApp.MenuOpenByLetter(pTop: Integer; pLetter: Char): Boolean;
+begin
+  ShowWindow(FForm, SW_SHOWNORMAL);
+  PostMessage(FForm, WM_SYSCHAR, Ord(pLetter), KEYDATA_ALT);
+  Result := WaitMenuHighlight(pTop, 0);
+end;
+
+function TDLGuiApp.MenuOpenByMouse: Boolean;
+var
+  R: TRect;
+  Y: Integer;
+begin
+  ShowWindow(FForm, SW_SHOWNORMAL);
+  GetWindowRect(FForm, R);
+  Y := R.Top;
+  while (Y < R.Top + MENU_BAR_MAX_Y) and (SendMessage(FForm, WM_NCHITTEST, 0, MakeLong(R.Left + MENU_BAR_X, Y)) <> HTMENU) do
+    Inc(Y);
+  PostMessage(FForm, WM_NCLBUTTONDOWN, HTMENU, MakeLong(R.Left + MENU_BAR_X, Y + MENU_BAR_INSET));
+  Result := Poll(
+    function: Boolean
+    begin
+      Result := FindPopup(FPid) <> 0;
+    end);
+end;
+
+procedure TDLGuiApp.MenuKey(pKey: Word);
+var
+  Info: TGUIThreadInfo;
+begin
+  Info := Default(TGUIThreadInfo);
+  Info.cbSize := SizeOf(Info);
+  GetGUIThreadInfo(GetWindowThreadProcessId(FForm, nil), Info);
+  if Info.hwndFocus = 0 then
+    Info.hwndFocus := FForm;
+  PostMessage(Info.hwndFocus, WM_KEYDOWN, pKey, 1);
+  PostMessage(Info.hwndFocus, WM_KEYUP, pKey, LPARAM(KEYDATA_UP));
+end;
+
+procedure TDLGuiApp.MenuMouseClick(pItem: Integer);
+var
+  Popup: HWND;
+begin
+  Popup := FindPopup(FPid);
+  if Popup = 0 then
+    raise EDLGuiDriver.Create('GuiDriver: no open menu');
+  PostMessage(Popup, MN_SELECTITEM, pItem, 0);
+  PostMessage(Popup, MN_BUTTONDOWN, pItem, 0);
+  PostMessage(Popup, MN_BUTTONUP, pItem, 0);
+end;
+
+function TDLGuiApp.WaitMenuHighlight(pTop, pItem: Integer): Boolean;
+var
+  Sub: HMENU;
+begin
+  MenuItemId(FForm, pTop, pItem, Sub);
+  Result := Poll(
+    function: Boolean
+    begin
+      Result := (FindPopup(FPid) <> 0) and ((GetMenuState(Sub, pItem, MF_BYPOSITION) and MF_HILITE) <> 0);
+    end);
+end;
+
+function TDLGuiApp.WaitMenuClosed: Boolean;
+begin
+  Result := Poll(
+    function: Boolean
+    begin
+      Result := FindPopup(FPid) = 0;
+    end);
+end;
+
+function TDLGuiApp.WaitMenuChecked(pTop, pItem: Integer; pChecked: Boolean): Boolean;
+begin
+  Result := Poll(
+    function: Boolean
+    begin
+      Result := MenuChecked(pTop, pItem) = pChecked;
+    end);
+end;
+
 function TDLGuiApp.TreeCount(const pName: string): Integer;
 begin
   Result := SendMessage(Control(pName), TVM_GETCOUNT, 0, 0);

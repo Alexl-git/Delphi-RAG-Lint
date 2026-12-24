@@ -37,6 +37,7 @@ read the live surface take `--engine <drag-lint.exe>` (default
 | `deprecate` | mark an entry deprecated, optionally superseded |
 | `normalise` | rewrite entries into canonical JSON |
 | `import-help` | seed usage / flags / pitfalls of cli entries from the engine `--help`; never overwrites a field, never verifies; `--blocks` freezes each verb's help lines into its entry (`help`, `helpOrder`; see below), `--dry-run` previews |
+| `dedupe-shared-verb --verb <verb>` | strip from every other entry the cli usage line and flags byte-identical to the entry named `<verb>` (the shared verb's owner), keeping each entry's own example, differing usage and differing flags; `--dry-run` previews; a re-run changes nothing |
 | `audit` | one line per gap: thin entries, stale verification, changed surface; `no-access` = a shipped or experimental entry with no IDE surface (ide-menu, ide-context, ide-about, tool-window) and no `access` review |
 | `review-access` | record that an entry with no IDE surface was reviewed: `--id a,b --access cli-only\|repo-tooling\|standalone-app --by <TEAM>` sets `access` and `accessReviewed {date, by}`; every id is checked before the first write |
 | `verify` | stamp an entry as verified: `--id <id> --by <TEAM>` records date, who, build and a hash of its live surface |

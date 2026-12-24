@@ -39,7 +39,7 @@ autotest__run_v165_ORMT_A1	G3a region 16 declares DefineProperties and one Read/
 autotest__run_v165_ORMT_A1	G3b region 17 defines each enumeration as its byte	TDLT3s10V165OrmtA1Test.T1OrmtA1Check	exe	check-for-check
 autotest__run_v165_ORMT_A1	G3c region 16 sits in the protected section of the class	TDLT3s10V165OrmtA1Test.T1OrmtA1Check	exe	check-for-check
 autotest__run_v165_ORMT_A1	G4 control: PLAIN has no region 16 / 17, no DefineProperties, no stored False	TDLT3s10V165OrmtA1Test.T1OrmtA1Check	exe	check-for-check
-autotest__run_v165_ORMT_A1	D1 _SERVER: STATUS loaded with FromByte(Get1Byte), saved as AsByte + ToByte	TDLT3s10V165OrmtA1Test.T1OrmtA1Check	exe	check-for-check
+autotest__run_v165_ORMT_A1	D1 _SERVER: STATUS loaded with FromByte(Get1Byte), saved as Set1Byte + ToByte	TDLT3s10V165OrmtA1Test.T1OrmtA1Check	exe	check-for-check
 autotest__run_v165_ORMT_A1	D2 _SERVER: KIND (SMALLINT) loaded with FromInteger, saved as AsSmallInt + ToInteger	TDLT3s10V165OrmtA1Test.T1OrmtA1Check	exe	check-for-check
 autotest__run_v165_ORMT_A1	D3 --save-form current: STATUS Set1Byte + ToByte, KIND AsSmallInt + ToInteger	TDLT3s10V165OrmtA1Test.T1OrmtA1Check	exe	check-for-check
 autotest__run_v165_ORMT_A1	U1 update-orm regenerates stale regions 3 / 16 / 17, exit 0	TDLT3s10V165OrmtA1Test.T1OrmtA1Check	exe	check-for-check

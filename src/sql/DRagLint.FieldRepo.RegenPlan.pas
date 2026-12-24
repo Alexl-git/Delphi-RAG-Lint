@@ -196,6 +196,8 @@ type
     Files: TArray<TRgPlanFile>;
     /// <summary>PlanHashOf(Files): SHA-256, lower-case hex.</summary>
     Hash: string;
+    /// <summary>2.5: the byte-literal rewrites ByteLiteralModel made on Target (also at the end of report.txt).</summary>
+    ByteLiterals: TArray<string>;
   end;
 
 /// <summary>Makes a row count.</summary>
@@ -209,18 +211,6 @@ type
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RgTableCount(const pTable: string; pRows: Int64): TRgTableCount;
-
-/// <summary>The id word of a change kind (add-table, drop-column, widen-column, ...).</summary>
-/// <param name="pKind">The kind.</param>
-/// <returns>The word.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.RegenPlan.PlanJson (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.TPlanner.ChangeId (DRagLint.FieldRepo.RegenPlan.pas)</para>
-/// <para>Returns: KIND_WORDS[pKind]</para>
-/// <para>Effect-free (proven)</para>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function ChangeKindText(pKind: TRgChangeKind): string;
 
 /// <summary>Builds the plan.</summary>
 /// <param name="pInput">Repository, optional source and selection.</param>
@@ -344,7 +334,8 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   DRagLint.FieldRepo.Schema,
-  DRagLint.FieldRepo.RegenSql;
+  DRagLint.FieldRepo.RegenSql,
+  DRagLint.FieldRepo.RegenDdl;
 
 const
   KIND_WORDS: array[TRgChangeKind] of string = ('add-table', 'drop-table', 'add-column', 'drop-column', 'widen-column',
@@ -390,6 +381,16 @@ begin
   Result.Rows := pRows;
 end;
 
+/// <summary>The id word of a change kind (add-table, drop-column, widen-column, ...).</summary>
+/// <param name="pKind">The kind.</param>
+/// <returns>The word.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.PlanJson (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.TPlanner.ChangeId (DRagLint.FieldRepo.RegenPlan.pas)</para>
+/// <para>Returns: KIND_WORDS[pKind]</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ChangeKindText(pKind: TRgChangeKind): string;
 begin
   Result := KIND_WORDS[pKind];
@@ -1455,6 +1456,8 @@ var
   VPlanner: TPlanner;
   VDropped: TArray<string>;
   VFiles: TArray<TRgPlanFile>;
+  VByteChanges: TArray<string>;
+  VByteReport: string;
 begin
   VPlanner := TPlanner.Create(pInput);
   try
@@ -1463,6 +1466,12 @@ begin
   finally
     VPlanner.Free;
   end;
+  { v250 ORMDDL25: a number written into a one-byte binary column is a byte (x'00'), not the character '0' }
+  Result.Target := ByteLiteralModel(Result.Target, VByteChanges);
+  Result.ByteLiterals := VByteChanges;
+  VByteReport := '';
+  if Length(VByteChanges) > 0 then
+    VByteReport := #13#10'byte literals (one-byte binary columns):'#13#10'  ' + string.Join(#13#10'  ', VByteChanges) + #13#10;
   Result.Loads := BuildLoads(pInput, Result);
   VFiles := [
     MakeFile(F_DATABASE, SqlFileText(['drag-lint repo regen-plan: 00-database -- options as comments only, regen-build',
@@ -1482,7 +1491,7 @@ begin
     ProceduralFile(pInput, F_PROCEDURAL, '70-procedural (empty-body pass first)', ProceduralStatements(pInput.Procedural)),
     ProceduralFile(pInput, F_GRANTS, '80-grants (roles, grants; users are server-level)', GrantStatements(pInput.Procedural)),
     SqlFile(F_COMMENTS, '90-comments', CommentStatementsOf(pInput, Result.Target)),
-    MakeFile(RG_FILE_REPORT, ReportText(pInput, Result, VDropped), nil),
+    MakeFile(RG_FILE_REPORT, ReportText(pInput, Result, VDropped) + VByteReport, nil),
     MakeFile(RG_FILE_FACTS, SchemaFactsText(Result.Target), nil)];
   TArray.Sort<TRgPlanFile>(VFiles, TComparer<TRgPlanFile>.Construct(
     function(const pLeft, pRight: TRgPlanFile): Integer

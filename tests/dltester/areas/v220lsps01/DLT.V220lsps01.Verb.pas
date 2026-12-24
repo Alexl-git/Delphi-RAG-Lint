@@ -39,7 +39,7 @@ type
     [Test] procedure T4_ChangedSettingsAreStale;
     /// <summary>A hover without a declaration link is followed by ONE definition request, whose location is stored.</summary>
     [Test] procedure T5_DefinitionOnlyWithoutLink;
-    /// <summary>A hover slower than --timeout-ms: error, INCOMPLETE, exit 3 -- never complete.</summary>
+    /// <summary>A hover slower than --timeout-ms: timedOut and unasked (2.5), INCOMPLETE, exit 3 -- never complete.</summary>
     [Test] procedure T6_TimeoutIsIncomplete;
     /// <summary>--max-sites 0 sites left: the site is unasked, INCOMPLETE, exit 3.</summary>
     [Test] procedure T7_BudgetCapIsIncomplete;
@@ -233,7 +233,9 @@ begin
   var R: TC4Res:= Collect(['--timeout-ms', '300']);
   Assert.AreEqual(EXIT_INCOMPLETE, R.Code, R.Out);
   Assert.AreEqual('INCOMPLETE', R.J.GetValue<string>('state'), R.Out);
-  Assert.AreEqual(1, Num(R, 'error'), R.Out);
+  Assert.AreEqual(0, Num(R, 'error'), R.Out);
+  Assert.AreEqual(1, Num(R, 'timedOut'), 'v2.5 TFQUAD25: a timeout is unasked (listed), not an error fact; ' + R.Out);
+  Assert.AreEqual(1, Num(R, 'unasked'), R.Out);
   Assert.AreEqual(0, Num(R, 'answered'), R.Out);
 end;
 

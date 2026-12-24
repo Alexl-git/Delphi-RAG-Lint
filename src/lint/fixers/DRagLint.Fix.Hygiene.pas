@@ -592,7 +592,11 @@ begin
   CCol:= FindLineCommentCol(Line);
   if CCol = 0 then Exit;
   Rules:= Copy(Line, CCol, MaxInt);
-  Rules:= TRegEx.Match(Rules, '^//\s*' + MARKER_TOKEN + '\s+(.*)$', [roIgnoreCase]).Groups[1].Value;
+  { the FIRST comment of the line need not be the marker (`x := 1; // note  // dl:ok r@h`): then the pattern does
+    not match, Groups holds group 0 only and indexing Groups[1] raised ERegularExpressionError out of lint-all --fix }
+  var MarkerMatch: TMatch:= TRegEx.Match(Rules, '^//\s*' + MARKER_TOKEN + '\s+(.*)$', [roIgnoreCase]);
+  if not MarkerMatch.Success then Exit;
+  Rules:= MarkerMatch.Groups[1].Value;
   if Rules = '' then Exit;
   Rules:= Trim(Rules.Split([' -- '])[0]);
   if not TRegEx.IsMatch(Rules, '^' + TRegEx.Escape(Match.Groups[1].Value) + '(@[0-9A-Za-z]*|:.*)?$', [roIgnoreCase]) then Exit;

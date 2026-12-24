@@ -71,6 +71,8 @@ type
 /// only ^ while ; ends statements (a ^-separated script without SET TERM ^ ;); nothing is returned.</exception>
 /// <remarks>
 /// Unquoted identifiers are upper-cased, quoted ones are kept exactly (a quoted name may contain $).
+/// BINARY(n) / VARBINARY(n) (also BINARY VARYING) read as CHAR / VARCHAR in character set OCTETS with sub type 1 (the
+/// binary flag), an x'NN' DEFAULT is kept as written (SEEDFBBINARY25).
 /// FIELD_LENGTH is the byte length: VARCHAR(n) CHARACTER SET UTF8 is 4n, any other charset n (the database default
 /// charset is not known offline); CHAR_LENGTH is always n. A column of a domain declared later in the files takes
 /// that domain's type at the end of the read (with its precision, charset and collation; its default stays the
@@ -554,7 +556,7 @@ begin
   Result := if SameText(pSpec.Collation, pSpec.Charset) then '' else pSpec.Collation;
 end;
 
-procedure TDdlParser.ParseType(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);  // dl:ok cyclomatic-complexity@ee32, cognitive-complexity@c0a2 -- REVIEWED 2026-11-22 FR-SCHEMA: grammar-driven parser routine: one branch per DDL clause, splitting would hide the clause order
+procedure TDdlParser.ParseType(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);  // dl:ok cyclomatic-complexity@62d1, cognitive-complexity@0cb1 -- REVIEWED 2026-11-22 FR-SCHEMA; REVIEWED 2026-12-23 SEEDFBBINARY25: two more keyword branches (BINARY / VARBINARY): grammar-driven parser routine: one branch per DDL clause, splitting would hide the clause order
 var
   VWord: string;
   VClose, VPrec, VScale: Integer;
@@ -568,6 +570,13 @@ var
       pSpec.CharLength := StrToIntDef(FToks[pIdx + 1].Value, 1);
       pIdx := AfterClose(pIdx, pLine);
     end;
+  end;
+
+  { BINARY(n) / VARBINARY(n): a CHAR / VARCHAR in OCTETS with the binary sub type, as Firebird 4 declares them }
+  procedure ReadBinary;
+  begin
+    pSpec.Charset := 'OCTETS';
+    pSpec.SubType := 1;
   end;
 
 begin
@@ -587,6 +596,18 @@ begin
     if IsWord(pIdx, 'VARYING') then
       Inc(pIdx);
     ReadLen(FB_VARCHAR);
+  end
+  else if (VWord = 'VARBINARY') or (VWord = 'BINARY') and IsWord(pIdx, 'VARYING') then
+  begin
+    if IsWord(pIdx, 'VARYING') then
+      Inc(pIdx);
+    ReadLen(FB_VARCHAR);
+    ReadBinary;
+  end
+  else if VWord = 'BINARY' then
+  begin
+    ReadLen(FB_CHAR);
+    ReadBinary;
   end
   else if (VWord = 'CHAR') or (VWord = 'CHARACTER') or (VWord = 'NCHAR') then
     ReadLen(FB_CHAR)

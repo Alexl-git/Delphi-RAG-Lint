@@ -262,7 +262,9 @@ begin
     v152 HOVERCACHE: printed after the card, with 'total' = assembly + render, the span the hover cap covers. }
   if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
   begin
-    var SetByMs: string:= TRegEx.Match(Asm_.Model.SetByJson, '"ms":(\d+)').Groups[1].Value;
+    { a symbol with no check-init writer list has an empty SetByJson: no match, and Groups[1] of a failed match raises }
+    var SetByMatch: TMatch:= TRegEx.Match(Asm_.Model.SetByJson, '"ms":(\d+)');
+    var SetByMs: string:= if SetByMatch.Success then SetByMatch.Groups[1].Value else '';
     Writeln(ErrOutput, System.SysUtils.Format('  HOVER PROFILE assemble %d ms | set-by (check-init) %s ms | total %d ms',
       [AsmMs, if SetByMs = '' then '--' else SetByMs, AsmWatch.ElapsedMilliseconds]));
     Writeln(ErrOutput, DocFactsBuildProfile);

@@ -251,6 +251,7 @@ uses
   , DRagLint.Refactor   .ExtractMethod
   , DRagLint.Refactor   .ChangeSignature  { 2.1 R05: change-signature }
   , DRagLint.CLI.ChangeSignature
+  , DRagLint.CLI.AmbigHint
   , DRagLint.CLI.Unwith
   , DRagLint.CLI.MoveMember { 2.1 F21: move-member }
   , DRagLint.CLI.CreateOverload { 2.1 F15: create-overload }
@@ -763,6 +764,7 @@ function OwnFilterLibraryScope(const AProjectFile: string): TLibraryScope; forwa
   beside IfdefProjectFile, far below. }
 function NamingReindexHint(const AArgs: TArgs; const ADbPath: string): string; forward;
 function ResolveLibraryDb(const AArgs: TArgs): string        ; forward;
+function HintLibraryDb(const AArgs: TArgs): string            ; forward;
 function ResolveLibraryDbs(const AArgs: TArgs): TArray<string>; forward;
 function RefactorLibraries(const AArgs: TArgs): TArray<ISymbolStore>; forward;
 function OpenLibraryStores(const AArgs: TArgs): TArray<ISymbolStore>; forward;
@@ -2285,6 +2287,9 @@ begin
     else if (Result.Command = 'repo') and (A = '--for-swap') then { switch, read by DRagLint.CLI.RepoRegen with ParamStr }
     else if (Result.Command = 'repo') and (A = '--discard') then { v165 RG-B: regen-build switch, read by DRagLint.CLI.RepoRegen with ParamStr }
     else if (Result.Command = 'repo') and (A = '--via-modules') then { v167 PIPEMOD-FB: regen-build switch, read by DRagLint.CLI.RepoRegen with ParamStr }
+    { v250 ORMDDL25: repo ddl; DRagLint.CLI.RepoRegen reads both with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--phase') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--constraints-late') then { switch }
     { v164 ENUMGEN: repo enum-gen; DRagLint.CLI.RepoEnumGen reads every --legacy with ParamStr }
     else if (Result.Command = 'repo') and (A = '--legacy') and (i < ParamCount) then Inc(i)
     { v165 ORMT-C: repo alter-table --to-bytetag (E3); DRagLint.CLI.RepoAlter reads both with ParamStr }
@@ -2306,6 +2311,7 @@ begin
     else if (Result.Command = 'repo') and (A = '--no-manifest') then { switch }
     else if (Result.Command = 'repo') and (A = '--fix-callers') then { 1.66 ORMT2-D: upgrade-orm-headers switch, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--tests-dir') and (i < ParamCount) then Inc(i) { 1.66 ORMT2-C: gen-orm-tests, read by CLI.Repo }
+    else if (Result.Command = 'repo') and (A = '--timestamp-bind') and (i < ParamCount) then Inc(i) { 2.5 ORMBINDTS25 }
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
     else raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A);
     Inc(i);
@@ -16409,6 +16415,7 @@ begin
     { 2.4 STALEREIDX24 + META24: the stale-index outcome is a notice too (the registry lists it), not a finding }
     for var StaleRow: TJSONObject in StaleIndexNoteRows do
       NoticeRows.Add(StaleRow);
+    for var MissRow: TJSONObject in MissingIndexedNoteRows do NoticeRows.Add(MissRow); { 2.5 STALEDBNOTICE25 }
     for var NRow: TJSONObject in NoticeRows do MarkNoticeRow(NRow);
     if AArgs.NoticesFile <> '' then
     begin
@@ -18066,6 +18073,7 @@ begin
   Opts.Apply      := AArgs.Apply;
   Opts.PreviewJson:= AArgs.PreviewJson;
   Opts.Json       := AArgs.AsJson or SameText(AArgs.Format, 'json');
+  Opts.Hint       := LibraryHintFor(Store, AArgs.ProjectPath, HintLibraryDb(AArgs));  { 2.5 AMBIGHINT25 }
   var Anchor:= AnchorDirForDb(AArgs.DbPath);
   if Anchor = '' then Anchor:= if AArgs.ProjectPath <> '' then ExtractFileDir(ExpandFileName(AArgs.ProjectPath)) else '';
   if Anchor <> '' then Opts.Roots:= [Anchor];
@@ -18423,6 +18431,7 @@ begin
   Opts.Apply      := AArgs.Apply;
   Opts.PreviewJson:= AArgs.PreviewJson;
   Opts.Json       := AArgs.AsJson or SameText(AArgs.Format, 'json');
+  Opts.Hint       := LibraryHintFor(Store, AArgs.ProjectPath, HintLibraryDb(AArgs));  { 2.5 AMBIGHINT25 }
   { the plan may edit the project's own folder only: a routine of a library unit refuses (outside-roots) }
   var Own:= if AArgs.ProjectPath <> '' then ExtractFilePath(ExpandFileName(AArgs.ProjectPath)) else AnchorDirForDb(AArgs.DbPath);
   if Own <> '' then Opts.Roots:= [Own];
@@ -18536,6 +18545,7 @@ begin
   BeginSchemaReport;
   var PPScope: IInterface:= PPUnitSourceScope; { 2.3 G1LSPSRC23: the used-unit source this run installs ends with it }  // dl:ok write-only-local@abc0 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- releasing it at the end of the routine restores the outer used-unit source; it is never meant to be read
   SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
+  SetRuleBudgetExplicitOnly(False);  { 2.5 NONDET25: lint (the IDE's per-file path) keeps the default budget }
   if not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
   if AArgs.PreviewJson and ((not AArgs.Fix) or AArgs.Apply or not SameText(AArgs.FixRule, PREVIEW_LINT_FIX_RULE)) then
   begin
@@ -23163,15 +23173,17 @@ begin
     Request.LibraryStore:= OpenReadOnlyStore(LibPath, LibOk, True);
   end;
   var Plan:= PlanChangeSignature(Store, Request);
+  var Hint: string:= if Plan.Refused then HintForRefusal(ChangeSignatureRefusalCode(Plan.Refusal), LibraryHintFor(Store, AArgs.ProjectPath, HintLibraryDb(AArgs))) else '';  { 2.5 AMBIGHINT25 }
   var Touched: Integer;
   { 2.1 F12: --preview-json prints the plan --apply would write (or the planner's refusal) as refactor-preview/1 and writes nothing. }
   if AArgs.PreviewJson then
-    Exit(if Plan.Refused then EmitRefusedPreview('change-signature', Plan.Target, ChangeSignatureRefusalCode(Plan.Refusal), Plan.Reason)
+    Exit(if Plan.Refused then EmitRefusedPreview('change-signature', Plan.Target, ChangeSignatureRefusalCode(Plan.Refusal), Plan.Reason + (if Hint <> '' then ' (' + Hint + ')' else ''))
       else EmitEditsPreview('change-signature', Plan.Target, Plan.Edits));
   if Plan.Refused then
   begin
     Writeln(ErrOutput, Format('REFUSED (%s): %s', [ChangeSignatureRefusalCode(Plan.Refusal), Plan.Reason]));
-    if Json then Writeln(ChangeSignaturePlanJson(Plan, False));
+    if Hint <> '' then Writeln(ErrOutput, 'hint: ' + Hint);
+    if Json then Writeln(ChangeSignaturePlanJson(Plan, False, Hint));
   end
   else if not AArgs.Apply then
   begin
@@ -24805,6 +24817,10 @@ begin
   ResetTypedCounts;
   var PPScope: IInterface:= PPUnitSourceScope; { 2.3 G1LSPSRC23: the used-unit source this run installs ends with it }  // dl:ok write-only-local@abc0 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- releasing it at the end of the routine restores the outer used-unit source; it is never meant to be read
   SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
+  { 2.5 NONDET25: a wall-clock budget made lint-all depend on machine load (13513 vs 13514 on one DB); only a
+    budget the lint config gives explicitly applies here (else the coarse 60 s ceiling); the guard restores the mode
+    when lint-all returns, so a long-running host keeps the lint default (try/finally by interface release) }
+  var BudgetScope: IInterface:= RuleBudgetExplicitOnlyScope;  // dl:ok write-only-local@5450 -- REVIEWED 2026-12-23 NONDET25: scope guard, released at the end of the routine to restore the budget mode; never meant to be read
   RuleBudgetResetSummary;
   ResetUndecidedSites;  { 1.71 DOCFIX: the withheld-checks note counts this run only }
   TV151Dispatch.SetProfiling(GetEnvironmentVariable('DRAGLINT_PROFILE') <> '');  { 1.68 LINTPERF3: per-lane rows of the profile }
@@ -25033,6 +25049,9 @@ begin
   var OwnKept : TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, nil);
   SetOwnFilterCallbacks(OwnSetup, OwnProject, OwnAsked, OwnKept);
   var OwnFilter: IOwnFilter:= MakeOwnFilter(OwnSetup);
+  var IndexedFiles : Integer:= 0;
+  var MissingFiles : Integer:= 0;
+  var MissingExample: string:= '';
   for Fid in Store.GetAllFileIds do
   begin
     PasPath:= Store.GetFilePath(Fid);
@@ -25050,8 +25069,19 @@ begin
       See docs\INBOX-lint-all-never-scans-dpr-files.md. }
     { Lane INC2: .dpk and .inc too -- every file the indexer parses as Pascal. An
       include is linted from its includer's context (InstallLintIncludeContexts). }
-    if MatchText(ExtractFileExt(PasPath), ['.pas', '.dpr', '.dpk', '.inc'])
-       and TFile.Exists(PasPath) then
+    var Lintable: Boolean:= MatchText(ExtractFileExt(PasPath), ['.pas', '.dpr', '.dpk', '.inc']);
+    var Present : Boolean:= Lintable and TFile.Exists(PasPath);
+    { 2.5 STALEDBNOTICE25: an indexed file that is gone from disk is not linted -- say how many, never drop it silently }
+    if Lintable and (not Assigned(ScopeSet) or ScopeSet.ContainsKey(ScopeKey(PasPath))) then
+    begin
+      Inc(IndexedFiles);
+      if not Present then
+      begin
+        Inc(MissingFiles);
+        if Length(MissingExample) = 0 then MissingExample:= PasPath;
+      end;
+    end;
+    if Present then
     begin
       { 1.54 OWNFILTER: a file outside --project's closure is the scope filter's business: on a shared index it is
         neither an exclude_paths nor a third-party skip of THIS project }
@@ -25073,6 +25103,36 @@ begin
   end;
   { The banner is prose: on --json / --format sarif it belongs on stderr, or the
     document it precedes will not parse (docs\INBOX-lint-all-json-stdout-banner.md). }
+  if MissingFiles > 0 then
+  begin
+    NoteMissingIndexedFiles(MissingFiles, IndexedFiles, MissingExample, ProjectDb);
+    Writeln(ErrOutput, MissingIndexedNoticeLine);
+    if MissingFiles = IndexedFiles then
+    begin
+      Writeln(ErrOutput, 'ERROR: lint-all: nothing to lint -- every indexed file is missing on disk; reindex or point --db at the right tree');
+      { 2.5 STALEDBNOTICE25B: the early exit still writes the notice row to --notices-file (and to the --json array on --notices-in-findings) }
+      var GoneRows: TObjectList<TJSONObject>:= TObjectList<TJSONObject>.Create(True);
+      try
+        for var GoneRow: TJSONObject in MissingIndexedNoteRows do GoneRows.Add(GoneRow);
+        for var MRow: TJSONObject in GoneRows do MarkNoticeRow(MRow);
+        var GoneJson: TJSONArray:= TJSONArray.Create;
+        try
+          for var NRow: TJSONObject in GoneRows do GoneJson.AddElement(NRow.Clone as TJSONObject);
+          if AArgs.NoticesFile <> '' then WriteOutputFile(AArgs.NoticesFile, GoneJson.Format(2) + sLineBreak);
+          if (AArgs.AsJson or SameText(AArgs.Format, 'json')) and AArgs.NoticesInFindings then
+          begin
+            for var LRow: TJSONValue in GoneJson do (LRow as TJSONObject).RemovePair('kind').Free;
+            EmitFindingsDoc(AArgs, GoneJson.Format(2));
+          end;
+        finally
+          GoneJson.Free;
+        end;
+      finally
+        GoneRows.Free;
+      end;
+      Exit(2);
+    end;
+  end;
   EmitNoteLine(AArgs, Format('lint-all: scanning %d .pas file(s)', [Length(FilePaths)]));
   { E-BIND-STALE-NOTE: the effect and caller rules read call_edges; say when a stale file has none. Stderr, like the freshness note: a --json / sarif stdout stays one document. }
   var EdgelessStale: Integer:= CountStaleFilesWithoutCallEdges(Store, ProjectDb);
@@ -31798,6 +31858,16 @@ function ResolveLibraryDb(const AArgs: TArgs): string;
 begin
   var All:= ResolveLibraryDbs(AArgs);
   Result:= if Length(All) > 0 then All[0] else '';
+end;
+
+/// <summary>2.5 AMBIGHINT25: the platform library DB a refusal hint names -- the manifest's, never an explicit --library-db (that may be 'none').</summary>
+/// <param name="AArgs">Parsed args; ProjectPath picks the manifest.</param>
+/// <returns>The library DB path; '' when none is configured.</returns>
+function HintLibraryDb(const AArgs: TArgs): string;
+begin
+  var NoExplicit: TArgs:= AArgs;
+  NoExplicit.LibraryDbs:= nil;
+  Result:= ResolveLibraryDb(NoExplicit);
 end;
 
 /// <summary>1.67 COND-SEL: the library indexes the project-copy stage compares a

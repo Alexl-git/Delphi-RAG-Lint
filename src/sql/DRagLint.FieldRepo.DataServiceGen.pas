@@ -29,6 +29,7 @@ uses
 /// <param name="pSaveForm">Region 9 parameter binding form of the _SERVER units (TOrmSaveForm).</param>
 /// <param name="pResolver">The drag-lint index the uses clauses are computed from; nil = the generator's table.</param>
 /// <param name="pSearchDirs">More folders a base unit may already live in (ORM3 COMMON; the verb passes --code-dir).</param>
+/// <param name="pTimeStampBind">TOrmGenerator.TimeStampBind of the _SERVER units (2.5, --timestamp-bind); '' = the pSaveForm line.</param>
 /// <param name="pSkipped">Receives one '&lt;unit&gt;.PAS: base unit already present (&lt;where&gt;), not planned' line per base unit
 /// left out; nil = not reported.</param>
 /// <returns>Two entries per table (server, client) in table order, then the two DI units, then the base
@@ -52,7 +53,7 @@ uses
 /// </remarks>
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm = osfLegacy; const pResolver: TOrmUnitResolver = nil;
-  const pSearchDirs: TArray<string> = nil; pSkipped: TStrings = nil): TArray<TOrmFileChange>;
+  const pSearchDirs: TArray<string> = nil; pSkipped: TStrings = nil; const pTimeStampBind: string = ''): TArray<TOrmFileChange>;  // dl:ok default-parameter@f09d -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
 
 type
   /// <summary>Options of the generator verbs (repo gen-orm / update-orm / gen-dataservice /
@@ -84,6 +85,14 @@ type
     /// <summary>Region 9 parameter binding form (--save-form legacy|current); update-orm and
     /// gen-dataservice. Default osfLegacy.</summary>
     SaveForm: TOrmSaveForm;
+    /// <summary>2.5: the region 9 timestamp binding routine, '&lt;Unit&gt;.&lt;Routine&gt;' or '&lt;Routine&gt;' (--timestamp-bind;
+    /// TOrmGenerator.TimeStampBind); update-orm and gen-dataservice. '' (the default) = the repository setting
+    /// timestamp_bind when one is stored (2.5 ORMBINDSETTING25), else the SaveForm line; ORM_TS_BIND_NONE = the SaveForm
+    /// line for this run whatever the setting says.</summary>
+    TimeStampBind: string;
+    /// <summary>2.5 ORMBINDSETTING25: True (--save) stores TimeStampBind as the repository setting timestamp_bind
+    /// (ORM_TS_BIND_NONE clears it); only together with Apply, for update-orm and gen-dataservice.</summary>
+    SaveSetting: Boolean;
     /// <summary>update-orm: comma-separated ids of hand-edited regions to overwrite (--overwrite-edited), ALL = every
     /// one; '' = keep them all (1.55 UPDORM Q2).</summary>
     OverwriteEdited: string;
@@ -292,9 +301,9 @@ begin
   Result:= if Assigned(pResolver) and (pResolver(pClass) <> '') then 'the index' else '';
 end;
 
-function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@aa86 -- REVIEWED 2026-11-29 v160 ORMGEN3: four trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one
+function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@7dba -- REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind, 9 now; was v160 ORMGEN3): trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm; const pResolver: TOrmUnitResolver;
-  const pSearchDirs: TArray<string>; pSkipped: TStrings): TArray<TOrmFileChange>;
+  const pSearchDirs: TArray<string>; pSkipped: TStrings; const pTimeStampBind: string): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
@@ -305,7 +314,10 @@ begin
   L:= TList<TOrmFileChange>.Create;
   Gen:= TOrmGenerator.Create(pRepo);
   Gen.SaveForm:= pSaveForm;
+  Gen.TimeStampBind:= if SameText(pTimeStampBind, ORM_TS_BIND_NONE) then '' else pTimeStampBind;
   Gen.UnitResolver:= pResolver;
+  { 2.5 ORMENUMTYPED25: region 8 checks the byte of an explicit-ordinal enumeration (MSCTYPES.PAS beside / above the code folder) }
+  Gen.EnumSource:= OrmEnumSourceFile(pSearchDirs + [pServerDir]);
   PasText:= TStringList.Create;
   DIText:= TStringList.Create;
   DIText2:= TStringList.Create;
@@ -390,7 +402,7 @@ begin
           Exit;
         pPlan:= PlanUpdateOrm(pConn, pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir, pTables, pSkipped, pOptions.SaveForm,
           pOptions.OverwriteEdited.ToUpper.Replace(' ', '').Split([','], TStringSplitOptions.ExcludeEmpty), pOptions.Ask,
-          pOptions.Resolver);
+          pOptions.Resolver, pOptions.TimeStampBind);
         { v240 ORMGEN24: without an index the run only adds the units its regions call; say once that nothing was removed }
         if not Assigned(pOptions.Resolver) and not pOptions.Json then
         begin
@@ -404,7 +416,7 @@ begin
           RequireDir(pOptions.ClientDir, '--client-dir', pOptions.Sub, pOut)) then
           Exit;
         pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm, pOptions.Resolver,
-          [pOptions.CodeDir], pSkipped);
+          [pOptions.CodeDir], pSkipped, pOptions.TimeStampBind);
       end;
     SUB_UPGRADE_HEADERS:
       begin
@@ -508,14 +520,36 @@ begin
       Exit(True);
 end;
 
+{ 2.5 ORMBINDSETTING25: --save writes the option as DL_META timestamp_bind through its own read-write connection (the run's
+  connection is read-only); ORM_TS_BIND_NONE clears it }
+procedure SaveTimeStampSetting(const pOptions: TOrmVerbOptions; pOut: TStrings);
+var
+  Rw: TFDConnection;
+  Value: string;
+begin
+  Value:= if SameText(pOptions.TimeStampBind, ORM_TS_BIND_NONE) then '' else pOptions.TimeStampBind;
+  Rw:= OpenRepository(pOptions.RepoPath, False);
+  try
+    SetRepoMeta(Rw, ORM_TS_BIND_META_KEY, Value);
+  finally
+    Rw.Free;
+  end;
+  if not pOptions.Json then
+    pOut.Add(if Value = '' then 'repository setting timestamp_bind cleared' else 'repository setting timestamp_bind = ' + Value);
+end;
+
 function RunOrmGenVerb(const pOptions: TOrmVerbOptions; pOut: TStrings): Integer;
 var
+  Opts: TOrmVerbOptions;
+  SaveAfter: Boolean;
   Conn: TFDConnection;
   Plan: TArray<TOrmFileChange>;
   Skipped: TStringList;
   Tables: TArray<string>;
 begin
   Result:= 1;
+  Opts:= pOptions;
+  SaveAfter:= False;
   Tables:= pOptions.Tables.Split([','], TStringSplitOptions.ExcludeEmpty);
   Skipped:= TStringList.Create;
   try
@@ -541,8 +575,12 @@ begin
         end
         else
         begin
-          if not PlanVerb(Conn, pOptions, Tables, Skipped, Plan, pOut) then
+          { 2.5 ORMBINDSETTING25: no --timestamp-bind = the stored repository setting (when there is one) }
+          if MatchText(Opts.Sub, ['update-orm', 'gen-dataservice']) and (Opts.TimeStampBind = '') then
+            Opts.TimeStampBind:= GetRepoMeta(Conn, ORM_TS_BIND_META_KEY);
+          if not PlanVerb(Conn, Opts, Tables, Skipped, Plan, pOut) then
             Exit;
+          SaveAfter:= pOptions.SaveSetting and pOptions.Apply;
           ReportPlan(pOptions, Plan, Skipped, pOut);
         end;
         { 1.55 UPDORM Q9 (owner 2026-11-26): a refused unit or region fails an --apply run; the other units are written.
@@ -552,6 +590,9 @@ begin
       finally
         Conn.Free;
       end;
+      { the setting is written once the read-only connection is closed (SQLite refuses a second writer while it is open) }
+      if SaveAfter then
+        SaveTimeStampSetting(pOptions, pOut);
     except
       on E: ERepoError do
         pOut.Add(Format('repo %s: %s', [pOptions.Sub, E.Message]));

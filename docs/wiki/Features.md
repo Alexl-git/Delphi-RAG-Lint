@@ -270,6 +270,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
 | [Lint rules](rules) | 741 rules, 166 fixable; `rules` |  |
+| [lint-all](lint-all) | `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock misuse rules](lock-misuse-rules) | `lint`; `lint-all` |  |
@@ -586,7 +587,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [contrast-selftest](Maintenance) | `contrast-selftest` | internal |
 | [Copy events and columns between grid views](repo-copy-grid) | `repo copy-grid` |  |
 | [data (plug-in data modules)](data-modules) | `data` | experimental |
-| [Database regeneration: plan, build and verify](repo-regen-db) | `repo regen-plan`; `repo regen-verify`; `repo regen-build`; procedure: `docs\wiki\repo-regen-db.md` |  |
+| [Database regeneration: plan, build and verify](repo-regen-db) | `repo regen-plan`; `repo regen-verify`; `repo regen-build`; `repo ddl`; procedure: `docs\wiki\repo-regen-db.md` |  |
 | [Dataset homes for tables without a database table](tt1-dataset-homes) | `repo read-dfm`; `repo migrate`; `repo check`; `repo write-grid` |  |
 | [Datasets of an inherited form or data module](repo-read-dfm-ancestor) | `repo read-dfm` |  |
 | [diff](diff) | `diff` |  |

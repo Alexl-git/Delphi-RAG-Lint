@@ -3,10 +3,15 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## Unreleased (2.5)
+## v2.5.0 -- unreleased
 
 ### Lint
 - `property-accessor-name` and `method-could-be-static` are OFF by default (style opinions; 544 rules on by default). Enable with `--enable property-accessor-name,method-could-be-static`, `--rule <id>`, a config `enabled` list, or a house profile.
+
+### Other
+- **Missing indexed files (2.5)**: `lint-all` over an index whose files no longer exist on disk (a moved tree, a DB copy) used to scan 0 of them in silence. It now counts them: one stderr line `drag-lint: notice: missing-indexed-files -- N of M indexed file(s) are missing on disk (e.g. <path>); they were not linted -- reindex or point --db at the right tree`, a `missing-indexed-files` row in `--notices-file`, and when ALL are gone exit 2 with `nothing to lint`.
+- **RAD Studio plugin**: the language server's messages you can act on (no library index, no project known, project not indexed, failed re-index, invalid target compiler) appear in the Messages pane and the plugin log, once per session per project; never a dialog box.
+- **Report pairs**: the engine and `Ask-Report.ps1` now pick the same `report-pairs.json`; the user's `%APPDATA%` file still comes before the charts-home copy, and `DRAGLINT_CHARTS_DIR` overrides both.
 
 ## v2.4.0 -- 2026-12-23
 

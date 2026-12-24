@@ -569,7 +569,7 @@
       "about": "Lists every symbol of one kind -- every unit, every class, every enum -- with no name, no doc clause and no row cap",
       "wikiPage": "query-kind-all",
       "usage": "query --text \"<phrase>\" [--any-order|--substring] [--source pas|dfm|sql|md] [--kind <k>] [--limit N] [--db ...] [--json] [--place library,project,repository]",
-      "summary": "^ searches STRING LITERALS, DFM/SQL text AND COMMENT PROSE (// { } (* *) ///).\n^ place=<library|project|repository> on every row; repository rows (repo-field / repo-table, --text source repo) come from the field-repository copy in the project index; --place narrows; notes on stderr.\n^ a phrase must sit inside ONE string literal / comment: a message built as 'a ' + 'b' over several literals (or lines) is not one phrase -- search one piece, or --any-order.\nExcept SQL: text built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored JOINED (--kind sql-joined, also under --source sql).\nA param / field named through a constant (ParamByName(FLD_X), FieldByName, FindParam, FindField) answers the constant's VALUE: each const hit is followed by its call sites (--kind name-ref, text FLD_X = value).\n--source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).\n--kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref\nnarrows it; --kind literal reproduces the pre-comment behaviour exactly.\nsearches STRING LITERALS ONLY -- string constants, resourcestrings,\nDFM captions, SQL exception messages. NOT source text: identifiers,\nproperty assignments and type names are not in this corpus, so 0\nmatches for those is correct, not a missing index. COMMENTS: doc\ncomments ARE searchable -- `query find --doc-contains \"<phrase>\"`.\nOnly BODY-INLINE comments need grep. (INBOX 2.7; the old line here\nsent people to grep for prose the index already had.)",
+      "summary": "^ searches STRING LITERALS, DFM/SQL text AND COMMENT PROSE (// { } (* *) ///).\n^ place=<library|project|repository> on every row; repository rows (repo-field / repo-table, --text source repo) come from the field-repository copy in the project index; --place narrows; notes on stderr.\n^ a phrase must sit inside ONE string literal / comment: a message built as 'a ' + 'b' over several literals (or lines) is not one phrase -- search one piece, or --any-order.\nExcept SQL: text built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored JOINED (--kind sql-joined, also under --source sql).\nA param / field named through a constant (ParamByName(FLD_X), FieldByName, FindParam, FindField) answers the constant's VALUE: each const hit is followed by its call sites (--kind name-ref, text FLD_X = value).\n--source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).\n--kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref\n(2.5) --kind literal leaves out the text of string constants and resourcestrings: ask --kind const or --kind resourcestring for those, or give no --kind\nnarrows it; --kind literal reproduces the pre-comment behaviour exactly.\nsearches STRING LITERALS ONLY -- string constants, resourcestrings,\nDFM captions, SQL exception messages. NOT source text: identifiers,\nproperty assignments and type names are not in this corpus, so 0\nmatches for those is correct, not a missing index. COMMENTS: doc\ncomments ARE searchable -- `query find --doc-contains \"<phrase>\"`.\nOnly BODY-INLINE comments need grep. (INBOX 2.7; the old line here\nsent people to grep for prose the index already had.)",
       "params": [
         {
           "name": "--text",
@@ -7385,10 +7385,10 @@
       "groupId": "editor-integration",
       "entry": "workspace-index",
       "title": "workspace index",
-      "about": "Indexes every project registered in a .drag-lint-workspace.json workspace config in one pass",
+      "about": "Indexes every project of a .drag-lint-workspace.json config in one pass: each project into its own index, scan_dir folders into the workspace index",
       "wikiPage": "workspace-index",
       "usage": "workspace index [--config <.drag-lint-workspace.json>]",
-      "summary": "Indexes every project registered in a .drag-lint-workspace.json workspace config in one pass",
+      "summary": "Indexes every project of a .drag-lint-workspace.json config in one pass: each project into its own index, scan_dir folders into the workspace index",
       "writes": true,
       "params": [
         {
@@ -8690,8 +8690,8 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo update-orm (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--overwrite-edited <id,...|all>] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
-      "summary": "(rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator's table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and System.SysUtils in a unit with statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 1 with --apply (a dry run lists them, exit 0); each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 1 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)",
+      "usage": "repo update-orm (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--save] [--overwrite-edited <id,...|all>] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
+      "summary": "(rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator's table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and System.SysUtils in a unit with statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 1 with --apply (a dry run lists them, exit 0); each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 1 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 2.5: an enumeration of a one-byte (BINARY(1)) column is bound with Set1Byte in BOTH forms -- save and the Load key -- since .AsByte raises FireDAC [Stan]-19 on such a parameter, and the older .AsByte:= Obj.X.ToByte line of a region without a hash is read as generator output and replaced; 2.5: --timestamp-bind <Unit>.<Routine> (opt-in) binds each TSQLTimeStamp parameter of region 9 with <Routine>(QRYSave.Params[n], Obj.X) and adds <Unit> to the uses clause, and an unhashed region 9 already calling it is no longer hand code; --save (with --apply) stores the value as the repository setting timestamp_bind, which every later update-orm / gen-dataservice run without the option uses; --timestamp-bind none overrides it for one run (with --save it clears the setting); with neither option nor setting update-orm REFUSES a unit whose region 9 already calls a bind routine instead of reverting it to .AsSQLTimeStamp; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)",
       "params": [
         {
           "name": "--repo",
@@ -8737,9 +8737,21 @@
         {
           "name": "--save-form",
           "arg": "legacy|current",
-          "help": "how a form is saved after the edit: legacy (text .dfm) or current.",
+          "help": "how region 9 (Save) binds its parameters: legacy (default) = the FIELD_AS_TYPE accessor existing generated units carry, current = .Value / .AsWideMemo / Clear for an empty timestamp; a one-byte enumeration takes Set1Byte in both (2.5).",
           "kind": "enum",
           "values": ["legacy", "current"]
+        },
+        {
+          "name": "--timestamp-bind",
+          "arg": "<Unit>.<Routine>|none",
+          "help": "2.5, opt-in: region 9 binds each TSQLTimeStamp parameter with your routine -- `<Routine>(QRYSave.Params[n], Obj.X);` -- instead of `.AsSQLTimeStamp`, in either save form, and the unit part (before the last dot) goes into the uses clause (a new _SERVER unit lists it; update-orm adds it, also without --db); an unhashed region 9 that already calls the routine is then generated code, not hand code. Default: unchanged output. `none` overrides a stored setting for one run. Without the option the repository setting `timestamp_bind` (written by `--save`) is used; with neither, update-orm REFUSES a unit whose region 9 already calls a bind routine instead of putting `.AsSQLTimeStamp` back.",
+          "kind": "value"
+        },
+        {
+          "name": "--save",
+          "help": "2.5, with --timestamp-bind and --apply (update-orm, gen-dataservice): store the value as the repository setting timestamp_bind (DL_META), so every later update-orm / gen-dataservice run without --timestamp-bind uses it; --timestamp-bind none --save clears it. A dry run stores nothing.",
+          "kind": "switch",
+          "writes": true
         },
         {
           "name": "--overwrite-edited",
@@ -8968,7 +8980,7 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
+      "usage": "repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
       "summary": "(new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; was DIContainerConfig); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
       "params": [
         {
@@ -9016,9 +9028,21 @@
         {
           "name": "--save-form",
           "arg": "legacy|current",
-          "help": "how a form is saved after the edit: legacy (text .dfm) or current.",
+          "help": "how region 9 (Save) binds its parameters: legacy (default) = the FIELD_AS_TYPE accessor existing generated units carry, current = .Value / .AsWideMemo / Clear for an empty timestamp; a one-byte enumeration takes Set1Byte in both (2.5).",
           "kind": "enum",
           "values": ["legacy", "current"]
+        },
+        {
+          "name": "--timestamp-bind",
+          "arg": "<Unit>.<Routine>|none",
+          "help": "2.5, opt-in: region 9 binds each TSQLTimeStamp parameter with your routine -- `<Routine>(QRYSave.Params[n], Obj.X);` -- instead of `.AsSQLTimeStamp`, in either save form, and the unit part (before the last dot) goes into the uses clause (a new _SERVER unit lists it; update-orm adds it, also without --db); an unhashed region 9 that already calls the routine is then generated code, not hand code. Default: unchanged output. `none` overrides a stored setting for one run. Without the option the repository setting `timestamp_bind` (written by `--save`) is used; with neither, update-orm REFUSES a unit whose region 9 already calls a bind routine instead of putting `.AsSQLTimeStamp` back.",
+          "kind": "value"
+        },
+        {
+          "name": "--save",
+          "help": "2.5, with --timestamp-bind and --apply (update-orm, gen-dataservice): store the value as the repository setting timestamp_bind (DL_META), so every later update-orm / gen-dataservice run without --timestamp-bind uses it; --timestamp-bind none --save clears it. A dry run stores nothing.",
+          "kind": "switch",
+          "writes": true
         },
         {
           "name": "--db",
@@ -11735,6 +11759,69 @@
       ]
     },
     {
+      "verb": "repo ddl",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "repo-regen-db",
+      "title": "Database regeneration: plan, build and verify",
+      "about": "Plans, builds and verifies a NEW Firebird database from the field repository and a source database; never writes the source -- the swap stays yours",
+      "wikiPage": "repo-regen-db",
+      "usage": "repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--json]",
+      "summary": "(2.5; the DDL of a NEW empty Firebird 4 database from the repository's schema-8 facts, in three files, each one transaction and runnable on its own: ddl-1-tables.sql = domains, tables, computed columns, primary keys (no foreign key inside CREATE TABLE); ddl-2-sequences.sql = sequences; ddl-3-constraints.sql = unique keys, CHECK constraints, foreign keys, secondary indices, comments -- a loader fills the tables between phase 2 and 3; NOT NULL / DEFAULT stay in phase 1 unless --constraints-late moves them and the domain CHECKs to the head of phase 3 (ALTER DOMAIN / ALTER TABLE .. ALTER COLUMN .. SET NOT NULL / SET DEFAULT; a primary-key column keeps NOT NULL); --phase writes one file; on a one-byte binary column (BINARY(1), CHAR(1) CHARACTER SET OCTETS) a number DEFAULT is written as x'NN' and a CHECK comparing it with a number as ASCII_VAL(column), as in regen-plan; no triggers, procedures, views or grants; opens no database; exit 0 written, 2 refused)",
+      "writes": true,
+      "params": [
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "help": "the field repository (schema 8, its schema facts captured by repo seed-fb / refresh-schema)",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "help": "use the repository configured for this project instead of --repo",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--output",
+          "arg": "<folder>",
+          "help": "the folder the phase files go to (created when missing)",
+          "kind": "path-dir",
+          "required": true
+        },
+        {
+          "name": "--phase",
+          "arg": "1|2|3",
+          "help": "write only that phase file (1 tables and primary keys, 2 sequences, 3 the other constraints, indices and comments)",
+          "kind": "enum",
+          "values": ["1", "2", "3"]
+        },
+        {
+          "name": "--constraints-late",
+          "help": "NOT NULL, DEFAULT and domain CHECKs leave phase 1 and open phase 3 as ALTER statements (a primary-key column keeps NOT NULL)",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "help": "one JSON summary on stdout",
+          "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--repo"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "repo regen-build",
       "group": "Maintenance and diagnostics",
       "groupId": "maintenance",
@@ -14208,7 +14295,7 @@
       "groupId": "linting",
       "entry": "v152-per-rule-budget",
       "title": "Per-rule time budget in the rule frame (rule-skipped-budget)",
-      "about": "A v151/v152 rule slower than rule_time_budget_ms (2000 ms) on a file is skipped there with one rule-skipped-budget note; index warns near the parse limit",
+      "about": "A v151/v152 rule over rule_time_budget_ms (2000 ms) on a file is skipped there with one note (lint-all: explicit budget only); index warns near the parse limit",
       "wikiPage": "rule-time-budget",
       "usage": "index --project <X.dproj> --db <file.sqlite>",
       "summary": "(prints a WARN line for a unit within 10% below settings.maxParseFileKB, default 2048 KB)\nsee wiki page: rule-time-budget",
@@ -14927,7 +15014,7 @@
       "groupId": "linting",
       "entry": "v152-per-rule-budget",
       "title": "Per-rule time budget in the rule frame (rule-skipped-budget)",
-      "about": "A v151/v152 rule slower than rule_time_budget_ms (2000 ms) on a file is skipped there with one rule-skipped-budget note; index warns near the parse limit",
+      "about": "A v151/v152 rule over rule_time_budget_ms (2000 ms) on a file is skipped there with one note (lint-all: explicit budget only); index warns near the parse limit",
       "wikiPage": "rule-time-budget",
       "usage": "lint <file.pas> [--config <lint.json>] [--no-budget]",
       "summary": "(lint config key rule_time_budget_ms, default 2000 ms per rule per file, 0 = off; --no-budget or DRAGLINT_NO_BUDGET=1 = off; an overrunning rule is skipped for the file with one rule-skipped-budget note: category other, info, on)\nsee wiki page: rule-time-budget",
@@ -15529,10 +15616,10 @@
       "groupId": "linting",
       "entry": "v152-per-rule-budget",
       "title": "Per-rule time budget in the rule frame (rule-skipped-budget)",
-      "about": "A v151/v152 rule slower than rule_time_budget_ms (2000 ms) on a file is skipped there with one rule-skipped-budget note; index warns near the parse limit",
+      "about": "A v151/v152 rule over rule_time_budget_ms (2000 ms) on a file is skipped there with one note (lint-all: explicit budget only); index warns near the parse limit",
       "wikiPage": "rule-time-budget",
       "usage": "lint-all --db <file.sqlite> [--no-budget]",
-      "summary": "(same budget; one \"rule budget:\" note line lists the skipped rules of the run)\nsee wiki page: rule-time-budget",
+      "summary": "(2.5: only a coarse 60000 ms ceiling unless the lint config gives rule_time_budget_ms, so the report does not depend on machine load; with a skip, one \"rule budget:\" note line lists the skipped rules of the run)\nsee wiki page: rule-time-budget",
       "params": [
         {
           "name": "--db",

@@ -1,0 +1,54 @@
+program EnumRoundTrip25;
+{$APPTYPE CONSOLE}
+uses
+  System.SysUtils, Data.DB, FireDAC.Stan.Param, FireDAC.Comp.Client, FireDAC.Stan.Intf, FireDAC.Stan.StorageBin, MSCTYPES;
+{ copies of ORM3 COMMON MStreams Set1Byte / Get1Byte (MStreams' initialization needs the ORM3 runtime) }
+procedure Set1Byte(AParam: TFDParam; const B: byte);
+var
+  S: TFDByteString;
+begin
+  SetLength(S, 1);
+  S[1]:= AnsiChar(B);
+  AParam.AsByteStr:= S;
+end;
+
+function Get1Byte(AField: TField): byte;
+var
+  S: string;
+begin
+  S:= AField.AsString;
+  if length(S) > 0 then Result:= byte(ord(S[1])) else Result:= 0;
+end;
+
+var
+  Prms: TFDParams;
+  Prm: TFDParam;
+  M: TFDMemTable;
+  B, Bad: Integer;
+  S: TFDByteString;
+begin
+  Bad:= -1;
+  Prms:= TFDParams.Create;
+  Prm:= Prms.Add;
+  M:= TFDMemTable.Create(nil);
+  try
+    M.FieldDefs.Add('X', ftBytes, 1);
+    M.CreateDataSet;
+    for B:= 0 to 255 do
+    begin
+      Set1Byte(Prm, TResultFlag(B).ToByte);
+      S:= Prm.AsByteStr;
+      M.Append;
+      M.Fields[0].AsBytes:= [Byte(Ord(S[1]))];
+      M.Post;
+      if (Length(S) <> 1) or (Ord(S[1]) <> B) or (TResultFlag.FromByte(Get1Byte(M.Fields[0])) <> TResultFlag(B)) then
+        if Bad < 0 then Bad:= B;
+    end;
+    if Bad < 0 then Writeln('ROUNDTRIP OK') else Writeln('ROUNDTRIP FAIL at ', Bad, ' got ', Get1Byte(M.Fields[0]));
+    Set1Byte(Prm, TResultFlag_None.ToByte);
+    Writeln('NONE byte=', Ord(Prm.AsByteStr[1]));
+  finally
+    M.Free;
+    Prms.Free;
+  end;
+end.

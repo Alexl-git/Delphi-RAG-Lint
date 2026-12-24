@@ -96,6 +96,21 @@ type
 /// </remarks>
 function SameIndexPath(const pA, pB: string): Boolean;
 
+/// <summary>The default report-pairs.json: ONE order for the engine and Ask-Report.ps1 (Resolve-ReportPairsFile).</summary>
+/// <param name="pScriptPath">A file or folder in the charts scripts folder, for the charts-home step (3); '' resolves
+/// it (DRagLint.Charts.Tools.ResolveChartsHome: DRAGLINT_CHARTS_DIR, then the layout beside the exe).</param>
+/// <returns>After an explicit --pairs-file, in order: (1) report-pairs.json in the charts home that DRAGLINT_CHARTS_DIR
+/// names (the folder above the scripts folder it points at), when the variable is set and the file exists -- the
+/// explicit override; (2) the user's %APPDATA%\drag-lint\report-pairs.json, when it exists; (3) the report-pairs.json
+/// shipped in the charts home (pScriptPath, else the layout beside the exe), when it exists; (4) the %APPDATA% path,
+/// the place to create it (the charts-home path when APPDATA is unset).</returns>
+/// <remarks>
+/// Pairs are user data (the installer ships only report-pairs.example.json), so a user's own file beats the charts-home
+/// copy. CHARTSDIR25 made the engine and Ask-Report.ps1 agree: the script used to ignore DRAGLINT_CHARTS_DIR.
+/// Reads the environment; otherwise pure.
+/// </remarks>
+function ResolveReportPairsFile(const pScriptPath: string = ''): string;  // dl:ok unused-public-symbol@81ba, default-parameter@81ba -- REVIEWED 2026-12-23 INT25-C: public for DLTester v250chartsdir25; '' is the documented no-script case
+
 /// <summary>Loads a pairing file.</summary>
 /// <param name="pFile">The report-pairs.json; '' = ResolveReportPairsFile(pScriptPath).</param>
 /// <param name="pScriptPath">Passed to ResolveReportPairsFile when pFile is ''.</param>
@@ -285,29 +300,24 @@ begin
   Result:= (pA <> '') and (pB <> '') and SameText(ExpandFileName(pA), ExpandFileName(pB));
 end;
 
-/// <summary>The default report-pairs.json (Emit-Common's Resolve-ReportPairsFile).</summary>
-/// <param name="pScriptPath">A file or folder in the charts scripts folder; '' resolves it
-/// (DRagLint.Charts.Tools.ResolveChartsHome).</param>
-/// <returns>%APPDATA%\drag-lint\report-pairs.json when it exists, else charts\report-pairs.json
-/// when that exists (or APPDATA is unset), else the APPDATA path.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Pairs.LoadReportPairs (DRagLint.Charts.Pairs.pas)</para>
-/// <para>Calls: DRagLint.Charts.Tools.ResolveChartsHome, GetEnvironmentVariable</para>
-/// <para>Returns: User</para>
-/// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.Charts.Tools.ResolveChartsHome"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function ResolveReportPairsFile(const pScriptPath: string = ''): string;
+function ResolveReportPairsFile(const pScriptPath: string): string;
 begin
   var AppData:= GetEnvironmentVariable('APPDATA');
   var User:= if AppData <> '' then TPath.Combine(AppData, USER_PAIRS_REL) else '';
   var Root, Scripts, Why: string;
-  var Repo:= if ResolveChartsHome(pScriptPath, Root, Scripts, Why) then TPath.Combine(Root, PAIRS_FILE_NAME) else '';
+  { 1: DRAGLINT_CHARTS_DIR, the explicit override }
+  if (GetEnvironmentVariable(CHARTS_DIR_ENV_VAR) <> '') and ResolveChartsHome('', Root, Scripts, Why) then
+  begin
+    var Override: string:= TPath.Combine(Root, PAIRS_FILE_NAME);
+    if TFile.Exists(Override) then Exit(Override);
+  end;
+  { 2: the user's own file }
   if (User <> '') and TFile.Exists(User) then Exit(User);
-  if (Repo <> '') and (TFile.Exists(Repo) or (User = '')) then Exit(Repo);
-  Result:= User;
+  { 3: the copy in the charts home }
+  var Shipped: string:= if ResolveChartsHome(pScriptPath, Root, Scripts, Why) then TPath.Combine(Root, PAIRS_FILE_NAME) else '';
+  if (Shipped <> '') and TFile.Exists(Shipped) then Exit(Shipped);
+  { 4: where to create it }
+  Result:= if User <> '' then User else Shipped;
 end;
 
 function LoadReportPairs(const pFile: string; const pScriptPath: string): TReportPairs;

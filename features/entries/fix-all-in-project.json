@@ -29,58 +29,6 @@
         {
           "name": "--dl-only",
           "summary": "use only edges drag-lint itself resolved; drop edges that came from DelphiLSP."
-        },
-        {
-          "name": "--db",
-          "arg": "<file.sqlite>"
-        },
-        {
-          "name": "--project",
-          "arg": "<.dproj>"
-        },
-        {
-          "name": "--build-config",
-          "arg": "<name>"
-        },
-        {
-          "name": "--rule",
-          "arg": "<id>"
-        },
-        {
-          "name": "--disable"
-        },
-        {
-          "name": "--output",
-          "arg": "<report.txt>"
-        },
-        {
-          "name": "--json"
-        },
-        {
-          "name": "--labels"
-        },
-        {
-          "name": "--quiet",
-          "summary": "suppress per-file progress lines written to stderr"
-        },
-        {
-          "name": "--lint-third-party"
-        },
-        {
-          "name": "--no-preprocess"
-        },
-        {
-          "name": "--fix"
-        },
-        {
-          "name": "--fix-naming"
-        },
-        {
-          "name": "--apply"
-        },
-        {
-          "name": "--preview-json",
-          "summary": "with --fix: print the certain edits as one refactor-preview/1 JSON document (notes[] for the possible and suggestion tiers) and keep stdout clean; nothing is written."
         }
       ],
       "helpOrder": 22,
@@ -103,6 +51,6 @@
     "date": "2026-12-23",
     "by": "ENGINE",
     "build": "2.4.0",
-    "surfaceHash": "4253062d0aba4d3c0776266b4cc46c6fa03e7015ce4d8489469da24e649bb4a7"
+    "surfaceHash": "f4eac5ac2f7d30cb4470438aea50af7f67f1040d3a52ab5df9556a719c424cd1"
   }
 }

@@ -1,0 +1,9 @@
+program CompileEnt25;
+
+{$APPTYPE CONSOLE}
+
+uses
+  uMicEnumHelpers, iENT25, uENT25, uENT25_SERVER;
+
+begin
+end.

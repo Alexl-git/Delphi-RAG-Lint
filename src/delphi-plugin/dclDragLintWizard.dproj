@@ -75,8 +75,10 @@
         <DCCReference Include="DragLint.Plugin.Wizard.pas"/>
         <DCCReference Include="DragLint.Plugin.LspClient.pas"/>
         <DCCReference Include="DragLint.Plugin.LspWriteQueue.pas"/>
+        <DCCReference Include="DragLint.Plugin.LspStderr.pas"/>
         <DCCReference Include="DragLint.Plugin.HoverGate.pas"/>
         <DCCReference Include="DragLint.Plugin.HoverNote.pas"/>
+        <DCCReference Include="DragLint.Plugin.LspNotices.pas"/>
         <DCCReference Include="DragLint.Plugin.Editor.pas"/>
         <DCCReference Include="DragLint.Plugin.ProjectNotifier.pas"/>
         <DCCReference Include="DragLint.Plugin.Settings.pas"/>

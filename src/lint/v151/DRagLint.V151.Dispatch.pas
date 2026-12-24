@@ -648,7 +648,9 @@ begin
   if Length(GIds) = 0 then Exit;
   { v169 DFMFLAKY: the form file counts too -- the form lanes below (CheckDfm) run under this same budget and
     their time grows with the .dfm, so a large form beside a small unit no longer runs on the flat budget }
-  var BudgetMs: Integer:= RuleBudgetScaledMs(RuleBudgetEffectiveMs(ACtx.Cfg.RuleTimeBudgetMs),
+  { 2.5 NONDET25: lint-all applies only an explicitly configured budget (RuleBudgetConfiguredMs) }
+  var BudgetMs: Integer:= RuleBudgetScaledMs(RuleBudgetEffectiveMs(
+    RuleBudgetConfiguredMs(ACtx.Cfg.RuleTimeBudgetMs, ACtx.Cfg.RuleTimeBudgetSet)),
     SourceSizeOf(ACtx.Path) + SourceSizeOf(ACtx.DfmPath));
   RuleBudgetBeginFile(BudgetMs);
   try

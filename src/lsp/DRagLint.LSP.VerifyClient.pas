@@ -198,7 +198,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
-    /// <summary>Spawns the child with redirected stdin/stdout; stderr is inherited.</summary>
+    /// <summary>Spawns the child with redirected stdin/stdout; stderr is inherited. The child runs with error mode SEM_FAILCRITICALERRORS so a DelphiLSP crash shows no Windows crash dialog; this process's own mode is restored right after CreateProcess.</summary>
     /// <exception cref="ELspClientError">CreateProcess or CreatePipe failed.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -326,8 +326,12 @@ type
     /// <remarks>Set by Shutdown (False before it). A process Shutdown had to TerminateProcess is not a crash. DelphiLSP 13.2
     /// access-violates (exit code and offset 1419C5) while shutting down; typefacts reads this to warn, not to fail.</remarks>
     property CrashedAtShutdown: Boolean read FCrashedAtShutdown;
-    /// <summary>The server's exit code as Shutdown read it; 0 until Shutdown found the process ended on its own.</summary>
+    /// <summary>Exit code of the child captured by Shutdown (0 = clean, 0xC0000005 = DelphiLSP crashed, 1 = Shutdown had to
+    /// terminate it); High(Cardinal) before any Shutdown. Read CrashedAtShutdown to tell a crash from a termination.</summary>
     property ExitCode: Cardinal read FExitCode;
+    /// <summary>Process id of the running child.</summary>
+    /// <returns>The id; 0 before Start and after Shutdown.</returns>
+    function ProcessId: Cardinal;
     /// <summary>Message of the last write, trace or shutdown failure that was absorbed instead of raised; '' = none.</summary>
     property LastError: string read FLastError;
     /// <summary>Answer for a server-to-client request: (method, params) -> result JSON text.
@@ -366,6 +370,10 @@ const
   POLL_SLEEP_MS    = 5;
   SHUTDOWN_REQ_MS  = 2000;
   SHUTDOWN_WAIT_MS = 5000;
+  TERMINATED_EXIT_CODE = 1;  { the exit code of a child Shutdown had to terminate }
+  { Error mode the child inherits: no Windows crash dialog (WerFault window) on the owner's screen when DelphiLSP.exe
+    crashes; the Application-log event 1000 is still written. See docs\support\2026-12-23-delphilsp-dcc32370-av. }
+  CHILD_ERROR_MODE = SEM_FAILCRITICALERRORS;
   READ_CHUNK       = 65536;
   CR               = 13;
   LF               = 10;
@@ -400,6 +408,7 @@ begin
   FExe:= pExe;
   FTrace:= pTraceFile;
   FNextId:= 1;
+  FExitCode:= High(Cardinal);
 end;
 
 destructor TLspVerifyClient.Destroy;
@@ -460,8 +469,10 @@ begin
   SI.hStdError:= GetStdHandle(STD_ERROR_HANDLE);
   Cmd:= '"' + FExe + '"';
   UniqueString(Cmd);
+  var OldMode: UINT:= SetErrorMode(CHILD_ERROR_MODE); { the child inherits it; this process gets its own mode back right below }
   Created:= CreateProcess(PChar(FExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI);  // dl:ok taint-command-injection@2436 -- REVIEWED 2026-11-23 LSP1-VERB: the executable is the DelphiLSP path from the Studio registry or --delphi-lsp, checked with FileExists by RunVerifyIndex, and passed as lpApplicationName; no user text reaches the command line
   var LCode: Cardinal:= GetLastError; { before CloseHandle, which can replace it }
+  SetErrorMode(OldMode);
   CloseHandle(InRd);
   CloseHandle(OutWr);
   if not Created then
@@ -834,6 +845,11 @@ begin
   Result:= (FProc <> 0) and (WaitForSingleObject(FProc, 0) = WAIT_TIMEOUT);
 end;
 
+function TLspVerifyClient.ProcessId: Cardinal;
+begin
+  Result:= (if FProc = 0 then 0 else GetProcessId(FProc));
+end;
+
 procedure TLspVerifyClient.Shutdown;
 var
   Res: TJSONValue;
@@ -850,7 +866,10 @@ begin
   if FIn <> 0 then CloseHandle(FIn);
   FIn:= 0;
   if WaitForSingleObject(FProc, SHUTDOWN_WAIT_MS) <> WAIT_OBJECT_0 then
-    TerminateProcess(FProc, 1)
+  begin
+    TerminateProcess(FProc, TERMINATED_EXIT_CODE);
+    FExitCode:= TERMINATED_EXIT_CODE;
+  end
   else if GetExitCodeProcess(FProc, FExitCode) and (FExitCode <> 0) then
     FCrashedAtShutdown:= True;
   CloseHandles;

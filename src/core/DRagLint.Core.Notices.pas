@@ -30,6 +30,8 @@ const
   NOTICE_STALE_INDEX = 'stale-index';
   /// <summary>The rules that start at a program file did not run: the index holds no .dpr (2.5 DPRLESSRULES25).</summary>
   NOTICE_PROGRAM_FILE_RULES_NOT_RUN = 'program-file-rules-not-run';
+  /// <summary>Indexed files that are gone from disk were not linted (2.5 STALEDBNOTICE25).</summary>
+  NOTICE_MISSING_INDEXED_FILES = 'missing-indexed-files';
 
 /// <summary>Is this rule id a run notice rather than a finding rule?</summary>
 /// <param name="pRuleId">The "rule" member of a finding or note row; matched case-insensitively.</param>
@@ -65,14 +67,13 @@ function SarifWithNotifications(const pSarif: string; const pRows: TObjectList<T
 implementation
 
 uses
-  System.SysUtils;
+  System.SysUtils, System.StrUtils;
 
 function IsNoticeRule(const pRuleId: string): Boolean;
 begin
-  Result:= SameText(pRuleId, NOTICE_RULE_SKIPPED_BUDGET) or SameText(pRuleId, NOTICE_THIRD_PARTY_SKIPPED)
-    or SameText(pRuleId, NOTICE_OWN_ROOTS_MALFORMED) or SameText(pRuleId, NOTICE_LINT_EDGES)
-    or SameText(pRuleId, NOTICE_LIBRARY_RULES_NOT_RUN) or SameText(pRuleId, NOTICE_SHARED_WITHHELD)
-    or SameText(pRuleId, NOTICE_STALE_INDEX) or SameText(pRuleId, NOTICE_PROGRAM_FILE_RULES_NOT_RUN);
+  Result:= IndexText(pRuleId, [NOTICE_RULE_SKIPPED_BUDGET, NOTICE_THIRD_PARTY_SKIPPED, NOTICE_OWN_ROOTS_MALFORMED, NOTICE_LINT_EDGES,
+    NOTICE_LIBRARY_RULES_NOT_RUN, NOTICE_SHARED_WITHHELD, NOTICE_STALE_INDEX, NOTICE_PROGRAM_FILE_RULES_NOT_RUN,
+    NOTICE_MISSING_INDEXED_FILES]) >= 0;
 end;
 
 function PartitionNotices(const pFindings: TArray<TLintFinding>; out pNotices: TArray<TLintFinding>): TArray<TLintFinding>;

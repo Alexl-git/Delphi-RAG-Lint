@@ -74,9 +74,7 @@ end;
 { The first drag-lint rule the cache holds for the line; '' when the line has none. }
 function RuleAtLine(const pFileName: string; pLine0: Integer): string;
 begin
-  Result:= '';
-  for var D: TDragLintDiagnostic in Cache.GetForLine(pFileName, pLine0) do
-    if (D.Code <> '') and SameText(Copy(D.Source, 1, Length('drag-lint')), 'drag-lint') then Exit(D.Code);
+  Result:= DragLintRuleOf(Cache.GetForLine(pFileName, pLine0));
 end;
 
 { The active project's .dproj; '' when none (the engine then walks up from the file). }
