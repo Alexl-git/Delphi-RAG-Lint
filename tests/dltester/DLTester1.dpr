@@ -859,7 +859,9 @@ uses
   DLT.Area.V250ormddl25 in 'areas\v250ormddl25\DLT.Area.V250ormddl25.pas',
   DLT.V250ormddl25.BinaryType in 'areas\v250ormddl25\DLT.V250ormddl25.BinaryType.pas',
   DLT.V250ormddl25.Phases in 'areas\v250ormddl25\DLT.V250ormddl25.Phases.pas',
-  DLT.V250ormddl25.ByteLiteral in 'areas\v250ormddl25\DLT.V250ormddl25.ByteLiteral.pas';
+  DLT.V250ormddl25.ByteLiteral in 'areas\v250ormddl25\DLT.V250ormddl25.ByteLiteral.pas',
+  DLT.Area.V250seedfbbinary25 in 'areas\v250seedfbbinary25\DLT.Area.V250seedfbbinary25.pas',
+  DLT.V250seedfbbinary25.Binary in 'areas\v250seedfbbinary25\DLT.V250seedfbbinary25.Binary.pas';
 
 const
   EXIT_FAILED = 1;
