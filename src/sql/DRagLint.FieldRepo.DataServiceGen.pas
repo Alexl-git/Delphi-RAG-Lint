@@ -86,8 +86,13 @@ type
     /// gen-dataservice. Default osfLegacy.</summary>
     SaveForm: TOrmSaveForm;
     /// <summary>2.5: the region 9 timestamp binding routine, '&lt;Unit&gt;.&lt;Routine&gt;' or '&lt;Routine&gt;' (--timestamp-bind;
-    /// TOrmGenerator.TimeStampBind); update-orm and gen-dataservice. '' (the default) = the SaveForm line.</summary>
+    /// TOrmGenerator.TimeStampBind); update-orm and gen-dataservice. '' (the default) = the repository setting
+    /// timestamp_bind when one is stored (2.5 ORMBINDSETTING25), else the SaveForm line; ORM_TS_BIND_NONE = the SaveForm
+    /// line for this run whatever the setting says.</summary>
     TimeStampBind: string;
+    /// <summary>2.5 ORMBINDSETTING25: True (--save) stores TimeStampBind as the repository setting timestamp_bind
+    /// (ORM_TS_BIND_NONE clears it); only together with Apply, for update-orm and gen-dataservice.</summary>
+    SaveSetting: Boolean;
     /// <summary>update-orm: comma-separated ids of hand-edited regions to overwrite (--overwrite-edited), ALL = every
     /// one; '' = keep them all (1.55 UPDORM Q2).</summary>
     OverwriteEdited: string;
@@ -309,7 +314,7 @@ begin
   L:= TList<TOrmFileChange>.Create;
   Gen:= TOrmGenerator.Create(pRepo);
   Gen.SaveForm:= pSaveForm;
-  Gen.TimeStampBind:= pTimeStampBind;
+  Gen.TimeStampBind:= if SameText(pTimeStampBind, ORM_TS_BIND_NONE) then '' else pTimeStampBind;
   Gen.UnitResolver:= pResolver;
   PasText:= TStringList.Create;
   DIText:= TStringList.Create;
@@ -513,14 +518,36 @@ begin
       Exit(True);
 end;
 
+{ 2.5 ORMBINDSETTING25: --save writes the option as DL_META timestamp_bind through its own read-write connection (the run's
+  connection is read-only); ORM_TS_BIND_NONE clears it }
+procedure SaveTimeStampSetting(const pOptions: TOrmVerbOptions; pOut: TStrings);
+var
+  Rw: TFDConnection;
+  Value: string;
+begin
+  Value:= if SameText(pOptions.TimeStampBind, ORM_TS_BIND_NONE) then '' else pOptions.TimeStampBind;
+  Rw:= OpenRepository(pOptions.RepoPath, False);
+  try
+    SetRepoMeta(Rw, ORM_TS_BIND_META_KEY, Value);
+  finally
+    Rw.Free;
+  end;
+  if not pOptions.Json then
+    pOut.Add(if Value = '' then 'repository setting timestamp_bind cleared' else 'repository setting timestamp_bind = ' + Value);
+end;
+
 function RunOrmGenVerb(const pOptions: TOrmVerbOptions; pOut: TStrings): Integer;
 var
+  Opts: TOrmVerbOptions;
+  SaveAfter: Boolean;
   Conn: TFDConnection;
   Plan: TArray<TOrmFileChange>;
   Skipped: TStringList;
   Tables: TArray<string>;
 begin
   Result:= 1;
+  Opts:= pOptions;
+  SaveAfter:= False;
   Tables:= pOptions.Tables.Split([','], TStringSplitOptions.ExcludeEmpty);
   Skipped:= TStringList.Create;
   try
@@ -546,8 +573,12 @@ begin
         end
         else
         begin
-          if not PlanVerb(Conn, pOptions, Tables, Skipped, Plan, pOut) then
+          { 2.5 ORMBINDSETTING25: no --timestamp-bind = the stored repository setting (when there is one) }
+          if MatchText(Opts.Sub, ['update-orm', 'gen-dataservice']) and (Opts.TimeStampBind = '') then
+            Opts.TimeStampBind:= GetRepoMeta(Conn, ORM_TS_BIND_META_KEY);
+          if not PlanVerb(Conn, Opts, Tables, Skipped, Plan, pOut) then
             Exit;
+          SaveAfter:= pOptions.SaveSetting and pOptions.Apply;
           ReportPlan(pOptions, Plan, Skipped, pOut);
         end;
         { 1.55 UPDORM Q9 (owner 2026-11-26): a refused unit or region fails an --apply run; the other units are written.
@@ -557,6 +588,9 @@ begin
       finally
         Conn.Free;
       end;
+      { the setting is written once the read-only connection is closed (SQLite refuses a second writer while it is open) }
+      if SaveAfter then
+        SaveTimeStampSetting(pOptions, pOut);
     except
       on E: ERepoError do
         pOut.Add(Format('repo %s: %s', [pOptions.Sub, E.Message]));

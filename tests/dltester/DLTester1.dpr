@@ -785,6 +785,8 @@ uses
   DLT.Area.V250ormbindts25 in 'areas\v250ormbindts25\DLT.Area.V250ormbindts25.pas',
   DLT.V250ormbindts25.Bind in 'areas\v250ormbindts25\DLT.V250ormbindts25.Bind.pas',
   DLT.V250ormbindts25.EnumByte in 'areas\v250ormbindts25\DLT.V250ormbindts25.EnumByte.pas',
+  DLT.Area.V250ormbindsetting25 in 'areas\v250ormbindsetting25\DLT.Area.V250ormbindsetting25.pas',
+  DLT.V250ormbindsetting25.Setting in 'areas\v250ormbindsetting25\DLT.V250ormbindsetting25.Setting.pas',
   DLT.Area.V230reflim3 in 'areas\v230reflim3\DLT.Area.V230reflim3.pas',
   DLT.Area.V230hresfn23 in 'areas\v230hresfn23\DLT.Area.V230hresfn23.pas',
   DLT.Area.V230taint23 in 'areas\v230taint23\DLT.Area.V230taint23.pas',

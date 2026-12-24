@@ -48,6 +48,10 @@ const
   ORM_INTF_PREFIX = 'i';
   /// <summary>Extension of every generated unit (TableTools writes upper case).</summary>
   ORM_FILE_EXT = '.PAS';
+  /// <summary>2.5 ORMBINDSETTING25: the --timestamp-bind value that overrides the stored repository setting for one run (and, with --save, clears it): region 9 binds a TSQLTimeStamp with the save-form line.</summary>
+  ORM_TS_BIND_NONE = 'none';
+  /// <summary>2.5 ORMBINDSETTING25: the DL_META key holding the stored --timestamp-bind value.</summary>
+  ORM_TS_BIND_META_KEY = 'timestamp_bind';
   /// <summary>The id in TOrmGenerator.OverwriteEdited (--overwrite-edited all) that overwrites every hand-edited region.</summary>
   OVERWRITE_ALL = 'ALL';
 
@@ -1463,7 +1467,7 @@ function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;
 /// <param name="pOverwrite">Ids of hand-edited regions to overwrite in every unit (OVERWRITE_ALL = all); nil = none.</param>
 /// <param name="pAsk">Asked once per hand-edited region not in pOverwrite; nil (non-interactive) = keep it.</param>
 /// <param name="pResolver">The drag-lint index; given, each unit's uses clauses are refreshed too (OrmRefreshUses); nil = left alone.</param>
-/// <param name="pTimeStampBind">TOrmGenerator.TimeStampBind of the run (2.5, --timestamp-bind); '' = the pSaveForm line.</param>
+/// <param name="pTimeStampBind">TOrmGenerator.TimeStampBind of the run (2.5, --timestamp-bind); '' = the pSaveForm line; ORM_TS_BIND_NONE = the pSaveForm line on purpose (2.5 ORMBINDSETTING25: with '' a unit whose region 9 calls a bind routine is REFUSED instead of reverted).</param>
 /// <returns>One entry per existing file, in table order (i, u, _SERVER, _CLIENT). A unit with a kept hand-edited
 /// region is still planned (its other regions updated) and gets one pSkipped line per kept region:
 /// '&lt;file&gt;: REFUSED region &lt;id&gt;, hand-edited ...'.</returns>
@@ -1779,6 +1783,14 @@ end;
 function BindUnitOf(const pBind: string): string;
 begin
   Result:= if pBind.LastIndexOf('.') < 0 then '' else pBind.Substring(0, pBind.LastIndexOf('.'));
+end;
+
+{ 2.5 ORMBINDSETTING25: the routine a unit's save region binds a timestamp with (<query>.Params[n], <obj>.X as the arguments), '' when none;
+  Set1Byte is the one-byte enumeration binding, not a timestamp routine }
+function SaveRegionBindRoutine(const pText: string): string;
+begin
+  var M: TMatch:= TRegEx.Match(pText, '(?m)^\s*(?!Set1Byte\()([A-Za-z_]\w*)\(\w+\.Params\[\d+\],\s*\w+\.\w+\);');
+  Result:= if M.Success then M.Groups[1].Value else '';
 end;
 
 { SetNAME hides the virtual TComponent.SetName (W1010): the class declaration says so.
@@ -5764,6 +5776,16 @@ var
         pSkipped.Add(RefusedRegionLine(pFile, Id, Gen.KeptForeign));
       for Id in Gen.StreamNotes do
         pSkipped.Add(pFile + ': ' + Id);
+      { 2.5 ORMBINDSETTING25: neither the option nor the setting names a routine, yet the unit's save region calls one the
+        rewrite would drop: refuse the unit -- never a silent revert to AsSQLTimeStamp; ORM_TS_BIND_NONE says it is meant }
+      var Dropped: string:= if SameText(pTimeStampBind, ORM_TS_BIND_NONE) or (pTimeStampBind <> '') then '' else SaveRegionBindRoutine(OldL);
+      if (Dropped <> '') and (SaveRegionBindRoutine(NewL) = '') then
+      begin
+        pSkipped.Add(pFile + ': REFUSED, the unit is left unchanged: region 9 binds a timestamp with ' + Dropped + ' and no ' +
+          '--timestamp-bind <Unit>.' + Dropped + ' / repository setting timestamp_bind names it, so the rewrite would put .AsSQLTimeStamp back; ' +
+          'pass --timestamp-bind <Unit>.' + Dropped + ' (add --save to keep it), or --timestamp-bind ' + ORM_TS_BIND_NONE + ' to revert on purpose');
+        Exit;
+      end;
       Change:= ChangeOf(pFile, OldL, NewL, True);
       Change.Regions:= Gen.ChangedRegions;
       Change.UsesChanges:= Gen.UsesChanges;
@@ -5778,7 +5800,7 @@ begin
   L:= TList<TOrmFileChange>.Create;
   Gen:= TOrmGenerator.Create(pRepo);
   Gen.SaveForm:= pSaveForm;
-  Gen.TimeStampBind:= pTimeStampBind;
+  Gen.TimeStampBind:= if SameText(pTimeStampBind, ORM_TS_BIND_NONE) then '' else pTimeStampBind;
   Gen.UnitResolver:= pResolver;
   try
     for T in CheckedTables(Gen, pTables) do

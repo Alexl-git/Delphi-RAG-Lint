@@ -260,8 +260,13 @@ clause: a new `_SERVER` unit lists it in its implementation uses, and `update-or
 the routine (also without `--db`). A bare `<Routine>` writes the call and leaves the uses clauses alone. Without the
 option (the default) the output is unchanged. With it, an unhashed region 9 that already calls the routine counts as
 generated, not as hand code: on a copy of a production code base this took 29 of 30 `REFUSED region 9, hand code`
-lines away; the 30th region also held other hand-written lines and stays REFUSED. Pass the option on EVERY run that
-touches those units: once a region is hashed, a run without it puts `.AsSQLTimeStamp` back without asking.
+lines away; the 30th region also held other hand-written lines and stays REFUSED. The option is per run unless you keep it: `--save` (with `--apply`) stores the value as the repository setting
+`timestamp_bind` (DL_META), and every later `update-orm` / `gen-dataservice` run WITHOUT `--timestamp-bind` uses it, so the
+29 regenerated units cannot silently go back to `.AsSQLTimeStamp`. `--timestamp-bind none` overrides the setting for ONE run
+(the setting stays); `--timestamp-bind none --save --apply` clears it. A dry run with `--save` stores nothing. Without
+the option AND without a setting, `update-orm` REFUSES a unit whose region 9 already calls a bind routine (the line
+`<Routine>(<query>.Params[n], <obj>.X);`) instead of putting `.AsSQLTimeStamp` back: the REFUSED line names the routine and
+the two ways out (`--timestamp-bind <Unit>.<Routine>`, or `none` to revert on purpose); an `--apply` run exits 1.
 
 Golden (release gate): `tests\autotest\run_fieldrepo_ormgen_golden.ps1 -RequireForm -RepoFile <dev.dlrepo>` runs
 `update-orm` over a COPY of a production code base: 521 of 528 units come out the same ignoring blanks and case, 260 of them only
