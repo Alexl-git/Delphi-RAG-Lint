@@ -238,7 +238,10 @@ type
       /// A missing inherited Create skips ancestor initialization; a missing inherited Destroy
       /// skips ancestor cleanup (resource leak). Class constructors/destructors and asm-bodied routines
       /// are skipped, and so (INT-164 FIX-B) is a constructor of a record or record helper declared in
-      /// the same file -- a record has no ancestor and no inherited constructor. The search ignores 'inherited' inside nested routines. Pure AST; no DB. Never raises.
+      /// the same file -- a record has no ancestor and no inherited constructor. (2.5 FPFIX25-1) A constructor or
+      /// destructor of a class declared in the same file whose direct ancestor is TObject or TInterfacedObject (or
+      /// none) is skipped too: the inherited Create / Destroy is empty. AfterConstruction / BeforeDestruction stay
+      /// reported. The search ignores 'inherited' inside nested routines. Pure AST; no DB. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: BareTypeName, CheckProc, ContainsText, Copy, Default, DelegatesToOwnCtor, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMissingInherited.CollectRecordTypes, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMissingInherited.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format (+12 more)</para>
@@ -258,7 +261,9 @@ type
       /// <remarks>
       /// An Exit/Break/Continue/Halt in a finally silently discards any exception currently
       /// propagating out of the protected section. Walks each finally body, not descending into nested
-      /// try blocks. Companion to CheckRaiseInFinally. Pure AST; no DB. Never raises.
+      /// try blocks. (2.5 FPFIX25-1) A Break / Continue inside a loop that itself lies inside the finally body
+      /// leaves only that loop and is not reported; Exit / Halt there still are. Companion to CheckRaiseInFinally.
+      /// Pure AST; no DB. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckControlFlowInFinally.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Integer, IsCtrlFlow, LowerCase, NodeStr, SearchFinally, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode</para>
@@ -301,7 +306,10 @@ type
       /// <returns>Findings 'float-equality-comparison' / 'freeandnil-on-interface'; empty if none.</returns>
       /// <remarks>The type map is flat (declared types of vars/params/fields, no scope resolution),
       /// so rare same-name shadowing may mis-type; the rules are heuristic. Interface detection uses the
-      /// Delphi I-prefix convention. Pure AST; no DB. Never raises.</remarks>
+      /// Delphi I-prefix convention. (2.5 FPFIX25-1) float-equality-comparison stays silent where exactness is the
+      /// point: `Result:= A = B` on two parameters (the routine is the equality primitive), a compare of two
+      /// operands whose difference the same routine divides by (degenerate-range guard), and a file time
+      /// stamp compared with a stored one. Pure AST; no DB. Never raises.</remarks>
       // v11 (M1): AStore (+ AFileId, the file's id in that store) make the
       // operand-type decisions exact via ResolveTypeCategory; when AStore is nil
       // (the bare `lint <file>` path) it falls back to the name heuristics.
@@ -680,7 +688,8 @@ type
       /// <returns>One finding per launcher call whose command argument is not a string literal.</returns>
       /// <remarks>
       /// Severity error. Per-callee command-arg index: WinExec=0, ShellExecute=2,
-      /// CreateProcess=1. Pure AST; no DB. Never raises.
+      /// CreateProcess=1. (2.5 FPFIX25-1) A nil ShellExecute verb counts as the plain default verb, like a literal
+      /// 'open'; runtime lpParameters or an interpreter lpFile still report. Pure AST; no DB. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: ArgIsFixedSchemeUri, CharInSet, CmdArgIndex, CollectAssignments, Copy, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckShellExec.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, ExtractFileName, Format (+19 more)</para>
@@ -701,7 +710,9 @@ type
       /// <returns>One finding per call whose path argument is a binary '+' expression.</returns>
       /// <remarks>
       /// Severity warning. Path-arg index: AssignFile=1, FileOpen/CreateFile=0,
-      /// TFile.Open=0. Pure AST; no DB. Never raises.
+      /// TFile.Open=0. (2.5 FPFIX25-1) A concatenation whose leftmost operand is a string literal starting with
+      /// an SQL verb (SELECT / WITH / INSERT / UPDATE / DELETE / MERGE / EXEC[UTE]) is SQL text handed to a
+      /// dataset Open, not a path, and is not reported. Pure AST; no DB. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckPathTraversal.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Integer, NodeStr, PathArgIndex, SameText, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode</para>
@@ -738,6 +749,8 @@ type
       /// follow-through is Stage 2 and is not implemented.
       /// Supersedes the retired rules\hardcoded-absolute-path.scm outright -- the built-in
       /// owns the id unconditionally, so there is no dual implementation to drift.
+      /// (2.5 FPFIX25-1) In a test unit (DUnitX fixture attribute or a DUnitX / DUnit framework uses entry) the
+      /// no-sink review tier is skipped: those literals are fixture values; the sink tier still reports.
       /// Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
@@ -846,6 +859,8 @@ type
       /// <returns>One finding per opened-but-not-finally-closed dataset variable.</returns>
       /// <remarks>
       /// Severity warning. Per-routine flow analysis (mirrors CheckUnprotectedFree).
+      /// (2.5 FPFIX25-1) Not reported: a function's own Result opened (the caller owns the open dataset), and a
+      /// receiver whose type declared in the file ends in Connection / Database / Session (no cursor).
       /// Pure AST, plus the optional F1 receiver type. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
@@ -899,6 +914,8 @@ type
       /// FileExists/TFile.Exists answer False for ANY failure to stat, so
       /// gating a truncate or a delete on one turns a transient fault into silent data
       /// loss that still returns success. See INBOX-stat-gated-destructive-acts.
+      /// (2.5 FPFIX25-1) Not reported: `if Exists then Append(T) else Rewrite(T)` on the same file variable (the
+      /// log create-when-missing idiom), and a gated DeleteFile / TFile.Delete in a test unit (scratch cleanup).
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: CalleeText, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckStatGatedDestructive.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Emit, FindCall, Format, Integer, IsDestructiveName, IsExistenceName (+7 more)</para>
@@ -2604,6 +2621,7 @@ var
   Findings: TList<TLintFinding>;
   RecordTypes: TDictionary<string, Boolean>; { INT-164 FIX-B: record / record-helper names declared in the file }
   ClassTypes : TDictionary<string, Boolean>; { class / object names: a name in both stays reported }
+  PlainClasses: TDictionary<string, Boolean>; { 2.5 FPFIX25-1: class name -> every declaration in the file has no parent, TObject or TInterfacedObject }
 
   { Does the subtree call 'inherited' anywhere, not counting nested routines? }
   function HasInherited(const N: TTSNode): Boolean;
@@ -2644,6 +2662,24 @@ var
     constructor has no inherited one to call; `object` and class types are not
     collected. A name declared both as a record and as a class in one file is
     dropped (ambiguous -> keep reporting). }
+  { 2.5 FPFIX25-1: notes whether one class declaration's direct ancestor is TObject or TInterfacedObject
+    (or absent, i.e. TObject): their constructor Create and destructor Destroy have empty bodies, so a
+    ctor / dtor that skips inherited skips nothing. A name declared more than once (forward declaration
+    + full one) is plain only if EVERY declaration says so. An `object` type is never plain. }
+  procedure NotePlainAncestor(const ANm: string; const AShape: TTSNode);
+  begin
+    var IsClassKw: Boolean:= False;
+    var Par: TTSNode:= Default(TTSNode);  { the FIRST typeref child: the ancestor (later ones are interfaces) }
+    for var Ci: Integer:= 0 to AShape.ChildCount - 1 do
+      if AShape.Child(Ci).NodeType = 'kClass' then IsClassKw:= True
+      else if (AShape.Child(Ci).NodeType = 'typeref') and Par.IsNull then Par:= AShape.Child(Ci);
+    var Anc: string:= if Par.IsNull then 'tobject' else BareTypeName(SrcText(Par, Src));
+    var Plain: Boolean:= IsClassKw and ((Anc = 'tobject') or (Anc = 'tinterfacedobject'));
+    var Prev: Boolean;
+    if PlainClasses.TryGetValue(ANm, Prev) then Plain:= Plain and Prev;
+    PlainClasses.AddOrSetValue(ANm, Plain);
+  end; // procedure
+
   procedure CollectRecordTypes(const N: TTSNode; const ARecords, AClasses: TDictionary<string, Boolean>);
   var
     I     : Integer;
@@ -2679,12 +2715,25 @@ var
         if Nm <> '' then
           if HasRec and not HasCls then ARecords.AddOrSetValue(Nm, True)
           else AClasses.AddOrSetValue(Nm, True);
+        if (Nm <> '') and HasCls and (Shape.NodeType = 'declClass') then
+          NotePlainAncestor(Nm, Shape);
       end;
     end;
     for I:= 0 to N.NamedChildCount - 1 do CollectRecordTypes(N.NamedChild(I), ARecords, AClasses);
   end; // procedure
 
-  procedure CheckProc(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@0a3a -- REVIEWED 2026-12-02 INT-164 FIX-B: 8 Exit statements (one more guard clause: record ctor); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  { 2.5 FPFIX25-1: the routine header `TOwner.Name` names a class of this file whose every declaration has a plain
+    ancestor (see NotePlainAncestor). Called for a constructor / destructor keyword only. }
+  function OwnerHasPlainAncestor(const AHdr: TTSNode): Boolean;
+  var
+    IsPlain: Boolean;
+  begin
+    var OwnN: TTSNode:= AHdr.ChildByField('name');
+    Result:= (not OwnN.IsNull) and (OwnN.NodeType = 'genericDot')
+      and PlainClasses.TryGetValue(BareTypeName(SrcText(OwnN.ChildByField('lhs'), Src)), IsPlain) and IsPlain;
+  end; // function
+
+  procedure CheckProc(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@3471, cyclomatic-complexity@c79d -- REVIEWED 2026-12-23 FPFIX25-1: 9 Exit statements and cyclomatic 32 (was 30) after the plain-ancestor (TObject / TInterfacedObject) guard; same deferral. INT-164 FIX-B: 8 Exit statements (one more guard clause: record ctor); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     Hdr  : TTSNode     ;
     Body : TTSNode     ;
@@ -2731,6 +2780,10 @@ var
         if RecordTypes.ContainsKey(Owner) and not ClassTypes.ContainsKey(Owner) then Exit;
       end;
     end;
+    { 2.5 FPFIX25-1: a constructor / destructor of a class whose direct ancestor (declared in this file) is
+      TObject or TInterfacedObject: the inherited Create / Destroy is empty. Hooks (AfterConstruction /
+      BeforeDestruction) stay reported: TInterfacedObject's hooks run the reference count. }
+    if (HookName = '') and OwnerHasPlainAncestor(Hdr) then Exit;
     Body:= ADefProc.ChildByField('body');
     if Body.IsNull then Exit;
     if Body.NodeType = 'asm' then Exit;
@@ -2783,11 +2836,13 @@ begin
   Findings:= TList<TLintFinding>.Create;
   RecordTypes:= TDictionary<string, Boolean>.Create;
   ClassTypes:= TDictionary<string, Boolean>.Create;
+  PlainClasses:= TDictionary<string, Boolean>.Create;
   try
     CollectRecordTypes(PF.Tree.RootNode, RecordTypes, ClassTypes);
     Visit(PF.Tree.RootNode);
     Result:= Findings.ToArray;
   finally
+    PlainClasses.Free;
     ClassTypes.Free;
     RecordTypes.Free;
     Findings.Free;
@@ -2815,7 +2870,7 @@ var
 
   { Is this statement an Exit/Break/Continue/Halt? (raise is handled by the
     separate raise-in-finally rule.) }
-  function IsCtrlFlow(const Stmt: TTSNode): Boolean;  // dl:ok param-name-prefix@aa7a -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function IsCtrlFlow(const Stmt: TTSNode; AInLoop: Boolean): Boolean;  // dl:ok param-name-prefix@e59d -- REVIEWED 2026-11-21 SLZ-S04 (re-hashed 2026-12-23 FPFIX25-1: AInLoop added, Stmt unchanged): design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     Inner : TTSNode;
     Entity: TTSNode;
@@ -2827,7 +2882,8 @@ var
     if Inner.NodeType = 'identifier' then
     begin
       Nm:= LowerCase(NodeStr(Inner));
-      Result:= (Nm = 'exit') or (Nm = 'break') or (Nm = 'continue') or (Nm = 'halt');
+      { 2.5 FPFIX25-1: Break / Continue of a loop inside the finally body never leaves the finally }
+      Result:= (Nm = 'exit') or (Nm = 'halt') or (not AInLoop and ((Nm = 'break') or (Nm = 'continue')));
     end
     else if Inner.NodeType = 'exprCall' then
     begin
@@ -2840,7 +2896,7 @@ var
     end;
   end; // function
 
-  procedure SearchFinally(const N: TTSNode);
+  procedure SearchFinally(const N: TTSNode; AInLoop: Boolean);  // dl:ok boolean-flag-parameter@17a0 -- REVIEWED 2026-12-23 FPFIX25-1: recursion state (inside a loop of the finally body), not a behaviour switch a caller picks
   var
     I: Integer     ;
     P: TTSPoint    ;
@@ -2848,7 +2904,7 @@ var
   begin
     if N.IsNull or (Findings.Count >= 100) then Exit;  // dl:ok magic-literal@cdd2 -- REVIEWED 2026-11-21 SLZ-S04: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if N.NodeType = 'try' then Exit; { nested try handled on its own }
-    if IsCtrlFlow(N) then
+    if IsCtrlFlow(N, AInLoop) then
     begin
       P:= N.StartPoint;
       F:= Default(TLintFinding);
@@ -2863,7 +2919,9 @@ var
       Findings.Add(F);
       Exit;
     end;
-    for I:= 0 to N.ChildCount - 1 do SearchFinally(N.Child(I));
+    var InLoop: Boolean:= AInLoop or (N.NodeType = 'for') or (N.NodeType = 'foreach') or (N.NodeType = 'while')
+      or (N.NodeType = 'repeat');
+    for I:= 0 to N.ChildCount - 1 do SearchFinally(N.Child(I), InLoop);
   end; // procedure
 
   procedure Visit(const N: TTSNode);
@@ -2880,7 +2938,7 @@ var
       begin
         C:= N.Child(I);
         if C.NodeType = 'kFinally' then InFinally:= True
-        else if InFinally and (C.NodeType = 'statements') then SearchFinally(C);
+        else if InFinally and (C.NodeType = 'statements') then SearchFinally(C, False);
       end;
     end;
     for I:= 0 to N.ChildCount - 1 do Visit(N.Child(I));
@@ -3149,7 +3207,8 @@ var
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>       ;
   TypeMap : TDictionary<string,string>;
-  Guards  : TDictionary<string,Integer>; { v0.71: 'x|TFoo' set of 'x is TFoo' guards }
+  Guards  : TDictionary<string,Integer>; { v0.71: 'proc|x|TFoo' set of 'x is TFoo' guards; 2.5 LOOKSLIKECLASS25: keyed by the enclosing routine }
+  FileTypes: TDictionary<string,Integer>; { 2.5 LOOKSLIKECLASS25: lower-cased names of the types this file declares }
   EnumMems: TDictionary<string,TStringList>; { v0.74: same-file enum type (lower) -> member names }
   Scopes  : TObjectList<TDictionary<string,string>>; { INLINEVAR-SCOPE: routine / block decl maps, innermost last }
   ScopeEnd: TObjectList<TDictionary<string,Int64>>;  { parallel: an inline var's statement end byte; empty for a routine }
@@ -3282,6 +3341,14 @@ var
     Result:= (Length(S) >= 2) and (S[1] = 'T') and (CharInSet(S[2], ['A'..'Z']) or LowerPrefixedClass);
     if not Result then Exit;
     C:= CatOf(S);
+    { 2.5 LOOKSLIKECLASS25: the lower-case-prefix shape (TfrmMain, TcxGrid) is also the shape of an ordinary
+      routine name (ThenAlwaysLeaves(G)), so the shape alone proves nothing: the index must know the name as a
+      class, or this file must declare it as a type. }
+    if (not CharInSet(S[2], ['A'..'Z'])) and (C <> tcClass) and (not FileTypes.ContainsKey(LowerCase(S))) then
+    begin
+      Result:= False;
+      Exit;
+    end;
     if C <> tcUnknown then begin Result:= (C = tcClass);
     Exit; end;
     L:= LowerCase(S);
@@ -3308,6 +3375,32 @@ var
     The operator is matched by TEXT ('is') to avoid depending on its node-kind name.
     Backs unsafe-typecast-without-is: a hard cast TFoo(x) is suppressed when some
     'x is TFoo' guard exists anywhere in the file (flat, file-scoped like TypeMap). }
+  { 2.5 LOOKSLIKECLASS25: start byte of the routine (defProc) enclosing N, 0 outside any routine. }
+  function EnclosingProcStart(const N: TTSNode): Cardinal;
+  begin
+    var Up: TTSNode:= N.Parent;
+    while (not Up.IsNull) and (Up.NodeType <> 'defProc') do Up:= Up.Parent;
+    Result:= if Up.IsNull then 0 else Up.StartByte;
+  end;
+
+  { 2.5 LOOKSLIKECLASS25: the guard-set key; a guard is only a guard inside the routine that holds it. }
+  function GuardKey(const N: TTSNode; const AX, AT: string): string;
+  begin
+    Result:= IntToStr(EnclosingProcStart(N)) + '|' + LowerCase(AX) + '|' + LowerCase(AT);
+  end;
+
+  { 2.5 LOOKSLIKECLASS25: collect the names of the types the file declares (declType nodes). }
+  procedure CollectFileTypes(const N: TTSNode);
+  begin
+    if N.IsNull then Exit;
+    if N.NodeType = 'declType' then
+    begin
+      var NameN: TTSNode:= N.ChildByField('name');
+      if not NameN.IsNull then FileTypes.AddOrSetValue(LowerCase(Trim(NodeStr(NameN))), 1);
+    end;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do CollectFileTypes(N.NamedChild(I));
+  end;
+
   procedure CollectGuards(const N: TTSNode);
   var
     I      : Integer;
@@ -3326,11 +3419,99 @@ var
         begin
           RT:= Trim(NodeStr(R));
           if (RT <> '') and (not RT.Contains(' ')) then
-            Guards.AddOrSetValue(LowerCase(NodeStr(L)) + '|' + LowerCase(RT), 1);
+            Guards.AddOrSetValue(GuardKey(N, NodeStr(L), RT), 1);
         end;
       end;
     end;
     for I:= 0 to N.ChildCount - 1 do CollectGuards(N.Child(I));
+  end;
+
+  { 2.5 ISNOTGUARD25: the early-exit guard 'if X is not T then Exit;' (also 'then raise ..',
+    'then Continue' / 'then Break', alone or as the last statement of a begin..end) proves X
+    is a T for every later statement of the same statement list. True when an earlier sibling
+    statement of the cast, or of an ancestor of the cast, is such a guard on the SAME X and the
+    SAME T and no assignment to X sits between the guard and the cast. A guard on another
+    variable or type, one whose then-branch can fall through, or an 'else' arm never counts. }
+  function IsNotGuarded(const ACast: TTSNode; const AX, AT: string): Boolean;
+  const
+    EXIT_WORDS: array[0..3] of string = ('exit', 'raise', 'continue', 'break');
+  var
+    Cond: TRegEx;
+
+    function Unwrap(const S: TTSNode): TTSNode;
+    begin
+      Result:= S;
+      while (not Result.IsNull) and (Result.NodeType = 'statement') and (Result.NamedChildCount = 1) do
+        Result:= Result.NamedChild(0);
+    end;
+
+    function LastStatement(const S: TTSNode): TTSNode;
+    begin
+      Result:= Unwrap(S);
+      while (not Result.IsNull) and MatchStr(Result.NodeType, ['block', 'statements']) do
+      begin
+        var Last: TTSNode:= Default(TTSNode);
+        for var K: Integer:= Result.NamedChildCount - 1 downto 0 do
+        begin
+          var C: string:= Result.NamedChild(K).NodeType;
+          if (Length(C) > 1) and (C[1] = 'k') and CharInSet(C[2], ['A'..'Z']) then Continue;
+          Last:= Unwrap(Result.NamedChild(K));
+          Break;
+        end;
+        Result:= Last;
+      end;
+    end;
+
+    function BranchLeaves(const AIf: TTSNode): Boolean;
+    begin
+      var L: TTSNode:= LastStatement(AIf.ChildByField('then'));
+      Result:= False;
+      if L.IsNull or MatchStr(L.NodeType, ['if', 'ifElse']) then Exit;
+      var Txt: string:= LowerCase(Trim(NodeStr(L)));
+      for var W: string in EXIT_WORDS do
+        if StartsStr(W, Txt) and ((Length(Txt) = Length(W)) or not CharInSet(Txt[Length(W) + 1], ['a'..'z', '0'..'9', '_'])) then
+          Exit(True);
+    end;
+
+    function NamesGuard(const AIf: TTSNode): Boolean;
+    begin
+      var M: TMatch:= Cond.Match(NodeStr(AIf.ChildByField('condition')));
+      Result:= M.Success and SameText(M.Groups[1].Value, AX) and SameText(M.Groups[2].Value, AT);
+    end;
+
+    function AssignsX(const N: TTSNode; AFrom, ATo: Cardinal): Boolean;
+    begin
+      Result:= False;
+      if N.IsNull or (N.EndByte <= AFrom) or (N.StartByte >= ATo) then Exit;
+      if (N.NodeType = 'assignment') and (N.StartByte >= AFrom) and (N.StartByte < ATo)
+         and SameText(Trim(NodeStr(N.ChildByField('lhs'))), AX) then Exit(True);
+      for var K: Integer:= 0 to N.NamedChildCount - 1 do
+        if AssignsX(N.NamedChild(K), AFrom, ATo) then Exit(True);
+    end;
+
+  var
+    Child: TTSNode;
+    Up   : TTSNode;
+  begin
+    Result:= False;
+    Cond:= TRegEx.Create('^\(*\s*(\w+)\s+is\s+not\s+([\w.]+)\s*\)*$', [roIgnoreCase]);
+    Child:= ACast;
+    Up   := ACast.Parent;
+    while not Up.IsNull do
+    begin
+      if MatchStr(Up.NodeType, ['block', 'statements']) then
+        for var K: Integer:= 0 to Up.NamedChildCount - 1 do
+        begin
+          var S: TTSNode:= Up.NamedChild(K);
+          if S.StartByte >= Child.StartByte then Break;
+          var G: TTSNode:= Unwrap(S);
+          if (G.NodeType = 'if') and NamesGuard(G) and BranchLeaves(G)
+             and not AssignsX(Up, G.EndByte, ACast.StartByte) then
+            Exit(True);
+        end;
+      Child:= Up;
+      Up   := Up.Parent;
+    end;
   end;
 
   { v0.74: collect same-file enum types -> member-name lists. A declType whose
@@ -3568,6 +3749,54 @@ var
     Result:= True;
   end;
 
+  { 2.5 FPFIX25-1: a float = / <> whose exactness is the point, three shapes:
+    (a) the routine IS the equality primitive: `Result:= A = B` where A and B are both parameters of the
+        enclosing routine (AP_FP_Eq, C_Equal) -- its callers are where tolerance belongs;
+    (b) the degenerate-range guard: the routine divides by the difference of the same two operands (`if Hi = Lo
+        then Exit; ... / (Hi - Lo)`), so the compare exists to keep that divisor from being exactly zero;
+    (c) a file time stamp compared with the stamp stored for it (TFile.GetLastWriteTime[Utc], FileAge):
+        an identity test on a value that was copied, never computed. }
+  function FloatEqIsExactByDesign(const ABin, L, R: TTSNode): Boolean;
+    function EnclosingProc(const N: TTSNode): TTSNode;
+    begin
+      Result:= N.Parent;
+      while (not Result.IsNull) and (Result.NodeType <> 'defProc') do Result:= Result.Parent;
+    end;
+    function IsStampCall(const N: TTSNode): Boolean;
+    begin
+      Result:= (not N.IsNull) and (N.NodeType = 'exprCall')
+        and TRegEx.IsMatch(Trim(NodeStr(N.ChildByField('entity'))),
+          '(?i)(^|\.)(GetLastWriteTime|GetCreationTime|GetLastAccessTime)(Utc)?$|^(FileAge|FileGetDate)$');
+    end;
+    function IsParamOf(const AProc, AId: TTSNode): Boolean;
+    begin
+      Result:= False;
+      if AId.IsNull or (AId.NodeType <> 'identifier') then Exit;
+      var Hdr: string:= NodeStr(AProc.ChildByField('header'));
+      var Lp: Integer:= Pos('(', Hdr);
+      var Rp: Integer:= LastDelimiter(')', Hdr);
+      if (Lp = 0) or (Rp <= Lp) then Exit;
+      Result:= TRegEx.IsMatch(Copy(Hdr, Lp + 1, Rp - Lp - 1), '(?i)(^|[^\w])' + TRegEx.Escape(Trim(NodeStr(AId))) + '([^\w]|$)');
+    end;
+  begin
+    if IsStampCall(L) or IsStampCall(R) then Exit(True);
+    var Proc: TTSNode:= EnclosingProc(ABin);
+    if Proc.IsNull then Exit(False);
+    { (a) Result:= A = B, parentheses allowed }
+    var Up: TTSNode:= ABin.Parent;
+    while (not Up.IsNull) and (Up.NodeType = 'exprParens') do Up:= Up.Parent;
+    if (not Up.IsNull) and (Up.NodeType = 'assignment') and SameText(Trim(NodeStr(Up.ChildByField('lhs'))), 'Result')
+       and IsParamOf(Proc, L) and IsParamOf(Proc, R) then Exit(True);
+    { (b) the routine DIVIDES by the difference of the same two operands: `/ (Hi - Lo)` or `/ (Lo - Hi)`. A plain
+      subtraction elsewhere is not enough -- `if (V = LSL) or (V = USL)` beside `T:= V - LSL` is a value-at-limit
+      test, which stays reported. }
+    var Lt: string:= TRegEx.Escape(Trim(NodeStr(L)));
+    var Rt: string:= TRegEx.Escape(Trim(NodeStr(R)));
+    if (Lt = '') or (Rt = '') then Exit(False);
+    Result:= TRegEx.IsMatch(NodeStr(Proc.ChildByField('body')),
+      '[/]\s*\(\s*(' + Lt + '\s*-\s*' + Rt + '|' + Rt + '\s*-\s*' + Lt + ')\s*\)', [roIgnoreCase]);
+  end;
+
   { v12 (M1): operand resolves to a string -- a string-typed identifier (via the
     store) or a quoted literal with alphabetic content. Backs the precise
     store-path string-equality built-in. (A non-alpha literal like '+' is not a
@@ -3707,13 +3936,24 @@ var
   function BothCaseNormalised(const L, R: TTSNode): Boolean;  begin
     Result:= OperandIsCaseNormalised(L) and OperandIsCaseNormalised(R);
   end;
+  { 2.5 FPFIX25-1: a string literal spelled as a CODE TOKEN, not as text: lowerCamel ('exprParens', 'kAnd',
+    'declClass' -- grammar node kinds and operator tokens), or lower-case words joined by '-' / '_' with an
+    optional '-' / '--' prefix ('extract-method', 'find_symbol', '--no-reindex' -- verbs, flags, protocol
+    names). Such a token is matched exactly by design; SameText would accept a spelling the producer never
+    emits. A plain word ('yes', 'for'), a capitalised word ('Alex') or anything with a space stays text. }
+  function OperandIsCodeTokenLiteral(const N: TTSNode): Boolean;
+  begin
+    Result:= (not N.IsNull) and (N.NodeType = 'literalString')
+      and TRegEx.IsMatch(Trim(NodeStr(N)), '^''-{0,2}[a-z][a-z0-9]*([A-Z][A-Za-z0-9]*|([-_][a-z0-9]+)+)''$');
+  end;
   { 2.3 FPFIX23B + STREQ23: both operands are strings and neither is case-exact, a named constant or (as a pair)
     case-normalised, and the compare is not inside Assert.*: the string-equality-comparison condition. }
   function BothCaseSensitiveStrings(const L, R: TTSNode): Boolean;
   begin
     Result:= OperandIsString(L) and OperandIsString(R) and not EitherIsExactTag(L, R)
              and not BothCaseNormalised(L, R) and not IsTokenVsLiteral(L, R)
-             and not InsideAssertCall(L);
+             and not InsideAssertCall(L)
+             and not (OperandIsCodeTokenLiteral(L) or OperandIsCodeTokenLiteral(R));
   end;
 
   procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@d4f6, deep-nesting@77c1, cyclomatic-complexity@46aa, cognitive-complexity@f45a -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
@@ -3824,7 +4064,8 @@ var
         R:= N.ChildByField('rhs');
         if (OperandIsFloat(L) or OperandIsFloat(R))
            and not (OperandIsStringLiteral(L) or OperandIsStringLiteral(R))
-           and not (OperandIsZeroLiteral(L) or OperandIsZeroLiteral(R)) then
+           and not (OperandIsZeroLiteral(L) or OperandIsZeroLiteral(R))
+           and not FloatEqIsExactByDesign(N, L, R) then
         begin
           P:= N.StartPoint;
           F:= Default(TLintFinding);
@@ -4051,7 +4292,8 @@ var
             begin
               var Xn: string:= NodeStr(A0);
               if (SameText(Trim(T), 'TObject') or (LooksLikeClassType(T) and not SameText(Trim(T), Un)))
-                 and not Guards.ContainsKey(LowerCase(Xn) + '|' + LowerCase(Un))
+                 and not Guards.ContainsKey(GuardKey(N, Xn, Un))
+                 and not IsNotGuarded(N, Xn, Un)
                  and not FactTypeOf(A0, FactLeafU) then { the index knows its type: DRagLint.Lint.RefTypeRules answers, with the library's ancestry }
               begin
                 P:= Entity.StartPoint;
@@ -4388,6 +4630,7 @@ begin
   Findings:= TList<TLintFinding>.Create;
   TypeMap := TDictionary<string,string>.Create;
   Guards  := TDictionary<string,Integer>.Create;
+  FileTypes:= TDictionary<string,Integer>.Create;
   EnumMems:= TDictionary<string,TStringList>.Create;
   Scopes  := TObjectList<TDictionary<string,string>>.Create(True);
   ScopeEnd:= TObjectList<TDictionary<string,Int64>>.Create(True);
@@ -4396,6 +4639,7 @@ begin
     if PF.Tree <> nil then
     begin
       CollectDeclTypes(PF.Tree.RootNode, Src, TypeMap, True); { inline `var X: T` too (Gitea #5) }
+      CollectFileTypes(PF.Tree.RootNode);
       CollectGuards(PF.Tree.RootNode);
       CollectEnums (PF.Tree.RootNode);
       CheckExpr    (PF.Tree.RootNode);
@@ -4409,6 +4653,7 @@ begin
     ScopeEnd.Free;
     Scopes.Free;
     Guards.Free;
+    FileTypes.Free;
     TypeMap.Free;
     Findings.Free;
   end;
@@ -7864,6 +8109,9 @@ var
         if Verb = V then begin VerbSafe:= True;
         Break; end;
     end;
+    { 2.5 FPFIX25-1: a nil verb is the file type's DEFAULT verb -- what 'open' asks for -- so it is as plain as
+      the literal; `ShellExecute(0, nil, PChar(SaveDialog.FileName), nil, nil, SW_SHOW)` opens the saved document. }
+    if (not Op.IsNull) and SameText(Trim(NodeStr(Op)), 'nil') then VerbSafe:= True;
     if not VerbSafe then Exit(True);
 
     { 3. lpParameters. nil or a literal carries nothing the caller controls;
@@ -8151,6 +8399,16 @@ var
     end;
   end;
 
+  { 2.5 FPFIX25-1: the concatenation is SQL text, not a path: its leftmost operand is a string literal
+    that starts with an SQL statement verb (`Q.Open('SELECT * FROM ' + T)`, FireDAC / dataset Open). }
+  function IsSqlText(const AConcat: TTSNode): Boolean;
+  begin
+    var Lhs: TTSNode:= AConcat;
+    while (not Lhs.IsNull) and (Lhs.NodeType = 'exprBinary') do Lhs:= Lhs.ChildByField('lhs');
+    Result:= (not Lhs.IsNull) and (Lhs.NodeType = 'literalString')
+      and TRegEx.IsMatch(NodeStr(Lhs), '^''\s*(SELECT|WITH|INSERT|UPDATE|DELETE|MERGE|EXECUTE|EXEC)\b', [roIgnoreCase]);
+  end;
+
   procedure Visit(const N: TTSNode);
   var
     I, Idx     : Integer ;
@@ -8168,7 +8426,7 @@ var
         if A.NodeType = 'exprBinary' then
         begin
           Op:= A.ChildByField('operator');
-          if (not Op.IsNull) and (Op.NodeType = 'kAdd') then
+          if (not Op.IsNull) and (Op.NodeType = 'kAdd') and not IsSqlText(A) then
           begin
             P:= A.StartPoint;
             F:= Default(TLintFinding);
@@ -8202,6 +8460,18 @@ begin
     Findings.Free;
   end;
 end; // function
+
+{ 2.5 FPFIX25-1: the unit is a test unit -- a line opens with the DUnitX fixture attribute, or a uses
+  entry names the DUnitX or DUnit test framework unit (followed by ',' or ';'). Its fake paths
+  ('C:\stub\a.pas', 'Z:\NonExistentShare') and its temp-file cleanup are test scaffolding, not machine-bound
+  production code. Text test on the source, so it holds without an index; anchored so prose that merely
+  mentions the framework does not count. }
+function SourceIsTestUnit(const ASrc: TBytes): Boolean;
+begin
+  var Txt: string:= TEncoding.UTF8.GetString(ASrc);
+  Result:= TRegEx.IsMatch(Txt, '(?m)^\s*\[\s*TestFixture\b|\bDUnitX\.TestFramework\s*[,;]|(?:^|\buses\b|,)\s*TestFramework\s*[,;]',
+    [roIgnoreCase, roMultiLine]);
+end;
 
 class function TAstChecker.CheckHardcodedPath(const AFile: string; const AStore: ISymbolStore): TArray<TLintFinding>;
 { ---------------------------------------------------------------------------
@@ -8816,6 +9086,9 @@ var
     Key: string      ;
     Txt: string      ;
   begin
+    { 2.5 FPFIX25-1: a path literal in a test unit that reaches no sink is a fixture value ('C:\stub\a.pas');
+      a test literal that DOES reach a sink is still reported by the sink tier. }
+    if (Orphans.Count > 0) and SourceIsTestUnit(Src) then Exit;
     for I:= 0 to Orphans.Count - 1 do
     begin
       if Findings.Count >= 200 then Exit;  // dl:ok large-magic-number@d581, magic-literal@d581 -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
@@ -10780,6 +11053,29 @@ var
     Result:= Reader.Descends(Leaf, 'TDataSet') = tdNo;
   end;
 
+  { 2.5 FPFIX25-1: the opened object is not this routine's to close: (a) the function's own Result -- the
+    caller receives the open dataset and owns its Close; (b) a receiver whose type, declared in this file,
+    is a connection / database / session (TFDConnection.Open, TIBDatabase.Open): no cursor at all. Works
+    without an index; with one, ReceiverKnownNotDataset already covers (b) by ancestry. }
+  function ReceiverNotThisRoutinesCursor(const AVar: string): Boolean;
+  var
+    Ty: string;
+  begin
+    if (AVar = 'result') and (RoutineResultType <> '') then Exit(True);
+    if not LocalTypes.TryGetValue(AVar, Ty) and not MemberTypes.TryGetValue(AVar, Ty) then Exit(False);
+    var P: Integer:= LastDelimiter('.', Ty);
+    if P > 0 then Ty:= Copy(Ty, P + 1, MaxInt);
+    Ty:= LowerCase(Trim(Ty));
+    Result:= EndsText('connection', Ty) or EndsText('database', Ty) or EndsText('session', Ty);
+  end;
+
+  { 2.5 FPFIX25-1: the receiver holds no cursor this routine must close: an in-memory dataset, the function's own
+    Result or a connection-typed receiver. One predicate, so WalkBody keeps its branch count. }
+  function NotACursorToClose(const N: TTSNode; const AVar: string): Boolean;
+  begin
+    Result:= IsInMemoryReceiver(N, AVar) or ReceiverNotThisRoutinesCursor(AVar);
+  end;
+
   procedure WalkBody(const N: TTSNode; AInFinally: Boolean);
   var
     I   : Integer;
@@ -10796,7 +11092,7 @@ var
         { FPFIX24-1 P2: only a LOCAL of this routine can leak here; a form / data-module component or field
           (qryMain.Open), a parameter, the Result and a session Open belong to their owner. }
         if IsWholeStatement(N) and not Opened.ContainsKey(V) and LocalTypes.ContainsKey(V) and not ReceiverKnownNotDataset(N)
-           and not IsInMemoryReceiver(N, V) then Opened.Add(V, N.StartPoint);
+           and not NotACursorToClose(N, V) then Opened.Add(V, N.StartPoint);
       end
       else if SameText(M, 'Close') and AInFinally then ClosedInFinally.AddOrSetValue(V, True)
       else if SameText(M, 'Close') and not Opened.ContainsKey(V) then PreClosed.AddOrSetValue(V, True);
@@ -10804,7 +11100,8 @@ var
     else if IsActiveAssign(N, True, V) then
     begin
       if not Opened.ContainsKey(V) and LocalTypes.ContainsKey(V) and not IsPlainActiveLocal(V) and not ReceiverKnownNotDataset(N.ChildByField('lhs'))
-         and not IsInMemoryReceiver(N.ChildByField('lhs'), V) then Opened.Add(V, N.StartPoint);
+         and not NotACursorToClose(N.ChildByField('lhs'), V) then
+        Opened.Add(V, N.StartPoint);
     end
     else if IsActiveAssign(N, False, V) and AInFinally then ClosedInFinally.AddOrSetValue(V, True)
     else if IsActiveAssign(N, False, V) and not Opened.ContainsKey(V) then PreClosed.AddOrSetValue(V, True);
@@ -11494,6 +11791,35 @@ var
     end;
   end;
 
+  { The argument list of a call as written, '' when it has none. }
+  function ArgsText(const ACall: TTSNode): string;
+  begin
+    var Args: TTSNode:= ACall.ChildByField('args');
+    Result:= if Args.IsNull then '' else Trim(NodeStr(Args));
+  end;
+
+  { An `Append(X)` call with the argument list AArgs anywhere in the subtree. }
+  function HasAppendOf(const N: TTSNode; const AArgs: string): Boolean;
+  begin
+    Result:= False;
+    if N.IsNull or (N.NodeType = 'defProc') then Exit;
+    if (N.NodeType = 'exprCall') and SameText(CalleeText(N), 'Append') and (ArgsText(N) = AArgs) then Exit(True);
+    for var Ci: Integer:= 0 to N.ChildCount - 1 do
+      if HasAppendOf(N.Child(Ci), AArgs) then Exit(True);
+  end;
+
+  { 2.5 FPFIX25-1: two stat-gated shapes that destroy nothing worth a warning:
+    (a) the best-effort log idiom `if FileExists(F) then Append(T) else Rewrite(T)` -- the same file
+        variable is appended to on the other arm, so Rewrite is only the create-when-missing fallback;
+    (b) a test unit deleting its own scratch file (`if FileExists(Tmp) then DeleteFile(Tmp)`). }
+  function IsBenignGatedCall(const AIf, ADe: TTSNode): Boolean;
+  begin
+    var Callee: string:= CalleeText(ADe);
+    if SameText(Callee, 'Rewrite') and (AIf.NodeType = 'ifElse') and (ArgsText(ADe) <> '') then
+      Exit(HasAppendOf(AIf, ArgsText(ADe)));
+    Result:= (SameText(Callee, 'DeleteFile') or SameText(Callee, 'TFile.Delete')) and SourceIsTestUnit(Src);
+  end;
+
   procedure Emit(const AAt: TTSNode; const AMsg: string);
   var P: TTSPoint; F: TLintFinding;
   begin
@@ -11560,6 +11886,7 @@ var
             more here than a missed one. }
           if Branch.NodeType = 'block' then Continue;
           De:= FindCall(Branch, False);
+          if (not De.IsNull) and IsBenignGatedCall(N, De) then Break;
           if not De.IsNull then
           begin
             Emit(De, Format('Destructive call %s is gated on %s -- a failed stat (a network blip, ' +
