@@ -1,0 +1,6 @@
+# autotest__run_v166_DTEST_HYG_results	runtime labels; the retired runner's check labels (2.5 PS25-08 AGREE run; the runner's ': detail' suffix after a PASS/FAIL label is not part of the label)
+one line per test, RUN-END counts match	runtime	1	
+control 'dropped line' RED	runtime	1	
+control 'duplicated line' RED	runtime	1	
+control 'RUN-END total+1' RED	runtime	1	
+PASS (4 checks: run clean, 3 controls RED)	runtime	1	

@@ -1,0 +1,27 @@
+unit uSvcB;
+
+interface
+
+procedure Go;
+procedure Helper(const S: string);
+
+implementation
+
+uses
+  uSvcA;
+
+procedure Helper(const S: string);
+var
+  A: TSvcA;
+begin
+  A:= TSvcA.Create(S);
+  A.Log(S);
+  A.Free;
+end;
+
+procedure Go;
+begin
+  Helper('x');
+end;
+
+end.

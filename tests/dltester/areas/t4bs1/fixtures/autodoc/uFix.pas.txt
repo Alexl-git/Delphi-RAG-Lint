@@ -1,0 +1,25 @@
+unit uFix;
+
+interface
+
+type
+  TFix = class
+  private
+    @BAR@
+    /// <summary>Dead.</summary>
+    procedure Dead;
+  public
+    procedure Alive;
+  end;
+
+implementation
+
+procedure TFix.Dead;
+begin
+end;
+
+procedure TFix.Alive;
+begin
+end;
+
+end.

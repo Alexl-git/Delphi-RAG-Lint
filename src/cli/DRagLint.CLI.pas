@@ -52,7 +52,7 @@ const
           this box the rule can speak about exactly ONE of the five YADF indexes.
           "ON by default" buys coverage only where that verb has actually run.
           The fire path itself is pinned green by
-          tests\autotest\run_lint_dependent_project_not_recompiled.ps1.
+          the DLTester twin DLT.Ps2513.LintDependentProject.
 
       THIS LIST AND THE OptIn ARRAYS ARE TWO DIFFERENT GATES and a new
       off-by-default project rule needs BOTH: this one stops the findings being
@@ -383,10 +383,12 @@ const
   /// src\ (engine, LSP / MCP, charts, drag-lint-open.exe), one entry each, sorted.
   /// "test hook" entries exist for guards and are never set in production.</summary>
   /// <remarks>Single source of the ENVIRONMENT section of --help. Pinned by
-  /// tests\autotest\run_help_env_table.ps1: every quoted 'DRAGLINT_*' literal
+  /// DLT.T1682.EnvHelpTableRunner (tests\dltester\areas\t1682): every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..123] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..127] of TEnvVarHelp = (
+    (Name: 'DRAGLINT_AI_DESCRIBE';                    Purpose: 'organisation kill switch of the AI chart description layer: 0 disables it whatever the settings say'),
+    (Name: 'DRAGLINT_AI_KEY';                         Purpose: 'API key the AI chart description layer falls back on when the credential store has none (CI, headless)'),
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
@@ -411,6 +413,8 @@ const
     (Name: 'DRAGLINT_FORIN_INTRINSIC_OFF';            Purpose: 'test hook: 1 = index binds no for-in over an array / string / set to System.@intrinsic.ForIn.* (positive control)'),
     (Name: 'DRAGLINT_FRESH_MB_PER_JOB';               Purpose: 'library fresh: free-memory budget per parallel job in MB (default 3072; a value below 1 uses the default)'),
     (Name: 'DRAGLINT_FULLRULES_CHILD_EXE';            Purpose: 'test hook: the LSP full-rules child exe'),
+    (Name: 'DRAGLINT_GATE_CACHE_DIR';                 Purpose: 'compile gate: folder that holds the cached clean-build baselines'),
+    (Name: 'DRAGLINT_GATE_NO_BASELINE_CACHE';         Purpose: 'compile gate: 1 = no baseline cache (every gate run builds its own baseline)'),
     (Name: 'DRAGLINT_GATE_TEST_BREAK';                Purpose: 'test hook: breaks the compile gate'),
     (Name: 'DRAGLINT_GHOST_DFM';                      Purpose: 'IDE plugin: 1 = overlay an unsaved form designer into the module index (off by default; a failure falls back to the .pas-only overlay)'),
     (Name: 'DRAGLINT_HOVER_SETBY_MAX_ROUTINES';        Purpose: 'hover Set by: routine (CFG) budget, a whole number >= 1 (overrides the built-in HOVER_SETBY_MAX_ROUTINES)'),
@@ -499,7 +503,7 @@ const
     (Name: 'DRAGLINT_TEST_STREAM_COUNT_DELAY_MS';     Purpose: 'test hook: delay in the stream count'),
     (Name: 'DRAGLINT_TEST_V156_DFHOOK';               Purpose: 'test hook: the data-flow facts unit registers its three self-test hooks'),
     (Name: 'DRAGLINT_TEST_V156_STORE';                Purpose: 'test hook: 1 seeds one row per 1.56 fact and reads it back (store self-check)'),
-    (Name: 'DRAGLINT_TEST_SYMID_NO_FP';               Purpose: 'test hook: every claimed symbol reads as unchanged (positive control of run_v153_GH18_SYMID)'),
+    (Name: 'DRAGLINT_TEST_SYMID_NO_FP';               Purpose: 'test hook: every claimed symbol reads as unchanged (positive control of the GH18 symbol-id twin DLT.T4fs16.Gh18Symid)'),
     (Name: 'DRAGLINT_TEST_WARM_DELAY_MS';             Purpose: 'test hook: delay in the rule-cache warm'),
     (Name: 'DRAGLINT_TEST_WARM_HOLD_MS';              Purpose: 'test hook: hold in the rule-cache warm'),
     (Name: 'DRAGLINT_UNWITH_TEST_SKIP_PREFIX';        Purpose: 'test hook: unwith skips this prefix'),
@@ -30153,7 +30157,7 @@ begin
                                  removing could build clean and fail at runtime;
         cannot tell           -> skipped, never touched.
       Every edit still goes through TryEdit, so nothing is written that adds a
-      compile error. Pinned by run_uses_fix_forced_library_unit.ps1. }
+      compile error. Pinned by DLTester DLT.Ps2511.UsesFixForcedLibraryUnit. }
     if Length(AArgs.OnlySections) > 0 then
       for Uo in UU do
       begin

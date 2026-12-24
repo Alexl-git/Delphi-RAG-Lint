@@ -1,0 +1,41 @@
+# plugin__run_update_check	static+runtime labels; seed log: C:\TEMP\claude\lanes\v250\PS25-10\rf_run_update_check.log
+1a plain four-field tag survives	runtime	1	
+1b a leading v is stripped	runtime	1	
+1c an uppercase V is stripped too	runtime	1	
+1d a prerelease suffix is dropped	runtime	1	
+1e build metadata is dropped	runtime	1	
+1f missing fields pad with zero, they do not fail	runtime	1	
+1g non-numeric text does NOT normalise to a version	runtime	1	
+2a equal versions compare equal	runtime	1	
+2b a higher FIRST field wins regardless of the rest	runtime	1	
+2c then the second field	runtime	1	
+2d then the third	runtime	1	
+2e then the fourth	runtime	1	
+2f 1.10.1 is NEWER than 1.4.0 (string compare says the opposite)	runtime	1	
+2g and the reverse is negative, not zero	runtime	1	
+2h shapes are normalised before comparing	runtime	1	
+3a a genuinely newer remote IS an update	runtime	1	
+3b an equal remote is NOT an update	runtime	1	
+3c a local build AHEAD of the release is NOT an update	runtime	1	
+3d ... and it says so, rather than "up to date"	runtime	1	
+3e an empty remote tag is NOT an update	runtime	1	
+3f ... and it is reported as UNKNOWN, not as up to date	runtime	1	
+3g unparseable remote text is UNKNOWN too	runtime	1	
+3h an unknown LOCAL version is also unknown, not an update	runtime	1	
+4a drag-lint and YADF are both registered	runtime	1	
+4b drag-lint names a repo	runtime	1	
+4b YADF names a repo	runtime	1	
+4c drag-lint has a releases URL	runtime	1	
+4c YADF has a releases URL	runtime	1	
+4d drag-lint has a changelog URL	runtime	1	
+4d YADF has a changelog URL	runtime	1	
+5a nothing anywhere -> empty	runtime	1	
+5b beside the BPL wins (release zip layout)	runtime	1	
+5c Win32 BPL dir -> repo Win64 Debug when no Release	runtime	1	
+5d Release is preferred over Debug	runtime	1	
+5e a Win64 BPL dir resolves the same repo layout	runtime	1	
+5f PATH is the last resort	runtime	1	
+5g a BPL outside the repo layout still falls to PATH	runtime	1	
+5h the exe name is honoured (YADFSetup not found when only YADF exists)	runtime	1	
+5i no BPL registered -> PATH only	runtime	1	
+program builds and passes with -$Q+ -$R+ (overflow and range checks, dcc64)	runtime	1	

@@ -1,0 +1,86 @@
+# autotest__run_v154_OWNFILTER  runtime labels (every [PASS] line of the runner on the private engine)
+A1 CONTROL own unit: both findings	static+runtime	1	
+A2 the COMMON folder beside the project is reported	static+runtime	1	
+A3 a third_party folder outside the project is dropped	static+runtime	1	
+A4 a thirdparty folder inside the project is dropped	static+runtime	1	
+A5 a folder named vendor is kept (ambiguous name)	static+runtime	1	
+A6 a manifest Library include folder is dropped	static+runtime	1	
+A7 the summary says files and findings	static+runtime	1	
+A8 and names each reason with its counts	static+runtime	1	
+A9 the rules of the dropped findings are counted	static+runtime	1	
+A10 the summary line carries the skip	static+runtime	1	
+A11 it names the switch	static+runtime	1	
+A12 the report file has the same lines	static+runtime	1	
+A13 the note says the unrecognised outside files ARE linted	static+runtime	1	
+B1 UApp reported	static+runtime	1	
+B1 UCommon reported	static+runtime	1	
+B1 UTp reported	static+runtime	1	
+B1 UTpIn reported	static+runtime	1	
+B1 UVend reported	static+runtime	1	
+B1 ULib reported	static+runtime	1	
+B1 URegListed reported	static+runtime	1	
+B3 every rule count said to be dropped is what this run reports	static+runtime	1	
+B2 nothing is said to be skipped	static+runtime	1	
+C1 one third-party-skipped row	static+runtime	1	
+C2 with the totals	static+runtime	1	
+C3 and the reasons	static+runtime	1	
+C4 and the rule counts	static+runtime	1	
+C5 no finding of the array is located in third-party code	static+runtime	1	
+C6 CONTROL findings of own code are there	static+runtime	1	
+C7 no row with --lint-third-party	static+runtime	1	
+C8 a one-rule run counts only that rule	static+runtime	1	
+D1 a vendored folder inside a declared root is dropped	static+runtime	1	
+D2 a declared root wins over a library path	static+runtime	1	
+D3 COMMON stays	static+runtime	1	
+D4 a root declared AT the vendored folder owns it	static+runtime	1	
+D5 a declared set still skips what lies outside it	static+runtime	1	
+D6 and says so	static+runtime	1	
+D7 excludeRoots drops a folder outside the project	static+runtime	1	
+D8 and names the reason	static+runtime	1	
+D9 vendored_folders adds a name	static+runtime	1	
+D10 and "-name" takes a default out	static+runtime	1	
+D11 own_paths keeps a vendored folder	static+runtime	1	
+D12 own_paths keeps a library folder	static+runtime	1	
+D13 CONTROL the rest is still dropped	static+runtime	1	
+D14 exclude_paths wins over own_paths	static+runtime	1	
+D15 exclude_paths is counted too	static+runtime	1	
+E1 the project is linted	static+runtime	1	
+E2 so is its sibling	static+runtime	1	
+F1 lint UTp.pas	static+runtime	1	
+F1 lint ULib.pas	static+runtime	1	
+G1 a fix run keeps to the project folder	static+runtime	1	
+G2 the file is unchanged	static+runtime	1	
+G3 CONTROL the own unit was rewritten by the fix run	static+runtime	1	
+G4 own_paths does not widen the write scope: the file outside the own roots is unchanged	static+runtime	1	
+G5 CONTROL without --fix own_paths still reports the file	static+runtime	1	
+G6 --lint-third-party --fix never writes outside the own roots	static+runtime	1	
+G7 and says so	static+runtime	1	
+G8 CONTROL the third_party unit is unchanged too	static+runtime	1	
+G9 CONTROL --lint-third-party without --fix still reports the file	static+runtime	1	
+H0 CONTROL UReg is in the index	static+runtime	1	
+H1 CONTROL without a library path UReg is reported	static+runtime	1	
+H2 a unit under a library path, not listed by the project, is dropped	static+runtime	1	
+H3 a LISTED unit of the same folder stays own	static+runtime	1	
+H5 the include beside a listed unit stays own	static+runtime	1	
+H4 a library path that holds the project itself is no signal	static+runtime	1	
+I1 text warns about the malformed file	static+runtime	1	
+I2 and says it defaulted to the project folder	static+runtime	1	
+I3 one own-roots-malformed JSON row	static+runtime	1	
+I4 it is a note, with the file and a reason	static+runtime	1	
+I5 a non-object root warns too	static+runtime	1	
+I6 CONTROL a valid declaration: no warning	static+runtime	1	
+I8 a UTF-8 BOM declaration with only excludeRoots is not malformed	static+runtime	1	
+I9 CONTROL and it is honoured	static+runtime	1	
+I7 CONTROL no declaration: no warning	static+runtime	1	
+J1 CONTROL (BOM True) the unit is indexed and reported	static+runtime	1	
+J2 (BOM True) a listed non-ASCII unit under a library path stays own	static+runtime	1	
+J1 CONTROL (BOM False) the unit is indexed and reported	static+runtime	1	
+J2 (BOM False) a listed non-ASCII unit under a library path stays own	static+runtime	1	
+K1 CONTROL the project is linted	static+runtime	1	
+K2 a vendored file outside the closure is not counted	static+runtime	1	
+K3 CONTROL the project that compiles it counts it	static+runtime	1	
+K4 exclude_paths outside the closure is not counted	static+runtime	1	
+K5 CONTROL inside the closure it is	static+runtime	1	
+L1 CONTROL the finding is counted	static+runtime	1	
+L2 no note row is counted as a rule	static+runtime	1	
+L3 nor in the total	static+runtime	1	

@@ -1,0 +1,1 @@
+TDLT1682EnvHelpTableRunnerTest.T1EnvTableRunnerCheck	engine replaced by a stub (StubEngine.exe: prints FATAL, exits 3 for any arguments)	2 of 6 cases red (E2, E3); the runner under the same stub: E2 and E3 FAIL (PS25-01). Also red on the BASE table: runner and twin both failed E3 naming DRAGLINT_AI_DESCRIBE, AI_KEY, GATE_CACHE_DIR, GATE_NO_BASELINE_CACHE

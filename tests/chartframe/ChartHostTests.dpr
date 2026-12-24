@@ -2,7 +2,7 @@ program ChartHostTests;
 
 { DUnitX console runner for DragLint.Plugin.ChartHost (1.60 CHARTFRAME): the pure cases, and the driver cases that
   run TChartHostPanel against StubViewHost.exe, which must sit beside this exe. Build and run through
-  tests\plugin\run_v160_chartframe.ps1. }
+  the DLTester twin DLT.T5cs4.V160Chartframe (tests\dltester\areas\t5cs4). }
 
 {$APPTYPE CONSOLE}
 {$STRONGLINKTYPES ON}

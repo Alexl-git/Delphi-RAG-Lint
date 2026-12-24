@@ -229,6 +229,11 @@ begin
   R:= Run(Dir, ['lint', '--in', U, '--db', DB, '--fix', '--fix-rule', 'extract-constant', '--apply', '--preview-json']);
   Assert.AreEqual(2, R.ExitCode, R.Both);
   Assert.IsFalse(R.StdOut.Contains('refactor-preview'), 'no document: ' + R.StdOut);
+  { positive control: the same fix rule WITHOUT --apply does emit the document, so the absence above is the refusal, not a dead engine }
+  R:= Run(Dir, ['lint', '--in', U, '--db', DB, '--enable', 'extract-constant', '--fix', '--fix-rule', 'extract-constant', '--fix-line',
+    IntToStr(LineOf(Dir, '4096')), '--name', 'RpBigNumber', '--preview-json']);
+  Assert.AreEqual(0, R.ExitCode, 'control: ' + R.Both);
+  Assert.IsTrue(R.StdOut.Contains('refactor-preview'), 'control: the preview document is emitted: ' + R.StdOut);
 end;
 
 procedure TDLV210RefPrev2VerbsTest.ChangeSignaturePreviewIsApplyBytes;
@@ -238,6 +243,10 @@ begin
   var Plain: TDLProcResult:= Run(Dir, ['change-signature', '--name', 'Rp2Unit.Rp2Add', '--add', 'pB: Integer=0', '--db', DB]);
   Assert.AreEqual(0, Plain.ExitCode, 'text plan still works: ' + Plain.Both);
   Assert.IsFalse(Plain.StdOut.Contains('refactor-preview'), 'text plan is not a document');
+  { positive control: the same plan WITH --preview-json is a document, so the absence above is the text mode, not an empty output }
+  var Ctl: TDLProcResult:= Run(Dir, ['change-signature', '--name', 'Rp2Unit.Rp2Add', '--add', 'pB: Integer=0', '--db', DB, '--project',
+    TPath.Combine(Dir, 'Rp2Proj.dproj'), '--preview-json']);
+  Assert.IsTrue(Ctl.StdOut.Contains('refactor-preview'), 'control: --preview-json is a document: ' + Ctl.Both);
   CheckPreviewEqualsApply('cs-be', ['change-signature', '--name', 'Rp2Unit.Rp2Add', '--add', 'pB: Integer=0', '--db', DB, '--project',
     Dproj, '--preview-json'], ['change-signature', '--name', 'Rp2Unit.Rp2Add', '--add', 'pB: Integer=0', '--db', DB, '--project', Dproj,
     '--apply', '--no-compile-gate', '--no-backup']);
@@ -379,6 +388,12 @@ begin
   Assert.AreNotEqual(0, R.ExitCode, 'nothing was written, so not a success: ' + R.Both);
   Assert.IsFalse(R.StdOut.Contains('Applied'), 'no success line: ' + R.Both);
   Assert.AreEqual(Before, TreeHash(Dir), 'the file is as it was');
+  { positive control: the same apply on an unchanged copy succeeds and prints the success line, so "no Applied line" above is the refusal }
+  var Fresh: string:= Copy('cs-fresh');
+  R:= Run(Fresh, ['change-signature', '--name', 'Rp2Unit.Rp2Add', '--add', 'pB: Integer=0', '--db', DB, '--project',
+    TPath.Combine(Fresh, 'Rp2Proj.dproj'), '--apply', '--no-compile-gate', '--no-backup']);
+  Assert.AreEqual(0, R.ExitCode, 'control: ' + R.Both);
+  Assert.IsTrue(R.StdOut.Contains('Applied'), 'control: the success line is printed: ' + R.Both);
 end;
 
 procedure TDLV210RefPrev2VerbsTest.ExtractMethodKeepsVariableCase;
@@ -434,6 +449,8 @@ begin
     end;
     R:= Run(Dir, C + ['--project', Dproj, '--preview-json']);
     Assert.IsFalse(R.StdOut.Contains(PREVIEW_REFUSE_NO_PROJECT), C[0] + ' with --project is not the no-project refusal: ' + R.Both);
+    { positive control: the refusal control above proves the engine answers; an empty answer here would pass the absence check }
+    Assert.IsTrue(R.StdOut.Contains('refactor-preview') or R.Both.Contains('ERROR: ' + C[0] + ':'), C[0] + ' with --project: the engine answered with a document or its own error: ' + R.Both);
     if R.StdOut.Contains('"apply_cmd"') then
     begin
       Doc:= ParseDoc(R.StdOut);

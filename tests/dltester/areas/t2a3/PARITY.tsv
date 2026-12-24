@@ -242,3 +242,72 @@ autotest__run_check_init_intra	every routine found (defProc located)	TDLT2a3Chec
 autotest__run_check_init_intra	vacuity control: every query located	TDLT2a3CheckInitIntraTest.ControlEveryQueryLocated	exe	check-for-check
 autotest__run_check_init_intra	positive control: --entry-done makes StraightNoDom q=T	TDLT2a3CheckInitIntraTest.ControlEntryDoneMakesQueryTrue	exe	check-for-check
 autotest__run_check_init_intra	comparator control: a flipped row is reported	TDLT2a3CheckInitIntraTest.ControlComparatorReportsFlip	exe	check-for-check
+autotest__run_check_init_handlers	build harness (log: C:\TEMP\claude\lanes\v170b\TESTCONVX\t\drag-lint-check-init-handlers-33272\build-harness.log)	TDLT2a3CheckInitHandlersTest.HarnessRan	exe	check-for-check
+autotest__run_check_init_handlers	build driver (log: C:\TEMP\claude\lanes\v170b\TESTCONVX\t\drag-lint-check-init-handlers-33272\build-driver.log)	TDLT2a3CheckInitHandlersTest.DriverRan	exe	check-for-check
+autotest__run_check_init_handlers	index handlers-order (exit 0) exit=0	TDLT2a3CheckInitHandlersTest.FixtureIndexed	exe	check-for-check
+autotest__run_check_init_handlers	index handlers-pump (exit 0) exit=0	TDLT2a3CheckInitHandlersTest.FixtureIndexed	exe	check-for-check
+autotest__run_check_init_handlers	index handlers-cond (exit 0) exit=0	TDLT2a3CheckInitHandlersTest.FixtureIndexed	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.btnGoClick: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.btnGoClick: ordered=1 got ordered=1 why=[]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.btnGoClick: why empty why=[]	TDLT2a3CheckInitHandlersTest.ApiWhyEmpty	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.btnGoClick: fired_by MainForm.btnGo.OnClick order program=HandlersOrder ordered=1 handler=hoMain.TMainForm.btnGoClick class=TMainForm fired_by=MainForm.btnGo.OnClick create=15 run=17 why=	TDLT2a3CheckInitHandlersTest.ApiFiredBy	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.btnGoClick: create=15 run=17 order program=HandlersOrder ordered=1 handler=hoMain.TMainForm.btnGoClick class=TMainForm fired_by=MainForm.btnGo.OnClick create=15 run=17 why=	TDLT2a3CheckInitHandlersTest.ApiCreateRun	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.btnGoClick: relied text names handler, binding and heuristic relied=relies on handler order: hoMain.TMainForm.btnGoClick (fired by MainForm.btnGo.OnClick) runs only after the program-block prefix of HandlersOrder (Application.Run at HandlersOrder.dpr:17) -- name heuristic, OnCreate family excluded	TDLT2a3CheckInitHandlersTest.ApiRelied	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.FormCreate: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.FormCreate: ordered=0 got ordered=0 why=[hoMain.TMainForm.FormCreate is bound to MainForm.OnCreate, which fires inside Application.CreateForm or outside the message loop (OnCreate family, excluded by name)]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.FormCreate: why like *OnCreate* why=[hoMain.TMainForm.FormCreate is bound to MainForm.OnCreate, which fires inside Application.CreateForm or outside the message loop (OnCreate family, excluded by name)]	TDLT2a3CheckInitHandlersTest.ApiWhyLike	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.DoShowWork: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.DoShowWork: ordered=0 got ordered=0 why=[hoMain.TMainForm.DoShowWork is bound to MainForm.OnShow, which fires inside Application.CreateForm or outside the message loop (OnCreate family, excluded by name)]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.DoShowWork: why like *OnShow* why=[hoMain.TMainForm.DoShowWork is bound to MainForm.OnShow, which fires inside Application.CreateForm or outside the message loop (OnCreate family, excluded by name)]	TDLT2a3CheckInitHandlersTest.ApiWhyLike	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.btnCalledClick: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.btnCalledClick: ordered=0 got ordered=0 why=[hoMain.TMainForm.btnCalledClick is referenced from code (3 site(s)): it can run outside the message loop]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.TMainForm.btnCalledClick: why like *referenced from code* why=[hoMain.TMainForm.btnCalledClick is referenced from code (3 site(s)): it can run outside the message loop]	TDLT2a3CheckInitHandlersTest.ApiWhyLike	exe	check-for-check
+autotest__run_check_init_handlers	hoLater.TLaterForm.btnLaterClick: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers	hoLater.TLaterForm.btnLaterClick: ordered=0 got ordered=0 why=[form class TLaterForm is not created by an unconditional Application.CreateForm before Application.Run in HandlersOrder (created at run time or conditionally: its handlers are unordered in 1.52)]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers	hoLater.TLaterForm.btnLaterClick: why like *TLaterForm is not created by an unconditional Application.CreateForm* why=[form class TLaterForm is not created by an unconditional Application.CreateForm before Application.Run in HandlersOrder (created at run time or conditionally: its handlers are unordered in 1.52)]	TDLT2a3CheckInitHandlersTest.ApiWhyLike	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.CallTheHandler: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.CallTheHandler: ordered=0 got ordered=0 why=[hoMain.CallTheHandler has no DFM binding (not an event handler of a form)]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers	hoMain.CallTheHandler: why like *no DFM binding* why=[hoMain.CallTheHandler has no DFM binding (not an event handler of a form)]	TDLT2a3CheckInitHandlersTest.ApiWhyLike	exe	check-for-check
+autotest__run_check_init_handlers	hpMain.TPumpForm.btnPumpClick: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers	hpMain.TPumpForm.btnPumpClick: ordered=0 got ordered=0 why=[the program block of HandlersPump can run event handlers before Application.Run (ProcessMessages, line 15)]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers	hpMain.TPumpForm.btnPumpClick: why like *ProcessMessages* why=[the program block of HandlersPump can run event handlers before Application.Run (ProcessMessages, line 15)]	TDLT2a3CheckInitHandlersTest.ApiWhyLike	exe	check-for-check
+autotest__run_check_init_handlers	hcForms.TBaseForm.btnBaseClick: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers	hcForms.TBaseForm.btnBaseClick: ordered=1 got ordered=1 why=[]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers	hcForms.TBaseForm.btnBaseClick: why empty why=[]	TDLT2a3CheckInitHandlersTest.ApiWhyEmpty	exe	check-for-check
+autotest__run_check_init_handlers	hcForms.TBaseForm.btnBaseClick: fired_by BaseForm.btnBase.OnClick order program=HandlersCond ordered=1 handler=hcForms.TBaseForm.btnBaseClick class=TBaseForm fired_by=BaseForm.btnBase.OnClick create=17 run=23 why=	TDLT2a3CheckInitHandlersTest.ApiFiredBy	exe	check-for-check
+autotest__run_check_init_handlers	hcForms.TBaseForm.btnBaseClick: create=17 run=23 order program=HandlersCond ordered=1 handler=hcForms.TBaseForm.btnBaseClick class=TBaseForm fired_by=BaseForm.btnBase.OnClick create=17 run=23 why=	TDLT2a3CheckInitHandlersTest.ApiCreateRun	exe	check-for-check
+autotest__run_check_init_handlers	hcForms.TBaseForm.btnBaseClick: relied text names handler, binding and heuristic relied=relies on handler order: hcForms.TBaseForm.btnBaseClick (fired by BaseForm.btnBase.OnClick) runs only after the program-block prefix of HandlersCond (Application.Run at HandlersCond.dpr:23) -- name heuristic, OnCreate family excluded	TDLT2a3CheckInitHandlersTest.ApiRelied	exe	check-for-check
+autotest__run_check_init_handlers	hcCond.TCondForm.btnCondClick: one program row rows=1	TDLT2a3CheckInitHandlersTest.ApiOneRow	exe	check-for-check
+autotest__run_check_init_handlers	hcCond.TCondForm.btnCondClick: ordered=0 got ordered=0 why=[form class TCondForm is not created by an unconditional Application.CreateForm before Application.Run in HandlersCond (created at run time or conditionally: its handlers are unordered in 1.52)]	TDLT2a3CheckInitHandlersTest.ApiOrdered	exe	check-for-check
+autotest__run_check_init_handlers	hcCond.TCondForm.btnCondClick: why like *TCondForm is not created by an unconditional Application.CreateForm* why=[form class TCondForm is not created by an unconditional Application.CreateForm before Application.Run in HandlersCond (created at run time or conditionally: its handlers are unordered in 1.52)]	TDLT2a3CheckInitHandlersTest.ApiWhyLike	exe	check-for-check
+autotest__run_check_init_handlers	positive control: the API orders some handlers and refuses others ordered=2 unordered=7	TDLT2a3CheckInitHandlersTest.ControlApiOrdersSomeRefusesOthers	exe	check-for-check
+autotest__run_check_init_handlers	event ? unordered=1 event=? unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers	event AfterOpen unordered=1 event=AfterOpen unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers	event BeforeConnect unordered=1 event=BeforeConnect unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers	event OnActivate unordered=1 event=OnActivate unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers	event OnAfterScroll unordered=1 event=OnAfterScroll unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers	event OnChange unordered=0 event=OnChange unordered=0	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers	event OnClick unordered=0 event=OnClick unordered=0	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers	event OnCreate unordered=1 event=OnCreate unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers	event OnDblClick unordered=0 event=OnDblClick unordered=0	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers	event OnExecute unordered=0 event=OnExecute unordered=0	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers	event onshow unordered=1 event=onshow unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers	event OnTimer unordered=1 event=OnTimer unordered=1	TDLT2a3CheckInitHandlersTest.EventUnordered	exe	check-for-check
+autotest__run_check_init_handlers	name btnGoClick unordered=0 name=btnGoClick unordered=0	TDLT2a3CheckInitHandlersTest.NameUnordered	exe	check-for-check
+autotest__run_check_init_handlers	name DataModuleCreate unordered=1 name=DataModuleCreate unordered=1	TDLT2a3CheckInitHandlersTest.NameUnordered	exe	check-for-check
+autotest__run_check_init_handlers	name FormClose unordered=0 name=FormClose unordered=0	TDLT2a3CheckInitHandlersTest.NameUnordered	exe	check-for-check
+autotest__run_check_init_handlers	name FormCreate unordered=1 name=FormCreate unordered=1	TDLT2a3CheckInitHandlersTest.NameUnordered	exe	check-for-check
+autotest__run_check_init_handlers	name formshow unordered=1 name=formshow unordered=1	TDLT2a3CheckInitHandlersTest.NameUnordered	exe	check-for-check
+autotest__run_check_init_handlers	button handler after prefix write: hoData.GCfg exact mismatches=0	TDLT2a3CheckInitHandlersTest.VerdictExact	exe	check-for-check
+autotest__run_check_init_handlers	button handler after prefix write: exit 1 exit=1	TDLT2a3CheckInitHandlersTest.VerdictExit	exe	check-for-check
+autotest__run_check_init_handlers	button handler after prefix write: answer reasons carry relied-on-handler-order [relied-on-handler-order]	TDLT2a3CheckInitHandlersTest.VerdictReasonsCarry	exe	check-for-check
+autotest__run_check_init_handlers	prefix lacks the write: hoData.GLate exact mismatches=0	TDLT2a3CheckInitHandlersTest.VerdictExact	exe	check-for-check
+autotest__run_check_init_handlers	prefix lacks the write: exit 1 exit=1	TDLT2a3CheckInitHandlersTest.VerdictExit	exe	check-for-check
+autotest__run_check_init_handlers	prefix lacks the write: answer reasons carry relied-on-handler-order [relied-on-handler-order]	TDLT2a3CheckInitHandlersTest.VerdictReasonsCarry	exe	check-for-check
+autotest__run_check_init_handlers	pump in prefix: hpData.GPump exact mismatches=0	TDLT2a3CheckInitHandlersTest.VerdictExact	exe	check-for-check
+autotest__run_check_init_handlers	pump in prefix: exit 1 exit=1	TDLT2a3CheckInitHandlersTest.VerdictExit	exe	check-for-check
+autotest__run_check_init_handlers	conditional CreateForm: hcData.GCond exact mismatches=0	TDLT2a3CheckInitHandlersTest.VerdictExact	exe	check-for-check
+autotest__run_check_init_handlers	conditional CreateForm: exit 1 exit=1	TDLT2a3CheckInitHandlersTest.VerdictExit	exe	check-for-check
+autotest__run_check_init_handlers	conditional CreateForm: answer reasons carry relied-on-handler-order [relied-on-handler-order]	TDLT2a3CheckInitHandlersTest.VerdictReasonsCarry	exe	check-for-check
+autotest__run_check_init_handlers	positive control: some handler uses are SET, some MAY set=2 may=7	TDLT2a3CheckInitHandlersTest.ControlSomeSetSomeMay	exe	check-for-check
+autotest__run_check_init_handlers	comparator control: a flipped verdict is reported mismatches=1	TDLT2a3CheckInitHandlersTest.ControlComparatorReportsFlip	exe	check-for-check

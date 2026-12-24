@@ -1,3 +1,3 @@
 run_v156_WIKIGEN.ps1	TWINNED	DLT.T4fs16.Wikigen
 run_dfm_reemit.ps1	TWINNED	DLT.T4fs16.DfmReemit
-run_v153_GH18_SYMID.ps1	TWINNED	DLT.T4fs16.Gh18Symid
+run_v153_GH18_SYMID.ps1	TWINNED	DLT.T4fs16.Gh18Symid DELETED 2.5 PS25-01 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the twin and the runner)

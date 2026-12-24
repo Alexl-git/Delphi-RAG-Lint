@@ -1,0 +1,36 @@
+unit uSvc;
+
+interface
+
+type
+  ISvc = interface
+    procedure Go;
+  end;
+
+  IOther = interface
+    procedure Go;
+  end;
+
+  TSvc = class(TInterfacedObject, ISvc)
+  public
+    procedure Go;
+  end;
+
+  TTwo = class(TInterfacedObject, ISvc, IOther)
+  public
+    procedure Go;
+  end;
+
+implementation
+
+procedure TSvc.Go;
+begin
+  Writeln('a');
+end;
+
+procedure TTwo.Go;
+begin
+  Writeln('b');
+end;
+
+end.

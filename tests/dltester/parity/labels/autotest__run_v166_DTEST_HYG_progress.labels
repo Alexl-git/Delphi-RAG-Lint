@@ -1,0 +1,10 @@
+# autotest__run_v166_DTEST_HYG_progress	runtime labels; the retired runner's check labels (2.5 PS25-08 AGREE run; the runner's ': detail' suffix after a PASS/FAIL label is not part of the label)
+status --pid during the run: done < total, live current test	runtime	1	
+status (scan, no pid) during the run finds it	runtime	1	
+status after the run reports nothing running	runtime	1	
+status scan after the run reports nothing running	runtime	1	
+control: the running-checker over the after-run answer is RED	runtime	1	
+control: the run nobody stopped exits 0, not 4	runtime	1	
+pipe stop answered {"stop":"accepted"}	runtime	1	
+stop: exit 4, RUN-END exit=4 after fewer than all tests, temp cleaned	runtime	1	
+PASS (8 checks, 2 positive controls RED/GREEN as required)	runtime	1	

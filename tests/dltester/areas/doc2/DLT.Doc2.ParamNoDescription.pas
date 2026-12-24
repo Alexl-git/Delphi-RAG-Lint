@@ -136,11 +136,13 @@ end;
 
 procedure TDLD2ParamNoDescriptionTest.QuietForHarvested;
 begin
+  Assert.IsTrue(CountMsg(FFind, 'doc-param-no-description', 'AUntyped') >= 1, 'control: the rule fires on the empty body, so the 0 below is not a disabled rule');
   Assert.AreEqual(0, CountMsg(FFind, 'doc-param-no-description', 'APath'), 'APath finding');
 end;
 
 procedure TDLD2ParamNoDescriptionTest.QuietForTyped;
 begin
+  Assert.IsTrue(CountMsg(FFind, 'doc-param-no-description', 'AUntyped') >= 1, 'control: the rule fires on the empty body, so the 0 below is not a disabled rule');
   Assert.AreEqual(0, CountMsg(FFind, 'doc-param-no-description', 'AFlag'), 'AFlag finding');
 end;
 
@@ -151,11 +153,13 @@ end;
 
 procedure TDLD2ParamNoDescriptionTest.QuietForNoParams;
 begin
+  Assert.IsTrue(CountMsg(FFind, 'doc-param-no-description', 'AUntyped') >= 1, 'control: the rule fires on the empty body, so the 0 below is not a disabled rule');
   Assert.AreEqual(0, CountMsg(FFind, 'doc-param-no-description', 'NoParamsAtAll'), 'NoParamsAtAll finding');
 end;
 
 procedure TDLD2ParamNoDescriptionTest.NotReportedAsDrift;
 begin
+  Assert.IsTrue(CountMsg(FFind, 'doc-param-no-description', 'AUntyped') >= 1, 'control: the rule fires on the empty body, so the 0 below is not a disabled rule');
   Assert.AreEqual(0, CountMsg(FFind, 'doc-drift', 'no description'), 'doc-drift finding');
 end;
 

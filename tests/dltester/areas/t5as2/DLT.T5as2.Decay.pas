@@ -116,11 +116,13 @@ end;
 
 procedure TDLT5as2DecayTest.MarkedSummaryGone;
 begin
+  Assert.IsTrue(FAfterApply <> '', 'control: the file was read back, so the absence below is not an empty read');
   Assert.IsFalse(TRegEx.IsMatch(FAfterApply, '<summary><!-- drag-lint:auto --></summary>'), 'marked summary still there');
 end;
 
 procedure TDLT5as2DecayTest.NoOrphanTripleSlash;
 begin
+  Assert.IsTrue(Length(FLines) > 0, 'control: the file has lines, so 0 bare /// lines is not an empty read');
   Assert.AreEqual(0, T5S2.CountTrimmed(FLines, '///'), 'bare /// lines');
 end;
 

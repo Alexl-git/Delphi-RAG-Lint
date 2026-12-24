@@ -190,3 +190,26 @@ autotest__run_config_rule_key_scope	and says so on stderr, naming the file	TDLT2
 autotest__run_config_rule_key_scope	--rule bare-except reports bare-except	TDLT2cConfigRuleKeyTest.ExplicitRuleWins	exe	check-for-check
 autotest__run_config_rule_key_scope	and not unused-local	TDLT2cConfigRuleKeyTest.ExplicitRuleDropsOthers	exe	check-for-check
 autotest__run_config_rule_key_scope	and prints no rule-key note	TDLT2cConfigRuleKeyTest.ExplicitRuleIsSilentAboutKey	exe	check-for-check
+autotest__run_compare_real	fixture present	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	Ask-Report.ps1 present	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	pwsh 7 on PATH	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	fixture project indexed	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	fixture SQL scripts indexed	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	old side produced by Ask-Report on the clone	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	old side names both readers	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	compare reruns the question: exit 0	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	compare prints a result line	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	feeds-from old side produced by Ask-Report on the clones	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	feeds-from old side names the DFM binding	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	Ask-Report refuses the unpaired clone with exit 2	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	compare refuses it with exit 2	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	compare names Ask-Report's pairing refusal verbatim	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	crosses-boundary old side produced by Ask-Report on the clone (no pair)	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	compare answers crosses-boundary without the fallback (exit 0 or 1)	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	after, not reindexed: compare refuses the stale index (exit 3)	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	after state reindexed	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	after: compare finds differences (exit 1)	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	after: totals are the known diff	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	after: Rebuild no longer reads	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	after: Refresh moved 26 -> 28	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check
+autotest__run_compare_real	after: Toggle reads	TDLT2cCompareRealTest.CompareRealCheck	exe	check-for-check

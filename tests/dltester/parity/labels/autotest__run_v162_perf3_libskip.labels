@@ -1,0 +1,20 @@
+# autotest__run_v162_perf3_libskip	static+runtime labels; the twin's check ids (1:1 with the runner's Check lines); seed: PS25-06 AGREE run
+H   LibSkipHarness.dpr builds (Win64)	static+runtime	1	
+H   file under the Studio root -> library	static+runtime	1	
+H   root without trailing delimiter, other case -> library	static+runtime	1	
+H   sibling folder sharing the root prefix -> not library	static+runtime	1	
+H   project file, no roots, no owners -> not library	static+runtime	1	
+H   project file under no root, project owner -> not library	static+runtime	1	
+H   every owner a library index -> library	static+runtime	1	
+H   a shared unit owned by a library AND a project index -> not library	static+runtime	1	
+H   an empty root entry is ignored	static+runtime	1	
+H   empty path -> not library	static+runtime	1	
+H   all 9 cases ran and passed (got 9)	static+runtime	1	
+H   harness exit code 0	static+runtime	1	
+S1  fire gate found	static+runtime	1	
+S1  fire gate asks IsAnalysableFile(FilePath)	static+runtime	1	
+S1b fire gate has no bare .pas extension test left	static+runtime	1	
+S2  IsAnalysableFile asks IsLibrarySourceFile	static+runtime	1	
+S3  worker skips a library-owned file before AggregateDiagnostics	static+runtime	1	
+S4  TriggerDiagnosticsOnSave asks IsAnalysableFile(AFile) before the request	static+runtime	1	
+S5  file-opened kick asks IsAnalysableFile(FileName)	static+runtime	1	

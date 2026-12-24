@@ -1,0 +1,183 @@
+# refactor__run_enum_helper	static+runtime labels; seed log: PS25-14 runner run on the private engine (PASS lines)
+simple: Found = True	static+runtime	1
+simple: EnumName = TColor	static+runtime	1
+simple: Members in order	static+runtime	1
+simple: HasHelper = False	static+runtime	1
+simple: HelperSameUnit = False	static+runtime	1
+simple: HelperUnitPath = ''	static+runtime	1
+simple: DescArrayName = '''	static+runtime	1
+simple: EnumFileId > 0	static+runtime	1
+simple: EnumFilePath non-empty	static+runtime	1
+simple: EnumEndLine > 0	static+runtime	1
+already-has-helper: Found = True	static+runtime	1
+already-has-helper: HasHelper = True	static+runtime	1
+already-has-helper: HelperSameUnit = True	static+runtime	1
+already-has-helper: DescArrayName	static+runtime	1
+separate-unit: Found = True	static+runtime	1
+separate-unit: HasHelper = True	static+runtime	1
+separate-unit: HelperSameUnit = False	static+runtime	1
+separate-unit: HelperUnitPath set	static+runtime	1
+explicit-ordinal: Found = True	static+runtime	1
+explicit-ordinal: EnumStartLine > 0	static+runtime	1
+explicit-ordinal: HasExplicitOrdinal = True	static+runtime	1
+multiline-ordinal: Found = True	static+runtime	1
+multiline-ordinal: EnumStartLine > 0	static+runtime	1
+multiline-ordinal: EnumEndLine > EnumStartLine (spans multiple lines)	static+runtime	1
+multiline-ordinal: HasExplicitOrdinal = True	static+runtime	1
+sequential: HasExplicitOrdinal = False	static+runtime	1
+gen-all-rtti: decl has helper header	static+runtime	1
+gen-all-rtti: decl has ToByte sig	static+runtime	1
+gen-all-rtti: decl has FromByte sig	static+runtime	1
+gen-all-rtti: decl has end	static+runtime	1
+gen-all-rtti: header comment	static+runtime	1
+gen-all-rtti: ToByte body Ord(Self)	static+runtime	1
+gen-all-rtti: FromByte case header	static+runtime	1
+gen-all-rtti: FromByte arm clRed	static+runtime	1
+gen-all-rtti: FromByte arm clGreen	static+runtime	1
+gen-all-rtti: FromByte arm clBlue	static+runtime	1
+gen-all-rtti: FromByte else first member	static+runtime	1
+gen-all-rtti: RTTI ToString body	static+runtime	1
+gen-all-rtti: RTTI FromString body	static+runtime	1
+gen-all-rtti: NeedsTypInfo = True	static+runtime	1
+gen-subset: has ToByte sig	static+runtime	1
+gen-subset: has FromByte sig	static+runtime	1
+gen-subset: no ToInteger sig	static+runtime	1
+gen-subset: no ToString sig	static+runtime	1
+gen-subset: no FromString sig	static+runtime	1
+gen-subset: bodies no ToString	static+runtime	1
+gen-subset: NeedsTypInfo = False (no ToString/FromString requested)	static+runtime	1
+gen-case: ToString has case header	static+runtime	1
+gen-case: ToString arm clRed literal	static+runtime	1
+gen-case: ToString arm clBlue literal	static+runtime	1
+gen-case: FromString if-chain arm clRed literal	static+runtime	1
+gen-case: FromString has no case-on-string (would not compile)	static+runtime	1
+gen-case: no RTTI GetEnumName	static+runtime	1
+gen-case: no RTTI GetEnumValue	static+runtime	1
+gen-case: NeedsTypInfo = False	static+runtime	1
+gen-desc: decl has ToDescription sig	static+runtime	1
+gen-desc: body uses the array	static+runtime	1
+gen-nodesc: no ToDescription sig	static+runtime	1
+gen-nodesc: no ToDescription body	static+runtime	1
+build-simple: Action = ehaBuilt	static+runtime	1
+build-simple: EnumName = TColor	static+runtime	1
+build-simple: at least 2 edits	static+runtime	1
+build-simple: has decl edit	static+runtime	1
+build-simple: has bodies edit	static+runtime	1
+build-simple: has uses edit (NeedsTypInfo + absent)	static+runtime	1
+build-simple: decl edit anchored at enum decl line	static+runtime	1
+build-simple: bodies edit at/after implementation line	static+runtime	1
+build-fallback: Action = ehaBuilt	static+runtime	1
+build-fallback: emits case-mode ToString (case Self of)	static+runtime	1
+build-fallback: emits case-mode FromString if-chain	static+runtime	1
+build-fallback: no RTTI GetEnumName	static+runtime	1
+build-fallback: no RTTI GetEnumValue	static+runtime	1
+build-fallback: no System.TypInfo uses edit (NeedsTypInfo=False after fallback)	static+runtime	1
+build-ifaceonly: Action = ehaBuilt	static+runtime	1
+build-ifaceonly: bodies land in the (empty) implementation section	static+runtime	1
+build-exists: Action = ehaExists	static+runtime	1
+build-exists: no edits	static+runtime	1
+build-exists: message non-empty	static+runtime	1
+build-noimpl: Action = ehaNoImplSection	static+runtime	1
+build-noimpl: no edits	static+runtime	1
+build-noimpl: message non-empty	static+runtime	1
+build-notfound: Action = ehaNotFound	static+runtime	1
+build-notfound: no edits	static+runtime	1
+create-enum-helper json: action=built	static+runtime	1
+create-enum-helper json: qname/file present	static+runtime	1
+create-enum-helper json: edits count = 2	static+runtime	1
+create-enum-helper json: applied=false (no --apply --no-compile-gate)	static+runtime	1
+create-enum-helper dry-run mentions TColorHelper	static+runtime	1
+create-enum-helper apply: exit 0	static+runtime	1
+create-enum-helper apply: decl inserted	static+runtime	1
+create-enum-helper apply: no .bak written with --no-backup	static+runtime	1
+create-enum-helper apply result compiles (dcc64)	static+runtime	1
+idempotent 2nd run: action=exists	static+runtime	1
+idempotent 2nd run: applied=false	static+runtime	1
+idempotent 2nd run: nonzero exit	static+runtime	1
+idempotent 2nd run: file byte-identical (no change)	static+runtime	1
+refuse (exists fixture): nonzero exit	static+runtime	1
+refuse (exists fixture): action=exists	static+runtime	1
+refuse (no-impl fixture): nonzero exit	static+runtime	1
+refuse (no-impl fixture): action=no_impl_section	static+runtime	1
+refuse (no-impl fixture): message mentions implementation	static+runtime	1
+not-found: nonzero exit	static+runtime	1
+not-found: message mentions not found	static+runtime	1
+usage error: missing --qname exits nonzero	static+runtime	1
+methods subset: ToByte present	static+runtime	1
+methods subset: FromByte present	static+runtime	1
+methods subset: ToString absent	static+runtime	1
+tostring=case: emits case statement	static+runtime	1
+tostring=case: no RTTI GetEnumName	static+runtime	1
+helpers-of json: at least one edge	static+runtime	1
+helpers-of json: helper/target/unit fields	static+runtime	1
+helpers-of text: mentions TStatusHelper	static+runtime	1
+helpers-of json: no edges for TColor in simple db	static+runtime	1
+helpers-of: exit 0 even with zero edges	static+runtime	1
+case2 explicit_ordinals: FromByte maps Ord(sp_Double) -> sp_Double	static+runtime	1
+case2 explicit_ordinals: else = first member (sp_Undefined)	static+runtime	1
+simple enum: FromByte keeps the plain Byte selector (no Integer widening)	static+runtime	1
+case2 explicit_ordinals: ToInteger returns Ord(Self)	static+runtime	1
+case3 negative_ordinal: case has arm for Elem1 (real member, incl. negative ordinal)	static+runtime	1
+case3 negative_ordinal: case over real members (Elem2)	static+runtime	1
+case3 negative_ordinal: case over real members (Elem3)	static+runtime	1
+case3 negative_ordinal: else = first member (Elem1)	static+runtime	1
+case3 negative_ordinal: no ShortInt variant text	static+runtime	1
+case3 negative_ordinal: FromByte selector widened to Integer (E1012 fix)	static+runtime	1
+case3 negative_ordinal: FromInteger keeps the plain selector	static+runtime	1
+case3 negative_ordinal: applied result (--tostring case) compiles (dcc64)	static+runtime	1
+case3 negative_ordinal: applied text has no ShortInt variant	static+runtime	1
+case3 negative_ordinal: generated helper block has no source-ordinal literal (-2)	static+runtime	1
+case5 doc_interleaved: action=built	static+runtime	1
+case5 doc_interleaved: FromByte has stPending arm	static+runtime	1
+case5 doc_interleaved: FromByte has stRunning arm	static+runtime	1
+case5 doc_interleaved: FromByte has stDone arm	static+runtime	1
+case5 doc_interleaved: exactly 3 real members (no noise members; FromByte+FromInteger = 6 arms)	static+runtime	1
+case7 descriptions_reuse: ToDescription declared	static+runtime	1
+case7 descriptions_reuse: body indexes TSignalColorDescriptions	static+runtime	1
+case9 placement: decl inserted immediately after enum decl (same type section)	static+runtime	1
+case9 placement: bodies land right after 'implementation' (populates empty impl)	static+runtime	1
+case9 placement: applied result compiles (dcc64)	static+runtime	1
+case10 parity: repeated Build calls produce identical dry-run text	static+runtime	1
+case10 parity: repeated Build calls produce identical json	static+runtime	1
+case8 gate: create-enum-helper apply exit 0	static+runtime	1
+case8 gate: applied simple.pas compiles standalone (dcc64)	static+runtime	1
+case8 gate: RoundTripSimple.dpr compiles	static+runtime	1
+clRed.ToByte = 0	static+runtime	1
+TColor.FromByte(2) = clBlue	static+runtime	1
+clGreen.ToString = 'clGreen'	static+runtime	1
+TColor.FromString('clBlue') = clBlue	static+runtime	1
+TColor.FromInteger(1) = clGreen	static+runtime	1
+case8 gate: round-trip asserter exits 0 (ALL asserts passed)	static+runtime	1
+has_impl_uses gate: create-enum-helper apply exit 0	static+runtime	1
+has_impl_uses gate: System.TypInfo merged into the EXISTING uses clause	static+runtime	1
+has_impl_uses gate: exactly ONE implementation uses clause (no duplicate)	static+runtime	1
+has_impl_uses gate: applied unit compiles standalone (dcc64)	static+runtime	1
+has_impl_uses gate: RoundTripImplUses.dpr compiles (no E2029)	static+runtime	1
+shLight.ToByte = 0	static+runtime	1
+TShade.FromByte(2) = shDark	static+runtime	1
+shMedium.ToString = 'shMedium'	static+runtime	1
+TShade.FromString('shDark') = shDark	static+runtime	1
+TShade.FromInteger(1) = shMedium	static+runtime	1
+has_impl_uses gate: round-trip asserter exits 0 (ALL asserts passed)	static+runtime	1
+ordinals-default gate: create-enum-helper apply exit 0	static+runtime	1
+ordinals-default gate: auto-fell-back to case-mode (no GetEnumName in applied text)	static+runtime	1
+ordinals-default gate: no System.TypInfo uses clause added (NeedsTypInfo=False)	static+runtime	1
+ordinals-default gate: applied result compiles (dcc64)	static+runtime	1
+ordinals-default gate: RoundTripOrdinalsDefault.dpr compiles	static+runtime	1
+sp_Undefined.ToByte = 0	static+runtime	1
+TSpec.FromByte(2) = sp_Upper	static+runtime	1
+sp_Double.ToString = 'sp_Double'	static+runtime	1
+TSpec.FromString('sp_Upper') = sp_Upper	static+runtime	1
+TSpec.FromInteger(1) = sp_Double	static+runtime	1
+ordinals-default gate: round-trip asserter exits 0 (ALL asserts passed)	static+runtime	1
+multiline-default gate: create-enum-helper apply exit 0	static+runtime	1
+multiline-default gate: auto-fell-back to case-mode (no GetEnumName in applied text)	static+runtime	1
+multiline-default gate: no System.TypInfo uses clause added (NeedsTypInfo=False)	static+runtime	1
+multiline-default gate: applied result compiles (dcc64)	static+runtime	1
+multiline-default gate: RoundTripMultiLine.dpr compiles	static+runtime	1
+stInit.ToByte = 1	static+runtime	1
+TStage.FromByte(9) = stEnd	static+runtime	1
+stMid.ToString = 'stMid'	static+runtime	1
+TStage.FromString('stEnd') = stEnd	static+runtime	1
+TStage.FromInteger(5) = stMid	static+runtime	1
+multiline-default gate: round-trip asserter exits 0 (ALL asserts passed)	static+runtime	1

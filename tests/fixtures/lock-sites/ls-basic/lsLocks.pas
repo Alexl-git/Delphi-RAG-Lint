@@ -1,6 +1,6 @@
 unit lsLocks;
 
-{ Fixture of tests\autotest\run_v156_THRS_lock_sites.ps1 (1.56 lane THR-S, S6 lock sites).
+{ Fixture of the DLTester twin tests\dltester\areas\ps2506\DLT.Ps2506.ThrsLockSites.pas (1.56 lane THR-S, S6 lock sites).
   Every lock call carries a marker comment `// SITE-<NAME>` on its own line; the runner finds the line
   by the marker, so the file can be edited without renumbering. }
 

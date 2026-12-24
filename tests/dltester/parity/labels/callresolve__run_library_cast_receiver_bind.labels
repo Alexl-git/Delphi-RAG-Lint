@@ -1,0 +1,8 @@
+# callresolve__run_library_cast_receiver_bind	static+runtime labels; seed log: PS25-14 runner run on the private engine
+V the fixture index was built	static+runtime	1
+E1  S := TEdit(FControls[i]).Text: Vcl.StdCtrls.TEdit.Text	static+runtime	1
+E2  case arm TEdit(FControls[i]).Text := S: Vcl.StdCtrls.TEdit.Text	static+runtime	1
+E3  TCheckBox(FArr[i]).Checked := True: Vcl.StdCtrls.TCheckBox.Checked	static+runtime	1
+P1  rename --plan uC.TMine.Text: proved, no receiver-untyped refusal	static+runtime	1
+N0  DB resolved without a library: E1-E3 carry no external target (negative control)	static+runtime	1
+N1  ... and rename --plan decides them by the cast type (RENAME B01), not by a binding	static+runtime	1

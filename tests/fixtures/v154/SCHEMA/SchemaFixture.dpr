@@ -1,6 +1,6 @@
 program SchemaFixture;
 
-{ Fixture project of run_v154_SCHEMA.ps1. Indexed, never built. }
+{ Fixture project of DLT.T2i1.Schema. Indexed, never built. }
 
 uses
   Vcl.Forms,

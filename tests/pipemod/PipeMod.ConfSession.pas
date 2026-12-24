@@ -5,7 +5,7 @@ unit PipeMod.ConfSession;
   * In-process: the module skeleton (RunProtocol) runs a driver factory on its own thread behind two anonymous pipes --
     the DLTester white-box half.
   * Out-of-process: a module exe in a child process (stdin / stdout / stderr pipes, a Job Object with
-    KILL_ON_JOB_CLOSE, so no module outlives its session) -- the run_pipemod_conformance.ps1 half.
+    KILL_ON_JOB_CLOSE, so no module outlives its session) -- the DLTester twin DLT.Ps2509.PipemodConformance half.
   The client speaks protocol dl-data 1 as a host would (requests with ids, row reads with the host chain, batched writes
   with window 1) and records everything a check needs: every control message, frames that were not frames, stray
   frames, the module's stderr / log, its exit code and (out-of-process) its peak working set. Test-only. }

@@ -22,6 +22,7 @@ uses
   DLT.T4bs1.CyclefixB3,
   DLT.T4bs1.CyclefixA1Reindex,
   DLT.T4bs1.CyclefixAtomic,
-  DLT.T4bs1.CyclefixCancel;
+  DLT.T4bs1.CyclefixCancel,
+  DLT.T4bs1.V153Autodoc;
 
 end.

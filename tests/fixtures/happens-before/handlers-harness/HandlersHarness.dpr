@@ -1,6 +1,6 @@
 program HandlersHarness;
 
-{ check-init lane HBEVORD test harness (built and run by tests\autotest\run_check_init_handlers.ps1).
+{ check-init lane HBEVORD test harness (its logic run in-process by the DLTester twin DLT.T2a3.CheckInitHandlers).
 
   Usage:
     HandlersHarness --db <db> --handler <QName>   one line per program of the index:

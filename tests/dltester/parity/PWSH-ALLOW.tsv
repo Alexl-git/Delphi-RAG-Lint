@@ -6,6 +6,7 @@
 # A row whose unit no longer names the exe fails as stale: delete the row (and lower MAX-PENDING) in the same commit.
 MAX-PENDING	32
 areas\t2o1\DLT.T2o1.ViewhostStage.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a fake repo
+areas\t2c1\DLT.T2c1.CompareReal.pas	SUBJECT	charts\src\Ask-Report.ps1	runs Ask-Report (the old side) and checks drag-lint compare agrees with it
 areas\t4ds5\DLT.T4ds5.ThirdpartyHeadGuard.pas	SUBJECT	build\check-thirdparty-head.ps1	runs the third-party head check
 areas\t4e8\DLT.T4e8.ScoreCyclePlaybookSelftest.pas	SUBJECT	tools\score-cycle-playbook.ps1	runs the playbook scorer self-test
 areas\hyg\DLT.Hyg.Shards.pas	PENDING	hyg	runs tests\dltester\run_dltester.ps1 (retires with X01)
@@ -50,3 +51,4 @@ areas\v171reparsea\DLT.V171reparsea.Scheduler.pas	SUBJECT	tools\reparse-librarie
 areas\v171acceptexpl\DLT.V171acceptexpl.Header.pas	SUBJECT	tools\reparse_acceptance.ps1	drives the re-parse acceptance tool on scratch DBs (the script is the subject)
 areas\t220psf22a2\DLT.T220psf22a2.V158RcFreshHold.pas	SUBJECT	tools\reparse-fresh-move.ps1	runs the fresh-move tool against a stand-in editor holding a fake library
 areas\t4e3\DLT.T4e3.FieldrepoParamarrayGolden.pas	PENDING	PSLIB26	dot-sources tests\autotest\lib\GoldenDrift.ps1 for its known-drift positive control (Test-GoldenDriftControl); the spawn goes when PSLIB26 ports GoldenDrift.ps1 (INTPS24, PS24-04 twin)
+areas\t2i1\DLT.T2i1.OwnFilter.pas	SUBJECT	tools\measure\capture_rule_baseline.ps1	runs the rule-baseline capture tool on a fake .cmd engine (section L of the retired run_v154_OWNFILTER)

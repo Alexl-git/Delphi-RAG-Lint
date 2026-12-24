@@ -1,0 +1,28 @@
+G0 the repository with three graphical rows and one DL_GRID_COLUMNS place	static+runtime	1	
+G1a the column of the only view, unchecked	static+runtime	1	
+G1b its two handlers, unchecked	static+runtime	1	
+G1c the DL_GRID_COLUMNS place: name and index	static+runtime	1	
+G1d a column the form has plans nothing, and no "not written" warning	static+runtime	1	
+G2 --apply leaves the columns out	static+runtime	1	
+G3 a handler without its column is refused, nothing written	static+runtime	1	
+G4a the DL_GRID_COLUMNS place: first column of GridView	static+runtime	1	
+G4b the only view: after its last column, with both handlers	static+runtime	1	
+G4c the declarations beside their neighbours	static+runtime	1	
+G4d the handler declarations	static+runtime	1	
+G4e the methods: a DLFR region each, the macro is the field component	static+runtime	1	
+G4f nothing else in the unit and the DFM	static+runtime	1	
+G5 the form compiles and loads, the columns at their index, the handler runs	static+runtime	1	
+G6a a second plan has nothing more to do for the columns	static+runtime	1	
+G6b read-dfm: the handlers hold the stored code, no field row changes	static+runtime	1	
+G7a a name the unit already has: the column is BLOCKED	static+runtime	1	
+G7b a blocked column gets no handlers; the other column is planned	static+runtime	1	
+G7c no cxGraphics: OnCustomDrawCell BLOCKED, OnGetDisplayText unchecked	static+runtime	1	
+G7d two views and no DL_GRID_COLUMNS row: not written, said why; the named place still is	static+runtime	1	
+G8 BDE full: the new grid column is \(unchecked\)	static+runtime	1	
+G8b control (full): its handlers are offered	static+runtime	1	
+G8 BDE readonly: the new grid column is BLOCKED: BDE dataset: read only \(project policy\)	static+runtime	1	
+G8b BDE readonly: its handlers are not offered	static+runtime	1	
+G8c BDE readonly: selecting it is refused, the DFM stays	static+runtime	1	
+G8 BDE none: the new grid column is BLOCKED: BDE not allowed in this project	static+runtime	1	
+G8b BDE none: its handlers are not offered	static+runtime	1	
+G8c BDE none: selecting it is refused, the DFM stays	static+runtime	1	

@@ -266,6 +266,8 @@ begin
     Assert.IsTrue(ContainsText(On, 'cache is per database'), Format + ': default has the note (positive control)');
     Assert.IsFalse(ContainsText(Off, 'cache is per database'), Format + ': --rationale none has no note');
     Assert.IsFalse(ContainsText(Off, 'rationale'), Format + ': --rationale none leaves no trace');
+    if (Format = 'graphify') or (Format = 'json') or (Format = 'html') then
+      Assert.IsTrue(ContainsText(On, 'rationale'), Format + ': positive control, the default export mentions rationale');
   end;
 end;
 
@@ -276,6 +278,7 @@ begin
   Assert.IsTrue(ContainsText(Json, '"rationale_edges":['), 'json edges');
   Assert.IsTrue(ContainsText(Json, '"marker":"HACK"'), 'json marker');
   Assert.IsFalse(ContainsText(Json, 'hunter2'), 'json masks');
+  Assert.IsTrue(ContainsText(Json, 'password=***'), 'json masks: positive control, the masked note is in the export');
   var Dot: string:= Export('dot', 'g.dot', []);
   Assert.IsTrue(ContainsText(Dot, 'shape=note'), 'dot note shape');
   Assert.IsTrue(ContainsText(Dot, 'WHY: the cache is per database'), 'dot text');

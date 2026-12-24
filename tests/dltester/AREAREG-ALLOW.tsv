@@ -1,0 +1,4 @@
+# AREAREG-ALLOW.tsv -- areas under tests\dltester\areas that may run 0 tests in a full battery run (check c of
+# DLT.SelfTest.AreaReg). One line per area: <folder> TAB <reason>. A line without a reason is itself a failure.
+# Today: none. Add a line only for an area that is intentionally empty (for example a pending placeholder), never to hide
+# an area that should run.

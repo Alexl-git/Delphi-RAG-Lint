@@ -38,6 +38,30 @@ type
     function Both: string;
   end;
 
+  /// <summary>Test-battery integrity guard (FATALGUARD25): an engine run of a findings verb (lint, lint-all,
+  /// query) that CRASHED must fail the test, never read as "no findings".</summary>
+  /// <remarks>Lesson TAINTGUARD26: an engine build that died in lint-all (FATAL ERegularExpressionError, exit 3,
+  /// 0 findings) made every "finding must be ABSENT" check pass vacuously. A crash is: a stderr line starting
+  /// 'FATAL:' (except the usage error 'Unknown argument'), or --json output that is not JSON. A test whose
+  /// subject IS a crash opts in with pAllowCrash on Run / RunInProc / RunStdIn.</remarks>
+  TDLCrashGuard = class
+  public
+    /// <summary>Why a run counts as a crash, or '' when it does not.</summary>
+    /// <param name="pArgs">The verb and its arguments (the engine's, without the exe).</param>
+    /// <param name="pExitCode">The exit code of the run.</param>
+    /// <param name="pStdOut">Captured stdout.</param>
+    /// <param name="pStdErr">Captured stderr.</param>
+    /// <returns>A one-line reason, '' for a healthy run or a verb the guard does not cover.</returns>
+    class function CrashReason(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string): string;
+    /// <summary>Fails the running test when CrashReason is not empty.</summary>
+    /// <param name="pArgs">As CrashReason.</param>
+    /// <param name="pExitCode">As CrashReason.</param>
+    /// <param name="pStdOut">As CrashReason.</param>
+    /// <param name="pStdErr">As CrashReason.</param>
+    /// <exception cref="ETestFailure">The run crashed (DUnitX Assert.Fail).</exception>
+    class procedure Verify(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string);
+  end;
+
   /// <summary>Spawns one child process with captured output and a hard timeout.</summary>
   TDLProcess = class
   public
@@ -50,8 +74,9 @@ type
     /// <param name="pTimeoutMs">Hard limit; at expiry the whole job is terminated (TimedOut = True).</param>
     /// <returns>Exit code, captured output, elapsed time, timeout flag.</returns>
     /// <exception cref="EOSError">CreateProcess or the job set-up failed.</exception>
+    /// <param name="pAllowCrash">False (default): a crashed drag-lint / DLTester child (TDLCrashGuard) fails the test; True for a test whose subject is the crash.</param>
     class function Run(const pExe: string; const pArgs: array of string; const pWorkDir: string = '';
-      pTimeoutMs: Cardinal = DLT_DEFAULT_TIMEOUT_MS): TDLProcResult;
+      pTimeoutMs: Cardinal = DLT_DEFAULT_TIMEOUT_MS; pAllowCrash: Boolean = False): TDLProcResult;
     /// <summary>Runs pExe like Run, with its stdin read from a file (the shape of PowerShell's
     /// Start-Process -RedirectStandardInput, used by the lsp / serve / mcp stdio runners).</summary>
     /// <param name="pExe">Full path of the executable (or a name on PATH).</param>
@@ -63,7 +88,7 @@ type
     /// <exception cref="EOSError">CreateProcess, the job set-up or opening pStdInPath failed.</exception>
     /// <remarks>The caller owns pStdInPath (writes it before, deletes it after).</remarks>
     class function RunStdIn(const pExe: string; const pArgs: array of string; const pStdInPath: string;
-      const pWorkDir: string = ''; pTimeoutMs: Cardinal = DLT_DEFAULT_TIMEOUT_MS): TDLProcResult;  // dl:ok default-parameter@0252 -- REVIEWED 2026-12-06 DTEST4F: the defaults mirror TDLProcess.Run beside it (a test harness; every caller is rebuilt with it)
+      const pWorkDir: string = ''; pTimeoutMs: Cardinal = DLT_DEFAULT_TIMEOUT_MS; pAllowCrash: Boolean = False): TDLProcResult;  // dl:ok default-parameter@0252 -- REVIEWED 2026-12-06 DTEST4F: the defaults mirror TDLProcess.Run beside it (a test harness; every caller is rebuilt with it)
     /// <summary>Why a child never ran: a line naming the loader status 0xC000007B / 0xC0000135, so a red twin does not send the reader into the engine for a process that never started.</summary>
     /// <param name="pExe">The executable.</param>
     /// <param name="pExitCode">Its exit code.</param>
@@ -101,6 +126,7 @@ type
     FKilled: Boolean;
     FCpuMs: Int64;
     FEndMs: Int64;
+    FPid: Cardinal;
     procedure Reap;
     procedure TerminateTree;
   public
@@ -108,15 +134,16 @@ type
     /// <param name="pExe">Full path of the executable (or a name on PATH).</param>
     /// <param name="pArgs">Arguments, quoted as in TDLProcess.Run.</param>
     /// <param name="pWorkDir">Child's current directory ('' = this process's).</param>
+    /// <param name="pNewGroup">True = the child starts in its own process group and shares this process's console (no CREATE_NO_WINDOW), so CtrlBreak can reach it; False = hidden, no console (the default of every other twin).</param>
     /// <exception cref="EOSError">CreateProcess or the job set-up failed.</exception>
-    constructor Create(const pExe: string; const pArgs: array of string; const pWorkDir: string = '');
+    constructor Create(const pExe: string; const pArgs: array of string; const pWorkDir: string = ''; pNewGroup: Boolean = False);  // dl:ok default-parameter@7a0e -- REVIEWED 2026-12-23 PS25-09: same default style as Run beside it; every caller is rebuilt with it
     /// <summary>Starts a child and returns the handle object (see Create).</summary>
     /// <param name="pExe">Full path of the executable (or a name on PATH).</param>
     /// <param name="pArgs">Arguments, quoted as in TDLProcess.Run.</param>
     /// <param name="pWorkDir">Child's current directory ('' = this process's).</param>
     /// <returns>The running child; the caller owns and frees it.</returns>
     /// <exception cref="EOSError">CreateProcess or the job set-up failed.</exception>
-    class function Start(const pExe: string; const pArgs: array of string; const pWorkDir: string = ''): TDLAsyncProcess;
+    class function Start(const pExe: string; const pArgs: array of string; const pWorkDir: string = ''; pNewGroup: Boolean = False): TDLAsyncProcess;  // dl:ok default-parameter@4c50 -- REVIEWED 2026-12-23 PS25-09: same default style as Create beside it
     /// <summary>Kills a child that still runs (with its descendants) and deletes the capture files.</summary>
     destructor Destroy; override;
     /// <summary>Non-blocking poll.</summary>
@@ -132,6 +159,14 @@ type
     function WaitOrKill(pTimeoutMs: Cardinal): Boolean;
     /// <summary>Terminates the child and every descendant now; a no-op once the child has ended.</summary>
     procedure Kill;
+    /// <summary>Terminates ONLY the child process (TerminateProcess); its descendants are left to whatever the child arranged for them (a host's own job object), so a test can prove no orphan survives.</summary>
+    procedure KillRoot;
+    /// <summary>Process id of the child.</summary>
+    /// <returns>The id.</returns>
+    function ProcessId: Cardinal;
+    /// <summary>Sends a console Ctrl+Break to the child's process group.</summary>
+    /// <returns>True when Windows accepted the event (needs a child started with pNewGroup = True and a console on this process).</returns>
+    function CtrlBreak: Boolean;
     /// <summary>Exit code of the child.</summary>
     /// <returns>The code; -1 while it runs or when it was killed.</returns>
     function ExitCode: Integer;
@@ -158,6 +193,8 @@ uses
   Winapi.Windows,
   System.IOUtils,
   System.SyncObjs,
+  System.StrUtils,
+  DUnitX.TestFramework,
   DLT.WorkDir;
 
 var
@@ -243,13 +280,13 @@ end;
 { TDLProcess }
 
 class function TDLProcess.Run(const pExe: string; const pArgs: array of string; const pWorkDir: string;
-  pTimeoutMs: Cardinal): TDLProcResult;
+  pTimeoutMs: Cardinal; pAllowCrash: Boolean): TDLProcResult;
 begin
-  Result:= RunStdIn(pExe, pArgs, '', pWorkDir, pTimeoutMs);
+  Result:= RunStdIn(pExe, pArgs, '', pWorkDir, pTimeoutMs, pAllowCrash);
 end;
 
 class function TDLProcess.RunStdIn(const pExe: string; const pArgs: array of string; const pStdInPath: string;
-  const pWorkDir: string; pTimeoutMs: Cardinal): TDLProcResult;
+  const pWorkDir: string; pTimeoutMs: Cardinal; pAllowCrash: Boolean): TDLProcResult;
 var
   Si     : TStartupInfo;
   Pi     : TProcessInformation;
@@ -317,11 +354,44 @@ begin
   end;
   Result.StdOut:= ReadAndDrop(OutPath);
   Result.StdErr:= ReadAndDrop(ErrPath) + StartFailureHint(pExe, Result.ExitCode);
+  var Base: string:= LowerCase(ExtractFileName(pExe));
+  if not pAllowCrash and not Result.TimedOut and (Base.StartsWith('drag-lint') or Base.StartsWith('dltester')) then
+    TDLCrashGuard.Verify(pArgs, Result.ExitCode, Result.StdOut, Result.StdErr);
+end;
+
+{ TDLCrashGuard }
+
+class function TDLCrashGuard.CrashReason(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string): string;
+const
+  USAGE_PREFIX = 'FATAL: Unknown argument';
+begin
+  Result:= '';
+  { the verb is the first argument that is not a /switch (a cmd.exe stub engine of the self-test is run as /c lint ...) }
+  var VerbAt: Integer:= 0;
+  while (VerbAt < Length(pArgs)) and pArgs[VerbAt].StartsWith('/') do Inc(VerbAt);
+  if (VerbAt >= Length(pArgs)) or not MatchText(pArgs[VerbAt], ['lint', 'lint-all', 'query']) then Exit;
+  for var L: string in pStdErr.Split([#10]) do
+    if L.TrimLeft.StartsWith('FATAL:') and not L.TrimLeft.StartsWith(USAGE_PREFIX) then
+      Exit('engine printed ' + Copy(L.Trim, 1, 160) + ' (exit ' + IntToStr(pExitCode) + ')');
+  var Json: Boolean:= False;
+  for var A: string in pArgs do
+    if A = '--json' then Json:= True;
+  var Out: string:= pStdOut.Trim;
+  if Json and (pExitCode in [0, 1]) and ((Out = '') or not CharInSet(Out[1], ['[', '{'])) then
+    Result:= '--json output is not JSON (exit ' + IntToStr(pExitCode) + '): ' + Copy(Out, 1, 80);
+end;
+
+class procedure TDLCrashGuard.Verify(const pArgs: array of string; pExitCode: Integer; const pStdOut, pStdErr: string);
+begin
+  var Why: string:= CrashReason(pArgs, pExitCode, pStdOut, pStdErr);
+  if Why <> '' then
+    Assert.Fail('ENGINE CRASH (FATALGUARD25; an absence check over this run would pass vacuously): ' + Why
+      + '. A test that expects the crash passes pAllowCrash=True.');
 end;
 
 { TDLAsyncProcess }
 
-constructor TDLAsyncProcess.Create(const pExe: string; const pArgs: array of string; const pWorkDir: string);
+constructor TDLAsyncProcess.Create(const pExe: string; const pArgs: array of string; const pWorkDir: string; pNewGroup: Boolean);  // dl:ok boolean-flag-parameter@ff0b -- REVIEWED 2026-12-23 PS25-09: the flag only selects the CreateProcess creation flags (own process group + shared console for a Ctrl+Break test); two routines would duplicate the whole spawn
 var
   Si  : TStartupInfo;
   Pi  : TProcessInformation;
@@ -354,10 +424,12 @@ begin
     Si.hStdError:= HErr;
     UniqueString(CmdLine); { CreateProcessW may write into the buffer }
     FSw:= TStopwatch.StartNew;
-    if not CreateProcess(PChar(ResolveExe(pExe)), PChar(CmdLine), nil, nil, True, CREATE_SUSPENDED or CREATE_NO_WINDOW, nil,
+    if not CreateProcess(PChar(ResolveExe(pExe)), PChar(CmdLine), nil, nil, True,
+      CREATE_SUSPENDED or (if pNewGroup then CREATE_NEW_PROCESS_GROUP else CREATE_NO_WINDOW), nil,
       if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
     TInterlocked.Increment(GSpawnCount);
     FProc:= Pi.hProcess;
+    FPid:= Pi.dwProcessId;
     AssignProcessToJobObject(FJob, FProc);
     ResumeThread(Pi.hThread);
     CloseHandle(Pi.hThread);
@@ -368,9 +440,9 @@ begin
   end;
 end;
 
-class function TDLAsyncProcess.Start(const pExe: string; const pArgs: array of string; const pWorkDir: string): TDLAsyncProcess;
+class function TDLAsyncProcess.Start(const pExe: string; const pArgs: array of string; const pWorkDir: string; pNewGroup: Boolean): TDLAsyncProcess;
 begin
-  Result:= TDLAsyncProcess.Create(pExe, pArgs, pWorkDir);
+  Result:= TDLAsyncProcess.Create(pExe, pArgs, pWorkDir, pNewGroup);
 end;
 
 destructor TDLAsyncProcess.Destroy;
@@ -433,6 +505,25 @@ begin
   FExited:= True;
   FExitCode:= -1;
   FEndMs:= FSw.ElapsedMilliseconds;
+end;
+
+procedure TDLAsyncProcess.KillRoot;
+begin
+  Reap;
+  if FExited or (FProc = 0) then Exit;
+  TerminateProcess(FProc, Cardinal(-1));
+  WaitForSingleObject(FProc, KILL_WAIT_MS);
+  Reap;
+end;
+
+function TDLAsyncProcess.ProcessId: Cardinal;
+begin
+  Result:= FPid;
+end;
+
+function TDLAsyncProcess.CtrlBreak: Boolean;
+begin
+  Result:= GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, FPid);
 end;
 
 function TDLAsyncProcess.ExitCode: Integer;

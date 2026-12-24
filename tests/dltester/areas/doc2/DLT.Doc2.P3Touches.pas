@@ -154,6 +154,7 @@ end;
 
 procedure TDLD2P3TouchesTest.ReadConfigNoRegistryNoNetwork;
 begin
+  Assert.AreEqual('file system', TD2.FactLine(FBlkRead, TOUCHES_RE), 'control: the Touches line exists');
   Assert.IsFalse(TRegEx.IsMatch(TD2.FactLine(FBlkRead, TOUCHES_RE), 'registry|network'), TD2.FactLine(FBlkRead, TOUCHES_RE));
 end;
 
@@ -169,26 +170,31 @@ end;
 
 procedure TDLD2P3TouchesTest.AddUpNoRetiredPure;
 begin
+  Assert.IsTrue(TD2.HasLine(FBlkAdd, 'Effect-free (proven)'), 'control: the block carries its Effect-free line: ' + TD2.Flat(FBlkAdd));
   Assert.IsFalse(TD2.HasLine(FBlkAdd, 'Pure'), TD2.Flat(FBlkAdd));
 end;
 
 procedure TDLD2P3TouchesTest.AddUpNoTouches;
 begin
+  Assert.IsTrue(TD2.HasLine(FBlkAdd, 'Effect-free (proven)'), 'control: the block carries its Effect-free line: ' + TD2.Flat(FBlkAdd));
   Assert.AreEqual('', TD2.FactLine(FBlkAdd, TOUCHES_RE), TD2.Flat(FBlkAdd));
 end;
 
 procedure TDLD2P3TouchesTest.AddUpNoTransaction;
 begin
+  Assert.IsTrue(TD2.HasLine(FBlkAdd, 'Effect-free (proven)'), 'control: the block carries its Effect-free line: ' + TD2.Flat(FBlkAdd));
   Assert.AreEqual('', TD2.FactLine(FBlkAdd, '^Transaction: (.*)$'), TD2.Flat(FBlkAdd));
 end;
 
 procedure TDLD2P3TouchesTest.ReadConfigNotEffectFree;
 begin
+  Assert.AreEqual('starts, commits', TD2.FactLine(FBlkTxn, '^Transaction: (.*)$'), 'control: the Transaction fact is produced');
   Assert.IsFalse(TD2.HasLine(FBlkRead, 'Effect-free (proven)'), TD2.Flat(FBlkRead));
 end;
 
 procedure TDLD2P3TouchesTest.RunTxnNotEffectFree;
 begin
+  Assert.AreEqual('starts, commits', TD2.FactLine(FBlkTxn, '^Transaction: (.*)$'), 'control: the Transaction fact is produced');
   Assert.IsFalse(TD2.HasLine(FBlkTxn, 'Effect-free (proven)'), TD2.Flat(FBlkTxn));
 end;
 

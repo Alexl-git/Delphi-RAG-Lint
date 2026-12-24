@@ -1,7 +1,7 @@
 unit DLT.T5cs4.SurfaceSplit;
 
 /// <summary>Twin of tests\plugin\run_surface_split.ps1: DragLint.Plugin.SurfaceSplit tells an interface edit from an implementation edit in an unsaved buffer and TFanOutGate turns that into the fan-out launch decision (SurfaceSplitTests.dpr, linked in-process over src\delphi-plugin\DragLint.Plugin.SurfaceSplit.pas).</summary>
-/// <remarks>39 tests: the 39 checks of SurfaceSplitTests.dpr (an unhandled exception is recorded as a failed check, as the program does). PARTIAL fidelity: the runner builds with -$Q+ -$R+ (the BPL's overflow/range checks; CheapHash wraparound once raised in the IDE only), DLTester builds without them -- redesign: {$Q+}{$R+} in the plugin unit or a checked DLTester build. Category t5cs4.</remarks>
+/// <remarks>40 tests: the 39 checks of SurfaceSplitTests.dpr (an unhandled exception is recorded as a failed check, as the program does). Q1 builds the program as a child with -$Q+ -$R+ like the runner (the in-process checks run without them). Category t5cs4.</remarks>
 
 interface
 
@@ -32,12 +32,13 @@ implementation
 
 uses
   DLT.T2c4.Common,
+  DLT.T5cs4.Common,
   System.SysUtils,
   System.Classes,
   DragLint.Plugin.SurfaceSplit;
 
 const
-  CHECKS = 39;
+  CHECKS = 40;
 
 procedure Check(const AName: string; ACond: Boolean; const ADetail: string = '');
 begin
@@ -441,12 +442,21 @@ begin
   end;
 end;
 
+/// <summary>The runner's own build: the program compiled with -$Q+ -$R+ (the BPL's overflow and range checks, which DLTester does not have) must pass 39/0 too.</summary>
+procedure RunChecked;
+begin
+  var Code: Integer;
+  var Last: string;
+  S4BuildRunChecked('tests\SurfaceSplitTests.dpr', 't5cs4surface', Code, Last);
+  Check('Q1 the program built with -$Q+ -$R+ passes (39 checks)', (Code = 0) and SameText(Last, '39 passed, 0 failed'), 'exit ' + IntToStr(Code) + ', ' + Last);
+end;
 procedure TDLT5cs4SurfaceSplitTest.SetupFixture;
 begin
   FRec:= TS3Rec.Create(CHECKS);
   GS3Rec:= FRec;
   try
     RunProgram;
+    RunChecked;
   finally
     GS3Rec:= nil;
   end;

@@ -78,7 +78,7 @@ begin
     Assert.AreEqual(0, LIndex.ExitCode, 'index: ' + LIndex.Both);
     var LArgs: TArray<string>:= ['lint', LFile, '--db', LDb, '--enable', ALL_RULES];
     for var LArg: string in pExtra do LArgs:= LArgs + [LArg];
-    var LRun: TDLRunResult:= TDLEngine.Run(LArgs, LDir);
+    var LRun: TDLRunResult:= TDLEngine.Run(LArgs, LDir, True); { pAllowCrash: ConfigParams asserts the config-error FATAL on purpose }
     pExit:= LRun.ExitCode;
     Result:= LRun.Both;
   finally

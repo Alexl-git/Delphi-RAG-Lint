@@ -1,0 +1,19 @@
+unit @U@;
+
+interface
+
+procedure Setup;
+
+implementation
+
+uses
+  Spring.Container, uSvc;
+
+procedure Setup;
+begin
+  GlobalContainer.RegisterType<TSvc>.Implements<ISvc>.AsTransient;
+  GlobalContainer.RegisterType<TTwo>.Implements<ISvc>.AsTransient;
+  GlobalContainer.RegisterType<TTwo>.Implements<IOther>.AsTransient;
+end;
+
+end.

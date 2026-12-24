@@ -390,7 +390,7 @@ function RefreshOwner(const AOwner: TRenameOwner; const AReindex: TFunc<string, 
 /// <para>Opens each usable owner DB read-only, and releases every store before
 /// returning. Raises nothing of its own; an owner whose store cannot be opened
 /// is unverified.</para>
-/// Pinned by tests\autotest\run_multi_project_rename.ps1.
+/// Pinned by tests\dltester\areas\ps2511c\DLT.Ps2511c.MultiProjectRename.pas (twin of the retired run_multi_project_rename.ps1).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas)</para>
 /// <para>Calls: Default, DRagLint.Refactor.MultiProjectRename.BlockReason, DRagLint.Refactor.MultiProjectRename.FindingKey, DRagLint.Refactor.MultiProjectRename.OpenOwners, DRagLint.Refactor.MultiProjectRename.PlanGlobal, DRagLint.Refactor.MultiProjectRename.PlanLocal, DRagLint.Refactor.MultiProjectRename.UnplannedTarget, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0</para>

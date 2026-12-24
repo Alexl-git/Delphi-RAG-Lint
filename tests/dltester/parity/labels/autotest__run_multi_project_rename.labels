@@ -1,0 +1,93 @@
+F1 fixture indexes (A, B, C via .dproj, D)	static+runtime	1	
+F2 C (transitive, via DCC_UnitSearchPath) holds uShared -- else the FIXTURE is wrong	static+runtime	1	
+F3 premise: My_Const is a const-casing finding on line 6	static+runtime	1	
+P1 preview: rename-owners: 3 of 4 indexes (8e)	static+runtime	1	
+P2 preview: rename-project lines for A, B and C, preferred A first (criterion 2, 14)	static+runtime	1	
+P3 preview: no rename-project line for D (twin, same unit name, other path: 8a)	static+runtime	1	
+P4 preview: the plan names the new name and per-project refs (criterion 11, 14)	static+runtime	1	
+P5 preview writes nothing	static+runtime	1	
+P6 --json: the finding carries projects[] with name/index/refs (criterion 14)	static+runtime	1	
+A1 apply: MyConst declared once in uShared, on the declaration line	static+runtime	1	
+A2 apply: uA, uB and uMid all read MyConst	static+runtime	1	
+A3 apply: no My_Const left in shared, A, B or C	static+runtime	1	
+A4 apply: twin\uShared.pas and uD byte-identical (Review Focus 2)	static+runtime	1	
+A5 apply: rename-target counts match the real references (1 per project)	static+runtime	1	
+S0 reset: uB declares a global MyConst	static+runtime	1	
+S1 the next candidate MY_CONST is chosen for ALL projects (Review Focus 1)	static+runtime	1	
+S2 ... and written in shared, uA, uB and uMid; uB's own MyConst kept	static+runtime	1	
+S3 reset: uB declares MyConst AND MY_CONST	static+runtime	1	
+S4 single fix with every candidate taken in B writes nothing (criterion 9)	static+runtime	1	
+S5 ... the LAST autofix line is the refusal and names project B	static+runtime	1	
+D0 reset: two consts; OtherConst taken in B; const_case PascalCase only	static+runtime	1	
+D1 batch: the free rename is applied in A, B and C	static+runtime	1	
+D2 batch: the taken one is left untouched everywhere	static+runtime	1	
+D3 batch: the drop is reported with the project (criterion 10)	static+runtime	1	
+R0 reset	static+runtime	1	
+RP1 preview: a stale owner is reported index=stale with its changed-file count (Ruling 12)	static+runtime	1	
+RP2 ... the preview did not write B.sqlite (size+mtime, -wal/-shm)	static+runtime	1	
+RP3 ... does not block: the target is still planned apply	static+runtime	1	
+RP4 ... and writes no source file	static+runtime	1	
+R1 a stale owner is reindexed (rename-project: B index=reindexed)	static+runtime	1	
+R2 ... and the apply is correct in uB at its NEW position	static+runtime	1	
+WD0 reset, then C.sqlite indexed from project A	static+runtime	1	
+WD1 preview: C is unverified, the reason names the tag and the rebuild	static+runtime	1	
+WD2 ... and the target is dropped for project C: unverified	static+runtime	1	
+WD3 --apply writes nothing	static+runtime	1	
+WD4 ... the last autofix line is the refusal naming project C	static+runtime	1	
+WD5 ... and C.sqlite was not reindexed (size+mtime, -wal/-shm)	static+runtime	1	
+MM0 reset	static+runtime	1	
+MM1 preview: C is stale and names the member the index lacks (Ruling 12)	static+runtime	1	
+MM2 ... does not block: the target is still planned apply	static+runtime	1	
+MM3 ... and writes nothing: no source, not C.sqlite	static+runtime	1	
+MM4 apply: C is reindexed	static+runtime	1	
+MM5 ... uLate is rewritten	static+runtime	1	
+MM6 ... and C counts both of its references	static+runtime	1	
+TM0 reset with uMid using uShared AND uExtra (absent at index time)	static+runtime	1	
+TM1 preview: C is stale and names the transitive unit the index lacks (Ruling 12)	static+runtime	1	
+TM2 ... and writes nothing: no source, not C.sqlite	static+runtime	1	
+TM3 apply: C is reindexed	static+runtime	1	
+TM4 ... uExtra is rewritten; no My_Const left in uMid or uExtra	static+runtime	1	
+TM5 ... and C counts both of its references	static+runtime	1	
+TM6 ... re-indexed C holds no My_Const symbol or reference	static+runtime	1	
+TM7 ... and project C COMPILES after the apply (dcc64, C.exe produced)	static+runtime	1	
+W0 reset with a section E whose DB was never built	static+runtime	1	
+W1 a single-project unit still fixes (no refusal)	static+runtime	1	
+W2 ... and names the project with no index: rename-unindexed: E (<db>)	static+runtime	1	
+W3 ... and is not rename-unknown	static+runtime	1	
+W4 a shared unit: the rename still applies in A, B and C	static+runtime	1	
+W5 ... rename-owners counts only real indexes (3 of 4)	static+runtime	1	
+W6 ... and the missing DB was not created	static+runtime	1	
+X0 reset	static+runtime	1	
+X1 an unreadable DB: nothing written (Review Focus 3)	static+runtime	1	
+X2 ... rename-unknown names B.sqlite	static+runtime	1	
+X3 ... and the refusal is the last autofix line	static+runtime	1	
+L0 reset with a library section over shared\	static+runtime	1	
+L1 a library owner refuses the rename, nothing written (8d)	static+runtime	1	
+L2 ... and the reason names the library	static+runtime	1	
+M0 reset	static+runtime	1	
+M1 a manifest that did not fully load: single fix writes nothing (8b, 9)	static+runtime	1	
+M2 ... and the refusal names the manifest problem	static+runtime	1	
+V0 reset	static+runtime	1	
+V1 two owners, both unverified: single fix writes nothing (criterion 9)	static+runtime	1	
+V2 ... the target is reported dropped, not silently gone	static+runtime	1	
+V3 ... and the last autofix line is the refusal	static+runtime	1	
+V4 batch: the same target is listed dropped (criterion 10), nothing written	static+runtime	1	
+K0 reset	static+runtime	1	
+K1 0 owners + an unreadable DB: single fix writes nothing (8c, 9)	static+runtime	1	
+K2 ... rename-unknown names BAD.sqlite and the refusal says ownership unknown	static+runtime	1	
+N0 reset: default config (no brake)	static+runtime	1	
+N1 batch preview with NO flag prints the plan for A, B and C	static+runtime	1	
+N2 ... no opt-out note, the preview writes nothing, and it says what it will rename	static+runtime	1	
+N3 --fix-naming is a no-op: the same plan	static+runtime	1	
+N4 reset (autofix_off lists const-casing)	static+runtime	1	
+N4b the brake: the note names autofix_off, no rename plan, nothing renamed	static+runtime	1	
+N4c reset (default)	static+runtime	1	
+N5 batch --fix --apply (no flag) renames in shared, uA, uB and uMid	static+runtime	1	
+N6 reset (default)	static+runtime	1	
+N7 single-project batch with --fix-naming: rename-local: 1 (the IDE's single-project confirm count)	static+runtime	1	
+N8 ... and no rename-local line without --fix-naming (criterion 15)	static+runtime	1	
+U0 reset	static+runtime	1	
+U1 single-project unit: NO rename- lines (criterion 15)	static+runtime	1	
+U2 ... and today's autofix line shape	static+runtime	1	
+Z1 the engine copy never loaded C:\Projects\.drag-lint.json	static+runtime	1	
+Z2 the real Micronite2027.sqlite and DMTEST.sqlite were not touched (size+mtime)	static+runtime	1	

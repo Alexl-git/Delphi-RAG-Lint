@@ -210,6 +210,8 @@ begin
   Assert.AreEqual(EXIT_USAGE, R.ExitCode, R.Both);
   Assert.IsTrue(R.StdErr.Contains(Lib), R.StdErr);
   Assert.IsFalse(R.StdOut.Contains('digraph'), R.StdOut);
+  R:= TDLEngine.Run(['cycles', '--db', FDb, '--format', 'dot'], FWork);
+  Assert.IsTrue(R.StdOut.Contains('digraph'), 'control: without the bad library the dot graph is printed: ' + R.Both);
 end;
 
 initialization

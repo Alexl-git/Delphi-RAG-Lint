@@ -1,0 +1,2 @@
+run_unwith.ps1	DLT.Ps2511c.Unwith	ps2511c	69 tests	twin RED-proven; 9 red on 2.3.0 = the runner's 9 (engine bug)
+run_multi_project_rename.ps1	DLT.Ps2511c.MultiProjectRename	ps2511c	93 tests	twin green+RED-proven

@@ -4,7 +4,7 @@ program T68_draglint_uri;
   (drag-lint-open.exe) calls before it writes anything to the IDE pipe.
 
   A Delphi port of the validation in the retired charts\src\Open-DragLintUri.ps1.
-  The case table is the UH-* table of tests\autotest\run_uri_handler.ps1 (first
+  The case table is the UH-* table of the DLTester twin DLT.Ps2512.UriHandler (retired runner run_uri_handler.ps1) (first
   written in the retired charts\src\Test-DragLintProtocol.ps1), case for case: every hostile URI there is refused here, every good one is accepted
   with the same pipe payload. The path verdict itself is
   DragLint.Plugin.OpenSourcePath.IsOpenableSourcePath (T66), so a path refusal
@@ -97,7 +97,7 @@ begin
 end;
 
 begin
-  { --- hostile: the UH-* table of run_uri_handler.ps1 --- }
+  { --- hostile: the UH-* table of DLT.Ps2512.UriHandler --- }
   Refuse(U('\\host\share\x.pas'),                 NOT_LOCAL, 'UH-UNC');  // dl:ok hardcoded-absolute-path@92ea -- REVIEWED 2026-10-15: hostile-path test data for the draglint:// gate, never opened
   Refuse(U('\\host@SSL\DavWWWRoot\x.hta'),        NOT_LOCAL, 'UH-WEBDAV');  // dl:ok hardcoded-absolute-path@6601 -- REVIEWED 2026-10-15: hostile-path test data for the draglint:// gate, never opened
   Refuse(U('\\?\C:\Projects\x.pas'),              NOT_LOCAL, 'UH-LONG');  // dl:ok hardcoded-absolute-path@44b2 -- REVIEWED 2026-10-15: hostile-path test data for the draglint:// gate, never opened

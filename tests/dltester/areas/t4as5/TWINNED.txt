@@ -18,4 +18,4 @@ Shared helper: DLT.T4as5.Common (spawned-engine run, csv, regex match).
 
 HANDED (not twinned, see s5\HANDED.txt)
 run_v156_G41.ps1, run_v156_G46.ps1: twinned and DELETED (G41 in t170n 1.70 TESTCONVN, G46 in v171g41g46 1.71 G41G46); the "dot.exe missing" note no longer applies.
-run_v166_DTEST_HYG_progress/results/temp_growth: recursive DLTester1 build.
+run_v166_DTEST_HYG_progress/results/temp_growth: twinned and DELETED (area ps2508, 2.5 PS25-08: the twins run this very exe as a sandboxed child, no recursive build).

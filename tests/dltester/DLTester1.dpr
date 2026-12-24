@@ -845,6 +845,7 @@ uses
   DLT.V230debtriage23.RuleFp in 'areas\v230debtriage23\DLT.V230debtriage23.RuleFp.pas',
   DLT.Area.V240marksup24 in 'areas\v240marksup24\DLT.Area.V240marksup24.pas',
   DLT.V240marksup24.MarkerSupersede in 'areas\v240marksup24\DLT.V240marksup24.MarkerSupersede.pas',
+  DLT.Area.V240debtail24 in 'areas\v240debtail24\DLT.Area.V240debtail24.pas',
   DLT.V240debtail24.IndirectForm in 'areas\v240debtail24\DLT.V240debtail24.IndirectForm.pas',
   DLT.Area.V230caseelse23 in 'areas\v230caseelse23\DLT.Area.V230caseelse23.pas',
   DLT.V230caseelse23.CaseElse in 'areas\v230caseelse23\DLT.V230caseelse23.CaseElse.pas',
@@ -1002,7 +1003,20 @@ uses
   DLT.Area.V250fixatcursor25 in 'areas\v250fixatcursor25\DLT.Area.V250fixatcursor25.pas',
   DLT.V250fixatcursor25.RuleAtLine in 'areas\v250fixatcursor25\DLT.V250fixatcursor25.RuleAtLine.pas',
   DLT.Area.V250chartsdir25 in 'areas\v250chartsdir25\DLT.Area.V250chartsdir25.pas',
-  DLT.V250chartsdir25.ChartsDir in 'areas\v250chartsdir25\DLT.V250chartsdir25.ChartsDir.pas';
+  DLT.V250chartsdir25.ChartsDir in 'areas\v250chartsdir25\DLT.V250chartsdir25.ChartsDir.pas',
+  DLT.Area.Ps2503 in 'areas\ps2503\DLT.Area.Ps2503.pas',
+  DLT.Ps2503.AutodocFix in 'areas\ps2503\DLT.Ps2503.AutodocFix.pas',
+  DLT.Area.Ps2506 in 'areas\ps2506\DLT.Area.Ps2506.pas',
+  DLT.Area.Ps2507 in 'areas\ps2507\DLT.Area.Ps2507.pas',
+  DLT.Area.Ps2508 in 'areas\ps2508\DLT.Area.Ps2508.pas',
+  DLT.Area.Ps2509 in 'areas\ps2509\DLT.Area.Ps2509.pas',
+  DLT.Area.Ps2511 in 'areas\ps2511\DLT.Area.Ps2511.pas',
+  DLT.Ps2511.UsesFixForcedLibraryUnit in 'areas\ps2511\DLT.Ps2511.UsesFixForcedLibraryUnit.pas',
+  DLT.Area.Ps2512 in 'areas\ps2512\DLT.Area.Ps2512.pas',
+  DLT.Ps2512.UriHandler in 'areas\ps2512\DLT.Ps2512.UriHandler.pas',
+  DLT.Ps2512.ProtocolVerb in 'areas\ps2512\DLT.Ps2512.ProtocolVerb.pas',
+  DLT.Area.Ps2513 in 'areas\ps2513\DLT.Area.Ps2513.pas',
+  DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas';
 
 const
   EXIT_FAILED = 1;

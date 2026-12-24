@@ -2,7 +2,7 @@ unit DLT.V220d03.ExcelModule;
 
 /// <summary>2.2 row D03: the Excel data module (SPEC-PIPEMOD 8.4) -- the driver of dl-data-excel.exe over the reader core
 /// (D02), through the same conformance suite as the csv / firebird / paradox modules (in process here; the exe runs the
-/// same suite through tests\autotest\run_pipemod_conformance.ps1 -Kind excel) and through the standalone CLI.</summary>
+/// same suite through the DLTester twin DLT.Ps2509.PipemodConformance, check excel-exe) and through the standalone CLI.</summary>
 /// <remarks>The suite runs once in the fixture set-up against the generated workbook (PipeMod.ConfFixture.Excel); a
 /// second run against a fixture whose conn is bent (header_row 2) is the positive control: the same checks must FAIL.
 /// The CLI half exports the workbook to CSV and compares the bytes with the committed golden files in

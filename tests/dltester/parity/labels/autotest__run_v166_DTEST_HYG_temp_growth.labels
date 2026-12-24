@@ -1,0 +1,4 @@
+# autotest__run_v166_DTEST_HYG_temp_growth	runtime labels; the retired runner's check labels (2.5 PS25-08 AGREE run; the runner's ': detail' suffix after a PASS/FAIL label is not part of the label)
+control RED	runtime	1	
+no TEMP growth, run root gone	runtime	1	
+PASS (2 checks: control RED, run clean)	runtime	1	

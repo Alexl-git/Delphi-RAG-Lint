@@ -1,0 +1,45 @@
+# autotest__run_protocol_verb	runtime labels; seed log: C:\TEMP\claude\lanes\v250\PS25-12\scratch\ps-proto.log
+PV-USAGE (none) exit 2	runtime	1	
+PV-USAGE (unknown) exit 2	runtime	1	
+PV-USAGE (flag) exit 2	runtime	1	
+PV-USAGE (--handler no value) exit 2	runtime	1	
+PV-ROOTSAFE '\Software' exit 2/2	runtime	1	
+PV-ROOTSAFE 'Software\' exit 2/2	runtime	1	
+PV-ROOTSAFE ' \\Software\\ ' exit 2/2	runtime	1	
+PV-ROOTSAFE 'Software\Classes' exit 2/2	runtime	1	
+PV-ROOTSAFE 'software\classes\draglint-x' exit 2/2	runtime	1	
+PV-ROOTSAFE ' ' exit 2/2	runtime	1	
+PV-ROOTSAFE '\' exit 2/2	runtime	1	
+PV-ROOTSAFE '  \\  ' exit 2/2	runtime	1	
+PV-NONE exit 1 out=draglint://: none	runtime	1	
+PV-NOHANDLER exit 2	runtime	1	
+PV-DEFAULT exit 0	runtime	1	
+PV-DRY exit 0	runtime	1	
+PV-WT (refused) exit 1	runtime	1	
+PV-WT (--force) exit 0 cmd="C:\Users\alexanderl\AppData\Local\Temp\drag-lint-protocol-guard-20261223021904-59196\repo-wt\bin\drag-lint-open.exe" "%1"	runtime	1	
+PV-REG (register) exit 0	runtime	1	
+PV-REG (default) URL:drag-lint protocol	runtime	1	
+PV-REG (URL Protocol)	runtime	1	
+PV-REG (command) "C:\Users\alexanderl\AppData\Local\Temp\drag-lint-protocol-guard-20261223021904-59196\bin\drag-lint-open.exe" "%1" (String)	runtime	1	
+PV-REG (status ours) exit 0	runtime	1	
+PV-REG (status --json) {"schema":"protocol/1","registered":true,"class":"ours","command":"\"C:\\Users\\alexanderl\\AppData\\Local\\Temp\\drag-lint-protocol-guard-20261223021904-59196\\bin\\drag-lint-open.exe\" \"%1\"","handler":"C:\\Users\\alexanderl\\AppData\\Local\\Temp\\drag-lint-protocol-guard-20261223021904-59196\\bin\\drag-lint-open.exe"}	runtime	1	
+PV-LEGACY (status) exit 1	runtime	1	
+PV-LEGACY (dry over legacy) exit 0	runtime	1	
+PV-LEGACY (unregister) exit 0	runtime	1	
+PV-LEGACY (replaced) exit 0 out=registered: HKCU\Software\drag-lint-test\protocol-20261223021904-59196\Classes\draglint	runtime	1	
+PV-FOREIGN (status) exit 1	runtime	1	
+PV-FOREIGN (refused) exit 1	runtime	1	
+PV-FOREIGN (unreg refused) exit 1	runtime	1	
+PV-FOREIGN (unreg --force) exit 0	runtime	1	
+PV-FOREIGN (--force) exit 0	runtime	1	
+PV-BARE (kept) exit 0	runtime	1	
+PV-BARE (--force) exit 0	runtime	1	
+PV-NONSTRING exit 1 out=draglint://: foreign	runtime	1	
+PV-NONSTRING (--force) exit 0	runtime	1	
+PV-UNREG (dry) exit 0	runtime	1	
+PV-UNREG (remove) exit 0	runtime	1	
+PV-UNREG (again) exit 0	runtime	1	
+PV-PARITY verb=HKCU\Software\Classes\draglint\shell\open\command script(golden)=HKCU\Software\Classes\draglint\shell\open\command	runtime	1	
+PV-SCRATCH (cleaned)	runtime	1	
+PV-REALKEY 820 bytes before	runtime	1	
+PV-REALCOPY (absent)	runtime	1	

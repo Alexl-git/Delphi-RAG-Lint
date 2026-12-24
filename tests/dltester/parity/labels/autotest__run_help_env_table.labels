@@ -1,0 +1,7 @@
+# autotest__run_help_env_table	static labels
+E1 source scan finds the variables (non-empty answer)	static	1	
+E2 --help prints the Environment variables section	static	1	
+E3 every DRAGLINT_* literal under src\ is in the section	static	1	
+E4 no stale row (every row is read under src\)	static	1	
+E4 no duplicate row	static	1	
+E5 control: a fake name in a fixture source is reported missing	static	1	

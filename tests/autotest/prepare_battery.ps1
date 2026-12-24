@@ -13,7 +13,7 @@
     src\tools\lsp-switch\Win64\Debug\drag-lint-switch.exe
                                              run_lsp_switch_params_guard (msbuild)
     src\tools\uri-handler\Win64\Debug\drag-lint-open.exe
-                                             run_uri_handler / run_protocol_verb (msbuild)
+                                             DLT.Ps2512 twins (area ps2512) (msbuild)
     tests\fixtures\T2..T7 *.exe              run_v021_doctests.bat (dcc64)
     src\cli\_D-RAG\drag-lint.sqlite          self-index several guards query
         = engine `index --project src\cli\drag-lint.dproj` (slow: minutes)
@@ -140,6 +140,28 @@ foreach ($t in @(@{ Exe = 'V164RepoFactsTests';  Bat = '_build_v164_repofacts_te
 $dlt = Join-Path $root 'tests\dltester\Win64\Debug\DLTester1.exe'
 Need $dlt 'DLTester1.exe' { $null = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $root 'tests\dltester\build_dltester.ps1') -Tester DLTester1 2>&1 } | ForEach-Object { "$_" } }
 
+# BATTERYPREREQ25: DLTester1.exe can exist without its sibling stub-engine.exe (an older build): build_dltester.ps1 step 2b makes it.
+$stubEng = Join-Path $root 'tests\dltester\Win64\Debug\stub-engine.exe'
+Need $stubEng 'stub-engine.exe' { $null = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $root 'tests\dltester\build_dltester.ps1') -Tester DLTester1 2>&1 } | ForEach-Object { "$_" } }
+
+# --- battery inputs (tests\dltester\battery\battery-inputs.tsv, kind=input) ---
+# Optional data a twin SKIPs without. Provided under $env:DL_BATTERY_INPUTS (default C:\TEMP\battery-inputs); DLBattery.exe sets each twin's
+# env var to it. A source that is not there is reported MISSING-INPUT (not an error of this script: the battery lists it as INPUT-MISSING).
+$inRoot = if ($env:DL_BATTERY_INPUTS) { $env:DL_BATTERY_INPUTS } else { 'C:\TEMP\battery-inputs' }
+[void][IO.Directory]::CreateDirectory($inRoot)
+$loaderSrc = 'C:\Projects\Loader2019'
+$loaderDst = Join-Path $inRoot 'Loader2019'
+if (Test-Path -LiteralPath $loaderDst) { Say 'ok      input Loader2019 copy' }
+elseif (Test-Path -LiteralPath $loaderSrc) { Copy-Item -LiteralPath $loaderSrc -Destination $loaderDst -Recurse -Force; Say "created input Loader2019 copy ($loaderDst)" }
+else { Say "MISSING-INPUT Loader2019 copy: $loaderSrc is not there (CYC loader-gate twin will SKIP)" }
+$dfmDst = Join-Path $inRoot 'tree-sitter-dfm.dll'
+if (Test-Path -LiteralPath $dfmDst) { Say 'ok      input old tree-sitter-dfm.dll' }
+elseif ($env:DRAGLINT_OLD_EXE -and (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $env:DRAGLINT_OLD_EXE) 'tree-sitter-dfm.dll'))) {
+  Copy-Item -LiteralPath (Join-Path (Split-Path -Parent $env:DRAGLINT_OLD_EXE) 'tree-sitter-dfm.dll') -Destination $dfmDst -Force
+  Say "created input old tree-sitter-dfm.dll (from beside DRAGLINT_OLD_EXE)"
+} else { Say 'MISSING-INPUT old tree-sitter-dfm.dll: no previous-release engine (DRAGLINT_OLD_EXE) to copy it from (grammar A/B twin will SKIP)' }
+if (Test-Path -LiteralPath (Join-Path $inRoot 'CLIENT-Micronite2027.sqlite')) { Say 'ok      input CLIENT-Micronite2027.sqlite' }
+else { Say "MISSING-INPUT CLIENT-Micronite2027.sqlite: owner-supplied frozen clone, put it in $inRoot (checks that need it will SKIP)" }
 }
 # --- self-index ----------------------------------------------------------
 if (-not $SkipSelfIndex) {
