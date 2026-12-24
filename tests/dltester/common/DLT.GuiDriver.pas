@@ -325,15 +325,22 @@ begin
   until (Pid = pPid) and IsWindowVisible(Result);
 end;
 
-{ The name of the desktop this thread works on. }
+{ '<window station>\<desktop>' this thread works on. The bare desktop name would start the program on the interactive station WinSta0,
+  also when the tester itself runs in a station of its own. }
 function ThreadDesktopName: string;
-var
-  Buffer: array[0..NAME_CHARS - 1] of Char;
-  Needed: DWORD;
+
+  function NameOf(pObject: THandle): string;
+  var
+    Buffer: array[0..NAME_CHARS - 1] of Char;
+    Needed: DWORD;
+  begin
+    if not GetUserObjectInformation(pObject, UOI_NAME, @Buffer, SizeOf(Buffer), Needed) then
+      RaiseLastOSError;
+    Result := PChar(@Buffer);
+  end;
+
 begin
-  if not GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId), UOI_NAME, @Buffer, SizeOf(Buffer), Needed) then
-    RaiseLastOSError;
-  Result := PChar(@Buffer);
+  Result := NameOf(GetProcessWindowStation) + '\' + NameOf(GetThreadDesktop(GetCurrentThreadId));
 end;
 
 constructor TDLGuiApp.Create(const pExe: string; const pArgs: array of string);
