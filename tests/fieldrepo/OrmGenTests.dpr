@@ -2045,9 +2045,10 @@ begin
   for vFile in TDirectory.GetFiles(vNew, '*.pas') do
   begin
     { named = the unit with the pre-v2 parameter names: what upgrade-orm-headers must give back. An existing unit gets
-      no Assign summaries (1.71), so named has none }
+      no Assign summaries (1.71), so named has none; the converted i unit reads 'const pValue' (2.3) }
     vText := WithLegacyNames(TFile.ReadAllText(vFile));
-    TFile.WriteAllText(TPath.Combine(pDir, 'named\' + ExtractFileName(vFile)), WithoutAssignDocs(vText), TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(pDir, 'named\' + ExtractFileName(vFile)),
+      WithoutAssignDocs(vText).Replace('procedure Assign(const IValue: Imc', 'procedure Assign(const pValue: Imc'), TEncoding.ASCII);
     vText := WithOldHeaders(vText, TPath.GetFileNameWithoutExtension(vFile).Substring(1));
     TFile.WriteAllText(TPath.Combine(vOld, ExtractFileName(vFile)), vText, TEncoding.ASCII);
     { legacy = old headers + AssignI, then update-orm over it: regions regenerate under the old headers }

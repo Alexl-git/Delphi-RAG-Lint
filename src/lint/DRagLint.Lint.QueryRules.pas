@@ -1683,13 +1683,13 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..28] of string = (
+  KNOWN_PREDICATES: array[0..29] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
     'not-declared-type?', 'oracle-via?', 'not-oracle-via?', 'not-metaclass-receiver?', 'enclosing-class-descends?',
     'not-enclosing-class-descends?', 'not-declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
-    'in-scope-text?', 'not-in-scope-text?');
+    'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -3126,6 +3126,76 @@ begin
     end;
   Result:= Hit <> ANegate;
 end;
+
+{ AText with every comment and (when AStrings) every string literal blanked; the length does not change. }
+function BlankNonCode(const AText: string; AStrings: Boolean): string;  // dl:ok boolean-flag-parameter@5d8b -- REVIEWED 2026-12-24 KNOWN26: one scan, the flag only widens what it blanks; two routines would repeat the token pattern
+const
+  TOKENS = '''(?:[^''\r\n]|'''')*''|\{[^}]*\}|\(\*[\s\S]*?\*\)|//[^\r\n]*';
+begin
+  Result:= AText;
+  for var M: TMatch in TRegEx.Matches(AText, TOKENS) do
+    if AStrings or not M.Value.StartsWith('''') then
+      for var K: Integer:= M.Index to M.Index + M.Length - 1 do Result[K]:= ' ';
+end;
+
+{ (#not-in-receiver-text? @stmt "regex") -- 2.6 KNOWN26. The receiver form of #not-in-scope-text? @stmt "routine": passes unless a
+  statement of the same routine that matches the regex can be about the SAME object as @stmt (an assignment to <object>.Params...,
+  <object>.Password). Born for empty-db-password: OSAuthent := 'Yes' on ANOTHER connection of the routine silenced this one.
+  Same object = the statement names it; or either of them names no object (a with block); or one statement of the routine
+  names both (P := Conn.Params; Conn.Params.Assign(List)). In doubt the rule stays silent. Comments are not read. Put it LAST in a pattern; a
+  malformed rule regex answers no match; malformed arguments pass. }
+function EvalNotInReceiverText(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>): Boolean;
+const
+  OP_CAPTURE_RX = 3;
+  CAP_ARG       = 1;
+  RX_ARG        = 2;
+  { the object before .Params / .Password / .ConnectionString: the last operand of the text, without Self and any cast around it }
+  OBJECT_RX     = '(?i)(?:\bself\s*\.\s*)?\b(?!self\b)([a-z_]\w*(?:\s*\.\s*(?!params\b|password\b|pwd\b|dbpassword\b|osauthent\b|connectionstring\b|values\b|add\b)[a-z_]\w*)*)\s*\.\s*'
+    + '(?:params|password|pwd|dbpassword|osauthent|connectionstring|values|add)\b';
+
+  function ObjectIn(const AStatement: string): string;
+  begin
+    var M: TMatch:= TRegEx.Match(AStatement, OBJECT_RX);
+    Result:= if M.Success and not MatchText(M.Groups[1].Value, ['params', 'values', 'connectionstring']) then M.Groups[1].Value else '';
+  end;
+
+  function Names(const AStatement, AObject: string): Boolean;
+  begin
+    Result:= TRegEx.IsMatch(AStatement, '(?i)(?<![\w.])(?:self\s*\.\s*)?' + TRegEx.Escape(AObject) + '\b');
+  end;
+
+begin
+  if (Length(AArgs) <> OP_CAPTURE_RX) or not AArgs[CAP_ARG].IsCapture or AArgs[RX_ARG].IsCapture then Exit(True);
+  var Stmt: TTSNode:= ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex);
+  if Stmt.IsNull then Exit(True);
+  var Scope: TTSNode:= Stmt;
+  while (not Scope.IsNull) and (Scope.NodeType <> 'defProc') do
+    Scope:= Scope.Parent;
+  if Scope.IsNull then Exit(True);
+  var Own: string:= ObjectIn(BlankNonCode(NodeText(Stmt, ASource), True));
+  var Text: string:= BlankNonCode(NodeText(Scope, ASource), False);
+  var Code: string:= BlankNonCode(Text, True); { same offsets; a ';' inside a connection string ends no statement }
+  var Body: TMatch:= TRegEx.Match(Code, '(?i)\bbegin\b'); { a declaration "var A, B: TFDConnection" names both and links nothing }
+  var Links: string:= if Body.Success then Code.Substring(Body.Index - 1) else Code;
+  var HeadRx: TRegEx:= TRegEx.Create('(?i);|\b(?:begin|then|else|do|try|finally|except|repeat|of)\b');
+  Result:= True;
+  try
+    for var Hit: TMatch in TRegEx.Matches(Text, AArgs[RX_ARG].StringValue) do
+    begin
+      var Before: string:= Code.Substring(0, Hit.Index - 1);
+      var Heads: TMatchCollection:= HeadRx.Matches(Before);
+      if Heads.Count > 0 then Before:= Before.Substring(Heads[Heads.Count - 1].Index + Heads[Heads.Count - 1].Length - 1);
+      var Tail: string:= Code.Substring(Hit.Index - 1).Split([';'])[0];
+      var Other: string:= ObjectIn(Before + Tail);
+      if (Own = '') or (Other = '') or SameText(Own, Other) or Names(Before + Tail, Own) then Exit(False);
+      for var Linked: string in Links.Split([';']) do
+        if Names(Linked, Own) and Names(Linked, Other) then Exit(False);
+    end;
+  except
+    on ERegularExpressionError do Result:= True; { a malformed rule regex answers no match, never aborts the scan }
+  end;
+end;
+
 function EvalOracleVia(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;
   ACache: TDeclScopeCache; ANegate: Boolean): Boolean;
 const
@@ -3416,6 +3486,8 @@ begin
     Exit(EvalValueMatch(AMatch, ASource, AArgs));
   if SameText(Op, 'in-scope-text?') or SameText(Op, 'not-in-scope-text?') then
     Exit(EvalScopeText(AMatch, ASource, AArgs, SameText(Op, 'not-in-scope-text?')));
+  if SameText(Op, 'not-in-receiver-text?') then
+    Exit(EvalNotInReceiverText(AMatch, ASource, AArgs));
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then
     Exit(EvalEnclosingDescends(AMatch, ASource, AArgs, ACache, Op = 'not-enclosing-class-descends?'));
   if (Op = 'declared-class-descends?') or (Op = 'not-declared-class-descends?') then

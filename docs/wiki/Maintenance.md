@@ -67,6 +67,11 @@ another even with `--jobs N`, so the files of every section are present at the e
 * The database is marked as an unfinished rebuild until every section on it has
   succeeded. If one fails, fix it and run the `index --all --only ...` command the
   note prints.
+* `index --project <X.dproj> --db <that database>` follows the same rules, when the
+  manifest (`.drag-lint.json`) is found from the project's folder or beside the engine:
+  it keeps the other sections' files, refuses `--rebuild` (exit 2, nothing written) and
+  leaves the mark of an unfinished rebuild. To re-parse only that project, use
+  `--force-reparse`.
 
 A **project index is exactly the compile closure** -- the `.dproj` members, the
 units they transitively use, each unit's sibling `.dfm`, `{$I}` includes, and the

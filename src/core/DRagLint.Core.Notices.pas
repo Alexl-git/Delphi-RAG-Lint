@@ -67,6 +67,7 @@ function SarifWithNotifications(const pSarif: string; const pRows: TObjectList<T
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.SysUtils, System.StrUtils;
 
 function IsNoticeRule(const pRuleId: string): Boolean;
@@ -167,7 +168,7 @@ begin
     var Old: TJSONPair:= Run.RemovePair('invocations');
     Old.Free;
     Run.AddPair('invocations', Invs);
-    Result:= TJSONObject(Doc).Format(2);
+    Result:= JsonDocText(TJSONObject(Doc));
   finally
     Doc.Free;
   end;

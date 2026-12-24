@@ -68,6 +68,16 @@ uses
 /// </remarks>
 procedure WriteJsonFileAtomic(const APath: string; ARoot: TJSONObject);
 
+/// <summary>A pretty-printed JSON document that every JSON parser reads (2.6 KNOWN26).</summary>
+/// <param name="AValue">The object or array; the caller keeps ownership.</param>
+/// <param name="AIndent">Spaces per level.</param>
+/// <returns>TJSONAncestor.Format's text, except that a control character inside a string is written as a \uXXXX escape.</returns>
+/// <remarks>Use it instead of Format for every document that leaves the program. RFC 8259 forbids a raw character below
+/// U+0020 in a string; the RTL's Format and ToString escape only backspace, tab, line feed, form feed and carriage
+/// return and write the others raw, so one literal such as #31 in the indexed source made the whole answer unreadable
+/// for a strict parser. ToJSON is safe, but it is one line.</remarks>
+function JsonDocText(const AValue: TJSONAncestor; AIndent: Integer = 2): string;
+
 implementation
 
 uses
@@ -75,6 +85,27 @@ uses
   , System.IOUtils
   , Winapi.Windows   { MoveFileEx / MOVEFILE_REPLACE_EXISTING -- the atomic swap }
   ;
+
+function JsonDocText(const AValue: TJSONAncestor; AIndent: Integer): string;
+const
+  HEX_DIGITS = 4;
+begin
+  Result:= AValue.Format(AIndent);
+  { The document's own line breaks are the only control characters Format writes outside a string. }
+  var Raw: Integer:= 0;
+  for var C: Char in Result do
+    if (C < #32) and (C <> #13) and (C <> #10) then Inc(Raw);
+  if Raw = 0 then Exit;
+  var Text: TStringBuilder:= TStringBuilder.Create(Length(Result) + Raw * HEX_DIGITS);
+  try
+    for var C: Char in Result do
+      if (C < #32) and (C <> #13) and (C <> #10) then Text.Append('\u').Append(IntToHex(Ord(C), HEX_DIGITS).ToLower)
+      else Text.Append(C);
+    Result:= Text.ToString;
+  finally
+    Text.Free;
+  end;
+end;
 
 procedure WriteJsonFileAtomic(const APath: string; ARoot: TJSONObject);
 var
@@ -85,7 +116,7 @@ begin
 
   { Format(2), NOT ToJSON -- see this unit's header for why the shape of the
     file is part of the contract rather than decoration. }
-  JsonText:= ARoot.Format(2);
+  JsonText:= JsonDocText(ARoot);
 
   { Atomic write. migrate-dbs calls this once per section moved -- up to 27
     times in one unattended run -- against the user's real, hand-maintained

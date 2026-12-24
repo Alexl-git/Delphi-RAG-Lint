@@ -53,7 +53,8 @@ entry and the field.
 `publish-release.ps1` and `pack-lint-release.ps1` call it before they publish or pack.
 `tests\autotest\run_feature_registry_guard.ps1` runs `check --level full` and the same
 build check in the battery. A missing `featuregen.exe` or engine is a failure that names the
-path -- never a pass.
+path -- never a pass. When only the plugin index is missing or stale, `check` fails with the command
+that builds it, notes which checks did not run, and still runs the prose and staleness checks.
 
 ## Docs-drift checks (C1-C4)
 
@@ -69,7 +70,7 @@ the harvested engine `--help`. Findings print as `C: C<n> <id>: ...`.
 | C1 | A `--flag` written in a backtick span or fenced line that starts `drag-lint <verb>` must be on that verb's `--help` block (usage line plus its continuation lines) or be a global flag (a `--flag` line outside every verb block). A span that opens a table row or list item with `--flag` is judged against the cli verbs of its page's entries. `--help` and `--version` always pass; a verb the help does not list is check B's business. |
 | C2 | A quoted `%LOCALAPPDATA%` / `%APPDATA%` / `%TEMP%` / `%USERPROFILE%` / `%PROGRAMDATA%` path must occur in the product sources (every source file except `docs`, `WWW`, `features`, `third_party` and any `tests` / `fixtures` folder). The part after the variable is searched, cut at the first `<placeholder>` or `*`; comments count, because a documented path in the code is the contract. |
 | C3 | "Planned", "until then", "not yet" or "coming" (whole words, any case) in the prose of an entry whose status is `shipped`. |
-| C4 | A NOTE, never a failure: `docs-stale:` lists shipped entries verified before the newest commit that touched their verb's source (the unit named after the verb, e.g. `DRagLint.Charts.Ask.pas` for `ask`, or `sources` in `docs-check.json`). Needs `git` on PATH and a git checkout. |
+| C4 | A NOTE, never a failure (the first 12 entries; `check --all` lists every one): `docs-stale:` lists shipped entries verified before the newest commit that touched their verb's source (the unit named after the verb, e.g. `DRagLint.Charts.Ask.pas` for `ask`, or `sources` in `docs-check.json`). Needs `git` on PATH and a git checkout. |
 
 Public names (check A, every level): entry text (every string but a surface path, so usage, flags and help lines too) and every hand-written page under `docs\wiki` must not name an internal project, a work-stream id or a work-stream path. The forbidden shapes and the allowed real CLI tokens (`--hook micronite`) are data in `features\public-names.json`; an allow row without a `why` is a failure. Test: `Names.*` in `FeatureGenTests.dpr`.
 

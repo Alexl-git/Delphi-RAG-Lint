@@ -180,6 +180,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding  { 1.52 EXTGAPS2: Utf8ByteColToCharCol -- index columns are character columns }
+  , DRagLint.Parser.TreeErrors
   , DRagLint.Doc.SymbolFacts; { 1.67 L6-SQLJOIN: HarvestJoinedSqlTexts -- shares the D18 SQL.Add run rule; 1.69 HarvestNameRefArgs }
 
 { 1.52 EXTGAPS2: the 1-based CHARACTER column of ANode's start / end. tree-sitter reports byte columns, so
@@ -6130,30 +6131,15 @@ begin
   end;
 end;
 
-/// <summary>Walks the parse tree collecting ERROR/MISSING node positions into ADiags (max AMaxErrors).</summary>
-/// <remarks>Only recurses into subtrees where HasError is set; exits early once the cap is reached.</remarks>
-procedure CollectParseErrors(const ARoot: TTSNode; const AFilePath: string; var ADiags: TArray<string>; AMaxErrors, ADepth: Integer);
-var
-  ChildIdx: Integer;
-  Child   : TTSNode;
-  Pt      : TTSPoint;
+/// <summary>Appends one diagnostic per ERROR / MISSING node of the tree to ADiags (at most AMaxErrors of them).</summary>
+/// <remarks>The nodes come from CollectErrorNodes: any depth, none inside another ERROR node.</remarks>
+procedure CollectParseErrors(const ARoot: TTSNode; const AFilePath: string; var ADiags: TArray<string>; AMaxErrors: Integer);
 begin
-  if ARoot.IsNull then Exit;
-  if ADepth > 30 then Exit;
-  if Length(ADiags) >= AMaxErrors then Exit;
-  if ARoot.IsError or ARoot.IsMissing then
+  for var Node: TTSNode in CollectErrorNodes(ARoot, AMaxErrors) do
   begin
-    Pt:= ARoot.StartPoint;
-    ADiags:= ADiags + [Format('%s(%d,%d): parse error [%s]', [AFilePath, Integer(Pt.row) + 1, Integer(Pt.column) + 1, ARoot.NodeType])];
-    Exit; { don't descend into ERROR node's children - they are noise }
+    var Pt: TTSPoint:= Node.StartPoint;
+    ADiags:= ADiags + [Format('%s(%d,%d): parse error [%s]', [AFilePath, Integer(Pt.row) + 1, Integer(Pt.column) + 1, Node.NodeType])];
   end;
-  if ARoot.HasError then
-    for ChildIdx:= 0 to ARoot.ChildCount - 1 do
-    begin
-      if Length(ADiags) >= AMaxErrors then Break;
-      Child:= ARoot.Child(ChildIdx);
-      CollectParseErrors(Child, AFilePath, ADiags, AMaxErrors, ADepth + 1);
-    end;
 end;
 
 { ---------------------------------------------------------------------------------------------
@@ -6995,7 +6981,7 @@ begin
     State.EmitUsageRefs:= EmitUsageRefs; { v0.42: deep scan }
     State.FileStem:= ChangeFileExt(ExtractFileName(AFilePath), ''); { 150 EX3: headerless program name }
     Root:= Tree.RootNode;
-    if Root.HasError then CollectParseErrors(Root, AFilePath, Result.Diagnostics, 10, 0);
+    if Root.HasError then CollectParseErrors(Root, AFilePath, Result.Diagnostics, 10);
     { 1.69 INC-QNAME: an include walked as part of its host -- the host's name is the parent
       qualified name of every top-level declaration, and its section the one they sit in. A
       unit-headed file ignores the host (WalkUnit qualifies under its own unit line). }

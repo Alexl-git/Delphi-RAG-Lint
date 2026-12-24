@@ -55,6 +55,7 @@ uses
   System.SysUtils,
   System.Classes,
   System.Generics.Collections,
+  DRagLint.Core.Model, { JsonEscape }
   DRagLint.CLI.ConsumerDbs,
   DRagLint.CLI.Common,
   DRagLint.Index.Manifest,
@@ -109,7 +110,7 @@ end;
 
 function JsonString(const pText: string): string;
 begin
-  Result:= '"' + StringReplace(StringReplace(pText, '\', '\\', [rfReplaceAll]), '"', '\"', [rfReplaceAll]) + '"';
+  Result:= '"' + JsonEscape(pText) + '"';
 end;
 
 // The one-line JSON answer (usage array of field + kinds); a field with no use is omitted.

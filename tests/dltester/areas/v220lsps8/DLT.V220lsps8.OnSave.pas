@@ -58,6 +58,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.DateUtils,
   System.IOUtils,
   Winapi.Windows,
   DLT.Paths,
@@ -262,8 +263,8 @@ end;
 
 procedure TDLV220Lsps8OnSaveTest.T9_IndexBehindTheFileAsksNothing;
 begin
-  Sleep(2100);   { more than the slack between the index's file time and the disk's }  // dl:ok large-magic-number@b749, magic-literal@b749 -- REVIEWED 2026-12-21 LZ22-8: fixture value
   FFx.Put('FxUnit.pas', SRC_UNIT + '{ edited after the index }' + LF);
+  TFile.SetLastWriteTime(FFx.P('FxUnit.pas'), IncMinute(Now)); { set, not slept for: a loaded box made the old Sleep(2100) flaky }
   var R: TDLProxyRun:= Session(['FxUnit.pas'], []);
   Assert.AreEqual(0, HoversAsked, 'the index positions are behind the buffer: ' + Log);
   Assert.IsTrue(R.ErrText.Contains('nosites=1'), R.ErrText);

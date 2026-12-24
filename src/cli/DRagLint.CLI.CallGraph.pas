@@ -260,6 +260,7 @@ function DoButterfly(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Core.OutputEncoding,
   System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils,
   System.Generics.Collections, System.SyncObjs, Data.DB, FireDAC.Comp.Client, FireDAC.Stan.Async,
@@ -585,7 +586,7 @@ begin
       end; // for E
       EmitExternalCallees(Store, Oracle, Length(LibStores) > 0, T.Id, JOut, Ext);
     end; // for T
-    if AArgs.AsJson then Writeln(JOut.Format(2))
+    if AArgs.AsJson then Writeln(JsonDocText(JOut))
     else
     begin
       if (Total = 0) and (Ext.Listed = 0) then Writeln('0 callee(s)');
@@ -631,7 +632,7 @@ begin
         JObj.AddPair('confidence'     , R.Confidence     );
         JOut.AddElement(JObj);
       end; // for R
-      Writeln(JOut.Format(2));
+      Writeln(JsonDocText(JOut));
     finally
       JOut.Free;
     end; // try
@@ -712,7 +713,7 @@ begin
       try
         JNo.AddPair('found', TJSONBool.Create(False));
         JNo.AddPair('path' , TJSONArray.Create);
-        Writeln(JNo.Format(2));
+        Writeln(JsonDocText(JNo));
       finally JNo.Free; end;
     end
     else Writeln(Format('no path from %s to %s (within max-depth %d)', [AArgs.CallFrom, ToB, Cap]));
@@ -732,7 +733,7 @@ begin
         var JArr:= TJSONArray.Create;
         for i:= 0 to QNames.Count - 1 do JArr.Add(QNames[i]);
         JOut.AddPair('path', JArr);
-        Writeln(JOut.Format(2));
+        Writeln(JsonDocText(JOut));
       finally JOut.Free; end;
     end
     else Writeln(string.Join(' -> ', QNames.ToArray));
@@ -787,7 +788,7 @@ begin
               JArr.AddElement(JHop);
             end;
             JOut.AddPair('hops', JArr);
-            Writeln(JOut.Format(2));
+            Writeln(JsonDocText(JOut));
           finally JOut.Free; end;
         end
         else if not Found then
@@ -994,8 +995,8 @@ begin
         finally Visited.Free; end;
       end;
       // A single root prints the bare object; multiple (overloads) print an array.
-      if JRoots.Count = 1 then Writeln((JRoots.Items[0] as TJSONObject).Format(2))
-      else Writeln(JRoots.Format(2));
+      if JRoots.Count = 1 then Writeln(JsonDocText(JRoots.Items[0] as TJSONObject))
+      else Writeln(JsonDocText(JRoots));
     finally JRoots.Free; end;
   end
   else
@@ -1227,8 +1228,8 @@ begin
           JRoots.AddElement(JTree);
         end;
         // A single root prints the bare object; multiple (overloads) print an array.
-        if JRoots.Count = 1 then EmitRendering((JRoots.Items[0] as TJSONObject).Format(2))
-        else EmitRendering(JRoots.Format(2));
+        if JRoots.Count = 1 then EmitRendering(JsonDocText(JRoots.Items[0] as TJSONObject))
+        else EmitRendering(JsonDocText(JRoots));
       finally
         JRoots.Free;
       end;
@@ -1439,7 +1440,7 @@ begin
       JOut.AddPair('callers', BuildTreeJson(ReverseTree));
       JOut.AddPair('callees', BuildTreeJson(ForwardTree));
       AddStalenessPairs(JOut, StoreDb); { ENG-3 }
-      var OutStr: string:= JOut.Format(2);
+      var OutStr: string:= JsonDocText(JOut);
       if AArgs.Output <> '' then
       begin
         WriteOutputFile(AArgs.Output, OutStr);

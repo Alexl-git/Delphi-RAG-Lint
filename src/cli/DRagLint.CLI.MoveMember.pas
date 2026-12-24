@@ -65,6 +65,7 @@ function RunMoveMember(const pStore: ISymbolStore; const pOpts: TMoveMemberRunOp
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
     System.SysUtils, System.JSON,
     DRagLint.Refactor.MoveMember, DRagLint.Refactor.MoveClassMember, DRagLint.Refactor.Preview, DRagLint.CLI.AmbigHint;
 
@@ -109,7 +110,7 @@ begin
     J.AddPair('edits', TJSONNumber.Create(Length(pPlan.Edits)));
     J.AddPair('applied', TJSONBool.Create(pApplied));
     J.AddPair('exit_code', TJSONNumber.Create(pExit));
-    Result:= J.Format(2);
+    Result:= JsonDocText(J);
   finally
     J.Free;
   end;

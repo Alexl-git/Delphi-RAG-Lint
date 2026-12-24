@@ -61,6 +61,7 @@ function DoFormat(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   Winapi.Windows, System.SysUtils, System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils,
   System.SyncObjs, FireDAC.Stan.Async, FireDAC.DApt, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
   DRagLint.Format.Yadf;
@@ -107,7 +108,7 @@ begin
       JO.AddPair('removed'    , TJSONNumber.Create(Removed   )    );
       JO.AddPair('size_before', TJSONNumber.Create(SizeBefore)    );
       JO.AddPair('size_after' , TJSONNumber.Create(SizeAfter )    );
-      Writeln(JO.Format(2));
+      Writeln(JsonDocText(JO));
     finally JO.Free; end;
   end
   else

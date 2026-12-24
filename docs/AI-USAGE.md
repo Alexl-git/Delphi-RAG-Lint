@@ -317,6 +317,8 @@ A routine with a body also carries `[impl A-B]` in the text row (`impl_start_lin
      keeps the files of both (2.6). They never evict each other's files. `--only <Section> --rebuild`
      that leaves out a section on that database is refused (exit 2; the message names the others and
      the command that rebuilds all). `rebuild_in_progress` stays set until every section on it succeeded.
+     `index --project <X.dproj> --db <that database>` follows the same rules when the manifest is found from the
+     project's folder: it keeps the other sections' files, refuses `--rebuild` (exit 2) and leaves the mark.
    - The run prints its scope **capped at 20 paths** plus the count, then the
      stage lines and a `Done.` summary. `--dry-run` lists every scope entry and
      indexes nothing -- use it when you need the whole closure.

@@ -86,6 +86,7 @@ function DoExport(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.FileTime, Winapi.Windows, DRagLint.Core.OutputEncoding, Winapi.ShellAPI, System.SysUtils,
   System.Classes, System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils,
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, System.Character, Data.DB,
@@ -208,7 +209,7 @@ begin
       V.AddPair('name', R.ValueName);
       Vals.AddElement(V);
     end; // for
-    AOut.WriteLine(Doc.Format(2));
+    AOut.WriteLine(JsonDocText(Doc));
   finally
     Doc.Free;
   end; // try
@@ -651,7 +652,7 @@ begin
           Inc(Rows);
           Q.Next;
         end;
-        Writeln(JArr.Format(2));
+        Writeln(JsonDocText(JArr));
       finally
         JArr.Free;
       end; // try

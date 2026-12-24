@@ -76,6 +76,7 @@ function DoShutdown(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   Winapi.Windows, System.SysUtils, System.IOUtils, System.NetEncoding, System.JSON, System.StrUtils,
   System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Stan.Async, FireDAC.DApt,
   TreeSitter, DRagLint.Core.EngineHold, DRagLint.Core.ControlChannel;
@@ -158,7 +159,7 @@ begin
         JRoot.AddPair('seconds_left', TJSONNumber.Create(Left));
         JRoot.AddPair('sentinel'    , EngineHoldFilePath);
         JRoot.AddPair('holds'       , HoldsJson);
-        Writeln(JRoot.Format(2));
+        Writeln(JsonDocText(JRoot));
       finally
         JRoot.Free;
       end;
@@ -192,7 +193,7 @@ begin
         JRoot.AddPair('seconds_left', TJSONNumber.Create(Left));
         JRoot.AddPair('owner'       , if AArgs.IndexAll then '*' else Owner);
         JRoot.AddPair('holds'       , HoldsJson);
-        Writeln(JRoot.Format(2));
+        Writeln(JsonDocText(JRoot));
       finally
         JRoot.Free;
       end;
@@ -224,7 +225,7 @@ begin
       JRoot.AddPair('sentinel'    , EngineHoldFilePath);
       JRoot.AddPair('owner'       , Owner);
       JRoot.AddPair('holds'       , HoldsJson);
-      Writeln(JRoot.Format(2));
+      Writeln(JsonDocText(JRoot));
     finally
       JRoot.Free;
     end;

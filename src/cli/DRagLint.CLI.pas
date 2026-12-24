@@ -89,6 +89,7 @@ function Run: Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.FileTime,
   Winapi.Windows
   , DRagLint.CLI.HeapMM { 2.1 PARWALK2: HeapMemoryManagerInstalled for the profile line }
@@ -1063,6 +1064,18 @@ const
     finalization-after-dependency walk the unit order from the .dpr's uses list (an index holding no .dpr has no root and yields
     nothing, DRagLint.Lint.InitSections). Read from the collectors, pinned by DLT.V250dprlessrules25. A .dpk is not a root. }
   PROGRAM_FILE_RULES: array[0..2] of string = ('unit-used-by-no-unit', 'init-order-hazard', 'finalization-after-dependency');
+
+/// <summary>True when the command line's verb takes --save (2.6 KNOWN26).</summary>
+/// <param name="AVerb">The verb, ParamStr(1).</param>
+/// <returns>True for compare, metrics, repo update-orm and repo gen-dataservice; every other verb ignored the switch
+/// without a word, so ParseArgs refuses it there.</returns>
+function SaveFlagTaken(const AVerb: string): Boolean;
+begin
+  Result:= MatchText(AVerb, ['compare', 'metrics']);
+  if SameText(AVerb, 'repo') then
+    for var K: Integer:= 2 to ParamCount do
+      Result:= Result or MatchText(ParamStr(K), ['update-orm', 'gen-dataservice']);
+end;
 
 /// <summary>Prints the own help of a menu verb (menu-tree --help / menu-drift --help): the `help` line of its surface in features\entries\menu-tree.json, not the global banner.</summary>
 /// <param name="AVerb">menu-tree or menu-drift.</param>
@@ -2266,7 +2279,12 @@ begin
     end
     else if (A = '--out-root') and (i < ParamCount) then begin Inc(i); Result.CompareOutRoot:= ParamStr(i); end // dl:ok multiple-statements-per-line@6fd9 -- REVIEWED 2026-10-26: the ParseArgs one-line value-flag arm shape shared by every sibling arm
     else if A = '--auto' then Result.CompareAuto:= True
-    else if A = '--save' then Result.CompareSave:= True
+    else if A = '--save' then
+    begin
+      if not SaveFlagTaken(Result.Command) then
+        raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A + ' (only compare, metrics, repo update-orm and repo gen-dataservice take it)');
+      Result.CompareSave:= True;
+    end
     else if A = '--update-doc' then Result.UpdateDoc:= True
     { 1.53 SETTINGS-CORE: settings key/value words and --local are read from ParamStr by DRagLint.CLI.Settings }
     else if (Result.Command = 'settings') and ((A = '--local') or not A.StartsWith('--')) then begin end
@@ -4533,6 +4551,10 @@ resourcestring { 2.6 INDEXTAIL26-2: sections that share one database }
   RSharedRebuildRefused = 'ERROR: --rebuild refused: %s is shared with section(s) %s, which this run does not build.';
   RSharedRebuildAll     = '  To rebuild the whole database:     index --all%s --only "%s" --rebuild';
   RSharedReparseNamed   = '  To re-parse only what you named:   index --all%s --only "%s" --force-reparse';
+  RSharedRebuildWhy     = '  --rebuild clears the WHOLE database before the walk, so the files of those sections would be lost. Nothing was changed.';
+  RSharedReparseProject = '  To re-parse only this project:     index --project "%s" --db "%s" --force-reparse';
+  RSharedOutsideClosure = 'scope: %d indexed file(s) are outside this project''s compile closure (NOT evicted -- the database is shared with section(s) %s).';
+  RSharedMarkStays      = 'note: %s stays marked as an unfinished rebuild: it is shared by several sections. Finish it with: index --all --only "%s"';
   RSharedMarkNotCleared = 'ERROR: %s: the rebuild_in_progress mark could not be cleared: %s: %s';
 
 var
@@ -4750,6 +4772,83 @@ begin
   finally
     Resolver.Free;
   end;
+end;
+
+/// <summary>Adds what the other sections on a database cover to an eviction scope (2.6 INDEXTAIL26-2, KNOWN26).</summary>
+/// <param name="APeers">The other sections (SharedDbPeers or ProjectRunPeers); nil adds nothing.</param>
+/// <param name="AStore">The shared database.</param>
+/// <param name="AParser">The run's Delphi parser; a folder section's walk needs it to know the file types.</param>
+/// <param name="ADocs">The run's documentation settings.</param>
+/// <param name="ABuildConfig">The run's --config-name, or empty.</param>
+/// <param name="AScope">The run's own files; the peers' files are appended.</param>
+/// <returns>False when a peer's project resolved no source (said on stdout): what it covers is then unknown, so the
+/// caller must not evict.</returns>
+function AddPeerFiles(const APeers: TArray<TPlanSection>; const AStore: ISymbolStore; const AParser: IParser;
+  const ADocs: TDocConfig; const ABuildConfig: string; var AScope: TArray<string>): Boolean;
+begin
+  Result:= True;
+  for var Peer: TPlanSection in APeers do
+    if Peer.Mode = smClosure then
+    begin
+      var PeerFiles: TArray<string>;
+      if not ProjectSectionFiles(Peer, SectionIndexBuild(Peer, ABuildConfig).Platform, PeerFiles) then
+      begin
+        Result:= False;
+        Writeln(Format(RSharedNothingEvicted, [Peer.Name]));
+      end;
+      AScope:= AScope + PeerFiles;
+    end
+    else
+    begin
+      var Walker: IIndexer:= TIndexer.Create(AStore,
+        [AParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], ADocs);
+      AScope:= AScope + FolderSectionFiles(Peer, Walker);
+    end;
+end;
+
+/// <summary>The names of the manifest's sections that write a database (2.6 KNOWN26).</summary>
+/// <param name="AManifest">The manifest the run loaded.</param>
+/// <param name="ADb">The database, in any spelling.</param>
+/// <returns>The names in manifest order.</returns>
+function ManifestSectionsOnDb(const AManifest: TIndexManifest; const ADb: string): TArray<string>;
+begin
+  Result:= nil;
+  for var Sec: TIndexSection in AManifest.Sections do
+    if SameFileName(ExpandFileName(ExpandSectionDb(AManifest, Sec)), ExpandFileName(ADb)) then Result:= Result + [Sec.Name];
+end;
+
+/// <summary>The manifest's other sections on the database an `index --project` run writes (2.6 KNOWN26).</summary>
+/// <param name="AManifest">The manifest the run loaded.</param>
+/// <param name="ADb">The database the run writes.</param>
+/// <param name="AProject">The project it indexes; the section of exactly this project (.dpr or .dproj) is not a peer.</param>
+/// <returns>The peers in plan order; nil unless at least two sections name the database.</returns>
+/// <remarks>The --project form of SharedDbPeers. A database only one section names is that project's own, whatever
+/// project is indexed into it: the project_tag check speaks for that case.</remarks>
+function ProjectRunPeers(const AManifest: TIndexManifest; const ADb, AProject: string): TArray<TPlanSection>;
+begin
+  Result:= nil;
+  if Length(ManifestSectionsOnDb(AManifest, ADb)) < 2 then Exit; { the usual case costs no plan }
+  var Own: string:= ChangeFileExt(ExpandFileName(AProject), '');
+  var Resolver: DRagLint.Project.Resolver.TProjectResolver:= DRagLint.Project.Resolver.TProjectResolver.Create;
+  try
+    for var Item: TPlanSection in PlanBuildable(ResolvePlan(AManifest, nil, Resolver)) do
+      if SameFileName(ExpandFileName(Item.DbPath), ExpandFileName(ADb)) and
+         not ((Item.Mode = smClosure) and (Length(Item.Roots) = 1) and SameFileName(ChangeFileExt(ExpandFileName(Item.Roots[0]), ''), Own)) then
+        Result:= Result + [Item];
+  finally
+    Resolver.Free;
+  end;
+end;
+
+/// <summary>The names of plan sections, comma-separated, each once.</summary>
+/// <param name="AItems">The sections; a library section has one item per platform.</param>
+/// <returns>The names in plan order.</returns>
+function SectionNamesText(const AItems: TArray<TPlanSection>): string;
+begin
+  var Names: TArray<string>:= nil;
+  for var Item: TPlanSection in AItems do
+    if not MatchText(Item.Name, Names) then Names:= Names + [Item.Name];
+  Result:= string.Join(',', Names);
 end;
 
 function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@3f75, cyclomatic-complexity@0db5, method-too-long@2d6b, too-many-parameters@5cab -- REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail
@@ -5183,23 +5282,7 @@ begin
       evicted then, for the reason given above for this section's own dead projects. }
     var PeersKnown: Boolean:= True;
     if (Length(DeadProjects) = 0) and (Length(SectionScope) > 0) then
-      for var Peer: TPlanSection in Peers do
-        if Peer.Mode = smClosure then
-        begin
-          var PeerFiles: TArray<string>;
-          if not ProjectSectionFiles(Peer, SectionIndexBuild(Peer, ABuildConfig).Platform, PeerFiles) then
-          begin
-            PeersKnown:= False;
-            Writeln(Format(RSharedNothingEvicted, [Peer.Name]));
-          end;
-          SectionScope:= SectionScope + PeerFiles;
-        end
-        else
-        begin
-          var Walker: IIndexer:= TIndexer.Create(Store,
-            [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], ADocs);
-          SectionScope:= SectionScope + FolderSectionFiles(Peer, Walker);
-        end;
+      PeersKnown:= AddPeerFiles(Peers, Store, DParser, ADocs, ABuildConfig, SectionScope);
     if (Length(DeadProjects) = 0) and PeersKnown and (Length(SectionScope) > 0) then
     begin
       Evicted:= Store.EvictOutOfScopeFiles(EvictRoots, SectionScope, ANoPrune);
@@ -5798,7 +5881,7 @@ begin
     Result:= True;
     Writeln(ErrOutput, Format(RSharedRebuildRefused,
       [AItems[K].DbPath, string.Join(', ', Others)]));
-    Writeln(ErrOutput, '  --rebuild clears the WHOLE database before the walk, so the files of those sections would be lost. Nothing was changed.');
+    Writeln(ErrOutput, RSharedRebuildWhy);
     Writeln(ErrOutput, Format(RSharedRebuildAll, [Common, string.Join(',', All)]));
     Writeln(ErrOutput, Format(RSharedReparseNamed, [Common, string.Join(',', Named)]));
   end;
@@ -6045,7 +6128,7 @@ begin
     begin
       JRoot:= PlanToJson(Manifest, Plan, AArgs.BuildConfig);
       try
-        Writeln(JRoot.Format(2));
+        Writeln(JsonDocText(JRoot));
       finally
         JRoot.Free;
       end;
@@ -7637,6 +7720,18 @@ begin
     end;
   end;
 
+  { 2.6 KNOWN26: the protections `index --all` has for a database that several sections share (INDEXTAIL26). }
+  var RunPeers: TArray<TPlanSection>:= nil;
+  if AArgs.ProjectPath <> '' then RunPeers:= ProjectRunPeers(TargetManifest, ResolvedDb, AArgs.ProjectPath);
+  if AArgs.Rebuild and (Length(RunPeers) > 0) and TFile.Exists(ResolvedDb) then
+  begin
+    Writeln(ErrOutput, Format(RSharedRebuildRefused, [ResolvedDb, SectionNamesText(RunPeers)]));
+    Writeln(ErrOutput, RSharedRebuildWhy);
+    Writeln(ErrOutput, Format(RSharedRebuildAll, ['', string.Join(',', ManifestSectionsOnDb(TargetManifest, ResolvedDb))]));
+    Writeln(ErrOutput, Format(RSharedReparseProject, [AArgs.ProjectPath, ResolvedDb]));
+    Exit(2);
+  end;
+
   { #17: another run owns this database. --dry-run writes nothing (an in-memory
     store), so it never takes the lock and runs beside a writer. }
   if (not AArgs.DryRun) and (not AcquireIndexLock(ResolvedDb)) then Exit(2);
@@ -8233,6 +8328,8 @@ begin
       CondIn.SearchPaths:= IdxSearchPaths;
       CondIn.Scope      := Folders;
       CondIn.DryEvict   := AArgs.NoPrune;
+      for var Peer: TPlanSection in RunPeers do
+        if Peer.Mode = smClosure then CondIn.KeepOthers:= True; { 2.6 KNOWN26: its copies are in the same project_copies table }
       { 1.70 LIBSPEED: a NEW index bound against named libraries may take the copies' finished rows from a seed }
       if DbWasEmpty and not AArgs.Watch and not AArgs.ForceReparse and not AArgs.Rebuild then
       begin
@@ -8365,7 +8462,12 @@ begin
           end;
         end;
       end;
-      var Evicted: TArray<string>:= Store.EvictOutOfScopeFiles(EvictRoots, InScope, DrySweep);
+      { 2.6 KNOWN26: what the other sections on this database cover is in scope too. Their files are listed only when
+        a dry sweep finds something to evict, so an unchanged run (and every --watch tick) costs one query. }
+      var PeersKnown: Boolean:= True;
+      if (Length(RunPeers) > 0) and (Length(Store.EvictOutOfScopeFiles(EvictRoots, InScope, True)) > 0) then
+        PeersKnown:= AddPeerFiles(RunPeers, Store, Parser, AArgs.Docs, AArgs.BuildConfig, InScope);
+      var Evicted: TArray<string>:= if PeersKnown then Store.EvictOutOfScopeFiles(EvictRoots, InScope, DrySweep) else nil;
       Inc(SweptRows, Length(Evicted));
       if Length(Evicted) > 0 then
       begin
@@ -8412,7 +8514,9 @@ begin
           if not ClosureSet.ContainsKey(LowerCase(Stamp.Path)) then
             Outside:= Outside + [Stamp.Path];
         Store.SetMetaValue(OUT_OF_CLOSURE_KEY, IntToStr(Length(Outside)));
-        if Length(Outside) > 0 then
+        if (Length(Outside) > 0) and (Length(RunPeers) > 0) then
+          Writeln(Format(RSharedOutsideClosure, [Length(Outside), SectionNamesText(RunPeers)]))
+        else if Length(Outside) > 0 then
         begin
           Writeln(Format('scope: %d indexed file(s) are outside this project''s compile closure ' +
             '(NOT evicted -- they lie outside every eviction root; pass --rebuild to drop them):',
@@ -8551,7 +8655,11 @@ begin
       stamp waits until here rather than happening before the walk. }
     if AArgs.ResolveOnly then CommitAfterResolveOnly(Store, not NoPp, PpPlatform, IdxCfgLimb)
     else if OneFile.Applies then FinishOneFileRun(Store, not NoPp, PpPlatform, IdxCfgLimb)
-    else CommitIndexerFingerprint(Store, not NoPp, PpPlatform, IdxCfgLimb);
+    { 2.6 KNOWN26: one project cannot say that a rebuild of a SHARED database is over. A --rebuild that reaches this
+      point created the database, so there it can. }
+    else CommitIndexerFingerprint(Store, not NoPp, PpPlatform, IdxCfgLimb, (Length(RunPeers) > 0) and not AArgs.Rebuild);
+    if (Length(RunPeers) > 0) and (Store.GetMetaValue(REBUILD_IN_PROGRESS_META_KEY) <> '') then
+      Writeln(ErrOutput, Format(RSharedMarkStays, [ResolvedDb, string.Join(',', ManifestSectionsOnDb(TargetManifest, ResolvedDb))]));
     { --watch: ResolverStale was read ONCE, before the loop. This tick derived
       the edges with the current resolver and stamped it, so a later tick must
       not clear every edge again (it did, on every tick of a new or restamped DB,
@@ -10442,7 +10550,7 @@ begin
         JObj.AddPair('place', MatchPlaces[I]); { v156 TS-N }
         JArr.AddElement(JObj);
       end;
-      Writeln(JArr.Format(2));
+      Writeln(JsonDocText(JArr));
     finally
       JArr.Free;
     end; // try
@@ -10806,7 +10914,7 @@ begin
         JObj.AddPair('confidence'  , Rt.Confidence );
         JRt.AddElement(JObj);
       end;
-      Writeln(JRt.Format(2));
+      Writeln(JsonDocText(JRt));
     finally
       JRt.Free;
     end;
@@ -10935,7 +11043,7 @@ begin
         end; // for Span
       end; // for Stamp
     end; // for DbPath
-    if AArgs.AsJson then Writeln(JOut.Format(2))
+    if AArgs.AsJson then Writeln(JsonDocText(JOut))
     else
     begin
       if Length(KeyOrder) > 1 then
@@ -11242,7 +11350,7 @@ begin
             Writeln(Format('    %s.%s = %s  (%s:%d)  [%s]', [Caller, B.PropName, B.ValueText, B.FilePath, B.Line, DFM_BINDING_CONFIDENCE]));
           end;
         end;
-        if AArgs.AsJson then Writeln(JOut.Format(2))
+        if AArgs.AsJson then Writeln(JsonDocText(JOut))
         else if TotalCallers = 0 then Writeln('0 caller(s)')
         else Writeln(Format('%d callers (%s)', [TotalCallers, ResTally.ToText]));
         if (not AArgs.AsJson) and (Length(ResDfm) > 0) then
@@ -11358,7 +11466,7 @@ begin
           end;
         PlainDfm:= PlainDfm + StoreDfm;
       end; // for
-      if AArgs.AsJson then Writeln(JRefs.Format(2))
+      if AArgs.AsJson then Writeln(JsonDocText(JRefs))
       else
       begin
         Writeln(Format('%d caller(s)%s%s', [TotalRefs, (if RefTally.ToText <> '' then ' (' + RefTally.ToText + ')' else ''),
@@ -11435,7 +11543,7 @@ begin
             JO.AddPair('of'  , AArgs.OfName);
             JO.AddPair('is_descendant', TJSONBool.Create(IsDesc));
             JO.AddPair('implements'   , TJSONBool.Create(Impl  ));
-            Writeln(JO.Format(2));
+            Writeln(JsonDocText(JO));
           finally JO.Free; end;
         end
         else Writeln(Format('%s descends %s: %s; implements: %s', [AArgs.Name, AArgs.OfName, BoolToStr(IsDesc, True), BoolToStr(Impl, True)]));
@@ -11467,7 +11575,7 @@ begin
             Arr.AddElement(AO);
           end;
           JO.AddPair('ancestors', Arr);
-          Writeln(JO.Format(2));
+          Writeln(JsonDocText(JO));
         finally JO.Free; end;
       end // if
       else
@@ -11496,7 +11604,7 @@ begin
       Exit(0);
     end; // for DbPath
 
-    if AArgs.AsJson then Writeln(Format('{"name":"%s","ancestors":[]}', [AArgs.Name]))
+    if AArgs.AsJson then Writeln(Format('{"name":"%s","ancestors":[]}', [JsonEscape(AArgs.Name)]))
     else Writeln('type not found: ', AArgs.Name);
     Exit(1);
   end; // if
@@ -11541,7 +11649,7 @@ begin
           var Arr:= TJSONArray.Create;
           for var Nm in Names do Arr.Add(Nm);
           JO.AddPair('descendants', Arr);
-          Writeln(JO.Format(2));
+          Writeln(JsonDocText(JO));
         finally JO.Free; end;
       end
       else
@@ -11572,7 +11680,7 @@ begin
       try
         JO.AddPair('name', AArgs.Name);
         JO.AddPair('category', Cat);
-        Writeln(JO.Format(2));
+        Writeln(JsonDocText(JO));
       finally JO.Free; end;
     end
     else Writeln(Format('%s: %s', [AArgs.Name, Cat]));
@@ -12081,7 +12189,7 @@ begin
         JObj.AddPair('depth', TJSONNumber.Create(Rg.Depth));
         JArr.AddElement(JObj);
       end;
-      WriteStdoutDocument(JArr.Format(2) + sLineBreak); // after every stderr byte (T2i R18)
+      WriteStdoutDocument(JsonDocText(JArr) + sLineBreak); // after every stderr byte (T2i R18)
     finally
       JArr.Free;
     end; // try
@@ -12156,7 +12264,7 @@ begin
         for var P: string in PROJECT_LEVEL_RULES do JProject.Add(P);
         JRoot.AddPair('project_level', JProject);
       end;
-      Writeln(JRoot.Format(2));
+      Writeln(JsonDocText(JRoot));
     finally
       JRoot.Free;
     end; // try
@@ -12509,7 +12617,7 @@ begin
       JU.AddPair('other' , TJSONNumber.Create(Length(Unbound.Other)));
       JRoot.AddPair('unbound', JU);
       JRoot.AddPair('note', NOTE_DIRECTIONS);
-      Writeln(JRoot.Format(2));
+      Writeln(JsonDocText(JRoot));
     end
     else
     begin
@@ -12854,7 +12962,7 @@ begin
         CapGroup('events'       , JEvents, JTotals);
         CapGroup('dfm_bindings' , JDfm   , JTotals);
       end;
-      Writeln(JRoot.Format(2));
+      Writeln(JsonDocText(JRoot));
     end
     else
     begin
@@ -12929,7 +13037,7 @@ begin
         JArr.AddElement(JObj);
       end;
       JRoot.AddPair('chunks', JArr);
-      Writeln(JRoot.Format(2));
+      Writeln(JsonDocText(JRoot));
     finally
       JRoot.Free;
     end; // try
@@ -14037,7 +14145,7 @@ begin
     an unknown name raises ELintConfigError in TTaintRules.LoadConfig }
   if AArgs.TaintProfile <> '' then
   begin
-    Result.TaintJson:= Result.TaintJson + ['{"profile":"' + AArgs.TaintProfile.Replace('\', '\\').Replace('"', '\"') + '"}'];
+    Result.TaintJson:= Result.TaintJson + ['{"profile":"' + JsonEscape(AArgs.TaintProfile) + '"}'];
   end;
   if ProjSettings <> nil then Result.ApplyProjectSettings(ProjSettings.AsBool('taint.envSource'));
   finally
@@ -16524,7 +16632,7 @@ begin
             AddRenameJson(JObj, Rename.Plans, F);
             JArr.AddElement(JObj);
           end;
-          Writeln(JArr.Format(2));
+          Writeln(JsonDocText(JArr));
         finally
           JArr.Free;
         end; // try
@@ -16681,7 +16789,7 @@ begin
       var NJson: TJSONArray:= TJSONArray.Create;
       try
         for var NRow: TJSONObject in NoticeRows do NJson.AddElement(TJSONObject(NRow.Clone));
-        WriteOutputFile(AArgs.NoticesFile, NJson.Format(2) + sLineBreak);
+        WriteOutputFile(AArgs.NoticesFile, JsonDocText(NJson) + sLineBreak);
       finally
         NJson.Free;
       end;
@@ -16734,7 +16842,7 @@ begin
           Copy23.RemovePair('kind').Free;
           JArr.AddElement(Copy23);
         end;
-      EmitFindingsDoc(AArgs, JArr.Format(2));
+      EmitFindingsDoc(AArgs, JsonDocText(JArr));
     finally
       JArr.Free;
     end; // try
@@ -19727,6 +19835,7 @@ begin
         var FileCtx: TV151FileCtx:= TV151FileCtx.Make(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore, NarrowRule);
         if (FlowStore <> nil) or (AArgs.ProjectPath <> '') then
           FileCtx.ProgramHasConsole:= ProgramConsoleProbe(FlowStore, FlowDb, AArgs.ProjectPath);
+        FileCtx.Keep:= GateKept; { 2.6 KNOWN26: as in lint-all; without it the lanes ran every rule and --disable only hid the findings }
         for F in TV151Dispatch.CheckFile(FileCtx) do
           if (NarrowRule = '') or SameText(NarrowRule, F.RuleId) then Findings:= Findings + [F];
       end;
@@ -24419,7 +24528,7 @@ begin
         JOff.AddPair('changed'   , TJSONBool.Create(False));
         JOff.AddPair('added'     , TJSONArray.Create);
         JOff.AddPair('reason', 'no "exceptions" block in the lint config -- the feature is off');
-        Writeln(JOff.Format(2));
+        Writeln(JsonDocText(JOff));
       finally
         JOff.Free;
       end;
@@ -24605,7 +24714,7 @@ begin
           JAdd.AddElement(JE);
         end;
         JRoot.AddPair('added', JAdd);
-        Writeln(JRoot.Format(2));
+        Writeln(JsonDocText(JRoot));
       finally
         JRoot.Free;
       end;
@@ -25009,7 +25118,7 @@ begin
       JObj.AddPair('end_col', TJSONNumber.Create(F.EndCol));
       JObj.AddPair('message', F.Message);
     end;
-    Result:= JArr.Format(2);
+    Result:= JsonDocText(JArr);
   finally
     JArr.Free;
   end;
@@ -25378,11 +25487,11 @@ begin
         var GoneJson: TJSONArray:= TJSONArray.Create;
         try
           for var NRow: TJSONObject in GoneRows do GoneJson.AddElement(NRow.Clone as TJSONObject);
-          if AArgs.NoticesFile <> '' then WriteOutputFile(AArgs.NoticesFile, GoneJson.Format(2) + sLineBreak);
+          if AArgs.NoticesFile <> '' then WriteOutputFile(AArgs.NoticesFile, JsonDocText(GoneJson) + sLineBreak);
           if (AArgs.AsJson or SameText(AArgs.Format, 'json')) and AArgs.NoticesInFindings then
           begin
             for var LRow: TJSONValue in GoneJson do (LRow as TJSONObject).RemovePair('kind').Free;
-            EmitFindingsDoc(AArgs, GoneJson.Format(2));
+            EmitFindingsDoc(AArgs, JsonDocText(GoneJson));
           end;
         finally
           GoneJson.Free;
@@ -28097,7 +28206,9 @@ end; // function
 { v0.47: ghost-recover -- on IDE startup, scan a project's hidden _D-RAG folder
   for ghost-check journals left by a crash mid-overlay and put the file back. To
   lose NOTHING without a prompt, the crash-time content (current on disk) is first
-  copied to _D-RAG\<unit>.crash-buffer, THEN the saved original is restored. }
+  copied to _D-RAG\<unit>.crash-buffer, THEN the saved original is restored.
+  Exit 1 when a file could not be restored (2.6 KNOWN26: it was 0 beside "FAILED to recover"); its journal stays,
+  so a later run tries again. A SKIP (the file was written since) is a decision, not a failure. }
 function DoGhostRecover(const AArgs: TArgs): Integer;
 var
   Root     : string        ;
@@ -28112,6 +28223,7 @@ var
   Journals : TArray<string>;
   Lines    : TArray<string>;
   Recovered: Integer       ;
+  Failed   : Integer       ;
   FtVal    : Int64         ;
   OvlFtStr : string        ;
   OvlFtVal : Int64         ;
@@ -28123,6 +28235,7 @@ begin
   if SameText(ExtractFileExt(Root), '.dproj') then Root:= ExtractFilePath(Root);
   DragDir:= TPath.Combine(Root, DRAG_HOME_DIR);
   Recovered:= 0;
+  Failed:= 0;
   if not TDirectory.Exists(DragDir) then begin Writeln('ghost-recover: nothing pending.'); Exit (0 ); end;
   try
     Journals:= TDirectory.GetFiles(DragDir, '*.ghost-journal');
@@ -28169,6 +28282,7 @@ begin
           on Ex: Exception do
           begin
             Writeln(ErrOutput, 'ghost-recover: WARNING: could not keep the crash-time content of ', UnitPath, ' at ', CrashBuf, ' (', Ex.Message, '); NOT restoring the original so nothing is lost.');
+            Inc(Failed);
             Continue;
           end;
         end;
@@ -28185,7 +28299,8 @@ begin
         Inc(Recovered);
         Writeln('Recovered ', UnitPath, ' (crash content kept at ', CrashBuf, ')');
       except  // dl:ok bare-except@ad49 -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
-        Writeln('FAILED to recover ', UnitPath);
+        Inc(Failed);
+        Writeln('FAILED to recover ', UnitPath, ' -- the original is kept at ', OrigBak);
       end; // try
     end // if
     else
@@ -28196,7 +28311,8 @@ begin
     end;
   end; // for
   Writeln(Format('ghost-recover: %d file(s) restored.', [Recovered]));
-  Result:= 0;
+  if Failed > 0 then Writeln(ErrOutput, Format('ERROR: ghost-recover: %d file(s) could NOT be restored; close what holds them and run it again.', [Failed]));
+  Result:= if Failed > 0 then 1 else 0;
 end; // function
 
 { ====================================================================== }
@@ -30238,7 +30354,7 @@ var
       JCnt.AddPair('deselected', TJSONNumber.Create(nDeselected));
       JRoot.AddPair('counts', JCnt);
 
-      Result:= JRoot.Format(2);
+      Result:= JsonDocText(JRoot);
     finally
       JRoot.Free;
     end;
@@ -32287,7 +32403,7 @@ begin
       var Cl: TJSONArray:= TJSONArray.Create;
       for var C: string in Res.Claimants do Cl.Add(C);
       O.AddPair('claimants', Cl);
-      Writeln(O.Format(2));
+      Writeln(JsonDocText(O));
     finally
       O.Free;
     end;
@@ -32524,7 +32640,7 @@ begin
               JO.AddPair('section', PClaimants[0]     );
               JO.AddPair('db'     , PDb               );
               JO.AddPair('repo'   , RepoLine          ); // 1.53 FR-SCHEMA: the resolved field repository, 'none' when there is none
-              Writeln(JO.ToString);
+              Writeln(JO.ToJSON);
             finally
               JO.Free;
             end;
@@ -34451,7 +34567,7 @@ begin
           JRoot.AddPair('coherence', JCoh);
         end;
 
-        Writeln(JRoot.Format(2));
+        Writeln(JsonDocText(JRoot));
       finally
         JRoot.Free;
       end; // try
@@ -34626,7 +34742,7 @@ begin
           JPlatArr.AddElement(JPlatObj);
         end; // for
         JRoot.AddPair('platforms', JPlatArr);
-        Writeln(JRoot.Format(2));
+        Writeln(JsonDocText(JRoot));
       finally
         JRoot.Free;
       end; // try

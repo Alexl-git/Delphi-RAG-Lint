@@ -95,6 +95,7 @@ function DoTodos(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   Data.DB, DRagLint.Core.Model, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, // dl:unit System.Classes accepted -- dupIgnore is the duplicate-handling const that travels with the TStringList this unit fills
   System.IOUtils, System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils,
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
@@ -809,7 +810,7 @@ begin
             JArr.AddElement(JObj);
             Inc(Removed);
           end;
-        Writeln(JArr.Format(2));
+        Writeln(JsonDocText(JArr));
       finally
         JArr.Free;
       end; // try
@@ -949,7 +950,7 @@ begin
           JObj.AddPair('body'   , T.Body   );
           JArr.AddElement(JObj);
         end;
-        Writeln(JArr.Format(2));
+        Writeln(JsonDocText(JArr));
       finally
         JArr.Free;
       end; // try

@@ -246,6 +246,7 @@ function EmitNoProjectPreview(const pVerb, pTarget: string): Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.Classes, System.JSON, System.IOUtils, System.Math, System.Generics.Collections;
 
 const
@@ -334,7 +335,7 @@ begin
       end;
     end;
     J.AddPair('apply_cmd', ApplyCmd);
-    Result:= J.Format(JSON_INDENT);
+    Result:= JsonDocText(J, JSON_INDENT);
   finally
     J.Free;
   end;

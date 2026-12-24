@@ -122,6 +122,7 @@ function BuildGainReport(const ALogPath, ASince: string; AAsJson: Boolean): stri
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.FileTime,
   System.DateUtils, System.Generics.Collections, System.IOUtils, System.JSON, System.Math;
 
@@ -306,7 +307,7 @@ begin
         Keys:= ByDay.Keys.ToArray;
         TArray.Sort<string>(Keys);
         for K in Keys do JDays.AddElement(TotalsToJson(ByDay[K], 'day', K));
-        Result:= JRoot.Format(2);
+        Result:= JsonDocText(JRoot);
       finally
         JRoot.Free;
       end; // try

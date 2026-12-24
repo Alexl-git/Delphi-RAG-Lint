@@ -161,7 +161,8 @@ function RunAiCredentialVerbFromCommandLine: Integer;
 begin
   var Argv: TArray<string>:= nil;
   for var I:= 2 to ParamCount do Argv:= Argv + [ParamStr(I)];
-  Result:= RunAiCredential(Argv, TAiWinCredentialStore.Create, ReadSecretFromConsole,
+  var Store: IAiCredentialStore:= TAiWinCredentialStore.Create; { a variable: an object created in the argument of a const interface parameter is never freed }
+  Result:= RunAiCredential(Argv, Store, ReadSecretFromConsole,
     procedure(pLine: string)
     begin
       Writeln(pLine);

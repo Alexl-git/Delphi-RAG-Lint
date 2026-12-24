@@ -47,9 +47,11 @@ begin
   Writeln('      never overwrites a present field and never writes verified.');
   Writeln('  dedupe-shared-verb --verb <verb> [--dry-run] [--repo <dir>]');
   Writeln('      strips the usage line and flags byte-identical to the entry named <verb> from every other entry''s cli surface of that verb;');
-  Writeln('  check [--level wellformed|full] [--repo <dir>] [--engine <exe>]');
+  Writeln('  check [--level wellformed|full] [--all] [--repo <dir>] [--engine <exe>]');
   Writeln('      the registry guard''s checks A-E; wellformed = check A only (no engine);');
-  Writeln('      full (default) adds the live surface (B, C), generated outputs (D) and staleness notes (E).');
+  Writeln('      full (default) adds the live surface (B, C), generated outputs (D) and staleness notes (E);');
+  Writeln('      --all lists every docs-stale entry, not the first 12. Without the plugin index the check fails,');
+  Writeln('      says so, and still runs the prose and staleness checks.');
   Writeln('      B/C compare FULL ide-menu paths read by the engine''s menu-tree verb (a moved item fails);');
   Writeln('      an engine without menu-tree falls back to the flat caption harvest (leaf-only, noted).');
   Writeln('      exits 1 when any check fails.');
@@ -373,6 +375,7 @@ var
   lRepo, lEngine, lArg, lLevelText, lNote: string;
   lI: Integer;
   lLevel: TCheckLevel;
+  lAllNotes: Boolean;
   lFindings: TArray<TFinding>;
   lF: TFinding;
   lNotes: TArray<string>;
@@ -380,11 +383,14 @@ begin
   lRepo := '';
   lEngine := '';
   lLevelText := 'full';
+  lAllNotes := False;
   lI := 0;
   while lI < Length(pArgs) do
   begin
     lArg := pArgs[lI];
-    if (lArg = '--repo') or (lArg = '--engine') or (lArg = '--level') then
+    if lArg = '--all' then  // dl:ok string-equality-comparison@0d24 -- REVIEWED 2026-12-24 KNOWN26: switches are case-sensitive in this tool, like the ones below
+      lAllNotes := True
+    else if (lArg = '--repo') or (lArg = '--engine') or (lArg = '--level') then
     begin
       Inc(lI);
       if lI >= Length(pArgs) then
@@ -426,7 +432,7 @@ begin
     lRepo := TPath.GetFullPath(lRepo);
     if lLevel = clFull then
       lEngine := ResolveEngine(lRepo, lEngine);
-    lFindings := RunCheckCommand(lRepo, lEngine, lLevel, lNotes);
+    lFindings := RunCheckCommand(lRepo, lEngine, lLevel, lNotes, lAllNotes);
     for lNote in lNotes do
       Writeln('  [NOTE] ', lNote);
     for lF in lFindings do

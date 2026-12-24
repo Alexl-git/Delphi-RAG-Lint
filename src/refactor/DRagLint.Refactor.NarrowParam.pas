@@ -239,6 +239,7 @@ function BuildNarrowEdits(const pStore: ISymbolStore; const pLibraries: TArray<I
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.Encoding, System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions,
   System.Generics.Collections, System.Generics.Defaults, System.Math, Winapi.Windows,
   FireDAC.Comp.Client,
@@ -1449,7 +1450,7 @@ var
         J.AddPair('schema', CSchema);
         J.AddPair('error', pMessage);
         J.AddPair('exit_code', TJSONNumber.Create(CExitError));
-        Writeln(J.Format(2));
+        Writeln(JsonDocText(J));
       finally
         J.Free;
       end;
@@ -1591,7 +1592,7 @@ begin
         for var W in Gate.Tx.Written do Written.Add(W);
       end;
       J.AddPair('exit_code', TJSONNumber.Create(Result));
-      Writeln(J.Format(2));
+      Writeln(JsonDocText(J));
     finally
       J.Free;
     end;
