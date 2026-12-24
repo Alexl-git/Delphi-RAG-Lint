@@ -626,6 +626,8 @@ uses
   DLT.Area.V231rtlfacts23 in 'areas\v231rtlfacts23\DLT.Area.V231rtlfacts23.pas',
   DLT.Area.V240idxsubrebuild24 in 'areas\v240idxsubrebuild24\DLT.Area.V240idxsubrebuild24.pas',
   DLT.V231rtlfacts23.LibFacts in 'areas\v231rtlfacts23\DLT.V231rtlfacts23.LibFacts.pas',
+  DLT.Area.V250hardcodedstr25 in 'areas\v250hardcodedstr25\DLT.Area.V250hardcodedstr25.pas',
+  DLT.V250hardcodedstr25.Shapes in 'areas\v250hardcodedstr25\DLT.V250hardcodedstr25.Shapes.pas',
   DLT.Area.V240qrules24 in 'areas\v240qrules24\DLT.Area.V240qrules24.pas',
   DLT.V240qrules24.Rules in 'areas\v240qrules24\DLT.V240qrules24.Rules.pas',
   DLT.Area.V240unusedunit24 in 'areas\v240unusedunit24\DLT.Area.V240unusedunit24.pas',
