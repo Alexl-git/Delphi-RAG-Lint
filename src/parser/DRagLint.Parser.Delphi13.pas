@@ -5081,6 +5081,17 @@ begin
     end;
     var VFirstIdx  : Integer:= -1;
     var VFirstQName: string := '';
+    { 2.5 THREADVARFLAG25: a variable of a `threadvar` block is marked from the tree (the declVars keyword), not
+      from the source text, so a conditional or commented-out keyword cannot mislead a reader. }
+    var VDirs  : string := '';
+    var VBlock : TTSNode:= ANode.Parent;
+    if (not VBlock.IsNull) and (VBlock.NodeType = 'declVars') then
+      for i:= 0 to VBlock.NamedChildCount - 1 do
+        if VBlock.NamedChild(i).NodeType = 'kThreadvar' then
+        begin
+          VDirs:= VAR_DIRECTIVE_THREADVAR;
+          Break;
+        end;
     for i:= 0 to ANode.NamedChildCount - 1 do
     begin
       var VChild:= ANode.NamedChild(i);
@@ -5098,7 +5109,7 @@ begin
       var VInType: Boolean:= (AParentSymbolIdx >= 0) and (AParentSymbolIdx < AState.Symbols.Count) and
         (AState.Symbols[AParentSymbolIdx].Kind in [skClass, skRecord, skInterface]);
       var VIdx: Integer:= AState.Emit(skVarDecl, VName, VQName, AParentSymbolIdx, VChild, VTypeText, if VInType then AState.CurrentVisibility else '',
-                             '', False, False, '', '', if VInType then AState.CurrentVisExplicit else True);
+                             '', False, False, '', VDirs, if VInType then AState.CurrentVisExplicit else True);
       if VFirstIdx < 0 then
       begin
         VFirstIdx  := VIdx;
