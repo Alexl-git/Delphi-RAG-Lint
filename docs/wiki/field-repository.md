@@ -115,6 +115,14 @@ still updates the other regions of the unit, lists it as
   A pipe, a file, no console or a redirected stderr (a script, an agent, a CI step, the IDE menu command) never waits: the
   region is kept and refused, the refusals are listed and the exit code is 1 after the other units were written.
 
+### The uses clauses (2.6)
+
+With `--db` (the project index) and `--library-db`, `update-orm` adds the units the text needs and removes the ones nothing
+needs. A removal needs every identifier of the unit to be known; one that is not is named:
+`uses ?-<unit> (kept: no unit is known for <name>)`. Local types of every form, local enumeration values and `Slice` count as known since 2.6.
+A name several units declare keeps every LISTED unit that declares it, and never adds another one: the unit last in the
+clause wins the name. A unit linked for its initialization, a unit no index knows and one named as a qualifier always stay.
+
 ### Hand code in a region without a hash (1.66)
 
 A marker without a hash cannot tell a hand edit by its hash, so `update-orm` reads the body line by line. A line is
@@ -123,7 +131,8 @@ parameters, `end; // procedure` tails, autodoc lines, `QRYLoad` / `FQryLoad` fie
 statement may be wrapped differently), or (2) it is one of the named TableTools line forms of that region
 (`ORM_LEGACY_LINE_FORMS`: `/// Summary here` placeholders, `fX:= X;` in 4, `X:= fX;` in 6, `fX:= Value.X;` in 5,
 `GetZNAME` / `SetZNAME`, the `if STmp <> '' then ...` key check of 8 / 9, `Result:= QRYLoad.RecordCount > 0;`, the
-client key guards and `CL-NEXTID` line). Any other line -- a hand statement, a changed string, a hand comment -- is hand
+client key guards and `CL-NEXTID` line), or (3) in region 3 the date default as written up to 2.5 (`StrToDateTime` and
+its siblings over the column's own default text, 2.6). Any other line -- a hand statement, a changed string, a hand comment -- is hand
 code: the region is kept byte for byte (still without a hash) and listed as
 `<file>: REFUSED region <id>, hand code in a region without a hash (<n> line(s) no generator form writes, the first: <line>); kept -- --overwrite-edited <id> overwrites it`.
 When region 9 of a `_SERVER` unit binds its timestamps through your own routine (`MyBind(QRYSave.Params[0], Obj.CREATEDON);`) and
@@ -253,6 +262,8 @@ Load with `Set1Byte(QRYLoad.ParamByName('X'), Obj.X.ToByte)`: the older `.AsByte
 without a hash as generator output and replaces it (on a copy of a production code base: all 31 such lines, no new
 REFUSED region). `current` is TableTools
 2026-05-19: `.Value`, `.AsWideMemo` (FB-338), `Set1Byte` for an enum, `Clear` when the timestamp `Year = 0`.
+A `TIMESTAMP WITH TIME ZONE` column is a record, so `current` sets it with `.AsSQLTimeStampOffset` and the same `Clear` since 2.6
+(`.Value` did not compile, E2010).
 
 **DATE, TIME, SMALLINT and text BLOB columns (2.5).** The generated query is prepared before its parameters are set, so FireDAC
 has already typed each parameter. Region 9 therefore writes `QRYSave.Params[n].Value:= Obj.X` for a `DATE`, `TIME` or
@@ -272,7 +283,9 @@ that no Windows date format changes: `'1899-12-30'` is `0`, `'2026-01-02 03:04:0
 `EncodeDate(2026, 1, 2) + EncodeTime(3, 4, 5, 0)`, and a `TSQLTimeStamp` column wraps it in `DateTimeToSQLTimeStamp(...)`. The
 keyword form (`DEFAULT TIMESTAMP '...'`, `DATE '...'`, `TIME '...'`) reads the same. Up to 2.4 the line was
 `StrToSQLTimeStamp('...')` / `StrToDateTime('...', FormatSettings)`, which raises `EConvertError` in `Create` unless the
-Windows short date is `yyyy-mm-dd`: run `update-orm` over units generated before. A literal in another form (`'01/02/2026'`)
+Windows short date is `yyyy-mm-dd`: run `update-orm` over units generated before. Since 2.6 Firebird's other numeric dates are
+constants too, read as the server reads them: `'01/02/2026'` and `'01-02-2026'` are 2 January, `'01.02.2026'` is 1 February,
+`'2026/01/02'` and `'2026.01.02'` are 2 January. A two-digit year (its century depends on the server's date) or a month name
 keeps the `StrToDateTime` line, and `CURRENT_TIMESTAMP`, `'NOW'` or no default stay `NullSQLTimeStamp` / `0`.
 
 `--timestamp-bind <Unit>.<Routine>` (2.5, opt-in, `update-orm` and `gen-dataservice`) hands every `TSQLTimeStamp`
@@ -292,6 +305,83 @@ the option AND without a setting, `update-orm` REFUSES a unit whose region 9 alr
 `<Routine>(<query>.Params[n], <obj>.X);`) instead of putting `.AsSQLTimeStamp` back: the REFUSED line names the routine and
 the two ways out (`--timestamp-bind <Unit>.<Routine>`, or `none` to revert on purpose); an `--apply` run exits 1.
 
+**A binding per domain (2.6).** `--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."` (opt-in, repeatable; `gen-orm`,
+`update-orm`, `gen-dataservice`, `gen-orm-tests`) says how the generators treat every column whose Firebird domain is
+`<DOMAIN>`. The generator knows no domain name of its own: without a binding the output does not change by a byte.
+
+| key | value | effect |
+|---|---|---|
+| `type` | `<Unit>.<Type>` | the type of the property `X` in the class and the interface |
+| `read` | `<Unit>.<Function>` | `function(const Stored: S): T`, used by the getter |
+| `write` | `<Unit>.<Function>` | `function(const Value: T): S`, used by the setter |
+| `same` | `<Unit>.<Function>` | `function(const A, B: T): Boolean`: the setter leaves an equal value alone, the generated tests compare with it |
+| `reset` | `<Unit>.<Function>` | `function: S`, the value of a new object (region 3), instead of the column default |
+| `save` | `<Unit>.<Routine>` | `procedure(Param: TFDParam; const Value: S)`, binds the save parameter of region 9 |
+
+`S` is the stored type of the column, `T` the bound type. `type`, `read`, `write` and `same` come together; `reset`, `save`
+and `same` also work alone. An example with a duration stored as days in a `DOUBLE PRECISION` domain:
+
+```text
+drag-lint repo update-orm --repo orders.dlrepo --code-dir ORM --server-dir SERVER --save --apply
+  --domain-bind "D_WORKTIME:type=System.TimeSpan.TTimeSpan;read=uDurations.DaysToSpan;write=uDurations.SpanToDays;same=uDurations.SameSpan"
+```
+
+(one command line). The column `SPENT D_WORKTIME` is now `property SPENT: TTimeSpan`. The field `fSPENT`, the database, the dataset and the
+binary streams stay `Double`: load, save, `Assign` and the generated tests go through the extra public property
+`SPENT_Stored: double`, so a load followed by a save writes back the same bits, and setting `SPENT` to the value it already
+shows does not mark the object modified. The units of the type and the functions go into the uses clauses.
+
+The functions are yours. For days in a `Double` these keep every value a form shows:
+
+```pascal
+function DaysToSpan(const Days: Double): TTimeSpan;    // not TTimeSpan.FromDays: it rounds to whole milliseconds
+begin
+  Result:= TTimeSpan.FromTicks(Round(Days * TTimeSpan.TicksPerDay));
+end;
+
+function SpanToDays(const Span: TTimeSpan): Double;    // not Span.TotalDays: its last bits differ
+begin
+  Result:= Span.Ticks / TTimeSpan.TicksPerDay;
+end;
+
+function SameSpan(const A, B: TTimeSpan): Boolean;
+begin
+  Result:= A.Ticks = B.Ticks;
+end;
+```
+
+0 days is `TTimeSpan.Zero` in both directions. The binding is a setting, not DDL: `repo ddl` does not write it, so a new
+repository filled by `seed-fb` needs the option once.
+
+`--save` with `--apply` stores the binding in the repository (DL_META `domain_bind:<DOMAIN>`); it survives `refresh-schema`,
+`migrate`, `backup` and `restore`, and later runs need no option. A binding reaches a column through its `DOMAIN_NAME`: when
+`refresh-schema`, `seed-fb` or `import-fields` takes a bound domain away from a column (the script or database no longer
+uses it there), the run warns, also as a dry run: `W_DOMAIN_CHANGED <TABLE>.<FIELD>: domain <D> -> <new>` with the binding. `repo info` lists it (`domain binding: ...`, `--json`:
+`domainBindings`). A binding given on the command line replaces the whole saved binding of its domain for that run.
+`<DOMAIN>:none --save --apply` gives the plain code back; `none` stays stored. When a unit already uses a binding and
+neither the option nor the repository names it, `update-orm` REFUSES the unit, names the column and the option, and
+exits 1 with `--apply`.
+
+Refused by name, before anything is written: an unknown key or domain, an incomplete `type` / `read` / `write` / `same` set, a
+value that is no `<Unit>.<Name>`, a `type` for a key column, for a stored type that is no plain value (text, blob) or beside a
+column named `X_STORED`, and a `save` for a `TIMESTAMP` domain while `--timestamp-bind` or its setting is active. A column with an
+enumeration type keeps it; one `note:` line names such columns.
+
+**Instants: `TIMESTAMP WITH TIME ZONE` (2.6).** Such a column is a `TSQLTimeStampOffset`, loaded and saved through
+`AsSQLTimeStampOffset` only, in either save form; `AsDateTime` would lose the offset. The object, the binary streams and the
+database keep the offset, so 01:10 -05:00 and 01:10 -06:00 of an autumn night stay two values.
+
+- *New object.* A default with a fixed zone (`'1899-12-30 00:00:00 UTC'`, `GMT`, `+05:30`) is a constant in region 3:
+  `DateTimeToSQLTimeStampOffset(0, 0, 0)`. A default without a zone, with a region name or with `-00:30` has no such constant:
+  the field starts as `NullSQLTimeStampOffset`, which cannot be saved in the legacy save form (`current` stores NULL). Give
+  the domain a `reset` function then.
+- *Save.* Firebird keeps 0.1 ms and a region name (`America/Chicago`); FireDAC gives the object neither. So region 9A of a table
+  with such a column (outside its key) is a `MERGE` instead of `UPDATE OR INSERT`: when the stored value is in the same
+  millisecond and has the same offset as the one being saved, the stored value stays. Any other value is written, with whole
+  milliseconds and an offset. Regions of tables without such a column do not change.
+- *Compare.* The generated tests compare the moment in UTC (or with the `same` function of the domain) and check the offset on
+  its own after every round trip.
+- Do not store offsets from -00:59 to -00:01: FireDAC reads them with the wrong sign.
 **Enumerations with explicit ordinals (2.5).** `gen-orm`, `update-orm` and `gen-dataservice` read the enumeration
 source `MSCTYPES.PAS` from the code folder or its parent (for example `--code-dir COMMON\OBJECTS` finds `COMMON\MSCTYPES.PAS`;
 read only, never changed). An enumeration declared there with ordinals that are not exactly 0..n -- `stNone = -1`,
@@ -627,8 +717,8 @@ the same family as the plain table view: one set of column properties, the extra
 
 ```
 drag-lint repo import-fields --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin]
-  [--table <T>[,...]] [--table-prefix <P>] [--zone <Z>] (--repo <file> | --project <project file>)
-  [--apply | --select <id file>] [--json]
+  [--table <T>[,...]] [--table-prefix <P>] [--zone <Z>] [--text-size <T.F|DOMAIN>=<n|text|none>[,...]]
+  (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]
 ```
 
 fills (empty repository) or refreshes the repository from the tables a data module describes -- a Paradox folder, a
@@ -661,7 +751,23 @@ inserts and updates, unchecked deletes, `--apply` / `--select`. No row data move
   writes these hand-kept columns.
 * **Exit codes.** 0 done (a dry run included), 1 failure, 2 refused (`repo import-fields: REFUSED <code> <kind> <table>: <message>`), 3 unknown flag.
 
-* **Not built yet (2.5).** (a) A per-column override of the text bucket (`VARCHAR(n)` vs `BLOB SUB_TYPE TEXT`): the shape (a `--text-size <TABLE>.<FIELD>=<n|text>` flag or a `--type-file`, and whether it survives a refresh) is an open owner / ORM question. (b) Reporting an existing non-conforming generator and offering rename / reuse: import-fields moves no rows, so the check belongs to the migration / `repo regen-build` step. (c) Excel `display_format` / `width` keys come with the XLSXMETA25 row. (d) The `data modules` listing does not print the protocol `rev` of each module yet.
+* **Domains (2.6).** A module has no domains. A column that already has a `DOMAIN_NAME` in the repository keeps it (and with it
+  its `--domain-bind`) as long as the domain's type, scale and text length are the ones of the source. Otherwise the
+  domain is cleared and `W_DOMAIN_CHANGED` names the column, the domain and the reason. Up to 2.5 every import cleared it.
+* **Text sizes (2.6).** `--text-size <TABLE>.<FIELD>=<n>` makes a text column `VARCHAR(n)` (1 to 8191 characters), `=text`
+  makes it `BLOB SUB_TYPE TEXT`, in place of the measured type. A domain name in place of `<TABLE>.<FIELD>` sizes every
+  text column whose `DOMAIN_NAME` in the repository is that domain, and the domain itself. Repeat the flag or separate
+  with commas.
+  * Table and field are the repository names (`--table-prefix` included), in any case.
+  * `<TABLE>.<FIELD>` wins over the domain; such a column is then written with its own type, not the domain's.
+  * `--apply` / `--select` save the sizes in the repository (`DL_META`), and later imports without the flag keep them; a
+    dry run saves nothing. `=none` removes a saved size.
+  * An unknown table (`E_NO_TABLE`), field (`E_NO_COLUMN`) or domain (`E_NO_DOMAIN`), a column that is not text, a key
+    column as `text` or a bad size (`E_TEXT_SIZE`) is refused by name and nothing is written.
+  * `W_TEXT_SIZE` warns when the size is shorter than the source text, and when tables outside the run use the domain.
+* **Existing generators (2.6).** The import plans `GEN_<TABLE>_<FIELD>` for an autoincrement column. When the repository
+  already names another generator for that field, `W_GENERATOR_NAME` reports it, the name stays and no second generator is
+  added. A generator in `DL_GENERATORS` whose name only looks like the table's is reported too. Nothing is renamed.
 
 ## Reading a form
 

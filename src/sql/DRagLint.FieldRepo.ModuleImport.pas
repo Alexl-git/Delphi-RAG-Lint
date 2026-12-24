@@ -26,6 +26,12 @@ const
   IMPORT_MAX_NAME = 63;
   /// <summary>The none-date of the no-NULL rule (owner ruling O-ORM1): date / timestamp columns default to it.</summary>
   IMPORT_NONE_DATE = '1899-12-30';
+  /// <summary>Longest UTF8 VARCHAR of an import, in characters.</summary>
+  IMPORT_MAX_TEXT_CHARS = 8191;
+  /// <summary>Start of the warning about an unsized text column nobody measured (after 'TABLE.FIELD: ').</summary>
+  IMPORT_UNSIZED_TEXT = 'unsized text without a measured maximum';
+  /// <summary>Warning: an existing generator does not have the name GEN_&lt;TABLE&gt;_&lt;FIELD&gt;.</summary>
+  W_GENERATOR_NAME = 'W_GENERATOR_NAME';
 
 type
   /// <summary>One table as the module described it (describe with "meta": true).</summary>
@@ -70,6 +76,9 @@ type
   TModuleImportPlan = record
     /// <summary>The schema model (Source 'module').</summary>
     Model: TFbSchemaModel;
+    /// <summary>For each Model.Columns item the characters the source text needs: the measured maximum, else the
+    /// declared size; -1 when unknown or not text.</summary>
+    TextChars: TArray<Integer>;
     /// <summary>Per-field hints and (after CheckImportScope) the delete scope.</summary>
     Hints: TModuleFieldHints;
     /// <summary>The imported tables in source order.</summary>
@@ -108,6 +117,30 @@ function NormaliseImportName(const pText: string; pIndex: Integer; pIsTable: Boo
 /// unsupported BLOCKS its table. A key gives a PK_T constraint.</remarks>
 function BuildModuleImport(const pSources: TArray<TModuleImportSource>;
   const pOptions: TModuleImportOptions): TModuleImportPlan;
+
+/// <summary>True for a type --text-size can change: CHAR / VARCHAR that is not OCTETS, or BLOB SUB_TYPE TEXT.</summary>
+/// <param name="pFieldType">Firebird type code.</param>
+/// <param name="pSubType">Its sub-type.</param>
+/// <returns>True for text.</returns>
+function IsImportText(pFieldType, pSubType: Integer): Boolean;
+
+/// <summary>Sets the type facts of a column or domain to UTF8 VARCHAR(pChars), or to BLOB SUB_TYPE TEXT.</summary>
+/// <param name="pFieldType">Receives the type code.</param>
+/// <param name="pSubType">Receives the sub-type.</param>
+/// <param name="pLength">Receives the length in bytes.</param>
+/// <param name="pCharLength">Receives the length in characters (0 for the BLOB).</param>
+/// <param name="pCharset">Receives UTF8.</param>
+/// <param name="pChars">Characters, 1..IMPORT_MAX_TEXT_CHARS; 0 = BLOB SUB_TYPE TEXT.</param>
+procedure SetImportTextType(var pFieldType, pSubType, pLength, pCharLength: Integer; var pCharset: string;
+  pChars: Integer);
+
+/// <summary>Reports the generators of the repository that do not have the name GEN_&lt;TABLE&gt;_&lt;FIELD&gt; (report only:
+/// nothing is renamed).</summary>
+/// <param name="pRepo">An open repository connection; only SELECTs run.</param>
+/// <param name="pPlan">The plan, before PlanSchemaChanges. One W_GENERATOR_NAME warning per finding. When the identity
+/// field's row already names another generator, the planned one is taken out, so the stored name stays and no second
+/// generator is added; a name in DL_GENERATORS that only looks like the table's is a warning alone.</param>
+procedure ReportForeignGenerators(pRepo: TFDConnection; var pPlan: TModuleImportPlan);
 
 /// <summary>The DL_META value of an imported table: 'kind=..;conn=..;source=..;label=..;zone=..;at=..'.</summary>
 /// <param name="pOptions">The run options.</param>
@@ -148,6 +181,7 @@ uses
   System.StrUtils,
   System.Character,
   System.Math,
+  System.Variants,
   System.Generics.Collections,
   DRagLint.FieldRepo.Schema;
 
@@ -188,7 +222,6 @@ const
   LEN_DECFLOAT34 = 16;
   LEN_BLOB = 8;
   UTF8_BYTES = 4;
-  MAX_UTF8_VARCHAR = 8191;
   MAX_OCTETS = 32765;
   MAX_NUMERIC64_PRECISION = 18;
   MAX_NUMERIC_PRECISION = 38;
@@ -324,13 +357,25 @@ begin
   pCol.Charset := CHARSET_UTF8;
 end;
 
+function IsImportText(pFieldType, pSubType: Integer): Boolean;
+begin
+  Result := (((pFieldType = FB_CHAR) or (pFieldType = FB_VARCHAR)) and (pSubType <> FB_SUB_OCTETS)) or
+    ((pFieldType = FB_BLOB) and (pSubType = FB_SUB_TEXT));
+end;
+
+procedure SetImportTextType(var pFieldType, pSubType, pLength, pCharLength: Integer; var pCharset: string;
+  pChars: Integer);
+begin
+  pFieldType := if pChars > 0 then FB_VARCHAR else FB_BLOB;
+  pSubType := if pChars > 0 then 0 else FB_SUB_TEXT;
+  pLength := if pChars > 0 then pChars * UTF8_BYTES else LEN_BLOB;
+  pCharLength := pChars;
+  pCharset := CHARSET_UTF8;
+end;
+
 procedure SetBlobText(var pCol: TFbColumn);
 begin
-  pCol.FieldType := FB_BLOB;
-  pCol.SubType := FB_SUB_TEXT;
-  pCol.FieldLength := LEN_BLOB;
-  pCol.CharLength := 0;
-  pCol.Charset := CHARSET_UTF8;
+  SetImportTextType(pCol.FieldType, pCol.SubType, pCol.FieldLength, pCol.CharLength, pCol.Charset, 0);
 end;
 
 { Section 4 + O-ORM1..9 for one column; pVarType gets an override ('' = the dictionary's). False = unsupported. }
@@ -435,7 +480,7 @@ begin
     pwText:
       if pIn.Size > 0 then
       begin
-        if pIn.Size > MAX_UTF8_VARCHAR then
+        if pIn.Size > IMPORT_MAX_TEXT_CHARS then
           SetBlobText(pCol)
         else
           SetText(pCol, pIn.Size, pIn.Fixed);
@@ -448,8 +493,7 @@ begin
         begin
           SetBlobText(pCol);
           if pMeta.MaxChars < 0 then
-            pWarnings := pWarnings + [Format('%s: unsized text without a measured maximum: BLOB SUB_TYPE TEXT',
-              [pWhat])];
+            pWarnings := pWarnings + [Format('%s: %s: BLOB SUB_TYPE TEXT', [pWhat, IMPORT_UNSIZED_TEXT])];
         end
         else
           SetText(pCol, VChars, False);
@@ -559,6 +603,8 @@ begin
             [pTable.Name, VName, VGen, IMPORT_MAX_NAME])];
       end;
       pPlan.Model.Columns := pPlan.Model.Columns + [VCol];
+      pPlan.TextChars := pPlan.TextChars + [if not IsImportText(VCol.FieldType, VCol.SubType) then -1
+        else if VMeta.MaxChars >= 0 then VMeta.MaxChars else if VInfo.Columns[i].Size > 0 then VInfo.Columns[i].Size else -1];
 
       VHint := Default(TModuleFieldHint);
       VHint.Table := pTable.Name;
@@ -708,6 +754,87 @@ begin
   finally
     VQuery.Free;
     VKeys.Free;
+  end;
+end;
+
+{ GEN_<T>_<F> aside: does the name read as a generator of table pTable (T_SEQ, GEN_T, T_ID_GEN ...)? Every part
+  beside the table name must be a generator word or a part of the field name, so GEN_T_LINE_ID of T_LINE does not. }
+function LooksLikeGeneratorOf(const pName, pTable, pField: string): Boolean;
+const
+  WORDS: array[0..6] of string = ('GEN', 'G', 'SEQ', 'S', 'SEQUENCE', 'GENERATOR', 'ID');
+var
+  VText: string;
+  VAt: Integer;
+begin
+  VText := SUFFIX_SEP + UpperCase(pName) + SUFFIX_SEP;
+  VAt := Pos(SUFFIX_SEP + UpperCase(pTable) + SUFFIX_SEP, VText);
+  if VAt = 0 then
+    Exit(False);
+  Delete(VText, VAt, Length(pTable) + 1);
+  for var VPart in VText.Split([SUFFIX_SEP], TStringSplitOptions.ExcludeEmpty) do
+    if (IndexText(VPart, WORDS) < 0) and (IndexText(VPart, pField.Split([SUFFIX_SEP])) < 0) then
+      Exit(False);
+  Result := True;
+end;
+
+function ReadNames(pRepo: TFDConnection; const pSql: string): TArray<string>;
+var
+  VQuery: TFDQuery;
+begin
+  Result := nil;
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := pRepo;
+    VQuery.Open(pSql);
+    while not VQuery.Eof do
+    begin
+      Result := Result + [Trim(VQuery.Fields[0].AsString)];
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
+  end;
+end;
+
+function Without(const pNames: TArray<string>; const pName: string): TArray<string>;
+begin
+  Result := nil;
+  for var VName in pNames do
+    if not SameText(VName, pName) then
+      Result := Result + [VName];
+end;
+
+procedure ReportForeignGenerators(pRepo: TFDConnection; var pPlan: TModuleImportPlan);
+var
+  VKnown, VUsed, VPlanned: TArray<string>;
+  VField, VStored: string;
+begin
+  VKnown := ReadNames(pRepo, 'SELECT "GENERATOR_NAME" FROM ' + QuoteRepoIdent(REPO_TABLE_GENERATORS) + ' ORDER BY 1');
+  VUsed := ReadNames(pRepo, 'SELECT DISTINCT "SEQUENCE_NAME" FROM ' + QuoteRepoIdent(FIELDS_TABLE) +
+    ' WHERE COALESCE("SEQUENCE_NAME", '''') <> ''''');
+  for var i := 0 to High(pPlan.Tables) do
+  begin
+    VPlanned := pPlan.Tables[i].Generators; { the loop replaces the table's array }
+    for var VGen in VPlanned do
+    begin
+      VField := Copy(VGen, Length(GEN_PREFIX + pPlan.Tables[i].Name + '_') + 1, MaxInt);
+      VStored := Trim(VarToStr(pRepo.ExecSQLScalar('SELECT "SEQUENCE_NAME" FROM ' + QuoteRepoIdent(FIELDS_TABLE) +
+        ' WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F', [pPlan.Tables[i].Name, VField])));
+      if (VStored <> '') and not SameText(VStored, VGen) then
+      begin
+        pPlan.Warnings := pPlan.Warnings + [Format('%s %s.%s: the repository names generator %s, not %s: kept as it is, ' +
+          'no second generator planned', [W_GENERATOR_NAME, pPlan.Tables[i].Name, VField, VStored, VGen])];
+        pPlan.Tables[i].Generators := Without(pPlan.Tables[i].Generators, VGen);
+        pPlan.Model.Generators := Without(pPlan.Model.Generators, VGen);
+      end
+      else
+        for var VName in VKnown do
+          if not SameText(VName, VGen) and (IndexText(VName, VUsed) < 0) and
+            LooksLikeGeneratorOf(VName, pPlan.Tables[i].Name, VField) then
+            pPlan.Warnings := pPlan.Warnings + [Format('%s %s.%s: the repository also has generator %s, which looks like ' +
+              'this table''s; the import uses %s and renames nothing', [W_GENERATOR_NAME, pPlan.Tables[i].Name, VField,
+              VName, VGen])];
+    end;
   end;
 end;
 

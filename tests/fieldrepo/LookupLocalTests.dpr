@@ -19,6 +19,7 @@ uses
   System.Classes,
   System.IOUtils,
   DRagLint.FieldRepo.DfmWrite in '..\..\src\sql\DRagLint.FieldRepo.DfmWrite.pas',
+  DRagLint.FieldRepo.DomainBind in '..\..\src\sql\DRagLint.FieldRepo.DomainBind.pas',
   DRagLint.FieldRepo.OrmGen in '..\..\src\sql\DRagLint.FieldRepo.OrmGen.pas',
   DRagLint.FieldRepo.LookupTier in '..\..\src\sql\DRagLint.FieldRepo.LookupTier.pas',
   DRagLint.FieldRepo.LookupFacts in '..\..\src\sql\DRagLint.FieldRepo.LookupFacts.pas',

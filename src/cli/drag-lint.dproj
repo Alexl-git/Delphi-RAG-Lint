@@ -760,6 +760,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ConstDataModule.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.SchemaSeed.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ModuleImport.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.ImportTextSize.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmRead.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadSql.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadCalc.pas"/>
@@ -780,6 +781,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.CsvMemTable.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ParamArray.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ParamArray.Prepare.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.DomainBind.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmUses.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmBase.pas"/>

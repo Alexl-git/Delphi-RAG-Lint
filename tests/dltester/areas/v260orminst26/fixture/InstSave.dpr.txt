@@ -1,0 +1,217 @@
+program InstSave;
+
+{ ORMINST26: instants through the GENERATED data services of save.sql (Load / Save of TDataService_<T>_SERVER) on a private
+  embedded Firebird (uOrmTestDb). Prints one line <case>|<value> per check; the test compares the values. }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, Data.SqlTimSt, IuMicObject, uOrmTestDb, iSAVE26, uSAVE26, uSAVE26_SERVER, iPAIR26, uPAIR26, uPAIR26_SERVER, iMEMO26, uMEMO26,
+  uMEMO26_SERVER;
+
+const
+  FORMATS: array [0 .. 2] of string = ('en-US', 'de-DE', 'sv-SE');
+
+function Service: IDataService<ImcSAVE26>;
+begin
+  Result:= TDataService_SAVE26_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+end;
+
+procedure Exec(const pSql: string);
+begin
+  OrmTestThreadStorage.GetDataBase.ExecSQL(pSql);
+end;
+
+function Scalar(const pSql: string): string;
+begin
+  Result:= OrmTestThreadStorage.GetDataBase.ExecSQLScalar(pSql);
+end;
+
+function At1(pId: Integer): string;
+begin
+  Result:= Scalar('SELECT CAST(AT1 AS VARCHAR(80)) FROM SAVE26 WHERE ID = ' + IntToStr(pId));
+end;
+
+function Loaded(pId: Integer): ImcSAVE26;
+begin
+  Result:= TmcSAVE26.Create(nil);
+  Result.ID:= pId;
+  if not Service.Load(Result) then
+    raise Exception.Create('Load = False');
+end;
+
+procedure Store(const pObj: ImcSAVE26);
+begin
+  if not Service.Save(pObj) then
+    raise Exception.Create('Save = False');
+end;
+
+{ a row Firebird itself writes, with 0.1 ms }
+procedure Seed(pId: Integer; const pInstant: string);
+begin
+  Exec(Format('INSERT INTO SAVE26 (ID, AT1, TITLE) VALUES (%d, TIMESTAMP ''%s'', ''seed'')', [pId, pInstant]));
+end;
+
+procedure Unedited;
+begin
+  Seed(1, '2027-07-01 12:00:00.1234 -05:00');
+  Store(Loaded(1));
+  Writeln('KEEP_OFFSET|', At1(1));
+  Seed(2, '2027-07-01 12:00:00.1234 America/Chicago');
+  Store(Loaded(2));
+  Writeln('KEEP_REGION|', At1(2));
+  { another column is edited, the instant is not }
+  var Obj: ImcSAVE26:= Loaded(1);
+  Obj.TITLE:= 'edited';
+  Store(Obj);
+  Writeln('KEEP_OTHER|', At1(1), '|', Scalar('SELECT TITLE FROM SAVE26 WHERE ID = 1'));
+end;
+
+{ pMs / pHour / pZone are set over the loaded .1234 -05:00 }
+procedure Edit(const pCase: string; pId, pMs, pHour, pZone: Integer);
+begin
+  Seed(pId, '2027-07-01 12:00:00.1234 -05:00');
+  var Obj: ImcSAVE26:= Loaded(pId);
+  var V: TSQLTimeStampOffset:= Obj.AT1;
+  V.Fractions:= pMs;
+  V.Hour:= pHour;
+  V.TimeZoneHour:= pZone;
+  Obj.AT1:= V;
+  Store(Obj);
+  Writeln(pCase, '|', At1(pId));
+end;
+
+procedure Autumn;
+begin
+  for var Zone: Integer:= -6 to -5 do
+  begin
+    var Obj: ImcSAVE26:= TmcSAVE26.Create(nil);
+    Obj.ID:= 20 - Zone;
+    var V: TSQLTimeStampOffset:= DateTimeToSQLTimeStampOffset(EncodeDate(2027, 11, 7) + EncodeTime(1, 10, 0, 0), Zone, 0);
+    Obj.AT1:= V;
+    Store(Obj);
+    var Back: TSQLTimeStampOffset:= Loaded(Obj.ID).AT1;
+    Writeln('AUTUMN', Zone, '|', At1(Obj.ID), '|', CompareMem(@V, @Back, SizeOf(V)));
+  end;
+  Writeln('AUTUMN_GAP|', Scalar('SELECT DATEDIFF(MINUTE FROM A.AT1 TO B.AT1) FROM SAVE26 A, SAVE26 B WHERE A.ID = 25 AND B.ID = 26'));
+end;
+
+{ a new object, saved as it is, under several Windows date formats }
+procedure Unset;
+begin
+  var Id: Integer:= 30;
+  for var F: string in FORMATS do
+  begin
+    FormatSettings:= TFormatSettings.Create(F);
+    var Obj: ImcSAVE26:= TmcSAVE26.Create(nil);
+    Obj.ID:= Id;
+    Store(Obj);
+    Writeln('UNSET ', F, '|', At1(Id), '|', Scalar('SELECT CAST(OFF_AT AS VARCHAR(80)) FROM SAVE26 WHERE ID = ' + IntToStr(Id)));
+    Inc(Id);
+  end;
+end;
+
+{ every other column type goes through the same save statement, on the insert and on the update }
+procedure OtherColumns;
+begin
+  for var Round: Integer:= 1 to 2 do
+  begin
+    var Obj: ImcSAVE26:= TmcSAVE26.Create(nil);
+    Obj.ID:= 40;
+    Obj.BIG:= 9000000000 + Round;
+    Obj.CODE:= [1, 0, 3, Round];
+    Obj.CREATED:= DateTimeToSQLTimeStamp(EncodeDate(2026, 1, Round) + EncodeTime(3, 4, 5, 6));
+    Obj.TITLE:= 'title ' + IntToStr(Round);
+    Obj.WEIGHT:= 0.1 * Round;
+    Store(Obj);
+    var B: ImcSAVE26:= Loaded(40);
+    var Bad: string:= '';
+    if B.BIG <> Obj.BIG then
+      Bad:= Bad + ' BIG=' + IntToStr(B.BIG);
+    if (Length(B.CODE) <> Length(Obj.CODE)) or not CompareMem(@B.CODE[0], @Obj.CODE[0], Length(Obj.CODE)) then
+      Bad:= Bad + ' CODE has ' + IntToStr(Length(B.CODE)) + ' bytes, stored ' + Scalar('SELECT HEX_ENCODE(CODE) FROM SAVE26 WHERE ID = 40');
+    if SQLTimeStampToDateTime(B.CREATED) <> SQLTimeStampToDateTime(Obj.CREATED) then
+      Bad:= Bad + ' CREATED=' + SQLTimeStampToStr('', B.CREATED);
+    if B.TITLE <> Obj.TITLE then
+      Bad:= Bad + ' TITLE=' + B.TITLE;
+    if B.WEIGHT <> Obj.WEIGHT then
+      Bad:= Bad + ' WEIGHT';
+    Writeln('COLUMNS', Round, '|', Bad, '|', Scalar('SELECT COUNT(*) FROM SAVE26 WHERE ID = 40'));
+  end;
+end;
+
+{ two key columns that stand behind the instant and another column in the field list }
+procedure CompositeKey;
+begin
+  Exec('INSERT INTO PAIR26 VALUES (TIMESTAMP ''2027-07-01 12:00:00.1234 +05:30'', ''K'', 5, 7)');
+  Exec('INSERT INTO PAIR26 VALUES (TIMESTAMP ''2027-07-01 12:00:00.1239 +05:30'', ''K'', 6, 8)');
+  var D: IDataService<ImcPAIR26>:= TDataService_PAIR26_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  var Obj: ImcPAIR26:= TmcPAIR26.Create(nil);
+  Obj.K_NAME:= 'K';
+  Obj.Z_NUM:= 7;
+  if not D.Load(Obj) then
+    raise Exception.Create('PAIR26 Load = False');
+  Obj.M_NUM:= 55;
+  if not D.Save(Obj) then
+    raise Exception.Create('PAIR26 Save = False');
+  Writeln('PAIR|', Scalar('SELECT LIST(CAST(A_AT AS VARCHAR(40)) || '' '' || K_NAME || '' '' || M_NUM || '' '' || Z_NUM) FROM PAIR26'));
+end;
+
+{ a text blob through the same statement; CURRENT = the units of --save-form current (the legacy form assigns AsString to
+  such a parameter, which FireDAC refuses for every table) }
+procedure Memo;
+begin
+  var D: IDataService<ImcMEMO26>:= TDataService_MEMO26_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  for var Round: Integer:= 1 to 2 do
+  begin
+    var Obj: ImcMEMO26:= TmcMEMO26.Create(nil);
+    Obj.ID:= 1;
+    Obj.MEMO.Text:= IntToStr(Round) + StringOfChar('x', 40000);
+    if not D.Save(Obj) then
+      raise Exception.Create('MEMO26 Save = False');
+    var B: ImcMEMO26:= TmcMEMO26.Create(nil);
+    B.ID:= 1;
+    if not D.Load(B) then
+      raise Exception.Create('MEMO26 Load = False');
+    Writeln('MEMO', Round, '|', B.MEMO.Text = Obj.MEMO.Text);
+  end;
+end;
+
+procedure Edits;
+begin
+  Edit('EDIT_UP', 10, 124, 12, -5);
+  Edit('EDIT_DOWN', 11, 122, 12, -5);
+  Edit('EDIT_ZONE', 12, 123, 17, 0);
+end;
+
+{ one failing group does not hide the next }
+procedure Run(const pGroup: TProc);
+begin
+  try
+    pGroup;
+  except
+    on E: Exception do
+      Writeln('FAIL ', E.ClassName, ': ', E.Message);
+  end;
+end;
+
+begin
+  try
+    Run(Unedited);
+    Run(Edits);
+    Run(Autumn);
+    Run(Unset);
+    Run(OtherColumns);
+    Run(CompositeKey);
+    {$IFDEF CURRENT}
+    Run(Memo);
+    {$ENDIF}
+    Writeln('DONE|');
+  except
+    on E: Exception do
+    begin
+      Writeln('FAIL ', E.ClassName, ': ', E.Message);
+      Halt(1);
+    end;
+  end;
+end.

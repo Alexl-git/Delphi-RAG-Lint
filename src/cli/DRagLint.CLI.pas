@@ -2142,6 +2142,7 @@ begin
     else if (A = '--conn-env') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--table-prefix') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--zone') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
+    else if (A = '--text-size') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i) { 2.6 FIELDIMP26 }
     else if (A = '--password-stdin') and (Result.Command = 'repo') then { switch, read from ParamStr }
     else if (A = '--dataset') and (i < ParamCount) then Inc(i) // repo read-dfm: DRagLint.CLI.RepoDfm reads it from ParamStr
     else if (A = '--select') and (i < ParamCount) then Inc(i) // repo seed-fb / refresh-schema: the change-set id file, read from ParamStr
@@ -2335,6 +2336,7 @@ begin
     else if (Result.Command = 'repo') and (A = '--fix-callers') then { 1.66 ORMT2-D: upgrade-orm-headers switch, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--tests-dir') and (i < ParamCount) then Inc(i) { 1.66 ORMT2-C: gen-orm-tests, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--timestamp-bind') and (i < ParamCount) then Inc(i) { 2.5 ORMBINDTS25 }
+    else if (Result.Command = 'repo') and (A = '--domain-bind') and (i < ParamCount) then Inc(i) { 2.6 ORMBIND26: repeatable, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
     else raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A);
     Inc(i);

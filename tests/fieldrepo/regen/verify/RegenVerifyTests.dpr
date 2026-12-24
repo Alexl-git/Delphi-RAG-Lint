@@ -42,6 +42,7 @@ uses
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema in '..\..\..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
   DRagLint.FieldRepo.ChangeSet in '..\..\..\..\src\sql\DRagLint.FieldRepo.ChangeSet.pas',
+  DRagLint.FieldRepo.DomainBind in '..\..\..\..\src\sql\DRagLint.FieldRepo.DomainBind.pas',
   DRagLint.FieldRepo.SchemaSeed in '..\..\..\..\src\sql\DRagLint.FieldRepo.SchemaSeed.pas',
   DRagLint.FieldRepo.FbSchemaRead in '..\..\..\..\src\sql\DRagLint.FieldRepo.FbSchemaRead.pas',
   DRagLint.FieldRepo.BackupManifest in '..\..\..\..\src\sql\DRagLint.FieldRepo.BackupManifest.pas',

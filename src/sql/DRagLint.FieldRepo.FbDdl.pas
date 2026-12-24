@@ -112,6 +112,7 @@ implementation
 uses
   System.Classes,
   System.IOUtils,
+  System.Math,
   System.StrUtils,
   System.Generics.Collections,
   DRagLint.FieldRepo.Schema;  // dl:ok uses-global-census@7cd7 -- the REPO_* schema-8 vocabulary consts of FieldRepo.Schema are the one source of the values the DDL reader stores
@@ -129,8 +130,12 @@ const
   FB_DEC34 = 25;
   FB_INT128 = 26;
   FB_DOUBLE = 27;
+  FB_TIME_TZ = 28;
+  FB_TIMESTAMP_TZ = 29;
   FB_TIMESTAMP = 35;
   FB_VARCHAR = 37;
+  SIZE_TIMESTAMP_TZ = 12;
+  TIME_ZONE_WORDS = 3;            { WITH TIME ZONE }
   FB_BLOB = 261;
   SIZE_SHORT = 2;
   SIZE_LONG = 4;
@@ -233,6 +238,7 @@ type
     function AfterClose(pOpen, pLine: Integer): Integer;
     function SpanText(pFrom, pTo: Integer): string;
     procedure ParseType(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);
+  procedure ReadZoneClause(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);
     procedure ParseAttrs(var pIdx: Integer; pEnd: Integer; var pSpec: TColSpec; const pTable, pColumn: string;
       pLine: Integer);
     procedure ParseCreateDomain(pLine: Integer);
@@ -556,7 +562,23 @@ begin
   Result := if SameText(pSpec.Collation, pSpec.Charset) then '' else pSpec.Collation;
 end;
 
-procedure TDdlParser.ParseType(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);  // dl:ok cyclomatic-complexity@62d1, cognitive-complexity@0cb1 -- REVIEWED 2026-11-22 FR-SCHEMA; REVIEWED 2026-12-23 SEEDFBBINARY25: two more keyword branches (BINARY / VARBINARY): grammar-driven parser routine: one branch per DDL clause, splitting would hide the clause order
+{ [WITH | WITHOUT] TIME ZONE after TIME / TIMESTAMP: WITH gives type 28 / 29, WITHOUT keeps 13 / 35; any other WITH / WITHOUT clause is
+  listed in Unknown, never dropped silently }
+procedure TDdlParser.ReadZoneClause(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);
+begin
+  if not (IsWord(pIdx, 'WITH') or IsWord(pIdx, 'WITHOUT')) then
+    Exit;
+  if ((pSpec.FieldType = FB_TIME) or (pSpec.FieldType = FB_TIMESTAMP)) and IsWord(pIdx + 1, 'TIME') and IsWord(pIdx + 2, 'ZONE') then
+  begin
+    if IsWord(pIdx, 'WITH') then
+      pSpec.FieldType := if pSpec.FieldType = FB_TIME then FB_TIME_TZ else FB_TIMESTAMP_TZ;
+  end
+  else
+    AddUnknown(FFile, pLine, 'type clause not understood: ' + SpanText(pIdx, Min(pIdx + TIME_ZONE_WORDS, Length(FToks))));
+  Inc(pIdx, TIME_ZONE_WORDS);
+end;
+
+procedure TDdlParser.ParseType(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);  // dl:ok cyclomatic-complexity@f7bb, cognitive-complexity@9a9b -- REVIEWED 2026-11-22 FR-SCHEMA; REVIEWED 2026-12-23 SEEDFBBINARY25: two more keyword branches (BINARY / VARBINARY): grammar-driven parser routine: one branch per DDL clause, splitting would hide the clause order ; REVIEWED 2026-12-24 ORMTZDDL26: the WITH [OUT] TIME ZONE clause moved to ReadZoneClause (3 more branches there, not here); rehashed after the call replaced the inline skip
 var
   VWord: string;
   VClose, VPrec, VScale: Integer;
@@ -708,12 +730,12 @@ begin
     pSpec.Domain := VWord;
     Exit;
   end;
-  if IsWord(pIdx, 'WITH') or IsWord(pIdx, 'WITHOUT') then
-    Inc(pIdx, 3);  // dl:ok magic-literal@98ac -- REVIEWED 2026-11-22 FR-SCHEMA: column width / type code of a schema table definition, named by the column beside it
+  ReadZoneClause(pIdx, pSpec, pLine);
   case pSpec.FieldType of
     FB_SHORT: pSpec.FieldLength := SIZE_SHORT;
     FB_LONG, FB_FLOAT, FB_DATE, FB_TIME: pSpec.FieldLength := SIZE_LONG;
-    FB_INT64, FB_DOUBLE, FB_TIMESTAMP, FB_DEC16: pSpec.FieldLength := SIZE_INT64;
+    FB_INT64, FB_DOUBLE, FB_TIMESTAMP, FB_DEC16, FB_TIME_TZ: pSpec.FieldLength := SIZE_INT64;
+    FB_TIMESTAMP_TZ: pSpec.FieldLength := SIZE_TIMESTAMP_TZ;
     FB_INT128, FB_DEC34: pSpec.FieldLength := SIZE_INT128;
     FB_BOOLEAN: pSpec.FieldLength := SIZE_BOOLEAN;
     FB_BLOB: pSpec.FieldLength := SIZE_BLOB;

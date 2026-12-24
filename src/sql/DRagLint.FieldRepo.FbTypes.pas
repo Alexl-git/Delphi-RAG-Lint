@@ -84,8 +84,8 @@ function TryFbFieldVarType(pType, pSubType, pLength: Integer; out pVarType: stri
 /// statement is executed (-338 "Param type changed").</summary>
 /// <param name="pType">RDB$FIELD_TYPE; 0 when the repository does not know it.</param>
 /// <param name="pAccessor">The TFDParam property, e.g. AsInteger.</param>
-/// <returns>True for AsDateTime on DATE (12), TIME (13) and TIME WITH TIME ZONE (28), AsInteger on SMALLINT (7) and AsString on a
-/// BLOB (261); False for every other pair.</returns>
+/// <returns>True for AsDateTime on DATE (12), TIME (13) and TIME WITH TIME ZONE (28), AsInteger on SMALLINT (7), AsString on a
+/// BLOB (261) and AsFMTBCD on a NUMERIC / DECIMAL of up to 9 digits (7, 8); False for every other pair.</returns>
 /// <remarks>Not the whole list of pairs FireDAC refuses: tests\dltester\KNOWN-ISSUES-2.5.md names the others.</remarks>
 function FbAccessorRetypes(pType: Integer; const pAccessor: string): Boolean;
 
@@ -192,7 +192,8 @@ function FbAccessorRetypes(pType: Integer; const pAccessor: string): Boolean;
 begin
   case pType of
     FB_TYPE_DATE, FB_TYPE_TIME, FB_TYPE_TIME_TZ: Result := SameText(pAccessor, 'AsDateTime');
-    FB_TYPE_SHORT: Result := SameText(pAccessor, 'AsInteger');
+    FB_TYPE_SHORT: Result := SameText(pAccessor, 'AsInteger') or SameText(pAccessor, 'AsFMTBCD');
+    FB_TYPE_LONG: Result := SameText(pAccessor, 'AsFMTBCD');
     FB_TYPE_BLOB: Result := SameText(pAccessor, 'AsString');
   else
     Result := False;

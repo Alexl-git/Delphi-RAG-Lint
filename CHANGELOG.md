@@ -3,6 +3,19 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.6.0 -- unreleased
+
+### Other
+- **ORM bindings per domain (2.6)**: `--domain-bind "<DOMAIN>:type=..;read=..;write=..;same=..;reset=..;save=.."` (kept with `--save`) gives every column of a Firebird domain your own Delphi type, for example days in a `DOUBLE PRECISION` domain as `TTimeSpan`. Without a binding the output is unchanged.
+- **`TIMESTAMP WITH TIME ZONE` (2.6)**: read from a DDL script and written by `repo ddl` with its zone; the generated units load and save it as `TSQLTimeStampOffset`, and `Save` leaves a stored value alone that differs only in what FireDAC cannot carry.
+- **ORM NUMERIC / DECIMAL up to 9 digits (2.6)**: the generated `Save` failed with FireDAC `-338`; key columns of type `NUMERIC`, `DECIMAL`, `DECFLOAT`, `INT128`, `BINARY(n)` and `VARBINARY(n)` gave a unit that did not compile.
+- **`repo import-fields` (2.6)**: `--text-size <TABLE.FIELD|DOMAIN>=<n|text|none>` sets text sizes; a column keeps its domain when the type still fits, and `W_DOMAIN_CHANGED` names each column that loses one.
+- **ORM date defaults (2.6)**: a default in one of Firebird's other numeric notations (`'01/02/2026'`, `'01.02.2026'`, `'2026/01/02'`) is an `EncodeDate` constant (`const <column>_DEFAULT`) with the meaning the server gives it; the generated `StrToDateTime` raised or swapped day and month depending on the Windows date format.
+- **ORM Save, `--save-form current` (2.6)**: a `TIMESTAMP WITH TIME ZONE` column is set with `.AsSQLTimeStampOffset`; the generated `.Value:=` did not compile (E2010).
+- **`update-orm` uses clauses (2.6)**: unused units are also removed when the unit declares local array, pointer, set, procedural or alias types or uses `Slice`, a class helper or a name several units declare. A program is no longer listed as a unit, and a name a listed unit declares no longer adds a second unit that declares it (both broke the compile). Each name is looked up in the index once per run, so a run with `--db` is much faster.
+- **`update-orm`, region 3 without a hash (2.6)**: the date default line as written up to 2.5 is regenerated instead of refused as hand code.
+- **Generated `Load` of a one-column table (2.6)**: no `begin..end` around the single statement.
+
 ## v2.5.0 -- 2026-12-24
 
 Extraction (extractor 2.5.0) and resolution (resolver 2.5.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.

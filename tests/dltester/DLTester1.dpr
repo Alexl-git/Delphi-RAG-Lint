@@ -1055,7 +1055,26 @@ uses
   DLT.V260known26.PasswordScope in 'areas\v260known26\DLT.V260known26.PasswordScope.pas',
   DLT.V260known26.SaveFlag in 'areas\v260known26\DLT.V260known26.SaveFlag.pas',
   DLT.V260known26.SharedDbProject in 'areas\v260known26\DLT.V260known26.SharedDbProject.pas',
-  DLT.V260known26.SolverRef in 'areas\v260known26\DLT.V260known26.SolverRef.pas';
+  DLT.V260known26.SolverRef in 'areas\v260known26\DLT.V260known26.SolverRef.pas',
+  DLT.Area.V260ormresid26 in 'areas\v260ormresid26\DLT.Area.V260ormresid26.pas',
+  DLT.V260ormresid26.Residue in 'areas\v260ormresid26\DLT.V260ormresid26.Residue.pas',
+  DLT.V260ormresid26.UsesClean in 'areas\v260ormresid26\DLT.V260ormresid26.UsesClean.pas',
+  DLT.Area.V260ormbind26 in 'areas\v260ormbind26\DLT.Area.V260ormbind26.pas',
+  DLT.V260ormbind26.Common in 'areas\v260ormbind26\DLT.V260ormbind26.Common.pas',
+  DLT.V260ormbind26.Binding in 'areas\v260ormbind26\DLT.V260ormbind26.Binding.pas',
+  DLT.Area.V260ormdur26 in 'areas\v260ormdur26\DLT.Area.V260ormdur26.pas',
+  DLT.V260ormdur26.Duration in 'areas\v260ormdur26\DLT.V260ormdur26.Duration.pas',
+  DLT.Area.V260fieldimp26 in 'areas\v260fieldimp26\DLT.Area.V260fieldimp26.pas',
+  DLT.V260fieldimp26.TextSize in 'areas\v260fieldimp26\DLT.V260fieldimp26.TextSize.pas',
+  DLT.V260fieldimp26.ExcelWrite in 'areas\v260fieldimp26\DLT.V260fieldimp26.ExcelWrite.pas',
+  DLT.Area.V260ormtzddl26 in 'areas\v260ormtzddl26\DLT.Area.V260ormtzddl26.pas',
+  DLT.V260ormtzddl26.TimeZone in 'areas\v260ormtzddl26\DLT.V260ormtzddl26.TimeZone.pas',
+  DLT.Area.V260orminst26 in 'areas\v260orminst26\DLT.Area.V260orminst26.pas',
+  DLT.V260orminst26.Instant in 'areas\v260orminst26\DLT.V260orminst26.Instant.pas',
+  DLT.V260orminst26.Service in 'areas\v260orminst26\DLT.V260orminst26.Service.pas',
+  DLT.Area.V260intorm26 in 'areas\v260intorm26\DLT.Area.V260intorm26.pas',
+  DLT.V260intorm26.AllTypes in 'areas\v260intorm26\DLT.V260intorm26.AllTypes.pas',
+  DLT.V260intorm26.Together in 'areas\v260intorm26\DLT.V260intorm26.Together.pas';
 
 const
   EXIT_FAILED = 1;

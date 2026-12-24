@@ -138,8 +138,8 @@ function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLe
 /// autodoc doc lines, the legacy data-service field names and the Inject spellings are no difference; or
 /// (2) it is one of the TableTools line forms of region pId (ORM_LEGACY_LINE_FORMS: a fixed line pattern over the
 /// columns and the table, compared without whitespace and case), e.g. 'fX:= X;' in region 4.
-/// (3) 2.5, with pValueRetyped: it sets a query parameter with .AsInteger or .AsString and the generated line sets the same
-/// parameter to the same value with .Value (ORM_RETYPED_LINE): the older binding of a SMALLINT / BLOB column.
+/// (3) 2.5, with pValueRetyped: it sets a query parameter with .AsInteger, .AsString or .AsFMTBCD and the generated line sets the
+/// same parameter to the same value with .Value (ORM_RETYPED_LINE): the older binding of a SMALLINT / BLOB / NUMERIC column.
 /// A hand statement, argument, string or comment line is none of these. Blank lines and lines that hold only dropped tokens
 /// are never returned. Pure.
 /// <!-- drag-lint:auto BEGIN -->
@@ -679,7 +679,7 @@ end;
 { The LineKey of a parameter setter without its accessor, the F of the query field and the p of the parameter Obj. }
 function ParamLineKey(const pLine: string): string;
 begin
-  Result := TRegEx.Replace(LineKey(pLine), '^F?(QRY(?:SAVE|LOAD)\.PARAM(?:S\[\d+\]|BYNAME\(''\w+''\)))\.\w+:=P?(OBJ\.)', '$1:=$2');
+  Result := TRegEx.Replace(TRegEx.Replace(LineKey(pLine), 'VARFMTBCDCREATE\((P?OBJ\.\w+)\)', '$1'), '^F?(QRY(?:SAVE|LOAD)\.PARAM(?:S\[\d+\]|BYNAME\(''\w+''\)))\.\w+:=P?(OBJ\.)', '$1:=$2');
 end;
 
 function OrmLegacyForeignLines(const pId, pOld: string; const pGenerated: array of string; const pTable: string;
@@ -687,7 +687,7 @@ function OrmLegacyForeignLines(const pId, pOld: string; const pGenerated: array 
 const
   { LineKey patterns: a parameter set with .Value, and one set with an accessor .Value replaced in 2.5 }
   ORM_VALUE_LINE = '^F?QRY(SAVE|LOAD)\.PARAM[^:]*\.VALUE:=';
-  ORM_RETYPED_LINE = '^F?QRY(SAVE|LOAD)\.PARAM[^:]*\.AS(INTEGER|STRING):=';
+  ORM_RETYPED_LINE = '^F?QRY(SAVE|LOAD)\.PARAM[^:]*\.AS(INTEGER|STRING|FMTBCD):=';
 var
   VForms: TArray<TRegEx>;
   VLineText: string;
