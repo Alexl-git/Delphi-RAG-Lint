@@ -17,6 +17,7 @@ uses
   DRagLint.FieldRepo.Kinds in '..\..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
   DRagLint.FieldRepo.DfmReadSelection in '..\..\..\src\sql\DRagLint.FieldRepo.DfmReadSelection.pas',
   DragLint.Plugin.FieldSelectModel in '..\..\..\src\delphi-plugin\DragLint.Plugin.FieldSelectModel.pas',
+  DragLint.Plugin.ThemeHook in '..\..\..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
   DragLint.Plugin.Cmd152 in '..\..\..\src\delphi-plugin\DragLint.Plugin.Cmd152.pas',
   DragLint.Plugin.Cmd.GridCopy in '..\..\..\src\delphi-plugin\DragLint.Plugin.Cmd.GridCopy.pas';
 

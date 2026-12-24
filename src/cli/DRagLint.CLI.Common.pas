@@ -525,7 +525,7 @@ type
     // 1.52 BUDGET (D9): lint / lint-all --no-budget -- no rule is skipped for exceeding rule_time_budget_ms.
     NoBudget: Boolean;
     // 2.4 META24: lint / lint-all --notices-file <path> (run notices as a JSON array, written even when empty) and
-    // --notices-in-findings (the 2.3 shape: notice rows inside the findings array; removed in 2.5).
+    // --notices-in-findings (the 2.3 shape: notice rows inside the findings array; to be removed in a later release).
     NoticesFile: string;
     NoticesInFindings: Boolean;
     // lint-all --shared-db <db> (repeatable): other project indexes whose findings

@@ -1374,7 +1374,7 @@ begin
       Result.NoticesFile:= ParamStr(i);
     end
     { 2.4 META24: run notices leave the findings array }
-    else if A = '--notices-in-findings' then Result.NoticesInFindings:= True { 2.4 META24: the 2.3 shape, one release }
+    else if A = '--notices-in-findings' then Result.NoticesInFindings:= True { 2.4 META24: the 2.3 shape, kept until a later release }
     else if (Result.Command = TEAM_EXPORT_VERB) and (A = '--revision') and (i < ParamCount) then
     begin
       Inc(i);
@@ -16470,7 +16470,7 @@ begin
         if F.Certainty <> '' then JObj.AddPair('certainty', F.Certainty); { 2.4 UNUSEDUNIT24: certain / possible }
         JArr.AddElement(JObj);
       end;
-      { 2.4 META24: the notices stay out of the array (--notices-file); --notices-in-findings restores the 2.3 shape for one release,
+      { 2.4 META24: the notices stay out of the array (--notices-file); --notices-in-findings restores the 2.3 shape,
         without the kind member a 2.3 consumer never saw. The census, own-filter and run rows were built once above. }
       if AArgs.NoticesInFindings then
         for var LegacyRow: TJSONObject in NoticeRows do

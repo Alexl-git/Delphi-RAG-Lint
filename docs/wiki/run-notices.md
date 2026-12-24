@@ -49,10 +49,10 @@ A finding row never has a `kind` member.
 `drag-lint rules --json` carries `"notice": true` on these ids (when the catalog lists them) and
 `"notice": false` on every finding rule, so a tool can ask the engine instead of keeping its own list.
 
-## `--notices-in-findings` (one release)
+## `--notices-in-findings` (the old shape)
 
 Restores the 2.3 shape: the notice rows go back into the `--json` array (without the `kind` member a 2.3
-consumer never saw). It exists so an existing consumer can move at its own pace. It is removed in 2.5.
+consumer never saw). It exists so an existing consumer can move at its own pace. It still works in 2.5 and will be removed in a later release.
 
 ## Message fixes in the same change
 

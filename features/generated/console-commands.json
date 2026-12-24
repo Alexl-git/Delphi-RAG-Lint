@@ -15232,7 +15232,7 @@
         },
         {
           "name": "--notices-in-findings",
-          "help": "the 2.3 shape for one release: the notice rows go back into the --json findings array (removed in 2.5)",
+          "help": "the 2.3 shape: the notice rows go back into the --json findings array (will be removed in a later release)",
           "kind": "switch"
         }
       ]
@@ -15754,7 +15754,7 @@
         },
         {
           "name": "--notices-in-findings",
-          "help": "the 2.3 shape for one release: the notice rows go back into the --json findings array (removed in 2.5)",
+          "help": "the 2.3 shape: the notice rows go back into the --json findings array (will be removed in a later release)",
           "kind": "switch"
         }
       ]
