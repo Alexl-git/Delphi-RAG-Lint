@@ -1,9 +1,8 @@
 unit DLT.T220psfhelp.ExeStartHintGuard;
 
-/// <summary>Twin of run_exe_start_hint_guard.ps1: pins the no-DLL start hint of the PowerShell guard helpers (tests\autotest\exe-hint.ps1 via g8-common.ps1).</summary>
+/// <summary>Twin of run_exe_start_hint_guard.ps1: pins the no-DLL start hint of the guard helpers: the PowerShell helper (exe-hint.ps1 via g8-common.ps1) was deleted in 2.6 PS26-10B, its Delphi form is DLT.Process.StartFailureHint.</summary>
 /// <remarks>Runner checks -> tests, 1:1: one per listed guard, each retired with frozen parity labels
-/// (tests\dltester\parity\labels\autotest__GUARD.labels), plus the negative control of the helper (owner ruling 2026-12-21,
-/// PWSH-SPAWN-ALLOWED.txt: the helper stays PowerShell while a script loads it). The last guard that still ran, run_busy_beat_guard, was
+/// (tests\dltester\parity\labels\autotest__GUARD.labels), plus the negative control of the helper (an ordinary exit code gives no hint). The last guard that still ran, run_busy_beat_guard, was
 /// retired in 2.6 (PS26-04B), so the two checks that needed a live runner (an engine copy with no DLL beside it is named by its loader
 /// status; at least one listed guard still runs) are the Delphi counterpart now: DLT.Hyg.Shards ChildThatNeverStartedSaysWhy
 /// proves it for every twin at once (PARITY.tsv). Category t220psfhelp.</remarks>
@@ -38,8 +37,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.Process,
-  DLT.Paths,
-  DLT.T220psfhelp.Common;
+  DLT.Paths;
 
 const
   GUARDS: array[0..51] of string = ('run_find_callers_callback_reach', 'run_generate_test_stub_guard', 'run_hover_bundle_guard',
@@ -81,8 +79,8 @@ begin
   for var G: string in GUARDS do
     FRec.Add(CheckId(G), not TFile.Exists(TDLPaths.Repo('tests\autotest\' + G + '.ps1')) and TFile.Exists(TDLPaths.Repo('tests\dltester\parity\labels\autotest__' + G + '.labels')),
       'the runner is back, or it has no parity labels');
-  var N: TDLProcResult:= PsfRunCommand('. ' + PsfQ(TDLPaths.Repo('tests\autotest\g8-common.ps1')) + '; "HINT=[$(Get-ExeStartFailureHint 1)]"');
-  FRec.Add(ID_NEG, N.Both.Contains('HINT=[]'), N.Both);
+  var N: string:= TDLProcess.StartFailureHint('drag-lint.exe', 1);
+  FRec.Add(ID_NEG, N = '', 'HINT=[' + N + ']');
 end;
 
 procedure TDLT220psfhelpExeStartHintGuardTest.TearDownFixture;

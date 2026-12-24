@@ -2051,3 +2051,6 @@ autotest__run_extractor_version_guard	2abe56a19	PASS	PASS	exe
 autotest__run_feature_registry_guard	2abe56a19	PASS	PASS	exe
 autotest__run_battery_temp_growth_guard	2abe56a19	PASS	PASS	exe
 autotest__run_busy_beat_guard	2abe56a19	PASS	PASS	exe
+autotest__setup_owner_circular_fx	f0b2f679d	PASS	PASS	exe
+autotest__setup_owner_converter_sandbox	f0b2f679d	PASS	PASS	exe
+autotest__pending_stale_library_store_degrades	f0b2f679d	PASS	PASS	exe

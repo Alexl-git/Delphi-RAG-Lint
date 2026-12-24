@@ -98,7 +98,7 @@ Write-Host ("copying {0:N0} MB x2 ..." -f ((Get-Item $DbPath).Length / 1MB)) -Fo
 Copy-Item $DbPath $dbA; Copy-Item $DbPath $dbB
 
 # --- 2. identical delta in both copies -------------------------------------
-. (Join-Path $PSScriptRoot '..\..\tests\DlSqlite.ps1')
+. (Join-Path $PSScriptRoot 'DlSqlite.ps1')
 Import-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
 
 # Apply-Delta <db> <n> <mode> -> prints what was done. The same N files in both copies, in

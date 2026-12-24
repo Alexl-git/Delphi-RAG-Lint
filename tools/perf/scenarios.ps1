@@ -34,7 +34,7 @@ param(
 $ErrorActionPreference = 'Stop'
 [cultureinfo]::CurrentCulture = [cultureinfo]::InvariantCulture
 $env:DRAGLINT_PROFILE = '1'
-. (Join-Path $PSScriptRoot '..\..\tests\DlSqlite.ps1')
+. (Join-Path $PSScriptRoot 'DlSqlite.ps1')
 Import-DlSqlite -Dll (Join-Path (Split-Path (Resolve-Path $Exe).Path -Parent) 'sqlite3.dll')
 New-Item -ItemType Directory -Force $Out | Out-Null
 # pwsh -File hands 'none,one,ten' over as ONE string; split it here.

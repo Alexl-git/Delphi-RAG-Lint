@@ -7,6 +7,7 @@
     [DlSqlite]::ExecChanges($db, $sql) -> rows changed by the last statement, or -1 on error
     [DlSqlite]::Scalar($db, $sql)  -> first column of the first row, or $null
   The DLL is the one the engine itself loads (same bitness as the pwsh 7 host).
+  Lives in tools\perf since 2.6 PS26-10B (was tests\DlSqlite.ps1); its only readers are scenarios.ps1 and scoped-resolve-ab.ps1 here.
 #>
 if (-not ('DlSqlite' -as [type])) {
   Add-Type -TypeDefinition @'
