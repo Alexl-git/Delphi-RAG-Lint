@@ -97,6 +97,7 @@ uses
   DLT.Area.Idx1682 in 'areas\idx1682\DLT.Area.Idx1682.pas',
   DLT.Area.Idx169 in 'areas\idx169\DLT.Area.Idx169.pas',
   DLT.Area.FixAcc170 in 'areas\fixacc170\DLT.Area.FixAcc170.pas',
+  DLT.Area.FixRegex25 in 'areas\fixregex25\DLT.Area.FixRegex25.pas',
   DLT.Area.Fp1682 in 'areas\fp1682\DLT.Area.Fp1682.pas',
   DLT.Area.V169read169rules in 'areas\v169read169rules\DLT.Area.V169read169rules.pas',
   DLT.Area.V169allowfix in 'areas\v169allowfix\DLT.Area.V169allowfix.pas',
