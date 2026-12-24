@@ -240,7 +240,7 @@ type
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsManagedDesc"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class function IsManagedText(const S: string): Boolean;  // dl:ok compiler-magic-comments@e170 -- the doc comment quotes the legacy 'TODO: describe.' sentinel this routine detects; it is not a TODO
+    class function IsManagedText(const S: string): Boolean;
     /// <summary>True when S is engine-owned tag text WITHOUT regard to
     /// emptiness: it carries AUTO_MARK (IsManagedText), or it is the legacy
     /// 'TODO: describe.' sentinel. This is the ownership test for
@@ -270,7 +270,7 @@ type
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsManagedDesc"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class function IsEngineOwnedTagText(const S: string): Boolean;  // dl:ok compiler-magic-comments@4482 -- the doc comment quotes the legacy 'TODO: describe.' sentinel this routine detects; it is not a TODO
+    class function IsEngineOwnedTagText(const S: string): Boolean;
 
     /// <summary>True when S is the engine's own HARVESTED &lt;summary&gt; prose
     /// -- i.e. it carries AUTO_SUM.</summary>
@@ -345,7 +345,7 @@ type
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineSummaryBody"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class function IsManagedDesc(const S: string): Boolean;  // dl:ok compiler-magic-comments@e01e -- the doc comment quotes the legacy 'TODO: describe.' sentinel this routine detects; it is not a TODO
+    class function IsManagedDesc(const S: string): Boolean;
     /// <summary>Strips human-invisible engine bookkeeping from S for DISPLAY
     /// ONLY: a leading AUTO_MARK (via StripMark) plus any AUTO_BEGIN/AUTO_END
     /// facts-fence marker text found anywhere in S -- the facts LINES between

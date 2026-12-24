@@ -138,7 +138,7 @@ const
   POINT_READ = 'read-batch';
   POINT_COMMIT = 'write-commit';
   POINT_ACK = 'write-ack';
-  KEY_PASSWORD = 'password';  // dl:ok hardcoded-credential@0c32 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: the conn KEY name whose values are scrubbed, not a secret value
+  KEY_PASSWORD = 'password';
   BITS_PER_BYTE = 8;
   LF_BYTE = 10;
   CR_BYTE = 13;

@@ -879,7 +879,7 @@ const
 type
   // Counts what a unit's scan asks the installed used-unit source; every
   // question is passed on unchanged.
-  TCountingUnitSource = class(TInterfacedObject, IPPUnitSource)  // dl:ok interface-reference-cycle@b4c7 -- IFACECYCLE25: TCountingUnitSource and TRecordingUnitSource are decorators of IPPUnitSource built outside-in around one source (a chain), no ownership cycle
+  TCountingUnitSource = class(TInterfacedObject, IPPUnitSource)  // dl:ok interface-reference-cycle@b4c7 -- REVIEWED 2026-12-23 SELFLZ25: IFACECYCLE25: TCountingUnitSource and TRecordingUnitSource are decorators of IPPUnitSource built outside-in around one source (a chain), no ownership cycle
   private
     FInner: IPPUnitSource;
     FAsked: Integer;

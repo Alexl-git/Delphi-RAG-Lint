@@ -29,7 +29,7 @@ type
 /// <param name="pFlags">Number of flags added over all cli surfaces.</param>
 /// <param name="pPitfalls">Number of pitfalls added (entry level).</param>
 /// <remarks>Usage is the first help line of the verb (TLiveHelp.UsageFor). Flags come from the verb's usage line and its description lines (name: text). Pitfalls come from the ^ lines under the verb (in the common-questions block and in the usage block). A word in angle brackets in seeded prose is wrapped in backticks so the site's raw-HTML guard accepts it.</remarks>
-procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; out pUsage: Boolean; out pFlags, pPitfalls: Integer); overload;
+procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; out pUsage: Boolean; out pFlags, pPitfalls: Integer); overload;  // dl:ok unused-public-symbol@7fb7 -- REVIEWED 2026-12-23 SELFLZ25: the plain form the FeatureGenTests import tests call; that program is not in this index
 
 /// <summary>ImportEntry that also knows which verbs other entries already show, so a verb shared by many entries is seeded once.</summary>
 /// <param name="pEntry">Entry JSON object, modified in place; see the plain overload.</param>
@@ -39,7 +39,7 @@ procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; out pUsage: Boolean
 /// <param name="pFlags">Number of flags added over all cli surfaces.</param>
 /// <param name="pPitfalls">Number of pitfalls added (entry level).</param>
 /// <remarks>A cli surface is left completely alone (no usage, flags or pitfalls) when its entry is not named after the verb and another entry already shows that verb's usage: the first run seeded that other entry, and a second, third ... entry that merely uses the verb (a per-rule page with an example) would only repeat the usage line and attract the verb's pitfalls. The entry named after the verb is always seeded. A rerun is therefore a no-op.</remarks>
-procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; pShown: TDictionary<string, Integer>; out pUsage: Boolean; out pFlags, pPitfalls: Integer); overload;
+procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; pShown: TDictionary<string, Integer>; out pUsage: Boolean; out pFlags, pPitfalls: Integer); overload;  // dl:ok unused-public-symbol@56cf -- REVIEWED 2026-12-23 SELFLZ25: declared beside the plain overload so its cross-entry contract is documented at one place
 
 /// <summary>Runs ImportEntry over every features\entries\*.json of pRepo and rewrites the changed ones canonically.</summary>
 /// <param name="pRepo">Repo root holding features\entries and features\schema\entry.schema.json.</param>
@@ -311,7 +311,7 @@ var
   lId, lVerb: string;
 begin
   Result := False;
-  if (pShown = nil) or not pShown.TryGetValue(LowerCase(pFull), lShown) then
+  if not Assigned(pShown) or not pShown.TryGetValue(LowerCase(pFull), lShown) then
     Exit;
   if HasMember(pSurf, 'usage') then
     Dec(lShown);
@@ -320,7 +320,7 @@ begin
   Result := (lShown > 0) and not SameText(lId, pFull.Replace(' ', '-')) and not SameText(lId, lVerb);
 end;
 
-procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; pShown: TDictionary<string, Integer>; out pUsage: Boolean; out pFlags, pPitfalls: Integer);  // dl:ok deep-nesting@028f -- REVIEWED 2026-10-19: ported import routine; flattening it is a later refactor and the import tests pin its behaviour
+procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; pShown: TDictionary<string, Integer>; out pUsage: Boolean; out pFlags, pPitfalls: Integer);
 var
   lSurfaces, lFlagArr, lPitArr: TJSONArray;
   lSurf, lFlagObj: TJSONObject;
@@ -363,7 +363,7 @@ begin
       begin
         SetMember(lSurf, 'usage', TJSONString.Create(lUsageText));
         pUsage := True;
-        if pShown <> nil then
+        if Assigned(pShown) then
         begin
           pShown.TryGetValue(LowerCase(lFull), lShownCount);
           pShown.AddOrSetValue(LowerCase(lFull), lShownCount + 1);
@@ -456,7 +456,7 @@ begin
   Result := -1;
 end;
 
-function SeedHelpBlocks(const pRepo: string; pHelp: TLiveHelp; pDryRun: Boolean; pLog: TProc<string>): Integer;  // dl:ok cyclomatic-complexity@ea8f, cognitive-complexity@3c77 -- REVIEWED 2026-10-21: one-time seeding routine; each loop is one step of the documented algorithm
+function SeedHelpBlocks(const pRepo: string; pHelp: TLiveHelp; pDryRun: Boolean; pLog: TProc<string>): Integer;  // dl:ok cyclomatic-complexity@d9b2, cognitive-complexity@6792 -- REVIEWED 2026-12-23 SELFLZ25: one-time seeding routine; each loop is one step of the documented algorithm
 var
   lFiles: TStringDynArray;
   lObjs: TList<TJSONObject>;
@@ -545,7 +545,7 @@ begin
       if not (IsPublicEntry(lObjs[lE]) and (lObjs[lE].GetValue('surfaces') is TJSONArray)) then
         Continue;
       lSurfs := TJSONArray(lObjs[lE].GetValue('surfaces'));
-      for lS := 0 to lSurfs.Count - 1 do  // dl:ok duplicate-code@23dd -- REVIEWED 2026-10-21: same walk over a surfaces array as ImportEntry, with a different per-surface action; extracting a shared walker is a later refactor
+      for lS := 0 to lSurfs.Count - 1 do
       begin
         if not (lSurfs.Items[lS] is TJSONObject) then
           Continue;
@@ -637,14 +637,14 @@ begin
   begin
     lVal := ReadJsonFile(lFile);
     try
-      if not (lVal is TJSONObject) then
+      if lVal is not TJSONObject then
         Continue;
       lSurfs := TJSONObject(lVal).GetValue('surfaces');
-      if not (lSurfs is TJSONArray) then
+      if lSurfs is not TJSONArray then
         Continue;
       for lI := 0 to TJSONArray(lSurfs).Count - 1 do
       begin
-        if not (TJSONArray(lSurfs).Items[lI] is TJSONObject) then
+        if TJSONArray(lSurfs).Items[lI] is not TJSONObject then
           Continue;
         lSurf := TJSONObject(TJSONArray(lSurfs).Items[lI]);
         if (lSurf.GetValue<string>('type', '') <> 'cli') or not HasMember(lSurf, 'usage') then
@@ -685,7 +685,7 @@ begin
     begin
       lVal := ReadJsonFile(lFile);
       try
-        if not (lVal is TJSONObject) then
+        if lVal is not TJSONObject then
           raise EFeatureJson.CreateFmt('%s: not a JSON object', [lFile]);
         lObj := TJSONObject(lVal);
         ImportEntry(lObj, pHelp, lShown, lUsage, lFlags, lPits);
@@ -726,7 +726,7 @@ var
 begin
   Result := nil;
   lV := pEntry.GetValue('surfaces');
-  if not (lV is TJSONArray) then
+  if lV is not TJSONArray then
     Exit;
   for lI := 0 to TJSONArray(lV).Count - 1 do
     if (TJSONArray(lV).Items[lI] is TJSONObject)
@@ -744,17 +744,17 @@ var
   lPair: TJSONPair;
 begin
   lPair := pSurf.Get('usage');
-  if (lPair <> nil) and (lPair.JsonValue.Value = pOwner.GetValue<string>('usage', #1)) then
+  if Assigned(lPair) and (lPair.JsonValue.Value = pOwner.GetValue<string>('usage', #1)) then
   begin
     lPair := pSurf.RemovePair('usage');
     lPair.Free;
     Inc(pUsage);
   end;
-  if not (pSurf.GetValue('flags') is TJSONArray) then
+  if pSurf.GetValue('flags') is not TJSONArray then
     Exit;
   lFlags := TJSONArray(pSurf.GetValue('flags'));
   for lI := lFlags.Count - 1 downto 0 do
-    if pOwnerFlags.IndexOf(lFlags.Items[lI].ToJSON) >= 0 then
+    if pOwnerFlags.IndexOf(lFlags[lI].ToJSON) >= 0 then
     begin
       lFlags.Remove(lI).Free;
       Inc(pFlags);
@@ -784,7 +784,7 @@ begin
     lOwnerSurf := nil;
     if lOwnerVal is TJSONObject then
       lOwnerSurf := FindVerbSurface(TJSONObject(lOwnerVal), pVerb);
-    if lOwnerSurf = nil then
+    if not Assigned(lOwnerSurf) then
       raise EFeatureJson.CreateFmt('%s: no cli surface for verb %s', [lOwnerFile, pVerb]);
     lV := lOwnerSurf.GetValue('flags');
     if lV is TJSONArray then
@@ -798,16 +798,16 @@ begin
         Continue;
       lVal := ReadJsonFile(lFile);
       try
-        if not (lVal is TJSONObject) or not (TJSONObject(lVal).GetValue('surfaces') is TJSONArray) then
+        if (lVal is not TJSONObject) or (TJSONObject(lVal).GetValue('surfaces') is not TJSONArray) then
           Continue;
         lSurfs := TJSONArray(TJSONObject(lVal).GetValue('surfaces'));
         lU := 0;
         lF := 0;
-        for lI := 0 to lSurfs.Count - 1 do
+        for lV in lSurfs do
         begin
-          if not (lSurfs.Items[lI] is TJSONObject) then
+          if lV is not TJSONObject then
             Continue;
-          lSurf := TJSONObject(lSurfs.Items[lI]);
+          lSurf := TJSONObject(lV);
           if (lSurf.GetValue<string>('type', '') = 'cli') and (lSurf.GetValue<string>('verb', '') = pVerb)
             and (lSurf.GetValue<string>('sub', '') = '') then
             StripSharedFromSurface(lSurf, lOwnerSurf, lOwnerFlags, lU, lF);

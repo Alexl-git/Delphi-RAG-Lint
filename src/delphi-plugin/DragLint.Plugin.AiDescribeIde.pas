@@ -132,7 +132,7 @@ begin
     Cmd:= pCmdLine;
     UniqueString(Cmd);
     { lpApplicationName is the resolved engine exe; the page validates the one free-text argument (IsSafeEndpoint) and quotes it }
-    if not CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI) then Exit;  // dl:ok taint-command-injection@6f6d -- REVIEWED 2026-12-21 AIDESC4: exe is ResolveEngine path via lpApplicationName; the only typed argument passes IsSafeEndpoint (http(s), no quote/space/shell char) before BuildCredentialCmdLine quotes it
+    if not CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI) then Exit;
     try
       CloseHandle(InRead);
       InRead:= 0;
@@ -247,7 +247,7 @@ begin
     Bar.Align:= alBottom;
     Bar.Height:= BAR_HEIGHT;  // dl:ok control-fixed-bounds@a3d2 -- REVIEWED 2026-12-21 AIDESC4: button bar of a fixed-size modal text window; the window is not scaled content
     Bar.BevelOuter:= bvNone;
-    var Close:= TButton.Create(F);  // dl:ok object-leak@83f5 -- REVIEWED 2026-12-21 AIDESC4: owned by the form F (Create(F)), freed with it in the finally
+    var Close:= TButton.Create(F);
     Close.Parent:= Bar;
     Close.Align:= alRight;
     Close.Width:= CLOSE_WIDTH;  // dl:ok control-fixed-bounds@5a5b -- REVIEWED 2026-12-21 AIDESC4: button of a fixed-size modal text window; caption fixed (\Close\)
@@ -256,7 +256,7 @@ begin
     Close.ModalResult:= mrOk;
     Close.Default:= True;
     Close.Cancel:= True;
-    var M:= TMemo.Create(F);  // dl:ok object-leak@89d2 -- REVIEWED 2026-12-21 AIDESC4: owned by the form F (Create(F)), freed with it in the finally
+    var M:= TMemo.Create(F);
     M.Parent:= Holder;
     M.Align:= alClient;
     M.ReadOnly:= True;

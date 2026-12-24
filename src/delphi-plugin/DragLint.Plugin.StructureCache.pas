@@ -327,7 +327,7 @@ begin
     AOutput:= '';
   end
   else if (Code <> 0) and (AOutput <> '') then
-    DLT('structure', 'outline exit ' + IntToStr(Code) + ': ' + Copy(AOutput, 1, 300));  // dl:ok large-magic-number@2c90, magic-literal@2c90 -- REVIEWED 2026-12-18 INT2: log excerpt length of a debug trace line (first 300 chars of the outline error), not a tunable
+    DLT('structure', 'outline exit ' + IntToStr(Code) + ': ' + Copy(AOutput, 1, 300));  // dl:ok magic-literal@2c90 -- REVIEWED 2026-12-18 INT2: log excerpt length of a debug trace line (first 300 chars of the outline error), not a tunable
 end; // function
 { ---- parse "outline --format json" output into TArray<TSymbolInfo> ---- }
 { JSON is an array of objects with keys: kind, name, qname, line, signature,

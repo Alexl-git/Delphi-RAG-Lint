@@ -30,18 +30,18 @@ type
 /// <param name="pDbPath">The project index; not empty.</param>
 /// <param name="pFilePath">The file, as the IDE names it (an --in path prefix).</param>
 /// <returns>'"exe" metrics --db "db" --level routine --in "file" --top 0 --json'.</returns>
-function LiveMetricsCmdLine(const pExePath, pDbPath, pFilePath: string): string;  // dl:ok unused-public-symbol@1e28 -- REVIEWED 2026-11-27 P57: public for tests\PlugPanelTests.dpr, which tests it without the IDE
+function LiveMetricsCmdLine(const pExePath, pDbPath, pFilePath: string): string;
 
 /// <summary>Reads the routine rows of a `metrics --json` answer.</summary>
 /// <param name="pOutput">The engine's output; text before the first '{' and after the last '}' is skipped.</param>
 /// <returns>The rows; empty when the answer is no metrics JSON.</returns>
-function ParseRoutineMetrics(const pOutput: string): TArray<TRoutineMetric>;  // dl:ok unused-public-symbol@b322 -- REVIEWED 2026-11-27 P57: public for tests\PlugPanelTests.dpr, which tests it without the IDE
+function ParseRoutineMetrics(const pOutput: string): TArray<TRoutineMetric>;
 
 /// <summary>The innermost routine whose body spans a line.</summary>
 /// <param name="pRows">Routine rows of one file.</param>
 /// <param name="pLine">1-based caret line.</param>
 /// <returns>Index into pRows of the row with the smallest span holding pLine; -1 when none.</returns>
-function RoutineAtLine(const pRows: TArray<TRoutineMetric>; pLine: Integer): Integer;  // dl:ok unused-public-symbol@e6db -- REVIEWED 2026-11-27 P57: public for tests\PlugPanelTests.dpr, which tests it without the IDE
+function RoutineAtLine(const pRows: TArray<TRoutineMetric>; pLine: Integer): Integer;
 
 /// <summary>The one-line text the panel shows for a caret line.</summary>
 /// <param name="pRows">Routine rows of one file.</param>

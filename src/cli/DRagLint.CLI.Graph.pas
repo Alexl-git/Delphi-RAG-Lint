@@ -579,7 +579,7 @@ begin
             if Communities.TryGetValue(Unit_.ToLowerInvariant, Community) then Dot.AddNode(Unit_, 'community ' + IntToStr(Community), Unit_)
             else Dot.AddNode(Unit_);
           end;
-      if Format = 'dot' then Dot.AddWeightedEdge(FromUnit, ToUnit, Weight, Word)  // dl:ok string-if-chain@5812 -- REVIEWED 2026-12-21 v210 INTLINT: a four-way output-format dispatch (dot / graphml / mermaid / json) whose branches have different bodies and side effects; a lookup table would need closures for no gain
+      if Format = 'dot' then Dot.AddWeightedEdge(FromUnit, ToUnit, Weight, Word)
       else if Format = 'graphml' then
       begin
         var Inferred: Boolean;
@@ -615,7 +615,7 @@ begin
       end;
       if CapNote <> '' then Writeln(ErrOutput, CapNote);
     end;
-    if Format = 'dot' then  // dl:ok string-if-chain@11b1 -- REVIEWED 2026-12-21 v210 INT21h: re-stamped after the G15B merge put the rationale note blocks into the dot / mermaid branches; still a format dispatch with different bodies
+    if Format = 'dot' then
     begin
       for var Note: TRationaleNote in Notes do
         if Units.ContainsKey(Note.UnitName) then Dot.AddNote(Note.UnitName + ':' + IntToStr(Note.Line), Note.Marker + ': ' + Note.Text, Note.UnitName);

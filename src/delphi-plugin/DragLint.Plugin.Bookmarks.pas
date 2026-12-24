@@ -272,7 +272,7 @@ begin
     end);
 end;
 
-procedure InvokeBookmarksRestore(Sender: TObject);  // dl:ok too-many-exit-points@3fdf -- one Exit per refusal of a three-step flow (pick, dry run, apply); the steps are nested callbacks, so a single exit point would mean nesting each refusal
+procedure InvokeBookmarksRestore(Sender: TObject);  // dl:ok too-many-exit-points@2bc1 -- REVIEWED 2026-12-23 SELFLZ25: one Exit per refusal of a three-step flow (pick, dry run, apply); the steps are nested callbacks, so a single exit point would mean nesting each refusal
 var
   Exe : string;
   Dlg : TOpenDialog;

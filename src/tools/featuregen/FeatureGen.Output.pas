@@ -157,7 +157,7 @@ begin
   FTexts.Free;
   FNames.Free;
   FProduced.Free;
-  inherited;  // dl:ok inherited-bare@246d -- REVIEWED 2026-10-19: the direct ancestor method is the intended one
+  inherited;
 end;
 
 function TOutputWriter.ResolvePath(const pRelPath: string): string;

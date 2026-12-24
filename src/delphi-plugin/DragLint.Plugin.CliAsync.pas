@@ -244,7 +244,7 @@ begin
   try
     try
       FExitCode:= RunCaptureStdout(FCmdLine, FOutput, FStallMs, FCancel);
-    except  // dl:ok try-except-swallowed@e89e -- not swallowed: the handler logs and hands the failure to ADone as -1 with its text
+    except
       on E: Exception do
       begin
         FExitCode:= -1;

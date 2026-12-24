@@ -2456,7 +2456,7 @@ end;
 
 // The end of one `cycles --fix` run, the planner's (RunCycleFixGroups) or R3's (RunHubSurfaceFix): the exit code, then
 // the cycle-fix/1 document (it takes pCycles over: nil on return) or the text lines.
-function FinishFixRun(const pOpts: TCycleFixOptions; pGroups, pOnly: Integer; pChosen: Boolean; var pCycles: TJSONArray;  // dl:ok too-many-parameters@1222 -- implementation-private tail of the two run loops (planner, R3); the parameters are exactly their locals, a record would only re-pack them
+function FinishFixRun(const pOpts: TCycleFixOptions; pGroups, pOnly: Integer; pChosen: Boolean; var pCycles: TJSONArray;  // dl:ok too-many-parameters@303c -- REVIEWED 2026-12-23 SELFLZ25: implementation-private tail of the two run loops (planner, R3); the parameters are exactly their locals, a record would only re-pack them
   const pShadowUsed: string; const pGate: TGateReport; const pApplied: TApplyReport; pPlaybook, pSummary: TStrings;
   pPlanned: TList<Integer>): Integer;
 begin

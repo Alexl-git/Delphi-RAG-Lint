@@ -647,7 +647,7 @@ begin
     Result:= ParseCmp;
 end;
 
-function TPPExprParser.ParseCmp: TPPValue; // dl:ok too-many-exit-points@141f -- REVIEWED 2026-10-27 one Exit per comparison operator
+function TPPExprParser.ParseCmp: TPPValue; // dl:ok too-many-exit-points@35f7 -- REVIEWED 2026-12-23 SELFLZ25: one Exit per comparison operator
 var
   Left: TPPValue;
   C   : Integer;
@@ -814,7 +814,7 @@ end;
 
 // A bare identifier: True/False, the numeric map, the caller's symbol table,
 // a defined symbol (evalExpr.js's bare-ident membership test), else unresolved.
-function TPPExprParser.ResolveName(const AId: string): TPPValue; // dl:ok too-many-exit-points@5198 -- REVIEWED 2026-10-28 one Exit per resolution tier, in precedence order (EXT-E4: typed const tier)
+function TPPExprParser.ResolveName(const AId: string): TPPValue; // dl:ok too-many-exit-points@d255 -- REVIEWED 2026-12-23 SELFLZ25: one Exit per resolution tier, in precedence order (EXT-E4: typed const tier)
 var
   N   : Integer;
   Key : string;
@@ -845,7 +845,7 @@ begin
   Result:= BoolVal(False);
 end;
 
-function TPPExprParser.ParseAtom: TPPValue; // dl:ok too-many-exit-points@4472 -- REVIEWED 2026-11-05 one Exit per atom form
+function TPPExprParser.ParseAtom: TPPValue; // dl:ok too-many-exit-points@9449 -- REVIEWED 2026-12-23 SELFLZ25: one Exit per atom form
 var
   Id : string;
   V  : TPPValue;

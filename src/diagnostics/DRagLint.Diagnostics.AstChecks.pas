@@ -1321,7 +1321,7 @@ procedure BuildKeywordSet;
 var
   KW: TStringList;
 begin
-  GKeywordSet:= TDictionary<string, Boolean>.Create(256);  // dl:ok magic-literal@9380 -- REVIEWED 2026-11-21 SLZ-S04: literal 256; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+  GKeywordSet:= TDictionary<string, Boolean>.Create(256);
   KW:= TStringList.Create;
   try
     KW.CommaText:= 'and,array,as,asm,begin,case,class,const,' + 'constructor,destructor,dispinterface,div,do,downto,' + 'else,end,except,exports,file,finalization,finally,' +
@@ -1350,7 +1350,7 @@ var
   Line     : string                      ;
   D        : TDictionary<string, Boolean>;
 begin
-  D:= TDictionary<string, Boolean>.Create(256);  // dl:ok magic-literal@f4c5 -- REVIEWED 2026-11-21 SLZ-S04: literal 256; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+  D:= TDictionary<string, Boolean>.Create(256);
   AllowPath:= TPath.Combine( TPath.GetDirectoryName(ParamStr(0)), 'rules\builtin-symbols.txt');
   if TFile.Exists(AllowPath) then
   begin
@@ -1750,7 +1750,7 @@ begin
     Finding.StartLine:= LastUnmatchedLine;
     Finding.StartCol := LastUnmatchedCol;
     Finding.EndLine  := LastUnmatchedLine;
-    Finding.EndCol:= LastUnmatchedCol + 5;  // dl:ok magic-literal@0472 -- REVIEWED 2026-11-21 SLZ-S04: literal 5; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    Finding.EndCol:= LastUnmatchedCol + 5;
     Result:= [Finding];
   end;
 end; // function
@@ -1850,7 +1850,7 @@ var
     ErrorLine, EndLine: Integer;
     SkipDueToConditional: Boolean;
   begin
-    if N.IsNull or (Findings.Count >= 100) then Exit;  // dl:ok magic-literal@cdd2 -- REVIEWED 2026-11-21 SLZ-S04: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 100) then Exit;
     if N.IsError or N.IsMissing then
     begin
       P:= N.StartPoint;
@@ -1877,7 +1877,7 @@ var
         // A small genuine line-1 error (EndLine near line 1) always fires.
         if (not SkipDueToConditional) and (ErrorLine = 1)
            and (TotalLines > 1)
-           and ((EndLine - ErrorLine) >= (TotalLines * 3) div 4) then  // dl:ok magic-literal@24a4 -- REVIEWED 2026-11-21 SLZ-S04: literal 3,4; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+           and ((EndLine - ErrorLine) >= (TotalLines * 3) div 4) then
           SkipDueToConditional:= True;
       end;
 
@@ -2254,7 +2254,7 @@ var
   { One routine's own var sections. Mirrors CheckUnusedLocals: only declVars
     that are DIRECT children of the defProc, so a nested routine's sections are
     handled when the walk reaches that routine. }
-  procedure HandleProc(const ADefProc: TTSNode);  // dl:ok cognitive-complexity@b8bb -- REVIEWED 2026-11-21 SLZ-S04: measured 79 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure HandleProc(const ADefProc: TTSNode);  // dl:ok cognitive-complexity@e1e4 -- REVIEWED 2026-12-23 SELFLZ25: measured 79 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I         : Integer          ;
     J         : Integer          ;
@@ -2475,7 +2475,7 @@ var
     P: TTSPoint    ;
     F: TLintFinding;
   begin
-    if N.IsNull or (Findings.Count >= 100) then Exit;  // dl:ok magic-literal@cdd2 -- REVIEWED 2026-11-21 SLZ-S04: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 100) then Exit;
     if N.NodeType = 'try' then Exit;
     if N.NodeType = 'raise' then
     begin
@@ -2488,7 +2488,7 @@ var
       F.StartLine:= Integer(P.Row   ) + 1;
       F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
       F.EndLine:= F.StartLine;
-      F.EndCol := F.StartCol + 5;  // dl:ok magic-literal@c6ab -- REVIEWED 2026-11-21 SLZ-S04: literal 5; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+      F.EndCol := F.StartCol + 5;
       Findings.Add(F);
       Exit; { do not descend into the raise expression }
     end;
@@ -2618,7 +2618,7 @@ var
   var
     I: Integer;
   begin
-    if N.IsNull or (Findings.Count >= 100) then Exit;  // dl:ok magic-literal@cdd2 -- REVIEWED 2026-11-21 SLZ-S04: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 100) then Exit;
     if (N.NodeType = 'block') or (N.NodeType = 'statements') then CheckList(N);
     for I:= 0 to N.ChildCount - 1 do Visit(N.Child(I));
   end; // procedure
@@ -2839,7 +2839,7 @@ var
     F.StartLine:= Integer(P.Row   ) + 1;
     F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
     F.EndLine:= F.StartLine;
-    F.EndCol := F.StartCol + 5;  // dl:ok magic-literal@c6ab -- REVIEWED 2026-11-21 SLZ-S04: literal 5; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    F.EndCol := F.StartCol + 5;
     Findings.Add(F);
   end; // procedure
 
@@ -2847,7 +2847,7 @@ var
   var
     I: Integer;
   begin
-    if N.IsNull or (Findings.Count >= 100) then Exit;  // dl:ok magic-literal@cdd2 -- REVIEWED 2026-11-21 SLZ-S04: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 100) then Exit;
     if N.NodeType = 'defProc' then CheckProc(N);
     for I:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
   end; // procedure
@@ -2926,7 +2926,7 @@ var
     P: TTSPoint    ;
     F: TLintFinding;
   begin
-    if N.IsNull or (Findings.Count >= 100) then Exit;  // dl:ok magic-literal@cdd2 -- REVIEWED 2026-11-21 SLZ-S04: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 100) then Exit;
     if N.NodeType = 'try' then Exit; { nested try handled on its own }
     if IsCtrlFlow(N, AInLoop) then
     begin
@@ -3205,7 +3205,7 @@ var
   var
     I: Integer;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if N.NodeType = 'defProc' then CheckProc(N);
     for I:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
   end; // procedure
@@ -3351,7 +3351,7 @@ var
     L:= LowerCase(Trim(T));
     Result:= (L = 'string') or (L = 'ansistring') or (L = 'widestring')  // dl:ok boolean-expression-complexity@7134 -- REVIEWED 2026-11-21 SLZ-S04: 7 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
           or (L = 'unicodestring') or (L = 'shortstring') or (L = 'utf8string')
-          or (L = 'rawbytestring') or (Copy(L, 1, 7) = 'string[');  // dl:ok magic-literal@a535 -- REVIEWED 2026-11-21 SLZ-S04: literal 1,7; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+          or (L = 'rawbytestring') or (Copy(L, 1, 7) = 'string[');
   end;
 
   { v0.67: operand resolves to a string -- store category authoritative when
@@ -3412,7 +3412,7 @@ var
     or (L = 'talphacolor') or (L = 'tpoint') or (L = 'tsize') or (L = 'trect')
     or (L = 'tsmallpoint') or (L = 'tguid') or (L = 'tbytes') or (L = 'tvalue')
     or (L = 'tpair') or (L = 'tdatetimefield')
-    or (Copy(L, 1, 6) = 'tarray') or (Copy(L, 1, 5) = 'tproc') or (Copy(L, 1, 5) = 'tfunc') then  // dl:ok magic-literal@369d -- REVIEWED 2026-11-21 SLZ-S04: literal 1,6,5; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    or (Copy(L, 1, 6) = 'tarray') or (Copy(L, 1, 5) = 'tproc') or (Copy(L, 1, 5) = 'tfunc') then
       Result:= False;
   end;
 
@@ -4027,7 +4027,7 @@ var
     Call    : TTSNode  ; // v0.67: the Length() call side of a length-zero compare
     HaveCall: Boolean  ;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     var Pushed:= PushScope(N);
     try
     { v0.74: exhaustive-enum-case -- a 'case' on an enum-typed selector that omits
@@ -4098,7 +4098,7 @@ var
                   F.StartLine:= Integer(P.Row   ) + 1;
                   F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
                   F.EndLine := F.StartLine;
-                  F.EndCol  := F.StartCol + 4;  // dl:ok magic-literal@3fe8 -- REVIEWED 2026-11-21 SLZ-S04: literal 4; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+                  F.EndCol  := F.StartCol + 4;
                   Findings.Add(F);
                 end;
               end;
@@ -4905,7 +4905,7 @@ var
   end;
 
   { Recognize 'X.SQL.Text := ''<sql>''' and return X (lowercased) + 'select'/'dml'. }
-  function MatchSqlTextAssign(const ANode: TTSNode; out AVar, AKind: string): Boolean;  // dl:ok too-many-exit-points@b73e, out-param-not-set@c2e3 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function MatchSqlTextAssign(const ANode: TTSNode; out AVar, AKind: string): Boolean;  // dl:ok too-many-exit-points@b73e -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     Lhs, Inner, V, Rhs: TTSNode;
     Lit, Up           : string ;
@@ -4933,7 +4933,7 @@ var
   end;
 
   { Recognize 'X.Open' / 'X.ExecSQL' (the exprDot form). }
-  function MatchCall(const ANode: TTSNode; out AVar, AMethod: string): Boolean;  // dl:ok out-param-not-set@10fe -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function MatchCall(const ANode: TTSNode; out AVar, AMethod: string): Boolean;
   var
     V, M: TTSNode;
     Mn  : string ;
@@ -4960,7 +4960,7 @@ var
     P        : TTSPoint   ;
     F        : TLintFinding;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if N.NodeType = 'defProc' then Exit; { nested routine handled separately }
     if (N.NodeType = 'assignment') and MatchSqlTextAssign(N, V, K) then AMap.AddOrSetValue(V, K)
     else if (N.NodeType = 'exprDot') and MatchCall(N, V, M) then
@@ -5106,7 +5106,7 @@ var
   end;
 
   { 'X := <something>.Create[...]' (paren or no-paren) -> returns lowercased X. }
-  function IsConstruction(const ANode: TTSNode; out AVar: string): Boolean;  // dl:ok out-param-not-set@73a1 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function IsConstruction(const ANode: TTSNode; out AVar: string): Boolean;
   var
     Lhs, Rhs, Ent, Mth: TTSNode;
     HasMth            : Boolean;
@@ -5139,7 +5139,7 @@ var
   end;
 
   { 'X.Free' (exprDot) or 'FreeAndNil(X)' (exprCall) -> returns lowercased X. }
-  function IsFree(const ANode: TTSNode; out AVar: string): Boolean;  // dl:ok out-param-not-set@b471 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function IsFree(const ANode: TTSNode; out AVar: string): Boolean;
   var
     Lhs, Rhs, Ent, Args, A0: TTSNode;
   begin
@@ -5213,7 +5213,7 @@ var
     P  : TTSPoint   ;
     F  : TLintFinding;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if N.NodeType = 'defProc' then Exit; { nested routine handled separately }
     if (N.NodeType = 'assignment') and IsConstruction(N, V) then AConstructed.AddOrSetValue(V, Integer(N.EndByte))
     else if (not AInFinally) and IsFree(N, V) and Tracked(V, AConstructed)
@@ -5527,7 +5527,7 @@ begin
           F.EndLine:= RptNode.Line;
           F.EndCol := RptNode.Col + Length(RptNode.Disp);
           Findings.Add(F);
-          if Findings.Count >= 200 then Break;  // dl:ok large-magic-number@d33b, magic-literal@d33b -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+          if Findings.Count >= 200 then Break;  // dl:ok large-magic-number@d33b -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
         end;
       end;
     end;
@@ -5569,7 +5569,7 @@ var
   end;
 
   { 'X.Free' -> X. }
-  function IsRawFree(const N: TTSNode; out AVar: string): Boolean;  // dl:ok out-param-not-set@5e0c -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function IsRawFree(const N: TTSNode; out AVar: string): Boolean;
   var
     L, R: TTSNode;
   begin
@@ -5585,7 +5585,7 @@ var
   end;
 
   { 'FreeAndNil(X)' -> X. }
-  function IsFreeAndNil(const N: TTSNode; out AVar: string): Boolean;  // dl:ok out-param-not-set@ef20 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function IsFreeAndNil(const N: TTSNode; out AVar: string): Boolean;
   var
     Ent, Args, A0: TTSNode;
   begin
@@ -5652,7 +5652,7 @@ var
           F.EndLine:= F.StartLine;
           F.EndCol := F.StartCol + 1;
           Findings.Add(F);
-          if Findings.Count >= 200 then Break;  // dl:ok large-magic-number@d33b, magic-literal@d33b -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+          if Findings.Count >= 200 then Break;  // dl:ok large-magic-number@d33b -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
         end;
         { step 2: update the freed set for subsequent statements. 2.5 USEAFTERFREE25: first drop every freed var this
           statement passes WHOLE to a var / out parameter -- the call re-points it, as X := ... does. }
@@ -5684,7 +5684,7 @@ var
   var
     I: Integer;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if (N.NodeType = 'block') or (N.NodeType = 'statements') then CheckBlock(N);
     for I:= 0 to N.ChildCount - 1 do Visit(N.Child(I));
   end;
@@ -5842,7 +5842,7 @@ var
     Rhs  : TTSNode;
     Mname: string ;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if (N.NodeType = 'lambda') or (N.NodeType = 'defProc') then Exit; { likely Synchronize/Queue body, or nested routine }
     { Synchronize(Form1.Repaint) names the method on the main thread's behalf. }
     if (N.NodeType = 'exprCall') and (SameText(CalleeLast(N), 'Synchronize') or SameText(CalleeLast(N), 'Queue')
@@ -6525,7 +6525,7 @@ var
 
     procedure Harvest(const S: ISymbolStore; const AName: string; ADepth: Integer);
     begin
-      if (S = nil) or (ADepth > 8) or (Trim(AName) = '') then Exit;  // dl:ok magic-literal@8751 -- REVIEWED 2026-11-21 SLZ-S04: literal 8; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+      if (S = nil) or (ADepth > 8) or (Trim(AName) = '') then Exit;
       for var Sy: TSymbol in S.FindSymbolsByExactName(AName) do
       begin
         if Sy.Kind <> skClass then Continue;
@@ -7982,7 +7982,7 @@ var
       Scheme:= Scheme + S[I];  // dl:ok concat-in-loop@db2e -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
       Inc(I);
     end;
-    if Copy(S, I, 3) <> '://' then Exit;  // dl:ok magic-literal@b632 -- REVIEWED 2026-11-21 SLZ-S04: literal 3; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if Copy(S, I, 3) <> '://' then Exit;
     Result:= not SameText(Scheme, 'file');
   end;
 
@@ -8298,7 +8298,7 @@ var
     F           : TLintFinding;
     Cur         : TTSNode ;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     { Innermost enclosing routine wins, so a nested procedure reasons about its
       OWN locals rather than the outer routine's. }
     Cur:= AProc;
@@ -8515,7 +8515,7 @@ var
     P          : TTSPoint;
     F          : TLintFinding;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if (N.NodeType = 'exprCall') and PathArgIndex(N, Idx) then
     begin
       Args:= N.ChildByField('args');
@@ -8927,12 +8927,12 @@ var
       The cost is that a bare '\\server' with no share is no longer a path
       portion; it names a machine, not a location, so that is the right side to
       err on. }
-    if (Length(AText) >= 3)  // dl:ok magic-literal@db88 -- REVIEWED 2026-11-21 SLZ-S04: literal 3; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if (Length(AText) >= 3)
        and CharInSet(AText[1], ['\', '/'])
        and CharInSet(AText[2], ['\', '/'])
        and CharInSet(AText[3], ['A'..'Z', 'a'..'z', '0'..'9', '?']) then
     begin
-      for I:= 4 to Length(AText) do  // dl:ok magic-literal@f3d2 -- REVIEWED 2026-11-21 SLZ-S04: literal 4; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+      for I:= 4 to Length(AText) do
         if CharInSet(AText[I], ['\', '/']) then Exit(True);
       Exit(False);
     end;
@@ -8971,11 +8971,11 @@ var
     { UNC: needs a name after the leading pair. }
     if (Length(AText) >= 2) and CharInSet(AText[1], ['\', '/'])
                             and CharInSet(AText[2], ['\', '/']) then
-      Exit(Length(Trim(Copy(AText, 3, MaxInt))) > 0);  // dl:ok magic-literal@6916 -- REVIEWED 2026-11-21 SLZ-S04: literal 3,0; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+      Exit(Length(Trim(Copy(AText, 3, MaxInt))) > 0);
 
     { Drive: needs a separator AND at least one character under it. }
-    Result:= (Length(AText) >= 4) and CharInSet(AText[3], ['\', '/'])  // dl:ok magic-literal@e767 -- REVIEWED 2026-11-21 SLZ-S04: literal 4,3; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-             and (Length(Trim(Copy(AText, 4, MaxInt))) > 0);  // dl:ok magic-literal@99df -- REVIEWED 2026-11-21 SLZ-S04: literal 4,0; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    Result:= (Length(AText) >= 4) and CharInSet(AText[3], ['\', '/'])
+             and (Length(Trim(Copy(AText, 4, MaxInt))) > 0);
   end;
 
   { The path-building helpers whose ARGUMENTS are still the path, so the walk
@@ -9127,7 +9127,7 @@ var
     F  : TLintFinding;
     Key: string      ;
   begin
-    if Findings.Count >= 200 then Exit;  // dl:ok large-magic-number@d581, magic-literal@d581 -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if Findings.Count >= 200 then Exit;  // dl:ok large-magic-number@d581 -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     P  := AAt.StartPoint;
     Key:= Format('%d:%d', [Integer(P.Row), Integer(P.Column)]);
     if Seen.ContainsKey(Key) then Exit;
@@ -9190,7 +9190,7 @@ var
     if (Orphans.Count > 0) and SourceIsTestUnit(Src) then Exit;
     for I:= 0 to Orphans.Count - 1 do
     begin
-      if Findings.Count >= 200 then Exit;  // dl:ok large-magic-number@d581, magic-literal@d581 -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+      if Findings.Count >= 200 then Exit;  // dl:ok large-magic-number@d581 -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
       P  := Orphans[I].StartPoint;
       Key:= Format('%d:%d', [Integer(P.Row), Integer(P.Column)]);
       if Seen.ContainsKey(Key) then Continue;
@@ -9649,7 +9649,7 @@ var
     Cur      : TTSNode;
     SinkName : string ;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     { Innermost enclosing routine wins, so a nested procedure reasons about its
       OWN locals rather than the outer routine's (CheckShellExec's Visit). }
     Cur:= AProc;
@@ -9799,7 +9799,7 @@ var
     P        : TTSPoint;
     F        : TLintFinding;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if (N.NodeType = 'for') or (N.NodeType = 'while') or (N.NodeType = 'repeat') then
     begin
       Body:= N.ChildByField('body');
@@ -9989,7 +9989,7 @@ var
     IsComplex                : Boolean ;
     ElemType                 : string  ;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if N.NodeType = 'exprCall' then
     begin
       Ent:= N.ChildByField('entity');
@@ -10171,8 +10171,8 @@ var
   begin
     Result:= False;
     S:= TrimLeft(AText);
-    if Copy(S, 1, 4) <> 'exit' then Exit;  // dl:ok magic-literal@581b -- REVIEWED 2026-11-21 SLZ-S04: literal 1,4; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-    I:= 5;  // dl:ok magic-literal@bc6f -- REVIEWED 2026-11-21 SLZ-S04: literal 5; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if Copy(S, 1, 4) <> 'exit' then Exit;
+    I:= 5;
     while (I <= Length(S)) and (S[I] = ' ') do Inc(I);
     Result:= (I <= Length(S)) and (S[I] = '(');
   end;
@@ -10681,7 +10681,7 @@ var
     HandlerNodes: TArray<TTSNode>;
     H           : TTSNode;
   begin
-    if N.IsNull or (Findings.Count >= 100) then Exit;  // dl:ok magic-literal@cdd2 -- REVIEWED 2026-11-21 SLZ-S04: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 100) then Exit;
     if N.NodeType = 'try' then
     begin
       HasExcept:= False;
@@ -10821,7 +10821,7 @@ var
         F.StartLine:= Integer(ExceptPt.Row   ) + 1;
         F.StartCol := TAstParseCache.CharCol(AFile, ExceptPt); { 1.52 BK-COLS2: character column }
         F.EndLine:= F.StartLine;
-        F.EndCol := F.StartCol + 6;  // dl:ok magic-literal@1f8c -- REVIEWED 2026-11-21 SLZ-S04: literal 6; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+        F.EndCol := F.StartCol + 6;
         Findings.Add(F);
       end;
     end;
@@ -10872,7 +10872,7 @@ var
   end;
 
   { X.M or X.M(...) -> AVar=lower(X), AMethod=M. }
-  function DotMethod(const N: TTSNode; out AVar, AMethod: string): Boolean;  // dl:ok out-param-not-set@27ce -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function DotMethod(const N: TTSNode; out AVar, AMethod: string): Boolean;
   var
     Dot, L, R, Ent: TTSNode;
   begin
@@ -10894,7 +10894,7 @@ var
   end;
 
   { X.Active := True (AWantTrue) or X.Active := False. }
-  function IsActiveAssign(const N: TTSNode; AWantTrue: Boolean; out AVar: string): Boolean;  // dl:ok too-many-exit-points@1ccc, out-param-not-set@aad2 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function IsActiveAssign(const N: TTSNode; AWantTrue: Boolean; out AVar: string): Boolean;  // dl:ok too-many-exit-points@1ccc -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     L, R, DL, DR: TTSNode;
   begin
@@ -11229,7 +11229,7 @@ var
     Pair: TPair<string, TTSPoint>;
     F   : TLintFinding;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if N.NodeType = 'defProc' then
     begin
       Body:= N.ChildByField('body');
@@ -11330,7 +11330,7 @@ var
   end;
 
   { X.M or X.M(...) -> AVar=lower(X), AMethod=M. }
-  function DotMethod(const N: TTSNode; out AVar, AMethod: string): Boolean;  // dl:ok out-param-not-set@27ce, duplicate-code@27ce -- REVIEWED 2026-11-21 SLZ-S04: 153 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function DotMethod(const N: TTSNode; out AVar, AMethod: string): Boolean;  // dl:ok duplicate-code@27ce -- REVIEWED 2026-11-21 SLZ-S04: 153 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     Dot, L, R, Ent: TTSNode;
   begin
@@ -11511,7 +11511,7 @@ var
     F   : TLintFinding;
     LockName: string;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if N.NodeType = 'defProc' then
     begin
       Body:= N.ChildByField('body');
@@ -11569,7 +11569,7 @@ end; // function
 
 class function TAstChecker.CheckTooManyExitPoints(const AFile: string): TArray<TLintFinding>;
 begin
-  Result:= CheckTooManyExitPoints(AFile, 5);   // historic default  // dl:ok magic-literal@0c66 -- REVIEWED 2026-11-21 SLZ-S04: literal 5; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+  Result:= CheckTooManyExitPoints(AFile, 5);   // historic default
 end;
 
 class function TAstChecker.CheckTooManyExitPoints(const AFile: string; AMaxExits: Integer): TArray<TLintFinding>;
@@ -11644,7 +11644,7 @@ var
     P         : TTSPoint;
     F         : TLintFinding;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if N.NodeType = 'defProc' then
     begin
       Body:= N.ChildByField('body');
@@ -11942,7 +11942,7 @@ var
     Cond, Branch, Ex, De: TTSNode;
     Handled: Boolean;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     Handled:= False;
 
     { Pattern 4 -- flow-free, so it is asked of every call node. }
@@ -12036,7 +12036,7 @@ end;
 
 class function TAstChecker.CheckCyclomaticComplexity(const AFile: string): TArray<TLintFinding>;
 begin
-  Result:= CheckCyclomaticComplexity(AFile, 15);   // historic default  // dl:ok magic-literal@801a -- REVIEWED 2026-11-21 SLZ-S04: literal 15; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+  Result:= CheckCyclomaticComplexity(AFile, 15);   // historic default
 end;
 
 class function TAstChecker.CheckCyclomaticComplexity(const AFile: string; AMaxComplexity: Integer): TArray<TLintFinding>;
@@ -12065,7 +12065,7 @@ var
     P         : TTSPoint;
     F         : TLintFinding;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if N.NodeType = 'defProc' then
     begin
       Body:= N.ChildByField('body');
@@ -12108,7 +12108,7 @@ end; // function
 
 class function TAstChecker.CheckCognitiveComplexity(const AFile: string): TArray<TLintFinding>;
 begin
-  Result:= CheckCognitiveComplexity(AFile, 25);   // default limit (cognitive scores higher than cyclomatic)  // dl:ok large-magic-number@1b3f, magic-literal@1b3f -- REVIEWED 2026-11-21 SLZ-S04: literal 25,1,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+  Result:= CheckCognitiveComplexity(AFile, 25);   // default limit (cognitive scores higher than cyclomatic)  // dl:ok magic-literal@1b3f -- REVIEWED 2026-11-21 SLZ-S04: literal 25,1,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
 end;
 
 class function TAstChecker.CheckCognitiveComplexity(const AFile: string; AMaxScore: Integer): TArray<TLintFinding>;
@@ -12154,7 +12154,7 @@ var
     P         : TTSPoint;
     F         : TLintFinding;
   begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f, magic-literal@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if N.NodeType = 'defProc' then
     begin
       Body:= N.ChildByField('body');
@@ -12298,7 +12298,7 @@ var
     P        : TTSPoint   ;
     F        : TLintFinding;
   begin
-    if M.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@d16f, magic-literal@d16f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    if M.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@d16f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if (M.NodeType = 'defProc') or (M.NodeType = 'inherited') then Exit; { nested routine / static ancestor call }
     if M.NodeType = 'exprDot' then
     begin
