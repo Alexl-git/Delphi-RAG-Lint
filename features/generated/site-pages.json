@@ -308,7 +308,7 @@
     "version": "2.3.0"
   },
   "features/data-clump.md": {
-    "hash": "74bb1e7a900ef872007b705c92fdc8679ba7ec43716404d8c0afdc93423423a6",
+    "hash": "a4f692cbecfdc4749ccd876b77a13839a17c2a8051e6ff1d5d8861e56161dc7c",
     "version": "2.4.0"
   },
   "features/data-modules.md": {
@@ -764,7 +764,7 @@
     "version": "2.4.0"
   },
   "features/lint-repair-time.md": {
-    "hash": "eb260694072956a4f19fe5862980bfae9a391b95ac3b5f1bfe276b78581e3ccb",
+    "hash": "1edafdd0c0c3f96827a758d4258b7eacb2bc721e479c89598c7b8861cc06b017",
     "version": "2.4.0"
   },
   "features/lint-rules-165.md": {
@@ -1264,7 +1264,7 @@
     "version": "2.4.0"
   },
   "features/speculative-generality.md": {
-    "hash": "d48f338efc317a8c64b5fe4b24430428b819de2cac0db5b53415b14f128810c8",
+    "hash": "fcb9a77e8876de0eae967ef2f18f67ed0855eccb640dad6abc5323ceef14626d",
     "version": "2.4.0"
   },
   "features/sql-injection-format.md": {
@@ -1360,7 +1360,7 @@
     "version": "2.4.0"
   },
   "features/type-name-prefix-origin.md": {
-    "hash": "a9905720c3a4bef371c0105eb8c6bf94ed9302315b937a9190219387fafdfb12",
+    "hash": "77c01b96c6cd542de6069f916cdf0d25711c8e7fabff8d74f8cb923c8ce0b864",
     "version": "2.4.0"
   },
   "features/typed-rules.md": {
@@ -1500,7 +1500,7 @@
     "version": "2.4.0"
   },
   "features/v152-atlb-rules.md": {
-    "hash": "5a967a9316bf9dcbf6612434af974d427e9a0ac094e76b7a72382a6041bf456b",
+    "hash": "9c99fb1a72d451758abb205f75838f25a7276b64900dd2218dc91cc58b38ff73",
     "version": "2.4.0"
   },
   "features/v152-attributes-fact.md": {
@@ -1632,7 +1632,7 @@
     "version": "2.4.0"
   },
   "features/v167-rc-g4.md": {
-    "hash": "406b351aa3f737234acb6f16266b0a639d1e016d48bda9663d740ac236d08d79",
+    "hash": "6dfb82aabefae497e42edea0757a345665888b21c934e51ce7d23237840cdf89",
     "version": "2.4.0"
   },
   "features/v167-rc-g5.md": {
