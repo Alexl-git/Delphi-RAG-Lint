@@ -2,7 +2,7 @@ unit DLT.V220lsps1t.Tails;
 
 /// <summary>2.2 typefacts tails: the restart-once path and a non-compiling unit, with the stub as DelphiLSP.</summary>
 /// <remarks>The project Fx.dpr has one member unit with three doubtful sites (TPath.GetFullPath on lines 9, 10, 11). The stub
-/// (tests\autotest\fixtures\lspproxy\Win64\Debug\LspStubServer.exe, prepare_battery.ps1 -Only stub) answers every hover from
+/// (tests\autotest\fixtures\lspproxy\Win64\Debug\LspStubServer.exe, tests\battery.bat prepare --only stub) answers every hover from
 /// the script; DRAGLINT_STUB_DIE_AFTER makes it exit after its n-th answered request. Category v220lsps1t.</remarks>
 
 interface
@@ -83,7 +83,7 @@ end;
 
 procedure TDLV220Lsps1tTailsTest.Setup;
 begin
-  Assert.IsTrue(FileExists(Stub), 'LspStubServer.exe not built: pwsh -File tests\autotest\prepare_battery.ps1 -Only stub');
+  Assert.IsTrue(FileExists(Stub), 'LspStubServer.exe not built: tests\battery.bat prepare --only stub');
   FFx:= TC4Fx.Create('v220-lsps1t');
   FFx.Put('FxUnit.pas', SRC_UNIT);
   FFx.Put('Fx.dpr', SRC_DPR);

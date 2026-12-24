@@ -346,6 +346,7 @@ function LastCodeChar(const pMasked: string; pAt: Integer; out pOffset: Integer)
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TryReadSourceBytes }
   DRagLint.Core.JsonFile, { JsonDocText }
   System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions, System.Hash, System.Math, Winapi.Windows,
   System.Generics.Collections, System.Generics.Defaults,
@@ -437,7 +438,9 @@ constructor TMaskedSource.Create(const pPath: string);
 begin
   inherited Create;
   Path:= pPath;
-  Text:= DecodeSource(TFile.ReadAllBytes(pPath), Enc);
+  var LBytes: TBytes;
+  TryReadSourceBytes(pPath, LBytes); { 2.6 LOCKENABLE26: unreadable in a lint run = empty, already reported }
+  Text:= DecodeSource(LBytes, Enc);
   Scan;
 end;
 
@@ -718,7 +721,9 @@ end;
 
 function IsFileCurrent(const pStore: ISymbolStore; const pPath: string): Boolean;
 begin
-  Result:= pStore.FileIsUpToDate(pPath, FileMTimeUnix(pPath), THashSHA2.GetHashString(TEncoding.ANSI.GetString(TFile.ReadAllBytes(pPath))));
+  var LBytes: TBytes;
+  if not TryReadSourceBytes(pPath, LBytes) then Exit(False); { 2.6 LOCKENABLE26: unreadable in a lint run = not current, nothing is planned from it }
+  Result:= pStore.FileIsUpToDate(pPath, FileMTimeUnix(pPath), THashSHA2.GetHashString(TEncoding.ANSI.GetString(LBytes)));
 end;
 
 function TCastPlanner.StampOk(const pPath: string): Boolean;

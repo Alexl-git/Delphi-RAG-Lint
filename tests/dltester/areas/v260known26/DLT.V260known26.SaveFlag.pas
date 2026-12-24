@@ -23,6 +23,7 @@ type
     /// <param name="pVerb">The verb and its arguments.</param>
     [TestCase('Compare', 'compare')]
     [TestCase('Metrics', 'metrics')]
+    [TestCase('RepoDdl', 'repo ddl')]
     [TestCase('RepoGenOrm', 'repo gen-orm')]
     [TestCase('RepoUpdateOrm', 'repo update-orm')]
     [TestCase('RepoGenDataService', 'repo gen-dataservice')]
@@ -38,7 +39,7 @@ uses
 
 const
   EXIT_UNKNOWN_FLAG = 3;
-  TAKERS = 'only compare, metrics, repo gen-orm, repo update-orm and repo gen-dataservice take it';
+  TAKERS = 'only compare, metrics, repo ddl, repo gen-orm, repo update-orm and repo gen-dataservice take it';
 
 procedure TDLTV260SaveFlagTest.Refused(const pVerb: string);
 begin

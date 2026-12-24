@@ -5,6 +5,7 @@ program BaselineTests;
 uses
   System.SysUtils, System.IOUtils,
   DRagLint.Core.Model in '..\..\src\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.JsonFile in '..\..\src\core\DRagLint.Core.JsonFile.pas',
   DRagLint.Lint.Baseline in '..\..\src\lint\DRagLint.Lint.Baseline.pas';
 
 var

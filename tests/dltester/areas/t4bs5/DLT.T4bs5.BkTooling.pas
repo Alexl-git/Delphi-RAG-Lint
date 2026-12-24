@@ -1,6 +1,6 @@
 unit DLT.T4bs5.BkTooling;
 
-/// <summary>Twin of run_v152_BK-TOOLING.ps1 (1.52 BK-TOOLING, B13 B27 B28 B37 B46): the DFM corpus A/B comparator (tools\dfm\compare-corpus.ps1) accepts a clean pair and rejects a regression / a fixture that still fails / a short run; run_encoding_guard.ps1 passes from this tree in under 90 s and flags a lone LF; run_check_init_handlers.ps1 -Exe has a non-empty default (subject since 2.5 PS25-12: tests\autotest\prepare_battery.ps1, because run_check_init_handlers.ps1 was retired into DLT.T2a3.CheckInitHandlers; the check id keeps the runner label; the B46 -Exe check of the resolver guard went with its retirement, 2.2 PSF22E2: the guard is native and takes no -Exe); an engine whose manifest says settings.ignoreLocalConfig loads no .drag-lint.json from the cwd (the same engine without the key does).</summary>
+/// <summary>Twin of run_v152_BK-TOOLING.ps1 (1.52 BK-TOOLING, B13 B27 B28 B37 B46): the DFM corpus A/B comparator (tools\dfm\compare-corpus.ps1) accepts a clean pair and rejects a regression / a fixture that still fails / a short run; run_encoding_guard.ps1 passes from this tree in under 90 s and flags a lone LF; a tree with an engine has a default engine (B46; the subject was the -Exe default of a retired script); an engine whose manifest says settings.ignoreLocalConfig loads no .drag-lint.json from the cwd (the same engine without the key does).</summary>
 /// <remarks>COMPLETE: 10 of the runner's 11 checks (12 before the resolver guard B46 check was dropped from both). The 11th, B27 (the hermetic engine guard passes), moved to its own twin DLT.Ps2607a.HermeticEngineGuard (PS26-07A). The script subjects run in pwsh children; the B28 engine copies are scratch folders beside a written drag-lint.json. Category t4bs5.</remarks>
 
 interface
@@ -40,6 +40,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   System.Diagnostics,
+  DLT.Paths,
   DLT.Process,
   DLT.T3s1.Common,
   DLT.T4bs4.Common,
@@ -48,14 +49,6 @@ uses
 const
   FxA = 'C:\x\tests\fixtures\dfm-nonascii\FormAnsi.dfm';  // dl:ok hardcoded-absolute-path@c530 -- REVIEWED 2026-12-06 DTEST4B: literal data of the runner check (fixture text or tool path the runner names), not opened as a path by the twin
   FxB = 'C:\x\tests\fixtures\dfm-nonascii\FormUtf8.dfm';  // dl:ok hardcoded-absolute-path@f654 -- REVIEWED 2026-12-06 DTEST4B: literal data of the runner check (fixture text or tool path the runner names), not opened as a path by the twin
-  AstScript = '$ast = [Management.Automation.Language.Parser]::ParseFile($args[0], [ref]$null, [ref]$null)'#13#10 +
-    '$pe  = $ast.ParamBlock.Parameters | Where-Object { $_.Name.VariablePath.UserPath -eq ''Exe'' }'#13#10 +
-    '$def = if ($pe.DefaultValue) { $pe.DefaultValue.Extent.Text } else { '''' }'#13#10 +
-    'if ($def -eq '''' -or $def -eq "''''") {'#13#10 +
-    '  $bm = [regex]::Match($ast.Extent.Text, ''(?m)^\s*if\s*\(\s*-not\s+\$Exe\s*\)\s*\{\s*\$Exe\s*=\s*(.+?)\s*\}\s*$'')'#13#10 +
-    '  if ($bm.Success) { $def = $bm.Groups[1].Value }'#13#10 +
-    '}'#13#10 +
-    'Write-Output "DEFAULT=[$def]"'#13#10;
 
 /// <summary>One TSV row of the corpus lists.</summary>
 /// <param name="pName">File name.</param>
@@ -114,11 +107,7 @@ end;
 
 procedure TDLT4bs5BkToolingTest.ArmB46(pFx: TC4Fx);
 begin
-  TFile.WriteAllText(pFx.P('ast.ps1'), AstScript, TEncoding.ASCII);
-  var D: string:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', pFx.P('ast.ps1'), TT4s.Repo('tests\autotest\prepare_battery.ps1')], pFx.Work).StdOut.Trim;
-  var M: TMatch:= TRegEx.Match(D, 'DEFAULT=\[(.*)\]');
-  var Def: string:= M.Groups[1].Value;
-  FRec.Add('B46 run_check_init_handlers -Exe has a non-empty default', M.Success and (Def <> '') and (Def <> ''''''), 'default=[' + Def + ']');
+  FRec.Add('B46 a tree with an engine has a default engine', TFile.Exists(TDLPaths.DefaultEngine(TDLPaths.RepoRoot)), 'default=[' + TDLPaths.DefaultEngine(TDLPaths.RepoRoot) + ']');
 end;
 
 procedure TDLT4bs5BkToolingTest.ArmB28(pFx: TC4Fx);
@@ -177,7 +166,7 @@ initialization
   TC4Registry.Add('T1BkToolingCheck', ['B13 clean pair (B fixes b + both fixtures) passes', 'B13 CONTROL a regression in B is rejected',
     'B13 CONTROL a fixture that still fails in B is rejected', 'B13 CONTROL a short run (different file set) is rejected',
     'B37 default run from this tree passes', 'B37 default run finishes in under 90 s', 'B37 CONTROL a lone-LF .pas is reported',
-    'B46 run_check_init_handlers -Exe has a non-empty default',
+    'B46 a tree with an engine has a default engine',
     'B28 CONTROL engine without the key loads the local defaults file', 'B28 engine with settings.ignoreLocalConfig loads NO local defaults file']);
   TDUnitX.RegisterTestFixture(TDLT4bs5BkToolingTest);
 

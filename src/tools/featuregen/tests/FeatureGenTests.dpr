@@ -2307,7 +2307,7 @@ begin
 end;
 
 { Why the real repo's live surface cannot be harvested HERE, or '' when it can. Only the ABSENT
-  plugin index qualifies: a fresh worktree has none (it is gitignored, prepare_battery.ps1 builds
+  plugin index qualifies: a fresh worktree has none (it is gitignored, tests\battery.bat prepare builds
   it). A stale index, a dead engine or an empty kind are not skips: they still fail. }
 function PluginIndexSkipReason(const pRepo: string): string;
 begin
@@ -3065,6 +3065,56 @@ begin
 end;
 { The real registry: every help line is a command, nothing is hidden or unclassified, and the committed JSON is current
   and says the same as the records. }
+{ 2.6 DOCFIX26: the DL Console title and help of a command come from the entry that owns it. A help block carries lines
+  of other verbs and a feature entry repeats a verb's usage line; neither makes that entry the owner of the command. }
+procedure TestConsoleOwners(const pRepo: string);
+var
+  lReg: TRegistry;
+  lIndex: Integer;
+  lDocOwned, lWrong: string;
+
+  procedure Expect(const pCmd: TConsoleCommand; const pWords, pMark, pEntry: string);
+  begin
+    if (pCmd.Form.Words = pWords) and pCmd.Form.Usage.Contains(pMark) and (lReg.Entries[pCmd.EntryIndex].Id <> pEntry) then
+      lWrong := lWrong + pCmd.Form.Usage + ' -> ' + lReg.Entries[pCmd.EntryIndex].Id + '; ';
+  end;
+
+begin
+  lIndex := 0;
+  lDocOwned := '';
+  lWrong := '';
+  lReg := TRegistry.Create;
+  try
+    lReg.Load(pRepo);
+    for var lCmd: TConsoleCommand in ConsoleCommands(lReg) do
+    begin
+      var lId: string := lReg.Entries[lCmd.EntryIndex].Id;
+      if lCmd.Form.Words = 'index' then
+      begin
+        Inc(lIndex);
+        if lId.Contains('document') or SameText(lReg.Entries[lCmd.EntryIndex].Group, 'documentation') then
+          lDocOwned := lDocOwned + lCmd.Form.Usage + ' -> ' + lId + '; ';
+        if not lCmd.Form.Usage.Contains('--fresh') then
+          Expect(lCmd, 'index', '', 'index');
+      end;
+      Expect(lCmd, 'lint', '', 'lint');
+      Expect(lCmd, 'lint-all', '', 'lint-all');
+      Expect(lCmd, 'document', '--qname <Foo.TBar.Baz> [--profile', 'document');
+      Expect(lCmd, 'document', '--strip', 'document');
+      Expect(lCmd, 'query', '--qname', 'query');
+      Expect(lCmd, 'query', '--kind <k> --all', 'query-kind-all');
+      Expect(lCmd, 'query', '--name-like', 'query-name-like');
+      Expect(lCmd, 'query regions', '', 'query-regions');
+      Expect(lCmd, 'hover', '', 'hover-at-cursor');
+    end;
+  finally
+    lReg.Free;
+  end;
+  Check('Console.IndexCommandsSeen', lIndex > 0, 'positive control: no index command at all');
+  Check('Console.IndexNotOwnedByDocumentation', lDocOwned = '', lDocOwned);
+  Check('Console.VerbOwners', lWrong = '', lWrong);
+end;
+
 procedure TestConsoleCommands(const pRepo: string);
 const
   MIN_COMMANDS = 250;  // 1.69.0 has 261 usage lines
@@ -4785,6 +4835,7 @@ begin
       TestConsoleHidden;
       TestConsoleParamHelp;
       TestConsoleCommands(lRepo);
+      TestConsoleOwners(lRepo);
       TestConsoleGuardInCheck(lRepo);
       RunLiveTest('TestPlannedSkipsLive', lRepo, TestPlannedSkipsLive);
       TestWellFormedCatchesBadEntry(lRepo);

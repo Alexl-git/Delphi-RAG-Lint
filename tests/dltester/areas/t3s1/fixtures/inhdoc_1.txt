@@ -18,7 +18,8 @@ type
     /// <inheritdoc/>
     function ReadValue(const pKey: string; pDefault: Integer): Integer; { INH-CONTROL-1 }
     /// <summary>Reads another value.</summary>
-    function ReadOther(const pKey: string; pDefault: Integer): Integer; { INH-TRIGGER-1 }
+    /// <param name="pStep">The step.</param>
+    function ReadOther(const pKey: string; pDefault: Integer; pStep: Integer): Integer; { INH-TRIGGER-1 }
   end;
 
 implementation
@@ -28,7 +29,7 @@ begin
   Result:= Length(pKey) + pDefault;
 end;
 
-function TReader.ReadOther(const pKey: string; pDefault: Integer): Integer;
+function TReader.ReadOther(const pKey: string; pDefault: Integer; pStep: Integer): Integer;
 begin
   Result:= Length(pKey) - pDefault;
 end;

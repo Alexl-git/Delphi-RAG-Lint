@@ -32,6 +32,28 @@ text form prints a `grammar: DIFFERS` block and the remedy is
 `index --rebuild`. An incremental run never relabels an index as parsed with
 the new DLLs; only a `--rebuild` or an indexer-fingerprint change does.
 
+### Unfinished index runs (2.6)
+
+An index run marks its database when it starts and removes the mark when it has
+finished. A run that is stopped (`stop-now`), crashes or is killed leaves the
+mark, and the database says so instead of looking complete:
+
+* `info`: verdict `incomplete`, plus a line such as `INCOMPLETE: the index run
+  started 2026-12-24 08:41:02 UTC did not finish (at least 640 of 1000 file(s)
+  were done)`. `--json` adds `incomplete` (true / false) and
+  `incomplete_reason`. The remedy is the command that was interrupted.
+* `query`, `lint`, `lint-all` and the other reading verbs print the same as a
+  `NOTE:` on stderr; the MCP server puts it before its answer; the language
+  server sends it as a warning, which the Delphi plugin shows in its messages.
+
+The count is a lower bound: it is written about once a second. A run that had
+read every file but was still linking them (uses, calls) says that instead.
+
+The same command, run to its end, clears the mark; so does any run over the
+whole database (a project, a manifest section, `--rebuild`). A run over one file
+or another folder does not. While a run is still writing the database, nothing
+is reported. An index built before 2.6 has no mark and is never reported.
+
 ## Reaching it in the IDE
 
 CLI+internal: the plugin calls this internally from

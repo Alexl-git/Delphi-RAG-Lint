@@ -283,6 +283,7 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > manifest-resolved list whose every database is stale) -- nothing was answered; `3` = FATAL,
 > including a stdout pipe the reader closed early (`| head`), so a truncated run never reads as
 > clean. `lint` / `lint-all` use the opposite polarity: `1` = findings survived (`--fail-on`).
+> A source file that exists but cannot be opened (locked by another process, no access) is skipped and named on stderr (`drag-lint: notice: unreadable-files -- SKIP <path>: ...`; notice row `unreadable-files`); the other files are linted, and a run that would exit 0 exits 2.
 
 
 **The traps, because each one turns a correct command into a silent zero:**
@@ -970,10 +971,10 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 <!-- dl:registry:begin feature-summary -->
 | Group | Features | Wiki |
 |---|---:|---|
-| [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 22 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
-| [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 41 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
-| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 158 (+ 745 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
-| [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 14 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
+| [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 23 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
+| [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 42 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
+| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 159 (+ 745 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
+| [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 15 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 31 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
 | [Graphs and reports](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#graphs-and-reports) | 46 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#graphs-and-reports) |
@@ -1124,7 +1125,7 @@ Win64 build.
 | `repo verify-preserve` | ORM redo T8: proof that a generator run changed nothing outside the generator's regions -- `outside_changed=<n>` per unit; `--before <folder|file> --after <folder|file>` or `--run <id>` (a recorded run), `--run-dir`, `--json`; exit 1 on a change (1.66) |
 | `repo restore --run` | ORM redo T10: undoes one `--apply` run of the ORM generator verbs from its run manifest (`<repo folder>\dl-orm-runs\<id>\manifest.json`, moved by `--run-dir`, skipped by `--no-manifest`); a file changed since the run is REFUSED; dry run unless `--apply` (1.66) |
 | `repo alter-table --to-bytetag` | Plans CHAR(1)/SMALLINT enum columns -> D_BYTETAG as alter.sql / rollback.sql / report.txt; never runs DDL (1.65) |
-| `repo regen-plan` / `regen-build` / `regen-verify` | Database regeneration (public since 1.67): plan a NEW Firebird database from the field repository and a source database (data-losing changes BLOCKED until selected by id), build it into a NEW local file (dry run unless `--apply`; `--discard` removes a failed build) and verify it row by row; `--for-swap` prints the swap card. drag-lint never replaces a live database: the swap is an owner step. SQL dialect 1 databases refused, legacy UDFs declared again (1.66); `--via-modules` moves the rows through `modules\dl-data-firebird.exe` -- one commit and one BATCH journal line per 1000 rows (1.67, experimental, opt-in) `repo ddl` (2.5) writes the DDL of a NEW empty database from the repository as three phase files a loader runs around its own load: tables and primary keys, sequences, then unique keys / checks / foreign keys / indices (`--phase`, `--constraints-late`). |
+| `repo regen-plan` / `regen-build` / `regen-verify` | Database regeneration (public since 1.67): plan a NEW Firebird database from the field repository and a source database (data-losing changes BLOCKED until selected by id), build it into a NEW local file (dry run unless `--apply`; `--discard` removes a failed build) and verify it row by row; `--for-swap` prints the swap card. drag-lint never replaces a live database: the swap is an owner step. SQL dialect 1 databases refused, legacy UDFs declared again (1.66); `--via-modules` moves the rows through `modules\dl-data-firebird.exe` -- one commit and one BATCH journal line per 1000 rows (1.67, experimental, opt-in) `repo ddl` (2.5) writes the DDL of a NEW empty database from the repository as three phase files a loader runs around its own load: tables and primary keys, sequences, then unique keys / checks / foreign keys / indices (`--phase`, `--constraints-late`); `--none-record "<TABLE>:<COLUMN>=<value>;..."` (2.6, kept with `--save`) adds the row with key 0 or 'N/A' of a parent table before the foreign keys. |
 | `repo gen-orm-tests --tests-dir <folder> [--table A,B] [--apply]` | Per-table DUnitX tests of the generated ORM units: Binary / MStreams / Component round trips, Assign + interface Assign deep copy, Initialize (Test.BinRoundTrip.<T>.pas), and SERVER Load miss / NULL (Test.ServerLoad.<T>.pas) (1.66, 1.67) |
 | `query --name-like <substr>` | **Substring search over symbol NAMES** -- the discovery query, for when you do not know the identifier yet. Shortest-name-first; trigram-driven (12 ms vs 18.9 s for a bare scan on a 3.3 GB index) | `--kind class,interface,...`, `--limit N` (default 50), `--json` |
 | [`wiki --term "<phrase>"`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/wiki) | **Route a human word to the code.** Looks a phrase or alias up against the `dl:wiki` concept topics authors write inside ordinary `///` comments -- "the scheduler", "delta streaming" -- and prints the owning symbol, its `SeeCode` participants (each resolved to `file:line`) and the body. Exits 1 when nothing matches, so a script can branch on it | `--list` (every topic), `--check` (SeeCode drift gate, exits 1 on drift), `--json` |
@@ -1185,7 +1186,7 @@ Win64 build.
 
 #### Lint
 
-**745 rules across 22 categories -- 587 built-in + 158 external `.scm`, 544
+**745 rules across 22 categories -- 588 built-in + 157 external `.scm`, 544
 enabled by default, 166 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1433,12 +1434,12 @@ messages from `MS*.sql` files by default (`--no-sql-ms` to index every `.sql`).
 |---|---|---|
 | [`schema`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/schema) `--db <db>` | Self-documenting live index schema: tables, columns, row counts | `--format text\|json`, `--output <f>` |
 | [`sql`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/sql) `--query "SELECT ..."` / `--in <q.sql>` `--db <db>` | **Guarded read-only SQL over the index** -- one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, plus a row cap and a wall-clock cap (a query the cap stops exits 2: no answer; 1.52, GitHub #17; zero rows is an answer and exits 0, the one exception to the grep convention) | `--limit N` (default 200), `--timeout-ms N` (default 10000), `--format text\|json`, `--output <f>` |
-| [`info`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/info) | Engine self-info: version, build date, tree-sitter versions, capabilities (`fts5`, `cli_verbs`, `apply_unit_rules`, `book_depth`, `progress_lines`, `lazy_validate` -- the last four the JSON literal `true`); with `--db`, per-index freshness (`current` / `files-changed` / `resolve-owed` / `reparse-owed` / `index-newer`; `stale_files` under `--json`, 1.66) -- an `indexes` array under `--json`, an `index: <path>  verdict: <v>` line (plus `remedy:` when owed) in text | `--json`, `--db <index>` (repeatable) |
+| [`info`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/info) | Engine self-info: version, build date, tree-sitter versions, capabilities (`fts5`, `cli_verbs`, `apply_unit_rules`, `book_depth`, `progress_lines`, `lazy_validate` -- the last four the JSON literal `true`); with `--db`, per-index freshness (`current` / `files-changed` / `resolve-owed` / `reparse-owed` / `index-newer` / `incomplete` = an index run was stopped or killed, 2.6; `stale_files` under `--json`, 1.66) -- an `indexes` array under `--json`, an `index: <path>  verdict: <v>` line (plus `remedy:` when owed) in text | `--json`, `--db <index>` (repeatable) |
 | [`ide-release`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/ide-release) | Ask a running Delphi IDE plugin not to respawn `drag-lint.exe` while a hold lasts, so the engine can be **rebuilt while the IDE stays open**. Frees nothing by itself -- `build\stage-engine.ps1` kills the holder. Expires on its own | `--seconds N` (default 120), `--owner NAME` (per-owner hold: a resume ends only that owner's), `--resume [--all]`, `--status`, `--json` |
 | [`manifest where`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/installed-layout-v2) | Read-only: which `drag-lint.json`, log folder and library folder this engine resolves, and each lookup rung. Order: explicit `DRAGLINT_MANIFEST` / `--manifest <path>`, then (installed layout v2, the default since 2.1; `DRAGLINT_LAYOUT=v1` turns it off) the file in `%APPDATA%\drag-lint`, then beside the exe. A missing explicit file never falls through. Also shows the local `.drag-lint.json` found from the working folder and its effect (JSON key `local`): one that declares `"indexes"` REPLACES the resolved file's indexes block whole -- sections are never merged (1.67) -- one without it only overrides `settings` / `docs` keys. `migrationPending` (text: a `migrate:` line) is true while a v2 engine still reads the exe-side file. Creates, moves and renames nothing | `--manifest <path>`, `--json` |
 | [`manifest migrate`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/installed-layout-v2) | One-time move of the exe-side `drag-lint.json` to `%APPDATA%\drag-lint` (installed layout v2, phase 2). Without `--apply` it plans and touches nothing; with `--apply` under layout v2 (the default since 2.1; refused with `DRAGLINT_LAYOUT=v1`) it writes the roaming file (outDir and relative includes made absolute, so every DB stays put) and RENAMES the old one to `drag-lint.json.migrated-<date>`. Never deletes, never overwrites; the engine never runs it by itself -- until it is done, a v2 engine prints a one-line note per run (`DRAGLINT_MIGRATE_NOTED` silences it). `--dry-run` overrides `--apply` | `--apply`, `--dry-run`, `--json` |
 | [`project-context`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/project-context) `--project <x.dproj>` | Write `<base>.dlcontext.json` beside the project (platform, config, the effective define set, the `.dproj` SHA-1) for the LSP; `--check` writes nothing and exits 1 when missing or stale | `--platform P`, `--config C`, `--output <file>`, `--json`, `--check` |
-| `stop-now` | **Maintenance stand-down.** Ask every running engine of this user and logon session that was started in `lsp` mode (an editor's language server -- the process that lingers and holds an index) to close its stores and exit 0, so an index can be re-parsed or the engine re-staged without `TerminateProcess` and the `-wal`/`-shm` sidecars a kill leaves. Transport is a Windows **named pipe** with an explicit per-user DACL (`\\.\pipe\drag-lint-ctl-<sid>-s<session>-p<pid>`), never a TCP port; the channel answers only `status` and `stop-now`. An engine mid-request answers **BUSY** and keeps running; every honoured or refused request is audited on the engine's stderr and in `%LOCALAPPDATA%\drag-lint\control-channel-audit.log` | `--db <f>` (only engines holding it), `--dry-run`, `--wait <sec>` (default 5), `--force`; `--all` is refused with an error (exit 2) since 1.64: stop-now already asks every reachable engine, `--db` narrows it (TerminateProcess **only** after a refusal, said loudly) |
+| `stop-now` | **Maintenance stand-down.** Ask every running engine of this user and logon session that was started in `lsp` mode (an editor's language server -- the process that lingers and holds an index) to close its stores and exit 0, so an index can be re-parsed or the engine re-staged without `TerminateProcess` and the `-wal`/`-shm` sidecars a kill leaves. Transport is a Windows **named pipe** with an explicit per-user DACL (`\\.\pipe\drag-lint-ctl-<sid>-s<session>-p<pid>`), never a TCP port; the channel answers only `status` and `stop-now`. An engine mid-request answers **BUSY** and keeps running; every honoured or refused request is audited on the engine's stderr and in `%LOCALAPPDATA%\drag-lint\control-channel-audit.log` | `--db <f>` (only engines holding it), `--exe-dir <folder>` (2.6: only engines whose exe lies in that folder; every other engine is sent nothing), `--dry-run`, `--wait <sec>` (default 5), `--force`; `--all` is refused with an error (exit 2) since 1.64: stop-now already asks every reachable engine, `--db` narrows it (TerminateProcess **only** after a refusal, said loudly) |
 | [`check-init`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/check-init) `<QName> --db <db>` | Is a unit variable, class var or field set before every use? Verdict SET / NEVER-SET / MAY-BE-UNSET / UNKNOWN-CALLEE (exit 0 = all SET, 1 = otherwise, 2 = error) with the writers, the first reason why not and a witness. `--at <file>:<line>[:<col>]` judges the use at that position (alone it also names the target), `--explain` adds the root chain and the reasons under every use, `--max-routines N` caps the analysis (default 2000; out of budget = MAY-BE-UNSET, reason `budget`), `--max-seconds S` caps the wall clock (default 60, 0 = no cap; a stopped query is never SET), `--json` for tools. Also the MCP tool `check_init` and the IDE command Analyze > Check Initialization of Identifier at Cursor... |
 | [`rules disable` / `rules enable`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v152-disable-rule) `--rule <id> --scope line\|unit\|project --reason "<text>"` | Turn one rule off for a line (a `dl:ok` marker), a unit or the project (`rule_overrides` in the project lint config, with reason and date); `--in <F> --line <N>` place a line-scope marker, `--reason` is required; `enable` undoes one disable. IDE: Code Quality > Disable Rule... |
 | [`dump-refs`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/dump-refs) `<file> --db <db>` | Diagnostic: refs + enclosing-symbol attribution | |
@@ -1520,8 +1521,8 @@ CLI-only verbs).
 ### Lint rule pack (745 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). Today: **745 rules across 22 categories -- 587
-built-in and 158 external `.scm`, 544 enabled by default, and 166 with an
+external `.scm`). Today: **745 rules across 22 categories -- 588
+built-in and 157 external `.scm`, 544 enabled by default, and 166 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |
@@ -1798,18 +1799,18 @@ Build the IDE plugin:
 msbuild src/delphi-plugin/dclDragLintWizard.dproj /p:Config=Debug /p:Platform=Win64
 ```
 
-Run the test battery -- by default the release tier; `-Tier all` runs every `run_*.ps1` under `tests/`, enumerated recursively
+Run the test battery -- by default the release tier; `tests\battery.bat --tier all` runs every `run_*.ps1` under `tests/`, enumerated recursively
 (~10 min). The driver prints the number it found; that printed denominator is the
 count, not any figure written in a document. See [tests/README.md](tests/README.md) for
 the definition and the rules that go with it:
 ```
-pwsh -File tests\run_battery.ps1                    # the RELEASE tier (default since 1.68)
-pwsh -File tests\run_battery.ps1 -Tier weekly       # slow / environment-bound runners (scheduled weekly, Sun 01:00)
-pwsh -File tests\run_battery.ps1 -Tier all          # every run_*.ps1
-pwsh -File tests\run_battery.ps1 -List              # enumerate only, print the denominator
-pwsh -File tests\run_battery.ps1 -Include autodoc   # a subset, for a fast inner loop
+tests\battery.bat                        # the RELEASE tier (default since 1.68)
+tests\battery.bat --tier weekly          # slow / environment-bound runners (scheduled weekly, Sun 01:00)
+tests\battery.bat --tier all             # everything
+tests\battery.bat --list                 # enumerate only, print the denominator
+tests\battery.bat run --include selftest # one test area, for a fast inner loop
 ```
-Every runner has exactly one tier in `tests\battery-tiers.tsv` (with its reason). A new runner: `pwsh -File tests\autotest\battery_tiers_build.ps1 -AddMissing`; `tests\autotest\run_battery_tier_guard.ps1` fails until it is classified.
+Every runner has exactly one tier in `tests\battery-tiers.tsv` (with its reason). A new runner: `tests\battery.bat tiers --add-missing`; the test `DLT.T4cs1.BatteryTierGuard` fails until it is classified.
 
 Individual runners can be invoked directly, e.g.:
 ```

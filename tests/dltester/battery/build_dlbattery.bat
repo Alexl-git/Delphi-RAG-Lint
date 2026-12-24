@@ -1,16 +1,11 @@
 @echo off
-rem build_dlbattery.bat -- dcc64 Win64 Debug build of DLBattery.exe and DLBatteryTests.exe (no engine units).
-rem Usage: build_dlbattery.bat [tests]   (no argument = the driver only)
+rem build_dlbattery.bat -- dcc64 Win64 Debug build of DLBattery.exe, the test driver. Needs only RAD Studio: the first step in a fresh clone.
+rem Next step: Win64\Debug\DLBattery.exe build   (the tester). Exit code 0 = built.
+setlocal
 call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
 cd /d "%~dp0"
 if not exist "Win64\Debug\dcu" mkdir "Win64\Debug\dcu"
-set NS=-NSSystem;Winapi;System.Win;Xml;Data
-set DLT=..\common
-if /I "%1"=="tests" goto tests
-dcc64 -B -CC -DDEBUG -$D+ -$L+ -VN %NS% -U"%DLT%" -E"Win64\Debug" -N0"Win64\Debug\dcu" DLBattery.dpr
-echo BUILD_EXITCODE=%ERRORLEVEL%
-goto :eof
-:tests
-cd tests
-dcc64 -B -CC -DDEBUG -$D+ -$L+ -VN %NS% -U"..;..\%DLT%" -E"..\Win64\Debug" -N0"..\Win64\Debug\dcu" DLBatteryTests.dpr
-echo BUILD_EXITCODE=%ERRORLEVEL%
+dcc64 -B -CC -DDEBUG -$D+ -$L+ -VN -NSSystem;Winapi;System.Win;Xml;Data -U"..\common" -E"Win64\Debug" -N0"Win64\Debug\dcu" DLBattery.dpr
+set RC=%ERRORLEVEL%
+echo BUILD_EXITCODE=%RC%
+exit /b %RC%

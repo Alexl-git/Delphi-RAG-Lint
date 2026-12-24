@@ -513,7 +513,16 @@ function Write-Summary([string]$Phase, [string]$Tail) {
   # Whole-file replace: a reader never sees half a summary.
   $tmp = "$Summary.tmp"
   [IO.File]::WriteAllLines($tmp, [string[]]$lines)
-  [IO.File]::Copy($tmp, $Summary, $true)
+  # A reader that has SUMMARY.txt open blocks the copy. That must not end an hours-long re-parse: try again
+  # (the closing summary for 30 s, any other for 1 s), then go on; the next rewrite replaces the old text.
+  $tries = if ($Tail -ne '') { 300 } else { 10 }
+  for ($i = 1; $i -le $tries; $i++) {
+    try { [IO.File]::Copy($tmp, $Summary, $true); break }
+    catch [IO.IOException] {
+      if ($i -eq $tries) { Write-Host "NOTE: SUMMARY.txt is in use, not rewritten (phase=$Phase): $($_.Exception.Message)" }
+      else { Start-Sleep -Milliseconds 100 }
+    }
+  }
   [IO.File]::Delete($tmp)
 }
 
@@ -531,7 +540,11 @@ function Split-ProjectSteps {
       $groups[$plat].Add($name)
     } else { $rest.Add($name) }
   }
-  if ($groups.Count -eq 0) { return }
+  if ($groups.Count -eq 0) {
+    # Nothing says which library the projects need: they wait for every one (an empty Dep let them start after the first).
+    if ($proj) { $proj.Dep = $libNames }
+    return
+  }
   foreach ($plat in @($groups.Keys | Sort-Object)) {
     $names = $groups[$plat]
     $jobs = [Math]::Max(1, [Math]::Min($names.Count, [int][Math]::Floor($ProjectJobs * $names.Count / $ProjectCount)))

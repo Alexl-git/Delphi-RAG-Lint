@@ -1,0 +1,693 @@
+unit DLB.Tester;
+
+/// <summary>Runs a DLTester exe: one process per DUnitX category (a shard), several at a time, or one process for a narrowed run.</summary>
+/// <remarks>Port of tests\dltester\run_dltester.ps1, used by the run verb and, in process, by the battery. Every shard runs in its own Job Object, in
+/// its own empty folder (no drag-lint.json above it). The environment variables a run sets for its children are put back when it is freed.
+/// Not thread-safe.</remarks>
+
+interface
+
+uses
+  System.SysUtils,
+  System.Generics.Collections,
+  DLB.Load,  // dl:ok uses-global-census@b5f5 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
+  DLB.Spawn,
+  DLB.TestXml;
+
+type
+  /// <summary>What a run takes.</summary>
+  TDLBTestOptions = record
+    /// <summary>Repo root.</summary>
+    Repo: string;
+    /// <summary>Tester base name.</summary>
+    Tester: string;
+    /// <summary>Categories or area folders for ONE process.</summary>
+    Include: TArray<string>;
+    /// <summary>Fixture or test names for ONE process, comma separated.</summary>
+    Run: string;
+    /// <summary>The engine under test; '' = DLTESTER_ENGINE_EXE, else this tree's build.</summary>
+    Exe: string;
+    /// <summary>exe, inproc or '' (see TDLBTesterRun.ResolveMode).</summary>
+    EngineMode: string;
+    /// <summary>Working folder of the run; '' = a new one below TEMP, deleted at the end.</summary>
+    WorkDir: string;
+    /// <summary>Sharded run of only these categories.</summary>
+    Categories: TArray<string>;
+    /// <summary>Categories a sharded run leaves out; each is printed as NOT RUN.</summary>
+    ExcludeCategories: TArray<string>;
+    /// <summary>More shards for a window station of their own (GUI areas always get one); all = every shard, none = no shard.</summary>
+    OwnStation: TArray<string>;
+    /// <summary>Use the tester exe that is there.</summary>
+    NoBuild: Boolean;
+    /// <summary>Print the plan and stop.</summary>
+    PlanOnly: Boolean;
+    /// <summary>Print no line for a passed test.</summary>
+    Quiet: Boolean;
+    /// <summary>Cap per shard in minutes; battery\shard-caps.tsv can raise it.</summary>
+    TimeoutMin: Integer;
+    /// <summary>Shards at a time.</summary>
+    ShardJobs: Integer;
+    /// <summary>The defaults: DLTester1, 60 minutes, 4 shards.</summary>
+    /// <param name="pRepo">Repo root.</param>
+    /// <returns>The options.</returns>
+    class function Defaults(const pRepo: string): TDLBTestOptions; static;
+  end;
+
+  /// <summary>One tester process and its result.</summary>
+  TDLBShard = class
+  public
+    /// <summary>Category, or the selection of a narrowed run.</summary>
+    Name: string;  // dl:ok public-field@bc8e -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>Filter arguments.</summary>
+    Argv: TArray<string>;  // dl:ok public-field@cd34 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>Cap in minutes.</summary>
+    CapMin: Integer;  // dl:ok public-field@15c9 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>Working folder.</summary>
+    Dir: string;  // dl:ok public-field@e0ed -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>NUnit XML.</summary>
+    Xml: string;  // dl:ok public-field@377c -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>stdout file; stderr = this + '.err'.</summary>
+    Log: string;  // dl:ok public-field@5e98 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>The process; nil before the start and after the end.</summary>
+    Child: TDLBChild;  // dl:ok public-field@9686 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>Counts. A shard that died or was killed counts as ONE failed test: how many it would have run is not known.</summary>
+    Pass, Fail, Skip: Integer;  // dl:ok public-field@ce58 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>PASS, SKIP (nothing was checked), FAIL, TIMEOUT; '' = never ran.</summary>
+    State: string;  // dl:ok public-field@0bdf -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>Exit code; '' when killed or not started.</summary>
+    ExitCode: string;  // dl:ok public-field@cf21 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>Elapsed seconds.</summary>
+    Seconds: Double;  // dl:ok public-field@6efb -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>The test cases.</summary>
+    Cases: TArray<TDLBTestCase>;  // dl:ok public-field@5656 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>Ends the process when it still runs.</summary>
+    destructor Destroy; override;
+    /// <summary>All tests of the shard.</summary>
+    /// <returns>Pass + Fail + Skip.</returns>
+    function Tests: Integer;
+  end;
+
+  /// <summary>One run of a tester.</summary>
+  /// <remarks>Create, MakePlan, Execute, Free; Main does it all.</remarks>
+  TDLBTesterRun = class  // dl:ok high-response@e494 -- REVIEWED 2026-12-24 PSINFRA26: one driver class per battery phase, RTL file and string calls make up the count
+  strict private
+    FOpt: TDLBTestOptions;
+    FShards: TObjectList<TDLBShard>;
+    FSavedEnv: TDictionary<string, string>;
+    FLoad: TDLBLoad;
+    FSharded: Boolean;
+    FP4: Boolean;
+    FMode: string;
+    FWork: string;
+    FP4File: string;
+    FP4Dir: string;
+    FTesterExe: string;
+    FOnTick: TProc<string>;
+    procedure SetEnv(const pName, pValue: string);
+    function AreasDir: string;
+    procedure AddShard(const pName, pFilter: string; pGui: Boolean);
+    function PlanSharded: Integer;
+    function PlanNarrowed: Integer;
+    function PrepareEngine: Integer;
+    procedure PrepareEvidence;
+    procedure RunShards;
+    procedure Start(pShard: TDLBShard);
+    procedure Reap(pShard: TDLBShard; pKilled: Boolean);
+    procedure Dead(pShard: TDLBShard; const pState, pWhy: string);
+    procedure CheckAreas;
+    function Verdict: Integer;
+    function CleanUp(pExit: Integer): Integer;
+  public
+    /// <summary>A run with pOpt.</summary>
+    /// <param name="pOpt">The options.</param>
+    constructor Create(const pOpt: TDLBTestOptions);
+    /// <summary>Ends what still runs and restores the environment.</summary>
+    destructor Destroy; override;
+    /// <summary>The engine mode of a run.</summary>
+    /// <param name="pOpt">Its options.</param>
+    /// <param name="pEnv">Value of DLTESTER_ENGINE_MODE.</param>
+    /// <returns>EngineMode when given; exe when an engine was named, also for a narrowed run; else pEnv; else exe for the full run and inproc for a narrowed one.</returns>
+    /// <remarks>In inproc mode TDLEngine.Run tests the code linked into the tester: a run that names an engine must not pass on that.</remarks>
+    class function ResolveMode(const pOpt: TDLBTestOptions; const pEnv: string): string; static;
+    /// <summary>The categories of areas that open windows.</summary>
+    /// <param name="pAreasDir">tests\dltester\areas.</param>
+    /// <returns>Every category declared in an area folder with a unit that uses DLT.GuiDriver, DLT.GuiStop or DLT.OwnStation.</returns>
+    class function GuiCategories(const pAreasDir: string): TArray<string>; static;
+    /// <summary>Makes the shard list.</summary>
+    /// <returns>-1 = go on, 2 = a name that selects nothing.</returns>
+    function MakePlan: Integer;
+    /// <summary>Builds the tester, checks the engine, runs the shards and prints the totals.</summary>
+    /// <returns>0 green, 1 a test failed or none ran, 2 nothing could run or a shard died, 77 every test was skipped.</returns>
+    function Execute: Integer;
+    /// <summary>MakePlan, then the plan or Execute.</summary>
+    /// <returns>As Execute.</returns>
+    function Main: Integer;
+    /// <summary>The shards in plan order; a failed area check adds one called areareg.</summary>
+    property Shards: TObjectList<TDLBShard> read FShards;
+    /// <summary>Called about twice a second with what runs now.</summary>
+    property OnTick: TProc<string> read FOnTick write FOnTick;
+  end;
+
+const
+  /// <summary>Exit code of a run or runner that checked nothing.</summary>
+  DLB_EXIT_SKIP = 77;
+
+/// <summary>Sets DRAGLINT_DOT to the Graphviz of a dev machine when the caller set none; the engine itself looks under %ProgramFiles% only.</summary>
+procedure UseDevGraphviz;
+
+implementation
+
+uses
+  Winapi.Windows,
+  System.StrUtils,
+  System.Math,
+  System.Diagnostics,
+  System.IOUtils,
+  System.RegularExpressions,
+  DLB.Build,
+  DLB.Discover,  // dl:ok uses-global-census@f8e2 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
+  DLB.Engine,
+  DLB.Inputs,
+  DLB.Report,
+  DLT.Paths;
+
+const
+  GO_ON = -1;
+  EXIT_GREEN = 0;
+  EXIT_RED = 1;
+  EXIT_FATAL = 2;
+  SLICE_MS = 500;
+  MS_PER_MIN = 60_000;
+  MS_PER_SEC = 1000;
+  TAIL_LINES = 15;
+  PARITY_SHARD = 'parity';
+  MODE_EXE = 'exe';
+  MODE_INPROC = 'inproc';
+  STATE_PASS = 'PASS';
+  STATE_FAIL = 'FAIL';
+  STATE_SKIP = 'SKIP';
+  STATE_TIMEOUT = 'TIMEOUT';
+  NOTE_PREFIX = 'DLT.Note: ';
+  AREAREG_TEST = 'DLT.SelfTest.AreaReg.TDLAreaRegCases.NoAreaRanZeroTestsInTheBatteryReport';
+  GUI_UNITS = '\bDLT\.(GuiDriver|GuiStop|OwnStation)\b';
+  { the dev machines' Graphviz }
+  DEV_GRAPHVIZ = 'C:\Projects\GraphWiz';  // dl:ok hardcoded-absolute-path@95d5 -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
+  { a released engine, read only, for the twins that compare with one from before 1.63 }
+  OLD_ENGINE = '\TEMP\rel-1.62.0-alpha\drag-lint-v1.62.0-alpha-win64\drag-lint.exe';
+
+procedure Say(const pLine: string);
+begin
+  TDLBReport.Say(pLine);
+end;
+
+function Fatal(const pWhy: string): Integer;
+begin
+  Say('FATAL: ' + pWhy);
+  Result:= EXIT_FATAL;
+end;
+
+procedure UseDevGraphviz;
+begin
+  if (GetEnvironmentVariable('DRAGLINT_DOT') <> '') or not TDirectory.Exists(DEV_GRAPHVIZ) then Exit;
+  var Dots: TArray<string>:= [TPath.Combine(DEV_GRAPHVIZ, 'dot.exe')];
+  for var D: string in TDirectory.GetDirectories(DEV_GRAPHVIZ) do Dots:= Dots + [TPath.Combine(D, 'bin\dot.exe')];
+  for var D: string in Dots do
+    if TFile.Exists(D) then
+    begin
+      SetEnvironmentVariable('DRAGLINT_DOT', PChar(D));
+      Say('NOTE: DRAGLINT_DOT unset -- using the dev Graphviz ' + D);
+      Exit;
+    end;
+end;
+
+{ What an -Include token means: a category as written, in any case, or the categories an area folder declares. }
+function ResolveToken(const pToken, pAreasDir: string; const pKnown: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  for var K: string in pKnown do
+    if K = pToken then Exit(TArray<string>.Create(K));
+  for var K: string in pKnown do
+    if SameText(K, pToken) then Result:= Result + [K];
+  if (Length(Result) = 0) and TPath.HasValidFileNameChars(pToken, False) and TDirectory.Exists(TPath.Combine(pAreasDir, pToken)) then
+    Result:= TDLBDiscover.Categories(TPath.Combine(pAreasDir, pToken));
+end;
+
+function IsGuiUnit(const pFile: string): Boolean;
+begin
+  Result:= TRegEx.IsMatch(TFile.ReadAllText(pFile), GUI_UNITS);
+end;
+
+{ Whether --run names a test in a unit that opens windows. }
+function RunNamesGuiUnit(const pRun, pAreasDir: string): Boolean;
+begin
+  for var F: string in TDirectory.GetFiles(pAreasDir, '*.pas', TSearchOption.soAllDirectories) do
+  begin
+    var U: string:= TPath.GetFileNameWithoutExtension(F);
+    for var Item: string in pRun.Split([',']) do
+      if (Item.StartsWith(U + '.', True) or SameText(Item, U) or U.StartsWith(Item + '.', True)) and IsGuiUnit(F) then Exit(True);
+  end;
+  Result:= False;
+end;
+
+{ TDLBTestOptions }
+
+class function TDLBTestOptions.Defaults(const pRepo: string): TDLBTestOptions;
+begin
+  Result:= Default(TDLBTestOptions);
+  Result.Repo:= pRepo;
+  Result.Tester:= DLB_DEFAULT_TESTER;
+  Result.TimeoutMin:= 60;
+  Result.ShardJobs:= 4;
+end;
+
+{ TDLBShard }
+
+destructor TDLBShard.Destroy;
+begin
+  Child.Free;
+  inherited;
+end;
+
+function TDLBShard.Tests: Integer;
+begin
+  Result:= Pass + Fail + Skip;
+end;
+
+{ TDLBTesterRun }
+
+constructor TDLBTesterRun.Create(const pOpt: TDLBTestOptions);
+begin
+  inherited Create;
+  FOpt:= pOpt;
+  FOpt.ShardJobs:= EnsureRange(pOpt.ShardJobs, 1, MAXIMUM_WAIT_OBJECTS);
+  FShards:= TObjectList<TDLBShard>.Create(True);
+  FSavedEnv:= TDictionary<string, string>.Create;
+  FLoad:= TDLBLoad.Create(DLB_LOAD_WINDOW_MS);
+  FTesterExe:= TPath.Combine(pOpt.Repo, 'tests\dltester\Win64\Debug\' + pOpt.Tester + '.exe');
+end;
+
+destructor TDLBTesterRun.Destroy;
+begin
+  FShards.Free;
+  if FSavedEnv <> nil then
+    for var E: TPair<string, string> in FSavedEnv do
+      SetEnvironmentVariable(PChar(E.Key), if E.Value = '' then nil else PChar(E.Value));
+  FSavedEnv.Free;
+  FLoad.Free;
+  inherited;
+end;
+
+procedure TDLBTesterRun.SetEnv(const pName, pValue: string);
+begin
+  FSavedEnv.TryAdd(pName, GetEnvironmentVariable(pName));
+  SetEnvironmentVariable(PChar(pName), PChar(pValue));
+end;
+
+function TDLBTesterRun.AreasDir: string;
+begin
+  Result:= TPath.Combine(FOpt.Repo, 'tests\dltester\areas');
+end;
+
+class function TDLBTesterRun.ResolveMode(const pOpt: TDLBTestOptions; const pEnv: string): string;
+begin
+  if pOpt.EngineMode <> '' then Exit(pOpt.EngineMode.ToLower);
+  if pOpt.Exe <> '' then Exit(MODE_EXE);
+  if pEnv <> '' then Exit(pEnv);
+  var Full: Boolean:= (Length(pOpt.Include) = 0) and (pOpt.Run = '') and (Length(pOpt.Categories) = 0);
+  Result:= if Full then MODE_EXE else MODE_INPROC;
+end;
+
+class function TDLBTesterRun.GuiCategories(const pAreasDir: string): TArray<string>;
+begin
+  Result:= nil;
+  if not TDirectory.Exists(pAreasDir) then Exit;
+  for var D: string in TDirectory.GetDirectories(pAreasDir) do
+    for var F: string in TDirectory.GetFiles(D, '*.pas') do
+      if IsGuiUnit(F) then
+      begin
+        Result:= Result + TDLBDiscover.Categories(D);
+        Break;
+      end;
+end;
+
+procedure TDLBTesterRun.AddShard(const pName, pFilter: string; pGui: Boolean);
+begin
+  var S: TDLBShard:= TDLBShard.Create;
+  FShards.Add(S);
+  S.Name:= pName;
+  S.Argv:= [pFilter];
+  if (pGui or MatchText(pName, FOpt.OwnStation) or MatchText('all', FOpt.OwnStation)) and not MatchText('none', FOpt.OwnStation) then
+    S.Argv:= S.Argv + ['--own-station'];
+  var CapsFile: string:= TPath.Combine(FOpt.Repo, 'tests\dltester\battery\shard-caps.tsv');
+  S.CapMin:= TDLBInputs.ShardCapMin(if TFile.Exists(CapsFile) then TFile.ReadAllText(CapsFile) else '', pName, FOpt.TimeoutMin);
+end;
+
+function TDLBTesterRun.PlanSharded: Integer;
+begin
+  var All: TArray<string>:= TDLBDiscover.Categories(AreasDir);
+  if Length(All) = 0 then Exit(Fatal('no [Category(''x'')] attribute found under ' + AreasDir));
+  for var C: string in FOpt.ExcludeCategories do
+    if not MatchText(C, All) then Exit(Fatal('unknown category in --exclude-categories: ' + C));
+  for var C: string in FOpt.Categories do
+    if not MatchText(C, All) then Exit(Fatal(Format('unknown category: %s (known: %s)', [C, string.Join(', ', All)])));
+  var Gui: TArray<string>:= GuiCategories(AreasDir);
+  var Full: Boolean:= Length(FOpt.Categories) = 0;
+  FP4:= Full and (FMode = MODE_EXE);
+  var Wanted: TArray<string>:= if Full then All else FOpt.Categories;
+  for var C: string in Wanted do
+    if not MatchText(C, FOpt.ExcludeCategories) and not (FP4 and (C = PARITY_SHARD)) then AddShard(C, '--include:' + C, MatchText(C, Gui));
+  if Full then AddShard('uncategorised', '--exclude:' + string.Join(',', All), False);
+  { P4 judges what every other shard wrote, so it is the last one }
+  if FP4 and MatchText(PARITY_SHARD, All) and not MatchText(PARITY_SHARD, FOpt.ExcludeCategories) then
+    AddShard(PARITY_SHARD, '--include:' + PARITY_SHARD, False);
+  for var C: string in FOpt.ExcludeCategories do Say(Format('NOT RUN category=%s (--exclude-categories)', [C]));
+  Result:= GO_ON;
+end;
+
+function TDLBTesterRun.PlanNarrowed: Integer;
+begin
+  Result:= GO_ON;
+  var Cats: TArray<string>:= nil;
+  var Unknown: TArray<string>:= nil;
+  if Length(FOpt.Include) > 0 then
+  begin
+    var Known: TArray<string>:= TDLBDiscover.Categories(AreasDir);
+    for var T: string in FOpt.Include do
+    begin
+      var Hit: TArray<string>:= ResolveToken(T, AreasDir, Known);
+      if Length(Hit) = 0 then Unknown:= Unknown + [T];
+      for var H: string in Hit do
+        if not MatchStr(H, Cats) then Cats:= Cats + [H];
+    end;
+    if Length(Unknown) > 0 then
+      Exit(Fatal(Format('--include selects no test: ''%s'' is neither a DUnitX [Category] nor an area folder under %s (known categories: %s)',
+        [string.Join(', ', Unknown), AreasDir, string.Join(', ', Known)])));
+    if string.Join(',', Cats) <> string.Join(',', FOpt.Include) then
+      Say(Format('NOTE: --include ''%s'' resolved to categories: %s', [string.Join(',', FOpt.Include), string.Join(',', Cats)]));
+  end;
+  var Gui: Boolean:= False;
+  var GuiCats: TArray<string>:= GuiCategories(AreasDir);
+  for var C: string in Cats do Gui:= Gui or MatchText(C, GuiCats);
+  if FOpt.Run <> '' then Gui:= Gui or RunNamesGuiUnit(FOpt.Run, AreasDir);
+  if Length(Cats) = 0 then
+  begin
+    AddShard(FOpt.Run, '--run:' + FOpt.Run, Gui);
+    Exit;
+  end;
+  AddShard(string.Join(',', Cats), '--include:' + string.Join(',', Cats), Gui);
+  if FOpt.Run <> '' then FShards[0].Argv:= FShards[0].Argv + ['--run:' + FOpt.Run];
+end;
+
+function TDLBTesterRun.MakePlan: Integer;
+begin
+  FMode:= ResolveMode(FOpt, GetEnvironmentVariable('DLTESTER_ENGINE_MODE'));
+  if (FMode = MODE_INPROC) and (FOpt.Exe <> '') then
+    Say('NOTE: --engine-mode inproc: --exe is not the engine of TDLEngine.Run, only of the process-route tests');
+  SetEnv('DLTESTER_ENGINE_MODE', FMode);
+  FSharded:= (Length(FOpt.Include) = 0) and (FOpt.Run = '');
+  Result:= if FSharded then PlanSharded else PlanNarrowed;
+end;
+
+function TDLBTesterRun.PrepareEngine: Integer;
+begin
+  Result:= GO_ON;
+  if FOpt.Exe = '' then FOpt.Exe:= GetEnvironmentVariable('DLTESTER_ENGINE_EXE');
+  if FOpt.Exe = '' then
+  begin
+    FOpt.Exe:= TDLPaths.DefaultEngine(FOpt.Repo);
+    if FOpt.Exe = '' then
+      Exit(Fatal(Format('no engine under %s (neither src\cli\Win64\Debug nor third_party\dll-win64 holds drag-lint.exe, as in a lane worktree): ' +
+        'pass --exe <drag-lint.exe> or set DLTESTER_ENGINE_EXE', [FOpt.Repo])));
+    Say('NOTE: --exe omitted: using this worktree''s engine ' + FOpt.Exe);
+  end;
+  { the engine the caller asked for must exist: the tree's own build must not stand in for it }
+  if not TFile.Exists(FOpt.Exe) then Exit(Fatal('engine not found: ' + FOpt.Exe));
+  FOpt.Exe:= TPath.GetFullPath(FOpt.Exe);
+  var Rules: string:= TPath.Combine(ExtractFileDir(FOpt.Exe), 'rules');
+  if not TDirectory.Exists(Rules) then
+    Exit(Fatal(Format('no rules folder beside the engine: %s (engine %s): copy rules\ there', [Rules, FOpt.Exe])));
+  var Old: string:= GetEnvironmentVariable('SystemDrive') + OLD_ENGINE;
+  if (GetEnvironmentVariable('DRAGLINT_OLD_EXE') = '') and TFile.Exists(Old) then
+  begin
+    SetEnv('DRAGLINT_OLD_EXE', Old);
+    Say('NOTE: DRAGLINT_OLD_EXE unset: using ' + Old);
+  end;
+end;
+
+procedure TDLBTesterRun.PrepareEvidence;
+begin
+  if not FP4 then Exit;
+  FP4File:= GetEnvironmentVariable('DLTESTER_P4_RESULTS');
+  if FP4File = '' then
+  begin
+    FP4Dir:= TPath.Combine(TPath.GetTempPath, Format('dltester-exe-%d', [GetCurrentProcessId]));
+    TDirectory.CreateDirectory(FP4Dir);
+    FP4File:= TPath.Combine(FP4Dir, 'results.tsv');
+  end;
+  if TFile.Exists(FP4File) then TFile.Delete(FP4File); { evidence of another build is no evidence }  // dl:ok stat-gated-destructive@c15b -- REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
+  SetEnv('DLTESTER_P4_RESULTS', FP4File);
+  SetEnv('DLTESTER_RESULTS', FP4File);
+  Say(Format('DLTESTER %s mode=exe P4 evidence: %s (shard %s runs last)', [FOpt.Tester, FP4File, PARITY_SHARD]));
+end;
+
+procedure TDLBTesterRun.Dead(pShard: TDLBShard; const pState, pWhy: string);
+begin
+  pShard.State:= pState;
+  pShard.Pass:= 0;
+  pShard.Skip:= 0;
+  pShard.Fail:= 1;
+  Say(Format('FATAL: %s shard=%s %s', [FOpt.Tester, pShard.Name, pWhy]));
+  var Lines: TArray<string>:= nil;
+  for var F: string in [pShard.Log, pShard.Log + '.err'] do
+    if TFile.Exists(F) then Lines:= Lines + TFile.ReadAllLines(F);
+  for var I: Integer:= Max(0, Length(Lines) - TAIL_LINES) to High(Lines) do Say('  ' + Lines[I]);
+  Say(Format('[FAIL] %s shard=%s  %s: its tests did not run (counted as 1 failed test)', [FOpt.Tester, pShard.Name, pWhy]));
+end;
+
+procedure TDLBTesterRun.Start(pShard: TDLBShard);
+begin
+  pShard.Child:= TDLBChild.Create;
+  try
+    var Args: TArray<string>:= ['--exitbehavior:Continue', '--xml:' + pShard.Xml];
+    pShard.Child.Start(FTesterExe, Args + pShard.Argv, pShard.Dir, pShard.Log, pShard.Log + '.err');
+  except
+    on E: EOSError do
+    begin
+      FreeAndNil(pShard.Child);
+      Dead(pShard, STATE_FAIL, 'could not start: ' + E.Message);
+    end;
+  end;
+end;
+
+procedure TDLBTesterRun.Reap(pShard: TDLBShard; pKilled: Boolean);
+begin
+  pShard.Seconds:= pShard.Child.ElapsedMs / MS_PER_SEC;
+  if not pKilled then pShard.ExitCode:= pShard.Child.ExitCode.ToString;
+  FreeAndNil(pShard.Child); { the job closes: what the shard left running ends here }
+  if pKilled then
+  begin
+    Dead(pShard, STATE_TIMEOUT, Format('killed at the %d min cap (with its tree)', [pShard.CapMin]));
+    Exit;
+  end;
+  var Xml: string:= '';
+  if TFile.Exists(pShard.Xml) then Xml:= TFile.ReadAllText(pShard.Xml, TEncoding.UTF8);
+  if not TDLBTestXml.Complete(Xml) then
+  begin
+    Dead(pShard, STATE_FAIL, Format('exit=%s, wrote no %sXML', [pShard.ExitCode, if Xml = '' then '' else 'complete ']));
+    Exit;
+  end;
+  var Err: string:= TFile.ReadAllText(pShard.Log + '.err', TEncoding.UTF8);
+  pShard.Cases:= TDLBTestXml.Cases(Xml, Err);
+  for var C: TDLBTestCase in pShard.Cases do
+    case C.Verdict of
+      tvPass:
+        begin
+          Inc(pShard.Pass);
+          if not FOpt.Quiet then Say('[PASS] ' + C.Name);
+        end;
+      tvSkip:
+        begin
+          Inc(pShard.Skip);
+          Say(Format('[SKIP] %s  %s', [C.Name, C.Text]));
+        end;
+    else
+      Inc(pShard.Fail);
+      Say(Format('[FAIL] %s  %s: %s', [C.Name, C.Outcome, C.Text]));
+    end;
+  { a passing test can have a line for the reader, e.g. the version guard's re-pin line }
+  if not FSharded then
+    for var L: string in Err.Replace(#13, '').Split([#10]) do
+      if L.StartsWith(NOTE_PREFIX) then Say(L);
+  Say(Format('DLTESTER %s shard=%s tests=%d pass=%d fail=%d seconds=%s skip=%d', [FOpt.Tester, pShard.Name, pShard.Tests, pShard.Pass, pShard.Fail,
+    TDLBReport.N1(pShard.Seconds), pShard.Skip]));
+  if (pShard.Fail > 0) or (pShard.ExitCode <> '0') then
+  begin
+    pShard.State:= STATE_FAIL;
+    Say(Format('FAIL: shard ''%s'' (exit=%s fail=%d)', [pShard.Name, pShard.ExitCode, pShard.Fail]));
+  end
+  else pShard.State:= if pShard.Pass > 0 then STATE_PASS else STATE_SKIP;
+end;
+
+procedure TDLBTesterRun.RunShards;
+var
+  Handles: TArray<THandle>;
+begin
+  var Queue: TQueue<TDLBShard>:= TQueue<TDLBShard>.Create;
+  var Running: TList<TDLBShard>:= TList<TDLBShard>.Create;
+  try
+    for var I: Integer:= 0 to FShards.Count - 1 do
+    begin
+      var S: TDLBShard:= FShards[I];
+      S.Dir:= TPath.Combine(FWork, Format('s%.2d', [I + 1]));
+      TDirectory.CreateDirectory(S.Dir); { an empty folder: no drag-lint.json above it }
+      S.Xml:= TPath.Combine(S.Dir, 'results.xml');
+      S.Log:= TPath.Combine(S.Dir, 'console.log');
+      Queue.Enqueue(S);
+    end;
+    while (Queue.Count > 0) or (Running.Count > 0) do
+    begin
+      while (Queue.Count > 0) and (Running.Count < FOpt.ShardJobs) do
+      begin
+        if FP4 and (Queue.Peek.Name = PARITY_SHARD) and (Running.Count > 0) then Break;
+        var S: TDLBShard:= Queue.Dequeue;
+        Start(S);
+        if S.Child <> nil then Running.Add(S);
+      end;
+      if Running.Count = 0 then Continue;
+      Handles:= nil;
+      for var S: TDLBShard in Running do Handles:= Handles + [S.Child.ProcessHandle];
+      WaitForMultipleObjects(Length(Handles), @Handles[0], False, SLICE_MS);
+      FLoad.Sample;
+      for var S: TDLBShard in Running.ToArray do
+      begin
+        var Ended: Boolean:= S.Child.Wait(0);
+        var Late: Boolean:= not Ended and (S.Child.ElapsedMs >= Int64(S.CapMin) * MS_PER_MIN);
+        if Late then S.Child.KillTree;
+        if not (Ended or Late) then Continue;
+        Running.Remove(S);
+        Reap(S, Late);
+      end;
+      if Assigned(FOnTick) and (Running.Count > 0) then
+        FOnTick(Format('%d shard(s), %d waiting, longest: %s (%d s so far)', [Running.Count, Queue.Count, Running[0].Name, Running[0].Child.ElapsedMs div MS_PER_SEC]));
+    end;
+  finally
+    Running.Free;
+    Queue.Free;
+  end;
+end;
+
+{ Only a full run has a complete report, so only there an area that ran no test can be named. }
+procedure TDLBTesterRun.CheckAreas;
+begin
+  if not FP4 or not TFile.Exists(FP4File) then Exit;
+  SetEnv('DLTESTER_AREAREG_REPORT', FP4File);
+  var S: TDLBShard:= TDLBShard.Create;
+  try
+    S.Name:= 'areareg';
+    S.Log:= TPath.Combine(FWork, 'areareg.log');
+    S.Child:= TDLBChild.Create;
+    S.Child.Start(FTesterExe, ['--exitbehavior:Continue', '--run:' + AREAREG_TEST], FWork, S.Log, S.Log + '.err');
+    S.Child.Wait(INFINITE);
+    S.Seconds:= S.Child.ElapsedMs / MS_PER_SEC;
+    S.ExitCode:= S.Child.ExitCode.ToString;
+    if S.Child.ExitCode = 0 then Exit;
+    S.State:= STATE_FAIL;
+    S.Fail:= 1;
+    Say(Format('[FAIL] %s areareg: an area ran 0 tests in this run (see AREAREG-ALLOW.tsv)', [FOpt.Tester]));
+    for var L: string in TFile.ReadAllLines(S.Log) do
+      if L.Contains('Message:') then Say('  ' + L.Trim);
+    FShards.Add(S);
+    S:= nil;
+  finally
+    S.Free;
+  end;
+end;
+
+function TDLBTesterRun.Verdict: Integer;
+begin
+  Result:= EXIT_GREEN;
+  var Tests, Pass, Skip: Integer;
+  Tests:= 0;
+  Pass:= 0;
+  Skip:= 0;
+  for var S: TDLBShard in FShards do
+  begin
+    Inc(Tests, S.Tests);
+    Inc(Pass, S.Pass);
+    Inc(Skip, S.Skip);
+    var Died: Boolean:= (S.State = STATE_TIMEOUT) or ((S.State = STATE_FAIL) and (Length(S.Cases) = 0) and (S.Fail > 0) and (S.Name <> 'areareg'));
+    Result:= Max(Result, if Died then EXIT_FATAL else if S.State = STATE_FAIL then EXIT_RED else EXIT_GREEN);
+  end;
+  if FSharded then
+    Say(Format('DLTESTER %s shard=all tests=%d pass=%d fail=%d seconds=%s skip=%d', [FOpt.Tester, Tests, Pass, Tests - Pass - Skip,
+      TDLBReport.N1(FLoad.RunSeconds), Skip]));
+  Say(Format('load: cpu %.0f %% (average of the whole run)', [Max(0.0, FLoad.RunPercent)]));
+  { a run that executed nothing is a broken filter, not a pass }
+  if (Tests = 0) and FSharded then Say('FAIL: shard ''all'' selected no test')
+  else if Tests = 0 then
+    Say(Format('FAIL: shard ''%s'' selected no test: the category is declared under areas\ but %s.exe holds no test of it -- the exe is stale or ' +
+      'the area manifest is not linked in %s.dpr (rebuild without --no-build; an unregistered area runs 0 tests)', [FShards[0].Name, FOpt.Tester, FOpt.Tester]));
+  if Tests = 0 then Result:= Max(Result, EXIT_RED);
+  if (Result = EXIT_GREEN) and (Pass = 0) then Result:= DLB_EXIT_SKIP;
+  Say(if Result = EXIT_GREEN then STATE_PASS else if Result = DLB_EXIT_SKIP then 'SKIP: every test was skipped, nothing was checked' else STATE_FAIL);
+end;
+
+function TDLBTesterRun.CleanUp(pExit: Integer): Integer;
+begin
+  Result:= pExit;
+  var Gone: TArray<string>:= [TPath.Combine(FWork, 'hermetic-engine')];
+  if (FOpt.WorkDir = '') and (GetEnvironmentVariable('DL_KEEP_WORKDIR') <> '1') then Gone:= [FWork];
+  if FP4Dir <> '' then
+    if pExit = EXIT_GREEN then Gone:= Gone + [FP4Dir]
+    else Say('  results and failures.log of this run: ' + FP4Dir);
+  for var D: string in Gone do
+    try
+      if TDirectory.Exists(D) then TDirectory.Delete(D, True);
+    except
+      on E: Exception do Say(Format('  (left behind: %s -- %s)', [D, E.Message]));
+    end;
+end;
+
+function TDLBTesterRun.Execute: Integer;
+begin
+  if not FOpt.NoBuild then
+  begin
+    var B: TDLBBuildOptions:= TDLBBuildOptions.Defaults(FOpt.Repo);
+    B.Tester:= FOpt.Tester;
+    if TDLBBuild.Build(B) <> EXIT_GREEN then Exit(Fatal(FOpt.Tester + ' did not build'));
+  end;
+  if not TFile.Exists(FTesterExe) then Exit(Fatal(FTesterExe + ' not found (run DLBattery.exe build)'));
+  Result:= PrepareEngine;
+  if Result <> GO_ON then Exit;
+  UseDevGraphviz;
+  { every child runs the flat v1 layout unless the caller chose one, so a test engine never touches the real %APPDATA%\drag-lint }
+  if GetEnvironmentVariable('DRAGLINT_LAYOUT') = '' then SetEnv('DRAGLINT_LAYOUT', 'v1');
+  FWork:= FOpt.WorkDir;
+  if FWork = '' then
+    FWork:= TPath.Combine(TPath.GetTempPath, Format('dltester-run-%d-%s', [GetCurrentProcessId, TGUID.NewGuid.ToString.Substring(1, 8)]));  // dl:ok magic-literal@502c -- REVIEWED 2026-12-24 PSINFRA26: 8 GUID characters make the temp folder name unique and short
+  TDirectory.CreateDirectory(FWork);
+  Result:= EXIT_FATAL;
+  try
+    SetEnv('DLTESTER_ENGINE_EXE', TDLBEngine.Hermetic(FOpt.Exe, FWork));
+    Say(Format('NOTE: process-route engine: %s; mode=%s%s', [GetEnvironmentVariable('DLTESTER_ENGINE_EXE'), FMode,
+      if FMode = MODE_INPROC then ' (TDLEngine.Run tests the engine code linked into the tester)' else '']));
+    PrepareEvidence;
+    RunShards;
+    CheckAreas;
+    Result:= Verdict;
+  finally
+    CleanUp(Result);
+  end;
+end;
+
+function TDLBTesterRun.Main: Integer;
+begin
+  Result:= MakePlan;
+  if Result <> GO_ON then Exit;
+  if not FOpt.PlanOnly then Exit(Execute);
+  Say(Format('DLTESTER %s plan shards=%d jobs=%d mode=%s', [FOpt.Tester, FShards.Count, if FSharded then FOpt.ShardJobs else 1, FMode]));
+  for var S: TDLBShard in FShards do Say(Format('PLAN shard=%s cap=%d argv=%s', [S.Name, S.CapMin, string.Join(' ', S.Argv)]));
+  Result:= EXIT_GREEN;
+end;
+
+end.

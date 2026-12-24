@@ -76,7 +76,7 @@ end;
 
 procedure TDLV250TfQuadTimeoutTest.Setup;
 begin
-  Assert.IsTrue(FileExists(Stub), 'LspStubServer.exe not built: pwsh -File tests\autotest\prepare_battery.ps1 -Only stub');
+  Assert.IsTrue(FileExists(Stub), 'LspStubServer.exe not built: tests\battery.bat prepare --only stub');
   FFx:= TC4Fx.Create('v250-tfquad25');
   FFx.Put('FxUnit.pas', SRC_UNIT);
   FFx.Put('Fx.dpr', SRC_DPR);

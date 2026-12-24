@@ -254,6 +254,7 @@ uses
   DRagLint.Index.Glob,
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Core.Encoding, DRagLint.Core.FileTime,
+  DRagLint.Core.UsesInsert, { TUsesText.SameUnit -- the units a form sees in dfm-property-not-declared }
   DRagLint.Core.Versions, { CompareDottedVersions -- the resolver-version gate of InitSectionInfo (145 lane lf) }
   DRagLint.Report.CycleEdge, { BareUsesBinding / ProjectUnitScopes -- circular-uses binds a bare
                                uses name exactly as the cycles graph does (A3-b) }
@@ -2335,9 +2336,13 @@ end; // function
       returns the names it could not resolve, and a non-empty answer means stop.
       This is the single most important line in the rule.
 
-  (c) THE CLASS NAME IS AMBIGUOUS. Two indexed units declaring the same class
-      name means the .dfm's bare type token does not identify one of them, and
-      guessing is how a rule reports a property that the OTHER class lacks.
+  (c) THE CLASS NAME NAMES ANOTHER CLASS. The .dfm's bare type token means the
+      class the FORM UNIT sees, so only a top-level class whose unit that .pas
+      uses (or the .pas itself) is a candidate; none, or more than one, is
+      silence. "The one class of that name in the index" was measured and
+      REFUTED (2.6 XFP26-1): TeeChart's TChart is in no index, so 180 rows of
+      one project were judged against the demo class dxFcEdit.TChart, and 156
+      TAction rows of another against a class NESTED in TdxRichEdit options.
 
   (d) THE PROPERTY IS STREAMED BY HAND, not declared. `DefineProperties` calls
       `Filer.DefineProperty('Name')` and the .dfm then sets `Name` exactly like
@@ -2347,7 +2352,10 @@ end; // function
       `TPersistent` declares, because `TComponent.DefineProperties` streams
       them for every non-visual component. `AddStreamedNames` reads the literal
       names out of the body; its comment records why the class-level version of
-      this gate was refuted by measurement.
+      this gate was refuted by measurement. A body that hands its filer to
+      another object (`Command.DefineProperties(AFiler)`, which is how a
+      TFDQuery streams ParamData) streams that object's names too, so the
+      resolved call is followed.
 
   (e) AN ANCESTOR IS MIS-RESOLVED TO A RECORD. The index can bind a class's
       ancestor name to a same-named record (measured: a routine-local record in
@@ -2365,19 +2373,24 @@ end; // function
   suppress -- and the guard asserts that, because an implementation that split
   the value text would reintroduce the problem.
 
-  MEMOISED PER CLASS, not per property. A form sets dozens of properties on a
+  MEMOISED PER CLASS SYMBOL, not per property. A form sets dozens of properties on a
   handful of classes; resolving the chain once per class turns an O(properties)
   walk into an O(classes) one. }
 function CollectDfmPropertyNotDeclared(const AStore, ALibStore: ISymbolStore): TArray<TLintFinding>;
+const
+  STREAMING_METHOD = 'DefineProperties';
 var
   Findings: TList<TLintFinding>;
-  { class name -> the lowercased names it and its resolved ancestors declare.
-    A class present here with a nil list is one the rule has decided to stay
-    SILENT about; the two states are deliberately distinguishable, because
-    "no members" and "do not ask" must not collapse into one answer. }
+  { '<store>:<symbolId>' -> the names the class and its resolved ancestors
+    declare. A nil list is a class the rule has decided to stay SILENT about;
+    the two states are deliberately distinguishable, because "no members" and
+    "do not ask" must not collapse into one answer. }
   Memo    : TObjectDictionary<string, TStringList>;
-  Silent  : TDictionary<string, Boolean>          ;
-
+  { class name -> its Memo list (not owned), for the .dfm being read: a class
+    name means what THAT form's unit sees, so it is emptied per form. }
+  OfForm  : TDictionary<string, TStringList>;
+  { The units the form's .pas sees, itself first; see gate (c). }
+  Visible : TArray<string>;
   { '<store>:<fileId>' -> every 'literal' row of that file, fetched once.
     System.Classes.pas alone carries TComponent.DefineProperties, which is asked
     for by practically every class in a form, so the fetch must not repeat. The
@@ -2385,35 +2398,42 @@ var
     and the project and library indexes are two. }
   LitCache: TDictionary<string, TArray<TStringLiteral>>;
 
-  { The one place a store is chosen. The project index first, the library
-    second: a form's own component classes are project-local, its VCL and
-    DevExpress ancestors are not. }
-  function ResolveClassIn(const AStore2: ISymbolStore; const AName: string;
-                          out ASym: TSymbol): Boolean;
-  var
-    Cands: TArray<TSymbol>;
-    S    : TSymbol        ;
-    Hits : Integer        ;
+  { The units the .pas beside ADfmPath sees; empty when it is not indexed, and
+    then no class can be identified. }
+  function UnitsSeenBy(const ADfmPath: string): TArray<string>;
   begin
-    Result:= False;
-    ASym  := Default(TSymbol);
-    if AStore2 = nil then Exit;
-    Cands:= AStore2.FindSymbolsByExactName(AName);
-    Hits := 0;
-    for S in Cands do
-      { skTypeAlias, not a 'skType' -- there is no such kind. A .dfm block's
-        type token names a class in practice; the other three are accepted so a
-        record-based or aliased component type resolves rather than falling to
-        the silent branch for the wrong reason. }
-      if S.Kind in [skClass, skInterface, skRecord, skTypeAlias] then
-      begin
-        Inc(Hits);
-        ASym:= S;
-      end;
-    { Gate (c). Exactly one, or the bare type token does not identify a class. }
-    Result:= Hits = 1;
+    Result:= nil;
+    var PasPath: string:= ChangeFileExt(ADfmPath, '.pas');
+    var PasFid : Int64 := AStore.FindFileIdByPath(PasPath);
+    if PasFid <= 0 then Exit;
+    Result:= [ChangeFileExt(ExtractFileName(PasPath), '')];
+    for var U: TUnitUse in AStore.GetUnitUsesForFile(PasFid) do Result:= Result + [Trim(U.UnitName)];
   end;
 
+  { Gate (c): how many top-level classes AName are visible to the form's unit in
+    AStore2; ASym is the last one. A .dfm is a VCL form, so for the short entry
+    `ActnList` the FMX unit of that name is no candidate. Only classes: streaming
+    writes the ClassName, never an alias. }
+  function ClassesSeen(const AStore2: ISymbolStore; const AName: string; out ASym: TSymbol): Integer;
+  const
+    FMX_SCOPE = 'FMX.';
+  begin
+    Result:= 0;
+    ASym  := Default(TSymbol);
+    if AStore2 = nil then Exit;
+    for var S: TSymbol in AStore2.FindSymbolsByNameOfKinds(AName, [skClass]) do
+    begin
+      var Owner: TSymbol:= AStore2.GetSymbolById(S.ParentId);
+      if (Owner.Kind <> skUnit) or StartsText(FMX_SCOPE, Owner.Name) then Continue;
+      for var U: string in Visible do
+        if TUsesText.SameUnit(U, Owner.Name) then
+        begin
+          Inc(Result);
+          ASym:= S;
+          Break;
+        end;
+    end;
+  end;
   { Add the PSEUDO-properties a class streams by hand -- the literal names its
     own DefineProperties body passes to Filer.DefineProperty. They are set in
     the .dfm exactly like declared properties and appear in no declaration at
@@ -2438,15 +2458,18 @@ var
     DELIBERATELY NO "empty body -> silence everything" fallback:
     TPersistent.DefineProperties has an empty body and would re-open the whole
     hole. A body that passes the name through a const still fires; that is left
-    to be handled on measurement rather than guessed at now. }
+    to be handled on measurement rather than guessed at now.
+
+    ASeen holds the bodies already read: two objects may stream each other. }
   procedure AddStreamedNames(const AOwner: TSymbol; const AUsed: ISymbolStore;
-    AIsLib: Boolean; AList: TStringList);
+    AIsLib: Boolean; AList: TStringList; ASeen: TList<Int64>);
   var
     Key : string                 ;
     Lits: TArray<TStringLiteral> ;
     Lit : TStringLiteral         ;
   begin
-    if AOwner.ImplStartLine <= 0 then Exit;
+    if (AOwner.ImplStartLine <= 0) or ASeen.Contains(AOwner.Id) then Exit;
+    ASeen.Add(AOwner.Id);
     Key:= (if AIsLib then 'l' else 'p') + ':' + IntToStr(AOwner.FileId);
     if not LitCache.TryGetValue(Key, Lits) then
     begin
@@ -2457,85 +2480,81 @@ var
       if InRange(Lit.StartLine, AOwner.ImplStartLine, AOwner.ImplEndLine)
          and (Trim(Lit.Text) <> '') then
         AList.Add(Trim(Lit.Text));
+    for var Edge: TCallEdge in AUsed.GetCallEdgesFromSymbol(AOwner.Id) do
+    begin
+      var Callee: TSymbol:= AUsed.GetSymbolById(Edge.TargetSymbolId);
+      if SameText(Callee.Name, STREAMING_METHOD) then AddStreamedNames(Callee, AUsed, AIsLib, AList, ASeen);
+    end;
   end;
 
-  { Every member name the class chain declares, or nil to mean "stay silent
-    about this class". }
-  function MembersOf(const AClassName: string): TStringList;  // dl:ok too-many-exit-points@8aec -- REVIEWED 2026-11-21 SLZ-S05: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-  var
-    Sym    : TSymbol        ;
-    Used   : ISymbolStore   ;
-    Anc    : TTypeAncestor  ;
-    Ch     : TSymbol        ;
-    Dummy  : Boolean        ;
-    L      : TStringList    ;
-    IsLib  : Boolean        ;
+  { The names ASym's chain declares or streams, or nil for an unknown chain. }
+  function ChainMembers(const ASym: TSymbol; const AUsed: ISymbolStore; AIsLib: Boolean): TStringList;
   begin
-    Result:= nil;
-    if AClassName = '' then Exit;
-    if Silent.TryGetValue(LowerCase(AClassName), Dummy) then Exit;
-    if Memo.TryGetValue(LowerCase(AClassName), L) then Exit(L);
-
-    Used := AStore;
-    IsLib:= False;
-    if not ResolveClassIn(AStore, AClassName, Sym) then
-    begin
-      Used := ALibStore;
-      IsLib:= True;
-      if not ResolveClassIn(ALibStore, AClassName, Sym) then
-      begin
-        Silent.AddOrSetValue(LowerCase(AClassName), True);
-        Exit(nil);
-      end;
-    end;
-
     { GATE (b), and the rule turns on it. A chain with an unresolvable link is
       an UNKNOWN chain: the missing ancestor is exactly where the property
       probably is. }
-    if Length(Used.UnresolvedAncestorNames(AClassName, Sym.FileId)) > 0 then
-    begin
-      Silent.AddOrSetValue(LowerCase(AClassName), True);
-      Exit(nil);
-    end;
-
+    if Length(AUsed.UnresolvedAncestorNames(ASym.Name, ASym.FileId)) > 0 then Exit(nil);
+    var Chain: TArray<TTypeAncestor>:= AUsed.GetTransitiveAncestors(ASym.Id);
     { GATE (e): a CLASS chain with a link resolved to a RECORD is a
       mis-resolution, not a chain -- a class never descends from a record.
       Measured 2026-11-03 on YADF: `TYadfOptionsFrame = class(TFrame)` had its
       ancestor bound to the routine-local record YADF.Layout.ParseCaseArms.TFrame,
       so the chain looked complete and Left/Top/Width/Height/TabOrder all fired.
       Treated exactly like gate (b): the real ancestor is unknown, so silence. }
-    if Sym.Kind = skClass then
-      for Anc in Used.GetTransitiveAncestors(Sym.Id) do
-        if Anc.Resolved and SameText(Anc.Kind, 'record') then
-        begin
-          Silent.AddOrSetValue(LowerCase(AClassName), True);
-          Exit(nil);
-        end;
+    for var Link: TTypeAncestor in Chain do
+      if Link.Resolved and SameText(Link.Kind, 'record') then Exit(nil);
 
-    L:= TStringList.Create;
-    L.CaseSensitive:= False;
-    L.Sorted       := True;
-    L.Duplicates   := dupIgnore;
-    for Ch in Used.FindAllChildSymbols(Sym.Id) do
-      if Ch.Name <> '' then
-      begin
-        L.Add(Ch.Name);
-        if SameText(Ch.Name, 'DefineProperties') then AddStreamedNames(Ch, Used, IsLib, L);
-      end;
     { GATE (a): the ancestors, not just the class. }
-    for Anc in Used.GetTransitiveAncestors(Sym.Id) do
-      if Anc.Resolved and (Anc.SymbolId > 0) then
-        for Ch in Used.FindAllChildSymbols(Anc.SymbolId) do
+    var Ids: TArray<Int64>:= [ASym.Id];
+    for var Anc: TTypeAncestor in Chain do
+      if Anc.Resolved and (Anc.SymbolId > 0) then Ids:= Ids + [Anc.SymbolId];
+    Result:= TStringList.Create;
+    var Seen: TList<Int64>:= TList<Int64>.Create;
+    try
+      Result.CaseSensitive:= False;
+      Result.Sorted       := True;
+      Result.Duplicates   := dupIgnore;
+      for var Id: Int64 in Ids do
+        for var Ch: TSymbol in AUsed.FindAllChildSymbols(Id) do
           if Ch.Name <> '' then
           begin
-            L.Add(Ch.Name);
-            if SameText(Ch.Name, 'DefineProperties') then AddStreamedNames(Ch, Used, IsLib, L);
+            Result.Add(Ch.Name);
+            if SameText(Ch.Name, STREAMING_METHOD) then AddStreamedNames(Ch, AUsed, AIsLib, Result, Seen);
           end;
-
-    Memo.Add(LowerCase(AClassName), L);
-    Result:= L;
+    finally
+      Seen.Free;
+    end;
   end;
 
+  { Every member name of the class AClassName means in the current form, or nil
+    to mean "stay silent about this class". The project index first, the library
+    second: a form's own component classes are project-local, its VCL and
+    DevExpress classes are not. }
+  function MembersOf(const AClassName: string): TStringList;
+  var
+    Sym : TSymbol     ;
+    Used: ISymbolStore;
+  begin
+    if OfForm.TryGetValue(LowerCase(AClassName), Result) then Exit;
+    Result:= nil;
+    Used  := AStore;
+    var Hits: Integer:= ClassesSeen(AStore, AClassName, Sym);
+    if Hits = 0 then
+    begin
+      Used:= ALibStore;
+      Hits:= ClassesSeen(ALibStore, AClassName, Sym);
+    end;
+    if Hits = 1 then
+    begin
+      var Key: string:= (if Used = AStore then 'p' else 'l') + ':' + IntToStr(Sym.Id);
+      if not Memo.TryGetValue(Key, Result) then
+      begin
+        Result:= ChainMembers(Sym, Used, Used <> AStore);
+        Memo.Add(Key, Result);
+      end;
+    end;
+    OfForm.Add(LowerCase(AClassName), Result);
+  end;
   { `Font.Style` -> `Font`. See the header. }
   function HeadOf(const AProp: string): string;
   var
@@ -2556,13 +2575,15 @@ var
 begin
   Findings:= TList<TLintFinding>.Create;
   Memo    := TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
-  Silent  := TDictionary<string, Boolean>.Create;
+  OfForm  := TDictionary<string, TStringList>.Create;
   LitCache:= TDictionary<string, TArray<TStringLiteral>>.Create;
   try
     for Fid in AStore.GetAllFileIds do
     begin
       Path:= AStore.GetFilePath(Fid);
       if not SameText(ExtractFileExt(Path), '.dfm') then Continue;
+      Visible:= UnitsSeenBy(Path);
+      OfForm.Clear;
 
       for Lit in AStore.GetLiteralsByKind(Fid, 'dfm-prop') do
       begin
@@ -2601,7 +2622,7 @@ begin
     Result:= Findings.ToArray;
   finally
     LitCache.Free;
-    Silent  .Free;
+    OfForm  .Free;
     Memo    .Free;
     Findings.Free;
   end;
@@ -2610,8 +2631,8 @@ end;
 { ---- gap-rules wave, lane G8: dfm-event-handler-missing / dfm-password-edit-unmasked /
   uses-movable-to-implementation / virtual-never-overridden ---- }
 
-{ The one unique class/interface/record named AName in AStore, with the same gate (c) as
-  dfm-property-not-declared: two indexed declarations mean the bare name identifies neither. }
+{ The one unique class/interface/record named AName in AStore: two indexed declarations mean the
+  bare name identifies neither. }
 function ProjUniqueClass(const AStore: ISymbolStore; const AName: string; out ASym: TSymbol): Boolean;
 var
   S   : TSymbol;
@@ -3997,8 +4018,12 @@ end; // function
 /// out-parameter idiom out of the report. Statement position comes from a
 /// BALANCED scan of the source line, never from "the line ends in a semicolon"
 /// (spec 14.1's named false positive), and the name must begin a dotted segment
-/// so <c>OtherTwice(3);</c> cannot be read as a call to <c>Twice</c>. Never
-/// raises; an unreadable file yields no finding for its call sites.</remarks>
+/// so <c>OtherTwice(3);</c> cannot be read as a call to <c>Twice</c>. A call
+/// bound to a virtual method runs whichever override the object has, so the
+/// method AND all its overrides must be proven effect-free; an
+/// <c>inherited Name;</c> call dispatches to nothing and is judged by the
+/// method alone. Never raises; an unreadable file yields no finding for its
+/// call sites.</remarks>
 function CollectDiscardedEffectFreeResult(const AStore: ISymbolStore; AOnlyFileId: Int64): TArray<TLintFinding>;
 const
   CInheritedKw = 'inherited ';
@@ -4196,6 +4221,20 @@ var
     Result:= CallTailEndsStatement(S, P + Length(AName));
   end;
 
+  { True when an override of ASymbolId, at any depth, is not proven effect-free. }
+  function OverrideMayAct(ASymbolId: Int64; ASeen: TList<Int64>): Boolean;
+  begin
+    Result:= False;
+    if ASeen.Contains(ASymbolId) then Exit;
+    ASeen.Add(ASymbolId);
+    for var Link: TDispatchLink in AStore.FindDispatchLinks(ASymbolId, False) do
+    begin
+      var OverFacts: TSymbolFacts;
+      if not Facts.TryGetValue(Link.OtherId, OverFacts) or (OverFacts.EffectFree <> CEffectFreeProven) or
+         OverrideMayAct(Link.OtherId, ASeen) then Exit(True);
+    end;
+  end;
+
 begin
   Findings := TList<TLintFinding>.Create;
   Facts    := TDictionary<Int64, TSymbolFacts>.Create;
@@ -4218,6 +4257,16 @@ begin
         signature is ': Integer' -- which is why a `'):'` substring test would
         silently skip every one of them). }
       if (Sym.Kind <> skFunction) and (not SignatureDeclaresReturn(Sym.Signature)) then Continue;
+      var DispatchActs: Boolean:= False;
+      if Sym.IsVirtual then
+      begin
+        var Seen: TList<Int64>:= TList<Int64>.Create;
+        try
+          DispatchActs:= OverrideMayAct(Sym.Id, Seen);
+        finally
+          Seen.Free;
+        end;
+      end;
       for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
         if (C.FullPath = '') or (C.CallSiteLine <= 0) then Continue;
@@ -4228,6 +4277,7 @@ begin
         if (L = nil) or (C.CallSiteLine > Length(L)) then Continue;
         if not StartsNewStatement(L, C.CallSiteLine) then Continue;
         if not IsWholeStatement(L[C.CallSiteLine - 1], Sym.Name) then Continue;
+        if DispatchActs and not StartsText(CInheritedKw, StatementText(L[C.CallSiteLine - 1])) then Continue;
         var Fd: TLintFinding:= Default(TLintFinding);
         Fd.RuleId    := 'discarded-effect-free-result';
         Fd.FilePath  := C.FullPath;
@@ -4283,7 +4333,9 @@ end; // function
 /// memo counts as such a memo -- an insert into the routine's own cache field under a same-key probe of it, the answer
 /// read back from it (RoutineAtWritesOnlyMemo) -- and the cache's own Add / AddOrSetValue / TryAdd / TryGetValue /
 /// ContainsKey edges on that field are not followed (unless the member writes global state or frees storage); the
-/// cache beside any other write still fires. Never raises.</remarks>
+/// cache beside any other write still fires. 2.6 EFFRULE26-2: a routine side-effect-in-short-circuit accepts as a memo
+/// (WritesOnlyOwnMemo: a batch fill behind one probe, a cycle of cached routines) never fires either. Never
+/// raises.</remarks>
 function CollectQueryNameWithEffect(const AStore: ISymbolStore): TArray<TLintFinding>;
 const
   CEffectFreeNotProven = 0;
@@ -4402,6 +4454,7 @@ begin
       if Sum.Flags * [efGlobal, efHeap, efSelfFields] = [] then Continue;
       if not WitnessShowsChange(Sum, SF.EffectWitness) then Continue;
       if OnlyMemoOrRead(Sym, Sum, SF.EffectWitness, 0) then Continue;
+      if WritesOnlyOwnMemo(AStore, Facts, Sym) then Continue;
       var Fd: TLintFinding:= Default(TLintFinding);
       Fd.RuleId    := 'query-name-with-effect';
       Fd.FileId    := Sym.FileId;

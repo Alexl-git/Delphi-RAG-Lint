@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
-  DLT.V260xfp262.AnyCaseScope;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V260xfp262.AnyCaseScope,
+  DLT.V260xfp262.UnitCase;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

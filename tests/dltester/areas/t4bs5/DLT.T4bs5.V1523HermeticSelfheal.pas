@@ -1,7 +1,7 @@
 unit DLT.T4bs5.V1523HermeticSelfheal;
 
-/// <summary>Twin of run_v1523_hermetic_selfheal.ps1 (1.52.3 TESTS-ENV a): the PowerShell helper Get-HermeticEngine heals an INCOMPLETE cache entry -- H1 a fresh entry holds every companion of the source dir, H2 a planted entry missing sqlite3.dll, tree-sitter.dll and one rules file is healed, H3 the healed call returns the same exe path, H4 a complete entry is returned untouched.</summary>
-/// <remarks>Native since 2.5 PS25-07 (the runner is deleted): the fake engine dir (random-size drag-lint.exe, sqlite3.dll, tree-sitter.dll, tree-sitter-delphi13.dll, casts.castlib, rules\a.scm + b.scm, drag-lint.json) is built and the entry inspected and damaged by this unit; only the subject, the PowerShell function tests\autotest\lib\HermeticEngine.ps1 Get-HermeticEngine, runs in a pwsh child (a three-line script written into the scratch folder: dot-source the lib, print the returned path). DL_PS2507_LIB = another copy of the helper (the RED runs; the runner's -Lib). 4 checks = 4 tests (H1..H4, the runner's Check count). The cache entry lives under the tester's TEMP root and is deleted with the fixture. Category t4bs5.</remarks>
+/// <summary>The private engine copy of a run (an engine with a drag-lint.json beside it is copied without it): H1 a new copy holds every companion, H2 a copy that lost sqlite3.dll, tree-sitter.dll and one rules file is complete again after the next call, H3 which returns the same path, H4 a file of the run in that folder stays.</summary>
+/// <remarks>From run_v1523_hermetic_selfheal.ps1 (1.52.3), whose subject kept its copies in a cache shared by every run. TDLBEngine.Hermetic runs in this process on a fake engine folder. Category t4bs5.</remarks>
 
 interface
 
@@ -10,7 +10,7 @@ uses
   DLT.T2c4.Common;
 
 type
-  /// <summary>run_v1523_hermetic_selfheal.ps1 twin.</summary>
+  /// <summary>The private engine copy of a run.</summary>
   [TestFixture]
   [Category('t4bs5')]
   TDLT4bs5V1523HermeticSelfhealTest = class
@@ -33,11 +33,9 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DLT.Paths,
-  DLT.T4bs5.Common;
+  DLB.Engine;
 
 const
-  ENV_LIB = 'DL_PS2507_LIB';
   COMPANIONS: array[0..3] of string = ('sqlite3.dll', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', 'casts.castlib');
   BYTE_VALUES = 256;
   MIN_EXE_BYTES = 1000;
@@ -73,56 +71,28 @@ begin
       Result:= Result + (if Result = '' then '' else ',') + N;
 end;
 
-/// <summary>The last non-empty line of the child output (the returned exe path).</summary>
-/// <param name="pText">Child stdout.</param>
-/// <returns>The line, trimmed.</returns>
-function LastLine(const pText: string): string;
-begin
-  var L: TArray<string>:= pText.Trim.Split([#10]);
-  Result:= L[High(L)].Trim;
-end;
-
 procedure TDLT4bs5V1523HermeticSelfhealTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4bs5heal');
   try
-    var Lib: string:= GetEnvironmentVariable(ENV_LIB);
-    if Lib = '' then
-      Lib:= TDLPaths.Repo('tests\autotest\lib\HermeticEngine.ps1');
     var Eng: string:= Fx.P('engine');
     MakeEngine(Eng);
     var Exe: string:= TPath.Combine(Eng, 'drag-lint.exe');
-    Fx.Put('call.ps1', 'param([string]$Lib, [string]$Exe)'#13#10'. $Lib'#13#10'Get-HermeticEngine $Exe'#13#10);
-    var Script: string:= Fx.P('call.ps1');
-    var Dest: string:= '';
-    try
-      var R1: string:= TT5.PwshAbs(Fx, Script, [Lib, Exe]).StdOut;
-      var H: string:= LastLine(R1);
-      Dest:= TPath.GetDirectoryName(H);
-      var Miss: string:= Missing(Dest, ['sqlite3.dll', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', 'casts.castlib', 'rules\a.scm']);
-      FRec.Add('H1', Miss = '', 'H1 fresh entry is complete; missing=' + Miss + ' out=' + R1);
-      if (Dest = '') or not TDirectory.Exists(Dest) then
-      begin
-        FRec.Add('H2', False, 'no cache entry at [' + Dest + ']');
-        FRec.Add('H3', False, 'not reached');
-        FRec.Add('H4', False, 'not reached');
-        Exit;
-      end;
-      TFile.Delete(TPath.Combine(Dest, 'sqlite3.dll'));
-      TFile.Delete(TPath.Combine(Dest, 'tree-sitter.dll'));
-      TFile.Delete(TPath.Combine(Dest, 'rules\a.scm'));  { a PARTIAL rules\ dir (the real 238 -> 10 case) }
-      var H2: string:= LastLine(TT5.PwshAbs(Fx, Script, [Lib, Exe]).StdOut);
-      Miss:= Missing(Dest, ['sqlite3.dll', 'tree-sitter.dll', 'rules\a.scm']);
-      FRec.Add('H2', Miss = '', 'H2 planted incomplete entry is healed; still missing=' + Miss);
-      FRec.Add('H3', SameText(H2, H), 'H3 healed call returns the same exe path: ' + H2 + ' vs ' + H);
-      TFile.WriteAllText(TPath.Combine(Dest, 'marker.txt'), 'm');
-      TT5.PwshAbs(Fx, Script, [Lib, Exe]);
-      FRec.Add('H4', TFile.Exists(TPath.Combine(Dest, 'marker.txt')), 'H4 complete entry untouched');
-    finally
-      if (Dest <> '') and TDirectory.Exists(Dest) then
-        TDirectory.Delete(Dest, True);
-    end;
+    var Run: string:= Fx.P('run');
+    var H: string:= TDLBEngine.Hermetic(Exe, Run);
+    var Dest: string:= TPath.GetDirectoryName(H);
+    var Miss: string:= Missing(Dest, ['sqlite3.dll', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', 'casts.castlib', 'rules\a.scm']);
+    FRec.Add('H1', (Miss = '') and not SameText(Dest, Eng) and not TFile.Exists(TPath.Combine(Dest, 'drag-lint.json')), 'H1 a new copy is complete; missing=' + Miss + ' at ' + H);
+    TFile.Delete(TPath.Combine(Dest, 'sqlite3.dll'));
+    TFile.Delete(TPath.Combine(Dest, 'tree-sitter.dll'));
+    TFile.Delete(TPath.Combine(Dest, 'rules\a.scm'));  { a PARTIAL rules\ dir (the real 238 -> 10 case) }
+    TFile.WriteAllText(TPath.Combine(Dest, 'marker.txt'), 'm');
+    var H2: string:= TDLBEngine.Hermetic(Exe, Run);
+    Miss:= Missing(Dest, ['sqlite3.dll', 'tree-sitter.dll', 'rules\a.scm']);
+    FRec.Add('H2', Miss = '', 'H2 a damaged copy is complete again; still missing=' + Miss);
+    FRec.Add('H3', SameText(H2, H), 'H3 the second call returns the same exe path: ' + H2 + ' vs ' + H);
+    FRec.Add('H4', TFile.Exists(TPath.Combine(Dest, 'marker.txt')), 'H4 a file of the run stays');
   finally
     Fx.Free;
   end;

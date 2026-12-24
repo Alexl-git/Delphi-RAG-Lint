@@ -54,6 +54,10 @@ type
     ConstraintsLate: Boolean;
     /// <summary>True when --phase was given with a value other than 1, 2 or 3.</summary>
     PhaseInvalid: Boolean;
+    /// <summary>--none-record (repo ddl, 2.6, repeatable): '&lt;TABLE&gt;:&lt;COLUMN&gt;=&lt;value&gt;;...' or '&lt;TABLE&gt;:off'.</summary>
+    NoneRecords: TArray<string>;
+    /// <summary>--save (repo ddl, 2.6): keep the --none-record values in the repository.</summary>
+    Save: Boolean;
   end;
 
 /// <summary>True for a sub-verb this unit runs that needs a repository (regen-plan).</summary>
@@ -235,7 +239,8 @@ function RunRepoRegenBuildVerb: Integer;
 /// <returns>True for ddl (any case).</returns>
 function IsRepoDdlSub(const pSub: string): Boolean;
 
-/// <summary>`drag-lint repo ddl (--repo F | --project P) --output DIR [--phase 1|2|3] [--constraints-late] [--json]`.</summary>
+/// <summary>`drag-lint repo ddl (--repo F | --project P) --output DIR [--phase 1|2|3] [--constraints-late]
+/// [--none-record "&lt;TABLE&gt;:&lt;COLUMN&gt;=&lt;value&gt;;..." ... [--save]] [--json]`.</summary>
 /// <param name="pRepoPath">Resolved repository file.</param>
 /// <returns>As RunRepoDdl.</returns>
 function RunRepoDdlVerb(const pRepoPath: string): Integer;
@@ -258,6 +263,7 @@ uses
   DRagLint.FieldRepo.RegenBuildFb,
   DRagLint.FieldRepo.RegenSql,
   DRagLint.FieldRepo.RegenDdl,
+  DRagLint.FieldRepo.NoneRecord,  // dl:ok uses-global-census@28b0 -- REVIEWED 2026-12-24 ORMNONE26: the word off has one source, the unit that reads it; the usage message names it
   DRagLint.Sql.FbConnString;
 
 const
@@ -266,6 +272,7 @@ const
   SUB_BUILD = 'regen-build';
   SUB_DDL = 'ddl';
   PHASE_LAST = 3;
+  OPT_NONE_RECORD = '--none-record';
   EXIT_OK = 0;
   EXIT_DIFF = 1;
   EXIT_REFUSED = 2;
@@ -339,6 +346,10 @@ begin
       Result.ViaModules := True
     else if SameText(pArgs[i], '--constraints-late') then
       Result.ConstraintsLate := True
+    else if SameText(pArgs[i], OPT_NONE_RECORD) then
+      Result.NoneRecords := Result.NoneRecords + [NextValue]
+    else if SameText(pArgs[i], '--save') then
+      Result.Save := True
     else if SameText(pArgs[i], '--phase') then
     begin
       Result.Phase := StrToIntDef(NextValue, -1);
@@ -611,19 +622,35 @@ begin
   Result := SameText(pSub, SUB_DDL);
 end;
 
+{ --save: the records of this run become repository data }
+procedure KeepNoneRecords(const pRepoPath: string; const pRecords: TArray<TNoneRecord>);
+begin
+  var VRepo: TFDConnection := OpenRepository(pRepoPath, False);
+  try
+    SaveNoneRecords(VRepo, pRecords);
+  finally
+    VRepo.Free;
+  end;
+end;
+
 /// <summary>Runs repo ddl with parsed flags: reads the repository's schema-8 facts and writes the phase files of a NEW
 /// empty Firebird 4 database into --output: ddl-1-tables.sql (domains, tables, computed columns, primary keys),
 /// ddl-2-sequences.sql (sequences), ddl-3-constraints.sql (unique keys, checks, foreign keys, secondary indices,
-/// comments; with --constraints-late first the NOT NULL / DEFAULT / domain CHECK statements).</summary>
+/// comments; with --constraints-late first the NOT NULL / DEFAULT / domain CHECK statements). 2.6: the none records, saved
+/// ones and those of --none-record, are INSERT statements at the end of ddl-2-sequences.sql.</summary>
 /// <param name="pRepoPath">The resolved repository file.</param>
-/// <param name="pArgs">The flags; --output is required; --phase writes one file only.</param>
+/// <param name="pArgs">The flags; --output is required; --phase writes one file only; --save keeps the --none-record
+/// values in the repository after the files were built.</param>
 /// <returns>0 = written; 2 = refused (no --output, a --phase other than 1 / 2 / 3, the repository lacks schema-8
-/// facts, a type or constraint without a DDL clause).</returns>
-/// <remarks>Reads only the repository; opens no database. Not thread-safe; main thread only.</remarks>
+/// facts, a type or constraint without a DDL clause, a none record that does not fit its table, --save without
+/// --none-record); nothing is written then.</returns>
+/// <remarks>Reads only the repository (writes it with --save); opens no database. Not thread-safe; main thread only.</remarks>
 function RunRepoDdl(const pRepoPath: string; const pArgs: TRegenArgs): Integer;
 var
   VRepo: TFDConnection;
   VInput: TRgPlanInput;
+  VNoneRun: TArray<TNoneRecord>;
+  VNone: TArray<TNoneRecord>;
   VPlan: TRgPlan;
   VFiles: TArray<TRgDdlFile>;
   VFile: TRgDdlFile;
@@ -635,27 +662,33 @@ begin
     Exit(Refuse(SUB_DDL, 'give --output <folder> (the phase files go there; there is no default)'));
   if pArgs.PhaseInvalid then
     Exit(Refuse(SUB_DDL, '--phase takes 1, 2 or 3'));
+  if pArgs.Save and (pArgs.NoneRecords = nil) then
+    Exit(Refuse(SUB_DDL, '--save needs ' + OPT_NONE_RECORD + ' "<TABLE>:<COLUMN>=<value>;..." (or "<TABLE>:' + NONE_RECORD_OFF + '")'));
   if not TFile.Exists(pRepoPath) then
     Exit(Refuse(SUB_DDL, 'the repository does not exist: ' + pRepoPath));
   try
+    VNoneRun := ParseNoneRecords(pArgs.NoneRecords);
     VInput := Default(TRgPlanInput);
     VRepo := OpenRepository(pRepoPath, True);
     try
       VInput.Repo := ReadRepoSchemaModel(VRepo);
+      VNone := MergeNoneRecords(LoadNoneRecords(VRepo), VNoneRun);
     finally
       VRepo.Free;
     end;
     VInput.RepoName := pRepoPath;
     VPlan := BuildRegenPlan(VInput);
-    VFiles := BuildPhasedDdl(VPlan.Target, pArgs.ConstraintsLate, pRepoPath, VPlan.ByteLiterals);
+    VFiles := BuildPhasedDdl(VPlan.Target, pArgs.ConstraintsLate, pRepoPath, VPlan.ByteLiterals, VNone);
   except
     on E: Exception do
     begin
-      if not ((E is ERgRepoReadError) or (E is ERgPlanError) or (E is ERgSqlError)) then
+      if not ((E is ERgRepoReadError) or (E is ERgPlanError) or (E is ERgSqlError) or (E is ENoneRecordError)) then
         raise;
       Exit(Refuse(SUB_DDL, E.Message));
     end;
   end;
+  if pArgs.Save then
+    KeepNoneRecords(pRepoPath, VNoneRun);
   VDir := ExpandFileName(pArgs.Output);
   TDirectory.CreateDirectory(VDir);
   VWritten := 0;
@@ -671,9 +704,11 @@ begin
   if (Length(VPlan.ByteLiterals) > 0) and not pArgs.Json then
     Writeln(Format('byte literals: %d note(s) on defaults / checks of one-byte binary columns (listed in the phase 1 header)',
       [Length(VPlan.ByteLiterals)]));
+  if (VNone <> nil) and not pArgs.Json then
+    Writeln(Format('none records: %d INSERT statement(s) in phase 2, before the foreign keys', [Length(VNone)]));
   if pArgs.Json then
-    Writeln(Format('{"output": %s, "files": %d, "constraints_late": %s, "left_out": %d}', [JsonText(VDir), VWritten,
-      BoolToStr(pArgs.ConstraintsLate, True).ToLower, Length(VPlan.Skipped)]))
+    Writeln(Format('{"output": %s, "files": %d, "constraints_late": %s, "left_out": %d, "none_records": %d}', [JsonText(VDir), VWritten,
+      BoolToStr(pArgs.ConstraintsLate, True).ToLower, Length(VPlan.Skipped), Length(VNone)]))
   else if Length(VPlan.Skipped) > 0 then
     Writeln(Format('left out: %d object(s) the repository cannot create (external tables, keys onto missing tables): ' +
       'run repo regen-plan --output <dir> and read report.txt', [Length(VPlan.Skipped)]));

@@ -10,7 +10,7 @@
 
   -WhatIf prints the plan (one `code --install-extension` per profile) and changes
   nothing. -UserDir / -CodeCmd are overridable for tests.
-  -Verify: after the installs, runs the native check (tests\dltester\run_dltester.ps1 -NoBuild -Run
+  -Verify: after the installs, runs the native check (tests\battery.bat run --no-build --run
   DLT.T4fs19.VscodeExtInstalledGuard; needs a built DLTester1.exe) over the same -UserDir and fails the script
   when it is red. Default off: the check also demands every private engine copy to run the deployed engine,
   which a still-open VS Code window may not have refreshed yet. Skipped under -WhatIf.
@@ -53,7 +53,7 @@ foreach ($p in $profiles) {
 }
 if ($Verify -and -not $WhatIfPreference -and $bad -eq 0) {
   $env:DLTESTER_VSCODE_USERDIR = $UserDir
-  & pwsh -NoProfile -File (Join-Path $repo 'tests\dltester\run_dltester.ps1') -NoBuild -Run 'DLT.T4fs19.VscodeExtInstalledGuard'
+  & (Join-Path $repo 'tests\battery.bat') run --no-build --run 'DLT.T4fs19.VscodeExtInstalledGuard'
   if ($LASTEXITCODE -ne 0) { Write-Host 'VERIFY FAILED: the native VS Code extension check is red' -ForegroundColor Red; $bad++ }
 }
 exit ([int]($bad -gt 0))

@@ -1,6 +1,6 @@
 unit DLT.T4e3.FieldrepoOrmgenGolden;
 
-/// <summary>Twin of run_fieldrepo_ormgen_golden.ps1 : OrmGenTests.exe (unit checks, built gated), the known-drift positive control (tests\autotest\lib\GoldenDrift.ps1, run in a child pwsh) and, when DL_TEST_FB_CONNECTION and the ORM3 sources exist, the golden comparison over a COPY of ORM3; 5 checks -> 5 tests.</summary>
+/// <summary>Twin of run_fieldrepo_ormgen_golden.ps1 : OrmGenTests.exe (unit checks, built gated), the known-drift positive control (DLT.T4e3.GoldenDrift) and, when DL_TEST_FB_CONNECTION and the ORM3 sources exist, the golden comparison over a COPY of ORM3; 5 checks -> 5 tests.</summary>
 /// <remarks>Port of run_fieldrepo_ormgen_golden.ps1 (DTEST4E slice 3): every compile goes through the dcc gate (DLT.T4e.Dcc), each check of the runner is one test (id = the runner's check name), a check after a fatal red step ("exit" in the runner) is red with "not reached". The engine is the lane's private copy (TDLPaths.EngineExe), always on scratch files. The runner's -RequireParity / -RequireForm / -RepoFile / -Connection / -SkipBuild parameters are not twinned (the battery runs it with none); the connection comes from DL_TEST_FB_CONNECTION only. Without it (or without ORM3) the runner prints SKIP golden and records no check: the twin records the golden test PASS with a "SKIP" detail. Category t4e3.</remarks>
 
 interface
@@ -37,7 +37,8 @@ uses
   System.JSON,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e3.Common;
+  DLT.T4e3.Common,
+  DLT.T4e3.GoldenDrift;
 
 const
   CHECKS: array[0..4] of string = (
@@ -101,9 +102,7 @@ begin
   var U: TDLProcResult:= TT4e3.RunExe(Bin, [], pWork);
   var Sum: string:= TT4e3.LastLine(U.StdOut, '^SUMMARY ');
   pSeq.Add((Sum <> '') and TT4e3.Rx(Sum, 'fail=0$') and (U.ExitCode = 0), Sum + ' exit=' + IntToStr(U.ExitCode) + ' ' + TT4e3.LastLine(U.StdOut, '^FAIL'));
-  var Lib: string:= TDLPaths.Repo('tests\autotest\lib\GoldenDrift.ps1');
-  var Ctl: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-Command', '. ''' + Lib + '''; exit ([int](-not (Test-GoldenDriftControl)))'], pWork);
-  pSeq.Add(Ctl.ExitCode = 0, 'the known-drift comparison cannot fail: ' + Ctl.Both);
+  pSeq.Add(TT4e3GoldenDrift.ControlOk(pWork), 'the known-drift comparison cannot fail');
   Golden(pSeq, Bin, pWork);
 end;
 

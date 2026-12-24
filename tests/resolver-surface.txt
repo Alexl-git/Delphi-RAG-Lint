@@ -241,6 +241,7 @@ src/preprocess/DRagLint.Preprocess.Types.pas::NormalizeLoneCR
 # entries any future change to purity logic would go silently stale in every
 # index, which is precisely the failure mode the baseline's header warns about.
 src/analysis/DRagLint.Analysis.Purity.pas::*
+src/analysis/DRagLint.Analysis.PointerReach.pas::*
 src/analysis/DRagLint.Analysis.PurityStage.pas::*
 
 # The store surface the stage writes through, plus the readers whose answers

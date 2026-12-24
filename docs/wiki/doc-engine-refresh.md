@@ -35,6 +35,30 @@ a callee, so before 2.3 the block read as stale with `names facts in unit(s) thi
 library does not declare, or a unit neither index holds still reports.
 `lint <file> --rule doc-engine-refresh` now runs the rule (before 2.3 it needed `--project-rules` and answered 0).
 
+### Text an older engine wrote, or another project's index (2.6)
+
+A block that states the same facts in an older spelling is not reported. The next `document --apply` still
+writes the present spelling, once; a second run changes nothing.
+
+- `Registered as: IFoo (transient), IFoo (transient)`: the engine used to write one entry per registration.
+  It equals `IFoo (transient) in uRegClient, uRegServer`. Another interface, another lifetime or a unit list
+  the code does not confirm is reported.
+- `<seealso>` links that differ only in which members of the same class fill the free places of the list.
+  A link to a member that no longer exists is reported.
+- `Calls: Foo` where the engine now writes `Calls: uMath.Foo`. A callee the routine does not call is reported.
+- A block without the `Effect-free (proven)` line. A block that has the line on a routine that is no longer
+  effect-free is reported.
+
+When a block passes only because of this list, the engine-written `<returns>` and `<exception>` tags above it are
+compared as well: a list of observed values that is too short, or an exception tag that is missing or no longer
+true, is reported as `engine-written tag above the managed facts block is out of date: <returns>`. Hand-written
+tags are never compared.
+
+A unit compiled by several projects keeps what this index can neither render nor refute, in the check and in
+the writer, so two projects no longer rewrite each other's comment: a `Registered as:` entry whose unit list
+names only units this index does not hold, and an `Overrides:` / `Implements:` line that names a unit it does
+not hold (for `Overrides:`, as long as the method still has the `override` directive).
+
 ## Clearing it
 
 ```

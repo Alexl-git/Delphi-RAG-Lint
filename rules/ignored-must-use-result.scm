@@ -20,5 +20,9 @@
   (exprCall
     entity: (exprDot lhs: (identifier) @recv rhs: (identifier) @m)) @warn)
  (#any-of? @m "Locate" "FindKey" "FindField")
- (#declared-type? @recv "(?i)^T\\w*(Query|Table|DataSet|MemTable|ClientDataSet|FDQuery|FDTable|FDMemTable|ADOQuery|ADOTable)$"))
+ (#declared-type? @recv "(?i)^T\\w*(Query|Table|DataSet|MemTable|ClientDataSet|FDQuery|FDTable|FDMemTable|ADOQuery|ADOTable)$")
+ ; 2.6 FPFIX26-2: a Locate / FindKey that only puts the cursor back after a reload is silent: "not found" is a normal
+ ; outcome there. It is reported when something that can run after it uses the record -- the dataset (Edit, Delete, Post,
+ ; FieldByName, ..), a persistent field named after the dataset, or a field value.
+ (#not-cursor-reset? @warn @recv))
 

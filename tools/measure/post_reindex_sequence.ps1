@@ -177,7 +177,7 @@ if ($cmpExit -ne 0) {
 Say 'running the full battery (~28 min, neutral cwd)'
 $btl = Join-Path $OutDir 'post-battery.log'
 Push-Location C:\TEMP
-try { & pwsh -NoProfile -File (Join-Path $Repo 'tests\run_battery.ps1') *> $btl } finally { Pop-Location }
+try { & (Join-Path $Repo 'tests\battery.bat') *> $btl } finally { Pop-Location }
 $summary = (Select-String -Path $btl -Pattern 'pass /.*fail' | Select-Object -Last 1)
 if ($summary) { Say ("battery: " + $summary.Line.Trim()) } else { Say 'battery: no summary line found -- read post-battery.log' }
 Select-String -Path $btl -Pattern '\.\.\. (FAIL|TIMEOUT)' | ForEach-Object { Say ("  " + $_.Line.Trim()) }

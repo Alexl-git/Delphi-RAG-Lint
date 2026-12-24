@@ -6,7 +6,7 @@ program StubEngine;
 /// FATAL: stub engine and exits 3, whatever its arguments are.</summary>
 /// <remarks>Replaces any Windows system tool used as a fake engine (one of them treats
 /// its first argument as a new computer name). Guard: DLT.Hyg.HostSweep. Built by
-/// tests\dltester\build_dltester.ps1 into tests\dltester\Win64\Debug\stub-engine.exe.</remarks>
+/// DLBattery.exe build into tests\dltester\Win64\Debug\stub-engine.exe.</remarks>
 
 const
   STUB_EXIT_CODE = 3;

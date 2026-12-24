@@ -6,7 +6,7 @@ unit DLT.T4fs4.LspProxyLifecycleGuard;
 /// relay is KILLED (TerminateProcess, no cleanup code) -> the child is STILL gone, which only a kernel Job Object can do.</summary>
 /// <remarks>9 tests, 1:1 with the runner's Check lines (the runner repeats the check names `the child was spawned` / `the child is gone` per
 /// case; the twin prefixes A: / B: / C: so each id is unique). Uses the prebuilt fixture LspStubServer.exe
-/// (tests\autotest\fixtures\lspproxy\Win64\Debug, built by prepare_battery.ps1); SKIP when it is absent, never built here. The child is found
+/// (tests\autotest\fixtures\lspproxy\Win64\Debug, built by tests\battery.bat prepare); SKIP when it is absent, never built here. The child is found
 /// by its PARENT pid, never by name across the machine (the runner's Reset-Stubs kills every LspStubServer on the host; the twin kills only its
 /// own). Category t4fs4.</remarks>
 
@@ -93,7 +93,7 @@ begin
   var Stub: string:= TDLPaths.Repo('tests\autotest\fixtures\lspproxy\Win64\Debug\LspStubServer.exe');
   if not TFile.Exists(Stub) then
   begin
-    FSkip:= 'LspStubServer.exe not built (prepare_battery.ps1 -Only stub)';
+    FSkip:= 'LspStubServer.exe not built (tests\battery.bat prepare --only stub)';
     Exit;
   end;
   var Rec: TC4Rec:= FRec;

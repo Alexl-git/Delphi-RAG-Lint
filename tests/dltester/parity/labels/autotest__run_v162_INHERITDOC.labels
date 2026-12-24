@@ -1,2 +1,2 @@
 I1 <inheritdoc/> method: no doc-drift finding	static+runtime	1	
-I2 CONTROL: summary-only method still reports both params and the missing <returns>	static+runtime	1	
+I2 CONTROL: a method that documents one param still reports the other two and the missing <returns>	static+runtime	1	

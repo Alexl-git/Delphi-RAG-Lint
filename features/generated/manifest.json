@@ -1,7 +1,7 @@
 {
-  "product": "2.5.0",
-  "extractor": "2.5.0",
-  "resolver": "2.5.0",
+  "product": "2.6.0",
+  "extractor": "2.6.0",
+  "resolver": "2.6.0",
   "schema": 30,
   "groups": [
     {
@@ -137,166 +137,6 @@
           "type": "ide-menu",
           "path": "drag-lint > Generate & Export > Auto-Document Whole Project...",
           "steps": ["Choose drag-lint > Generate & Export > Auto-Document Whole Project...", "Follow the dialog", "The batch reindexes, documents every public declaration the project owns, then reindexes again"]
-        },
-        {
-          "type": "cli",
-          "verb": "index",
-          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...]",
-          "flags": [
-            {
-              "name": "--db",
-              "arg": "<file.sqlite>",
-              "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
-            },
-            {
-              "name": "--watch",
-              "summary": "keep running and re-index when a source file changes, until stopped."
-            },
-            {
-              "name": "--interval",
-              "arg": "N",
-              "summary": "seconds between two scans while --watch runs; default: the verb's own."
-            },
-            {
-              "name": "--library-db",
-              "arg": "<lib.sqlite>",
-              "summary": "consult another index for calls THIS one cannot resolve (value receivers typed by name bind too; the manifest key libraryResolve opts a section in)."
-            },
-            {
-              "name": "--wait-library",
-              "arg": "<min>",
-              "summary": "when the platform library of a libraryResolve section is NOT READY, probe every 30 s up to `min` minutes, then continue (marked pending)."
-            },
-            {
-              "name": "--require-library",
-              "summary": "a not-ready platform library is ERROR, exit 2, instead of continuing against the project only."
-            },
-            {
-              "name": "--stall-exit-min",
-              "arg": "min",
-              "summary": "a counter standing still this long ends the run: exit 8, or exit 9 at a quarter of the limit when RAM is critical. A moving counter is never stopped. Off by default."
-            },
-            {
-              "name": "--max-file-kb",
-              "arg": "N"
-            },
-            {
-              "name": "--no-use-ignore"
-            },
-            {
-              "name": "--no-sql-ms"
-            },
-            {
-              "name": "--deep"
-            },
-            {
-              "name": "--shallow"
-            },
-            {
-              "name": "--exclude-under"
-            },
-            {
-              "name": "--include-only"
-            },
-            {
-              "name": "--jobs",
-              "arg": "<n>",
-              "summary": "number of parallel jobs."
-            },
-            {
-              "name": "--no-preprocess",
-              "summary": "parse the file as written, without evaluating {$IFDEF} / {$IF} branches."
-            },
-            {
-              "name": "--scan-libraries-win",
-              "summary": "scan the Win32 and Win64 library and browsing paths of the install."
-            },
-            {
-              "name": "--scan-libraries-all",
-              "summary": "scan all library and browsing paths of every installed platform."
-            },
-            {
-              "name": "--json",
-              "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
-            },
-            {
-              "name": "--resolve-only",
-              "summary": "run only the resolve pass over the files already parsed; no parsing."
-            }
-          ],
-          "helpOrder": 1,
-          "help": ["  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]", "                               --library-db (v21, repeatable): consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library.", "                               A hit is recorded by qualified NAME on refs.external_target -- never as a call_edges row,", "                               because target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the", "                               cross-DB rung runs last), so adding a library can never change an edge that already existed.", "                               Answers only when exactly ONE type and ONE member match; absence beats a guess.", "                               A value receiver typed by NAME binds too (S.Read with S: TStream -> System.Classes.TStream.Read; refs.receiver_type_text", "                               records the type). Without the flag, a manifest section opts in with \"libraryResolve\": true (default false):", "                               index --all / index --project then open the platform library for the resolve pass only.", "                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...", "                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]", "                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;", "                               a folder walk keeps the rows already indexed under an --exclude-under root (pruned, not evicted);", "                               an explicit --deep / --shallow re-parses a unit stored at the other depth ('Depth: re-parsed N file(s)').", "                               under --project, neither drops a compile-closure unit; --exclude and the manifest exclude drop .md/.sql/.ini/.json/.pdf beside the project.", "                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section's db) as its --db.", "                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the", "                               Done line (', N skipped over the size limit (K KB)') and kept in schema_meta oversize_skipped, so outline /", "                               query --name / find-callers say the file was skipped for size. --no-use-ignore opts OUT of the", "                               .gitignore / .hgignore pattern files, which are honoured by default. A folder", "                               holding a .scanignore MARKER file (contents never read) is always pruned with", "                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY", "                               .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read", "                               from by default. --deep also records usage refs (--shallow is the default).", "  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]", "                               [--rule-cache-warm background|wait|off]   after a project index (also each project", "                               section of index --all) the `lint <file>` rule cache is warmed: wait (the default)", "                               in this run; background = in a DETACHED process, so the run returns at once (the", "                               warm recomputes the whole-project rules -- minutes on a large project); off = not at", "                               all. DRAGLINT_RULE_CACHE_WARM=<mode> sets the default. A background warm keeps the", "                               index OPEN until it ends, so a script that deletes the index right after should keep", "                               wait; a newer background warm of the same index stops the older one.", "                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).", "                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`", "                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.", "  drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)", "  drag-lint index --scan-libraries-all                [--db <file.sqlite>] [--dry-run]   (every platform: +Android/iOS/Linux/OSX)", "  drag-lint index --all [--config <path>] [--only <Sec1,Sec2>] [--platform win32|win64] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--dry-run [--json]] [--jobs <n>] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--rule-cache-warm background|wait|off] [--target-compiler <ver|auto>]", "                               --wait-library <min>: when the platform library a libraryResolve section binds against is NOT READY (rebuilding, built by an older extractor, schema old, never completed), probe every 30 s up to `min` minutes, then continue; --require-library: a not-ready library is ERROR, exit 2. Default: continue, mark the run pending and say so. The library line is printed before the walk; the platform comes from --platform, the project DB, then the .dproj.", "                               SCAN TYPE is DECLARED BY THE TARGET, not by a flag. --project <.dproj|.dpr|.dpk>", "                               (or a .dpr/.dproj manifest include) indexes the COMPILE CLOSURE: the project", "                               members, the project-local units they transitively use, each one's sibling", "                               .dfm, its {$I} includes, and the project file -- and NOTHING else. A loose", "                               .pas nobody references, and anything on a Delphi Library/Browsing path, stay", "                               OUT. A FOLDER target indexes the whole tree instead.", "                               The scope (closure files, or library folders) is printed CAPPED at 20", "                               entries plus the count; --dry-run lists every entry and indexes nothing.", "                               MODE is CHOSEN PER RUN. [--recompile] (DEFAULT) updates the index in place;", "                               [--rebuild] first empties it of source, then walks. It deletes ROWS, not the", "                               .sqlite: schema, migrations and settings survive and no open handle is", "                               dropped. Implies --force-reparse. The two are mutually exclusive, and BOTH", "                               apply to index --all: each manifest section honours the mode it was given.", "                               Sections that share one database: --rebuild clears it once, they run one after another", "                               and never evict each other's files. --only with some of them and --rebuild is refused", "                               (exit 2, nothing written); the message names the others and the command for all. The", "                               database reads as an unfinished rebuild until every section on it has succeeded.", "                               [--force-reparse]: re-parse every walked file even when", "                               path+mtime+sha are unchanged. Needed once per DB after an engine upgrade that", "                               extracts something new -- see INBOX 2.3.", "                               EVERY walk SWEEPS, and both halves delete symbols/refs/uses/docs with the", "                               file: PRUNE drops indexed files that left the DISK; EVICTION drops files that", "                               STILL EXIST and left the SCOPE -- a unit dropped from the .dproj, a copy under", "                               an ignored folder, a tree a new [--exclude] now covers. Rows that outlive", "                               their scope make every reference-derived answer (find-callers,", "                               unused-public-symbol, doc facts) wrong. Bounded to the roots THIS run walked,", "                               so indexing one project never purges another's rows from a shared DB, and", "                               reported only when there is something to report. [--prune] forces the sweep", "                               for a single-FILE walk, which does not sweep by default. [--no-prune] is the", "                               one \"delete nothing\" switch, and it is a DRY LOOK: both sweeps are still", "                               COMPUTED and REPORTED as \"would remove\" (count + a capped sample of paths),", "                               nothing is deleted. Take it before a big run. Applies to index --all too.", "                               A MALFORMED MANIFEST REFUSES the write (exit 2) -- beside the exe, a local", "                               .drag-lint.json, or --config -- naming the file, the key path and both types", "                               (\"indexes: expected object, got array\"). Read verbs only warn.", "                               A POSITIONAL .dpr/.dproj/.dpk beats the \"project\" key of the defaults file (one stderr note names the override); an explicit --project beats both.", "                               --use-ignore is the default and is accepted so older scripts still parse; --dir <path> is the same as the positional <path>.", "                               EXIT 1 when any file FAILED to store (an ERROR line on stderr names it and the file keeps its old rows) and, for index --all, when any section failed."]
-        },
-        {
-          "type": "cli",
-          "verb": "document",
-          "usage": "drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] [--library-db <file>: accepted and IGNORED, warns once] - generate/repair a managed DocInsight comment",
-          "flags": [
-            {
-              "name": "--qname",
-              "arg": "<Foo.TBar.Baz>"
-            },
-            {
-              "name": "--apply"
-            },
-            {
-              "name": "--json",
-              "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
-            },
-            {
-              "name": "--no-backup"
-            },
-            {
-              "name": "--migrate-pure",
-              "summary": "also move documentation of pure forwarding routines to their target."
-            },
-            {
-              "name": "--only-stale",
-              "summary": "only symbols whose documentation is older than the code."
-            },
-            {
-              "name": "--db",
-              "arg": "PATH"
-            },
-            {
-              "name": "--reindex",
-              "summary": "refresh the index before the command runs."
-            },
-            {
-              "name": "--stubs",
-              "summary": "also write documentation stubs for symbols that have none."
-            },
-            {
-              "name": "--format",
-              "arg": "json",
-              "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
-            },
-            {
-              "name": "--unit",
-              "arg": "<file.pas>",
-              "summary": "unit the command is limited to, by name (without .pas) or by file name."
-            },
-            {
-              "name": "--include-accessors",
-              "summary": "also document the property getter and setter routines."
-            },
-            {
-              "name": "--document-third-party",
-              "summary": "also document units that live outside the project folder."
-            },
-            {
-              "name": "--project",
-              "arg": "<p.dpr|.dproj>",
-              "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
-            },
-            {
-              "name": "--profile",
-              "arg": "<name>",
-              "summary": "named rule profile (a set of enabled rules and severities) from the rules directory."
-            }
-          ],
-          "helpOrder": 61,
-          "help": ["  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] [--library-db <file>: accepted and IGNORED, warns once]   - generate/repair a managed DocInsight comment", "  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)", "  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--only-stale|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)", "                                 scope: the compile closure restricted to the project's own roots (_D-RAG\\drag-lint-project.json, same declaration lint-all reads).", "                                 Vendored roots are named and skipped; --document-third-party writes to them too.", "     --only-stale (--unit / --project / document-all, 2.2): REFRESH ONLY -- rewrite the lines between an existing <!-- drag-lint:auto BEGIN --> and END marker", "                                 and nothing else: no new block, no block removed, every line outside the markers (hand-written /// text included) byte-identical.", "                                 A decl whose full merge would change more is counted ('N decl(s) withheld by --only-stale'; --json onlyStaleWithheld)."]
         }
       ],
       "audience": "both",
@@ -313,8 +153,8 @@
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "6307832862bad86691b5dcdabb175f21d6683a1717df0e86b612d814875c1551"
+        "build": "2.5.0",
+        "surfaceHash": "d1318aff2c321f19615b66a5659f8ca903ee769c7440f5d5300752220318ef14"
       }
     },
     {
@@ -927,6 +767,122 @@
         "by": "ENGINE",
         "build": "2.4.0",
         "surfaceHash": "100ffe50c1cd17793f6bf6089d19594203d6d4ec6cb1852be253d2d6336e1525"
+      }
+    },
+    {
+      "id": "index",
+      "title": "index",
+      "group": "indexing",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "0.1.0-alpha",
+      "summary": "Builds or updates a drag-lint index from a project, a folder, the manifest or the library paths",
+      "intro": "Read this before any query, lint-all or documentation run: they all answer from the index this command writes. An index of a project is its compile closure.",
+      "help": {
+        "what": "`drag-lint index` parses Delphi sources and writes the index database that every query and lint verb reads. It takes a project (`--project`), a folder, every section of the manifest (`--all`) or the RAD Studio library paths, and a later run re-parses only the changed files.",
+        "when": "Run it once for a new project, and again after editing or building, before you query or lint.",
+        "example": "```text\ndrag-lint index --project <file.dproj> --db <file.sqlite>\ndrag-lint index --all\n```",
+        "flags": "--project indexes the compile closure of a .dproj; --db names the database; --all builds the manifest sections; --rebuild starts from an empty database; --recompile re-parses every file; --resolve-only re-derives call edges from the stored parses; --watch keeps indexing changes."
+      },
+      "wikiPage": "index",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "index",
+          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...]",
+          "flags": [
+            {
+              "name": "--db",
+              "arg": "<file.sqlite>",
+              "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
+            },
+            {
+              "name": "--watch",
+              "summary": "keep running and re-index when a source file changes, until stopped."
+            },
+            {
+              "name": "--interval",
+              "arg": "N",
+              "summary": "seconds between two scans while --watch runs; default: the verb's own."
+            },
+            {
+              "name": "--library-db",
+              "arg": "<lib.sqlite>",
+              "summary": "consult another index for calls THIS one cannot resolve (value receivers typed by name bind too; the manifest key libraryResolve opts a section in)."
+            },
+            {
+              "name": "--wait-library",
+              "arg": "<min>",
+              "summary": "when the platform library of a libraryResolve section is NOT READY, probe every 30 s up to `min` minutes, then continue (marked pending)."
+            },
+            {
+              "name": "--require-library",
+              "summary": "a not-ready platform library is ERROR, exit 2, instead of continuing against the project only."
+            },
+            {
+              "name": "--stall-exit-min",
+              "arg": "min",
+              "summary": "a counter standing still this long ends the run: exit 8, or exit 9 at a quarter of the limit when RAM is critical. A moving counter is never stopped. Off by default."
+            },
+            {
+              "name": "--max-file-kb",
+              "arg": "N"
+            },
+            {
+              "name": "--no-use-ignore"
+            },
+            {
+              "name": "--no-sql-ms"
+            },
+            {
+              "name": "--deep"
+            },
+            {
+              "name": "--shallow"
+            },
+            {
+              "name": "--exclude-under"
+            },
+            {
+              "name": "--include-only"
+            },
+            {
+              "name": "--jobs",
+              "arg": "<n>",
+              "summary": "number of parallel jobs."
+            },
+            {
+              "name": "--no-preprocess",
+              "summary": "parse the file as written, without evaluating {$IFDEF} / {$IF} branches."
+            },
+            {
+              "name": "--scan-libraries-win",
+              "summary": "scan the Win32 and Win64 library and browsing paths of the install."
+            },
+            {
+              "name": "--scan-libraries-all",
+              "summary": "scan all library and browsing paths of every installed platform."
+            },
+            {
+              "name": "--json",
+              "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+            },
+            {
+              "name": "--resolve-only",
+              "summary": "run only the resolve pass over the files already parsed; no parsing."
+            }
+          ],
+          "helpOrder": 1,
+          "help": ["  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]", "                               --library-db (v21, repeatable): consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library.", "                               A hit is recorded by qualified NAME on refs.external_target -- never as a call_edges row,", "                               because target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the", "                               cross-DB rung runs last), so adding a library can never change an edge that already existed.", "                               Answers only when exactly ONE type and ONE member match; absence beats a guess.", "                               A value receiver typed by NAME binds too (S.Read with S: TStream -> System.Classes.TStream.Read; refs.receiver_type_text", "                               records the type). Without the flag, a manifest section opts in with \"libraryResolve\": true (default false):", "                               index --all / index --project then open the platform library for the resolve pass only.", "                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...", "                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]", "                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;", "                               a folder walk keeps the rows already indexed under an --exclude-under root (pruned, not evicted);", "                               an explicit --deep / --shallow re-parses a unit stored at the other depth ('Depth: re-parsed N file(s)').", "                               under --project, neither drops a compile-closure unit; --exclude and the manifest exclude drop .md/.sql/.ini/.json/.pdf beside the project.", "                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section's db) as its --db.", "                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the", "                               Done line (', N skipped over the size limit (K KB)') and kept in schema_meta oversize_skipped, so outline /", "                               query --name / find-callers say the file was skipped for size. --no-use-ignore opts OUT of the", "                               .gitignore / .hgignore pattern files, which are honoured by default. A folder", "                               holding a .scanignore MARKER file (contents never read) is always pruned with", "                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY", "                               .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read", "                               from by default. --deep also records usage refs (--shallow is the default).", "  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]", "                               [--rule-cache-warm background|wait|off]   after a project index (also each project", "                               section of index --all) the `lint <file>` rule cache is warmed: wait (the default)", "                               in this run; background = in a DETACHED process, so the run returns at once (the", "                               warm recomputes the whole-project rules -- minutes on a large project); off = not at", "                               all. DRAGLINT_RULE_CACHE_WARM=<mode> sets the default. A background warm keeps the", "                               index OPEN until it ends, so a script that deletes the index right after should keep", "                               wait; a newer background warm of the same index stops the older one.", "                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).", "                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`", "                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.", "  drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)", "  drag-lint index --scan-libraries-all                [--db <file.sqlite>] [--dry-run]   (every platform: +Android/iOS/Linux/OSX)", "  drag-lint index --all [--config <path>] [--only <Sec1,Sec2>] [--platform win32|win64] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--dry-run [--json]] [--jobs <n>] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--rule-cache-warm background|wait|off] [--target-compiler <ver|auto>]", "                               --wait-library <min>: when the platform library a libraryResolve section binds against is NOT READY (rebuilding, built by an older extractor, schema old, never completed, or an index run of it did not finish), probe every 30 s up to `min` minutes, then continue; --require-library: a not-ready library is ERROR, exit 2. Default: continue, mark the run pending and say so. The library line is printed before the walk; the platform comes from --platform, the project DB, then the .dproj.", "                               SCAN TYPE is DECLARED BY THE TARGET, not by a flag. --project <.dproj|.dpr|.dpk>", "                               (or a .dpr/.dproj manifest include) indexes the COMPILE CLOSURE: the project", "                               members, the project-local units they transitively use, each one's sibling", "                               .dfm, its {$I} includes, and the project file -- and NOTHING else. A loose", "                               .pas nobody references, and anything on a Delphi Library/Browsing path, stay", "                               OUT. A FOLDER target indexes the whole tree instead.", "                               The scope (closure files, or library folders) is printed CAPPED at 20", "                               entries plus the count; --dry-run lists every entry and indexes nothing.", "                               MODE is CHOSEN PER RUN. [--recompile] (DEFAULT) updates the index in place;", "                               [--rebuild] first empties it of source, then walks. It deletes ROWS, not the", "                               .sqlite: schema, migrations and settings survive and no open handle is", "                               dropped. Implies --force-reparse. The two are mutually exclusive, and BOTH", "                               apply to index --all: each manifest section honours the mode it was given.", "                               Sections that share one database: --rebuild clears it once, they run one after another", "                               and never evict each other's files. --only with some of them and --rebuild is refused", "                               (exit 2, nothing written); the message names the others and the command for all. The", "                               database reads as an unfinished rebuild until every section on it has succeeded.", "                               [--force-reparse]: re-parse every walked file even when", "                               path+mtime+sha are unchanged. Needed once per DB after an engine upgrade that", "                               extracts something new -- see INBOX 2.3.", "                               EVERY walk SWEEPS, and both halves delete symbols/refs/uses/docs with the", "                               file: PRUNE drops indexed files that left the DISK; EVICTION drops files that", "                               STILL EXIST and left the SCOPE -- a unit dropped from the .dproj, a copy under", "                               an ignored folder, a tree a new [--exclude] now covers. Rows that outlive", "                               their scope make every reference-derived answer (find-callers,", "                               unused-public-symbol, doc facts) wrong. Bounded to the roots THIS run walked,", "                               so indexing one project never purges another's rows from a shared DB, and", "                               reported only when there is something to report. [--prune] forces the sweep", "                               for a single-FILE walk, which does not sweep by default. [--no-prune] is the", "                               one \"delete nothing\" switch, and it is a DRY LOOK: both sweeps are still", "                               COMPUTED and REPORTED as \"would remove\" (count + a capped sample of paths),", "                               nothing is deleted. Take it before a big run. Applies to index --all too.", "                               A MALFORMED MANIFEST REFUSES the write (exit 2) -- beside the exe, a local", "                               .drag-lint.json, or --config -- naming the file, the key path and both types", "                               (\"indexes: expected object, got array\"). Read verbs only warn.", "                               A POSITIONAL .dpr/.dproj/.dpk beats the \"project\" key of the defaults file (one stderr note names the override); an explicit --project beats both.", "                               --use-ignore is the default and is accepted so older scripts still parse; --dir <path> is the same as the positional <path>.", "                               EXIT 1 when any file FAILED to store (an ERROR line on stderr names it and the file keeps its old rows) and, for index --all, when any section failed."]
+        }
+      ],
+      "audience": "both",
+      "pitfalls": ["Do not index a folder into a project database: it widens the database. Use `--project`.", "An index of a project is only as complete as its .dproj / .dpr file list."],
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.5.0",
+        "surfaceHash": "5ad93b4947c5206b9ba19c2f673ab615a3165b6a60ae2833f311d08902e45431"
       }
     },
     {
@@ -4078,38 +4034,26 @@
         {
           "type": "cli",
           "verb": "query",
-          "example": "drag-lint query --kind <k> --all",
-          "usage": "drag-lint query --name <symbol-name> [--db ...] [--json] [--case-sensitive] [--exact]",
+          "example": "drag-lint query --kind unit --all --db <db>",
+          "usage": "drag-lint query --kind <k> --all [--public] [--db ...] [--json] (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)",
           "flags": [
             {
-              "name": "--name",
-              "arg": "<symbol-name>"
+              "name": "--kind",
+              "arg": "<k>"
+            },
+            {
+              "name": "--all"
+            },
+            {
+              "name": "--public"
             },
             {
               "name": "--db"
             },
             {
               "name": "--json"
-            },
-            {
-              "name": "--case-sensitive",
-              "summary": "match case exactly; default: case-insensitive."
-            },
-            {
-              "name": "--exact",
-              "summary": "match the name exactly (no prefix or substring match)."
-            },
-            {
-              "name": "--substring",
-              "summary": "match the name as a substring."
-            },
-            {
-              "name": "--any-order",
-              "summary": "match the words in any order."
             }
-          ],
-          "helpOrder": 2,
-          "help": ["  drag-lint query              --name  <symbol-name>  [--db ...] [--json] [--case-sensitive] [--exact] [--place library,project,repository]", "  drag-lint query              --qname <qualified>    [--db ...] [--json] [--case-sensitive]", "                               --name/--qname match CASE-INSENSITIVELY (Delphi identifiers are);", "                               --case-sensitive restores byte-exact matching.", "                               --name also accepts a QUALIFIED name (falls back to --qname on a dotted value).", "                               --exact suppresses the fuzzy fallback, so 0 rows means \"no such symbol\".", "                               JSON rows carry \"match_kind\": \"exact\" | \"fuzzy\" | \"substring\" (--name-like) -- reject \"fuzzy\" unless", "                               you want suggestions; a fuzzy row does NOT carry the name you asked for.", "                               --quiet suppresses the \"(loaded defaults from ...)\" stderr banner.", "  drag-lint query              --text \"<phrase>\" [--any-order|--substring] [--source pas|dfm|sql|md] [--kind <k>] [--limit N] [--db ...] [--json] [--place library,project,repository]", "       ^ searches STRING LITERALS, DFM/SQL text AND COMMENT PROSE (// { } (* *) ///).", "       ^ place=<library|project|repository> on every row; repository rows (repo-field / repo-table, --text source repo) come from the field-repository copy in the project index; --place narrows; notes on stderr.", "       ^ a phrase must sit inside ONE string literal / comment: a message built as 'a ' + 'b' over several literals (or lines) is not one phrase -- search one piece, or --any-order.", "         Except SQL: text built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored JOINED (--kind sql-joined, also under --source sql).", "         A param / field named through a constant (ParamByName(FLD_X), FieldByName, FindParam, FindField) answers the constant's VALUE: each const hit is followed by its call sites (--kind name-ref, text FLD_X = value).", "         --source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).", "         --kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref", "           (2.5) --kind literal leaves out the text of string constants and resourcestrings: ask --kind const or --kind resourcestring for those, or give no --kind", "         narrows it; --kind literal reproduces the pre-comment behaviour exactly.", "                               searches STRING LITERALS ONLY -- string constants, resourcestrings,", "                               DFM captions, SQL exception messages. NOT source text: identifiers,", "                               property assignments and type names are not in this corpus, so 0", "                               matches for those is correct, not a missing index. COMMENTS: doc", "                               comments ARE searchable -- `query find --doc-contains \"<phrase>\"`.", "                               Only BODY-INLINE comments need grep. (INBOX 2.7; the old line here", "                               sent people to grep for prose the index already had.)"]
+          ]
         }
       ],
       "audience": "both",
@@ -4130,10 +4074,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "d07f1cc1576ed9c92aef46647f54009680b304955774aada2e6652fc085f4619"
+        "build": "2.5.0",
+        "surfaceHash": "ef06d78126be56013239bdbba33765c900e89f362fb86b6c341ef8b0a9bda1c6"
       }
     },
     {
@@ -4791,6 +4735,70 @@
         "by": "ENGINE",
         "build": "2.3.0",
         "surfaceHash": "2eb662e88e7f7626593f287da0d3024ce126a4284916a44cd970751ce5d423d5"
+      }
+    },
+    {
+      "id": "query",
+      "title": "query",
+      "group": "search-navigation",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "0.1.0-alpha",
+      "summary": "Finds symbols by name or qualified name, and searches text, captions and SQL in the index",
+      "intro": "Read this to find where a symbol is declared or where a message or caption lives.",
+      "help": {
+        "what": "`drag-lint query` answers from the index: `--name` and `--qname` find declarations, `--text` searches string literals, form and SQL text and comment prose.",
+        "when": "Use it instead of a text search over the sources. For callers use `query find-callers`.",
+        "example": "```text\ndrag-lint query --name <symbol-name> --db <db>\ndrag-lint query --text \"<phrase>\" --db <db>\n```",
+        "flags": "--name and --qname select the symbol; --text searches text; --exact and --case-sensitive narrow the match; --db names the index; --json prints JSON."
+      },
+      "wikiPage": "query",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "query",
+          "example": "drag-lint query --kind <k> --all",
+          "usage": "drag-lint query --name <symbol-name> [--db ...] [--json] [--case-sensitive] [--exact]",
+          "flags": [
+            {
+              "name": "--name",
+              "arg": "<symbol-name>"
+            },
+            {
+              "name": "--db"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--case-sensitive",
+              "summary": "match case exactly; default: case-insensitive."
+            },
+            {
+              "name": "--exact",
+              "summary": "match the name exactly (no prefix or substring match)."
+            },
+            {
+              "name": "--substring",
+              "summary": "match the name as a substring."
+            },
+            {
+              "name": "--any-order",
+              "summary": "match the words in any order."
+            }
+          ],
+          "helpOrder": 2,
+          "help": ["  drag-lint query              --name  <symbol-name>  [--db ...] [--json] [--case-sensitive] [--exact] [--place library,project,repository]", "  drag-lint query              --qname <qualified>    [--db ...] [--json] [--case-sensitive]", "                               --name/--qname match CASE-INSENSITIVELY (Delphi identifiers are);", "                               --case-sensitive restores byte-exact matching.", "                               --name also accepts a QUALIFIED name (falls back to --qname on a dotted value).", "                               --exact suppresses the fuzzy fallback, so 0 rows means \"no such symbol\".", "                               JSON rows carry \"match_kind\": \"exact\" | \"fuzzy\" | \"substring\" (--name-like) -- reject \"fuzzy\" unless", "                               you want suggestions; a fuzzy row does NOT carry the name you asked for.", "                               --quiet suppresses the \"(loaded defaults from ...)\" stderr banner.", "  drag-lint query              --text \"<phrase>\" [--any-order|--substring] [--source pas|dfm|sql|md] [--kind <k>] [--limit N] [--db ...] [--json] [--place library,project,repository]", "       ^ searches STRING LITERALS, DFM/SQL text AND COMMENT PROSE (// { } (* *) ///).", "       ^ place=<library|project|repository> on every row; repository rows (repo-field / repo-table, --text source repo) come from the field-repository copy in the project index; --place narrows; notes on stderr.", "       ^ a phrase must sit inside ONE string literal / comment: a message built as 'a ' + 'b' over several literals (or lines) is not one phrase -- search one piece, or --any-order.", "         Except SQL: text built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored JOINED (--kind sql-joined, also under --source sql).", "         A param / field named through a constant (ParamByName(FLD_X), FieldByName, FindParam, FindField) answers the constant's VALUE: each const hit is followed by its call sites (--kind name-ref, text FLD_X = value).", "         --source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).", "         --kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref", "           (2.5) --kind literal leaves out the text of string constants and resourcestrings: ask --kind const or --kind resourcestring for those, or give no --kind", "         narrows it; --kind literal reproduces the pre-comment behaviour exactly.", "                               searches STRING LITERALS ONLY -- string constants, resourcestrings,", "                               DFM captions, SQL exception messages. NOT source text: identifiers,", "                               property assignments and type names are not in this corpus, so 0", "                               matches for those is correct, not a missing index. COMMENTS: doc", "                               comments ARE searchable -- `query find --doc-contains \"<phrase>\"`.", "                               Only BODY-INLINE comments need grep. (INBOX 2.7; the old line here", "                               sent people to grep for prose the index already had.)"]
+        }
+      ],
+      "audience": "both",
+      "requires": ["index"],
+      "pitfalls": ["A stale index answers short: reindex after editing."],
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.5.0",
+        "surfaceHash": "ef06d78126be56013239bdbba33765c900e89f362fb86b6c341ef8b0a9bda1c6"
       }
     },
     {
@@ -6629,62 +6637,6 @@
           "host": "Structure form",
           "caption": "Copy All Diagnostics",
           "steps": ["Open the Structure form (drag-lint > Show Structure)", "Right-click in the Structure form", "Choose Copy All Diagnostics; every finding of the current unit is on the clipboard"]
-        },
-        {
-          "type": "cli",
-          "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>]",
-          "flags": [
-            {
-              "name": "--dl-only",
-              "summary": "use only edges drag-lint itself resolved; drop edges that came from DelphiLSP."
-            },
-            {
-              "name": "--rule",
-              "arg": "<id>"
-            },
-            {
-              "name": "--disable"
-            },
-            {
-              "name": "--rules-dir",
-              "arg": "<dir>"
-            },
-            {
-              "name": "--json"
-            },
-            {
-              "name": "--labels"
-            },
-            {
-              "name": "--no-preprocess"
-            },
-            {
-              "name": "--library-db",
-              "arg": "<lib.sqlite>"
-            },
-            {
-              "name": "--db",
-              "arg": "<index.sqlite>"
-            },
-            {
-              "name": "--project-rules"
-            },
-            {
-              "name": "--build-config",
-              "arg": "<name>"
-            },
-            {
-              "name": "--stand-in-for",
-              "arg": "<realpath>"
-            },
-            {
-              "name": "--diff",
-              "summary": "with --fix: print the certain edits as a unified diff plus the possible rows (reason and the command that carries its own proof); nothing is written."
-            }
-          ],
-          "helpOrder": 18,
-          "help": ["  drag-lint lint  <path>       [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]", "                               call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row with an \"edges\" object); a finding only a DelphiLSP-bound (lsp) call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4; CI); --baseline refuses a baseline of the other edge mode (exit 2)", "                               [--db <index.sqlite>]  (a store enables the type-aware and ancestry checks, and the project", "                               rules for this file, incl. the ON opt-in discarded-effect-free-result; the OFF opt-in ones run only under --rule)", "                               <path> may be a FOLDER: every scanned .pas/.inc/.dpr gets the same checks as lint <file> (their union)", "                               [--output <file>]: with --json or --format sarif the document is written to the file instead of stdout (a note on stderr).", "                               [--taint-profile strict|desktop]: taint source profile (2.4; desktop trusts the command line, environment, own registry / INI and dialog file names; see lint-all)", "                               [--project-rules]  (also run doc-drift/missing-doc for this file -- OFF by default:", "                               they rebuild facts PER DECL, ~16ms each, and can exceed the IDE's 8s budget)", "                               [--stand-in-for <realpath>]  (analyse <path>'s TEXT as though it were <realpath>:", "                               for editor buffers snapshotted to a temp file -- fixes store membership, file id,", "                               unit-name and the reported path)", "  drag-lint lint  --project <file.dproj> [--build-config <name>] [--rule unit-not-in-dpr|unit-not-in-library|help] [--json]", "  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--diff]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes unless --no-backup)", "                               DRY RUN WITHOUT --apply: it reports what it would change and writes no source file.", "                               2.4 TIERS: every fix is certain (a batch --apply writes it), possible (a named net -- rtti-mapped, name-in-string, cross-project-referenced, arm-evaluation, ... -- could not prove it; never batch-written) or suggestion (raise-bare-exception, concat-in-loop, mutable-global-variable: advice only); --json rows carry fix_tier / possible_reason / superseded_by / suggestion; --diff prints the certain edits as a unified diff plus the possible rows (reason + the command that carries its own proof) and writes nothing", "                               --fix-line + --fix-rule together narrow the fix to ONE finding; omit both to", "                               apply every fixable finding in the file. Only rules whose catalog entry has", "                               \"fixable\": true are ever applied -- see `drag-lint rules --json`.", "                               --fix-naming: kept for compatibility, a no-op since 1.37.0 -- every fix, the naming renames (across", "                               every owning project) included, is ON by default; only \"autofix_off\": [...] in drag-lint-lint.json withholds one;", "                               with it the run still prints \"rename-local: <N>\" (stderr) for the single-project renames.", "                               This is what the IDE Structure form's right-click Fix it / Fix all in unit run."]
         }
       ],
       "audience": "both",
@@ -6695,10 +6647,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "be7d65b9bfe2fa09a12fc645b5716c190c462519fb4fbe2eea7a023c8496cb52"
+        "build": "2.5.0",
+        "surfaceHash": "9af92285eae5be5e98bc145c5a7c81bb038a285ca0a092b61f208080cfd4e812"
       }
     },
     {
@@ -9622,19 +9574,6 @@
           "host": "Structure form",
           "caption": "Fix all in project",
           "steps": ["Open the Structure form (drag-lint > Show Structure)", "Right-click a node", "Choose Fix all in project (it is not on the main menu)"]
-        },
-        {
-          "type": "cli",
-          "verb": "lint-all",
-          "usage": "drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none]",
-          "flags": [
-            {
-              "name": "--dl-only",
-              "summary": "use only edges drag-lint itself resolved; drop edges that came from DelphiLSP."
-            }
-          ],
-          "helpOrder": 22,
-          "help": ["  drag-lint lint-all           [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only] [--preview-json]", "                               call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4); --baseline refuses a baseline of the other edge mode (exit 2)", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply] [--diff]: autofix every unit (2.4: a batch writes the certain tier only; --diff = the reviewable plan, writes nothing), as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93) and taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.", "                               --taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config's taint.profile; strict (default) = every", "                               catalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted", "                               (a desktop tool acting on its own user's input); typed text, network and database sources stay. Unknown name: exit 2.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
         }
       ],
       "audience": "both",
@@ -9650,10 +9589,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "f4eac5ac2f7d30cb4470438aea50af7f67f1040d3a52ab5df9556a719c424cd1"
+        "build": "2.5.0",
+        "surfaceHash": "dfd317a8c871888786a7cec42d46d53722752ab7fce117994eaa3463ce92c4b8"
       }
     },
     {
@@ -16599,13 +16538,26 @@
       "summary": "Lints every unit of a project index with the full rule set, including the project-wide rules a single-file lint cannot run",
       "intro": "Read this when you want the complete lint of a project: `lint <file>` is a strict subset, because project-wide rules such as unused-public-symbol, unused-unit-in-uses and the uses-edge rules fire only here. It reads the project's index, so reindex first.",
       "help": {
-        "what": "`drag-lint lint-all` lints every unit of a project index with the full rule set, including the project-wide rules (unused public symbols, unused units in uses, uses edges, duplicate globals, taint) that `drag-lint lint <file>` cannot run.",
+        "what": "`drag-lint lint-all` lints every unit of a project index with the full rule set, including the project-wide rules (unused public symbols, unused units in uses, uses edges, duplicate globals, taint) that `drag-lint lint <file>` cannot run. A source file that cannot be opened (locked, no access) is skipped and named on stderr (notice `unreadable-files`), the other files are linted, and such a run exits 2 instead of 0.",
         "when": "Use it before you call a change lint-clean, in a CI gate, and for the first look at a project. Reindex first: it lints what the index holds.",
         "example": "```text\ndrag-lint lint-all --db <db> --rule god-class,unused-public-symbol --json\ndrag-lint lint-all --db <db> --changed-since <rev>\ndrag-lint lint-all --db <db> --fix\n```\n\nThe first runs two rules and prints JSON, the second keeps only findings on lines changed since a revision, the third previews every automatic fix (add `--apply` to write).",
         "flags": "--rule runs only the named rules (an off-by-default rule is opted in); --disable switches rules off; --profile picks a rule profile; --project reports only the units that project compiles; --changed-since keeps findings on changed lines; --json, --output, --labels and --quiet shape the report; --fix previews the fixes and --apply writes them."
       },
       "wikiPage": "lint-all",
       "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "usage": "drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none]",
+          "flags": [
+            {
+              "name": "--dl-only",
+              "summary": "use only edges drag-lint itself resolved; drop edges that came from DelphiLSP."
+            }
+          ],
+          "helpOrder": 22,
+          "help": ["  drag-lint lint-all           [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only] [--preview-json]", "                               call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4); --baseline refuses a baseline of the other edge mode (exit 2)", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply] [--diff]: autofix every unit (2.4: a batch writes the certain tier only; --diff = the reviewable plan, writes nothing), as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93) and taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.", "                               --taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config's taint.profile; strict (default) = every", "                               catalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted", "                               (a desktop tool acting on its own user's input); typed text, network and database sources stay. Unknown name: exit 2.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
+        },
         {
           "type": "cli",
           "verb": "lint-all",
@@ -16703,12 +16655,12 @@
       ],
       "audience": "both",
       "requires": ["index"],
-      "pitfalls": ["lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all."],
+      "pitfalls": ["lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.", "Exit code 2 after a run means a source file could not be read (notice `unreadable-files`, or `lint-all` summary `file(s) not read`): the result is incomplete, not clean."],
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+        "build": "2.5.0",
+        "surfaceHash": "657a4489a89c4abc0c20f72334f5638410b077ddd850d9613f1ed41f9a5cdd6a"
       }
     },
     {
@@ -16893,6 +16845,89 @@
         "by": "ENGINE",
         "build": "2.4.0",
         "surfaceHash": "721e077b60d3b9b5baaf1b6cd7f56fc07910090e4702c137c42428b6dec41a6b"
+      }
+    },
+    {
+      "id": "lint",
+      "title": "lint",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "0.1.0-alpha",
+      "summary": "Lints one file or a project file set, and previews or applies automatic fixes",
+      "intro": "Read this when you lint a file or folder. `lint <file>` is a strict subset of `lint-all`, which adds the project-wide rules.",
+      "help": {
+        "what": "`drag-lint lint` checks a file or folder against the rule catalog and reports each finding; with `--project` it checks that the project file lists its units, and with `--fix` it previews or applies automatic fixes.",
+        "when": "Use it while editing one unit; run `lint-all` as well before calling code lint-clean.",
+        "example": "```text\ndrag-lint lint <file.pas> --db <db>\ndrag-lint lint --in <f.pas> --fix --apply\n```",
+        "flags": "--rule runs only the named rules; --disable switches rules off; --profile picks a rule profile; --db names the index; --json shapes the report; --fix previews the fixes and --apply writes them."
+      },
+      "wikiPage": "lint",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>]",
+          "flags": [
+            {
+              "name": "--dl-only",
+              "summary": "use only edges drag-lint itself resolved; drop edges that came from DelphiLSP."
+            },
+            {
+              "name": "--rule",
+              "arg": "<id>"
+            },
+            {
+              "name": "--disable"
+            },
+            {
+              "name": "--rules-dir",
+              "arg": "<dir>"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--labels"
+            },
+            {
+              "name": "--no-preprocess"
+            },
+            {
+              "name": "--library-db",
+              "arg": "<lib.sqlite>"
+            },
+            {
+              "name": "--db",
+              "arg": "<index.sqlite>"
+            },
+            {
+              "name": "--project-rules"
+            },
+            {
+              "name": "--build-config",
+              "arg": "<name>"
+            },
+            {
+              "name": "--stand-in-for",
+              "arg": "<realpath>"
+            },
+            {
+              "name": "--diff",
+              "summary": "with --fix: print the certain edits as a unified diff plus the possible rows (reason and the command that carries its own proof); nothing is written."
+            }
+          ],
+          "helpOrder": 18,
+          "help": ["  drag-lint lint  <path>       [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]", "                               call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row with an \"edges\" object); a finding only a DelphiLSP-bound (lsp) call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4; CI); --baseline refuses a baseline of the other edge mode (exit 2)", "                               [--db <index.sqlite>]  (a store enables the type-aware and ancestry checks, and the project", "                               rules for this file, incl. the ON opt-in discarded-effect-free-result; the OFF opt-in ones run only under --rule)", "                               <path> may be a FOLDER: every scanned .pas/.inc/.dpr gets the same checks as lint <file> (their union)", "                               [--output <file>]: with --json or --format sarif the document is written to the file instead of stdout (a note on stderr).", "                               [--taint-profile strict|desktop]: taint source profile (2.4; desktop trusts the command line, environment, own registry / INI and dialog file names; see lint-all)", "                               [--project-rules]  (also run doc-drift/missing-doc for this file -- OFF by default:", "                               they rebuild facts PER DECL, ~16ms each, and can exceed the IDE's 8s budget)", "                               [--stand-in-for <realpath>]  (analyse <path>'s TEXT as though it were <realpath>:", "                               for editor buffers snapshotted to a temp file -- fixes store membership, file id,", "                               unit-name and the reported path)", "  drag-lint lint  --project <file.dproj> [--build-config <name>] [--rule unit-not-in-dpr|unit-not-in-library|help] [--json]", "  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--diff]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes unless --no-backup)", "                               DRY RUN WITHOUT --apply: it reports what it would change and writes no source file.", "                               2.4 TIERS: every fix is certain (a batch --apply writes it), possible (a named net -- rtti-mapped, name-in-string, cross-project-referenced, arm-evaluation, ... -- could not prove it; never batch-written) or suggestion (raise-bare-exception, concat-in-loop, mutable-global-variable: advice only); --json rows carry fix_tier / possible_reason / superseded_by / suggestion; --diff prints the certain edits as a unified diff plus the possible rows (reason + the command that carries its own proof) and writes nothing", "                               --fix-line + --fix-rule together narrow the fix to ONE finding; omit both to", "                               apply every fixable finding in the file. Only rules whose catalog entry has", "                               \"fixable\": true are ever applied -- see `drag-lint rules --json`.", "                               --fix-naming: kept for compatibility, a no-op since 1.37.0 -- every fix, the naming renames (across", "                               every owning project) included, is ON by default; only \"autofix_off\": [...] in drag-lint-lint.json withholds one;", "                               with it the run still prints \"rename-local: <N>\" (stderr) for the single-project renames.", "                               This is what the IDE Structure form's right-click Fix it / Fix all in unit run."]
+        }
+      ],
+      "audience": "both",
+      "pitfalls": ["Project-wide rules fire only in `lint-all`."],
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.5.0",
+        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
       }
     },
     {
@@ -19040,7 +19075,7 @@
       "summary": "lint / lint-all keep run notices out of the --json and SARIF findings; --notices-file writes them, rules --json flags them with notice true",
       "intro": "Read this when a --json array or SARIF result list held rows that are not findings, when a script counts findings, or when you need the run's own remarks (skipped rules, call-edge census, stale index) in one file.",
       "help": {
-        "what": "`lint` and `lint-all` keep the run's own remarks (rules skipped, no platform library, a stale index) out of the findings. The `--json` array and the SARIF results hold findings only, so a script that counts them counts real findings. `--notices-file <path>` writes the remarks to a separate JSON file, each row marked `\"kind\": \"notice\"`, even when there are none.",
+        "what": "`lint` and `lint-all` keep the run's own remarks (rules skipped, no platform library, a stale index) out of the findings. The `--json` array and the SARIF results hold findings only, so a script that counts them counts real findings. `--notices-file <path>` writes the remarks to a separate JSON file, each row marked `\"kind\": \"notice\"`, even when there are none. One notice id is `unreadable-files`: `lint` or `lint-all` could not open a source file (locked, no access), skipped it and named it on stderr, one row per file; a run that would exit 0 then exits 2.",
         "when": "Use it when a script or CI job counts findings and must not count notes, or when you want the run's remarks in one file. `drag-lint rules --json` marks each notice rule with `\"notice\": true`. `--notices-in-findings` brings back the old shape, with the notices mixed into the findings; it will be removed in a later release.",
         "example": "```text\ndrag-lint lint-all --db demo.sqlite --json --notices-file notices.json --quiet\n```\n\nprints the findings as JSON and writes notices.json, a JSON array whose first row here is `{\"rule\": \"library-rules-not-run\", \"severity\": \"info\", ...}` with the full message.",
         "flags": "`--notices-file <path>` writes the notice rows. --notices-in-findings puts them back into the --json findings (will be removed in a later release). --json and --format sarif print findings only."
@@ -19055,7 +19090,7 @@
           "flags": [
             {
               "name": "--notices-file",
-              "summary": "write the run notices (rule-skipped-budget, lint-edges, stale-index, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only"
+              "summary": "write the run notices (rule-skipped-budget, lint-edges, stale-index, unreadable-files, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only"
             },
             {
               "name": "--notices-in-findings",
@@ -19071,7 +19106,7 @@
           "flags": [
             {
               "name": "--notices-file",
-              "summary": "write the run notices (rule-skipped-budget, lint-edges, stale-index, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only"
+              "summary": "write the run notices (rule-skipped-budget, lint-edges, stale-index, unreadable-files, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only"
             },
             {
               "name": "--notices-in-findings",
@@ -19088,9 +19123,9 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.5.0",
         "surfaceHash": "cbc2a2abd3c73560b165a2b7acf61b852a2e168229fcd320de5691aecce0fdb4"
       }
     },
@@ -23504,6 +23539,105 @@
         "by": "ENGINE",
         "build": "2.4.0",
         "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+      }
+    },
+    {
+      "id": "document",
+      "title": "document",
+      "group": "documentation",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "0.1.0-alpha",
+      "summary": "Writes or repairs managed DocInsight comments from the facts in the index",
+      "intro": "Read this when you want DocInsight comments on one symbol or one unit from the command line. Comments written by hand are kept.",
+      "help": {
+        "what": "`drag-lint document` generates or repairs a managed DocInsight comment from what the index knows about a symbol (parameters, raises, callers), for one qualified name or a whole unit, and can strip the generated blocks again.",
+        "when": "Use it on one symbol or unit; `document-all` covers every indexed unit.",
+        "example": "```text\ndrag-lint document --qname <Foo.TBar.Baz> --db <db>\ndrag-lint document --unit <file.pas> --db <db> --apply\n```",
+        "flags": "--qname names one symbol; --unit a whole unit; --apply writes the change (without it you get a preview); --db names the index."
+      },
+      "wikiPage": "document",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "document",
+          "usage": "drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] [--library-db <file>: accepted and IGNORED, warns once] - generate/repair a managed DocInsight comment",
+          "flags": [
+            {
+              "name": "--qname",
+              "arg": "<Foo.TBar.Baz>"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--json",
+              "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+            },
+            {
+              "name": "--no-backup"
+            },
+            {
+              "name": "--migrate-pure",
+              "summary": "also move documentation of pure forwarding routines to their target."
+            },
+            {
+              "name": "--only-stale",
+              "summary": "only symbols whose documentation is older than the code."
+            },
+            {
+              "name": "--db",
+              "arg": "PATH"
+            },
+            {
+              "name": "--reindex",
+              "summary": "refresh the index before the command runs."
+            },
+            {
+              "name": "--stubs",
+              "summary": "also write documentation stubs for symbols that have none."
+            },
+            {
+              "name": "--format",
+              "arg": "json",
+              "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
+            },
+            {
+              "name": "--unit",
+              "arg": "<file.pas>",
+              "summary": "unit the command is limited to, by name (without .pas) or by file name."
+            },
+            {
+              "name": "--include-accessors",
+              "summary": "also document the property getter and setter routines."
+            },
+            {
+              "name": "--document-third-party",
+              "summary": "also document units that live outside the project folder."
+            },
+            {
+              "name": "--project",
+              "arg": "<p.dpr|.dproj>",
+              "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
+            },
+            {
+              "name": "--profile",
+              "arg": "<name>",
+              "summary": "named rule profile (a set of enabled rules and severities) from the rules directory."
+            }
+          ],
+          "helpOrder": 61,
+          "help": ["  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] [--library-db <file>: accepted and IGNORED, warns once]   - generate/repair a managed DocInsight comment", "  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)", "  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--only-stale|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)", "                                 scope: the compile closure restricted to the project's own roots (_D-RAG\\drag-lint-project.json, same declaration lint-all reads).", "                                 Vendored roots are named and skipped; --document-third-party writes to them too.", "     --only-stale (--unit / --project / document-all, 2.2): REFRESH ONLY -- rewrite the lines between an existing <!-- drag-lint:auto BEGIN --> and END marker", "                                 and nothing else: no new block, no block removed, every line outside the markers (hand-written /// text included) byte-identical.", "                                 A decl whose full merge would change more is counted ('N decl(s) withheld by --only-stale'; --json onlyStaleWithheld)."]
+        }
+      ],
+      "audience": "both",
+      "requires": ["index"],
+      "pitfalls": ["Reindex first: the comment is written from what the index holds."],
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.5.0",
+        "surfaceHash": "b8a7046e5b9eee6f159cdaa673c4cb7c0c2281fe1fc31aee391443d528e514b9"
       }
     },
     {
@@ -34854,7 +34988,7 @@
         },
         {
           "ask": "Is my long index slow or stuck, and how far has it got?",
-          "command": "drag-lint stop-now --all --dry-run"
+          "command": "drag-lint stop-now --dry-run"
         }
       ],
       "access": "cli-only",
@@ -34863,9 +34997,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.5.0",
         "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
       }
     },
@@ -36471,10 +36605,10 @@
       "owner": "ENGINE",
       "status": "experimental",
       "since": "1.28.3-alpha",
-      "summary": "One Inno Setup installer for the engine, Graphviz dot, the IDE plugin, ConvRulesEditor, drag-lint-graph and YADF",
+      "summary": "One Inno Setup installer for the engine, Graphviz dot, the IDE plugin, the DL Console, ConvRulesEditor, drag-lint-graph and YADF",
       "intro": "`drag-lint-setup-<version>.exe` installs the whole tool set per user or for all users, registers the IDE plugins only where RAD Studio 13 is installed, and uninstalls only what it wrote. It carries the Microsoft C runtime the parser DLLs need, so no VC++ redistributable is required.",
       "help": {
-        "what": "`drag-lint-setup-<version>.exe` (page `docs\\wiki\\Setup-Installer.md`) is one Inno Setup installer for the engine, Graphviz dot, the IDE plugin, ConvRulesEditor, drag-lint-graph and YADF. It installs per user or for all users, registers the IDE plugins only where RAD Studio 13 is installed, uninstalls only what it wrote, and carries the Microsoft C runtime that the parser DLLs need, so no VC++ redistributable is required.",
+        "what": "`drag-lint-setup-<version>.exe` (page `docs\\wiki\\Setup-Installer.md`) is one Inno Setup installer for the engine, Graphviz dot, the IDE plugin, the DL Console, ConvRulesEditor, drag-lint-graph and YADF. It installs per user or for all users, registers the IDE plugins only where RAD Studio 13 is installed, uninstalls only what it wrote, and carries the Microsoft C runtime that the parser DLLs need, so no VC++ redistributable is required.",
         "when": "Use it to install or upgrade the whole tool set on a machine; it is the first step of the Quick Start.",
         "example": "Run `drag-lint-setup-2.3.0.exe`, choose per user or all users, tick the components you want and finish. Afterwards `drag-lint --version` prints the installed version and drag-lint appears in the RAD Studio menu bar."
       },
@@ -36503,9 +36637,9 @@
         "by": "CHARTS"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.5.0",
         "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
       }
     },
@@ -37423,10 +37557,10 @@
       "summary": "Plans, builds and verifies a NEW Firebird database from the field repository and a source database; never writes the source -- the swap stays yours",
       "intro": "Regeneration in three steps that never touch a live database. regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash); a data-losing change is BLOCKED until you select its id. regen-build executes a reviewed plan into a NEW local file (one read-only snapshot of the source, a journal per step, --discard for a failed build) and ends with regen-verify. regen-verify --for-swap checks for a verified backup and prints the swap card: the swap itself is an owner step.",
       "help": {
-        "what": "Three verbs that regenerate a Firebird database without touching the live one. `drag-lint repo regen-plan` plans a NEW database from the field repository's schema facts and a source database and writes a plan directory (DDL in gbak order, load map, report, plan hash). `repo regen-build` executes a reviewed plan into a new local file and ends with verification. `repo regen-verify` compares the new database with the plan and the source; `--for-swap` also checks for a verified backup and prints the swap card.",
-        "when": "Use them when the database should be rebuilt from the repository (a rebuilt layout, cleaned objects) and you want every step reviewable: a data-losing change is BLOCKED until you select its id, and the swap itself stays your decision.",
+        "what": "Verbs that regenerate a Firebird database without touching the live one. `drag-lint repo regen-plan` plans a NEW database from the field repository's schema facts and a source database and writes a plan directory (DDL in gbak order, load map, report, plan hash). `repo regen-build` executes a reviewed plan into a new local file and ends with verification. `repo regen-verify` compares the new database with the plan and the source; `--for-swap` also checks for a verified backup and prints the swap card. `repo ddl` writes only the DDL, as three files around a load of your own, with the none records (key 0 or 'N/A') of the parent tables.",
+        "when": "Use `repo ddl` when a loader of your own fills a new database. Use the other three when the database should be rebuilt from the repository (a rebuilt layout, cleaned objects) and you want every step reviewable: a data-losing change is BLOCKED until you select its id, and the swap itself stays your decision.",
         "example": "```text\ndrag-lint repo regen-plan --repo plan.dlrepo --source \"localhost:D:\\Data\\App.fdb\" --output plan\nrepo regen-plan: the repository holds no schema-8 facts (DL_META schema_facts_version is not 8): run repo refresh-schema first\ndrag-lint repo regen-build --plan-dir plan --target \"D:\\Data\\App_new.fdb\" --source \"localhost:D:\\Data\\App.fdb\" --apply\n```\n\nthe first writes the reviewable plan once the repository holds schema-8 facts (here it refuses: the sample repository is empty); the second (not run here) builds the new file from it.",
-        "flags": "plan: `--repo <file>` or `--project <project file>`, `--source \"<connection>\"`, `--seed-dir <folder of TABLE.csv>`, `--select <id,...|all>`, `--output <plan dir>`. build: `--plan-dir`, `--target \"<connection of a NEW local file>\"`, `--source`, `--apply` or `--discard`, `--via-modules`. verify: `--plan-dir`, `--source`, `--target`, `--for-swap [--backup-manifest <file>]`. All take `--json`."
+        "flags": "plan: `--repo <file>` or `--project <project file>`, `--source \"<connection>\"`, `--seed-dir <folder of TABLE.csv>`, `--select <id,...|all>`, `--output <plan dir>`. build: `--plan-dir`, `--target \"<connection of a NEW local file>\"`, `--source`, `--apply` or `--discard`, `--via-modules`. verify: `--plan-dir`, `--source`, `--target`, `--for-swap [--backup-manifest <file>]`. ddl: `--output`, `--phase 1|2|3`, `--constraints-late`, `--none-record \"<TABLE>:<COLUMN>=<value>;...\"` with `--save`. All take `--json`."
       },
       "wikiPage": "repo-regen-db",
       "surfaces": [
@@ -37563,7 +37697,7 @@
           "type": "cli",
           "verb": "repo",
           "sub": "ddl",
-          "usage": "drag-lint repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--json]",
+          "usage": "drag-lint repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--none-record \"<TABLE>:<COLUMN>=<value>;...\" [--save]] [--json]",
           "flags": [
             {
               "name": "--repo",
@@ -37591,12 +37725,21 @@
               "summary": "NOT NULL, DEFAULT and domain CHECKs leave phase 1 and open phase 3 as ALTER statements (a primary-key column keeps NOT NULL)"
             },
             {
+              "name": "--none-record",
+              "arg": "\"<TABLE>:<COLUMN>=<value>;...\"",
+              "summary": "the none record of a parent table (key 0 or 'N/A'), written as an INSERT at the end of phase 2; repeatable, one per table; `<TABLE>:off` takes a saved one away (2.6)"
+            },
+            {
+              "name": "--save",
+              "summary": "keep the --none-record values in the repository, so every later run writes them (2.6)"
+            },
+            {
               "name": "--json",
               "summary": "one JSON summary on stdout"
             }
           ],
           "helpOrder": 135,
-          "help": ["  drag-lint repo ddl            (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--json]   (2.5; the DDL of a NEW empty Firebird 4 database from the repository's schema-8 facts, in three files, each one transaction and runnable on its own: ddl-1-tables.sql = domains, tables, computed columns, primary keys (no foreign key inside CREATE TABLE); ddl-2-sequences.sql = sequences; ddl-3-constraints.sql = unique keys, CHECK constraints, foreign keys, secondary indices, comments -- a loader fills the tables between phase 2 and 3; NOT NULL / DEFAULT stay in phase 1 unless --constraints-late moves them and the domain CHECKs to the head of phase 3 (ALTER DOMAIN / ALTER TABLE .. ALTER COLUMN .. SET NOT NULL / SET DEFAULT; a primary-key column keeps NOT NULL); --phase writes one file; on a one-byte binary column (BINARY(1), CHAR(1) CHARACTER SET OCTETS) a number DEFAULT is written as x'NN' and a CHECK comparing it with a number as ASCII_VAL(column), as in regen-plan; no triggers, procedures, views or grants; opens no database; exit 0 written, 2 refused)"]
+          "help": ["  drag-lint repo ddl            (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--none-record \"<TABLE>:<COLUMN>=<value>;...\" [--save]] [--json]   (2.5; the DDL of a NEW empty Firebird 4 database from the repository's schema-8 facts, in three files, each one transaction and runnable on its own: ddl-1-tables.sql = domains, tables, computed columns, primary keys (no foreign key inside CREATE TABLE); ddl-2-sequences.sql = sequences; ddl-3-constraints.sql = unique keys, CHECK constraints, foreign keys, secondary indices, comments -- a loader fills the tables between phase 2 and 3; NOT NULL / DEFAULT stay in phase 1 unless --constraints-late moves them and the domain CHECKs to the head of phase 3 (ALTER DOMAIN / ALTER TABLE .. ALTER COLUMN .. SET NOT NULL / SET DEFAULT; a primary-key column keeps NOT NULL); --phase writes one file; on a one-byte binary column (BINARY(1), CHAR(1) CHARACTER SET OCTETS) a number DEFAULT is written as x'NN' and a CHECK comparing it with a number as ASCII_VAL(column), as in regen-plan; 2.6: --none-record (repeatable) writes the row with key 0 or 'N/A' of a parent table as an INSERT at the end of phase 2, before the foreign keys -- values are SQL literals, a column not given takes its default, a NOT NULL column with neither is refused by name; --save keeps the records in the repository, <TABLE>:off --save removes one; seed-fb --ddl reads such an INSERT back; no triggers, procedures, views or grants; opens no database; exit 0 written, 2 refused)"]
         },
         {
           "type": "workflow",
@@ -37626,6 +37769,10 @@
       ],
       "pitfalls": ["drag-lint never replaces, renames or shuts down a database: the swap (shutdown, final delta check, two renames, online) is an owner step printed by regen-verify --for-swap", "regen-build creates a LOCAL file only; a server, share or relative --target is refused -- build on the database host or copy the file there", "--select all never selects a BLOCKED (data-losing) change; name its id; a dropped column's data goes to `<plan dir>\\dropped\\` first", "A plan directory is hash-checked: do not edit it, plan again; one a build has started from is never overwritten", "SQL dialect 1 databases and ARRAY columns are refused; legacy UDFs are declared again, but calling them needs their DLL on the server and UdfAccess in firebird.conf", "Firebird-named constraints (INTEG_n) are renumbered, and a NOT NULL on both a column and its NOT NULL domain is written once, on the domain"],
       "questions": [
+        {
+          "ask": "How do I create the row with ID 0 or N/A that child rows without a parent point to?",
+          "command": "drag-lint repo ddl --repo <file.dlrepo> --output <folder> --none-record \"COUNTRY:ID=0;NAME='N/A'\" --save"
+        },
         {
           "ask": "How do I rebuild a Firebird database from the field repository without touching the live one?",
           "command": "drag-lint repo regen-plan --repo <file.dlrepo> --source \"Database=<live.fdb>;User_Name=..;Password=..\" --output <plan dir>"
@@ -37662,12 +37809,12 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "7a3d414d8236bccd1a9e1584442e4906fb1e26d67b3e18d02f93ba7b1c9308ff"
+        "build": "2.5.0",
+        "surfaceHash": "f1c1ef9564d7f1cd714b263c5ae0b46dc4f390bc9b2a1869313f448e0aa3891d"
       },
-      "tests": ["tests\\dltester\\areas\\t4bs6\\DLT.T4bs6.RgD.pas", "tests\\dltester\\areas\\t4e1\\DLT.T4e1.FieldrepoRegenPlan.pas", "tests\\dltester\\areas\\t4e1\\DLT.T4e1.FieldrepoRegenVerify.pas", "tests\\dltester\\areas\\t4cs4\\DLT.T4cs4.RegenVerifyExitCodes.pas", "tests\\dltester\\areas\\t4e2\\DLT.T4e2.V165RgB.pas", "tests\\dltester\\areas\\t4e3\\DLT.T4e3.V166RgCLegacy.pas", "tests\\dltester\\areas\\t4e10\\DLT.T4e10.V167PipemodFb.pas"]
+      "tests": ["tests\\dltester\\areas\\v260ormnone26\\DLT.V260ormnone26.NoneRecord.pas", "tests\\dltester\\areas\\t4bs6\\DLT.T4bs6.RgD.pas", "tests\\dltester\\areas\\t4e1\\DLT.T4e1.FieldrepoRegenPlan.pas", "tests\\dltester\\areas\\t4e1\\DLT.T4e1.FieldrepoRegenVerify.pas", "tests\\dltester\\areas\\t4cs4\\DLT.T4cs4.RegenVerifyExitCodes.pas", "tests\\dltester\\areas\\t4e2\\DLT.T4e2.V165RgB.pas", "tests\\dltester\\areas\\t4e3\\DLT.T4e3.V166RgCLegacy.pas", "tests\\dltester\\areas\\t4e10\\DLT.T4e10.V167PipemodFb.pas"]
     },
     {
       "id": "tt1-dataset-homes",
@@ -41152,7 +41299,7 @@
             }
           ],
           "helpOrder": 56,
-          "help": ["  drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)", "                               each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict", "                               (current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.", "                               files-changed (1.66): fingerprints current but indexed files changed on disk since the build (remedy: the incremental index command); --json adds stale_files (count) to every readable entry, as sql/1 does.", "                               grammar_dlls (--json: grammar_dlls_stored / grammar_dlls_loaded / grammar_dlls_differ; text: a `grammar: DIFFERS` block): the index was parsed with other tree-sitter DLLs than this engine loads; the verdict is unchanged, the remedy is index --rebuild.", "                               text form: one \"index: <path>  verdict: <v>\" line per --db, then \"  remedy: ...\" when one is owed.", "                               library-resolve-owed: the DB was resolved without its platform library (marker schema_meta library_resolve_state = pending); --json adds library_resolve {state, reason, since_unix, library_state}, the text form a library_resolve line."]
+          "help": ["  drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)", "                               each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict", "                               (current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | incomplete | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.", "                               incomplete (2.6): an index run over it was stopped, crashed or was killed; the text form adds an INCOMPLETE line (start, files done of how many), --json incomplete + incomplete_reason. The same index command, run to its end, clears it. An index built before 2.6 carries no such mark and is never reported.", "                               files-changed (1.66): fingerprints current but indexed files changed on disk since the build (remedy: the incremental index command); --json adds stale_files (count) to every readable entry, as sql/1 does.", "                               grammar_dlls (--json: grammar_dlls_stored / grammar_dlls_loaded / grammar_dlls_differ; text: a `grammar: DIFFERS` block): the index was parsed with other tree-sitter DLLs than this engine loads; the verdict is unchanged, the remedy is index --rebuild.", "                               text form: one \"index: <path>  verdict: <v>\" line per --db, then \"  remedy: ...\" when one is owed.", "                               library-resolve-owed: the DB was resolved without its platform library (marker schema_meta library_resolve_state = pending); --json adds library_resolve {state, reason, since_unix, library_state}, the text form a library_resolve line."]
         }
       ],
       "audience": "both",
@@ -41177,10 +41324,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "32aa0454291fb141b3692eba250006246f0ee5fe1d673802f241340996e0d7e5"
+        "build": "2.5.0",
+        "surfaceHash": "ccb4359c75f6445ef5528fe1bd1aaaa81b9af2dbc508ae0ac131e07ef7ee16cd"
       }
     },
     {
@@ -42562,19 +42709,24 @@
         "what": "`drag-lint stop-now` asks running engines (the language server, `cycles --fix`, and the long `index` and `lint-all` runs) to close their stores and stand down, without killing them; only `--force` terminates an engine that does not answer. The request travels over a named pipe that only the creating user can open. An `index` or `lint-all` run exits 4 when it was stopped this way.",
         "when": "Use it when you need to rebuild an index that running engines hold open, or replace a running engine, and you want the stores closed cleanly first.",
         "example": "```text\ndrag-lint stop-now --db src\\cli\\_D-RAG\\drag-lint.sqlite --dry-run\nno running drag-lint engine of this user/session holds the named database(s) (13 engine(s) reachable).\ndrag-lint stop-now --db src\\cli\\_D-RAG\\drag-lint.sqlite --wait 30\n```\n\nthe first lists the engines it would ask (here none holds that database); the second (not run here) asks them and waits up to 30 seconds for them to stand down.",
-        "flags": "`--db <file.sqlite>` (repeatable) limits the request to engines holding that index; `--wait <sec>` waits for them to finish; `--dry-run` only lists them; `--force` terminates an engine that does not answer."
+        "flags": "`--db <file.sqlite>` (repeatable) limits the request to engines holding that index; `--exe-dir <folder>` limits it to engines running from that folder; `--wait <sec>` waits for them to finish; `--dry-run` only lists them; `--force` terminates an engine that does not answer."
       },
       "wikiPage": "Features",
       "surfaces": [
         {
           "type": "cli",
           "verb": "stop-now",
-          "usage": "drag-lint stop-now [--db <file.sqlite>]... [--wait <sec>] [--dry-run] [--force] (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)",
+          "usage": "drag-lint stop-now [--db <file.sqlite>]... [--exe-dir <folder>] [--wait <sec>] [--dry-run] [--force] (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)",
           "flags": [
             {
               "name": "--db",
               "arg": "<file.sqlite>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
+            },
+            {
+              "name": "--exe-dir",
+              "arg": "<folder>",
+              "summary": "ask only engines whose drag-lint.exe lies directly in this folder; every other engine is sent nothing."
             },
             {
               "name": "--wait",
@@ -42591,7 +42743,7 @@
             }
           ],
           "helpOrder": 51,
-          "help": ["  drag-lint stop-now [--db <file.sqlite>]... [--wait <sec>] [--dry-run] [--force]   (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)", "                               transport: a Windows NAMED PIPE, never a TCP port -- \\\\.\\pipe\\drag-lint-ctl-<sid>-s<session>-p<pid>, created with an", "                               explicit DACL for the creating user only, so another user or session cannot signal your engines. Engines in", "                               `lsp`, `cycles --fix`, `index` (incl. --all), `lint-all` and `warm-rule-cache` mode listen (`serve` and other one-shot verbs do not): an index run stops between files or (1.69) mid-file / mid-calls with that work rolled back, database consistent, same command resumes; lint-all prints PARTIAL findings; a warm stops at once (exit 4). stop-now asks every", "                               reachable engine (1.64: `--all` is refused with an error, exit 2; the hidden alias `shutdown --all` is still accepted); --db keeps only engines holding that index; --dry-run lists them and changes nothing.", "                               --db also takes a data export's output folder (the running data export / resume job: the batch in flight is acknowledged, both modules cancel, the journal ends CANCELLED, exit 4; 1.67). An engine that takes the status request and never answers is skipped after 5 s (\"no reply within 5000 ms\"); the shutdown request waits at most --wait + 75 s.", "                               --wait (default 5 s) bounds the graceful wait per engine: one inside a request answers BUSY and keeps", "                               running (exit 1). --force TerminateProcess'es ONLY an engine that refused or did not answer, and says", "                               ESCALATING when it does. Every honoured or refused request is audited on the engine's stderr and in", "                               %LOCALAPPDATA%\\drag-lint\\control-channel-audit.log (who asked: pid + exe, when)."]
+          "help": ["  drag-lint stop-now [--db <file.sqlite>]... [--exe-dir <folder>] [--wait <sec>] [--dry-run] [--force]   (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)", "                               transport: a Windows NAMED PIPE, never a TCP port -- \\\\.\\pipe\\drag-lint-ctl-<sid>-s<session>-p<pid>, created with an", "                               explicit DACL for the creating user only, so another user or session cannot signal your engines. Engines in", "                               `lsp`, `cycles --fix`, `index` (incl. --all), `lint-all` and `warm-rule-cache` mode listen (`serve` and other one-shot verbs do not): an index run stops between files or (1.69) mid-file / mid-calls with that work rolled back, database consistent, same command resumes; lint-all prints PARTIAL findings; a warm stops at once (exit 4). stop-now asks every", "                               reachable engine (1.64: `--all` is refused with an error, exit 2; the hidden alias `shutdown --all` is still accepted); --db keeps only engines holding that index; --dry-run lists them and changes nothing.", "                               --exe-dir <folder> (2.6) keeps only engines whose exe lies directly in that folder (no subfolder); an engine elsewhere is sent nothing, not even a status request, so a busy index run of another copy goes on. With --db both must match. A missing or empty folder, or --all beside it, is refused (exit 2, nobody asked).", "                               --db also takes a data export's output folder (the running data export / resume job: the batch in flight is acknowledged, both modules cancel, the journal ends CANCELLED, exit 4; 1.67). An engine that takes the status request and never answers is skipped after 5 s (\"no reply within 5000 ms\"); the shutdown request waits at most --wait + 75 s.", "                               --wait (default 5 s) bounds the graceful wait per engine: one inside a request answers BUSY and keeps", "                               running (exit 1). --force TerminateProcess'es ONLY an engine that refused or did not answer, and says", "                               ESCALATING when it does. Every honoured or refused request is audited on the engine's stderr and in", "                               %LOCALAPPDATA%\\drag-lint\\control-channel-audit.log (who asked: pid + exe, when)."]
         }
       ],
       "audience": "both",
@@ -42599,6 +42751,10 @@
         {
           "ask": "How do I stop running engines so I can rebuild an index?",
           "command": "drag-lint stop-now --wait 30"
+        },
+        {
+          "ask": "How do I replace one engine copy without stopping index runs of other copies?",
+          "command": "drag-lint stop-now --exe-dir C:\\Tools\\drag-lint --wait 30"
         },
         {
           "ask": "Can I see what it would stop first?",
@@ -42612,10 +42768,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "6c2ccd0fd808443d46b7319936f11a97b2a45d0acaaa772fdc31d0b747ef6593"
+        "build": "2.5.0",
+        "surfaceHash": "88b71511d77bbc3153d30c345d022d4b8a3af6365e0d707bb9f48c0527bea3d8"
       }
     },
     {
@@ -56614,7 +56770,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "This type is only an alias of the other type, so the two are interchangeable; write = type X for a distinct type (structure, hint)",
+        "summary": "A plain alias of a named integer or string type (TPlanID = TSystID): the two are interchangeable, so ids of two kinds mix. Write = type X f... (structure, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {

@@ -17,7 +17,7 @@ drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (a
 | `dpr-declares-routine` | structure | hint | ON | a routine declared in the program file (.dpr): move it to a unit |
 | `grouped-declaration` | structure | hint | OFF | several names in one var / field declaration (`A, B: T`); routine parameter groups are not reported (2.3) |
 | `legacy-object-type` | modernize | hint | OFF | the legacy Turbo Pascal `object` type: use a class or a record |
-| `type-alias-not-distinct` | structure | hint | OFF | `type X = Y` that is only an alias; write `= type Y` for a distinct type |
+| `type-alias-not-distinct` | structure | hint | OFF | `type X = Y` where Y is an integer or string type under another name (two id types the compiler mixes); write `= type Y` for a distinct type. A class, record or enum alias is silent |
 | `class-too-large` | complexity | info | ON | a class whose method implementations add up to more than 1500 lines |
 | `routine-nesting-depth` | complexity | info | ON | a routine nested deeper than max_depth (2; 1 before 1.68), or one that directly nests more than max_nested (6; 3 before 1.68) routines |
 

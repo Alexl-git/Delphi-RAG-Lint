@@ -131,7 +131,7 @@ type
     /// <exception cref="ET4eDcc">The gate could not be entered.</exception>
     class function GatedRun(const pExe: string; const pArgs: array of string; const pWorkDir: string;
       pTimeoutMs: Cardinal = T4E_BUILD_TIMEOUT_MS): TDLProcResult;  // dl:ok default-parameter@b78d -- REVIEWED 2026-12-07 TWINLINT: test helper only: all callers are in this test area and are rebuilt with it, no binary-compat concern
-    /// <summary>A private embedded Firebird 4 (port of tests\autotest\lib\FirebirdEmbed.ps1): client + engine copied into pTarget,
+    /// <summary>A private embedded Firebird 4 : client + engine copied into pTarget,
     /// firebird.conf with Providers = Engine13, so only local files can be opened.</summary>
     /// <param name="pTarget">Folder to create.</param>
     /// <returns>pTarget, or '' when no Firebird 4 is installed.</returns>

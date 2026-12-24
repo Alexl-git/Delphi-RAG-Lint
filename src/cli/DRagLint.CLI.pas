@@ -360,6 +360,8 @@ uses
   , DRagLint.CLI.Workspace { workspace / forms-csv / menu-tree / menu-drift verbs (v1511 SPLIT) }
   , DRagLint.CLI.Sql { sql verb (v1511 SPLIT) }
   , DRagLint.CLI.Wiki { wiki verb (v1511 SPLIT) }
+  , DRagLint.Core.IndexRunState  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
+  , DRagLint.CLI.IndexRunMark { 2.6: the started-not-finished mark of an index run }
   , DRagLint.CLI.Shutdown { ide-release / shutdown verbs (v1511 SPLIT) }
   , DRagLint.CLI.Schema { schema verb (v1511 SPLIT) }
   , DRagLint.CLI.Export { export / top / import-log / query hints verbs (v1511 SPLIT) }
@@ -665,6 +667,7 @@ begin
   Writeln('  These answer 0 even when EMPTY: find-callees (once --qname resolves), usages,');
   Writeln('  outline, ambiguous-calls, query name-like|type-usage|unit-usage.');
   Writeln('  lint / lint-all use the opposite polarity: 1 = findings survived (see --fail-on).');
+  Writeln('  A source file that cannot be opened (locked) is skipped and named on stderr; such a run exits 2, never 0.');
   Writeln('');
   Writeln('Defaults:');
   Writeln('  --db   no default. A verb with no --db resolves its database from the');
@@ -1067,14 +1070,14 @@ const
 
 /// <summary>True when the command line's verb takes --save (2.6 KNOWN26).</summary>
 /// <param name="AVerb">The verb, ParamStr(1).</param>
-/// <returns>True for compare, metrics, repo gen-orm, repo update-orm and repo gen-dataservice; every other verb ignored the switch
+/// <returns>True for compare, metrics, repo ddl, repo gen-orm, repo update-orm and repo gen-dataservice; every other verb ignored the switch
 /// without a word, so ParseArgs refuses it there.</returns>
 function SaveFlagTaken(const AVerb: string): Boolean;
 begin
   Result:= MatchText(AVerb, ['compare', 'metrics']);
   if SameText(AVerb, 'repo') then
     for var K: Integer:= 2 to ParamCount do
-      Result:= Result or MatchText(ParamStr(K), ['gen-orm', 'update-orm', 'gen-dataservice']);
+      Result:= Result or MatchText(ParamStr(K), ['ddl', 'gen-orm', 'update-orm', 'gen-dataservice']);
 end;
 
 /// <summary>Prints the own help of a menu verb (menu-tree --help / menu-drift --help): the `help` line of its surface in features\entries\menu-tree.json, not the global banner.</summary>
@@ -1612,6 +1615,12 @@ begin
     begin
       Inc(i);
       Result.HoldOwner:= ParamStr(i);
+    end
+    else if (A = '--exe-dir') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.ExeDir   := ParamStr(i);
+      Result.ExeDirSet:= True;
     end
     else if (A = '--wait') and (i < ParamCount) then begin Inc(i); Result.WaitSeconds:= StrToIntDef(ParamStr(i), 0); end
     else if (A = '--stall-exit-min') and (i < ParamCount) then
@@ -2283,7 +2292,7 @@ begin
     else if A = '--save' then
     begin
       if not SaveFlagTaken(Result.Command) then
-        raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A + ' (only compare, metrics, repo gen-orm, repo update-orm and repo gen-dataservice take it)');
+        raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A + ' (only compare, metrics, repo ddl, repo gen-orm, repo update-orm and repo gen-dataservice take it)');
       Result.CompareSave:= True;
     end
     else if A = '--update-doc' then Result.UpdateDoc:= True
@@ -2314,6 +2323,7 @@ begin
     { v250 ORMDDL25: repo ddl; DRagLint.CLI.RepoRegen reads both with ParamStr }
     else if (Result.Command = 'repo') and (A = '--phase') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--constraints-late') then { switch }
+    else if (Result.Command = 'repo') and (A = '--none-record') and (i < ParamCount) then Inc(i) { 2.6 ORMNONE26: repeatable, read by CLI.RepoRegen with ParamStr }
     { v164 ENUMGEN: repo enum-gen; DRagLint.CLI.RepoEnumGen reads every --legacy with ParamStr }
     else if (Result.Command = 'repo') and (A = '--legacy') and (i < ParamCount) then Inc(i)
     { v165 ORMT-C: repo alter-table --to-bytetag (E3); DRagLint.CLI.RepoAlter reads both with ParamStr }
@@ -4980,6 +4990,7 @@ begin
     { INBOX 2.3: same fingerprint gate as the single-root path -- the manifest
       path is the one that builds the big shared indexes, so it is the one where
       a silently stale parse survives longest. }
+    BeginSectionRunMark(Store, Indexer, AItem, AResolveOnly);
     ApplyIndexerFingerprint(Store, Indexer, AForceReparse, ARebuild, APreprocess, SectionBuild.Platform, SectionCfgLimb, AResolveOnly); // the platform the section PREPROCESSED with (ruling a3)
 
     { RESOLVER STALENESS -- and this path needs it MORE than the single-root one,
@@ -5115,7 +5126,11 @@ begin
         end;
         for F in WalkRoots do
         begin
-          if TDirectory.Exists(F) then begin Indexer.IndexFolder(F, True); EvictRoots:= EvictRoots + [F]; end
+          if TDirectory.Exists(F) then begin
+            ExpectIndexRunFolder(F = WalkRoots[High(WalkRoots)]);
+            Indexer.IndexFolder(F);
+            EvictRoots:= EvictRoots + [F];
+          end
           { A single-FILE root gets the same isolation the folder walk gives every
             file it visits -- without it, the one arm of this case statement that
             does not go through WalkAndIndex was still unprotected. }
@@ -5205,6 +5220,7 @@ begin
               end;
               { Per file, not per project: one unparseable unit costs itself, and
                 the other N-1 members of the closure still index. }
+              ExpectIndexRunFiles(Length(Scope));
               for ProjectFile in Scope do IndexOneFileTolerant(Indexer, ProjectFile);
               { Accumulated across the section's project files, so a section that
                 names several projects evicts against the UNION of their scopes.
@@ -5315,6 +5331,7 @@ begin
       together on that same index). }
     { 2.2 LSPS7P: every lsp edge goes BEFORE the DL stages, so they derive from DL edges alone (DRagLint.Index.LspEdges). }
     DropLspEdges((Store as TSQLiteSymbolStore).GetConnection);
+    IndexRunFilesDone(Store);
     RunLinkStages('  ', Store, Indexer); { B-24: the one stage list }
     { CallEdgesNeedRebuild: see the DoIndex site for the full argument. Short
       version -- "no file changed" only implies "every edge still holds" if the
@@ -5400,6 +5417,7 @@ begin
       section walked nothing: it stamps only what it can vouch for. }
     if AResolveOnly then CommitAfterResolveOnly(Store, APreprocess, SectionBuild.Platform, SectionCfgLimb)
     else CommitIndexerFingerprint(Store, APreprocess, SectionBuild.Platform, SectionCfgLimb, Length(Peers) > 0);
+    FinishIndexRunMark(Store);
     { The manifest path must stamp the scan type too, and this is the site that
       matters MOST: nearly every project database is built through
       `index --all --only <Section>`, not through a bare `index`. Stamping only
@@ -5743,6 +5761,7 @@ begin
     except
       { best effort: the stamp only makes the next run re-resolve }
     end;
+    FlushIndexRunMark(AStore); { 2.6: the database says how far this run came }
     TSQLiteSymbolStore(AStore).CloseForStandDown;
   end;
   Flush(Output);
@@ -5775,6 +5794,7 @@ begin
       if FileDelayMs > 0 then Sleep(FileDelayMs);  // dl:ok sleep-in-vcl@695d -- REVIEWED 2026-12-20 SELFLINT2: test seam (env DRAGLINT_TEST_*_DELAY_MS, DLTester ControlChannelGuard); console process, no VCL thread
       if (AStore is TSQLiteSymbolStore) and (TSQLiteSymbolStore(AStore).GetMetaValue(RESOLVER_FP_KEY) <> '') then
         TSQLiteSymbolStore(AStore).SetMetaValue(RESOLVER_FP_KEY, '');
+      TickIndexRunMark(AStore);
       if not BatchStandDownTaken then Exit;
       StandDownIndexStore(AStore, 'index: stopped by a maintenance stand-down between files; the database is consistent. Re-run the same command to resume.');
     end;
@@ -8297,16 +8317,19 @@ begin
       resolves, so this exists for the case where you want the edges rebuilt and
       explicitly do NOT want the walk -- a huge library index, or a corpus
       mid-edit whose partial saves you do not want indexed yet. }
+    BeginTargetRunMark(Store, Indexer, AArgs, ResolvedDb);
     if AArgs.ResolveOnly then
       Writeln('Resolve-only: skipping the walk; re-deriving edges from the stored parses.')
     else
     begin
       { PR #10: one outer transaction around the walk -- see FILE BATCH in
         DRagLint.Storage.SQLite. Closed before prune, the first writer after it. }
+      if IsProjectScopedTarget then ExpectIndexRunFiles(Length(Folders));
       Store.BeginFileBatch;
       try
         for F in Folders do
         begin
+          if not TFile.Exists(F) then ExpectIndexRunFolder(F = Folders[High(Folders)]);
           if TFile.Exists(F) then Indexer.IndexFile(F)
           else Indexer.IndexFolder(F, True);
         end;
@@ -8587,6 +8610,7 @@ begin
       forces the full-corpus call pass; both are one flag away. }
     { 2.2 LSPS7P: every lsp edge goes BEFORE the DL stages, so they derive from DL edges alone (DRagLint.Index.LspEdges). }
     DropLspEdges((Store as TSQLiteSymbolStore).GetConnection);
+    IndexRunFilesDone(Store);
     RunLinkStages('', Store, Indexer); { B-24: the one stage list }
     { A MISSING EDGE SET ALSO FORCES THE PASS. Every other term here asks "did
       anything change?", and the skip message's premise -- no file changed, so
@@ -8663,6 +8687,7 @@ begin
     else CommitIndexerFingerprint(Store, not NoPp, PpPlatform, IdxCfgLimb, (Length(RunPeers) > 0) and not AArgs.Rebuild);
     if (Length(RunPeers) > 0) and (Store.GetMetaValue(REBUILD_IN_PROGRESS_META_KEY) <> '') then
       Writeln(ErrOutput, Format(RSharedMarkStays, [ResolvedDb, string.Join(',', ManifestSectionsOnDb(TargetManifest, ResolvedDb))]));
+    FinishIndexRunMark(Store);
     { --watch: ResolverStale was read ONCE, before the loop. This tick derived
       the edges with the current resolver and stamped it, so a later tick must
       not clear every edge again (it did, on every tick of a new or restamped DB,
@@ -13230,13 +13255,18 @@ end; // function
 
   ARulesNotEvaluable (FPFIX25-8) names rules the scanned store cannot evaluate at all (FinalizeAndOutput:
   unit-used-by-no-unit when a lint-all store holds no .dpr); an unaccounted marker for one is not reported unused.
-  Unlike AUnjudgedRules it does not switch on the file-scoped behaviour. }
+  Unlike AUnjudgedRules it does not switch on the file-scoped behaviour.
+
+  AOwnProject (FPFIX26-5) is the project file the run's index was built from; '' = unknown. An unaccounted
+  unit-used-by-no-unit marker in a unit that another program lists too is not reported unused: the finding it
+  answers is that program's (ORM3: 128 "reserve bench" markers the SERVER run called dead and the package test
+  needed). }
 function ApplyLineMarkers(const AFindings: TArray<TLintFinding>;
   const AScannedFiles: TArray<string> = nil;
   AReviewMaxAgeDays: Integer = REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS;
   const AUnjudgedRules: TArray<string> = nil; AUnion: TMarkerUnion = nil;
   const ARulesDir: string = ''; AAccepted: TList<TLintFinding> = nil;
-  const ARulesNotEvaluable: TArray<string> = nil): TArray<TLintFinding>;
+  const ARulesNotEvaluable: TArray<string> = nil; const AOwnProject: string = ''): TArray<TLintFinding>;
 const
   { Rules that count a comment as content, so the marker itself stops them
     firing. Measured, not assumed -- see the note at the unused-marker scan. }
@@ -13268,6 +13298,7 @@ var
   M         : TReviewMarker                      ;
   Want      : string                             ;
   SharedProjects: TDictionary<string, Integer>   ;
+  OtherPrograms : TOtherPrograms                 ;
   AccountOut: string                             ;
   PeerStale : TList<TPeerStaleHint>              ;
   PeerUnjudged: TDictionary<string, Boolean>     ;
@@ -13337,7 +13368,7 @@ var
     if not LineCache.TryGetValue(AFile, Result) then
     begin
       { B07: decode through EnsureUtf8Bytes -- a BOM file with a stray ANSI byte must not die in the strict UTF-8 reader. }
-      if TFile.Exists(AFile) then Result:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(AFile))).Replace(#13#10, #10).Split([#10]) else SetLength(Result, 0);
+      if TFile.Exists(AFile) then Result:= ReadSourceFileText(AFile).Replace(#13#10, #10).Split([#10]) else SetLength(Result, 0); { 2.6 LOCKENABLE26 }
       LineCache.Add(AFile, Result);
     end;
   end;
@@ -13394,6 +13425,7 @@ begin
   Accounted:= TDictionary<string, Boolean>.Create;
   Emitted  := TDictionary<string, Boolean>.Create;
   SharedProjects:= TDictionary<string, Integer>.Create;
+  OtherPrograms := TOtherPrograms.Create(AOwnProject);
   AccountOut:= GetEnvironmentVariable(MARKER_ACCOUNT_ENV);
   PeerStale := TList<TPeerStaleHint>.Create;
   PeerUnjudged:= TDictionary<string, Boolean>.Create;
@@ -13879,6 +13911,10 @@ begin
             { DLOK-UNDECIDED: the shared-unit verdict was svUndecided (a listing project's index
               is missing or stale), so the finding was withheld -- the marker cannot be judged. }
             if IsUndecidedSite(SF, LN, M.RuleId) then Continue;
+            { FPFIX26-5: the unit is listed by another program as well, and unused there is what the marker may answer.
+              Not with a union run: that one asked the other indexes. }
+            if (AUnion = nil) and SameText(M.RuleId, PROGRAM_FILE_RULES[0])
+               and not Accounted.ContainsKey(MarkerKey(SF, LN, M.RuleId)) and (OtherPrograms.Lists(SF) <> '') then Continue;
             { A line the preprocessor blanked was seen by no rule, so "no longer
               matches" would be a claim the run has no evidence for (YADF FP #6:
               a try..except behind a DECLARED gate with no library to answer it). }
@@ -13923,6 +13959,7 @@ begin
     PeerStale.Free;
     PpLineCache.Free;
     SharedProjects.Free;
+    OtherPrograms.Free;
     Emitted.Free;
     Accounted.Free;
     Extra.Free;
@@ -15852,7 +15889,7 @@ begin
       end);
     AFindings:= ApplyLineMarkers(AFindings, ScopedScan,
       Cfg.ThresholdFor('review-marker-reason-unreviewed', REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS), AUnjudgedRules, AMarkerUnion,
-      AArgs.RulesDir, AcceptedList, RulesNotEvaluableHere);
+      AArgs.RulesDir, AcceptedList, RulesNotEvaluableHere, ProjectFileOfStore(AStore));
     if AcceptedList <> nil then Accepted:= AcceptedList.ToArray;
   finally
     AcceptedList.Free;
@@ -16788,6 +16825,7 @@ begin
     for var StaleRow: TJSONObject in StaleIndexNoteRows do
       NoticeRows.Add(StaleRow);
     for var MissRow: TJSONObject in MissingIndexedNoteRows do NoticeRows.Add(MissRow); { 2.5 STALEDBNOTICE25 }
+    for var LockRow: TJSONObject in UnreadableNoteRows do NoticeRows.Add(LockRow); { 2.6 LOCKENABLE26 }
     for var NRow: TJSONObject in NoticeRows do MarkNoticeRow(NRow);
     if AArgs.NoticesFile <> '' then
     begin
@@ -18984,6 +19022,13 @@ begin
     the fix path. }
   EffPath:= if AArgs.Path <> '' then AArgs.Path else AArgs.InFile;
   if (EffPath = '') and (AArgs.ProjectPath = '') then begin ReportNotFound(AArgs, 'ERROR: lint requires a <path> or --project <file.dproj>'); Exit(2); end;
+  if TFile.Exists(EffPath) then
+  begin
+    if SkipUnreadable(EffPath) then { 2.6 LOCKENABLE26: nothing to analyse; the wrapper exits 2 }
+    begin
+      Exit(FinalizeAndOutput(AArgs, nil, nil, procedure(ASurv: TArray<TLintFinding>) begin Writeln(Format('%d finding(s)', [Length(ASurv)])); end));
+    end;
+  end;
   { 1.69 SONAR-4 (SQ-4): a configuration file (.ini .json .dproj .env ..) is not Pascal -- the parser answered
     parser-error. It goes to the secret scan instead, and to nothing else. }
   var IsSql: Boolean:= TV200SqlRules.IsSqlFile(EffPath);  { 2.0: a .sql file goes to the SQL text rules the same way }
@@ -19294,6 +19339,7 @@ begin
               end
               else
                 Result:= True;
+              if SkipUnreadable(AFile) then Exit(False); { 2.6 LOCKENABLE26 }
               KeepList.Add(AFile);
             end;
           try
@@ -20941,11 +20987,12 @@ type
     { GH #25 (1.66): indexed files whose on-disk mtime differs from the index (ProbeIndexFreshness,
       the count `sql --json` reports as stale_files); 0 when none changed or the index carries no build stamp. }
     StaleFiles      : Integer;
+    IndexRun        : string; { 2.6: why the index is incomplete (an index run that did not finish); '' = it is not }
   end;
 
 /// <summary>Computes the `info --db` staleness verdict for one index file:
 /// `missing`, `unreadable`, `index-newer`, `reparse-owed`, `resolve-owed`,
-/// `library-resolve-owed`, `files-changed` (GH #25, 1.66: indexed files changed on
+/// `incomplete` (2.6: an index run started and did not finish), `library-resolve-owed`, `files-changed` (GH #25, 1.66: indexed files changed on
 /// disk since the build) or `current`, plus the remedy the owed verdicts carry.</summary>
 /// <param name="ADbPath">Index file to inspect; opened read-only and never
 /// written.</param>
@@ -20999,6 +21046,12 @@ begin
       { GH #25: the same probe the stderr note and sql --json's stale_files use (one stat per file row). }
       var Fresh: TFreshnessReport:= ProbeIndexFreshness(St, 0);
       Result.StaleFiles:= if Fresh.Verdict = fvStale then Fresh.Changed else 0;
+      var Marks: TArray<TIndexRunMark>:= ParseIndexRunMarks(St.GetMetaValue(INDEX_RUN_STATE_META_KEY));
+      if (Length(Marks) > 0) and not IndexRunIsLive(ADbPath) then
+      begin
+        Result.IndexRun:= IndexRunReason(Marks);
+        Result.Remedy  := Marks[0].Command; { kept by the 'incomplete' verdict; every other verdict writes its own }
+      end;
     end;
   except
     on E: Exception do Ok:= False;
@@ -21044,6 +21097,9 @@ begin
     Result.Verdict:= 'reparse-owed';
     Result.Remedy := IndexRemedyFor(St, ADbPath, {AResolveOnly=}False) + '   (a re-parse: hours across the box)';
   end
+  { 2.6: before resolve-owed -- an interrupted walk also leaves the resolver stamp empty, and --resolve-only does not finish it }
+  else if Result.IndexRun <> '' then
+    Result.Verdict:= 'incomplete'
   else if Result.ResolverStale then
   begin
     Result.Verdict:= 'resolve-owed';
@@ -21281,6 +21337,8 @@ begin
             JOne.AddPair('grammar_dlls_loaded', V.GrammarDllsLoaded);
             JOne.AddPair('grammar_dlls_differ', TJSONBool.Create(V.GrammarDllsDiffer));
             JOne.AddPair('stale_files', TJSONNumber.Create(V.StaleFiles)); { GH #25: additive, as sql/1 carries it }
+            JOne.AddPair('incomplete', TJSONBool.Create(V.IndexRun <> '')); { 2.6: additive }
+            if V.IndexRun <> '' then JOne.AddPair('incomplete_reason', V.IndexRun);
           end;
           JOne.AddPair('verdict', V.Verdict);
           if V.Remedy <> '' then
@@ -21328,6 +21386,7 @@ begin
       Writeln('index: ', DbP, '  verdict: ', V.Verdict);
       if V.Remedy <> '' then
         Writeln('  remedy: ', V.Remedy);
+      if V.IndexRun <> '' then Writeln('  INCOMPLETE: ', V.IndexRun);
       if V.LibraryMarker.State <> '' then
         Writeln('  library_resolve: ', V.LibraryMarker.State, '  ', V.LibraryMarker.Reason);
       if V.GrammarDllsDiffer then
@@ -25472,7 +25531,7 @@ begin
           SkippedThird:= SkippedThird + [PasPath];
           Continue;
         end;
-      FilePaths:= FilePaths + [PasPath];
+      if not SkipUnreadable(PasPath) then FilePaths:= FilePaths + [PasPath];
     end;
   end;
   { The banner is prose: on --json / --format sarif it belongs on stderr, or the
@@ -26522,7 +26581,7 @@ begin
         + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else '') { 1.67 TAILS167-LINT T1 }
         + LibNotRun.SummarySuffix { 1.70 LIBWARN }
         + (if Length(ProgNotRun.Ids) > 0 then Format(' -- %d program-file rule(s) not run (no .dpr)', [Length(ProgNotRun.Ids)]) else '') { 2.5 DPRLESSRULES25 }
-        + Withheld.SummarySuffix; { 1.71 DOCFIX }
+        + Withheld.SummarySuffix + UnreadableSummarySuffix; { 1.71 DOCFIX }
       OL:= TStringBuilder.Create;
       try
         { CIRCULAR USES SECTION, at the TOP of the report (owner request).
@@ -35183,9 +35242,11 @@ begin
   V151BeginRun;  { 1.68 LINTPERF3: the v151 lanes may reuse a store answer across the files of this run }
   DRagLint.Diagnostics.AstChecks.TAstChecker.BeginRunMemo; { v170b LINTPERF: enum-bare-read-scoped, same scope }
   DRagLint.Lint.RefTypeRules.TExprTypeReader.BeginRunMemo; { 2.0 LINTSPEED: one load of a file's refs per file, same scope }
+  DRagLint.Diagnostics.FlowChecks.TFlowChecker.BeginRunMemo; { 2.6 LINTPERF26: helper names read once per run, same scope }
   try
     Result:= DoLintAll(AArgs);
   finally
+    DRagLint.Diagnostics.FlowChecks.TFlowChecker.EndRunMemo;
     DRagLint.Lint.RefTypeRules.TExprTypeReader.EndRunMemo;
     DRagLint.Diagnostics.AstChecks.TAstChecker.EndRunMemo;
     V151EndRun;
@@ -35493,6 +35554,7 @@ begin
         Result:= if Args.IndexAll then DoIndexAll(Args) else DoIndex(Args);
       finally
         GFileTxGate:= nil;
+        ForgetIndexRunMark;
         GBatchStandDownExit:= nil; { 1.69 L-CTRLPIPE: the in-work safe points are an index run's only }
         BatchChannelClose; { DEC-13: every store is closed by now }
       end

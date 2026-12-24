@@ -1,7 +1,7 @@
 unit DLT.T4e9.Common;
 
 /// <summary>DTEST4E slice t4e9: helpers of the twins of the FIXDCC / ENGDCC runners (a runner that compiles a harness, a
-/// fixture or a generated unit itself, or an engine verb that compiles). Ports tests\autotest\lib\CliBuildPaths.ps1
+/// fixture or a generated unit itself, or an engine verb that compiles). Holds the compiler command line of the engine
 /// (Get-CliDcc64Args, Copy-TreeSitterDlls) after DLT.T4e6.Common, plus a gated wrapper bat, a key=value harness-output reader
 /// and a background child (Start-Process -PassThru) for the runners that drive a long-running process.</summary>
 /// <remarks>Every compiler start here holds one TT4eDcc.Slot (machine-wide gate, max 3 dcc). Harness builds read the repo

@@ -12,3 +12,4 @@ tests\autotest\run_v154_EXPR.ps1	kept by order (fpc_ownrunner) beside its twin D
 tests\autotest\run_charts_cycles_fixit.ps1	tests the PowerShell chart emitter, no engine unit to twin	CHARTS	1300, 1301, 1376
 tests\autotest\run_charts_interface_loop.ps1	tests the PowerShell chart emitter (Emit-Common.ps1), no engine unit to twin	CHARTS	1300, 1301, 1376
 tests\autotest\run_v152_PS5STDERR.ps1	tests how the remaining .ps1 behave under PowerShell 5.1; goes with the last script outside this list	ENGINE	1584
+tests\pipemod\fixtures\paradox\run_pipemod_paradox.ps1	tests the Paradox data modules through the BDE; goes after its last runs, which wait until BDE tests are allowed again	CONVERTER	LEDGER "BDE HOLD"

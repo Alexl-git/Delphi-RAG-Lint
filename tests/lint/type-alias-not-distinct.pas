@@ -6,11 +6,11 @@ uses
   System.Generics.Collections;
 
 type
-  TFoo = class
-  end;
-
-  TA = TFoo;  // HIT
-  TB = Vcl.Forms.TForm;  // HIT
+  TFoo = class end;
+  TSystID = Int64;
+  TCode = type string;
+  TA = TSystID;  // HIT
+  TB = TypeAliasNotDistinct.TCode;  // HIT
   TC = type TFoo;  // MISS
   TID = Integer;  // MISS
   TName = System.string;  // MISS

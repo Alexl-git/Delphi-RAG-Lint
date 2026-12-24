@@ -11,7 +11,13 @@
 param([string]$Scratch = '', [switch]$KeepWorkDir, [string]$Runner = '')
 
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot\lib\WorkDirCleanup.ps1"
+# A child that still runs holds the folder for a moment: three tries, then a warning, never an exception.
+function Remove-WorkDir([string]$Path, [switch]$Keep) {
+  if (-not $Path -or -not (Test-Path -LiteralPath $Path)) { return }
+  if ($Keep) { Write-Host "work dir kept: $Path" -ForegroundColor DarkGray; return }
+  foreach ($i in 1..3) { try { [IO.Directory]::Delete($Path, $true); return } catch { if ($i -lt 3) { Start-Sleep -Seconds 1 } } }
+  Write-Host "WARNING: could not remove work dir (locked?): $Path" -ForegroundColor Yellow
+}
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 # -Runner: another copy of the script (e.g. the pre-fix one, to watch a new block fail).
 $runner = if ($Runner -ne '') { $Runner } else { Join-Path $repo 'tools\reparse-libraries.ps1' }
@@ -36,6 +42,7 @@ echo %* | findstr /c:"before-fresh" >nul && ( echo {"rows":[[7000]]} & exit /b 0
 if "%STUB_DBCOUNT%"=="" ( echo {"rows":[[7000]]} ) else ( echo {"rows":[[%STUB_DBCOUNT%]]} )
 exit /b 0
 :nosql
+echo %* | findstr /c:"--dry-run" >nul && ( echo {"sections":[]} & exit /b 0 )
 if "%1"=="logtest" ( set LINE=T%2& call :log& exit /b 0 )
 set NAME=catchup
 echo %* | findstr /c:"--only Library" >nul && set NAME=library
@@ -107,7 +114,7 @@ function Invoke-Runner([string]$Tag, [string]$FailPlat = '', [string[]]$Extra = 
   $env:STUB_FAIL = $FailPlat
   $shell = (Get-Process -Id $PID).Path
   $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$runner`"", '-Engine', "`"$stub`"", '-OutDir', "`"$out`"",
-    '-WorkDir', "`"$Scratch`"", '-ProjectsCsv', 'P1,P2', '-PollSec', '1') + $Extra
+    '-WorkDir', "`"$Scratch`"", '-ProjectsCsv', 'P1,P2', '-PollSec', '1', '-SummarySec', '1') + $Extra
   $p = Start-Process $shell -ArgumentList $argList -PassThru -WindowStyle Hidden; $null = $p.Handle
   [void]$p.Handle
   $seen = @{}
@@ -236,7 +243,7 @@ $r = Invoke-Runner 'fail' 'win64'
 Check 'B1 exit 1' ($r.Exit -eq 1) "exit=$($r.Exit)"
 Check 'B2 projects never started' (@($r.Calls | Where-Object { $_ -match '^START (projects|catchup)' }).Count -eq 0) ($r.Calls -join ' | ')
 Check 'B3 the other library still ran to its end' (@($r.Calls | Where-Object { $_ -match '^END library win32' }).Count -eq 1) ($r.Calls -join ' | ')
-Check 'B4 the summary names the failure' (($r.Summary[-1] -match '^REPARSE FAILED in phase libraries: library-win64=7') -and ($r.Summary -notcontains 'REPARSE DONE')) ($r.Summary -join ' | ')
+Check 'B4 the summary names the failure' (($r.Summary[-1] -match '^REPARSE FAILED: library-win64=7( |$)') -and ($r.Summary -notcontains 'REPARSE DONE')) ($r.Summary -join ' | ')
 
 # C: alone means alone. A renamed cmd.exe is a process that looks like a busy engine.
 $fakeDir = Join-Path $Scratch 'busy'

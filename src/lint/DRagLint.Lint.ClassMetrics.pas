@@ -1150,6 +1150,8 @@ var
   end;
 
   procedure ComputeFeatureEnvy(const AInfo: TClassInfo; AMinAccess: Integer);
+  const
+    ENVY_MIN_LEAD = 4; { accesses the other class must be ahead when the method also uses its own }
   var
     Refs   : TArray<TReference>              ;
     R      : TReference                      ;
@@ -1266,6 +1268,10 @@ var
           end;
         OwnC:= 0;
         Own.TryGetValue(M.Id, OwnC);
+        { FPFIX26-6: a class method has no instance whose data it could prefer; and a method that also uses its own class
+          belongs elsewhere only when the other class is ahead by more than a few accesses (13 to 10 is no preference) }
+        if M.IsClassMethod then Continue;
+        if (OwnC > 0) and (MaxF - OwnC < ENVY_MIN_LEAD) then Continue;
         if (MaxF > OwnC) and (MaxF >= AMinAccess) then
         begin
           XName:= '?';
@@ -1547,7 +1553,7 @@ begin
         var Total: Integer:= Ca + Ce;
         if (Total >= TInstFloor) and not IsFormShapedClass(CI) and (Ce * 100 >= TInstPct * Total) then
           Emit('instability',
-            Format('Unstable: %s has instability I=%d%% (Ce=%d efferent, Ca=%d afferent, >=%d%%) -- depends on many, %s; hard to change safely',
+            Format('Unstable: %s has instability I=%d%% (Ce=%d efferent, Ca=%d afferent, >=%d%%) -- depends on many, %s; a change in any of them can force a change here, so keep stable code from depending on it',
                    [CI.Name, (Ce * 100) div Total, Ce, Ca, TInstPct, (if Ca = 0 then 'nothing depends on it' else 'few depend on it')]),
             CI);
       end;

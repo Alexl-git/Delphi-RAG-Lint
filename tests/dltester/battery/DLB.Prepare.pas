@@ -1,0 +1,311 @@
+unit DLB.Prepare;
+
+/// <summary>Makes the untracked artifacts the battery needs, so a fresh git worktree does not fail on files that were merely never built.</summary>
+/// <remarks>Port of tests\autotest\prepare_battery.ps1. An artifact that exists is left alone. The ENGINE is not built here (build\build_draglint_win64.bat
+/// does that); without it the artifacts it makes are reported as missing. Not thread-safe.</remarks>
+
+interface
+
+uses
+  System.SysUtils;
+
+type
+  /// <summary>Options of the prepare verb.</summary>
+  TDLBPrepareOptions = record
+    /// <summary>Repo root.</summary>
+    Repo: string;
+    /// <summary>Engine that indexes; '' = this tree's build.</summary>
+    Exe: string;
+    /// <summary>Make every artifact again.</summary>
+    Force: Boolean;
+    /// <summary>Leave the two project indexes out.</summary>
+    SkipSelfIndex: Boolean;
+    /// <summary>Never replace an engine in third_party\dll-win64.</summary>
+    KeepDeployedExe: Boolean;
+    /// <summary>calls, stub, switch: only these; empty = everything.</summary>
+    Only: TArray<string>;
+  end;
+
+  /// <summary>One preparation.</summary>
+  TDLBPrepare = class  // dl:ok high-response@d821 -- REVIEWED 2026-12-24 PSINFRA26: one driver class per battery phase, RTL file and string calls make up the count
+  strict private
+    FOpt: TDLBPrepareOptions;
+    FWork: string;
+    FLastLog: string;
+    FMissing: TArray<string>;
+    function Repo(const pRel: string): string;
+    function Wants(const pStep: string): Boolean;
+    procedure Need(const pRel: string; const pMake: TProc);
+    procedure Wrapped(const pName, pCmd: string);
+    procedure Engine(const pArgs: array of string);
+    procedure Artifacts;
+    procedure TestExes;
+    procedure Inputs;
+    procedure SelfIndex;
+  public
+    /// <summary>A preparation with pOpt.</summary>
+    /// <param name="pOpt">The options.</param>
+    constructor Create(const pOpt: TDLBPrepareOptions);
+    /// <summary>Makes what is missing.</summary>
+    /// <returns>0 = everything is there, 1 = something is missing (named), 2 = unknown Only value.</returns>
+    /// <exception cref="EDLBEngine">The engine is there but cannot start: a DLL beside it is missing.</exception>
+    function Run: Integer;
+  end;
+
+const
+  /// <summary>The steps Only can name.</summary>
+  DLB_PREPARE_STEPS: array[0..2] of string = ('calls', 'stub', 'switch');
+
+implementation
+
+uses
+  Winapi.Windows,
+  System.StrUtils,
+  System.IOUtils,
+  System.RegularExpressions,
+  DLB.Build,
+  DLB.Engine,  // dl:ok uses-global-census@0dd2 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
+  DLB.Inputs,
+  DLB.Report,
+  DLB.Spawn;
+
+const
+  EXIT_OK = 0;
+  EXIT_MISSING = 1;
+  EXIT_USAGE = 2;
+  ERRORS_SHOWN = 5;
+  LOADER_SRC = 'C:\Projects\Loader2019';  // dl:ok hardcoded-absolute-path@b43c -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
+  DFM_DLL = 'tree-sitter-dfm.dll';
+  CLONE = 'CLIENT-Micronite2027.sqlite';
+  MSBUILD = 'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal ';
+  MODULE_PREFIX = 'dl-data-';
+  DATA_MODULES: array[0..1] of string = ('dl-data-fake.exe', 'dl-data-firebird.exe');
+  VERSION_UNIT = 'src\core\DRagLint.Core.Model.pas';
+  TEST_EXES: array[0..4] of string = ('V164RepoFacts', 'V164RepoDfm', 'V164RepoLookup', 'V165RepoExt', 'V165RepoExt2');
+
+procedure Say(const pLine: string);
+begin
+  TDLBReport.Say('[prepare] ' + pLine);
+end;
+
+constructor TDLBPrepare.Create(const pOpt: TDLBPrepareOptions);
+begin
+  inherited Create;
+  FOpt:= pOpt;
+  if FOpt.Exe = '' then FOpt.Exe:= Repo(DLB_BUILT_ENGINE);
+  if Length(FOpt.Only) > 0 then FOpt.SkipSelfIndex:= True;
+  FWork:= TPath.Combine(TPath.GetTempPath, Format('dlb-prepare-%d', [GetCurrentProcessId]));
+end;
+
+function TDLBPrepare.Repo(const pRel: string): string;
+begin
+  Result:= TPath.Combine(FOpt.Repo, pRel);
+end;
+
+function TDLBPrepare.Wants(const pStep: string): Boolean;
+begin
+  Result:= (Length(FOpt.Only) = 0) or MatchText(pStep, FOpt.Only);
+end;
+
+procedure TDLBPrepare.Need(const pRel: string; const pMake: TProc);
+begin
+  if TFile.Exists(Repo(pRel)) and not FOpt.Force then
+  begin
+    Say('ok      ' + pRel);
+    Exit;
+  end;
+  Say('building ' + pRel);
+  FLastLog:= '';
+  pMake();
+  if TFile.Exists(Repo(pRel)) then
+  begin
+    Say('created ' + pRel);
+    Exit;
+  end;
+  Say('MISSING ' + pRel);
+  FMissing:= FMissing + [ExtractFileName(pRel)];
+  if (FLastLog = '') or not TFile.Exists(FLastLog) then Exit;
+  var Shown: Integer:= 0;
+  for var L: string in TFile.ReadAllLines(FLastLog, TEncoding.ANSI) do
+    if (Shown < ERRORS_SHOWN) and TRegEx.IsMatch(L, 'Error|Fatal') then  // dl:ok regex-created-in-loop@c3a2 -- REVIEWED 2026-12-24 PSINFRA26: a short log or uses list, once per build; cost is not measurable
+    begin
+      Say('  ' + L);
+      Inc(Shown);
+    end;
+end;
+
+procedure TDLBPrepare.Wrapped(const pName, pCmd: string);
+begin
+  FLastLog:= TDLBBuild.Run(FWork, pName, FOpt.Repo, pCmd).LogFile;
+end;
+
+procedure TDLBPrepare.Engine(const pArgs: array of string);
+begin
+  if not TFile.Exists(FOpt.Exe) then
+  begin
+    Say('  engine not built: ' + FOpt.Exe + ' (run build\build_draglint_win64.bat)');
+    Exit;
+  end;
+  FLastLog:= TPath.Combine(FWork, 'engine.log');
+  var C: TDLBChild:= TDLBChild.Create;
+  try
+    C.Start(FOpt.Exe, pArgs, FOpt.Repo, FLastLog, FLastLog + '.err');
+    C.Wait(INFINITE);
+  finally
+    C.Free;
+  end;
+end;
+
+procedure TDLBPrepare.Artifacts;
+begin
+  if Wants('calls') then
+    Need('tests\calls.sqlite',
+      procedure
+      begin
+        if TFile.Exists(FOpt.Exe) and TFile.Exists(Repo('tests\calls.sqlite')) then TFile.Delete(Repo('tests\calls.sqlite'));  // dl:ok stat-gated-destructive@9618 -- REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
+        Engine(['index', Repo('tests\fixtures\Calls.pas'), '--db', Repo('tests\calls.sqlite')]);
+      end);
+  if Wants('stub') then
+    Need('tests\autotest\fixtures\lspproxy\Win64\Debug\LspStubServer.exe',
+      procedure
+      begin
+        var Src: string:= Repo('tests\autotest\fixtures\lspproxy');
+        var Dcu: string:= TPath.Combine(FWork, 'dcu-stub');
+        TDirectory.CreateDirectory(TPath.Combine(Src, 'Win64\Debug'));
+        TDirectory.CreateDirectory(Dcu);
+        Wrapped('stub', Format('dcc64 -NU"%s" -E"%s\Win64\Debug" -U"%s" "%s\LspStubServer.dpr"', [Dcu, Src, Src, Src]));
+      end);
+  if Wants('switch') then
+    Need('src\tools\lsp-switch\Win64\Debug\drag-lint-switch.exe',
+      procedure
+      begin
+        Wrapped('switch', MSBUILD + 'src\tools\lsp-switch\drag-lint-switch.dproj');
+      end);
+end;
+
+procedure TDLBPrepare.TestExes;
+begin
+  Need('src\tools\uri-handler\Win64\Debug\drag-lint-open.exe',
+    procedure
+    begin
+      Wrapped('open', MSBUILD + 'src\tools\uri-handler\drag-lint-open.dproj');
+    end);
+  for var Name: string in TEST_EXES do
+  begin
+    var Bat: string:= Format('build\_build_%s_%s_tests_local.bat', [Copy(Name, 1, Length('V164')).ToLower, Name.Substring(Length('V164')).ToLower]);
+    Need(Format('tests\%sTests.exe', [Name]),
+      procedure
+      begin
+        Wrapped(Name, 'call "' + Repo(Bat) + '"');
+      end);
+  end;
+  { the data modules the import-fields and ORM tests copy (v240fieldimp24, v260fieldimp26, v260intorm26) }
+  for var Module: string in DATA_MODULES do
+  begin
+    var Kind: string:= ChangeFileExt(Module, '').Substring(Length(MODULE_PREFIX));
+    var Dir: string:= 'src\tools\data-modules\' + Kind;
+    var Built: string:= Repo(Dir + '\Win64\Debug\' + Module);
+    { a module carries the engine's version and the engine refuses another one (E_MODULE_VERSION): one built before a bump goes }
+    if TFile.Exists(Built) and (TFile.GetLastWriteTime(Built) < TFile.GetLastWriteTime(Repo(VERSION_UNIT))) then
+    begin
+      Say('stale   ' + Module);
+      TFile.Delete(Built);
+    end;
+    Need(Dir + '\Win64\Debug\' + Module,
+      procedure
+      begin
+        Wrapped(Kind, Format('call "%s\build_%s.bat"', [Repo(Dir), Kind]));
+      end);
+  end;
+  for var Exe: string in ['DLTester1.exe', 'stub-engine.exe'] do { an older build can lack the second one }
+    Need('tests\dltester\Win64\Debug\' + Exe,
+      procedure
+      begin
+        TDLBBuild.Build(TDLBBuildOptions.Defaults(FOpt.Repo)); { Need reports the missing exe }
+      end);
+end;
+
+{ Optional data a twin skips without. A source that is not there is no error of this step: the battery lists it as INPUT-MISSING. }
+procedure TDLBPrepare.Inputs;  // dl:ok method-could-be-static@a663 -- REVIEWED 2026-12-24 PSINFRA26: one of the prepare steps, called like its siblings
+begin
+  var Root: string:= TDLBInputs.InputsRoot;
+  TDirectory.CreateDirectory(Root);
+  var Loader: string:= TPath.Combine(Root, 'Loader2019');
+  if TDirectory.Exists(Loader) then Say('ok      input Loader2019 copy')
+  else if TDirectory.Exists(LOADER_SRC) then
+  begin
+    TDirectory.Copy(LOADER_SRC, Loader);
+    Say('created input Loader2019 copy (' + Loader + ')');
+  end
+  else Say('MISSING-INPUT Loader2019 copy: ' + LOADER_SRC + ' is not there (CYC loader-gate twin will SKIP)');
+  var Old: string:= GetEnvironmentVariable('DRAGLINT_OLD_EXE');
+  if Old <> '' then Old:= TPath.Combine(ExtractFileDir(Old), DFM_DLL);
+  if TFile.Exists(TPath.Combine(Root, DFM_DLL)) then Say('ok      input old ' + DFM_DLL)
+  else if TFile.Exists(Old) then
+  begin
+    TFile.Copy(Old, TPath.Combine(Root, DFM_DLL));
+    Say('created input old ' + DFM_DLL + ' (from beside DRAGLINT_OLD_EXE)');
+  end
+  else Say('MISSING-INPUT old ' + DFM_DLL + ': no previous-release engine (DRAGLINT_OLD_EXE) to copy it from (grammar A/B twin will SKIP)');
+  if TFile.Exists(TPath.Combine(Root, CLONE)) then Say('ok      input ' + CLONE)
+  else Say(Format('MISSING-INPUT %s: owner-supplied frozen clone, put it in %s (checks that need it will SKIP)', [CLONE, Root]));
+end;
+
+procedure TDLBPrepare.SelfIndex;
+const
+  CLI_DB = 'src\cli\_D-RAG\drag-lint.sqlite';
+  PLUGIN_DB = 'src\delphi-plugin\_D-RAG\dclDragLintWizard.sqlite';
+begin
+  Need(CLI_DB,
+    procedure
+    begin
+      TDirectory.CreateDirectory(ExtractFileDir(Repo(CLI_DB)));
+      Engine(['index', '--project', Repo('src\cli\drag-lint.dproj'), '--db', Repo(CLI_DB)]);
+    end);
+  { refreshed on EVERY run, incrementally: with a stale index the menu guard refuses }
+  Say('refreshing ' + PLUGIN_DB + ' (plugin self-index, incremental)');
+  TDirectory.CreateDirectory(ExtractFileDir(Repo(PLUGIN_DB)));
+  Engine(['index', '--project', Repo('src\delphi-plugin\dclDragLintWizard.dproj'), '--db', Repo(PLUGIN_DB)]);
+  if TFile.Exists(Repo(PLUGIN_DB)) then Exit;
+  Say('MISSING plugin self-index');
+  FMissing:= FMissing + ['plugin self-index'];
+end;
+
+function TDLBPrepare.Run: Integer;
+begin
+  for var S: string in FOpt.Only do
+    if not MatchText(S, DLB_PREPARE_STEPS) then
+    begin
+      Say('--only: unknown step ' + S + ' (calls, stub, switch)');
+      Exit(EXIT_USAGE);
+    end;
+  TDLBEngine.NoErrorPopup;
+  TDirectory.CreateDirectory(FWork);
+  try
+    TDLBEngine.InitBuildOutput(FOpt.Exe, FOpt.Repo);
+    if TFile.Exists(FOpt.Exe) then
+    begin
+      var Lacks: TArray<string>:= TDLBEngine.MissingCompanions(FOpt.Exe);
+      if Length(Lacks) > 0 then raise EDLBEngine.CreateFmt('%s cannot start: missing beside it: %s', [FOpt.Exe, string.Join(', ', Lacks)]);
+    end;
+    if TDLBEngine.StageDeployed(FOpt.Repo, FOpt.KeepDeployedExe) then Say('staged this tree''s engine into third_party\dll-win64');
+    Artifacts;
+    if Length(FOpt.Only) = 0 then
+    begin
+      TestExes;
+      Inputs;
+    end;
+    if not FOpt.SkipSelfIndex then SelfIndex;
+  finally
+    TDirectory.Delete(FWork, True);
+  end;
+  if Length(FMissing) = 0 then
+  begin
+    Say('all battery prerequisites present');
+    Exit(EXIT_OK);
+  end;
+  Say('MISSING: ' + string.Join(', ', FMissing) + ' -- guards that need them will fail');
+  Result:= EXIT_MISSING;
+end;
+
+end.

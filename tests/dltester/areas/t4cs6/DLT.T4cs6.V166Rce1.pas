@@ -1,6 +1,6 @@
 unit DLT.T4cs6.V166Rce1;
 
-/// <summary>Twin of run_v166_RCE1.ps1 (1.66 lane RC-E, first unit): the coded rules hardcoded-crypto-key, raise-in-except-without-inner (ON by default since 1.67) and regex-redos-literal (OFF by default) on tests\fixtures\v166\rce1. A fixture line that must report carries "// FIRE rule": each rule fires on every FIRE line when named, stays silent elsewhere, is silent in a plain lint-all unless ON by default (then it fires on exactly its FIRE lines), is listed by `rules --json` with its category, severity and default_enabled; createprocess-unquoted-path stays dropped.</summary>
+/// <summary>Twin of run_v166_RCE1.ps1 (1.66 lane RC-E, first unit): the coded rules hardcoded-crypto-key, raise-in-except-without-inner (ON by default since 1.67) and regex-redos-literal (OFF by default) on tests\fixtures\v166\rce1. A fixture line that must report carries "// FIRE rule": each rule fires on every FIRE line when named, stays silent elsewhere, is silent in a plain lint-all unless ON by default (then it fires on exactly its FIRE lines), is listed by `rules --json` with its category, severity and default_enabled; createprocess-unquoted-path, dropped in 1.66, is listed as an OFF rule since 2.6 and draws nothing in the plain run.</summary>
 /// <remarks>The runner's Check count (27 on the shipped fixture) = the test count, 1:1; the per-FIRE-line check ids are built from the fixture at registration. The shared run lives in TT4cs6.RceRun. The engine is spawned. Category t4cs6.</remarks>
 
 interface

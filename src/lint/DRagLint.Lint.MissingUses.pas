@@ -475,8 +475,9 @@ var
   begin
     if FidOf.TryGetValue(LowerCase(AUnit), Result) then Exit;
     Result:= 0;
-    for var S: TSymbol in AStore.FindSymbolsByExactName(AUnit) do
-      if (S.Kind = skUnit) and SameText(S.Name, AUnit) then
+    { any letter case: the exact lookup never sees `uAlpha` for the entry `UALPHA` when another symbol is spelled so }
+    for var S: TSymbol in AStore.FindSymbolsByNameOfKinds(AUnit, [skUnit]) do
+      if SameText(S.Name, AUnit) then
       begin
         Result:= S.FileId;
         Break;
@@ -610,8 +611,8 @@ var
   begin
     for var Pfx: string in SCOPES do
       for var St: ISymbolStore in Stores do
-        for var S: TSymbol in St.FindSymbolsByExactName(Pfx + AEntry) do
-          if (S.Kind = skUnit) and SameText(S.Name, Pfx + AEntry) then Exit(True);
+        for var S: TSymbol in St.FindSymbolsByNameOfKinds(Pfx + AEntry, [skUnit]) do { any letter case, as InfoOf }
+          if SameText(S.Name, Pfx + AEntry) then Exit(True);
     Result:= False;
   end;
 

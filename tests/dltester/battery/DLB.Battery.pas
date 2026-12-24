@@ -1,13 +1,10 @@
 unit DLB.Battery;
 
-/// <summary>THE battery, in Delphi: the port of tests\run_battery.ps1 (DESIGN.txt).</summary>
-/// <remarks>Same denominator, same filters, same per-runner budget, same log names, same
-/// results.csv, same summary and banners, same exit codes (0 green, 1 a FAIL / TIMEOUT or a TEMP
-/// growth, 2 nothing selected / bad arguments / refused old engine). Every child runs in its own
-/// Job Object (DLB.Spawn): a timeout kills the whole tree, and a runner's leftovers die when it
-/// ends. Single-threaded scheduler: WaitForMultipleObjects in 500 ms slices.
-/// Steps still run by pwsh.exe (explicit full path, never a shell association): every run_*.ps1
-/// runner and tests\autotest\prepare_battery.ps1.</remarks>
+/// <summary>THE battery: runs every run_*.ps1 runner that is left under tests\ and the shards of DLTester.</summary>
+/// <remarks>Exit codes: 0 green, 1 a FAIL / TIMEOUT or a TEMP growth, 2 nothing selected / bad arguments / refused, 77 nothing passed (all skipped). Every
+/// child runs in its own Job Object (DLB.Spawn): a timeout kills the whole tree, and a runner's leftovers die when it
+/// ends. Single-threaded scheduler: WaitForMultipleObjects in 500 ms slices. The runners are started with pwsh.exe
+/// (explicit full path, never a shell association); preparing, building and the tester shards are native.</remarks>
 
 interface
 
@@ -18,16 +15,18 @@ uses
   DLB.Discover,
   DLT.TempGrowth,
   DLB.Inputs,
+  DLB.Load,  // dl:ok uses-global-census@b5f5 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
+  DLB.Tester,  // dl:ok uses-global-census@fa7e -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.Tree;
 
 type
-  /// <summary>Command-line options (run_battery.ps1 parameters, DESIGN.txt section 2).</summary>
+  /// <summary>Command-line options.</summary>
   TDLBOptions = record
     /// <summary>Repo root; '' = found above the exe.</summary>
     Repo: string;
-    /// <summary>-Include patterns (already split).</summary>
+    /// <summary>--include patterns (already split).</summary>
     Include: TArray<string>;
-    /// <summary>-Exclude patterns (already split).</summary>
+    /// <summary>--exclude patterns (already split).</summary>
     Exclude: TArray<string>;
     /// <summary>Per-runner budget in seconds.</summary>
     TimeoutSec: Integer;
@@ -39,7 +38,7 @@ type
     HeartbeatMin: Double;
     /// <summary>Log folder; '' = %TEMP%\draglint_battery_&lt;stamp&gt;.</summary>
     LogDir: string;
-    /// <summary>Skip tests\autotest\prepare_battery.ps1.</summary>
+    /// <summary>Skip the prepare step.</summary>
     SkipPrepare: Boolean;
     /// <summary>Run although a prerequisite of battery-inputs.tsv is missing (default: refuse with one list).</summary>
     AllowMissingPrereqs: Boolean;
@@ -47,8 +46,14 @@ type
     StrictInputs: Boolean;
     /// <summary>Previous-release engine; '' = resolved.</summary>
     OldExe: string;
-    /// <summary>True = shard DLTester natively instead of running run_dltester.ps1.</summary>
-    NativeDLTester: Boolean;
+    /// <summary>release, weekly or all; '' = release, or all when Include names the runners.</summary>
+    Tier: string;
+    /// <summary>File that lists runners proven by their Delphi twin; they are left out.</summary>
+    SkipVerified: string;
+    /// <summary>Use the tester exe that is there instead of building it first.</summary>
+    NoBuild: Boolean;
+    /// <summary>DLTester categories the run leaves out.</summary>
+    ExcludeCategories: TArray<string>;
     /// <summary>DLTester shards in flight.</summary>
     ShardJobs: Integer;
     /// <summary>Per-shard cap in minutes.</summary>
@@ -57,11 +62,11 @@ type
     Tester: string;
     /// <summary>Only these DLTester categories (no catch-all).</summary>
     Categories: TArray<string>;
-    /// <summary>DLTester shards that run in a window station of their own (DLT.OwnStation); 'all' = every shard.</summary>
+    /// <summary>More shards for a window station of their own; the GUI areas always get one. all = every shard, none = no shard.</summary>
     OwnStation: TArray<string>;
     /// <summary>pwsh.exe; '' = found on PATH.</summary>
     Pwsh: string;
-    /// <summary>The defaults of run_battery.ps1.</summary>
+    /// <summary>The defaults.</summary>
     /// <returns>Options with every default set.</returns>
     class function Defaults: TDLBOptions; static;
     /// <summary>Parses the command line.</summary>
@@ -83,6 +88,12 @@ type
     Skip: Integer;
     /// <summary>Jobs that produced no result.</summary>
     Dropped: Integer;
+    /// <summary>The exit code of a run with these counts.</summary>
+    /// <param name="pGrowthOk">No work folder was left in TEMP.</param>
+    /// <param name="pIncomplete">An optional input was missing.</param>
+    /// <param name="pStrict">--strict-inputs.</param>
+    /// <returns>1 for a failure, a timeout, a left folder, or an incomplete strict run; 77 when nothing passed (a skip is not a pass); else 0.</returns>
+    function ExitCode(pGrowthOk, pIncomplete, pStrict: Boolean): Integer;
   end;
 
   /// <summary>One battery run.</summary>
@@ -97,6 +108,7 @@ type
     FSw: TStopwatch;
     FBeatEvery: Double;
     FLastBeat: TStopwatch;
+    FLoad: TDLBLoad;
     FBeats: Integer;
     FDone: Integer;
     FTotal: Integer;
@@ -108,21 +120,22 @@ type
     FGit: TDLBGitFacts;
     FLogDir: string;
     FEffective: Integer;
-    FTesterExe: string;
     FShardCount: Integer;
+    FFilterLines: TArray<string>;
     FGrowth: TDLTempGrowth;
     FInputRows: TArray<TDLBInputRow>;
-    FCapsText: string;
     FMissingInputs: TArray<TDLBInputRow>;
     FInputSkips: TArray<string>;
     function SetUpEnvironment: Integer;
-    procedure Enumerate;
+    procedure Prepare;
+    function Enumerate: Integer;
+    function FilterTier: Integer;
+    function FilterVerified: Integer;
     function PrintHeader: Boolean;
     procedure PrintSuites;
     procedure PrintPreconditions;
     function CheckInputs: Boolean;
     procedure PrintInputCategory;
-    procedure AddShardJobs;
     procedure BuildJobs;
     procedure RunJobs;
     function Count: TDLBCounts;
@@ -130,10 +143,11 @@ type
     function Summarize: Integer;
     procedure StartJob(pJob: TDLBJob);
     procedure ReapJob(pJob: TDLBJob; pKilled: Boolean);
-    procedure ReapShard(pJob: TDLBJob);
-    function Heartbeat(pCurrent: TDLBJob): Boolean;
+    procedure RunTester(pJob: TDLBJob);
+    procedure AddShardRow(pShard: TDLBShard);
+    procedure PrintTests;
+    function Heartbeat(const pRunning: string): Boolean;
     procedure RunPhase(pSet: TList<TDLBJob>; pConcurrency: Integer; const pStyle: string);
-    function RunPwshEcho(const pScript: string; const pArgs: array of string; pEcho: Boolean; out pText: string): Integer;
     procedure SweepRunnerTemp(pPid: Cardinal);
   public
     /// <summary>A run with pOpt.</summary>
@@ -148,7 +162,7 @@ type
 
 const
   /// <summary>Driver version printed in the header.</summary>
-  DLB_VERSION = '1.0';
+  DLB_VERSION = '2.0';
 
 implementation
 
@@ -161,14 +175,17 @@ uses
   System.RegularExpressions,
   System.StrUtils,
   System.Generics.Defaults,
+  DLB.Engine,  // dl:ok uses-global-census@0dd2 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.Glob,
+  DLB.Prepare,
+  DLB.Report,
   DLB.Spawn,
-  DLB.Report;
+  DLB.TestXml,
+  DLB.Tiers;  // dl:ok uses-global-census@eddf -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
 
 const
   SLICE_MS = 500;
-  EXIT_SKIP = 77;
-  SKIP_PREFIX = 'DLT.Skip: ';  { DLT.RunLogger.DLT_SKIP_PREFIX, kept here: DLBattery does not link the tester units }
+  GO_ON = -1;
   EXIT_GREEN = 0;
   EXIT_RED = 1;
   EXIT_REFUSED = 2;
@@ -178,17 +195,13 @@ const
   DEFAULT_TIMEOUT_SEC = 600;
   DEFAULT_HEARTBEAT_MIN = 10;
   DEFAULT_SHARD_JOBS = 4;
-  DEFAULT_SHARD_TIMEOUT_MIN = 30;
+  DEFAULT_SHARD_TIMEOUT_MIN = 60;
   JOBS_BUDGET_FACTOR = 2;
   STYLE_SERIAL = 'serial';
   STYLE_PARALLEL = 'parallel';
   STYLE_QUARANTINE = 'quarantine';
-  STYLE_SHARD = 'shard';
-  DLTESTER_RUNNER = 'tests/dltester/run_dltester.ps1';
   SUITE_WIDTH = 16;
   SERIAL_WIDTH = 56;
-  { the dev machines' Graphviz (run_battery.ps1 uses the same folder) }
-  DEV_GRAPHVIZ = 'C:\Projects\GraphWiz';
 
 procedure Say(const pLine: string);
 begin
@@ -223,7 +236,7 @@ begin
   Result.HeartbeatMin:= DEFAULT_HEARTBEAT_MIN;
   Result.ShardJobs:= DEFAULT_SHARD_JOBS;
   Result.ShardTimeoutMin:= DEFAULT_SHARD_TIMEOUT_MIN;
-  Result.Tester:= 'DLTester1';
+  Result.Tester:= DLB_DEFAULT_TESTER;
 end;
 
 class function TDLBOptions.Parse(const pArgs: TArray<string>; out pOpts: TDLBOptions): string;
@@ -268,12 +281,15 @@ begin
       else if A = '--allow-missing-prereqs' then pOpts.AllowMissingPrereqs:= True
       else if A = '--strict-inputs' then pOpts.StrictInputs:= True
       else if A = '--old-exe' then pOpts.OldExe:= Value
-      else if A = '--dltester' then
+      else if A = '--tier' then
       begin
-        var S: string:= Value.ToLower;
-        if (S <> 'native') and (S <> 'runner') then raise EArgumentException.Create('--dltester: native or runner');
-        pOpts.NativeDLTester:= S = 'native';
+        pOpts.Tier:= Value.ToLower;
+        if not MatchStr(pOpts.Tier, [DLB_TIER_RELEASE, DLB_TIER_WEEKLY, DLB_TIER_ALL]) then
+          raise EArgumentException.Create('--tier: release, weekly or all');
       end
+      else if A = '--skip-verified' then pOpts.SkipVerified:= Value
+      else if A = '--no-build' then pOpts.NoBuild:= True
+      else if A = '--exclude-categories' then pOpts.ExcludeCategories:= SplitPatterns([Value])
       else if A = '--shard-jobs' then pOpts.ShardJobs:= Max(1, IntValue)
       else if A = '--shard-timeout-min' then pOpts.ShardTimeoutMin:= IntValue
       else if A = '--tester' then pOpts.Tester:= Value
@@ -295,75 +311,33 @@ begin
   inherited Create;
   FOpt:= pOpt;
   FJobs:= TObjectList<TDLBJob>.Create(True);
+  FLoad:= TDLBLoad.Create(DLB_LOAD_WINDOW_MS);
 end;
 
 destructor TDLBattery.Destroy;
 begin
   FGrowth.Free;
   FJobs.Free;
+  FLoad.Free;
   inherited;
-end;
-
-function TDLBattery.RunPwshEcho(const pScript: string; const pArgs: array of string; pEcho: Boolean; out pText: string): Integer;
-begin
-  Inc(FExternal);
-  var OutFile: string:= TPath.Combine(TPath.GetTempPath, Format('dlb-pwsh-%d-%s.txt', [GetCurrentProcessId,
-    TGUID.NewGuid.ToString.Substring(1, 8)]));
-  var Args: TArray<string>:= ['-NoProfile', '-File', pScript];
-  for var A: string in pArgs do Args:= Args + [A];
-  var C: TDLBChild:= TDLBChild.Create;
-  try
-    C.Start(FPwsh, Args, FRepo, OutFile, OutFile + '.err');
-    C.Wait(INFINITE);
-    Result:= C.ExitCode;
-  finally
-    C.Free;
-  end;
-  pText:= '';
-  for var F: string in [OutFile, OutFile + '.err'] do
-    if TFile.Exists(F) then
-    begin
-      pText:= pText + TFile.ReadAllText(F, TEncoding.UTF8);
-      System.SysUtils.DeleteFile(F);
-    end;
-  if pEcho and (Trim(pText) <> '') then TDLBReport.Say(TrimRight(pText));
 end;
 
 procedure TDLBattery.SweepRunnerTemp(pPid: Cardinal);
 begin
-  { Remove-RunnerTempDirs: a runner killed on timeout never reaches its finally; drop its drag-lint-*-<pid> dirs. }
-  for var Root: string in [TPath.GetTempPath, GetEnvironmentVariable('LOCALAPPDATA')] do
-  begin
-    if (Root = '') or not TDirectory.Exists(Root) then Continue;
-    for var D: string in TDirectory.GetDirectories(Root, Format('drag-lint-*-%d', [pPid])) do
-      try
-        TDirectory.Delete(D, True);
-      except
-        on E: Exception do TDLBReport.Say(Format('      (runner temp dir left behind, locked: %s -- %s)', [D, E.Message]));
-      end;
-  end;
+  var Locked: TArray<string>;
+  TDLBTree.RemoveRunnerTemp(pPid, TArray<string>.Create(TPath.GetTempPath, GetEnvironmentVariable('LOCALAPPDATA')), Locked);
+  for var L: string in Locked do TDLBReport.Say('      (runner temp dir left behind, locked: ' + L + ')');
 end;
 
 procedure TDLBattery.StartJob(pJob: TDLBJob);
 begin
   pJob.Child:= TDLBChild.Create;
   try
-    if pJob.Kind = jkRunner then
-    begin
-      Inc(FExternal);
-      var Args: TArray<string>:= ['-NoProfile', '-NonInteractive', '-File', pJob.FullPath];
-      if pJob.NeedsExe then Args:= Args + ['-Exe', TPath.Combine(FRepo, 'src\cli\Win64\Debug\drag-lint.exe')];
-      { CWD = the repo root: the deliberate worst case (run_battery.ps1 explains why; do not "fix" it) }
-      pJob.Child.Start(FPwsh, Args, FRepo, pJob.LogFile, pJob.LogFile + '.err');
-    end
-    else
-    begin
-      TDirectory.CreateDirectory(pJob.WorkDir);
-      var ShardArgv: TArray<string>:= ['--exitbehavior:Continue', '--xml:' + pJob.XmlPath];
-      ShardArgv:= ShardArgv + pJob.ShardArgs;
-      pJob.Child.Start(pJob.FullPath, ShardArgv,
-        pJob.WorkDir, pJob.LogFile, pJob.LogFile + '.err');
-    end;
+    Inc(FExternal);
+    var Args: TArray<string>:= ['-NoProfile', '-NonInteractive', '-File', pJob.FullPath];
+    if pJob.NeedsExe then Args:= Args + ['-Exe', TPath.Combine(FRepo, DLB_BUILT_ENGINE)];
+    { CWD = the repo root, the deliberate worst case: a runner that depends on its own folder must fail here }
+    pJob.Child.Start(FPwsh, Args, FRepo, pJob.LogFile, pJob.LogFile + '.err');
   except
     on E: EOSError do
     begin
@@ -375,51 +349,77 @@ begin
   end;
 end;
 
-procedure TDLBattery.ReapShard(pJob: TDLBJob);
+procedure TDLBattery.AddShardRow(pShard: TDLBShard);
 begin
-  pJob.ShardPass:= 0;
-  pJob.ShardFail:= 0;
-  { DLT.RunLogger names every test that passed without checking anything on stderr (the NUnit XML shows a plain Success) }
-  var Skipped: TArray<string>:= nil;
-  if TFile.Exists(pJob.LogFile + '.err') then
-    for var E: string in TFile.ReadAllLines(pJob.LogFile + '.err') do
-      if E.StartsWith(SKIP_PREFIX) then
-        Skipped:= Skipped + [E.Substring(Length(SKIP_PREFIX)).Replace(#9, '  ')];
-  var Failed: TArray<string>:= nil;
-  if TFile.Exists(pJob.XmlPath) then
-    for var M: TMatch in TRegEx.Matches(TFile.ReadAllText(pJob.XmlPath), '<test-case\b([^>]*)>') do
-    begin
-      var Attrs: string:= M.Groups[1].Value;
-      var Ok: Boolean:= TRegEx.IsMatch(Attrs, '\bresult="Success"', [roIgnoreCase]) or
-        TRegEx.IsMatch(Attrs, '\bsuccess="True"', [roIgnoreCase]);
-      if Ok then Inc(pJob.ShardPass)
-      else
+  var J: TDLBJob:= TDLBJob.Create;
+  FJobs.Add(J);
+  Inc(FShardCount);
+  J.Kind:= jkShard;
+  J.Rel:= TDLBDiscover.TesterItem(FOpt.Tester) + '#' + pShard.Name;
+  J.Name:= FOpt.Tester + '.exe';
+  J.Budget:= pShard.CapMin * SEC_PER_MIN;
+  J.State:= pShard.State;
+  J.ExitCode:= pShard.ExitCode;
+  J.Seconds:= pShard.Seconds;
+  J.LogFile:= pShard.Log;
+  J.TestPass:= pShard.Pass;
+  J.TestFail:= pShard.Fail;
+  J.TestSkip:= pShard.Skip;
+  for var C: TDLBTestCase in pShard.Cases do
+  begin
+    var Inp: string:= if C.Verdict = tvSkip then TDLBInputs.SkipInput(FInputRows, C.Name + '  ' + C.Text) else '';
+    if Inp <> '' then FInputSkips:= FInputSkips + [Format('%s :: %s  %s', [Inp, C.Name, C.Text])];
+  end;
+end;
+
+procedure TDLBattery.RunTester(pJob: TDLBJob);
+var
+  R: TDLBTesterRun;
+begin
+  Say('');
+  Say(Format('=== %s: %d shard(s) at a time, cap %d min each (battery\shard-caps.tsv can raise it) ===', [FOpt.Tester, FOpt.ShardJobs, FOpt.ShardTimeoutMin]));
+  var O: TDLBTestOptions:= TDLBTestOptions.Defaults(FRepo);
+  O.Tester:= FOpt.Tester;
+  O.Categories:= FOpt.Categories;
+  O.ExcludeCategories:= FOpt.ExcludeCategories;
+  O.OwnStation:= FOpt.OwnStation;
+  O.NoBuild:= FOpt.NoBuild;
+  O.Quiet:= True;
+  O.TimeoutMin:= FOpt.ShardTimeoutMin;
+  O.ShardJobs:= FOpt.ShardJobs;
+  O.WorkDir:= TPath.Combine(FLogDir, 'dltester');
+  var Before: Integer:= FTotal - 1;
+  R:= TDLBTesterRun.Create(O);
+  try
+    var Code: Integer:= R.MakePlan;
+    FTotal:= Before + R.Shards.Count;
+    R.OnTick:=
+      procedure(pWhat: string)
       begin
-        Inc(pJob.ShardFail);
-        Failed:= Failed + [TRegEx.Match(Attrs, '\bname="([^"]*)"').Groups[1].Value];
+        FLoad.Sample;
+        FDone:= 0;
+        for var S: TDLBShard in R.Shards do
+          if S.State <> '' then Inc(FDone);
+        Heartbeat(pWhat);
       end;
+    if Code = GO_ON then Code:= R.Execute;
+    var Ran: Boolean:= False;
+    for var S: TDLBShard in R.Shards do Ran:= Ran or (S.State <> '');
+    if Ran then
+    begin
+      for var S: TDLBShard in R.Shards do AddShardRow(S);
+      FDone:= R.Shards.Count;
+      FJobs.Remove(pJob); { its shards stand for it }
+      Exit;
     end;
-  var Total: Integer:= pJob.ShardPass + pJob.ShardFail;
-  Dec(pJob.ShardPass, Length(Skipped));
-  var Line: string:= Format('DLTESTER %s shard=%s tests=%d pass=%d fail=%d seconds=%s skip=%d', [FOpt.Tester, pJob.ShardName,
-    Total, pJob.ShardPass, pJob.ShardFail, TDLBReport.N1(pJob.Seconds), Length(Skipped)]);
-  if pJob.State = 'TIMEOUT' then Exit;
-  if not TFile.Exists(pJob.XmlPath) then
-  begin
-    TDLBReport.Say(Format('[FAIL] %s shard=%s  exit=%s, wrote no XML: its tests did not run', [FOpt.Tester, pJob.ShardName, pJob.ExitCode]));
     pJob.State:= 'FAIL';
-    Exit;
+    pJob.ExitCode:= Code.ToString;
+    TFile.WriteAllText(pJob.LogFile, 'DLBattery: no shard was started; the reason is the FATAL line of the console output' + sLineBreak);
+    FTotal:= Before + 1;
+    FDone:= 1;
+  finally
+    R.Free;
   end;
-  for var F: string in Failed do TDLBReport.Say(Format('[FAIL] %s  (shard %s; detail in %s)', [F, pJob.ShardName, pJob.LogFile]));
-  for var S: string in Skipped do
-  begin
-    var Inp: string:= TDLBInputs.SkipInput(FInputRows, S);
-    if Inp <> '' then FInputSkips:= FInputSkips + [Inp + ' :: ' + S];
-    TDLBReport.Say('[SKIP] ' + S + (if Inp <> '' then '  <-- INPUT-MISSING: ' + Inp else ''));
-  end;
-  TDLBReport.Say(Line);
-  TFile.AppendAllText(pJob.LogFile, Line + sLineBreak);
-  if (pJob.ShardFail > 0) or (pJob.ExitCode <> '0') then pJob.State:= 'FAIL' else pJob.State:= 'PASS';
 end;
 
 procedure TDLBattery.ReapJob(pJob: TDLBJob; pKilled: Boolean);
@@ -434,18 +434,17 @@ begin
   begin
     pJob.ExitCode:= IntToStr(pJob.Child.ExitCode);
     if pJob.Child.ExitCode = 0 then pJob.State:= 'PASS'
-    else if pJob.Child.ExitCode = EXIT_SKIP then pJob.State:= 'SKIP'
+    else if pJob.Child.ExitCode = DLB_EXIT_SKIP then pJob.State:= 'SKIP'
     else pJob.State:= 'FAIL';
     pJob.Leftovers:= pJob.Child.ActiveProcesses;
   end;
   var Pid: Cardinal:= pJob.Child.Pid;
   FreeAndNil(pJob.Child); { job close: whatever the runner left running dies here }
   SweepRunnerTemp(Pid);
-  if pJob.Kind = jkShard then ReapShard(pJob);
   Inc(FDone);
 end;
 
-function TDLBattery.Heartbeat(pCurrent: TDLBJob): Boolean;
+function TDLBattery.Heartbeat(const pRunning: string): Boolean;
 begin
   Result:= False;
   if FBeatEvery <= 0 then Exit;
@@ -460,14 +459,11 @@ begin
     Eta:= Format('%s min remaining (est), finish ~%s', [TDLBReport.N1(Remain / SEC_PER_MIN),
       FormatDateTime('hh:nn', IncSecond(Now, Round(Remain)))]);
   end;
-  var Running: string:= '(none)';
-  if (pCurrent <> nil) and (pCurrent.Child <> nil) then
-    Running:= Format('%s  (%ss so far, budget %ds)', [pCurrent.Rel, FormatFloat('0', pCurrent.Child.ElapsedMs / MS_PER_SEC),
-      pCurrent.Budget]);
   TDLBReport.Banner(Format('BATTERY STILL RUNNING -- heartbeat #%d', [FBeats]), [
     'elapsed   : ' + TDLBReport.N1(Elapsed / SEC_PER_MIN) + ' min',
     Format('progress  : %d of %d runners done, %d remaining', [FDone, FTotal, FTotal - FDone]),
-    'running   : ' + Running,
+    'running   : ' + pRunning,
+    'load      : ' + FLoad.Text,
     'eta       : ' + Eta,
     'This run is NOT finished. Do not type the next command yet.']);
   Result:= True;
@@ -508,6 +504,7 @@ begin
       SetLength(Handles, Running.Count);
       for var I: Integer:= 0 to Running.Count - 1 do Handles[I]:= Running[I].Child.ProcessHandle;
       WaitForMultipleObjects(Length(Handles), @Handles[0], False, SLICE_MS);
+      FLoad.Sample;
       for var J: TDLBJob in Running.ToArray do
       begin
         var Ended: Boolean:= J.Child.Wait(0);
@@ -526,7 +523,8 @@ begin
         if J.Leftovers > 0 then
           TDLBReport.Say(Format('      (%s left %d process(es) running -- killed with its job)', [J.Rel, J.Leftovers]));
       end;
-      if (Running.Count > 0) and Heartbeat(Running[0]) and (pStyle = STYLE_SERIAL) then
+      if (Running.Count > 0) and Heartbeat(Format('%s  (%ds so far, budget %ds)', [Running[0].Rel, Running[0].Child.ElapsedMs div MS_PER_SEC,
+        Running[0].Budget])) and (pStyle = STYLE_SERIAL) then
         TDLBReport.SayNoNewline(Format('[%s/%d] %s ... ', [PadLeft(IntToStr(N), 3), pSet.Count, Running[0].Rel]));
     end;
   finally
@@ -543,31 +541,12 @@ begin
   if FRepo = '' then FRepo:= TDLBTree.FindRepo(ExtractFilePath(ParamStr(0)));
   if FRepo = '' then
   begin
-    TDLBReport.Say('DLBattery: no repo (tests\run_battery.ps1) above the exe; pass --repo <dir>');
+    TDLBReport.Say('DLBattery: no repo (tests\dltester\battery\DLBattery.dpr) above the exe; pass --repo <dir>');
     Exit(EXIT_REFUSED);
   end;
   FRepo:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(FRepo));
   FPwsh:= TDLBChild.FindOnPath(if FOpt.Pwsh <> '' then FOpt.Pwsh else 'pwsh.exe');
-  if FPwsh = '' then
-  begin
-    TDLBReport.Say('DLBattery: pwsh.exe (PowerShell 7) not found -- the not-yet-twinned runners need it; pass --pwsh <path>');
-    Exit(EXIT_REFUSED);
-  end;
-  { 1.67 INT: hand the dev Graphviz to the engine and its children when the caller set none (run_battery.ps1 does
-    the same with the same dev folder; the engine itself looks under %ProgramFiles%) }
-  if GetEnvironmentVariable('DRAGLINT_DOT') = '' then
-  begin
-    var Dots: TArray<string>:= [TPath.Combine(DEV_GRAPHVIZ, 'dot.exe')];
-    if TDirectory.Exists(DEV_GRAPHVIZ) then
-      for var D: string in TDirectory.GetDirectories(DEV_GRAPHVIZ) do Dots:= Dots + [TPath.Combine(D, 'bin\dot.exe')];
-    for var D: string in Dots do
-      if TFile.Exists(D) then
-      begin
-        SetEnv('DRAGLINT_DOT', D);
-        TDLBReport.Say('NOTE: DRAGLINT_DOT unset -- using the dev Graphviz ' + D);
-        Break;
-      end;
-  end;
+  UseDevGraphviz;
   SetEnv('DRAGLINT_LAYOUT', 'v1');
   if not FOpt.List then
   begin
@@ -582,38 +561,108 @@ begin
     else TDLBReport.Say('  WARNING: no previous-release engine found (no rel-* release folder in the temp root); ' +
       'old-vs-new runners will SKIP/FAIL');
   end;
-  if (not FOpt.List) and (not FOpt.SkipPrepare) and (GetEnvironmentVariable('DRAGLINT_BATTERY_PREPARED') = '') then
-  begin
-    SetEnv('DRAGLINT_BATTERY_PREPARED', '1');
-    var PrepText: string;
-    if RunPwshEcho(TPath.Combine(FRepo, 'tests\autotest\prepare_battery.ps1'), [], True, PrepText) <> 0 then
-      TDLBReport.Say('prepare_battery: some prerequisites are missing; guards that need them will fail.');
+end;
+
+procedure TDLBattery.Prepare;
+var
+  O: TDLBPrepareOptions;
+begin
+  if FOpt.SkipPrepare or (GetEnvironmentVariable('DRAGLINT_BATTERY_PREPARED') <> '') then Exit;
+  SetEnv('DRAGLINT_BATTERY_PREPARED', '1');
+  O:= Default(TDLBPrepareOptions);
+  O.Repo:= FRepo;
+  var P: TDLBPrepare:= TDLBPrepare.Create(O);
+  try
+    try
+      if P.Run <> EXIT_GREEN then Say('prepare: some prerequisites are missing; checks that need them will fail.');
+    except
+      on E: Exception do Say('prepare: ' + E.Message);
+    end;
+  finally
+    P.Free;
   end;
 end;
 
-procedure TDLBattery.Enumerate;
+function TDLBattery.FilterTier: Integer;
+var
+  Rows, Row: TArray<TDLBTierRow>;
 begin
-  FAll:= TDLBDiscover.AllRunners(FRepo);
-  var ExcludePats: TArray<string>:= ['tests/run_battery.ps1'] + FOpt.Exclude;
+  Result:= GO_ON;
+  var Tier: string:= FOpt.Tier;
+  if Tier = '' then Tier:= if Length(FOpt.Include) > 0 then DLB_TIER_ALL else DLB_TIER_RELEASE;
+  if Tier = DLB_TIER_ALL then
+  begin
+    FFilterLines:= FFilterLines + ['  --tier                                           : all' +
+      (if FOpt.Tier = '' then ' (--include names the runners; pass --tier to filter)' else '')];
+    Exit;
+  end;
+  var F: string:= TPath.Combine(FRepo, 'tests\battery-tiers.tsv');
+  if not TFile.Exists(F) then
+  begin
+    Say(Format('  ERROR: --tier %s needs the tier manifest %s; it is missing. Use --tier all for the whole battery.', [Tier, F]));
+    Exit(EXIT_REFUSED);
+  end;
+  Rows:= TDLBTiers.Parse(TFile.ReadAllText(F));
+  var Kept: TArray<string>:= nil;
+  var Unlisted: TArray<string>:= nil;
+  for var K: string in FKept do
+  begin
+    Row:= nil;
+    for var R: TDLBTierRow in Rows do
+      if SameText(R.Runner, K) then Row:= [R];
+    if Length(Row) = 0 then Unlisted:= Unlisted + [K];
+    if (Length(Row) = 0) or (Row[0].Tier = Tier) then Kept:= Kept + [K];
+  end;
+  FFilterLines:= FFilterLines + [Format('  --tier %s : runners skipped by tier = %d (the other tier in tests\battery-tiers.tsv)', [Tier, Length(FKept) - Length(Kept)])];
+  for var U: string in Unlisted do
+    FFilterLines:= FFilterLines + [Format('  WARNING: %s has no tier in tests\battery-tiers.tsv -- it runs in every tier; classify it: DLBattery.exe tiers --add-missing', [U])];
+  FKept:= Kept;
+end;
+
+function TDLBattery.FilterVerified: Integer;
+begin
+  Result:= GO_ON;
+  if FOpt.SkipVerified = '' then Exit;
+  if not TFile.Exists(FOpt.SkipVerified) then
+  begin
+    Say('  ERROR: --skip-verified file not found: ' + FOpt.SkipVerified);
+    Exit(EXIT_REFUSED);
+  end;
+  var Listed: TArray<string>:= nil;
+  for var L: string in TFile.ReadAllLines(FOpt.SkipVerified) do
+  begin
+    var T: string:= L.Trim.Replace('\', '/');
+    if (T = '') or T.StartsWith('#') then Continue;
+    { an absolute path of any tree counts from its tests folder on }
+    var P: Integer:= T.ToLower.LastIndexOf('/tests/') + 1;
+    if (P > 0) and not T.StartsWith('tests/', True) then T:= T.Substring(P);
+    if not MatchText(T, Listed) then Listed:= Listed + [T];
+  end;
+  var Kept: TArray<string>:= nil;
+  for var K: string in FKept do
+    if not MatchText(K, Listed) then Kept:= Kept + [K];
+  var Left: Integer:= Length(FKept) - Length(Kept);
+  FFilterLines:= FFilterLines + [Format('  --skip-verified %s : skipped %d runner(s) proven by their Delphi twin', [FOpt.SkipVerified, Left]),
+    Format('  --skip-verified listed runners not found in this selection : %d', [Length(Listed) - Left])];
+  FKept:= Kept;
+end;
+
+function TDLBattery.Enumerate: Integer;
+begin
+  FAll:= TDLBDiscover.BatteryItems(FRepo, FOpt.Tester);
   FKept:= nil;
   FExcluded:= 0;
-  for var F: string in FAll do
-  begin
-    var Rel: string:= TDLBDiscover.RelPath(FRepo, F);
-    if MatchesAny(Rel, ExcludePats) then Inc(FExcluded)
-    else if (Length(FOpt.Include) = 0) or MatchesAny(Rel, FOpt.Include) then FKept:= FKept + [F];
-  end;
+  for var Rel: string in FAll do
+    if MatchesAny(Rel, FOpt.Exclude) then Inc(FExcluded)
+    else if (Length(FOpt.Include) = 0) or MatchesAny(Rel, FOpt.Include) then FKept:= FKept + [Rel];
+  Result:= FilterTier;
+  if Result = GO_ON then Result:= FilterVerified;
+  if Result <> GO_ON then Exit;
   FGit:= TDLBTree.Git(FRepo, TPath.GetTempPath);
   FUntracked:= nil;
   if Length(FGit.Tracked) = 0 then Exit;
-  var Tracked: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
-  try
-    for var T: string in FGit.Tracked do Tracked.AddOrSetValue(T, True);
-    for var F: string in FAll do
-      if not Tracked.ContainsKey(TDLBDiscover.RelPath(FRepo, F).ToLowerInvariant) then FUntracked:= FUntracked + [F];
-  finally
-    Tracked.Free;
-  end;
+  for var Rel: string in FAll do
+    if not MatchText(Rel, FGit.Tracked) and (Rel <> TDLBDiscover.TesterItem(FOpt.Tester)) then FUntracked:= FUntracked + [Rel];
 end;
 
 function TDLBattery.PrintHeader: Boolean;
@@ -626,36 +675,37 @@ begin
   Say(Format('  commit / worktree state                          : %s / %s',
     [if FGit.Head <> '' then FGit.Head else '(git unavailable)', if FGit.Dirty <> '' then FGit.Dirty else 'unknown']));
   Say('  driver                                           : DLBattery.exe ' + DLB_VERSION + ' (pwsh ' + FPwsh + ')');
-  Say(Format('  runners found under tests\ (run_*.ps1, recursive) : %d', [Length(FAll)]));
+  Say(Format('  found under tests\ (run_*.ps1 and the tester)     : %d', [Length(FAll)]));
   Say(Format('  ... of which UNTRACKED in this tree              : %d', [Length(FUntracked)]));
   for var U: string in FUntracked do
-    Say(Format('      %s  -- exists only in THIS tree; a clean checkout does not enumerate it', [TDLBDiscover.RelPath(FRepo, U)]));
+    Say(Format('      %s  -- exists only in THIS tree; a clean checkout does not enumerate it', [U]));
   var Bats: Integer:= TDLBTree.LegacyBat(FRepo, Dark);
   Say(Format('  legacy .bat tests                                : %d (%d driven by a DLTester twin)', [Bats, Bats - Dark]));
   Say(Format('  ... still reached by NOTHING (status unknown)    : %d', [Dark]));
   if Dark > 0 then Say('      see docs\INBOX-68-bat-tests-are-invisible-to-the-battery.md');
   Say(Format('  excluded by policy                               : %d', [FExcluded]));
-  Say('      tests/run_battery.ps1  -- this driver itself -- it is named run_*.ps1 and would recurse into itself forever');
-  for var K: string in FOpt.Exclude do Say(Format('      %s  -- (caller-supplied -Exclude)', [K]));
+  for var K: string in FOpt.Exclude do Say(Format('      %s  -- (caller-supplied --exclude)', [K]));
   if Length(FOpt.Exclude) > 0 then
   begin
-    Say('  -Exclude filter                                  : ' + string.Join(', ', FOpt.Exclude));
+    Say('  --exclude filter                                 : ' + string.Join(', ', FOpt.Exclude));
     Say('  EXCLUSIONS APPLIED -- this is NOT the full battery.');
-    Say('  Every -Exclude entry needs a stated reason in the report that quotes this run.');
+    Say('  Every --exclude entry needs a stated reason in the report that quotes this run.');
   end;
   if Length(FOpt.Include) > 0 then
   begin
-    Say('  -Include filter                                  : ' + string.Join(', ', FOpt.Include));
+    Say('  --include filter                                 : ' + string.Join(', ', FOpt.Include));
     Say('  SUBSET RUN -- this is NOT the full battery.');
   end;
+  for var L: string in FFilterLines do Say(L);
+  Say('  load                                             : ' + FLoad.Text);
   Say(Format('  runners to execute                               : %d', [Length(FKept)]));
   Say(Format('  per-runner timeout                               : %ds', [FOpt.TimeoutSec]));
   Result:= Length(FKept) > 0;
   if Result then Exit;
   Say('');
   Say('  ERROR: the filters selected ZERO runners. Refusing to report a green empty battery.');
-  if Length(FOpt.Include) > 0 then Say('         -Include: ' + string.Join(' | ', FOpt.Include));
-  if Length(FOpt.Exclude) > 0 then Say('         -Exclude: ' + string.Join(' | ', FOpt.Exclude));
+  if Length(FOpt.Include) > 0 then Say('         --include: ' + string.Join(' | ', FOpt.Include));
+  if Length(FOpt.Exclude) > 0 then Say('         --exclude: ' + string.Join(' | ', FOpt.Exclude));
   Say('         Patterns match the repo-relative path, e.g. tests/autodoc/run_doc_cap.ps1');
   Say('');
 end;
@@ -666,7 +716,7 @@ begin
   try
     for var F: string in FKept do
     begin
-      var S: string:= TDLBDiscover.SuiteOf(TDLBDiscover.RelPath(FRepo, F));
+      var S: string:= TDLBDiscover.SuiteOf(F);
       var C: Integer;
       if not Suites.TryGetValue(S, C) then C:= 0;
       Suites.AddOrSetValue(S, C + 1);
@@ -729,8 +779,6 @@ function TDLBattery.CheckInputs: Boolean;
 begin
   Result:= True;
   var Dir: string:= TPath.Combine(FRepo, 'tests\dltester\battery');
-  var CapsFile: string:= TPath.Combine(Dir, 'shard-caps.tsv');
-  if TFile.Exists(CapsFile) then FCapsText:= TFile.ReadAllText(CapsFile);
   var InFile: string:= TPath.Combine(Dir, 'battery-inputs.tsv');
   if not TFile.Exists(InFile) then
   begin
@@ -738,11 +786,9 @@ begin
     Exit;
   end;
   FInputRows:= TDLBInputs.Parse(TFile.ReadAllText(InFile));
-  var Runners: TArray<string>:= nil;
-  for var F: string in FKept do Runners:= Runners + [TDLBDiscover.RelPath(FRepo, F)];
   TDLBInputs.ExportEnv(FInputRows, FRepo);
-  FMissingInputs:= TDLBInputs.Missing(FInputRows, ikInput, FRepo, Runners);
-  var Pre: TArray<TDLBInputRow>:= TDLBInputs.Missing(FInputRows, ikPrereq, FRepo, Runners);
+  FMissingInputs:= TDLBInputs.Missing(FInputRows, ikInput, FRepo, FKept);
+  var Pre: TArray<TDLBInputRow>:= TDLBInputs.Missing(FInputRows, ikPrereq, FRepo, FKept);
   if Length(Pre) = 0 then
   begin
     Say(Format('  battery prerequisites (battery-inputs.tsv)       : all present (%d optional input(s) missing)', [Length(FMissingInputs)]));
@@ -755,7 +801,7 @@ begin
     Say('      missing : ' + R.Name + '  (' + TDLBInputs.Resolve(R, FRepo) + ')');
     Say('        made by: ' + R.Provider);
   end;
-  Say('      Fix: pwsh -File tests\autotest\prepare_battery.ps1   (or run without --skip-prepare), then re-run.');
+  Say('      Fix: DLBattery.exe prepare   (or run without --skip-prepare), then re-run.');
   if FOpt.AllowMissingPrereqs then
   begin
     Say('      --allow-missing-prereqs: continuing; every check that needs them will FAIL.');
@@ -779,95 +825,48 @@ begin
   for var S: string in FInputSkips do Say('  skipped      : ' + S);
   Say('  A green run with this block is INCOMPLETE; --strict-inputs makes it red.');
 end;
-procedure TDLBattery.AddShardJobs;
-begin
-  var Names: TArray<string>:= FOpt.Categories;
-  var Plan: TArray<string>:= nil;
-  if Length(Names) = 0 then
-  begin
-    var Cats: TArray<string>:= TDLBDiscover.Categories(TPath.Combine(FRepo, 'tests\dltester\areas'));
-    for var C: string in Cats do Plan:= Plan + ['--include:' + C];
-    Names:= Cats + ['uncategorised'];
-    Plan:= Plan + ['--exclude:' + string.Join(',', Cats)];
-  end
-  else
-    for var C: string in Names do Plan:= Plan + ['--include:' + C];
-  for var I: Integer:= 0 to High(Plan) do
-  begin
-    var J: TDLBJob:= TDLBJob.Create;
-    FJobs.Add(J);
-    Inc(FShardCount);
-    J.Kind:= jkShard;
-    J.FullPath:= FTesterExe;
-    J.ShardName:= Names[I];
-    J.ShardArgs:= [Plan[I]];
-    if MatchText(Names[I], FOpt.OwnStation) or MatchText('all', FOpt.OwnStation) then
-      J.ShardArgs:= J.ShardArgs + ['--own-station'];
-    J.Rel:= Format('tests/dltester/%s.exe#%s', [FOpt.Tester, J.ShardName]);
-    J.Name:= FOpt.Tester + '.exe';
-    J.Budget:= TDLBInputs.ShardCapMin(FCapsText, J.ShardName, FOpt.ShardTimeoutMin) * SEC_PER_MIN;
-    J.WorkDir:= TPath.Combine(FLogDir, Format('dltester\s%.2d', [I + 1]));
-    J.XmlPath:= TPath.Combine(J.WorkDir, 'results.xml');
-    J.LogFile:= TPath.Combine(FLogDir, TDLBReport.LogName(J.Rel));
-  end;
-end;
 
 procedure TDLBattery.BuildJobs;
 begin
   FEffective:= if FOpt.Jobs > 1 then FOpt.TimeoutSec * JOBS_BUDGET_FACTOR else FOpt.TimeoutSec;
-  FTesterExe:= TPath.Combine(FRepo, 'tests\dltester\Win64\Debug\' + FOpt.Tester + '.exe');
-  for var F: string in FKept do
+  for var Rel: string in FKept do
   begin
-    var Rel: string:= TDLBDiscover.RelPath(FRepo, F);
-    if FOpt.NativeDLTester and SameText(Rel, DLTESTER_RUNNER) then
-    begin
-      AddShardJobs;
-      Continue;
-    end;
     var J: TDLBJob:= TDLBJob.Create;
     FJobs.Add(J);
-    J.Kind:= jkRunner;
-    J.FullPath:= F;
+    J.Kind:= if Rel = TDLBDiscover.TesterItem(FOpt.Tester) then jkTester else jkRunner;
+    J.FullPath:= TPath.Combine(FRepo, Rel.Replace('/', '\'));
     J.Rel:= Rel;
-    J.Name:= ExtractFileName(F);
-    J.NeedsExe:= TDLBDiscover.NeedsExe(F);
-    J.Budget:= Max(FEffective, TDLBDiscover.BudgetFloor(J.Name));
+    J.Name:= ExtractFileName(J.FullPath);
     J.LogFile:= TPath.Combine(FLogDir, TDLBReport.LogName(Rel));
+    if J.Kind = jkTester then Continue;
+    J.NeedsExe:= TDLBDiscover.NeedsExe(J.FullPath);
+    J.Budget:= Max(FEffective, TDLBDiscover.BudgetFloor(J.Name));
   end;
   FTotal:= FJobs.Count;
 end;
 
 procedure TDLBattery.RunJobs;
 begin
-  var Shards: TList<TDLBJob>:= TList<TDLBJob>.Create;
+  for var J: TDLBJob in FJobs.ToArray do
+    if J.Kind = jkTester then RunTester(J);
   var Par: TList<TDLBJob>:= TList<TDLBJob>.Create;
   var Ser: TList<TDLBJob>:= TList<TDLBJob>.Create;
   try
     for var J: TDLBJob in FJobs do
-      if J.Kind = jkShard then Shards.Add(J)
+      if J.Kind <> jkRunner then Continue
       else if FOpt.Jobs > 1 then
       begin
         J.SerialWhy:= TDLBDiscover.SerialReason(J.FullPath);
         if J.SerialWhy <> '' then Ser.Add(J) else Par.Add(J);
       end
       else Par.Add(J);
-    if Shards.Count > 0 then
-    begin
-      Say('');
-      Say(Format('=== %s native: %d shard(s), %d in flight, cap %d min each (replaces %s) ===',
-        [FOpt.Tester, Shards.Count, FOpt.ShardJobs, FOpt.ShardTimeoutMin, DLTESTER_RUNNER]));
-      if FCapsText <> '' then Say('  named slow shards run under their own cap from shard-caps.tsv (parity, t5as5, ...), never lower than the cap above');
-      if not TFile.Exists(FTesterExe) then
-        Say('  WARNING: ' + FTesterExe + ' not found -- every shard FAILs (run tests\dltester\build_dltester.ps1 or the prepare step)');
-      RunPhase(Shards, FOpt.ShardJobs, STYLE_SHARD);
-    end;
     if FOpt.Jobs <= 1 then
     begin
       RunPhase(Par, 1, STYLE_SERIAL);
       Exit;
     end;
     Say('');
-    Say(Format('=== -Jobs %d: %d concurrent, %d quarantined serial ===', [FOpt.Jobs, Par.Count, Ser.Count]));
+    Say(Format('=== --jobs %d: %d concurrent, %d quarantined serial ===', [FOpt.Jobs, Par.Count, Ser.Count]));
     for var J: TDLBJob in Ser do Say(Format('      serial: %s %s', [Pad(J.Rel, SERIAL_WIDTH), J.SerialWhy]));
     Say('');
     RunPhase(Par, FOpt.Jobs, STYLE_PARALLEL);
@@ -875,7 +874,6 @@ begin
   finally
     Ser.Free;
     Par.Free;
-    Shards.Free;
   end;
 end;
 
@@ -895,8 +893,8 @@ begin
     for var J: TDLBJob in FJobs do
       if J.State = 'SKIP' then
       begin
-        var Why: string:= '';
-        if TFile.Exists(J.LogFile) then
+        var Why: string:= if J.Kind = jkShard then Format('%d test(s), every one skipped: nothing was checked', [J.TestSkip]) else '';
+        if (Why = '') and TFile.Exists(J.LogFile) then
           for var L: string in TFile.ReadAllLines(J.LogFile) do
             if L.StartsWith('SKIP:', True) then Why:= L;
         Say(Format('    %s  %s', [J.Rel, if Why <> '' then Why else '(no SKIP: line in the log)']));
@@ -925,6 +923,28 @@ begin
     end;
 end;
 
+{ The tests of all shards, added up from the shards themselves (never from their printed lines). }
+procedure TDLBattery.PrintTests;
+begin
+  var Pass, Fail, Skip: Integer;
+  Pass:= 0;
+  Fail:= 0;
+  Skip:= 0;
+  for var J: TDLBJob in FJobs do
+  begin
+    Inc(Pass, J.TestPass);
+    Inc(Fail, J.TestFail);
+    Inc(Skip, J.TestSkip);
+  end;
+  if FShardCount > 0 then Say(Format('  tests in %d shard(s): %d pass / %d skip / %d fail out of %d', [FShardCount, Pass, Skip, Fail, Pass + Skip + Fail]));
+end;
+
+function TDLBCounts.ExitCode(pGrowthOk, pIncomplete, pStrict: Boolean): Integer;
+begin
+  if (Fail > 0) or (TimeOut > 0) or not pGrowthOk or (pStrict and pIncomplete) then Exit(EXIT_RED);
+  Result:= if Pass > 0 then EXIT_GREEN else DLB_EXIT_SKIP;
+end;
+
 function TDLBattery.Summarize: Integer;
 begin
   var N: TDLBCounts:= Count;
@@ -933,21 +953,24 @@ begin
     Say(Format('  !! %d runner(s) produced NO result. This is a', [N.Dropped]));
     Say('  !! driver defect, not a test failure. Re-run with --jobs 1.');
   end;
-  var Narrowed: Boolean:= (Length(FOpt.Exclude) > 0) or (Length(FOpt.Include) > 0);
+  var Narrowed: Boolean:= (Length(FOpt.Exclude) > 0) or (Length(FOpt.Include) > 0) or (Length(FOpt.Categories) > 0) or
+    (Length(FOpt.ExcludeCategories) > 0);
   Say('');
   Say('=== battery summary ===');
   Say(Format('  %d pass / %d skip / %d fail / %d timeout out of %d executed  (of %d found)',
     [N.Pass, N.Skip, N.Fail, N.TimeOut, FJobs.Count, Length(FAll)]));
+  PrintTests;
   Say(Format('  counted in: %s  @ %s (%s)%s', [FRepo, if FGit.Head <> '' then FGit.Head else '(git unavailable)', FGit.Dirty,
     if Length(FUntracked) > 0 then Format('  -- INCLUDING %d UNTRACKED runner(s)', [Length(FUntracked)]) else '']));
   Say('  wall clock: ' + TDLBReport.N1(FSw.Elapsed.TotalMinutes) + ' min');
-  Say(Format('  external (pwsh) processes: %d (runners + prepare); native shards: %d', [FExternal, FShardCount]));
+  Say(Format('  external (pwsh) processes: %d; native shards: %d', [FExternal, FShardCount]));
+  Say(Format('  load: cpu %.0f %% (average of the whole run)', [Max(0.0, FLoad.RunPercent)]));
   if Narrowed then
   begin
     Say('');
     Say('  *** NARROWED RUN -- this is NOT the full battery. Do not report it as one. ***');
-    if Length(FOpt.Exclude) > 0 then Say('      -Exclude: ' + string.Join(', ', FOpt.Exclude));
-    if Length(FOpt.Include) > 0 then Say('      -Include: ' + string.Join(', ', FOpt.Include));
+    if Length(FOpt.Exclude) > 0 then Say('      --exclude: ' + string.Join(', ', FOpt.Exclude));
+    if Length(FOpt.Include) > 0 then Say('      --include: ' + string.Join(', ', FOpt.Include));
   end;
   PrintLists(N);
   PrintInputCategory;
@@ -959,12 +982,13 @@ begin
   var GrowthOk: Boolean:= Length(Grown) = 0;
   Say(TDLTempGrowth.Report(Grown));
   var Incomplete: Boolean:= (Length(FMissingInputs) > 0) or (Length(FInputSkips) > 0);
-  var Green: Boolean:= (N.Fail = 0) and (N.TimeOut = 0) and GrowthOk and not (FOpt.StrictInputs and Incomplete);
-  Result:= if Green then EXIT_GREEN else EXIT_RED;
+  Result:= N.ExitCode(GrowthOk, Incomplete, FOpt.StrictInputs);
+  var Green: Boolean:= Result <> EXIT_RED;
   TDLBReport.WriteTsv(FJobs, IncMilliSecond(Now, -FSw.ElapsedMilliseconds), FSw.ElapsedMilliseconds, Result,
     [N.Pass, N.Fail + N.TimeOut, N.Skip]);
   var Title: string:= 'BATTERY FINISHED -- ALL GREEN';
   if not Green then Title:= 'BATTERY FINISHED -- RED'
+  else if N.Pass = 0 then Title:= Format('BATTERY FINISHED -- NOTHING WAS CHECKED, %d SKIPPED', [N.Skip])
   else if Incomplete then Title:= Format('BATTERY FINISHED -- GREEN BUT INCOMPLETE: %d INPUT(S) MISSING, %d CHECK(S) SKIPPED FOR IT', [Length(FMissingInputs), Length(FInputSkips)])
   else if N.Skip > 0 then Title:= Format('BATTERY FINISHED -- GREEN, %d SKIPPED', [N.Skip]);
   TDLBReport.Banner(Title, [
@@ -973,7 +997,7 @@ begin
     Format('inputs    : %d missing, %d check(s) skipped for a missing input', [Length(FMissingInputs), Length(FInputSkips)]),
     'wall clock: ' + TDLBReport.N1(FSw.Elapsed.TotalMinutes) + ' min',
     'results   : ' + Csv,
-    if Narrowed then 'NARROWED RUN -- this is NOT the full battery.' else 'Full battery -- no -Include/-Exclude narrowing.',
+    if Narrowed then 'NARROWED RUN -- this is NOT the full battery.' else 'Whole tier -- no --include/--exclude narrowing.',
     'The run is over. It is safe to type the next command.']);
 end;
 
@@ -982,14 +1006,21 @@ begin
   FSw:= TStopwatch.StartNew;
   Result:= SetUpEnvironment;
   if Result >= 0 then Exit;
-  Enumerate;
+  Result:= Enumerate;
+  if Result >= 0 then Exit;
   if not PrintHeader then Exit(EXIT_REFUSED);
+  if (FPwsh = '') and not FOpt.List and (string.Join('|', FKept) <> TDLBDiscover.TesterItem(FOpt.Tester)) then
+  begin
+    Say('DLBattery: pwsh.exe (PowerShell 7) not found -- the selected run_*.ps1 runners need it; pass --pwsh <path>');
+    Exit(EXIT_REFUSED);
+  end;
   PrintSuites;
+  if not FOpt.List then Prepare;
   PrintPreconditions;
   if (not FOpt.List) and not CheckInputs then Exit(EXIT_REFUSED);
   if FOpt.List then
   begin
-    for var F: string in FKept do Say(TDLBDiscover.RelPath(FRepo, F));
+    for var F: string in FKept do Say(F);
     Exit(EXIT_GREEN);
   end;
   FLogDir:= FOpt.LogDir;
@@ -1006,12 +1037,12 @@ begin
   TDLBReport.Banner('BATTERY STARTED', [
     'started   : ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Now),
     Format('runners   : %d to execute (of %d found)', [Length(FKept), Length(FAll)]),
-    'mode      : ' + (if FOpt.Jobs > 1 then Format('-Jobs %d (parallel + serial quarantine)', [FOpt.Jobs]) else 'serial (-Jobs 1)'),
+    'mode      : ' + (if FOpt.Jobs > 1 then Format('--jobs %d (parallel + serial quarantine)', [FOpt.Jobs]) else 'serial (--jobs 1)'),
     Format('budget    : %ds per runner', [FEffective]),
     'logs      : ' + FLogDir,
     'heartbeat : ' + (if FBeatEvery > 0 then Format('every %s min while a runner blocks', [FloatToStr(FOpt.HeartbeatMin,
-      TFormatSettings.Invariant)]) else 'DISABLED (-HeartbeatMin 0)'),
-    'A full battery takes roughly half an hour. Long silences are NORMAL.']);
+      TFormatSettings.Invariant)]) else 'DISABLED (--heartbeat-min 0)'),
+    'Long silences are NORMAL.']);
   RunJobs;
   FSw.Stop;
   Result:= Summarize;

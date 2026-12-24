@@ -11,7 +11,7 @@ ignored-must-use-result 19
 !ignored-must-use-result 30
 !ignored-must-use-result 31
 !ignored-must-use-result 32
-# RC-C.4 host expansion: more Try* routines (37-39), a qualified Locate statement (40); 2.3 FPFIX23D: TDictionary.TryGetValue (41) is no hit.
+# RC-C.4 host expansion: more Try* routines (37-39), a qualified Locate statement whose record is used afterwards (40); 2.3 FPFIX23D: TDictionary.TryGetValue (41) is no hit.
 # Non-hits: result tested or stored, user class Locate, Seek (48, 50, 51, 52).
 ignored-must-use-result 37
 ignored-must-use-result 38
@@ -22,3 +22,5 @@ ignored-must-use-result 40
 !ignored-must-use-result 50
 !ignored-must-use-result 51
 !ignored-must-use-result 52
+# 2.6: a Locate that only puts the cursor back, nothing after it uses the record (57).
+!ignored-must-use-result 57

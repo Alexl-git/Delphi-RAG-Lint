@@ -1,7 +1,7 @@
 unit DLT.T4fs13.V1523WorkdirCleanup;
 
-/// <summary>Twin of run_v1523_workdir_cleanup.ps1 (1.52.3 TESTS-ENV (c)): runners must not leave the 3.4 GB library-copy.sqlite behind. W1 Remove-WorkDir -Keep removes library-copy.sqlite but keeps the rest of the dir; W2 Remove-WorkDir (no -Keep) removes the whole dir; W3 Remove-RunnerTempDirs removes drag-lint-*-pid (with its library-copy.sqlite) and leaves other pids alone; W4 a real runner that dot-sources the lib (run_pack_vcruntime_guard.ps1, a PS-KEEP script, given a scratch folder under %TEMP%\drag-lint-*) exits 0, leaves no NEW library-copy.sqlite there and removes its scratch folder, in which a library-copy.sqlite was planted before the run (the sample was run_cyclefix_dryrun.ps1 until PS26-05; no PowerShell runner copies the library any more). W5 controls of the W4 verdict: a planted runner that makes a library copy and does not clean up is red and its file is named; the same runner with the cleanup call is green.</summary>
-/// <remarks>Twin of run_v1523_workdir_cleanup.ps1; 4 checks as the runner (1:1, same labels) plus the two W5 controls of this twin. The functions under test are PowerShell (tests\autotest\lib\WorkDirCleanup.ps1), so each arm spawns a pwsh child that dot-sources the lib; W4 spawns the sample runner with a scratch folder under the run's tmp. Scratch folders are TC4Fx folders. Category t4fs13.</remarks>
+/// <summary>A script runner leaves no work folder behind (a library copy in one was 3.4 GB). W3 the battery deletes the folders drag-lint-*-pid of a runner that ended, not those of another process. W4 a real script runner (run_pack_vcruntime_guard.ps1) removes its scratch folder, in which a library copy was planted before the run. W5 controls of the W4 verdict: a planted runner that makes a library copy and does not clean up is red and its file is named; the same runner with a cleanup is green.</summary>
+/// <remarks>From run_v1523_workdir_cleanup.ps1 (1.52.3). W3 calls TDLBTree.RemoveRunnerTemp in this process; W4 and W5 run scripts in pwsh children. Scratch folders are TC4Fx folders. Category t4fs13.</remarks>
 
 interface
 
@@ -33,14 +33,12 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.RegularExpressions,
+  DLB.Tree,
   DLT.Paths,
   DLT.Process,
   DLT.Temp;
 
 const
-  IdW1 = 'W1 -Keep drops library-copy.sqlite, keeps the rest';
-  IdW2 = 'W2 plain Remove-WorkDir removes the dir';
   IdW3 = 'W3 sweep removes the dead runner pid dir (count 1), not another pid';
   IdW4 = 'W4 real runner ran (PASS or SKIP) and left no new library-copy.sqlite';
   IdW5Leak = 'W5 CONTROL a runner that leaves its library-copy folder is red';
@@ -53,14 +51,6 @@ begin
   TDirectory.CreateDirectory(pPath);
   TFile.WriteAllText(TPath.Combine(pPath, 'library-copy.sqlite'), 'x');
   TFile.WriteAllText(TPath.Combine(pPath, 'notes.txt'), 'n');
-end;
-
-{ Runs a pwsh child that dot-sources the lib then runs pBody. }
-function PsRun(const pWork, pName, pBody: string): TDLProcResult;
-begin
-  var Script: string:= TPath.Combine(pWork, pName);
-  TFile.WriteAllText(Script, '. ''' + TDLPaths.Repo('tests\autotest\lib\WorkDirCleanup.ps1') + ''''#13#10 + pBody + #13#10, TEncoding.ASCII);
-  Result:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', Script], pWork);
 end;
 
 { The runner's %TEMP%\drag-lint-*\library-copy.sqlite listing, over the run's tmp folder (the TEMP of every spawned child). }
@@ -109,9 +99,9 @@ end;
 function PlantedRunner(const pWork, pName: string; pCleans: Boolean): string;
 begin
   Result:= TPath.Combine(pWork, pName);
-  TFile.WriteAllText(Result, 'param([string]$Scratch)'#13#10'. ''' + TDLPaths.Repo('tests\autotest\lib\WorkDirCleanup.ps1') + ''''#13#10 +
+  TFile.WriteAllText(Result, 'param([string]$Scratch)'#13#10 +
     '[void][IO.Directory]::CreateDirectory($Scratch)'#13#10'[IO.File]::WriteAllText((Join-Path $Scratch ''library-copy.sqlite''), ''x'')'#13#10 +
-    (if pCleans then 'Remove-WorkDir $Scratch'#13#10 else '') + 'exit 0'#13#10, TEncoding.ASCII);
+    (if pCleans then '[IO.Directory]::Delete($Scratch, $true)'#13#10 else '') + 'exit 0'#13#10, TEncoding.ASCII);
 end;
 
 procedure TDLT4fs13V1523WorkdirCleanupTest.SetupFixture;
@@ -121,22 +111,13 @@ begin
   try
     var Base: string:= Fx.P('base');
     var Fake: Integer:= FakePidBase + Random(FakePidSpan);
-    var K: string:= TPath.Combine(Base, 'keep');
-    NewPlanted(K);
-    PsRun(Fx.Work, 'w1.ps1', 'Remove-WorkDir ''' + K + ''' -Keep');
-    FRec.Add(IdW1, (not TFile.Exists(TPath.Combine(K, 'library-copy.sqlite'))) and TFile.Exists(TPath.Combine(K, 'notes.txt')));
-    var D: string:= TPath.Combine(Base, 'del');
-    NewPlanted(D);
-    PsRun(Fx.Work, 'w2.ps1', 'Remove-WorkDir ''' + D + '''');
-    FRec.Add(IdW2, not TDirectory.Exists(D));
     var Mine: string:= TPath.Combine(Base, 'drag-lint-cyclefix-x-' + IntToStr(Fake));
     var Other: string:= TPath.Combine(Base, 'drag-lint-cyclefix-x-' + IntToStr(Fake + 1));
     NewPlanted(Mine);
     NewPlanted(Other);
-    var R3: TDLProcResult:= PsRun(Fx.Work, 'w3.ps1', '$n = Remove-RunnerTempDirs -ProcId ' + IntToStr(Fake) + ' -Roots @(''' + Base + ''')'#13#10'Write-Output ("n=" + $n)');
-    var M: TMatch:= TRegEx.Match(R3.StdOut, 'n=(\d+)');
-    var N: Integer:= (if M.Success then StrToInt(M.Groups[1].Value) else -1);
-    FRec.Add(IdW3, (N = 1) and (not TDirectory.Exists(Mine)) and TDirectory.Exists(Other), 'n=' + IntToStr(N));
+    var Locked: TArray<string>;
+    var N: Integer:= TDLBTree.RemoveRunnerTemp(Fake, TArray<string>.Create(Base, '', TPath.Combine(Base, 'missing')), Locked);
+    FRec.Add(IdW3, (N = 1) and (Length(Locked) = 0) and (not TDirectory.Exists(Mine)) and TDirectory.Exists(Other), 'n=' + IntToStr(N));
 
     var Tmp: string:= TPath.Combine(TDLTemp.Run.Root, 'tmp');
     var PackDir: string:= TPath.Combine(Tmp, 'drag-lint-w4-pack-' + IntToStr(Fake));
@@ -166,7 +147,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1S13WorkdirCleanupCheck', [IdW1, IdW2, IdW3, IdW4, IdW5Leak, IdW5Clean]);
+  TC4Registry.Add('T1S13WorkdirCleanupCheck', [IdW3, IdW4, IdW5Leak, IdW5Clean]);
   TDUnitX.RegisterTestFixture(TDLT4fs13V1523WorkdirCleanupTest);
 
 end.

@@ -1,12 +1,10 @@
 unit DLT.T4gs3.FlagVerbMap;
 
-/// <summary>Delphi port of tests\autotest\lib\CliFlagVerbMap.ps1: the per-verb flag map of the drag-lint CLI
+/// <summary>The per-verb flag map of the drag-lint CLI
 /// (flag -> TArgs field -> reading routine -> verb) and the verb -> subcommand map, derived from
 /// src\cli\DRagLint.CLI.pas and its split units alone.</summary>
-/// <remarks>Same lexer, same conditional rulings, same regexes and the same case rules as the PowerShell
-/// module (PowerShell -match / -contains / hashtable keys are case-insensitive, [regex]::Matches and
-/// HashSet[string] are not). Parity with the .ps1 is proven by DLT.T4gs3.HarvestParity. Pure functions over
-/// text and the sources on disk; no state.</remarks>
+/// <remarks>Case rules: names, keys and most matches are case-insensitive; the lists of regex matches and the plain sets are not.
+/// Tests: DLT.T4gs3.RunFlagVerbMap. Pure functions over text and the sources on disk; no state.</remarks>
 
 interface
 
@@ -966,9 +964,9 @@ begin
         end;
         for var P: string in ['RuleConflict', 'Apply', 'Fix', 'LibraryDbs'] do  // LibraryDbs: LibraryDbArgRefused (1.69.1)
           if not Glob.Remove(P) then
-            raise ET4gFlagVerbMap.CreateFmt('refusal-only field ''%s'' is no longer read before dispatch -- renamed or moved? update CliFlagVerbMap.ps1', [P]);
+            raise ET4gFlagVerbMap.CreateFmt('refusal-only field ''%s'' is no longer read before dispatch -- renamed or moved? update DLT.T4gs3.FlagVerbMap', [P]);
         if not Result.Routines.ContainsKey('ResolveConsumerDbs') then
-          raise ET4gFlagVerbMap.Create('cross-verb DB resolver ''ResolveConsumerDbs'' not found in the routine map -- renamed? update CliFlagVerbMap.ps1');
+          raise ET4gFlagVerbMap.Create('cross-verb DB resolver ''ResolveConsumerDbs'' not found in the routine map -- renamed? update DLT.T4gs3.FlagVerbMap');
         var Rc: TT4gStrSet:= Closure('ResolveConsumerDbs', Result.Routines, nil, ckFields);
         try  // dl:ok nested-try-depth@dccf -- REVIEWED 2026-12-06 DTEST4G: try-finally per owned object, mirroring the runner scopes; splitting would pass half the run state around
           Glob.AddAll(Rc);

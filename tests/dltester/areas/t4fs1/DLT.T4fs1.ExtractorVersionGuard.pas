@@ -77,7 +77,7 @@ const
   NotEmit: array[0..4] of string = ('UpsertCallEdge', 'WriteExternalStores', 'WriteRefHostBindings', 'PutProjectCopies', 'WriteClassRefArgs');
   ReconcileRel = 'src\index\DRagLint.Index.Reconcile.pas';
   BaselineRel = 'tests\extractor-version.baseline';
-  /// <summary>stderr prefix of a line run_dltester.ps1 shows even when the test passes.</summary>
+  /// <summary>stderr prefix of a line DLBattery.exe shows even when the test passes.</summary>
   NotePrefix = 'DLT.Note: ';
 type
   /// <summary>One routine of the storage unit: its header line and name, and its text to the next header.</summary>

@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.6.0 -- unreleased
+## v2.6.0 -- 2026-12-24
 
 Extraction and resolution both changed in 2.6: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
 
@@ -12,11 +12,16 @@ Extraction and resolution both changed in 2.6: the first `index` run after the u
 - A function passed without parentheses to an overloaded routine follows the compiler: result types are compared as types, also when they are nested in a class. `find-callers` marks the places that only take an address.
 - A field or property with an attribute starts at its name (or the `property` keyword), not at the bracket.
 - Effect facts: `FileAge` no longer counts as a global write, and three more shapes of a cache fill are recognised. The file writers of `System.SysUtils` and `Winapi.Windows` (`DeleteFile`, `RenameFile`, `ForceDirectories`, ..) count as a file system touch.
+- Effect facts: a write through a pointer, an array element or a cast, and an `asm` block, count as effects. A routine that writes this way was recorded as free of side effects.
+- Line numbers after a conditional directive that is written over several lines were too low by the number of its extra lines. They are right now.
 - The index keeps bounds facts per routine, so `index-possibly-out-of-range` can use what a routine in another unit guarantees.
+- A project index answers `{$IF Declared(X)}` with False only when the library index holds the unit that could declare `X`. Names the compiler declares itself and enum values are recognised too, so the branch the compiler takes is the one that is parsed.
 - `parse-errors=` counts a file with a syntax error at any depth; errors nested deeper than 30 nodes were missed.
 - `index --all` with several sections that share one database: `--rebuild` clears it once and indexes those sections one after another, sections no longer evict each other's files, and `--only <Section> --rebuild` is refused there. `index --project` keeps the other sections too.
 
 ### Lint
+- `lint` and `lint-all` skip a source file that another program holds locked and name it, instead of ending with `FATAL`. Such a run never exits 0 (1 with findings, 2 without).
+- `doc-drift` asks for missing param / returns tags only on a comment that documents parameters, and `doc-engine-refresh` accepts a block that states the same facts in an older spelling. A stale `<returns>` or `<exception>` the engine wrote is still reported.
 - `empty-db-password`: `OSAuthent` excuses only the connection it is set on.
 - **Four new rules, all OFF by default** (745 rules, 544 on by default): `bare-reraise-outside-handler` (a `raise;` outside every `except` handler), `equals-overload-not-override` (a typed `Equals(T)` that the RTL never calls), `lock-on-shared-object` (`TMonitor.Enter(Self)` in a class other units can see) and `createprocess-unquoted-path` (a `CreateProcess` / `WinExec` command line whose program path is not in double quotes, CWE-428). Enable one with `--rule <id>` or `--enable <id>`.
 - `unit-missing-from-uses` looks a name up in every letter case: a unit that spells a type `DWord` no longer hides `Winapi.Windows.DWORD`, so files that already use the right unit are not reported (160 -> 24 findings on the sample projects, none added).
@@ -28,14 +33,21 @@ Extraction and resolution both changed in 2.6: the first `index` run after the u
 - `unused-enum-value`: a `set of TEnum` alone no longer silences the rule; ranges and a `for .. in` over several lines count as uses.
 - `index-possibly-out-of-range` (OFF by default) reports an upper bound copied before the array was shortened, and takes a length proven by an enclosing condition or an array literal into account.
 - The per-rule limit of 200 findings in a unit counts each type-aware rule by itself, so a frequent rule no longer cuts off a rare one.
+- Fewer false findings in flow and expression rules. `global-formatsettings-modified` reports an argument only when the parameter is `var` or `out`; `ignored-must-use-result` skips a `Locate` / `FindKey` that only puts the cursor back; `empty-procedure-body` skips interface and virtual methods of test code and bodies with a conditional directive; `case-magic-numbers` skips month and weekday cases and tables from a number to a project constant; `float-equality-comparison` skips equality helpers written as `C_Equal:= (A.X = B.X) and (A.Y = B.Y)`; `writeln-in-source` skips a write to a text file; `inherited-bare` skips message methods, form event handlers and parameterless constructors; `sleep-in-vcl` skips `Sleep(0)`; `double-free` treats an object passed to a routine no index declares as re-created; `pchar-arithmetic` skips pointer minus pointer.
+- Four defects: `contradictory-condition` read a bound like `1E-300` as 0; `managed-type-raw-memory` took an own routine named `Move` for the RTL one; `network-client-without-timeout` did not see the timeout set on an inline variable; `container-items-leak` did not see items freed in `for L in D.Values do`.
+- `lint-all` on a large project is faster (20 % less processor time on a 4,704-unit test program, same findings): the class-helper test of the flow rules and the unique-name test of doc-drift read the index once per name, not once per routine of that name.
 
 ### Other
+- An index run that was stopped, crashed or was killed marks its database: `info`, `query`, `lint`, `lint-all`, the MCP server and the language server say that the index is incomplete, and `info` names the command that finishes it.
+- `stop-now --exe-dir <folder>` stands down only the engines that run from that folder. The installer uses it, so an update no longer stops engines of another installation.
+- `document --apply` run twice changes nothing the second time, also when a comment holds an empty `<returns>` tag.
 - Every `--json` answer escapes control characters; `sql --json` could print a document that does not parse.
 - `query find-callers --calls-only` works: it lists calls only, without address sites, .dfm bindings and callback rows. The flag was accepted and ignored.
 - `--save` on a verb that does not take it is refused (exit 3), and the message names the verbs that do.
 - `ghost-recover` ends with exit 1 when a file was not restored.
 - `lint --disable <rule>` skips the work of the built-in checkers, as `lint-all` does.
 - **ORM bindings per domain (2.6)**: `--domain-bind "<DOMAIN>:type=..;read=..;write=..;same=..;reset=..;save=.."` (kept with `--save`) gives every column of a Firebird domain your own Delphi type, for example days in a `DOUBLE PRECISION` domain as `TTimeSpan`. Without a binding the output is unchanged.
+- **None records in `repo ddl` (2.6)**: `--none-record "COUNTRY:ID=0;NAME='N/A'"` (kept in the repository with `--save`) writes the row that child rows without a parent point to as an INSERT before the foreign keys; a NOT NULL column without value and default is refused by name. `seed-fb --ddl` reads such an INSERT back.
 - **`TIMESTAMP WITH TIME ZONE` (2.6)**: read from a DDL script and written by `repo ddl` with its zone; the generated units load and save it as `TSQLTimeStampOffset`, and `Save` leaves a stored value alone that differs only in what FireDAC cannot carry.
 - **`repo update-orm` writes a table's units together (2.6)**: when hand code is kept in a region that needs the same column change as the other regions, none of the table's units is written and the report names the region, the reason and the way out; before, the rest was written and the unit did not compile. Hand code that uses a member no longer generated (`AssignI`) is listed with file and line. **Exit codes changed:** 4 = done, regions of hand code kept; 5 = a unit or a table's units not written; both were 1, which `--legacy-exit-codes` keeps.
 - **ORM NUMERIC / DECIMAL up to 9 digits (2.6)**: the generated `Save` failed with FireDAC `-338`; key columns of type `NUMERIC`, `DECIMAL`, `DECFLOAT`, `INT128`, `BINARY(n)` and `VARBINARY(n)` gave a unit that did not compile.

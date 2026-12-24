@@ -28,10 +28,12 @@ interface
 
 /// <summary>A function whose body assigns Result, so the engine CAN mine a
 /// return case and synthesise the missing tag. No returns tag on purpose.</summary>
+/// <param name="Key">The lookup key.</param>
 function MinableReturn(Key: Integer): string;
 
 /// <summary>A function whose body assigns nothing at all, so no return case is
 /// minable and no fix for the missing tag exists. No returns tag on purpose.</summary>
+/// <param name="Key">The lookup key.</param>
 function NoMinableReturn(Key: Integer): string;
 
 /// <summary>A function carrying a HUMAN's deliberately empty returns tag. The
@@ -42,8 +44,9 @@ function BlankReturnsSlot(Key: Integer): string;
 
 /// <summary>A function carrying an ENGINE-written returns tag (provenance
 /// marker present). ddValueButNoReturns must NOT fire: the tag exists.</summary>
+/// <param name="Key">The lookup key.</param>
 /// <returns><!-- drag-lint:auto --> Observed: IntToStr(Key).</returns>
-function MarkedReturns(Key: Integer): string;
+function MarkedReturns(Key: Integer; Width: Integer): string;
 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -74,7 +77,7 @@ begin
   Result := IntToStr(Key);
 end;
 
-function MarkedReturns(Key: Integer): string;
+function MarkedReturns(Key: Integer; Width: Integer): string;
 begin
   Result := IntToStr(Key);
 end;

@@ -1,8 +1,8 @@
 # Setup installer
 
 `drag-lint-setup-<version>.exe` installs the whole drag-lint tool set in one go:
-the engine, its rules and parser DLLs, the `draglint://` helper, Graphviz `dot`, the
-RAD Studio plugin, ConvRulesEditor, drag-lint-graph and YADF. It is an Inno
+the engine, its rules and parser DLLs, the `draglint://` helper, the DL Console,
+Graphviz `dot`, the RAD Studio plugin, ConvRulesEditor, drag-lint-graph and YADF. It is an Inno
 Setup 6 installer; **status: experimental** until it has passed a clean-machine
 test.
 
@@ -22,8 +22,9 @@ not yours -- install *Just for me* from your own account instead.
 
 | Component | What you get |
 |---|---|
-| engine, rules and chart scripts | always installed; with `bin\casts.castlib`, the starter rule books in `bin\convrules` and the IDE help line's `bin\help\dl\index.json` |
+| engine, rules and chart scripts | always installed: `drag-lint.exe`, its rules and parser DLLs, the tools beside it (`drag-lint-config.exe`, `dl-project-setup.exe`, `drag-lint-switch.exe`, the `draglint://` helper `drag-lint-open.exe`, the chart viewer `drag-lint-view.exe`, `dl-field-repo.exe`, `dl-field-repo-std.exe`), the data modules in `bin\modules`, `bin\casts.castlib`, the starter rule books in `bin\convrules` and the IDE help line's `bin\help\dl\index.json`. The charts are answered by the engine; no chart script file is installed |
 | ConvRulesEditor | the conversion-rules editor |
+| DL Console | `dl-console.exe`, a window for every drag-lint command, with a **DL Console** entry in the Windows Start menu -- see [DL Console](dl-console.md) |
 | drag-lint-graph | the call-graph tool |
 | Graphviz dot | `dot.exe` and its DLLs -- the charts need it |
 | IDE plugin (32-bit IDE / 64-bit IDE) | the `drag-lint` menu in RAD Studio 13 |
@@ -35,13 +36,33 @@ machine without RAD Studio 13 those lines are greyed out and say why. A BPL
 loads only in the IDE version it was built for, and this release builds for
 RAD Studio 13 (37.0) only.
 
+**Folders** inside the install folder:
+
+| Folder | Holds |
+|---|---|
+| `bin\` | the engine and tools, the 32-bit IDE plugin, `rules\`, `convrules\`, `modules\` (32-bit Paradox module in `modules\x86\`), `help\dl\` |
+| `bin\x64\` | the 64-bit IDE plugin |
+| `bin\graphviz\bin\` | `dot.exe` |
+| `yadf\`, `yadf\x64\` | YADF and its IDE plugins |
+| `licenses\`, `docs\` | licence texts; the chart wiki-block authoring page |
+
+**The index manifest (`drag-lint.json`)** is not in the install folder. Setup writes a
+starter manifest with no projects to `%APPDATA%\drag-lint\drag-lint.json`, with library
+indexes under `%LOCALAPPDATA%\drag-lint\library` ([installed layout v2](installed-layout-v2.md)).
+An existing file is never overwritten. Upgrading an older install that kept
+`bin\drag-lint.json`, setup runs `drag-lint manifest migrate --apply` instead, which moves
+it to the user profile (the old file is renamed, not deleted). With the variable
+`DRAGLINT_LAYOUT=v1` set, the migration is refused and the old layout stays.
+
 **Tasks.**
 
 * *Register draglint:// links* (ticked) -- clicking a node in a chart opens that
   line in the IDE. If links are already registered, setup asks before replacing
   them.
-* *Register drag-lint as an MCP server* (not ticked) -- for Claude Code and
-  VS Code.
+* *Register drag-lint as an MCP server* (not ticked) -- runs
+  `drag-lint mcp-config --all`, which registers it with Claude Code, VS Code and
+  Cursor, whichever are installed (the wizard's own line names only the first two).
+  See [Register the MCP Server](Register-MCP-Server.md).
 
 ## What it needs
 
@@ -50,8 +71,17 @@ RAD Studio 13 (37.0) only.
   engine; the tree-sitter parser DLLs import it.
 * **No PowerShell.** Every chart question is answered by the engine itself; setup
   neither bundles nor looks for PowerShell and installs no `.ps1` file.
-* **RAD Studio must be closed** when installing or uninstalling a plugin -- a
-  loaded BPL is locked. Setup refuses with that message rather than half-copying.
+* **RAD Studio must be closed** when installing a plugin, and for any uninstall --
+  a loaded BPL is locked. Setup refuses with that message rather than half-copying.
+
+## Running engines
+
+Installing over an earlier copy, setup asks the IDE plugin not to restart its
+engine for a while, then asks the engines running **from this install's own
+`bin` folder** (language server, index, `lint-all`) to stop cleanly. Engines
+running from any other folder are not contacted. A stopped index run leaves its
+database consistent; run the same command again to resume. An engine that does not
+comply is left to Windows' "close applications" step.
 
 ## What it changes, and what uninstall undoes
 
@@ -59,7 +89,9 @@ RAD Studio 13 (37.0) only.
 |---|---|
 | files under the install folder | removed |
 | `bin\casts.castlib`, `bin\convrules\*.rules` | removed; a copy you edited is renamed `<file>.user.bak` and kept |
-| `bin\drag-lint.json` (starter index manifest, no projects) | **kept** -- after the first run it is your file |
+| `%APPDATA%\drag-lint\drag-lint.json` (starter index manifest, no projects) | **kept** -- after the first run it is your file |
+| index databases (`_D-RAG` beside your projects, `%LOCALAPPDATA%\drag-lint\library`) | **kept** -- setup did not create them |
+| Start menu entry **DL Console** | removed |
 | one `Known Packages` value per plugin, named by its installed path | that value removed; other packages untouched |
 | plugin setting `HKCU\Software\drag-lint\DelphiPlugin\ExePath` | removed only if it still points at this install |
 | `HKCU\Software\YADF\ExePath` | removed only if it still points at this install |
@@ -102,4 +134,4 @@ default to the deployed `third_party\dll-win64` / `dll-win32`, the YADF build fo
 folder (for `vcruntime140.dll`: signature and bitness are checked, a missing one stops the
 build); each is a parameter. `-EngineSha256` pins the exact engine.
 Licences shipped: drag-lint (MIT), tree-sitter and both grammars (MIT),
-delphi-tree-sitter (MIT), Graphviz (EPL-2.0), YADF.
+delphi-tree-sitter (MIT), Graphviz (EPL-2.0), the WebView2 loader, YADF.

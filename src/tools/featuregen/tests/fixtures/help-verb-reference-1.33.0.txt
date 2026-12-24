@@ -68,7 +68,7 @@
                                comments ARE searchable -- `query find --doc-contains "<phrase>"`.
                                Only BODY-INLINE comments need grep. (INBOX 2.7; the old line here
                                sent people to grep for prose the index already had.)
-  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--dl-only] [--db ...] [--json]
+  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]
                                --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);
                                  a PROPERTY/FIELD name lists its bound accesses [certain, read|write];
                                  an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)
@@ -212,7 +212,7 @@
   drag-lint deps-report --db <file.sqlite> [--db ...] [--depth N] [--edges] [--all-sources] [--name <pat>] [--format text|json|csv] [--output <file>]   (third-party dependency rollup)
   drag-lint schema --db <file.sqlite> [--format text|json] [--json] [--output <file>]   (self-documenting LIVE index schema: schema_version + tables + columns + row counts, read-only)
   drag-lint query --name-like <substring> [--kind class,interface,...] [--limit N] [--json] --db <file.sqlite>   (SUBSTRING search over symbol NAMES -- the discovery query, for when you do not know the identifier yet; ordered shortest-name-first. Distinct from --name, which is exact with an edit-distance fallback)
-  drag-lint stop-now [--db <file.sqlite>]... [--wait <sec>] [--dry-run] [--force]   (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)
+  drag-lint stop-now [--db <file.sqlite>]... [--exe-dir <folder>] [--wait <sec>] [--dry-run] [--force]   (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)
                                transport: a Windows NAMED PIPE, never a TCP port -- \\.\pipe\drag-lint-ctl-<sid>-s<session>-p<pid>, created with an
                                explicit DACL for the creating user only, so another user or session cannot signal your engines. Engines in
                                `lsp`, `cycles --fix`, `index` (incl. --all), `lint-all` and `warm-rule-cache` mode listen (`serve` and other one-shot verbs do not): an index run stops between files or (1.69) mid-file / mid-calls with that work rolled back, database consistent, same command resumes; lint-all prints PARTIAL findings; a warm stops at once (exit 4). stop-now asks every
@@ -226,7 +226,7 @@
   drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias ("the scheduler") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\wiki\Wiki-Blocks-Authoring.md)
   drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)
                                each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict
-                               (current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.
+                               (current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | incomplete | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.
                                text form: one "index: <path>  verdict: <v>" line per --db, then "  remedy: ..." when one is owed.
   drag-lint fb-snapshot --connection "Database=...;User=...;Password=...;DriverID=FB" --db <sql.sqlite>
   drag-lint link-orm    --db <projDb.sqlite> --db <sqlDb.sqlite>

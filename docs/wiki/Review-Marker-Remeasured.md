@@ -41,4 +41,6 @@ Without `--apply` it is a dry run; with it, it rewrites the marker's `@hash` to 
 ## Related
 
 * `review-marker-stale` -- the code changed since the review.
-* `review-marker-unused` -- the marker suppresses nothing.
+* `review-marker-unused` -- the marker suppresses nothing. Since 2.6 a `unit-used-by-no-unit` marker in a unit that
+  another program (`.dproj` / `.dpr` near this one) also lists is left alone: this index sees the unit used, the
+  other program's may not, and the marker is there for that one.

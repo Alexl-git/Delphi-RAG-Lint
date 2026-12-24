@@ -9,6 +9,7 @@ interface
 implementation
 
 uses
-  DLT.V260effrule26.CacheFill;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V260effrule26.CacheFill,
+  DLT.V260effrule26.QueryMemo;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

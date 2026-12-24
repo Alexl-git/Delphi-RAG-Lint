@@ -564,12 +564,13 @@ begin
   TDirectory.CreateDirectory(Src);
   TFile.WriteAllText(TPath.Combine(Src, 'uPt.pas'), PT_UNIT, TEncoding.ANSI);
   var Before: Int64:= TSQLiteSymbolStore.AncestorHopQueries;
-  var Res: TDLRunResult:= TDLEngine.Run(['index', Src, '--db', TPath.Combine(FDir, 'pt.sqlite'), '--library-db', 'none'], FDir);
+  var Res: TDLRunResult:= TDLEngine.RunInProc(['index', Src, '--db', TPath.Combine(FDir, 'pt.sqlite'), '--library-db', 'none'], FDir);
   Assert.AreEqual(0, Res.ExitCode, 'index exits 0');
   Assert.Contains(Res.StdOut, '1 bare re-publication(s), 1 filled', 'positive control: prop-types climbed to TPt0');
   Assert.AreEqual(Int64(0), TSQLiteSymbolStore.AncestorHopQueries - Before, 'per-hop type_ancestors queries during the index');
 end;
 
+{ A2, H1 and P1 read counters of the store in this process, so their index run must stay in it: in exe mode a child counted, H1 read 0 and A2 / P1 could not fail. }
 procedure TDLV171FactSpeedTest.H1_HelpersReadTargetNamesOnly;
 const
   HL_UNIT = 'unit uHl;'#13#10'interface'#13#10'type'#13#10'  TPt3 = record X, Y, Z: Integer; end;'#13#10 +
@@ -585,7 +586,7 @@ begin
   TFile.WriteAllText(TPath.Combine(Src, 'uHl.pas'), HL_UNIT, TEncoding.ANSI);
   Db:= TPath.Combine(FDir, 'hl.sqlite');
   var Before: Int64:= TSQLiteSymbolStore.HelperCandidateRows;
-  Assert.AreEqual(0, TDLEngine.Run(['index', Src, '--db', Db, '--library-db', 'none'], FDir).ExitCode, 'index exits 0');
+  Assert.AreEqual(0, TDLEngine.RunInProc(['index', Src, '--db', Db, '--library-db', 'none'], FDir).ExitCode, 'index exits 0');
   var Read: Int64:= TSQLiteSymbolStore.HelperCandidateRows - Before;
   var Obj: TSQLiteSymbolStore:= TSQLiteSymbolStore.Create(Db);
   var Store: ISymbolStore:= Obj;
@@ -607,7 +608,7 @@ begin
   TDirectory.CreateDirectory(Src);
   TFile.WriteAllText(TPath.Combine(Src, 'uPu.pas'), PU_UNIT, TEncoding.ANSI);
   var Before: Int64:= TSQLiteSymbolStore.ParamLocalByKindReads;
-  var Res: TDLRunResult:= TDLEngine.Run(['index', Src, '--db', TPath.Combine(FDir, 'pu.sqlite'), '--library-db', 'none'], FDir);
+  var Res: TDLRunResult:= TDLEngine.RunInProc(['index', Src, '--db', TPath.Combine(FDir, 'pu.sqlite'), '--library-db', 'none'], FDir);
   Assert.AreEqual(0, Res.ExitCode, 'index exits 0');
   Assert.Contains(Res.StdOut, '2 routine(s), 1 effect-free', 'positive control: Add writes only its local and Result');
   Assert.AreEqual(Int64(0), TSQLiteSymbolStore.ParamLocalByKindReads - Before, 'whole-row param / local_var reads during the index');
