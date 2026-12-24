@@ -146,6 +146,7 @@ uses
 const
   NAME_LIMIT = 5;
   LINE_LIMIT = 160;
+  LINES_SHOWN = 3;
   SET_MARK = ': REFUSED, the unit set of table ';
   UNIT_MARK = ': REFUSED, ';
   ASSIGNI_NAME = 'AssignI';
@@ -533,13 +534,13 @@ begin
       Reasons:= Reasons + [Format('region %s of %s is kept and needs the change of %s', [Change.Id, Name, string.Join(', ', Change.Names)])];
       if not MatchText(Change.Id, Ids) then
         Ids:= Ids + [Change.Id];
-      if Change.NewLine <> '' then
+      if (Change.NewLine <> '') and (Length(Lines) < LINES_SHOWN) then
         Lines:= Lines + [Format('region %s of %s: %s', [Change.Id, Name, Change.NewLine])];
     end;
   end;
   var First: TOrmSharedChange:= pChanges[0];
   Result:= Format('%s' + SET_MARK + '%s is left unchanged (%s): %s, as region %s of %s does (%s); a part of the set alone would not ' +
-    'compile or would save wrong values.', [pUnitFile, pTable, string.Join(', ', Units), string.Join('; ', Reasons), First.OtherId,
+    'compile or would load or save wrong values.', [pUnitFile, pTable, string.Join(', ', Units), string.Join('; ', Reasons), First.OtherId,
     ExtractFileName(First.OtherFile), string.Join(', ', First.Names)]);
   if AnyUnreadable then
     Result:= Result + ' Settle the refused unit and run again.';
@@ -547,7 +548,7 @@ begin
     Exit;
   Result:= Result + ' Either write the generated lines about it into the kept region by hand and run again';
   if Lines <> nil then
-    Result:= Result + ' (the first: ' + string.Join('; ', Lines) + ')';
+    Result:= Result + ' (e.g. ' + string.Join('; ', Lines) + ')';
   Result:= Result + Format(', or give up the hand code there: --table %s --overwrite-edited %s', [pTable, string.Join(',', Ids)]);
 end;
 
@@ -815,8 +816,10 @@ begin
   if not FTexts.TryGetValue(pFile, Text) then
     Text:= ReadSourceFileText(pFile);
   var Members: TArray<string>:= nil;
+  { nearly every table lost AssignI and nothing else; that one is asked for once, below }
   for var Gone: TPair<string, TArray<string>> in FGone do
-    if ContainsText(Text, 'mc' + Gone.Key) then
+    if ((Length(Gone.Value) > 1) or ((Gone.Value <> nil) and not SameText(Gone.Value[0], ASSIGNI_NAME))) and
+      ContainsText(Text, 'mc' + Gone.Key) then
       for var Member: string in Gone.Value do
         if not MatchText(Member, Members) and ContainsText(Text, Member) then
           Members:= Members + [Member];
