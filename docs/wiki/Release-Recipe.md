@@ -40,12 +40,12 @@ The setup and the Win64 zip hold the same end-user programs: drag-lint.exe (64-b
 ## 3. Two steps that stay manual (they depend on live state)
 
 - **`-OldCopyDir` order (gap 6).** `tools\reparse-libraries.ps1 -OldCopyDir <dir>` copies every
-  project DB, including `-wal` and `-shm`. A DB that another session is indexing right now (ORM3
-  Micronite2027 was the case) holds a locked `-shm` and the copy fails. Take the old copies BEFORE
+  project DB, including `-wal` and `-shm`. A DB that another session is indexing right now (a
+  large application index was the case) holds a locked `-shm` and the copy fails. Take the old copies BEFORE
   you deploy the new engine, or skip `-OldCopyDir` for that DB. Do not deploy first and copy after.
 - **Keep the explain base (gap 7).** No `explain-<ver>-base.txt` survives between releases (the accept
   folders are deleted). Copy the base of the release you ship into the next lane folder
-  (`C:\TEMP\claude\lanes\<wave>\PUBLISH<ver>\explain-<ver>-base.txt`) before the accept folders go.
+  (as `explain-<ver>-base.txt`) before the accept folders go.
 
 ## 4. Never
 
