@@ -119,6 +119,10 @@ type
     /// <param name="AStore">The project index, or nil. With a 1.44+ index (ref_types, type_ancestors) three rules use static types: message-chain does not count a hop that returns the type of its receiver (a fluent call, a string helper), default-encoding-io decides text versus binary by TStrings ancestry, exception-constructed-but-not-raised decides by Exception ancestry. Nil, an index older than 1.44, or a type the index does not know: exactly today's name heuristics.</param>
     /// <param name="AFileId">The file's id in AStore; 0 means no facts.</param>
     /// <param name="ALibStore">The platform library index, or nil; without it an ancestry that leaves the project answers unknown.</param>
+    /// <param name="ASkipEmptyBodyParams">True: unused-parameter skips a routine whose body is empty.</param>
+    /// <param name="AKeep">2.5 PROFILECERT26: the run's keep predicate (rule id -> its findings survive the report
+    /// filter), or nil for every rule. A rule it drops is not computed at all -- its sub-walk, its pass-1 collection
+    /// and the type reader only it needs are skipped -- so a kept rule's findings are the same as with nil.</param>
     /// <returns>Array of findings (severity 'warning'); empty when the file is
     /// clean or could not be parsed.</returns>
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
@@ -212,7 +216,16 @@ type
     class function Check(const AFile: string; AMinCaseBranches: Integer = 2;
       AMaxBoolOps: Integer = 4; AMaxUnitLines: Integer = 2000;  // dl:ok large-magic-number@0555 -- REVIEWED 2026-11-21 SLZ-S04: literal 4,2000; threshold or capacity used once at its site; named constant would only rename the number
       AMaxChainHops: Integer = 4; const AStore: ISymbolStore = nil; AFileId: Int64 = 0;
-      const ALibStore: ISymbolStore = nil; ASkipEmptyBodyParams: Boolean = True): TArray<TLintFinding>;
+      const ALibStore: ISymbolStore = nil; ASkipEmptyBodyParams: Boolean = True; // dl:ok default-parameter@a2f5 -- REVIEWED 2026-12-23 PROFILECERT26: the LSP / check-ast callers rely on these defaults; an overload would duplicate the whole signature
+      const AKeep: TFunc<string, Boolean> = nil): TArray<TLintFinding>; // dl:ok default-parameter@df67 -- REVIEWED 2026-12-23 PROFILECERT26: the LSP / check-ast callers rely on these defaults; an overload would duplicate the whole signature
+    /// <summary>2.5 PROFILECERT26: the number of Check calls (files) that entered the work of rule ARuleId since the
+    /// last ResetRuleCounters; 0 for an id this checker does not emit.</summary>
+    /// <param name="ARuleId">A dead-code rule id, e.g. 'unused-parameter'.</param>
+    /// <returns>Files on which the rule's work ran.</returns>
+    /// <remarks>Counted with an interlocked increment; safe across the lint-all file workers.</remarks>
+    class function RuleEnteredFiles(const ARuleId: string): Integer; static;
+    /// <summary>2.5 PROFILECERT26: zeroes every RuleEnteredFiles counter (once per lint-all run).</summary>
+    class procedure ResetRuleCounters; static;
   end;
 
 implementation
@@ -230,6 +243,43 @@ const
   DOC_EXAMPLE_EXTRA_INDENT = 2;
   { commented-out-code: a prose comment line has at least this many blank-separated words }
   PROSE_MIN_WORDS = 4;
+
+type
+  { 2.5 PROFILECERT26: the rules Check emits, one gate each (DC_RULE_IDS spells them). }
+  TDcRule = (dcUnusedParameter, dcIdenticalThenElse, dcReferencedNeverSet, dcRedundantParentheses,
+    dcCommentedOutCode, dcFunctionResultIgnored, dcDestructorWithoutOverride, dcCaseWithTooFewBranches,
+    dcBooleanExpressionComplexity, dcExceptionConstructedButNotRaised, dcDuplicateExceptionHandler,
+    dcRepeatedElseIfCondition, dcPropertyReferencesItself, dcUnitTooLarge, dcWeakRandomForSecurity,
+    dcCreateInsideTry, dcInsecureTempFile, dcMultipleStatementsPerLine, dcMagicLiteral, dcBooleanFlagParameter,
+    dcMessageChain, dcPublicWritableField, dcLoopControlFlag, dcDefaultEncodingIo, dcDocOrphanBlock,
+    dcLineTooLong, dcDivisionByZeroLiteral);
+
+const
+  DC_RULE_IDS: array[TDcRule] of string = (
+    'unused-parameter', 'identical-then-else', 'referenced-never-set', 'redundant-parentheses',
+    'commented-out-code', 'function-result-ignored', 'destructor-without-override',
+    'case-with-too-few-branches', 'boolean-expression-complexity', 'exception-constructed-but-not-raised',
+    'duplicate-exception-handler', 'repeated-else-if-condition', 'property-references-itself',
+    'unit-too-large', 'weak-random-for-security', 'create-inside-try', 'insecure-temp-file',
+    'multiple-statements-per-line', 'magic-literal', 'boolean-flag-parameter', 'message-chain',
+    'public-writable-field', 'loop-control-flag', 'default-encoding-io', 'doc-orphan-block',
+    'line-too-long', 'division-by-zero-literal');
+
+var
+  { 2.5 PROFILECERT26: Check calls that entered each rule's work (RuleEnteredFiles); interlocked. }
+  GDcEntered: array[TDcRule] of Integer;
+
+class function TDeadCodeChecker.RuleEnteredFiles(const ARuleId: string): Integer;
+begin
+  Result:= 0;
+  for var R: TDcRule:= Low(TDcRule) to High(TDcRule) do
+    if SameText(DC_RULE_IDS[R], ARuleId) then Exit(GDcEntered[R]);
+end;
+
+class procedure TDeadCodeChecker.ResetRuleCounters;
+begin
+  FillChar(GDcEntered, SizeOf(GDcEntered), 0);
+end;
 
 { N45/Q10: True when ABody (a routine body as written, `begin ... end;` possibly after declarations) holds
   no statement: only comments (brace, paren-star or double-slash) and white space between begin and end. A compiler
@@ -476,8 +526,10 @@ end;
 
 class function TDeadCodeChecker.Check(const AFile: string; AMinCaseBranches: Integer;  // dl:ok too-many-parameters@1f0b, routine-nesting-depth@94e4 -- REVIEWED 2026-11-21 SLZ-S04: 8 parameters; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-21 v210 INTLINT: the nested routines are one-purpose checks sharing the enclosing routine state by closure; hoisting them would need that state passed around; REVIEWED 2026-12-21 v210 INTLINT: 9 parameters (grew by one); design-level, restructuring deferred
   AMaxBoolOps: Integer; AMaxUnitLines: Integer; AMaxChainHops: Integer; const AStore: ISymbolStore; AFileId: Int64;
-  const ALibStore: ISymbolStore; ASkipEmptyBodyParams: Boolean): TArray<TLintFinding>;
+  const ALibStore: ISymbolStore; ASkipEmptyBodyParams: Boolean; const AKeep: TFunc<string, Boolean>): TArray<TLintFinding>;
 var
+  { 2.5 PROFILECERT26: W[R] = rule R survives the run's filter (AKeep), so its work runs; read once per file }
+  W              : array[TDcRule] of Boolean;
   { index fact F1/type_ancestors reader for this unit; nil = no facts, today's logic }
   Reader         : TExprTypeReader             ;
   Src            : TBytes                      ;
@@ -2676,13 +2728,13 @@ var
 
     if N.NodeType = 'defProc' then
     begin
-      CheckUnusedParams(N);
-      CheckBooleanFlagParam(N);
+      if W[dcUnusedParameter] then CheckUnusedParams(N);
+      if W[dcBooleanFlagParameter] then CheckBooleanFlagParam(N);
       for I:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
       Exit;
     end;
 
-    if N.NodeType = 'ifElse' then
+    if W[dcIdenticalThenElse] and (N.NodeType = 'ifElse') then
     begin
       ThenNode:= N.ChildByField('then');
       ElseNode:= N.ChildByField('else');
@@ -2702,7 +2754,7 @@ var
       '(X)' or '(1)'. Parens around a composite expression (exprBinary, exprCall,
       exprDot, ...) are NOT flagged: they may aid readability or precedence.
       Conservative by design -> near-zero false positives. }
-    if N.NodeType = 'exprParens' then
+    if W[dcRedundantParentheses] and (N.NodeType = 'exprParens') then
     begin
       { Skip constant/variable initializer + array/record constructor contexts:
         there '(x)' is a REQUIRED single-element constructor (e.g. a typed
@@ -2732,7 +2784,7 @@ var
       1.67 FP-F1: also skipped -- an example indented under the prose of its
       own // block (IsIndentedDocExample) and a comment in a routine the
       DB-RAD generator wrote (InGeneratorRoutine). }
-    if N.NodeType = 'comment' then
+    if W[dcCommentedOutCode] and (N.NodeType = 'comment') then
     begin
       var Raw: string:= Trim(NodeStr(N));
       if not (Raw.StartsWith('///') or Raw.StartsWith('{$') or Raw.StartsWith('(*$')) then
@@ -2749,7 +2801,7 @@ var
       constant of this file whose value is a literal zero (ZeroConsts). Float
       division only: `div` / `mod` by a zero constant is already a compile error
       (E2098), and the literal-zero shape is the sidecar rule's. }
-    if (N.NodeType = 'exprBinary') and (ZeroConsts.Count > 0) then
+    if W[dcDivisionByZeroLiteral] and (N.NodeType = 'exprBinary') and (ZeroConsts.Count > 0) then
     begin
       var DzOp : TTSNode:= N.ChildByField('operator');
       var DzRhs: TTSNode:= N.ChildByField('rhs');
@@ -2790,7 +2842,7 @@ var
           'declEnumValue' -- this only widens the EXISTING const/enum/default
           exemption to compound expressions; it does not touch caseLabel/range/
           initializer contexts (those stay direct-parent-only, unchanged). }
-    if N.NodeType = 'literalNumber' then
+    if W[dcMagicLiteral] and (N.NodeType = 'literalNumber') then
     begin
       var LitTxt: string:= Trim(NodeStr(N));
       if (LitTxt <> '0') and (LitTxt <> '1') and (LitTxt <> '-1') and (LitTxt <> '2') then
@@ -2931,7 +2983,7 @@ var
       the X.Active := True/False check) -- not a sub-expression, so a computed
       boolean rhs ('Found := (I >= N)') is never mistaken for the sentinel
       pattern. }
-    if (N.NodeType = 'while') or (N.NodeType = 'repeat') then
+    if W[dcLoopControlFlag] and ((N.NodeType = 'while') or (N.NodeType = 'repeat')) then
     begin
       var LcfCond: TTSNode:= N.ChildByField('condition');
       var LcfBody: TTSNode:= N.ChildByField('body');
@@ -2969,7 +3021,7 @@ var
       (not an assignment rhs / expression / argument). Only UNqualified
       identifier callees resolved against LocalFunctions (same-unit functions)
       are flagged -- keeps it store-free and near-zero FP on callee identity. }
-    if N.NodeType = 'exprCall' then
+    if (W[dcFunctionResultIgnored] or W[dcExceptionConstructedButNotRaised]) and (N.NodeType = 'exprCall') then
     begin
       var Prnt: TTSNode:= N.Parent;
       if (not Prnt.IsNull) and (Prnt.NodeType = 'statement') then
@@ -2988,7 +3040,7 @@ var
           'raise'. A raise wraps the call in its 'exception' field, so its parent
           would be 'raise', not 'statement' -> a statement-parent construction is
           an unraised exception (a common forgotten-raise bug). }
-        else if (not Ent.IsNull) and (Ent.NodeType = 'exprDot') then
+        else if W[dcExceptionConstructedButNotRaised] and (not Ent.IsNull) and (Ent.NodeType = 'exprDot') then
         begin
           var Rhs: TTSNode:= Ent.ChildByField('rhs');
           var Lhs: TTSNode:= Ent.ChildByField('lhs');
@@ -3005,7 +3057,7 @@ var
       virtual-family directive hides the inherited (virtual) destructor and leaks.
       declProc only (the declaration -- where 'override' belongs); a 'class
       destructor' is exempt (it has no inherited to override). }
-    if N.NodeType = 'declProc' then
+    if W[dcDestructorWithoutOverride] and (N.NodeType = 'declProc') then
     begin
       { The class-declaration destructor has a simple identifier name ('Destroy');
         an IMPLEMENTATION signature (a defProc's header is also a declProc) has a
@@ -3026,7 +3078,7 @@ var
     { case-with-too-few-branches (#6): a case with fewer than AMinCaseBranches arms
       reads better as an if. Counts 'caseCase' children only (the 'else' part is
       not a caseCase). }
-    if N.NodeType = 'case' then
+    if W[dcCaseWithTooFewBranches] and (N.NodeType = 'case') then
     begin
       var Arms: Integer:= 0;
       var LastArm: TTSNode:= Default(TTSNode);
@@ -3045,7 +3097,7 @@ var
       more than AMaxBoolOps operators is hard to read. Flag once at the TOP of a
       boolean-operator chain (parent is not itself a boolean exprBinary) so a long
       chain is reported a single time. }
-    if N.NodeType = 'exprBinary' then
+    if W[dcBooleanExpressionComplexity] and (N.NodeType = 'exprBinary') then
     begin
       var Op: TTSNode:= N.ChildByField('operator');
       if (not Op.IsNull) and ((Op.NodeType = 'kAnd') or (Op.NodeType = 'kOr') or (Op.NodeType = 'kXor')) then
@@ -3069,14 +3121,17 @@ var
 
     { duplicate-exception-handler (#7): two 'on <Class>' clauses for the same class
       in one try's except -- the second is unreachable. }
-    if N.NodeType = 'try' then
+    if (W[dcDuplicateExceptionHandler] or W[dcCreateInsideTry]) and (N.NodeType = 'try') then
     begin
-      var SeenH: TStringList:= TStringList.Create;
-      try
-        SeenH.CaseSensitive:= False;
-        FlagDupHandlers(N, SeenH, True);
-      finally
-        SeenH.Free;
+      if W[dcDuplicateExceptionHandler] then
+      begin
+        var SeenH: TStringList:= TStringList.Create;
+        try
+          SeenH.CaseSensitive:= False;
+          FlagDupHandlers(N, SeenH, True);
+        finally
+          SeenH.Free;
+        end;
       end;
       { create-inside-try (#5, narrowed post-Task-9a): a try..finally whose FIRST
         protected statement is 'X := TFoo.Create(...)', flagged ONLY when the
@@ -3112,7 +3167,7 @@ var
       for var Fi:= 0 to N.ChildCount - 1 do
         if N.Child(Fi).NodeType = 'kFinally' then begin HasFin:= True;
         Break; end;
-      if HasFin then
+      if W[dcCreateInsideTry] and HasFin then
         for var Pi:= 0 to N.NamedChildCount - 1 do
         begin
           var Pc: TTSNode:= N.NamedChild(Pi);
@@ -3142,7 +3197,7 @@ var
 
     { weak-random-for-security (#10): a security-named variable assigned from
       System.Random/RandomRange -- not cryptographically secure. }
-    if N.NodeType = 'assignment' then
+    if W[dcWeakRandomForSecurity] and (N.NodeType = 'assignment') then
     begin
       var Lhs: TTSNode:= N.ChildByField('lhs');
       if (not Lhs.IsNull) and (Lhs.NodeType = 'identifier') and IsSecurityName(NodeStr(Lhs)) then
@@ -3158,7 +3213,7 @@ var
       if / else-if chain -- the later branch is unreachable. Walk the chain from its
       TOP (an ifElse that is not itself the else-slot of another if/ifElse) via the
       'else' field, collecting NormaliseText(condition). }
-    if N.NodeType = 'ifElse' then
+    if W[dcRepeatedElseIfCondition] and (N.NodeType = 'ifElse') then
     begin
       var Par: TTSNode:= N.Parent;
       var IsCont: Boolean:= False;
@@ -3223,7 +3278,7 @@ var
     { property-references-itself (#8): a property whose read/write accessor is the
       property itself -> infinite recursion. Count identifiers in the declProp that
       match the property name, excluding the name node + the type subtree. }
-    if N.NodeType = 'declProp' then
+    if W[dcPropertyReferencesItself] and (N.NodeType = 'declProp') then
     begin
       var PName: TTSNode:= N.ChildByField('name');
       if (not PName.IsNull) and (PName.NodeType = 'identifier') then
@@ -3239,7 +3294,7 @@ var
     { insecure-temp-file (#10): a file read/write API called with a hardcoded temp
       path string literal. Conservative -- fires only when the callee is a known
       file API, so a temp path used elsewhere (logging, a message) stays quiet. }
-    if N.NodeType = 'exprCall' then
+    if W[dcInsecureTempFile] and (N.NodeType = 'exprCall') then
     begin
       var Ent: TTSNode:= N.ChildByField('entity');
       if (not Ent.IsNull) and IsFileApiCallee(Trim(NodeStr(Ent))) then
@@ -3255,7 +3310,7 @@ var
       (UTF-8 by default, IsUtf8DefaultFileApi), not a class method called on a
       type name (ReceiverIsTypeName), and not a call whose encoding slot holds a
       call or a variable (EncodingSlotFilled). }
-    if N.NodeType = 'exprCall' then
+    if W[dcDefaultEncodingIo] and (N.NodeType = 'exprCall') then
     begin
       var Ent: TTSNode:= N.ChildByField('entity');
       if (not Ent.IsNull) and IsDefaultEncodingApi(Trim(NodeStr(Ent)))
@@ -3274,7 +3329,7 @@ var
       unit names use distinct node types ('typerefDot', 'moduleName') so they
       never reach here -- no separate exemption needed. Flag once, at the
       outermost link of the chain, so a long chain gets exactly one finding. }
-    if (N.NodeType = 'exprDot') and IsTopOfChain(N) then
+    if W[dcMessageChain] and (N.NodeType = 'exprDot') and IsTopOfChain(N) then // dl:ok side-effect-in-short-circuit@6fbd -- REVIEWED 2026-12-23 PROFILECERT26: skipping the call when the rule is dropped IS the point; whatever it computes serves only this rule
     begin
       var Hops: Integer:= CountChainHops(N);
       if Hops > AMaxChainHops then
@@ -3288,6 +3343,7 @@ var
       'if..then X' or 'for..do X' is ONE child and never trips it; only genuine
       'a := 1; b := 2;' packing fires. Container-agnostic: works whether the block
       inlines statements directly or wraps them in a 'statement' node. }
+    if W[dcMultipleStatementsPerLine] then
     begin
       var PrevRow: Integer:= -1;
       var PrevStmt: TTSNode;
@@ -4169,6 +4225,11 @@ begin
   DfmHandlersRead:= False;
   PF:= TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
+  for var R: TDcRule:= Low(TDcRule) to High(TDcRule) do { 2.5 PROFILECERT26: one keep decision per rule per file }
+  begin
+    W[R]:= (not Assigned(AKeep)) or AKeep(DC_RULE_IDS[R]);
+    if W[R] then AtomicIncrement(GDcEntered[R]);
+  end;
   Src:= PF.Src;
   Findings:= TList<TLintFinding>.Create;
   ContractMethods:= TDictionary<string, Boolean>.Create;
@@ -4180,14 +4241,16 @@ begin
   SameClassVars  := nil;
   Reader         := nil;
   try
-    if (AStore <> nil) and (AFileId > 0) then
+    { the type reader serves exception-constructed-but-not-raised, default-encoding-io and message-chain only }
+    if Assigned(AStore) and (AFileId > 0)
+       and (W[dcExceptionConstructedButNotRaised] or W[dcDefaultEncodingIo] or W[dcMessageChain]) then
     begin
       Reader:= TExprTypeReader.Create(AStore, ALibStore, AFileId, Src);
       if not Reader.Ready then FreeAndNil(Reader);  // dl:ok unprotected-object-free@9f17 -- REVIEWED 2026-11-06: Reader is freed by the enclosing finally; this only drops a reader that is not ready
     end;
     { v0.74: unit-too-large (#6) -- one info finding when the unit exceeds
       AMaxUnitLines source lines (root node's last row). }
-    if (AMaxUnitLines > 0) and (PF.Tree <> nil) then
+    if W[dcUnitTooLarge] and (AMaxUnitLines > 0) and Assigned(PF.Tree) then
     begin
       var ULines: Integer:= Integer(PF.Tree.RootNode.EndPoint.Row) + 1;
       if ULines > AMaxUnitLines then
@@ -4204,7 +4267,7 @@ begin
         Findings.Add(UF);
       end;
     end;
-    AddLongLineFindings(Src, AFile, Findings);
+    if W[dcLineTooLong] then AddLongLineFindings(Src, AFile, Findings);
     { v(2026-08-14): doc-orphan-block -- a managed facts block attached to NO
       declaration.
 
@@ -4229,6 +4292,7 @@ begin
       false negative, chosen over the false positive, because this rule exists to
       be believed -- a stacked block is a rare, specific corruption and a rule
       that cries wolf about ordinary comments would be turned off. }
+    if W[dcDocOrphanBlock] then
     begin
       var Txt  : string          := TEncoding.UTF8.GetString(Src);
       var SLine: TArray<string>  := Txt.Split([#13#10, #10]);
@@ -4268,28 +4332,32 @@ begin
       end;
     end;
     { Pass 1: collect all declProc names with contract-binding directives. }
-    CollectContractDecls(PF.Tree.RootNode);
+    if W[dcUnusedParameter] or W[dcBooleanFlagParameter] then CollectContractDecls(PF.Tree.RootNode);
     { Pass 1b: collect same-unit function names for function-result-ignored. }
-    CollectLocalFunctions(PF.Tree.RootNode);
-    { Pass 1c: collect routines handed somewhere as values, for unused-parameter. }
-    CollectAddrTaken(PF.Tree.RootNode);
+    if W[dcFunctionResultIgnored] then CollectLocalFunctions(PF.Tree.RootNode);
+    { Pass 1c: collect routines handed somewhere as values, for unused-parameter; the same walk fills AtTaken
+      (fields under an at-sign), which referenced-never-set reads. }
+    if W[dcUnusedParameter] or W[dcReferencedNeverSet] then CollectAddrTaken(PF.Tree.RootNode);
     { Pass 1c-bis: and the ones the preprocessor blanked out of the tree. }
-    CollectAddrTakenFromDeadBranches(PF.Src, PF.RawSrc);
+    if W[dcUnusedParameter] then CollectAddrTakenFromDeadBranches(PF.Src, PF.RawSrc);
     { Pass 1d: declared types of fields/vars/params, for default-encoding-io. }
-    CollectDeclTypes(PF.Tree.RootNode);
+    if W[dcDefaultEncodingIo] then CollectDeclTypes(PF.Tree.RootNode);
     { Pass 1e: constants whose value is a literal zero, for division-by-zero-literal. }
-    CollectZeroConsts(PF.Tree.RootNode);
-    { Pass 1f (1.67 FP-F1): source rows + generator-region flag, for commented-out-code. }
-    var SrcText: string:= TEncoding.UTF8.GetString(Src);
-    SrcRows:= SrcText.Split([#13#10, #10]);
-    DbRadFile:= ContainsText(SrcText.Replace(' ', ''), DB_RAD_REGION_MARK);
-    IsTestUnit:= ContainsText(SrcText, '[Test]') or ContainsText(SrcText, '[TestFixture') or ContainsText(SrcText, 'TestFramework');
+    if W[dcDivisionByZeroLiteral] then CollectZeroConsts(PF.Tree.RootNode);
+    { Pass 1f (1.67 FP-F1): source rows + generator-region flag, for commented-out-code; test-unit flag, for magic-literal. }
+    if W[dcCommentedOutCode] or W[dcMagicLiteral] then
+    begin
+      var SrcText: string:= TEncoding.UTF8.GetString(Src);
+      SrcRows:= SrcText.Split([#13#10, #10]);
+      DbRadFile:= ContainsText(SrcText.Replace(' ', ''), DB_RAD_REGION_MARK);
+      IsTestUnit:= ContainsText(SrcText, '[Test]') or ContainsText(SrcText, '[TestFixture') or ContainsText(SrcText, 'TestFramework');
+    end;
     { Pass 2: walk defProc bodies, ifElse, exprParens, comments, exprCall. }
     Visit(PF.Tree.RootNode);
     { Pass 3: referenced-never-set field def-use. }
-    CheckReferencedNeverSet;
+    if W[dcReferencedNeverSet] then CheckReferencedNeverSet;
     { Pass 4: public-writable-field (#14, Fowler "Encapsulate Variable"). }
-    CheckPublicWritableFields(PF.Tree.RootNode);
+    if W[dcPublicWritableField] then CheckPublicWritableFields(PF.Tree.RootNode);
     Raw:= Findings.ToArray;
   finally
     Findings.Free;

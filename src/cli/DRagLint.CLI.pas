@@ -6384,6 +6384,7 @@ var
   GScanT     : array[0..SCAN_SLOTS - 1] of Int64; { compute ticks per slot   }
   GScanN     : array[0..SCAN_SLOTS - 1] of Int64; { files the slot ran on    }
   GScanAppend: Int64;                             { pooled cost of the appends }
+  GProjectRulesSkipped: Integer;                  { 2.5 PROFILECERT25: project-rule ids the run did not hand TProjectLintRules.Run }
   GScanPrev  : Int64;                             { start of the current slot  }
   GScanTgt   : TList<TLintFinding>;               { the scan's findings; nil outside the loop }
 
@@ -16849,6 +16850,24 @@ begin
     if MatchText(Want, AIds) then Result:= (Result + ',' + Want).TrimLeft([',']);
 end;
 
+{ 2.5 PROFILECERT25: the project-rule ids (LINT_GATE_PROJECT_RULES) this run keeps, for TProjectLintRules.Run's
+  comma-list narrowing, so a rule block whose findings the report filter (--profile, --disable, the config,
+  default-off) would drop is not entered. An id that needs an opt-in (PROJECT_RULES_OPTIN_GATED) and has none is
+  not listed: Run would not have computed it either, and listing it WOULD opt it in.
+  AList = '' with a True result means every id is kept (Run with no list, as before); False = none kept, skip Run. }
+function ProjectRulesKept(const AKept: TFunc<string, Boolean>; const AOptIn: TArray<string>; out AList: string): Boolean;
+begin
+  AList:= '';
+  var Dropped: Integer:= 0;
+  for var Id: string in LINT_GATE_PROJECT_RULES do
+    if AKept(Id) and (not MatchText(Id, PROJECT_RULES_OPTIN_GATED) or MatchText(Id, AOptIn)) then
+      AList:= (AList + ',' + Id).TrimLeft([','])
+    else
+      Inc(Dropped);
+  GProjectRulesSkipped:= Dropped;
+  if Dropped = 0 then AList:= '';
+  Result:= (AList <> '') or (Dropped = 0);
+end;
 { True when at least one taint rule survives this run's config (--disable, the
   config's disabled list, a marker): the taint stage is the most expensive pass and
   runs not at all when every rule it emits would be dropped. }
@@ -19254,7 +19273,7 @@ begin
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_TYPE_AWARE) and (not FlowIsLibrary) then
       begin
         TraceLintChecker('type-aware');
-        for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware(EffPath, FlowStore, FlowFid, FlowLibStore) do
+        for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware(EffPath, FlowStore, FlowFid, FlowLibStore, GateKept) do { 2.5 PROFILECERT26: a dropped id's branch is not computed }
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       end;
       { v0.49: FireDAC Open/ExecSQL vs SQL-kind mismatch }
@@ -19367,7 +19386,7 @@ begin
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_DEAD_CODE) then
         for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
           EffPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),
-          Cfg.ThresholdFor('message-chain', 4), FlowStore, FlowFid, FlowLibStore, Cfg.ThresholdFor('unused-parameter-skip-empty-body', 1) <> 0) do
+          Cfg.ThresholdFor('message-chain', 4), FlowStore, FlowFid, FlowLibStore, Cfg.ThresholdFor('unused-parameter-skip-empty-body', 1) <> 0, GateKept) do { 2.5 PROFILECERT26 }
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { Clippy-parity wave (L0): the seven new per-file checker units. }
       TraceLintChecker('controlflow');
@@ -25111,6 +25130,8 @@ begin
     FinalizeAndOutput, so the class-metrics and taint gates reuse this one scan. }
   var RunMarked: TArray<string>:= MarkedRuleIds(FilePaths);
   var FlowKeep: TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, RunMarked);
+  DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.ResetRuleCounters; { 2.5 PROFILECERT26: per-run rule-work counters }
+  DRagLint.Diagnostics.AstChecks.TAstChecker.ResetTypeAwareCounters;
   V151Wanted:= V151Wanted and LintGateOpen(Nr, FlowKeep, V151Ids); { TAILS168: every v151 id dropped -> no dispatch }
   { DEC-13: lint-all listens for a maintenance stand-down; the scan stops between files.
     1.52 B17: --no-stand-down keeps a measurement run whole -- no channel, so BatchStandDownTaken stays False. }
@@ -25199,7 +25220,7 @@ begin
           for F in RoutineMetricFindings(PasPath, 'method-too-long', Cfg) do ScanList.Add(F);
         ScanMark(8);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_TYPE_AWARE) then
-          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware(PasPath, Store, ScanFid, LibStore) do { v11 (M1): exact type resolution }
+          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware(PasPath, Store, ScanFid, LibStore, FlowKeep) do { v11 (M1): exact type resolution; 2.5 PROFILECERT26: a dropped id's branch is not computed }
             ScanList.Add(F);
         ScanMark(9);
         if LintGateOpen(Nr, FlowKeep, ['firedac-open-execsql-mismatch']) then
@@ -25267,7 +25288,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_DEAD_CODE) then
           for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
             PasPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),  // dl:ok large-magic-number@489a -- REVIEWED 2026-12-03 INT-165: catalog default thresholds passed through ThresholdFor (the config overrides them)
-            Cfg.ThresholdFor('message-chain', 4), Store, ScanFid, LibStore, Cfg.ThresholdFor('unused-parameter-skip-empty-body', 1) <> 0) do ScanList.Add(F);
+            Cfg.ThresholdFor('message-chain', 4), Store, ScanFid, LibStore, Cfg.ThresholdFor('unused-parameter-skip-empty-body', 1) <> 0, FlowKeep) do ScanList.Add(F); { 2.5 PROFILECERT26 }
         ScanMark(35);  // dl:ok magic-literal@4d39, large-magic-number@4d39 -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
         { Clippy-parity wave (L0): the seven new per-file checker units. }
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_CONTROL_FLOW) then
@@ -25385,6 +25406,14 @@ begin
     for var PLine: string in TV151Dispatch.ProfileLines({AProject=}False, V151_PROFILE_TOP) do  { 1.68 LINTPERF3: the V151Dispatch.CheckFile row by lane }
       Writeln(ErrOutput, '      v151 lane ' + PLine);
     Writeln(ErrOutput, Format('    v151 keep-filter: %d rule request(s) skipped', [V151KeepDropped])); { 2.4 PROFILECERT24 }
+    Writeln(ErrOutput, Format('    project-rule keep-filter: %d id(s) not run', [GProjectRulesSkipped])); { 2.5 PROFILECERT25 }
+    { 2.5 PROFILECERT26: the dead-code and type-aware ids whose work ran, with the files it ran on }
+    for var CkId: string in LINT_GATE_DEAD_CODE do
+      if DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.RuleEnteredFiles(CkId) > 0 then
+        Writeln(ErrOutput, Format('      checker-rule dead-code/%s entered on %d file(s)', [CkId, DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.RuleEnteredFiles(CkId)]));
+    for var CkId: string in LINT_GATE_TYPE_AWARE do
+      if DRagLint.Diagnostics.AstChecks.TAstChecker.TypeAwareRuleEnteredFiles(CkId) > 0 then
+        Writeln(ErrOutput, Format('      checker-rule type-aware/%s entered on %d file(s)', [CkId, DRagLint.Diagnostics.AstChecks.TAstChecker.TypeAwareRuleEnteredFiles(CkId)]));
     Writeln(ErrOutput, Format('    %-28s %9.4f s  <-- the quadratic accumulation, measured at last',
       ['(Findings append)', GScanAppend / TStopwatch.Frequency]));
     Writeln(ErrOutput, Format('      %-26s %d bound-ref lookup(s), %d store read(s)',
@@ -25621,9 +25650,15 @@ begin
     if AArgs.RuleList <> '' then OptIn:= OptIn + AArgs.RuleList.Split([',']); { v1511 B16: each listed id, as one }
     { D17: entered only when --rule can be one of its ids, and HANDED the
       rule so it narrows inside -- the same two halves `lint` uses. }
-    if LintRuleWants(Nr, LINT_GATE_PROJECT_RULES) then
+    var ProjRules: string:= LintListedRules(Nr, LINT_GATE_PROJECT_RULES);
+    var ProjWanted: Boolean:= LintRuleWants(Nr, LINT_GATE_PROJECT_RULES);
+    if ProjWanted and (Nr = '') then { 2.5 PROFILECERT25: hand Run the project ids this run keeps -- a rule block the filter would empty is not entered }
+    begin
+      ProjWanted:= ProjectRulesKept(FlowKeep, OptIn, ProjRules);
+    end;
+    if ProjWanted then
       Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
-        Store, LintListedRules(Nr, LINT_GATE_PROJECT_RULES), MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,
+        Store, ProjRules, MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,
         MakeSiblingProjectLister(AArgs), Cfg.EffectiveIdeRequiredUnits, V151Counterpart);
     { E18 T16: a circular-uses message ends in a `cycles --fix` pointer; --project names the real
       project in it instead of the placeholder (the stem stays the finding's anchor unit). }
