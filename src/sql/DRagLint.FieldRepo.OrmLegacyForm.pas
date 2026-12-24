@@ -695,16 +695,19 @@ var
   VLines: TDictionary<Integer, string>;
   VOrder: TList<Integer>;
   VValueLines: TArray<string>;
+  VValueForm, VRetypedForm: TRegEx;
 begin
   Result := nil;
   VWritten := nil;
   VValueLines := nil;
+  VValueForm := TRegEx.Create(ORM_VALUE_LINE);
+  VRetypedForm := TRegEx.Create(ORM_RETYPED_LINE);
   VForms := LineFormsOf(pId, pTable, pColumns);
   for VText in pGenerated do
   begin
     VWritten := VWritten + [' ' + OrmLegacyCompareForm(VText, ORM_LEGACY_ALL)];
     for var VGenLine in VText.Split([#10]) do
-      if TRegEx.IsMatch(LineKey(VGenLine), ORM_VALUE_LINE) then
+      if VValueForm.IsMatch(LineKey(VGenLine)) then
         VValueLines := VValueLines + [ParamLineKey(VGenLine)];
   end;
   VText := WithoutAutoDoc(pOld);
@@ -733,7 +736,7 @@ begin
         VFound := VFound or VGen.Contains(VPiece);
       for var VForm in VForms do
         VFound := VFound or VForm.IsMatch(LineKey(VLineText));
-      VFound := VFound or (TRegEx.IsMatch(LineKey(VLineText), ORM_RETYPED_LINE) and MatchStr(ParamLineKey(VLineText), VValueLines));
+      VFound := VFound or (VRetypedForm.IsMatch(LineKey(VLineText)) and MatchStr(ParamLineKey(VLineText), VValueLines));
       if not VFound then
         Result := Result + [VLineText];
     end;
