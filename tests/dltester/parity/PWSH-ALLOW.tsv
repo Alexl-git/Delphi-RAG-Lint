@@ -50,3 +50,4 @@ areas\v171reparsea\DLT.V171reparsea.Scheduler.pas	SUBJECT	tools\reparse-librarie
 areas\v171acceptexpl\DLT.V171acceptexpl.Header.pas	SUBJECT	tools\reparse_acceptance.ps1	drives the re-parse acceptance tool on scratch DBs (the script is the subject)
 areas\t220psf22a2\DLT.T220psf22a2.V158RcFreshHold.pas	SUBJECT	tools\reparse-fresh-move.ps1	runs the fresh-move tool against a stand-in editor holding a fake library
 areas\t4e3\DLT.T4e3.FieldrepoParamarrayGolden.pas	PENDING	PSLIB26	dot-sources tests\autotest\lib\GoldenDrift.ps1 for its known-drift positive control (Test-GoldenDriftControl); the spawn goes when PSLIB26 ports GoldenDrift.ps1 (INTPS24, PS24-04 twin)
+areas\ps2608a\DLT.Ps2608a.PipemodLayout.pas	SUBJECT	build\PipeModLayout.ps1	runs the data module layout functions on synthetic layouts

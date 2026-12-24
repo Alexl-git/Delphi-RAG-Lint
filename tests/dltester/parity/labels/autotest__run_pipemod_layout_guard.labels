@@ -1,0 +1,41 @@
+build\PipeModLayout.ps1 exists	static+runtime	1	
+PipeModLayout.ps1 defines Test-PipeModLayout, Test-PipeModForbiddenDirs, Copy-PipeModules, Get-PipeModShipped	static+runtime	1	
+x64 / x86 sample images present	static+runtime	1	
+negative control: the good layout has no problem	static+runtime	1	
+positive control: a 32-bit image in modules\ fires	static+runtime	1	
+positive control: a 64-bit image in modules\x86\ fires	static+runtime	1	
+positive control: the test-only fake in modules\ fires	static+runtime	1	
+positive control: the test-only fake in modules\x86\ fires	static+runtime	1	
+positive control: -RequireAll names a missing shipped module	static+runtime	1	
+positive control: -RequireAll names a missing excel module	static+runtime	1	
+negative control: without -RequireAll a partial layout is not a problem	static+runtime	1	
+positive control: an exe outside modules\ and modules\x86\ fires	static+runtime	1	
+positive control: a module in third_party\dll-win32\ fires	static+runtime	1	
+positive control: a 32-bit drag-lint.exe in third_party\dll\ fires	static+runtime	1	
+positive control: a 32-bit drag-lint*.exe deeper in third_party\dll\ fires	static+runtime	1	
+negative control: a BPL, a DLL and a 64-bit image do not fire	static+runtime	1	
+Copy-PipeModules packs the 4 shipped modules byte-identical	static+runtime	1	
+positive control: Copy-PipeModules refuses a layout with the fake	static+runtime	1	
+positive control: the refused pack wrote nothing	static+runtime	1	
+controls ran	static+runtime	1	
+the shipped set is firebird Win64, csv Win64, excel Win64, paradox Win32	static+runtime	1	
+build_pipemod_all.bat builds exactly the shipped set	static+runtime	1	
+build_pipemod_all.bat never builds or stages the fake	static+runtime	1	
+build_pipemod_all.bat stages through stage-pipemod.ps1	static+runtime	1	
+stage-pipemod.ps1 copies through stage-engine.ps1 and refuses the 32-bit folders	static+runtime	1	
+build_draglint_win64.bat calls build_pipemod_all.bat	static+runtime	1	
+pack-lint-release.ps1 builds the modules	static+runtime	1	
+pack-lint-release.ps1 packs them with Copy-PipeModules	static+runtime	1	
+pack-lint-release.ps1 verifies them in the zip	static+runtime	1	
+drag-lint.iss has one Source line for {#EngineDir}\modules\*	static+runtime	1	
+drag-lint.iss: modules go to {app}\bin\modules, core, recursesubdirs	static+runtime	1	
+drag-lint.iss: the fake is excluded	static+runtime	1	
+Build-Installer.ps1 checks the module layout before ISCC	static+runtime	1	
+dl-data-firebird.dproj targets Win64 only	static+runtime	1	
+dl-data-csv.dproj targets Win64 only	static+runtime	1	
+dl-data-excel.dproj targets Win64 only	static+runtime	1	
+dl-data-paradox.dproj targets Win32 only	static+runtime	1	
+positive control: the module-copy detector fires	static+runtime	1	
+no build / installer / tools script copies a module into a 32-bit engine folder	static+runtime	1	
+the real 32-bit engine folders hold no module and no 32-bit drag-lint*.exe	static+runtime	1	
+the staged engine layout is complete and at the right bitness	static+runtime	1	
