@@ -42,6 +42,9 @@ type
     [Test] procedure ControlWithoutZoneUnchanged;
     /// <summary>Control (GREEN before too): the fixture itself, fully understood, lists nothing as unknown.</summary>
     [Test] procedure ControlNothingUnknown;
+    /// <summary>Control (GREEN before too): a copy of tests\fixtures\v169\chartstail\Sql\MS1.SQL gives no false 'type clause
+    /// not understood' warning.</summary>
+    [Test] procedure ControlMs1NoFalseWarning;
   end;
 
 implementation
@@ -155,6 +158,18 @@ end;
 procedure TDLV260OrmTzDdl26.ControlNothingUnknown;
 begin
   Assert.AreEqual(0, Integer(Length(FRead.Unknown)));
+end;
+
+procedure TDLV260OrmTzDdl26.ControlMs1NoFalseWarning;
+begin
+  var Ms1: TFbDdlResult:= ReadDdlText(TFile.ReadAllText(TPath.Combine(TDLPaths.RepoRoot,
+    'tests\dltester\areas\v260ormtzddl26\fixture\ms1.sql')), 'ms1.sql');
+  var VFalse: Integer:= 0;
+  for var U: TFbDdlUnknown in Ms1.Unknown do
+    if U.Text.StartsWith('type clause not understood') then
+      Inc(VFalse);
+  Assert.AreEqual(0, VFalse, 'false type-clause warnings');
+  Assert.IsTrue(Length(Ms1.Model.Columns) > 0, 'MS1 read');
 end;
 
 initialization
