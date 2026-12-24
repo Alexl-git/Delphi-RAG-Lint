@@ -101,7 +101,7 @@ begin
     FRec.Add(ID_BUILD, Built, if Errors = '' then Log else Errors);
     if not Built then
       Exit;
-    for var Dll: string in TDirectory.GetFiles(TDLPaths.Repo('third_party\dll-win64'), 'tree-sitter*.dll') do
+    for var Dll: string in TDirectory.GetFiles(TDLPaths.Repo('third_party\dll-win64'), 'tree-sitter*.dll') do  // dl:ok repeated-string-literal@ad75 -- REVIEWED 2026-12-23 PS26-01A: a folder and a mask of independent twins; each twin names its own companions, as the areas are owned by different lanes
       TDLWorkDir.CopyInto(Dll, Work);
     var Run: TDLProcResult:= TDLProcess.Run(TPath.Combine(Work, 'FlowEngineTests.exe'), [], Work);
     var Known: TArray<string>:= TC4Registry.Ids(METHOD_NAME);
