@@ -850,6 +850,8 @@ uses
   DLT.Area.Ps2511c in 'areas\ps2511c\DLT.Area.Ps2511c.pas',
   DLT.Ps2511c.Unwith in 'areas\ps2511c\DLT.Ps2511c.Unwith.pas',
   DLT.Ps2511c.MultiProjectRename in 'areas\ps2511c\DLT.Ps2511c.MultiProjectRename.pas',
+  DLT.Area.V250exepathreset25 in 'areas\v250exepathreset25\DLT.Area.V250exepathreset25.pas',
+  DLT.V250exepathreset25.ExePath in 'areas\v250exepathreset25\DLT.V250exepathreset25.ExePath.pas',
   DLT.Area.V250clitails25 in 'areas\v250clitails25\DLT.Area.V250clitails25.pas',
   DLT.V250clitails25.Outline in 'areas\v250clitails25\DLT.V250clitails25.Outline.pas',
   DLT.V250clitails25.LintFix in 'areas\v250clitails25\DLT.V250clitails25.LintFix.pas',
