@@ -1203,6 +1203,86 @@ begin
   Result:= Copy(AText, 1, Start - 1) + Repl + Copy(AText, CM.Index + CM.Length, MaxInt);
 end;
 
+const
+  SEEALSO_PATTERN = '<seealso\s+cref="([^"]*)"\s*/>';
+
+{ FPFIX26-5: True when the ONLY drift of a facts block is which SIBLINGS its <seealso> list names. The list is
+  capped, callees first, and members of the same owner fill the free slots in name order, so a new member
+  anywhere in a class pushed another one out of the list of every method: no fact changed. A cref that is no
+  sibling, or one the index does not hold any more (it was renamed or deleted), keeps the finding, and so does
+  a list that appears or disappears as a whole. AKnown = callees the stored Calls: line gives without their
+  unit: a fresh cref of one of them says nothing new. }
+function OnlySiblingSeeAlsoDrift(const AStore: ISymbolStore; const ASym: TSymbol; const AStored, AFresh: string;
+  const AKnown: TArray<string>): Boolean;
+
+  function OwnerOf(const AQName: string): string;
+  begin
+    Result:= Copy(AQName, 1, LastDelimiter('.', AQName));
+  end;
+
+  function CrefsOf(const ABlock: string): TArray<string>;
+  begin
+    Result:= nil;
+    for var M: TMatch in TRegEx.Matches(ABlock, SEEALSO_PATTERN) do Result:= Result + [M.Groups[1].Value];
+  end;
+
+begin
+  Result:= False;
+  var Stored: TArray<string>:= CrefsOf(AStored);
+  var Fresh: TArray<string>:= CrefsOf(AFresh);
+  if ((Length(Stored) = 0) and (Length(AKnown) = 0)) or (Length(Fresh) = 0) then Exit;
+  for var C: string in Stored + Fresh do
+  begin
+    if (MatchText(C, Stored) or MatchText(C, AKnown)) and MatchText(C, Fresh) then Continue;
+    if not SameText(OwnerOf(C), OwnerOf(ASym.QualifiedName)) then Exit;
+    if Length(AStore.FindSymbolsByQualifiedName(C)) = 0 then Exit;
+  end;
+  Result:= not TSharedFacts.BlockDrifted(FoldFileNameCase(TRegEx.Replace(AStored, SEEALSO_PATTERN, '')),
+    FoldFileNameCase(TRegEx.Replace(AFresh, SEEALSO_PATTERN, '')), AStore, AStore.GetFilePath(ASym.FileId));
+end;
+
+{ FPFIX26-5: the stored block with the callees an older engine wrote without their unit (`Calls: Foo`) spelled as
+  the fresh render spells them (`Calls: uMath.Foo`). Only when exactly one fresh entry ends with that bare name:
+  a callee the fresh render does not name stays, and is drift. AKnown = the entries that were respelled. }
+function WithQualifiedCallees(const AStored, AFresh: string; out AKnown: TArray<string>): string;
+const
+  CALLS_PATTERN = '<para>Calls: ([^<]*)</para>';
+begin
+  Result:= AStored;
+  AKnown:= nil;
+  var Old: TMatch:= TRegEx.Match(AStored, CALLS_PATTERN);
+  var New: TMatch:= TRegEx.Match(AFresh, CALLS_PATTERN);
+  if not (Old.Success and New.Success) then Exit;
+  var Names: TArray<string>:= Old.Groups[1].Value.Split([',']);
+  var Fresh: TArray<string>:= New.Groups[1].Value.Split([',']);
+  for var I: Integer:= 0 to High(Names) do
+  begin
+    Names[I]:= Trim(Names[I]);
+    if (Names[I] = '') or Names[I].Contains('.') then Continue;
+    var Full: TArray<string>:= nil;
+    for var F: string in Fresh do
+      if EndsText('.' + Names[I], Trim(F)) then Full:= Full + [Trim(F)];
+    if Length(Full) <> 1 then Continue;
+    Names[I]:= Full[0];
+    AKnown:= AKnown + Full;
+  end;
+  if Length(AKnown) = 0 then Exit;
+  var G: TGroup:= Old.Groups[1];
+  Result:= Copy(AStored, 1, G.Index - 1) + string.Join(', ', Names) + Copy(AStored, G.Index + G.Length, MaxInt);
+end;
+
+{ FPFIX26-5: the fresh render without a proof the stored block does not mention. Engines before the effect
+  analysis wrote no such line, and its absence states nothing: no reader is misled. The opposite -- a stored
+  proof the fresh render does not give -- stays drift. }
+function WithoutUnclaimedProof(const AFresh, AStored: string): string;
+const
+  PROOF_LINE = '<para>Effect-free (proven)</para>';
+begin
+  Result:= AFresh;
+  if not ContainsText(AStored, 'Effect-free') and not AStored.Contains('<para>Pure') then
+    Result:= AFresh.Replace(PROOF_LINE, '');
+end;
+
 { FPFIX23C (2.3): True when the ONLY drift of a facts block is `Calls:` entries for library routines the
   routine still calls. The fresh render of a project index cannot name a library callee: a member access such
   as `TList<T>.Create` is no call edge, an unresolved call renders bare (`SameText`), and the project DB holds
@@ -1217,7 +1297,6 @@ function OnlyLibraryCallsDrift(const AStore: ISymbolStore; const ASym: TSymbol;
   const AStored, AFresh, AUnitPath: string): Boolean;
 const
   ENTRY_PATTERN = '^([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+)(?:/\d+)?$';
-  SEEALSO_PATTERN = '<seealso\s+cref="([^"]*)"\s*/>';
 var
   Lib: ISymbolStore;
   LibAsked: Boolean;
@@ -1811,8 +1890,7 @@ begin
                                      TSharedFacts.StoredBlockBody(ADoc.Remarks), AStore,
                                      AStore.GetFilePath(ASym.FileId)));
     { Q21 (1.54.1): the same reconciliation the writer makes, on the same block. }
-    Facts.Wiring:= ReconcileWiring(Facts.Wiring, TSharedFacts.StoredBlockBody(ADoc.Remarks), AStore,
-                                   AStore.GetFilePath(ASym.FileId));
+    ReconcileStoredFacts(Facts, ASym, TSharedFacts.StoredBlockBody(ADoc.Remarks), AStore);
     Inc(GFactsBuildTicks, TStopwatch.GetTimeStamp - TFacts0);
 
     // Findings 1-6 are param/return drift and make sense ONLY for a routine.
@@ -1934,7 +2012,11 @@ begin
       var HumanAuthored: Boolean:=
         ADoc.HasSummaryTag or HandWrittenParams or
         (not ContainsText(ADoc.RawBlock, AUTO_TOKEN));
-      if HumanAuthored and not InheritsDoc then
+      // FPFIX26-5: a summary-only comment documents no parameter at all, so nothing in it disagrees with the
+      // signature: 184 of 216 doc-drift findings were such comments. A missing <param> (and, below, a missing
+      // <returns>) is drift when the comment already describes at least one parameter.
+      var DescribesParams: Boolean:= Length(ADoc.Params) > 0;
+      if HumanAuthored and DescribesParams and not InheritsDoc then
         for N in SigNames do
         begin
           var Documented: Boolean:= False;
@@ -2051,7 +2133,10 @@ begin
       // false positive on a tag that demonstrably exists, and no fix could
       // clear it either (the marker keeps ReturnsText non-empty on every
       // subsequent run). Pinned by tests\autodoc\run_doc_p3_drift_fixable.ps1.
-      if HasReturn and (Trim(ADoc.ReturnsText) = '') and not InheritsDoc then
+      // FPFIX26-5: and only for a comment that describes a parameter or holds an EMPTY <returns> slot -- a
+      // summary-only comment never promised the tag (see DescribesParams above).
+      if HasReturn and (Trim(ADoc.ReturnsText) = '') and not InheritsDoc
+         and (DescribesParams or ADoc.HasReturnsTag) then
         Findings.Add(MakeFinding(ddValueButNoReturns,
           'function returns a value but has no <returns> tag',
           (not ADoc.HasReturnsTag) and (Length(Facts.ReturnCases) > 0), DocLine));
@@ -2252,6 +2337,11 @@ begin
         and (not TDocRegions.IsManagedDesc(ADoc.ReturnsText))
         and (Length(Facts.ReturnCases) > 0);
       var Fresh   : string:= TDocRegions.RenderFactsBlock(Facts, '', IncludeRet);
+      { FPFIX26-5: the same registrations in the spelling of an older engine are not drift }
+      CurBlock:= WithPresentWiringSpelling(CurBlock, Fresh);
+      Fresh:= WithoutUnclaimedProof(Fresh, CurBlock);
+      var KnownCallees: TArray<string>;
+      CurBlock:= WithQualifiedCallees(CurBlock, Fresh, KnownCallees);
       // v0.95 Task 4: the compare is STILL a whitespace-normalized byte compare
       // -- TSharedFacts.BlockDrifted degrades to exactly that -- for every
       // unmarked unit, every truncated list, and every block it cannot parse
@@ -2316,7 +2406,8 @@ begin
       // calls is current (OnlyLibraryCallsDrift).
       if TooLong or (TSharedFacts.BlockDrifted(FoldFileNameCase(CurBlock), FoldFileNameCase(Fresh), AStore,
            AStore.GetFilePath(ASym.FileId)) and
-           not OnlyLibraryCallsDrift(AStore, ASym, CurBlock, Fresh, AStore.GetFilePath(ASym.FileId))) then
+           not OnlyLibraryCallsDrift(AStore, ASym, CurBlock, Fresh, AStore.GetFilePath(ASym.FileId)) and
+           not OnlySiblingSeeAlsoDrift(AStore, ASym, CurBlock, Fresh, KnownCallees)) then
       begin
         var CanVouch: Boolean:=
           not TSharedFacts.RegenerationDropsUnvouchable(CurBlock, Fresh, AStore,

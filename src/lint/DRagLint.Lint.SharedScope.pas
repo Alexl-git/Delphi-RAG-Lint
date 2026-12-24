@@ -430,6 +430,31 @@ function UndecidedSites: TArray<TUndecidedSite>;
 /// </remarks>
 function IsUndecidedSite(const AFile: string; ALine: Integer; const ARule: string): Boolean;
 
+type
+  /// <summary>Which other PROGRAM lists a unit: the program files (.dpr, with their .dproj) found around one
+  /// project, read once.</summary>
+  /// <remarks>A dl:ok for `unit-used-by-no-unit` in a unit two programs list can answer the finding of
+  /// the other one, so one program's run cannot call it dead. Reads project files only, no index: the unit must be
+  /// named by a DCCReference or an `in '...'` path. Lazy: no folder is read before the first Lists. Folders are those
+  /// ScanPeersFor visits (repository folder, deepest common folder). Not thread-safe; owned by the caller.</remarks>
+  TOtherPrograms = class
+  private
+    FOwnProject: string;
+    FRoots     : TDictionary<string, Boolean>;
+    FProgramOf : TDictionary<string, string>;
+  public
+    /// <summary>Remembers the own project; reads nothing.</summary>
+    /// <param name="AOwnProject">The .dpr / .dproj the run's index was built from; '' = unknown, then no program
+    /// is ever named.</param>
+    constructor Create(const AOwnProject: string);
+    /// <summary>Frees the lists.</summary>
+    destructor Destroy; override;
+    /// <summary>The program file of another project that lists the unit.</summary>
+    /// <param name="AUnitPath">The unit's path.</param>
+    /// <returns>That .dpr or .dproj; '' when none was found or the own project is unknown.</returns>
+    function Lists(const AUnitPath: string): string;
+  end;
+
 /// <summary>The repository folder of ADir: the nearest ancestor (ADir included) holding a .git or .hg entry.</summary>
 /// <param name="ADir">The folder to start from.</param>
 /// <returns>That folder; '' when there is none.</returns>
@@ -778,33 +803,42 @@ begin
   if I > 0 then Result:= string.Join(PathDelim, Copy(PA, 0, I));
 end;
 
+{ The full lower-cased paths of the units a project file lists -- a .dproj's DCCReference entries and its program
+  file's `in '...'` paths, or those of a bare .dpr / .dpk; '' for a reference that is no path. AProgram = the
+  program file read ('' when there is none). An unreadable project lists nothing. }
+function UnitsListedBy(const AProjFile: string; out AProgram: string): TArray<string>;
+var
+  Refs: TArray<string>;
+begin
+  Result:= nil;
+  Refs:= nil;
+  AProgram:= '';
+  try
+    AProgram:= AProjFile;
+    if SameText(ExtractFileExt(AProjFile), '.dproj') then
+    begin
+      Refs:= ReadDCCReferences(AProjFile);
+      AProgram:= FindSiblingProgramFile(AProjFile);
+    end;
+    if AProgram <> '' then
+      for var M: TMatch in TRegEx.Matches(StripPasCommentsKeepLayout(TFile.ReadAllText(AProgram)), '\bin\s+''([^'']+)''', [roIgnoreCase]) do
+        Refs:= Refs + [M.Groups[1].Value];
+  except  // dl:ok try-except-swallowed@2bb3 -- an unreadable scanned project lists nothing; the run judges as before
+    on E: Exception do Exit;
+  end;
+  for var Ref: string in Refs do Result:= Result + [RefFullPath(ExtractFilePath(AProjFile), Ref)];
+end;
+
 { 1.68 NOISE-2: records the units a project file found by the scan LISTS -- a .dproj's DCCReference entries
   and its program file's `in '...'` paths, or those of a bare .dpr / .dpk -- as listed by an unindexed peer.
   Unlike NoteUnindexedPeer its search path is NOT read: a scanned test or tool project that searches the
   whole source tree would otherwise make every unit undecidable. }
 procedure NoteScannedPeer(const AProjFile: string);
 var
-  Dir, Prog: string;
-  Refs     : TArray<string>;
+  Prog: string;
 begin
-  Dir:= ExtractFilePath(AProjFile);
-  Refs:= nil;
-  try
-    Prog:= AProjFile;
-    if SameText(ExtractFileExt(AProjFile), '.dproj') then
-    begin
-      Refs:= ReadDCCReferences(AProjFile);
-      Prog:= FindSiblingProgramFile(AProjFile);
-    end;
-    if Prog <> '' then
-      for var M: TMatch in TRegEx.Matches(StripPasCommentsKeepLayout(TFile.ReadAllText(Prog)), '\bin\s+''([^'']+)''', [roIgnoreCase]) do
-        Refs:= Refs + [M.Groups[1].Value];
-  except  // dl:ok try-except-swallowed@2bb3 -- an unreadable scanned project lists nothing; the run judges as before
-    on E: Exception do Exit;
-  end;
-  for var Ref: string in Refs do
+  for var Full: string in UnitsListedBy(AProjFile, Prog) do
   begin
-    var Full: string:= RefFullPath(Dir, Ref);
     if (Full <> '') and not GUnindexedPeerOf.ContainsKey(Full) then GUnindexedPeerOf.Add(Full, AProjFile);
     if not GScanPeerOf.ContainsKey(LowerCase(AProjFile)) then GScanPeerOf.Add(LowerCase(AProjFile), 0);
   end;
@@ -872,6 +906,55 @@ begin
   end;
 end;
 
+{ The folders to look for other projects in: the own project's repository folder and the deepest folder holding
+  both the project and the unit; one that is too close to the drive root is left out. }
+function PeerScanRoots(const AOwnProject, AUnitPath: string): TArray<string>;
+begin
+  Result:= nil;
+  var OwnDir: string:= ExtractFileDir(AOwnProject);
+  var Roots: TArray<string>:= [RepoRootOf(OwnDir), CommonFolder(OwnDir, ExtractFileDir(ExpandFileName(AUnitPath)))];
+  for var Root: string in Roots do
+    if (Root <> '') and (Length(Root.Split([PathDelim])) >= PEER_SCAN_MIN_DEPTH) then Result:= Result + [Root];
+end;
+
+constructor TOtherPrograms.Create(const AOwnProject: string);
+begin
+  inherited Create;
+  FOwnProject:= if AOwnProject = '' then '' else ExpandFileName(AOwnProject);
+  FRoots     := TDictionary<string, Boolean>.Create;
+  FProgramOf := TDictionary<string, string>.Create;
+end;
+
+destructor TOtherPrograms.Destroy;
+begin
+  FProgramOf.Free;
+  FRoots.Free;
+  inherited Destroy;
+end;
+
+function TOtherPrograms.Lists(const AUnitPath: string): string;
+var
+  Prog: string;
+begin
+  Result:= '';
+  if FOwnProject = '' then Exit;
+  for var Root: string in PeerScanRoots(FOwnProject, AUnitPath) do
+  begin
+    if FRoots.ContainsKey(LowerCase(Root)) then Continue;
+    FRoots.Add(LowerCase(Root), True);
+    for var P: string in ProjectFilesUnder(Root) do
+    begin
+      if SameText(ChangeFileExt(P, ''), ChangeFileExt(FOwnProject, '')) then Continue;
+      var Listed: TArray<string>:= UnitsListedBy(P, Prog);
+      { a package lists units too, but the rule grades the units of a program file only }
+      if not SameText(ExtractFileExt(Prog), '.dpr') then Continue;
+      for var U: string in Listed do
+        if U <> '' then FProgramOf.TryAdd(U, P);
+    end;
+  end;
+  if not FProgramOf.TryGetValue(LowerCase(ExpandFileName(AUnitPath)), Result) then Result:= '';
+end;
+
 { 1.68 FP168-MISC NOISE-2 (INBOX noise-audit-legacy-rules: "exempt units listed in other projects' .dproj").
   Before a unit's listing set is resolved, scans for the projects that may list it although no manifest
   section, `.groupproj` or dl:shared header names them -- DL's test and tool projects, ORM3's TESTER /
@@ -880,15 +963,12 @@ end;
   project's name) is skipped -- the own project, and a sibling the manifest / group pass asks when registered. }
 procedure ScanPeersFor(const AUnitPath: string);
 var
-  OwnDir, OwnStem: string;
+  OwnStem: string;
 begin
   if GScanOwnProject = '' then Exit;
-  OwnDir := ExtractFileDir(GScanOwnProject);
   OwnStem:= LowerCase(ChangeFileExt(GScanOwnProject, ''));
-  var Roots: TArray<string>:= [RepoRootOf(OwnDir), CommonFolder(OwnDir, ExtractFileDir(ExpandFileName(AUnitPath)))];
-  for var Root: string in Roots do
+  for var Root: string in PeerScanRoots(GScanOwnProject, AUnitPath) do
   begin
-    if (Root = '') or (Length(Root.Split([PathDelim])) < PEER_SCAN_MIN_DEPTH) then Continue;
     TMonitor.Enter(GUnindexedPeerOf);
     try
       if GScannedRoots.ContainsKey(LowerCase(Root)) then Continue;
