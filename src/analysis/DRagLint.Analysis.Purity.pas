@@ -357,6 +357,14 @@ function IsRuntimeErrorRoutine(const AName: string): Boolean;
 /// <c>out</c> one reaches the caller's variable.</remarks>
 function IsVarOrOutParam(const ASignature: string; AOrdinal: Integer): Boolean;
 
+/// <summary>2.6 EFFFREE26: whether parameter number <c>AOrdinal</c> of a stored signature is a
+/// <c>const</c> parameter.</summary>
+/// <param name="ASignature">The stored signature.</param>
+/// <param name="AOrdinal">0-based position; <c>A, B: T</c> counts as two.</param>
+/// <returns>False for a by-value, <c>var</c> or <c>out</c> parameter and for a position the signature does not
+/// have.</returns>
+function IsConstParam(const ASignature: string; AOrdinal: Integer): Boolean;
+
 /// <summary>2.5 PURITYRAISE25: whether the class or record member declared as a variable on line
 /// <c>ADeclLine</c> is an INSTANCE field -- it sits in a plain <c>var</c> section of the type
 /// (<c>private var</c>, <c>var</c>, <c>strict private var</c> ...), not in a <c>class var</c> one.</summary>
@@ -540,6 +548,14 @@ function ScanRoutineBody(const ALines: TArray<string>; AImplStart, AImplEnd: Int
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function StripCommentsAndStrings(const ALine: string; var AInBrace, AInParen: Boolean): string;
+
+/// <summary><see cref="StripCommentsAndStrings"/> with blanks in place of what is removed, so that columns are
+/// kept.</summary>
+/// <param name="ALine">One source line.</param>
+/// <param name="AInBrace">Carries an open <c>{</c> comment across lines.</param>
+/// <param name="AInParen">Carries an open <c>(*</c> comment likewise.</param>
+/// <returns>A line of the same length.</returns>
+function MaskLineKeepingColumns(const ALine: string; var AInBrace, AInParen: Boolean): string;
 
 /// <summary>Returns <c>ALine</c> with every comment and the CONTENTS of every
 /// string literal replaced by blanks, column for column, so a column measured
@@ -1777,6 +1793,11 @@ begin
   Result:= MaskLine(ALine, AInBrace, AInParen, False);
 end;
 
+function MaskLineKeepingColumns(const ALine: string; var AInBrace, AInParen: Boolean): string;
+begin
+  Result:= MaskLine(ALine, AInBrace, AInParen, True);
+end;
+
 function MaskLinePreservingColumns(const ALine: string): string;
 var
   InBrace, InParen: Boolean;
@@ -2154,6 +2175,19 @@ begin
     Inc(First, Length(Names));
   end;
   Result:= True;
+end;
+
+function IsConstParam(const ASignature: string; AOrdinal: Integer): Boolean;
+begin
+  var First: Integer:= 0;
+  for var G: string in SignatureGroups(ASignature) do
+  begin
+    var Colon: Integer:= Pos(':', G);
+    var Names: TArray<string>:= Trim(if Colon = 0 then G else Copy(G, 1, Colon - 1)).Split([',']);
+    if AOrdinal < First + Length(Names) then Exit(StartsText('const ', Trim(Names[0])));
+    Inc(First, Length(Names));
+  end;
+  Result:= False;
 end;
 
 function ParseMutatedParamNames(const AMutatesParams: string; out ACapped: Boolean): TArray<string>;

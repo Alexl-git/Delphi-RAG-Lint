@@ -128,6 +128,7 @@ implementation
 uses
   DRagLint.Core.Model,
   DRagLint.Analysis.Purity,
+  DRagLint.Analysis.PointerReach,
   System.Diagnostics,
   System.Generics.Defaults,
   System.IOUtils,
@@ -195,6 +196,8 @@ const
   /// the mark of a shallow (library-mode / --shallow) parse. Its bodies were
   /// never recorded, so no routine in it can be proven effect-free.</summary>
   WITNESS_SHALLOW         = 'no usage facts (shallow parse)';
+  /// <summary>EFFFREE26: the `?` witness of a routine with an inline assembler block; nothing in it is read.</summary>
+  WITNESS_ASM             = 'inline assembler (not analysed)';
   /// <summary>PURITYG24B: the `?` witness of a routine whose only external surface is a read of the file system.</summary>
   WITNESS_FILE_READ       = 'reads file system';
   /// <summary>PURITYG24B: the stored touches value of a body that reaches the file system and nothing else.</summary>
@@ -204,6 +207,8 @@ const
   CAST_KINDS    = [skClass, skInterface, skRecord, skEnum, skTypeAlias];
   CLASS_KINDS   = [skClass, skRecord, skInterface, skForm];
   FIELD_KINDS   = [skField, skComponent];
+  { EFFFREE26: the kinds a declared type name can be stored as }
+  TYPE_KINDS    = CAST_KINDS + [skForm];
 
 type
   /// <summary>One library routine as E-BIND-LIB-EFFECTS sees it: its joined verdict.</summary>
@@ -236,7 +241,13 @@ type
     { PURITYLAZY25: the lazily created own fields (LazyBackingRegion) whose creation block holds this call; an
       argument naming one passes the new object being filled, which reaches nothing of the caller's. }
     LazyArgs: TArray<string>;
+    { EFFFREE26: a compiler intrinsic (Inc, SetLength, New ...): an argument that is a bare name is the variable
+      itself, never what it points to. }
+    IsIntrinsic: Boolean;
   end;
+  { EFFFREE26: what a declared type holds. tyReference: a pointer, a dynamic array, a class or an interface; a
+    copy of it reaches the same memory. }
+  TTypeClass = (tyReference, tyText, tyScalar, tyValue);
 
   /// <summary>The caller-side names one routine classifies against. The sets
   /// are owned by TPurityRun (FOwnedSets / FOwnedMaps), never by this record.</summary>
@@ -297,6 +308,15 @@ type
     FRefOwner    : TDictionary<Int64, Int64>;     // PURITYG24: target id -> the one enclosing routine of every ref to it in the file being scanned, -1 = several / none
     FMemoIds     : TDictionary<Int64, Boolean>;   // PURITYG24: the routine being scanned: its private memo-cache variables (CollectMemoStatics)
     FRaisesHere  : Boolean;                       // PURITYRAISE25: the routine being scanned always ends in a raise (BodyEndsInRaise)
+    { EFFFREE26: pointer writes. The first three hold the file being scanned and are emptied after it. }
+    FBodies      : TObjectDictionary<Int64, TPointerBody>;   // routine id -> its tokens and assignments
+    FFileTypes   : TDictionary<string, string>;              // NameKey(routine, param or local) -> declared type
+    FFileRefs    : TObjectDictionary<Int64, TList<TReference>>;   // ScanFiles.ByRoutine; not owned
+    FReach       : TDictionary<string, TReach>;              // NameKey(routine, local) -> the foreign memory it can point into
+    FAddressed   : TDictionary<string, Boolean>;             // NameKey(routine, name) of its own storage passed as `@Name`
+    FCopiedRefs  : TDictionary<string, Boolean>;             // NameKey(routine, param) of a by-value pointer / array / object parameter
+    FTypeClasses : TDictionary<string, TTypeClass>;          // lowercased type name -> TypeClassOf
+    FCastNames   : TDictionary<string, Boolean>;             // lowercased name -> IsCastName
     FLazyRegions : TDictionary<string, TPair<Integer, Integer>>;   // PURITYLAZY25: the routine being scanned: lazily created own field (lower) -> its creation block's first / last line
     { INCR18 step 4: the routines this run re-derives. Every routine when the run is not
       scoped; otherwise the closure DetermineScope computes, and every other routine keeps its
@@ -332,6 +352,21 @@ type
     function  IsProcTypedTarget(ATargetId: Int64): Boolean;
     class function  IsImplicitProcCall(const ALines: TArray<string>; const ARef: TReference): Boolean; static;
     function  Classify(AIndex: Integer; const AText: string): TArgInfo;
+    function  ClassifyName(AIndex: Integer; const AText: string): TArgInfo;
+    function  ClassifyVariable(AIndex: Integer; const AText: string): TArgInfo;
+    function  NamedTypeClass(const AName: string; ADepth: Integer): TTypeClass;
+    function  TypeClassOf(const AType: string; ADepth: Integer = 0): TTypeClass;
+    function  IsCastName(const AKey: string): Boolean;
+    function  ParamInfo(const ARoutine: TSymbol; const AKey: string; AOrdinal: Integer): TNameInfo;
+    function  LocalInfo(const ARoutine: TSymbol; const AKey: string; out AInfo: TNameInfo): Boolean;
+    function  NameInfo(const ARoutine: TSymbol; const AKey: string): TNameInfo;
+    function  BodyOf(const ARoutine: TSymbol; const ALines: TArray<string>): TPointerBody;
+    procedure SeedOuterLocals(const ARoutine: TSymbol; const ALines: TArray<string>; ABody: TPointerBody);
+    procedure SeedVarArguments(const ARoutine: TSymbol; ARoutineId: Int64; ABody: TPointerBody);
+    function  CalleeSignatures(ARoutineId: Int64; const ARef: TReference): TArray<string>;
+    procedure CollectReach(AIndex: Integer; const ALines: TArray<string>);
+    procedure AddPointerWrites(AIndex: Integer; const ALines: TArray<string>; var ASum: TEffectSummary; var AChanged: Boolean);
+    function  LibTargetOf(ARoutineId: Int64; const ARef: TReference): string;
     function  SelfReceiver: TArgInfo;
     function  ReceiverOf(AIndex: Integer; const AText: string; const ATarget: TSymbol; AIsInherited: Boolean): TArgInfo;
     class function  PrecededByInherited(const ALines: TArray<string>; const ARef: TReference): Boolean; static;
@@ -400,6 +435,12 @@ begin
   Result:= LowerCase(Trim(AName));
 end;
 
+{ EFFFREE26: the key of a routine's own name in FFileTypes and FReach. }
+function NameKey(ARoutineId: Int64; const AName: string): string;
+begin
+  Result:= IntToStr(ARoutineId) + ':' + LowerKey(AName);
+end;
+
 function SecondsOf(const ASw: TStopwatch): Double;
 begin
   Result:= ASw.ElapsedMilliseconds / MSecsPerSec;
@@ -439,6 +480,13 @@ begin
   FRefOwner   := TDictionary<Int64, Int64>.Create;
   FMemoIds    := TDictionary<Int64, Boolean>.Create;
   FLazyRegions:= TDictionary<string, TPair<Integer, Integer>>.Create;
+  FBodies     := TObjectDictionary<Int64, TPointerBody>.Create([doOwnsValues]);
+  FFileTypes  := TDictionary<string, string>.Create;
+  FReach      := TDictionary<string, TReach>.Create;
+  FAddressed  := TDictionary<string, Boolean>.Create;
+  FCopiedRefs := TDictionary<string, Boolean>.Create;
+  FTypeClasses:= TDictionary<string, TTypeClass>.Create;
+  FCastNames  := TDictionary<string, Boolean>.Create;
   FEmptySet   := NewSet;
   FEmptyMap   := NewMap;
 end;
@@ -446,6 +494,13 @@ end;
 destructor TPurityRun.Destroy;
 begin
   FProcTypes := nil;
+  FCastNames.Free;
+  FTypeClasses.Free;
+  FCopiedRefs.Free;
+  FAddressed.Free;
+  FReach.Free;
+  FFileTypes.Free;
+  FBodies.Free;
   FLazyRegions.Free;
   FMemoIds.Free;
   FRefOwner.Free;
@@ -732,13 +787,40 @@ end;
   a BARE `Result` is the routine's own storage, so it is treated like a
   non-escaping local (the spec's reference-typed-local approximation applies
   to it exactly as to any local). `Result.X` keeps ClassifyArgument's verdict. }
-function TPurityRun.Classify(AIndex: Integer; const AText: string): TArgInfo;
+function TPurityRun.ClassifyName(AIndex: Integer; const AText: string): TArgInfo;
 begin
   Result:= ClassifyArgument(AText, FCtx[AIndex].Locals, FCtx[AIndex].Params, FCtx[AIndex].Fields, FCtx[AIndex].Escaping);
   if (Result.Cls = acUnknown) and SameText(Result.Text, NAME_RESULT) then Result.Cls:= acLocal;
   { A by-value scalar is the routine's own copy: Inc(AIdx) reaches nothing of the caller's. }
   if (Result.Cls = acParam) and IsByValueScalarParam(FRoutines[AIndex].Signature, Result.ParamOrdinal) then
     Result.Cls:= acLocal;
+end;
+
+{ EFFFREE26: the argument of an intrinsic that writes the variable passed to it. `Inc(P)` steps the routine's own copy
+  of a by-value P, whatever P points to; `Inc(P^)` writes what it points to. }
+function TPurityRun.ClassifyVariable(AIndex: Integer; const AText: string): TArgInfo;
+begin
+  Result:= ClassifyName(AIndex, AText);
+  if (Result.Cls = acParam) and FCopiedRefs.ContainsKey(NameKey(FRoutines[AIndex].Id, Result.Text)) then Result.Cls:= acLocal;
+end;
+
+{ EFFFREE26: ClassifyName, then a local reference is what it was assigned from (`L:= P; Fill(L)` fills P's buffer), and
+  the address of the routine's own variable (`Fill(@B)`) is that variable. }
+function TPurityRun.Classify(AIndex: Integer; const AText: string): TArgInfo;
+begin
+  Result:= ClassifyName(AIndex, AText);
+  if (Result.Cls = acUnknown) and StartsStr('@', Result.Text) and
+     FAddressed.ContainsKey(NameKey(FRoutines[AIndex].Id, Trim(Copy(Result.Text, 2, MaxInt)))) then Result.Cls:= acLocal;
+  if Result.Cls <> acLocal then Exit;
+  var R: TReach;
+  if not FReach.TryGetValue(NameKey(FRoutines[AIndex].Id, Result.Text), R) then Exit;
+  if R.Unknown or R.GlobalState or (Length(R.Params) + Ord(R.OwnFields) <> 1) then Result.Cls:= acUnknown
+  else if R.OwnFields then Result.Cls:= acSelfOrField
+  else
+  begin
+    Result.Cls:= acParam;
+    Result.ParamOrdinal:= R.Params[0];
+  end;
 end;
 
 function TPurityRun.SelfReceiver: TArgInfo;
@@ -1319,11 +1401,20 @@ begin
       wrote a file (DLTester DLT.T4bs2.PuritySymbolLookupCost). Same rows, same mapper
       (SELECT * FROM symbols + ReadSymbolFromQuery), so the cache holds exactly
       what SymbolById would have fetched; TryAdd keeps an entry already there. }
+    FFileTypes.Clear;
     var TkP: Int64:= TStopwatch.GetTimeStamp;
     for var S in FStore.FindSymbolsByFile(Path) do
     begin
       FSymCache.TryAdd(S.Id, S);
       Inc(FPreloadRows);
+      if (S.Kind.ToText = KIND_TEXT_PARAM) or (S.Kind.ToText = KIND_TEXT_LOCAL_VAR) then
+      begin
+        { two inline variables of one name and different types: the type is not known }
+        var Declared: string;
+        var Key: string:= NameKey(S.ParentId, S.Name);
+        if FFileTypes.TryGetValue(Key, Declared) and not SameText(Declared, S.Signature) then FFileTypes[Key]:= ''
+        else FFileTypes.AddOrSetValue(Key, S.Signature);
+      end;
     end;
     Inc(FTkPreload, TStopwatch.GetTimeStamp - TkP);
     Stale:= not (TryGetFileMTimeUnix(Path, DiskUnix) and FStamps.TryGetValue(Path, Stored) and (DiskUnix = Stored));
@@ -1354,6 +1445,7 @@ begin
       routine, so a deep routine that merely reads nothing is unaffected. }
     Shallow:= True;
     FRefOwner.Clear;
+    FFileRefs:= ByRoutine;
     try
       for var R in FStore.GetReferencesFromFile(FileId) do
       begin
@@ -1394,6 +1486,8 @@ begin
         ScanRoutine(K, Lines, RefList, Shallow);
       end;
     finally
+      FBodies.Clear;
+      FFileRefs:= nil;
       ByRoutine.Free;
     end;
     I:= J;
@@ -2154,29 +2248,31 @@ begin
   FLibDeep.Add(AFileId, Result);
 end;
 
+{ The library routine an unbound call ref names; '' when there is none. }
+function TPurityRun.LibTargetOf(ARoutineId: Int64; const ARef: TReference): string;
+begin
+  { GetReferencesFromFile does not carry external_target; the unresolved-call reader does.
+    One query per routine that reaches this point, so an OFF run never pays it. }
+  if FLibRoutine <> ARoutineId then
+  begin
+    FLibRoutine:= ARoutineId;
+    FLibTargets.Clear;
+    for var R: TReference in FStore.GetUnresolvedCallsFromSymbol(ARoutineId) do
+      if R.ExternalTarget <> '' then FLibTargets.AddOrSetValue(R.Id, R.ExternalTarget);
+  end;
+  if FLibTargets.TryGetValue(ARef.Id, Result) then Exit;
+  { 1.51.1 B04: a paren-less library call is a `read` ref; it carries its own target. }
+  Result:= if ARef.ExternalKind = EXTERNAL_KIND_PARENLESS_CALL then ARef.ExternalTarget else '';
+end;
+
 { True when ARef was taken over as a library use. The use rides the built-in path of the
   fixpoint: TranslateCallee moves s through the receiver and p<k> through the lexed args. }
 function TPurityRun.LibraryCall(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>; AUses: TList<TCalleeUse>): Boolean;  // dl:ok separate-query-from-modifier@d0eb -- REVIEWED 2026-12-23 PURITYRAISE25: pre-existing shape (E-BIND-LIB-EFFECTS) -- 'taken over' answer plus the use it adds; the write is the per-routine target cache. Flagged only because ALines joined the signature
 var
   U: TCalleeUse;
 begin
-  { GetReferencesFromFile does not carry external_target; the unresolved-call reader does.
-    One query per routine that reaches this point, so an OFF run never pays it. }
-  var Id: Int64:= FRoutines[AIndex].Id;
-  if FLibRoutine <> Id then
-  begin
-    FLibRoutine:= Id;
-    FLibTargets.Clear;
-    for var R: TReference in FStore.GetUnresolvedCallsFromSymbol(Id) do
-      if R.ExternalTarget <> '' then FLibTargets.AddOrSetValue(R.Id, R.ExternalTarget);
-  end;
-  var Target: string;
-  if not FLibTargets.TryGetValue(ARef.Id, Target) then
-  begin
-    { 1.51.1 B04: a paren-less library call is a `read` ref; it carries its own target. }
-    if ARef.ExternalKind <> EXTERNAL_KIND_PARENLESS_CALL then Exit(False);
-    Target:= ARef.ExternalTarget;
-  end;
+  var Target: string:= LibTargetOf(FRoutines[AIndex].Id, ARef);
+  if Target = '' then Exit(False);
   var C: TLibCallee:= LibCallee(Target);
   Result:= C.Usable;
   if not Result then Exit;
@@ -2267,6 +2363,7 @@ begin
   begin
     U:= Default(TCalleeUse);
     U.IsBuiltin:= True;
+    U.IsIntrinsic:= True;
     U.Builtin:= B;
     U.Name:= ARef.NameText;
     U.Receiver:= Default(TArgInfo);
@@ -2346,6 +2443,305 @@ begin
   ASum.AddFlag(efUnknown, 'accesses ' + ARef.ReceiverText + '.' + ARef.NameText + ' (unbound member)', AChanged);
 end;
 
+{ ----------------------------------------------------------- pointer writes }
+
+{ EFFFREE26. The refs of a body hold a write for a bare name and for a member. `P[0]:= 1`, `P^:= 1`, `TBuf(Buf):= X`
+  leave a READ of the root name, `GBuf[1]:= 0` too, and an asm block leaves nothing: all of them were stored as
+  effect-free. DRagLint.Analysis.PointerReach finds those writes in the tokens and says which memory they can reach;
+  the routines below tell it what the names mean. }
+
+{ The class of a declared type NAME: from the project, then the library; a name neither knows is a reference when it
+  is spelled like a type (T.., P.., I..) and a number otherwise (DWORD, HWND). }
+function TPurityRun.NamedTypeClass(const AName: string; ADepth: Integer): TTypeClass;
+const
+  CMaxAliasDepth = 8;
+
+  function FromStore(const AStore: ISymbolStore; out AClass: TTypeClass): Boolean;
+  begin
+    Result:= False;
+    AClass:= tyScalar;
+    if AStore = nil then Exit;
+    for var S: TSymbol in AStore.FindSymbolsByNameOfKinds(AName, TYPE_KINDS) do
+    begin
+      var One: TTypeClass;
+      case S.Kind of
+        skRecord: One:= tyValue;
+        skEnum  : One:= tyScalar;
+        skTypeAlias:
+          { `T = ^X`, `T = array of X`, `T = type Integer`; an alias of its own name proves nothing }
+          One:= if (ADepth < CMaxAliasDepth) and (Trim(S.Signature) <> '') then TypeClassOf(S.Signature, ADepth + 1) else tyReference;
+      else
+        One:= tyReference;
+      end;
+      { several types of one name: a reference if any of them is one }
+      if (not Result) or (One = tyReference) then AClass:= One;
+      Result:= True;
+    end;
+  end;
+
+begin
+  if FTypeClasses.TryGetValue(AName, Result) then Exit;
+  if not FromStore(FStore, Result) and not FromStore(TPurityStage.LibraryEffects, Result) then
+    Result:= if CharInSet(AName[1], ['t', 'p', 'i']) then tyReference else tyScalar;
+  FTypeClasses.AddOrSetValue(AName, Result);
+end;
+
+{ The class of a declared type as the index stores it; '' (an untyped parameter, an inline variable) is a reference. }
+function TPurityRun.TypeClassOf(const AType: string; ADepth: Integer): TTypeClass;
+const
+  CReferences: array[0..3] of string = ('pointer', 'tarray', 'tbytes', 'pbyte');
+  CTexts     : array[0..7] of string = ('string', 'ansistring', 'unicodestring', 'widestring', 'rawbytestring',
+    'utf8string', 'shortstring', 'tfilename');
+  CScalars   : array[0..30] of string = ('integer', 'cardinal', 'int64', 'uint64', 'nativeint', 'nativeuint',
+    'smallint', 'shortint', 'byte', 'word', 'longint', 'longword', 'boolean', 'bytebool', 'wordbool', 'longbool', 'char',
+    'ansichar', 'widechar', 'double', 'single', 'extended', 'real', 'currency', 'comp', 'fixedint', 'fixeduint',
+    'tdatetime', 'tdate', 'ttime', 'set');
+  CValues    : array[0..6] of string = ('record', 'variant', 'olevariant', 'procedure', 'function', 'reference', 'class');
+begin
+  var T: string:= LowerCase(Trim(AType));
+  for var Prefix: string in ['type ', 'packed '] do
+    if StartsStr(Prefix, T) then T:= TrimLeft(Copy(T, Length(Prefix) + 1, MaxInt));
+  if (T = '') or (T[1] = '^') then Exit(tyReference);
+  if StartsStr('array', T) then Exit(if TrimLeft(Copy(T, Length('array') + 1, MaxInt)).StartsWith('[') then tyValue else tyReference);
+  var Name: string:= '';
+  for var C: Char in T do
+    if CharInSet(C, ['a'..'z', '0'..'9', '_', '.', '&']) then Name:= Name + C
+    else Break;
+  Name:= Copy(Name, Name.LastIndexOf('.') + 2, MaxInt);
+  if (Name = '') or CharInSet(Name[1], ['0'..'9']) then Exit(tyScalar);
+  if MatchStr(Name, CReferences) then Exit(tyReference);
+  if MatchStr(Name, CTexts) then Exit(tyText);
+  if MatchStr(Name, CScalars) then Exit(tyScalar);
+  if MatchStr(Name, CValues) then Exit(tyValue);
+  Result:= NamedTypeClass(Name, ADepth);
+end;
+
+{ `Name(` is a cast: an intrinsic type, a type the index knows, or an unknown name spelled like a type. }
+function TPurityRun.IsCastName(const AKey: string): Boolean;
+begin
+  if FCastNames.TryGetValue(AKey, Result) then Exit;
+  Result:= (TypeClassOf(AKey) in [tyText, tyScalar]) and IsPurityAxiom(AKey);
+  if not Result then Result:= Length(FStore.FindSymbolsByNameOfKinds(AKey, TYPE_KINDS)) > 0;
+  if not Result and CharInSet(AKey[1], ['p', 't']) then
+    Result:= Length(FStore.FindSymbolsByNameOfKinds(AKey, ROUTINE_KINDS)) = 0;
+  FCastNames.Add(AKey, Result);
+end;
+
+{ A by-value or const number, string, record or static array is the routine's own copy (a const one cannot be written);
+  so is a by-value open array. Everything else reaches the caller's memory. }
+function TPurityRun.ParamInfo(const ARoutine: TSymbol; const AKey: string; AOrdinal: Integer): TNameInfo;
+begin
+  Result:= Default(TNameInfo);
+  Result.Kind   := nkParam;
+  Result.Ordinal:= AOrdinal;
+  if IsVarOrOutParam(ARoutine.Signature, AOrdinal) then Exit;
+  var Declared: string;
+  if not FFileTypes.TryGetValue(NameKey(ARoutine.Id, AKey), Declared) or (Trim(Declared) = '') then Exit;
+  var IsConst: Boolean:= IsConstParam(ARoutine.Signature, AOrdinal);
+  var Cls: TTypeClass:= TypeClassOf(Declared);
+  var Copied: Boolean:= (Cls in [tyScalar, tyText]) or not IsConst and ((Cls = tyValue) or StartsText('array of', Trim(Declared)));
+  if not Copied then Exit;
+  Result.Kind    := nkValue;
+  Result.IsScalar:= Cls in [tyScalar, tyText];
+  Result.IsText  := Cls = tyText;
+end;
+
+{ A name ARoutine itself declares: a local, `Result`, the function's own name, a parameter. }
+function TPurityRun.LocalInfo(const ARoutine: TSymbol; const AKey: string; out AInfo: TNameInfo): Boolean;
+begin
+  AInfo:= Default(TNameInfo);
+  AInfo.Ordinal:= -1;
+  var Declared: string:= '';
+  var Own: TNameSet;
+  var Params: TParamMap;
+  var K: Integer;
+  if FLocalsOf.TryGetValue(ARoutine.Id, Own) and Own.ContainsKey(AKey) then
+  begin
+    FFileTypes.TryGetValue(NameKey(ARoutine.Id, AKey), Declared);
+    AInfo.IsUntyped:= Trim(Declared) = '';
+  end
+  else if FParamsOf.TryGetValue(ARoutine.Id, Params) and Params.TryGetValue(AKey, K) then
+  begin
+    AInfo:= ParamInfo(ARoutine, AKey, K);
+    Exit(True);
+  end
+  else if (ARoutine.Kind in [skFunction, skMethod]) and ((AKey = NAME_RESULT) or (AKey = LowerKey(ARoutine.Name))) then
+  begin
+    { the return type follows the parameter list }
+    var Tail: string:= ARoutine.Signature;
+    var Close: Integer:= Tail.LastIndexOf(')');
+    var Colon: Integer:= Tail.IndexOf(':', Close + 1);
+    if Colon >= 0 then Declared:= Tail.Substring(Colon + 1).Split([';'])[0];
+  end
+  else
+    Exit(False);
+  var Cls: TTypeClass:= TypeClassOf(Declared);
+  AInfo.Kind    := if Cls = tyReference then nkAlias else nkValue;
+  AInfo.IsScalar:= Cls in [tyScalar, tyText];
+  AInfo.IsText  := Cls = tyText;
+  Result:= True;
+end;
+
+function TPurityRun.NameInfo(const ARoutine: TSymbol; const AKey: string): TNameInfo;
+begin
+  if LocalInfo(ARoutine, AKey, Result) then Exit;
+  { a name of an enclosing routine: a local reference is followed through its seed (SeedOuterLocals), a parameter that
+    reaches the outer routine's caller is not }
+  var Up: TSymbol:= SymbolById(ARoutine.ParentId);
+  while (Up.Id > 0) and (Up.Kind in ROUTINE_KINDS) do
+  begin
+    if LocalInfo(Up, AKey, Result) then
+    begin
+      if Result.Kind = nkParam then Result.Kind:= nkOuter;
+      Result.Ordinal:= -1;
+      Exit;
+    end;
+    Up:= SymbolById(Up.ParentId);
+  end;
+  Result:= Default(TNameInfo);
+  Result.Ordinal:= -1;
+  var ClassId: Int64:= ClassIdOf(ARoutine);
+  if FieldsOfClass(ClassId).ContainsKey(AKey) then Result.Kind:= nkSelf
+  else if PropsOfClass(ClassId).ContainsKey(AKey) then Result.Kind:= nkProperty
+  else Result.Kind:= nkGlobal;
+end;
+
+{ The signatures of the routines the call ref can run; nil when the call is not bound. }
+function TPurityRun.CalleeSignatures(ARoutineId: Int64; const ARef: TReference): TArray<string>;
+begin
+  Result:= nil;
+  var E: TCallEdge;
+  if FEdges.TryGetValue(ARef.Id, E) and (E.TargetSymbolId <> 0) then Exit(TArray<string>.Create(SymbolById(E.TargetSymbolId).Signature));
+  if TPurityStage.LibraryEffects = nil then Exit;   { an unbound call is `?` already }
+  var Target: string:= LibTargetOf(ARoutineId, ARef);
+  if Target = '' then Exit;
+  for var S: TSymbol in TPurityStage.LibraryEffects.FindSymbolsByQualifiedName(Target) do
+    if S.Kind in ROUTINE_KINDS then Result:= Result + [S.Signature];
+end;
+
+{ A local reference passed alone to a var / out parameter comes back pointing anywhere. The calls of ARoutineId and of
+  the routines nested in it count. }
+procedure TPurityRun.SeedVarArguments(const ARoutine: TSymbol; ARoutineId: Int64; ABody: TPointerBody);
+begin
+  var Refs: TList<TReference>;
+  if (FFileRefs <> nil) and FFileRefs.TryGetValue(ARoutineId, Refs) then
+    for var R: TReference in Refs do
+    begin
+      if R.Kind <> REF_KIND_CALL then Continue;
+      var B: TEffectSummary;
+      if IsPurityAxiom(R.NameText) or BuiltinSummary(R.NameText, B) then Continue;
+      var Args: TArray<string>:= ABody.BareArguments(R.StartLine, R.StartCol);
+      var Sigs: TArray<string>:= nil;
+      var Asked: Boolean:= False;
+      for var K: Integer:= 0 to High(Args) do
+      begin
+        if (Args[K] = '') or (NameInfo(ARoutine, Args[K]).Kind <> nkAlias) then Continue;
+        if not Asked then Sigs:= CalleeSignatures(ARoutineId, R);
+        Asked:= True;
+        for var Sig: string in Sigs do
+          if IsVarOrOutParam(Sig, K) then ABody.Seed(Args[K], TReach.Anything);
+      end;
+    end;
+  var Nested: TList<Integer>;
+  if FChildrenOf.TryGetValue(ARoutineId, Nested) then
+    for var C: Integer in Nested do SeedVarArguments(ARoutine, FRoutines[C].Id, ABody);
+end;
+
+{ A nested routine sees the enclosing routine's local references with what the enclosing routine assigned to them. The
+  enclosing routine's parameters are not this routine's, so they turn into an unknown target. }
+procedure TPurityRun.SeedOuterLocals(const ARoutine: TSymbol; const ALines: TArray<string>; ABody: TPointerBody);
+begin
+  var Up: TSymbol:= SymbolById(ARoutine.ParentId);
+  if (Up.Id <= 0) or not (Up.Kind in ROUTINE_KINDS) then Exit;
+  var Outer: TPointerBody:= BodyOf(Up, ALines);
+  while (Up.Id > 0) and (Up.Kind in ROUTINE_KINDS) do
+  begin
+    var Names: TNameSet;
+    if FLocalsOf.TryGetValue(Up.Id, Names) then
+      for var N: string in Names.Keys do
+      begin
+        var Own: TNameInfo;
+        if LocalInfo(ARoutine, N, Own) or (NameInfo(ARoutine, N).Kind <> nkAlias) then Continue;
+        var R: TReach:= Outer.ReachOfName(N);
+        if Length(R.Params) > 0 then R.Unknown:= True;
+        R.Params:= nil;
+        ABody.Seed(N, R);
+      end;
+    Up:= SymbolById(Up.ParentId);
+  end;
+end;
+
+{ The tokens and assignments of ARoutine, a routine of the file being scanned. }
+function TPurityRun.BodyOf(const ARoutine: TSymbol; const ALines: TArray<string>): TPointerBody;
+begin
+  if FBodies.TryGetValue(ARoutine.Id, Result) then Exit;
+  var Nested: TArray<TLineRange>:= nil;
+  var Kids: TList<Integer>;
+  if FChildrenOf.TryGetValue(ARoutine.Id, Kids) then
+    for var C: Integer in Kids do
+      if FRoutines[C].ImplStartLine > 0 then
+        Nested:= Nested + [TLineRange.Create(FRoutines[C].ImplStartLine, FRoutines[C].ImplEndLine)];
+  Result:= TPointerBody.Create(ALines, ARoutine.ImplStartLine, ARoutine.ImplEndLine, Nested);
+  FBodies.Add(ARoutine.Id, Result);
+  var Sym: TSymbol:= ARoutine;
+  Result.Lookup:= function(const AKey: string): TNameInfo
+    begin
+      Result:= NameInfo(Sym, AKey);
+    end;
+  Result.IsCast:= function(const AKey: string): Boolean
+    begin
+      Result:= IsCastName(AKey);
+    end;
+  SeedOuterLocals(ARoutine, ALines, Result);
+  SeedVarArguments(ARoutine, ARoutine.Id, Result);
+end;
+
+{ Records in FReach the local references of the routine, and of the routines around it, that can point into memory
+  that is not the routine's own. Classify reads it, during the scan and in the fixpoint. }
+procedure TPurityRun.CollectReach(AIndex: Integer; const ALines: TArray<string>);
+  procedure Keep(const AKey: string);
+  begin
+    if NameInfo(FRoutines[AIndex], AKey).Kind <> nkAlias then Exit;
+    var R: TReach:= BodyOf(FRoutines[AIndex], ALines).ReachOfName(AKey);
+    if R.IsForeign then FReach.AddOrSetValue(NameKey(FRoutines[AIndex].Id, AKey), R);
+  end;
+begin
+  if FRoutines[AIndex].ImplStartLine <= 0 then Exit;
+  for var N: string in FCtx[AIndex].Locals.Keys do Keep(N);
+  if FRoutines[AIndex].Kind in [skFunction, skMethod] then Keep(NAME_RESULT);
+  for var P: TPair<string, Integer> in FCtx[AIndex].Params do
+    if (NameInfo(FRoutines[AIndex], P.Key).Kind = nkParam) and not IsVarOrOutParam(FRoutines[AIndex].Signature, P.Value) then
+    begin
+      var Declared: string;
+      if FFileTypes.TryGetValue(NameKey(FRoutines[AIndex].Id, P.Key), Declared) and (TypeClassOf(Declared) = tyReference) then
+        FCopiedRefs.AddOrSetValue(NameKey(FRoutines[AIndex].Id, P.Key), True);
+    end;
+  for var N: string in BodyOf(FRoutines[AIndex], ALines).AddressedNames do
+    if NameInfo(FRoutines[AIndex], N).Kind = nkValue then FAddressed.AddOrSetValue(NameKey(FRoutines[AIndex].Id, N), True);
+end;
+
+{ The writes through a pointer, an array or a cast, and inline assembler. }
+procedure TPurityRun.AddPointerWrites(AIndex: Integer; const ALines: TArray<string>; var ASum: TEffectSummary; var AChanged: Boolean);
+begin
+  if FRoutines[AIndex].ImplStartLine <= 0 then Exit;
+  var Body: TPointerBody:= BodyOf(FRoutines[AIndex], ALines);
+  if Length(Body.AsmBlocks) > 0 then ASum.AddFlag(efUnknown, WITNESS_ASM, AChanged);
+  for var W: TPointerWrite in Body.PointerWrites do
+  begin
+    for var K: Integer in W.Reach.Params do
+      ASum.AddParam(K, 'writes ' + W.Text + ' (through parameter #' + IntToStr(K) + ')', AChanged);
+    { a table the routine also answers from may be a private cache: not proven, and no effect to name either }
+    if W.IsCacheFill and (W.Reach.OwnFields or W.Reach.GlobalState) then
+      ASum.AddFlag(efUnknown, 'fills ' + W.Text + ' (possibly a cache)', AChanged)
+    else
+    begin
+      if W.Reach.OwnFields then ASum.AddFlag(efSelfFields, 'writes ' + W.Text + ' (through a field)', AChanged);
+      if W.Reach.GlobalState then ASum.AddFlag(efGlobal, 'writes ' + W.Text + ' (non-local)', AChanged);
+    end;
+    if W.Reach.Unknown then ASum.AddFlag(efUnknown, 'writes ' + W.Text + ' (target not followed)', AChanged);
+  end;
+end;
+
 procedure TPurityRun.ScanRoutine(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>; AShallow: Boolean);
 var
   Sum      : TEffectSummary;
@@ -2375,6 +2771,7 @@ begin
       Sum.AddFlag(efUnknown, WITNESS_GATED, Changed);
       Inc(FStats.GatedIncomplete);
     end;
+    if not (AShallow or Gated) then CollectReach(AIndex, ALines);
     if Scan.HasBareInherited then AddInheritedUse(AIndex, Sum, Changed, UseList);
     if ARefs <> nil then
     begin
@@ -2428,6 +2825,7 @@ begin
     end;
     { Last, so a concrete witness found above (a field write from the facts)
       keeps the witness slot; the flag alone already makes the verdict '?'. }
+    if not (AShallow or Gated) then AddPointerWrites(AIndex, ALines, Sum, Changed);
     if AShallow then Sum.AddFlag(efUnknown, WITNESS_SHALLOW, Changed);
     LocaliseLazyUses(UseList);
     FLocal[AIndex]:= Sum;
@@ -2455,7 +2853,7 @@ begin
     SetLength(U.Args, Length(Texts));
     for var K: Integer:= 0 to High(Texts) do
     begin
-      U.Args[K]:= Classify(AIndex, Texts[K]);
+      U.Args[K]:= if U.IsIntrinsic then ClassifyVariable(AIndex, Texts[K]) else Classify(AIndex, Texts[K]);
       { PURITYLAZY25: the new object a lazy creation block passes to a routine that fills it }
       if (U.Args[K].Cls = acSelfOrField) and MatchStr(LazyRootKey(U.Args[K].Text), U.LazyArgs) then U.Args[K].Cls:= acLocal;
     end;
