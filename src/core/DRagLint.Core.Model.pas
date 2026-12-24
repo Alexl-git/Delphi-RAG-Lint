@@ -377,7 +377,12 @@ const
     EVENTIDX24 (IndirectCalls.ClassNamed skips a forward-declaration stub: .dfm event bindings of a forward-declared
     class), ISOWRITE24/ISOWRITEIDX24/ISOWRITE25 (Index.Manifest isolation guard, hash-only) and ORACLESPLIT24 (the
     LibraryOracle.Lookup unit, pure move) ride the same re-parse. }
-  DRAGLINT_EXTRACTOR_VERSION = '2.4.0';
+  { 2.4.0 -> 2.5.0 (2026-12-23, INT25: ONE bump for the 2.5 lanes, with DRAGLINT_RESOLVER_VERSION 2.5.0): MISSINGDOCALIAS25
+    and CLASSCONSTVIS25 (nested types, class constants and class vars carry their section's visibility), THREADVARFLAG25
+    (symbols.directives = 'threadvar'), LIBNONUNIT25 (a walked file that is no compilation unit stores no symbols),
+    DOFDEFINES26 + DOFFINGERPRINT25 (.cfg / .dof defines of a .dpr / .dpk without a .dproj select its branches). The
+    resolver group below rides the same re-parse. }
+  DRAGLINT_EXTRACTOR_VERSION = '2.5.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -698,7 +703,12 @@ const
     own-unit overload set joins only the used-unit routines uses order keeps), LSPCHAINS24 (lsp-edges owner screen),
     PURITYG24 + PURITYG24B + PURITYG24C (unit threadvar memo writes and read-only file / SQL touches are not global writes),
     ORACLESPLIT24 (TLibraryOracleLookup, pure move). }
-  DRAGLINT_RESOLVER_VERSION = '2.4.0';
+  { 2.4.0 -> 2.5.0 (2026-12-23, INT25, ONE bump for the 2.5 resolver group, riding the 2.5.0 extractor bump):
+    ANCESTORFIELD25 (nested types through enclosing classes and their ancestors), ATTRALIAS25 (attributes through type
+    aliases), PROCVALUEEDGE25 (a routine named as a value is an 'address' edge), X6PARENLESS25 and ACCEPTFOLLOW25 (used-unit
+    overloads in uses order; an unresolved used unit keeps the ambiguous edge), PURITYRECV25, PURITYNESTED25, PURITYRAISE25,
+    PURITYMEMO25 and FPFIX25-6 (effect facts and witnesses). }
+  DRAGLINT_RESOLVER_VERSION = '2.5.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
