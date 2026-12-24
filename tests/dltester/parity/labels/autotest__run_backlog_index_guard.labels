@@ -1,0 +1,17 @@
+# autotest__run_backlog_index_guard	static+runtime labels; seed: a PASS run of the runner on this tree (2.6 PS26-04A)
+every backlog note carries a dl:backlog status header	static+runtime	1	
+every status is one of the known values	static+runtime	1	
+the editor-integration folder (<*> note(s)) is represented by an INBOX pointer	static+runtime	1	
+INBOX-INDEX total matches the enumeration (<*>)	static+runtime	1	
+INBOX-INDEX open count matches (<*>)	static+runtime	1	
+INBOX-INDEX retired count matches (<*>)	static+runtime	1	
+the BACKLOG INDEX headline states the real total (<*>)	static+runtime	1	
+the BACKLOG INDEX headline states the real open count (<*>)	static+runtime	1	
+the BACKLOG INDEX headline states its counts in a checkable form	static	1	SKIP-ARM not printed in the seed run
+the INBOX index headline states the real note count (<*>)	static+runtime	1	
+the INBOX index headline states the real open count (<*>)	static+runtime	1	
+the INBOX index headline states its counts in a checkable form	static	1	SKIP-ARM not printed in the seed run
+the status table's per-status counts match (<*> row(s) checked)	static+runtime	1	
+INBOX-INDEX.md carries a dl:counts line	static	1	SKIP-ARM not printed in the seed run
+POSITIVE CONTROL: a planted unstamped note makes this guard FAIL	static+runtime	1	
+UPDATE CONTROL: -Update rewrites drifted counts in a scratch index back to the enumeration	static+runtime	1	

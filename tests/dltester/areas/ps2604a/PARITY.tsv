@@ -1,0 +1,30 @@
+autotest__run_backlog_index_guard	every backlog note carries a dl:backlog status header	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	check-for-check
+autotest__run_backlog_index_guard	every status is one of the known values	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	check-for-check
+autotest__run_backlog_index_guard	the editor-integration folder (<*> note(s)) is represented by an INBOX pointer	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	template label: the id is the label text with <*> kept; the numbers are in the failure detail
+autotest__run_backlog_index_guard	INBOX-INDEX total matches the enumeration (<*>)	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	template label: the id is the label text with <*> kept; the numbers are in the failure detail
+autotest__run_backlog_index_guard	INBOX-INDEX open count matches (<*>)	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	template label: the id is the label text with <*> kept; the numbers are in the failure detail
+autotest__run_backlog_index_guard	INBOX-INDEX retired count matches (<*>)	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	template label: the id is the label text with <*> kept; the numbers are in the failure detail
+autotest__run_backlog_index_guard	the BACKLOG INDEX headline states the real total (<*>)	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	template label: the id is the label text with <*> kept; the numbers are in the failure detail
+autotest__run_backlog_index_guard	the BACKLOG INDEX headline states the real open count (<*>)	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	template label: the id is the label text with <*> kept; the numbers are in the failure detail
+autotest__run_backlog_index_guard	the BACKLOG INDEX headline states its counts in a checkable form	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	printed by the runner only on a mismatch; the twin records it green when the pattern is found (or the folder / file is absent: SKIP)
+autotest__run_backlog_index_guard	the INBOX index headline states the real note count (<*>)	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	template label: the id is the label text with <*> kept; the numbers are in the failure detail
+autotest__run_backlog_index_guard	the INBOX index headline states the real open count (<*>)	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	template label: the id is the label text with <*> kept; the numbers are in the failure detail
+autotest__run_backlog_index_guard	the INBOX index headline states its counts in a checkable form	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	printed by the runner only on a mismatch; the twin records it green when the pattern is found (or the folder / file is absent: SKIP)
+autotest__run_backlog_index_guard	the status table's per-status counts match (<*> row(s) checked)	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	template label: the id is the label text with <*> kept; the numbers are in the failure detail
+autotest__run_backlog_index_guard	INBOX-INDEX.md carries a dl:counts line	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	printed by the runner only on a mismatch; the twin records it green when the pattern is found (or the folder / file is absent: SKIP)
+autotest__run_backlog_index_guard	POSITIVE CONTROL: a planted unstamped note makes this guard FAIL	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	check-for-check
+autotest__run_backlog_index_guard	UPDATE CONTROL: -Update rewrites drifted counts in a scratch index back to the enumeration	TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck	none	check-for-check
+autotest__run_battery_jobs_guard	run_battery.ps1 declares [int]$Jobs	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
+autotest__run_battery_jobs_guard	the driver reads the dl:serial marker	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
+autotest__run_battery_jobs_guard	the quarantine is not empty	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
+autotest__run_battery_jobs_guard	no quarantine entry has a stub reason	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
+autotest__run_battery_jobs_guard	every load-sensitive runner carries dl:serial	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
+autotest__run_battery_jobs_guard	every proxy runner carries dl:serial	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
+autotest__run_battery_jobs_guard	zero runners stage or overwrite third_party\dll-win64	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
+autotest__run_battery_jobs_guard	POSITIVE CONTROL the rules-writer scan catches a planted writer and skips commented ones	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
+autotest__run_battery_jobs_guard	every rules-writer carries dl:serial	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
+autotest__run_battery_jobs_guard	POSITIVE CONTROL the scan finds a planted fixed name shared by two runners	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
+autotest__run_battery_jobs_guard	POSITIVE CONTROL and skips a per-run ($PID) name	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
+autotest__run_battery_jobs_guard	no fixed scratch directory is shared by two parallel-eligible runners	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
+autotest__run_battery_jobs_guard	an unmarked lsp_proxy runner is detected	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check
+autotest__run_battery_jobs_guard	the planted control was cleaned up	TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck	none	check-for-check

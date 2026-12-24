@@ -1048,7 +1048,10 @@ uses
   DLT.Area.Ps2601a in 'areas\ps2601a\DLT.Area.Ps2601a.pas',
   DLT.Ps2601a.FlowEngine in 'areas\ps2601a\DLT.Ps2601a.FlowEngine.pas',
   DLT.Ps2601a.VscodeEngineCopy in 'areas\ps2601a\DLT.Ps2601a.VscodeEngineCopy.pas',
-  DLT.Ps2601a.PascalGrammarTheme in 'areas\ps2601a\DLT.Ps2601a.PascalGrammarTheme.pas';
+  DLT.Ps2601a.PascalGrammarTheme in 'areas\ps2601a\DLT.Ps2601a.PascalGrammarTheme.pas',
+  DLT.Area.Ps2604a in 'areas\ps2604a\DLT.Area.Ps2604a.pas',
+  DLT.Ps2604a.BacklogIndexGuard in 'areas\ps2604a\DLT.Ps2604a.BacklogIndexGuard.pas',
+  DLT.Ps2604a.BatteryJobsGuard in 'areas\ps2604a\DLT.Ps2604a.BatteryJobsGuard.pas';
 
 const
   EXIT_FAILED = 1;

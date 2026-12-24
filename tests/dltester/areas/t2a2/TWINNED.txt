@@ -12,9 +12,7 @@ run_bookmarks.ps1 -> DLT.T2a2.Bookmarks   (check-for-check, labels in parity\lab
 run_bookmarks_strip_restore.ps1 -> DLT.T2a2.BookmarksStripRestore   (check-for-check, labels in parity\labels\autotest__run_bookmarks_strip_restore.labels) DELETED 1.70 TESTCONVS2 (exe-mode AGREE PASS/PASS, same engine, same check count; RED: stub engine / planted bat)
 run_build_bat_outdir_guard.ps1 -> DLT.T2a2.BuildBatOutdirGuard   (check-for-check, labels in parity\labels\autotest__run_build_bat_outdir_guard.labels) DELETED 1.70 TESTCONVS2 (exe-mode AGREE PASS/PASS, same engine, same check count; RED: stub engine / planted bat)
 SKIPPED
-run_backlog_index_guard.ps1 -- docs-tree guard over the gitignored docs\INBOX-*.md (SKIPs on a clean checkout); its self-test respawns the .ps1 itself with pwsh; no engine verb involved
 run_battery_heartbeat_guard.ps1 -- tests tests\run_battery.ps1 (the PowerShell battery driver: banners/heartbeat via Start-Process of the driver); nothing in-process to port
-run_battery_jobs_guard.ps1 -- tests run_battery.ps1 -Jobs and the `# dl:serial:` marker reader of the PowerShell driver (lsp-proxy family list); driver-only
 run_battery_logcount_guard.ps1 -- tests the PowerShell function Get-RunnerFailCount (lib\BatteryLogCount.ps1); a Delphi twin would test a reimplementation, not the code
 run_battery_pwsh7_guard.ps1 -- spawns powershell.exe (PS5) and pwsh against tests\run_battery.ps1; pure wrapper of the PowerShell driver
 run_battery_stderr_guard.ps1 -- executes tests\run_battery.ps1 and parses its stderr/parse errors; PowerShell-driver only
