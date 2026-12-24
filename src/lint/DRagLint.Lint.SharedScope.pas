@@ -86,6 +86,7 @@ type
     FListing : TDictionary<string, TArray<string>>;
     FWhyNot  : TDictionary<string, string>;
     FUsable  : TDictionary<string, Boolean>;
+    FAddsNoFile  : TDictionary<string, Boolean>;
     FBlocked : TDictionary<string, Integer>;  { listing project whose index could not be asked -> verdicts withheld }
     FWhyProj : TDictionary<string, string>;   { unit path -> the project FWhyNot is about }
     FBlocker : string;
@@ -124,6 +125,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsSelf(const ASibling: ISymbolStore): Boolean;
+    /// <summary>True when every file of ASibling that still exists on disk is also in the run's own index: an older index of the same folder.</summary>
+    /// <param name="AName">Section name of the sibling; the verdict is kept per name.</param>
+    /// <param name="ASibling">The sibling's open store; must not be nil.</param>
+    /// <returns>True when the sibling cannot hold a use the own index lacks, so it must not withhold a finding.</returns>
+    function AddsNoFile(const AName: string; const ASibling: ISymbolStore): Boolean;
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ASibling"><!-- drag-lint:auto type -->const ISymbolStore</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: ProbeIndexFreshness(ASibling,
@@ -1123,6 +1129,7 @@ begin
   FListing:= TDictionary<string, TArray<string>>.Create;
   FWhyNot := TDictionary<string, string>.Create;
   FUsable := TDictionary<string, Boolean>.Create;
+  FAddsNoFile := TDictionary<string, Boolean>.Create;
   FBlocked:= TDictionary<string, Integer>.Create;
   FWhyProj:= TDictionary<string, string>.Create;
 end;
@@ -1136,6 +1143,7 @@ begin
   FWhyProj.Free;
   FBlocked.Free;
   FUsable.Free;
+  FAddsNoFile.Free;
   FWhyNot.Free;
   FListing.Free;
   inherited Destroy;
@@ -1167,6 +1175,22 @@ begin
   for var Fid in Ids do
     if ASibling.FindFileIdByPath(FStore.GetFilePath(Fid)) <= 0 then Exit;
   Result:= True;
+end;
+
+function TSharedScope.AddsNoFile(const AName: string; const ASibling: ISymbolStore): Boolean;
+begin
+  if FAddsNoFile.TryGetValue(LowerCase(AName), Result) then Exit;
+  Result:= True;
+  for var Fid in ASibling.GetAllFileIds do
+  begin
+    var Path: string:= ASibling.GetFilePath(Fid);
+    if (FStore.FindFileIdByPath(Path) <= 0) and TFile.Exists(Path) then
+    begin
+      Result:= False;
+      Break;
+    end;
+  end;
+  FAddsNoFile.Add(LowerCase(AName), Result);
 end;
 
 function TSharedScope.IsUsable(const AName: string; const ASibling: ISymbolStore): Boolean;
@@ -1226,9 +1250,12 @@ begin
       { 1.52 BK-XPROJ: another DB of THIS project (an older copy beside a --db copy, the same
         folder indexed twice) is not a sibling project -- its stale answer must not withhold. }
       { 2.5 SHAREDTAG25: only a SET tag names a project. A folder / multi-root section index records a BLANK tag, and two blank
-        tags are no evidence of one project -- the same DB twice is already dropped by IsSelf. }
+        tags are no evidence of one project -- the same DB twice is already dropped by IsSelf, and an older index of the same
+        folder (INT25-B) by AddsNoFile: it holds no file this index lacks. }
       if Assigned(FStore) and (Trim(FStore.GetMetaValue(META_PROJECT_TAG)) <> '') and
          SameText(Trim(St.GetMetaValue(META_PROJECT_TAG)), Trim(FStore.GetMetaValue(META_PROJECT_TAG))) then Continue;
+      if Assigned(FStore) and (Trim(FStore.GetMetaValue(META_PROJECT_TAG)) = '') and (Trim(St.GetMetaValue(META_PROJECT_TAG)) = '') and
+         AddsNoFile(Trim(N), St) then Continue;
       Names.Add(Trim(N));
     end;
     { 3. 1.52 BK-TAILS-ENG: a .groupproj peer that lists the unit but has no index cannot be asked -- as
