@@ -75,14 +75,14 @@ begin
   TDLWorkDir.Drop(FDir);
 end;
 
-{ Indexes PU_UNIT into a fresh DB; returns the engine's stdout. }
+{ Indexes PU_UNIT into a fresh DB in this process (B1 reads a counter of the store); returns the engine's stdout. }
 function TDLV220Perf22bTest.IndexFixture(out pDb: string): string;
 begin
   var Src: string:= TPath.Combine(FDir, 'pb');
   TDirectory.CreateDirectory(Src);
   TFile.WriteAllText(TPath.Combine(Src, 'uPb.pas'), PU_UNIT, TEncoding.ANSI);
   pDb:= TPath.Combine(FDir, 'pb.sqlite');
-  var Res: TDLRunResult:= TDLEngine.Run(['index', Src, '--db', pDb, '--library-db', 'none'], FDir);
+  var Res: TDLRunResult:= TDLEngine.RunInProc(['index', Src, '--db', pDb, '--library-db', 'none'], FDir);
   Assert.AreEqual(0, Res.ExitCode, 'index exits 0');
   Result:= Res.StdOut;
 end;
