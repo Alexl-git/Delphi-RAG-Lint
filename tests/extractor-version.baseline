@@ -1442,7 +1442,9 @@
 # superseded: 2.4.0|df4126b4911ee9cb53ee1603e354b9afaf06a300b4eae7dd1d10157477bd1dd6
 #   2026-12-24 INT25 (same unreleased 2.5.0, re-pinned without a bump): LIBBIND25 + LIBBIND25-B -- a skipped non-unit file is marked (schema_meta file_non_unit:<path>) and is no target of a uses row; overload narrowing reads parameter types by the scope rule of the arguments. LIBBIND25 measured the same result in a fresh and in an upgraded index.
 # superseded: 2.5.0|f97654c86cf5325a954985733b94afeaf408a70dc1beecc814b29db8a47902d9
-2.5.0|70e8170354b467b99069b7dcd1fa598cf3abfb9f46324ee1dca4c81b2da44bfb
+# superseded: 2.5.0|70e8170354b467b99069b7dcd1fa598cf3abfb9f46324ee1dca4c81b2da44bfb
+#   2026-12-24 2.5.0 -> 2.6.0 (INT26, ONE bump for the 2.6 lanes): IDXFACTS26, ATTRCOL26, DECLAREDIF26, LINESHIFT26, KNOWN26 (parse errors at any depth, file writers); the 2.6 resolver group rides the same re-parse.
+2.6.0|3ec47f8b3a5832147ece84b015a2ca7488577812ddc5105e4d5aa595b1761329
 # superseded: 2.4.0|ffcd6f9056ec46037b2a33c31b9fa1afe335abfd4bb85edbf6f8c4d05bede80d
 #   2026-12-23 2.4.0 -> 2.5.0 (INT25, ONE bump for the 2.5 lanes): MISSINGDOCALIAS25, CLASSCONSTVIS25, THREADVARFLAG25, LIBNONUNIT25, DOFDEFINES26, DOFFINGERPRINT25; the 2.5 resolver group rides the same re-parse.
 # superseded: 2.3.0|7b3d5ce4bbed46762f76ebea6d4e8143101c565321ea841fe2ad6b5069654d63

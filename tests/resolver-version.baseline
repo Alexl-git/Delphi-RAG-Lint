@@ -869,7 +869,9 @@
 # superseded: 2.4.0|dbe3c5ef5099017e9de634d4900958a5120b48b2e0e04e9ac45b21d03e35e960
 # 2026-12-24 INT25 (same unreleased 2.5.0, re-pinned without a bump): LIBBIND25 + LIBBIND25-B (uses-row targets, unresolved-used-unit proof, overload narrowing).
 # superseded: 2.5.0|89b7af927a1d5aeaad8770f9c9366d5fd4ea976eb3e87f4222a6010fab6aeece
-2.5.0|86d0a5312777747c16002aa5700e9596b144867ddd44af43592e654e98239ce3
+# superseded: 2.5.0|86d0a5312777747c16002aa5700e9596b144867ddd44af43592e654e98239ce3
+#   2026-12-24 2.5.0 -> 2.6.0 (INT26, ONE bump, rides the 2.6.0 extractor re-parse): ATASSIGN26, ADDREDGE26, overload pick by type, PURITYFILEAGE26, PURITYCACHE26, EFFFREE26.
+2.6.0|592fc81cba9c0475caa1f44d6cc8ab1057127c439558186905f0b40ecf86fbfb
 # superseded: 2.4.0|ccae252de1e786ccf3f03eb85caf77114c502a3857e1304aa45cee1fb40eed7c
 #   2026-12-23 2.4.0 -> 2.5.0 (INT25, ONE bump, rides the 2.5.0 extractor re-parse): ANCESTORFIELD25, ATTRALIAS25, PROCVALUEEDGE25, X6PARENLESS25, ACCEPTFOLLOW25, PURITYRECV25, PURITYNESTED25, PURITYRAISE25, PURITYMEMO25, FPFIX25-6.
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
