@@ -34,6 +34,9 @@ type
 const
   /// <summary>TFbSchemaModel.Source of a model built from a data module's describe (repo import-fields).</summary>
   SCHEMA_SOURCE_MODULE = 'module';
+  /// <summary>First word of the warning that a refresh or import takes a column's domain away: any domain of an imported
+  /// column whose type no longer fits, and every domain with a saved --domain-bind.</summary>
+  W_DOMAIN_CHANGED = 'W_DOMAIN_CHANGED';
 
 type
 
@@ -294,6 +297,7 @@ uses
   FireDAC.Stan.Param,
   FireDAC.DApt,
   DRagLint.FieldRepo.Schema,
+  DRagLint.FieldRepo.DomainBind,
   DRagLint.FieldRepo.FbTypes;
 
 const
@@ -422,6 +426,8 @@ type
     function ComputeValues(const pIn: TColumnIn; const pOld: TArray<Variant>; pEnumVar: Boolean;
       const pEnumType: string): TArray<Variant>;
     function ReadExtras(const pTable, pField: string; const pCols: TArray<string>): TArray<Variant>;
+    function DomainFits(const pDomain: string; const pCol: TFbColumn): Boolean;
+    function DomainAfter(const pCol: TFbColumn; const pOldDomain: string): string;
     class function KeyText(const pKeyVals: TArray<Variant>): string; static;
     function IsInScope(const pTable: string): Boolean;
     function AddPlanned(pOp: TFrChangeOp; const pTable: string; const pKeyCols: TArray<string>;
@@ -1188,6 +1194,49 @@ begin
   end;
 end;
 
+{ the DL_DOMAINS row of pDomain has the type the source gives pCol now (type, scale; text: also the characters; a number or
+  a blob: also the subtype); a domain without a row says nothing against it }
+function TSeedRun.DomainFits(const pDomain: string; const pCol: TFbColumn): Boolean;
+begin
+  var Q: TFDQuery := TFDQuery.Create(nil);
+  try
+    Q.Connection := FConn;
+    Q.Open('SELECT "FIELD_TYPE", COALESCE("FIELD_SUBTYPE", 0), COALESCE("FIELD_SCALE", 0), COALESCE("CHAR_LENGTH", 0) FROM ' +
+      QuoteRepoIdent(DOMAINS_TABLE) + ' WHERE "DOMAIN_NAME" = :D', [pDomain]);
+    if Q.Eof then
+      Exit(True);
+    if (Q.Fields[0].AsInteger <> pCol.FieldType) or (Q.Fields[2].AsInteger <> pCol.Scale) then
+      Exit(False);
+    Result := if pCol.CharLength > 0 then Q.Fields[3].AsInteger = pCol.CharLength else Q.Fields[1].AsInteger = pCol.SubType;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ 2.6 INTORM26: the DOMAIN_NAME an existing column gets. A module knows no domains, so the one set by hand stays while its
+  type fits the source; a saved domain binding (--domain-bind) hangs on the name. A module that takes a domain away, or any
+  source that takes a BOUND one away, is reported }
+function TSeedRun.DomainAfter(const pCol: TFbColumn; const pOldDomain: string): string;
+begin
+  Result := pCol.DomainName;
+  if (pOldDomain = '') or SameText(Result, pOldDomain) then
+    Exit;
+  var IsModule: Boolean := SameText(FModel.Source, SCHEMA_SOURCE_MODULE);
+  if IsModule and (Result = '') and DomainFits(pOldDomain, pCol) then
+    Exit(pOldDomain);
+  var Bind: string := GetRepoMeta(FConn, DOMAIN_BIND_META_PREFIX + pOldDomain);
+  var IsBound: Boolean := (Bind <> '') and not SameText(Bind, DOMAIN_BIND_NONE);
+  if not (IsModule or IsBound) then
+    Exit;
+  var Why: string := if IsModule then 'its type is not the type of the source' else 'the source does not use it for this column';
+  var Line: string := Format('%s %s.%s: domain %s -> %s, %s', [W_DOMAIN_CHANGED, pCol.TableName, pCol.ColumnName, pOldDomain,
+    if Result = '' then 'none' else Result, Why]);
+  if IsBound then
+    Line := Line + Format('; its saved binding "%s:%s" no longer reaches this column: gen-orm writes the plain type, update-orm ' +
+      'refuses the units that use it; to keep the domain, leave this DOMAIN_NAME change out (--select <file>)', [pOldDomain, Bind]);
+  FWarnings.Add(Line);
+end;
+
 class function TSeedRun.KeyText(const pKeyVals: TArray<Variant>): string;
 var
   i: Integer;
@@ -1299,10 +1348,10 @@ begin
     HasHint := (FHints <> nil) and FHints.TryGetValue(Table + KEY_SEP + Field, Hint);
     if HasHint and (Hint.VarType <> '') and not EnumVar then
       NewVals[COL_VAR_TYPE] := Hint.VarType;
-    NewExtra := [NullIfEmpty(Col.DomainName), NullIfZero(Col.CharLength)];
+    OldExtra := ReadExtras(Table, Field, ExtraCols);
+    NewExtra := [NullIfEmpty(DomainAfter(Col, Trim(VarToStr(OldExtra[EXTRA_DOMAIN])))), NullIfZero(Col.CharLength)];
     if FFacts then
       NewExtra := NewExtra + FieldFactsOf(Col);
-    OldExtra := ReadExtras(Table, Field, ExtraCols);
     Keys := [Table, Field];
     if not Exists then
     begin
