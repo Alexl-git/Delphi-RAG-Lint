@@ -11143,7 +11143,7 @@ begin
           if not NameKnown then NameKnown:= Length(Store.FindSymbolsByExactName(AArgs.Name)) > 0;
           if SizeNote = '' then SizeNote:= OversizeSkippedNote(Store);
 
-          for var Row in KeepCallerRows(Shadow, DbPath, ResolvedCallersForName(Store, AArgs.Name, True)) do
+          for var Row: TQueryCallerRow in CallRowsOnly(KeepCallerRows(Shadow, DbPath, ResolvedCallersForName(Store, AArgs.Name, True)), AArgs.CallsOnly) do
           begin
             if AArgs.AsJson then
             begin
@@ -11219,6 +11219,7 @@ begin
           for var DeclSym: TSymbol in Store.FindSymbolsByExactName(AArgs.Name) do DeclFiles:= DeclFiles + [Store.GetFilePath(DeclSym.FileId)];
           if Length(DeclFiles) > 0 then ResDfm:= ResDfm + DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, DeclFiles);  // dl:ok query-in-loop@c301 -- REVIEWED 2026-12-05 DATAMOD-2: one DfmBindingsOf call per database of the scope (a handful), each a DIFFERENT store, scoped to the declarations of that store
         end; // for DbPath
+        if AArgs.CallsOnly then begin ResDfm:= nil; end; { 2.6 CALLSONLY26: a .dfm binding is no call }
         for var DfmIdx: Integer:= 0 to High(ResDfm) do
         begin
           var B: TDfmBinding:= ResDfm[DfmIdx];
@@ -11319,7 +11320,7 @@ begin
           FileRank.Free;
         end;
         Refs:= CollapseRefsAtSameSite(Refs); { one row per call site -- see the note on the function }
-        Refs:= KeepRefs(Shadow, DbPath, Store, Refs); { 1.67 COND-READ }
+        Refs:= CallRefsOnly(KeepRefs(Shadow, DbPath, Store, Refs), AArgs.CallsOnly); { 1.67 COND-READ; 2.6 --calls-only }
         if AArgs.AsJson then AppendReferencesJson(Store, Refs, JRefs)
         else
           for var Rf: TReference in Refs do
@@ -11339,6 +11340,7 @@ begin
         { v167 DATAMOD-2: the .dfm properties that bind a component of that name (DataSet = dmMain.qryCust), every
           component so named (the plain form is name-based); kind dfm_binding, after the code rows. }
         var StoreDfm: TArray<TDfmBinding>:= DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, nil);  // dl:ok query-in-loop@232a -- REVIEWED 2026-12-05 DATAMOD-2: one DfmBindingsOf call per database of the scope (a handful), each a DIFFERENT store; the refs lookups beside it run per database the same way
+        if AArgs.CallsOnly then begin StoreDfm:= nil; end; { nor is it one here }
         if AArgs.AsJson then
           for var B: TDfmBinding in StoreDfm do
           begin

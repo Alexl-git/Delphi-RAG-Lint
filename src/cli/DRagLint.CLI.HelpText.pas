@@ -127,10 +127,11 @@ begin
   Writeln('                               comments ARE searchable -- `query find --doc-contains "<phrase>"`.');
   Writeln('                               Only BODY-INLINE comments need grep. (INBOX 2.7; the old line here');
   Writeln('                               sent people to grep for prose the index already had.)');
-  Writeln('  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--dl-only] [--db ...] [--json]');
+  Writeln('  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]');
   Writeln('                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries "resolved_by": "lsp"; --dl-only answers from the reproducible DL edges alone');
   Writeln('                               2.6: a site that takes the routine''s address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json "edge": "address"); the total names their number');
-  Writeln('  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)');
+  Writeln('                               2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved');
+  Writeln('  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--calls-only] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)');
   Writeln('  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]');
   Writeln('                               only the call sites whose RECEIVER''s static type matches (case-insensitive; * ? masks);');
   Writeln('                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)');
@@ -1253,10 +1254,11 @@ begin
     Writeln('                               comments ARE searchable -- `query find --doc-contains "<phrase>"`.');
     Writeln('                               Only BODY-INLINE comments need grep. (INBOX 2.7; the old line here');
     Writeln('                               sent people to grep for prose the index already had.)');
-    Writeln('  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--dl-only] [--db ...] [--json]');
+    Writeln('  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]');
     Writeln('                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries "resolved_by": "lsp"; --dl-only answers from the reproducible DL edges alone');
     Writeln('                               2.6: a site that takes the routine''s address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json "edge": "address"); the total names their number');
-    Writeln('  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)');
+    Writeln('                               2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved');
+    Writeln('  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--calls-only] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)');
     Writeln('  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]');
     Writeln('                               only the call sites whose RECEIVER''s static type matches (case-insensitive; * ? masks);');
     Writeln('                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)');

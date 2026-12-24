@@ -692,8 +692,8 @@
     "version": "2.4.0"
   },
   "features/index-db-schema.md": {
-    "hash": "48513cb084dbfa247428a223922182da7226538d37bba7d49fb4c0158cdb5414",
-    "version": "2.4.0"
+    "hash": "185fa24820bc4228aac6a5fa075383687c660842ec49c9468fb554d1d36d58ef",
+    "version": "2.5.0"
   },
   "features/index-workers.md": {
     "hash": "c5b79f64f07969f1af5a766d7bcb7e0858dd1d64b00cf2754ae8390af80bf98f",
@@ -976,8 +976,8 @@
     "version": "2.4.0"
   },
   "features/query-find-callers.md": {
-    "hash": "abb220726ac275f365895f4d45bb7f0f0830eb1f9ce8b7e75aa71cc90ff22391",
-    "version": "2.4.0"
+    "hash": "c5f722a0bdac10c1eec93b0d941d3cb4952858295c6981fcd40ebd1f2a9178e8",
+    "version": "2.5.0"
   },
   "features/query-kind-all.md": {
     "hash": "f39c13343fd242f45b8e776e883c3ef443a0fee283fc378284883d339b09ce6c",
@@ -1504,8 +1504,8 @@
     "version": "2.4.0"
   },
   "features/v152-attributes-fact.md": {
-    "hash": "1dd054ceb42bfc56a072015597de24e207799e4f5f1a915447fd46a64badbbdc",
-    "version": "2.4.0"
+    "hash": "3d3016e7b6c96ce86bfe626ae5a9130dd199352664d8ebe1e48f8b282578f19e",
+    "version": "2.5.0"
   },
   "features/v152-attrrules.md": {
     "hash": "c2470b2147879f03d4bb98d48544057915cb89fc274c300dd4091e373105421b",
@@ -1536,8 +1536,8 @@
     "version": "2.4.0"
   },
   "features/v152-index-possibly-out-of-range.md": {
-    "hash": "b1d4f68a82e696559b20eede0a3af9a0504de129be10c189e8cb99e098eb6443",
-    "version": "2.4.0"
+    "hash": "5a51c86d13f583f963389fd42800c9d5dc5d78e9533bc808d4be80ee01fbd975",
+    "version": "2.5.0"
   },
   "features/v152-per-rule-budget.md": {
     "hash": "31edfc87b8ba3652e81dc262dbb6d25198603cb634e97ad95cb032cee24e2733",

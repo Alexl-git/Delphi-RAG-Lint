@@ -32,6 +32,11 @@ uSites.pas:29:3  Handler
 In `--json` the row carries `"edge": "address"`, before `resolution`; a call has no `edge` key. `--resolved` prints
 `[callback]  [address]`, and the MCP tool `find_callers` shows the same.
 
+`--calls-only` (2.6) lists calls only, in both forms: address sites, `.dfm` event and component bindings and, under
+`--resolved`, every `[callback]` row are left out. A field's reads and writes are not address sites and stay in the
+plain form. `--receiver-type` lists call sites only, with or without the flag. A routine whose address is taken and
+that is never called then answers `0 caller(s)` (exit 1). The MCP tool `find_callers` has no such switch.
+
 A function named as a whole argument (`Add(NextValue)`) can be either. When the called routine has an overload that takes
 exactly the function's result -- the same type, or a class it descends from -- the site is a call, as the compiler
 binds it. When every value overload would need a conversion (`Integer` to `Int64`, `Double` or `Variant`) or another

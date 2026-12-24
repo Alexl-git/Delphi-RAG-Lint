@@ -642,8 +642,8 @@
       "title": "query find-callers",
       "about": "Lists callers of a routine by name, with an option to restrict results to precise, resolved callers",
       "wikiPage": "query-find-callers",
-      "usage": "query find-callers --name <callee-name> [--context N] [--resolved] [--dl-only] [--db ...] [--json]",
-      "summary": "lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone\n2.6: a site that takes the routine's address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json \"edge\": \"address\"); the total names their number",
+      "usage": "query find-callers --name <callee-name> [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]",
+      "summary": "lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone\n2.6: a site that takes the routine's address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json \"edge\": \"address\"); the total names their number\n2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved",
       "params": [
         {
           "name": "--name",
@@ -661,6 +661,11 @@
         {
           "name": "--resolved",
           "help": "precise callers via resolved call_edges (grouped by target, certain|ambiguous); a PROPERTY/FIELD name lists its bound accesses [certain, read|write]; an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)",
+          "kind": "switch"
+        },
+        {
+          "name": "--calls-only",
+          "help": "list calls only: leave out sites that only take the routine's address (also .dfm event and component bindings, and [callback] rows under --resolved).",
           "kind": "switch"
         },
         {
@@ -689,7 +694,7 @@
       "title": "query find-callers",
       "about": "Lists callers of a routine by name, with an option to restrict results to precise, resolved callers",
       "wikiPage": "query-find-callers",
-      "usage": "query find-callers --qname <Unit.TClass.Method> [--context N] [--db ...] [--json]",
+      "usage": "query find-callers --qname <Unit.TClass.Method> [--context N] [--calls-only] [--db ...] [--json]",
       "summary": "(= --resolved --name Unit.TClass.Method; 1.66)",
       "params": [
         {
@@ -704,6 +709,11 @@
           "arg": "N",
           "help": "number of context lines shown around each hit.",
           "kind": "int"
+        },
+        {
+          "name": "--calls-only",
+          "help": "list calls only: leave out sites that only take the routine's address (also .dfm event and component bindings, and [callback] rows under --resolved).",
+          "kind": "switch"
         },
         {
           "name": "--db",
