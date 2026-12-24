@@ -4,7 +4,7 @@ unit DLB.Tests.Parity;
 /// DLBattery.exe run on the same runner set must agree on every result row, the summary line
 /// and the exit code.</summary>
 /// <remarks>DESIGN.txt section 8, T3-T5. T3 builds a synthetic repo (a COPY of run_battery.ps1
-/// and its two lib helpers + growth guard) whose runners PASS, FAIL, SKIP, TIME OUT, need -Exe,
+/// and its two lib helpers) whose runners PASS, FAIL, SKIP, TIME OUT, need -Exe,
 /// sit at the tests root and carry a dl:serial marker; T4 compares --list on the real tree; T5
 /// runs two read-only guards of the real tree through both drivers. Seconds and the log FOLDER
 /// differ by construction and are not compared; everything else in results.csv is.</remarks>
@@ -69,8 +69,8 @@ const
   COL_EXIT = 2;
   COL_LOG = 4;
   COL_BUDGET = 5;
-  { Two read-only guards of the real tree: source scans, no engine, no DB. }
-  REAL_SUBSET = 'tests/autotest/run_encoding_guard.ps1,tests/autotest/run_extractor_version_guard.ps1';
+  { Two read-only guards of the real tree: source scans, no engine, no DB. Both stay PowerShell (PS-KEEP list of 2.6). }
+  REAL_SUBSET = 'tests/autotest/run_encoding_guard.ps1,tests/autotest/run_stage_engine_scope_guard.ps1';
 
 procedure WriteAscii(const pPath, pText: string);
 begin
@@ -169,7 +169,7 @@ begin
   var T: string:= TPath.Combine(FSynth, 'tests');
   TDirectory.CreateDirectory(TPath.Combine(T, 'autotest\lib'));
   for var Rel: string in ['tests\run_battery.ps1', 'tests\autotest\lib\WorkDirCleanup.ps1',
-    'tests\autotest\lib\ResultsTsv.ps1', 'tests\autotest\run_battery_temp_growth_guard.ps1'] do
+    'tests\autotest\lib\ResultsTsv.ps1'] do
     TFile.Copy(TPath.Combine(FRepo, Rel), TPath.Combine(FSynth, Rel), True);
   WriteAscii(TPath.Combine(T, 'alpha\run_pass.ps1'), 'Write-Output ''pass-runner-ok''' + sLineBreak + 'exit 0' + sLineBreak);
   WriteAscii(TPath.Combine(T, 'alpha\run_fail.ps1'), 'Write-Output ''failing on purpose''' + sLineBreak + 'exit 3' + sLineBreak);

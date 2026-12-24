@@ -1771,7 +1771,7 @@ begin
     on an empty filter published every same-named row: hovering
     TEurekaExceptionInfo.Create listed 55 callers of TTimer, TStringList and
     friends. Policy and its rationale live in DragLint.Plugin.CallerFilter,
-    which is pure and guarded by run_hover_callers_scope_guard.ps1. }
+    which is pure and guarded by DLTester DLT.Ps2607b.HoverCallersScope. }
   var ResolvedRows: TDLCallerRows;
   SetLength(ResolvedRows, 0);
   var RCmd: string:= Format('"%s" query find-callers --name "%s"%s --resolved --json', [AExe, BareName, DbArgs]);

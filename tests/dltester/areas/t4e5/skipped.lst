@@ -1,1 +1,0 @@
-run_pipemod_layout_guard.ps1	its sections A/C exercise PowerShell library functions of build\PipeModLayout.ps1 (Test-PipeModLayout, Copy-PipeModules) on synthetic layouts and section B greps build / installer scripts; no engine behaviour, the logic under test is PowerShell -- skipped (runner not run)

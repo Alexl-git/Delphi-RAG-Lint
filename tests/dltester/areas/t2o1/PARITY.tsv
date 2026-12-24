@@ -147,3 +147,14 @@ autotest__run_v160_RACE_readdfm	R3a the same tree with that folder as the system
 autotest__run_v160_RACE_readdfm	R3b ... and the read still runs	TDLT2o1RaceReaddfmTest.O1RaceReaddfmCheck	exe	check-for-check
 autotest__run_v160_RACE_readdfm	R4a a junction loop in the project tree: the read completes within 60 s, exit 0	TDLT2o1RaceReaddfmTest.O1RaceReaddfmCheck	exe	check-for-check
 autotest__run_v160_RACE_readdfm	R4b ... and the module DFM (one real copy, the loop is not walked) is found: ancestor followed	TDLT2o1RaceReaddfmTest.O1RaceReaddfmCheck	exe	check-for-check
+autotest__run_v160_viewhost_stage	S1 stage-engine exit 0	TDLT2o1ViewhostStageTest.O1ViewhostStageCheck	exe	check-for-check
+autotest__run_v160_viewhost_stage	S1 drag-lint-view.exe staged beside drag-lint.exe	TDLT2o1ViewhostStageTest.O1ViewhostStageCheck	exe	check-for-check
+autotest__run_v160_viewhost_stage	S1 WebView2Loader.dll staged beside drag-lint.exe	TDLT2o1ViewhostStageTest.O1ViewhostStageCheck	exe	check-for-check
+autotest__run_v160_viewhost_stage	S2 a newer deployed drag-lint-view.exe is not downgraded	TDLT2o1ViewhostStageTest.O1ViewhostStageCheck	exe	check-for-check
+autotest__run_v160_viewhost_stage	S3 drag-lint.iss ships drag-lint-view.exe to {app}\bin (core)	TDLT2o1ViewhostStageTest.O1ViewhostStageCheck	exe	check-for-check
+autotest__run_v160_viewhost_stage	S3 drag-lint.iss ships WebView2Loader.dll to {app}\bin (core)	TDLT2o1ViewhostStageTest.O1ViewhostStageCheck	exe	check-for-check
+autotest__run_v160_viewhost_stage	S4 Build-Installer requires drag-lint-view.exe and WebView2Loader.dll	TDLT2o1ViewhostStageTest.O1ViewhostStageCheck	exe	check-for-check
+autotest__run_v160_viewhost_stage	S4 Build-Installer checks the C runtime of drag-lint-view.exe	TDLT2o1ViewhostStageTest.O1ViewhostStageCheck	exe	check-for-check
+autotest__run_v160_viewhost_stage	S5 the repo loader is x64 and matches README.txt (size + SHA-256)	TDLT2o1ViewhostStageTest.O1ViewhostStageCheck	exe	check-for-check
+autotest__run_v160_viewhost_stage	S6 installer\licenses\WebView2-LICENSE.txt exists	TDLT2o1ViewhostStageTest.O1ViewhostStageCheck	exe	check-for-check
+autotest__run_v160_viewhost_stage	S7 build\build_view_host.bat builds drag-lint-view.dproj Win64	TDLT2o1ViewhostStageTest.O1ViewhostStageCheck	exe	check-for-check

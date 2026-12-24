@@ -1,0 +1,11 @@
+S1 stage-engine exit 0	static+runtime	1	
+S1 drag-lint-view.exe staged beside drag-lint.exe	static+runtime	1	
+S1 WebView2Loader.dll staged beside drag-lint.exe	static+runtime	1	
+S2 a newer deployed drag-lint-view.exe is not downgraded	static+runtime	1	
+S3 drag-lint.iss ships drag-lint-view.exe to {app}\bin (core)	static+runtime	1	
+S3 drag-lint.iss ships WebView2Loader.dll to {app}\bin (core)	static+runtime	1	
+S4 Build-Installer requires drag-lint-view.exe and WebView2Loader.dll	static+runtime	1	
+S4 Build-Installer checks the C runtime of drag-lint-view.exe	static+runtime	1	
+S5 the repo loader is x64 and matches README.txt (size + SHA-256)	static+runtime	1	
+S6 installer\licenses\WebView2-LICENSE.txt exists	static+runtime	1	
+S7 build\build_view_host.bat builds drag-lint-view.dproj Win64	static+runtime	1	

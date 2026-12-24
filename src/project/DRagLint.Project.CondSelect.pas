@@ -9,7 +9,7 @@ unit DRagLint.Project.CondSelect;
 // the same built-ins the project starts from, so they cancel out of the delta, and
 // IsEnvironmentSymbol drops them anyway.
 //
-// OUTSIDE the extractor hash surface on purpose (run_extractor_version_guard.ps1):
+// OUTSIDE the extractor hash surface on purpose (DLT.T4fs1.ExtractorVersionGuard):
 // what a copy CONTAINS is decided by the hashed indexer like for any project file;
 // this unit only decides WHICH library units join the project's scope.
 //

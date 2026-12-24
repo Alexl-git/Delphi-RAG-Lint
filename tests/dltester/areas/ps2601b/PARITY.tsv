@@ -1,0 +1,4 @@
+lint-store__enclosing-attribution__verify	expected >=2 Helper call refs	TDLPs2601bEnclosingAttributionTest.T1EnclosingAttributionCheck	none	check-for-check
+lint-store__enclosing-attribution__verify	Helper ref attributed to enclosing Bar	TDLPs2601bEnclosingAttributionTest.T1EnclosingAttributionCheck	none	check-for-check
+lint-store__enclosing-attribution__verify	Helper ref attributed to enclosing Outer	TDLPs2601bEnclosingAttributionTest.T1EnclosingAttributionCheck	none	check-for-check
+lint-store__enclosing-attribution__verify	the two Helper refs land in distinct routines	TDLPs2601bEnclosingAttributionTest.T1EnclosingAttributionCheck	none	check-for-check

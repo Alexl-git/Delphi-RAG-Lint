@@ -1,0 +1,6 @@
+BB1 advancing beat naming the DB: the victim waits the hold out (exit 0, no lock error)	static+runtime	1	
+BB2 frozen beat: the victim gives up before the hold ends	static+runtime	1	
+BB3 no heartbeat: fixed timeout kept (gives up early)	static+runtime	1	
+BB4 advancing beat on ANOTHER db is not a holder: gives up	static+runtime	1	
+BB5 a real index publishes writing=<its db> when asked	static+runtime	1	
+BB6 without the writing argument the reply has no writing= field	static+runtime	1	

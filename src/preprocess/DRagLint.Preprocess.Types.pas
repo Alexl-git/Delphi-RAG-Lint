@@ -187,7 +187,7 @@ function TPPOptionsDefault: TPPOptions;
 /// stays valid. Idempotent, so applying it at more than one stage is harmless.
 /// <para>Lives HERE, in the extractor hash surface, and not beside either of its
 /// callers: the indexer half must be inside that surface so a change to it trips
-/// run_extractor_version_guard, and this unit is a leaf (it uses nothing but the
+/// DLT.T4fs1.ExtractorVersionGuard, and this unit is a leaf (it uses nothing but the
 /// RTL) so both callers can reach it without a cycle. It is deliberately NOT in
 /// DRagLint.Parser.Delphi13, because DRagLint.Diagnostics.ParseCache avoids
 /// importing that unit on purpose -- see the duplicate-global note beside its

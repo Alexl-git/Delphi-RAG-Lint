@@ -2,7 +2,6 @@ autotest__run_v152_BK-TOOLING	B13 clean pair (B fixes b + both fixtures) passes	
 autotest__run_v152_BK-TOOLING	B13 CONTROL a regression in B is rejected	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B13 CONTROL a fixture that still fails in B is rejected	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B13 CONTROL a short run (different file set) is rejected	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
-autotest__run_v152_BK-TOOLING	B27 run_hermetic_engine_guard passes	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B37 default run from this tree passes	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B37 default run finishes in under 90 s	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B37 CONTROL a lone-LF .pas is reported	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check

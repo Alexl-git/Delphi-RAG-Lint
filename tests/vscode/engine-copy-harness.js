@@ -13,7 +13,7 @@
 // window.createOutputChannel are touched by the code under test.
 //
 // Prints one line per assertion, "PASS <name>" / "FAIL <name>: <detail>", and
-// exits non-zero on any failure. run_vscode_engine_copy.ps1 renders that.
+// exits non-zero on any failure. DLT.Ps2601a.VscodeEngineCopy reads that.
 
 const fs = require('fs');
 const os = require('os');

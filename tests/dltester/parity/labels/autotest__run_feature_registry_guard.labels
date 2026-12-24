@@ -1,0 +1,4 @@
+control: the freshness rule refuses a missing and a stale featuregen.exe and accepts a fresh one	runtime	1	
+control: a seeded bad entry fails check A and is named; the unseeded copy never names it	runtime	1	
+registry check A-E: no failures	runtime	1	
+every generated output is current	runtime	1	

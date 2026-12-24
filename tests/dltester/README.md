@@ -70,6 +70,10 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
 
 `areas\selftest\DLT.SelfTest.AreaReg.pas` (category selftest): an area folder that declares a fixture must have its `DLT.Area.*` unit listed in `DLTester1.dpr`; every fixture unit of an area folder must be named in its area unit; and in a full run (`run_dltester.ps1` with no filter, exe mode) every area folder must have run at least one test, unless `AREAREG-ALLOW.tsv` lists it with a reason. Without these a folder or fixture that is not wired in is silently found 0 times. Data-only folders (PARITY.tsv ...) are not areas.
 
+## Rule-disable hook (ABSCTRL26)
+
+A test that asserts "finding X is absent" passes as well when the rule is off or broken. `DLTESTER_RULES_OFF=<id1,id2,...>` makes every `lint` / `lint-all` call (in-process, `TDLEngine` exe mode, and a `drag-lint*` child of `TDLProcess.Run` / `RunStdIn`) carry `--disable <ids>` (merged into an existing `--disable`); other verbs and non-engine children are untouched (`TDLProcess.WithRulesOff`, pinned by `DLT.SelfTest.RulesOff`). Run an area with the rules it tests switched off: it must go RED (its positive controls fail); an area that stays green is vacuous or does not depend on a rule. The area-to-rules map and the measured red counts are `parity\absence-controls.tsv`. Not set in any normal run; calls that bypass `TDLProcess` (a hand-made CreateProcess, `TDLAsyncProcess`) are not covered.
+
 ## Two routes
 
 * **In-process (`TDLEngine.Run(['verb', ...], WorkDir)`)** -- the default. Same exit code, stdout and
@@ -133,3 +137,9 @@ max(requested cap, 30 min); every other shard keeps the requested cap (`--shard-
 `run_dltester.ps1 -Include <x>`: `<x>` is a DUnitX `[Category]`, not an area folder. A category in another case or an area folder name is
 mapped to its categories (`-Include l4ps` runs `lint`; a NOTE says so); a value that is neither stops with exit 2 and the list of known
 categories. A known category that still runs 0 tests prints why (stale exe, or area manifest not linked in `DLTester1.dpr`) instead of a bare FAIL.
+## GUI tests: polite end, atom table, own window station
+
+- `TDLGuiApp`, `TDLProcess` and `TDLAsyncProcess` end a windowed program with WM_CLOSE and kill it only when it is still there after 5 s (`DLT.GuiStop`). Every kill is counted and named on stderr (`DLT.Note: WARNING GUI kill`): a killed VCL program leaves its global atoms in the table of the logon session until sign-out, and a full table stops new VCL programs.
+- A GUI test on a session with fewer than 1,000 free atoms is a SKIP that names the remedy (sign out and in).
+- `DLTester1.exe --own-station ...` (or `DLTESTER_OWN_STATION=1`, which `run_dltester.ps1` passes on; `DLBattery --own-station a,b`) runs the whole tester in a window station that is not the owner's: other atom table, other desktops, no window on his screen. (Testers of one logon session that run at the same time share that station; only an administrator can name a separate one.) Such a station is not interactive; a test that needs a window on the screen or the focus calls `TDLOwnStation.RequireInteractive` and is a SKIP there. Exit code 4 = the station could not be made.
+- One test can move itself: `if TDLOwnStation.Delegated('<unit>.<class>.<method>') then Exit;` (see `DLT.V260guidesk26.PoliteStop`).

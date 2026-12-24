@@ -98,6 +98,7 @@ end;
 
 procedure TDLT2cComplianceProfileTest.CweDropsUnlabelledRule;
 begin
+  Assert.IsTrue(TotalOf('type-name-prefix.pas', []) >= 1, 'control: without the profile the fixture reports findings, so the 0 below is the profile''s doing');
   Assert.AreEqual(0, TotalOf('type-name-prefix.pas', ['--profile', 'cwe']), '--profile cwe on type-name-prefix.pas findings');
 end;
 
@@ -109,6 +110,7 @@ end;
 
 procedure TDLT2cComplianceProfileTest.Top25DropsCwe798;
 begin
+  Assert.IsTrue(CountOf('hardcoded-credential.pas', 'hardcoded-credential', []) >= 1, 'control: without the profile the rule fires, so the 0 below is the profile''s doing');
   Assert.AreEqual(0, CountOf('hardcoded-credential.pas', 'hardcoded-credential', ['--profile', 'cwe-top25']),
     'hardcoded-credential findings under cwe-top25');
 end;
@@ -121,6 +123,7 @@ end;
 
 procedure TDLT2cComplianceProfileTest.MisraDropsHardcodedCredential;
 begin
+  Assert.IsTrue(CountOf('hardcoded-credential.pas', 'hardcoded-credential', []) >= 1, 'control: without the profile the rule fires, so the 0 below is the profile''s doing');
   Assert.AreEqual(0, CountOf('hardcoded-credential.pas', 'hardcoded-credential', ['--profile', 'misra']),
     'hardcoded-credential findings under misra');
 end;
@@ -129,6 +132,7 @@ procedure TDLT2cComplianceProfileTest.UserProfileOverridesBuiltInDisable;
 begin
   var Cfg: string:= TPath.Combine(FWork, 'drag-lint-lint.json');
   TFile.WriteAllText(Cfg, '{"profiles": {"cwe": {"disabled": ["hardcoded-credential"]}}}', TEncoding.ASCII);
+  Assert.IsTrue(CountOf('hardcoded-credential.pas', 'hardcoded-credential', []) >= 1, 'control: without the profile the rule fires, so the 0 below is the profile''s doing');
   Assert.AreEqual(0, CountOf('hardcoded-credential.pas', 'hardcoded-credential', ['--config', Cfg, '--profile', 'cwe']),
     'user profile cwe disables hardcoded-credential');
 end;

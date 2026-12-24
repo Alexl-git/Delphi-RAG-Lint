@@ -238,8 +238,8 @@ begin
   VDriver := NewDriver(VContext);
   Check('T01 kind = paradox', VDriver.Kind = 'paradox', VDriver.Kind);
   VCaps := string.Join(',', VDriver.Caps);
-  Check('T01 caps = read,order-by,count-exact,blob-stream (no write-new, no snapshot, no skip-rows)',
-    VCaps = 'read,order-by,count-exact,blob-stream', VCaps);
+  Check('T01 caps = read,order-by,count-exact,blob-stream,field-meta (no write-new, no snapshot, no skip-rows)',
+    VCaps = 'read,order-by,count-exact,blob-stream,field-meta', VCaps);
   Check('T01 driver name BDE with a version', (VDriver.Info.Name = 'BDE') and (VDriver.Info.Version <> ''),
     VDriver.Info.Name + ' ' + VDriver.Info.Version);
 end;

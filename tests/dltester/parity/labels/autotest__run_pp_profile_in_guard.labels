@@ -1,0 +1,32 @@
+a source=dproj	static+runtime	1	
+a config=Debug	static+runtime	1	
+a platform=Win32	static+runtime	1	
+a myfeature present	static+runtime	1	
+a win32 present	static+runtime	1	
+a win64 absent	static+runtime	1	
+a digest is 8 hex	static+runtime	1	
+b source=builtins	static+runtime	1	
+b no myfeature	static+runtime	1	
+b has builtins	static+runtime	1	
+c source=dproj	static+runtime	1	
+c platform=Win32	static+runtime	1	
+c myfeature present	static+runtime	1	
+c otherflag ABSENT	static+runtime	1	
+c2 source=delphilsp	static+runtime	1	
+c2 platform=Win64	static+runtime	1	
+c2 otherflag present	static+runtime	1	
+c2 framework_vcl present	static+runtime	1	
+c2 myfeature ABSENT	static+runtime	1	
+c2 win64 present	static+runtime	1	
+c3 source=delphilsp	static+runtime	1	
+c3 otherflag present	static+runtime	1	
+d source=dproj	static+runtime	1	
+d config=Release	static+runtime	1	
+d myfeature absent	static+runtime	1	
+e source=builtins	static+runtime	1	
+e no myfeature	static+runtime	1	
+f source=dproj	static+runtime	1	
+f config=Release	static+runtime	1	
+f myfeature absent	static+runtime	1	
+g no header lines	static+runtime	1	
+g myfeature present	static+runtime	1	

@@ -29,11 +29,11 @@ unit DRagLint.Core.JsonFile;
   Two reasons, both learned the hard way in one battery run:
 
     * src\index is inside the extraction surface that
-      run_extractor_version_guard.ps1 hashes, so a helper living there makes
+      DLT.T4fs1.ExtractorVersionGuard hashes, so a helper living there makes
       every future edit to it argue about DRAGLINT_EXTRACTOR_VERSION -- for code
       that cannot affect a parse.
     * the IDE plugin's design-time package compiles against src\delphi-plugin,
-      src\lint and src\core only (tests\fixtures\T64_lint_options_compile.bat).
+      src\lint and src\core only (DLTester DLT.V260ps2610a.LegacyCompiled, fixture T64).
       A plugin unit that reached into src\index simply did not build.
 
   So the shared helper belongs where both halves already look. }

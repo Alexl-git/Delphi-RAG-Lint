@@ -32,7 +32,7 @@ run_circular_uses_message.ps1 -> DLT.T2a3.CircularUsesMessage
 Shared helpers (no runner of their own): DLT.T2a3.Util (fixtures, verb runner), DLT.T2a3.Hb (check-init case-table engine of fields / receiver / verdicts / handlers), DLT.T2a3.HbDriver (the compiled SolveDriver, in-process).
 
 SKIPPED
-run_busy_beat_guard.ps1: two cooperating processes (a pwsh holder holding BEGIN IMMEDIATE, a PowerShell runspace serving a fake heartbeat pipe, a spawned victim engine with DRAGLINT_BUSY_TIMEOUT_MS) and a 15 s hold; a contract about processes and named pipes, not in-process safe.
+run_busy_beat_guard.ps1: two cooperating processes (a pwsh holder holding BEGIN IMMEDIATE, a PowerShell runspace serving a fake heartbeat pipe, a spawned victim engine with DRAGLINT_BUSY_TIMEOUT_MS) and a 15 s hold; a contract about processes and named pipes, not in-process safe. [RETIRED 2.6 PS26-04B: twinned in area ps2604b, runner deleted]
 run_charts_cycles_fixit.ps1: drives cycles --fix through a generated PowerShell wrapper script (Ask-Report) and passes --library-db none; wrapper-script contract, not a verb run.
 run_charts_interface_loop.ps1: tests the PowerShell function Test-InterfaceLoop of charts\src\Emit-Common.ps1 on hand-built edge maps; PowerShell code, no engine unit to call.
 run_check_init_events.ps1: asserts the JSON of tests\fixtures\happens-before\events-harness\HbEventsHarness.dpr (CollectEvents / HbIsNeverSet through HbAnswerJson, with its own usage-error exits and --at forms) plus a read-never-assigned cross-check over 3 fixtures; needs a harness port, left for 1.66.

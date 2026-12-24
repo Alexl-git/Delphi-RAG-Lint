@@ -23,7 +23,7 @@
     6. rebuilds the engine, re-pins tests\extractor-version.baseline and tests\resolver-version.baseline from what the
        guards print (a bump 1.70.1-alpha -> 2.0.0, no re-parse beyond the one the bump already means);
     7. featuregen normalise, build --all, check --level full;
-    8. runs the docs-sync guard (DLTester t4gs3), run_extractor_version_guard, the t4cs5 ResolverVersionGuard twin (run_dltester.ps1), and the DLTester twin t5as4 (DocrulesCatalog).
+    8. runs the docs-sync guard (DLTester t4gs3), the t4fs1 ExtractorVersionGuard and t4cs5 ResolverVersionGuard twins (run_dltester.ps1), and the DLTester twin t5as4 (DocrulesCatalog).
 
   Exit 0 = every step passed and all four guards are green; 1 = something failed (named above the last line).
   Not automated: the commit (do it with a pathspec), and the owner steps of the release notes.
@@ -229,7 +229,7 @@ function Update-Baseline([string]$GuardRel, [string]$BaselineRel, [string]$What,
   $script:Dirty.Add($BaselineRel)
   Say "$What baseline: re-pinned -> $newLine"
 }
-Update-Baseline 'tests\autotest\run_extractor_version_guard.ps1' 'tests\extractor-version.baseline' 'extractor'
+Update-Baseline 'tests\dltester\run_dltester.ps1' 'tests\extractor-version.baseline' 'extractor' @('-Include','t4fs1','-Run','DLT.T4fs1.ExtractorVersionGuard')
 Update-Baseline 'tests\dltester\run_dltester.ps1' 'tests\resolver-version.baseline' 'resolver' @('-Include','t4cs5','-Run','DLT.T4cs5.ResolverVersionGuard')
 
 # ---- 7. featuregen ----------------------------------------------------------------------------------------------
@@ -250,7 +250,7 @@ foreach ($a in @(@('normalise', '--repo', $Wt), @('build', '--all', '--repo', $W
 # ---- 8. the guards ----------------------------------------------------------------------------------------------
 $guards = @(
   @{ n = 'docs-sync';          s = 'tests\dltester\run_dltester.ps1';                 a = @('-Exe', $exe, '-Include', 't4gs3') },  # DOCSYNCNAT24: the PS runner is retired; t4gs3 is the docs-sync twin
-  @{ n = 'extractor-version';  s = 'tests\autotest\run_extractor_version_guard.ps1'; a = @('-Exe', $exe) },
+  @{ n = 'extractor-version';  s = 'tests\dltester\run_dltester.ps1';  a = @('-Exe', $exe, '-Include', 't4fs1', '-Run', 'DLT.T4fs1.ExtractorVersionGuard') },
   @{ n = 'resolver-version';   s = 'tests\dltester\run_dltester.ps1';  a = @('-Exe', $exe, '-Include', 't4cs5', '-Run', 'DLT.T4cs5.ResolverVersionGuard') },
   @{ n = 'docrules-catalog';   s = 'tests\dltester\run_dltester.ps1';                 a = @('-Include', 't5as4', '-Exe', $exe) })
 foreach ($g in $guards) {

@@ -1,0 +1,10 @@
+project index exits 0	static+runtime	1	
+library index exits 0	static+runtime	1	
+current library: no access violation	static+runtime	1	
+current library: findings are reported	static+runtime	1	
+current library: NO stale-schema warning (so the warning cannot be unconditional)	static+runtime	1	
+the library index really is stale now (precondition)	static+runtime	1	
+CASE A: NO access violation	static+runtime	1	
+CASE A: findings are still reported	static+runtime	1	
+CASE B: the run WARNS, naming the schema mismatch	static+runtime	1	
+CASE D: project-local findings are unchanged by the degradation	static+runtime	1	

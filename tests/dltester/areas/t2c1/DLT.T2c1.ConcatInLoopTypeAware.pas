@@ -149,6 +149,7 @@ procedure TDLT2cConcatTypeAwareTest.AssertBoth(const pLines: TArray<Integer>; co
 begin
   var L: Integer:= TT2c.LineOf(FPas, pNeedle);
   Assert.IsTrue(L > 0, 'fixture statement located: ' + pNeedle);
+  if not pFire then Assert.IsTrue(Length(pLines) > 0, pSurface + ': control: the rule reported something on this surface, so a silent line is not an empty run');
   var Fired: Boolean:= TT2c.Has(pLines, L);
   Assert.AreEqual(pFire, Fired, Format('%s: %s (line %d) %s; fired: %s', [pSurface, pWhy, L, if pFire then 'MUST fire' else 'must NOT fire', TT2c.Show(pLines)]));
 end;
@@ -259,6 +260,7 @@ begin
   for var Surface: Integer:= 0 to 1 do
   begin
     var Fired: TArray<Integer>:= if Surface = 0 then FLintDb else FLintAll;
+    Assert.IsTrue(Length(Fired) > 0, 'control: the rule reported something on this surface, so the silence below is real');
     for var Ln: Integer in Lines do
       Assert.IsFalse(TT2c.Has(Fired, Ln), Format('%s: TArray local/var/out Fnd (name reused as string elsewhere) line %d must NOT fire; fired: %s',
         [if Surface = 0 then SURFACE_LINT else SURFACE_ALL, Ln, TT2c.Show(Fired)]));
@@ -303,6 +305,7 @@ end;
 procedure TDLT2cConcatTypeAwareTest.NoStoreIntegerSilent;
 begin
   var L: Integer:= TT2c.LineOf(FPas, 'Total := Total + Count;');
+  Assert.IsTrue(Length(FNoStore) > 0, 'control: the rule reported something without --db, so the silence below is real');
   Assert.IsFalse(TT2c.Has(FNoStore, L), Format('lint (no --db): declared Integer Total := Total + Count (line %d) must not fire; fired: %s', [L, TT2c.Show(FNoStore)]));
 end;
 

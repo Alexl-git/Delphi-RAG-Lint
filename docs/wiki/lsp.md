@@ -159,7 +159,7 @@ build, so `{$IFDEF DEBUG}` and project-define branches match what the developer 
 Changes to the `.dproj` / `.delphilsp.json` are seen on the next didOpen/didSave (the files are
 re-stamped on every lookup). `drag-lint pp-profile --in <file.pas> [--db DB]` prints the answer
 (`dproj=`, `platform=`, `config=`, `source=builtins|dproj|delphilsp`, `digest=`, then the symbols).
-Guards: `run_pp_profile_in_guard.ps1`, `DLTester DLT.T170d.ParseCacheProfileResolver`,
+Guards: DLTester twin `DLT.Ps2607b.PpProfileIn` (`tests\dltester\areas\ps2607b`; it replaced `run_pp_profile_in_guard.ps1` in 2.6), `DLTester DLT.T170d.ParseCacheProfileResolver`,
 DLTester twin `DLT.V170bb.LspPerFileDefines` (`tests\dltester\areas\v170bb`; it replaced `run_lsp_per_file_defines_guard.ps1` in 1.70.1).
 
 ## Document outline (textDocument/documentSymbol)

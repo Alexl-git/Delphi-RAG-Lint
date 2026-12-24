@@ -1,0 +1,15 @@
+# autotest__run_battery_jobs_guard	static+runtime labels; seed: a PASS run of the runner on this tree (2.6 PS26-04A)
+run_battery.ps1 declares [int]$Jobs	static+runtime	1	
+the driver reads the dl:serial marker	static+runtime	1	
+the quarantine is not empty	static+runtime	1	
+no quarantine entry has a stub reason	static+runtime	1	
+every load-sensitive runner carries dl:serial	static+runtime	1	
+every proxy runner carries dl:serial	static+runtime	1	
+zero runners stage or overwrite third_party\dll-win64	static+runtime	1	
+POSITIVE CONTROL the rules-writer scan catches a planted writer and skips commented ones	static+runtime	1	
+every rules-writer carries dl:serial	static+runtime	1	
+POSITIVE CONTROL the scan finds a planted fixed name shared by two runners	static+runtime	1	
+POSITIVE CONTROL and skips a per-run ($PID) name	static+runtime	1	
+no fixed scratch directory is shared by two parallel-eligible runners	static+runtime	1	
+an unmarked lsp_proxy runner is detected	static+runtime	1	
+the planted control was cleaned up	static+runtime	1	

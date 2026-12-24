@@ -440,8 +440,8 @@
     "version": "2.3.0"
   },
   "features/engine-heartbeat.md": {
-    "hash": "d4cabaee8333d1a5eb5694bde587b6d8041bdb12ae77f79d469739bab31141c8",
-    "version": "2.3.0"
+    "hash": "91392631136cb98841018b59b5aebf2677f8fb2ccff407c70bc6a6af1eebb611",
+    "version": "2.5.0"
   },
   "features/enum-candidates.md": {
     "hash": "93d743091d1e707be5801e284ab60204411fa183bddf7048df92caf25227b7c0",
@@ -496,8 +496,8 @@
     "version": "2.4.0"
   },
   "features/feature-registry.md": {
-    "hash": "8bd2fb0cfd0f7a89425f205d65ad2a5ecf78e4ded7368c0b2e96ff5cafb57015",
-    "version": "2.3.0"
+    "hash": "cee629b6102f79f5468dcf95dc3e7401f2c547031ad4ebe73f767e6c40cfa287",
+    "version": "2.5.0"
   },
   "features/field-repository-calc-gen.md": {
     "hash": "0aa4f93d8215f932f91fb4403a96419542d2a460f3dc4d61d9ba42f48673d0f0",
@@ -828,8 +828,8 @@
     "version": "2.4.0"
   },
   "features/lsp.md": {
-    "hash": "561e5e0e6c80c9f86d94a8dcf306926cebf1191710785f8f4b175058cdd89fc4",
-    "version": "2.4.0"
+    "hash": "ba84e24a2a2ed94b5a0b9456a630bc376dad9181bad4dd150e21ece3e4f84739",
+    "version": "2.5.0"
   },
   "features/maintenance.md": {
     "hash": "cf5507a3895745f39399e5ce742b824e23f15591eb6b1edecd2dfa9e14ac4d1d",

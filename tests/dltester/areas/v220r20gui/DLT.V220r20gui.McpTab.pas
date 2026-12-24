@@ -79,85 +79,101 @@ procedure TDLTV220r20guiMcpTabTest.Gui_McpStartListsTools;
 var
   App: TDLGuiApp;
 begin
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--project', FProject]);
-  try
-    Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('lblStatus'));
-    Assert.IsTrue(App.HasControl('lstMcpTools'), 'the MCP tab exists');
-    Assert.IsTrue(App.Enabled('btnMcpStart'), 'Start is on');
-    Assert.IsFalse(App.Enabled('btnMcpCall'), 'Call is off before Start');
-    Assert.IsFalse(App.Enabled('btnMcpStop'), 'Stop is off before Start');
-    App.Click('btnMcpStart');
-    Assert.IsTrue(App.WaitListCount('lstMcpTools', MIN_TOOLS), App.Text('lblMcpState'));
-    Assert.IsTrue(App.WaitText('lblMcpState', ' tools'), App.Text('lblMcpState'));
-    Assert.IsFalse(App.Enabled('btnMcpStart'), 'Start is off while the server runs');
-    Assert.IsTrue(App.Enabled('btnMcpStop'), 'Stop is on');
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--project', FProject]);
+      try
+        Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('lblStatus'));
+        Assert.IsTrue(App.HasControl('lstMcpTools'), 'the MCP tab exists');
+        Assert.IsTrue(App.Enabled('btnMcpStart'), 'Start is on');
+        Assert.IsFalse(App.Enabled('btnMcpCall'), 'Call is off before Start');
+        Assert.IsFalse(App.Enabled('btnMcpStop'), 'Stop is off before Start');
+        App.Click('btnMcpStart');
+        Assert.IsTrue(App.WaitListCount('lstMcpTools', MIN_TOOLS), App.Text('lblMcpState'));
+        Assert.IsTrue(App.WaitText('lblMcpState', ' tools'), App.Text('lblMcpState'));
+        Assert.IsFalse(App.Enabled('btnMcpStart'), 'Start is off while the server runs');
+        Assert.IsTrue(App.Enabled('btnMcpStop'), 'Stop is on');
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV220r20guiMcpTabTest.Gui_McpCallShowsAnswer;
 var
   App: TDLGuiApp;
 begin
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--project', FProject]);
-  try
-    Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('lblStatus'));
-    App.Click('btnMcpStart');
-    Assert.IsTrue(App.WaitListCount('lstMcpTools', MIN_TOOLS), App.Text('lblMcpState'));
-    Assert.IsTrue(App.WaitText('lblMcpState', ' tools'), App.Text('lblMcpState'));
-    App.SelectItem('lstMcpTools', FIND_SYMBOL);
-    Assert.IsTrue(App.WaitControl('mcp--name'), 'the form of the tool is drawn: ' + App.Text('lblMcpState'));
-    Assert.IsTrue(App.Enabled('btnMcpCall'), 'Call is on once a tool is picked');
-    App.SetText('mcp--name', SYMBOL);
-    App.Click('btnMcpCall');
-    Assert.IsTrue(App.WaitText('memMcpResult', SYMBOL), App.Text('lblMcpState') + #13#10 + App.Text('memMcpResult'));
-    Assert.IsTrue(App.WaitText('lblMcpState', 'call done'), App.Text('lblMcpState'));
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--project', FProject]);
+      try
+        Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('lblStatus'));
+        App.Click('btnMcpStart');
+        Assert.IsTrue(App.WaitListCount('lstMcpTools', MIN_TOOLS), App.Text('lblMcpState'));
+        Assert.IsTrue(App.WaitText('lblMcpState', ' tools'), App.Text('lblMcpState'));
+        App.SelectItem('lstMcpTools', FIND_SYMBOL);
+        Assert.IsTrue(App.WaitControl('mcp--name'), 'the form of the tool is drawn: ' + App.Text('lblMcpState'));
+        Assert.IsTrue(App.Enabled('btnMcpCall'), 'Call is on once a tool is picked');
+        App.SetText('mcp--name', SYMBOL);
+        App.Click('btnMcpCall');
+        Assert.IsTrue(App.WaitText('memMcpResult', SYMBOL), App.Text('lblMcpState') + #13#10 + App.Text('memMcpResult'));
+        Assert.IsTrue(App.WaitText('lblMcpState', 'call done'), App.Text('lblMcpState'));
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV220r20guiMcpTabTest.Gui_McpStopEndsServer;
 var
   App: TDLGuiApp;
 begin
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--project', FProject]);
-  try
-    Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('lblStatus'));
-    App.Click('btnMcpStart');
-    Assert.IsTrue(App.WaitListCount('lstMcpTools', MIN_TOOLS), App.Text('lblMcpState'));
-    Assert.IsTrue(App.WaitText('lblMcpState', ' tools'), App.Text('lblMcpState'));
-    App.Click('btnMcpStop');
-    Assert.AreEqual(0, App.ListCount('lstMcpTools'), 'the list is empty');
-    Assert.IsFalse(App.Enabled('btnMcpCall'), 'Call is off');
-    Assert.IsTrue(App.Enabled('btnMcpStart'), 'Start is on again');
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--project', FProject]);
+      try
+        Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('lblStatus'));
+        App.Click('btnMcpStart');
+        Assert.IsTrue(App.WaitListCount('lstMcpTools', MIN_TOOLS), App.Text('lblMcpState'));
+        Assert.IsTrue(App.WaitText('lblMcpState', ' tools'), App.Text('lblMcpState'));
+        App.Click('btnMcpStop');
+        Assert.AreEqual(0, App.ListCount('lstMcpTools'), 'the list is empty');
+        Assert.IsFalse(App.Enabled('btnMcpCall'), 'Call is off');
+        Assert.IsTrue(App.Enabled('btnMcpStart'), 'Start is on again');
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV220r20guiMcpTabTest.Gui_McpFieldNamesDoNotClashWithCommands;
 var
   App: TDLGuiApp;
 begin
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--project', FProject]);
-  try
-    Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('lblStatus'));
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
-    App.SelectTreeItem('trvCommands', 'query --name');
-    App.SetText('prm--name', CMD_VALUE);
-    App.Click('btnMcpStart');
-    Assert.IsTrue(App.WaitListCount('lstMcpTools', MIN_TOOLS), App.Text('lblMcpState'));
-    Assert.IsTrue(App.WaitText('lblMcpState', ' tools'), App.Text('lblMcpState'));
-    App.SelectItem('lstMcpTools', FIND_SYMBOL);
-    Assert.IsTrue(App.WaitControl('mcp--name'), 'the tool form field has its own name: ' + App.Text('lblMcpState'));
-    App.SetText('mcp--name', SYMBOL);
-    Assert.AreEqual(SYMBOL, App.Text('mcp--name'), 'MCP field');
-    Assert.AreEqual(CMD_VALUE, App.Text('prm--name'), 'the Commands field kept its own text');
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--project', FProject]);
+      try
+        Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('lblStatus'));
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+        App.SelectTreeItem('trvCommands', 'query --name');
+        App.SetText('prm--name', CMD_VALUE);
+        App.Click('btnMcpStart');
+        Assert.IsTrue(App.WaitListCount('lstMcpTools', MIN_TOOLS), App.Text('lblMcpState'));
+        Assert.IsTrue(App.WaitText('lblMcpState', ' tools'), App.Text('lblMcpState'));
+        App.SelectItem('lstMcpTools', FIND_SYMBOL);
+        Assert.IsTrue(App.WaitControl('mcp--name'), 'the tool form field has its own name: ' + App.Text('lblMcpState'));
+        App.SetText('mcp--name', SYMBOL);
+        Assert.AreEqual(SYMBOL, App.Text('mcp--name'), 'MCP field');
+        Assert.AreEqual(CMD_VALUE, App.Text('prm--name'), 'the Commands field kept its own text');
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 initialization

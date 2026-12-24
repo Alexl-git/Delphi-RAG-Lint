@@ -1,0 +1,11 @@
+autotest__run_extractor_version_guard	baseline exists	TDLPs2606aExtractorGuardControlsTest.T1ExtractorControlCheck	none	check-for-check: a missing baseline is red
+autotest__run_extractor_version_guard	extraction changed AND the version was bumped	TDLPs2606aExtractorGuardControlsTest.T1ExtractorControlCheck	none	check-for-check: the same edit with a bumped version passes
+autotest__run_extractor_version_guard	DEFER-UNTIL date is a valid yyyy-MM-dd	TDLPs2606aExtractorGuardControlsTest.T1ExtractorControlCheck	none	check-for-check: a DEFER-UNTIL line with an impossible date is red
+autotest__run_extractor_version_guard	DEFER-UNTIL covers the CURRENT extraction surface	TDLPs2606aExtractorGuardControlsTest.T1ExtractorControlCheck	none	check-for-check: a DEFER-UNTIL line for another hash is red
+autotest__run_extractor_version_guard	DEFER-UNTIL <date> has EXPIRED	TDLPs2606aExtractorGuardControlsTest.T1ExtractorControlCheck	none	check-for-check: a DEFER-UNTIL line past its date is red
+autotest__run_extractor_version_guard	extraction changed; bump DEFERRED until <date>	TDLPs2606aExtractorGuardControlsTest.T1ExtractorControlCheck	none	check-for-check: a DEFER-UNTIL line for the current hash with a future date passes
+autotest__run_extractor_version_guard	extraction changed but DRAGLINT_EXTRACTOR_VERSION did NOT	TDLPs2606aExtractorGuardControlsTest.T1ExtractorControlCheck	none	check-for-check: a surface edit without a bump is red and names the constant
+autotest__run_feature_registry_guard	control: the freshness rule refuses a missing and a stale featuregen.exe and accepts a fresh one	TDLPs2606aFeatureRegistryGuardTest.T1FeatureRegistryCheck	none	check-for-check: [CTRL] line of the runner
+autotest__run_feature_registry_guard	control: a seeded bad entry fails check A and is named; the unseeded copy never names it	TDLPs2606aFeatureRegistryGuardTest.T1FeatureRegistryCheck	none	check-for-check: [CTRL] line of the runner
+autotest__run_feature_registry_guard	registry check A-E: no failures	TDLPs2606aFeatureRegistryGuardTest.T1FeatureRegistryCheck	none	check-for-check
+autotest__run_feature_registry_guard	every generated output is current	TDLPs2606aFeatureRegistryGuardTest.T1FeatureRegistryCheck	none	check-for-check

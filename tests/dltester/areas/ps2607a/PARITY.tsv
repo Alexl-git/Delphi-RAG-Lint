@@ -1,0 +1,15 @@
+autotest__run_hermetic_engine_guard	H1 no unreviewed guard relies on an absent manifest without Get-HermeticEngine	TDLPs2607aHermeticEngineGuardTest.T1HermeticEngineGuardCheck	none	check-for-check
+autotest__run_hermetic_engine_guard	H2 every reported guard is still flagged (list stays honest)	TDLPs2607aHermeticEngineGuardTest.T1HermeticEngineGuardCheck	none	check-for-check
+autotest__run_hermetic_engine_guard	P1 POSITIVE CONTROL fixture without the call is flagged	TDLPs2607aHermeticEngineGuardTest.T1HermeticEngineGuardCheck	none	check-for-check
+autotest__run_hermetic_engine_guard	P2 CONTROL fixture with the call / without the phrase is not flagged	TDLPs2607aHermeticEngineGuardTest.T1HermeticEngineGuardCheck	none	check-for-check
+autotest__run_hermetic_engine_guard	N1 every runner named in the Reported list exists	TDLPs2607aHermeticEngineGuardTest.T1HermeticEngineGuardCheck	none	check-for-check
+autotest__run_hermetic_engine_guard	N2 every runner named in a skipped.lst exists	TDLPs2607aHermeticEngineGuardTest.T1HermeticEngineGuardCheck	none	check-for-check
+autotest__run_hermetic_engine_guard	N3 POSITIVE CONTROL a planted missing runner name is reported, a present one and a DLTester entry are not	TDLPs2607aHermeticEngineGuardTest.T1HermeticEngineGuardCheck	none	check-for-check
+autotest__run_hermetic_engine_guard	N4 no fixture comment names a retired runner as if it were live	TDLPs2607aHermeticEngineGuardTest.T1HermeticEngineGuardCheck	none	check-for-check
+autotest__run_hermetic_engine_guard	N5 POSITIVE CONTROL a planted bare dead runner name in a fixture comment is reported; a live one and a "retired runner" one are not	TDLPs2607aHermeticEngineGuardTest.T1HermeticEngineGuardCheck	none	check-for-check
+autotest__run_markerless_dproj_platform_guard	A: owning .dproj found	TDLPs2607aMarkerlessDprojPlatformTest.T1MarkerlessDprojPlatformCheck	exe	check-for-check
+autotest__run_markerless_dproj_platform_guard	A: marker-less Win32-only .dproj -> platform=Win32	TDLPs2607aMarkerlessDprojPlatformTest.T1MarkerlessDprojPlatformCheck	exe	check-for-check
+autotest__run_markerless_dproj_platform_guard	A: profile holds WIN32, not WIN64	TDLPs2607aMarkerlessDprojPlatformTest.T1MarkerlessDprojPlatformCheck	exe	check-for-check
+autotest__run_markerless_dproj_platform_guard	B control: a Win64 marker still decides -> platform=Win64	TDLPs2607aMarkerlessDprojPlatformTest.T1MarkerlessDprojPlatformCheck	exe	check-for-check
+autotest__run_markerless_dproj_platform_guard	C control: --platform win64 wins -> platform=Win64	TDLPs2607aMarkerlessDprojPlatformTest.T1MarkerlessDprojPlatformCheck	exe	check-for-check
+autotest__run_v152_BK-TOOLING	B27 run_hermetic_engine_guard passes	TDLPs2607aHermeticEngineGuardTest.T1HermeticEngineGuardCheck	none	moved from t4bs5 (PS26-07A): the check was this guard's exit code, now all cases of its twin

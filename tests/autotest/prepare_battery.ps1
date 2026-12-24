@@ -7,14 +7,13 @@
 
   Artifacts (all gitignored; each is a guard prerequisite, not a product):
     tests\calls.sqlite                       run_mcp_protocol_guard
-        = engine `index tests\fixtures\Calls.pas` (same as run_phase1_e2e.bat)
+        = engine `index tests\fixtures\Calls.pas`
     tests\autotest\fixtures\lspproxy\Win64\Debug\LspStubServer.exe
                                              run_lsp_proxy_*_guard (dcc64)
     src\tools\lsp-switch\Win64\Debug\drag-lint-switch.exe
                                              run_lsp_switch_params_guard (msbuild)
     src\tools\uri-handler\Win64\Debug\drag-lint-open.exe
                                              DLT.Ps2512 twins (area ps2512) (msbuild)
-    tests\fixtures\T2..T7 *.exe              run_v021_doctests.bat (dcc64)
     src\cli\_D-RAG\drag-lint.sqlite          self-index several guards query
         = engine `index --project src\cli\drag-lint.dproj` (slow: minutes)
     src\delphi-plugin\_D-RAG\dclDragLintWizard.sqlite
@@ -37,7 +36,7 @@ param(
   # -KeepDeployedExe keeps the old behaviour (an existing staged exe is never replaced).
   [switch]$KeepDeployedExe,
   # -Only calls,stub : build just those prerequisites (a standalone guard runner needs two, not the
-  # doctest/plugin/self-index set). Implies -SkipSelfIndex.
+  # plugin/self-index set). Implies -SkipSelfIndex.
   [ValidateSet('calls','stub','switch')][string[]]$Only
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
@@ -114,17 +113,6 @@ if (-not $Only) {
 $openExe = Join-Path $root 'src\tools\uri-handler\Win64\Debug\drag-lint-open.exe'
 Need $openExe 'drag-lint-open.exe' {
   $null = Invoke-Wrapped 'open' 'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal src\tools\uri-handler\drag-lint-open.dproj'
-}
-
-# --- T2..T7 doctest fixtures -----------------------------------------------
-$fx = Join-Path $root 'tests\fixtures'
-$srcDirs = ((Get-ChildItem -LiteralPath (Join-Path $root 'src') -Directory | ForEach-Object { $_.FullName }) + (Join-Path $root 'third_party\delphi-tree-sitter')) -join ';'
-foreach ($t in 'T2_typecheck','T3_regions','T4_xmldoc','T5_pasdoc','T6_dispatch','T7_storage') {
-  $fxExe = Join-Path $fx "$t.exe"
-  Need $fxExe "$t.exe" {
-    $dcu = Join-Path $work "dcu-$t"; New-Item -ItemType Directory -Force -Path $dcu | Out-Null
-    $null = Invoke-Wrapped $t ('dcc64 "-NSSystem;System.Win;Winapi;Data" -NU"{0}" -E"{1}" -U"{2}" "{3}\{4}.dpr"' -f $dcu, $fx, $srcDirs, $fx, $t)
-  }
 }
 
 # --- v164 test exes (R0/R1/R2 field-repo lint) + DLTester1 (DTEST0) -------

@@ -160,16 +160,9 @@ begin
   var Bats: TArray<string>:= TDirectory.GetFiles(TPath.Combine(pRepo, 'tests'), '*.bat', TSearchOption.soAllDirectories);
   var Covered: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   try
-    var V021: string:= TPath.Combine(pRepo, 'tests\run_v021_doctests.bat');
-    if TFile.Exists(V021) then
-    begin
-      Covered.AddOrSetValue('run_v021_doctests', True);
-      for var M: TMatch in TRegEx.Matches(TFile.ReadAllText(V021), 'fixtures\\([A-Za-z0-9_]+)\.bat') do
-        Covered.AddOrSetValue(M.Groups[1].Value, True);
-    end;
-    var Legacy: string:= TPath.Combine(pRepo, 'tests\run_legacy_cli_fixtures.ps1');
-    if TFile.Exists(Legacy) then
-      for var M: TMatch in TRegEx.Matches(TFile.ReadAllText(Legacy), '''((?:T|run_)[A-Za-z0-9_]+)''') do
+    var Twin: string:= TPath.Combine(pRepo, 'tests\dltester\areas\t5cs2\DLT.T5cs2.LegacyCliFixtures.pas');
+    if TFile.Exists(Twin) then
+      for var M: TMatch in TRegEx.Matches(TFile.ReadAllText(Twin), '''(T[A-Za-z0-9_]+)''') do
         Covered.AddOrSetValue(M.Groups[1].Value, True);
     pDark:= 0;
     for var B: string in Bats do

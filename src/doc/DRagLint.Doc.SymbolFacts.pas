@@ -4826,7 +4826,7 @@ end;
   a method. Profiled on the microniteTests copy (100 hovers): 7.4 ms per hover in
   ComputeCoveredBy, all of it in those store calls (~1 ms each). The memo holds
   exactly what the store returned, so a hit returns the identical answer (identity:
-  hover-cost.ps1 -RequireIdentical).
+  the retired hover-cost.ps1 -RequireIdentical).
   KEYED BY THE STORE POINTER, like Doc.Facts' run-level memos and for the same
   reason (ids are per-DB); cleared by ClearCoveredByMemos, which
   Doc.Facts.ClearDocFactsMemos calls wherever a store is reopened. }

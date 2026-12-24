@@ -132,6 +132,16 @@ type
     /// <summary>True once the GetCommandLineW import slot is patched (first Run).</summary>
     /// <returns>Whether ParamStr is redirectable in this process.</returns>
     class function ArgsHookInstalled: Boolean;
+    /// <summary>The rule ids the per-area rule-disable hook switches off (ABSCTRL26), read from DLTESTER_RULES_OFF on every call.</summary>
+    /// <returns>The comma-separated ids, '' when the hook is off.</returns>
+    /// <remarks>Test seam for "an absence check needs a positive control": run an area with the rule(s) it tests listed here; every
+    /// lint / lint-all call then gets `--disable ids`, so an area whose absence assertions are paired with a control must go RED, and
+    /// one that stays green is vacuous. Unset in every normal run. Map: tests\dltester\parity\absence-controls.tsv.</remarks>
+    class function RulesOff: string;
+    /// <summary>pArgs as the engine will get them: for lint / lint-all with RulesOff set, `--disable ids` appended (merged into an existing --disable value).</summary>
+    /// <param name="pArgs">As for Run.</param>
+    /// <returns>pArgs unchanged when the hook is off, the verb is not lint / lint-all, or pArgs is empty.</returns>
+    class function WithRulesOff(const pArgs: array of string): TArray<string>;
   end;
 
 implementation
@@ -332,6 +342,16 @@ begin
   Result:= TInterlocked.Read(GInProcCount);
 end;
 
+class function TDLEngine.RulesOff: string;
+begin
+  Result:= TDLProcess.RulesOff;
+end;
+
+class function TDLEngine.WithRulesOff(const pArgs: array of string): TArray<string>;
+begin
+  Result:= TDLProcess.WithRulesOff(pArgs);
+end;
+
 class function TDLEngine.RunExe(const pArgs: array of string; const pWorkDir: string; pAllowCrash: Boolean): TDLRunResult;
 begin
   Result:= Default(TDLRunResult);
@@ -367,7 +387,7 @@ var
   Sw              : TStopwatch;
 begin
   Result:= Default(TDLRunResult);
-  var CmdLine: string:= CommandLineFor(pArgs);
+  var CmdLine: string:= CommandLineFor(WithRulesOff(pArgs));
   if TInterlocked.CompareExchange(GBusy, 1, 0) <> 0 then
     raise EDLEngineBusy.Create('DLT.Engine: Run re-entered while another Run is in flight');
   try

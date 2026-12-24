@@ -1,4 +1,4 @@
-# Baseline for tests\autotest\run_extractor_version_guard.ps1
+# Baseline for the DLTester unit DLT.T4fs1.ExtractorVersionGuard (tests\dltester\run_dltester.ps1 -Run DLT.T4fs1.ExtractorVersionGuard)
 #
 # <DRAGLINT_EXTRACTOR_VERSION>|<sha256 of the extraction surface>
 #
@@ -7,7 +7,7 @@
 # byte sequence -- PLUS the row-writing units outside those roots, listed in the
 # guard itself: Doc.SymbolFacts, Analysis.Cfg / DataFlow / Flow.Lattices,
 # Storage.FileMembership and the emit routines of Storage.SQLite (REV-1 #4:
-# the guard's own test is run_v156_FIXRA.ps1 F4). Change any of it and the guard fails until
+# the guard's own tests are DLT.T4ds7.Fixra F4 and DLT.Ps2606a.ExtractorGuardControls). Change any of it and the guard fails until
 # DRAGLINT_EXTRACTOR_VERSION is bumped, because every existing index would
 # otherwise keep its old parses silently.
 #

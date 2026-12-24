@@ -4,7 +4,7 @@ program DLBattery;
   Usage: DLBattery.exe [--repo <dir>] [--include a,b] [--exclude c] [--timeout-sec 600] [--jobs 1] [--list]
                        [--heartbeat-min 10] [--log-dir <dir>] [--skip-prepare] [--old-exe <path>]
                        [--dltester runner|native] [--shard-jobs 4] [--shard-timeout-min 30] [--tester DLTester1]
-                       [--categories a,b] [--pwsh <path>] [--allow-missing-prereqs] [--strict-inputs]
+                       [--categories a,b] [--own-station a,b|all] [--pwsh <path>] [--allow-missing-prereqs] [--strict-inputs]
          DLBattery.exe --harvest-labels [--repo <dir>] [--log-dir <dir>]... [--out <dir>]
          DLBattery.exe --match-parity <area> [--repo <dir>] [--labels <dir>] [--out <dir>]
   Exit: 0 green, 1 a FAIL / TIMEOUT / TEMP growth, 2 nothing selected / bad arguments / refused,
@@ -23,6 +23,7 @@ uses
   DLB.Report in 'DLB.Report.pas',
   DLB.Battery in 'DLB.Battery.pas',
   DLT.Temp in '..\common\DLT.Temp.pas',
+  DLT.TempGrowth in '..\common\DLT.TempGrowth.pas',
   DLT.Results in '..\common\DLT.Results.pas',
   DLT.Parity.Core in '..\areas\parity\DLT.Parity.Core.pas',
   DLB.Parity in 'DLB.Parity.pas';
@@ -47,7 +48,7 @@ begin
       Writeln('DLBattery: ', Err);
       Writeln('usage: DLBattery.exe [--repo <dir>] [--include a,b] [--exclude c] [--timeout-sec N] [--jobs N] [--list]');
       Writeln('       [--heartbeat-min M] [--log-dir <dir>] [--skip-prepare] [--old-exe <path>] [--dltester runner|native]');
-      Writeln('       [--shard-jobs N] [--shard-timeout-min M] [--tester DLTester1] [--categories a,b] [--pwsh <path>] [--allow-missing-prereqs] [--strict-inputs]');
+      Writeln('       [--shard-jobs N] [--shard-timeout-min M] [--tester DLTester1] [--categories a,b] [--own-station a,b|all] [--pwsh <path>] [--allow-missing-prereqs] [--strict-inputs]');
       System.ExitCode:= EXIT_USAGE;
       Exit;
     end;

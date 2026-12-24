@@ -1094,7 +1094,65 @@ uses
   DLT.Area.V260newrule261 in 'areas\v260newrule261\DLT.Area.V260newrule261.pas',
   DLT.V260newrule261.Rules in 'areas\v260newrule261\DLT.V260newrule261.Rules.pas',
   DLT.Area.V260newrule264 in 'areas\v260newrule264\DLT.Area.V260newrule264.pas',
-  DLT.V260newrule264.Rules in 'areas\v260newrule264\DLT.V260newrule264.Rules.pas';
+  DLT.V260newrule264.Rules in 'areas\v260newrule264\DLT.V260newrule264.Rules.pas',
+  DLT.Area.V260guidesk26 in 'areas\v260guidesk26\DLT.Area.V260guidesk26.pas',
+  DLT.V260guidesk26.PoliteStop in 'areas\v260guidesk26\DLT.V260guidesk26.PoliteStop.pas',
+  DLT.V260guidesk26.PrivateDesktop in 'areas\v260guidesk26\DLT.V260guidesk26.PrivateDesktop.pas',
+  DLT.FbScratch in 'common\DLT.FbScratch.pas',
+  DLT.Area.Ps2602a in 'areas\ps2602a\DLT.Area.Ps2602a.pas',
+  DLT.Ps2602a.Common in 'areas\ps2602a\DLT.Ps2602a.Common.pas',
+  DLT.Ps2602a.ImportFbLive in 'areas\ps2602a\DLT.Ps2602a.ImportFbLive.pas',
+  DLT.Ps2602a.SeedLive in 'areas\ps2602a\DLT.Ps2602a.SeedLive.pas',
+  DLT.Area.Ps2606b in 'areas\ps2606b\DLT.Area.Ps2606b.pas',
+  DLT.Ps2606b.GeneratedOutputCurrent in 'areas\ps2606b\DLT.Ps2606b.GeneratedOutputCurrent.pas',
+  DLT.Ps2606b.GuardCwdHygiene in 'areas\ps2606b\DLT.Ps2606b.GuardCwdHygiene.pas',
+  DLT.Area.Ps2607a in 'areas\ps2607a\DLT.Area.Ps2607a.pas',
+  DLT.Ps2607a.HermeticEngineGuard in 'areas\ps2607a\DLT.Ps2607a.HermeticEngineGuard.pas',
+  DLT.Ps2607a.MarkerlessDprojPlatform in 'areas\ps2607a\DLT.Ps2607a.MarkerlessDprojPlatform.pas',
+  DLT.Area.Ps2601b in 'areas\ps2601b\DLT.Area.Ps2601b.pas',
+  DLT.Ps2601b.EnclosingAttribution in 'areas\ps2601b\DLT.Ps2601b.EnclosingAttribution.pas',
+  DLT.Area.Ps2607b in 'areas\ps2607b\DLT.Area.Ps2607b.pas',
+  DLT.Ps2607b.HoverCallersScope in 'areas\ps2607b\DLT.Ps2607b.HoverCallersScope.pas',
+  DLT.Ps2607b.PpProfileIn in 'areas\ps2607b\DLT.Ps2607b.PpProfileIn.pas',
+  DLT.Area.Ps2608a in 'areas\ps2608a\DLT.Area.Ps2608a.pas',
+  DLT.Ps2608a.VerifyIndex in 'areas\ps2608a\DLT.Ps2608a.VerifyIndex.pas',
+  DLT.Ps2608a.PipemodLayout in 'areas\ps2608a\DLT.Ps2608a.PipemodLayout.pas',
+  DLT.Area.V260ps2610a in 'areas\v260ps2610a\DLT.Area.V260ps2610a.pas',
+  DLT.V260ps2610a.Common in 'areas\v260ps2610a\DLT.V260ps2610a.Common.pas',
+  DLT.V260ps2610a.Registry in 'areas\v260ps2610a\DLT.V260ps2610a.Registry.pas',
+  DLT.V260ps2610a.Doctests in 'areas\v260ps2610a\DLT.V260ps2610a.Doctests.pas',
+  DLT.V260ps2610a.LegacyCompiled in 'areas\v260ps2610a\DLT.V260ps2610a.LegacyCompiled.pas',
+  DLT.Area.V260ps2610b in 'areas\v260ps2610b\DLT.Area.V260ps2610b.pas',
+  DLT.V260ps2610b.OwnerFixtures in 'areas\v260ps2610b\DLT.V260ps2610b.OwnerFixtures.pas',
+  DLT.V260ps2610b.StaleLibStore in 'areas\v260ps2610b\DLT.V260ps2610b.StaleLibStore.pas',
+  DLT.Area.Ps2613 in 'areas\ps2613\DLT.Area.Ps2613.pas',
+  DLT.Ps2613.GoldenStore in 'areas\ps2613\DLT.Ps2613.GoldenStore.pas',
+  DLT.Ps2613.Store2Golden in 'areas\ps2613\DLT.Ps2613.Store2Golden.pas',
+  DLT.Ps2613.StoreCompare in 'areas\ps2613\DLT.Ps2613.StoreCompare.pas',
+  DLT.Area.Ps2601a in 'areas\ps2601a\DLT.Area.Ps2601a.pas',
+  DLT.Ps2601a.FlowEngine in 'areas\ps2601a\DLT.Ps2601a.FlowEngine.pas',
+  DLT.Ps2601a.VscodeEngineCopy in 'areas\ps2601a\DLT.Ps2601a.VscodeEngineCopy.pas',
+  DLT.Ps2601a.PascalGrammarTheme in 'areas\ps2601a\DLT.Ps2601a.PascalGrammarTheme.pas',
+  DLT.Area.Ps2604a in 'areas\ps2604a\DLT.Area.Ps2604a.pas',
+  DLT.Ps2604a.BacklogIndexGuard in 'areas\ps2604a\DLT.Ps2604a.BacklogIndexGuard.pas',
+  DLT.Ps2604a.BatteryJobsGuard in 'areas\ps2604a\DLT.Ps2604a.BatteryJobsGuard.pas',
+  DLT.BdeGate in 'common\DLT.BdeGate.pas',
+  DLT.GuiStop in 'common\DLT.GuiStop.pas',
+  DLT.OwnStation in 'common\DLT.OwnStation.pas',
+  DLT.Area.Ps2602b in 'areas\ps2602b\DLT.Area.Ps2602b.pas',
+  DLT.Ps2602b.Common in 'areas\ps2602b\DLT.Ps2602b.Common.pas',
+  DLT.Ps2602b.BdeGate in 'areas\ps2602b\DLT.Ps2602b.BdeGate.pas',
+  DLT.Ps2602b.Pdx in 'areas\ps2602b\DLT.Ps2602b.Pdx.pas',
+  DLT.Ps2602b.FbRegenProfile in 'areas\ps2602b\DLT.Ps2602b.FbRegenProfile.pas',
+  DLT.Ps2602b.PipemodParadox in 'areas\ps2602b\DLT.Ps2602b.PipemodParadox.pas',
+  DLT.Ps2602b.PipemodParadoxMem in 'areas\ps2602b\DLT.Ps2602b.PipemodParadoxMem.pas',
+  DLT.Area.Ps2606a in 'areas\ps2606a\DLT.Area.Ps2606a.pas',
+  DLT.Ps2606a.ExtractorGuardControls in 'areas\ps2606a\DLT.Ps2606a.ExtractorGuardControls.pas',
+  DLT.Ps2606a.FeatureGenEnsure in 'areas\ps2606a\DLT.Ps2606a.FeatureGenEnsure.pas',
+  DLT.Ps2606a.FeatureRegistryGuard in 'areas\ps2606a\DLT.Ps2606a.FeatureRegistryGuard.pas',
+  DLT.TempGrowth in 'common\DLT.TempGrowth.pas',
+  DLT.Area.Ps2604b in 'areas\ps2604b\DLT.Area.Ps2604b.pas',
+  DLT.Ps2604b.BusyBeat in 'areas\ps2604b\DLT.Ps2604b.BusyBeat.pas';
 
 const
   EXIT_FAILED = 1;
@@ -1124,6 +1182,11 @@ begin
   begin
     PlantedNil:= nil;
     PlantedNil^:= 1;
+  end;
+  if TDLOwnStation.HandleCommandLine(StatusExit) then
+  begin
+    System.ExitCode:= StatusExit;
+    Exit;
   end;
   if TDLTemp.HandleCleanupCommandLine(StatusExit) then
   begin

@@ -70,11 +70,13 @@ end;
 
 procedure TDLT2cConcatNumericTest.IntegerResultSumSilent;
 begin
+  Assert.IsTrue(Fires('STR_SEC'), 'control: a string accumulation fires in this run, so the silence below is real');
   Assert.IsFalse(Fires('NUM_SUMI'), 'Result: Integer sum must not be reported; fired: ' + TT2c.Show(FFired));
 end;
 
 procedure TDLT2cConcatNumericTest.DoubleInt64CurrencySilent;
 begin
+  Assert.IsTrue(Fires('STR_SEC'), 'control: a string accumulation fires in this run, so the silence below is real');
   Assert.IsFalse(Fires('NUM_SUMD'), 'Double sum must not be reported');
   Assert.IsFalse(Fires('NUM_SUML'), 'Int64 sum must not be reported');
   Assert.IsFalse(Fires('NUM_SUMC'), 'Currency sum must not be reported');
@@ -82,6 +84,7 @@ end;
 
 procedure TDLT2cConcatNumericTest.InlineIntegerSilent;
 begin
+  Assert.IsTrue(Fires('STR_SEC'), 'control: a string accumulation fires in this run, so the silence below is real');
   Assert.IsFalse(Fires('NUM_INLINE'), 'inline Integer sum must not be reported');
 end;
 

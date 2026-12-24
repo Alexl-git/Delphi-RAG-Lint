@@ -1,0 +1,6 @@
+autotest__run_busy_beat_guard	BB1 advancing beat naming the DB: the victim waits the hold out (exit 0, no lock error)	TDLPs2604bBusyBeatTest.T1BusyBeatCheck	exe	check-for-check
+autotest__run_busy_beat_guard	BB2 frozen beat: the victim gives up before the hold ends	TDLPs2604bBusyBeatTest.T1BusyBeatCheck	exe	check-for-check
+autotest__run_busy_beat_guard	BB3 no heartbeat: fixed timeout kept (gives up early)	TDLPs2604bBusyBeatTest.T1BusyBeatCheck	exe	check-for-check
+autotest__run_busy_beat_guard	BB4 advancing beat on ANOTHER db is not a holder: gives up	TDLPs2604bBusyBeatTest.T1BusyBeatCheck	exe	check-for-check
+autotest__run_busy_beat_guard	BB5 a real index publishes writing=<its db> when asked	TDLPs2604bBusyBeatTest.T1BusyBeatCheck	exe	check-for-check
+autotest__run_busy_beat_guard	BB6 without the writing argument the reply has no writing= field	TDLPs2604bBusyBeatTest.T1BusyBeatCheck	exe	check-for-check

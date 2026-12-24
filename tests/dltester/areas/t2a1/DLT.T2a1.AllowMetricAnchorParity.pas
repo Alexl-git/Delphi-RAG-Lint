@@ -216,21 +216,25 @@ end;
 
 procedure TDLT2a1AllowMetricAnchorParityTest.LongOneSuppressed;
 begin
+  Assert.IsTrue(F1.Has('method-too-long', FLong2), 'control: the rule fires on LongTwo before any allow, so the silence below is real');
   Assert.IsFalse(F5.Has('method-too-long', FLong1), 'LongOne method-too-long suppressed');
 end;
 
 procedure TDLT2a1AllowMetricAnchorParityTest.LongOneStaleGone;
 begin
+  Assert.IsTrue(F1.Has('review-marker-stale', FLong1), 'control: the stale marker is reported before the allow, so its absence below is real');
   Assert.IsFalse(F5.Has('review-marker-stale', FLong1), 'LongOne review-marker-stale gone');
 end;
 
 procedure TDLT2a1AllowMetricAnchorParityTest.ManyLocalsSuppressed;
 begin
+  Assert.IsTrue(F1.Has('too-many-locals', FMany), 'control: the rule fires before the allow, so the silence below is real');
   Assert.IsFalse(F5.Has('too-many-locals', FMany), 'ManyLocals too-many-locals suppressed');
 end;
 
 procedure TDLT2a1AllowMetricAnchorParityTest.InnerSuppressed;
 begin
+  Assert.IsTrue(F1.Has('cyclomatic-complexity', FInner), 'control: the rule fires before the allow, so the silence below is real');
   Assert.IsFalse(F5.Has('cyclomatic-complexity', FInner), 'Inner cyclomatic-complexity suppressed');
 end;
 
@@ -241,6 +245,7 @@ end;
 
 procedure TDLT2a1AllowMetricAnchorParityTest.NoStaleAnywhere;
 begin
+  Assert.IsTrue(F1.CountOf('review-marker-stale') > 0, 'control: a stale marker is reported before the allow, so the 0 below is real');
   Assert.AreEqual(0, F5.CountOf('review-marker-stale'), 'no review-marker-stale anywhere');
 end;
 
@@ -272,11 +277,13 @@ end;
 
 procedure TDLT2a1AllowMetricAnchorParityTest.B12Line7Suppressed;
 begin
+  Assert.IsTrue(FB12Pre.Has('large-magic-number', 7), 'control: line 7 reported before the allow, so the silence below is real');
   Assert.IsFalse(FB12Post.Has('large-magic-number', 7), 'line 7 suppressed');
 end;
 
 procedure TDLT2a1AllowMetricAnchorParityTest.B12Line8Suppressed;
 begin
+  Assert.IsTrue(FB12Pre.Has('large-magic-number', 8), 'control: line 8 reported before the allow, so the silence below is real');
   Assert.IsFalse(FB12Post.Has('large-magic-number', 8), 'line 8 suppressed (its marker survived)');
 end;
 

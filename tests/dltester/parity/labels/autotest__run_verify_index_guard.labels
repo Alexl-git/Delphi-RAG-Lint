@@ -1,0 +1,36 @@
+LspStubServer.exe built	static+runtime	1	
+fixture index built	static+runtime	1	
+dry run exits 0	static+runtime	1	
+dry run prints one JSON document	static+runtime	1	
+at least 4 sampled rows	static+runtime	1	
+every dry row is outcome sampled	static+runtime	1	
+no DelphiLSP started (no stub log)	static+runtime	1	
+same seed -> same refIds in the same order (AC2)	static+runtime	1	
+seed 2 -> a different order (AC2 control)	static+runtime	1	
+--sample 3 -> 3 rows (AC1)	static+runtime	1	
+run A exits 1 (a mismatch)	static+runtime	1	
+counts.mismatch = 1	static+runtime	1	
+counts.match = n - 1	static+runtime	1	
+rate = 1/n	static+runtime	1	
+rows holds exactly the planted row	static+runtime	1	
+the mismatch row carries the LSP location	static+runtime	1	
+stub saw initialize	static+runtime	1	
+stub saw didOpen once per file (2 files)	static+runtime	1	
+stub saw n definition requests	static+runtime	1	
+stub saw shutdown	static+runtime	1	
+the child is gone when the verb exits (AC19)	static+runtime	1	
+first line is the summary	static+runtime	1	
+exactly one mismatch row	static+runtime	1	
+text mode exits 1	static+runtime	1	
+run B exits 0 (no mismatch)	static+runtime	1	
+counts: empty 1, error 1, mismatch 0	static+runtime	1	
+counts.match = n - 2 (LocationLink row matched)	static+runtime	1	
+rate 0, empty kept out of the rate	static+runtime	1	
+the empty row was asked twice (n + 1 definition requests)	static+runtime	1	
+rows lists the empty and the error row only	static+runtime	1	
+missing config -> exit 2	static+runtime	1	
+missing config -> ERROR: verify-index: on stderr, stdout empty	static+runtime	1	
+missing DelphiLSP exe -> exit 2, stdout empty	static+runtime	1	
+config without settings -> exit 2	static+runtime	1	
+no --db and no --project -> exit 2	static+runtime	1	
+DB bytes unchanged across all runs	static+runtime	1	

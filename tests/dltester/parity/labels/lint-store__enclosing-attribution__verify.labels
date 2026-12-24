@@ -1,0 +1,4 @@
+expected >=2 Helper call refs	static+runtime	1	
+Helper ref attributed to enclosing Bar	static+runtime	1	
+Helper ref attributed to enclosing Outer	static+runtime	1	
+the two Helper refs land in distinct routines	static+runtime	1	

@@ -1,11 +1,11 @@
 unit DLT.T220psfhelp.DefaultEngineFallbackGuard;
 
 /// <summary>Twin of run_default_engine_fallback_guard.ps1 (GD, wave 148): a guard whose default engine is the deployed exe must fall back to the worktree's own Debug build, and the reverse for the Debug-default cyclefix guards.</summary>
-/// <remarks>Runner checks -> tests, 1:1 (5). Check A: the `-Exe` default expression of every tests\autotest\run_cyclefix_*.ps1 (body form
+/// <remarks>Runner checks -> tests, 1:1 (5). Check A: the `-Exe` default expression of every tests\autotest\run_*.ps1 that takes it from a lib helper (the last run_cyclefix_*.ps1 is retired, PS26-05; the label keeps its name for the parity map; body form
 /// `if (-not $Exe) { $Exe = &lt;expr&gt; }`, read by a regex where the runner used the PowerShell AST) is evaluated in a pwsh child (owner ruling 2026-12-21,
 /// PWSH-SPAWN-ALLOWED.txt) against a scratch tree holding stub exes in the three states (none / only Debug / only deployed); the Get-FreshEngineExe form
-/// must refuse with exit 2 and 'no build of this tree' when no build exists, whatever else exists. Check B: the engine-resolution block of
-/// run_feature_registry_guard.ps1 is cut out by the runner's own regex and run against the scratch tree. Category t220psfhelp.</remarks>
+/// must refuse with exit 2 and 'no build of this tree' when no build exists, whatever else exists. Check B: RegistryGuardEngine
+/// of DLT.Ps2606a.FeatureRegistryGuard (native since 2.6 PS26-06A) on the same scratch tree. Category t220psfhelp.</remarks>
 
 interface
 
@@ -42,7 +42,8 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
-  DLT.T220psfhelp.Common;
+  DLT.T220psfhelp.Common,
+  DLT.Ps2606a.FeatureRegistryGuard;
 
 const
   ID_A = 'A cyclefix -Exe defaults fall back both ways';
@@ -72,7 +73,7 @@ begin
   Result:= '';
   for var L: string in TFile.ReadAllLines(pScript) do
   begin
-    var M: TMatch:= TRegEx.Match(L, '^\s*if \(-not \$Exe\) \{ \$Exe = (.+?) \}\s*$');  // dl:ok regex-created-in-loop@8dd0 -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
+    var M: TMatch:= TRegEx.Match(L, '^\s*if \(-not \$Exe\) \{ \$Exe = (.+?) \}\s*(?:#.*)?$');  // dl:ok regex-created-in-loop@14ad -- REVIEWED 2026-12-24 INTPS26: test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
     if M.Success then Exit(M.Groups[1].Value);
   end;
 end;
@@ -101,19 +102,21 @@ begin
     var Tmp: string:= Fx.P('tmp');
     var Tests: string:= TPath.Combine(Tmp, 'tests\autotest');
     TDirectory.CreateDirectory(TPath.Combine(Tests, 'lib'));
-    TFile.Copy(TDLPaths.Repo('tests\autotest\lib\FreshEngineExe.ps1'), TPath.Combine(Tests, 'lib\FreshEngineExe.ps1'));
+    for var Helper: string in TArray<string>.Create('FreshEngineExe.ps1', 'RunnerDefaultExe.ps1') do
+      TFile.Copy(TDLPaths.Repo('tests\autotest\lib\' + Helper), TPath.Combine(Tests, 'lib\' + Helper));
     var Deployed: string:= TPath.Combine(Tmp, 'third_party\dll-win64\drag-lint.exe');
     var Built: string:= TPath.Combine(Tmp, 'src\cli\Win64\Debug\drag-lint.exe');
     var Probe: string:= TPath.Combine(Tmp, 'probe-exe.ps1');
 
-    // ---- A: every cyclefix guard's -Exe default
+    // ---- A: every runner whose -Exe default comes from a lib helper
     var Bad: string:= '';
-    var Scripts: TArray<string>:= TDirectory.GetFiles(TDLPaths.Repo('tests\autotest'), 'run_cyclefix_*.ps1');
-    for var S: string in Scripts do
+    var Checked: Integer:= 0;
+    for var S: string in TDirectory.GetFiles(TDLPaths.Repo('tests\autotest'), 'run_*.ps1') do
     begin
       var Expr: string:= ExeDefault(S);
-      if Expr = '' then Continue;
-      TFile.WriteAllText(Probe, 'param($r) & { param($PSScriptRoot) ' + Expr + ' } $r', TEncoding.ASCII);
+      if not Expr.Contains('RunnerDefaultExe') and not Expr.Contains('Get-FreshEngineExe') then Continue; // a plain path names the Debug build on purpose
+      Inc(Checked);
+      TFile.WriteAllText(Probe, 'param($r) $env:DRAGLINT_EXE = ''''''''; & { param($PSScriptRoot) ' + Expr + ' } $r', TEncoding.ASCII);
       var Ok: Boolean;
       if Expr.Contains('Get-FreshEngineExe') then
       begin
@@ -141,27 +144,21 @@ begin
       end;
       if not Ok then Bad:= Bad + (if Bad = '' then '' else ',') + ExtractFileName(S);  // dl:ok concat-in-loop@9ebd -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
     end;
-    FRec.Add(ID_A, (Bad = '') and (Length(Scripts) >= 1), Format('(%d scripts, bad: %s)', [Length(Scripts), Bad]));
+    FRec.Add(ID_A, (Bad = '') and (Checked >= 1), Format('(%d scripts, bad: %s)', [Checked, Bad]));
 
-    // ---- B: registry guard, scratch tree
-    var Text: string:= TFile.ReadAllText(TDLPaths.Repo('tests\autotest\run_feature_registry_guard.ps1'));
-    var M: TMatch:= TRegEx.Match(Text, '\$engine = \$Engine\r?\nif \(-not \$engine\) \{.*?\r?\n\}\r?\n', [roSingleLine]);
-    FRec.Add(ID_B1, M.Success);
-    if M.Success then
-    begin
-      var Pf: string:= TPath.Combine(Tmp, 'probe.ps1');
-      TFile.WriteAllText(Pf, '$Repo = $args[0]; $Engine = ""; ' + M.Value + ' Write-Host "ENGINE=$engine"', TEncoding.ASCII);
-      SetStub(Deployed, False);
-      SetStub(Built, False);
-      var O0: TDLProcResult:= RunProbe(Pf, Tmp);
-      FRec.Add(ID_B2, (O0.ExitCode = 1) and O0.Both.Contains('GUARD BROKEN') and O0.Both.Contains(Deployed) and O0.Both.Contains(Built), O0.Both);
-      SetStub(Built, True);
-      var O1: string:= RunProbe(Pf, Tmp).Both;
-      FRec.Add(ID_B3, O1.Contains('ENGINE=' + Built), O1);
-      SetStub(Deployed, True);
-      var O2: string:= RunProbe(Pf, Tmp).Both;
-      FRec.Add(ID_B4, O2.Contains('ENGINE=' + Deployed), O2);
-    end;
+    // ---- B: the native registry guard's engine choice on the scratch tree
+    var Why: string;
+    SetStub(Deployed, False);
+    SetStub(Built, False);
+    FRec.Add(ID_B1, RegistryGuardEngine(Tmp, 'X:\asked.exe', Why) = 'X:\asked.exe', 'an engine that was asked for must be taken as it is');
+    var O0: string:= RegistryGuardEngine(Tmp, '', Why);
+    FRec.Add(ID_B2, (O0 = '') and Why.Contains('GUARD BROKEN') and Why.Contains(Deployed) and Why.Contains(Built), O0 + ' ' + Why);
+    SetStub(Built, True);
+    var O1: string:= RegistryGuardEngine(Tmp, '', Why);
+    FRec.Add(ID_B3, O1 = Built, O1);
+    SetStub(Deployed, True);
+    var O2: string:= RegistryGuardEngine(Tmp, '', Why);
+    FRec.Add(ID_B4, O2 = Deployed, O2);
   finally
     Fx.Free;
   end;

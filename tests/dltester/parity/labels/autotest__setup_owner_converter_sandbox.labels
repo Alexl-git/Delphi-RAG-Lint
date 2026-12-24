@@ -1,0 +1,7 @@
+index exit 0, Fix.sqlite exists	static+runtime	1	
+index knows TFixForm	static+runtime	1	
+FixUnit.dfm line 7 = Label1: TLabel	static+runtime	1	
+FixUnit.dfm line 12 = Label2: TLabel	static+runtime	1	
+FixUnit.pas line 10 = Label1: TLabel;	static+runtime	1	
+FixUnit.pas line 11 = Label2: TLabel;	static+runtime	1	
+three start-*.cmd files	static+runtime	1	

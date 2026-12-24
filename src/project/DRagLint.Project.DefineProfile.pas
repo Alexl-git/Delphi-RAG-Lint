@@ -3,7 +3,7 @@ unit DRagLint.Project.DefineProfile;
 // Per-file define profiles: which .dproj owns a source file, what that
 // project's ACTIVE build is (config + platform), and the TDefineProfile the
 // preprocessor must use for it. OUTSIDE the extractor hash surface on purpose
-// (run_extractor_version_guard.ps1): the index side consumes this through
+// (DLT.T4fs1.ExtractorVersionGuard): the index side consumes this through
 // CLI.ResolveIndexProfile and bills a profile change through the cfg=/defs=
 // fingerprint limbs, never through DRAGLINT_EXTRACTOR_VERSION.
 //

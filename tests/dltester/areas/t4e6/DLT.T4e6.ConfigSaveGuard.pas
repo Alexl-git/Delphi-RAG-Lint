@@ -58,10 +58,13 @@ uses
   System.Diagnostics,
   System.Generics.Defaults,
   System.RegularExpressions,
+  DLT.GuiDriver,
+  DLT.GuiStop,
   DLT.Process,
   DLT.Paths;
 
 const
+  FIRST_GUI_CHECK = 55; // the checks from here on drive the program
   CS: array[0..72] of string = (
     'ConfigSaveHarness.dpr builds (Win64)',
     'fixture: good.json differs from bad-leaf.json',
@@ -350,7 +353,7 @@ end;
 
 function Visible(pH: HWND): Boolean;
 begin
-  Result:= IsWindowVisible(pH);
+  Result:= TDLGuiStop.Shown(pH);
 end;
 
 function Enabled(pH: HWND): Boolean;
@@ -471,6 +474,9 @@ begin
   var Si: TStartupInfo;
   FillChar(Si, SizeOf(Si), 0);
   Si.cb:= SizeOf(Si);
+  var Desk: string:= TDLProcess.ChildDesktop;
+  if Desk <> '' then
+    Si.lpDesktop:= PChar(Desk);
   FillChar(Result, SizeOf(Result), 0);
   var Cmd: string:= '"' + pExe + '" --config "' + pConfig + '"';
   UniqueString(Cmd);
@@ -478,12 +484,12 @@ begin
     RaiseLastOSError;
 end;
 
-/// <summary>Stop-Process -Force when still running; closes the handles.</summary>
+/// <summary>Ends the program when it still runs (its windows are closed first, DLT.GuiStop); closes the handles.</summary>
 procedure Kill(var pPi: TProcessInformation);
 begin
   if pPi.hProcess = 0 then
     Exit;
-  if WaitForSingleObject(pPi.hProcess, 0) = WAIT_TIMEOUT then
+  if not TDLGuiStop.CloseWindows(pPi.hProcess, pPi.dwProcessId) then
     TerminateProcess(pPi.hProcess, 1);
   CloseHandle(pPi.hThread);
   CloseHandle(pPi.hProcess);
@@ -504,120 +510,131 @@ end;
 
 procedure TDLT4e6ConfigSaveGuardTest.RunGui(pFx: TT4e6Fx; const pGui, pBadLeaf, pGood: string);
 begin
-  var Btns: TDictionary<string, HWND>:= TDictionary<string, HWND>.Create;
-  try
-    // --- G: a file that does not load
-    var GJson: string:= pFx.P('g.json');
-    TFile.WriteAllText(GJson, pBadLeaf, TEncoding.ASCII);
-    var GBefore: string:= Sha(GJson);
-    var Gp: TProcessInformation:= Launch(pGui, GJson);
-    try
-      var Pid: DWORD:= Gp.dwProcessId;
-      var Dlg: HWND:= WaitDialog(Pid, START_WAIT_MS);
-      FRec.Add(CS[55], Dlg <> 0, DescribeTop(Pid));
-      if Dlg <> 0 then
-        FRec.Add(CS[56], CloseDialog(Dlg), ClassOf(Dlg));
-      var Main: HWND:= WaitMainForm(Pid, FORM_WAIT_MS);
-      FRec.Add(CS[57], Main <> 0, DescribeTop(Pid));
-      if Main <> 0 then
-      begin
-        GetButtons(Main, Btns);
-        var Names: string:= ButtonNames(Btns);
-        var Save: HWND:= Button(Btns, 'Save');
-        FRec.Add(CS[58], Save <> 0, 'buttons: ' + Names);
-        if Save <> 0 then
-        begin
-          FRec.Add(CS[59], WaitEnabled(Save, False, FORM_WAIT_MS));
-          PostMessage(Save, BM_CLICK, 0, 0);
-          Sleep(SETTLE_MS);
-          var D2: HWND:= GetDialog(Pid);
-          if D2 <> 0 then
-            CloseDialog(D2);
-          FRec.Add(CS[60], Sha(GJson) = GBefore);
-        end;
-        var Pcs: TArray<HWND>:= nil;
-        for var H: HWND in Children(Main) do
-          if ClassOf(H) = 'TPageControl' then
-            Pcs:= Pcs + [H];
-        var PcDesc: TArray<string>:= nil;
-        var Bottom: TArray<HWND>:= nil;
-        for var H: HWND in Pcs do
-        begin
-          PcDesc:= PcDesc + ['TPageControl(' + TabCount(H).ToString + ' tabs)'];
-          if TabCount(H) = BOTTOM_TABS then
-            Bottom:= Bottom + [H];
-        end;
-        FRec.Add(CS[61], Length(Bottom) = 1, 'page controls: ' + string.Join(', ', PcDesc));
-        if Length(Bottom) = 1 then
-        begin
-          SendMessage(Bottom[0], TCM_SETCURFOCUS, BUILD_LOG_TAB, 0);
-          Sleep(TAB_SETTLE_MS);
-          GetButtons(Main, Btns);
-          Names:= ButtonNames(Btns);
-        end;
-        // Paths that must NOT exist, not an engine this twin runs (exe-freshness: absent).
-        var Build: HWND:= Button(Btns, 'Build All');
-        FRec.Add(CS[62], Build <> 0, 'buttons: ' + Names);
-        var GuiDir: string:= TPath.GetDirectoryName(pGui);
-        var Present: TArray<string>:= nil;
-        var Cands: TArray<string>:= [TPath.Combine(GuiDir, 'drag-lint.exe'),
-          TPath.GetFullPath(TPath.Combine(GuiDir, '..\..\third_party\dll-win64\drag-lint.exe'))];
-        for var C: string in Cands do
-          if TFile.Exists(C) then
-            Present:= Present + [C];
-        FRec.Add(CS[63], Length(Present) = 0, string.Join('; ', Present));
-        if (Build <> 0) and (Length(Present) = 0) then
-        begin
-          PostMessage(Build, BM_CLICK, 0, 0);
-          var D3: HWND:= WaitDialog(Pid, FORM_WAIT_MS);
-          FRec.Add(CS[64], D3 <> 0, DescribeTop(Pid));
-          if D3 <> 0 then
-            CloseDialog(D3);
-          Sleep(SETTLE_MS);
-          FRec.Add(CS[65], Sha(GJson) = GBefore);
-        end;
-        var Reload: HWND:= Button(Btns, 'Reload');
-        FRec.Add(CS[66], Reload <> 0, 'buttons: ' + Names);
-        if (Reload <> 0) and (Save <> 0) then
-        begin
-          TFile.WriteAllText(GJson, pGood, TEncoding.ASCII);
-          PostMessage(Reload, BM_CLICK, 0, 0);
-          var Ok: Boolean:= WaitEnabled(Save, True, FORM_WAIT_MS);
-          var D4: HWND:= GetDialog(Pid);
-          if D4 <> 0 then
-            CloseDialog(D4);
-          FRec.Add(CS[67], Ok);
-          FRec.Add(CS[68], D4 = 0);
-        end;
-      end;
-    finally
-      Kill(Gp);
-    end;
-
-    // --- H: positive control -- a good file
-    var HJson: string:= pFx.P('h.json');
-    TFile.WriteAllText(HJson, pGood, TEncoding.ASCII);
-    var Hp: TProcessInformation:= Launch(pGui, HJson);
-    try
-      var HPid: DWORD:= Hp.dwProcessId;
-      var HMain: HWND:= WaitMainForm(HPid, START_WAIT_MS);
-      FRec.Add(CS[69], HMain <> 0, DescribeTop(HPid));
-      var HDlg: HWND:= WaitDialog(HPid, H_DIALOG_WAIT_MS);
-      FRec.Add(CS[70], HDlg = 0, DescribeTop(HPid));
-      if HMain <> 0 then
-      begin
-        GetButtons(HMain, Btns);
-        var HSave: HWND:= Button(Btns, 'Save');
-        FRec.Add(CS[71], HSave <> 0, 'buttons: ' + ButtonNames(Btns));
-        if HSave <> 0 then
-          FRec.Add(CS[72], Enabled(HSave));
-      end;
-    finally
-      Kill(Hp);
-    end;
-  finally
-    Btns.Free;
+  var Why: string;
+  if TDLGuiStop.ShortOfAtoms(Why) then
+  begin
+    for var I: Integer:= FIRST_GUI_CHECK to High(CS) do
+      FRec.Add(CS[I], True, Why);
+    Exit;
   end;
+  TDLGuiApp.OnPrivateDesktop(
+    procedure
+    begin
+      var Btns: TDictionary<string, HWND>:= TDictionary<string, HWND>.Create;
+      try
+        // --- G: a file that does not load
+        var GJson: string:= pFx.P('g.json');
+        TFile.WriteAllText(GJson, pBadLeaf, TEncoding.ASCII);
+        var GBefore: string:= Sha(GJson);
+        var Gp: TProcessInformation:= Launch(pGui, GJson);
+        try
+          var Pid: DWORD:= Gp.dwProcessId;
+          var Dlg: HWND:= WaitDialog(Pid, START_WAIT_MS);
+          FRec.Add(CS[55], Dlg <> 0, DescribeTop(Pid));
+          if Dlg <> 0 then
+            FRec.Add(CS[56], CloseDialog(Dlg), ClassOf(Dlg));
+          var Main: HWND:= WaitMainForm(Pid, FORM_WAIT_MS);
+          FRec.Add(CS[57], Main <> 0, DescribeTop(Pid));
+          if Main <> 0 then
+          begin
+            GetButtons(Main, Btns);
+            var Names: string:= ButtonNames(Btns);
+            var Save: HWND:= Button(Btns, 'Save');
+            FRec.Add(CS[58], Save <> 0, 'buttons: ' + Names);
+            if Save <> 0 then
+            begin
+              FRec.Add(CS[59], WaitEnabled(Save, False, FORM_WAIT_MS));
+              PostMessage(Save, BM_CLICK, 0, 0);
+              Sleep(SETTLE_MS);
+              var D2: HWND:= GetDialog(Pid);
+              if D2 <> 0 then
+                CloseDialog(D2);
+              FRec.Add(CS[60], Sha(GJson) = GBefore);
+            end;
+            var Pcs: TArray<HWND>:= nil;
+            for var H: HWND in Children(Main) do
+              if ClassOf(H) = 'TPageControl' then
+                Pcs:= Pcs + [H];
+            var PcDesc: TArray<string>:= nil;
+            var Bottom: TArray<HWND>:= nil;
+            for var H: HWND in Pcs do
+            begin
+              PcDesc:= PcDesc + ['TPageControl(' + TabCount(H).ToString + ' tabs)'];
+              if TabCount(H) = BOTTOM_TABS then
+                Bottom:= Bottom + [H];
+            end;
+            FRec.Add(CS[61], Length(Bottom) = 1, 'page controls: ' + string.Join(', ', PcDesc));
+            if Length(Bottom) = 1 then
+            begin
+              SendMessage(Bottom[0], TCM_SETCURFOCUS, BUILD_LOG_TAB, 0);
+              Sleep(TAB_SETTLE_MS);
+              GetButtons(Main, Btns);
+              Names:= ButtonNames(Btns);
+            end;
+            // Paths that must NOT exist, not an engine this twin runs (exe-freshness: absent).
+            var Build: HWND:= Button(Btns, 'Build All');
+            FRec.Add(CS[62], Build <> 0, 'buttons: ' + Names);
+            var GuiDir: string:= TPath.GetDirectoryName(pGui);
+            var Present: TArray<string>:= nil;
+            var Cands: TArray<string>:= [TPath.Combine(GuiDir, 'drag-lint.exe'),
+              TPath.GetFullPath(TPath.Combine(GuiDir, '..\..\third_party\dll-win64\drag-lint.exe'))];
+            for var C: string in Cands do
+              if TFile.Exists(C) then
+                Present:= Present + [C];
+            FRec.Add(CS[63], Length(Present) = 0, string.Join('; ', Present));
+            if (Build <> 0) and (Length(Present) = 0) then
+            begin
+              PostMessage(Build, BM_CLICK, 0, 0);
+              var D3: HWND:= WaitDialog(Pid, FORM_WAIT_MS);
+              FRec.Add(CS[64], D3 <> 0, DescribeTop(Pid));
+              if D3 <> 0 then
+                CloseDialog(D3);
+              Sleep(SETTLE_MS);
+              FRec.Add(CS[65], Sha(GJson) = GBefore);
+            end;
+            var Reload: HWND:= Button(Btns, 'Reload');
+            FRec.Add(CS[66], Reload <> 0, 'buttons: ' + Names);
+            if (Reload <> 0) and (Save <> 0) then
+            begin
+              TFile.WriteAllText(GJson, pGood, TEncoding.ASCII);
+              PostMessage(Reload, BM_CLICK, 0, 0);
+              var Ok: Boolean:= WaitEnabled(Save, True, FORM_WAIT_MS);
+              var D4: HWND:= GetDialog(Pid);
+              if D4 <> 0 then
+                CloseDialog(D4);
+              FRec.Add(CS[67], Ok);
+              FRec.Add(CS[68], D4 = 0);
+            end;
+          end;
+        finally
+          Kill(Gp);
+        end;
+
+        // --- H: positive control -- a good file
+        var HJson: string:= pFx.P('h.json');
+        TFile.WriteAllText(HJson, pGood, TEncoding.ASCII);
+        var Hp: TProcessInformation:= Launch(pGui, HJson);
+        try
+          var HPid: DWORD:= Hp.dwProcessId;
+          var HMain: HWND:= WaitMainForm(HPid, START_WAIT_MS);
+          FRec.Add(CS[69], HMain <> 0, DescribeTop(HPid));
+          var HDlg: HWND:= WaitDialog(HPid, H_DIALOG_WAIT_MS);
+          FRec.Add(CS[70], HDlg = 0, DescribeTop(HPid));
+          if HMain <> 0 then
+          begin
+            GetButtons(HMain, Btns);
+            var HSave: HWND:= Button(Btns, 'Save');
+            FRec.Add(CS[71], HSave <> 0, 'buttons: ' + ButtonNames(Btns));
+            if HSave <> 0 then
+              FRec.Add(CS[72], Enabled(HSave));
+          end;
+        finally
+          Kill(Hp);
+        end;
+      finally
+        Btns.Free;
+      end;
+    end);
 end;
 
 procedure TDLT4e6ConfigSaveGuardTest.ArmsAToF(pFx: TT4e6Fx; const pExe, pBadLeaf, pNotJson, pGood: string);

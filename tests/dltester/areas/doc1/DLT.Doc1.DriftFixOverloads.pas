@@ -262,6 +262,7 @@ end;
 
 procedure TDLDoc1DriftFixOverloadsTest.SecondLintAllClean;
 begin
+  Assert.IsTrue(FStale >= 2, 'control: the first lint-all reported the stale blocks, so the 0 below is a fix, not a silent rule; lines=' + FStaleLines);
   Assert.AreEqual(0, FLeft, 'left: ' + FLeftText);
 end;
 

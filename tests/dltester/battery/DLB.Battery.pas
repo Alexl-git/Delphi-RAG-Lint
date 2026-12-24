@@ -7,7 +7,7 @@ unit DLB.Battery;
 /// Job Object (DLB.Spawn): a timeout kills the whole tree, and a runner's leftovers die when it
 /// ends. Single-threaded scheduler: WaitForMultipleObjects in 500 ms slices.
 /// Steps still run by pwsh.exe (explicit full path, never a shell association): every run_*.ps1
-/// runner, tests\autotest\prepare_battery.ps1 and tests\autotest\run_battery_temp_growth_guard.ps1.</remarks>
+/// runner and tests\autotest\prepare_battery.ps1.</remarks>
 
 interface
 
@@ -16,6 +16,7 @@ uses
   System.Diagnostics,
   System.Generics.Collections,
   DLB.Discover,
+  DLT.TempGrowth,
   DLB.Inputs,
   DLB.Tree;
 
@@ -56,6 +57,8 @@ type
     Tester: string;
     /// <summary>Only these DLTester categories (no catch-all).</summary>
     Categories: TArray<string>;
+    /// <summary>DLTester shards that run in a window station of their own (DLT.OwnStation); 'all' = every shard.</summary>
+    OwnStation: TArray<string>;
     /// <summary>pwsh.exe; '' = found on PATH.</summary>
     Pwsh: string;
     /// <summary>The defaults of run_battery.ps1.</summary>
@@ -107,8 +110,7 @@ type
     FEffective: Integer;
     FTesterExe: string;
     FShardCount: Integer;
-    FGrowthSnap: string;
-    FGrowthGuard: string;
+    FGrowth: TDLTempGrowth;
     FInputRows: TArray<TDLBInputRow>;
     FCapsText: string;
     FMissingInputs: TArray<TDLBInputRow>;
@@ -157,6 +159,7 @@ uses
   System.IOUtils,
   System.DateUtils,
   System.RegularExpressions,
+  System.StrUtils,
   System.Generics.Defaults,
   DLB.Glob,
   DLB.Spawn,
@@ -275,6 +278,7 @@ begin
       else if A = '--shard-timeout-min' then pOpts.ShardTimeoutMin:= IntValue
       else if A = '--tester' then pOpts.Tester:= Value
       else if A = '--categories' then pOpts.Categories:= SplitPatterns([Value])
+      else if A = '--own-station' then pOpts.OwnStation:= SplitPatterns([Value])
       else if A = '--pwsh' then pOpts.Pwsh:= Value
       else raise EArgumentException.Create('unknown argument: ' + pArgs[I]);
       Inc(I);
@@ -295,6 +299,7 @@ end;
 
 destructor TDLBattery.Destroy;
 begin
+  FGrowth.Free;
   FJobs.Free;
   inherited;
 end;
@@ -626,7 +631,7 @@ begin
   for var U: string in FUntracked do
     Say(Format('      %s  -- exists only in THIS tree; a clean checkout does not enumerate it', [TDLBDiscover.RelPath(FRepo, U)]));
   var Bats: Integer:= TDLBTree.LegacyBat(FRepo, Dark);
-  Say(Format('  legacy .bat tests                                : %d (%d now driven by run_*.ps1)', [Bats, Bats - Dark]));
+  Say(Format('  legacy .bat tests                                : %d (%d driven by a DLTester twin)', [Bats, Bats - Dark]));
   Say(Format('  ... still reached by NOTHING (status unknown)    : %d', [Dark]));
   if Dark > 0 then Say('      see docs\INBOX-68-bat-tests-are-invisible-to-the-battery.md');
   Say(Format('  excluded by policy                               : %d', [FExcluded]));
@@ -796,6 +801,8 @@ begin
     J.FullPath:= FTesterExe;
     J.ShardName:= Names[I];
     J.ShardArgs:= [Plan[I]];
+    if MatchText(Names[I], FOpt.OwnStation) or MatchText('all', FOpt.OwnStation) then
+      J.ShardArgs:= J.ShardArgs + ['--own-station'];
     J.Rel:= Format('tests/dltester/%s.exe#%s', [FOpt.Tester, J.ShardName]);
     J.Name:= FOpt.Tester + '.exe';
     J.Budget:= TDLBInputs.ShardCapMin(FCapsText, J.ShardName, FOpt.ShardTimeoutMin) * SEC_PER_MIN;
@@ -934,7 +941,7 @@ begin
   Say(Format('  counted in: %s  @ %s (%s)%s', [FRepo, if FGit.Head <> '' then FGit.Head else '(git unavailable)', FGit.Dirty,
     if Length(FUntracked) > 0 then Format('  -- INCLUDING %d UNTRACKED runner(s)', [Length(FUntracked)]) else '']));
   Say('  wall clock: ' + TDLBReport.N1(FSw.Elapsed.TotalMinutes) + ' min');
-  Say(Format('  external (pwsh) processes: %d (runners + prepare + growth guard); native shards: %d', [FExternal, FShardCount]));
+  Say(Format('  external (pwsh) processes: %d (runners + prepare); native shards: %d', [FExternal, FShardCount]));
   if Narrowed then
   begin
     Say('');
@@ -948,10 +955,9 @@ begin
   TDLBReport.WriteCsv(Csv, FJobs);
   Say('');
   Say('  results: ' + Csv);
-  var GrowthText: string;
-  var GrowthOk: Boolean:= RunPwshEcho(FGrowthGuard, ['-Compare', FGrowthSnap], False, GrowthText) = 0;
-  Say(TrimRight(GrowthText));
-  System.SysUtils.DeleteFile(FGrowthSnap);
+  var Grown: TArray<string>:= FGrowth.NewDirs;
+  var GrowthOk: Boolean:= Length(Grown) = 0;
+  Say(TDLTempGrowth.Report(Grown));
   var Incomplete: Boolean:= (Length(FMissingInputs) > 0) or (Length(FInputSkips) > 0);
   var Green: Boolean:= (N.Fail = 0) and (N.TimeOut = 0) and GrowthOk and not (FOpt.StrictInputs and Incomplete);
   Result:= if Green then EXIT_GREEN else EXIT_RED;
@@ -994,10 +1000,7 @@ begin
   Say('');
   BuildJobs;
   { H01 growth guard: snapshot now, compare at the end }
-  FGrowthSnap:= TPath.Combine(TPath.GetTempPath, Format('battery-growth-%d.txt', [GetCurrentProcessId]));
-  FGrowthGuard:= TPath.Combine(FRepo, 'tests\autotest\run_battery_temp_growth_guard.ps1');
-  var GrowthText: string;
-  RunPwshEcho(FGrowthGuard, ['-Snapshot', FGrowthSnap], False, GrowthText);
+  FGrowth:= TDLTempGrowth.Create(TDLTempGrowth.DefaultRoots);
   FBeatEvery:= Max(0.0, FOpt.HeartbeatMin);
   FLastBeat:= TStopwatch.StartNew;
   TDLBReport.Banner('BATTERY STARTED', [

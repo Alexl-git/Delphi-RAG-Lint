@@ -473,7 +473,7 @@ begin
     why the transform belongs in this function and not in either caller.
 
     NO EXTRACTOR BUMP. src\diagnostics is outside the hash surface
-    (run_extractor_version_guard: src\parser, src\preprocess, src\index), so this
+    (DLT.T4fs1.ExtractorVersionGuard: src\parser, src\preprocess, src\index), so this
     half ships without a reindex. The indexer's own copy lives in
     DRagLint.Parser.Delphi13.Parse and DOES bill the bump.
 

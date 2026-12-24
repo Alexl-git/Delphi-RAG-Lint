@@ -33,7 +33,7 @@ A runner that cannot share a machine opts out by carrying `# dl:serial: <reason>
 in its first 60 lines. The marker lives in the RUNNER, not in a list in the
 driver, because "I cannot run concurrently" is a property of the runner -- a
 driver-side list would drift the first time someone added one.
-`tests\autotest\run_battery_jobs_guard.ps1` fails if an `lsp_proxy` runner loses
+The DLTester twin `DLT.Ps2604a.BatteryJobsGuard` (area ps2604a; the PowerShell runner run_battery_jobs_guard.ps1 is retired) fails if an `lsp_proxy` runner loses
 its marker, or if the quarantine empties because the regex stopped matching.
 
 Today the quarantine is exactly the three LSP proxy guards, which are documented
@@ -109,16 +109,10 @@ are never executed by the driver:
 
 | File | What it is |
 | --- | --- |
-| `tests/autotest/_manifest_common.ps1` | dot-sourced prologue (`Check`, exe path) for the manifest runners |
-| `tests/lint-store/enclosing-attribution/verify.ps1` | standalone probe for `refs.enclosing_symbol_id` attribution (v0.82 T1) |
-| `tests/preprocess/lib/oracle.ps1` | helper that shells out to the Node preprocessor oracle; dot-sourced by the preprocess runners (Node is a **test-only** dependency -- the shipped exe never calls it) |
 | `tests/textindex/` | the string / caption fixtures of the text index (`messages.pas`, `captions.dfm`, `MSexceptions.sql`); the two design-spike scripts (`--selftest-fts5`, `--selftest-schema`) are retired into the DLTester twin DLT.Ps2514.TextIndex |
 
-Miscounting `_manifest_common.ps1` as a runner is what produced three separate
-runner-count disagreements during Phase 3. It is a helper.
-
-`tests/*.bat` (`run_v0*_doctests.bat`, `run_phase1_e2e.bat`) and `tests/fixtures/T*.bat`
-are older batch harnesses, not part of the PowerShell battery.
+`tests/fixtures/T*.bat` are older batch fixtures, run one by one by the DLTester twin
+`DLT.T5cs2.LegacyCliFixtures`; the compiled `T*.dpr` fixtures and the doctest sections are area `v260ps2610a`.
 
 ## Gotchas a new runner should respect
 

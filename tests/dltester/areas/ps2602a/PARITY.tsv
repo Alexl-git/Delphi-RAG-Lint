@@ -1,0 +1,14 @@
+autotest__run_repo_cli_import_fb_live	I1 DL_FIELDS_INFO verb line n = m = info	TDLPs2602aImportFbLiveTest.TPs2602aImportFbLiveCheck	exe	check-for-check
+autotest__run_repo_cli_import_fb_live	I1 DL_DATASETS_INFO verb line n = m = info	TDLPs2602aImportFbLiveTest.TPs2602aImportFbLiveCheck	exe	check-for-check
+autotest__run_repo_cli_import_fb_live	I1 DL_ENUMVALUES verb line n = m = info	TDLPs2602aImportFbLiveTest.TPs2602aImportFbLiveCheck	exe	check-for-check
+autotest__run_repo_cli_import_fb_live	I1 DL_ERROR_MESSAGES verb line n = m = info	TDLPs2602aImportFbLiveTest.TPs2602aImportFbLiveCheck	exe	check-for-check
+autotest__run_repo_cli_import_fb_live	I1 import exit 0 and DL_FIELDS_INFO > 0	TDLPs2602aImportFbLiveTest.TPs2602aImportFbLiveCheck	exe	check-for-check
+autotest__run_repo_cli_import_fb_live	I2 re-run without --replace -> exit 1	TDLPs2602aImportFbLiveTest.TPs2602aImportFbLiveCheck	exe	check-for-check
+autotest__run_repo_cli_import_fb_live	I3 --replace -> exit 0 and a before-import backup exists	TDLPs2602aImportFbLiveTest.TPs2602aImportFbLiveCheck	exe	check-for-check
+autotest__run_repo_cli_import_fb_live	I3 the backup restores into a third repo with the same counts	TDLPs2602aImportFbLiveTest.TPs2602aImportFbLiveCheck	exe	check-for-check
+autotest__run_repo_cli_seed_live	S1 seed-fb --dry-run -> exit 0, nothing written	TDLPs2602aSeedLiveTest.TPs2602aSeedLiveCheck	exe	check-for-check
+autotest__run_repo_cli_seed_live	S2 seed-fb -> exit 0, fields + datasets filled, source_database set	TDLPs2602aSeedLiveTest.TPs2602aSeedLiveCheck	exe	check-for-check
+autotest__run_repo_cli_seed_live	S3 seed-fb on a filled repo -> exit 1, counts unchanged	TDLPs2602aSeedLiveTest.TPs2602aSeedLiveCheck	exe	check-for-check
+autotest__run_repo_cli_seed_live	S4 refresh-schema --dry-run -> exit 0, counts unchanged	TDLPs2602aSeedLiveTest.TPs2602aSeedLiveCheck	exe	check-for-check
+autotest__run_repo_cli_seed_live	S4b refresh-schema -> exit 0, field count unchanged	TDLPs2602aSeedLiveTest.TPs2602aSeedLiveCheck	exe	check-for-check
+autotest__run_repo_cli_seed_live	S5 the password never appears in any output	TDLPs2602aSeedLiveTest.TPs2602aSeedLiveCheck	exe	check-for-check
