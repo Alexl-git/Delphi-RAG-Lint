@@ -116,7 +116,7 @@ type
     FIsFunc    : Boolean;
     FResultType: string;
   public
-    /// <summary>Creates an empty scope.</summary>
+    /// <summary>Constructor. The scope starts empty.</summary>
     constructor Create;
     /// <summary>Frees the lists.</summary>
     destructor Destroy; override;
@@ -180,18 +180,44 @@ type
     function WriteAtLeast(const W: TLeastWrite; ALeast: Integer): Boolean;
   protected
     /// <summary>The source text of a node.</summary>
+    /// <param name="N">The node; null gives ''.</param>
+    /// <returns>Its text, as written.</returns>
     function Txt(const N: TTSNode): string;
-    /// <summary>A lower-case `name` or `name.member`, '' for anything else.</summary>
+    /// <summary>The variable an expression names.</summary>
+    /// <param name="N">The expression, parentheses allowed.</param>
+    /// <returns>A lower-case `name` or `name.member`, '' for anything else.</returns>
     function PathOf(const N: TTSNode): string;
+    /// <summary>Adds what a routine's header alone declares: the parameters and the result.</summary>
+    /// <param name="AProc">The routine's defProc node.</param>
+    /// <param name="AScope">The scope that takes them.</param>
+    procedure ReadHead(const AProc: TTSNode; AScope: TLeastScope);
     /// <summary>The declarations and writes of a routine; cached.</summary>
+    /// <param name="AProc">Its defProc node.</param>
+    /// <returns>The scope, owned by this prover.</returns>
     function ScopeOf(const AProc: TTSNode): TLeastScope;
-    /// <summary>Every value parameter AIndex of AProc can start with is at least ALeast.</summary>
+    /// <summary>Every value a parameter can start with is at least a bound.</summary>
+    /// <param name="AProc">The routine.</param>
+    /// <param name="AIndex">The parameter's 0-based number.</param>
+    /// <param name="ALeast">The bound.</param>
+    /// <returns>True when that is known.</returns>
     function ParamAtLeast(const AProc: TTSNode; AIndex, ALeast: Integer): Boolean; virtual; abstract;
-    /// <summary>The call ACall in AProc leaves at least ALeast in a slot (Result, or an argument it takes by reference).</summary>
+    /// <summary>A call leaves at least a bound in a slot (Result, or an argument it takes by reference).</summary>
+    /// <param name="AProc">The routine that calls.</param>
+    /// <param name="ACall">The call, or the bare name of a call with no arguments.</param>
+    /// <param name="ACallee">The callee's lower-case name.</param>
+    /// <param name="ASlot">`r` or the 0-based argument number.</param>
+    /// <param name="ALeast">The bound.</param>
+    /// <returns>True when that is known.</returns>
     function CallAtLeast(const AProc, ACall: TTSNode; const ACallee, ASlot: string; ALeast: Integer): Boolean; virtual; abstract;
-    /// <summary>How the callee takes the argument at APos.</summary>
+    /// <summary>How a callee takes an argument.</summary>
+    /// <param name="ACallee">Its lower-case name.</param>
+    /// <param name="APos">The 0-based argument number.</param>
+    /// <returns>By value, by reference, or unknown.</returns>
     function ArgPass(const ACallee: string; APos: Integer): TIndexFactPass; virtual; abstract;
-    /// <summary>The value of a named constant; False when it is none.</summary>
+    /// <summary>The value of a named constant.</summary>
+    /// <param name="AName">The lower-case name.</param>
+    /// <param name="AValue">Its value; 0 when False.</param>
+    /// <returns>False when it is no known integer constant.</returns>
     function ConstOf(const AName: string; out AValue: Integer): Boolean; virtual;
     /// <summary>Starts a new question: restores the reading budget.</summary>
     procedure Restart;
@@ -492,19 +518,28 @@ begin
   for var I: Integer:= 0 to N.ChildCount - 1 do DeclareInline(N.Child(I), AScope);
 end;
 
-function TLeastProver.ScopeOf(const AProc: TTSNode): TLeastScope;
+{ What AProc's header alone declares: the parameters and the result. }
+procedure TLeastProver.ReadHead(const AProc: TTSNode; AScope: TLeastScope);
 var
   Head, TypeN: TTSNode;
+begin
+  Head:= AProc.ChildByField('header');
+  Declare(Head, AScope);
+  TypeN:= Head.ChildByField('type');
+  AScope.IsFunc:= not TypeN.IsNull;
+  AScope.ResultType:= LowerCase(Trim(Txt(TypeN)));
+  if AScope.IsFunc then AScope.Names.Add(WORD_RESULT);
+end;
+
+function TLeastProver.ScopeOf(const AProc: TTSNode): TLeastScope;
+var
+  Head: TTSNode;
 begin
   if FScopes.TryGetValue(AProc.StartByte, Result) then Exit;
   Result:= TLeastScope.Create;
   FScopes.Add(AProc.StartByte, Result);
   Head:= AProc.ChildByField('header');
-  Declare(Head, Result);
-  TypeN:= Head.ChildByField('type');
-  Result.IsFunc:= not TypeN.IsNull;
-  Result.ResultType:= LowerCase(Trim(Txt(TypeN)));
-  if Result.IsFunc then Result.Names.Add(WORD_RESULT);
+  ReadHead(AProc, Result);
   for var I: Integer:= 0 to AProc.ChildCount - 1 do
     if MatchStr(AProc.Child(I).NodeType, ['declVars', 'declConsts']) then Declare(AProc.Child(I), Result);
   DeclareInline(AProc.ChildByField('body'), Result);
@@ -893,6 +928,7 @@ type
     destructor Destroy; override;
     { 'least:S=L?terms' for a slot, '' when not proven }
     function LeastEntry(const AVar, ASlot: string): string;
+    function MayHaveFacts: Boolean;
     function RootScope: TLeastScope;
   end;
 
@@ -910,6 +946,40 @@ begin
   FCalls.Free;
   FParams.Free;
   inherited Destroy;
+end;
+
+{ The routine's text or header can hold an entry at all: what the full scope is read for. }
+function TFactProver.MayHaveFacts: Boolean;
+var
+  Head: TLeastScope;
+  Flat: string;
+
+  function Mentions(const AWords: array of string): Boolean;
+  begin
+    Result:= False;
+    for var S: string in AWords do
+      if ContainsStr(Flat, S) then Exit(True);
+  end;
+
+  { a parameter indexes something, or an integer one comes back to the caller }
+  function ByParam: Boolean;
+  begin
+    Result:= False;
+    for var I: Integer:= 0 to Head.Params.Count - 1 do
+      if ContainsStr(Flat, '[' + Head.Params[I] + ']') or ((Head.ByRef[I] <> ' ') and MatchStr(Head.Types[I], INT_TYPES)) then Exit(True);
+  end;
+
+begin
+  Flat:= LowerCase(Txt(FRoot)).Replace(' ', '').Replace(#13#10, '');
+  if Mentions(['setlength(', 'raise']) or Mentions(LEAVERS) then Exit(True);
+  Head:= TLeastScope.Create;
+  try
+    ReadHead(FRoot, Head);
+    Result:= MatchStr(Head.ResultType, INT_TYPES) or ByParam
+      or ((Head.IsFunc or (Head.Params.Count > 0)) and Mentions([':=[', ':=tarray<']));
+  finally
+    Head.Free;
+  end;
 end;
 
 function TFactProver.RootScope: TLeastScope;
@@ -1058,11 +1128,11 @@ end;
 
 procedure TSizeReader.ReadNoReturn;
 begin
-  if FScope.Opaque or HasWord(FBody, 'exit', High(Cardinal)) then Exit;
+  if FScope.Opaque then Exit;
   for var S: TTSNode in Statements do
     if (S.NodeType = 'raise') or MatchStr(Tight(if S.NodeType = 'exprCall' then S.ChildByField('entity') else S), LEAVERS) then
     begin
-      FOut.Add('nr');
+      if not HasWord(FBody, 'exit', High(Cardinal)) then FOut.Add('nr');
       Exit;
     end;
 end;
@@ -1192,7 +1262,6 @@ begin
   try
     for var S: TTSNode in Statements do
     begin
-      if HasWord(FBody, 'exit', S.StartByte) then Exit;
       Slot:= '';
       if (S.NodeType = 'exprCall') and (Tight(S.ChildByField('entity')) = 'setlength') then
       begin
@@ -1203,6 +1272,7 @@ begin
           Slot:= SlotOf(Name);
         end;
         if (Slot = '') or (CountEvents(FBody, Name) <> 1) then Continue;
+        if HasWord(FBody, 'exit', S.StartByte) then Exit;
         Sz:= SizeText(Args.NamedChild(1));
         if Sz <> '' then FOut.Add('size:' + Slot + '=' + Sz);
         if Plain(Tight(Args.NamedChild(1))) then
@@ -1221,7 +1291,7 @@ begin
       Slot:= SlotOf(Name);
       if Slot = '' then Continue;
       N:= ElementCount(S.ChildByField('rhs'));
-      if (N > 0) and (CountEvents(FBody, Name) = 1) then FOut.Add('size:' + Slot + '=n.' + IntToStr(N));
+      if (N > 0) and (CountEvents(FBody, Name) = 1) and not HasWord(FBody, 'exit', S.StartByte) then FOut.Add('size:' + Slot + '=n.' + IntToStr(N));
     end;
   finally
     Exprs.Free;
@@ -1342,6 +1412,7 @@ begin
   Facts := TList<string>.Create;
   Prover:= TFactProver.Create(AProc, ASrc, AModes);
   try
+    if not Prover.MayHaveFacts then Exit;
     Scope:= Prover.RootScope;
     Reader:= TSizeReader.Create(AProc, ASrc, Scope, Facts);
     Reader.ReadNoReturn;

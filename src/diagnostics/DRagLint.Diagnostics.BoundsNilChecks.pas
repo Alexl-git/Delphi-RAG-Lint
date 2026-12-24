@@ -113,7 +113,7 @@ uses
   , System.StrUtils
   , DRagLint.Core.LiveDocs
   , DRagLint.Core.LintBudget
-  , DRagLint.Index.IndexFacts
+  , DRagLint.Index.IndexFacts  // dl:ok uses-global-census@cfad -- REVIEWED 2026-12-24 IDXFACTS26: IXF_RESULT is the slot letter of the facts format that unit owns; nothing to move
   ;
 
 

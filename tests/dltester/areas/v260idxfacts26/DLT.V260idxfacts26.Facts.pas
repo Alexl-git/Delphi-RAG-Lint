@@ -678,16 +678,18 @@ const
 { The outer routines of CT_USE that hold a finding, as ',A,B,'. }
 function RoutinesHit(const pOut: string): string;
 begin
-  Result:= ',';
+  var Heads: TRegEx:= TRegEx.Create('^procedure (?:\w+\.)?(\w+)');
+  var Names: TArray<string>:= nil;
   var Lines: TArray<string>:= string(CT_USE).Replace(#13, '').Split([#10]);
   for var M: TMatch in TRegEx.Matches(pOut, 'FxUse\.pas:(\d+):\d+.*' + RULE_ID, [roIgnoreCase]) do
     for var I: Integer:= StrToInt(M.Groups[1].Value) - 1 downto 0 do
     begin
-      var H: TMatch:= TRegEx.Match(Lines[I], '^procedure (?:\w+\.)?(\w+)');
+      var H: TMatch:= Heads.Match(Lines[I]);
       if not H.Success then Continue;
-      if not ContainsStr(Result, ',' + H.Groups[1].Value + ',') then Result:= Result + H.Groups[1].Value + ',';
+      if not MatchStr(H.Groups[1].Value, Names) then Names:= Names + [H.Groups[1].Value];
       Break;
     end;
+  Result:= ',' + string.Join(',', Names) + ',';
 end;
 
 { the name of each shape, 'fact_X' for a routine of the facts table }
