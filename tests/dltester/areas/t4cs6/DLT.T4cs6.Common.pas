@@ -122,10 +122,10 @@ type
     /// <param name="pArgs">lint-all arguments without --json.</param>
     /// <returns>The keys in finding order.</returns>
     class function LintKeys(pFx: TC4Fx; const pArgs: array of string): TArray<string>;
-    /// <summary>The check ids of an RCE-style runner (run_v166_RCE1 / RCE2), in runner order: per rule the firing-controls check, one fire check per FIRE line of the fixture and the silent-elsewhere check; then the default-run check per rule; then the catalog check per rule; then, when asked, the dropped-rule check.</summary>
+    /// <summary>The check ids of an RCE-style runner (run_v166_RCE1 / RCE2), in runner order: per rule the firing-controls check, one fire check per FIRE line of the fixture and the silent-elsewhere check; then the default-run check per rule; then the catalog check per rule; then, when asked, the check of the rule 1.66 dropped and 2.6 brought back.</summary>
     /// <param name="pFixRel">Repo-relative fixture folder.</param>
     /// <param name="pRules">The rules the runner checks.</param>
-    /// <param name="pGone">True when the runner also checks that createprocess-unquoted-path stays dropped.</param>
+    /// <param name="pGone">True to check createprocess-unquoted-path too: 1.66 dropped it, 2.6 brought it back as a coded rule, OFF by default.</param>
     /// <returns>The ids.</returns>
     class function RceIds(const pFixRel: string; const pRules: array of TRceRule; pGone: Boolean): TArray<string>;
     /// <summary>Runs an RCE-style runner: copies the fixture, indexes it, and records every check of RceIds.</summary>
@@ -133,7 +133,7 @@ type
     /// <param name="pTag">Scratch folder tag.</param>
     /// <param name="pFixRel">Repo-relative fixture folder.</param>
     /// <param name="pRules">The rules the runner checks.</param>
-    /// <param name="pGone">True when the runner also checks that createprocess-unquoted-path stays dropped.</param>
+    /// <param name="pGone">True to check createprocess-unquoted-path too: 1.66 dropped it, 2.6 brought it back as a coded rule, OFF by default.</param>
     class procedure RceRun(pRec: TC4Rec; const pTag, pFixRel: string; const pRules: array of TRceRule; pGone: Boolean);
   end;
 
@@ -306,7 +306,7 @@ begin
 end;
 
 const
-  ID_GONE = 'createprocess-unquoted-path (#19) stays dropped: unsafe-shellexecute owns it';
+  ID_GONE = 'createprocess-unquoted-path (#19), dropped in 1.66, is a coded rule since 2.6 and OFF by default: rce1 draws none in a plain lint-all';
 
 function IdHas(const pRule: string): string;
 begin
@@ -329,7 +329,7 @@ begin
   Result:= 'rules lists ' + pRule.Id + ' as ' + pRule.Cat + ' ' + pRule.Sev + ', default_enabled=' + (if pRule.On_ then 'true' else 'false');
 end;
 
-class function TT4cs6.RceIds(const pFixRel: string; const pRules: array of TRceRule; pGone: Boolean): TArray<string>;  // dl:ok boolean-flag-parameter@d897 -- REVIEWED 2026-12-06 DTEST4C: mirrors the one extra check of run_v166_RCE1 (createprocess-unquoted-path stays dropped); a second routine would copy the whole RCE run
+class function TT4cs6.RceIds(const pFixRel: string; const pRules: array of TRceRule; pGone: Boolean): TArray<string>;  // dl:ok boolean-flag-parameter@d897 -- REVIEWED 2026-12-06 DTEST4C: mirrors the one extra check of run_v166_RCE1 (createprocess-unquoted-path); a second routine would copy the whole RCE run
 begin
   Result:= nil;
   for var R: TRceRule in pRules do
@@ -393,7 +393,17 @@ begin
           and (SameText(Str(Row, 'default_enabled'), (if R.On_ then 'true' else 'false'))), R.Id);
       end;
       if pGone then
-        pRec.Add(ID_GONE, RuleCount(Cat, 'createprocess-unquoted-path') = 0, 'listed');
+      begin
+        const CREATE_PROCESS_RULE = 'createprocess-unquoted-path';
+        var Row: TJSONObject:= RuleRow(Cat, CREATE_PROCESS_RULE);
+        var Mine: Integer:= 0;
+        for var K: string in All do
+          if K.EndsWith(' ' + CREATE_PROCESS_RULE, True) then
+            Inc(Mine);
+        pRec.Add(ID_GONE, (RuleCount(Cat, CREATE_PROCESS_RULE) = 1) and (Str(Row, 'category') = 'bug-patterns')
+          and SameText(Str(Row, 'default_enabled'), 'false') and (Mine = 0),
+          Format('rows %d, category %s, default_enabled %s, findings %d', [RuleCount(Cat, CREATE_PROCESS_RULE), Str(Row, 'category'), Str(Row, 'default_enabled'), Mine]));
+      end;
     finally
       Cat.Free;
     end;
