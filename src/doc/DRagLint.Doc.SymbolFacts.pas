@@ -1007,6 +1007,7 @@ end;
 //     up to 8 hops and stops dead at the first exprDot, while this one admits
 //     exactly one leading exprDot over an exprSubscript and at most two
 //     subscript hops. Same claim, two shapes; see the D4 helper's comment.
+//     `@F := X` (a store into a procedural field) is the bare `F := X`.
 //   - 'exprCall' whose entity is 'Inc'/'Dec': the first argument, if a bare
 //     identifier, is a WRITE (the mutating-intrinsic rule); any further
 //     argument (Inc/Dec's optional step N) and the callee identifier itself
@@ -1154,6 +1155,9 @@ begin
   begin
     Lhs:= N.ChildByField('lhs');
     Rhs:= N.ChildByField('rhs');
+    { 2.6 ATASSIGN26: `@FMethod := @X` stores into FMethod, as `FMethod := X` does }
+    if (not Lhs.IsNull) and (Lhs.NodeType = 'exprUnary') and (Lhs.ChildByField('operator').NodeType = 'kAt')
+       and (Lhs.ChildByField('operand').NodeType = 'identifier') then Lhs:= Lhs.ChildByField('operand');
     if (not Lhs.IsNull) and (Lhs.NodeType = 'identifier') then
       MarkWrite(Lhs)
     else

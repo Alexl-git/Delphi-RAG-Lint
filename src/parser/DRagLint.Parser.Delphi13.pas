@@ -1708,6 +1708,41 @@ begin
   AState.EmitRef('member-access', FORIN_CURRENT, Iter, Enum);
 end;
 
+{ 2.6 ATASSIGN26: is AName a parameter, a local or Result of the routine being walked, or of one it is nested in?
+  EmitRoutineLocals ran before the body walk, so their symbols are there. Only asked for an `@X := v`. }
+function IsRoutineOwnName(const AName: string; const AState: TWalkState): Boolean;
+begin
+  if SameText(AName, 'Result') then Exit(True);
+  var Rows: TArray<TSymbol>:= AState.Symbols.List; { no record copy per row }
+  var Routine: Integer:= AState.CurrentRoutineIdx;
+  while (Routine >= 0) and (Rows[Routine].Kind in [skProcedure..skDestructor]) do
+  begin
+    for var I: Integer:= AState.Symbols.Count - 1 downto Routine + 1 do
+      if (Rows[I].ParentId = Routine) and (Rows[I].Kind in [skParam, skLocalVar]) and SameText(Rows[I].Name, AName) then Exit(True);
+    Routine:= Integer(Rows[Routine].ParentId);
+  end;
+  Result:= False;
+end;
+
+{ 2.6 ATASSIGN26: `@G := @X`, `@FMethod := GetProcAddress(..)`, `@Self.FMethod := v` store INTO the procedural variable:
+  the operand is the assignment's target, as in `G := X`. Its bare or Self-qualified operand node; the null node for any other
+  left side, and for a name of the routine's own (IsRoutineOwnName), whose row stays the read of an address. }
+function ProcVarStoreTarget(const ALhs: TTSNode; const AState: TWalkState): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  if ALhs.IsNull or (ALhs.NodeType <> 'exprUnary') or (ALhs.ChildByField('operator').NodeType <> 'kAt') then Exit;
+  var Target: TTSNode:= ALhs.ChildByField('operand');
+  if Target.IsNull then Exit;
+  if Target.NodeType = 'identifier' then
+  begin
+    if IsRoutineOwnName(Trim(NodeText(Target, AState.Source)), AState) then Exit;
+    Exit(Target);
+  end;
+  if Target.NodeType <> 'exprDot' then Exit;
+  var Base: TTSNode:= Target.ChildByField('lhs');
+  if (not Base.IsNull) and (Base.NodeType = 'identifier') and SameText(Trim(NodeText(Base, AState.Source)), 'Self') then Result:= Target;
+end;
+
 procedure EmitExpressionIdentReads(const ANode: TTSNode; const AState: TWalkState);
 
   procedure ReadField(const AField: string);
@@ -5629,6 +5664,11 @@ begin
     if NodeType = 'assignment' then
     begin
       var Lhs:= ANode.ChildByField('lhs');
+      { 2.6 ATASSIGN26: `@G := v` writes G. The target takes the place of the whole left side, which is then not walked:
+        its walk would add the read of an address back. }
+      var StoreTarget: TTSNode:= ProcVarStoreTarget(Lhs, AState);
+      var WholeLhs: TTSNode:= Lhs;
+      if not StoreTarget.IsNull then Lhs:= StoreTarget;
       { `Self.X := v` WRITES X (2026-09-28, INBOX-self-qualified-field-write-
         indexed-as-read). The exprDot case's ref-gap D branch emits the member of
         every `Self.X` as a READ, whichever side of `:=` it is on, so this left
@@ -5668,8 +5708,8 @@ begin
       for i:= 0 to ANode.NamedChildCount - 1 do
       begin
         var Child:= ANode.NamedChild(i);
-        { the Self.X left side was fully emitted above }
-        if SelfMemberLhs and (Child.StartByte = Lhs.StartByte) and (Child.EndByte = Lhs.EndByte) then Continue;
+        { the Self.X left side was fully emitted above, and so was the target of `@X := v` }
+        if (SelfMemberLhs or not StoreTarget.IsNull) and (Child.StartByte = WholeLhs.StartByte) and (Child.EndByte = WholeLhs.EndByte) then Continue;
         Walk(Child, AState, AParentSymbolIdx, AParentQualifiedName);
       end;
       Exit;
@@ -6733,6 +6773,9 @@ begin
   end;
   SetFieldMode(Lhs, Mode); { 1.65 X18: `FX := v`, `Self.FX := v` }
   for var I:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I), AParams);
+  { 2.6 ATASSIGN26: `@FX := v` stores into FX; Visit has just marked its operand as an address taken }
+  var StoreTarget: TTSNode:= ProcVarStoreTarget(Lhs, FState);
+  if not StoreTarget.IsNull then SetFieldMode(StoreTarget, Mode);
   { X6-3 }
   if Name.IsNull or Rhs.IsNull then Exit;
   var R:= Unparen(Rhs);
