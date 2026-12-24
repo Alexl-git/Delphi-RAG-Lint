@@ -33,7 +33,7 @@ A runner that cannot share a machine opts out by carrying `# dl:serial: <reason>
 in its first 60 lines. The marker lives in the RUNNER, not in a list in the
 driver, because "I cannot run concurrently" is a property of the runner -- a
 driver-side list would drift the first time someone added one.
-`tests\autotest\run_battery_jobs_guard.ps1` fails if an `lsp_proxy` runner loses
+The DLTester twin `DLT.Ps2604a.BatteryJobsGuard` (area ps2604a; the PowerShell runner run_battery_jobs_guard.ps1 is retired) fails if an `lsp_proxy` runner loses
 its marker, or if the quarantine empties because the regex stopped matching.
 
 Today the quarantine is exactly the three LSP proxy guards, which are documented
