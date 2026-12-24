@@ -86,6 +86,19 @@ type
     /// <returns>By kind: paradox W_FMTMEMO_RAW (8.2: Formatted Memo as raw bytes), excel W_MIXED_COLUMN (8.4); none
     /// for the others. A descriptor may override it.</returns>
     function ExpectedWarnings: TArray<string>; virtual;
+    /// <summary>Columns of the table the write groups write. A kind whose target refuses a type of the common sample
+    /// (excel: blob) overrides the four sample functions; the wire types must be the ones it reads back.</summary>
+    /// <returns>PmConfSampleColumns.</returns>
+    function SampleColumns: TArray<TPipeModColumn>; virtual;
+    /// <summary>Rows of SampleColumns; at least 7 (three batches of two and a rest).</summary>
+    /// <returns>PmConfSampleRows.</returns>
+    function SampleRows: TArray<TPipeModRow>; virtual;
+    /// <summary>Columns of the written table without a key.</summary>
+    /// <returns>PmConfNoKeyColumns.</returns>
+    function NoKeyColumns: TArray<TPipeModColumn>; virtual;
+    /// <summary>Rows of NoKeyColumns.</summary>
+    /// <returns>PmConfNoKeyRows.</returns>
+    function NoKeyRows: TArray<TPipeModRow>; virtual;
     /// <summary>Spec of a table.</summary>
     /// <param name="pName">Table.</param>
     /// <returns>The spec.</returns>
@@ -830,6 +843,26 @@ end;
 function PmConfNoKeyColumns: TArray<TPipeModColumn>;
 begin
   Result := [PmConfColumn('A', pwI32), PmConfColumn('B', pwText)];
+end;
+
+function TPmConfFixture.SampleColumns: TArray<TPipeModColumn>;
+begin
+  Result := PmConfSampleColumns;
+end;
+
+function TPmConfFixture.SampleRows: TArray<TPipeModRow>;
+begin
+  Result := PmConfSampleRows;
+end;
+
+function TPmConfFixture.NoKeyColumns: TArray<TPipeModColumn>;
+begin
+  Result := PmConfNoKeyColumns;
+end;
+
+function TPmConfFixture.NoKeyRows: TArray<TPipeModRow>;
+begin
+  Result := PmConfNoKeyRows;
 end;
 
 function PmConfNoKeyRows: TArray<TPipeModRow>;

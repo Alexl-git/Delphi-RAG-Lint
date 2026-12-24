@@ -1018,6 +1018,9 @@ uses
   DLT.Ps2512.UriHandler in 'areas\ps2512\DLT.Ps2512.UriHandler.pas',
   DLT.Ps2512.ProtocolVerb in 'areas\ps2512\DLT.Ps2512.ProtocolVerb.pas',
   DLT.Area.Ps2513 in 'areas\ps2513\DLT.Area.Ps2513.pas',
+  DLT.Area.V260fieldimp26 in 'areas\v260fieldimp26\DLT.Area.V260fieldimp26.pas',
+  DLT.V260fieldimp26.TextSize in 'areas\v260fieldimp26\DLT.V260fieldimp26.TextSize.pas',
+  DLT.V260fieldimp26.ExcelWrite in 'areas\v260fieldimp26\DLT.V260fieldimp26.ExcelWrite.pas',
   DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas';
 
 const

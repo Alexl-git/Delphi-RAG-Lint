@@ -177,7 +177,7 @@
       "type": "cli",
       "verb": "repo",
       "sub": "import-fields",
-      "usage": "drag-lint repo import-fields --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]] [--table-prefix <P>] [--zone <Z>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (experimental: fill or refresh the repository from the tables a data module describes (cap field-meta: csv, excel, paradox): the same change set as refresh-schema, dry run by default; names normalised to UPPER_CASE identifiers; no row data moves; a kind without field-meta, e.g. firebird, is refused E_CAP_MISSING; exit 0 done, 1 failure, 2 refused)",
+      "usage": "drag-lint repo import-fields --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]] [--table-prefix <P>] [--zone <Z>] [--text-size <T.F|DOMAIN>=<n|text|none>[,...]] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (experimental: fill or refresh the repository from the tables a data module describes (cap field-meta: csv, excel, paradox): the same change set as refresh-schema, dry run by default; names normalised to UPPER_CASE identifiers; no row data moves; a kind without field-meta, e.g. firebird, is refused E_CAP_MISSING; exit 0 done, 1 failure, 2 refused)",
       "flags": [
         {
           "name": "--kind",
@@ -212,6 +212,11 @@
           "name": "--zone",
           "arg": "<Z>",
           "summary": "the time zone the imported date and timestamp data will get, recorded in the provenance; default: the station's."
+        },
+        {
+          "name": "--text-size",
+          "arg": "<T.F|DOMAIN>=<n|text|none>",
+          "summary": "make a text column (or every text column of a domain) VARCHAR(n) or BLOB text; saved with --apply, so later imports keep it; none removes it."
         },
         {
           "name": "--repo",

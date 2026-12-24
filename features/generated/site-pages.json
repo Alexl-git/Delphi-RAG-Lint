@@ -312,7 +312,7 @@
     "version": "2.4.0"
   },
   "features/data-modules.md": {
-    "hash": "6a6722a0c59000b9910aaca00d1832029137eae478fec32afa0739fa5a7c1540",
+    "hash": "010eb561b4025ad230a9e975d8ea722ece55b18f89e3ad79433ac39e67c30d9f",
     "version": "2.4.0"
   },
   "features/data-shape-rules.md": {
@@ -512,7 +512,7 @@
     "version": "2.4.0"
   },
   "features/field-repository.md": {
-    "hash": "8361f5d406b2a054fef9472a21d31cf9a1c1439aa45bace069fb2497d153588d",
+    "hash": "d3b8eebb2d63b1e6251e6bc8d98ea68b90134562b297b5d5df1d05d18d4b1337",
     "version": "2.4.0"
   },
   "features/fieldrepo-describe.md": {

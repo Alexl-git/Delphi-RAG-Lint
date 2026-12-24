@@ -611,8 +611,8 @@ the same family as the plain table view: one set of column properties, the extra
 
 ```
 drag-lint repo import-fields --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin]
-  [--table <T>[,...]] [--table-prefix <P>] [--zone <Z>] (--repo <file> | --project <project file>)
-  [--apply | --select <id file>] [--json]
+  [--table <T>[,...]] [--table-prefix <P>] [--zone <Z>] [--text-size <T.F|DOMAIN>=<n|text|none>[,...]]
+  (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]
 ```
 
 fills (empty repository) or refreshes the repository from the tables a data module describes -- a Paradox folder, a
@@ -645,7 +645,20 @@ inserts and updates, unchecked deletes, `--apply` / `--select`. No row data move
   writes these hand-kept columns.
 * **Exit codes.** 0 done (a dry run included), 1 failure, 2 refused (`repo import-fields: REFUSED <code> <kind> <table>: <message>`), 3 unknown flag.
 
-* **Not built yet (2.5).** (a) A per-column override of the text bucket (`VARCHAR(n)` vs `BLOB SUB_TYPE TEXT`): the shape (a `--text-size <TABLE>.<FIELD>=<n|text>` flag or a `--type-file`, and whether it survives a refresh) is an open owner / ORM question. (b) Reporting an existing non-conforming generator and offering rename / reuse: import-fields moves no rows, so the check belongs to the migration / `repo regen-build` step. (c) Excel `display_format` / `width` keys come with the XLSXMETA25 row. (d) The `data modules` listing does not print the protocol `rev` of each module yet.
+* **Text sizes (2.6).** `--text-size <TABLE>.<FIELD>=<n>` makes a text column `VARCHAR(n)` (1 to 8191 characters), `=text`
+  makes it `BLOB SUB_TYPE TEXT`, in place of the measured type. A domain name in place of `<TABLE>.<FIELD>` sizes every
+  text column whose `DOMAIN_NAME` in the repository is that domain, and the domain itself. Repeat the flag or separate
+  with commas.
+  * Table and field are the repository names (`--table-prefix` included), in any case.
+  * `<TABLE>.<FIELD>` wins over the domain; such a column is then written with its own type, not the domain's.
+  * `--apply` / `--select` save the sizes in the repository (`DL_META`), and later imports without the flag keep them; a
+    dry run saves nothing. `=none` removes a saved size.
+  * An unknown table (`E_NO_TABLE`), field (`E_NO_COLUMN`) or domain (`E_NO_DOMAIN`), a column that is not text, a key
+    column as `text` or a bad size (`E_TEXT_SIZE`) is refused by name and nothing is written.
+  * `W_TEXT_SIZE` warns when the size is shorter than the source text, and when tables outside the run use the domain.
+* **Existing generators (2.6).** The import plans `GEN_<TABLE>_<FIELD>` for an autoincrement column. When the repository
+  already names another generator for that field, `W_GENERATOR_NAME` reports it, the name stays and no second generator is
+  planned. A generator in `DL_GENERATORS` whose name only looks like the table's is reported too. Nothing is renamed.
 
 ## Reading a form
 

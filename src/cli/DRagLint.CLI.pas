@@ -2128,6 +2128,7 @@ begin
     else if (A = '--conn-env') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--table-prefix') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--zone') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
+    else if (A = '--text-size') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i) { 2.6 FIELDIMP26 }
     else if (A = '--password-stdin') and (Result.Command = 'repo') then { switch, read from ParamStr }
     else if (A = '--dataset') and (i < ParamCount) then Inc(i) // repo read-dfm: DRagLint.CLI.RepoDfm reads it from ParamStr
     else if (A = '--select') and (i < ParamCount) then Inc(i) // repo seed-fb / refresh-schema: the change-set id file, read from ParamStr

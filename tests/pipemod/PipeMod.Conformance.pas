@@ -198,6 +198,9 @@ type
     function ReadOf(const pTable: string; pBatchRows: Integer = PM_DEFAULT_BATCH_ROWS): TPipeModRead;
     function Checksum(const pClient: TPmConfClient; const pTable: string; pBatchRows: Integer): TJSONObject;
     function CountRows(const pClient: TPmConfClient; const pTable: string): Int64;
+    function FinishTarget(const pClient: TPmConfClient; out pWhy: string): Boolean;
+    function WrittenChain(const pFaults: TPmConfFaults; const pClient: TPmConfClient; const pDir, pTable: string): string;
+    function SampleHasBlob: Boolean;
     function CompareRows(const pSpec: TPmConfTableSpec; const pRows: TArray<TPipeModRow>; pFirstRow: Int64;
       out pDetail: string): Boolean;
     function CompareSample(const pRows: TArray<TPipeModRow>; const pExpected: TArray<TPipeModRow>;
@@ -848,6 +851,59 @@ begin
   Result := if IsMsg(VReply, PM_T_COUNTED) then PmInt(VReply, 'rows', -1) else -1;
 end;
 
+{ a kind with the finish cap (excel) shows what was written only after `finish`; the others need nothing }
+function TPmConformance.FinishTarget(const pClient: TPmConfClient; out pWhy: string): Boolean;
+var
+  VReply: TJSONObject;
+begin
+  pWhy := '';
+  if not HasCap(PM_CAP_FINISH) then
+    Exit(True);
+  VReply := pClient.RequestText('{"t":"finish"}');
+  Result := IsMsg(VReply, PM_T_FINISHED);
+  if not Result then
+    pWhy := 'finish: ' + Why(VReply, pClient);
+end;
+
+{ the checksum chain of a table the write session pClient wrote into pDir, else why there is none: asked in that session,
+  or -- a kind with the finish cap, whose write session reads nothing -- after finish in a read session of its own }
+function TPmConformance.WrittenChain(const pFaults: TPmConfFaults; const pClient: TPmConfClient; const pDir,
+  pTable: string): string;
+var
+  VReader: TPmConfClient;
+  VWhy: string;
+
+  function ChainOf(const pOn: TPmConfClient): string;
+  var
+    VReply: TJSONObject;
+  begin
+    VReply := Checksum(pOn, pTable, RESUME_BATCH);
+    Result := if IsMsg(VReply, PM_T_CHECKSUMMED) then PmStr(VReply, 'chain') else Why(VReply, pOn);
+  end;
+
+begin
+  if not HasCap(PM_CAP_FINISH) then
+    Exit(ChainOf(pClient));
+  if not FinishTarget(pClient, VWhy) then
+    Exit(VWhy);
+  try
+    if not StartRead(pFaults, VReader, VWhy, FFixture.ReadBackConn(pDir)) then
+      Exit(VWhy);
+    Result := ChainOf(VReader);
+    VReader.Close;
+  finally
+    FreeAndNil(VReader);
+  end;
+end;
+
+function TPmConformance.SampleHasBlob: Boolean;
+begin
+  for var VColumn in FFixture.SampleColumns do
+    if VColumn.Wire = pwBlob then
+      Exit(True);
+  Result := False;
+end;
+
 function TPmConformance.CompareRows(const pSpec: TPmConfTableSpec; const pRows: TArray<TPipeModRow>;
   pFirstRow: Int64; out pDetail: string): Boolean;
 var
@@ -1255,7 +1311,7 @@ begin
     pSink.Skip('*', 'the kind lacks the finish capability');
     Exit;
   end;
-  VBatches := PmConfEncodeBatches(PmConfSampleColumns, PmConfSampleRows, WRITE_BATCH);
+  VBatches := PmConfEncodeBatches(FFixture.SampleColumns, FFixture.SampleRows, WRITE_BATCH);
   VDir := NewDir('finish');
   VFirstSha := '';
   VInfo := Default(TPipeModFinishInfo);
@@ -1267,7 +1323,7 @@ begin
     Exit;
   end;
   try
-    VOk := BeginWrite(VClient, SAMPLE, PmConfSampleColumns, 0, '', VWhy);
+    VOk := BeginWrite(VClient, SAMPLE, FFixture.SampleColumns, 0, '', VWhy);
     VRows := 0;
     for var VBatch in VBatches do
       if VOk then
@@ -1717,7 +1773,7 @@ var
   VInfo: TPipeModTableInfo;
   VFaults: TPmConfFaults;
 begin
-  VBatches := PmConfEncodeBatches(PmConfSampleColumns, PmConfSampleRows, WRITE_BATCH);
+  VBatches := PmConfEncodeBatches(FFixture.SampleColumns, FFixture.SampleRows, WRITE_BATCH);
   { W1: write, acks, write-done, count, read back }
   VDir := NewDir('write');
   if not StartWrite(pFaults, VDir, 'conf-w1', VClient, VWhy) then
@@ -1729,7 +1785,7 @@ begin
     Exit;
   end;
   try
-    VOk := BeginWrite(VClient, SAMPLE, PmConfSampleColumns, 0, '', VWhy);
+    VOk := BeginWrite(VClient, SAMPLE, FFixture.SampleColumns, 0, '', VWhy);
     pSink.Add('write-ready', VOk, VWhy);
     VAcksOk := VOk;
     VRows := 0;
@@ -1751,10 +1807,15 @@ begin
     VEnd.AddPair('batches', TJSONNumber.Create(Length(VBatches)));
     VEnd.AddPair('chain', PmConfChainOf(SAMPLE, VBatches, 0, High(VBatches)));
     VReply := VClient.Request(VEnd);
-    pSink.Add('write-done', IsMsg(VReply, PM_T_WRITE_DONE) and (PmInt(VReply, 'rows', -1) = Length(PmConfSampleRows)),
+    pSink.Add('write-done', IsMsg(VReply, PM_T_WRITE_DONE) and (PmInt(VReply, 'rows', -1) = Length(FFixture.SampleRows)),
       Why(VReply, VClient));
     VRows := CountRows(VClient, SAMPLE);
-    pSink.Add('count-after-write', VRows = Length(PmConfSampleRows), Format('count %d', [VRows]));
+    pSink.Add('count-after-write', VRows = Length(FFixture.SampleRows), Format('count %d', [VRows]));
+    if HasCap(PM_CAP_FINISH) then
+    begin
+      VOk := FinishTarget(VClient, VDetail);
+      pSink.Add('finish-before-read-back', VOk, VDetail);
+    end;
     VClient.Close;
   finally
     FreeAndNil(VClient);
@@ -1767,10 +1828,10 @@ begin
       if VOk then
       begin
         VInfo := PmTableInfoFromJson(VReply);
-        VOk := Length(VInfo.Columns) = Length(PmConfSampleColumns);
-        for var c := 0 to Min(High(VInfo.Columns), High(PmConfSampleColumns)) do
-          VOk := VOk and (VInfo.Columns[c].Name = PmConfSampleColumns[c].Name) and
-            (VInfo.Columns[c].Wire = PmConfSampleColumns[c].Wire);
+        VOk := Length(VInfo.Columns) = Length(FFixture.SampleColumns);
+        for var c := 0 to Min(High(VInfo.Columns), High(FFixture.SampleColumns)) do
+          VOk := VOk and (VInfo.Columns[c].Name = FFixture.SampleColumns[c].Name) and
+            (VInfo.Columns[c].Wire = FFixture.SampleColumns[c].Wire);
         VDetail := 'the read-back columns differ from the written ones';
       end;
       pSink.Add('read-back-types', VOk, VDetail);
@@ -1778,7 +1839,7 @@ begin
       VOk := VRead.Done;
       VDetail := VRead.ErrorCode + ' ' + VRead.Failure;
       if VOk then
-        VOk := CompareSample(VRead.Rows, PmConfSampleRows, PmConfSampleColumns, VDetail);
+        VOk := CompareSample(VRead.Rows, FFixture.SampleRows, FFixture.SampleColumns, VDetail);
       pSink.Add('read-back-values', VOk, VDetail);
       VClient.Close;
     finally
@@ -1801,7 +1862,7 @@ begin
     if pFaults.Conn <> '' then
       VFaults.Conn := Copy(pFaults.Conn, 1, Length(pFaults.Conn) - 1) + ',' + Copy(VRefusal, 2, MaxInt);
     if StartWrite(VFaults, NewDir('erow'), 'conf-w2', VClient, VWhy) and
-      BeginWrite(VClient, SAMPLE, PmConfSampleColumns, 0, '', VWhy) then
+      BeginWrite(VClient, SAMPLE, FFixture.SampleColumns, 0, '', VWhy) then
       try
         VOk := SendAcked(VClient, VBatches[0], VWhy) and SendAcked(VClient, VBatches[1], VWhy);
         VClient.SendBatch(VBatches[2]);
@@ -1822,7 +1883,7 @@ begin
   end;
   { W3: the host is killed after ack 1: a new session of the job finds exactly batches 0..1 }
   VDir := NewDir('kill');
-  VOk := KilledAfterTwoAcks(pFaults, VDir, 'conf-w3', SAMPLE, PmConfSampleColumns, VBatches, VWhy);
+  VOk := KilledAfterTwoAcks(pFaults, VDir, 'conf-w3', SAMPLE, FFixture.SampleColumns, VBatches, VWhy);
   if VOk and StartWrite(pFaults, VDir, 'conf-w3', VClient, VWhy) then
     try
       VRows := CountRows(VClient, SAMPLE);
@@ -1842,11 +1903,11 @@ begin
     try
       for var VCase := 0 to 1 do
       begin
-        VOk := BeginWrite(VClient, if VCase = 0 then SAMPLE else SAMPLE + '2', PmConfSampleColumns, 0, '', VWhy);
+        VOk := BeginWrite(VClient, if VCase = 0 then SAMPLE else SAMPLE + '2', FFixture.SampleColumns, 0, '', VWhy);
         for var VBatch in VBatches do
           VOk := VOk and SendAcked(VClient, VBatch, VWhy);
         VEnd := PmMessage(PM_T_WRITE_END);
-        VEnd.AddPair('rows', TJSONNumber.Create(Length(PmConfSampleRows) + (if VCase = 0 then 1 else 0)));
+        VEnd.AddPair('rows', TJSONNumber.Create(Length(FFixture.SampleRows) + (if VCase = 0 then 1 else 0)));
         VEnd.AddPair('batches', TJSONNumber.Create(Length(VBatches)));
         VEnd.AddPair('chain', if VCase = 0 then PmConfChainOf(SAMPLE, VBatches, 0, High(VBatches)) else ZeroChain);
         VReply := VClient.Request(VEnd);
@@ -1884,7 +1945,7 @@ var
   var
     VC: TPmConfClient;
   begin
-    Result := StartWrite(pFaults, pDir, pJob, VC, pWhyCut) and BeginWrite(VC, SAMPLE, PmConfSampleColumns, 0, '',
+    Result := StartWrite(pFaults, pDir, pJob, VC, pWhyCut) and BeginWrite(VC, SAMPLE, FFixture.SampleColumns, 0, '',
       pWhyCut) and SendAcked(VC, VBatches[0], pWhyCut) and SendAcked(VC, VBatches[1], pWhyCut);
     try
       if Result then
@@ -1900,7 +1961,6 @@ var
   var
     VC: TPmConfClient;
     VW: string;
-    VChecked: TJSONObject;
   begin
     pChain := '';
     pHow := '';
@@ -1912,17 +1972,16 @@ var
         if VCount = VJournalRows then
         begin
           pHow := Format('count %d = journal: resumed at batch 2', [VCount]);
-          Result := WriteTable(VC, SAMPLE, PmConfSampleColumns, VBatches, 2, VJournal, VW);
+          Result := WriteTable(VC, SAMPLE, FFixture.SampleColumns, VBatches, 2, VJournal, VW);
         end
         else
         begin
           VReply := VC.RequestText('{"t":"truncate","table":"' + SAMPLE + '"}');
           pHow := Format('count %d <> journal %d: truncate (%s), count %d, reloaded from 0', [VCount, VJournalRows,
             PmMessageName(VReply), CountRows(VC, SAMPLE)]);
-          Result := IsMsg(VReply, PM_T_TRUNCATED) and WriteTable(VC, SAMPLE, PmConfSampleColumns, VBatches, 0, '', VW);
+          Result := IsMsg(VReply, PM_T_TRUNCATED) and WriteTable(VC, SAMPLE, FFixture.SampleColumns, VBatches, 0, '', VW);
         end;
-        VChecked := Checksum(VC, SAMPLE, RESUME_BATCH);
-        pChain := if IsMsg(VChecked, PM_T_CHECKSUMMED) then PmStr(VChecked, 'chain') else Why(VChecked, VC);
+        pChain := WrittenChain(pFaults, VC, pDir, SAMPLE);
         VC.Close;
       end;
       if VW <> '' then
@@ -1933,31 +1992,31 @@ var
   end;
 
 begin
-  VBatches := PmConfEncodeBatches(PmConfSampleColumns, PmConfSampleRows, RESUME_BATCH);
-  VNoKey := PmConfEncodeBatches(PmConfNoKeyColumns, PmConfNoKeyRows, RESUME_BATCH);
+  VBatches := PmConfEncodeBatches(FFixture.SampleColumns, FFixture.SampleRows, RESUME_BATCH);
+  VNoKey := PmConfEncodeBatches(FFixture.NoKeyColumns, FFixture.NoKeyRows, RESUME_BATCH);
   VJournalRows := PmConfRowsOf(VBatches, 0, 1);
   VJournal := PmConfChainOf(SAMPLE, VBatches, 0, 1);
   { R0: the uninterrupted run every resumed one must equal }
   VChainA := '';
   VChainNk := '';
-  if StartWrite(pFaults, NewDir('resume-a'), 'conf-ra', VClient, VWhy) then
+  VDir := NewDir('resume-a');
+  if StartWrite(pFaults, VDir, 'conf-ra', VClient, VWhy) then
     try
-      VOk := WriteTable(VClient, SAMPLE, PmConfSampleColumns, VBatches, 0, '', VWhy) and
-        WriteTable(VClient, NOKEY_SAMPLE, PmConfNoKeyColumns, VNoKey, 0, '', VWhy);
-      VReply := Checksum(VClient, SAMPLE, RESUME_BATCH);
-      if VOk and IsMsg(VReply, PM_T_CHECKSUMMED) then
-        VChainA := PmStr(VReply, 'chain');
-      VReply := Checksum(VClient, NOKEY_SAMPLE, RESUME_BATCH);
-      if VOk and IsMsg(VReply, PM_T_CHECKSUMMED) then
-        VChainNk := PmStr(VReply, 'chain');
+      VOk := WriteTable(VClient, SAMPLE, FFixture.SampleColumns, VBatches, 0, '', VWhy) and
+        WriteTable(VClient, NOKEY_SAMPLE, FFixture.NoKeyColumns, VNoKey, 0, '', VWhy);
+      if VOk then
+      begin
+        VChainA := WrittenChain(pFaults, VClient, VDir, SAMPLE);
+        VChainNk := WrittenChain(pFaults, VClient, VDir, NOKEY_SAMPLE);
+      end;
       VClient.Close;
     finally
       FreeAndNil(VClient);
     end
   else
     FreeAndNil(VClient);
-  pSink.Add('uninterrupted', (VChainA <> '') and (VChainNk <> '') and (VChainA = PmConfChainOf(SAMPLE, VBatches, 0,
-    High(VBatches))), VWhy + ' chain ' + VChainA + ' vs host ' + PmConfChainOf(SAMPLE, VBatches, 0, High(VBatches)));
+  pSink.Add('uninterrupted', (VChainA = PmConfChainOf(SAMPLE, VBatches, 0, High(VBatches))) and (VChainNk =
+    PmConfChainOf(NOKEY_SAMPLE, VNoKey, 0, High(VNoKey))), VWhy + ' chain ' + VChainA + ' vs host ' + PmConfChainOf(SAMPLE, VBatches, 0, High(VBatches)));
   { R1: killed after ack 1 }
   VDir := NewDir('resume-b');
   VOk := Interrupted(VDir, 'conf-rb',
@@ -1978,30 +2037,35 @@ begin
   pSink.Add('lost-ack.resumed-equals-uninterrupted', VOk and (VFinal = VChainA), Format('%s %s; final chain %s, ' +
     'uninterrupted %s', [VWhy, VBranch, VFinal, VChainA]));
   { R3: killed mid-blob -- batch 2 holds the 1.5 MiB blob: its R frame and ONE of its two chunks }
-  VDir := NewDir('resume-d');
-  VOk := Interrupted(VDir, 'conf-rd',
-    procedure(pC: TPmConfClient)
-    begin
-      pC.SendBatch(VBatches[2], 1);
-    end, VWhy);
-  VOk := VOk and Resume(VDir, 'conf-rd', VFinal, VBranch);
-  pSink.Add('mid-blob.uncommitted', VOk and (VCount = VJournalRows), Format('%s count after the cut %d, journal %d (%s)',
-    [VWhy, VCount, VJournalRows, VBranch]));
-  pSink.Add('mid-blob.resumed-equals-uninterrupted', VOk and (VFinal = VChainA), Format('final chain %s, ' +
-    'uninterrupted %s', [VFinal, VChainA]));
+  if not SampleHasBlob then
+    pSink.Skip('mid-blob', 'the kind writes no blob')
+  else
+  begin
+    VDir := NewDir('resume-d');
+    VOk := Interrupted(VDir, 'conf-rd',
+      procedure(pC: TPmConfClient)
+      begin
+        pC.SendBatch(VBatches[2], 1);
+      end, VWhy);
+    VOk := VOk and Resume(VDir, 'conf-rd', VFinal, VBranch);
+    pSink.Add('mid-blob.uncommitted', VOk and (VCount = VJournalRows), Format('%s count after the cut %d, journal %d (%s)',
+      [VWhy, VCount, VJournalRows, VBranch]));
+    pSink.Add('mid-blob.resumed-equals-uninterrupted', VOk and (VFinal = VChainA), Format('final chain %s, ' +
+      'uninterrupted %s', [VFinal, VChainA]));
+  end;
   { R4: a table without a key restarts: truncate + reload equals the uninterrupted run }
   VDir := NewDir('resume-e');
-  VOk := KilledAfterTwoAcks(pFaults, VDir, 'conf-re', NOKEY_SAMPLE, PmConfNoKeyColumns, VNoKey, VWhy);
+  VOk := KilledAfterTwoAcks(pFaults, VDir, 'conf-re', NOKEY_SAMPLE, FFixture.NoKeyColumns, VNoKey, VWhy);
   if VOk and StartWrite(pFaults, VDir, 'conf-re', VClient, VWhy) then
     try
       VReply := VClient.RequestText('{"t":"truncate","table":"' + NOKEY_SAMPLE + '"}');
       VCount := CountRows(VClient, NOKEY_SAMPLE);
       pSink.Add('no-key.truncate-empties', IsMsg(VReply, PM_T_TRUNCATED) and (VCount = 0), Why(VReply, VClient) +
         Format(', count %d', [VCount]));
-      VOk := WriteTable(VClient, NOKEY_SAMPLE, PmConfNoKeyColumns, VNoKey, 0, '', VWhy);
-      VReply := Checksum(VClient, NOKEY_SAMPLE, RESUME_BATCH);
-      pSink.Add('no-key.restart-equals-uninterrupted', VOk and IsMsg(VReply, PM_T_CHECKSUMMED) and
-        (PmStr(VReply, 'chain') = VChainNk), VWhy + ' ' + Why(VReply, VClient) + ' vs ' + VChainNk);
+      VOk := WriteTable(VClient, NOKEY_SAMPLE, FFixture.NoKeyColumns, VNoKey, 0, '', VWhy);
+      VFinal := WrittenChain(pFaults, VClient, VDir, NOKEY_SAMPLE);
+      pSink.Add('no-key.restart-equals-uninterrupted', VOk and (VFinal = VChainNk), VWhy + ' ' + VFinal + ' vs ' +
+        VChainNk);
       VClient.Close;
     finally
       FreeAndNil(VClient);
@@ -2110,10 +2174,10 @@ begin
     pSink.Skip('write.cancelled', 'the kind lacks the write-new capability');
     Exit;
   end;
-  VBatches := PmConfEncodeBatches(PmConfSampleColumns, PmConfSampleRows, WRITE_BATCH);
+  VBatches := PmConfEncodeBatches(FFixture.SampleColumns, FFixture.SampleRows, WRITE_BATCH);
   if StartWrite(pFaults, NewDir('cancel'), 'conf-cancel', VClient, VWhy) then
     try
-      VOk := BeginWrite(VClient, SAMPLE, PmConfSampleColumns, 0, '', VWhy) and SendAcked(VClient, VBatches[0], VWhy);
+      VOk := BeginWrite(VClient, SAMPLE, FFixture.SampleColumns, 0, '', VWhy) and SendAcked(VClient, VBatches[0], VWhy);
       VClient.SendBatch(VBatches[1]);
       VCancelId := VClient.NewId;
       VMsg := PmMessage(PM_T_CANCEL, VCancelId);
@@ -2165,7 +2229,7 @@ begin
       'opened.read_only is not true');
     VWrite := Default(TPipeModWrite);
     VWrite.Table := SAMPLE;
-    VWrite.Columns := PmConfSampleColumns;
+    VWrite.Columns := FFixture.SampleColumns;
     VReply := VClient.Request(PmWriteToJson(VWrite, 0));
     pSink.Add('write-begin-refused', ErrorOf(VReply) = E_READ_ONLY, Why(VReply, VClient) + ' (want E_READ_ONLY)');
     if IsMsg(VReply, PM_T_WRITE_READY) then
@@ -2256,8 +2320,8 @@ begin
     pSink.Add('claimed-with-job-id', TFile.Exists(VJobFile) and (Trim(TFile.ReadAllText(VJobFile)) = 'conf-own'),
       'no ' + JOB_DIR + '\' + JOB_ID_FILE + ' naming the job');
     if VOk then
-      WriteTable(VClient, SAMPLE, PmConfSampleColumns, PmConfEncodeBatches(PmConfSampleColumns, PmConfSampleRows,
-        WRITE_BATCH), 0, '', VWhy);
+      pSink.Add('new-dir-written', WriteTable(VClient, SAMPLE, FFixture.SampleColumns, PmConfEncodeBatches(
+        FFixture.SampleColumns, FFixture.SampleRows, WRITE_BATCH), 0, '', VWhy), VWhy);
     VClient.Close;
   finally
     FreeAndNil(VClient);
@@ -2381,7 +2445,7 @@ begin
       try
         VOk := VOk and IsMsg(Hello(VClient), PM_T_HELLO) and IsMsg(OpenWith(VClient, PM_CAP_WRITE_NEW,
           FFixture.WriteConn(VTarget), pFaults, Job('conf-tmp')), PM_T_OPENED) and WriteTable(VClient, SAMPLE,
-          PmConfSampleColumns, PmConfEncodeBatches(PmConfSampleColumns, PmConfSampleRows, WRITE_BATCH), 0, '', VWhy);
+          FFixture.SampleColumns, PmConfEncodeBatches(FFixture.SampleColumns, FFixture.SampleRows, WRITE_BATCH), 0, '', VWhy);
         VClient.Close;
       finally
         FreeAndNil(VClient);
