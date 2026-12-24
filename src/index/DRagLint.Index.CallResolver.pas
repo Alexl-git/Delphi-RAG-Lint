@@ -4065,8 +4065,9 @@ type
     /// <param name="AArgCount">Arguments counted at the site (to compare the picks with and without a cut).</param>
     /// <param name="AArgsKnown">Whether AArgCount was counted.</param>
     /// <param name="AUndecided">True when an unresolved unit listed after some joined routines may cut them off
-    /// AND that cut would change the PickFromMatches answer; AMatches is then the own set only and the caller must
-    /// not answer certain.</param>
+    /// AND that cut would change a CERTAIN PickFromMatches answer; AMatches is then the own set only and the caller
+    /// must not answer certain. An ambiguous answer is never undecided (2.5 ACCEPTFOLLOW25): when the cut sets that
+    /// pick for certain agree on one routine, it is moved to the front of AMatches, so the tie names it.</param>
     /// <remarks>A routine without `overload` on either side is not merged: an own one hides the used units', a
     /// used one does not join. 2.4 X6NUM24: used units are walked from the last one back (UsesOrderKeep); a used
     /// unit's plain routine is hidden behind the own set yet cuts off every earlier unit's routines (dcc64 13.2).
@@ -11097,35 +11098,51 @@ begin
     end;
     if NoOrder then Kept.AddRange(Visible);
     { an unresolved unit that may declare the name may cut the walk off at each Cuts[] position: undecided only
-      when such a cut would change the pick }
-    var Conf: string;
-    var Full: Int64:= 0;
+      when such a cut would change a certain pick; an ambiguous one claims nothing a cut could contradict }
+    var Conf : string;
+    var Full : Int64  := 0;
+    var Guess: Int64  := 0; { ambiguous Full: the one routine the cut sets pick for certain }
+    var Clash: Boolean:= False;
     if Length(Cuts) > 0 then
     begin
       for var S: TSymbol in Kept do
         if IsOverload(S) then AMatches.Add(S);
       Full:= PickFromMatches(AMatches, AArgCount, AArgsKnown, Conf);
     end;
+    var FullCertain: Boolean:= SameText(Conf, 'certain');
     for var Cut: Integer in Cuts do
     begin
       AMatches.DeleteRange(OwnCount, AMatches.Count - OwnCount);
       for var I: Integer:= 0 to Cut - 1 do
         if IsOverload(Kept[I]) then AMatches.Add(Kept[I]);
-      if PickFromMatches(AMatches, AArgCount, AArgsKnown, Conf) <> Full then
+      var Pick: Int64:= PickFromMatches(AMatches, AArgCount, AArgsKnown, Conf);
+      if FullCertain and (Pick <> Full) then
       begin
         AMatches.DeleteRange(OwnCount, AMatches.Count - OwnCount);
         AUndecided:= True;
         Exit;
       end;
+      if not FullCertain and SameText(Conf, 'certain') then
+      begin
+        Clash:= Clash or ((Guess > 0) and (Guess <> Pick));
+        Guess:= Pick;
+      end;
     end;
     AMatches.DeleteRange(OwnCount, AMatches.Count - OwnCount);
     for var S: TSymbol in Kept do
       if IsOverload(S) then AMatches.Add(S);
+    Result:= AMatches.Count > OwnCount;
+    if Clash or (Guess = 0) then Exit;
+    for var I: Integer:= 1 to AMatches.Count - 1 do
+      if AMatches[I].Id = Guess then
+      begin
+        AMatches.Move(I, 0);
+        Break;
+      end;
   finally
     Kept.Free;
     Visible.Free;
   end;
-  Result:= AMatches.Count > OwnCount;
 end;
 
 function TCallResolver.MergedUnitOverloadPick(const ACallRef: TReference; AArgCount: Integer; AArgsKnown: Boolean;
