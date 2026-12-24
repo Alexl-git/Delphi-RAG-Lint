@@ -371,10 +371,10 @@ missing"*.
 
 ## Zed
 
-Zed can already **highlight** Delphi: the tree-sitter grammars
-(`tree-sitter-delphi13`, `tree-sitter-dfm`) ship `queries/highlights.scm` and
-`queries/outline.scm`, and the Zed extension lives in
-`tree-sitter-delphi13/editors/zed/`.
+The Zed extension (syntax highlighting and registration of the drag-lint language server) is not part of the drag-lint
+release; it lives in the grammar repository https://github.com/Alexl-git/tree-sitter-delphi13 under `editors/zed`.
+To get it, clone that repository and run `zed: install dev extension` in Zed on its `editors/zed` folder (Zed compiles
+it, so install Rust with rustup first).
 
 **The language-server registration is built.** Zed has no settings path that points at
 an arbitrary LSP binary, so a custom server has to be registered by a compiled Rust

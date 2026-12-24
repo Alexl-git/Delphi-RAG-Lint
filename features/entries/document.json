@@ -1,0 +1,99 @@
+{
+  "id": "document",
+  "title": "document",
+  "group": "documentation",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "0.1.0-alpha",
+  "summary": "Writes or repairs managed DocInsight comments from the facts in the index",
+  "intro": "Read this when you want DocInsight comments on one symbol or one unit from the command line. Comments written by hand are kept.",
+  "help": {
+    "what": "`drag-lint document` generates or repairs a managed DocInsight comment from what the index knows about a symbol (parameters, raises, callers), for one qualified name or a whole unit, and can strip the generated blocks again.",
+    "when": "Use it on one symbol or unit; `document-all` covers every indexed unit.",
+    "example": "```text\ndrag-lint document --qname <Foo.TBar.Baz> --db <db>\ndrag-lint document --unit <file.pas> --db <db> --apply\n```",
+    "flags": "--qname names one symbol; --unit a whole unit; --apply writes the change (without it you get a preview); --db names the index."
+  },
+  "wikiPage": "document",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "document",
+      "usage": "drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] [--library-db <file>: accepted and IGNORED, warns once] - generate/repair a managed DocInsight comment",
+      "flags": [
+        {
+          "name": "--qname",
+          "arg": "<Foo.TBar.Baz>"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+        },
+        {
+          "name": "--no-backup"
+        },
+        {
+          "name": "--migrate-pure",
+          "summary": "also move documentation of pure forwarding routines to their target."
+        },
+        {
+          "name": "--only-stale",
+          "summary": "only symbols whose documentation is older than the code."
+        },
+        {
+          "name": "--db",
+          "arg": "PATH"
+        },
+        {
+          "name": "--reindex",
+          "summary": "refresh the index before the command runs."
+        },
+        {
+          "name": "--stubs",
+          "summary": "also write documentation stubs for symbols that have none."
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
+        },
+        {
+          "name": "--unit",
+          "arg": "<file.pas>",
+          "summary": "unit the command is limited to, by name (without .pas) or by file name."
+        },
+        {
+          "name": "--include-accessors",
+          "summary": "also document the property getter and setter routines."
+        },
+        {
+          "name": "--document-third-party",
+          "summary": "also document units that live outside the project folder."
+        },
+        {
+          "name": "--project",
+          "arg": "<p.dpr|.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
+        },
+        {
+          "name": "--profile",
+          "arg": "<name>",
+          "summary": "named rule profile (a set of enabled rules and severities) from the rules directory."
+        }
+      ],
+      "helpOrder": 61,
+      "help": ["  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] [--library-db <file>: accepted and IGNORED, warns once]   - generate/repair a managed DocInsight comment", "  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)", "  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--only-stale|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)", "                                 scope: the compile closure restricted to the project's own roots (_D-RAG\\drag-lint-project.json, same declaration lint-all reads).", "                                 Vendored roots are named and skipped; --document-third-party writes to them too.", "     --only-stale (--unit / --project / document-all, 2.2): REFRESH ONLY -- rewrite the lines between an existing <!-- drag-lint:auto BEGIN --> and END marker", "                                 and nothing else: no new block, no block removed, every line outside the markers (hand-written /// text included) byte-identical.", "                                 A decl whose full merge would change more is counted ('N decl(s) withheld by --only-stale'; --json onlyStaleWithheld)."]
+    }
+  ],
+  "audience": "both",
+  "requires": ["index"],
+  "pitfalls": ["Reindex first: the comment is written from what the index holds."],
+  "verified": {
+    "date": "2026-12-24",
+    "by": "ENGINE",
+    "build": "2.5.0",
+    "surfaceHash": "b8a7046e5b9eee6f159cdaa673c4cb7c0c2281fe1fc31aee391443d528e514b9"
+  }
+}

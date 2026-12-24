@@ -814,7 +814,7 @@ drag-lint document --describe-in-remarks <bundle> --qname <Foo.TBar.Baz> [--appl
 Described in:
 
 * [AI chart description](../../docs/wiki/ai-chart-description.md)
-* [Auto-Document Whole Project](../../docs/wiki/Auto-Document-Whole-Project.md)
+* [document](../../docs/wiki/document.md)
 * [Document it](../../docs/wiki/Document-it.md)
 * [Document project](../../docs/wiki/Document-project.md)
 * [Document unit](../../docs/wiki/Document-unit.md)
@@ -1449,26 +1449,28 @@ Described in [test-results](../../docs/wiki/test-results.md).
 
 ### index
 
-Writes DocInsight documentation into every public declaration a project owns.
+Library units your defines compile differently get a project copy; hover and help show every project's notes plus a divergence line.
 
 ```text
-drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...]
+drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line ends copies=<n>|off|n/a: library units the project's defines compile differently, copied per settings.conditionalCopies auto|on|off; auto = only when the project resolves against a library: libraryResolve or --library-db)
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
-| `--watch` |  | keep running and re-index when a source file changes, until stopped. |  |
-| `--interval` | `N` | seconds between two scans while --watch runs; default: the verb's own. |  |
-| `--library-db` | `<lib.sqlite>` | consult another index for calls THIS one cannot resolve (value receivers typed by name bind too; the manifest key libraryResolve opts a section in). |  |
-| `--wait-library` | `<min>` | when the platform library of a libraryResolve section is NOT READY, probe every 30 s up to `min` minutes, then continue (marked pending). |  |
-| `--require-library` |  | a not-ready platform library is ERROR, exit 2, instead of continuing against the project only. |  |
-| `--stall-exit-min` | `min` | a counter standing still this long ends the run: exit 8, or exit 9 at a quarter of the limit when RAM is critical. A moving counter is never stopped. Off by default. |  |
+| `--db` | `<file.sqlite>` |  |  |
+| `--watch` |  |  |  |
+| `--interval` | `N` |  |  |
+| `--library-db` | `<lib.sqlite>` | consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library. |  |
+| `--wait-library` | `<min>` |  |  |
+| `--require-library` |  |  |  |
+| `--stall-exit-min` | `<min>` |  |  |
+| `--target-compiler` | `<ver\|auto>` | Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches. |  |
 | `--max-file-kb` | `N` |  |  |
 | `--no-use-ignore` |  |  |  |
 | `--no-sql-ms` |  |  |  |
 | `--deep` |  |  |  |
 | `--shallow` |  |  |  |
+| `--exclude` |  |  |  |
 | `--exclude-under` |  |  |  |
 | `--include-only` |  |  |  |
 | `--jobs` | `<n>` | number of parallel jobs. |  |
@@ -1477,8 +1479,6 @@ drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-
 | `--scan-libraries-all` |  | scan all library and browsing paths of every installed platform. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--resolve-only` |  | run only the resolve pass over the files already parsed; no parsing. |  |
-| `--target-compiler` | `<ver\|auto>` | Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches. |  |
-| `--exclude` |  |  |  |
 | `--project` | `<file.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--build-config` | `<Release\|Debug\|name>` | build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one. |  |
 | `--workers` | `N` | number of parallel parse workers; default: from the CPU count. |  |
@@ -1498,10 +1498,10 @@ drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-
 
 Described in:
 
-* [Auto-Document Whole Project](../../docs/wiki/Auto-Document-Whole-Project.md)
 * [Conditional-define-aware indexing](../../docs/wiki/conditional-index.md)
 * [Format Whole Project with YADF](../../docs/wiki/Format-Whole-Project-with-YADF.md)
 * [Include-file indexing and IF evaluation](../../docs/wiki/inc-indexing.md)
+* [index](../../docs/wiki/index.md)
 * [Index a project against its active build config](../../docs/wiki/index-build-config.md)
 * [Index on several extraction threads](../../docs/wiki/index-workers.md)
 * [Rebuild platform libraries from scratch (index --all --fresh)](../../docs/wiki/Maintenance.md)
@@ -1676,7 +1676,6 @@ Described in:
 * [Fix tiers: certain, possible, suggestion](../../docs/wiki/autofix-tiers.md)
 * [Autofix for fixable rules](../../docs/wiki/autofix-wave.md)
 * [Bug-shape rules: comparisons and calculations that cannot mean what they say](../../docs/wiki/bug-shape-rules.md)
-* [Copy All Diagnostics](../../docs/wiki/Copy-All-Diagnostics.md)
 * [Copy Diagnostics (Current File)](../../docs/wiki/Copy-Diagnostics-Current-File.md)
 * [Cycle edge written in an include (lint rule)](../../docs/wiki/cycle-edge-in-include.md)
 * [Data-shape rules: records, dictionary keys, guards and exceptions](../../docs/wiki/data-shape-rules.md)
@@ -1686,6 +1685,7 @@ Described in:
 * [Fix all in unit](../../docs/wiki/Fix-all-in-unit.md)
 * [Fix all reliability (1.31.3)](../../docs/wiki/Fix-all-reliability.md)
 * [Fix it](../../docs/wiki/Fix-it.md)
+* [lint](../../docs/wiki/lint.md)
 * [Lint Buffer (Unsaved)](../../docs/wiki/Lint-Buffer-Unsaved.md)
 * [Lint --fix through the compile gate](../../docs/wiki/lint-fix-compile-gate.md)
 * [Lint rules new in 1.66](../../docs/wiki/lint-rules-166.md)
@@ -1825,7 +1825,6 @@ Described in:
 * [Effect-free call in a loop that could move out (lint rule)](../../docs/wiki/effect-free-in-loop-invariant.md)
 * [Finalization reaching a unit already finalized (lint rule)](../../docs/wiki/finalization-after-dependency.md)
 * [Portable finding fingerprints](../../docs/wiki/finding-fingerprints.md)
-* [Fix all in project](../../docs/wiki/Fix-all-in-project.md)
 * [Data-flow rules that know a parameter's mode](../../docs/wiki/flow-out-arg-rules.md)
 * [Lint rule: form no menu or click reaches (form-no-ui-path)](../../docs/wiki/form-no-ui-path.md)
 * [Global set in initialization and never freed (lint rule)](../../docs/wiki/global-set-in-initialization-never-freed.md)
@@ -2419,6 +2418,10 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--unit` | `U` | unit the command is limited to, by name (without .pas) or by file name. |  |
 | `--public` |  | only public and published symbols. |  |
 | `--target` | `<IFoo\|TFoo>` | the symbol, type or unit the command asks about. |  |
+| `--case-sensitive` |  | match case exactly; default: case-insensitive. |  |
+| `--exact` |  | match the name exactly (no prefix or substring match). |  |
+| `--substring` |  | match the name as a substring. |  |
+| `--any-order` |  | match the words in any order. |  |
 | `--of` | `<ancestor>` | the ancestor type whose descendants (or the descendant whose ancestors) are listed. |  |
 | `--calls-only` |  | list calls only: leave out sites that only take the routine's address (also .dfm event and component bindings, and [callback] rows under --resolved). |  |
 | `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
@@ -2427,10 +2430,6 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--qname` | `<Unit.TClass.Method>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
 | `--receiver-type` | `<type\|qname\|mask>` | only calls whose receiver has this type (type name, qualified name or mask). |  |
 | `--all` |  | process every project or section of the manifest instead of one. |  |
-| `--case-sensitive` |  | match case exactly; default: case-insensitive. |  |
-| `--exact` |  | match the name exactly (no prefix or substring match). |  |
-| `--substring` |  | match the name as a substring. |  |
-| `--any-order` |  | match the words in any order. |  |
 | `--no-create` |  | do not create the index when it is missing; report instead. |  |
 | `--project` | `<x.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--in` | `<path\|tail\|mask>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
@@ -2451,6 +2450,7 @@ Described in:
 * [query --concept](../../docs/wiki/concept-search.md)
 * [Find Undocumented (public)](../../docs/wiki/Find-Undocumented-public.md)
 * [Interface Implementors Report](../../docs/wiki/interface-implementors.md)
+* [query](../../docs/wiki/query.md)
 * [query ancestors](../../docs/wiki/query-ancestors.md)
 * [query descendants](../../docs/wiki/query-descendants.md)
 * [query find-callers](../../docs/wiki/query-find-callers.md)

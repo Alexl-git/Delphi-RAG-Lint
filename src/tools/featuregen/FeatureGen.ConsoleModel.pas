@@ -688,6 +688,66 @@ begin
   end;
 end;
 
+{ Which entry a command belongs to (DL Console shows its title and summary). A help block carries usage lines of other
+  verbs, and feature entries repeat a verb's usage line, so carrying the line does not make an entry the owner. In order:
+  the entry named after the command -- the verb plus its sub-verb ('query regions' is query-regions), or the verb plus its
+  leading flags, all of them ('query --kind <k> --all' is query-kind-all), or the verb; a flags name that is a verb of its own
+  (lint --project is not lint-project) does not count. Without one, the entry that carried the line if its help block is
+  for this command, else for a bare verb the first entry with a help block for it. }
+function OwnerOf(const pReg: TRegistry; const pCmd: TConsoleCommand): Integer;
+var
+  lWords, lTokens, lNames: TArray<string>;
+  lIds: TArray<string>;
+  lFlagName: Boolean;
+
+  function HasVerb(pEntry: Integer; const pVerb: string): Boolean;
+  begin
+    for var lS: TSurface in pReg.Entries[pEntry].Surfaces do
+      if SameText(lS.Kind, 'cli') and SameText(lS.Verb, pVerb) then
+        Exit(True);
+    Result := False;
+  end;
+
+  function BlockIsFor(pEntry: Integer): Boolean;
+  begin
+    for var lS: TSurface in pReg.Entries[pEntry].Surfaces do
+      if SameText(lS.Kind, 'cli') and (Length(lS.Help) > 0) and SameText(lS.Verb, lWords[0])
+        and ((lS.Sub = '') or ((Length(lWords) > 1) and SameText(lS.Sub, lWords[1]))) then
+        Exit(True);
+    Result := False;
+  end;
+
+begin
+  lWords := pCmd.Form.Words.Split([' ']);
+  if Length(lWords) > 1 then
+    lIds := [string.Join('-', lWords)]
+  else
+  begin
+    lNames := [lWords[0]];
+    lTokens := pCmd.Form.Usage.Split([' '], TStringSplitOptions.ExcludeEmpty);
+    for var lI: Integer := 1 to High(lTokens) do
+      if lTokens[lI].StartsWith('--') then
+        lNames := lNames + [lTokens[lI].Substring(2)]
+      else if not lTokens[lI].StartsWith('<') and not lTokens[lI].StartsWith('"') then
+        Break;
+    lIds := [lWords[0]];
+    if Length(lNames) > 1 then
+      lIds := [string.Join('-', lNames), lWords[0]];
+  end;
+  for var lId: string in lIds do
+    for var lE: Integer := 0 to High(pReg.Entries) do
+    begin
+      lFlagName := (Length(lWords) = 1) and not SameText(lId, lWords[0]);
+      if SameText(pReg.Entries[lE].Id, lId) and not (lFlagName and HasVerb(lE, lId)) then
+        Exit(lE);
+    end;
+  if not BlockIsFor(pCmd.EntryIndex) and (Length(lWords) = 1) then
+    for var lLine: THelpLine in VerbReferenceRows(pReg) do
+      if BlockIsFor(lLine.EntryIndex) then
+        Exit(lLine.EntryIndex);
+  Result := pCmd.EntryIndex;
+end;
+
 function ConsoleCommands(const pReg: TRegistry): TArray<TConsoleCommand>;
 var
   lNew: TArray<TConsoleCommand>;
@@ -707,6 +767,8 @@ begin
     else if lLine.Text.Trim <> '' then
       for lI := lFirst to High(Result) do
         Result[lI].Form.Help := Trim(Result[lI].Form.Help + #10 + lLine.Text.Trim);
+  for lI := 0 to High(Result) do
+    Result[lI].EntryIndex := OwnerOf(pReg, Result[lI]);
   for lI := 0 to High(Result) do
     for var lP: Integer := 0 to High(Result[lI].Form.Params) do
       begin
