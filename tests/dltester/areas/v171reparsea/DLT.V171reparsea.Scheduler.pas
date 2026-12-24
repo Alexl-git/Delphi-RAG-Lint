@@ -197,18 +197,14 @@ begin
     begin
       for var I: Integer:= 1 to RUN_TIMEOUT_MS div HOLD_STEP_MS do
       begin
-        if TFile.Exists(pFile) then
-        try
-          var Reader: TFileStream:= TFileStream.Create(pFile, fmOpenRead or fmShareDenyWrite);
-          try
-            Sleep(HOLD_MS);
-            pHeldMs^:= HOLD_MS;
-          finally
-            Reader.Free;
-          end;
+        // FileOpen, not a stream: while the script writes the file it answers "invalid" and the loop tries again
+        var Reader: THandle:= FileOpen(pFile, fmOpenRead or fmShareDenyWrite);
+        if Reader <> INVALID_HANDLE_VALUE then
+        begin
+          Sleep(HOLD_MS);
+          FileClose(Reader);
+          pHeldMs^:= HOLD_MS;
           Exit;
-        except
-          on EFOpenError do Sleep(HOLD_STEP_MS);   // the script is writing it: try again
         end;
         Sleep(HOLD_STEP_MS);
       end;
