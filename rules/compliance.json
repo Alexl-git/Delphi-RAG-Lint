@@ -91,6 +91,7 @@
   "cors-allow-any-origin": {"cwe": ["CWE-942"]},
   "create-inside-try": {"cwe": ["CWE-824"], "weak": ["CWE-824"]},
   "createprocess-readonly-commandline": {"cwe": ["CWE-758"], "weak": ["CWE-758"]},
+  "createprocess-unquoted-path": {"cwe": ["CWE-428"]},
   "credential-compared-to-literal": {"cwe": ["CWE-798"], "cert": ["MSC41-C"]},
   "credential-exposure": {"cwe": ["CWE-532", "CWE-209", "CWE-312"]},
   "credential-in-url-or-header": {"cwe": ["CWE-798", "CWE-522"]},
