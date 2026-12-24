@@ -99,6 +99,14 @@ type
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsDefining"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
+    function UnitsOfRef(const ARef: TReference): TArray<string>;
+    /// <summary>UnitsOfRef plus, for an attribute `[TestFixture]`, every unit that exports TestFixtureAttribute (the
+    /// compiler tries Name + 'Attribute' first). Also for a BOUND ref: through a type alias
+    /// (`TestFixtureAttribute = DUnitX.Attributes.TestFixtureAttribute`) it binds to the class behind the alias, and
+    /// the unit with the alias is the one the source uses.</summary>
+    /// <param name="ARef">The reference to credit.</param>
+    /// <returns>Lower-case unit stems, no duplicate; empty when nothing is credited.</returns>
+    /// <remarks>Attribute refs only: a plain `Default` must not credit System.Classes through DefaultAttribute.</remarks>
     function UnitsCredited(const ARef: TReference): TArray<string>;
     /// <summary><!-- drag-lint:auto sum -->distinct indexed-unit stems that EXPORT a
     /// symbol named AName (cached)</summary>
@@ -311,7 +319,7 @@ end;
 { v1511 PROJ R5: the unit stems a reference credits. A reference the resolver bound to a symbol
   credits ONLY that symbol's unit (a local / parameter credits none). An unbound reference falls back
   to the name match -- never through a local / parameter of another unit, which only shares the name. }
-function TUsesAuditor.UnitsCredited(const ARef: TReference): TArray<string>;
+function TUsesAuditor.UnitsOfRef(const ARef: TReference): TArray<string>;
 var
   Sm: TSymbol;
 begin
@@ -328,10 +336,11 @@ begin
     end;
   end;
   Result:= UnitsDefining(ARef.NameText);
-  { 2.5 FPFIX25-4: an attribute `[TestFixture]` names the class TestFixtureAttribute (the compiler tries
-    Name + 'Attribute' first). The ref is unbound and carries the short name, so the unit that declares the
-    attribute class was never credited and DUnitX.TestFramework read as movable in every test unit. Only an
-    attribute ref: a plain `Default` must not credit System.Classes through DefaultAttribute. }
+end;
+
+function TUsesAuditor.UnitsCredited(const ARef: TReference): TArray<string>;
+begin
+  Result:= UnitsOfRef(ARef);
   if SameText(ARef.Kind, 'attribute') and not EndsText('Attribute', ARef.NameText) then
     for var St: string in UnitsDefining(ARef.NameText + 'Attribute') do
       if IndexText(St, Result) < 0 then Result:= Result + [St];

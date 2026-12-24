@@ -112,7 +112,6 @@ const
   KW_INHERITED   = 'inherited';
   KW_FINALIZATION = 'finalization';
   INHERITED_TAIL_RE = '\binherited\s*\z';
-  PROC_VALUE_RE  = '(?::=|[(,])\s*@?\s*(?:[A-Za-z_]\w*\s*\.\s*)*';  { 2.5: a value position before a routine name }
   SECTION_RE     = '\b(?:initialization|finalization)\b';
   WHY_UI         = 'UI code that touches ';
   WHERE_CONSOLE  = 'the main block of console program ';
@@ -531,21 +530,6 @@ begin
   Result:= Inh and InFamily(AStore, AFamilies, ANeed, Built);
 end;
 
-{ 2.5 UICALLREACH25 (fail-closed): True when the call edge C to the PROCEDURE AName is a procedure value, not a call --
-  the name stands where a value goes (after `:=`, `(` or `,`, optionally behind `@`). A procedure has no result, so
-  such a site cannot call it. The index records `P:= AskLater` as a certain call (INBOX-procedure-value-call-edge). }
-function IsProcedureValue(const ALines: TArray<string>; const C: TResolvedCaller; const AName: string): Boolean;
-var
-  Line: string;
-  M: TMatch;
-begin
-  Result:= False;
-  if (AName = '') or (C.CallSiteLine < 1) or (C.CallSiteLine > Length(ALines)) then Exit;
-  Line:= ALines[C.CallSiteLine - 1];
-  for M in TRegEx.Matches(Line, PROC_VALUE_RE + TRegEx.Escape(AName) + '\b(?!\s*\()', [roIgnoreCase]) do
-    if (C.CallSiteCol <= 1) or ((M.Index <= C.CallSiteCol) and (C.CallSiteCol < M.Index + M.Length)) then Exit(True);
-end;
-
 function DispatchNote(const AChain: string): string;
 begin
   Result:= if AChain.Contains(DISPATCH_ARROW) then
@@ -593,7 +577,6 @@ var
   Caller: TSymbol;
   M: TMatch;
   Direct, IsCtor: Boolean;
-  IsProc: Boolean;
   Idx, Line: Integer;
   Where: string;
   Entry: string;
@@ -670,13 +653,12 @@ begin
         end;
       Caller:= AStore.GetSymbolById(Step.SymId);
       IsCtor:= (Step.Need <> '') and (Caller.Kind = skConstructor);
-      IsProc:= Caller.Kind = skProcedure;
       StepName:= Caller.Name;
       for C in AStore.FindResolvedCallers(Step.SymId) do
       begin
         if (C.Mode <> '') or (C.Confidence <> CONF_CERTAIN) or (C.FullPath = '') or (C.CallSiteLine <= 0) then Continue;
+        if C.EdgeKind <> '' then Continue;  // 2.5: the site takes the routine's address (P:= AskLater), it does not call it
         if Step.Dispatch and IsInheritedCall(SourceLinesOf(ALines, C.FullPath), C) then Continue;
-        if IsProc and IsProcedureValue(SourceLinesOf(ALines, C.FullPath), C, StepName) then Continue;
         Need:= Step.Need;
         // 2.3 UIREACH23: follow a constructor call only when it can build an object of the required class
         if IsCtor and not CtorSiteCanBuild(AStore, Families, SourceLinesOf(ALines, C.FullPath), C, StepName, Step.Need, Need) then
