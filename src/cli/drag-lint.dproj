@@ -611,6 +611,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EnumCandDb.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EnumGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenSql.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenDdl.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenRepoRead.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenPlan.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenVerify.pas"/>

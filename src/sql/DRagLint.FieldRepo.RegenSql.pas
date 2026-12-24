@@ -40,26 +40,6 @@ type
 /// </remarks>
 function ColumnTypeText(const pColumn: TFbColumn): string;
 
-/// <summary>A full column declaration for CREATE TABLE: name, type, identity, own default, NOT NULL, COLLATE.</summary>
-/// <param name="pColumn">A stored (not computed) column.</param>
-/// <param name="pModel">The model the column belongs to (its domains decide whether NOT NULL / COLLATE are the
-/// domain's or the column's own).</param>
-/// <returns>The declaration without a trailing comma.</returns>
-/// <exception cref="ERgSqlError">As ColumnTypeText.</exception>
-/// <remarks>
-/// NOT NULL is written only when the domain does not already carry it; an identity column is NOT NULL by
-/// itself and gets no clause. COLLATE only when it differs from the domain's.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.RegenSql.CreateTableStatement (DRagLint.FieldRepo.RegenSql.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.ColumnTypeText, DRagLint.FieldRepo.RegenSql.FindDomain, DRagLint.FieldRepo.RegenSql.IdentityClause</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 15 lines (full implementation)</para>
-/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
-/// <seealso cref="DRagLint.FieldRepo.RegenSql.ColumnTypeText"/>
-/// <seealso cref="DRagLint.FieldRepo.RegenSql.FindDomain"/>
-/// <seealso cref="DRagLint.FieldRepo.RegenSql.IdentityClause"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function ColumnDeclaration(const pColumn: TFbColumn; const pModel: TFbSchemaModel): string;
 
 /// <summary>CREATE DOMAIN with type, default, NOT NULL, CHECK and COLLATE (file 10-domains.sql).</summary>
 /// <param name="pDomain">The domain.</param>
@@ -238,6 +218,9 @@ uses
 const
   FB_BLOB_TYPE = 261;
   BLOB_SUB_TEXT = 1;
+  FB_CHAR_TYPE = 14;
+  FB_VARCHAR_TYPE = 37;
+  SUB_BINARY = 1;
   RULE_DEFAULT = 'RESTRICT';
   SYSTEM_PREFIX = 'RDB$';
   SYSTEM_CONSTRAINT_PREFIX = 'INTEG_';
@@ -258,9 +241,16 @@ begin
   Result.Charset := pCharset;
 end;
 
-{ The inline type with its character set; '' never returned (raises instead). }
+{ The inline type with its character set; '' never returned (raises instead). A CHAR / VARCHAR with sub type 1 is
+  BINARY(n) / VARBINARY(n): "CHAR(n) CHARACTER SET OCTETS" is stored by Firebird 4 with sub type 0 (ORMDDL25). The
+  regen target is always Firebird 4 or later, so the FB4 keywords are safe here (the alter-table dialect keeps OCTETS). }
 function InlineType(const pFacts: TFrTypeFacts; const pWhat: string): string;
+var
+  VLength: Integer;
 begin
+  VLength := if pFacts.CharLength > 0 then pFacts.CharLength else pFacts.ByteLength;
+  if (pFacts.SubType = SUB_BINARY) and (VLength > 0) and ((pFacts.FieldType = FB_CHAR_TYPE) or (pFacts.FieldType = FB_VARCHAR_TYPE)) then
+    Exit(Format('%s(%d)', [if pFacts.FieldType = FB_CHAR_TYPE then 'BINARY' else 'VARBINARY', VLength]));
   Result := FirebirdDialect.TypeClause(pFacts, True);
   if Result = '' then
     raise ERgSqlError.CreateFmt('%s: type %d sub_type %d has no DDL clause', [pWhat, pFacts.FieldType, pFacts.SubType]);
@@ -296,6 +286,25 @@ begin
     [if pColumn.Identity = fiAlways then 'ALWAYS' else 'BY DEFAULT', pColumn.IdentityStart, pColumn.IdentityIncrement]);
 end;
 
+/// <summary>A full column declaration for CREATE TABLE: name, type, identity, own default, NOT NULL, COLLATE.</summary>
+/// <param name="pColumn">A stored (not computed) column.</param>
+/// <param name="pModel">The model the column belongs to (its domains decide whether NOT NULL / COLLATE are the
+/// domain's or the column's own).</param>
+/// <returns>The declaration without a trailing comma.</returns>
+/// <exception cref="ERgSqlError">As ColumnTypeText.</exception>
+/// <remarks>
+/// NOT NULL is written only when the domain does not already carry it; an identity column is NOT NULL by
+/// itself and gets no clause. COLLATE only when it differs from the domain's.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenSql.CreateTableStatement (DRagLint.FieldRepo.RegenSql.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.ColumnTypeText, DRagLint.FieldRepo.RegenSql.FindDomain, DRagLint.FieldRepo.RegenSql.IdentityClause</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 15 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.ColumnTypeText"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.FindDomain"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.IdentityClause"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ColumnDeclaration(const pColumn: TFbColumn; const pModel: TFbSchemaModel): string;
 var
   VDomain: TFbDomain;
