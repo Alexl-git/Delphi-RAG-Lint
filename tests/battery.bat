@@ -8,7 +8,8 @@ set LOG=%TEMP%\build_dlbattery_%RANDOM%%RANDOM%.log
 call "%~dp0dltester\battery\build_dlbattery.bat" > "%LOG%" 2>&1
 if errorlevel 1 (
   type "%LOG%"
-  echo battery.bat: DLBattery.exe did not build, or it is running now.
+  echo battery.bat: DLBattery.exe did not build, or it is running now. To use the one that runs:
+  echo   "%~dp0dltester\battery\Win64\Debug\DLBattery.exe" [arguments]
   exit /b 2
 )
 del "%LOG%"
