@@ -96,7 +96,10 @@ end;
 procedure TDLV260Doctwice26ApplyTwiceTest.Prepare(const pComment: string);
 begin
   var Above: string:= pComment.Replace('|', NL);
-  if Above <> '' then Above:= Above + NL;
+  if Above <> '' then
+  begin
+    Above:= Above + NL;
+  end;
   TD1.Put(TPath.Combine(FSrc, 'ProjT.dpr'), PROG);
   TD1.Put(FUnit, Format(CODE, [Above]));
   Index;
@@ -120,7 +123,9 @@ begin
   Prepare('/// <summary>Hand summary.</summary>|/// <param name="pA">Hand param.</param>|/// <returns></returns>|/// <remarks>Hand remark.</remarks>');
   var First: string:= TD1.Get(FUnit);
   for var Text: string in ['Hand summary.', 'Hand param.', 'Hand remark.'] do
+  begin
     Assert.AreEqual(2, Integer(Length(First.Split([Text])) - 1), Text + ' above both routines after run 1');
+  end;
   Document;
   Assert.AreEqual(First, TD1.Get(FUnit), 'run 2');
 end;
