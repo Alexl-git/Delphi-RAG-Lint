@@ -1,0 +1,88 @@
+autotest__run_v162_perf3_libskip	H   LibSkipHarness.dpr builds (Win64)	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	H   file under the Studio root -> library	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	H   root without trailing delimiter, other case -> library	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	H   sibling folder sharing the root prefix -> not library	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	H   project file, no roots, no owners -> not library	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	H   project file under no root, project owner -> not library	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	H   every owner a library index -> library	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	H   a shared unit owned by a library AND a project index -> not library	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	H   an empty root entry is ignored	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	H   empty path -> not library	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	H   all 9 cases ran and passed (got 9)	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	H   harness exit code 0	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	S1  fire gate found	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	S1  fire gate asks IsAnalysableFile(FilePath)	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	S1b fire gate has no bare .pas extension test left	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	S2  IsAnalysableFile asks IsLibrarySourceFile	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	S3  worker skips a library-owned file before AggregateDiagnostics	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	S4  TriggerDiagnosticsOnSave asks IsAnalysableFile(AFile) before the request	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v162_perf3_libskip	S5  file-opened kick asks IsAnalysableFile(FileName)	TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	index ls-basic (exit 0)	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	driver exit 0 (project)	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site A1-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site A1-B-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site A1-B-LEAVE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site A1-LEAVE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site B1-ACQUIRE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site B1-A-ACQUIRE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site B1-A-RELEASE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site B1-RELEASE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site UNBAL-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site LOCAL-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site LOCAL-LEAVE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site PARAM-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site PARAM-LEAVE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site GLOBAL-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site GLOBAL-LEAVE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site SELF-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site SELF-LEAVE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site OTHER-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site OTHER-LEAVE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site TRY-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site TRY-LEAVE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site MON-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site MON-EXIT	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site WIN-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site WIN-LEAVE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site RW-BEGINREAD	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site RW-ENDREAD	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site RW-BEGINWRITE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site RW-ENDWRITE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site MUTEX-ACQUIRE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site MUTEX-RELEASE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site LIST-LOCK	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site LIST-UNLOCK	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site DESC-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site DESC-LEAVE	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site MONSELF-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site MONSELF-EXIT	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site MONTIME-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site MONTIME-EXIT	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site MONIDX-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site MONIDX-EXIT	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site MONOTHER-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site MONOTHER-EXIT	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site SPIN-ENTER	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	site SPIN-EXIT	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	no site beyond the cases	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	NoLocks / NotLocks have no entry	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	FLockA: one key in AThenB and BThenA	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	FLockB: another key than FLockA	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	pOther.FLockA: another key than FLockA	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	read-write: BeginRead / EndRead shared, BeginWrite / EndWrite not	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	read-write: one key for both sides	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	TMonitor.Enter(FGuard): one key in MonitorSite and MonitorTimeout	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	TMonitor.Enter(Self): a self key	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	TMonitor.Enter(pOther.FGuard): another key than FGuard	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	AThenB: 2 regions	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	AThenB: outer region enter..leave	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	AThenB: inner region enter..leave	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	Unbalanced: 1 open region to the end of the routine	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	HeldAt inside both: FLockA then FLockB	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	HeldAt before the first enter: none	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	HeldAt in an open region: FLockA	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	--file equals the project answer (one file)	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	--routine AThenB: 4 sites	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	--routine NoLocks: 0 sites	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	two runs byte-identical	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check
+autotest__run_v156_THRS_lock_sites	control: a changed expectation is reported	TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck	exe	check-for-check

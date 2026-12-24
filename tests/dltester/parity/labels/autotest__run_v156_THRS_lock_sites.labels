@@ -1,0 +1,70 @@
+# autotest__run_v156_THRS_lock_sites	static+runtime labels; the twin's check ids (1:1 with the runner's Check lines); seed: PS25-06 AGREE run
+index ls-basic (exit 0)	static+runtime	1	
+driver exit 0 (project)	static+runtime	1	
+site A1-ENTER	static+runtime	1	
+site A1-B-ENTER	static+runtime	1	
+site A1-B-LEAVE	static+runtime	1	
+site A1-LEAVE	static+runtime	1	
+site B1-ACQUIRE	static+runtime	1	
+site B1-A-ACQUIRE	static+runtime	1	
+site B1-A-RELEASE	static+runtime	1	
+site B1-RELEASE	static+runtime	1	
+site UNBAL-ENTER	static+runtime	1	
+site LOCAL-ENTER	static+runtime	1	
+site LOCAL-LEAVE	static+runtime	1	
+site PARAM-ENTER	static+runtime	1	
+site PARAM-LEAVE	static+runtime	1	
+site GLOBAL-ENTER	static+runtime	1	
+site GLOBAL-LEAVE	static+runtime	1	
+site SELF-ENTER	static+runtime	1	
+site SELF-LEAVE	static+runtime	1	
+site OTHER-ENTER	static+runtime	1	
+site OTHER-LEAVE	static+runtime	1	
+site TRY-ENTER	static+runtime	1	
+site TRY-LEAVE	static+runtime	1	
+site MON-ENTER	static+runtime	1	
+site MON-EXIT	static+runtime	1	
+site WIN-ENTER	static+runtime	1	
+site WIN-LEAVE	static+runtime	1	
+site RW-BEGINREAD	static+runtime	1	
+site RW-ENDREAD	static+runtime	1	
+site RW-BEGINWRITE	static+runtime	1	
+site RW-ENDWRITE	static+runtime	1	
+site MUTEX-ACQUIRE	static+runtime	1	
+site MUTEX-RELEASE	static+runtime	1	
+site LIST-LOCK	static+runtime	1	
+site LIST-UNLOCK	static+runtime	1	
+site DESC-ENTER	static+runtime	1	
+site DESC-LEAVE	static+runtime	1	
+site MONSELF-ENTER	static+runtime	1	
+site MONSELF-EXIT	static+runtime	1	
+site MONTIME-ENTER	static+runtime	1	
+site MONTIME-EXIT	static+runtime	1	
+site MONIDX-ENTER	static+runtime	1	
+site MONIDX-EXIT	static+runtime	1	
+site MONOTHER-ENTER	static+runtime	1	
+site MONOTHER-EXIT	static+runtime	1	
+site SPIN-ENTER	static+runtime	1	
+site SPIN-EXIT	static+runtime	1	
+no site beyond the cases	static+runtime	1	
+NoLocks / NotLocks have no entry	static+runtime	1	
+FLockA: one key in AThenB and BThenA	static+runtime	1	
+FLockB: another key than FLockA	static+runtime	1	
+pOther.FLockA: another key than FLockA	static+runtime	1	
+read-write: BeginRead / EndRead shared, BeginWrite / EndWrite not	static+runtime	1	
+read-write: one key for both sides	static+runtime	1	
+TMonitor.Enter(FGuard): one key in MonitorSite and MonitorTimeout	static+runtime	1	
+TMonitor.Enter(Self): a self key	static+runtime	1	
+TMonitor.Enter(pOther.FGuard): another key than FGuard	static+runtime	1	
+AThenB: 2 regions	static+runtime	1	
+AThenB: outer region enter..leave	static+runtime	1	
+AThenB: inner region enter..leave	static+runtime	1	
+Unbalanced: 1 open region to the end of the routine	static+runtime	1	
+HeldAt inside both: FLockA then FLockB	static+runtime	1	
+HeldAt before the first enter: none	static+runtime	1	
+HeldAt in an open region: FLockA	static+runtime	1	
+--file equals the project answer (one file)	static+runtime	1	
+--routine AThenB: 4 sites	static+runtime	1	
+--routine NoLocks: 0 sites	static+runtime	1	
+two runs byte-identical	static+runtime	1	
+control: a changed expectation is reported	static+runtime	1	

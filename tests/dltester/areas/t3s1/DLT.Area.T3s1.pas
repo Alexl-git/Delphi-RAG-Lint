@@ -18,7 +18,6 @@ uses
   DLT.T3s1.RevfixA,
   DLT.T3s1.Fpdoc,
   DLT.T3s1.Inheritdoc,
-  DLT.T3s1.Perf3Libskip,
   DLT.T3s1.Fr3menu,
   DLT.T3s1.Orm3FillCaption,
   DLT.T3s1.Fr3Describe,
