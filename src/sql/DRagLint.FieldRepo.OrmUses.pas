@@ -19,6 +19,11 @@ const
   /// <remarks>OrmRefreshUses removes only a unit the index or the generator's table knows: one nobody indexed may
   /// declare what the unit needs, so it is kept, silently, as before.</remarks>
   ORM_UNIT_QUERY = '@unit:';
+  /// <summary>2.6 ORMRESID26: the prefix of the question 'which units declare this name?' a TOrmUnitResolver answers
+  /// ('@units:ENotImplemented' -> 'DUnitX.Exceptions,System.SysUtils'; '' = none, or the resolver does not know the question).</summary>
+  /// <remarks>OrmRefreshUses asks it for a name more than one unit declares: the unit compiles with the units it lists, so the
+  /// name is one of the listed ones among them.</remarks>
+  ORM_UNITS_QUERY = '@units:';
 
 type
   /// <summary>Answers the unit that declares a symbol, from the drag-lint index.</summary>
@@ -1117,8 +1122,15 @@ begin
   Listed:= Intf.Units + Impl.Units;
   Resolver:= function(const pSymbol: string): string
     begin
-      if not (pMap.TryGetValue(pSymbol, Result) and MatchText(Result, Listed)) then
-        Result:= pResolver(pSymbol);
+      if pMap.TryGetValue(pSymbol, Result) and MatchText(Result, Listed) then
+        Exit;
+      Result:= pResolver(pSymbol);
+      if (Result = '') or pSymbol.StartsWith('@') or SameText(Result, 'System') or SameText(Result, Own) or MatchText(Result, Listed) then
+        Exit;
+      { 2.6 ORMRESID26: a listed unit declares the name too: the code compiles with that one, a unit added after it would win }
+      for var Declarer: string in pResolver(ORM_UNITS_QUERY + pSymbol).Split([',']) do
+        if MatchText(Declarer, Listed) then
+          Result:= Declarer;
     end;
   ScanIntf:= ScanSection(Copy(pText, Intf.Keyword, Impl.Keyword - Intf.Keyword), AllCode, Own, Listed, Resolver, pMap);
   ScanImpl:= ScanSection(Copy(pText, Impl.Keyword, MaxInt), AllCode, Own, Listed, Resolver, pMap);
