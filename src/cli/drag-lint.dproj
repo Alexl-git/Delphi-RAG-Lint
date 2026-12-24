@@ -778,6 +778,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.CsvMemTable.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ParamArray.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ParamArray.Prepare.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.DomainBind.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmUses.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmBase.pas"/>

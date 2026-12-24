@@ -55,6 +55,7 @@ uses
   DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
   DRagLint.FieldRepo.FbImport in '..\..\src\sql\DRagLint.FieldRepo.FbImport.pas',
   DRagLint.FieldRepo.FbTypes in '..\\..\\src\\sql\\DRagLint.FieldRepo.FbTypes.pas',
+  DRagLint.FieldRepo.DomainBind in '..\..\src\sql\DRagLint.FieldRepo.DomainBind.pas',
   DRagLint.FieldRepo.OrmGen in '..\..\src\sql\DRagLint.FieldRepo.OrmGen.pas',
   DRagLint.Lint.GeneratedCode in '..\..\src\lint\DRagLint.Lint.GeneratedCode.pas',
   DRagLint.Lint.ReviewMarker in '..\..\src\lint\DRagLint.Lint.ReviewMarker.pas',

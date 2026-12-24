@@ -146,7 +146,7 @@ function RepoVerbFlagExempt: TArray<TRepoExempt>;
 begin
   SetLength(Result, REPO_EXEMPT_VERBS);
   Result[0].Verb:= 'gen-orm';
-  Result[0].Flags:= ['--client-dir', '--fix-callers', '--include-edited', '--overwrite-edited', '--save', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
+  Result[0].Flags:= ['--client-dir', '--fix-callers', '--include-edited', '--overwrite-edited', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
   Result[1].Verb:= 'gen-dataservice';
   Result[1].Flags:= ['--fix-callers', '--include-edited', '--overwrite-edited', '--tests-dir'];
   Result[2].Verb:= 'update-orm';

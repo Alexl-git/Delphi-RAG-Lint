@@ -287,6 +287,43 @@ the option AND without a setting, `update-orm` REFUSES a unit whose region 9 alr
 `<Routine>(<query>.Params[n], <obj>.X);`) instead of putting `.AsSQLTimeStamp` back: the REFUSED line names the routine and
 the two ways out (`--timestamp-bind <Unit>.<Routine>`, or `none` to revert on purpose); an `--apply` run exits 1.
 
+**A binding per domain (2.6).** `--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."` (opt-in, repeatable; `gen-orm`,
+`update-orm`, `gen-dataservice`, `gen-orm-tests`) says how the generators treat every column whose Firebird domain is
+`<DOMAIN>`. The generator knows no domain name of its own: without a binding the output does not change by a byte.
+
+| key | value | effect |
+|---|---|---|
+| `type` | `<Unit>.<Type>` | the type of the property `X` in the class and the interface |
+| `read` | `<Unit>.<Function>` | `function(const Stored: S): T`, used by the getter |
+| `write` | `<Unit>.<Function>` | `function(const Value: T): S`, used by the setter |
+| `same` | `<Unit>.<Function>` | `function(const A, B: T): Boolean`: the setter leaves an equal value alone, the generated tests compare with it |
+| `reset` | `<Unit>.<Function>` | `function: S`, the value of a new object (region 3), instead of the column default |
+| `save` | `<Unit>.<Routine>` | `procedure(Param: TFDParam; const Value: S)`, binds the save parameter of region 9 |
+
+`S` is the stored type of the column, `T` the bound type. `type`, `read`, `write` and `same` come together; `reset`, `save`
+and `same` also work alone. An example with a duration stored as days in a `DOUBLE PRECISION` domain:
+
+```text
+drag-lint repo update-orm --repo orders.dlrepo --code-dir ORM --server-dir SERVER --save --apply
+  --domain-bind "D_WORKTIME:type=System.TimeSpan.TTimeSpan;read=uDurations.DaysToSpan;write=uDurations.SpanToDays;same=uDurations.SameSpan"
+```
+
+(one command line). The column `SPENT D_WORKTIME` is now `property SPENT: TTimeSpan`. The field `fSPENT`, the database, the dataset and the
+binary streams stay `Double`: load, save, `Assign` and the generated tests go through the extra public property
+`SPENT_Stored: double`, so a load followed by a save writes back the same bits, and setting `SPENT` to the value it already
+shows does not mark the object modified. The units of the type and the functions go into the uses clauses.
+
+`--save` with `--apply` stores the binding in the repository (DL_META `domain_bind:<DOMAIN>`); it survives `refresh-schema`,
+`migrate`, `backup` and `restore`, and later runs need no option. `repo info` lists it (`domain binding: ...`, `--json`:
+`domainBindings`). A binding given on the command line replaces the whole saved binding of its domain for that run.
+`<DOMAIN>:none --save --apply` gives the plain code back; `none` stays stored. When a unit already uses a binding and
+neither the option nor the repository names it, `update-orm` REFUSES the unit, names the column and the option, and
+exits 1 with `--apply`.
+
+Refused by name, before anything is written: an unknown key or domain, an incomplete `type` / `read` / `write` / `same` set, a
+value that is no `<Unit>.<Name>`, a `type` for a key column, for a stored type that is no plain value (text, blob) or beside a
+column named `X_STORED`, and a `save` for a `TIMESTAMP` domain while `--timestamp-bind` or its setting is active. A column with an
+enumeration type keeps it; one `note:` line names such columns.
 **Enumerations with explicit ordinals (2.5).** `gen-orm`, `update-orm` and `gen-dataservice` read the enumeration
 source `MSCTYPES.PAS` from the code folder or its parent (for example `--code-dir COMMON\OBJECTS` finds `COMMON\MSCTYPES.PAS`;
 read only, never changed). An enumeration declared there with ordinals that are not exactly 0..n -- `stNone = -1`,
