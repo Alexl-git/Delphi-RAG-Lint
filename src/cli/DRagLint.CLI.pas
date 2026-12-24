@@ -25480,7 +25480,6 @@ begin
     for var PLine: string in TV151Dispatch.ProfileLines({AProject=}False, V151_PROFILE_TOP) do  { 1.68 LINTPERF3: the V151Dispatch.CheckFile row by lane }
       Writeln(ErrOutput, '      v151 lane ' + PLine);
     Writeln(ErrOutput, Format('    v151 keep-filter: %d rule request(s) skipped', [V151KeepDropped])); { 2.4 PROFILECERT24 }
-    Writeln(ErrOutput, Format('    project-rule keep-filter: %d id(s) not run', [GProjectRulesSkipped])); { 2.5 PROFILECERT25 }
     { 2.5 PROFILECERT26: the dead-code and type-aware ids whose work ran, with the files it ran on }
     for var CkId: string in LINT_GATE_DEAD_CODE do
       if DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.RuleEnteredFiles(CkId) > 0 then
@@ -25726,8 +25725,11 @@ begin
       rule so it narrows inside -- the same two halves `lint` uses. }
     var ProjRules: string:= LintListedRules(Nr, LINT_GATE_PROJECT_RULES);
     var ProjWanted: Boolean:= LintRuleWants(Nr, LINT_GATE_PROJECT_RULES);
+    GProjectRulesSkipped:= 0;
     if ProjWanted and (Nr = '') then { 2.5 PROFILECERT25: hand Run the project ids this run keeps -- a rule block the filter would empty is not entered }
       ProjWanted:= ProjectRulesKept(FlowKeep, OptIn, ProjRules);
+    if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then { after the count is known: the scan table above is printed before it }
+      Writeln(ErrOutput, Format('    project-rule keep-filter: %d id(s) not run', [GProjectRulesSkipped])); { 2.5 PROFILECERT25 }
     if ProjWanted then
       Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
         Store, ProjRules, MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,
