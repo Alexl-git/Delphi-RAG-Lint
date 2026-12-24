@@ -735,7 +735,7 @@ type
     function OnlyFills: Boolean;
     function IsState(const ARoot: string): Boolean;
     { Is AReceiver rooted in a local that was not read out of the routine's own or global state? }
-    function IsLocalObject(const AReceiver: string): Boolean;
+    function IsLocalObject(const AReceiver: string): Boolean;  // dl:ok member-could-be-private@a49a -- REVIEWED 2026-12-24 EFFRULE26-2: called by TMemoChainJudge, the other class of this unit
     function PassesLocal(const ACallee: string; AOrdinal: Integer): Boolean;
   end;
 
