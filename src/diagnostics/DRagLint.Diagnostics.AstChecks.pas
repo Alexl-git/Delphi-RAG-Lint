@@ -5538,10 +5538,10 @@ var
     begin
       if N.IsNull then Exit;
       Outer:= AOuter;
-      if N.NodeType = 'declUsesUnit' then
+      if N.NodeType = 'declUsesUnit' then  // dl:ok repeated-string-literal@5415 -- REVIEWED 2026-12-24 IFACECYCLEQNAME26: a grammar node kind, written in place like every other node test of this unit
       begin
         for I:= 0 to N.NamedChildCount - 1 do
-          if N.NamedChild(I).NodeType = 'moduleName' then UsesUnits:= UsesUnits + [LowerCase(Trim(NodeStr(N.NamedChild(I))))];
+          if N.NamedChild(I).NodeType = 'moduleName' then UsesUnits:= UsesUnits + [LowerCase(Trim(NodeStr(N.NamedChild(I))))];  // dl:ok repeated-string-literal@bc4c -- REVIEWED 2026-12-24 IFACECYCLEQNAME26: a grammar node kind, written in place like every other node test of this unit
         Exit;
       end;
       if N.NodeType = 'declType' then
