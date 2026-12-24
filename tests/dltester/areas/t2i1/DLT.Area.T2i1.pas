@@ -15,6 +15,7 @@ uses
   DLT.T2i1.OrmRules,
   DLT.T2i1.OwnFilter,
   DLT.T2i1.RepoBkMsg,
+  DLT.T2i1.Schema,
   DLT.T2i1.SlzIdxFp,
   DLT.T2i1.Sql,
   DLT.T2i1.UiCall,

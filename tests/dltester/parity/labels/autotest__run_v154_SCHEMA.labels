@@ -1,0 +1,67 @@
+# autotest__run_v154_SCHEMA  runtime labels (every [PASS] line of the runner on the private engine)
+the repository variants differ	static+runtime	1	
+the repository is restored	static+runtime	1	
+schema-unknown-column has firing controls in .pas and .dfm	static+runtime	1	
+fires DataMod.pas:63 schema-unknown-column	static+runtime	1	
+fires TypeCases.pas:58 schema-unknown-column	static+runtime	1	
+fires UnknownCols.pas:31 schema-unknown-column	static+runtime	1	
+fires UnknownCols.pas:32 schema-unknown-column	static+runtime	1	
+fires UnknownCols.pas:50 schema-unknown-column	static+runtime	1	
+fires UnknownCols.pas:78 schema-unknown-column	static+runtime	1	
+fires UnknownCols.pas:96 schema-unknown-column	static+runtime	1	
+fires UnknownCols.pas:100 schema-unknown-column	static+runtime	1	
+fires UnknownCols.pas:129 schema-unknown-column	static+runtime	1	
+fires UnknownCols.pas:130 schema-unknown-column	static+runtime	1	
+fires UnknownCols.pas:131 schema-unknown-column	static+runtime	1	
+fires DataMod.dfm:15 schema-unknown-column	static+runtime	1	
+fires DataMod.dfm:52 schema-unknown-column	static+runtime	1	
+fires DataMod.dfm:123 schema-unknown-column	static+runtime	1	
+schema-unknown-column is silent elsewhere	static+runtime	1	
+schema-type-mismatch has firing controls in .pas and .dfm	static+runtime	1	
+fires DataMod.pas:64 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:27 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:28 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:29 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:36 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:39 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:40 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:41 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:42 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:43 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:44 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:45 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:46 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:76 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:78 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:87 schema-type-mismatch	static+runtime	1	
+fires TypeCases.pas:94 schema-type-mismatch	static+runtime	1	
+fires DataMod.dfm:31 schema-type-mismatch	static+runtime	1	
+fires DataMod.dfm:47 schema-type-mismatch	static+runtime	1	
+schema-type-mismatch is silent elsewhere	static+runtime	1	
+schema-required-not-set has firing controls in .pas and .dfm	static+runtime	1	
+fires InsertCases.pas:22 schema-required-not-set	static+runtime	1	
+fires InsertCases.pas:25 schema-required-not-set	static+runtime	1	
+fires InsertCases.pas:44 schema-required-not-set	static+runtime	1	
+fires DataMod.dfm:109 schema-required-not-set	static+runtime	1	
+schema-required-not-set is silent elsewhere	static+runtime	1	
+a run without --rule reports the same schema-unknown-column findings once	static+runtime	1	
+schema-required-not-set is off by default	static+runtime	1	
+the message names column, type and accessor	static+runtime	1	
+a narrowed run names the repository once	static+runtime	1	
+schema-length-bound ignores local names by default	static+runtime	1	
+schema-length-bound with the option reports the marked locals	static+runtime	1	
+schema-maxlen-drift ignores local names by default	static+runtime	1	
+schema-maxlen-drift with the option reports the marked locals	static+runtime	1	
+the DL_EXCEPTIONS row removes the one finding	static+runtime	1	
+schema-unknown-column is silent without a repository	static+runtime	1	
+schema-unknown-column is silent on a repository without schema facts	static+runtime	1	
+schema-type-mismatch is silent without a repository	static+runtime	1	
+schema-type-mismatch is silent on a repository without schema facts	static+runtime	1	
+schema-required-not-set is silent without a repository	static+runtime	1	
+schema-required-not-set is silent on a repository without schema facts	static+runtime	1	
+a missing repository is named once, not silently ignored	static+runtime	1	
+a database copy with --project finds the same	static+runtime	1	
+lint <file> reports the unit and its form	static+runtime	1	
+lint <file> without --rule reports it too	static+runtime	1	
+the retry test builds	static+runtime	1	
+a repository locked once is read when the lock is gone	static+runtime	1	

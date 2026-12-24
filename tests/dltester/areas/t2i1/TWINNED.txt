@@ -1,4 +1,4 @@
-run_v154_OWNFILTER.ps1 -> DLT.T2i1.OwnFilter   (PARTIAL: section L (capture_rule_baseline.ps1 via a fake PowerShell engine, L1-L3) not twinned)
+run_v154_OWNFILTER.ps1 -> DLT.T2i1.OwnFilter DELETED 2.5 PS25-04 (86 tests; sections A-L, L spawns pwsh on tools\measure\capture_rule_baseline.ps1 with a fake .cmd engine; exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails the runner and the twin)
 run_v153_SLZ-IDXFP.ps1 -> DLT.T2i1.SlzIdxFp DELETED 1.70 TESTCONVW (exe-mode AGREE PASS/PASS, same engine; 3 tests; RED: stub engine fails 2 of 3)
 run_v154_DFM.ps1 -> DLT.T2i1.Dfm KEPT 1.70 TESTCONVBT (named by run_rule_fixture_positive_control.ps1 OwnRunner map and t4ds4 fpc_ownrunner.txt: the guard needs the PowerShell file and its positive-control marker)
 run_v154_EXPR.ps1 -> DLT.T2i1.Expr KEPT 1.70 TESTCONVBT (named by run_rule_fixture_positive_control.ps1 OwnRunner map and t4ds4 fpc_ownrunner.txt: the guard needs the PowerShell file and its positive-control marker)
@@ -10,3 +10,4 @@ run_v1541_REPOBKMSG.ps1 -> DLT.T2i1.RepoBkMsg DELETED 1.70 TESTCONVBT (exe-mode 
 run_v1541_UICALL.ps1 -> DLT.T2i1.UiCall DELETED 1.70 TESTCONVBT (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 20)
 run_v155_UPDORM.ps1 -> DLT.T2i1.UpdOrm DELETED 1.70 TESTCONVBT (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 17 of 17)
 run_v155_DFMWRITE2.ps1 -> DLT.T2i1.V155Dfmwrite2 DELETED 1.70 TESTCONVBT (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 62 of 62)
+run_v154_SCHEMA.ps1 -> DLT.T2i1.Schema DELETED 2.5 PS25-04 (33 tests; exe-mode AGREE PASS/PASS, same engine; the runner's retry build was RED on base (stale hand-kept unit search path, F2613 DRagLint.V164.RepoFacts), the twin reads the CLI .dproj search path; RED: stub engine fails the runner and the twin)

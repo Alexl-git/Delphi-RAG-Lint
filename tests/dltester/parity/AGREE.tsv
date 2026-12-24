@@ -1985,3 +1985,5 @@ autotest__run_v152_HOVERCAP	1b1b81e96	PASS	PASS	exe
 autotest__run_v153_GH18_SYMID	1b1b81e96	PASS	PASS	exe
 autotest__run_v153_AUTODOC	1b1b81e96	PASS	PASS	exe
 autotest__run_v1531_AUTODOCFIX	5e1042d19	PASS	PASS	exe
+autotest__run_v154_OWNFILTER	1b1b81e96	PASS	PASS	exe
+autotest__run_v154_SCHEMA	1b1b81e96	PASS	PASS	exe

@@ -8,7 +8,7 @@ unit DRagLint.Lint.OwnFilter;
 /// explicit ownership, which beats an inferred signal; with no signal a file is OWN, so a shared
 /// folder beside the project is never hidden because nobody declared it. TOwnRoots.IsOurs is
 /// unchanged and stays the WRITE scope (document, --fix). Design:
-/// docs\superpowers\specs\2026-11-24-ownfilter-design.md; guard: run_v154_OWNFILTER.ps1.
+/// docs\superpowers\specs\2026-11-24-ownfilter-design.md; guard: DLT.T2i1.OwnFilter (tests\dltester\areas\t2i1).
 ///
 /// All .pas source: strict 7-bit ASCII, CRLF line endings, no BOM.</remarks>
 

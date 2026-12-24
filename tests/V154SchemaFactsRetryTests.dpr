@@ -2,7 +2,7 @@ program V154SchemaFactsRetryTests;
 {$APPTYPE CONSOLE}
 { Pins DRagLint.V154.SCHEMA.Support.FactsOf (1.54): a field repository that could not be read once is read again although
   the file did not change. Run as `V154SchemaFactsRetryTests lint --project <X.dproj> --repo <file>`: the project names the
-  repository as in a lint run. Runner: tests\autotest\run_v154_SCHEMA.ps1. }
+  repository as in a lint run. Run by DLT.T2i1.Schema (tests\dltester\areas\t2i1). }
 uses
   System.SysUtils,
   System.Classes,
