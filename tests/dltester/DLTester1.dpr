@@ -863,6 +863,8 @@ uses
   DLT.Area.V250idetheme25 in 'areas\v250idetheme25\DLT.Area.V250idetheme25.pas',
   DLT.Area.V250markerunusedfp25 in 'areas\v250markerunusedfp25\DLT.Area.V250markerunusedfp25.pas',
   DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas';
+  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.Area.V250fpfix257 in 'areas\v250fpfix257\DLT.Area.V250fpfix257.pas';
 
 const
   EXIT_FAILED = 1;

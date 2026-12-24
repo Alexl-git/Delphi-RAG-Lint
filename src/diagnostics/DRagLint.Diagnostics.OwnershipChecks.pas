@@ -227,8 +227,11 @@ end;
 
 function IsContainerType(const ACanonType: string): Boolean;
 begin
-  Result:= SameText(StripGeneric(ACanonType), 'tobjectlist') or SameText(StripGeneric(ACanonType), 'tobjectdictionary')
-    or SameText(StripGeneric(ACanonType), 'tcomponentlist');
+  { 2.5 FPFIX25-7B: TComponentList is NOT a container of this rule. It registers FreeNotification on every
+    item and Extracts a component that is freed (System.Contnrs HandleFreeNotify), so `Chart.Free` on a
+    listed component is the supported way to remove it, not a double free (SelectedCharts.pas:714,
+    OperationAnalysis.pas:2282 read this way). TObjectList / TObjectDictionary have no such notification. }
+  Result:= SameText(StripGeneric(ACanonType), 'tobjectlist') or SameText(StripGeneric(ACanonType), 'tobjectdictionary');
 end;
 
 constructor TOwnershipScan.Create(const AFile: string; const ASrc: TBytes);
