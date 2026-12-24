@@ -136,7 +136,9 @@ function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLe
 /// autodoc doc lines, the legacy data-service field names and the Inject spellings are no difference; or
 /// (2) it is one of the TableTools line forms of region pId (ORM_LEGACY_LINE_FORMS: a fixed line pattern over the
 /// columns and the table, compared without whitespace and case), e.g. 'fX:= X;' in region 4.
-/// A hand statement, argument, string or comment line is neither. Blank lines and lines that hold only dropped tokens
+/// (3) 2.5: it sets a query parameter with .AsInteger or .AsString and the generated line sets the same parameter to the same
+/// value with .Value (ORM_RETYPED_LINE): the older binding of a SMALLINT / BLOB column.
+/// A hand statement, argument, string or comment line is none of these. Blank lines and lines that hold only dropped tokens
 /// are never returned. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions.KeepsForeign (DRagLint.FieldRepo.OrmGen.pas)</para>
@@ -672,8 +674,18 @@ begin
   end;
 end;
 
+{ The LineKey of a parameter setter without its accessor, the F of the query field and the p of the parameter Obj. }
+function ParamLineKey(const pLine: string): string;
+begin
+  Result := TRegEx.Replace(LineKey(pLine), '^F?(QRY(?:SAVE|LOAD)\.PARAM(?:S\[\d+\]|BYNAME\(''\w+''\)))\.\w+:=P?(OBJ\.)', '$1:=$2');
+end;
+
 function OrmLegacyForeignLines(const pId, pOld: string; const pGenerated: array of string; const pTable: string;
   const pColumns: TArray<string>): TArray<string>;
+const
+  { LineKey patterns: a parameter set with .Value, and one set with an accessor .Value replaced in 2.5 }
+  ORM_VALUE_LINE = '^F?QRY(SAVE|LOAD)\.PARAM[^:]*\.VALUE:=';
+  ORM_RETYPED_LINE = '^F?QRY(SAVE|LOAD)\.PARAM[^:]*\.AS(INTEGER|STRING):=';
 var
   VForms: TArray<TRegEx>;
   VLineText: string;
@@ -682,12 +694,22 @@ var
   VWritten: TArray<string>;
   VLines: TDictionary<Integer, string>;
   VOrder: TList<Integer>;
+  VValueLines: TArray<string>;
+  VValueForm, VRetypedForm: TRegEx;
 begin
   Result := nil;
   VWritten := nil;
+  VValueLines := nil;
+  VValueForm := TRegEx.Create(ORM_VALUE_LINE);
+  VRetypedForm := TRegEx.Create(ORM_RETYPED_LINE);
   VForms := LineFormsOf(pId, pTable, pColumns);
   for VText in pGenerated do
+  begin
     VWritten := VWritten + [' ' + OrmLegacyCompareForm(VText, ORM_LEGACY_ALL)];
+    for var VGenLine in VText.Split([#10]) do
+      if VValueForm.IsMatch(LineKey(VGenLine)) then
+        VValueLines := VValueLines + [ParamLineKey(VGenLine)];
+  end;
   VText := WithoutAutoDoc(pOld);
   VSource := VText.Split([#10]);
   VLines := TDictionary<Integer, string>.Create;
@@ -714,6 +736,7 @@ begin
         VFound := VFound or VGen.Contains(VPiece);
       for var VForm in VForms do
         VFound := VFound or VForm.IsMatch(LineKey(VLineText));
+      VFound := VFound or (VRetypedForm.IsMatch(LineKey(VLineText)) and MatchStr(ParamLineKey(VLineText), VValueLines));
       if not VFound then
         Result := Result + [VLineText];
     end;
