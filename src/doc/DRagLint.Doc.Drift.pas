@@ -1345,23 +1345,36 @@ begin
     FoldFileNameCase(TRegEx.Replace(FreshView, SEEALSO_PATTERN, '')), AStore, AUnitPath);
 end;
 
-{ DOCTWICE26: True when the block AS STORED differs from the AS RENDERED one and the index can vouch for what a
-  regeneration drops: the finding it gave before the FPFIX26-5 exemptions. Asked for a block they call current. }
-function HiddenByExemption(const AStore: ISymbolStore; const ASym: TSymbol; const AStored, AFresh: string): Boolean;
+type
+  { DOCTWICE26: a facts block as stored and as rendered, before the FPFIX26-5 respellings. }
+  TRawBlocks = record
+    Stored: string;
+    Fresh : string;
+  end;
+
+{ DOCTWICE26: True when the two differ and the index can vouch for what a regeneration drops: the finding they gave
+  before the FPFIX26-5 exemptions. Asked for a block those call current. }
+function HiddenByExemption(const AStore: ISymbolStore; const ASym: TSymbol; const ABlocks: TRawBlocks): Boolean;
 begin
   var UnitPath: string:= AStore.GetFilePath(ASym.FileId);
-  Result:= TSharedFacts.BlockDrifted(FoldFileNameCase(AStored), FoldFileNameCase(AFresh), AStore, UnitPath) and
-    not OnlyLibraryCallsDrift(AStore, ASym, AStored, AFresh, UnitPath) and
-    not TSharedFacts.RegenerationDropsUnvouchable(AStored, AFresh, AStore, UnitPath, ASym.QualifiedName);
+  Result:= TSharedFacts.BlockDrifted(FoldFileNameCase(ABlocks.Stored), FoldFileNameCase(ABlocks.Fresh), AStore, UnitPath);
+  if Result then
+  begin
+    Result:= not OnlyLibraryCallsDrift(AStore, ASym, ABlocks.Stored, ABlocks.Fresh, UnitPath);
+  end;
+  if Result then
+  begin
+    Result:= not TSharedFacts.RegenerationDropsUnvouchable(ABlocks.Stored, ABlocks.Fresh, AStore, UnitPath, ASym.QualifiedName);
+  end;
 end;
 
-{ DOCTWICE26: the engine-written tags above the facts block that a regeneration would change: ' <returns>' and
-  ' <exception cref="X">' per class, '' = none. The FPFIX26-5 exemptions judge the block alone, so a block they
-  call current could hide a stale tag that only the block's own finding used to report. The writer itself is asked
-  (its facts, with the raises of direct callees, through MergeComment), so checker and writer cannot disagree. A
-  hand-written tag comes back as it is and never differs. }
+{ DOCTWICE26: the engine-written tags above a facts block that passed only through an FPFIX26-5 exemption and that a
+  regeneration would change: '<returns>', '<exception cref="X">', comma-separated; '' = none. Those exemptions judge
+  the block alone, so a stale tag that only the block's own finding used to report was hidden. The writer itself is
+  asked (its facts, with the raises of direct callees, through MergeComment), so checker and writer cannot
+  disagree. A hand-written tag comes back as it is and never differs. }
 function StaleEngineTags(const AStore: ISymbolStore; const ASym: TSymbol; const ADoc: TParsedDoc;
-  const AOpts: TDocFactsRenderOptions; AHasReturn: Boolean): string;
+  const AOpts: TDocFactsRenderOptions; AHasReturn: Boolean; const ABlocks: TRawBlocks): string;
 const
   COMPLEXITY_MIN = 10; { shapes the facts block only, which is not compared here }
 
@@ -1369,21 +1382,25 @@ const
   begin
     Result:= '';
     for var E: TDocException in ATags do
+    begin
       if SameText(E.TypeName, ATypeName) then Exit(CollapseAllWhitespace(E.Desc));
+    end;
   end;
 
 begin
   Result:= '';
+  if not HiddenByExemption(AStore, ASym, ABlocks) then Exit;
   var Facts: TDocFacts:= TDocFactsBuilder.Build(AStore, ASym, AOpts.Handles, AOpts.IncludeSeeAlso, {AIncludeSince=}False,
     {ABaseDir=}'', AOpts.ExtraStores, AOpts.MaxReturnCases, AOpts.MaxCallers, {AIncludeCalleeRaises=}True);
   var Merged: string:= TDocRegions.MergeComment(ADoc, nil, Facts, AHasReturn, ' ', COMPLEXITY_MIN, True);
   if Merged = '' then Exit; { the writer leaves this comment alone }
   var Fresh: TParsedDoc:= TDocCommentParser.ParseXmlDoc(Merged);
+  var Stale: TArray<string>:= nil;
   { an absent <returns> is doc-drift's question (a summary-only comment never promised the tag) }
   if TDocRegions.IsEngineOwnedTagText(ADoc.ReturnsText) and
      (CollapseAllWhitespace(ADoc.ReturnsText) <> CollapseAllWhitespace(Fresh.ReturnsText)) then
   begin
-    Result:= ' <returns>';
+    Stale:= ['<returns>'];
   end;
   var Seen: TArray<string>:= nil;
   for var E: TDocException in ADoc.Exceptions + Fresh.Exceptions do
@@ -1391,10 +1408,12 @@ begin
     if MatchText(E.TypeName, Seen) then Continue;
     Seen:= Seen + [E.TypeName];
     if DescOf(ADoc.Exceptions, E.TypeName) <> DescOf(Fresh.Exceptions, E.TypeName) then
-      Result:= Result + ' <exception cref="' + E.TypeName + '">';
+    begin
+      Stale:= Stale + ['<exception cref="' + E.TypeName + '">'];
+    end;
   end;
+  Result:= string.Join(', ', Stale);
 end;
-
 function IsLibTypeKind(AKind: TSymbolKind): Boolean;
 begin
   Result:= AKind in [skClass, skRecord, skInterface];
@@ -1876,7 +1895,7 @@ begin
   Result:= Analyze(AStore, ASym, ADoc, TDocFactsRenderOptions.Defaults);
 end;
 
-class function TDocDrift.Analyze(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@b1f3, cyclomatic-complexity@4c63, method-too-long@177c -- REVIEWED 2026-11-22 SLZ-S07: cognitive-complexity measured 106 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 66 (max 30) (same shape); method-too-long measured 611 lines (max 250) (same shape); REVIEWED 2026-12-15 v169 INT-ROLL7: ReconcileWiring (Q21) and the inheritdoc exemption added; deferral stands; REVIEWED 2026-12-20 SELFLINT2: re-stamped; the routine grew with LINTSPEED, still one dispatch over the rule/fact kinds, splitting adds no clarity; 12-21 FPFIX23C re-stamp; REVIEWED 2026-12-23 DLSELFFIX24: re-read, still holds
+class function TDocDrift.Analyze(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@86c8, cyclomatic-complexity@1e58, method-too-long@3c96 -- REVIEWED 2026-11-22 SLZ-S07: cognitive-complexity measured 106 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 66 (max 30) (same shape); method-too-long measured 611 lines (max 250) (same shape); REVIEWED 2026-12-15 v169 INT-ROLL7: ReconcileWiring (Q21) and the inheritdoc exemption added; deferral stands; REVIEWED 2026-12-20 SELFLINT2: re-stamped; the routine grew with LINTSPEED, still one dispatch over the rule/fact kinds, splitting adds no clarity; 12-21 FPFIX23C re-stamp; REVIEWED 2026-12-23 DLSELFFIX24: re-read, still holds; REVIEWED 2026-12-24 DOCTWICE26: re-read, one branch added (StaleEngineTags), still holds
   const ADoc: TParsedDoc; const AOpts: TDocFactsRenderOptions): TArray<TDocDriftFinding>;
 var
   Findings  : TList<TDocDriftFinding>;
@@ -2391,8 +2410,9 @@ begin
         and (not TDocRegions.IsManagedDesc(ADoc.ReturnsText))
         and (Length(Facts.ReturnCases) > 0);
       var Fresh   : string:= TDocRegions.RenderFactsBlock(Facts, '', IncludeRet);
-      var StoredAsIs: string:= CurBlock;
-      var FreshAsIs : string:= Fresh;
+      var Raw: TRawBlocks;
+      Raw.Stored:= CurBlock;
+      Raw.Fresh := Fresh;
       { FPFIX26-5: the same registrations in the spelling of an older engine are not drift }
       CurBlock:= WithPresentWiringSpelling(CurBlock, Fresh);
       Fresh:= WithoutUnclaimedProof(Fresh, CurBlock);
@@ -2483,12 +2503,14 @@ begin
           Findings.Add(MakeFinding(ddFactsBlockStale, Detail, CanVouch, DocLine));
         end;
       end
-      { DOCTWICE26: the block passed only through an FPFIX26-5 exemption -- then the tags above it are compared too }
-      else if (ASym.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) and HiddenByExemption(AStore, ASym, StoredAsIs, FreshAsIs) then
+      { DOCTWICE26: a block that passed only through an FPFIX26-5 exemption -- the tags above it are compared too }
+      else if ASym.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor] then
       begin
-        var StaleTags: string:= StaleEngineTags(AStore, ASym, ADoc, Opts, HasReturn);
+        var StaleTags: string:= StaleEngineTags(AStore, ASym, ADoc, Opts, HasReturn, Raw);
         if StaleTags <> '' then
-          Findings.Add(MakeFinding(ddFactsBlockStale, 'engine-written tag above the managed facts block is out of date:' + StaleTags, True, DocLine));
+        begin
+          Findings.Add(MakeFinding(ddFactsBlockStale, 'engine-written tag above the managed facts block is out of date: ' + StaleTags, True, DocLine));
+        end;
       end;
     end;
 

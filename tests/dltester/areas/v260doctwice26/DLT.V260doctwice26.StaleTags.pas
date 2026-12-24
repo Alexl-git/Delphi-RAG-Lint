@@ -133,16 +133,17 @@ end;
 { The doc-engine-refresh lines of a lint-all; '' = none. The run itself must have worked. }
 function TDLV260Doctwice26StaleTagsTest.Rows: string;
 begin
-  Result:= '';
+  var Found: TArray<string>:= nil;
   var Text: string:= TD1.Spawn(['lint-all', '--db', FDb, '--rule', RULE], FWork).Both;
   Assert.IsTrue(TD1.M(Text, '\d+ finding'), 'lint-all ran: ' + Text);
   for var L: string in TD1.Lines(Text) do
   begin
     if TD1.M(L, 'uStale\.pas:\d+:\d+.*' + RULE) then
     begin
-      Result:= Result + L.Trim + NL;
+      Found:= Found + [L.Trim];
     end;
   end;
+  Result:= string.Join(NL, Found);
 end;
 
 { What the finding asks for clears it. }
