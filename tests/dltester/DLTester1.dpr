@@ -1045,7 +1045,9 @@ uses
   DLT.Area.V260newrule261 in 'areas\v260newrule261\DLT.Area.V260newrule261.pas',
   DLT.V260newrule261.Rules in 'areas\v260newrule261\DLT.V260newrule261.Rules.pas',
   DLT.Area.V260newrule264 in 'areas\v260newrule264\DLT.Area.V260newrule264.pas',
-  DLT.V260newrule264.Rules in 'areas\v260newrule264\DLT.V260newrule264.Rules.pas';
+  DLT.V260newrule264.Rules in 'areas\v260newrule264\DLT.V260newrule264.Rules.pas',
+  DLT.Area.V260fpfix261 in 'areas\v260fpfix261\DLT.Area.V260fpfix261.pas',
+  DLT.V260fpfix261.Names in 'areas\v260fpfix261\DLT.V260fpfix261.Names.pas';
 
 const
   EXIT_FAILED = 1;

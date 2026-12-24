@@ -46,7 +46,8 @@ type
     /// <param name="ALibStore">Optional platform library store; nil when the run has none. property-accessor-name
     /// reads it for ancestors the project index cannot climb (a TComponent's virtual SetName), so a property whose
     /// Get/Set name is an inherited library virtual is not reported, and (1.68) hides-ancestor-virtual reports a method
-    /// that hides a library virtual (TComponent.Loaded) without override.</param>
+    /// that hides a library virtual (TComponent.Loaded) without override. When the class's ancestry ends at a name in
+    /// no index, property-accessor-name is silent on Get/Set + one letter + the property's name (GetZNAME for NAME).</param>
     /// <returns>One finding per violation; empty when clean or unparsable. The CLI filters by --rule.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -111,6 +112,8 @@ type
     function LibVirtOf(const AParent: string): TDictionary<string, Boolean>;
     function InheritsVirtual(const AClass, AName: string; ADepth: Integer): Boolean;
     function ImplementsInterfaceMember(const AClass, AMethod: string): Boolean;
+    class function FirstAncestorOf(const AHeritage: string): string; static;
+    function AncestryLeavesIndexes(const AClass: string): Boolean;
     procedure CheckHides(const ACls: TTSNode; const AName: string);
     procedure CheckAccessorNames(const ACls: TTSNode; const AName: string);
     procedure CheckClasses(const N: TTSNode);
@@ -522,9 +525,57 @@ end;
 
 { ---------------------------------------------------- property-accessor-name }
 
+{ FPFIX26-1: the first entry of a heritage list in lower case, unit qualifier and type arguments cut:
+  'TMicBase<IFoo>, IFoo' -> tmicbase. '' for an empty list. }
+class function TParityRun.FirstAncestorOf(const AHeritage: string): string;
+var
+  P: Integer;
+begin
+  P:= Pos(',', AHeritage);
+  Result:= LowerCase(Trim(LastSegment(Trim(StripGeneric(if P > 0 then Copy(AHeritage, 1, P - 1) else AHeritage)))));
+end;
+
+{ FPFIX26-1: True when the ANCESTOR CLASS chain of AClass ends at a name that neither the file, nor the project index,
+  nor the library index declares (a base class in a package the project only requires). The virtual methods the class
+  inherits are then unknown. Interfaces do not count: they bring no virtual method. Without a library index nothing is
+  said (False): the missing hop is then the caller's choice, not a gap. }
+function TParityRun.AncestryLeavesIndexes(const AClass: string): Boolean;
+var
+  Cur    : string;
+  Parents: TArray<string>;
+  Syms   : TArray<TSymbol>;
+  Hop    : Integer;
+begin
+  Result:= False;
+  if (FStore = nil) or (FLibStore = nil) then Exit;
+  Cur:= AClass;
+  for Hop:= 0 to MAX_CHAIN do
+  begin
+    if FParents.TryGetValue(Cur, Parents) then
+      Cur:= if Length(Parents) > 0 then Parents[0] else ''
+    else
+    begin
+      Syms:= FStore.FindSymbolsByNameAnyCase(Cur);
+      if Length(Syms) = 0 then Exit(Length(FLibStore.FindSymbolsByNameAnyCase(Cur)) = 0);
+      { an alias or another kind of symbol is declared here, so it is no gap: its Heritage is '' }
+      Cur:= '';
+      for var Sy: TSymbol in Syms do
+        if Sy.Kind = skClass then
+        begin
+          Cur:= FirstAncestorOf(Sy.Heritage);
+          Break;
+        end;
+    end;
+    if (Cur = '') or (Cur = 'tobject') then Exit;
+  end;
+end;
+
 { 1.66 TAILS166-I: a property whose conventional Get<Prop> or Set<Prop> is a virtual method the class inherits
   cannot take that name without hiding it (DB-RAD's GetZNAME / SetZNAME for NAME on a TComponent descendant,
-  whose SetName is virtual), so neither accessor of that property is reported: the pair keeps one stem. }
+  whose SetName is virtual), so neither accessor of that property is reported: the pair keeps one stem.
+  FPFIX26-1: when the ancestry leaves the indexes (AncestryLeavesIndexes) that question has no answer. Get / Set, ONE
+  letter and the property name is then taken as such a sidestep and stays silent; any other name (FetchNumber,
+  GetRowTitle) is reported as before. }
 procedure TParityRun.CheckAccessorNames(const ACls: TTSNode; const AName: string);
 var
   Members : TList<TTSNode>;
@@ -543,12 +594,20 @@ var
     AccUses.AddOrSetValue(K, Cnt + 1);
   end;
 
+  { AAccessor (lower case) is APrefix, one letter and the property's name: getzname for name. }
+  function StepsAside(const AAccessor, APrefix: string): Boolean;
+  begin
+    Result:= (Length(AAccessor) = Length(APrefix) + 1 + Length(Prop)) and StartsStr(LowerCase(APrefix), AAccessor)
+      and EndsStr(Prop, AAccessor) and CharInSet(AAccessor[Length(APrefix) + 1], ['a'..'z']);
+  end;
+
   procedure Verify(const AAcc: TTSNode; const APrefix: string);
   begin
     if AAcc.IsNull or (AAcc.NodeType <> 'identifier') then Exit;
     A:= LowerText(AAcc);
     if (A = 'f' + Prop) or (A = LowerCase(APrefix) + Prop) then Exit;
     if AccUses.TryGetValue(A, Cnt) and (Cnt > 1) then Exit;
+    if StepsAside(A, APrefix) and AncestryLeavesIndexes(AName) then Exit;
     EmitAt(AAcc, 'property-accessor-name',
       Format('Accessor "%s" of property "%s" should be named F%s or %s%s',
         [Trim(NodeStr(AAcc)), Trim(NodeStr(M.ChildByField('name'))),

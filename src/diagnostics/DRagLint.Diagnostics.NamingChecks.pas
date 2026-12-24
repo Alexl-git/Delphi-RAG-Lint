@@ -78,6 +78,11 @@ type
     /// PascalCase prefix (InspStatus_Done, InspStatus_Failed) while const_case
     /// allows PascalCase; a lone Max_Items still fires. type-name-prefix accepts a
     /// pointer named after its target, TPName = ^TName, beside PName.
+    /// A param prefix may be set off with an underscore (p_Code). A two-letter
+    /// local (FS) is an abbreviation, not prefix plus name. In a type library
+    /// import unit the names come from the type library, so no naming-style rule
+    /// reports there. A class that already wears the class prefix draws no
+    /// index-gap finding unless its unknown ancestor is named like an exception.
     /// unit-name-matches-file fires when the unit name differs from the file
     /// base name (case-insensitive); program/library roots are skipped.
     /// <!-- drag-lint:auto BEGIN -->
@@ -144,6 +149,37 @@ begin
      and (Copy(AName, 1, Length(APrefix)) = APrefix) then
     Result:= CharInSet(AName[Length(APrefix) + 1], ['0'..'9']);
 end;
+
+{ FPFIX26-1: True when AName is APrefix, one underscore and a name: p_CodeLetter, p_prop. The underscore only sets the
+  prefix off, the convention is the same. Case-SENSITIVE like HasPrefix, so P_Code stays a violation of prefix 'p'.
+  Used only by param-name-prefix for the ACCEPTED prefixes: f_Total still lacks one.
+  Examples: HasUnderscoredPrefix('p_Code','p')=True; HasUnderscoredPrefix('p_','p')=False;
+  HasUnderscoredPrefix('P_Code','p')=False. }
+function HasUnderscoredPrefix(const AName, APrefix: string): Boolean;
+begin
+  Result:= (APrefix <> '') and (Length(AName) > Length(APrefix) + 1) and StartsStr(APrefix + '_', AName)
+    and CharInSet(AName[Length(APrefix) + 2], ['A'..'Z', 'a'..'z', '0'..'9']);
+end;
+
+{ FPFIX26-1: True when ASrc is a type library import unit: the importer names it *_TLB.pas and writes a fixed warning
+  above the interface section. Only the text before `interface` is read, so a unit that merely quotes the warning
+  further down is not one. }
+function IsTypeLibraryImport(const AFile: string; const ASrc: TBytes): Boolean;
+const
+  HEAD_BYTES = 4096; { the warning is the first comment of the unit }
+  HEAD_MARK  = 'generated from data read from a';
+  HEAD_MARK2 = 'Type Library. If this type library is explicitly or indirectly';
+var
+  Head: string ;
+  P   : Integer;
+begin
+  if EndsText('_TLB.pas', AFile) then Exit(True);
+  Head:= TEncoding.ANSI.GetString(ASrc, 0, if Length(ASrc) < HEAD_BYTES then Length(ASrc) else HEAD_BYTES);
+  P:= Pos(#10'interface', LowerCase(Head));
+  if P > 0 then SetLength(Head, P);
+  Result:= ContainsText(Head, HEAD_MARK) and ContainsText(Head, HEAD_MARK2);
+end;
+
 { Returns True when AName starts with APrefix (case-SENSITIVE, exact match)
   and has at least one more character after the prefix. Unlike HasPrefix, the
   character after the prefix does NOT need to be uppercase -- so TfrmMain and
@@ -721,9 +757,9 @@ var
     external header -- renaming them breaks the mapping. Saved/restored around
     declType recursion. }
   InRecordDecl: Boolean;
-  { True when the file is a type-library import (*_TLB.pas): its member names
-    come from the COM type library and are not renamable, so method-pascalcase
-    is suppressed for the whole unit. }
+  { True when the file is a type-library import (IsTypeLibraryImport): its names
+    come from the COM type library and a new import writes them again, so the
+    naming-style rules are suppressed for the whole unit (EmitAt). }
   IsTypeLibraryUnit: Boolean;
   { confusable-identifier: every const and var of the CURRENT scope, as
     (Message = name, StartLine, StartCol, EndCol). The unit/class level is
@@ -897,10 +933,15 @@ var
 
   procedure EmitAt(const ANameNode: TTSNode; const ARuleId, AMessage: string;
     const ASeverity: string = 'info');
+  const
+    { the rules that ask for another name; confusable-identifier and unit-name-matches-file still speak }
+    RENAME_RULES: array[0..7] of string = ('type-name-prefix', 'field-name-prefix', 'param-name-prefix',
+      'method-pascalcase', 'const-casing', 'local-var-casing', 'local-field-prefix', 'hungarian-or-short-identifier');
   var
     P: TTSPoint     ;
     F: TLintFinding ;
   begin
+    if IsTypeLibraryUnit and MatchStr(ARuleId, RENAME_RULES) then Exit;
     P:= ANameNode.StartPoint;
     F:= Default(TLintFinding);
     F.RuleId   := ARuleId;
@@ -1103,7 +1144,8 @@ var
   end;
   { param-name-prefix (owner ruling Q7, 1.52.2). A parameter passes when it
     carries ONE of the accepted prefixes (ANaming.ParamPrefixes, default p and
-    A; HasPrefix, so the next character must be uppercase), or -- while
+    A; HasPrefix, so the next character must be uppercase, or the prefix set off
+    with an underscore: p_Code, HasUnderscoredPrefix), or -- while
     ANaming.ParamHungarian is 'allowed' (the default) -- a typed Hungarian
     prefix from ANaming.HungarianPrefixes (strName, bDone). A parameter
     wearing the FIELD prefix (FName) is ALWAYS reported, even when F is on
@@ -1128,7 +1170,7 @@ var
       Exit;
     end;
     for var Pfx: string in ANaming.ParamPrefixes do
-      if HasPrefixOrDigit(AName, Pfx) then Exit;
+      if HasPrefixOrDigit(AName, Pfx) or HasUnderscoredPrefix(AName, Pfx) then Exit;
     if SameText(ANaming.ParamHungarian, 'allowed')
       and HasHungarianPrefix(AName, ANaming.HungarianPrefixes) then Exit;
     EmitAt(ANameNode, 'param-name-prefix',
@@ -1348,11 +1390,19 @@ var
             { Three-valued origin (see ClassifyClassOrigin): exception, plain
               class, or unknown. Unknown never guesses a letter -- with a
               library index it raises the index-gap error, without one it is
-              silent. docs\INBOX-type-name-prefix-exception-ancestry.md }
+              silent. docs\INBOX-type-name-prefix-exception-ancestry.md
+              FPFIX26-1: a class that already wears the class prefix has no
+              letter to decide, so the gap is not reported on it -- except when
+              the unknown ancestor is itself named like an exception
+              (TFailure = class(EVendorBase)): there the T is in doubt. }
             Origin:= ClassifyClassOrigin(AStore, ALibStore, TypeName, AFileId,
               NodeStr(ClassBodyNode), ANaming.ExceptionPrefix, UnknownLeaf);
             if (Origin = toUnknown) and (UnknownLeaf <> '') then
-              EmitAt(NameNode, 'type-name-prefix', TypePrefixGapMessage(UnknownLeaf, TypeName), 'error')
+            begin
+              if (not StartsWithPrefix(TypeName, ANaming.ClassPrefix))
+                or HasPrefix(UnknownLeaf, ANaming.ExceptionPrefix) then
+                EmitAt(NameNode, 'type-name-prefix', TypePrefixGapMessage(UnknownLeaf, TypeName), 'error');
+            end
             else if Origin = toException then
             begin
               if (ANaming.ExceptionPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.ExceptionPrefix)) then
@@ -1671,7 +1721,8 @@ var
         if not NameNode.IsNull then
         begin
           var ConstName: string:= Trim(NodeStr(NameNode));
-          if (ConstName <> '') and (not MatchesAnyCase(ConstName, ANaming.ConstCase)) then
+          { the IsTypeLibraryUnit test must be here, not only in EmitAt: NoteConstFamily records the index of the finding }
+          if (ConstName <> '') and (not IsTypeLibraryUnit) and (not MatchesAnyCase(ConstName, ANaming.ConstCase)) then
           begin
             NoteConstFamily(ConstName);
             EmitAt(NameNode, 'const-casing',
@@ -1751,6 +1802,9 @@ var
               exemption now covers only IDE-generated fields (published section of a form/datamodule,
               <dataset><FIELDNAME>), which are class fields this local-variable walk never visits. }
             var HasParamPfx: Boolean:= (ANaming.ParamPrefix <> '') and HasPrefix(VarName, ANaming.ParamPrefix);
+            { FPFIX26-1: two letters in capitals (FS, FF, FN) are an abbreviation, there is no name behind the
+              prefix. FID and FName keep the finding: a whole name follows the F. }
+            if (Length(VarName) = 2) and IsShortAllCaps(VarName) then HasFieldPfx:= False;
             { Prefix first, and the two are mutually exclusive: an F-prefixed
               local is reported ONLY as local-field-prefix, never also as a
               casing violation, so one declaration never draws two findings for
@@ -1797,7 +1851,7 @@ begin
   InProcBody                := False; { not inside a routine body at the root level }
   CurSectionSkipsMethodCase := False; { root-level routines are always checked }
   DfmLoaded := False;
-  IsTypeLibraryUnit:= EndsText('_TLB.pas', AFile);
+  IsTypeLibraryUnit:= IsTypeLibraryImport(AFile, Src);
   try
     Visit(PF.Tree.RootNode);
     DropConstFamilies;
