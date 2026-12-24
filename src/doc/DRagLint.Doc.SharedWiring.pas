@@ -333,17 +333,6 @@ begin
   Result:= QName;
 end;
 
-procedure ReconcileStoredFacts(var AFacts: TDocFacts; const ASym: TSymbol; const AStoredBody: string;
-  const AStore: ISymbolStore);
-begin
-  if AStore = nil then Exit;
-  AFacts.Wiring:= ReconcileWiring(AFacts.Wiring, AStoredBody, AStore, AStore.GetFilePath(ASym.FileId));
-  if (AFacts.Overrides = '') and ContainsText(ASym.Directives, 'override') then
-    AFacts.Overrides:= ForeignAncestorFact(AStoredBody, 'Overrides:', ASym.Name, AStore);
-  if AFacts.Implements = '' then
-    AFacts.Implements:= ForeignAncestorFact(AStoredBody, 'Implements:', ASym.Name, AStore);
-end;
-
 { The wiring fact this project writes for a symbol, the parts other projects contributed to the stored block put
   back. AWiring = TDocFacts.Wiring as this index renders it: `di:` and `ds:` entries joined by `; `, unescaped.
   AUnitPath is read for the `dl:shared` marker and for evidence in its other blocks.
@@ -393,6 +382,17 @@ begin
     Fresh.Free;
     Stored.Free;
   end;
+end;
+
+procedure ReconcileStoredFacts(var AFacts: TDocFacts; const ASym: TSymbol; const AStoredBody: string;
+  const AStore: ISymbolStore);
+begin
+  if AStore = nil then Exit;
+  AFacts.Wiring:= ReconcileWiring(AFacts.Wiring, AStoredBody, AStore, AStore.GetFilePath(ASym.FileId));
+  if (AFacts.Overrides = '') and ContainsText(ASym.Directives, 'override') then
+    AFacts.Overrides:= ForeignAncestorFact(AStoredBody, 'Overrides:', ASym.Name, AStore);
+  if AFacts.Implements = '' then
+    AFacts.Implements:= ForeignAncestorFact(AStoredBody, 'Implements:', ASym.Name, AStore);
 end;
 
 end.
