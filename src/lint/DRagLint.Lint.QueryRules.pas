@@ -3422,8 +3422,8 @@ begin
          and OnlyPutsCursorBack(Node, ASource, ResolveCaptureText(AMatch, AArgs[NAME_ARG].CaptureIndex, ASource));
     2: Harmless:= IsTestCode(ASource, ACache.FilePath)
          and (InInterfaceClass(Node, ASource) or InVirtualMethod(Node.ChildByField('body'), ASource));
-    3: Harmless:= HoldsConditionalDirective(Node, ACache.RawSource); // dl:ok case-magic-numbers@61bf -- index into SHAPE_PREDICATES, named there
-    4: Harmless:= BareInheritedIsNormal(Node, ASource);              // dl:ok case-magic-numbers@41b2 -- index into SHAPE_PREDICATES, named there
+    3: Harmless:= HoldsConditionalDirective(Node, ACache.RawSource); // dl:ok case-magic-numbers@61bf -- REVIEWED 2026-12-24 FPMERGE26: index into SHAPE_PREDICATES, named there
+    4: Harmless:= BareInheritedIsNormal(Node, ASource);              // dl:ok case-magic-numbers@41b2 -- REVIEWED 2026-12-24 FPMERGE26: index into SHAPE_PREDICATES, named there
     else Harmless:= False;
   end;
   Result:= not Harmless;
