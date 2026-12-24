@@ -86,6 +86,18 @@ type
     /// <returns>By kind: paradox W_FMTMEMO_RAW (8.2: Formatted Memo as raw bytes), excel W_MIXED_COLUMN (8.4); none
     /// for the others. A descriptor may override it.</returns>
     function ExpectedWarnings: TArray<string>; virtual;
+    /// <summary>Warning codes the kind documents for its import --new of the exported tables: an import that ends with
+    /// exit 1 passes only when every warning it printed is one of these.</summary>
+    /// <returns>excel W_PRECISION_TEXT (its fixture has an integer beyond 2^53); none for the others.</returns>
+    function ExpectedImportWarnings: TArray<string>; virtual;
+    /// <summary>Tables C-CLI exports and imports again.</summary>
+    /// <returns>The keyed table, then the blob and the empty table when the kind has them.</returns>
+    function CliTables: TArray<string>; virtual;
+    /// <summary>True when the import of pTable changes a value's type by design (ExpectedImportWarnings), so its chain
+    /// cannot equal the exported one; C-CLI then compares the row count only.</summary>
+    /// <param name="pTable">A name of CliTables.</param>
+    /// <returns>False for every table unless a descriptor overrides it.</returns>
+    function ImportChangesTypes(const pTable: string): Boolean; virtual;
     /// <summary>Columns of the table the write groups write. A kind whose target refuses a type of the common sample
     /// (excel: blob) overrides the four sample functions; the wire types must be the ones it reads back.</summary>
     /// <returns>PmConfSampleColumns.</returns>
@@ -387,6 +399,25 @@ begin
     Result := ['W_MIXED_COLUMN']
   else
     Result := nil;
+end;
+
+function TPmConfFixture.ExpectedImportWarnings: TArray<string>;
+begin
+  Result := nil;
+end;
+
+function TPmConfFixture.CliTables: TArray<string>;
+begin
+  Result := [KeyedTable];
+  if BlobTable <> '' then
+    Result := Result + [BlobTable];
+  if EmptyTable <> '' then
+    Result := Result + [EmptyTable];
+end;
+
+function TPmConfFixture.ImportChangesTypes(const pTable: string): Boolean;
+begin
+  Result := False;
 end;
 
 function TPmConfFixture.SampleColumns: TArray<TPipeModColumn>;

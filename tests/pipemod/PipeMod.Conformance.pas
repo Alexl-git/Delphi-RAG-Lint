@@ -2613,11 +2613,7 @@ begin
   pSink.Add('list', VOk, VDetail);
   { export, then (write-new kinds) import --new: the imported tables checksum to the export.json chains }
   VExport := NewDir('cli-export');
-  VExported := [FFixture.KeyedTable];
-  if FFixture.BlobTable <> '' then
-    VExported := VExported + [FFixture.BlobTable];
-  if FFixture.EmptyTable <> '' then
-    VExported := VExported + [FFixture.EmptyTable];
+  VExported := FFixture.CliTables;
   VArgs := ['export', '--conn-file', VConnFile];
   for var VName in VExported do
     VArgs := VArgs + ['--table', VName];
@@ -2644,8 +2640,10 @@ begin
   VCode := CliRun(['import', '--conn-file', VTargetConn, '--from', VExport], pFaults, VOut, VErr);
   pSink.Add('import-without-new-refused', VCode = PM_EXIT_FAILED, Format('exit %d', [VCode]));
   VCode := CliRun(['import', '--conn-file', VTargetConn, '--from', VExport, '--new'], pFaults, VOut, VErr);
-  pSink.Add('import-new', VCode = PM_EXIT_OK, Format('exit %d %s', [VCode, Trim(VErr)]));
-  VOk := VCode = PM_EXIT_OK;
+  VUnexpected := UnexpectedWarnings(VErr, FFixture.ExpectedImportWarnings);
+  VOk := (VCode = PM_EXIT_OK) or ((VCode = PM_EXIT_WARNINGS) and (VUnexpected = nil));
+  pSink.Add('import-new', VOk, Format('exit %d, warnings the kind does not document: [%s] %s', [VCode,
+    string.Join(' ', VUnexpected), Trim(VErr)]));
   VProblems := nil;
   if VOk and StartRead(pFaults, VClient, VWhy, FFixture.ReadBackConn(VImport)) then
     try
@@ -2657,7 +2655,7 @@ begin
           VReply := Checksum(VClient, VName, EXPORT_BATCH);
           for var VItem in TJSONArray(TJSONObject(VDescriptor).GetValue('tables')) do
             if (PmStr(TJSONObject(VItem), 'name') = VName) and not (IsMsg(VReply, PM_T_CHECKSUMMED) and
-              (PmStr(VReply, 'chain') = PmStr(TJSONObject(VItem), 'chain'))) then
+              SameMember(VReply, TJSONObject(VItem), if FFixture.ImportChangesTypes(VName) then 'rows' else 'chain')) then
               VProblems := VProblems + [Format('%s: %s %s vs export.json %s', [VName, Why(VReply, VClient),
                 if VReply <> nil then PmStr(VReply, 'chain') else '', PmStr(TJSONObject(VItem), 'chain')])];
         end;

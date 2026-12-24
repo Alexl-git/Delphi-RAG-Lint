@@ -70,6 +70,16 @@ type
     /// <summary>A i64, B text.</summary>
     /// <returns>The columns.</returns>
     function NoKeyColumns: TArray<TPipeModColumn>; override;
+    /// <summary>ALLTYPES has an i64 beyond 2^53: the import writes it as text and says so.</summary>
+    /// <returns>W_PRECISION_TEXT.</returns>
+    function ExpectedImportWarnings: TArray<string>; override;
+    /// <summary>MIXED on top of the common tables: a table whose import gives back the exported chain.</summary>
+    /// <returns>ALLTYPES, EMPTY, MIXED.</returns>
+    function CliTables: TArray<string>; override;
+    /// <summary>The text cell of W_PRECISION_TEXT makes ALLTYPES.ID a text column in the new workbook.</summary>
+    /// <param name="pTable">A name of CliTables.</param>
+    /// <returns>True for ALLTYPES.</returns>
+    function ImportChangesTypes(const pTable: string): Boolean; override;
   end;
 
 implementation
@@ -392,6 +402,21 @@ end;
 function TPmConfExcelFixture.NoKeyColumns: TArray<TPipeModColumn>;
 begin
   Result := [Col('A', pwI64), Col('B', pwText)];
+end;
+
+function TPmConfExcelFixture.ExpectedImportWarnings: TArray<string>;
+begin
+  Result := [W_PRECISION_TEXT];
+end;
+
+function TPmConfExcelFixture.CliTables: TArray<string>;
+begin
+  Result := inherited CliTables + ['MIXED'];
+end;
+
+function TPmConfExcelFixture.ImportChangesTypes(const pTable: string): Boolean;
+begin
+  Result := pTable = KeyedTable;
 end;
 
 function TPmConfExcelFixture.FixtureFiles: TArray<string>;
