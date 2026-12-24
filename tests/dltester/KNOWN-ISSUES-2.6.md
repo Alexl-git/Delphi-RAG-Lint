@@ -30,6 +30,8 @@ Classes as in KNOWN-ISSUES-2.5: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | T4fs19 YadfMirror. | XTEAM | Copy ReviewMarker.pas to the YADF repository again. |
 | T4fs19 VscodeInstalled. | OWNER | The engine copy of the installed VS Code extension is 1.70.0: reload the window. |
 | parity P4. | DESIGN | Needs the full exe-mode run. |
+| A test with an embedded Firebird (seen: v260ormsave26, 5 reds) fails with "Timeout when waiting callback from other process" while other Firebird processes start or end. Firebird keeps one user mapping per machine (C:\ProgramData\firebird\fb13_user_mapping); a private lock folder does not separate it (KNOWN-ISSUES-2.2). | ENV | Repeat the area alone; v260ormsave26 is then green (9 of 9). |
+| v250ormbindts25: `ControlExplicitOrdinalEnumHasNoTypeInfo` was red twice and then green twice on the same sources (2.6 integration tree). The compiler ended with exit code 1 and no error line. | OPEN | Cause not known. The test now prints the end of the compiler output; read it at the next red. |
 
 ## Known limits carried over from 2.5
 
