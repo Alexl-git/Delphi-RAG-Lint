@@ -2679,6 +2679,57 @@ begin
       Result := Result + FindingText(lF).Split([#10])[0] + ' | ';
 end;
 
+{ 2.6: check --all lists every docs-stale entry; without --all the note says how many it leaves out. }
+procedure TestDocsStaleNotes;
+const
+  ROWS = 13;
+var
+  lRows: TArray<string>;
+  lI: Integer;
+  lNote: string;
+begin
+  Check('Check.DocsStaleNoneIsNoNote', Length(DocsStaleNotes(nil, True)) = 0, 'a note for no rows');
+  lRows := nil;
+  for lI := 1 to ROWS do
+    lRows := lRows + [Format('entry%.2d (x)', [lI])];
+  lNote := string.Join('|', DocsStaleNotes(lRows, False));
+  Check('Check.DocsStaleShortNoteSaysAll', (lNote.Contains('entry12')) and (not lNote.Contains('entry13')) and (lNote.Contains('check --all')), lNote);
+  lNote := string.Join('|', DocsStaleNotes(lRows, True));
+  Check('Check.DocsStaleAllListsEveryRow', (lNote.Contains('entry01')) and (lNote.Contains('entry13')), lNote);
+  lNote := string.Join('|', DocsStaleNotes(Copy(lRows, 0, ROWS - 1), False));
+  Check('Check.DocsStaleTwelveNeedNoAll', (lNote.Contains('entry12')) and (not lNote.Contains('check --all')), lNote);
+end;
+
+{ 2.6: a harvest failure (here the missing plugin index) is a B finding, and the checks that need no live surface go on. }
+procedure TestHarvestErrorGoesOn(const pRepo: string);
+const
+  INDEX_MISSING = 'menu-tree needs the plugin index';
+var
+  lReg: TRegistry;
+  lLive: TLiveSurface;
+  lF: TArray<TFinding>;
+  lNotes: TArray<string>;
+  lAll: string;
+  lOld: TJSONObject;
+begin
+  lReg := TRegistry.Create;
+  lLive := TLiveSurface.Create;
+  lOld := TJSONObject.ParseJSONValue('{"id":"zz-old","verified":{"date":"2020-01-01"}}') as TJSONObject;
+  try
+    lReg.Load(GoldenRepo(pRepo));
+    lLive.HarvestError := INDEX_MISSING;
+    lF := RunChecks(lReg, lLive, clFull, [lOld], False, lNotes);
+    lAll := string.Join('|', lNotes);
+    Check('Check.HarvestErrorIsAFinding', HasFinding(lF, 'B', INDEX_MISSING), IntToStr(Length(lF)) + ' finding(s)');
+    Check('Check.HarvestErrorNamesWhatDidNotRun', lAll.Contains('did NOT run'), lAll);
+    Check('Check.HarvestErrorKeepsTheStalenessNote', lAll.Contains('oldest zz-old'), lAll);
+  finally
+    lOld.Free;
+    lLive.Free;
+    lReg.Free;
+  end;
+end;
+
 { Task 11: check D covers EVERY generated output, and its hints name featuregen commands. }
 procedure TestCheckDCoversAllOutputs(const pRepo: string);
 var
@@ -4716,6 +4767,8 @@ begin
       Check('Check.HelpRequiredStillFiresOnFrozenEntries', GHelpRequiredFindings > 0, 'no frozen entry was refused for missing help');
   TestCheckParity(lRepo, lSeeded, 'Full', clFull, 'SeededFull', 8, ExpectedMcpExclusions(lSeeded, GoldenLive(lRepo).McpTools), 1, -1, GOLDEN_PROSE_FULL, -1);  // dl:ok magic-literal@468e -- REVIEWED 2026-10-26 (re-stamped: GOLDEN_PROSE_FULL argument added): test expectation: the literal is the asserted value
       TestCheckDCoversAllOutputs(lRepo);
+      TestDocsStaleNotes;
+      TestHarvestErrorGoesOn(lRepo);
       TestWikiCwdIndependent(lRepo);
       TestQuickStartRuleCount(lRepo);
       TestMarkedBlockNoMarkers;
