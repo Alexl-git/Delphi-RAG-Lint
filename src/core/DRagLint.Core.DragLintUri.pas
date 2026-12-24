@@ -6,7 +6,7 @@ unit DRagLint.Core.DragLintUri;  // dl:ok unit-used-by-no-unit@fca9 -- v167 LOOP
 /// <remarks>
 /// <para>A port of the validation in the retired charts\src\Open-DragLintUri.ps1
 /// (its URI parsing and Test-DragLintTarget); tests\fixtures\T68_draglint_uri.dpr
-/// carries the UH-* case table of tests\autotest\run_uri_handler.ps1. ANY web
+/// carries the UH-* case table of tests\dltester\areas\ps2512\DLT.Ps2512.UriHandler.pas. ANY web
 /// page can carry a draglint:// link, so the URI is hostile until proven
 /// otherwise.</para>
 /// <para>The PATH verdict is DragLint.Plugin.OpenSourcePath.IsOpenableSourcePath,

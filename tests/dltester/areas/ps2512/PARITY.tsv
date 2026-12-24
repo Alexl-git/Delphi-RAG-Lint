@@ -1,0 +1,211 @@
+autotest__run_uri_handler	UH-UNC	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-WEBDAV	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-LONG	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-DEVICE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-SLASH	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-REL	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-ROOTED	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-FWD	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-PY	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-HTA	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-EXE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-DPROJ	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-NOEXT	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-ADS	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-DEVNAME	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-LF	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-TAB	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-LINELF	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-COLTAB	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-LINEABC	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-LINENEG	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-LINE10	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-COL	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-NOFILE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-NOQUERY	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-SCHEME	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-BLANK	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-DPK	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-TRAILDOT	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-TRAILSP	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-SEGDOT	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-SEGSP	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-STREAM	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-UDIGLINE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-UDIGCOL	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-DUPFILE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-DUPFILE2	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-DUPLINE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-DUPCASE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-KELVIN	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-KELVIN-CODE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-DOTTEDI	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-COMSUP1	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-COMSUP2	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-LPTSUP3	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-LPTSUP1	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-COM1	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-LONGS	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-DEVMULTIDOT	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-DEVSPACE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-COM0	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-LPT0	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-LPT0-DIR	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-DEVFOLD	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-DEVFOLD-DIR	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-KEY-NONASCII	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-KEY-KELVIN	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-GOOD	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-GOOD-COL	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-LINE0	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-NOLINE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-EMPTYLINE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-SLASHEND	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-TRIM	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-CASE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-HOSTJUNK	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-PLUS	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-DECODE-ONCE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-BADUTF8	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-EMPTYCOL	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-GOOD-EXT-dfm	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-GOOD-EXT-dpr	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-GOOD-EXT-inc	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-GOOD-EXT-SQL	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-GOOD-EXT-fmx	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-GOOD-EXT-PAS	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-KEY-PCT	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-NOTCON	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-NOARG	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-TWOARGS	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	SEC-1 exit=2 extra-files= startup-dir=False	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	SEC-1-LOG the sandbox log names the reason (got 3)	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-LOGCAP lines=6 longest<=600=True marked=2 exits=2,2	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-GUI PE optional-header Subsystem=2 (2 = WINDOWS_GUI, 3 = console)	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-UNC	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-WEBDAV	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-LONG	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-DEVICE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-SLASH	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-REL	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-ROOTED	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-FWD	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-PY	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-HTA	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-EXE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-DPROJ	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-NOEXT	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-ADS	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-DEVNAME	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-LF	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-TAB	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-LINELF	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-COLTAB	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-LINEABC	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-LINENEG	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-LINE10	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-COL	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-NOFILE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-NOQUERY	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-SCHEME	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-BLANK	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-DPK	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-TRAILDOT	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-TRAILSP	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-SEGDOT	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-SEGSP	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-STREAM	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-UDIGLINE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-UDIGCOL	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-DUPFILE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-DUPFILE2	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-DUPLINE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-DUPCASE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-KELVIN	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-KELVIN-CODE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-DOTTEDI	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-COMSUP1	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-COMSUP2	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-LPTSUP3	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-LPTSUP1	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-COM1	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-LONGS	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-DEVMULTIDOT	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-DEVSPACE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-COM0	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-LPT0	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-LPT0-DIR	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-DEVFOLD	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-DEVFOLD-DIR known-stricter: exe ok=False, script ok=True (want exe refuses, script accepted)	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-KEY-NONASCII	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-KEY-KELVIN known-stricter: exe ok=False, script ok=True (want exe refuses, script accepted)	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-GOOD	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-GOOD-COL	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-LINE0	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-NOLINE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-EMPTYLINE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-SLASHEND	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-TRIM	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-CASE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-HOSTJUNK	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-PLUS	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-DECODE-ONCE	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-BADUTF8	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-EMPTYCOL	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-GOOD-EXT-dfm	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-GOOD-EXT-dpr	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-GOOD-EXT-inc	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-GOOD-EXT-SQL	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-GOOD-EXT-fmx	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-GOOD-EXT-PAS	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-KEY-PCT	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-NOTCON	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-NOARG	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-UH-TWOARGS	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-SEC-1 script(golden) exit=2, exe exit=2 (both refuse)	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	PARITY-SEC-1-NOFILE nothing at the injected path	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_uri_handler	UH-REALLOG real uri-handler.log bytes before=1228 after=1228 (-1 = absent)	TDLPs2512UriHandlerTest.TPs2512UriHandlerCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-USAGE (none) exit 2	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-USAGE (unknown) exit 2	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-USAGE (flag) exit 2	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-USAGE (--handler no value) exit 2	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-ROOTSAFE '\Software' exit 2/2	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-ROOTSAFE 'Software\' exit 2/2	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-ROOTSAFE ' \\Software\\ ' exit 2/2	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-ROOTSAFE 'Software\Classes' exit 2/2	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-ROOTSAFE 'software\classes\draglint-x' exit 2/2	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-ROOTSAFE ' ' exit 2/2	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-ROOTSAFE '\' exit 2/2	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-ROOTSAFE '  \\  ' exit 2/2	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-NONE exit 1 out=draglint://: none	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-NOHANDLER exit 2	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-DEFAULT exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-DRY exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-WT (refused) exit 1	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-WT (--force) exit 0 cmd="C:\Users\alexanderl\AppData\Local\Temp\drag-lint-protocol-guard-20261223021904-59196\repo-wt\bin\drag-lint-open.exe" "%1"	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-REG (register) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-REG (default) URL:drag-lint protocol	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-REG (URL Protocol)	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-REG (command) "C:\Users\alexanderl\AppData\Local\Temp\drag-lint-protocol-guard-20261223021904-59196\bin\drag-lint-open.exe" "%1" (String)	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-REG (status ours) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-REG (status --json) {"schema":"protocol/1","registered":true,"class":"ours","command":"\"C:\\Users\\alexanderl\\AppData\\Local\\Temp\\drag-lint-protocol-guard-20261223021904-59196\\bin\\drag-lint-open.exe\" \"%1\"","handler":"C:\\Users\\alexanderl\\AppData\\Local\\Temp\\drag-lint-protocol-guard-20261223021904-59196\\bin\\drag-lint-open.exe"}	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-LEGACY (status) exit 1	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-LEGACY (dry over legacy) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-LEGACY (unregister) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-LEGACY (replaced) exit 0 out=registered: HKCU\Software\drag-lint-test\protocol-20261223021904-59196\Classes\draglint	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-FOREIGN (status) exit 1	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-FOREIGN (refused) exit 1	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-FOREIGN (unreg refused) exit 1	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-FOREIGN (unreg --force) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-FOREIGN (--force) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-BARE (kept) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-BARE (--force) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-NONSTRING exit 1 out=draglint://: foreign	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-NONSTRING (--force) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-UNREG (dry) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-UNREG (remove) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-UNREG (again) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-PARITY verb=HKCU\Software\Classes\draglint\shell\open\command script(golden)=HKCU\Software\Classes\draglint\shell\open\command	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-SCRATCH (cleaned)	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-REALKEY 820 bytes before	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-REALCOPY (absent)	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check

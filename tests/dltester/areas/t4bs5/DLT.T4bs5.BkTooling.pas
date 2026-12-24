@@ -1,6 +1,6 @@
 unit DLT.T4bs5.BkTooling;
 
-/// <summary>Twin of run_v152_BK-TOOLING.ps1 (1.52 BK-TOOLING, B13 B27 B28 B37 B46): the DFM corpus A/B comparator (tools\dfm\compare-corpus.ps1) accepts a clean pair and rejects a regression / a fixture that still fails / a short run; run_encoding_guard.ps1 passes from this tree in under 90 s and flags a lone LF; run_check_init_handlers.ps1 -Exe has a non-empty default (the B46 -Exe check of the resolver guard went with its retirement, 2.2 PSF22E2: the guard is native and takes no -Exe); an engine whose manifest says settings.ignoreLocalConfig loads no .drag-lint.json from the cwd (the same engine without the key does).</summary>
+/// <summary>Twin of run_v152_BK-TOOLING.ps1 (1.52 BK-TOOLING, B13 B27 B28 B37 B46): the DFM corpus A/B comparator (tools\dfm\compare-corpus.ps1) accepts a clean pair and rejects a regression / a fixture that still fails / a short run; run_encoding_guard.ps1 passes from this tree in under 90 s and flags a lone LF; run_check_init_handlers.ps1 -Exe has a non-empty default (subject since 2.5 PS25-12: tests\autotest\prepare_battery.ps1, because run_check_init_handlers.ps1 was retired into DLT.T2a3.CheckInitHandlers; the check id keeps the runner label; the B46 -Exe check of the resolver guard went with its retirement, 2.2 PSF22E2: the guard is native and takes no -Exe); an engine whose manifest says settings.ignoreLocalConfig loads no .drag-lint.json from the cwd (the same engine without the key does).</summary>
 /// <remarks>COMPLETE: all 11 of the runner's checks (12 before the resolver guard B46 check was dropped from both). B27 (run_hermetic_engine_guard.ps1 passes) was left out while that guard was red on the lane tip (six newer guards without Get-HermeticEngine, N2 skipped.lst names); it is green on the 2.3.0 tree, so it is twinned again. The script subjects run in pwsh children; the B28 engine copies are scratch folders beside a written drag-lint.json. Category t4bs5.</remarks>
 
 interface
@@ -116,7 +116,7 @@ end;
 procedure TDLT4bs5BkToolingTest.ArmB46(pFx: TC4Fx);
 begin
   TFile.WriteAllText(pFx.P('ast.ps1'), AstScript, TEncoding.ASCII);
-  var D: string:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', pFx.P('ast.ps1'), TT4s.Repo('tests\autotest\run_check_init_handlers.ps1')], pFx.Work).StdOut.Trim;
+  var D: string:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', pFx.P('ast.ps1'), TT4s.Repo('tests\autotest\prepare_battery.ps1')], pFx.Work).StdOut.Trim;
   var M: TMatch:= TRegEx.Match(D, 'DEFAULT=\[(.*)\]');
   var Def: string:= M.Groups[1].Value;
   FRec.Add('B46 run_check_init_handlers -Exe has a non-empty default', M.Success and (Def <> '') and (Def <> ''''''), 'default=[' + Def + ']');

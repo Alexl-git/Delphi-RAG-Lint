@@ -13,7 +13,7 @@
     src\tools\lsp-switch\Win64\Debug\drag-lint-switch.exe
                                              run_lsp_switch_params_guard (msbuild)
     src\tools\uri-handler\Win64\Debug\drag-lint-open.exe
-                                             run_uri_handler / run_protocol_verb (msbuild)
+                                             DLT.Ps2512 twins (area ps2512) (msbuild)
     tests\fixtures\T2..T7 *.exe              run_v021_doctests.bat (dcc64)
     src\cli\_D-RAG\drag-lint.sqlite          self-index several guards query
         = engine `index --project src\cli\drag-lint.dproj` (slow: minutes)

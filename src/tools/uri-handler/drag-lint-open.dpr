@@ -47,7 +47,7 @@ program drag_lint_open;
   Exit codes: 0 sent or opened (what-if: accepted), 2 refused, 3 file not on
   disk, 1 an unexpected failure (logged; never a dialog).
 
-  Guard: tests\autotest\run_uri_handler.ps1. }
+  Guard: tests\dltester\areas\ps2512\DLT.Ps2512.UriHandler.pas. }
 
 {$APPTYPE GUI}
 
