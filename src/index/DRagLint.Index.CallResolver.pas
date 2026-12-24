@@ -4496,6 +4496,7 @@ type
     /// (`WriteOutputFile(P, G.Render)`, string beside TTextSource) keeps the site a call. pvaValueWins (2.6
     /// ADDREDGE26): an overload whose parameter is the result type itself, or a class it descends from, keeps it a call; one
     /// that needs a conversion (Integer to Int64, Double, Variant) loses to the procedural overload, as in dcc64 13.2.</param>
+    /// <param name="ARoutineId">The function AResultType belongs to, for TakesResultAsIs; 0 = not in this index.</param>
     /// <returns>True when the argument may be a procedure value.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -4511,17 +4512,21 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CalleeTakesProcedural(const ARef: TReference; const ALine: string;
-      AOpenCol, AArgIndex: Integer; const AResultType, AAfter: string; APolicy: TProcValueArgument): Boolean;
+      AOpenCol, AArgIndex: Integer; const AResultType, AAfter: string; APolicy: TProcValueArgument;
+      ARoutineId: Int64): Boolean;
     /// <summary>2.6 ADDREDGE26: True when the overload ACand takes a value of type AResultType at AArgIndex without a
-    /// conversion: the parameter is that type, or a class the result type descends from.</summary>
+    /// conversion: the parameter is that type, or a class the result type descends from. The types are compared, each read
+    /// where it is declared (INTRES26): `TInner` in its class is `TOwner.TInner` outside, and not `TOther.TInner`. The
+    /// texts decide only when one of them is no type of this index.</summary>
     /// <param name="ACand">The overload.</param>
     /// <param name="AArgIndex">0-based argument position.</param>
     /// <param name="AAfter">The source text after the argument: a leading `)` = AArgIndex + 1 arguments, else more.</param>
     /// <param name="AResultType">The function's return type text.</param>
-    /// <param name="AFileId">The file AResultType is read in.</param>
+    /// <param name="AFileId">The file AResultType is read in when ARoutineId is 0.</param>
+    /// <param name="ARoutineId">The function that declares AResultType; 0 = not in this index.</param>
     /// <returns>False when the overload cannot accept the site's number of arguments.</returns>
     function TakesResultAsIs(const ACand: TSymbol; AArgIndex: Integer; const AResultType, AAfter: string;
-      AFileId: Int64): Boolean;
+      AFileId, ARoutineId: Int64): Boolean;
     /// <summary>True when the site hands the routine over as a VALUE rather than
     /// calling it: `@Name`, or Name as the whole right side of an assignment /
     /// a whole argument whose declared type is procedural.</summary>
@@ -4533,6 +4538,7 @@ type
     /// <param name="AReceiver">'' or 'Self'.</param>
     /// <param name="AResultType">The target's return type text.</param>
     /// <param name="AArgument">The overload policy of a whole argument, passed to CalleeTakesProcedural.</param>
+    /// <param name="ARoutineId">The target, whose class scope AResultType is read in; 0 = not in this index.</param>
     /// <returns>True when the read is (or may be) a procedure value.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -4548,7 +4554,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ParenlessIsProcValue(const ARef: TReference; ALines: TStringList; const AReceiver,
-      AResultType: string; AArgument: TProcValueArgument = pvaAny): Boolean;
+      AResultType: string; AArgument: TProcValueArgument = pvaAny; ARoutineId: Int64 = 0): Boolean;
     /// <summary>The shared first step of the two `read` passes that read the
     /// site's text: the ref's source lines and the receiver written before it.</summary>
     /// <param name="ARef">The candidate read ref.</param>
@@ -11977,7 +11983,7 @@ begin
 end;
 
 function TCallResolver.TakesResultAsIs(const ACand: TSymbol; AArgIndex: Integer; const AResultType, AAfter: string;
-  AFileId: Int64): Boolean;
+  AFileId, ARoutineId: Int64): Boolean;
 var
   MinArgs: Integer;
   MaxArgs: Integer;
@@ -11987,15 +11993,18 @@ begin
   var Passed: Integer:= AArgIndex + 1;
   if (if StartsStr(')', AAfter) then MinArgs > Passed else MaxArgs <= Passed) then Exit;
   var PType: string:= ParamTypeAt(ACand.Signature, AArgIndex);
-  if SameText(PType, AResultType) then Exit(True);
-  var ResultId: Int64:= ResolveTypeNameToSymbol(AResultType, AFileId);
-  if ResultId <= 0 then Exit;
+  var Routine : TSymbol:= if ARoutineId > 0 then SymbolById(ARoutineId) else Default(TSymbol);
+  var ResultId: Int64:= ResolveTypeNameInScope(AResultType, if Routine.Id > 0 then Routine.FileId else AFileId, Routine.ParentId);
+  var ParamId : Int64:= ResolveTypeNameInScope(PType, ACand.FileId, ACand.ParentId);
+  Result:= if (ResultId <= 0) or (ParamId <= 0) then SameText(PType, AResultType) else ResultId = ParamId;
+  if Result or (ResultId <= 0) then Exit;
   for var Anc: TTypeAncestor in AncestorsOf(ResultId) do
-    if Anc.MatchesName(PType) then Exit(True);
+    if if (ParamId > 0) and (Anc.SymbolId > 0) then Anc.SymbolId = ParamId else Anc.MatchesName(PType) then Exit(True);
 end;
 
 function TCallResolver.CalleeTakesProcedural(const ARef: TReference; const ALine: string;
-  AOpenCol, AArgIndex: Integer; const AResultType, AAfter: string; APolicy: TProcValueArgument): Boolean;
+  AOpenCol, AArgIndex: Integer; const AResultType, AAfter: string; APolicy: TProcValueArgument;
+  ARoutineId: Int64): Boolean;
 var
   NameEnd  : Integer;
   NameStart: Integer;
@@ -12038,7 +12047,7 @@ begin
       if not SameText(PType, AResultType) and IsProceduralTypeText(PType, C.FileId) then Result:= True  // dl:ok side-effect-in-short-circuit@fc79 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
       else if APolicy = pvaEvery then Exit(False)
       else if APolicy = pvaAny then Continue
-      else if TakesResultAsIs(C, AArgIndex, AResultType, AAfter, ARef.FileId) then Exit(False);
+      else if TakesResultAsIs(C, AArgIndex, AResultType, AAfter, ARef.FileId, ARoutineId) then Exit(False);
     end;
   finally
     Cands.Free;
@@ -12046,7 +12055,7 @@ begin
 end;
 
 function TCallResolver.ParenlessIsProcValue(const ARef: TReference; ALines: TStringList; const AReceiver,
-  AResultType: string; AArgument: TProcValueArgument): Boolean;
+  AResultType: string; AArgument: TProcValueArgument; ARoutineId: Int64): Boolean;
 var
   Line    : string ;
   Prev    : string ;
@@ -12108,7 +12117,7 @@ begin
     WholeArg:= (EndsStr('(', Before) or EndsStr(',', Before))
                and (StartsStr(')', After) or StartsStr(',', After));
     Result  := WholeArg and FindArgumentListOpen(Before, OpenCol, ArgIndex)
-               and CalleeTakesProcedural(ARef, Before, OpenCol, ArgIndex, AResultType, After, AArgument);  // dl:ok side-effect-in-short-circuit@fea7 -- REVIEWED 2026-12-24 ADDREDGE26: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
+               and CalleeTakesProcedural(ARef, Before, OpenCol, ArgIndex, AResultType, After, AArgument, ARoutineId);  // dl:ok side-effect-in-short-circuit@cba6 -- REVIEWED 2026-12-24 ADDREDGE26: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
   end;
 end;
 
@@ -12244,7 +12253,7 @@ begin
       for S in Matches do
         if S.Id = Target then RetType:= SignatureReturnType(S.Signature);
       if ByWith and (Conf <> 'certain') then AReason:= 'with-scope'
-      else if ParenlessIsProcValue(ARef, Lines, Rcv, RetType, pvaValueWins) then
+      else if ParenlessIsProcValue(ARef, Lines, Rcv, RetType, pvaValueWins, Target) then
       begin
         AReason:= 'proc-value';
         if Conf = 'certain' then

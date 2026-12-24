@@ -4,10 +4,12 @@ unit DLT.V260addredge26.AddressSites;
 /// a routine's address (`P:= Handler`, `@Handler`) as `[address]` / `"edge": "address"`; the default form used to list it
 /// like a call. (b) A bare function passed to an overload set with a procedural overload is a CALL when another overload
 /// takes exactly its result (the type itself or a class it descends from); it used to be an address whenever one
-/// overload was procedural. An overload that needs a conversion, or another number of arguments, does not win.</summary>
+/// overload was procedural. An overload that needs a conversion, or another number of arguments, does not win. INTRES26: "exactly
+/// its result" is the same TYPE, not the same text: TInner in its class is TOwner.TInner outside, and not TOther.TInner.</summary>
 /// <remarks>dcc64 13.2 proof for (b): OvlFx.dpr compiles, and running it prints the seven functions expected to be
 /// 'call' here and none of the others. RED on the base: the six ovl_call_ rows except ovl_call_only_values, and every
-/// show_ row that looks for the marker. Controls: the ovl_addr_ rows, ovl_call_only_values, the real call Handler and a
+/// show_ row that looks for the marker. NestFx.dpr is proved the same way: its functions print their names when called, and
+/// all but NestForeign do; the nested rows method, static and param_in_class are RED before INTRES26. Controls: the ovl_addr_ rows, ovl_call_only_values, the real call Handler and a
 /// routine that is only called. Category v260addredge26.</remarks>
 
 interface
@@ -48,7 +50,7 @@ uses
   DLT.T4fs7.Common;
 
 const
-  OUT_HEAD = 1500; { characters of an engine output shown in a failure message }
+  OUT_HEAD = 2500; { characters of an engine output shown in a failure message }
   MCP_ROWS = 2;    { request ids of the two find_callers calls }
   MCP_CONTEXT = 3;
   OVL_SRC: array[0..69] of string = (
@@ -122,6 +124,56 @@ const
       '  POnly(OnlyProc);',
       '  PNeeds(NeedsArg);',
       'end.');
+  { INTRES26: the result type is nested in a class, and TOther nests one of the same name }
+  NEST_SRC: array[0..47] of string = (
+      'program NestFx;',
+      '{$APPTYPE CONSOLE}',
+      'type',
+      '  TOther = class',
+      '  public type',
+      '    TInner = class',
+      '    end;',
+      '  end;',
+      '  TOwner = class',
+      '  public type',
+      '    TInner = class',
+      '    end;',
+      '    TMethFunc = function: TInner of object;',
+      '    TPlainFunc = function: TInner;',
+      '    function NestMethod: TInner;',
+      '    function NestForeign: TInner;',
+      '    class function NestStatic: TInner; static;',
+      '    class function NestSameText: TInner; static;',
+      '    procedure Run;',
+      '    procedure PIn(pV: TInner); overload;',
+      '    procedure PIn(pF: TPlainFunc); overload;',
+      '  end;',
+      'function NestFree: TOwner.TInner; begin Writeln(''NestFree''); Result:= nil; end;',
+      'function NestFreeSame: TOwner.TInner; begin Writeln(''NestFreeSame''); Result:= nil; end;',
+      'procedure PMeth(pV: TOwner.TInner); overload; begin end;',
+      'procedure PMeth(pF: TOwner.TMethFunc); overload; begin end;',
+      'procedure PStat(pV: TOwner.TInner); overload; begin end;',
+      'procedure PStat(pF: TOwner.TPlainFunc); overload; begin end;',
+      'procedure PForeign(pV: TOther.TInner); overload; begin end;',
+      'procedure PForeign(pF: TOwner.TMethFunc); overload; begin end;',
+      'function TOwner.NestMethod: TInner; begin Writeln(''NestMethod''); Result:= nil; end;',
+      'function TOwner.NestForeign: TInner; begin Writeln(''NestForeign''); Result:= nil; end;',
+      'class function TOwner.NestStatic: TInner; begin Writeln(''NestStatic''); Result:= nil; end;',
+      'class function TOwner.NestSameText: TInner; begin Writeln(''NestSameText''); Result:= nil; end;',
+      'procedure TOwner.PIn(pV: TInner); begin end;',
+      'procedure TOwner.PIn(pF: TPlainFunc); begin end;',
+      'procedure TOwner.Run;',
+      'begin',
+      '  PMeth(NestMethod);',
+      '  PStat(NestStatic);',
+      '  PStat(NestFreeSame);',
+      '  PIn(NestFree);',
+      '  PIn(NestSameText);',
+      '  PForeign(NestForeign);',
+      'end;',
+      'begin',
+      '  TOwner.Create.Run;',
+      'end.');
   SITES_SRC: array[0..34] of string = (
       'unit uSites;',
       '',
@@ -178,7 +230,13 @@ begin
     ['ovl_addr_value_needs_two_args', 'TwoParams', 'address'],
     ['ovl_addr_value_takes_one_arg', 'NotLast', 'address'],
     ['ovl_addr_only_procedural', 'OnlyProc', 'address'],
-    ['ovl_addr_needs_argument', 'NeedsArg', 'address']];
+    ['ovl_addr_needs_argument', 'NeedsArg', 'address'],
+    ['ovl_call_nested_method', 'NestMethod', 'call'],
+    ['ovl_call_nested_static', 'NestStatic', 'call'],
+    ['ovl_call_nested_param_in_class', 'NestFree', 'call'],
+    ['ovl_call_nested_same_text', 'NestSameText', 'call'],
+    ['ovl_call_nested_same_text_free', 'NestFreeSame', 'call'],
+    ['ovl_addr_nested_other_class', 'NestForeign', 'address']];
   for var C: TArray<string> in Rows do
     FRec.Add(C[0], R.Out.Contains('<' + C[1] + '=' + C[2] + '>'), C[1] + ' expected ' + C[2] + ' in ' + Copy(R.Out, 1, OUT_HEAD));
 end;
@@ -223,6 +281,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('v260addredge26');
   try
     Fx.Put('src\OvlFx.dpr', string.Join(#10, OVL_SRC) + #10);
+    Fx.Put('src\NestFx.dpr', string.Join(#10, NEST_SRC) + #10);
     Fx.Put('src\uSites.pas', string.Join(#10, SITES_SRC) + #10);
     var R: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Fx.P('a.sqlite'), '--library-db', 'none']);
     FRec.Add('index', R.Code = 0, 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
@@ -248,7 +307,8 @@ initialization
   TC4Registry.Add('V260addredge26Check', ['index', 'ovl_call_exact_int', 'ovl_call_exact_string', 'ovl_call_descendant_class',
     'ovl_call_beside_plain_proc', 'ovl_call_beside_reference_to', 'ovl_call_default_param', 'ovl_call_only_values', 'ovl_addr_other_type',
     'ovl_addr_int64', 'ovl_addr_variant', 'ovl_addr_value_needs_two_args', 'ovl_addr_value_takes_one_arg', 'ovl_addr_only_procedural',
-    'ovl_addr_needs_argument', 'show_text_assign', 'show_text_at', 'show_text_call_unmarked', 'show_text_total', 'show_json_edge',
+    'ovl_addr_needs_argument', 'ovl_call_nested_method', 'ovl_call_nested_static', 'ovl_call_nested_param_in_class',
+    'ovl_call_nested_same_text', 'ovl_call_nested_same_text_free', 'ovl_addr_nested_other_class', 'show_text_assign', 'show_text_at', 'show_text_call_unmarked', 'show_text_total', 'show_json_edge',
     'show_json_rows', 'show_resolved_text', 'show_called_only_unmarked', 'show_mcp_rows', 'show_mcp_context']);
   TDUnitX.RegisterTestFixture(TDLTV260addredge26AddressSitesTest);
 
