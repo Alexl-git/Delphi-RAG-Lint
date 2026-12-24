@@ -1073,7 +1073,10 @@ uses
   DLT.Area.Ps2606a in 'areas\ps2606a\DLT.Area.Ps2606a.pas',
   DLT.Ps2606a.ExtractorGuardControls in 'areas\ps2606a\DLT.Ps2606a.ExtractorGuardControls.pas',
   DLT.Ps2606a.FeatureGenEnsure in 'areas\ps2606a\DLT.Ps2606a.FeatureGenEnsure.pas',
-  DLT.Ps2606a.FeatureRegistryGuard in 'areas\ps2606a\DLT.Ps2606a.FeatureRegistryGuard.pas';
+  DLT.Ps2606a.FeatureRegistryGuard in 'areas\ps2606a\DLT.Ps2606a.FeatureRegistryGuard.pas',
+  DLT.TempGrowth in 'common\DLT.TempGrowth.pas',
+  DLT.Area.Ps2604b in 'areas\ps2604b\DLT.Area.Ps2604b.pas',
+  DLT.Ps2604b.BusyBeat in 'areas\ps2604b\DLT.Ps2604b.BusyBeat.pas';
 
 const
   EXIT_FAILED = 1;

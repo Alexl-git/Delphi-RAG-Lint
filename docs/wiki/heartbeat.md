@@ -82,7 +82,7 @@ locked") once no holder's seq has moved for the writer timeout (120 s, or
 verb without a beat pipe, a non-drag-lint writer) therefore keeps the fixed
 120 s. After 5 s of a wait that saw progress, the waiter prints one NOTE to stderr.
 The waiter does not advance its own beat while it waits. Guard:
-`tests\autotest\run_busy_beat_guard.ps1`.
+DLTester area `ps2604b` (`DLT.Ps2604b.BusyBeat`).
 
 ## Verified by
 

@@ -1,1 +1,1 @@
-run_busy_beat_guard.ps1	handed to 4F	named-pipe heartbeat server; needs a pwsh holder (_fk_perp_hold.ps1) plus a named-pipe heartbeat server in a PowerShell runspace and a 15 s SQLite hold; redesign: a Delphi TThread serving the beat pipe (TNamedPipeServerStream equivalent via CreateNamedPipe) and a holder spawned through TDLProcess with the hold file, 6 tests
+

@@ -7,7 +7,7 @@ unit DLT.V169inbox3.TempLeak;
 /// pointing at an empty folder of its own; after the run that folder holds no dl-* item (it used to keep
 /// dl-rgfib-&lt;pid&gt;, one per run, in the real TEMP when a PowerShell runner started it). Positive control: the
 /// run reached its SUMMARY line with fail=0, so the tests that need the folder did run. The battery-level net
-/// (run_battery_temp_growth_guard.ps1 now watches dl-*) is pinned by the t4cs1 twin's P2. Category v169inbox3.</para>
+/// (DLT.TempGrowth watches dl-*) is pinned by the t4cs1 twin's P2. Category v169inbox3.</para>
 /// <para>Needs the Delphi toolchain (rsvars.bat); without it the test fails with that reason.</para>
 /// </remarks>
 

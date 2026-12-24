@@ -734,10 +734,22 @@ $RunnerBudgetSec = @{ 'run_lint_tests.ps1' = 2100; 'run_fix_fixtures.ps1' = 1200
 $results = New-Object System.Collections.Generic.List[object]
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 
-# H01 growth guard hook: snapshot the watched TEMP work dirs now, compare at the end (autotest\run_battery_temp_growth_guard.ps1).
-$growthSnap = Join-Path ([IO.Path]::GetTempPath()) ('battery-growth-' + $PID + '.txt')
-$growthGuard = Join-Path $PSScriptRoot 'autotest\run_battery_temp_growth_guard.ps1'
-& pwsh -NoProfile -File $growthGuard -Snapshot $growthSnap | Out-Null
+# H01 growth guard hook: snapshot the watched TEMP work dirs now, compare at the end. The same rule as
+# tests\dltester\common\DLT.TempGrowth.pas (which says what is watched and why); the DLTester twin
+# DLT.T4cs1.BatteryTempGrowthGuard runs the lines between the two growth-net markers and compares both.
+# growth-net begin
+function Get-WatchedTempDirs {
+  $roots = @('C:\TEMP', [IO.Path]::GetTempPath().TrimEnd('\')) | Select-Object -Unique
+  foreach ($r in $roots) {
+    if (Test-Path -LiteralPath $r) {
+      Get-ChildItem -LiteralPath $r -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^(drag-lint-|draglint_|draglint-|drag_lint_|reparse_guard_|dl-)' -and $_.Name -notmatch '^(drag-lint-(hermetic|cache)|draglint_(firedacload|glyphdecode|checkunit|fixture_dcu)$)' } |
+        ForEach-Object { $_.FullName }
+    }
+  }
+}
+# growth-net end
+$growthBefore = @(Get-WatchedTempDirs)
 
 # --- Progress heartbeat ----------------------------------------------------
 # See -HeartbeatMin. Three pieces: a loud START banner, a periodic beat while a
@@ -1071,10 +1083,13 @@ Write-Host ("  results: {0}" -f $csv)
 # "is it finished?". It is the LAST thing printed, so it is what a returning
 # reader sees at the bottom of the scrollback, and it states the verdict in a
 # word rather than leaving it to be inferred from three counts.
-$growthOut = (& { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $growthGuard -Compare $growthSnap 2>&1 | ForEach-Object { "$_" } } | Out-String)
-$growthOk = ($LASTEXITCODE -eq 0)
-Write-Host $growthOut.TrimEnd()
-if (Test-Path -LiteralPath $growthSnap) { [IO.File]::Delete($growthSnap) }
+$grown = @(Get-WatchedTempDirs | Where-Object { $growthBefore -notcontains $_ })
+$growthOk = ($grown.Count -eq 0)
+if ($growthOk) { Write-Host 'TEMP GROWTH GUARD: PASS (no new work dirs)' }
+else {
+  Write-Host "TEMP GROWTH GUARD: FAIL -- $($grown.Count) new work dir(s) left behind:"
+  $grown | ForEach-Object { Write-Host "  $_" }
+}
 $green = ($fail.Count -eq 0 -and $timeout.Count -eq 0 -and $growthOk)
 # 1.66 DTEST-HYG (PLAN-dltester-temp-hygiene-and-progress section 2): one line per runner into the
 # results.tsv every DLTester writes, framed by RUN-START / RUN-END, so one file answers "what failed".

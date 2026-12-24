@@ -16,7 +16,7 @@ run_battery_heartbeat_guard.ps1 -- tests tests\run_battery.ps1 (the PowerShell b
 run_battery_logcount_guard.ps1 -- tests the PowerShell function Get-RunnerFailCount (lib\BatteryLogCount.ps1); a Delphi twin would test a reimplementation, not the code
 run_battery_pwsh7_guard.ps1 -- spawns powershell.exe (PS5) and pwsh against tests\run_battery.ps1; pure wrapper of the PowerShell driver
 run_battery_stderr_guard.ps1 -- executes tests\run_battery.ps1 and parses its stderr/parse errors; PowerShell-driver only
-run_battery_temp_growth_guard.ps1 -- self-test of the PowerShell snapshot/compare of TEMP work dirs used by run_battery.ps1; driver-only, no engine
+run_battery_temp_growth_guard.ps1 -- self-test of the PowerShell snapshot/compare of TEMP work dirs used by run_battery.ps1; driver-only, no engine [RETIRED 2.6 PS26-04B: twinned in area t4cs1, runner deleted]
 
 SKIP-ONLY
 none (no t2a2 check reports Assert.Pass('SKIP...'); every check runs)

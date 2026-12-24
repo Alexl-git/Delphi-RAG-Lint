@@ -65,7 +65,7 @@ autotest__run_exe_start_hint_guard	run_lsp_remove_unused_imports_code_action_gua
 autotest__run_exe_start_hint_guard	run_lintall_json_stdout_clean is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
 autotest__run_exe_start_hint_guard	run_json_stdout_parses_on_stale_index is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
 autotest__run_exe_start_hint_guard	run_lsp_missing_uses_code_action_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_busy_beat_guard names the load failure (0xC000007B or 0xC0000135) when the exe cannot start	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_busy_beat_guard names the load failure (0xC000007B or 0xC0000135) when the exe cannot start	THygSkipVisibleTests.ChildThatNeverStartedSaysWhy	exe	moved (PS26-04B): the last live PowerShell guard is retired, the Delphi start hint is the counterpart
 autotest__run_exe_start_hint_guard	run_config_defaults_source_named is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
 autotest__run_exe_start_hint_guard	run_config_rule_key_scope is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
 autotest__run_exe_start_hint_guard	run_context_type_surface is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
@@ -104,7 +104,7 @@ autotest__run_exe_start_hint_guard	run_unused_unit_helpers is retired with froze
 autotest__run_exe_start_hint_guard	run_usages_field_access is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
 autotest__run_exe_start_hint_guard	run_wiki_blocks is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
 autotest__run_exe_start_hint_guard	run_with_hiding_rule is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	at least one listed guard still runs (all retired: delete this runner)	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	at least one listed guard still runs (all retired: delete this runner)	THygSkipVisibleTests.ChildThatNeverStartedSaysWhy	exe	moved (PS26-04B): the last live PowerShell guard is retired, the Delphi start hint is the counterpart
 autotest__run_exe_start_hint_guard	helper: ordinary exit code gives no hint (negative control)	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
 autotest__run_engine_hold	with nothing set, --status reports NOT held	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
 autotest__run_engine_hold	ide-release exits 0	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00

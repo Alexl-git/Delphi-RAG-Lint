@@ -23,6 +23,7 @@ uses
   DLB.Report in 'DLB.Report.pas',
   DLB.Battery in 'DLB.Battery.pas',
   DLT.Temp in '..\common\DLT.Temp.pas',
+  DLT.TempGrowth in '..\common\DLT.TempGrowth.pas',
   DLT.Results in '..\common\DLT.Results.pas',
   DLT.Parity.Core in '..\areas\parity\DLT.Parity.Core.pas',
   DLB.Parity in 'DLB.Parity.pas';
