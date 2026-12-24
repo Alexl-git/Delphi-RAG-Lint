@@ -1,0 +1,11 @@
+# autotest__run_v166_TAILS_runner_default_exe	runtime labels; the retired runner's check labels (2.5 PS25-08 AGREE run; the runner's ': detail' suffix after a PASS/FAIL label is not part of the label)
+helper exists	runtime	1	
+A1 nothing built: stderr names the fix (build / DRAGLINT_EXE / -Exe)	runtime	1	
+A1 nothing built: prints the dll-win64 path	runtime	1	
+A2 lane worktree (own Debug build only) -> the Debug build	runtime	1	
+A3 deployed exe present -> dll-win64 (main-tree default unchanged)	runtime	1	
+A4 DRAGLINT_EXE wins	runtime	1	
+A5 DRAGLINT_EXE naming no file is ignored	runtime	1	
+B no runner keeps the dll-win64-only default ({0} left{1})	runtime	1	
+B positive control: at least 1 runner with an exe default calls the helper ({0} of {1})	runtime	1	
+v166 TAILS runner default exe: {0} pass, {1} fail	runtime	1	

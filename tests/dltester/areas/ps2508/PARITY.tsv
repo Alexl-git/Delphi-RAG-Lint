@@ -1,0 +1,27 @@
+autotest__run_v166_DTEST_HYG_progress	status --pid during the run: done < total, live current test	TDLPs2508HygProgressTest.TPs2508HygProgressCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_progress	status (scan, no pid) during the run finds it	TDLPs2508HygProgressTest.TPs2508HygProgressCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_progress	status after the run reports nothing running	TDLPs2508HygProgressTest.TPs2508HygProgressCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_progress	status scan after the run reports nothing running	TDLPs2508HygProgressTest.TPs2508HygProgressCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_progress	control: the running-checker over the after-run answer is RED	TDLPs2508HygProgressTest.TPs2508HygProgressCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_progress	control: the run nobody stopped exits 0, not 4	TDLPs2508HygProgressTest.TPs2508HygProgressCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_progress	pipe stop answered {"stop":"accepted"}	TDLPs2508HygProgressTest.TPs2508HygProgressCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_progress	stop: exit 4, RUN-END exit=4 after fewer than all tests, temp cleaned	TDLPs2508HygProgressTest.TPs2508HygProgressCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_progress	PASS (8 checks, 2 positive controls RED/GREEN as required)	TDLPs2508HygProgressTest.TPs2508HygProgressCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_results	one line per test, RUN-END counts match	TDLPs2508HygResultsTest.TPs2508HygResultsCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_results	control 'dropped line' RED	TDLPs2508HygResultsTest.TPs2508HygResultsCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_results	control 'duplicated line' RED	TDLPs2508HygResultsTest.TPs2508HygResultsCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_results	control 'RUN-END total+1' RED	TDLPs2508HygResultsTest.TPs2508HygResultsCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_results	PASS (4 checks: run clean, 3 controls RED)	TDLPs2508HygResultsTest.TPs2508HygResultsCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_temp_growth	control RED	TDLPs2508HygTempGrowthTest.TPs2508HygTempGrowthCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_temp_growth	no TEMP growth, run root gone	TDLPs2508HygTempGrowthTest.TPs2508HygTempGrowthCheck	exe	check-for-check
+autotest__run_v166_DTEST_HYG_temp_growth	PASS (2 checks: control RED, run clean)	TDLPs2508HygTempGrowthTest.TPs2508HygTempGrowthCheck	exe	check-for-check
+autotest__run_v166_TAILS_runner_default_exe	helper exists	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	exe	check-for-check
+autotest__run_v166_TAILS_runner_default_exe	A1 nothing built: stderr names the fix (build / DRAGLINT_EXE / -Exe)	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	exe	check-for-check
+autotest__run_v166_TAILS_runner_default_exe	A1 nothing built: prints the dll-win64 path	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	exe	check-for-check
+autotest__run_v166_TAILS_runner_default_exe	A2 lane worktree (own Debug build only) -> the Debug build	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	exe	check-for-check
+autotest__run_v166_TAILS_runner_default_exe	A3 deployed exe present -> dll-win64 (main-tree default unchanged)	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	exe	check-for-check
+autotest__run_v166_TAILS_runner_default_exe	A4 DRAGLINT_EXE wins	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	exe	check-for-check
+autotest__run_v166_TAILS_runner_default_exe	A5 DRAGLINT_EXE naming no file is ignored	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	exe	check-for-check
+autotest__run_v166_TAILS_runner_default_exe	B no runner keeps the dll-win64-only default ({0} left{1})	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	exe	check-for-check
+autotest__run_v166_TAILS_runner_default_exe	B positive control: at least 1 runner with an exe default calls the helper ({0} of {1})	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	exe	check-for-check
+autotest__run_v166_TAILS_runner_default_exe	v166 TAILS runner default exe: {0} pass, {1} fail	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	exe	check-for-check
