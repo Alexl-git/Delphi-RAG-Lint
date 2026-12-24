@@ -42,6 +42,12 @@ type
     [Test] procedure ControlWithoutZoneUnchanged;
     /// <summary>Control (GREEN before too): the fixture itself, fully understood, lists nothing as unknown.</summary>
     [Test] procedure ControlNothingUnknown;
+    /// <summary>Control (GREEN before too): a copy of tests\fixtures\v169\chartstail\Sql\MS1.SQL gives no false 'type clause
+    /// not understood' warning.</summary>
+    [Test] procedure ControlMs1NoFalseWarning;
+    /// <summary>The plan row's loop (repo ddl -> seed-fb -> repo ddl) at the reader level: the fixture is read, written back with the
+    /// regen-plan writers (domains, then tables), read again; every domain and column keeps its type and length.</summary>
+    [Test] procedure RegenLoopIsStable;
   end;
 
 implementation
@@ -155,6 +161,36 @@ end;
 procedure TDLV260OrmTzDdl26.ControlNothingUnknown;
 begin
   Assert.AreEqual(0, Integer(Length(FRead.Unknown)));
+end;
+
+procedure TDLV260OrmTzDdl26.ControlMs1NoFalseWarning;
+begin
+  var Ms1: TFbDdlResult:= ReadDdlText(TFile.ReadAllText(TPath.Combine(TDLPaths.RepoRoot,
+    'tests\dltester\areas\v260ormtzddl26\fixture\ms1.sql')), 'ms1.sql');
+  var VFalse: Integer:= 0;
+  for var U: TFbDdlUnknown in Ms1.Unknown do
+    if U.Text.StartsWith('type clause not understood') then
+      Inc(VFalse);
+  Assert.AreEqual(0, VFalse, 'false type-clause warnings');
+  Assert.IsTrue(Length(Ms1.Model.Columns) > 0, 'MS1 read');
+end;
+
+procedure TDLV260OrmTzDdl26.RegenLoopIsStable;
+begin
+  var Script: string:= '';
+  for var D: TFbDomain in FRead.Model.Domains do
+    Script:= Script + DomainStatement(D) + ';' + #13#10;
+  for var T: TFbTable in FRead.Model.Tables do
+    Script:= Script + CreateTableStatement(T, FRead.Model) + ';' + #13#10;
+  var Again: TFbDdlResult:= ReadDdlText(Script, 'loop.sql');
+  Assert.AreEqual(Length(FRead.Model.Columns), Length(Again.Model.Columns), 'column count; script: ' + Script);
+  for var C: TFbColumn in FRead.Model.Columns do
+  begin
+    var N: TFbColumn:= ColumnOf(Again, C.ColumnName);
+    Assert.AreEqual(C.FieldType, N.FieldType, C.ColumnName + ' type');
+    Assert.AreEqual(C.FieldLength, N.FieldLength, C.ColumnName + ' length');
+  end;
+  Assert.AreEqual(0, Integer(Length(Again.Unknown)), 'unknown after the loop');
 end;
 
 initialization

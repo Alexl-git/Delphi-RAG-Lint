@@ -1023,7 +1023,9 @@ uses
   DLT.Ps2512.UriHandler in 'areas\ps2512\DLT.Ps2512.UriHandler.pas',
   DLT.Ps2512.ProtocolVerb in 'areas\ps2512\DLT.Ps2512.ProtocolVerb.pas',
   DLT.Area.Ps2513 in 'areas\ps2513\DLT.Area.Ps2513.pas',
-  DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas';
+  DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas',
+  DLT.Area.V260ormtzddl26 in 'areas\v260ormtzddl26\DLT.Area.V260ormtzddl26.pas',
+  DLT.V260ormtzddl26.TimeZone in 'areas\v260ormtzddl26\DLT.V260ormtzddl26.TimeZone.pas';
 
 const
   EXIT_FAILED = 1;
