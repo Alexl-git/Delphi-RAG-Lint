@@ -1032,7 +1032,10 @@ uses
   DLT.Ps2607a.MarkerlessDprojPlatform in 'areas\ps2607a\DLT.Ps2607a.MarkerlessDprojPlatform.pas',
   DLT.Area.Ps2607b in 'areas\ps2607b\DLT.Area.Ps2607b.pas',
   DLT.Ps2607b.HoverCallersScope in 'areas\ps2607b\DLT.Ps2607b.HoverCallersScope.pas',
-  DLT.Ps2607b.PpProfileIn in 'areas\ps2607b\DLT.Ps2607b.PpProfileIn.pas';
+  DLT.Ps2607b.PpProfileIn in 'areas\ps2607b\DLT.Ps2607b.PpProfileIn.pas',
+  DLT.Area.Ps2608a in 'areas\ps2608a\DLT.Area.Ps2608a.pas',
+  DLT.Ps2608a.VerifyIndex in 'areas\ps2608a\DLT.Ps2608a.VerifyIndex.pas',
+  DLT.Ps2608a.PipemodLayout in 'areas\ps2608a\DLT.Ps2608a.PipemodLayout.pas';
 
 const
   EXIT_FAILED = 1;

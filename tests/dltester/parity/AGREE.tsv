@@ -2033,3 +2033,5 @@ autotest__run_hermetic_engine_guard	f0b2f679d	PASS	PASS	exe
 autotest__run_markerless_dproj_platform_guard	f0b2f679d	PASS	PASS	exe
 autotest__run_hover_callers_scope_guard	f0b2f679d	PASS	PASS	exe
 autotest__run_pp_profile_in_guard	f0b2f679d	PASS	PASS	exe
+autotest__run_verify_index_guard	f0b2f679d	PASS	PASS	exe
+autotest__run_pipemod_layout_guard	f0b2f679d	PASS	PASS	exe
