@@ -184,6 +184,9 @@ type
     FSkipIdent   : Boolean;
     FNestedHead  : Boolean;
     FVarMore     : Boolean;
+    { 2.6 DECLAREDIF26: inside the value list of an enumeration; FEnumNext = the next name is a value. }
+    FInEnum      : Boolean;
+    FEnumNext    : Boolean;
     FOnEvalConst : TPPConstEvaluator;
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AIsTrueConst"><!-- drag-lint:auto type -->Boolean</param>
@@ -795,6 +798,13 @@ begin
   begin
     // '[' right after an interface head is the GUID, i.e. the body has begun.
     if (FState = dsTypeClassHead) and (AText = '[') then HandleDecl(AText, L, AIsIdent, AEscaped);
+    { 2.6 DECLAREDIF26: T = (a, b = 5) and set of (a, b) declare their values in the unit too. }
+    if FParen = 0 then
+    begin
+      FInEnum:= (AText = '(') and (FSection = secType) and (FBlocks.Count = 0)
+        and ((FState = dsTypeBody) or ((FState = dsSkipToSemi) and SameText(FPrevTok, 'of')));
+      FEnumNext:= FInEnum;
+    end;
     Inc(FParen);
     FPrevTok:= AText;
     Exit;
@@ -807,6 +817,11 @@ begin
   end;
   if FParen > 0 then
   begin
+    if FInEnum and (FParen = 1) then
+    begin
+      if AIsIdent and FEnumNext then AddDecl(AText, False, False, Default(TPPValue));
+      FEnumNext:= AText = ',';
+    end;
     FPrevTok:= AText;
     Exit;
   end;

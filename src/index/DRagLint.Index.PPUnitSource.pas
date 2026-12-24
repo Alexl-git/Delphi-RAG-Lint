@@ -579,6 +579,17 @@ begin
     end, AValue);
 end;
 
+// 2.6 DECLAREDIF26: a value of an enumeration declared at unit level is named Unit.TEnum.Value in the
+// index and visible as Value: True when pSym is one of the unit pUnit (scoped or unscoped name).
+function IsEnumValueOfUnit(const pSym: TSymbol; const pUnit: string): Boolean;
+begin
+  Result:= False;
+  if (pSym.Kind <> skEnumValue) or (pSym.Section = 'implementation') then Exit;
+  var Owner: string:= LowerCase(pSym.QualifiedName);
+  for var I: Integer:= 1 to 2 do Owner:= Copy(Owner, 1, LastDelimiter('.', Owner) - 1);
+  Result:= (Owner = LowerCase(pUnit)) or ((not pUnit.Contains('.')) and Owner.EndsWith('.' + LowerCase(pUnit)));
+end;
+
 // FindSymbolsByNameAnyCase that answers nothing when the DB is busy or locked.
 // Any case (1.67 STORE-CASE): $IF Declared() is Delphi's case-insensitive lookup.
 function SafeByName(const AStore: ISymbolStore; const AName: string): TArray<TSymbol>;
@@ -621,6 +632,14 @@ begin
         Break;
       end;
     if Found then Break;
+    for var X: TSymbol in SafeByName(S, AName) do
+    begin
+      if IsEnumValueOfUnit(X, AUnit) then
+      begin
+        Result.Kind:= pnkDeclared;
+        Exit;
+      end;
+    end;
   end;
   if not Found then Exit;
   Result.Kind:= pnkDeclared;

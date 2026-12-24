@@ -21,6 +21,7 @@ type
   TDLV260DeclaredIfTest = class
   strict private
     FRows    : string;
+    FLibRows : string;
     FLog     : string;
     FOldLocal: string;
     FOldReg  : string;
@@ -44,6 +45,14 @@ type
     /// <summary>An older target has only the names its compiler had: PAnsiChar yes, UnicodeString and
     /// AtomicIncrement no; the current target has all three.</summary>
     [Test] procedure P5_CompilerNamesFollowTheTarget;
+    /// <summary>An enum value of a used unit is declared, whether the unit is answered by the library
+    /// database, by its project source or by the walk that indexes the library itself.</summary>
+    /// <remarks>The values of an anonymous set of (a, b) are answered from source only: the index
+    /// stores no symbol for them, so a library database cannot.</remarks>
+    [Test] procedure P6_EnumValuesAreDeclared;
+    /// <summary>Control: a value no enum has, a value of an enum nested in a class and the name inside a
+    /// value's expression are not declared.</summary>
+    [Test] procedure P7_OtherEnumNamesStayAbsent;
   end;
 
 implementation
@@ -78,13 +87,25 @@ begin
   Result:= TT4.L(['unit ' + pUnit + ';', 'interface', 'uses ' + pUses + ';']) + #13#10 + pProbes + TT4.L(['implementation', 'end.']);
 end;
 
+{ The enum questions asked of DlPlain (or a project unit of the same text). }
+function EnumProbes: string;
+begin
+  Result:= Probe('Declared(dlkOne)', 'PrEnumFirst') + Probe('Declared(DLKTWO)', 'PrEnumValue') +
+    Probe('Declared(dlkThree)', 'PrEnumLast') + Probe('Declared(dlsTwo)', 'PrEnumSet') +
+    Probe('Declared(DlPlain.dlkOne)', 'PrEnumDotted') + Probe('Declared(dlkNine)', 'PrBadEnum') +
+    Probe('Declared(dliOne)', 'PrBadEnumNested');
+end;
+
 procedure PutLibrary(pFx: TC4Fx);
 begin
   pFx.Put('lib\System.pas', TT4.L(['unit System;', 'interface', 'implementation', 'end.']));
-  pFx.Put('lib\DlPlain.pas', TT4.L(['unit DlPlain;', 'interface', 'procedure DlPlainProc;', 'implementation',
+  pFx.Put('lib\DlPlain.pas', TT4.L(['unit DlPlain;', 'interface', 'type',
+    '  TDlKind = (dlkOne, dlkTwo = Ord(5), dlkThree);', '  TDlKinds = set of (dlsOne, dlsTwo);', '  TDlHost = class', '  public type',
+    '    TDlInner = (dliOne);', '  end;', 'procedure DlPlainProc;', 'implementation',
     'procedure DlPlainProc;', 'begin', 'end;', 'end.']));
   pFx.Put('lib\Web.DlHttp.pas', TT4.L(['unit Web.DlHttp;', 'interface', 'type', '  TDlStream = class', '  end;',
     'implementation', 'end.']));
+  pFx.Put('lib\DlEnumUse.pas', ProbeUnit('DlEnumUse', 'DlPlain', EnumProbes + Probe('Declared(DlPlainProc)', 'PrProc')));
 end;
 
 procedure PutProject(pFx: TC4Fx);
@@ -100,10 +121,25 @@ begin
   pFx.Put('app\UUnseen.pas', ProbeUnit('UUnseen', 'DlOutside, DlPlain',
     Probe('Declared(TDlElsewhere)', 'PrUnseen') + Probe('Declared(DlOutside.TDlElsewhere)', 'PrUnseenDotted') +
     Probe('Declared(DlPlain.DlNotThere)', 'PrBadUnseenOther')));
+  pFx.Put('app\UEnum.pas', ProbeUnit('UEnum', 'DlPlain', EnumProbes));
+  pFx.Put('app\UOwnEnum.pas', TT4.L(['unit UOwnEnum;', 'interface', 'type', '  TOwnKind = (ownOne, ownTwo);', 'implementation', 'end.']));
+  pFx.Put('app\UOwnUse.pas', ProbeUnit('UOwnUse', 'UOwnEnum, DlPlain',
+    Probe('Declared(ownTwo)', 'PrEnumOwn') + Probe('Declared(ownNine)', 'PrBadEnumOwn')));
   pFx.Put('app\P.dpr', TT4.L(['program P;', 'uses', '  UIntr in ''UIntr.pas'',', '  USeen in ''USeen.pas'',',
-    '  UUnseen in ''UUnseen.pas'';', 'begin', 'end.']));
+    '  UUnseen in ''UUnseen.pas'',', '  UEnum in ''UEnum.pas'',',
+    '  UOwnEnum in ''UOwnEnum.pas'',', '  UOwnUse in ''UOwnUse.pas'';', 'begin', 'end.']));
   pFx.Put('app\P.dproj', TT4.Dproj('P.dpr', '',
     '<DCCReference Include="UIntr.pas"/><DCCReference Include="USeen.pas"/><DCCReference Include="UUnseen.pas"/>'));
+end;
+
+{ The probes of one DB as ';A;B;', in name order. }
+function ProbeRows(const pExe, pCwd, pDb: string): string;
+begin
+  Result:= ';';
+  for var Line: string in TT4.OutOf(pExe, pCwd, ['sql', '--query', ProbesSql, '--db', pDb]).Split([#13, #10]) do
+  begin
+    if Line.Trim.StartsWith('Pr') then Result:= Result + Line.Trim + ';';
+  end;
 end;
 
 procedure TDLV260DeclaredIfTest.SetupFixture;
@@ -129,11 +165,8 @@ begin
     FLog:= TT4.OutOf(Eng, Fx.Work, ['index', '--all', '--jobs', '1']);
     FLog:= FLog + TT4.OutOf(Eng, Fx.Work, ['index', '--project', Fx.P('app\P.dproj'), '--db', Fx.P('out\P.sqlite'),
       '--library-db', Fx.P('out\library-Win32.sqlite')]);
-    FRows:= ';';
-    for var Line: string in TT4.OutOf(Eng, Fx.Work, ['sql', '--query', ProbesSql, '--db', Fx.P('out\P.sqlite')]).Split([#13, #10]) do
-    begin
-      if Line.Trim.StartsWith('Pr') then FRows:= FRows + Line.Trim + ';';
-    end;
+    FRows:= ProbeRows(Eng, Fx.Work, Fx.P('out\P.sqlite'));
+    FLibRows:= ProbeRows(Eng, Fx.Work, Fx.P('out\library-Win32.sqlite'));
   finally
     Fx.Free;
   end;
@@ -183,6 +216,23 @@ begin
   Present('PrScoped');
   Present('PrCase');
   Present('PrOwn');
+end;
+
+procedure TDLV260DeclaredIfTest.P6_EnumValuesAreDeclared;
+const
+  EnumRows = ';PrEnumDotted;PrEnumFirst;PrEnumLast;PrEnumSet;PrEnumValue;';
+begin
+  Assert.AreEqual(EnumRows + 'PrProc;', FLibRows, 'library walk ' + FLog);
+  Assert.IsTrue(FRows.Contains(EnumRows.Replace('PrEnumLast;PrEnumSet;', 'PrEnumLast;PrEnumOwn;')), 'project ' + FRows + ' ' + FLog);
+end;
+
+procedure TDLV260DeclaredIfTest.P7_OtherEnumNamesStayAbsent;
+begin
+  Assert.IsTrue(FLibRows.Contains(';PrProc;'), 'the library walk was indexed ' + FLibRows + FLog);
+  Assert.IsFalse(FLibRows.Contains('PrBad'), 'library walk ' + FLibRows);
+  Absent('PrBadEnum');
+  Absent('PrBadEnumNested');
+  Absent('PrBadEnumOwn');
 end;
 
 { The kinds a target's System answers for the names pNames, as '1' (declared) or '0'. }
