@@ -49,6 +49,11 @@
           "arg": "<f.json>"
         },
         {
+          "name": "--changed-since",
+          "arg": "<rev>",
+          "summary": "revision to compare against; only changes since it are considered."
+        },
+        {
           "name": "--platform"
         },
         {
@@ -83,9 +88,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-24",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.4.0",
     "surfaceHash": "721e077b60d3b9b5baaf1b6cd7f56fc07910090e4702c137c42428b6dec41a6b"
   }
 }

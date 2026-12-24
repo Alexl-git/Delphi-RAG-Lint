@@ -206,9 +206,9 @@ drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid
 | `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 | `--output` | `F` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 | `--calls-only` |  | follow call edges only; ignore the type and uses edges. |  |
-| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
-| `--render` | `<folder>` | folder the rendered graph (SVG and the dot source) is written to; needs Graphviz. |  |
+| `--render` | `<folder>` | Graphviz lays the chart out into a bundle in this folder: index.html, graph.svg, graph.png; exit 3 and a DOT file without Graphviz. |  |
+| `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in:
 
@@ -390,6 +390,7 @@ drag-lint compare --old <report.txt|forms.csv|bundle dir> [--command "<id> -Targ
 | `--snapshot-dir` | `<dir>` |  |  |
 | `--format` |  |  |  |
 | `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--out-root` | `<dir>` | root folder the compare output is written under. |  |
 | `--open` |  | open the result in the default application when done. |  |
 | `--target` | `<T>` | the symbol, type or unit the command asks about. |  |
 | `--question` | `<id>` | the question id to answer or compare. |  |
@@ -916,8 +917,8 @@ drag-lint explain <rule-id> [--json|--format json] [--rules-dir <dir>]   (what o
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--format` | `json` | same as --json: print the explanation as JSON. |  |
 | `--rules-dir` | `<dir>` | folder holding the rule definition files; default: rules\ next to the exe. |  |
-| `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in:
 
@@ -1935,6 +1936,7 @@ drag-lint lint-tree --unit <B.pas> --db <file.sqlite> [--buffer <buf>] [--projec
 | `--project` | `<.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--baseline` | `<f.json>` |  |  |
 | `--write-baseline` | `<f.json>` |  |  |
+| `--changed-since` | `<rev>` | revision to compare against; only changes since it are considered. |  |
 | `--platform` |  |  |  |
 | `--with-rules` |  |  |  |
 | `--compile` |  |  |  |
