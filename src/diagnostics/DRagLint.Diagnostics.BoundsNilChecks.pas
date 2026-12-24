@@ -5278,7 +5278,7 @@ begin
   Pre:= LowerCase(Copy(Txt(Body), 1, Integer(ABefore - Body.StartByte)));
   Result:= TRegEx.IsMatch(Pre, '(?<![\w.])' + TRegEx.Escape(AX) + '\s*\.\s*(fetchall\b|fetchoptions\s*\.\s*mode\s*:=\s*fmall\b)');
 end;
-function TBnRun.DatasetWalk(const ACtx: TIdxCtx): Boolean;  // dl:ok too-many-exit-points@9201, cyclomatic-complexity@8c3c -- REVIEWED 2026-12-23 IDXGUARD25: guard clauses per syntax shape; each early exit is a classification
+function TBnRun.DatasetWalk(const ACtx: TIdxCtx): Boolean;  // dl:ok too-many-exit-points@286c, cyclomatic-complexity@8c3c -- REVIEWED 2026-12-23 IDXGUARD25: guard clauses per syntax shape; each early exit is a classification
 var
   Wh, Dom, W, Step, Inner, Body, RcAt: TTSNode;
   X, SizeT, NName: string;
@@ -5370,7 +5370,7 @@ end;
   dominating initialiser, of the same array) and inside it only by the two inward steps, after Mid's write; no size
   change of the array FromB the initialisers to the end of the loop. Any other write, another array or a bound of
   Length(A) without the - 1 gets no proof. }
-function TBnRun.MidpointSearch(const ACtx: TIdxCtx): Boolean;  // dl:ok too-many-exit-points@2ea3, cyclomatic-complexity@4fa6 -- REVIEWED 2026-12-23 IDXMIDFP25: guard clauses per syntax shape; each early exit is a classification, one test per part of the idiom
+function TBnRun.MidpointSearch(const ACtx: TIdxCtx): Boolean;  // dl:ok too-many-exit-points@2ea3, cyclomatic-complexity@5541 -- REVIEWED 2026-12-23 IDXMIDFP25: guard clauses per syntax shape; each early exit is a classification, one test per part of the idiom
 var
   Wh, Mid, InitLo, InitHi, Inner: TTSNode;
   LoN, HiN, LowT, HighT: string;
@@ -5497,7 +5497,7 @@ begin
     if IsLoopNode(Q) then AList.Add(Q);
     Q:= Q.Parent;
   end;
-  Result:= AList.Count;
+  Result:= Integer(AList.Count);
 end;
 
 { The `for AX := ...` loop whose body holds AAt (null when there is none). }

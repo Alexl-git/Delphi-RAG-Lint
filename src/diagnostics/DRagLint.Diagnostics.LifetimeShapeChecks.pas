@@ -666,7 +666,7 @@ end;
   tree-sitter binding): the binding must keep the C spelling and a caller writing .Row is not wrong. }
 function TShapeRun.IsCMirrorField(const ASym: TSymbol): Boolean;
 begin
-  Result:= (ASym.Kind = skField) and (ASym.FileId <> FFileId) and (ASym.ParentId > 0) and (Length(ASym.Name) > 0);
+  Result:= (ASym.Kind = skField) and (ASym.FileId <> FFileId) and (ASym.ParentId > 0) and (ASym.Name <> '');
   if Result then Result:= SameStr(ASym.Name, LowerCase(ASym.Name)) and (FStore.GetSymbolById(ASym.ParentId).Kind = skRecord);
 end;
 

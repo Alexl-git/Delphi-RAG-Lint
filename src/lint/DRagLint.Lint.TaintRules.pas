@@ -2152,7 +2152,7 @@ begin
   if Length(Args) <> 2 then Exit;
   AFormat:= Trim(Args[0]);
   AList  := Trim(Args[1]);
-  Result:= (Length(AFormat) > 0) and (AFormat[1] = '''') and (Length(AList) > 1) and (AList[1] = '[') and (AList[Length(AList)] = ']');
+  Result:= (AFormat <> '') and (AFormat[1] = '''') and (Length(AList) > 1) and (AList[1] = '[') and (AList[Length(AList)] = ']');
 end;
 
 { 2.5 FPFIX25-5B: the lower-case names that occur ONLY in argument slots whose format type is a number (`%d`, `%u`, `%x`,
@@ -3970,7 +3970,7 @@ begin
 end;
 
 { A src 'ref' row: the value of the call / read at (SrcLine, SrcCol) inside X. }
-function TTaintWalker.EvalRef(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;  // dl:ok cyclomatic-complexity@88ec, too-many-exit-points@a51f -- REVIEWED 2026-12-20 SELFLINT2: one flat dispatch over the data-flow row source kinds; splitting scatters the shared Result/memo state; REVIEWED 2026-12-20 INT21: same flat dispatch; each arm exits with its summary; REVIEWED 2026-12-21 TAINT23: plus the argv-sanitizer arm; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+function TTaintWalker.EvalRef(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;  // dl:ok cyclomatic-complexity@4151, too-many-exit-points@1594 -- REVIEWED 2026-12-20 SELFLINT2: one flat dispatch over the data-flow row source kinds; splitting scatters the shared Result/memo state; REVIEWED 2026-12-20 INT21: same flat dispatch; each arm exits with its summary; REVIEWED 2026-12-21 TAINT23: plus the argv-sanitizer arm; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 var
   R   : TResolved;
   Src : TTaintSourceEntry;

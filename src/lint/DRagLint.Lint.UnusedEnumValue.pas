@@ -348,7 +348,7 @@ begin
             var First: TSymbol:= Unused[0];
             for var V in Unused do
               if (V.StartLine < First.StartLine) or ((V.StartLine = First.StartLine) and (V.StartCol < First.StartCol)) then First:= V;
-            Report(Enums[Pair.Key], First, Unused.Count);
+            Report(Enums[Pair.Key], First, Integer(Unused.Count));
           end
           else
             for var V in Unused do Report(Enums[Pair.Key], V, 1);

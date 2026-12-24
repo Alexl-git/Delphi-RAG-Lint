@@ -4012,7 +4012,7 @@ var
              and not (OperandIsCodeTokenLiteral(L) or OperandIsCodeTokenLiteral(R));
   end;
 
-  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@d4f6, deep-nesting@77c1, cyclomatic-complexity@46aa, cognitive-complexity@f45a -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@2153, deep-nesting@77c1, cyclomatic-complexity@83f6, cognitive-complexity@a636 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   var
     I     : Integer    ;
     Op    : TTSNode    ;
@@ -5541,7 +5541,7 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckUseAfterFree(const AFile: string; const AStore: ISymbolStore;
+class function TAstChecker.CheckUseAfterFree(const AFile: string; const AStore: ISymbolStore;  // dl:ok routine-nesting-depth@b475 -- REVIEWED 2026-12-23 INT25-B: the limit is passed only by the sum of two merged 2.5 lanes; each nested helper reads the locals of the walk, a split would pass them all as parameters
   const ALibStore: ISymbolStore): TArray<TLintFinding>;
 var
   Src      : TBytes             ;

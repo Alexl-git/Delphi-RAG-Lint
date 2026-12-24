@@ -645,7 +645,7 @@ begin
   FExcluded.AddOrSetValue(Host + '>' + C.UnitCanon, True);
 end;
 
-procedure TUsesCertainty.ClassifyUnused(AFindings: TList<TLintFinding>);  // dl:ok cognitive-complexity@ade6, cyclomatic-complexity@87f6 -- REVIEWED 2026-12-23 INTFP24: UNUSEDUNIT24 certainty table, one branch per evidence kind, pinned by v240unusedunit24 21 checks; split = 2.5 refactor row; REVIEWED 2026-12-23 INTFP24: UNUSEDUNIT24 certainty table, one branch per evidence kind; split = 2.5 refactor row
+procedure TUsesCertainty.ClassifyUnused(AFindings: TList<TLintFinding>);  // dl:ok cognitive-complexity@f23b, cyclomatic-complexity@87f6 -- REVIEWED 2026-12-23 INTFP24: UNUSEDUNIT24 certainty table, one branch per evidence kind, pinned by v240unusedunit24 21 checks; split = 2.5 refactor row; REVIEWED 2026-12-23 INTFP24: UNUSEDUNIT24 certainty table, one branch per evidence kind; split = 2.5 refactor row
 const
   HEAD = 'Unit ''%s'' is listed in the uses clause but no symbols from it are referenced -- ';
 var

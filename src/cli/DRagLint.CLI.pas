@@ -16593,10 +16593,7 @@ begin
         O.AddPair('fix_manual_only', TJSONBool.Create(IsFixManualOnly(R.Id)));
         { 2.5 RULECONFLICT25: the opposite-style rule this one stands down for when both are enabled }
         var YieldsTo: string:= RuleYieldsTo(R.Id);
-        if YieldsTo <> '' then
-        begin
-          O.AddPair('yields_to', YieldsTo);
-        end;
+        if YieldsTo <> '' then O.AddPair('yields_to', YieldsTo);
         AddParamsJson(O, R.Params);
         O.AddPair('compliance', ComplianceToJson(R.Compliance, True));
         { 1.38 two-way modernize: the gate's inputs, and whether the rule runs by
@@ -25653,9 +25650,7 @@ begin
     var ProjRules: string:= LintListedRules(Nr, LINT_GATE_PROJECT_RULES);
     var ProjWanted: Boolean:= LintRuleWants(Nr, LINT_GATE_PROJECT_RULES);
     if ProjWanted and (Nr = '') then { 2.5 PROFILECERT25: hand Run the project ids this run keeps -- a rule block the filter would empty is not entered }
-    begin
       ProjWanted:= ProjectRulesKept(FlowKeep, OptIn, ProjRules);
-    end;
     if ProjWanted then
       Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
         Store, ProjRules, MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,
@@ -25960,7 +25955,7 @@ begin
         GodKept[GodN]:= F;
         Inc(GodN);
       end
-      else if (ScopeSet = nil) or ScopeSet.ContainsKey(ScopeKey(F.FilePath)) then OwnFilter.NoteFinding(F.FilePath, F.RuleId, Why);  // dl:ok nil-comparison -- REVIEWED 2026-12-23: same scope test as the ownership filter above; ScopeSet is a dictionary object, Assigned adds nothing
+      else if (ScopeSet = nil) or ScopeSet.ContainsKey(ScopeKey(F.FilePath)) then OwnFilter.NoteFinding(F.FilePath, F.RuleId, Why);  // dl:ok nil-comparison@99c9 -- same scope test as the ownership filter above; ScopeSet is a dictionary object, Assigned adds nothing
     end;
     SetLength(GodKept, GodN);
     Findings:= GodKept;
