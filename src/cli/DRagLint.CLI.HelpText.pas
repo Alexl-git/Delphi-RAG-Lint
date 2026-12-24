@@ -114,6 +114,7 @@ begin
   Writeln('         A param / field named through a constant (ParamByName(FLD_X), FieldByName, FindParam, FindField) answers the constant''s VALUE: each const hit is followed by its call sites (--kind name-ref, text FLD_X = value).');
   Writeln('         --source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).');
   Writeln('         --kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref');
+  Writeln('           (2.5) --kind literal leaves out the text of string constants and resourcestrings: ask --kind const or --kind resourcestring for those, or give no --kind');
   Writeln('         narrows it; --kind literal reproduces the pre-comment behaviour exactly.');
   Writeln('                               searches STRING LITERALS ONLY -- string constants, resourcestrings,');
   Writeln('                               DFM captions, SQL exception messages. NOT source text: identifiers,');
@@ -1234,6 +1235,7 @@ begin
     Writeln('         A param / field named through a constant (ParamByName(FLD_X), FieldByName, FindParam, FindField) answers the constant''s VALUE: each const hit is followed by its call sites (--kind name-ref, text FLD_X = value).');
     Writeln('         --source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).');
     Writeln('         --kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref');
+    Writeln('           (2.5) --kind literal leaves out the text of string constants and resourcestrings: ask --kind const or --kind resourcestring for those, or give no --kind');
     Writeln('         narrows it; --kind literal reproduces the pre-comment behaviour exactly.');
     Writeln('                               searches STRING LITERALS ONLY -- string constants, resourcestrings,');
     Writeln('                               DFM captions, SQL exception messages. NOT source text: identifiers,');
