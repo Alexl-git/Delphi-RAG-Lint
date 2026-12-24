@@ -36,15 +36,18 @@ type
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
   DUnitX.TestFramework,
   DLT.GuiDriver,
   DLT.Paths,
-  DLT.Process;
+  DLT.Process,
+  DLT.Temp;
 
 const
+  PROBE_VAR = 'DLTESTER_DESKTOP_PROBE';
   CREATE_APP = 'TDLGuiApp\.Create\(';
   WRAPPED = '(OnPrivateDesktop|OnOwnDesktop)\(';
   GUI_EXE = 'drag-lint-view\.exe|dl-console\.exe|dl-field-repo\.exe';
@@ -79,6 +82,8 @@ type
     [Test] procedure Control_PlantedViewerRunIsFlagged;
     /// <summary>A child process started on the private desktop works on it; one started elsewhere works on Default.</summary>
     [Test] procedure Child_FollowsTheThreadDesktop;
+    /// <summary>The desktop of this process has a name; Child_FollowsTheThreadDesktop runs this test in a child and reads the name from the file in DLTESTER_DESKTOP_PROBE.</summary>
+    [Test] procedure Probe_NamesItsDesktop;
   end;
 
 { The unit cut into routines: a chunk starts at a line that begins a routine at column 0. }
@@ -206,28 +211,57 @@ begin
   Assert.IsTrue(Length(TDLGuiDeskScan.Offenders('DLT.Planted.pas', PLANT_TEXT_C)) = 1, 'one offender');
 end;
 
-procedure TDLTV260GuiDeskTest.Child_FollowsTheThreadDesktop;
+/// <summary>Runs this tester as a child for the probe test alone and returns the desktop the child reports.</summary>
+/// <param name="pName">Name of the scratch folder of this run.</param>
+/// <returns>The desktop name, or what the child printed when it wrote no answer.</returns>
+function DesktopOfChild(const pName: string): string;
 const
-  SCRIPT = '$t=Add-Type -PassThru -Name W -Namespace N -MemberDefinition ' +
-    '''[DllImport("user32.dll")] public static extern IntPtr GetThreadDesktop(uint t);' +
-    '[DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern bool GetUserObjectInformation(IntPtr h,int i,System.Text.StringBuilder b,int n,out int need);' +
-    '[DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();'';' +
-    '$b=New-Object System.Text.StringBuilder 256;$n=0;[void][N.W]::GetUserObjectInformation([N.W]::GetThreadDesktop([N.W]::GetCurrentThreadId()),2,$b,256,[ref]$n);$b.ToString()';
-  PS_TIMEOUT_MS = 60000;
-var
-  Inside, Outside: string;
+  CHILD_TIMEOUT_MS = 60_000;
+  PROBE_TEST = 'DLT.V260guidesk26.PrivateDesktop.TDLTV260GuiDeskTest.Probe_NamesItsDesktop';
 begin
-  var Ps: string := TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32\WindowsPowerShell\v1.0\powershell.exe');
-  Outside := Trim(TDLProcess.Run(Ps, ['-NoProfile', '-Command', SCRIPT], '', PS_TIMEOUT_MS).StdOut);
+  var Dir: string := TDLTemp.NewTestDir('V260GuiDesk', pName);
+  var Answer: string := TPath.Combine(Dir, 'desktop.txt');
+  var Names: TArray<string> := [PROBE_VAR, 'DLTESTER_TEMP', 'DLTESTER_RESULTS'];
+  var Values: TArray<string> := [Answer, TPath.Combine(Dir, 'run'), TPath.Combine(Dir, 'results.tsv')];
+  var Saved: TArray<string> := [];
+  for var I: Integer := 0 to High(Names) do
+  begin
+    Saved := Saved + [GetEnvironmentVariable(Names[I])];
+    SetEnvironmentVariable(PChar(Names[I]), PChar(Values[I]));
+  end;
+  try
+    var R: TDLProcResult := TDLProcess.Run(ParamStr(0), ['--exitbehavior:Continue', '--xml:' + TPath.Combine(Dir, 'child.xml'), '--run:' + PROBE_TEST], Dir, CHILD_TIMEOUT_MS);
+    Result := if TFile.Exists(Answer) then TFile.ReadAllText(Answer) else 'no answer: ' + R.Both;
+  finally
+    for var I: Integer := 0 to High(Names) do
+      SetEnvironmentVariable(PChar(Names[I]), if Saved[I] = '' then nil else PChar(Saved[I]));
+  end;
+end;
+
+procedure TDLTV260GuiDeskTest.Child_FollowsTheThreadDesktop;
+var
+  Inside: string;
+begin
+  var Outside: string := DesktopOfChild('outside');
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      Inside := Trim(TDLProcess.Run(Ps, ['-NoProfile', '-Command', SCRIPT], '', PS_TIMEOUT_MS).StdOut);
+      Inside := DesktopOfChild('inside');
     end);
   Assert.AreEqual('Default', Outside, 'a child of the test thread');
   Assert.IsTrue(Inside.StartsWith('dltester'), 'a child started inside OnOwnDesktop works on the private desktop; got "' + Inside + '"');
 end;
 
+procedure TDLTV260GuiDeskTest.Probe_NamesItsDesktop;
+var
+  Buffer: array[0..255] of Char;
+  Needed: DWORD;
+begin
+  Assert.IsTrue(GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId), UOI_NAME, @Buffer, SizeOf(Buffer), Needed), 'the desktop has a name');
+  var Answer: string := GetEnvironmentVariable(PROBE_VAR);
+  if Answer <> '' then
+    TFile.WriteAllText(Answer, PChar(@Buffer));
+end;
 initialization
   TDUnitX.RegisterTestFixture(TDLTV260GuiDeskTest);
 
