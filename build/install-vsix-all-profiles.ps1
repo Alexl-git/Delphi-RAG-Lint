@@ -6,10 +6,14 @@
   WHY: 2026-11-11 the "DL" profile's extensions.json pointed drag-lint.drag-lint at a
   deleted 1.6.0 folder and the extension silently never loaded. Called by
   pack-lint-release.ps1 (default ON; -NoProfileInstall there skips it); verified by
-  tests\autotest\run_vscode_extension_installed_guard.ps1.
+  the DLTester fixture DLT.T4fs19.VscodeExtInstalledGuard (-Verify runs it after the installs).
 
   -WhatIf prints the plan (one `code --install-extension` per profile) and changes
   nothing. -UserDir / -CodeCmd are overridable for tests.
+  -Verify: after the installs, runs the native check (tests\dltester\run_dltester.ps1 -NoBuild -Run
+  DLT.T4fs19.VscodeExtInstalledGuard; needs a built DLTester1.exe) over the same -UserDir and fails the script
+  when it is red. Default off: the check also demands every private engine copy to run the deployed engine,
+  which a still-open VS Code window may not have refreshed yet. Skipped under -WhatIf.
   Exit 0 when VS Code's user dir is absent (nothing to install into), 1 when the vsix is
   missing, the code CLI is not on PATH, or any install fails.
 #>
@@ -17,7 +21,8 @@
 param(
   [string]$Vsix,
   [string]$UserDir = "$env:APPDATA\Code\User",
-  [string]$CodeCmd = 'code'
+  [string]$CodeCmd = 'code',
+  [switch]$Verify
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -45,5 +50,10 @@ foreach ($p in $profiles) {
     & $CodeCmd @cargs
     if ($LASTEXITCODE -ne 0) { Write-Host "install FAILED in profile $label" -ForegroundColor Red; $bad++ }
   }
+}
+if ($Verify -and -not $WhatIfPreference -and $bad -eq 0) {
+  $env:DLTESTER_VSCODE_USERDIR = $UserDir
+  & pwsh -NoProfile -File (Join-Path $repo 'tests\dltester\run_dltester.ps1') -NoBuild -Run 'DLT.T4fs19.VscodeExtInstalledGuard'
+  if ($LASTEXITCODE -ne 0) { Write-Host 'VERIFY FAILED: the native VS Code extension check is red' -ForegroundColor Red; $bad++ }
 }
 exit ([int]($bad -gt 0))

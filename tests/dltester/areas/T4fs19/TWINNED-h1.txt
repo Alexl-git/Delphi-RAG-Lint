@@ -3,4 +3,4 @@ run_v156_HB5.ps1	TWINNED	DLT.T4fs19.V156Hb5
 run_v156_SBOM1.ps1	TWINNED	DLT.T4fs19.V156Sbom1
 run_v165_doc_cache_per_db.ps1	TWINNED	DLT.T4fs19.V165DocCachePerDb DELETED 1.70 TESTCONVCD (AGREE PASS/PASS, same engine; RED n/a: no engine arm)
 run_v167_DOCLFR_nolib_keeps_library_targets.ps1	TWINNED	DLT.T4fs19.V167DoclfrNolibKeeps
-run_vscode_extension_installed_guard.ps1	TWINNED	DLT.T4fs19.VscodeExtInstalledGuard
+run_vscode_extension_installed_guard.ps1	TWINNED	DLT.T4fs19.VscodeExtInstalledGuard DELETED 2.6 PS26-08B (exe-mode AGREE PASS/PASS 14/14 on one planted tree, same engine; RED: planted outdated / missing-folder / missing-vsix trees fail the same check on both sides, stub engine fails the same engine-copy check; twin reads DLTESTER_VSCODE_USERDIR / _EXTROOT / _DISTDIR like the runner's -UserDir / -ExtRoot / -DistDir)
