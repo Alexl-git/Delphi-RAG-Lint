@@ -35,6 +35,15 @@ function RunTypeFactsVerb(const pArgs: TArgs): Integer;
 /// and answers nothing while the index is older than the file on disk (its positions would not match the buffer).</remarks>
 function MakeTypeFactsOnSave(const pArgs: TArgs; out pWhy: string): TProxyFactsOptions;
 
+/// <summary>The project's member files: its main source (MainSource of a .dproj, else the project name + .dpr; the
+/// project itself for a .dpr / .dpk) followed by every DCCReference / in '...' unit, lower-cased and made absolute.</summary>
+/// <param name="pProject">Path of the .dproj, .dpr or .dpk; must exist and be readable.</param>
+/// <returns>The absolute lower-case member paths, main source first.</returns>
+/// <exception cref="EInOutError">Raised (via TFile.ReadAllText) when the project file cannot be read.</exception>
+/// <remarks>A .dproj with no MainSource element (FIXREGEX25B: the unmatched Groups[1] raised ERegularExpressionError) takes the
+/// project's own name with the .dpr extension. Pure function of the file text; no shared state.</remarks>
+function ProjectMemberFiles(const pProject: string): TArray<string>;
+
 implementation
 
 uses
@@ -222,7 +231,9 @@ begin
   if SameText(ExtractFileExt(pProject), '.dproj') then
   begin
     Pat:= '<DCCReference\s+Include="([^"]+)"';
-    Main:= TRegEx.Match(Text, '<MainSource>([^<]+)</MainSource>').Groups[1].Value;
+    { a .dproj without <MainSource> has no match, and Groups[1] of a failed match raises ERegularExpressionError }
+    var MainMatch: TMatch:= TRegEx.Match(Text, '<MainSource>([^<]+)</MainSource>');
+    Main:= if MainMatch.Success then MainMatch.Groups[1].Value else '';
     if Main = '' then Main:= ChangeFileExt(ExtractFileName(pProject), '.dpr');
     Result:= Result + [ExpandFileName(Dir + Main).ToLower];
   end

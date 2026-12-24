@@ -466,7 +466,9 @@ var
   procedure Directive(pFrom, pTo: Integer);
   begin
     DirAt[LineNo]:= True;
-    var Word:= UpperCase(TRegEx.Match(Copy(Text, pFrom, pTo - pFrom), '^\s*\$\s*(\w+)').Groups[1].Value);
+    // a directive comment with no word (an empty or sign-only one) does not match, and Groups[1] of a failed match raises
+    var WordMatch: TMatch:= TRegEx.Match(Copy(Text, pFrom, pTo - pFrom), '^\s*\$\s*(\w+)');
+    var Word:= if WordMatch.Success then UpperCase(WordMatch.Groups[1].Value) else '';
     if MatchStr(Word, ['IF', 'IFDEF', 'IFNDEF', 'IFOPT']) then
     begin
       Inc(Depth);
