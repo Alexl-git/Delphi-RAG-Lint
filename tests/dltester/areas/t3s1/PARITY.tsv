@@ -149,7 +149,7 @@ autotest__run_v162_fp_with2c	s7 sTmp := select-list silent	TDLT3s1FpWith2cTest.T
 autotest__run_v162_fp_with2c	s8 control: Q.Execute text fires	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
 autotest__run_v162_fp_with2c	s9 control: ShowMessage fires	TDLT3s1FpWith2cTest.T1FpWith2cCheck	exe	check-for-check
 autotest__run_v162_INHERITDOC	I1 <inheritdoc/> method: no doc-drift finding	TDLT3s1InheritdocTest.T1InheritdocCheck	exe	check-for-check
-autotest__run_v162_INHERITDOC	I2 CONTROL: summary-only method still reports both params and the missing <returns>	TDLT3s1InheritdocTest.T1InheritdocCheck	exe	check-for-check
+autotest__run_v162_INHERITDOC	I2 CONTROL: a method that documents one param still reports the other two and the missing <returns>	TDLT3s1InheritdocTest.T1InheritdocCheck	exe	check-for-check
 autotest__run_v162_perf3_docdrift_memo	SANITY: fixture indexed	TDLT3s1Perf3DocdriftMemoTest.T1Perf3DocdriftMemoCheck	exe	check-for-check
 autotest__run_v162_perf3_docdrift_memo	D1 CONTROL: the doc-drift phase ran ExistingDocFor	TDLT3s1Perf3DocdriftMemoTest.T1Perf3DocdriftMemoCheck	exe	check-for-check
 autotest__run_v162_perf3_docdrift_memo	D2 one file read for the unit's 3 documented decls (<*> for <*>)	TDLT3s1Perf3DocdriftMemoTest.T1Perf3DocdriftMemoCheck	exe	check-for-check

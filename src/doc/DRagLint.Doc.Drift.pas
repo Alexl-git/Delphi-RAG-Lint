@@ -1205,6 +1205,8 @@ end;
 
 const
   SEEALSO_PATTERN = '<seealso\s+cref="([^"]*)"\s*/>';
+  { a fact line whose end tag was lost, so that it took the see-also lines into itself }
+  SWALLOWED_PATTERN = '<para>[^<]*<seealso';
 
 { FPFIX26-5: True when the ONLY drift of a facts block is which SIBLINGS its <seealso> list names. The list is
   capped, callees first, and members of the same owner fill the free slots in name order, so a new member
@@ -1231,6 +1233,7 @@ begin
   var Stored: TArray<string>:= CrefsOf(AStored);
   var Fresh: TArray<string>:= CrefsOf(AFresh);
   if ((Length(Stored) = 0) and (Length(AKnown) = 0)) or (Length(Fresh) = 0) then Exit;
+  if TRegEx.IsMatch(AStored, SWALLOWED_PATTERN) then Exit; { a damaged block, not another list }
   for var C: string in Stored + Fresh do
   begin
     if (MatchText(C, Stored) or MatchText(C, AKnown)) and MatchText(C, Fresh) then Continue;

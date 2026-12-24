@@ -88,7 +88,8 @@ uses
       '    constructor Create;' + #10 +
       '    destructor Destroy; override;' + #10 +
       '    function ClearAll: Integer;' + #10 +
-      '    /// <summary>A real function, documented, with no returns tag.</summary>' + #10 +
+      '    /// <summary>A real function, documented, its returns tag left empty.</summary>' + #10 +
+      '    /// <returns></returns>' + #10 +
       '    function Named: string;' + #10 +
       '    /// <summary>Documents an exception its body demonstrably never raises.</summary>' + #10 +
       '    /// <exception cref="ENeverRaised">Claimed by a human, raised by nobody.</exception>' + #10 +
