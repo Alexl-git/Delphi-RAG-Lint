@@ -87,9 +87,10 @@ end;
 function PlanShards(const pLines: TArray<string>): TArray<TShard>;
 begin
   Result:= nil;
+  var Rx: TRegEx:= TRegEx.Create('^PLAN shard=(\S+) cap=(\d+) argv=(.*)$');
   for var L: string in pLines do
   begin
-    var M: TMatch:= TRegEx.Match(L, '^PLAN shard=(\S+) cap=(\d+) argv=(.*)$');
+    var M: TMatch:= Rx.Match(L);
     if M.Success then
     begin
       var S: TShard;
@@ -212,19 +213,19 @@ begin
       'exit=' + IntToStr(Filt.Code) + ' shards=' + IntToStr(Length(FiltShards)));
 
     // (b) the caps, (d) the window stations
-    var Low: string:= '';
+    var Low: TArray<string>:= [];
     var GuiOwn: Boolean:= False;
     var PlainOwn: Boolean:= True;
     for var S: TShard in Shards do
     begin
       if S.Cap < CapFloorMin then
-        Low:= Low + Format(' %s=%d', [S.Name, S.Cap]);
+        Low:= Low + [Format('%s=%d', [S.Name, S.Cap])];
       if S.Name = GuiArea then
         GuiOwn:= S.OwnStation;
       if S.Name = PlainArea then
         PlainOwn:= S.OwnStation;
     end;
-    FRec.Add(FloorId, (Length(Shards) > 0) and (Low = ''), 'under the floor:' + Low);
+    FRec.Add(FloorId, (Length(Shards) > 0) and (Low = nil), 'under the floor: ' + string.Join(' ', Low));
     FRec.Add(GuiId, GuiOwn and not PlainOwn, Format('%s=%s %s=%s', [GuiArea, BoolToStr(GuiOwn, True), PlainArea, BoolToStr(PlainOwn, True)]));
     // (c) a real run: one process vs the sharded plan, same tests
     var TesterExe: string:= TDLPaths.Repo('tests\dltester\Win64\Debug\DLTester1.exe');

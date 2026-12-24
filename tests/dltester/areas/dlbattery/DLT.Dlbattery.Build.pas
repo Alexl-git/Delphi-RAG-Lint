@@ -171,10 +171,10 @@ procedure TDLTDlbatteryBuildTest.OnlyTheSharedHelperBuildsTheConsole;
 begin
   Assert.IsTrue(Builds('Run(''build\build_dl_' + 'console.bat'')'), 'control: a planted call');
   Assert.IsFalse(Builds('// built by build\build_dl_' + 'console.bat, once'), 'control: a comment');
-  var Found: string:= '';
+  var Found: TArray<string>:= [];
   for var F: string in TDirectory.GetFiles(TDLPaths.Repo('tests\dltester\areas'), '*.pas', TSearchOption.soAllDirectories) do
-    if Builds(TFile.ReadAllText(F, TEncoding.ANSI)) then Found:= Found + ExtractFileName(F) + ' ';
-  Assert.AreEqual('DLT.T4e.BuiltExes.pas', Found.Trim, 'two shards would build dl-console.exe at the same time; use DlConsoleExe');
+    if Builds(TFile.ReadAllText(F, TEncoding.ANSI)) then Found:= Found + [ExtractFileName(F)];
+  Assert.AreEqual('DLT.T4e.BuiltExes.pas', string.Join(' ', Found), 'two shards would build dl-console.exe at the same time; use DlConsoleExe');
 end;
 
 initialization

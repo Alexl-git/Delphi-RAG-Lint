@@ -89,19 +89,18 @@ end;
 { Runner, state and exit code of every row of results.csv. }
 function CsvRows(const pFile: string): string;
 begin
-  Result:= '';
   var Lines: TArray<string>:= TFile.ReadAllLines(pFile);
   for var I: Integer:= 1 to High(Lines) do
   begin
     var C: TArray<string>:= Lines[I].Replace('"', '').Split([',']);
-    Result:= Result + string.Join(' ', Copy(C, 0, 3)) + #10;
+    Lines[I]:= string.Join(' ', Copy(C, 0, 3));
   end;
+  Result:= string.Join(#10, Copy(Lines, 1, High(Lines))) + #10;
 end;
 
 function Expected: string;
 begin
-  Result:= '';
-  for var S: string in ROWS do Result:= Result + S + #10;
+  Result:= string.Join(#10, ROWS) + #10;
 end;
 
 procedure TDLTDlbatteryRunTest.SerialRunRows;

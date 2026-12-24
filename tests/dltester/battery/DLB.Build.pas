@@ -393,6 +393,7 @@ begin
   var Dirs: TStringList:= TStringList.Create;
   try
     Dirs.Add(TPath.Combine(Here, 'common'));
+    Dirs.Add(TPath.Combine(Here, 'battery'));
     Dirs.AddStrings(TDirectory.GetDirectories(TPath.Combine(Here, 'areas')));
     Dirs.AddStrings(CliPaths(TPath.Combine(pRepo, 'src\cli\drag-lint.dproj')).SearchDirs);
     AddSourceDirs(TPath.Combine(pRepo, 'src'), Dirs);
