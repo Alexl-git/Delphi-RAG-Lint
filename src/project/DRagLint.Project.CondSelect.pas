@@ -80,7 +80,9 @@ type
   /// across sections; a missing file is skipped; none = n/a); Build = the project's
   /// active build; SearchPaths = the closure's search path (a copy's includes);
   /// Scope = the project's in-scope files (never empty: it bounds the eviction);
-  /// DryEvict = --no-prune (report the evictions, delete nothing); LibraryResolve
+  /// DryEvict = --no-prune (report the evictions, delete nothing); KeepOthers = another
+  /// project section shares this database, so a stored copy this run did not select stays
+  /// (project_copies does not say whose it is; --rebuild drops it); LibraryResolve
   /// = the run resolves against a library (the section's libraryResolve key, or an
   /// explicit --library-db) -- 'auto' copies only when it is True (OD-4).
   /// <!-- drag-lint:auto BEGIN -->
@@ -96,6 +98,7 @@ type
     SearchPaths: TArray<string>;
     Scope      : TArray<string>;
     DryEvict   : Boolean       ;
+    KeepOthers : Boolean       ;
     SeedKeyBase: string        ; // 1.70 LIBSPEED: CondSeedPath's AKeyBase; '' = the run neither reads nor writes a seed
     SeedLibraries: TArray<string>; // the library indexes the calls pass binds against (they join the seed's key)
   end;
@@ -1222,7 +1225,13 @@ begin
     // Explicit eviction (step 5): a library path lies outside the project's eviction roots.
     var Gone: TArray<string>:= nil;
     for var R: TProjectCopyRow in Prev do
-      if not Keep.ContainsKey(LowerCase(R.Path)) then Gone:= Gone + [R.Path];
+      if not Keep.ContainsKey(LowerCase(R.Path)) then
+        if AInputs.KeepOthers then // 2.6 INDEXTAIL26-2: it may be the copy of another project on this database
+        begin
+          Rows:= Rows + [R];
+          Result.CopyPaths:= Result.CopyPaths + [R.Path];
+        end
+        else Gone:= Gone + [R.Path];
     if Length(Gone) > 0 then
       Result.Evicted:= AStore.EvictOutOfScopeFiles(Gone, AInputs.Scope + Result.CopyPaths, AInputs.DryEvict);
     if AInputs.DryEvict then // nothing was deleted: the rows the dry sweep spared stay marked as copies
