@@ -1,0 +1,203 @@
+# PS25-14 (2.5) -- scattered runners retired into DLTester twins (area ps2514); refactor__run_enum_helper rows map to the 1.69 twins DLT.T5cs2.EnumHelperCli / EnumHelperTests (64 + 83 checks) and the new compile half (15 checks + the 20 RoundTrip asserter lines, whose verdict is the asserter exit code)
+callresolve__run_library_cast_receiver_bind	V the fixture index was built	TDLPs2514CastBindTest.TPs2514CastBindCheck	exe	check-for-check
+callresolve__run_library_cast_receiver_bind	E1  S := TEdit(FControls[i]).Text: Vcl.StdCtrls.TEdit.Text	TDLPs2514CastBindTest.TPs2514CastBindCheck	exe	check-for-check
+callresolve__run_library_cast_receiver_bind	E2  case arm TEdit(FControls[i]).Text := S: Vcl.StdCtrls.TEdit.Text	TDLPs2514CastBindTest.TPs2514CastBindCheck	exe	check-for-check
+callresolve__run_library_cast_receiver_bind	E3  TCheckBox(FArr[i]).Checked := True: Vcl.StdCtrls.TCheckBox.Checked	TDLPs2514CastBindTest.TPs2514CastBindCheck	exe	check-for-check
+callresolve__run_library_cast_receiver_bind	P1  rename --plan uC.TMine.Text: proved, no receiver-untyped refusal	TDLPs2514CastBindTest.TPs2514CastBindCheck	exe	check-for-check
+callresolve__run_library_cast_receiver_bind	N0  DB resolved without a library: E1-E3 carry no external target (negative control)	TDLPs2514CastBindTest.TPs2514CastBindCheck	exe	check-for-check
+callresolve__run_library_cast_receiver_bind	N1  ... and rename --plan decides them by the cast type (RENAME B01), not by a binding	TDLPs2514CastBindTest.TPs2514CastBindCheck	exe	check-for-check
+callresolve__run_library_generic_receiver_bind	V the fixture index was built	TDLPs2514GenericBindTest.TPs2514GenericBindCheck	exe	check-for-check
+callresolve__run_library_generic_receiver_bind	G4  FDict.Add: System.Generics.Collections.TDictionary.Add (positive control)	TDLPs2514GenericBindTest.TPs2514GenericBindCheck	exe	check-for-check
+callresolve__run_library_generic_receiver_bind	G1  FBinders.Add (field TList<TBinder>): System.Generics.Collections.TList.Add	TDLPs2514GenericBindTest.TPs2514GenericBindCheck	exe	check-for-check
+callresolve__run_library_generic_receiver_bind	G1  receiver_type_text stays the leaf TList	TDLPs2514GenericBindTest.TPs2514GenericBindCheck	exe	check-for-check
+callresolve__run_library_generic_receiver_bind	G2  LBinders.Add (local TList<TBinder>): System.Generics.Collections.TList.Add	TDLPs2514GenericBindTest.TPs2514GenericBindCheck	exe	check-for-check
+lsp__run_lsp_codeaction_endtoend	E1 the server answers an LSP initialize handshake	TDLPs2514LspCodeActionTest.TPs2514LspCodeActionCheck	exe	check-for-check
+lsp__run_lsp_codeaction_endtoend	E2 it advertises codeActionProvider	TDLPs2514LspCodeActionTest.TPs2514LspCodeActionCheck	exe	check-for-check
+lsp__run_lsp_codeaction_endtoend	E3 a drag-lint diagnostic yields a CodeAction with a WorkspaceEdit	TDLPs2514LspCodeActionTest.TPs2514LspCodeActionCheck	exe	check-for-check
+lsp__run_lsp_codeaction_endtoend	E4 a diagnostic from another source yields NO action	TDLPs2514LspCodeActionTest.TPs2514LspCodeActionCheck	exe	check-for-check
+textindex__fts5_spike	fts5_spike: --selftest-fts5 exits 0 (FTS5 + trigram available)	TDLPs2514TextIndexTest.TPs2514TextIndexCheck	exe	check-for-check
+textindex__schema_v10	schema_v10: table string_literals exists	TDLPs2514TextIndexTest.TPs2514TextIndexCheck	exe	check-for-check
+textindex__schema_v10	schema_v10: table string_fts exists	TDLPs2514TextIndexTest.TPs2514TextIndexCheck	exe	check-for-check
+textindex__schema_v10	schema_v10: table string_fts_tri exists	TDLPs2514TextIndexTest.TPs2514TextIndexCheck	exe	check-for-check
+refactor__run_enum_helper	simple: Found = True	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	simple: EnumName = TColor	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	simple: Members in order	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	simple: HasHelper = False	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	simple: HelperSameUnit = False	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	simple: HelperUnitPath = ''	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	simple: DescArrayName = '''	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	simple: EnumFileId > 0	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	simple: EnumFilePath non-empty	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	simple: EnumEndLine > 0	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	already-has-helper: Found = True	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	already-has-helper: HasHelper = True	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	already-has-helper: HelperSameUnit = True	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	already-has-helper: DescArrayName	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	separate-unit: Found = True	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	separate-unit: HasHelper = True	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	separate-unit: HelperSameUnit = False	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	separate-unit: HelperUnitPath set	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	explicit-ordinal: Found = True	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	explicit-ordinal: EnumStartLine > 0	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	explicit-ordinal: HasExplicitOrdinal = True	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	multiline-ordinal: Found = True	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	multiline-ordinal: EnumStartLine > 0	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	multiline-ordinal: EnumEndLine > EnumStartLine (spans multiple lines)	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	multiline-ordinal: HasExplicitOrdinal = True	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	sequential: HasExplicitOrdinal = False	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-all-rtti: decl has helper header	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-all-rtti: decl has ToByte sig	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-all-rtti: decl has FromByte sig	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-all-rtti: decl has end	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-all-rtti: header comment	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-all-rtti: ToByte body Ord(Self)	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-all-rtti: FromByte case header	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-all-rtti: FromByte arm clRed	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-all-rtti: FromByte arm clGreen	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-all-rtti: FromByte arm clBlue	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-all-rtti: FromByte else first member	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-all-rtti: RTTI ToString body	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-all-rtti: RTTI FromString body	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-all-rtti: NeedsTypInfo = True	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-subset: has ToByte sig	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-subset: has FromByte sig	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-subset: no ToInteger sig	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-subset: no ToString sig	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-subset: no FromString sig	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-subset: bodies no ToString	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-subset: NeedsTypInfo = False (no ToString/FromString requested)	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-case: ToString has case header	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-case: ToString arm clRed literal	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-case: ToString arm clBlue literal	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-case: FromString if-chain arm clRed literal	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-case: FromString has no case-on-string (would not compile)	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-case: no RTTI GetEnumName	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-case: no RTTI GetEnumValue	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-case: NeedsTypInfo = False	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-desc: decl has ToDescription sig	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-desc: body uses the array	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-nodesc: no ToDescription sig	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	gen-nodesc: no ToDescription body	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-simple: Action = ehaBuilt	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-simple: EnumName = TColor	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-simple: at least 2 edits	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-simple: has decl edit	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-simple: has bodies edit	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-simple: has uses edit (NeedsTypInfo + absent)	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-simple: decl edit anchored at enum decl line	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-simple: bodies edit at/after implementation line	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-fallback: Action = ehaBuilt	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-fallback: emits case-mode ToString (case Self of)	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-fallback: emits case-mode FromString if-chain	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-fallback: no RTTI GetEnumName	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-fallback: no RTTI GetEnumValue	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-fallback: no System.TypInfo uses edit (NeedsTypInfo=False after fallback)	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-ifaceonly: Action = ehaBuilt	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-ifaceonly: bodies land in the (empty) implementation section	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-exists: Action = ehaExists	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-exists: no edits	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-exists: message non-empty	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-noimpl: Action = ehaNoImplSection	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-noimpl: no edits	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-noimpl: message non-empty	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-notfound: Action = ehaNotFound	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	build-notfound: no edits	TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	exe	check-for-check
+refactor__run_enum_helper	create-enum-helper json: action=built	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	create-enum-helper json: qname/file present	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	create-enum-helper json: edits count = 2	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	create-enum-helper json: applied=false (no --apply --no-compile-gate)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	create-enum-helper dry-run mentions TColorHelper	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	create-enum-helper apply: exit 0	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	create-enum-helper apply: decl inserted	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	create-enum-helper apply: no .bak written with --no-backup	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	create-enum-helper apply result compiles (dcc64)	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	idempotent 2nd run: action=exists	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	idempotent 2nd run: applied=false	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	idempotent 2nd run: nonzero exit	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	idempotent 2nd run: file byte-identical (no change)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	refuse (exists fixture): nonzero exit	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	refuse (exists fixture): action=exists	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	refuse (no-impl fixture): nonzero exit	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	refuse (no-impl fixture): action=no_impl_section	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	refuse (no-impl fixture): message mentions implementation	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	not-found: nonzero exit	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	not-found: message mentions not found	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	usage error: missing --qname exits nonzero	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	methods subset: ToByte present	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	methods subset: FromByte present	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	methods subset: ToString absent	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	tostring=case: emits case statement	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	tostring=case: no RTTI GetEnumName	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	helpers-of json: at least one edge	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	helpers-of json: helper/target/unit fields	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	helpers-of text: mentions TStatusHelper	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	helpers-of json: no edges for TColor in simple db	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	helpers-of: exit 0 even with zero edges	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case2 explicit_ordinals: FromByte maps Ord(sp_Double) -> sp_Double	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case2 explicit_ordinals: else = first member (sp_Undefined)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	simple enum: FromByte keeps the plain Byte selector (no Integer widening)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case2 explicit_ordinals: ToInteger returns Ord(Self)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case3 negative_ordinal: case has arm for Elem1 (real member, incl. negative ordinal)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case3 negative_ordinal: case over real members (Elem2)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case3 negative_ordinal: case over real members (Elem3)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case3 negative_ordinal: else = first member (Elem1)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case3 negative_ordinal: no ShortInt variant text	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case3 negative_ordinal: FromByte selector widened to Integer (E1012 fix)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case3 negative_ordinal: FromInteger keeps the plain selector	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case3 negative_ordinal: applied result (--tostring case) compiles (dcc64)	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	case3 negative_ordinal: applied text has no ShortInt variant	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case3 negative_ordinal: generated helper block has no source-ordinal literal (-2)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case5 doc_interleaved: action=built	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case5 doc_interleaved: FromByte has stPending arm	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case5 doc_interleaved: FromByte has stRunning arm	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case5 doc_interleaved: FromByte has stDone arm	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case5 doc_interleaved: exactly 3 real members (no noise members; FromByte+FromInteger = 6 arms)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case7 descriptions_reuse: ToDescription declared	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case7 descriptions_reuse: body indexes TSignalColorDescriptions	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case9 placement: decl inserted immediately after enum decl (same type section)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case9 placement: bodies land right after 'implementation' (populates empty impl)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case9 placement: applied result compiles (dcc64)	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	case10 parity: repeated Build calls produce identical dry-run text	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case10 parity: repeated Build calls produce identical json	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case8 gate: create-enum-helper apply exit 0	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	case8 gate: applied simple.pas compiles standalone (dcc64)	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	case8 gate: RoundTripSimple.dpr compiles	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	clRed.ToByte = 0	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	TColor.FromByte(2) = clBlue	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	clGreen.ToString = 'clGreen'	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	TColor.FromString('clBlue') = clBlue	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	TColor.FromInteger(1) = clGreen	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	case8 gate: round-trip asserter exits 0 (ALL asserts passed)	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	has_impl_uses gate: create-enum-helper apply exit 0	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	has_impl_uses gate: System.TypInfo merged into the EXISTING uses clause	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	has_impl_uses gate: exactly ONE implementation uses clause (no duplicate)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	has_impl_uses gate: applied unit compiles standalone (dcc64)	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	has_impl_uses gate: RoundTripImplUses.dpr compiles (no E2029)	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	shLight.ToByte = 0	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	TShade.FromByte(2) = shDark	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	shMedium.ToString = 'shMedium'	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	TShade.FromString('shDark') = shDark	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	TShade.FromInteger(1) = shMedium	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	has_impl_uses gate: round-trip asserter exits 0 (ALL asserts passed)	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	ordinals-default gate: create-enum-helper apply exit 0	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	ordinals-default gate: auto-fell-back to case-mode (no GetEnumName in applied text)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	ordinals-default gate: no System.TypInfo uses clause added (NeedsTypInfo=False)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	ordinals-default gate: applied result compiles (dcc64)	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	ordinals-default gate: RoundTripOrdinalsDefault.dpr compiles	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	sp_Undefined.ToByte = 0	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	TSpec.FromByte(2) = sp_Upper	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	sp_Double.ToString = 'sp_Double'	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	TSpec.FromString('sp_Upper') = sp_Upper	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	TSpec.FromInteger(1) = sp_Double	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	ordinals-default gate: round-trip asserter exits 0 (ALL asserts passed)	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	multiline-default gate: create-enum-helper apply exit 0	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	multiline-default gate: auto-fell-back to case-mode (no GetEnumName in applied text)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	multiline-default gate: no System.TypInfo uses clause added (NeedsTypInfo=False)	TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	exe	check-for-check
+refactor__run_enum_helper	multiline-default gate: applied result compiles (dcc64)	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	multiline-default gate: RoundTripMultiLine.dpr compiles	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	stInit.ToByte = 1	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	TStage.FromByte(9) = stEnd	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	stMid.ToString = 'stMid'	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	TStage.FromString('stEnd') = stEnd	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	TStage.FromInteger(5) = stMid	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check
+refactor__run_enum_helper	multiline-default gate: round-trip asserter exits 0 (ALL asserts passed)	TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	exe	check-for-check

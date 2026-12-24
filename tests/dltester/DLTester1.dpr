@@ -876,6 +876,8 @@ uses
   DLT.Area.Ps2512 in 'areas\ps2512\DLT.Area.Ps2512.pas',
   DLT.Ps2512.UriHandler in 'areas\ps2512\DLT.Ps2512.UriHandler.pas',
   DLT.Ps2512.ProtocolVerb in 'areas\ps2512\DLT.Ps2512.ProtocolVerb.pas';
+  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas';
 
 const
   EXIT_FAILED = 1;

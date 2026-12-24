@@ -2016,3 +2016,9 @@ autotest__run_check_init_handlers	1b1b81e96	PASS	PASS	exe
 autotest__run_lint_dependent_project_not_recompiled	1b1b81e96	PASS	PASS	exe
 autotest__run_v162_ORM3_FILL_CAPTION	1b1b81e96	PASS	PASS	exe
 autotest__run_dfm_grammar_corpus_ab	1b1b81e96	PASS	PASS	exe
+callresolve__run_library_cast_receiver_bind	617917fd4	PASS	PASS	exe
+callresolve__run_library_generic_receiver_bind	617917fd4	PASS	PASS	exe
+lsp__run_lsp_codeaction_endtoend	617917fd4	PASS	PASS	exe
+textindex__fts5_spike	617917fd4	PASS	PASS	exe
+textindex__schema_v10	617917fd4	PASS	PASS	exe
+refactor__run_enum_helper	617917fd4	PASS	PASS	exe
