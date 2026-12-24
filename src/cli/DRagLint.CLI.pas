@@ -2612,24 +2612,10 @@ begin
   end;
 end;
 
-// v(2026-08-24): THE ONE PLACE the doc-drift lint path decides what options a
-// managed facts block is graded under. It exists so the checker and the repairer
-// cannot be handed different ones -- historically they were, three times, and
-// each time the result was a doc-drift finding that no command could clear:
-// <seealso> (514 false findings), the caps (max_return_cases 6 vs 20), and
-// AExtraStores (a block documented from two DBs, graded by a checker holding
-// one). See TDocFactsRenderOptions.
-//
-// OpenExtraStores returns EMPTY unless the user passed 2+ --db, and never
-// includes the primary, so a single-DB lint run is byte-identical to before.
-function DocRenderOptionsFor(const AArgs: TArgs; const APrimaryDb: string): TDocFactsRenderOptions;
+{ Gives the doc-drift exception check the library index of this run (--library-db, else the project's platform library).
+  The lint path and the doc-drift verb both need it: with no library a cref on a library class is "cannot verify". }
+procedure AttachDocDriftLibrary(const AArgs: TArgs);
 begin
-  { APrimaryDb = '' means "the caller did not say" -- keep the historical
-    AArgs.DbPath exclusion rather than silently treating every --db as extra. }
-  var Prim: string:= APrimaryDb;
-  if Prim = '' then Prim:= AArgs.DbPath;
-  Result:= TDocFactsRenderOptions.Make(AArgs.DocSeeAlso, OpenExtraStoresExcept(AArgs, Prim),
-                                       LoadDocMaxReturnCases, LoadDocMaxCallers, LoadDocHandlesOptions);
   { C9: the doc-drift exception check asks the library about RTL callees. Resolved
     on first use only: ResolveLibraryDb walks the manifest, and most runs never get
     as far as a cref nothing else satisfied. }
@@ -2648,6 +2634,27 @@ begin
       end;
       Result:= OpenLibraryStoreIfCurrent(LibDb, Why);
     end);
+end;
+
+// v(2026-08-24): THE ONE PLACE the doc-drift lint path decides what options a
+// managed facts block is graded under. It exists so the checker and the repairer
+// cannot be handed different ones -- historically they were, three times, and
+// each time the result was a doc-drift finding that no command could clear:
+// <seealso> (514 false findings), the caps (max_return_cases 6 vs 20), and
+// AExtraStores (a block documented from two DBs, graded by a checker holding
+// one). See TDocFactsRenderOptions.
+//
+// OpenExtraStores returns EMPTY unless the user passed 2+ --db, and never
+// includes the primary, so a single-DB lint run is byte-identical to before.
+function DocRenderOptionsFor(const AArgs: TArgs; const APrimaryDb: string): TDocFactsRenderOptions;
+begin
+  { APrimaryDb = '' means "the caller did not say" -- keep the historical
+    AArgs.DbPath exclusion rather than silently treating every --db as extra. }
+  var Prim: string:= APrimaryDb;
+  if Prim = '' then Prim:= AArgs.DbPath;
+  Result:= TDocFactsRenderOptions.Make(AArgs.DocSeeAlso, OpenExtraStoresExcept(AArgs, Prim),
+                                       LoadDocMaxReturnCases, LoadDocMaxCallers, LoadDocHandlesOptions);
+  AttachDocDriftLibrary(AArgs);
   { WHICH STORES THE CHECKER IS USING IS OTHERWISE INVISIBLE, and getting it
     wrong produces a doc-drift finding no command can clear -- the symptom looks
     like a stale index, not like a store-selection bug. One line under the
@@ -30308,7 +30315,8 @@ end;
 /// through the exe (tests/autodoc/DLTester DLT.Doc1.DriftEngine); the missing-doc /
 /// doc-drift LINT rules + --fix are separate tasks that consume the same engine.</summary>
 /// <param name="AArgs">Parsed CLI args; QName is the symbol, DbPath the index,
-/// AsJson selects the JSON-per-line format.</param>
+/// AsJson selects the JSON-per-line format, --library-db the library index the
+/// exception check asks (default: the project's platform library).</param>
 /// <returns>0 on success (findings printed, or none), 1 when the symbol is not
 /// found / has no doc-comment, 2 on usage error / missing or stale db.</returns>
 function DoDocDrift(const AArgs: TArgs): Integer;
@@ -30333,6 +30341,7 @@ begin
   if not Found then begin ReportNotFound(AArgs, Format('symbol not found: %s', [AArgs.QName])); Exit(1); end;
   if not HasDoc then begin ReportNotFound(AArgs, Format('no doc-comment on: %s', [AArgs.QName])); Exit(1); end;
 
+  AttachDocDriftLibrary(AArgs);
   Findings:= TDocDrift.Analyze(Store, Sym, Doc);
 
   for F in Findings do
