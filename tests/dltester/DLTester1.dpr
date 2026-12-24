@@ -126,8 +126,6 @@ uses
   DLT.Area.T4bs2 in 'areas\t4bs2\DLT.Area.T4bs2.pas',
   DLT.Area.T4bs6 in 'areas\t4bs6\DLT.Area.T4bs6.pas',
   DLT.Area.T4bs5 in 'areas\t4bs5\DLT.Area.T4bs5.pas',
-  DLT.Area.Ps2507 in 'areas\ps2507\DLT.Area.Ps2507.pas',
-  DLT.Area.Ps2509 in 'areas\ps2509\DLT.Area.Ps2509.pas',
   DLT.Area.T4cs1 in 'areas\t4cs1\DLT.Area.T4cs1.pas',
   DLT.Area.T1682 in 'areas\t1682\DLT.Area.T1682.pas',
   DLT.Area.T4cs2 in 'areas\t4cs2\DLT.Area.T4cs2.pas',
@@ -243,7 +241,6 @@ uses
   DLT.Area.T4fs13 in 'areas\t4fs13\DLT.Area.T4fs13.pas',
   DLT.Area.T4fs15 in 'areas\T4fs15\DLT.Area.T4fs15.pas',
   DLT.Area.T4fs16 in 'areas\T4fs16\DLT.Area.T4fs16.pas',
-  DLT.Area.Ps2513 in 'areas\ps2513\DLT.Area.Ps2513.pas',
   DLT.Area.T4fs17 in 'areas\T4fs17\DLT.Area.T4fs17.pas',
   DLT.Area.T4fs18 in 'areas\T4fs18\DLT.Area.T4fs18.pas',
   DLT.Area.T4fs19 in 'areas\T4fs19\DLT.Area.T4fs19.pas',
@@ -371,7 +368,6 @@ uses
   DLT.Area.AsyncProc in 'areas\asyncproc\DLT.Area.AsyncProc.pas',
   DLT.Area.V171g41g46 in 'areas\v171g41g46\DLT.Area.V171g41g46.pas',
   DLT.Area.T170ag in 'areas\t170ag\DLT.Area.T170ag.pas',
-  DLT.Area.Ps2506 in 'areas\ps2506\DLT.Area.Ps2506.pas',
   DLT.Area.V171hoverlink in 'areas\v171hoverlink\DLT.Area.V171hoverlink.pas',
   DLT.Area.V171smallfix in 'areas\v171smallfix\DLT.Area.V171smallfix.pas',
   DLT.Area.V171fpsweepb in 'areas\v171fpsweepb\DLT.Area.V171fpsweepb.pas',
@@ -859,24 +855,19 @@ uses
   DLT.V240pluginfix24.Fixes in 'areas\v240pluginfix24\DLT.V240pluginfix24.Fixes.pas',
   DLT.Area.V250idetheme25 in 'areas\v250idetheme25\DLT.Area.V250idetheme25.pas',
   DLT.Area.V250markerunusedfp25 in 'areas\v250markerunusedfp25\DLT.Area.V250markerunusedfp25.pas',
-  DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas';
-  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas',
   DLT.Area.Ps2503 in 'areas\ps2503\DLT.Area.Ps2503.pas',
-  DLT.Ps2503.AutodocFix in 'areas\ps2503\DLT.Ps2503.AutodocFix.pas';
+  DLT.Ps2503.AutodocFix in 'areas\ps2503\DLT.Ps2503.AutodocFix.pas',
+  DLT.Area.Ps2506 in 'areas\ps2506\DLT.Area.Ps2506.pas',
+  DLT.Area.Ps2507 in 'areas\ps2507\DLT.Area.Ps2507.pas',
   DLT.Area.Ps2508 in 'areas\ps2508\DLT.Area.Ps2508.pas',
-  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas';
-  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.Area.Ps2509 in 'areas\ps2509\DLT.Area.Ps2509.pas',
   DLT.Area.Ps2511 in 'areas\ps2511\DLT.Area.Ps2511.pas',
-  DLT.Ps2511.UsesFixForcedLibraryUnit in 'areas\ps2511\DLT.Ps2511.UsesFixForcedLibraryUnit.pas';
-  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
-  DLT.Area.Ps2511c in 'areas\ps2511c\DLT.Area.Ps2511c.pas',
-  DLT.Ps2511c.Unwith in 'areas\ps2511c\DLT.Ps2511c.Unwith.pas',
-  DLT.Ps2511c.MultiProjectRename in 'areas\ps2511c\DLT.Ps2511c.MultiProjectRename.pas';
-  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.Ps2511.UsesFixForcedLibraryUnit in 'areas\ps2511\DLT.Ps2511.UsesFixForcedLibraryUnit.pas',
   DLT.Area.Ps2512 in 'areas\ps2512\DLT.Area.Ps2512.pas',
   DLT.Ps2512.UriHandler in 'areas\ps2512\DLT.Ps2512.UriHandler.pas',
-  DLT.Ps2512.ProtocolVerb in 'areas\ps2512\DLT.Ps2512.ProtocolVerb.pas';
-  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.Ps2512.ProtocolVerb in 'areas\ps2512\DLT.Ps2512.ProtocolVerb.pas',
+  DLT.Area.Ps2513 in 'areas\ps2513\DLT.Area.Ps2513.pas',
   DLT.Area.Ps2514 in 'areas\ps2514\DLT.Area.Ps2514.pas';
 
 const
