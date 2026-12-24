@@ -104,6 +104,8 @@ type
     Resume          : Boolean       ; // --resume: `ide-release` clears the hold instead of setting it
     StatusOnly      : Boolean       ; // --status: `ide-release` reports the hold without changing it
     HoldOwner       : string        ; // --owner <name>: `ide-release` sets / resumes only this owner's hold (v159 HOLD)
+    ExeDir          : string        ; // --exe-dir <folder>: `stop-now` asks only engines whose exe is in this folder (2.6)
+    ExeDirSet       : Boolean       ; // --exe-dir was given, whatever its value: an empty one is refused, never read as "every engine"
     GainSince       : string        ; // --since <yyyy-mm-dd>: `gain` skips usage-log lines older than this
     WaitSeconds     : Integer       ; // --wait N: `stop-now` graceful deadline per engine (default 5)
     ForceKill       : Boolean       ; // --force: `stop-now` escalates to TerminateProcess -- only after a refusal
@@ -1412,7 +1414,7 @@ function FirstProjectDb(const AArgs: TArgs; const ADbs: TArray<string>): string;
 implementation
 
 uses
-  Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, System.NetEncoding,
+  Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.IndexRunState, DRagLint.Core.Versions, System.NetEncoding,
   System.StrUtils, System.DateUtils, System.Diagnostics, System.SyncObjs, System.Math, Data.DB,
   FireDAC.Stan.Async, FireDAC.DApt, DRagLint.Lint.RuleCache, DRagLint.Storage.SQLite, DRagLint.Storage.Schema, DRagLint.Storage.IndexAge,
   DRagLint.Core.ControlChannel, DRagLint.Project.Resolver, DRagLint.Index.Freshness;
@@ -1883,7 +1885,16 @@ procedure NoteIndexIncompleteOnce(const AStore: ISymbolStore; const ADbPath: str
 begin
   var Key: string:= LowerCase(ExpandFileName(ADbPath));
   if (';' + GIncompleteNoted).Contains(';' + Key + ';') then Exit;
-  if TFile.Exists(ADbPath + '.indexing.lock') then Exit;
+  if IndexRunIsLive(ADbPath) then Exit;
+  { 2.6: a run that marked its start and never its end says how far it came; an older database has no mark }
+  var RunNote: string:= IndexRunNote(ADbPath, AStore.GetMetaValue(INDEX_RUN_STATE_META_KEY));
+  if RunNote <> '' then
+  begin
+    GIncompleteNoted:= GIncompleteNoted + Key + ';';
+    Writeln(ErrOutput, 'NOTE: ' + RunNote);
+    Flush(ErrOutput);
+    Exit;
+  end;
   var Why: string:=
     if AStore.GetMetaValue(REBUILD_IN_PROGRESS_META_KEY) = '1' then 'a --rebuild of it did not finish'
     else if AStore.GetMetaValue(INDEXER_FINGERPRINT_META_KEY) = '' then 'no index run ever completed it (no indexer fingerprint)'

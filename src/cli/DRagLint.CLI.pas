@@ -359,6 +359,8 @@ uses
   , DRagLint.CLI.Workspace { workspace / forms-csv / menu-tree / menu-drift verbs (v1511 SPLIT) }
   , DRagLint.CLI.Sql { sql verb (v1511 SPLIT) }
   , DRagLint.CLI.Wiki { wiki verb (v1511 SPLIT) }
+  , DRagLint.Core.IndexRunState { 2.6: info reads the mark }
+  , DRagLint.CLI.IndexRunMark { 2.6: the started-not-finished mark of an index run }
   , DRagLint.CLI.Shutdown { ide-release / shutdown verbs (v1511 SPLIT) }
   , DRagLint.CLI.Schema { schema verb (v1511 SPLIT) }
   , DRagLint.CLI.Export { export / top / import-log / query hints verbs (v1511 SPLIT) }
@@ -1600,6 +1602,7 @@ begin
       Inc(i);
       Result.HoldOwner:= ParamStr(i);
     end
+    else if (A = '--exe-dir') and (i < ParamCount) then begin Inc(i); Result.ExeDir:= ParamStr(i); Result.ExeDirSet:= True; end
     else if (A = '--wait') and (i < ParamCount) then begin Inc(i); Result.WaitSeconds:= StrToIntDef(ParamStr(i), 0); end
     else if (A = '--stall-exit-min') and (i < ParamCount) then
     begin
@@ -4799,6 +4802,7 @@ begin
     { INBOX 2.3: same fingerprint gate as the single-root path -- the manifest
       path is the one that builds the big shared indexes, so it is the one where
       a silently stale parse survives longest. }
+    BeginSectionRunMark(Store, Indexer, AItem, AResolveOnly);
     ApplyIndexerFingerprint(Store, Indexer, AForceReparse, ARebuild, APreprocess, SectionBuild.Platform, SectionCfgLimb, AResolveOnly); // the platform the section PREPROCESSED with (ruling a3)
 
     { RESOLVER STALENESS -- and this path needs it MORE than the single-root one,
@@ -4934,7 +4938,7 @@ begin
         end;
         for F in WalkRoots do
         begin
-          if TDirectory.Exists(F) then begin Indexer.IndexFolder(F, True); EvictRoots:= EvictRoots + [F]; end
+          if TDirectory.Exists(F) then begin ExpectIndexRunFolder(F = WalkRoots[High(WalkRoots)]); Indexer.IndexFolder(F, True); EvictRoots:= EvictRoots + [F]; end
           { A single-FILE root gets the same isolation the folder walk gives every
             file it visits -- without it, the one arm of this case statement that
             does not go through WalkAndIndex was still unprotected. }
@@ -5024,6 +5028,7 @@ begin
               end;
               { Per file, not per project: one unparseable unit costs itself, and
                 the other N-1 members of the closure still index. }
+              ExpectIndexRunFiles(Length(Scope));
               for ProjectFile in Scope do IndexOneFileTolerant(Indexer, ProjectFile);
               { Accumulated across the section's project files, so a section that
                 names several projects evicts against the UNION of their scopes.
@@ -5126,6 +5131,7 @@ begin
       together on that same index). }
     { 2.2 LSPS7P: every lsp edge goes BEFORE the DL stages, so they derive from DL edges alone (DRagLint.Index.LspEdges). }
     DropLspEdges((Store as TSQLiteSymbolStore).GetConnection);
+    IndexRunFilesDone(Store);
     RunLinkStages('  ', Store, Indexer); { B-24: the one stage list }
     { CallEdgesNeedRebuild: see the DoIndex site for the full argument. Short
       version -- "no file changed" only implies "every edge still holds" if the
@@ -5211,6 +5217,7 @@ begin
       section walked nothing: it stamps only what it can vouch for. }
     if AResolveOnly then CommitAfterResolveOnly(Store, APreprocess, SectionBuild.Platform, SectionCfgLimb)
     else CommitIndexerFingerprint(Store, APreprocess, SectionBuild.Platform, SectionCfgLimb);
+    FinishIndexRunMark(Store);
     { The manifest path must stamp the scan type too, and this is the site that
       matters MOST: nearly every project database is built through
       `index --all --only <Section>`, not through a bare `index`. Stamping only
@@ -5554,6 +5561,7 @@ begin
     except
       { best effort: the stamp only makes the next run re-resolve }
     end;
+    FlushIndexRunMark(AStore); { 2.6: the database says how far this run came }
     TSQLiteSymbolStore(AStore).CloseForStandDown;
   end;
   Flush(Output);
@@ -5586,6 +5594,7 @@ begin
       if FileDelayMs > 0 then Sleep(FileDelayMs);  // dl:ok sleep-in-vcl@695d -- REVIEWED 2026-12-20 SELFLINT2: test seam (env DRAGLINT_TEST_*_DELAY_MS, DLTester ControlChannelGuard); console process, no VCL thread
       if (AStore is TSQLiteSymbolStore) and (TSQLiteSymbolStore(AStore).GetMetaValue(RESOLVER_FP_KEY) <> '') then
         TSQLiteSymbolStore(AStore).SetMetaValue(RESOLVER_FP_KEY, '');
+      TickIndexRunMark(AStore);
       if not BatchStandDownTaken then Exit;
       StandDownIndexStore(AStore, 'index: stopped by a maintenance stand-down between files; the database is consistent. Re-run the same command to resume.');
     end;
@@ -7958,16 +7967,19 @@ begin
       resolves, so this exists for the case where you want the edges rebuilt and
       explicitly do NOT want the walk -- a huge library index, or a corpus
       mid-edit whose partial saves you do not want indexed yet. }
+    BeginTargetRunMark(Store, Indexer, AArgs, ResolvedDb);
     if AArgs.ResolveOnly then
       Writeln('Resolve-only: skipping the walk; re-deriving edges from the stored parses.')
     else
     begin
       { PR #10: one outer transaction around the walk -- see FILE BATCH in
         DRagLint.Storage.SQLite. Closed before prune, the first writer after it. }
+      if IsProjectScopedTarget then ExpectIndexRunFiles(Length(Folders));
       Store.BeginFileBatch;
       try
         for F in Folders do
         begin
+          if not TFile.Exists(F) then ExpectIndexRunFolder(F = Folders[High(Folders)]);
           if TFile.Exists(F) then Indexer.IndexFile(F)
           else Indexer.IndexFolder(F, True);
         end;
@@ -8239,6 +8251,7 @@ begin
       forces the full-corpus call pass; both are one flag away. }
     { 2.2 LSPS7P: every lsp edge goes BEFORE the DL stages, so they derive from DL edges alone (DRagLint.Index.LspEdges). }
     DropLspEdges((Store as TSQLiteSymbolStore).GetConnection);
+    IndexRunFilesDone(Store);
     RunLinkStages('', Store, Indexer); { B-24: the one stage list }
     { A MISSING EDGE SET ALSO FORCES THE PASS. Every other term here asks "did
       anything change?", and the skip message's premise -- no file changed, so
@@ -8311,6 +8324,7 @@ begin
     if AArgs.ResolveOnly then CommitAfterResolveOnly(Store, not NoPp, PpPlatform, IdxCfgLimb)
     else if OneFile.Applies then FinishOneFileRun(Store, not NoPp, PpPlatform, IdxCfgLimb)
     else CommitIndexerFingerprint(Store, not NoPp, PpPlatform, IdxCfgLimb);
+    FinishIndexRunMark(Store);
     { --watch: ResolverStale was read ONCE, before the loop. This tick derived
       the edges with the current resolver and stamped it, so a later tick must
       not clear every edge again (it did, on every tick of a new or restamped DB,
@@ -20580,11 +20594,12 @@ type
     { GH #25 (1.66): indexed files whose on-disk mtime differs from the index (ProbeIndexFreshness,
       the count `sql --json` reports as stale_files); 0 when none changed or the index carries no build stamp. }
     StaleFiles      : Integer;
+    IndexRun        : string; { 2.6: why the index is incomplete (an index run that did not finish); '' = it is not }
   end;
 
 /// <summary>Computes the `info --db` staleness verdict for one index file:
 /// `missing`, `unreadable`, `index-newer`, `reparse-owed`, `resolve-owed`,
-/// `library-resolve-owed`, `files-changed` (GH #25, 1.66: indexed files changed on
+/// `incomplete` (2.6: an index run started and did not finish), `library-resolve-owed`, `files-changed` (GH #25, 1.66: indexed files changed on
 /// disk since the build) or `current`, plus the remedy the owed verdicts carry.</summary>
 /// <param name="ADbPath">Index file to inspect; opened read-only and never
 /// written.</param>
@@ -20638,6 +20653,12 @@ begin
       { GH #25: the same probe the stderr note and sql --json's stale_files use (one stat per file row). }
       var Fresh: TFreshnessReport:= ProbeIndexFreshness(St, 0);
       Result.StaleFiles:= if Fresh.Verdict = fvStale then Fresh.Changed else 0;
+      var Marks: TArray<TIndexRunMark>:= ParseIndexRunMarks(St.GetMetaValue(INDEX_RUN_STATE_META_KEY));
+      if (Length(Marks) > 0) and not IndexRunIsLive(ADbPath) then
+      begin
+        Result.IndexRun:= IndexRunReason(Marks);
+        Result.Remedy  := Marks[0].Command; { kept by the 'incomplete' verdict; every other verdict writes its own }
+      end;
     end;
   except
     on E: Exception do Ok:= False;
@@ -20683,6 +20704,9 @@ begin
     Result.Verdict:= 'reparse-owed';
     Result.Remedy := IndexRemedyFor(St, ADbPath, {AResolveOnly=}False) + '   (a re-parse: hours across the box)';
   end
+  { 2.6: before resolve-owed -- an interrupted walk also leaves the resolver stamp empty, and --resolve-only does not finish it }
+  else if Result.IndexRun <> '' then
+    Result.Verdict:= 'incomplete'
   else if Result.ResolverStale then
   begin
     Result.Verdict:= 'resolve-owed';
@@ -20920,6 +20944,8 @@ begin
             JOne.AddPair('grammar_dlls_loaded', V.GrammarDllsLoaded);
             JOne.AddPair('grammar_dlls_differ', TJSONBool.Create(V.GrammarDllsDiffer));
             JOne.AddPair('stale_files', TJSONNumber.Create(V.StaleFiles)); { GH #25: additive, as sql/1 carries it }
+            JOne.AddPair('incomplete', TJSONBool.Create(V.IndexRun <> '')); { 2.6: additive }
+            if V.IndexRun <> '' then JOne.AddPair('incomplete_reason', V.IndexRun);
           end;
           JOne.AddPair('verdict', V.Verdict);
           if V.Remedy <> '' then
@@ -20967,6 +20993,7 @@ begin
       Writeln('index: ', DbP, '  verdict: ', V.Verdict);
       if V.Remedy <> '' then
         Writeln('  remedy: ', V.Remedy);
+      if V.IndexRun <> '' then Writeln('  INCOMPLETE: ', V.IndexRun);
       if V.LibraryMarker.State <> '' then
         Writeln('  library_resolve: ', V.LibraryMarker.State, '  ', V.LibraryMarker.Reason);
       if V.GrammarDllsDiffer then
@@ -35125,6 +35152,7 @@ begin
         Result:= if Args.IndexAll then DoIndexAll(Args) else DoIndex(Args);
       finally
         GFileTxGate:= nil;
+        ForgetIndexRunMark;
         GBatchStandDownExit:= nil; { 1.69 L-CTRLPIPE: the in-work safe points are an index run's only }
         BatchChannelClose; { DEC-13: every store is closed by now }
       end

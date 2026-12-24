@@ -14,6 +14,7 @@ uses
   , TreeSitter
   , DRagLint.Core    .Model
   , DRagLint.Core    .Versions // dl:unit DRagLint.Core.Versions accepted -- INDEXER_FINGERPRINT_META_KEY: the stamp each --db is reported with at startup; LIBRARY_RESOLVE_STATE_META_KEY: the lf-marker key
+  , DRagLint.Core    .IndexRunState { 2.6: the note on an index whose last run did not finish }
   , DRagLint.Core    .ControlChannel { W3: the maintenance control channel the lsp host cooperates with in Run }
   , DRagLint.Core    .Interfaces
   , DRagLint.Core    .Encoding
@@ -834,6 +835,10 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function  ContextNotice(const APath: string; const ACtx: TLspFileContext; const ADbs: TLspDbSet; AQueue: Boolean): string;
+      /// <summary>The store this server already has open on a database.</summary>
+      /// <param name="ADb">Index file path.</param>
+      /// <returns>The store of the startup set or of a cached per-context set; nil when the database is not open.</returns>
+      function  OpenStoreOf(const ADb: string): ISymbolStore;
       /// <param name="AProjectDb"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto type -->string</returns>
       /// <remarks>
@@ -2938,6 +2943,8 @@ begin
     if Stamp = '' then Stamp:= 'unstamped';
     Writeln(ErrOutput, Format('drag-lint LSP: %s (extractor %s) opened read-only %s [index %s]',
       [DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION, APath, Stamp]));
+    var RunNote: string:= IndexRunNote(APath, S.GetMetaValue(INDEX_RUN_STATE_META_KEY));
+    if RunNote <> '' then Writeln(ErrOutput, 'drag-lint LSP: ', RunNote);
     Result:= S;
   except
     on E: Exception do Writeln(ErrOutput, 'drag-lint LSP: could not open ', APath, ': ', E.Message);
@@ -4842,6 +4849,16 @@ begin
   if Length(Result) = 0 then Result:= All;
 end;
 
+function TLSPServer.OpenStoreOf(const ADb: string): ISymbolStore;
+begin
+  Result:= nil;
+  for var I: Integer:= 0 to High(FStorePaths) do
+    if SameText(FStorePaths[I], ADb) then Exit(FStores[I]);
+  for var Cached: TStoreSet in FSets do
+    for var J: Integer:= 0 to High(Cached.Paths) do
+      if SameText(Cached.Paths[J], ADb) then Exit(Cached.Stores[J]);
+end;
+
 function TLSPServer.ProjectDbIncompleteReason(const AProjectDb: string): string;
 begin
   { lf-lsp (docs\superpowers\plans\2026-10-28-library-first-resolve-plan.md 2.5):
@@ -4859,13 +4876,7 @@ begin
   { lf-marker (gaps/lf-marker cb98fe76): schema_meta.library_resolve_state =
     JSON (state: pending|bound, platform, library, reason, ...); missing or
     empty = no marker. Only `pending` is incomplete. Key: Core.Versions.LIBRARY_RESOLVE_STATE_META_KEY. }
-  var St: ISymbolStore:= nil;
-  for var I:= 0 to High(FStorePaths) do
-    if SameText(FStorePaths[I], AProjectDb) then St:= FStores[I];
-  if St = nil then
-    for var Cached: TStoreSet in FSets do
-      for var J:= 0 to High(Cached.Paths) do
-        if SameText(Cached.Paths[J], AProjectDb) then St:= Cached.Stores[J];
+  var St: ISymbolStore:= OpenStoreOf(AProjectDb);
   if St = nil then Exit;
   var Raw: string:= '';
   try
@@ -5075,12 +5086,13 @@ function TLSPServer.ContextNotice(const APath: string; const ACtx: TLspFileConte
 var
   Acc: string;
 
-  procedure Add(const AReason, AText: string);
+  { AOnceFor: what the warning is about when that is not the file itself. }
+  procedure Add(const AReason, AText: string; const AOnceFor: string = '');
   begin
     FNoticeWarns:= True;
     Acc:= if Acc = '' then AText else Acc + ' ' + AText;
     if not AQueue then Exit;
-    var Key: string:= LowerCase(APath) + '|' + AReason;
+    var Key: string:= LowerCase(if AOnceFor = '' then APath else AOnceFor) + '|' + AReason;
     if FNoticed.ContainsKey(Key) then Exit;
     FNoticed.Add(Key, 1);
     var Params: TJSONObject:= TJSONObject.Create;
@@ -5139,6 +5151,15 @@ begin
   if ADbs.LibraryDb = '' then
     Add('no-library', Format('drag-lint: no library index for platform %s -- library answers are refused. '
       + 'Index that library, or set libraries.%s.libraryDb in %s.', [ACtx.Platform, ACtx.Platform, ContextDefaultsFile]));
+  { 2.6: an index run over one of this file's databases started and did not finish. Said once per interrupted
+    run, not once per file. Never re-run from here: whoever stopped it may have wanted the database free. }
+  for var RunDb: string in [ADbs.ProjectDb, ADbs.LibraryDb] do
+  begin
+    var RunStore: ISymbolStore:= OpenStoreOf(RunDb);
+    if RunStore = nil then Continue;
+    var RunNote: string:= IndexRunNote(RunDb, RunStore.GetMetaValue(INDEX_RUN_STATE_META_KEY));
+    if RunNote <> '' then Add('interrupted-index', 'drag-lint: ' + RunNote, RunNote);
+  end;
   { Library-first resolve (lf-lsp) + owner ruling 2026-10-28: a project DB
     marked "needs re-resolve" is re-indexed in the background; meanwhile the
     answers continue, marked incomplete. }

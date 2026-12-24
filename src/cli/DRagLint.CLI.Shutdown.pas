@@ -48,11 +48,15 @@ function DoIdeRelease(const AArgs: TArgs): Integer;
 /// and reports which did. Each engine is listed with its role (`status role`,
 /// 1.39.1); an engine older than 1.39.1 is listed as "engine".</summary>
 /// <param name="AArgs">DbPaths keeps only engines holding one of those
-/// indexes; DryRun lists and changes nothing; WaitSeconds bounds the graceful
+/// indexes; ExeDir (--exe-dir, 2.6) keeps only engines whose exe lies directly
+/// in that folder -- every other engine is sent nothing at all, not even a
+/// status request; DryRun lists and changes nothing; WaitSeconds bounds the graceful
 /// wait per engine (default 5); ForceKill escalates to TerminateProcess ONLY
 /// for an engine that refused (busy) or did not answer, and says so.</param>
 /// <returns>0 when every engine asked exited (or none was reachable); 1 when
-/// at least one refused, did not answer, or did not exit in time.</returns>
+/// at least one refused, did not answer, or did not exit in time; 2 when the
+/// scope is unusable (stop-now --all, --exe-dir with --all, --exe-dir naming no
+/// existing folder) -- then no engine was asked.</returns>
 /// <remarks>
 /// Discovery is the pipe namespace itself -- a control pipe vanishes
 /// with its process, so there is no instance file to go stale. The graceful
@@ -242,6 +246,50 @@ begin
   Result:= 0;
 end; // function
 
+function QueryFullProcessImageNameW(hProcess: THandle; dwFlags: DWORD; lpExeName: LPWSTR; var lpdwSize: DWORD): BOOL; stdcall; external kernel32;
+
+{ One spelling per folder: junctions, subst drives and 8.3 names resolved. '' = no such folder. }
+function CanonicalFolder(const AFolder: string): string;
+var
+  Buf: array[0..MAX_PATH * 4] of Char;
+begin
+  Result:= '';
+  var H: THandle:= CreateFile(PChar(ExpandFileName(AFolder)), 0, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, nil,
+    OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, 0);
+  if H = INVALID_HANDLE_VALUE then Exit;
+  try
+    var N: DWORD:= GetFinalPathNameByHandle(H, Buf, Length(Buf), 0);
+    if (N > 0) and (N < DWORD(Length(Buf))) then Result:= ExcludeTrailingPathDelimiter(Buf);
+  finally
+    CloseHandle(H);
+  end;
+end;
+
+{ The folder of the exe a process runs, as CanonicalFolder spells it. '' = the process is gone or cannot be read. }
+function ExeFolderOfPid(APid: Cardinal): string;
+var
+  Buf: array[0..MAX_PATH * 4] of Char;
+begin
+  Result:= '';
+  var H: THandle:= OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION_ACCESS, False, APid);
+  if H = 0 then Exit;
+  try
+    var N: DWORD:= Length(Buf);
+    if QueryFullProcessImageNameW(H, 0, Buf, N) then Result:= CanonicalFolder(ExtractFileDir(Buf));
+  finally
+    CloseHandle(H);
+  end;
+end;
+
+{ 2.6: the pipes of the engines that run from AFolder (CanonicalFolder form). The pid is in the pipe's name, so an engine
+  elsewhere -- another session's private copy in the middle of an index run -- is left out before anything is sent to it. }
+function PipesOfFolder(const APipes: TArray<string>; const AFolder: string): TArray<string>;
+begin
+  Result:= nil;
+  for var Pipe: string in APipes do
+    if SameText(ExeFolderOfPid(PidFromControlPipeLeaf(Pipe.Substring(Pipe.LastIndexOf('\') + 1))), AFolder) then Result:= Result + [Pipe];
+end;
+
 function DoShutdown(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@f8f3 -- REVIEWED 2026-11-22 SLZ-S02: cyclomatic-complexity measured cyclomatic complexity 32 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-15 v169 INT-ROLL7: grew by the stop-now --all refusal and the status-reply timeout; still one verb routine, deferral stands
 const
   CONNECT_TIMEOUT_MS = 2000; { WaitNamedPipe: the engine serves one connection at a time }
@@ -308,6 +356,18 @@ begin
       + 'with --db <file.sqlite> only the engines holding that database. Nothing was signalled.');
     Exit(EXIT_STOPNOW_REFUSED);
   end;
+  var ScopeDir: string:= '';
+  if AArgs.ExeDirSet then
+  begin
+    { A scope that cannot be used must never widen into "every engine". }
+    if Trim(AArgs.ExeDir) <> '' then ScopeDir:= CanonicalFolder(AArgs.ExeDir);
+    if AArgs.IndexAll or (ScopeDir = '') then
+    begin
+      Writeln(ErrOutput, if AArgs.IndexAll then 'ERROR: --all and --exe-dir contradict each other: every engine, or those of one folder. Nothing was signalled.'
+        else 'ERROR: --exe-dir names no existing folder: "' + AArgs.ExeDir + '". Nothing was signalled.');
+      Exit(EXIT_STOPNOW_REFUSED);
+    end;
+  end;
   WaitMs:= AArgs.WaitSeconds * MS_PER_SECOND;
   if AArgs.WaitSeconds <= 0 then WaitMs:= CONTROL_DEFAULT_WAIT_MS;
   if WaitMs > CONTROL_MAX_WAIT_MS then WaitMs:= CONTROL_MAX_WAIT_MS;
@@ -315,6 +375,12 @@ begin
   for I:= 0 to High(AArgs.DbPaths) do Wanted[I]:= ExpandFileName(AArgs.DbPaths[I]);
 
   Pipes:= ListControlPipesForThisUser;
+  if ScopeDir <> '' then
+  begin
+    var InScope: TArray<string>:= PipesOfFolder(Pipes, ScopeDir);
+    Writeln(Format('scope: engines running from %s: %d; %d engine(s) elsewhere are not asked.', [ExpandFileName(AArgs.ExeDir), Length(InScope), Length(Pipes) - Length(InScope)]));
+    Pipes:= InScope;
+  end;
   SetLength(Rows, 0);
   for Pipe in Pipes do
   begin
@@ -363,6 +429,8 @@ begin
   begin
     if Length(Wanted) > 0 then
       Writeln('no running drag-lint engine of this user/session holds the named database(s) (', Length(Pipes), ' engine(s) reachable).')
+    else if ScopeDir <> '' then
+      Writeln('no running drag-lint engine with a control channel runs from that folder.')
     else
       Writeln('no running drag-lint engine exposes a control channel for this user/session.');
     Exit(0);

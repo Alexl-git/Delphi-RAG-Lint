@@ -3047,12 +3047,13 @@ Described in:
 Ask running engines (lsp, cycles --fix, index, lint-all) to stand down cleanly, so an index can be rebuilt or an engine replaced.
 
 ```text
-drag-lint stop-now [--db <file.sqlite>]... [--wait <sec>] [--dry-run] [--force] (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)
+drag-lint stop-now [--db <file.sqlite>]... [--exe-dir <folder>] [--wait <sec>] [--dry-run] [--force] (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--exe-dir` | `<folder>` | ask only engines whose drag-lint.exe lies directly in this folder; every other engine is sent nothing. |  |
 | `--wait` | `<sec>` | seconds to wait for the engines to stand down. |  |
 | `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
 | `--force` |  | proceed even when the safety check would refuse (a running instance, an existing registration). |  |

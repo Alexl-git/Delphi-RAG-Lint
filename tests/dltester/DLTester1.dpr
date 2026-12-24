@@ -949,6 +949,8 @@ uses
   DLT.V250boundperf27.Bounds in 'areas\v250boundperf27\DLT.V250boundperf27.Bounds.pas',
   DLT.Area.V250unusedxproj25 in 'areas\v250unusedxproj25\DLT.Area.V250unusedxproj25.pas',
   DLT.V250unusedxproj25.CrossProject in 'areas\v250unusedxproj25\DLT.V250unusedxproj25.CrossProject.pas',
+  DLT.Area.V260stagescope26 in 'areas\v260stagescope26\DLT.Area.V260stagescope26.pas',
+  DLT.V260stagescope26.ScopeAndMark in 'areas\v260stagescope26\DLT.V260stagescope26.ScopeAndMark.pas',
   DLT.Area.V250sharedtag25 in 'areas\v250sharedtag25\DLT.Area.V250sharedtag25.pas',
   DLT.V250sharedtag25.BlankTags in 'areas\v250sharedtag25\DLT.V250sharedtag25.BlankTags.pas',
   DLT.Area.V250fpfix259 in 'areas\v250fpfix259\DLT.Area.V250fpfix259.pas',

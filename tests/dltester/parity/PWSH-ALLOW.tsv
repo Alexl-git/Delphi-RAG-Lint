@@ -54,3 +54,4 @@ areas\t4e3\DLT.T4e3.FieldrepoParamarrayGolden.pas	PENDING	PSLIB26	dot-sources te
 areas\t2i1\DLT.T2i1.OwnFilter.pas	SUBJECT	tools\measure\capture_rule_baseline.ps1	runs the rule-baseline capture tool on a fake .cmd engine (section L of the retired run_v154_OWNFILTER)
 areas\v250chartsdir25\DLT.V250chartsdir25.ChartsDir.pas	SUBJECT	charts\src\Emit-Common.ps1	runs Resolve-ReportPairsFile, the function that picks the report-pairs file
 areas\v250indexdiffkind25\DLT.V250indexdiffkind25.EdgeKind.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index DB diff tool on two scratch DBs that differ in one edge kind
+areas\v260stagescope26\DLT.V260stagescope26.ScopeAndMark.pas	SUBJECT	build\stage-engine.ps1	stages into the folder of one of two running engine copies

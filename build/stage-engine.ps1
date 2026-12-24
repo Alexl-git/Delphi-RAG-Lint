@@ -52,17 +52,12 @@ param(
   [int] $TimeoutSec = 45,
   [int] $HoldSeconds = 120,
   [int] $StandDownWaitSec = 30,
-  # Which engines the channel-first stop addresses: every engine of this user by default;
-  # a test names ITS OWN database so it never stands down the owner's real IDE engines.
+  # Narrows the channel-first stop further, to engines holding this database. The stop always addresses
+  # only engines that run FROM THE TARGET FOLDER (2.6): they alone can hold the file being staged.
   [string] $StandDownDb = '',
   # LENG v158: the fresh build's tool exes are refreshed in the deployed folder when newer (default: beside -FreshExe).
   [string] $ToolsSourceDir = ''
 )
-# @(...) around the whole if: a one-element result unrolls to a scalar string, and splatting a
-# string passes it character by character (the engine saw "-": Unknown argument: -).
-# Since 1.64 the engine refuses `stop-now --all`: without --db it already stops every engine of the user.
-$StandDownScope = @(if ($StandDownDb) { '--db'; $StandDownDb } else { @() })
-
 $ErrorActionPreference = 'Stop'
 
 # NORMALISE BOTH PATHS BEFORE ANYTHING COMPARES THEM.
@@ -85,6 +80,13 @@ $ErrorActionPreference = 'Stop'
 # -- the target may legitimately not exist yet on a first deploy.
 $Target   = [System.IO.Path]::GetFullPath($Target)
 $FreshExe = [System.IO.Path]::GetFullPath($FreshExe)
+
+# WHO IS ASKED TO STAND DOWN: engines whose exe is in the target folder, nobody else. Until 2.6 this was every
+# engine of the user, and the 2.5.0 deploy (2026-12-24) ended three index runs of private engine copies in other
+# folders. A fresh exe older than 2.6 refuses --exe-dir (Unknown argument) and asks nobody; the holders are then
+# handled by image path below, as for an engine without a channel. NEVER fall back to an unscoped stop here.
+# @(...) keeps this an array: splatting a scalar string passes it character by character.
+$StandDownScope = @('--exe-dir'; [System.IO.Path]::GetDirectoryName($Target); if ($StandDownDb) { '--db'; $StandDownDb })
 
 # The image name being staged (drag-lint.exe, drag-lint-switch.exe, ...): holders
 # are matched on it, and the engine-only ide-release hold-off runs only for the engine.
@@ -202,7 +204,7 @@ if ((Test-Path -LiteralPath $FreshExe) -and -not (Test-PeImage $FreshExe)) {
   }
 }
 
-# 1a -- CHANNEL FIRST (DEC-13, owner 2026-10-28): ask every running engine to stand
+# 1a -- CHANNEL FIRST (DEC-13, owner 2026-10-28): ask the engines running from the target folder to stand
 # down CLEANLY through the control channel before anything is killed. lsp, cycles --fix,
 # index (single root, --project, --all) and lint-all all listen; an index run stops
 # between files with its database consistent and the same command resumes. `--wait`
@@ -212,6 +214,7 @@ if ((Test-Path -LiteralPath $FreshExe) -and -not (Test-PeImage $FreshExe)) {
 if ($holders.Count -gt 0 -and (Test-Path -LiteralPath $FreshExe) -and ($ImageName -ieq 'drag-lint.exe')) {
   try {
     $sd = (& $FreshExe stop-now @StandDownScope --wait $StandDownWaitSec 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -eq 3) { Write-Host '  the fresh engine is older than 2.6 and knows no --exe-dir: no engine was asked' -ForegroundColor Yellow }
     Write-Host ("  asked the running engines to stand down (stop-now {0} --wait {1}):" -f ($StandDownScope -join ' '), $StandDownWaitSec)
     foreach ($ln in ($sd -split "`r?`n")) { if ($ln) { Write-Host ("    " + $ln) } }
   } catch {
