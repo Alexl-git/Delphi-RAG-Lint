@@ -3449,7 +3449,7 @@ begin
     if not AHeld(P) then Exit;
   Key:= Format('%d|%s|%s|', [From, ANm, ASlot]);
   for var I: Integer:= 0 to MAX_ARGS do
-    if (Length(Calls) > 0) and AHeld(I) then Key:= Key + IntToStr(I) + ',';  // dl:ok concat-in-loop -- REVIEWED 2026-12-24 IDXFACTS26: at most MAX_ARGS numbers
+    if (Length(Calls) > 0) and AHeld(I) then Key:= Key + IntToStr(I) + ',';  // dl:ok concat-in-loop@c03f -- REVIEWED 2026-12-24 IDXFACTS26: at most MAX_ARGS numbers
   if FFactVisit.TryGetValue(Key, Assumed) then Exit(ALeast <= Assumed);
   FFactVisit.Add(Key, ALeast);
   try
@@ -3519,7 +3519,7 @@ begin
       Exit((not Def.ChildByField('header').ChildByField('type').IsNull) and Prover.VarAtLeast(Def, WORD_RESULT, ALeast));
     Names:= ParamNames(Def);
     P:= StrToIntDef(ASlot, -1);
-    Exit((P >= 0) and (P <= High(Names)) and Prover.VarAtLeast(Def, Names[P], ALeast));
+    Exit(InRange(P, 0, High(Names)) and Prover.VarAtLeast(Def, Names[P], ALeast));
   end;
   Result:= FromFacts(-1);
 end;
@@ -3569,53 +3569,67 @@ const
   LIST_PATTERN = '^(tlist\s*<|tobjectlist\s*<|tlist$|tobjectlist$|tstringlist$|tstrings$)';
 var
   Info: TDeclInfo;
+  Listed: TRegEx;
   T: string;
-  M: TMatch;
+
+  { every type of that name in the index is such a list }
+  function InStore: Boolean;
+  begin
+    Result:= False;
+    if FStore = nil then Exit;
+    for var S: TSymbol in FStore.FindSymbolsByExactName(T) do
+    begin
+      if S.Kind in [skConstDecl, skVarDecl, skField, skProperty, skMethod, skFunction, skProcedure] then Continue;
+      if not Listed.IsMatch(LowerCase(Trim(S.Signature))) then Exit(False);
+      Result:= True;
+    end;
+  end;
+
+  { the alias's right side in this file, else the index }
+  function ByAlias: Boolean;
+  begin
+    var M: TMatch:= TRegEx.Match(TEncoding.ANSI.GetString(FSrc), '\b' + T + '\s*=\s*(\w+\s*<[^;>]*>)\s*;', [roIgnoreCase]);
+    Result:= if M.Success then Listed.IsMatch(LowerCase(M.Groups[1].Value)) else InStore;
+  end;
+
 begin
   Result:= False;
   if (AName = '') or not Lookup(AName, Info) then Exit;
   T:= LowerCase(Trim(Info.TypeText));
-  if TRegEx.IsMatch(T, LIST_PATTERN) then Exit(True);
-  if not TRegEx.IsMatch(T, '^\w+$') then Exit;
-  M:= TRegEx.Match(TEncoding.ANSI.GetString(FSrc), '\b' + T + '\s*=\s*(\w+\s*<[^;>]*>)\s*;', [roIgnoreCase]);
-  if M.Success then Exit(TRegEx.IsMatch(LowerCase(M.Groups[1].Value), LIST_PATTERN));
-  if FStore = nil then Exit;
-  for var S: TSymbol in FStore.FindSymbolsByExactName(T) do
-  begin
-    if S.Kind in [skConstDecl, skVarDecl, skField, skProperty, skMethod, skFunction, skProcedure] then Continue;
-    if not TRegEx.IsMatch(LowerCase(Trim(S.Signature)), LIST_PATTERN) then Exit(False);
-    Result:= True;
-  end;
+  Listed:= TRegEx.Create(LIST_PATTERN);
+  Result:= Listed.IsMatch(T) or (TRegEx.IsMatch(T, '^\w+$') and ByAlias);
 end;
 
-{ L[k] ran before the access on every path, L a list that raises on a negative index, and k has not gone down since. }
+{ The body reads `L[k]` before the access on every path, L a list that raises on a negative index, and k has not gone
+  down since. }
 function TBnRun.ListTouched(const ACtx: TIdxCtx): Boolean;
 var
   X: string;
 
+  { N reads a range-checked list with X }
+  function ReadsList(const N: TTSNode): Boolean;
+  begin
+    if N.NodeType <> 'exprSubscript' then Exit(False);
+    var Args: TTSNode:= N.ChildByField('args');
+    Result:= (not Args.IsNull) and (Args.NamedChildCount = 1) and (BareIdent(Args.NamedChild(0)) = X)
+      and RangeCheckedList(BareIdent(N.ChildByField('entity')));
+  end;
+
   function Found(const N: TTSNode): Boolean;
-  var
-    Args: TTSNode;
   begin
     Result:= False;
     if N.IsNull or (N.StartByte >= ACtx.Access.StartByte) or MatchStr(N.NodeType, ['defProc', 'lambda']) then Exit;
-    if N.NodeType = 'exprSubscript' then
-    begin
-      Args:= N.ChildByField('args');
-      if (not Args.IsNull) and (Args.NamedChildCount = 1) and (BareIdent(Args.NamedChild(0)) = X)
-        and RangeCheckedList(BareIdent(N.ChildByField('entity'))) and RunsBefore(N, ACtx.Access)
-        and SideKept(X, N.EndByte, ACtx.Access, True) then Exit(True);
-    end;
+    if ReadsList(N) and RunsBefore(N, ACtx.Access) and SideKept(X, N.EndByte, ACtx.Access, True) then Exit(True);
     for var I: Integer:= 0 to N.ChildCount - 1 do
       if Found(N.Child(I)) then Exit(True);
   end;
 
 begin
+  Result:= False;
+  if (ACtx.Info.Kind = dkArray) and (ACtx.Info.Lo > 0) then Exit;
   X:= BareIdent(ACtx.Access.ChildByField('args').NamedChild(0));
-  Result:= (X <> '') and SideLocal(X) and ((ACtx.Info.Kind <> dkArray) or (ACtx.Info.Lo <= 0))
-    and (not NameEscapes(FCurProc, X, False)) and Found(FCurProc.ChildByField('body'));
+  Result:= (X <> '') and SideLocal(X) and (not NameEscapes(FCurProc, X, False)) and Found(FCurProc.ChildByField('body'));
 end;
-
 { AName is declared with a subrange type that, plus AOff, stays on the side AQ asks for. }
 function TBnRun.DeclaredSide(const AName: string; const AQ: TSideQ; AOff: Integer): Boolean;
 var
@@ -7008,7 +7022,7 @@ var
     for var Slot: Integer:= -1 to MAX_SLOTS do
     begin
       var S: string:= if Slot < 0 then IXF_RESULT else IntToStr(Slot);
-      if TIndexFactText.Size(Facts, S, Kind, V) then Result:= Result + (if Result = '' then '' else ';') + Format('%s=%d:%s', [S, V, Kind]);  // dl:ok concat-in-loop -- REVIEWED 2026-12-24 IDXFACTS26: a handful of slots, cached per name
+      if TIndexFactText.Size(Facts, S, Kind, V) then Result:= Result + (if Result = '' then '' else ';') + Format('%s=%d:%s', [S, V, Kind]);  // dl:ok concat-in-loop@1d41 -- REVIEWED 2026-12-24 IDXFACTS26: a handful of slots, cached per name
     end;
   end;
 

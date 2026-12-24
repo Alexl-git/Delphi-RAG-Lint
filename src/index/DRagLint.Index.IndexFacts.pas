@@ -91,9 +91,12 @@ type
     class function Top(const AFacts, ASlot: string): Integer; static;
   end;
 
+  /// <summary>How a variable is written: a value, Inc, a for loop, a by-reference argument, anything else.</summary>
+  TLeastWriteKind = (lwAssign, lwInc, lwFor, lwPass, lwBad);
+
   /// <summary>One write of a variable, as TLeastProver reads it.</summary>
   TLeastWrite = record
-    Kind : (lwAssign, lwInc, lwFor, lwPass, lwBad);
+    Kind : TLeastWriteKind;
     Node : TTSNode;   { the value written / the step / the for statement / the call }
     Proc : TTSNode;   { the routine the write stands in }
     Pos  : Integer;   { lwPass: the argument number }
@@ -102,18 +105,39 @@ type
   /// <summary>The names one routine declares and every write of them in it and in the routines nested in it.</summary>
   /// <remarks>Built and owned by TLeastProver.</remarks>
   TLeastScope = class
+  strict private
+    FParams    : TList<string>;
+    FTypes     : TList<string>;
+    FByRef     : TList<Char>;
+    FNames     : THashSet<string>;
+    FCompared  : THashSet<string>;
+    FWrites    : TObjectDictionary<string, TList<TLeastWrite>>;
+    FOpaque    : Boolean;
+    FIsFunc    : Boolean;
+    FResultType: string;
   public
-    Params  : TList<string>;
-    Types   : TList<string>;
-    ByRef   : TList<Char>;    { ' ' value / const, 'v' var, 'o' out }
-    Names   : THashSet<string>;
-    Compared: THashSet<string>;
-    Writes  : TObjectDictionary<string, TList<TLeastWrite>>;
-    Opaque  : Boolean;
-    IsFunc  : Boolean;
-    ResultType: string;
+    /// <summary>Creates an empty scope.</summary>
     constructor Create;
+    /// <summary>Frees the lists.</summary>
     destructor Destroy; override;
+    /// <summary>The parameter names, in order, lower-cased.</summary>
+    property Params: TList<string> read FParams;
+    /// <summary>Their type texts, lower-cased.</summary>
+    property Types: TList<string> read FTypes;
+    /// <summary>How each is passed: ' ' by value or const, 'v' var, 'o' out.</summary>
+    property ByRef: TList<Char> read FByRef;
+    /// <summary>Every name the routine declares, Result included.</summary>
+    property Names: THashSet<string> read FNames;
+    /// <summary>The names a comparison in it tests.</summary>
+    property Compared: THashSet<string> read FCompared;
+    /// <summary>The writes per name or record.member path.</summary>
+    property Writes: TObjectDictionary<string, TList<TLeastWrite>> read FWrites;
+    /// <summary>A with, goto or asm hides what is written.</summary>
+    property Opaque: Boolean read FOpaque write FOpaque;
+    /// <summary>It is a function.</summary>
+    property IsFunc: Boolean read FIsFunc write FIsFunc;
+    /// <summary>The function's type text, lower-cased.</summary>
+    property ResultType: string read FResultType write FResultType;
   end;
 
   /// <summary>Proves that an integer expression of one parsed file is at least a constant, from every write of the
@@ -124,13 +148,24 @@ type
   /// price is that a variable that is ever stepped down proves nothing. Descendants say what a parameter and a call
   /// give. Not thread-safe; one instance per file.
   /// </remarks>
-  TLeastProver = class abstract
+  TLeastProver = class abstract  // dl:ok high-response@a153 -- REVIEWED 2026-12-24 IDXFACTS26: one syntactic prover; the count is TTSNode reads
   strict private
     FSrc     : TBytes;
     FScopes  : TObjectDictionary<Cardinal, TLeastScope>;
     FVisiting: TDictionary<string, Integer>;
     FBudget  : Integer;
-    procedure Gather(const N, AOwner, ARoot: TTSNode; AScope: TLeastScope);
+    FGather  : record      { the walk ScopeOf runs: the scope it fills, its routine, the innermost routine around the node }
+      Scope: TLeastScope;
+      Root : TTSNode;
+      Owner: TTSNode;
+    end;
+    procedure FileWrite(const AName: string; AKind: TLeastWriteKind; const ANode: TTSNode; APos: Integer = 0);
+    function TargetOf(const N: TTSNode): string;
+    function IsOwnName(const AProc: TTSNode; const APath: string): Boolean;
+    procedure NoteCompared(const N: TTSNode);
+    procedure GatherCall(const N: TTSNode);
+    procedure GatherNode(const N: TTSNode);
+    procedure Gather(const N: TTSNode);
     procedure Declare(const N: TTSNode; AScope: TLeastScope);
     procedure DeclareInline(const N: TTSNode; AScope: TLeastScope);
     function Shadowed(const AOwner, ARoot: TTSNode; const AName: string): Boolean;
@@ -203,6 +238,7 @@ const
   MAX_CALLS    = 8;     { calls one `least` entry may stand on }
   WORD_RESULT  = 'result';
   NEGATIVE     = -1;
+  PAIR_ARGS    = 2;     { Min(a, b), SetLength(a, n) }
   INT_TYPES: array[0..7] of string = ('integer', 'longint', 'int64', 'nativeint', 'smallint', 'shortint', 'int32', 'fixedint');
   INT_CASTS: array[0..3] of string = ('integer', 'longint', 'int64', 'nativeint');
   { calls that never change an argument }
@@ -244,7 +280,7 @@ end;
 function JoinInts(const AValues: TArray<Integer>): string;
 begin
   Result:= '';
-  for var V: Integer in AValues do Result:= Result + (if Result = '' then '' else ',') + IntToStr(V);  // dl:ok concat-in-loop -- REVIEWED 2026-12-24 IDXFACTS26: a handful of parameter numbers
+  for var V: Integer in AValues do Result:= Result + (if Result = '' then '' else ',') + IntToStr(V);  // dl:ok concat-in-loop@af7f -- REVIEWED 2026-12-24 IDXFACTS26: a handful of parameter numbers
 end;
 
 { ---- TIndexFactText ---- }
@@ -281,7 +317,7 @@ class function TIndexFactText.Pairs(const AFacts: string): string;
 begin
   Result:= '';
   for var E: string in AFacts.Split([';']) do
-    if StartsStr('pair:', E) then Result:= Result + (if Result = '' then '' else ';') + Copy(E, Length('pair:') + 1, MaxInt);  // dl:ok concat-in-loop -- REVIEWED 2026-12-24 IDXFACTS26: a handful of slots
+    if StartsStr('pair:', E) then Result:= Result + (if Result = '' then '' else ';') + Copy(E, Length('pair:') + 1, MaxInt);  // dl:ok concat-in-loop@0e52 -- REVIEWED 2026-12-24 IDXFACTS26: a handful of slots
 end;
 
 class function TIndexFactText.Least(const AFacts, ASlot: string; ALeast: Integer; out AParams: TArray<Integer>;
@@ -332,22 +368,22 @@ end;
 constructor TLeastScope.Create;
 begin
   inherited Create;
-  Params  := TList<string>.Create;
-  Types   := TList<string>.Create;
-  ByRef   := TList<Char>.Create;
-  Names   := THashSet<string>.Create;
-  Compared:= THashSet<string>.Create;
-  Writes  := TObjectDictionary<string, TList<TLeastWrite>>.Create([doOwnsValues]);
+  FParams  := TList<string>.Create;
+  FTypes   := TList<string>.Create;
+  FByRef   := TList<Char>.Create;
+  FNames   := THashSet<string>.Create;
+  FCompared:= THashSet<string>.Create;
+  FWrites  := TObjectDictionary<string, TList<TLeastWrite>>.Create([doOwnsValues]);
 end;
 
 destructor TLeastScope.Destroy;
 begin
-  Writes.Free;
-  Compared.Free;
-  Names.Free;
-  ByRef.Free;
-  Types.Free;
-  Params.Free;
+  FWrites.Free;
+  FCompared.Free;
+  FNames.Free;
+  FByRef.Free;
+  FTypes.Free;
+  FParams.Free;
   inherited Destroy;
 end;
 
@@ -462,8 +498,14 @@ begin
   for var I: Integer:= 0 to AProc.ChildCount - 1 do
     if MatchStr(AProc.Child(I).NodeType, ['declVars', 'declConsts']) then Declare(AProc.Child(I), Result);
   DeclareInline(AProc.ChildByField('body'), Result);
+  { FileWrite asks ScopeOf for the nested routines on the way, which runs this walk for them: keep ours }
+  var Outer:= FGather;
+  FGather.Scope:= Result;
+  FGather.Root := AProc;
+  FGather.Owner:= AProc;
   for var I: Integer:= 0 to AProc.ChildCount - 1 do
-    if not (AProc.Child(I) = Head) then Gather(AProc.Child(I), AProc, AProc, Result);
+    if AProc.Child(I).StartByte <> Head.StartByte then Gather(AProc.Child(I));
+  FGather:= Outer;
 end;
 
 { A routine between AOwner and ARoot (ARoot excluded) declares AName itself. }
@@ -480,136 +522,125 @@ begin
   Result:= False;
 end;
 
-{ Files every write under the name it writes. AOwner: the innermost routine around N; null inside a lambda, whose
-  writes are not read. }
-procedure TLeastProver.Gather(const N, AOwner, ARoot: TTSNode; AScope: TLeastScope);
+{ Files the write ANode of AName, in the routine AOwner (null: inside a lambda, not read), when AName is the root's own. }
+procedure TLeastProver.FileWrite(const AName: string; AKind: TLeastWriteKind; const ANode: TTSNode; APos: Integer);
 var
-  T, Fn, Path: string;
-  Args, Ent, Owner: TTSNode;
-
-  procedure Put(const AName: string; AKind: Integer; const ANode: TTSNode; APos: Integer = 0);
-  var
-    L: TList<TLeastWrite>;
-    W: TLeastWrite;
-    Root: string;
-  begin
-    if AName = '' then Exit;
-    Root:= AName.Split(['.'])[0];
-    if not Owner.IsNull and Shadowed(Owner, ARoot, Root) then Exit;
-    if not AScope.Names.Contains(Root) then Exit;
-    if not AScope.Writes.TryGetValue(AName, L) then
-    begin
-      L:= TList<TLeastWrite>.Create;
-      AScope.Writes.Add(AName, L);
-    end;
-    case AKind of
-      0: W.Kind:= lwAssign;
-      1: W.Kind:= lwInc;
-      2: W.Kind:= lwFor;
-      3: W.Kind:= lwPass;
-    else
-      W.Kind:= lwBad;
-    end;
-    if Owner.IsNull then W.Kind:= lwBad;
-    W.Node:= ANode;
-    W.Proc:= Owner;
-    W.Pos := APos;
-    L.Add(W);
-  end;
-
-  { the names a comparison tests: identifiers outside a subscript }
-  procedure NoteCompared(const C: TTSNode);
-  begin
-    if C.IsNull or (C.NodeType = 'exprSubscript') then Exit;
-    if C.NodeType = 'identifier' then AScope.Compared.Add(LowerCase(Txt(C)));
-    for var I: Integer:= 0 to C.ChildCount - 1 do NoteCompared(C.Child(I));
-  end;
-
+  L: TList<TLeastWrite>;
+  W: TLeastWrite;
+  Root: string;
 begin
-  if N.IsNull then Exit;
-  Owner:= AOwner;
+  if AName = '' then Exit;
+  Root:= AName.Split(['.'])[0];
+  if (not FGather.Owner.IsNull) and Shadowed(FGather.Owner, FGather.Root, Root) then Exit;
+  if not FGather.Scope.Names.Contains(Root) then Exit;
+  if not FGather.Scope.Writes.TryGetValue(AName, L) then
+  begin
+    L:= TList<TLeastWrite>.Create;
+    FGather.Scope.Writes.Add(AName, L);
+  end;
+  W.Kind:= if FGather.Owner.IsNull then lwBad else AKind;
+  W.Node:= ANode;
+  W.Proc:= FGather.Owner;
+  W.Pos := APos;
+  L.Add(W);
+end;
+
+{ The variable a target writes: a path, or the name an inline `var X` declares. }
+function TLeastProver.TargetOf(const N: TTSNode): string;
+begin
+  if N.IsNull or not MatchStr(N.NodeType, ['varAssignDef', 'varDef']) then Exit(PathOf(N));
+  for var I: Integer:= 0 to N.ChildCount - 1 do
+    if N.Child(I).NodeType = 'identifier' then Exit(LowerCase(Txt(N.Child(I))));
+  Result:= '';
+end;
+
+{ The routine's own name on the left of an assignment is its Result. }
+function TLeastProver.IsOwnName(const AProc: TTSNode; const APath: string): Boolean;
+var
+  Nm: string;
+begin
+  if AProc.IsNull or (APath = '') or not ScopeOf(AProc).IsFunc then Exit(False);
+  Nm:= Txt(AProc.ChildByField('header').ChildByField('name'));
+  Result:= SameText(APath, Copy(Nm, LastDelimiter('.', Nm) + 1, MaxInt));
+end;
+
+{ The names a comparison tests: identifiers outside a subscript. }
+procedure TLeastProver.NoteCompared(const N: TTSNode);
+begin
+  if N.IsNull or (N.NodeType = 'exprSubscript') then Exit;
+  if N.NodeType = 'identifier' then FGather.Scope.Compared.Add(LowerCase(Txt(N)));
+  for var I: Integer:= 0 to N.ChildCount - 1 do NoteCompared(N.Child(I));
+end;
+
+{ The writes a call may make: Inc / Dec / Exit(v), a method call on the variable, a by-reference argument. }
+procedure TLeastProver.GatherCall(const N: TTSNode);
+var
+  Ent, Args: TTSNode;
+  Fn: string;
+begin
+  Ent := N.ChildByField('entity');
+  Args:= N.ChildByField('args');
+  Fn:= LowerCase(Trim(Txt(Ent)));
+  if (not Ent.IsNull) and (Ent.NodeType = 'exprDot') then
+  begin
+    FileWrite(PathOf(Ent.ChildByField('lhs')), lwBad, N);
+    Fn:= Copy(Fn, LastDelimiter('.', Fn) + 1, MaxInt);
+  end;
+  if MatchStr(Fn, ['inrange', 'ensurerange', 'assert']) then NoteCompared(Args);
+  if Args.IsNull or (Args.NamedChildCount = 0) then Exit;
+  if Fn = 'inc' then
+    FileWrite(PathOf(Args.NamedChild(0)), lwInc, if Args.NamedChildCount > 1 then Args.NamedChild(1) else Default(TTSNode))
+  else if Fn = 'dec' then FileWrite(PathOf(Args.NamedChild(0)), lwBad, N)
+  else if Fn = 'exit' then
+  begin
+    if (not FGather.Owner.IsNull) and ScopeOf(FGather.Owner).IsFunc then FileWrite(WORD_RESULT, lwAssign, Args.NamedChild(0));
+  end
+  else if not MatchStr(Fn, READERS) then
+    for var I: Integer:= 0 to Args.NamedChildCount - 1 do FileWrite(PathOf(Args.NamedChild(I)), lwPass, N, I);
+end;
+
+{ What the node N itself writes; its children are Gather's. }
+procedure TLeastProver.GatherNode(const N: TTSNode);
+var
+  T, Path: string;
+begin
   T:= N.NodeType;
-  if (T = 'with') or (T = 'goto') or (T = 'label') or StartsText('asm', T) then AScope.Opaque:= True;
-  if T = 'lambda' then Owner:= Default(TTSNode)
-  else if (T = 'defProc') and not Owner.IsNull then Owner:= N
+  if MatchStr(T, ['with', 'goto', 'label']) or StartsText('asm', T) then FGather.Scope.Opaque:= True
   else if T = 'assignment' then
   begin
-    var Lhs: TTSNode:= N.ChildByField('lhs');
-    if (not Lhs.IsNull) and (Lhs.NodeType = 'varAssignDef') then
-    begin
-      for var I: Integer:= Lhs.ChildCount - 1 downto 0 do
-        if Lhs.Child(I).NodeType = 'identifier' then Path:= LowerCase(Txt(Lhs.Child(I)));
-    end
-    else Path:= PathOf(Lhs);
-    { the function's own name on the left is its Result }
-    if (not Owner.IsNull) and (Path <> '') and ScopeOf(Owner).IsFunc
-      and SameText(Path, Copy(Txt(Owner.ChildByField('header').ChildByField('name')), LastDelimiter('.', Txt(Owner.ChildByField('header').ChildByField('name'))) + 1, MaxInt)) then
-      Path:= WORD_RESULT;
-    Put(Path, 0, N.ChildByField('rhs'));
+    Path:= TargetOf(N.ChildByField('lhs'));
+    if IsOwnName(FGather.Owner, Path) then Path:= WORD_RESULT;
+    FileWrite(Path, lwAssign, N.ChildByField('rhs'));
   end
-  else if T = 'for' then
-  begin
-    var St: TTSNode:= N.ChildByField('start');
-    var L: TTSNode:= St.ChildByField('lhs');
-    if (not L.IsNull) and (L.NodeType = 'varAssignDef') then
-    begin
-      for var I: Integer:= L.ChildCount - 1 downto 0 do
-        if L.Child(I).NodeType = 'identifier' then Path:= LowerCase(Txt(L.Child(I)));
-    end
-    else Path:= PathOf(L);
-    Put(Path, 2, N);
-    { the start assignment is the loop's own }
-    Gather(St.ChildByField('rhs'), Owner, ARoot, AScope);
-    for var I: Integer:= 0 to N.ChildCount - 1 do
-      if not (N.Child(I) = St) then Gather(N.Child(I), Owner, ARoot, AScope);
-    Exit;
-  end
-  else if T = 'foreach' then
-  begin
-    var It: TTSNode:= N.ChildByField('iterator');
-    if not It.IsNull then
-    begin
-      if It.NodeType = 'identifier' then Path:= LowerCase(Txt(It))
-      else
-        for var I: Integer:= It.ChildCount - 1 downto 0 do
-          if It.Child(I).NodeType = 'identifier' then Path:= LowerCase(Txt(It.Child(I)));
-      Put(Path, 4, N);
-    end;
-  end
+  else if T = 'for' then FileWrite(TargetOf(N.ChildByField('start').ChildByField('lhs')), lwFor, N)
+  else if T = 'foreach' then FileWrite(TargetOf(N.ChildByField('iterator')), lwBad, N)
   else if (T = 'exprUnary') and (OperatorOf(N) = 'kAt') then
   begin
     Path:= PathOf(N.ChildByField('operand'));
-    if Path <> '' then
-    begin
-      Put(Path, 4, N);
-      Put(Path.Split(['.'])[0], 4, N);
-    end;
+    FileWrite(Path, lwBad, N);
+    if ContainsStr(Path, '.') then FileWrite(Path.Split(['.'])[0], lwBad, N);
   end
   else if (T = 'exprBinary') and MatchStr(OperatorOf(N), COMPARE_OPS) then NoteCompared(N)
-  else if T = 'exprCall' then
-  begin
-    Ent := N.ChildByField('entity');
-    Args:= N.ChildByField('args');
-    Fn:= LowerCase(Trim(Txt(Ent)));
-    if (not Ent.IsNull) and (Ent.NodeType = 'exprDot') then
-    begin
-      Put(PathOf(Ent.ChildByField('lhs')), 4, N);
-      Fn:= Copy(Fn, LastDelimiter('.', Fn) + 1, MaxInt);
-    end;
-    if MatchStr(Fn, ['inrange', 'ensurerange', 'assert']) then NoteCompared(Args);
-    if (not Args.IsNull) and (Args.NamedChildCount > 0) then
-    begin
-      if Fn = 'inc' then
-        Put(PathOf(Args.NamedChild(0)), 1, if Args.NamedChildCount > 1 then Args.NamedChild(1) else Default(TTSNode))
-      else if Fn = 'dec' then Put(PathOf(Args.NamedChild(0)), 4, N)
-      else if (Fn = 'exit') and (not Owner.IsNull) and ScopeOf(Owner).IsFunc then Put(WORD_RESULT, 0, Args.NamedChild(0))
-      else if not MatchStr(Fn, READERS) then
-        for var I: Integer:= 0 to Args.NamedChildCount - 1 do Put(PathOf(Args.NamedChild(I)), 3, N, I);
-    end;
-  end;
-  for var I: Integer:= 0 to N.ChildCount - 1 do Gather(N.Child(I), Owner, ARoot, AScope);
+  else if T = 'exprCall' then GatherCall(N);
 end;
 
+{ Files every write of the names FGather.Scope declares in the subtree N. }
+procedure TLeastProver.Gather(const N: TTSNode);
+var
+  Outer, Start: TTSNode;
+begin
+  if N.IsNull then Exit;
+  Outer:= FGather.Owner;
+  if N.NodeType = 'lambda' then FGather.Owner:= Default(TTSNode)
+  else if (N.NodeType = 'defProc') and not Outer.IsNull then FGather.Owner:= N;
+  GatherNode(N);
+  { the start assignment of a for loop is the loop's own write }
+  Start:= if N.NodeType = 'for' then N.ChildByField('start') else Default(TTSNode);
+  for var I: Integer:= 0 to N.ChildCount - 1 do
+    if (not Start.IsNull) and (N.Child(I) = Start) then Gather(Start.ChildByField('rhs'))
+    else Gather(N.Child(I));
+  FGather.Owner:= Outer;
+end;
 function TLeastProver.WriteAtLeast(const W: TLeastWrite; ALeast: Integer): Boolean;
 var
   Fn: string;
@@ -627,7 +658,7 @@ begin
     lwPass  :
     begin
       Fn:= LowerCase(Trim(Txt(W.Node.ChildByField('entity'))));
-      if Pos('.', Fn) > 0 then Exit(False);
+      if ContainsStr(Fn, '.') then Exit(False);
       case ArgPass(Fn, W.Pos) of
         ifpValue: Result:= True;
         ifpRef  : Result:= CallAtLeast(W.Proc, W.Node, Fn, IntToStr(W.Pos), ALeast);
@@ -640,7 +671,7 @@ begin
   end;
 end;
 
-function TLeastProver.VarAtLeast(const AProc: TTSNode; const AName: string; ALeast: Integer): Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-24 IDXFACTS26: guard clauses, each one fail-closed reason
+function TLeastProver.VarAtLeast(const AProc: TTSNode; const AName: string; ALeast: Integer): Boolean;  // dl:ok too-many-exit-points@f246 -- REVIEWED 2026-12-24 IDXFACTS26: guard clauses, each one fail-closed reason
 var
   D: TTSNode;
   S: TLeastScope;
@@ -674,13 +705,12 @@ begin
           end
           else if (W.Kind <> lwPass) or not WriteAtLeast(W, MaxInt) then Exit;
     end;
-    if not S.Writes.TryGetValue(AName, L) then
+    if S.Writes.TryGetValue(AName, L) then
     begin
-      if P < 0 then Exit;
-    end
-    else
       for var W: TLeastWrite in L do
         if not WriteAtLeast(W, ALeast) then Exit;
+    end
+    else if P < 0 then Exit;
     if (P >= 0) and (S.ByRef[P] <> 'o') and not ParamAtLeast(D, P, ALeast) then Exit;
     Result:= True;
   finally
@@ -688,7 +718,7 @@ begin
   end;
 end;
 
-function TLeastProver.BinaryValue(const AProc, N: TTSNode; ALeast: Integer): Boolean;
+function TLeastProver.BinaryValue(const AProc, N: TTSNode; ALeast: Integer): Boolean;  // dl:ok too-many-exit-points@e210 -- REVIEWED 2026-12-24 IDXFACTS26: one exit per operator
 var
   L, R: TTSNode;
   Op, Word: string;
@@ -730,13 +760,13 @@ begin
   if MatchStr(Fn, ['length', 'abs', 'ord', 'sizeof', 'pos', 'default']) then Exit(ALeast <= 0);
   if Fn = 'high' then Exit(ALeast <= NEGATIVE);
   if (not Args.IsNull) and (Args.NamedChildCount = 1) and MatchStr(Fn, INT_CASTS) then Exit(ExprAtLeast(AProc, Args.NamedChild(0), ALeast));
-  if (not Args.IsNull) and (Args.NamedChildCount = 2) and ((Fn = 'min') or (Fn = 'max')) then
+  if (not Args.IsNull) and (Args.NamedChildCount = PAIR_ARGS) and ((Fn = 'min') or (Fn = 'max')) then
     Exit((ExprAtLeast(AProc, Args.NamedChild(0), ALeast) and ((Fn = 'max') or ExprAtLeast(AProc, Args.NamedChild(1), ALeast)))
       or ((Fn = 'max') and ExprAtLeast(AProc, Args.NamedChild(1), ALeast)));
-  Result:= (Pos('.', Fn) = 0) and CallAtLeast(AProc, N, Fn, IXF_RESULT, ALeast);
+  Result:= (not ContainsStr(Fn, '.')) and CallAtLeast(AProc, N, Fn, IXF_RESULT, ALeast);
 end;
 
-function TLeastProver.ExprAtLeast(const AProc, E: TTSNode; ALeast: Integer): Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-24 IDXFACTS26: one exit per expression shape
+function TLeastProver.ExprAtLeast(const AProc, E: TTSNode; ALeast: Integer): Boolean;  // dl:ok too-many-exit-points@8695 -- REVIEWED 2026-12-24 IDXFACTS26: one exit per expression shape
 var
   N, P: TTSNode;
   V: Integer;
@@ -766,7 +796,7 @@ begin
       if not ScopeOf(P).Writes.ContainsKey(Path) then
       begin
         if Counts then Exit(ALeast <= 0);
-        if (Pos('.', Path) = 0) and (ScopeOf(P).Params.IndexOf(Path) < 0) and ConstOf(Path, V) then Exit(V >= ALeast);
+        if (not ContainsStr(Path, '.')) and (ScopeOf(P).Params.IndexOf(Path) < 0) and ConstOf(Path, V) then Exit(V >= ALeast);
       end;
       Exit(VarAtLeast(AProc, Path, ALeast));
     end;
@@ -873,7 +903,7 @@ begin
     begin
       FParams.Sort;
       Result:= Format('least:%s=%d?%s', [ASlot, L, JoinInts(FParams.ToArray)]);
-      for var C: string in FCalls do Result:= Result + '&' + C;  // dl:ok concat-in-loop -- REVIEWED 2026-12-24 IDXFACTS26: at most MAX_CALLS entries
+      for var C: string in FCalls do Result:= Result + '&' + C;  // dl:ok concat-in-loop@74d4 -- REVIEWED 2026-12-24 IDXFACTS26: at most MAX_CALLS entries
       Exit;
     end;
   end;
@@ -881,7 +911,7 @@ end;
 
 type
   { The size, noreturn, top and idx entries of one routine: one walk over its body's own statement list. }
-  TSizeReader = class
+  TSizeReader = class  // dl:ok high-response@57bf -- REVIEWED 2026-12-24 IDXFACTS26: one reader per entry kind over one body; the count is TTSNode reads
   strict private
     FSrc  : TBytes;
     FBody : TTSNode;
@@ -923,7 +953,7 @@ function TSizeReader.Tight(const N: TTSNode): string;
 begin
   Result:= '';
   for var C: Char in LowerCase(Txt(N)) do
-    if C > ' ' then Result:= Result + C;  // dl:ok concat-in-loop -- REVIEWED 2026-12-24 IDXFACTS26: one short size expression
+    if C > ' ' then Result:= Result + C;  // dl:ok concat-in-loop@18f8 -- REVIEWED 2026-12-24 IDXFACTS26: one short size expression
 end;
 
 { The statements of the body's own list, wrappers with one child opened. }
@@ -1019,7 +1049,7 @@ begin
 end;
 
 { N names the parameter AName only as `P.Count`, `P[..]`, Length / High / Low of it, or in `for x in P`. }
-function TSizeReader.OnlyRead(const N: TTSNode; const AName: string): Boolean;
+function TSizeReader.OnlyRead(const N: TTSNode; const AName: string): Boolean;  // dl:ok too-many-exit-points@9451 -- REVIEWED 2026-12-24 IDXFACTS26: one exit per use of the name
 var
   P, G: TTSNode;
 begin
@@ -1027,7 +1057,7 @@ begin
   if (N.NodeType = 'identifier') and SameText(Txt(N), AName) then
   begin
     P:= N.Parent;
-    if P.NodeType = 'exprDot' then Exit((not (P.ChildByField('lhs') = N)) or SameText(Txt(P.ChildByField('rhs')), 'count'));
+    if P.NodeType = 'exprDot' then Exit((P.ChildByField('rhs') = N) or SameText(Txt(P.ChildByField('rhs')), 'count'));
     if P.NodeType = 'exprArgs' then
     begin
       G:= P.Parent;
@@ -1100,7 +1130,7 @@ begin
       if (S.NodeType = 'exprCall') and (Tight(S.ChildByField('entity')) = 'setlength') then
       begin
         Args:= S.ChildByField('args');
-        if (not Args.IsNull) and (Args.NamedChildCount = 2) then
+        if (not Args.IsNull) and (Args.NamedChildCount = PAIR_ARGS) then
         begin
           Name:= Tight(Args.NamedChild(0));
           Slot:= SlotOf(Name);
@@ -1146,7 +1176,11 @@ begin
   I:= LowerCase(Txt(E));
   if (not FScope.Writes.TryGetValue(I, L)) or (L.Count <> 1) or (L[0].Kind <> lwFor) then Exit;
   P:= E.Parent;
-  while (not P.IsNull) and not (P = L[0].Node) do P:= P.Parent;
+  while not P.IsNull do
+  begin
+    if P = L[0].Node then Break;
+    P:= P.Parent;
+  end;
   if P.IsNull then Exit;
   for var K: Integer:= 0 to P.ChildCount - 1 do
     if P.Child(K).NodeType = 'kDownto' then Exit;

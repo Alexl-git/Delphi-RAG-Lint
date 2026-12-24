@@ -133,7 +133,7 @@ const
     '  I, J, Hi: Integer;', 'begin', '  Result:= 0;', '  I:= Pos(''x'', S) * 7;',
     '  if Math.InRange(I, 0, High(A)) or (X > 0) then Result:= A[I];', 'end;', '',
     'function F26(var A: TIntArr; const B: TIntArr; X: Integer; const S: string): Integer;', 'var',
-    '  I, J, Hi: Integer;', 'begin', '  Result:= 0;', '  I:= Pos(''x'', S) * 7;',
+    '  I, J, Hi: Integer;', 'begin', '  Result:= 0;', '  I:= Pos(''x'', S) - 1;',  { can be -1; Pos * 7 never is }
     '  if Math.InRange(I, -1, High(A)) then Result:= A[I];', 'end;', '',
     'function F27(var A: TIntArr; const B: TIntArr; X: Integer; const S: string): Integer;', 'var',
     '  I, J, Hi: Integer;', 'begin', '  Result:= 0;', '  I:= Pos(''x'', S) * 7;',

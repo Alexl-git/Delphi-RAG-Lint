@@ -170,7 +170,9 @@ Without an index, or with one an older engine wrote, only a routine whose body s
 Also new in 2.6, with or without an index:
 
 * the lower side is proven when no write of the index can go below it, through nested routines, `var` / `out`
-  arguments and the callers of a routine only this unit can call;
+  arguments and the callers of a routine only this unit can call; a public function of this unit counts for the
+  very arguments of the call;
+* an array a call sizes through an `out` argument in the enclosing routine;
 * `L[k]` on a `TList<T>` / `TStrings` that ran first proves `k` is not negative: that list raises;
 * a variable declared with a subrange type (`Count: 0 .. 1000`) stays inside it, and so does a field that this
   routine sets first and that the whole file only sets to such values.
