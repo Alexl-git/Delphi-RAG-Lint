@@ -196,7 +196,6 @@ const
   WORD_FOR     = 'for';
   WORD_IF      = 'if';
   WORD_OF      = 'of';
-  WORD_RESULT  = 'result';
   WORD_SELF    = 'self';
   WORD_THEN    = 'then';
   WORD_VAR     = 'var';
