@@ -11,8 +11,8 @@
        report-pairs.json pairs is taken; otherwise it stops and asks for -Project.
     2. the SERVER and SQL indexes, for the questions that read them, come from
        report-pairs.json (client index -> server index, SQL index) -- by default
-       %APPDATA%\drag-lint\report-pairs.json, else the repo's charts\report-pairs.json
-       (Resolve-ReportPairsFile, Emit-Common.ps1); a missing pair is a
+       the charts home's report-pairs.json (DRAGLINT_CHARTS_DIR, else this script's ..), else
+       %APPDATA%\drag-lint\report-pairs.json (Resolve-ReportPairsFile, Emit-Common.ps1); a missing pair is a
        clear stop that names the file to edit, never a one-sided chart.
     3. freshness: every index it will read is checked with the engine's `sql` envelope
        (`stale` / `stale_files`); a stale one stops the run and prints the exact incremental
@@ -76,7 +76,7 @@ param(
   # the old side of a compare may be an old index copy, stale on purpose: report it, do not stop
   [switch] $AllowStale,
   [int]    $MaxRows = 80,
-  # '' = Resolve-ReportPairsFile (Emit-Common.ps1): %APPDATA%\drag-lint\report-pairs.json, else charts\report-pairs.json
+  # '' = Resolve-ReportPairsFile (Emit-Common.ps1): charts\report-pairs.json, else %APPDATA%\drag-lint\report-pairs.json
   [string] $PairsFile = '',
   # '' = found by Resolve-DragLintEngine (Emit-Common.ps1): DRAGLINT_ENGINE, settings.json, the installed or shared engine
   [string] $Engine    = ''

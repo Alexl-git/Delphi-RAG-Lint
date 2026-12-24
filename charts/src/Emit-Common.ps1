@@ -166,18 +166,23 @@ function Resolve-GraphvizDot([string] $Explicit,
   ) "Pass -Dot, set DRAGLINT_DOT, or add `"dot`" to $(if ($SettingsPath) { $SettingsPath } else { 'settings.json' })."
 }
 
-# Resolve-ReportPairsFile -- the default report-pairs.json for Ask-Report -PairsFile (installer layout v2,
-# 2026-10-13). Pairs are user data, so %APPDATA%\drag-lint\report-pairs.json comes first; the repo's
-# <scripts>\..\report-pairs.json (charts\report-pairs.json) keeps the dev box working. When NEITHER exists
-# the %APPDATA% path is returned, so the "not found" message names the place to create it.
+# Resolve-ReportPairsFile -- the default report-pairs.json for Ask-Report -PairsFile. ONE order, the same as the
+# engine's DRagLint.Charts.Pairs.ResolveReportPairsFile (CHARTSDIR25, 2.5): the copy shipped in the charts home
+# (<scripts>\..\report-pairs.json) when it exists, else %APPDATA%\drag-lint\report-pairs.json when it exists, else
+# the %APPDATA% path (the "not found" message names the place to create it; the shipped path when APPDATA is unset).
+# The charts home is -ScriptDir when given, else DRAGLINT_CHARTS_DIR (a scripts folder, or a file in it) when set,
+# else this script's folder. A stale %APPDATA% copy no longer beats the shipped one; -PairsFile names a private one.
 function Resolve-ReportPairsFile([string] $AppData = $env:APPDATA, [string] $ScriptDir = $PSScriptRoot) {
+  if (-not $PSBoundParameters.ContainsKey('ScriptDir') -and $env:DRAGLINT_CHARTS_DIR) {
+    $env_ = [IO.Path]::GetFullPath($env:DRAGLINT_CHARTS_DIR)
+    $ScriptDir = $(if (Test-Path -LiteralPath $env_ -PathType Leaf) { Split-Path -Parent $env_ } else { $env_ })
+  }
   $user = $(if ($AppData) { Join-Path $AppData 'drag-lint\report-pairs.json' } else { '' })
   $repo = [IO.Path]::GetFullPath((Join-Path $ScriptDir '..\report-pairs.json'))
+  if (Test-Path -LiteralPath $repo -PathType Leaf) { return $repo }
   if ($user -and (Test-Path -LiteralPath $user -PathType Leaf)) { return $user }
-  if ((Test-Path -LiteralPath $repo -PathType Leaf) -or -not $user) { return $repo }
-  $user
+  $(if ($user) { $user } else { $repo })
 }
-
 # ---- database safety ---------------------------------------------------------
 
 # Resolve a database path and REFUSE a live corpus DB.
