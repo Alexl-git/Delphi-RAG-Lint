@@ -45,9 +45,8 @@ function BlankReturnsSlot(Key: Integer): string;
 /// <summary>A function carrying an ENGINE-written returns tag (provenance
 /// marker present). ddValueButNoReturns must NOT fire: the tag exists.</summary>
 /// <param name="Key">The lookup key.</param>
-/// <param name="AGone">A parameter that was taken out.</param>
 /// <returns><!-- drag-lint:auto --> Observed: IntToStr(Key).</returns>
-function MarkedReturns(Key: Integer): string;
+function MarkedReturns(Key: Integer; Width: Integer): string;
 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -78,7 +77,7 @@ begin
   Result := IntToStr(Key);
 end;
 
-function MarkedReturns(Key: Integer): string;
+function MarkedReturns(Key: Integer; Width: Integer): string;
 begin
   Result := IntToStr(Key);
 end;
