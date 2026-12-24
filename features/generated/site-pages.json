@@ -360,11 +360,11 @@
     "version": "2.4.0"
   },
   "features/doc-drift.md": {
-    "hash": "7519a9a94fa8fc78355d8ab83fea27629892644239481ef83321abcf6dcb005b",
+    "hash": "9a033e6c000ce14a607aea717f34a994dc9b190f854d6906e809b88efcac4044",
     "version": "2.4.0"
   },
   "features/doc-engine-refresh.md": {
-    "hash": "b594c44c85e68fdfd94662bc6f7fd9fcf3b382094e217cd7eda2061e9af6566a",
+    "hash": "ec976e1e5d729f6870ae7f94bf10bdf627370016920a5d09fc8a4019b461d648",
     "version": "2.4.0"
   },
   "features/doc-forget.md": {
@@ -1164,7 +1164,7 @@
     "version": "2.4.0"
   },
   "features/review-marker-remeasured.md": {
-    "hash": "41af878f17b6a8d14e480e8bd52c91998ac2312eaf2c7a5f8cd15d014ce50fc7",
+    "hash": "9bd62a6fd0a68e0358a136dab057876fc07268815cc6415558c31ca7b31b8a0f",
     "version": "2.4.0"
   },
   "features/round-trip-data-flow.md": {
