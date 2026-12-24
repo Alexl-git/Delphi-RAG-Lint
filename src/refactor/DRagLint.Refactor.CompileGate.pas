@@ -969,7 +969,7 @@ begin
   { v210 TAILS21B: the line said "no time limit" also under --build-timeout }
   var Limit: string:= if pTimeoutMs = INFINITE then 'no time limit' else Format('time limit %d s', [pTimeoutMs div CMsPerSec]);
   if pLine then
-    Writeln(ErrOutput, Format(GGateVerb + ': %s -- %d s (%s; Cancel, or drag-lint stop-now --db "%s", stops it)',  // dl:ok taint-format-string@3273 -- REVIEWED 2026-12-24 TAINTFIELD26: the format string is GGateVerb + a literal, and GGateVerb only ever holds a verb name written in this program; the reported registry path never reaches it
+    Writeln(ErrOutput, Format(GGateVerb + ': %s -- %d s (%s; Cancel, or drag-lint stop-now --db "%s", stops it)',
       [pWhat, Secs, Limit, GProgressDb]));
 end;
 

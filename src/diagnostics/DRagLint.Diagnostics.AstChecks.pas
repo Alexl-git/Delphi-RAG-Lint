@@ -11527,7 +11527,7 @@ var
   end;
 
   { X.M or X.M(...) -> AVar=lower(X), AMethod=M. }
-  function DotMethod(const N: TTSNode; out AVar, AMethod: string): Boolean;  // dl:ok out-param-not-set@27ce, duplicate-code@27ce -- REVIEWED 2026-11-21 SLZ-S04: 153 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function DotMethod(const N: TTSNode; out AVar, AMethod: string): Boolean;  // dl:ok duplicate-code@27ce -- REVIEWED 2026-11-21 SLZ-S04: 153 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     Dot, L, R, Ent: TTSNode;
   begin
