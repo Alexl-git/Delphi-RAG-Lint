@@ -1798,7 +1798,7 @@ Build the IDE plugin:
 msbuild src/delphi-plugin/dclDragLintWizard.dproj /p:Config=Debug /p:Platform=Win64
 ```
 
-Run the test battery -- by default the release tier; `-Tier all` runs every `run_*.ps1` under `tests/`, enumerated recursively
+Run the test battery -- by default the release tier; `tests\battery.bat --tier all` runs every `run_*.ps1` under `tests/`, enumerated recursively
 (~10 min). The driver prints the number it found; that printed denominator is the
 count, not any figure written in a document. See [tests/README.md](tests/README.md) for
 the definition and the rules that go with it:

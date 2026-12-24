@@ -5,6 +5,7 @@ unit DLT.Hyg.Shards;
 /// <remarks>INTFIX-167 3b: a sharded run with a not-yet-existing DLTESTER_TEMP lost a shard at start (EInOutError,
 /// exit 3, no XML); the run exited 2, but `shard=all tests= fail=` simply left its 625 tests out. Process route:
 /// DLBattery.exe is spawned with --repo on a scratch tree. Category hyg.</remarks>
+
 interface
 
 uses
@@ -43,16 +44,19 @@ type
     /// <summary>TDLBEngine.Hermetic given &lt;dir&gt;\other.exe, beside a drag-lint.exe, returns a copy of other.exe.
     /// Control: drag-lint.exe still gives its own bytes.</summary>
     /// <remarks>1.71: it copied the folder and returned the drag-lint.exe in it, so a run judged another engine.</remarks>
-    [Test] procedure HermeticEngineIsTheNamedFile;    /// <summary>An engine with no rules\ folder beside it stops the run before any test: --exe, DLTESTER_ENGINE_EXE and the tree's own
+    [Test] procedure HermeticEngineIsTheNamedFile;
+    /// <summary>An engine with no rules\ folder beside it stops the run before any test: --exe, DLTESTER_ENGINE_EXE and the tree's own
     /// build each give exit 2 and a FATAL line naming the missing folder. Control: with rules\ the shards start.</summary>
     [Test] procedure EngineWithoutRulesIsFatal;
     /// <summary>A narrowed run judges the engine --exe names: with a stub engine as --exe one test that runs the engine is red, and
     /// green with the real engine. --exe selects exe mode over DLTESTER_ENGINE_MODE; an explicit --engine-mode wins, and inproc beside
     /// --exe is named in a note. Control: without --exe a narrowed run stays inproc.</summary>
-    /// <remarks>2.6: a narrowed run was inproc even with --exe, so it judged the code linked into the tester.</remarks>    [Test] procedure NarrowedRunJudgesTheNamedEngine;
+    /// <remarks>2.6: a narrowed run was inproc even with --exe, so it judged the code linked into the tester.</remarks>
+    [Test] procedure NarrowedRunJudgesTheNamedEngine;
   strict private
     /// <summary>A scratch tree with a fake area, the stub engine as the tester and as the tree's own engine (without one the
-    /// runner stops at once; a full run hands this process no DLTESTER_ENGINE_EXE).</summary>    /// <param name="pTag">Scratch folder tag.</param>
+    /// runner stops at once; a full run hands this process no DLTESTER_ENGINE_EXE).</summary>
+    /// <param name="pTag">Scratch folder tag.</param>
     /// <param name="pCategories">Categories the fake area declares, one attribute each.</param>
     /// <returns>The scratch root.</returns>
     function FakeTree(const pTag: string; const pCategories: array of string): string;
@@ -61,7 +65,8 @@ type
     /// <param name="pArgs">Arguments after --tester.</param>
     /// <returns>The process result.</returns>
     /// <remarks>RunDLBattery hands down no DLTESTER_P4_RESULTS / DLTESTER_RESULTS: a nested full run deletes the file it is told
-    /// to write, and in an exe-mode battery that is the OUTER run's P4 evidence (1.69 battery: 12424 false P4 rows).</remarks>    function RunFake(const pRoot: string; const pArgs: array of string): TDLProcResult;
+    /// to write, and in an exe-mode battery that is the OUTER run's P4 evidence (1.69 battery: 12424 false P4 rows).</remarks>
+    function RunFake(const pRoot: string; const pArgs: array of string): TDLProcResult;
   end;
 
   /// <summary>A test that checked nothing is reported as SKIP, not PASS (1.69.1: V152Hovercap read PASS with its index absent).</summary>
@@ -129,6 +134,7 @@ begin
     A:= A + [S];
   Result:= RunDLBattery(A, pRoot, RUNNER_TIMEOUT_MS);
 end;
+
 procedure THygShardDeathTests.FullRunIsExeModeWithParityLast;
 const
   PARITY_FAIL = '[FAIL] ' + FAKE_TESTER + ' shard=parity ';
@@ -251,6 +257,7 @@ begin
   Assert.AreEqual('BBBB', TFile.ReadAllText(TDLBEngine.Hermetic(TPath.Combine(Dir, 'other.exe'), TPath.Combine(Root, 'r1'))), 'the copy holds the named file''s bytes');
   Assert.AreEqual('AAAA', TFile.ReadAllText(TDLBEngine.Hermetic(TPath.Combine(Dir, 'drag-lint.exe'), TPath.Combine(Root, 'r2'))), 'control: drag-lint.exe');
 end;
+
 procedure THygShardDeathTests.EngineWithoutRulesIsFatal;
 begin
   var Root: string:= FakeTree('norules', ['fa']);
@@ -336,7 +343,8 @@ begin
   var R: TDLProcResult;
   try
     R:= RunDLBattery(['run', '--repo', TDLPaths.RepoRoot, '--no-build', '--tester', TPath.GetFileNameWithoutExtension(ParamStr(0)), '--include', 'hygplant',
-      '--exe', TDLPaths.EngineExe], '', RUNNER_TIMEOUT_MS);  finally
+      '--exe', TDLPaths.EngineExe], '', RUNNER_TIMEOUT_MS);
+  finally
     SetEnvironmentVariable(LEAK_VAR, if Saved = '' then nil else PChar(Saved));
   end;
   Assert.AreEqual(0, R.ExitCode, 'a skip does not fail the run; ' + R.Both);

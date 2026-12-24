@@ -39,6 +39,8 @@ uses
   System.Generics.Collections;
 
 class function TT4e3GoldenDrift.Keys(const pFile, pKind: string; out pErrors: Integer): TArray<string>;
+const
+  REASON_GROUP = 3;
 begin
   pErrors:= 0;
   Result:= [];
@@ -56,7 +58,8 @@ begin
       end;
       var Kind: string:= M.Groups['kind'].Value.ToLower;
       var Key: string:= M.Groups['key'].Value.ToUpper;
-      if M.Groups['reason'].Value = '' then
+      // a group that took part in no match is not in the list, so its name raises
+      if M.Groups.Count <= REASON_GROUP then
       begin
         Inc(pErrors);
         Continue;

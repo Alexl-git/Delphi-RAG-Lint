@@ -22,6 +22,8 @@ type
     [Test] procedure SkipsAloneAreNoPass;
     /// <summary>Tests are counted from the test cases, not from the totals line of the result file; a DLT.Skip line makes a case a skip; only the planted ignored test may be Ignored.</summary>
     [Test] procedure CasesAreCountedOnce;
+    /// <summary>A name is read back as the tester wrote it, whatever entity the XML uses, so the DLT.Skip line of a test with an apostrophe finds it and the skip is not counted as a pass. Control: an escaped ampersand is decoded once.</summary>
+    [Test] procedure EscapedNameKeepsItsSkip;
     /// <summary>A result file that was cut off is not complete.</summary>
     [Test] procedure CutOffFileIsNotComplete;
     /// <summary>An area with a unit that uses the window driver gets its own window station; one that only mentions windows does not.</summary>
@@ -102,6 +104,18 @@ begin
   Assert.IsTrue(Cases[3].Verdict = tvFail, 'an ignored test is not a pass');
   var Planted: string:= StringReplace(XML.Replace('"TFoo"', '"TDLParityPlantedTest"'), '"Off"', '"PlantedIgnored"', []);
   Assert.IsTrue(TDLBTestXml.Cases(Planted, '')[3].Verdict = tvPass, 'control: the one planted ignored test');
+end;
+
+procedure TDLTDlbatteryRulesTest.EscapedNameKeepsItsSkip;
+const
+  XML = '<test-results><test-suite name="TFoo"><results><test-case name="table&#39;s &#x3C;*&gt; &amp;#39;" result="Success" success="True" />' +
+    '</results></test-suite></test-results>';
+  NAME = 'TFoo.table''s <*> &#39;';
+begin
+  var Cases: TArray<TDLBTestCase>:= TDLBTestXml.Cases(XML, 'DLT.Skip: ' + NAME + #9'SKIP: no data'#13#10);
+  Assert.AreEqual(1, Integer(Length(Cases)));
+  Assert.AreEqual(NAME, Cases[0].Name);
+  Assert.IsTrue(Cases[0].Verdict = tvSkip, 'a skip, not a pass');
 end;
 
 procedure TDLTDlbatteryRulesTest.CutOffFileIsNotComplete;

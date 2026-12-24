@@ -47,6 +47,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
+  System.Character,
   System.RegularExpressions,
   System.Generics.Collections;
 
@@ -57,13 +58,35 @@ const
   TAG_CASE_END = '</test-case>';
   TAG_MESSAGE = '<message';
   TAG_MESSAGE_END = '</message>';
+  MAX_UTF16_UNIT = $FFFF;
+  ENTITY_NAMES: array[0..4] of string = ('lt', 'gt', 'quot', 'apos', 'amp');
+  ENTITY_TEXT: array[0..4] of string = ('<', '>', '"', '''', '&');
 
-function Decode(const pText: string): string;
+{ The character an entity stands for; pName is the text between '&' and ';'. }
+function EntityText(const pName: string): string;
 begin
-  Result:= pText.Replace('<![CDATA[', '').Replace(']]>', '').Replace('&lt;', '<').Replace('&gt;', '>').Replace('&quot;', '"').Replace('&apos;', '''')
-    .Replace('&#xD;', #13).Replace('&#xA;', #10).Replace('&amp;', '&');
+  if pName.StartsWith('#') then
+  begin
+    var Code: Integer:= StrToInt(pName.Substring(1).ToLower.Replace('x', '$'));
+    Exit(if Code > MAX_UTF16_UNIT then Char.ConvertFromUtf32(Code) else Char(Code));
+  end;
+  Result:= ENTITY_TEXT[IndexStr(pName, ENTITY_NAMES)];
 end;
 
+{ The text without CDATA marks and entities. One pass: '&amp;#39;' is the text '&#39;', not an apostrophe. }
+function Decode(const pText: string): string;
+begin
+  var Raw: string:= pText.Replace('<![CDATA[', '').Replace(']]>', '');
+  if Pos('&', Raw) = 0 then Exit(Raw);
+  Result:= '';
+  var From: Integer:= 1;
+  for var M: TMatch in TRegEx.Matches(Raw, '&(#[xX][0-9A-Fa-f]{1,5}|#\d{1,6}|lt|gt|quot|apos|amp);') do
+  begin
+    Result:= Result + Copy(Raw, From, M.Index - From) + EntityText(M.Groups[1].Value);
+    From:= M.Index + M.Length;
+  end;
+  Result:= Result + Copy(Raw, From);
+end;
 function OneLine(const pText: string): string;
 begin
   Result:= TRegEx.Replace(Decode(pText), '\s+', ' ').Trim;

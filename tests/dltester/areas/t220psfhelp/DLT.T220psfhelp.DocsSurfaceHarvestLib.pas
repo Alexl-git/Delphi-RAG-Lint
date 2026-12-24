@@ -203,7 +203,7 @@ begin
   var CapSet: TT4gStrSet:= TT4gDocsHarvest.LiveMenuCaptions(pRepo, True);
   var Caps: TArray<string>;
   try
-    Caps:= CapSet.ToArray;
+    Caps:= CapSet.Sorted;
   finally
     CapSet.Free;
   end;

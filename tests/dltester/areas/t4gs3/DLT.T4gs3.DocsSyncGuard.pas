@@ -56,6 +56,8 @@ const
   LF = #10;
   FLAG_RX = '--[A-Za-z][A-Za-z0-9-]*';
   PROSE_RX = '--[A-Za-z](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?![A-Za-z0-9-])';
+  ID_F3_BATTERY = 'CONTROL F3s the flags of tests\battery.bat are exempt, a flag behind its span or comment mark is not';
+  BATTERY_SPAN_RX = 'tests\\battery\.bat[^`#\r\n]*';
   SWITCH_LINE_RX = '(?m)^(?:\|\s*)?`drag-lint-switch[^`\r\n]*`';
   SWITCH_EXE_FLAG_RX = '--(?:vscode|status|on|off|template)(?![A-Za-z0-9-])';
   SWITCH_START_RX = '(?m)^(?:\|\s*)?`drag-lint-switch[^`\r\n]*`[^\r\n]*';
@@ -323,7 +325,7 @@ begin
   end;
 end;
 
-/// Get-ProseFlagSet of the runner (the drag-lint-switch spans dropped).
+/// Get-ProseFlagSet of the runner (the spans of drag-lint-switch and of tests\battery.bat dropped: both have flags of their own).
 function ProseFlagSet(const pText: string): TT4gStrSet;
 begin
   var SB: TStringBuilder:= TStringBuilder.Create;
@@ -336,7 +338,7 @@ begin
       Last:= M.Index + M.Length;
     end;
     SB.Append(Copy(pText, Last, MaxInt));
-    Result:= FlagSet(TRegEx.Replace(SB.ToString, SWITCH_LINE_RX, ''), PROSE_RX);
+    Result:= FlagSet(TRegEx.Replace(TRegEx.Replace(SB.ToString, SWITCH_LINE_RX, ''), BATTERY_SPAN_RX, ''), PROSE_RX);
   finally
     SB.Free;
   end;
@@ -1217,6 +1219,12 @@ begin
       finally
         CtlSw.Free;
       end;
+      var CtlBat: TT4gStrSet:= ProseFlagSet('run `tests\battery.bat run --zz-bat` with --zz-real-bat' + LF + 'tests\battery.bat --zz-bat2  # --zz-real-note');
+      try
+        FRec.Add(ID_F3_BATTERY, (string.Join(' ', CtlBat.Sorted) = '--zz-real-bat --zz-real-note'), string.Join(' ', CtlBat.Sorted));
+      finally
+        CtlBat.Free;
+      end;
       var CtlTail: TT4gStrSet:= ProseFlagSet(LF + '| `drag-lint-switch --on` | see `drag-lint --zz-real-tail` and --zz-real-tail2 and `--off` |' + LF +
         '`drag-lint-switch --on` then --zz-real-tail3');
       try
@@ -1464,6 +1472,7 @@ initialization
     'CONTROL F3s a flag inside a drag-lint-switch span is exempt, other lines are not',
     'CONTROL F3s negative: a drag-lint flag after the switch span on the same line is still checked',
     'CONTROL F3 a planted prose flag is seen as not-in---help',
+    ID_F3_BATTERY,
     'CONTROL F4 removing a promoted flag from the doc is detected',
     'check 10: subcommand map derived',
     'check 10: every subcommand literal bound to a verb',
