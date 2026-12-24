@@ -15,6 +15,7 @@ uses
   DLT.D2b3.ExceptionRtlAncestor,  // dl:ok unused-unit-in-uses@b393 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.D2b3.ExceptionRtlCallee,  // dl:ok unused-unit-in-uses@4d37 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.D2b3.ExceptionRtlCalleeScope,  // dl:ok unused-unit-in-uses@90a8 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
+  DLT.D2b3.ExceptionRtlIndexer,  // dl:ok unused-unit-in-uses@d0c2 -- REVIEWED 2026-12-23 DOCDRIFTEXC25: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.D2b3.FactLineLengthGuard,  // dl:ok unused-unit-in-uses@c3b1 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.D2b3.FactsIgnoreCommentProse,  // dl:ok unused-unit-in-uses@20f1 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.D2b3.FactWrapReaders,  // dl:ok unused-unit-in-uses@9c8d -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
