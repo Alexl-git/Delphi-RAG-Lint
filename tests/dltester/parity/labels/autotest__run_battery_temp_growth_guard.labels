@@ -1,3 +1,4 @@
 N1 negative control: nothing planted -> no growth (other sessions may add dirs; re-run if this names a foreign dir)	static+runtime	1	
 P1 positive control: a planted drag-lint-* dir IS reported as growth	static+runtime	1	
 P2 positive control: a planted dl-* dir IS reported as growth	static+runtime	1	
+P3 positive control: draglint_checkunit_* (not the one fixed folder) IS reported as growth	static+runtime	1	

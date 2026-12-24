@@ -377,7 +377,7 @@ autotest__run_v1511_EXT_refs	b6e5c4478	PASS	PASS	exe
 autotest__run_v1521_smalls	b6e5c4478	PASS	PASS	exe
 autotest__run_battery_logcount_guard	b0f3c6fba	PASS	PASS	exe
 autotest__run_battery_pwsh7_guard	b0f3c6fba	PASS	PASS	exe
-autotest__run_battery_temp_growth_guard	b0f3c6fba	PASS	PASS	exe
+autotest__run_battery_temp_growth_guard	2abe56a19	PASS	PASS	exe
 autotest__run_cli_flag_audit_help_surface	b0f3c6fba	PASS	PASS	exe
 autotest__run_cli_narrowing_is_reported	b0f3c6fba	PASS	PASS	exe
 autotest__run_context_library_calls	b0f3c6fba	PASS	PASS	exe
@@ -2023,3 +2023,4 @@ textindex__fts5_spike	617917fd4	PASS	PASS	exe
 textindex__schema_v10	617917fd4	PASS	PASS	exe
 refactor__run_enum_helper	617917fd4	PASS	PASS	exe
 autotest__run_compare_real	1b1b81e96	PASS	PASS	exe
+autotest__run_busy_beat_guard	2abe56a19	PASS	PASS	exe

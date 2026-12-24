@@ -23,8 +23,7 @@ tests\dltester\battery\Win64\Debug\DLBatteryTests.exe --exitbehavior:Continue   
 | (new) | `--allow-missing-prereqs` (run despite a missing `battery-inputs.tsv` prerequisite), `--strict-inputs` (a missing optional input makes the run red) |
 | (run_dltester.ps1 as one runner) | `--dltester runner` (default) or `--dltester native` (`--shard-jobs`, `--shard-timeout-min`, `--tester`, `--categories`) |
 
-Transition: every `run_*.ps1` runner, `tests\autotest\prepare_battery.ps1` and
-`tests\autotest\run_battery_temp_growth_guard.ps1` still run through `pwsh.exe` (full path, `-NoProfile -File`,
+Transition: every `run_*.ps1` runner and `tests\autotest\prepare_battery.ps1` still run through `pwsh.exe` (full path, `-NoProfile -File`,
 never a shell association). The summary counts them (`external (pwsh) processes: N`); the number falls as
 the DTEST twins replace runners.
 
