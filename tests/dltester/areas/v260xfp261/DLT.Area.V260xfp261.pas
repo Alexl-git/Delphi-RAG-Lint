@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
-  DLT.V260xfp261.DfmClassScope;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V260xfp261.DfmClassScope,
+  DLT.V260xfp261.PureResult;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

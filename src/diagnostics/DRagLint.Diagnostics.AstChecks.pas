@@ -6525,14 +6525,9 @@ var
     Result:= ARef.StartCol + Length(ARef.NameText);
   end;
 
-  { The type the site's TARGET expects, from the source line and the refs on
-    it: the LHS of ':=' (a write ref), or the other operand of '=', '<>' or
-    'in' (the element type of a 'set of T'). Only an operator standing ALONE
-    between the two refs counts. '' when the index cannot type it -- an
-    argument, an operand that is an expression, a statement split over lines. }
-  function SiteTargetType(const ARef: TReference): string;
+  { The source line ALine (1-based), '' when the file or the line is not there. }
+  function SourceLine(ALine: Integer): string;
   begin
-    Result:= '';
     if not LinesRead then
     begin
       LinesRead:= True;
@@ -6543,10 +6538,31 @@ var
         on EEncodingError do Lines:= nil;
       end;
     end;
-    var Row: TArray<TReference>;
-    if (ARef.StartLine < 1) or (ARef.StartLine > Length(Lines)) or
-       not ByLine.TryGetValue(ARef.StartLine, Row) then Exit;
-    var Line: string:= Lines[ARef.StartLine - 1];
+    Result:= if (ALine >= 1) and (ALine <= Length(Lines)) then Lines[ALine - 1] else '';
+  end;
+
+  { 2.6 XFP26-3: is ARef the first segment of a unit-qualified name (`System` in `System.SysUtils.Beep`)? A '.'
+    follows it and it is, or begins, the name of a used unit; System is used by every unit. }
+  function IsUnitHead(const ARef: TReference): Boolean;
+  begin
+    Result:= False;
+    if not StartsStr('.', TrimLeft(Copy(SourceLine(ARef.StartLine), RefEnd(ARef), MaxInt))) then Exit;
+    if SameText(ARef.NameText, 'System') then Exit(True);
+    for var U: string in UsedUnits do
+      if SameText(U, ARef.NameText) or StartsText(ARef.NameText + '.', U) then Exit(True);
+  end;
+
+  { The type the site's TARGET expects, from the source line and the refs on
+    it: the LHS of ':=' (a write ref), or the other operand of '=', '<>' or
+    'in' (the element type of a 'set of T'). Only an operator standing ALONE
+    between the two refs counts. '' when the index cannot type it -- an
+    argument, an operand that is an expression, a statement split over lines. }
+  function SiteTargetType(const ARef: TReference): string;
+  begin
+    Result:= '';
+    var Row : TArray<TReference>;
+    var Line: string:= SourceLine(ARef.StartLine);
+    if (Line = '') or not ByLine.TryGetValue(ARef.StartLine, Row) then Exit;
     var Left : TReference:= Default(TReference);
     var Right: TReference:= Default(TReference);
     for var O: TReference in Row do
@@ -6606,7 +6622,7 @@ begin
     begin
       if (R.ReceiverText <> '') or not SameText(R.Kind, 'read') or (R.NameText = '') then Continue;
       var Vals: TArray<TScopedVal>:= ScopedValuesNamed(R.NameText);
-      if Vals = nil then Continue;
+      if (Vals = nil) or IsUnitHead(R) then Continue;
       var Bound: TSymbol:= Default(TSymbol);
       if R.SymbolId > 0 then Bound:= AStore.GetSymbolById(R.SymbolId);
       { An index parsed before E14 may still bind the bare name to the scoped

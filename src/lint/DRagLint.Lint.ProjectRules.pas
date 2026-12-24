@@ -4018,8 +4018,12 @@ end; // function
 /// out-parameter idiom out of the report. Statement position comes from a
 /// BALANCED scan of the source line, never from "the line ends in a semicolon"
 /// (spec 14.1's named false positive), and the name must begin a dotted segment
-/// so <c>OtherTwice(3);</c> cannot be read as a call to <c>Twice</c>. Never
-/// raises; an unreadable file yields no finding for its call sites.</remarks>
+/// so <c>OtherTwice(3);</c> cannot be read as a call to <c>Twice</c>. A call
+/// bound to a virtual method runs whichever override the object has, so the
+/// method AND all its overrides must be proven effect-free; an
+/// <c>inherited Name;</c> call dispatches to nothing and is judged by the
+/// method alone. Never raises; an unreadable file yields no finding for its
+/// call sites.</remarks>
 function CollectDiscardedEffectFreeResult(const AStore: ISymbolStore; AOnlyFileId: Int64): TArray<TLintFinding>;
 const
   CInheritedKw = 'inherited ';
@@ -4217,6 +4221,20 @@ var
     Result:= CallTailEndsStatement(S, P + Length(AName));
   end;
 
+  { True when an override of ASymbolId, at any depth, is not proven effect-free. }
+  function OverrideMayAct(ASymbolId: Int64; ASeen: TList<Int64>): Boolean;
+  begin
+    Result:= False;
+    if ASeen.Contains(ASymbolId) then Exit;
+    ASeen.Add(ASymbolId);
+    for var Link: TDispatchLink in AStore.FindDispatchLinks(ASymbolId, False) do
+    begin
+      var OverFacts: TSymbolFacts;
+      if not Facts.TryGetValue(Link.OtherId, OverFacts) or (OverFacts.EffectFree <> CEffectFreeProven) or
+         OverrideMayAct(Link.OtherId, ASeen) then Exit(True);
+    end;
+  end;
+
 begin
   Findings := TList<TLintFinding>.Create;
   Facts    := TDictionary<Int64, TSymbolFacts>.Create;
@@ -4239,6 +4257,16 @@ begin
         signature is ': Integer' -- which is why a `'):'` substring test would
         silently skip every one of them). }
       if (Sym.Kind <> skFunction) and (not SignatureDeclaresReturn(Sym.Signature)) then Continue;
+      var DispatchActs: Boolean:= False;
+      if Sym.IsVirtual then
+      begin
+        var Seen: TList<Int64>:= TList<Int64>.Create;
+        try
+          DispatchActs:= OverrideMayAct(Sym.Id, Seen);
+        finally
+          Seen.Free;
+        end;
+      end;
       for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
         if (C.FullPath = '') or (C.CallSiteLine <= 0) then Continue;
@@ -4249,6 +4277,7 @@ begin
         if (L = nil) or (C.CallSiteLine > Length(L)) then Continue;
         if not StartsNewStatement(L, C.CallSiteLine) then Continue;
         if not IsWholeStatement(L[C.CallSiteLine - 1], Sym.Name) then Continue;
+        if DispatchActs and not StartsText(CInheritedKw, StatementText(L[C.CallSiteLine - 1])) then Continue;
         var Fd: TLintFinding:= Default(TLintFinding);
         Fd.RuleId    := 'discarded-effect-free-result';
         Fd.FilePath  := C.FullPath;
