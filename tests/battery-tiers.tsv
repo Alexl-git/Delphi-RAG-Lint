@@ -54,8 +54,6 @@ tests/autotest/run_v154_OWNFILTER.ps1	weekly	rule slow: 83.9 s >= 20 s	83.9
 tests/autotest/run_v154_SCHEMA.ps1	weekly	rule slow: 42.3 s >= 20 s	42.3
 tests/autotest/run_v155_GRIDCOL.ps1	release	default: fast (8.6 s)	8.6
 tests/autotest/run_v156_THRS_lock_sites.ps1	release	default: fast (9.0 s)	9.0
-tests/autotest/run_v160_viewhost_stage.ps1	weekly	rule gui: GUI driver (window handles / a GUI exe)	3.0
-tests/autotest/run_v160_viewhost.ps1	weekly	rule gui: GUI driver (window handles / a GUI exe)	0.6
 tests/autotest/run_v162_ORM3_FILL_CAPTION.ps1	release	default: fast (2.2 s)	2.2
 tests/autotest/run_v162_perf3_libskip.ps1	release	default: fast (1.6 s)	1.6
 tests/autotest/run_v166_DTEST_HYG_progress.ps1	weekly	rule slow: 22.4 s >= 20 s	22.4

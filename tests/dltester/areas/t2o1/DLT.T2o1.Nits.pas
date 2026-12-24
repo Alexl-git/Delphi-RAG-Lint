@@ -1,7 +1,7 @@
 unit DLT.T2o1.Nits;
 
-/// <summary>Twin of run_v161_nits.ps1 (1.61 lane NITS): the 1.60 review nits. Shape 1 hardcoded-connection-string fires on a doubled-quote password and stays quiet on a concatenation, a placeholder and a bare keyword; shape 2 duplicate-global-decl compares a type that names only LIBRARY names as identical and says the same for a project record with an equal body (1.69 EXT-FP); shape 3 a legacy (1.51.0) marker hash recorded a little higher still verifies while one recorded far higher does not (floor span 8, proportional span metric div 8, both edges); shape 4 the viewhost stage runner leaves no dl-viewstage-* folder behind when it dies.</summary>
-/// <remarks>Same checks and expectations as the runner. The shape 1 and 2 units are the runner's here-strings, kept verbatim as tests\dltester\areas\t2o1\fixtures\nits_*.txt. The engine runs in-process (TDLEngine), stdout only (the JSON verbs), --rules-dir is the repo rules folder as the runner's -Rules default; shape 4 runs the stage runner in a pwsh child through TDLProcess with its temp variables pointed at a scratch folder inside the child. Category t2o1.</remarks>
+/// <summary>Twin of run_v161_nits.ps1 (1.61 lane NITS): the 1.60 review nits. Shape 1 hardcoded-connection-string fires on a doubled-quote password and stays quiet on a concatenation, a placeholder and a bare keyword; shape 2 duplicate-global-decl compares a type that names only LIBRARY names as identical and says the same for a project record with an equal body (1.69 EXT-FP); shape 3 a legacy (1.51.0) marker hash recorded a little higher still verifies while one recorded far higher does not (floor span 8, proportional span metric div 8, both edges); shape 4 the viewhost stage run leaves no work folder behind when it dies.</summary>
+/// <remarks>Same checks and expectations as the runner. The shape 1 and 2 units are the runner's here-strings, kept verbatim as tests\dltester\areas\t2o1\fixtures\nits_*.txt. The engine runs in-process (TDLEngine), stdout only (the JSON verbs), --rules-dir is the repo rules folder as the runner's -Rules default; shape 4 lets the Delphi stage run (RunViewhostStage, which replaced run_v160_viewhost_stage.ps1 in 2.6) die on a repo without build\stage-engine.ps1 and looks for its work folder; the check keeps the label of the runner. Category t2o1.</remarks>
 
 interface
 
@@ -38,7 +38,7 @@ uses
   System.Generics.Collections,
   DLT.Engine,
   DLT.Paths,
-  DLT.Process,
+  DLT.T2o1.ViewhostStage,
   DLT.TwinKit;
 
 const
@@ -183,16 +183,23 @@ begin
     R:= LintProbe(Fx);
     FRec.Add('3.7 legacy @109 = one past the proportional span: stale', R.Stale and R.Finding, R.Text);
 
-    // ---- 4 viewhost stage runner leak
-    var Pwsh: string:= FileSearch('pwsh.exe', GetEnvironmentVariable('PATH'));
-    var Tmp4: string:= Fx.P('tmp4');
-    TDirectory.CreateDirectory(Tmp4);
-    TDirectory.CreateDirectory(Fx.P('bare-repo'));   // no build\stage-engine.ps1: Copy-Item throws under Stop
-    var Cmd: string:= '$ErrorActionPreference=''Stop''; $env:TEMP=''' + Tmp4 + '''; $env:TMP=''' + Tmp4 + '''; try { & ''' +
-      TDLPaths.Repo('tests\autotest\run_v160_viewhost_stage.ps1') + ''' -Repo ''' + Fx.P('bare-repo') + ''' } catch { }';
-    TDLProcess.Run(Pwsh, ['-NoProfile', '-Command', Cmd], Fx.Work);
-    var Left: TArray<string>:= TDirectory.GetDirectories(Tmp4, 'dl-viewstage-*');
-    FRec.Add('no dl-viewstage-* work dir is left behind after the runner dies', Length(Left) = 0, 'left: ' + string.Join(', ', Left));
+    // ---- 4 viewhost stage run leak
+    TDirectory.CreateDirectory(Fx.P('bare-repo'));   // no build\stage-engine.ps1: the run raises after it made its work folder
+    var StageWork: string:= '';
+    var Died: string:= '';
+    var StageRec: TC4Rec:= TC4Rec.Create;
+    try
+      try
+        RunViewhostStage(StageRec, Fx.P('bare-repo'), StageWork);
+      except
+        on E: Exception do
+          Died:= E.ClassName;
+      end;
+    finally
+      StageRec.Free;
+    end;
+    FRec.Add('no dl-viewstage-* work dir is left behind after the runner dies', (Died <> '') and (StageWork <> '') and not TDirectory.Exists(StageWork),
+      'died with "' + Died + '", work folder ' + StageWork);
   finally
     Fx.Free;
   end;

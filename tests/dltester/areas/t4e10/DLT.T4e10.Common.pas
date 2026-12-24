@@ -160,6 +160,23 @@ type
     function IndexProj(const pProject, pDb: string; const pExtra: array of string): TC4Res;
   end;
 
+  /// <summary>A private desktop of this window station: a child started on it (TT4e10Bg.CreateOn), and every process that
+  /// child starts, opens its windows there and never on the screen the user is working on.</summary>
+  /// <remarks>Free it after the children: Windows drops the desktop with its last user. Not thread-safe.</remarks>
+  TT4e10Desktop = class
+  strict private
+    FHandle: HDESK;
+    FName: string;
+  public
+    /// <summary>Makes a desktop with a name unique to this process and object.</summary>
+    /// <exception cref="EOSError">Windows refused the desktop.</exception>
+    constructor Create;
+    /// <summary>Closes this process's handle.</summary>
+    destructor Destroy; override;
+    /// <summary>The name TT4e10Bg.CreateOn takes.</summary>
+    property Name: string read FName;
+  end;
+
   /// <summary>A background child (Start-Process -PassThru): stdout to a file, stderr to the file + '.err'.</summary>
   /// <remarks>Destroy kills a child still running and closes the handles. Not thread-safe.</remarks>
   TT4e10Bg = class
@@ -173,6 +190,14 @@ type
     /// <param name="pOutFile">Stdout file.</param>
     /// <exception cref="EOSError">The child could not be started.</exception>
     constructor Create(const pExe: string; const pArgs: array of string; const pWorkDir, pOutFile: string);
+    /// <summary>Starts the child on a desktop of its own.</summary>
+    /// <param name="pDesktop">TT4e10Desktop.Name; empty = the desktop of this process.</param>
+    /// <param name="pExe">Executable.</param>
+    /// <param name="pArgs">Arguments (quoted as TDLProcess does).</param>
+    /// <param name="pWorkDir">Working folder.</param>
+    /// <param name="pOutFile">Stdout file.</param>
+    /// <exception cref="EOSError">The child could not be started.</exception>
+    constructor CreateOn(const pDesktop, pExe: string; const pArgs: array of string; const pWorkDir, pOutFile: string);
     /// <summary>Kills the child if it still runs; closes the handles.</summary>
     destructor Destroy; override;
     /// <summary>Whether the child has ended.</summary>
@@ -492,7 +517,28 @@ begin
   Result:= Run(A);
 end;
 
+constructor TT4e10Desktop.Create;
+begin
+  inherited Create;
+  FName:= 'dlt_' + GetCurrentProcessId.ToString + '_' + TPath.GetGUIDFileName;
+  FHandle:= CreateDesktop(PChar(FName), nil, nil, 0, GENERIC_ALL, nil);
+  if FHandle = 0 then
+    RaiseLastOSError;
+end;
+
+destructor TT4e10Desktop.Destroy;
+begin
+  if FHandle <> 0 then
+    CloseDesktop(FHandle);
+  inherited Destroy;
+end;
+
 constructor TT4e10Bg.Create(const pExe: string; const pArgs: array of string; const pWorkDir, pOutFile: string);
+begin
+  CreateOn('', pExe, pArgs, pWorkDir, pOutFile);
+end;
+
+constructor TT4e10Bg.CreateOn(const pDesktop, pExe: string; const pArgs: array of string; const pWorkDir, pOutFile: string);  // dl:ok data-clump@f195 -- REVIEWED 2026-12-23 PS26-03: the argument group is one child start; Create and CreateOn take it the way every child helper of the tester does
 begin
   inherited Create;
   var Sa: TSecurityAttributes;
@@ -514,6 +560,8 @@ begin
     Si.hStdInput:= 0;
     Si.hStdOutput:= HOut;
     Si.hStdError:= HErr;
+    if pDesktop <> '' then
+      Si.lpDesktop:= PChar(pDesktop);
     FillChar(FPi, SizeOf(FPi), 0);
     UniqueString(Cmd);
     if not CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, PChar(pWorkDir), Si, FPi) then

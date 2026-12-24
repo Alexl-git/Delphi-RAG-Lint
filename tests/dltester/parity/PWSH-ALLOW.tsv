@@ -4,13 +4,12 @@
 #   SUBJECT: the twin's subject is a PowerShell product script OUTSIDE tests\ (plan risk R6); subject = its repo path.
 #   PENDING: still to port; subject = the area whose slice removes the spawn. MAX-PENDING caps them: lower it, never raise it.
 # A row whose unit no longer names the exe fails as stale: delete the row (and lower MAX-PENDING) in the same commit.
-MAX-PENDING	32
+MAX-PENDING	31
 areas\t2o1\DLT.T2o1.ViewhostStage.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a fake repo
 areas\t4ds5\DLT.T4ds5.ThirdpartyHeadGuard.pas	SUBJECT	build\check-thirdparty-head.ps1	runs the third-party head check
 areas\t4e8\DLT.T4e8.ScoreCyclePlaybookSelftest.pas	SUBJECT	tools\score-cycle-playbook.ps1	runs the playbook scorer self-test
 areas\hyg\DLT.Hyg.Shards.pas	PENDING	hyg	runs tests\dltester\run_dltester.ps1 (retires with X01)
 areas\t2c1\DLT.T2c1.ConceptSearch.pas	PENDING	t2c1	runs tests\autotest\concept_search_drop_tables.ps1
-areas\t2o1\DLT.T2o1.Nits.pas	PENDING	t2o1	runs tests\autotest\run_v160_viewhost_stage.ps1
 areas\t3s2\DLT.T3s2.FpTailFacts.pas	PENDING	t3s2	runs tests\autotest\lib\OldEngineBelow.ps1
 areas\t3s2\DLT.T3s2.P1GuardDrift.pas	PENDING	t3s2	runs tests\autotest\run_extractor_version_guard.ps1 (G01 ports the guard)
 areas\t3s5\DLT.T3s5.X16CommentEditGuard.pas	PENDING	t3s5	runs fixtures\x16_part_a.ps1 and the version guards
