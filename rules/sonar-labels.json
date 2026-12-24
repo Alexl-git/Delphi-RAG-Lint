@@ -369,6 +369,7 @@
   "local-var-casing": {"type": "maintainability"},
   "locale-sensitive-conversion": {"type": "reliability"},
   "lock-empty-region": {"type": "reliability"},
+  "lock-on-shared-object": {"type": "reliability"},
   "lock-on-unsuitable-object": {"type": "reliability"},
   "lock-order-inversion": {"type": "reliability"},
   "lock-record-copied": {"type": "reliability"},

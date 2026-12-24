@@ -281,6 +281,7 @@ uses
   DRagLint.V210.SelfNil in '..\lint\v210\DRagLint.V210.SelfNil.pas',
   DRagLint.V210.NestedComment in '..\lint\v210\DRagLint.V210.NestedComment.pas',
   DRagLint.V210.DanglingElse in '..\lint\v210\DRagLint.V210.DanglingElse.pas',
+  DRagLint.V260.LockOnSelf in '..\lint\v260\DRagLint.V260.LockOnSelf.pas',
   DRagLint.V210.ReadOnlyWrite in '..\lint\v210\DRagLint.V210.ReadOnlyWrite.pas',
   DRagLint.V210.OnlyReraises in '..\lint\v210\DRagLint.V210.OnlyReraises.pas',
   DRagLint.V210.DocDeprecated in '..\lint\v210\DRagLint.V210.DocDeprecated.pas',

@@ -853,6 +853,8 @@ uses
   DLT.V240idesettings24.MalformedSettings in 'areas\v240idesettings24\DLT.V240idesettings24.MalformedSettings.pas',
   DLT.Area.V240pluginfix24 in 'areas\v240pluginfix24\DLT.Area.V240pluginfix24.pas',
   DLT.V240pluginfix24.Fixes in 'areas\v240pluginfix24\DLT.V240pluginfix24.Fixes.pas',
+  DLT.Area.V260newrule263 in 'areas\v260newrule263\DLT.Area.V260newrule263.pas',
+  DLT.V260newrule263.Rules in 'areas\v260newrule263\DLT.V260newrule263.Rules.pas',
   DLT.Area.V250idetheme25 in 'areas\v250idetheme25\DLT.Area.V250idetheme25.pas',
   DLT.Area.V250markerunusedfp25 in 'areas\v250markerunusedfp25\DLT.Area.V250markerunusedfp25.pas',
   DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas';
