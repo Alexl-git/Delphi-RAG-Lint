@@ -23,7 +23,8 @@
   "audience": "both",
   "verified": {
     "date": "2026-12-24",
-    "by": "alexanderl",
-    "build": "2.4.0"
+    "by": "ENGINE",
+    "build": "2.4.0",
+    "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
   }
 }
