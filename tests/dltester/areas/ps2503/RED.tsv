@@ -1,0 +1,1 @@
+TDLPs2503AutodocFixTest.TPs2503AutodocFixCheck	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments; rules\ and sqlite3.dll copied beside it)	83 of 83 cases failed (the first index leaves no DB); runner under the same stub: aborts at the first stamp read (sqlite open rc=14), exit 1, no PASS (PS25-03)

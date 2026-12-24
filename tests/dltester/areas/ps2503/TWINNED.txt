@@ -1,0 +1,2 @@
+# PS25-03 (2.5) -- tests\autotest runner retired into a DLTester twin (area ps2503); proof rows PARITY / RED here, AGREE in parity\AGREE.tsv
+run_v1531_AUTODOCFIX.ps1 -> DLT.Ps2503.AutodocFix   (83 tests, 1:1 with the runner labels; engine spawned, stamp edits through FireDAC SQLite instead of tests\DlSqlite.ps1) DELETED 2.5 PS25-03 (exe-mode AGREE PASS/PASS 83/83, same engine; RED: stub engine fails 83 of 83 in the twin, the runner aborts)
