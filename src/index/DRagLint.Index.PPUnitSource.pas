@@ -19,6 +19,9 @@ unit DRagLint.Index.PPUnitSource;
 //      unit's scope; '<type> = <v>' is a typed constant (declared, not a true
 //      constant); every other kind is declared. An unqualified uses name
 //      (SysUtils) matches its namespaced unit (System.SysUtils).
+//      A name not found there is absent only when a library DB holds the unit;
+//      otherwise nobody could know (pnkNoEvidence). Names the compiler declares
+//      itself (PAnsiChar) are in no source and no DB: COMPILER_INTRINSICS.
 //
 // THREAD-SAFETY: every lookup runs under one re-entrant lock (a scan recurses
 // into LookupInUnit on the same thread).
@@ -105,6 +108,9 @@ type
     FLibraryDbs : TArray<string>;
     FProjStores : TArray<ISymbolStore>;
     FLibStores  : TArray<ISymbolStore>;
+    { 2.6 DECLAREDIF26: lowercased names of the units the library DBs hold, each also under every
+      unscoped tail (web.httpapp, httpapp); nil until the first library miss. }
+    FLibUnits   : TDictionary<string, Boolean>;
     FStoresOpen : Boolean;
     FDepth      : Integer;
     FUnknownAnswers: Integer;
@@ -178,6 +184,16 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AskLibrary(const AUnit, AName: string): TAnswer;
+    /// <summary>True when a library DB holds the unit AUnit (scoped or unscoped name, any case), so a
+    /// name AskLibrary did not find in it is proven absent.</summary>
+    /// <param name="AUnit">The unit name as the uses clause spells it.</param>
+    /// <returns>False when no library DB lists a source file of that unit.</returns>
+    /// <remarks>Reads the file list of the library DBs once per resolver. Call under FLock.</remarks>
+    function LibraryHoldsUnit(const AUnit: string): Boolean;
+    /// <summary>True when the compiler of the profile's target declares AName in System itself.</summary>
+    /// <param name="AName">The plain name, any case.</param>
+    /// <returns>Names newer than Delphi 7 answer True for the current target only.</returns>
+    function IsCompilerIntrinsic(const AName: string): Boolean;
     /// <summary><!-- drag-lint:auto sum -->Evaluates a library constant's expression in
     /// its own unit's scope: names resolve in AUnitQName, then System.</summary>
     /// <param name="AUnitQName"><!-- drag-lint:auto type -->const string</param>
@@ -368,6 +384,7 @@ uses
   DRagLint.Core.Model,
   DRagLint.Core.Encoding,
   DRagLint.Storage.SQLite,
+  DRagLint.Preprocess.Profile,
   DRagLint.Preprocess;
 
 const
@@ -375,17 +392,30 @@ const
   // bounds a pathological (or cyclic) chain.
   MAX_EVAL_DEPTH = 16;
   SYSTEM_UNIT = 'System';
-  { 2.3 DECLFIX23: names the compiler declares in System that System.pas never spells out. A walk that
-    answers System from its source must not read them as absent: IF not Declared(PAnsiChar). }
+  { 2.3 DECLFIX23, 2.6 DECLAREDIF26: names the compiler declares in System that System.pas never spells
+    out, so neither its source nor the library DB holds them: IF not Declared(PAnsiChar). Measured with
+    dcc32 / dcc64 37.0 (IF Declared per name) against the symbols of the library index. Every compiler
+    with IF expressions has these. }
   COMPILER_INTRINSICS: TArray<string> = [
     'Byte', 'ShortInt', 'SmallInt', 'Word', 'Integer', 'Cardinal', 'LongInt', 'LongWord', 'Int64',
-    'UInt64', 'NativeInt', 'NativeUInt', 'FixedInt', 'FixedUInt', 'Boolean', 'ByteBool', 'WordBool',
-    'LongBool', 'Char', 'AnsiChar', 'WideChar', 'PChar', 'PAnsiChar', 'PWideChar', 'String',
-    'AnsiString', 'WideString', 'UnicodeString', 'ShortString', 'Real', 'Real48', 'Single', 'Double',
-    'Extended', 'Comp', 'Currency', 'Pointer', 'Variant', 'OleVariant', 'Text', 'Abs', 'Addr',
-    'Assigned', 'Chr', 'Concat', 'Copy', 'Dec', 'Default', 'Delete', 'Dispose', 'Exclude', 'Exit',
-    'Finalize', 'High', 'Inc', 'Include', 'Initialize', 'Insert', 'Length', 'Low', 'New', 'Odd', 'Ord',
-    'Pred', 'Round', 'SetLength', 'SizeOf', 'Succ', 'Trunc', 'TypeInfo', 'Write', 'Writeln'];
+    'Boolean', 'ByteBool', 'WordBool', 'LongBool', 'Char', 'AnsiChar', 'WideChar', 'PChar', 'PAnsiChar',
+    'PWideChar', 'String', 'AnsiString', 'WideString', 'ShortString', 'OpenString', 'Real', 'Real48',
+    'Single', 'Double', 'Extended', 'Comp', 'Currency', 'Pointer', 'Variant', 'OleVariant', 'Text',
+    'TextFile', 'True', 'False', 'MaxInt', 'MaxLongint', 'CompilerVersion', 'Abs', 'Addr', 'Append',
+    'Assert', 'Assign', 'AssignFile', 'Assigned', 'BlockRead', 'BlockWrite', 'Break', 'Chr', 'Close',
+    'CloseFile', 'Concat', 'Continue', 'Copy', 'Dec', 'Delete', 'Dispose', 'Eof', 'Eoln', 'Erase',
+    'Exclude', 'Exit', 'Fail', 'FilePos', 'FileSize', 'FillChar', 'Finalize', 'FreeMem', 'GetDir',
+    'GetMem', 'Halt', 'Hi', 'High', 'Inc', 'Include', 'Initialize', 'Insert', 'Length', 'Lo', 'Low', 'New',
+    'Odd', 'Ord', 'Pi', 'Pred', 'Ptr', 'Read', 'Readln', 'ReallocMem', 'Rename', 'Reset', 'Rewrite',
+    'Round', 'RunError', 'Seek', 'SeekEof', 'SeekEoln', 'SetLength', 'SetString', 'SetTextBuf', 'SizeOf',
+    'Slice', 'Sqr', 'Str', 'Succ', 'Swap', 'Trunc', 'Truncate', 'TypeInfo', 'TypeOf', 'Val',
+    'VarArrayRedim', 'VarCast', 'VarClear', 'VarCopy', 'Write', 'Writeln'];
+  { The same, added after Delphi 7: answered for the current target only. For an older target a miss
+    stays a miss (IF not Declared(UnicodeString) shims are written for exactly those compilers). }
+  COMPILER_INTRINSICS_NEWER: TArray<string> = [
+    'UInt64', 'NativeInt', 'NativeUInt', 'FixedInt', 'FixedUInt', 'UnicodeString', 'Extended80',
+    'AtomicCmpExchange', 'AtomicDecrement', 'AtomicExchange', 'AtomicIncrement', 'Default', 'GetTypeKind',
+    'HasWeakRef', 'IsConstValue', 'IsManagedType', 'MulDivInt64', 'NameOf', 'ReturnAddress', 'TypeHandle'];
 
 constructor TPPUnitSourceResolver.Create(const AProfile: TDefineProfile; const ASearchPaths, AProjectDbs, ALibraryDbs: TArray<string>);
 begin
@@ -414,6 +444,7 @@ begin
   FProjStores:= nil;
   FLibStores := nil;
   FAnswers.Free;
+  FLibUnits.Free;
   FScanDeps.Free;
   FScanStack.Free;
   FInProgress.Free;
@@ -617,6 +648,38 @@ begin
   end;
 end;
 
+function TPPUnitSourceResolver.LibraryHoldsUnit(const AUnit: string): Boolean;
+begin
+  if FLibUnits = nil then
+  begin
+    FLibUnits:= TDictionary<string, Boolean>.Create;
+    for var S: ISymbolStore in FLibStores do
+    begin
+      for var Stamp: TFileStamp in S.GetAllFileStamps do
+      begin
+        if not SameText(ExtractFileExt(Stamp.Path), '.pas') then Continue;
+        var Tail: string:= LowerCase(TPath.GetFileNameWithoutExtension(Stamp.Path));
+        FLibUnits.AddOrSetValue(Tail, True);
+        while Tail.Contains('.') do
+        begin
+          Tail:= Copy(Tail, Pos('.', Tail) + 1, MaxInt);
+          FLibUnits.AddOrSetValue(Tail, True);
+        end;
+      end;
+    end;
+  end;
+  Result:= FLibUnits.ContainsKey(LowerCase(AUnit));
+end;
+
+function TPPUnitSourceResolver.IsCompilerIntrinsic(const AName: string): Boolean;
+var
+  Target: Integer;
+begin
+  Result:= MatchText(AName, COMPILER_INTRINSICS);
+  if Result or not MatchText(AName, COMPILER_INTRINSICS_NEWER) then Exit;
+  Result:= FNumeric.TryGetValue('compilerversion', Target) and (Target >= DEFAULT_COMPILER_VERSION);
+end;
+
 function TPPUnitSourceResolver.LookupInUnit(const AUnit, AName: string; out AValue: TPPValue): TPPNameKind;
 var
   Key, Path: string;
@@ -649,7 +712,7 @@ begin
       Decls:= Scan(Key, Path);
       if not Decls.TryGetValue(LowerCase(AName), D) then
       begin
-        if SameText(AUnit, SYSTEM_UNIT) and MatchText(AName, COMPILER_INTRINSICS) then
+        if SameText(AUnit, SYSTEM_UNIT) and IsCompilerIntrinsic(AName) then
         begin
           Result:= pnkDeclared;
         end;
@@ -670,6 +733,13 @@ begin
     if not FAnswers.TryGetValue(Key + '.' + LowerCase(AName), A) then
     begin
       A:= AskLibrary(AUnit, AName);
+      { 2.6 DECLAREDIF26: a library miss proves absence only in a unit the library holds, and never for
+        a name the compiler declares itself. }
+      if A.Kind = pnkUnknown then
+      begin
+        if SameText(AUnit, SYSTEM_UNIT) and IsCompilerIntrinsic(AName) then A.Kind:= pnkDeclared
+        else if not LibraryHoldsUnit(AUnit) then A.Kind:= pnkNoEvidence;
+      end;
       FAnswers.AddOrSetValue(Key + '.' + LowerCase(AName), A);
     end;
     AValue:= A.Value;

@@ -1017,6 +1017,8 @@ uses
   DLT.V260attrcol26.StartCol in 'areas\v260attrcol26\DLT.V260attrcol26.StartCol.pas',
   DLT.Area.V260addredge26 in 'areas\v260addredge26\DLT.Area.V260addredge26.pas',
   DLT.V260addredge26.AddressSites in 'areas\v260addredge26\DLT.V260addredge26.AddressSites.pas',
+  DLT.Area.V260declaredif26 in 'areas\v260declaredif26\DLT.Area.V260declaredif26.pas',
+  DLT.V260declaredif26.ProjectDeclared in 'areas\v260declaredif26\DLT.V260declaredif26.ProjectDeclared.pas',
   DLT.Area.V260idxfacts26 in 'areas\v260idxfacts26\DLT.Area.V260idxfacts26.pas',
   DLT.V260idxfacts26.Facts in 'areas\v260idxfacts26\DLT.V260idxfacts26.Facts.pas',
   DLT.Area.V260atassign26 in 'areas\v260atassign26\DLT.Area.V260atassign26.pas',

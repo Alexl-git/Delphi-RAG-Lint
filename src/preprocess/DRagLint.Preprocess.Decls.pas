@@ -81,8 +81,8 @@ type
     /// <param name="AName">The bare symbol name.</param>
     /// <param name="AValue">The value when pnkConst is returned.</param>
     /// <returns>pnkUnknown, pnkDeclared or pnkConst (see TPPNameKind); pnkNoEvidence (2.3
-    /// DECLFIX23) when AUnit has no source and no library DB could be asked, so a miss in it
-    /// proves nothing.</returns>
+    /// DECLFIX23, 2.6 DECLAREDIF26) when AUnit has no source and no library DB holds it, so a miss in
+    /// it proves nothing.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Core.Indexer.TRecordingUnitSource.LookupInUnit (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TCountingUnitSource.LookupInUnit (DRagLint.Index.Closure.pas), DRagLint.Preprocess.PreprocessWithSites (DRagLint.Preprocess.pas)</para>
