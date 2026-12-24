@@ -31,5 +31,6 @@ Classes as in KNOWN-ISSUES-2.4: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | Generated Save of a CHAR / VARCHAR CHARACTER SET OCTETS column fails in the legacy form, and Load by such a key in both forms (-338, `.AsString`); in the `current` form it saves without an error but the text read back is wrong. | DESIGN | Same 2.6 item. |
 | Generated Save (both save forms) of a VARBINARY(n) column fails (-338, ftVarBytes to ftBytes in SetBytes). BINARY(n) works. | DESIGN | Same 2.6 item; SetBytes is the project's own routine. |
 | A server unit whose KEY is NUMERIC, DECIMAL, DECFLOAT, INT128 (`.AsBCD`) or BINARY(n > 1) / VARBINARY (`.AsByte`) does not compile; Load by a BINARY(1) key typed Byte fails (-338, `.AsByte`). | DESIGN | Same 2.6 item. |
+| `index --all` with two manifest sections that share one database is not reliable: with --rebuild the second section clears the rows of the first (--jobs 1), or is refused by the index lock (parallel, exit 1); with `dedupAgainst` inside the same database, files are evicted without a message. | DESIGN | Use one database per section, or index the sections one by one without --rebuild. Fixed in 2.6. |
 | LspClient.pas is at the unit-too-large limit (2000 lines). | DESIGN | Split in 2.6. |
 | The re-index hint after an ambiguity fix (AMBIGHINT25) has no registry entry and no --help line. | DESIGN | ENGINE, 2.6. |
