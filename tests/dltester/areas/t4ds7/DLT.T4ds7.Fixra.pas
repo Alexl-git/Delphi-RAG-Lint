@@ -43,10 +43,10 @@ uses
   System.Generics.Collections;
 
 /// <summary>The native extractor version guard on a staged tree: its red checks and their number; pLine receives the baseline line of that tree.</summary>
-function RunGuard(const pStage: string; out pRed: Integer; out pLine: string): string;
+function RunGuard(const pStage: string; out pFailures: Integer; out pLine: string): string;
 begin
   var V, H: string;
-  pRed:= ExtractorGuardRun(pStage, V, H, Result);
+  pFailures:= ExtractorGuardRun(pStage, V, H, Result);
   pLine:= V + '|' + H;
 end;
 function AtLine(const pAll: TArray<TTwinFind>; pLine: Integer): TArray<TTwinFind>;
