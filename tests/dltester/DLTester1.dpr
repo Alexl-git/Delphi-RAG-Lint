@@ -985,6 +985,8 @@ uses
   DLT.V250app2regex25.BigNames in 'areas\v250app2regex25\DLT.V250app2regex25.BigNames.pas',
   DLT.Area.V250ormdatesave25 in 'areas\v250ormdatesave25\DLT.Area.V250ormdatesave25.pas',
   DLT.V250ormdatesave25.RoundTrip in 'areas\v250ormdatesave25\DLT.V250ormdatesave25.RoundTrip.pas',
+  DLT.Area.V250ormblobsave25 in 'areas\v250ormblobsave25\DLT.Area.V250ormblobsave25.pas',
+  DLT.V250ormblobsave25.RoundTrip in 'areas\v250ormblobsave25\DLT.V250ormblobsave25.RoundTrip.pas',
   DLT.Area.V250ormdefts25 in 'areas\v250ormdefts25\DLT.Area.V250ormdefts25.pas',
   DLT.V250ormdefts25.Defaults in 'areas\v250ormdefts25\DLT.V250ormdefts25.Defaults.pas',
   DLT.Area.V250ormddl25 in 'areas\v250ormddl25\DLT.Area.V250ormddl25.pas',

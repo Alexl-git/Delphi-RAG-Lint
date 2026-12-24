@@ -254,13 +254,18 @@ without a hash as generator output and replaces it (on a copy of a production co
 REFUSED region). `current` is TableTools
 2026-05-19: `.Value`, `.AsWideMemo` (FB-338), `Set1Byte` for an enum, `Clear` when the timestamp `Year = 0`.
 
-**DATE and TIME columns (2.5).** The generated query is prepared before its parameters are set, so FireDAC has already typed a
-`DATE` / `TIME` parameter. Region 9 therefore writes `QRYSave.Params[n].Value:= Obj.X` for such a column in both save forms,
-and regions 8 / 8K write `QRYLoad.ParamByName('X').Value:= Obj.X` for such a key. Up to 2.4 the line was `.AsDateTime:=`, which
-changes the type, and every Save of the table (and every Load by such a key) failed with FireDAC `-338 Param type changed`.
-`update-orm` reads that older line in a region without a hash as generator output and replaces it. The column needs its
-`FIELD_TYPE` (12, 13 or 28) in the repository, which `seed-fb` and `import-fb` write; without it the line stays
-`.AsDateTime:=`. A NULL still loads as 0 and is saved as the none date `1899-12-30` / `00:00:00`.
+**DATE, TIME, SMALLINT and text BLOB columns (2.5).** The generated query is prepared before its parameters are set, so FireDAC
+has already typed each parameter. Region 9 therefore writes `QRYSave.Params[n].Value:= Obj.X` for a `DATE`, `TIME` or
+`SMALLINT` column in both save forms, and `QRYSave.Params[n].Value:= Obj.X.Text` for a text BLOB in the legacy form (`current`
+keeps `.AsWideMemo`); regions 8 / 8K write `QRYLoad.ParamByName('X').Value:= Obj.X` for such a key.
+A `SMALLINT` line has a check before it that raises `ERangeError` for a number outside -32768 .. 32767, because FireDAC would
+cut the number without an error. Up to 2.4 the legacy lines
+were `.AsDateTime:=`, `.AsInteger:=` and `.AsString:=`, which change the type, and every Save of the table (and every Load by such a key) failed with FireDAC
+`-338 Param type changed`. `update-orm` reads those older lines in a region without a hash as
+generator output and replaces them; another accessor written by hand (`.AsMemo:=`) stays hand code and is reported as REFUSED.
+The column needs its `FIELD_TYPE` (7, 12, 13, 28 or 261) in the repository, which `seed-fb` and `import-fb` write; without it the
+line keeps the old accessor. A NULL date still loads as 0 and is saved as the none date `1899-12-30` / `00:00:00`. Column types
+whose generated Save still fails are listed in `tests/dltester/KNOWN-ISSUES-2.5.md`.
 
 **Date and time defaults (2.5).** Region 3 (`Initialize`) of `u<T>.PAS` writes an ISO column or domain default as a constant
 that no Windows date format changes: `'1899-12-30'` is `0`, `'2026-01-02 03:04:05'` is
