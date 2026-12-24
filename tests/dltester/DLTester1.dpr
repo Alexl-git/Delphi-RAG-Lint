@@ -855,7 +855,10 @@ uses
   DLT.V240pluginfix24.Fixes in 'areas\v240pluginfix24\DLT.V240pluginfix24.Fixes.pas',
   DLT.Area.V250idetheme25 in 'areas\v250idetheme25\DLT.Area.V250idetheme25.pas',
   DLT.Area.V250markerunusedfp25 in 'areas\v250markerunusedfp25\DLT.Area.V250markerunusedfp25.pas',
-  DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas';
+  DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas',
+  DLT.Area.Ps2606b in 'areas\ps2606b\DLT.Area.Ps2606b.pas',
+  DLT.Ps2606b.GeneratedOutputCurrent in 'areas\ps2606b\DLT.Ps2606b.GeneratedOutputCurrent.pas',
+  DLT.Ps2606b.GuardCwdHygiene in 'areas\ps2606b\DLT.Ps2606b.GuardCwdHygiene.pas';
 
 const
   EXIT_FAILED = 1;
