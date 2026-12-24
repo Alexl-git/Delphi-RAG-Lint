@@ -65,7 +65,7 @@ end;
 function BuildStemMap(const AStore: ISymbolStore): TStemMap;
 begin
   Result:= TStemMap.Create;
-  for var Id: Int64 in AStore.GetAllFileIds do
+  for var Id: Int64 in AStore.GetUnitFileIds do
   begin
     var Path: string:= AStore.GetFilePath(Id);
     var Ext: string:= LowerCase(ExtractFileExt(Path));

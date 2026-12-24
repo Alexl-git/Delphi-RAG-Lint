@@ -912,6 +912,8 @@ uses
   DLT.V250doffingerprint25.CfgFreshness in 'areas\v250doffingerprint25\DLT.V250doffingerprint25.CfgFreshness.pas',
   DLT.Area.V250libnonunit25 in 'areas\v250libnonunit25\DLT.Area.V250libnonunit25.pas',
   DLT.V250libnonunit25.NonUnitWalk in 'areas\v250libnonunit25\DLT.V250libnonunit25.NonUnitWalk.pas',
+  DLT.Area.V250libbind25 in 'areas\v250libbind25\DLT.Area.V250libbind25.pas',
+  DLT.V250libbind25.UnitTarget in 'areas\v250libbind25\DLT.V250libbind25.UnitTarget.pas',
   DLT.Area.V250idxguard25 in 'areas\v250idxguard25\DLT.Area.V250idxguard25.pas',
   DLT.V250idxguard25.Guards in 'areas\v250idxguard25\DLT.V250idxguard25.Guards.pas',
   DLT.Area.V250idxmidfp25 in 'areas\v250idxmidfp25\DLT.Area.V250idxmidfp25.pas',

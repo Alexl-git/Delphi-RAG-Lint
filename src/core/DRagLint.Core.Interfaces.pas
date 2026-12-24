@@ -1151,6 +1151,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GetAllFileIds: TArray<Int64>                                                  ; { v0.43: for cycles / cross-file scans }
+    /// <summary>GetAllFileIds without the .pas files MarkNonUnit marked: the rows a unit NAME may be looked up in.</summary>
+    /// <returns>files.id in GetAllFileIds order; empty for an empty index.</returns>
+    /// <remarks>A folder / library walk keeps the files row of a non-unit (a template, a script sample:
+    /// DRagLint.Index.NonUnit) and stores no symbols from it. A map from file stem to file must be built from this
+    /// list, else such a file takes the place of the real unit of that name, or stands for a unit that is not indexed
+    /// (2.5 LIBBIND25). A real unit without symbols (a failed parse) is returned, and so is every other extension.</remarks>
+    function GetUnitFileIds: TArray<Int64>;
     /// <summary>Path + recorded mtime for every indexed file, in ONE query.</summary>
     /// <returns>One entry per row of `files`, unordered. Empty for an empty index.</returns>
     /// <remarks>
@@ -3893,6 +3900,16 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure PutIncVariants(const AToken: TFileTxToken; const ARows: TArray<TIncVariantRow>);
+    /// <summary>True when the last parse of the file marked it as a non-unit (MarkNonUnit).</summary>
+    /// <param name="AFileId">files.id.</param>
+    /// <returns>False for an unknown id and for an index built before the mark existed.</returns>
+    function IsNonUnitFile(AFileId: Int64): Boolean;
+    /// <summary>2.5 LIBBIND25: marks the open file as a non-unit (DRagLint.Index.NonUnit), so no unit name binds to it,
+    /// and removes what an earlier parse stored for it (uses entries, literals, settings, every other per-file row).</summary>
+    /// <param name="AToken">The file's open tx; supplies file_id.</param>
+    /// <param name="AKind">The kind text (NonUnitKindText).</param>
+    /// <remarks>Called inside the file tx. OpenFileTx removes the mark, so every parse decides again.</remarks>
+    procedure MarkNonUnit(const AToken: TFileTxToken; const AKind: string);
     /// <summary>1.52 EXTINC: every current host of an include (file_includes) with the context
     /// hash stored for it by the include's last parse.</summary>
     /// <param name="AIncPath">Absolute path of the include (compared case-insensitively).</param>
