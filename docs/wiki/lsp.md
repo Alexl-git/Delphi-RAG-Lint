@@ -205,6 +205,27 @@ CLI+internal: the plugin starts this process itself, from
 launches the `lsp` server automatically as a background stdio process, not
 via a user-facing command.
 
+## Messages the server sends, and where RAD Studio shows them
+
+The server reports a configuration problem as `window/showMessage` (`window/logMessage` for a plain note).
+Since 2.5 the RAD Studio plugin writes each text to its log (About > Open Plugin Log) and puts the ones you can act on in the
+IDE's Messages pane too. Never a dialog box, and the same text only once per IDE session per project.
+
+| Message | Level | In RAD Studio |
+|---|---|---|
+| `no library index for platform ...` | warning | Messages pane + log |
+| `re-index of ... failed`, `... answers may be incomplete` (index not resolved) | warning | Messages pane + log |
+| invalid target compiler, linted at the default target | warning | Messages pane + log |
+| `settings ignored: ...` ([[project-settings]]) | warning | Messages pane + log, every time the server sends it |
+| `no project is known for ...` | info | Messages pane + log |
+| `... has no index here ...` (with the `index` command to run) | info | Messages pane + log |
+| `re-index in progress for ...` (ends by itself) | warning | log |
+| a stale `.dlcontext.json` (the `.dproj` is read instead) | warning | log |
+| `using the ... library from context defaults` | warning | log |
+| `no platform is known for ...`, `... belongs to several projects` | info | log |
+| `libraryDb ... not found; using ...` (`window/logMessage`) | info | log |
+
+A warning not in this table goes to the Messages pane, another info text to the log.
 ## What it needs
 
 An index IS required. The project's DB lives at
