@@ -81,7 +81,7 @@ begin
   Result:= nil;
   for var L: string in pLines do
   begin
-    var M: TMatch:= TRegEx.Match(L, '^PLAN shard=(\S+) argv=(.*)$');
+    var M: TMatch:= TRegEx.Match(L, '^PLAN shard=(\S+) cap=\d+ argv=(.*)$');
     if M.Success then
     begin
       var S: TShard;

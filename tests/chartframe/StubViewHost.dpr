@@ -23,6 +23,7 @@ uses
   , System.JSON
   , System.Classes
   , DragLint.Plugin.ChartHost in '..\..\src\delphi-plugin\DragLint.Plugin.ChartHost.pas'
+  , DragLint.Plugin.ThemeHook in '..\..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas'
   , DRagLint.Core.JobObject in '..\..\src\core\DRagLint.Core.JobObject.pas'
   ;
 
