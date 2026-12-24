@@ -1067,14 +1067,14 @@ const
 
 /// <summary>True when the command line's verb takes --save (2.6 KNOWN26).</summary>
 /// <param name="AVerb">The verb, ParamStr(1).</param>
-/// <returns>True for compare, metrics, repo gen-orm, repo update-orm and repo gen-dataservice; every other verb ignored the switch
+/// <returns>True for compare, metrics, repo ddl, repo gen-orm, repo update-orm and repo gen-dataservice; every other verb ignored the switch
 /// without a word, so ParseArgs refuses it there.</returns>
 function SaveFlagTaken(const AVerb: string): Boolean;
 begin
   Result:= MatchText(AVerb, ['compare', 'metrics']);
   if SameText(AVerb, 'repo') then
     for var K: Integer:= 2 to ParamCount do
-      Result:= Result or MatchText(ParamStr(K), ['gen-orm', 'update-orm', 'gen-dataservice']);
+      Result:= Result or MatchText(ParamStr(K), ['ddl', 'gen-orm', 'update-orm', 'gen-dataservice']);
 end;
 
 /// <summary>Prints the own help of a menu verb (menu-tree --help / menu-drift --help): the `help` line of its surface in features\entries\menu-tree.json, not the global banner.</summary>
@@ -2283,7 +2283,7 @@ begin
     else if A = '--save' then
     begin
       if not SaveFlagTaken(Result.Command) then
-        raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A + ' (only compare, metrics, repo gen-orm, repo update-orm and repo gen-dataservice take it)');
+        raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A + ' (only compare, metrics, repo ddl, repo gen-orm, repo update-orm and repo gen-dataservice take it)');
       Result.CompareSave:= True;
     end
     else if A = '--update-doc' then Result.UpdateDoc:= True
