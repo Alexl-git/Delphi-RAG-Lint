@@ -61,6 +61,7 @@ const
   PING_COUNT = '120';
   HOST_REL = 'src\tools\view-host\Win64\Debug\drag-lint-view.exe';
   HOST_DPROJ = 'src\tools\view-host\drag-lint-view.dproj';
+  VIEW_EXE = 'drag-lint-view.exe';
   HOST_ENV = 'DLTESTER_VIEW_HOST_EXE';
   LAD_ENV = 'LOCALAPPDATA';
   UDF_DELETE_TRIES = 150;  // 200 ms apart
@@ -586,10 +587,10 @@ begin
       var H2: string:= TPath.Combine(Vh.Work, 'host-noloader');
       TDirectory.CreateDirectory(H1);
       TDirectory.CreateDirectory(H2);
-      TFile.Copy(Host, TPath.Combine(H1, 'drag-lint-view.exe'), True);
-      TFile.Copy(Host, TPath.Combine(H2, 'drag-lint-view.exe'), True);
+      TFile.Copy(Host, TPath.Combine(H1, VIEW_EXE), True);
+      TFile.Copy(Host, TPath.Combine(H2, VIEW_EXE), True);
       TFile.Copy(Loader, TPath.Combine(H1, 'WebView2Loader.dll'), True);
-      Vh.HostA:= TPath.Combine(H1, 'drag-lint-view.exe');
+      Vh.HostA:= TPath.Combine(H1, VIEW_EXE);
       var A: string:= TPath.Combine(Vh.Work, 'a.html');
       var PageA: string:= '<!doctype html><html><head><meta charset="utf-8"><title>A</title></head><body style="margin:0">' +
         '<a id="row" href="draglint://open?file=C%3A%5Cx%5CU.pas&amp;line=42">row U.pas:42</a><script>' + BRIDGE +
@@ -608,11 +609,11 @@ begin
       // Somebody else's viewer: same image name, own folder, not registered with Vh.
       var Outside: string:= TPath.Combine(Vh.Work, 'outside');
       TDirectory.CreateDirectory(Outside);
-      TFile.Copy(Host, TPath.Combine(Outside, 'drag-lint-view.exe'), True);
+      TFile.Copy(Host, TPath.Combine(Outside, VIEW_EXE), True);
       TFile.Copy(Loader, TPath.Combine(Outside, 'WebView2Loader.dll'), True);
-      var Other: TT4e10Bg:= Vh.Start(TPath.Combine(Outside, 'drag-lint-view.exe'), ['--bundle', A], 'outside');
+      var Other: TT4e10Bg:= Vh.Start(TPath.Combine(Outside, VIEW_EXE), ['--bundle', A], 'outside');
       try
-        UsageChecks(FRec, Vh, A, TPath.Combine(H2, 'drag-lint-view.exe'), Vh.Work);
+        UsageChecks(FRec, Vh, A, TPath.Combine(H2, VIEW_EXE), Vh.Work);
         HostModeChecks(FRec, Vh, A, Bdir, Vh.Work);
         ParentChecks(FRec, Vh, A);
         WatchChecks(FRec, Vh, A);

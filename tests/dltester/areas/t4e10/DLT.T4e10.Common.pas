@@ -168,7 +168,7 @@ type
     FHandle: HDESK;
     FName: string;
   public
-    /// <summary>Makes a desktop with a name unique to this process and object.</summary>
+    /// <summary>Constructor: creates a desktop with a name unique to this process and object.</summary>
     /// <exception cref="EOSError">Windows refused the desktop.</exception>
     constructor Create;
     /// <summary>Closes this process's handle.</summary>
