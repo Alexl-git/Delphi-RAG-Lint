@@ -4198,6 +4198,29 @@ begin
   if not HasBranch then Result:= '';
 end;
 
+{ 2.6 ATTRCOL26: moves the start column of the field / property symbol ASymIdx past the attribute lists (and
+  comments) in front of it: `[Mapped] Tag: Integer` starts at Tag and `[Mapped] property P` at `property`, the token
+  a member without an attribute starts at. Rename and the naming fixes look for the name from there. Only the COLUMN
+  moves: when the attribute has a line of its own the symbol keeps the declaration's start, line and column, because
+  doc-comment attribution reads that line. Guard: DLTester DLT.V260attrcol26.StartCol. }
+procedure StartPastAttributes(const ANode: TTSNode; const AState: TWalkState; ASymIdx: Integer);
+var
+  I    : Integer;
+  Child: TTSNode;
+  Sym  : TSymbol;
+begin
+  for I:= 0 to ANode.ChildCount - 1 do
+  begin
+    Child:= ANode.Child(I);
+    if (Child.NodeType = 'rttiAttributes') or (Child.NodeType = 'comment') then Continue;
+    if (I = 0) or (Child.StartPoint.row <> ANode.StartPoint.row) then Exit;
+    Sym:= AState.Symbols[ASymIdx];
+    Sym.StartCol:= NodeStartCharCol(Child, AState.Source);
+    AState.Symbols[ASymIdx]:= Sym;
+    Exit;
+  end;
+end;
+
 { 1.56 EXT-A1 (B2): the tag of `case Tag: T of` is a real field of the record and had no symbol
   row. Emits it as skField (range = the tag identifier, signature = the tag type) with
   variant_tag = 1; a tagless part (`case Integer of`) emits nothing. The caller still recurses,
@@ -4929,6 +4952,7 @@ begin
       begin
         FFirstIdx  := FIdx;
         FFirstQName:= FQName;
+        StartPastAttributes(ANode, AState, FIdx);
       end;
       FFirst:= False;
     end;
@@ -4971,8 +4995,9 @@ begin
         else PAccess:= ''; // bare redeclaration -> NULL -> inherits ancestor's accessors
         var PDirs:= PropImplementsDirective(ANode, AState.Source);
         if PDirs = '' then PDirs:= PropIndexDirectives(ANode); { E-RENAME-RESIDUE }
-        AState.Emit(skProperty, PName, PQName, AParentSymbolIdx, ANode, TypeTextOf(ANode, AState.Source), AState.CurrentVisibility, '', False, False, PAccess,
-                    PDirs, AState.CurrentVisExplicit); { v22: same reasoning as the field emit above }
+        var PIdx: Integer:= AState.Emit(skProperty, PName, PQName, AParentSymbolIdx, ANode, TypeTextOf(ANode, AState.Source), AState.CurrentVisibility, '', False,
+                               False, PAccess, PDirs, AState.CurrentVisExplicit); { v22: same reasoning as the field emit above }
+        StartPastAttributes(ANode, AState, PIdx);
       end;
     end;
     EmitPropertySpecRefs(ANode, AState, AParentQualifiedName); { E-PARSER-NOREFS }
@@ -5936,8 +5961,9 @@ end;
   WHICH SYMBOL IT DECORATES. The list hangs off the declaration node it decorates (declType,
   declProc, declField, declArg, declProp ...). The target is the EARLIEST symbol that starts
   inside that declaration, at or after the list -- or exactly at the declaration's own start,
-  which is where a routine / type / field symbol begins when the attribute precedes it (so a
-  second stacked list `[A] [B]` still reaches it). Members of a decorated class start later
+  which is where a routine / type symbol, and a field / property whose attribute has a line of
+  its own, begins (so a second stacked list `[A] [B]` still reaches it; a field / property on
+  the attribute's line starts past the lists, see StartPastAttributes). Members of a decorated class start later
   than the class, so the class wins. Further names of the same declaration (`[Weak] A, B:
   TObject`, `const [Ref] A, B`) share the target's parent, kind and line and get a row each.
   No symbol (a local variable, an implementation-header parameter) = SymbolIdx -1.
@@ -5971,15 +5997,16 @@ var
     Result:= nil;
     Decl:= AList.Parent;
     if Decl.IsNull then Exit;
+    { CHARACTER columns, as the symbols carry: `[A('<non-ASCII>')] [B] X` puts [B] further right in bytes than X in characters. }
     P := AList.StartPoint;
     LL:= Integer(P.Row) + 1;
-    LC:= Integer(P.Column) + 1;
+    LC:= NodeStartCharCol(AList, ASource);
     P := Decl.StartPoint;
     DL:= Integer(P.Row) + 1;
-    DC:= Integer(P.Column) + 1;
+    DC:= NodeStartCharCol(Decl, ASource);
     P := Decl.EndPoint;
     EL:= Integer(P.Row) + 1;
-    EC:= Integer(P.Column) + 1;
+    EC:= NodeEndCharCol(Decl, ASource);
     Best:= -1;
     for I:= 0 to High(ASymbols) do
     begin

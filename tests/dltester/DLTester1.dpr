@@ -997,6 +997,8 @@ uses
   DLT.V250ambighint25.Hint in 'areas\v250ambighint25\DLT.V250ambighint25.Hint.pas',
   DLT.Area.V250workspaceidx25 in 'areas\v250workspaceidx25\DLT.Area.V250workspaceidx25.pas',
   DLT.V250workspaceidx25.Index in 'areas\v250workspaceidx25\DLT.V250workspaceidx25.Index.pas',
+  DLT.Area.V260attrcol26 in 'areas\v260attrcol26\DLT.Area.V260attrcol26.pas',
+  DLT.V260attrcol26.StartCol in 'areas\v260attrcol26\DLT.V260attrcol26.StartCol.pas',
   DLT.Area.V250lspstderr25 in 'areas\v250lspstderr25\DLT.Area.V250lspstderr25.pas',
   DLT.V250lspstderr25.Fixes in 'areas\v250lspstderr25\DLT.V250lspstderr25.Fixes.pas',
   DragLint.Plugin.LspNotices in '..\..\src\delphi-plugin\DragLint.Plugin.LspNotices.pas',
