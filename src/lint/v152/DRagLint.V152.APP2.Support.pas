@@ -232,32 +232,113 @@ begin
   Result:= TRegEx.IsMatch(Copy(AMasked, Start, AIndex - Start + 1), '\b(?:procedure|function)\s+\z', [roIgnoreCase]);
 end;
 
+type
+  /// <summary>One name hit of FindNameHits: 0-based Index / Length of the whole match (qualifier included).</summary>
+  TApp2NameHit = record
+    Index    : Integer;
+    Length   : Integer;
+    Qualifier: string;
+    Name     : string;
+  end;
+
+function IsWordChar(AChar: Char): Boolean;
+begin
+  Result:= CharInSet(AChar, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+end;
+
+/// <summary>2.5 APP2REGEX25: the identifier chains of AText whose last word, or a word after a dot of the chain, is a
+/// key of ANames (lower case) -- exactly what the former alternation regex
+/// (?<![\w\.])(?:(?<q>[A-Za-z_][\w\.]*)\.)?(?<n>a|b|..)\b matched, without building a regex from the name
+/// list: with thousands of names that pattern passed PCRE's 64 KB limit ("regular expression is too large") and the
+/// whole project check was skipped.</summary>
+/// <param name="AText">Masked program source.</param>
+/// <param name="ANames">Lower-case names to find; never nil.</param>
+/// <returns>One hit per chain, in source order; the qualifier is the longest chain prefix that leaves a name (greedy, as the regex was).</returns>
+/// <remarks>A chain is a maximal run of word characters and dots whose previous character is neither; the regex
+/// consumed the whole rest of a chain after a hit, so one hit per chain at most.</remarks>
+function FindNameHits(const AText: string; const ANames: TDictionary<string, Boolean>): TArray<TApp2NameHit>;
+var
+  I, J, K, L, Last, Dot: Integer;
+  Hit: TApp2NameHit;
+  Hits: TList<TApp2NameHit>;
+begin
+  Hits:= TList<TApp2NameHit>.Create;
+  try
+    L:= Length(AText);
+    I:= 1;
+    while I <= L do
+    begin
+      if not (IsWordChar(AText[I]) or (AText[I] = '.')) then
+      begin
+        Inc(I);
+        Continue;
+      end;
+      J:= I;
+      while (J <= L) and (IsWordChar(AText[J]) or (AText[J] = '.')) do Inc(J);
+      Last:= J - 1;  { the chain is AText[I..Last] }
+      Hit.Length:= 0;
+      { qualified: longest qualifier first, as the greedy group backtracked }
+      if CharInSet(AText[I], ['A'..'Z', 'a'..'z', '_']) then
+        for Dot:= Last downto I + 1 do
+          if AText[Dot] = '.' then
+          begin
+            K:= Dot + 1;
+            while (K <= Last) and IsWordChar(AText[K]) do Inc(K);
+            if (K > Dot + 1) and ANames.ContainsKey(LowerCase(Copy(AText, Dot + 1, K - Dot - 1))) then
+            begin
+              Hit.Index:= I - 1;
+              Hit.Length:= K - I;
+              Hit.Qualifier:= Copy(AText, I, Dot - I);
+              Hit.Name:= Copy(AText, Dot + 1, K - Dot - 1);
+              Break;
+            end;
+          end;
+      if Hit.Length = 0 then
+      begin
+        K:= I;
+        while (K <= Last) and IsWordChar(AText[K]) do Inc(K);
+        if (K > I) and ANames.ContainsKey(LowerCase(Copy(AText, I, K - I))) then
+        begin
+          Hit.Index:= I - 1;
+          Hit.Length:= K - I;
+          Hit.Qualifier:= '';
+          Hit.Name:= Copy(AText, I, K - I);
+        end;
+      end;
+      if Hit.Length > 0 then Hits.Add(Hit);
+      I:= J;
+    end;
+    Result:= Hits.ToArray;
+  finally
+    Hits.Free;
+  end;
+end;
+
 procedure CheckProgram(const AProgPath: string; const AProgram: TAppSrc; const AUnits: TDictionary<string, TApp2File>;
   AAcc: TList<TLintFinding>);
 var
   Closure: TList<string>;
   Dialogs: TDictionary<string, string>;
-  Own, Names: TList<string>;
+  Own: TList<string>;
+  Names: TDictionary<string, Boolean>;
   R: TAppRoutine;
-  M: TMatch;
+  M: TApp2NameHit;
   Key, Qualifier, DeclUnit: string;
   F: TLintFinding;
 begin
   Closure:= ClosureOf(AProgram, AUnits);
   Dialogs:= DialogRoutines(Closure, AUnits);
   Own:= TList<string>.Create;
-  Names:= TList<string>.Create;
+  Names:= TDictionary<string, Boolean>.Create;
   try
     for R in AProgram.Routines do Own.Add(LowerCase(R.Name));
     for Key in Dialogs.Keys do
-      if not Own.Contains(Key) then Names.Add(TRegEx.Escape(Key));
+      if not Own.Contains(Key) then Names.AddOrSetValue(Key, True);
     if Names.Count = 0 then Exit;
-    for M in TRegEx.Matches(AProgram.Masked,
-      '(?<![\w\.])(?:(?<q>[A-Za-z_][\w\.]*)\.)?(?<n>' + string.Join('|', Names.ToArray) + ')\b',
-      [roIgnoreCase]) do
+    for M in FindNameHits(AProgram.Masked, Names) do
     begin
-      Key:= LowerCase(M.Groups['n'].Value);
-      Qualifier:= LowerCase(M.Groups['q'].Value);
+      Key:= LowerCase(M.Name);
+      Qualifier:= LowerCase(M.Qualifier);
       DeclUnit:= Dialogs[Key];
       if (Qualifier <> '') and (Qualifier <> DeclUnit) then Continue;
       if IsDeclarationAt(AProgram.Masked, M.Index) then Continue;
@@ -269,7 +350,7 @@ begin
       F.EndLine  := AProgram.LineOf(M.Index + M.Length + 1);
       F.EndCol   := AProgram.ColOf(M.Index + M.Length + 1);
       F.Severity := 'warning';
-      F.Message  := 'Call to ' + M.Groups['n'].Value + ' (unit ' + DeclUnit + ') shows a dialog in a console program -- ' +
+      F.Message  := 'Call to ' + M.Name + ' (unit ' + DeclUnit + ') shows a dialog in a console program -- ' +
         'there is no desktop to show it on, so the call blocks forever or fails.';
       AAcc.Add(F);
     end;
