@@ -171,7 +171,7 @@ end;
 
 function TDLV250OrmDefTs25.DefaultOf(const pTable: string): string;
 begin
-  var M: TMatch:= TRegEx.Match(RegionThree(FGen.Text('orm\u' + pTable + '.PAS')), 'fC\s*:=\s*([^\r\n]*);');
+  var M: TMatch:= TRegEx.Match(RegionThree(FGen.Text('orm\u' + pTable + '.PAS')), '(?:fC\s*:=\s*(?!C_DEFAULT)|const C_DEFAULT: \w+ = )([^\r\n]*);');
   Result:= if M.Success then M.Groups[1].Value else '(no line)';
 end;
 

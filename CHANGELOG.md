@@ -6,7 +6,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.6.0 -- unreleased
 
 ### Other
-- **ORM date defaults (2.6)**: a default in one of Firebird's other numeric notations (`'01/02/2026'`, `'01.02.2026'`, `'2026/01/02'`) is an `EncodeDate` constant with the meaning the server gives it; the generated `StrToDateTime` raised or swapped day and month depending on the Windows date format.
+- **ORM date defaults (2.6)**: a default in one of Firebird's other numeric notations (`'01/02/2026'`, `'01.02.2026'`, `'2026/01/02'`) is an `EncodeDate` constant (`const <column>_DEFAULT`) with the meaning the server gives it; the generated `StrToDateTime` raised or swapped day and month depending on the Windows date format.
 - **ORM Save, `--save-form current` (2.6)**: a `TIMESTAMP WITH TIME ZONE` column is set with `.AsSQLTimeStampOffset`; the generated `.Value:=` did not compile (E2010).
 - **`update-orm` uses clauses (2.6)**: unused units are also removed when the unit declares local array, pointer, set, procedural or alias types or uses `Slice`, a class helper or a name several units declare. A program is no longer listed as a unit, and a name a listed unit declares no longer adds a second unit that declares it (both broke the compile). Each name is looked up in the index once per run, so a run with `--db` is much faster.
 - **`update-orm`, region 3 without a hash (2.6)**: the date default line as written up to 2.5 is regenerated instead of refused as hand code.

@@ -471,8 +471,8 @@ begin
       pNames.AddOrSetValue(N.Groups[1].Value, True);
   { T = (vA, vB = 2, vC); }
   for M in TRegEx.Matches(pCode, '(?m)^\s*(?:[Tt][Yy][Pp][Ee]\s+)?[A-Za-z_]\w*\s*=\s*\(([\w\s=$]+(?:,[\w\s=$]+)+)\)\s*;') do
-    for N in TRegEx.Matches(M.Groups[1].Value, '(?:^|,)\s*([A-Za-z_]\w*)') do
-      pNames.AddOrSetValue(N.Groups[1].Value, True);
+    for var Value: string in M.Groups[1].Value.Split([',']) do
+      pNames.AddOrSetValue(Value.Split(['='])[0].Trim, True);
   if not pWithLists then
     Exit;
   for M in TRegEx.Matches(pCode, '([A-Za-z_]\w*)(?=(?:\s*,\s*[A-Za-z_]\w*)+\s*:(?!=))') do

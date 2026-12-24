@@ -443,6 +443,7 @@ end;
 type
   { 2.6 ORMRESID26: the answers a resolver gave in this run; an interface, so it lives as long as the closure that holds it }
   IResolverAnswers = interface
+    ['{1E500230-38C9-4A00-9638-19219151EC91}']
     function TryGet(const pSymbol: string; out pAnswer: string): Boolean;
     procedure Keep(const pSymbol, pAnswer: string);
   end;
@@ -523,11 +524,12 @@ begin
       end;
       if pSymbol.StartsWith(ORM_UNITS_QUERY, True) then
       begin
+        var Units: TArray<string>:= nil;
         for var St: ISymbolStore in Stores do
           for var H: TOrmSymbolHit in HitsOf(St, pSymbol.Substring(Length(ORM_UNITS_QUERY))) do
-            if (H.AtUnitLevel or H.UnscopedEnumValue) and not H.InImplementation and not MatchText(H.UnitName, Result.Split([','])) then
-              Result:= Result + (if Result = '' then '' else ',') + H.UnitName;
-        Exit;
+            if (H.AtUnitLevel or H.UnscopedEnumValue) and not H.InImplementation and not MatchText(H.UnitName, Units) then
+              Units:= Units + [H.UnitName];
+        Exit(string.Join(',', Units));
       end;
       for var St: ISymbolStore in Stores do
         if OrmPickUnit(pSymbol, HitsOf(St, pSymbol), Result) then

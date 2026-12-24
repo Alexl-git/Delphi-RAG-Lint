@@ -5169,6 +5169,12 @@ begin
     Def:= IsoDefaultExpression(CurField.DEFAULTVAL, CurField.VAR_TYPE);
     if Def <> '' then
     begin
+      { 2.6 ORMRESID26: a real date / time value gets a name (magic-literal) }
+      if Def.Contains('Encode') then
+      begin
+        SectionCode.Add(Format('    const %s_DEFAULT: %s = %s;', [CurField.GetCurrentFieldName, CurField.VAR_TYPE, Def]));
+        Def:= CurField.GetCurrentFieldName + '_DEFAULT';
+      end;
       SectionCode.Add(Format('    f%s:= %s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), Def]));
       Continue;
     end;

@@ -138,15 +138,16 @@ function AllDdl: string;
 begin
   Result:= OFFSET_DDL;
   for var S: TShape in SHAPES do
-    Result:= Result + TableDdl(S);  // dl:ok concat-in-loop -- REVIEWED 2026-12-23 v260 ORMRESID26: a ten-line fixture script
+    Result:= Result + TableDdl(S);  // dl:ok concat-in-loop@0f80 -- REVIEWED 2026-12-23 v260 ORMRESID26: a ten-line fixture script
   for var S: TShape in UNCHANGED do
-    Result:= Result + TableDdl(S);  // dl:ok concat-in-loop -- REVIEWED 2026-12-23 v260 ORMRESID26: a ten-line fixture script
+    Result:= Result + TableDdl(S);  // dl:ok concat-in-loop@0f80 -- REVIEWED 2026-12-23 v260 ORMRESID26: a ten-line fixture script
 end;
 
 function TDLV260OrmResid26.DefaultOf(const pTable: string): string;
 begin
   var Region: string:= TRegEx.Match(FGen.Text('orm\u' + pTable + '.PAS'), '\{\$REGION ''DB-RAD 3[^'']*''\}(.*?)\{\$ENDREGION', [roSingleLine]).Value;
-  var M: TMatch:= TRegEx.Match(Region, 'fC\s*:=\s*([^\r\n]*);');
+  var M: TMatch:= TRegEx.Match(Region, '(?:fC\s*:=\s*(?!C_DEFAULT)|const C_DEFAULT: \w+ = )([^\r\n]*);');
+  { a real date is a named constant (const C_DEFAULT: TDateTime = EncodeDate(...); fC:= C_DEFAULT) }
   Result:= if M.Success then M.Groups[1].Value else '(no line)';
 end;
 
@@ -202,10 +203,10 @@ begin
   var Asks: string:= '';
   for var S: TShape in SHAPES do
   begin
-    UsesText:= UsesText + Format(', i%0:s, u%0:s', [S.Table]);  // dl:ok concat-in-loop -- REVIEWED 2026-12-23 v260 ORMRESID26: seven lines of a probe program
-    Body:= Body + Format(PROBE_CREATE, [S.Table]);  // dl:ok concat-in-loop -- REVIEWED 2026-12-23 v260 ORMRESID26: seven lines of a probe program
-    Calls:= Calls + ' C' + S.Table + ';';  // dl:ok concat-in-loop -- REVIEWED 2026-12-23 v260 ORMRESID26: seven lines of a probe program
-    Asks:= Asks + Format('  Stored(''%0:s'', ''SELECT CAST(CAST(''''%1:s'''' AS %2:s) AS TIMESTAMP) FROM RDB$DATABASE'');', [S.Table, S.Literal, S.ColType]) + #13#10;  // dl:ok concat-in-loop -- REVIEWED 2026-12-23 v260 ORMRESID26: seven lines of a probe program
+    UsesText:= UsesText + Format(', i%0:s, u%0:s', [S.Table]);  // dl:ok concat-in-loop@a47b -- REVIEWED 2026-12-23 v260 ORMRESID26: seven lines of a probe program
+    Body:= Body + Format(PROBE_CREATE, [S.Table]);  // dl:ok concat-in-loop@20da -- REVIEWED 2026-12-23 v260 ORMRESID26: seven lines of a probe program
+    Calls:= Calls + ' C' + S.Table + ';';  // dl:ok concat-in-loop@b46c -- REVIEWED 2026-12-23 v260 ORMRESID26: seven lines of a probe program
+    Asks:= Asks + Format('  Stored(''%0:s'', ''SELECT CAST(CAST(''''%1:s'''' AS %2:s) AS TIMESTAMP) FROM RDB$DATABASE'');', [S.Table, S.Literal, S.ColType]) + #13#10;  // dl:ok concat-in-loop@d885 -- REVIEWED 2026-12-23 v260 ORMRESID26: seven lines of a probe program
   end;
   FGen.Put('probe\P26.dpr', Format(PROBE_HEAD, [UsesText]) + Body + 'begin' + #13#10 + (if FHasFirebird then '  Offset;' + #13#10 + Asks else '') +
     '  for F in [''' + string.Join(''', ''', FORMATS) + '''] do' + #13#10 + '  begin' + #13#10 + '    FormatSettings:= TFormatSettings.Create(F);' + #13#10 +
@@ -235,7 +236,7 @@ procedure TDLV260OrmResid26.SetupFixture;
 begin
   try
     RunScenarios;
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-23 v260 ORMRESID26: not swallowed: the message is kept in FSetupError and every test asserts it is empty first
+  except  // dl:ok try-except-swallowed@836a -- REVIEWED 2026-12-23 v260 ORMRESID26: not swallowed: the message is kept in FSetupError and every test asserts it is empty first
     on E: Exception do
       FSetupError:= E.ClassName + ': ' + E.Message;
   end;
@@ -243,7 +244,7 @@ begin
     Exit;
   try
     RunProbe;
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-23 v260 ORMRESID26: not swallowed: the probe tests compare FProbe line by line and show it
+  except  // dl:ok try-except-swallowed@c397 -- REVIEWED 2026-12-23 v260 ORMRESID26: not swallowed: the probe tests compare FProbe line by line and show it
     on E: Exception do
       FProbe:= E.ClassName + ': ' + E.Message + #13#10 + FProbe;
   end;
@@ -259,7 +260,7 @@ function SaveLines(const pCode: string): string;
 begin
   Result:= '';
   for var M: TMatch in TRegEx.Matches(pCode, '(?im)^.*QrySave\.Params\[.*$') do
-    Result:= Result + M.Value.Trim + ' | ';  // dl:ok concat-in-loop -- REVIEWED 2026-12-23 v260 ORMRESID26: three lines of a failure message
+    Result:= Result + M.Value.Trim + ' | ';  // dl:ok concat-in-loop@e1ed -- REVIEWED 2026-12-23 v260 ORMRESID26: three lines of a failure message
 end;
 
 procedure TDLV260OrmResid26.CurrentSaveFormBindsTheOffset;
