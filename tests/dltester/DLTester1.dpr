@@ -996,6 +996,8 @@ uses
   DLT.V250ormddl25.BinaryType in 'areas\v250ormddl25\DLT.V250ormddl25.BinaryType.pas',
   DLT.V250ormddl25.Phases in 'areas\v250ormddl25\DLT.V250ormddl25.Phases.pas',
   DLT.V250ormddl25.ByteLiteral in 'areas\v250ormddl25\DLT.V250ormddl25.ByteLiteral.pas',
+  DLT.Area.V250ormuses25 in 'areas\v250ormuses25\DLT.Area.V250ormuses25.pas',
+  DLT.V250ormuses25.AddedUnits in 'areas\v250ormuses25\DLT.V250ormuses25.AddedUnits.pas',
   DLT.Area.V250seedfbbinary25 in 'areas\v250seedfbbinary25\DLT.Area.V250seedfbbinary25.pas',
   DLT.V250seedfbbinary25.Binary in 'areas\v250seedfbbinary25\DLT.V250seedfbbinary25.Binary.pas',
   DLT.Area.V260ormbind26 in 'areas\v260ormbind26\DLT.Area.V260ormbind26.pas',

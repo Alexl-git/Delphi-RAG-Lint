@@ -8,7 +8,8 @@ unit DLT.V250fpfix255.Rules;
 /// (extension suffix filter), world-access-dacl (NULL DACL of an anonymous pipe), named-pipe-default-security (test unit).</summary>
 /// <remarks>Every engine call is spawned on a scratch fixture; the engine is TT3.Exe (DLTESTER_ENGINE_EXE selects it, so the same
 /// area runs RED on the base engine and GREEN on the fixed one). Category v250fpfix255. taint-sql-injection runs on an indexed
-/// one-unit project (lint-all); taint-format-string and taint-deserialization are NOT covered here (see NOTES, TAINTFIELD26). 2.5 FPFIX25-5B: a Format argument in a %d / %u / %x / %f slot is not tainted SQL.</remarks>
+/// one-unit project (lint-all); taint-format-string and taint-deserialization are NOT covered here (see NOTES, TAINTFIELD26). 2.5 FPFIX25-5B: a Format argument in a %d / %u / %x / %f slot is not tainted SQL.
+/// 2.5 SQLINJNEG25: the neg / ctl checks pin that one proven part (constant, literal, quoted value) never silences another part.</remarks>
 
 interface
 
@@ -50,6 +51,8 @@ const
   IdTaintFmtD = 'fix ts3 Format(%d) of the CLI argument prints digits, not SQL text: 0';
   IdTaintFmtS = 'tp ts4 POSITIVE CONTROL: Format(%s) of the CLI argument still fires: 1';
   IdTaintFmtMix = 'tp ts5 POSITIVE CONTROL: Format(%d.%s) with the CLI argument also in the %s slot still fires: 1';
+  IdTaintPair = 'neg ts6 QuoteBoth quotes one parameter and splices the other raw: the CLI argument still fires: 1';
+  IdTaintMix = 'neg ts7 QuoteRepoIdent(pTable) + pTable: the quoted part does not clean the raw one: 1';
   UNIT_TAIL = 'end.' + CRLF;
 
 type
@@ -124,6 +127,52 @@ begin
     Body('', '', '  S:= ''UPDATE T SET D = '''''' + MIC_NONE_DATE_SQL;' + CRLF), 0);
   Add(Result, 'tp sc2 POSITIVE CONTROL: a variable spliced into WHERE still fires: 1', 'sql-injection-concat',
     Body('', '', '  S:= ''SELECT A FROM T WHERE NAME = '''''' + UserName;' + CRLF), 1);
+  { SQLINJNEG25: the whole + chain is judged; one proven part never answers for another }
+  Add(Result, 'neg sc3 a constant does not clean the variable after it: 1', 'sql-injection-concat',
+    Body('', '', '  C.ExecSQL(''UPDATE T SET A = NULL WHERE '' + SQL_HEAD + Suffix);' + CRLF), 1);
+  Add(Result, 'neg sc4 the variable last of five parts, SQL.Text: 1', 'sql-injection-concat',
+    Body('', '', '  Q.SQL.Text:= ''SELECT A FROM T WHERE '' + SQL_HEAD + '' AND B = '' + QuotedStr(V) + Suffix;' + CRLF), 1);
+  Add(Result, 'neg sc5 the variable between two constants, SQL.Add: 1', 'sql-injection-concat',
+    Body('', '', '  Q.SQL.Add(''SELECT A FROM T WHERE '' + SQL_HEAD + Suffix + SQL_TAIL);' + CRLF), 1);
+  Add(Result, 'neg sc6 a constant does not clean a property after it: 1', 'sql-injection-concat',
+    Body('', '', '  S:= ''SELECT A FROM T WHERE B = '' + SQL_HEAD + Edit.Text;' + CRLF), 1);
+  Add(Result, 'neg sc7 the variable in brackets after a constant: 1', 'sql-injection-concat',
+    Body('', '', '  S:= ''SELECT A FROM T WHERE B = '' + SQL_HEAD + ('' x '' + Suffix);' + CRLF), 1);
+  Add(Result, 'neg sc8 a parameter spelled like a constant is no constant: 1', 'sql-injection-concat',
+    'unit u;' + CRLF + 'interface' + CRLF + 'implementation' + CRLF + 'procedure P(const USER_NAME: string);' + CRLF + 'begin' + CRLF
+    + '  S:= ''SELECT A FROM T WHERE B = '' + USER_NAME;' + CRLF + 'end;' + CRLF + UNIT_TAIL, 1);
+  Add(Result, 'ctl sc9 only literals: 0', 'sql-injection-concat',
+    Body('', '', '  S:= ''SELECT A FROM T WHERE '' + ''B = 1'' + sLineBreak + '' AND C = 2'';' + CRLF), 0);
+  Add(Result, 'ctl sc10 only constants: 0', 'sql-injection-concat',
+    Body('', '', '  S:= ''SELECT A FROM T WHERE '' + SQL_HEAD + SQL_TAIL;' + CRLF), 0);
+  Add(Result, 'ctl sc11 literals and constants: 0', 'sql-injection-concat',
+    Body('', '', '  S:= ''SELECT A FROM T WHERE '' + SQL_HEAD + '' AND '' + sLineBreak + SQL_TAIL + '' LIMIT 1'';' + CRLF), 0);
+  Add(Result, 'ctl sc12 every part sanitised: 0', 'sql-injection-concat',
+    Body('', '', '  S:= ''SELECT A FROM T WHERE '' + SQL_HEAD + QuotedStr(V) + '' AND C = '' + IntToStr(N);' + CRLF), 0);
+  Add(Result, 'neg sc13 a quoted value first does not clean the variable after it: 1', 'sql-injection-concat',
+    Body('', '', '  S:= ''SELECT A FROM T WHERE B = '' + QuotedStr(V) + Suffix;' + CRLF), 1);
+  Add(Result, 'neg sc14 a number first does not clean the property three parts on: 1', 'sql-injection-concat',
+    Body('', '', '  S:= ''SELECT A FROM T WHERE B = '' + IntToStr(N) + '' AND C = '' + Edit.Text;' + CRLF), 1);
+  Add(Result, 'ctl sc15 a number first, then a project quoting call: 0', 'sql-injection-concat',
+    Body('', '', '  S:= ''SELECT A FROM T WHERE B = '' + IntToStr(N) + '' AND C = '' + Sq(V);' + CRLF), 0);
+  { sql-injection-format }
+  Add(Result, 'neg sf1 Format argument: a quoted part does not clean the variable after it: 1', 'sql-injection-format',
+    Body('', '', '  Q.SQL.Text:= Format(''SELECT A FROM T WHERE B = %s'', [QuotedStr(V) + Suffix]);' + CRLF), 1);
+  Add(Result, 'neg sf2 Format argument: a literal does not clean the variable after it: 1', 'sql-injection-format',
+    Body('', '', '  Q.SQL.Add(Format(''SELECT A FROM T WHERE B = %s'', [''x'' + Suffix]));' + CRLF), 1);
+  Add(Result, 'neg sf3 Format: a constant argument does not clean the next one: 1', 'sql-injection-format',
+    Body('', '', '  C.ExecSQL(Format(''SELECT A FROM T WHERE B = %s AND C = %s'', [SQL_HEAD, Suffix]));' + CRLF), 1);
+  Add(Result, 'ctl sf4 Format: constants, literals and quoted parts only: 0', 'sql-injection-format',
+    Body('', '', '  Q.SQL.Text:= Format(''SELECT A FROM T WHERE B = %s AND C = %s'', [SQL_HEAD + '' + '', QuotedStr(V + W) + ''x'']);' + CRLF), 0);
+  { path-traversal: SQL text is no path, a folder named like a verb is one }
+  Add(Result, 'neg pt1 folder Update\ + name is a path: 1', 'path-traversal', Body('', '', '  AssignFile(F, ''Update\'' + N);' + CRLF), 1);
+  Add(Result, 'ctl pt2 Open(SELECT .. + T) is SQL: 0', 'path-traversal', Body('', '', '  Q.Open(''SELECT * FROM '' + T);' + CRLF), 0);
+  { hardcoded-connection-string / hardcoded-ip-address }
+  Add(Result, 'neg cs4 a prose Server value does not clean the Password beside it: 1', 'hardcoded-connection-string',
+    Body('', '', '  C:= ''Server=my box;Password=hunter2'';' + CRLF), 1);
+  Add(Result, 'neg ip5 Server only ends in ver, it is no version: 1', 'hardcoded-ip-address', Body('', '', '  D.Server:= ''10.1.2.3'';' + CRLF), 1);
+  Add(Result, 'neg ip6 ConnectServer(..) is no version call: 1', 'hardcoded-ip-address', Body('', '', '  ConnectServer(''10.1.2.3'');' + CRLF), 1);
+  Add(Result, 'ctl ip7 FileVer is a version: 0', 'hardcoded-ip-address', Body('', '', '  FileVer:= ''1.2.3.4'';' + CRLF), 0);
   { hardcoded-credential }
   Add(Result, 'fix hc1 const KEY_SECRET = ''password'' names a JSON key: 0', 'hardcoded-credential',
     'unit u;' + CRLF + 'interface' + CRLF + 'const' + CRLF + '  KEY_SECRET = ''password'';' + CRLF + 'implementation' + CRLF + UNIT_TAIL, 0);
@@ -162,6 +211,8 @@ begin
     + 'uses System.SysUtils, FireDAC.Comp.Client;' + CRLF
     + 'function QuoteRepoIdent(const pName: string): string;' + CRLF + 'begin' + CRLF
     + '  Result:= ''"'' + pName.Replace(''"'', ''""'') + ''"'';' + CRLF + 'end;' + CRLF
+    + 'function QuoteBoth(const pName, pTail: string): string;' + CRLF + 'begin' + CRLF
+    + '  Result:= ''"'' + pName.Replace(''"'', ''""'') + ''"'' + pTail;' + CRLF + 'end;' + CRLF
     + 'procedure ExecSql(const pTable: string);' + CRLF + 'var' + CRLF + '  Q: TFDQuery;' + CRLF + 'begin' + CRLF
     + '  Q:= TFDQuery.Create(nil);' + CRLF + '  Q.SQL.Text:= ''SELECT 1 FROM '' + ' + pExpr + ';' + CRLF + 'end;' + CRLF
     + 'procedure RunSql;' + CRLF + 'begin' + CRLF + '  ExecSql(ParamStr(1));' + CRLF + 'end;' + CRLF + UNIT_TAIL;
@@ -200,6 +251,10 @@ begin
     var LFmtS: Integer:= TaintHits(Fx, 'tfs', 'Format(''%s'', [pTable])');
     FRec.Add(IdTaintFmtS, LFmtS = 1, 'hits=' + IntToStr(LFmtS) + ' want=1');
     var LFmtMix: Integer:= TaintHits(Fx, 'tfm', 'Format(''%d.%s'', [Length(pTable), pTable])');
+    var LPair: Integer:= TaintHits(Fx, 'tpr', 'QuoteBoth(''x'', pTable)');
+    FRec.Add(IdTaintPair, LPair = 1, 'hits=' + IntToStr(LPair) + ' want=1');
+    var LMix: Integer:= TaintHits(Fx, 'tmx', 'QuoteRepoIdent(pTable) + pTable');
+    FRec.Add(IdTaintMix, LMix = 1, 'hits=' + IntToStr(LMix) + ' want=1');
     FRec.Add(IdTaintFmtMix, LFmtMix = 1, 'hits=' + IntToStr(LFmtMix) + ' want=1');
   finally
     Fx.Free;
@@ -219,7 +274,7 @@ end;
 initialization
   var LIds: TArray<string>:= nil;
   for var LCheck: TCheck in Checks do LIds:= LIds + [LCheck.Id];
-  LIds:= LIds + [IdTaintQuoted, IdTaintRaw, IdTaintFmtD, IdTaintFmtS, IdTaintFmtMix];
+  LIds:= LIds + [IdTaintQuoted, IdTaintRaw, IdTaintFmtD, IdTaintFmtS, IdTaintFmtMix, IdTaintPair, IdTaintMix];
   TC4Registry.Add('V250FpFix255Check', LIds);
   TDUnitX.RegisterTestFixture(TDLV250FpFix255Test);
 end.

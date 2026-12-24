@@ -4,3 +4,5 @@ TDLPs2514GenericBindTest.TPs2514GenericBindCheck	library = a project DB without 
 TDLPs2514LspCodeActionTest.TPs2514LspCodeActionCheck	engine replaced by the stub (exits 3, no LSP)	4 of 4 failed (E1..E4, E4 is the negative control); runner: Flush on the closed pipe, exit 1
 TDLPs2514TextIndexTest.TPs2514TextIndexCheck	engine replaced by the stub	4 of 4 failed; runner scripts: fts5_spike FTS5/trigram NOT available, schema_v10 missing table string_literals, exit 1
 TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	engine replaced by the stub (nothing is applied, the units stay uncompiled-by-helper)	8 of 15 failed (the 4 RoundTrip*.dpr compiles and the 4 asserter exits; the unchanged units still compile); runner: FAIL: index simple.pas, exit 1
+TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck	engine replaced by the stub (exits 3), INTPS26 run	45 of 64 failed, first: create-enum-helper json: action=built; the 19 that pass assert a refusal or an unchanged file
+TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck	engine replaced by the stub (the fixture DBs stay empty), INTPS26 run	35 of 84 failed, first: simple: Found = True; the 49 that pass assert an absence

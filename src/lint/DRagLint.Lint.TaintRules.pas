@@ -2193,13 +2193,34 @@ begin
     NumIds.Free;
   end;
 end;
+{ 2.5 SQLINJNEG25: True when ABody (one routine as one line, its quote-doubling calls already blanked) also splices a text
+  parameter as it is: an operand of a + (`.. + pTail`), or the whole result (`Result:= pTail`, `Exit(pTail)`). A parameter only
+  tested, measured or copied to a local is not a splice. }
+function SplicesRawParam(const ABody: string): Boolean;
+const
+  HEAD_RX  = '^[^(;]*\(([^)]*)\)';
+  GROUP_RX = '(\w+(?:\s*,\s*\w+)*)\s*:\s*\w*(?:string|char|variant)\w*';
+  RAW_RX   = '\+\s*%0:s\b|(?<![\w.])%0:s\b(?:\.\w+)*(?:\(\s*\))?\s*\+|\bResult\s*:=\s*%0:s\s*;|\bExit\s*\(\s*%0:s\s*\)';
+begin
+  Result:= False;
+  var Code: string:= TRegEx.Replace(ABody, '''[^'']*''', '''''');
+  var Head: TMatch:= TRegEx.Match(Code, HEAD_RX);
+  if not Head.Success then Exit;
+  for var Group: TMatch in TRegEx.Matches(Head.Groups[1].Value, GROUP_RX, [roIgnoreCase]) do
+    for var Name: string in Group.Groups[1].Value.Split([',']) do
+      if TRegEx.IsMatch(Code, Format(RAW_RX, [Trim(Name)]), [roIgnoreCase]) then Exit(True);
+end;
+
 { 2.5 FPFIX25-5: True when the project function X quotes an identifier or a value: its body doubles the quote character
   (`Replace('"', '""')`, `Replace('''', '''''')`), so the text it hands back cannot end the quoted piece early -- the same
-  protection QuotedStr gives. Text-level on the routine's own lines, cached per routine; a routine the lines of which are
+  protection QuotedStr gives. Not when it also hands back a text parameter unquoted (SplicesRawParam): one quoted part does
+  not clean another. Text-level on the routine's own lines, cached per routine; a routine the lines of which are
   unreadable is not a quoter. }
 function TTaintWalker.QuoteDoubler(AStore: Integer; const X: TSymbol): Boolean;
 const
-  DOUBLES_RX = 'Replace\b[^\r\n]*(''"''\s*,\s*''""''|''''''''\s*,\s*''''''''''''(?!''))';
+  PAIR_RX    = '(?:''"''\s*,\s*''""''|''''''''\s*,\s*''''''''''''(?!''))';
+  DOUBLES_RX = 'Replace\b[^\r\n]*' + PAIR_RX;
+  CALL_RX    = '(?:\w+\s*\.\s*)*\w*Replace\w*\s*\([^()]*' + PAIR_RX + '[^()]*\)';
 begin
   var Key: string:= Format('%d|%d', [AStore, X.Id]);
   if FQuoteFns.TryGetValue(Key, Result) then Exit;
@@ -2207,12 +2228,12 @@ begin
   var Lines: TArray<string>:= LinesOf(AStore, X.FileId);
   var Doubles: TRegEx:= TRegEx.Create(DOUBLES_RX, [roIgnoreCase]);
   if (X.ImplStartLine > 0) and (X.ImplEndLine <= Length(Lines)) then
+  begin
     for var I: Integer:= X.ImplStartLine - 1 to X.ImplEndLine - 1 do
-      if Doubles.IsMatch(Lines[I]) then
-      begin
-        Result:= True;
-        Break;
-      end;
+      if Doubles.IsMatch(Lines[I]) then Result:= True;
+    var Body: string:= string.Join(' ', Copy(Lines, X.ImplStartLine - 1, X.ImplEndLine - X.ImplStartLine + 1));
+    Result:= Result and not SplicesRawParam(TRegEx.Replace(Body, CALL_RX, '''''', [roIgnoreCase]));
+  end;
   FQuoteFns.Add(Key, Result);
 end;
 

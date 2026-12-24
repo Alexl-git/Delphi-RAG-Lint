@@ -28,6 +28,8 @@ type
     /// evidence folder of a red run. With no mode given the full run IS exe mode. Control: -EngineMode inproc keeps the old order.</summary>
     /// <remarks>1.69: before this nothing set DLTESTER_ENGINE_MODE, so P4 SKIPped in every battery.</remarks>
     [Test] procedure FullRunIsExeModeWithParityLast;
+    /// <summary>-ExcludeCategories drops the shard and names it; mode and the catch-all stay those of the full run; an unknown name is fatal.</summary>
+    [Test] procedure ExcludedCategoryIsNamedAndNotPlanned;
     /// <summary>An engine that does not exist stops the run before any test: -Exe and DLTESTER_ENGINE_EXE each give exit 2 and a
     /// FATAL line with the missing path, and no shard starts.</summary>
     /// <remarks>1.69: TDLPaths.EngineExe fell back to the tree's own build, so the run judged another engine without saying so.</remarks>
@@ -181,6 +183,18 @@ begin
   for var S: string in DEAD_SHARDS do
     Assert.IsTrue(Text.IndexOf(PARITY_FAIL) > Text.IndexOf('[FAIL] ' + FAKE_TESTER + ' shard=' + S + ' '), 'parity ends after ' + S + '; ' + Text);
   Assert.IsTrue(Text.Contains('results and failures.log of this run: '), 'a red run keeps its results; ' + Text);
+end;
+
+procedure THygShardDeathTests.ExcludedCategoryIsNamedAndNotPlanned;
+begin
+  var Root: string:= FakeTree('excl', ['fa', 'fb', 'parity']);
+  var Plan: string:= RunFake(Root, ['-PlanOnly', '-ExcludeCategories', 'fb']).Both;
+  Assert.IsFalse(Plan.Contains('PLAN shard=fb '), 'the excluded shard is not planned; ' + Plan);
+  Assert.IsTrue(Plan.Contains('NOT RUN category=fb'), 'it is named; ' + Plan);
+  Assert.IsTrue(Plan.Contains('PLAN shard=fa ') and Plan.Contains('PLAN shard=uncategorised'), 'the others stay; ' + Plan);
+  Assert.IsTrue(Plan.Contains('--exclude:') and Plan.Substring(Plan.IndexOf('PLAN shard=uncategorised')).Contains('fb'), 'the catch-all does not pick it up; ' + Plan);
+  Assert.IsTrue(Plan.Contains(' mode=exe'), 'still the full run; ' + Plan);
+  Assert.AreEqual(2, Integer(RunFake(Root, ['-PlanOnly', '-ExcludeCategories', 'nosuch']).ExitCode), 'an unknown category is fatal');
 end;
 
 procedure THygShardDeathTests.DeadShardCountsAsFailedTest;

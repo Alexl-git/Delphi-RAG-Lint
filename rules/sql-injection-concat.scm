@@ -63,12 +63,24 @@
 ((exprBinary
   lhs: (literalString) @sql
   operator: (kAdd)
-  rhs: (identifier) @rhs) @warn
+  rhs: (identifier)) @warn
   (#match? @sql "(?i)^'\\s*(select|insert|update|delete|merge|with)\\b")
   (#match? @sql "(?i)( from | where | values| set | into | join )")
   (#not-match? @sql "[\"\\[`]\\s*'$")
-  (#not-match? @sql "(?i)(\\b(from|join|into|update|table|set)\\s+|\\b(order|group)\\s+by\\s+|\\binto\\s+[^\\s(]+\\s*\\(\\s*|\\b[a-z_][a-z0-9_$]*\\.)'$")
-  (#not-match? @rhs "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$"))
+  (#not-match? @sql "(?i)(\\b(from|join|into|update|table|set)\\s+|\\b(order|group)\\s+by\\s+|\\binto\\s+[^\\s(]+\\s*\\(\\s*|\\b[a-z_][a-z0-9_$]*\\.)'$"))
 ; TIGHTENED A FIFTH TIME 2026-12-23 (2.5 FPFIX25-5) -- A NAMED STRING CONSTANT IS NOT USER DATA. An ALL-CAPS name with an
 ; underscore (MIC_NONE_DATE_SQL, SQL_TAIL) is a declared constant by Delphi convention: ... + MIC_NONE_DATE_SQL + ... splices
 ; source text the developer wrote, exactly like a literal. A variable, parameter, field or property (any other spelling) still fires.
+; 2.5 SQLINJNEG25: this is NOT a predicate on the operand here: '..' + SQL_HEAD + Suffix was silent although Suffix is a variable.
+; The engine judges the whole + chain (Lint.Linter, SqlConcatIsProven): silent only when every operand is a literal, a named
+; constant, a quoting / number-printing call or a digits-only local.
+; The second pattern: the same statement whose first splice is a sanitised call. '.. A = ' + QuotedStr(V) + Suffix is judged as a
+; whole too, so the quoted value does not answer for Suffix; there a call the engine does not know (a project's own quoting
+; function) is passed over. The names are those of SqlIsSanitised in the engine.
+((exprBinary
+  lhs: (literalString) @sql
+  operator: (kAdd)
+  rhs: (exprCall entity: (identifier) @fn)) @warn
+  (#match? @sql "(?i)^'\\s*(select|insert|update|delete|merge|with)\\b")
+  (#match? @sql "(?i)( from | where | values| set | into | join )")
+  (#match? @fn "(?i)^(QuotedStr|AnsiQuotedStr|IntToStr|Int64ToStr|UIntToStr|IntToHex|FloatToStr)$"))

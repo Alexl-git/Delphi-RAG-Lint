@@ -19,6 +19,8 @@ type
   [Category('parity')]
   TParityP4P5Tests = class
   public
+    /// <summary>CheckP4 finds its lines through an index: for every pair of these names it sees a line exactly when TestMatches does.</summary>
+    [Test] procedure P4IndexFindsWhatTestMatchesFinds;
     /// <summary>P4 positive control: an exe row whose test spawned and ran nothing in-process passes.</summary>
     [Test] procedure P4CleanExeRowPasses;
     /// <summary>P4 RED: a test that ran the engine in-process in an exe-mode run fails.</summary>
@@ -210,6 +212,28 @@ begin
   Assert.IsTrue(TDLParityP4P5.TestMatches('TFix.TestA', 'TFix.TestA'), 'equal');
   Assert.IsFalse(TDLParityP4P5.TestMatches('DLT.X.TFix.TestAB', 'TFix.TestA'), 'another test with the same prefix');
   Assert.IsFalse(TDLParityP4P5.TestMatches('DLT.X.TFix.TestA', ''), 'empty');
+end;
+
+procedure TParityP4P5Tests.P4IndexFindsWhatTestMatchesFinds;
+const
+  NAMES: array [0 .. 6] of string = ('DLT.X.TFix.TestA', 'DLT.X.TFix.TestA.case (01)', 'DLT.X.TFix.TestA(1.5,b)', 'dlt.x.tfix.testa', 'DLT.X.TFix.TestAB',
+    'DLT.X.TOther.TestA', 'DLT.X.TFix');
+  TESTS: array [0 .. 8] of string = ('TFix.TestA', 'tfix.testa', 'TestA', 'TFix', 'DLT.X.TFix.TestA', 'TFix.TestA.case (01)', 'TFix.TestA(1.5,b)',
+    'TFix.Test', 'X.TFix.TestAB');
+begin
+  var Hits: Integer:= 0;
+  for var Name: string in NAMES do
+    for var Test: string in TESTS do
+    begin
+      var E: TDLP4Line:= Default(TDLP4Line);
+      E.Name:= Name;
+      E.Spawns:= 1;
+      var Row: TArray<string>:= ['key', 'label', Test, DLT_P4_MODE_EXE];
+      var Expected: Boolean:= TDLParityP4P5.TestMatches(Name, Test);
+      if Expected then Inc(Hits);
+      Assert.AreEqual(Expected, Length(TDLParityP4P5.CheckP4([Row], [E])) = 0, Name + ' / ' + Test);
+    end;
+  Assert.IsTrue((Hits > 0) and (Hits < Length(NAMES) * Length(TESTS)), 'both outcomes occur');
 end;
 
 procedure TParityP4P5Tests.P4RepoExeRowsHaveEvidence;

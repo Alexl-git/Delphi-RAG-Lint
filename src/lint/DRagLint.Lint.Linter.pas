@@ -445,6 +445,7 @@ uses
   DRagLint.Lint.ExceptionNaming,
   DRagLint.Diagnostics.ParseCache,
   System.Diagnostics, { TStopwatch -- the parse-vs-query split below }
+  System.RegularExpressions,
   System.StrUtils; { MatchText -- DisabledRuleIds }
 
 { FPBATCH2 class 1 (v154): sql-injection-concat is a syntactic candidate generator
@@ -452,7 +453,8 @@ uses
   digits: F:= IntToStr(Id); Q.SQL.Text:= 'DELETE FROM T WHERE ID=' + F carries
   no text from outside, so there is nothing to parameterise. This post-filter
   drops a candidate only when EVERY operand of the whole + chain it starts is a
-  string literal, sLineBreak, IntToStr(..) / IntToHex(..), or a LOCAL of the
+  string literal, sLineBreak, a named constant (SqlIsNamedConst), a quoting or
+  number-printing call (SqlIsSanitised), or a LOCAL of the
   enclosing routine whose EVERY assignment there is IntToStr(..) / IntToHex(..) or
   a string literal (the finding stands for the chain: 'ID=' + F + AUser is
   reported for AUser). A parameter, a field, a global, a compound assignment
@@ -650,17 +652,62 @@ begin
   end;
 end;
 
-{ True when every operand of the + chain N is safe. }
-function SqlChainIsSafe(const ARoutine, N: TTSNode; const ASrc: TBytes): Boolean;
+{ The operands of the + chain N, left to right (parentheses inside the chain opened). }
+function SqlChainParts(const N: TTSNode): TArray<TTSNode>;
 begin
-  if SqlNodeIs(N, 'exprParens') and (N.NamedChildCount = 1) then Result:= SqlChainIsSafe(ARoutine, N.NamedChild(0), ASrc)
+  if SqlNodeIs(N, 'exprParens') and (N.NamedChildCount = 1) then Result:= SqlChainParts(N.NamedChild(0))
   else if SqlNodeIs(N, 'exprBinary') and SqlNodeIs(N.ChildByField('operator'), 'kAdd') then
-    Result:= SqlChainIsSafe(ARoutine, N.ChildByField('lhs'), ASrc) and SqlChainIsSafe(ARoutine, N.ChildByField('rhs'), ASrc)
-  else if SqlNodeIs(N, 'identifier') and not SameText(SqlNodeText(N, ASrc), 'sLineBreak') then Result:= SqlRhsIsDigitsOnly(ARoutine, N, ASrc)
-  else Result:= SqlNodeIs(N, 'identifier') or SqlSafeValue(N, ASrc);
+    Result:= SqlChainParts(N.ChildByField('lhs')) + SqlChainParts(N.ChildByField('rhs'))
+  else Result:= [N];
 end;
 
-procedure SqlWalkConcats(const N, ARoutine: TTSNode; const ASrc: TBytes; ALine: Integer; var AFound, ABad: Integer);
+{ True when a variable, parameter or field of the file under N is called AName. }
+function SqlDeclaresVariable(const N: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+var
+  I: Integer;
+begin
+  Result:= False;
+  if N.IsNull then Exit;
+  if MatchStr(N.NodeType, ['declVar', 'declArg', 'declField', 'varDef', 'varAssignDef']) and SqlDeclNames(N, AName, ASrc) then Exit(True);
+  for I:= 0 to N.ChildCount - 1 do
+    if SqlDeclaresVariable(N.Child(I), AName, ASrc) then Exit(True);
+end;
+
+{ 2.5 FPFIX25-5 / SQLINJNEG25: True for the name of a declared string constant: ALL CAPS with an underscore (SQL_TAIL,
+  MIC_NONE_DATE_SQL), the Delphi convention, unless the file declares a variable, parameter or field of that name. }
+function SqlIsNamedConst(const ARoot, N: TTSNode; const ASrc: TBytes): Boolean;
+const
+  CONST_NAME_RX = '^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$';
+begin
+  var Name: string:= SqlNodeText(N, ASrc);
+  Result:= TRegEx.IsMatch(Name, CONST_NAME_RX) and not SqlDeclaresVariable(ARoot, Name, ASrc);
+end;
+
+{ True for a call that quotes its argument or prints a number: the text it returns cannot end a value early. }
+function SqlIsSanitised(const N: TTSNode; const ASrc: TBytes): Boolean;
+begin
+  Result:= SqlNodeIs(N, 'exprCall') and MatchText(SqlNodeText(N.ChildByField('entity'), ASrc),
+    ['QuotedStr', 'AnsiQuotedStr', 'IntToStr', 'Int64ToStr', 'UIntToStr', 'IntToHex', 'FloatToStr']);
+end;
+
+{ True when the chain operand N alone is proven to carry no text from outside. }
+function SqlPartIsSafe(const ARoot, ARoutine, N: TTSNode; const ASrc: TBytes): Boolean;
+begin
+  Result:= if SqlNodeIs(N, 'identifier') then
+      SameText(SqlNodeText(N, ASrc), 'sLineBreak') or SqlIsNamedConst(ARoot, N, ASrc) or SqlRhsIsDigitsOnly(ARoutine, N, ASrc)
+    else SqlSafeValue(N, ASrc) or SqlIsSanitised(N, ASrc);
+end;
+
+{ True when EVERY operand of the + chain N is safe: one proven operand never answers for another. A call the rule does not know
+  (`Sq(Name)`, a project's own quoting function) is unproven, but with ATrustCalls it is passed over. }
+function SqlChainIsSafe(const ARoot, ARoutine, N: TTSNode; const ASrc: TBytes; ATrustCalls: Boolean): Boolean;  // dl:ok boolean-flag-parameter@a70c -- REVIEWED 2026-12-24 SQLINJNEG25: one walk with one tolerance; two routines would repeat the chain rule
+begin
+  Result:= True;
+  for var Part: TTSNode in SqlChainParts(N) do
+    if not ((ATrustCalls and SqlNodeIs(Part, 'exprCall')) or SqlPartIsSafe(ARoot, ARoutine, Part, ASrc)) then Exit(False);
+end;
+
+procedure SqlWalkConcats(const ARoot, N, ARoutine: TTSNode; const ASrc: TBytes; ALine: Integer; var AFound, ABad: Integer);
 var
   I      : Integer;
   Routine: TTSNode;
@@ -676,16 +723,17 @@ begin
     Op := N.ChildByField('operator');
     Lhs:= N.ChildByField('lhs');
     Rhs:= N.ChildByField('rhs');
-    if SqlNodeIs(Op, 'kAdd') and SqlNodeIs(Lhs, 'literalString') and SqlNodeIs(Rhs, 'identifier') then
+    if SqlNodeIs(Op, 'kAdd') and SqlNodeIs(Lhs, 'literalString') and (SqlNodeIs(Rhs, 'identifier') or SqlIsSanitised(Rhs, ASrc)) then
     begin
       Inc(AFound);
-      if not SqlChainIsSafe(Routine, SqlChainRoot(N), ASrc) then Inc(ABad);
+      { a chain that starts with a sanitised call is reported for a variable or a property further on, not for another call }
+      if not SqlChainIsSafe(ARoot, Routine, SqlChainRoot(N), ASrc, not SqlNodeIs(Rhs, 'identifier')) then Inc(ABad);
     end;
   end;
-  for I:= 0 to N.ChildCount - 1 do SqlWalkConcats(N.Child(I), Routine, ASrc, ALine, AFound, ABad);
+  for I:= 0 to N.ChildCount - 1 do SqlWalkConcats(ARoot, N.Child(I), Routine, ASrc, ALine, AFound, ABad);
 end;
 
-function SqlConcatIsDigitsOnly(const ARoot: TTSNode; const ASrc: TBytes; ALine: Integer): Boolean;
+function SqlConcatIsProven(const ARoot: TTSNode; const ASrc: TBytes; ALine: Integer): Boolean;
 var
   Found, Bad: Integer;
   NoRoutine : TTSNode;
@@ -693,7 +741,7 @@ begin
   Found:= 0;
   Bad  := 0;
   NoRoutine:= Default(TTSNode);
-  SqlWalkConcats(ARoot, NoRoutine, ASrc, ALine, Found, Bad);
+  SqlWalkConcats(ARoot, ARoot, NoRoutine, ASrc, ALine, Found, Bad);
   Result:= (Found > 0) and (Bad = 0);
 end;
 { SESSION 25 B2 follow-up, DIAGNOSTIC ONLY. `Linter.LintFile` is 56.17 s of
@@ -1394,7 +1442,7 @@ begin
             branch's last child, so it fired whether or not the comment was
             there and the documented escape hatch did not exist. Honour it. }
           if SameText(F.RuleId, 'empty-case-branch') and EmptyBranchIsCommented(Source, F.StartLine) then Continue;
-          if SameText(F.RuleId, 'sql-injection-concat') and SqlConcatIsDigitsOnly(Tree.RootNode, Source, F.StartLine) then Continue;
+          if SameText(F.RuleId, 'sql-injection-concat') and SqlConcatIsProven(Tree.RootNode, Source, F.StartLine) then Continue;
           Findings.Add(F);
         end;
       end;

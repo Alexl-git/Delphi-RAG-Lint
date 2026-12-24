@@ -321,7 +321,7 @@ begin
     Root := TPath.GetFullPath(TDLPaths.Repo('..\Delphi-RAG-Lint-Graph'));
   if not TDirectory.Exists(Root) then
   begin
-    Assert.Pass('graph repo not on this machine: ' + Root);
+    Assert.Pass('SKIP: graph repo not on this machine: ' + Root);
     Exit;
   end;
   var Dpr: string := TFile.ReadAllText(TPath.Combine(Root, 'src\viewer\drag_lint_graph.dpr'));

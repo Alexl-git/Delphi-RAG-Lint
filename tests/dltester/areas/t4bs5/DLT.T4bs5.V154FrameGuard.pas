@@ -41,6 +41,8 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DRagLint.Core.Versions,
+  DLT.Paths,
+  DLT.Process,
   DLT.T3s1.Common,
   DLT.T4bs4.Common,
   DLT.T4bs5.Common;
@@ -121,15 +123,15 @@ begin
     FRec.Add('CLI.Repo: the unknown-sub-verb message takes the lanes'' names', CliRepo.Contains('+ REPO_DFMWRITE_SUBS + REPO_HANDLERS_SUBS + REPO_FIB_SUBS'));
     var Pas: string:= Fx.P('uA.pas');
     TFile.WriteAllText(Pas, 'unit uA;'#13#10#13#10'interface'#13#10#13#10'implementation'#13#10#13#10'end.'#13#10, TEncoding.ASCII);
-    var LintWith: TFunc<string, string>:=
-      function(pJson: string): string
+    var LintWith: TFunc<string, Boolean, string>:= { True = the config is wrong on purpose: its FATAL is the answer, not a crash }
+      function(pJson: string; pRefused: Boolean): string
       begin
         TFile.WriteAllText(Fx.P('cfg.json'), pJson, TEncoding.ASCII);
-        Result:= TT3.Go(Fx, ['lint', Pas, '--config', Fx.P('cfg.json')]).Both;
+        Result:= TDLProcess.Run(TDLPaths.EngineExe, ['lint', Pas, '--config', Fx.P('cfg.json')], Fx.Work, DLT_DEFAULT_TIMEOUT_MS, pRefused).Both;
       end;
-    FRec.Add('config: schema_rules.local_naming_match = true loads', not TT4s.Rx(LintWith('{"schema_rules":{"local_naming_match":true}}'), 'schema_rules'));
-    FRec.Add('config: schema_rules.local_naming_match = 1 is refused by name', TT4s.Rx(LintWith('{"schema_rules":{"local_naming_match":1}}'), 'schema_rules\.local_naming_match'));
-    FRec.Add('config: schema_rules = [] is refused by name', TT4s.Rx(LintWith('{"schema_rules":[]}'), '"schema_rules" must be an object'));
+    FRec.Add('config: schema_rules.local_naming_match = true loads', not TT4s.Rx(LintWith('{"schema_rules":{"local_naming_match":true}}', False), 'schema_rules'));
+    FRec.Add('config: schema_rules.local_naming_match = 1 is refused by name', TT4s.Rx(LintWith('{"schema_rules":{"local_naming_match":1}}', True), 'schema_rules\.local_naming_match'));
+    FRec.Add('config: schema_rules = [] is refused by name', TT4s.Rx(LintWith('{"schema_rules":[]}', True), '"schema_rules" must be an object'));
     var Got: string;
     var VersionOk: Boolean:= HasFrameVersion(TT5.Text('src\core\DRagLint.Core.Model.pas'), Got);
     FRec.Add('DRAGLINT_VERSION is 1.54 or later', VersionOk, 'got ' + Got);
