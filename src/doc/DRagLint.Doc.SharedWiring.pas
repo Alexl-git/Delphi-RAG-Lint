@@ -36,42 +36,6 @@ uses
   DRagLint.Core.Interfaces,
   DRagLint.Doc.Facts;
 
-/// <summary>The wiring fact this project writes for a symbol, the parts other
-/// projects contributed to the stored block put back.</summary>
-/// <param name="AWiring">TDocFacts.Wiring as this index renders it: `di:` and
-/// `ds:` entries joined by `; `, unescaped.</param>
-/// <param name="AStoredBody">The stored managed block's body
-/// (TSharedFacts.StoredBlockBody); empty when the symbol has none.</param>
-/// <param name="AStore">The index the facts come from.</param>
-/// <param name="AUnitPath">The declaring file; read for the `dl:shared` marker
-/// and for evidence in its other blocks.</param>
-/// <returns>When nothing shows that another project documents the unit: AWiring, with
-/// the stored entries whose unit list names only units this index does not hold put back,
-/// in the stored order when the entries are the same. Else the same string with the `di:`
-/// entries reconciled.</returns>
-/// <remarks>
-/// Per entry: rendered here -- kept, TSharedFacts.ProjectTag added;
-/// stored only and tagged -- own tag removed, dropped when no tag is left;
-/// stored only and untagged -- kept (its project cannot be told), unless this
-/// project registers the same interface itself, which supersedes it. An entry of
-/// a project that is gone stays until `doc-forget` reaps its tag. Without a
-/// project tag (several `--db`) no tag is added or removed. Not thread-safe: one
-/// file's evidence is cached. A project tag on ANY entry of a stored line is
-/// evidence, also when an untagged entry sorts first (1.54.1 review R1).
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
-/// <para>Calls: Copy, DRagLint.Doc.ProjectTags.AnyTagged, DRagLint.Doc.ProjectTags.SplitWiringEntries, DRagLint.Doc.SharedWiring.AddEntries, DRagLint.Doc.SharedWiring.MergedEntries, DRagLint.Doc.SharedWiring.SeenElsewhere, DRagLint.Doc.SharedWiring.StoredWiring, System.Generics.Collections.TList.Create/0, System.StrUtils.StartsStr, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Split/1</para>
-/// <para>Returns: AWiring; string.Join(WIRING_SEP, Parts + Others)</para>
-/// <seealso cref="DRagLint.Doc.ProjectTags.AnyTagged"/>
-/// <seealso cref="DRagLint.Doc.ProjectTags.SplitWiringEntries"/>
-/// <seealso cref="DRagLint.Doc.SharedWiring.AddEntries"/>
-/// <seealso cref="DRagLint.Doc.SharedWiring.MergedEntries"/>
-/// <seealso cref="DRagLint.Doc.SharedWiring.SeenElsewhere"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function ReconcileWiring(const AWiring, AStoredBody: string; const AStore: ISymbolStore;
-  const AUnitPath: string): string;
-
 /// <summary>A stored managed block in which the `Registered as:` line is spelled the way the engine
 /// spells it now, when it states the same registrations.</summary>
 /// <param name="AStoredBody">The stored managed block's body.</param>
@@ -95,7 +59,8 @@ function WithPresentWiringSpelling(const AStoredBody, AFreshBody: string): strin
 /// method, called the line another project wrote stale, and `document` deleted it. A stored `Overrides:` /
 /// `Implements:` line is kept when this index renders none, does not hold the unit the line names, and the line
 /// still fits the declaration: the same routine name, and for `Overrides:` the `override` directive. The writer
-/// and the checker both call this before the render, so they cannot disagree.</remarks>
+/// and the checker both call this before the render, so they cannot disagree. Not thread-safe: one file's
+/// evidence is cached.</remarks>
 procedure ReconcileStoredFacts(var AFacts: TDocFacts; const ASym: TSymbol; const AStoredBody: string;
   const AStore: ISymbolStore);
 
@@ -379,6 +344,16 @@ begin
     AFacts.Implements:= ForeignAncestorFact(AStoredBody, 'Implements:', ASym.Name, AStore);
 end;
 
+{ The wiring fact this project writes for a symbol, the parts other projects contributed to the stored block put
+  back. AWiring = TDocFacts.Wiring as this index renders it: `di:` and `ds:` entries joined by `; `, unescaped.
+  AUnitPath is read for the `dl:shared` marker and for evidence in its other blocks.
+  When nothing shows that another project documents the unit: AWiring, with the stored entries whose unit list
+  names only units this index does not hold put back, in the stored order when the entries are the same.
+  Else, per entry: rendered here -- kept, TSharedFacts.ProjectTag added; stored only and tagged -- own tag
+  removed, dropped when no tag is left; stored only and untagged -- kept (its project cannot be told), unless
+  this project registers the same interface itself, which supersedes it. An entry of a project that is gone stays
+  until `doc-forget` reaps its tag. Without a project tag (several `--db`) no tag is added or removed. A project
+  tag on ANY entry of a stored line is evidence, also when an untagged entry sorts first (1.54.1 review R1). }
 function ReconcileWiring(const AWiring, AStoredBody: string; const AStore: ISymbolStore;
   const AUnitPath: string): string;
 var
