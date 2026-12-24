@@ -87,6 +87,22 @@ uses
   DRagLint.Lint.AncestorNotInProject { IsDesignerFormClass -- high-response (NOISEFIX-167) }
   ;
 
+const
+  { FPFIX25-10B (feature-envy): path parts of shipped library source -- the RTL / VCL RAD Studio installs, and any vendor
+    install under Program Files (DevExpress, EurekaLog); a class declared under one is a library class even when the
+    project closure indexed its unit. A project's own sources never live there. }
+  LIBRARY_SOURCE_MARKS: array[0..1] of string = ('\Embarcadero\Studio\', ':\Program Files');
+  { FPFIX25-10B (too-many-children): the symbol kind of a `TFooClass = class of TFoo` metaclass declaration }
+  KIND_CLASSREF = 'classref';
+
+{ FPFIX25-10B: True when APath lies under one of LIBRARY_SOURCE_MARKS. }
+function IsLibrarySource(const APath: string): Boolean;
+begin
+  Result:= False;
+  for var Mark: string in LIBRARY_SOURCE_MARKS do
+    if ContainsText(APath, Mark) then Exit(True);
+end;
+
 type
   { Result of the per-class middle-man delegation scan: how many body methods
     are pure one-line delegations to the dominant field, out of how many total,
@@ -1199,6 +1215,10 @@ var
           begin
             Tgt:= ReceiverClass(R.EnclosingSymbolId, Head);
             if Tgt = 0 then Continue;  { untyped, library or ambiguous receiver: neither own nor foreign }
+            { FPFIX25-10B: a class of the shipped RTL / VCL source (indexed when the project closure reaches it) is a
+              library class like any other -- nothing can be moved into TStrings or Exception }
+            var TgtInfo: TClassInfo;
+            if Inv.TryGetValue(Tgt, TgtInfo) and IsLibrarySource(TgtInfo.Path) then Continue;
           end;
           if Tgt = AInfo.Id then
           begin
@@ -1221,10 +1241,21 @@ var
         OwnNames.Free;
       end;
 
+      { FPFIX25-10: a DUnitX [Test] / [TestCase] method exists to exercise another class: envy is its job }
+      var TestIds: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+      try
+      if AStore.HasAttributes then
+        for var Atr: TAttributeRow in AStore.GetAttributes(AInfo.FileId) do
+        begin
+          var AName: string:= Copy(Atr.Name, LastDelimiter('.', Atr.Name) + 1, MaxInt);
+          if SameText(AName, 'Test') or SameText(AName, 'TestAttribute') or SameText(AName, 'TestCase')
+            or SameText(AName, 'TestCaseAttribute') then TestIds.AddOrSetValue(Atr.SymbolId, True);
+        end;
       { evaluate each method M of C against its most-envied foreign class }
       for M in AInfo.Methods do
       begin
         if not Foreign.TryGetValue(M.Id, ForByX) then Continue; { no foreign access -> not envious }
+        if TestIds.ContainsKey(M.Id) then Continue;
         MaxF:= 0;
         EnviedX:= 0;
         for Pair in ForByX do
@@ -1252,10 +1283,40 @@ var
           Findings.Add(F);
         end;
       end;
+      finally
+        TestIds.Free;
+      end;
     finally
       for var D in Foreign.Values do D.Free;
       Foreign.Free;
       Own.Free;
+    end;
+  end;
+
+  { FPFIX25-10B (too-many-children): a base the project declares a metaclass for (`TFooClass = class of TFoo`) is a
+    command / plugin registry: heirs are registered and created through the class reference, so a wide family is the
+    design. Asked only for a base already over the limit (rare), one by-kind query each. }
+  function HasMetaclass(const ACI: TClassInfo): Boolean;
+  begin
+    Result:= False;
+    for var S: TSymbol in AStore.FindSymbolsByKind(KIND_CLASSREF, False, MaxInt) do
+    begin
+      var Target: string:= S.Heritage.Trim;
+      if Target.LastDelimiter('.') >= 0 then Target:= Target.Substring(Target.LastDelimiter('.') + 1);
+      if SameText(Target, ACI.Name) then Exit(True);
+    end;
+  end;
+
+  { FPFIX25-10 (middle-man): a class that lists an interface (I + capital) in its heritage is an adapter or decorator;
+    forwarding to the wrapped object is its contract, not a smell. }
+  function ImplementsInterface(const ACI: TClassInfo): Boolean;
+  begin
+    Result:= False;
+    for var Entry in ACI.Heritage.Split([',']) do
+    begin
+      var Leaf: string:= Entry.Trim([' ', '(', ')']);
+      if Leaf.LastDelimiter('.') >= 0 then Leaf:= Leaf.Substring(Leaf.LastDelimiter('.') + 1);
+      if (Length(Leaf) > 1) and (Leaf[1] = 'I') and CharInSet(Leaf[2], ['A'..'Z']) then Exit(True);
     end;
   end;
 
@@ -1390,7 +1451,7 @@ begin
       begin
         var N: Integer:= 0;
         NocCount.TryGetValue(CI.Id, N);
-        if N > TNOC then
+        if (N > TNOC) and not IsFrameworkShapedClass(CI) and not IsFormShapedClass(CI) and not HasMetaclass(CI) then
           Emit('too-many-children',
             Format('High NOC: %s has %d direct subclasses (>%d) -- a wide, fragile base class', [CI.Name, N, TNOC]),
             CI);
@@ -1435,7 +1496,7 @@ begin
         var TL: Int64:= TStopwatch.GetTimeStamp;
         var Lc: Integer:= ComputeLCOM4(CI);
         Inc(GBLcom, TStopwatch.GetTimeStamp - TL);
-        if Lc > TLCOM then
+        if (Lc > TLCOM) and not IsFrameworkShapedClass(CI) and not IsFormShapedClass(CI) then
           Emit('low-cohesion',
             Format('Low cohesion: %s has LCOM4=%d (>%d) -- the class may combine unrelated responsibilities; consider splitting', [CI.Name, Lc, TLCOM]),
             CI);
@@ -1447,7 +1508,7 @@ begin
         var TM: Int64:= TStopwatch.GetTimeStamp;
         var MM: TMiddleManResult:= ComputeMiddleMan(CI);
         Inc(GBMm, TStopwatch.GetTimeStamp - TM);
-        if (MM.Total >= MIDDLE_MAN_MIN_METHODS) and (MM.BestCount * 2 > MM.Total) then
+        if (MM.Total >= MIDDLE_MAN_MIN_METHODS) and (MM.BestCount * 2 > MM.Total) and not ImplementsInterface(CI) then
           Emit('middle-man',
             Format('Middle man: %s forwards %d of %d methods to field ''%s'' -- consider removing the middle man (inline the delegate or expose it).', [CI.Name, MM.BestCount, MM.Total, MM.BestField]),
             CI);

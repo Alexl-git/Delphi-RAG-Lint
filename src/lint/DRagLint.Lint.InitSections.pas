@@ -353,6 +353,8 @@ const
   KNOWN_RTL_CLASSES: array[0..16] of string = ('TStringList', 'TList', 'TObjectList', 'TThreadList', 'TInterfaceList', 'TDictionary',
     'TObjectDictionary', 'TQueue', 'TStack', 'TMemoryStream', 'TFileStream', 'TCriticalSection', 'TEvent', 'TComponent',
     'TBitmap', 'TIniFile', 'TMemIniFile');
+  { FPFIX25-10: RTL record types that have a Create constructor: values, never freed }
+  KNOWN_VALUE_TYPES: array[0..2] of string = ('TRegEx', 'TStopwatch', 'TGUID');
   NOT_AN_OWNER: array[0..2] of string = ('nil', 'True', 'False');
   COMMENT_LINE = '//';
   COMMENT_PAREN_OPEN = '(*';
@@ -1851,10 +1853,17 @@ end;
   unknown name is silent. }
 function IsProvenClass(const AStore, ALibraryStore: ISymbolStore; const AType: string): Boolean;
 begin
+  Result:= False;
+  { FPFIX25-10: a record (TRegEx, TStopwatch) is a value, there is nothing to free; a record row of that name wins }
+  if MatchText(AType, KNOWN_VALUE_TYPES) then Exit;
+  for var S in AStore.FindSymbolsByExactName(AType) do
+    if S.Kind = skRecord then Exit;
+  if ALibraryStore <> nil then
+    for var S in ALibraryStore.FindSymbolsByExactName(AType) do
+      if S.Kind = skRecord then Exit;
   if MatchText(AType, KNOWN_RTL_CLASSES) then Exit(True);
   for var S in AStore.FindSymbolsByExactName(AType) do
     if S.Kind = skClass then Exit(True);
-  Result:= False;
   if ALibraryStore <> nil then
     for var S in ALibraryStore.FindSymbolsByExactName(AType) do
       if S.Kind = skClass then Exit(True);
