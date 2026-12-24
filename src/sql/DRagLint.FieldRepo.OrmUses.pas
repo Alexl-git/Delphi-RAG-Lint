@@ -215,7 +215,7 @@ uses
 
 const
   { every symbol the templates name -> its unit (the TableTools / ORM3 runtime layout) }
-  DEFAULT_UNITS: array [0 .. 86] of array [0 .. 1] of string = (
+  DEFAULT_UNITS: array [0 .. 87] of array [0 .. 1] of string = (
     ('Format', 'System.SysUtils'), ('Exception', 'System.SysUtils'), ('Trim', 'System.SysUtils'),
     { 2.3 ORMN15: region 5 refuses a nil interface }
     ('EConvertError', 'System.SysUtils'),
@@ -250,7 +250,7 @@ const
     ('Set1Byte', 'MStreams'), ('GetBytes', 'MStreams'), ('SetBytes', 'MStreams'),
     ('LoadImageField', 'MStreams'), ('SaveImageField', 'MStreams'), ('TMicObjectBase', 'uMicObjectBase'),
     ('TMicServerDataService', 'uMicServerDataService'), ('TMicClientDataService', 'uMicClientDataService'),
-    ('IntegerToBcd', 'Data.FmtBcd'), ('DateTimeToSQLTimeStamp', 'Data.SqlTimSt'),
+    ('IntegerToBcd', 'Data.FmtBcd'), ('VarFMTBcdCreate', 'Data.FmtBcd'), ('DateTimeToSQLTimeStamp', 'Data.SqlTimSt'),
     { v166 ORMGEN6: the region 10 / 11 stream helpers (generated once, beside the units) }
     ('StreamOut', 'uMicStreamFields'), ('StreamIn', 'uMicStreamFields'),
     { 1.66 ORMT2-A: the Binary object format of regions 18 / 19 }

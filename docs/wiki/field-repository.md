@@ -341,7 +341,9 @@ end;
 repository filled by `seed-fb` needs the option once.
 
 `--save` with `--apply` stores the binding in the repository (DL_META `domain_bind:<DOMAIN>`); it survives `refresh-schema`,
-`migrate`, `backup` and `restore`, and later runs need no option. `repo info` lists it (`domain binding: ...`, `--json`:
+`migrate`, `backup` and `restore`, and later runs need no option. A binding reaches a column through its `DOMAIN_NAME`: when
+`refresh-schema`, `seed-fb` or `import-fields` takes a bound domain away from a column (the script or database no longer
+uses it there), the run warns, also as a dry run: `W_DOMAIN_CHANGED <TABLE>.<FIELD>: domain <D> -> <new>` with the binding. `repo info` lists it (`domain binding: ...`, `--json`:
 `domainBindings`). A binding given on the command line replaces the whole saved binding of its domain for that run.
 `<DOMAIN>:none --save --apply` gives the plain code back; `none` stays stored. When a unit already uses a binding and
 neither the option nor the repository names it, `update-orm` REFUSES the unit, names the column and the option, and
@@ -736,6 +738,9 @@ inserts and updates, unchecked deletes, `--apply` / `--select`. No row data move
   writes these hand-kept columns.
 * **Exit codes.** 0 done (a dry run included), 1 failure, 2 refused (`repo import-fields: REFUSED <code> <kind> <table>: <message>`), 3 unknown flag.
 
+* **Domains (2.6).** A module has no domains. A column that already has a `DOMAIN_NAME` in the repository keeps it (and with it
+  its `--domain-bind`) as long as the domain's type, scale and text length are the ones of the source. Otherwise the
+  domain is cleared and `W_DOMAIN_CHANGED` names the column, the domain and the reason. Up to 2.5 every import cleared it.
 * **Text sizes (2.6).** `--text-size <TABLE>.<FIELD>=<n>` makes a text column `VARCHAR(n)` (1 to 8191 characters), `=text`
   makes it `BLOB SUB_TYPE TEXT`, in place of the measured type. A domain name in place of `<TABLE>.<FIELD>` sizes every
   text column whose `DOMAIN_NAME` in the repository is that domain, and the domain itself. Repeat the flag or separate

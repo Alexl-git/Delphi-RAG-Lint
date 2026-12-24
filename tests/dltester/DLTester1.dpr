@@ -1037,6 +1037,7 @@ uses
   DLT.V260orminst26.Instant in 'areas\v260orminst26\DLT.V260orminst26.Instant.pas',
   DLT.V260orminst26.Service in 'areas\v260orminst26\DLT.V260orminst26.Service.pas',
   DLT.Area.V260intorm26 in 'areas\v260intorm26\DLT.Area.V260intorm26.pas',
+  DLT.V260intorm26.AllTypes in 'areas\v260intorm26\DLT.V260intorm26.AllTypes.pas',
   DLT.V260intorm26.Together in 'areas\v260intorm26\DLT.V260intorm26.Together.pas';
 
 const

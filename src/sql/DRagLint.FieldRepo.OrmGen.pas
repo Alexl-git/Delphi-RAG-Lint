@@ -4378,6 +4378,27 @@ begin
     pCode.Add(Format('%0:sif SmallInt(Obj.%1:s) <> Obj.%1:s then System.Error(reRangeError);', [pIndent, pName]));
 end;
 
+{ 2.6 INTORM26: the statement that binds a TBcd column. FireDAC types the parameter of a NUMERIC / DECIMAL of up to 9 digits
+  ftCurrency, which .AsFMTBCD would change (-338). }
+function BindBcd(pField: TOrmField; const pParam, pName: string): string;
+begin
+  Result:= if FbAccessorRetypes(pField.FbType, 'AsFMTBCD') then Format('%s.Value:= VarFMTBcdCreate(Obj.%s) ;', [pParam, pName])
+    else Format('%s.AsFMTBCD:= Obj.%s ;', [pParam, pName]);
+end;
+
+{ 2.6 INTORM26: the statement that binds a key column whose FIELD_AS_TYPE is no setter of its Delphi type: .AsBCD takes a
+  Currency, .AsByte one Byte and raises on a BINARY(1) parameter. '' = the plain accessor line. }
+function BindKeyByType(pField: TOrmField; const pParam, pName: string): string;
+begin
+  Result:= '';
+  if pField.ISENUM then
+    Exit;
+  if SameText(pField.VAR_TYPE, 'TBcd') then
+    Result:= BindBcd(pField, pParam, pName)
+  else if MatchText(pField.VAR_TYPE, ['Byte', 'TBytes']) then
+    Result:= Format('%s(%s, Obj.%s);', [if SameText(pField.VAR_TYPE, 'Byte') then 'Set1Byte' else 'SetBytes', pParam, pName]);
+end;
+
 { The "key column is set" test of a thin unit's CheckKeys call; '' = the column is not checked. Load (8K) checks
   Byte keys too, Save (9K) the integer and string keys only -- as the fat regions 8 / 9 do. An enumeration key is
   never checked (1.65 ORMT-A2, A16). }
@@ -4389,6 +4410,8 @@ begin
   { 1.65 ORMT-A2 (A16 = M4): an enumeration key is never tested -- its first ordinal is a valid key }
   if pField.ISENUM then
     Result:= ''
+  else if SameText(pField.VAR_TYPE, 'TBytes') then
+    Result:= if pForLoad then Format('Length(Obj.%s) > 0', [pName]) else ''
   else if MatchText(AsType, ['asinteger', 'aslargeint', 'assmallint']) or (pForLoad and (AsType = 'asbyte')) then
     Result:= Format('Obj.%s > 0', [pName])
   else if MatchText(AsType, ['asstring', 'aswidestring']) then
@@ -4429,6 +4452,8 @@ begin
     Name:= GetFieldName(LItem);
     if CurField.ISENUM and SameText(EnumToStored(CurField), '.ToByte') then { 2.5 ORMBINDTS25: .AsByte raises on BINARY(1) }
       pCode.Add(Format('  Set1Byte(QRYLoad.ParamByName(''%s''), Obj.%s.ToByte);', [Name, Name]))
+    else if BindKeyByType(CurField, 'QRYLoad.ParamByName(''' + Name + ''')', Name) <> '' then
+      pCode.Add('  ' + BindKeyByType(CurField, 'QRYLoad.ParamByName(''' + Name + ''')', Name))
     else
     begin
       if not CurField.ISENUM then
@@ -5696,6 +5721,11 @@ begin
       CurField:= LocateField(FKeyFields[I]);
       if CurField.ISENUM then
         Continue
+      else if SameText(CurField.VAR_TYPE, 'TBytes') then
+      begin
+        SectionCode.Add(Format('      if Length(Obj.%s) = 0 then', [GetFieldName(FKeyFields[I])]));
+        SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
+      end
       else if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'aslargeint') or
       (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') or (CurField.FIELD_AS_TYPE.ToLower = 'asbyte') then
       begin
@@ -5718,6 +5748,8 @@ begin
       else if CurField.ISENUM then
         SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s ;', [GetFieldName(FKeyFields[I]), ParamAccessor(CurField),
           GetFieldName(FKeyFields[I]), EnumToStored(CurField)]))
+      else if BindKeyByType(CurField, 'QRYLoad.ParamByName(''' + GetFieldName(FKeyFields[I]) + ''')', GetFieldName(FKeyFields[I])) <> '' then
+        SectionCode.Add('      ' + BindKeyByType(CurField, 'QRYLoad.ParamByName(''' + GetFieldName(FKeyFields[I]) + ''')', GetFieldName(FKeyFields[I])))
       else
       begin
         AddRangeCheck(SectionCode, CurField, '      ', GetFieldName(FKeyFields[I]));
@@ -5971,7 +6003,7 @@ begin
     else if CurField.VAR_TYPE.ToUpper = 'TPICTURE' then
       SectionCode.Add(Format('     SaveImageField(qrySave, QRYSave.Params[%d], Obj.%s);', [I, CurField.StoredName]))
     else if CurField.VAR_TYPE.ToUpper = 'TBCD' then
-      SectionCode.Add(Format('      QRYSave.Params[%d].AsFMTBCD:= Obj.%s ;', [I, CurField.StoredName]))
+      SectionCode.Add('      ' + BindBcd(CurField, Format('QRYSave.Params[%d]', [I]), CurField.StoredName))
     else
     begin
       { B33 (1.52): the FIELD_AS_TYPE accessor (TableTools before 2026-05-19), the form every
@@ -6590,6 +6622,8 @@ begin
           AddOnly:= AddOnly + [BIN_STREAM_UNIT];
         if UsesGeneratedEnumHelper then
           AddOnly:= AddOnly + [ORM_ENUM_HELPER_UNIT];
+        if HasVarType(FFieldList, 'TBcd') then { VarFMTBcdCreate of regions 8 / 9 }
+          AddOnly:= AddOnly + ['Data.FmtBcd'];
         { 2.5 ORMDEFTS25: region 3 calls EncodeDate / EncodeTime for a date default }
         if DefaultsNeedSysUtils(FFieldList) then
           AddOnly:= AddOnly + ['System.SysUtils'];

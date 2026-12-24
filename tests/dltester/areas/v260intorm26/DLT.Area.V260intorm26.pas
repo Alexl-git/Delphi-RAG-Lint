@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
+  DLT.V260intorm26.AllTypes,
   DLT.V260intorm26.Together;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

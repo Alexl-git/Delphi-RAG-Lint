@@ -218,14 +218,23 @@ end;
 
 function Get1Byte(AField: TField): Byte;
 begin
-  Result := Byte(AField.AsInteger);
+  if AField.DataType = ftBytes then
+  begin
+    var B: TBytes := AField.AsBytes; { a BINARY(1) column }
+    Result := if Length(B) > 0 then B[0] else 0;
+  end
+  else
+    Result := Byte(AField.AsInteger);
 end;
 
 procedure Set1Byte(AParam: TFDParam; const B: Byte);
 begin
   { 1.67 ORM167: through Value, so a parameter Firebird prepared as SMALLINT keeps its type (AsByte would re-type it:
     FireDAC -338 in the SERVER tests of run_v167_ORM167_T11.ps1) }
-  AParam.Value := B;
+  if AParam.DataType = ftBytes then
+    AParam.AsByteStr := TFDByteString(AnsiChar(B)) { a BINARY(1) column, as the ORM3 unit }
+  else
+    AParam.Value := B;
 end;
 
 function GetBytes(AField: TField): TBytes;

@@ -1,0 +1,54 @@
+program AllTypes26;
+{ One line per table: <table>|saved, stored, loaded -- or what went wrong. DLT.V260intorm26.AllTypes fills in the units and the steps. }
+{$APPTYPE CONSOLE}
+uses
+  System.SysUtils, System.Classes, Data.SqlTimSt, Data.FmtBcd, FireDAC.Comp.Client, IuMicObject, uOrmTestDb{UNITS};
+
+function Count(const pSql: string): Integer;
+var
+  Q: TFDQuery;
+begin
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= OrmTestThreadStorage.DataBase;
+    Q.Open(pSql);
+    Result:= Q.Fields[0].AsInteger;
+  finally
+    Q.Free;
+  end;
+end;
+
+function Said(const pWhat, pMessage: string): string;
+begin
+  Result:= pWhat + ' raises ' + (if pMessage.Contains('-338') then '-338' else pMessage.Replace(#13#10, ' '));
+end;
+
+{ the data service logs an exception and gives False, or lets it pass: both are reported }
+procedure Step(const pTable, pSql: string; const pSave, pLoad: TFunc<Boolean>);
+var
+  Text: string;
+begin
+  try
+    if not pSave() then
+      Text:= Said('Save', OrmTestLastError)
+    else if Count(pSql) <> 1 then
+      Text:= 'saved, another value stored'
+    else if pLoad() then
+      Text:= 'saved, stored, loaded'
+    else
+    begin
+      var Error: string:= OrmTestLastError;
+      Text:= 'saved, stored, ' + (if Error = '' then 'Load differs' else Said('Load', Error));
+    end;
+  except
+    on E: Exception do
+      Text:= Said('Save', E.Message);
+  end;
+  Writeln(pTable, '|', Text);
+end;
+
+begin
+  FormatSettings:= TFormatSettings.Invariant;
+  FormatSettings.ShortDateFormat:= 'yyyy-mm-dd';
+  FormatSettings.DateSeparator:= '-';
+{STEPS}end.

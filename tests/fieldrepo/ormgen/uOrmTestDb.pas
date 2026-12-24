@@ -24,6 +24,10 @@ function OrmTestThreadStorage: IThreadStorage;
 /// <returns>A log that writes warnings and errors to the console and drops the rest.</returns>
 function OrmTestLog: IABZLoggingSys;
 
+/// <summary>The text of the last exception a data service logged; the call clears it.</summary>
+/// <returns>'' when none was logged since the last call.</returns>
+function OrmTestLastError: string;
+
 implementation
 
 uses
@@ -74,6 +78,7 @@ type
 var
   GStorage: IThreadStorage;
   GLog: IABZLoggingSys;
+  GLastError: string;
 
 function EnvOrRaise(const pName: string): string;
 begin
@@ -156,11 +161,13 @@ end;
 
 procedure TTestLog.LogFireDACError(E: Exception; const AContext: TLogContext);
 begin
+  GLastError:= E.Message;
   Writeln('LOG FireDAC error: ', E.Message);
 end;
 
 procedure TTestLog.LogException(E: Exception; const AMsg: string; const AContext: TLogContext);
 begin
+  GLastError:= E.Message;
   Writeln('LOG exception: ', AMsg, ': ', E.Message);
 end;
 
@@ -192,6 +199,12 @@ begin
   if GLog = nil then
     GLog:= TTestLog.Create;
   Result:= GLog;
+end;
+
+function OrmTestLastError: string;
+begin
+  Result:= GLastError;
+  GLastError:= '';
 end;
 
 end.

@@ -3,6 +3,13 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.6.0 -- unreleased
+
+### Other
+- **ORM bindings per domain (2.6)**: `--domain-bind "<DOMAIN>:type=..;read=..;write=..;same=..;reset=..;save=.."` (kept with `--save`) gives every column of a Firebird domain your own Delphi type, for example days in a `DOUBLE PRECISION` domain as `TTimeSpan`. Without a binding the output is unchanged.
+- **`TIMESTAMP WITH TIME ZONE` (2.6)**: read from a DDL script and written by `repo ddl` with its zone; the generated units load and save it as `TSQLTimeStampOffset`, and `Save` leaves a stored value alone that differs only in what FireDAC cannot carry.
+- **ORM NUMERIC / DECIMAL up to 9 digits (2.6)**: the generated `Save` failed with FireDAC `-338`; key columns of type `NUMERIC`, `DECIMAL`, `DECFLOAT`, `INT128`, `BINARY(n)` and `VARBINARY(n)` gave a unit that did not compile.
+- **`repo import-fields` (2.6)**: `--text-size <TABLE.FIELD|DOMAIN>=<n|text|none>` sets text sizes; a column keeps its domain when the type still fits, and `W_DOMAIN_CHANGED` names each column that loses one.
 ## v2.5.0 -- unreleased
 
 Extraction (extractor 2.5.0) and resolution (resolver 2.5.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
