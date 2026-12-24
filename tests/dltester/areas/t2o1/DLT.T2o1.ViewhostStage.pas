@@ -32,7 +32,7 @@ type
 /// <param name="pRec">Recorder; owned by the caller.</param>
 /// <param name="pRepo">Repository root the checks read (the runner's -Repo).</param>
 /// <param name="pWork">The scratch folder of the run, set as soon as it exists; it is gone when the call ends, normally or not.</param>
-/// <exception cref="Exception">pRepo lacks a file the runner cannot do without, e.g. build\stage-engine.ps1.</exception>
+/// <remarks>The file error of the RTL passes through when pRepo lacks a file the runner cannot do without, e.g. build\stage-engine.ps1.</remarks>
 procedure RunViewhostStage(pRec: TC4Rec; const pRepo: string; out pWork: string);
 
 implementation
@@ -110,7 +110,7 @@ begin
     pRec.Add(C_X1, not Other.HasExited, 'outside viewer pid=' + Other.Pid.ToString);
     pRec.Add('S2 a newer deployed drag-lint-view.exe is not downgraded', TextOrEmpty(V2) = 'VIEWOLDBUTNEWER', 'got "' + TextOrEmpty(V2) + '"');  // dl:ok string-equality-comparison@c5fc -- REVIEWED 2026-12-23 PS26-03: the staged file must hold exactly this text, letter case included, as in the runner
 
-    var Iss: string:= TFile.ReadAllText(TPath.Combine(pRepo, 'installer\drag-lint.iss'));
+    var Iss: string:= TFile.ReadAllText(TPath.Combine(pRepo, 'installer\drag-lint.iss'));  // dl:ok repeated-string-literal@3141 -- REVIEWED 2026-12-23 PS26-03: each twin names the installer script it checks itself; a shared constant would hide the path the check is about
     pRec.Add('S3 drag-lint.iss ships drag-lint-view.exe to {app}\bin (core)', TRegEx.IsMatch(Iss, '^Source: "\{#EngineDir\}\\drag-lint-view\.exe";\s+DestDir: "\{app\}\\bin"; Components: core', [roMultiLine]));
     pRec.Add('S3 drag-lint.iss ships WebView2Loader.dll to {app}\bin (core)', TRegEx.IsMatch(Iss, '^Source: "\{#EngineDir\}\\WebView2Loader\.dll";\s+DestDir: "\{app\}\\bin"; Components: core', [roMultiLine]));
     var Bi: string:= TFile.ReadAllText(TPath.Combine(pRepo, 'installer\Build-Installer.ps1'));

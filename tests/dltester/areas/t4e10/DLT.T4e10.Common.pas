@@ -190,7 +190,7 @@ type
     /// <param name="pOutFile">Stdout file.</param>
     /// <exception cref="EOSError">The child could not be started.</exception>
     constructor Create(const pExe: string; const pArgs: array of string; const pWorkDir, pOutFile: string);
-    /// <summary>Starts the child on a desktop of its own.</summary>
+    /// <summary>Constructor: creates the object and starts the child on the named desktop.</summary>
     /// <param name="pDesktop">TT4e10Desktop.Name; empty = the desktop of this process.</param>
     /// <param name="pExe">Executable.</param>
     /// <param name="pArgs">Arguments (quoted as TDLProcess does).</param>
