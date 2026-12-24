@@ -1023,7 +1023,10 @@ uses
   DLT.Area.Ps2602a in 'areas\ps2602a\DLT.Area.Ps2602a.pas',
   DLT.Ps2602a.Common in 'areas\ps2602a\DLT.Ps2602a.Common.pas',
   DLT.Ps2602a.ImportFbLive in 'areas\ps2602a\DLT.Ps2602a.ImportFbLive.pas',
-  DLT.Ps2602a.SeedLive in 'areas\ps2602a\DLT.Ps2602a.SeedLive.pas';
+  DLT.Ps2602a.SeedLive in 'areas\ps2602a\DLT.Ps2602a.SeedLive.pas',
+  DLT.Area.Ps2606b in 'areas\ps2606b\DLT.Area.Ps2606b.pas',
+  DLT.Ps2606b.GeneratedOutputCurrent in 'areas\ps2606b\DLT.Ps2606b.GeneratedOutputCurrent.pas',
+  DLT.Ps2606b.GuardCwdHygiene in 'areas\ps2606b\DLT.Ps2606b.GuardCwdHygiene.pas';
 
 const
   EXIT_FAILED = 1;

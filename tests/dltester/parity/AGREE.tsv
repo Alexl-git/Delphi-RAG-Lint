@@ -2027,3 +2027,5 @@ autotest__run_repo_cli_import_fb_live	f0b2f679d	PASS	PASS	exe
 autotest__run_repo_cli_seed_live	f0b2f679d	PASS	PASS	exe
 autotest__run_completion_text_guard	f0b2f679d	PASS	PASS	exe
 autotest__run_cyclefix_dryrun	f0b2f679d	PASS	PASS	exe
+autotest__run_generated_output_current_guard	f0b2f679d	PASS	PASS	exe
+autotest__run_guard_cwd_hygiene	f0b2f679d	PASS	PASS	exe

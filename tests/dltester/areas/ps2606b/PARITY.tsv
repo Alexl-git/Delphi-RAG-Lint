@@ -1,0 +1,5 @@
+autotest__run_generated_output_current_guard	control baseline: the unedited scratch copy exits 0	TDLPs2606bGeneratedOutputCurrentTest.T1GeneratedOutputCurrentCheck	none	check-for-check
+autotest__run_generated_output_current_guard	control: unedited scratch repo exits 0	TDLPs2606bGeneratedOutputCurrentTest.T1GeneratedOutputCurrentCheck	none	check-for-check
+autotest__run_generated_output_current_guard	control: hand-edited HelpText.pas exits 1	TDLPs2606bGeneratedOutputCurrentTest.T1GeneratedOutputCurrentCheck	none	check-for-check
+autotest__run_generated_output_current_guard	featuregen would rewrite nothing (HelpText.pas, wiki pages, README/AI-USAGE blocks, features\generated)	TDLPs2606bGeneratedOutputCurrentTest.T1GeneratedOutputCurrentCheck	none	check-for-check
+autotest__run_guard_cwd_hygiene	control: a script writing stray.txt to cwd is detected	TDLPs2606bGuardCwdHygieneTest.T1GuardCwdHygieneCheck	none	check-for-check

@@ -1,1 +1,0 @@
-run_generated_output_current_guard.ps1	NOT TWINNED (time budget; safety unverified): builds featuregen and runs featuregen build --check --engine against the real repo plus a junction-mirror scratch repo (mklink /J of every top-level folder); not verified that featuregen never indexes with the engine, so no twin without a design review

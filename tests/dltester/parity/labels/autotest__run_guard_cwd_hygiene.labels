@@ -1,0 +1,1 @@
+control: a script writing stray.txt to cwd is detected	runtime	1	
