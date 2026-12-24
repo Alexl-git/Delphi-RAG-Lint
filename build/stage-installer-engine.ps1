@@ -20,6 +20,10 @@
       -SourceDir  the dll-win64 layout to copy (default: C:\Projects\Delphi-RAG-lint\third_party\dll-win64, what
                   Build-Installer.ps1 defaults to)
       -EngineExe  the Release drag-lint.exe (default: <repo>\src\cli\Win64\Release\drag-lint.exe)
+      -GraphExe   drag_lint_graph.exe. It has NO source or build in this repo (RELRECIPE26, PUBLISH240 gap 3), so a fresh
+                  worktree never has one: it is taken from -SourceDir, else from this file, else from the deployed
+                  C:\Projects\Delphi-RAG-lint\third_party\dll-win64; the line printed says which.
+      -DryRun     check every input (all missing files named at once, with what builds them) and stop: nothing is copied
       -Build      then run installer\Build-Installer.ps1 -EngineDir <OutDir> (extra Build-Installer args: -BuildArgs)
   Exit 0 = staged (and built); 1 = a check failed (one line says which); 2 = usage / missing input.
 #>
@@ -28,7 +32,9 @@ param(
   [Parameter(Mandatory = $true)][string] $OutDir,
   [string] $SourceDir = 'C:\Projects\Delphi-RAG-lint\third_party\dll-win64',
   [string] $EngineExe = '',
+  [string] $GraphExe  = '',
   [int]    $MaxExeMB  = 100,
+  [switch] $DryRun,
   [switch] $Build,
   [string[]] $BuildArgs = @()
 )
@@ -37,9 +43,11 @@ $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 if ($EngineExe -eq '') { $EngineExe = Join-Path $repo 'src\cli\Win64\Release\drag-lint.exe' }
 function Stop-Stage([int]$pCode, [string]$pMsg) { Write-Host "STAGE-ENGINE: $pMsg" -ForegroundColor Red; exit $pCode }
 
-foreach ($p in @($SourceDir, $EngineExe)) {
-  if (-not (Test-Path -LiteralPath $p)) { Stop-Stage 2 "missing input: $p" }
-}
+$deployed = 'C:\Projects\Delphi-RAG-lint\third_party\dll-win64'
+$missing = @()
+if (-not (Test-Path -LiteralPath $SourceDir)) { $missing += "-SourceDir folder: $SourceDir" }
+if (-not (Test-Path -LiteralPath $EngineExe -PathType Leaf)) { $missing += "-EngineExe drag-lint.exe: $EngineExe (build Release from this checkout: build\pack-lint-release.ps1 or msbuild src\cli\drag-lint.dproj /p:Config=Release /p:Platform=Win64)" }
+if ($missing.Count) { foreach ($m in $missing) { Write-Host "STAGE-ENGINE: missing input: $m" -ForegroundColor Red }; exit 2 }
 $full = [IO.Path]::GetFullPath($OutDir)
 if ($full.TrimEnd('\') -ieq ([IO.Path]::GetFullPath($SourceDir)).TrimEnd('\')) { Stop-Stage 2 '-OutDir is the source folder' }
 if ($full -like "$([IO.Path]::GetFullPath((Join-Path $repo 'third_party')))*") { Stop-Stage 2 '-OutDir must be outside third_party\' }
@@ -50,12 +58,29 @@ $files = @('drag-lint-config.exe', 'drag-lint-switch.exe', 'sqlite3.dll', 'tree-
   'dl-console.exe', 'console-commands.json')
 . (Join-Path $repo 'build\PipeModLayout.ps1')
 
-[IO.Directory]::CreateDirectory($full) | Out-Null
-foreach ($f in $files) {
-  $src = Join-Path $SourceDir $f
-  if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { Stop-Stage 1 "source file missing: $src" }
-  Copy-Item -LiteralPath $src -Destination (Join-Path $full $f) -Force
+# drag_lint_graph.exe has no source here: resolve it once, and say where it comes from (PUBLISH240 gap 3).
+$sources = @{}
+foreach ($f in $files) { $sources[$f] = Join-Path $SourceDir $f }
+if (-not (Test-Path -LiteralPath $sources['drag_lint_graph.exe'] -PathType Leaf)) {
+  foreach ($g in @($GraphExe, (Join-Path $deployed 'drag_lint_graph.exe'))) {
+    if ($g -and (Test-Path -LiteralPath $g -PathType Leaf)) { $sources['drag_lint_graph.exe'] = $g; break }
+  }
 }
+$absent = @($files | Where-Object { -not (Test-Path -LiteralPath $sources[$_] -PathType Leaf) })
+if ($absent.Count) {
+  foreach ($a in $absent) {
+    $how = if ($a -eq 'drag_lint_graph.exe') { 'no source in this repo: pass -GraphExe, or deploy it to ' + $deployed } else { 'build + stage it with build\pack-lint-release.ps1 (or pass a -SourceDir that has it)' }
+    Write-Host ("STAGE-ENGINE: source file missing: {0} (looked at {1}; {2})" -f $a, $sources[$a], $how) -ForegroundColor Red
+  }
+  exit 1
+}
+if ($sources['drag_lint_graph.exe'] -ne (Join-Path $SourceDir 'drag_lint_graph.exe')) { Write-Host ("STAGE-ENGINE: drag_lint_graph.exe taken from {0} (not in -SourceDir)" -f $sources['drag_lint_graph.exe']) }
+foreach ($d in @('rules', 'modules')) {
+  if (-not (Test-Path -LiteralPath (Join-Path $SourceDir $d) -PathType Container)) { Stop-Stage 1 "source folder missing: $(Join-Path $SourceDir $d)" }
+}
+if ($DryRun) { Write-Host ("STAGE-ENGINE: DRY RUN OK: {0} files + rules\ + modules\ + the Release engine would be staged into {1}; nothing was copied" -f $files.Count, $full); exit 0 }
+[IO.Directory]::CreateDirectory($full) | Out-Null
+foreach ($f in $files) { Copy-Item -LiteralPath $sources[$f] -Destination (Join-Path $full $f) -Force }
 foreach ($d in @('rules', 'modules')) {
   $srcD = Join-Path $SourceDir $d
   if (-not (Test-Path -LiteralPath $srcD -PathType Container)) { Stop-Stage 1 "source folder missing: $srcD" }
