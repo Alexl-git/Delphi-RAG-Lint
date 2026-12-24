@@ -436,6 +436,25 @@ function MemoSentinelRegion(const ALines: TArray<string>; AImplStart, AImplEnd: 
 function AssignedOnlyInRegion(const ALines: TArray<string>; AImplStart, AImplEnd: Integer; const AVar: string;
   AFirstLine, ALastLine: Integer): Boolean;
 
+/// <summary>2.6 PURITYFILEAGE26: whether a routine binds the unit-level procedural variable <c>AVar</c> to an
+/// imported routine's address on first use -- `if not Assigned(V) then V:= GetProcAddress(GetModuleHandle('X.DLL'),
+/// 'Name')`, as System.SysUtils does for NTQueryObject below FileAge.</summary>
+/// <param name="ALines">The unit's lines.</param>
+/// <param name="AImplStart">1-based first line of the routine's implementation (its header).</param>
+/// <param name="AImplEnd">1-based last line of the implementation (its closing <c>end;</c>).</param>
+/// <param name="AVar">The variable's name as written; case-insensitive.</param>
+/// <returns>True when ALL hold: the routine assigns the variable exactly once; that assignment is the statement after
+/// `if V = nil then` / `if not Assigned(V) then`, or the first one of its <c>begin</c>..<c>end</c> block; its whole
+/// right-hand side is <c>GetProcAddress(M, 'literal')</c> with <c>M</c> an identifier or
+/// <c>GetModuleHandle(..)</c> of one literal or identifier; and the variable is never an argument (but of
+/// <c>Assigned</c>), under <c>@</c>, <c>with</c> or an index bracket. False otherwise, and for a range outside
+/// <c>ALines</c>.</returns>
+/// <remarks>The variable goes from nil to the address of one named export, which every later call reads: a memo. Only
+/// that write is judged. The calls in it keep their effect, normally '?', and so does any other statement of the
+/// block. An export name that is not a literal, and a module loaded on the spot (<c>LoadLibrary</c>), are
+/// refused.</remarks>
+function IsLazyImportBinding(const ALines: TArray<string>; AImplStart, AImplEnd: Integer; const AVar: string): Boolean;
+
 /// <summary>Lexes the argument list that follows a callee name (spec 3.4
 /// option 1): the FIRST parenthesised group after the name, split on
 /// top-level commas.</summary>
@@ -1457,6 +1476,60 @@ begin
     else if IsEscapingUse(Tok, I) then Exit;
   end;
   Result:= Writes > 0;
+end;
+
+{ IsLazyImportBinding: the texts of ATok[AFrom..ATo], each followed by a blank. }
+function TokenText(const ATok: TArray<TLazyTok>; AFrom, ATo: Integer): string;
+begin
+  var Sb: TStringBuilder:= TStringBuilder.Create;
+  try
+    for var I: Integer:= Max(AFrom, 0) to Min(ATo, High(ATok)) do Sb.Append(ATok[I].Text).Append(' ');
+    Result:= Sb.ToString;
+  finally
+    Sb.Free;
+  end;
+end;
+
+{ IsLazyImportBinding: the right-hand side that starts at ATok[AFrom] is GetProcAddress(M, 'literal') and nothing more.
+  A masked string literal leaves its two quotes, a token each. }
+function IsProcAddressOfLiteral(const ATok: TArray<TLazyTok>; AFrom: Integer): Boolean;
+const
+  CRhs = '^getprocaddress \( (getmodulehandle[aw]? \( ('' ''|[a-z_]\w*) \)|[a-z_]\w*) , '' '' \) $';
+begin
+  var Last: Integer:= AFrom;
+  while (Last <= High(ATok)) and not MatchStr(ATok[Last].Text, [';', WORD_ELSE, WORD_END]) do Inc(Last);
+  Result:= TRegEx.IsMatch(TokenText(ATok, AFrom, Last - 1), CRhs);
+end;
+
+{ IsLazyImportBinding: the assignment at ATok[AAt] runs under `if <AKey is nil> then`, directly or as the first
+  statement of its block. }
+function IsUnderNilGuard(const ATok: TArray<TLazyTok>; AAt: Integer; const AKey: string): Boolean;
+begin
+  var ThenAt: Integer:= AAt - 1;
+  if (ThenAt > 0) and SameText(ATok[ThenAt].Text, WORD_BEGIN) then Dec(ThenAt);
+  if (ThenAt < 1) or not SameText(ATok[ThenAt].Text, WORD_THEN) then Exit(False);
+  var IfAt: Integer:= ThenAt - 1;
+  while (IfAt >= 0) and not SameText(ATok[IfAt].Text, WORD_IF) do Dec(IfAt);
+  Result:= (IfAt >= 0) and IsNilTestOf(ATok, IfAt + 1, ThenAt - 1, AKey);
+end;
+
+function IsLazyImportBinding(const ALines: TArray<string>; AImplStart, AImplEnd: Integer; const AVar: string): Boolean;
+begin
+  if (AImplStart < 1) or (AImplEnd > Length(ALines)) or (AImplEnd < AImplStart) or (AVar = '') then Exit(False);
+  var Key: string:= LowerCase(AVar);
+  var Tok: TArray<TLazyTok>:= LazyTokens(ALines, AImplStart, AImplEnd);
+  var Bound: Boolean:= False;
+  for var I: Integer:= 0 to High(Tok) do
+  begin
+    if not IsFieldTok(Tok, I, Key) then Continue;
+    if (I < High(Tok)) and SameText(Tok[I + 1].Text, ':=') then
+    begin
+      if Bound or not (IsUnderNilGuard(Tok, I, Key) and IsProcAddressOfLiteral(Tok, I + 2)) then Exit(False);
+      Bound:= True;
+    end
+    else if IsEscapingUse(Tok, I) and (TokenText(Tok, I - 2, I - 1) <> 'assigned ( ') then Exit(False);
+  end;
+  Result:= Bound;
 end;
 
 { ------------------------------------------------------------------- masking }
