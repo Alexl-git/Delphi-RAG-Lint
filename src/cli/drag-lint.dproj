@@ -508,6 +508,12 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.NestedComment.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.DanglingElse.pas"/>
         <DCCReference Include="..\lint\v260\DRagLint.V260.LockOnSelf.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.Support.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.ConstValue.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.FieldNeverRead.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.ResetMisses.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.OverrideDefault.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.OptIn.pas"/>
         <DCCReference Include="..\lint\v260\DRagLint.V260.IdAlias.pas"/>
         <DCCReference Include="..\lint\v260\DRagLint.V260.CreateProcQuote.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.CallPaths.pas"/>

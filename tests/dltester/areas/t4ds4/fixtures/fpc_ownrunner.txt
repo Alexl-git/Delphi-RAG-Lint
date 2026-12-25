@@ -317,3 +317,6 @@ nil-then-used	tests\dltester\areas\v270newrule27c\DLT.V270newrule27c.Rules.pas
 property-reads-other-field	tests\dltester\areas\v270newrule27c\DLT.V270newrule27c.Rules.pas
 bare-free-in-finally	tests\dltester\areas\v270newrule27c\DLT.V270newrule27c.Rules.pas
 member-hides-ancestor-member	tests\dltester\areas\v270newrule27c\DLT.V270newrule27c.Rules.pas
+field-written-never-read	tests\dltester\areas\v270newrulea\DLT.V270newrulea.Rules.pas
+reset-misses-field	tests\dltester\areas\v270newrulea\DLT.V270newrulea.Rules.pas
+override-changes-default-param	tests\dltester\areas\v270newrulea\DLT.V270newrulea.Rules.pas

@@ -209,6 +209,7 @@ uses
   , DRagLint.Lint   .ClassMetrics
   , DRagLint.Lint   .TaintRules
   , DRagLint.Lint   .DocRules
+  , DRagLint.V270.OptIn             { 2.7 NEWRULE27-A: the project rules lint-all / lint-project opt in }
   , DRagLint.V220.TypedFacts        { 2.2 LSPS3: coverage line of the typed rules }
   , DRagLint.Lint.SchemaRules       { 1.53 FR-LINT } // dl:unit DRagLint.Lint.SchemaRules accepted -- SCHEMA_LENGTH_BOUND_RULE and SCHEMA_MAXLEN_DRIFT_RULE are the rule ids of the two schema rules; the CLI names them only to route the rule selection (AddAll / LintRuleWants), the rules themselves live in that unit
   , DRagLint.Lint   .SharedUnit
@@ -17103,7 +17104,7 @@ const
     'used-before-assignment', 'not-assigned-interface', 'double-free', 'function-result-not-set',
     'out-param-not-set', 'overwrite-before-read', 'write-only-local', 'split-variable',
     'loop-var-after-loop', 'object-leak', 'local-only-out-arg', 'dead-store-before-out-arg');
-  LINT_GATE_PROJECT_RULES: array[0..52] of string = (
+  LINT_GATE_PROJECT_RULES: array[0..55] of string = (
     'unused-public-symbol', 'unused-private-member', 'circular-uses', 'cycle-participant-unit', 'global-only-uses-edge',
     'dfm-property-not-declared', 'dependent-project-not-recompiled', 'duplicate-global-decl',
     'uses-global-census', 'discarded-effect-free-result', 'query-name-with-effect',
@@ -17115,6 +17116,7 @@ const
     'effect-free-in-loop-invariant', 'ancestor-not-in-project', 'opaque-to-analysis', 'datamodule-form-global',
     'global-set-in-initialization-never-freed', 'heavy-initialization', 'finalization-after-dependency', 'init-order-hazard', 'cycle-edge-in-include',
     'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast', 'unsafe-typecast-without-is', 'ui-access-in-thread-typed', 'parameter-type-too-wide', 'quit-from-thread', 'rtti-unavailable', 'data-clump', 'speculative-generality', 'lookup-source-filtered',
+    'field-written-never-read', 'reset-misses-field', 'override-changes-default-param',  { 2.7 NEWRULE27-A }
     'global-formatsettings-modified');  { 1.63 FP-TAIL163: its index arm (Inc / var-arg writes) runs in the project pass }
   { The project rules TProjectLintRules.Run gates on OptedIn (global-only-uses-edge,
     uses-global-census, ...). `lint <file>` hands Run NO opt-in list, so even with an
@@ -17122,7 +17124,7 @@ const
     cannot be judged unused there (LintUnjudgedMarkerRules). Pinned against the
     OptedIn('<id>') calls in DRagLint.Lint.ProjectRules.pas by
     DLTester DLT.T4cs3.MarkerUnusedOptinGatedRules. }
-  PROJECT_RULES_OPTIN_GATED: array[0..37] of string = (
+  PROJECT_RULES_OPTIN_GATED: array[0..40] of string = (
     'global-only-uses-edge', 'uses-global-census', 'dfm-property-not-declared',
     'dependent-project-not-recompiled', 'discarded-effect-free-result', 'cycle-participant-unit',
     'query-name-with-effect', 'assert-with-side-effect', 'virtual-never-overridden',
@@ -17130,7 +17132,8 @@ const
     'side-effect-in-short-circuit', 'property-getter-with-effect', 'ui-access-in-thread-transitive',
     'effect-free-in-loop-invariant', 'opaque-to-analysis', 'datamodule-form-global',
     'global-set-in-initialization-never-freed', 'heavy-initialization', 'finalization-after-dependency', 'init-order-hazard', 'cycle-edge-in-include',
-    'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast', 'unsafe-typecast-without-is', 'ui-access-in-thread-typed', 'parameter-type-too-wide', 'quit-from-thread', 'rtti-unavailable', 'data-clump', 'speculative-generality', 'lookup-source-filtered');
+    'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast', 'unsafe-typecast-without-is', 'ui-access-in-thread-typed', 'parameter-type-too-wide', 'quit-from-thread', 'rtti-unavailable', 'data-clump', 'speculative-generality', 'lookup-source-filtered',
+    'field-written-never-read', 'reset-misses-field', 'override-changes-default-param');  { 2.7 NEWRULE27-A }
   { The OptedIn-gated project rules that ship ON, and that `lint <file>` therefore
     opts in itself when a store CONTAINS the file (lane DIRLINT, 2026-10-27). Each
     is answered exactly for one file -- its own call sites, narrowed by AOnlyFileId
@@ -24018,12 +24021,13 @@ const
   { FED: the collector runs without the library, but every subject only the library can classify (a form that
     descends from TdxRibbonForm, a library ancestor's member, a library global) is unknown to it, so its 0 is not
     "none found": datamodule-form-global gave 0 for 75 on a Loader2025 copy (lane DMGLOBAL). }
-  LIBRARY_FED_RULES: array[0..26] of string = (
+  LIBRARY_FED_RULES: array[0..29] of string = (
     'global-only-uses-edge', 'dfm-property-not-declared', 'read-never-assigned', 'heavy-initialization',
     'global-set-in-initialization-never-freed', 'datamodule-form-global', 'parameter-type-too-wide',
     'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted',
     'argument-narrows', 'redundant-cast', 'unsafe-typecast-without-is', 'ui-access-in-thread-typed', 'quit-from-thread',
     'rtti-unavailable', 'virtual-never-overridden', 'duplicate-global-decl', 'dfm-event-handler-missing',
+    'field-written-never-read', 'reset-misses-field', 'override-changes-default-param',  { 2.7 NEWRULE27-A }
     { measured, not read: an A/B lint-all of a Loader2025 copy with and without the D13 library moved these too
       (their library reads sit in the per-file checks and TProjectChecks, which get LibDb): }
     'used-unit-not-resolvable', 'unused-unit-in-uses', 'unit-missing-from-uses', 'dataset-open-without-close',
@@ -26145,6 +26149,7 @@ begin
       OptIn:= OptIn + ['lookup-source-filtered'];
     if Cfg.ShouldKeep('read-never-assigned', {ADefaultDisabled=}False) then   { owner request #5b, 1.40 lane flow }
       OptIn:= OptIn + ['read-never-assigned'];
+    OptIn:= OptIn + V270OptIn(Cfg);   { 2.7 NEWRULE27-A }
     { --rule <id> opts <id> in, as it does for lint and lint-project (D4). }
     if AArgs.Rule <> '' then OptIn:= OptIn + [AArgs.Rule];
     if AArgs.RuleList <> '' then OptIn:= OptIn + AArgs.RuleList.Split([',']); { v1511 B16: each listed id, as one }
@@ -26868,6 +26873,7 @@ begin
       OptIn2:= OptIn2 + ['lookup-source-filtered'];
     if LoadLintConfig(AArgs).ShouldKeep('read-never-assigned', {ADefaultDisabled=}False) then   { owner request #5b, 1.40 lane flow }
       OptIn2:= OptIn2 + ['read-never-assigned'];
+    OptIn2:= OptIn2 + V270OptIn(LoadLintConfig(AArgs));   { 2.7 NEWRULE27-A }
     { The platform library index, opened the same lazy, NEVER-MIGRATE,
       warn-and-degrade way DoLintAll opens it. It used to be nil here, and that
       was a real divergence rather than a tidiness point: global-only-uses-edge

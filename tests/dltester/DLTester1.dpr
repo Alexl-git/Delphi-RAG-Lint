@@ -1223,7 +1223,9 @@ uses
   DLT.Area.V260lineshift26 in 'areas\v260lineshift26\DLT.Area.V260lineshift26.pas',
   DLT.V260lineshift26.LineNumbers in 'areas\v260lineshift26\DLT.V260lineshift26.LineNumbers.pas',
   DLT.Area.V270fpharvb27 in 'areas\v270fpharvb27\DLT.Area.V270fpharvb27.pas',
-  DLT.V270fpharvb27.Rules in 'areas\v270fpharvb27\DLT.V270fpharvb27.Rules.pas';
+  DLT.V270fpharvb27.Rules in 'areas\v270fpharvb27\DLT.V270fpharvb27.Rules.pas',
+  DLT.Area.V270newrulea in 'areas\v270newrulea\DLT.Area.V270newrulea.pas',
+  DLT.V270newrulea.Rules in 'areas\v270newrulea\DLT.V270newrulea.Rules.pas';
 
 const
   EXIT_FAILED = 1;
