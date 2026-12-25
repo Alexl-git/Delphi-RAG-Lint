@@ -72,7 +72,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Reports on a unit that no index covers offer to register the active project and to build its index.
 - Dialogs of the plugin follow the resolution of the screen (150 % and more).
 - When several indexes cover the unit in the editor, the one of the active project is used.
-- **DL Console shows charts in its own window** (tab Charts), and the tab Current file gathers what the index knows of one unit. `dl-console --show "<command>"` lets another program show an answer there; only commands and flags that read are accepted.
+- **DL Console works beside any editor.** `dl-console --file <unit> --line <n> --column <n> --word <name>` opens it at the cursor of the editor that starts it, and a second start uses the open window; Settings has ready choices to open a finding in VS Code, RAD Studio or Notepad++. The wiki page "Using drag-lint without the Delphi IDE" shows the set-up, also for old Delphi versions; Delphi 5 itself was not tried.
+- DL Console, tab Charts: every question of the Reports menu and the project pages, inside the window. Tab Current file: structure, usages, callers, callees, uses, uses audit and findings of one unit.
+- `dl-console --show "<command>"` lets another program show an answer there; only commands and flags that read are accepted.
 
 ### Parallel runs and saved files
 - `index --all --jobs N` into an output folder that does not exist yet no longer loses a section when two processes make the folder at the same moment.
