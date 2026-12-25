@@ -32,8 +32,8 @@
     "version": "2.4.0"
   },
   "features/ask.md": {
-    "hash": "a452fd9064988002d41a4eaecda89561ba3e0d255a1590b6c129bf1529410e86",
-    "version": "2.4.0"
+    "hash": "1f583a3476e3ba35a13a3302e010d895e6b629b19ef5bc1d910c6ded405fe2a4",
+    "version": "2.6.0"
   },
   "features/auto-document-whole-project.md": {
     "hash": "92d908770f2f31e78f4a57437bc6b81c3be14222673ea5268638526f05979ac8",
@@ -96,12 +96,12 @@
     "version": "2.3.0"
   },
   "features/chart-questions.md": {
-    "hash": "e92432fe633431c8d777742af63e5b298268797e8e4da38fe6093c4cc1d59f78",
-    "version": "2.3.0"
+    "hash": "30c504c1468b08d92cb030a89b37ac0d3aad78c81b07b18c21f84a4ae369437d",
+    "version": "2.6.0"
   },
   "features/charts-and-the-ide.md": {
-    "hash": "d583d08b4bf273214789aa9f99879c6f09192d3208b901daa7aeca78a9d63be6",
-    "version": "2.3.0"
+    "hash": "33c2907fe45096e73303345c6c282a22eee542f68011d2eeaa4b64ac64ff47d6",
+    "version": "2.6.0"
   },
   "features/check-init.md": {
     "hash": "bd3579994dfa92e9a60acfb0d5160bb48fdd636d2fa387e7bffa21708ce3a466",
@@ -724,8 +724,8 @@
     "version": "2.5.0"
   },
   "features/installed-layout-v2.md": {
-    "hash": "f7eb59eec03ca2ffe5f5f1fa9af597c2b55d18fdbc419b737757bed471353546",
-    "version": "2.4.0"
+    "hash": "1525fe8d1f69c9c0ec3e127dc7e02130316a80675e19b758b2425e9253f578c6",
+    "version": "2.6.0"
   },
   "features/interface-implementors.md": {
     "hash": "86f821504a4352c163148369ee5a3116f555072aa6b7de7a0f8557c53a39e51b",
@@ -1036,7 +1036,7 @@
     "version": "2.3.0"
   },
   "features/quick-start.md": {
-    "hash": "04cbb3f71b931c78e91bf99c971f6f2d89700590142c804e5b23f3ef83b4b01a",
+    "hash": "e24f183663bbbc0afc26d684832767ae82cfe1ebeb792aba7682895185178561",
     "version": "2.6.0"
   },
   "features/read-never-assigned.md": {
