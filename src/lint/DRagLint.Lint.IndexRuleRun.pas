@@ -76,7 +76,7 @@ uses
 const
   { sqlite3_limit ids }
   LIMIT_LENGTH = 0; LIMIT_COLUMN = 2; LIMIT_ATTACHED = 7; LIMIT_LIKE_PATTERN = 8;
-  MAX_VALUE_CHARS = 1000000; { one call such as replace() on a longer value could not be interrupted }
+  MAX_VALUE_CHARS = 1_000_000; { one call such as replace() on a longer value could not be interrupted }
   MAX_COLUMNS     = 100;
   MAX_LIKE        = 1000;
   ROWSET          = 10;
@@ -148,11 +148,9 @@ begin
     end
     else Break;
   end;
-  while (I <= Length(pSql)) and CharInSet(pSql[I], ['a'..'z', 'A'..'Z', '_']) do
-  begin
-    Result:= Result + LowerCase(pSql[I]);
-    Inc(I);
-  end;
+  var First: Integer:= I;
+  while (I <= Length(pSql)) and CharInSet(pSql[I], ['a'..'z', 'A'..'Z', '_']) do Inc(I);
+  Result:= LowerCase(Copy(pSql, First, I - First));
 end;
 
 (* The message of a row. A value that holds {name} itself stays as it is: the pattern is read once, from left to right. *)
@@ -166,7 +164,7 @@ begin
     var Close: Integer:= if Open = 0 then 0 else PosEx('}', pPattern, Open);
     if Close = 0 then Exit(Result + Copy(pPattern, From, MaxInt));
     var Field: TField:= pRow.FindField(Copy(pPattern, Open + 1, Close - Open - 1));
-    Result:= Result + Copy(pPattern, From, Open - From)
+    Result:= Result + Copy(pPattern, From, Open - From)  // dl:ok concat-in-loop@aa4c -- one pass per {column} of a message of one line
       + (if Field = nil then Copy(pPattern, Open, Close - Open + 1) else TIndexRuleFile.CleanText(Field.AsString));
     From:= Close + 1;
   end;
@@ -259,7 +257,7 @@ begin
     Row.ResourceOptions.MacroExpand:= False;
     Row.ResourceOptions.ParamCreate:= False;
     Row.ResourceOptions.EscapeExpand:= False;
-    Row.SQL.Text:= pRule.Sql;
+    Row.SQL.Text:= pRule.Sql;  // dl:ok taint-sql-injection@ea51 -- running the query of the rule file is the feature; the authorizer of TIndexRuleGuard keeps it to reading the index
     Row.Open;
 
     var FileField: TField:= Row.FindField(COL_FILE);

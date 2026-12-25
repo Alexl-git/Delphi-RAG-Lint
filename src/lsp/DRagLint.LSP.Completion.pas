@@ -1300,7 +1300,8 @@ begin
   { 2.9 QRULE29: the rules on the index are read again for each answer, so a changed rule file counts at once }
   if AStore <> nil then
     TIndexRuleSet.UseFolders(TIndexRuleSet.ProjectFolder(AStore.DbPath, '', ''), TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'));
-  DefOff:= BUILTIN_RULES_OFF_BY_DEFAULT;  if Assigned(ALinter) then DefOff:= DefOff + ALinter.DefaultDisabledRuleIds;
+  DefOff:= BUILTIN_RULES_OFF_BY_DEFAULT;
+  if Assigned(ALinter) then DefOff:= DefOff + ALinter.DefaultDisabledRuleIds;
 
   { v0.77: honor an up-tree lint config so the IDE can disable noisy rules /
     override severities, matching the CLI. Empty path -> no-op default (keep all). }

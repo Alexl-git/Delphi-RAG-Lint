@@ -79,6 +79,7 @@ uses
   System.StrUtils,
   System.Classes,
   System.IOUtils,
+  System.Math,
   System.JSON,
   System.Generics.Collections,
   DRagLint.Core.Encoding;
@@ -112,8 +113,8 @@ begin
         Break;
       end;
       case Ord(Ch) of
-        0..31, 127..159, $2028, $2029: Clean.Append(' ');
-        $200B..$200F, $202A..$202E, $2066..$2069, $FEFF: ; { they change how the rest of the line is shown }
+        0..31, 127..159, $2028, $2029: Clean.Append(' ');  // dl:ok case-magic-numbers@14b8 -- the control characters and line separators of Unicode; the comment and the code points say more than names
+        $200B..$200F, $202A..$202E, $2066..$2069, $FEFF: ; { they change how the rest of the line is shown }  // dl:ok case-magic-numbers@2f62 -- the invisible and direction-changing code points of Unicode
       else
         Clean.Append(Ch);
       end;
@@ -141,7 +142,7 @@ begin
         '[', '{':
           begin
             Inc(Depth);
-            if Depth > Result then Result:= Depth;
+            Result:= Max(Result, Depth);
           end;
         ']', '}': Dec(Depth);
       end;
@@ -192,12 +193,13 @@ function StatementOf(pItem: TJSONValue): string;
 begin
   if pItem.ClassType = TJSONString then Exit(pItem.Value);
   if pItem is not TJSONArray then raise EIndexRuleFile.Create('"sql" must be a text or a list of lines');
-  Result:= '';
+  var Lines: TArray<string>:= [];
   for var Line: TJSONValue in TJSONArray(pItem) do
   begin
     if Line.ClassType <> TJSONString then raise EIndexRuleFile.Create('"sql" must be a text or a list of lines');
-    Result:= Result + (if Result = '' then '' else #10) + Line.Value;
+    Lines:= Lines + [Line.Value];
   end;
+  Result:= string.Join(#10, Lines);
 end;
 
 { sql_file: a name in the folder of the rule and nothing else. A path would let a rule of a foreign project read any file of
