@@ -87,6 +87,7 @@
         <DCCReference Include="DragLint.Plugin.HelpLine.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.ReparseEstimate.pas"/>
         <DCCReference Include="DragLint.Plugin.DiagnoseText.pas"/>
+        <DCCReference Include="DragLint.Plugin.LibraryRebuild.pas"/>
         <DCCReference Include="DragLint.Plugin.Keyboard.pas"/>
         <DCCReference Include="DragLint.Plugin.CallerFilter.pas"/>
         <DCCReference Include="DragLint.Plugin.HoverSignature.pas"/>

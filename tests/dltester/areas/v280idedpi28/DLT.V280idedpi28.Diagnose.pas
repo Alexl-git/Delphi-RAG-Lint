@@ -107,7 +107,7 @@ begin
   var Rows: TArray<TDiagRow>:= IndexStateRows(State('reparse-owed', 9000), Place);
   Assert.Contains(Rows[0].Value, 'up to an hour');
   Assert.Contains(Rows[1].Value, 'make a win32 project the active one');
-  Assert.AreEqual('drag-lint index --all --only Library --platform win32 --force-reparse', Rows[2].Value);
+  Assert.AreEqual('drag-lint index --all --only Library --platform win32', Rows[2].Value);
 end;
 
 procedure TDLV280Idedpi28DiagnoseTest.IncompleteIsSaid;
