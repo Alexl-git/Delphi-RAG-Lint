@@ -221,3 +221,5 @@ src/tools/dl-console/dl-console.res
 /features/shots/
 # content stamp of the engine build (build/stamp-engine-sources.ps1)
 *.exe.sources
+# the committed manifest of a worktree, kept aside by DLBattery prepare
+third_party/dll-win64/drag-lint.json.tracked

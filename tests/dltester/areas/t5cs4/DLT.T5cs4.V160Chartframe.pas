@@ -417,17 +417,22 @@ const
   REAL_HOST_ENV = 'DRAGLINT_CHART_REAL_HOST';
   WIDE_PATH = 32767;
 
+const
+  QUERY_LIMITED = $1000;  { PROCESS_QUERY_LIMITED_INFORMATION; not in Winapi.Windows }
+
+function QueryFullProcessImageNameW(hProcess: THandle; dwFlags: DWORD; lpExeName: PWideChar; lpdwSize: PDWORD): BOOL; stdcall; external kernel32;
+
 { whether the process runs an exe of this folder; False when it cannot be asked }
 function RunsFrom(pPid: DWORD; const pFolder: string): Boolean;
 begin
   Result:= False;
-  var Proc: THandle:= OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pPid);
+  var Proc: THandle:= OpenProcess(QUERY_LIMITED, False, pPid);
   if Proc = 0 then
     Exit;
   try
     var Buf: string:= StringOfChar(#0, WIDE_PATH);
     var Len: DWORD:= WIDE_PATH;
-    if QueryFullProcessImageName(Proc, 0, PChar(Buf), @Len) then
+    if QueryFullProcessImageNameW(Proc, 0, PChar(Buf), @Len) then
       Result:= SameText(ExtractFileName(ExtractFileDir(Copy(Buf, 1, Len))), ExtractFileName(ExcludeTrailingPathDelimiter(pFolder)));
   finally
     CloseHandle(Proc);

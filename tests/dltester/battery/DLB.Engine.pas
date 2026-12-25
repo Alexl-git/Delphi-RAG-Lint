@@ -38,7 +38,10 @@ type
     /// <param name="pRepo">Repo root.</param>
     /// <param name="pKeep">True = an engine that is there is never replaced.</param>
     /// <returns>Whether it staged.</returns>
-    /// <remarks>In the main checkout (.git is a folder) an engine that is there is the deployed one and is never touched. A drag-lint.json is never copied.</remarks>
+    /// <remarks>In the main checkout (.git is a folder) an engine that is there is the deployed one and is never touched. A drag-lint.json is never copied.
+    /// In a git worktree the tracked drag-lint.json beside the engine is replaced by one without projects, whatever the answer: it names the
+    /// projects of the main checkout by absolute path, so a test engine beside it would open, and could write, the real databases. The tracked
+    /// text is kept as DLB_TRACKED_MANIFEST and git is told to skip the file (undo: git update-index --no-skip-worktree).</remarks>
     class function StageDeployed(const pRepo: string; pKeep: Boolean): Boolean; static;
     /// <summary>The engine to test with: pExe itself, or a copy without the manifest when a drag-lint.json lies beside it.</summary>
     /// <param name="pExe">The engine asked for.</param>
@@ -59,6 +62,8 @@ const
   DLB_DEPLOYED_ENGINE = 'third_party\dll-win64\drag-lint.exe';
   /// <summary>File name of every engine copy.</summary>
   DLB_ENGINE_NAME = 'drag-lint.exe';
+  /// <summary>The tracked manifest of a worktree, below the repo root, once StageDeployed has put an empty one in its place.</summary>
+  DLB_TRACKED_MANIFEST = 'third_party\dll-win64\drag-lint.json.tracked';
 
 implementation
 
@@ -71,6 +76,7 @@ uses
 const
   SQLITE_SRC = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin64\sqlite3.dll';  // dl:ok hardcoded-absolute-path@075f -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
   MANIFEST = 'drag-lint.json';
+  NO_PROJECTS = '{"indexes":{"sections":[]}}';
   CASTLIB = 'casts.castlib';
   STAMP = '.sources';
   RULE_TEXTS: array[0..2] of string = ('builtin-symbols.txt', 'enum-persist-sinks.txt', 'form-object-without-field.exempt.txt');
@@ -135,12 +141,25 @@ begin
   if Result then StageCompanions(pRepo, ExtractFileDir(TPath.GetFullPath(pExe)));
 end;
 
+{ Puts a manifest without projects beside the engine of a worktree; the tracked text goes to DLB_TRACKED_MANIFEST. }
+procedure IsolateManifest(const pRepo: string);
+begin
+  var Beside: string:= TPath.Combine(ExtractFileDir(TPath.Combine(pRepo, DLB_DEPLOYED_ENGINE)), MANIFEST);
+  if not TFile.Exists(Beside) then Exit;
+  var Bytes: TBytes:= TFile.ReadAllBytes(Beside);
+  if SameStr(TEncoding.UTF8.GetString(Bytes), NO_PROJECTS) then Exit;
+  TFile.WriteAllBytes(TPath.Combine(pRepo, DLB_TRACKED_MANIFEST), Bytes);
+  TFile.WriteAllText(Beside, NO_PROJECTS, TEncoding.ASCII);
+  TDLBTree.Capture('git.exe', ['update-index', '--skip-worktree', '--', 'third_party/dll-win64/' + MANIFEST], pRepo, ExtractFileDir(Beside));
+end;
+
 class function TDLBEngine.StageDeployed(const pRepo: string; pKeep: Boolean): Boolean;  // dl:ok boolean-flag-parameter@6481 -- REVIEWED 2026-12-24 SELFLZ26: a fact of the one caller (interactive shard, killed shard, EurekaLog, keep the exe, strict), not a mode of the code
 begin
   var Built: string:= TPath.Combine(pRepo, DLB_BUILT_ENGINE);
   var Dst: string:= TPath.Combine(pRepo, DLB_DEPLOYED_ENGINE);
   if not TFile.Exists(Built) then Exit(False);
   var IsWorktree: Boolean:= TFile.Exists(TPath.Combine(pRepo, '.git'));
+  if IsWorktree then IsolateManifest(pRepo);
   var StampThere: Boolean:= TFile.Exists(Dst + STAMP) or not TFile.Exists(Built + STAMP);
   if TFile.Exists(Dst) and (pKeep or not IsWorktree or (StampThere and TDLBTree.SameBytes(Built, Dst))) then Exit(False);
   var DstDir: string:= ExtractFileDir(Dst);

@@ -262,7 +262,7 @@ const
   HOLD_LOCK_FILE  = 'engine-hold.lock'; // beside, not inside, the owners dir: it is not an owner
   HOLD_OWNER_MAX  = 64;
   LOCK_TRIES      = 40;
-  LOCK_RETRY_MS   = 50;                 // 40 x 50 ms: two seconds, then go ahead unlocked
+  LOCK_RETRY_MS   = 50;                 // 40 tries with a pause of 50 ms: measured about 3 s (Release) to 6 s (Debug) for a blocked command; then go ahead unlocked
 
 function EngineHoldDir: string;
 var
