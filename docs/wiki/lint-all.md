@@ -28,7 +28,8 @@ stale index lints code that no longer exists. A second `--db` is the library slo
 - `--json`, `--output <report.txt>`, `--labels`, `--quiet`: report format, destination and progress output.
 - `--fix [--apply]`: repair every fixable finding across the project; a dry run without `--apply`. With `--json --output <file>`
   the list of repairs goes to the file (2.8; before, it went to the console and the file was not written).
-- `--shared-db <db>`, `--counterpart-db <db>`, `--dl-only`, `--no-budget`, `--lint-third-party`, `--no-preprocess`: see `drag-lint --help`.
+- `--shared-db <db>`: another project's index, repeatable; units both projects compile are judged with it too. See [shared-unit](shared-unit) for which projects are asked.
+- `--counterpart-db <db>`, `--dl-only`, `--no-budget`, `--lint-third-party`, `--no-preprocess`: see `drag-lint --help`.
 
 ## Pitfalls
 - A vendored folder inside the project folder is linted as your own code until `excludeRoots` names it in

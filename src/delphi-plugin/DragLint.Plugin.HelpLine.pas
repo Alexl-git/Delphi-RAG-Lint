@@ -307,7 +307,7 @@ uses
   , System.Math
   , Winapi.Windows
   , DragLint.Plugin.Help
-  , DragLint.Plugin.WindowFit
+  , DragLint.Plugin.WindowFit // dl:unit DragLint.Plugin.WindowFit accepted -- the measures of every window built in code
   ;
 
 const

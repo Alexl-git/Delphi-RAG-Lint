@@ -16,6 +16,7 @@ uses
   , System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
+  , DRagLint.Lint.FixPlaceNotes
   ;
 
 const
@@ -33,6 +34,10 @@ const
   /// <summary>possible_reason: the result can differ from the old code's for some input -- a repair changes it on purpose (a bound,
   /// an exception, the time of a release), a rewrite is not proved to keep it at this place.</summary>
   REASON_RESULT_MAY_DIFFER = 'result-may-differ';
+  /// <summary>possible_reason: the fix deletes a comment of several lines. The program stays the same; the text may be kept on purpose.</summary>
+  REASON_TEXT_MAY_BE_WANTED = 'text-may-be-wanted';
+  /// <summary>The rule whose blocks of several lines are possible / text-may-be-wanted; its comments of one line are certain.</summary>
+  RULE_COMMENTED_OUT = 'commented-out-code';
   /// <summary>Said by every door that writes or offers, on request, a fix that is not certain.</summary>
   POSSIBLE_FIX_NOTE = ' (possible fix: the result can change for some input)';
   /// <summary>rules --json fix_tier: a batch writes the fix wherever its fixer makes one.</summary>
@@ -173,6 +178,7 @@ type
     FCounterparts: TArray<ISymbolStore>;
     FLines: TObjectDictionary<string, TStringList>;
     FLiterals: TDictionary<string, Boolean>;
+    FNotWritten: TNotWritten;
     function LinesOf(const APath: string): TStringList;
     function NameAt(const AFinding: TLintFinding): string;
     function IsAttributed(const AFinding: TLintFinding): Boolean;
@@ -191,6 +197,14 @@ type
     /// <param name="AFinding">One finding of the --fix run.</param>
     /// <returns>A REASON_* code, or '' when every pre-fix net passes.</returns>
     function PreReason(const AFinding: TLintFinding): string;
+    /// <summary>What to tell about the fixes PreReason held back because the result may differ.</summary>
+    /// <param name="ARequested">The rule of --fix-rule, whose fixes are written all the same; '' for none.</param>
+    /// <returns>One line per place, or one per rule when its fix is certain at no place; in the order asked.</returns>
+    function NotWrittenLines(const ARequested: string): TArray<string>;
+    /// <summary>How many fixes PreReason held back because the result may differ.</summary>
+    /// <param name="ARequested">The rule of --fix-rule, which is not counted; '' for none.</param>
+    /// <returns>The number of findings.</returns>
+    function NotWrittenCount(const ARequested: string): Integer;
   end;
 
 implementation
@@ -202,7 +216,9 @@ uses
   , System.IOUtils
   , System.RegularExpressions
   , DRagLint.Core.Encoding
+  , DRagLint.Lint.CommentBlock
   , DRagLint.Lint.FixProof
+  , DRagLint.Lint.FixPlace
   ;
 
 const
@@ -273,7 +289,7 @@ begin
   if IsSuggestionFixRule(ARuleId) then Exit(FIX_TIER_SUGGESTION);
   if not AFixable then Exit(FIX_TIER_NONE);
   if SameText(ARuleId, RULE_WITH) then Exit(TIER_RESOLVER_CERTAIN);
-  if IsResultChangingFix(ARuleId) then Exit(FIX_TIER_POSSIBLE);
+  if IsResultChangingFix(ARuleId) then Exit(if IsProvedAtPlace(ARuleId) then TIER_AUTO_GUARDED else FIX_TIER_POSSIBLE);
   Result:= if MatchText(ARuleId, GUARDED_TIER_RULES) or SameText(ARuleId, RULE_IFTHEN_BOTH) or IsProvedPerSite(ARuleId) then TIER_AUTO_GUARDED else RULE_TIER_AUTO;
 end;
 
@@ -540,6 +556,16 @@ begin
   end;
 end;
 
+function TFixNets.NotWrittenLines(const ARequested: string): TArray<string>;
+begin
+  Result:= FNotWritten.Lines(ARequested);
+end;
+
+function TFixNets.NotWrittenCount(const ARequested: string): Integer;
+begin
+  Result:= FNotWritten.Count(ARequested);
+end;
+
 function TFixNets.PreReason(const AFinding: TLintFinding): string;
 begin
   Result:= '';
@@ -553,7 +579,20 @@ begin
     else if InStringLiteral(Name) then Result:= REASON_NAME_IN_STRING
     else if NamedByCounterpart(Name) then Result:= REASON_CROSS_PROJECT_REFERENCED;
   end
-  else if IsResultChangingFix(AFinding.RuleId) or ResultMayDiffer(AFinding) then Result:= REASON_RESULT_MAY_DIFFER;
+  else if SameText(AFinding.RuleId, RULE_COMMENTED_OUT) then
+  begin
+    var Kept: string:= WhyBlockIsKept(AFinding, LinesOf(AFinding.FilePath));
+    if Kept = '' then Exit;
+    Result:= REASON_TEXT_MAY_BE_WANTED;
+    FNotWritten.Add(AFinding, Kept);
+  end
+  else
+  begin
+    var Why: string:= if IsResultChangingFix(AFinding.RuleId) then WhyPossible(AFinding) else WhyResultMayDiffer(AFinding);
+    if Why = '' then Exit;
+    Result:= REASON_RESULT_MAY_DIFFER;
+    FNotWritten.Add(AFinding, Why);
+  end;
 end;
 
 end.

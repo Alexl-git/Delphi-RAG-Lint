@@ -205,7 +205,7 @@ begin
   PassThemeOn;
   { EXETHEME25: the system (or --ui-font) UI font on the form, the shared code font on the output pane }
   TDLTheme.ApplyToForm(Self);
-  TDLTheme.ApplyCodeFont(RunPanel.memOutput.Font);
+  TDLTheme.ApplyCodeFont(RunPanel.memOutput.Font, RunPanel.memOutput.CurrentPPI);
   FQuestions := TDLQuestionList.Create(True);
   { R18: the plugin's option frames see the project in the project bar as the active project }
   DLSetHostContext(TDLConsoleHostContext.Create(function: string begin Result := ProjectBar.Project; end));
@@ -705,6 +705,11 @@ begin
   begin
     pcMain.ActivePage := tsFile;
     FFileTab.ShowAt(TPath.GetFullPath(FlagValue(Plan.Args, '--in')), 0, 0, '');
+  end
+  else if Plan.View = svPage then
+  begin
+    pcMain.ActivePage := tsCharts;
+    FChartsTab.RunPage(Plan.Args);
   end
   else if Plan.View = svChart then
   begin

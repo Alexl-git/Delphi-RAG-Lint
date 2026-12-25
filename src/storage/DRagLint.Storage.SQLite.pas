@@ -28193,6 +28193,21 @@ var
   RcvCandidates : Int64     ; { item 3: refs with a receiver_text                             }
   RcvBound      : Int64     ; { item 3: ref_receivers rows written                            }
   TRefTypes     : Double    ; { F1: seconds the ref-types stream took                         }
+
+  { True when a ref of kind 'call' stands at the same place as ARef. }
+  function HasCallBeside(const ARef: TReference): Boolean;
+  begin
+    QTwin.ParamByName('f').AsLargeInt:= ARef.FileId;
+    QTwin.ParamByName('l').AsInteger := ARef.StartLine;
+    QTwin.ParamByName('c').AsInteger := ARef.StartCol;
+    QTwin.Open;
+    try
+      Result:= not QTwin.Eof;
+    finally
+      QTwin.Close;
+    end;
+  end;
+
 begin
   { 2.1 FACTSPEED3: the receiver walks climb class chains through GetTransitiveAncestors; no type_ancestors row is written here, so one
     copy serves every hop of the pass and of its follow-up rounds (they nest). }
@@ -28585,6 +28600,9 @@ begin
         UnitValuesBefore:= Resolver.UnitValueBound;
         EnumBefore      := Resolver.EnumStats.Bound;
         Edge:= Resolver.ResolveOne(Ref);
+        { 2.8 CTORCALL28: `List.Clear;` has a `call` row at the same place, and that one is the call. }
+        if MatchStr(Edge.ExternalKind, [EXTERNAL_KIND_PARENLESS_CALL, EXTERNAL_KIND_PROC_VALUE]) and HasCallBeside(Ref) then
+          Edge.ExternalKind:= '';
         if Profiled then Inc(AccRes, TStopwatch.GetTimeStamp - TMark);
         { v20: persist the receiver for EVERY call ref, resolved or not. The
           UNRESOLVED ones are the whole point -- they are what the leaf-name
@@ -28682,15 +28700,7 @@ begin
                 parenthesised dotted call emits BOTH kinds at the identical
                 position; without this the edge would be written twice and every
                 such caller would be double-counted. }
-              QTwin.ParamByName('f').AsLargeInt:= Ref.FileId;
-              QTwin.ParamByName('l').AsInteger := Ref.StartLine;
-              QTwin.ParamByName('c').AsInteger := Ref.StartCol;
-              QTwin.Open;
-              try
-                KeepEdge:= QTwin.Eof;        { no co-located 'call' twin }
-              finally
-                QTwin.Close;
-              end;
+              KeepEdge:= not HasCallBeside(Ref);
             end;
             if Profiled then Inc(AccGuard, TStopwatch.GetTimeStamp - TMark);
           end;

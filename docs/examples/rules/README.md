@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -407,6 +407,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 
 ## documentation
 
+* [`doc-cref-unresolved`](doc-cref-unresolved.md) - A cref in a doc comment names a type or member that is declared nowhere (renamed or removed)
 * [`doc-drift`](doc-drift.md) - DocInsight comment has drifted from the code it documents (--fix repairs the mechanically-safe subset)
 * [`doc-engine-refresh`](doc-engine-refresh.md) - Engine-written doc text (managed facts block or marked \<summary>) is behind the index -- run lint --fix or document --apply to refresh it
 * [`doc-malformed-summary`](doc-malformed-summary.md) - Doc summary opens like a declaration (procedure Foo(...)) instead of a description
@@ -518,6 +519,10 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`control-fixed-bounds`](control-fixed-bounds.md) - Control bounds set to a fixed pixel value in code -- does not follow screen scaling
 * [`default-encoding-io`](default-encoding-io.md) - TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), a type-name receiver and an encoding passed as a call or variable are exempt
 * [`deprecated-rtl-function`](deprecated-rtl-function.md) - Obsolete routine (RTL string helper, TThread.Resume/Suspend) -- use TEncoding / a string() cast / TThread.Start.
+* [`font-is-optional-in-windows`](font-is-optional-in-windows.md) - A form or code names a font of an optional Windows feature (Meiryo, David, Arial Nova): a PC has it only for some languages
+* [`font-needs-office`](font-needs-office.md) - A form or code names a font that comes with Office or is one of its cloud fonts (Aptos, Garamond, Century Gothic): on a PC without Office another font is shown
+* [`font-needs-windows-11`](font-needs-windows-11.md) - A form or code names a font that is new in Windows 11 (Segoe UI Variable, Segoe Fluent Icons, Cascadia Code): on Windows 10 another font is shown and the layout changes
+* [`font-not-from-windows`](font-not-from-windows.md) - A form or code names a font that is in no list of Windows 10, Windows 11 or Office fonts: another maker's font, an own one or a typing error
 * [`gettickcount-wraparound`](gettickcount-wraparound.md) - GetTickCount wraps after ~49.7 days -- use GetTickCount64 for elapsed-time calculations.
 * [`inline-assembly`](inline-assembly.md) - Inline asm block -- not portable across compilers/platforms; prefer Pascal where possible.
 * [`locale-sensitive-conversion`](locale-sensitive-conversion.md) - Locale-sensitive conversion without a TFormatSettings -- behaves differently per regional settings; pass an explicit TFormatSettings.
@@ -537,6 +542,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`disallowed-name`](disallowed-name.md) - Use of an identifier the project configuration disallows -- see the configured reason
 * [`disallowed-type`](disallowed-type.md) - Use of a type the project configuration disallows -- see the configured reason
 * [`file-header`](file-header.md) - File does not start with the configured header (lint config key header, else drag-lint-header.txt)
+* [`font-file-shipped`](font-file-shipped.md) - A font file is linked into the program ($R), loaded by it (AddFontResource) or installed by its setup script: a font that comes with Windows may not be redistributed, any other needs a licence that allows it
 * [`source-non-ascii`](source-non-ascii.md) - Source byte that is not 7-bit ASCII (policy for ASCII-only code bases), one finding per line, and a byte order mark
 
 ## project wide
@@ -554,7 +560,9 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`datamodule-ui-unit-in-uses`](datamodule-ui-unit-in-uses.md) - A data module's unit lists a UI unit (Forms, Dialogs, controls) or a form unit of the project -- the data layer depends on the user interface
 * [`dataset-shared-by-unrelated-forms`](dataset-shared-by-unrelated-forms.md) - A dataset of a data module used by 3 or more forms that do not open one another -- they share one cursor, filter and state
 * [`dependent-project-not-recompiled`](dependent-project-not-recompiled.md) - A dl:shared unit was changed after another project that also compiles it last built -- that project still holds object code for the older text
+* [`dfm-class-not-component`](dfm-class-not-component.md) - A .dfm object names a class that is no component or that does not exist -- the form fails to load
 * [`dfm-event-handler-missing`](dfm-event-handler-missing.md) - A .dfm names an event handler that the form class and its ancestors do not declare -- the form fails to load
+* [`dfm-invalid-property-value`](dfm-invalid-property-value.md) - A .dfm gives an enumeration, Boolean or set property a value that the property's type does not have -- the form fails to load
 * [`dfm-property-not-declared`](dfm-property-not-declared.md) - A .dfm sets a property that the component's class and its ancestors do not declare, or declare without publishing it -- the form fails to load or silently drops the setting
 * [`discarded-effect-free-result`](discarded-effect-free-result.md) - A proven effect-free value-returning routine is called in statement position and its result discarded -- the call does nothing
 * [`duplicate-global-decl`](duplicate-global-decl.md) - The same name is declared at interface unit level in two or more units -- const, var, type, record, class, interface, enum or routine -- so which one compiles depends on uses order; or a project global that ALSO exists in a library unit the declaring file uses (masking an RTL name -- almost always a naming error; no autofix, a refactoring tool knows which one you meant)

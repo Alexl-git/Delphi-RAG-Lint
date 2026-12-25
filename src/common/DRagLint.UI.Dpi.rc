@@ -1,0 +1,3 @@
+/* The manifest of the tool windows (rules editor, field repository, chart viewer): Windows leaves the scaling to the program.
+   DRagLint.UI.Dpi.res is checked in; after a change: brcc32 DRagLint.UI.Dpi.rc */
+1 24 "DRagLint.UI.Dpi.manifest"

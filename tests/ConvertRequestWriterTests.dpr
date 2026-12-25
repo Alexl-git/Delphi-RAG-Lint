@@ -17,6 +17,7 @@ uses
   System.DateUtils,
   Winapi.Windows,
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas',
   DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   ConvRules.ConvertRequest in '..\src\tools\convrules-editor\ConvRules.ConvertRequest.pas',

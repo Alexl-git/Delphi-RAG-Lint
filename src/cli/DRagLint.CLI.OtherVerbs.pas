@@ -433,6 +433,7 @@ implementation
 
 uses
   DRagLint.CLI.JsonAnswers { 2.8 JSON28 },
+  DRagLint.Core.ReparseEstimate,
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- drag_home_dir, draglint_description, draglint_extractor_version, draglint_resolver_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Core.JsonFile { JsonDocText }
   , Winapi.Windows
@@ -2278,6 +2279,7 @@ type
     { GH #25 (1.66): indexed files whose on-disk mtime differs from the index (ProbeIndexFreshness,
       the count `sql --json` reports as stale_files); 0 when none changed or the index carries no build stamp. }
     StaleFiles      : Integer;
+    Files           : Integer; { 2.8: files in the index, also those that are gone from disk }
     IndexRun        : string; { 2.6: why the index is incomplete (an index run that did not finish); '' = it is not }
   end;
 
@@ -2337,6 +2339,7 @@ begin
       { GH #25: the same probe the stderr note and sql --json's stale_files use (one stat per file row). }
       var Fresh: TFreshnessReport:= ProbeIndexFreshness(St, 0);
       Result.StaleFiles:= if Fresh.Verdict = fvStale then Fresh.Changed else 0;
+      Result.Files     := Fresh.Checked + Fresh.Missing;
       var Marks: TArray<TIndexRunMark>:= ParseIndexRunMarks(St.GetMetaValue(INDEX_RUN_STATE_META_KEY));
       if (Length(Marks) > 0) and not IndexRunIsLive(ADbPath) then
       begin
@@ -2386,7 +2389,7 @@ begin
   else if Result.IndexerStale then
   begin
     Result.Verdict:= 'reparse-owed';
-    Result.Remedy := IndexRemedyFor(St, ADbPath, {AResolveOnly=}False) + '   (a re-parse: hours across the box)';
+    Result.Remedy := IndexRemedyFor(St, ADbPath, {AResolveOnly=}False) + '   (a re-parse: ' + ReparseEstimate(Result.Files, SameText(St.GetMetaValue(SCAN_TYPE_KEY), SCAN_TYPE_LIBRARY)) + ')';
   end
   { 2.6: before resolve-owed -- an interrupted walk also leaves the resolver stamp empty, and --resolve-only does not finish it }
   else if Result.IndexRun <> '' then
@@ -2610,6 +2613,7 @@ begin
             JOne.AddPair('grammar_dlls_stored', V.GrammarDllsStored);
             JOne.AddPair('grammar_dlls_loaded', V.GrammarDllsLoaded);
             JOne.AddPair('grammar_dlls_differ', TJSONBool.Create(V.GrammarDllsDiffer));
+            JOne.AddPair('files', TJSONNumber.Create(V.Files)); { 2.8: additive; the plugin tells from it how long a re-parse takes }
             JOne.AddPair('stale_files', TJSONNumber.Create(V.StaleFiles)); { GH #25: additive, as sql/1 carries it }
             JOne.AddPair('incomplete', TJSONBool.Create(V.IndexRun <> '')); { 2.6: additive }
             if V.IndexRun <> '' then JOne.AddPair('incomplete_reason', V.IndexRun);

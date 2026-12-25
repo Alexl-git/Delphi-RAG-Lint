@@ -1160,6 +1160,92 @@ msbuild Client.dproj /t:Build
 msbuild Server.dproj /t:Build
 ```
 
+## dfm-class-not-component
+
+A .dfm object names a class that is no component or that does not exist -- the form fails to load
+
+TOrderList was a component once, and the form file still creates it. A form file can create components only, so the program compiles, and the window does not open.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit OrderForms;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms;
+
+type
+  TOrderList = class(TPersistent)
+  private
+    FTitle: string;
+  published
+    property Title: string read FTitle write FTitle;
+  end;
+
+  TOrderForm = class(TForm)
+    OrderList: TOrderList;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 300
+  ClientWidth = 400
+  object OrderList: TOrderList
+    Title = 'Open orders'
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit OrderForms;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms;
+
+type
+  TOrderList = class(TComponent)
+  private
+    FTitle: string;
+  published
+    property Title: string read FTitle write FTitle;
+  end;
+
+  TOrderForm = class(TForm)
+    OrderList: TOrderList;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 300
+  ClientWidth = 400
+  object OrderList: TOrderList
+    Title = 'Open orders'
+  end
+end
+```
+
 ## dfm-event-handler-missing
 
 A .dfm names an event handler that the form class and its ancestors do not declare -- the form fails to load
@@ -1238,6 +1324,80 @@ object EditForm: TEditForm
   object SaveButton: TButton
     Caption = 'Save'
     OnClick = SaveClick
+  end
+end
+```
+
+## dfm-invalid-property-value
+
+A .dfm gives an enumeration, Boolean or set property a value that the property's type does not have -- the form fails to load
+
+The form file was changed by hand, and Align got a value that TAlign does not have. The compiler does not check form files. The window fails with "Invalid property value" when it is opened.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit SearchForms;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TSearchForm = class(TForm)
+    TitleLabel: TLabel;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object SearchForm: TSearchForm
+  ClientHeight = 300
+  ClientWidth = 400
+  object TitleLabel: TLabel
+    Caption = 'Search'
+    Align = alUpper
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit SearchForms;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TSearchForm = class(TForm)
+    TitleLabel: TLabel;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object SearchForm: TSearchForm
+  ClientHeight = 300
+  ClientWidth = 400
+  object TitleLabel: TLabel
+    Caption = 'Search'
+    Align = alTop
   end
 end
 ```

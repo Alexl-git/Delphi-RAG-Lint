@@ -4,7 +4,7 @@ unit DRagLint.V154.DFM;
   dfm-conflicting-shortcut, dfm-action-and-onclick, db-component-on-form, dfm-default-component-name,
   dfm-hint-inactive (G-12 G-21 G-34 G-37) and the shipped default policy of disallowed-dfm-property (G-20).
   All eight rules read the text form file through the object tree of DRagLint.V151.DFMB.Support; three of
-  them also read the unit's source text. A binary form file keeps every rule silent.
+  them also read the unit's source text. A binary form file is read as its text.
   Called only by DRagLint.V151.Dispatch (the ONE provider mechanism; v154 lanes reuse the
   DRagLint.V151.Api types). }
 
@@ -82,7 +82,7 @@ type
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the .pas unit's sibling form file: the eight form rules and the default policy.</summary>
     /// <param name="ACtx">The file being linted; ACtx.DfmPath is not empty when this is called.</param>
-    /// <returns>Findings located in the .dfm; nil when none or when the form file is binary.</returns>
+    /// <returns>Findings located in the .dfm; nil when none or when the form file is a damaged binary one.</returns>
     /// <remarks>
     /// Reads the .pas as text for dfm-action-and-onclick, dfm-default-component-name,
     /// dfm-hint-inactive and db-component-on-form; silent for those when the source cannot be read.

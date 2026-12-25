@@ -18,7 +18,7 @@ There is no standalone CLI verb for this (feature map CliVerb:
 ## What it needs
 The feature map marks this row's Index column "n/a" and its Mechanism
 "in-process". It needs the drag-lint plugin loaded in the IDE, and requires
-`drag_lint_graph.exe` deployed beside the plugin's BPL (per the
+`drag_lint_graph.exe` deployed beside the engine (drag-lint.exe), else beside the plugin's BPL (per the
 [IDE Menu Reference](IDE-Menu-Reference)).
 
 ## Example

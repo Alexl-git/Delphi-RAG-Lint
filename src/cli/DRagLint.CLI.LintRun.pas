@@ -216,6 +216,7 @@ uses
   , DRagLint.Lint.Autofix { IsFixableRule & co. + BuildAutofixEdits -- the autofix registry (lane A0) }  // dl:unit DRagLint.Lint.Autofix accepted -- decline_stale_reason belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Lint.FixTier { 2.4 DLAUTOFIX24: certain / possible / suggestion per --fix row, the pre-fix nets }  // dl:unit DRagLint.Lint.FixTier accepted -- fix_tier_certain, fix_tier_none, fix_tier_possible, fix_tier_suggestion, reason_arm_evaluation, reason_dfm_referenced, reason_dfm_unindexed, reason_stale_edit, reason_with_block, rule_ifthen_both_branches belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Lint.FixProof { SetFixProofLibraries }
+  , DRagLint.Lint.FixUsesOrder { SetFixUsesOrderRun }
   , DRagLint.Fix.V152.PTW { SetPtwFixLibrary (v152 PTW) }
   , DRagLint.Refactor.RedundantCast { lane 144 item 1: the gated redundant-cast fix }
   , DRagLint.Project.TargetStudio { GH #13: the library path of the project's Delphi }
@@ -282,6 +283,7 @@ uses
   , DRagLint.V169.Sonar4 { 1.69 SONAR-4: lint <config file> goes to the secret scan }
   , DRagLint.V200.SqlRules { 2.0: lint <file.sql> goes to the SQL text rules }
   , DRagLint.V210.SchemaRules { 2.1: and to the SQL query, procedure and table rules }
+  , DRagLint.V280.FontFiles { 2.8: font-file-shipped reports in setup scripts, which no project file names }
   , DRagLint.V210.SecretFiles { 2.1 N41: and to the plain-text secret scan by key name }
   , DRagLint.Core.LintBudget { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Core.Notices { 2.4 META24: the notice registry, the partition and the notices-file / SARIF writers }
@@ -2759,7 +2761,7 @@ function FixPossibleCommand(const AStore: ISymbolStore; const ANaming: TNamingCo
   const ARow: TFixTierRow; const ADb: string): string;
 begin
   Result:= '';
-  if SameText(ARow.Reason, REASON_ARM_EVALUATION) or SameText(ARow.Reason, REASON_RESULT_MAY_DIFFER) then
+  if SameText(ARow.Reason, REASON_ARM_EVALUATION) or MatchText(ARow.Reason, [REASON_RESULT_MAY_DIFFER, REASON_TEXT_MAY_BE_WANTED]) then
     Exit(Format('drag-lint lint "%s" --db "%s" --fix --fix-line %d --fix-rule %s', [AFinding.FilePath, ADb, AFinding.StartLine, AFinding.RuleId]));
   if (AStore = nil) or not IsNamingFixRule(AFinding.RuleId) then Exit;
   for var T: TNamingTarget in DRagLint.Refactor.NamingFix.BuildNamingTargets(AStore, [AFinding], ANaming) do
@@ -3332,6 +3334,7 @@ begin
     { v152 PTW: the parameter-type-too-wide fix re-proves each finding; VCL / RTL ancestors need the platform library }
     SetPtwFixLibrary(if Length(FixLibs) > 0 then FixLibs[0] else nil);
     SetFixProofLibraries(FixLibs);
+    SetFixUsesOrderRun(Targeted);
 
     { 2.4 DLAUTOFIX24 (O-FP10): the fix TIER of every targeted finding. Suggestion rules and the findings a
       pre-fix net refuses (TFixNets.PreReason: arm-evaluation, rtti-mapped, name-in-string,
@@ -3342,6 +3345,7 @@ begin
     var TierBook: IFixTierBook:= NewFixTierBook;
     var SingleAsk: Boolean:= (AArgs.FixLine > 0) and (AArgs.FixRule <> '');
     var FixSet: TArray<TLintFinding>:= nil;
+    var HeldCount: Integer; { 2.8: fixes that wait for --fix-rule }
     var PossibleNote: string:= ''; { 2.7: a fix written on request says that it is no certain one }
     begin
       var CpStores: TArray<ISymbolStore>:= nil;
@@ -3371,13 +3375,15 @@ begin
               TierBook.Mark(FixOwnerKey(F), FIX_TIER_POSSIBLE, PreWhy);
               if (SingleAsk and SameText(PreWhy, REASON_ARM_EVALUATION))
                 { 2.7: --fix-rule naming the rule is the request; without it a batch only lists the row }
-                or (SameText(PreWhy, REASON_RESULT_MAY_DIFFER) and SameText(AArgs.FixRule, F.RuleId)) then
+                or (MatchText(PreWhy, [REASON_RESULT_MAY_DIFFER, REASON_TEXT_MAY_BE_WANTED]) and SameText(AArgs.FixRule, F.RuleId)) then
               begin
                 FixSet:= FixSet + [F];
-                PossibleNote:= POSSIBLE_FIX_NOTE;
+                if not SameText(PreWhy, REASON_TEXT_MAY_BE_WANTED) then PossibleNote:= POSSIBLE_FIX_NOTE;
               end;
             end;
           end;
+        for var Held: string in Nets.NotWrittenLines(AArgs.FixRule) do Writeln(ErrOutput, Held);
+        HeldCount:= Nets.NotWrittenCount(AArgs.FixRule);
       finally
         Nets.Free;
       end;
@@ -3402,6 +3408,7 @@ begin
     SetFixWithLibrary(nil);
     SetPtwFixLibrary(nil);
     SetFixProofLibraries(nil);
+    SetFixUsesOrderRun(nil);
     { Naming edits dropped by BuildNamingFixEdits' stale-position guard (the
       recorded site no longer holds the identifier being renamed). Declared out
       here so the autofix summary below can report it -- an invisible skip is
@@ -3955,7 +3962,8 @@ begin
         [StaleSuffix, SkipSuffix, NamingReindexHint(AArgs, NFHintDb)]))
     else if (FixCount = 0) and (DeclineSuffix <> '') then
       Writeln(Format('autofix: nothing written%s -- reindex and run --fix again', [DeclineSuffix]))
-    else if FixCount = 0 then Writeln('autofix: no fixable findings (of ' + IntToStr(Length(Targeted)) + ' finding(s))')
+    else if FixCount = 0 then Writeln('autofix: no fixable findings (of ' + IntToStr(Length(Targeted)) + ' finding(s))'
+      + (if HeldCount > 0 then Format('; %d possible fix(es) are written only with --fix-rule <id>', [HeldCount]) else ''))
     else if AArgs.Apply then
     begin
       { The applier runs the SAME stale-position check a second time, at write
@@ -8931,6 +8939,8 @@ begin
       var InScope: Boolean:= (ScopeSet = nil) or ScopeSet.ContainsKey(ScopeKey(AFile));
       Result:= Ours and InScope and not Cfg.IsPathExcluded(AFile);
     end);
+  var OtherIndexes: TArray<string>:= OtherIndexNotes;  { 2.8 SIBLING28: which other project indexes took part, on stderr and in the report }
+  for var OtherIndex: string in OtherIndexes do Writeln(ErrOutput, OtherIndex);
   LintPhase('--project scope filter');
   if ScopeSet <> nil then
   begin
@@ -8943,7 +8953,7 @@ begin
       for F in Findings do
       begin
         var Key: string:= ScopeKey(F.FilePath);
-        var Belongs: Boolean:= (F.FilePath = '') or ScopeSet.ContainsKey(Key);
+        var Belongs: Boolean:= (F.FilePath = '') or ScopeSet.ContainsKey(Key) or (F.RuleId = RULE_FONT_FILE);  { it reads the scripts of this project only }
         if (not Belongs) and TSonar4Checks.IsFileBesideSources(F.FilePath) then
         begin
           if not Beside.TryGetValue(Key, Belongs) then
@@ -9135,6 +9145,7 @@ begin
         if not LibNotRun.IsEmpty then OL.AppendLine(LibNotRun.NoteLine); { 1.70 LIBWARN: the rules, by name }
         if Length(ProgNotRun.Ids) > 0 then OL.AppendLine(ProgNotRun.NoteLine); { 2.5 DPRLESSRULES25 }
         if Withheld.Total > 0 then OL.AppendLine(Withheld.NoteLine); { 1.71 DOCFIX: rules and projects, by name }
+        for var OtherIndex: string in OtherIndexes do OL.AppendLine(OtherIndex);
         { Fix 1 (2026-08-11 review): the skip-block ("N file(s) outside the
           project's own roots skipped" + per-root breakdown) used to reach only
           the console. The report is the archived artifact -- it gets diffed
@@ -9472,11 +9483,12 @@ begin
       ANameToDb[Key]:= Cand;
     end;
   end;
-  { B16 (1.52 BK-XPROJ): the peers no manifest section names -- the copies beside a --db
-    copy, or the .groupproj peers of a DB in its own _D-RAG folder (AddDiscoveredPeers). }
+  { B16 (1.52 BK-XPROJ): the declared peers no manifest section names -- --shared-db and the .groupproj peers. 2.8
+    SIBLING28: a database that only lies beside a --db copy is none. }
   var Before: TDictionary<string, string>:= TDictionary<string, string>.Create(ANameToDb);
   try
-    AddDiscoveredPeers(AArgs.DbPath, AArgs.ProjectPath, IsCopy, ANameToDb);
+    for var Given: string in AArgs.SharedDbs do AddNamedPeer(ANameToDb, Given);
+    AddDiscoveredPeers(AArgs.DbPath, AArgs.ProjectPath, (if IsCopy then IndexedProjectFile(AArgs.DbPath) else ''), IsCopy, ANameToDb);
     { 1.68 LINTPERF3: a --library-db of this run is the platform library, never a sibling project --
       a copy set that keeps the library beside its project copies (a lane's db\ folder) had every
       cross-project pass open and scan the multi-GB library as a peer. }
@@ -9622,11 +9634,15 @@ begin
         LoadSiblingNameToDb(AArgs, NameToDb);
       end;
       if Opened.TryGetValue(LowerCase(AProjectName), St) then Exit(St);
-      if not NameToDb.TryGetValue(LowerCase(AProjectName), DbPath) then Exit;
+      if not NameToDb.TryGetValue(LowerCase(AProjectName), DbPath) then DbPath:= '';
+      { 2.8 SIBLING28: a name no declaration resolves comes from a dl:shared header; for a copy its copy counts }
+      if (DbPath = '') and not PrimaryDbRegistered(AArgs, NameToDb) then DbPath:= HeaderNamedCopy(AArgs.DbPath, AProjectName);
       if not TFile.Exists(DbPath) then Exit;
       PeerTrace('sibling-open ' + DbPath);
+      NoteOtherIndex(AProjectName, DbPath, {AOpened=}False);  { stays so when the open raises }
       St:= OpenReadOnlyStore(DbPath, RoOk);
       if not RoOk then St:= nil;
+      NoteOtherIndex(AProjectName, DbPath, RoOk);
       Opened.AddOrSetValue(LowerCase(AProjectName), St);
       if St <> nil then AKeepAlive.Add(St);
       Result:= St;

@@ -147,7 +147,9 @@ type
     /// <summary>Gives a font the code-pane face and size.</summary>
     /// <param name="pFont">The font of a code / log / raw-text control; nil is ignored. Set ParentFont False on its
     /// control first.</param>
-    class procedure ApplyCodeFont(pFont: TFont); static;
+    /// <param name="pPPI">The resolution of the window (CurrentPPI of the control on its parent); 0 = that of the main monitor.</param>
+    /// <param name="pPoints">Another size than that of the user's code font; 0 = the user's.</param>
+    class procedure ApplyCodeFont(pFont: TFont; pPPI: Integer = 0; pPoints: Integer = 0); static;
     /// <summary>The colour of a status meaning in the current mode.</summary>
     /// <param name="pKind">What the colour says.</param>
     /// <returns>SemanticColor(pKind, Mode).</returns>
@@ -400,12 +402,16 @@ begin
   end;
 end;
 
-procedure SetFontSpec(pFont: TFont; const pSpec: TDLFontSpec);
+{ pPPI: the resolution of the window that has the font. TFont.Size counts in that of the main monitor. }
+procedure SetFontSpec(pFont: TFont; const pSpec: TDLFontSpec; pPPI: Integer = 0);
 begin
   if not Assigned(pFont) then
     Exit;
   pFont.Name := pSpec.Name;
-  pFont.Size := pSpec.Size;
+  if pPPI > 0 then
+    pFont.Height := -MulDiv(pSpec.Size, pPPI, POINTS_PER_INCH)
+  else
+    pFont.Size := pSpec.Size;
 end;
 
 {$IFDEF DL_DEVEX}
@@ -458,7 +464,7 @@ begin
     GUiFont := ReadSystemUiFont;
     ApplyUiFontEverywhere;
     for var I: Integer := 0 to Screen.FormCount - 1 do
-      SetFontSpec(Screen.Forms[I].Font, GUiFont);
+      SetFontSpec(Screen.Forms[I].Font, GUiFont, Screen.Forms[I].CurrentPPI);
   end;
 end;
 
@@ -487,13 +493,16 @@ class procedure TDLTheme.ApplyToForm(pForm: TCustomForm);
 begin
   Init;
   if Assigned(pForm) then
-    SetFontSpec(pForm.Font, GUiFont);
+    SetFontSpec(pForm.Font, GUiFont, pForm.CurrentPPI);
 end;
 
-class procedure TDLTheme.ApplyCodeFont(pFont: TFont);
+class procedure TDLTheme.ApplyCodeFont(pFont: TFont; pPPI, pPoints: Integer);
 begin
   Init;
-  SetFontSpec(pFont, GCodeFont);
+  var Spec: TDLFontSpec := GCodeFont;
+  if pPoints > 0 then
+    Spec.Size := pPoints;
+  SetFontSpec(pFont, Spec, pPPI);
 end;
 
 class function TDLTheme.Semantic(pKind: TDLSemanticColor): TColor;
@@ -544,7 +553,7 @@ begin
   GUiFont := pSpec;
   ApplyUiFontEverywhere;
   for var I: Integer := 0 to Screen.FormCount - 1 do
-    SetFontSpec(Screen.Forms[I].Font, GUiFont);
+    SetFontSpec(Screen.Forms[I].Font, GUiFont, Screen.Forms[I].CurrentPPI);
 end;
 
 initialization

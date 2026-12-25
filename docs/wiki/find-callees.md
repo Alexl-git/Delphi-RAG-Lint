@@ -12,6 +12,10 @@ drag-lint find-callees --qname <Foo.Bar> --db PATH [--db LIBRARY | --library-db 
 machine-readable output.
 
 ## Library-bound callees
+Since 2.8 the list has the library calls written without parentheses as well (`X := TStringList.Create`,
+`if Dlg.Execute then`); an index resolved by an older version needs `index --resolve-only` first. They stand after the
+other library calls.
+
 After the resolved callees, `find-callees` lists the calls that go into a library
 (RTL, VCL, DevExpress), marked `(library`. A project index never holds a call
 edge into another index; it records the target by qualified NAME on

@@ -162,6 +162,7 @@ begin
   var Font:= FReport.Fonts[pNo];
   FText.AppendFormat('<details id="f%d" data-k="%s"><summary><b>%s</b><span class="n">%s, %s</span>', [pNo, HtmlEscape(AnsiLowerCase(Font.Name)), HtmlEscape(Font.Name),
     Counted(Font.Units, 'unit', 'units'), Counted(Length(Font.PlaceNos), 'place', 'places')]);
+  FText.AppendFormat('<span class="tag">%s</span>', [HtmlEscape(Font.Origin)]);
   if not Font.Installed then
     FText.AppendFormat('<span class="tag bad">%s</span>', [if Font.Substitute = '' then 'not installed on this machine' else
       'not installed; Windows shows ' + HtmlEscape(Font.Substitute)])

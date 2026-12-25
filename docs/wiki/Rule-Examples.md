@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -405,6 +405,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A 
 
 ## documentation
 
+* [`doc-cref-unresolved`](Rule-Examples-documentation#doc-cref-unresolved) - A cref in a doc comment names a type or member that is declared nowhere (renamed or removed)
 * [`doc-drift`](Rule-Examples-documentation#doc-drift) - DocInsight comment has drifted from the code it documents (--fix repairs the mechanically-safe subset)
 * [`doc-engine-refresh`](Rule-Examples-documentation#doc-engine-refresh) - Engine-written doc text (managed facts block or marked \<summary>) is behind the index -- run lint --fix or document --apply to refresh it
 * [`doc-malformed-summary`](Rule-Examples-documentation#doc-malformed-summary) - Doc summary opens like a declaration (procedure Foo(...)) instead of a description
@@ -516,6 +517,10 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A 
 * [`control-fixed-bounds`](Rule-Examples-platform#control-fixed-bounds) - Control bounds set to a fixed pixel value in code -- does not follow screen scaling
 * [`default-encoding-io`](Rule-Examples-platform#default-encoding-io) - TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), a type-name receiver and an encoding passed as a call or variable are exempt
 * [`deprecated-rtl-function`](Rule-Examples-platform#deprecated-rtl-function) - Obsolete routine (RTL string helper, TThread.Resume/Suspend) -- use TEncoding / a string() cast / TThread.Start.
+* [`font-is-optional-in-windows`](Rule-Examples-platform#font-is-optional-in-windows) - A form or code names a font of an optional Windows feature (Meiryo, David, Arial Nova): a PC has it only for some languages
+* [`font-needs-office`](Rule-Examples-platform#font-needs-office) - A form or code names a font that comes with Office or is one of its cloud fonts (Aptos, Garamond, Century Gothic): on a PC without Office another font is shown
+* [`font-needs-windows-11`](Rule-Examples-platform#font-needs-windows-11) - A form or code names a font that is new in Windows 11 (Segoe UI Variable, Segoe Fluent Icons, Cascadia Code): on Windows 10 another font is shown and the layout changes
+* [`font-not-from-windows`](Rule-Examples-platform#font-not-from-windows) - A form or code names a font that is in no list of Windows 10, Windows 11 or Office fonts: another maker's font, an own one or a typing error
 * [`gettickcount-wraparound`](Rule-Examples-platform#gettickcount-wraparound) - GetTickCount wraps after ~49.7 days -- use GetTickCount64 for elapsed-time calculations.
 * [`inline-assembly`](Rule-Examples-platform#inline-assembly) - Inline asm block -- not portable across compilers/platforms; prefer Pascal where possible.
 * [`locale-sensitive-conversion`](Rule-Examples-platform#locale-sensitive-conversion) - Locale-sensitive conversion without a TFormatSettings -- behaves differently per regional settings; pass an explicit TFormatSettings.
@@ -535,6 +540,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A 
 * [`disallowed-name`](Rule-Examples-policy#disallowed-name) - Use of an identifier the project configuration disallows -- see the configured reason
 * [`disallowed-type`](Rule-Examples-policy#disallowed-type) - Use of a type the project configuration disallows -- see the configured reason
 * [`file-header`](Rule-Examples-policy#file-header) - File does not start with the configured header (lint config key header, else drag-lint-header.txt)
+* [`font-file-shipped`](Rule-Examples-policy#font-file-shipped) - A font file is linked into the program ($R), loaded by it (AddFontResource) or installed by its setup script: a font that comes with Windows may not be redistributed, any other needs a licence that allows it
 * [`source-non-ascii`](Rule-Examples-policy#source-non-ascii) - Source byte that is not 7-bit ASCII (policy for ASCII-only code bases), one finding per line, and a byte order mark
 
 ## project wide
@@ -552,7 +558,9 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A 
 * [`datamodule-ui-unit-in-uses`](Rule-Examples-project-wide#datamodule-ui-unit-in-uses) - A data module's unit lists a UI unit (Forms, Dialogs, controls) or a form unit of the project -- the data layer depends on the user interface
 * [`dataset-shared-by-unrelated-forms`](Rule-Examples-project-wide#dataset-shared-by-unrelated-forms) - A dataset of a data module used by 3 or more forms that do not open one another -- they share one cursor, filter and state
 * [`dependent-project-not-recompiled`](Rule-Examples-project-wide#dependent-project-not-recompiled) - A dl:shared unit was changed after another project that also compiles it last built -- that project still holds object code for the older text
+* [`dfm-class-not-component`](Rule-Examples-project-wide#dfm-class-not-component) - A .dfm object names a class that is no component or that does not exist -- the form fails to load
 * [`dfm-event-handler-missing`](Rule-Examples-project-wide#dfm-event-handler-missing) - A .dfm names an event handler that the form class and its ancestors do not declare -- the form fails to load
+* [`dfm-invalid-property-value`](Rule-Examples-project-wide#dfm-invalid-property-value) - A .dfm gives an enumeration, Boolean or set property a value that the property's type does not have -- the form fails to load
 * [`dfm-property-not-declared`](Rule-Examples-project-wide#dfm-property-not-declared) - A .dfm sets a property that the component's class and its ancestors do not declare, or declare without publishing it -- the form fails to load or silently drops the setting
 * [`discarded-effect-free-result`](Rule-Examples-project-wide#discarded-effect-free-result) - A proven effect-free value-returning routine is called in statement position and its result discarded -- the call does nothing
 * [`duplicate-global-decl`](Rule-Examples-project-wide#duplicate-global-decl) - The same name is declared at interface unit level in two or more units -- const, var, type, record, class, interface, enum or routine -- so which one compiles depends on uses order; or a project global that ALSO exists in a library unit the declaring file uses (masking an RTL name -- almost always a naming error; no autofix, a refactoring tool knows which one you meant)

@@ -145,11 +145,11 @@ begin
     // F4: gen-wiki
     var Wiki: string:= Fx.P('wiki');
     var G1: TDLProcResult:= RunEngine(Fx, ['repo', 'gen-wiki', '--repo', X5, '--out', Wiki, '--json']);
-    var J1: TJSONValue:= JsonOf(G1.Both);
+    var J1: TJSONValue:= JsonOf(G1.StdOut);
     try
       FRec.Add(IdF4a, (G1.ExitCode = 0) and (J1 <> nil) and (TT17H3.IntOf(J1, 'written') > 0) and (CountOf(J1, 'refused') = 0), G1.Both);
       var G2: TDLProcResult:= RunEngine(Fx, ['repo', 'gen-wiki', '--repo', X5, '--out', Wiki, '--json']);
-      var J2: TJSONValue:= JsonOf(G2.Both);
+      var J2: TJSONValue:= JsonOf(G2.StdOut);
       try
         FRec.Add(IdF4b, (G2.ExitCode = 0) and (J2 <> nil) and (TT17H3.IntOf(J2, 'written') = 0) and (CountOf(J2, 'refused') = 0), G2.Both);
       finally
@@ -161,7 +161,7 @@ begin
       var Hand: string:= 'My own notes about this table.'#13#10'Do not lose them.'#13#10;
       TFile.WriteAllText(Vp, Hand, TEncoding.ASCII);
       var G3: TDLProcResult:= RunEngine(Fx, ['repo', 'gen-wiki', '--repo', X5, '--out', Wiki, '--json']);
-      var J3: TJSONValue:= JsonOf(G3.Both);
+      var J3: TJSONValue:= JsonOf(G3.StdOut);
       try
         FRec.Add(IdF4c, TFile.ReadAllText(Vp) = Hand, G3.Both);
         FRec.Add(IdF4d, (G3.ExitCode = 0) and (J3 <> nil) and Contains(J3, 'refused', Victim), G3.Both);
