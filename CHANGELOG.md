@@ -11,7 +11,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Pop-ups open on the monitor of the editor, inside its work area, also on a monitor left of or above the main one.
 - The separate programs (rules editor, field repository, project setup, viewer) and the question of DL Console follow the scaling of their monitor too.
 - About / Diagnose: an index that owes something says how long the repair takes for its number of files, with the menu item and the command line. An index whose last run did not finish says INCOMPLETE, also when it owes a new parse. "Graph viewer" shows path and date of the viewer that the plugin starts. `drag-lint info` names the same time.
-- New menu item `drag-lint > Index & Maintenance > Rebuild Library Index`. It asks first, names the time and runs in the job queue.
+- New menu item `drag-lint > Index & Maintenance > Rebuild Library Index`. It asks first, names the time and runs in the job queue; **Cancel** in the status strip stops it cleanly, and the command then goes on where it stopped.
 - The plugin starts the graph viewer that lies beside the engine in use; the one beside the plugin only when the engine has none.
 - The rules editor is never larger than the work area; its filter bar goes to further rows where the grid is narrow.
 - An open Find Usages panel follows a change of the IDE theme. The Structure icons stay when a second tree has another size.

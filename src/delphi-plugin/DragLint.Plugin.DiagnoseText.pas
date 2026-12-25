@@ -98,13 +98,14 @@ function LibraryRebuildArgs(const pPlatform: string): string;
 begin
   var Platform: string:= pPlatform.ToLower;
   if (Platform <> 'win32') and (Platform <> 'win64') then Exit('');
-  Result:= Format(LIBRARY_ARGS, [Platform, ' --force-reparse']);
+  Result:= Format(LIBRARY_ARGS, [Platform, '']);
 end;
 
 function LibraryRebuildQuestion(const pPlatform: string): string;
 begin
   Result:= Format('Read the %s library index (RTL, VCL, third-party sources) again?'#13#10#13#10 +
-    'Expected time: %s. Keep RAD Studio open; other drag-lint jobs wait until it has finished.',
+    'Only what is out of date is read: every file when an older engine made the index, else the changed files.'#13#10 +
+    'Expected time: %s. Other drag-lint jobs wait. Cancel in the drag-lint status strip stops it; this command then goes on.',
     [pPlatform, ReparseEstimate(0, {pIsLibrary=}True)]);
 end;
 
@@ -141,7 +142,7 @@ begin
     var Text: string:= 'reparse-owed -- made by an older engine; answers are STALE; every file must be read again (' +
       ReparseEstimate(pState.Files, pPlace.IsLibrary) + ')';
     if pState.Incomplete then Text:= 'INCOMPLETE and ' + Text + '; ' + Short;
-    Exit(WithSteps(Row(STATE_CAPTION, Text, dlBad), pPlace, RepairCommand(pPlace, ' --force-reparse', '')));
+    Exit(WithSteps(Row(STATE_CAPTION, Text, dlBad), pPlace, RepairCommand(pPlace, '', '')));
   end;
   if (Verdict = 'incomplete') or pState.Incomplete then
   begin
