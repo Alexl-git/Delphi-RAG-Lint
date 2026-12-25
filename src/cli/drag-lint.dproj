@@ -232,6 +232,7 @@
         <DCCReference Include="..\project\DRagLint.Project.OwnRoots.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.Settings.pas"/>
         <DCCReference Include="..\forms\DRagLint.FormsMap.pas"/>
+        <DCCReference Include="..\forms\DRagLint.FormsMap.Spelling.pas"/>
         <DCCReference Include="..\forms\DRagLint.FormsMap.Dfm.pas"/>
         <DCCReference Include="..\forms\DRagLint.MenuTree.pas"/>
         <DCCReference Include="..\forms\DRagLint.MenuTree.Dfm.pas"/>
