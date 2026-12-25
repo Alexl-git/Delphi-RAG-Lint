@@ -17,8 +17,8 @@ About ten minutes from a download to your first answers. This page is the short 
 1. Open the [Releases page](https://github.com/Alexl-git/Delphi-RAG-Lint/releases) and take the entry marked **Latest**.
 2. **Easiest: the installer** `drag-lint-setup-<version>.exe`. The first page asks *Just for me* (no admin rights, installs in your own user folder) or *All users* (Program Files). Leave **Full installation** ticked. It installs the engine, the DL Console, the charts and Graphviz, and the IDE plugin for the 32-bit and 64-bit RAD Studio 13 IDE.
    ![The installer component page](images/quick-start/01-installer-components.png)
-3. **Without the installer:** unzip `drag-lint-vX.Y.Z-win64.zip` and keep every file of the folder together (`drag-lint.exe`, the parser DLLs, `sqlite3.dll`, `rules\`). Details: [Installation](Installation.md).
-4. **Open RAD Studio 13.** The installer registers the plugin. A zip install adds it by hand: **Components > Install Packages > Add...** and pick `dclDragLintWizard.bpl`. You now have a top-level **drag-lint** menu.
+3. **Without the installer:** unzip `drag-lint-vX.Y.Z-win64.zip` and keep every file of the folder together (`drag-lint.exe`, the parser DLLs, `sqlite3.dll`, `rules\`). The zip holds the command-line tools and **no RAD Studio plugin**: the plugin comes only with the installer. Details: [Installation](Installation.md).
+4. **Open RAD Studio 13.** If you used the installer, the plugin is registered and you have a top-level **drag-lint** menu. After a zip install there is no such menu; use the command line or the DL Console.
    ![The drag-lint menu in the RAD Studio menu bar](images/quick-start/02-ide-menu.png)
 
 Where files land: program files in the install folder (`bin\` holds `drag-lint.exe`); your settings in the registry under the IDE plugin; the index of each project beside it, in `<project folder>\_D-RAG\<project name>.sqlite`. The installer can keep the manifest in `%APPDATA%\drag-lint` (installed layout v2); that layout is optional and off unless the setup was built with it, see [Installed layout v2](installed-layout-v2.md). Check what your engine uses with `drag-lint manifest where`. Full installer reference: [Setup installer](Setup-Installer.md).
@@ -36,6 +36,13 @@ drag-lint index --project C:\Work\App\App.dproj
 ```
 
 It walks the project's compile closure and writes `C:\Work\App\_D-RAG\App.sqlite`. The first run takes a while; later runs only re-read changed files. A query with `--project` and no `--db` also builds the index on first use. More: [Rebuild Index for This Project](Rebuild-Index-for-This-Project.md).
+
+**If Reports says *no index covers ...*:** the project is not in drag-lint's list of projects (the manifest) yet. Add it once on the command line; without `--apply` the command only shows what it would add:
+
+```
+drag-lint register-project C:\Work\App\App.dproj
+drag-lint register-project C:\Work\App\App.dproj --apply
+```
 
 To see which index file belongs to a project: `drag-lint resolve-dbs --project C:\Work\App\App.dproj`. Below, `<db>` means that file.
 
