@@ -115,6 +115,7 @@
         <DCCReference Include="DragLint.Plugin.IndexJob.pas"/>
         <DCCReference Include="DragLint.Plugin.FanOutState.pas"/>
         <DCCReference Include="DragLint.Plugin.UnsavedPolicy.pas"/>
+        <DCCReference Include="DragLint.Plugin.SettingsLoss.pas"/>
         <DCCReference Include="DragLint.Plugin.SettingsStamp.pas"/>
         <DCCReference Include="DragLint.Plugin.CheckUnitAnswer.pas"/>
         <DCCReference Include="DragLint.Plugin.FanOut.pas"/>

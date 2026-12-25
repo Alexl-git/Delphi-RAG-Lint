@@ -5,7 +5,7 @@ program OptionsPagesHarness;
   Args: <rules-sample.json> <empty work folder>. One line "[PASS] id" or "[FAIL] id detail" per check. }
 {$APPTYPE CONSOLE}
 uses
-  Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils,
+  Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils, System.JSON,
   Vcl.Forms, Vcl.Controls, Vcl.StdCtrls, Vcl.Samples.Spin,
   DragLint.Plugin.HostContext,
   DRagLint.Lint.Config,
@@ -30,6 +30,7 @@ type
   TQuietPage = class(TLintOptionsFrame)
   protected
     procedure TellUser(const pText: string); {$IFNDEF RED} override; {$ENDIF}
+    function AskUser(const pText: string): Boolean; {$IFNDEF RED} override; {$ENDIF}
   end;
 
   { The Linter page of Tools > Options, with its messages kept and its question answered by CloseAnswer. }
@@ -61,6 +62,12 @@ end;
 procedure TQuietPage.TellUser(const pText: string);
 begin
   Told:= pText;
+end;
+
+function TQuietPage.AskUser(const pText: string): Boolean;
+begin
+  Told:= pText;
+  Result:= CloseAnswer;
 end;
 
 procedure TQuietLinter.TellUser(const pText: string);
@@ -448,6 +455,96 @@ begin
     end);
 end;
 
+{ ---- members of the file that the page does not show ---- }
+
+const
+  FULL = '{"note":"mine","exclude_paths":["old"],"repair_order":{"weights":{"age":2}},"autofix":["x"],"ifdef_allow":["A"],' +
+    '"naming":{"param_prefix":"p","presets":[{"name":"Mine","values":{}}],"note":"n","type_prefix":{"class":"T","record":"R"}},' +
+    '"severity":{"dll-export-unsafe":"error","later":{"level":3}},"thresholds":{"method-too-long":60,"later":"many"}}';
+  FULL_LOST = 'naming.presets, naming.note, naming.type_prefix.record, severity.later, thresholds.later';
+  PROFILE_LOST = 'exclude_paths, params.other-rule, own_note';
+
+function WithProfile: string;
+begin
+  Result:= '{"exclude_paths":["base"],"profiles":{"strict":{"disabled":["char-count-as-bytes"],"exclude_paths":["gen"],' +
+    '"params":{"index-possibly-out-of-range":{"exception_class":"ERangeError"},"other-rule":{"x":"1"}},"own_note":"n"}}}';
+end;
+
+{ Every member of a JSON text as 'path=value' (the value of a leaf), for a comparison that knows nothing of the page. }
+procedure Members(const pValue: TJSONValue; const pPath: string; pInto: TStrings);
+begin
+  if pValue is TJSONObject then
+  begin
+    for var Pair: TJSONPair in TJSONObject(pValue) do Members(Pair.JsonValue, pPath + '.' + Pair.JsonString.Value, pInto);
+    Exit;
+  end;
+  pInto.Add(pPath + '=' + pValue.ToJSON);
+end;
+
+{ The members of pBefore that are not in pAfter with the same value. }
+function Missing(const pBefore, pAfter: string): string;
+begin
+  var Old: TStringList:= TStringList.Create;
+  var Now: TStringList:= TStringList.Create;
+  var A: TJSONValue:= TJSONObject.ParseJSONValue(pBefore);
+  var B: TJSONValue:= TJSONObject.ParseJSONValue(pAfter);
+  try
+    Members(A, '', Old);
+    Members(B, '', Now);
+    Result:= '';
+    for var Line: string in Old do
+      if Now.IndexOf(Line) < 0 then Result:= Result + Line + '|';
+  finally
+    A.Free;
+    B.Free;
+    Old.Free;
+    Now.Free;
+  end;
+end;
+
+procedure Losses;
+begin
+  CloseAnswer:= False;
+  WithPage('m_base', FULL, procedure(F: TLintOptionsFrame; Cfg: string)
+    begin
+      OpenPage(F);
+      Edit(F);
+      Click(procedure begin F.Save; end);
+      Check('lost members: No keeps the file', TFile.ReadAllText(Cfg) = FULL, Raised + TFile.ReadAllText(Cfg));
+      Check('lost members: the question names each of them', Told.Contains(Cfg + ': ' + FULL_LOST + '.') and Told.Contains('Save anyway?'), Raised + Told);
+      Check('lost members: after No the edit stays', F.FDirty and F.FPending.ContainsKey(EDITED_RULE));
+      CloseAnswer:= True;
+      Click(procedure begin F.Save; end);
+      CloseAnswer:= False;
+      Check('lost members: Yes saves', Off(Cfg, EDITED_RULE), Raised + Told);
+      { what the writer really took out, against the list: both change together or this fails }
+      Check('lost members: the list is what the writer takes out', Missing(FULL, TFile.ReadAllText(Cfg)) =
+        '.autofix=["x"]|.naming.presets=[{"name":"Mine","values":{}}]|.naming.note="n"|.naming.type_prefix.record="R"|' +
+        '.severity.later.level=3|.thresholds.later="many"|', Missing(FULL, TFile.ReadAllText(Cfg)));
+      Click(procedure begin F.Save; end);
+      Check('lost members: nothing left to lose, no question', Told = '', Told);
+    end);
+  WithPage('m_profile', WithProfile, procedure(F: TLintOptionsFrame; Cfg: string)
+    begin
+      OpenPage(F);
+      Click(procedure begin F.Save; end);
+      Check('lost members: the base settings are saved without a question', (Told = '') and TFile.ReadAllText(Cfg).Contains('own_note'), Raised + Told);
+      var Before: string:= TFile.ReadAllText(Cfg);
+      F.FCboProfile.ItemIndex:= F.FCboProfile.Items.IndexOf('strict');
+      Click(procedure begin F.ProfileSelected(F.FCboProfile); end);
+      Edit(F);
+      Click(procedure begin F.Save; end);
+      Check('lost members of a profile: No keeps the file', TFile.ReadAllText(Cfg) = Before, Raised + TFile.ReadAllText(Cfg));
+      Check('lost members of a profile: the question names profile and members', Told.Contains(', profile strict: ' + PROFILE_LOST + '.'), Raised + Told);
+      CloseAnswer:= True;
+      Click(procedure begin F.Save; end);
+      CloseAnswer:= False;
+      Check('lost members of a profile: the list is what the writer takes out', Missing(Before, TFile.ReadAllText(Cfg)) =
+        '.profiles.strict.exclude_paths=["gen"]|.profiles.strict.params.other-rule.x="1"|.profiles.strict.own_note="n"|',
+        Missing(Before, TFile.ReadAllText(Cfg)));
+    end);
+end;
+
 { ---- Tools > Options > Linter: docs.max_return_cases of the project's .drag-lint.json ---- }
 
 function SpinOf(pRoot: TWinControl): TSpinEdit;
@@ -561,6 +658,7 @@ begin
     RefusedSaves;
     ProfilePickedWhileHeld;
     GoodSaves;
+    Losses;
     LinterPages;
     AiSettings;
   except

@@ -614,6 +614,11 @@ type
     /// <param name="pText">The message.</param>
     /// <remarks>Virtual so that a test without a window can keep the text. UI thread only.</remarks>
     procedure TellUser(const pText: string); virtual;
+    /// <summary>Asks the user one yes / no question; No is the default button.</summary>
+    /// <param name="pText">The question.</param>
+    /// <returns>True for Yes.</returns>
+    /// <remarks>Virtual as TellUser.</remarks>
+    function AskUser(const pText: string): Boolean; virtual;
   public
     /// <summary>Creates the frame and builds all controls dynamically.
     /// No catalog is loaded yet; call ReloadCatalogAndConfig explicitly.</summary>
@@ -786,6 +791,7 @@ uses
 
   , DragLint.Plugin.Settings
   , DragLint.Plugin.UnsavedPolicy
+  , DragLint.Plugin.SettingsLoss
   , DRagLint.Lint.ConfigWriter
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.PlugUiCore  { SEARCH_DEBOUNCE_MS, SearchRefillNeeded }
@@ -2274,7 +2280,10 @@ begin
 
   { Branch destination: base config or named profile }
   var Target: string:= Trim(FCboProfile.Text);
-  if (Target = '') or SameText(Target, '(base)') then
+  if SameText(Target, '(base)') then Target:= '';
+  var Lost: TArray<string>:= MembersLostBySave(CP, Target, Cfg);
+  if (Lost <> nil) and not AskUser(LossQuestion(CP, Target, Lost)) then Exit;
+  if Target = '' then
     TLintConfigWriter.SaveToFile(CP, Cfg)
   else
   begin
@@ -2590,6 +2599,11 @@ end;
 procedure TLintOptionsFrame.TellUser(const pText: string);
 begin
   IdeMessageDlg(pText, mtWarning, [mbOK], 0);  // dl:ok function-result-ignored -- OPTSAVE27: an OK-only box has no answer to read
+end;
+
+function TLintOptionsFrame.AskUser(const pText: string): Boolean;
+begin
+  Result:= IdeMessageDlg(pText, mtWarning, [mbYes, mbNo], 0, mbNo) = mrYes;
 end;
 
 procedure TLintOptionsFrame.ReloadProfileList;

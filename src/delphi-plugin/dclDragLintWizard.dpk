@@ -78,6 +78,7 @@ contains
   DragLint.Plugin.IndexJob in 'DragLint.Plugin.IndexJob.pas',
   DragLint.Plugin.FanOutState in 'DragLint.Plugin.FanOutState.pas',
   DragLint.Plugin.UnsavedPolicy in 'DragLint.Plugin.UnsavedPolicy.pas',
+  DragLint.Plugin.SettingsLoss in 'DragLint.Plugin.SettingsLoss.pas',
   DragLint.Plugin.SettingsStamp in 'DragLint.Plugin.SettingsStamp.pas',
   DragLint.Plugin.CheckUnitAnswer in 'DragLint.Plugin.CheckUnitAnswer.pas',
   DragLint.Plugin.FanOut in 'DragLint.Plugin.FanOut.pas',

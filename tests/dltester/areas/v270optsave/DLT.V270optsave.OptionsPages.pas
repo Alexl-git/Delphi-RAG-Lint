@@ -47,7 +47,7 @@ const
   CATALOG    = 'tests\autotest\fixtures\plugui\rules-sample.json';
   PLUGIN_SRC = 'src\delphi-plugin';
   HARNESS    = 'OptionsPagesHarness';
-  CASES      = 53;
+  CASES      = 63;
   TAIL_LINES = 15;
   RUN_MS     = 180000;
   PAGES: array[0..1] of string = ('DragLint.Plugin.LintOptionsFrame', 'DragLint.Plugin.OptionsFrames');
