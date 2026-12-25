@@ -216,6 +216,7 @@ uses
   , DRagLint.Lint.Autofix { IsFixableRule & co. + BuildAutofixEdits -- the autofix registry (lane A0) }  // dl:unit DRagLint.Lint.Autofix accepted -- decline_stale_reason belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Lint.FixTier { 2.4 DLAUTOFIX24: certain / possible / suggestion per --fix row, the pre-fix nets }  // dl:unit DRagLint.Lint.FixTier accepted -- fix_tier_certain, fix_tier_none, fix_tier_possible, fix_tier_suggestion, reason_arm_evaluation, reason_dfm_referenced, reason_dfm_unindexed, reason_stale_edit, reason_with_block, rule_ifthen_both_branches belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Lint.FixProof { SetFixProofLibraries }
+  , DRagLint.Lint.FixUsesOrder { SetFixUsesOrderRun }
   , DRagLint.Fix.V152.PTW { SetPtwFixLibrary (v152 PTW) }
   , DRagLint.Refactor.RedundantCast { lane 144 item 1: the gated redundant-cast fix }
   , DRagLint.Project.TargetStudio { GH #13: the library path of the project's Delphi }
@@ -3332,6 +3333,7 @@ begin
     { v152 PTW: the parameter-type-too-wide fix re-proves each finding; VCL / RTL ancestors need the platform library }
     SetPtwFixLibrary(if Length(FixLibs) > 0 then FixLibs[0] else nil);
     SetFixProofLibraries(FixLibs);
+    SetFixUsesOrderRun(Targeted);
 
     { 2.4 DLAUTOFIX24 (O-FP10): the fix TIER of every targeted finding. Suggestion rules and the findings a
       pre-fix net refuses (TFixNets.PreReason: arm-evaluation, rtti-mapped, name-in-string,
@@ -3342,6 +3344,7 @@ begin
     var TierBook: IFixTierBook:= NewFixTierBook;
     var SingleAsk: Boolean:= (AArgs.FixLine > 0) and (AArgs.FixRule <> '');
     var FixSet: TArray<TLintFinding>:= nil;
+    var HeldCount: Integer; { 2.8: fixes that wait for --fix-rule }
     var PossibleNote: string:= ''; { 2.7: a fix written on request says that it is no certain one }
     begin
       var CpStores: TArray<ISymbolStore>:= nil;
@@ -3378,6 +3381,8 @@ begin
               end;
             end;
           end;
+        for var Held: string in Nets.NotWrittenLines(AArgs.FixRule) do Writeln(ErrOutput, Held);
+        HeldCount:= Nets.NotWrittenCount(AArgs.FixRule);
       finally
         Nets.Free;
       end;
@@ -3402,6 +3407,7 @@ begin
     SetFixWithLibrary(nil);
     SetPtwFixLibrary(nil);
     SetFixProofLibraries(nil);
+    SetFixUsesOrderRun(nil);
     { Naming edits dropped by BuildNamingFixEdits' stale-position guard (the
       recorded site no longer holds the identifier being renamed). Declared out
       here so the autofix summary below can report it -- an invisible skip is
@@ -3955,7 +3961,8 @@ begin
         [StaleSuffix, SkipSuffix, NamingReindexHint(AArgs, NFHintDb)]))
     else if (FixCount = 0) and (DeclineSuffix <> '') then
       Writeln(Format('autofix: nothing written%s -- reindex and run --fix again', [DeclineSuffix]))
-    else if FixCount = 0 then Writeln('autofix: no fixable findings (of ' + IntToStr(Length(Targeted)) + ' finding(s))')
+    else if FixCount = 0 then Writeln('autofix: no fixable findings (of ' + IntToStr(Length(Targeted)) + ' finding(s))'
+      + (if HeldCount > 0 then Format('; %d possible fix(es) are written only with --fix-rule <id>', [HeldCount]) else ''))
     else if AArgs.Apply then
     begin
       { The applier runs the SAME stale-position check a second time, at write

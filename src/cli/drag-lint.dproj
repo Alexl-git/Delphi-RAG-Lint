@@ -231,6 +231,9 @@
         <DCCReference Include="..\lint\DRagLint.Lint.RuleCache.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Autofix.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixProof.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.FixPlace.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.FixUsesOrder.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.FixPlaceNotes.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixTier.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.Templates.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.Expr.pas"/>
