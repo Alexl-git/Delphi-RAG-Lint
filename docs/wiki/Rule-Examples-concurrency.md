@@ -127,6 +127,164 @@ begin
 end;
 ```
 
+## shared-database-component-in-thread
+
+Code that runs on a worker thread uses a connection or dataset (TCustomConnection, TDataSet descendant) of a data module or form reached through a unit-level variable, with no lock: a connection and its datasets serve one thread at a time (CWE-362). Reading Params or ConnectionDefName to open an own connection is not reported. A thread that is the only user of the module is safe, which the code cannot show. Needs --db
+
+A FireDAC connection may be used by one thread at a time. A worker that uses the connection of the data module disturbs the main thread.
+
+Default: OFF, warning. The code uses `System.Classes, System.SysUtils, FireDAC.Comp.Client`.
+
+**Wrong**
+
+```pascal
+type
+  TData = class(TDataModule)
+    Query: TFDQuery;
+  end;
+
+  TCleaner = class(TThread)
+  protected
+    procedure Execute; override;
+  end;
+
+var
+  Data: TData;
+
+procedure TCleaner.Execute;
+begin
+  try
+    Data.Query.ExecSQL;
+  except
+    on E: Exception do
+      Writeln(E.Message);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TCleaner = class(TThread)
+  private
+    FDefinition: string;
+  public
+    constructor Create(const ADefinition: string);
+  protected
+    procedure Execute; override;
+  end;
+
+constructor TCleaner.Create(const ADefinition: string);
+begin
+  inherited Create(True);
+  FDefinition := ADefinition;
+end;
+
+procedure TCleaner.Execute;
+var
+  Query: TFDQuery;
+begin
+  try
+    Query := TFDQuery.Create(nil);
+    try
+      Query.ConnectionName := FDefinition;
+      Query.ExecSQL('DELETE FROM LOG WHERE ID < 100');
+    finally
+      Query.Free;
+    end;
+  except
+    on E: Exception do
+      Writeln(E.Message);
+  end;
+end;
+```
+
+## task-synchronize-deadlock
+
+A form or frame method waits (TParallel.For, Wait, Value, TTask.WaitForAll / WaitForAny without a time limit) for a task whose code calls TThread.Synchronize: the main thread cannot run the call it waits for (CWE-833). Silent when the project sets a pool Interactive. Needs --db
+
+The form waits for the task, and the task waits for the form's thread to run its Synchronize. Neither goes on.
+
+Default: OFF, warning. The code uses `System.Classes, System.SysUtils, System.Threading, Vcl.Forms`.
+
+**Wrong**
+
+```pascal
+type
+  TMainForm = class(TForm)
+  private
+    FError: string;
+    procedure Log(const AText: string);
+  public
+    property LastError: string read FError;
+    procedure Load;
+  end;
+
+procedure TMainForm.Log(const AText: string);
+begin
+  FError := AText;
+end;
+
+procedure TMainForm.Load;
+var
+  Task: ITask;
+begin
+  Task := TTask.Run(
+    procedure
+    begin
+      try
+        TThread.Synchronize(nil,
+          procedure
+          begin
+            Caption := 'loading';
+          end);
+      except
+        on E: Exception do
+          Log(E.Message);
+      end;
+    end);
+  Task.Wait;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TMainForm = class(TForm)
+  private
+    FError: string;
+    procedure Log(const AText: string);
+  public
+    property LastError: string read FError;
+    procedure Load;
+  end;
+
+procedure TMainForm.Log(const AText: string);
+begin
+  FError := AText;
+end;
+
+procedure TMainForm.Load;
+begin
+  TTask.Run(
+    procedure
+    begin
+      try
+        TThread.Queue(nil,
+          procedure
+          begin
+            Caption := 'loading';
+          end);
+      except
+        on E: Exception do
+          Log(E.Message);
+      end;
+    end);
+end;
+```
+
 ## thread-execute-called-directly
 
 Execute of a TThread descendant is called like a plain method (T.Execute): the body runs on the calling thread and no thread starts (CWE-572) -- call Start. Not reported: inherited Execute and a call through Self. Needs --db
@@ -188,6 +346,63 @@ end;
 **Delphi 5**
 
 TThread has no Start there: create the thread suspended and call `Resume`.
+
+## threadvar-set-in-initialization
+
+A threadvar is assigned only in the initialization section and read by a routine of the unit: initialization runs on the main thread, so every other thread reads the default (CWE-665). Needs --db
+
+The initialization section runs on the main thread only. Every other thread sees the variable still empty.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Depths;
+
+interface
+
+function Current: Integer;
+
+implementation
+
+threadvar
+  Depth: Integer;
+
+function Current: Integer;
+begin
+  Result := Depth;
+end;
+
+initialization
+  Depth := 10;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Depths;
+
+interface
+
+function Current: Integer;
+
+implementation
+
+threadvar
+  Depth: Integer;
+
+function Current: Integer;
+begin
+  if Depth = 0 then
+    Depth := 10;
+  Result := Depth;
+end;
+
+end.
+```
 
 ## waitfor-result-ignored
 

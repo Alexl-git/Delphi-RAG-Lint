@@ -1073,6 +1073,52 @@ begin
 end;
 ```
 
+## stream-buffer-after-free
+
+Pointer into a memory stream buffer (S.Memory, @S.Bytes\[n], Pointer(S.Bytes)) is used after the stream was freed -- it dangles. A TBytes copy of S.Bytes is reference-counted and stays silent
+
+The pointer points into the buffer of the stream. After Free the buffer is gone.
+
+Default: OFF, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure ShowFirst;
+var
+  Stream: TMemoryStream;
+  Data: PByte;
+begin
+  Stream := TMemoryStream.Create;
+  try
+    Stream.Size := 16;
+    Data := Stream.Memory;
+  finally
+    Stream.Free;
+  end;
+  Writeln(Data^);
+end;
+```
+
+**Right**
+
+```pascal
+procedure ShowFirst;
+var
+  Stream: TMemoryStream;
+  Data: PByte;
+begin
+  Stream := TMemoryStream.Create;
+  try
+    Stream.Size := 16;
+    Data := Stream.Memory;
+    Writeln(Data^);
+  finally
+    Stream.Free;
+  end;
+end;
+```
+
 ## unprotected-object-free
 
 Object created + freed without try-finally
@@ -1108,6 +1154,77 @@ begin
     Writeln(Lines.Text);
   finally
     Lines.Free;
+  end;
+end;
+```
+
+## unused-guard-interface
+
+A routine that returns a lock / guard interface is called as a statement -- the interface is released at once and the guard protects nothing (CWE-667)
+
+The guard is released at the end of the statement that creates it, so nothing is protected afterwards.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+type
+  IGuard = interface
+    ['{2B7E5A10-6C2D-4E8F-A913-0D5C7B2E9F41}']
+  end;
+
+  TGuard = class(TInterfacedObject, IGuard)
+  end;
+
+  TCache = class
+    FCount: Integer;
+    function Lock: IGuard;
+    procedure Clear;
+  end;
+
+function TCache.Lock: IGuard;
+begin
+  Result := TGuard.Create;
+end;
+
+procedure TCache.Clear;
+begin
+  Lock;
+  FCount := 0;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  IGuard = interface
+    ['{2B7E5A10-6C2D-4E8F-A913-0D5C7B2E9F41}']
+  end;
+
+  TGuard = class(TInterfacedObject, IGuard)
+  end;
+
+  TCache = class
+    FCount: Integer;
+    FHeld: IGuard;
+    function Lock: IGuard;
+    procedure Clear;
+  end;
+
+function TCache.Lock: IGuard;
+begin
+  Result := TGuard.Create;
+end;
+
+procedure TCache.Clear;
+begin
+  FHeld := Lock;
+  try
+    FCount := 0;
+  finally
+    FHeld := nil;
   end;
 end;
 ```

@@ -693,6 +693,477 @@ begin
 end;
 ```
 
+## regex-redos-literal
+
+A literal regular expression with a repeated group that contains a repetition, or a repeated group with two identical alternatives (catastrophic backtracking, CWE-1333). Atomic groups and possessive quantifiers are exempt
+
+A repetition inside a repeated group can take exponential time on text that almost matches. The program seems to hang.
+
+Default: OFF, warning. The code uses `System.RegularExpressions`.
+
+**Wrong**
+
+```pascal
+function IsList(const AText: string): Boolean;
+begin
+  Result := TRegEx.IsMatch(AText, '^(\d+)+$');
+end;
+```
+
+**Right**
+
+```pascal
+function IsList(const AText: string): Boolean;
+begin
+  Result := TRegEx.IsMatch(AText, '^\d+$');
+end;
+```
+
+## root-certificate-added
+
+A certificate is added to the trusted root store
+
+A trusted root certificate lets its owner pose as any server to every program on the machine.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+procedure Install(ACertificate: PCCERT_CONTEXT);
+var
+  Store: HCERTSTORE;
+begin
+  Store := CertOpenSystemStore(0, 'ROOT');
+  CertAddCertificateContextToStore(Store, ACertificate, CERT_STORE_ADD_NEW, nil);
+  CertCloseStore(Store, 0);
+end;
+```
+
+**Right**
+
+```pascal
+procedure Install(ACertificate: PCCERT_CONTEXT);
+var
+  Store: HCERTSTORE;
+begin
+  Store := CertOpenSystemStore(0, 'MY');
+  CertAddCertificateContextToStore(Store, ACertificate, CERT_STORE_ADD_NEW, nil);
+  CertCloseStore(Store, 0);
+end;
+```
+
+## rsa-key-too-short
+
+An RSA key generated with a literal size below 2048 bits: RSA\_generate\_key / RSA\_generate\_key\_ex, EVP\_PKEY\_CTX\_set\_rsa\_keygen\_bits, Generate\*RSA\*Key\* calls, BCryptGenerateKeyPair in a unit that names BCRYPT\_RSA, or an RSA...Bits / Size / Length assignment (CWE-326)
+
+RSA keys below 2048 bits can be factored with affordable hardware.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TKeyPair = record
+    RsaKeyBits: Integer;
+  end;
+
+procedure Configure(var AKey: TKeyPair);
+begin
+  AKey.RsaKeyBits := 1024;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TKeyPair = record
+    RsaKeyBits: Integer;
+  end;
+
+procedure Configure(var AKey: TKeyPair);
+const
+  KEY_BITS = 3072;
+begin
+  AKey.RsaKeyBits := KEY_BITS;
+end;
+```
+
+## rsa-weak-padding
+
+RSA encryption without OAEP (CWE-780) -- PKCS#1 v1.5 encryption padding is open to padding-oracle attacks and no padding is textbook RSA; use RSA\_PKCS1\_OAEP\_PADDING.
+
+PKCS#1 v1.5 encryption padding lets an attacker who sees the error messages decrypt data step by step.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+const
+  RSA_PKCS1_PADDING = 1;
+
+type
+  TRsaEncrypt = function(ALength: Integer; AFrom, ATo: PByte; AKey: Pointer; APadding: Integer): Integer; cdecl;
+
+function EncryptKey(AEncrypt: TRsaEncrypt; ALength: Integer; AFrom, ATo: PByte; AKey: Pointer): Integer;
+begin
+  Result := AEncrypt(ALength, AFrom, ATo, AKey, RSA_PKCS1_PADDING);
+end;
+```
+
+**Right**
+
+```pascal
+const
+  RSA_PKCS1_OAEP_PADDING = 4;
+
+type
+  TRsaEncrypt = function(ALength: Integer; AFrom, ATo: PByte; AKey: Pointer; APadding: Integer): Integer; cdecl;
+
+function EncryptKey(AEncrypt: TRsaEncrypt; ALength: Integer; AFrom, ATo: PByte; AKey: Pointer): Integer;
+begin
+  Result := AEncrypt(ALength, AFrom, ATo, AKey, RSA_PKCS1_OAEP_PADDING);
+end;
+```
+
+## secret-in-config-file
+
+A line of a configuration file next to the sources (.ini, .json, .dproj, .env, .cfg, .config, .properties, .yaml) holds a value with the shape of a known secret (AWS key id, GitHub / Slack / Stripe / Google token, PEM private key header); documentation placeholders are not reported (CWE-798)
+
+A token in a configuration file next to the sources goes into the repository and every copy of it. Removing it later does not help: it has to be revoked.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+function ConfigFileName: string;
+begin
+  Result := 'deploy.ini';
+end;
+```
+
+```ini
+[aws]
+access_key_id=AKIAQ7M2XK4PLD9RT5VB
+```
+
+**Right**
+
+```pascal
+function ConfigFileName: string;
+begin
+  Result := 'deploy.ini';
+end;
+```
+
+```ini
+[aws]
+; taken from the environment variable AWS_ACCESS_KEY_ID
+access_key_id=
+```
+
+## secret-literal-value
+
+A string literal whose VALUE has the shape of a known secret (AWS key id, GitHub / Slack / Stripe / Google token, PEM private key header), whatever the name it is assigned to. Documentation placeholders (EXAMPLE, a repeated character) are not reported
+
+A key in the source is in every copy of the repository and in the exe. Removing it later does not help: it has to be revoked.
+
+Default: ON, warning. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+function AccessKeyId: string;
+begin
+  Result := 'AKIAQ7M2XK4PLD9RT5VB';
+end;
+```
+
+**Right**
+
+```pascal
+function AccessKeyId: string;
+begin
+  Result := GetEnvironmentVariable('AWS_ACCESS_KEY_ID');
+end;
+```
+
+## secret-read-not-decrypted
+
+A secret-named key (Password, Token, ApiKey ...) read from a file (ReadString, GetValue, Values\[..]) in a unit that calls no decryption (decrypt, DPAPI, AES, cipher, base64): the file holds it in plain text (CWE-798)
+
+A password read as it is was stored as it is. Everybody who can read the file has it.
+
+Default: OFF, warning. The code uses `System.IniFiles`.
+
+**Wrong**
+
+```pascal
+unit Settings;
+
+interface
+
+uses
+  System.IniFiles;
+
+function ReadPassword(AIni: TIniFile): string;
+
+implementation
+
+function ReadPassword(AIni: TIniFile): string;
+begin
+  Result := AIni.ReadString('database', 'Password', '');
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Settings;
+
+interface
+
+uses
+  System.IniFiles;
+
+function ReadPassword(AIni: TIniFile): string;
+
+implementation
+
+function Decrypt(const AText: string): string;
+begin
+  Result := AText;
+end;
+
+function ReadPassword(AIni: TIniFile): string;
+begin
+  Result := Decrypt(AIni.ReadString('database', 'Password', ''));
+end;
+
+end.
+```
+
+## secret-value-in-config-file
+
+A line of a configuration file next to the sources (.ini, .json, .dproj, .env, .cfg, .config, .properties, .yaml) whose KEY names a secret (Password, Pwd, Secret, Token, ApiKey, PrivateKey ...) and whose value is plain text; a password in a connection string counts. Empty, placeholder, reference (${VAR}), encrypted or hashed values are not reported (CWE-798)
+
+A password in a configuration file next to the sources goes into the repository and every copy of it.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+function ConfigFileName: string;
+begin
+  Result := 'deploy.ini';
+end;
+```
+
+```ini
+[database]
+password=Sup3r-Secret-9731
+```
+
+**Right**
+
+```pascal
+function ConfigFileName: string;
+begin
+  Result := 'deploy.ini';
+end;
+```
+
+```ini
+[database]
+; the installer asks for the password and stores it in the credential manager
+password=
+```
+
+## seeded-csprng
+
+Random generator seeded with a constant (CWE-336) -- every key, IV, salt or token it produces is reproducible; let the CSPRNG seed itself from the system (RAND\_poll, RandomSeed without arguments, BCryptGenRandom).
+
+A constant seed makes the generator produce the same values on every run, so every key or token made from them can be guessed.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+const
+  FIXED_SEED = 12345;
+
+type
+  TSecureRandom = class
+  private
+    FState: Int64;
+  public
+    procedure SetSeed(ASeed: Int64);
+  end;
+
+procedure TSecureRandom.SetSeed(ASeed: Int64);
+begin
+  FState := ASeed;
+end;
+
+procedure Prepare(ARandom: TSecureRandom);
+begin
+  ARandom.SetSeed(FIXED_SEED);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TSecureRandom = class
+  private
+    FState: Int64;
+  public
+    procedure SetSeed(ASeed: Int64);
+  end;
+
+procedure TSecureRandom.SetSeed(ASeed: Int64);
+begin
+  FState := ASeed;
+end;
+
+procedure Prepare(ARandom: TSecureRandom; AEntropy: Int64);
+begin
+  ARandom.SetSeed(AEntropy);
+end;
+```
+
+## server-header-version
+
+Server header discloses the product version (CWE-200) -- a version number tells an attacker which known flaws to try; send the product name only, or no Server header.
+
+A version number in the Server header tells an attacker which known flaws to try.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TResponse = class
+  private
+    FServer: string;
+  public
+    property Server: string read FServer write FServer;
+  end;
+
+procedure Prepare(AResponse: TResponse);
+begin
+  AResponse.Server := 'OrderService/2.4.1';
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TResponse = class
+  private
+    FServer: string;
+  public
+    property Server: string read FServer write FServer;
+  end;
+
+procedure Prepare(AResponse: TResponse);
+begin
+  AResponse.Server := 'OrderService';
+end;
+```
+
+## sql-injection-concat
+
+SQL string concatenated with a variable -- SQL injection risk (CWE-89); use a parameterized query.
+
+Text from the user becomes part of the statement. A quote in a name breaks the query, and crafted input reads or deletes data.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure SelectCustomer(ASQL: TStrings; const AName: string);
+begin
+  ASQL.Text := 'SELECT ID FROM CUSTOMER WHERE NAME = ''' + AName + '''';
+end;
+```
+
+**Right**
+
+```pascal
+procedure SelectCustomer(ASQL: TStrings);
+begin
+  ASQL.Text := 'SELECT ID FROM CUSTOMER WHERE NAME = :NAME';
+end;
+```
+
+## sql-injection-format
+
+Format() with a %s value builds an SQL statement handed to SQL.Text / CommandText / SQL.Add / Open / ExecSQL: bind the value as a parameter. Not reported for numeric specifiers only, an identifier position ("%s"), or values wrapped in QuotedStr / IntToStr
+
+Format with %s puts the value into the statement text as it is. Crafted input changes what the statement does.
+
+Default: ON, warning. The code uses `FireDAC.Comp.Client, FireDAC.Stan.Param, Data.DB, System.SysUtils`.
+
+**Wrong**
+
+```pascal
+procedure FindCustomer(AQuery: TFDQuery; const AName: string);
+begin
+  AQuery.SQL.Text := Format('SELECT ID FROM CUSTOMER WHERE NAME = ''%s''', [AName]);
+  AQuery.Open;
+end;
+```
+
+**Right**
+
+```pascal
+procedure FindCustomer(AQuery: TFDQuery; const AName: string);
+begin
+  AQuery.SQL.Text := 'SELECT ID FROM CUSTOMER WHERE NAME = :NAME';
+  AQuery.ParamByName('NAME').AsString := AName;
+  AQuery.Open;
+end;
+```
+
+## ssh-host-key-not-checked
+
+SSH host key accepted without a check (CWE-295) -- any machine that answers is taken for the server; keep StrictHostKeyChecking on with a known\_hosts file, or pass the expected host key.
+
+Without the check of the host key any machine that answers is taken for the server, and it receives the password.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+function Command(const AHost: string): string;
+begin
+  Result := 'ssh -o StrictHostKeyChecking=no ' + AHost;
+end;
+```
+
+**Right**
+
+```pascal
+function Command(const AHost: string): string;
+begin
+  Result := 'ssh -o StrictHostKeyChecking=yes ' + AHost;
+end;
+```
+
 ## taint-command-injection
 
 Tainted data reaches a process launch sink -- a catalogued source flows across routines into ShellExecute / CreateProcess / WinExec (CWE-78)
@@ -1051,6 +1522,370 @@ end;
 procedure PrepareChannel(AHandler: TIdSSLIOHandlerSocketOpenSSL);
 begin
   AHandler.SSLOptions.CipherList := 'ECDHE+AESGCM';
+end;
+```
+
+## tls-verification-disabled
+
+TLS certificate verification is switched off
+
+Without certificate verification anybody on the network can pose as the server and read the traffic.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TVerifyModes = set of (vmPeer, vmClientOnce);
+
+  TSslOptions = class
+  private
+    FVerifyMode: TVerifyModes;
+  public
+    property VerifyMode: TVerifyModes read FVerifyMode write FVerifyMode;
+  end;
+
+procedure Configure(ASslOptions: TSslOptions);
+begin
+  ASslOptions.VerifyMode := [];
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TVerifyModes = set of (vmPeer, vmClientOnce);
+
+  TSslOptions = class
+  private
+    FVerifyMode: TVerifyModes;
+  public
+    property VerifyMode: TVerifyModes read FVerifyMode write FVerifyMode;
+  end;
+
+procedure Configure(ASslOptions: TSslOptions);
+begin
+  ASslOptions.VerifyMode := [vmPeer];
+end;
+```
+
+## unsafe-shellexecute
+
+A command line built at runtime: WinExec/CreateProcess with a non-literal command, or ShellExecute with runtime parameters, a non-plain verb, or an interpreter as lpFile
+
+A command line built from text lets crafted input add options or another program.
+
+Default: ON, error. The code uses `Winapi.ShellAPI, Winapi.Windows`.
+
+**Wrong**
+
+```pascal
+procedure Compress(const AFolder: string);
+begin
+  WinExec(PAnsiChar(AnsiString('cmd /c zip -r out.zip ' + AFolder)), SW_HIDE);
+end;
+```
+
+**Right**
+
+```pascal
+procedure OpenFolder(const AFolder: string);
+begin
+  ShellExecute(0, 'open', PChar(AFolder), nil, nil, SW_SHOWNORMAL);
+end;
+```
+
+## weak-cipher
+
+Broken cipher or mode (DES, 3DES, RC2, RC4, ECB)
+
+DES, 3DES, RC4 and ECB mode can be broken or leak the structure of the text. Use AES with a chaining or authenticated mode.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TCipherMode = (cmECB, cmCBC);
+
+  TCipher = class
+    CipherMode: TCipherMode;
+  end;
+
+procedure Configure(ACipher: TCipher);
+begin
+  ACipher.CipherMode := cmECB;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TCipherMode = (cmCBC, cmGCM);
+
+  TCipher = class
+    CipherMode: TCipherMode;
+  end;
+
+procedure Configure(ACipher: TCipher);
+begin
+  ACipher.CipherMode := cmCBC;
+end;
+```
+
+## weak-hash-for-secret
+
+Weak hash/cipher (MD5, SHA-1, DES, RC4, SSLv2/3) in a routine that handles a secret (CWE-328, CWE-327) -- use SHA-256+ with a salted KDF (PBKDF2/bcrypt/Argon2) or TLS 1.2+.
+
+MD5 is fast to compute, so a stored password hash made with it can be guessed with billions of tries a second.
+
+Default: ON, warning. The code uses `System.Hash`.
+
+**Wrong**
+
+```pascal
+function HashPassword(const APassword: string): string;
+begin
+  Result := THashMD5.GetHashString(APassword);
+end;
+```
+
+**Right**
+
+```pascal
+function HashPassword(const APassword, ASalt: string): string;
+var
+  Hash: string;
+  I: Integer;
+const
+  ROUNDS = 100000;
+begin
+  Hash := ASalt;
+  for I := 1 to ROUNDS do
+    Hash := THashSHA2.GetHMAC(Hash, APassword);
+  Result := Hash;
+end;
+```
+
+**Delphi 5**
+
+System.Hash came with Delphi XE8; in Delphi 5 use a crypto library that offers PBKDF2.
+
+## weak-hash
+
+MD4 / MD5 / SHA-1 hash (CWE-328) -- collisions are practical, so a signature, token or integrity check built on it can be forged; use SHA-256 or better (THashSHA2). OFF by default: review it, a plain checksum or cache key is fine.
+
+Two different texts with the same SHA-1 or MD5 value can be built on purpose, so the value proves nothing.
+
+Default: OFF, warning. The code uses `System.Hash`.
+
+**Wrong**
+
+```pascal
+function Checksum(const AText: string): string;
+begin
+  Result := THashMD5.GetHashString(AText);
+end;
+```
+
+**Right**
+
+```pascal
+function Checksum(const AText: string): string;
+begin
+  Result := THashSHA2.GetHashString(AText);
+end;
+```
+
+## weak-random-for-security
+
+A security-named variable is generated with System.Random (not a CSPRNG)
+
+Random is predictable: from a few values the following ones can be computed. A token made with it can be guessed.
+
+Default: ON, warning. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+function NewSessionToken: string;
+var
+  Token: Integer;
+begin
+  Token := Random(MaxInt);
+  Result := IntToHex(Token, 8);
+end;
+```
+
+**Right**
+
+```pascal
+function NewSessionToken: string;
+var
+  Token: TGUID;
+begin
+  CreateGUID(Token);
+  Result := GUIDToString(Token);
+end;
+```
+
+## weak-tls-version
+
+A protocol older than TLS 1.2 (SSLv2, SSLv3, TLS 1.0, TLS 1.1) is enabled on an Indy SSLOptions.Method / SSLVersions or a THTTPClient.SecureProtocols
+
+TLS 1.0 and 1.1 have known weaknesses and servers stop accepting them.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TSslVersion = (sslvTLSv1, sslvTLSv1_2);
+
+  TSslOptions = class
+    Method: TSslVersion;
+  end;
+
+  THandler = class
+    SSLOptions: TSslOptions;
+  end;
+
+procedure Configure(AHandler: THandler);
+begin
+  AHandler.SSLOptions.Method := sslvTLSv1;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TSslVersion = (sslvTLSv1, sslvTLSv1_2);
+
+  TSslOptions = class
+    Method: TSslVersion;
+  end;
+
+  THandler = class
+    SSLOptions: TSslOptions;
+  end;
+
+procedure Configure(AHandler: THandler);
+begin
+  AHandler.SSLOptions.Method := sslvTLSv1_2;
+end;
+```
+
+## web-route-any-method
+
+Web route accepts every HTTP method (CWE-352) -- a state-changing action reachable by GET can be triggered cross-site; set MethodType to mtGet / mtPost / .. or register THorse.Get / Post instead of All.
+
+A route that accepts every method can change data through a plain link or an image tag on another site.
+
+Default: ON, warning. The code uses `Web.HTTPApp`.
+
+**Wrong**
+
+```pascal
+procedure Configure(AAction: TWebActionItem);
+begin
+  AAction.PathInfo := '/orders/delete';
+  AAction.MethodType := mtAny;
+end;
+```
+
+**Right**
+
+```pascal
+procedure Configure(AAction: TWebActionItem);
+begin
+  AAction.PathInfo := '/orders/delete';
+  AAction.MethodType := mtPost;
+end;
+```
+
+## world-access-dacl
+
+A security descriptor lets every user write to or control a pipe, file or other kernel object: a NULL DACL, an SDDL text that allows Everyone or Anonymous to write, or an access entry for EVERYONE with write rights (CWE-732)
+
+A NULL DACL lets every user of the machine write to the object or take it over.
+
+Default: ON, warning. The code uses `Winapi.Windows`.
+
+**Wrong**
+
+```pascal
+procedure Open(var ADescriptor: TSecurityDescriptor);
+begin
+  InitializeSecurityDescriptor(@ADescriptor, SECURITY_DESCRIPTOR_REVISION);
+  SetSecurityDescriptorDacl(@ADescriptor, True, nil, False);
+end;
+```
+
+**Right**
+
+```pascal
+procedure Open(var ADescriptor: TSecurityDescriptor; AOwnerOnly: PACL);
+begin
+  InitializeSecurityDescriptor(@ADescriptor, SECURITY_DESCRIPTOR_REVISION);
+  SetSecurityDescriptorDacl(@ADescriptor, True, AOwnerOnly, False);
+end;
+```
+
+## writable-executable-memory
+
+Memory requested writable and executable at the same time
+
+Memory that can be written and executed lets an overflow place its own code and run it.
+
+Default: ON, warning. The code uses `Winapi.Windows`.
+
+**Wrong**
+
+```pascal
+function Allocate(ASize: NativeUInt): Pointer;
+begin
+  Result := VirtualAlloc(nil, ASize, MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+end;
+```
+
+**Right**
+
+```pascal
+function Allocate(ASize: NativeUInt): Pointer;
+begin
+  Result := VirtualAlloc(nil, ASize, MEM_COMMIT, PAGE_READWRITE);
+end;
+```
+
+## xml-external-entities-enabled
+
+XML external entities / DTD processing enabled (CWE-611, XXE) -- keep resolveExternals False and ProhibitDTD True for untrusted XML.
+
+A document from outside can name files and addresses as entities. The parser then reads them and puts them into the result.
+
+Default: ON, warning. The code uses `Xml.XMLIntf, Winapi.msxml`.
+
+**Wrong**
+
+```pascal
+procedure Prepare(const ADocument: IXMLDOMDocument2);
+begin
+  ADocument.resolveExternals := True;
+end;
+```
+
+**Right**
+
+```pascal
+procedure Prepare(const ADocument: IXMLDOMDocument2);
+begin
+  ADocument.resolveExternals := False;
 end;
 ```
 

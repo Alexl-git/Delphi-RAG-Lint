@@ -1699,4 +1699,495 @@ begin
 end;
 ```
 
+## read-never-assigned
+
+A field or global variable is read but nothing in the project assigns or creates it -- every read sees 0 / nil / empty. Writes through a hard cast T(X).F, an out / var argument, SetLength / Inc, a property write accessor, with, @, an initialiser, absolute or an initialization section count; published, default-section (DFM-streamed) and record fields and typed constants are never reported
+
+A field that is read but never assigned always holds 0, nil or an empty string. The code compiles and runs, and the setting it stands for has no effect.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TRetry = class
+  private
+    FMaxTries: Integer;
+  public
+    function MayRetry(ATries: Integer): Boolean;
+  end;
+
+function TRetry.MayRetry(ATries: Integer): Boolean;
+begin
+  Result := ATries < FMaxTries;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TRetry = class
+  private
+    FMaxTries: Integer;
+  public
+    constructor Create(AMaxTries: Integer);
+    function MayRetry(ATries: Integer): Boolean;
+  end;
+
+constructor TRetry.Create(AMaxTries: Integer);
+begin
+  inherited Create;
+  FMaxTries := AMaxTries;
+end;
+
+function TRetry.MayRetry(ATries: Integer): Boolean;
+begin
+  Result := ATries < FMaxTries;
+end;
+```
+
+## repeated-string-literal
+
+The same string literal of 9 or more characters is typed at 5 or more sites
+
+A text typed in many places is changed in some of them and forgotten in others. One constant has one place to change.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+procedure Report;
+begin
+  Writeln('customer.name');
+  Writeln('customer.name');
+  Writeln('customer.name');
+  Writeln('customer.name');
+  Writeln('customer.name');
+end;
+```
+
+**Right**
+
+```pascal
+procedure Report;
+const
+  NAME_FIELD = 'customer.name';
+begin
+  Writeln(NAME_FIELD);
+  Writeln(NAME_FIELD);
+  Writeln(NAME_FIELD);
+  Writeln(NAME_FIELD);
+  Writeln(NAME_FIELD);
+end;
+```
+
+## rtti-unavailable
+
+A declaration loses classic or extended RTTI: an enum whose explicit ordinals are not contiguous from 0 (no type info, E2134) and a published property of such a type; a published property of a record type (TWriter skips it; info when DefineProperties streams it); $RTTI EXPLICIT without vcPublic / vcPublished, $M- / $TYPEINFO OFF over a published class, $WEAKLINKRTTI ON in a unit declaring components; a published section on a class without TPersistent ancestry or $M+. The message starts with the sub-kind
+
+An enumeration with its own numbers that leave gaps has no type information. A published property of that type cannot be streamed or shown in the Object Inspector.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TPriority = (prLow = 1, prHigh = 10);
+
+  TTask = class(TPersistent)
+  private
+    FPriority: TPriority;
+  published
+    property Priority: TPriority read FPriority write FPriority;
+  end;
+```
+
+**Right**
+
+```pascal
+type
+  TPriority = (prLow, prHigh);
+
+  TTask = class(TPersistent)
+  private
+    FPriority: TPriority;
+  published
+    property Priority: TPriority read FPriority write FPriority;
+  end;
+```
+
+## side-effect-in-short-circuit
+
+A routine with a PROVEN effect is called in the right operand of a Boolean and/or -- short-circuit evaluation skips it whenever the left operand decides the result
+
+The second call is skipped when the first one already decides the result, so its effect happens only sometimes.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+type
+  TForm = class
+  private
+    FSaved: Integer;
+  public
+    function Save: Boolean;
+    function SaveBoth(AFirst: Boolean): Boolean;
+  end;
+
+function TForm.Save: Boolean;
+begin
+  Inc(FSaved);
+  Result := True;
+end;
+
+function TForm.SaveBoth(AFirst: Boolean): Boolean;
+begin
+  Result := AFirst or Save;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TForm = class
+  private
+    FSaved: Integer;
+  public
+    function Save: Boolean;
+    function SaveBoth(AFirst: Boolean): Boolean;
+  end;
+
+function TForm.Save: Boolean;
+begin
+  Inc(FSaved);
+  Result := True;
+end;
+
+function TForm.SaveBoth(AFirst: Boolean): Boolean;
+var
+  Saved: Boolean;
+begin
+  Saved := Save;
+  Result := AFirst or Saved;
+end;
+```
+
+## speculative-generality
+
+An interface with exactly one implementor, or a class with exactly one direct descendant, counted inside this index -- the `metrics` single-heir section as a rule; one finding per base type; a heir outside the index is not seen. OFF by default
+
+An interface with one implementor adds a layer to read through without a second choice behind it.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+type
+  IPrinter = interface
+    ['{5C1D8B9E-3A47-4F2D-9B60-7E8A1C4D2F53}']
+    procedure Print;
+  end;
+
+  TPrinter = class(TInterfacedObject, IPrinter)
+    procedure Print;
+  end;
+
+procedure TPrinter.Print;
+begin
+  Writeln('page');
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TPrinter = class
+    procedure Print;
+  end;
+
+procedure TPrinter.Print;
+begin
+  Writeln('page');
+end;
+```
+
+## unused-enum-value
+
+An enum value nothing in the project names, in an enum type with no implicit use (Low/High, Succ/Pred, casts, Ord, RTTI, a streamed property) -- one finding per value, the decision per type. A filler value named for its own ordinal (Dummy0 at 0) is exempt; one dl:ok on the TYPE line reviews every value
+
+A value that nothing names is left over from a feature, or a case for it is missing.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+type
+  TState = (stIdle, stBusy, stPaused);
+
+function IsActive(AState: TState): Boolean;
+begin
+  Result := (AState = stBusy) and (AState <> stIdle);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TState = (stIdle, stBusy);
+
+function IsActive(AState: TState): Boolean;
+begin
+  Result := (AState = stBusy) and (AState <> stIdle);
+end;
+```
+
+## unused-global
+
+A unit-level const, var or type (interface or implementation section), or an implementation-only free function / procedure (1.51), that no ref names -- implementation-section ones are unit-private so the check is exact; interface-section const/var/type need no ref in ANY file. Name-keyed and conservative; ON by default; an interface symbol of a unit other projects list (dl:shared header or a manifest project whose index holds the unit) is reported only when none of them names it, and not at all when one of their indexes is missing or stale, or when a project with no index found in the repository lists the unit (1.68 NOISE-2)
+
+A constant or variable that nothing uses is left over from a change and makes the reader look for its use.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit Prices;
+
+interface
+
+function Gross(ANet: Currency): Currency;
+
+implementation
+
+const
+  TAX_RATE = 0.2;
+  OLD_RATE = 0.18;
+
+function Gross(ANet: Currency): Currency;
+begin
+  Result := ANet * (1 + TAX_RATE);
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Prices;
+
+interface
+
+function Gross(ANet: Currency): Currency;
+
+implementation
+
+const
+  TAX_RATE = 0.2;
+
+function Gross(ANet: Currency): Currency;
+begin
+  Result := ANet * (1 + TAX_RATE);
+end;
+
+end.
+```
+
+## unused-private-member
+
+Private member is never referenced
+
+A private member that nothing uses cannot be used from outside either. It is dead code.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TCounter = class
+  private
+    FCount: Integer;
+    FLegacy: Integer;
+  public
+    procedure Add;
+    property Count: Integer read FCount;
+  end;
+
+procedure TCounter.Add;
+begin
+  Inc(FCount);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TCounter = class
+  private
+    FCount: Integer;
+  public
+    procedure Add;
+    property Count: Integer read FCount;
+  end;
+
+procedure TCounter.Add;
+begin
+  Inc(FCount);
+end;
+```
+
+## upcast-then-downcast
+
+TLeaf(TBase(x)) or (x as TBase) as TLeaf where x already is a TBase: the inner cast adds nothing and the outer one is unchecked narrowing; needs a 1.44 index (ref\_types)
+
+The inner cast adds nothing, and the outer one is an unchecked narrowing that hides the real type of the variable.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TShape = class
+  end;
+
+  TCircle = class(TShape)
+    Radius: Double;
+  end;
+
+function RadiusOf(ACircle: TCircle): Double;
+begin
+  Result := TCircle(TShape(ACircle)).Radius;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TShape = class
+  end;
+
+  TCircle = class(TShape)
+    Radius: Double;
+  end;
+
+function RadiusOf(ACircle: TCircle): Double;
+begin
+  Result := ACircle.Radius;
+end;
+```
+
+## virtual-never-overridden
+
+Virtual method with no override anywhere in the project -- the virtual dispatch buys nothing
+
+A virtual method that nothing overrides costs an indirect call and tells the reader to look for overrides.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+type
+  TPrinter = class
+  public
+    procedure Print; virtual;
+  end;
+
+procedure TPrinter.Print;
+begin
+  Writeln('page');
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TPrinter = class
+  public
+    procedure Print;
+  end;
+
+procedure TPrinter.Print;
+begin
+  Writeln('page');
+end;
+```
+
+## with-on-temporary
+
+with TFoo.Create do where the body never frees the object and no owner takes it: the only name it had is gone, so it leaks; needs a 1.44 index (ref\_types)
+
+The object has no name apart from the with block, so nothing can free it and it leaks.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TPrinter = class
+    Copies: Integer;
+    procedure Print;
+  end;
+
+procedure TPrinter.Print;
+begin
+  Writeln(Copies);
+end;
+
+procedure PrintTwice;
+begin
+  with TPrinter.Create do
+  begin
+    Copies := 2;
+    Print;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TPrinter = class
+    Copies: Integer;
+    procedure Print;
+  end;
+
+procedure TPrinter.Print;
+begin
+  Writeln(Copies);
+end;
+
+procedure PrintTwice;
+var
+  Printer: TPrinter;
+begin
+  Printer := TPrinter.Create;
+  try
+    Printer.Copies := 2;
+    Printer.Print;
+  finally
+    Printer.Free;
+  end;
+end;
+```
+
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

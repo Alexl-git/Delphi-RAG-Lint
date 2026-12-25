@@ -371,4 +371,673 @@ begin
 end;
 ```
 
+## redundant-begin-end
+
+begin..end around a single statement; the brackets can be removed.
+
+The brackets around a single statement add two lines and no meaning.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+procedure Count(AValue: Integer; var APositive: Integer);
+begin
+  if AValue > 0 then
+  begin
+    Inc(APositive);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure Count(AValue: Integer; var APositive: Integer);
+begin
+  if AValue > 0 then
+    Inc(APositive);
+end;
+```
+
+## redundant-field-init
+
+Constructor sets a field to the value a new object already has
+
+A new object starts with all fields zero, nil or empty. Setting them again is noise that hides the values that do matter.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+type
+  TCounter = class
+  private
+    FCount: Integer;
+    FStep: Integer;
+  public
+    constructor Create;
+    function Next: Integer;
+  end;
+
+constructor TCounter.Create;
+begin
+  inherited Create;
+  FCount := 0;
+  FStep := 5;
+end;
+
+function TCounter.Next: Integer;
+begin
+  Inc(FCount, FStep);
+  Result := FCount;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TCounter = class
+  private
+    FCount: Integer;
+    FStep: Integer;
+  public
+    constructor Create;
+    function Next: Integer;
+  end;
+
+constructor TCounter.Create;
+begin
+  inherited Create;
+  FStep := 5;
+end;
+
+function TCounter.Next: Integer;
+begin
+  Inc(FCount, FStep);
+  Result := FCount;
+end;
+```
+
+## regex-created-in-loop
+
+A TRegEx created inside a loop from a pattern the loop does not change, by TRegEx.Create or by a static TRegEx.IsMatch / Match / Matches / Replace / Split: the pattern is compiled again on every pass. Create it once before the loop
+
+The pattern is compiled again on every pass. On a long list most of the time goes into compiling, not into matching.
+
+Default: ON, hint. The code uses `System.RegularExpressions`.
+
+**Wrong**
+
+```pascal
+function CountNumbers(const ALines: array of string): Integer;
+var
+  Line: string;
+begin
+  Result := 0;
+  for Line in ALines do
+    if TRegEx.IsMatch(Line, '^\d+$') then
+      Inc(Result);
+end;
+```
+
+**Right**
+
+```pascal
+function CountNumbers(const ALines: array of string): Integer;
+var
+  Line: string;
+  Number: TRegEx;
+begin
+  Result := 0;
+  Number := TRegEx.Create('^\d+$');
+  for Line in ALines do
+    if Number.IsMatch(Line) then
+      Inc(Result);
+end;
+```
+
+**Delphi 5**
+
+Delphi 5 has no TRegEx (Delphi XE brought it); with a library such as TRegExpr the same applies.
+
+## repeated-type-switch
+
+Same case-selector repeated across 3+ methods -- Replace Conditional with Polymorphism (project-wide)
+
+The same case over the same type stands in several methods. A new kind has to be added in each, and one is easily forgotten.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+type
+  TKind = (skCircle, skSquare);
+
+  TShape = class
+    Kind: TKind;
+    function Name: string;
+    function Corners: Integer;
+    function Code: Char;
+  end;
+
+function TShape.Name: string;
+begin
+  case Kind of
+    skCircle: Result := 'circle';
+    skSquare: Result := 'square';
+  else
+    Result := '';
+  end;
+end;
+
+function TShape.Corners: Integer;
+begin
+  case Kind of
+    skCircle: Result := 0;
+    skSquare: Result := 4;
+  else
+    Result := -1;
+  end;
+end;
+
+function TShape.Code: Char;
+begin
+  case Kind of
+    skCircle: Result := 'C';
+    skSquare: Result := 'S';
+  else
+    Result := '?';
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TShape = class
+    function Name: string; virtual; abstract;
+    function Corners: Integer; virtual; abstract;
+  end;
+
+  TCircle = class(TShape)
+    function Name: string; override;
+    function Corners: Integer; override;
+  end;
+
+function TCircle.Name: string;
+begin
+  Result := 'circle';
+end;
+
+function TCircle.Corners: Integer;
+begin
+  Result := 0;
+end;
+```
+
+## replace-temp-with-query
+
+A local of a method written once, unconditionally, from a computation over fields / properties / constants only (no local, parameter, Result or call with arguments, nothing in it written in the routine) and then only read: replace the temp with a parameterless query method. OFF by default
+
+A value computed from the fields into a local can only be used in that method. A query method gives it a name that others can use.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+type
+  TOrder = class
+  private
+    FQuantity: Integer;
+    FPrice: Integer;
+  public
+    constructor Create(AQuantity, APrice: Integer);
+    function Due: Integer;
+  end;
+
+constructor TOrder.Create(AQuantity, APrice: Integer);
+begin
+  inherited Create;
+  FQuantity := AQuantity;
+  FPrice := APrice;
+end;
+
+function TOrder.Due: Integer;
+var
+  Total: Integer;
+begin
+  Total := FQuantity * FPrice;
+  Result := Total;
+  if Total > 100 then
+    Result := Total - 5;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TOrder = class
+  private
+    FQuantity: Integer;
+    FPrice: Integer;
+    function Total: Integer;
+  public
+    constructor Create(AQuantity, APrice: Integer);
+    function Due: Integer;
+  end;
+
+constructor TOrder.Create(AQuantity, APrice: Integer);
+begin
+  inherited Create;
+  FQuantity := AQuantity;
+  FPrice := APrice;
+end;
+
+function TOrder.Total: Integer;
+begin
+  Result := FQuantity * FPrice;
+end;
+
+function TOrder.Due: Integer;
+begin
+  Result := Total;
+  if Total > 100 then
+    Result := Total - 5;
+end;
+```
+
+## separate-query-from-modifier
+
+Value-returning function also mutates state -- Command-Query Separation violation; split into a pure query and a command
+
+A function that also changes something cannot be called just to ask. Calling it twice gives two answers.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+type
+  TCounter = class
+  private
+    FCount: Integer;
+  public
+    function BumpAndGet: Integer;
+  end;
+
+function TCounter.BumpAndGet: Integer;
+begin
+  FCount := FCount + 1;
+  Result := FCount;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TCounter = class
+  private
+    FCount: Integer;
+  public
+    procedure Bump;
+    function Current: Integer;
+  end;
+
+procedure TCounter.Bump;
+begin
+  FCount := FCount + 1;
+end;
+
+function TCounter.Current: Integer;
+begin
+  Result := FCount;
+end;
+```
+
+## split-variable
+
+Local reused for two unrelated purposes (disjoint lifetimes) -- Split Variable into two locals
+
+One variable for two purposes makes the reader follow its value through the routine. Two names say what each one holds.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+procedure Report(AWidth, AHeight: Integer);
+var
+  Temp: Integer;
+begin
+  Temp := AWidth * AHeight;
+  Writeln(Temp);
+  Temp := 2 * (AWidth + AHeight);
+  Writeln(Temp);
+end;
+```
+
+**Right**
+
+```pascal
+procedure Report(AWidth, AHeight: Integer);
+var
+  Area, Perimeter: Integer;
+begin
+  Area := AWidth * AHeight;
+  Writeln(Area);
+  Perimeter := 2 * (AWidth + AHeight);
+  Writeln(Perimeter);
+end;
+```
+
+## string-if-chain
+
+An if/else-if chain compares the same string against four or more literals; a lookup (TDictionary, IndexText + case) reads and extends better.
+
+A long chain of comparisons with the same string is hard to scan and every new value makes it longer.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+function ExitCode(const ACommand: string): Integer;
+begin
+  if ACommand = 'open' then
+    Result := 1
+  else if ACommand = 'save' then
+    Result := 2
+  else if ACommand = 'print' then
+    Result := 3
+  else if ACommand = 'close' then
+    Result := 4
+  else
+    Result := 0;
+end;
+```
+
+**Right**
+
+```pascal
+function ExitCode(const ACommand: string): Integer;
+const
+  COMMANDS: array[0..3] of string = ('open', 'save', 'print', 'close');
+var
+  I: Integer;
+begin
+  Result := 0;
+  for I := Low(COMMANDS) to High(COMMANDS) do
+    if ACommand = COMMANDS[I] then
+      Exit(I + 1);
+end;
+```
+
+**Delphi 5**
+
+`Exit(Value)` came with Delphi 2009; in Delphi 5 assign Result and call Exit.
+
+## suboptimal-math
+
+Power(X, 2), Power(X, 0.5) and Sqrt(Sqr(A)+Sqr(B)) have dedicated cheaper and more accurate functions: Sqr, Sqrt, Hypot.
+
+Power computes through a logarithm. Sqr is exact, faster and says what is meant.
+
+Default: ON, hint. The code uses `System.Math`.
+
+**Wrong**
+
+```pascal
+function Area(ARadius: Double): Double;
+begin
+  Result := Pi * Power(ARadius, 2);
+end;
+```
+
+**Right**
+
+```pascal
+function Area(ARadius: Double): Double;
+begin
+  Result := Pi * Sqr(ARadius);
+end;
+```
+
+## too-many-bool-fields
+
+Class has many Boolean fields -- they are probably a state machine or a set of flags in disguise
+
+Many flags allow combinations that must never happen. A set or a state type names the valid ones.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+type
+  TOrder = class
+    IsNew, IsOpen, IsPaid, IsPacked, IsShipped, IsClosed: Boolean;
+  end;
+```
+
+**Right**
+
+```pascal
+type
+  TOrderState = (osNew, osOpen, osPaid, osPacked, osShipped, osClosed);
+
+  TOrder = class
+    State: TOrderState;
+  end;
+```
+
+## trivial-accessor
+
+Accessor method only reads or writes a field
+
+A getter that only returns the field adds code without adding behaviour. The property can read the field directly.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+type
+  TItem = class
+  private
+    FName: string;
+    function GetName: string;
+  public
+    property Name: string read GetName write FName;
+  end;
+
+function TItem.GetName: string;
+begin
+  Result := FName;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TItem = class
+  private
+    FName: string;
+  public
+    property Name: string read FName write FName;
+  end;
+```
+
+## use-last-element
+
+L\[L.Count - 1] reads the last element; write L.Last.
+
+Last says what is meant and cannot be off by one.
+
+Default: ON, hint. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+function Newest(AItems: TList): Pointer;
+begin
+  Result := AItems[AItems.Count - 1];
+end;
+```
+
+**Right**
+
+```pascal
+function Newest(AItems: TList): Pointer;
+begin
+  Result := AItems.Last;
+end;
+```
+
+## used-as-enum
+
+A variable, parameter, field, property or dataset field that the unit only compares with, tests with `in`, case's over or assigns a closed set of 2-10 code literals (short strings / characters, or byte-sized integers; an integer needs a case or three values): make it an enum (a column: D\_BYTETAG). Any other compare, an ordering compare or a range taints it. Project view: repo enum-candidates. OFF by default
+
+A variable that only holds a fixed set of codes is an enumeration. The type lets the compiler check the values.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+procedure Show(AState: Integer);
+begin
+  if AState = 1 then
+    Writeln('new')
+  else if AState = 2 then
+    Writeln('open')
+  else if AState = 3 then
+    Writeln('closed');
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TState = (stNew, stOpen, stClosed);
+
+procedure Show(AState: TState);
+const
+  NAMES: array[TState] of string = ('new', 'open', 'closed');
+begin
+  Writeln(NAMES[AState]);
+end;
+```
+
+## value-param-assigned
+
+By-value parameter used as a local variable
+
+A changed parameter no longer holds what the caller passed. A local variable keeps both values clear.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function Digits(AValue: Integer): Integer;
+begin
+  Result := 0;
+  while AValue > 0 do
+  begin
+    AValue := AValue div 10;
+    Inc(Result);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+function Digits(AValue: Integer): Integer;
+var
+  Rest: Integer;
+begin
+  Result := 0;
+  Rest := AValue;
+  while Rest > 0 do
+  begin
+    Rest := Rest div 10;
+    Inc(Result);
+  end;
+end;
+```
+
+## var-param-never-written
+
+var parameter that is never written
+
+A var parameter says that the routine changes the value. When it never does, the reader and the caller are misled.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+procedure Show(var ACount: Integer);
+begin
+  Writeln(ACount);
+end;
+```
+
+**Right**
+
+```pascal
+procedure Show(ACount: Integer);
+begin
+  Writeln(ACount);
+end;
+```
+
+## variant-in-loop
+
+Arithmetic on a Variant inside a loop (late-bound calls)
+
+Every operation on a Variant finds out the type at run time. In a loop that costs much more than the arithmetic itself.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+function SumUp(ACount: Integer): Integer;
+var
+  Total: Variant;
+  I: Integer;
+begin
+  Total := 0;
+  for I := 1 to ACount do
+    Total := Total + I;
+  Result := Total;
+end;
+```
+
+**Right**
+
+```pascal
+function SumUp(ACount: Integer): Integer;
+var
+  I: Integer;
+begin
+  Result := 0;
+  for I := 1 to ACount do
+    Inc(Result, I);
+end;
+```
+
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*
