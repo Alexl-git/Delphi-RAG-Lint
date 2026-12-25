@@ -387,7 +387,7 @@ begin
   var Scan: TScan:= Default(TScan);
   ScanUnit(TRx.Make, 'Builders.pas', CSyntheticBuilders.Replace(#13, '').Split([#10]), Scan);
   Assert.AreEqual(4, Integer(Length(Scan.Calls)), 'the calls of the unit');
-  Assert.AreEqual('Builders.pas:23: C:= BuildBareDialog(nil);', string.Join(' | ', UnthemedBuilderCalls(Scan)));
+  Assert.AreEqual('Builders.pas:22: C:= BuildBareDialog(nil);', string.Join(' | ', UnthemedBuilderCalls(Scan)));
 end;
 
 initialization

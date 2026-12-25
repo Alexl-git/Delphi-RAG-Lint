@@ -57,7 +57,7 @@ type
 
 const
   /// <summary>The steps Only can name.</summary>
-  DLB_PREPARE_STEPS: array[0..5] of string = ('calls', 'stub', 'switch', 'console', 'viewhost', 'glyph');
+  DLB_PREPARE_STEPS: array[0..6] of string = ('calls', 'stub', 'switch', 'console', 'viewhost', 'tools', 'glyph');
 
 implementation
 
@@ -188,13 +188,15 @@ begin
       end);
   if Wants('console') then WindowProgram(TDLBProgram.Console);
   if Wants('viewhost') then WindowProgram(TDLBProgram.ViewHost);
+  if Wants('tools') then
+    for var Tool: TDLBProgram in TDLBProgram.Tools(TDirectory.Exists(DX_LIB)) do WindowProgram(Tool);
   if Wants('glyph') then GlyphChecker;
 end;
 
 { Built once, here: shards that each ran the batch file wrote the same exe, or met one that another shard had started. }
 procedure TDLBPrepare.WindowProgram(const pProgram: TDLBProgram);
 begin
-  SetEnvironmentVariable(PChar(pProgram.Flag), nil); { set, the batch file would keep the exe that has to go }
+  if pProgram.Flag <> '' then SetEnvironmentVariable(PChar(pProgram.Flag), nil); { set, the batch file would keep the exe that has to go }
   var Reason: string:= pProgram.Stale(FOpt.Repo);
   if (Reason <> '') and TFile.Exists(pProgram.Path(FOpt.Repo)) then
   begin
@@ -205,9 +207,9 @@ begin
   Need(pProgram.Exe,
     procedure
     begin
-      Wrapped(ChangeFileExt(ExtractFileName(Bat), ''), 'call "' + Bat + '"');
+      Wrapped(ChangeFileExt(pProgram.Name, ''), if SameText(ExtractFileExt(Bat), '.dproj') then MSBUILD + pProgram.Bat else 'call "' + Bat + '"');
     end);
-  if pProgram.Stale(FOpt.Repo) = '' then SetEnvironmentVariable(PChar(pProgram.Flag), '1'); { the runners and shards inherit it }
+  if (pProgram.Flag <> '') and (pProgram.Stale(FOpt.Repo) = '') then SetEnvironmentVariable(PChar(pProgram.Flag), '1'); { the runners and shards inherit it }
 end;
 
 { Reads converted glyphs with the real DevExpress classes, so it exists only where DevExpress is installed. }
@@ -239,11 +241,6 @@ begin
 end;
 procedure TDLBPrepare.TestExes;
 begin
-  Need('src\tools\uri-handler\Win64\Debug\drag-lint-open.exe',
-    procedure
-    begin
-      Wrapped('open', MSBUILD + 'src\tools\uri-handler\drag-lint-open.dproj');
-    end);
   for var Name: string in TEST_EXES do
   begin
     var Bat: string:= Format('build\_build_%s_%s_tests_local.bat', [Copy(Name, 1, Length('V164')).ToLower, Name.Substring(Length('V164')).ToLower]);

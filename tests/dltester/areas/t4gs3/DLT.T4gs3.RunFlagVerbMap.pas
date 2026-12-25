@@ -57,7 +57,7 @@ const
   CRLF = #13#10;
   FLAG_RX = '--[A-Za-z][A-Za-z0-9-]*';
   ALIAS_ROW_RX = '^\s{2}(-\S+)\s+also:\s+(.*)$';
-  EXPECTED_GLOBAL: array[0..9] of string = ('--db', '--dir', '--enable', '--in', '--no-create', '--platform', '--project',
+  EXPECTED_GLOBAL: array[0..10] of string = ('--config', '--db', '--dir', '--enable', '--in', '--no-create', '--platform', '--project',
     '--rule', '--target-compiler', '--unit');
   // 1.70 INT-170: --verify-edits / --verify-strict are accepted by ParseArgs ONLY for rename and lint (MatchText(Result.Command,
   // ['rename', 'lint']) at the parse); the map does not model a parse-time verb guard, so it charges them to every verb that
@@ -490,7 +490,7 @@ begin
           for var X: string in FS.Sorted do GlobalFlags.Add(Canonical(X, AliasOf));
       end;
       var GlobalDiff: TArray<string>:= CompareSets(EXPECTED_GLOBAL, GlobalFlags.Sorted, '-%s', '+%s');
-      FRec.Add('cross-verb flag set is exactly the pinned set (--db --dir --in --platform --project --target-compiler)',
+      FRec.Add('cross-verb flag set is exactly the pinned set (--config --db --dir --in --platform --project --target-compiler)',
         Length(GlobalDiff) = 0, 'difference: ' + string.Join(' ', GlobalDiff));
 
       var Gap: TGap:= VerbGap(Map.VerbFlags, Blocks, HelpSet, GlobalFlags, EXEMPT, AliasOf);
@@ -560,7 +560,7 @@ initialization
     'alias table == the parser''s alias groups (two-way)',
     'no --help line outside the alias section names an alias (canonical only)',
     'every alias is listed once in the --help "Flag aliases:" section, under its canonical flag',
-    'cross-verb flag set is exactly the pinned set (--db --dir --in --platform --project --target-compiler)',
+    'cross-verb flag set is exactly the pinned set (--config --db --dir --in --platform --project --target-compiler)',
     'gap has not grown past the recorded baseline (cells)',
     'gap has not grown past the recorded baseline (verbs)']);
   TDUnitX.RegisterTestFixture(TDLT4gs3RunFlagVerbMapTest);
