@@ -7,7 +7,7 @@ unit DRagLint.V280.FontSettings;
 interface
 
 uses
-  DRagLint.Lint.Config
+  DRagLint.Lint.Config // dl:unit DRagLint.Lint.Config accepted -- the names of the three settings
   ;
 
 type

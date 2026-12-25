@@ -49,7 +49,7 @@ uses
   , System.StrUtils
   , System.RegularExpressions
   , DRagLint.Core.Encoding
-  , DRagLint.Report.FontCode
+  , DRagLint.Report.FontCode // dl:unit DRagLint.Report.FontCode accepted -- the extensions of font files are declared once
   , DRagLint.Report.FontFile
   , DRagLint.Report.FontOrigin
   , DRagLint.V280.FontSettings

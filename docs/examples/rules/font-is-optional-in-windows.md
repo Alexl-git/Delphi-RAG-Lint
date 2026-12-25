@@ -21,9 +21,8 @@ end;
 ```pascal
 procedure SetListFont(AFont: TFont);
 begin
+  AFont.Name := 'Yu Gothic UI';
   if Screen.Fonts.IndexOf('Meiryo') >= 0 then
-    AFont.Name := 'Meiryo'
-  else
-    AFont.Name := 'Yu Gothic UI';
+    AFont.Name := 'Meiryo';
 end;
 ```

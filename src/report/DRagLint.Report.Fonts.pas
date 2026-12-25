@@ -191,7 +191,7 @@ uses
 , DRagLint.Core.Model
 , DRagLint.FieldRepo.DfmRead
 , DRagLint.Parser.DFM
-, DRagLint.Report.FontOrigin
+, DRagLint.Report.FontOrigin // dl:unit DRagLint.Report.FontOrigin accepted -- the fixed keys of the origins
   ;
 
 const

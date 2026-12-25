@@ -47,7 +47,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
-  , DRagLint.Core.Encoding // dl:unit DRagLint.Core.Encoding accepted -- the shared reader of source files
+  , DRagLint.Core.Encoding
   , DRagLint.Core.Interfaces
   , DRagLint.Report.FontCode // dl:unit DRagLint.Report.FontCode accepted -- the token reader that finds font checks
   , DRagLint.Report.FontOrigin
