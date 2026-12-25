@@ -950,7 +950,9 @@ uses
   DragLint.Plugin.GridPropDiff.Form in '..\..\src\delphi-plugin\DragLint.Plugin.GridPropDiff.Form.pas' {GridPropDiffForm},
   DragLint.Plugin.WindowFit in '..\..\src\delphi-plugin\DragLint.Plugin.WindowFit.pas',
   DLT.Area.V280idedpi28 in 'areas\v280idedpi28\DLT.Area.V280idedpi28.pas',
+  DragLint.Plugin.DiagnoseText in '..\..\src\delphi-plugin\DragLint.Plugin.DiagnoseText.pas',
   DLT.V280idedpi28.Windows in 'areas\v280idedpi28\DLT.V280idedpi28.Windows.pas',
+  DLT.V280idedpi28.Diagnose in 'areas\v280idedpi28\DLT.V280idedpi28.Diagnose.pas',
   DLT.Area.V270idefix27 in 'areas\v270idefix27\DLT.Area.V270idefix27.pas',
   DLT.Area.V250markerunusedfp25 in 'areas\v250markerunusedfp25\DLT.Area.V250markerunusedfp25.pas',
   DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas',
@@ -1065,6 +1067,8 @@ uses
   DLT.V260callsonly26.CallsOnly in 'areas\v260callsonly26\DLT.V260callsonly26.CallsOnly.pas',
   DLT.Area.V270mcpcli27 in 'areas\v270mcpcli27\DLT.Area.V270mcpcli27.pas',
   DLT.V270mcpcli27.McpCli in 'areas\v270mcpcli27\DLT.V270mcpcli27.McpCli.pas',
+  DLT.Area.V280ctorcall28 in 'areas\v280ctorcall28\DLT.Area.V280ctorcall28.pas',
+  DLT.V280ctorcall28.CallSites in 'areas\v280ctorcall28\DLT.V280ctorcall28.CallSites.pas',
   DLT.Area.V270flow28 in 'areas\v270flow28\DLT.Area.V270flow28.pas',
   DLT.V270flow28.Flow in 'areas\v270flow28\DLT.V270flow28.Flow.pas',
   DLT.Area.V280flow28 in 'areas\v280flow28\DLT.Area.V280flow28.pas',
@@ -1161,6 +1165,8 @@ uses
   DLT.V270claims27b.FixCoverage in 'areas\v270claims27b\DLT.V270claims27b.FixCoverage.pas',
   DLT.V270claims27b.LineDelete in 'areas\v270claims27b\DLT.V270claims27b.LineDelete.pas',
   DLT.V270claims27b.UsesReportStem in 'areas\v270claims27b\DLT.V270claims27b.UsesReportStem.pas',
+  DLT.Area.V280fixproof28 in 'areas\v280fixproof28\DLT.Area.V280fixproof28.pas',
+  DLT.V280fixproof28.Places in 'areas\v280fixproof28\DLT.V280fixproof28.Places.pas',
   DLT.Area.V260ifacecycleqname26 in 'areas\v260ifacecycleqname26\DLT.Area.V260ifacecycleqname26.pas',
   DLT.V260ifacecycleqname26.Cycle in 'areas\v260ifacecycleqname26\DLT.V260ifacecycleqname26.Cycle.pas',
   DLT.Area.V260typeawarecap26 in 'areas\v260typeawarecap26\DLT.Area.V260typeawarecap26.pas',
@@ -1195,6 +1201,12 @@ uses
   DLT.V280border28.Fixture in 'areas\v280border28\DLT.V280border28.Fixture.pas',
   DLT.V280border28.ValueUses in 'areas\v280border28\DLT.V280border28.ValueUses.pas',
   DLT.V280border28.Links in 'areas\v280border28\DLT.V280border28.Links.pas',
+  DLT.Area.V280borderui28 in 'areas\v280borderui28\DLT.Area.V280borderui28.pas',
+  DLT.V280borderui28.Session in 'areas\v280borderui28\DLT.V280borderui28.Session.pas',
+  DLT.V280borderui28.Panel in 'areas\v280borderui28\DLT.V280borderui28.Panel.pas',
+  DLT.V280borderui28.Server in 'areas\v280borderui28\DLT.V280borderui28.Server.pas',
+  DLT.V280borderui28.Candidates in 'areas\v280borderui28\DLT.V280borderui28.Candidates.pas',
+  DLT.V280borderui28.Markers in 'areas\v280borderui28\DLT.V280borderui28.Markers.pas',
   DLT.Area.V280xproj28 in 'areas\v280xproj28\DLT.Area.V280xproj28.pas',
   DLT.V280xproj28.Fixture in 'areas\v280xproj28\DLT.V280xproj28.Fixture.pas',
   DLT.V280xproj28.Callers in 'areas\v280xproj28\DLT.V280xproj28.Callers.pas',
@@ -1322,6 +1334,8 @@ uses
   FeatureGen.RuleExamples in '..\..\src\tools\featuregen\FeatureGen.RuleExamples.pas',
   DLT.Area.V280examples28 in 'areas\v280examples28\DLT.Area.V280examples28.pas',
   DLT.V280examples28.Pairs in 'areas\v280examples28\DLT.V280examples28.Pairs.pas',
+  DLT.Area.V280inbox28 in 'areas\v280inbox28\DLT.Area.V280inbox28.pas',
+  DLT.V280inbox28.StarDirectives in 'areas\v280inbox28\DLT.V280inbox28.StarDirectives.pas',
   DLT.Area.V280silent28 in 'areas\v280silent28\DLT.Area.V280silent28.pas',
   DLT.V280silent28.Rules in 'areas\v280silent28\DLT.V280silent28.Rules.pas',
   DLT.Area.V280palgap28 in 'areas\v280palgap28\DLT.Area.V280palgap28.pas',
@@ -1399,6 +1413,7 @@ begin
   end;
   try
     TDLTemp.BeginRun;
+    RedirectPluginLogs(GetEnvironmentVariable(DLT_PLUGIN_LOG_ENV));
     TDUnitX.CheckCommandLine;
     TDLNameFilter.Install;  { --run names select whole segments, not a name prefix (DLT.NameFilter) }
     TDLRunNameFilter.Install; { --run:<name> exact / dot boundary, trailing * = prefix (SMALL171) }

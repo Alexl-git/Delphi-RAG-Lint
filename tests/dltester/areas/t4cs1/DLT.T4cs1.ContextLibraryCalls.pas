@@ -1,6 +1,6 @@
 unit DLT.T4cs1.ContextLibraryCalls;
 
-/// <summary>Twin of run_context_library_calls.ps1 (item 4 / plan task C3, RSV-R2, E-CONTEXT-LIBCALLS): `context --task "modify Go"` prints ONE line `Library calls: N (top: a, b, c)` and `--format json` carries library_calls {count, top, via} when the routine body holds N calls whose refs.external_target is set (a project indexed with --library-db, via = stored); a project indexed without a library has no such line and no key; with --library-db the oracle binds receivers typed by name (via = oracle, stored refs not double counted, `none` opts out); with no --library-db the engine manifest's library section for the DB's platform is the default, and a section that does not target the platform, a project section named like a library, or the project DB itself is never opened.</summary>
+/// <summary>Twin of run_context_library_calls.ps1 (item 4 / plan task C3, RSV-R2, E-CONTEXT-LIBCALLS): `context --task "modify Go"` prints ONE line `Library calls: N (top: a, b, c)` and `--format json` carries library_calls {count, top, via} when the routine body holds N calls, with or without parentheses, whose refs.external_target is set (a project indexed with --library-db, via = stored); a project indexed without a library has no such line and no key; with --library-db the oracle binds receivers typed by name (via = oracle, stored refs not double counted, `none` opts out); with no --library-db the engine manifest's library section for the DB's platform is the default, and a section that does not target the platform, a project section named like a library, or the project DB itself is never opened.</summary>
 /// <remarks>24 runner checks -> 24 tests, 1:1 (ids = the runner's Check names). Fixture tests\callresolve\fixtures\xtyped (xt_lib = library, xt_app + xt_app2 = project); the "library" is a scratch DB indexed from xt_lib, never a real library DB. Main calls are spawned hermetic engine calls; the manifest arms use a PRIVATE engine copy with its own drag-lint.json (DLT.T4cs1.Common EngineCopy). Category t4cs1.</remarks>
 
 interface
@@ -65,9 +65,9 @@ const
   ID_PLATSEC = 'PLATFORM: a section that does not target the platform is not opened';
   ID_KIND = 'KIND: a project section named like a library is not opened';
   ID_SELF = 'SELF: the project DB is never its own library';
-  EXPECT_EXTERNAL = 6;
+  EXPECT_EXTERNAL = 7;  { 2.8: `S.Defs` in `S.Defs.Add('n')` calls a function of the library without parentheses }
   COUNT_SQL = 'select r.name_text from refs r join symbols s on s.id = r.enclosing_symbol_id where s.qualified_name = ''xt_app.Go'' '
-    + 'and r.kind = ''call'' and r.external_target is not null and r.external_target <> ''''';
+    + 'and (r.kind = ''call'' or r.external_kind = ''parenless-call'') and r.external_target is not null and r.external_target <> ''''';
 
 /// <summary>The JSON text after the first brace of a mixed output, '' when there is none.</summary>
 function JsonOf(const pText: string): string;

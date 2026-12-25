@@ -161,9 +161,10 @@ begin
   Writeln('       ^ --no-docs is a FILTER (UNDOCUMENTED symbols only), not "hide the docs" -- to list them all use query --kind <k> --all');
   Writeln('       ^ --decl-contains searches the DECLARING SOURCE LINE (`stored X`, `default V`, `read F write S`)');
   Writeln('         -- clauses the index does not model. Needs --kind, --name or --unit; it re-reads source per candidate.');
-  Writeln('  drag-lint query border-links --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]');
+  Writeln('  drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]');
   Writeln('                               2.8: which program sends a constant and which one acts on it; declare protocols in the manifest (indexes.protocols) or name the constants with --qname');
   Writeln('                               states for --only: linked,no-handler,no-sender,same-side,unused; exit 1 = no value has one of them; needs indexes built by 2.8 (value uses)');
+  Writeln('                               --candidates: constants that one program passes to a call and another one tests, with an example and the manifest line; writes nothing; exit 1 = none');
   Writeln('  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]');
   Writeln('                               grouped usage report; backs the IDE Symbol Search dialog''s Usages view.');
   Writeln('                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.');
@@ -1362,9 +1363,10 @@ begin
     Writeln('       ^ --no-docs is a FILTER (UNDOCUMENTED symbols only), not "hide the docs" -- to list them all use query --kind <k> --all');
     Writeln('       ^ --decl-contains searches the DECLARING SOURCE LINE (`stored X`, `default V`, `read F write S`)');
     Writeln('         -- clauses the index does not model. Needs --kind, --name or --unit; it re-reads source per candidate.');
-    Writeln('  drag-lint query border-links --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]');
+    Writeln('  drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]');
     Writeln('                               2.8: which program sends a constant and which one acts on it; declare protocols in the manifest (indexes.protocols) or name the constants with --qname');
     Writeln('                               states for --only: linked,no-handler,no-sender,same-side,unused; exit 1 = no value has one of them; needs indexes built by 2.8 (value uses)');
+    Writeln('                               --candidates: constants that one program passes to a call and another one tests, with an example and the manifest line; writes nothing; exit 1 = none');
     Writeln('  drag-lint query type-usage   --in <file.pas> (--names A,B,C | --names-file <f>) [--db ...] [--json]');
     Writeln('                               of these type names, which does THIS file actually REFERENCE? Answers a');
     Writeln('                               LIST in one pass (an RTL surface, say). Counts declarations, X.Create');

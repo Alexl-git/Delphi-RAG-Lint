@@ -49,6 +49,7 @@ type
 implementation
 
 uses
+  DragLint.Plugin.WindowFit,
   DRagLint.UI.Theme,
   Vcl.Controls
   ;
@@ -75,7 +76,7 @@ var
   LForm: TChainForm;
 begin
   AChecked:= nil;
-  LForm   := TChainForm.CreateNew(AOwner);
+  LForm   := TChainForm.CreateScaledNew(AOwner, 0);
   TDLTheme.ApplyToForm(LForm);
   try
     LForm.FChains:= AChains;
@@ -96,9 +97,9 @@ begin
   Result.Parent := Self;
   Result.Name   := AName;
   Result.Caption:= ACaption;
-  Result.Width  := BTN_W;
-  Result.Top    := BTN_TOP;
-  Result.Left   := ALeft;
+  Result.Width  := ScaleToFont(Self, BTN_W);
+  Result.Top    := ScaleToFont(Self, BTN_TOP);
+  Result.Left   := ScaleToFont(Self, ALeft);
 end;
 
 procedure TChainForm.Build;
@@ -110,31 +111,31 @@ begin
   Caption     := 'Rule chains';
   BorderStyle := bsDialog;
   Position    := poOwnerFormCenter;
-  ClientWidth := DLG_W;
-  ClientHeight:= DLG_H;
+  ClientWidth := ScaleToFont(Self, DLG_W);
+  ClientHeight:= ScaleToFont(Self, DLG_H);
   LNote:= TLabel.Create(Self);
   LNote.Parent  := Self;
   LNote.Name    := 'LblSinglePass';
-  LNote.Left    := MARGIN;
-  LNote.Top     := NOTE_TOP;
+  LNote.Left    := ScaleToFont(Self, MARGIN);
+  LNote.Top     := ScaleToFont(Self, NOTE_TOP);
   LNote.AutoSize:= False;
   LNote.WordWrap:= True;
-  LNote.Width   := INNER_W;
-  LNote.Height  := NOTE_H;
+  LNote.Width   := ScaleToFont(Self, INNER_W);
+  LNote.Height  := ScaleToFont(Self, NOTE_H);
   LNote.Caption := SINGLE_PASS;
   FLvChains:= TListView.Create(Self);
   FLvChains.Parent    := Self;
   FLvChains.Name      := 'LvChains';
-  FLvChains.Left      := MARGIN;
-  FLvChains.Top       := LIST_TOP;
-  FLvChains.Width     := INNER_W;
-  FLvChains.Height    := LIST_H;
+  FLvChains.Left      := ScaleToFont(Self, MARGIN);
+  FLvChains.Top       := ScaleToFont(Self, LIST_TOP);
+  FLvChains.Width     := ScaleToFont(Self, INNER_W);
+  FLvChains.Height    := ScaleToFont(Self, LIST_H);
   FLvChains.ViewStyle := vsReport;
   FLvChains.Checkboxes:= True;
   FLvChains.ReadOnly  := True;
   FLvChains.RowSelect := True;
   FLvChains.Columns.Add.Caption:= 'Finding';
-  FLvChains.Columns[0].Width   := INNER_W - MARGIN - MARGIN;
+  FLvChains.Columns[0].Width   := ScaleToFont(Self, INNER_W - MARGIN - MARGIN);
   for var LChain: TRuleChain in FChains do
   begin
     var LItem: TListItem:= FLvChains.Items.Add;

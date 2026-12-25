@@ -4401,9 +4401,9 @@
       "intro": "Read this when two programs talk through commands: border-links shows who sends a constant, who acts on it in the other program, and which commands have only one side.",
       "help": {
         "what": "`drag-lint query border-links --group <name>` looks at a set of constants in every project of a group. A client that sends `cmdLoad` and a server with `case Command of cmdLoad:` have no call between them; the constant is the link. For each constant it lists the places that send it (passed to a routine, stored in a field) and the places that act on it (case label, range, comparison, set, dictionary or table with a handler, attribute), each with program, file and line. A constant has one of these states: linked; sent, no handler in the group; handled, nobody in the group sends it; sent and handled by the same programs; used by nobody. The MCP tool is `border_links`.",
-        "when": "Use it before you change or remove a command, and to find commands that are dead on one side. The engine cannot see that two programs are connected: you name the constants with `--qname`, or declare them once in the manifest under `indexes.protocols`. A link does not prove that a message arrives.",
+        "when": "Use it before you change or remove a command, and to find commands that are dead on one side. The engine cannot see that two programs are connected: you name the constants with `--qname`, or declare them once in the manifest under `indexes.protocols`. When you do not know the constants, `--candidates` lists likely ones. A declared protocol also gives the callers view of RAD Studio and DL Console the branches Sent by and Handled by. A link does not prove that a message arrives.",
         "example": "```text\ndrag-lint query border-links --group app --qname commands\n```\n\nprints:\n\n```text\ncommands = uProto.TCommand, over named pipe\n  1 linked:\n    cmdLoad  over named pipe\n      sent by     uClient.Load  (...\\client\\uClient.pas, line 10)  [passed to uProto.TChannel.Send]  in Client\n      handled by  uServer.TServer.Handle  (...\\server\\uServer.pas, line 51)  [case]  in Server\n  1 sent, no handler in the group:\n    cmdLost\n      sent by     uClient.Load  (...\\client\\uClient.pas, line 11)  [passed to uProto.TChannel.Send]  in Client\n```\n\n(paths shortened)",
-        "flags": "`--group <name|x.groupproj|all>` is required. `--qname` is a protocol of the manifest, an enum (`Unit.TEnum`) or the constants of a unit whose names begin alike (`Unit.PREFIX*`); without it all declared protocols are answered. `--name <constant>` keeps one constant. `--only <states>` keeps constants with these states: `linked`, `no-handler`, `no-sender`, `same-side`, `unused` (comma list). `--platform`, `--config` and `--json` as for `query find-callers --group`. Exit code 1 means that no constant has such a state."
+        "flags": "`--group <name|x.groupproj|all>` is required. `--qname` is a protocol of the manifest, an enum (`Unit.TEnum`) or the constants of a unit whose names begin alike (`Unit.PREFIX*`); without it all declared protocols are answered. `--name <constant>` keeps one constant. `--only <states>` keeps constants with these states: `linked`, `no-handler`, `no-sender`, `same-side`, `unused` (comma list). `--platform`, `--config` and `--json` as for `query find-callers --group`. `--candidates` lists constants that one program passes to a call and another one tests, each with an example and the line for the manifest; it writes nothing. Exit code 1 means that no constant has such a state, or that there is no candidate."
       },
       "wikiPage": "query-border-links",
       "surfaces": [
@@ -4411,7 +4411,7 @@
           "type": "cli",
           "verb": "query",
           "sub": "border-links",
-          "usage": "drag-lint query border-links --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]",
+          "usage": "drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]",
           "flags": [
             {
               "name": "--group",
@@ -4434,6 +4434,10 @@
               "summary": "comma list of linked, no-handler, no-sender, same-side, unused; default all but unused."
             },
             {
+              "name": "--candidates",
+              "summary": "list likely protocols, with the evidence and the line for the manifest, instead of links; not with --qname, --name or --only."
+            },
+            {
               "name": "--platform",
               "arg": "win32|win64",
               "summary": "the platform of a .groupproj member."
@@ -4449,7 +4453,7 @@
             }
           ],
           "helpOrder": 4,
-          "help": ["  drag-lint query border-links --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]", "                               2.8: which program sends a constant and which one acts on it; declare protocols in the manifest (indexes.protocols) or name the constants with --qname", "                               states for --only: linked,no-handler,no-sender,same-side,unused; exit 1 = no value has one of them; needs indexes built by 2.8 (value uses)"]
+          "help": ["  drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]", "                               2.8: which program sends a constant and which one acts on it; declare protocols in the manifest (indexes.protocols) or name the constants with --qname", "                               states for --only: linked,no-handler,no-sender,same-side,unused; exit 1 = no value has one of them; needs indexes built by 2.8 (value uses)", "                               --candidates: constants that one program passes to a call and another one tests, with an example and the manifest line; writes nothing; exit 1 = none"]
         },
         {
           "type": "mcp",
@@ -4464,6 +4468,10 @@
           "command": "drag-lint query border-links --group <group> --qname <Unit.TCommand> --name <command>"
         },
         {
+          "ask": "Which constants are the protocol between my client and my server?",
+          "command": "drag-lint query border-links --candidates --group <group>"
+        },
+        {
           "ask": "Which commands are handled and never sent?",
           "command": "drag-lint query border-links --group <group> --qname <Unit.TCommand> --only no-sender"
         },
@@ -4476,7 +4484,7 @@
         "date": "2026-12-25",
         "by": "ENGINE",
         "build": "2.6.0",
-        "surfaceHash": "26ddcd7b6f4d58bd103b844c79138a8c6757c08c1e68a0b317ee30baab665934"
+        "surfaceHash": "63068a28c1608d4c126a4a7563cfbb502776843eb42331b37e5c13dafe94756b"
       }
     },
     {
@@ -10239,7 +10247,7 @@
         "what": "`drag-lint lint-all --db <db> --fix` proposes an automatic repair for every fixable finding in the project, and every proposed fix carries a tier: `certain` (drag-lint proved it safe, a batch `--apply` writes it), `possible` (a safety net refused it, for example the name is also used in a string or through RTTI; the row says which) or `suggestion` (a hint only, never written). `--diff` prints the edits as a diff and `--preview-json` prints them as one refactor-preview/1 JSON document; neither writes a file.",
         "when": "Use it before a whole-project fix, to see exactly what a batch `--apply` would change and why a finding was left alone. It is also the answer to \"why was this finding not fixed\": look at its `fix_tier` and `possible_reason` in `--fix --json`.",
         "example": "```text\ndrag-lint lint-all --db demo.sqlite --fix --diff\n--- Demo.pas\n+++ Demo.pas\n-    procedure Fill(pCount: Integer);\n+    class procedure Fill(pCount: Integer); static;\n```\n\nprints the proposed edit and writes nothing. `lint-all --db demo.sqlite --fix --json` lists each finding with `\"fix_tier\": \"certain\"` (or `none` when the rule has no fix, as for an invalid Format specifier).",
-        "flags": "--fix proposes the repairs (a dry run). --diff prints them as a diff. --preview-json prints one refactor-preview/1 document instead. --json adds fix_tier, possible_reason and suggestion to each row. --apply writes the certain tier only; --apply never writes a possible or suggestion row."
+        "flags": "--fix proposes the repairs (a dry run). --diff prints them as a diff. --preview-json prints one refactor-preview/1 document instead. --json adds fix_tier, possible_reason and suggestion to each row. --apply writes the certain tier only; --apply never writes a possible or suggestion row. `--fix-rule <id>` writes the possible fixes of that rule; without it each one held back is named on stderr with its reason."
       },
       "wikiPage": "autofix-tiers",
       "surfaces": [
@@ -10267,10 +10275,10 @@
       "audience": "both",
       "related": ["autofix-wave", "fix-all-in-project"],
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "dc70d279c6ccea27ec2b9246a019ba122536d57587a649df584291ec4b5c5dc2"
+        "build": "2.7.0",
+        "surfaceHash": "3065f0f2313cd08bf99605e2b532d067ad01e04723effe909c064ca81d4bc068"
       }
     },
     {
@@ -21159,7 +21167,7 @@
       "help": {
         "what": "Six taint rules of `drag-lint lint-all` follow data-flow facts from a source to a sink across routines and units: `taint-sql-injection`, `taint-command-injection`, `taint-path-traversal`, `taint-deserialization`, `taint-html-output` and `taint-log` (the last is off by default). The catalogues of sources, sinks and propagators are editable JSON files, and a value that flows through the else part of an except block is followed.",
         "when": "Use them when you want to find user input reaching a SQL statement, a command line, a file path, a deserializer, HTML output or a log without passing a check.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --rule taint-command-injection\n...\\src\\cli\\DRagLint.CLI.Common.pas:2321:10  [error] taint-command-injection: Tainted data reaches CreateProcess from ParamStr (call) via ParseArgs -> RunCommand -> ResolveConsumerDbs -> AutoCreateMissingProjectDb -> ReindexOwnerProject -> RefreshProjectIndex (5 hops, 0 via fields/globals) -- CWE-78 OS command injection (32 sources, 32 paths)\n```\n\nprints each flow with its source, the routines it passes and the sink. The project-wide form `drag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-sql-injection,taint-path-traversal` took more than 60 s on this 909-unit project and was not run to completion.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --rule taint-command-injection\n...\\src\\cli\\DRagLint.CLI.Common.pas (RefreshProjectIndex)  [error] taint-command-injection: Tainted data reaches CreateProcess from ParamStr (call) via ParseArgs -> RunCommand -> ResolveConsumerDbs -> AutoCreateMissingProjectDb -> ReindexOwnerProject -> RefreshProjectIndex (5 hops, 0 via fields/globals) -- CWE-78 OS command injection (32 sources, 32 paths)\n```\n\nprints each flow with its source, the routines it passes and the sink. The project-wide form `drag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-sql-injection,taint-path-traversal` took more than 60 s on this 909-unit project and was not run to completion.",
         "flags": "`--rule <id>[,<id>...]` selects rules (name `taint-log` to switch it on); `--disable id,...` removes some; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report; the switch `taint.envSource` (see `drag-lint settings list`) decides whether GetEnvironmentVariable counts as a source."
       },
       "wikiPage": "taint-analysis",
@@ -35793,7 +35801,7 @@
       "summary": "A dockable window that follows the caret and shows who calls the routine under it, what it calls and where it is used",
       "intro": "Read this when you want to see the callers of the routine you are in without asking each time. Choose drag-lint > drag-lint Callers (dockable); the window follows the caret, and one click on a row opens the line. Pin keeps it on one symbol.",
       "help": {
-        "what": "The window shows the symbol under the caret: its callers as a tree that opens level by level, what it calls, every use, and the form events and tests that lead to it. It asks when the caret rests and never holds the editor. It says when a file is not indexed, when the index is older than the source, and when a name means several symbols. When the manifest has a group with the project, one more branch lists the callers in every project of that group.",
+        "what": "The window shows the symbol under the caret: its callers as a tree that opens level by level, what it calls, every use, and the form events and tests that lead to it. It asks when the caret rests and never holds the editor. It says when a file is not indexed, when the index is older than the source, and when a name means several symbols. When the manifest has a group with the project, one more branch lists the callers in every project of that group. When it also declares a protocol, a command constant, the routine that sends it and its handler get the branches Sent by and Handled by, with the places in the other program.",
         "when": "Use it while you read or change code and want to know at each routine who depends on it. For one question with a full list, use Find Usages.",
         "example": "Choose drag-lint > drag-lint Callers (dockable) and put the caret in a routine. Open a caller with the + to see its callers, down to the form event. Click a row to open the line. Press Pin before you walk through the callers, and Unpin to follow the caret again."
       },
@@ -35828,12 +35836,20 @@
         {
           "type": "lsp",
           "method": "draglint/callViewGroup"
+        },
+        {
+          "type": "lsp",
+          "method": "draglint/callViewBorder"
         }
       ],
       "audience": "both",
       "questions": [
         {
           "ask": "How do I see who calls the routine under the cursor while I edit?",
+          "command": "drag-lint > drag-lint Callers (dockable)"
+        },
+        {
+          "ask": "Which routine of the other program handles the command I send here?",
           "command": "drag-lint > drag-lint Callers (dockable)"
         },
         {
@@ -35845,7 +35861,7 @@
         "date": "2026-12-25",
         "by": "ENGINE",
         "build": "2.6.0",
-        "surfaceHash": "41f3a52a44a36a2bf5ad446f8ebccc61fb585700d48e8f8f702393d55b20f5d6"
+        "surfaceHash": "9ea4fa989bebf5d442ddd910c9f4e806a6daaa899b3c749948a7ee2f12ca319b"
       }
     },
     {
@@ -37933,7 +37949,7 @@
       "summary": "Every stand-alone drag-lint window follows light/dark mode and the Windows UI font; the IDE passes --theme / --ui-font / --code-font",
       "intro": "Read this when a drag-lint window (DL Console, Configuration, ConvRulesEditor, field repository, project setup, chart viewer) looks wrong in dark mode or uses the wrong font. Each follows the Windows app mode with the RAD Studio Windows11 Modern Light / Dark styles and the Windows message font; started from the IDE it takes --theme light|dark, --ui-font NAME,SIZE and --code-font NAME,SIZE so it matches the IDE.",
       "help": {
-        "what": "The stand-alone programs dl-console.exe, drag-lint-config.exe, ConvRulesEditor.exe, dl-field-repo.exe, dl-project-setup.exe and drag-lint-view.exe each pick light or dark from the Windows app mode (RAD Studio Windows11 Modern Light / Dark styles), repaint when the mode changes, use the Windows message font for windows and dialogs and one fixed-pitch font for code and log panes. Three switches override that, and the IDE plugin passes them so a window it starts matches the IDE: --theme light|dark, --ui-font \"NAME,SIZE\" and --code-font \"NAME,SIZE\".",
+        "what": "The stand-alone programs dl-console.exe, drag-lint-config.exe, ConvRulesEditor.exe, dl-field-repo.exe, dl-project-setup.exe and drag-lint-view.exe each pick light or dark from the Windows app mode (RAD Studio Windows11 Modern Light / Dark styles), repaint when the mode changes, use the Windows message font for windows and dialogs and one fixed-pitch font for code and log panes. Each window is laid out for the display scaling of its monitor and again when you drag it to a monitor with another one. Three switches override that, and the IDE plugin passes them so a window it starts matches the IDE: --theme light|dark, --ui-font \"NAME,SIZE\" and --code-font \"NAME,SIZE\".",
         "when": "Use it when one of those windows looks wrong in dark mode, its text is clipped or too small, or you start it from a script or shortcut and want it to match your IDE instead of the Windows setting.",
         "example": "```text\ndl-console.exe --theme dark --ui-font \"Segoe UI,12\" --code-font \"Consolas,11\"\n```\n\nopens DL Console in the dark style with Segoe UI 12 for its controls and Consolas 11 in the output pane, whatever the Windows app mode is; started without the switches on a light Windows it opens light in the Windows message font."
       },
@@ -37966,9 +37982,9 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.7.0",
         "surfaceHash": "8d9f55163a03d0980498f7acadaad1ec477282143232d90a9b2486cf7ebd8b6d"
       }
     },

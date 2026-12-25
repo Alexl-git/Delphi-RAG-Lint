@@ -59,6 +59,10 @@ procedure UnregisterDragLintGraph; { idempotent teardown }
 /// </remarks>
 procedure DragLintGraphNotifyActiveUnit(const AUnitName: string);
 
+/// <summary>The graph viewer that the Graph window starts: the one beside the plugin, else the one beside the engine of the settings.</summary>
+/// <returns>The full path; '' = there is none.</returns>
+function GraphViewerExe: string;
+
 implementation
 
 uses
@@ -83,6 +87,7 @@ uses
   , DragLint.Plugin.DbResolver
   , DRagLint.Core.JobObject
   , DragLint.Plugin.Settings
+  , DragLint.Plugin.DiagnoseText
   ;
 
 { A minimal .dfm resource is REQUIRED: TCustomFrame.Create (invoked by the IDE's
@@ -106,7 +111,6 @@ type
       procedure HandlePollTimer(Sender: TObject);
       procedure HandleResize   (Sender: TObject);
       function ResolveDbArgs: string;
-      function FindViewerExe: string;
       procedure LaunchViewer;
       procedure SizeViewer;
       procedure KillViewer;
@@ -208,23 +212,9 @@ begin
     if P <> '' then Result:= Result + Format(' --db "%s"', [P]);
 end;
 
-function TDragLintGraphFrame.FindViewerExe: string;
-const
-  NAMES: array[0..1] of string = ('drag_lint_graph.exe', 'DragLintGraphViewer.exe');
-var
-  Dirs      : array[0..1] of string;
-  Dir       : string               ;
-  N         : string               ;
-  ExeSetting: string               ;
+function GraphViewerExe: string;
 begin
-  Result:= '';
-  Dirs[0]:= ExtractFilePath(GetModuleName(HInstance)); { next to the BPL }
-  ExeSetting:= LoadSettings.ExePath; { next to drag-lint.exe }
-  if ExeSetting <> '' then Dirs[1]:= ExtractFilePath(ExeSetting)
-  else Dirs[1]:= Dirs[0];
-  for Dir in Dirs  do
-  for N   in NAMES do
-      if FileExists(Dir + N) then Exit(Dir + N);
+  Result:= FindGraphViewer([ExtractFilePath(GetModuleName(HInstance)), ExtractFilePath(LoadSettings.ExePath)]);
 end;
 
 procedure TDragLintGraphFrame.LaunchViewer;
@@ -233,7 +223,7 @@ var
   CmdLine  : string      ;
   StartInfo: TStartupInfo;
 begin
-  Exe:= FindViewerExe;
+  Exe:= GraphViewerExe;
   if Exe = '' then
   begin
     FStatus.Caption:= 'drag_lint_graph.exe not found next to the plugin.'#13#10 + 'Build Delphi-RAG-Lint-Graph and deploy it beside the BPL.';
@@ -248,7 +238,7 @@ begin
   FillChar(StartInfo, SizeOf(StartInfo), 0);
   StartInfo.cb:= SizeOf(StartInfo);
 
-  if CreateProcess(nil, PChar(CmdLine), nil, nil, False, 0, nil, PChar(ExtractFilePath(Exe)), StartInfo, FProcInfo) then  // dl:ok unsafe-shellexecute@5751 -- Exe comes from FindViewerExe: one of two fixed file names, FileExists-checked, in the BPL or engine folder (not user text); CmdLine holds only the handle, pid and DB paths from the settings (a Windows path cannot hold a quote).
+  if CreateProcess(nil, PChar(CmdLine), nil, nil, False, 0, nil, PChar(ExtractFilePath(Exe)), StartInfo, FProcInfo) then  // dl:ok unsafe-shellexecute@5751, taint-command-injection@5751 -- Exe comes from GraphViewerExe: one of two fixed file names, FileExists-checked, in the BPL or engine folder (not user text); CmdLine holds only the handle, pid and DB paths from the settings (a Windows path cannot hold a quote).; REVIEWED 2026-12-25 IDEDPI28: the program is one of two fixed file names in the folder of the plugin or of the engine
   begin
     FHasProc:= True;
     { v0.47: OS force-kills the viewer when the IDE process dies (crash/kill too). }

@@ -82,7 +82,7 @@ const
 
 constructor TSetupForm.CreateSetup(pOwner: TComponent; const pProjectFile: string);
 begin
-  inherited CreateNew(pOwner);
+  inherited CreateScaledNew(pOwner, 0);
   TDLTheme.ApplyToForm(Self); { EXETHEME25: before the controls are built, so they inherit it }
   Caption := 'dl-project-setup - project context';
   Position := poScreenCenter;
@@ -126,28 +126,28 @@ begin
   Em := TextW(MEASURE_EM);
   FContentWidth := Em * CONTENT_CHARS;
   ComboW := Em * COMBO_CHARS;
-  EditH := TextH + EDIT_PAD_Y;
-  BtnH := TextH + BUTTON_PAD_Y;
-  BrowseW := TextW('Browse...') + 2 * BUTTON_PAD_X;
-  SaveW := TextW('Save') + 2 * BUTTON_PAD_X;
-  CloseW := Max(TextW('Close') + 2 * BUTTON_PAD_X, SaveW);
+  EditH := TextH + ScaleValue(EDIT_PAD_Y);
+  BtnH := TextH + ScaleValue(BUTTON_PAD_Y);
+  BrowseW := TextW('Browse...') + 2 * ScaleValue(BUTTON_PAD_X);
+  SaveW := TextW('Save') + 2 * ScaleValue(BUTTON_PAD_X);
+  CloseW := Max(TextW('Close') + 2 * ScaleValue(BUTTON_PAD_X), SaveW);
   BrowseW := Max(BrowseW, CloseW);
-  ClientWidth := FContentWidth + 2 * MARGIN;
-  FRowTop := MARGIN;
+  ClientWidth := FContentWidth + 2 * ScaleValue(MARGIN);
+  FRowTop := ScaleValue(MARGIN);
 
   AddLabel('Project file (.dpr)');
-  FProjectEdit := AddEdit(FContentWidth - BrowseW - BUTTON_GAP);
-  Btn := AddButton('Browse...', MARGIN + FContentWidth - BrowseW, FProjectEdit.Top - (BtnH - FProjectEdit.Height) div 2);
+  FProjectEdit := AddEdit(FContentWidth - BrowseW - ScaleValue(BUTTON_GAP));
+  Btn := AddButton('Browse...', ScaleValue(MARGIN) + FContentWidth - BrowseW, FProjectEdit.Top - (BtnH - FProjectEdit.Height) div 2);
   Btn.Width := BrowseW;
   Btn.OnClick := BrowseClick;
-  FRowTop := Btn.Top + Btn.Height + ROW_GAP;
+  FRowTop := Btn.Top + Btn.Height + ScaleValue(ROW_GAP);
 
-  Col2 := MARGIN + ComboW + COLUMN_GAP;
-  FRowTop := FRowTop + Max(AddLabelAt('Target platform', MARGIN, FRowTop).Height, AddLabelAt('Configuration', Col2, FRowTop).Height) + LABEL_GAP;
+  Col2 := ScaleValue(MARGIN) + ComboW + ScaleValue(COLUMN_GAP);
+  FRowTop := FRowTop + Max(AddLabelAt('Target platform', ScaleValue(MARGIN), FRowTop).Height, AddLabelAt('Configuration', Col2, FRowTop).Height) + ScaleValue(LABEL_GAP);
   FPlatformCombo := TComboBox.Create(Self);
   FPlatformCombo.Parent := Self;
   FPlatformCombo.Style := csDropDownList;
-  FPlatformCombo.SetBounds(MARGIN, FRowTop, ComboW, EditH);
+  FPlatformCombo.SetBounds(ScaleValue(MARGIN), FRowTop, ComboW, EditH);
   for Plat in SetupPlatforms do
     FPlatformCombo.Items.Add(Plat);
   FPlatformCombo.ItemIndex := FPlatformCombo.Items.IndexOf('Win32');
@@ -161,7 +161,7 @@ begin
   FConfigCombo.Items.Add('Release');
   FConfigCombo.Text := 'Debug';
   FConfigCombo.OnChange := PlatformChange;
-  FRowTop := Max(FPlatformCombo.Top + FPlatformCombo.Height, FConfigCombo.Top + FConfigCombo.Height) + ROW_GAP;
+  FRowTop := Max(FPlatformCombo.Top + FPlatformCombo.Height, FConfigCombo.Top + FConfigCombo.Height) + ScaleValue(ROW_GAP);
 
   FDefinesMemo := AddMemo('Conditional defines (one per line)', LINES_DEFINES);
   FSearchMemo := AddMemo('Unit search path (one per line)', LINES_SEARCH);
@@ -169,29 +169,29 @@ begin
 
   AddLabel('Library DB path (optional)');
   FLibraryDbEdit := AddEdit(FContentWidth);
-  FRowTop := FRowTop + FLibraryDbEdit.Height + ROW_GAP;
+  FRowTop := FRowTop + FLibraryDbEdit.Height + ScaleValue(ROW_GAP);
 
   FRootsMemo := AddMemo('RTL/VCL source roots (optional, one per line)', LINES_SMALL_MEMO);
 
   AddLabel('Target compiler (optional, e.g. 37; empty = default)');
   FCompilerEdit := AddEdit(Em * COMPILER_CHARS);
-  FRowTop := FRowTop + FCompilerEdit.Height + ROW_GAP;
+  FRowTop := FRowTop + FCompilerEdit.Height + ScaleValue(ROW_GAP);
 
   { the status line shows a path: one line, path-ellipsis, never wider than the content }
-  FStatus := AddLabelAt('', MARGIN, FRowTop);
+  FStatus := AddLabelAt('', ScaleValue(MARGIN), FRowTop);
   FStatus.AutoSize := False;
   FStatus.EllipsisPosition := epPathEllipsis;
-  FStatus.SetBounds(MARGIN, FRowTop, FContentWidth, TextH);
-  FRowTop := FRowTop + FStatus.Height + ROW_GAP;
+  FStatus.SetBounds(ScaleValue(MARGIN), FRowTop, FContentWidth, TextH);
+  FRowTop := FRowTop + FStatus.Height + ScaleValue(ROW_GAP);
 
-  Btn := AddButton('Close', MARGIN + FContentWidth - BrowseW, FRowTop);
+  Btn := AddButton('Close', ScaleValue(MARGIN) + FContentWidth - BrowseW, FRowTop);
   Btn.Width := BrowseW;
   Btn.Cancel := True;
   Btn.ModalResult := mrCancel;
-  Btn := AddButton('Save', MARGIN + FContentWidth - BrowseW - BUTTON_GAP - BrowseW, FRowTop);
+  Btn := AddButton('Save', ScaleValue(MARGIN) + FContentWidth - BrowseW - ScaleValue(BUTTON_GAP) - BrowseW, FRowTop);
   Btn.Width := BrowseW;
   Btn.OnClick := SaveClick;
-  ClientHeight := FRowTop + Btn.Height + MARGIN;
+  ClientHeight := FRowTop + Btn.Height + ScaleValue(MARGIN);
 end;
 
 function TSetupForm.AddLabelAt(const pCaption: string; pLeft, pTop: Integer): TLabel;
@@ -205,14 +205,14 @@ end;
 
 procedure TSetupForm.AddLabel(const pCaption: string);
 begin
-  FRowTop := FRowTop + AddLabelAt(pCaption, MARGIN, FRowTop).Height + LABEL_GAP;
+  FRowTop := FRowTop + AddLabelAt(pCaption, ScaleValue(MARGIN), FRowTop).Height + ScaleValue(LABEL_GAP);
 end;
 
 function TSetupForm.AddEdit(pWidth: Integer): TEdit;
 begin
   Result := TEdit.Create(Self);
   Result.Parent := Self;
-  Result.SetBounds(MARGIN, FRowTop, pWidth, TextH + EDIT_PAD_Y);
+  Result.SetBounds(ScaleValue(MARGIN), FRowTop, pWidth, TextH + ScaleValue(EDIT_PAD_Y));
 end;
 
 function TSetupForm.AddButton(const pCaption: string; pLeft, pTop: Integer): TButton;
@@ -220,7 +220,7 @@ begin
   Result := TButton.Create(Self);
   Result.Parent := Self;
   Result.Caption := pCaption;
-  Result.SetBounds(pLeft, pTop, TextW(pCaption) + 2 * BUTTON_PAD_X, TextH + BUTTON_PAD_Y);
+  Result.SetBounds(pLeft, pTop, TextW(pCaption) + 2 * ScaleValue(BUTTON_PAD_X), TextH + ScaleValue(BUTTON_PAD_Y));
 end;
 
 function TSetupForm.AddMemo(const pCaption: string; pLines: Integer): TMemo;
@@ -229,8 +229,8 @@ begin
   Result := TMemo.Create(Self);
   Result.Parent := Self;
   Result.ScrollBars := ssVertical;
-  Result.SetBounds(MARGIN, FRowTop, FContentWidth, pLines * TextH + EDIT_PAD_Y);
-  FRowTop := FRowTop + Result.Height + ROW_GAP;
+  Result.SetBounds(ScaleValue(MARGIN), FRowTop, FContentWidth, pLines * TextH + ScaleValue(EDIT_PAD_Y));
+  FRowTop := FRowTop + Result.Height + ScaleValue(ROW_GAP);
 end;
 
 procedure TSetupForm.FillMemo(pMemo: TMemo; const pItems: TArray<string>);

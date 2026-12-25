@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 756. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -405,6 +405,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A 
 
 ## documentation
 
+* [`doc-cref-unresolved`](Rule-Examples-documentation#doc-cref-unresolved) - A cref in a doc comment names a type or member that is declared nowhere (renamed or removed)
 * [`doc-drift`](Rule-Examples-documentation#doc-drift) - DocInsight comment has drifted from the code it documents (--fix repairs the mechanically-safe subset)
 * [`doc-engine-refresh`](Rule-Examples-documentation#doc-engine-refresh) - Engine-written doc text (managed facts block or marked \<summary>) is behind the index -- run lint --fix or document --apply to refresh it
 * [`doc-malformed-summary`](Rule-Examples-documentation#doc-malformed-summary) - Doc summary opens like a declaration (procedure Foo(...)) instead of a description
@@ -552,7 +553,9 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A 
 * [`datamodule-ui-unit-in-uses`](Rule-Examples-project-wide#datamodule-ui-unit-in-uses) - A data module's unit lists a UI unit (Forms, Dialogs, controls) or a form unit of the project -- the data layer depends on the user interface
 * [`dataset-shared-by-unrelated-forms`](Rule-Examples-project-wide#dataset-shared-by-unrelated-forms) - A dataset of a data module used by 3 or more forms that do not open one another -- they share one cursor, filter and state
 * [`dependent-project-not-recompiled`](Rule-Examples-project-wide#dependent-project-not-recompiled) - A dl:shared unit was changed after another project that also compiles it last built -- that project still holds object code for the older text
+* [`dfm-class-not-component`](Rule-Examples-project-wide#dfm-class-not-component) - A .dfm object names a class that is no component or that does not exist -- the form fails to load
 * [`dfm-event-handler-missing`](Rule-Examples-project-wide#dfm-event-handler-missing) - A .dfm names an event handler that the form class and its ancestors do not declare -- the form fails to load
+* [`dfm-invalid-property-value`](Rule-Examples-project-wide#dfm-invalid-property-value) - A .dfm gives an enumeration, Boolean or set property a value that the property's type does not have -- the form fails to load
 * [`dfm-property-not-declared`](Rule-Examples-project-wide#dfm-property-not-declared) - A .dfm sets a property that the component's class and its ancestors do not declare, or declare without publishing it -- the form fails to load or silently drops the setting
 * [`discarded-effect-free-result`](Rule-Examples-project-wide#discarded-effect-free-result) - A proven effect-free value-returning routine is called in statement position and its result discarded -- the call does nothing
 * [`duplicate-global-decl`](Rule-Examples-project-wide#duplicate-global-decl) - The same name is declared at interface unit level in two or more units -- const, var, type, record, class, interface, enum or routine -- so which one compiles depends on uses order; or a project global that ALSO exists in a library unit the declaring file uses (masking an RTL name -- almost always a naming error; no autofix, a refactoring tool knows which one you meant)

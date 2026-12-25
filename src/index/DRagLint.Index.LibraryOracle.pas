@@ -496,6 +496,22 @@ type
     /// it. The answer's qualified name is the copy's; a resolve pass that writes edges into the
     /// project index binds this id instead of the name (TCallResolver.AdoptCopyAnswer).</remarks>
     property LastLocalId: Int64 read FLastLocalId;
+    /// <summary>2.8 CTORCALL28: the written signatures of the library ROUTINE the last answer named, one per overload.</summary>
+    /// <param name="AQName">The answer: the qualified name Bind or BindHead gave.</param>
+    /// <param name="AKind">The kind of the routine; only meaningful when the result is not empty.</param>
+    /// <returns>nil when the answer is no routine (a property, a field, an enum value) or is not the last one bound.</returns>
+    /// <remarks>Ask right after the call. Overloads of an ancestor class are not among them.</remarks>
+    function BoundRoutineForms(const AQName: string; out AKind: TSymbolKind): TArray<string>;
+    /// <summary>2.8 CTORCALL28: the declared type of the library property or field the last answer named.</summary>
+    /// <param name="AQName">The answer: the qualified name Bind or BindHead gave.</param>
+    /// <returns>The type as written; '' when the answer is no property or field, or is not the last one bound.</returns>
+    /// <remarks>Ask right after the call.</remarks>
+    function BoundValueType(const AQName: string): string;
+    /// <summary>2.8 CTORCALL28: what a library type declared by an equals sign stands for (`function: Boolean of object`).</summary>
+    /// <param name="AName">The type name as written, without a unit.</param>
+    /// <param name="AUsesUnits">The units the asking file uses.</param>
+    /// <returns>The declared text; '' when no used library unit declares such a type.</returns>
+    function AliasText(const AName: string; const AUsesUnits: TArray<string>): string;
     /// <summary>2.3 XRES23J: the helped type name (lower case, the LongInt / LongWord aliases folded) when the last
     /// answer of Bind / BindHead is a member found on a library HELPER; '' when it is the type's own member or no
     /// helper's.</summary>
@@ -911,10 +927,11 @@ const
   /// <summary>1.51.1 B02: refs.external_kind of a `read` ref bound to a library var, const,
   /// field or property -- external_target names a VALUE, not a routine.</summary>
   EXTERNAL_KIND_VALUE          = 'value';
-  /// <summary>1.51.1 B04: refs.external_kind of a `read` ref that CALLS the library function
-  /// external_target names, written without parentheses.</summary>
+  /// <summary>1.51.1 B04: refs.external_kind of a `read` ref (2.8 CTORCALL28: or a `member-access` ref) that CALLS the
+  /// library routine external_target names: written without parentheses, or with type arguments before them
+  /// (`TArray.Sort<Integer>(Rest)`). Such a call has no row of kind `call`.</summary>
   EXTERNAL_KIND_PARENLESS_CALL = 'parenless-call';
-  /// <summary>1.51.1 B04: refs.external_kind of a `read` ref that names a library routine as a
+  /// <summary>1.51.1 B04: refs.external_kind of a `read` or `member-access` ref that names a library routine as a
   /// VALUE (`@F`, a procedural argument): its identity, not a call.</summary>
   EXTERNAL_KIND_PROC_VALUE     = 'proc-value';
   /// <summary>1.67 EXT-CATCH TYU-1: refs.external_kind of a `type_use` ref whose external_target
@@ -1538,6 +1555,33 @@ procedure TLibraryOracle.NoteHelper(const ACand: TLibCand);
 begin
   FLastHelps := ACand.Helps;
   FLastHelper:= if ACand.Helps <> '' then ACand.Name else '';
+end;
+
+function TLibraryOracle.BoundRoutineForms(const AQName: string; out AKind: TSymbolKind): TArray<string>;
+begin
+  Result:= nil;
+  var Hit: TSymbol:= if (FLastHit.Id > 0) and (FLastHit.QualifiedName = '') then FStores[FLastHitStore].GetSymbolById(FLastHit.Id) else FLastHit;
+  AKind:= Hit.Kind;
+  if (Hit.Id <= 0) or (AKind not in OK_CALL) or not SameText(Hit.QualifiedName, AQName) then Exit;
+  if FLastHitIds <> nil then
+    for var Id: Int64 in FLastHitIds do Result:= Result + [FStores[FLastHitStore].GetSymbolById(Id).Signature]
+  else
+    for var S: TSymbol in Kids(FLastHitStore, Hit.ParentId) do
+      if (S.Kind in OK_CALL) and SameText(S.Name, Hit.Name) then Result:= Result + [S.Signature];
+  if Result = nil then Result:= [Hit.Signature];
+end;
+
+function TLibraryOracle.BoundValueType(const AQName: string): string;
+begin
+  Result:= if (FLastHit.Id > 0) and (FLastHit.Kind in [skProperty, skField]) and SameText(FLastHit.QualifiedName, AQName) then
+    MemberTypeText(FLastHit) else '';
+end;
+
+function TLibraryOracle.AliasText(const AName: string; const AUsesUnits: TArray<string>): string;
+begin
+  Result:= '';
+  for var C: TLibCand in VisibleOf(Cached(FWideTypes, AName, WIDE_TYPE_KINDS, False), AUsesUnits + ['system', 'sysinit']) do
+    if Result = '' then Result:= Trim(C.Sig);
 end;
 
 function TLibraryOracle.HelperMemberWins(const ACand: TLibCand; const AMember: string; AKind: TExternalKind;
