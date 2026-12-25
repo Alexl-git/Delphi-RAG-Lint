@@ -27,6 +27,7 @@ type
   TDLTV280ExamplesTest = class
   strict private
     FWork    : string;
+    FPhaseStart: UInt64;
     FComplaints: string;  { what the compiler says about the examples that stand alone }
     FExamples: TArray<TRuleExample>;
     FGroups  : TArray<TArray<TRuleExample>>;  { the examples that share a project }
@@ -38,8 +39,10 @@ type
     procedure ReadCatalogue;
     procedure KeepReports(const pExample: TRuleExample; pWrong: Boolean; const pRules: TArray<string>);
     procedure LintAlone(pExample: TRuleExample);
-    class function SharesProject(const pExample: TRuleExample): Boolean;
-    procedure FillGroups;
+    class function SharesProject(const pExample: TRuleExample): Boolean; static;
+    class function SharesProgram(const pExample: TRuleExample): Boolean; static;
+    procedure LogTime(const pWhat: string);
+    function UnitList(const pGroup: TArray<TRuleExample>; pWrong: Boolean): string;
     procedure LintTogether(pGroup: Integer; pWrong: Boolean);
     procedure LintFolder(pWrong: Boolean; const pExtraRules: string);
     procedure LintWithConfig(const pExample: TRuleExample; pWrong: Boolean);
@@ -50,6 +53,7 @@ type
     procedure LintProject(const pExample: TRuleExample; pWrong: Boolean);
     function CompileSnippets(pWrong: Boolean): string;
     procedure CompileAlone(pExample: TRuleExample);
+    function CompileTogether(pGroup: Integer; const pExamples: TArray<TRuleExample>): Boolean;
     function Problems(pWrong: Boolean): string;
   public
     /// <summary>Writes the sources of all pairs and lints them.</summary>
@@ -95,6 +99,7 @@ type
 implementation
 
 uses
+  System.Classes,
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
@@ -138,12 +143,89 @@ begin
     Result:= Result or not (Source.FileName.StartsWith('Ex_') and Source.FileName.EndsWith('.pas'));
 end;
 
-{ True: one of the names stands in the list, whose items are enclosed in '|'. }
-function ContainsAny(const pList: string; const pNames: TArray<string>): Boolean;
+type
+  TShares = reference to function(const pExample: TRuleExample): Boolean;
+
+  { What examples in one project must not have in common. }
+  TCompany = record
+    Names: string;  { the names of the units and of the form classes, for a regular expression }
+    Text: string;   { all sources }
+    procedure Add(const pOther: TCompany);
+    function Meets(const pOther: TCompany): Boolean;
+    class function OfExample(const pExample: TRuleExample): TCompany; static;
+  end;
+
+procedure TCompany.Add(const pOther: TCompany);
 begin
-  Result:= False;
-  for var Name: string in pNames do
-    Result:= Result or pList.Contains('|' + Name + '|');
+  Names:= Names + '|' + pOther.Names;
+  Text:= Text + pOther.Text;
+end;
+
+{ True: one of them names a unit or a form class of the other. Two units or forms of one name would clash, and a unit that is
+  missing in one example would be found in the other. }
+function TCompany.Meets(const pOther: TCompany): Boolean;
+const
+  AS_NAME = '(?i)(?<![\w.])(?:%s)(?![\w.]*\w)';
+begin
+  Result:= TRegEx.IsMatch(Text, Format(AS_NAME, [pOther.Names])) or TRegEx.IsMatch(pOther.Text, Format(AS_NAME, [Names]));
+end;
+
+class function TCompany.OfExample(const pExample: TRuleExample): TCompany;
+begin
+  Result:= Default(TCompany);
+  var Found: TArray<string>:= nil;
+  for var Source: TExampleSource in ExampleSources(pExample, True) + ExampleSources(pExample, False) do
+  begin
+    var Name: string:= TRegEx.Escape(TPath.GetFileNameWithoutExtension(Source.FileName));
+    if Source.FileName.EndsWith('.dfm') then Name:= Source.Text.Split([#13, #10])[0].Split([' '])[2];  { object Form: TForm }
+    if not MatchStr(Name, Found) then Found:= Found + [Name];
+    Result.Text:= Result.Text + Source.Text + #13#10;
+  end;
+  Result.Names:= string.Join('|', Found);
+end;
+
+{ Sorts the examples that can share a project into groups whose members know nothing of each other. }
+function GroupsOf(const pExamples: TArray<TRuleExample>; const pShares: TShares): TArray<TArray<TRuleExample>>;
+begin
+  Result:= nil;
+  var Companies: TArray<TCompany>:= nil;
+  for var Example: TRuleExample in pExamples do
+  begin
+    if not pShares(Example) then Continue;
+    var Own: TCompany:= TCompany.OfExample(Example);
+    var Group: Integer:= 0;
+    while (Group < Length(Result)) and ((Result[Group][0].UsesLibrary <> Example.UsesLibrary) or Companies[Group].Meets(Own)) do
+      Inc(Group);
+    if Group = Length(Result) then
+    begin
+      Companies:= Companies + [Own];
+      Result:= Result + [[Example]];
+    end
+    else
+    begin
+      Companies[Group].Add(Own);
+      Result[Group]:= Result[Group] + [Example];
+    end;
+  end;
+end;
+
+{ True: only files that a program with other units can take in. }
+function HasUnitsOnly(const pExample: TRuleExample): Boolean;
+begin
+  Result:= True;
+  for var Source: TExampleSource in ExampleSources(pExample, True) + ExampleSources(pExample, False) do
+    Result:= Result and MatchStr(TPath.GetExtension(Source.FileName), ['.pas', '.dfm', '.inc']);
+end;
+
+procedure InPool(pCount: Integer; const pWork: TProc<Integer>);
+begin
+  var Pool: TThreadPool:= TThreadPool.Create;
+  try
+    Pool.SetMaxWorkerThreads(WORKERS);
+    TParallel.For(0, pCount - 1, pWork, Pool);
+  finally
+    Pool.Free;
+  end;
 end;
 
 { The member entries of the units that a program names with their file. }
@@ -183,7 +265,8 @@ begin
   TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}', TEncoding.ASCII);
   FExamples:= LoadRuleExamples(TDLPaths.RepoRoot);
   ReadCatalogue;
-  FillGroups;
+  FGroups:= GroupsOf(FExamples, SharesProject);
+  FPhaseStart:= TThread.GetTickCount64;
 
   for var Wrong: Boolean:= False to True do
   begin
@@ -197,64 +280,60 @@ begin
         OffRules:= OffRules + ',' + Example.Rule;
     end;
     LintFolder(Wrong, OffRules.TrimLeft([',']));
+    LogTime('single units, ' + SideName(Wrong));
     for var Group: Integer:= 0 to High(FGroups) do
       LintTogether(Group, Wrong);
+    LogTime(Length(FGroups).ToString + ' shared projects, ' + SideName(Wrong));
   end;
   for var Example: TRuleExample in FExamples do  { one after the other: the engine runs in this process }
     LintAlone(Example);
+  LogTime('examples linted alone');
 end;
 
 /// <summary>True: a project-scope example without a configuration, a program or a repository; it is indexed together with others.</summary>
 class function TDLTV280ExamplesTest.SharesProject(const pExample: TRuleExample): Boolean;
 begin
-  Result:= pExample.ProjectScope and (pExample.NoProof = '') and (pExample.Config = '');
-  for var Source: TExampleSource in ExampleSources(pExample, True) + ExampleSources(pExample, False) do
-    Result:= Result and MatchStr(TPath.GetExtension(Source.FileName), ['.pas', '.dfm', '.inc']);
+  Result:= pExample.ProjectScope and (pExample.NoProof = '') and (pExample.Config = '') and HasUnitsOnly(pExample);
 end;
 
-/// <summary>Sorts the examples that can share a project into groups in which no file name occurs twice.</summary>
-procedure TDLTV280ExamplesTest.FillGroups;
+/// <summary>True: an example with file names of its own that can be compiled in one program with others.</summary>
+class function TDLTV280ExamplesTest.SharesProgram(const pExample: TRuleExample): Boolean;
 begin
-  var Names: TArray<string>:= nil;  { per group: the file names in it, between '|' }
-  for var Example: TRuleExample in FExamples do
-  begin
-    if not SharesProject(Example) then Continue;
-    var Own: TArray<string>:= nil;
-    for var Source: TExampleSource in ExampleSources(Example, True) + ExampleSources(Example, False) do
-      Own:= Own + [Source.FileName.ToLower];
-    var Group: Integer:= 0;
-    while (Group < Length(Names)) and ((FGroups[Group][0].UsesLibrary <> Example.UsesLibrary) or ContainsAny(Names[Group], Own)) do
-      Inc(Group);
-    if Group = Length(Names) then
-    begin
-      Names:= Names + ['|'];
-      FGroups:= FGroups + [nil];
-    end;
-    Names[Group]:= Names[Group] + string.Join('|', Own) + '|';
-    FGroups[Group]:= FGroups[Group] + [Example];
-  end;
+  Result:= CompilesAlone(pExample) and Compiles(pExample, True) and Compiles(pExample, False) and HasUnitsOnly(pExample);
 end;
 
+/// <summary>Writes the time since the last call to the log, and starts anew.</summary>
+procedure TDLTV280ExamplesTest.LogTime(const pWhat: string);
+begin
+  var Now: UInt64:= TThread.GetTickCount64;
+  System.Writeln('v280examples28: ' + pWhat + ': ' + UIntToStr((Now - FPhaseStart) div 1000) + ' s');
+  FPhaseStart:= Now;
+end;
+
+/// <summary>The uses clause for the units of one side of some examples.</summary>
+function TDLTV280ExamplesTest.UnitList(const pGroup: TArray<TRuleExample>; pWrong: Boolean): string;
+begin
+  var Units: TArray<string>:= nil;
+  for var Example: TRuleExample in pGroup do
+    for var Source: TExampleSource in ExampleSources(Example, pWrong) do
+      if Source.FileName.EndsWith('.pas') then
+        Units:= Units + [#13#10'  ' + TPath.GetFileNameWithoutExtension(Source.FileName) + ' in '''
+          + TPath.Combine(FolderOf(FWork, Example, pWrong), Source.FileName) + ''''];
+  Result:= string.Join(',', Units);
+end;
 /// <summary>Indexes one side of a group of examples as one project, and lints it once.</summary>
 /// <remarks>Saves most of the time: the start of an index run costs far more than one small unit. An example that is not
 /// clean in the company of the others is linted again by itself, and only that run counts.</remarks>
 procedure TDLTV280ExamplesTest.LintTogether(pGroup: Integer; pWrong: Boolean);
 begin
-  var Units: TArray<string>:= nil;
   var OffRules: string:= '';
   for var Example: TRuleExample in FGroups[pGroup] do
-  begin
-    for var Source: TExampleSource in ExampleSources(Example, pWrong) do
-      if Source.FileName.EndsWith('.pas') then
-        Units:= Units + [#13#10'  ' + TPath.GetFileNameWithoutExtension(Source.FileName) + ' in '''
-          + TPath.Combine(FolderOf(FWork, Example, pWrong), Source.FileName) + ''''];
     if ExtraRule(Example) <> nil then OffRules:= OffRules + ',' + Example.Rule;
-  end;
   var Folder: string:= TPath.Combine(FWork, 'together ' + pGroup.ToString + ' ' + SideName(pWrong));
   TDirectory.CreateDirectory(Folder);
   var Main: string:= TPath.Combine(Folder, 'Together.dpr');
   var Db: string:= TPath.Combine(Folder, DB_NAME);
-  TFile.WriteAllText(Main, 'program Together;'#13#10#13#10'uses' + string.Join(',', Units) + ';'#13#10#13#10'begin'#13#10'end.'#13#10, TEncoding.ASCII);
+  TFile.WriteAllText(Main, 'program Together;'#13#10#13#10'uses' + UnitList(FGroups[pGroup], pWrong) + ';'#13#10#13#10'begin'#13#10'end.'#13#10, TEncoding.ASCII);
   TDLEngine.Run(['index', '--project', Main, '--db', Db], FWork);
   var LibDb: string:= 'none';
   if FGroups[pGroup][0].UsesLibrary then LibDb:= LibraryIndex;
@@ -281,7 +360,10 @@ begin
     if not pExample.ProjectScope then
       LintWithConfig(pExample, Wrong)
     else if not SharesProject(pExample) or (Judge(pExample, Wrong, ReportsOf(pExample, Wrong)) <> '') then
+    begin
+      if SharesProject(pExample) then Writeln('v280examples28: linted again alone: ' + pExample.Rule + ' ' + SideName(Wrong));
       LintProject(pExample, Wrong);
+    end;
 end;
 
 /// <summary>Keeps the rules that reported one side of an example.</summary>
@@ -417,9 +499,8 @@ begin
   TDLEngine.Run(['index', '--project', TPath.Combine(Folder, Project), '--db', Db, '--library-db', LibDb], FWork);
   var Args: TArray<string>:= ['lint-all', '--db', Db, '--json', '--library-db', LibDb, '--config', ConfigFile(pExample), '--rules-dir',
     TDLPaths.Repo('rules')];
-  { only an example that is about the program: with --project, lint-all says nothing about configuration files, and it refuses
-    a program without units }
-  if (Main <> 'Example.dpr') and (Members <> '') then Args:= Args + ['--project', TPath.Combine(Folder, Project)];
+  { only an example that is about the program }
+  if Main <> 'Example.dpr' then Args:= Args + ['--project', TPath.Combine(Folder, Project)];
   var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(Args + ExtraRule(pExample), FWork).StdOut);
   var Rules: TArray<string>:= nil;
   if not Found.Parsed then Rules:= ['lint-all without a result'];
@@ -469,7 +550,6 @@ begin
   Assert.AreEqual('', Problems(False));
 end;
 
-/// <summary>Compiles all units of one side with one program; the errors, and for the right side the hints and warnings too.</summary>
 /// <summary>Compiles one program or unit in its folder; the lines the compiler complains with, '' = none.</summary>
 function TDLTV280ExamplesTest.CompileOne(const pFolder, pSource: string; pWithHints: Boolean): string;
 begin
@@ -504,7 +584,6 @@ end;
 /// <summary>Compiles both sides of an example with unit names of its own, and keeps the complaints in FComplaints.</summary>
 procedure TDLTV280ExamplesTest.CompileAlone(pExample: TRuleExample);
 begin
-  if not CompilesAlone(pExample) then Exit;
   var Said: string:= '';
   for var Wrong: Boolean:= False to True do
     if Compiles(pExample, Wrong) then
@@ -520,6 +599,20 @@ begin
   end;
 end;
 
+/// <summary>Compiles both sides of a group of examples, each side as one program.</summary>
+/// <returns>False when the compiler complains; then each example of the group is compiled alone, and only that counts.</returns>
+function TDLTV280ExamplesTest.CompileTogether(pGroup: Integer; const pExamples: TArray<TRuleExample>): Boolean;
+begin
+  Result:= True;
+  for var Wrong: Boolean:= False to True do
+  begin
+    var Folder: string:= TPath.Combine(FWork, 'compile group ' + pGroup.ToString + ' ' + SideName(Wrong));
+    TDirectory.CreateDirectory(Folder);
+    TFile.WriteAllText(TPath.Combine(Folder, 'Group.dpr'), 'program Group;'#13#10'uses' + UnitList(pExamples, Wrong) + ';'#13#10'begin'#13#10'end.'#13#10, TEncoding.ASCII);
+    Result:= Result and (CompileOne(Folder, 'Group.dpr', not Wrong) = '');
+  end;
+end;
+
 procedure TDLTV280ExamplesTest.PairsCompile;
 begin
   if not TFile.Exists(FCompiler) then
@@ -528,19 +621,31 @@ begin
     Exit;
   end;
   FComplaints:= '';
-  var Pool: TThreadPool:= TThreadPool.Create;
-  try
-    Pool.SetMaxWorkerThreads(WORKERS);
-    TParallel.For(0, High(FExamples),
-      procedure(pIndex: Integer)
-      begin
-        CompileAlone(FExamples[pIndex]);
-      end, Pool);
-  finally
-    Pool.Free;
-  end;
+  FPhaseStart:= TThread.GetTickCount64;
+  var Groups: TArray<TArray<TRuleExample>>:= GroupsOf(FExamples, SharesProgram);
+  var Good: TArray<Boolean>;
+  SetLength(Good, Length(Groups));
+  InPool(Length(Groups),
+    procedure(pIndex: Integer)
+    begin
+      Good[pIndex]:= CompileTogether(pIndex, Groups[pIndex]);
+    end);
+  LogTime(Length(Groups).ToString + ' shared programs compiled');
+  var Rest: TArray<TRuleExample>:= nil;
+  for var Example: TRuleExample in FExamples do
+    if CompilesAlone(Example) and not SharesProgram(Example) then Rest:= Rest + [Example];
+  for var Group: Integer:= 0 to High(Groups) do
+    if not Good[Group] then Rest:= Rest + Groups[Group];
+  InPool(Length(Rest),
+    procedure(pIndex: Integer)
+    begin
+      CompileAlone(Rest[pIndex]);
+    end);
+  LogTime(Length(Rest).ToString + ' examples compiled alone');
   Assert.AreEqual('', CompileSnippets(True) + CompileSnippets(False) + FComplaints);
+  LogTime('single units compiled');
 end;
+
 procedure TDLTV280ExamplesTest.EveryRuleHasAPairOrIsListed;
 begin
   var Bad: string:= '';
