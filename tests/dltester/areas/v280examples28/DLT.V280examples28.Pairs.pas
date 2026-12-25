@@ -41,6 +41,8 @@ type
     procedure LintAlone(pExample: TRuleExample);
     class function SharesProject(const pExample: TRuleExample): Boolean; static;
     class function SharesProgram(const pExample: TRuleExample): Boolean; static;
+    function Engine(const pArgs: TArray<string>): string;
+    procedure Note(const pText: string);
     procedure LogTime(const pWhat: string);
     function UnitList(const pGroup: TArray<TRuleExample>; pWrong: Boolean): string;
     procedure LintTogether(pGroup: Integer; pWrong: Boolean);
@@ -120,7 +122,8 @@ const
   COMPILE_TIMEOUT_MS = 240000;
   PROJECT_TEXT = '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><PropertyGroup><MainSource>%s</MainSource></PropertyGroup><ItemGroup>'
     + '<DelphiCompile Include="%s"><MainSource>MainSource</MainSource></DelphiCompile>%s</ItemGroup></Project>';
-  WORKERS = 2;  { compilers at a time; more would starve the other test shards }
+  ENGINE_TIMEOUT_MS = 600000;
+  WORKERS = 2;  { compilers or engines at a time; more would starve the other test shards }
   DB_NAME = 'example.sqlite';
   EXPLAINED = 'double-free';
   GOOD_FILE = '---~rule: a-rule~---~~# a-rule~~It matters.~~## Wrong~~```pascal~One;~```~~## Right~~```pascal~Two;~```~';
@@ -150,6 +153,7 @@ type
   TCompany = record
     Names: string;  { the names of the units and of the form classes, for a regular expression }
     Text: string;   { all sources }
+    Declared: string;  { types, constants, routines and interface ids, each between '|', lower case }
     procedure Add(const pOther: TCompany);
     function Meets(const pOther: TCompany): Boolean;
     class function OfExample(const pExample: TRuleExample): TCompany; static;
@@ -159,18 +163,23 @@ procedure TCompany.Add(const pOther: TCompany);
 begin
   Names:= Names + '|' + pOther.Names;
   Text:= Text + pOther.Text;
+  Declared:= Declared + pOther.Declared;
 end;
 
 { True: one of them names a unit or a form class of the other. Two units or forms of one name would clash, and a unit that is
-  missing in one example would be found in the other. }
+  missing in one example would be found in the other. True too when both declare a name: duplicate-global-decl would report it. }
 function TCompany.Meets(const pOther: TCompany): Boolean;
 const
   AS_NAME = '(?i)(?<![\w.])(?:%s)(?![\w.]*\w)';
 begin
+  for var Name: string in pOther.Declared.Split(['|'], TStringSplitOptions.ExcludeEmpty) do
+    if Declared.Contains('|' + Name + '|') then Exit(True);
   Result:= TRegEx.IsMatch(Text, Format(AS_NAME, [pOther.Names])) or TRegEx.IsMatch(pOther.Text, Format(AS_NAME, [Names]));
 end;
 
 class function TCompany.OfExample(const pExample: TRuleExample): TCompany;
+const
+  DECLARES = '(?m)^(?:  (\w+)(?:<[^>]*>)? *=|(?:procedure|function) (\w+)\b(?!\.)| *\[''(\{[^'']+\})'')';
 begin
   Result:= Default(TCompany);
   var Found: TArray<string>:= nil;
@@ -182,6 +191,9 @@ begin
     Result.Text:= Result.Text + Source.Text + #13#10;
   end;
   Result.Names:= string.Join('|', Found);
+  Result.Declared:= '|';
+  for var Declaration: TMatch in TRegEx.Matches(Result.Text, DECLARES) do
+    Result.Declared:= Result.Declared + Declaration.Groups[Declaration.Groups.Count - 1].Value.ToLower + '|';
 end;
 
 { Sorts the examples that can share a project into groups whose members know nothing of each other. }
@@ -281,12 +293,19 @@ begin
     end;
     LintFolder(Wrong, OffRules.TrimLeft([',']));
     LogTime('single units, ' + SideName(Wrong));
-    for var Group: Integer:= 0 to High(FGroups) do
-      LintTogether(Group, Wrong);
-    LogTime(Length(FGroups).ToString + ' shared projects, ' + SideName(Wrong));
   end;
-  for var Example: TRuleExample in FExamples do  { one after the other: the engine runs in this process }
-    LintAlone(Example);
+  LibraryIndex;  { before the workers need it }
+  InPool(2 * Length(FGroups),
+    procedure(pIndex: Integer)
+    begin
+      LintTogether(pIndex div 2, Odd(pIndex));
+    end);
+  LogTime(Length(FGroups).ToString + ' shared projects, both sides');
+  InPool(Length(FExamples),
+    procedure(pIndex: Integer)
+    begin
+      LintAlone(FExamples[pIndex]);
+    end);
   LogTime('examples linted alone');
 end;
 
@@ -302,11 +321,29 @@ begin
   Result:= CompilesAlone(pExample) and Compiles(pExample, True) and Compiles(pExample, False) and HasUnitsOnly(pExample);
 end;
 
-/// <summary>Writes the time since the last call to the log, and starts anew.</summary>
+/// <summary>Runs the engine program of this tree, so that two runs can go side by side; TDLEngine.Run allows one at a time.</summary>
+/// <returns>What it wrote to stdout.</returns>
+function TDLTV280ExamplesTest.Engine(const pArgs: TArray<string>): string;
+begin
+  Result:= TDLProcess.Run(TDLPaths.EngineExe, pArgs, FWork, ENGINE_TIMEOUT_MS).StdOut;
+end;
+
+/// <summary>Adds a line to phases.txt in the work folder, to be read while the area runs.</summary>
+procedure TDLTV280ExamplesTest.Note(const pText: string);
+begin
+  TMonitor.Enter(FReports);
+  try
+    TFile.AppendAllText(TPath.Combine(FWork, 'phases.txt'), pText + #13#10, TEncoding.ASCII);
+  finally
+    TMonitor.Exit(FReports);
+  end;
+end;
+
+/// <summary>Notes the time since the last call, and starts anew.</summary>
 procedure TDLTV280ExamplesTest.LogTime(const pWhat: string);
 begin
   var Now: UInt64:= TThread.GetTickCount64;
-  System.Writeln('v280examples28: ' + pWhat + ': ' + UIntToStr((Now - FPhaseStart) div 1000) + ' s');
+  Note(UIntToStr((Now - FPhaseStart) div 1000) + ' s: ' + pWhat);
   FPhaseStart:= Now;
 end;
 
@@ -334,13 +371,13 @@ begin
   var Main: string:= TPath.Combine(Folder, 'Together.dpr');
   var Db: string:= TPath.Combine(Folder, DB_NAME);
   TFile.WriteAllText(Main, 'program Together;'#13#10#13#10'uses' + UnitList(FGroups[pGroup], pWrong) + ';'#13#10#13#10'begin'#13#10'end.'#13#10, TEncoding.ASCII);
-  TDLEngine.Run(['index', '--project', Main, '--db', Db], FWork);
+  Engine(['index', '--project', Main, '--db', Db]);
   var LibDb: string:= 'none';
   if FGroups[pGroup][0].UsesLibrary then LibDb:= LibraryIndex;
   var Args: TArray<string>:= ['lint-all', '--db', Db, '--json', '--library-db', LibDb,
     '--config', TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')];
   if OffRules <> '' then Args:= Args + ['--enable', OffRules.Substring(1)];
-  var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(Args, FWork).StdOut);
+  var Found: TDLFindings:= TDLJson.Findings(Engine(Args));
   Assert.IsTrue(Found.Parsed, 'lint-all of the shared project gave no JSON');
   for var Example: TRuleExample in FGroups[pGroup] do
   begin
@@ -361,7 +398,7 @@ begin
       LintWithConfig(pExample, Wrong)
     else if not SharesProject(pExample) or (Judge(pExample, Wrong, ReportsOf(pExample, Wrong)) <> '') then
     begin
-      if SharesProject(pExample) then Writeln('v280examples28: linted again alone: ' + pExample.Rule + ' ' + SideName(Wrong));
+      if SharesProject(pExample) then Note('linted again alone: ' + Judge(pExample, Wrong, ReportsOf(pExample, Wrong)).Trim.Replace(#13#10, '; '));
       LintProject(pExample, Wrong);
     end;
 end;
@@ -369,7 +406,12 @@ end;
 /// <summary>Keeps the rules that reported one side of an example.</summary>
 procedure TDLTV280ExamplesTest.KeepReports(const pExample: TRuleExample; pWrong: Boolean; const pRules: TArray<string>);
 begin
-  FReports.AddOrSetValue(SideName(pWrong) + ' ' + pExample.Rule, pRules);
+  TMonitor.Enter(FReports);
+  try
+    FReports.AddOrSetValue(SideName(pWrong) + ' ' + pExample.Rule, pRules);
+  finally
+    TMonitor.Exit(FReports);
+  end;
 end;
 
 procedure TDLTV280ExamplesTest.TearDownFixture;
@@ -397,7 +439,7 @@ begin
   var Args: TArray<string>:= ['lint', TPath.Combine(FWork, SideName(pWrong)), '--json', '--library-db', 'none', '--config',
     TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')];
   if pExtraRules <> '' then Args:= Args + ['--enable', pExtraRules];
-  var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(Args, FWork).StdOut);
+  var Found: TDLFindings:= TDLJson.Findings(Engine(Args));
   Assert.IsTrue(Found.Parsed, 'lint ' + SideName(pWrong) + ' gave no JSON');
   var ByFile: TDictionary<string, TArray<string>>:= TDictionary<string, TArray<string>>.Create;
   try
@@ -431,7 +473,7 @@ procedure TDLTV280ExamplesTest.LintWithConfig(const pExample: TRuleExample; pWro
 begin
   var Args: TArray<string>:= ['lint', FolderOf(FWork, pExample, pWrong), '--json', '--library-db', 'none', '--config', ConfigFile(pExample),
     '--rules-dir', TDLPaths.Repo('rules')];
-  var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(Args + ExtraRule(pExample), FWork).StdOut);
+  var Found: TDLFindings:= TDLJson.Findings(Engine(Args + ExtraRule(pExample)));
   Assert.IsTrue(Found.Parsed, 'lint gave no JSON for ' + pExample.Rule);
   var Rules: TArray<string>:= nil;
   for var Item: TDLFinding in Found.Items do
@@ -451,7 +493,7 @@ function TDLTV280ExamplesTest.LibraryIndex: string;
 begin
   Result:= TPath.Combine(FWork, 'library.sqlite');
   if not TFile.Exists(Result) then
-    TDLEngine.Run(['index', TDLPaths.Repo('tests\fixtures\v280examples28\library'), '--db', Result], FWork);
+    Engine(['index', TDLPaths.Repo('tests\fixtures\v280examples28\library'), '--db', Result]);
 end;
 
 /// <summary>The configuration file of the example; the empty one when its header names none.</summary>
@@ -496,12 +538,12 @@ begin
   var Db: string:= TPath.Combine(TPath.Combine(Folder, '_D-RAG'), TPath.ChangeExtension(Project, '.sqlite'));
   TDirectory.CreateDirectory(TPath.GetDirectoryName(Db));
   var LibDb: string:= if pExample.UsesLibrary then LibraryIndex else 'none';
-  TDLEngine.Run(['index', '--project', TPath.Combine(Folder, Project), '--db', Db, '--library-db', LibDb], FWork);
+  Engine(['index', '--project', TPath.Combine(Folder, Project), '--db', Db, '--library-db', LibDb]);
   var Args: TArray<string>:= ['lint-all', '--db', Db, '--json', '--library-db', LibDb, '--config', ConfigFile(pExample), '--rules-dir',
     TDLPaths.Repo('rules')];
   { only an example that is about the program }
   if Main <> 'Example.dpr' then Args:= Args + ['--project', TPath.Combine(Folder, Project)];
-  var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(Args + ExtraRule(pExample), FWork).StdOut);
+  var Found: TDLFindings:= TDLJson.Findings(Engine(Args + ExtraRule(pExample)));
   var Rules: TArray<string>:= nil;
   if not Found.Parsed then Rules:= ['lint-all without a result'];
   for var Item: TDLFinding in Found.Items do
@@ -513,7 +555,14 @@ end;
 function TDLTV280ExamplesTest.ReportsOf(const pExample: TRuleExample; pWrong: Boolean): TArray<string>;
 begin
   Result:= nil;
-  for var Rule: string in FReports[SideName(pWrong) + ' ' + pExample.Rule] do
+  var Reports: TArray<string>;
+  TMonitor.Enter(FReports);
+  try
+    Reports:= FReports[SideName(pWrong) + ' ' + pExample.Rule];
+  finally
+    TMonitor.Exit(FReports);
+  end;
+  for var Rule: string in Reports do
     if (Rule = pExample.Rule) or not FEnabled.ContainsKey(Rule) or FEnabled[Rule] then Result:= Result + [Rule];
 end;
 
