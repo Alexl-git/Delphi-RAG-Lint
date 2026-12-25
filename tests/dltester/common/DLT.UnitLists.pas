@@ -380,9 +380,9 @@ begin
   Result:= All.Count > 0;
   if not Result then Exit;
   var Last: TMatch:= All[All.Count - 1];
-  var Add: string:= '';
-  for var P: string in pPaths do Add:= Add + sLineBreak + Last.Groups[1].Value + '<DCCReference Include="' + P + '"/>';
-  pText:= pText.Insert(Last.Index - 1 + Last.Length, Add);
+  var Added: TArray<string>:= nil;
+  for var P: string in pPaths do Added:= Added + [sLineBreak + Last.Groups[1].Value + '<DCCReference Include="' + P + '"/>'];
+  pText:= pText.Insert(Last.Index - 1 + Last.Length, string.Join('', Added));
 end;
 
 class function TDLUnitLists.Apply(const pRoot: string; const pFiles: TArray<string>; out pFailed: TArray<string>): Integer;
