@@ -1,0 +1,61 @@
+{
+  "id": "drag-lint-callers-dockable",
+  "title": "drag-lint Callers (dockable)",
+  "group": "editor-integration",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.8.0",
+  "summary": "A dockable window that follows the caret and shows who calls the routine under it, what it calls and where it is used",
+  "intro": "Read this when you want to see the callers of the routine you are in without asking each time. Choose drag-lint > drag-lint Callers (dockable); the window follows the caret, and one click on a row opens the line. Pin keeps it on one symbol.",
+  "help": {
+    "what": "The window shows the symbol under the caret: its callers as a tree that opens level by level, what it calls, every use, and the form events and tests that lead to it. It asks when the caret rests and never holds the editor. It says when a file is not indexed, when the index is older than the source, and when a name means several symbols.",
+    "when": "Use it while you read or change code and want to know at each routine who depends on it. For one question with a full list, use Find Usages.",
+    "example": "Choose drag-lint > drag-lint Callers (dockable) and put the caret in a routine. Open a caller with the + to see its callers, down to the form event. Click a row to open the line. Press Pin before you walk through the callers, and Unpin to follow the caret again."
+  },
+  "wikiPage": "drag-lint-Callers-dockable",
+  "surfaces": [
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > drag-lint Callers (dockable)",
+      "steps": ["Choose drag-lint > drag-lint Callers (dockable)", "Put the caret in a routine: its callers and calls appear", "Click a row to open the line; press Pin to stay on the symbol"]
+    },
+    {
+      "type": "tool-window",
+      "path": "View > Tool Windows > drag-lint Callers",
+      "steps": ["Choose View > Tool Windows > drag-lint Callers", "The same window opens"]
+    },
+    {
+      "type": "lsp",
+      "method": "draglint/callView"
+    },
+    {
+      "type": "lsp",
+      "method": "draglint/callViewLevel"
+    },
+    {
+      "type": "lsp",
+      "method": "draglint/callViewUses"
+    },
+    {
+      "type": "lsp",
+      "method": "draglint/callViewReach"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I see who calls the routine under the cursor while I edit?",
+      "command": "drag-lint > drag-lint Callers (dockable)"
+    },
+    {
+      "ask": "Which button or form event ends up in this routine?",
+      "command": "drag-lint > drag-lint Callers (dockable)"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-25",
+    "by": "ENGINE",
+    "build": "2.6.0",
+    "surfaceHash": "fd09b023bca61b4fe9af8f06e7dff2f0b7e5cb0b042640b030fc540538797429"
+  }
+}

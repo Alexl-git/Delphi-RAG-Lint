@@ -26,6 +26,7 @@ look thin or stale, see [Maintenance](Maintenance).
 |---|---|
 | **drag-lint Panel (dockable)** | Opens the main dockable tool window. Also under *View > Tool Windows > drag-lint*. |
 | **drag-lint Graph (dockable)** | Opens the graph viewer as a dockable window, so it can sit beside Structure. Also under *View > Tool Windows > drag-lint Graph*. Requires `drag_lint_graph.exe` deployed beside the BPL. |
+| **drag-lint Callers (dockable)** *(index)* | Follows the caret: who calls the routine under it, what it calls, where it is used, and which form events and tests reach it. **Pin** stops following. Also under *View > Tool Windows > drag-lint Callers*. |
 
 ## Everyday actions
 
@@ -264,8 +265,9 @@ rest of that window's information is wanted too:
 |---|---|
 | **drag-lint** | The dockable panel. |
 | **drag-lint Graph** | The dockable graph viewer. |
+| **drag-lint Callers** | The callers view that follows the caret. |
 
-Both are also reachable from the top of the `drag-lint` menu. The plugin removes
+All are also reachable from the top of the `drag-lint` menu. The plugin removes
 any stale entries of the same name on load, so an earlier install cannot leave a
 dead item that calls into an unloaded package.
 

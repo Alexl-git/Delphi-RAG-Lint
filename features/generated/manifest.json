@@ -34994,7 +34994,7 @@
       "status": "experimental",
       "since": "1.70.0-alpha",
       "summary": "Runs every drag-lint command from a stand-alone window, without the IDE plugin",
-      "intro": "Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all). dl-console.exe opens a project, finds its index, lists every command of the engine with one field per parameter, shows the exact command line and runs it. The Charts tab shows the charts of the Reports menu and the project pages, with click to source and save as SVG, PNG, PDF or HTML. The Current file tab shows structure, usages, callers, callees, uses and findings of one unit. --show, --file and --line let another program show an answer or a place in the open window.",
+      "intro": "Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all). dl-console.exe opens a project, finds its index, lists every command of the engine with one field per parameter, shows the exact command line and runs it. The Charts tab shows the charts of the Reports menu and the project pages, with click to source and save as SVG, PNG, PDF or HTML. The Current file tab shows structure, callers and calls, usages, uses and findings of one unit. --show, --file and --line let another program show an answer or a place in the open window.",
       "help": {
         "what": "`dl-console.exe` is a stand-alone window that runs every drag-lint command without the IDE plugin. You open a project, it finds the index database, lists every command of the engine in use with one field per parameter, runs the one you pick and shows its output. A Charts tab draws the same charts as the IDE plugin, a Current file tab shows the structure and the findings of one unit and who uses the symbol at a line. It has pages for the engine settings and the IDE options.",
         "when": "Use it when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all) or do not want to type command lines. It is also the quickest way to try a verb and see which flags it takes.",
@@ -35063,6 +35063,67 @@
         "by": "ENGINE",
         "build": "2.3.0",
         "surfaceHash": "48010085445d6ecbe44a975bad821a04b4983666d074ab8c506dc7bfcc3c363b"
+      }
+    },
+    {
+      "id": "drag-lint-callers-dockable",
+      "title": "drag-lint Callers (dockable)",
+      "group": "editor-integration",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.8.0",
+      "summary": "A dockable window that follows the caret and shows who calls the routine under it, what it calls and where it is used",
+      "intro": "Read this when you want to see the callers of the routine you are in without asking each time. Choose drag-lint > drag-lint Callers (dockable); the window follows the caret, and one click on a row opens the line. Pin keeps it on one symbol.",
+      "help": {
+        "what": "The window shows the symbol under the caret: its callers as a tree that opens level by level, what it calls, every use, and the form events and tests that lead to it. It asks when the caret rests and never holds the editor. It says when a file is not indexed, when the index is older than the source, and when a name means several symbols.",
+        "when": "Use it while you read or change code and want to know at each routine who depends on it. For one question with a full list, use Find Usages.",
+        "example": "Choose drag-lint > drag-lint Callers (dockable) and put the caret in a routine. Open a caller with the + to see its callers, down to the form event. Click a row to open the line. Press Pin before you walk through the callers, and Unpin to follow the caret again."
+      },
+      "wikiPage": "drag-lint-Callers-dockable",
+      "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > drag-lint Callers (dockable)",
+          "steps": ["Choose drag-lint > drag-lint Callers (dockable)", "Put the caret in a routine: its callers and calls appear", "Click a row to open the line; press Pin to stay on the symbol"]
+        },
+        {
+          "type": "tool-window",
+          "path": "View > Tool Windows > drag-lint Callers",
+          "steps": ["Choose View > Tool Windows > drag-lint Callers", "The same window opens"]
+        },
+        {
+          "type": "lsp",
+          "method": "draglint/callView"
+        },
+        {
+          "type": "lsp",
+          "method": "draglint/callViewLevel"
+        },
+        {
+          "type": "lsp",
+          "method": "draglint/callViewUses"
+        },
+        {
+          "type": "lsp",
+          "method": "draglint/callViewReach"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I see who calls the routine under the cursor while I edit?",
+          "command": "drag-lint > drag-lint Callers (dockable)"
+        },
+        {
+          "ask": "Which button or form event ends up in this routine?",
+          "command": "drag-lint > drag-lint Callers (dockable)"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "fd09b023bca61b4fe9af8f06e7dff2f0b7e5cb0b042640b030fc540538797429"
       }
     },
     {

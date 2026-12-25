@@ -17943,6 +17943,14 @@
       "about": "Documents every public declaration in every indexed unit, with no project scope"
     },
     {
+      "path": "drag-lint > drag-lint Callers (dockable)",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "drag-lint-callers-dockable",
+      "title": "drag-lint Callers (dockable)",
+      "about": "A dockable window that follows the caret and shows who calls the routine under it, what it calls and where it is used"
+    },
+    {
       "path": "drag-lint > Reports",
       "group": "Diagrams and charts",
       "groupId": "diagrams-charts",
