@@ -1628,8 +1628,8 @@
     "version": "2.5.0"
   },
   "features/v156-oob-rules.md": {
-    "hash": "af0d20792f249f1e1c3cde43be6f59090e47fc2244ba835449b374f9791008e1",
-    "version": "2.5.0"
+    "hash": "bbb792e5344b204a677981d17674fa6c6b37892956eba346b5fb84fd31a6c852",
+    "version": "2.6.0"
   },
   "features/v167-datamod2-rules.md": {
     "hash": "cdb055656220221b997e5716ce67a3e603deda56a21b76704f653e8f0c71156c",
@@ -1684,8 +1684,8 @@
     "version": "2.5.0"
   },
   "features/v169-rch2-rules.md": {
-    "hash": "2e6dadfbd9bc2b92ceefdca8b56c4de3afad424e6277d7ed382c08759b47a7ed",
-    "version": "2.5.0"
+    "hash": "1fcfac3954093381c98c428a0a41fdfa09e145c07996b956ea8ba706b17d242b",
+    "version": "2.6.0"
   },
   "features/v169-sonar-3.md": {
     "hash": "62600ccaedd5ab92dad1c3455b63a72ee7f3149a55576ee7f6258b3306e1ab98",
