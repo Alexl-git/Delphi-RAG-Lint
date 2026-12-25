@@ -238,8 +238,9 @@ end;
 procedure TShape.Choices(pFlag: Boolean; pList: TStringList);
 begin
   FText:= IfThen(pList <> nil, pList.Text, ''); //~T:ifthen-both
-  Take(IfThen(pFlag, pList.Count, 0)); //~V:ifthen-both
-  Take(System.Math.IfThen(pFlag, 0, pList.Count)); //~V:ifthen-both
+  Take(IfThen(pFlag, pList.Add('a'), 0)); //~V:ifthen-both
+  Take(System.Math.IfThen(pFlag, 0, pList.Add('b'))); //~V:ifthen-both
+  Take(IfThen(pFlag, pList.Count, 0)); //~N:ifthen-both
   FText:= IfThen(pFlag, 'yes', 'no'); //~N:ifthen-both
 end;
 
