@@ -1,0 +1,37 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV280sibling28CacheLimitTest.V280sibling28CacheCheck
+	.foreign_names_kept
+	.indexed
+	.limit_kept
+	.locked_folder_is_left
+	.newest_kept_oldest_gone
+	.next_sweep_runs
+	.no_second_sweep_at_once
+	.old_temp_gone
+	.says_nothing
+	.used_entry_is_new_again
+@TDLTV280sibling28DeclaredPeersTest.V280sibling28Check
+	.D1 --shared-db AppB: UsedByB is not reported, UsedByNone is
+	.D2 --shared-db AppB: named as asked
+	.G1 AppB of the same project group: UsedByB is not reported, UsedByNone is
+	.G2 AppB of the same project group: named as asked, with one use
+	.G3 the index of a group project cannot be opened: named
+	.H1 AppB named on the dl:shared header: UsedByB is not reported, UsedByNone is
+	.H2 AppB named on the dl:shared header: named as asked
+	.H3 a database the header does not name is not asked
+	.S1 alone: UsedByB and UsedByNone are reported
+	.S2 AppB in the folder, not declared: the findings are those of S1
+	.S3 AppB in the folder, not declared: no index is named as asked
+	.S4 a stale AppB in the folder, not declared: the findings are those of S1, nothing is withheld
+@TDLTV280sibling28FormsTest.V280sibling28FormCheck
+	.class_other_case_opens
+	.damaged_named
+	.fix_keeps_bytes
+	.never_reported
+	.other_case_opens
+	.resource_same
+	.stream_same
+	.text_reported
+	.with_block_opens
+	.with_list_opens

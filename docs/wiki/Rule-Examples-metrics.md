@@ -258,7 +258,7 @@ type
 
 Class response set is too large (RFC)
 
-The more routines a class can set off, the more paths a test has to cover and a reader has to follow.
+The more routines a class can set off, the more paths a test has to cover and a reader has to follow. The number is the methods of the class plus the different routine names they call, with or without parentheses (`N := List.Total;` counts since 2.8). Reading a property is not a call.
 
 Default: ON, info.
 

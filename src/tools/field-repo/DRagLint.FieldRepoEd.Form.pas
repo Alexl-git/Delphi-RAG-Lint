@@ -100,14 +100,15 @@ uses
   System.UITypes,
   Vcl.Controls,
   Vcl.Dialogs,
+  DragLint.Plugin.WindowFit,
   DRagLint.UI.Theme,
   DRagLint.FieldRepo.TextBackup;
 
 const
   CAPTION_TEXT = 'drag-lint field repository';
-  FORM_WIDTH = 1000;
+  FORM_WIDTH = 1080;  // the seven buttons of the Reconcile tab fit
   FORM_HEIGHT = 640;
-  BTN_WIDTH = 120;
+  BTN_WIDTH = 128;
   BTN_PAD = 4;
   BTN_GAP = 8;
   BTN_COUNT = 5;
@@ -130,11 +131,11 @@ end;
 
 constructor TRepoEditorForm.CreateEditor(pOwner: TComponent);
 begin
-  inherited CreateNew(pOwner);
+  inherited CreateScaledNew(pOwner, 0);
   TDLTheme.ApplyToForm(Self); { EXETHEME25: before the tabs are built, so they inherit it }
   Caption := CAPTION_TEXT;
-  Width := FORM_WIDTH;
-  Height := FORM_HEIGHT;
+  Width := ScaleToFont(Self, FORM_WIDTH);
+  Height := ScaleToFont(Self, FORM_HEIGHT);
   Position := poScreenCenter;
   KeyPreview := True;
   OnKeyDown := FormKeyDown;
@@ -157,7 +158,7 @@ procedure TRepoEditorForm.BuildChrome;
     Btn := TButton.Create(pPanel);  // dl:ok object-leak@2c5c -- owned by pPanel, freed with the form
     Btn.Parent := pPanel;
     Btn.Caption := pCaption;
-    Btn.SetBounds(pIndex * BTN_WIDTH, BTN_PAD, BTN_WIDTH - BTN_GAP, TOOLBAR_HEIGHT - BTN_GAP);
+    PlaceAt(Btn, pIndex * BTN_WIDTH, BTN_PAD, BTN_WIDTH - BTN_GAP, TOOLBAR_HEIGHT - BTN_GAP);
     Btn.OnClick := pHandler;
   end;
 var
@@ -166,7 +167,7 @@ begin
   Bar := TPanel.Create(Self);
   Bar.Parent := Self;
   Bar.Align := alTop;
-  Bar.Height := TOOLBAR_HEIGHT;
+  Bar.Height := ScaleToFont(Self, TOOLBAR_HEIGHT);
   Bar.BevelOuter := bvNone;
   AddButton('Open...', 0, Bar, OpenClick);
   AddButton('Reload', 1, Bar, ReloadClick);
@@ -175,7 +176,7 @@ begin
   AddButton('Restore from text...', BTN_RESTORE, Bar, RestoreClick);
   FStatus := TLabel.Create(Bar);
   FStatus.Parent := Bar;
-  FStatus.SetBounds(BTN_WIDTH * BTN_COUNT + BTN_GAP, STATUS_TOP, STATUS_WIDTH, STATUS_HEIGHT);
+  PlaceAt(FStatus, BTN_WIDTH * BTN_COUNT + BTN_GAP, STATUS_TOP, STATUS_WIDTH, STATUS_HEIGHT);
   FPages := TPageControl.Create(Self);
   FPages.Parent := Self;
   FPages.Align := alClient;

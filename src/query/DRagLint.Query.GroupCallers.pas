@@ -61,6 +61,8 @@ type
     StaleFiles: Integer;
     /// <summary>An older drag-lint wrote it: links can be missing.</summary>
     IsOlder: Boolean;
+    /// <summary>Why it holds only a part of its files: no index run has ever completed it, or the last one was stopped; ''.</summary>
+    Unfinished: string;
     /// <summary>It declares the symbol (for a project: the unit is compiled into it).</summary>
     IsDeclaring: Boolean;
     /// <summary>Different callers.</summary>
@@ -187,7 +189,7 @@ function GroupCallersToView(const pReport: TGroupCallersReport): TJSONObject;
 /// <param name="pReport">The answer.</param>
 /// <returns>A new object the caller owns: group, asked, complete, notice, targets [{name, signature, kind, file, line, overloads, declaredIn,
 /// callers {total, rows [{name, file, line, sites, how, sure, via, indexes, db, id}]}}], indexes [{name, kind, db, state, reason, repair,
-/// staleFiles, olderIndex, declares, callers, unbound, withoutLibrary}].</returns>
+/// staleFiles, olderIndex, unfinished (why; '' = complete), declares, callers, unbound, withoutLibrary}].</returns>
 function GroupCallersToJson(const pReport: TGroupCallersReport): TJSONObject;
 
 /// <summary>The answer as text; it ends in a line that says how many indexes answered.</summary>
@@ -204,6 +206,7 @@ uses
   System.Generics.Defaults,
   DRagLint.Core.Versions,  // dl:unit DRagLint.Core.Versions accepted -- the key of the index fingerprint is the engine's, one declaration
   DRagLint.Index.Freshness,
+  DRagLint.Query.UnfinishedIndex,
   DRagLint.Query.UsageScope,
   DRagLint.Storage.IndexAge,
   DRagLint.Storage.Schema,  // dl:unit DRagLint.Storage.Schema accepted -- the oldest schema the engine reads is declared there
@@ -323,6 +326,7 @@ begin
       Exit;
     end;
     pRow.IsOlder:= IsOlderIndex(StrToIntDef(Store.GetMetaValue(SCHEMA_KEY), 0), Store.GetMetaValue(INDEXER_FINGERPRINT_META_KEY));
+    pRow.Unfinished:= UnfinishedReason(Store, pRow.Member.DbPath);
     { the library's files change with an installation, not with an edit }
     if not pRow.Member.IsLibrary then
       pRow.StaleFiles:= ProbeIndexFreshness(Store, 0).Changed;
@@ -341,11 +345,14 @@ begin
   Result:= '';
   if pRow.State <> gisAnswered then
     Exit(STATE_TEXTS[pRow.State] + (if pRow.Reason = '' then '' else ' (' + pRow.Reason + ')') + ', no answer from it');
+  if pRow.Unfinished <> '' then
+    Result:= Format('UNFINISHED: %s, so files are missing from it', [pRow.Unfinished]);
   if pRow.StaleFiles > 0 then
-    Result:= Format('STALE: %d file(s) changed since it was built', [pRow.StaleFiles]);
+    Result:= Result + (if Result = '' then '' else '; ') + Format('STALE: %d file(s) changed since it was built', [pRow.StaleFiles]);
   if pRow.IsOlder then
     Result:= Result + (if Result = '' then '' else '; ') + 'OLDER: built by an older drag-lint, links can be missing';
 end;
+
 { What the place means; the name of it becomes the question. }
 procedure TGroupAsker.ReadPlace;
 begin
@@ -647,7 +654,7 @@ end;
 
 function TGroupIndexRow.IsComplete: Boolean;
 begin
-  Result:= (State = gisAnswered) and (StaleFiles = 0) and not IsOlder and not IsWithoutLibrary;
+  Result:= (State = gisAnswered) and (StaleFiles = 0) and (Unfinished = '') and not IsOlder and not IsWithoutLibrary;
 end;
 
 function TGroupCallersReport.IsComplete: Boolean;
@@ -734,6 +741,7 @@ begin
       Index.AddPair('remark', Row.Member.Remark);
     Index.AddPair('staleFiles', TJSONNumber.Create(Row.StaleFiles));
     Index.AddPair('olderIndex', TJSONBool.Create(Row.IsOlder));
+    Index.AddPair('unfinished', Row.Unfinished);
     Index.AddPair('declares', TJSONBool.Create(Row.IsDeclaring));
     if Row.Member.IsLibrary then
       Continue;

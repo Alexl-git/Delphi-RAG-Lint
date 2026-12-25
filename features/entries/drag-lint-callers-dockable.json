@@ -8,7 +8,7 @@
   "summary": "A dockable window that follows the caret and shows who calls the routine under it, what it calls and where it is used",
   "intro": "Read this when you want to see the callers of the routine you are in without asking each time. Choose drag-lint > drag-lint Callers (dockable); the window follows the caret, and one click on a row opens the line. Pin keeps it on one symbol.",
   "help": {
-    "what": "The window shows the symbol under the caret: its callers as a tree that opens level by level, what it calls, every use, and the form events and tests that lead to it. It asks when the caret rests and never holds the editor. It says when a file is not indexed, when the index is older than the source, and when a name means several symbols. When the manifest has a group with the project, one more branch lists the callers in every project of that group.",
+    "what": "The window shows the symbol under the caret: its callers as a tree that opens level by level, what it calls, every use, and the form events and tests that lead to it. It asks when the caret rests and never holds the editor. It says when a file is not indexed, when the index is older than the source, and when a name means several symbols. When the manifest has a group with the project, one more branch lists the callers in every project of that group. When it also declares a protocol, a command constant, the routine that sends it and its handler get the branches Sent by and Handled by, with the places in the other program.",
     "when": "Use it while you read or change code and want to know at each routine who depends on it. For one question with a full list, use Find Usages.",
     "example": "Choose drag-lint > drag-lint Callers (dockable) and put the caret in a routine. Open a caller with the + to see its callers, down to the form event. Click a row to open the line. Press Pin before you walk through the callers, and Unpin to follow the caret again."
   },
@@ -43,12 +43,20 @@
     {
       "type": "lsp",
       "method": "draglint/callViewGroup"
+    },
+    {
+      "type": "lsp",
+      "method": "draglint/callViewBorder"
     }
   ],
   "audience": "both",
   "questions": [
     {
       "ask": "How do I see who calls the routine under the cursor while I edit?",
+      "command": "drag-lint > drag-lint Callers (dockable)"
+    },
+    {
+      "ask": "Which routine of the other program handles the command I send here?",
       "command": "drag-lint > drag-lint Callers (dockable)"
     },
     {
@@ -60,6 +68,6 @@
     "date": "2026-12-25",
     "by": "ENGINE",
     "build": "2.6.0",
-    "surfaceHash": "41f3a52a44a36a2bf5ad446f8ebccc61fb585700d48e8f8f702393d55b20f5d6"
+    "surfaceHash": "9ea4fa989bebf5d442ddd910c9f4e806a6daaa899b3c749948a7ee2f12ca319b"
   }
 }

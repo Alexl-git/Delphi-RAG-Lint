@@ -4,7 +4,8 @@ unit DLT.V260fpfix263.PrivateAndForms;
 /// rest of the unit uses; dfm-component-unused is silent for a column of a view in a view repository, an image
 /// collection item, a controller that acts by existing, and a component another project that compiles the same form
 /// uses.</summary>
-/// <remarks>Two program projects, One and Two, share uShared.pas / .dfm. The platform library (read only) places the
+/// <remarks>Two program projects, One and Two, share uShared.pas / .dfm and are in one project group (2.8: an index
+/// that only lies in the same folder is not asked). The platform library (read only) places the
 /// DevExpress classes.</remarks>
 
 interface
@@ -57,6 +58,8 @@ begin
   FKit:= TFixtureKit.Create;
   FKit.PutProject('One.dproj', 'One.dpr');
   FKit.PutProject('Two.dproj', 'Two.dpr');
+  FKit.Put('Both.groupproj', ['<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">', '  <ItemGroup>', '    <Projects Include="One.dproj"/>',
+    '    <Projects Include="Two.dproj"/>', '  </ItemGroup>', '</Project>']);
   FKit.Put('One.dpr', ['program One;', 'uses', '  uShared in ''uShared.pas'' {dmShared: TDataModule},', '  uOne in ''uOne.pas'' {frmOne},',
     '  uClasses in ''uClasses.pas'';', 'begin', '  RunAll;', 'end.']);
   FKit.Put('Two.dpr', ['program Two;', 'uses', '  uShared in ''uShared.pas'' {dmShared: TDataModule},', '  uTwo in ''uTwo.pas'';', 'begin',

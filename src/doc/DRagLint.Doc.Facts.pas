@@ -239,6 +239,11 @@ type
     /// instead, for the writer to report. Never rendered into a doc block.</remarks>
     SkippedCallers : TArray<string>     ;
     CallsTotal     : Integer            ;
+    /// <summary>All names of 'Calls:', sorted; Calls is what is shown of them (SetCallNames).</summary>
+    CallNames      : TArray<string>     ;
+    /// <summary>The names in CallNames that only a library call without parentheses gives (`T:= Now;`). The index
+    /// knows such a call only when it was built with the platform library.</summary>
+    BareLibraryCalls: TArray<string>    ;
     UsedInTotal    : Integer            ;
     /// <summary>E-USE-EDGES-PHASE2 (wave 147): the RESOLVED uses of a property
     /// or field, one entry per enclosing routine, Mode 'r' / 'w' / 'rw'.</summary>
@@ -1134,6 +1139,11 @@ function IsExternalCompletionClause(const pSym: TSymbol): Boolean;
   /// </remarks>
   function DocDisplayCount(ATotal: Integer): Integer;
 
+  /// <summary>Sets the callees of a facts record: the whole list, the part 'Calls:' shows and the total.</summary>
+  /// <param name="AFacts">Changed: CallNames, Calls, CallsTotal.</param>
+  /// <param name="ANames">The names in the order they are shown.</param>
+  procedure SetCallNames(var AFacts: TDocFacts; const ANames: TArray<string>);
+
   /// <summary>THE one indent decision for a managed doc block: the leading
   /// whitespace every `///` line the engine writes for a declaration carries.
   /// The writer (Doc.Document) and the checker (Doc.Drift) both call this, so
@@ -1239,6 +1249,7 @@ uses
   // keeps paying for. CallResolver reaches only Core.Model / Core.Interfaces,
   // so this adds no cycle.
   DRagLint.Index.CallResolver,
+  DRagLint.Index.CallSites, // LibraryCallsWithoutParentheses -- 'Calls:'
   // 1.52 BK-USEEDGES: NewUseDirections only, so 'Used in:' gives an Inc/Dec or var/out
   // argument the direction `usages --rw` gives it. Query.Callers' interface reaches
   // only Core.Model / Core.Interfaces: no cycle.
@@ -1688,6 +1699,13 @@ end;
 function DocDisplayCount(ATotal: Integer): Integer;
 begin
   Result:= if ATotal > 15 then 10 else ATotal;
+end;
+
+procedure SetCallNames(var AFacts: TDocFacts; const ANames: TArray<string>);
+begin
+  AFacts.CallNames := ANames;
+  AFacts.CallsTotal:= Length(ANames);
+  AFacts.Calls     := Copy(ANames, 0, DocDisplayCount(Length(ANames)));
 end;
 
 function EffectiveDocIndent(const ALines: TArray<string>; ADeclLine, ADocStart, ADocEnd: Integer): string;
@@ -5653,15 +5671,22 @@ begin
           if (ResolvedLeaves.IndexOf(LItem) < 0) and (not SameText(LItem, ASym.Name))
              and (not IsCompilerIntrinsic(LItem)) then
             FinalSet.Add(LItem);
+
+        // 4. 2.8: the scan finds a name by its '(' only. A library routine called without one inside an
+        // expression (`T:= Now;`) is a call the index proves. Dotted calls stay out, as in the scan.
+        for var Site: TReference in LibraryCallsWithoutParentheses(AStore, ASym.Id) do
+          if (Site.ReceiverText = '') and (FinalSet.IndexOf(Site.NameText) < 0) and
+             (ResolvedLeaves.IndexOf(Site.NameText) < 0) and not IsCompilerIntrinsic(Site.NameText) then
+          begin
+            FinalSet.Add(Site.NameText);
+            Result.BareLibraryCalls:= Result.BareLibraryCalls + [Site.NameText];
+          end;
       finally
         CallSet.Free;
       end;
 
       Inc(GBCallsScan, BTick - TCe);
-      Result.CallsTotal:= FinalSet.Count;
-      var ShownC: Integer:= DocDisplayCount(FinalSet.Count);
-      SetLength(Result.Calls, ShownC);
-      for var J:= 0 to ShownC - 1 do Result.Calls[J]:= FinalSet[J];
+      SetCallNames(Result, FinalSet.ToStringArray);
     finally
       ResolvedLeaves.Free;
       FinalSet.Free;

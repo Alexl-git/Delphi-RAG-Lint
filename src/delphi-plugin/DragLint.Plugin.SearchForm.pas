@@ -34,10 +34,24 @@ uses
   DragLint.Plugin.SearchParse, // dl:unit DragLint.Plugin.SearchParse accepted -- SEARCH_SCOPE_DEFAULT is the scope an out-of-range index falls back to; it travels with the parser that maps a scope index to its word
   DragLint.Plugin.HoverForm, DragLint.Plugin.DbResolver, DragLint.Plugin.Settings,
   DragLint.Plugin.ExeResolver, // dl:unit DragLint.Plugin.ExeResolver accepted -- ENGINE_NOT_FOUND_MSG is the text the resolver refusal is reported with; it travels with the resolver
-  DragLint.Plugin.UsagesForm, DragLint.Plugin.WindowFit;
+  DragLint.Plugin.UsagesForm, DragLint.Plugin.WindowFit; // dl:unit DragLint.Plugin.WindowFit accepted -- the measures of every window built in code
 const
   USAGES_STALL_MS = 30000;
   SEARCH_STALL_MS = 15000;
+  { pixels at 96 dpi: the columns, the combos and buttons (at least), the rows }
+  FIRST_COL_W    = 90;
+  NAME_COL_W     = 280;
+  LOCATION_COL_W = 480; { a full path }
+  KIND_W         = 90;
+  FILTER_W       = 110;
+  OPTION_W       = 100;
+  SOURCE_W       = 90;
+  CHECK_W        = 90;
+  BUTTON_W       = 70;
+  ROW_H          = 28;
+  ROW_EXTRA      = 10;
+  STATUS_H       = 18;
+  STATUS_EXTRA   = 4;
 
 type
   TSearchHandler = class(TComponent)
@@ -129,11 +143,15 @@ procedure TSearchHandler.RebuildColumns;
   var col: TListColumn;
   begin
     FList.Columns.Clear;
-    col:= FList.Columns.Add; col.Caption:= A; col.Width:= FList.ScaleValue(90);
-    col:= FList.Columns.Add; col.Caption:= B; col.Width:= FList.ScaleValue(280);
+    col:= FList.Columns.Add;
+    col.Caption:= A;
+    col.Width:= FList.ScaleValue(FIRST_COL_W);
+    col:= FList.Columns.Add;
+    col.Caption:= B;
+    col.Width:= FList.ScaleValue(NAME_COL_W);
     col:= FList.Columns.Add;
     col.Caption:= C;
-    col.Width:= FList.ScaleValue(480); { Location is a full path }
+    col.Width:= FList.ScaleValue(LOCATION_COL_W);
   end;
 begin
   if CurrentKind = 'Symbol' then Cols('Kind', 'Name', 'Location')
@@ -306,26 +324,68 @@ begin
   H:= TSearchHandler.Create(AOwner);
 
   // toolbar row
-  Pnl:= TPanel.Create(AOwner); Pnl.Parent:= AParent; Pnl.Align:= alTop; Pnl.BevelOuter:= bvNone;
-  H.FKind:= TComboBox.Create(AOwner); H.FKind.Parent:= Pnl; H.FKind.Align:= alLeft; H.FKind.Style:= csDropDownList;
-  H.FKind.Items.Add('Symbol'); H.FKind.Items.Add('Text'); H.FKind.Items.Add('Usages'); H.FKind.ItemIndex:= 0;
-  FitCombo(H.FKind, 90);
-  Pnl.Height:= FitHeight(H.FKind, 28, 10);
+  Pnl:= TPanel.Create(AOwner);
+  Pnl.Parent:= AParent;
+  Pnl.Align:= alTop;
+  Pnl.BevelOuter:= bvNone;
+  H.FKind:= TComboBox.Create(AOwner);
+  H.FKind.Parent:= Pnl;
+  H.FKind.Align:= alLeft;
+  H.FKind.Style:= csDropDownList;
+  H.FKind.Items.Add('Symbol');
+  H.FKind.Items.Add('Text');
+  H.FKind.Items.Add('Usages');
+  H.FKind.ItemIndex:= 0;
+  FitCombo(H.FKind, KIND_W);
+  Pnl.Height:= FitHeight(H.FKind, ROW_H, ROW_EXTRA);
   H.FKind.OnChange:= H.KindChange;
-  H.FAdvChk:= TCheckBox.Create(AOwner); H.FAdvChk.Parent:= Pnl; H.FAdvChk.Align:= alRight; H.FAdvChk.Caption:= 'Advanced'; H.FAdvChk.Width:= FitWidth(H.FAdvChk, [H.FAdvChk.Caption], 90, CHECK_EXTRA); H.FAdvChk.OnClick:= H.AdvChange;
-  H.FBtn:= TButton.Create(AOwner); H.FBtn.Parent:= Pnl; H.FBtn.Align:= alRight; H.FBtn.Caption:= 'Search'; H.FBtn.Width:= FitWidth(H.FBtn, [H.FBtn.Caption], 70, BUTTON_EXTRA); H.FBtn.OnClick:= H.BtnClick;
-  H.FQuery:= TEdit.Create(AOwner); H.FQuery.Parent:= Pnl; H.FQuery.Align:= alClient; H.FQuery.TextHint:= 'type, then Enter';
-  H.FQuery.OnKeyDown:= H.QueryKeyDown; H.FQuery.OnChange:= H.QueryChange;
+  H.FAdvChk:= TCheckBox.Create(AOwner);
+  H.FAdvChk.Parent:= Pnl;
+  H.FAdvChk.Align:= alRight;
+  H.FAdvChk.Caption:= 'Advanced';
+  H.FAdvChk.Width:= FitWidth(H.FAdvChk, [H.FAdvChk.Caption], CHECK_W, CHECK_EXTRA);
+  H.FAdvChk.OnClick:= H.AdvChange;
+  H.FBtn:= TButton.Create(AOwner);
+  H.FBtn.Parent:= Pnl;
+  H.FBtn.Align:= alRight;
+  H.FBtn.Caption:= 'Search';
+  H.FBtn.Width:= FitWidth(H.FBtn, [H.FBtn.Caption], BUTTON_W, BUTTON_EXTRA);
+  H.FBtn.OnClick:= H.BtnClick;
+  H.FQuery:= TEdit.Create(AOwner);
+  H.FQuery.Parent:= Pnl;
+  H.FQuery.Align:= alClient;
+  H.FQuery.TextHint:= 'type, then Enter';
+  H.FQuery.OnKeyDown:= H.QueryKeyDown;
+  H.FQuery.OnChange:= H.QueryChange;
 
   // advanced row (hidden by default)
-  H.FAdvPanel:= TPanel.Create(AOwner); H.FAdvPanel.Parent:= AParent; H.FAdvPanel.Align:= alTop; H.FAdvPanel.Height:= Pnl.Height; H.FAdvPanel.BevelOuter:= bvNone; H.FAdvPanel.Visible:= False;
-  H.FKindFilter:= TComboBox.Create(AOwner); H.FKindFilter.Parent:= H.FAdvPanel; H.FKindFilter.Align:= alLeft; H.FKindFilter.Style:= csDropDownList;
+  H.FAdvPanel:= TPanel.Create(AOwner);
+  H.FAdvPanel.Parent:= AParent;
+  H.FAdvPanel.Align:= alTop;
+  H.FAdvPanel.Height:= Pnl.Height;
+  H.FAdvPanel.BevelOuter:= bvNone;
+  H.FAdvPanel.Visible:= False;
+  H.FKindFilter:= TComboBox.Create(AOwner);
+  H.FKindFilter.Parent:= H.FAdvPanel;
+  H.FKindFilter.Align:= alLeft;
+  H.FKindFilter.Style:= csDropDownList;
   for var s in ['Any','Method','Type/Class','Field/Var','Const','Property','Unit'] do H.FKindFilter.Items.Add(s);
-  H.FKindFilter.ItemIndex:= 0; H.FKindFilter.OnChange:= H.AdvControlChange;
-  H.FTextMode:= TComboBox.Create(AOwner); H.FTextMode.Parent:= H.FAdvPanel; H.FTextMode.Align:= alLeft; H.FTextMode.Style:= csDropDownList;
-  for var s in ['Phrase','Substring','Any-word'] do H.FTextMode.Items.Add(s); H.FTextMode.ItemIndex:= 0; H.FTextMode.OnChange:= H.AdvControlChange;
-  H.FTextSource:= TComboBox.Create(AOwner); H.FTextSource.Parent:= H.FAdvPanel; H.FTextSource.Align:= alLeft; H.FTextSource.Style:= csDropDownList;
-  for var s in ['All','pas','dfm','sql'] do H.FTextSource.Items.Add(s); H.FTextSource.ItemIndex:= 0; H.FTextSource.OnChange:= H.AdvControlChange;
+  H.FKindFilter.ItemIndex:= 0;
+  H.FKindFilter.OnChange:= H.AdvControlChange;
+  H.FTextMode:= TComboBox.Create(AOwner);
+  H.FTextMode.Parent:= H.FAdvPanel;
+  H.FTextMode.Align:= alLeft;
+  H.FTextMode.Style:= csDropDownList;
+  for var s in ['Phrase','Substring','Any-word'] do H.FTextMode.Items.Add(s);
+  H.FTextMode.ItemIndex:= 0;
+  H.FTextMode.OnChange:= H.AdvControlChange;
+  H.FTextSource:= TComboBox.Create(AOwner);
+  H.FTextSource.Parent:= H.FAdvPanel;
+  H.FTextSource.Align:= alLeft;
+  H.FTextSource.Style:= csDropDownList;
+  for var s in ['All','pas','dfm','sql'] do H.FTextSource.Items.Add(s);
+  H.FTextSource.ItemIndex:= 0;
+  H.FTextSource.OnChange:= H.AdvControlChange;
   H.FScope:= TComboBox.Create(AOwner);
   H.FScope.Parent:= H.FAdvPanel;
   H.FScope.Align:= alLeft;
@@ -333,18 +393,44 @@ begin
   for var s in ['This symbol','Project','Group','Everywhere'] do H.FScope.Items.Add(s);
   H.FScope.ItemIndex:= SEARCH_SCOPE_DEFAULT;
   H.FScope.OnChange:= H.AdvControlChange;
-  H.FWidth:= TComboBox.Create(AOwner); H.FWidth.Parent:= H.FAdvPanel; H.FWidth.Align:= alLeft; H.FWidth.Style:= csDropDownList;
-  for var s in ['Narrow','Wide','Very wide'] do H.FWidth.Items.Add(s); H.FWidth.ItemIndex:= 0; H.FWidth.OnChange:= H.AdvControlChange;
-  FitCombo(H.FKindFilter, 110); FitCombo(H.FTextMode, 100); FitCombo(H.FTextSource, 90); FitCombo(H.FScope, 100); FitCombo(H.FWidth, 100);
+  H.FWidth:= TComboBox.Create(AOwner);
+  H.FWidth.Parent:= H.FAdvPanel;
+  H.FWidth.Align:= alLeft;
+  H.FWidth.Style:= csDropDownList;
+  for var s in ['Narrow','Wide','Very wide'] do H.FWidth.Items.Add(s);
+  H.FWidth.ItemIndex:= 0;
+  H.FWidth.OnChange:= H.AdvControlChange;
+  FitCombo(H.FKindFilter, FILTER_W);
+  FitCombo(H.FTextMode, OPTION_W);
+  FitCombo(H.FTextSource, SOURCE_W);
+  FitCombo(H.FScope, OPTION_W);
+  FitCombo(H.FWidth, OPTION_W);
 
   // status + grid
-  H.FStatus:= TLabel.Create(AOwner); H.FStatus.Parent:= AParent; H.FStatus.Align:= alBottom; H.FStatus.Layout:= tlCenter; H.FStatus.AutoSize:= False; H.FStatus.EllipsisPosition:= epEndEllipsis; H.FStatus.Height:= FitHeight(H.FStatus, 18, 4); H.FStatus.Caption:= 'Type to search.';
-  H.FList:= TListView.Create(AOwner); H.FList.Parent:= AParent; H.FList.Align:= alClient; H.FList.ViewStyle:= vsReport; H.FList.ReadOnly:= True; H.FList.RowSelect:= True; H.FList.HideSelection:= False;
+  H.FStatus:= TLabel.Create(AOwner);
+  H.FStatus.Parent:= AParent;
+  H.FStatus.Align:= alBottom;
+  H.FStatus.Layout:= tlCenter;
+  H.FStatus.AutoSize:= False;
+  H.FStatus.EllipsisPosition:= epEndEllipsis;
+  H.FStatus.Height:= FitHeight(H.FStatus, STATUS_H, STATUS_EXTRA);
+  H.FStatus.Caption:= 'Type to search.';
+  H.FList:= TListView.Create(AOwner);
+  H.FList.Parent:= AParent;
+  H.FList.Align:= alClient;
+  H.FList.ViewStyle:= vsReport;
+  H.FList.ReadOnly:= True;
+  H.FList.RowSelect:= True;
+  H.FList.HideSelection:= False;
   H.FList.OnDblClick:= H.ListActivate;
 
-  H.FDebounce:= TTimer.Create(H); H.FDebounce.Interval:= 300; H.FDebounce.Enabled:= False; H.FDebounce.OnTimer:= H.DebounceFired;
+  H.FDebounce:= TTimer.Create(H);
+  H.FDebounce.Interval:= 300;
+  H.FDebounce.Enabled:= False;
+  H.FDebounce.OnTimer:= H.DebounceFired;
 
-  H.Reconfigure; H.RebuildColumns;
+  H.Reconfigure;
+  H.RebuildColumns;
 end;
 
 end.

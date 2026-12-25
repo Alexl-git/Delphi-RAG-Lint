@@ -17,6 +17,7 @@ lint\DRagLint.Lint.AncestorNotInProject.pas	1	a reader over the bytes of ReadFor
 lsp\DRagLint.LSP.Proxy.pas	1	appends to the trace file
 pipemod\DRagLint.PipeMod.CsvText.pas	1	table data; the job names a table it cannot read
 pipemod\DRagLint.PipeMod.ModuleMain.pas	1	table data; the job names a table it cannot read
+refactor\DRagLint.Refactor.FontReplace.pas	1	a probe before the write: the file is opened alone for writing and closed; its text comes from the shared reader
 sql\DRagLint.FieldRepo.DfmWrite.pas	1	a probe before the write; the bytes were compared through the shared reader one line above
 sql\DRagLint.PipeMod.Job.pas	3	journal and log of a job, written by the job itself
 storage\DRagLint.Storage.FileMembership.pas	1	the header of an index database

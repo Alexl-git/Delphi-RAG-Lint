@@ -121,12 +121,14 @@ begin
       'SELECT r.id AS id, r.name_text AS name_text, r.start_line AS call_line, p.name AS owner_name,' + sLineBreak +
       '       p.start_line AS owner_line, pf.path AS owner_path, t.id AS tid, tf.path AS tpath, t.start_line AS tline' + sLineBreak +
       '  FROM refs r' + sLineBreak +
-      '  LEFT JOIN call_edges ce ON ce.ref_id = r.id' + sLineBreak +
+      '  LEFT JOIN call_edges ce ON ce.ref_id = r.id AND ' + Index.CallsOnlySql('ce') + sLineBreak +
       '  LEFT JOIN symbols t ON t.id = ce.target_symbol_id' + sLineBreak +
       '  LEFT JOIN files tf ON tf.id = t.file_id' + sLineBreak +
       '  LEFT JOIN symbols p ON p.id = t.parent_id' + sLineBreak +
       '  LEFT JOIN files pf ON pf.id = p.file_id' + sLineBreak +
-      ' WHERE r.enclosing_symbol_id = ' + Sel.Id.ToString + ' AND r.kind = ''call''' + sLineBreak +
+      ' WHERE r.enclosing_symbol_id = ' + Sel.Id.ToString + ' AND ' + Index.CallSitesSql('r') + sLineBreak +
+      { a property is no step of its own, although a method runs for it }
+      '   AND (r.kind = ''call'' OR t.id IS NULL OR COALESCE(r.symbol_id, t.id) = t.id)' + sLineBreak +
       ' ORDER BY r.start_line, r.start_col, r.id');
     var Hidden:= 0;
     var Unresolved:= 0;

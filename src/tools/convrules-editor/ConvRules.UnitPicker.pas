@@ -143,6 +143,7 @@ type
 implementation
 
 uses
+  DragLint.Plugin.WindowFit,
   DRagLint.UI.Theme,
   System.StrUtils
   , System.Math
@@ -187,15 +188,15 @@ end;
 
 constructor TUnitPickerForm.Create(AOwner: TComponent);
 begin
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner, 0);
   TDLTheme.ApplyToForm(Self);
   BuildUI;
 end;
 
 procedure TUnitPickerForm.BuildUI;
 begin
-  Width      := FORM_WIDTH;
-  Height     := FORM_HEIGHT;
+  Width      := ScaleToFont(Self, FORM_WIDTH);
+  Height     := ScaleToFont(Self, FORM_HEIGHT);
   Position   := poOwnerFormCenter;
   BorderStyle:= bsSizeable;
   OnResize   := FormResized;
@@ -219,21 +220,22 @@ begin
   Pnl:= TPanel.Create(Self);
   Pnl.Parent    := Self;
   Pnl.Align     := alTop;
-  Pnl.Height    := TOP_H;
+  Pnl.Height    := ScaleToFont(Self, TOP_H);
   Pnl.BevelOuter:= bvNone;
 
   FLblPlat:= TLabel.Create(Self);
   FLblPlat.Parent:= Pnl;
-  FLblPlat.SetBounds(MARGIN, ROW_PLAT_Y, FORM_WIDTH - HALF * MARGIN, LBL_H);
+  PlaceAt(FLblPlat, MARGIN, ROW_PLAT_Y, FORM_WIDTH - HALF * MARGIN, LBL_H);
 
   LblUnit:= TLabel.Create(Self);
   LblUnit.Parent := Pnl;
-  LblUnit.SetBounds(MARGIN, ROW_EDIT_Y + LBL_DY, LBL_W, LBL_H);
+  PlaceAt(LblUnit, MARGIN, ROW_EDIT_Y + LBL_DY, LBL_W, LBL_H);
   LblUnit.Caption:= 'Unit:';
 
   FEdit:= TEdit.Create(Self);
   FEdit.Parent    := Pnl;
-  FEdit.SetBounds(FIELD_X, ROW_EDIT_Y, Pnl.Width - FIELD_X - MARGIN, FIELD_H);
+  PlaceAt(FEdit, FIELD_X, ROW_EDIT_Y, FIELD_X, FIELD_H);
+  FEdit.Width     := Pnl.Width - ScaleToFont(Self, FIELD_X + MARGIN);
   FEdit.Anchors   := [akLeft, akTop, akRight];
   FEdit.Hint      := 'The unit name. Typing narrows both lists (any part of the name, any case).';
   FEdit.ShowHint  := True;
@@ -243,12 +245,13 @@ begin
 
   LblSrch:= TLabel.Create(Self);
   LblSrch.Parent := Pnl;
-  LblSrch.SetBounds(MARGIN, ROW_SRCH_Y + LBL_DY, LBL_W, LBL_H);
+  PlaceAt(LblSrch, MARGIN, ROW_SRCH_Y + LBL_DY, LBL_W, LBL_H);
   LblSrch.Caption:= 'Search:';
 
   FSearch:= TEdit.Create(Self);
   FSearch.Parent  := Pnl;
-  FSearch.SetBounds(FIELD_X, ROW_SRCH_Y, Pnl.Width - FIELD_X - MODE_W - HALF * MARGIN, FIELD_H);
+  PlaceAt(FSearch, FIELD_X, ROW_SRCH_Y, FIELD_X, FIELD_H);
+  FSearch.Width   := Pnl.Width - ScaleToFont(Self, FIELD_X + MODE_W + HALF * MARGIN);
   FSearch.Anchors := [akLeft, akTop, akRight];
   FSearch.Hint    := 'Narrows the lists further: a file-style mask (cx*, *Grid*) or a regular expression.';
   FSearch.ShowHint:= True;
@@ -256,7 +259,8 @@ begin
 
   FMode:= TComboBox.Create(Self);
   FMode.Parent  := Pnl;
-  FMode.SetBounds(Pnl.Width - MODE_W - MARGIN, ROW_SRCH_Y, MODE_W, FIELD_H);
+  PlaceAt(FMode, 0, ROW_SRCH_Y, MODE_W, FIELD_H);
+  FMode.Left    := Pnl.Width - ScaleToFont(Self, MODE_W + MARGIN);
   FMode.Anchors := [akTop, akRight];
   FMode.Style   := csDropDownList;
   // Item order matches TUnitSearchMode by ordinal (usmWildcard, usmRegex).
@@ -320,26 +324,29 @@ begin
   Btm:= TPanel.Create(Self);
   Btm.Parent    := Self;
   Btm.Align     := alBottom;
-  Btm.Height    := BOTTOM_H;
+  Btm.Height    := ScaleToFont(Self, BOTTOM_H);
   Btm.BevelOuter:= bvNone;
 
   FLblNote:= TLabel.Create(Self);
   FLblNote.Parent:= Btm;
-  FLblNote.SetBounds(MARGIN, NOTE_TOP, Btm.Width - HALF * MARGIN, LBL_H);
+  PlaceAt(FLblNote, MARGIN, NOTE_TOP, MARGIN, LBL_H);
+  FLblNote.Width := Btm.Width - ScaleToFont(Self, HALF * MARGIN);
   FLblNote.Anchors:= [akLeft, akTop, akRight];
 
   // OK is deliberately NOT Default: a Default button would swallow Enter in the
   // lists, where Enter must accept the highlighted ITEM, not the edit's text.
   BtnOk:= TButton.Create(Self);
   BtnOk.Parent := Btm;
-  BtnOk.SetBounds(Btm.Width - HALF * (BTN_W + MARGIN), BTN_TOP, BTN_W, BTN_H);
+  PlaceAt(BtnOk, 0, BTN_TOP, BTN_W, BTN_H);
+  BtnOk.Left   := Btm.Width - ScaleToFont(Self, HALF * (BTN_W + MARGIN));
   BtnOk.Anchors:= [akTop, akRight];
   BtnOk.Caption:= 'OK';
   BtnOk.OnClick:= OkClick;
 
   BtnCancel:= TButton.Create(Self);
   BtnCancel.Parent     := Btm;
-  BtnCancel.SetBounds(Btm.Width - BTN_W - MARGIN, BTN_TOP, BTN_W, BTN_H);
+  PlaceAt(BtnCancel, 0, BTN_TOP, BTN_W, BTN_H);
+  BtnCancel.Left       := Btm.Width - ScaleToFont(Self, BTN_W + MARGIN);
   BtnCancel.Anchors    := [akTop, akRight];
   BtnCancel.Caption    := 'Cancel';
   BtnCancel.Cancel     := True;
@@ -350,7 +357,7 @@ begin
   FChosenPnl:= TPanel.Create(Self);
   FChosenPnl.Parent    := Self;
   FChosenPnl.Align     := alBottom;
-  FChosenPnl.Height    := CHOSEN_H;
+  FChosenPnl.Height    := ScaleToFont(Self, CHOSEN_H);
   FChosenPnl.BevelOuter:= bvNone;
   FChosenPnl.Visible   := False;
 

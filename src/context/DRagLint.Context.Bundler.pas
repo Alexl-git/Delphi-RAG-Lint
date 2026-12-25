@@ -142,6 +142,7 @@ implementation
 
 uses
   DRagLint.Doc.Regions
+  , DRagLint.Index.CallSites { LibraryCallsWithoutParentheses }
   , DRagLint.Wiring     { DropForeignFormBindings -- GH #15 / #21, shared with wiring }
   , DRagLint.Doc.Wiki   { TWikiParser -- alias matching for the ## Wiki section }
   , System.JSON         { RenderJson's content keys -- escaped by the JSON writer }
@@ -468,7 +469,7 @@ begin
     try
       AVia:= '';
       for var TId: Int64 in ATargetIds do
-        for var LR: TReference in AStore.GetUnresolvedCallsFromSymbol(TId) do
+        for var LR: TReference in AStore.GetUnresolvedCallsFromSymbol(TId) + LibraryCallsWithoutParentheses(AStore, TId) do
         begin
           var Target: string:= LabelledExternalTarget(LR);
           if Target <> '' then AVia:= (if AVia = '' then 'stored' else AVia)

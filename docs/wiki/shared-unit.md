@@ -34,6 +34,22 @@ drag-lint shared-unit --in C:\Projects\Common\SharedUtils.pas --add-project MyAp
 
 This would add `MyApp` to `SharedUtils.pas`'s `dl:shared` marker.
 
+## What the marker changes in lint
+
+A unit that several projects compile is judged with all of them: `unused-public-symbol`, `unused-global`,
+`read-never-assigned`, `unused-unit-in-uses`, `member-could-be-private` and `dfm-component-unused` stay
+silent when another project uses the symbol. Asked are the projects of the manifest, of the same
+`.groupproj`, those this marker names, and the indexes given with `--shared-db` (2.8: a database that only
+lies in the same folder is not asked, so the findings do not change with the folder). `lint-all` writes on
+stderr and in the report which indexes it asked:
+
+```text
+lint-all: note: shared units were also judged by 1 other index: appb (used there: 1) C:\copies\AppB.sqlite -- "used there" = a check that reports nothing because that project uses the symbol
+```
+
+An index that cannot be opened is named too; one that is older than its sources withholds the checks and is
+named with the command to reindex.
+
 ## What the marker changes in generated docs -- project tags
 
 A unit marked `dl:shared` -- or any doc block that holds facts the current

@@ -46,5 +46,6 @@ Where a verb differs from the others, this is its behaviour today:
 - `implementors` (and `query implementors`) has the codes of the other query verbs. Two cases are its own: an interface
   with zero implementors is an answer (`0`), and an ambiguous name is `2`.
 - `hover` with no `--db` where none resolves: `1`.
+- `repo field-usage`: an index that is not there, is not given or cannot be opened is `2`, stdout empty.
 - `find-deadcode --kind <unknown>`: `1`, an empty list.
 - `ask`: `3` also means a stale index.

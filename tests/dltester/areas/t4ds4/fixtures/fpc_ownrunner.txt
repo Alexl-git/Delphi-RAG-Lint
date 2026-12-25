@@ -1,4 +1,9 @@
 container-items-leak	tests\dltester\areas\t2l1\DLT.T2l1.Marks.pas
+font-file-shipped	tests\dltester\areas\v280fontlic28\DLT.V280FontLic28.Rules.pas
+font-is-optional-in-windows	tests\dltester\areas\v280fontlic28\DLT.V280FontLic28.Rules.pas
+font-needs-office	tests\dltester\areas\v280fontlic28\DLT.V280FontLic28.Rules.pas
+font-needs-windows-11	tests\dltester\areas\v280fontlic28\DLT.V280FontLic28.Rules.pas
+font-not-from-windows	tests\dltester\areas\v280fontlic28\DLT.V280FontLic28.Rules.pas
 fresh-instance-as-argument	tests\dltester\areas\t2m1\DLT.T2m1.Memb.pas
 class-passed-as-interface	tests\dltester\areas\t2m1\DLT.T2m1.Memb.pas
 enum-read-inside-with	tests\dltester\areas\t2e2\DLT.T2e2.EnumReadInsideWith.pas

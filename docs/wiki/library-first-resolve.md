@@ -58,8 +58,13 @@ Besides calls and member accesses, the resolve pass binds these to `refs.externa
 |---|---|---|
 | a bare read of a library var / const / inherited field or property: `Application` in a `.dpr` main block | `Vcl.Forms.Application` | `value` |
 | a bare read of a library function that needs no argument: `if AFlag and GetTickCount64 > T then` | the function; purity takes its effect summary as for a call | `parenless-call` |
-| a library routine named as a value: `@LibFn`, a procedural argument | the routine (identity, not a call) | `proc-value` |
+| a member of the library run by a member access without parentheses (2.8): `X := TStringList.Create`, `if Dlg.Execute then`; also a call with type arguments, `TArray.Sort<Integer>(Rest)` | the routine | `parenless-call` |
+| a library routine named as a value: `@LibFn`, `@Dlg.Execute`, a procedural argument, a method assigned to an event | the routine (identity, not a call) | `proc-value` |
 | a member called on a library function's result: `Printer.Canvas`, `LibFn().M`, `var R := LibFn; R.M` | the member of the function's declared result type | (as for any call) |
+
+None of these has a row of kind `call` (a call with parentheses and a call that is a whole statement have one). A query
+that wants every library call of a routine takes `kind = 'call'` or `external_kind = 'parenless-call'`.
+Where the type of the target is not known (`Obj.Slot := Other.Fn`) the mark stays empty.
 
 A read stays unbound when the project declares the name where the site can see it (a type, an enum
 value, a unit-level declaration anywhere in the index, a local, a member of the enclosing class),

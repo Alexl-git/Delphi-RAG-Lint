@@ -144,6 +144,7 @@ uses
   , DRagLint.CLI.Flow { flow: what can run after a routine (2.7) }
   , DRagLint.CLI.Wiring { wiring / implementors / impact / surface verbs (v1511 SPLIT) }
   , DRagLint.CLI.GroupQuery { impact --group }
+  , DRagLint.Core.EditorArgs { --in from a Tools menu }
   , DRagLint.CLI.Format { purge-locals / format verbs (v1511 SPLIT) }
   , DRagLint.CLI.Support
   , DRagLint.CLI.QueryVerbs
@@ -354,6 +355,8 @@ begin
   Writeln('       ^ plain form: the BARE member name (--name Bar; --name TFoo.Bar matches nothing there).');
   Writeln('         --resolved --name TClass.Method (or --qname Unit.TClass.Method) narrows to ONE class;');
   Writeln('         --resolved --name Bar lists the callers of EVERY Bar in the project.');
+  Writeln('  Which program handles the command this one sends?');
+  Writeln('                                        drag-lint query border-links --group app --name cmdLoad');
   Writeln('  The project has no index yet?         a query verb with --project <x.dproj> and no --db builds it on first use (stderr says so); --no-create skips that');
   Writeln('       ^ never with --db or from a private engine copy; resolve-dbs only marks each missing path and prints the index command.');
   Writeln('  Change X without reading the file     drag-lint context --task "modify <Unit.TType.X>" --db <db> --format markdown');
@@ -987,7 +990,7 @@ begin
       Result.LibraryDbs[High(Result.LibraryDbs)]:= ParamStr(i);
     end
     else if (A = '--name') and (i < ParamCount) then begin Inc(i); Result.Name:= ParamStr(i); end
-    else if ((A = '--in') or (A = '--file')) and (i < ParamCount) then begin Inc(i); Result.InFile:= ParamStr(i); end
+    else if ((A = '--in') or (A = '--file')) and (i < ParamCount) then begin Inc(i); Result.InFile:= FileFromArgs(ParamStr, ParamCount, i); end
     else if (A = '--names'     ) and (i < ParamCount) then begin Inc(i); Result.TypeNames:= ParamStr(i); end
     else if (A = '--names-file') and (i < ParamCount) then begin Inc(i); Result.NamesFile:= ParamStr(i); end
     { NO `--unit` HANDLER HERE. There is exactly one, further down, and it routes
@@ -1378,6 +1381,7 @@ begin
       Result.MinConfidence:= ParamStr(i);
     end
     else if A = '--run-time' then Result.RunTimeLinks:= True // 2.8 FLOW28: call-path
+    else if A = '--candidates' then Result.Candidates:= True // 2.8 query border-links: likely protocols
     else if A = '--calls-only' then Result.CallsOnly:= True // 1.68 READ168: tree / path verbs skip address edges
     else if A = '--dl-only' then  // 2.2 LSPS7P: read verbs hide lsp edges (OpenReadOnlyStore)
     begin

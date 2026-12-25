@@ -74,6 +74,7 @@ type
 implementation
 
 uses
+  DragLint.Plugin.WindowFit,
   DRagLint.UI.Theme;
 
 const
@@ -93,7 +94,7 @@ const
 
 constructor TRuleChooserForm.Create(AOwner: TComponent);
 begin
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner, 0);
   TDLTheme.ApplyToForm(Self);
   FResult:= crCancel;
   BuildUI;
@@ -108,21 +109,21 @@ var
   X       : Integer;
 begin
   Caption    := 'Choose a rule';
-  Width      := FORM_WIDTH;
-  Height     := FORM_HEIGHT;
+  Width      := ScaleToFont(Self, FORM_WIDTH);
+  Height     := ScaleToFont(Self, FORM_HEIGHT);
   Position   := poOwnerFormCenter;
   BorderStyle:= bsSizeable;
 
   Btm:= TPanel.Create(Self);
   Btm.Parent    := Self;
   Btm.Align     := alBottom;
-  Btm.Height    := BTN_BAR_H;
+  Btm.Height    := ScaleToFont(Self, BTN_BAR_H);
   Btm.BevelOuter:= bvNone;
 
   X:= BTN_MARGIN;
   BtnOpen:= TButton.Create(Self);
   BtnOpen.Parent:= Btm;
-  BtnOpen.SetBounds(X, BTN_TOP, BTN_OPEN_W, BTN_H);
+  PlaceAt(BtnOpen, X, BTN_TOP, BTN_OPEN_W, BTN_H);
   BtnOpen.Caption:= 'Open';
   BtnOpen.Default:= True;
   BtnOpen.OnClick:= DoOpen;
@@ -130,14 +131,14 @@ begin
   X:= X + BTN_OPEN_W + BTN_GAP;
   BtnNew:= TButton.Create(Self);
   BtnNew.Parent:= Btm;
-  BtnNew.SetBounds(X, BTN_TOP, BTN_NEW_W, BTN_H);
+  PlaceAt(BtnNew, X, BTN_TOP, BTN_NEW_W, BTN_H);
   BtnNew.Caption:= 'Add a new rule...';
   BtnNew.OnClick:= DoNew;
 
   X:= X + BTN_NEW_W + BTN_GAP;
   BtnClose:= TButton.Create(Self);
   BtnClose.Parent:= Btm;
-  BtnClose.SetBounds(X, BTN_TOP, BTN_CANCEL_W, BTN_H);
+  PlaceAt(BtnClose, X, BTN_TOP, BTN_CANCEL_W, BTN_H);
   BtnClose.Caption    := 'Cancel';
   BtnClose.ModalResult:= mrCancel;
   BtnClose.Cancel     := True;
@@ -150,11 +151,11 @@ begin
   FList.ReadOnly  := True;
   FList.OnDblClick:= DoOpen;
   FList.Columns.Add.Caption:= 'To';
-  FList.Columns[0].Width   := COL_TO_W;
+  FList.Columns[0].Width   := ScaleToFont(Self, COL_TO_W);
   FList.Columns.Add.Caption:= '%';
-  FList.Columns[1].Width   := COL_PCT_W;
+  FList.Columns[1].Width   := ScaleToFont(Self, COL_PCT_W);
   FList.Columns.Add.Caption:= 'File';
-  FList.Columns[2].Width   := COL_FILE_W;
+  FList.Columns[2].Width   := ScaleToFont(Self, COL_FILE_W);
 end; // procedure
 
 procedure TRuleChooserForm.PopulateList(const AType: string);

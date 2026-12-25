@@ -1781,6 +1781,30 @@ begin
   end;
 end;
 
+{ The one document of doc-drift --json: each finding an object; a symbol without findings has an empty list. }
+function DocDriftDocument(const pQName: string; const pFindings: TArray<TDocDriftFinding>): string;
+begin
+  var Doc: TJSONObject:= TJSONObject.Create;
+  try
+    Doc.AddPair('schema', 'drag-lint/doc-drift/1');
+    Doc.AddPair('qname', pQName);
+    var List: TJSONArray:= TJSONArray.Create;
+    Doc.AddPair('findings', List);
+    for var Finding: TDocDriftFinding in pFindings do
+    begin
+      var Item: TJSONObject:= TJSONObject.Create;
+      List.AddElement(Item);
+      Item.AddPair('kind'   , DocDriftKindStr(Finding.Kind));
+      Item.AddPair('detail' , Finding.Detail);
+      Item.AddPair('fixable', TJSONBool.Create(Finding.Fixable));
+      Item.AddPair('line'   , TJSONNumber.Create(Finding.Line));
+    end;
+    Result:= Doc.ToJSON;
+  finally
+    Doc.Free;
+  end;
+end;
+
 function DoDocDrift(const AArgs: TArgs): Integer;
 var
   Store   : ISymbolStore              ;
@@ -1791,7 +1815,6 @@ var
   HasDoc  : Boolean                   ;
   Findings: TArray<TDocDriftFinding>  ;
   F       : TDocDriftFinding          ;
-  O       : TJSONObject               ;
 begin
   if AArgs.QName = '' then begin Writeln('Usage: drag-lint doc-drift --qname X --db PATH [--json]'); Exit(2); end;
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
@@ -1806,25 +1829,12 @@ begin
   AttachDocDriftLibrary(AArgs);
   Findings:= TDocDrift.Analyze(Store, Sym, Doc);
 
-  for F in Findings do
-  begin
-    if AArgs.AsJson then
-    begin
-      O:= TJSONObject.Create;
-      try
-        O.AddPair('kind'   , DocDriftKindStr(F.Kind));
-        O.AddPair('detail' , F.Detail);
-        O.AddPair('fixable', TJSONBool.Create(F.Fixable));
-        O.AddPair('line'   , TJSONNumber.Create(F.Line));
-        Writeln(O.ToJson);
-      finally
-        O.Free;
-      end;
-    end
-    else
+  if AArgs.AsJson then
+    Writeln(DocDriftDocument(AArgs.QName, Findings))
+  else
+    for F in Findings do
       Writeln(Format('%s%s %s (line %d)',
         [DocDriftKindStr(F.Kind), IfThen(F.Fixable, ' [FIXABLE]', ''), F.Detail, F.Line]));
-  end;
   Result:= 0;
 end; // function
 

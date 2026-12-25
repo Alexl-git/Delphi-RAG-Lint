@@ -16,6 +16,183 @@ uses
   , DRagLint.Core.Interfaces
   ;
 
+type
+  /// <summary>What a type does behind the source text's back when a value of it is stored, copied or released.</summary>
+  TTypeUse = (tuUnknown, tuPlain, tuRecordOperator, tuInterface);
+
+  /// <summary>One proof: the file, its parse, and the open index (nil without one).</summary>
+  /// <remarks>Open first. A member that answers False leaves the first reason in Why. Reads the file through TAstParseCache and the
+  /// index through AutofixStore; not thread-safe.</remarks>
+  TProof = record
+    /// <summary>The file.</summary>
+    Path   : string      ;
+    /// <summary>The parsed bytes.</summary>
+    Src    : TBytes      ;
+    /// <summary>The root node.</summary>
+    Root   : TTSNode     ;
+    /// <summary>The index of the --fix run, or nil.</summary>
+    Store  : ISymbolStore;
+    /// <summary>The file's id in Store, 0 when it is not in there.</summary>
+    FileId : Int64       ;
+    /// <summary>The first reason a member failed for.</summary>
+    Why    : string      ;
+    /// <summary>True lets Expr accept the RTL functions without an effect.</summary>
+    RtlCall: Boolean     ;
+    /// <summary>Starts a proof about AFile.</summary>
+    /// <param name="AFile">The file.</param>
+    /// <returns>False when it does not parse.</returns>
+    function Open(const AFile: string): Boolean;
+    /// <summary>Notes why the place is not proved; the first reason stays.</summary>
+    /// <param name="AReason">The reason, worded to follow a colon.</param>
+    /// <returns>Always False.</returns>
+    function Fail(const AReason: string): Boolean;
+    /// <summary>The source text of N, '' for a null node.</summary>
+    /// <param name="N">The node.</param>
+    /// <returns>The text.</returns>
+    function Txt(const N: TTSNode): string;
+    /// <summary>The declaration the index binds the identifier N to.</summary>
+    /// <param name="N">The identifier.</param>
+    /// <param name="ASymbol">Out: the symbol.</param>
+    /// <returns>False without an index, for an unbound name, and when the index holds other text at this place.</returns>
+    function Symbol(const N: TTSNode; out ASymbol: TSymbol): Boolean;
+    /// <summary>Stands N in the body of a method, or of a routine nested in one?</summary>
+    /// <param name="N">The node.</param>
+    /// <returns>True for a routine whose name has a class before it.</returns>
+    function InMethod(const N: TTSNode): Boolean;
+    /// <summary>The result type of the function around N.</summary>
+    /// <param name="N">The node.</param>
+    /// <param name="AType">Out: the type (NormType).</param>
+    /// <returns>False outside of a function and in an anonymous one.</returns>
+    function ResultType(const N: TTSNode; out AType: string): Boolean;
+    /// <summary>What storing, copying or releasing a value of a type can run.</summary>
+    /// <param name="AType">The type (NormType).</param>
+    /// <param name="ADepth">Nesting so far; callers leave it out.</param>
+    /// <returns>tuUnknown when neither the list of plain types nor an index knows it.</returns>
+    function UseOf(const AType: string; ADepth: Integer = 0): TTypeUse;
+    /// <summary>Is the identifier N a variable, a parameter or a field?</summary>
+    /// <param name="N">The identifier.</param>
+    /// <param name="AType">Out: its declared type (NormType).</param>
+    /// <param name="AConst">True accepts a constant or an enum value too.</param>
+    /// <returns>True only when proved.</returns>
+    function Name(const N: TTSNode; out AType: string; AConst: Boolean): Boolean;
+    /// <summary>Is N a path of plain storage: a variable, a field behind one, an array element?</summary>
+    /// <param name="N">The expression.</param>
+    /// <param name="AType">Out: its type (NormType).</param>
+    /// <param name="AConst">True accepts constants too.</param>
+    /// <returns>True only when proved.</returns>
+    function Storage(const N: TTSNode; out AType: string; AConst: Boolean = False): Boolean;
+    /// <summary>Names N a type or a unit?</summary>
+    /// <param name="N">The left side of a dot.</param>
+    /// <returns>True only when the index says so.</returns>
+    function Qualifier(const N: TTSNode): Boolean;
+    /// <summary>Do the subscripts of N run no code, and is AType an array?</summary>
+    /// <param name="N">The exprSubscript.</param>
+    /// <param name="AType">The array type; becomes the element type.</param>
+    /// <returns>True only when proved.</returns>
+    function Subscripts(const N: TTSNode; var AType: string): Boolean;
+    /// <summary>Does evaluating N run no code?</summary>
+    /// <param name="N">The expression.</param>
+    /// <returns>True only when proved.</returns>
+    function Expr(const N: TTSNode): Boolean;
+    /// <summary>Names N an RTL function without an effect, and RtlCall is set?</summary>
+    /// <param name="N">The called name.</param>
+    /// <returns>False for a routine of the project with such a name.</returns>
+    function RtlFunction(const N: TTSNode): Boolean;
+  end;
+
+/// <summary>The first group of APattern in AText.</summary>
+/// <param name="AText">The text to search; case is ignored.</param>
+/// <param name="APattern">A pattern with one group.</param>
+/// <returns>What the group caught; '' when nothing matches (TMatch.Groups[1] raises then).</returns>
+function Caught(const AText, APattern: string): string;
+
+/// <summary>A type's text without blanks and in lower case, `type X` read as X.</summary>
+/// <param name="AType">The text.</param>
+/// <returns>The form every AType of this unit has.</returns>
+function NormType(const AType: string): string;
+
+/// <summary>Stands N behind the `do` of a with statement, whose object may hide the names in it?</summary>
+/// <param name="N">The node.</param>
+/// <returns>True inside of such a body.</returns>
+function InWithBody(const N: TTSNode): Boolean;
+
+/// <summary>The innermost node of a kind whose span starts at the finding.</summary>
+/// <param name="AProof">The open proof.</param>
+/// <param name="AFinding">The finding.</param>
+/// <param name="AKind">The node kind.</param>
+/// <returns>A null node when there is none.</returns>
+function NodeOfFinding(const AProof: TProof; const AFinding: TLintFinding; const AKind: string): TTSNode;
+
+/// <summary>Adds every identifier with a name under N.</summary>
+/// <param name="AProof">The open proof.</param>
+/// <param name="N">The node to search.</param>
+/// <param name="AName">The name, any case.</param>
+/// <param name="AHits">Gets the identifiers, in source order.</param>
+procedure CollectName(const AProof: TProof; const N: TTSNode; const AName: string; var AHits: TArray<TTSNode>);
+
+/// <summary>Is a name written under N?</summary>
+/// <param name="AProof">The open proof.</param>
+/// <param name="N">The node to search.</param>
+/// <param name="AName">The name, any case.</param>
+/// <returns>True when an identifier has it.</returns>
+function Mentions(const AProof: TProof; const N: TTSNode; const AName: string): Boolean;
+
+/// <summary>What a type is behind its aliases.</summary>
+/// <param name="AProof">The open proof.</param>
+/// <param name="AType">The type (NormType).</param>
+/// <param name="ADepth">Nesting so far; callers leave it out.</param>
+/// <returns>A built-in type's own name, or pointer / array / set / classref / routine / class / interface / record / enum; '' when it is
+/// not known or two declarations of the name differ.</returns>
+function BaseOf(const AProof: TProof; const AType: string; ADepth: Integer = 0): string;
+
+/// <summary>The declaration behind a name: its kind and its type, for a function its result type.</summary>
+/// <param name="AProof">The open proof.</param>
+/// <param name="N">An identifier or a dotted path.</param>
+/// <param name="AType">Out: the type (NormType).</param>
+/// <param name="AKind">Out: the kind.</param>
+/// <returns>False when it is not known.</returns>
+function Declared(var AProof: TProof; const N: TTSNode; out AType: string; out AKind: TSymbolKind): Boolean;
+
+/// <summary>The type of the value N: a name, a call, an array element.</summary>
+/// <param name="AProof">The open proof.</param>
+/// <param name="N">The expression.</param>
+/// <param name="AType">Out: the type (NormType).</param>
+/// <returns>False when it is not known.</returns>
+function ValueType(var AProof: TProof; const N: TTSNode; out AType: string): Boolean;
+
+/// <summary>N without the parentheses around it.</summary>
+/// <param name="N">The expression.</param>
+/// <returns>The inner expression, or N.</returns>
+function Inner(const N: TTSNode): TTSNode;
+
+/// <summary>Can evaluating N, which runs no code, still raise: a nil object, a bad index, a division, an overflow?</summary>
+/// <param name="AProof">The open proof.</param>
+/// <param name="N">The expression.</param>
+/// <returns>False only when it cannot.</returns>
+function CanRaise(var AProof: TProof; const N: TTSNode): Boolean;
+
+/// <summary>Does a class, an ancestor of it or a class helper declare a method Free of its own?</summary>
+/// <param name="AProof">The open proof.</param>
+/// <param name="AClass">The class name.</param>
+/// <returns>True too when the class is not known, or when a used unit is in no index (see HelperMayHaveFree).</returns>
+function MayHaveOwnFree(const AProof: TProof; const AClass: string): Boolean;
+
+/// <summary>The platform library stores of the running --fix, set by SetFixProofLibraries.</summary>
+/// <returns>nil outside of a run and without a library.</returns>
+function FixProofLibraries: TArray<ISymbolStore>;
+
+/// <summary>Is the expression a Boolean for certain, and no Variant?</summary>
+/// <param name="AProof">The opened unit.</param>
+/// <param name="AExpr">The expression.</param>
+/// <returns>False too when its type is not known.</returns>
+function IsBoolean(var AProof: TProof; const AExpr: TTSNode): Boolean;
+
+/// <summary>The element type behind the subscripts of an array type.</summary>
+/// <param name="AType">The array type as NormType gives it.</param>
+/// <param name="ADims">How many subscripts.</param>
+/// <returns>'' when it is no such array.</returns>
+function ElementType(const AType: string; ADims: Integer): string;
+
 /// <summary>Is a self-assignment (`X:= X`) one that runs no code: every name in its target is a plain variable, a parameter or a
 /// field, and every subscript reads an array?</summary>
 /// <param name="AFinding">The finding; its start is the start of the assignment.</param>
@@ -70,6 +247,11 @@ function TryGetValueKeepsMeaning(const AFinding: TLintFinding; out AReason: stri
 /// <remarks>Reads AutofixStore and the libraries of SetFixProofLibraries; without them fewer places are proved.</remarks>
 function ResultMayDiffer(const AFinding: TLintFinding): Boolean;
 
+/// <summary>Why ResultMayDiffer is True for this finding.</summary>
+/// <param name="AFinding">The finding.</param>
+/// <returns>'' when it is False; else one reason, worded to follow a colon.</returns>
+function WhyResultMayDiffer(const AFinding: TLintFinding): string;
+
 /// <summary>Is the fix of the rule certain only where ResultMayDiffer proves the place?</summary>
 /// <param name="ARuleId">The rule id; compared case-insensitively.</param>
 /// <returns>True for the rules whose rewrite keeps the result for some operand types only.</returns>
@@ -94,6 +276,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.QueryRules
   , DRagLint.Lint.Autofix
+  , DRagLint.Lint.FixScope
   ;
 
 const
@@ -134,40 +317,23 @@ const
     'identity-op', 'contains-before-remove', 'deprecated-rtl-function', 'uppercase-compare', 'unused-local',
     'ifthen-both-branches');
   IFTHEN_ARGS = 3;
+  RTL_ASSIGNED = 'Assigned';
+  RTL_FREE_AND_NIL = 'FreeAndNil';
+  OWN_ASSIGNED = 'a used unit may declare an Assigned of its own';
   { a record in a record in an alias ..: deeper than this is not proved }
   MAX_TYPE_DEPTH = 8;
-
-type
-  { what a type does behind the source text's back }
-  TTypeUse = (tuUnknown, tuPlain, tuRecordOperator, tuInterface);
-
-  { one proof: the file, its parse, and the open index (nil without one) }
-  TProof = record
-    Path   : string      ;
-    Src    : TBytes      ;
-    Root   : TTSNode     ;
-    Store  : ISymbolStore;
-    FileId : Int64       ;
-    Why    : string      ;
-    RtlCall: Boolean     ;
-    function Open(const AFile: string): Boolean;
-    function Fail(const AReason: string): Boolean;
-    function Txt(const N: TTSNode): string;
-    function Symbol(const N: TTSNode; out ASymbol: TSymbol): Boolean;
-    function InMethod(const N: TTSNode): Boolean;
-    function ResultType(const N: TTSNode; out AType: string): Boolean;
-    function UseOf(const AType: string; ADepth: Integer = 0): TTypeUse;
-    function Name(const N: TTSNode; out AType: string; AConst: Boolean): Boolean;
-    function Storage(const N: TTSNode; out AType: string; AConst: Boolean = False): Boolean;
-    function Qualifier(const N: TTSNode): Boolean;
-    function Subscripts(const N: TTSNode; var AType: string): Boolean;
-    function Expr(const N: TTSNode): Boolean;
-    function RtlFunction(const N: TTSNode): Boolean;
-  end;
 
 var
   { the platform library of the --fix run }
   GLibraries: TArray<ISymbolStore>;
+
+function Caught(const AText, APattern: string): string;
+var
+  M: TMatch;
+begin
+  M:= TRegEx.Match(AText, APattern, [roIgnoreCase]);
+  Result:= if M.Success and (M.Groups.Count > 1) then M.Groups[1].Value else '';
+end;
 
 { a type's text without blanks and in lower case, `type X` read as X }
 function NormType(const AType: string): string;
@@ -729,7 +895,7 @@ var
     if Mentions(P, Cond, Nm) then Exit(P.Fail(Format('%s is part of the condition', [Nm])));
     if DictionaryValueType(DictType) <> VarType then
       Exit(P.Fail(Format('the type of %s is not proved to be the value type of the dictionary, which TryGetValue needs', [Nm])));
-    if not (P.UseOf(VarType) in [tuPlain, tuInterface]) then
+    if P.UseOf(VarType) not in [tuPlain, tuInterface] then
       Exit(P.Fail(Format('its type %s is not known, or has class operators', [VarType])));
     if IsDefaultBefore(P, IfN, Nm) then Exit(True);
     { a missing key would release the old interface earlier }
@@ -799,6 +965,11 @@ end;
 procedure SetFixProofLibraries(const ALibraries: TArray<ISymbolStore>);
 begin
   GLibraries:= ALibraries;
+end;
+
+function FixProofLibraries: TArray<ISymbolStore>;
+begin
+  Result:= GLibraries;
 end;
 
 { the type declarations named ALeaf: of the project, else of the platform library }
@@ -871,7 +1042,7 @@ begin
   for S in Hits do
   begin
     var Own: string:= S.Signature;
-    if S.Kind in ROUTINE_KINDS then Own:= TRegEx.Match(Own, '^(?:\(.*\))?\s*:\s*([^;()]+)').Groups[1].Value;  // dl:ok regex-created-in-loop@5dbe -- REVIEWED 2026-12-25 CLAIMS27-B: the one or two declarations of a name
+    if S.Kind in ROUTINE_KINDS then Own:= Caught(Own, '^(?:\(.*\))?\s*:\s*([^;()]+)');
     Own:= NormType(Own);
     if (Own = '') or ((AType <> '') and (AType <> Own)) then Exit(False);
     AType:= Own;
@@ -1015,7 +1186,7 @@ begin
 end;
 
 { Does the class AClass, or an ancestor of it, declare a method Free of its own? True too when the class is not known. }
-function MayHaveOwnFree(const AProof: TProof; const AClass: string; ADepth: Integer = 0): Boolean;  // dl:ok too-many-exit-points@66d8 -- REVIEWED 2026-12-25 CLAIMS27-B: the first answer ends the walk
+function DeclaresFree(const AProof: TProof; const AClass: string; ADepth: Integer = 0): Boolean;  // dl:ok too-many-exit-points@246f -- REVIEWED 2026-12-25 CLAIMS27-B: the first answer ends the walk
 var
   Hits: TArray<TSymbol>;
 begin
@@ -1036,11 +1207,16 @@ begin
         begin
           if (not SameText(A.Name, 'TObject')) and (St.FindChildSymbolByName(A.SymbolId, 'Free').Id <> 0) then Exit(True);
         end
-        else if (not TRegEx.IsMatch(A.Name, '^I[A-Z]')) and MayHaveOwnFree(AProof, A.Name, ADepth + 1) then Exit(True);  // dl:ok regex-created-in-loop@02c3 -- REVIEWED 2026-12-25 CLAIMS27-B: the few ancestors no index holds
+        else if (not TRegEx.IsMatch(A.Name, '^I[A-Z]')) and DeclaresFree(AProof, A.Name, ADepth + 1) then Exit(True);  // dl:ok regex-created-in-loop@986 -- REVIEWED 2026-12-25 CLAIMS27-B: the few ancestors no index holds
     end;
     Exit(False);
   end;
   Result:= True;
+end;
+
+function MayHaveOwnFree(const AProof: TProof; const AClass: string): Boolean;
+begin
+  Result:= DeclaresFree(AProof, AClass) or HelperMayHaveFree(AProof.Store, AProof.FileId, GLibraries);
 end;
 
 { the node of kind AKind over exactly the finding's span, else the innermost one that starts there }
@@ -1069,6 +1245,7 @@ begin
   if X.IsNull then Exit(False);
   Result:= if X.NodeType = 'exprSubscript' then AProof.Storage(X, Ty) else Declared(AProof, X, Ty, Kind) and (Kind in VARIABLE_KINDS);
   Result:= Result and MatchStr(BaseOf(AProof, Ty), NIL_TYPES);
+  if Result and not IsRtlName(AProof.Store, AProof.FileId, GLibraries, RTL_ASSIGNED, ROUTINE_KINDS) then Result:= AProof.Fail(OWN_ASSIGNED);
 end;
 
 { `if Assigned(X) then X.Free` as `X.Free`: X is a variable of a class whose Free is TObject's, which tests nil }
@@ -1084,7 +1261,10 @@ begin
   if X.IsNull then Exit(False);
   X:= if X.NodeType = 'exprCall' then X.ChildByField('args').NamedChild(0) else X.ChildByField('lhs');
   if not (Declared(AProof, X, Ty, Kind) and (Kind in VARIABLE_KINDS) and MatchStr(BaseOf(AProof, Ty), [BASE_CLASS, 'tobject'])) then Exit(False);
-  Result:= ContainsText(AProof.Txt(N.ChildByField('then')), 'FreeAndNil') or not MayHaveOwnFree(AProof, Ty);
+  if not IsRtlName(AProof.Store, AProof.FileId, GLibraries, RTL_ASSIGNED, ROUTINE_KINDS) then Exit(AProof.Fail(OWN_ASSIGNED));
+  if ContainsText(AProof.Txt(N.ChildByField('then')), RTL_FREE_AND_NIL) then
+    Exit(IsRtlName(AProof.Store, AProof.FileId, GLibraries, RTL_FREE_AND_NIL, ROUTINE_KINDS) or AProof.Fail('a used unit may declare a FreeAndNil of its own'));
+  Result:= not MayHaveOwnFree(AProof, Ty) or AProof.Fail('the class or a class helper may have a Free of its own, which also runs for nil');
 end;
 
 { `if C then X:= A else X:= B` as one if-expression: the two arms are first brought to one type, which only a Variant, a record with
@@ -1274,11 +1454,18 @@ begin
 end;
 
 function ResultMayDiffer(const AFinding: TLintFinding): Boolean;
+begin
+  Result:= WhyResultMayDiffer(AFinding) <> '';
+end;
+
+function WhyResultMayDiffer(const AFinding: TLintFinding): string;
 var
   P: TProof;
 begin
-  if not MatchText(AFinding.RuleId, PROVED_PER_SITE) then Exit(False);
-  Result:= not P.Open(AFinding.FilePath) or not Keeps(P, AFinding);
+  Result:= '';
+  if not MatchText(AFinding.RuleId, PROVED_PER_SITE) then Exit;
+  if P.Open(AFinding.FilePath) and Keeps(P, AFinding) then Exit;
+  Result:= if P.Why <> '' then P.Why else 'a type is not known, or the fix would give another result for some value';
 end;
 
 function IsProvedPerSite(const ARuleId: string): Boolean;

@@ -38,7 +38,7 @@ function IsRepoFieldUsageSub(const pSub: string): Boolean;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
 /// <para>Calls: DRagLint.CLI.RepoFieldUsage.CommandLineValue, DRagLint.CLI.RepoFieldUsage.FieldUsageJson, DRagLint.CLI.RepoFieldUsage.KindWords, DRagLint.CLI.RepoFieldUsage.ResolveUsageDb, DRagLint.CLI.RepoFieldUsage.SplitFieldNames, DRagLint.FieldRepo.FieldUsage.FieldUseKinds, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetTextStr, System.Classes.TStrings.SetValue, System.SysUtils.FileExists, Write, Writeln</para>
-/// <para>Returns: EXIT_USAGE; EXIT_FAIL; EXIT_OK</para>
+/// <para>Returns: EXIT_USAGE; EXIT_OK</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.CLI.RepoFieldUsage.CommandLineValue"/>
 /// <seealso cref="DRagLint.CLI.RepoFieldUsage.FieldUsageJson"/>
@@ -63,7 +63,6 @@ uses
 
 const
   EXIT_OK    = 0;
-  EXIT_FAIL  = 1;
   EXIT_USAGE = 2;
   SUB_VERB   = 'field-usage';
   KIND_WORDS: array[TFieldUseKind] of string = ('dfm', 'grid', 'lookup', 'code');
@@ -165,7 +164,7 @@ begin
   if (VDbFile = '') or not FileExists(VDbFile) then
   begin
     Writeln(ErrOutput, 'repo ', pSub, ': no project index; give --db <file> or --project <project file> with an index');
-    Exit(EXIT_FAIL);
+    Exit(EXIT_USAGE); { a setup error, 2 as for every missing --db (docs\wiki\exit-codes.md) }
   end;
   VDb:= TFDConnection.Create(nil);
   try
@@ -179,7 +178,7 @@ begin
       on E: Exception do
       begin
         Writeln(ErrOutput, 'repo ', pSub, ': cannot open ', VDbFile, ': ', E.Message);
-        Exit(EXIT_FAIL);
+        Exit(EXIT_USAGE);
       end;
     end;
     if pJson then Writeln(FieldUsageJson(VDb, VFields))
