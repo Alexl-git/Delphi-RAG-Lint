@@ -196,11 +196,11 @@ begin
   Box.Top := 0;
   Second.Top := 0;
   with Box do
-    Title := 'x'; // SILENT with-name-also-outside with-hides-outer-symbol
+    Title := 'x'; // HIT with-name-also-outside with-hides-outer-symbol
   with Box do
-    Left := 2; // SILENT with-name-also-outside with-hides-outer-symbol
+    Left := 2; // HIT with-name-also-outside with-hides-outer-symbol
   with Box do
-    Keep(Left); // SILENT with-name-also-outside with-hides-outer-symbol
+    Keep(Left); // HIT with-name-also-outside with-hides-outer-symbol
   with Box do
     Top := 3; // OK with-name-also-outside
   with Box, Second do // HIT with-several with-multiple-items
