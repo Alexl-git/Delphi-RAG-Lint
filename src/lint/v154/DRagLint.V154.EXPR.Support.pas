@@ -130,7 +130,8 @@ function CheckHomoglyphs(const AFilePath: string; const ABytes: TBytes): TArray<
 implementation
 
 uses
-  System.Classes
+  DRagLint.Core.TextBlocks
+  , System.Classes
   , System.Types
   , System.Character
   , System.StrUtils
@@ -856,7 +857,7 @@ begin
   Dirs:= TList<TDirective>.Create;
   Code:= TStringBuilder.Create;
   try
-    LexSource(Text, Dirs, nil, Code);
+    LexSource(HideTextBlocks(Text), Dirs, nil, Code);
     HasPending:= False;
     Pending   := Default(TDirective);
     for Dir in Dirs do
@@ -941,7 +942,7 @@ begin
   Code  := TStringBuilder.Create;
   Found := TList<TLintFinding>.Create;
   try
-    LexSource(Text, Dirs, Idents, Code);
+    LexSource(HideTextBlocks(Text), Dirs, Idents, Code);
     for Ident in Idents do
       if MixesScripts(Ident.Text) then
         Found.Add(NewFinding(AFilePath, RULE_HOMOGLYPH, SEVERITY_WARNING,

@@ -1183,6 +1183,7 @@ uses
   DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }  // dl:ok circular-uses@de84 -- REVIEWED 2026-12-21: existing unit cycle through ParseCache, broken by interface-only coupling; tracked by the cycles verb, not new in this slice
   DRagLint.V220.TypeOnlyFacts, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
   DRagLint.Diagnostics.ParseCache,
+  DRagLint.Core.TextBlocks,
   DRagLint.Diagnostics.TextOrigin, { FPFIX26-6: string comparisons that are exact by construction }
   DRagLint.Analysis.Flow.Lattices, { ForEachRebindingArg, TParamModeLookup: the refill rule of use-after-free }
   DRagLint.Diagnostics.FlowChecks, { MakeParamModeLookup }
@@ -1533,7 +1534,7 @@ begin
   { Comments and string literals blanked to spaces -- same length, same line
     breaks, so the line/column arithmetic below is unaffected. Without this the
     regex reads prose as code; see MaskCommentsAndStrings. }
-  Source:= MaskCommentsAndStrings(TEncoding.UTF8.GetString(SrcBytes)); { 1.52 BK-COLS2: Src is UTF-8 -- decoding it as ANSI counted bytes }
+  Source:= MaskCommentsAndStrings(HideTextBlocks(TEncoding.UTF8.GetString(SrcBytes))); { 1.52 BK-COLS2: Src is UTF-8 -- decoding it as ANSI counted bytes }
 
   Findings:= TList<TLintFinding>.Create;
   Seen:= TDictionary<string, Boolean>.Create;

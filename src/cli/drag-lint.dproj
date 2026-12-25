@@ -192,6 +192,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.EnumOrdinalPersisted.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.SchemaRules.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.UsesInsert.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.TextBlocks.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.MissingUses.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedEnumValue.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedGlobal.pas"/>
@@ -321,6 +322,7 @@
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.LifetimeShapeChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.CloneChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.ParseCache.pas"/>
+        <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.TestUnits.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.TextOrigin.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Cfg.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.DataFlow.pas"/>

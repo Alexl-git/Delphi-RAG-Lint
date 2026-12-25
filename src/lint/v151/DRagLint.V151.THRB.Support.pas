@@ -422,6 +422,23 @@ function ThrbLambdaKind(const AFile: TThrbFile; const ALambda: TTSNode; out ACal
 /// </remarks>
 function ThrbTakesLock(const AFile: TThrbFile; const ANode: TTSNode): Boolean;
 
+type
+  /// <summary>A stretch of source bytes in which a lock is held.</summary>
+  TThrbLockSpan = record
+    /// <summary>First byte of the call that takes the lock.</summary>
+    FromByte: UInt32;
+    /// <summary>First byte of the last call after it that gives the same lock back; the end of the scanned node when none does.</summary>
+    ToByte: UInt32;
+  end;
+
+/// <summary>The stretches of a routine body in which a lock is held, one for each acquiring call ThrbTakesLock knows.</summary>
+/// <param name="AFile">The parsed unit.</param>
+/// <param name="ABody">The body to scan; a null node gives nil.</param>
+/// <returns>One span per acquiring call, in source order; nil when the body takes no lock.</returns>
+/// <remarks>Same lock = same receiver text, or same first argument for TMonitor and the critical-section API. The LAST
+/// release counts, so a stretch between two regions on one lock reads as held: in doubt a write is guarded.</remarks>
+function ThrbLockSpans(const AFile: TThrbFile; const ABody: TTSNode): TArray<TThrbLockSpan>;
+
 /// <summary>True when a routine / lambda body has a try..except as a top-level statement (possibly
 /// inside a nested begin..end, or inside a top-level loop), i.e. its exceptions are handled.</summary>
 /// <param name="ABody">A `block` node; a null node is not guarded.</param>
@@ -493,6 +510,10 @@ const
     'tthread.queue', 'tthread.forcequeue');
   LOCK_LEAVES : array[0..7] of string = ('enter', 'acquire', 'beginwrite', 'lock', 'locklist', 'tryenter',
     'entercriticalsection', 'tryacquire');
+  UNLOCK_LEAVES: array[0..5] of string = ('leave', 'release', 'endwrite', 'unlock', 'unlocklist',
+    'leavecriticalsection');
+  MONITOR_CLASS = 'tmonitor';
+  CS_API_SUFFIX = 'criticalsection';
   WRITE_CALLS : array[0..5] of string = ('inc', 'dec', 'include', 'exclude', 'setlength', 'delete');
 
 function InList(const AValue: string; const AList: array of string): Boolean;
@@ -812,6 +833,53 @@ begin
   if (Name <> '') and (InList(ThrbLeaf(Name), LOCK_LEAVES)) then Exit(True);
   for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
     if ThrbTakesLock(AFile, ANode.NamedChild(I)) then Exit(True);
+end;
+
+{ The lock a call named AName is about: the first argument for TMonitor.X(Obj) and EnterCriticalSection(CS), else the
+  receiver ('' for a bare Lock / Unlock). }
+function LockKey(const AFile: TThrbFile; const ACall: TTSNode; const AName: string): string;
+begin
+  var Leaf: string:= ThrbLeaf(AName);
+  Result:= if Leaf = AName then '' else Copy(AName, 1, Length(AName) - Length(Leaf) - 1);
+  if not (Result.EndsWith(MONITOR_CLASS) or AName.EndsWith(CS_API_SUFFIX)) then Exit;
+  var Args: TTSNode:= ACall.ChildByField('args');
+  if (not Args.IsNull) and (Args.NamedChildCount > 0) then Result:= AFile.Canon(Args.NamedChild(0));
+end;
+
+function ThrbLockSpans(const AFile: TThrbFile; const ABody: TTSNode): TArray<TThrbLockSpan>;
+var
+  Keys : TArray<string>;
+  Found: TArray<TThrbLockSpan>;
+
+  procedure Visit(const N: TTSNode);
+  begin
+    if N.IsNull or (N.NodeType = 'defProc') then Exit;
+    var Name: string:= CallName(AFile, N);
+    if Name <> '' then
+    begin
+      var Leaf: string:= ThrbLeaf(Name);
+      if InList(Leaf, LOCK_LEAVES) then
+      begin
+        var Span: TThrbLockSpan;
+        Span.FromByte:= N.StartByte;
+        Span.ToByte:= ABody.EndByte;
+        Found:= Found + [Span];
+        Keys:= Keys + [LockKey(AFile, N, Name)];
+      end
+      else if InList(Leaf, UNLOCK_LEAVES) or Name.EndsWith(MONITOR_CLASS + '.exit') then
+      begin
+        var Key: string:= LockKey(AFile, N, Name);
+        for var K: Integer:= 0 to High(Found) do
+          if Keys[K] = Key then Found[K].ToByte:= N.StartByte;
+      end;
+    end;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
+  end;
+
+begin
+  Found:= nil;
+  Visit(ABody);
+  Result:= Found;
 end;
 
 function HasExcept(const ATry: TTSNode): Boolean;

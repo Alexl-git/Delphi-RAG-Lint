@@ -583,7 +583,7 @@ type
 implementation
 
 uses
-  DRagLint.Core.Encoding,
+  DRagLint.Core.Encoding, DRagLint.Core.TextBlocks,
   DRagLint.V156.TAINTEXC  // dl:ok circular-uses@d430 -- REVIEWED LINTFIX-B 2026-11-27 (re-stamped): implementation-only cycle by design (v156 plan settlement, PLAN-HPS 7); see the matching marker in DRagLint.V156.TAINTEXC
   , System.Generics.Defaults
   , System.Math
@@ -1899,9 +1899,10 @@ begin
   SetLength(Result, ATo - AFrom + 1);
   InBrace:= False;
   InParen:= False;
+  var Shown: TArray<string>:= HideTextBlockLines(Copy(ALines, AFrom, Length(Result)));
   for I:= AFrom to ATo do
   begin
-    S:= ALines[I];
+    S:= Shown[I - AFrom];
     InStr:= False;
     J:= 1;
     while J <= Length(S) do

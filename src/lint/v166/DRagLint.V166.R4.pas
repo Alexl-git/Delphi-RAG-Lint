@@ -288,7 +288,8 @@ type
 implementation
 
 uses
-  System.RegularExpressions
+  DRagLint.Core.TextBlocks
+  , System.RegularExpressions
   , System.StrUtils
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
@@ -412,7 +413,7 @@ end;
 
 class function TR4Checks.Strip(const AText: string): string;
 begin
-  var LChars := AText.ToCharArray;
+  var LChars := HideTextBlocks(AText).ToCharArray;
   var I := 0;
   var LLen := Length(LChars);
   while I < LLen do

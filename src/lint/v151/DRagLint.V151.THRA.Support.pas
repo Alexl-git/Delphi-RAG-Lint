@@ -631,7 +631,8 @@ procedure ThrCheckFreeAndNilOnFreeOnTerminate(const AScan: TThrScan; const APath
 implementation
 
 uses
-  System.Character
+  DRagLint.Core.TextBlocks
+  , System.Character
   , System.IOUtils
   ;
 
@@ -816,7 +817,7 @@ begin
   FThreadMemo:= TDictionary<string, Boolean>.Create;
   FStore     := AStore;
   FFileId    := AFileId;
-  FToks      := Tokenize(ASource);
+  FToks      := Tokenize(HideTextBlocks(ASource));
   Parse;
 end;
 

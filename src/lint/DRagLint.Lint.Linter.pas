@@ -673,14 +673,25 @@ begin
     if SqlDeclaresVariable(N.Child(I), AName, ASrc) then Exit(True);
 end;
 
+{ True when the file under N declares a constant called AName, in a const section or as an inline const. }
+function SqlDeclaresConst(const N: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+begin
+  Result:= False;
+  if N.IsNull then Exit;
+  if MatchStr(N.NodeType, ['declConst', 'constInline']) and SqlDeclNames(N, AName, ASrc) then Exit(True);
+  for var I: Integer:= 0 to N.ChildCount - 1 do
+    if SqlDeclaresConst(N.Child(I), AName, ASrc) then Exit(True);
+end;
+
 { 2.5 FPFIX25-5 / SQLINJNEG25: True for the name of a declared string constant: ALL CAPS with an underscore (SQL_TAIL,
-  MIC_NONE_DATE_SQL), the Delphi convention, unless the file declares a variable, parameter or field of that name. }
+  MIC_NONE_DATE_SQL), the Delphi convention, or (2.7) any name this file declares as a constant (cTail, CIsFts); never when
+  the file declares a variable, parameter or field of that name. }
 function SqlIsNamedConst(const ARoot, N: TTSNode; const ASrc: TBytes): Boolean;
 const
   CONST_NAME_RX = '^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$';
 begin
   var Name: string:= SqlNodeText(N, ASrc);
-  Result:= TRegEx.IsMatch(Name, CONST_NAME_RX) and not SqlDeclaresVariable(ARoot, Name, ASrc);
+  Result:= (TRegEx.IsMatch(Name, CONST_NAME_RX) or SqlDeclaresConst(ARoot, Name, ASrc)) and not SqlDeclaresVariable(ARoot, Name, ASrc);
 end;
 
 { True for a call that quotes its argument or prints a number: the text it returns cannot end a value early. }

@@ -88,6 +88,7 @@ uses
   , System.RegularExpressions
   , System.StrUtils
   , System.Math
+  , DRagLint.Diagnostics.TestUnits
   ;
 
 const
@@ -372,6 +373,7 @@ begin
           Lines:= ReadLinesOf(Path);
           LinesRead:= True;
           if IsGeneratedUnitHeader(Lines) then Break;  { FPFIX25-10B: a generated table counts no site }
+          if IsTestSource(string.Join(#10, Lines)) then Break;  { a test spells the expected text out at the check }
         end;
         if InExternalClause(Lines, L.StartLine, L.StartCol) then Continue;
         var N: Integer;

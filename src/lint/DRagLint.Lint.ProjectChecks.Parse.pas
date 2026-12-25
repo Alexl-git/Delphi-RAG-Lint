@@ -231,6 +231,9 @@ function ResolveUsedUnit(const AUnitName: string;
 
 implementation
 
+uses
+  DRagLint.Core.TextBlocks;
+
 function NormUnit(const AName: string): string;
 const
   CSrcExt: array[0..2] of string = ('.pas', '.dpk', '.dpr');
@@ -285,7 +288,8 @@ var
   end;
 
 begin
-  Result:= ASrc;
+  var Src: string:= HideTextBlocks(ASrc);
+  Result:= Src;
   N:= Length(ASrc);
   InString:= False;
   I:= 1;
@@ -293,11 +297,11 @@ begin
   begin
     if InString then
     begin
-      if ASrc[I] = '''' then InString:= False;
+      if Src[I] = '''' then InString:= False;
       Inc(I);
       Continue;
     end;
-    case ASrc[I] of
+    case Src[I] of
       '''':
         begin
           InString:= True;
@@ -305,18 +309,18 @@ begin
         end;
       '{':
         begin
-          while (I <= N) and (ASrc[I] <> '}') do begin Blank(I);
+          while (I <= N) and (Src[I] <> '}') do begin Blank(I);
           Inc(I); end;
           if I <= N then begin Blank(I);
           Inc(I); end;
         end;
       '(':
-        if (I < N) and (ASrc[I + 1] = '*') then
+        if (I < N) and (Src[I + 1] = '*') then
         begin
           Blank(I);
           Blank(I + 1);
           Inc(I, 2);
-          while (I < N) and not ((ASrc[I] = '*') and (ASrc[I + 1] = ')')) do begin Blank(I);
+          while (I < N) and not ((Src[I] = '*') and (Src[I + 1] = ')')) do begin Blank(I);
           Inc(I); end;
           if I < N then begin Blank(I);
           Blank(I + 1);
@@ -327,8 +331,8 @@ begin
         else
           Inc(I);
       '/':
-        if (I < N) and (ASrc[I + 1] = '/') then
-          while (I <= N) and (ASrc[I] <> #10) and (ASrc[I] <> #13) do begin Blank(I);
+        if (I < N) and (Src[I + 1] = '/') then
+          while (I <= N) and (Src[I] <> #10) and (Src[I] <> #13) do begin Blank(I);
           Inc(I); end
         else
           Inc(I);

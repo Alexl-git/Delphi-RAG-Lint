@@ -254,6 +254,7 @@ uses
   DRagLint.Core.Encoding, System.Classes
   , System.IOUtils
   , System.StrUtils
+  , System.RegularExpressions
   , System.Generics.Defaults
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
@@ -736,6 +737,8 @@ type
     function IsState(const ARoot: string): Boolean;
     { Is AReceiver rooted in a local that was not read out of the routine's own or global state? }
     function IsLocalObject(const AReceiver: string): Boolean;  // dl:ok member-could-be-private@a49a -- REVIEWED 2026-12-24 EFFRULE26-2: called by TMemoChainJudge, the other class of this unit
+    { IsLocalObject, and the whole routine was read (no nested routine, closure or with). }
+    function OwnsLocal(const AName: string): Boolean;
     function PassesLocal(const ACallee: string; AOrdinal: Integer): Boolean;
   end;
 
@@ -898,17 +901,58 @@ begin
     (BuiltinSummary(ARef.NameText, BSum) and BSum.IsEffectFree);
 end;
 
+{ 2.7: a library call that leaves nothing behind although no purity fact says so: a for-in loop steps an enumerator it
+  made itself, and these routines only ask the command line or the file system. }
+function IsLibraryReadCall(const ARef: TReference): Boolean;
+const
+  CForIn = 'System.@intrinsic.ForIn.';
+  CReads: array[0..4] of string = ('System.ParamStr', 'System.IOUtils.TFile.Exists', 'System.IOUtils.TDirectory.Exists',
+    'System.SysUtils.FileExists', 'System.SysUtils.DirectoryExists');
+begin
+  Result:= StartsText(CForIn, ARef.ExternalTarget) or MatchText(ARef.ExternalTarget, CReads);
+end;
+
+function FindDefProcAt(const ARoot: TTSNode; ARow: Integer): TTSNode; forward;
+
+{ 2.7: `L.Free` in the routine that made L. False for a parameter, a field, a global and a local that holds an object read
+  out of one of those. }
+function FreesOwnLocal(const AStore: ISymbolStore; const ASym: TSymbol; const ARef: TReference): Boolean;
+begin
+  Result:= False;
+  if not SameText(ARef.NameText, 'Free') or (ASym.ImplStartLine <= 0) then Exit;
+  var Name: string:= Trim(ARef.ReceiverText);
+  if not IsValidIdent(Name) or TRegEx.IsMatch(ASym.Signature, '(?i)\b' + Name + '\b') then Exit;
+  var PF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(ASym.FileId));
+  if not Assigned(PF.Tree) then Exit;
+  var Proc: TTSNode:= FindDefProcAt(PF.Tree.RootNode, ASym.ImplStartLine - 1);
+  if Proc.IsNull or Proc.ChildByField('body').IsNull then Exit;
+  var Body: TCacheFillBody:= TCacheFillBody.Create(Proc, PF.Src, ASym.Name);
+  try
+    Result:= Body.OwnsLocal(Name);
+  finally
+    Body.Free;
+  end;
+end;
+
 { 2.4 PURITYG24B: True when ASym calls a routine the index bound to a library (an unresolved call with an
   external_target) that is not a purity axiom, a read-only fact call, a regex match or an effect-free built-in. Such a callee was
   SEEN and not proven free -- a shallow library verdict or a virtual library routine (RTLFACTS23 c5 / c6) -- so a
   `?` beside it is a possible effect, not the gap an unbound callee (no index saw it) leaves. The library verdict
   itself is not read (this rule has no library store), so a library callee a deep library proved free blocks the
-  exemption too: the conservative direction (the finding stays). }
-function CallsUnprovenLibraryRoutine(const AStore: ISymbolStore; const ASym: TSymbol): Boolean;
+  exemption too: the conservative direction (the finding stays). 2.7: when every parameter ASym writes (AWritten) is an out
+  parameter, a pure fetch, a library call that leaves nothing behind does not count; a var parameter may carry state, so
+  there it does. }
+function CallsUnprovenLibraryRoutine(const AStore: ISymbolStore; const ASym: TSymbol; const AWritten: TArray<Integer>): Boolean;
+var
+  P: TSignatureParam;
 begin
   Result:= False;
+  var OnlyOut: Boolean:= True;
+  for var PIdx: Integer in AWritten do
+    OnlyOut:= OnlyOut and SignatureParam(ASym.Signature, PIdx, P) and SameText(P.Mode, 'out');
   for var R: TReference in AStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
-    if (not R.ExternalTarget.IsEmpty) and not (IsProvenFreeCall(R) or IsRegexMatchCall(R)) then Exit(True);
+    if (not R.ExternalTarget.IsEmpty) and not (IsProvenFreeCall(R) or IsRegexMatchCall(R) or
+       (OnlyOut and (IsLibraryReadCall(R) or FreesOwnLocal(AStore, ASym, R)))) then Exit(True);
 end;
 
 function CollectSideEffectInShortCircuit(const AStore: ISymbolStore;
@@ -958,7 +1002,7 @@ begin
       var ParamOnly: Boolean:= BoolRet and (Length(Written) > 0) and (Sum.Flags * [efGlobal, efSelfFields, efHeap] = []);
       { PURITYG24B: with a library in this run, a library-bound callee left unproven keeps the `?` an effect. }
       var SeenUnproven: Boolean:= (efUnknown in Sum.Flags) and Assigned(ALibraryStore) and
-        CallsUnprovenLibraryRoutine(AStore, Sym);
+        CallsUnprovenLibraryRoutine(AStore, Sym, Written);
       if ParamOnly and not SeenUnproven then
         Deliberate:= True;
       { 2.6 INTFP26: neither exemption covers a value stored in an OBJECT the callee was given: nothing is fetched. }
@@ -1357,6 +1401,11 @@ begin
     if SameText(Squeezed(D.ChildByField('rhs')), CLookup) and SameText(Squeezed(Arg(CallOfDot(D), 1)), Root) and
        IsState(TargetRoot(NodeText(D.ChildByField('lhs'), FSrc))) then Exit(False);
   Result:= True;
+end;
+
+function TCacheFillBody.OwnsLocal(const AName: string): Boolean;
+begin
+  Result:= (not FRefused) and IsLocalObject(AName);
 end;
 
 function TCacheFillBody.IsAnswerName(const AName: string): Boolean;

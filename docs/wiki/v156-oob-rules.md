@@ -24,8 +24,8 @@ looks at source order only).
 
 The same string literal of 9 or more characters typed at 5 or more sites of the project. One finding per text, at its first
 site (file path order, then line), naming the count. Only plain literals count: constants, resource strings and format
-strings are other kinds. Units whose file name contains `test` are neither counted nor reported. Needs the project index
-(`lint-all`).
+strings are other kinds. Test units are neither counted nor reported: units whose file name contains `test`, and units
+that use `DUnitX.TestFramework` / `TestFramework` or declare a `[TestFixture]`. Needs the project index (`lint-all`).
 
 ## dunitx-attribute-hygiene (warning, bug-patterns, ON)
 

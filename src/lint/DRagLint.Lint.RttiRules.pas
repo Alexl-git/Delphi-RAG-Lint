@@ -86,6 +86,7 @@ uses
   , System.StrUtils
   , System.IOUtils
   , System.Generics.Collections
+  , DRagLint.Core.TextBlocks
   ;
 
 const
@@ -504,7 +505,7 @@ begin
   FLib:= ALib;
   FFileId:= AFileId;
   FPath:= APath;
-  FToks:= Tokenize(AText);
+  FToks:= Tokenize(HideTextBlocks(AText));
   FFindings:= AShared.Findings;
   FPersistent:= AShared.Persistent;
   FComponent:= AShared.Component;

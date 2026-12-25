@@ -231,7 +231,8 @@ type
 implementation
 
 uses
-  System.RegularExpressions
+  DRagLint.Core.TextBlocks
+  , System.RegularExpressions
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Lint.RefTypeRules
   , TreeSitter;
@@ -4317,7 +4318,7 @@ begin
       that cries wolf about ordinary comments would be turned off. }
     if W[dcDocOrphanBlock] then
     begin
-      var Txt  : string          := TEncoding.UTF8.GetString(Src);
+      var Txt  : string          := HideTextBlocks(TEncoding.UTF8.GetString(Src));
       var SLine: TArray<string>  := Txt.Split([#13#10, #10]);
       var PrevB: Integer         := -1;
       for var LI:= 0 to High(SLine) do
