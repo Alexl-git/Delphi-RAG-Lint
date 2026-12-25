@@ -8,8 +8,8 @@ unit DLT.Lintperf.ProjectPhase;
 /// not one scan of every reference per BFS level, and memoises SymbolIdsNamed. Behaviour checks on the
 /// launched engine: DRAGLINT_PROFILE prints a 'v151 project checks' phase and per-lane rows (the v151
 /// CheckProject lanes were charged to doc-drift, the per-file lanes to DeadCodeChecker.Check), and a
-/// --library-db that sits beside a --db copy is not discovered as a peer while another project copy
-/// beside it still is. Category lintperf.</remarks>
+/// --library-db that sits beside a --db copy is not discovered as a peer while a project copy given with --shared-db
+/// is (2.8: no database is a peer for its place alone). Category lintperf.</remarks>
 
 interface
 
@@ -55,7 +55,7 @@ type
     /// <summary>DRAGLINT_PROFILE: the v151 project lanes have their own phase and per-lane rows, and the
     /// per-file v151 lanes their own scan slot.</summary>
     [Test] procedure ProfileSplitsV151Rows;
-    /// <summary>A --library-db beside the --db copy is skipped as a peer; a project copy beside it is still a peer.</summary>
+    /// <summary>A --library-db beside the --db copy is no peer; a project copy given with --shared-db is.</summary>
     [Test] procedure LibraryBesideCopyIsNoPeer;
   end;
 
@@ -241,9 +241,9 @@ procedure TDLLintperfProjectPhaseTest.LibraryBesideCopyIsNoPeer;
 begin
   Assert.AreEqual(0, FIndexCode, 'index exit code');
   var Trace: string:= TPath.Combine(FWork, 'peer-trace.txt');
-  LintAll('DRAGLINT_PEER_TRACE', Trace, ['--rule', PEER_RULE]);
+  LintAll('DRAGLINT_PEER_TRACE', Trace, ['--rule', PEER_RULE, '--shared-db', TPath.Combine(ExtractFilePath(FDb), 'lppeer.sqlite')]);
   var T: string:= if TFile.Exists(Trace) then TFile.ReadAllText(Trace) else '';
-  Assert.IsTrue(T.Contains('sibling-discovered lppeer ->'), 'control: the project copy beside --db is a peer. trace: ' + T);
+  Assert.IsTrue(T.Contains('sibling-discovered lppeer ->'), 'control: the project copy given with --shared-db is a peer. trace: ' + T);
   Assert.IsFalse(T.Contains('sibling-discovered lplib ->'), 'the --library-db beside --db was discovered as a peer. trace: ' + T);
   Assert.IsFalse(T.Contains('sibling-open ' + FLibDb), 'the --library-db was opened as a sibling. trace: ' + T);
 end;

@@ -243,8 +243,10 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > manifest section, else `<project dir>\_D-RAG\<base>.sqlite`) plus the platform
 > library -- no sibling project's DB. Two readers are exceptions: `outline --in
 > F --project P` also opens the DBs that hold or folder-match `F` (siblings
-> included), and `lint`'s `dl:shared` check opens the sibling projects a shared
-> unit declares, on purpose. `index` (given `--project` or a `.dpr`/`.dproj`) and
+> included), and the unused-code rules of `lint` and `lint-all` open the indexes
+> of the other projects that compile a unit: those of the manifest, of the same
+> `.groupproj`, of the unit's `dl:shared` header and of `--shared-db`, never one
+> that only lies in the same folder (2.8); `lint-all` names the indexes it asked. `index` (given `--project` or a `.dpr`/`.dproj`) and
 > `refresh-findings` write to that own index and refuse when two sections claim
 > the project; `compile-check` caches only into an explicit `--db` or the
 > project's unique manifest section. A `"db"` in `.drag-lint.json` counts as an
