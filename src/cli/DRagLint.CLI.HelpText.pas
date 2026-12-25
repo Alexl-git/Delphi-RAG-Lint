@@ -1079,7 +1079,7 @@ begin
   Writeln('       see wiki page: fixed-array-counter-unchecked');
   Writeln('  drag-lint lint <file> --db <file.sqlite> [--notices-file <path>] [--notices-in-findings] (same notices channel as lint-all)');
   Writeln('       see wiki page: run-notices');
-  Writeln('  drag-lint lint <file> --db <file.sqlite> [--project <.dproj>] [--no-reindex] (a stale writable project index is reindexed incrementally first; stderr ''drag-lint: notice: stale-index -- ...''; --notices-file holds a stale-index notice row, never the --json findings)');
+  Writeln('  drag-lint lint <file> --db <file.sqlite> [--project <.dproj>] [--no-reindex | --reindex-limit <s>] (a stale writable project index is reindexed incrementally first; stderr ''drag-lint: notice: stale-index -- ...''; --notices-file holds a stale-index notice row, never the --json findings)');
   Writeln('       see wiki page: stale-index-reindex');
   Writeln('  drag-lint lint <unit.pas> --db <db> --project <X.dproj> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
   Writeln('       see wiki page: verify-before-write');
@@ -1110,7 +1110,7 @@ begin
   Writeln('       see wiki page: schema-precision-loss');
   Writeln('  drag-lint lint-all --db <file.sqlite> [--notices-file <path>] [--notices-in-findings] (run notices leave the --json / SARIF findings; stderr names them in one line)');
   Writeln('       see wiki page: run-notices');
-  Writeln('  drag-lint lint-all --db <file.sqlite> [--project <.dproj>] [--no-reindex] (same refresh and notice as lint, once per run)');
+  Writeln('  drag-lint lint-all --db <file.sqlite> [--project <.dproj>] [--no-reindex | --reindex-limit <s>] (same refresh and notice as lint, once per run)');
   Writeln('       see wiki page: stale-index-reindex');
   Writeln('  drag-lint lsp --db <file.sqlite> [--no-exception-facts]');
   Writeln('       see wiki page: editor-exception-facts');

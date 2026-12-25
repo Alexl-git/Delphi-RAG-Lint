@@ -15627,7 +15627,7 @@
       "title": "lint",
       "about": "Lints one file or a project file set, and previews or applies automatic fixes",
       "wikiPage": "lint",
-      "usage": "lint <file> --db <file.sqlite> [--project <.dproj>] [--no-reindex]",
+      "usage": "lint <file> --db <file.sqlite> [--project <.dproj>] [--no-reindex | --reindex-limit <s>]",
       "summary": "(a stale writable project index is reindexed incrementally first; stderr 'drag-lint: notice: stale-index -- ...'; --notices-file holds a stale-index notice row, never the --json findings)\nsee wiki page: stale-index-reindex",
       "params": [
         {
@@ -15653,6 +15653,20 @@
           "name": "--no-reindex",
           "help": "lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay",
           "kind": "switch"
+        },
+        {
+          "name": "--reindex-limit",
+          "arg": "<s>",
+          "help": "whole seconds the refresh may take, 0 = no limit; default 600, and no limit when every file is read again; what is read stays",
+          "kind": "int"
+        }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--no-reindex"],
+            ["--reindex-limit"]
+          ]
         }
       ]
     },
@@ -16182,7 +16196,7 @@
       "title": "lint-all",
       "about": "Lints every unit of a project index with the full rule set, including the project-wide rules a single-file lint cannot run",
       "wikiPage": "lint-all",
-      "usage": "lint-all --db <file.sqlite> [--project <.dproj>] [--no-reindex]",
+      "usage": "lint-all --db <file.sqlite> [--project <.dproj>] [--no-reindex | --reindex-limit <s>]",
       "summary": "(same refresh and notice as lint, once per run)\nsee wiki page: stale-index-reindex",
       "params": [
         {
@@ -16202,6 +16216,20 @@
           "name": "--no-reindex",
           "help": "lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay",
           "kind": "switch"
+        },
+        {
+          "name": "--reindex-limit",
+          "arg": "<s>",
+          "help": "whole seconds the refresh may take, 0 = no limit; default 600, and no limit when every file is read again; what is read stays",
+          "kind": "int"
+        }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--no-reindex"],
+            ["--reindex-limit"]
+          ]
         }
       ]
     },

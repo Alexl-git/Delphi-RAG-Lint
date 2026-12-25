@@ -961,6 +961,7 @@ uses
   DRagLint.CLI.RenewHint in 'DRagLint.CLI.RenewHint.pas',
   DRagLint.CLI.Common in 'DRagLint.CLI.Common.pas',
   DRagLint.CLI.ConsumerDbs in 'DRagLint.CLI.ConsumerDbs.pas',
+  DRagLint.CLI.ReindexProgress in 'DRagLint.CLI.ReindexProgress.pas',
   DRagLint.CLI.StaleReindex in 'DRagLint.CLI.StaleReindex.pas',
   DRagLint.CLI.Unreadable in 'DRagLint.CLI.Unreadable.pas',
   DRagLint.CLI.Convert in 'DRagLint.CLI.Convert.pas',

@@ -824,7 +824,7 @@ uses
   , DragLint.Plugin.RefactorDialog
   , DragLint.Plugin.FieldToPropertyModel  // dl:ok uses-global-census@ae11 -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
   , DragLint.Plugin.CliAsync
-  , DragLint.Plugin.SymbolRow
+  , DragLint.Plugin.SymbolRow, DragLint.Plugin.DiagList { NotReindexedNotice, REINDEX_LIMIT_ARG }
   , DragLint.Plugin.JobQueue
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.CommandSearch
@@ -7674,7 +7674,7 @@ begin
     Finish(Rule);
     Exit;
   end;
-  GEditorCommandRun.Start(Format('"%s" lint "%s" --json --db "%s"', [DLExe64, LFile, LDb]), ALLOW_LINT_STALL_MS,
+  GEditorCommandRun.Start(Format('"%s" lint "%s" --json --db "%s"%s', [DLExe64, LFile, LDb, REINDEX_LIMIT_ARG]), ALLOW_LINT_STALL_MS,
     procedure(AExitCode: Integer; const AOutput: string)
     begin
       Finish(RuleAtLineFromLintJson(AOutput, LLine + 1));
@@ -8027,6 +8027,7 @@ begin
     Cmd:= Format('"%s" lint-all --db "%s" --db "%s" --project "%s" --out "%s"', [DLExe64, Db, LibDb, Proj, OutPath])
   else
     Cmd:= Format('"%s" lint-all --db "%s" --project "%s" --out "%s"', [DLExe64, Db, Proj, OutPath]);
+  Cmd:= Cmd + REINDEX_LIMIT_ARG;
   DLT('menu', 'enqueue(lint-all): ' + Cmd);
   { v0.65.1: enqueue on the R2 job queue (serialized with reindex / forms-csv);
     the drag-lint dock status bar shows live % while it runs. The queue parses
@@ -8061,7 +8062,11 @@ begin
       Summary:= Trim(AOut);
       if Summary <> '' then Summary:= Trim(Copy(Summary, LastDelimiter(#10, Summary) + 1, MaxInt));
       if Supports(BorlandIDEServices, IOTAMessageServices, MsgSvc) then
+      begin
+        var Unread: string:= NotReindexedNotice(AOut);
+        if Unread <> '' then MsgSvc.AddTitleMessage('drag-lint: ' + Unread);
         MsgSvc.AddTitleMessage('drag-lint ' + Summary);
+      end;
     end;
   JobQueue.Enqueue(LJob);
 end;

@@ -1742,6 +1742,7 @@ drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule 
 | `--notices-file` |  | write the run notices (rule-skipped-budget, lint-edges, stale-index, unreadable-files, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only |  |
 | `--notices-in-findings` |  | the 2.3 shape: the notice rows go back into the --json findings array (will be removed in a later release) |  |
 | `--no-reindex` |  | lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay |  |
+| `--reindex-limit` |  | whole seconds the refresh may take, 0 = no limit; default 600, and no limit when every file is read again; what is read stays |  |
 | `--verify-edits` |  | compile-check each edit and roll back one that breaks the build. |  |
 | `--verify-strict` |  | treat any compiler warning of the edited unit as a failure of the edit. |  |
 | `--delphi-lsp-config` | `<file>` | a .delphilsp.json file passed to DelphiLSP instead of the one found next to the project. |  |
@@ -1890,6 +1891,7 @@ drag-lint lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-un
 | `--notices-file` |  | write the run notices (rule-skipped-budget, lint-edges, stale-index, unreadable-files, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only |  |
 | `--notices-in-findings` |  | the 2.3 shape: the notice rows go back into the --json findings array (will be removed in a later release) |  |
 | `--no-reindex` |  | lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay |  |
+| `--reindex-limit` |  | whole seconds the refresh may take, 0 = no limit; default 600, and no limit when every file is read again; what is read stays |  |
 
 Described in:
 
