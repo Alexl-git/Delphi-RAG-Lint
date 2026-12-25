@@ -124,6 +124,7 @@ type
     procedure ScanFree(const N: TTSNode; AParams: TDictionary<string, Boolean>);
     procedure CheckFreeOfParam(const ADef: TTSNode);
     procedure ScanSelfRead(const N: TTSNode; const AProp: string);
+    function  RefusesOnce(const AStore: TTSNode): Boolean;
     procedure ScanSelfWrite(const N: TTSNode; const AProp: string);
     procedure CheckAccessorBody(const ADef: TTSNode);
     function UsesName(const N: TTSNode; const AName: string): Boolean;
@@ -781,6 +782,7 @@ begin
   { 2.5 FPFIX26-A: `inherited Visible` reads the ANCESTOR's property (a static call), never this
     accessor -- ORM3 uCalc GetVisible. }
   if N.IsNull or (N.NodeType = 'defProc') or (N.NodeType = 'inherited') then Exit;
+  if N.NodeType = 'with' then Exit; { 2.8 PREC28-B: `with FResource^ do if Handle = 0` names the field of the record }
   if N.NodeType = 'exprDot' then
   begin
     Lhs:= N.ChildByField('lhs');
@@ -799,18 +801,31 @@ begin
   for I:= 0 to N.NamedChildCount - 1 do ScanSelfRead(N.NamedChild(I), AProp);
 end;
 
+{ 2.8 PREC28-B: `if Value and Declined then Active := False`: the second call brings another value and takes the other way. }
+function TParityRun.RefusesOnce(const AStore: TTSNode): Boolean;
+begin
+  if not MatchStr(LowerText(AStore.ChildByField('rhs')), ['true', 'false', 'nil', '0', '''''']) then Exit(False);
+  var Up: TTSNode:= AStore.Parent;
+  while not Up.IsNull and (Up.NodeType <> 'defProc') do
+  begin
+    if MatchStr(Up.NodeType, ['if', 'ifElse']) then Exit(True);
+    Up:= Up.Parent;
+  end;
+  Result:= False;
+end;
+
 procedure TParityRun.ScanSelfWrite(const N: TTSNode; const AProp: string);
 var
   I  : Integer;
   Lhs: TTSNode;
   Txt: string;
 begin
-  if N.IsNull or (N.NodeType = 'defProc') then Exit;
+  if N.IsNull or (N.NodeType = 'defProc') or (N.NodeType = 'with') then Exit;
   if N.NodeType = 'assignment' then
   begin
     Lhs:= N.ChildByField('lhs');
     Txt:= LowerText(Lhs);
-    if (not Lhs.IsNull) and ((Txt = AProp) or (Txt = 'self.' + AProp)) then
+    if (not Lhs.IsNull) and not RefusesOnce(N) and ((Txt = AProp) or (Txt = 'self.' + AProp)) then
       EmitAt(Lhs, 'property-references-itself',
         Format('Write accessor assigns its own property "%s": infinite recursion; assign the backing field',
           [Trim(NodeStr(Lhs))]), 'warning');

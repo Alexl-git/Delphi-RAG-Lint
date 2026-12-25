@@ -2932,6 +2932,14 @@ begin
   Result := Found;
 end;
 
+{ 2.8 PREC28-B: `EndPaint(Handle, PS)` of a routine that fills PS with BeginPaint. The handler paints into the DC of the
+  message or into its own one, and the two tests of that DC are rarely spelled alike. }
+function ReadClosesPaint(const AItem, ARoutine: TTSNode; const AVar: string; const ASrc: TBytes): Boolean;
+begin
+  Result := TRegEx.IsMatch(NodeStr(AItem, ASrc), '^\s*(\w+\.)?EndPaint\s*\([^;]*\b' + AVar + '\s*\)', [roIgnoreCase])
+    and TRegEx.IsMatch(NodeStr(ARoutine, ASrc), '\bBeginPaint\s*\([^;]*\b' + AVar + '\s*\)', [roIgnoreCase]);
+end;
+
 { 2.8 PREC28-B: a comment on the line of the store, or on the line above it, says that it is there to keep a compiler
   message away: `LSize := 0; // avoid warning` before a call that always raises. }
 function StoredForTheCompiler(const AStore: TTSNode; const ASrc: TBytes): Boolean;
@@ -7169,7 +7177,7 @@ var
                   if ReadIsLoopFilledElement(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
                   if CurMay[RIx] and ReadFollowsElementWrite(It.Node, Cfg.RoutineNode, V.Name, V.TypeText, PF.Src) then Continue;
                   if CurMay[RIx] and ReadIsAfterExhaustiveEnumCase(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
-                  if ReadIsStreamFillArg(It.Node, V.Name, PF.Src) then Continue;
+                  if ReadIsStreamFillArg(It.Node, V.Name, PF.Src) or ReadClosesPaint(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
                   if AStore <> nil then
                   begin
                     if MethodModes = nil then MethodModes := TMethodArgModes.Create(AStore, ALibStore, AFileId, PF.Src);

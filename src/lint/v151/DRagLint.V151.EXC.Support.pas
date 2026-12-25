@@ -1793,6 +1793,8 @@ begin
   Body:= ADef.ChildByField('body');
   if Body.IsNull or (Body.NodeType <> 'block') then Exit;
   if ContainsNode(Body, 'inherited') or ContainsNode(Body, 'asm') then Exit;
+  { 2.8 PREC28-B: every ancestor's body is empty (TStyleHook.Paint) }
+  if LifeAbove(AClass, skMethod, AInfo.Name) = 0 then Exit;
   Hdr:= ADef.ChildByField('header');
   EmitAt(Hdr.ChildByField('name'), 'missing-inherited-call',
     Format('Override "%s" does not call inherited: the ancestor''s own work for this hook is skipped', [AInfo.Name]),
@@ -1805,7 +1807,7 @@ function HasEmptyBody(const AText, AClass, AName: string): Boolean;
 const
   BLANK = '(?:\s|//[^\n]*|\{[^}]*\})*';
 begin
-  var Head: string:= '^[ \t]*(?:constructor|destructor)\s+' + TRegEx.Escape(AClass) + '(?:<[^>]*>)?\.' + TRegEx.Escape(AName) + '\b';
+  var Head: string:= '^[ \t]*(?:constructor|destructor|procedure|function)\s+' + TRegEx.Escape(AClass) + '(?:<[^>]*>)?\.' + TRegEx.Escape(AName) + '\b';
   var Bodies: Integer:= TRegEx.Matches(AText, Head, [roIgnoreCase, roMultiLine]).Count;
   Result:= (Bodies > 0) and (Bodies = TRegEx.Matches(AText, Head + '\s*(?:\([^)]*\))?\s*;' + BLANK + 'begin' + BLANK
     + '(?:inherited\b[^;]*;' + BLANK + ')?end\s*;', [roIgnoreCase, roMultiLine]).Count);
@@ -1827,7 +1829,7 @@ function TExcRun.StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: T
     for var Mem: TSymbol in AIn.FindAllChildSymbols(AClassId) do
       { a constructor under another name (Attach, Open) is another way to make the object, nobody calls it from Create }
       if (if AHook = '' then (Mem.Kind = AKind) and ((AKind <> skConstructor) or StartsText('Create', Mem.Name)) else SameText(Mem.Name, AHook)) and not ContainsText(Mem.Modifiers + ' ' + Mem.Directives, 'abstract')
-         and not ((AHook = '') and HasEmptyBody(UnitText(AIn, Mem.FileId), AIn.GetSymbolById(AClassId).Name, Mem.Name)) then Exit(True);
+         and not HasEmptyBody(UnitText(AIn, Mem.FileId), AIn.GetSymbolById(AClassId).Name, Mem.Name) then Exit(True);
   end;
 
 begin
@@ -1880,7 +1882,7 @@ begin
     if (AHook = '') and SameText(Cls.Parents[0], 'TInterfacedObject') then Exit(0); { it declares no constructor, its Destroy is TObject's }
     var Par: string:= Cls.Parents[0];
     if not FClasses.TryGetValue(Par, Cls) then Exit(StoreLifeFrom(Par, AKind, AHook));
-    if (AHook <> '') and Cls.Methods.ContainsKey(LowerCase(AHook)) then Exit(1);
+    if (AHook <> '') and Cls.Methods.ContainsKey(LowerCase(AHook)) and not HasEmptyBody(TEncoding.UTF8.GetString(FSrc), Par, AHook) then Exit(1);
     for var MI: TExcMethodInfo in Cls.Methods.Values do
       if (AHook = '') and (if AKind = skConstructor then MI.IsConstructor and MI.Name.StartsWith('create') else MI.IsDestructor)
          and not HasEmptyBody(TEncoding.UTF8.GetString(FSrc), Par, MI.Name) then Exit(1);
