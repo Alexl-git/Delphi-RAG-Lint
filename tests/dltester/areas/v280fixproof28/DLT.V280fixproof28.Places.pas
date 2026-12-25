@@ -170,7 +170,8 @@ begin
     Assert.IsTrue(Old.Count > 0, 'control: the unit has named routines');
     var Log: string:= ApplyFix(Work, pCase.Split(['~'])[0], pCase.EndsWith(WRONG_FACT));
     { control: the rule did report the calls }
-    if pCase.EndsWith(WRONG_FACT) then Assert.Contains(Log, 'fix: 1 certain (applied), 11 possible');
+    { the pointer place has no finding any more: the rule itself is silent for a routine with a pointer parameter }
+    if pCase.EndsWith(WRONG_FACT) then Assert.Contains(Log, 'fix: 1 certain (applied), 10 possible');
     ReadParts(Work, New);
     var Wrong: string:= '';
     for var One: TPair<string, string> in Old do
