@@ -32,10 +32,9 @@ var
   Total: Integer;
 begin
   Total := FQuantity * FPrice;
+  Result := Total;
   if Total > 100 then
-    Result := Total - 5
-  else
-    Result := Total;
+    Result := Total - 5;
 end;
 ```
 
@@ -67,9 +66,8 @@ end;
 
 function TOrder.Due: Integer;
 begin
+  Result := Total;
   if Total > 100 then
-    Result := Total - 5
-  else
-    Result := Total;
+    Result := Total - 5;
 end;
 ```
