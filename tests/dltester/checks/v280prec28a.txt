@@ -11,11 +11,16 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.abstract-method-instantiation
 	.abstract-method-instantiation (uCreateOther)
 	.abstract-method-not-overridden
+	.address of a local: a typed constant, the head of a list
 	.address-of-local-returned
 	.argument-narrows
+	.bare except: a helper that raises
 	.bare-except
+	.begin and end: four forms that need no finally
+	.boolean expression: arithmetic on bits
 	.boolean-expression-complexity
 	.case-with-too-few-branches
+	.checks off between PUSHOPT and POPOPT
 	.checks-disabled-directive
 	.classname-string-compare
 	.cleartext: UseTLS is silent
@@ -26,6 +31,7 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.component-fixed-pixels
 	.concat: numeric field is silent
 	.confusable-identifier
+	.const string: the own Insert of a class
 	.const-string-param-mutated
 	.constant-index-out-of-range
 	.constant-index-out-of-range (uOneBased)
@@ -33,15 +39,25 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.container-items-leak: named harmless shapes
 	.control-fixed-bounds
 	.cookie-without-secure
+	.cookie: a response cookie
+	.cookie: an own class TCookie
 	.createprocess-readonly-commandline
+	.credential: tables of names
+	.critical section: the constructor of a guard
 	.criticalsection-not-released
 	.dataset-open-without-close: named harmless shapes
 	.default-encoding-io
 	.deprecated-rtl-function
 	.dictionary-get-without-check: named harmless shapes
+	.dictionary: a key that is registered
+	.dictionary: an own array type
+	.discarded result: a container changes, an empty hook
 	.discarded-effect-free-result: named harmless shapes
 	.division-by-zero-literal
 	.double-free: named harmless shapes
+	.empty body: a class with a forward declaration
+	.empty handler: EAbort
+	.empty loop: work without parentheses
 	.empty-conditional
 	.empty-conditional: else before else, IOResult
 	.empty-db-password
@@ -59,9 +75,11 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.field-by-name-in-loop: named harmless shapes
 	.field-created-not-freed: named harmless shapes
 	.filename-compare-case
+	.first character: text that is never empty
 	.first-char-address
 	.float equality: a value that means none
 	.float-equality-comparison
+	.for bound: the address of storage behind a pointer
 	.for-bound-modified-in-body
 	.format-argument-count
 	.format: declared parameters and literal numbers
@@ -77,18 +95,23 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.hardcoded-ip-address
 	.hides-ancestor-virtual
 	.identity-op
+	.identity: parts of a number, lists, corners
 	.ifthen-both-branches
+	.index result: tested by the same question
 	.indexof-result-unchecked
 	.infinite-loop-no-exit
 	.inherited-called-twice
 	.inherited-wrong-method
 	.inherited: the own method is called as well
 	.integer-division-to-float
+	.interface holder: a local variable
 	.interface-reference-cycle
+	.is prefix: criteria and COM methods
 	.is-always-true
 	.is-prefix-not-boolean
 	.local-field-prefix
 	.local-shadows-field
+	.loop counter: length of a short string
 	.loop-condition-invariant
 	.loop-var-after-loop: counter of an anonymous method
 	.loop-var-too-narrow
