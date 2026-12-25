@@ -73,7 +73,6 @@ const
   IF_EXPR_COMPILER  = 37;
   IFTHEN_ARG_COUNT  = 3;   // IfThen(Condition, ThenValue, ElseValue)  // 2.4 DLAUTOFIX24: the first dcc (Delphi 13) with the if-expression
   NEQ_TOKEN         = '<>';
-  SPACES_RE         = '\s+';
   SEARCH_LINE_GROUP = 3;
   LEGACY_TAIL_GROUP = 3;   // shared-marker-legacy-shape: the optional trailing `// note` group
   PAST_CR_COL       = 2;   // EndCol of a comment node that carries the CR: Length(line) + 2
@@ -928,7 +927,8 @@ begin
   B:= TRegEx.Match(Line, ARM);
   if (not A.Success) or (not B.Success) then Exit;
   if (A.Groups[1].Value <> B.Groups[1].Value) or (AFinding.StartCol <> Length(B.Groups[1].Value) + 1) then Exit;
-  if TRegEx.Replace(A.Groups[SEARCH_LINE_GROUP].Value, SPACES_RE, ' ') <> TRegEx.Replace(B.Groups[SEARCH_LINE_GROUP].Value, SPACES_RE, ' ') then Exit;
+  { blanks count: 'a  b' and 'a b' are two texts }
+  if A.Groups[SEARCH_LINE_GROUP].Value <> B.Groups[SEARCH_LINE_GROUP].Value then Exit;
   Insrt:= Default(TTextEdit);
   Insrt.FilePath:= AFinding.FilePath;
   Insrt.Kind    := tekInsertInLine;

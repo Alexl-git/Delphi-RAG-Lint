@@ -44,18 +44,19 @@ uses
   DLT.WorkDir,
   DLT.Fix.Common;
 
-/// <summary>Writes pLines as pName.pas into a new work folder, applies every fix and returns the fixed text.</summary>
+/// <summary>Writes pLines as pName.pas into a new work folder, applies the fix of pRule and returns the fixed text.</summary>
 /// <param name="pName">Unit name (and file base name).</param>
+/// <param name="pRule">The rule asked for; its fix changes a result, so a batch without --fix-rule leaves it (2.7).</param>
 /// <param name="pLines">The unit's source lines.</param>
 /// <param name="pWork">Out: the work folder; the caller drops it.</param>
 /// <param name="pLog">Out: the engine's output.</param>
 /// <returns>The unit text after `lint --fix --apply`.</returns>
-function FixUnit(const pName: string; const pLines: array of string; out pWork, pLog: string): string;
+function FixUnit(const pName, pRule: string; const pLines: array of string; out pWork, pLog: string): string;
 begin
   pWork:= TDLWorkDir.New('v210afxa');
   var Path: string:= TPath.Combine(pWork, pName + '.pas');
   TDLWorkDir.WriteAsciiCrlf(Path, string.Join(sLineBreak, pLines) + sLineBreak);
-  pLog:= TDLEngine.Run(['lint', '--in', Path, '--fix', '--apply', '--no-backup'], pWork).Both;
+  pLog:= TDLEngine.Run(['lint', '--in', Path, '--fix', '--fix-rule', pRule, '--apply', '--no-backup'], pWork).Both;
   Result:= TFile.ReadAllText(Path);
 end;
 
@@ -81,7 +82,7 @@ end;
 procedure TDLV210AutofixATest.F1UsesInsertSeesUnitAfterCommentSemicolon;
 begin
   var Work, Log: string;
-  var Txt: string:= FixUnit('F1Semi', ['unit F1Semi;', '', 'interface', '', 'implementation', '', 'uses',
+  var Txt: string:= FixUnit('F1Semi', 'float-equality-comparison', ['unit F1Semi;', '', 'interface', '', 'implementation', '', 'uses',
     '    System.Classes   // dl:unit System.Classes kept; this comment holds a semicolon',
     '  , System.SysUtils',
     '  , System.Math      { SameValue }',
@@ -100,7 +101,7 @@ end;
 procedure TDLV210AutofixATest.F1UsesInsertAddsMissingUnitOnce;
 begin
   var Work, Log: string;
-  var Txt: string:= FixUnit('F1Ins', ['unit F1Ins;', '', 'interface', '', 'implementation', '', 'uses',
+  var Txt: string:= FixUnit('F1Ins', 'float-equality-comparison', ['unit F1Ins;', '', 'interface', '', 'implementation', '', 'uses',
     '    System.Classes   // dl:unit System.Classes kept; this comment holds a semicolon',
     '  , System.SysUtils',
     '  ;', '',
@@ -118,7 +119,7 @@ end;
 procedure TDLV210AutofixATest.F3ForInDeclinesTCollection;
 begin
   var Work, Log: string;
-  var Txt: string:= FixUnit('F3Params', ['unit F3Params;', '', 'interface', '', 'uses', '  FireDAC.Stan.Param;', '',
+  var Txt: string:= FixUnit('F3Params', 'index-loop-to-for-in', ['unit F3Params;', '', 'interface', '', 'uses', '  FireDAC.Stan.Param;', '',
     'function Count(const AParams: TFDParams): Integer;', '', 'implementation', '',
     'function Count(const AParams: TFDParams): Integer;', 'var', '  I: Integer;', '  P: TFDParam;', 'begin',
     '  Result := 0;',
@@ -136,7 +137,7 @@ end;
 procedure TDLV210AutofixATest.F4CounterRemovalKeepsSharedLine;
 begin
   var Work, Log: string;
-  var Txt: string:= FixUnit('F4Shared', ['unit F4Shared;', '', 'interface', '', 'uses', '  System.Classes;', '',
+  var Txt: string:= FixUnit('F4Shared', 'index-loop-to-for-in', ['unit F4Shared;', '', 'interface', '', 'uses', '  System.Classes;', '',
     'function Total(const L: TStringList): Integer;', '', 'implementation', '',
     'function Total(const L: TStringList): Integer;', 'var I: Integer; N: Integer;', 'begin', '  N := 0;',
     '  for I := 0 to L.Count - 1 do', '    N := N + Length(L[I]);', '  Result := N;', 'end;', '', 'end.'], Work, Log);
@@ -153,7 +154,7 @@ end;
 procedure TDLV210AutofixATest.F5InlineCounterDeclarationRemoved;
 begin
   var Work, Log: string;
-  var Txt: string:= FixUnit('F5Inline', ['unit F5Inline;', '', 'interface', '', 'uses', '  System.Classes;', '',
+  var Txt: string:= FixUnit('F5Inline', 'index-loop-to-for-in', ['unit F5Inline;', '', 'interface', '', 'uses', '  System.Classes;', '',
     'function Total(const L: TStringList): Integer;', '', 'implementation', '',
     'function Total(const L: TStringList): Integer;', 'begin', '  Result := 0;', '  var I: Integer;',
     '  for I := 0 to L.Count - 1 do', '    Result := Result + Length(L[I]);', 'end;', '', 'end.'], Work, Log);

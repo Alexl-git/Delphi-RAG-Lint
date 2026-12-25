@@ -10,8 +10,10 @@ interface
 
 uses
   System.SysUtils
+  , System.Classes
   , TreeSitter
   , DRagLint.Core.Model
+  , DRagLint.Core.Interfaces
   ;
 
 /// <summary>Is a self-assignment (`X:= X`) one that runs no code: every name in its target is a plain variable, a parameter or a
@@ -61,12 +63,34 @@ function CallPartsRunNoCode(const AFinding: TLintFinding; out AReason: string): 
 /// <remarks>TryGetValue sets V to the default of its type when the key is missing; the original kept the old value.</remarks>
 function TryGetValueKeepsMeaning(const AFinding: TLintFinding; out AReason: string): Boolean;
 
+/// <summary>Is the fix of AFinding a rewrite whose result is NOT proved to be the same for every input at this place?</summary>
+/// <param name="AFinding">The finding whose fix is about to be planned.</param>
+/// <returns>False when the rule is none of IsProvedPerSite, or the place is proved; True when a Variant, an unknown type, a routine
+/// type, a getter, an exception or another edge input could give another result.</returns>
+/// <remarks>Reads AutofixStore and the libraries of SetFixProofLibraries; without them fewer places are proved.</remarks>
+function ResultMayDiffer(const AFinding: TLintFinding): Boolean;
+
+/// <summary>Is the fix of the rule certain only where ResultMayDiffer proves the place?</summary>
+/// <param name="ARuleId">The rule id; compared case-insensitively.</param>
+/// <returns>True for the rules whose rewrite keeps the result for some operand types only.</returns>
+function IsProvedPerSite(const ARuleId: string): Boolean;
+
+/// <summary>Gives the proofs the platform library, for the types and members the project index does not hold.</summary>
+/// <param name="ALibraries">The open library stores of the --fix run; nil for none. The caller keeps them open for the run.</param>
+procedure SetFixProofLibraries(const ALibraries: TArray<ISymbolStore>);
+
+/// <summary>Is the next code behind a position an `else`, which an if written there would take over?</summary>
+/// <param name="ALines">The file.</param>
+/// <param name="AEndLine">Line of the position, 1-based.</param>
+/// <param name="AEndCol">Column of the position, 1-based.</param>
+/// <returns>True when only blanks and comments stand before an `else`.</returns>
+function ElseFollows(ALines: TStrings; AEndLine, AEndCol: Integer): Boolean;
+
 implementation
 
 uses
   System.StrUtils
   , System.RegularExpressions
-  , DRagLint.Core.Interfaces
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.QueryRules
   , DRagLint.Lint.Autofix
@@ -88,6 +112,24 @@ const
     'positive', 'logicalnot', 'logicaland', 'logicalor', 'bitwiseand', 'bitwiseor', 'in', 'inc', 'dec', 'trunc', 'round', 'leftshift',
     'rightshift', 'logicalxor', 'bitwisexor');
   TYPE_KINDS = [skClass, skInterface, skRecord, skEnum, skTypeAlias, skClassRef];
+  VARIANT_TYPES: array[0..1] of string = ('variant', 'olevariant');
+  BASE_CLASS = 'class';
+  BASE_ROUTINE = 'routine';
+  NIL_TYPES: array[0..11] of string = (BASE_CLASS, 'interface', 'pointer', 'array', 'classref', 'tobject', 'tclass', 'pchar', 'pansichar',
+    'pwidechar', 'iinterface', 'iunknown');
+  WHOLE_TYPES: array[0..14] of string = ('integer', 'longint', 'int64', 'cardinal', 'longword', 'dword', 'byte', 'word', 'shortint',
+    'smallint', 'int8', 'int16', 'int32', 'uint8', 'uint16');
+  ROUTINE_KINDS = [skFunction, skProcedure, skMethod];
+  VARIABLE_KINDS = [skLocalVar, skParam, skField, skVarDecl];
+  BOOLEAN_RTL: array[0..12] of string = ('assigned', 'odd', 'sametext', 'samestr', 'fileexists', 'directoryexists', 'supports', 'matchtext',
+    'matchstr', 'startstext', 'endstext', 'containstext', 'inrange');
+  INTEGER_RTL: array[0..5] of string = ('length', 'high', 'low', 'ord', 'pos', 'sizeof');
+  STRING_RTL: array[0..5] of string = ('trim', 'uppercase', 'lowercase', 'inttostr', 'copy', 'format');
+  { the rules whose rewrite keeps the result for some operand types only }
+  PROVED_PER_SITE: array[0..20] of string = ('nil-comparison', 'redundant-assigned-free', 'ifthen-to-if-expression', 'write-only-local',
+    'nonminimal-bool', 'collapsible-if', 'boolean-assign-if', 'boolean-result-returned-directly', 'manual-inrange', 'boolean-comparison-true',
+    'empty-conditional', 'identical-then-else', 'overwrite-before-read', 'dead-store-before-out-arg', 'self-assignment', 'use-last-element',
+    'identity-op', 'contains-before-remove', 'deprecated-rtl-function', 'uppercase-compare', 'unused-local');
   { a record in a record in an alias ..: deeper than this is not proved }
   MAX_TYPE_DEPTH = 8;
 
@@ -118,6 +160,10 @@ type
     function Expr(const N: TTSNode): Boolean;
     function RtlFunction(const N: TTSNode): Boolean;
   end;
+
+var
+  { the platform library of the --fix run }
+  GLibraries: TArray<ISymbolStore>;
 
 { a type's text without blanks and in lower case, `type X` read as X }
 function NormType(const AType: string): string;
@@ -258,7 +304,8 @@ end;
 function TProof.UseOf(const AType: string; ADepth: Integer): TTypeUse;
 var
   S, C  : TSymbol;
-  Hits  : Integer;
+  Hits  : TArray<TSymbol>;
+  From  : ISymbolStore;
   Leaf  : string ;
   One   : TTypeUse;
   Member: TTypeUse;
@@ -267,18 +314,24 @@ begin
   if MatchStr(AType, PLAIN_TYPES) or AType.StartsWith('^') or AType.StartsWith('setof') or AType.StartsWith('classof') then Exit(tuPlain);
   if TRegEx.IsMatch(AType, '^(system\.)?tarray<|^(packed)?array(\[|of)') then Exit(UseOf(ElementType(AType, 1), ADepth + 1));
   Leaf:= TRegEx.Replace(TRegEx.Replace(AType, '<.*$', ''), '^.*\.', '');
-  if (Store = nil) or (Leaf = '') then Exit(tuUnknown);
+  if Leaf = '' then Exit(tuUnknown);
+  From:= Store;
+  Hits:= if From = nil then nil else From.FindSymbolsByNameOfKinds(Leaf, TYPE_KINDS);
+  for var Lib: ISymbolStore in GLibraries do
+    if Hits = nil then
+    begin
+      From:= Lib;
+      Hits:= Lib.FindSymbolsByNameOfKinds(Leaf, TYPE_KINDS);
+    end;
   Result:= tuPlain;
-  Hits:= 0;
-  for S in Store.FindSymbolsByNameOfKinds(Leaf, TYPE_KINDS) do
+  for S in Hits do
   begin
-    Inc(Hits);
     One:= tuPlain;
     case S.Kind of
       skInterface: One:= tuInterface;
       skTypeAlias: One:= UseOf(NormType(S.Signature), ADepth + 1);
       skRecord:
-        for C in Store.FindAllChildSymbols(S.Id) do
+        for C in From.FindAllChildSymbols(S.Id) do
         begin
           if (C.Kind in [skMethod, skFunction, skProcedure]) and MatchText(C.Name, RECORD_OPERATORS) then One:= tuRecordOperator
           else if C.Kind = skField then
@@ -291,7 +344,7 @@ begin
     end;
     if (One <> tuPlain) and (Result <> tuRecordOperator) then Result:= One;
   end;
-  if Hits = 0 then Result:= tuUnknown;
+  if Hits = nil then Result:= tuUnknown;
 end;
 
 { Is the identifier N a variable, parameter or field (or, with AConst, a constant or enum value)? AType: its declared type. }
@@ -739,6 +792,478 @@ begin
     end;
   end;
   AReason:= if Result then '' else P.Why;
+end;
+
+{ ---- result-may-differ: what a value-preserving rewrite rests on ---- }
+
+procedure SetFixProofLibraries(const ALibraries: TArray<ISymbolStore>);
+begin
+  GLibraries:= ALibraries;
+end;
+
+{ the type declarations named ALeaf: of the project, else of the platform library }
+function TypesNamed(const AProof: TProof; const ALeaf: string): TArray<TSymbol>;
+begin
+  Result:= nil;
+  if AProof.Store <> nil then Result:= AProof.Store.FindSymbolsByNameOfKinds(ALeaf, TYPE_KINDS);
+  for var Lib: ISymbolStore in GLibraries do
+    if Result = nil then Result:= Lib.FindSymbolsByNameOfKinds(ALeaf, TYPE_KINDS);
+end;
+
+{ What AType (normalised) is behind its aliases: a built-in type's own name, or pointer / array / set / classref / routine / class /
+  interface / record / enum. '' when it is not known, or when two declarations of the name differ. }
+function BaseOf(const AProof: TProof; const AType: string; ADepth: Integer = 0): string;  // dl:ok too-many-exit-points@dd0b -- REVIEWED 2026-12-25 CLAIMS27-B: one guard clause per spelling of a type
+var
+  One: string;
+begin
+  Result:= '';
+  if (AType = '') or (ADepth > MAX_TYPE_DEPTH) then Exit;
+  if MatchStr(AType, PLAIN_TYPES) or MatchStr(AType, VARIANT_TYPES) then Exit(AType);
+  if AType[1] = '^' then Exit('pointer');
+  if TRegEx.IsMatch(AType, '^(procedure|function|referenceto)') then Exit(BASE_ROUTINE);
+  if TRegEx.IsMatch(AType, '^(system\.)?tarray<|^(packed)?array(\[|of)') then Exit('array');
+  if AType.StartsWith('setof') then Exit('set');
+  if AType.StartsWith('classof') then Exit('classref');
+  for var S: TSymbol in TypesNamed(AProof, TRegEx.Replace(TRegEx.Replace(AType, '<.*$', ''), '^.*\.', '')) do
+  begin
+    case S.Kind of
+      skClass    : One:= BASE_CLASS;
+      skInterface: One:= 'interface';
+      skRecord   : One:= 'record';
+      skEnum     : One:= 'enum';
+      skClassRef : One:= 'classref';
+      else One:= BaseOf(AProof, NormType(S.Signature), ADepth + 1);
+    end;
+    if (One = '') or ((Result <> '') and (Result <> One)) then Exit('');
+    Result:= One;
+  end;
+end;
+
+{ The declaration behind the name N (an identifier or a dotted path): its kind and its type; for a function its result type. }
+function Declared(var AProof: TProof; const N: TTSNode; out AType: string; out AKind: TSymbolKind): Boolean;
+var
+  Leaf: TTSNode         ;
+  S   : TSymbol         ;
+  R   : TReference      ;
+  Hits: TArray<TSymbol> ;
+begin
+  AType:= '';
+  AKind:= skLocalVar;
+  Leaf:= if N.NodeType = 'exprDot' then N.ChildByField('rhs') else N;
+  if Leaf.IsNull or (Leaf.NodeType <> 'identifier') then Exit(False);
+  if (N.NodeType = 'identifier') and not InWithBody(N) then
+  begin
+    if SameText(AProof.Txt(N), 'Result') and AProof.ResultType(N, AType) then Exit(True);
+    if DeclaredInRoutine(AProof.Root, AProof.Src, N.StartByte, AProof.Txt(N), AType) then
+    begin
+      AType:= NormType(AType);
+      Exit(AType <> '');
+    end;
+  end;
+  Hits:= nil;
+  if AProof.Symbol(Leaf, S) then Hits:= [S]
+  else if (AProof.Store <> nil) and (AProof.FileId <> 0) then
+  begin
+    R:= AProof.Store.FindReferenceAt(AProof.FileId, Integer(Leaf.StartPoint.Row) + 1, TAstParseCache.CharCol(AProof.Path, Leaf.StartPoint));
+    if SameText(R.NameText, AProof.Txt(Leaf)) and (R.ExternalTarget <> '') then
+      for var Lib: ISymbolStore in GLibraries do Hits:= Hits + Lib.FindSymbolsByQualifiedName(R.ExternalTarget);
+  end;
+  for S in Hits do
+  begin
+    var Own: string:= S.Signature;
+    if S.Kind in ROUTINE_KINDS then Own:= TRegEx.Match(Own, '^(?:\(.*\))?\s*:\s*([^;()]+)').Groups[1].Value;  // dl:ok regex-created-in-loop@5dbe -- REVIEWED 2026-12-25 CLAIMS27-B: the one or two declarations of a name
+    Own:= NormType(Own);
+    if (Own = '') or ((AType <> '') and (AType <> Own)) then Exit(False);
+    AType:= Own;
+    AKind:= S.Kind;
+  end;
+  Result:= AType <> '';
+end;
+
+{ the type of the value N: a name, a call, an array element; False when it is not known }
+function ValueType(var AProof: TProof; const N: TTSNode; out AType: string): Boolean;
+var
+  Kind  : TSymbolKind;
+  Entity: TTSNode    ;
+begin
+  AType:= '';
+  if N.IsNull then Exit(False);
+  if N.NodeType = 'exprSubscript' then Exit(AProof.Storage(N, AType) and (AType <> ''));
+  if N.NodeType <> 'exprCall' then Exit(Declared(AProof, N, AType, Kind));
+  Entity:= N.ChildByField('entity');
+  if Declared(AProof, Entity, AType, Kind) then Exit(Kind in ROUTINE_KINDS);
+  if (Entity.NodeType = 'identifier') and MatchText(AProof.Txt(Entity), PLAIN_TYPES) then { a cast }
+  begin
+    AType:= LowerCase(AProof.Txt(Entity));
+    Exit(True);
+  end;
+  if (Entity.NodeType = 'identifier') and MatchText(AProof.Txt(Entity), BOOLEAN_RTL) then AType:= 'boolean'
+  else if (Entity.NodeType = 'identifier') and MatchText(AProof.Txt(Entity), INTEGER_RTL) then AType:= 'integer'
+  else if (Entity.NodeType = 'identifier') and MatchText(AProof.Txt(Entity), STRING_RTL) then AType:= 'string';
+  Result:= AType <> '';
+end;
+
+function Inner(const N: TTSNode): TTSNode;
+begin
+  Result:= N;
+  while (not Result.IsNull) and (Result.NodeType = 'exprParens') and (Result.NamedChildCount = 1) do Result:= Result.NamedChild(0);
+end;
+
+{ Is N a Boolean for certain, and no Variant: a Variant compares with True by value and does not stop at the first False of an `and`? }
+function IsBoolean(var AProof: TProof; const AExpr: TTSNode): Boolean;
+var
+  N : TTSNode;
+  Op: string ;
+  Ty: string ;
+begin
+  N:= Inner(AExpr);
+  if N.IsNull then Exit(False);
+  if MatchStr(N.NodeType, ['kTrue', 'kFalse']) then Exit(True);
+  if N.NodeType = 'exprUnary' then Exit((N.ChildByField('operator').NodeType = 'kNot') and IsBoolean(AProof, N.ChildByField('operand')));
+  if N.NodeType = 'exprBinary' then
+  begin
+    Op:= N.ChildByField('operator').NodeType;
+    if MatchStr(Op, ['kAnd', 'kOr', 'kXor']) then Exit(IsBoolean(AProof, N.ChildByField('lhs')) and IsBoolean(AProof, N.ChildByField('rhs')));
+    Exit(MatchStr(Op, ['kEq', 'kNeq', 'kLt', 'kLte', 'kGt', 'kGte', 'kIn', 'kIs']));
+  end;
+  Result:= ValueType(AProof, N, Ty) and MatchStr(BaseOf(AProof, Ty), ['boolean', 'bytebool', 'wordbool', 'longbool']);
+end;
+
+{ Is N a value whose type is known and no Variant? }
+function IsNoVariant(var AProof: TProof; const AExpr: TTSNode): Boolean;
+var
+  N : TTSNode;
+  Ty: string ;
+begin
+  N:= Inner(AExpr);
+  if N.IsNull then Exit(False);
+  if MatchStr(N.NodeType, ['literalNumber', 'literalString', 'literalChar', 'kNil', 'exprBrackets']) or IsBoolean(AProof, N) then Exit(True);
+  if N.NodeType = 'exprUnary' then Exit(IsNoVariant(AProof, N.ChildByField('operand')));
+  if N.NodeType = 'exprBinary' then Exit(IsNoVariant(AProof, N.ChildByField('lhs')) and IsNoVariant(AProof, N.ChildByField('rhs')));
+  if not ValueType(AProof, N, Ty) then Exit(False);
+  Ty:= BaseOf(AProof, Ty);
+  Result:= (Ty <> '') and not MatchStr(Ty, VARIANT_TYPES);
+end;
+
+{ Can evaluating N, which runs no code, still raise: a nil object, a bad index, a division, an overflow? }
+function CanRaise(var AProof: TProof; const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@d822 -- REVIEWED 2026-12-25 CLAIMS27-B: one guard clause per node kind
+var
+  Ty  : string     ;
+  Kind: TSymbolKind;
+begin
+  if N.IsNull then Exit(False);
+  if MatchStr(N.NodeType, ['identifier', 'literalNumber', 'literalString', 'literalChar', 'comment']) then Exit(False);
+  if N.NodeType = 'exprDot' then
+  begin
+    if AProof.Qualifier(N.ChildByField('lhs')) or SameText(AProof.Txt(N.ChildByField('lhs')), 'Self') then Exit(False);
+    Exit(CanRaise(AProof, N.ChildByField('lhs')) or not Declared(AProof, N.ChildByField('lhs'), Ty, Kind) or (BaseOf(AProof, Ty) <> 'record'));
+  end;
+  if N.NodeType = 'exprCall' then
+  begin
+    if not (MatchText(AProof.Txt(N.ChildByField('entity')), INTEGER_RTL) or MatchText(AProof.Txt(N.ChildByField('entity')), BOOLEAN_RTL)) then Exit(True);
+    Exit(CanRaise(AProof, N.ChildByField('args')));
+  end;
+  if (N.NodeType = 'exprBinary') and MatchStr(N.ChildByField('operator').NodeType, ['kAdd', 'kSub', 'kMul', 'kDiv', 'kMod', 'kFdiv']) then
+    Exit(not (ValueType(AProof, Inner(N.ChildByField('lhs')), Ty) and (BaseOf(AProof, Ty) = 'string')));
+  if (N.NamedChildCount > 0) and not MatchStr(N.NodeType, ['exprBinary', 'exprUnary', 'exprParens', 'exprBrackets', 'exprArgs', 'range']) then Exit(True);
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do
+    if CanRaise(AProof, N.NamedChild(I)) then Exit(True);
+  Result:= False;
+end;
+
+{ a whole number of a type up to Int64, read without code }
+function IsPlainWhole(var AProof: TProof; const AExpr: TTSNode): Boolean;
+var
+  N : TTSNode;
+  Ty: string ;
+begin
+  N:= Inner(AExpr);
+  if N.IsNull then Exit(False);
+  if (N.NodeType = 'exprUnary') and (N.ChildByField('operator').NodeType = 'kSub') then N:= N.ChildByField('operand');
+  if N.NodeType = 'literalNumber' then Exit(TRegEx.IsMatch(AProof.Txt(N), '^(\$[0-9A-Fa-f_]+|[0-9_]+)$'));
+  Result:= AProof.Storage(N, Ty, True) and MatchStr(BaseOf(AProof, Ty), WHOLE_TYPES);
+end;
+
+{ Does the class AClass, or an ancestor of it, declare a method Free of its own? True too when the class is not known. }
+function MayHaveOwnFree(const AProof: TProof; const AClass: string; ADepth: Integer = 0): Boolean;  // dl:ok too-many-exit-points@66d8 -- REVIEWED 2026-12-25 CLAIMS27-B: the first answer ends the walk
+var
+  Hits: TArray<TSymbol>;
+begin
+  if MatchText(AClass, ['tobject', 'system.tobject']) then Exit(False);
+  if ADepth > MAX_TYPE_DEPTH + MAX_TYPE_DEPTH then Exit(True);
+  var Leaf: string:= TRegEx.Replace(TRegEx.Replace(NormType(AClass), '<.*$', ''), '^.*\.', '');
+  var Stores: TArray<ISymbolStore>:= GLibraries;
+  if AProof.Store <> nil then Stores:= [AProof.Store] + Stores;
+  for var St: ISymbolStore in Stores do
+  begin
+    Hits:= St.FindSymbolsByNameOfKinds(Leaf, [skClass, skForm]);
+    if Hits = nil then Continue;
+    for var S: TSymbol in Hits do
+    begin
+      if St.FindChildSymbolByName(S.Id, 'Free').Id <> 0 then Exit(True);
+      for var A: TTypeAncestor in St.GetTransitiveAncestors(S.Id) do
+        if A.SymbolId <> 0 then
+        begin
+          if (not SameText(A.Name, 'TObject')) and (St.FindChildSymbolByName(A.SymbolId, 'Free').Id <> 0) then Exit(True);
+        end
+        else if (not TRegEx.IsMatch(A.Name, '^I[A-Z]')) and MayHaveOwnFree(AProof, A.Name, ADepth + 1) then Exit(True);  // dl:ok regex-created-in-loop@02c3 -- REVIEWED 2026-12-25 CLAIMS27-B: the few ancestors no index holds
+    end;
+    Exit(False);
+  end;
+  Result:= True;
+end;
+
+{ the node of kind AKind over exactly the finding's span, else the innermost one that starts there }
+function SpanNode(const AProof: TProof; const AFinding: TLintFinding; const AKind: string): TTSNode;
+var
+  Cur: TTSNode;
+begin
+  Result:= NodeOfFinding(AProof, AFinding, AKind);
+  Cur:= Result;
+  while (not Cur.IsNull) and (not Result.IsNull) and (Cur.StartByte = Result.StartByte) do
+  begin
+    if (Cur.NodeType = AKind) and (Integer(Cur.EndPoint.Row) + 1 = AFinding.EndLine)
+      and (TAstParseCache.CharCol(AProof.Path, Cur.EndPoint) = AFinding.EndCol) then Exit(Cur);
+    Cur:= Cur.Parent;
+  end;
+end;
+
+{ `X = nil` as `Assigned(X)`: X is a variable or a property, and its type is no routine type, whose bare name would call it }
+function NilTestIsAssigned(var AProof: TProof; const AFinding: TLintFinding): Boolean;
+var
+  X   : TTSNode    ;
+  Ty  : string     ;
+  Kind: TSymbolKind;
+begin
+  X:= SpanNode(AProof, AFinding, 'exprBinary').ChildByField('lhs');
+  if X.IsNull then Exit(False);
+  Result:= if X.NodeType = 'exprSubscript' then AProof.Storage(X, Ty) else Declared(AProof, X, Ty, Kind) and (Kind not in ROUTINE_KINDS);
+  Result:= Result and MatchStr(BaseOf(AProof, Ty), NIL_TYPES);
+end;
+
+{ `if Assigned(X) then X.Free` as `X.Free`: X is a variable of a class whose Free is TObject's, which tests nil }
+function FreeTestsNil(var AProof: TProof; const AFinding: TLintFinding): Boolean;
+var
+  N, X: TTSNode    ;
+  Ty  : string     ;
+  Kind: TSymbolKind;
+begin
+  N:= NodeOfFinding(AProof, AFinding, 'if');
+  if N.IsNull then Exit(False);
+  X:= Inner(N.ChildByField('condition'));
+  if X.IsNull then Exit(False);
+  X:= if X.NodeType = 'exprCall' then X.ChildByField('args').NamedChild(0) else X.ChildByField('lhs');
+  if not (Declared(AProof, X, Ty, Kind) and (Kind in VARIABLE_KINDS) and MatchStr(BaseOf(AProof, Ty), [BASE_CLASS, 'tobject'])) then Exit(False);
+  Result:= ContainsText(AProof.Txt(N.ChildByField('then')), 'FreeAndNil') or not MayHaveOwnFree(AProof, Ty);
+end;
+
+{ `if C then X:= A else X:= B` as one if-expression: the two arms are first brought to one type, which only a Variant, a record with
+  operators or an interface (a hidden variable holds it to the end of the routine) can tell }
+function ArmsKeepValue(var AProof: TProof; const AFinding: TLintFinding): Boolean;
+var
+  N, A, B: TTSNode;
+  Ty     : string ;
+begin
+  N:= NodeOfFinding(AProof, AFinding, 'ifElse');
+  if N.IsNull then Exit(not SpanNode(AProof, AFinding, 'assignment').IsNull); { IfThen of two literals: they already have one type }
+  A:= FirstStatement(N.ChildByField('then'));
+  B:= FirstStatement(N.ChildByField('else'));
+  if A.IsNull or B.IsNull or (A.NodeType <> 'assignment') or (B.NodeType <> 'assignment') then Exit(False);
+  if (A.ChildByField('rhs').NodeType = B.ChildByField('rhs').NodeType)
+    and MatchStr(A.ChildByField('rhs').NodeType, ['literalString', 'kTrue', 'kFalse']) then Exit(True);
+  if not ValueType(AProof, A.ChildByField('lhs'), Ty) then Exit(False);
+  if BaseOf(AProof, Ty) = 'record' then Exit(AProof.UseOf(Ty) = tuPlain);
+  Ty:= BaseOf(AProof, Ty);
+  Result:= not (MatchStr(Ty, ['', 'interface', BASE_ROUTINE]) or MatchStr(Ty, VARIANT_TYPES));
+end;
+
+{ the stores of the write-only local at the finding, which the fix deletes, cannot raise }
+function DeadStoresCannotRaise(var AProof: TProof; const AFinding: TLintFinding): Boolean;
+var
+  Hits: TArray<TTSNode>;
+  Def : TTSNode        ;
+begin
+  Def:= NodeOfFinding(AProof, AFinding, 'identifier');
+  if Def.IsNull then Exit(False);
+  var Nm: string:= AProof.Txt(Def);
+  while (not Def.IsNull) and (Def.NodeType <> 'defProc') do Def:= Def.Parent;
+  if Def.IsNull then Exit(False);
+  Hits:= nil;
+  CollectName(AProof, Def, Nm, Hits);
+  for var N: TTSNode in Hits do
+    if (N.Parent.NodeType = 'assignment') and CanRaise(AProof, N.Parent.ChildByField('rhs')) then Exit(False);
+  Result:= True;
+end;
+
+{ `not (A = B)` as `A <> B`: NullEqualityRule can make both comparisons False for a Null Variant }
+function NoVariantCompared(var AProof: TProof; const AFinding: TLintFinding): Boolean;
+var
+  N: TTSNode;
+begin
+  N:= SpanNode(AProof, AFinding, 'exprUnary');
+  if N.IsNull then Exit(False);
+  N:= Inner(N.ChildByField('operand'));
+  if N.IsNull or (N.NodeType <> 'exprBinary') then Exit(False);
+  Result:= (N.ChildByField('operator').NodeType = 'kIn')
+    or (IsNoVariant(AProof, N.ChildByField('lhs')) and IsNoVariant(AProof, N.ChildByField('rhs')));
+end;
+
+{ `if A then if B then S` as `if (A) and (B) then S`: B stays unread when A is False }
+function CollapsedIfStopsEarly(var AProof: TProof; const AFinding: TLintFinding): Boolean;
+var
+  N, Second: TTSNode;
+begin
+  N:= NodeOfFinding(AProof, AFinding, 'if');
+  if N.IsNull then Exit(False);
+  Second:= FirstStatement(N.ChildByField('then'));
+  Result:= (not Second.IsNull) and IsBoolean(AProof, N.ChildByField('condition')) and IsBoolean(AProof, Second.ChildByField('condition'))
+    and not TRegEx.IsMatch(TEncoding.UTF8.GetString(AProof.Src), '\{\$(B\+|BOOLEVAL\s+ON)', [roIgnoreCase]);
+end;
+
+{ `if C then X:= True else X:= False` as `X:= C` }
+function ConditionIsTheValue(var AProof: TProof; const AFinding: TLintFinding): Boolean;
+var
+  N, X: TTSNode;
+  Ty  : string ;
+begin
+  N:= NodeOfFinding(AProof, AFinding, 'ifElse');
+  if N.IsNull then N:= NodeOfFinding(AProof, AFinding, 'if');
+  if N.IsNull or not IsBoolean(AProof, N.ChildByField('condition')) then Exit(False);
+  if not SameText(AFinding.RuleId, 'boolean-assign-if') then Exit(True);
+  X:= FirstStatement(N.ChildByField('then'));
+  if X.IsNull or (X.NodeType <> 'assignment') then Exit(False);
+  X:= X.ChildByField('lhs');
+  { the target is read before or after the condition: only a name, or a condition without code, cannot tell }
+  Result:= (X.NodeType = 'identifier') or (AProof.Storage(X, Ty) and AProof.Expr(N.ChildByField('condition')));
+end;
+
+function RangeIsPlainWhole(var AProof: TProof; const AFinding: TLintFinding): Boolean;
+var
+  N, Side: TTSNode;
+begin
+  N:= SpanNode(AProof, AFinding, 'exprBinary');
+  Result:= not N.IsNull;
+  for var F: string in ['lhs', 'rhs'] do
+    if Result then
+    begin
+      Side:= Inner(N.ChildByField(F));
+      Result:= (not Side.IsNull) and (Side.NodeType = 'exprBinary') and IsPlainWhole(AProof, Side.ChildByField('lhs'))
+        and IsPlainWhole(AProof, Side.ChildByField('rhs'));
+    end;
+end;
+
+{ The question of one rule; True when its rewrite is proved to give the same result for every input. }
+function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@ade0, cyclomatic-complexity@1d84 -- REVIEWED 2026-12-25 CLAIMS27-B: one line per rule
+var
+  Id: string ;
+  N : TTSNode;
+  Ty: string ;
+begin
+  Id:= LowerCase(AFinding.RuleId);
+  if Id = 'nil-comparison' then Exit(NilTestIsAssigned(AProof, AFinding));
+  if Id = 'redundant-assigned-free' then Exit(FreeTestsNil(AProof, AFinding));
+  if Id = 'ifthen-to-if-expression' then Exit(ArmsKeepValue(AProof, AFinding));
+  if Id = 'write-only-local' then Exit(DeadStoresCannotRaise(AProof, AFinding));
+  if Id = 'nonminimal-bool' then Exit(NoVariantCompared(AProof, AFinding));
+  if Id = 'collapsible-if' then Exit(CollapsedIfStopsEarly(AProof, AFinding));
+  if MatchStr(Id, ['boolean-assign-if', 'boolean-result-returned-directly']) then Exit(ConditionIsTheValue(AProof, AFinding));
+  if Id = 'manual-inrange' then Exit(RangeIsPlainWhole(AProof, AFinding));
+  if Id = 'unused-local' then
+  begin
+    { a record with the operators Initialize / Finalize runs them although its variable is never named }
+    N:= NodeOfFinding(AProof, AFinding, 'identifier');
+    while (not N.IsNull) and (N.NodeType <> 'declVar') and (N.NodeType <> 'defProc') do N:= N.Parent;
+    if N.IsNull or (N.NodeType <> 'declVar') then Exit(False);
+    Ty:= NormType(AProof.Txt(N.ChildByField('type')));
+    Exit(MatchStr(Ty, VARIANT_TYPES) or (AProof.UseOf(Ty) in [tuPlain, tuInterface]));
+  end;
+  if Id = 'boolean-comparison-true' then
+  begin
+    N:= SpanNode(AProof, AFinding, 'exprBinary');
+    Exit((not N.IsNull) and IsBoolean(AProof, N.ChildByField('lhs')));
+  end;
+  if Id = 'empty-conditional' then
+  begin
+    { the finding stands at the empty branch: on its `then` }
+    N:= NodeOfFinding(AProof, AFinding, 'kThen');
+    N:= if N.IsNull then NodeOfFinding(AProof, AFinding, 'ifElse') else N.Parent;
+    Exit((not N.IsNull) and IsBoolean(AProof, N.ChildByField('condition')));
+  end;
+  if Id = 'identical-then-else' then
+  begin
+    N:= NodeOfFinding(AProof, AFinding, 'ifElse');
+    Exit((not N.IsNull) and not CanRaise(AProof, N.ChildByField('condition')));
+  end;
+  if MatchStr(Id, ['overwrite-before-read', 'dead-store-before-out-arg', 'self-assignment']) then
+  begin
+    N:= NodeOfFinding(AProof, AFinding, 'assignment');
+    Exit((not N.IsNull) and not CanRaise(AProof, N.ChildByField('lhs')) and not CanRaise(AProof, N.ChildByField('rhs')));
+  end;
+  if Id = 'use-last-element' then
+  begin
+    N:= SpanNode(AProof, AFinding, 'exprSubscript');
+    Exit((not N.IsNull) and AProof.Storage(N.ChildByField('entity'), Ty));
+  end;
+  if Id = 'identity-op' then
+  begin
+    N:= SpanNode(AProof, AFinding, 'exprBinary');
+    { a smaller or an unsigned type would lose the wider type of the expression }
+    Exit((not N.IsNull) and AProof.Storage(N.ChildByField('lhs'), Ty) and MatchStr(BaseOf(AProof, Ty), ['integer', 'longint', 'int32', 'int64']));
+  end;
+  if Id = 'contains-before-remove' then
+  begin
+    N:= NodeOfFinding(AProof, AFinding, 'if');
+    if N.IsNull then Exit(False);
+    N:= N.ChildByField('condition').ChildByField('entity');
+    Exit((not N.IsNull) and AProof.Storage(N.ChildByField('lhs'), Ty));
+  end;
+  if Id = 'deprecated-rtl-function' then
+  begin
+    N:= NodeOfFinding(AProof, AFinding, 'exprCall');
+    { of a PAnsiChar it gives an AnsiString, whose length and overloads differ from a string's }
+    Exit((not N.IsNull) and (N.ChildByField('args').NamedChildCount = 1) and ValueType(AProof, N.ChildByField('args').NamedChild(0), Ty)
+      and MatchStr(BaseOf(AProof, Ty), ['pchar', 'pwidechar']));
+  end;
+  if Id = 'uppercase-compare' then
+  begin
+    N:= NodeOfFinding(AProof, AFinding, 'exprCall');
+    { SameText folds A..Z only, as UpperCase does and AnsiUpperCase does not }
+    Exit((not N.IsNull) and MatchText(AProof.Txt(N.ChildByField('entity')), ['UpperCase', 'LowerCase']) and (N.ChildByField('args').NamedChildCount = 1));
+  end;
+  Result:= True;
+end;
+
+function ResultMayDiffer(const AFinding: TLintFinding): Boolean;
+var
+  P: TProof;
+begin
+  if not MatchText(AFinding.RuleId, PROVED_PER_SITE) then Exit(False);
+  Result:= not P.Open(AFinding.FilePath) or not Keeps(P, AFinding);
+end;
+
+function IsProvedPerSite(const ARuleId: string): Boolean;
+begin
+  Result:= MatchText(ARuleId, PROVED_PER_SITE);
+end;
+
+function ElseFollows(ALines: TStrings; AEndLine, AEndCol: Integer): Boolean;
+var
+  Rest: string ;
+  R   : Integer;
+begin
+  Rest:= Copy(ALines[AEndLine - 1], AEndCol, MaxInt);
+  R   := AEndLine;
+  repeat
+    Rest:= TrimLeft(TRegEx.Replace(Rest, '^\s*(//.*|\{[^}]*\}|\(\*.*?\*\))', ''));  // dl:ok regex-created-in-loop@2eee -- REVIEWED 2026-12-25 CLAIMS27-B: runs per fix, not per line of a project
+    if (Rest = '') and (R < ALines.Count) then
+    begin
+      Rest:= ALines[R];
+      Inc(R);
+    end
+    else if not TRegEx.IsMatch(Rest, '^(//|\{[^}]*\}|\(\*.*?\*\))') then Break;  // dl:ok regex-created-in-loop@8188 -- REVIEWED 2026-12-25 CLAIMS27-B: runs per fix, not per line of a project
+  until (Rest = '') and (R >= ALines.Count);
+  { a comment that ends on a later line: what follows is not known }
+  Result:= TRegEx.IsMatch(Rest, '^(else\b|\{|\(\*)', [roIgnoreCase]);
 end;
 
 end.

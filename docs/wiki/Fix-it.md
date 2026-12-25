@@ -31,6 +31,10 @@ either (a stale owning index is reported `index=stale`, not reindexed). With
 `--apply`, a naming fix may first reindex stale owning project indexes (see
 [Multi-Project-Rename](Multi-Project-Rename)).
 
+A fix that can give another result for some input (`possible_reason`
+`result-may-differ`, since 2.7) is written because you ask for it here; a
+batch lists it and does not write it. See [autofix-tiers](autofix-tiers).
+
 Only rules marked fixable can be auto-fixed. `drag-lint rules --json`
 reports a `fixable` field per rule; 166 of the 745 rules are fixable.
 

@@ -618,6 +618,11 @@ begin
   if (not Par.IsNull) and (Par.NodeType = 'ifElse') then
     for K:= 0 to Par.ChildCount - 1 do
       if (Par.Child(K).NodeType = 'kElse') and (Integer(I.StartByte) < Integer(Par.Child(K).StartByte)) then Exit;
+  if ElseFollows(ALines, EndRow0(I) + 1, Integer(I.EndPoint.Column) + 1) then
+  begin
+    NoteFixRefused(F, 'the else behind the statement would belong to the new if');
+    Exit;
+  end;
   Cond:= I.ChildByField('condition');
   if Cond.IsNull or (Row0(Cond) <> EndRow0(Cond)) then Exit;
   if not WholeLines(I, ALines, Indent, Rest) then Exit;

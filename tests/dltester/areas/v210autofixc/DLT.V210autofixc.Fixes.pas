@@ -55,13 +55,14 @@ begin
   TDLWorkDir.WriteAsciiCrlf(Result, string.Join(sLineBreak, pLines) + sLineBreak);
 end;
 
-/// <summary>One `lint --fix --apply` pass over a unit.</summary>
+/// <summary>One `lint --fix --fix-rule --apply` pass over a unit.</summary>
 /// <param name="pPath">The unit.</param>
 /// <param name="pWork">The work folder (the engine's cwd).</param>
+/// <param name="pRule">The rule asked for; a batch leaves index-loop-to-for-in alone since 2.7.</param>
 /// <returns>The unit text after the pass.</returns>
-function FixPass(const pPath, pWork: string): string;
+function FixPass(const pPath, pWork: string; const pRule: string = 'index-loop-to-for-in'): string;
 begin
-  TDLEngine.Run(['lint', '--in', pPath, '--fix', '--apply', '--no-backup'], pWork);
+  TDLEngine.Run(['lint', '--in', pPath, '--fix', '--fix-rule', pRule, '--apply', '--no-backup'], pWork);
   Result:= TFile.ReadAllText(pPath);
 end;
 
@@ -112,7 +113,7 @@ begin
   try
     var Txt: string:= FixPass(Path, Work);
     Assert.Contains(Txt, 'for var LItem in L do', 'the loop is rewritten:' + sLineBreak + Txt);
-    Txt:= FixPass(Path, Work);
+    Txt:= FixPass(Path, Work, 'unused-local');
     AssertNoBareVar(Txt);
     Assert.DoesNotContain(Txt, 'Dead', 'the unused local is gone:' + sLineBreak + Txt);
     AssertBuilds(Work, 'D1Unused', Txt);
