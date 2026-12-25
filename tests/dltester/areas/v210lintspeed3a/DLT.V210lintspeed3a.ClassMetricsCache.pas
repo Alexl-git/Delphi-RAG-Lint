@@ -6,7 +6,8 @@ unit DLT.V210lintspeed3a.ClassMetricsCache;
 /// move: the exact RFC, CBO, LCOM4 and middle-man findings of a fixture with four classes in one file and one
 /// in a second file, and that a file-scoped run and a second run answer the same.</summary>
 /// <remarks>Fixture tests\fixtures\v210\lintspeed3a, indexed once with no library. The pinned lines are the
-/// output of the engine BEFORE N25 (82a8246b4, `lint-all` with thresholds 0 and --enable middle-man). A cache
+/// output of the engine BEFORE N25 (82a8246b4, `lint-all` with thresholds 0 and --enable middle-man), but for the RFC of TBeta (2.8: calls without
+/// parentheses count). A cache
 /// shared wrongly between the classes of one file, or keyed so a class sees another file's refs, moves at least
 /// one number. Category v210lintspeed3a.</remarks>
 
@@ -63,7 +64,7 @@ const
     'high-response|uLs3Metrics.pas|14|High RFC: THelperA has a response set of 2 (>0) -- many methods and calls to test/understand',
     'high-response|uLs3Metrics.pas|20|High RFC: THelperB has a response set of 1 (>0) -- many methods and calls to test/understand',
     'high-response|uLs3Metrics.pas|25|High RFC: TAlpha has a response set of 6 (>0) -- many methods and calls to test/understand',
-    'high-response|uLs3Metrics.pas|37|High RFC: TBeta has a response set of 7 (>0) -- many methods and calls to test/understand',
+    'high-response|uLs3Metrics.pas|37|High RFC: TBeta has a response set of 8 (>0) -- many methods and calls to test/understand',  { 2.8: Result:= FImpl.Value is a call as well }
     'high-response|uLs3Other.pas|12|High RFC: TGamma has a response set of 4 (>0) -- many methods and calls to test/understand',
     'low-cohesion|uLs3Metrics.pas|14|Low cohesion: THelperA has LCOM4=2 (>0) -- the class may combine unrelated responsibilities; consider splitting',
     'low-cohesion|uLs3Metrics.pas|20|Low cohesion: THelperB has LCOM4=1 (>0) -- the class may combine unrelated responsibilities; consider splitting',

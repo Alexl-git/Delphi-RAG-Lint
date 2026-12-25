@@ -1076,6 +1076,7 @@ uses
   DLT.V270mcpcli27.McpCli in 'areas\v270mcpcli27\DLT.V270mcpcli27.McpCli.pas',
   DLT.Area.V280ctorcall28 in 'areas\v280ctorcall28\DLT.Area.V280ctorcall28.pas',
   DLT.V280ctorcall28.CallSites in 'areas\v280ctorcall28\DLT.V280ctorcall28.CallSites.pas',
+  DLT.V280ctorcall28.Readers in 'areas\v280ctorcall28\DLT.V280ctorcall28.Readers.pas',
   DLT.Area.V270flow28 in 'areas\v270flow28\DLT.Area.V270flow28.pas',
   DLT.V270flow28.Flow in 'areas\v270flow28\DLT.V270flow28.Flow.pas',
   DLT.Area.V280flow28 in 'areas\v280flow28\DLT.Area.V280flow28.pas',

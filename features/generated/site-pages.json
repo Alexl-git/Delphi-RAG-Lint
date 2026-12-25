@@ -124,8 +124,8 @@
     "version": "2.6.0"
   },
   "features/codebase-health-report.md": {
-    "hash": "d4ab7568747ab04fdd03bbd1279df2d31b317d6540eca6f217a5fe266e552f27",
-    "version": "2.6.0"
+    "hash": "e96095bcfb31bae13a96745fac816313ecd8b0ce7418dc332276db05294bb801",
+    "version": "2.7.0"
   },
   "features/command-search.md": {
     "hash": "b387bab0d0c7d7b1aea08cb038a5f44b0e78d7ddcfe493d6c8be79a8c1964b79",
@@ -376,8 +376,8 @@
     "version": "2.6.0"
   },
   "features/doc-engine-refresh.md": {
-    "hash": "9f93229128d58906591da51890748c9e983e278a615ad79bd9aef8ba7f6fd0bd",
-    "version": "2.6.0"
+    "hash": "7c4a44eda31299aa78a3de4a067683ff1fc906cc3ee84decf611456c543623ee",
+    "version": "2.7.0"
   },
   "features/doc-forget.md": {
     "hash": "407118db23caf2591796550b3bbff82849fd016364fe18ea8756f4386fb51acc",
@@ -664,8 +664,8 @@
     "version": "2.6.0"
   },
   "features/graphs-in-drag-lint.md": {
-    "hash": "d3e849c1d726f51739465d3c959c800760913ff00b0f34fd1daa5a59d1ee90ae",
-    "version": "2.6.0"
+    "hash": "7e1ce8278e139c239c11228f02a251fb8454904f98aa6141c729c3b0fd968503",
+    "version": "2.7.0"
   },
   "features/grid-column-editors.md": {
     "hash": "55f70966d615ac21917fa04137eca016520e931d28856e0da435babfaeda8b58",

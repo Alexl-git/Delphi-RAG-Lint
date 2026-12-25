@@ -329,6 +329,7 @@
         <DCCReference Include="..\doc\DRagLint.Doc.Document.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.Drift.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.SharedFacts.pas"/>
+        <DCCReference Include="..\doc\DRagLint.Doc.BareCalls.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.ProjectTags.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.SharedWiring.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.Batch.pas"/>

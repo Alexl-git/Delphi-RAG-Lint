@@ -56,6 +56,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `ask thread-map` without `--target` answers for every thread entry.
 
 ### Reports
+- **Changes you will notice: some numbers go up, the code did not change.** Calls written without parentheses now count in the response set of a class (`high-response`), in `call_count` and `method_call` of `cycles`, in `library_calls` of the graphify export and in `external_calls` of `report`. On two applications the response set grew by 5 to 6 % on average, and the graph counted 10 % and 25 % more library calls. A threshold close to your numbers may need a new value. Reading a property is not a call.
+- `Calls:` of a generated doc comment names library routines that the code calls without parentheses (`T := Now;`). A comment of an older version stays valid; the next `document --apply` adds the name.
 - **Every page of the generated documentation site has a search field:** names, initials (`gcb` finds GetCallerBundle), `tcrate.load`, and words of the documentation. The best match comes first, with kind, unit and one line of context. Keys: `/`, arrows, Enter, Esc. It works from disk and from a web server.
 - A long dotted name breaks inside its card on the pages of the site; on a phone the page no longer scrolls sideways.
 - `search-index.js` of the site is replaced by `search.js` and the folder `search-data`; a later run removes the old file. `search-index.json` stays.
@@ -107,6 +109,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `waitfor-synchronize-deadlock` (OFF) no longer reports `TThread.WaitFor` and `Free` on the main thread: the run-time library serves `Synchronize` while it waits there. It now reports `WaitForSingleObject` on the handle of such a thread, and `WaitFor` in a worker that holds a lock the main thread waits for.
 
 ### Fixed
+- `cycles --causes` left out a method of the other unit that is called without parentheses (`N := Obj.Total`).
 - `lint-all --fix --json --output <file>` writes the list of repairs to the file.
 - A `dl:ok commented-out-code` behind the end of a block comment of several lines counts.
 - `repo seed-fb` accepts a domain that several scripts declare alike, and names file, line and domain when the declarations differ.
