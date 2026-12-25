@@ -14,6 +14,7 @@ uses
   , DUnitX.Loggers.Console
   , DRagLint.Core.JobObject in '..\..\src\core\DRagLint.Core.JobObject.pas'
   , DragLint.Plugin.ChartHost in '..\..\src\delphi-plugin\DragLint.Plugin.ChartHost.pas'
+  , DragLint.Plugin.ChartView in '..\..\src\delphi-plugin\DragLint.Plugin.ChartView.pas'
   , DragLint.Plugin.ThemeHook in '..\..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas'
   , ChartHostTests.Cases in 'ChartHostTests.Cases.pas'
   , ChartHostTests.Driver in 'ChartHostTests.Driver.pas'

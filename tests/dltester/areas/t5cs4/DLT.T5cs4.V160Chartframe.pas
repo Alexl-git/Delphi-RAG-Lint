@@ -1,7 +1,7 @@
 unit DLT.T5cs4.V160Chartframe;
 
 /// <summary>Twin of tests\plugin\run_v160_chartframe.ps1: the 22 pure cases of tests\chartframe\ChartHostTests.Cases (ported verbatim apart from the fixture name and the t5cs4 category), linked in-process over src\delphi-plugin\DragLint.Plugin.ChartHost.pas -- the viewer host command line, the BUNDLE line, the WM_COPYDATA JSON both ways, tabs, exit codes.</summary>
-/// <remarks>25 tests: the 22 pure cases in-process, plus three checks of the runner's own steps run as a child build (TDLT5cs4ChartHostDriverTests): StubViewHost.dpr + ChartHostTests.dpr build with dcc64 (the 13 ChartHostTests.Driver cases, TChartHostPanel against the stub host, run inside that child exe -- 3 of them against the built drag-lint-view.exe), the child's summary is exit 0 with at least 35 passed and 0 failed, and no StubViewHost process is left. Category t5cs4.</remarks>
+/// <remarks>25 tests: the 22 pure cases in-process, plus three checks of the runner's own steps run as a child build (TDLT5cs4ChartHostDriverTests): StubViewHost.dpr + ChartHostTests.dpr build with dcc64 (the 14 ChartHostTests.Driver cases, TChartHostPanel against the stub host, run inside that child exe -- 3 of them against the built drag-lint-view.exe), the child's summary is exit 0 with at least 36 passed and 0 failed, and no StubViewHost process is left. Category t5cs4.</remarks>
 
 { DragLint.Plugin.ChartHost, the IDE-free half of the drag-lint Chart panel (1.60 CHARTFRAME): the host command line
   (CONTRACTS.md section 2), the BUNDLE line of an ask answer, the WM_COPYDATA JSON of section 2.1 both ways (as
@@ -62,7 +62,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>The runner's compile step: stub host and test exe both build.</summary>
     [Test] procedure StubAndTestsBuild;
-    /// <summary>The runner's result steps: exit 0, summary with at least 35 passed and 0 failed.</summary>
+    /// <summary>The runner's result steps: exit 0, summary with at least 36 passed and 0 failed.</summary>
     [Test] procedure DriverCasesAllPass;
     /// <summary>The runner's last step: no StubViewHost process is left running.</summary>
     [Test] procedure NoStubHostLeft;
@@ -413,7 +413,7 @@ const
   DUNITX_LIB = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\lib\win64\release';  // dl:ok hardcoded-absolute-path@6be2 -- REVIEWED 2026-12-23 PS25-10: the runner's -U path for the DUnitX units
   BUILD_TIMEOUT_MS = 300000;
   RUN_TIMEOUT_MS = 300000;
-  MIN_PASSED = 35;  { the runner's pin: 22 pure + 11 driver cases, + 2 driver cases of 2.7 }
+  MIN_PASSED = 36;  { the runner's pin: 22 pure + 11 driver cases, + 3 driver cases of 2.7 }
   REAL_HOST_ENV = 'DRAGLINT_CHART_REAL_HOST';
   WIDE_PATH = 32767;
 

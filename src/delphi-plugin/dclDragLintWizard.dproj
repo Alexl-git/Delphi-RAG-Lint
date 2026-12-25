@@ -166,6 +166,7 @@
         <DCCReference Include="DragLint.Plugin.StatusBar.pas"/>
         <DCCReference Include="DragLint.Plugin.GraphWindow.pas"/>
         <DCCReference Include="DragLint.Plugin.ChartHost.pas"/>
+        <DCCReference Include="DragLint.Plugin.ChartView.pas"/>
         <DCCReference Include="DragLint.Plugin.ChartFrame.pas">
             <Form>DragLintChartFrame</Form>
             <FormType>dfm</FormType>

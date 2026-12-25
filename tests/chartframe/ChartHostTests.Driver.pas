@@ -51,6 +51,8 @@ type
     [Test] procedure NoWebView2HostReportsExit3;
     /// <summary>A viewer that docks and then cannot start WebView2: exit 4, and its reason stays readable until the next launch.</summary>
     [Test] procedure FailedWebViewKeepsItsReason;
+    /// <summary>The chart view (IDE window and DL Console): a viewer that docks and then cannot start WebView2 hands its chart to the browser, and the status line ends with the viewer's own reason.</summary>
+    [Test] procedure ViewFallsBackWithTheReason;
     [Test] procedure FreeingThePanelClosesTheHost;
     [Test] procedure ShowBundleWithoutHostIsRefused;
     [Test] procedure RecreatedWindowRelaunchesTheHost;
@@ -68,6 +70,7 @@ uses
   Winapi.Windows
   , System.IOUtils
   , System.Classes
+  , DragLint.Plugin.ChartView
   ;
 
 const
@@ -246,6 +249,25 @@ begin
   Assert.AreEqual('stub: WebView2 did not start', FPanel.LastHostError);
   LaunchAndEmbed(MakeBundle('b1'));
   Assert.AreEqual('', FPanel.LastHostError, 'the next launch clears it');
+end;
+
+procedure TChartHostDriverTests.ViewFallsBackWithTheReason;
+var
+  View: TChartView;
+  Browsed: string;
+  Bundle: string;
+begin
+  Browsed:= '';
+  Bundle:= MakeBundle('exit4-bundle');
+  View:= TChartView.Create(FForm);
+  View.Parent:= FForm;
+  View.SetBounds(0, 0, PANEL_W, PANEL_H);
+  View.OnFindHost:= function: string begin Result:= StubExe end;
+  View.OnBrowse:= procedure(const pText: string) begin Browsed:= Browsed + pText end;
+  View.ShowBundle(Bundle, 'chart', ctmNew);
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= Browsed <> '' end, WAIT_MS), 'the chart went to the browser; log: ' + LogText);
+  Assert.AreEqual(TPath.Combine(Bundle, BUNDLE_INDEX_HTML), Browsed, 'once, and this chart');
+  Assert.EndsWith('stub: WebView2 did not start', View.Status, 'the status line gives the reason');
 end;
 
 procedure TChartHostDriverTests.FreeingThePanelClosesTheHost;

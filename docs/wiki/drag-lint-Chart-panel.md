@@ -74,6 +74,10 @@ same chart in the browser. The viewer itself is
 `drag-lint-view.exe --parent-hwnd <HWND> --parent-pid <PID> --bundle <dir>`; it is started by the plugin and is
 not meant to be run by hand.
 
+## Without the IDE
+The Charts tab of the stand-alone [DL Console](dl-console) is the same panel in a window of its own, for an IDE that cannot load the
+plugin and for other editors.
+
 ## Related
 * [Charts and the IDE](Charts-and-the-IDE): asking chart questions and reading the answers.
 * [drag-lint Graph (dockable)](drag-lint-Graph-dockable): the older Skia graph viewer, unchanged.
