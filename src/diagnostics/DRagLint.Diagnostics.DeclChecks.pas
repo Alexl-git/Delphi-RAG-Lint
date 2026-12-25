@@ -6,7 +6,7 @@ unit DRagLint.Diagnostics.DeclChecks;
                             dynamic array, Variant) that the routine never assigns,
                             never hands to a modifying intrinsic / same-unit routine
                             with a var parameter, and never takes the address of.
-    local-shadows-field   : a local (or inline) var, or a parameter, named like a field of the method's
+    local-shadows-field   : a local (or inline) var, or a parameter, named like a field (a local: or a property) of the method's
                             own class or of an ancestor declared in the same file.
     method-could-be-static: a plain method whose body touches nothing of its class.
   Pure AST, same-file class knowledge: a class whose ancestry leaves the file is skipped by
@@ -100,6 +100,7 @@ type
     HasIntf : Boolean;
     Members : TDictionary<string, Boolean>;
     Fields  : TDictionary<string, Boolean>;
+    Props   : TDictionary<string, Boolean>;
     NoStatic: TDictionary<string, Boolean>;
     NoConst : TDictionary<string, Boolean>;
     IsPlainRecord: Boolean;
@@ -172,6 +173,7 @@ begin
   Parents := TList<string>.Create;
   Members := TDictionary<string, Boolean>.Create;
   Fields  := TDictionary<string, Boolean>.Create;
+  Props   := TDictionary<string, Boolean>.Create;
   NoStatic:= TDictionary<string, Boolean>.Create;
   NoConst := TDictionary<string, Boolean>.Create;
   IntfNames:= TList<string>.Create;
@@ -183,6 +185,7 @@ begin
   Parents.Free;
   Members.Free;
   Fields.Free;
+  Props.Free;
   NoStatic.Free;
   NoConst.Free;
   inherited Destroy;
@@ -492,6 +495,7 @@ begin
       begin
         Nm:= LowerText(N.NamedChild(I));
         AInfo.Members.AddOrSetValue(Nm, True);
+        AInfo.Props.AddOrSetValue(Nm, True);
         AInfo.NoStatic.AddOrSetValue(Nm, True);
       end;
 end;
@@ -589,6 +593,7 @@ begin
   end;
 end;
 
+{ AFields: name -> True for a field, False for a property (2.8). }
 procedure TDeclRun.ChainCollect(AInfo: TClassInfo; ADepth: Integer;
   AMembers, AFields: TDictionary<string, Boolean>);
 var
@@ -599,6 +604,8 @@ begin
   if ADepth > MAX_CHAIN then Exit;
   for K in AInfo.Members.Keys do AMembers.AddOrSetValue(K, True);
   for K in AInfo.Fields.Keys do AFields.AddOrSetValue(K, True);
+  for K in AInfo.Props.Keys do
+    if not AFields.ContainsKey(K) then AFields.Add(K, False);
   for P in AInfo.Parents do
     if FClasses.TryGetValue(P, Next) and (Next <> AInfo) then
       ChainCollect(Next, ADepth + 1, AMembers, AFields);
@@ -810,6 +817,7 @@ end;
 procedure TDeclRun.ScanLocals(const N: TTSNode; AFields: TDictionary<string, Boolean>);
 var
   I, TyStart: Integer;
+  IsField   : Boolean;
   C, Ty     : TTSNode;
 begin
   if N.IsNull then Exit;
@@ -823,20 +831,22 @@ begin
       C:= N.NamedChild(I);
       if C.NodeType <> 'identifier' then Continue;
       if Integer(C.StartByte) >= TyStart then Break;
-      if AFields.ContainsKey(LowerText(C)) then
+      if AFields.TryGetValue(LowerText(C), IsField) then
         EmitAt(C, 'local-shadows-field',
-          Format('Local "%s" shadows a field of the enclosing class', [Trim(NodeStr(C))]), 'info');
+          Format('Local "%s" shadows a %s of the enclosing class', [Trim(NodeStr(C)), if IsField then 'field' else 'property']), 'info');
       if Ty.IsNull and (N.NodeType = 'declVar') then Break; { `X := Y` default: only the first identifier is a name }
     end;
   end;
   for I:= 0 to N.NamedChildCount - 1 do ScanLocals(N.NamedChild(I), AFields);
 end;
 
-{ Parameters of the method header whose name equals a field (gap-rules wave G7, FI W517). }
+{ Parameters of the method header whose name equals a field (gap-rules wave G7, FI W517). A parameter with the name of a property is the
+  usual way to pass its first value, so it is not reported. }
 procedure TDeclRun.ScanParams(const AHdr: TTSNode; AFields: TDictionary<string, Boolean>);
 var
   Args, Arg, Ty, C: TTSNode;
   I, J, TyStart   : Integer;
+  IsField         : Boolean;
 begin
   Args:= AHdr.ChildByField('args');
   if Args.IsNull then Exit;
@@ -850,7 +860,7 @@ begin
     begin
       C:= Arg.NamedChild(J);
       if (C.NodeType = 'identifier') and (Integer(C.StartByte) < TyStart)
-         and AFields.ContainsKey(LowerText(C)) then
+         and AFields.TryGetValue(LowerText(C), IsField) and IsField then
         EmitAt(C, 'local-shadows-field',
           Format('Parameter "%s" hides a field of the enclosing class', [Trim(NodeStr(C))]), 'info');
     end;
