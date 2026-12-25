@@ -79,7 +79,7 @@ type
     class function MustPass(const AError: Exception; const AFile: string): Boolean; static;
     /// <summary>Test seam: raises when the environment variable DRAGLINT_TEST_FAULT names one of the rules.</summary>
     /// <param name="ARules">The rules of a call that is about to be made.</param>
-    /// <remarks>The variable is a comma list of rule ids; 'id/EOutOfMemory' (or EAbort, ESettingsUnreadable, ESourceUnreadable,
+    /// <remarks>The variable is a comma list of rule ids, read when the program starts; 'id/EOutOfMemory' (or EAbort, ESettingsUnreadable, ESourceUnreadable,
     /// EFDDBEngineException) chooses the class, else EInvalidOpException.</remarks>
     class procedure TestFault(const ARules: array of string); static;
   end;
@@ -135,6 +135,7 @@ const
 var
   GLock : TCriticalSection;
   GSkips: TArray<TRuleSkip>;
+  GFault: string; { the planted fault, read once: this is asked at every gate }
 
 function IdsOf(const ARules: array of string): TArray<string>;
 begin
@@ -313,9 +314,8 @@ end;
 
 class procedure TRuleGuard.TestFault(const ARules: array of string);
 begin
-  var Asked: string:= GetEnvironmentVariable(TEST_FAULT_ENV);
-  if Asked = '' then Exit;
-  for var Item: string in Asked.Split([',']) do
+  if GFault = '' then Exit;
+  for var Item: string in GFault.Split([',']) do
   begin
     var Parts: TArray<string>:= Item.Split(['/']);
     if MatchText(Parts[0], ARules) then raise FaultOf(if Length(Parts) > 1 then Parts[1] else '', Parts[0]);
@@ -323,7 +323,8 @@ begin
 end;
 
 initialization
-  GLock:= TCriticalSection.Create;
+  GLock := TCriticalSection.Create;
+  GFault:= GetEnvironmentVariable(TEST_FAULT_ENV);
 
 finalization
   GLock.Free;

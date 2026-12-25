@@ -179,7 +179,7 @@ begin
   var Res: TDLProcResult:= Run('internal-test-crash', ['lint-project', '--db', FDb, '--json']);
   Assert.IsTrue(Res.StdErr.Contains('rule internal-test-crash: skipped for the project (EAccessViolation'), Res.StdErr);
   Assert.IsFalse(Res.StdErr.Contains('FATAL'), Res.StdErr);
-  Assert.IsTrue(Res.ExitCode in [1, 2], 'exit ' + Res.ExitCode.ToString);
+  Assert.IsTrue((Res.ExitCode = 1) or (Res.ExitCode = 2), 'exit ' + Res.ExitCode.ToString);
 end;
 
 procedure TDLV270RuleFaultsTest.CleanUnitExitsIncomplete;
@@ -198,9 +198,10 @@ end;
 
 procedure TDLV270RuleFaultsTest.FatalStaysFatal(const pClass: string; pExit: Integer);
 begin
-  for var Verb: string in ['lint', 'lint-all'] do
+  for var Verb: string in TArray<string>.Create('lint', 'lint-all') do
   begin
-    var Args: TArray<string>:= if Verb = 'lint' then ['lint', FFx.P('proj\uFault.pas'), '--json'] else ['lint-all', '--db', FDb, '--library-db', 'none', '--json'];
+    var Args: TArray<string>:= [Verb, '--db', FDb, '--library-db', 'none', '--json'];
+    if Verb = 'lint' then Args:= Args + [FFx.P('proj\uFault.pas')];
     var Res: TDLProcResult:= Run('unused-local/' + pClass, Args);
     Assert.AreEqual(pExit, Res.ExitCode, Verb + ': ' + Res.StdErr);
     Assert.IsFalse(Res.StdOut.TrimLeft.StartsWith('['), Verb + ' gives no findings array');
