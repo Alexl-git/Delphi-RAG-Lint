@@ -1888,7 +1888,8 @@ var
           if Nm = 'exit' then Exit(True);
           if IsReleaseCall(Nm, AAlloc, CallArgs(P)) then Exit(True);
           { 2.8: inherited Create(Handle) and Registry.ChangeKey(Key, ..) keep it }
-          if (Nm = 'changekey') or StartsText('inherited', Trim(NodeStr(P))) or (P.Parent.NodeType = 'inherited') then Exit(True);
+          if (Nm = 'changekey') or ((StartsText('inherited', Trim(NodeStr(P))) or (P.Parent.NodeType = 'inherited'))
+            and not StartsText('indexof', Nm.Substring(Nm.LastIndexOf(' ') + 1))) then Exit(True);
           for Pre in ESCAPE_PREFIXES do
             if StartsStr(Pre, Nm) then Exit(True);
           { a cast passes the value on to its own parent; any other call only reads it }

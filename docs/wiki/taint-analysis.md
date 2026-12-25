@@ -7,7 +7,7 @@ Six lint rules follow a value from a catalogued source to a dangerous sink acros
 drag-lint lint-all --db <db> --rule taint-sql-injection
 drag-lint lint <file.pas> --db <db> --rule taint-path-traversal
 ```
-`lint-all` runs the five default-on rules (`taint-log` is off by default). `lint <file>` runs them only with `--db`. A run that disables every taint rule skips the taint stage. Findings carry the path from source to sink.
+`lint-all` runs the taint rules that are on. `taint-command-injection` and `taint-path-traversal` are OFF by default since 2.8: in a desktop or console program the command line and the paths come from the user himself (2 of 29 and 1 of 46 findings were right). **Switch both on for a server**: `"enabled": ["taint-command-injection", "taint-path-traversal"]`. `taint-log` is off too. `lint <file>` runs them only with `--db`. A run that disables every taint rule skips the taint stage. Findings carry the path from source to sink.
 
 Since 1.52 each rule reports **one finding per sink site** (file, line, column, rule), however many sources or paths reach it. The message names the best path (certain before weak, then the shortest) and, when more than one distinct path reaches the sink, ends with a summary such as `(4 sources, 6 paths)`. Nothing is dropped: in `--format json` the `path` key holds that best path (source first, sink last) and `paths` lists every distinct path, best first. A `dl:ok` marker on the sink line reviews the whole site, as it did each per-path finding before (the marker hash is unchanged). `max_paths_per_sink` is still accepted in the config and ignored.
 

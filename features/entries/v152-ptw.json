@@ -1,14 +1,14 @@
 {
   "id": "v152-ptw",
-  "title": "parameter-type-too-wide ON by default, with an autofix",
+  "title": "parameter-type-too-wide: the autofix",
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.52.0-alpha",
-  "summary": "parameter-type-too-wide ships ON as a warning in lint-all / lint-project with an autofix that retypes the parameter through the compile gate",
+  "summary": "parameter-type-too-wide (OFF by default since 2.8) has an autofix that retypes the parameter through the compile gate",
   "intro": "Read this when lint-all reports parameter-type-too-wide and you want to fix it, or want to know why a similar routine is not reported. The rule reports a class-typed parameter whose routine uses only members an ancestor declares; it skips library code, overrides and virtual methods, interface methods, published and form-bound event handlers and routines taken as a method pointer. The fix re-proves the finding, retypes both routine headers, adds the ancestor's unit to uses when needed, and with --compile-gate keeps the edit only when the project still builds.",
   "help": {
-    "what": "The `parameter-type-too-wide` rule of `drag-lint lint-all` is on by default as a warning: a class-typed parameter whose routine uses only members an ancestor declares should take the ancestor type. Its autofix re-proves the finding, retypes the parameter and its declarations through the compile gate, and skips library code, overrides, virtual and interface methods, published handlers and routines taken as method pointers.",
+    "what": "The `parameter-type-too-wide` rule of `drag-lint lint-all` (a warning, OFF by default since 2.8) says: a class-typed parameter whose routine uses only members an ancestor declares should take the ancestor type. Its autofix re-proves the finding, retypes the parameter and its declarations through the compile gate, and skips library code, overrides, virtual and interface methods, published handlers and routines taken as method pointers.",
     "when": "Use it when you want routines to ask for the narrowest type they need, so more callers can use them, and you want the change proven by a build instead of trusted.",
     "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule parameter-type-too-wide\nsrc\\storage\\DRagLint.Storage.SQLite.pas:<line>:1  [warning] parameter-type-too-wide: Parameter AConn of DRagLint.Storage.SQLite.RollFileBatch is declared TFDConnection but only members of TFDCustomConnection are used -- declare it TFDCustomConnection so callers are not tied to the wid...\n1 finding(s)\ndrag-lint lint Tree.pas --db _D-RAG\\App.sqlite --rule parameter-type-too-wide --fix --fix-rule parameter-type-too-wide --apply --project App.dproj --compile-gate\n```\n\nThe first lists findings that name the parameter, the declared type and the wider type that is enough; the second retypes one unit and keeps the change only if the build passes (the second line was not run here).",
     "flags": "--rule picks the rule; --fix --fix-rule parameter-type-too-wide proposes the retyping; --apply writes it; --project names the project to build; --compile-gate requires the build to pass; --db names the index."
@@ -61,9 +61,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-23",
+    "date": "2026-12-25",
     "by": "ENGINE",
-    "build": "2.4.0",
-    "surfaceHash": "f9c53eb59ee295b183846d32d56a2d6476908cd2691d6c15e6c959a5cb6334ce"
+    "build": "2.7.0",
+    "surfaceHash": "782f4a6961e94e93553af9f1d4db327f4fcc65fe1a4a61c2793eaa47988009a5"
   }
 }

@@ -16,7 +16,7 @@ drag-lint lint-all --db <project.sqlite> --rule used-before-assignment
 |---|---|---|
 | `local-only-out-arg` | OFF, info | A local passed as an `out` argument that nothing in the routine reads |
 | `dead-store-before-out-arg` | OFF, warning | `X := 1; G.GetOut(X); Use(X);`: the store is overwritten before any read |
-| `used-before-assignment` (method by-value arm) | ON, error or warning | `G.Take(X);` with X not assigned. Error when no path assigned it, warning when some path did. Message: `Local "X" is passed by value to a method before it is assigned.` |
+| `used-before-assignment` (method by-value arm) | OFF since 2.8, error or warning | `G.Take(X);` with X not assigned. Error when no path assigned it, warning when some path did. Message: `Local "X" is passed by value to a method before it is assigned.` |
 
 **1.52:** the 1.46 id `by-value-arg-before-assignment` is folded into
 `used-before-assignment` and removed from the catalogue. Its findings now report under

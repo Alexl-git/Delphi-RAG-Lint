@@ -3343,6 +3343,15 @@ begin
     and (Up.ChildByField('lhs') = ACast);
 end;
 
+{ 2.8 PREC28-B: 'if not Assigned(P) then Exit(Integer(P))' casts nil, 'if IS_INTRESOURCE(P) then Id := Integer(P)' a
+  number: the cast loses nothing. ACond is the condition of an if around the cast, AArg the value that is cast. }
+function CastsNoAddress(const ACond, AArg: string): Boolean;
+begin
+  var Value: string:= TRegEx.Escape(Trim(AArg));
+  Result:= TRegEx.IsMatch(ACond, '^\s*(not\s+Assigned\s*\(\s*' + Value + '\s*\)|' + Value + '\s*=\s*nil|\w*Is_?IntResource\s*\(\s*' + Value + '\s*\))\s*$',
+    [roIgnoreCase]);
+end;
+
 { PREC28-B: True when the byte offset stands in a conditional branch that only a 32-bit compiler builds: the part under
   a CPU32 / CPUX86 / WIN32 test, or the ELSE part of a CPU64 / CPUX64 / WIN64 test. A pointer fits an Integer there. }
 function InNarrowBranch(const ASrc: TBytes; AOffset: Cardinal): Boolean;
@@ -3479,6 +3488,23 @@ var
   begin
     if N.NodeType = 'exprUnary' then Exit(N.ChildByField('operator').NodeType = 'kAt');
     Result:= (N.NodeType = 'exprCall') and MatchText(NodeStr(N.ChildByField('entity')), ['Pointer', 'PChar', 'PWideChar', 'PAnsiChar', 'PByte']);
+  end;
+
+  { 2.8 PREC28-B: ACast stands in the then branch of an if whose condition says that AArg holds no address. }
+  function UnderGuard(const ACast: TTSNode; const AArg: string): Boolean;
+  var
+    Up, Below: TTSNode;
+  begin
+    Result:= False;
+    Below:= ACast;
+    Up:= ACast.Parent;
+    while (not Up.IsNull) and (Up.NodeType <> 'defProc') do
+    begin
+      if MatchStr(Up.NodeType, ['if', 'ifElse', 'exprIf']) and (Up.ChildByField('then') = Below)
+        and CastsNoAddress(NodeStr(Up.ChildByField('condition')), AArg) then Exit(True);
+      Below:= Up;
+      Up:= Up.Parent;
+    end;
   end;
 
   { Intrinsic string types by name (no store needed). ShortString[n] handled via
@@ -4427,7 +4453,7 @@ var
           begin
             A0:= Args.NamedChild(0);
             if (IsAddressOperand(A0) or (OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject'))))
-               and not InNarrowBranch(PF.RawSrc, N.StartByte) and not OnlyLowBitsUsed(N) then
+               and not InNarrowBranch(PF.RawSrc, N.StartByte) and not OnlyLowBitsUsed(N) and not UnderGuard(N, NodeStr(A0)) then
             begin
               P:= Entity.StartPoint;
               F:= Default(TLintFinding);
@@ -12949,6 +12975,17 @@ var
     ASet.AddOrSetValue(AMethod, (Method.Id <= 0) or AfterParams.Contains(':'));
   end;
 
+  { 2.8 PREC28-B: in Create(const Value: string) the word Value is the parameter, not the virtual method of that name; the
+    same for a local variable. }
+  procedure DropOwnNames(const N: TTSNode; const ASet: TDictionary<string, Boolean>);
+  begin
+    if N.IsNull or (N.NodeType = 'block') then Exit;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if N.NamedChild(I).NodeType = 'defProc' then Continue
+      else if not MatchStr(N.NodeType, ['declArg', 'declVar']) then DropOwnNames(N.NamedChild(I), ASet)
+      else if N.NamedChild(I).NodeType = 'identifier' then ASet.Remove(LowerCase(NodeStr(N.NamedChild(I))));
+  end;
+
   { Pass 2: walk constructor implementations, resolve their class's virtual set. }
   procedure CheckCtors(const N: TTSNode);  // dl:ok deep-nesting@b3f1 -- REVIEWED 2026-11-21 SLZ-S04: 7 deep; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
@@ -12989,6 +13026,7 @@ var
                 if AStore <> nil then
                   for var Vn in AStore.GetVirtualMethodsIncludingAncestors(NodeStr(Lhs), AFileId) do
                     AddFromStore(NodeStr(Lhs), LowerCase(Vn), Eff);
+                DropOwnNames(N, Eff);
                 if Eff.Count > 0 then
                 begin
                   Body:= N.ChildByField('body');

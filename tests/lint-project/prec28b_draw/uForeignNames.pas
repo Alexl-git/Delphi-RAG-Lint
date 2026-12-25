@@ -17,6 +17,25 @@ type
     Next: Pointer;
   end;
 
+  _SecBuffer = record
+    Size: Cardinal;
+  end;
+  LPSECBUFFER = ^_SecBuffer;
+
+  tagPart = packed record
+    Size: Cardinal;
+  end;
+
+  WSAData = record
+    Version: Word;
+  end;
+  TWSAData = WSAData;
+
+  LastRec = record  // HIT
+    Size: Cardinal;
+  end;
+  LastRef = ^LastRec;  // HIT
+
   SunRec = record  // HIT
     Lo: Double;
   end;

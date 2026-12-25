@@ -8554,7 +8554,7 @@ begin
       if Cfg.ShouldKeep(Bx, {ADefaultDisabled=}SameText(Bx, 'side-effect-in-short-circuit')) then OptIn:= OptIn + [Bx];
     if Cfg.ShouldKeep('opaque-to-analysis', {ADefaultDisabled=}True) then   { 1.42 opaque }
       OptIn:= OptIn + ['opaque-to-analysis'];
-    if Cfg.ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}False) then   { G8 }
+    if Cfg.ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}True) then   { G8; OFF since 2.8 (PREC28) }
       OptIn:= OptIn + ['virtual-never-overridden'];
     if Cfg.ShouldKeep('init-order-hazard', {ADefaultDisabled=}False) then   { 1.44 lane rulesf2 }
       OptIn:= OptIn + ['init-order-hazard'];
@@ -8574,7 +8574,7 @@ begin
       OptIn:= OptIn + ['data-clump'];
     if Cfg.ShouldKeep('speculative-generality', {ADefaultDisabled=}True) then   { v162 Q2RULES G-59 }
       OptIn:= OptIn + ['speculative-generality'];
-    if Cfg.ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}False) then   { 1.46 lane t4; ON since 1.52 lane PTW (B7) }
+    if Cfg.ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}True) then   { 1.46 lane t4; OFF since 2.8 (PREC28) }
       OptIn:= OptIn + ['parameter-type-too-wide'];
     for var Rt in REF_TYPE_RULES do   { 1.44 lane rulesf1 }
       if Cfg.ShouldKeep(Rt, RefTypeRuleDefaultOff(Rt)) then OptIn:= OptIn + [Rt];
@@ -9315,7 +9315,7 @@ begin
       OptIn2:= OptIn2 + ['assert-with-side-effect'];
     for var Bx in LANE_BEFFECT_RULES do   { lane B-EFFECT }
       if LoadLintConfig(AArgs).ShouldKeep(Bx, {ADefaultDisabled=}SameText(Bx, 'side-effect-in-short-circuit')) then OptIn2:= OptIn2 + [Bx];
-    if LoadLintConfig(AArgs).ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}False) then   { G8 }
+    if LoadLintConfig(AArgs).ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}True) then   { G8; OFF since 2.8 (PREC28) }
       OptIn2:= OptIn2 + ['virtual-never-overridden'];
     if LoadLintConfig(AArgs).ShouldKeep('opaque-to-analysis', {ADefaultDisabled=}True) then   { 1.42 opaque }
       OptIn2:= OptIn2 + ['opaque-to-analysis'];
@@ -9337,7 +9337,7 @@ begin
       OptIn2:= OptIn2 + ['data-clump'];
     if LoadLintConfig(AArgs).ShouldKeep('speculative-generality', {ADefaultDisabled=}True) then   { v162 Q2RULES G-59 }
       OptIn2:= OptIn2 + ['speculative-generality'];
-    if LoadLintConfig(AArgs).ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}False) then   { 1.46 lane t4; ON since 1.52 lane PTW (B7) }
+    if LoadLintConfig(AArgs).ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}True) then   { 1.46 lane t4; OFF since 2.8 (PREC28) }
       OptIn2:= OptIn2 + ['parameter-type-too-wide'];
     for var Rt2 in REF_TYPE_RULES do   { 1.44 lane rulesf1 }
       if LoadLintConfig(AArgs).ShouldKeep(Rt2, RefTypeRuleDefaultOff(Rt2)) then OptIn2:= OptIn2 + [Rt2];

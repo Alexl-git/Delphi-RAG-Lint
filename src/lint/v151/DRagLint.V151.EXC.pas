@@ -126,7 +126,7 @@ begin
   // must run first (it waits for Execute). Tighten later: exempt classes with a TThread ancestor, then turn ON.
   ADecls.Add(V151Rule('inherited-order', 'bug-patterns', 'warning', 'Destructor calls inherited before freeing its members', False));
   ADecls.Add(V151Rule('inherited-wrong-method', 'bug-patterns', 'warning', 'Override calls inherited of a different method'));
-  ADecls.Add(V151Rule('message-handler-without-inherited', 'bug-patterns', 'warning', 'Message handler without inherited or default handler'));
+  ADecls.Add(V151Rule('message-handler-without-inherited', 'bug-patterns', 'warning', 'Message handler without inherited or default handler', False));  { OFF since 2.8 (PREC28) }
   ADecls.Add(V151Rule('inherited-without-ancestor', 'bug-patterns', 'warning', 'inherited in a method no ancestor declares'));
   ADecls.Add(V151Rule('override-only-inherited', 'dead-code', 'hint', 'Override that only calls inherited'));
   ADecls.Add(V151Rule('destroy-called-directly', 'bug-patterns', 'warning', 'Destroy called instead of Free'));

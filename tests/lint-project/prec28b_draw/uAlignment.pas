@@ -9,6 +9,7 @@ uses
 
 function IsAligned(P: Pointer): Boolean;
 function Next(P: Pointer): Pointer;
+function CountOf(P: Pointer): Integer;
 
 implementation
 
@@ -20,6 +21,13 @@ end;
 function Next(P: Pointer): Pointer;
 begin
   Result := Pointer(NativeUInt(Cardinal(P)) + 1);  // HIT
+end;
+
+function CountOf(P: Pointer): Integer;
+begin
+  if not Assigned(P) then Exit(Integer(P));
+  if Assigned(P) then Exit(Integer(P));  // HIT
+  Result := 0;
 end;
 
 end.

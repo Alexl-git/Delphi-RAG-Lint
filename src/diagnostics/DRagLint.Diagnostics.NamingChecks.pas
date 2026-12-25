@@ -998,6 +998,14 @@ var
     Result:= ExternalSyms.Contains(LowerCase(AName));
   end;
 
+  { 2.8 PREC28-B: the type mirrors one of a C header: EXTERNALSYM says so, the C way to write it does (_SecBuffer,
+    tagPOINT, LPWSABUF), or the unit gives it the Delphi name in a second line (TWSAData = WSAData;). }
+  function IsHeaderType(const AName: string): Boolean;
+  begin
+    Result:= TRegEx.IsMatch(AName, '^(_[A-Za-z]|_*tag[A-Z]|LP[A-Z0-9]{2,}$)') or IsExternalSym(AName)
+      or TRegEx.IsMatch(TEncoding.ANSI.GetString(Src), '\b' + ANaming.ClassPrefix + '\w+\s*=\s*(type\s+)?' + TRegEx.Escape(AName) + '\s*;', [roIgnoreCase]);
+  end;
+
   { Remember a const/var declaration for confusable-identifier. }
   procedure NoteDecl(const ANameNode: TTSNode; const AName: string);
   var
@@ -1507,6 +1515,7 @@ var
               if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(WithoutUnderscores(TypeName), ANaming.ClassPrefix))
                 and (not IsApiStyleTypeName(TypeName))
                 and (not EndsText('Attribute', TypeName)) and (not IsGeneratedUnit)
+                and (not (TypeNodeIsRecord(TypeNode) and IsHeaderType(TypeName))) { a C header has no classes }
                 { 2.8 PREC28-B: IgnoreMemoryLeaks = class(TCustomAttribute) is written [IgnoreMemoryLeaks] }
                 and (not TRegEx.IsMatch(NodeStr(ClassBodyNode), '^\s*class\s*(\w+\s*)?\(\s*[\w.]*Attribute\b', [roIgnoreCase])) then
                 EmitAt(NameNode, 'type-name-prefix',
@@ -1522,11 +1531,12 @@ var
           end
           else if TypeNodeIsEnum(TypeNode) then
           begin
-            if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.ClassPrefix)) and (not IsApiStyleTypeName(TypeName)) and (UpperCase(TypeName) <> TypeName) { WSACOMPLETIONTYPE mirrors a C header } then
+            if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.ClassPrefix)) and (not IsApiStyleTypeName(TypeName)) and (UpperCase(TypeName) <> TypeName) { WSACOMPLETIONTYPE mirrors a C header }
+              and (not IsHeaderType(TypeName)) and (not IsGeneratedUnit) then
               EmitAt(NameNode, 'type-name-prefix', TypePrefixFindingMessage('Enumeration', TypeName, ANaming.ClassPrefix));
           end
           else if (TypeNodeIsPointer(TypeNode)) and ((ANaming.PointerPrefix <> '') and (not PointerHasPrefix(TypeName, ANaming.PointerPrefix)))
-            and not IsPointerNamedAfterTarget(TypeName, TypeNode) then EmitAt(NameNode, 'type-name-prefix',
+            and not (IsPointerNamedAfterTarget(TypeName, TypeNode) or IsHeaderType(TypeName) or IsGeneratedUnit) then EmitAt(NameNode, 'type-name-prefix',
                 TypePrefixFindingMessage('Pointer type', TypeName, ANaming.PointerPrefix));
         end;
       end;

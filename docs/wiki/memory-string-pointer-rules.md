@@ -15,6 +15,6 @@ stays silent. Run them with `drag-lint lint <file>` or `drag-lint lint-all --db 
 | `raw-memory-leak` | ON | A local receives memory from GetMem / New / AllocMem / GetMemory / StrAlloc / StrNew and is never released (FreeMem, Dispose, StrDispose, ReallocMem(P, 0), a routine named free / release / close ...) nor handed on (assigned elsewhere, returned, passed to Add / Insert / Create / Set.. ...) |
 | `handle-leak` | ON | The same for handles: CreateFile, CreateEvent / Mutex / Semaphore, OpenProcess, CreateFileMapping, LoadLibrary, GetDC, CreateCompatibleDC, GDI objects, OpenSCManager, FindFirstFile, RegOpenKeyEx(.., K), FindFirst(.., SR) against their release call |
 | `char-count-as-bytes` | ON | `Length(S)` (+/- n) of a UTF-16 string or `StrLen(P)` of a PChar as the byte count of Move / CopyMemory / CompareMem / FillChar / ReadBuffer / WriteBuffer / Read / Write / BlockRead / ReadFile / WriteFile / GetMem(PChar) whose buffer is S / P. Split from `wrong-size-memory-op`: own label, no autofix (the host's fix is capture-bound); the host keeps its exact shapes |
-| `unsafe-string-api` (widened) | ON (host) | Also an `xxxA` Windows API fed `PAnsiChar(AnsiString(S))` of a UTF-16 S: characters outside the code page become `?` |
+| `unsafe-string-api` (widened) | OFF since 2.8 (host) | Also an `xxxA` Windows API fed `PAnsiChar(AnsiString(S))` of a UTF-16 S: characters outside the code page become `?` |
 
 No autofix: every edit would change behaviour in the defect case (the message carries the fix).

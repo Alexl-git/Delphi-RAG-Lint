@@ -20,7 +20,8 @@ type
     FParser: TParser;
     FRows: Integer;
   public
-    constructor Create;
+    constructor Create; overload;
+    constructor Create(RowCount: Integer); overload;
     function GetValue(const AName: string): Integer; virtual;
     function RowCount: Integer; virtual;
   end;
@@ -33,6 +34,13 @@ begin
   FParser := TParser.Create;
   FParser.OnGetValue := GetValue;
   FRows := RowCount;  // HIT
+end;
+
+{ silent: the word is the parameter here }
+constructor TSheet.Create(RowCount: Integer);
+begin
+  inherited Create;
+  FRows := RowCount;
 end;
 
 function TSheet.GetValue(const AName: string): Integer;

@@ -538,6 +538,7 @@ var
   { index fact F1/type_ancestors reader for this unit; nil = no facts, today's logic }
   Reader         : TExprTypeReader             ;
   Src            : TBytes                      ;
+  CodeOnly       : string                      ;  { the source without comments and texts, filled on first use }
   PF             : TParsedFile                 ;
   Findings       : TList<TLintFinding>         ;
   { Pass-1 result: bare lower-cased method names that carry a contract-binding
@@ -1611,11 +1612,17 @@ var
   end;
 
   { 2.8 PREC28-B: the routine is handed on as a value somewhere in this file (a table of handlers, a thunk, an event): that
-    place dictates the parameters. A routine with a parameter that is named without a bracket is not called there. }
+    place dictates the parameters. A routine with a parameter that is named without a bracket is not called there. Comments
+    and texts are blanked: a generated "Calls: A, B" names routines too. The raw source also shows the
+    branches another build compiles. }
   function IsRoutineValue(const AName: string): Boolean;
   begin
-    Result:= TRegEx.IsMatch(TEncoding.UTF8.GetString(Src),
-      '(?:@|:=|[(,:=])\s*(?:\w+\s*\.\s*)*' + TRegEx.Escape(AName) + '\s*[,;)\]]', [roIgnoreCase]);
+    if CodeOnly = '' then
+      CodeOnly:= TRegEx.Replace(TEncoding.ANSI.GetString(PF.RawSrc), '//[^\r\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)|''[^''\r\n]*''', ' ');
+    { 'X := TFoo.Create;' and 'N := List.Count;' call a routine of another class: with an object before the name, an
+      assignment counts for an event only }
+    Result:= not SameText(AName, 'Create') and TRegEx.IsMatch(CodeOnly,
+      '(?:(?:@|[(,]|\bOn\w+\s*:=)\s*(?:\w+\s*\.\s*)*|[:=]\s*(?:Self\s*\.\s*)?)' + TRegEx.Escape(AName) + '\s*[,;)\]]', [roIgnoreCase]);
   end;
 
   { Check one defProc for unused-parameter findings. }
