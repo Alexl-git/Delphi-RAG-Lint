@@ -1341,7 +1341,10 @@ uses
   DLT.V280FontRepl28.Sample in 'areas\v280fontrepl28\DLT.V280FontRepl28.Sample.pas',
   DLT.V280FontRepl28.Replace in 'areas\v280fontrepl28\DLT.V280FontRepl28.Replace.pas',
   DLT.V280FontRepl28.Console in 'areas\v280fontrepl28\DLT.V280FontRepl28.Console.pas',
-  DLT.Area.V280FontRepl28 in 'areas\v280fontrepl28\DLT.Area.V280FontRepl28.pas';
+  DLT.Area.V280FontRepl28 in 'areas\v280fontrepl28\DLT.Area.V280FontRepl28.pas',
+  DLT.V280purity28.Sources in 'areas\v280purity28\DLT.V280purity28.Sources.pas',
+  DLT.V280purity28.Hostile in 'areas\v280purity28\DLT.V280purity28.Hostile.pas',
+  DLT.Area.V280purity28 in 'areas\v280purity28\DLT.Area.V280purity28.pas';
 
 const
   EXIT_FAILED = 1;

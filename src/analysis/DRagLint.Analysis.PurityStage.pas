@@ -201,6 +201,10 @@ const
   /// <summary>EFFFREE26: the `?` witness of a routine with an inline assembler block; nothing in it is read.</summary>
   WITNESS_ASM             = 'inline assembler (not analysed)';
   WITNESS_EXPRESSION_CALL = 'calls what an expression yields (target not followed)';
+  /// <summary>2.8: a raise is no write, but a call that may raise is not the same as no call.</summary>
+  WITNESS_RAISES          = 'raises an exception';
+  WITNESS_OUTER_FRAME     = ' (a variable of an enclosing routine)';
+  CONFIDENCE_AMBIGUOUS    = 'ambiguous';
   /// <summary>PURITYG24B: the `?` witness of a routine whose only external surface is a read of the file system.</summary>
   WITNESS_FILE_READ       = 'reads file system';
   /// <summary>PURITYG24B: the stored touches value of a body that reaches the file system and nothing else.</summary>
@@ -252,6 +256,14 @@ type
     copy of it reaches the same memory. }
   TTypeClass = (tyReference, tyText, tyScalar, tyValue);
 
+  { 2.8: the routines behind `X[I]` for a declared type of X. IsKnown = False: the type may have a default array property
+    this index does not hold. An accessor id 0 = none, or a field. }
+  TDefaultProp = record
+    IsKnown : Boolean;
+    GetterId: Int64;
+    SetterId: Int64;
+  end;
+
   /// <summary>The caller-side names one routine classifies against. The sets
   /// are owned by TPurityRun (FOwnedSets / FOwnedMaps), never by this record.</summary>
   TRoutineCtx = record
@@ -262,6 +274,7 @@ type
     Fields    : TNameSet;         // own class + ancestors; the empty set for a free routine
     Props     : TNameSet;         // own class + ancestors
     Escaping  : TNameSet;         // nil until the first escaping local
+    Nested    : Boolean;          // 2.8: declared inside another routine
     ClassId   : Int64;
   end;
   TPurityRun = class  // dl:ok god-class@13c7, high-response@13c7 -- REVIEWED 2026-09-22: the fields ARE the loaded index tables (routines, facts, edges, members, params, locals, fields, stamps, the bounded line cache) and the methods are the five phases of ONE pass over them: load, contexts, scan, fixpoint, write. Splitting them would give the fixpoint a second owner of the same tables for no behavioural gain, and the model (lattice, lexer, body scanner) already lives in DRagLint.Analysis.Purity.
@@ -321,6 +334,8 @@ type
     FOverlaid    : TDictionary<string, string>;              // NameKey(routine, local) -> the name it is declared `absolute` on
     FTypeClasses : TDictionary<string, TTypeClass>;          // lowercased type name -> TypeClassOf
     FCastNames   : TDictionary<string, Boolean>;             // lowercased name -> IsCastName
+    FOperatorsOf : TDictionary<string, TArray<Int64>>;       // 2.8: lowercased record type name -> its class operators (OperatorsOf)
+    FDefaultProps: TDictionary<string, TDefaultProp>;        // 2.8: lowercased type name -> its default array property (DefaultPropOf)
     FLazyRegions : TDictionary<string, TPair<Integer, Integer>>;   // PURITYLAZY25: the routine being scanned: lazily created own field (lower) -> its creation block's first / last line
     { INCR18 step 4: the routines this run re-derives. Every routine when the run is not
       scoped; otherwise the closure DetermineScope computes, and every other routine keeps its
@@ -355,6 +370,20 @@ type
     function  IsBound(const ARef: TReference): Boolean;
     function  IsProcTypedTarget(ATargetId: Int64): Boolean;
     class function  IsImplicitProcCall(const ALines: TArray<string>; const ARef: TReference): Boolean; static;
+    procedure MarkOuter(AIndex: Integer; var AInfo: TArgInfo);
+    function  CallsIntrinsic(AClassId: Int64; const ARef: TReference; const ALines: TArray<string>): Boolean;
+    function  IsInheritedLibraryCall(AIndex: Integer; const ARef: TReference): Boolean;
+    function  OperatorsOf(const AType: string): TArray<Int64>;
+    procedure AddOperatorUses(AIndex: Integer; ARefs: TList<TReference>; const ALines: TArray<string>;
+      var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
+    function  DeclaredTypeOf(const ARef: TReference): string;
+    function  AccessorOf(AClassId: Int64; const AProp: TSymbol; const AWord: string): Int64;
+    function  DefaultPropOf(const AType: string; ADepth: Integer = 0): TDefaultProp;
+    function  MayBeUnknownCall(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>): Boolean;
+    procedure SubscriptRef(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>;
+      var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
+    procedure EdgeCall(AIndex: Integer; const ARef: TReference; const AEdge: TCallEdge; const ALines: TArray<string>;
+      var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
     function  Classify(AIndex: Integer; const AText: string): TArgInfo;
     function  ClassifyName(AIndex: Integer; const AText: string): TArgInfo;
     function  ClassifyVariable(AIndex: Integer; const AText: string): TArgInfo;
@@ -493,6 +522,8 @@ begin
   FOverlaid   := TDictionary<string, string>.Create;
   FTypeClasses:= TDictionary<string, TTypeClass>.Create;
   FCastNames  := TDictionary<string, Boolean>.Create;
+  FOperatorsOf := TDictionary<string, TArray<Int64>>.Create;
+  FDefaultProps:= TDictionary<string, TDefaultProp>.Create;
   FEmptySet   := NewSet;
   FEmptyMap   := NewMap;
 end;
@@ -500,6 +531,8 @@ end;
 destructor TPurityRun.Destroy;
 begin
   FProcTypes := nil;
+  FDefaultProps.Free;
+  FOperatorsOf.Free;
   FCastNames.Free;
   FTypeClasses.Free;
   FOverlaid.Free;
@@ -816,6 +849,39 @@ begin
   Result:= FEdges.TryGetValue(ARef.Id, E) and (E.TargetSymbolId <> 0);
 end;
 
+{ 2.8: a local that a routine around this one declares: the write leaves this routine, though not the enclosing one. }
+procedure TPurityRun.MarkOuter(AIndex: Integer; var AInfo: TArgInfo);
+begin
+  if (AInfo.Cls <> acLocal) or not FCtx[AIndex].Nested then Exit;
+  var Key: string:= LowerKey(AInfo.RootName);
+  if Key = NAME_RESULT then AInfo.IsOuter:= FRoutines[AIndex].Kind = skProcedure
+  else AInfo.IsOuter:= FCtx[AIndex].Locals.ContainsKey(Key) and not FCtx[AIndex].OwnLocals.ContainsKey(Key);
+end;
+
+{ 2.8: the call names the compiler intrinsic. Asked for a call without an edge only: a project routine of that name has one. }
+function TPurityRun.CallsIntrinsic(AClassId: Int64; const ARef: TReference; const ALines: TArray<string>): Boolean;
+begin
+  Result:= IsIntrinsicReceiver(ARef.ReceiverText);
+  { Copy(X) copies an array, or is the Copy method of an ancestor that only a library index would show }
+  var IsCopy: Boolean:= SameText(ARef.NameText, 'Copy') and not Assigned(TPurityStage.LibraryEffects);
+  if not Result or (AClassId = 0) or (Trim(ARef.ReceiverText) <> '') or (IntrinsicTakes(ARef.NameText, -1) and not IsCopy) then Exit;
+  var Args: TArray<string>;
+  Result:= LexCallArguments(ALines, ARef.StartLine, ARef.StartCol + Length(ARef.NameText), Args) and
+    IntrinsicTakes(ARef.NameText, Length(Args)) and not (IsCopy and (Length(Args) = 1));
+end;
+
+{ 2.8: a bare `Copy(X)` in a class of a library ancestor that has a Copy method: the resolver names the library routine. }
+function TPurityRun.IsInheritedLibraryCall(AIndex: Integer; const ARef: TReference): Boolean;
+const
+  CMethodNames: array[0..10] of string = ('Insert', 'Delete', 'Copy', 'Move', 'Swap', 'Round', 'Default', 'Include', 'Exclude',
+    'New', 'Dispose');
+begin
+  if (FCtx[AIndex].ClassId = 0) or (Trim(ARef.ReceiverText) <> '') or not Assigned(TPurityStage.LibraryEffects) or
+     not MatchText(ARef.NameText, CMethodNames) then Exit(False);
+  var Target: string:= LibTargetOf(FRoutines[AIndex].Id, ARef);
+  Result:= (Target <> '') and not SameText(Target, SYSTEM_UNIT + '.' + ARef.NameText);
+end;
+
 { ClassifyArgument against the caller's own names, plus one caller-side rule:
   a BARE `Result` is the routine's own storage, so it is treated like a
   non-escaping local (the spec's reference-typed-local approximation applies
@@ -827,6 +893,7 @@ begin
   { A by-value scalar is the routine's own copy: Inc(AIdx) reaches nothing of the caller's. }
   if (Result.Cls = acParam) and IsByValueScalarParam(FRoutines[AIndex].Signature, Result.ParamOrdinal) then
     Result.Cls:= acLocal;
+  MarkOuter(AIndex, Result);
   { EXTR27: a local declared `absolute` on a variable that is not the routine's own is that variable }
   if (Result.Cls <> acLocal) or (FOverlaid.Count = 0) then Exit;
   var Target: string;
@@ -844,7 +911,11 @@ begin
   Result:= ClassifyName(AIndex, AText);
   if (Result.Cls = acParam) and FCopiedRefs.ContainsKey(NameKey(FRoutines[AIndex].Id, Result.Text)) then Result.Cls:= acLocal
   { `New(P)` sets the local P itself, whoever else holds what P pointed to }
-  else if (Result.Cls = acUnknown) and FCtx[AIndex].Locals.ContainsKey(LowerKey(Trim(AText))) then Result.Cls:= acLocal;
+  else if (Result.Cls = acUnknown) and FCtx[AIndex].Locals.ContainsKey(LowerKey(Trim(AText))) then
+  begin
+    Result.Cls:= acLocal;
+    MarkOuter(AIndex, Result);
+  end;
 end;
 
 { EFFFREE26: ClassifyName, then a local reference is what it was assigned from (`L:= P; Fill(L)` fills P's buffer), and
@@ -857,7 +928,8 @@ begin
   if Result.Cls <> acLocal then Exit;
   var R: TReach;
   if not FReach.TryGetValue(NameKey(FRoutines[AIndex].Id, Result.Text), R) then Exit;
-  if R.Unknown or R.GlobalState or (Length(R.Params) + Ord(R.OwnFields) <> 1) then Result.Cls:= acUnknown
+  if R.OuterFrame and not R.IsForeign then Result.IsOuter:= True
+  else if R.Unknown or R.GlobalState or R.OuterFrame or (Length(R.Params) + Ord(R.OwnFields) <> 1) then Result.Cls:= acUnknown
   else if R.OwnFields then Result.Cls:= acSelfOrField
   else
   begin
@@ -1382,10 +1454,13 @@ begin
           Merged:= NewSet;
           for var K in Own.Keys do Merged.AddOrSetValue(K, True);
         end;
-        for var K in UpSet.Keys do Merged.AddOrSetValue(K, True);
+        { 2.8: a parameter of the routine itself hides an outer local of its name }
+        for var K in UpSet.Keys do
+          if not (FParamsOf.TryGetValue(FRoutines[I].Id, Map) and Map.ContainsKey(K)) then Merged.AddOrSetValue(K, True);
       end;
       Up:= SymbolById(Up.ParentId);
     end;
+    FCtx[I].Nested:= SymbolById(FRoutines[I].ParentId).Kind in ROUTINE_KINDS;
     FCtx[I].Locals:= Merged;
     if not FParamsOf.TryGetValue(FRoutines[I].Id, FCtx[I].Params) then FCtx[I].Params:= FEmptyMap;
     if not FParamNames.TryGetValue(FRoutines[I].Id, FCtx[I].ParamNames) then FCtx[I].ParamNames:= nil;
@@ -1808,10 +1883,11 @@ begin
       if CIdx < 0 then Continue;
       if SameText(Calls[CIdx].NameText, NAME_ADDR) then
         MarkEscaping(AIndex, R.NameText)
-      else if not IsBound(Calls[CIdx]) and not IsPurityAxiom(Calls[CIdx].NameText) then
+      else if not IsBound(Calls[CIdx]) then
       begin
         var B: TEffectSummary;
-        if not BuiltinSummary(Calls[CIdx].NameText, B) then MarkEscaping(AIndex, R.NameText);
+        if not (IsPurityAxiom(Calls[CIdx].NameText) or BuiltinSummary(Calls[CIdx].NameText, B)) or
+           not CallsIntrinsic(FCtx[AIndex].ClassId, Calls[CIdx], ALines) then MarkEscaping(AIndex, R.NameText);
       end;
     end;
   finally
@@ -1866,9 +1942,10 @@ end;
 procedure TPurityRun.OverlaidWrite(AIndex: Integer; const AName, ATarget: string; var ASum: TEffectSummary; var AChanged: Boolean);
 begin
   var Place: TArgInfo:= ClassifyVariable(AIndex, ATarget);
-  if Place.Cls = acLocal then Exit;
+  if (Place.Cls = acLocal) and not Place.IsOuter then Exit;
   var Witness: string:= 'writes ' + AName + ' (absolute ' + ATarget + ')';
   case Place.Cls of
+    acLocal      : ASum.AddFlag(efOuterFrame, Witness, AChanged);
     acSelfOrField: ASum.AddFlag(efSelfFields, Witness, AChanged);
     acParam      : ASum.AddParam(Place.ParamOrdinal, Witness, AChanged);
   else
@@ -1888,16 +1965,28 @@ begin
     Exit;
   end;
   Key:= LowerKey(ARef.NameText);
-  if Key = NAME_RESULT then Exit;
+  if Key = NAME_RESULT then
+  begin
+    { a nested procedure has no Result of its own }
+    if FCtx[AIndex].Nested and (FRoutines[AIndex].Kind = skProcedure) then
+      ASum.AddFlag(efOuterFrame, 'writes ' + ARef.NameText + WITNESS_OUTER_FRAME, AChanged);
+    Exit;
+  end;
   var Target: string;
   if FOverlaid.TryGetValue(NameKey(FRoutines[AIndex].Id, Key), Target) then
   begin
     OverlaidWrite(AIndex, ARef.NameText, Target, ASum, AChanged);
     Exit;
   end;
-  if FCtx[AIndex].Locals.ContainsKey(Key) or FCtx[AIndex].Params.ContainsKey(Key) or FCtx[AIndex].Fields.ContainsKey(Key) then Exit;
-  if IsResultByName(AIndex, Key) then Exit;
-  if IsEnclosingFrameParam(AIndex, Key) then Exit;
+  if FCtx[AIndex].OwnLocals.ContainsKey(Key) or FCtx[AIndex].Params.ContainsKey(Key) then Exit;
+  var IsOwnResult: Boolean:= SameText(FRoutines[AIndex].Name, ARef.NameText);
+  if FCtx[AIndex].Nested and not IsOwnResult and
+     (FCtx[AIndex].Locals.ContainsKey(Key) or IsResultByName(AIndex, Key) or IsEnclosingFrameParam(AIndex, Key)) then
+  begin
+    ASum.AddFlag(efOuterFrame, 'writes ' + ARef.NameText + WITNESS_OUTER_FRAME, AChanged);
+    Exit;
+  end;
+  if FCtx[AIndex].Fields.ContainsKey(Key) or IsResultByName(AIndex, Key) then Exit;
   if FCtx[AIndex].Props.ContainsKey(Key) then
   begin
     ASum.AddFlag(efUnknown, 'writes property ' + ARef.NameText + ' (setter not followed)', AChanged);
@@ -2240,6 +2329,252 @@ begin
   AUses.Add(U);
 end;
 
+{ 2.8: a call bound by an edge. An 'ambiguous' edge is the resolver's best guess: the guess proves nothing about the
+  other candidates. An overload set is judged as a whole (`DrawElement(DC, ..)` calls a sibling that is virtual and was
+  taken for a recursion); a guess without siblings stays unproven. }
+procedure TPurityRun.EdgeCall(AIndex: Integer; const ARef: TReference; const AEdge: TCallEdge; const ALines: TArray<string>;
+  var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
+begin
+  BoundCall(AIndex, ARef, AEdge.TargetSymbolId, ALines, ASum, AChanged, AUses);
+  if not SameText(AEdge.Confidence, CONFIDENCE_AMBIGUOUS) then Exit;
+  var T: TSymbol:= SymbolById(AEdge.TargetSymbolId);
+  if T.Kind in CAST_KINDS then Exit;
+  var HasSibling: Boolean:= False;
+  for var S: TSymbol in FStore.FindSymbolsByQualifiedName(T.QualifiedName) do
+  begin
+    if (S.Id = T.Id) or (S.ParentId <> T.ParentId) or not (S.Kind in ROUTINE_KINDS) then Continue;
+    HasSibling:= True;
+    BoundCall(AIndex, ARef, S.Id, ALines, ASum, AChanged, AUses);
+  end;
+  if not HasSibling then ASum.AddFlag(efUnknown, 'calls ' + ARef.NameText + ' (target not certain)', AChanged);
+end;
+
+{ 2.8: the type name of a declaration, lower case, without unit and type arguments; '' for a structured or anonymous type. }
+function PlainTypeName(const AType: string): string;
+const
+  CStructured: array[0..7] of string = ('array', 'set', 'procedure', 'function', 'reference', 'packed', 'record', 'class');
+begin
+  Result:= LowerCase(Trim(AType));
+  var Len: Integer:= 0;
+  while (Len < Length(Result)) and CharInSet(Result[Len + 1], ['a'..'z', '0'..'9', '_', '.', '&']) do Inc(Len);
+  SetLength(Result, Len);
+  Result:= Copy(Result, Result.LastIndexOf('.') + 2, MaxInt);
+  if MatchStr(Result, CStructured) then Result:= '';
+end;
+
+{ 2.8: the class operators the record type AType declares in this index. `A + B`, `R:= 5` and a managed record going out
+  of scope run them, and no ref names them. Library records are not looked at. }
+function TPurityRun.OperatorsOf(const AType: string): TArray<Int64>;
+const
+  COperators: array[0..33] of string = ('Implicit', 'Explicit', 'Negative', 'Positive', 'Inc', 'Dec', 'LogicalNot', 'Trunc',
+    'Round', 'In', 'Equal', 'NotEqual', 'GreaterThan', 'GreaterThanOrEqual', 'LessThan', 'LessThanOrEqual', 'Add', 'Subtract',
+    'Multiply', 'Divide', 'IntDivide', 'Modulus', 'LeftShift', 'RightShift', 'LogicalAnd', 'LogicalOr', 'LogicalXor',
+    'BitwiseAnd', 'BitwiseOr', 'BitwiseXor', 'Initialize', 'Finalize', 'Assign', 'OnesComplement');
+begin
+  var Name: string:= PlainTypeName(AType);
+  if Name = '' then Exit(nil);
+  if FOperatorsOf.TryGetValue(Name, Result) then Exit;
+  Result:= nil;
+  for var T: TSymbol in FStore.FindSymbolsByNameOfKinds(Name, [skRecord]) do
+    for var Op: string in COperators do
+      for var S: TSymbol in FStore.FindSymbolsByQualifiedName(T.QualifiedName + '.' + Op) do
+      begin
+        var Lines: TArray<string>;
+        if (S.Kind in ROUTINE_KINDS) and (S.ParentId = T.Id) and LinesOf(S.FileId, Lines) and
+           InRange(S.StartLine, 1, Length(Lines)) and ContainsText(Lines[S.StartLine - 1], 'operator') then Result:= Result + [S.Id];
+      end;
+  FOperatorsOf.Add(Name, Result);
+end;
+
+{ 2.8: the declared type of what a read or member ref names; '' when it is not known or names no variable. }
+function TPurityRun.DeclaredTypeOf(const ARef: TReference): string;
+begin
+  var Id: Int64:= ARef.SymbolId;
+  var M: TCallEdge;
+  if (ARef.Kind = REF_KIND_MEMBER) and FMembers.TryGetValue(ARef.Id, M) then Id:= M.TargetSymbolId;
+  if Id <= 0 then Exit('');
+  var S: TSymbol:= SymbolById(Id);
+  var IsVariable: Boolean:= (S.Kind in FIELD_KINDS + [skVarDecl, skConstDecl, skProperty]) or
+    (S.Kind.ToText = KIND_TEXT_PARAM) or (S.Kind.ToText = KIND_TEXT_LOCAL_VAR);
+  { `Items[I]` of an indexed property is the property's own index }
+  Result:= if IsVariable and not ContainsText(S.Directives, 'indexed') then S.Signature else '';
+end;
+
+{ 2.8: every record with class operators that the routine holds or touches may run them. }
+procedure TPurityRun.AddOperatorUses(AIndex: Integer; ARefs: TList<TReference>; const ALines: TArray<string>;
+  var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
+begin
+  var Seen: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+  try
+    var Types: TArray<string>:= nil;
+    var R: TSymbol:= FRoutines[AIndex];
+    var Tail: string:= Copy(R.Signature, R.Signature.LastIndexOf(')') + 2, MaxInt);
+    if Pos(':', Tail) > 0 then Types:= [Copy(Tail, Pos(':', Tail) + 1, MaxInt)];
+    for var N: string in FCtx[AIndex].OwnLocals.Keys do
+    begin
+      var Declared: string;
+      if FFileTypes.TryGetValue(NameKey(R.Id, N), Declared) then Types:= Types + [Declared];
+    end;
+    for var N: string in FCtx[AIndex].ParamNames do
+    begin
+      var Declared: string;
+      if FFileTypes.TryGetValue(NameKey(R.Id, N), Declared) then Types:= Types + [Declared];
+    end;
+    for var Ref: TReference in ARefs do
+      if (Ref.Kind = REF_KIND_READ) or (Ref.Kind = REF_KIND_WRITE) or (Ref.Kind = REF_KIND_MEMBER) then
+      begin
+        var Declared: string:= DeclaredTypeOf(Ref);
+        if (Declared <> '') and not MatchText(Declared, Types) then Types:= Types + [Declared];
+      end;
+    for var T: string in Types do
+      for var Id: Int64 in OperatorsOf(T) do
+        if Seen.TryAdd(Id, True) then
+        begin
+          var Site: TReference:= Default(TReference);
+          Site.NameText:= PlainTypeName(T) + '.' + SymbolById(Id).Name;
+          BoundCall(AIndex, Site, Id, ALines, ASum, AChanged, AUses);
+        end;
+  finally
+    Seen.Free;
+  end;
+end;
+
+{ 2.8: the method behind `read X` / `write X` (AWord) of property AProp of AClassId; 0 = none or a field, -1 = not found. }
+function TPurityRun.AccessorOf(AClassId: Int64; const AProp: TSymbol; const AWord: string): Int64;
+begin
+  var Lines: TArray<string>;
+  if not LinesOf(AProp.FileId, Lines) or not InRange(AProp.StartLine, 1, Length(Lines)) then Exit(-1);
+  var Text: string:= '';
+  for var I: Integer:= AProp.StartLine to Min(Max(AProp.EndLine, AProp.StartLine), Length(Lines)) do
+    Text:= Text + ' ' + MaskLinePreservingColumns(Lines[I - 1]);
+  var M: TMatch:= TRegEx.Match(Text, '\b' + AWord + '\s+&?(\w+)', [roIgnoreCase]);
+  if not M.Success then Exit(0);
+  var S: TSymbol:= FStore.FindChildSymbolByName(AClassId, M.Groups[1].Value);
+  if S.Id <= 0 then
+    for var Anc: TTypeAncestor in AncestorsOf(AClassId) do
+      if Anc.Resolved and (S.Id <= 0) then S:= FStore.FindChildSymbolByName(Anc.SymbolId, M.Groups[1].Value);
+  if S.Id <= 0 then Exit(-1);
+  Result:= if S.Kind in ROUTINE_KINDS then S.Id else 0;
+end;
+
+{ 2.8: the default array property of a declared type. An array, a string, a pointer or a number has none. }
+function TPurityRun.DefaultPropOf(const AType: string; ADepth: Integer): TDefaultProp;
+const
+  CMaxAliasDepth = 8;
+  CArrays: array[0..4] of string = ('tarray', 'tbytes', 'string', 'pchar', 'pbyte');
+begin
+  Result:= Default(TDefaultProp);
+  Result.IsKnown:= True;
+  var Name: string:= PlainTypeName(AType);
+  if (Name = '') or StartsStr('^', Trim(AType)) or MatchStr(Name, CArrays) or IsPurityAxiom(Name) then Exit;
+  if FDefaultProps.TryGetValue(Name, Result) then Exit;
+  Result:= Default(TDefaultProp);
+  var IsFound: Boolean:= False;
+  for var T: TSymbol in FStore.FindSymbolsByNameOfKinds(Name, TYPE_KINDS) do
+  begin
+    IsFound:= True;
+    if T.Kind = skTypeAlias then
+    begin
+      if ADepth < CMaxAliasDepth then Result:= DefaultPropOf(T.Signature, ADepth + 1);
+      Continue;
+    end;
+    var Ids: TArray<Int64>:= [T.Id];
+    Result.IsKnown:= True;
+    for var Anc: TTypeAncestor in AncestorsOf(T.Id) do
+      if Anc.Resolved then Ids:= Ids + [Anc.SymbolId]
+      else if not SameText(Anc.Name, 'TObject') then Result.IsKnown:= False;
+    for var Id: Int64 in Ids do
+    begin
+      var Prop: TSymbol:= Default(TSymbol);
+      for var Kid: TSymbol in FStore.FindAllChildSymbols(Id) do
+        if (Kid.Kind = skProperty) and ContainsText(Kid.Directives, 'indexed') and ContainsText(Kid.Directives, 'default') then Prop:= Kid;
+      if Prop.Id <= 0 then Continue;
+      Result.GetterId:= AccessorOf(Id, Prop, 'read');
+      Result.SetterId:= AccessorOf(Id, Prop, 'write');
+      Result.IsKnown:= (Result.GetterId >= 0) and (Result.SetterId >= 0);
+      Break;
+    end;
+  end;
+  { a type of another index: a library class may have one, a pointer or a number type has none }
+  if not IsFound then
+  begin
+    var IsClassLike: Boolean:= StartsStr('t', Name) or StartsStr('i', Name);
+    if Assigned(TPurityStage.LibraryEffects) then
+    begin
+      var Known: TArray<TSymbol>:= TPurityStage.LibraryEffects.FindSymbolsByNameOfKinds(Name, TYPE_KINDS);
+      if Length(Known) > 0 then
+      begin
+        IsClassLike:= Known[0].Kind in CLASS_KINDS;
+        if (Known[0].Kind = skTypeAlias) and (ADepth < CMaxAliasDepth) then
+        begin
+          Result:= DefaultPropOf(Known[0].Signature, ADepth + 1);
+          IsClassLike:= not Result.IsKnown;
+        end;
+      end;
+    end;
+    Result.IsKnown:= not IsClassLike;
+  end;
+  FDefaultProps.AddOrSetValue(Name, Result);
+end;
+
+{ 2.8: a bare read that no index resolved and that is no name the routine or its class declares, no compiler constant, no
+  type (`TFoo.Create`, `TFoo(X)`, `X is TFoo`, `on E: TFoo`). }
+function TPurityRun.MayBeUnknownCall(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>): Boolean;
+const
+  CCompilerNames: array[0..6] of string = ('self', NAME_RESULT, 'nil', 'true', 'false', 'maxint', 'pi');
+begin
+  if (ARef.SymbolId > 0) or (ARef.ExternalKind <> '') or (Trim(ARef.ReceiverText) <> '') or
+     not InRange(ARef.StartLine, 1, Length(ALines)) then Exit(False);
+  var Key: string:= LowerKey(ARef.NameText);
+  if MatchStr(Key, CCompilerNames) or IsPurityAxiom(Key) or FCtx[AIndex].Locals.ContainsKey(Key) or
+     FCtx[AIndex].Params.ContainsKey(Key) or FCtx[AIndex].Fields.ContainsKey(Key) or FCtx[AIndex].Props.ContainsKey(Key) or
+     IsResultByName(AIndex, Key) or IsEnclosingFrameParam(AIndex, Key) then Exit(False);
+  var Line: string:= MaskLinePreservingColumns(ALines[ARef.StartLine - 1]);
+  var After: string:= TrimLeft(Copy(Line, ARef.StartCol + Length(ARef.NameText), MaxInt));
+  if (After <> '') and CharInSet(After[1], ['.', '(', '<']) and not StartsStr('<=', After) and not StartsStr('<>', After) then Exit(False);
+  var Before: string:= ' ' + LowerCase(TrimRight(Copy(Line, 1, ARef.StartCol - 1)));
+  Result:= not (EndsStr(' is', Before) or EndsStr(' is not', Before) or EndsStr(' as', Before) or EndsStr(':', Before));
+end;
+
+{ 2.8: `FOwner[1]` runs the getter of the default array property, `FOwner[1]:= 2` the setter; no ref names either. }
+procedure TPurityRun.SubscriptRef(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>;
+  var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
+begin
+  if not InRange(ARef.StartLine, 1, Length(ALines)) then Exit;
+  var Line: string:= ALines[ARef.StartLine - 1];
+  var P: Integer:= ARef.StartCol + Length(ARef.NameText);
+  while (P <= Length(Line)) and (Line[P] = ' ') do Inc(P);
+  if (P > Length(Line)) or (Line[P] <> '[') then Exit;
+  var Declared: string:= DeclaredTypeOf(ARef);
+  if Declared = '' then Exit;
+  var Prop: TDefaultProp:= DefaultPropOf(Declared);
+  if not Prop.IsKnown then
+  begin
+    ASum.AddFlag(efUnknown, 'reads ' + ARef.NameText + '[..] (default property of ' + Declared + ' not followed)', AChanged);
+    Exit;
+  end;
+  { which accessor: `:=` after the closing bracket; not seen on this line = both }
+  var Masked: string:= MaskLinePreservingColumns(Line);
+  var Depth: Integer:= 0;
+  while P <= Length(Masked) do
+  begin
+    if Masked[P] = '[' then Inc(Depth) else if Masked[P] = ']' then Dec(Depth);
+    Inc(P);
+    if Depth = 0 then Break;
+  end;
+  var IsClosed: Boolean:= Depth = 0;
+  var IsWrite: Boolean:= IsClosed and StartsStr(':=', TrimLeft(Copy(Masked, P, MaxInt)));
+  var Site: TReference:= ARef;
+  Site.ReceiverText:= if Trim(ARef.ReceiverText) = '' then ARef.NameText else ARef.ReceiverText + '.' + ARef.NameText;
+  Site.StartLine:= 0;   { the arguments are the index: a getter that writes through one is not followed }
+  for var Id: Int64 in [if IsWrite then 0 else Prop.GetterId, if IsWrite or not IsClosed then Prop.SetterId else 0] do
+    if Id > 0 then
+    begin
+      Site.NameText:= SymbolById(Id).Name;
+      BoundCall(AIndex, Site, Id, ALines, ASum, AChanged, AUses);
+    end;
+end;
+
 { PURITYRAISE25: True when the 'g' of the callee at ARef does not reach the routine being scanned.
     1. a raise path: the call is part of a `raise` statement (the raised object's constructor or a call in
        its arguments, IsRaiseStatementSite), or it is a constructor called in a routine that always ends by
@@ -2422,18 +2757,20 @@ begin
   begin
     { 1.67 (READ168 REQ-1, GitHub #24): an 'address' edge takes the routine's address -- nothing runs,
       so the target's effects never reach the taker. }
-    if E.EdgeKind = '' then BoundCall(AIndex, ARef, E.TargetSymbolId, ALines, ASum, AChanged, AUses);
+    if E.EdgeKind = '' then EdgeCall(AIndex, ARef, E, ALines, ASum, AChanged, AUses);
     Exit;
   end;
   { 1.67 (PARSE2 REQ-1): a 'call' ref with no edge whose refs.symbol_id is a TYPE is an identity-only
     hard cast -- `TMyEnum(I)` (enum-cast stream), `PDoubleBytes(AMemory)` (routine-local cast rung).
     A cast runs nothing; BoundCall already treats a type target the same way. Purity axioms,
     unfollowed for-in members and read-only fact calls (2.3 TSFACTS23) score nothing either. }
-  if ((ARef.SymbolId > 0) and (SymbolById(ARef.SymbolId).Kind in CAST_KINDS))
-     or IsPurityAxiom(ARef.NameText) or UnfollowedForInSite(ARef, ALines)
+  if (ARef.SymbolId > 0) and (SymbolById(ARef.SymbolId).Kind in CAST_KINDS) then Exit;
+  { 2.8: FItems.Insert(..), FOwner.Exit and an inherited Delete(0) are methods, whatever their name }
+  var IsIntrinsic: Boolean:= CallsIntrinsic(FCtx[AIndex].ClassId, ARef, ALines) and not IsInheritedLibraryCall(AIndex, ARef);
+  if (IsIntrinsic and IsPurityAxiom(ARef.NameText)) or UnfollowedForInSite(ARef, ALines)
      or IsReadOnlyFactCall(ARef.NameText, ARef.ReceiverText) then Exit;
   if IsFileAttributeWriter(ARef) then ASum.AddFlag(efGlobal, 'calls ' + ARef.NameText + ' (writes file system)', AChanged);
-  if BuiltinSummary(ARef.NameText, B) then
+  if IsIntrinsic and BuiltinSummary(ARef.NameText, B) then
   begin
     U:= Default(TCalleeUse);
     U.IsBuiltin:= True;
@@ -2468,7 +2805,8 @@ begin
   case Rcv.Cls of
     acSelfOrField: ASum.AddFlag(efSelfFields, Witness, AChanged);
     acParam      : ASum.AddParam(Rcv.ParamOrdinal, Witness, AChanged);   { ordinal from the caller's own map (P3) }
-    acLocal      : ;   { a non-escaping local: the write stays inside the caller }
+    acLocal      :     { a non-escaping local: the write stays inside the caller, or inside the routine around it }
+      if Rcv.IsOuter then ASum.AddFlag(efOuterFrame, Witness + WITNESS_OUTER_FRAME, AChanged);
   else
     ASum.AddFlag(efUnknown, Witness + ', receiver not classified', AChanged);
   end;
@@ -2485,7 +2823,7 @@ begin
   begin
     { 1.67 (READ168 REQ-1, GitHub #24): `M := pO.Tick` takes the method's address -- an 'address'
       edge, nothing runs (before 1.67 it bound by identity only and scored '?' unbound member). }
-    if E.EdgeKind = '' then BoundCall(AIndex, ARef, E.TargetSymbolId, ALines, ASum, AChanged, AUses);
+    if E.EdgeKind = '' then EdgeCall(AIndex, ARef, E, ALines, ASum, AChanged, AUses);
     Exit;
   end;
   if FMembers.TryGetValue(ARef.Id, M) then
@@ -2667,6 +3005,7 @@ begin
     begin
       if Result.Kind = nkParam then Result.Kind:= nkOuter;
       Result.Ordinal:= -1;
+      Result.IsOuter:= True;
       Exit;
     end;
     Up:= SymbolById(Up.ParentId);
@@ -2702,7 +3041,7 @@ begin
     begin
       if R.Kind <> REF_KIND_CALL then Continue;
       var B: TEffectSummary;
-      if IsPurityAxiom(R.NameText) or BuiltinSummary(R.NameText, B) then Continue;
+      if IsIntrinsicReceiver(R.ReceiverText) and (IsPurityAxiom(R.NameText) or BuiltinSummary(R.NameText, B)) then Continue;
       var Args: TArray<string>:= ABody.BareArguments(R.StartLine, R.StartCol);
       var Sigs: TArray<string>:= nil;
       var Asked: Boolean:= False;
@@ -2776,7 +3115,7 @@ procedure TPurityRun.CollectReach(AIndex: Integer; const ALines: TArray<string>)
   begin
     if NameInfo(FRoutines[AIndex], AKey).Kind <> nkAlias then Exit;
     var R: TReach:= BodyOf(FRoutines[AIndex], ALines).ReachOfName(AKey);
-    if R.IsForeign then FReach.AddOrSetValue(NameKey(FRoutines[AIndex].Id, AKey), R);
+    if R.IsForeign or R.OuterFrame then FReach.AddOrSetValue(NameKey(FRoutines[AIndex].Id, AKey), R);
   end;
 begin
   if FRoutines[AIndex].ImplStartLine <= 0 then Exit;
@@ -2802,6 +3141,7 @@ begin
   var Body: TPointerBody:= BodyOf(FRoutines[AIndex], ALines);
   if Length(Body.AsmBlocks) > 0 then ASum.AddFlag(efUnknown, WITNESS_ASM, AChanged);
   if Body.CallsExpression then ASum.AddFlag(efUnknown, WITNESS_EXPRESSION_CALL, AChanged);
+  if Body.Raises then ASum.AddFlag(efUnknown, WITNESS_RAISES, AChanged);
   for var W: TPointerWrite in Body.PointerWrites do
   begin
     for var K: Integer in W.Reach.Params do
@@ -2814,6 +3154,7 @@ begin
       if W.Reach.OwnFields then ASum.AddFlag(efSelfFields, 'writes ' + W.Text + ' (through a field)', AChanged);
       if W.Reach.GlobalState then ASum.AddFlag(efGlobal, 'writes ' + W.Text + ' (non-local)', AChanged);
     end;
+    if W.Reach.OuterFrame then ASum.AddFlag(efOuterFrame, 'writes ' + W.Text + WITNESS_OUTER_FRAME, AChanged);
     if W.Reach.Unknown then ASum.AddFlag(efUnknown, 'writes ' + W.Text + ' (target not followed)', AChanged);
   end;
 end;
@@ -2861,7 +3202,10 @@ begin
       Tk0:= TStopwatch.GetTimeStamp;
       CallLine:= 0;
       CallCol:= 0;
+      AddOperatorUses(AIndex, ARefs, ALines, Sum, Changed, UseList);
       for var R in ARefs do
+      begin
+        if (R.Kind = REF_KIND_READ) or (R.Kind = REF_KIND_MEMBER) then SubscriptRef(AIndex, R, ALines, Sum, Changed, UseList);
         if R.Kind = REF_KIND_WRITE then
         begin
           { Under the gate a name absent from the local table proves nothing. }
@@ -2885,6 +3229,9 @@ begin
             the callee writes state. An 'address' edge (`M:= GetBag`) still runs nothing (CallRef). }
           else if IsBound(R) then
             CallRef(AIndex, R, ALines, Sum, Changed, UseList)
+          { 2.8: X:= Random, and without a library index X:= Now: a name nobody resolved may be a function }
+          else if MayBeUnknownCall(AIndex, R, ALines) then
+            Sum.AddFlag(efUnknown, 'reads ' + R.NameText + ' (unbound name, may be a call)', Changed)
           { FIX-3 part 2: a paren-less read of a procedural-type variable runs
             whatever it holds -- an unknown callee. }
           else if IsProcTypedTarget(R.SymbolId) and IsImplicitProcCall(ALines, R) then
@@ -2897,6 +3244,7 @@ begin
           if (R.StartLine = CallLine) and (R.StartCol = CallCol) then Continue;
           MemberRef(AIndex, R, ALines, Sum, Changed, UseList);
         end;
+      end;
       Inc(FTkRefLoop, TStopwatch.GetTimeStamp - Tk0);
     end;
     { Last, so a concrete witness found above (a field write from the facts)
@@ -2968,6 +3316,8 @@ begin
     Exit;
   end;
   if FUses[AIndex][AUse].DropGlobal then Exclude(CalleeSum.Flags, efGlobal);   { PURITYRAISE25: GlobalDropped }
+  { 2.8: every enclosing frame is this routine's own or that of a routine nested in it }
+  if not FCtx[AIndex].Nested then Exclude(CalleeSum.Flags, efOuterFrame);
   if (Length(CalleeSum.Params) > 0) and not FUses[AIndex][AUse].ArgsLexed then LexUse(AIndex, AUse);
   TranslateCallee(CalleeSum, FUses[AIndex][AUse].Name, FUses[AIndex][AUse].Args, FUses[AIndex][AUse].ArgsKnown,
     FUses[AIndex][AUse].Receiver, ASum, AChanged);
