@@ -79,6 +79,16 @@ uses
   System.Generics.Defaults,
   System.RegularExpressions;
 
+const
+  CP_LATIN1 = 28591;
+  MAX_INCLUDE_DEPTH = 4;
+  // which of several units of one name is meant: the higher rank wins
+  RANK_FIXTURE = 0;
+  RANK_OTHER = 1;
+  RANK_SOURCE = 2;
+  RANK_BESIDE_PROGRAM = 3;
+  RANK_BESIDE_USER = 4;
+
 type
   { The uses closure over one set of files. Keys and paths are repository paths with forward slashes. }
   TUnitGraph = class
@@ -155,7 +165,7 @@ end;
 procedure TUnitGraph.Scan(const pRel: string; pNames: TList<string>; pDepth: Integer);
 begin
   var Full: string:= TPath.Combine(FRoot, pRel.Replace('/', '\'));
-  if (pDepth > 4) or not TFile.Exists(Full) then Exit;
+  if (pDepth > MAX_INCLUDE_DEPTH) or not TFile.Exists(Full) then Exit;
   var Text: string:= TFile.ReadAllText(Full, TEncoding.ANSI);
   var Package_: Boolean:= pRel.ToLower.EndsWith('.dpk');
   var InClause: Boolean:= False;
@@ -206,14 +216,14 @@ begin
   Result:= '';
   var List: TArray<string>;
   if not FByName.TryGetValue(pName, List) then Exit;
-  var Best: Integer:= 0;
+  var Best: Integer:= RANK_FIXTURE;
   for var F: string in List do
   begin
-    var Rank: Integer:= 1;
-    if DirOf(F) = pFromDir then Rank:= 4
-    else if DirOf(F) = pProgramDir then Rank:= 3
-    else if IsFixtureData(F) then Rank:= 0
-    else if F.StartsWith('src/', True) then Rank:= 2;
+    var Rank: Integer:= RANK_OTHER;
+    if DirOf(F) = pFromDir then Rank:= RANK_BESIDE_USER
+    else if DirOf(F) = pProgramDir then Rank:= RANK_BESIDE_PROGRAM
+    else if IsFixtureData(F) then Rank:= RANK_FIXTURE
+    else if F.StartsWith('src/', True) then Rank:= RANK_SOURCE;
     if Rank > Best then
     begin
       Best:= Rank;
@@ -382,7 +392,7 @@ begin
   var Root: string:= IncludeTrailingPathDelimiter(pRoot);
   var Groups: TDictionary<string, TArray<string>>:= TDictionary<string, TArray<string>>.Create;
   // one byte = one char, so every byte of the file that is not touched comes back
-  var Latin1: TEncoding:= TEncoding.GetEncoding(28591);
+  var Latin1: TEncoding:= TEncoding.GetEncoding(CP_LATIN1);
   try
     for var F: TULFinding in Open(pRoot, pFiles) do
     begin
