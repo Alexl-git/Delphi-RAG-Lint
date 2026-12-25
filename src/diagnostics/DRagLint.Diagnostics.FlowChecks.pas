@@ -709,6 +709,19 @@ function StartsAsEmptyArray(const ATypeText: string; const AStore, ALibStore: IS
 const
   MAX_ALIAS_HOPS = 8;
 
+  { 2.8 PREC28-B: every field of the record is a dynamic array or a string, so the compiler starts all of it empty:
+    Vector<T> = record private fData: TArray<T>. }
+  function HoldsArraysOnly(const AIn: ISymbolStore; ARecordId: Int64): Boolean;
+  begin
+    Result:= False;
+    for var M: TSymbol in AIn.FindAllChildSymbols(ARecordId) do
+    begin
+      if M.Kind <> skField then Continue;
+      Result:= SameText(Trim(M.Signature), 'string') or StartsAsEmptyArray(M.Signature, AStore, ALibStore, AFileId, ADepth + 1);
+      if not Result then Exit;
+    end;
+  end;
+
   { Every declaration of the type named ALeaf (the file's own alone when it has one) is a dynamic array. }
   function NamedSo(const AIn: ISymbolStore; const ALeaf: string; out AFound: Boolean): Boolean;
   begin
@@ -719,7 +732,8 @@ const
     begin
       if S.Kind not in [skClass, skInterface, skEnum, skRecord, skTypeAlias] then Continue;
       AFound:= True;
-      var One: Boolean:= (S.Kind = skTypeAlias) and StartsAsEmptyArray(S.Signature, AStore, ALibStore, AFileId, ADepth + 1);
+      var One: Boolean:= if S.Kind = skRecord then HoldsArraysOnly(AIn, S.Id)
+        else (S.Kind = skTypeAlias) and StartsAsEmptyArray(S.Signature, AStore, ALibStore, AFileId, ADepth + 1);
       if (AIn = AStore) and (AFileId > 0) and (S.FileId = AFileId) then Exit(One);
       Result:= Result and One;
     end;
@@ -7951,6 +7965,9 @@ begin
         Result := False;
         if OracleHit(AStore.FlowOracles.RecDef, DK, Cached, Verifying) then Exit(Cached);
         if not Verifying then Miss := True;
+        { 2.8 PREC28-B: R.TryParse(S, R) on a plain number is a class function of its helper and does not read R }
+        if MatchText(AMemberName, ['Parse', 'TryParse']) and MatchText(Trim(ATypeText), ['Integer', 'Cardinal', 'Int64', 'UInt64',
+             'Byte', 'Word', 'SmallInt', 'ShortInt', 'NativeInt', 'NativeUInt', 'Single', 'Double', 'Extended', 'Currency', 'Boolean']) then Exit(True);
         if not IsRecordType(ATypeText, AStore, AFileId) then
         begin
           if AStore.ResolveTypeCategory(ATypeText, AFileId) = tcUnknown then

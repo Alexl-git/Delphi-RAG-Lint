@@ -67,6 +67,7 @@ type
     [TestCase('pointer size: a multiple is no comparison', 'sizeof-pointer-assumption,prec28b_small,uPointerMath.pas,1')]
     [TestCase('dead store: a property switched off and on again', 'overwrite-before-read,prec28b_small,uSwitchAgain.pas,2')]
     [TestCase('self assignment: a field without the prefix F', 'self-assignment,prec28b_selfassign,uSelfField.pas,2')]
+    [TestCase('before assignment: a record of arrays starts empty, TryParse of a number', 'used-before-assignment,prec28b_uba,uUbaEmpty.pas,2')]
     [TestCase('cast: two nested classes of one name', 'unrelated-class-cast,prec28b_small,uTwoMaps.pas,1')]
     [TestCase('parentheses: a comment after the bracket', 'redundant-parentheses,prec28b_mixed,uParens.pas,2')]
     [TestCase('result by name: a local spelled like the method', 'pascal-style-result,prec28b_mixed,uOwnName.pas,1')]
