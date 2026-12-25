@@ -313,6 +313,7 @@ function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: stri
 { Forward: DoLint needs the project's scoped closure for unit-not-in-dpr's third
   direction, and BuildProjectFileScope is defined some 3,000 lines below it. }
 function BuildProjectFileScope(const AArgs: TArgs): TDictionary<string, Boolean>; forward;
+function UsedUnitLibraryDb(const AArgs: TArgs): string; forward;
 { Forward: DoLint and DoLintAll both ask which .dproj owns the run for
   ifdef-undefined-symbol; it sits beside ManifestProjectFileForDb, far below. }
 function IfdefProjectFile(const AArgs: TArgs; const ADbPath: string): string; forward;
@@ -6314,7 +6315,7 @@ begin
           if WantsDue(Guard, NarrowRule, ['used-unit-not-resolvable']) then
           begin
             TraceLintChecker('used-unit-resolvable');
-            for F in DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(FlowStore, LintLibraryDb(AArgs), AArgs.ProjectPath) do
+            for F in DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(FlowStore, UsedUnitLibraryDb(AArgs), AArgs.ProjectPath) do
               if SameText(F.FilePath, MyPath) and ((NarrowRule = '') or (NarrowRule = F.RuleId)) then
                 Findings:= Findings + [F];
           end;
@@ -6821,15 +6822,24 @@ begin
   end;
 end;
 
+{ 2.8 PREC28-B: the library used-unit-not-resolvable asks: --library-db or the manifest's, else the last of several --db
+  (lsp hands its child the active project and the library that way). '' = none, and the rule judges nothing. }
+function UsedUnitLibraryDb(const AArgs: TArgs): string;
+begin
+  Result:= LintLibraryDb(AArgs);
+  if (Result = '') and (Length(AArgs.DbPaths) > 1) then Result:= AArgs.DbPaths[High(AArgs.DbPaths)];
+end;
+
 const
   { 1.70 LIBWARN: the project rules whose collector TProjectLintRules.Run hands the platform LIBRARY store
     (DRagLint.Lint.ProjectRules.pas). Read from the code, not from memory; pinned by DLT.V170libwarn.
     GATED: the collector exits at once on a nil library -- without one the rule does not run at all. }
-  LIBRARY_GATED_RULES: array[0..1] of string = ('ancestor-not-in-project', 'opaque-to-analysis');
+  LIBRARY_GATED_RULES: array[0..2] of string = ('ancestor-not-in-project', 'opaque-to-analysis',
+    'used-unit-not-resolvable'); { 2.8: without a library every RTL unit was reported, 2220 rows on one project }
   { FED: the collector runs without the library, but every subject only the library can classify (a form that
     descends from TdxRibbonForm, a library ancestor's member, a library global) is unknown to it, so its 0 is not
     "none found": datamodule-form-global gave 0 for 75 on a Loader2025 copy (lane DMGLOBAL). }
-  LIBRARY_FED_RULES: array[0..31] of string = (
+  LIBRARY_FED_RULES: array[0..30] of string = (
     'global-only-uses-edge', 'dfm-property-not-declared', 'dfm-invalid-property-value', 'dfm-class-not-component', 'read-never-assigned', 'heavy-initialization',
     'global-set-in-initialization-never-freed', 'datamodule-form-global', 'parameter-type-too-wide',
     'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted',
@@ -6838,7 +6848,7 @@ const
     'field-written-never-read', 'reset-misses-field', 'override-changes-default-param',  { 2.7 NEWRULE27-A }
     { measured, not read: an A/B lint-all of a Loader2025 copy with and without the D13 library moved these too
       (their library reads sit in the per-file checks and TProjectChecks, which get LibDb): }
-    'used-unit-not-resolvable', 'unused-unit-in-uses', 'unit-missing-from-uses', 'dataset-open-without-close',
+    'unused-unit-in-uses', 'unit-missing-from-uses', 'dataset-open-without-close',
     'explicit-default-property-reference', 'taint-path-traversal');
 
 type
@@ -9345,6 +9355,9 @@ begin
       if IsLibrarySectionDb(LibDbs2, AArgs.DbPaths[DbI]) then
       begin LibDbPath2 := AArgs.DbPaths[DbI]; Break; end;
     if (LibDbPath2 = '') and (Length(AArgs.DbPaths) > 1) then LibDbPath2 := AArgs.DbPaths[High(AArgs.DbPaths)];
+    if LibDbPath2 = '' then LibDbPath2 := UsedUnitLibraryDb(AArgs);
+    if LibDbPath2 = '' then
+      EmitStatusLine(AArgs, 'NOTE: used-unit-not-resolvable: not judged, no library index -- pass --library-db <lib.sqlite>');
     Findings := Findings + DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable(Store, LibDbPath2, AArgs.ProjectPath);
   end;
   { ADF Task 7: missing-doc -- store-backed (symbol_docs join); ON by default. }

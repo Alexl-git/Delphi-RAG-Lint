@@ -47,6 +47,10 @@ the method by-value arm of `used-before-assignment` reports nothing.
   `LP` + capital), an assignment under the same guard, a statement that already reports the local as
   an ordinary read (so one line never carries the finding twice).
 
+"The same guard" means two tests of one condition: `if C then X := 1; if C then Use(X);`. Since 2.8 a number (`if DC = 0`)
+and `Assigned(P)` count as well as a Boolean and `nil`, and one `if` around both the assignment and the read proves nothing,
+so the read below an inner `if` is reported.
+
 ## Limits
 
 An `out` is taken at its word: a callee that reads what it was handed is not seen. A by-value call still

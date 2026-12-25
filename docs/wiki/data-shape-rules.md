@@ -97,6 +97,9 @@ the first object is lost. Before, every assignment between a store and the `try`
 included. `L := nil; L := TBox.Create;` inside an outer `try` whose handler reads `L` stays silent, because the constructor may
 raise.
 
+Since 2.8 a store with a comment that says it is there for the compiler, `X := nil` after `X` was freed, and a store to a
+value parameter that a `with` body may read stay silent.
+
 ## use-after-free
 
 An object is used, or passed on, after it was freed and before the variable gets a new value. Since 2.7 the rule follows the

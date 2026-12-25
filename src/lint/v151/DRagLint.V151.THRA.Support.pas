@@ -1588,6 +1588,18 @@ procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: stri
     else Result:= (Txt = 'false') or (Txt = 'nottrue') or (Txt = '(false)');
   end;
 
+  // 2.8 PREC28-B: the loop condition calls a routine of the class or of the unit that tests Terminated itself
+  function CallAsksTerminated(AFrom, ATo: Integer): Boolean;
+  begin
+    Result:= False;
+    for var K: Integer:= AFrom to ATo do
+      if (AScan.Tok(K).Kind = ttkIdent) and ((AScan.L(K - 1) <> '.') or (AScan.L(K - 2) = 'self')) then
+        for var R: TThrRoutine in AScan.Routines do
+          if (R.NameLow = AScan.L(K)) and (R.BodyBeg >= 0) and ((R.OwnerLow = '') or AScan.IsThreadClass(R.OwnerLow))
+             and AScan.HasAnyWord(R.BodyBeg, R.BodyEnd, ['terminated', 'checkterminated']) then
+            Exit(True);
+  end;
+
   procedure CheckLoops(ABeg, AEnd: Integer);
   var
     K, M, D, BodyFrom, BodyTo, CondFrom, CondTo, Depth: Integer;
@@ -1649,7 +1661,8 @@ procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: stri
         Continue;
       end;
       SeesTerm:= AScan.HasAnyWord(CondFrom, CondTo, ['terminated', 'checkterminated', 'terminate'])
-        or AScan.HasAnyWord(BodyFrom, BodyTo, ['terminated', 'checkterminated', 'terminate']);
+        or AScan.HasAnyWord(BodyFrom, BodyTo, ['terminated', 'checkterminated', 'terminate'])
+        or CallAsksTerminated(CondFrom, CondTo);
       Exits:= AScan.HasAnyWord(BodyFrom, BodyTo, ['break', 'exit', 'raise', 'abort', 'halt']);
       Blocking:= AScan.HasAnyWord(CondFrom, BodyTo, ['sleep', 'sleepex', 'waitfor', 'waitforsingleobject', 'waitformultipleobjects']);
       if (not SeesTerm) and ((Infinite and not Exits) or ((not Infinite) and Blocking and not Exits)) then  // dl:ok boolean-expression-complexity@e45e -- REVIEWED 2026-11-13 v151 THR-A: flat lookahead over adjacent tokens; splitting it would hide the pattern

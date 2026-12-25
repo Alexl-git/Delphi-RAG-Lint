@@ -42,6 +42,8 @@ unit DRagLint.Lint.TaintRules;
 ///                "local": bool (optional, 2.4; the invoking user chose the value with their own rights:
 ///                command line, environment, own registry / INI, a dialog or dropped file name. The
 ///                "desktop" profile drops these rows; never together with "remote"),
+///                "own_categories": [ cat, ... ] (optional, 2.8; rules for which the value is as much the
+///                user's own choice as a "local" one: a folder typed into an edit control under path),
 ///                "note": str (optional) }                                 -> TTaintSourceEntry
 ///   SINK       { "id": str (unique), "rule": one of the TAINT_RULE_* ids, "name": str (leaf
 ///                name of the call or written member), "kind": "call"|"write",
@@ -247,8 +249,12 @@ type
     Remote     : Boolean;
     /// <summary>2.4 FPFIX24-5B, JSON local: the invoking user chose the value with their own rights (command
     /// line, environment, own registry / INI, a dialog or dropped file name); TAINT_PROFILE_DESKTOP drops the
-    /// row. Never True together with Remote.</summary>
+    /// row. Never True together with Remote. Under the strict profile a command or path sink that only such rows
+    /// reach is reported as a hint (2.8).</summary>
     Local      : Boolean;
+    /// <summary>2.8 PREC28-B, JSON own_categories: the rules under which the value counts as Local (hint) although the
+    /// row is not local: text typed into a control, under TAINT_CAT_PATH. The profiles do not look at it.</summary>
+    OwnCategories: TArray<string>;
   end;
 
   /// <summary>One SINK catalogue row (rules\taint-sinks.json "sinks"[]).</summary>
@@ -688,6 +694,10 @@ const
   TEXT_TYPE_RX    = '^(\w+\.)*(string|ansistring|unicodestring|widestring|utf8string|rawbytestring|shortstring|pchar|pwidechar|pansichar|variant|olevariant)\b';
   { a parameter or field that can carry text onward (the array of const of a Format wrapper, a string list) }
   CARRIER_TYPE_RX = '^(array|(\w+\.)*(tarray|tstrings|tstringlist|tstringbuilder)\b)';
+  { a database connection or its transaction, by the name of the type }
+  CONNECTION_TYPE_RX = '^:?\s*(\w+\.)*T\w*(Connection|Database|Transaction)\s*$';
+  { units a call of a like-named RTL routine may be qualified with }
+  RTL_UNIT_RECEIVERS: array[0..3] of string = ('System', 'SysUtils', 'System.SysUtils', 'System.StrUtils');
   TEXT_MEMBERS: array[0..7] of string = ('Text', 'EditText', 'EditValue', 'Value', 'AsString', 'AsWideString', 'AsAnsiString',
     'AsVariant');
   { a value read by key, in the source line from the read on: group 1 = the argument list, group 2 = the member read from it }
@@ -865,6 +875,7 @@ type
     FCredVerb    : TRegEx;
     FCredControl : TRegEx;
     FTextType    : TRegEx;
+    FConnType    : TRegEx;
     FCarrierType : TRegEx;
     FKeyedRead   : TRegEx;
     FAssignedTo  : TRegEx;
@@ -942,6 +953,7 @@ type
     function  NumericFormatIds(AStore: Integer; AFileId: Int64; ALine, ACol: Integer): TArray<string>;
     function  BreaksHandled(AStore: Integer; const X: TSymbol; ALastLine: Integer): Boolean;
     function  Trusts(const ASource: TTaintSourceEntry): Boolean;
+    function  OwnInput(const AHit: THit; const ACat: string): Boolean;
     class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; const AVia: string = ''); static;
     function  ViaDrops(const AVia, ATag: string): Boolean;
     function  TagOwners(const ATag: string; out AOwners: TArray<string>): Boolean;
@@ -1264,9 +1276,10 @@ begin
       Src.HostCategories:= JStrs(O, 'host_categories');
       Src.Remote     := JBool(O, 'remote', False);
       Src.Local      := JBool(O, 'local', False);
+      Src.OwnCategories:= JStrs(O, 'own_categories');
       if Src.Local and Src.Remote then
         raise ELintConfigError.CreateFmt('taint: source "%s" in %s is both "local" and "remote"', [Src.Id, AWhat]);
-      for Cat in Src.Categories + Src.HostCategories do
+      for Cat in Src.Categories + Src.HostCategories + Src.OwnCategories do
         if not MatchText(Cat, [TAINT_CAT_SQL, TAINT_CAT_CMD, TAINT_CAT_PATH, TAINT_CAT_DESER, TAINT_CAT_HTML, TAINT_CAT_LOG,
                                TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX, TAINT_CAT_SSRF, TAINT_CAT_CRED, TAINT_CAT_MAIL,
                                TAINT_CAT_CRYPTO]) then
@@ -1644,6 +1657,7 @@ begin
   FCredVerb   := TRegEx.Create(CRED_VERB_RX, [roIgnoreCase]);
   FCredControl:= TRegEx.Create(CRED_CONTROL_RX);
   FTextType   := TRegEx.Create(TEXT_TYPE_RX, [roIgnoreCase]);
+  FConnType   := TRegEx.Create(CONNECTION_TYPE_RX, [roIgnoreCase]);
   FCarrierType:= TRegEx.Create(CARRIER_TYPE_RX, [roIgnoreCase]);
   FKeyedRead  := TRegEx.Create(KEYED_READ_RX, [roIgnoreCase]);
   FAssignedTo := TRegEx.Create(ASSIGNED_TO_RX);
@@ -2688,6 +2702,25 @@ function TTaintWalker.Trusts(const ASource: TTaintSourceEntry): Boolean;
 begin
   Result:= ((ASource.Categories <> nil) and not InStrs(FCat, ASource.Categories))
     or (MatchText(FCat, [TAINT_CAT_MAIL, TAINT_CAT_CRYPTO]) and not ASource.Remote);
+end;
+
+{ The name a hit of ASource carries in the message: Type.Member, or the bare routine. }
+function SourceTitle(const ASource: TTaintSourceEntry): string;
+begin
+  Result:= if OwnerSeg(ASource.Name) <> '' then OwnerSeg(ASource.Name) + '.' + LastSeg(ASource.Name) else LastSeg(ASource.Name);
+end;
+
+{ 2.8 PREC28-B: the hit starts at a value the user of the program chose with the same rights the program has: the command
+  line, the environment, own settings, a file dialog, a folder typed into a control. Asked for command and path sinks. }
+function TTaintWalker.OwnInput(const AHit: THit; const ACat: string): Boolean;
+begin
+  Result:= False;
+  if not MatchText(ACat, [TAINT_CAT_CMD, TAINT_CAT_PATH]) then Exit;
+  for var Src: TTaintSourceEntry in FCfg.Sources do
+    if (Src.Local or InStrs(ACat, Src.OwnCategories)) and SameText(Src.Kind, AHit.SrcKind)
+       and SameText(SourceTitle(Src), AHit.SrcName) then Exit(True);
+  { text of a control the walk knows by its name or its type only (EvalRef, step e) }
+  Result:= (ACat = TAINT_CAT_PATH) and SameText(AHit.SrcKind, KIND_READ) and EndsText('.' + WEAK_TEXT_LEAF, AHit.SrcName);
 end;
 
 { SLZ-TAINTFP: the fields of out parameter ARow.DstName that the sources of the 'outparam'
@@ -4030,7 +4063,7 @@ begin
       { 2.3 TAINTREG23: the host's own settings (BDS root) are trusted for path / regex sinks }
       if HostTrusted(AStore, X, Src, ARow) then Exit;
       AddHit(Result, SourceHit(AStore, X, ARow,
-        if OwnerSeg(Src.Name) <> '' then OwnerSeg(Src.Name) + '.' + LastSeg(Src.Name) else LastSeg(Src.Name),
+        SourceTitle(Src),
         Src.Kind, '', Weak or R.Weak or SameText(Src.Confidence, CONF_WEAK)));
       Exit;
     end;
@@ -4583,6 +4616,8 @@ var
   Sub    : TSummary;
   Q      : Integer;
 begin
+  { 2.8 PREC28-B: a connection names the database a user chose; the rows read through it are not that name }
+  if FConnType.IsMatch(ChildNamed(AStore, ARow.OwnerId, ARow.SrcName).Signature) then Exit(Default(TSummary));
   Owners:= [ARow.OwnerId];
   Cls:= Sym(AStore, ARow.OwnerId);
   if Cls.Id > 0 then
@@ -4761,7 +4796,8 @@ begin
   begin
     { a typed sink is a member: a bare `Copy(S, 1, 2)` is never `TFile.Copy`; a member
       call on a receiver of unknown type matches by name only, reported weak }
-    Result:= (ARow.DstReceiver <> '') and not AEntry.Proven;
+    { 2.8 PREC28-B: System.Move(..) and System.Delete(S, 1, 2) are bare calls too: the receiver is a unit of the RTL }
+    Result:= (ARow.DstReceiver <> '') and not MatchText(ARow.DstReceiver, RTL_UNIT_RECEIVERS) and not AEntry.Proven;
     AWeak := Result;
   end;
 end;
@@ -4971,6 +5007,7 @@ begin
   for H in AHits do
     if not FieldPruned(H, X) then Hits:= Hits + [H];
   if Hits = nil then Exit;
+  var Cat: string:= RuleCategory(ARule); { the findings are written after the walk: FCat is the last site's }
   if SameText(ARule, TAINT_RULE_MAIL) and BreaksHandled(STORE_PROJECT, X, ARow.DstLine) then Exit;
   { a path the routine tests against its folder first is no traversal }
   if SameText(ARule, TAINT_RULE_PATH) and FolderChecked(STORE_PROJECT, X, ARow.DstLine,
@@ -4978,7 +5015,8 @@ begin
   TArray.Sort<THit>(Hits, TComparer<THit>.Construct(
     function(const A, B: THit): Integer
     begin
-      Result:= Ord(A.Weak) - Ord(B.Weak);
+      Result:= Ord(OwnInput(A, Cat)) - Ord(OwnInput(B, Cat)); { 2.8: the source that matters names the message }
+      if Result = 0 then Result:= Ord(A.Weak) - Ord(B.Weak);
       if Result = 0 then Result:= Length(A.Path) - Length(B.Path);
       if Result = 0 then Result:= CompareStr(A.Key, B.Key);
     end));
@@ -5011,7 +5049,8 @@ begin
     F.Severity:= RuleBaseSeverity(ARule);
     if Weak and FCfg.WeakSeverityDrop then F.Severity:= DropSeverity(F.Severity);
     Guarded:= SameText(ARule, TAINT_RULE_CMD) and ExistsGuarded(X, ARow);
-    if Guarded then F.Severity:= SEV_HINT;
+    var Own: Boolean:= OwnInput(Uniq[0], Cat); { sorted: then every hit is }
+    if Guarded or Own then F.Severity:= SEV_HINT;
     Sink:= Loc(STORE_PROJECT, X, ARow.FileId, ARow.DstLine, ARow.DstCol, 'sink ' + SinkName(ARow));
     F.Path:= Copy(Uniq[0].Path) + [Sink];
     Names:= '';
@@ -5028,7 +5067,9 @@ begin
       [TAINT_MSG_PREFIX, SinkName(ARow), Uniq[0].SrcName, Uniq[0].SrcKind, Names, Hops - 1,
        Uniq[0].Fields, IfThen(Weak, ', weak'), SinkCweText(ACwe, ARule)]);
     if Guarded then
-      F.Message:= F.Message + ' (hint: the value is checked with FileExists first, which proves the file exists but does not sanitize the command)';
+      F.Message:= F.Message + ' (hint: the value is checked with FileExists first, which proves the file exists but does not sanitize the command)'
+    else if Own then
+      F.Message:= F.Message + ' (hint: the value comes from the user who runs the program, with the same rights)';
     if Length(Uniq) > 1 then
     begin
       F.Message:= F.Message + Format(' (%d %s, %d paths)',

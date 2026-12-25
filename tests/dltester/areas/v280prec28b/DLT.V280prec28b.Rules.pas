@@ -2,7 +2,8 @@ unit DLT.V280prec28b.Rules;
 
 /// <summary>False positives of the default rules m to z that 2.8 removes, each with the finding that must stay.</summary>
 /// <remarks>Each fixture folder under tests\lint-project is indexed on its own, then lint-all runs the one rule with an empty
-/// config. A line marked // HIT must carry the rule, every other line must not. Category v280prec28b.</remarks>
+/// config. A line marked // HIT must carry the rule, every other line must not; // HIT hint says that
+/// the severity is hint. Category v280prec28b.</remarks>
 
 interface
 
@@ -83,7 +84,15 @@ type
     [TestCase('files itself with its owner', 'object-leak,prec28b_leak,uSelfFiled.pas,1')]
     [TestCase('a store for the compiler', 'overwrite-before-read,prec28b_uba,uForCompiler.pas,2')]
     [TestCase('Assigned asked twice', 'used-before-assignment,prec28b_uba,uAssignedTwice.pas,1')]
+    [TestCase('command: the user chose it', 'taint-command-injection,prec28b_taint,uOwnCommand.pas,4')]
+    [TestCase('path: typed, received, Move of memory', 'taint-path-traversal,prec28b_taint,uOwnFolder.pas,3')]
+    [TestCase('sql: rows are not the file name', 'taint-sql-injection,prec28b_taint,uTables.pas,1')]
+    [TestCase('unknown unit without a library', 'used-unit-not-resolvable,prec28b_nolib,uNoLibrary.pas,0')]
+    [TestCase('unknown unit with a library', 'used-unit-not-resolvable,prec28b_withlib,uWithLibrary.pas,1')]
     [TestCase('used in asm, called Dummy', 'unused-parameter,prec28b_small,uParams.pas,1')]
+    [TestCase('the number of an index property', 'unused-parameter,prec28b_small,uIndexed.pas,1')]
+    [TestCase('console: a buffer and its size', 'writeln-in-gui-app,prec28b_small,uBuffer.pas,1')]
+    [TestCase('a condition that asks Terminated', 'thread-loop-without-terminated,prec28b_small,uStops.pas,1')]
     [TestCase('EndPaint of an own BeginPaint', 'used-before-assignment,prec28b_uba,uPaint.pas,1')]
     [TestCase('a field named like the property', 'property-references-itself,prec28b_small,uOwnName.pas,1')]
     [TestCase('an ancestor with an empty Paint', 'missing-inherited-call,prec28b_small,uEmptyHook.pas,1')]
@@ -125,11 +134,12 @@ uses
 
 const
   HIT_MARK    = '// HIT';
+  HINT_MARK   = '// HIT hint';
   LIB_DIR     = 'lib';
   SHOWN_CHARS = 300;
 
-/// <summary>The lines of a lint-all --json answer (a bare array) that report pFile, as a sorted comma list.</summary>
-function FindingLines(const pJson, pRule, pFile: string): string;
+/// <summary>The lines of a lint-all --json answer (a bare array) that report pFile, as a sorted comma list; pSeverity '' = any.</summary>
+function FindingLines(const pJson, pRule, pFile, pSeverity: string): string;
 begin
   var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pJson);
   try
@@ -137,7 +147,8 @@ begin
     var Lines: TList<Integer>:= TList<Integer>.Create;
     try
       for var F: TJSONValue in TJSONArray(Doc) do
-        if (F.GetValue<string>('rule', '') = pRule) and F.GetValue<string>('file_path', '').EndsWith('\' + pFile, True) then
+        if (F.GetValue<string>('rule', '') = pRule) and F.GetValue<string>('file_path', '').EndsWith('\' + pFile, True)
+           and ((pSeverity = '') or (F.GetValue<string>('severity', '') = pSeverity)) then
           Lines.Add(F.GetValue<Integer>('start_line', 0));
       Lines.Sort;
       var Parts: TArray<string>:= nil;
@@ -178,12 +189,18 @@ begin
     var Json: string:= TDLEngine.Run(['lint-all', '--db', Db, '--library-db', LibDb, '--json', '--quiet', '--config', Cfg,
       '--rules-dir', TDLPaths.Repo('rules'), '--rule', pRule], Work).StdOut;
     var Want: TArray<string>:= nil;
+    var Hints: TArray<string>:= nil;
     var Text: TArray<string>:= TFile.ReadAllLines(TPath.Combine(Src, pFile));
     for var I: Integer:= 0 to High(Text) do
       if Text[I].Contains(HIT_MARK) then
+      begin
         Want:= Want + [(I + 1).ToString];
+        if Text[I].Contains(HINT_MARK) then Hints:= Hints + [(I + 1).ToString];
+      end;
     Assert.AreEqual(pHits, Integer(Length(Want)), 'HIT marks in the fixture');
-    Assert.AreEqual(string.Join(',', Want), FindingLines(Json, pRule, pFile), pRule + ': finding lines vs HIT lines');
+    Assert.AreEqual(string.Join(',', Want), FindingLines(Json, pRule, pFile, ''), pRule + ': finding lines vs HIT lines');
+    if Hints <> nil then
+      Assert.AreEqual(string.Join(',', Hints), FindingLines(Json, pRule, pFile, 'hint'), pRule + ': hint lines vs HIT hint lines');
   finally
     TDLWorkDir.Drop(Work);
   end;

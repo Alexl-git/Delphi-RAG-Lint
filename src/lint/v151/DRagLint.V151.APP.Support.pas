@@ -1496,6 +1496,8 @@ end;
 
 class procedure TAppChecks.WritelnInGuiApp(const ASrc: TAppSrc; const APath: string; const AProgramHasConsole: TProgramConsoleProbe;
   AOut: TList<TLintFinding>);
+const
+  MAX_COUNT_ARG = 40; { characters looked at behind the first argument }
 var
   Uses_, FirstArg: string;
   UM, M: TMatch;
@@ -1521,7 +1523,8 @@ begin
     if (FirstArg <> '') and TRegEx.IsMatch(FirstArg, '^\w+$') and
        (TRegEx.IsMatch(FirstArg, '(?:File|Log|Txt|Writer|Stream)$', [roIgnoreCase]) or
         TRegEx.IsMatch(ASrc.Masked, '\b' + FirstArg + '\b\s*(?:,\s*\w+\s*)*:\s*(?:System\.)?(?:TextFile|Text|TStreamWriter|TTextWriter|TStringWriter)\b', [roIgnoreCase])) then Continue;
-    Skip:= False;
+    { 2.8 PREC28-B: Write(X, SizeOf(X)) hands a buffer and its length to a stream (a method, or with Stream do) }
+    Skip:= TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, MAX_COUNT_ARG), '^\s*,\s*(?:System\.)?SizeOf\s*\(', [roIgnoreCase]);
     Blocks:= ASrc.Enclosing(M.Index + 1);
     for B in Blocks do
       if TRegEx.IsMatch(B.Cond, 'CONSOLE|DEBUG|TESTINSIGHT') then Skip:= True;

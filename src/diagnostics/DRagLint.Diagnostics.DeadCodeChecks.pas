@@ -1585,6 +1585,29 @@ var
     Result:= StartsText(KW_ELSE, Tail) and ((Length(Tail) = Length(KW_ELSE)) or not IsIdentContCh(Tail[Length(KW_ELSE) + 1]));
   end;
 
+  { 2.8 PREC28-B: ANameId is the number an accessor of an index property is handed. property A: T index 1 read GetIt
+    write SetIt; gives GetIt a last parameter and SetIt one before the value: the property dictates it. }
+  function IsPropertyIndex(const AArgs, ANameId: TTSNode; const AAccessor: string): Boolean;
+  begin
+    var Behind: Integer:= 0;
+    for var I: Integer:= 0 to AArgs.NamedChildCount - 1 do
+    begin
+      var Arg: TTSNode:= AArgs.NamedChild(I);
+      var ArgType: TTSNode:= Arg.ChildByField('type');
+      for var J: Integer:= 0 to Arg.NamedChildCount - 1 do
+      begin
+        var Id: TTSNode:= Arg.NamedChild(J);
+        if (Id.NodeType = 'identifier') and (Id.StartByte > ANameId.StartByte)
+           and (ArgType.IsNull or (Id.StartByte < ArgType.StartByte)) then
+          Inc(Behind);
+      end;
+    end;
+    if Behind > 1 then Exit(False);
+    var Part: string:= if Behind = 0 then 'read' else 'write';
+    Result:= TRegEx.IsMatch(TEncoding.UTF8.GetString(Src),
+      '\bproperty\s+\w+\s*(?:\[[^\]]*\]\s*)?:\s*[\w.]+\s+index\b[^;]*?\b' + Part + '\s+' + TRegEx.Escape(AAccessor) + '\b', [roIgnoreCase]);
+  end;
+
   { Check one defProc for unused-parameter findings. }
   procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@5719, cyclomatic-complexity@f0c9, cognitive-complexity@b6a9 -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out)
   var
@@ -1744,7 +1767,7 @@ var
             flagged. }
           Cnt:= 0;
           Counts.TryGetValue(ParamLower, Cnt);
-          if Cnt <= 1 then
+          if (Cnt <= 1) and not IsPropertyIndex(ArgsNode, NameId, BareName) then
             EmitAt(NameId, 'unused-parameter',
               Format('Parameter "%s" is declared but never used', [ParamName]));
         end;
