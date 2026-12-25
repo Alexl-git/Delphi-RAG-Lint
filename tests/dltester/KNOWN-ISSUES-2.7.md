@@ -62,6 +62,5 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 | A Paradox data module that is killed while it works in its short folder (only with a deep temp folder) leaves `dlpdx-*` under the local application data. | DESIGN | Sweep old `dlpdx-*` folders at the next open. |
 | Programs that list their units one by one are kept in step by hand: no test builds all of them, only packing does. | DESIGN | Unit-list guard over all programs. |
 | The Lint Options tab cannot keep settings that it does not show (saved naming presets, members of a named profile such as `exclude_paths`): it names them and asks before Save. | DESIGN | Answer No and edit the file by hand. Planned for 2.8. |
-| `--help` does not list the environment variables `DRAGLINT_VIEW_TRACE` and `DRAGLINT_VIEW_NO_PAGE` of the chart viewer (t1682 EnvHelpTable E3 stays red). Both are for diagnosis only. | DESIGN | Two rows in the table of `--help`; it is engine text. |
 | `lint-all --json` prints no progress; the plain form does. A long run looks as if it hung. | DESIGN | Progress on stderr for `--json` too. |
 | The `Used by` / `Called from` facts inside doc comments still name `DRagLint.CLI.pas` for routines that moved to its seven new units. | DESIGN | `document-all` over the engine sources. |

@@ -64,6 +64,19 @@ uses
   DRagLint.Lint.Config,
   DRagLint.Lint.ConfigWriter;
 
+type
+  { Holds a file without sharing from its creation until pForMs after Start. }
+  THolder = class(TThread)
+  strict private
+    FLock: TFileStream;
+    FForMs: Integer;
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(const pPath: string; pForMs: Integer);
+    destructor Destroy; override;
+  end;
+
 const
   LOCKS     = 40;    { more than the 30 waits of one request }
   HOLD_MS   = 150;   { one or two waits of 100 ms }
@@ -125,18 +138,34 @@ begin
   TDLWorkDir.Drop(FDir);
 end;
 
-{ Opens pPath without sharing; a thread frees it after pForMs. }
+constructor THolder.Create(const pPath: string; pForMs: Integer);
+begin
+  inherited Create(True);
+  FForMs:= pForMs;
+  FLock:= TFileStream.Create(pPath, fmOpenRead or fmShareExclusive);
+end;
+
+destructor THolder.Destroy;
+begin
+  inherited; { waits for Execute }
+  FLock.Free;
+end;
+
+procedure THolder.Execute;  // dl:ok exception-escapes-thread@9106 -- REVIEWED 2026-12-25 INT27: Sleep and the close of a read-only stream do not raise
+begin
+  Sleep(FForMs);
+  FreeAndNil(FLock);
+end;
+
+{ pWork runs while another thread holds pPath without sharing for pForMs. }
 procedure HoldFor(const pPath: string; pForMs: Integer; const pWork: TProc);
 begin
-  var LLock: TFileStream:= TFileStream.Create(pPath, fmOpenRead or fmShareExclusive);
-  var LFree: TThread:= TThread.CreateAnonymousThread(procedure begin Sleep(pForMs); LLock.Free; end);
-  LFree.FreeOnTerminate:= False;
-  LFree.Start;
+  var LHolder: THolder:= THolder.Create(pPath, pForMs);
   try
+    LHolder.Start;
     pWork();
   finally
-    LFree.WaitFor;
-    LFree.Free;
+    LHolder.Free;
   end;
 end;
 

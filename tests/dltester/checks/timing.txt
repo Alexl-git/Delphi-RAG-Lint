@@ -1,0 +1,6 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT220psf22fLintPhaseBudgetTest.T1LintPhaseBudgetCheck
+	.budget: every phase <= 15 s, total <= 60 s
+	.control: a 0.0001 s threshold fails the same table
+	.the profile run printed [lint-phase] lines
