@@ -15,6 +15,7 @@ implementation
 
 uses
   Winapi.Windows
+  , System.SysUtils
   ;
 
 const
@@ -60,13 +61,10 @@ begin
     var Reasons: DWORD;
     var Answer: DWORD:= RmGetList(Session, Needed, Count, @Holders, Reasons);
     if Answer <> ERROR_SUCCESS then Exit; { more than three: "used by another process" is all there is to say }
+    var Names: TArray<string>:= nil;
     for var I: Integer:= 0 to Integer(Count) - 1 do
-    begin
-      var Number: string;
-      Str(Holders[I].ProcessId, Number);
-      if Result <> '' then Result:= Result + ', ';
-      Result:= Result + PWideChar(@Holders[I].AppName) + ' (process ' + Number + ')';
-    end;
+      Names:= Names + [Format('%s (process %d)', [PWideChar(@Holders[I].AppName), Holders[I].ProcessId])];
+    Result:= string.Join(', ', Names);
   finally
     RmEndSession(Session);
   end;

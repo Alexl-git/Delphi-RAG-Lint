@@ -82,7 +82,7 @@ var
   /// The rows for such files are taken out of the output, so no reader of findings or callers takes one for a result.</summary>
   /// <remarks>LOCK28 (2.8). Called on the thread of the run, usually a worker; must not raise. nil = nobody is told, the rows
   /// go all the same.</remarks>
-  GUnreadFileHook: TProc<string, string> = nil;  // dl:ok mutable-global-variable -- LOCK28: the same plugin-set hook shape as GEngineStderrHook above
+  GUnreadFileHook: TProc<string, string> = nil;  // dl:ok mutable-global-variable@6d9a -- REVIEWED 2026-12-25 LOCK28: the same plugin-set hook shape as GEngineStderrHook above
 
 type
   /// <summary>Line callback for RunCaptureStreaming. TProc&lt;string&gt; allows
@@ -299,7 +299,7 @@ function JsonRunOutput(const AStdout, AStderr: string): string;  // dl:ok unused
 /// <returns>AOutput without the notice rows (rule unreadable-files) of an array and without the member unreadable_files of an
 /// object; unchanged when there are none or the document cannot be parsed.</returns>
 /// <remarks>LOCK28 (2.8). Thread-safe, pure.</remarks>
-function WithoutUnreadFiles(const AOutput: string; out AUnread: TArray<TPair<string, string>>): string;
+function WithoutUnreadFiles(const AOutput: string; out AUnread: TArray<TPair<string, string>>): string;  // dl:ok unused-public-symbol@170d -- REVIEWED 2026-12-25 LOCK28: public as the test seam (DLTester area v280lock28)
 
 /// <summary>Tells whether a command line was built from an empty exe path.</summary>
 /// <param name="ACmdLine">The full command line, as CreateProcessW would take it.</param>

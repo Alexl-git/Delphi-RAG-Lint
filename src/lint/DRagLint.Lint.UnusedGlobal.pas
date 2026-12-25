@@ -125,7 +125,7 @@ begin
   if (APath = '') or not TFile.Exists(APath) then Exit;
   try
     Buf:= TSourceFile.ReadAllBytes(APath); { LOCK28: waits for a held file and reports it }
-  except  // dl:ok try-except-swallowed -- LOCK28: reported by TSourceFile; an unreadable file is not a TLB import, False keeps the rule running
+  except  // dl:ok try-except-swallowed@065c -- REVIEWED 2026-12-25 LOCK28: reported by TSourceFile; an unreadable file is not a TLB import, False keeps the rule running
     on EInOutError do Exit;   { locked / unreadable: not evidence of a TLB import }
   end;
   var Head: string:= LowerCase(TEncoding.ANSI.GetString(Buf, 0, Min(Length(Buf), CTlbHeaderBytes)));

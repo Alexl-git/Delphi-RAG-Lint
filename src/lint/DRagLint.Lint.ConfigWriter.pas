@@ -256,7 +256,8 @@ type
     /// Writer-owned top-level keys -- disabled, enabled, autofix (dropped: retired), autofix_off, severity,
     /// thresholds, naming, ifdef_allow, platform_divergent_allow -- come from ACfg and
     /// REPLACE what the file held; every other key (profiles, exclude_paths, ...) is
-    /// preserved verbatim. The two allow lists are written only when non-empty, so an
+    /// preserved verbatim, and so is every member of "naming" that this writer does not know (saved presets), a severity
+    /// that is no text and a threshold that is no whole number (2.8). The two allow lists are written only when non-empty, so an
     /// empty list removes the key. params.index-possibly-out-of-range.exception_class is merged into the file's own params object (other params kept). Pinned by DLTester area v169rulestail.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.Save (DragLint.Plugin.LintOptionsFrame.pas)</para>
@@ -314,8 +315,8 @@ type
 
     /// <summary>Writes ACfg as a named profile under the "profiles" key in
     /// APath, preserving the base config and all other profiles. Creates the
-    /// file (or the "profiles" object) if absent. Replaces an existing profile
-    /// with the same name.</summary>
+    /// file (or the "profiles" object) if absent. In an existing profile
+    /// with the same name it replaces what SaveToFile replaces in the base settings and keeps the rest (2.8).</summary>
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ACfg"><!-- drag-lint:auto type -->const TLintConfig</param>
@@ -674,7 +675,7 @@ begin
 end;
 
 { A severity that is no text, a threshold that is no whole number: the config record cannot hold it, the file keeps it. }
-procedure KeepUnreadValues(const pOld, pNew: TJSONValue; pNumbers: Boolean);  // dl:ok boolean-flag-parameter -- LOCK28: the two maps differ only in the type of a good value
+procedure KeepUnreadValues(const pOld, pNew: TJSONValue; pNumbers: Boolean);
 begin
   if (pOld is not TJSONObject) or (pNew is not TJSONObject) then Exit;
   var Number: Integer;
@@ -689,9 +690,9 @@ begin
   end;
 end;
 
-{ What goes into the file for one config: pOwned (from BuildOwnedObject; freed here) plus everything pExisting holds that the
-  writer does not write. pExisting is the root of the file or one of its profiles, nil when there is none. The caller owns the
-  result. }
+{ What goes into the file for one config: a copy of pOwned (from BuildOwnedObject) plus everything pExisting holds that the
+  writer does not write. pExisting is the root of the file or one of its profiles, nil when there is none. The caller owns all
+  three. }
 function MergedConfig(const pExisting, pOwned: TJSONObject; const pExceptionClass: string): TJSONObject;
 const
   KEY_NAMING     = 'naming';
@@ -700,22 +701,18 @@ const
   OWNED_KEYS: array[0..8] of string = ('disabled', 'enabled', 'autofix', 'autofix_off', KEY_SEVERITY, KEY_THRESHOLDS, KEY_NAMING,
     PARAM_IFDEF_ALLOW, PARAM_PLATFORM_DIVERGENT_ALLOW);
 begin
-  if pExisting = nil then Exit(pOwned);
+  if pExisting = nil then Exit(TJSONObject(pOwned.Clone));
   Result:= TJSONObject.Create;
-  try
-    for var Pair: TJSONPair in pExisting do
-      if SameText(Pair.JsonString.Value, KEY_PARAMS) then
-        Result.AddPair(KEY_PARAMS, ParamsWithExceptionClass(Pair.JsonValue, pExceptionClass))
-      else if not MatchText(Pair.JsonString.Value, OWNED_KEYS) then
-        Result.AddPair(TJSONPair(Pair.Clone)); { profiles, rule_overrides, exclude_paths .. }
-    for var Pair: TJSONPair in pOwned do
-      if Result.GetValue(Pair.JsonString.Value) = nil then Result.AddPair(TJSONPair(Pair.Clone));
-    KeepUnknownMembers(pExisting.GetValue(KEY_NAMING), Result.GetValue(KEY_NAMING));
-    KeepUnreadValues(pExisting.GetValue(KEY_SEVERITY), Result.GetValue(KEY_SEVERITY), False);
-    KeepUnreadValues(pExisting.GetValue(KEY_THRESHOLDS), Result.GetValue(KEY_THRESHOLDS), True);
-  finally
-    pOwned.Free;
-  end;
+  for var Pair: TJSONPair in pExisting do
+    if SameText(Pair.JsonString.Value, KEY_PARAMS) then
+      Result.AddPair(KEY_PARAMS, ParamsWithExceptionClass(Pair.JsonValue, pExceptionClass))
+    else if not MatchText(Pair.JsonString.Value, OWNED_KEYS) then
+      Result.AddPair(TJSONPair(Pair.Clone)); { profiles, rule_overrides, exclude_paths .. }
+  for var Pair: TJSONPair in pOwned do
+    if Result.GetValue(Pair.JsonString.Value) = nil then Result.AddPair(TJSONPair(Pair.Clone));
+  KeepUnknownMembers(pExisting.GetValue(KEY_NAMING), Result.GetValue(KEY_NAMING));
+  KeepUnreadValues(pExisting.GetValue(KEY_SEVERITY), Result.GetValue(KEY_SEVERITY), False);
+  KeepUnreadValues(pExisting.GetValue(KEY_THRESHOLDS), Result.GetValue(KEY_THRESHOLDS), True);
 end;
 
 { The settings file as an object the caller owns; nil when it is not there or holds no JSON object. }
@@ -725,7 +722,7 @@ begin
   if not TFile.Exists(pPath) then Exit;
   var Text: string:= TSourceFile.ReadSettings(pPath); { 2.7 LOCK27: outside the try -- a file that cannot be read is never overwritten }
   var Root: TJSONValue:= nil;
-  try Root:= TJSONObject.ParseJSONValue(Text); except Root:= nil; end;  // dl:ok bare-except -- LOCK28: malformed text only; an unreadable file raised one line above
+  try Root:= TJSONObject.ParseJSONValue(Text); except Root:= nil; end;  // dl:ok bare-except@2083 -- REVIEWED 2026-12-25 LOCK28: malformed text only; an unreadable file raised one line above
   if Root is TJSONObject then Result:= TJSONObject(Root) else Root.Free;
 end;
 
@@ -733,12 +730,15 @@ class procedure TLintConfigWriter.SaveToFile(const APath: string;
   const ACfg: TLintConfig);
 begin
   var Merged: TJSONObject:= nil;
+  var Owned: TJSONObject:= nil;
   var Existing: TJSONObject:= ExistingConfig(APath);
   try
-    Merged:= MergedConfig(Existing, BuildOwnedObject(ACfg), ACfg.IndexGuardExceptionClass);
+    Owned:= BuildOwnedObject(ACfg);
+    Merged:= MergedConfig(Existing, Owned, ACfg.IndexGuardExceptionClass);
     WriteAnsiCrlf(APath, Merged.Format(2));
   finally
     Merged.Free;
+    Owned.Free;
     Existing.Free;
   end;
 end;
@@ -797,7 +797,7 @@ end;
 class procedure TLintConfigWriter.SaveToProfile(const APath, AName: string;
   const ACfg: TLintConfig);
 var
-  Root, Profs: TJSONObject;
+  Root, Profs, Owned: TJSONObject;
   RemovedPair: TJSONPair;
 begin
   { start from existing file, or a fresh object }
@@ -816,10 +816,12 @@ begin
       Profs:= Root.GetValue('profiles') as TJSONObject;
     { set profiles.<AName> := owned config + what the old profile holds beside it (exclude_paths, disallowed ..) }
     RemovedPair:= Profs.RemovePair(AName);
+    Owned:= BuildOwnedObject(ACfg);
     try
       var Old: TJSONObject:= if (RemovedPair <> nil) and (RemovedPair.JsonValue is TJSONObject) then TJSONObject(RemovedPair.JsonValue) else nil;
-      Profs.AddPair(AName, MergedConfig(Old, BuildOwnedObject(ACfg), ACfg.IndexGuardExceptionClass));
+      Profs.AddPair(AName, MergedConfig(Old, Owned, ACfg.IndexGuardExceptionClass));
     finally
+      Owned.Free;
       RemovedPair.Free;
     end;
     WriteAnsiCrlf(APath, Root.Format(2));

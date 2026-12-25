@@ -128,7 +128,7 @@ begin
   LState := nil;
   if Trim(Result) <> '' then
   try
-    LState := TJSONObject.ParseJSONValue(Result);
+    LState := TJSONObject.ParseJSONValue(Result);  { nil for a syntax error }
     if LState is not TJSONObject then
       raise EDLHistoryDamaged.Create(pFile + ' is damaged. Delete it to start a new history.');
   finally
