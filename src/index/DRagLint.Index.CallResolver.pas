@@ -2394,6 +2394,13 @@ type
     /// <param name="ADeclFile">The file of the declaration; an include answers for its host unit.</param>
     /// <returns>False when no entry matches.</returns>
     function UsesNamesUnit(AFileId, ADeclFile: Int64): Boolean;
+    /// <summary>2.7 EXTR27: a member declared with a type parameter of its owner (`Pair.Value: V`) gets the type argument of
+    /// the receiver at this reference (`Pair: TPair&lt;string, TArray&lt;string&gt;&gt;` gives TArray).</summary>
+    /// <param name="ARef">The reference; its receiver text is not empty.</param>
+    /// <param name="ATarget">The member it is bound to.</param>
+    /// <param name="AType">In: the declared type of the member. Out: the argument, or unchanged when the member is not
+    /// typed by a parameter of its owner or the receiver does not state its arguments.</param>
+    procedure FillInstanceMemberType(const ARef: TReference; const ATarget: TSymbol; var AType: TRefStaticType);
     /// <summary>B9 F1: the static type a reference to ATarget has. Memoised on the
     /// target. Via = '' when it has none (a procedure, a type name).</summary>
     /// <param name="ATarget">The symbol the reference is bound to.</param>
@@ -4331,6 +4338,15 @@ type
     /// <param name="ALine">In/out: the line of the declaration AText was written at.</param>
     procedure WithChainStep(const ASite: TReference; const AName: string; var AType: Int64; var AText: string;
       var AFile: Int64; var ALine: Integer);
+    /// <summary>2.7 EXTR27: the type whose members a `with` target opens when its declared type is an alias
+    /// (`TRect = System.Types.TRect` in Winapi.Windows, `type X`, an alias of a generic instance): the end of the
+    /// alias chain, each step read where the alias is written.</summary>
+    /// <param name="ATypeId">The declared type; 0 none.</param>
+    /// <param name="AText">Out: the library type text when the chain leaves the index; else unchanged.</param>
+    /// <param name="AFile">Out: with AText, the file it is written in.</param>
+    /// <param name="ALine">Out: with AText, its line.</param>
+    /// <returns>ATypeId when it is no alias; 0 when the chain leaves the index or does not end.</returns>
+    function WithAliasTarget(ATypeId: Int64; var AText: string; var AFile: Int64; var ALine: Integer): Int64;
     /// <summary>One with layer's verdict on AName: its target untypable or the
     /// answer unknowable (undecided), the name its member (member), or absent
     /// from a COMPLETE surface (none -- the next layer out is asked).</summary>
@@ -11553,14 +11569,48 @@ begin
         end;
       end;
   end;
+  T:= WithAliasTarget(T, Txt, TxtFile, TxtLine);
   for var Step: string in E.Steps do
+  begin
     WithChainStep(ARef, Step, T, Txt, TxtFile, TxtLine);
-  if (T > 0) and (SymbolById(T).Kind not in TYPE_KINDS) then T:= 0;
+    T:= WithAliasTarget(T, Txt, TxtFile, TxtLine);
+  end;
+  { a variable or field of an inline `record .. end` is its own type (DeclaredTypeId) }
+  if (T > 0) and (SymbolById(T).Kind not in TYPE_KINDS + [skField, skVarDecl, skLocalVar]) then T:= 0;
   AStmts[AStmt].Entities[AEnt].TypeId  := T;
   AStmts[AStmt].Entities[AEnt].TypeText:= if T > 0 then '' else Txt;
   AStmts[AStmt].Entities[AEnt].TextFile:= TxtFile;
   AStmts[AStmt].Entities[AEnt].State   := 2;
   Result:= T;
+end;
+
+function TCallResolver.WithAliasTarget(ATypeId: Int64; var AText: string; var AFile: Int64; var ALine: Integer): Int64;
+const
+  MAX_ALIAS_HOPS = 16;
+  DISTINCT_TYPE  = 'type ';
+begin
+  Result:= ATypeId;
+  for var Hop: Integer:= 0 to MAX_ALIAS_HOPS do
+  begin
+    if Result <= 0 then Exit;
+    var Alias: TSymbol:= SymbolById(Result);
+    if Alias.Kind <> skTypeAlias then Exit;
+    var Target: string:= Trim(Alias.Signature);
+    if StartsText(DISTINCT_TYPE, Target) then Target:= TrimLeft(Copy(Target, Length(DISTINCT_TYPE) + 1, MaxInt));
+    if IsValidIdent(Target, True) then
+    begin
+      Result:= ResolveTypeNameInScope(Target, Alias.FileId, Alias.ParentId);
+      if (Result <= 0) or (Result = Alias.Id) then Result:= ReExportedType(Alias.Id);
+      if (Result <= 0) and WithLibraryTypeText(Target) then
+      begin
+        AText:= Target;
+        AFile:= Alias.FileId;
+        ALine:= Alias.StartLine;
+      end;
+    end
+    else Result:= GenericAliasDecl(Alias);
+  end;
+  Result:= 0; { an alias of itself, or a chain too long to believe }
 end;
 
 function TCallResolver.WithLibraryTypeText(const AText: string): Boolean;
@@ -12515,7 +12565,7 @@ begin
   var Lt: Integer:= Sig.IndexOf('<');
   if (Lt <= 0) or not Sig.EndsWith('>') then Exit;
   var Head: string:= Trim(Sig.Substring(0, Lt));
-  if not IsValidIdent(Head) then Exit;
+  if not IsValidIdent(Head, True) then Exit; { `Unit1.TBag<Integer>` too }
   var Decl: TSymbol:= SymbolById(ResolveTypeNameToSymbol(Head, AAlias.FileId));
   if (Decl.Id <= 0) or (Decl.Kind = skTypeAlias) or (Decl.GenericParams = '') then Exit;
   var Depth: Integer:= 0;
@@ -18994,6 +19044,32 @@ begin
   FTargetStaticTypes.Add(ATarget.Id, Result);
 end;
 
+procedure TCallResolver.FillInstanceMemberType(const ARef: TReference; const ATarget: TSymbol; var AType: TRefStaticType);
+var
+  Txt: TRcvTypeText;
+begin
+  var Owner: TSymbol:= SymbolById(ATarget.ParentId);
+  if Owner.Kind not in TYPE_KINDS then Exit;
+  var Params: TArray<string>:= GenericParamNames(Owner.GenericParams);
+  if not MatchText(AType.TypeQName, Params) then Exit;
+  var Expr: string:= ARef.ReceiverText + '.' + ARef.NameText;
+  var Saved: TWithScopeStats:= FWith.Stats;
+  TypeOfSelectorChain(ARef, Expr, Txt);
+  var Id: Int64;
+  var Text: string:= if Txt.Pending = '' then Txt.RawText else '';
+  if Text <> '' then Id:= ResolveTypeNameInScope(Text, Txt.RawFile, Txt.RawScope)
+  else
+  begin
+    { a receiver with a call in it (Map.GetEnumerator().Current) }
+    Id:= TypeReceiver(ARef, Expr, Txt);
+    if Txt.Pending = '' then Text:= Txt.Text;
+  end;
+  FWith.Stats:= Saved;
+  if (Text = '') or MatchText(Text, Params) then Exit;
+  AType.TypeSymbolId:= Id;
+  AType.TypeQName   := if Id > 0 then SymbolById(Id).QualifiedName else NormalizeTypeLeaf(Text);
+end;
+
 function TCallResolver.RefStaticType(const ARef: TReference; AReceiverTypeId: Int64;
   const AReceiverTypeText: string; out AType: TRefStaticType): Boolean;
 const
@@ -19020,7 +19096,10 @@ begin
       AType.Via         := 'cast';
     end
     else
+    begin
       AType:= TargetStaticType(Target);
+      if (AType.TypeSymbolId = 0) and (ARef.ReceiverText <> '') then FillInstanceMemberType(ARef, Target, AType);
+    end;
     if (AType.TypeQName = '') and (AType.TypeSymbolId > 0) then
       AType.TypeQName:= SymbolById(AType.TypeSymbolId).QualifiedName;
   end
