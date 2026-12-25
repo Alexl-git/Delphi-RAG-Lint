@@ -2,8 +2,8 @@
 
 Seven rules read the text form file (.dfm) that sits next to a unit and check how the
 datasets, data sources and data-aware controls in it are wired together. They run from
-`lint <unit.pas>` and `lint-all`; a unit without a sibling text form is skipped, and so
-is a binary form file. Findings point at the .dfm line.
+`lint <unit.pas>` and `lint-all`; a unit without a sibling form is skipped. A form
+saved in binary form is read as its text (2.7). Findings point at the .dfm line.
 
 A field object is recognised inside its dataset, the form Delphi writes, and next to it with a
 `DataSet` property.

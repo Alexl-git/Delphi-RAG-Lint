@@ -705,6 +705,7 @@ uses
   DRagLint.Project.RequiredPackages in '..\project\DRagLint.Project.RequiredPackages.pas', { FPFIX26-3 }
   DRagLint.Project.Settings in '..\project\DRagLint.Project.Settings.pas',
   DRagLint.FormsMap in '..\forms\DRagLint.FormsMap.pas',
+  DRagLint.FormsMap.Spelling in '..\forms\DRagLint.FormsMap.Spelling.pas',
   DRagLint.FormsMap.Dfm in '..\forms\DRagLint.FormsMap.Dfm.pas',
   DRagLint.MenuTree in '..\forms\DRagLint.MenuTree.pas',
   DRagLint.MenuTree.Dfm in '..\forms\DRagLint.MenuTree.Dfm.pas',

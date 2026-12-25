@@ -34,6 +34,11 @@ the cache only if no index changed while it ran, and until it finishes the next
 `lint <file>` fills the cache itself. A newer background warm of the same index
 stops the older one, whose answer would be stale anyway. Only a process running the same engine FILE is stopped -- compared by volume and file index, so an engine started by its 8.3 short path or through a junction is still recognised.
 
+The cache keeps one small file per index path in `%LOCALAPPDATA%\drag-lint\cache`. Since 2.8 the folder
+keeps the 500 entries used last and none older than 30 days: when a run adds an entry for a new index, it
+drops the rest, at most once in 10 minutes and for at most 2 seconds, so a large backlog goes in several
+runs. Only files with the names the engine writes are touched.
+
 ## Reaching it in the IDE
 
 No IDE surface of its own -- the IDE's `lint <file>` calls are what read the
