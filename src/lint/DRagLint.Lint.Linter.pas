@@ -454,10 +454,11 @@ uses
   no text from outside, so there is nothing to parameterise. This post-filter
   drops a candidate only when EVERY operand of the whole + chain it starts is a
   string literal, sLineBreak, a named constant (SqlIsNamedConst), a quoting or
-  number-printing call (SqlIsSanitised), or a LOCAL of the
+  number-printing call (SqlIsSanitised), a parameter every caller of a unit-private
+  routine fills with such text (SqlCallersPassConstants), or a LOCAL of the
   enclosing routine whose EVERY assignment there is IntToStr(..) / IntToHex(..) or
   a string literal (the finding stands for the chain: 'ID=' + F + AUser is
-  reported for AUser). A parameter, a field, a global, a compound assignment
+  reported for AUser). Any other parameter, a field, a global, a compound assignment
   (F:= F + AParam), a for-in variable, any other right-hand side, or no assignment
   at all keeps the finding -- unknown fails towards reporting. }
 function SqlNodeText(const N: TTSNode; const ASrc: TBytes): string;
@@ -698,13 +699,140 @@ begin
     else SqlSafeValue(N, ASrc) or SqlIsSanitised(N, ASrc);
 end;
 
+{ The position of AName among the by-value / const parameters of ARoutine, -1 when it is none (or a var / out one). }
+function SqlParamIndex(const ARoutine: TTSNode; const AName: string; const ASrc: TBytes): Integer;
+begin
+  Result:= -1;
+  var Header: TTSNode:= ARoutine.ChildByField('header');
+  if Header.IsNull then Exit;
+  var Args: TTSNode:= Header.ChildByField('args');
+  if Args.IsNull then Exit;
+  var Position: Integer:= 0;
+  for var I: Integer:= 0 to Args.NamedChildCount - 1 do
+  begin
+    var Decl: TTSNode:= Args.NamedChild(I);
+    if Decl.NodeType <> 'declArg' then Continue;
+    var ByReference: Boolean:= False;
+    for var J: Integer:= 0 to Decl.ChildCount - 1 do
+    begin
+      if MatchStr(Decl.Child(J).NodeType, ['kVar', 'kOut']) then ByReference:= True;
+      if Decl.Child(J).NodeType <> 'identifier' then Continue;
+      if SameText(SqlNodeText(Decl.Child(J), ASrc), AName) then Exit(if ByReference then -1 else Position);
+      Inc(Position);
+    end;
+  end;
+end;
+
+{ True when nothing in ARoutine after its header declares AName again or may write it. }
+function SqlParamIsUntouched(const ARoutine: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+begin
+  var Safe: Integer:= 0;
+  var Unsafe: Integer:= 0;
+  for var I: Integer:= 0 to ARoutine.ChildCount - 1 do
+  begin
+    if ARoutine.Child(I).NodeType = 'declProc' then Continue;
+    if SqlDeclaresVariable(ARoutine.Child(I), AName, ASrc) then Exit(False);
+    SqlScanAssigns(ARoutine.Child(I), AName, ASrc, Safe, Unsafe);
+  end;
+  Result:= Safe + Unsafe = 0;
+end;
+
+{ The argument at APosition of the call ACall; a null node when the call passes fewer. }
+function SqlArgAt(const ACall: TTSNode; APosition: Integer): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  var Args: TTSNode:= ACall.ChildByField('args');
+  if Args.IsNull then Exit;
+  var Position: Integer:= 0;
+  for var I: Integer:= 0 to Args.NamedChildCount - 1 do
+  begin
+    if Args.NamedChild(I).NodeType = 'comment' then Continue;
+    if Position = APosition then Exit(Args.NamedChild(I));
+    Inc(Position);
+  end;
+end;
+
+type
+  { One search for the callers of a routine: what is asked, and the counts found so far. }
+  TSqlCallerScan = record
+    Root    : TTSNode;
+    Target  : TTSNode;  { the defProc whose callers are read }
+    Name    : string ;
+    Position: Integer;  { of the argument that must be proven }
+    Calls   : Integer;  { calls whose argument is proven safe where it is written }
+    Other   : Integer;  { everything that ends the proof }
+  end;
+
+{ Counts one mention N of the routine's name in a routine header: its own header and its forward declaration are neutral, a
+  second body and a declaration in the interface section (other units call it) end the proof. }
+procedure SqlCountHeader(const N: TTSNode; var AScan: TSqlCallerScan);
+begin
+  var Up: TTSNode:= N.Parent.Parent;
+  if SqlNodeIs(Up, 'defProc') and (Up.StartByte <> AScan.Target.StartByte) then Inc(AScan.Other);
+  while not Up.IsNull do
+  begin
+    if Up.NodeType = 'interface' then Inc(AScan.Other);
+    Up:= Up.Parent;
+  end;
+end;
+
+{ Counts what the file under N does with the routine of AScan; ARoutine is the routine N stands in. A mention that is not a
+  plain call (@Name, a procedural value, X.Name) ends the proof. }
+procedure SqlCountCallers(const N, ARoutine: TTSNode; const ASrc: TBytes; var AScan: TSqlCallerScan);
+begin
+  if N.IsNull then Exit;
+  if (N.NodeType = 'identifier') and SameText(SqlNodeText(N, ASrc), AScan.Name) then
+  begin
+    var Parent: TTSNode:= N.Parent;
+    if SqlNodeIs(Parent, 'declProc') then
+    begin
+      SqlCountHeader(N, AScan);
+      Exit;
+    end;
+    var Proven: Boolean:= False;
+    if SqlNodeIs(Parent, 'exprCall') and (Parent.ChildByField('entity') = N) then
+    begin
+      var Arg: TTSNode:= SqlArgAt(Parent, AScan.Position);
+      Proven:= not Arg.IsNull;
+      if Proven then
+        for var Part: TTSNode in SqlChainParts(Arg) do
+          if not SqlPartIsSafe(AScan.Root, ARoutine, Part, ASrc) then Proven:= False;
+    end;
+    if Proven then Inc(AScan.Calls) else Inc(AScan.Other);
+    Exit;
+  end;
+  var Routine: TTSNode:= if N.NodeType = 'defProc' then N else ARoutine;
+  for var I: Integer:= 0 to N.ChildCount - 1 do SqlCountCallers(N.Child(I), Routine, ASrc, AScan);
+end;
+{ 2.7 RULETAILS27: True when the identifier N is a parameter of ARoutine that carries no text from outside: the routine is
+  a plain one of the implementation section, never writes the parameter, and every call of it in the file passes a proven
+  constant there. DRagLint.Storage.SQLite FileIdsWhere(pConn, ' WHERE ..') is the case. A method is never proven: an
+  interface or a base class may call it from another unit. }
+function SqlCallersPassConstants(const ARoot, ARoutine, N: TTSNode; const ASrc: TBytes): Boolean;  // dl:ok data-clump@3368 -- REVIEWED 2026-12-24 RULETAILS27: root, node and source bytes are the calling convention of every Sql helper of this unit
+begin
+  Result:= False;
+  if ARoutine.IsNull or not SqlNodeIs(N, 'identifier') then Exit;
+  var Header: TTSNode:= ARoutine.ChildByField('header');
+  if Header.IsNull or not SqlNodeIs(Header.ChildByField('name'), 'identifier') then Exit;
+  var ParamName: string:= SqlNodeText(N, ASrc);
+  var Scan: TSqlCallerScan:= Default(TSqlCallerScan);
+  Scan.Root    := ARoot;
+  Scan.Target  := ARoutine;
+  Scan.Name    := SqlNodeText(Header.ChildByField('name'), ASrc);
+  Scan.Position:= SqlParamIndex(ARoutine, ParamName, ASrc);
+  if (Scan.Position < 0) or not SqlParamIsUntouched(ARoutine, ParamName, ASrc) then Exit;
+  SqlCountCallers(ARoot, Default(TTSNode), ASrc, Scan);
+  Result:= (Scan.Calls > 0) and (Scan.Other = 0);
+end;
+
 { True when EVERY operand of the + chain N is safe: one proven operand never answers for another. A call the rule does not know
   (`Sq(Name)`, a project's own quoting function) is unproven, but with ATrustCalls it is passed over. }
 function SqlChainIsSafe(const ARoot, ARoutine, N: TTSNode; const ASrc: TBytes; ATrustCalls: Boolean): Boolean;  // dl:ok boolean-flag-parameter@a70c -- REVIEWED 2026-12-24 SQLINJNEG25: one walk with one tolerance; two routines would repeat the chain rule
 begin
   Result:= True;
   for var Part: TTSNode in SqlChainParts(N) do
-    if not ((ATrustCalls and SqlNodeIs(Part, 'exprCall')) or SqlPartIsSafe(ARoot, ARoutine, Part, ASrc)) then Exit(False);
+    if not ((ATrustCalls and SqlNodeIs(Part, 'exprCall')) or SqlPartIsSafe(ARoot, ARoutine, Part, ASrc)
+      or SqlCallersPassConstants(ARoot, ARoutine, Part, ASrc)) then Exit(False);
 end;
 
 procedure SqlWalkConcats(const ARoot, N, ARoutine: TTSNode; const ASrc: TBytes; ALine: Integer; var AFound, ABad: Integer);

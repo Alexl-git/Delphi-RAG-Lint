@@ -1029,6 +1029,8 @@ uses
   DLT.V260idxfacts26.Facts in 'areas\v260idxfacts26\DLT.V260idxfacts26.Facts.pas',
   DLT.Area.V270flowsmall27 in 'areas\v270flowsmall27\DLT.Area.V270flowsmall27.pas',
   DLT.V270flowsmall27.Rules in 'areas\v270flowsmall27\DLT.V270flowsmall27.Rules.pas',
+  DLT.Area.V270ruletails27 in 'areas\v270ruletails27\DLT.Area.V270ruletails27.pas',
+  DLT.V270ruletails27.Rules in 'areas\v270ruletails27\DLT.V270ruletails27.Rules.pas',
   DLT.Area.V260atassign26 in 'areas\v260atassign26\DLT.Area.V260atassign26.pas',
   DLT.V260atassign26.StoreThroughAt in 'areas\v260atassign26\DLT.V260atassign26.StoreThroughAt.pas',
   DLT.Area.V250lspstderr25 in 'areas\v250lspstderr25\DLT.Area.V250lspstderr25.pas',

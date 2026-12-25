@@ -12,7 +12,12 @@ unit DRagLint.Lint.SpeculativeGenerality;
 
   Silent: an interface whose ancestor interface has other implementing classes in the project (one contract per entity
   is a family, not speculation) and an interface a container registers or resolves. The ancestor may be declared in
-  a unit of a package the project requires. }
+  a unit of a package the project requires.
+  Silent since 2.7 (RULETAILS27): an exception class (its base is what a caller names in `on E: EBase`); an interface
+  whose one direct implementor has descendants (they implement it too, so there are several); an interface that some
+  declaration holds and whose one implementor is a TInterfacedObject of the same unit (it is there for the reference
+  count, inlining it would need a Free). An interface nothing holds, or one kept in another unit than its
+  implementor, is still reported. }
 
 interface
 
@@ -28,7 +33,9 @@ const
 /// <summary>Runs the rule over a project index.</summary>
 /// <param name="AStore">The project index; nil, or a store without an on-disk file, yields no findings.</param>
 /// <returns>One 'hint' finding per interface with exactly one implementor and per class with exactly one direct
-/// descendant, anchored at the base declaration; the message names the single heir.</returns>
+/// descendant, anchored at the base declaration; the message names the single heir. None for an exception class, an
+/// interface whose implementor has descendants, and an interface in use whose implementor is a TInterfacedObject of
+/// the same unit.</returns>
 /// <remarks>
 /// Project-wide (lint-all and lint --project). Reads the index file again through LoadMetrics (read-only); an
 /// index LoadMetrics cannot read yields no findings. Not thread-safe.
@@ -62,10 +69,17 @@ const
   SEVERITY_HINT = 'hint';
   KIND_INTERFACE = 'interface';
   KIND_CLASS = 'class';
+  EXCEPTION_BASE = 'Exception';
+  REF_COUNTED_BASE = 'TInterfacedObject';
   { source-line markers of a Spring4D container registration or lookup of an interface }
   CONTAINER_MARKERS: array[0..4] of string =
     ('RegisterType<', 'RegisterInstance<', 'RegisterFactory<', 'Implements<', 'Resolve<');
 
+{ The last segment of a qualified type name. }
+function ShortName(const AName: string): string;
+begin
+  Result:= Copy(AName, LastDelimiter('.', AName) + 1, MaxInt);
+end;
 { The symbol id of the interface declared at ASite, 0 when the index has no such row. }
 function BaseSymbolId(const AStore: ISymbolStore; const ASite: TMetricSite): Int64;
 begin
@@ -81,7 +95,7 @@ end;
 function InSharedFamily(const AStore: ISymbolStore; const APackages: TRequiredPackages; ABaseId: Int64; const AHeir: TMetricSite): Boolean;
 begin
   Result:= False;
-  var HeirShort: string:= Copy(AHeir.Name, LastDelimiter('.', AHeir.Name) + 1, MaxInt);
+  var HeirShort: string:= ShortName(AHeir.Name);
   for var Anc in AStore.GetTransitiveAncestors(ABaseId) do
   begin
     var Declared: TRequiredPackageType;
@@ -110,14 +124,51 @@ begin
   end;
 end;
 
-{ ORM contract / DI / mock seam: an interface (not a class) that belongs to a family or is container-resolved. }
+
+{ The last line of the heritage list of the class declared at ASite: the line that closes its parenthesis. }
+function HeritageEndLine(const ASite: TMetricSite): Integer;
+begin
+  Result:= ASite.Line;
+  if not TFile.Exists(ASite.FilePath) then Exit;
+  var Lines: TArray<string>:= TFile.ReadAllLines(ASite.FilePath);  // dl:ok taint-path-traversal@e0e1 -- REVIEWED 2026-12-24 RULETAILS27: the path is a source file the project index recorded, read only
+  while (Result < Length(Lines)) and not Lines[Result - 1].Contains(')') do Inc(Result);
+end;
+
+{ True when a declaration other than the heritage list of its one implementor names the interface. }
+function IsHeld(const AStore: ISymbolStore; ABaseId: Int64; const AHeir: TMetricSite): Boolean;
+begin
+  Result:= False;
+  var HeirFile: Int64:= AStore.FindFileIdByPath(AHeir.FilePath);
+  var LastLine: Integer:= HeritageEndLine(AHeir);
+  for var Ref: TReference in AStore.FindReferencesTo(ABaseId) do
+    if (Ref.FileId <> HeirFile) or (Ref.StartLine < AHeir.Line) or (Ref.StartLine > LastLine) then Exit(True);
+end;
+
+{ True when the interface is the reference-counted handle of an implementor of its own unit. }
+function IsLifetimeHandle(const AStore: ISymbolStore; ABaseId: Int64; const AItem: TSingleHeir): Boolean;
+begin
+  Result:= SameText(AItem.Base.FilePath, AItem.Heir.FilePath)
+    and AStore.IsDescendantOf(ShortName(AItem.Heir.Name), REF_COUNTED_BASE, AStore.FindFileIdByPath(AItem.Heir.FilePath))
+    and IsHeld(AStore, ABaseId, AItem.Heir);
+end;
+
+{ ORM contract / DI / mock seam, several implementors in fact, or a lifetime handle: an interface that is no speculation. }
 function IsSeamInterface(const AStore: ISymbolStore; const APackages: TRequiredPackages; const AItem: TSingleHeir): Boolean;
 begin
   Result:= False;
   if not SameText(AItem.Kind, KIND_INTERFACE) then Exit;
   var BaseId: Int64:= BaseSymbolId(AStore, AItem.Base);
   if BaseId <= 0 then Exit;
-  Result:= InSharedFamily(AStore, APackages, BaseId, AItem.Heir) or IsContainerResolved(AStore, BaseId);
+  Result:= InSharedFamily(AStore, APackages, BaseId, AItem.Heir) or IsContainerResolved(AStore, BaseId)
+    or (Length(AStore.FindDescendantNamesOfKind(ShortName(AItem.Heir.Name), KIND_CLASS)) > 0)
+    or IsLifetimeHandle(AStore, BaseId, AItem);
+end;
+
+{ True for an exception class: the base of a family is what `on E: EBase do` names. }
+function IsExceptionBase(const AStore: ISymbolStore; const AItem: TSingleHeir): Boolean;
+begin
+  Result:= SameText(AItem.Kind, KIND_CLASS)
+    and AStore.IsDescendantOf(ShortName(AItem.Base.Name), EXCEPTION_BASE, AStore.FindFileIdByPath(AItem.Base.FilePath));
 end;
 
 function CollectSpeculativeGenerality(const AStore: ISymbolStore): TArray<TLintFinding>;
@@ -139,7 +190,7 @@ begin
   try
     for var Item in Report.SingleHeirs do
     begin
-      if IsSeamInterface(AStore, Packages, Item) then Continue;
+      if IsSeamInterface(AStore, Packages, Item) or IsExceptionBase(AStore, Item) then Continue;
       Fd:= Default(TLintFinding);
       Fd.RuleId   := SPECULATIVE_GENERALITY_RULE;
       Fd.FilePath := Item.Base.FilePath;

@@ -308,8 +308,8 @@
     "version": "2.3.0"
   },
   "features/data-clump.md": {
-    "hash": "a4f692cbecfdc4749ccd876b77a13839a17c2a8051e6ff1d5d8861e56161dc7c",
-    "version": "2.4.0"
+    "hash": "48887b45ed604d5c4c0193356e2e3b6fe108d0c1113cb4c0437a83da8a53bd68",
+    "version": "2.6.0"
   },
   "features/data-modules.md": {
     "hash": "010eb561b4025ad230a9e975d8ea722ece55b18f89e3ad79433ac39e67c30d9f",
@@ -772,8 +772,8 @@
     "version": "2.5.0"
   },
   "features/lint-repair-time.md": {
-    "hash": "48e31f1695dfc3efb1289713273f948e3db7792405ab89e03c101e35b47a8ac5",
-    "version": "2.5.0"
+    "hash": "d59b6a97adb360b130a8fe0cee9282daf35a661fdd4bfc619516a1ba1809b8e0",
+    "version": "2.6.0"
   },
   "features/lint-rules-165.md": {
     "hash": "f01bb535d19a5a0ecd20cad8c11880f22a05cbdd873177f092bad7057b499b92",
@@ -1280,8 +1280,8 @@
     "version": "2.5.0"
   },
   "features/speculative-generality.md": {
-    "hash": "2c6e7a5de9a5eb84d4feff5885385e82afa9472503c1df6257318362d48bf0bd",
-    "version": "2.5.0"
+    "hash": "068be750e2927076674ef6829287842ef25f5ea5897398a59984d8089095fc9b",
+    "version": "2.6.0"
   },
   "features/sql-injection-format.md": {
     "hash": "4a26d72036d3e0ef85926c3f1eeac9cbe5e84aeefc625fbed3540c2ae034b689",
@@ -1764,8 +1764,8 @@
     "version": "2.5.0"
   },
   "features/v260-createprocess-unquoted-path.md": {
-    "hash": "3da1dab8f805e405878881ebcf57ddcf8b25732ee6997d425d05459423817540",
-    "version": "2.5.0"
+    "hash": "3e56ad02824297f0d32e54ac903fb3b1b2258ae78450d40f871e176cdb87c26e",
+    "version": "2.6.0"
   },
   "features/v260-lock-on-shared-object.md": {
     "hash": "7c9036efd1dedf21f5eee61d4efbb1c348773d47fb6be4476303800da2220dba",
