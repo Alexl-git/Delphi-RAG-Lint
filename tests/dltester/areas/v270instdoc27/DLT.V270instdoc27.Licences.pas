@@ -49,7 +49,7 @@ begin
   Listed := ' ';
   for Block in TRegEx.Matches(pNotices, '(?m)^  files: ([^\r\n]+)\r?\n  text: ([^\r\n]+)') do
   begin
-    Listed := Listed + Block.Groups[1].Value.ToLower + ' ';  // dl:ok concat-in-loop -- REVIEWED 2026-12-25 failure message of a test, a few lines
+    Listed := Listed + Block.Groups[1].Value.ToLower + ' ';  // dl:ok concat-in-loop@95d8 -- REVIEWED 2026-12-25 failure message of a test, a few lines
     if not Block.Groups[2].Value.StartsWith('none:') then
       for Text in Block.Groups[2].Value.Split([' '], TStringSplitOptions.ExcludeEmpty) do
         if not TFile.Exists(TPath.Combine(TDLPaths.Repo(LICENCE_DIR), Text)) then
@@ -57,7 +57,7 @@ begin
   end;
   for Name in pNames do
     if not Listed.Contains(' ' + Name.ToLower + ' ') then
-      Result := Result + Name + ': no block in the notices' + sLineBreak;  // dl:ok concat-in-loop -- REVIEWED 2026-12-25 failure message of a test, a few lines
+      Result := Result + Name + ': no block in the notices' + sLineBreak;  // dl:ok concat-in-loop@fd77 -- REVIEWED 2026-12-25 failure message of a test, a few lines
 end;
 
 function Notices: string;
