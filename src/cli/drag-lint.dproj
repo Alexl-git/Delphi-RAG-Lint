@@ -684,6 +684,7 @@
         <DCCReference Include="..\index\DRagLint.Index.IndirectCalls.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.RepoCopy.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.CallSites.pas"/>
+        <DCCReference Include="..\index\DRagLint.Index.AncestorScope.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.LspEdges.pas"/>
         <DCCReference Include="DRagLint.CLI.EdgeMode.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.LockSites.pas"/>

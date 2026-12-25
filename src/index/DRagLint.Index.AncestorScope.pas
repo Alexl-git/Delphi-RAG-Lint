@@ -1,0 +1,374 @@
+unit DRagLint.Index.AncestorScope;
+
+{ 2.8 -- can the unit that writes `class(TFoo)` see a given TFoo of the index?
+
+  A name that occurs once in the index used to be taken without that question: `TMainForm = class(TForm)` in a unit that
+  uses Vcl.Forms became a descendant of a TForm in a unit it never names, and `TButton = class(Vcl.StdCtrls.TButton)`
+  became its own ancestor. Every reader of ancestors then answered for the wrong class. }
+
+interface
+
+uses
+  System.Generics.Collections
+  , FireDAC.Comp.Client
+  , DRagLint.Core.Model
+  ;
+
+type
+  /// <summary>Whether a heritage entry can mean a given type.</summary>
+  TAncestorSight = (
+    /// <summary>The compiler can see the type from there.</summary>
+    asVisible,
+    /// <summary>The index does not hold enough to tell: a used unit is in no index, or the file is a fragment.</summary>
+    asUnknown,
+    /// <summary>The compiler cannot see it, so the entry means another type.</summary>
+    asInvisible);
+
+  /// <summary>Where a heritage entry is written.</summary>
+  TAncestorSite = record
+    /// <summary>The type that has the entry.</summary>
+    SymbolId: Int64;
+    /// <summary>The file that declares it.</summary>
+    FileId: Int64;
+    /// <summary>`interface`, `implementation`, or empty in a program.</summary>
+    Section: string;
+    /// <summary>True for a type declared inside another type: it also sees the types its owner inherits.</summary>
+    IsNested: Boolean;
+    /// <summary>What stands before the last dot of the entry (`Vcl.Forms`, `TOuter`); empty without a dot.</summary>
+    Qualifier: string;
+    /// <summary>Creates a site.</summary>
+    /// <param name="ASymbol">The type that has the entry.</param>
+    /// <param name="ANested">See IsNested.</param>
+    /// <param name="AEntry">The entry as written, with its unit and type arguments.</param>
+    /// <returns>The filled record.</returns>
+    class function Create(const ASymbol: TSymbol; ANested: Boolean; const AEntry: string): TAncestorSite; static;
+  end;
+
+  /// <summary>Decides which types of an index a unit can name.</summary>
+  /// <remarks>Reads the index, never writes it. Keeps what it read: drop the object after the uses clauses or the symbols
+  /// changed. Not thread-safe.</remarks>
+  TAncestorScope = class
+  strict private type
+    TUse = record
+      Name: string;       { lower case }
+      TargetId: Int64;
+      IsPrivate: Boolean; { implementation section }
+    end;
+    TFileFacts = record
+      UnitName: string;   { lower case; '' = no unit and no program }
+      Uses_: TArray<TUse>;
+    end;
+    TAlias = record
+      FileId: Int64;
+      IsPrivate: Boolean;
+      Target: string;
+    end;
+  strict private
+    FConnection: TFDConnection;
+    FFiles: TDictionary<Int64, TFileFacts>;
+    FAliases: TDictionary<string, TArray<TAlias>>;
+    FUnits: TDictionary<string, Boolean>;   // unit names of the index and their endings after each dot
+    FOwners: TDictionary<Int64, string>;    // a type declared in another type -> the owner's name; '' for the others
+    function Query(const ASql: string): TFDQuery;
+    function FactsOf(AFileId: Int64): TFileFacts;
+    function AliasesOf(const AName: string): TArray<TAlias>;
+    function OwnerOf(const AType: TSymbol): string;
+    function IsIndexed(const AUse: TUse): Boolean;
+    function Reaches(const ASite: TAncestorSite; AFileId: Int64; AIsPrivate: Boolean): Boolean;
+    function HasUnknownUnit(const ASite: TAncestorSite): Boolean;
+    function ByQualifier(const ASite: TAncestorSite; const AUnit, AOwner: string; out ASight: TAncestorSight): Boolean;
+    function ByAlias(const ASite: TAncestorSite; const AType: TSymbol; const AUnit: string; out ASight: TAncestorSight): Boolean;
+  public
+    /// <summary>Creates the reader; reads nothing yet.</summary>
+    /// <param name="AConnection">An open index; must outlive this object.</param>
+    constructor Create(AConnection: TFDConnection);
+    destructor Destroy; override;
+    /// <summary>Whether the entry at ASite can mean AType.</summary>
+    /// <param name="ASite">Where the entry is written.</param>
+    /// <param name="AType">A type with the entry's name; Id, FileId, Section, Name and QualifiedName are read.</param>
+    /// <returns>asInvisible only when the uses clauses prove it.</returns>
+    function SightOf(const ASite: TAncestorSite; const AType: TSymbol): TAncestorSight;
+    /// <summary>The types the entry can mean, without the proved impossible ones.</summary>
+    /// <param name="ASite">Where the entry is written.</param>
+    /// <param name="ATypes">Types with the entry's name.</param>
+    /// <param name="AUnknown">How many of the kept ones are asUnknown.</param>
+    /// <returns>A subset of ATypes in the same order.</returns>
+    function Visible(const ASite: TAncestorSite; const ATypes: TArray<TSymbol>; out AUnknown: Integer): TArray<TSymbol>;
+  end;
+
+/// <summary>Whether a used unit comes with Delphi, by its name.</summary>
+/// <param name="ALowerName">Lower-case name as the uses clause writes it.</param>
+/// <returns>True for `vcl.forms` and for the short `forms`.</returns>
+function IsEmbarcaderoUnitName(const ALowerName: string): Boolean;
+
+implementation
+
+uses
+  System.SysUtils
+  , System.StrUtils
+  ;
+
+const
+  DOT = '.';
+  SECTION_INTERFACE = 'interface';
+  SECTION_IMPLEMENTATION = 'implementation';
+  SYSTEM_UNIT = 'system';
+  P_ID = 'id';
+  P_NAME = 'n';
+  SQL_UNIT_OF = 'SELECT LOWER(name) FROM symbols WHERE file_id = :id AND kind IN (''unit'', ''program'') ORDER BY id LIMIT 1';
+  SQL_USES = 'SELECT LOWER(unit_name), COALESCE(target_file_id, 0), section FROM unit_uses WHERE file_id = :id';
+  SQL_UNITS = 'SELECT LOWER(name) FROM symbols WHERE kind = ''unit''';
+  SQL_ALIASES = 'SELECT file_id, section, COALESCE(signature, '''') FROM symbols WHERE name = :n COLLATE NOCASE AND kind = ''type''';
+  SQL_OWNER = 'SELECT LOWER(p.name) FROM symbols s JOIN symbols p ON p.id = s.parent_id ' +
+    'WHERE s.id = :id AND p.kind IN (''class'', ''record'', ''interface'')';
+
+function IsEmbarcaderoUnitName(const ALowerName: string): Boolean;
+const
+  PREFIXES: array[0..12] of string = ('system.', 'winapi.', 'vcl.', 'data.', 'firedac.', 'xml.', 'soap.', 'web.',
+    'rest.', 'fmx.', 'datasnap.', 'bde.', 'ibx.');
+  BARE: string = '|windows|messages|sysutils|classes|variants|graphics|controls|forms|dialogs|stdctrls|extctrls|' +
+    'comctrls|math|strutils|dateutils|types|typinfo|activex|comobj|shellapi|shlobj|registry|inifiles|syncobjs|' +
+    'contnrs|db|menus|buttons|grids|imglist|commctrl|richedit|multimon|wininet|zlib|sysconst|rtlconsts|uitypes|' +
+    'printers|clipbrd|jpeg|pngimage|mmsystem|winsock|winsock2|ansistrings|widestrings|character|ioutils|rtti|';
+begin
+  Result:= ContainsStr(BARE, '|' + ALowerName + '|');
+  for var LPrefix: string in PREFIXES do
+    Result:= Result or ALowerName.StartsWith(LPrefix);
+end;
+
+{ `Forms` names Vcl.Forms, as with a unit scope name; `Vcl.Forms` names only itself. Both lower case. }
+function NamesUnit(const AWritten, AUnit: string): Boolean;
+begin
+  Result:= (AUnit <> '') and ((AWritten = AUnit) or AUnit.EndsWith(DOT + AWritten));
+end;
+
+{ The part before the last dot, without type arguments; lower case. }
+function QualifierOf(const AEntry: string): string;
+begin
+  var LName: string:= LowerCase(AEntry).Replace(' ', '').Replace('&', '');
+  var LArgs: Integer:= LName.IndexOf('<');
+  if LArgs >= 0 then LName:= LName.Substring(0, LArgs);
+  var LDot: Integer:= LName.LastIndexOf(DOT);
+  Result:= if LDot < 0 then '' else LName.Substring(0, LDot);
+end;
+
+{ ---------- TAncestorSite ---------- }
+
+class function TAncestorSite.Create(const ASymbol: TSymbol; ANested: Boolean; const AEntry: string): TAncestorSite;
+begin
+  Result.SymbolId:= ASymbol.Id;
+  Result.FileId:= ASymbol.FileId;
+  Result.Section:= ASymbol.Section;
+  Result.IsNested:= ANested;
+  Result.Qualifier:= QualifierOf(AEntry);
+end;
+
+{ ---------- TAncestorScope ---------- }
+
+constructor TAncestorScope.Create(AConnection: TFDConnection);
+begin
+  inherited Create;
+  FConnection:= AConnection;
+  FFiles:= TDictionary<Int64, TFileFacts>.Create;
+  FAliases:= TDictionary<string, TArray<TAlias>>.Create;
+  FOwners:= TDictionary<Int64, string>.Create;
+end;
+
+destructor TAncestorScope.Destroy;
+begin
+  FOwners.Free;
+  FUnits.Free;
+  FAliases.Free;
+  FFiles.Free;
+  inherited Destroy;
+end;
+
+function TAncestorScope.Query(const ASql: string): TFDQuery;
+begin
+  Result:= TFDQuery.Create(nil);
+  Result.Connection:= FConnection;
+  Result.SQL.Text:= ASql;
+end;
+
+function TAncestorScope.FactsOf(AFileId: Int64): TFileFacts;
+var
+  LUse: TUse;
+begin
+  if FFiles.TryGetValue(AFileId, Result) then Exit;
+  Result:= Default(TFileFacts);
+  var LQuery: TFDQuery:= Query(SQL_UNIT_OF);
+  try
+    LQuery.ParamByName(P_ID).AsLargeInt:= AFileId;
+    LQuery.Open;
+    if not LQuery.Eof then Result.UnitName:= LQuery.Fields[0].AsString;
+    LQuery.Close;
+    LQuery.SQL.Text:= SQL_USES;
+    LQuery.ParamByName(P_ID).AsLargeInt:= AFileId;
+    LQuery.Open;
+    while not LQuery.Eof do
+    begin
+      LUse.Name:= LQuery.Fields[0].AsString;
+      LUse.TargetId:= LQuery.Fields[1].AsLargeInt;
+      LUse.IsPrivate:= SameText(LQuery.Fields[2].AsString, SECTION_IMPLEMENTATION);
+      Result.Uses_:= Result.Uses_ + [LUse];
+      LQuery.Next;
+    end;
+  finally
+    LQuery.Free;
+  end;
+  FFiles.Add(AFileId, Result);
+end;
+
+function TAncestorScope.AliasesOf(const AName: string): TArray<TAlias>;
+var
+  LAlias: TAlias;
+begin
+  var LKey: string:= LowerCase(AName);
+  if FAliases.TryGetValue(LKey, Result) then Exit;
+  Result:= nil;
+  var LQuery: TFDQuery:= Query(SQL_ALIASES);
+  try
+    LQuery.ParamByName(P_NAME).AsWideString:= AName;
+    LQuery.Open;
+    while not LQuery.Eof do
+    begin
+      LAlias.FileId:= LQuery.Fields[0].AsLargeInt;
+      LAlias.IsPrivate:= SameText(LQuery.Fields[1].AsString, SECTION_IMPLEMENTATION);
+      LAlias.Target:= LQuery.Fields[2].AsString;
+      Result:= Result + [LAlias];
+      LQuery.Next;
+    end;
+  finally
+    LQuery.Free;
+  end;
+  FAliases.Add(LKey, Result);
+end;
+
+function TAncestorScope.OwnerOf(const AType: TSymbol): string;
+begin
+  { Unit.TOuter.TInner: only a name with an owner is longer than unit and name together }
+  if SameText(AType.QualifiedName, FactsOf(AType.FileId).UnitName + DOT + AType.Name) then Exit('');
+  if FOwners.TryGetValue(AType.Id, Result) then Exit;
+  Result:= '';
+  var LQuery: TFDQuery:= Query(SQL_OWNER);
+  try
+    LQuery.ParamByName(P_ID).AsLargeInt:= AType.Id;
+    LQuery.Open;
+    if not LQuery.Eof then Result:= LQuery.Fields[0].AsString;
+  finally
+    LQuery.Free;
+  end;
+  FOwners.Add(AType.Id, Result);
+end;
+
+function TAncestorScope.IsIndexed(const AUse: TUse): Boolean;
+begin
+  if AUse.TargetId > 0 then Exit(True);
+  if FUnits = nil then
+  begin
+    FUnits:= TDictionary<string, Boolean>.Create;
+    var LQuery: TFDQuery:= Query(SQL_UNITS);
+    try
+      LQuery.Open;
+      while not LQuery.Eof do
+      begin
+        var LName: string:= LQuery.Fields[0].AsString;
+        FUnits.AddOrSetValue(LName, True);
+        for var LDot: Integer:= LName.IndexOf(DOT) to LName.Length - 1 do
+          if (LDot >= 0) and (LName.Chars[LDot] = DOT) then FUnits.AddOrSetValue(LName.Substring(LDot + 1), True);
+        LQuery.Next;
+      end;
+    finally
+      LQuery.Free;
+    end;
+  end;
+  Result:= FUnits.ContainsKey(AUse.Name);
+end;
+
+{ True when a declaration of AFileId is in reach of the site: the same file, or a used unit's interface. }
+function TAncestorScope.Reaches(const ASite: TAncestorSite; AFileId: Int64; AIsPrivate: Boolean): Boolean;
+begin
+  if AFileId = ASite.FileId then Exit(True);
+  if AIsPrivate then Exit(False);
+  var LUnit: string:= FactsOf(AFileId).UnitName;
+  if LUnit = SYSTEM_UNIT then Exit(True);
+  for var LUse: TUse in FactsOf(ASite.FileId).Uses_ do
+    if ((LUse.TargetId = AFileId) or NamesUnit(LUse.Name, LUnit)) and
+      not (LUse.IsPrivate and SameText(ASite.Section, SECTION_INTERFACE)) then Exit(True);
+  Result:= False;
+end;
+
+{ True when a used unit is in no index and does not come with Delphi: it may give the type another name of its own. }
+function TAncestorScope.HasUnknownUnit(const ASite: TAncestorSite): Boolean;
+begin
+  for var LUse: TUse in FactsOf(ASite.FileId).Uses_ do
+    if not (LUse.IsPrivate and SameText(ASite.Section, SECTION_INTERFACE)) and not IsEmbarcaderoUnitName(LUse.Name)
+      and not IsIndexed(LUse) then Exit(True);
+  Result:= False;
+end;
+
+{ What the written qualifier says; False when there is none, or when it names the owner of a nested type. }
+function TAncestorScope.ByQualifier(const ASite: TAncestorSite; const AUnit, AOwner: string; out ASight: TAncestorSight): Boolean;
+begin
+  Result:= ASite.Qualifier <> '';
+  if not Result then Exit;
+  if NamesUnit(ASite.Qualifier, AUnit) then
+    ASight:= asVisible
+  else if (AOwner <> '') and ((ASite.Qualifier = AOwner) or ASite.Qualifier.EndsWith(DOT + AOwner)) then
+    Result:= False
+  else
+  begin
+    { another unit of the uses clause: not this type }
+    ASight:= asUnknown;
+    for var LUse: TUse in FactsOf(ASite.FileId).Uses_ do
+      if NamesUnit(ASite.Qualifier, LUse.Name) or NamesUnit(LUse.Name, ASite.Qualifier) then ASight:= asInvisible;
+  end;
+end;
+
+{ `TBase = OtherUnit.TBase` in reach of the site decides instead of the uses clause. }
+function TAncestorScope.ByAlias(const ASite: TAncestorSite; const AType: TSymbol; const AUnit: string; out ASight: TAncestorSight): Boolean;
+begin
+  for var LAlias: TAlias in AliasesOf(AType.Name) do
+  begin
+    if not Reaches(ASite, LAlias.FileId, LAlias.IsPrivate) then Continue;
+    var LQualifier: string:= QualifierOf(LAlias.Target);
+    var LName: string:= LAlias.Target.Substring(LAlias.Target.LastIndexOf(DOT) + 1).Trim;
+    if not SameText(LName, AType.Name) then
+      ASight:= asInvisible
+    else if LQualifier = '' then
+      ASight:= asUnknown
+    else
+      ASight:= if NamesUnit(LQualifier, AUnit) then asVisible else asInvisible;
+    Exit(True);
+  end;
+  Result:= False;
+end;
+
+function TAncestorScope.SightOf(const ASite: TAncestorSite; const AType: TSymbol): TAncestorSight;
+begin
+  if AType.Id = ASite.SymbolId then Exit(asInvisible);
+  var LUnit: string:= FactsOf(AType.FileId).UnitName;
+  { a fragment without a unit of its own: its host is not known here }
+  if (LUnit = '') or (FactsOf(ASite.FileId).UnitName = '') then Exit(asUnknown);
+  var LOwner: string:= OwnerOf(AType);
+  if ByQualifier(ASite, LUnit, LOwner, Result) then Exit;
+  if Reaches(ASite, AType.FileId, SameText(AType.Section, SECTION_IMPLEMENTATION)) then Exit(asVisible);
+  if (LOwner <> '') and ASite.IsNested then Exit(asUnknown);
+  if ByAlias(ASite, AType, LUnit, Result) then Exit;
+  Result:= if HasUnknownUnit(ASite) then asUnknown else asInvisible;
+end;
+
+function TAncestorScope.Visible(const ASite: TAncestorSite; const ATypes: TArray<TSymbol>; out AUnknown: Integer): TArray<TSymbol>;
+begin
+  Result:= nil;
+  AUnknown:= 0;
+  for var LType: TSymbol in ATypes do
+  begin
+    var LSight: TAncestorSight:= SightOf(ASite, LType);
+    if LSight = asInvisible then Continue;
+    if LSight = asUnknown then Inc(AUnknown);
+    Result:= Result + [LType];
+  end;
+end;
+
+end.
