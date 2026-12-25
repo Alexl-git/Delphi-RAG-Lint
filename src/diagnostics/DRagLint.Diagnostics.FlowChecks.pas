@@ -4339,6 +4339,10 @@ type
       /// <param name="ASrc">The unit's source bytes, as the nodes were parsed from.</param>
       constructor Create(const AStore, ALib: ISymbolStore; AFileId: Int64; const ASrc: TBytes);
       destructor Destroy; override;
+      /// <summary>The leaf name of the declared type of an expression such as `Local.Data` (2.8).</summary>
+      /// <param name="AExpr">The expression node.</param>
+      /// <returns>The name, or '' when the index does not tell it.</returns>
+      function TypeLeaf(const AExpr: TTSNode): string;
       /// <summary>The mode of one argument of a dotted call.</summary>
       /// <param name="ACall">An exprCall node; a call whose entity is not `receiver.member` answers pmUnknown.</param>
       /// <param name="AIndex">0-based argument position.</param>
@@ -4645,6 +4649,11 @@ begin
   if Any then Result:= Seen;
 end;
 
+function TMethodArgModes.TypeLeaf(const AExpr: TTSNode): string;
+begin
+  if not FReader.TypeLeafOf(AExpr, Result) then Result:= '';
+end;
+
 function TMethodArgModes.UnitRoutineMode(const AUnit, ARoutine: string; AIndex, AArgCount: Integer): TParamMode;
 begin
   Result:= pmUnknown;
@@ -4709,7 +4718,8 @@ end;
   and `R.Fill(Rec.Obj.F, 8)` and `R.Fill(Arr[0].F, 8)` have a hop whose type this does not know. So:
   a static array's element, or one field of a record, and nothing else. }
 function ReadIsTypedMethodWriteArg(const AItem: TTSNode; ARead: Integer; const ASrc: TBytes;
-  AVars: TRoutineVarTable; AModes: TMethodArgModes; const AStore: ISymbolStore; AFileId: Int64): Boolean;
+  AVars: TRoutineVarTable; AModes: TMethodArgModes; const AStore: ISymbolStore; AFileId: Int64;
+  const ARecMethodDef: TRecordMethodDefPredicate): Boolean;
 var
   Written, Other: Boolean;
 
@@ -4733,8 +4743,31 @@ var
 
   procedure Walk(const N: TTSNode; AAfterDot: Boolean); forward;
 
+  { 2.8 PREC28-B: High(Temp.R), SizeOf(Temp.R): the compiler answers, the variable is not read. }
+  function AsksForSize(const N: TTSNode): Boolean;
+  begin
+    var Args: TTSNode:= N.ChildByField('args');
+    Result:= not Args.IsNull and (Args.NamedChildCount = 1) and ArgIsOwnStorage(Args.NamedChild(0))
+             and MatchText(NodeStr(N.ChildByField('entity'), ASrc), ['High', 'Low', 'SizeOf']);
+  end;
+
+  { 2.8 PREC28-B: Local.Data.Clear: a method of the record that is a field of the local fills it, as Local.Clear fills the
+    local. Any method counts, the same trade as there. }
+  function IsMethodOfField(const N: TTSNode): Boolean;
+  begin
+    var Lhs: TTSNode:= N.ChildByField('lhs');
+    var Rhs: TTSNode:= N.ChildByField('rhs');
+    Result:= not Lhs.IsNull and not Rhs.IsNull and (Lhs.NodeType = 'exprDot') and ArgIsOwnStorage(Lhs)
+             and ARecMethodDef(AModes.TypeLeaf(Lhs), NodeStr(Rhs, ASrc));
+  end;
+
   procedure WalkCall(const N: TTSNode);
   begin
+    if AsksForSize(N) then
+    begin
+      Written:= True;
+      Exit;
+    end;
     Walk(N.ChildByField('entity'), False);
     var Args: TTSNode:= N.ChildByField('args');
     if Args.IsNull then Exit;
@@ -4772,9 +4805,15 @@ var
       if (not AAfterDot) and IsTheLocal(N) then Other:= True;
       Exit;
     end;
+    if (K = 'assignment') and ArgIsOwnStorage(N.ChildByField('lhs')) and (N.ChildByField('lhs').NodeType = 'exprDot') then
+    begin
+      Walk(N.ChildByField('rhs'), False);
+      Exit; { a store into a field of the record }
+    end;
     if K = 'exprDot' then
     begin
-      Walk(N.ChildByField('lhs'), False);
+      if IsMethodOfField(N) then Written:= True
+      else Walk(N.ChildByField('lhs'), False);
       Exit; { the rhs is a member name }
     end;
     if K = 'exprCall' then
@@ -7402,7 +7441,7 @@ var
                   if AStore <> nil then
                   begin
                     if MethodModes = nil then MethodModes := TMethodArgModes.Create(AStore, ALibStore, AFileId, PF.Src);
-                    if ReadIsTypedMethodWriteArg(It.Node, RIx, PF.Src, Vars, MethodModes, AStore, AFileId) then Continue;
+                    if ReadIsTypedMethodWriteArg(It.Node, RIx, PF.Src, Vars, MethodModes, AStore, AFileId, RecMethodDef) then Continue;
                   end;
                   if CurMay[RIx] and ReadsOnlyFieldsAssignedEarlier(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
                   if StartsAsEmptyArray(V.TypeText, AStore, ALibStore, AFileId) then Continue;
