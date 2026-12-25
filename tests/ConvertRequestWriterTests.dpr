@@ -16,6 +16,7 @@ uses
   System.IOUtils,
   System.DateUtils,
   Winapi.Windows,
+  DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   ConvRules.ConvertRequest in '..\src\tools\convrules-editor\ConvRules.ConvertRequest.pas',
   DragLint.Plugin.ConvertRequest in '..\src\delphi-plugin\DragLint.Plugin.ConvertRequest.pas';
 
