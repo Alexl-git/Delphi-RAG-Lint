@@ -97,7 +97,7 @@ begin
   Startup.hStdInput:= InRead;
   var Command: string:= WAITING;
   UniqueString(Command);
-  Win32Check(if pPlain then CreateProcess(nil, PChar(Command), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Startup, Process)
+  Win32Check(if pPlain then CreateProcess(nil, PChar(Command), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Startup, Process)  // dl:ok unsafe-shellexecute@a0d3 -- REVIEWED 2026-12-25 INT27: a fixed command of the test, no input
     else CreateProcessOwnHandles(nil, PChar(Command), CREATE_NO_WINDOW, Startup, Process));
   try
     CloseHandle(InRead);
@@ -134,7 +134,7 @@ begin
     CloseHandle(Process.hProcess);
     var Text: string:= '';
     while ReadFile(OutRead, Buffer, SizeOf(Buffer), Got, nil) and (Got > 0) do
-      Text:= Text + string(Copy(AnsiString(Buffer), 1, Got));
+      Text:= Text + string(Copy(AnsiString(Buffer), 1, Got));  // dl:ok concat-in-loop@264c -- REVIEWED 2026-12-25 INT27: the few bytes of two echo commands
     Assert.Contains(Text, 'one');
     Assert.Contains(Text, 'two');
   finally
@@ -177,7 +177,7 @@ procedure TDLV250OwnHandlesTest.ProcRun_ForeignPipe;
 begin
   var Output: string:= '';
   var Runner:= TThread.CreateAnonymousThread(
-    procedure
+    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-25 INT27: after an exception Output stays empty and the control check fails
     begin
       RunCaptureStdout('ping.exe -n 6 127.0.0.1', Output, END_MS);
     end);
@@ -205,7 +205,7 @@ begin
   begin
     var Source:= TFile.ReadAllText(TDLPaths.Repo('src\' + Name + '.pas'));
     Assert.IsTrue(Source.Contains('CreateProcessOwnHandles('), Name);
-    Assert.IsFalse(TRegEx.IsMatch(Source, 'CreateProcessW?\([^;]*?nil, nil, True,'), Name + ' starts a process with every handle');
+    Assert.IsFalse(TRegEx.IsMatch(Source, 'CreateProcessW?\([^;]*?nil, nil, True,'), Name + ' starts a process with every handle');  // dl:ok regex-created-in-loop@04c0 -- REVIEWED 2026-12-25 INT27: eight passes
   end;
 end;
 
