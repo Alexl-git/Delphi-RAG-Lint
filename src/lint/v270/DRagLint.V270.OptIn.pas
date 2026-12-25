@@ -18,9 +18,9 @@ function V270OptIn(const AConfig: TLintConfig): TArray<string>;
 implementation
 
 uses
-  DRagLint.V270.FieldNeverRead
-  , DRagLint.V270.ResetMisses
-  , DRagLint.V270.OverrideDefault
+  DRagLint.V270.FieldNeverRead  // dl:ok uses-global-census@471f -- the default table names the rule id const of each rule unit
+  , DRagLint.V270.ResetMisses  // dl:ok uses-global-census@c677 -- the default table names the rule id const of each rule unit
+  , DRagLint.V270.OverrideDefault  // dl:ok uses-global-census@8410 -- the default table names the rule id const of each rule unit
   ;
 
 type

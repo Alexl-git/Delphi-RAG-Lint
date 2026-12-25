@@ -205,7 +205,7 @@ begin
     while not Q.Eof do
     begin
       var M: TMethodRef;
-      M.Id        := Q.FieldByName('id').AsLargeInt;  // dl:ok field-by-name-in-loop -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per method; the names keep the SQL and the reader in step
+      M.Id        := Q.FieldByName('id').AsLargeInt;  // dl:ok field-by-name-in-loop@57a8 -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per method; the names keep the SQL and the reader in step
       M.ClassId   := Q.FieldByName('parent_id').AsLargeInt;
       M.FileId    := Q.FieldByName('file_id').AsLargeInt;
       M.Name      := Q.FieldByName('name').AsString;
@@ -270,7 +270,7 @@ begin
   try
     while not (Result or Q.Eof) do
     begin
-      var Dirs: string:= Q.FieldByName('directives').AsString;  // dl:ok field-by-name-in-loop -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per method; the names keep the SQL and the reader in step
+      var Dirs: string:= Q.FieldByName('directives').AsString;  // dl:ok field-by-name-in-loop@dc1b -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per method; the names keep the SQL and the reader in step
       AOther.Params:= ParamsOf(Q.FieldByName('signature').AsString);
       Result:= SameTypes(AOther.Params, AParams)
         and (AType.IsIntf or HasWordIn(Dirs, 'virtual') or HasWordIn(Dirs, 'dynamic') or HasWordIn(Dirs, 'override'));

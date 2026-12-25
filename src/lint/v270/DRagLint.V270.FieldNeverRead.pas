@@ -135,7 +135,7 @@ begin
     while not Q.Eof do
     begin
       var S: TSuspect:= Default(TSuspect);
-      S.Id      := Q.FieldByName('id').AsLargeInt;  // dl:ok field-by-name-in-loop -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per suspect; the names keep the SQL and the reader in step
+      S.Id      := Q.FieldByName('id').AsLargeInt;  // dl:ok field-by-name-in-loop@1c85 -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per suspect; the names keep the SQL and the reader in step
       S.FileId  := Q.FieldByName('file_id').AsLargeInt;
       S.Name    := Q.FieldByName('name').AsString;
       S.TypeText:= Q.FieldByName('signature').AsString;
@@ -164,7 +164,7 @@ begin
     try
       while not Q.Eof do
       begin
-        var Id: Int64:= Q.FieldByName('symbol_id').AsLargeInt;   { 0 when unbound }  // dl:ok field-by-name-in-loop -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per suspect; the names keep the SQL and the reader in step
+        var Id: Int64:= Q.FieldByName('symbol_id').AsLargeInt;   { 0 when unbound }  // dl:ok field-by-name-in-loop@5e22 -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per suspect; the names keep the SQL and the reader in step
         var Key: string:= PlaceKey(Q.FieldByName('start_line').AsInteger, Q.FieldByName('start_col').AsInteger);
         var Known: Int64;
         if (Id > 0) or not Result.TryGetValue(Key, Known) then Result.AddOrSetValue(Key, Id);
@@ -182,7 +182,7 @@ begin
     try
       while not Q.Eof do
       begin
-        Result.AddOrSetValue(PlaceKey(Q.FieldByName('start_line').AsInteger, Q.FieldByName('start_col').AsInteger), Q.FieldByName('id').AsLargeInt);  // dl:ok field-by-name-in-loop -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per suspect; the names keep the SQL and the reader in step
+        Result.AddOrSetValue(PlaceKey(Q.FieldByName('start_line').AsInteger, Q.FieldByName('start_col').AsInteger), Q.FieldByName('id').AsLargeInt);  // dl:ok field-by-name-in-loop@286d -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per suspect; the names keep the SQL and the reader in step
         Q.Next;
       end;
     finally

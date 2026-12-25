@@ -207,7 +207,7 @@ begin
     while not Q.Eof do
     begin
       var R: TRoutine;
-      R.Id     := Q.FieldByName('id').AsLargeInt;  // dl:ok field-by-name-in-loop -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per routine; the names keep the SQL and the reader in step
+      R.Id     := Q.FieldByName('id').AsLargeInt;  // dl:ok field-by-name-in-loop@7c6b -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per routine; the names keep the SQL and the reader in step
       R.ClassId:= Q.FieldByName('parent_id').AsLargeInt;
       R.FileId := Q.FieldByName('file_id').AsLargeInt;
       R.Name   := Q.FieldByName('name').AsString;
@@ -249,7 +249,7 @@ begin
   try
     while not Q.Eof do
     begin
-      if Q.FieldByName('symbol_id').IsNull then ANamed.Names.AddOrSetValue(LowerCase(Q.FieldByName('name_text').AsString), True);  // dl:ok field-by-name-in-loop -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per routine; the names keep the SQL and the reader in step
+      if Q.FieldByName('symbol_id').IsNull then ANamed.Names.AddOrSetValue(LowerCase(Q.FieldByName('name_text').AsString), True);  // dl:ok field-by-name-in-loop@81a2 -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per routine; the names keep the SQL and the reader in step
       for var Column: string in TArray<string>.Create('symbol_id', 'member_symbol_id', 'accessor_symbol_id', 'target_symbol_id') do
       begin
         var Id: Int64:= Q.FieldByName(Column).AsLargeInt;
@@ -300,7 +300,7 @@ begin
   try
     while not (Result or Q.Eof) do
     begin
-      if Q.FieldByName('kind').AsString <> 'property-spec' then Result:= True  // dl:ok field-by-name-in-loop -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per routine; the names keep the SQL and the reader in step
+      if Q.FieldByName('kind').AsString <> 'property-spec' then Result:= True  // dl:ok field-by-name-in-loop@8f27 -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per routine; the names keep the SQL and the reader in step
       else
       begin
         var Line: Integer:= Q.FieldByName('start_line').AsInteger;
@@ -349,7 +349,7 @@ begin
       try
         while not (Result or Q.Eof) do
         begin
-          var Caller: Int64 := Q.FieldByName('id').AsLargeInt;  // dl:ok field-by-name-in-loop -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per routine; the names keep the SQL and the reader in step
+          var Caller: Int64 := Q.FieldByName('id').AsLargeInt;  // dl:ok field-by-name-in-loop@cb9e -- REVIEWED 2026-12-24 NEWRULE27-A: a few rows per routine; the names keep the SQL and the reader in step
           var Name  : string:= Q.FieldByName('name').AsString;
           if SameText(Name, ARoutine.Name) then   { an override's `inherited`: its callers decide }
           begin

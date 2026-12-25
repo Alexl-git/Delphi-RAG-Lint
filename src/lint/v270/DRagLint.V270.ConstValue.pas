@@ -14,7 +14,7 @@ type
   /// <summary>Evaluates constant expressions of one project.</summary>
   /// <remarks>Never guesses: a name with several declarations of different value, a cast to a type other than an enum, a
   /// function call and a text the index cut short have no value. Not thread-safe.</remarks>
-  TConstReader = class  // dl:ok high-response -- REVIEWED 2026-12-24 NEWRULE27-A: one small parser; its parts call each other
+  TConstReader = class  // dl:ok high-response@f0a5 -- REVIEWED 2026-12-24 NEWRULE27-A: one small parser; its parts call each other
   private
     FStore, FLib: ISymbolStore;
     FText  : string;
@@ -144,7 +144,7 @@ begin
     Exit(ALeft + ARight.Substring(Length(TEXT_MARK)));
   if not (IntOf(ALeft, A) and IntOf(ARight, B)) then Exit(Fail);
   {$Q-,R-}   { an overflow wraps, as the compiler's Int64 constant does not: such a text is no default value }
-  if AOp = '+' then A:= A + B  // dl:ok string-if-chain -- REVIEWED 2026-12-24 NEWRULE27-A: an operator table reads worse than the five operators
+  if AOp = '+' then A:= A + B  // dl:ok string-if-chain@6746 -- REVIEWED 2026-12-24 NEWRULE27-A: an operator table reads worse than the five operators
   else if AOp = '-' then A:= A - B
   else if AOp = '*' then A:= A * B
   else if AOp = 'or' then A:= A or B
@@ -190,7 +190,7 @@ begin
   end;
 end;
 
-function TConstReader.Factor: string;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-24 NEWRULE27-A: each exit is one form of a constant
+function TConstReader.Factor: string;  // dl:ok too-many-exit-points@a877 -- REVIEWED 2026-12-24 NEWRULE27-A: each exit is one form of a constant
 var
   N: Int64;
 begin
@@ -261,9 +261,9 @@ begin
     if (FPos <= Length(FText)) and CharInSet(FText[FPos], ['+', '-']) then Inc(FPos);
     while (FPos <= Length(FText)) and CharInSet(FText[FPos], DIGITS) do Inc(FPos);
   end;
-  var Digits: string:= Copy(FText, From, FPos - From).Replace('_', '');
-  if TryStrToInt64(Digits, N) then Exit(INT_MARK + IntToStr(N));
-  if not TryStrToFloat(Digits, D, TFormatSettings.Invariant) then Exit(Fail);
+  var Number: string:= Copy(FText, From, FPos - From).Replace('_', '');
+  if TryStrToInt64(Number, N) then Exit(INT_MARK + IntToStr(N));
+  if not TryStrToFloat(Number, D, TFormatSettings.Invariant) then Exit(Fail);
   { 1.0 and 1 are one value }
   Result:= if (Frac(D) = 0) and (Abs(D) < MaxInt) then INT_MARK + IntToStr(Trunc(D)) else FLOAT_MARK + FloatToStr(D, TFormatSettings.Invariant);
 end;
@@ -281,14 +281,14 @@ begin
       if (FPos <= Length(FText)) and (FText[FPos] = '$') then Inc(FPos);
       while (FPos <= Length(FText)) and CharInSet(FText[FPos], if FText[From] = '$' then HEX_DIGITS else DIGITS) do Inc(FPos);
       if not TryStrToInt64(Copy(FText, From, FPos - From), Code) then Exit(Fail);
-      Result:= Result + Char(Code);  // dl:ok concat-in-loop -- REVIEWED 2026-12-24 NEWRULE27-A: one constant of the source, a few characters
+      Result:= Result + Char(Code);  // dl:ok concat-in-loop@479b -- REVIEWED 2026-12-24 NEWRULE27-A: one constant of the source, a few characters
     end
     else
     begin
       Inc(FPos);
       while (FPos <= Length(FText)) and ((FText[FPos] <> '''') or (Copy(FText, FPos, 2) = '''''')) do
       begin
-        Result:= Result + FText[FPos];  // dl:ok concat-in-loop -- REVIEWED 2026-12-24 NEWRULE27-A: one constant of the source, a few characters
+        Result:= Result + FText[FPos];  // dl:ok concat-in-loop@ff68 -- REVIEWED 2026-12-24 NEWRULE27-A: one constant of the source, a few characters
         Inc(FPos, if FText[FPos] = '''' then 2 else 1);
       end;
       if FPos > Length(FText) then Exit(Fail);
@@ -311,7 +311,7 @@ begin
   Result:= SET_MARK + string.Join(',', Items);
 end;
 
-function TConstReader.NamedValue: string;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-24 NEWRULE27-A: each exit is one form of a constant
+function TConstReader.NamedValue: string;  // dl:ok too-many-exit-points@bbfa -- REVIEWED 2026-12-24 NEWRULE27-A: each exit is one form of a constant
 begin
   var Name: string:= '';
   repeat

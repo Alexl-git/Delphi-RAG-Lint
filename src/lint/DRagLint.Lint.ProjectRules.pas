@@ -267,9 +267,9 @@ uses
   DRagLint.Lint.ParamTooWide, { CollectParamTooWide -- 1.46 lane t4 } // dl:unit DRagLint.Lint.ParamTooWide accepted -- PARAM_TOO_WIDE_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectParamTooWide, the collector this unit calls
   DRagLint.Lint.InitSections, { the F2 section rules -- 1.44 lane rulesf2 } // dl:unit DRagLint.Lint.InitSections accepted -- the *_RULE ids are what the dispatch (WantRule / OptedIn) names; they travel with the collectors this unit calls
   DRagLint.Lint.FormatSettingsWrites, { CollectFormatSettingsNonAssignWrites -- v163 FP-TAIL163, X6-1 arm of global-formatsettings-modified }  // dl:ok uses-global-census@82b5 -- the dispatcher names the rule id const of the FP-TAIL163 rule unit it calls
-  DRagLint.V270.FieldNeverRead, { field-written-never-read -- 2.7 NEWRULE27-A }
-  DRagLint.V270.ResetMisses, { reset-misses-field -- 2.7 NEWRULE27-A }
-  DRagLint.V270.OverrideDefault, { override-changes-default-param -- 2.7 NEWRULE27-A }
+  DRagLint.V270.FieldNeverRead, { field-written-never-read -- 2.7 NEWRULE27-A }  // dl:ok uses-global-census@2763 -- the dispatcher names the rule id const of the rule unit it calls
+  DRagLint.V270.ResetMisses, { reset-misses-field -- 2.7 NEWRULE27-A }  // dl:ok uses-global-census@df15 -- the dispatcher names the rule id const of the rule unit it calls
+  DRagLint.V270.OverrideDefault, { override-changes-default-param -- 2.7 NEWRULE27-A }  // dl:ok uses-global-census@12d2 -- the dispatcher names the rule id const of the rule unit it calls
   DRagLint.Lint.DeclBody, { record / class / enum bodies and NormSig / ReferencedNames for duplicate-global-decl -- 1.69 EXT-FP }
   DRagLint.Lint.ReadNeverAssigned, { CollectReadNeverAssigned -- owner request #5b } // dl:unit DRagLint.Lint.ReadNeverAssigned accepted -- READ_NEVER_ASSIGNED_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectReadNeverAssigned, the collector this unit calls
   DRagLint.Lint.EffectRules, { the three B-EFFECT purity / ui_affinity readers }

@@ -168,7 +168,7 @@ begin
     var Found: TFindings:= FindingsOf(LintIndex(Work, IndexFixture(Work, pFixture), pRule), pRule);
     try
       for var Pair in Found do
-        if Pair.Key.StartsWith(pUnit) and Pair.Value.Contains(pText) then Result:= Result + Pair.Value;  // dl:ok concat-in-loop -- REVIEWED 2026-12-24 NEWRULE27-A: at most a few messages of one fixture
+        if Pair.Key.StartsWith(pUnit) and Pair.Value.Contains(pText) then Result:= Result + Pair.Value;  // dl:ok concat-in-loop@56e1 -- REVIEWED 2026-12-24 NEWRULE27-A: at most a few messages of one fixture
     finally
       Found.Free;
     end;

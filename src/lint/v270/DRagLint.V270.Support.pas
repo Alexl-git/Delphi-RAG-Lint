@@ -167,7 +167,7 @@ begin
   if not TFile.Exists(APath) then Exit;
   try
     Text:= TFile.ReadAllText(APath, TEncoding.ANSI);
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-24 NEWRULE27-A: a source that cannot be read leaves Readable False, and the rule stays silent
+  except  // dl:ok try-except-swallowed@66ef -- REVIEWED 2026-12-24 NEWRULE27-A: a source that cannot be read leaves Readable False, and the rule stays silent
     on EStreamError do Exit;   { locked or gone: Readable stays False, every rule here then stays silent }
     on EInOutError do Exit;
   end;
@@ -342,7 +342,7 @@ begin
     end;
 end;
 
-function Holds(const AStore, ALibStore: ISymbolStore; const AType: string; AHops: Integer): Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-24 NEWRULE27-A: each exit is one answer of the type climb
+function Holds(const AStore, ALibStore: ISymbolStore; const AType: string; AHops: Integer): Boolean;  // dl:ok too-many-exit-points@dc8a -- REVIEWED 2026-12-24 NEWRULE27-A: each exit is one answer of the type climb
 const
   MIN_INTF_NAME = 2;
 var
