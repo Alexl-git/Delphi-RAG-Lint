@@ -19,7 +19,8 @@ type
   TAncestorSight = (
     /// <summary>The compiler can see the type from there.</summary>
     asVisible,
-    /// <summary>The index does not hold enough to tell: a used unit is in no index, or the file is a fragment.</summary>
+    /// <summary>The index does not hold enough to tell: a used unit is in no index, the uses clause names the type's unit
+    /// in a branch that is switched off, or the file is a fragment.</summary>
     asUnknown,
     /// <summary>The compiler cannot see it, so the entry means another type.</summary>
     asInvisible);
@@ -58,6 +59,11 @@ type
       UnitName: string;   { lower case; '' = no unit and no program }
       Uses_: TArray<TUse>;
     end;
+    TWritten = record     { the uses clauses as written, every branch of a conditional }
+      IsKnown: Boolean;   { False = no source to read, or a uses clause with an include file }
+      Public_: TArray<string>;
+      Private_: TArray<string>;
+    end;
     TAlias = record
       FileId: Int64;
       IsPrivate: Boolean;
@@ -66,6 +72,7 @@ type
   strict private
     FConnection: TFDConnection;
     FFiles: TDictionary<Int64, TFileFacts>;
+    FWritten: TDictionary<Int64, TWritten>;
     FAliases: TDictionary<string, TArray<TAlias>>;
     FUnits: TDictionary<string, Boolean>;   // unit names of the index and their endings after each dot
     FOwners: TDictionary<Int64, string>;    // a type declared in another type -> the owner's name; '' for the others
@@ -76,6 +83,8 @@ type
     function IsIndexed(const AUse: TUse): Boolean;
     function Reaches(const ASite: TAncestorSite; AFileId: Int64; AIsPrivate: Boolean): Boolean;
     function HasUnknownUnit(const ASite: TAncestorSite): Boolean;
+    function WrittenOf(AFileId: Int64): TWritten;
+    function MayBeSwitchedOff(const ASite: TAncestorSite; const AUnit: string): Boolean;
     function ByQualifier(const ASite: TAncestorSite; const AUnit, AOwner: string; out ASight: TAncestorSight): Boolean;
     function ByAlias(const ASite: TAncestorSite; const AType: TSymbol; const AUnit: string; out ASight: TAncestorSight): Boolean;
   public
@@ -106,6 +115,8 @@ implementation
 uses
   System.SysUtils
   , System.StrUtils
+  , System.IOUtils
+  , FireDAC.Stan.Param
   ;
 
 const
@@ -114,6 +125,8 @@ const
   SECTION_IMPLEMENTATION = 'implementation';
   SYSTEM_UNIT = 'system';
   P_ID = 'id';
+  SQL_PATH = 'SELECT path FROM files WHERE id = :id AND EXISTS (SELECT 1 FROM pp_directives p WHERE p.file_id = files.id ' +
+    'AND p.directive IN (''if'', ''ifdef'', ''ifndef'', ''ifopt'', ''i'', ''include''))';
   P_NAME = 'n';
   SQL_UNIT_OF = 'SELECT LOWER(name) FROM symbols WHERE file_id = :id AND kind IN (''unit'', ''program'') ORDER BY id LIMIT 1';
   SQL_USES = 'SELECT LOWER(unit_name), COALESCE(target_file_id, 0), section FROM unit_uses WHERE file_id = :id';
@@ -170,6 +183,7 @@ begin
   inherited Create;
   FConnection:= AConnection;
   FFiles:= TDictionary<Int64, TFileFacts>.Create;
+  FWritten:= TDictionary<Int64, TWritten>.Create;
   FAliases:= TDictionary<string, TArray<TAlias>>.Create;
   FOwners:= TDictionary<Int64, string>.Create;
 end;
@@ -179,6 +193,7 @@ begin
   FOwners.Free;
   FUnits.Free;
   FAliases.Free;
+  FWritten.Free;
   FFiles.Free;
   inherited Destroy;
 end;
@@ -307,6 +322,100 @@ begin
   Result:= False;
 end;
 
+{ Reads every uses clause of a unit's source, all branches of a conditional together. AComplete = False: one of them has
+  an include file. One pass over the text: a library has 80 MB of units with conditionals. }
+procedure ReadUses(const AText: string; var APublic, APrivate: TArray<string>; out AComplete: Boolean);
+const
+  WORD_CHARS = ['A'..'Z', 'a'..'z', '0'..'9', '_', DOT];
+var
+  LPos: Integer;
+
+  { Moves behind the closing mark of a comment and returns what the comment holds. }
+  function Skipped(ALead: Integer; const AEnd: string): string;
+  begin
+    var LEnd: Integer:= PosEx(AEnd, AText, LPos + ALead);
+    if LEnd = 0 then LEnd:= AText.Length + 1;
+    Result:= Copy(AText, LPos + ALead, if AText[LPos + ALead - 1] = '/' then 0 else LEnd - LPos - ALead);
+    LPos:= LEnd + AEnd.Length;
+  end;
+
+  function IsInclude(const AComment: string): Boolean;
+  begin
+    Result:= StartsText('$I ', AComment) or StartsText('$INCLUDE ', AComment);
+  end;
+
+begin
+  AComplete:= True;
+  LPos:= 1;
+  var LInUses: Boolean:= False;
+  var LIsPrivate: Boolean:= False;
+  while LPos <= AText.Length do
+  begin
+    var LNext: Char:= if LPos < AText.Length then AText[LPos + 1] else #0;
+    case AText[LPos] of
+      '{': if IsInclude(Skipped(1, '}')) and LInUses then AComplete:= False;
+      '(':
+        if LNext <> '*' then
+          Inc(LPos)
+        else if IsInclude(Skipped(2, '*)')) and LInUses then
+          AComplete:= False;
+      '/': if LNext = '/' then Skipped(2, #10) else Inc(LPos);
+      '''': Skipped(1, '''');
+      ';':
+        begin
+          LInUses:= False;
+          Inc(LPos);
+        end;
+      'A'..'Z', 'a'..'z', '_':
+        begin
+          var LStart: Integer:= LPos;
+          while (LPos <= AText.Length) and CharInSet(AText[LPos], WORD_CHARS) do Inc(LPos);
+          var LWord: string:= LowerCase(Copy(AText, LStart, LPos - LStart));
+          if LWord = SECTION_IMPLEMENTATION then
+            LIsPrivate:= True
+          else if LWord = 'uses' then
+            LInUses:= True
+          else if LInUses and LIsPrivate then
+            APrivate:= APrivate + [LWord]
+          else if LInUses then
+            APublic:= APublic + [LWord];
+        end;
+    else
+      Inc(LPos);
+    end;
+  end;
+end;
+
+{ The index keeps the uses of the active branches only, so the source has to say what the others name. }
+function TAncestorScope.WrittenOf(AFileId: Int64): TWritten;
+begin
+  if FWritten.TryGetValue(AFileId, Result) then Exit;
+  Result:= Default(TWritten);
+  var LQuery: TFDQuery:= Query(SQL_PATH);
+  try
+    LQuery.ParamByName(P_ID).AsLargeInt:= AFileId;
+    LQuery.Open;
+    { no row: the file has no conditional, so the index already holds every unit it names }
+    if LQuery.Eof then
+      Result.IsKnown:= True
+    else if TFile.Exists(LQuery.Fields[0].AsString) then
+      ReadUses(TEncoding.ANSI.GetString(TFile.ReadAllBytes(LQuery.Fields[0].AsString)), Result.Public_, Result.Private_, Result.IsKnown);
+  finally
+    LQuery.Free;
+  end;
+  FWritten.Add(AFileId, Result);
+end;
+{ True when the site's uses clauses name AUnit in a branch that is off, or when that cannot be read. }
+function TAncestorScope.MayBeSwitchedOff(const ASite: TAncestorSite; const AUnit: string): Boolean;
+begin
+  var LWritten: TWritten:= WrittenOf(ASite.FileId);
+  Result:= not LWritten.IsKnown;
+  var LNames: TArray<string>:= LWritten.Public_;
+  if not SameText(ASite.Section, SECTION_INTERFACE) then LNames:= LNames + LWritten.Private_;
+  for var LName: string in LNames do
+    Result:= Result or NamesUnit(LName, AUnit);
+end;
+
 { What the written qualifier says; False when there is none, or when it names the owner of a nested type. }
 function TAncestorScope.ByQualifier(const ASite: TAncestorSite; const AUnit, AOwner: string; out ASight: TAncestorSight): Boolean;
 begin
@@ -353,9 +462,11 @@ begin
   var LOwner: string:= OwnerOf(AType);
   if ByQualifier(ASite, LUnit, LOwner, Result) then Exit;
   if Reaches(ASite, AType.FileId, SameText(AType.Section, SECTION_IMPLEMENTATION)) then Exit(asVisible);
+  { no uses clause reaches the implementation section of another unit }
+  if SameText(AType.Section, SECTION_IMPLEMENTATION) then Exit(asInvisible);
   if (LOwner <> '') and ASite.IsNested then Exit(asUnknown);
   if ByAlias(ASite, AType, LUnit, Result) then Exit;
-  Result:= if HasUnknownUnit(ASite) then asUnknown else asInvisible;
+  Result:= if HasUnknownUnit(ASite) or MayBeSwitchedOff(ASite, LUnit) then asUnknown else asInvisible;
 end;
 
 function TAncestorScope.Visible(const ASite: TAncestorSite; const ATypes: TArray<TSymbol>; out AUnknown: Integer): TArray<TSymbol>;

@@ -2,7 +2,7 @@ unit DLT.V280ancscope28.Ancestors;
 
 /// <summary>2.8 SILENT28. `class(TForm)` in a unit that uses Vcl.Forms is no child of a TForm in a unit it never names, even
 /// when that is the only TForm of the index; and `TButton = class(Vcl.StdCtrls.TButton)` is not its own ancestor.</summary>
-/// <remarks>RED on 2.7.0: form, own_name, wrong_unit, one_of_two, hidden, too_early, and the late_ checks. Category v280ancscope28.</remarks>
+/// <remarks>RED on 2.7.0: form, own_name, wrong_unit, one_of_two, hidden, too_early, other_switch, late_form and late_own_name. Category v280ancscope28.</remarks>
 
 interface
 
@@ -82,6 +82,9 @@ begin
     CheckStored('private_uses', 'AsMain.TLateEnough', 'AsStrange.TNear');
     { VendorGrids is in no index: it may rename the class, so the entry stays bound as before }
     CheckStored('unknown_unit', 'AsVendor.TVendorChild', 'AsStrange.TWidget');
+    { the uses clause names AsStrange in a branch that is off: no proof, so it stays bound }
+    CheckStored('switched_off', 'AsSwitched.TSwitchedChild', 'AsStrange.TNear');
+    CheckStored('other_switch', 'AsOtherSwitch.TOtherChild', OPEN_ENTRY);
     CheckLate('late_form', 'TMainForm', '(?s)"name": *"TForm".*?"resolved": *false');
     CheckLate('late_own_name', 'TButton', '(?s)"ancestors".*?"name": *"TButton".*?"resolved": *false');
     CheckLate('late_own_base', 'TOwn', '(?s)"name": *"TOwnBase".*?"resolved": *true');
@@ -103,6 +106,6 @@ end;
 initialization
   TC4Registry.Add('V280ancscope28Check', [
     'form', 'own_name', 'same_unit', 'own_base', 'short_unit_name', 'qualified', 'wrong_unit', 'nested', 'alias', 'one_of_two', 'hidden',
-    'too_early', 'private_uses', 'unknown_unit', 'late_form', 'late_own_name', 'late_own_base']);
+    'too_early', 'private_uses', 'unknown_unit', 'switched_off', 'other_switch', 'late_form', 'late_own_name', 'late_own_base']);
 
 end.

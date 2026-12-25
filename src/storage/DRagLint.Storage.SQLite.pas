@@ -26154,7 +26154,7 @@ begin
       raise;
     end;
     ResolveLog(Format('ancestry   %d/%d edge(s) bound to a symbol, %d candidate name(s), %d out of reach of their unit, ' +
-      '%d bound with a used unit in no index  [%.1fs]', [EdgeBound, EdgeRows, NameToCands.Count, EdgeRefused, EdgeUnsure, ResolveSecs(T0)]));
+      '%d bound without proof (a used unit in no index or in a branch that is off)  [%.1fs]', [EdgeBound, EdgeRows, NameToCands.Count, EdgeRefused, EdgeUnsure, ResolveSecs(T0)]));
   finally
     QIns.Free;
     Q.Free;
