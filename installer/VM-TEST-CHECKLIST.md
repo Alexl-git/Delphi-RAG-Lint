@@ -120,6 +120,19 @@ reg export HKCU\Software C:\setup\before-hkcu.reg /y
     key; only Windows' own changes. The Start menu group **drag-lint** is gone.
     If the first line is `True`, list what is left in the folder.
 
+## Pass A2 -- selection types and foreign parts (revert the snapshot, repeat step 0)
+
+- [ ] On this VM (no RAD Studio) the components page preselects **No RAD Studio 13**, and no IDE plugin is ticked.
+- [ ] *Full installation* and *Custom* are offered; choosing Full leaves the plugin lines disabled.
+- [ ] With the WebView2 Runtime present its line reads "already installed" and cannot be ticked.
+- [ ] The ready page lists the optional parts not found (Firebird client, BDE, Git) with their pages.
+- [ ] Without VS Code: one message naming `vscode\drag-lint.vsix`; the file is there.
+- [ ] With VS Code installed first: `code --list-extensions` shows `drag-lint.drag-lint`; open a `.pas`
+      file in VS Code and the drag-lint language server starts from the installed engine
+      (`%LOCALAPPDATA%\drag-lint\installed-engine` names `<install>\bin\drag-lint.exe`).
+- [ ] After uninstall the extension and `installed-engine` are gone.
+- [ ] If a VM without the WebView2 Runtime can be had: tick it, watch it install, open a chart.
+
 ## Pass B -- "All users" (revert the snapshot, repeat step 0)
 
 1. Run setup, choose **Install for all users**; Windows asks for admin rights.

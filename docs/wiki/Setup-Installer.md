@@ -30,6 +30,16 @@ not yours -- install *Just for me* from your own account instead.
 | IDE plugin (32-bit IDE / 64-bit IDE) | the `drag-lint` menu in RAD Studio 13 |
 | YADF formatter | `YADF.exe` and `YADFSetup.exe` (its settings editor) |
 | YADF IDE plugin (32-bit IDE / 64-bit IDE) | YADF's RAD Studio menu and Options page |
+| VS Code extension | installed through `code` when VS Code is there; else the file `vscode\drag-lint.vsix` stays in the install folder, and in VS Code **Extensions: Install from VSIX...** installs it |
+| WebView2 Runtime | offered only when it is missing: Microsoft's bootstrapper, shipped in the setup, downloads and installs it from Microsoft. Windows 11 has it already |
+
+**Selection types:** *Full installation*, *No RAD Studio 13 (Delphi 5 to 12, VS Code, AI tools)* -- everything but the
+IDE plugins, preselected on a first install when no RAD Studio 13 is found -- and *Custom*.
+
+**Not in the setup** (the last page before installing names those not found, with the download page): the Firebird
+client (only for reading a live Firebird database), the Borland Database Engine (only for Paradox tables) and Git (only
+for change history). VS Code, RAD Studio and other editors are yours; see `licenses\THIRD-PARTY-NOTICES.txt` in the
+install folder.
 
 An IDE plugin is offered only for an IDE that is actually installed: on a
 machine without RAD Studio 13 those lines are greyed out and say why. A BPL
