@@ -81,7 +81,9 @@ const
   SQL_UNBOUND =
     'SELECT lower(r.name_text), COALESCE(r.enclosing_symbol_id, 0), r.start_line, r.start_col FROM refs r ' +
     'LEFT JOIN call_edges ce ON ce.ref_id = r.id ' +
-    'WHERE r.kind = ''call'' AND ce.ref_id IS NULL AND COALESCE(r.external_target, '''') = ''''';
+    'WHERE r.kind IN (''call'', ''member-access'', ''read'') AND r.symbol_id IS NULL AND ce.ref_id IS NULL ' +
+    'AND COALESCE(r.external_target, '''') = '''' ' +
+    'AND lower(r.name_text) IN (SELECT lower(name) FROM symbols WHERE kind IN (''procedure'', ''function'', ''method'', ''constructor'', ''destructor''))';
   SQL_BASES = 'SELECT impl_symbol_id, base_symbol_id FROM dispatch_edges';
   SQL_ADDRESS_TAKEN = 'SELECT DISTINCT target_symbol_id FROM indirect_edges WHERE target_symbol_id IS NOT NULL';
 
