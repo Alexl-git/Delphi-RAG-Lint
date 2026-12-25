@@ -19,6 +19,7 @@ uses
   Vcl.Menus,
   Vcl.StdCtrls,
   DRagLint.Console.Model,
+  DRagLint.Console.ChartsTab,
   DRagLint.Console.McpTab,
   DRagLint.Console.SettingsTab,
   DRagLint.Console.Runner,
@@ -66,6 +67,7 @@ type
     tmrPoll: TTimer;
     pcMain: TPageControl;
     tsCommands: TTabSheet;
+    tsCharts: TTabSheet;
     tsSettings: TTabSheet;
     tsMcp: TTabSheet;
     mnuMain: TMainMenu;
@@ -101,6 +103,8 @@ type
     FStateFile: string;
     FSettingsTab: TDLSettingsTab;
     FMcpTab: TDLMcpTab;
+    FChartsTab: TDLChartsTab;
+    FShow: string;
     FState: string;
     FCommandsFile: string;
     FSaveTo: string;
@@ -112,6 +116,10 @@ type
     procedure RememberProject(const pProject: string);
     procedure CommandRun(const pText: string);
     procedure LoadEngine;
+    procedure ConfigureTabs;
+    procedure ShowPage(const pPage: string);
+    procedure ShowRequest(const pCommand: string);
+    procedure ShowWaiting;
     procedure Ask(const pArgs: string; const pOnAnswer: TProc<Integer, string>);
     procedure OpenProject;
     procedure ProjectOpenRequested(pSender: TObject);
@@ -145,6 +153,7 @@ uses
   DRagLint.Console.History,
   DRagLint.Console.HostContext,
   DRagLint.Console.OpenAt,
+  DRagLint.Console.Show,
   DRagLint.Console.Ui,
   DRagLint.UI.Theme,
   DragLint.Plugin.HostContext;
@@ -159,6 +168,8 @@ const
   SWITCH_URL_LOG = '--url-log';
   SWITCH_OPEN_LOG = '--open-log';
   SWITCH_OPEN_WITH = '--open-with';
+  SWITCH_SHOW = '--show';
+  SWITCH_VIEW_HOST = '--view-host';
   PROP_MAIN = 'MainForm';
 
 { TDLQuestion }
@@ -194,6 +205,9 @@ begin
   FQuestions := TObjectList<TDLQuestion>.Create(True);
   { R18: the plugin's option frames see the project in the project bar as the active project }
   DLSetHostContext(TDLConsoleHostContext.Create(function: string begin Result := ProjectBar.Project; end));
+  FChartsTab := TDLChartsTab.CreateIn(tsCharts);
+  FChartsTab.Align := alClient;
+  FChartsTab.OnStatus := RunStatus;
   ReadSwitches;
   SetTestNames(FTestNames);
   FSettingsTab := TDLSettingsTab.CreateIn(tsSettings);
@@ -212,9 +226,11 @@ begin
   RunPanel.OnStatus := RunStatus;
   RunPanel.OnCommandRun := CommandRun;
   RunPanel.OnAlwaysRunChanged := RememberAlwaysRunWrites;
+  RunPanel.OnPage := ShowPage;
   LoadState;
   ShowAlwaysRunWrites(AlwaysRunWrites(FState));
   RunPanel.SaveTarget := FSaveTo;
+  FChartsTab.SaveTarget := FSaveTo;
   if FTestNames then
   begin
     MarkTree(Self);
@@ -224,7 +240,9 @@ begin
   end;
   LoadEngine;
   if ProjectBar.Project <> '' then
-    OpenProject;
+    OpenProject
+  else
+    ShowWaiting;
   { last: a driver that finds the main form finds every control marked }
   MarkForTest(Self, PROP_MAIN);
 end;
@@ -258,7 +276,11 @@ begin
     else if SameText(ParamStr(I - 1), SWITCH_OPEN_LOG) then
       SetOpenLog(ParamStr(I))
     else if SameText(ParamStr(I - 1), SWITCH_OPEN_WITH) then
-      SetOpenCommand(ParamStr(I));
+      SetOpenCommand(ParamStr(I))
+    else if SameText(ParamStr(I - 1), SWITCH_VIEW_HOST) then
+      FChartsTab.ViewHostHint := ParamStr(I)
+    else if SameText(ParamStr(I - 1), SWITCH_SHOW) then
+      FShow := ParamStr(I);
 end;
 
 { What the window remembers: the file of --state, else the user's own; a test run (--test-names) without --state keeps nothing,
@@ -355,7 +377,7 @@ var
 begin
   FEngine := LocateEngine(FEngineHint, TPath.GetDirectoryName(ParamStr(0)), Tried);
   RunPanel.Engine := FEngine;
-  FMcpTab.Configure(FEngine, ProjectBar.Db);
+  ConfigureTabs;
   if FEngine = '' then
     ProjectBar.EngineText := 'engine not found; tried: ' + string.Join('; ', Tried)
   else
@@ -408,6 +430,7 @@ begin
   if not TFile.Exists(Project) then
   begin
     lblStatus.Caption := 'project not found: ' + Project;
+    ShowWaiting;
     Exit;
   end;
   if FEngine = '' then
@@ -432,7 +455,58 @@ begin
       RememberProject(Project);
       lblStatus.Caption := if TFile.Exists(Db) then 'project opened'
         else 'project opened; its index does not exist yet: run index --project';
+      ConfigureTabs;
+      ShowWaiting;
     end);
+end;
+
+procedure TDLConsoleForm.ConfigureTabs;
+begin
+  FMcpTab.Configure(FEngine, ProjectBar.Db);
+  FChartsTab.Configure(FEngine, ProjectBar.Project, ProjectBar.Db);
+end;
+
+procedure TDLConsoleForm.ShowPage(const pPage: string);
+begin
+  pcMain.ActivePage := tsCharts;
+  FChartsTab.ShowPage(pPage, TPath.GetFileNameWithoutExtension(pPage));
+end;
+
+{ The command of --show waits until the project's database is known, then runs once. }
+procedure TDLConsoleForm.ShowWaiting;
+var
+  Command: string;
+begin
+  Command := FShow;
+  FShow := '';
+  if Command <> '' then
+    ShowRequest(Command);
+end;
+
+{ "Show this": another program names a command, nobody clicks Run. So only a command that reads is run (PlanShow), and its
+  line stands in the window before it starts. A refused one is put into the command line, where the user can judge it. }
+procedure TDLConsoleForm.ShowRequest(const pCommand: string);
+var
+  Plan: TDLShowPlan;
+begin
+  Plan := PlanShow(pCommand, Trim(ProjectBar.Project), Trim(ProjectBar.Db));
+  if Plan.Refusal <> '' then
+  begin
+    pcMain.ActivePage := tsCommands;
+    RunPanel.CommandText := pCommand;
+    lblStatus.Caption := 'not run: ' + Plan.Refusal;
+  end
+  else if Plan.View = svChart then
+  begin
+    pcMain.ActivePage := tsCharts;
+    FChartsTab.RunAsk(Plan.Args);
+  end
+  else
+  begin
+    pcMain.ActivePage := tsCommands;
+    if not RunPanel.RunText('drag-lint ' + Plan.Args) then
+      lblStatus.Caption := 'not run: a command is still running, or there is no engine';
+  end;
 end;
 
 procedure TDLConsoleForm.ReloadEngine(pSender: TObject);
@@ -444,7 +518,7 @@ end;
 procedure TDLConsoleForm.DbChanged(pSender: TObject);
 begin
   ParamForm.RefreshDefaults(ProjectBar.Project, ProjectBar.Db);
-  FMcpTab.Configure(FEngine, ProjectBar.Db);
+  ConfigureTabs;
 end;
 
 procedure TDLConsoleForm.CommandPicked(pSender: TObject; pIndex: Integer);

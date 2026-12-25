@@ -9,6 +9,8 @@ program dl_console;
   instead of the one beside the engine, addresses of the "?" buttons written to a file instead of opening a browser).
   --open-with "<cmd FILE LINE>" (FILE and LINE written as placeholders in curly braces) is the editor a double click on a row of a --json list opens (default: the shells open verb, no line);
   --open-log <file> appends file:line there instead (GUI tests).
+  --show "<drag-lint command>" runs a command that only reads and shows its answer in the right tab (DRagLint.Console.Show);
+  --view-host <drag-lint-view.exe> takes that chart viewer instead of the one beside the console or the engine.
   --test-names marks every control with the window property 'dl:<name>' for the GUI tests; it also turns the EurekaLog
   error dialog off (the report is written, the process ends with exit code 3).
   Error reports (EurekaLog, DRagLint.Console.ErrorReport): %LOCALAPPDATA%\drag-lint\logs\dl-console-<yyyymmdd>.el, or the folder of
@@ -65,7 +67,16 @@ uses
   DRagLint.Console.ParamForm in 'DRagLint.Console.ParamForm.pas' {DLParamForm: TFrame},
   DRagLint.Console.RunPanel in 'DRagLint.Console.RunPanel.pas' {DLRunPanel: TFrame},
   DRagLint.Console.Results in 'DRagLint.Console.Results.pas',
+  DRagLint.Charts.DocInsight in '..\..\charts\DRagLint.Charts.DocInsight.pas',
+  DragLint.Plugin.CmdQuote in '..\..\delphi-plugin\DragLint.Plugin.CmdQuote.pas',
+  DragLint.Plugin.ThemeHook in '..\..\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
+  DragLint.Plugin.OpenSourcePath in '..\..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas',
+  DragLint.Plugin.ReportText in '..\..\delphi-plugin\DragLint.Plugin.ReportText.pas',
+  DragLint.Plugin.ChartHost in '..\..\delphi-plugin\DragLint.Plugin.ChartHost.pas',
+  DragLint.Plugin.ChartView in '..\..\delphi-plugin\DragLint.Plugin.ChartView.pas',
   DRagLint.Console.OpenAt in 'DRagLint.Console.OpenAt.pas',
+  DRagLint.Console.Show in 'DRagLint.Console.Show.pas',
+  DRagLint.Console.ChartsTab in 'DRagLint.Console.ChartsTab.pas',
   DRagLint.Console.MainForm in 'DRagLint.Console.MainForm.pas' {DLConsoleForm};
 
 {$R 'dl-console-app.res'}

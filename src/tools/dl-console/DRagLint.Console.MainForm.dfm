@@ -93,13 +93,17 @@ object DLConsoleForm: TDLConsoleForm
         end
       end
     end
+    object tsCharts: TTabSheet
+      Caption = 'Charts'
+      ImageIndex = 1
+    end
     object tsSettings: TTabSheet
       Caption = 'Settings'
-      ImageIndex = 1
+      ImageIndex = 2
     end
     object tsMcp: TTabSheet
       Caption = 'MCP tools'
-      ImageIndex = 2
+      ImageIndex = 3
     end
   end
   object lblStatus: TStaticText

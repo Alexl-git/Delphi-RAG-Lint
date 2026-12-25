@@ -6,9 +6,9 @@
   "status": "experimental",
   "since": "1.70.0-alpha",
   "summary": "Runs every drag-lint command from a stand-alone window, without the IDE plugin",
-  "intro": "Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all) and do not want to type command lines. dl-console.exe opens a project, finds its index database, lists every command of the engine in use with one field per parameter, shows the exact command line, runs it while the window stays usable, and can cancel it. communities with --json lists its groups (id, size, cohesion, label); a graph run with --interactive and --output opens the page it wrote in the default browser.",
+  "intro": "Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all). dl-console.exe opens a project, finds its index, lists every command of the engine with one field per parameter, shows the exact command line, runs it and can cancel it. The Charts tab shows the chart questions of the Reports menu and the project pages, with back, forward, recentre, click to source and save as SVG, PNG, PDF or HTML. The --show switch lets another program put the answer of a command that only reads on the screen.",
   "help": {
-    "what": "`dl-console.exe` is a stand-alone window that runs every drag-lint command without the IDE plugin. You open a project, it finds the index database, lists every command of the engine in use with one field per parameter, runs the one you pick and shows its output. It has pages for the engine settings and the IDE options.",
+    "what": "`dl-console.exe` is a stand-alone window that runs every drag-lint command without the IDE plugin. You open a project, it finds the index database, lists every command of the engine in use with one field per parameter, runs the one you pick and shows its output. A Charts tab draws the same charts as the IDE plugin. It has pages for the engine settings and the IDE options.",
     "when": "Use it when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all) or do not want to type command lines. It is also the quickest way to try a verb and see which flags it takes.",
     "example": "Start dl-console.exe, choose File > Open project and pick `Shop.dproj`; the database field fills with `_D-RAG\\Shop.sqlite`. Select the command `callgraph` in the list, enter `Orders.TOrder.Post` in the qname field and press Run: the call tree appears in the output pane, and the command line that was run is shown above it so you can reuse it in a script."
   },
@@ -23,6 +23,9 @@
   "questions": [
     {
       "ask": "How do I use drag-lint without an IDE in the stand-alone console window?"
+    },
+    {
+      "ask": "How do I see drag-lint charts without the IDE plugin?"
     }
   ],
   "notes": "Built by build\\build_dl_console.bat; shipped in the win64 release zip and the installer (component console, Start menu entry) as of 1.70 (the entry's since stays at the last CHANGELOG heading until 1.70 has one), together with features\\generated\\console-commands.json.",
@@ -32,9 +35,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-24",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.6.0",
     "surfaceHash": "84a4a3fd84a6edf8077fb646799d9ef9bcc0be36bc638768c356cf9009648ff4"
   }
 }
