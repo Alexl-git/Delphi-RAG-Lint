@@ -102,7 +102,8 @@ const
   CMP_OTA_NOTIFIER_RULE = 'ota-notifier-not-removed';
   /// <summary>The existing rule this lane widens in place (RefTypeRules owns it).</summary>
   /// <remarks>Two shapes the host does not see: Supports(X, IID, Intf) where X's static type
-  /// (index) descends from TComponent and the class does not count references itself; and a
+  /// (index) descends from TComponent, the class does not count references itself and Intf outlives the
+  /// routine (2.8: a local variable is silent); and a
   /// component freed (Free, DisposeOf, FreeAndNil) while a LOCAL interface variable still holds
   /// it -- the variable is released at the end of the routine and touches the freed object.
   /// The second shape is fired at the free and needs no index when the declared types decide.</remarks>
@@ -1337,6 +1338,21 @@ end;
 procedure TCmpRun.CheckSupportsHolder;
 var
   Leaf: string;
+
+  { a local is gone when the routine ends; a component freed before that is the business of CheckFreeWhileHeld }
+  function IsLocalVariable(const AHolder: TTSNode): Boolean;
+  begin
+    var D: TTSNode:= EnclosingDef(AHolder);
+    if D.IsNull or (AHolder.NodeType <> 'identifier') then Exit(False);
+    var Locals: TDictionary<string, string>:= DeclaredTypes(D, False);
+    try
+      Result:= Locals.ContainsKey(Low(AHolder));
+    finally
+      Locals.Free;
+    end;
+    if not Result then Result:= TRegEx.IsMatch(Txt(D), '\bvar\s+' + TRegEx.Escape(Txt(AHolder)) + '\s*:[^;]*;', [roIgnoreCase]);
+  end;
+
 begin
   if (Reader = nil) or not Reader.Ready then Exit;
   for var Call: TTSNode in FCalls do
@@ -1355,6 +1371,7 @@ begin
     else if Reader.TypeLeafOf(X, Leaf) then Leaf:= LowerCase(CmpLeaf(Leaf))
     else Continue;
     if (Leaf = '') or (not IsKindOf(Leaf, BASE_COMPONENT)) or OwnsRefCount(Leaf) then Continue;
+    if IsLocalVariable(Args[2]) then Continue;
     Emit(CMP_INTERFACE_HOLDER_HOST, SEV_WARNING,
       Format('Supports stores %s, a %s, in interface %s: TComponent does not count references, so %s keeps nothing ' +
         'alive and dangles once the component is freed', [Txt(X), Leaf, Txt(Args[2]), Txt(Args[2])]),

@@ -104,18 +104,33 @@ type
     [TestCase('equals: a virtual Equals with its own parameter type', 'equals-without-gethashcode,p28c_rules,uSame.pas,1')]
     [TestCase('format: declared parameters and literal numbers', 'format-specifier-type-mismatch,p28c_rules,uSpecifiers.pas,4')]
     [TestCase('event call: a guard function named Has..Handler', 'event-call-without-assigned,p28c_rules,uHandlers.pas,1')]
-    [TestCase('float equality: a value that means none', 'float-equality-comparison,p28c_rules,uSentinel.pas,1')]
+    [TestCase('float equality: a value that means none', 'float-equality-comparison,p28c_rules,uSentinel.pas,2')]
     [TestCase('encoding: a cast to a picture type', 'default-encoding-io,p28c_rules,uPicture.pas,1')]
     [TestCase('inherited: the own method is called as well', 'inherited-wrong-method,p28c_rules,uOverrides.pas,1')]
     [TestCase('abstract method: a class helper', 'abstract-method-not-overridden,p28c_rules,uHelper.pas,1')]
-    [TestCase('boolean expression: arithmetic on bits', 'boolean-expression-complexity,p28c_rules,uBits.pas,1')]
+    [TestCase('boolean expression: arithmetic on bits', 'boolean-expression-complexity,p28c_rules,uBits.pas,2')]
     [TestCase('for bound: the address of storage behind a pointer', 'for-bound-modified-in-body,p28c_rules,uBounds.pas,1')]
-    [TestCase('discarded result: a container changes, an empty hook', 'discarded-effect-free-result,p28c_rules,uHooks.pas,1')]
+    [TestCase('discarded result: a container changes, an empty hook', 'discarded-effect-free-result,p28c_rules,uHooks.pas,2')]
     [TestCase('address of a local: a typed constant, the head of a list', 'address-of-local-returned,p28c_rules,uAddress.pas,1')]
     [TestCase('const string: the own Insert of a class', 'const-string-param-mutated,p28c_rules,uProps.pas,1')]
     [TestCase('cookie: an own class TCookie', 'cookie-without-secure,p28c_rules,uRich.pas,0')]
     [TestCase('cookie: a response cookie', 'cookie-without-secure,p28c_rules,uSession.pas,1')]
     [TestCase('critical section: the constructor of a guard', 'criticalsection-not-released,p28c_rules,uGuard.pas,1')]
+    [TestCase('begin and end: four forms that need no finally', 'begin-end-pair-not-in-finally,p28c_rules,uPairClasses.pas,2')]
+    [TestCase('dictionary: an own array type', 'dictionary-get-without-check,p28c_rules,uOwnDictionary.pas,0')]
+    [TestCase('dictionary: a key that is registered', 'dictionary-get-without-check,p28c_rules,uKeyList.pas,1')]
+    [TestCase('empty body: a class with a forward declaration', 'empty-procedure-body,p28c_rules,uForward.pas,1')]
+    [TestCase('interface holder: a local variable', 'interface-holder-of-non-refcounted,p28c_rules,uHeldLong.pas,1')]
+    [TestCase('bare except: a helper that raises', 'bare-except,p28c_rules,uRaisesOn.pas,1')]
+    [TestCase('checks off between PUSHOPT and POPOPT', 'checks-disabled-directive,p28c_rules,uSwitches.pas,1')]
+    [TestCase('empty loop: work without parentheses', 'empty-loop-body,p28c_rules,uDrains.pas,2')]
+    [TestCase('identity: parts of a number, lists, corners', 'identity-op,p28c_rules,uRows.pas,1')]
+    [TestCase('is prefix: criteria and COM methods', 'is-prefix-not-boolean,p28c_rules,uAnswers.pas,2')]
+    [TestCase('credential: tables of names', 'hardcoded-credential,p28c_rules,uNames.pas,2')]
+    [TestCase('index result: tested by the same question', 'indexof-result-unchecked,p28c_rules,uListed.pas,1')]
+    [TestCase('empty handler: EAbort', 'empty-on-handler,p28c_rules,uQuietAbort.pas,1')]
+    [TestCase('first character: text that is never empty', 'first-char-address,p28c_rules,uFirstChar.pas,1')]
+    [TestCase('loop counter: length of a short string', 'loop-var-too-narrow,p28c_rules,uShortText.pas,1')]
     procedure HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
     /// <summary>The finding lines of a rule in a form file.</summary>
     /// <param name="pRule">Rule id.</param>
@@ -197,6 +212,7 @@ end;
 // positive-control: classname-string-compare, filename-compare-case, loop-var-too-narrow, empty-loop-body, hardcoded-credential, hardcoded-ip-address, identity-op, ifthen-both-branches
 // positive-control: indexof-result-unchecked, global-formatsettings-modified, is-prefix-not-boolean, compiler-magic-comments, checks-disabled-directive, empty-procedure-body, empty-db-password, bare-except
 // positive-control: case-with-too-few-branches, boolean-expression-complexity, component-fixed-pixels, control-fixed-bounds, confusable-identifier, local-field-prefix, local-shadows-field, default-encoding-io, event-call-without-assigned, free-of-parameter, float-equality-comparison, function-result-not-set, abstract-method-not-overridden, abstract-method-instantiation, argument-narrows, hides-ancestor-virtual, interface-reference-cycle
+// positive-control: begin-end-pair-not-in-finally, dictionary-get-without-check, interface-holder-of-non-refcounted
 // positive-control: is-always-true, infinite-loop-no-exit, for-bound-modified-in-body, const-string-param-mutated, enum-bare-read-scoped, inherited-wrong-method, function-name-reads-itself, constant-index-out-of-range, address-of-local-returned, format-argument-count, inherited-called-twice, criticalsection-not-released, free-of-owned-item, freeonterminate-then-wait, createprocess-readonly-commandline, loop-condition-invariant, cookie-without-secure
 procedure TDLTV280Prec28ATest.HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
 begin

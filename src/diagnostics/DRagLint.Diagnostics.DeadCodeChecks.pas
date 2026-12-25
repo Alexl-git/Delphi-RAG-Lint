@@ -2006,13 +2006,14 @@ var
   end;
 
   { boolean-expression-complexity (2.8): True for and / or / xor on numbers, as in a hash function: no comparison in the whole
-    expression, and it shifts, uses a hexadecimal mask or joins with xor three times. }
+    expression and no word of a truth value (Boolean(C1 xor C2) and ..), and it shifts, uses a hexadecimal mask or joins
+    with xor three times. }
   function IsBitArithmetic(const N: TTSNode): Boolean;
   begin
     var Top: TTSNode:= N;
     while (not Top.Parent.IsNull) and MatchStr(Top.Parent.NodeType, ['exprBinary', 'exprParens', 'exprUnary']) do Top:= Top.Parent;
     var Txt: string:= NodeStr(Top);
-    Result:= not TRegEx.IsMatch(Txt, '[<>=]') and TRegEx.IsMatch(Txt, '\b(?:shl|shr)\b|\$[0-9a-f]|(?:\bxor\b.*?){3}', [roIgnoreCase, roSingleLine]);
+    Result:= not TRegEx.IsMatch(Txt, '[<>=]|\b(?:Boolean|Assigned|Odd|True|False|is|in)\b', [roIgnoreCase]) and TRegEx.IsMatch(Txt, '\b(?:shl|shr)\b|\$[0-9a-f]|(?:\bxor\b.*?){3}', [roIgnoreCase, roSingleLine]);
   end;
 
   { boolean-expression-complexity (2.8): True for a flat list, one operator (all `and`, or all `or`) over operands of one shape:

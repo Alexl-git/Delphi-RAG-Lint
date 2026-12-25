@@ -4,6 +4,7 @@ interface
 
 function Mix(pA, pB, pC, pD: Cardinal): Cardinal;
 function Allowed(pA, pB, pC, pD: Boolean; pFlags: Cardinal): Boolean;
+function Differs(pA, pB, pC, pD: Cardinal): Boolean;
 
 implementation
 
@@ -16,6 +17,11 @@ end;
 function Allowed(pA, pB, pC, pD: Boolean; pFlags: Cardinal): Boolean;
 begin
   Result := (pA and not pB) or (pC and (pD or pA)) or ((pFlags and $10) <> 0); // HIT
+end;
+
+function Differs(pA, pB, pC, pD: Cardinal): Boolean;
+begin
+  Result := not (Boolean(pA xor pB) and Boolean(pA xor pC) and Boolean(pA xor pD)); // HIT
 end;
 
 end.

@@ -3830,12 +3830,22 @@ var
     Result:= True;
   end;
 
-  { 2.8: a value that says 'none' (NullDate, NoValue, InvalidNumber, -1): it is stored and compared, never computed. }
-  function OperandIsMarkValue(const N: TTSNode): Boolean;
+  { 2.8: a value that says 'none' (NullDate, NoValue, InvalidNumber): it is stored and compared, never computed. -1 is one
+    where the routine declares AOther as a date or gives it that value itself; Slope = -1 compares a computed number. }
+  function OperandIsMarkValue(const N, AOther: TTSNode): Boolean;
   begin
-    if N.IsNull then Exit(False);
+    if N.IsNull or AOther.IsNull then Exit(False);
     var Txt: string:= Trim(NodeStr(N));
-    Result:= (Txt = '-1') or TRegEx.IsMatch(Txt, '^(?:\w+\.)?(?:Null|No|None|Empty|Invalid|Undefined|Unassigned)(?:Date|Time|DateTime|Value|Number|Double|Float|Real|Currency)?$');
+    if Txt = '-1' then
+    begin
+      var Proc: TTSNode:= N;
+      while (not Proc.IsNull) and (Proc.NodeType <> 'defProc') do Proc:= Proc.Parent;
+      if Proc.IsNull then Exit(False);
+      var Name: string:= Trim(NodeStr(AOther));
+      var Dated: string:= if SameText(Name, 'Result') then '\)\s*' else '\b' + TRegEx.Escape(Name) + '\b[\w\s,]*';
+      Exit(TRegEx.IsMatch(NodeStr(Proc), Dated + ':\s*(?:TDateTime|TDate|TTime)\b|\b' + TRegEx.Escape(Name) + '\s*:=\s*-1\b', [roIgnoreCase]));
+    end;
+    Result:= TRegEx.IsMatch(Txt, '^(?:\w+\.)?(?:Null|No|None|Empty|Invalid|Undefined|Unassigned)(?:Date|Time|DateTime|Value|Number|Double|Float|Real|Currency)?$');
   end;
 
   { 2.5 FPFIX25-1: a float = / <> whose exactness is the point, three shapes:
@@ -4191,7 +4201,7 @@ var
         if (OperandIsFloat(L) or OperandIsFloat(R))
            and not (OperandIsStringLiteral(L) or OperandIsStringLiteral(R))
            and not (OperandIsZeroLiteral(L) or OperandIsZeroLiteral(R))
-           and not (OperandIsMarkValue(L) or OperandIsMarkValue(R))
+           and not (OperandIsMarkValue(L, R) or OperandIsMarkValue(R, L))
            and not FloatEqIsExactByDesign(N, L, R) then
         begin
           P:= N.StartPoint;
