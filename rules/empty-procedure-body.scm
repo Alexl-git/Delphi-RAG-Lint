@@ -1,3 +1,4 @@
+; 2.8: silent for a virtual method, a method of a class with an interface, and a body that a comment explains.
 ; Empty procedure/function bodies are usually dead code or forgotten stubs.
 ; Matches defProc whose body text is just 'begin ... end' with no statements.
 ; NOTE: uses #match? on the body text. The pattern tolerates optional whitespace
@@ -8,4 +9,5 @@
   ; 2.6 FPFIX26-2: silent when the body holds a conditional directive ({$IFDEF X}Trace;{$ENDIF}: the branch is off in this
   ; configuration, not missing), and in test code for a method an interface or an abstract class forces to exist.
   (#not-conditional-body? @body)
-  (#not-test-double? @warn))
+  (#not-test-double? @warn)
+  (#not-harmless? @warn "empty-by-contract"))

@@ -219,6 +219,10 @@ end;
 { True when the two calls are the same call and the operator gives one result in either order. }
 function TOrderScan.SameResult(const ALeft, ARight: TEffectCall; const AOperator: string): Boolean;
 begin
+  { 2.8: two reads of one property (Folder and Folder): the getter answers the same, or fills its cache once }
+  if (ALeft.Symbol.Id <> 0) and (ALeft.Symbol.Id = ARight.Symbol.Id) and (ALeft.Node.NodeType <> V210_CALL) and  // dl:ok boolean-expression-complexity@9453 -- REVIEWED 2026-12-25: one named case, explained by the comment above
+    (ARight.Node.NodeType <> V210_CALL) and
+    ((ALeft.Symbol.Kind = skProperty) or not SameText(U.Low(V210Leaf(ALeft.Node)), ALeft.Symbol.Name)) then Exit(True);
   if not MatchStr(AOperator, SYMMETRIC) or (U.Low(ALeft.Node) <> U.Low(ARight.Node)) then Exit(False);
   Result:= (AOperator <> OP_ADD) or not ContainsStr(V210ReturnType(ALeft.Symbol.Signature), STRING_MARK);
 end;

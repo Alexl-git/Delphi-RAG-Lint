@@ -65,6 +65,9 @@ uses
   ;
 
 const
+  QUALIFIED_EXIT  = 'system.exit';
+  QUALIFIED_BREAK = 'system.break';
+
   { RTL routines whose arguments are read, never written: passing a local to one of
     these does not count as a possible modification (loop-condition-invariant). }
   PURE_ARG_ROUTINES: array[0..16] of string = (
@@ -88,6 +91,7 @@ type
     FFindings : TList<TLintFinding>;
     FLocals   : TDictionary<string, Boolean>;
     FNested   : Boolean;
+    FLeavingIsFine: Boolean; { CheckFor: a change directly before Break / Exit is no change of the running loop }
     FProcCount: TDictionary<string, Integer>;
     FOverloads: TDictionary<string, Boolean>;  { last name part of every routine declared with overload }
     FSelfMin  : Integer;                       { arguments the routine under unconditional-recursion needs .. }
@@ -105,6 +109,7 @@ type
     function RootIdent(const N: TTSNode): string;
     function MentionsAny(const N: TTSNode; ANames: TDictionary<string, Boolean>): Boolean;
     function BodyModifies(const N: TTSNode; ANames: TDictionary<string, Boolean>; AStrictCalls: Boolean): Boolean;
+    function LeavesNext(const N: TTSNode): Boolean;
     function BodyIncDec(const N: TTSNode; ANames: TDictionary<string, Boolean>): Boolean;
     function IsPureCondCall(const N: TTSNode): Boolean;
     function CollectCondIdents(const N: TTSNode; ANames: TDictionary<string, Boolean>): Boolean;
@@ -284,6 +289,9 @@ begin
     Cn:= CallNameOf(N);
     if (Cn = 'exit') or (Cn = 'halt') or (Cn = 'abort') or (Cn = 'runerror') or (Cn = 'exitprocess') then
       Exit(True);
+    { 2.8: the qualified form, needed where the class has an Exit method of its own }
+    Cn:= LowerCase(Copy(TrimLeft(Txt(N)), 1, Length(QUALIFIED_BREAK)));
+    if (Copy(Cn, 1, Length(QUALIFIED_EXIT)) = QUALIFIED_EXIT) or ((Cn = QUALIFIED_BREAK) and (AInner = 0)) then Exit(True);
   end;
   Inner:= AInner;
   if IsLoop(N) then Inc(Inner);
@@ -341,7 +349,7 @@ begin
   if T = 'asm' then Exit(True);
   if T = 'assignment' then
   begin
-    if ANames.ContainsKey(RootIdent(N.ChildByField('lhs'))) then Exit(True);
+    if ANames.ContainsKey(RootIdent(N.ChildByField('lhs'))) and not (FLeavingIsFine and LeavesNext(N)) then Exit(True);
   end
   else if T = 'foreach' then
   begin
@@ -380,6 +388,28 @@ begin
     if BodyModifies(N.NamedChild(I), ANames, AStrictCalls) then Exit(True);
 end;
 
+{ 2.8, for-bound-modified-in-body: the statement N stands in is followed by one that leaves the loop (Break, Exit, raise). }
+function TCfRun.LeavesNext(const N: TTSNode): Boolean;
+var
+  Stmt, Up, Next: TTSNode;
+  I             : Integer;
+  Seen          : Boolean;
+begin
+  Result:= False;
+  Stmt:= N;
+  if (not Stmt.Parent.IsNull) and (Stmt.Parent.NodeType = 'statement') then Stmt:= Stmt.Parent;
+  Up:= Stmt.Parent;
+  if Up.IsNull then Exit;
+  Seen:= False;
+  for I:= 0 to Up.NamedChildCount - 1 do
+  begin
+    Next:= Up.NamedChild(I);
+    if Seen and not IsTrivia(Next) then
+      Exit((Next.NodeType = 'raise') or BareWord(Next, 'Break') or BareWord(Next, 'Exit') or (CallNameOf(Next) = 'exit'));
+    if Next = Stmt then Seen:= True;
+  end;
+end;
+
 { True when the code under N holds Inc / Dec / Include / Exclude whose first argument is one of ANames. }
 function TCfRun.BodyIncDec(const N: TTSNode; ANames: TDictionary<string, Boolean>): Boolean;
 var
@@ -394,7 +424,7 @@ begin
   begin
     Args:= N.NamedChild(0).ChildByField('args');
     if (not Args.IsNull) and (Args.NamedChildCount > 0)
-       and ANames.ContainsKey(RootIdent(Args.NamedChild(0))) then Exit(True);
+       and ANames.ContainsKey(RootIdent(Args.NamedChild(0))) and not (FLeavingIsFine and LeavesNext(N)) then Exit(True);
   end;
   for I:= 0 to N.NamedChildCount - 1 do
     if BodyIncDec(N.NamedChild(I), ANames) then Exit(True);
@@ -657,11 +687,13 @@ begin
       for Nm in Bounds.Keys do Names.AddOrSetValue(Nm, True);
     { Same shape as the invariant rule: assignments, address-of, with. A call that merely
       receives the name is NOT a finding here (Inc / Dec are handled below). }
+    FLeavingIsFine:= True;
     if (Names.Count > 0) and (BodyModifies(Body, Names, False) or BodyIncDec(Body, Names)) then
       EmitAt(N, 'for-bound-modified-in-body',
         'The for-loop variable or its upper/lower bound is changed in the body -- the bounds are evaluated once, so the change does not alter the iteration count',
         'warning');
   finally
+    FLeavingIsFine:= False;
     Bounds.Free;
     Names.Free;
   end;

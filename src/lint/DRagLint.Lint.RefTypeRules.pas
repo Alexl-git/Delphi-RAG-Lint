@@ -399,6 +399,7 @@ const
   SELF_WORD        = 'Self';
   ADDREF_NAME      = '_AddRef';
   { Bases whose _AddRef / _Release do nothing. }
+  XML_DOCUMENT  = 'txmldocument'; { a TComponent that counts its references while it has no owner }
   NON_REFCOUNTED: array[0..2] of string = ('tcomponent', 'tnorefcountobject', 'tsingletonimplementation');
   { How far a nested routine's parents are climbed to reach its class. }
   MAX_PARENT_HOPS  = 8;
@@ -685,7 +686,8 @@ type
       function ResolveAlias(const ATypeName: string): string;
       function NumericName(const ANode: TTSNode; out AFact: TRefFact): Boolean;
       procedure CheckArguments(const ANode: TTSNode);
-      procedure CheckIs(const ANode: TTSNode);
+      function InAssert(const ANode: TTSNode): Boolean;
+    procedure CheckIs(const ANode: TTSNode);
       procedure Walk(const ANode: TTSNode);
     public
       constructor Create(const AStore, ALibStore: ISymbolStore; const ARules: TArray<string>);
@@ -1465,6 +1467,18 @@ begin
     Result:= ATarget.Sealed and not ATarget.HasAncestor(ALhs.Name.ToLower);
 end;
 
+{ 2.8: ANode is part of the argument of Assert(..): it states what the author holds for true, on purpose. }
+function TRefTypeScan.InAssert(const ANode: TTSNode): Boolean;
+begin
+  Result:= False;
+  var Up: TTSNode:= ANode.Parent;
+  while (not Up.IsNull) and (Up.NodeType.StartsWith('expr')) do
+  begin
+    if (Up.NodeType = NODE_CALL) and SameText(Text(Up.ChildByField(FIELD_ENTITY)), 'Assert') then Exit(True);
+    Up:= Up.Parent;
+  end;
+end;
+
 procedure TRefTypeScan.CheckIs(const ANode: TTSNode);
 begin
   var Op: TTSNode:= ANode.ChildByField(FIELD_OP);
@@ -1478,7 +1492,7 @@ begin
       Format('''%s'' is declared %s, and no %s can be a %s: this test is always False, so the branch it guards is dead.',
         [Text(LhsN), Lhs.Facts.Name, Lhs.Facts.Name, Target.Name]));
   if (not Lhs.Facts.IsClass) or (not Target.IsClass) or Target.Homonym then Exit;
-  if Wants(IS_ALWAYS_TRUE_RULE) and Lhs.Facts.HasAncestor(Target.Name.ToLower) then
+  if Wants(IS_ALWAYS_TRUE_RULE) and Lhs.Facts.HasAncestor(Target.Name.ToLower) and not InAssert(ANode) then
     Emit(IS_ALWAYS_TRUE_RULE, ANode,
       Format('''%s'' is declared %s, which is already a %s: this test only asks whether it is nil. Write Assigned(%s), or the declared type is wrong.',
         [Text(LhsN), Lhs.Facts.Name, Target.Name, Text(LhsN)]));
@@ -1783,6 +1797,7 @@ begin
   for var S: string in NON_REFCOUNTED do
     if Source.Facts.HasAncestor(S) then Base:= S;
   if Base = '' then Exit;
+  if Source.Facts.HasAncestor(XML_DOCUMENT) then Exit; { 2.8: TXMLDocument has its own _AddRef; the store of a project does not hold it }
   for var S: string in OwnRefCountClasses do
     if Source.Facts.HasAncestor(S) then Exit; { its class counts references itself }
   Emit(INTERFACE_HOLDER_RULE, ANode,
@@ -1886,6 +1901,8 @@ begin
     { FPFIX25-7: TComponent.Tag is a NativeInt only so a pointer fits (4 bytes on Win32); a Tag handed to an Integer
       parameter carries a small index in practice and does not narrow there. }
     if SameText(Arg.TypeQName, 'NativeInt') and SameText(LeafOf(Text(ArgN)), 'Tag') then Continue;
+    { 2.8: the element count of a container is a NativeInt since Delphi 12 and stays far below 2^31 elements }
+    if SameText(Arg.TypeQName, 'NativeInt') and (SameText(LeafOf(Text(ArgN)), 'Count') or StartsText('Length(', Text(ArgN))) then Continue;
     Emit(ARGUMENT_NARROWS_RULE, ArgN,
       Format('%s is %s but parameter %d of %s is %s: the value is truncated silently. Widen the parameter, or narrow it explicitly after a range check.',
         [Text(ArgN), ArgType, I + 1, Sym.Name, ParamType]));

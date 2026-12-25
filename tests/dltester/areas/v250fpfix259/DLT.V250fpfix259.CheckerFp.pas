@@ -215,7 +215,7 @@ begin
     '  while False do N := 4;                         // CC3',
     '  S := IfThen(A, clGreen, clYellow);            // IT1',
     '  S := IfThen(Length(Sx) > 0, Sx[1], '''');        // IT2',
-    '  S := IfThen(A, Plain(1), Sy);                  // IT3',
+    '  S := IfThen(A, ReadPlain(1), Sy);                 // IT3',
     '  while not Stop do',
     '  begin',
     '    Ev.WaitFor(500);                             // WF1',
@@ -269,7 +269,7 @@ end;
 function CheckSrc: string;
 begin
   Result:= Join([
-    'unit Fp9U;', 'interface', 'implementation', 'procedure P;', 'begin', '  {$R-}', '  X := 1;', '  {$R+}', 'end;', 'end.']);
+    'unit Fp9U;', 'interface', 'implementation', 'procedure P;', 'begin', '  {$R-}', '  X := 1;', 'end;', 'end.']);
 end;
 
 function LineOf(const pLines: TArray<string>; const pNeedle: string): Integer;
@@ -333,7 +333,7 @@ begin
       ['cc3', 'constant-condition', 'U', 'CC3', '1', 'while False (control)'],
       ['it1', 'ifthen-both-branches', 'U', 'IT1', '0', 'IfThen over two plain identifiers'],
       ['it2', 'ifthen-both-branches', 'U', 'IT2', '1', 'IfThen with an indexed branch (control)'],
-      ['it3', 'ifthen-both-branches', 'U', 'IT3', '1', 'IfThen with a call branch (control)'],
+      ['it3', 'ifthen-both-branches', 'U', 'IT3', '1', 'IfThen with a branch that calls Read.. (control)'],
       ['wf1', 'waitfor-result-ignored', 'U', 'WF1', '0', 'WaitFor pacing a while loop'],
       ['wf2', 'waitfor-result-ignored', 'U', 'WF2', '1', 'one-shot WaitFor (control)'],
       ['cmn1', 'case-magic-numbers', 'U', 'CMN1', '0', 'case labels 0 / 1 / 2'],
@@ -364,7 +364,7 @@ begin
     var Pkg: TC4Res:= Fx.Run(['lint', Fx.P('pkg\Fp9Pkg.dpk'), '--rule', 'checks-disabled-directive,undocumented-check-suppression']);
     FRec.Add('ck_dpk_silent', not Pkg.Out.Contains('Fp9Pkg.dpk:'), 'the IDE .dpk header block must stay silent: ' + Copy(Pkg.Out, 1, COutHead));
     var Chk: TC4Res:= Fx.Run(['lint', Fx.P('chk\Fp9U.pas'), '--rule', 'checks-disabled-directive']);
-    FRec.Add('ck_pas_fires', Chk.Out.Contains('Fp9U.pas:6:'), 'a {$R-} in a unit keeps firing (control): ' + Copy(Chk.Out, 1, COutHead));
+    FRec.Add('ck_pas_fires', Chk.Out.Contains('Fp9U.pas:6:'), 'a {$R-} in a unit that nothing restores keeps firing (control): ' + Copy(Chk.Out, 1, COutHead));
   finally
     Fx.Free;
   end;

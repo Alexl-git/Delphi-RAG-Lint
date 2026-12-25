@@ -226,7 +226,7 @@ const
   BASE_CONTROL   = 'tcontrol';
   MAX_REACH  = 3;
   MAX_CHAIN  = 16;
-  MIN_PIXELS = 2;
+  MIN_PIXELS = 4; { 2.8: 1 to 3 pixels are bevels, frames and focus gaps, thin on purpose at every dpi }
   SUPPORTS_ARGS = 3;
   FREE_NOTIFY_WORDS: array[0..3] of string = ('freenotification', 'removefreenotification', 'referenceinterface', 'inherited');
   REPAINT_WORDS: array[0..15] of string = ('invalidate', 'repaint', 'refresh', 'redraw', 'change', 'update',
@@ -304,6 +304,7 @@ type
     function HasFixedLiteral(const N: TTSNode): Boolean;
     function InsideScaling(const N, ADef: TTSNode): Boolean;
     function IsDrawCall(const ACall: TTSNode; const AName: string): Boolean;
+    function IsScaledByVcl(const ABase, ADef, ANode: TTSNode): Boolean;
     procedure CheckFixedBounds;
     function IsControlTarget(const ABase, ADef: TTSNode; const ACls: string): Boolean;
     function FixedValue(const N: TTSNode): Boolean;
@@ -1145,6 +1146,26 @@ begin
   Result:= False;
 end;
 
+{ 2.8: a fixed size the VCL scales itself: the constructor of the control sets its own default size, or the bounds are set
+  before the parent (ABase.Parent := .. follows ANode in the routine: SetParent scales the control to the parent's PPI). }
+function TCmpRun.IsScaledByVcl(const ABase, ADef, ANode: TTSNode): Boolean;
+begin
+  Result:= False;
+  if ABase.IsNull or (Low(ABase) = 'self') then Exit(StartsStr('constructor', Low(ADef.ChildByField('header'))));
+  var L: TList<TTSNode>:= TList<TTSNode>.Create;
+  try
+    CmpCollect(ADef.ChildByField('body'), 'assignment', L);
+    for var A: TTSNode in L do
+    begin
+      var Lhs: TTSNode:= A.ChildByField('lhs');
+      if (A.StartByte > ANode.StartByte) and (Lhs.NodeType = 'exprDot') and (Low(Lhs.ChildByField('rhs')) = 'parent')
+         and (Low(Lhs.ChildByField('lhs')) = Low(ABase)) then Exit(True);
+    end;
+  finally
+    L.Free;
+  end;
+end;
+
 procedure TCmpRun.CheckFixedBounds;
 begin
   var Vcl: Boolean:= False;
@@ -1169,6 +1190,7 @@ begin
         if not FixedValue(A.ChildByField('rhs')) then Continue;
         var Base: TTSNode:= if Lhs.NodeType = 'exprDot' then Lhs.ChildByField('lhs') else Default(TTSNode);
         if not IsControlTarget(Base, D, C) then Continue;
+        if IsScaledByVcl(Base, D, A) then Continue;
         Emit(CMP_FIXED_BOUNDS_RULE, SEV_HINT,
           Format('%s is set to the fixed pixel value %s: the control does not grow with the screen scaling. Scale it ' +
             '(ScaleValue / the current PPI) or let Align / Anchors / AutoSize size it', [Txt(Lhs), Txt(A.ChildByField('rhs'))]), A, A);
@@ -1186,7 +1208,8 @@ begin
         if not Fixed then Continue;
         var Ent: TTSNode:= Call.ChildByField('entity');
         var Base: TTSNode:= if Ent.NodeType = 'exprDot' then Ent.ChildByField('lhs') else Default(TTSNode);
-        if IsControlTarget(Base, D, C) then
+        if IsControlTarget(Base, D, C)
+           and not IsScaledByVcl(Base, D, Call) then
           Emit(CMP_FIXED_BOUNDS_RULE, SEV_HINT,
             Format('%s uses fixed pixel values: the control does not grow with the screen scaling. Scale them or let ' +
               'Align / Anchors size it', [Txt(Call)]), Call, Call);

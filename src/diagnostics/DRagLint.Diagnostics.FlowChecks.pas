@@ -6509,6 +6509,75 @@ var
       end;
   end;
 
+  { True when ANode names AName other than inside an anonymous method that declares a parameter or variable of that name. }
+  function MentionsOutsideOwner(const ANode: TTSNode; const ASrc: TBytes; const AName: string): Boolean;
+
+    function DeclaresIt(const N: TTSNode): Boolean;
+    begin
+      if (N.NodeType = 'declVar') or (N.NodeType = 'declArg') then
+        for var K: Integer := 0 to N.NamedChildCount - 1 do
+          if (N.NamedChild(K).NodeType = 'identifier') and SameText(NodeStr(N.NamedChild(K), ASrc), AName) then Exit(True);
+      for var K: Integer := 0 to N.NamedChildCount - 1 do
+        if DeclaresIt(N.NamedChild(K)) then Exit(True);
+      Result := False;
+    end;
+
+  begin
+    if ANode.IsNull then Exit(False);
+    if (ANode.NodeType = 'identifier') and SameText(NodeStr(ANode, ASrc), AName) then Exit(True);
+    if (ANode.NodeType = 'lambda') and DeclaresIt(ANode) then Exit(False);
+    for var K: Integer := 0 to ANode.NamedChildCount - 1 do
+      if MentionsOutsideOwner(ANode.NamedChild(K), ASrc, AName) then Exit(True);
+    Result := False;
+  end;
+
+  { AStatement = X.Free(P): the method takes what it frees, so X itself lives on. }
+  function FreesItsArgument(const AStatement: TTSNode): Boolean;
+  begin
+    var Call: TTSNode := AStatement;
+    if (Call.NodeType = 'statement') and (Call.NamedChildCount > 0) then Call := Call.NamedChild(0);
+    if Call.NodeType <> 'exprCall' then Exit(False);
+    var Args: TTSNode := Call.ChildByField('args');
+    Result := (Call.ChildByField('entity').NodeType = 'exprDot') and (not Args.IsNull) and (Args.NamedChildCount > 0);
+  end;
+
+  { AFree stands in the except part of a try whose try part frees the variable once, as its last statement: when that
+    free has run, nothing is left in the try part that could raise into the except part. }
+  function FreedOnlyLastInTry(const AFree: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; AVar: Integer): Boolean;
+
+    { Does the last statement of APart free AVar, and no statement before it? }
+    function OnlyLastFrees(const APart: TTSNode): Boolean;
+    begin
+      var Last: TTSNode := Default(TTSNode);
+      var Kind: TFreeKind;
+      for var K: Integer := 0 to APart.NamedChildCount - 1 do
+        if APart.NamedChild(K).NodeType <> 'comment' then
+        begin
+          if (not Last.IsNull) and (DetectFreedVarKind(Last, ASrc, AVars, Kind) = AVar) then Exit(False);
+          Last := APart.NamedChild(K);
+        end;
+      Result := (not Last.IsNull) and (DetectFreedVarKind(Last, ASrc, AVars, Kind) = AVar);
+    end;
+
+  begin
+    Result := False;
+    var Child: TTSNode := AFree;
+    var Up: TTSNode := AFree.Parent;
+    while (not Up.IsNull) and (Up.NodeType <> 'defProc') and (Up.NodeType <> 'lambda') do
+    begin
+      if Up.NodeType = 'try' then
+      begin
+        var Part: TTSNode := Up.ChildByField('try');
+        var InExcept: Boolean := False;
+        for var K: Integer := 0 to Up.ChildCount - 1 do
+          if (Up.Child(K).NodeType = 'kExcept') and (Child.StartByte >= Up.Child(K).EndByte) then InExcept := True;
+        if InExcept and not Part.IsNull then Exit(OnlyLastFrees(Part));
+      end;
+      Child := Up;
+      Up := Up.Parent;
+    end;
+  end;
+
   procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@5a05, deep-nesting@dbd0, cyclomatic-complexity@065a, cognitive-complexity@5fea -- REVIEWED 2026-12-24 CLAIMS27-A (first 2026-11-21 SLZ-S04): design-level finding, restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands; REVIEWED 2026-12-20 v171 OBRPATH: dead-store path rule, its walk lives in DeadStoreFate; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24 + SELFLZ24: re-read after 2.4 growth (867 lines); still one dispatch over statement kinds, deferral stands; REVIEWED 2026-12-24 INTFP26: three one-line silence guards added (witness flag, unset only when False, hand-over in try); deferral stands
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
@@ -6989,8 +7058,10 @@ var
               FreedV := DetectFreedVarKind(It.Node, PF.Src, Vars, FKind);
               if FreedV >= 0 then
               begin
+                { 2.8: Malloc.Free(P) frees its argument, not Malloc }
+                if FreesItsArgument(It.Node) then Continue;
                 V := Vars.Get(FreedV);
-                if CurFMay[FreedV] then
+                if CurFMay[FreedV] and not FreedOnlyLastInTry(It.Node, PF.Src, Vars, FreedV) then
                 begin
                   ROW := Integer(It.Node.StartPoint.Row) + 1;
                   COL := Integer(It.Node.StartPoint.Column) + 1;
@@ -7041,7 +7112,10 @@ var
         if Idx >= 0 then
         begin
           V := Vars.Get(Idx);
-          if (not ExitVal.Must[Idx]) and not IsManagedType(V.TypeText, AStore, AFileId) then
+          { 2.8: `with Result do` fills the fields of a record result }
+          if (not ExitVal.Must[Idx]) and (not IsManagedType(V.TypeText, AStore, AFileId))
+             and not TRegEx.IsMatch(TEncoding.ANSI.GetString(PF.Src, Integer(AProc.StartByte), Integer(AProc.EndByte) - Integer(AProc.StartByte)),
+               '\bwith\s+([\w.]+\s*,\s*)*Result\b', [roIgnoreCase]) then
           begin
             ROW := Integer(AProc.ChildByField('header').StartPoint.Row) + 1;
             COL := Integer(AProc.ChildByField('header').StartPoint.Column) + 1;
@@ -7417,7 +7491,7 @@ var
                     CollectReadsAndCallDefs(It.Node.ChildByField('rhs'), PF.Src, Vars, Reads, CallDefs, nil, ParamMode)
                   else
                     CollectReadsAndCallDefs(It.Node, PF.Src, Vars, Reads, CallDefs, nil, ParamMode);
-                  if Reads.IndexOf(Idx) >= 0 then { a genuine value read of the stale counter }
+                  if (Reads.IndexOf(Idx) >= 0) and MentionsOutsideOwner(It.Node, PF.Src, Cfg.ForVars[I].VarName) then { a genuine value read of the stale counter }
                   begin
                     ROW := Integer(It.Node.StartPoint.Row) + 1;
                     COL := Integer(It.Node.StartPoint.Column) + 1;

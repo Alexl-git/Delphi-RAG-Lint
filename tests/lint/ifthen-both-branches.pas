@@ -6,12 +6,12 @@ implementation
 
 uses SysUtils, StrUtils;
 
-function Expensive: Integer;
+function LoadCount(pId: Integer): Integer;
 begin
   Result := 42;
 end;
 
-function ExpensiveMessage: string;
+function LoadMessage(pId: Integer): string;
 begin
   Result := 'x';
 end;
@@ -21,8 +21,8 @@ var
   B: Boolean;
   N: Integer;
 begin
-  N := IfThen(B, Expensive, 0);
-  N := IfThen(B, 1, Expensive);
+  N := IfThen(B, LoadCount(1), 0);
+  N := IfThen(B, 1, LoadCount(1));
 end;
 
 procedure Good;
@@ -31,7 +31,7 @@ var
   N: Integer;
 begin
   if B then
-    N := Expensive
+    N := LoadCount(1)
   else
     N := 0;
 end;
@@ -57,7 +57,7 @@ var
   B: Boolean;
   S: string;
 begin
-  S := IfThen(B, ExpensiveMessage);
+  S := IfThen(B, LoadMessage(1));
 end;
 
 // The 2-arg counterpart to GoodBothLiteral: the single value branch is a

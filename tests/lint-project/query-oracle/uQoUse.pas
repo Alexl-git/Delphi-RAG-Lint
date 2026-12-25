@@ -28,7 +28,7 @@ type
 
 implementation
 
-function GetV: string;
+function LoadV: string;
 begin
   Result:= 'v';
 end;
@@ -49,11 +49,11 @@ end;
 
 procedure IfThens(AFlag: Boolean; const V1, V2: string);
 begin
-  Writeln(IfThen(AFlag, V1, V2)); // SILENCED-IFTHEN
-  Writeln(IfThen(AFlag, V1, GetV)); // ALWAYS-IFTHEN
-  Writeln(IfThen(AFlag, GetV, V2)); // ALWAYS-IFTHEN
-  Writeln(IfThen(AFlag, V1)); // SILENCED-IFTHEN
-  Writeln(IfThen(AFlag, GetV)); // ALWAYS-IFTHEN
+  Writeln(IfThen(AFlag, V1, V2)); // CONTROL-IFTHEN
+  Writeln(IfThen(AFlag, V1, LoadV())); // ALWAYS-IFTHEN
+  Writeln(IfThen(AFlag, LoadV(), V2)); // ALWAYS-IFTHEN
+  Writeln(IfThen(AFlag, V1)); // CONTROL-IFTHEN
+  Writeln(IfThen(AFlag, LoadV())); // ALWAYS-IFTHEN
   Writeln(IfThen(AFlag, 'a', 'b')); // CONTROL-IFTHEN
 end;
 

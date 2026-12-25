@@ -46285,7 +46285,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A routine that adds a response cookie (Cookies.Add, TIdCookie.Create, AddServerCookie) and never mentions Secure or HttpOnly: the missing... (security, warning)",
+        "summary": "A routine that adds a response cookie (Cookies.Add, TIdCookie.Create) and never mentions Secure or HttpOnly: the missing flag(s) are name... (security, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -46985,7 +46985,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Obsolete routine (RTL string helper, 32-bit-only Get/SetWindowLong or Get/SetClassLong, TThread.Resume/Suspend) -- use TEncoding /... (platform, info, fixable)",
+        "summary": "Obsolete routine (RTL string helper, TThread.Resume/Suspend) -- use TEncoding / a string() cast / TThread.Start (platform, info, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -50985,7 +50985,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "IfThen() evaluates both branches unconditionally -- side effects in either argument always execute. Use if/then/else instead (bug-patterns, warning, fixable)",
+        "summary": "IfThen() evaluates both branches whatever the condition is: a call in a branch always runs, and an access that the condition... (bug-patterns, warning, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {

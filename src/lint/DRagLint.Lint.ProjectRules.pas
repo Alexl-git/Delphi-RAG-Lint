@@ -3923,6 +3923,53 @@ var
     end;
   end;
 
+  { 2.8: the proof of ASym does not hold for every caller: it calls a virtual method whose override may act or that has
+    no body at all (an abstract one), directly or through calls of its own. }
+  function DispatchesToAct(const ASym: TSymbol; ADepth: Integer): Boolean;
+  const
+    MAX_DEPTH = 4;
+  begin
+    Result:= False;
+    if ADepth > MAX_DEPTH then Exit;
+    for var Edge: TCallEdge in AStore.GetCallEdgesFromSymbol(ASym.Id) do
+    begin
+      if (Edge.TargetSymbolId = 0) or (Edge.TargetSymbolId = ASym.Id) then Continue;
+      var Target: TSymbol:= AStore.GetSymbolById(Edge.TargetSymbolId);
+      if Target.IsVirtual then
+      begin
+        if Target.ImplStartLine <= 0 then Exit(True);
+        var Seen: TList<Int64>:= TList<Int64>.Create;
+        try
+          if OverrideMayAct(Target.Id, Seen) then Exit(True);
+        finally
+          Seen.Free;
+        end;
+      end;
+      if DispatchesToAct(Target, ADepth + 1) then Exit(True);
+    end;
+  end;
+
+  { 2.8: ASym may act in a way its facts do not show: a nested routine writes variables of its host, a pointer or
+    untyped parameter is a door to foreign memory, and Inc or Delete is the System routine when a method of that name is
+    not what the caller means. }
+  function MayActUnseen(const ASym: TSymbol): Boolean;
+  const
+    SYSTEM_NAMES: array[0..7] of string = ('Inc', 'Dec', 'Insert', 'Delete', 'Include', 'Exclude', 'New', 'Dispose');
+  begin
+    if MatchText(ASym.Name, SYSTEM_NAMES) then Exit(True);
+    if TRegEx.IsMatch(ASym.Signature, ':\s*(?:P[A-Z]\w*|Pointer|\^\w+)\s*[;)=]') then Exit(True);
+    if (ASym.ParentId > 0) and
+      (AStore.GetSymbolById(ASym.ParentId).Kind in [skMethod, skProcedure, skFunction, skConstructor, skDestructor]) then Exit(True);
+    { an overload that calls its sibling: the proof takes that call for a recursion }
+    for var Sibling: TSymbol in AStore.FindSymbolsByExactName(ASym.Name) do
+    begin
+      var SiblingFacts: TSymbolFacts;
+      if (Sibling.Id <> ASym.Id) and SameText(Sibling.QualifiedName, ASym.QualifiedName) and (Sibling.FileId = ASym.FileId) and
+        not (Facts.TryGetValue(Sibling.Id, SiblingFacts) and (SiblingFacts.EffectFree = CEffectFreeProven)) then Exit(True);
+    end;
+    Result:= DispatchesToAct(ASym, 0);
+  end;
+
 begin
   Findings := TList<TLintFinding>.Create;
   Facts    := TDictionary<Int64, TSymbolFacts>.Create;
@@ -3955,6 +4002,7 @@ begin
           Seen.Free;
         end;
       end;
+      var Unseen: Integer:= -1; { unknown until a discarded call makes it worth the look }
       for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
         if (C.FullPath = '') or (C.CallSiteLine <= 0) then Continue;
@@ -3966,6 +4014,8 @@ begin
         if not StartsNewStatement(L, C.CallSiteLine) then Continue;
         if not IsWholeStatement(L[C.CallSiteLine - 1], Sym.Name) then Continue;
         if DispatchActs and not StartsText(CInheritedKw, StatementText(L[C.CallSiteLine - 1])) then Continue;
+        if Unseen < 0 then Unseen:= Ord(MayActUnseen(Sym));
+        if Unseen = 1 then Break;
         var Fd: TLintFinding:= Default(TLintFinding);
         Fd.RuleId    := 'discarded-effect-free-result';
         Fd.FilePath  := C.FullPath;

@@ -11,9 +11,12 @@
   (#not-in-receiver-text? @warn "(?i)osauthent[^;]{0,24}(yes|true|on)\\b"))
 ; (b) X.Password := ''  /  X.Params.Password := ''
 ((assignment
-   lhs: (exprDot rhs: (identifier) @prop)
+   lhs: (exprDot rhs: (identifier) @prop) @target
    rhs: (literalString) @val) @warn
   (#match? @prop "(?i)^(password|pwd|dbpassword)$")
+  ; 2.8: only for a connection that this routine opens; elsewhere '' clears a stored password
+  (#match? @target "(?i)(conn|database|session|params|(^|\\W)db)\\w*(\\W.*)?[.]\\w+$")
+  (#in-scope-text? @warn "routine" "(?i)[.](Open|Connect|Login)\\b|\\bConnected\\s*:=\\s*True\\b")
   (#match? @val "^''$")
   (#not-in-receiver-text? @warn "(?i)osauthent[^;]{0,24}(yes|true|on)\\b"))
 ; 2.5 FPFIX25-5: an empty password beside OSAuthent = Yes in the SAME routine is operating-system (trusted) authentication --

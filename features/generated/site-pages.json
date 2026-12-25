@@ -808,8 +808,8 @@
     "version": "2.5.0"
   },
   "features/lint-rules-166.md": {
-    "hash": "02db3c1c03367d320a9c045420417b74658de084a785cf83221a5a0e1249038d",
-    "version": "2.5.0"
+    "hash": "f0393ab8250a6262f9a77c567001551b0b3ee85808d894dd1dd34817e321061f",
+    "version": "2.6.0"
   },
   "features/lint-rules-167.md": {
     "hash": "4d52dc9f41c3b6a141b54dd8674e7c91faf18bc59a5651e9a9ec04f7eec6c786",
@@ -1460,20 +1460,20 @@
     "version": "2.5.0"
   },
   "features/v151-cmp-rules.md": {
-    "hash": "bfc3c59d0558ddece78d386883774f0b9787f2fbba2625f6b2372f156f2ee4e3",
-    "version": "2.5.0"
+    "hash": "172345709e5dcd678130d8d5984f870f31c55f168edc4c896031d7a957a198f9",
+    "version": "2.6.0"
   },
   "features/v151-dfma-rules.md": {
     "hash": "2fe9d3d0625eedd6aa3999e60a43ac3a88db06d7e84520522a9ddb8ac5dbcb47",
     "version": "2.6.0"
   },
   "features/v151-dfmb-rules.md": {
-    "hash": "80d98386b395af88e7b8654d472b09ba4f91eb506ec15c25f8de21fb85179dd6",
-    "version": "2.5.0"
+    "hash": "998fa147483840c990368b5a22cb900625ccc83e610ab228ddec73c375f8585d",
+    "version": "2.6.0"
   },
   "features/v151-ds-rules.md": {
-    "hash": "7592558279f9b8c9e913b76ccc6ae99feb9dd436c07a840d91ef4dc43ed8df45",
-    "version": "2.5.0"
+    "hash": "0457d6b0f57e5dbbde60132ddc7ce20123f0232dcda1c5ed671b712fc85412e6",
+    "version": "2.6.0"
   },
   "features/v151-exc-rules.md": {
     "hash": "ef9dada18b8657b66227ddd81b42f1f12655889d43019e8b8feba060de6d6546",

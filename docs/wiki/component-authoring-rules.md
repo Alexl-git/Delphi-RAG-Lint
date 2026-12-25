@@ -16,7 +16,7 @@ own declarations and the well-known VCL class names can decide.
 | `ota-notifier-not-removed` | ON | warning | an Open Tools API registration (`AddNotifier`, `AddWizard`, `AddKeyboardBinding`, `AddPluginInfo`, `RegisterAddInOptions`, ...) whose index is thrown away or never reaches the matching remove call |
 | `component-fixed-pixels` | ON | hint | a drawing call in a Paint / Draw / Resize routine with a fixed pixel literal (2 or more) |
 | `component-hardcoded-color` | OFF | hint | `RGB(..)`, `TColor(<number>)` or a numeric colour in a Paint / Draw routine |
-| `control-fixed-bounds` | ON | hint | `Width` / `Height` / `Left` / `Top` / `SetBounds` of a control set to a fixed non-zero pixel value in a VCL unit |
+| `control-fixed-bounds` | ON | hint | `Width` / `Height` / `Left` / `Top` / `SetBounds` of a control set to a fixed pixel value of 4 or more in a VCL unit; silent where the VCL scales the control with its parent (bounds set in its own constructor, or before `Parent`) |
 | `write-only-property` | ON | hint | a typed property with `write` and no `read` |
 
 The OFF rules are style: opt in with `--rule <id>` or `"enabled"` in the config.
