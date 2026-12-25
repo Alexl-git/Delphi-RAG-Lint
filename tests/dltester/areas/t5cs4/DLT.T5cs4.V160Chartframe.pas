@@ -415,8 +415,27 @@ const
   RUN_TIMEOUT_MS = 300000;
   MIN_PASSED = 35;  { the runner's pin: 22 pure + 11 driver cases, + 2 driver cases of 2.7 }
   REAL_HOST_ENV = 'DRAGLINT_CHART_REAL_HOST';
+  WIDE_PATH = 32767;
 
-function CountStubHosts: Integer;
+{ whether the process runs an exe of this folder; False when it cannot be asked }
+function RunsFrom(pPid: DWORD; const pFolder: string): Boolean;
+begin
+  Result:= False;
+  var Proc: THandle:= OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pPid);
+  if Proc = 0 then
+    Exit;
+  try
+    var Buf: string:= StringOfChar(#0, WIDE_PATH);
+    var Len: DWORD:= WIDE_PATH;
+    if QueryFullProcessImageName(Proc, 0, PChar(Buf), @Len) then
+      Result:= SameText(ExtractFileName(ExtractFileDir(Copy(Buf, 1, Len))), ExtractFileName(ExcludeTrailingPathDelimiter(pFolder)));
+  finally
+    CloseHandle(Proc);
+  end;
+end;
+
+{ the stub hosts of this run only: other test runs on the machine start StubViewHost.exe too }
+function CountStubHosts(const pFolder: string): Integer;
 begin
   Result:= 0;
   var Snap: THandle:= CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
@@ -430,7 +449,7 @@ begin
     var More: Boolean:= Process32First(Snap, Ent);
     while More do
     begin
-      if SameText(string(Ent.szExeFile), 'StubViewHost.exe') then
+      if SameText(string(Ent.szExeFile), 'StubViewHost.exe') and RunsFrom(Ent.th32ProcessID, pFolder) then
       begin
         Inc(Result);
       end;
@@ -463,13 +482,12 @@ begin
   TFile.Copy(TDLPaths.Repo('third_party\webview2\x64\WebView2Loader.dll'), TPath.Combine(FWork, 'WebView2Loader.dll'));
   Winapi.Windows.SetEnvironmentVariable(REAL_HOST_ENV, PChar(Host));
   Winapi.Windows.SetEnvironmentVariable(ENV_VIEW_USER_DATA, PChar(TPath.Combine(FWork, 'webview2')));
-  var Before: Integer:= CountStubHosts;
   var R: TDLProcResult:= TDLProcess.Run(Exe, [], FWork, RUN_TIMEOUT_MS);
   Winapi.Windows.SetEnvironmentVariable(REAL_HOST_ENV, nil);
   Winapi.Windows.SetEnvironmentVariable(ENV_VIEW_USER_DATA, nil);
   FRunCode:= R.ExitCode;
   FRunOut:= R.Both;
-  FLeft:= CountStubHosts - Before;
+  FLeft:= CountStubHosts(FWork);
 end;
 
 procedure TDLT5cs4ChartHostDriverTests.TearDownFixture;
