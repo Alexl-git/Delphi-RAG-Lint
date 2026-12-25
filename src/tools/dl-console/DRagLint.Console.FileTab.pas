@@ -35,7 +35,7 @@ type
 
   /// <summary>The panel that fills the Current file tab sheet.</summary>
   /// <remarks>Freeing it ends its open questions.</remarks>
-  TDLFileTab = class(TPanel)
+  TDLFileTab = class(TPanel)  // dl:ok god-class@487e, high-response@487e -- REVIEWED 2026-12-25 CONSOLE27: one tab: a field per control it builds in code, and one handler per button; CONSOLE27: one tab: a handler per button
   strict private
     FEngine: string;
     FDb: string;
@@ -114,7 +114,7 @@ uses
   System.IOUtils,
   Vcl.Dialogs,
   DRagLint.Core.Encoding, { TSourceFile }
-  DRagLint.Console.FileFacts,
+  DRagLint.Console.FileFacts,  // dl:ok uses-global-census@aae0 -- REVIEWED 2026-12-25 CONSOLE27: routines of FileFacts are used; the census counts globals only
   DRagLint.Console.Model,
   DRagLint.Console.OpenAt;
 
@@ -547,7 +547,7 @@ begin
   FCommand.Text := if FPages.ActivePageIndex = 0 then '' else FViews[TDLFileList(FPages.ActivePageIndex - 1)].Command;
 end;
 
-procedure TDLFileTab.StructureSelected(pSender: TObject; pItem: TListItem; pSelected: Boolean);
+procedure TDLFileTab.StructureSelected(pSender: TObject; pItem: TListItem; pSelected: Boolean);  // dl:ok boolean-flag-parameter@8eac -- REVIEWED 2026-12-25 CONSOLE27: the signature of TLVSelectItemEvent
 begin
   if FFilling or not pSelected then
     Exit;

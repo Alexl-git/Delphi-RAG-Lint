@@ -1411,6 +1411,7 @@ uses
   , System.NetEncoding
   , System.RegularExpressions
   , DRagLint.Core.Interfaces
+  , DRagLint.Core.JobObject
   , DRagLint.Core.LintBudget
   , DRagLint.Core.LiveDocs
   , DRagLint.LSP.Completion
@@ -3869,7 +3870,7 @@ begin
     for var DbP in FOptions.DbPaths do
       if DbP <> '' then Cmd:= Cmd + ' --db "' + StringReplace(DbP, '"', '', [rfReplaceAll]) + '"';
     UniqueString(Cmd);
-    if not CreateProcess(PChar(ChildExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Si, Pi) then Exit;
+    if not CreateProcessOwnHandles(PChar(ChildExe), PChar(Cmd), CREATE_NO_WINDOW, Si, Pi) then Exit;
     try
       FFullLock.Enter;
       try

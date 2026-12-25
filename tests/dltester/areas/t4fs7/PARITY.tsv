@@ -136,7 +136,7 @@ autotest__run_v1523_GH21	MCP get_wiring TFormA = CLI set	TDLT4fs7V1523Gh21Test.T
 autotest__run_v1523_GH21	MCP get_wiring TFormB = CLI set	TDLT4fs7V1523Gh21Test.T1V1523Gh21Check	exe	case=MCP get_wiring TFormB = CLI set
 autotest__run_v166_TAILS_F	fixture indexed	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=fixture indexed
 autotest__run_v166_TAILS_F	N13 control: 1 region while the file is free (exit <*>)	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=N13 control: 1 region while the file is free
-autotest__run_v166_TAILS_F	N13 locked file: exit 0 or 1, not a crash (got <*>)	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=N13 locked file: exit 0 or 1, not a crash
+autotest__run_v166_TAILS_F	N13 locked file: exit 2, not a crash (got <*>)	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=N13 locked file: exit 2, not a crash
 autotest__run_v166_TAILS_F	N13 locked file: a warning names the file (got: <*>)	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=N13 locked file: a warning names the file
 autotest__run_v166_TAILS_F	N12 fixture <*> indexed	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=N12 fixture uMcpOne indexed
 autotest__run_v166_TAILS_F	MCP serve ended within 60 s	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=MCP serve ended within 60 s
