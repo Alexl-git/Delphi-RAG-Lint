@@ -27,7 +27,9 @@ type
   var
     FPlugin: TRun;
     FTools : TRun;
+    FToolsDark: TRun;
     function BuildAndRun(const pHarness, pWork, pUnits, pOptions, pArg: string): TRun;
+    procedure RunHarness(const pHarness, pWork, pArg: string; var pRun: TRun);
     procedure CheckRun(const pRun: TRun; pCases: Integer);
   public
     /// <summary>Compiles the two harnesses once and runs them.</summary>
