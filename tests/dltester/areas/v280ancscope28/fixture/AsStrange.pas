@@ -1,6 +1,6 @@
 unit AsStrange;
 
-{ no unit of the project uses this one }
+{ of the project only AsNearer uses this one }
 
 interface
 
@@ -24,6 +24,9 @@ type
   end;
 
   TOneLine = class
+  end;
+
+  IUnknown = class
   end;
 
 implementation

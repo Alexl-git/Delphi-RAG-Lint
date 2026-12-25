@@ -90,6 +90,11 @@ begin
     { the uses clause names AsStrange in a branch that is off: no proof, so it stays bound }
     CheckStored('switched_off', 'AsSwitched.TSwitchedChild', 'AsStrange.TNear');
     CheckStored('other_switch', 'AsOtherSwitch.TOtherChild', OPEN_ENTRY);
+    { IUnknown = IInterface in System: the entry means the interface, not a class of that name elsewhere }
+    CheckStored('system_alias', 'AsPlain.IPlain', 'System.IInterface');
+    CheckStored('system_alias_qualified', 'AsPlain.IPlainQualified', 'System.IInterface');
+    CheckStored('system_qualifier', 'AsPlain.TNoSuchForm', OPEN_ENTRY);
+    CheckStored('system_alias_hidden', 'AsNearer.TNearer', 'AsStrange.IUnknown');
     CheckLate('late_form', 'TMainForm', '(?s)"name": *"TForm".*?"resolved": *false');
     CheckLate('late_own_name', 'TButton', '(?s)"ancestors".*?"name": *"TButton".*?"resolved": *false');
     CheckLate('late_own_base', 'TOwn', '(?s)"name": *"TOwnBase".*?"resolved": *true');
@@ -111,7 +116,7 @@ end;
 initialization
   TC4Registry.Add('V280ancscope28Check', [
     'form', 'own_name', 'same_unit', 'own_base', 'one_line_base', 'short_unit_name', 'qualified', 'wrong_unit', 'nested', 'nested_twice', 'nested_alias', 'nested_passed_on', 'alias', 'one_of_two', 'hidden',
-    'too_early', 'private_uses', 'unknown_unit', 'switched_off', 'other_switch', 'late_form', 'late_own_name', 'late_own_base']);
+    'too_early', 'private_uses', 'unknown_unit', 'switched_off', 'other_switch', 'system_alias', 'system_alias_qualified', 'system_qualifier', 'system_alias_hidden', 'late_form', 'late_own_name', 'late_own_base']);
   TDUnitX.RegisterTestFixture(TDLTV280ancscope28Test);
 
 end.

@@ -25864,6 +25864,7 @@ var
   EdgeBound  : Integer                            ; { ... of which resolved to a symbol }
   EdgeUnsure : Integer                            ; { ... of these, bound although a used unit is in no index }
   EdgeRefused: Integer                            ; { rows whose only types of that name are out of reach of the unit }
+  EdgeAlias  : Integer                            ; { rows bound to the target of an alias of System }
 
   procedure NoteScopeName(AFileId: Int64; const AName: string);
   var D: TDictionary<string, Boolean>;
@@ -25890,6 +25891,7 @@ begin
   EdgeBound:= 0;
   EdgeUnsure:= 0;
   EdgeRefused:= 0;
+  EdgeAlias:= 0;
   FAnchorCache.Clear;
   FLateAncCache.Clear;
   FreeAndNil(FAncestorScope); { the uses clauses may have changed since it read them }
@@ -26078,6 +26080,13 @@ begin
           var RFileId: Int64  := 0;
           var RKind  : string := '?';
           var Cands  : TList<TSymbol>;
+          { 2.8: a type the entry is proved to mean; without one, an alias of System (IUnknown = IInterface) decides }
+          var IsProven: Boolean:= False;
+          Sym:= Default(TSymbol);
+          Sym.Id     := SymId;
+          Sym.FileId := SymFile;
+          Sym.Section:= LSectionField.AsString;
+          var Site: TAncestorSite:= TAncestorSite.Create(Sym, LNestedField.AsInteger <> 0, Tokens[Ord]);
           if NameToCands.TryGetValue(LowerCase(AncName), Cands) then
           begin
             { v23: arity first (G4), then the unchanged v22 path (G5/G9). A
@@ -26101,14 +26110,11 @@ begin
             end;
             { 2.8: and only a type the unit can see. One type of a name used to be taken unseen, so a form of
               Vcl.Forms became the child of a TForm in a unit it never uses. }
-            Sym:= Default(TSymbol);
-            Sym.Id     := SymId;
-            Sym.FileId := SymFile;
-            Sym.Section:= LSectionField.AsString;
             var Unsure: Integer;
             var Narrowed:= FilterCandidatesByArity(Visible, AncArity);
             var Before: Integer:= Length(Narrowed);
-            Narrowed:= AncestorScope.Visible(TAncestorSite.Create(Sym, LNestedField.AsInteger <> 0, Tokens[Ord]), Narrowed, Unsure);
+            Narrowed:= AncestorScope.Visible(Site, Narrowed, Unsure);
+            IsProven:= (Narrowed <> nil) and (Unsure = 0);
             if (Before > 0) and (Narrowed = nil) then Inc(EdgeRefused);
             if Length(Narrowed) = 1 then Chosen:= Narrowed[0]
             else if Length(Narrowed) = 0 then Chosen:= Default(TSymbol)
@@ -26130,6 +26136,18 @@ begin
               if Unsure > 0 then Inc(EdgeUnsure);
             end;
           end;
+          var AliasTarget: string;
+          var AliasFile: Int64;
+          if not IsProven and (AncArgs = '') and AncestorScope.IsSystemAlias(Site, AncName, AliasTarget, AliasFile) and
+            NameToCands.TryGetValue(LowerCase(AliasTarget), Cands) then
+            for var VC in Cands do
+              if VC.FileId = AliasFile then
+              begin
+                RSymId := VC.Id;
+                RFileId:= VC.FileId;
+                RKind  := VC.Kind.ToText;
+                Inc(EdgeAlias);
+              end;
           QIns.ParamByName('sid').AsLargeInt:= SymId;
           QIns.ParamByName('ord').AsInteger := Ord;
           QIns.ParamByName('an' ).AsWideString  := AncName;
@@ -26158,8 +26176,8 @@ begin
       FConn.Rollback;
       raise;
     end;
-    ResolveLog(Format('ancestry   %d/%d edge(s) bound to a symbol, %d candidate name(s), %d out of reach of their unit, ' +
-      '%d bound without proof (a used unit in no index or in a branch that is off)  [%.1fs]', [EdgeBound, EdgeRows, NameToCands.Count, EdgeRefused, EdgeUnsure, ResolveSecs(T0)]));
+    ResolveLog(Format('ancestry   %d/%d edge(s) bound to a symbol, %d candidate name(s), %d out of reach of their unit, %d through an alias of System, ' +
+      '%d bound without proof (a used unit in no index or in a branch that is off)  [%.1fs]', [EdgeBound, EdgeRows, NameToCands.Count, EdgeRefused, EdgeAlias, EdgeUnsure, ResolveSecs(T0)]));
   finally
     QIns.Free;
     Q.Free;

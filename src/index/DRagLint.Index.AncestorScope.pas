@@ -104,6 +104,13 @@ type
     /// <param name="AUnknown">How many of the kept ones are asUnknown.</param>
     /// <returns>A subset of ATypes in the same order.</returns>
     function Visible(const ASite: TAncestorSite; const ATypes: TArray<TSymbol>; out AUnknown: Integer): TArray<TSymbol>;
+    /// <summary>What an entry means that names an alias of the unit System, as IUnknown names IInterface.</summary>
+    /// <param name="ASite">Where the entry is written.</param>
+    /// <param name="AName">The name of the entry without its unit.</param>
+    /// <param name="ATarget">The simple name the alias stands for.</param>
+    /// <param name="AFileId">The file of the unit System, which must declare that type too.</param>
+    /// <returns>False when System has no such alias, or a nearer alias of that name is in reach.</returns>
+    function IsSystemAlias(const ASite: TAncestorSite; const AName: string; out ATarget: string; out AFileId: Int64): Boolean;
   end;
 
 /// <summary>Whether a used unit comes with Delphi, by its name.</summary>
@@ -442,6 +449,7 @@ begin
           else asInvisible;
         Exit;
       end;
+    if ASite.Qualifier = SYSTEM_UNIT then ASight:= asInvisible;
     { another unit of the uses clause: not this type }
     for var LUse: TUse in FactsOf(ASite.FileId).Uses_ do
       if NamesUnit(ASite.Qualifier, LUse.Name) or NamesUnit(LUse.Name, ASite.Qualifier) then ASight:= asInvisible;
@@ -498,6 +506,24 @@ begin
   if Result <> nil then Exit;
   AUnknown:= Length(LUnproven);
   Result:= LUnproven;
+end;
+
+function TAncestorScope.IsSystemAlias(const ASite: TAncestorSite; const AName: string; out ATarget: string; out AFileId: Int64): Boolean;
+begin
+  Result:= False;
+  ATarget:= '';
+  AFileId:= 0;
+  if (ASite.Qualifier <> '') and (ASite.Qualifier <> SYSTEM_UNIT) then Exit;
+  for var LAlias: TAlias in AliasesOf(AName) do
+    if (LAlias.Owner = '') and Reaches(ASite, LAlias.FileId, LAlias.IsPrivate) then
+      if FactsOf(LAlias.FileId).UnitName = SYSTEM_UNIT then
+      begin
+        ATarget:= LAlias.Target.Trim;
+        AFileId:= LAlias.FileId;
+      end
+      else if ASite.Qualifier = '' then
+        Exit;
+  Result:= AFileId > 0;
 end;
 
 end.
