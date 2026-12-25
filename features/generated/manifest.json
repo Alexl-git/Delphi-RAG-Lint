@@ -3311,6 +3311,84 @@
       }
     },
     {
+      "id": "flow",
+      "title": "flow",
+      "group": "search-navigation",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "Shows what can run after a routine, through calls, window messages, timers and event properties",
+      "intro": "Read this when a click or a call does more than its code shows: flow lists what can run after a routine, also through PostMessage, a timer or an event property, with place, condition and delay.",
+      "help": {
+        "what": "`drag-lint flow --from <routine> --db <index>` prints a tree of what can run after a routine. Beside the direct calls it follows the links a call graph does not have: a window message to the method declared with `message`, a timer to its `OnTimer` handler (also from a binary form file), and a call through an event property. Every link has its kind, file and line, the condition around it, the delay of a timer and a confidence. Work that runs a second time is marked `<< repeated`. A target that is only known at run time gets its own line. With `--to` only the shortest way to one routine is printed.",
+        "when": "Use it when something runs twice, runs late or runs although nobody calls it: a refresh after a button, a grid that reloads, a dialog that appears by itself. The usual answer is a message or a timer, and find-callers shows none of them.",
+        "example": "```text\ndrag-lint flow --from TAutoCompleter.Create --depth 2 --only-project --db src\\delphi-plugin\\_D-RAG\\dclDragLintWizard.sqlite\n```\n\nprints:\n\n```text\nDragLint.Plugin.AutoComplete.TAutoCompleter.Create  DragLint.Plugin.AutoComplete.pas:146\n  timer   FTimer after 100 ms -> DragLint.Plugin.AutoComplete.TAutoCompleter.OnTick  DragLint.Plugin.AutoComplete.pas:167  [line 152]\n    call    DragLint.Plugin.Telemetry.DLT  DragLint.Plugin.Telemetry.pas:73  [line 175, x2]  ..\n    call    DragLint.Plugin.Editor.InvokeCompletionAuto  DragLint.Plugin.Editor.pas:2828  [line 182]  if CaretPrecededByDot  ..\n```",
+        "flags": "`--from <routine>` is a bare or qualified name; when several routines have it, they are listed and the exit code is 2. `--to <routine>` prints only the shortest way there; exit code 1 means there is none. `--depth N` is the number of steps (default 6, with `--to` 20). `--only-project` leaves out library calls and messages without a handler. `--json` prints the schema `flow/1`. `--db PATH` is required."
+      },
+      "wikiPage": "flow",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "flow",
+          "usage": "drag-lint flow --from <routine> [--to <routine>] [--depth N] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties; exit 1 = no way to --to)",
+          "flags": [
+            {
+              "name": "--from",
+              "arg": "<routine>",
+              "summary": "the routine to start at."
+            },
+            {
+              "name": "--to",
+              "arg": "<routine>",
+              "summary": "print only the shortest way to this routine."
+            },
+            {
+              "name": "--depth",
+              "arg": "N",
+              "summary": "steps to follow; default 6, with --to 20."
+            },
+            {
+              "name": "--only-project",
+              "summary": "leave out library calls and messages without a handler in the project."
+            },
+            {
+              "name": "--db",
+              "arg": "PATH",
+              "summary": "the index database to read."
+            },
+            {
+              "name": "--json",
+              "summary": "print the result as JSON (schema flow/1)."
+            }
+          ],
+          "helpOrder": 88,
+          "help": ["  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties)", "                               2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above", "                               low links are listed, not followed; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it"]
+        }
+      ],
+      "audience": "both",
+      "requires": ["index"],
+      "questions": [
+        {
+          "ask": "What runs after this click, also through messages and timers?",
+          "command": "drag-lint flow --from <Unit.TForm.btnClick> --only-project --db <db>"
+        },
+        {
+          "ask": "How does a click end in this routine when no call leads there?",
+          "command": "drag-lint flow --from <A> --to <B> --db <db>"
+        },
+        {
+          "ask": "Which handlers can receive this PostMessage?",
+          "command": "drag-lint flow --from <routine that posts> --depth 1 --db <db>"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "841522f6df395a1e20d89d5d2a148dbda375c1a354d5c5dbf2591b89418d03be"
+      }
+    },
+    {
       "id": "gain-usage-log",
       "title": "Gain (counted savings)",
       "group": "search-navigation",
@@ -36522,10 +36600,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "0.4.0-alpha",
-      "summary": "Exposes the index to MCP clients as 51 tools",
-      "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 51 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note. get_context_bundle counts library calls through the served library stores by default, like `context` (library_db none opts out).",
+      "summary": "Exposes the index to MCP clients as 52 tools",
+      "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 52 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note. get_context_bundle counts library calls through the served library stores by default, like `context` (library_db none opts out).",
       "help": {
-        "what": "`drag-lint serve --db <file.sqlite>` runs the MCP stdio server that lets an AI client query the index through 51 tools: find_symbol, find_usages, find_callers, find_callees, get_impact, get_neighbors, shortest_path, get_context_bundle, get_surface, get_slice, lint, run_ast_checks, rename_symbol (dry run), run_compile_check and the rest of the list. It opens every index read-only; an old schema is refused, never migrated, and a tool that fails answers with isError.",
+        "what": "`drag-lint serve --db <file.sqlite>` runs the MCP stdio server that lets an AI client query the index through 52 tools: find_symbol, find_usages, find_callers, find_callees, get_impact, get_neighbors, shortest_path, get_context_bundle, get_surface, get_slice, lint, run_ast_checks, rename_symbol (dry run), run_compile_check and the rest of the list. It opens every index read-only; an old schema is refused, never migrated, and a tool that fails answers with isError.",
         "when": "Use it when an AI assistant should answer questions about your Delphi code from the index instead of grepping and reading whole files. Register it in the clients with `drag-lint mcp-config --all`.",
         "example": "```text\ndrag-lint serve --db _D-RAG\\drag-lint.sqlite\n{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"drag-lint\",\"version\":\"2.3.0\"},\"instructions\":\"drag-lint first: ...\n```\n\nThe client starts this process (initialize reply shown, run on 2.3.0 over stdio, cut). It then calls tools such as `find_callers` with `{\"name\": \"ApplyEditsGated\"}`; run through the connected server it answered `DRagLint.CLI.DoMoveMember (src\\cli\\DRagLint.CLI.pas) [certain]` and four more callers, each with file:line and confidence.",
         "flags": "--db names an index and may be repeated, every one is opened (with none, the project index and every library section are used); --json prints JSON."
@@ -36626,7 +36704,7 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "by": "ENGINE",
         "build": "2.6.0",
         "surfaceHash": "a4781e8a835097bd16e4bb803f55c27775780a360dd0951e50bff309aa4973fa"
@@ -36678,7 +36756,7 @@
       "summary": "MCP tools: find unit, text search, outline, callees, call tree, uses audit, cycles, index status, reindex and refactoring previews",
       "intro": "An assistant connected over MCP can ask which unit to add to uses, where a message, caption or SQL text comes from, what a file contains, who uses a unit, what a routine calls and whether the index is up to date, and can bring the index up to date. Seven more tools (safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper) show what a refactoring would change as a refactor-preview/1 document and never apply it. Each tool returns the JSON of its command-line verb, bounded, so nobody has to open the index file.",
       "help": {
-        "what": "Started with `drag-lint serve --db <index>`, the MCP server offers these tools of the command line: find_unit (which unit to add to uses), search_text (where a message, caption or SQL text comes from), outline (what a file contains), get_unit_usage (who uses a unit), find_callees (what a routine calls), index_status, reindex, and plan-only refactoring previews safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper and create_overload; since 2.7 also the read-only uses_audit, unit_cycles, call_tree, type_ancestors, helpers_of and happens_before.",
+        "what": "Started with `drag-lint serve --db <index>`, the MCP server offers these tools of the command line: find_unit (which unit to add to uses), search_text (where a message, caption or SQL text comes from), outline (what a file contains), get_unit_usage (who uses a unit), find_callees (what a routine calls), index_status, reindex, and plan-only refactoring previews safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper and create_overload; since 2.7 also the read-only uses_audit, unit_cycles, call_tree, type_ancestors, helpers_of, happens_before and flow.",
         "when": "Use it from an AI client when it should answer these questions from the index instead of grepping, or should bring a stale index up to date. The refactoring tools only plan: they never write a source file.",
         "example": "```text\ndrag-lint serve --db _D-RAG\\drag-lint.sqlite\n```\n\nStart the server, then call `find_callers` with `{\"name\": \"ApplyEditsGated\"}`: the reply lists `DRagLint.CLI.ApplyCreateOverloadEdits`, `DoCreateEnumHelper`, `DoExtractMethod`, `DoMoveMember`, `WriteFixerEdits`, each with file:line and `[certain]` (run on 2.3.0). `find_unit` needs a library index: in the connected server used here none was configured and `find_unit` with `TStringList` answered `[]`. If a tool answers short or stale, call `index_status`, then `reindex` with the .dproj."
       },
@@ -36767,6 +36845,10 @@
         {
           "type": "mcp",
           "tool": "happens_before"
+        },
+        {
+          "type": "mcp",
+          "tool": "flow"
         }
       ],
       "audience": "both",
@@ -36782,10 +36864,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "by": "ENGINE",
         "build": "2.6.0",
-        "surfaceHash": "31727206f7072e61edd645eccdddb4f6585da633dc8492c6e419a2e3782373ba"
+        "surfaceHash": "f411ee73f2d0a47f2660edc61316c9c0ed65ae755cd913d2ddd42f155db6b17b"
       }
     },
     {

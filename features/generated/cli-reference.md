@@ -1160,6 +1160,25 @@ drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --d
 
 Described in [find-unit](../../docs/wiki/find-unit.md).
 
+### flow
+
+Shows what can run after a routine, through calls, window messages, timers and event properties.
+
+```text
+drag-lint flow --from <routine> [--to <routine>] [--depth N] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties; exit 1 = no way to --to)
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--from` | `<routine>` | the routine to start at. |  |
+| `--to` | `<routine>` | print only the shortest way to this routine. |  |
+| `--depth` | `N` | steps to follow; default 6, with --to 20. |  |
+| `--only-project` |  | leave out library calls and messages without a handler in the project. |  |
+| `--db` | `PATH` | the index database to read. |  |
+| `--json` |  | print the result as JSON (schema flow/1). |  |
+
+Described in [flow](../../docs/wiki/flow.md).
+
 ### font-report
 
 Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through.

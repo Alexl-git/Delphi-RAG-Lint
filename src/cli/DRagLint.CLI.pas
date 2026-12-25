@@ -135,6 +135,7 @@ uses
   , DRagLint.CLI.Graph { graph / arch-diagram / diff / todos verbs (v1511 SPLIT) }
   , DRagLint.CLI.Hover { hover verb + contrast self-test (v1511 SPLIT) }
   , DRagLint.CLI.CallGraph { call-graph verbs: find-callees / call-path / call-graph / reverse-calltree / butterfly (v1511 SPLIT) }
+  , DRagLint.CLI.Flow { flow: what can run after a routine (2.7) }
   , DRagLint.CLI.Wiring { wiring / implementors / impact / surface verbs (v1511 SPLIT) }
   , DRagLint.CLI.Format { purge-locals / format verbs (v1511 SPLIT) }
   , DRagLint.CLI.Support
@@ -161,7 +162,7 @@ const
   /// DLT.T1682.EnvHelpTableRunner (tests\dltester\areas\t1682): every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..129] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..130] of TEnvVarHelp = (
     (Name: 'DRAGLINT_AI_DESCRIBE';                    Purpose: 'organisation kill switch of the AI chart description layer: 0 disables it whatever the settings say'),
     (Name: 'DRAGLINT_AI_KEY';                         Purpose: 'API key the AI chart description layer falls back on when the credential store has none (CI, headless)'),
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
@@ -291,6 +292,7 @@ const
     (Name: 'DRAGLINT_VERIFY_GEN';                     Purpose: 'flow analysis: generator self-verification mode (diagnostic)'),
     (Name: 'DRAGLINT_VERIFY_ORACLE';                  Purpose: 'flow analysis: oracle self-verification mode (diagnostic)'),
     (Name: 'DRAGLINT_VIEW_NO_RUNTIME';                Purpose: 'drag-lint-view.exe: 1 = behave as if the WebView2 runtime were missing (exit 3, no window); tests the plugin fallback to the browser'),
+    (Name: 'DRAGLINT_VIEW_USER_DATA';                 Purpose: 'drag-lint-view.exe: the folder WebView2 keeps its data in; default a folder of its own under %LOCALAPPDATA%'),
     (Name: 'DRAGLINT_WHOLEDB_SLOW_REFS';              Purpose: 'refs count above which a whole-database resolve is reported slow (default 1000000)')
   );
 
@@ -1352,6 +1354,7 @@ begin
     else if A = '--coverage'       then Result.WiringCoverage:= True
     else if (A = '--context') and (i < ParamCount) then begin Inc(i); Result.ContextLines:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--resolved' then Result.Resolved:= True // v14 (D5 T8): find-callers --resolved
+    else if A = '--only-project' then Result.OnlyProject:= True // 2.7 FLOW28: flow leaves out what is outside the project
     else if A = '--calls-only' then Result.CallsOnly:= True // 1.68 READ168: tree / path verbs skip address edges
     else if A = '--dl-only' then  // 2.2 LSPS7P: read verbs hide lsp edges (OpenReadOnlyStore)
     begin
@@ -2766,6 +2769,7 @@ begin
     else if Args.Command = 'dump-call-edges'   then Result:= DoDumpCallEdges   (Args)
     else if Args.Command = 'find-callees'      then Result:= DoFindCallees     (Args)
     else if Args.Command = 'ambiguous-calls'   then Result:= DoAmbiguousCalls  (Args)
+    else if Args.Command = 'flow'              then Result:= DoFlow           (Args)
     else if Args.Command = 'call-path'         then Result:= if Args.IfrUses then DoUsesPath(Args) else DoCallPath(Args)
     else if Args.Command = 'callgraph'         then Result:= DoCallGraph       (Args)
     else if Args.Command = 'reverse-calltree'  then Result:= DoReverseCallTree (Args)

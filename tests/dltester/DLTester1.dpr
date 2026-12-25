@@ -1040,6 +1040,8 @@ uses
   DLT.V260callsonly26.CallsOnly in 'areas\v260callsonly26\DLT.V260callsonly26.CallsOnly.pas',
   DLT.Area.V270mcpcli27 in 'areas\v270mcpcli27\DLT.Area.V270mcpcli27.pas',
   DLT.V270mcpcli27.McpCli in 'areas\v270mcpcli27\DLT.V270mcpcli27.McpCli.pas',
+  DLT.Area.V270flow28 in 'areas\v270flow28\DLT.Area.V270flow28.pas',
+  DLT.V270flow28.Flow in 'areas\v270flow28\DLT.V270flow28.Flow.pas',
   DLT.Area.V260idxfacts26 in 'areas\v260idxfacts26\DLT.Area.V260idxfacts26.pas',
   DLT.V260idxfacts26.Facts in 'areas\v260idxfacts26\DLT.V260idxfacts26.Facts.pas',
   DLT.Area.V270flowsmall27 in 'areas\v270flowsmall27\DLT.Area.V270flowsmall27.pas',

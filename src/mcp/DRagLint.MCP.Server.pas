@@ -748,7 +748,7 @@ const
     + 'add to uses: find_unit. Message, caption or SQL text: search_text. What a file contains: outline. Who uses a '
     + 'unit: get_unit_usage. To see what a refactoring would change without changing it: safe_delete, extract_method, '
     + 'extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, move_member, create_overload, extract_superclass (plan only, they never write). How to cut a data module into smaller ones (plan only): datamodule_split_plan, and the edits of one part: datamodule_split_preview. Where DL binds fewer calls than DelphiLSP, and where the two disagree (read-only, writes nothing): lsp_stats. Uses entries that can move or go: uses_audit; circular units: unit_cycles; a '
-    + 'multi-level call tree: call_tree; what a type descends from: type_ancestors; who helps a type: helpers_of; did A happen before B: happens_before. If an answer looks short or empty, or carries a note that files changed, the index may be '
+    + 'multi-level call tree: call_tree; what a type descends from: type_ancestors; who helps a type: helpers_of; did A happen before B: happens_before; what can run after a routine, through messages and timers too: flow. If an answer looks short or empty, or carries a note that files changed, the index may be '
     + 'stale: ask index_status, call reindex with the .dproj (it writes the index, never a source file), then ask again '
     + 'rather than falling back to grep silently. Never open the .sqlite file yourself: these tools and the drag-lint '
     + 'command line are the supported ways to read it.';
@@ -1263,6 +1263,7 @@ begin
   Tools.AddElement(ToolDescriptor('type_ancestors'));
   Tools.AddElement(ToolDescriptor('helpers_of'));
   Tools.AddElement(ToolDescriptor('happens_before'));
+  Tools.AddElement(ToolDescriptor('flow'));
 
   Res.AddPair('tools', Tools);
   SendResult(AId, Res);
