@@ -1185,7 +1185,7 @@ end;
   Risky: a raised non-Exception object is no longer caught. Declines when the
   body already names an E (the handler variable would shadow it) or the unit
   does not use SysUtils (Exception would not resolve). }
-function FixBareExcept(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@84bd -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite
+function FixBareExcept(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@9c76 -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite
 var
   Fx           : TFx           ;
   K, T, Body   : TTSNode       ;
@@ -1200,15 +1200,15 @@ begin
   if K.NodeType <> 'kExcept' then Exit;
   T:= K.Parent;
   Body:= K.NextNamedSibling;
-  if (T.NodeType <> 'try') or Body.IsNull or (Body.NodeType <> 'statements') then Exit;
+  if (T.NodeType <> 'try') or Body.IsNull or (Body.NodeType <> 'statements') then Exit(RefuseFix(AFinding, 'the except part holds no plain statements'));
   KE:= T.NamedChild(T.NamedChildCount - 1);
-  if KE.NodeType <> 'kEnd' then Exit;
-  if Fx.Tail(K) not in [tkNone, tkComment] then Exit;
-  if (Row(Body) <= Row(K)) or (Trim(Fx.Before(Body)) <> '') or (Trim(Fx.Before(KE)) <> '') then Exit;
-  if MentionsIdent(Fx, Body, 'E') or (not UsesSysUtils(Fx)) then Exit;
+  if (KE.NodeType <> 'kEnd') or (Fx.Tail(K) not in [tkNone, tkComment]) or (Row(Body) <= Row(K)) or (Trim(Fx.Before(Body)) <> '')
+    or (Trim(Fx.Before(KE)) <> '') then Exit(RefuseFix(AFinding, 'except, its statements and end do not stand on lines of their own'));
+  if MentionsIdent(Fx, Body, 'E') then Exit(RefuseFix(AFinding, 'the handler already uses the name E'));
+  if not UsesSysUtils(Fx) then Exit(RefuseFix(AFinding, 'the unit does not use System.SysUtils, which declares Exception'));
   R1:= Row(K) + 1;
   R2:= Row(KE) - 1;
-  if not Fx.Clean(Row(K), R2) then Exit;
+  if not Fx.Clean(Row(K), R2) then Exit(RefuseFix(AFinding, 'a directive or a non-ASCII character stands in the handler'));
   BI:= Fx.Indent(Row(Body));
   Outp:= [Fx.Line(Row(K)), BI + 'on E: Exception do', BI + 'begin'];
   for R:= R1 to R2 do
@@ -1284,12 +1284,14 @@ begin
   for J:= Idx + 1 to High(Kids) do
     if NormStmt(Fx.Txt(Kids[J])) = Rel then
     begin
-      if J = Idx + 1 then Exit;                                   { nothing to protect }
+      if J = Idx + 1 then Exit(RefuseFix(AFinding, 'nothing stands between the two calls'));
       for K:= Idx + 1 to J - 1 do
-        if NormStmt(Fx.Txt(Kids[K])).Contains(Rel) then Exit;     { an early release inside }
-      if WrapBetween(Fx, S, Kids[Idx + 1], Kids[J - 1], Kids[J], WithSemi(Fx.Txt(Kids[J])), E) then Result:= [E];
+        if NormStmt(Fx.Txt(Kids[K])).Contains(Rel) then Exit(RefuseFix(AFinding, 'the lock is also released between the two calls'));
+      if WrapBetween(Fx, S, Kids[Idx + 1], Kids[J - 1], Kids[J], WithSemi(Fx.Txt(Kids[J])), E) then Result:= [E]
+      else NoteFixRefused(AFinding, 'the statements share a line with other code, or a directive stands between them');
       Exit;
     end;
+  Result:= RefuseFix(AFinding, 'the call that releases the lock is not in the same block');
 end;
 
 { is AStmt a release of AName: Free / DisposeOf / Destroy / FreeAndNil? }
@@ -1850,7 +1852,7 @@ end;
   array, nested loops and a routine that already uses LItem other than as the variable of an earlier sibling
   for-in loop (v210 N30B, D2). A
   routine-local I used nowhere else is removed through the unused-local fixer. }
-function FixIndexLoopToForIn(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@6881 -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+function FixIndexLoopToForIn(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@42fa -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 var
   Fx              : TFx            ;
   N, Body, V      : TTSNode        ;
@@ -1865,22 +1867,28 @@ begin
   Result:= nil;
   if not OpenFx(AFinding.FilePath, ALines, Fx) then Exit;
   N:= AncestorAt(Fx.NodeAt(AFinding.StartLine, AFinding.StartCol), 'for', AFinding.StartLine, AFinding.StartCol);
-  if N.IsNull or (not IndexLoopHeader(Fx, N, V, IsInl, Coll, ArrForm)) then Exit;
+  if N.IsNull or (not IndexLoopHeader(Fx, N, V, IsInl, Coll, ArrForm)) then
+    Exit(RefuseFix(AFinding, 'the loop does not run from 0 to High, Length - 1 or Count - 1 of a plain name'));
   Body   := N.ChildByField('body');
   DefProc:= Ancestor(N, 'defProc');
-  if Body.IsNull or DefProc.IsNull or ItemNameTaken(Fx, DefProc, N) then Exit;
-  if HasDescendant(Body, 'for') or HasDescendant(Body, 'foreach') then Exit;
+  if Body.IsNull or DefProc.IsNull then Exit(RefuseFix(AFinding, 'the loop has no body or stands outside of a routine'));
+  if ItemNameTaken(Fx, DefProc, N) then Exit(RefuseFix(AFinding, 'the routine already uses the name LItem'));
+  if HasDescendant(Body, 'for') or HasDescendant(Body, 'foreach') then Exit(RefuseFix(AFinding, 'another for loop stands inside'));
   AllowArg:= not ArrForm;
-  if (not ArrForm) and IsCollectionTyped(Fx, N, Coll) then Exit;
+  if (not ArrForm) and IsCollectionTyped(Fx, N, Coll) then
+    Exit(RefuseFix(AFinding, Format('for-in over the collection %s gives a TCollectionItem', [Coll])));
   if ArrForm then
   begin
-    if not LowerCase(DeclTypeOf(Fx.Path, Row(N) + 1, Coll)).Contains('array') then Exit;
+    if not LowerCase(DeclTypeOf(Fx.Path, Row(N) + 1, Coll)).Contains('array') then
+      Exit(RefuseFix(AFinding, Format('this file does not declare %s as an array', [Coll])));
     AllowArg:= IsConstParam(Fx, DefProc, Coll);
   end;
-  if not ElementReads(Fx, Body, V, Coll, AllowArg, Subs) then Exit;
+  if not ElementReads(Fx, Body, V, Coll, AllowArg, Subs) then
+    Exit(RefuseFix(AFinding, Format('the loop uses %s for more than reading an element, or may write or hand out an element of %s', [Fx.Txt(V), Coll])));
   KF:= ChildOfType(N, 'kFor');
   KD:= ChildOfType(N, 'kDo');
-  if KF.IsNull or KD.IsNull or (Row(KF) <> Row(KD)) or (not Fx.Clean(Row(N), ERow(N))) then Exit;
+  if KF.IsNull or KD.IsNull or (Row(KF) <> Row(KD)) or (not Fx.Clean(Row(N), ERow(N))) then
+    Exit(RefuseFix(AFinding, 'the loop head spans lines, or a directive or a non-ASCII character stands in the loop'));
   Rows:= nil;
   for R:= Row(N) to ERow(N) do Rows:= Rows + [Fx.Line(R)];
   for I:= High(Subs) downto 0 do

@@ -3755,6 +3755,7 @@ begin
     finally
       TierEdited.Free;
     end;
+    for var Unsaid: string in UnexplainedLines(TierBook, Targeted) do Writeln(ErrOutput, Unsaid);
     if Length(DeferredOwners) - Superseded > 0 then
       Writeln(ErrOutput, Format('drag-lint: %d fix(es) deferred -- their edits overlap an earlier fix in this pass; ' +
         'run --fix again to apply them.', [Length(DeferredOwners) - Superseded]));

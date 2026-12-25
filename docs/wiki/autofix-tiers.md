@@ -34,6 +34,7 @@ Every text run ends with one line: `fix: N certain (applied|dry run), M possible
 - `nan-semantics`, `unordered-bounds`, `operand-type` -- `manual-min-max` over floating operands, unproven `EnsureRange` bounds, or operands not proven Integer / Int64.
 - `dcc-shape` -- an `ifthen-to-if-expression` statement shape the compiler cannot take.
 - `stale-edit` -- the file changed since it was indexed: reindex and run again.
+- `declined` -- the fix does not handle the way this place is written: a loop inside the loop, two units to move on one line. Stderr says for each place what it is (2.8).
 
 `--diff` names, for each possible rename, the command that carries its own proof, for example
 `drag-lint rename --kind symbol --name uA.TBox.Tag --to FTag --plan --db <db>`.
@@ -50,8 +51,8 @@ A batch writes a rewrite only where the old and the new code give the same resul
 |---|---|---|
 | `boolean-comparison-true`, `empty-conditional`, `collapsible-if`, `boolean-assign-if`, `boolean-result-returned-directly` | the conditions are Boolean, and where the fix writes `not (...)` they compare no floating-point numbers | for NaN the Win64 compiler gives `not (D > 1)` as False; a Variant holding 5 is not `= True` but `if V` runs; `and` over Variants reads both sides, as it does under `{$B+}` |
 | `ifthen-both-branches` (two equal arms) | the condition runs no code and cannot raise, the arm is a variable | the condition and the second arm are no longer read |
-| `nil-comparison` | the operand is a variable, field, parameter or array element of a class, interface, pointer or array type | `Assigned` takes no function result (E2036), and a property may run a getter; `F = nil` on a function variable calls the function, `Assigned(F)` does not |
-| `redundant-assigned-free` | a variable of a class that inherits `Free` from TObject | an own `Free` need not test nil |
+| `nil-comparison` | the operand is a variable, field, parameter or array element of a class, interface, pointer or array type; no unit has its own `Assigned` (2.8) | `Assigned` takes no function result (E2036), and a property may run a getter; `F = nil` on a function variable calls the function, `Assigned(F)` does not |
+| `redundant-assigned-free` | a variable of a class that inherits `Free` from TObject; no class helper in the project or the library has a `Free`, no unit has its own `FreeAndNil` or `Assigned`, and every used unit is indexed (2.8) | an own `Free` need not test nil, and the `Free` of a class helper also runs for nil |
 | `nonminimal-bool` | no operand can be a Variant | `NullEqualityRule` can make `=` and `<>` both False |
 | `manual-inrange` | whole-number variables and literals only | InRange rounds a Single to a Double and calls a function bound once |
 | `ifthen-to-if-expression` | the target's type is known and no Variant, interface or record with operators | the two arms are first brought to one type |
@@ -82,8 +83,9 @@ A `--fix` run says on stderr what it holds back:
 ```
 drag-lint: C:\src\uStore.pas:49 criticalsection-not-released: possible, not written: `10 div AValue` may raise
 drag-lint: float-equality-comparison: 3 possible fix(es) not written: two values closer than the epsilon are equal afterwards. --fix-rule float-equality-comparison writes them.
+drag-lint: C:\src\uSum.pas:31 index-loop-to-for-in not fixed: another for loop stands inside
 ```
-The first form is one line per place of a rule that can be proved, the second one line for a rule that is certain nowhere. `--rule X --enable X --fix` alone does not write possible fixes: add `--fix-rule X`.
+The first form is one line per place of a rule that can be proved, the second one line for a rule that is certain nowhere, the third a place the fix cannot write (after 20 such places, one line per rule and reason with their number). `--rule X --enable X --fix` alone does not write possible fixes: add `--fix-rule X`.
 
 What is assumed: other threads do not change a field, a global or a list between two statements of a loop, and no index is older than the files.
 ## Overlapping fixes

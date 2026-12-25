@@ -30,6 +30,13 @@ type
     /// <summary>identifier-case-mismatch respells every use of a name in one run, also two on one line.</summary>
     [Test]
     procedure EveryUseIsRespelledInOneRun;
+    /// <summary>A class helper with a Free in a unit only the library index has, and a used unit in no index, both hold back
+    /// redundant-assigned-free; a helper without a Free does not.</summary>
+    [Test]
+    procedure HelperOfALibraryUnitCounts;
+    /// <summary>A fixer that leaves a place alone says why, with the line.</summary>
+    [Test]
+    procedure DeclinedFixSaysWhy;
   end;
 
 implementation
@@ -238,6 +245,80 @@ begin
   end;
 end;
 
+procedure TFixPlacesTest.HelperOfALibraryUnitCounts;
+const
+  HELPER = 'unit HelpLib;'#13#10'interface'#13#10'type'#13#10'  TAny = class helper for TObject'#13#10'    procedure %s;'#13#10'  end;'#13#10 +
+    'implementation'#13#10'procedure TAny.%0:s;'#13#10'begin'#13#10'end;'#13#10'end.'#13#10;
+  UNIT_TEXT = 'unit Fixture;'#13#10'interface'#13#10'uses HelpLib;'#13#10'type'#13#10'  TThing = class'#13#10'  end;'#13#10'procedure P(A: TThing);'#13#10 +
+    'implementation'#13#10'procedure P(A: TThing);'#13#10'begin'#13#10'  if Assigned(A) then A.Free;'#13#10'end;'#13#10'end.'#13#10;
+  RULE = 'redundant-assigned-free';
+  WHY = 'redundant-assigned-free: possible, not written: the class or a class helper may have a Free of its own';
+
+  { fixes Fixture.pas with the library ALib ('none': without one): what the engine said and whether the unit changed }
+  function FixWith(const AWork, ALib: string; out AChanged: Boolean): string;
+  begin
+    var Project: string:= TPath.Combine(AWork, 'prj');
+    var Source: string:= TPath.Combine(Project, 'Fixture.pas');
+    var Db: string:= TPath.Combine(AWork, 'i.sqlite');
+    TFile.WriteAllText(Source, UNIT_TEXT, TEncoding.ASCII);
+    if TFile.Exists(Db) then TFile.Delete(Db);
+    TDLEngine.Run(['index', Project, '--db', Db, '--library-db', ALib], AWork);
+    Result:= TDLEngine.Run(['lint-all', '--db', Db, '--library-db', ALib, '--rule', RULE, '--fix', '--apply', '--no-backup', '--no-compile-gate'], AWork).Both;
+    AChanged:= TFile.ReadAllText(Source) <> UNIT_TEXT;
+  end;
+
+  function LibraryWith(const AWork, AMethod: string): string;
+  begin
+    var Folder: string:= TPath.Combine(AWork, 'lib' + AMethod);
+    TDirectory.CreateDirectory(Folder);
+    TFile.WriteAllText(TPath.Combine(Folder, 'HelpLib.pas'), Format(HELPER, [AMethod]), TEncoding.ASCII);
+    Result:= TPath.Combine(AWork, 'lib' + AMethod + '.sqlite');
+    TDLEngine.Run(['index', Folder, '--db', Result, '--library-db', 'none'], AWork);
+  end;
+
+begin
+  var Work: string:= TDLWorkDir.New('v280fixproof');
+  try
+    TDirectory.CreateDirectory(TPath.Combine(Work, 'prj'));
+    var Changed: Boolean;
+    var Log: string:= FixWith(Work, 'none', Changed);
+    Assert.IsFalse(Changed, 'a used unit no index has: ' + Log);
+    Assert.Contains(Log, 'redundant-assigned-free: possible, not written: a used unit may declare an Assigned of its own');
+    Log:= FixWith(Work, LibraryWith(Work, 'Free'), Changed);
+    Assert.IsFalse(Changed, 'the helper of the library: ' + Log);
+    Assert.Contains(Log, WHY);
+    Log:= FixWith(Work, LibraryWith(Work, 'Show'), Changed);
+    Assert.IsTrue(Changed, 'control, a helper without a Free: ' + Log);
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
+procedure TFixPlacesTest.DeclinedFixSaysWhy;
+const
+  LOOP = 'unit Fixture;'#13#10'interface'#13#10'implementation'#13#10'function Sum(const A: array of Integer): Integer;'#13#10'var'#13#10 +
+    '  I, %s: Integer;'#13#10'begin'#13#10'  Result:= 0;'#13#10'  for I:= 0 to High(A) do'#13#10'    %1:s;'#13#10'end;'#13#10'end.'#13#10;
+  CLAUSE = 'unit Fixture;'#13#10'interface'#13#10'uses UnitA, UnitB;'#13#10'procedure P;'#13#10'implementation'#13#10'procedure P;'#13#10'begin'#13#10 +
+    '  A;'#13#10'  B;'#13#10'end;'#13#10'end.'#13#10;
+  USED = 'unit Unit%s;'#13#10'interface'#13#10'procedure %0:s;'#13#10'implementation'#13#10'procedure %0:s;'#13#10'begin'#13#10'end;'#13#10'end.'#13#10;
+
+  procedure Says(const ARule, AText, AReason: string);
+  begin
+    var Work: string:= TDLWorkDir.New('v280fixproof');
+    try
+      TFile.WriteAllText(TPath.Combine(Work, 'Fixture.pas'), AText, TEncoding.ASCII);
+      for var One: string in ['A', 'B'] do TFile.WriteAllText(TPath.Combine(Work, 'Unit' + One + '.pas'), Format(USED, [One]), TEncoding.ASCII);
+      Assert.Contains(ApplyFix(Work, ARule), 'Fixture.pas:' + AReason);
+    finally
+      TDLWorkDir.Drop(Work);
+    end;
+  end;
+
+begin
+  Says('index-loop-to-for-in', Format(LOOP, ['J', 'begin for J:= 0 to 1 do Result:= Result + A[I]; end']), '9 index-loop-to-for-in not fixed: another for loop stands inside');
+  Says('index-loop-to-for-in', Format(LOOP, ['LItem', 'LItem:= A[I]']), '9 index-loop-to-for-in not fixed: the routine already uses the name LItem');
+  Says('uses-movable-to-implementation', CLAUSE, '3 uses-movable-to-implementation not fixed: another unit of the same line is moved in this run; run --fix again');
+end;
 initialization
   TestDataProviderManager.RegisterProvider('DLTFixPlaces', TFixPlacesProvider);
   TDUnitX.RegisterTestFixture(TFixPlacesTest);
