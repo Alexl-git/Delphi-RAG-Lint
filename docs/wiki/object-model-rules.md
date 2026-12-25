@@ -13,7 +13,7 @@ or `"enabled"` in the config.
 | `money-as-float` | ON | A field, variable, parameter or property whose name has a money word (price, preis, betrag, amount, cost ...) typed Double / Single / Extended / Real; names with percent, rate, factor, count ... are exempt |
 | `default-parameter` | ON | A parameter with a default value (style) |
 | `trivial-accessor` | ON | A getter that only returns a field, a setter that only assigns one, named by a property of the same class (non-virtual) |
-| `unneeded-forward-declaration` | ON | `TFoo = class;` / `interface;` whose full declaration follows in the same type block with no mention of the name between them |
+| `unneeded-forward-declaration` | ON | `TFoo = class;` / `interface;` whose full declaration follows in the same type block with no mention of the name between them; since 2.8 also `forward` at a routine, see [[rtl-result-discarded]] |
 | `legacy-tlist` | ON | Items of a non-generic `TList` / `TObjectList` read through `T(L[i])`, `T(L.Items[i])`, `T(L.First)` or `as T` |
 | `legacy-stack-queue` | OFF | `T(S.Pop)` / `Peek` / `Extract` on a non-generic stack or queue |
 

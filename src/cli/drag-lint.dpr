@@ -1050,9 +1050,16 @@ uses
   DRagLint.V270.PropertyFields in '..\lint\v270\DRagLint.V270.PropertyFields.pas',
   DRagLint.V270.BareFree in '..\lint\v270\DRagLint.V270.BareFree.pas',
   DRagLint.V270.MemberHides in '..\lint\v270\DRagLint.V270.MemberHides.pas',
+  DRagLint.V280.StartValue in '..\lint\v280\DRagLint.V280.StartValue.pas',
+  DRagLint.V280.DroppedRtl in '..\lint\v280\DRagLint.V280.DroppedRtl.pas',
   DRagLint.Core.TextBlocks in '..\core\DRagLint.Core.TextBlocks.pas',
   DRagLint.Diagnostics.TestUnits in '..\diagnostics\DRagLint.Diagnostics.TestUnits.pas',
-  DRagLint.Core.FormText in '..\core\DRagLint.Core.FormText.pas';
+  DRagLint.Core.FormText in '..\core\DRagLint.Core.FormText.pas',
+  DRagLint.Analysis.OutParams in '..\analysis\DRagLint.Analysis.OutParams.pas',
+  DRagLint.Report.OutEffect in '..\report\DRagLint.Report.OutEffect.pas',
+  DRagLint.Report.CodeLists in '..\report\DRagLint.Report.CodeLists.pas',
+  DRagLint.Report.CodeListsHtml in '..\report\DRagLint.Report.CodeListsHtml.pas',
+  DRagLint.CLI.CodeList in 'DRagLint.CLI.CodeList.pas';
 
 begin
   {$IFDEF DL_EUREKALOG}

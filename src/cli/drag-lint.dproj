@@ -553,6 +553,8 @@
         <DCCReference Include="..\lint\v270\DRagLint.V270.PropertyFields.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.BareFree.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.MemberHides.pas"/>
+        <DCCReference Include="..\lint\v280\DRagLint.V280.DroppedRtl.pas"/>
+        <DCCReference Include="..\lint\v280\DRagLint.V280.StartValue.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ReadOnlyWrite.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.OnlyReraises.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.DocDeprecated.pas"/>
@@ -759,6 +761,11 @@
         <DCCReference Include="DRagLint.CLI.Metrics.pas"/>
         <DCCReference Include="DRagLint.CLI.Site.pas"/>
         <DCCReference Include="DRagLint.CLI.DocCoverage.pas"/>
+        <DCCReference Include="DRagLint.CLI.CodeList.pas"/>
+        <DCCReference Include="..\analysis\DRagLint.Analysis.OutParams.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.OutEffect.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.CodeLists.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.CodeListsHtml.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.DocCoverage.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.OwnText.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.FromBase.pas"/>

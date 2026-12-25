@@ -12,15 +12,19 @@ Since 2.4 they refresh the index first.
 Before `lint` or `lint-all` reads a **project index** (one built with `index --project`), it compares the stamps
 of the indexed files with the files on disk. When at least one file changed:
 
-1. It runs an incremental `drag-lint index --project <P> --db <db>` in a child engine (only the changed files are
+1. It says so on stderr **before** it starts (since 2.8), so a long wait has a reason and a way out:
+   ```
+   drag-lint: notice: stale-index -- 1 of 214 indexed file(s) had changed since the index was built; reindexing now, before linting (index --project "C:\App\App.dproj" --db "C:\App\_D-RAG\App.sqlite"). --no-reindex lints the index as it is.
+   ```
+2. It runs an incremental `drag-lint index --project <P> --db <db>` in a child engine (only the changed files are
    parsed again). `<P>` is the `--project` you passed, else the project the index was built from.
-2. It prints one line on stderr:
+3. It prints the result on stderr:
 
    ```
    drag-lint: notice: stale-index -- 1 of 214 indexed file(s) had changed since the index was built; reindexed incrementally before linting (index --project "C:\App\App.dproj" --db "C:\App\_D-RAG\App.sqlite", 3120 ms). --no-reindex lints the index as it is.
    ```
 
-3. It lints. The findings describe the code as it is now.
+4. It lints. The findings describe the code as it is now.
 
 With `--notices-file <path>`, the notices file carries the same fact as a notice row (kind `notice`; it is never in the `--json` findings array, and takes no part in
 `--fail-on`, the baseline or the exit code):
@@ -30,6 +34,14 @@ With `--notices-file <path>`, the notices file carries the same fact as a notice
   "message": "stale-index -- 1 of 214 indexed file(s) had changed ...", "reindexed": true,
   "changed": 1, "checked": 214, "project": "C:\\App\\App.dproj", "reason": "", "reindex_ms": 3120 }
 ```
+
+## When it takes minutes
+
+If an engine with an older **extractor** built the index, the refresh cannot stop at the changed files: every file is
+read again, once. The first line then says `Extractor 2.6.0 built this index and this engine has 2.7.0, so every file is
+read again: this can take minutes.`, and the result line says `reindexed completely`. On a large project run
+`drag-lint index --project` yourself after an upgrade: lint waits at most 10 minutes for its refresh and then lints the
+index as it is.
 
 ## When it does NOT reindex
 

@@ -12753,6 +12753,72 @@
       ]
     },
     {
+      "verb": "code-list",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "code-list",
+      "title": "code-list",
+      "about": "Ten lists of your own code to read before a clean-up: names only their unit uses, var parameters that could be out or const, routines called once and more",
+      "wikiPage": "code-list",
+      "usage": "code-list <list>|all (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--json | --html] [--output <file>]",
+      "summary": "lists of the code to read before a clean-up (read-only); nothing in them is a defect by itself:\nown-unit: interface names that only their own unit uses; var-params: var parameters that could be out or const;\nused-outside: names other units use; duplicate-names: names that several units declare; called-once: routines with one call;\nrecursive: routines that call themselves, also through others; marked: deprecated, experimental, library, platform, inline;\nconditionals: symbols defined, undefined, tested; literals: constants, resource strings, strings; help-contexts: of the forms and the code.\n--project also reads the conditional symbols of the project file. --unit lists one unit. --json: schema code-list/1. --html: one page with a filter.\nOwn files of the project only. The index knows one project: a unit that other projects share can be used there.\nExit 0 = written; 1 = the output cannot be written; 2 = usage, no such list or unit, no index; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "",
+          "arg": "<list>|all",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index of the project.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "help": "find the index of this project, and read the conditional symbols of the project file too.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--unit",
+          "arg": "<name>",
+          "help": "list one unit only.",
+          "kind": "value"
+        },
+        {
+          "name": "--json",
+          "help": "print the lists as JSON (schema code-list/1), for scripts and agents.",
+          "kind": "switch"
+        },
+        {
+          "name": "--html",
+          "help": "write one page: every list with a filter and links to the source.",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "write to a file instead of stdout.",
+          "kind": "path-file"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "datamodule list",
       "group": "Graphs and reports",
       "groupId": "graphs-reports",

@@ -1,0 +1,8 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup><MainSource>CodeLists.dpr</MainSource><Platform>Win32</Platform><Config>Debug</Config><DCC_Define>FROMPROJECT</DCC_Define><DCC_Namespace>System;Vcl;Winapi;$(DCC_Namespace)</DCC_Namespace></PropertyGroup>
+  <ItemGroup>
+    <DelphiCompile Include="$(MainSource)"><MainSource>MainSource</MainSource></DelphiCompile>
+    <DCCReference Include="uKeep.pas"/>
+    <DCCReference Include="uAsk.pas"><Form>AskForm</Form><FormType>dfm</FormType></DCCReference>
+  </ItemGroup>
+</Project>

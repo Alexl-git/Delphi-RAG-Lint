@@ -11,3 +11,5 @@ label-without-target	HIT	label-accelerator-without-focuscontrol	UClaimForm.dfm	1
 label-without-target	OK	label-accelerator-without-focuscontrol	UClaimForm.dfm	34,41
 control-without-use	HIT	unconnected-control	UClaimForm.pas	10,11,35
 control-without-use	OK	unconnected-control	UClaimForm.pas	12,13
+tab-order-off-layout	HIT	dfm-tab-order-not-visual	UClaimTabs.dfm	32,53
+tab-order-off-layout	OK	dfm-tab-order-not-visual	UClaimTabs.dfm	13,27,62,69

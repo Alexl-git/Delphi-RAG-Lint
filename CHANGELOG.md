@@ -24,6 +24,25 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `cycles`, `find-deadcode`, `pp-profile` and `uses-report` answer `--json` (it was accepted and ignored). `impact`, `uses-audit`, `context`, `slice`, `surface`, `hover`, `typeat`, `wiring`, `graph`, `deps-report`, `export`, `uses-fix` and `compile-check` take `--json` for `--format json`.
 - `find-callees --json` rows also give `file` and `line` of the call. `resolve-dbs --project` for a project that is in no manifest section answers with a `drag-lint/resolve-dbs/1` document (exit 2 as before).
 
+### Reports
+- **New command `code-list`**: ten lists of your own code to read before a clean-up, as text, JSON or one page with a filter. Among them: interface names that only their own unit uses, `var` parameters that could be `out` or `const`, routines with one call, conditional symbols and help contexts. DL Console: Charts tab, *Project: Code lists*.
+- `lint` and `lint-all` say on the error output **before** they refresh an outdated index that they do so, that `--no-reindex` skips it, and when every file is read again because an older engine built the index. Until now the line came after the wait and called that "incrementally".
+- New page [For users of Pascal Analyzer](docs/wiki/for-pascal-analyzer-users.md): which command answers the question of which report.
+
+### Lint
+- **New rule `rtl-result-discarded`, OFF by default**: `Trim(S);`, `S.Replace('a', 'b');` or `IncDay(D);` as a statement returns the new value and leaves the variable as it is; the message shows the assignment. With an index it knows the date functions of libraries too (`JvJCLUtils.IncDay(D, 1);`). 14 findings in 8 code bases, all real errors, but of 3 causes only: too few to switch it on for everybody.
+- **New rule `start-value-lost-in-trygetvalue`, OFF by default**: `Line:= 1; Map.TryGetValue(Key, Line);` with the result ignored. A missing key writes 0 into `Line`, so the 1 never survives. 5 findings, all right: too few to switch it on for everybody.
+- **New rule `dfm-tab-order-not-visual`, OFF by default**: the Tab key goes from a control to the one above it in the same column, or to the left of it in the same row. One finding for each container.
+- `public-field` also reports the fields of a class that has neither an ancestor nor a visibility word: they are public.
+- `member-hides-ancestor-member` also reports a class helper method that hides a virtual method.
+- `local-shadows-field`: a local variable of a class method no longer counts as hiding an instance field or property, which a class method cannot reach.
+- `unneeded-forward-declaration` also reports `forward` at a routine: every one in the interface section, elsewhere when nothing between it and the body names the routine.
+- `local-shadows-field` also reports a local variable with the name of a property of its class.
+- `unconditional-recursion` also follows both branches of an `if`, conditions, `try` bodies and the statements after them. It no longer reports a call of an overload, of a nested routine or of a routine of another unit with the same name: about 80 false findings in the sources of RAD Studio are gone.
+- `boolean-comparison-precedence` also reports `A = B and C` when the operands are declared Boolean.
+- `constant-index-out-of-range` also checks a constant index after `SetLength` with a constant length.
+- `nil-then-used` skipped the whole unit when it had a loop without a body (`repeat until X;`), and with it every other rule of that group. Fixed.
+
 ### Fixed
 - **Rename (F2) in an editor that uses `lsp`, with the caret right behind a name:** the engine answered a range that began behind the name and was as long as the whole statement or declaration. It answers the name now. One column further, behind a semicolon at the end of the line, Rename changed the name before it; now it says that there is no identifier.
 

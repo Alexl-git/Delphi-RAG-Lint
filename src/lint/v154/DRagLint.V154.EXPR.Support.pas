@@ -187,6 +187,7 @@ uses
   , System.StrUtils
   , System.RegularExpressions
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.V210.BugShape.Support
   ;
 
 const
@@ -617,9 +618,22 @@ begin
   Result:= (not ANode.IsNull) and ((ANode.NodeType = 'kTrue') or (ANode.NodeType = 'kFalse'));
 end;
 
+{ 2.8 PALGAP28: True when an operand of the and / or / xor ALogic is proven Boolean. `Flags and MASK = MASK` joins numbers and is the
+  usual bit test, so without that proof the rule stays silent. }
+function JoinsBooleans(ATypes: TBugShapeUnit; const ALogic: TTSNode; const ASrc: TBytes): Boolean;
+begin
+  Result:= False;
+  for var LField: string in ['lhs', 'rhs'] do
+  begin
+    var LOperand: TTSNode:= ALogic.ChildByField(LField);
+    if IsProvenBool(LOperand, ASrc) or SameText(ATypes.TypeOf(LOperand), 'boolean') then Exit(True);
+  end;
+end;
+
 function CheckBooleanPrecedence(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 var
   Parsed: TParsedFile;
+  Types: TBugShapeUnit;
   Nodes: TList<TTSNode>;
   Found: TList<TLintFinding>;
   N, L, R, Logic, Other: TTSNode;
@@ -628,6 +642,7 @@ begin
   if not ACtx.Wants(RULE_BOOL_PRECEDENCE) then Exit;
   Parsed:= TAstParseCache.Get(ACtx.Path);
   if Parsed.Tree = nil then Exit;
+  Types:= nil;
   Nodes:= TList<TTSNode>.Create;
   Found:= TList<TLintFinding>.Create;
   try
@@ -648,7 +663,11 @@ begin
         Other:= L;
       end
       else Continue;
-      if not (IsBoolLiteral(Other) or IsBoolLiteral(Logic.ChildByField('lhs')) or IsBoolLiteral(Logic.ChildByField('rhs'))) then Continue;
+      if not (IsBoolLiteral(Other) or IsBoolLiteral(Logic.ChildByField('lhs')) or IsBoolLiteral(Logic.ChildByField('rhs'))) then
+      begin
+        if Types = nil then Types:= TBugShapeUnit.Create(ACtx, Parsed.Src, Parsed.Tree.RootNode);
+        if not JoinsBooleans(Types, Logic, Parsed.Src) then Continue;
+      end;
       Found.Add(NodeFinding(ACtx.Path, RULE_BOOL_PRECEDENCE, SEVERITY_WARNING,
         Format('Precedence: ''%s'' binds tighter than ''%s'', so this reads (%s) %s ...; put parentheses around the comparison you mean',
           [LowerCase(Copy(OpOf(Logic), 2, MaxInt)), IfThen(OpOf(N) = 'kEq', '=', '<>'),
@@ -656,6 +675,7 @@ begin
     end;
     Result:= Found.ToArray;
   finally
+    Types.Free;
     Found.Free;
     Nodes.Free;
   end;

@@ -16,7 +16,7 @@
 > or "I wish it could...".
 
 **Code intelligence for Delphi: explains, checks, documents and refactors your projects.**
-It keeps an index of your code (757 lint rules, 546 on by default, 166 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
+It keeps an index of your code (760 lint rules, 546 on by default, 166 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -1057,18 +1057,18 @@ step 3), or build it from source:
 |---|---:|---|
 | [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 23 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 43 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
-| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 166 (+ 757 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
+| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 167 (+ 760 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 17 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 31 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
-| [Graphs and reports](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#graphs-and-reports) | 47 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#graphs-and-reports) |
+| [Graphs and reports](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#graphs-and-reports) | 48 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#graphs-and-reports) |
 | [Diagrams and charts](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#diagrams-and-charts) | 9 (+ 46 questions) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#diagrams-and-charts) |
 | [Compiler integration](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#compiler-integration) | 17 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#compiler-integration) |
 | [Database and Firebird](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#database-and-firebird) | 2 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#database-and-firebird) |
 | [Editor integration](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#editor-integration) | 39 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#editor-integration) |
 | [Maintenance and diagnostics](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#maintenance-and-diagnostics) | 59 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#maintenance-and-diagnostics) |
 | [Uses and Dependencies](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#uses-and-dependencies) | 2 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#uses-and-dependencies) |
-| [Documentation and guides](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation-and-guides) | 1 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation-and-guides) |
+| [Documentation and guides](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation-and-guides) | 2 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation-and-guides) |
 <!-- dl:registry:end feature-summary -->
 
 The table is generated from the feature registry (`features\`); the one-line-per-feature
@@ -1243,6 +1243,7 @@ Win64 build.
 | `coverage --db <db> [--by unit|routine] [--under <pct>] [--changed-since <rev>] [--fail-under <pct>] [--json]` | Line coverage from the last `import-coverage`, per unit (or `--by routine`); `--under` lists only those below the percentage; `--changed-since` counts only the lines changed since a revision (coverage of new code); `--fail-under` exits 1 when the covered share is below it (a CI gate). Read-only. |
 | `sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>] [--db <project.sqlite>] [--library-db <db>\|none]... [--catalogue <file.json>] [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <vulnerabilities.json>] [--fonts]` | CycloneDX 1.6 JSON software bill of materials from the project index (v1 slice: source closure): one component per unit group, from the project index and, transitively, the library index; the editable catalogue `rules\sbom-libraries.json` gives supplier, name, version, licence, purl (a group with no row is listed as "unknown supplier", never dropped). `--exe` adds the SHA-512 of the delivered file. `--map` reads a detailed linker map (DCC_MapFile=3) and marks every component `drag-lint:linked` yes / partial / no (`linkedUnit` / `notLinkedUnit`); `--bsi` adds the BSI TR-03183-2 fields (`--creator`, `--creator-email`) and names what it cannot fill (`drag-lint:bsi:unfilled`, never invented). `--vex` reads known vulnerabilities (id + vulnerable routines) and writes a CycloneDX VEX verdict each: `not_affected` (`code_not_reachable` when nothing in the closure references the routine by name and no dispatch -- virtual / override / message, destructor, class operator, interface -- can reach it, or (1.66) when every reference sits in a library routine the caller walk proves nothing in the project reaches, `code_not_present` when `--map` does not link its unit), else `in_triage`; never `exploitable` / `affected`. Read-only. Exit 0 written, 1 unreadable index / catalogue / exe / map / vex, 2 no `--project` / no index / `--creator-email` is no address, 3 unknown flag | `--out`, `--exe`, `--app-version`, `--db`, `--library-db`, `--catalogue`, `--map`, `--bsi`, `--creator`, `--creator-email`, `--vex` |
 | `font-report (--project <x.dproj\|x.dpr\|x.dpk> \| --root <folder>) [--places] [--json \| --html] [--output <file>]` | The fonts the forms (text and binary `.dfm`) and the code set: units, places, sizes and styles per font, and the fonts per unit (read-only, no index; a `.dpr` needs no `.dproj`). Marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only; a font the source does not tell is listed as such. `--html` is one page: font, units, places, each place a link to the source. `sbom --fonts` lists the same fonts as external components (CycloneDX 1.7). |
+| `code-list <list>\|all (--db <file.sqlite> \| --project <x.dproj>) [--unit <name>] [--json \| --html] [--output <file>]` | Ten lists of your own code to read before a clean-up (read-only): interface names only their unit uses, `var` parameters that could be `out` or `const`, names other units use, names several units declare, routines called once, recursive routines, names marked `deprecated` / `platform` / `inline`, conditional symbols, literals, help contexts |
 | `map-report --map <file.map> [--top <n>] [--json]` | The units a Delphi linker map links, biggest first: bytes over all segments, share of the image, segment count (read-only, no index). Needs a DETAILED map (`DCC_MapFile=3`); the same reader feeds `sbom --map`. `--top` cuts the text (default 20, 0 = all), `--json` (`map-report/1`) is never cut. |
 | `team-export --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>] [--branch <name>] [--name <project>] [--author] [--no-messages]` | Runs `lint-all` and stores its result, the metrics line and the coverage totals as one zip per project and revision in a shared folder; no source text, full path or user name ([team-results](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/team-results)) |
 | `pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--format markdown\|github\|gitlab] [--min-new-coverage <pct>] [--fail-on error\|warning\|info\|hint\|none]` | Runs `lint-all` and writes the text of a pull-request comment: the new findings on lines changed since `--base` (20 at most, then a count), the fixed ones and the status pass / fail; `--previous` names the `team-export` zip of the base revision (a finding it holds is not new). `--min-new-coverage` adds the coverage of the changed lines (from `import-coverage` line data) and fails the status under the limit; `--format gitlab` writes a GitLab Code Quality report (JSON) instead of a comment, with a sample `.gitlab-ci.yml` in the wiki page. A hidden marker line lets the build step replace its earlier comment; drag-lint never posts. Exit 0 written + pass, 1 written + fail (a finding reaches `--fail-on`, or new-code coverage is under the limit), 2 usage, 3 unknown flag ([pr-report](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/pr-report)) |
@@ -1273,7 +1274,7 @@ Win64 build.
 
 #### Lint
 
-**757 rules across 22 categories -- 600 built-in + 157 external `.scm`, 546
+**760 rules across 22 categories -- 603 built-in + 157 external `.scm`, 546
 enabled by default, 166 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1613,10 +1614,10 @@ CLI-only verbs).
 | `happens_before` | Has event A happened before event B on every execution (`a`, `b` or `preset`): the JSON of `happens-before --json` |
 | `flow` | What can run after a routine (`from`), also through window messages, timers and event properties; with `to` the shortest way there: the JSON of `flow --json` |
 
-### Lint rule pack (757 rules)
+### Lint rule pack (760 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). Today: **757 rules across 22 categories -- 600
+external `.scm`). Today: **760 rules across 22 categories -- 603
 built-in and 157 external `.scm`, 546 enabled by default, and 166 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 

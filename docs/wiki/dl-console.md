@@ -57,7 +57,7 @@ The **Settings** tab (also **Options > Settings...**) holds the same switch, tic
 
 The engine's output is shown as UTF-8: add `--output-encoding utf8` to a command to see non-ASCII text (the default output is ASCII).
 
-A `communities ... --json` answer is shown as a list (id, size, cohesion, label). After a `graph ... --interactive --output <file>` or a `font-report ... --html --output <file>` run that ended with exit 0 the console shows the page in the **Charts** tab.
+A `communities ... --json` answer is shown as a list (id, size, cohesion, label). After a `graph ... --interactive --output <file>` a `font-report ... --html --output <file>` or a `code-list ... --html --output <file>` run that ended with exit 0 the console shows the page in the **Charts** tab.
 
 ## Charts
 
@@ -66,7 +66,7 @@ same viewer, `drag-lint-view.exe`.
 
 1. Open a project; its index is what the chart is drawn from.
 2. **Question**: the same list as the plugin's Reports menu ([Diagrams and Charts](Diagrams-and-Charts) explains each one), and five
-   project pages: the interactive unit graph, the project explorer, the health report with its folder map, the reference site, and the [fonts](font-report) of the project. The fonts page is read from the files: it needs no index.
+   project pages: the interactive unit graph, the project explorer, the health report with its folder map, the reference site, the [fonts](font-report) of the project and the [code lists](code-list). The fonts page is read from the files: it needs no index.
 3. **Target**: the full name of the routine, field, type, unit or table, for example `Orders.TOrder.Post`. A project question needs none;
    *Call path* asks for a second routine.
 4. **Show**, or Enter in the target. The exact command line stands above the chart and the text answer below it.

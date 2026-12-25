@@ -155,11 +155,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**757 rules. 166 have an auto-fix. 546 are on by default.** 600 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**760 rules. 166 have an auto-fix. 546 are on by default.** 603 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 295 | 48 |
+| bug-patterns | 298 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 13 | 3 |
@@ -181,7 +181,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 76 | 2 |
 | structure | 37 | 17 |
 | ui | 1 | 1 |
-| **Total** | **757** | **166** |
+| **Total** | **760** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -218,6 +218,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Disable rule (this line, this unit, this project)](v152-disable-rule) | `rules disable`; `rules enable`; `rules`; drag-lint > Code Quality > Disable Rule...; Editor: drag-lint > Disable Rule... |  |
 | [Downgrade fixes (compat rules)](compat-downgrade-fixes) | `lint` | planned |
 | [drag-lint: Project Rules](drag-lint-Project-Rules) | Project Manager: drag-lint: Project Rules; `rules` |  |
+| [Dropped results of value-returning RTL functions (OFF)](rtl-result-discarded) | `lint` |  |
 | [Effect-free call in a loop that could move out (lint rule)](effect-free-in-loop-invariant) | `lint-all` |  |
 | [Encoding, parameter-name and inherited-call rules](v168-sca-gap-rules) | `lint`; `lint`; `lint`; `lint`; `lint` |  |
 | [Estimated repair time (lint-all line)](smell-rules-and-repair-time) | `lint-all` |  |
@@ -279,7 +280,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 757 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 760 rules, 166 fixable; `rules` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
@@ -460,6 +461,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Circular Dependency Report (worked example)](Circular-Dependency-Report) | procedure: `docs\wiki\Circular-Dependency-Report.md`; drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)... |  |
 | [Circular Uses Report (cycles + fix plan)](Circular-Uses-Report-cycles-fix-plan) | drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)...; `cycles` |  |
 | [Code-built menu tree and registry drift](Menu-Tree) | `menu-tree`; `menu-drift` |  |
+| [code-list](code-list) | `code-list` |  |
 | [Codebase health report](report) | `report` | experimental |
 | [communities](communities) | drag-lint > Uses & Dependencies > Communities...; `communities` |  |
 | [coverage](coverage) | `coverage` |  |
@@ -678,6 +680,7 @@ Short guides that take a new user from download to first results.
 
 | Feature | Surfaces | Status |
 |---|---|---|
+| [For users of Pascal Analyzer](for-pascal-analyzer-users) | procedure: `docs/wiki/for-pascal-analyzer-users.md` |  |
 | [Quick Start (10 minutes)](Quick-Start) | procedure: `docs/wiki/Quick-Start.md` |  |
 
 ---

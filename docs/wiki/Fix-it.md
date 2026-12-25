@@ -36,7 +36,7 @@ A fix that can give another result for some input (`possible_reason`
 batch lists it and does not write it. See [autofix-tiers](autofix-tiers).
 
 Only rules marked fixable can be auto-fixed. `drag-lint rules --json`
-reports a `fixable` field per rule; 166 of the 757 rules are fixable.
+reports a `fixable` field per rule; 166 of the 760 rules are fixable.
 
 ## When a statement is not deleted
 

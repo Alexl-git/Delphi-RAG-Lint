@@ -191,7 +191,7 @@ begin
 end;
 
 { The nearest visible member of the chain that AMember hides; Id 0 when there is none or it is none of this rule's business. }
-function HiddenBy(AUnit: TBugShapeUnit; const AMember: TMember; const AChain: TArray<TChainClass>; out AOwner: string): TSymbol;
+function HiddenBy(AUnit: TBugShapeUnit; const AMember: TMember; const AChain: TArray<TChainClass>; AInHelper: Boolean; out AOwner: string): TSymbol;
 begin
   Result:= Default(TSymbol);
   AOwner:= '';
@@ -201,7 +201,7 @@ begin
     var LHidden: TSymbol:= TClassChain.Member(LClass, LName);
     if (LHidden.Id = 0) or (LHidden.Kind not in MEMBER_KINDS) or not IsVisible(AUnit, LClass, LHidden) then Continue;
     if ContainsText(LHidden.Directives, 'overload') or ContainsText(LHidden.Modifiers, 'message') then Exit;
-    if LHidden.IsVirtual and (AMember.Decl.NodeType = N_PROC) then Exit;
+    if LHidden.IsVirtual and (AMember.Decl.NodeType = N_PROC) and not AInHelper then Exit;  { hides-ancestor-virtual does not read helpers }
     if LHidden.IsClassMethod and (AMember.Decl.NodeType <> N_PROC) then Exit; { a UnitName of its own beside TObject.UnitName }
     if IsTypedView(AUnit, AMember, LHidden) then Exit;
     AOwner:= LClass.Symbol.Name;
@@ -277,7 +277,7 @@ begin
   if (AChain = nil) or ((AClass.Id > 0) and IsInterposer(AClass, AChain)) then Exit;
   for var LMember: TMember in MembersOf(ABody) do
   begin
-    var LHidden: TSymbol:= HiddenBy(AUnit, LMember, AChain, LOwner);
+    var LHidden: TSymbol:= HiddenBy(AUnit, LMember, AChain, AClass.Id = 0, LOwner);
     if LHidden.Id = 0 then Continue;
     var LName: string:= AUnit.Text(LMember.Name);
     if (LMember.Decl.NodeType = N_PROC) and (AClass.Id > 0)

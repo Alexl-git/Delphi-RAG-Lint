@@ -77,9 +77,9 @@ type
 
   TOopHides = class(TOopBase)
   protected
-    FState: Integer; // SILENT redeclares-ancestor-member hides-ancestor-virtual
+    FState: Integer; // HITX redeclares-ancestor-member member-hides-ancestor-member
   public
-    procedure Fixed; // SILENT redeclares-ancestor-member hides-ancestor-virtual
+    procedure Fixed; // HITX redeclares-ancestor-member member-hides-ancestor-member
     procedure Resize; // HIT redeclares-ancestor-member hides-ancestor-virtual
     procedure Paint; override; // OK redeclares-ancestor-member
   end;
@@ -138,7 +138,7 @@ type
   TOopStringsHelper = class helper for TStrings
   public
     procedure AddOnce(const pText: string);
-    procedure Clear; // SILENT redeclares-ancestor-member hides-ancestor-virtual
+    procedure Clear; // SILENT redeclares-ancestor-member member-hides-ancestor-member
   end;
 
 procedure MakeAbstract;

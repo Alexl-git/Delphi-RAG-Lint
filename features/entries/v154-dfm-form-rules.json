@@ -8,7 +8,7 @@
   "summary": "Reports tab order, accelerator and shortcut clashes in form files, Action plus OnClick, and (OFF) default names, hidden hints, data components on a form",
   "intro": "Read this to see what each form file check compares, which controls and containers it leaves alone, and how often it fired on real projects.",
   "help": {
-    "what": "`drag-lint lint` rules for form files: `dfm-duplicate-tab-order`, `dfm-conflicting-accelerator`, `dfm-conflicting-shortcut` and `dfm-action-and-onclick` (on by default), and the opt-in `dfm-default-component-name`, `dfm-hint-inactive` and `db-component-on-form`. Each compares siblings in the .dfm and leaves alone the controls where the clash is harmless.",
+    "what": "`drag-lint lint` rules for form files: `dfm-duplicate-tab-order`, `dfm-conflicting-accelerator`, `dfm-conflicting-shortcut` and `dfm-action-and-onclick` (on by default), and the opt-in `dfm-tab-order-not-visual` (since 2.8: the Tab key goes back up a column or to the left in a row), `dfm-default-component-name`, `dfm-hint-inactive` and `db-component-on-form`. Each compares siblings in the .dfm and leaves alone the controls where the clash is harmless.",
     "when": "Use them on a form that behaves oddly with the keyboard: two controls with the same TabOrder, two Alt-letter accelerators, a shortcut shared by two actions, or an action that also has its own OnClick.",
     "example": "```text\ndrag-lint lint CustomerForm.pas --rule dfm-conflicting-shortcut\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dfm-duplicate-tab-order\n```\n\nThe first reports two actions of one list, or two menu items, with the same shortcut and names both.",
     "flags": "--rule picks rules (naming an opt-in rule runs it); --disable mutes one; --db for lint-all; --json for tools."
@@ -95,9 +95,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-23",
+    "date": "2026-12-25",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+    "build": "2.6.0",
+    "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
   }
 }

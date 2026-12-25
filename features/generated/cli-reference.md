@@ -347,6 +347,25 @@ drag-lint check-unit <unit.pas> [--project <dproj>] [--platform win32|win64] [--
 
 Described in [Add Missing Units to uses (whole unit)](../../docs/wiki/Add-Missing-Units-to-uses-whole-unit.md).
 
+### code-list
+
+Ten lists of your own code to read before a clean-up: names only their unit uses, var parameters that could be out or const, routines called once and more.
+
+```text
+drag-lint code-list <list>|all (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--json | --html] [--output <file>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--db` | `<file.sqlite>` | the index of the project. |  |
+| `--project` | `<x.dproj>` | find the index of this project, and read the conditional symbols of the project file too. |  |
+| `--unit` | `<name>` | list one unit only. |  |
+| `--json` |  | print the lists as JSON (schema code-list/1), for scripts and agents. |  |
+| `--html` |  | write one page: every list with a filter and links to the source. |  |
+| `--output` | `<file>` | write to a file instead of stdout. |  |
+
+Described in [code-list](../../docs/wiki/code-list.md).
+
 ### communities
 
 Finds the groups of own units (or routines) that use and call each other, with the Louvain method: size, cohesion, a label and the members of each.
@@ -1829,6 +1848,7 @@ Described in:
 * [Unquoted program path lint rule (OFF)](../../docs/wiki/createprocess-unquoted-path.md)
 * [Monitor on Self lint rule (OFF)](../../docs/wiki/lock-on-shared-object.md)
 * [Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)](../../docs/wiki/nil-use-and-hiding-rules.md)
+* [Dropped results of value-returning RTL functions (OFF)](../../docs/wiki/rtl-result-discarded.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 

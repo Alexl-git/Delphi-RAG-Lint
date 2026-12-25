@@ -8,8 +8,9 @@ unit DLT.V240stalereidx24.Reindex;
 /// s2 the same for `lint &lt;file&gt; --db`.
 /// s3 control: --no-reindex leaves the index as it was, keeps the 2.3 stale note and still prints the notice (reindexed false).
 /// s4 control: an up-to-date index is not reindexed and no notice is printed.
-/// s5 a read-only index file is never written: the notice says why it was not reindexed.</summary>
-/// <remarks>5 tests. Fixture tests\fixtures\v240\stalereidx24 (StaleApp.dpr + uStale.pas), copied to a private temp
+/// s5 a read-only index file is never written: the notice says why it was not reindexed.
+/// s6 the refresh is announced before it runs (2.8), s7 and says when every file is read again.</summary>
+/// <remarks>7 tests. Fixture tests\fixtures\v240\stalereidx24 (StaleApp.dpr + uStale.pas), copied to a private temp
 /// folder before any index or edit; every DB is a temp copy. In-process the engine home is set to the real engine exe,
 /// because the refresh starts a child engine from ParamStr(0). Category v240stalereidx24.</remarks>
 
@@ -52,6 +53,10 @@ type
     [Test] procedure S4_FreshIndexNotReindexed;
     /// <summary>s5: a read-only index is not written; the notice names why.</summary>
     [Test] procedure S5_ReadOnlyIndexOnlyReported;
+    /// <summary>s6: the refresh is announced on stderr BEFORE it runs, with the way to skip it; a redirected stderr has the line at once.</summary>
+    [Test] procedure S6_AnnouncedBeforeTheRefresh;
+    /// <summary>s7: an index of another engine version is read again as a whole, and both lines say so.</summary>
+    [Test] procedure S7_OtherEngineVersionReadsAll;
   end;
 
 implementation
@@ -60,12 +65,19 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.Paths,
-  DLT.Temp;
+  DLT.Process,
+  DLT.Temp,
+  DRagLint.Core.Interfaces,
+  DRagLint.Core.Versions,
+  DRagLint.Storage.SQLite;
 
 const
   FIXTURE_DIR = 'tests\fixtures\v240\stalereidx24';
   NOTICE = 'drag-lint: notice: stale-index';
   STALE_NOTE = 'changed since this index was built';
+  STARTS = 'reindexing now, before linting';
+  ALL_FILES = 'every file is read again';
+  RUN_LIMIT_MS = 120000;
   ADDED = 'AddedLater';
   MTIME_STEP_S = 10; { seconds the edited unit's mtime moves on, past any timestamp granularity }
 
@@ -189,6 +201,7 @@ begin
   var Notices: string:= TFile.ReadAllText(NoticesFile);
   Assert.IsTrue(Notices.Contains('"rule": "stale-index"') and Notices.Contains('"reindexed": false') and Notices.Contains('"kind": "notice"'),
     'the notices file carries the stale-index notice row: ' + Notices);
+  Assert.IsFalse(R.StdErr.Contains(STARTS), 'nothing is announced that does not run: ' + R.StdErr);
   Assert.IsFalse(IndexHoldsAddedLater, 'the index is left as it was');
 end;
 
@@ -217,6 +230,43 @@ begin
   Assert.IsTrue(R.StdErr.Contains(NOTICE) and R.StdErr.Contains('NOT reindexed (the index file is read-only)'),
     'the notice says why the index was not reindexed: ' + R.StdErr);
   Assert.IsFalse(IndexHoldsAddedLater, 'a read-only index is never written');
+end;
+
+procedure TDLTV240stalereidx24ReindexTest.S6_AnnouncedBeforeTheRefresh;
+begin
+  IndexProject;
+  MakeStale;
+  var Lint: TDLAsyncProcess:= TDLAsyncProcess.Start(TDLPaths.EngineExe, ['lint', UnitFile, '--db', Db], FTemp);
+  try
+    var Announced: string:= '';
+    while Lint.Running and (Lint.ElapsedMs < RUN_LIMIT_MS) and not Announced.Contains(STARTS) do Announced:= Lint.StdErrSoFar;
+    Assert.IsTrue(Lint.WaitOrKill(RUN_LIMIT_MS), 'the run ends');
+    Assert.IsTrue(Announced.Contains(NOTICE) and Announced.Contains(STARTS) and Announced.Contains('--no-reindex'),
+      'announced with the way to skip it: ' + Lint.StdErrSoFar);
+    Assert.IsFalse(Announced.Contains('reindexed incrementally'), 'announced while the refresh still runs: ' + Announced);
+    Assert.IsFalse(Announced.Contains(ALL_FILES), 'control: the same engine reads the changed files only: ' + Announced);
+    Assert.IsTrue(Lint.StdErrSoFar.Contains('reindexed incrementally'), 'and the result line stays: ' + Lint.StdErrSoFar);
+  finally
+    Lint.Free;
+  end;
+end;
+
+procedure TDLTV240stalereidx24ReindexTest.S7_OtherEngineVersionReadsAll;
+var
+  R: TDLRunResult;
+begin
+  IndexProject;
+  MakeStale;
+  var Store: ISymbolStore:= TSQLiteSymbolStore.Create(Db, False);
+  var Stamp: string:= Store.GetMetaValue(INDEXER_FINGERPRINT_META_KEY);
+  Store.SetMetaValue(INDEXER_FINGERPRINT_META_KEY, 'v=1.0.0' + Stamp.Substring(Stamp.IndexOf(';')));
+  Store:= nil;
+  R:= TDLEngine.Run(['lint', UnitFile, '--db', Db], FTemp);
+  Assert.AreEqual('', R.Escaped, 'no exception escapes the CLI');
+  Assert.IsTrue(R.StdErr.Contains(STARTS) and R.StdErr.Contains(ALL_FILES) and R.StdErr.Contains('1.0.0'),
+    'the announcement says that and why every file is read: ' + R.StdErr);
+  Assert.IsFalse(R.StdErr.Contains('reindexed incrementally'), 'a full read is not called incremental: ' + R.StdErr);
+  Assert.IsTrue(IndexHoldsAddedLater, 'the index holds ' + ADDED + ' after lint');
 end;
 
 initialization

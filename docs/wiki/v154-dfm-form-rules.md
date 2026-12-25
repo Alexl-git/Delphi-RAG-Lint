@@ -1,6 +1,6 @@
 # Form file rules: tab order, accelerators, shortcuts, actions, hints (DFM, 1.54)
 
-Seven checks over the text form file (.dfm) of a unit, and a shipped default for `disallowed-dfm-property`. They run in `lint`
+Eight checks over the text form file (.dfm) of a unit, and a shipped default for `disallowed-dfm-property`. They run in `lint`
 (on the unit, with its sibling .dfm) and in `lint-all`, in the IDE and in VS Code. A binary form file keeps every check silent.
 
 ```
@@ -14,6 +14,7 @@ A finding is placed on the line of the property or object in the .dfm.
 | Rule | Default | Severity | What it says |
 |---|---|---|---|
 | `dfm-duplicate-tab-order` | ON | info | Two siblings store the same `TabOrder`. |
+| `dfm-tab-order-not-visual` | OFF | hint | The Tab key goes back up a column or back to the left in a row (since 2.8). |
 | `dfm-conflicting-accelerator` | ON | info | Two siblings (or two items of one menu level) use the same Alt letter. |
 | `dfm-conflicting-shortcut` | ON | warning | Two actions of one list, two items of one menu or two bar buttons of one manager share a `ShortCut`. |
 | `dfm-action-and-onclick` | ON | warning | A control has `Action` and its own `OnClick` that does not call the action. |
@@ -27,6 +28,10 @@ A finding is placed on the line of the property or object in the .dfm.
 * **dfm-duplicate-tab-order**: scope is one parent. Hidden (`Visible = False`) and `TabStop = False` controls are skipped. The
   children of a splitter (`TRzSplitter` and any class with `Splitter` in its name) and of a layout container (`Layout` in the
   class name) are skipped: their panes number their own children, so every second pane repeats `TabOrder = 0`.
+* **dfm-tab-order-not-visual**: scope is one parent, one finding for each with the first step back and their number. Only two
+  shapes are reported: from a control to one above it at the same `Left`, and to one on its left at the same `Top` (4 pixels of
+  slack). A step to another row and column is normal, so a form that is filled column by column is silent. Labels, progress bars, tool bars, up-down buttons,
+  controls with `Align`, hidden ones and `TabStop = False` are skipped, and so are layouts and splitters.
 * **dfm-conflicting-accelerator**: scope is one parent (a tab sheet, a panel, a menu level), so the same letter on two tab sheets
   is fine. `&&` is a literal ampersand. Hidden controls and `ShowAccelChar = False` are skipped. Captions set in code are not seen.
   Classes: buttons, check boxes, radio buttons, labels, group boxes, tab sheets, menu items.
@@ -52,6 +57,7 @@ Corpora (copies of the project indexes, 2026-11-24): a large VCL application, Ta
 | Rule | Large app | TableTools | YADF | Verdict |
 |---|---|---|---|---|
 | dfm-duplicate-tab-order | 61 first run, all 61 false (children of `TRzSplitter`); 0 after the splitter exemption | 0 | 0 | ON, not measured in the field after the fix; the splitter shape is a negative fixture |
+| dfm-tab-order-not-visual | 7 | - | 0 | OFF. JVCL has 265; 28 read there against the positions in the form file: 26 right, the 2 others were a tool bar and an up-down button, which are skipped now |
 | dfm-conflicting-accelerator | 0 | 0 | 0 | ON, not measured in the field |
 | dfm-conflicting-shortcut | 5 findings, 5 true (F10 on two bar buttons, Ctrl+A on two actions, F9, F6) | 0 | 0 | ON |
 | dfm-action-and-onclick | 0 | 0 | 0 | ON, not measured in the field |

@@ -879,6 +879,15 @@ begin
   Writeln('                               used only by a reference in its own unit.');
   Writeln('                               Read-only. Exit 0 = report; 1 = no form or data module of that name; 2 = usage (no sub-verb,');
   Writeln('                               no module, no --db / --project, no index); 3 = unknown flag.');
+  Writeln('  drag-lint code-list          <list>|all (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--json | --html] [--output <file>]');
+  Writeln('                               lists of the code to read before a clean-up (read-only); nothing in them is a defect by itself:');
+  Writeln('                               own-unit: interface names that only their own unit uses; var-params: var parameters that could be out or const;');
+  Writeln('                               used-outside: names other units use; duplicate-names: names that several units declare; called-once: routines with one call;');
+  Writeln('                               recursive: routines that call themselves, also through others; marked: deprecated, experimental, library, platform, inline;');
+  Writeln('                               conditionals: symbols defined, undefined, tested; literals: constants, resource strings, strings; help-contexts: of the forms and the code.');
+  Writeln('                               --project also reads the conditional symbols of the project file. --unit lists one unit. --json: schema code-list/1. --html: one page with a filter.');
+  Writeln('                               Own files of the project only. The index knows one project: a unit that other projects share can be used there.');
+  Writeln('                               Exit 0 = written; 1 = the output cannot be written; 2 = usage, no such list or unit, no index; 3 = unknown flag.');
   Writeln('  drag-lint datamodule list    [--all] (--db <project.sqlite> | --project <x.dproj>) [--json]');
   Writeln('                               One line of sizes per data module, biggest first: components, datasets, data sources, fields,');
   Writeln('                               connections, transactions, update objects, consumers (units in code, .dfm files), links out,');
@@ -2533,6 +2542,19 @@ begin
     Writeln('                               grouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =');
     Writeln('                               applied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.');
     Writeln('                               Exit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'code-list' then
+  begin
+    Writeln('  drag-lint code-list          <list>|all (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--json | --html] [--output <file>]');
+    Writeln('                               lists of the code to read before a clean-up (read-only); nothing in them is a defect by itself:');
+    Writeln('                               own-unit: interface names that only their own unit uses; var-params: var parameters that could be out or const;');
+    Writeln('                               used-outside: names other units use; duplicate-names: names that several units declare; called-once: routines with one call;');
+    Writeln('                               recursive: routines that call themselves, also through others; marked: deprecated, experimental, library, platform, inline;');
+    Writeln('                               conditionals: symbols defined, undefined, tested; literals: constants, resource strings, strings; help-contexts: of the forms and the code.');
+    Writeln('                               --project also reads the conditional symbols of the project file. --unit lists one unit. --json: schema code-list/1. --html: one page with a filter.');
+    Writeln('                               Own files of the project only. The index knows one project: a unit that other projects share can be used there.');
+    Writeln('                               Exit 0 = written; 1 = the output cannot be written; 2 = usage, no such list or unit, no index; 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'report' then
