@@ -759,6 +759,7 @@
         <DCCReference Include="..\site\DRagLint.Site.Html.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Model.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Source.pas"/>
+        <DCCReference Include="..\site\DRagLint.Site.SourcePages.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Chart.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Wiki.pas"/>
         <DCCReference Include="DRagLint.CLI.Explorer.pas"/>

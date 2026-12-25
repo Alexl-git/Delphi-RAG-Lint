@@ -42,6 +42,7 @@ as the index.
 | `index.html` | the hub: every unit, its classes and interfaces under it, with their one-line summary; a search box over every page and member |
 | `units\<Unit>.html` | one unit: its DocInsight text, the uses chart, uses (interface / implementation), used by, its classes, and every interface-section declaration with its doc and depth facts |
 | `types\<Unit.TClass>.html` | one class or interface: its DocInsight text, the inheritance chart, ancestors, descendants, every non-private member with its declaration, doc and depth facts, its .dfm event wiring (a form), the tables its members touch, and the collaboration chart |
+| `source\<Unit>.html` | only with `--source`: the highlighted source text of a unit |
 | `site.css`, `viewer.js` | the shared chart viewer v1 (the same script as `ask` bundles and the IDE chart panel) and the site styles |
 | `search-index.js`, `search-index.json` | the search index: one row per page and per listed member (name, qualified name, kind, link, summary) |
 | `.drag-lint-site` | the marker that lets a later run replace the generated files |
@@ -64,6 +65,26 @@ those of the method itself. `drag-lint hover`, the tooltips of the editor and th
 project, such as a class of the RTL, is not in the project index and is not asked.
 
 Private and strict-private members are not listed; a type page says how many it left out.
+
+## Source pages
+
+With `--source` every unit also has a page with its whole source text: highlighted, with line numbers, and an anchor per line
+(`source\uOrders.html#L120`), so a colleague without the IDE can follow a link to a line. A name that the index resolves links
+to its entry in the reference; one without an entry there (a private member, a routine of the implementation section) links to its
+line in the source. Locals and parameters are not linked. Each entry of the reference has a *source* link to its line.
+
+The pages are plain files without a script. They are off by default because they carry the source and cost space:
+
+| project | without | with `--source` |
+|---|---|---|
+| drag-lint, 914 units | 65 MB | 171 MB |
+| JVCL, 2541 units | 159 MB | 268 MB |
+
+The run takes about as long as without them: the charts are most of the work.
+
+A unit whose file is gone or changed after it was indexed gets no source page, because the line numbers of the index belong to the
+older text; the run says how many. Reindex first. A later run without `--source` removes the folder `source`; a folder of that name
+that the site did not make is refused.
 
 ## Depth facts on every member (1.61)
 

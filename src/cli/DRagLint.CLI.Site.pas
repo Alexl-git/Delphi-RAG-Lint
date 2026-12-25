@@ -52,14 +52,14 @@ const
   CExitUsage = 2;
   CExitUnknownFlag = 3;
   CFirstArg = 2; // ParamStr(1) is the verb
-  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full]';
+  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]';
 
 type
-  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding, sfFull);
+  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding, sfFull, sfSource);
 
 const
   SITE_FLAG_NAMES: array[TSiteFlag] of string = ('--db', '--project', '--output', '--out', '--max-pages', '--help',
-    '--output-encoding', '--full');
+    '--output-encoding', '--full', '--source');
   SITE_VALUE_FLAGS = [sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfOutputEncoding];
 
 type
@@ -68,6 +68,7 @@ type
     MaxPages: Integer;
     ShowHelp: Boolean;
     Full: Boolean;
+    Source: Boolean;
   end;
 
 function Usage(const pWhy: string): Integer;
@@ -134,6 +135,7 @@ begin
         end;
       sfHelp: pArgs.ShowHelp:= True;
       sfFull: pArgs.Full:= True;
+      sfSource: pArgs.Source:= True;
       sfOutputEncoding: ; { consumed by Run before the dispatch; accepted so it is not "unknown" }
     end;
     Inc(I);
@@ -180,6 +182,7 @@ begin
   Opts.MaxPages:= pArgs.MaxPages;
   Opts.EngineVersion:= DRAGLINT_VERSION;
   Opts.Full:= pArgs.Full;
+  Opts.Source:= pArgs.Source;
   try
     Opts.DotExe:= ResolveGraphvizDot('', DragLintSettingsPath, '', ExtractFilePath(ParamStr(0)), SHARED_DOT_DEFAULT);
   except
@@ -190,6 +193,9 @@ begin
     var R:= GenerateSite(Opts);
     Writeln(Format('%s: %d page(s) (%d unit, %d class / interface), %d chart(s) written to %s', [CVerb, R.Pages,
       R.UnitPages, R.TypePages, R.Charts, pArgs.OutDir]));
+    if pArgs.Source then
+      Writeln(Format('%s: %d source page(s); %d unit(s) without one (the file is gone or changed after it was indexed)', [CVerb,
+        R.SourcePages, R.UnitPages - R.SourcePages]));
     if R.TotalPages > R.Pages then
       Writeln(Format('%s: --max-pages %d: %d of %d page(s) written; names without a page are not linked', [CVerb,
         pArgs.MaxPages, R.Pages, R.TotalPages]));

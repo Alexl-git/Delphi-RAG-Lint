@@ -283,6 +283,7 @@ type
     FUrls: TDictionary<string, string>;
     FShort: TDictionary<string, string>;
     FShortPage: TDictionary<string, TSitePage>;
+    FSymbolUrls: TDictionary<Int64, string>;
     FTotalPages: Integer;
     /// <param name="pQName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="pUrl"><!-- drag-lint:auto type -->const string</param>
@@ -347,6 +348,10 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
+    /// <summary>The entry of a declaration in the pages.</summary>
+    /// <param name="pId">The symbol id of the index.</param>
+    /// <returns>Its page, or the page and anchor of a listed member, relative to the site root; '' when it has none.</returns>
+    function UrlOfSymbol(pId: Int64): string;
     /// <summary>Frees the pages.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -452,7 +457,7 @@ implementation
 uses
   System.JSON, System.StrUtils, System.Generics.Defaults, System.RegularExpressions, System.Diagnostics, Data.DB, FireDAC.Comp.Client,
   FireDAC.Stan.Param, DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Query.Callers,
-  DRagLint.Doc.OwnText, DRagLint.Doc.FromBase,
+  DRagLint.Doc.OwnText, DRagLint.Doc.FromBase, DRagLint.Doc.Cref,
   DRagLint.Wiring;
 
 const
@@ -640,10 +645,12 @@ begin
   FUrls:= TDictionary<string, string>.Create;
   FShort:= TDictionary<string, string>.Create;
   FShortPage:= TDictionary<string, TSitePage>.Create;
+  FSymbolUrls:= TDictionary<Int64, string>.Create;
 end;
 
 destructor TSiteModel.Destroy;
 begin
+  FSymbolUrls.Free;
   FShortPage.Free;
   FShort.Free;
   FUrls.Free;
@@ -708,9 +715,18 @@ begin
     Result:= nil;
 end;
 
+function TSiteModel.UrlOfSymbol(pId: Int64): string;
+begin
+  if not FSymbolUrls.TryGetValue(pId, Result) then
+    Result:= '';
+end;
+
 function TSiteModel.Resolve(const pCref, pUnitQName: string): string;
 begin
+  var UnitName, Name: string;
   var Key:= LowerCase(pCref.Trim);
+  if (ParseCref(pCref, UnitName, Name) = crName) and (Name <> '') then
+    Key:= LowerCase((if UnitName <> '' then UnitName + '.' else '') + Name);
   if Key = '' then
     Exit('');
   if FUrls.TryGetValue(Key, Result) then
@@ -780,6 +796,7 @@ type
     procedure ReadPages(const pSql: string; pKind: TSitePageKind; pList: TList<TPageRow>);
     procedure Order(pMaxPages: Integer);
     procedure AssignUrls;
+    procedure ReadSymbolUrls;
     procedure ReadMembers(const pSql: string; pUnitDecls: Boolean);
     procedure ReadOverriders(pIds: TDictionary<Int64, Boolean>);
     procedure InheritDocs;
@@ -1089,6 +1106,17 @@ end;
 
 { the text of the base for the methods of the type pages without one of their own; runs before the unit declarations are
   read: a plain routine has no base }
+procedure TSiteLoader.ReadSymbolUrls;
+begin
+  for var P in FModel.Pages do
+    for var M in P.Members do
+      FModel.FSymbolUrls.AddOrSetValue(M.Id, P.Url + '#' + M.Anchor);
+  { a type is listed by its unit and has a page: the page }
+  for var Pair in FPageOfId do
+    if FKept.ContainsKey(Pair.Value) then
+      FModel.FSymbolUrls.AddOrSetValue(Pair.Key, Pair.Value.Url);
+end;
+
 procedure TSiteLoader.InheritDocs;
 begin
   var Overriders:= TDictionary<Int64, Boolean>.Create;
@@ -1516,6 +1544,7 @@ begin
         U.Types:= U.Types + [P.QName];
     end;
   FModel.BuildLinks;
+  ReadSymbolUrls;
   ResolveHasA;
   ReadCallers;
   ReadWiring;

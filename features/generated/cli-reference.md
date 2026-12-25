@@ -3050,7 +3050,7 @@ Described in [shared-unit](../../docs/wiki/shared-unit.md).
 Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental.
 
 ```text
-drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full]
+drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -3060,6 +3060,7 @@ drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--m
 | `--output` | `<dir>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 | `--max-pages` | `N` | most pages written. |  |
 | `--full` |  | do the complete job instead of the incremental one (slower, ignores cached results). |  |
+| `--source` |  | also write a page with the highlighted source text of each unit. |  |
 
 Described in [site](../../docs/wiki/site.md).
 

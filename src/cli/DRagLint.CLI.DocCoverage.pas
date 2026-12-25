@@ -17,7 +17,7 @@ uses
   System.SysUtils
   , System.JSON
   , System.Math
-  , DRagLint.Core.CliError
+  , DRagLint.Core.CliError  // dl:unit DRagLint.Core.CliError accepted -- the text of an unknown flag is owned there for all verbs
   , DRagLint.Core.Interfaces
   , DRagLint.Index.Freshness
   , DRagLint.Index.Manifest

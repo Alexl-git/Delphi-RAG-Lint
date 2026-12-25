@@ -119,7 +119,7 @@ uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , DRagLint.V152.DOCPOL.Support
-  , DRagLint.V270.DocCref  { 2.7 DOCSITE27: doc-cref-unresolved }
+  , DRagLint.V270.DocCref  { 2.7 DOCSITE27: doc-cref-unresolved }  // dl:unit DRagLint.V270.DocCref accepted -- the rule id and its title
   ;
 
 const
