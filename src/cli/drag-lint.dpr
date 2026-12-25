@@ -199,6 +199,7 @@ uses
   DRagLint.Lint.FixPlace in '..\lint\DRagLint.Lint.FixPlace.pas',
   DRagLint.Lint.FixUsesOrder in '..\lint\DRagLint.Lint.FixUsesOrder.pas',
   DRagLint.Lint.FixPlaceNotes in '..\lint\DRagLint.Lint.FixPlaceNotes.pas',
+  DRagLint.Lint.FixScope in '..\lint\DRagLint.Lint.FixScope.pas',
   DRagLint.Lint.FixTier in '..\lint\DRagLint.Lint.FixTier.pas',
   DRagLint.Fix.Templates in '..\lint\fixers\DRagLint.Fix.Templates.pas',
   DRagLint.Fix.Expr in '..\lint\fixers\DRagLint.Fix.Expr.pas',
