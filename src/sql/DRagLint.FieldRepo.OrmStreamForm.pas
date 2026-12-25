@@ -240,9 +240,9 @@ end;
 function BodySpan(const pText, pCode, pClass: string; pMethod: Integer; var pNotes: TOrmFormNotes): TSpan;
 const
   PAT_VARS = '(?is)\A\s*(?:var\b(?:\s*(?:StreamSize|ByteTemp|StreamLen|EnumByte)\s*:\s*(?:integer|byte)\s*;)*)?\s*';
-  PAT_FRAME = PAT_VARS + 'begin\s*Result\s*:=\s*True\s*;\s*\z';
+  PAT_FRAME = PAT_VARS + 'begin\s*Result\s*:=\s*(?:System\.)?True\s*;\s*\z';
   { the part of the frame in front of the first line of hand code }
-  PAT_KNOWN = PAT_VARS + '(?:begin\s*(?:Result\s*:=\s*True\s*;\s*)?)?';
+  PAT_KNOWN = PAT_VARS + '(?:begin\s*(?:Result\s*:=\s*(?:System\.)?True\s*;\s*)?)?';
 var
   Head: TMatch;
   Start: TMatch;

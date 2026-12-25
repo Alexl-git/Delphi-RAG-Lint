@@ -240,7 +240,7 @@ function DoReverseCallTree(const AArgs: TArgs): Integer;
 /// (default 3, &lt;0 clamped to 0), Format/AsJson=output (default dot),
 /// Output=optional file path (else stdout), DbPath/DbPaths=index(es).</param>
 /// <returns>0 ok (even with zero callers and/or zero callees -- still a valid
-/// 1-node chart); 1 qname unresolved in every DB; 2 usage error / no readable db (an explicit --db that is missing or stale is exit 2).</returns>
+/// 1-node chart); 1 qname unresolved in every DB, or a bare name of routines with different qualified names; 2 usage error / no readable db (an explicit --db that is missing or stale is exit 2).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
@@ -262,6 +262,7 @@ implementation
 uses
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Core.OutputEncoding,
+  System.StrUtils,
   System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils,
   System.Generics.Collections, System.SyncObjs, Data.DB, FireDAC.Comp.Client, FireDAC.Stan.Async,
   FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Index.LibraryOracle, DRagLint.Core.Interfaces,
@@ -1250,6 +1251,30 @@ begin
   Result:= RenderCode;
 end; // function
 
+{ AIds without the symbols that are no routine, when one is a routine. ACandidates names them (at most six) when they
+  have different qualified names, else ''. }
+function RoutinesFirst(const AStore: ISymbolStore; const AIds: TArray<Int64>; out ACandidates: string): TArray<Int64>;
+const
+  SHOWN = 6;
+begin
+  Result:= [];
+  for var Id in AIds do
+    if AStore.GetSymbolById(Id).Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor] then
+      Result:= Result + [Id];
+  if Result = nil then
+    Result:= AIds;
+  var Names: TArray<string>:= [];
+  for var Id in Result do
+  begin
+    var QName:= AStore.GetSymbolById(Id).QualifiedName;
+    if IndexText(QName, Names) < 0 then
+      Names:= Names + [QName];
+  end;
+  ACandidates:= '';
+  if Length(Names) > 1 then
+    ACandidates:= string.Join(', ', Copy(Names, 0, SHOWN)) + (if Length(Names) > SHOWN then Format(' and %d more', [Length(Names) - SHOWN]) else '');
+end;
+
 function DoButterfly(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@28d8 -- REVIEWED 2026-11-22 SLZ-S02: too-many-exit-points measured 6 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
 var
   Dbs      : TArray<string>;
@@ -1399,10 +1424,15 @@ begin
   Opts.Depth:= Depth;
   Opts.CallsOnly:= AArgs.CallsOnly; { 1.68 READ168: --calls-only skips address edges }
 
-  // Overloads: butterfly composes a SINGLE center node, so use the first
-  // resolved root id (matches the common case; overload fan-out is out of
-  // scope for a v1 chart verb -- reverse-calltree's multi-root loop is not
-  // reused here because the composed chart has exactly one center).
+  // One center node: overloads share a qualified name, the first one is drawn. Different
+  // qualified names under one bare name are refused with the candidates, as the ask verb does.
+  var Shared: string;
+  RootIds:= RoutinesFirst(Store, RootIds, Shared);
+  if Shared <> '' then
+  begin
+    ReportNotFoundFor(AArgs.AsJson or SameText(AArgs.Format, 'json'), Format('%s is ambiguous: %s. Pass a qualified name.', [AArgs.QName, Shared]));
+    Exit(1);
+  end;
   RenderCode:= 0;
   ReverseTree:= BuildReverseCallTree(Store, RootIds[0], Opts);
   ForwardTree:= BuildForwardCallTree(Store, RootIds[0], Opts);

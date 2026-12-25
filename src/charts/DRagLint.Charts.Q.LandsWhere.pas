@@ -462,7 +462,7 @@ begin
   FNDsClasses:= DataServiceClassCount(FSrvIndex);
   if FNDsClasses = 0 then
     raise EChartsQuestion.CreateFmt('lands-where: %s holds no TDataService_<T>_SERVER class -- -ServerDbPath takes the SERVER clone ' +
-      '(SERVER-MicroniteMW1Service.sqlite), where the write and read path live', [FSrvDb]);
+      '(the index of the server program), where the write and read path live', [FSrvDb]);
   if DataServiceClassCount(FIndex) > 0 then
     raise EChartsQuestion.CreateFmt('lands-where: %s holds TDataService_<T>_SERVER classes, so it is a SERVER index -- -DbPath takes the CLIENT ' +
       'clone (the ORM classes and the DFM bindings); the SERVER clone goes in -ServerDbPath', [FDbPath]);
@@ -1473,7 +1473,7 @@ begin
   if pArgs.SqlDbPath = '' then
     raise EChartsQuestion.Create('lands-where needs -SqlDbPath: the SQL-script index clone (charts\scratch\db\SQL-drag-lint-sql.sqlite)');
   if pArgs.ServerDbPath = '' then
-    raise EChartsQuestion.Create('lands-where needs -ServerDbPath: the SERVER clone (charts\scratch\db\SERVER-MicroniteMW1Service.sqlite); ' +
+    raise EChartsQuestion.Create('lands-where needs -ServerDbPath: the SERVER clone (the index of the server program); ' +
       '-DbPath is the CLIENT clone');
   var Chart:= TLandsWhereChart.Create(pArgs);
   try

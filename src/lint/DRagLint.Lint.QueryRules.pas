@@ -946,6 +946,19 @@ function ReceiverProvenOtherClass(const AOracle: ITypeOracle; const ARecv: TTSNo
 function DeclaredTypeAt(const ARoot: TTSNode; const ASource: TBytes; AByte: UInt32;
   const AName: string; out AType: string): Boolean;
 
+/// <summary>2.7 CLAIMS27-B: does the routine around AByte declare AName itself -- an inline var above the use, a local variable or a
+/// parameter, also of the routine it is nested in?</summary>
+/// <param name="ARoot">The file's root node.</param>
+/// <param name="ASource">The parsed bytes.</param>
+/// <param name="AByte">The use site's byte offset.</param>
+/// <param name="AName">The name, any case.</param>
+/// <param name="AType">The declared type's text without blanks; '' when it has none (an untyped inline var) or on False.</param>
+/// <returns>False for a unit variable, a field and every other name the routine does not declare; unlike DeclaredTypeAt, True for an
+/// untyped inline var.</returns>
+/// <remarks>Does not look at with statements: a member of the with object may hide the local.</remarks>
+function DeclaredInRoutine(const ARoot: TTSNode; const ASource: TBytes; AByte: UInt32;
+  const AName: string; out AType: string): Boolean;
+
 implementation
 
 uses
@@ -1702,10 +1715,10 @@ const
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
     'not-declared-type?', 'oracle-via?', 'not-oracle-via?', 'not-metaclass-receiver?', 'enclosing-class-descends?',
-    'not-enclosing-class-descends?', 'not-declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
+    'not-enclosing-class-descends?', 'not-declared-var?', 'declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
     'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
     'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-test-program?',
-    'not-dynamic-array?', 'declared-var?');
+    'not-dynamic-array?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -3091,6 +3104,40 @@ begin
   end;
 end;
 
+function DeclaredInRoutine(const ARoot: TTSNode; const ASource: TBytes; AByte: UInt32;
+  const AName: string; out AType: string): Boolean;
+var
+  Cur  : TTSNode        ;
+  Kid  : TTSNode        ;
+  Path : TArray<TTSNode>;
+  Found: Boolean        ;
+  Cache: TDeclScopeCache;
+begin
+  AType:= '';
+  Result:= False;
+  if ARoot.IsNull or (AName = '') then Exit;
+  Cur:= ARoot;
+  Path:= nil;
+  repeat
+    Found:= False;
+    for Kid in NamedChildrenOf(Cur) do
+      if (Kid.StartByte <= AByte) and (AByte < Kid.EndByte) then
+      begin
+        Cur:= Kid;
+        Found:= True;
+        { from the outermost routine on: what lies outside of it is the unit's }
+        if (Length(Path) > 0) or (Cur.NodeType = 'defProc') then Path:= Path + [Cur];
+        Break;
+      end;
+  until not Found;
+  Cache:= TDeclScopeCache.Create;
+  try
+    for var I: Integer:= High(Path) downto 0 do
+      if Cache.Find(Path[I], ASource, AName, AByte, AType) then Exit(True);
+  finally
+    Cache.Free;
+  end;
+end;
 function EvalDeclaredType(const AMatch: TTSQueryMatch; const ASource: TBytes;
   const AArgs: TArray<TPredicateArg>; ACache: TDeclScopeCache; ANegate: Boolean = False): Boolean;
 const
@@ -3117,8 +3164,51 @@ end;
   another unit, a with member) passes, so the rule keeps reporting what it reported before; the
   index oracle is not asked (it knows types, not whether a name is a constant). Malformed arguments
   pass, like every predicate here. }
+{ 2.8 PREC28-B: True when AUse stands in a method of a class of this file that declares AName as a field. Below a with block
+  the name may be a member of the with object, so the answer is no. }
+function IsOwnField(const AUse: TTSNode; const ASource: TBytes; const AName: string): Boolean;
+
+  function DeclaredIn(const ANode: TTSNode; const AClass: string): Boolean;
+  begin
+    Result:= False;
+    if ANode.NodeType = 'defProc' then Exit;
+    if ANode.NodeType = 'declField' then
+    begin
+      for var Part: TTSNode in NamedChildrenOf(ANode) do
+        if (Part.NodeType = 'identifier') and SameText(NodeText(Part, ASource), AName) then
+        begin
+          var Up: TTSNode:= ANode.Parent;
+          while not Up.IsNull and (Up.NodeType <> 'declType') do
+            Up:= Up.Parent;
+          Exit(not Up.IsNull and SameText(NodeText(Up.ChildByField('name'), ASource), AClass));
+        end;
+      Exit;
+    end;
+    for var Kid: TTSNode in NamedChildrenOf(ANode) do
+      if DeclaredIn(Kid, AClass) then Exit(True);
+  end;
+
+begin
+  Result:= False;
+  var Owner: string:= '';
+  var Cur: TTSNode:= AUse;
+  while not Cur.Parent.IsNull do
+  begin
+    Cur:= Cur.Parent;
+    if Cur.NodeType = 'with' then Exit;
+    if Cur.NodeType = 'defProc' then
+    begin
+      var Head: TArray<string>:= NodeText(Cur.ChildByField('header').ChildByField('name'), ASource).Split(['.']);
+      if Length(Head) > 1 then Owner:= Head[High(Head) - 1];
+    end;
+  end;
+  Result:= (Owner <> '') and DeclaredIn(Cur, Owner);
+end;
+
+{ AInterface: a variable of the unit's own interface section, or a field of the class, counts as declared too. Only #declared-var? asks for it: the rules on
+  #not-declared-var? keep what they reported. }
 function EvalNotDeclaredVar(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;
-  ACache: TDeclScopeCache): Boolean;
+  ACache: TDeclScopeCache; AInterface: Boolean = False): Boolean;
 const
   OP_CAPTURE = 2; // the operator + one capture
   CAP_ARG    = 1;
@@ -3137,8 +3227,12 @@ begin
   while not Cur.IsNull do
   begin
     if ACache.Find(Cur, ASource, Name, Node.StartByte, Ty) then Exit(False);
+    if AInterface and (Cur.NodeType = 'implementation') then
+      for var Kid: TTSNode in NamedChildrenOf(Cur.Parent) do
+        if (Kid.NodeType = 'interface') and ACache.Find(Kid, ASource, Name, Node.StartByte, Ty) then Exit(False);
     Cur:= Cur.Parent;
   end;
+  if AInterface and IsOwnField(Node, ASource, Name) then Result:= False;
 end;
 
 { Appends to AValues the value text of every `declConst` named AName at or below ANode, '' for a const whose
@@ -3528,7 +3622,7 @@ begin
 end;
 
 // Evaluate one predicate. Returns True if it passes.
-function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@cb39, cyclomatic-complexity@03d6, cognitive-complexity@80f6 -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch; REVIEWED 2026-12-24 FPFIX26-2: +1 dispatch line for the five shape predicates, the work is in EvalShape; REVIEWED 2026-12-24 INT26: with not-in-receiver-text? beside them, measured 31 / 66 / 93
+function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@acad, cyclomatic-complexity@eede, cognitive-complexity@907e -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch; REVIEWED 2026-12-24 FPFIX26-2: +1 dispatch line for the five shape predicates, the work is in EvalShape; REVIEWED 2026-12-24 INT26: with not-in-receiver-text? beside them, measured 31 / 66 / 93
   ACache: TDeclScopeCache): Boolean;
 const
   { #in? / #not-in? argument positions: (#in? @cap "nodeType" ["nameRegex"]) }
@@ -3645,12 +3739,12 @@ begin
   if Op = PREDICATE_READS_STORAGE then Exit(EvalReadsStorage(AMatch, ASource, AArgs));
   if Op = 'not-declared-var?' then
     Exit(EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache));
-  { (#declared-var? @cap) -- 2.8, the opposite: passes only for a variable the source declares around the use. A name nobody
-    declares here (a property, a global of another unit) fails, so a rule stays silent where a write can run code. }
-  if Op = 'declared-var?' then
-    Exit(not EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache));
   if Op = 'not-dynamic-array?' then
     Exit(EvalNotDynamicArray(AMatch, ASource, AArgs, ACache));
+  { (#declared-var? @cap) -- 2.7, the opposite: passes only for a variable the source declares around the use. A name nobody
+    declares here (a property, a global of another unit) fails, so a rule stays silent where a write can run code. }
+  if Op = 'declared-var?' then
+    Exit(not EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache, True));
   if Op = 'value-match?' then
     Exit(EvalValueMatch(AMatch, ASource, AArgs));
   if SameText(Op, 'in-scope-text?') or SameText(Op, 'not-in-scope-text?') then

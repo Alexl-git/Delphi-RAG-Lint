@@ -299,14 +299,14 @@ const
   { members of the base classes the generated units derive from (TMicObjectBase, TMicServerDataService,
     TMicClientDataService): a generated unit names them unqualified, they are never a unit's symbol -- without this
     the index found Log in FMX.Types and listed it (measured on the fixture, v159 ORMGEN2) }
-  BASE_MEMBERS: array [0 .. 59] of string = ('Log', 'DeleteByKey', 'RequestNextID', 'KeyError', 'KeyPayload', 'KeyText',
+  BASE_MEMBERS: array [0 .. 60] of string = ('Log', 'DeleteByKey', 'RequestNextID', 'KeyError', 'KeyPayload', 'KeyText',
     'CheckKeys', 'NextID', 'Load', 'Save', 'Ready', 'Finish', 'Failed', 'Send', 'ReportReply', 'ReadReply', 'ObjectPayload',
     'FQryLoad', 'FQrySave', 'FCmdNextID', 'ThreadStorage', 'GetThreadStorage', 'SetThreadStorage', 'Modified', 'FModified',
     'GetModified', 'SetModified', 'Initialize', 'Reader', 'Writer', 'Assign', 'AssignTo', 'PrepareLoadSql', 'PrepareSaveSql',
     'LoadKeys', 'ReadRow', 'SaveKeys', 'WriteParams',
     { inherited TObject / TComponent members and the System types: never a unit of their own }
     'Create', 'Destroy', 'Free', 'Owner', 'Integer', 'Int64', 'Boolean', 'Byte', 'SmallInt', 'Word', 'Cardinal', 'Double',
-    'Single', 'Char', 'TObject', 'TInterfacedObject', 'TGUID', 'IInterface', 'Default', 'SizeOf', 'Assigned', 'Copy');
+    'Single', 'Char', 'TObject', 'TInterfacedObject', 'TGUID', 'IInterface', 'Default', 'SizeOf', 'Assigned', 'Copy', 'SetLength');
 
   { a unit that hand-written code reaches by member syntax only (string helpers) }
   NEVER_REMOVED = 'System.SysUtils';

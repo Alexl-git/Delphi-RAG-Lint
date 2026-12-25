@@ -554,35 +554,35 @@ const
      Why: 'OFF since 2.4 (IDXEVID24, owner O-FP8): 562 findings on the four FPMEAS corpora, 5 of 61 judged true; ' +
        'the ON rule fixed-array-counter-unchecked reports the step-counter / count-copy overruns by evidence'),
     (Id: 'sql-select-star';
-     Why: 'ON since 1.68 (DEFAULTS168): 9 findings on DL, 0 on ORM3 CLIENT / SERVER / YADF; 9 of 9 sampled true (a literal SELECT * on SQL.Text)'),
+     Why: 'ON since 1.68 (DEFAULTS168): 9 findings on DL, 0 on a client, its server and YADF; 9 of 9 sampled true (a literal SELECT * on SQL.Text)'),
     (Id: 'processmessages-in-handler';
-     Why: 'ON since 1.68 (DEFAULTS168): 6 findings in 5 files on ORM3 CLIENT, 0 on DL / SERVER / YADF; 6 of 6 sampled true (ProcessMessages directly in an event handler)'),
+     Why: 'ON since 1.68 (DEFAULTS168): 6 findings in 5 files on a client application, 0 on DL, its server and YADF; 6 of 6 sampled true (ProcessMessages directly in an event handler)'),
     (Id: 'boolean-flag-parameter';
-     Why: 'OFF since 1.68 (DEFAULTS168): 566 findings in 251 files on DL, 49 / 27 on ORM3 CLIENT, 30 / 9 on SERVER, 14 / 4 on YADF; ' +
+     Why: 'OFF since 1.68 (DEFAULTS168): 566 findings in 251 files on DL, 49 / 27 on a client application, 30 / 9 on its server, 14 / 4 on YADF; ' +
        'sample: every hit matches, but 1 of 4 is a routine worth splitting (the rest are mode / endianness switches)'),
     (Id: 'data-clump';
-     Why: 'OFF since 1.68 (DEFAULTS168): 382 findings in 163 files on DL, 29 / 12 on ORM3 CLIENT, 34 / 12 on SERVER, 3 / 2 on YADF; ' +
+     Why: 'OFF since 1.68 (DEFAULTS168): 382 findings in 163 files on DL, 29 / 12 on a client application, 34 / 12 on its server, 3 / 2 on YADF; ' +
        'sample: 1 of 4 a real clump, 2 context parameters (connection + transaction, session context), 1 vendored code'),
     (Id: 'default-parameter';
-     Why: 'OFF since 1.68 (DEFAULTS168): 331 findings in 118 files on DL, 285 / 159 on ORM3 CLIENT, 147 / 18 on SERVER, 1 on YADF; ' +
+     Why: 'OFF since 1.68 (DEFAULTS168): 331 findings in 118 files on DL, 285 / 159 on a client application, 147 / 18 on its server, 1 on YADF; ' +
        '25 of 25 sampled true, but a default only costs across a package / DLL boundary, and an .exe recompiles every caller'),
     (Id: 'method-order';
-     Why: 'OFF since 1.68 (DEFAULTS168): 123 findings in 108 files on DL, 273 / 243 on ORM3 CLIENT, 192 / 161 on SERVER; ' +
+     Why: 'OFF since 1.68 (DEFAULTS168): 123 findings in 108 files on DL, 273 / 243 on a client application, 192 / 161 on its server; ' +
        '25 of 25 sampled true, but pure layout: reaching zero moves method bodies in hundreds of files'),
     (Id: 'routine-nesting-depth';
-     Why: 'limits 2 / 6 since 1.68 (DEFAULTS168; were 1 / 3): DL 216 -> 49 findings, ORM3 CLIENT 6 -> 1, SERVER 9 -> 3; ' +
+     Why: 'limits 2 / 6 since 1.68 (DEFAULTS168; were 1 / 3): DL 216 -> 49 findings, a client application 6 -> 1, its server 9 -> 3; ' +
        'sample at 1 / 3: 4 of 4 were depth-2 helpers or 6-routine helper sets; the survivors nest 7 to 20 routines'),
     (Id: 'duplicate-code';
-     Why: 'threshold 150 tokens since 1.68 (DEFAULTS168; was 90): DL 180 -> 25 findings, ORM3 CLIENT 270 -> 99, SERVER 59 -> 16, YADF 1; ' +
+     Why: 'threshold 150 tokens since 1.68 (DEFAULTS168; was 90): DL 180 -> 25 findings, a client application 270 -> 99, its server 59 -> 16, YADF 1; ' +
        'sample at 150: 5 of 5 real copies (190-338 tokens); at 90, 1 of 4 a declaration window 40 lines from its twin'),
     (Id: 'hardcoded-string';
-     Why: 'OFF (INBOX-151 #19, MEASURE-ON 1.67): 5127 findings on DL, 61 on YADF, 940 on ORM3 CLIENT, 453 on SERVER (5.5 / kloc); ' +
+     Why: 'OFF (INBOX-151 #19, MEASURE-ON 1.67): 5127 findings on DL, 61 on YADF, 940 on a client application, 453 on its server (5.5 / kloc); ' +
        '48 sampled: 14 true, 3 false, 31 intentional diagnostic / CLI / log text'),
     (Id: 'todo-comment';
-     Why: 'OFF (INBOX-151 #19, MEASURE-ON 1.67): 0 findings on DL, 5 on YADF, 83 on ORM3 CLIENT, 43 on SERVER; 29 sampled: 10 true, ' +
+     Why: 'OFF (INBOX-151 #19, MEASURE-ON 1.67): 0 findings on DL, 5 on YADF, 83 on a client application, 43 on its server; 29 sampled: 10 true, ' +
        '5 false, 14 generated stubs; kept OFF after the FP fixes because compiler-magic-comments (ON) reports the same markers'),
     (Id: 'unchecked-conversion';
-     Why: 'OFF (INBOX-151 #16, MEASURE-ON 1.67): 0 findings on DL, YADF, ORM3 CLIENT and SERVER (1.19 M lines), so its precision ' +
+     Why: 'OFF (INBOX-151 #16, MEASURE-ON 1.67): 0 findings on DL, YADF, a client application and its server (1.19 M lines), so its precision ' +
        'cannot be measured and the hint keeps its default'));
 
 function DefaultReasonFor(const AId: string): string;

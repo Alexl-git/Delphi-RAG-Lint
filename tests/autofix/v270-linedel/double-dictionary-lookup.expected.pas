@@ -27,7 +27,7 @@ begin
     V:= D[K]; // a note
     Writeln('c ', V);
   end;
-  D.TryGetValue(K, V);
+  if D.ContainsKey(K) then V:= D[K];
   Writeln('d ', V);
 end;
 

@@ -106,8 +106,10 @@ uses
   System.RegularExpressions,
   DLT.Paths,
   DLT.TwinKit,
+  System.JSON,
   DLT.T3s1.Common,
   DLT.T4as5.Common,
+  DLT.T4fs1.Common,
   DLT.T4bs6.Rcg;
 
 const
@@ -298,22 +300,37 @@ begin
   end;
 end;
 
+{ How many rows of the JSON answer are of that rule. }
+function RowsOf(const pJson, pRule: string): Integer;
+begin
+  Result:= 0;
+  var Keep: TJSONValue:= nil;
+  try
+    for var Row: TJSONValue in TT4s1.Rows(pJson, Keep) do
+      if TT4s1.Str(Row, 'rule') = pRule then Inc(Result);
+  finally
+    Keep.Free;
+  end;
+end;
+
 procedure TDLV270FpcRulesTest.FailingRuleIsNamedAndOthersReport;
 begin
   var Res: TDLProcResult:= LintWithFault('ENUMRULES');
-  Assert.IsTrue(Res.StdErr.Contains('not run on HugeLiterals.pas because one of them failed: enum-raw-literal, ' +
-    'enum-explicit-values-no-rtti, const-group-enum'), 'the note names the rules: ' + Res.StdErr);
-  Assert.IsFalse(Res.StdOut.Contains('const-group-enum'), 'the group has no findings');
-  Assert.IsTrue(Res.StdOut.Contains('large-stack-local'), 'another rule still reports');
+  Assert.IsTrue(Res.StdErr.Contains('rules enum-raw-literal, enum-explicit-values-no-rtti, const-group-enum: skipped for HugeLiterals.pas ('),
+    'the note names the rules: ' + Res.StdErr);
+  Assert.AreEqual(1, RowsOf(Res.StdOut, 'rule-skipped-error'), 'one row says so: ' + Res.StdOut);
+  Assert.AreEqual(0, RowsOf(Res.StdOut, 'const-group-enum'), 'the group has no findings');
+  Assert.IsTrue(RowsOf(Res.StdOut, 'large-stack-local') > 0, 'another rule still reports');
 end;
 
 procedure TDLV270FpcRulesTest.FailingRuleKeepsItsGroup;
 begin
   var Res: TDLProcResult:= LintWithFault('enum-explicit-values-no-rtti');
-  Assert.IsTrue(Res.StdErr.Contains('note: rule enum-explicit-values-no-rtti: skipped for HugeLiterals.pas (EInvalidOpException'),
+  Assert.IsTrue(Res.StdErr.Contains('rule enum-explicit-values-no-rtti: skipped for HugeLiterals.pas (EInvalidOpException'),
     'the note names the rule: ' + Res.StdErr);
-  Assert.IsFalse(Res.StdOut.Contains('enum-explicit-values-no-rtti'), 'it has no findings');
-  Assert.IsTrue(Res.StdOut.Contains('const-group-enum'), 'a rule of the same group reports');
+  Assert.AreEqual(1, RowsOf(Res.StdOut, 'rule-skipped-error'), 'one row says so: ' + Res.StdOut);
+  Assert.AreEqual(0, RowsOf(Res.StdOut, 'enum-explicit-values-no-rtti'), 'it has no findings');
+  Assert.IsTrue(RowsOf(Res.StdOut, 'const-group-enum') > 0, 'a rule of the same group reports');
 end;
 
 procedure TDLV270FpcRulesTest.FetchThroughOutParameter;

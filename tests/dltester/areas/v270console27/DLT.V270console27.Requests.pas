@@ -69,6 +69,7 @@ uses
   System.IOUtils,
   System.SysUtils,
   Winapi.Messages,
+  Winapi.TlHelp32,
   Winapi.Windows,
   DLT.GuiDriver,
   DLT.GuiStop,
@@ -155,6 +156,44 @@ begin
 end;
 
 { How many names of the mark stand in the global atom table of this station. }
+const
+  PROCESS_QUERY_LIMITED_INFORMATION = $1000;  { not in Winapi.Windows }
+
+function QueryFullProcessImageName(pProcess: THandle; pFlags: DWORD; pPath: PChar; var pSize: DWORD): BOOL; stdcall;
+  external kernel32 name 'QueryFullProcessImageNameW';
+
+{ The program file of a running DL Console that is not the one under test; '' when there is none. }
+function ForeignConsole(const pOwnExe: string): string;
+var
+  Snap, Process: THandle;
+  E: TProcessEntry32;
+  Path: array[0..MAX_PATH] of Char;
+  Size: DWORD;
+begin
+  Result := '';
+  Snap := CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  try
+    E.dwSize := SizeOf(E);
+    if Process32First(Snap, E) then
+      repeat
+        if not SameText(E.szExeFile, ExtractFileName(pOwnExe)) then
+          Continue;
+        Process := OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, E.th32ProcessID);
+        if Process = 0 then
+          Continue;
+        try
+          Size := Length(Path);
+          if QueryFullProcessImageName(Process, 0, Path, Size) and not SameText(Path, pOwnExe) then
+            Exit(Path);
+        finally
+          CloseHandle(Process);
+        end;
+      until not Process32Next(Snap, E);
+  finally
+    CloseHandle(Snap);
+  end;
+end;
+
 function Marks: Integer;
 var
   Name: string;
@@ -354,8 +393,10 @@ var
   App: TDLGuiApp;
 begin
   { Windows gives all test runs of one logon the same station of their own, so they share one atom table }
-  if Marks <> 0 then
-    Assert.Pass('SKIP: a DL Console of another test run is open, or was killed, in this station: its mark hides the one of this test');
+  var Foreign: string := ForeignConsole(FExe);
+  if (Marks <> 0) and (Foreign <> '') then
+    Assert.Pass('SKIP: the mark in this station can belong to a DL Console of another test run: ' + Foreign);
+  Assert.AreEqual(0, Marks, 'no console of this test run left its mark');
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin

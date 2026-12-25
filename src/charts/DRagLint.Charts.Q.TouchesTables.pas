@@ -89,7 +89,7 @@ begin
       raise EChartsQuestion.CreateFmt('touches-tables: this index has NO SQL facts at all (%d sql_reads, %d sql_writes ' +
         'across %d symbol_facts rows). That is correct, not a gap: this project has no FireDAC ' +
         'connection, so no method can touch a table. Ask on the index of the process that owns the ' +
-        'connection (for ORM3 that is the SERVER index).', [NReads, NWrites, NFacts]);
+        'connection (in a client/server application that is the index of the server).', [NReads, NWrites, NFacts]);
 
     { ---- 2. the symbol, then its facts ---- }
     var Loc:= Index.SymbolLocation(Qname);

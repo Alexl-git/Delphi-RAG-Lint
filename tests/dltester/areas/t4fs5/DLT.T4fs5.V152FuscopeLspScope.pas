@@ -1,7 +1,7 @@
 unit DLT.T4fs5.V152FuscopeLspScope;
 
 /// <summary>Twin of run_v152_FUSCOPE_lsp_scope.ps1 (1.52 lane FUSCOPE): the LSP honours the Find Usages scope -- textDocument/references defaults to scope symbol (the declaration the position is BOUND to), the client setting dragLint.usagesScope switches it to project, and draglint/usages takes "scope" + a position and answers like `usages --scope`.</summary>
-/// <remarks>Same 4 checks as the runner (1:1). Fixture: TAlpha.Run and TBeta.Run in one scratch .dpr project (DLT.T4fs5.Common ScopeFixture), A.Run called once, B.Run twice; one scripted LSP session on a scratch DB (stdin from a file, spawned private engine). The runner was listed realdb-blocked by a keyword match only. Category t4fs5.</remarks>
+/// <remarks>Same 4 checks as the runner (1:1), and L4 (2.7). Fixture: TAlpha.Run and TBeta.Run in one scratch .dpr project (DLT.T4fs5.Common ScopeFixture), A.Run called once, B.Run twice; one scripted LSP session on a scratch DB (stdin from a file, spawned private engine). The runner was listed realdb-blocked by a keyword match only. Category t4fs5.</remarks>
 
 interface
 
@@ -53,7 +53,9 @@ begin
       TT4fLspReq.Req('draglint/usages', '{"name":"Run","file":' + TT4fRpc.JStr(UMain) + ',"line":' + IntToStr(LineA) + ',"col":5}'),
       TT4fLspReq.Req('draglint/usages', '{"name":"Run","scope":"project"}'),
       TT4fLspReq.Note('workspace/didChangeConfiguration', '{"settings":{"dragLint":{"usagesScope":"project"}}}'),
-      TT4fLspReq.Req('textDocument/references', RefParams)], []);
+      TT4fLspReq.Req('textDocument/references', RefParams),
+      TT4fLspReq.Note('workspace/didChangeConfiguration', '{"settings":{"dragLint":{"usagesGroup":"C:\\none\\Kept.groupproj"}}}'),
+      TT4fLspReq.Req('draglint/usages', '{"name":"Run","scope":"group"}')], []);
     try
       var Want: string:= IntToStr(LineA) + ',' + IntToStr(LineA + 1) + ',' + IntToStr(LineA + 2);
       var L5: string:= TT4s5.UniqueJoin(TT4s5.RowLines(R, 14));
@@ -66,6 +68,9 @@ begin
         Decl3:= Decl3 + (if Decl3 = '' then '' else ',') + TT4s1.Str(D, 'qname');
       FRec.Add('L2 draglint/usages with a position: scope symbol, TAlpha.Run, 1 call',
         (U3 <> nil) and (TT4s1.Str(U3, 'scope') = 'symbol') and (Decl3 = 'uAlpha.TAlpha.Run') and (TT4s5.Cnt(U3, 'calls') = 1), 'result=' + (if U3 = nil then '<none>' else U3.ToString));
+      var U6: TJSONValue:= R.ResultOf(15);
+      var Text6: string:= if U6 = nil then '<none>' else U6.ToJSON;
+      FRec.Add('L4 draglint/usages scope group without a group: the configured one', Text6.Contains('Kept.groupproj'), Text6);
       var U4: TJSONValue:= R.ResultOf(13);
       FRec.Add('L3 draglint/usages scope project: 2 declarations, 3 calls',
         (U4 <> nil) and (TT4s1.Str(U4, 'scope') = 'project') and (TT4s5.Cnt(U4, 'declarations') = 2) and (TT4s5.Cnt(U4, 'calls') = 3), 'result=' + (if U4 = nil then '<none>' else U4.ToString));
@@ -89,7 +94,8 @@ end;
 
 initialization
   TC4Registry.Add('T1FuscopeCheck', ['P0 usagesScope=project: references = all three Run calls', 'L1 default (scope symbol): references at A.Run = the A.Run call only',
-    'L2 draglint/usages with a position: scope symbol, TAlpha.Run, 1 call', 'L3 draglint/usages scope project: 2 declarations, 3 calls']);
+    'L2 draglint/usages with a position: scope symbol, TAlpha.Run, 1 call', 'L3 draglint/usages scope project: 2 declarations, 3 calls',
+    'L4 draglint/usages scope group without a group: the configured one']);
   TDUnitX.RegisterTestFixture(TDLT4fs5V152FuscopeLspScopeTest);
 
 end.

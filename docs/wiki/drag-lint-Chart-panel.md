@@ -41,6 +41,17 @@ third of the time. The pictures are the same bytes (SVG); PNG edges are smoothed
 only when your Graphviz ships fontconfig (Graphviz 16 for Windows does) and you have not set
 `PANGOCAIRO_BACKEND` or `FONTCONFIG_FILE` yourself; set `PANGOCAIRO_BACKEND=win32` to turn it off.
 
+## When the chart does not appear
+(2.7) When the viewer runs but shows no page for 20 seconds, the panel says so and offers **Try again** (starts the
+viewer anew) and **Open in browser**. A chart that still comes takes the message away. The DL Console does the same.
+
+Up to 2.6 a chart in a panel that is not visible, for example behind another tab, could take up to a minute on a
+fully loaded computer, or never come: the browser runs the page of a hidden window at the lowest priority. The viewer now
+switches that off.
+
+To see what the viewer does, set `DRAGLINT_VIEW_TRACE` to a file name before the start; each viewer writes its steps
+with the time to that name plus its process id.
+
 ## When it falls back to the browser
 * No `drag-lint-view.exe` found: the Reports menu asks with `--open`, and the chart opens in your browser as it
   did before 1.60.
@@ -63,7 +74,8 @@ process, so a crashed or killed IDE leaves no `drag-lint-view.exe` behind.
 WebView2 folder: the first uses `%LOCALAPPDATA%\drag-lint\view-host.WebView2`, which stays, the next ones
 `view-host.WebView2-2`, `-3` and so on. These are removed when their viewer closes; what a crash left is removed the
 next time a viewer starts. Up to 2.6 all viewers shared one folder, and a second one could end with code 3 although the
-runtime was installed. Set `DRAGLINT_VIEW_USER_DATA` to use another folder.
+runtime was installed. Viewers that start in the same moment on a computer that has no such folder yet also get one each.
+Set `DRAGLINT_VIEW_USER_DATA` to use another folder.
 
 ## Who can drive the viewer
 (1.61) The viewer obeys navigate / back / forward / post / close only from the window it docked into, or from window of the IDE process that started it. A message from any other program is refused.

@@ -280,7 +280,7 @@ uses
   DRagLint.Lint.DataClump, { data-clump (v162 Q2RULES G-58) } // dl:unit DRagLint.Lint.DataClump accepted -- the rule id const travels with the collector ProjectRules dispatches to
   DRagLint.Lint.SpeculativeGenerality, { speculative-generality (v162 Q2RULES G-59) } // dl:unit DRagLint.Lint.SpeculativeGenerality accepted -- the rule id const travels with the collector ProjectRules dispatches to
   DRagLint.Lint.IncludeCycleRules, { cycle-edge-in-include (wave 152c lane INCR) } // dl:unit DRagLint.Lint.IncludeCycleRules accepted -- CYCLE_EDGE_IN_INCLUDE_RULE is the rule id the dispatch names; it travels with CollectCycleEdgeInInclude, the collector this unit calls
-  DRagLint.Storage.IndexAge, { EIndexTooOld -- RuleSkipped re-raises it: a too-old index ends the run (2.4 RAWBYTESAV24) }
+  DRagLint.Lint.RuleGuard, { 2.7: a rule that raises costs only its own findings }
   DRagLint.Lint.UsesCertainty, { TUsesCertainty -- certain / possible of the two uses rules (2.4 UNUSEDUNIT24) }
   DRagLint.Lint.UsesAudit; { TUsesAuditor -- uses-movable-to-implementation (lane G8) } // dl:unit DRagLint.Lint.UsesAudit accepted -- USES_VERDICT_MOVE is how this unit reads the verdict TUsesAuditor returns; it travels with TUsesAuditor, the auditor this unit calls
 
@@ -816,10 +816,8 @@ var
             scopes. The unit header only when the unit has no line-bearing uses. }
           var Ln: Integer:= CycleUsesLine(Anchor, Comp);
           if Ln <= 0 then
-          begin
-            Ln:= 1;
-            UnitLine.TryGetValue(Anchor, Ln);
-          end;
+            if not UnitLine.TryGetValue(Anchor, Ln) then
+              Ln:= 1;
           F.StartLine:= Ln;
           F.StartCol:= 1;
           F.EndLine:= Ln;
@@ -839,8 +837,9 @@ var
           begin
             var Mf: Int64;
             if not FileOfUnit.TryGetValue(LowerCase(LItem), Mf) then Continue;
-            var Ml: Integer:= 1;
-            UnitLine.TryGetValue(Mf, Ml);
+            var Ml: Integer;
+            if not UnitLine.TryGetValue(Mf, Ml) then
+              Ml:= 1;
             CC.MemberPaths:= CC.MemberPaths + [AStore.GetFilePath(Mf)];
             CC.MemberNames:= CC.MemberNames + [LItem];
             CC.MemberLines:= CC.MemberLines + [Ml];
@@ -4714,14 +4713,11 @@ const
     the rule counts and every --enable sweep; it runs only while the environment variable is set. }
   INTERNAL_TEST_CRASH_RULE = 'internal-test-crash';
   TEST_FAULT_ENV = 'DRAGLINT_TEST_FAULT';
-
-{ 2.4 RAWBYTESAV24: one isolated project rule failed. Writes the v151 LaneFailed wording to stderr and returns,
-  so the caller's run goes on; an index too old to read still ends the run (re-raised, as LaneFailed does). }
-procedure RuleSkipped(const ARuleId: string; E: Exception);
-begin
-  if E is EIndexTooOld then raise EIndexTooOld.Create(E.Message, EIndexTooOld(E).SqlError);
-  Writeln(ErrOutput, Format('project rule %s skipped (%s: %s)', [ARuleId, E.ClassName, E.Message]));
-end;
+  { The values that turn it on; any other value names a rule for TRuleGuard.TestFault. }
+  TEST_CRASH_VALUES: array[0..1] of string = ('1', INTERNAL_TEST_CRASH_RULE);
+  { What Run computes unit by unit. }
+  SYMBOL_WALK_RULES: array[0..2] of string = ('god-class', 'unused-public-symbol', 'unused-private-member');
+  PER_FILE_RULES: array[0..3] of string = ('unused-unit-in-uses', 'god-class', 'unused-public-symbol', 'unused-private-member');
 
 { 2.4 RAWBYTESAV24: the internal-test-crash rule body -- a real access violation (a write through nil), the
   fault class side-effect-in-short-circuit raised in 2.3.0. Reached only while DRAGLINT_TEST_FAULT is set. }
@@ -4733,7 +4729,7 @@ begin
   P^:= 1; { the deliberate fault of the test seam }
 end;
 
-class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@a4ec, method-too-long@468c, cyclomatic-complexity@5dae, cognitive-complexity@896e, routine-nesting-depth@8163 -- REVIEWED 2026-12-22 TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines; REVIEWED 2026-12-09 TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); re-reviewed 2026-12-10: Run is the project-rule dispatcher; TAILS168E added the listed-rules filter (one local + one branch); size is the dispatch table, split tracked in the self-LoopZero backlog; pre-existing at base (20 nested helpers of the project-rule dispatcher); TAILS168E added no nested routine; extraction tracked in the self-LoopZero backlog
+class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@b510, method-too-long@08a0, cyclomatic-complexity@76e7, cognitive-complexity@8bb7, routine-nesting-depth@8163 -- REVIEWED 2026-12-25: the gates of the rule guard, one per rule call (782 lines, 59 locals); REVIEWED 2026-12-22 TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines; REVIEWED 2026-12-09 TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); re-reviewed 2026-12-10: Run is the project-rule dispatcher; TAILS168E added the listed-rules filter (one local + one branch); size is the dispatch table, split tracked in the self-LoopZero backlog; pre-existing at base (20 nested helpers of the project-rule dispatcher); TAILS168E added no nested routine; extraction tracked in the self-LoopZero backlog
   const ASiblingStore: TSiblingStoreResolver; const ALibraryStore: ISymbolStore;
   const AOptInRules: TArray<string>; const AOnlyFileId: Int64;
   const AWholeGraph: TFunc<string, TArray<TLintFinding>>; const ASiblingNames: TSiblingProjectLister;
@@ -4814,6 +4810,8 @@ var
     queries per symbol. See IsReferenced. }
   RefdIds       : TDictionary<Int64 , Boolean>;
   RefdNames     : TDictionary<string, Boolean>;
+  RefSetsKnown  : Boolean                    ; { False when building them raised: "nothing refers to it" would then be a guess }
+  Guard         : TRuleGuard                 ; { 2.7: a rule that raises costs only its own findings }
 
   function WantRule(const AId: string): Boolean;
   begin
@@ -4835,6 +4833,18 @@ var
     for var S: string in AOptInRules do
       if SameText(S, AId) then Exit(True);
     Result:= False;
+  end;
+
+  { WantRule as a gate of Guard: False for a rule that raised in this pass, and for all before it. }
+  function Due(const AId: string): Boolean;
+  begin
+    Result:= Guard.Open([AId], WantRule(AId));
+  end;
+
+  { The same for a rule that also needs its opt-in. }
+  function DueOpt(const AId: string): Boolean;
+  begin
+    Result:= Guard.Open([AId], WantRule(AId) and OptedIn(AId));
   end;
 
   { Not inlined: a nested routine that reads an outer-scope variable cannot be
@@ -5484,23 +5494,28 @@ begin
   TRun0   := Tick;
   TLap    := TRun0;
   try
+    RefSetsKnown:= False;
+    Guard:= TRuleGuard.Start('');
+    while Guard.NextPass do
+    try
     { Built only for the rules that need them -- on a large index these are two
       scans of the whole refs table, which is pure waste for a --rule run that
       asks neither dead-code question. }
-    if WantRule('unused-public-symbol') or WantRule('unused-private-member') then
+    if Guard.Open(['unused-public-symbol', 'unused-private-member'], WantRule('unused-public-symbol') or WantRule('unused-private-member')) then
     begin
       for var RId: Int64  in AStore.GetReferencedSymbolIds  do RefdIds  .AddOrSetValue(RId, True);
       for var RNm: string in AStore.GetReferencedNamesLower do RefdNames.AddOrSetValue(RNm, True);
+      RefSetsKnown:= True;
     end;
     Lap('(referenced-id/name sets)');
 
     { circular-uses: whole-graph SCC pass (not per-file). }
     var T0: Int64:= Tick;
-    if WantRule('circular-uses') then
+    if Due('circular-uses') then
       for var Cf in WholeGraph('circular-uses') do Findings.Add(Cf);
     { NR-C1: the per-unit view of the same cycles. OFF by default (OptedIn)
       until its corpus count is audited -- see CollectCycleParticipants. }
-    if WantRule('cycle-participant-unit') and OptedIn('cycle-participant-unit') then
+    if DueOpt('cycle-participant-unit') then
       for var Cp in CollectCycleParticipants(AStore) do Findings.Add(Cp);
     Inc(TCirc, Tick - T0);
     T0:= Tick;
@@ -5508,14 +5523,14 @@ begin
     { global-only-uses-edge: whole-refs-graph pass (not per-file), and the ONE
       rule here that is gated on OptedIn as well as WantRule -- see the gate's
       own comment for why both are needed. }
-    if WantRule('global-only-uses-edge') and OptedIn('global-only-uses-edge') then
+    if DueOpt('global-only-uses-edge') then
       for var Gf in CollectGlobalOnlyUsesEdges(AStore, ALibraryStore) do Findings.Add(Gf);
     Inc(TGlob, Tick - T0);
     T0:= Tick;
     TLap:= T0;
 
     { duplicate-unit-on-search-path: one pass over the file list, grouped by unit stem. }
-    if WantRule('duplicate-unit-on-search-path') then
+    if Due('duplicate-unit-on-search-path') then
       for var Df in CollectDuplicateUnits(AStore) do Findings.Add(Df);
     Lap('duplicate-unit-on-search-path');
 
@@ -5524,19 +5539,19 @@ begin
       every .dfm and every class chain on every lint-all and then have its
       findings discarded downstream, paying the cost invisibly. R3 measures the
       volume before the default moves. }
-    if WantRule('dfm-property-not-declared') and OptedIn('dfm-property-not-declared') then
+    if DueOpt('dfm-property-not-declared') then
       for var Pf in CollectDfmPropertyNotDeclared(AStore, ALibraryStore) do Findings.Add(Pf);
     Lap('dfm-property-not-declared');
-    if WantRule(DFM_INVALID_PROPERTY_VALUE_RULE) and OptedIn('dfm-invalid-property-value') then
+    if DueOpt(DFM_INVALID_PROPERTY_VALUE_RULE) then
       for var Vf in CollectDfmInvalidPropertyValue(AStore, ALibraryStore) do Findings.Add(Vf);
     Lap(DFM_INVALID_PROPERTY_VALUE_RULE);
-    if WantRule(DFM_CLASS_NOT_COMPONENT_RULE) and OptedIn('dfm-class-not-component') then
+    if DueOpt(DFM_CLASS_NOT_COMPONENT_RULE) then
       for var Kf in CollectDfmClassNotComponent(AStore, ALibraryStore) do Findings.Add(Kf);
     Lap(DFM_CLASS_NOT_COMPONENT_RULE);
 
     { dependent-project-not-recompiled (R2): opens SIBLING indexes, so it is
       gated the same way and for the same reason. }
-    if WantRule('dependent-project-not-recompiled') and OptedIn('dependent-project-not-recompiled') then
+    if DueOpt('dependent-project-not-recompiled') then
       for var Rf2 in CollectDependentProjectNotRecompiled(AStore, ASiblingStore) do Findings.Add(Rf2);
     Lap('dependent-project-not-recomp');
     T0:= Tick; { PF2: these three were charged to TGlob ('global-only-uses-edge') until 150 }
@@ -5545,7 +5560,7 @@ begin
       and NOT OptedIn-gated -- 0.05 s on the 144 MB client index, symbols only,
       no refs join, so running it and discarding it is not the defect the
       sibling's gate exists to prevent. }
-    if WantRule('duplicate-global-decl') then
+    if Due('duplicate-global-decl') then
       for var Df in WholeGraph('duplicate-global-decl') do
         Findings.Add(Df);
     Inc(TDupD, Tick - T0);
@@ -5555,7 +5570,7 @@ begin
       OptedIn for the same reason as global-only-uses-edge -- 1.26 s on the
       144 MB client index, which a post-hoc config filter would have hidden
       perfectly while still charging for it. }
-    if WantRule('uses-global-census') and OptedIn('uses-global-census') then
+    if DueOpt('uses-global-census') then
       for var Cf in CollectUsesGlobalCensus(AStore) do Findings.Add(Cf);
     Inc(TCens, Tick - T0);
     T0:= Tick;
@@ -5566,64 +5581,22 @@ begin
       config filter would hide perfectly while still charging for it. }
     { 2.1 N26: the seven read symbol_facts and the routines with facts ONCE between them (PurityAllFacts /
       PurityRoutines); nothing writes the store during the block. }
-    { 2.4 RAWBYTESAV24: each rule of this block is isolated -- an exception in one (2.3.0: an access violation
-      in tree-sitter.dll from side-effect-in-short-circuit) is reported as `project rule <id> skipped (...)` on
-      stderr and the run goes on; it used to end the whole lint-all at the CLI's FATAL handler. A collector
-      returns its array whole, so a failed rule adds no partial findings. internal-test-crash is the test
-      seam (owner ruling Q2): no catalogue entry, inert unless env DRAGLINT_TEST_FAULT is set. }
+    { 2.4 RAWBYTESAV24, 2.7 for every rule of this routine: a rule that raises is named on stderr and left out
+      (TRuleGuard). A collector returns its array whole, so a failed rule adds no partial findings.
+      internal-test-crash is the test seam (owner ruling Q2): no catalogue entry, inert unless DRAGLINT_TEST_FAULT asks for it. }
     BeginPurityFactsScope(AStore);
     try
-      if GetEnvironmentVariable(TEST_FAULT_ENV) <> '' then
-        try
-          InternalTestCrash;
-        except
-          on E: Exception do RuleSkipped(INTERNAL_TEST_CRASH_RULE, E);
-        end;
-      if WantRule('discarded-effect-free-result') and OptedIn('discarded-effect-free-result') then
-        try
-          Findings.AddRange(CollectDiscardedEffectFreeResult(AStore, AOnlyFileId));
-        except
-          on E: Exception do RuleSkipped('discarded-effect-free-result', E);
-        end;
-      if WantRule('query-name-with-effect') and OptedIn('query-name-with-effect') then
-        try
-          Findings.AddRange(CollectQueryNameWithEffect(AStore));
-        except
-          on E: Exception do RuleSkipped('query-name-with-effect', E);
-        end;
+      if Guard.Open([INTERNAL_TEST_CRASH_RULE], MatchText(GetEnvironmentVariable(TEST_FAULT_ENV), TEST_CRASH_VALUES)) then InternalTestCrash;
+      if DueOpt('discarded-effect-free-result') then Findings.AddRange(CollectDiscardedEffectFreeResult(AStore, AOnlyFileId));
+      if DueOpt('query-name-with-effect') then Findings.AddRange(CollectQueryNameWithEffect(AStore));
       { assert-with-side-effect (INBOX 2026-09-23 rule 4): same gate, same reason. }
-      if WantRule('assert-with-side-effect') and OptedIn('assert-with-side-effect') then
-        try
-          Findings.AddRange(CollectAssertWithSideEffect(AStore));
-        except
-          on E: Exception do RuleSkipped('assert-with-side-effect', E);
-        end;
+      if DueOpt('assert-with-side-effect') then Findings.AddRange(CollectAssertWithSideEffect(AStore));
       { lane B-EFFECT (DRagLint.Lint.EffectRules): same gate, same reason. }
-      if WantRule('side-effect-in-short-circuit') and OptedIn('side-effect-in-short-circuit') then
-        try
-          Findings.AddRange(CollectSideEffectInShortCircuit(AStore, AOnlyFileId, ALibraryStore));
-        except
-          on E: Exception do RuleSkipped('side-effect-in-short-circuit', E);
-        end;
-      if WantRule('property-getter-with-effect') and OptedIn('property-getter-with-effect') then
-        try
-          Findings.AddRange(CollectPropertyGetterWithEffect(AStore, AOnlyFileId));
-        except
-          on E: Exception do RuleSkipped('property-getter-with-effect', E);
-        end;
-      if WantRule('ui-access-in-thread-transitive') and OptedIn('ui-access-in-thread-transitive') then
-        try
-          Findings.AddRange(CollectUiAccessInThreadTransitive(AStore, AOnlyFileId));
-        except
-          on E: Exception do RuleSkipped('ui-access-in-thread-transitive', E);
-        end;
+      if DueOpt('side-effect-in-short-circuit') then Findings.AddRange(CollectSideEffectInShortCircuit(AStore, AOnlyFileId, ALibraryStore));
+      if DueOpt('property-getter-with-effect') then Findings.AddRange(CollectPropertyGetterWithEffect(AStore, AOnlyFileId));
+      if DueOpt('ui-access-in-thread-transitive') then Findings.AddRange(CollectUiAccessInThreadTransitive(AStore, AOnlyFileId));
       { 1.42: same gate, same reason. }
-      if WantRule('effect-free-in-loop-invariant') and OptedIn('effect-free-in-loop-invariant') then
-        try
-          Findings.AddRange(CollectEffectFreeInLoopInvariant(AStore, AOnlyFileId));
-        except
-          on E: Exception do RuleSkipped('effect-free-in-loop-invariant', E);
-        end;
+      if DueOpt('effect-free-in-loop-invariant') then Findings.AddRange(CollectEffectFreeInLoopInvariant(AStore, AOnlyFileId));
     finally
       EndPurityFactsScope;
     end;
@@ -5635,84 +5608,84 @@ begin
       this id to DoLintAll's inline disabled array or DoLintProject's
       DefDisabled build-up (CLI.pas); this is the sole gate that keeps it
       genuinely ON at runtime in both lint paths. }
-    if WantRule('enum-helper-separate-units') then
+    if Due('enum-helper-separate-units') then
       for var Ef in WholeGraph('enum-helper-separate-units') do
         Findings.Add(Ef);
     Inc(TEnum, Tick - T0);
     T0:= Tick;
 
     { repeated-type-switch (v0.80 #14): cross-file case-selector grouping pass. }
-    if WantRule('repeated-type-switch') then
+    if Due('repeated-type-switch') then
       for var Rf in WholeGraph('repeated-type-switch') do Findings.Add(Rf);
     Inc(TRts, Tick - T0);
     TLap:= Tick;
 
     { enum-ordinal-persisted (lane X6): ON by default, NOT OptedIn-gated -- one
       refs read per file that names a sink, symbols by kind, no per-row query. }
-    if WantRule('enum-ordinal-persisted') then
+    if Due('enum-ordinal-persisted') then
       for var Eo in WholeGraph('enum-ordinal-persisted') do Findings.Add(Eo);
     Lap('enum-ordinal-persisted');
     { unused-enum-value (lane B-ENUM; ON since ENUMRULES 2026-10-28, the caller opts it in) and OptedIn-gated --
       a refs read per file, which a post-hoc config filter would hide while still charging for it. }
-    if WantRule(UNUSED_ENUM_VALUE_RULE) and OptedIn(UNUSED_ENUM_VALUE_RULE) then
+    if DueOpt(UNUSED_ENUM_VALUE_RULE) then
       for var Uv in CollectUnusedEnumValue(AStore) do Findings.Add(Uv);
     Lap('unused-enum-value');
     { unused-global (1.40 lane unusedg): unit-level const / var / type nothing names; one refs read per file. }
-    if WantRule(UNUSED_GLOBAL_RULE) and OptedIn(UNUSED_GLOBAL_RULE) then
+    if DueOpt(UNUSED_GLOBAL_RULE) then
       for var Ug in CollectUnusedGlobal(AStore, Shared) do Findings.Add(Ug);
     Lap('unused-global');
     { lookup-source-filtered (1.62 lane LOOKUP-LINT, spec 4.1): OFF by default, OptedIn-gated -- it opens the field repository and resolves every lookup field. }
-    if WantRule(LOOKUP_SOURCE_FILTERED_RULE) and OptedIn(LOOKUP_SOURCE_FILTERED_RULE) then
+    if DueOpt(LOOKUP_SOURCE_FILTERED_RULE) then
       for var Ls in CollectLookupSourceFiltered(AStore) do Findings.Add(Ls);
     Lap('lookup-source-filtered');
     { read-never-assigned (owner request #5b, 1.40 lane flow): OptedIn-gated like unused-enum-value --
       a refs read per file plus source text, whole-project by nature (one unit cannot prove "never"). }
-    if WantRule(READ_NEVER_ASSIGNED_RULE) and OptedIn(READ_NEVER_ASSIGNED_RULE) then
+    if DueOpt(READ_NEVER_ASSIGNED_RULE) then
       for var Rn in CollectReadNeverAssigned(AStore, ALibraryStore, Shared) do Findings.Add(Rn);
     Lap('read-never-assigned');
     { 2.7 NEWRULE27-A: three rules of src\lint\v270; one SQL prefilter each, then the source text of the suspects only. }
-    if WantRule(FIELD_WRITTEN_NEVER_READ_RULE) and OptedIn(FIELD_WRITTEN_NEVER_READ_RULE) then
+    if DueOpt(FIELD_WRITTEN_NEVER_READ_RULE) then
       Findings.AddRange(CollectFieldWrittenNeverRead(AStore, ALibraryStore));
     Lap(FIELD_WRITTEN_NEVER_READ_RULE);
-    if WantRule(RESET_MISSES_FIELD_RULE) and OptedIn(RESET_MISSES_FIELD_RULE) then
+    if DueOpt(RESET_MISSES_FIELD_RULE) then
       Findings.AddRange(CollectResetMissesField(AStore, ALibraryStore));
     Lap(RESET_MISSES_FIELD_RULE);
-    if WantRule(OVERRIDE_CHANGES_DEFAULT_RULE) and OptedIn(OVERRIDE_CHANGES_DEFAULT_RULE) then
+    if DueOpt(OVERRIDE_CHANGES_DEFAULT_RULE) then
       Findings.AddRange(CollectOverrideChangesDefault(AStore, ALibraryStore));
     Lap(OVERRIDE_CHANGES_DEFAULT_RULE);
     { global-formatsettings-modified, index arm (v163 FP-TAIL163): Inc / var-argument writes the .scm query cannot see;
       needs a 1.63 index (refs.access_mode), silent on an older one. }
-    if WantRule(FORMATSETTINGS_MODIFIED_RULE) then
+    if Due(FORMATSETTINGS_MODIFIED_RULE) then
       for var Fs in CollectFormatSettingsNonAssignWrites(AStore) do Findings.Add(Fs);
     Lap(FORMATSETTINGS_MODIFIED_RULE);
     { datamodule-form-global (1.42 lane ruleset; ON since 1.52 DEFAULTS): whole-project by nature (both ends live in the index). }
     { 1.68 LINTPERF3: the four InitSections collectors below share one index graph (BeginInitGraphShare). }
     BeginInitGraphShare;
     try
-    if WantRule(INIT_ORDER_HAZARD_RULE) and OptedIn(INIT_ORDER_HAZARD_RULE) then
+    if DueOpt(INIT_ORDER_HAZARD_RULE) then
       for var Is_ in CollectInitOrderHazard(AStore) do Findings.Add(Is_);
     Lap('init-order-hazard');
     { cycle-edge-in-include (152c lane INCR): ON, project-wide; the same groups as circular-uses. }
-    if WantRule(CYCLE_EDGE_IN_INCLUDE_RULE) and OptedIn(CYCLE_EDGE_IN_INCLUDE_RULE) then
+    if DueOpt(CYCLE_EDGE_IN_INCLUDE_RULE) then
       for var Ci in CollectCycleEdgeInIncludeRule(AStore) do Findings.Add(Ci);
     Lap('cycle-edge-in-include');
-    if WantRule(FINALIZATION_AFTER_DEPENDENCY_RULE) and OptedIn(FINALIZATION_AFTER_DEPENDENCY_RULE) then
+    if DueOpt(FINALIZATION_AFTER_DEPENDENCY_RULE) then
       for var Is_ in CollectFinalizationAfterDependency(AStore) do Findings.Add(Is_);
     Lap('finalization-after-dependency');
-    if WantRule(HEAVY_INITIALIZATION_RULE) and OptedIn(HEAVY_INITIALIZATION_RULE) then
+    if DueOpt(HEAVY_INITIALIZATION_RULE) then
       for var Is_ in CollectHeavyInitialization(AStore, ALibraryStore) do Findings.Add(Is_);
     Lap('heavy-initialization');
-    if WantRule(GLOBAL_NEVER_FREED_RULE) and OptedIn(GLOBAL_NEVER_FREED_RULE) then
+    if DueOpt(GLOBAL_NEVER_FREED_RULE) then
       for var Is_ in CollectGlobalNeverFreed(AStore, ALibraryStore) do Findings.Add(Is_);
     Lap('global-set-in-init-never-freed');
     finally
       EndInitGraphShare;
     end;
-    if WantRule(DATAMODULE_FORM_GLOBAL_RULE) and OptedIn(DATAMODULE_FORM_GLOBAL_RULE) then
+    if DueOpt(DATAMODULE_FORM_GLOBAL_RULE) then
       for var Dm in CollectDataModuleFormGlobal(AStore, ALibraryStore) do Findings.Add(Dm);
     Lap('datamodule-form-global');
     { parameter-type-too-wide (1.46 lane t4; ON since 1.52 lane PTW): the narrow-param plan's fixes -- a routine scan plus a file read per routine, which a post-hoc filter would hide while still charging for it. }
-    if WantRule(PARAM_TOO_WIDE_RULE) and OptedIn(PARAM_TOO_WIDE_RULE) then
+    if DueOpt(PARAM_TOO_WIDE_RULE) then
       for var Pw in CollectParamTooWide(AStore, ALibraryStore, AOnlyFileId) do Findings.Add(Pw);
     Lap('parameter-type-too-wide');
     { The rules on index fact F1 (1.44 lane rulesf1): OptedIn-gated -- one refs read and one parse per file.
@@ -5728,47 +5701,52 @@ begin
     if WantRule(UNSAFE_TYPECAST_RULE) and OptedIn('unsafe-typecast-without-is') then RefTypeWanted:= RefTypeWanted + [UNSAFE_TYPECAST_RULE];
     if WantRule(UI_ACCESS_IN_THREAD_TYPED_RULE) and OptedIn('ui-access-in-thread-typed') then RefTypeWanted:= RefTypeWanted + [UI_ACCESS_IN_THREAD_TYPED_RULE];
     if WantRule(QUIT_FROM_THREAD_RULE) and OptedIn('quit-from-thread') then RefTypeWanted:= RefTypeWanted + [QUIT_FROM_THREAD_RULE];
-    for var Rt in CollectRefTypeRules(AStore, ALibraryStore, RefTypeWanted, AOnlyFileId) do Findings.Add(Rt);
+    if Guard.Open(RefTypeWanted, RefTypeWanted <> nil) then
+      for var Rt in CollectRefTypeRules(AStore, ALibraryStore, RefTypeWanted, AOnlyFileId) do Findings.Add(Rt);
     Lap('ref-type rules (F1)');
     { gap-rules wave, lane G8. The two DFM rules and uses-movable-to-implementation are ON by
       default and walk one table each (uses-movable back ON in lane IMOV after REFTYPE: 0 FP on
       engine 114 / ORM3 243, and the engine dogfood --fix --apply builds); virtual-never-overridden
       scans every file's symbols, so it is OFF by default and OptedIn-gated. }
-    if WantRule('dfm-event-handler-missing') then
+    if Due('dfm-event-handler-missing') then
       for var Hf in WholeGraph('dfm-event-handler-missing') do Findings.Add(Hf);
     Lap('dfm-event-handler-missing');
     { ancestor-not-in-project (1.42 lane enum, owner ruling 2026-11-03): ERROR, ON by
       default. One class scan plus a file-head read per form unit; needs the library index
       (silent without it -- see the unit). }
-    if WantRule('ancestor-not-in-project') then
+    if Due('ancestor-not-in-project') then
       for var An in CollectAncestorNotInProject(AStore, ALibraryStore) do Findings.Add(An);
     Lap('ancestor-not-in-project');
     { opaque-to-analysis (1.42 lane opaque): OFF, OptedIn-gated -- two refs reads per routine plus
       the library oracle; needs the library index (silent without it -- see the unit). }
-    if WantRule(OPAQUE_TO_ANALYSIS_RULE) and OptedIn(OPAQUE_TO_ANALYSIS_RULE) then
+    if DueOpt(OPAQUE_TO_ANALYSIS_RULE) then
       for var Oa in CollectOpaqueToAnalysis(AStore, ALibraryStore, AOnlyFileId) do Findings.Add(Oa);
     Lap('opaque-to-analysis');
     { rtti-unavailable (wave 152b lane RTTI): OFF, OptedIn-gated -- reads every source file from disk. }
-    if WantRule(RTTI_UNAVAILABLE_RULE) and OptedIn(RTTI_UNAVAILABLE_RULE) then
+    if DueOpt(RTTI_UNAVAILABLE_RULE) then
       for var Ru in CollectRttiUnavailable(AStore, ALibraryStore, AOnlyFileId) do Findings.Add(Ru);
     Lap('rtti-unavailable');
     { data-clump / speculative-generality (v162 Q2RULES, G-58 / G-59): OFF, OptedIn-gated -- each reads the metrics sections of the index file. }
-    if WantRule(DATA_CLUMP_RULE) and OptedIn(DATA_CLUMP_RULE) then
+    if DueOpt(DATA_CLUMP_RULE) then
       for var Dc in CollectDataClump(AStore) do Findings.Add(Dc);
     Lap('data-clump');
-    if WantRule(SPECULATIVE_GENERALITY_RULE) and OptedIn(SPECULATIVE_GENERALITY_RULE) then
+    if DueOpt(SPECULATIVE_GENERALITY_RULE) then
       for var Sg in CollectSpeculativeGenerality(AStore) do Findings.Add(Sg);
     Lap('speculative-generality');
-    if WantRule('dfm-password-edit-unmasked') then
+    if Due('dfm-password-edit-unmasked') then
       for var Pw in CollectDfmPasswordEditUnmasked(AStore) do Findings.Add(Pw);
     Lap('dfm-password-edit-unmasked');
-    if WantRule('uses-movable-to-implementation') then
+    if Due('uses-movable-to-implementation') then
       for var Um in CollectUsesMovableToImplementation(AStore, AOnlyFileId) do
         Findings.Add(Certainty.ClassifyMovable(Um, ExportNamesFor(Copy(Um.Message, 1, Pos(' ', Um.Message + ' ') - 1))));
     Lap('uses-movable-to-implementation');
-    if WantRule('virtual-never-overridden') and OptedIn('virtual-never-overridden') then
+    if DueOpt('virtual-never-overridden') then
       for var Vn in CollectVirtualNeverOverridden(AStore, ALibraryStore) do Findings.Add(Vn);
     Lap('virtual-never-overridden');
+
+    except
+      on E: Exception do Guard.Failed(E);
+    end;
 
     { ONE FILE when the caller names one (`lint <file>`): every finding this loop
       emits is stamped with the loop's own Path, and the memos it fills are caches
@@ -5783,8 +5761,12 @@ begin
     for Fid in FileIds do
     begin
       var TF: Int64:= Tick;
-      Path:= AStore.GetFilePath(Fid);
-      Syms:= AStore.FindSymbolsByFile(Path);
+      Path := AStore.GetFilePath(Fid);
+      Syms := nil;
+      Guard:= TRuleGuard.Start(Path);
+      while Guard.NextPass do
+      try
+      if Guard.Open(PER_FILE_RULES, True, {ASelfGuarded=}True) then Syms:= AStore.FindSymbolsByFile(Path);
       Inc(TOuter, Tick - TF);
 
       { unused-unit-in-uses: build the set of file IDs referenced from this file.
@@ -5794,7 +5776,7 @@ begin
         main block references no symbol from any of them. Only a .pas import can
         be a dead import, so never run this rule on .dpr/.dpk. }
       var TU: Int64:= Tick;
-      if WantRule('unused-unit-in-uses') and
+      if Due('unused-unit-in-uses') and
          not (SameText(ExtractFileExt(Path), '.dpr') or SameText(ExtractFileExt(Path), '.dpk')) then
       begin
         UsesList:= AStore.GetUnitUsesForFile(Fid);
@@ -6037,6 +6019,9 @@ begin
       end; // if WantRule
       Inc(TUuiu, Tick - TU);
 
+      { one walk over the file's symbols answers all three, so they are left out together }
+      if Guard.Open(SYMBOL_WALK_RULES, WantRule('god-class') or WantRule('unused-public-symbol') or WantRule('unused-private-member')) then
+      begin
       { Build the property-accessor guard set for unused-private-member.
         ParseCache.Get re-uses an already-parsed tree when available; cost
         is near-zero on subsequent calls for the same file within a run.
@@ -6085,7 +6070,7 @@ begin
             nothing in the index references or calls -- likely dead public API.
             Restricted to unit-level routines (not class methods) so DFM-wired
             event handlers and virtual/override methods are not false positives. }
-          if WantRule('unused-public-symbol') and (Sym.Section = 'interface') and (Sym.Kind in [skFunction, skProcedure]) and (Sym.ParentId > 0) and  // dl:ok boolean-expression-complexity@f6ae -- REVIEWED 2026-11-21 SLZ-S05: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+          if RefSetsKnown and WantRule('unused-public-symbol') and (Sym.Section = 'interface') and (Sym.Kind in [skFunction, skProcedure]) and (Sym.ParentId > 0) and  // dl:ok boolean-expression-complexity@97af -- REVIEWED 2026-12-25: one operator more, the unit is judged only when the reference sets are known; REVIEWED 2026-11-21 SLZ-S05: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
             (not LowerCase(Sym.Modifiers).Contains('override')) and not SameText(Sym.Name, 'Register') then
           begin
             Parent:= AStore.GetSymbolById(Sym.ParentId);
@@ -6164,7 +6149,7 @@ begin
                 the 'getter' and 'setter' grammar fields) covers this case exactly.
             Published members are never private so DFM-streamed components are
             not affected. }
-          if WantRule('unused-private-member') then
+          if RefSetsKnown and WantRule('unused-private-member') then
           begin
             PrivModifiers:= LowerCase(Sym.Modifiers);
             IsPrivate:= (PrivModifiers.Contains('private'));
@@ -6204,6 +6189,10 @@ begin
         PropAccessors:= nil;  // dl:ok overwrite-before-read@5eed -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
       end;
 
+      end;
+      except
+        on E: Exception do Guard.Failed(E);
+      end;
     end; // for Fid
     if Prof then
     begin
@@ -6231,7 +6220,13 @@ begin
       Writeln(ErrOutput, Format('    %-28s %10d file(s)', ['per-file loop', Length(FileIds)]));
       Flush(ErrOutput);
     end;
-    Certainty.ClassifyUnused(Findings); { 2.4 UNUSEDUNIT24: after every candidate edge is known (the anchor gate) }
+    Guard:= TRuleGuard.Start('');
+    while Guard.NextPass do
+    try
+      if Guard.Open(['unused-unit-in-uses'], True, {ASelfGuarded=}True) then Certainty.ClassifyUnused(Findings); { 2.4 UNUSEDUNIT24: after every candidate edge is known (the anchor gate) }
+    except
+      on E: Exception do Guard.Failed(E);
+    end;
     Result:= Findings.ToArray;
   finally
     Shared     .Free;
