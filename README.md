@@ -305,8 +305,10 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > manifest section, else `<project dir>\_D-RAG\<base>.sqlite`) plus the platform
 > library -- no sibling project's DB. Two readers are exceptions: `outline --in
 > F --project P` also opens the DBs that hold or folder-match `F` (siblings
-> included), and `lint`'s `dl:shared` check opens the sibling projects a shared
-> unit declares, on purpose. `index` (given `--project` or a `.dpr`/`.dproj`) and
+> included), and the unused-code rules of `lint` and `lint-all` open the indexes
+> of the other projects that compile a unit: those of the manifest, of the same
+> `.groupproj`, of the unit's `dl:shared` header and of `--shared-db`, never one
+> that only lies in the same folder (2.8); `lint-all` names the indexes it asked. `index` (given `--project` or a `.dpr`/`.dproj`) and
 > `refresh-findings` write to that own index and refuse when two sections claim
 > the project; `compile-check` caches only into an explicit `--db` or the
 > project's unique manifest section. A `"db"` in `.drag-lint.json` counts as an
@@ -433,7 +435,7 @@ Add `--json` to any query for machine-readable output.
 
 **Under `--json` stdout is exactly one JSON document** (2.8, also with `--preview-json` and `--format json|sarif`): on
 success and when nothing is found. Notes and progress go to stderr. A usage error or a refusal leaves stdout empty, the
-message on stderr and the exit code. A verb that has no answer of its own writes one of two documents: `drag-lint/not-found/1` (nothing found, with the `message`),
+message on stderr and the exit code. With `--output <file>` the answer is in the file and stdout stays empty. A verb that has no answer of its own writes one of two documents: `drag-lint/not-found/1` (nothing found, with the `message`),
 `drag-lint/cli-result/1`
 (a text answer, its lines in `lines`). New document names: `drag-lint/cycles/1` (`cycles --json`; `--format json` keeps
 the bare array), `drag-lint/cycles-plan/1`, `drag-lint/find-deadcode/1`, `drag-lint/pp-profile/1`,
@@ -1059,7 +1061,7 @@ step 3), or build it from source:
 <!-- dl:registry:begin feature-summary -->
 | Group | Features | Wiki |
 |---|---:|---|
-| [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 23 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
+| [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 24 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 44 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
 | [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 169 (+ 766 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 17 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |

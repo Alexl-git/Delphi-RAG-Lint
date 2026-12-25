@@ -27,7 +27,7 @@ type
 
   /// <summary>A text .dfm as a node list in file order; node 0 is the root.</summary>
   /// <remarks>
-  /// Empty (no nodes) for a binary .dfm, an unreadable file or text that does not
+  /// Empty (no nodes) for a damaged binary .dfm, an unreadable file or text that does not
   /// start with a node header -- every rule is silent then.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.V151.DFMA.Support.pas) ?, DRagLint.V151.DFMA.CheckFieldsWithoutObject (DRagLint.V151.DFMA.pas) ?, DRagLint.V151.DFMA.RootClassIndex (DRagLint.V151.DFMA.pas) ?, DRagLint.V151.DFMA.Support.LoadDfm (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMA.Support.LoadDfmHead (DRagLint.V151.DFMA.Support.pas) ? (+14 more)</para>

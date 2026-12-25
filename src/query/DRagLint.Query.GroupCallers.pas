@@ -204,9 +204,9 @@ uses
   System.StrUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
-  DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the key of the run mark is the indexer's, one declaration
   DRagLint.Core.Versions,  // dl:unit DRagLint.Core.Versions accepted -- the key of the index fingerprint is the engine's, one declaration
   DRagLint.Index.Freshness,
+  DRagLint.Query.UnfinishedIndex,
   DRagLint.Query.UsageScope,
   DRagLint.Storage.IndexAge,
   DRagLint.Storage.Schema,  // dl:unit DRagLint.Storage.Schema accepted -- the oldest schema the engine reads is declared there
@@ -300,17 +300,6 @@ begin
   FLibraryTargets.Free;
   FTargetByKey.Free;
   inherited;
-end;
-
-{ Why the index is a part only; ''. The version stamp is the last thing a complete run writes: without it nobody knows how far the first run came. }
-function UnfinishedReason(const pStore: ISymbolStore; const pDbPath: string): string;
-begin
-  if IndexRunIsLive(pDbPath) then
-    Exit('an index run is writing it now');
-  Result:= IndexRunReason(ParseIndexRunMarks(pStore.GetMetaValue(INDEX_RUN_STATE_META_KEY)));
-  if Result = '' then
-    Result:= if pStore.GetMetaValue(REBUILD_IN_PROGRESS_META_KEY) = '1' then 'a --rebuild of it did not finish'
-      else if pStore.GetMetaValue(INDEXER_FINGERPRINT_META_KEY) = '' then 'no index run has ever completed it' else '';
 end;
 
 procedure OpenGroupIndex(var pRow: TGroupIndexRow; const pOpen: TGroupStoreOpener);

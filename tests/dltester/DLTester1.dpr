@@ -729,6 +729,10 @@ uses
   DLT.Area.V270extr27 in 'areas\v270extr27\DLT.Area.V270extr27.pas',
   DLT.V270extr27.StoredFacts in 'areas\v270extr27\DLT.V270extr27.StoredFacts.pas',
   DLT.V270extr27.BinaryForms in 'areas\v270extr27\DLT.V270extr27.BinaryForms.pas',
+  DLT.Area.V280sibling28 in 'areas\v280sibling28\DLT.Area.V280sibling28.pas',
+  DLT.V280sibling28.DeclaredPeers in 'areas\v280sibling28\DLT.V280sibling28.DeclaredPeers.pas',
+  DLT.V280sibling28.Forms in 'areas\v280sibling28\DLT.V280sibling28.Forms.pas',
+  DLT.V280sibling28.CacheLimit in 'areas\v280sibling28\DLT.V280sibling28.CacheLimit.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
   DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',
@@ -950,7 +954,10 @@ uses
   DragLint.Plugin.GridPropDiff.Form in '..\..\src\delphi-plugin\DragLint.Plugin.GridPropDiff.Form.pas' {GridPropDiffForm},
   DragLint.Plugin.WindowFit in '..\..\src\delphi-plugin\DragLint.Plugin.WindowFit.pas',
   DLT.Area.V280idedpi28 in 'areas\v280idedpi28\DLT.Area.V280idedpi28.pas',
+  DLT.Area.V280viewer28 in 'areas\v280viewer28\DLT.Area.V280viewer28.pas',
+  DLT.V280viewer28.Tests in 'areas\v280viewer28\DLT.V280viewer28.Tests.pas',
   DragLint.Plugin.DiagnoseText in '..\..\src\delphi-plugin\DragLint.Plugin.DiagnoseText.pas',
+  DragLint.Plugin.LibraryRebuild in '..\..\src\delphi-plugin\DragLint.Plugin.LibraryRebuild.pas',
   DLT.V280idedpi28.Windows in 'areas\v280idedpi28\DLT.V280idedpi28.Windows.pas',
   DLT.V280idedpi28.Diagnose in 'areas\v280idedpi28\DLT.V280idedpi28.Diagnose.pas',
   DLT.Area.V270idefix27 in 'areas\v270idefix27\DLT.Area.V270idefix27.pas',
@@ -1069,6 +1076,7 @@ uses
   DLT.V270mcpcli27.McpCli in 'areas\v270mcpcli27\DLT.V270mcpcli27.McpCli.pas',
   DLT.Area.V280ctorcall28 in 'areas\v280ctorcall28\DLT.Area.V280ctorcall28.pas',
   DLT.V280ctorcall28.CallSites in 'areas\v280ctorcall28\DLT.V280ctorcall28.CallSites.pas',
+  DLT.V280ctorcall28.Readers in 'areas\v280ctorcall28\DLT.V280ctorcall28.Readers.pas',
   DLT.Area.V270flow28 in 'areas\v270flow28\DLT.Area.V270flow28.pas',
   DLT.V270flow28.Flow in 'areas\v270flow28\DLT.V270flow28.Flow.pas',
   DLT.Area.V280flow28 in 'areas\v280flow28\DLT.Area.V280flow28.pas',
@@ -1339,8 +1347,13 @@ uses
   FeatureGen.RuleExamples in '..\..\src\tools\featuregen\FeatureGen.RuleExamples.pas',
   DLT.Area.V280examples28 in 'areas\v280examples28\DLT.Area.V280examples28.pas',
   DLT.V280examples28.Pairs in 'areas\v280examples28\DLT.V280examples28.Pairs.pas',
+  PipeMod.Paradox.ShortDir in '..\..\src\tools\data-modules\paradox\PipeMod.Paradox.ShortDir.pas',
   DLT.Area.V280inbox28 in 'areas\v280inbox28\DLT.Area.V280inbox28.pas',
   DLT.V280inbox28.StarDirectives in 'areas\v280inbox28\DLT.V280inbox28.StarDirectives.pas',
+  DLT.V280inbox28.CommentBlock in 'areas\v280inbox28\DLT.V280inbox28.CommentBlock.pas',
+  DLT.V280inbox28.GroupUsages in 'areas\v280inbox28\DLT.V280inbox28.GroupUsages.pas',
+  DLT.V280inbox28.ToolsMenu in 'areas\v280inbox28\DLT.V280inbox28.ToolsMenu.pas',
+  DLT.V280inbox28.Points in 'areas\v280inbox28\DLT.V280inbox28.Points.pas',
   DLT.Area.V280silent28 in 'areas\v280silent28\DLT.Area.V280silent28.pas',
   DLT.V280silent28.Rules in 'areas\v280silent28\DLT.V280silent28.Rules.pas',
   DLT.Area.V280palgap28 in 'areas\v280palgap28\DLT.Area.V280palgap28.pas',
@@ -1362,7 +1375,10 @@ uses
   DLT.V280FontRepl28.Console in 'areas\v280fontrepl28\DLT.V280FontRepl28.Console.pas',
   DLT.Area.V280FontRepl28 in 'areas\v280fontrepl28\DLT.Area.V280FontRepl28.pas',
   DLT.V280FontLic28.Rules in 'areas\v280fontlic28\DLT.V280FontLic28.Rules.pas',
-  DLT.Area.V280FontLic28 in 'areas\v280fontlic28\DLT.Area.V280FontLic28.pas';
+  DLT.Area.V280FontLic28 in 'areas\v280fontlic28\DLT.Area.V280FontLic28.pas',
+  DLT.V280purity28.Sources in 'areas\v280purity28\DLT.V280purity28.Sources.pas',
+  DLT.V280purity28.Hostile in 'areas\v280purity28\DLT.V280purity28.Hostile.pas',
+  DLT.Area.V280purity28 in 'areas\v280purity28\DLT.Area.V280purity28.pas';
 
 const
   EXIT_FAILED = 1;
@@ -1421,6 +1437,8 @@ begin
   try
     TDLTemp.BeginRun;
     RedirectPluginLogs(GetEnvironmentVariable(DLT_PLUGIN_LOG_ENV));
+    { the plugin units log their own end after the root is gone; a folder below a file cannot be made, so it stays gone }
+    TDLTemp.AfterEnd:= procedure begin RedirectPluginLogs(ParamStr(0) + '\none'); end;
     TDUnitX.CheckCommandLine;
     TDLNameFilter.Install;  { --run names select whole segments, not a name prefix (DLT.NameFilter) }
     TDLRunNameFilter.Install; { --run:<name> exact / dot boundary, trailing * = prefix (SMALL171) }

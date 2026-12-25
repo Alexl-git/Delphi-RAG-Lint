@@ -21,7 +21,6 @@ implementation
 
 uses
   System.SysUtils
-, System.StrUtils
 , DRagLint.Charts.Text { RowHref }
 , DRagLint.Site.Html
   ;

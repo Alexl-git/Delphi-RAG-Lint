@@ -36,7 +36,7 @@ type
   /// <summary>One navigable form (a .dfm root that descends from a form base).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FormsMap.BuildEdges (DRagLint.FormsMap.pas) ?, DRagLint.FormsMap.CaptionForHandler (DRagLint.FormsMap.pas) ?, DRagLint.FormsMap.FindFormViaHook (DRagLint.FormsMap.pas) ?, DRagLint.FormsMap.FindNearestFormCaller (DRagLint.FormsMap.pas) ?, DRagLint.FormsMap.LoadInventory (DRagLint.FormsMap.pas) (+20 more)</para>
+  /// <para>Used by: DRagLint.FormsMap.CaptionForHandler (DRagLint.FormsMap.pas) ?, DRagLint.FormsMap.FindFormViaHook (DRagLint.FormsMap.pas) ?, DRagLint.FormsMap.FindNearestFormCaller (DRagLint.FormsMap.pas) ?, DRagLint.FormsMap.FormNames (DRagLint.FormsMap.pas) ?, DRagLint.FormsMap.LoadInventory (DRagLint.FormsMap.pas) (+21 more)</para>
   /// <para>Used in units: DRagLint.FormsMap</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -154,6 +154,7 @@ uses
   , DRagLint.MenuTree
   , DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- DRAG_HOME_DIR is the one shared home-dir constant; Core.Model is its owner
   , DRagLint.Storage.SQLite
+  , DRagLint.FormsMap.Spelling
   , DRagLint.Lint.ProjectChecks.Parse
   ;
 
@@ -511,21 +512,31 @@ begin
   end; // try
 end; // function
 
+/// <summary>The class names and the instance names of the forms.</summary>
+function FormNames(ANodes: TList<TFormNode>): TArray<string>;
+begin
+  Result:= nil;
+  for var Node: TFormNode in ANodes do Result:= Result + [Node.FormClass, Node.FormName];
+end;
+
 /// <summary>True if the source line constructs the given form class:
 /// "FormClass.Create" (also matches named ctors like .CreateForFolder) or
 /// "CreateForm(FormClass".</summary>
 function IsLaunchLine(const ALine, AFormClass: string): Boolean;
 begin
-  Result:= (ALine.Contains(AFormClass + '.Create')) or (StringReplace(ALine, ' ', '', [rfReplaceAll]).Contains('CreateForm(' + AFormClass));
+  Result:= ContainsText(ALine, AFormClass + '.Create') or ContainsText(StringReplace(ALine, ' ', '', [rfReplaceAll]), 'CreateForm(' + AFormClass);
 end;
 
 /// <summary>True if ALine shows a global singleton form instance via its design-time
 /// instance name: formName.Show* (covers .ShowModal, .Show) or formName.Execute.</summary>
 function IsShowLine(const ALine, AFormName: string): Boolean;
 begin
-  Result:= (ALine.Contains(AFormName + '.Show')) or
-           (ALine.Contains(AFormName + '.Execute'));
+  Result:= ContainsText(ALine, AFormName + '.Show') or ContainsText(ALine, AFormName + '.Execute');
 end;
+
+/// <summary>2.8 SIBLING28: True when line AIndex (0-based) opens "with formName do" and the body calls a bare ShowModal or
+/// Show: that shows formName.</summary>
+function ShowsInWith(const ALines: TArray<string>; AIndex: Integer; const AFormName: string): Boolean; forward;
 
 /// <summary>True when ALine calls a plain .Show (not .ShowModal, .ShowHint,
 /// .Showing ...): '.show' followed by a non-identifier character or the end.</summary>
@@ -1286,6 +1297,7 @@ var
     BuildHookMap from a text-scan (proc-var registrations are invisible to refs;
     see spec D2). Consulted only when a standalone launcher dead-ends. }
   HandlerToHook: TDictionary<string, string>    ;
+  Spellings : TNameSpellings                     ;
 
   function FileLines(const APath: string): TArray<string>;
   begin
@@ -1467,7 +1479,7 @@ var
     if (ALaunchLine < 1) or (ALaunchLine > Length(Arr)) then Exit;
     if AIsShowSite then
     begin
-      if not IsShowLine(Arr[ALaunchLine - 1], ATargetName) then Exit;
+      if not IsShowLine(Arr[ALaunchLine - 1], ATargetName) and not ShowsInWith(Arr, ALaunchLine - 1, ATargetName) then Exit;
     end
     else
       if not IsLaunchLine(Arr[ALaunchLine - 1], ATargetClass) then Exit;
@@ -1566,6 +1578,7 @@ begin
   HandlerToHook:= TDictionary<string, string>.Create;
   SeenEdges.Sorted    := True;
   SeenEdges.Duplicates:= dupIgnore;
+  Spellings:= nil;
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= AStore.GetConnection;
@@ -1578,6 +1591,7 @@ begin
     // [AStore], one iteration, so single-DB behavior is unchanged.
     Stores:= [AStore];
     for St in AExtraStores do Stores:= Stores + [St];
+    Spellings:= TNameSpellings.Create(Stores, FormNames(ANodes));
     for Y in ANodes do
     begin
       for St in Stores do
@@ -1590,8 +1604,7 @@ begin
         Q.SQL.Text:=
           'SELECT r.file_id AS fid, r.start_line AS sl, f.path AS p ' +
           'FROM refs r JOIN files f ON f.id = r.file_id ' +
-          'WHERE r.name_text = :cls AND f.language LIKE ''delphi%''';
-        Q.ParamByName('cls').AsWideString:= Y.FormClass;
+          'WHERE r.name_text IN (' + Spellings.InList(St, Y.FormClass) + ') AND f.language LIKE ''delphi%''';
         Q.Open;
         while not Q.Eof do
         begin
@@ -1607,8 +1620,7 @@ begin
         Q.SQL.Text:=
           'SELECT r.file_id AS fid, r.start_line AS sl, f.path AS p ' +
           'FROM refs r JOIN files f ON f.id = r.file_id ' +
-          'WHERE r.name_text = :nm AND f.language LIKE ''delphi%''';
-        Q.ParamByName('nm').AsWideString:= Y.FormName;
+          'WHERE r.name_text IN (' + Spellings.InList(St, Y.FormName) + ') AND f.language LIKE ''delphi%''';
         Q.Open;
         while not Q.Eof do
         begin
@@ -1622,6 +1634,7 @@ begin
     end; // for Y
   finally
     Q.Free;
+    Spellings.Free;
     PasLines.Free;
     SeenEdges.Free;
     HandlerToHook.Free;
@@ -1818,6 +1831,7 @@ type
     FLines      : TDictionary<string, TArray<string>>;
     FRoutines   : TDictionary<string, TRoutineInfo>;
     FEdgeKeys   : TDictionary<string, Boolean>;
+    FSpellings  : TNameSpellings;
     FEdges      : TList<TNavEdge>;
     FCodeMenus  : TMenuTree; // not owned, nil = no code-built menus
     function TreeFor(const AFormClass: string): TFormDfmTree;
@@ -1894,10 +1908,12 @@ begin
   FRoutines   := TDictionary<string, TRoutineInfo>.Create;
   FEdgeKeys   := TDictionary<string, Boolean>.Create;
   FEdges      := TList<TNavEdge>.Create;
+  FSpellings  := TNameSpellings.Create(AStores, FormNames(ANodes));
 end;
 
 destructor TNavBuilder.Destroy;
 begin
+  FSpellings.Free;
   FEdges.Free;
   FEdgeKeys.Free;
   FRoutines.Free;
@@ -2534,6 +2550,16 @@ begin
   end;
 end;
 
+function ShowsInWith(const ALines: TArray<string>; AIndex: Integer; const AFormName: string): Boolean;
+begin
+  var Head: TMatch:= TRegEx.Match(ALines[AIndex], '\bwith\s+(?:[^;]*,\s*)?' + AFormName + '\s+do\b(.*)$', [roIgnoreCase]);
+  if not Head.Success then Exit(False);
+  var Modal: Boolean:= False;
+  var Plain: Boolean:= False;
+  WithScan(ALines, AIndex, Head.Groups[1].Value, Modal, Plain);
+  Result:= Modal or Plain;
+end;
+
 /// <summary>R1: records what ALine shows for form variable AVar: AVar.ShowModal
 /// (AYes), AVar.Show (ANo), or AVar.Method where Method is a method of AY whose
 /// own body shows it (F.Execute -> ShowModal).</summary>
@@ -3030,10 +3056,8 @@ begin
     Q.SQL.Text:=
       'SELECT DISTINCT r.enclosing_symbol_id AS e, r.start_line AS sl, f.path AS p ' +
       'FROM refs r JOIN files f ON f.id = r.file_id ' +
-      'WHERE r.name_text IN (:cls, :nm) AND r.enclosing_symbol_id IS NOT NULL ' +
+      'WHERE r.name_text IN (' + FSpellings.InList(AStore, AY.FormClass) + ',' + FSpellings.InList(AStore, AY.FormName) + ') AND r.enclosing_symbol_id IS NOT NULL ' +
       'AND f.language LIKE ''delphi%'' ORDER BY f.path, r.start_line';
-    Q.ParamByName('cls').AsWideString:= AY.FormClass;
-    Q.ParamByName('nm' ).AsWideString:= AY.FormName;
     Q.Open;
     FldE:= Q.FieldByName('e');
     FldL:= Q.FieldByName('sl');
@@ -3067,7 +3091,7 @@ begin
         if Site.Modal = '?' then Site.Modal:= DfmModal(AY, Site.ModalNote);
         if Site.Modal = '?' then Site.ModalNote:= 'modal unknown: ' + RoutineDisplay(CM) + ' does not show ' + AY.FormName + ' itself';
       end
-      else if IsLaunchLine(Line, AY.FormClass) or IsShowLine(Line, AY.FormName) then Site.Modal:= LaunchModal(AStore, L, SL, AY, Site.ModalNote)
+      else if IsLaunchLine(Line, AY.FormClass) or IsShowLine(Line, AY.FormName) or ShowsInWith(Lines, SL - 1, AY.FormName) then Site.Modal:= LaunchModal(AStore, L, SL, AY, Site.ModalNote)
       else Continue;
       Seen.Add(L.Id, True);
       Sites.Add(Site);

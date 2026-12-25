@@ -1,7 +1,7 @@
 # Form file rules: tab order, accelerators, shortcuts, actions, hints (DFM, 1.54)
 
 Eight checks over the text form file (.dfm) of a unit, and a shipped default for `disallowed-dfm-property`. They run in `lint`
-(on the unit, with its sibling .dfm) and in `lint-all`, in the IDE and in VS Code. A binary form file keeps every check silent.
+(on the unit, with its sibling .dfm) and in `lint-all`, in the IDE and in VS Code. A form saved in binary form is read as its text (2.7).
 
 ```
 drag-lint lint <unit.pas> --rule dfm-duplicate-tab-order

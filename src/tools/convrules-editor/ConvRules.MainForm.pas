@@ -2253,6 +2253,11 @@ type
       /// <remarks>Measures with the line's current font (SetError's bold included);
       /// call after the caption or the font changes, and on a top-panel resize.</remarks>
       procedure FitStatusLine;
+      /// <summary>One group of the grid filter bar: controls that stay together when the bar goes to a further row.</summary>
+      /// <param name="pBar">The flow panel of the bar.</param>
+      /// <param name="pWidth">Width of the group at 96 dpi.</param>
+      /// <returns>A panel owned by the form.</returns>
+      function NewFilterGroup(pBar: TFlowPanel; pWidth: Integer): TPanel;
       /// <summary>FPanelTop.OnResize: a new width re-wraps the status line.</summary>
       /// <param name="Sender">The top panel.</param>
       procedure PanelTopResize(Sender: TObject);
@@ -3412,7 +3417,9 @@ var
   TabUnits      : TTabSheet;
 begin
   Caption:= 'ConvRulesEditor -- conversion rule-book editor';
-  Width:= ScaleToFont(Self, 1600); Height:= ScaleToFont(Self, 720);  // dl:ok large-magic-number@5172, multiple-statements-per-line@5172 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
+  { never larger than the screen: on a small one the panels share what there is }
+  Width := Min(ScaleToFont(Self, 1600), Screen.WorkAreaWidth);  // dl:ok large-magic-number@5917 -- the design width at 96 dpi
+  Height:= Min(ScaleToFont(Self, 720), Screen.WorkAreaHeight);  // dl:ok large-magic-number@30a3 -- the design height at 96 dpi
   Position:= poScreenCenter;
 
   // Menu bar first: it takes its strip off the top of the client area before the
@@ -4028,42 +4035,46 @@ begin
   // --- grid filter bar: narrow the mapping grid to rows matching a From and/or a
   //     To substring (AND when both are set). Sits above the grid, which stays
   //     alClient beneath it. See RefreshGrid / GridRowMatchesFilter. ---
-  var GridFilterPanel: TPanel:= TPanel.Create(Self);
-  GridFilterPanel.Parent:= GridPanel; GridFilterPanel.Align     := alTop;
-  GridFilterPanel.Height:= ScaleToFont(Self, 36); GridFilterPanel.BevelOuter:= bvNone;  // dl:ok large-magic-number@dcab, multiple-statements-per-line@dcab -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
+  { 2.8: a flow panel, so that the groups go to a further row where the grid is narrow }
+  var GridFilterPanel: TFlowPanel:= TFlowPanel.Create(Self);
+  GridFilterPanel.Parent:= GridPanel; GridFilterPanel.Align:= alTop; GridFilterPanel.BevelOuter:= bvNone;  // dl:ok multiple-statements-per-line@801a -- the panel's one set-up line
+  GridFilterPanel.AutoSize:= True;
+  var FromGroup : TPanel:= NewFilterGroup(GridFilterPanel, 318);  // dl:ok large-magic-number@b76d, magic-literal@b76d -- width of the group at 96 dpi
+  var ToGroup   : TPanel:= NewFilterGroup(GridFilterPanel, 300);  // dl:ok large-magic-number@7990, magic-literal@7990 -- width of the group at 96 dpi
+  var CountGroup: TPanel:= NewFilterGroup(GridFilterPanel, 152);  // dl:ok large-magic-number@b31f, magic-literal@b31f -- width of the group at 96 dpi
 
   var LblGridFrom: TLabel:= TLabel.Create(Self);
-  LblGridFrom.Parent:= GridFilterPanel; PlaceAt(LblGridFrom, 6, 9, 66, 15);  // dl:ok large-magic-number@e261, magic-literal@e261, multiple-statements-per-line@e261 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
+  LblGridFrom.Parent:= FromGroup; PlaceAt(LblGridFrom, 6, 9, 66, 15);  // dl:ok large-magic-number@cef9, magic-literal@cef9, multiple-statements-per-line@cef9 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   LblGridFrom.Caption:= 'Find in From:';
 
   FGridFindFrom:= TEdit.Create(Self);
-  FGridFindFrom.Parent:= GridFilterPanel; PlaceAt(FGridFindFrom, 82, 6, 174, 23);  // dl:ok large-magic-number@9d7f, magic-literal@9d7f, multiple-statements-per-line@9d7f -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
+  FGridFindFrom.Parent:= FromGroup; PlaceAt(FGridFindFrom, 82, 6, 174, 23);  // dl:ok large-magic-number@30ba, magic-literal@30ba, multiple-statements-per-line@30ba -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FGridFindFrom.TextHint:= 'filter From column...';
   FGridFindFrom.Hint    := 'Show only grid rows whose From property contains this text (case-insensitive)';
   FGridFindFrom.ShowHint:= True;
   FGridFindFrom.OnChange:= GridFilterChange;
 
   var BtnClearGridFrom: TButton:= TButton.Create(Self);
-  BtnClearGridFrom.Parent:= GridFilterPanel; PlaceAt(BtnClearGridFrom, 260, 5, 50, 25);  // dl:ok large-magic-number@709a, magic-literal@709a, multiple-statements-per-line@709a -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
+  BtnClearGridFrom.Parent:= FromGroup; PlaceAt(BtnClearGridFrom, 260, 5, 50, 25);  // dl:ok large-magic-number@5718, magic-literal@5718, multiple-statements-per-line@5718 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   BtnClearGridFrom.Caption:= 'Clear'; BtnClearGridFrom.OnClick:= DoClearGridFindFrom;
 
   var LblGridTo: TLabel:= TLabel.Create(Self);
-  LblGridTo.Parent:= GridFilterPanel; PlaceAt(LblGridTo, 324, 9, 54, 15);  // dl:ok large-magic-number@be35, magic-literal@be35, multiple-statements-per-line@be35 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
+  LblGridTo.Parent:= ToGroup; PlaceAt(LblGridTo, 6, 9, 54, 15);  // dl:ok large-magic-number@5630, magic-literal@5630, multiple-statements-per-line@5630 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   LblGridTo.Caption:= 'Find in To:';
 
   FGridFindTo:= TEdit.Create(Self);
-  FGridFindTo.Parent:= GridFilterPanel; PlaceAt(FGridFindTo, 390, 6, 172, 23);  // dl:ok large-magic-number@ff26, magic-literal@ff26, multiple-statements-per-line@ff26 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
+  FGridFindTo.Parent:= ToGroup; PlaceAt(FGridFindTo, 72, 6, 172, 23);  // dl:ok large-magic-number@8f06, magic-literal@8f06, multiple-statements-per-line@8f06 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FGridFindTo.TextHint:= 'filter To column...';
   FGridFindTo.Hint    := 'Show only grid rows whose assigned To property contains this text (case-insensitive)';
   FGridFindTo.ShowHint:= True;
   FGridFindTo.OnChange:= GridFilterChange;
 
   var BtnClearGridTo: TButton:= TButton.Create(Self);
-  BtnClearGridTo.Parent:= GridFilterPanel; PlaceAt(BtnClearGridTo, 566, 5, 50, 25);  // dl:ok large-magic-number@64ca, magic-literal@64ca, multiple-statements-per-line@64ca -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
+  BtnClearGridTo.Parent:= ToGroup; PlaceAt(BtnClearGridTo, 248, 5, 50, 25);  // dl:ok large-magic-number@c861, magic-literal@c861, multiple-statements-per-line@c861 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   BtnClearGridTo.Caption:= 'Clear'; BtnClearGridTo.OnClick:= DoClearGridFindTo;
 
   FLblGridMatch:= TLabel.Create(Self);
-  FLblGridMatch.Parent:= GridFilterPanel; PlaceAt(FLblGridMatch, 624, 9, 140, 15);  // dl:ok large-magic-number@c7be, magic-literal@c7be, multiple-statements-per-line@c7be -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
+  FLblGridMatch.Parent:= CountGroup; PlaceAt(FLblGridMatch, 6, 9, 140, 15);  // dl:ok large-magic-number@d055, magic-literal@d055, multiple-statements-per-line@d055 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FLblGridMatch.Caption:= '';
 
   // Examine / Clear marks moved to the Conversion menu; the second row
@@ -4153,6 +4164,16 @@ begin
   FLblStatus.Hint   := S;
   FitStatusLine;
 end; // procedure
+
+function TConvRulesForm.NewFilterGroup(pBar: TFlowPanel; pWidth: Integer): TPanel;
+const
+  ROW_HEIGHT = 36;
+begin
+  Result:= TPanel.Create(Self);
+  Result.Parent:= pBar;
+  Result.BevelOuter:= bvNone;
+  Result.SetBounds(0, 0, ScaleToFont(Self, pWidth), ScaleToFont(Self, ROW_HEIGHT));
+end;
 
 procedure TConvRulesForm.FitStatusLine;
 var

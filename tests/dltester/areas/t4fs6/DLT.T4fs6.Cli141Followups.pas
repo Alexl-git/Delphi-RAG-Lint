@@ -117,6 +117,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4fs6c1');
   TS4.SetEnv('DRAGLINT_CONTEXT_DEFAULTS', Fx.P('no-defaults.json'));
   TDirectory.CreateDirectory(Fx.P('cache'));
+  var OldCacheDir: string:= GetEnvironmentVariable('DRAGLINT_RULE_CACHE_DIR');
   TS4.SetEnv('DRAGLINT_RULE_CACHE_DIR', Fx.P('cache'));
   try
     Fx.Put('src\ua.pas', 'unit ua;'#10'interface'#10'procedure Pa;'#10'implementation'#10'procedure Pa; begin end;'#10'end.'#10);
@@ -181,7 +182,7 @@ begin
     FRec.Add(ID_S2, TS6.Has(Se, '(?s)NOTE -- no --db given.*FIRST'), Se);
     FRec.Add(ID_S3, not Se.Contains('ignored:'), Se);
   finally
-    TS4.SetEnv('DRAGLINT_RULE_CACHE_DIR', '');
+    TS4.SetEnv('DRAGLINT_RULE_CACHE_DIR', OldCacheDir);
     TS4.SetEnv('DRAGLINT_CONTEXT_DEFAULTS', '');
     Fx.Free;
   end;

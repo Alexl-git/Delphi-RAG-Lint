@@ -302,7 +302,7 @@ begin
       FOpenWith := Params[I]
     else if SameText(Params[I - 1], SWITCH_VIEW_HOST) then
       FChartsTab.ViewHostHint := Params[I];
-  FRequest := RequestFrom(Params);
+  FRequest := RequestOfLine(string(GetCommandLine));
 end;
 
 { What the window remembers: the file of --state, else the user's own; a test run (--test-names) without --state keeps nothing,
@@ -535,6 +535,8 @@ begin
   begin
     pcMain.ActivePage := tsFile;
     FFileTab.ShowAt(Request.FileName, Request.Line, Request.Column, Request.Word);
+    if Request.Received <> '' then
+      FFileTab.ShowLines(UnreadableFileLines(Request));
   end;
   if Request.Show <> '' then
     ShowRequest(Request.Show);

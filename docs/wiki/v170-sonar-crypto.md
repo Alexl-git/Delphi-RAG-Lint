@@ -60,7 +60,7 @@ Since 1.70 the rule also reads the unit's form file: an action item of a WebBrok
 method (mtAny is the default and is not streamed), and so does an item with `MethodType = mtAny`; the message
 says which of the two it is. It is reported at its `item` line in the .dfm. A
 disabled item (`Enabled = False`), an item with `MethodType = mtGet` / `mtPost` and any collection that is
-not a route list stay silent. A form file saved in binary form is not read. This part is a form-file
+not a route list stay silent. A form file saved in binary form is read as its text (2.7). This part is a form-file
 checker (no `.scm`), so `--rules-dir` does not change it.
 
 ## Measured

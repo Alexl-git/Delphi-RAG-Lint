@@ -35,6 +35,7 @@ uses
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
+  DLT.Json,
   DLT.Paths,
   DLT.Process,
   DLT.T3s1.Common;
@@ -55,7 +56,7 @@ function Drift(pFx: TC4Fx; const pDb, pQName: string): TArray<TDriftRow>;
 begin
   Result:= nil;
   var Txt: string:= TT3.Go(pFx, ['doc-drift', '--qname', pQName, '--db', pDb, '--json']).StdOut;
-  for var Ln: string in Txt.Split([#10]) do
+  for var Ln: string in DriftFindingLines(Txt) do
   begin
     var T: string:= Ln.Trim;
     if not T.StartsWith('{') then

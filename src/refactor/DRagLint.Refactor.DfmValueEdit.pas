@@ -46,7 +46,6 @@ implementation
 uses
   System.Classes
 , System.Math
-, System.StrUtils
 , System.Generics.Collections
 , System.Generics.Defaults
 , DRagLint.Core.Encoding
