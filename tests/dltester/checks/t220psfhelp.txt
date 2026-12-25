@@ -166,6 +166,7 @@
 	.third_party\dll-win64\drag-lint.exe is not older than the newest source file
 TDLT220psfhelpExeStampTest.ChangedContentIsNamed
 TDLT220psfhelpExeStampTest.EngineBuildWritesTheStamp
+TDLT220psfhelpExeStampTest.MissingOutputFolderIsMade
 TDLT220psfhelpExeStampTest.NewerFileTimeIsNoChange
 TDLT220psfhelpExeStampTest.StampOfAnotherExeIsIgnored
 @TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck
