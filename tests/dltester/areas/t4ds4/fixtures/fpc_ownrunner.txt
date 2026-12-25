@@ -311,3 +311,6 @@ for-reversed-bounds	tests\dltester\areas\v230forreverse23\DLT.V230forreverse23.R
 lock-on-shared-object	tests\dltester\areas\v260newrule263\DLT.V260newrule263.Rules.pas
 fixed-array-counter-unchecked	tests\dltester\areas\v240idxevid24\DLT.V240idxevid24.Evidence.pas
 createprocess-unquoted-path	tests\dltester\areas\v260newrule264\DLT.V260newrule264.Rules.pas
+field-written-never-read	tests\dltester\areas\v270newrulea\DLT.V270newrulea.Rules.pas
+reset-misses-field	tests\dltester\areas\v270newrulea\DLT.V270newrulea.Rules.pas
+override-changes-default-param	tests\dltester\areas\v270newrulea\DLT.V270newrulea.Rules.pas

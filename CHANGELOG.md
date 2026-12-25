@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.7.0 -- unreleased
+
+### Lint rules
+- **Three new project-wide rules** (748 rules, 545 on by default). `field-written-never-read` (ON, hint): a private field that is assigned but that nothing reads; five or more classes with an equal field are one finding with a count. `reset-misses-field` (OFF, warning): a `Clear` / `Reset` / `Initialize` that sets most fields of its class but leaves one out that other code changes. `override-changes-default-param` (OFF, warning): an override, or the implementation of an interface method, with another default parameter value. All three need a project index and say so when there is none.
+
 ## v2.6.0 -- 2026-12-24
 
 Extraction and resolution both changed in 2.6: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
