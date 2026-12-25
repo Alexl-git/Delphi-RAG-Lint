@@ -6,8 +6,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.7.0 -- unreleased
 
 ### Lint
-- **New rule `dialog-inside-transaction`, ON by default** (747 rules, 545 on by default): a message box, a modal form or `Application.ProcessMessages` runs while a FireDAC, IBX, dbExpress, ADO or BDE transaction is open, directly or up to 5 calls deep. The open range follows the control flow, so a box after `Rollback` or `Commit` is no finding. The message shows the calls and where the transaction started. Runs in `lint-all`.
-- **New rule `ui-handler-reaches-blocking-wait`, OFF by default**: an event of a form reaches `Sleep`, `WaitFor` or a similar wait through other routines, up to 6 calls deep. The message shows the way from the event to the wait. 33 of 37 findings on real code were right, so it is opt-in.
+- **New rule `user-input-inside-transaction`, OFF by default** (747 rules, 544 on by default): `Application.ProcessMessages`, a message box or a modal form lets the user click while a FireDAC, IBX, dbExpress, ADO or BDE transaction is open, directly or up to 5 calls deep. The open range follows the control flow, so a call after `Rollback` or `Commit` is no finding; code that never runs (`if False then`) and routines that run on a worker thread only are silent. The message shows the calls and where the transaction started. Runs in `lint-all`. Opt-in: nearly all findings on real code came from one program, so it is not measured widely enough to be on.
+- **New rule `ui-handler-reaches-blocking-wait`, OFF by default**: an event of a form reaches `Sleep`, `WaitFor` or a similar wait through other routines, up to 6 calls deep. The message shows the way from the event to the wait. 34 of 38 findings on real code were right, so it is opt-in.
 
 ## v2.6.0 -- 2026-12-24
 

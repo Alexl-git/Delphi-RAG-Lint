@@ -1,11 +1,11 @@
 unit uTxDialog;
 
-{ dialog-inside-transaction: a line marked HIT carries the finding, every other line none. }
+{ user-input-inside-transaction: a line marked HIT carries the finding, every other line none. }
 
 interface
 
 uses
-  System.SysUtils, Vcl.Forms, Vcl.Dialogs, FireDAC.Comp.Client, IBX.IBDatabase, Data.Win.ADODB, Bde.DBTables, Data.SqlExpr;
+  System.SysUtils, System.Classes, Vcl.Forms, Vcl.Dialogs, FireDAC.Comp.Client, IBX.IBDatabase, Data.Win.ADODB, Bde.DBTables, Data.SqlExpr;
 
 type
   TProgressForm = class(TForm)
@@ -538,6 +538,209 @@ Again:
   FConn.StartTransaction;
   if More then goto Again;
   ShowMessage('not judged');
+end;
+
+{ ---- code that never runs, and code that runs on a worker thread only ---- }
+
+const
+  NEVER = False;
+  ALWAYS = True;
+  SOMETIMES = False;
+
+type
+  TLoader = class
+  private
+    FConn: TFDConnection;
+    FCount: Integer;
+    procedure Pump;
+    procedure RunTable(const ALoad: TProc);
+    procedure DeadParts;
+    procedure DeadCaller;
+    procedure CalledFromDeadCode;
+    procedure OnWorkerOnly;
+    procedure OnWorkerDeeper;
+    procedure OnWorkerByProc;
+    procedure OnTask;
+    procedure OnBothThreads;
+    procedure OnSynchronize;
+    procedure OnUnknownThread;
+  public
+    procedure DeadCommit;
+    procedure LiveParts;
+    procedure LiveElse;
+    procedure LiveCondition;
+    procedure LocalOfTheSameName;
+    procedure LoadNow;
+  end;
+
+  TLoadThread = class(TThread)
+  private
+    FLoader: TLoader;
+  protected
+    procedure Execute; override;
+  end;
+
+procedure TLoader.Pump;
+begin
+  Application.ProcessMessages;
+end;
+
+procedure TLoader.RunTable(const ALoad: TProc);
+begin
+  ALoad();
+end;
+
+{ silent: no part with the message loop can run }
+procedure TLoader.DeadParts;
+begin
+  FConn.StartTransaction;
+  if False then Application.ProcessMessages;
+  if NEVER then Pump;
+  if not ALWAYS then Pump;
+  if NEVER and (FCount > 0) then Pump;
+  if 1 = 2 then Pump;
+  if ALWAYS or (FCount > 0) then Inc(FCount) else Pump;
+  while False do Pump;
+  FConn.Commit;
+end;
+
+{ silent: called from dead code only }
+procedure TLoader.CalledFromDeadCode;
+begin
+  FConn.StartTransaction;
+  Pump;
+  FConn.Commit;
+end;
+
+procedure TLoader.DeadCaller;
+begin
+  if False then CalledFromDeadCode;
+end;
+
+{ reported: the Commit never runs }
+procedure TLoader.DeadCommit;
+begin
+  FConn.StartTransaction;
+  if NEVER then FConn.Commit;
+  Pump; // HIT
+  FConn.Commit;
+end;
+
+{ reported: these parts always run }
+procedure TLoader.LiveParts;
+begin
+  FConn.StartTransaction;
+  if ALWAYS and not NEVER then Pump; // HIT
+  FConn.Commit;
+end;
+
+procedure TLoader.LiveElse;
+begin
+  FConn.StartTransaction;
+  if NEVER then Inc(FCount) else Pump; // HIT
+  FConn.Commit;
+end;
+
+{ reported: the condition is no constant }
+procedure TLoader.LiveCondition;
+begin
+  FConn.StartTransaction;
+  if ALWAYS and (FCount > 0) then Pump; // HIT
+  FConn.Commit;
+end;
+
+procedure TLoader.LocalOfTheSameName;
+var
+  Sometimes: Boolean;
+begin
+  Sometimes:= FCount > 0;
+  FConn.StartTransaction;
+  if Sometimes then Pump; // HIT
+  FConn.Commit;
+end;
+
+{ silent: every way here starts in TLoadThread.Execute }
+procedure TLoader.OnWorkerOnly;
+begin
+  FConn.StartTransaction;
+  Pump;
+  FConn.Commit;
+end;
+
+procedure TLoader.OnWorkerByProc;
+begin
+  FConn.StartTransaction;
+  Pump;
+  FConn.Commit;
+end;
+
+procedure TLoader.OnWorkerDeeper;
+begin
+  RunTable(
+    procedure
+    begin
+      OnWorkerByProc;
+    end);
+end;
+
+{ silent: started by an anonymous thread only }
+procedure TLoader.OnTask;
+begin
+  FConn.StartTransaction;
+  Pump;
+  FConn.Commit;
+end;
+
+{ reported: the same routine, and the main thread calls it too }
+procedure TLoader.OnBothThreads;
+begin
+  FConn.StartTransaction;
+  Pump; // HIT
+  FConn.Commit;
+end;
+
+{ reported: the thread hands it to the main thread }
+procedure TLoader.OnSynchronize;
+begin
+  FConn.StartTransaction;
+  Pump; // HIT
+  FConn.Commit;
+end;
+
+{ reported: the anonymous method goes to a routine that is no thread start }
+procedure TLoader.OnUnknownThread;
+begin
+  FConn.StartTransaction;
+  Pump; // HIT
+  FConn.Commit;
+end;
+
+procedure TLoader.LoadNow;
+begin
+  DeadParts;
+  OnBothThreads;
+  TThread.CreateAnonymousThread(
+    procedure
+    begin
+      OnTask;
+    end).Start;
+  RunTable(
+    procedure
+    begin
+      OnUnknownThread;
+    end);
+end;
+
+procedure TLoadThread.Execute;
+begin
+  FLoader.OnWorkerOnly;
+  FLoader.OnWorkerDeeper;
+  FLoader.OnBothThreads;
+  Synchronize(
+    procedure
+    begin
+      FLoader.OnSynchronize;
+    end);
 end;
 
 end.

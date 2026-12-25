@@ -1,6 +1,7 @@
 unit DRagLint.V270.TxDialog;
 
-{ dialog-inside-transaction (2.7): a message loop, a message box or a modal form runs while a database transaction is open.
+{ user-input-inside-transaction (2.7): the user can click while a database transaction is open, because the routine runs the
+  message loop (Application.ProcessMessages) or shows a message box or a modal form.
 
   The transaction is followed through the statements of a routine, not through its lines: branches, loops, try / except /
   finally, Exit and raise. At every point it is open, closed, or open on some ways only; a finding needs "open on every
@@ -14,7 +15,9 @@ unit DRagLint.V270.TxDialog;
       X.StartTransaction` is open afterwards.
     * a call is followed into the project routine it is bound to, TX_CALL_DEPTH calls deep: with the transaction open to
       find the dialog, and to learn whether the routine opens or closes the transaction itself.
-  An anonymous method is not followed (nobody says when it runs), and a routine with a goto is not judged. }
+    * code that never runs (DRagLint.V270.LiveCode) counts for nothing, a Commit in it neither.
+  An anonymous method is not followed (nobody says when it runs), and a routine with a goto is not judged.
+  A routine that never runs on the main thread (DRagLint.V270.WorkerCode) is not reported: the user does not click there. }
 
 interface
 
@@ -25,11 +28,11 @@ uses
 
 const
   /// <summary>Rule id.</summary>
-  RULE_TX_DIALOG = 'dialog-inside-transaction';
+  RULE_TX_DIALOG = 'user-input-inside-transaction';
   /// <summary>How many calls deep a dialog, a start or an end of a transaction is looked for.</summary>
   TX_CALL_DEPTH = 5;
 
-/// <summary>Finds the dialogs and message loops that run while a transaction is open.</summary>
+/// <summary>Finds the calls that let the user click while a transaction is open: the message loop and dialogs.</summary>
 /// <param name="APaths">The project's calls.</param>
 /// <returns>One finding per routine and start of a transaction, on the first call that leads to a dialog, in source order; nil when none.</returns>
 /// <remarks>Read-only. Later dialogs of the same transaction are counted in the message.</remarks>
@@ -44,16 +47,14 @@ uses
   , TreeSitter
   , DRagLint.V151.CMP.Support
   , DRagLint.V210.Ast
+  , DRagLint.V270.LiveCode
+  , DRagLint.V270.WorkerCode
   ;
 
 const
   SEVERITY = 'warning';
-  F_THEN = 'then';
-  F_ELSE = 'else';
   F_TRY = 'try';
-  N_IF: array[0..2] of string = ('if', 'ifElse', 'exprIf');
   N_FOR: array[0..1] of string = ('for', 'foreach');
-  N_LIST: array[0..2] of string = ('block', 'statements', 'exceptionElse');
   N_CASE = 'case';
   N_CASE_ARM = 'caseCase';
   N_WHILE = 'while';
@@ -99,9 +100,15 @@ const
     'cxmessagedialog.cxmessagedlg');
   EXECUTE = 'execute';
   DIALOG_CLASS = 'dialog.execute';
+  PUMP = 'ProcessMessages';
+  PUMP_ONE = 'HandleMessage';
+  PATH_SEPARATOR = '>';
+  PLACE_MARK = ' (';
 
-  MSG = '%s runs while a database transaction is open (%s)%s -- the user can work on or walk away with the records ' +
-    'locked; end the transaction first, or show it after Commit / Rollback';
+  MSG_PUMP = '%s lets the user click while a database transaction is open (%s)%s -- another action can start in the ' +
+    'middle of this one, or the window can close; run the message loop after Commit / Rollback';
+  MSG_DIALOG = '%s waits for the user while a database transaction is open (%s)%s -- the records stay locked until the ' +
+    'answer comes; show it before the start or after Commit / Rollback';
 
 type
   { Where one transaction was opened. }
@@ -142,6 +149,7 @@ type
     FNear: TDictionary<Int64, Integer>;       // calls to the nearest start, end or dialog
     FStartNear: TDictionary<Int64, Integer>;  // calls to the nearest start
     FKnown: TDictionary<string, TTxSummary>;
+    FWorkers: TWorkerCode;
   public
     constructor Create(APaths: TCallPaths);
     destructor Destroy; override;
@@ -291,7 +299,7 @@ begin
   if AState.Open then
   begin
     var LSummary: TTxSummary:= FRun.SummaryOf(LTarget, True, FDepthLeft - 1);
-    if LSummary.Path <> '' then Hit(ACall, AState, LTarget.ShortName + ' > ' + LSummary.Path);
+    if LSummary.Path <> '' then Hit(ACall, AState, LTarget.ShortName + ' ' + PATH_SEPARATOR + ' ' + LSummary.Path);
     if LSummary.ExitState.Open then LSummary.ExitState.Start:= AState.Start;
     LAfter.Join(LSummary.ExitState);
   end;
@@ -380,19 +388,24 @@ end;
 
 procedure TTxWalk.Branch(const ANode: TTSNode; var AState: TTxState);
 begin
-  var LCondition: TTSNode:= ANode.ChildByField(V210_F_CONDITION);
-  var LThen: TTSNode:= ANode.ChildByField(F_THEN);
-  var LElse: TTSNode:= ANode.ChildByField(F_ELSE);
-  { exprIf does not name its parts; the keywords between them are named children }
-  if LCondition.IsNull or LThen.IsNull then
-  begin
-    var LParts: TArray<TTSNode>:= V210Children(ANode);
-    if Length(LParts) < 2 then Exit;
-    LCondition:= LParts[0];
-    LThen:= LParts[1];
-    if Length(LParts) > 2 then LElse:= LParts[2];
-  end;
+  var LBranch: TPathBranch:= TPathBranch.Make(ANode);
+  var LCondition: TTSNode:= LBranch.Condition;
+  var LThen: TTSNode:= LBranch.ThenPart;
+  var LElse: TTSNode:= LBranch.ElsePart;
+  if LCondition.IsNull then Exit;
   Expression(LCondition, AState);
+  case FRun.Paths.Live.Truth(FSource, LCondition) of
+    ptAlways:
+      begin
+        Statement(LThen, AState);
+        Exit;
+      end;
+    ptNever:
+      begin
+        Statement(LElse, AState);
+        Exit;
+      end;
+  end;
   var LOther: TTxState:= AState;
   var LNegated: Boolean;
   if TransactionTest(LCondition, LNegated) and AState.Reached then
@@ -513,7 +526,7 @@ begin
     begin
       var LChild: TTSNode:= ANode.NamedChild(I);
       if LChild.NodeType = K_EXCEPT then LSeen:= True;
-      if not LSeen or not MatchStr(LChild.NodeType, [N_HANDLER, N_LIST[1], N_LIST[2]]) then Continue;
+      if not LSeen or not MatchStr(LChild.NodeType, [N_HANDLER, PATH_LISTS[1], PATH_LISTS[2]]) then Continue;
       var LState: TTxState:= LEntry;
       Statement(if LChild.NodeType = N_HANDLER then LChild.ChildByField(V210_F_BODY) else LChild, LState);
       AState.Join(LState);
@@ -532,7 +545,7 @@ begin
   var LIsFinally: Boolean:= False;
   for var I: Integer:= 0 to Integer(ANode.NamedChildCount) - 1 do
     if ANode.NamedChild(I).NodeType = K_FINALLY then LIsFinally:= True
-    else if LIsFinally and (ANode.NamedChild(I).NodeType = N_LIST[1]) then LFinally:= ANode.NamedChild(I);
+    else if LIsFinally and (ANode.NamedChild(I).NodeType = PATH_LISTS[1]) then LFinally:= ANode.NamedChild(I);
 
   var LOuterRaised: TTxState:= FRaised;
   var LWasHandler: Boolean:= FInHandler;
@@ -596,9 +609,9 @@ procedure TTxWalk.Statement(const ANode: TTSNode; var AState: TTxState);
 begin
   if ANode.IsNull or not AState.Reached then Exit;
   var LType: string:= ANode.NodeType;
-  if MatchStr(LType, N_LIST) then List(ANode, 0, AState)
-  else if MatchStr(LType, N_IF) then Branch(ANode, AState)
-  else if (LType = V210_STATEMENT) and (ANode.NamedChildCount = 1) and MatchStr(ANode.NamedChild(0).NodeType, N_IF) then
+  if MatchStr(LType, PATH_LISTS) then List(ANode, 0, AState)
+  else if MatchStr(LType, PATH_BRANCHES) then Branch(ANode, AState)
+  else if (LType = V210_STATEMENT) and (ANode.NamedChildCount = 1) and MatchStr(ANode.NamedChild(0).NodeType, PATH_BRANCHES) then
     Branch(ANode.NamedChild(0), AState)
   else if LType = N_CASE then CaseOf(ANode, AState)
   else if (LType = N_WHILE) or (LType = N_REPEAT) or MatchStr(LType, N_FOR) then Loop(ANode, AState)
@@ -634,6 +647,7 @@ constructor TTxRun.Create(APaths: TCallPaths);
 begin
   inherited Create;
   FPaths:= APaths;
+  FWorkers:= TWorkerCode.Create(APaths);
   FKnown:= TDictionary<string, TTxSummary>.Create;
   FNear:= APaths.Distances(
     function(const ACall: TPathCall): Boolean
@@ -645,6 +659,7 @@ end;
 
 destructor TTxRun.Destroy;
 begin
+  FWorkers.Free;
   FStartNear.Free;
   FNear.Free;
   FKnown.Free;
@@ -676,13 +691,20 @@ begin
         begin
           { the place of the dialog itself only, not of every call on the way }
           Result.Path:= if LHit.Path.EndsWith(')') then LHit.Path
-            else Format('%s (%s:%d)', [LHit.Path, ExtractFileName(ARoutine.Path), LHit.Line]);
+            else Format('%s' + PLACE_MARK + '%s:%d)', [LHit.Path, ExtractFileName(ARoutine.Path), LHit.Line]);
           Break;
         end;
   finally
     LWalk.Free;
   end;
   FKnown.AddOrSetValue(LKey, Result);
+end;
+
+{ The path ends at the message loop, not at a dialog. }
+function IsPumpPath(const APath: string): Boolean;
+begin
+  var LLast: string:= APath.Substring(APath.LastIndexOf(PATH_SEPARATOR) + 1).Split([PLACE_MARK])[0];
+  Result:= EndsText(PUMP, LLast) or EndsText(PUMP_ONE, LLast);
 end;
 
 function TTxRun.Run: TArray<TLintFinding>;
@@ -694,6 +716,7 @@ begin
     var LWalk: TTxWalk:= TTxWalk.Create(Self, LRoutine, TX_CALL_DEPTH);
     try
       LWalk.Walk(TTxState.Make(False, INHERITED_START));
+      if (LWalk.Hits.Count = 0) or FWorkers.NeverOnMainThread(LRoutine) then Continue;
       for var I: Integer:= 0 to LWalk.Hits.Count - 1 do
       begin
         var LHit: TTxHit:= LWalk.Hits[I];
@@ -716,7 +739,7 @@ begin
         LFinding.StartCol:= LHit.Col;
         LFinding.EndLine:= LHit.Line;
         LFinding.EndCol:= LHit.EndCol;
-        LFinding.Message:= Format(MSG, [LHit.Path, LWalk.Starts[LHit.Start].Text,
+        LFinding.Message:= Format(if IsPumpPath(LHit.Path) then MSG_PUMP else MSG_DIALOG, [LHit.Path, LWalk.Starts[LHit.Start].Text,
           if LMore = nil then '' else '; again at line ' + string.Join(', ', LMore)]);
         Result:= Result + [LFinding];
       end;

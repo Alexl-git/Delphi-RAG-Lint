@@ -61,6 +61,21 @@ object frmWait: TfrmWait
   object btnAgain: TButton
     OnClick = btnAgainClick
   end
+  object btnDeadCall: TButton
+    OnClick = btnDeadCallClick
+  end
+  object btnDeadWait: TButton
+    OnClick = btnDeadWaitClick
+  end
+  object btnAfterExit: TButton
+    OnClick = btnAfterExitClick
+  end
+  object btnMaybe: TButton
+    OnClick = btnMaybeClick
+  end
+  object btnElse: TButton
+    OnClick = btnElseClick
+  end
   object srvData: TIdTCPServer
     OnConnect = srvDataConnect
   end

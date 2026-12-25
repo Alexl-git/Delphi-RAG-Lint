@@ -43,6 +43,7 @@ that is at least one routine away from the event, so the same place is never rep
 
 ## What stays silent
 
+* A call or a wait in code that never runs: behind a constant condition such as `if False then`, or after `Exit`.
 * A wait of a known time under 50 ms, zero included. The time may be a literal, a constant, or an argument
   of the call that leads to the wait.
 * An anonymous method, and a routine only handed over as an argument: they usually run in a thread.
@@ -55,7 +56,7 @@ that is at least one routine away from the event, so the same place is never rep
 
 ## Why it is OFF
 
-On 21 project indexes it gave 37 findings, and all were read. 33 were right (89 %). The other 4: a thread that is
+On 21 project indexes it gave 38 findings, and all were read. 34 were right (89 %). The other 4: a thread that is
 already done when `WaitFor` is called, a wait that needs an option to be set, a wait behind a parameter
 the caller may pass as `False`, and a semaphore whose name does not say so. The bar for a rule that is on
 by default is 18 of 20 (90 %).

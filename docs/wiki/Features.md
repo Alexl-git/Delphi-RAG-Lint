@@ -151,7 +151,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**747 rules. 166 have an auto-fix. 545 are on by default.** 590 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**747 rules. 166 have an auto-fix. 544 are on by default.** 590 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -211,7 +211,6 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Declaration-section tidy-ups with a gated --fix](v167-rc-f3) | `lint`; `lint`; `lint`; `lint`; `lint` |  |
 | [Default-on form, dataset and data-module rules](rule-defaults-152) | `lint`; `rules` |  |
 | [Desktop taint source profile](v240-taint-desktop-profile) | `lint-all`; `lint` |  |
-| [Dialog inside a transaction lint rule](dialog-inside-transaction) | `lint-all` |  |
 | [Disable rule (this line, this unit, this project)](v152-disable-rule) | `rules disable`; `rules enable`; `rules`; drag-lint > Code Quality > Disable Rule...; Editor: drag-lint > Disable Rule... |  |
 | [Downgrade fixes (compat rules)](compat-downgrade-fixes) | `lint` | planned |
 | [drag-lint: Project Rules](drag-lint-Project-Rules) | Project Manager: drag-lint: Project Rules; `rules` |  |
@@ -337,6 +336,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [unit-used-by-no-unit rule; unit-not-in-dpr outside the project roots](v152-proj2) | `lint-all` |  |
 | [Unquoted program path lint rule (OFF)](createprocess-unquoted-path) | `lint` |  |
 | [unused-parameter on stubs, duplicate-global-decl wording](unused-parameter-stub-210) | `lint-all` |  |
+| [User input inside a transaction lint rule](user-input-inside-transaction) | `lint-all` |  |
 | [warm-rule-cache](warm-rule-cache) | `warm-rule-cache` |  |
 | [Weak crypto and certificate-check taint rule](v220-taint-weak-crypto) | `lint-all` |  |
 | [Web and crypto Sonar rules, secrets in config files, sent-not-handled](v169-sonar-4) | `lint`; `lint-all` |  |

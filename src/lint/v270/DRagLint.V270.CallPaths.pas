@@ -1,7 +1,7 @@
 unit DRagLint.V270.CallPaths;
 
 { 2.7 -- the resolved calls of a project's own units, for rules that follow a path from one routine to another
-  (dialog-inside-transaction, ui-handler-reaches-blocking-wait).
+  (user-input-inside-transaction, ui-handler-reaches-blocking-wait).
 
   Only what the index PROVED is an edge: a call bound to one project routine with certainty, or to a named library
   routine (refs.external_target). A call the index could not bind has no target here, whatever its name is.
@@ -18,6 +18,7 @@ uses
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.V151.Api
+  , DRagLint.V270.LiveCode
   ;
 
 type
@@ -83,9 +84,10 @@ type
 
   /// <summary>The call graph of the project's own units.</summary>
   /// <remarks>Not thread-safe. Reads the index once, in Create.</remarks>
-  TCallPaths = class
+  TCallPaths = class  // dl:ok high-response@7ff7 -- REVIEWED 2026-12-24 one graph with its questions, a split only moves the calls
   strict private
     FCtx: TV151ProjectCtx;
+    FLive: TLiveCode;
     FRoutines: TObjectDictionary<Int64, TPathRoutine>;
     FImplementations: TDictionary<Int64, Int64>;   // a routine without a body -> its one implementation; 0 = several
     FBodies: TObjectDictionary<string, TDictionary<Integer, TTSNode>>;  // file -> first line -> routine node
@@ -113,10 +115,21 @@ type
     /// <param name="ARoutine">A routine of this graph.</param>
     /// <returns>The bytes the node offsets count in.</returns>
     function SourceOf(ARoutine: TPathRoutine): TBytes;
-    /// <summary>The calls of a routine that stand in its body, in source order.</summary>
+    /// <summary>The calls of a routine that stand in its body, in source order, without those in code that never runs.</summary>
     /// <param name="ARoutine">A routine of this graph.</param>
     /// <returns>nil when the body cannot be read.</returns>
     function NodesOf(ARoutine: TPathRoutine): TArray<TPathNode>;
+    /// <summary>The identifier at a place of a routine's body.</summary>
+    /// <param name="ARoutine">A routine of this graph.</param>
+    /// <param name="ALine">1-based line in the file.</param>
+    /// <param name="ACol">1-based column in characters.</param>
+    /// <returns>A null node when no identifier starts there.</returns>
+    function NodeAt(ARoutine: TPathRoutine; ALine, ACol: Integer): TTSNode;
+    /// <summary>Whether a node stands in code that never runs.</summary>
+    /// <param name="ARoutine">A routine of this graph.</param>
+    /// <param name="ANode">A node inside its body.</param>
+    /// <returns>True when a constant condition or a jump before it excludes it.</returns>
+    function IsDead(ARoutine: TPathRoutine; const ANode: TTSNode): Boolean;
     /// <summary>How many calls away from a wanted call each routine is.</summary>
     /// <param name="AWanted">The calls to look for.</param>
     /// <param name="AMaxDepth">Farthest distance to follow.</param>
@@ -126,6 +139,7 @@ type
     /// <returns>The rows sorted by file and line; owned by this object.</returns>
     function Routines: TArray<TPathRoutine>;
     property Ctx: TV151ProjectCtx read FCtx;
+    property Live: TLiveCode read FLive;
   end;
 
 /// <summary>Tests a qualified name against `unit.class.method` / `unit.routine` keys without the unit scope.</summary>
@@ -254,6 +268,7 @@ constructor TCallPaths.Create(const ACtx: TV151ProjectCtx);
 begin
   inherited Create;
   FCtx:= ACtx;
+  FLive:= TLiveCode.Create(ACtx.Store);
   FRoutines:= TObjectDictionary<Int64, TPathRoutine>.Create([doOwnsValues]);
   FImplementations:= TDictionary<Int64, Int64>.Create;
   FBodies:= TObjectDictionary<string, TDictionary<Integer, TTSNode>>.Create([doOwnsValues]);
@@ -271,6 +286,7 @@ begin
   FBodies.Free;
   FImplementations.Free;
   FRoutines.Free;
+  FLive.Free;
   inherited Destroy;
 end;
 
@@ -388,6 +404,7 @@ function TCallPaths.NodesOf(ARoutine: TPathRoutine): TArray<TPathNode>;
 var
   LPlaces: TDictionary<Int64, Integer>;
   LOut: TList<TPathNode>;
+  LSource: TBytes;
 
   procedure Walk(const ANode: TTSNode; AInLambda: Boolean);
   var
@@ -404,8 +421,9 @@ var
       LOut.Add(LNode);
       Exit;
     end;
-    for var I: Integer:= 0 to Integer(ANode.NamedChildCount) - 1 do
-      Walk(ANode.NamedChild(I), AInLambda or (ANode.NodeType = V210_LAMBDA));
+    for var I: Integer:= 0 to TLiveCode.DeadFrom(LSource, ANode) - 1 do
+      if not FLive.IsExcluded(LSource, ANode, ANode.NamedChild(I)) then
+        Walk(ANode.NamedChild(I), AInLambda or (ANode.NodeType = V210_LAMBDA));
   end;
 
 begin
@@ -414,6 +432,7 @@ begin
   var LBody: TTSNode:= Body(ARoutine);
   if not LBody.IsNull then
   begin
+    LSource:= SourceOf(ARoutine);
     LPlaces:= TDictionary<Int64, Integer>.Create;
     LOut:= TList<TPathNode>.Create;
     try
@@ -427,6 +446,41 @@ begin
     end;
   end;
   FNodes.Add(ARoutine.Id, Result);
+end;
+
+function TCallPaths.NodeAt(ARoutine: TPathRoutine; ALine, ACol: Integer): TTSNode;
+
+  function Look(const ANode: TTSNode; out AFound: TTSNode): Boolean;
+  begin
+    AFound:= ANode;
+    if (Integer(ANode.StartPoint.Row) >= ALine) or (Integer(ANode.EndPoint.Row) < ALine - 1) then Exit(False);
+    if ANode.NodeType = V210_IDENT then
+      Exit((Integer(ANode.StartPoint.Row) = ALine - 1) and (TAstParseCache.CharCol(ARoutine.Path, ANode.StartPoint) = ACol));
+    for var I: Integer:= 0 to Integer(ANode.NamedChildCount) - 1 do
+      if Look(ANode.NamedChild(I), AFound) then Exit(True);
+    Result:= False;
+  end;
+
+begin
+  var LBody: TTSNode:= Body(ARoutine);
+  if LBody.IsNull or not Look(LBody, Result) then Result:= Default(TTSNode);
+end;
+
+function TCallPaths.IsDead(ARoutine: TPathRoutine; const ANode: TTSNode): Boolean;
+begin
+  Result:= False;
+  var LSource: TBytes:= SourceOf(ARoutine);
+  var LBody: TTSNode:= Body(ARoutine);
+  var LNode: TTSNode:= ANode;
+  while not V210Same(LNode, LBody) do
+  begin
+    var LUp: TTSNode:= LNode.Parent;
+    if LUp.IsNull then Exit;
+    var LDead: Integer:= TLiveCode.DeadFrom(LSource, LUp);
+    if (LDead < Integer(LUp.NamedChildCount)) and (LUp.NamedChild(LDead).StartByte <= LNode.StartByte) then Exit(True);
+    if FLive.IsExcluded(LSource, LUp, LNode) then Exit(True);
+    LNode:= LUp;
+  end;
 end;
 
 function TCallPaths.Distances(const AWanted: TPathCallTest; AMaxDepth: Integer): TDictionary<Int64, Integer>;

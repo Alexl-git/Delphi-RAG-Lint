@@ -15,7 +15,7 @@
 > [Issue](https://github.com/Alexl-git/Delphi-RAG-Lint/issues) with ideas, bugs,
 > or "I wish it could...".
 
-A Delphi code index + linter + refactorer (747 lint rules, 545 on by default, 166 auto-fixable) that AI assistants and the IDE query instead of grepping.
+A Delphi code index + linter + refactorer (747 lint rules, 544 on by default, 166 auto-fixable) that AI assistants and the IDE query instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -1186,7 +1186,7 @@ Win64 build.
 
 #### Lint
 
-**747 rules across 22 categories -- 590 built-in + 157 external `.scm`, 545
+**747 rules across 22 categories -- 590 built-in + 157 external `.scm`, 544
 enabled by default, 166 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1522,7 +1522,7 @@ CLI-only verbs).
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
 external `.scm`). Today: **747 rules across 22 categories -- 590
-built-in and 157 external `.scm`, 545 enabled by default, and 166 with an
+built-in and 157 external `.scm`, 544 enabled by default, and 166 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |
@@ -1568,7 +1568,7 @@ Counts above are the live catalog (`drag-lint rules --json`). New ids, with cate
 | `abstract-method-not-overridden` | bug-patterns / warning, ON | Class leaves an inherited abstract method open |
 | `handler-type-never-raised` | bug-patterns / warning, ON | Exception handler for a project type that nothing raises or builds |
 | `noreturn-contract` | bug-patterns / warning, ON | Code after a call to a noreturn routine, or a routine that never returns and is not declared noreturn |
-| `dialog-inside-transaction` | bug-patterns / warning, ON | A message box, a modal form or `ProcessMessages` runs while a database transaction is open, directly or up to 5 calls deep (`lint-all` only) |
+| `user-input-inside-transaction` | bug-patterns / warning, OFF | `Application.ProcessMessages`, a message box or a modal form lets the user click while a database transaction is open, directly or up to 5 calls deep (`lint-all` only) |
 | `ui-handler-reaches-blocking-wait` | bug-patterns / warning, OFF | A form event reaches `Sleep`, `WaitFor` or a similar wait through other routines, up to 6 calls deep (`lint-all` only) |
 | `lock-order-inversion` | bug-patterns / warning, ON | Two locks are taken in opposite order in two places (directly or through a call, 4 calls deep) -- two threads can deadlock (`lint-all` only) |
 | `container-items-leak` | resource-lifetime / warning, ON | Objects added to a container that does not own them are never freed |
