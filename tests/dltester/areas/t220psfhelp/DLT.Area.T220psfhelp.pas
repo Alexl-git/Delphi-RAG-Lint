@@ -14,6 +14,7 @@ uses
   DLT.T220psfhelp.DocsSurfaceHarvestLib,
   DLT.T220psfhelp.ExeStartHintGuard,
   DLT.T220psfhelp.EngineHoldGuard,
+  DLT.T220psfhelp.ExeStamp,
   DLT.T220psfhelp.ExeFreshnessGuard,
   DLT.T220psfhelp.EngineCompanionDllsGuard,
   DLT.T220psfhelp.DefaultEngineFallbackGuard,

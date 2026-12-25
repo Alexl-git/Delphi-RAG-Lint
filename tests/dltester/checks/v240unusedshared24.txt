@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV240unusedshared24SharedHostTest.V240unusedshared24Check
+	.app_anchored_init_certain
+	.app_own_init_certain
+	.json_parsed
+	.res_only_text_no_init
+	.shared_anchored_init_possible
+	.shared_no_init_certain
+	.shared_own_init_possible
+	.shared_res_only_certain

@@ -1,0 +1,225 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck
+	.AddAutoFix adds new id
+	.AddAutoFix adds without removing prior
+	.AddEnabled re-includes off-by-default
+	.AutoFixIds length 2
+	.I1 ifdef_allow loaded
+	.I1 ifdef_allow survives an unrelated save
+	.I1b a key the writer does not own survives too
+	.I2 edited ifdef_allow is written
+	.I3 cleared ifdef_allow stays cleared
+	.IR1 config A keeps its own list (trimmed, lower-cased)
+	.IR2 config B (no key) loaded AFTER A gets the default, not A's list
+	.IR3 config A is unchanged by loading B
+	.IR4 no config at all: default cx,dx
+	.L5a written file is strict 7-bit ASCII
+	.L5b non-ASCII written as \u escape
+	.L5c three values round-trip
+	.L5d Latin-1 value round-trips exactly
+	.L5e CJK value round-trips exactly
+	.L5f surrogate pair round-trips exactly
+	.O1 override still disables the rule
+	.O1b top-level disabled still disables
+	.O1c an unrelated rule is kept
+	.O2 save writes the override id once (in rule_overrides), not again in "disabled"
+	.O2b reload: "disabled" holds only the top-level id
+	.O2c reload: the override block survives, entry intact
+	.O2d reload: the rule is still disabled by the override
+	.O3 revert reports it removed the entry
+	.O3b after revert the rule runs again
+	.O3c the other override stays
+	.O3d top-level disabled untouched by the revert
+	.O4 reverting an id with no override reports False
+	.O5 reverting the last entry drops the block
+	.TC1 top-level target_compiler loaded
+	.TC2 a profile overrides it
+	.TC3 a profile that does not name it inherits the top level
+	.TC4 absent key = empty
+	.TC5 target_compiler survives an unrelated writer save
+	.TC6 ... and so does the profile override
+	.autofix redundant-cast is IsAutoFix=True
+	.autofix rule not in EnabledIds
+	.autofix self-assignment is IsAutoFix=False
+	.disabled magic-number dropped
+	.disabling an autofix rule keeps IsAutoFix true (independent)
+	.empty config default threshold
+	.empty config keeps everything
+	.empty config severity passthrough
+	.enabling a rule does not add it to autofix
+	.enabling autofix rule keeps IsAutoFix true
+	.naming class prefix still default
+	.naming default class prefix T
+	.naming default field prefix F
+	.naming default hungarian_prefixes nonempty
+	.naming default keyword_case lowercase
+	.naming default method PascalCase
+	.naming default min_identifier_len 3
+	.naming default param prefix p (preferred)
+	.naming default param prefixes p,A
+	.naming default param_hungarian allowed
+	.naming default short_identifier_check off
+	.naming field prefix overridden
+	.naming hungarian_prefixes first foo
+	.naming hungarian_prefixes overridden len 2
+	.naming keyword_case overridden empty
+	.naming legacy empty param_prefix empties the accepted list
+	.naming min_identifier_len overridden 5
+	.naming param prefix disabled (empty)
+	.naming short_identifier_check overridden true
+	.non-disabled kept
+	.off-by-default + NOT enabled -> dropped
+	.off-by-default + in enabled -> kept
+	.profile INHERITS top-level severity (map field, per-key)
+	.profile INHERITS top-level thresholds (map field, per-key)
+	.profile REPLACES top-level disabled list wholesale
+	.profile ci adds deep-nesting to disabled
+	.reload after round-trip: autofix_off redundant-cast kept
+	.reload after round-trip: retired autofix list is gone
+	.reload after round-trip: unrelated rule not autofix_off
+	.serialized json contains autofix_off key
+	.serialized json contains the brake rule id
+	.serialized json does not leak the autofix-only id
+	.serialized json drops the retired autofix key
+	.severity passthrough for unmapped
+	.severity remap object-leak->error
+	.the harness compiles (dcc64)
+	.the harness exits 0
+	.threshold default when unset
+	.threshold override too-many-parameters=3
+@TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck
+	.BADCOL leaves L=0 (no half-set out-param)
+	.BADCOL rejected
+	.BADNUM rejected
+	.BRACKETY line=12
+	.BRACKETY parses past the note bracket
+	.BRACKETY tag=warning
+	.DEFAULTS rejected
+	.GOOD col=9
+	.GOOD line=147
+	.GOOD parses
+	.GOOD rest starts with rule
+	.GOOD tag=info
+	.NOCOLON rejected
+	.NOTE rejected
+	.SPLICED col=9
+	.SPLICED line=147 (not 1)
+	.SPLICED still parses
+	.SUMMARY rejected
+	.TAILWORD rejected
+	.UNCLOSED rejected
+	.a genuine line-1 finding still parses
+	.and leaves L=0
+	.and reports line 1
+	.counts every parseable finding, not just the posted ones
+	.empty rejected
+	.error -> 1
+	.every distinct rule got a row
+	.hint -> 4
+	.info -> 3
+	.no row is posted twice
+	.positive control: a cap above the total returns everything
+	.positive control: unparseable lines are still rejected
+	.respects the cap
+	.so does the error
+	.the RARE rule survives a cap smaller than the noise (the actual bug)
+	.the harness compiles (dcc64)
+	.the harness exits 0
+	.unknown -> 3 (info, the least alarming)
+	.warn -> 2
+	.warning -> 2
+	.worst severity is presented first
+@TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck
+	.BuildCodeActions creates ChangesMap (URI->TextEdit[] structure)
+	.HandleCodeAction is wired in Run dispatch
+	.LSP server executable exists
+	.ReviewMarker import present in Completion
+	.TReviewMarkers.InsertInto is called
+	.codeActionProvider is enabled in Initialize
+@TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check
+	.--disable keeps it off
+	.a constructed thread class: a warning, no label
+	.a never-constructed thread class: labelled and a hint
+	.a plain lint-all: the rule ships OFF
+	.a project TThread and TTask are not the RTL ones (no library): nothing fires
+	.no ref_types table: the rule answers nothing
+	.quit-from-thread fires on exactly the TRIGGER-QF lines
+	.the control DB really has no ref_types
+	.the fixture has triggers and controls
+	.the message names the entry and the call
+@TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck
+	.CONTROL-ABSBASE stays silent
+	.CONTROL-ABSOLUTE stays silent
+	.CONTROL-ADDR stays silent
+	.CONTROL-CROSSUNIT stays silent
+	.CONTROL-DEFAULTSECTION stays silent
+	.CONTROL-HARDCAST stays silent
+	.CONTROL-INC stays silent
+	.CONTROL-INIT stays silent
+	.CONTROL-OUTARG stays silent
+	.CONTROL-PROPSETTER stays silent
+	.CONTROL-PUBLISHED stays silent
+	.CONTROL-RTLVAR stays silent
+	.CONTROL-SELFWRITE stays silent
+	.CONTROL-SETTEXTBUF stays silent
+	.CONTROL-TYPEDCONST stays silent
+	.CONTROL-UNREAD stays silent
+	.CONTROL-UNRESOLVED stays silent
+	.CONTROL-VALUEINIT stays silent
+	.CONTROL-VARARG stays silent
+	.CONTROL-WITH stays silent
+	.TRIGGER-BARENAME fires
+	.TRIGGER-FIELD fires
+	.TRIGGER-GLOBAL fires
+	.TRIGGER-OBJ fires
+	.TRIGGER-QUALIFIED fires
+	.fixture spells 'Fill(FVarArg);'
+	.fixture spells 'GInitSec:= 4;'
+	.fixture spells 'TRnaHolder(pObj).FCast:= 3;'
+	.fixture spells 'read FSize write FSize;'
+	.fixture spells 'with H do FWith:= 5;'
+	.index exits 0
+	.message names the global
+	.run 1: exactly 5 findings
+	.run 1b ON by default: plain lint-all gives the same 5
+	.run 2 --disable: no finding of the rule
+	.run 2 is not vacuous (lint-all returned findings)
+	.run 3 CONTROL-HARDCAST fires once its write is gone
+	.run 3 CONTROL-INIT fires once its write is gone
+	.run 3 CONTROL-PROPSETTER fires once its write is gone
+	.run 3 CONTROL-VARARG fires once its write is gone
+	.run 3 CONTROL-WITH fires once its write is gone
+	.run 3: 5 triggers + 5 positive controls
+@TDLT210psf14ReadNeverAssignedTypedTest.T1ReadNeverAssignedTypedCheck
+	.CONTROL-RELATIVE stays silent
+	.CONTROL-UNKNOWNTYPE stays silent
+	.TRIGGER-UNRELATED fires
+	.index exits 0
+	.run 1: exactly one finding
+	.run 2 --disable: no finding of the rule
+	.run 2 is not vacuous
+	.run 3 no ref_receivers (older index): the old name-only logic, TRIGGER-UNRELATED silent
+	.the control DB really has no ref_receivers
+@TDLT210psf14T2TypesTest.T1T2TypesCheck
+	.criticalsection-not-released has a trigger and a control in the fixture
+	.criticalsection-not-released with no index answers as today
+	.criticalsection-not-released with ref_types dropped answers as today
+	.criticalsection-not-released with the index fires exactly on the TRIGGER lines
+	.the control DB really has no ref_types
+@TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check
+	.--disable switches it off
+	.--enable switches it on
+	.a call hop prints the whole path and the witness
+	.a constructed thread class: a warning, no label
+	.a direct finding names the type and the root
+	.a hop into another unit names the witness file
+	.a never-constructed thread class: labelled and a hint
+	.a plain lint-all: the rule ships ON
+	.a project TControl and TTask are not the VCL ones
+	.lint <file> --rule answers that file only
+	.no ancestry in the library: only the Application and Screen globals answer
+	.no ref_types table (an index older than 1.44): the rule answers nothing
+	.the control DB really has no ref_types
+	.the fixture has triggers and controls
+	.ui-access-in-thread-typed fires on exactly the TRIGGER-UIT lines

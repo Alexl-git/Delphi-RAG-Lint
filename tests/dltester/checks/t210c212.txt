@@ -1,0 +1,67 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT210c212QuitFromThreadTest.T1QuitFromThreadCheck
+	.--disable keeps it off
+	.a constructed thread class: a warning, no label
+	.a never-constructed thread class: labelled and a hint
+	.a plain lint-all: the rule ships OFF
+	.a project TThread and TTask are not the RTL ones (no library): nothing fires
+	.no ref_types table: the rule answers nothing
+	.quit-from-thread fires on exactly the TRIGGER-QF lines
+	.the control DB really has no ref_types
+	.the fixture has triggers and controls
+	.the message names the entry and the call
+@TDLT210c212RefTypeRulesTest.T1RefTypeRulesCheck
+	.a plain lint-all: argument-narrows ships ON
+	.a plain lint-all: interface-holder-of-non-refcounted ships ON
+	.a plain lint-all: is-always-true ships ON
+	.a plain lint-all: is-never-true stays OFF
+	.a plain lint-all: redundant-cast ships ON
+	.a plain lint-all: unsafe-typecast-without-is stays OFF
+	.a plain lint-all: upcast-then-downcast ships ON
+	.a plain lint-all: with-on-temporary ships ON
+	.absolute: its target is one local, not a second one of the alias type
+	.and nothing on an open class
+	.argument-narrows fires on exactly the TRIGGER-NARROW lines
+	.argument-narrows has a trigger and a control in the fixture
+	.interface-holder-of-non-refcounted fires on exactly the TRIGGER-HOLDER lines
+	.interface-holder-of-non-refcounted has a trigger and a control in the fixture
+	.is-always-true fires on exactly the TRIGGER-ALWAYS lines
+	.is-always-true has a trigger and a control in the fixture
+	.is-never-true fires on exactly the TRIGGER-NEVER lines
+	.is-never-true has a trigger and a control in the fixture
+	.lint <file> with an index: argument-narrows fires
+	.lint <file> with an index: interface-holder-of-non-refcounted fires
+	.lint <file> with an index: is-always-true fires
+	.lint <file> with an index: redundant-cast fires
+	.lint <file> with an index: upcast-then-downcast fires
+	.lint <file> with an index: with-on-temporary fires
+	.no ref_types table (an index older than 1.44): is-always-true answers nothing
+	.no ref_types table: is-never-true answers nothing
+	.redundant-cast fires on exactly the TRIGGER-REDUNDANT lines
+	.redundant-cast has a trigger and a control in the fixture
+	.rules --json: is-never-true is default_enabled false
+	.the control DB really has no ref_types
+	.the parser records sealed on the class symbol
+	.unsafe-typecast-without-is fires on exactly the TRIGGER-UNSAFE lines
+	.unsafe-typecast-without-is has a trigger and a control in the fixture
+	.upcast-then-downcast fires on exactly the TRIGGER-UPDOWN lines
+	.upcast-then-downcast has a trigger and a control in the fixture
+	.with-on-temporary fires on exactly the TRIGGER-WITH lines
+	.with-on-temporary has a trigger and a control in the fixture
+@TDLT210c212UiThreadTypedTest.T1UiThreadTypedCheck
+	.--disable switches it off
+	.--enable switches it on
+	.a call hop prints the whole path and the witness
+	.a constructed thread class: a warning, no label
+	.a direct finding names the type and the root
+	.a hop into another unit names the witness file
+	.a never-constructed thread class: labelled and a hint
+	.a plain lint-all: the rule ships ON
+	.a project TControl and TTask are not the VCL ones
+	.lint <file> --rule answers that file only
+	.no ancestry in the library: only the Application and Screen globals answer
+	.no ref_types table (an index older than 1.44): the rule answers nothing
+	.the control DB really has no ref_types
+	.the fixture has triggers and controls
+	.ui-access-in-thread-typed fires on exactly the TRIGGER-UIT lines

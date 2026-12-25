@@ -1,0 +1,46 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260idxfacts26FactsTest.V260idxfacts26Check
+	.FireCaptions
+	.FireConv
+	.FireFieldLim
+	.FireFieldUnset
+	.FireForLeft
+	.FireFound
+	.FireListed
+	.FireLock
+	.FireNested
+	.FireNext
+	.FireOuterOut
+	.FirePair
+	.FireRaise
+	.FireStep
+	.FireSubrange
+	.FireSubrangeLow
+	.OkCaptions
+	.OkConv
+	.OkFieldLim
+	.OkForAgain
+	.OkFound
+	.OkListed
+	.OkLock
+	.OkNested
+	.OkNext
+	.OkOuterOut
+	.OkPair
+	.OkRaise
+	.OkStep
+	.OkSubrange
+	.fact_Captions
+	.fact_Element
+	.fact_Fail
+	.fact_FindIdx
+	.fact_LockOf
+	.fact_LockShort
+	.fact_MaybeFail
+	.fact_NextPos
+	.fact_PrevPos
+	.fact_Skip
+	.fact_Two
+	.fact_TwoShort
+	.index

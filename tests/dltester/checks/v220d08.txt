@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220d08SplitApplyTest.ApplyBuildsPreviewIsApplyModelMoves
+TDLV220d08SplitApplyTest.CoreLinksPartRefuses
+TDLV220d08SplitApplyTest.EveryCreateFormGetsTheNewModule
+TDLV220d08SplitApplyTest.FindComponentOfMovedRefuses
+TDLV220d08SplitApplyTest.ForcedFailureRollsBack
+TDLV220d08SplitApplyTest.GroupedDeclarationRefuses
+TDLV220d08SplitApplyTest.LocalShadowRefuses
+TDLV220d08SplitApplyTest.NestedComponentRefuses
+TDLV220d08SplitApplyTest.NotAutoCreatedRefuses
+TDLV220d08SplitApplyTest.OtherRefusals
+TDLV220d08SplitApplyTest.PartOneEditSet
+TDLV220d08SplitApplyTest.RealProjectCopyApplies
+TDLV220d08SplitApplyTest.StalePlanRefuses
+TDLV220d08SplitApplyTest.UnitPrivateReferenceRefuses
+TDLV220d08SplitApplyTest.WithAndCastRefuse
+TDLV220d08SplitApplyTest.WrittenFormsLoad

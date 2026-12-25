@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV171docfixAfterAutodocTest.AutodocNamesTheDeadSymbols
+TDLV171docfixAfterAutodocTest.FindingsMapSkipsTheRow
+TDLV171docfixAfterAutodocTest.NoRowWhenBothCurrent
+TDLV171docfixAfterAutodocTest.ReportedAfterAutodoc
+TDLV171docfixAfterAutodocTest.ReportedBeforeAutodoc
+TDLV171docfixAfterAutodocTest.SecondDocumentNoEdits
+TDLV171docfixAfterAutodocTest.StaleSiblingIsSaid
+TDLV171docfixAfterAutodocTest.UsedSymbolsStaySilent
+TDLV171docfixAfterAutodocTest.WithheldLineInReport
+TDLV171docfixAfterAutodocTest.WithheldRowInJson
+TDLV171docfixAfterAutodocTest.WithheldRowIsNotAFinding

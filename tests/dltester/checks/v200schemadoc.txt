@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV200SchemaDocGuardTest.T1IndexDocCoversEveryTableAndColumn
+TDLV200SchemaDocGuardTest.T2RepoDocCoversEveryTableAndColumn
+TDLV200SchemaDocGuardTest.T3PagesStateTheLiveVersion
+TDLV200SchemaDocGuardTest.T4NewTablesArePresent
+TDLV200SchemaDocGuardTest.T5ControlPlantedTable
+TDLV200SchemaDocGuardTest.T6ControlPlantedColumn
+TDLV200SchemaDocGuardTest.T7ControlColumnInWrongSection
+TDLV200SchemaDocGuardTest.T8ControlStaleVersion

@@ -28,6 +28,10 @@ type
     /// evidence folder of a red run. With no mode given the full run IS exe mode. Control: --engine-mode inproc keeps the old order.</summary>
     /// <remarks>1.69: before this nothing set DLTESTER_ENGINE_MODE, so P4 SKIPped in every battery.</remarks>
     [Test] procedure FullRunIsExeModeWithParityLast;
+    /// <summary>A full run told by DLTESTER_P4_RESULTS to use a file that exists reads it and leaves its bytes alone; shard parity gets it in a copy together with
+    /// the evidence of the run. Control: a name that does not exist yet is where the run writes.</summary>
+    /// <remarks>2.7: the run deleted that file at the start, so evidence the caller had collected was lost.</remarks>
+    [Test] procedure GivenEvidenceIsNeverTouched;
     /// <summary>--exclude-categories drops the shard and names it; mode and the catch-all stay those of the full run; an unknown name is fatal.</summary>
     [Test] procedure ExcludedCategoryIsNamedAndNotPlanned;
     /// <summary>An engine that does not exist stops the run before any test: --exe and DLTESTER_ENGINE_EXE each give exit 2 and a
@@ -64,8 +68,8 @@ type
     /// <param name="pRoot">FakeTree result.</param>
     /// <param name="pArgs">Arguments after --tester.</param>
     /// <returns>The process result.</returns>
-    /// <remarks>RunDLBattery hands down no DLTESTER_P4_RESULTS / DLTESTER_RESULTS: a nested full run deletes the file it is told
-    /// to write, and in an exe-mode battery that is the OUTER run's P4 evidence (1.69 battery: 12424 false P4 rows).</remarks>
+    /// <remarks>RunDLBattery hands down no DLTESTER_P4_RESULTS / DLTESTER_RESULTS: in an exe-mode battery that file is the OUTER run's P4
+    /// evidence, and a nested run would add its own lines to it (1.69 battery: 12424 false P4 rows).</remarks>
     function RunFake(const pRoot: string; const pArgs: array of string): TDLProcResult;
   end;
 
@@ -164,6 +168,39 @@ begin
   for var S: string in DEAD_SHARDS do
     Assert.IsTrue(Text.IndexOf(PARITY_FAIL) > Text.IndexOf('[FAIL] ' + FAKE_TESTER + ' shard=' + S + ' '), 'parity ends after ' + S + '; ' + Text);
   Assert.IsTrue(Text.Contains('results and failures.log of this run: '), 'a red run keeps its results; ' + Text);
+end;
+
+procedure THygShardDeathTests.GivenEvidenceIsNeverTouched;
+const
+  GIVEN_TEXT = 'exe'#9'evidence of the caller';
+  FOLDER_LINE = 'results and failures.log of this run: ';
+
+  function RunWith(const pRoot, pFile: string): string;
+  begin
+    var Saved: string:= GetEnvironmentVariable(P4_VAR);
+    SetEnvironmentVariable(PChar(P4_VAR), PChar(pFile));
+    try // not RunDLBattery, which clears the variable
+      Result:= TDLProcess.Run(DLBatteryExe, ['run', '--repo', pRoot, '--tester', FAKE_TESTER, '--no-build', '--engine-mode', 'exe'], pRoot, RUNNER_TIMEOUT_MS).Both;
+    finally
+      SetEnvironmentVariable(PChar(P4_VAR), if Saved = '' then nil else PChar(Saved));
+    end;
+  end;
+
+begin
+  var Root: string:= FakeTree('given', ['fa', 'parity']);
+  var Given: string:= TPath.Combine(Root, 'given.tsv');
+  TFile.WriteAllText(Given, GIVEN_TEXT, TEncoding.ASCII);
+  var Text: string:= RunWith(Root, Given);
+  Assert.IsTrue(TFile.Exists(Given), 'the file is still there; ' + Text);
+  Assert.AreEqual(GIVEN_TEXT, TFile.ReadAllText(Given), 'with the same bytes');
+  Assert.IsTrue(Text.Contains('NOTE: DLTESTER_P4_RESULTS names a file that exists: ' + Given), 'the run says what it does with it; ' + Text);
+  var M: TMatch:= TRegEx.Match(Text, FOLDER_LINE + '(.+)');
+  Assert.IsTrue(M.Success, 'premise: the red run keeps its folder; ' + Text);
+  var Folder: string:= M.Groups[1].Value.Trim;
+  Assert.IsTrue(TFile.ReadAllText(TPath.Combine(Folder, 'evidence.tsv')).StartsWith(GIVEN_TEXT), 'shard parity gets a copy of it');
+  TDirectory.Delete(Folder, True);
+  var Own: string:= TPath.Combine(Root, 'new.tsv');
+  Assert.IsTrue(RunWith(Root, Own).Contains('P4 evidence: ' + Own + ' '), 'control: a new name is where the run writes');
 end;
 
 procedure THygShardDeathTests.ExcludedCategoryIsNamedAndNotPlanned;

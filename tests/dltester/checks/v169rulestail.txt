@@ -1,0 +1,38 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV169RulestailBuildBatsTest.ControlFiresOnACommand
+TDLTV169RulestailBuildBatsTest.ControlSilentOnARemark
+TDLTV169RulestailBuildBatsTest.NoBatNamesTheMainCheckout
+@TDLTV169RulestailNestedRepoTest.V169RulestailNestedCheck
+	.git ... and the note says why
+	.git CONTROL no flag = all four routines
+	.git a line committed in the nested repository is not pending there
+	.git an unreadable nested repository keeps its findings (reported, never hidden)
+	.git pending lines of BOTH repositories are kept, committed ones dropped
+	.git the note names the nested repository, what it was compared with and the count
+	.hg ... and the note says why
+	.hg CONTROL no flag = all four routines
+	.hg a line committed in the nested repository is not pending there
+	.hg an unreadable nested repository keeps its findings (reported, never hidden)
+	.hg pending lines of BOTH repositories are kept, committed ones dropped
+	.hg the note names the nested repository, what it was compared with and the count
+TDLTV169RulestailOptionsParamsTest.EmptyPreferredPrefixDisablesTheRule
+TDLTV169RulestailOptionsParamsTest.ExceptionClassKeepsOtherParams
+TDLTV169RulestailOptionsParamsTest.ExceptionClassRoundTrips
+TDLTV169RulestailOptionsParamsTest.InvalidExceptionClassIsRefused
+TDLTV169RulestailOptionsParamsTest.PreferredPrefixAlreadyAcceptedKeepsTheList
+TDLTV169RulestailOptionsParamsTest.PreferredPrefixJoinsTheList
+TDLTV169RulestailOptionsParamsTest.PrefixListRoundTripsAsEntered
+TDLTV169RulestailOptionsParamsTest.ShownDefaultExceptionClassIsNotStored
+TDLTV169RulestailOptionsParamsTest.UneditedSettingsStay
+TDLTV169RulestailReemitIndentTest.BothConverted
+TDLTV169RulestailReemitIndentTest.OnlyTheClassNamesChanged
+TDLTV169RulestailRuleParamsTest.AllowListIsShown
+TDLTV169RulestailRuleParamsTest.ClearedAllowListRemovesTheKey
+TDLTV169RulestailRuleParamsTest.EditedAllowListIsSaved
+@TDLTV169RulestailRuleParamsTest.OtherParametersRoundTrip
+	.ifdef_allow
+	.param_exempt
+	.param_hungarian
+TDLTV169RulestailRuleParamsTest.UnroutedParameterIsRefused
+TDLTV169RulestailRuleParamsTest.UntouchedAllowListSurvivesASave

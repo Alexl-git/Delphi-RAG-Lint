@@ -1,0 +1,77 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170baLspContextIsolationGuardTest.T1LspContextIsolationCheck
+	.CLI: didChangeConfiguration section dragLint -> A.dproj, client
+	.CLI: draglint/context after setContext = B.dproj / Win64 / Release / client
+	.CLI: executeCommandProvider advertises draglint.setContext
+	.CLI: footer follows setContext
+	.CLI: initializationOptions.project = a .dlcontext.json -> its project + platform
+	.CLI: setContext answers without error
+	.CLI: the IDE's settingsFile (.delphilsp.json) names A.dproj, client
+	.ISO: OnlyInB (project B) does NOT answer
+	.ISO: draglint/context {project A.dproj, Win64, Debug, source dproj, notice ""}
+	.ISO: hover footer names A.dproj -- Win64
+	.ISO: no notice for a fully known context
+	.LNX: LibOnly (Win64 library) does NOT answer
+	.LNX: draglint/context source dlcontext, notice set
+	.LNX: footer "context: L.dpr -- Linux64"
+	.LNX: showMessage refuses the Linux64 library
+	.PC: LibOnly (Win64 library) answers
+	.PC: LibOnly (library) answers
+	.PC: LibOnly (library) answers (2)
+	.PC: OnlyInA (own project) answers
+	.PC: OwnL (its own unit) answers
+	.SETUP: three fixture indexes built
+	.UNK: OnlyInA (project A) does NOT answer
+	.UNK: footer "context: none -- Win64 [default]"
+	.UNK: showMessage names the unknown project, once
+	.UNO: OnlyInA (project A) does NOT answer
+	.UNO: with-statement finding labelled "drag-lint (unowned)"
+@TDLT170baLspContextReindexGuardTest.T1LspContextReindexCheck
+	.FAIL: answers continue
+	.FAIL: exactly one run for three hovers
+	.FAIL: footer carries the failure
+	.FAIL: showMessage names the failure and exit 3
+	.OK: answers continue while it runs
+	.OK: diagnostics republished after the run
+	.OK: draglint/context notice went from in-progress to ""
+	.OK: exactly one run
+	.OK: footer clean after it finished
+	.OK: footer says in progress while it runs
+	.OK: run is index --project A.dproj --db A.sqlite
+	.OK: showMessage "re-index in progress" exactly once
+	.PC: hover answers
+	.PC: no re-index notice
+	.PC: no re-index run
+	.SAFETY: the marked DB is a fixture under the work dir
+	.SETUP: fixture indexes built
+@TDLT170baLspFileContextGuardTest.T1LspFileContextCheck
+	.CLI: a set project beats the source search
+	.CLI: dragLint.platform -> that platform, no platform notice
+	.CLI: dragLint.project -> that project, source client
+	.DPLAT Both: platform Win32, no notice about it
+	.DPLAT Marked64: platform Win64, no notice about it
+	.DPLAT Marked: platform Win32, no notice about it
+	.DPLAT Only32: platform Win32, no notice about it
+	.DPLAT Tp1: platform Win32, no notice about it
+	.DPLAT Tp3: platform Win32, no notice about it
+	.DPR: a bare .dpr keeps its project and says what to do, at info level
+	.DPR: the .dpr's own .dlcontext.json names the platform
+	.DPR: the .dpr's sibling .dproj names the platform
+	.MANY: an info message says which, and names the other
+	.MANY: not in the per-file notice (a shared unit is normal)
+	.MANY: the first in order is used
+	.MEMB: neither "no project" nor "no platform"
+	.MEMB: platform = its marker, source dproj
+	.MEMB: project = the .dproj that lists it
+	.NEAR+STOP: no project for a unit no project in the repository lists
+	.PC: DB membership owner App.dproj, Win32
+	.PC: the second file still has its notice text
+	.SETUP: fixture indexes built
+	.UNK: info level (type 3)
+	.UNK: the platform message once per folder, not per file (3 files, 2 folders)
+	.UNK: the platform message says what to do
+	.UNK: the project message once per folder
+	.UNK: the project message says what to do
+	.UNK: the status notice is marked level=info
+	.WT: src\report finds src\cli\Tool.dproj, Win64

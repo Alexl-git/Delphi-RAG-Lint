@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV1691OutStreamRowByRowTest.T10ConvertScaffold
+TDLTV1691OutStreamRowByRowTest.T1QueryJsonIsWrittenRowByRow
+TDLTV1691OutStreamRowByRowTest.T2QueryJsonWithoutRows
+TDLTV1691OutStreamRowByRowTest.T3GraphJson
+TDLTV1691OutStreamRowByRowTest.T4GraphHtml
+TDLTV1691OutStreamRowByRowTest.T5GraphDot
+TDLTV1691OutStreamRowByRowTest.T6GraphMermaid
+TDLTV1691OutStreamRowByRowTest.T7TheLimitStopsALongPiece
+TDLTV1691OutStreamRowByRowTest.T8PropTreeJson
+TDLTV1691OutStreamRowByRowTest.T9PropTreeText

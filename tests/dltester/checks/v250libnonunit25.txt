@@ -1,0 +1,37 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV250Libnonunit25NonUnitWalk.ClassifyText
+	.IO-check switch is not an include
+	.commented unit with interface
+	.headless dpr is a program
+	.headless pas
+	.inc
+	.inc broken code with a section keyword stays an error (M4)
+	.inc markup
+	.inc routine
+	.inc statement fragment
+	.inc string literal
+	.inc typed constant item
+	.inc uses-list shape is left to the uses-fragment rule
+	.inc with a BOM left in the text
+	.include before headless declines
+	.include before section word declines
+	.include then macro word
+	.template package
+	.unit without interface
+TDLV250Libnonunit25NonUnitWalk.DoneLineCounts
+TDLV250Libnonunit25NonUnitWalk.FilesRowsKept
+@TDLV250Libnonunit25NonUnitWalk.NonUnitLines
+	.headless (A2)
+	.inc-fragment (C, C2 with a BOM)
+	.template (B)
+	.unit-without-interface (A1, D)
+@TDLV250Libnonunit25NonUnitWalk.SymbolsStored
+	.A1 sample
+	.A2 headless
+	.B template
+	.C inc fragment
+	.C2 inc fragment with a UTF-8 BOM
+	.D JvExVCL template
+	.control broken unit
+	.control clean unit

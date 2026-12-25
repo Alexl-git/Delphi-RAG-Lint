@@ -1,0 +1,59 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260FileWritersTest.Other_TouchesNothing
+	.NoArguments
+	.ObjectMethod
+	.Other
+	.PathText
+@TDLTV260FileWritersTest.Writer_Touches
+	.CreateDir
+	.DeleteFile
+	.ForceDirectories
+	.Qualified
+	.RenameFile
+TDLTV260GhostRecoverTest.Free_IsRestored
+TDLTV260GhostRecoverTest.LockedForReading_Fails
+TDLTV260GhostRecoverTest.LockedForWriting_Fails
+TDLTV260JsonControlTest.QueryText
+TDLTV260JsonControlTest.Sql_ColumnName
+TDLTV260JsonControlTest.Sql_CommonEscapesUnchanged
+TDLTV260JsonControlTest.Sql_OutputFile
+TDLTV260JsonControlTest.Sql_TextAnswerUnchanged
+TDLTV260JsonControlTest.Sql_Value
+@TDLTV260ParseErrorsTest.Dfm
+	.Deep40
+	.DeepNoError
+	.Shallow
+@TDLTV260ParseErrorsTest.Pas
+	.Deep20
+	.Deep60
+	.DeepNoError
+	.Shallow
+TDLTV260PasswordScopeTest.BothTrusted
+TDLTV260PasswordScopeTest.Comment_IsNoLogin
+TDLTV260PasswordScopeTest.OtherConnection_Property
+TDLTV260PasswordScopeTest.OtherConnection_Values
+TDLTV260PasswordScopeTest.SameConnection
+@TDLTV260PasswordScopeTest.SameConnection_OtherShapes
+	.Alias
+	.Cast
+	.List
+	.With
+@TDLTV260SaveFlagTest.Refused
+	.Query
+	.RepoGenOrmTests
+	.Rules
+@TDLTV260SaveFlagTest.Taken
+	.Compare
+	.Metrics
+	.RepoDdl
+	.RepoGenDataService
+	.RepoGenOrm
+	.RepoUpdateOrm
+TDLTV260SharedDbProjectTest.Mark_Stays
+TDLTV260SharedDbProjectTest.OwnDb_Unchanged
+TDLTV260SharedDbProjectTest.Plain_KeepsTheOtherSection
+TDLTV260SharedDbProjectTest.Plain_StillEvictsAStaleFile
+TDLTV260SharedDbProjectTest.Rebuild_IsRefused
+TDLTV260SolverRefTest.HeldAnalysis_IsKept
+TDLTV260SolverRefTest.InlineAnalysis_IsFreed

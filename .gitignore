@@ -219,3 +219,5 @@ src/tools/dl-console/dl-console.res
 # FEATHELP24 (owner 2026-12-22): feature screenshots FEATURE_<id>_SHOT<n>.png|svg|jpg live on disk only -- no history, a retake overwrites;
 # featuregen build copies them to WWW\help\dl\features\shots\ (the website copy README and wiki pages link).
 /features/shots/
+# content stamp of the engine build (build/stamp-engine-sources.ps1)
+*.exe.sources

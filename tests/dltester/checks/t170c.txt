@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170cLintallScanSlotLabelsTest.T1SlotLabelCheck
+	.'AstChecker.CheckEnumBareReadScoped' ran once per file
+	.'AstChecker.CheckWithHiding' ran once per file
+	.'EnumOrdinalCastChecker.Check' ran once per file
+	.'MissingUsesChecker.Check' ran once per file
+	.'NamingChecker.Check' ran once per file
+	.slot row 'AstChecker.CheckEnumBareReadScoped'
+	.slot row 'AstChecker.CheckWithHiding'
+	.slot row 'EnumOrdinalCastChecker.Check'
+	.slot row 'MissingUsesChecker.Check'
+	.slot row 'NamingChecker.Check'
+	.the profile prints the per-file breakdown

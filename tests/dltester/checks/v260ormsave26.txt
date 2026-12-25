@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV260OrmSave26.ControlOtherColumnsKeepTheirLines
+TDLV260OrmSave26.EmptyIsAnEmptyValue
+TDLV260OrmSave26.HandLineIsReportedAndKept
+TDLV260OrmSave26.KeyOfThreeColumns
+TDLV260OrmSave26.LoadGivesTheSameValue
+TDLV260OrmSave26.OldBytesLineInCurrentForm
+TDLV260OrmSave26.OldLinesAreRegenerated
+TDLV260OrmSave26.SaveStoresTheBytes
+TDLV260OrmSave26.ValueThatDoesNotFitIsRefused

@@ -1,0 +1,509 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs12CyclefixRefusalReasonsTest.T1CyclefixRefusalReasonsCheck
+	.gen.kind refusal kind is base-class and Fix it is not available (unchanged)
+	.gen.reason the refusal says why
+	.rc.kind refusal kind is ctor-inversion-surface and Fix it is not available (unchanged)
+	.rc.reason the refusal says why
+	.res.kind refusal kind is ctor-inversion-surface and Fix it is not available (unchanged)
+	.res.reason the refusal says why
+	.var.kind refusal kind is ctor-inversion-surface and Fix it is not available (unchanged)
+	.var.reason the refusal says why
+@TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck
+	.pc1 Win64 project, --plan: library-Win64
+	.pc2 --platform win64 on a Win32 project: library-Win64
+	.pc3 a named --library-db wins
+	.w1 Win32 project, --plan: library-Win32
+	.w2 Win32 project, --causes --format json: library-Win32
+@TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck
+	.DRAGLINT_CYCLE_TIMING printed the RenderPartB stage
+	.RenderPartB * ms <= budget * ms
+	.cycles --plan exit code 0 (got *)
+	.no Loader index copy (-Db) or project: measurement guard, nothing to measure
+	.plan stdout byte-identical to *
+	.the plan prints a Part B section
+@TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck
+	.A2: ...and the list verb names the same ancestor (this is the half that was RED)
+	.A2: TShadowMid --of TShadowRoot is True (unaffected pre-fix; iterates ALL candidates)
+	.CASE A: exit 0
+	.CASE A: query ancestors --name TShadowMid lists TShadowRoot
+	.CASE A: the text form is not (none)
+	.N1: (none) -- no ancestors invented from some other class
+	.N1: exit 0 (the stub IS still a class-kind symbol; the name is found)
+	.N1: json ancestors list is empty
+	.N2: an unknown name still exits 1 (type not found)
+	.P1: TShadowLeaf reaches TShadowMid
+	.P1: TShadowLeaf reaches TShadowRoot (index-time step 1b already drops stubs)
+	.P2: TShadowTwin lists TShadowRoot (duplicate REAL rows are not the defect)
+	.P2: exit 0
+	.de-vacuator: under (qualified_name, id) ALONE the STUB would be first
+	.index exits 0
+	.precondition: TShadowMid owns exactly 2 class rows
+	.precondition: TShadowOnly owns exactly 1 row, and it is a stub
+	.precondition: TShadowTwin owns 2 class rows and NEITHER is a stub (the TSizeConstraints shape)
+	.precondition: exactly ONE of them is a stub by the engine's own predicate
+	.precondition: the stub owns NO type_ancestors rows (so a walk started there is empty)
+@TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck
+	.CONTROL: hover --qname still answers a symbol that owns a single row
+	.K29: hover --qname on a forward-declared class answers the REAL declaration, not the stub
+	.K29: hover --qname on an overload pair answers the row that HAS a body
+	.K29: that row brings its body's facts with it -- the mined return is "FValue * 2"
+	.PRECONDITION: exactly ONE of them carries an implementation span and ONE does not
+	.PRECONDITION: exactly ONE of those rows is a forward-declaration stub (empty heritage, single line) and ONE is a real declaration
+	.PRECONDITION: qrowfix.THolder owns exactly ONE row (no ordering to do)
+	.PRECONDITION: the TIE-BREAKERS ALONE (file_id, start_line, id) reach the STUB first -- so the leading predicate is what decides
+	.PRECONDITION: the TIE-BREAKERS ALONE reach the BODYLESS row first -- so the impl term is what decides
+	.PRECONDITION: the fixture declares the ABSTRACT overload above the implemented one
+	.PRECONDITION: the fixture spells the stub ABOVE the body
+	.PRECONDITION: the index holds exactly TWO rows for qrowfix.TThing
+	.PRECONDITION: the index holds exactly TWO rows for qrowfix.TThing.Doubled
+	.PRECONDITION: the stub row is the one the fixture declares first, and the real row is the body
+@TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck
+	.--only <project>: not delayed, planned alone
+	.Win64 .dproj: library-Win32 is NOT opened
+	.Win64 .dproj: library-Win64 is opened
+	.dry-run (json): first section is the library
+	.dry-run (text): library listed before both project sections
+	.dry-run: all three sections planned
+	.explicit --platform Win32 wins over the .dproj
+	.explicit --platform Win32: the pre-walk library: line names library-Win32 too
+	.fixture libraries built
+	.known platform: no such NOTE
+	.unknown platform: a visible NOTE names the section
+@TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck
+	.Database: names Hello2.sqlite (the project's own _D-RAG DB)
+	.FolderSec.sqlite untouched by the positional project index
+	.Hello (registered) -> Database: names the section DB
+	.Hello.sqlite does not hold Hello2.dpr
+	.Hello.sqlite file list is UNCHANGED
+	.Hello.sqlite holds Hello.dpr (the snapshot is not vacuous)
+	.Hello.sqlite size+mtime unchanged
+	.Hello.sqlite size+mtime unchanged by purge-locals
+	.Hello.sqlite size+mtime unchanged by the read verbs
+	.Hello.sqlite untouched by the positional unregistered runs
+	.Hello.sqlite untouched by the refused run
+	.Hello2.sqlite exists
+	.Hello2.sqlite holds Hello2.dpr
+	.Hello2.sqlite untouched by the refused run
+	.Hello2.sqlite untouched when the config names another db
+	.Hello3 (registered, not yet indexed) -> Database: names its section DB
+	.Hello3.sqlite size+mtime unchanged
+	.Hello3.sqlite was created
+	.Micronite2027.sqlite size+mtime unchanged
+	.a SIBLING folder's config db is ignored with a warning (4b-1) -> Hello2's own DB
+	.and it SAYS no index owns the project
+	.compile-check --project Hello2 (unregistered) compiled and caches into its own DB (no skip warning)
+	.compile-check <unit> with no project does not cache through a FOLDER match, and says so
+	.compile-check left Hello.sqlite alone
+	.compile-check proj\uGreet.pas: finding paths are real files, no repeated directory
+	.control: a command-line --db REPLACES the config db
+	.control: compile-check <registered .dpr> compiled, cached into Hello.sqlite, and printed no skip warning
+	.control: query --project Hello (registered) answers from Hello.sqlite
+	.control: query --project Hello finds HelloOnlyProc (it is in Hello.sqlite)
+	.control: query --project Hello2 DOES find LibOnlyProc (the platform library stays in the set)
+	.eng2: resolve-dbs names only temp-root paths, and sees ITS manifest (Hello2 claimed twice)
+	.exceptions-sync --project Hello4 --apply (no --db) refuses, naming --db
+	.fixture: library-Win64.sqlite and FolderSec.sqlite exist
+	.fixture: the Library SECTION resolves to library-Win64.sqlite
+	.index --project Hello2 exits 0
+	.index --project Hello2 from a folder with .drag-lint.json {db: x.sqlite} writes x.sqlite
+	.index --project refuses (non-zero exit)
+	.library-Win64.sqlite untouched
+	.lint-all --project Hello4 refuses rather than linting against a sibling DB
+	.no DB was created for Hello4 by a read verb
+	.no Database: line was printed (nothing was opened)
+	.no eng\Hello.sqlite (the dead OutDir name) was created
+	.no exceptions unit was written anywhere
+	.nothing was created under <cwd>\_D-RAG
+	.positional Hello.dpr (registered) -> the section DB (ExpandSectionDb), not eng\Hello.sqlite
+	.positional Hello5 (unregistered) -> its own _D-RAG DB
+	.positional Orphan.dpr under a FOLDER section -> its own _D-RAG DB, not the section's
+	.purge-locals --project Hello (no --db) refuses
+	.query --project Hello2 (unregistered, own DB exists) answers from its own DB
+	.query --project Hello2 does NOT find HelloOnlyProc (sibling Hello.sqlite is not read)
+	.query --project Hello4 (unregistered, never indexed) does NOT answer from a sibling DB
+	.refresh-findings --project Hello2 (no --db) resolved a DB (not the usage/no-db exit 2)
+	.refresh-findings left Hello.sqlite alone
+	.resolve-dbs names only paths under the temp root, loads no global defaults, and resolves Hello to the fixture DB
+	.the refusal names BOTH claiming sections
+	.wiring --project Hello4 (no --db) refuses rather than reading the library as the project
+@TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck
+	.C1 files= is still immediately followed by symbols= (stage-markers B anchor)
+	.C1 the DoIndex Done. line is untouched (skipped N up-to-date still parses)
+	.C1 the loose summary anchor still matches (stage-markers B summary index)
+	.R1 DEC-15 committed == attempted == 3 (all-good positive control)
+	.R1 INV: attempted + up-to-date + oversize == walked
+	.R1 attempted=3
+	.R1 exit 0
+	.R1 files == attempted (no skips, so stock and flow agree)
+	.R1 files=3
+	.R1 precondition: no exception SKIP lines
+	.R1 rate is reported as attempted/min
+	.R1 summary matches the anchored regex (walked=/attempted=/up-to-date= all present, in order)
+	.R1 up-to-date=0
+	.R1 walked=3
+	.R2 INV: attempted + up-to-date + oversize == walked
+	.R2 attempted=0
+	.R2 exit 0
+	.R2 files=3
+	.R2 precondition: no exception SKIP lines
+	.R2 rate is n/a when nothing was attempted (NOT a corpus-over-elapsed number)
+	.R2 summary matches
+	.R2 up-to-date=3
+	.R2 walked=3
+	.R3 INV: attempted + up-to-date + oversize == walked
+	.R3 attempted=1
+	.R3 exit 0
+	.R3 files=3 (stock unchanged by an incremental re-parse)
+	.R3 precondition: no exception SKIP lines
+	.R3 summary matches
+	.R3 up-to-date=2
+	.R3 walked=3
+	.R4 INV: attempted + up-to-date + oversize == walked
+	.R4 N1 NEGATIVE CONTROL: attempted + up-to-date != walked without the oversize term
+	.R4 attempted=2 (the oversize file is NOT attempted)
+	.R4 exit 0
+	.R4 files=2 (no row for a file that was never parsed)
+	.R4 precondition: no exception SKIP lines
+	.R4 summary matches
+	.R4 the injector fired: exactly ONE oversize SKIP
+	.R4 up-to-date=0
+	.R4 walked=3 (the oversize file IS admitted to the walk)
+	.R5 INV: attempted + up-to-date + oversize == walked
+	.R5 attempted=0
+	.R5 exit 0
+	.R5 precondition: no exception SKIP lines
+	.R5 rate is n/a
+	.R5 summary matches
+	.R5 the oversize file is skipped again
+	.R5 up-to-date=2 (the oversize file never becomes up-to-date -- it has no row)
+	.R5 walked=3
+@TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck
+	.a: external_target > 0
+	.a: marker state=bound
+	.a: no "library: PENDING" with --config
+	.b control: external_target = 0
+	.b control: without --config the stub engine json cannot see the library (pending)
+	.library index built
+	.project DB built
+@TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck
+	.--require-library, not ready: ERROR names the reason
+	.--require-library, not ready: exit 2
+	.--require-library, not ready: nothing walked (no files indexed)
+	.--require-library, ready: exit 0
+	.--wait-library: library ready after the wait -> opened
+	.--wait-library: polled at least twice
+	.--wait-library: sites bind
+	.library fixture indexed
+	.missing: NOT READY with the reason
+	.missing: nothing bound
+	.missing: run continues (exit 0, project DB written)
+	.missing: says it is marked pending / PENDING summary
+	.missing: the library is NOT opened
+	.never: NOT READY with the reason
+	.never: nothing bound
+	.never: run continues (exit 0, project DB written)
+	.never: says it is marked pending / PENDING summary
+	.never: the library is NOT opened
+	.ready: "library: ... READY" printed before the walk
+	.ready: exit 0 and project DB written
+	.ready: no PENDING line
+	.ready: sites bind (external_target filled)
+	.ready: the library is opened
+	.rebuilding: NOT READY with the reason
+	.rebuilding: nothing bound
+	.rebuilding: run continues (exit 0, project DB written)
+	.rebuilding: says it is marked pending / PENDING summary
+	.rebuilding: the library is NOT opened
+	.schema: NOT READY with the reason
+	.schema: nothing bound
+	.schema: run continues (exit 0, project DB written)
+	.schema: says it is marked pending / PENDING summary
+	.schema: the library is NOT opened
+	.stale: NOT READY with the reason
+	.stale: nothing bound
+	.stale: run continues (exit 0, project DB written)
+	.stale: says it is marked pending / PENDING summary
+	.stale: the library is NOT opened
+@TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck
+	.AppOff: section indexed
+	.AppOn: section indexed
+	.OFF: external_target NULL on every row
+	.OFF: no library opened
+	.ON (--all): sites bind (external_target filled)
+	.ON (--all): the platform library is opened
+	.ON (--project): sites bind (external_target filled)
+	.ON (--project): the platform library is opened
+	.explicit --library-db: opened once, not twice
+	.library index built at the manifest library path
+@TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck
+	.a: external_target = 0 (edges are project-local)
+	.a: marker names a reason
+	.a: marker state=pending
+	.a: project DB built
+	.a: the user is told the result is incomplete (library: PENDING)
+	.b: last_check_unix moved
+	.b: notice printed again
+	.b: since_unix unchanged
+	.b: still pending after a no-change run
+	.c: find-callers prints the library-pending NOTE (INCOMPLETE)
+	.c: info carries library_resolve.state = pending
+	.c: info remedy names --resolve-only
+	.c: info verdict = library-resolve-owed
+	.c: readers wrote nothing (size + mtime unchanged)
+	.c: sql --json carries index_notes[0].kind = library-pending
+	.d: "library: bound" reported
+	.d: POSITIVE CONTROL external_target > 0
+	.d: external_stores recorded
+	.d: library index built
+	.d: marker state=bound
+	.d: the calls pass RAN although no file changed
+	.e: find-callers prints no pending NOTE
+	.e: info verdict = current
+	.e: sql --json has no index_notes
+	.f: marker still bound, since_unix kept
+	.f: second run skips the calls pass
+	.g: no key -> no marker (ProjOff control)
+@TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck
+	.[*] collapses at least one root (registry shows * literal overlap(s))
+	.[*] does NOT prune its OWN platform
+	.[*] prunes '*'
+	.[*] prunes exactly the OTHER registered platforms
+	.[*] roots line is present
+	.[*] roots reconcile: total = walked + collapsed
+	.[*] sibling-platform-prune line is present
+	.dry run emits at least one library section
+	.mirror
+	.mirror needs both prune lines
+	.overlap positive control
+	.registry lists platforms (independent expectation source)
+@TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck
+	.--library-db corrupt: no FATAL, count equal
+	.control lint-project (manifest-resolved): no FATAL
+	.control lint-project: same warning text
+	.corrupt 2nd --db: exit code as without library
+	.corrupt 2nd --db: finding count equals no-library run
+	.corrupt 2nd --db: no FATAL
+	.corrupt 2nd --db: warning line
+	.index library
+	.index project
+	.manifest-resolved corrupt library, lint-all: no FATAL + warning
+	.no-library run produced a count
+	.positive control: intact library, no warning
+@TDLT4fs12ManifestTest.T1ManifestCheck
+	.bad bool: exit non-zero
+	.bad bool: stderr names the key PATH
+	.bad indexes: exit non-zero
+	.bad indexes: no class-typecast text
+	.bad indexes: stderr names the key and types
+	.bad syntax: exit non-zero
+	.bad syntax: stderr says it is not valid JSON
+	.closure has inc
+	.closure has uAlpha
+	.closure has uBeta
+	.closure has uGamma (transitive)
+	.closure has uStale (referenced)
+	.control: good local -> index --all --dry-run exit 0
+	.control: good local -> no WARNING
+	.control: good local -> the plan names IsoSrc
+	.dbselect excludes library-Win32
+	.dbselect includes Proj
+	.dbselect includes library-Win64
+	.defaults bad bool: a reader still runs (exit 0)
+	.defaults bad bool: a writer REFUSES (exit 2)
+	.defaults bad bool: compile-check gives no --db advice
+	.defaults bad bool: compile-check left the DB untouched
+	.defaults bad bool: compile-check says it will not cache
+	.defaults bad bool: the refusal names the key
+	.defaults bad bool: the warning names the key
+	.defaults bad number: a reader still runs (exit 0)
+	.defaults bad number: the warning names the key
+	.dry-run exits 0
+	.glob selftest
+	.ignore-files selftest
+	.ignore-stress completes (no hang/segfault)
+	.ignore-stress dropped "* - Copy*" file
+	.ignore-stress indexed deep ios/sub file
+	.ignore-stress kept hg-regexp-line file
+	.index --only Proj exits 0
+	.index --only exits 0
+	.isolation: resolve-dbs names only the scratch section
+	.local bad: compile-check left the owner DB untouched
+	.local bad: compile-check prints no generic --db advice
+	.local bad: compile-check says it will not cache
+	.local bad: index --all REFUSES (exit 2)
+	.local bad: index --all names the key
+	.local bad: index --project (no --db) REFUSES
+	.local bad: index --project --db REFUSES too
+	.local bad: index --project --db wrote no DB
+	.local bad: index --project names the key
+	.local bad: index --project warns ONCE
+	.local bad: index --project wrote no DB
+	.local bad: index <folder> (no --db) REFUSES
+	.local bad: index <folder> names the key
+	.local bad: index <folder> warns ONCE
+	.local bad: index <folder> wrote no DB
+	.local bad: refresh-findings (no --db) REFUSES
+	.local bad: refresh-findings --db PROCEEDS
+	.local bad: refresh-findings names the key
+	.local bad: the GLOBAL plan did not run
+	.manifest Proj keep.pas
+	.manifest SQL MS only
+	.manifest built All.sqlite
+	.manifest built Proj.sqlite
+	.manifest built SQL.sqlite
+	.manifest-merge keeps global currentProjectsIndexing
+	.orphan excluded
+	.parallel Proj has keep.pas
+	.parallel build exits 0
+	.parallel built All
+	.parallel built Proj
+	.parallel built SQL
+	.plan All dedups proj root
+	.plan Proj mode folderTree
+	.plan is json
+	.plan lib expands Win32
+	.plan lib expands Win64
+	.proj Unit_OLD excluded
+	.proj build/ pruned
+	.proj drop.log NOT indexed
+	.proj keep.pas indexed
+	.proj sub/a.tmp ignored
+	.proj sub/b.pas indexed
+	.proj sub/keep.tmp kept
+	.read verb (resolve-dbs) still runs: exit 0
+	.read verb warns, naming the key
+	.register-project --apply REFUSES (exit 2)
+	.register-project left the manifest byte-identical
+	.register-project names the key path
+	.resolve-dbs --json is array
+	.resolve-dbs lists Proj
+	.section Proj
+	.section SQL
+	.section-db selftest (derived _D-RAG path)
+	.settings parsed
+	.setup: index --project --db builds DB y
+	.setup: index --project builds the owner DB
+	.size guard warns
+	.size-guard index exits 0
+	.size-guard prints SKIP for Huge.inc
+	.size-guard: Huge.inc NOT in index
+	.sql drops .pas
+	.sql drops non-MS .SQL
+	.sql keeps MS*.SQL
+	.stale match warned
+@TDLT4fs12PasUsesWithMembersTest.T1PasUsesCheck
+	.C1 POSITIVE CONTROL: the plain site pic1.DoOld(1) is on the DoOld row (line 20)
+	.L1 + the platform library --db: pic1.Tag is same-name, property, declaring_unit System.Classes
+	.R1 project --db only: pic1.Tag (TComponent, RTL) is member-not-found with an EMPTY kind, line 28
+	.S0 dry run exits 0 and carries pas_uses[]
+	.V the fixture PROJECT index was built
+	.W1 with pic1 do DoOld(2): the with-body line 22 is on the same row -- lines 20,22, unmapped, resolved
+	.W2 with pic1 do begin MidOnly: line 25, declared_in TOldMid, unmapped
+	.W3 with pic1 do begin Caption := : line 26, status mapped (#link Caption <- Caption)
+@TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck
+	.a0 the fixture index was built
+	.a10 --refs-as-leaves: Ref is a reference leaf (kind=class, is_class_typed=false, no Ref.*)
+	.a11 R11: ResolvePath on the shadowed Color is UNREACHABLE, naming TRoot's private Color (warning, exit 0)
+	.a12 R11 positive control: on TBase (no redeclaration) Color resolves
+	.a1[default] new proptree exits 0 and has no private node
+	.a1[depth1] new proptree exits 0 and has no private node
+	.a1[depth2r] new proptree exits 0 and has no private node
+	.a1[refs] new proptree exits 0 and has no private node
+	.a1[self] new proptree exits 0 and has no private node
+	.a2[default] equals the golden (old engine minus private)
+	.a2[refs] equals the golden (old engine minus private)
+	.a5 TShared expands on all three public paths (A.Hue, Mirror.Hue, B.Shared.Hue)
+	.a6 the private property Hidden and its whole public subtree are gone
+	.a7 private and strict private fields are gone; protected and public fields stay
+	.a8 the self-reference stops at the cycle guard (C.Next is a leaf, no C.Next.*)
+	.a9 R11: the private redeclaration of Color shadows the ancestor published Color (no Color node; Size kept)
+	.b depth 3 runs in < 20 s
+	.c depth 4 runs in < 40 s
+@TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck
+	.A: index exits 0
+	.CASE A: 'Name' is a top-level leaf of RootKit.TRootKit
+	.CASE A: 'Name' is declared in BaseKit.TBaseKit
+	.CASE A: 'Tag' is a top-level leaf of RootKit.TRootKit
+	.CASE A: Marker resolves to 'TMarkA'
+	.CASE N: differing copies -- 'Name' still absent
+	.CASE N: differing copies -- Marker is NOT 'TMarkA' either
+	.CASE N: differing copies -- Marker is NOT the decoy type
+	.CASE N: differing copies -- Marker still declines
+	.CASE P: single copy -- 'Name' is present
+	.CASE P: single copy -- Marker resolves to 'TMarkA'
+	.N: index exits 0
+	.P: index exits 0
+	.precondition: MidKit.TMidKit has exactly 2 class rows
+	.precondition: the 2 rows are in DIFFERENT files
+	.precondition: the 2 rows have identical heritage
+	.precondition: the 2 rows have identical span
+@TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck
+	.MarkerA does NOT expand into 'FmxOnlyA' (wrong-framework pick)
+	.MarkerA expands into 'VclOnlyA'
+	.MarkerA is class-typed (the scope rule decided, not declined)
+	.MarkerB does NOT expand into 'WidgetsOnlyB' (wrong-framework pick)
+	.MarkerB expands into 'MenusOnlyB'
+	.MarkerB is class-typed (the scope rule decided, not declined)
+	.MarkerC does NOT expand into 'VclOnlyC' (wrong-framework pick)
+	.MarkerC expands into 'FmxOnlyC'
+	.MarkerC is class-typed (the scope rule decided, not declined)
+	.MarkerD does NOT expand into 'FmxOnlyD'
+	.MarkerD does NOT expand into 'VclOnlyD'
+	.MarkerD is NOT class-typed (genuine decline)
+	.MarkerE does NOT expand into 'FmxOnlyE'
+	.MarkerE does NOT expand into 'VclOnlyE'
+	.MarkerE is NOT class-typed (genuine decline)
+	.MarkerF does NOT expand into 'VclOnlyF' (wrong-framework pick)
+	.MarkerF expands into 'FmxOnlyF'
+	.MarkerF is class-typed (the scope rule decided, not declined)
+	.MarkerG does NOT expand into 'FmxOnlyG' (wrong-framework pick)
+	.MarkerG expands into 'VclOnlyG'
+	.MarkerG is class-typed (the scope rule decided, not declined)
+	.MarkerH does NOT expand into 'FmxOnlyH'
+	.MarkerH does NOT expand into 'OtherOnlyH'
+	.MarkerH is NOT class-typed (genuine decline)
+	.MarkerI does NOT expand into 'FmxOnlyI'
+	.MarkerI does NOT expand into 'OtherOnlyI'
+	.MarkerI is NOT class-typed (genuine decline)
+	.index exits 0
+@TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck
+	.--help: "--progress-interval S (whole seconds"
+	.--help: no "decimal seconds"
+	.b: json depth 5 best of 2
+	.b: text depth 5 best of 2
+	.convert-scaffold ... --progress-interval (no value): exit 2 naming the flag
+	.e convert-apply (dry run): merged bytes == stderr bytes ++ stdout bytes
+	.e convert-apply (dry run): separate run exits 0 and writes the banner to stderr
+	.e convert-apply (dry run): the '{'..'}' slice of the merged output parses with the expected keys
+	.e convert-apply --apply: merged bytes == stderr bytes ++ stdout bytes
+	.e convert-apply --apply: separate run exits 0 and writes the banner to stderr
+	.e convert-apply --apply: the '{'..'}' slice of the merged output parses with the expected keys
+	.e convert-reemit: merged bytes == stderr bytes ++ stdout bytes
+	.e convert-reemit: separate run exits 0 and writes the banner to stderr
+	.e convert-reemit: the '{'..'}' slice of the merged output parses with the expected keys
+	.e info --json: merged bytes == stderr bytes ++ stdout bytes
+	.e info --json: separate run exits 0 and prints NO defaults banner (IJSON)
+	.e info --json: the '{'..'}' slice of the merged output parses with the expected keys
+	.e outline --format json: merged bytes == stderr bytes ++ stdout bytes
+	.e outline --format json: separate run exits 0 and prints NO defaults banner (IJSON)
+	.e outline --format json: the '['..']' slice of the merged output parses with the expected keys
+	.e query --name --json: merged bytes == stderr bytes ++ stdout bytes
+	.e query --name --json: separate run exits 0 and prints NO defaults banner (IJSON)
+	.e query --name --json: the '['..']' slice of the merged output parses with the expected keys
+	.e sql --json: merged bytes == stderr bytes ++ stdout bytes
+	.e sql --json: separate run exits 0 and prints NO defaults banner (IJSON)
+	.e sql --json: the '{'..'}' slice of the merged output parses with the expected keys
+	.fixture: index built
+	.k: proptree --json to a console exits 0 (TQuery depth 3, ~180 KB)
+	.l: merged bytes == stderr bytes ++ stdout bytes
+	.l: slice parses with the full node count
+	.l: the separate run writes no stderr, or only a resolver / freshness note
+	.m-json: first-'{'..last-'}' slice parses with the full node count
+	.m-json: merged bytes == stderr bytes ++ stdout bytes
+	.m-json: separate run exits 0 with a stderr note (the stale index)
+	.m-scaf: merged bytes == stderr bytes ++ stdout bytes
+	.m-scaf: separate run exits 0 with a stderr note (the stale index)
+	.m-text: merged bytes == stderr bytes ++ stdout bytes
+	.m-text: separate run exits 0 with a stderr note (the stale index)
+	.proptree ... --progress-interval (no value): exit 2 naming the flag

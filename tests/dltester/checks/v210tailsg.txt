@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210HelpBlockOwnerTest.C1_ExistingClaimOrderStillGreen
+TDLV210HelpBlockOwnerTest.O1_PriorOwnerKeepsItsBlock
+TDLV210HelpBlockOwnerTest.O2_LaterEntryGetsNoBlock
+TDLV210RegexLoopHintsTest.C1_PlantedLoopIsReported
+TDLV210RegexLoopHintsTest.R1_TaintRules
+TDLV210RegexLoopHintsTest.R2_V154Dfm
+TDLV210RegexLoopHintsTest.R3_ArgumentName
+TDLV210RegexLoopHintsTest.R4_NumFacts
+TDLV210RegexLoopHintsTest.R5_SqlDdl
+TDLV210RegexLoopHintsTest.R6_SqlQuery

@@ -1,0 +1,7 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV1691Win32SqlSmokeTest.BrokenSqliteIsRefused
+TDLTV1691Win32SqlSmokeTest.PackAndStageRunTheSmoke
+TDLTV1691Win32SqlSmokeTest.PackTakesTheRepositoryDll
+TDLTV1691Win32SqlSmokeTest.Win32DllIsTheRecordedOne
+TDLTV1691Win32SqlSmokeTest.WorkingEnginePasses

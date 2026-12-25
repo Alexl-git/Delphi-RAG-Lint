@@ -1,0 +1,45 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV170DfmForwardTest.F1_RootLinksFullDeclaration
+TDLV170DfmForwardTest.F2_ChildrenLinkFields
+TDLV170DfmForwardTest.F3_NoFieldNoLink
+@TDLV170InferLibraryTest.GoTarget
+	.L0 control: a written type
+	.L1 class function of a library type
+	.L2 member of a library value behind a dot
+	.L3 for-in over a library class function
+	.L4 for-in over a class derived from TObjectList
+	.L5 the same, dotted
+	.L6 for-in over a library class with its own enumerator
+	.N1 library overloads that disagree
+	.N2 the library unit is not used here
+	.N3 for-in over a library class without an enumerator
+@TDLV170InferTest.Binds
+	.A1 dotted field
+	.A10 the same, dotted
+	.A11 overloads that agree on the result
+	.A12 for-in over an element that is an array
+	.A13 element through another inferred variable
+	.A2 element of a dotted array
+	.A3 indexed property of a dotted owner
+	.A4 for-in over a dotted array
+	.A5 for-in over a parenless method with an alias result
+	.A6 for-in over a field behind a call
+	.A7 for-in over a call behind a call
+	.A8 field behind a call
+	.A9 for-in over a class with its own enumerator
+	.C0 control: a written type
+	.M1 element of an own field's member
+	.M2 for-in over an own field's member
+@TDLV170InferTest.Declines
+	.X1 a comparison after the chain
+	.X10 an unknown last member
+	.X11 a call through a procedural field
+	.X12 the array itself, no element
+	.X2 overloads that disagree on the result
+	.X3 the type name means another unit's type here
+	.X4 an if-expression
+	.X5 a concatenation
+	.X7 a with target supplies the head
+	.X8 for-in over a class without an enumerator
+	.X9 one subscript of a two-dimensional array

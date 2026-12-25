@@ -1,0 +1,21 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2606aExtractorGuardControlsTest.T1ExtractorControlCheck
+	.a DEFER-UNTIL line for another hash is red
+	.a DEFER-UNTIL line for the current hash with a future date passes
+	.a DEFER-UNTIL line past its date is red
+	.a DEFER-UNTIL line still holds on its own date
+	.a DEFER-UNTIL line with an impossible date is red
+	.a missing baseline is red
+	.a surface edit without a bump is red and names the constant
+	.control: the untouched copy passes
+	.the same edit with a bumped version passes
+	.two DEFER-UNTIL lines are red
+	.two active baseline lines are red
+TDLPs2606aFeatureGenEnsureTest.FailedBuild_Raises
+TDLPs2606aFeatureGenEnsureTest.ParallelCallers_ShareOneRebuild
+@TDLPs2606aFeatureRegistryGuardTest.T1FeatureRegistryCheck
+	.control: a seeded bad entry fails check A and is named; the unseeded copy never names it
+	.control: the freshness rule refuses a missing and a stale featuregen.exe and accepts a fresh one
+	.every generated output is current
+	.registry check A-E: no failures

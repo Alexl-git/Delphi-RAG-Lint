@@ -9,6 +9,7 @@ implementation
 
 uses
   DLT.Ps2509.Dotfix,
+  DLT.Ps2509.PmKitTests,
   DLT.Ps2509.PipemodHost,
   DLT.Ps2509.PipemodCancel,
   DLT.Ps2509.PipemodConformance;

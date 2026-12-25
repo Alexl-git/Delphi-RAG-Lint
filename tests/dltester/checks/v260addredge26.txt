@@ -1,0 +1,34 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260addredge26AddressSitesTest.V260addredge26Check
+	.index
+	.ovl_addr_int64
+	.ovl_addr_needs_argument
+	.ovl_addr_nested_other_class
+	.ovl_addr_only_procedural
+	.ovl_addr_other_type
+	.ovl_addr_value_needs_two_args
+	.ovl_addr_value_takes_one_arg
+	.ovl_addr_variant
+	.ovl_call_beside_plain_proc
+	.ovl_call_beside_reference_to
+	.ovl_call_default_param
+	.ovl_call_descendant_class
+	.ovl_call_exact_int
+	.ovl_call_exact_string
+	.ovl_call_nested_method
+	.ovl_call_nested_param_in_class
+	.ovl_call_nested_same_text
+	.ovl_call_nested_same_text_free
+	.ovl_call_nested_static
+	.ovl_call_only_values
+	.show_called_only_unmarked
+	.show_json_edge
+	.show_json_rows
+	.show_mcp_context
+	.show_mcp_rows
+	.show_resolved_text
+	.show_text_assign
+	.show_text_at
+	.show_text_call_unmarked
+	.show_text_total

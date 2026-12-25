@@ -3,6 +3,4 @@ the -List probe exits 0	static+runtime	1
 the -List probe writes NOTHING to stderr	static+runtime	1	
 ...and in particular executes no unrecognized command	static+runtime	1	
 the probe actually EXECUTED the region that was corrupt	static+runtime	1	
-the corrupt probe DOES dirty stderr	static+runtime	1	
 ...while still EXITING 0 and running the lines after it	static+runtime	1	
-a PARSE check would NOT have caught it	static+runtime	1	

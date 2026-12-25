@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240lintcfgcwd24CwdConfigTest.ExplicitConfigBeatsIndexedProject
+TDLV240lintcfgcwd24CwdConfigTest.HeaderTemplateNeverFromCwd
+TDLV240lintcfgcwd24CwdConfigTest.IndexedProjectConfigBeatsCwdConfig
+TDLV240lintcfgcwd24CwdConfigTest.LspDiscoveryNeverAnswersTheCwd
+TDLV240lintcfgcwd24CwdConfigTest.NoProjectConfigFallsBackToCwd
+TDLV240lintcfgcwd24CwdConfigTest.OwnerProjectSearchNeverListsCwd
+TDLV240lintcfgcwd24CwdConfigTest.ParentDirStopsAtDriveAndUncRoots
+TDLV240lintcfgcwd24CwdConfigTest.SettingsAnchorNeverFromCwd
+TDLV240lintcfgcwd24CwdConfigTest.WalkUpNeverAnswersTheCwd

@@ -62,6 +62,9 @@ type
     [Test] procedure GeneratedPairCompilesWithFillerEnum;
     /// <summary>Control: against the explicit-ordinal form (None = -1, no RTTI) the row interface fails E2134.</summary>
     [Test] procedure ControlExplicitOrdinalEnumHasNoTypeInfo;
+    /// <summary>A compiler that ends with exit code 1 and no message was killed, not beaten by the source: it runs once more, and the second time the text
+    /// says so. Controls: one that printed an error, and one that succeeded, run once.</summary>
+    [Test] procedure KilledCompilerRunsOnceMore;
   end;
 
 implementation
@@ -74,6 +77,7 @@ uses
   Winapi.Windows,
   DLT.Process,
   DLT.T3s1.Common,
+  DLT.T4e.Dcc,
   DLT.WorkDir;
 
 const
@@ -203,7 +207,7 @@ begin
     { the stub comes before the ORM base folder, which holds the real MSCTYPES }
     var Search: string:= TPath.Combine(Work, 'stub') + ';' + FFx.P('srv') + ';' + FFx.P('orm') + ';' + ORM_BASE_DIR + ';' +
       LibraryPath + ';' + BDS_DIR + '\lib\Win64\release';
-    var R: TDLProcResult:= TDLProcess.Run(DCC, ['-Q', '-CC', '-E' + Work, '-NU' + Work,
+    var R: TDLProcResult:= TT4eDcc.RunCompiler(DCC, ['-Q', '-CC', '-E' + Work, '-NU' + Work,
       '-NSSystem;System.Win;Winapi;Vcl;Data;FireDAC;Xml', '-U' + Search, '-I' + Search, '-R' + BDS_DIR + '\lib\Win64\release',
       TPath.Combine(Work, Name + '.dpr')], Work, DCC_TIMEOUT_MS);
     if (R.ExitCode <> 0) or R.TimedOut then
@@ -285,6 +289,32 @@ begin
   Assert.AreEqual('', FSetupError, 'setup');
   var Err: string:= Compile(COMPILE_DPR, STUB_EXPLICIT, 'ex', False);
   Assert.IsTrue(Err.Contains('E2134'), 'expected E2134 (no type info): ' + Err);
+end;
+
+procedure TDLV250EnumByte25.KilledCompilerRunsOnceMore;
+
+  { a stand-in for the compiler that notes each run }
+  function Runs(const pText, pExit: string; out pBoth: string): Integer;
+  begin
+    var Work: string:= TDLWorkDir.New('enumbyte25kill');
+    try
+      pBoth:= TT4eDcc.RunCompiler('cmd.exe', ['/c', 'echo ' + pText + '& echo x>>runs.txt& exit ' + pExit], Work, RUN_TIMEOUT_MS).Both;
+      Result:= Length(TFile.ReadAllLines(TPath.Combine(Work, 'runs.txt')));
+    finally
+      TDLWorkDir.Drop(Work);
+    end;
+  end;
+
+begin
+  var Text: string;
+  var Count: Integer:= Runs('Hint: H2675 Directory not found', '1', Text);
+  Assert.AreEqual(2, Count, 'killed: ' + Text);
+  Assert.IsTrue(Text.Contains('ended from outside, twice: exit code 1'), Text);
+  Count:= Runs('U.pas(3) Error: E2134 no type info', '1', Text);
+  Assert.AreEqual(1, Count, 'control: a real error is final');
+  Assert.IsFalse(Text.Contains('ended from outside'), Text);
+  Count:= Runs('9 lines', '0', Text);
+  Assert.AreEqual(1, Count, 'control: a success is final');
 end;
 
 initialization

@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250fpfix254ProjectFpTest.V250fpfix254Check
+	.index exits 0
+	.movable_attr_not_movable: uAttr on uFix.pas:4 names the interface attributes
+	.movable_ctl: uAttr on uCtl.pas:4 is movable
+	.switch_ctl: three findings in uSw.pas
+	.switch_helper_self_silent: no finding in uEnum.pas

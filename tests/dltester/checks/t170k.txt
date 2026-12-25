@@ -1,0 +1,42 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170kForwardDeclShadowTest.T1ForwardDeclCheck
+	.A2: ...and the list verb names the same ancestor (this is the half that was RED)
+	.A2: TShadowMid --of TShadowRoot is True (unaffected pre-fix; iterates ALL candidates)
+	.CASE A: exit 0
+	.CASE A: query ancestors --name TShadowMid lists TShadowRoot
+	.CASE A: the text form is not (none)
+	.N1: (none) -- no ancestors invented from some other class
+	.N1: exit 0 (the stub IS still a class-kind symbol; the name is found)
+	.N1: json ancestors list is empty
+	.N2: an unknown name still exits 1 (type not found)
+	.P1: TShadowLeaf reaches TShadowMid
+	.P1: TShadowLeaf reaches TShadowRoot (index-time step 1b already drops stubs)
+	.P2: TShadowTwin lists TShadowRoot (duplicate REAL rows are not the defect)
+	.P2: exit 0
+	.de-vacuator: under (qualified_name, id) ALONE the STUB would be first
+	.index exits 0
+	.precondition: TShadowMid owns exactly 2 class rows
+	.precondition: TShadowOnly owns exactly 1 row, and it is a stub
+	.precondition: TShadowTwin owns 2 class rows and NEITHER is a stub (the TSizeConstraints shape)
+	.precondition: exactly ONE of them is a stub by the engine's own predicate
+	.precondition: the stub owns NO type_ancestors rows (so a walk started there is empty)
+@TDLT170kIndexProjectScopeTest.T1ProjectScopeCheck
+	.App.dpr is indexed
+	.Helper.pas is indexed
+	.Main.dfm is indexed
+	.Main.pas is indexed
+	.Orphan.pas is NOT indexed
+	.UsedUnit.pas is indexed
+	.ZERO indexed files outside the project tree
+	.index --project --dry-run exits 0
+	.index --project exits 0
+	.no IDE library / registry path in the index scope
+	.no scope entry lies outside the project tree
+@TDLT170kLintAllInfersProjectTest.T1InferProjectCheck
+	.1. Lib.Absent IS reported by a bare `lint-all --db`
+	.2. positive control: explicit --project still reports it
+	.3. inference does NOT scope the run (no --project scope line)
+	.3b. explicit --project DOES scope (proves check 3 can fail)
+	.4. an unclaimed DB reports no unit-not-in-dpr finding
+	.5. App.Main is NOT reported (it IS in the .dpr)

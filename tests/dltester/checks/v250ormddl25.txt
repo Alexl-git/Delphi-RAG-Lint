@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV250OrmDdl25ByteTest.ChecksCompareAsciiVal
+TDLV250OrmDdl25ByteTest.NumberDefaultsBecomeBytes
+TDLV250OrmDdl25ByteTest.OthersUntouched
+TDLV250OrmDdl25PhaseTest.ConstraintsLateMovesNotNullAndDefault
+TDLV250OrmDdl25PhaseTest.DefaultPhaseSplit
+TDLV250OrmDdl25PhaseTest.Deterministic
+TDLV250OrmDdl25Test.BinaryDomainIsBinary
+TDLV250OrmDdl25Test.BinaryInlineColumnIsBinary
+TDLV250OrmDdl25Test.TextTypesUnchanged

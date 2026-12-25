@@ -1,0 +1,363 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs11CliF1CopyPeersTest.T1CopySkipsPeersCheck
+	.0. sanity: both registered DBs exist
+	.A1. registered --db: the peer b.sqlite is run (text note)
+	.A2. registered --db: the trace records the peer run
+	.A3. registered --db: no peers-skipped
+	.B1. copy --db: no peer lint-all is run
+	.B2. copy --db: one note says the peer DBs were skipped
+	.B3. copy --db: the trace records peers-skipped
+	.B4. copy --db: no trace line opens or runs a registered out\ DB
+	.B5. copy --db: the sibling b.sqlite is remapped to the copy beside --db
+	.B6. copy --db: --shared-db (explicit peers) still runs
+	.C1. YADF copy: the peer pass was reached and skipped
+	.C2. YADF copy: no trace line names C:\Projects\YADF\_D-RAG
+@TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck
+	.C0 precondition: the unregistered project has its own _D-RAG\Tiny.sqlite
+	.C1 an unregistered project with its own default DB caches (no "no database resolved" warning)
+	.C2 control: with NO default DB the warning is still printed
+	.H1 0xC000007B is reported as an exe that failed to start
+	.H2 control: an ordinary exit code gives no hint
+	.L0 precondition: the project DB is named library* and the real library DB exists
+	.L1 the library is the Library SECTION (its DB is named in the degrade warning), not the library-* project DB
+	.L2 control: the project DB is intact and was not reported as the failing library
+	.M1 the write (index --project) from another cwd built the local section DB
+	.M2 the read (lint-all --project) from another cwd picks the SAME DB: scans the project (exit 0 or 1 = findings, never 2), no "no index owns"
+	.N1 lint <folder> --project over 3 units prints the note exactly once
+	.Q0 precondition: the never-built NOTE is printed for the quoted section
+	.Q1 the advice quotes and escapes the literal quote: --only "P\"Q"
+	.R1 a comma list with an unknown id exits 2
+	.R2 ... and names the unknown id
+	.R3 control: a list of known ids is not refused as unknown
+@TDLT4fs11CondLibverTest.T1CondLibverCheck
+	.A  Library compiler = D13, skip_build false
+	.A  Library db = library-Win32-D13.sqlite
+	.A0 the dry run printed a plan JSON
+	.B  pinned section db = libold-Win32-D12.sqlite
+	.B  pinned section skip_build true
+	.B  text dry run builds 1 section (the D12 one is skipped)
+	.C  resolve-dbs does not list the fresh name as a file
+	.C  resolve-dbs returns the legacy path
+	.C  resolve-dbs says it is the legacy name (NOTE ... legacy name)
+	.D  legacy file gone, fresh file present, bytes identical
+	.D  migrate-dbs --apply exits 0
+	.D  migrate-dbs dry run names the rename and touches nothing
+	.D  resolve-dbs now returns the fresh name, no NOTE
+	.E  both files: fresh name returned, legacy name absent from the answer, no NOTE
+	.E  both files: the legacy file is untouched
+	.F  shipped dll-win32 manifest names library-{platform}-{compiler}.sqlite
+	.F  shipped dll-win64 manifest names library-{platform}-{compiler}.sqlite
+@TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck
+	.A0 the three dry runs answer (ok, apply/1)
+	.A1 the fixture converts all 8 From instances (positive control for the comparison)
+	.A2 BDE UNION Data.DB plans exactly the pre-split items / warnings / converted / unlinked / uses
+	.A3 identifier #migrate (1.38): the split books rename every site the pre-split book renames (non-vacuous: >= 15)
+	.A3b expected difference: only the split Data.DB book renames TDBScreenCursor (the pre-split line spells TDBScreenCursors, which resolves nowhere)
+	.A4 expected difference (Q4b): only the split BDE book applies the UpdateRecordTypes member migrate, exactly once
+	.B0 both apply sequences ran
+	.B1 .dfm after BDE book then Data.DB book is byte-identical to the pre-split single book
+	.B2 .pas identical after dropping audit stamps and sorting the FireDAC uses units
+	.B3 the TAutoIncField lost its BDE-format Origin; the unconverted TStringField kept its own
+	.B4 expected difference (Q4b): only the split sequence rewrote UpdateRecordTypes to FilterChanges in the .pas
+	.C1 control book built
+	.C1 control: a BDE book with one #link deleted is detected (A2 goes red)
+	.C2 control book built
+	.C2 control: a Data.DB book with one TAutoIncField #link deleted is detected (A2 goes red)
+	.C3 control: without "#remove DFM: Origin" in Book-2 the stale Origin survives (B1/B3 go red)
+@TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck
+	.A1 a 4-segment path validates
+	.A2 a 9-segment path validates with no --depth (old engine: not found at depth 6)
+	.A3 control: a 9-segment path with a bogus leaf fails
+	.B1 a path to a PRIVATE property warns (stdout), exit 0, OK -- not "not found"
+	.B2 proptree lists no private member (Secret, FP1, FSecret gone; P1 kept)
+	.B3 proptree still lists the protected and public members (ProtPart, Items, PubLeaf)
+	.B4 NOT-FOUND control, FROM side: a misspelled member is still an error (exit 1)
+	.B5 NOT-FOUND control, TO side: a misspelled member is still an error (exit 1)
+	.B6 Secret.Typo: UNREACHABLE naming Secret (the tail past a private member is not checked)
+	.C1 convert-apply: Conn.Params.Name (through a TComponent reference) is not found
+	.C2 convert-validate (references expanded, as before): it validates
+	.C3 control: the reference itself (Conn) is a leaf and resolves
+	.D1 a public class-typed hop to a published leaf (Items.Name) passes
+	.D2 a public LEAF on the .dfm surface warns (unreachable), exit 0
+	.D3 a protected hop on the .dfm surface warns, naming the hop, exit 0
+	.D4 NOT-FOUND wins: a protected hop to a misspelled leaf is an error, not a warning
+	.E1 dry run ok
+	.E2 resolved_defaults names P1.P2.Leaf2 -> Deep = 5
+	.F1 the parent carries its own absent default (Hue = 3, at the parent's indent)
+	.F2 the owned part gets NO Hue -- not answered from the parent's class
+	.G1 apply/1 has no trees_built key
+	.G2 apply/1 classes_built = 4 (TLazySrc, TP1, TP2, TLazyDst)
+	.H1 convert-reemit output equals the old engine's, properties ahead of the nested part (1.25.1)
+	.K1 proptree TShDesc: neither Color nor FPubF (the private redeclarations shadow the ancestor's)
+	.K2 positive control: proptree TShBase lists Color and the public field FPubF
+	.K3 R11 property: a path to the shadowed Color warns, naming the DESCENDANT's private member
+	.K4 R11 FIELD: a path to the shadowed public field warns, naming the DESCENDANT's private field
+	.K5 control: on TShBase the same field is the ancestor's PUBLIC field (a public leaf on the .dfm surface)
+	.M1 branch 1 matches: its REACHABLE target is set (A = 11), the unreachable one is not (no PubT), and #else does NOT fire (no C)
+	.M2 control: branch 2 still matches its own value (B = 22), nothing else
+	.M3 unreachable #when SOURCE: the WHOLE mapping is skipped -- no branch, NO #else (no A, no C); warned naming PKind
+	.M4 shared mapping, JSON: exit 0; exactly ONE unreachable record, naming block 2's class (LibLazy.TMapDst2) only
+	.M5 shared mapping, dry-run plan: block 1 still applies it (m1 gets A = 5); block 2 does not (m2 has no A)
+	.R1a TQuery block (unedited): < 30 s; exit 0, NO errors, exactly 4 unreachable warnings on the FieldOptions.* links (protected in TDataSet; owner ruling T2h)
+	.R1b TQuery block without the R8-rejected links: exit 0 in < 30 s
+	.R2a whole book (unedited): < 60 s; exit 0, ok=true, qry1 converted, 0 rule errors, exactly 16 unreachable warnings on the R8 lines
+	.R2b whole book without the R8-rejected links: exit 0, ok=true, qry1 converted, < 60 s
+	.R3 every book path: new found/not-found == old depth-6/4/2 tree minus private, under R8
+	.U1 convert-apply --format json: exit 0, ok=true, the unit still converts (src1), stdout is ONE JSON document
+	.U2 apply/1 unreachable[]: 2 objects, keys EXACTLY line,path,member,visibility,class,reason,message
+	.U3 unreachable[] values: line 2 Secret private in TLazySrc; line 3 PubTo public in TUnrDst; reason=unreachable; message = the text line
+	.U4 apply/1 warnings[] stays an array of STRINGS and carries each unreachable message
+	.U5 items[] mirrors them as kind rule-path-unreachable (field warnings, rule_line)
+	.U6 the reachable rule on line 4 still ran (Shade default 3 carried to Title)
+	.U7 text mode: exit 0; each warning is a line on STDOUT; the skipped #default wrote nothing (no PubTo in the plan)
+	.U8 convert-reemit skips the unreachable #default (no PubTo) and lists it in unreachable[]; Title = 7 still carried
+	.V the fixture index was built
+@TDLT4fs11ConvertLinkCastTest.T1LinkCastCheck
+	.1. no false "FromPath not found" on the cast line (line 6)
+	.1b. and the corrupted path text appears nowhere in the output
+	.2. --print-parsed shows Cast as a SEPARATE labelled field
+	.3. CONTROL: a genuinely missing FromPath IS still reported
+	.4. CONTROL: a tail containing a DOT is not a cast
+	.5. CONTROL: a tail containing a SPACE is not a cast
+	.6. CONTROL: a link with no colon is untouched
+	.the shipped sample still carries the cast line this pins
+@TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck
+	.A1 project DB named library-*.sqlite (no section): project-rules pass runs
+	.A1b same: circular-uses is reported
+	.A2 CONTROL: a manifest library section db (no library- prefix): no project-rules pass
+	.A2b CONTROL: same: no circular-uses finding
+	.A2c CONTROL: same: the store still serves the per-file checkers
+	.A3 manifest names library-Pair as a library: the VCL project context puts Vcl.StdCtrls.TEdit first
+	.A3b CONTROL: a library-*.sqlite no section names is a project DB: two project DBs give no single context (SQL order, FMX first)
+	.B1 default (no --library-db): NOTE names the manifest library db
+	.B2 default plan has the same fixes as the explicit --library-db plan
+	.B3 CONTROL: --library-db none refuses the library class cast (fewer fixes)
+	.SANITY A3: both TEdit rows exist
+	.SANITY B: explicit --library-db yields fixes
+	.SANITY B: library indexed
+	.SANITY B: project indexed
+	.SANITY: indexed library-Fixture.sqlite
+	.SANITY: indexed stdlib.sqlite
+@TDLT4fs11CtorDtorKindGuardTest.T1CtorKindCheck
+	.MakeLoose is kind=constructor
+	.TWidget.Create is kind=constructor
+	.TWidget.Destroy is kind=destructor
+	.a class function  is still kind=method
+	.a class procedure is still kind=method
+	.fixture indexed
+@TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck
+	.a1 mechanical: the fixture as shipped (`LastGage := 0` in the with body)
+	.a1b the leaf declares the setter and a read/write property; Log stays read-only
+	.a1c TDemoGagePort declares the setter and implements it as one assignment
+	.a1d the prose names the setter
+	.a1e the follower applies it (exit 0)
+	.a1f re-indexed, no cycle remains
+	.a2 mechanical: a write of a public field (`Count := 3`)
+	.a2b setter SetCount, body `Count := pValue;`
+	.a3 mechanical: the member passed to a `const` parameter is a plain read
+	.a3b no setter (nothing is written)
+	.a4 mechanical: a write into a class-typed member (`Log.Text := InBuf`)
+	.a4b no setter for Log
+	.r1 refused: member-write -- changes `LastGage` with Inc / Dec, which takes a variable
+	.r2 refused: member-write -- changes `LastGage` with Inc / Dec, which takes a variable
+	.r3 refused: member-write -- passes `LastGage` as an argument of `Adjust`, which may take it as a var / out parameter
+	.r4 refused: member-write -- passes `LastGage` as an argument of `Fetch`, which may take it as a var / out parameter
+	.r5 refused: member-write -- writes into `Origin` (of type `TPoint`), which is no class or interface
+	.r6 refused: duplicate-identifier -- already declares `SetLastGage` (line 55), the setter the interface needs
+@TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck
+	.guardedas a0 mechanical, no refusal
+	.guardedas a1 line 52 becomes with TComponent(GetOwner) as IDemoGagePortSurface do
+	.guardedcast a0 mechanical, no refusal
+	.guardedcast a1 line 62 becomes (TComponent(GetOwner) as IDemoGagePortSurface).Log.Add('g');
+	.guardelsewhere r0 refused: receiver-unknown, naming the missing guard
+	.kg0 mechanical, no refusal
+	.kg1 the hand-over step names GetLog as reused, not declared
+	.kg2 positive control: the clean pair (no kept getter) carries no such clause
+	.pc0 clean pair: mechanical, no refusal
+	.s0 the platform library was copied into the scratch dir
+	.unguardedas a0 mechanical, no refusal
+	.unguardedas a1 line 52 becomes with AsDemoGagePortSurface(GetOwner) do
+	.z1 the real library DBs are unchanged (size + mtime)
+@TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck
+	.castinherited r0 refused: type-cast (`Name`)
+	.castinherited r1 the refusal names line 60
+	.castmember a0 mechanical, no refusal
+	.castmember a1 line 60 becomes (TComponent(Sender) as IDemoGagePortSurface).Log.Add('cast');
+	.castmember a2 the plan states the EIntfCastError behaviour change for the hard cast (line 60)
+	.castmethod r0 refused: type-cast (`ReadGage`)
+	.castmethod r1 the refusal names line 60
+	.castnil r0 refused: type-cast (casts to `TDemoGagePort`)
+	.castnil r1 the refusal names line 60
+	.castowner a0 mechanical, no refusal
+	.castowner a1 line 52 becomes (Owner as IDemoGagePortSurface).Log.Add('attach cast');
+	.castowner a2 the plan states the EIntfCastError behaviour change for the hard cast (line 52)
+	.castunknownrecv r0 refused: receiver-unknown (`GetOwner`)
+	.castunknownrecv r1 the refusal names line 60
+	.castwith r0 refused: type-cast (casts to `TDemoGagePort`)
+	.castwith r1 the refusal names line 60
+	.castwrite a0 mechanical, no refusal
+	.castwrite a1 line 60 becomes (TComponent(Sender) as IDemoGagePortSurface).LastGage := 0;
+	.castwrite a2 the plan states the EIntfCastError behaviour change for the hard cast (line 60)
+	.castwrite a3 the plan carries: property LastGage: Integer read GetLastGage write SetLastGage;
+	.pc0 clean pair: mechanical, no refusal
+	.s0 the platform library was copied into the scratch dir
+	.z1 the real library DBs are unchanged (size + mtime)
+@TDLT4fs11CyclefixInstmethodTest.T1InstmethodCheck
+	.a1 mechanical by member hand-over
+	.a2 the leaf interface declares the three methods, signatures verbatim, directives dropped
+	.a3 the prose names the carried methods
+	.a4 no getter for a method (no GetMark / GetTouch / GetReset / GetGetNamePath)
+	.a5 the follower applies cycle 1 (exit 0)
+	.a6 the class keeps its methods and directives, and implements the interface
+	.a7 no cycle remains after a re-index
+	.b1 a call through the class name stays refused: class-method
+	.c1 refused: class-method (line 67 calls `Stamp`, a class method of `TDemoGagePort`)
+	.d1 refused: with-member (`Mark` at line 67 names a member of `TDemoGagePort`)
+	.e1 refused: signature-in-cycle (names `TDemoGageUnit`, declared in `demogageport`)
+	.f1 refused: class-method (line 68 names the method `Touch` without calling it)
+@TDLT4fs11CyclefixMetaclassInitorderTest.T1MetainitCheck
+	.a.0 the plan is not empty
+	.a.1 recipe: metaclass hand-over
+	.a.2 the proof line is printed
+	.a.3 the pass step says the initialization reaches the calls
+	.a.4 no "Checked: its own initialization section makes none" sentence
+	.a.5 Fix it is mechanical
+	.a.6 edge choice says metaclass hand-over
+	.a.7 Fix it cuts line says metaclass hand-over
+	.a.8 no routine-call inversion label on the metaclass edge
+	.b.1 the edge mia -> mib is refused init-order
+	.b.2 no proof line
+@TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck
+	.a0 demo indexed
+	.a1 cycles --plan exit 0
+	.a10 the code of DemoUIConnect no longer names DemoGagePort or TDemoGagePort
+	.a11 re-indexed
+	.a12 `cycles` prints 2 groups, [4] and [3], as the plan predicts
+	.a13 the demo plan names the exception change of `as` (EInvalidCast -> EIntfCastError)
+	.a2 Steps 3-4 of cycle 2 equal the oracle (code lines; GUID by pattern)
+	.a2c positive control: a one-line oracle change is detected
+	.a3 the GUID is MD5(`DemoGagePort.Untangle.IDemoGagePortSurface`) as {8-4-4-4-12}
+	.a4 the plan of cycle 2 is mechanical, no refusal (plan dump)
+	.a5 line 57 (Sender: TObject) is cast through TComponent
+	.a6 line 49 (Owner: TComponent) is cast as is
+	.a7 the follower applies cycle 2 (exit 0)
+	.a8 DemoGagePort.Untangle carries the interface with read-only properties
+	.a9 TDemoGagePort implements it (heritage + getter bodies)
+	.b1 (B1) mechanical: the write becomes a read/write property with a setter (run_cyclefix_b1_memberwrite.ps1)
+	.b2 positive control: without the write the same pair IS cut by R2 (leaf created)
+	.b3 the follower applies it (exit 0)
+	.b4 re-indexed
+	.b5 no cycle remains
+	.c1 refused: class-method, naming ClassName
+	.d1 Step 3: DemoGagePort.Untangle already exists and receives the interface; no new unit
+	.d2 the interface goes after line 11 (TDemoGageUnit), inside its type block
+	.d3 the leaf gains System.Classes in a new interface uses clause
+	.d4 the follower applies it (exit 0); no second leaf
+	.d5 re-indexed
+	.d6 no cycle remains
+	.e1 one insert after `interface`, led by the new uses clause, then `type` and the interface
+	.e2 the follower applies it (exit 0)
+	.e3 re-indexed
+	.e4 no cycle remains
+	.f1 refused: class-method (line 65 calls `Stamp`, a class method of `TDemoGagePort`)
+	.f10 refused: duplicate-identifier (`TDemoGagePort` already declares `GetLog`)
+	.f12 refused: manual-edit (the heritage of `TDemoGagePort` is not on its declaration line)
+	.f13 refused: no-iinterface (no ancestor of `TDemoGagePort` implements IInterface)
+	.f14 refused: ref-counted (descends from `TInterfacedObject`, which counts references)
+	.f15 refused: receiver-unknown (the static type of `GetOwner`)
+	.f16c1 (C1) the cast-unseen walk continues past the cycle ancestor: cut, no cast-unseen
+	.f16c1 (C1) the receiver is cast through TComponent, never through TDemoGageBase (a class of the cycle)
+	.f17 refused: with-member (`Free` is a method of the library ancestor `TObject`)
+	.f18 refused: ancestry-unknown (the ancestry of `TDemoGagePort` stops at `TComponent`)
+	.f19 refused: leaf-uses-cycle (`TDemoGageUnit`, the type of `TDemoGagePort.GageUnit`, is declared in `demogageport`)
+	.f2 refused: construction (line 52 constructs `TDemoGagePort`)
+	.f20 refused: type-unresolved (which unit declares `TNoSuchGauge`)
+	.f21 refused: edge-still-used (still uses `DemoGagePort`: `LastGage`)
+	.f22 refused: leaf-uses-cycle (`TDemoGageInfo.TKind`, the type of `TDemoGagePort.Kind`, is declared in `demogageport`)
+	.f23 a nested member type declared OUTSIDE the cycle: cut, the leaf uses its owner unit DemoGageKinds (never `uses TDemoGageInfo`)
+	.f24 refused: exception-semantics (line 51 casts with `as TDemoGagePort` without an `is` guard)
+	.f24h EInvalidCast handled, unguarded `as`: cut through AsDemoGagePortSurface
+	.f25 control for f24: EInvalidCast handled, but every `as` follows its `is` guard -- still cut
+	.f26 a dotted unit-qualified signature type `System.Classes.TStrings`: cut, the leaf uses System.Classes (never `uses System`)
+	.f26n a dotted type the library does not declare: cut, the leaf uses System.Classes via the uses entry `Classes` (never `uses System`)
+	.f26x --library-db none, a parameter receiver: cut, the leaf uses System.Classes (never `uses System`)
+	.f27 a type of a dotted PROJECT unit `DemoGage.Kinds.TGageScale` (whole dotted prefix is a project stem): cut, the leaf uses DemoGage.Kinds (never `uses DemoGage`)
+	.f28 an unresolvable dotted type `System.NoSuchUnit.TNoSuchGauge`: refused unresolved-qualified-type
+	.f29 DCC_Namespace=MyCo: `MyCo.Classes.TNoSuchInClasses` (uses Classes) is the unit MyCo.Classes: cut, the leaf uses it
+	.f29c control: the same without MyCo in DCC_Namespace is refused (MyCo is no unit scope)
+	.f3 refused: class-ref (passes the class `TDemoGagePort` as a value)
+	.f30 DCC_Namespace=MyCo: an unresolvable `MyCo.NoSuchUnit.TNoSuchGauge` refuses unresolved-qualified-type
+	.f4 refused: type-decl (declares something of type `TDemoGagePort`)
+	.f5 refused: type-cast (casts to `TDemoGagePort`)
+	.f6 refused: other-ref (uses `GDemoGageCount`)
+	.f7 refused: with-member (`Free` is a method of the library ancestor)
+	.f8 refused: qualified-ref (names `TDemoGagePort` qualified by its unit)
+	.f8b refused: qualified-ref (names `TDemoGagePort` qualified by its unit)
+	.f9 refused: member-unsupported (`TDemoGagePort.Lines` is an indexed property this plan cannot carry)
+	.g0 a fresh demo copy indexed
+	.g1 with the stub library cycle 2 is refused, not cut (the library is what makes it mechanical)
+	.h1 an explicit --library-db that does not exist: exit 2, ERROR
+	.i1 `--library-db none`: exit 0, the note says no library, no "reads class ancestry from" line
+	.i2 and cycle 2 is refused, as without a library
+	.i3 control: with a library given the note names it
+	.s0 the platform library was copied into the scratch dir
+	.s1 a stub library (one empty unit) was indexed
+	.z1 the real library DBs are unchanged (size + mtime)
+@TDLT4fs11DocapplyY10ReindexFactsTest.T1ReindexFactsCheck
+	.CONTROL the apply edited (shifted) uLib.pas
+	.FACTS complexity survives the in-process --reindex
+	.FIXED a dry run right after has nothing to document
+	.setup: document --apply --reindex ran
+	.setup: index built
+	.setup: plain index computes the complexity
+@TDLT4fs11DocapplyY10SharedConvergeTest.T1SharedConvergeCheck
+	.CONTROL the unmarked unit still demotes it (no summary from the comment)
+	.CONVERGE ToolOne dry run has nothing to document
+	.CONVERGE ToolTwo dry run has nothing to document
+	.SUMMARY the shared unit carries the harvested summary
+	.setup: ToolOne index built
+	.setup: ToolTwo index built
+@TDLT4fs11DocapplyY9ExcluderootsTest.T1ExcludeRootsCheck
+	.ABS --apply leaves the vendored file byte-identical
+	.CONTROL uApp.pas received engine output
+	.OPTIN dry run lists the vendored file
+	.REL --apply leaves the vendored file byte-identical
+	.REL dry run does not list the vendored file
+	.REL dry run names the skipped root
+	.setup: index built
+	.setup: the vendored unit is indexed (exclusion is a real decision)
+@TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck
+	.a genuinely dead marker (line <*>) IS still reported unused
+	.after allow --fix-line <reported line>, the finding is SUPPRESSED
+	.all four fixture lines located
+	.and no review-marker-stale appeared
+	.and no review-marker-unused appeared
+	.exactly one finding survives
+	.exactly one marker is reported unused
+	.fixture indexed
+	.nor is the anchor line (<*>)
+	.nor the single-line marker (<*>)
+	.single-line statement (line <*>) is suppressed
+	.the fixture really is a WRAPPED statement (anchor line has no ";")
+	.the wrapped concat fires before annotation
+	.the wrapped statement's marker (line <*>) is NOT called unused
+	.unmarked statement (line <*>) STILL fires
+	.wrapped statement (anchor <*>, marker <*>) is suppressed
+@TDLT4fs11PathSeparatorGuardTest.T1PathSeparatorCheck
+	.no directory variable is concatenated without a trailing separator
+	.no platform dir literal is concatenated without its separator
+	.source files scanned
+@TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck
+	.P1 CONTROL library DB: info remedy keeps the `<dir>` form
+	.P1b CONTROL library DB: the stderr note keeps the `<dir>` form
+	.P2 the advised project command exits 0
+	.P2b and clears the owed verdict
+	.T1 project DB: info remedy names `index --project`
+	.T1b project DB: info remedy never names `index <dir>`
+	.T1c project DB: info remedy names the real DB path
+	.T2 project DB: the stderr note names `index --project ... --resolve-only`
+	.T2b project DB: the stderr note never names `index <dir>`
+	.V both fixture indexes were built
+	.V project DB: info says resolve-owed
+	.V project DB: the stderr resolver note fires

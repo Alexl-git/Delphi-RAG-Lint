@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250Dprlessrules25NoticeTest.V250Dprlessrules25Check
+	.a1 folder index: the console names unit-used-by-no-unit as NOT RUN
+	.a2 folder index: the note names the other two program-file rules too
+	.a3 folder index: the note says why (no program file)
+	.a4 folder index: the summary line counts the rules not run
+	.a5 folder index --json: one program-file-rules-not-run row naming the rules
+	.a6 --rule narrows the wanted set: only the asked rule is named
+	.a7 control: a run that wants none of them prints no program-file note
+	.b0 control: the project index built
+	.b1 project index: no program-file note
+	.b2 project index --json: no program-file-rules-not-run row
+	.b3 positive control: unit-used-by-no-unit RUNS on the project index and fires on the unit only the .dpr lists

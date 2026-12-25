@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250ProfileCert26Test.V250ProfileCert26Check
+	.cert: a dropped dead-code rule is not entered
+	.cert: a dropped type-aware rule is not entered
+	.cert: a kept dead-code rule is entered
+	.cert: a kept type-aware rule is entered
+	.cert: same findings as the default run for its rules
+	.control: the default run enters that dead-code rule
+	.control: the default run enters that type-aware rule
+	.index exit 0

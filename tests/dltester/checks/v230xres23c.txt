@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV230Xres23cLibCast.MemberBinds
+	.cast head of a chain
+	.cast of a library subscript
+	.cast of a subscript, one step further
+	.cast to a lower-case-prefixed library class
+	.chain step 2
+	.chain step 3 into the RTL
+	.chain step 4
+	.control: conventional library cast
+	.control: project cast
+	.control: variable of the library type
+	.control: variable, one step further
+	.one step after the cast
+@TDLV230Xres23cLibCast.UndeclaredMemberStaysUnbound
+	.cast head no library declares
+	.member the cast type lacks

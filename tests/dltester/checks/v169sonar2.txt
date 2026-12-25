@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV169Sonar2Test.CleartextProtocolFiresOnMarkedLines
+TDLTV169Sonar2Test.EmptyDbPasswordFiresOnMarkedLines
+TDLTV169Sonar2Test.EveryRuleHasASonarLabel
+TDLTV169Sonar2Test.EverySecurityLabelHasOwasp
+TDLTV169Sonar2Test.FixturesHaveMarkedLines
+TDLTV169Sonar2Test.LabelEntriesAreRulesAndSorted
+TDLTV169Sonar2Test.ProcessBareExeNameFiresOnMarkedLines

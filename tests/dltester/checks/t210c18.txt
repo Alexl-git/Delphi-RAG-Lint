@@ -1,0 +1,73 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT210c18V152Gate2FixersTest.T1V152Gate2FixersCheck
+	.E1 --db only (the DB's project), dirty: exit 1, REFUSED (dirty-baseline), nothing written
+	.E2 no --project, clean: exit 0, helper written, note names NarrowParam.dproj
+	.E3 the fix breaks the build (E2004 in build 2): exit 1, rolled back, the source is byte-identical
+	.E4 control: --no-compile-gate writes unbuilt (exit 0, helper written)
+	.E5 no project builds the unit: exit 2, REFUSED (no-project), nothing written
+	.X1 no --project, dirty project: exit 1, REFUSED (dirty-baseline), nothing written
+	.X2 no --project, clean project: exit 0, extracted, .BCK backup, note names NarrowParam.dproj
+	.X3 the fix breaks the build (E2004 in build 2): exit 1, rolled back, the source is byte-identical
+	.X4 no project builds the unit: exit 2, REFUSED (no-project), nothing written
+	.X5 control: --no-compile-gate writes unbuilt (exit 0, extracted)
+	.X6 control: explicit --project, dirty: exit 1, REFUSED (dirty-baseline)
+@TDLT210c18V152PtwTest.T1V152PtwCheck
+	.A1 lint-all --rule: exactly the FIRE lines
+	.A1 lint-all silent: dfm-bound twin PtwForm.pas:16
+	.A1 lint-all silent: implements-interface twin PtwUse.pas:43
+	.A1 lint-all silent: outside-roots twin PtwLib.pas:12
+	.A1 lint-all silent: published-routine twin PtwForm.pas:14
+	.A1 lint-all silent: routine-as-value twin PtwUse.pas:27
+	.A1 lint-all silent: routine-as-value twin PtwUse.pas:47
+	.A1 lint-all silent: virtual-routine twin PtwUse.pas:33
+	.A1 lint-all silent: virtual-routine twin PtwUse.pas:38
+	.A2 lint-project --rule: exactly the FIRE lines
+	.A2 lint-project silent: dfm-bound twin PtwForm.pas:16
+	.A2 lint-project silent: implements-interface twin PtwUse.pas:43
+	.A2 lint-project silent: outside-roots twin PtwLib.pas:12
+	.A2 lint-project silent: published-routine twin PtwForm.pas:14
+	.A2 lint-project silent: routine-as-value twin PtwUse.pas:27
+	.A2 lint-project silent: routine-as-value twin PtwUse.pas:47
+	.A2 lint-project silent: virtual-routine twin PtwUse.pas:33
+	.A2 lint-project silent: virtual-routine twin PtwUse.pas:38
+	.A3 control: an ad-hoc (unanchored) index reports PtwLib
+	.A4 plain lint-all: ON by default
+	.A5 plain lint-project: ON by default
+	.A6 default ON
+	.A6 fixable
+	.A6 rules --json has the row
+	.A6 severity warning
+	.A7 findings are warnings
+	.B1 PtwBase joins the uses clause
+	.B1 the declaration says TMid
+	.B1 the gate did not refuse
+	.B1 the implementation header says TMid
+	.B2 only that finding: FreeMid keeps TLeaf
+	.B2 the file changed at all
+	.B3 independent msbuild of the fixed project
+	.B4 ViaMid no longer fires
+	.B4 control: FreeMid and PubFree still fire
+	.B4 every SILENT twin stays silent
+	.B5 a fix on a SILENT line (virtual) writes nothing
+	.B6 fix-all: FreeMid narrowed too
+	.B6 fix-all: PtwBase named once in the interface uses
+	.B6 fix-all: the virtual twin untouched
+	.B6 the project still builds
+	.C0 control: the fixture holds FIRE and SILENT twins
+	.C1 control: the index exists
+@TDLT210c18V152RenresTest.T1V152RenresCheck
+	.a1 --col 25: refused [column-ambiguous]; not proved
+	.a1b no edit planned
+	.a2 --col 28 (b as bytes, Integer as characters): b planned at L8:C26 L14:C25 L16:C21
+	.a2b a is not planned
+	.a3 control, ASCII line: b planned in declaration, header and body
+	.a4 a character column whose byte reading names nothing: a planned
+	.l1 FrMain.dfm:24 list item: no [dfm-name-unbound]
+	.l1b FrMain.dfm:24 list item is an edit
+	.l2 FrKid.dfm one-line list item is an edit, not refused
+	.l3 control: the frame's own list item is neither edited nor refused
+	.l4 control: FrMain.dfm:26 `FrmMain.BtnGo` item still refuses [dfm-name-unbound]
+	.t1 the gated rename applied: exit 0
+	.t2 both builds outlasted the 10 s progress line (the control: the sleep happened)
+	.t3 no silence longer than 12 s (the plugin kills after 60 s of no output and no CPU)

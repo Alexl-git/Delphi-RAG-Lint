@@ -73,6 +73,17 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
 
 `areas\selftest\DLT.SelfTest.AreaReg.pas` (category selftest): an area folder that declares a fixture must have its `DLT.Area.*` unit listed in `DLTester1.dpr`; every fixture unit of an area folder must be named in its area unit; and in a full run (no filter, exe mode) every area folder must have run at least one test, unless `AREAREG-ALLOW.tsv` lists it with a reason. Without these a folder or fixture that is not wired in is silently found 0 times. Data-only folders (PARITY.tsv ...) are not areas.
 
+## The lists of check names
+
+`tests\dltester\checks\<category>.txt` holds the name of every check of a category. After a run of whole categories
+`DLBattery.exe` compares what ran with the lists: a listed check that did not run is red ("Lost"), a check that is in no
+list is a NOTE. After you add, rename or remove a test on purpose, build and run `DLBattery.exe run --update-checks`: it runs
+no test, prints every added and removed name and rewrites the lists; commit them with the test. The names come from the
+tester itself (`DLTester1.exe --list-checks <file>`). Rules: `battery\README.md`.
+
+A preprocessor oracle is used by category `misc` only. Without it those tests are skipped with that reason; when
+`DRAGLINT_PP_ORACLE` names a folder without one they are red. The run and the battery report count skips by reason.
+
 ## Rule-disable hook (ABSCTRL26)
 
 A test that asserts "finding X is absent" passes as well when the rule is off or broken. `DLTESTER_RULES_OFF=<id1,id2,...>` makes every `lint` / `lint-all` call (in-process, `TDLEngine` exe mode, and a `drag-lint*` child of `TDLProcess.Run` / `RunStdIn`) carry `--disable <ids>` (merged into an existing `--disable`); other verbs and non-engine children are untouched (`TDLProcess.WithRulesOff`, pinned by `DLT.SelfTest.RulesOff`). Run an area with the rules it tests switched off: it must go RED (its positive controls fail); an area that stays green is vacuous or does not depend on a rule. The area-to-rules map and the measured red counts are `parity\absence-controls.tsv`. Not set in any normal run; calls that bypass `TDLProcess` (a hand-made CreateProcess, `TDLAsyncProcess`) are not covered.

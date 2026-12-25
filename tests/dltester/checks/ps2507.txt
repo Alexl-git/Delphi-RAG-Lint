@@ -1,0 +1,21 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2507CastShutdownTest.TPs2507CastShutdownCheck
+	.RESULT
+	.narrow-param
+	.redundant-cast
+@TDLPs2507CycLoaderGateTest.TPs2507CycLoaderGateCheck
+	.l0
+	.l1
+	.l2
+	.l3
+@TDLPs2507ProxyShutdownTest.TPs2507ProxyShutdownCheck
+	(a) plain relay: exit 0 after shutdown + exit
+	(a) stderr names the child's exit code
+	(b) --merge-hover: exit 0 after shutdown + exit
+	(c) control: no shutdown -> the child's 42 is relayed
+	(d) control: "shutdown" in a didOpen text -> still 42
+	(e) every client frame reaches the child unchanged
+	(f) real DelphiLSP, no config: exit 0 in every round
+	.LspStubServer.exe built
+	.run_v1523_PROXY_shutdown: PASS

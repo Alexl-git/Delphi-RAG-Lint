@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240LspChainsOwnerScreenTest.T1_EnclosingCtorAnswerIsRefused
+TDLV240LspChainsOwnerScreenTest.T2_HelperAndUntypedAnswersAreKept
+TDLV240LspChainsOwnerScreenTest.T3_ExternalBoundSiteKeepsItsBinding
+TDLV240LspChainsOwnerScreenTest.T4_NonDescendantAnswerIsRefused
+TDLV240LspChainsOwnerScreenTest.T5_DescendantAnswerIsKept
+TDLV240LspChainsSitesTest.T1_DoubtfulSkipsForInRefs
+TDLV240LspChainsSitesTest.T2_ChainsAddsTypedUnboundChains
+TDLV240LspChainsSitesTest.T3_SitesFileReportsItsClass

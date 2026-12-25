@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV170VerifyEditTest.V10_SettingsOlderThanTheProject
+TDLV170VerifyEditTest.V1_CleanEdit
+TDLV170VerifyEditTest.V2_ErrorInTheEditedUnit
+TDLV170VerifyEditTest.V3_ErrorOnlyInDependants
+TDLV170VerifyEditTest.V4_ErrorInAnIndirectDependant
+TDLV170VerifyEditTest.V5_NoIndexIsIncomplete
+TDLV170VerifyEditTest.V6_NoSettingsFile
+TDLV170VerifyEditTest.V7_Timeout
+TDLV170VerifyEditTest.V8_MoreDependantsThanTheLimit
+TDLV170VerifyEditTest.V9_BufferBeforeTheWrite
+TDLV170VerifyEditTest.W1_WarmSession
+TDLV170VerifyEditTest.W2_WarmSessionSeesOtherChangedUnits
+TDLV170VerifyEditTest.X1_ServerDies
+TDLV170VerifyEditTest.X2_TextOutput
+TDLV170VerifyEditTest.Y1_OkSaysWhatWasNotChecked
+TDLV170VerifyEditTest.Y2_NoneAndUnknownAreDifferent

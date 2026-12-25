@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169ChartReportAnalysisTest.DotFolderMap
+TDLV169ChartReportAnalysisTest.GodNodesRankedDistinct
+TDLV169ChartReportAnalysisTest.GodUnits
+TDLV169ChartReportAnalysisTest.JsonShape
+TDLV169ChartReportAnalysisTest.Roles
+TDLV169ChartReportAnalysisTest.SurprisesReasonsAndGuards
+TDLV169ChartReportAnalysisTest.TextSectionsAndCap
+TDLV169ChartReportAnalysisTest.ThresholdFloor
+TDLV169ChartReportAnalysisTest.ThresholdSigma
+TDLV169ChartReportVerbTest.DotMap
+TDLV169ChartReportVerbTest.JsonAgainstFlow
+TDLV169ChartReportVerbTest.JsonGodNodeStubExcluded
+TDLV169ChartReportVerbTest.RenderBundle
+TDLV169ChartReportVerbTest.TextBlocks
+TDLV169ChartReportVerbTest.UsageErrors
+TDLV169ChartReportVerbTest.UsesWithoutInClauseAreOwn

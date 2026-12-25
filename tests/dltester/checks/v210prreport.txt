@@ -1,0 +1,28 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLPrBuilderTest.CoverageGate
+TDLPrBuilderTest.FixedNeedsThePreviousBundle
+TDLPrBuilderTest.FormatNames
+TDLPrBuilderTest.GhSampleLinesArePinned
+TDLPrBuilderTest.GitLabEmptyAndEscaping
+TDLPrBuilderTest.GitLabFingerprintsAreStable
+TDLPrBuilderTest.GitLabSamplePipelineIsPinned
+TDLPrBuilderTest.GitLabSchemaFields
+TDLPrBuilderTest.GoldenCoverageLine
+TDLPrBuilderTest.GoldenGitHub
+TDLPrBuilderTest.GoldenGitLab
+TDLPrBuilderTest.GoldenMarkdown
+TDLPrBuilderTest.GoldenNothingNew
+TDLPrBuilderTest.ListIsCapped
+TDLPrBuilderTest.MarkerLine
+TDLPrBuilderTest.MessageIsEscaped
+TDLPrBuilderTest.MovedFindingIsNotNew
+TDLPrBuilderTest.OnlyOpenFindingsOnChangedLines
+TDLPrBuilderTest.StatusFollowsFailOn
+TDLPrVerbTest.FixedFindings
+TDLPrVerbTest.FormatGitHub
+TDLPrVerbTest.FormatGitLab
+TDLPrVerbTest.MovedCodeReportsNothingNew
+TDLPrVerbTest.NewCodeCoverageGate
+TDLPrVerbTest.NewFindingsAndStatus
+TDLPrVerbTest.Refusals

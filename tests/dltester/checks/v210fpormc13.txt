@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV210fpormc13UnusedParamEventTest.T1UnusedParamEventCheck
+	.B1: OnUpdateRecord := Ctx.HandleUpd keeps HandleUpd silent
+	.B2: FOnDone := Ctx.HandleDone keeps HandleDone silent
+	.C1: N := Ctx.Probe (not an event) still reports AUnused
+	.C2: Plain(A, B) still reports exactly B
+	.Driver has no parameters

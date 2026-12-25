@@ -40,10 +40,10 @@ type
     [Test] procedure T5_AvMidRunStaysIncomplete;
     /// <summary>LSPINCOMPLETE24: the first hover of the session is answered -32800 "Request removed" (DelphiLSP 13.2 drops it
     /// while it loads the project): the site is asked once more and answered, so the run is COMPLETE, exit 0, error 0, retried 1.</summary>
-    [Test] [Category('v220lsps1t,v240lspincomplete24')] procedure T6_CancelledFirstHoverIsRetried;
+    [Test] [Category('v220lsps1t')] procedure T6_CancelledFirstHoverIsRetried;
     /// <summary>LSPINCOMPLETE24: every hover answers an error ("Server not responding"), the retry too: INCOMPLETE, exit 3,
     /// error 3, retried 3, and stderr names each lost site (file(line,col)) with DelphiLSP's reason.</summary>
-    [Test] [Category('v220lsps1t,v240lspincomplete24')] procedure T7_PersistentErrorNamesTheSites;
+    [Test] [Category('v220lsps1t')] procedure T7_PersistentErrorNamesTheSites;
   end;
 
 implementation

@@ -1,0 +1,47 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck
+	.A1 caption drift: field label and column caption (CODE excepted, REGION / QTY same, ID label = field name)
+	.A1 position: Caption line of the column
+	.A1 position: DisplayLabel line of qryCustNAME
+	.A14 position: UpdateTableName line
+	.A14 update table drift: qryBad (CUSTOMER vs grid ORDERS); qryOrders ORDERS, qryCust no grid rows silent
+	.A2 grid column unknown: unread NEWCOL and recorded BADCOL (ORDER_NO / NOTAB / QTY / REF known)
+	.A2 position: DataBinding.FieldName line
+	.A3 persistent field unknown: GONE (CALCX calculated, lookups, unresolved datasets silent)
+	.A3 position: FieldName line
+	.A4 position: Required absent -> the component line
+	.A4 required not honoured: NAME (ID has a sequence, REGION Required, CODE nullable)
+	.A5 position: Properties.MaxLength line
+	.A5 position: Size line
+	.A5 size drift: field Size 20 vs 40 and column MaxLength 10 vs 12 (CODE, REGION, REFOK equal)
+	.F1 nine findings, each with the dfm file and a message
+	.G1 CheckProject, default config: only the three ON rules are computed (size 2, caption 2, grid-column as found), none of the three OFF rules
+	.G2 CheckProject --enable repo-caption-drift: caption drift (2) + size drift (2)
+	.G3 CheckProject --rule repo-update-table-drift: the OFF rule named by --rule is computed, nothing else
+	.L1 plain lint-all: 0 findings of the three OFF repo DFM rules
+	.L2 plain lint-all: repo-size-drift (ON) still reports its 2 findings
+	.L3 lint-all --enable repo-caption-drift: it reports (positive control for L1)
+	.L4 lint-all --rule repo-update-table-drift: an OFF rule named by --rule reports
+	.N1 --rule narrows to one rule
+	.P1 A1: repository label = the DFM label -> qryCustNAME gone; CODE (exception moved away) now drifts
+	.P2 A4: NAME nullable in the repository -> no finding
+	.P3 A5: CHAR_LENGTH 20 = Size 20 -> only the column REF remains
+	.P4 A3: CODE is gone from the repository -> qryCustCODE is now unknown too
+	.P5 A2: QTY is gone from the repository -> the QTY column is unknown too
+	.P6 A14: no DL_DATASETS_INFO row for ORDERS -> silent
+	.P7 A14: qryOrders UpdateTableName INVOICE vs grid rows ORDERS -> a second finding appears
+	.S1 no repository configured: silent (facts nil, no finding)
+	.T0 fixture indexed
+	.T1 repository found
+@TDLV240ps2405V164R2RepolookupTest.T1V164R2RepolookupCheck
+	.G1 default config: both rules OFF -> nothing computed, nothing reported
+	.G2 --enable repo-lookup-dataset-missing only: the drift rule stays uncomputed
+	.G3 --rule repo-lookup-keyfields-drift, default config: the named OFF rule is computed
+	.P1 without the DL_EXCEPTIONS row the EXC drift fires (the exception silenced it)
+	.P2 with a dsGone component declared the missing-dataset finding is gone, the drifts stay
+	.P3 --rule narrows to repo-lookup-dataset-missing
+	.P4 --rule narrows to repo-lookup-keyfields-drift
+	.P5 no repository configured: silent
+	.T0 fixture indexed
+	.T1 exactly the 3 drifts and the missing dataset (every CONTROL field silent)

@@ -1,0 +1,20 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250Fpfix258DocMarkerTest.V250Fpfix258Check
+	.d1 [Setup] method: silent
+	.d2 [TearDown] method: silent
+	.d3 [Test] method on its own line: silent
+	.d4 [Test, TestCase(..)] on the method line: silent
+	.d5 positive control: undocumented public helper of the fixture fires
+	.d6 positive control: public method of a non-fixture class fires
+	.m1 lane tag then a recent date: silent
+	.m2 positive control: lane tag with no date (`REVIEWED TAG-1:`) is reported
+	.m3 control: stamp without a tag, recent: silent
+	.m4 positive control: no stamp at all is reported
+	.m5 lane tag then a 400-day date: reported as expired (the date is read through the tag)
+	.m6 ReviewStamp: lane tag + today is current
+	.m7 ReviewStamp: two words before the date stay malformed
+	.m8 WithoutReviewStamp drops a tagged stamp and its separator (re-hash is not a re-review)
+	.m9 control: WithoutReviewStamp leaves `REVIEWED TAG-1: why` (no date) untouched
+	.r1 folder index with no .dpr: dl:ok unit-used-by-no-unit is not reported unused
+	.r2 positive control: a dl:ok for a rule that runs and does not fire is still reported unused

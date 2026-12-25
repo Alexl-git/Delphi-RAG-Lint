@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2604bBusyBeatTest.T1BusyBeatCheck
+	.BB1 advancing beat naming the DB: the victim waits the hold out (exit 0, no lock error)
+	.BB2 frozen beat: the victim gives up before the hold ends
+	.BB3 no heartbeat: fixed timeout kept (gives up early)
+	.BB4 advancing beat on ANOTHER db is not a holder: gives up
+	.BB5 a real index publishes writing=<its db> when asked
+	.BB6 without the writing argument the reply has no writing= field

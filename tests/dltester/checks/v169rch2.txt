@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV169RcH2RulesTest.T1RcH2Check
+	.index of the fixtures exits 0
+	.rules lists setlength-uninitialized-read (bug-patterns, warning, enabled=false)
+	.rules lists thread-writes-global-unlocked (bug-patterns, warning, enabled=false)
+	.setlength-uninitialized-read: OFF by default (lint --db, no config, reports 0)
+	.setlength-uninitialized-read: every FIRE line reports
+	.setlength-uninitialized-read: fixture has FIRE and NEAR-MISS lines
+	.setlength-uninitialized-read: nothing else reports (NEAR-MISS lines silent)
+	.setlength-uninitialized-read: without --db reports 0 (declared types come from the index)
+	.thread-writes-global-unlocked: OFF by default (lint --db, no config, reports 0)
+	.thread-writes-global-unlocked: every FIRE line reports
+	.thread-writes-global-unlocked: fixture has FIRE and NEAR-MISS lines
+	.thread-writes-global-unlocked: nothing else reports (NEAR-MISS lines silent)
+	.thread-writes-global-unlocked: without --db reports 0 (declared types come from the index)

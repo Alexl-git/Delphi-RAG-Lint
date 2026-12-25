@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV240purityg24MemoCacheTest.V240purityg24Check
+	.index
+	.sesc_interface_memo_fires
+	.sesc_memo_chain_silent
+	.sesc_memo_silent
+	.sesc_private_counter_fires
+	.sesc_shared_global_fires
+	.sum_interface_memo_global
+	.sum_memo_chain_not_global
+	.sum_memo_threadvar_not_global
+	.sum_private_counter_global
+	.sum_shared_global_global

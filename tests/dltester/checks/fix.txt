@@ -1,0 +1,428 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLFixAncestryTest.BaseEdgeResolvedClass
+TDLFixAncestryTest.ChildDescendsGrand
+TDLFixAncestryTest.ChildHasBase
+TDLFixAncestryTest.ChildHasGrand
+TDLFixAncestryTest.ChildHasIBase
+TDLFixAncestryTest.ChildImplementsIBase
+TDLFixAncestryTest.ChildNotUnrelated
+TDLFixAncestryTest.GrandHasNone
+TDLFixAncestryTest.IChildHasIBase
+TDLFixAppliedAccountingTest.ApplyApplied
+TDLFixAppliedAccountingTest.ApplyNotPreview
+TDLFixAppliedAccountingTest.NoEditFindingPresent
+TDLFixAppliedAccountingTest.NoEditNotApplied
+TDLFixAppliedAccountingTest.NoEditNotFixable
+TDLFixAppliedAccountingTest.OffLineApplied
+TDLFixAppliedAccountingTest.OffLineFindingPresent
+TDLFixAppliedAccountingTest.OffLineFixtureHasNoSysUtils
+TDLFixAppliedAccountingTest.OffLineFreeAndNilInserted
+@TDLFixAppliedAccountingTest.OffLineRuleApplied
+	.begin-end-pair-not-in-finally
+	.create-inside-try
+	.doc-orphan-block
+	.field-by-name-in-loop
+	.swap-without-temp
+	.unprotected-object-free
+TDLFixAppliedAccountingTest.OffLineSysUtilsAdded
+TDLFixAppliedAccountingTest.PreviewFindingPresent
+TDLFixAppliedAccountingTest.PreviewFixable
+TDLFixAppliedAccountingTest.PreviewFlag
+TDLFixAppliedAccountingTest.PreviewNotApplied
+@TDLFixDeclinesTest.DeclineCase
+	.bare-except/keep
+	.bare-except/nosysutils
+	.case-with-too-few-branches/keep
+	.code-after-exit/keep
+	.create-inside-try/keep
+	.criticalsection-not-released/keep
+	.dataset-open-without-close/keep
+	.duplicate-exception-handler/keep
+	.else-after-exit/inlinevar
+	.else-after-exit/keep
+	.field-by-name-in-loop/keep
+	.field-by-name-in-loop/optional-column
+	.field-free-without-nil/with_property
+	.float-equality-comparison/own-samevalue
+	.identical-then-else/inlinevar
+	.identical-then-else/keep
+	.ifthen-to-if-expression/char-array-branch
+	.index-loop-to-for-in/keep
+	.inherited-bare/event-handler
+	.method-could-be-static/dunitxattr
+	.outputdebugstring/nested
+	.overwrite-before-read/inlinevar
+	.overwrite-before-read/keep
+	.public-field/inc-dec-address
+	.public-field/sibling-declined
+	.redundant-continue-exit/keep
+	.swap-without-temp/keep
+	.unprotected-object-free/keep
+	.write-only-local/keep
+TDLFixExtractMethodTest.ApplyCompiles
+TDLFixExtractMethodTest.ApplyInsertedMethod
+TDLFixExtractMethodTest.ApplyNoBakWithNoBackup
+TDLFixExtractMethodTest.ApplyReplacedWithCall
+TDLFixExtractMethodTest.ApplyWritesBak
+TDLFixExtractMethodTest.DryRunMentionsName
+TDLFixExtractMethodTest.JsonFields
+TDLFixExtractMethodTest.JsonNonEmpty
+TDLFixExtractMethodTest.MultiVarCallerCall
+TDLFixExtractMethodTest.MultiVarCompiles
+TDLFixExtractMethodTest.MultiVarNewMethod
+TDLFixExtractMethodTest.MultiVarOrphanVarGone
+TDLFixExtractMethodTest.ReadAfterReason
+TDLFixExtractMethodTest.ReadAfterRefusesExit
+TDLFixExtractMethodTest.RefuseExit
+TDLFixExtractMethodTest.RefuseReason
+TDLFixExtractMethodTest.UsageErrorExit
+TDLFixFindUnitTest.AlreadyUsedReportsExitZero
+TDLFixFindUnitTest.ApplyAddedLib
+TDLFixFindUnitTest.ApplyKeptUsesShape
+TDLFixFindUnitTest.DryRunProposesLib
+TDLFixFindUnitTest.JsonNonEmpty
+TDLFixFindUnitTest.UnresolvedExitsOne
+@TDLFixFixturesTest.FixCase
+	.approx-constant/basic
+	.bare-except/basic
+	.begin-end-pair-not-in-finally/wrap
+	.boolean-assign-if/basic
+	.boolean-comparison-true/basic
+	.boolean-result-returned-directly/basic
+	.boolean-result-returned-directly/noterm
+	.case-same-branches/basic
+	.case-with-too-few-branches/basic
+	.classname-string-compare/uclsname
+	.code-after-exit/basic
+	.collapsible-if/basic
+	.collapsible-if/begin_end_body
+	.collection-modified-in-loop/forward
+	.commented-out-code/basic
+	.constructor-call-on-instance/basic
+	.copy-paste-assignment/basic
+	.create-inside-try/basic
+	.criticalsection-not-released/basic
+	.dataset-open-without-close/basic
+	.deprecated-rtl-function/basic
+	.destructor-not-nil-safe/basic
+	.destructor-without-override/basic
+	.doc-orphan-block/uorphan
+	.doc-param-not-in-signature/basic
+	.doc-param-not-in-signature/renamed
+	.double-dictionary-lookup/basic
+	.duplicate-exception-handler/basic
+	.else-after-exit/basic
+	.empty-conditional/basic
+	.empty-procedure-body/uempty
+	.enum-bare-read-scoped/basic
+	.exception-constructed-but-not-raised/basic
+	.field-by-name-in-loop/basic
+	.field-created-not-freed/dtor
+	.field-free-without-nil/basic
+	.firedac-open-execsql-mismatch/basic
+	.float-equality-comparison/aliasmath
+	.float-equality-comparison/basic
+	.freeandnil-on-interface/basic
+	.gettickcount-wraparound/basic
+	.identical-then-else/assign
+	.identical-then-else/basic
+	.identical-then-else/inlinevar
+	.identity-op/basic
+	.ifthen-both-branches/basic
+	.ifthen-to-if-expression/basic
+	.index-loop-to-for-in/basic
+	.inherited-bare/basic
+	.inline-on-large-routine/basic
+	.interface-without-guid/basic
+	.is-not-operator/basic
+	.length-zero-compare/basic
+	.line-too-long/doc_lines
+	.locale-sensitive-conversion/basic
+	.manual-inrange/basic
+	.manual-inrange/types
+	.method-could-be-static/ancestor
+	.method-could-be-static/basic
+	.misleading-indentation/basic
+	.mismatched-alloc-free/swap
+	.missing-const-param/ancestor
+	.missing-const-param/basic
+	.missing-inherited-ctor/basic
+	.missing-inherited-dtor/basic
+	.mixed-case-hex/basic
+	.multiple-statements-per-line/basic
+	.needless-exit/basic
+	.nil-comparison/basic
+	.nonminimal-bool/basic
+	.nonminimal-bool/membership
+	.not-comparison-precedence/basic
+	.not-in-precedence/basic
+	.off-by-one-count/basic
+	.outputdebugstring/basic
+	.overflow-before-widening/basic
+	.overwrite-before-read/basic
+	.param-name-mismatch/declines
+	.param-name-mismatch/rename
+	.pos-for-contains/basic
+	.pos-for-contains/nouses
+	.property-accessor-name/uaccessor
+	.public-field/basic
+	.public-field/noparams
+	.public-field/privlater
+	.public-field/varparam
+	.redundant-as-tobject/basic
+	.redundant-assigned-free/basic
+	.redundant-continue-exit/basic
+	.redundant-not-not/basic
+	.redundant-parentheses/basic
+	.reraise-loses-stack/basic
+	.reserved-word-casing/basic
+	.review-marker-placeholder-hash/basic
+	.review-marker-unused/basic
+	.self-assignment/basic
+	.stream-read-result-ignored/basic
+	.suboptimal-math/basic
+	.swap-without-temp/basic
+	.unprotected-object-free/basic
+	.unreadable-literal/basic
+	.unsafe-typecast-without-is/basic
+	.unused-local/basic
+	.unused-private-member/upriv
+	.unused-private-member/uprivspec
+	.uppercase-compare-always-false/basic
+	.uppercase-compare/basic
+	.useless-format/basic
+	.win64-pointer-cast/basic
+	.write-only-local/basic
+	.wrong-size-memory-op/basic
+	.xml-external-entities-enabled/basic
+	.zz-delete-probe/basic
+	.zz-template-probe/basic
+	.zz-template-probe/multiline
+TDLFixHeritageTest.FooHeritage
+TDLFixHeritageTest.GenHeritageVerbatim
+TDLFixHeritageTest.IFooHeritage
+TDLFixHeritageTest.LoneHeritageEmpty
+TDLFixHeritageTest.QualHeritageVerbatim
+TDLFixMissingDocTest.A0FindingPresent
+TDLFixMissingDocTest.A1InsertedComment
+TDLFixMissingDocTest.A2ManagedBlock
+TDLFixMissingDocTest.A3NoSummaryButParam
+TDLFixMissingDocTest.A4Returns
+TDLFixMissingDocTest.A5CalledFrom
+TDLFixMissingDocTest.A6DeclStillExists
+TDLFixMissingDocTest.A7CommentPrecedesDecl
+TDLFixMissingDocTest.B1NoFindingAfterFix
+TDLFixMissingDocTest.B2SecondFixNoOp
+TDLFixMissingDocTest.C2BatchLeavesFileAlone
+TDLFixMissingDocTest.D1RuleFixable
+TDLFixMissingDocTest.FixtureHasNoMarker
+TDLFixOverlapDeferredTest.ControlLineStillApplies
+TDLFixOverlapDeferredTest.OneAppliedOneDeferred
+TDLFixOverlapDeferredTest.Pass1Compiles
+TDLFixOverlapDeferredTest.Pass2AppliesDeferred
+TDLFixOverlapDeferredTest.Pass2Compiles
+TDLFixProjectTest.ApplyANoDoubleParens
+TDLFixProjectTest.ApplyAParens
+TDLFixProjectTest.ApplyBLineCount
+TDLFixProjectTest.ApplyBSelfAssignmentGone
+TDLFixProjectTest.ApplyBakA
+TDLFixProjectTest.ApplyBakAOriginal
+TDLFixProjectTest.ApplyBakB
+TDLFixProjectTest.ApplyBakBOriginal
+TDLFixProjectTest.ApplySummary
+TDLFixProjectTest.JsonAFlags
+TDLFixProjectTest.JsonARule
+TDLFixProjectTest.JsonAUntouched
+TDLFixProjectTest.JsonBFlags
+TDLFixProjectTest.JsonBRule
+TDLFixProjectTest.JsonBUntouched
+TDLFixProjectTest.JsonTwoElements
+TDLFixProjectTest.PreviewAUntouched
+TDLFixProjectTest.PreviewBUntouched
+TDLFixProjectTest.PreviewDelete
+TDLFixProjectTest.PreviewNamesA
+TDLFixProjectTest.PreviewNamesB
+TDLFixProjectTest.PreviewNoBakA
+TDLFixProjectTest.PreviewNoBakB
+TDLFixProjectTest.PreviewReplace
+TDLFixProjectTest.PreviewSummary
+TDLFixRegex25Test.MarkerFirstCommentIsFixed
+TDLFixRegex25Test.MarkerNotFirstCommentDeclines
+TDLFixRegex25bTest.HoverProfileWithoutSetBy
+TDLFixRegex25bTest.HoverWithoutProfileUnchanged
+TDLFixRegex25bTest.LandsWhereOrdinaryCaseUnchanged
+TDLFixRegex25bTest.LandsWhereUpperCaseClientPrefix
+TDLFixRegex25bTest.LandsWhereUpperCaseServerClass
+TDLFixRegex25bTest.MaskedSourceDirectiveWithoutWord
+TDLFixRegex25bTest.MaskedSourceNormalDirectiveStillScans
+TDLFixRegex25bTest.ProjectMembersWithMainSource
+TDLFixRegex25bTest.ProjectMembersWithoutMainSource
+TDLFixRespectsConfigTest.DisabledRuleLineUnchanged
+TDLFixRespectsConfigTest.DisabledRuleNotReported
+TDLFixRespectsConfigTest.EnabledRuleLineFixed
+TDLFixRespectsConfigTest.EnabledRuleReported
+TDLFixRiskyTagTest.RiskyFindingPresent
+TDLFixRiskyTagTest.RiskyFixable
+TDLFixRiskyTagTest.RiskyFlag
+TDLFixRiskyTagTest.SafeNotRisky
+TDLFixRiskyTagTest.TextDryRunNotesRisky
+TDLFixSafeDeleteTest.ApplyRemovedBody
+TDLFixSafeDeleteTest.DryRunProposesDelete
+TDLFixSafeDeleteTest.FixtureHasBody
+TDLFixSafeDeleteTest.RefusesReferenced
+TDLFixSarifNoteTest.StderrNotesSarif
+TDLFixSarifNoteTest.StdoutNotSarif
+@TDLFixSingleTest.ApplyBakOriginal
+	.file
+	.positional
+@TDLFixSingleTest.ApplyBakWritten
+	.file
+	.positional
+@TDLFixSingleTest.ApplyFindingPresent
+	.file
+	.positional
+@TDLFixSingleTest.ApplyFlags
+	.file
+	.positional
+@TDLFixSingleTest.ApplyLine7
+	.file
+	.positional
+@TDLFixSingleTest.PreviewExactlyOne
+	.file
+	.positional
+@TDLFixSingleTest.PreviewFileUntouched
+	.file
+	.positional
+@TDLFixSingleTest.PreviewFindingPresent
+	.file
+	.positional
+@TDLFixSingleTest.PreviewFixable
+	.file
+	.positional
+@TDLFixSingleTest.PreviewFlag
+	.file
+	.positional
+@TDLFixSingleTest.PreviewLine
+	.file
+	.positional
+@TDLFixSingleTest.PreviewNoBak
+	.file
+	.positional
+@TDLFixSingleTest.PreviewNonEmptyArray
+	.file
+	.positional
+@TDLFixSingleTest.PreviewNotApplied
+	.file
+	.positional
+@TDLFixStoreFixesTest.Check
+	.accstale: file unchanged on shifted index
+	.accstale: rule fires
+	.clsmeta: file unchanged
+	.clsmeta: rule fires twice
+	.clsnodb: file unchanged without --db
+	.clsnodb: rule fires
+	.emptylive: file unchanged
+	.emptylive: rule fires twice
+	.emptynodb: file unchanged without --db
+	.emptystale: first run deleted Lonely only
+	.emptystale: second run kept Other
+	.overload: file unchanged
+	.overload: rule fires
+	.pub: Twice no longer reported
+	.pub: matches upub.fixed.pas
+	.pub: own-unit tier fires for Twice
+	.pub: second run changes nothing
+	.pubearly: file unchanged
+	.pubearly: own-unit tier fires
+	.pure: matches upure.fixed.pas
+	.pure: no longer fires after reindex
+	.pure: rule fires
+	.stale: first run deleted FDead
+	.stale: second run kept FLive
+	.then: file unchanged
+	.then: rule fires
+	.uses: leading-comma entries reported
+	.uses: matches uuses.fixed.pas
+	.uses: only uihelp still reported
+	.uses: ubhelp reported
+	.uses: uihelp reported with caveat
+	.uses: uusesl1 matches fixed
+	.uses: uusesl2 matches fixed
+	.usesstale: second run changed nothing
+TDLFixTypeAwareTest.FloatEqualityViaAlias
+TDLFixTypeAwareTest.FreeAndNilOnInterface
+TDLFixTypeAwareTest.FreeAndNilSuppressedOnIClass
+TDLFixTypeAwareTest.StringEqualityNotOnInteger
+TDLFixTypeAwareTest.StringEqualityOnString
+@TDLFixTypeCatTest.Category
+	.Boolean
+	.Char
+	.Double
+	.IFoo
+	.Integer
+	.PChar
+	.Pointer
+	.Single
+	.TColor
+	.TFoo
+	.TMyAlias
+	.TMyFloat
+	.TNoSuchType
+	.string
+TDLFixUnitTest.ApplyBakWritten
+TDLFixUnitTest.ApplyLineCount
+TDLFixUnitTest.ApplyParensStripped
+TDLFixUnitTest.ApplySelfAssignmentRemoved
+TDLFixUnitTest.ApplySummary
+TDLFixUnitTest.BakHasParens
+TDLFixUnitTest.BakHasSelfAssignment
+TDLFixUnitTest.PreviewDelete
+TDLFixUnitTest.PreviewFileUntouched
+TDLFixUnitTest.PreviewNoBak
+TDLFixUnitTest.PreviewReplace
+TDLFixUnitTest.PreviewSummary
+@TDLFixUnusedLocalTest.DeadRemoved
+	.D1
+	.D2
+	.D3
+	.Dead1
+	.Dead2
+	.DeadHead
+	.DeadTail
+@TDLFixUnusedLocalTest.LiveStillDeclared
+	.Kept1
+	.Kept2
+	.Live
+	.Survivor
+TDLFixUnusedLocalTest.MatchesExpected
+TDLFixUnusedLocalTest.NoOrphanVar
+@TDLFixV151WidScmTest.FixerOutput
+	.empty-finally
+	.format-string-not-formatted
+	.shared-marker-legacy-shape
+@TDLFixV167AutofixDccTest.FixAfxDcc_Check
+	.else-after-exit/inlinevar: ... and print the same 'in|released|after|1|2|0'
+	.else-after-exit/inlinevar: baseline builds and prints 'in|released|after|1|2|0' (harness positive control)
+	.else-after-exit/inlinevar: the bytes left by --fix --apply still build
+	.identical-then-else/inlinevar: ... and print the same 'in|released|after'
+	.identical-then-else/inlinevar: baseline builds and prints 'in|released|after' (harness positive control)
+	.identical-then-else/inlinevar: the bytes left by --fix --apply still build
+	.method-could-be-static/dunitxattr: ... and print the same 'tests=4 passed=4'
+	.method-could-be-static/dunitxattr: baseline builds and prints 'tests=4 passed=4' (harness positive control)
+	.method-could-be-static/dunitxattr: the bytes left by --fix --apply still build
+	.missing-const-param/intfimpl: ... and print the same 'hello x|HELLO x'
+	.missing-const-param/intfimpl: baseline builds and prints 'hello x|HELLO x' (harness positive control)
+	.missing-const-param/intfimpl: the bytes left by --fix --apply still build
+@TDLFixV167Rcf2Test.FixThroughTheGate
+	.superfluous-semicolon
+	.tab-character
+	.trailing-whitespace
+@TDLFixV167Rcf2Test.RuleFindings
+	.superfluous-semicolon
+	.tab-character
+	.trailing-whitespace
+TDLFixV167Rcf2Test.SiblingDfmSilent
+TDLFixV167Rcf2Test.TabWidthFour
+TDLFixVirtCtorTest.FiresOnVirtual
+TDLFixVirtCtorTest.SilentOnNonVirtual

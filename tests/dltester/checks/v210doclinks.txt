@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210DocLinksTest.GraphVerbCarriesTheLinks
+TDLV210DocLinksTest.HtmlDrawsTheDocuments
+TDLV210DocLinksTest.NamesOfALine
+TDLV210DocLinksTest.NoNoteNoLinkAndSameBytes
+TDLV210DocLinksTest.OnlyTextIsRead
+TDLV210DocLinksTest.PdfIsNameAndTitleOnly
+TDLV210DocLinksTest.PlainFilesLinkBareNames
+TDLV210DocLinksTest.QualifiedNameIsCertain
+TDLV210DocLinksTest.UniqueLinksAmbiguousIsCounted
+TDLV210DocLinksTest.WrongUsageIsRefused

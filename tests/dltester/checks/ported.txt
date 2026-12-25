@@ -1,0 +1,21 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLAmbiguousLongReceiverTest.BareTwinReportedOnce
+TDLAmbiguousLongReceiverTest.ChainedTwinNotReported
+TDLAmbiguousLongReceiverTest.PreconditionLongReceiverRecorded
+TDLDocCapTest.CalledFromLinePresent
+TDLDocCapTest.Caller01Shown
+TDLDocCapTest.Caller05Shown
+TDLDocCapTest.Caller06NotShown
+TDLDocCapTest.EndsWithPlus11More
+TDLDocCapTest.ExactlyFiveCallersShown
+TDLDocCapTest.JsonActionCreated
+TDLRuleLoadParallelTest.AfterCheckersLineOnEverySample
+TDLRuleLoadParallelTest.AfterCheckersMedianWithinBudget
+TDLRuleLoadParallelTest.BrokenScmReported
+TDLRuleLoadParallelTest.CompileRunsInParallel
+TDLRuleLoadParallelTest.DuplicateReported
+TDLRuleLoadParallelTest.NamesAtLeast50Rules
+TDLRuleLoadParallelTest.NoCrashAfterFailedLoad
+TDLRuleLoadParallelTest.ProfileLinePresent
+TDLRuleLoadParallelTest.SingleFileLintInsideIdeBudget

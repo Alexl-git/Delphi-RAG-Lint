@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV210N41RulesTest.C1_ConfigFileLines
+	.Dproj
+	.Ini
+	.Json
+TDLTV210N41RulesTest.C2_MessageNamesKeyNotValue
+TDLTV210N41RulesTest.C3_OffByDefault
+TDLTV210N41RulesTest.C4_LintAllScansProjectFolder
+TDLTV210N41RulesTest.K1_Catalog
+TDLTV210N41RulesTest.S1_SourceFiresOnMarkedLines
+TDLTV210N41RulesTest.S2_DecryptedUnitSilent
+TDLTV210N41RulesTest.S3_FixtureHasBothControls

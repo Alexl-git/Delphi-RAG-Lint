@@ -1,0 +1,26 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV171fpsweepbRowsTest.FpSweepBCheck
+	.A1 enum-style family InspStatus_* is silent
+	.A2 its second member is silent
+	.A3 an upper-case tail (RTState_ON) is silent
+	.A4 RTState_OFF is silent
+	.AC1 control: a lone Max_Items still fires
+	.AC2 control: wm_ExitProgram still fires
+	.AC3 control: its wm_ sibling still fires
+	.AC4 control: Grid_rows still fires
+	.AC5 control: Grid_cols still fires
+	.B1 TPAdvizor = ^TAdvizor is silent
+	.B2 PAdvizor = ^TAdvizor is silent
+	.BC1 control: TPOther = ^TAdvizor still fires
+	.BC2 control: AdvizorPtr still fires
+	.BC3 control: record SamplesRec still fires
+	.D1 the condition that dereferences the field fires
+	.D2 the branch behind it is silent
+	.D3 an or-operand that may be skipped fires
+	.D4 control: the branch behind it still fires
+	.D6 control: another field in the branch still fires
+	.D7 control: behind a bracketed or the branch still fires
+	.D8 the first operand of an and decides: the branch is silent
+	.E1 an explained empty handler still fires
+	.E2 a dl:ok marker silences it

@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250sharedtag25BlankTagsTest.V250sharedtag25Check
+	.blank_pair_dead_names_sibling
+	.blank_pair_dead_reported
+	.blank_pair_other_project_seen
+	.dup_db_dead_reported
+	.dup_db_one_project
+	.indexed_all
+	.json_parsed
+	.same_tag_dead_reported
+	.same_tag_one_project
+	.tags_as_expected

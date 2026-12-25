@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV169Cli168bShortestPathTest.T1ShortestPathCheck
+	.1 tools/list names shortest_path
+	.2a qualified names: found, path A -> B -> C, hops 2
+	.2b bare names give the same path
+	.2c no path backwards: found false, empty path
+	.2d max_depth 1 cuts the 2-hop path
+	.2e unknown name is an isError answer naming it
+	.2f missing to is a JSON-RPC error
+	.3 MCP path equals call-path --json
+	.CONTROL call-path --json finds A -> B -> C

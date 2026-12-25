@@ -1,0 +1,5 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV1683CycleV1541ConsoleLspTest.T1V1541ConsoleLspCheck
+	.p1 LSP: GUI program fires (positive control)
+	.p2 LSP: console program is silent, the full rule set ran

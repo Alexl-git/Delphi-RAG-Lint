@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220d11GhostDfmTest.BinaryStreamConvertsToText
+TDLV220d11GhostDfmTest.BufferPasBeatsSyntheticPas
+TDLV220d11GhostDfmTest.FailingDfmTextKeepsPasOnly
+TDLV220d11GhostDfmTest.FailingModifiedFlagAddsNothing
+TDLV220d11GhostDfmTest.FormNotOnDiskAddsNothing
+TDLV220d11GhostDfmTest.ModifiedFormAddsDfmAndOwningPas
+TDLV220d11GhostDfmTest.StageWritesTempsAndManifest
+TDLV220d11GhostDfmTest.SwitchIsOffByDefault
+TDLV220d11GhostDfmTest.UnmodifiedFormAddsNothing

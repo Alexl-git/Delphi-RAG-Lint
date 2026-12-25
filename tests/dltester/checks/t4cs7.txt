@@ -1,0 +1,196 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4cs7Ext168StoreNotxTest.T4cs7StoreNotxCheck
+	.P1 clean run exits 0
+	.P2 clean run stores all four units
+	.X1 no FATAL (the run is not killed by a rollback / commit on a dead transaction)
+	.X2 no "no transaction is active" / "no such savepoint" replaces the error
+	.X3 the ORIGINAL error is reported for C.pas
+	.X4 the files of the lost batch are named as failed (A.pas, B.pas: 2)
+	.X5 the walk goes on after the loss: D.pas stored, A/B/C not
+	.X6 the run fails (non-zero exit: failed files)
+	.X7 a re-run without the hook re-parses the lost files: exit 0, all four stored
+@TDLT4cs7ExtAnonrecResTest.T4cs7ExtAnonrecResCheck
+	.P1 pH.FData (a plain class field) bound to uAnonRes.THolder.FData
+	.X1 FData.DA inside a method -> the inline record field uAnonRes.THolder.FData.DA
+	.X2 pH.FData.DB through a chain -> uAnonRes.THolder.FData.DB
+	.index built
+	.instrument: member-access refs read back (>= 3)
+@TDLT4cs7ExtAnonrecTest.T4cs7ExtAnonrecCheck
+	.P1 named record field: uAnon.TNamed.NI, parent uAnon.TNamed
+	.P2 GNamed.NI member access bound to uAnon.TNamed.NI
+	.P3 GVar itself is a unit var uAnon.GVar
+	.P4 plain class field uAnonFld.THolder.FPlain, parent uAnonFld.THolder
+	.X1 anonymous-record field GI: qualified uAnon.GVar.GI, parent uAnon.GVar
+	.X2 anonymous-record field GS: qualified uAnon.GVar.GS, parent uAnon.GVar
+	.X3 no unit-level orphan field uAnon.GI / uAnon.GS
+	.X4 GVar.GI member access bound to uAnon.GVar.GI
+	.X5 anonymous-record class field member DA: qualified uAnonFld.THolder.FData.DA, parent uAnonFld.THolder.FData
+	.X6 no class-level orphan uAnonFld.THolder.DA / DB
+	.index built
+	.instrument: symbols read back (>= 7)
+@TDLT4cs7ExtClsabstractTest.T4cs7ClsabstractCheck
+	.P1 TSeal directives contain sealed
+	.P2 TPlain has no class directive
+	.P3 TAbs is not sealed
+	.X1 TAbs directives contain abstract
+	.index built
+	.instrument: 3 class rows read back
+@TDLT4cs7ExtGh22dfmevTest.T4cs7ExtGh22dfmevCheck
+	.P1 Form1.OnCreate keeps its dfm_event
+	.P2 event-binding ref for FormCreate
+	.P3 DataSource = ds1 / DataSet = cds / Color = clBtnFace are NOT bindings
+	.X1 BeforeOpen (no On prefix)
+	.X10 event-binding ref tmrTick
+	.X2 AfterScroll (no On prefix)
+	.X3 dotted Properties.OnChange
+	.X4 After* on a class outside the index
+	.X5 custom name whose value is a root-class method
+	.X6 event-binding ref cdsBeforeOpen
+	.X7 event-binding ref cdsAfterScroll
+	.X8 event-binding ref ed1Change
+	.X9 event-binding ref compAfterLoaded
+	.index built
+	.instrument: dfm_properties parsed (>= 9 rows)
+	.instrument: routine facts read back (>= 6)
+@TDLT4cs7ExtGh24addrTest.T4cs7ExtGh24addrCheck
+	.P1 Run -> Execute call edge (certain)
+	.P2 R.OnPage := HandlePage ref bound to Ev.TOwner.HandlePage (find-callers sees it)
+	.P3 V := GetValue stays a PLAIN call edge (edge_kind NULL or column absent)
+	.P4 field read FCount gets no call edge
+	.P5 indirect_edges already link Execute -> HandlePage (event, bound at line 45)
+	.X0 call_edges.edge_kind column exists
+	.X1 R.OnPage := HandlePage -> edge to Ev.TOwner.HandlePage, edge_kind address
+	.X2 R.Attach(HandlePage) -> edge to Ev.TOwner.HandlePage, edge_kind address
+	.X3 pR.OnTick := pO.Tick (member-access) -> edge to EvMa.TMaOwner.Tick, edge_kind address, identity kept
+	.X4 Result := @Helper -> edge to EvMa.Helper, edge_kind address, identity kept
+	.X5 log: main-stream address line + parenless address count = stored address edges (main >= 1, parenless >= 3)
+	.index built
+	.instrument: refs read back (>= 30 rows)
+@TDLT4cs7ExtGh28dpkTest.T4cs7ExtGh28dpkCheck
+	.P1 P.dpr uses A (section program, target A.pas)
+	.P1 P.dpr uses B (section program, target B.pas)
+	.P2 package symbol Pk exists
+	.P3 requires rtl produces no unit_uses row
+	.X1 Pk.dpk contains A -> unit_uses section package, target A.pas
+	.X2 Pk.dpk contains B -> unit_uses section package, target B.pas
+	.X3 Pk.dpk has exactly 2 unit_uses rows
+	.index built
+	.instrument: unit_uses read back (>= 2 rows)
+@TDLT4cs7ExtNoretfwdTest.T4cs7ExtNoretfwdCheck
+	.P1 Fail1 (interface header noreturn): directives noreturn
+	.P2 Fail1: symbol_extras.noreturn = 1
+	.P3 Run is not noreturn
+	.P4 Fail2 forward + body = ONE symbol row (decl line 10, impl line 25)
+	.X1 Fail2 (noreturn only on the body header): directives noreturn
+	.X2 Fail2: symbol_extras.noreturn = 1
+	.index built
+	.instrument: routines read back (3)
+@TDLT4cs7ExtOvlocalTest.T4cs7ExtOvlocalCheck
+	.P1 non-overloaded Peek: p.Lo bound to its local TPair.Lo
+	.P2 non-overloaded Peek: p.Hi bound to its local TPair.Hi
+	.P3 the two local TWordBytes types hang under DIFFERENT overloads (decl lines 8 and 9)
+	.X1 Read #1 t.W -> its own TWordBytes.W (line 19)
+	.X2 Read #1 t.B -> its own TWordBytes.B (line 20)
+	.X3 Read #2 t.W -> its own TWordBytes.W (line 33)
+	.X4 Read #2 t.B -> its own TWordBytes.B (line 34)
+	.index built
+	.instrument: member-access refs read back (6)
+@TDLT4cs7ExtParse2Test.T4cs7ExtParse2Check
+	.P1 named local record type: vN.NA bound to uLocRec.UseIt.TNamedLoc.NA
+	.P10 the member through the local cast: B (line 34) bound to uLocCast.FromLocal.TLocBytes.B
+	.P11 near-miss: an UNBOUND PLocBytes(...) (no symbol_id) still scores calls PLocBytes (unbound)
+	.P2 vLoc itself is local_var uLocRec.UseIt.vLoc, parent the routine
+	.P3 a plain local (vInt: Integer) has no child symbols
+	.P4 near-miss: vLoc.Nope (no such field) stays unbound
+	.P5 the inline var member type (XA: Integer, line 55) has exactly one type_use ref (no double walk)
+	.P6 a real call PReal(@AValue) keeps its call edge -> uLocCast.PReal
+	.P7 a nested routine call PNested(@AValue) keeps its call edge
+	.P8 near-miss: PLocBytes in a routine that does not declare it stays unbound, no edge
+	.P9 ref_types keeps the cast type of the local cast (uLocCast.FromLocal.PLocBytes/cast)
+	.X1 classic local inline record: LA = uLocRec.UseIt.vLoc.LA, parent the local
+	.X10 inline var statement: XA = uLocRec.UseIt.vI.XA (no unit-level orphan uLocRec.XA)
+	.X11 vI.XA (line 57) bound
+	.X12 the classic local record member type (LA: Integer, line 31) gets its type_use ref
+	.X13 PLocBytes(@AValue)^ (line 34) bound to the local type uLocCast.FromLocal.PLocBytes, no call edge
+	.X14 PMemBytes(AMemory).B (line 44, the MStreams shape) bound to uLocCast.FromMem.PMemBytes, no call edge
+	.X15 POutBytes in a nested routine (line 56) bound to the OUTER routine's local type
+	.X16 anonymous method's own var section: LB = uLocRec.UseLambda.vLa.LB (locals of a lambda belong to the named routine)
+	.X17 vLa.LB inside the anonymous method (line 73) bound
+	.X18 inline var inside the anonymous method: LC = uLocRec.UseLambda.vLi.LC
+	.X19 vLi.LC (line 77) bound
+	.X2 vLoc.LA (line 50) bound to uLocRec.UseIt.vLoc.LA
+	.X20 Result := TMyEnum(I) is a cast: uEnumCast.ToEnum is effect-free, no witness
+	.X21 its caller uEnumCast.CallsReal is effect-free too (no unbound callee inside)
+	.X22 uLocCast.FromLocal: the local-type cast PLocBytes(...) is not 'calls PLocBytes (unbound)'
+	.X22 uLocCast.FromMem: the local-type cast PMemBytes(...) is not 'calls PMemBytes (unbound)'
+	.X22 uLocCast.FromOuter.Inner: the local-type cast POutBytes(...) is not 'calls POutBytes (unbound)'
+	.X3 vLoc.LA inside the nested routine (line 46) bound to the outer local field
+	.X4 nested routine local: IA = uLocRec.UseIt.Inner.vIn.IA
+	.X5 vIn.IA (line 45) bound
+	.X6 grouped vP, vQ: one member set under the first name (uLocRec.UseIt.vP.PA)
+	.X7 vP.PA (line 51) bound
+	.X8 method local: MA = uLocRec.TWorker.Run.vM.MA
+	.X9 vM.MA (line 21) bound
+	.index built
+	.instrument: refs read back (>= 40)
+	.instrument: symbols read back (>= 30)
+@TDLT4cs7ExtProcvarTest.T4cs7ExtProcvarCheck
+	.P1 plain call Twice(4) bound + edge to PvUnit.Twice
+	.P2 member-access pT[0].GetVal bound to PvUnit.TRec.GetVal
+	.P3 Assigned(FOnPing) read stays a read with no call edge
+	.P4 call_edges stay routine-targeted (no edge to a variable / field / param)
+	.P5 indirect_edges already link vF(1) (line 47) -> PvUnit.Twice (method-pointer)
+	.X1 record field pT[0].GetVal(1): call ref bound to PvUnit.TRec.GetVal
+	.X2 local vF(1): call ref bound to PvUnit.UseLocal.vF
+	.X3 parameter pF(2): call ref bound to PvUnit.UseParam.pF
+	.X4 global GVal(3): call ref bound to PvUnit.GVal
+	.X5 method-pointer field FOnPing(Self): call ref bound to PvUnit.THolder.FOnPing
+	.X6 Self.FOnPm(Self): call ref bound to PvMore.TPmHolder.FOnPm
+	.X7 property OnPm(Self): call ref bound to PvMore.TPmHolder.OnPm
+	.index built
+	.instrument: refs read back (>= 30 rows)
+@TDLT4cs7StoreCaseTest.T4cs7StoreCaseCheck
+	.c1 power(...) under uses CaseMath -> CaseMath.Power
+	.c10 last unit wins: TwinRun beside CaseTwinB.twinrun -> CaseTwinB.twinrun
+	.c11 winner unchanged: ABox: TTwinBox beside CaseTwinB.ttwinbox -> CaseTwinA.TTwinBox.Go
+	.c12 winner unchanged through an alias: PSOCKADDR_X_LH(P)^.sin_x under uses CaseAliasA -> CaseAliasA.sockaddr_x.sin_x
+	.c2 Power(...) asked after power(...) -> CaseMath.Power
+	.c3 positive control: power(...) under uses CaseOther -> CaseOther.power, not merged
+	.c4 POWER(...) under uses CaseOther -> CaseOther.power
+	.c5 the parameter power stays the parameter
+	.c6 query --name --exact unchanged: 'power' lists CaseOther.power, not CaseMath.Power; 'Power' lists CaseMath.Power
+	.c7 typecat shade -> enum
+	.c7b instrument: typecat Shade -> enum
+	.c8 TKid.dowork inherited -> TBase.DoWork: its facts equal the exact twin's
+	.c8b instrument: the exact twin's facts never say ancestor method outside this DB
+	.c9 last unit wins: TWIN_YES beside CaseTwinB.twin_yes -> CaseTwinB.twin_yes
+@TDLT4cs7V166SbomVexTest.T4cs7SbomVexCheck
+	.P1 CVE-REACH-01 flips to in_triage, the ReachMain call site named
+	.P1 CVE-REACH-02 flips to in_triage, the ReachMain call site named
+	.P1 CVE-REACH-03 (the closed cycle) stays not_affected/code_not_reachable
+	.P1 setup: ReachMain now calls DeadHelper and Dead2
+	.P1 setup: indexed
+	.V CVE-REACH-01 VulnDead, called only by DeadHelper which nothing calls: not_affected/code_not_reachable, the dead caller named
+	.V CVE-REACH-02 VulnDeep, Dead2 -> Dead1 -> VulnDeep, nothing calls Dead2: not_affected/code_not_reachable, the dead caller named
+	.V CVE-REACH-03 VulnCyc, called inside a cycle nothing outside enters: not_affected/code_not_reachable, the dead caller named
+	.V CVE-REACH-04 VulnLive, ReachMain -> LiveEntry -> Mid -> VulnLive: in_triage, the chain and the project site named
+	.V CVE-REACH-05 VulnPub, called by a published method: in_triage, says published
+	.V CVE-REACH-06 VulnVirt, called by a virtual method: in_triage, says virtual
+	.V CVE-REACH-07 VulnInit, called by the initialization section: in_triage, says initialization
+	.V CVE-REACH-08 VulnPtr, named in a unit-level const table: in_triage, says outside any routine
+	.V CVE-REACH-09 VulnExp, named in an exports clause: in_triage, says outside any routine
+	.V SCHEMA valid against the vendored CycloneDX 1.6 schema
+	.V exit 0
+	.V no build-machine path in the document
+	.V no verdict other than not_affected / in_triage is ever written
+	.V one vulnerabilities entry per input row (9)
+	.V stdout parses as JSON
+	.setup: library fixture indexed
+	.setup: project fixture indexed
+@TDLT4cs7V167Orm167O2LintTest.T4cs7Orm167O2Check
+	.L1 no finding of the rules the emitter fixes on a generated unit
+	.L2 every emitted dl:ok verifies (no stale / unused marker); WIDE (130 columns) marks its long routines, its SQL constants need none
+	.L3 emitted names: ReadCUSTSTATEByte / WriteCUSTSTATEByte stream CUST_STATEByte; unit uDIContainerConfig; KEYLESS key text is a plain string
+	.P1 positive control: LintBad.pas fires magic-literal in the same run
+	.the generators wrote the units

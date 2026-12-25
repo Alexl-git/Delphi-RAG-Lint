@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV240SinkCreateTest.T1V240SinkCreateCheck
+	.fixture index built
+	.fixture names 7 CLEAN and 4 FIRES lines
+	.line 104 (positive control): one taint-path-traversal
+	.line 114 (host / other field): no taint-ssrf
+	.line 128 (positive control): one taint-ssrf
+	.line 43 (host / other field): no taint-ssrf
+	.line 50 (host / other field): no taint-regex-injection
+	.line 58 (positive control): one taint-regex-injection
+	.line 66 (host / other field): no taint-ssrf
+	.line 69 (host / other field): no taint-ssrf
+	.line 81 (positive control): one taint-ssrf
+	.line 91 (host / other field): no taint-path-traversal
+	.line 94 (host / other field): no taint-path-traversal

@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220x6ScopeTiesTest.B1LaterVariableWinsOverTwoRoutines
+TDLV220x6ScopeTiesTest.B2LaterVariableWinsOverOneRoutine
+TDLV220x6ScopeTiesTest.BC1LaterRoutineWins
+TDLV220x6ScopeTiesTest.BN1UnresolvedLaterUnitStaysUndecided
+TDLV220x6ScopeTiesTest.C1BareLengthIsIntrinsic
+TDLV220x6ScopeTiesTest.C2BareSetLengthIsIntrinsic
+TDLV220x6ScopeTiesTest.C3BareOddAndExitAreIntrinsic
+TDLV220x6ScopeTiesTest.CC1MethodAnswersBeforeIntrinsic
+TDLV220x6ScopeTiesTest.CC2OwnRoutineAnswersBeforeIntrinsic
+TDLV220x6ScopeTiesTest.CN1UnknownAncestorStaysUnbound
+TDLV220x6ScopeTiesTest.D1CrossUnitOverloadTypesReceiver
+TDLV220x6ScopeTiesTest.D2ReceiverReadBindsUsedUnitFunction
+TDLV220x6ScopeTiesTest.DC1OwnOverloadStillBinds
+TDLV220x6ScopeTiesTest.DN1NonOverloadOwnRoutineHides

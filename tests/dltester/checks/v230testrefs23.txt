@@ -1,0 +1,7 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV230TestRefsTest.P1_TestOnlyCallerCounts
+TDLTV230TestRefsTest.P2_UnusedEverywhereStillFires
+TDLTV230TestRefsTest.P3_NoCounterpartUnchanged
+TDLTV230TestRefsTest.U1_FixtureUnitSilent
+TDLTV230TestRefsTest.U2_OtherUnusedUnitsStillFire

@@ -1,0 +1,25 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV170BuiltinTypeTest.K2_P1_UsedUnitWins
+TDLV170BuiltinTypeTest.K2_P2_SystemUnit
+TDLV170BuiltinTypeTest.K2_P3_OtherName
+TDLV170BuiltinTypeTest.K2_X1_LongWord
+TDLV170BuiltinTypeTest.K2_X2_PInt64
+TDLV170BuiltinTypeTest.K2_X3_SystemBeatsUnused
+TDLV170InitDepsTest.K3_P1_UsedUnit
+TDLV170InitDepsTest.K3_X1_BuiltinPointerCast
+TDLV170InitDepsTest.K3_X2_UnusedUnitCast
+TDLV170OpaqueTest.A2_N1_OverloadsDisagree
+TDLV170OpaqueTest.A2_N2_NameMeansAnotherType
+TDLV170OpaqueTest.A2_P1_DeclaredVars
+TDLV170OpaqueTest.A2_X12_CallWithParens
+TDLV170OpaqueTest.A2_X13_LibraryMethod
+TDLV170OpaqueTest.A2_X14_OwnMethodElement
+TDLV170OpaqueTest.A2_X2_ParenlessLibraryResult
+TDLV170OpaqueTest.A2_X4_HelperResult
+TDLV170OpaqueTest.A2_X5_HelperElement
+TDLV170OpaqueTest.A2_X6_OwnMethod
+TDLV170ParamOrderTest.K1_P1_FreshEdges
+TDLV170ParamOrderTest.K1_P2_IdsOutOfOrder
+TDLV170ParamOrderTest.K1_X1_CallbackParameter
+TDLV170ParamOrderTest.K1_X2_MetaclassParameter

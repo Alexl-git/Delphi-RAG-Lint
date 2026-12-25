@@ -1,0 +1,418 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs9PostEditHookTest.T1PostEditHookCheck
+	.H1 edit of line 13 reports line 13
+	.H2 ... and NOT the unchanged line 9 finding
+	.H3 control: edit of line 9 reports line 9
+	.H4 ... and NOT line 13
+	.H5 kill switch DRAGLINT_POST_EDIT_OFF=1 is silent
+	.H6 lint timeout is silent (never blocks)
+	.H7 edit text not found in file -> silent
+@TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck
+	.R21 POSITIVE CONTROL: Sidecars sees the dead writer's -wal/-shm
+	.R21 POSITIVE CONTROL: the main file ALONE lacks the row before the read
+	.R21 fixture: the dead writer left committed pages in the -wal
+	.R21 read verb on the dead writer's index exits 0
+	.R21 the main file ALONE now holds the row (the WAL was checkpointed into it)
+	.R21 the reader leaves header byte 18 (WAL)
+	.R21 the reader, closing last, leaves no -wal/-shm
+	.context exits 0
+	.context leaves header byte 18 (WAL)
+	.context leaves md5 unchanged
+	.context leaves no -wal/-shm (a reader that closes last cleans up)
+	.context leaves trigger count intact
+	.db created
+	.dump-refs exits 0
+	.dump-refs leaves header byte 18 (WAL)
+	.dump-refs leaves md5 unchanged
+	.dump-refs leaves no -wal/-shm (a reader that closes last cleans up)
+	.dump-refs leaves trigger count intact
+	.exceptions-sync (dry) exits 0
+	.exceptions-sync (dry) leaves header byte 18 (WAL)
+	.exceptions-sync (dry) leaves md5 unchanged
+	.exceptions-sync (dry) leaves no -wal/-shm (a reader that closes last cleans up)
+	.exceptions-sync (dry) leaves trigger count intact
+	.fixture has FTS5 sync triggers (>0)
+	.fixture index (a writer, closed last) leaves no -wal/-shm
+	.fixture index is WAL (header byte 18 = 2)
+	.import-log exits 0
+	.import-log imported the finding
+	.import-log keeps the index WAL (header byte 18 = 2)
+	.import-log leaves no rollback -journal file
+	.incremental index of a rollback-journal index exits 0
+	.index fixture exits 0
+	.lint-all exits 0
+	.lint-all leaves header byte 18 (WAL)
+	.lint-all leaves md5 unchanged
+	.lint-all leaves no -wal/-shm (a reader that closes last cleans up)
+	.lint-all leaves trigger count intact
+	.lint-project exits 0
+	.lint-project leaves header byte 18 (WAL)
+	.lint-project leaves md5 unchanged
+	.lint-project leaves no -wal/-shm (a reader that closes last cleans up)
+	.lint-project leaves trigger count intact
+	.migrate fixture index is WAL before the move
+	.migrate-dbs --apply exits 0 and moves the index
+	.migrate-dbs keeps the moved index WAL (header byte 18 = 2)
+	.outline exits 0
+	.outline leaves header byte 18 (WAL)
+	.outline leaves md5 unchanged
+	.outline leaves no -wal/-shm (a reader that closes last cleans up)
+	.outline leaves trigger count intact
+	.positive control: a real index run after an edit changes the md5
+	.query --name TFoo finds the class
+	.query --name exits 0
+	.query --name leaves header byte 18 (WAL)
+	.query --name leaves md5 unchanged
+	.query --name leaves no -wal/-shm (a reader that closes last cleans up)
+	.query --name leaves trigger count intact
+	.query --text exits 0
+	.query --text leaves header byte 18 (WAL)
+	.query --text leaves md5 unchanged
+	.query --text leaves no -wal/-shm (a reader that closes last cleans up)
+	.query --text leaves trigger count intact
+	.read verb on v12 db does NOT print a field error
+	.read verb on v12 db exits nonzero
+	.read verb on v12 db names the schema gap
+	.read verb on v12 db offers a LIBRARY migration command
+	.read verb on v12 db offers a PROJECT migration command
+	.rename --kind symbol (dry) exits 0
+	.rename --kind symbol (dry) leaves header byte 18 (WAL)
+	.rename --kind symbol (dry) leaves md5 unchanged
+	.rename --kind symbol (dry) leaves no -wal/-shm (a reader that closes last cleans up)
+	.rename --kind symbol (dry) leaves trigger count intact
+	.rename --kind symbol (dry) still computes its edits
+	.rename --kind symbol with a missing --db does not create it
+	.rename --kind symbol with a missing --db exits 2 with 'Database not found'
+	.rollback fixture really is a rollback journal (byte 18 = 1)
+	.safe-delete (dry) exits 0
+	.safe-delete (dry) leaves header byte 18 (WAL)
+	.safe-delete (dry) leaves md5 unchanged
+	.safe-delete (dry) leaves no -wal/-shm (a reader that closes last cleans up)
+	.safe-delete (dry) leaves trigger count intact
+	.safe-delete with a missing --db does not create it
+	.safe-delete with a missing --db exits 2 with 'Database not found'
+	.surface exits 0
+	.surface leaves header byte 18 (WAL)
+	.surface leaves md5 unchanged
+	.surface leaves no -wal/-shm (a reader that closes last cleans up)
+	.surface leaves trigger count intact
+	.the writer converts it back to WAL (byte 18 = 2)
+	.v12 fixture DB created
+@TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck
+	.BOTH copies changed
+	.a key the READER does not model survived the write
+	.an owned project is reported as already registered
+	.and it names the owning section
+	.and it wrote NOTHING even with --apply
+	.and the index answers a symbol from that project
+	.and they are still byte-identical to each other
+	.apply reports the section as registered
+	.dry run names BOTH manifest copies
+	.dry run names the section it would add
+	.dry run wrote NOTHING
+	.index --all --only <Section> built the database
+	.scratch engine staged
+	.settings survived the write
+	.the new section is present
+	.the pre-existing section survived
+	.the two manifest copies start identical
+@TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck
+	.A: CONTROL: old vs an identical copy passes (exit 0)
+	.A: an unexplained table delta fails (exit 1)
+	.B: CONTROL: an Explain row with the wrong direction does not explain (exit 1)
+	.B: at least one table changed between the two DBs
+	.B: every changed table explained in the right direction -> exit 0
+	.C: OldDb == NewDb -> exit 2
+	.C: a DB inside a _D-RAG folder is refused -> exit 2
+	.D: a project in one log only fails
+	.D: committed != attempted fails
+	.D: equal summaries pass
+	.D: logs with no summary line fail (not vacuous)
+	.D: parse-errors grown fails
+	.E: a control whose query fails is a FAIL, not a skip
+	.E: a false control fails
+	.E: an empty controls file fails
+	.E: true controls pass
+	.F: -Compare after a write fails
+	.F: -Compare on an untouched DB passes
+	.F: -Snapshot writes the fingerprint
+	.G: CONTROL: a new file that is not a copy still fails (files UNEXPLAINED, named not a copy)
+	.G: CONTROL: a symbol dropped from a common file still fails (symbols UNEXPLAINED)
+	.G: a run whose only growth is a project copy passes, with a 1 project copies line
+	.G: setup: OLD holds 0 project copies, NEW exactly 1 (the instrument)
+	.G: setup: the drop fixture really changes ProjA.dpr
+	.G: the copy rows are counted apart (files / symbols same, [copy rows 0 -> n])
+	.H: CONTROL: a '?' row that vanished with NO row into a copy still fails (init_deps down, UNEXPLAINED)
+	.H: rows naming a copy unit and the '?' row a copy replaced are copy rows (init_deps same, [copy rows 1 -> 3]); exit 0
+	.H: setup: OLD 2 '?' rows and no copy; NEW 2 copies, 3 rows naming a copy unit, 1 '?' row (the instrument)
+	.H: setup: the control really edits GInit2.pas
+	.I: -WriteExplain writes the per-pair draft (run still exit 1: the draft is not yet accepted)
+	.I: CONTROL: copy gains on sha-UNCHANGED common files stay a commented TODO, never an active row (ref_types)
+	.I: a Win32 OLD vs a Win64 NEW index is not comparable -> exit 2 naming the platform
+	.I: a delta only on a NEW file (B.pas) is drafted as an active SRC-EDIT row (symbols)
+	.I: layered Explain files (base,pair in one argument) -> exit 0
+	.I: the drafted rows explain symbols on the next run
+	.I: the later (pair) file overrides the base row for its table, and says so
+	.setup: both scratch DBs exist
+@TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck
+	.C1a --repo with --connection -> exit 1
+	.C1b a bad --verify -> exit 1
+	.C1c another machine -> exit 1, no password
+	.C1d purge without a usable --keep -> exit 1
+	.C1e nothing of it wrote a list
+	.C1f a variable that names another machine -> exit 1
+	.C1g a key given twice -> exit 1
+	.C1h Q15: --json on the text backup: an error that says --json is not supported, without a word about --repo; nothing written
+	.C2 without --connection it is the text backup of the repository
+	.C3a a verified backup beside the database, the total printed, no password
+	.C3b only database and backup are in the folder
+	.C3c --json, quick
+	.C3d no password in the list
+	.C3e DropDatabase in --connection -> exit 1, the database is still there
+	.C4a the backupDir of the project
+	.C4b --backup-dir wins
+	.C5a list --json
+	.C5b a modified file shows as changed; the foreign one is not listed
+	.C5c list --connection: the backups of that database
+	.C6a dry run: nothing deleted, nothing written
+	.C6b --dry-run wins over --apply
+	.C6c --apply: the newest stays, the modified one is skipped, the old quick one goes, the newest verified one stays
+	.C6d the foreign file and the database are untouched
+	.C6w control: with its own connection the older one goes; no password printed
+	.C6x M2: both backups of the other database are still there
+	.C6y --apply without --connection -> exit 1, nothing deleted
+	.C7.1 an error, nothing written: --repo .\x.dlrepo --verify full
+	.C7.10 an error, nothing written: --repo .\x.dlrepo list
+	.C7.11 an error, nothing written: prune --repo .\x.dlrepo
+	.C7.12 an error, nothing written: --repo .\x.dlrepo --apply
+	.C7.13 an error, nothing written: --repo .\x.dlrepo --replace
+	.C7.14 an error, nothing written: --repo .\x.dlrepo --repo .\x.dlrepo
+	.C7.15 an error, nothing written: list --repo .\x.dlrepo
+	.C7.16 an error, nothing written: purge --keep 1 --repo .\x.dlrepo
+	.C7.17 an error, nothing written: --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=*** --keep 2
+	.C7.18 an error, nothing written: --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=*** purge
+	.C7.19 an error, nothing written: list --backup-dir .
+	.C7.2 an error, nothing written: --repo .\x.dlrepo --backup-dir .
+	.C7.20 an error, nothing written: purge --keep 1 --table T
+	.C7.21 an error, nothing written: purge --keep 1 --backup-dir .
+	.C7.22 an error, nothing written: purge --keep 1 --project x.dproj
+	.C7.23 an error, nothing written: --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=*** --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=***
+	.C7.24 an error, nothing written: --connection User_Name=SYSDBA
+	.C7.3 an error, nothing written: --repo .\x.dlrepo --keep 2
+	.C7.4 an error, nothing written: --repo .\x.dlrepo --table T
+	.C7.5 an error, nothing written: --repo .\x.dlrepo --connection 
+	.C7.6 an error, nothing written: --connection  --repo .\x.dlrepo
+	.C7.7 an error, nothing written: --connection --json
+	.C7.8 an error, nothing written: --connection     --repo .\x.dlrepo
+	.C7.9 an error, nothing written: --repo .\x.dlrepo purge --keep 2
+	.C7z control: the text backup with its own flags, twice over the same file
+@TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck
+	.R1 restore golden into a missing repo
+	.R10 gen-memtable -> exit 0, CreateFooFields on stdout
+	.R10b gen-memtable --output writes the file (default name FDMemTable)
+	.R10c bad FieldType -> exit 2
+	.R11 import-fb without --connection -> exit 1
+	.R11 refresh-schema without --connection -> exit 1
+	.R11 seed-fb without --connection -> exit 1
+	.R2 info --json counts 6/2/3/1 + schema_version 1
+	.R2b info text lists the table counts
+	.R3 backup bytes equal the fixture
+	.R4 second restore without --replace fails, counts unchanged
+	.R4b restore with --replace succeeds
+	.R5 malformed backup -> exit 2, "line 28", no repository left
+	.R6 init on an existing file -> exit 1, rows untouched
+	.R6b init on a fresh path -> exit 0, 0/0/0/0
+	.R7 info on a text file -> exit 1
+	.R7b info on a missing file -> exit 1
+	.R8 --project resolves to _DL-REPO\X.dlrepo
+	.R8b fieldRepository key wins, relative to the project folder
+	.R8c --repo beats the project key
+	.R9 no --repo/--project -> exit 1
+	.R9b unknown sub-verb -> exit 1 naming the verbs
+@TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck
+	.A src/cli/_D-RAG/drag-lint-project.json tracked
+	.A src/delphi-plugin/_D-RAG/drag-lint-project.json tracked
+	.A tests/_D-RAG/drag-lint-project.json tracked
+	.A tools/corpusscan/_D-RAG/drag-lint-project.json tracked
+	.B0 CONTROL: the .dpr parses to members
+	.B1 CONTROL: the default root ["."] leaves members uncovered
+	.B2 HEAD declaration has ownRoots
+	.B3 every member covered
+	.C0 CONTROL: with ownRoots ["."] the U2 finding is dropped
+	.C1 with the TRACKED declaration the U2 finding is reported
+@TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck
+	.A: uncovered file -- exit 0
+	.A: uncovered file -- stderr NOTE names the file
+	.A: uncovered file -- stdout empty
+	.B: uncovered --json -- stderr NOTE names the file
+	.B: uncovered --json -- stdout is []
+	.C: covered file -- no NOTE
+	.C: covered file -- prints its DB
+	.D: covered --json -- no NOTE
+	.D: covered --json -- one DB
+	.E: config root, index not built -- exit 0 and DB still printed
+	.E: config root, index not built -- stderr NOTE names file and DB
+	.F: index file exists -- no not-built NOTE
+@TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck
+	.a fresh index carries a resolver stamp
+	.and it does NOT claim the resolver changed
+	.and the calls pass RUNS (B)
+	.and the calls pass RUNS anyway
+	.and the stamp is restored, so it now tells the truth
+	.and this is a genuinely UNCHANGED corpus, so nothing else can force the pass
+	.as a WHOLE-DB pass (A)
+	.as a WHOLE-DB pass (B)
+	.as a WHOLE-DB pass (D)
+	.it announces the resolver change
+	.it announces the walk-skip
+	.it says the DB carries no resolver stamp
+	.manifest fixture present
+	.the calls pass RUNS (A)
+	.the calls pass is skipped
+	.the fixture indexed
+	.the stamp was actually aged on disk
+	.the stamp was actually removed on disk
+@TDLT4fs9SchemaSemanticsTest.T9SchemaCheck
+	.*.*: SELECT DISTINCT ran
+	.*.*: name is identifier-shaped
+	.*.*: the DISTINCT scan was not truncated
+	.*.*: the data holds NO value the document omits
+	.call_edges.confidence enumerates ambiguous/certain
+	.negative control: an undocumented column carries NO description
+	.refs.kind enumerates its vocabulary
+	.refs.kind still declares all five verified core values
+	.schema --format json is ONE valid object
+	.symbols.parent_id says it is never NULL
+	.symbols.section enumerates its vocabulary
+	.symbols.section keeps the EMPTY value (it is real, not a mistake)
+	.the schema document actually declares closed vocabularies
+@TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck
+	.0. sanity: both DBs exist
+	.0b. sanity: duplicate-code fires on thing.pas under B (no marker yet)
+	.0c. sanity: a dl:ok duplicate-code marker was written
+	.1. FIX: lint-all --db A says the marker is left unjudged and names --shared-db
+	.2. sanity: the marker is still not called unused
+	.3. CONTROL: --json stdout stays parseable
+	.4a. CONTROL: --shared-db run has no single-index note
+	.4b. CONTROL: --shared-db judged it
+	.5. CONTROL: under B the marker is live, no note
+	.6. CONTROL: lint <file> prints no note
+	.7. CONTROL: exactly the one shared closure-dependent marker is counted
+@TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck
+	.C1 A sees doc-drift once its own use is gone
+	.C1 A's write reaps [A]AUse and keeps [B]BUse
+	.S1 no stray lint-report-<date>.txt written into the caller cwd
+	.V1 A wrote GetValue's via line naming AUse
+	.V2 the merged via line KEEPS the other project's AUse
+	.V2 the merged via line gains BUse
+	.V3 adoption tags both: [A]AUse.UseIt and [B]BUse.UseIt
+	.V3 the second via line (Twin, only B renders it) is kept by A's write
+	.V4 A sees no doc-drift on MarkProv
+	.V4 B sees no doc-drift on MarkProv
+	.V4 idempotent under A
+	.V4 idempotent under B
+	.fixture indexed
+@TDLT4fs9UbaWithRecordTest.T1UbaWithRecordCheck
+	.B-14: `with F do` on a RECORD local is not a read (no finding for "f")
+	.POSITIVE CONTROL: PlainUnassigned (N: Integer read unassigned) still fires
+	.POSITIVE CONTROL: `with B do` on an unassigned CLASS local still fires
+	.SANITY: index + lint ran and produced output
+	.exactly the 2 true positives are reported
+@TDLT4fs9UsagesJsonAliasTest.T1UsagesAliasCheck
+	.P1 POSITIVE CONTROL --format json returns a populated document
+	.T1 usages --json emits a JSON document
+	.T2 usages --json matches --format json on 'attributes' count
+	.T2 usages --json matches --format json on 'calls' count
+	.T2 usages --json matches --format json on 'declarations' count
+	.T2 usages --json matches --format json on 'events' count
+	.T2 usages --json matches --format json on 'impact' count
+	.T2 usages --json matches --format json on 'name'
+	.T2 usages --json matches --format json on 'reads' count
+	.T2 usages --json matches --format json on 'types' count
+	.T2 usages --json matches --format json on 'width'
+	.T2 usages --json matches --format json on 'writes' count
+	.T3 DISCRIMINATION the human summary is NOT printed under --json
+@TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck
+	.A1 exit 0
+	.A2 answers from the project DB
+	.A3 stderr names the project and DB
+	.B project in an ancestor folder
+	.C1 no DB: exit 2
+	.C2 prints the create command
+	.C3 stdout stays empty (it is the document)
+	.D1 two projects: exit 2
+	.D2 both named
+	.E1 library unit: exit 0
+	.E2 library DB answers
+	.E3 stderr says library + assumed platform
+	.F1 non-library use: exit 2
+	.F2 names the unit, not the library one
+	.F3 asks for the project
+	.G no --in, no --db: exit 2
+	.H1 explicit --db wins
+	.H2 no context note
+	.I missing file: exit 2
+	.J library source under an unindexed project: library answers
+	.K a unit the library holds is not asked about what it uses
+@TDLT4fs9V151NarrowTest.T1NarrowCheck
+	.B1 a bound array with a row for OwnRoutine
+	.B2 the row names member, class and a reason
+	.B3 no bound key without the flag
+	.B4 the text form prints a bound line
+	.D1 Handler is refused dfm-bound
+	.D2 control: its sibling Plain narrows
+	.L0 control: the project routine narrows
+	.L1 the library routine is not a fix
+	.L2 it is refused outside-roots, with a reason
+	.L3 control: with no own project the anchor is gone and LibRoutine is planned
+@TDLT4fs9V151OODupguidCrossunitTest.T9DupguidCheck
+	.A1 cross-unit duplicate GUID is reported (exactly one, on the second unit)
+	.A2 dual+dispinterface in one file is not reported
+	.A3 unique GUID is not reported
+@TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck
+	.C1 .dfm parse-error DIAG prints the character column 19 (byte column 22)
+	.C2 invisible-char after U+1F600 is at UTF-16 column 6
+	.C2c control: ASCII twin stays at column 5
+	.C3 deprecated-rtl-function after a blanked non-ASCII directive: character column
+	.C3c control: ASCII twin column
+	.C4 field-by-name-in-loop after a blanked non-ASCII directive: character column
+	.C4c control: ASCII twin column
+	.R1 var B:= Br[K] (Br an inline TObjectDictionary) -> B.Side binds TBranch.Side
+	.R2 var C:= D[K] (D a TDictionary parameter) -> C.Side binds
+	.R3 control: written type var G: TBranch:= Br[K] binds
+	.R4 control: var L0:= Lst[0] on TList<TBranch> binds
+	.R5 negative: TDictionary<TBranch, string>[K] is a string -- K.Side stays unbound
+	.X1 unindexed peer lists UShared: UsedOnlyByApp2 + UsedNowhere withheld
+	.X2 one stderr info line names the unindexed peer App2
+	.X3 member-could-be-private: WriteChunk + OnlyLocal withheld
+	.X4 control: unindexed peer NOT listing UShared -> UsedOnlyByApp2 fires, no peer line
+	.X5 control: no groupproj -> UsedOnlyByApp2 fires
+@TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck
+	.M0 CONTROL an engine WITHOUT the key loads the CWD .drag-lint.json
+	.M1 register-project engine honours the key before the write
+	.M2 register-project --apply wrote the new section
+	.M3 register-project --apply kept settings.ignoreLocalConfig=true in the text
+	.M4 register-project: the key still takes EFFECT after the write
+	.M5 manifest migrate --apply wrote the roaming file and kept settings.ignoreLocalConfig=true
+	.M6 manifest migrate: the key still takes EFFECT from the roaming file (exe-side file renamed away)
+	.M7 migrate-dbs --apply took the SaveEdits path (DB moved, section "db" key gone)
+	.M8 migrate-dbs --apply (SaveEdits) kept settings.ignoreLocalConfig=true in the text
+	.P1 CONTROL a fixture with $PSScriptRoot-derived -Exe and -RulesDir defaults inside param() is flagged
+	.P1 no advanced runner has ANY default (-Exe, -RulesDir, -Repo, ...) derived from the script path inside param()
+	.P1 no advanced runner has a param() default derived from $PSScriptRoot / $MyInvocation / $PSCommandPath (-Exe, -RulesDir, -Repo, ...)
+	.P2 CONTROL the old shape under powershell -File does NOT get the repo (the bug is real here)
+	.P2 the new shape under powershell -File gets the repo
+@TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck
+	.B0 --lint-third-party: used-unit-not-resolvable reports UOut
+	.B1 default --project run keeps used-unit-not-resolvable on UOut (outside the roots)
+	.B2 no non-composition finding on UOut leaks (and --lint-third-party has some)
+	.B3 the kept message names the project roots
+	.M1 alone: member-could-be-private fires WriteChunk + OnlyLocal
+	.M2 copy mode: WriteChunk silent, OnlyLocal fires
+	.M3 _D-RAG + groupproj: WriteChunk silent, OnlyLocal fires
+	.U1 alone: UsedOnlyByApp2 + UsedNowhere fire, UsedByApp1 silent
+	.U2 copy mode: UsedOnlyByApp2 silent (App2 copy beside --db uses it)
+	.U3 copy mode: UsedNowhere still fires
+	.U4 _D-RAG + groupproj: UsedOnlyByApp2 silent, UsedNowhere fires
+	.U5 _D-RAG WITHOUT groupproj: UsedOnlyByApp2 fires again

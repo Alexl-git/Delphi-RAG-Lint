@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV230Markscope23Scope.Line1Unused
+	.B unit-used-by-no-unit, file
+	.B unit-used-by-no-unit, lint-all
+	.C unused-global, file
+	.C unused-global, lint-all
+	.D taint-sql-injection, file
+	.D taint-sql-injection, lint-all
+	.E unused-public-symbol, file
+	.E unused-public-symbol, lint-all
+	.F file rule control, file
+	.F file rule control, lint-all

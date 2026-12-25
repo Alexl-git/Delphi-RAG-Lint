@@ -1,0 +1,193 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4cs1BatteryHeartbeatGuardTest.T1HeartbeatCheck
+	.--heartbeat-min 0 produces NO heartbeat at all
+	.--heartbeat-min 0 says so in the START banner
+	.--heartbeat-min 0 still prints both banners
+	.a FINISHED banner names the run as over
+	.a START banner names the run as started
+	.a runner that outlives --timeout-sec is still reported TIMEOUT
+	.a timed-out run still exits 1
+	.a well-formed TIMEOUT line is accepted
+	.at least one heartbeat fired while the runner was still blocking
+	.behaviour: the killed runner is reported against the 3s budget
+	.behaviour: the live heartbeat reports the effective budget (3s for the sleeper)
+	.malformed line rejected: TIMEOUT
+	.malformed line rejected: [  1/1] other ... TIMEOUT (3.1s)
+	.malformed line rejected: [  1/1] run_sleeper ... PASS (3.1s)
+	.malformed line rejected: [  1/1] run_sleeper ... TIMEOUT
+	.malformed line rejected: [  1/1] run_sleeper ... TIMEOUT (31.0s)
+	.malformed line rejected: budget 3s TIMEOUT (3.1s)
+	.the FINISHED banner states the verdict in a word (RED here -- the runner is killed)
+	.the FINISHED banner tells the reader it is safe to type again
+	.the START banner states the heartbeat interval
+	.the control run timed out too (so the two runs differ ONLY in the beat)
+	.the heartbeat does not fabricate an ETA before anything has completed
+	.the heartbeat interval defaults to 10 minutes
+	.the heartbeat names the runner currently blocking
+	.the heartbeat says the run is NOT finished
+	.the narrowed run actually selected the slow runner
+	.the runner name and its result appear on one line
+@TDLT4cs1BatteryLogcountGuardTest.T1LogcountCheck
+	.bad file counts the 3 real failures
+	.clean file (passes whose names contain FAIL) counts 0
+	.empty file counts 0
+	.positive control: the old plain-text counter over-counts the clean file
+@TDLT4cs1BatteryPrepareGuardTest.T1PrepareCheck
+	.--skip-prepare turns it off
+	.calls.sqlite + LspStubServer.exe rows present and named by their guards
+	.the battery prepares by default
+	.the missing row is detected
+@TDLT4cs1BatteryPwsh7GuardTest.T1Pwsh7Check
+	.CONTROL pwsh 7: the same runner passes
+	.doc states pwsh 7: docs\AI-USAGE.md
+	.doc states pwsh 7: tests\README.md
+	.no pwsh.exe: no runner is started
+	.no pwsh.exe: the battery refuses, exit 2, and names PowerShell 7
+@TDLT4cs1BatterySkipVerifiedGuardTest.T1SkipVerifiedCheck
+	.--skip-verified drops the runner named by a relative path
+	.--skip-verified drops the runner named by an absolute path
+	.--skip-verified exits 0
+	.--skip-verified keeps every other runner
+	.--skip-verified prints how many it skipped (2)
+	.--skip-verified reports the listed runner it could not find (1)
+	.a missing --skip-verified file is an error (exit 2), never a silent full run
+	.default run prints no skipped-by-twin line
+	.positive control: --list without the switch lists both planted runners
+@TDLT4cs1BatteryStderrGuardTest.T1StderrCheck
+	.control: an unknown argument is refused with exit 2 and named
+	.the --list probe exits 0
+	.the --list probe writes NOTHING to stderr
+	.the driver exists
+	.the probe went through the precondition block
+@TDLT4cs1BatteryTempGrowthGuardTest.T1TempGrowthCheck
+	.D1 the watched folders are the planted work folders and none of the bounded ones
+	.D2 the net watches C:\TEMP and the process TEMP
+	.N1 negative control: nothing planted -> no growth (other sessions may add dirs; re-run if this names a foreign dir)
+	.P1 positive control: a planted drag-lint-* dir IS reported as growth
+	.P2 positive control: a planted dl-* dir IS reported as growth
+	.P3 positive control: draglint_checkunit_* (not the one fixed folder) IS reported as growth
+@TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck
+	.T1 every runner in exactly one tier
+	.T1 manifest exists
+	.T1 release tier not empty
+	.T1 the guard sees a planted unlisted runner on the real tree
+	.T1 weekly tier not empty
+	.T2 a runner listed twice is reported
+	.T2 a stale row is reported
+	.T2 a tier other than release|weekly is reported
+	.T2 an empty weekly tier is reported
+	.T2 an unlisted new runner is reported
+	.T3 --list --tier release|weekly|all exit 0
+	.T3 --tier release lists at least one runner
+	.T3 --tier weekly lists at least one runner
+	.T3 every runner --tier release lists is a release row
+	.T3 release + weekly = all
+	.T3 release and weekly lists are disjoint
+	.T3 the default tier is release
+	.T3 the header prints the tier and the count it skipped
+	.T4 --include with --tier release leaves it out (refuses an empty selection, exit 2)
+	.T4 --include without --tier selects a weekly runner
+@TDLT4cs1BatteryTimeoutBudgetGuardTest.T1TimeoutBudgetCheck
+	.POSITIVE CONTROL: serial run reports the base 2s
+	.parallel TIMEOUT report does NOT print the base 2s
+	.parallel TIMEOUT report names the effective budget 4s
+	.parallel run timed out the sleeper
+@TDLT4cs1CliFlagAuditHelpSurfaceTest.T1FlagAuditCheck
+	.P1 POSITIVE CONTROL an undocumented parsed flag (--from-block) is still in Table 1
+	.T1 --force32 is NOT reported accepted-undocumented
+	.T2 --size-guard-mb is NOT reported accepted-undocumented
+	.V --help really documents --force32 and --size-guard-mb
+@TDLT4cs1CliNarrowingIsReportedTest.T1NarrowingCheck
+	.4a (no --platform) still exits non-zero and lists the selectable names
+	.4b ... worded "selectable", NOT "for this platform" (no platform was chosen)
+	.4c ... three DISTINCT names, counted as three
+	.4d ... the library is listed ONCE, with both platforms
+	.4e (--platform Win64) is worded "selectable for this platform"
+	.4f ... and lists the library once, as plain "Library" (one platform)
+	.4g positive control: --only Library (the listed name) exits 0
+	.a VALID --only still exits 0
+	.a non-matching --only exits non-zero
+	.a partially-matching --only still exits non-zero
+	.a valid --only reports no error
+	.it does NOT accuse the valid selector
+	.it lists what IS selectable
+	.it names the selector that matched nothing
+	.it names the typo
+	.it states that nothing was indexed
+	.no section name appears twice in the selectable list
+	.the selectable count is the number of distinct names
+@TDLT4cs1ContextLibraryCallsTest.T1LibCallsCheck
+	.DEFAULT: no --library-db, the manifest library binds Go
+	.DEFAULT: the markdown line is there
+	.DEFAULT: via is oracle
+	.KIND: a project section named like a library is not opened
+	.OPT-OUT: --library-db none keeps the stored-only answer
+	.PLATFORM CONTROL: that bundle still resolved Go
+	.PLATFORM: a section that does not target the platform is not opened
+	.PLATFORM: no library DB for Win32, no key, no error
+	.R2 --library-db none: no oracle, no library_calls key
+	.R2 app + --library-db: json library_calls.count
+	.R2 app + --library-db: json library_calls.via is oracle
+	.R2 app + --library-db: the Library calls line counts the oracle hits
+	.R2 appx (stored external_target): json via is stored
+	.R2 appx + --library-db: stored refs are not double counted
+	.R2 precondition: find-callees binds some Go calls through the oracle
+	.SELF: the project DB is never its own library
+	.app (no library): json has no library_calls key
+	.app (no library): the line is ABSENT
+	.app CONTROL: the bundle still resolved Go
+	.appx: json carries library_calls.count
+	.appx: json library_calls.top is a non-empty list
+	.appx: markdown has the Library calls line with N
+	.fixture precondition: Go has 6 external_target refs (plan C3)
+	.indexes built
+@TDLT4cs1CopyTreesitterDllsLockedTest.T1CopyLockedCheck
+	.A1 no throw
+	.B1 throws (a stale DLL is not kept silently)
+	.C1 copied
+@TDLT4cs1DottedLhsUsesScopeGuardTest.T1DottedLhsCheck
+	.CONTROL A: the file OWN field beats a same-named field in a USED unit
+	.CONTROL B: an UNCONTESTED member from an unused unit still resolves
+	.CONTROL C: hovering the LHS type names the SAME unit as the member
+	.both indexes built
+	.it is NOT the decoy the file never uses
+	.member resolves on the USED unit type
+@TDLT4cs1FixUtf8UsesTest.T1FixUtf8Check
+	.U1 positive control: rule reports uUtf8Helper (ASCII twin)
+	.U1 positive control: rule reports uUtf8Helper (UTF-8 file)
+	.U2 ASCII twin: unit entry removed
+	.U3 UTF-8 file: unit entry removed
+	.U4 still valid UTF-8 with both non-ASCII comments
+	.U5 only the helper line(s) left the file; all others byte-identical
+	.ascii index
+	.utf8 index
+@TDLT4cs1FollowCyclePlanSelftestTest.T1FollowPlanCheck
+	.-Root one new unit: file created under the new root
+	.-Root one new unit: original root untouched
+	.-Root run on a second copy exits 0
+	.-Root with exactly one new unit and no edits: exit 0
+	.-Root with exactly one new unit and one edit: exit 0
+	.-Root with no common directory: exit 2 with REFUSE
+	.-Root: copy2 changed
+	.-Root: copy2 got the 3 new files
+	.-Root: the original copy is byte-unchanged
+	.Cycle 1 created 3 new files
+	.Cycle 1 follows: exit 0
+	.Cycle 1 has a predicted block
+	.Cycle 2 is refused (exit 2)
+	.Cycle 2 says no mechanical steps
+	.Cycle 3 changed its copy
+	.Cycle 3 follows mechanically (R1): exit 0
+	.Cycle 3 is not refused
+	.POSITIVE CONTROL: swapped group lines no longer compare equal
+	.POSITIVE CONTROL: without -Root the plan changed its own tree (copy)
+	.POSITIVE CONTROL: without -Root the plan did not touch copy3
+	.REFUSE exits 2: anchor line beyond EOF
+	.REFUSE exits 2: current-text mismatch
+	.REFUSE exits 2: cycle not in plan
+	.REFUSE exits 2: new unit already exists
+	.REFUSE exits 2: no mechanical steps
+	.REFUSE exits 2: unparseable edit step beside a valid one
+	.index the copy
+	.predicted block == actual cycles output, group order included

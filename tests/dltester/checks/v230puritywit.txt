@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV230puritywitWitnessTest.V230puritywitCheck
+	.gap_only_silent
+	.gap_scalar_silent
+	.gap_then_call_fires
+	.gap_then_global_fires
+	.gap_then_global_witness
+	.index

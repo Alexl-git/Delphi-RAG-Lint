@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210RefDlgTest.CommandLineInFieldOrder
+TDLV210RefDlgTest.FileCaptionAndHunkText
+TDLV210RefDlgTest.FormApplyRunsApplyCmd
+TDLV210RefDlgTest.FormEditAfterPreviewDisablesApply
+TDLV210RefDlgTest.FormPreviewFillsListAndMemo
+TDLV210RefDlgTest.FormRefusedShowsBanner
+TDLV210RefDlgTest.FormRequiredFieldEmptyRunsNothing
+TDLV210RefDlgTest.FormUnsavedTargetRefusesApply
+TDLV210RefDlgTest.GridRowsBecomeOneFlagEach
+TDLV210RefDlgTest.MissingRequiredIsNamed
+TDLV210RefDlgTest.OtherOutputIsNoPreview
+TDLV210RefDlgTest.QuotesArguments
+TDLV210RefDlgTest.RefusedPreviewKeepsApplyDisabled
+TDLV210RefDlgTest.StalePreviewDisablesApply

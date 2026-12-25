@@ -1,0 +1,23 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170hMcpReadonlyDbGuardTest.T1McpReadonlyCheck
+	.R1 at least 5 calls were real (non-error) answers
+	.R1 coverage: >= 10 tools called
+	.R1 every call got an answer
+	.R2 DB bytes unchanged
+	.R2 DB mtime unchanged
+	.R3 no -wal/-shm/-journal sidecar
+	.R4 control: a one-byte write is detected
+	.R4 control: an mtime-only touch is detected
+	.R4 control: identical copy compares equal
+	.index exits 0
+	.tools/list answers
+@TDLT170hMissingUsesMemoTest.T1MissingUsesMemoCheck
+	.NEG: only the blanked units fire
+	.PRECONDITION: the fixture binds refs
+	.findings: 10 blanked units x 44 names
+	.lookups were made (the bound-ref path ran)
+	.store reads < lookups (shared across files)
+	.store reads <= distinct bound symbols (one per symbol per run)
+	.the profile prints the memo counters
+	.uU00 lost uD03 -> F3_0 names uD03

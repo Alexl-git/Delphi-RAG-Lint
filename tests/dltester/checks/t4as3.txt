@@ -1,0 +1,202 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4as3ReferencedNeverSetReceiversTest.T1ReceiverCheck
+	.Result.F := x counts as a write (class function of the type)
+	.Self.F := x counts as a write
+	.a genuinely never-written field IS still reported
+	.exactly one finding remains
+@TDLT4as3ReferencedNeverSetRecordMethodsTest.T1RecordMethodCheck
+	.Self.FRec.Reset; counts as a write
+	.a member READ in value position is NOT a write
+	.a member call in an expression (FRec.Consider(x)) is a write
+	.a paren-less member call (FRec.Reset;) counts as a write
+	.a plain field nothing ever writes IS reported
+	.exactly two findings remain
+@TDLT4as3ResolveOnlyStaleStampGuardTest.T1StaleStampCheck
+	.S1a the process was alive when killed in the walk
+	.S1b setup: some files committed current, some not
+	.S1c --resolve-only succeeded and did not claim a re-parse
+	.S1d ... and names the count owed
+	.S1e indexer_fingerprint is still the old one
+	.S1f the pass really completed, so the resolver stamp is written
+	.S1g --resolve-only touched no per-file stamp
+	.S1h the next plain run parses exactly the files not stamped current
+	.S1i ... promotes the fingerprint
+	.S1j ... and ends row-identical to a clean index
+	.S2a the process was alive when killed in the calls pass
+	.S2b setup: every file carries the current stamp
+	.S2c --resolve-only succeeded and did not claim a re-parse
+	.S2d the fingerprint is promoted: every parse is current
+	.S2e the next plain run parses 0 and skips the calls pass
+	.S2f ... and ends row-identical to a clean index
+	.S3a positive control: a healthy --resolve-only runs the pass, no note
+	.S3b fingerprint unchanged
+	.S3c the next plain run parses 0
+	.S4a the process was alive when killed in the walk
+	.S4b setup: the rebuild marker is set
+	.S4c --resolve-only succeeded
+	.S4d the rebuild marker is STILL set: the walk never completed
+	.S4e the next plain run clears the marker
+	.S4f ... and ends row-identical to a clean index
+	.S5a --resolve-only leaves the old fingerprint
+	.S5b the next plain run parses every file
+	.S5c ... and ends row-identical to a clean index
+	.S6a index --all --resolve-only ran the pass without claiming a re-parse
+	.S6b ... names the count owed
+	.S6c ... leaves the old fingerprint
+	.S6d the next manifest run parses every file
+@TDLT4as3ResolveReasonTextTest.T1ResolveReasonCheck
+	.fixture indexed
+	.stale file: WITHHELD line present (control that the scenario fires)
+	.stale file: text does not claim edges were left alone
+	.stale file: text says the clear removed them
+	.unchanged DB: reason names the clear
+	.unchanged DB: the vague reason is gone
+@TDLT4as3ResolveStaleReceiverGuardTest.T1StaleReceiverCheck
+	.DATA SURVIVED: Build is STILL a resolved caller after the stale run
+	.POSITIVE CONTROL: a FRESH index withholds NOTHING (hash basis matches the indexer)
+	.SANITY: Build resolves as a caller before the stale run
+	.SANITY: both units indexed with no errors
+	.SANITY: the resolve pass actually ran (else the next assert is vacuous)
+	.the guard FIRES: a stale source file has its receiver write withheld
+@TDLT4as3ResolveUsesMultidbTest.T1ResolveUsesCheck
+	.ASSERT: ProviderUnit is found at all
+	.ASSERT: ProviderUnit is reported as ALREADY in ConsumerUnit's uses
+	.ASSERT: StrangerUnit IS offered the suggestion
+	.ASSERT: and StrangerUnit is NOT told it already uses it
+	.ASSERT: and it is therefore NOT suggested as an add
+	.ASSERT: swapping --db order gives the same answer
+	.control: an absent symbol still reports "No unit" and exits 1
+	.index library-Test.sqlite
+	.index proj.sqlite
+@TDLT4as3ReturnsOwnerOrderTest.T1ReturnsOwnerCheck
+	.O7 CONTROL: GetFlags (DWORD alias, later unit) shows none (fresh index)
+	.O7 CONTROL: GetFlags (DWORD alias, later unit) shows none (incremental reindex)
+	.O7 CONTROL: GetHandle (HWND alias, later unit) shows none (fresh index)
+	.O7 CONTROL: GetHandle (HWND alias, later unit) shows none (incremental reindex)
+	.O7 CONTROL: GetThing and GetLocal still show Owns returned (fresh index)
+	.O7 CONTROL: GetThing and GetLocal still show Owns returned (incremental reindex)
+	.O7: GetWidget (non-T/I class, later unit) shows Owns returned (fresh index)
+	.O7: GetWidget (non-T/I class, later unit) shows Owns returned (incremental reindex)
+	.POSITIVE CONTROL: GetLocal (non-T/I class, same unit) borrowed in both
+	.POSITIVE CONTROL: GetThing (T class, later unit) borrowed in both
+	.all five methods have a facts row
+	.doc-drift after incremental reindex is 0
+	.document --apply exits 0
+	.document after incremental reindex proposes no edit
+	.fresh index exits 0
+	.incremental reindex exits 0
+	.stored returns_owner identical in both orders
+@TDLT4as3ReviewMarkerCommentSilencedHandlerTest.T1HandlerMarkerCheck
+	.A2: the A marker meets a live finding, not an exemption
+	.A: no empty-on-handler warning
+	.A: no review-marker-unused on the comment-silenced handler
+	.B: control -- empty-on-handler fires on the bare handler
+	.C: control -- marker with no handler still reported unused
+	.D: control -- marker on a non-empty handler still reported unused
+	.E: control -- wrong @hash on a live finding still stale
+	.F: a plain comment between do and ; no longer silences the rule
+	.index exit 0
+	.lint returned findings (non-empty answer)
+@TDLT4as3ReviewMarkerPlaceholderHashTest.T1PlaceholderHashCheck
+	.  ...and NOT as review-marker-unused
+	.  ...and it is NOT misreported as review-marker-stale
+	.  ...and its finding is still reported
+	.  ...and its finding is still reported (a placeholder suppresses nothing)
+	.  ...and the message says why a brace comment never works
+	.  ...it stays review-marker-stale
+	.@0000 in a BRACE comment is reported -- the LintTree.pas shape
+	.@0000 on a // marker with a finding is reported as a placeholder
+	.@0000 with no finding is reported as a placeholder
+	.@xxxx (malformed) is reported as a placeholder
+	.a well-formed wrong hash is NOT a placeholder
+	.all fixture lines located
+	.brace-comment PROSE with a realistic hash is not reported
+	.unmarked statement still fires
+@TDLT4as3ReviewMarkerReasonUnreviewedTest.T1ReasonUnreviewedCheck
+	.  ...and the message quotes the age and the limit
+	.  ...and the stamped marker is not reported unreviewed
+	.  ...still no stale hint
+	.  ...which suppresses the finding
+	.  ...with no stale hint
+	.POSITIVE CONTROL: the unmarked statement fires
+	.`allow` wrote a hashed marker
+	.after stamping, the finding is STILL suppressed
+	.all fixture lines located
+	.future stamp is reported
+	.limit 500: the 400-day stamp is now silent
+	.limit 500: the missing stamp is still reported
+	.no review-marker-reason-unreviewed without opt-in
+	.no stamp is reported
+	.recent stamp is silent
+	.stamp 400 days old is reported
+@TDLT4as3ReviewMarkerStaleAllRulesTest.T1StaleAllRulesCheck
+	.P1 POSITIVE CONTROL both metric findings fire on line 9
+	.P2 POSITIVE CONTROL at least one stale hint is reported
+	.T1 the deep-nesting marker is reported stale
+	.T2 the cyclomatic-complexity marker is reported stale in the SAME pass
+@TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck
+	.N1 NEGATIVE CONTROL a dl:ok without its own // stays prose (line 13 still reports multiple-statements-per-line)
+	.P1 POSITIVE CONTROL unmarked line 12 reports both rules
+	.P2 POSITIVE CONTROL one comment naming both rules suppresses both (line 11)
+	.T1 first comment suppresses magic-literal on line 10
+	.T2 SECOND // dl:ok comment suppresses multiple-statements-per-line on line 10
+	.T3 the second marker is checked too (hashless -> review-marker-stale for multiple-statements-per-line)
+@TDLT4as3SchemaTest.T1SchemaCheck
+	.--format json: output parses as JSON
+	.core table present: files
+	.core table present: refs
+	.core table present: schema_meta
+	.core table present: symbols
+	.core table present: type_ancestors
+	.core table present: type_helpers
+	.core table present: unit_uses
+	.files: columns array present and non-empty
+	.files: columns carry a type field
+	.files: row_count > 0 (2 fixture units indexed)
+	.files: row_count is present
+	.schema_version present and > 0
+	.text mode: exit code 0
+	.text mode: prints schema_version line
+	.text mode: table line for files with row count
+	.text mode: table line for refs with row count
+	.text mode: table line for schema_meta with row count
+	.text mode: table line for symbols with row count
+	.text mode: table line for unit_uses with row count
+@TDLT4as3SelfMemberReceiverTest.T1SelfReceiverCheck
+	.Self.InBuf := (write) has receiver 'Self'
+	.Self.InBuf read (with body) has receiver 'Self'
+	.control: bare InBuf in the with body has NULL receiver
+	.control: member-access P.Log has receiver 'P'
+	.index exits 0
+	.the Self token itself stays a plain read, receiver NULL
+@TDLT4as3StageBeatSurvivesGuardTest.T1BeatSurvivesCheck
+	.B1 the seam fired: a failure note is printed
+	.B2 beats continue after the failed one
+	.B3 the run still exits 0
+	.B4 CONTROL: no seam -> beats, no failure note
+@TDLT4as3StageProgressGuardTest.T1StageProgressCheck
+	.P1 a moving counter is on the beat line, with a rate
+	.P2 control: a held stage whose counter stands still never reports a rate above 0
+	.P3 shutdown --dry-run shows the step from outside, and the engine carries on to exit 0
+	.P4 the calls stream reports N of an exact M
+	.P5 purity and search name their step on the beat line (search held open by its seam)
+	.P5 setup: BULK_MIN_ROWS read from the store source
+@TDLT4as3StageStreamCountStepGuardTest.T1StreamCountCheck
+	.C1 a NO PROGRESS line during a count names the counting step
+	.C2 the run exits 0
+	.C3 CONTROL: no count hold -> no NO PROGRESS line
+	.C4 the beat line names the counting step too
+@TDLT4as3TooManyExitPointsExitValueTest.T1ExitValueCheck
+	.K1 three `Exit(V)` is BELOW the threshold and is NOT reported
+	.K2 six `Exit(V)` counts 6, not 12
+	.K3 CONTROL six bare `exit;` still counts 6
+	.K4 CONTROL mixed 3 bare + 3 valued counts 6
+	.K5 CONTROL a nested routine`s exits are NOT counted into its parent
+	.K5 CONTROL the nested routine IS reported on its own, with 6
+	.VACUITY the rule ran at all
+@TDLT4as3TypemapInlineVarsTest.T1TypemapCheck
+	.1. for var JP in (B): no redundant-cast
+	.2. var JP := (C): no redundant-cast
+	.3. var JP: TJSONValue := (E): no redundant-cast
+	.4. CONTROL: TJSONObject(O) on a TJSONObject parameter is still reported

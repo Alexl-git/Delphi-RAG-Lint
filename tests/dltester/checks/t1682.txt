@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLT1682BoundedWaitsTest.B1_FullGateRaisesNamed
+TDLT1682BoundedWaitsTest.B2_FreeGateReturnsSlot
+TDLT1682BoundedWaitsTest.B3_HungChildIsKilledAtTimeout
+@TDLT1682EnvHelpTableRunnerTest.T1EnvTableRunnerCheck
+	.E1 source scan finds the variables (non-empty answer)
+	.E2 --help prints the Environment variables section
+	.E3 every DRAGLINT_* literal under src\ is in the section
+	.E4 no duplicate row
+	.E4 no stale row (every row is read under src\)
+	.E5 control: a fake name in a fixture source is reported missing
+@TDLT1682EnvHelpTableTest.T1EnvHelpCheck
+	.S1 the source scan finds the DRAGLINT_* reads under src
+	.S2 --help prints the Environment variables section
+	.S3 every GetEnvironmentVariable DRAGLINT_* name is a row of the section
+	.S4 CONTROL a fixture source reading a name missing from --help is reported
+TDLT1682InsertAfterUsesTest.I1_SourceUntouchedAfterTwoInserts
+TDLT1682InsertAfterUsesTest.I2_NoUsesLineReturnsText

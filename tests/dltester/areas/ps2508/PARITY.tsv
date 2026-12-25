@@ -15,13 +15,12 @@ autotest__run_v166_DTEST_HYG_results	PASS (4 checks: run clean, 3 controls RED)	
 autotest__run_v166_DTEST_HYG_temp_growth	control RED	TDLPs2508HygTempGrowthTest.TPs2508HygTempGrowthCheck	exe	check-for-check
 autotest__run_v166_DTEST_HYG_temp_growth	no TEMP growth, run root gone	TDLPs2508HygTempGrowthTest.TPs2508HygTempGrowthCheck	exe	check-for-check
 autotest__run_v166_DTEST_HYG_temp_growth	PASS (2 checks: control RED, run clean)	TDLPs2508HygTempGrowthTest.TPs2508HygTempGrowthCheck	exe	check-for-check
-autotest__run_v166_TAILS_runner_default_exe	helper exists	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	none	check-for-check
-autotest__run_v166_TAILS_runner_default_exe	A1 nothing built: stderr names the fix (build / DRAGLINT_EXE / -Exe)	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	none	check-for-check
-autotest__run_v166_TAILS_runner_default_exe	A1 nothing built: prints the dll-win64 path	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	none	check-for-check
+autotest__run_v166_TAILS_runner_default_exe	A1 nothing built: stderr names the fix (build / DRAGLINT_EXE / -Exe)	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	none	2.6 merged: now A1 nothing built: no engine, and none from elsewhere + PrepareEngine message
+autotest__run_v166_TAILS_runner_default_exe	A1 nothing built: prints the dll-win64 path	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	none	2.6 contract changed: now A1 nothing built: no engine, and none from elsewhere
 autotest__run_v166_TAILS_runner_default_exe	A2 lane worktree (own Debug build only) -> the Debug build	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	none	check-for-check
-autotest__run_v166_TAILS_runner_default_exe	A3 deployed exe present -> dll-win64 (main-tree default unchanged)	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	none	check-for-check
+autotest__run_v166_TAILS_runner_default_exe	A3 deployed exe present -> dll-win64 (main-tree default unchanged)	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	none	2.6 contract changed: now A3 both -> the build; A2b deployed copy only -> the deployed copy
 autotest__run_v166_TAILS_runner_default_exe	A4 DRAGLINT_EXE wins	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	none	check-for-check
-autotest__run_v166_TAILS_runner_default_exe	A5 DRAGLINT_EXE naming no file is ignored	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	none	check-for-check
+autotest__run_v166_TAILS_runner_default_exe	A5 DRAGLINT_EXE naming no file is ignored	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	none	2.6 contract changed: now A5 DLTESTER_ENGINE_EXE naming no file is an error
 autotest__run_v166_TAILS_runner_default_exe	B no runner keeps the dll-win64-only default ({0} left{1})	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	none	check-for-check
 autotest__run_v166_TAILS_runner_default_exe	B positive control: at least 1 runner with an exe default calls the helper ({0} of {1})	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	none	check-for-check
 autotest__run_v166_TAILS_runner_default_exe	v166 TAILS runner default exe: {0} pass, {1} fail	TDLPs2508TailsDefaultExeTest.TPs2508TailsDefaultExeCheck	none	check-for-check

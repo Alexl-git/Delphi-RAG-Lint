@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250attralias25AliasAttrTest.V250attralias25Check
+	.alias_binds: [MyFixture] via uAttr alias binds uAttrBase.MyFixtureAttribute
+	.chain_binds: [Chain] alias of an alias binds uAttrBase.MyFixtureAttribute
+	.direct_class_ctl: [MyFixture] in uDirect binds the class
+	.direct_ctl: [Direct] binds uAttrBase.DirectAttribute
+	.generic_unbound: [IntGen] alias of TGenAttr<Integer> stays unbound (E2565)
+	.index exits 0
+	.nonclass_unbound: [Int] alias of Integer stays unbound
+	.unknown_unbound: [Nope] stays unbound

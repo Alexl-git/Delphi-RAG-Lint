@@ -1,0 +1,143 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4gs2SqlReadsMultilineAddTest.T1SqlReadsMultilineAddCheck
+	.BrokenByExec sql_reads = 'REALREAD'
+	.BrokenByExec sql_writes = 'TMPROWS'
+	.DynPartialName sql_reads = ''
+	.DynPartialName sql_writes = ''
+	.DynTail sql_reads = 'DYNTAILTAB'
+	.DynTail sql_writes = ''
+	.DynTailOne sql_reads = 'ONETAB'
+	.DynTailOne sql_writes = ''
+	.DynThenStatic sql_reads = ''
+	.DynThenStatic sql_writes = ''
+	.DynamicMiddle sql_reads = ''
+	.DynamicMiddle sql_writes = ''
+	.EmbeddedCrLf sql_reads = 'EMBEDTAB'
+	.EmbeddedCrLf sql_writes = ''
+	.InTry sql_reads = 'TRYTAB'
+	.InTry sql_writes = ''
+	.Interleaved sql_reads = 'LEFTTAB, RIGHTTAB'
+	.Interleaved sql_writes = ''
+	.JoinMulti sql_reads = 'ORDERS, ORDLINES'
+	.JoinMulti sql_writes = ''
+	.LoadMulti sql_reads = 'CAUSFAIL'
+	.LoadMulti sql_writes = ''
+	.MemoLines sql_reads = ''
+	.MemoLines sql_writes = ''
+	.SingleLine sql_reads = 'SINGLETAB'
+	.SingleLine sql_writes = ''
+	.TextCrLf sql_reads = 'CRLFTAB'
+	.TextCrLf sql_writes = ''
+	.TextDynTail sql_reads = 'TEXTDYNTAB'
+	.TextDynTail sql_writes = ''
+	.TextLineBreak sql_reads = 'LBTAB'
+	.TextLineBreak sql_writes = ''
+	.WithMemo sql_reads = ''
+	.WithMemo sql_writes = ''
+	.WithSql sql_reads = 'WITHSQLTAB'
+	.WithSql sql_writes = ''
+	.WriterFirstLine sql_reads = ''
+	.WriterFirstLine sql_writes = 'CAUSLOG'
+	.facts were read for the fixture routines
+	.index exits 0
+@TDLT4gs2TypePrefixExceptionAncestorTest.T1TypePrefixExceptionAncestorCheck
+	.B total finding count is 9 (nothing extra)
+	.B-B1 EKeyViolation(EDatabaseError): no finding (library hop)
+	.B-B10 Svc = interface: asks I
+	.B-B11 Rec = record: asks T, says Record
+	.B-B2 KeyViolation(EDatabaseError): asks E (positive control)
+	.B-B3a EBase(EDatabaseError): no finding
+	.B-B3b EDerived(EBase): no finding (two-level chain)
+	.B-B4 Widget(TObject): asks T
+	.B-B5 EWidget(TLibThing): asks T (E is no exemption)
+	.B-B6 Foo(TVendorThing): one error gap finding, no prefix finding
+	.B-B7 Vendor(EVendorBase): one error gap finding
+	.B-B8 EVendor(EVendorBase): one error gap finding
+	.B-B9 Plain = class: asks T
+	.B0a both fixture dbs built
+	.B0b premise: EDatabaseError NOT in the app db
+	.B0c premise: EDatabaseError IS in the lib db
+	.B0d fixture lines located
+	.BA total finding count is 9 (nothing extra)
+	.BA-B1 EKeyViolation(EDatabaseError): no finding (library hop)
+	.BA-B10 Svc = interface: asks I
+	.BA-B11 Rec = record: asks T, says Record
+	.BA-B2 KeyViolation(EDatabaseError): asks E (positive control)
+	.BA-B3a EBase(EDatabaseError): no finding
+	.BA-B3b EDerived(EBase): no finding (two-level chain)
+	.BA-B4 Widget(TObject): asks T
+	.BA-B5 EWidget(TLibThing): asks T (E is no exemption)
+	.BA-B6 Foo(TVendorThing): one error gap finding, no prefix finding
+	.BA-B7 Vendor(EVendorBase): one error gap finding
+	.BA-B8 EVendor(EVendorBase): one error gap finding
+	.BA-B9 Plain = class: asks T
+	.C1 KeyDup = class(EDatabaseError) became EKeyDup
+	.C2 Widget = class(TObject) became TWidget
+	.C3 Foo = class(TVendorThing) untouched (gap)
+	.C4 EKeyViolation = class(EDatabaseError) untouched
+	.C5 no TEKeyDup / TKeyDup / TEKeyViolation / TKeyViolation anywhere
+	.S1 stale: indexed Widget = class(TObject) still asks for T (positive control)
+	.S2 stale: EStale1 = class(Exception) has no finding
+	.S3 stale: Stale2 = class(TObject) has no finding
+	.S4 stale --fix --fix-naming: EStale1 unchanged
+	.S5 stale --fix --fix-naming: Stale2 unchanged
+	.X1 EKeyViolation = class(EDatabaseError): no finding
+	.X2 EQualified = class(Data.DB.EDatabaseError): no finding
+	.X3 EPlain = class(Exception): no finding
+	.X4 Widget = class(TObject) still fires (positive control)
+	.X5 EWidget = class(TObject) still fires: E alone is no exemption
+	.Y1 store-backed, no lib: EWidget = class(TObject) asks for T
+	.Y2 store-backed, no lib: Foo = class(EWidget) asks for T
+	.Y3 store-backed, no lib: Widget = class(TObject) asks for T
+@TDLT4gs2TypePrefixExceptionNoDbTest.T1TypePrefixExceptionNoDbCheck
+	.1. exception classes with an E name: no finding
+	.2. BadExc = class(Exception) is asked for "E"
+	.3. CONTROL: Widget and EWidget (class(TObject)) still asked for "T"
+	.4. EX = class(Engine): unknown origin store-free, no verdict (d5c20ad3)
+	.5. CONTROL: with --db the same answers
+	.6. with --db: class(EDIParser) where EDIParser = class(TObject) is a plain class
+@TDLT4gs2UseEdgesBareWriteTest.T1UseEdgesBareWriteCheck
+	.1 bare read B2 FFlag: member_accesses mode read
+	.10 Work: exactly one caller
+	.11a FFlag writers: B1 B5 B8 C4, once each
+	.11b SetValue writers: B3 and C2, once each
+	.2 B1 FFlag := True: mode write, no accessor
+	.3 B3 Value := 5: mode write, accessor SetValue (method), call edge SetValue
+	.4 B5 Flag := False: mode write, accessor FFlag (field), no edge
+	.5 B6 inherited FInh := L: mode write
+	.6 B8 Self.FFlag := False: mode write
+	.7 C4 with FProv do Flag := True: mode write, accessor FFlag
+	.8a L := 1: bound to the local, no member_accesses row
+	.8b every write ref keeps its binding
+	.9a SetValue: dotted write C2 (control)
+	.9b SetValue: bare write B3
+@TDLT4gs2UsesDepsTabContractTest.T1UsesDepsTabContractCheck
+	.0 the frame unit exists
+	.1a the unit is in the .dpk contains clause
+	.1b the unit has a <DCCReference> in the .dproj
+	.2 the frame writes no source file itself (the engine owns the edit)
+	.2b BOTH apply command lines pass the ticked names as --only
+	.3a the factory IMPLEMENTATION body was found
+	.3b the factory runs no query
+	.4a the outcome is read from the document's `applied` field
+	.4b a revert is offered only when a backup path came back
+	.4c an unreadable document is NOT reported as "nothing was written"
+	.5a a successful apply reloads the affected modules
+	.5b the reload is deferred with ForceQueue, not called inline
+	.5c the project section reloads exactly the files the engine says it edited
+	.6a the dock builds the tab as the sixth tab
+	.6b the embed is wrapped in its own try/except
+	.6c the dead FTabGraph field is gone
+@TDLT4gs2UsesFixIncludeSkipTest.T1UsesFixIncludeSkipCheck
+	.a: --apply leaves HostM.pas and HostM.Intf.inc byte-identical
+	.a: JSON skipped_include has Leaf
+	.a: JSON skipped_include_count 2 (Leaf and System.SysUtils, both in the include)
+	.a: no MOVED line
+	.a: skipped: line names Leaf, the include line 2 and the {$I} at HostM.pas:9
+	.b: CONTROL: uses-fix HostN.pas MOVES Leaf
+	.c: CONTROL: find-unit --in HostN.pas computes an edit (exit 0)
+	.c: find-unit into an include-only section refuses uses-in-include (exit 1)
+	.d: CONTROL: --tostring case builds
+	.d: CONTROL: no edit lands on or before the {$I} line 13 in the implementation
+	.d: create-enum-helper rtti -> uses_in_include

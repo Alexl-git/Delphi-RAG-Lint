@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV240fptails24TailFpTest.V240fptails24Check
+	.index
+	.t1_arm_unsettled_warns
+	.t1_both_uncovered_hint
+	.t1_no_else_branch_warns
+	.t1_one_covered_hint
+	.t2_counter_field_fires
+	.t2_effectful_callee_fires
+	.t2_memo_field_silent

@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV210n10SwallowedFpTest.T1SwallowedFpCheck
+	.B1: except FreeAndNil(Result) is silent
+	.B2: except FreeAndNil(<out param>) is silent
+	.B3: documented empty on-handler is silent
+	.C1: except FreeAndNil(<field>) still reports
+	.C2: undocumented empty on-handler still reports
+	.C3: commented on-handler that runs code still reports
+	.C4: except FreeAndNil(<plain local>) still reports

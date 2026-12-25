@@ -1,0 +1,31 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250purityraise25RaisePathTest.V250purityraise25Check
+	.index
+	.sesc_calls_raiser_silent
+	.sesc_new_box_silent
+	.sesc_new_counted_fires
+	.sesc_raise_argument_silent
+	.sesc_raise_direct_write_fires
+	.sesc_raise_operand_silent
+	.sesc_resource_cache_silent
+	.sesc_runtime_helper_silent
+	.sesc_system_other_fires
+	.sum_always_raises_not_global
+	.sum_calls_raiser_not_global
+	.sum_ctor_class_var_global
+	.sum_ctor_cond_raise_global
+	.sum_ctor_itself_global
+	.sum_ctor_may_return_global
+	.sum_ctor_var_field_not_global
+	.sum_method_class_var_global
+	.sum_method_var_field_memo_free
+	.sum_method_var_field_self
+	.sum_new_box_not_global
+	.sum_new_counted_global
+	.sum_raise_argument_not_global
+	.sum_raise_direct_write_global
+	.sum_raise_operand_not_global
+	.sum_resource_cache_not_global
+	.sum_runtime_helper_not_global
+	.sum_system_other_global

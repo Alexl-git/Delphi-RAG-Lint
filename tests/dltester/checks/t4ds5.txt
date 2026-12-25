@@ -1,0 +1,170 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4ds5ThirdpartyHeadGuardTest.T1GuardCheck
+	.POSITIVE CONTROL: drifted DLL exits 1
+	.clean tree exits 0
+	.deleted DLL exits 1
+	.drift names the file and both sizes
+	.drifted BPL is ignored
+	.not a work tree exits 2
+	.override exits 0 with WARNING
+@TDLT4ds5TypeatGenericMemberTest.T1TypeatCheck
+	.ATokens.Count resolves to the generic base Count property
+	.absent member -> honest owner-type floor (not a wrong symbol)
+	.and shows the real signature (NativeInt)
+	.index lib exits 0
+	.index prj exits 0
+	.inherited member resolves to the ancestor method
+	.local resolves with dbLib passed last (primary-store selection)
+	.located ATokens line
+	.located Count line
+	.located D.BaseOp line
+	.reindex prj (with Inh) exits 0
+@TDLT4ds5TypeatScopeTest.T1TypeatScopeCheck
+	.TFoo.N (the field) is still indexed
+	.body N does NOT resolve to TFoo.N
+	.body N resolves to Shadow.N (not TFoo.N)
+	.db created
+	.index fixture exits 0
+	.located Shadow body line in fixture
+	.located Shadow signature line in fixture
+	.signature N does NOT resolve to TFoo.N
+	.signature N resolves to Shadow.N (not TFoo.N)
+@TDLT4ds5UnitMissingFromUsesTest.T1UnitMissingFromUsesCheck
+	.--fix creates the implementation clause
+	.--fix extends the interface clause in its own layout
+	.--fix output stays 7-bit ASCII + CRLF
+	.NEG: a local of that name -> nothing
+	.NEG: an unindexed used unit could declare it -> nothing
+	.NEG: dotted uses entry padded before the dot (uHelper      .Pad) -> nothing
+	.NEG: unit already in uses (and a member after a dot) -> nothing
+	.cycle: interface would close uCycA -> uCycB -> uCycA, implementation offered
+	.impl-only use -> one finding, implementation clause
+	.interface type use -> interface clause
+	.lint-all reports the same rule (impl + intf + cycle + wsMiss = 4)
+	.padded entry does not hide a truly missing unit -> one finding for uCsLog
+	.rules --json lists the rule as fixable
+@TDLT4ds5UnitMissingLongReceiverTest.T1UnitMissingLongReceiverCheck
+	.NEG: .CsPad after a > 512-char receiver -> nothing
+	.NEG: CsPad after a dot that ends the previous line -> nothing
+	.NEG: no chained .Replace link is reported (receiver past the cap)
+	.PC: bare CsPad under a // comment ending in a period -> one finding
+	.PC: bare CsPad under { don't } // done. -> one finding
+	.bare CsPad in the same unit -> one finding naming uCsLog (4 findings in all)
+	.precondition: the two chained CsPad call refs carry their >512-char receiver
+	.range 0..CsMax -> one finding naming uCsLog
+@TDLT4ds5UnitUsageDegradesTest.T1UnitUsageDegradesCheck
+	.CONTROL: JSON carries NO ref_count key -- an unmeasured 0 must not be readable as measured
+	.CONTROL: it never says DEAD IMPORT (that would be an artefact, not a fact)
+	.JSON: exports_known is false
+	.and NO symbol of its own in this index
+	.and REAL reference counts, not the degraded note
+	.and it says which form DOES exit 2
+	.and names the importing file
+	.and says reference counts were NOT computed
+	.and says the exports are not in this DB
+	.and still says so
+	.exits 0
+	.it does not still say the project DB alone exits 2
+	.it exits 0 instead of 2
+	.reports the export count (the normal shape)
+	.still exits 2 -- "degrade" must not become "never fail"
+	.the JSON form parses
+	.the absent unit HAS a uses row
+	.the banner mentions unit-usage at all (scan is not vacuous)
+	.with the uses line number
+@TDLT4ds5UnitUsageProjectWideTest.T1UnitUsageProjectWideCheck
+	.--json emits a parseable array
+	.--json lists the same file count
+	.--json marks the dead import referenced:false
+	.UsesAndRefs.pas: per-file and project-wide agree
+	.UsesOnly.pas: per-file and project-wide agree
+	.a B.Lib query lists exactly its own importer
+	.a file that imports nothing is absent
+	.an A.Lib query does not list the B.Lib importer
+	.and it does NOT claim zero importers
+	.exactly the two A.Lib importers are listed
+	.fixture indexed
+	.it exits non-zero
+	.it says the unit is not indexed
+	.the importer that references nothing is a DEAD IMPORT
+	.the query returned rows at all
+	.the real consumer is reported as referencing
+@TDLT4ds5UnitUsageReadsOnlyMatchesTest.T1UnitUsageReadsOnlyMatchesCheck
+	.SANITY: fixture indexed
+	.U1 the refs read are only those naming an export (not the 60 unrelated calls)
+	.U2 the answer: uUser references uLib through 2 exports
+@TDLT4ds5UnitUsesOriginColumnsTest.T1UnitUsesOriginColumnsCheck
+	.IncA.pas inline rows: include_line NULL
+	.IncA.pas inline rows: origin_path NULL
+	.fresh index exits 0
+	.fresh unit_uses has origin_path + include_line
+	.positive control: IncA.pas has its IncB row
+@TDLT4ds5UnusedParamAddrTakenTest.T1UnusedParamAddrTakenCheck
+	.A1: Plain(A, B) reports exactly B
+	.A2: passed by bare name
+	.A3: registered via @Handler1
+	.A4: registered only in an inactive IFDEF
+	.A5: method sharing a name with an addr-taken free routine
+	.Driver has no parameters
+	.Register1 uses P
+	.Register2 uses H
+	.free Shared uses its parameter
+@TDLT4ds5UnusedPublicOwnUnitPerfTest.T1UnusedPublicOwnUnitPerfCheck
+	.CONTROL NeverProc (no reference) is flagged
+	.HomoProc (case-different reference in another unit) is silent
+	.OwnOnlyProc (referenced only in its own unit) is still hinted
+	.SharedProc (referenced from another unit) is silent
+@TDLT4ds5UnusedPublicSymbolOwnUnitTierTest.T1UnusedPublicSymbolOwnUnitTierCheck
+	.index exits 0
+	.negative: NeverUsed keeps the dead-API wording
+	.negative: UsedElsewhere (cross-unit caller) silent
+	.positive: OnlyInternal reported
+	.positive: severity hint
+	.positive: tier wording (own unit)
+@TDLT4ds5UnusedUnitDfmInstantiationTest.T1UnusedUnitDfmInstantiationCheck
+	.POSITIVE CONTROL: a genuinely dead import in the same unit IS reported
+	.a unit instantiated ONLY by the sibling .dfm is NOT reported
+	.control: the .dfm component symbol carries TMyWidget in `signature`
+	.control: the rule ran and reported something
+@TDLT4ds5UnusedUnitEnumValuesTest.T1UnusedUnitEnumValuesCheck
+	.E1 a unit used only through ENUM VALUES is not flagged
+	.E2 CONTROL: a unit used through a TYPE is not flagged
+	.E3 CONTROL: a genuinely unused import IS still flagged (its own enum values do not keep it alive)
+	.E4 the per-file lint agrees (it runs the same project rule narrowed to the file)
+	.P1 refs hold ueTop and ubNone from uUeConsumer
+	.P2 the symbols table holds them as enum_value children
+@TDLT4ds5UnusedUnitFollowsBufferTest.T1UnusedUnitFollowsBufferCheck
+	.B1 an import commented out in the BUFFER is not reported (index still lists it)
+	.B2 CONTROL: the import still in the buffer IS reported
+	.L1 the finding follows the BUFFER line, not the indexed one
+	.P1 premise: both unused imports are reported for the unedited unit
+	.fixture indexed
+@TDLT4ds5UnusedUnitHelpersTest.T1UnusedUnitHelpersCheck
+	.CONTROL: a genuinely unused import IS still flagged
+	.CONTROL: and so is the second one
+	.CONTROL: the two differ -- neither "always info" nor "always warning" passes
+	.HAS an initialization section -> info
+	.a LIBRARY helper member (System.SysUtils.TStringHelper.ToUpper) counts too
+	.a project-local helper member counts as a use of its unit
+	.its default severity is warning, the higher of the two it emits
+	.no initialization section -> warning
+	.the fixture index recorded a type_helpers row
+	.the info finding SAYS why it is only info
+	.the rule is in the catalogue (scan is not vacuous)
+	.the warning finding does NOT repeat the old helper confession
+@TDLT4ds5UnusedUnitInUsesTest.T1UnusedUnitInUsesCheck
+	.NEGATIVE CONTROL: class ctor/dtor words only in a comment/string IS still reported
+	.a registration unit (dxSkin*) is NOT reported
+	.a unit referenced only via an IMPLEMENTATION-section name IS reported
+	.a unit used ONLY through a GENERIC export is NOT reported
+	.a unit whose CLASS DESTRUCTOR is known only to the index (source gone) is NOT reported
+	.a unit whose EXPORT is called is NOT reported
+	.a unit with a CLASS CONSTRUCTOR is NOT reported
+	.a unit with only a FINALIZATION section is NOT reported
+	.the rule produced any finding at all (it reported ZERO for months)
+@TDLT4ds5UnusedUnitInlineMethodsTest.T1UnusedUnitInlineMethodsCheck
+	.UseInline: GridU is NOT reported
+	.UsePlain: GridU IS still reported
+	.fixture indexed
+	.premise: TByteGrid.At carries directives=inline

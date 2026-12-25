@@ -1,0 +1,25 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169ResAClosesTest.Btn_RenameProvedPastLibraryReceivers
+TDLV169ResAClosesTest.N10_QualifiedResultTypeBinds
+TDLV169ResAClosesTest.SR1_OtherCaseCallReachesLibrary
+TDLV169ResAClosesTest.W27_SubscriptMemberBinds
+TDLV169ResAFactsRef3Test.FR_I1_Indexed
+TDLV169ResAFactsRef3Test.FR_P_Controls
+TDLV169ResAFactsRef3Test.FR_X1_FieldChain
+TDLV169ResAFactsRef3Test.FR_X2_ParenlessMethodChain
+TDLV169ResAHardcastTest.HC_I1_Indexed
+TDLV169ResAHardcastTest.HC_P_Controls
+TDLV169ResAHardcastTest.HC_X1_UnitLevelClass
+TDLV169ResAHardcastTest.HC_X3_PointerType
+TDLV169ResAHardcastTest.HC_X4_ImportedType
+TDLV169ResAInlineAliasTest.RA_I1_Indexed
+TDLV169ResAInlineAliasTest.RA_P1_TypedInline
+TDLV169ResAInlineAliasTest.RA_X1_FromParam
+TDLV169ResAInlineAliasTest.RA_X2_FromLocal
+TDLV169ResAInlineAliasTest.RA_X3_FromField
+TDLV169ResAProcVarTest.PV_P_Controls
+TDLV169ResAProcVarTest.PV_X1_GlobalCalls
+TDLV169ResAProcVarTest.PV_X4_FieldCalls
+TDLV169ResAW25Test.W25_P_Controls
+TDLV169ResAW25Test.W25_X_LibraryCast

@@ -1,0 +1,46 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV171ScopeOrderTest.S1
+	.C1_NoListedScopeHasIt
+	.C2_GuiScopeNeverInferred
+	.C3_GuiScopeFirstIsNotSkipped
+	.C4_ProjectsDisagree
+	.C5_NoScopeNamesKnown
+	.P1_ExactNameWins
+	.P2_UniqueSegmentStillBinds
+	.X1_FirstListedScopeWins
+	.X2_DottedScope
+	.X3_OnlyOneCandidateListed
+	.X4_ProjectWithoutTheUnitHasNoVote
+	.X5_ProjectsAgree
+@TDLV171UsesOrderTest.S2
+	.C10_NotAPartOfTheWrittenName
+	.C1_UnresolvedLaterUnit
+	.C2_SameOverloadInBoth
+	.C3_LaterUnitHasATypeOfTheName
+	.C4_UnitListedTwice
+	.C5_UnresolvedUnitInTheImplementationUses
+	.C6_CastWithUnresolvedLaterUnit
+	.C7_UnresolvedUnitInsideAnOverloadSet
+	.C8_OneCandidateDeclaresTheName
+	.C9_OneCandidateReExportsTheType
+	.P1_OnlyInTheEarlierUnit
+	.P2_OverloadsPickedByCount
+	.P3_HelperOfATypeOfTheLastUnit
+	.X10_PrivateTypeOfTheLaterUnit
+	.X11_UnresolvedUnitBetween
+	.X12_CastToTheOwnImplementationType
+	.X13_ChainThroughTheOwnImplementationType
+	.X14_ForwardIsNotASecondType
+	.X15_UnresolvedLaterUnitWithHarmlessCandidates
+	.X16_CastBesideAHarmlessCandidate
+	.X17_ReExportedParameterType
+	.X1_LastUnitWins
+	.X2_OrderNotName
+	.X3_ImplementationUsesComeLater
+	.X4_UnresolvedEarlierUnitIsHarmless
+	.X5_LaterWithoutOverloadHides
+	.X6_EarlierWithoutOverloadIsHidden
+	.X7_ParameterlessCall
+	.X8_ReExportedClassKeepsItsMembers
+	.X9_CastAcrossBothUsesClauses

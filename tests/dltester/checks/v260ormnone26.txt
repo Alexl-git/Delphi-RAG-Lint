@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV260OrmNone26.ChildRowIsAccepted
+TDLV260OrmNone26.ControlChildRowNeedsTheRecord
+TDLV260OrmNone26.ControlMissingColumnIsRefused
+TDLV260OrmNone26.ControlNoRecordNoInsert
+TDLV260OrmNone26.ControlOtherInsertIsNoNoneRecord
+TDLV260OrmNone26.InsertIsInPhaseTwo
+TDLV260OrmNone26.OffRemovesTheRecord
+TDLV260OrmNone26.SavedRecordIsUsed
+TDLV260OrmNone26.SeedFbReadsTheInsertBack
+TDLV260OrmNone26.WrongRecordsAreRefused

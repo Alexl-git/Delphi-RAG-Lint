@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220PrecisionLossTest.FireDacBehaviour
+TDLV220PrecisionLossTest.LintAllMarkedLinesOnly
+TDLV220PrecisionLossTest.LintFileMarkedLinesOnly
+TDLV220PrecisionLossTest.MessagesNameTypeAndEffect
+TDLV220PrecisionLossTest.OffByDefault
+TDLV220PrecisionLossTest.OldRepositoryLine
+TDLV220PrecisionLossTest.RepoSwitch

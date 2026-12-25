@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210chgsigPlanTest.AddToParameterlessRoutine
+TDLV210chgsigPlanTest.AddWritesValueAtEveryCallSite
+TDLV210chgsigPlanTest.InterfaceMethodIsOneFamily
+TDLV210chgsigPlanTest.PlanIsDeterministic
+TDLV210chgsigPlanTest.RefuseAmbiguousCaller
+TDLV210chgsigPlanTest.RefuseBadTargetsAndRequests
+TDLV210chgsigPlanTest.RefuseCallerOutsideIndex
+TDLV210chgsigPlanTest.RefuseDfmHandler
+TDLV210chgsigPlanTest.RefuseMethodPointer
+TDLV210chgsigPlanTest.RefuseOverloadCollision
+TDLV210chgsigPlanTest.RefuseParamRead
+TDLV210chgsigPlanTest.RemoveUnreadParameter
+TDLV210chgsigPlanTest.ReorderParameters
+TDLV210chgsigPlanTest.VirtualAloneIsFamilyOfOne

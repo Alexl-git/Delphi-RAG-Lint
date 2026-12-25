@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV230xres23iNamedPtrTest.C1AutoDerefStillBinds
+TDLV230xres23iNamedPtrTest.C2CastSubscriptTypedControls
+TDLV230xres23iNamedPtrTest.K1AnonymousPointerUnchanged
+TDLV230xres23iNamedPtrTest.N1PointeeWithoutMember
+TDLV230xres23iNamedPtrTest.N2UntypedPointer
+TDLV230xres23iNamedPtrTest.N3DerefArrayHasNoMember
+TDLV230xres23iNamedPtrTest.N4IntegerFieldHasNoMember
+TDLV230xres23iNamedPtrTest.S1LoneNamedPointerValueSubscript
+TDLV230xres23iNamedPtrTest.S2LoneNamedPointerValueDeref
+TDLV230xres23iNamedPtrTest.S3ParenlessFunctionNamedPointer
+TDLV230xres23iNamedPtrTest.S4ElementFieldThenHelper

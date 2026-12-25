@@ -1,0 +1,100 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT2k1Fix2aTest.K1Fix2aCheck
+	.F2 GAsgW
+	.F2 GOutW
+	.F2 GVarW
+	.F8 hit PLAIN
+	.F8 hit PLAIN2
+	.F8 nothing but the HIT line
+	.F8 quiet INEXGATE1
+	.F8 quiet INEXGATE2
+	.F8 quiet TRYGATE1
+	.F8 quiet TRYGATE2
+@TDLT2k1FixflowTest.K1FixflowCheck
+	.control
+	.fires
+	.index
+	.silent
+@TDLT2k1FixrcTest.K1FixrcCheck
+	.I1
+	.I2
+	.I3
+	.PC
+	.V1
+@TDLT2k1Fp1Test.K1Fp1Check
+	.ambiguous-unit-reference controls
+	.ambiguous-unit-reference silent
+	.catalog ambiguous-unit-reference
+	.catalog field-could-be-local
+	.field-could-be-local controls
+	.field-could-be-local silent
+	.fires State.pas:11 field-could-be-local
+	.fires WriteOnly.pas:9 field-could-be-local
+	.fires uAmbUse.pas:15 ambiguous-unit-reference
+@TDLT2k1Fp2Test.K1Fp2Check
+	.alias
+	.index
+	.near
+	.real
+@TDLT2k1FpinjTest.K1FpinjCheck
+	.I1-FInjBare
+	.I1-FInjNamed
+	.I1-FInjQual
+	.I1-SetDep
+	.P1-FPlainUnused
+	.P1-FWeakUnused
+	.P2-FUsed
+@TDLT2k1FpprTest.K1FpprCheck
+	.body
+	.dead
+	.exactly-two
+	.index
+	.inherited
+	.keys
+	.other
+	.qual
+	.short
+@TDLT2k1FpsTest.K1FpsCheck
+	.pbyte-silent
+	.pchar-fires
+	.unproven-fires
+	.variant-lines
+	.variant-silent
+@TDLT2k1G24rTest.K1G24rCheck
+	.default off
+	.indexed
+	.minus silent
+	.no dup
+	.no kid FOnlyOwn
+	.no kid ForKids
+	.no kid ForKidsPublic
+	.old finding
+	.plus fires
+	.target FOnlyOwn
+	.target ForKids
+	.target ForKidsPublic
+	.target OnlyOwnProt
+	.target OwnProc
+@TDLT2k1G32Test.K1G32Check
+	.catalog
+	.default-off
+	.fires G32Fix.pas:25 math-single-overload
+	.fires G32Fix.pas:26 math-single-overload
+	.fires G32Fix.pas:51 math-single-overload
+	.rule controls
+	.rule silent
+@TDLT2k1G47Test.K1G47Check
+	.PC-1 swapped
+	.PC-2 no closing edge
+	.PC-3 added
+	.PC-3 cycle
+	.PC-3 fills
+	.PC-3 removed
+	.PC-3 unchanged
+	.PC-4 cap
+	.PC-4 refused
+	.cycles
+	.edges
+	.exit0
+	.units
