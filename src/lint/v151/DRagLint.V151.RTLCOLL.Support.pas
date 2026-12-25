@@ -764,7 +764,7 @@ begin
 end;
 
 { 2.8: the keys of dictionary AName are known to be there, read at a place with the text ABefore in front of it:
-  - AKey is the variable of or AKey in List, and one routine puts the same key into List and into the dictionary;
+  - AKey is the variable of 'for AKey in List', and one routine puts the same key into List and into the dictionary;
   - an earlier call Register(AKey) of a routine of this unit that adds to the dictionary. }
 function KeyIsRegistered(const AScan: TScan; const AMasked, ABefore, AName, AKey: string): Boolean;
 begin

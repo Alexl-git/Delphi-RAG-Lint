@@ -2464,19 +2464,22 @@ Default: ON, warning. The code uses `System.Classes, System.Generics.Collections
 **Wrong**
 
 ```pascal
-function PriceOf(APrices: TDictionary<string, Currency>; const AArticle: string): Currency;
+function LineTotal(APrices: TDictionary<string, Currency>; const AArticle: string; AQuantity: Integer): Currency;
 begin
-  Result := APrices[AArticle];
+  Result := APrices[AArticle] * AQuantity;
 end;
 ```
 
 **Right**
 
 ```pascal
-function PriceOf(APrices: TDictionary<string, Currency>; const AArticle: string): Currency;
+function LineTotal(APrices: TDictionary<string, Currency>; const AArticle: string; AQuantity: Integer): Currency;
+var
+  Price: Currency;
 begin
-  if not APrices.TryGetValue(AArticle, Result) then
+  if not APrices.TryGetValue(AArticle, Price) then
     raise EListError.CreateFmt('No price for %s', [AArticle]);
+  Result := Price * AQuantity;
 end;
 ```
 
