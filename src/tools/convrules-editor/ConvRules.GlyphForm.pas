@@ -54,6 +54,7 @@ function RunGlyphExprDialog(AOwner: TComponent; var AOpts: TGlyphDialogOptions; 
 implementation
 
 uses
+  DragLint.Plugin.WindowFit,
   DRagLint.UI.Theme,
   Vcl.Controls
   , Vcl.Forms
@@ -106,7 +107,7 @@ type
 
 constructor TGlyphExprForm.CreateFor(AOwner: TComponent; const AOpts: TGlyphDialogOptions);
 begin
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner, 0);
   TDLTheme.ApplyToForm(Self);
   FOpts:= AOpts;
   FResultKind:= gerCancel;
@@ -117,12 +118,12 @@ function TGlyphExprForm.NewLabel(ATop, AHeight: Integer): TLabel;
 begin
   Result:= TLabel.Create(Self);
   Result.Parent  := Self;
-  Result.Left    := MARGIN;
-  Result.Top     := ATop;
+  Result.Left    := ScaleToFont(Self, MARGIN);
+  Result.Top     := ScaleToFont(Self, ATop);
   Result.AutoSize:= False;
   Result.WordWrap:= True;
-  Result.Width   := INNER_W;
-  Result.Height  := AHeight;
+  Result.Width   := ScaleToFont(Self, INNER_W);
+  Result.Height  := ScaleToFont(Self, AHeight);
 end;
 
 function TGlyphExprForm.NewButton(const ACaption: string; ALeft: Integer): TButton;
@@ -130,9 +131,9 @@ begin
   Result:= TButton.Create(Self);
   Result.Parent := Self;
   Result.Caption:= ACaption;
-  Result.Width  := BTN_W;
-  Result.Top    := BTN_TOP;
-  Result.Left   := ALeft;
+  Result.Width  := ScaleToFont(Self, BTN_W);
+  Result.Top    := ScaleToFont(Self, BTN_TOP);
+  Result.Left   := ScaleToFont(Self, ALeft);
 end;
 
 procedure TGlyphExprForm.Build;
@@ -143,16 +144,16 @@ begin
   Caption     := Format('Glyph expression: %s -> %s', [FOpts.FromPath, FOpts.ToPath]);
   BorderStyle := bsDialog;
   Position    := poOwnerFormCenter;
-  ClientWidth := DLG_W;
-  ClientHeight:= DLG_H;
+  ClientWidth := ScaleToFont(Self, DLG_W);
+  ClientHeight:= ScaleToFont(Self, DLG_H);
   L:= NewLabel(MARGIN, INTRO_H);
   L.Caption:= 'G[I/N] terms stitch left to right; commas separate per-N alternatives; G[count] links the glyph count. '
     + 'A second image link from the same From is written in the Raw DSL.';
   FEdit:= TEdit.Create(Self);
   FEdit.Parent:= Self;
-  FEdit.Left  := MARGIN;
-  FEdit.Top   := EDIT_TOP;
-  FEdit.Width := INNER_W;
+  FEdit.Left  := ScaleToFont(Self, MARGIN);
+  FEdit.Top   := ScaleToFont(Self, EDIT_TOP);
+  FEdit.Width := ScaleToFont(Self, INNER_W);
   FEdit.Text  := FOpts.Expr;
   FEdit.OnChange:= EditChange;
   FCheck:= NewLabel(CHECK_TOP, ROW_H);
@@ -160,9 +161,9 @@ begin
   FCheck.StyleElements:= FCheck.StyleElements - [seFont];
   FCountBox:= TCheckBox.Create(Self);
   FCountBox.Parent := Self;
-  FCountBox.Left   := MARGIN;
-  FCountBox.Top    := COUNTBOX_TOP;
-  FCountBox.Width  := INNER_W;
+  FCountBox.Left   := ScaleToFont(Self, MARGIN);
+  FCountBox.Top    := ScaleToFont(Self, COUNTBOX_TOP);
+  FCountBox.Width  := ScaleToFont(Self, INNER_W);
   FCountBox.Caption:= Format('%s #link %s <- %s %s', [if FOpts.CountExists then 'Keep' else 'Also add', FOpts.CountTarget, FOpts.FromPath, GLYPH_COUNT_EXPR]);
   FCountBox.Checked:= FOpts.CountTarget <> '';
   FCountBox.Visible:= FOpts.CountTarget <> '';

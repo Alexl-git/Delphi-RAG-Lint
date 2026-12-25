@@ -1,6 +1,6 @@
 unit DLT.T220psf22f.AboutFreshnessStates;
 
-/// <summary>Twin of run_about_freshness_states.ps1: the About window's index freshness tells current / resolve-owed / reparse-owed / index-newer apart (half A, the engine's `info --json` on an index aged by a scratch-DB write), and the plugin's VerdictLine keeps the verdicts on different severities with honest text (half B, a source-text scan with its own positive control).</summary>
+/// <summary>Twin of run_about_freshness_states.ps1: the About window's index freshness tells current / resolve-owed / reparse-owed / index-newer apart (half A, the engine's `info --json` on an index aged by a scratch-DB write), and the rows of the plugin (DragLint.Plugin.DiagnoseText) keep the verdicts on different severities with honest text (half B, with its own positive control).</summary>
 /// <remarks>The fingerprint values hold semicolons inside string literals (TH2.Exec keeps them, see H2ExecSplit). One test per Check of the runner (same ids); the scenario runs once in SetupFixture. The ageing writes go through the FireDAC scratch-DB writer TH2.Exec (the runner used tests\DlSqlite.ps1). The engine is run through TT3.Go. Category t220psf22f.</remarks>
 
 interface
@@ -36,10 +36,9 @@ uses
   System.JSON,
   System.Generics.Collections,
   System.Generics.Defaults,
-  System.RegularExpressions,
-  DLT.Paths,
   DLT.T3s1.Common,
-  DLT.T4fs16.H2Common;
+  DLT.T4fs16.H2Common,
+  DragLint.Plugin.DiagnoseText;
 
 type
   /// <summary>One row of `info --json`: the verdict and the two stale flags.</summary>
@@ -79,35 +78,37 @@ begin
   TT3.Go(pFx, ['index', '--project', pProject, '--db', pDb]);
 end;
 
-/// <summary>The runner's CheckMapping: VerdictLine keeps the verdicts on their severities, with the honest wording.</summary>
-function MappingOk(const pSrc: string; out pWhy: string): Boolean;
+type
+  /// <summary>The state row of a verdict; the positive control passes a wrong one.</summary>
+  TStateRow = reference to function(const pVerdict: string): TDiagRow;
+
+/// <summary>The row that Diagnose shows for a verdict.</summary>
+function RealRow(const pVerdict: string): TDiagRow;
 begin
-  Result:= True;
-  pWhy:= '';
-  var M: TMatch:= TRegEx.Match(pSrc, 'function VerdictLine\(const AVerdict: string\): TDiagLine;(.*?)\r?\nend;', [roSingleLine]);
-  if not M.Success then
-  begin
-    pWhy:= 'VerdictLine not found';
-    Exit(False);
-  end;
-  var Body: string:= M.Groups[1].Value;
-  var Rules: TArray<TArray<string>>:= [
-    ['SameText\(AVerdict, ''current''\)[\s\S]{0,200}?dsOk', 'current is not dsOk'],
-    ['SameText\(AVerdict, ''resolve-owed''\)[\s\S]{0,200}?dsWarn', 'resolve-owed is not dsWarn'],
-    ['SameText\(AVerdict, ''reparse-owed''\)[\s\S]{0,200}?dsBad', 'reparse-owed is not dsBad'],
-    ['AVerdict = ''''[\s\S]{0,200}?dsWarn', 'an ABSENT verdict is not dsWarn'],
-    ['(?i)minutes', 'resolve-owed does not signal the CHEAP cost'],
-    ['(?i)STALE', 'reparse-owed does not say answers are stale'],
-    ['SameText\(AVerdict, ''index-newer''\)[\s\S]{0,300}?dsWarn', 'index-newer has no dsWarn case'],
-    ['(?i)index-newer''\)[\s\S]{0,300}?newer engine', 'index-newer does not name the remedy (a newer engine)']];
-  for var R: TArray<string> in Rules do
-    if not TRegEx.IsMatch(Body, R[0]) then
-    begin
-      Result:= False;
-      pWhy:= pWhy + R[1] + '; ';  // dl:ok concat-in-loop@127d -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
-    end;
+  var State: TIndexState:= Default(TIndexState);
+  State.Verdict:= pVerdict;
+  Result:= IndexStateRows(State, Default(TIndexPlace))[0];
 end;
 
+/// <summary>The runner's CheckMapping: the verdicts keep their severities, with the honest wording.</summary>
+function MappingOk(const pRow: TStateRow; out pWhy: string): Boolean;
+
+  procedure Expect(const pVerdict, pWord: string; pLevel: TDiagLevel; const pFault: string);
+  begin
+    var Row: TDiagRow:= pRow(pVerdict);
+    if (Row.Level <> pLevel) or not Row.Value.ToLower.Contains(pWord) then
+      pWhy:= pWhy + pFault + '; ';
+  end;
+
+begin
+  pWhy:= '';
+  Expect('current', 'current', dlOk, 'current is not healthy');
+  Expect('resolve-owed', 'minutes', dlWarn, 'resolve-owed is not a warning with the CHEAP cost');
+  Expect('reparse-owed', 'stale', dlBad, 'reparse-owed is not an error that says answers are stale');
+  Expect('', 'unknown', dlWarn, 'an ABSENT verdict is not a warning');
+  Expect('index-newer', 'newer engine', dlWarn, 'index-newer is not a warning that names the remedy (a newer engine)');
+  Result:= pWhy = '';
+end;
 function CheckIds: TArray<string>;
 begin
   Result:= [
@@ -169,16 +170,18 @@ begin
     FRec.Add('FIXTURE INTEGRITY: the ageing write actually took', Fp.Contains('0.0.1-ancient'));
 
     // ---- half B: the PLUGIN maps the verdicts to severities
-    var Diag: string:= TFile.ReadAllText(TDLPaths.Repo('src\delphi-plugin\DragLint.Plugin.Diagnose.pas'), TEncoding.ANSI);
     var Why: string;
-    var Good: Boolean:= MappingOk(Diag, Why);
+    var Good: Boolean:= MappingOk(RealRow, Why);
     FRec.Add('VerdictLine keeps the three verdicts on three severities, with honest text', Good, Why);
-    FRec.Add('the two owed states are NOT collapsed to one severity',
-      TRegEx.IsMatch(Diag, 'SameText\(AVerdict, ''resolve-owed''\)[\s\S]{0,200}?dsWarn') and TRegEx.IsMatch(Diag, 'SameText\(AVerdict, ''reparse-owed''\)[\s\S]{0,200}?dsBad'));
-    var Broken: string:= TRegEx.Replace(Diag, '(SameText\(AVerdict, ''reparse-owed''\)[\s\S]{0,200}?)dsBad', '$1dsOk');
+    FRec.Add('the two owed states are NOT collapsed to one severity', RealRow('resolve-owed').Level <> RealRow('reparse-owed').Level);
+    var Broken: TStateRow:= function(const pVerdict: string): TDiagRow
+      begin
+        Result:= RealRow(pVerdict);
+        if pVerdict = 'reparse-owed' then Result.Level:= dlOk;
+      end;
     var WhyB: string;
-    FRec.Add('POSITIVE CONTROL: mapping reparse-owed to dsOk makes half B FAIL', (not MappingOk(Broken, WhyB)) and (Broken <> Diag),
-      'the static check passed against a deliberately broken copy');
+    FRec.Add('POSITIVE CONTROL: mapping reparse-owed to dsOk makes half B FAIL', not MappingOk(Broken, WhyB),
+      'the check passed against a deliberately broken copy');
   finally
     Fx.Free;
   end;

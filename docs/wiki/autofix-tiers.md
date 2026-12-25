@@ -29,7 +29,7 @@ Every text run ends with one line: `fix: N certain (applied|dry run), M possible
 - `dfm-referenced`, `dfm-unindexed`, `with-block` -- the rename could not be proved complete (form files, a bare read inside `with`).
 - `not-proved`, `no-library` -- the rename proof could not decide every occurrence (without `--library-db` field renames are refused).
 - `arm-evaluation` -- `IfThen()` evaluates both arms, an if-expression one: the rewrite changes what runs. Where an arm dereferences what the condition guards (`IfThen(X <> nil, X.Name, '')`) the `ifthen-both-branches` warning says so: a possible access violation. The rewrite to `if X <> nil then X.Name else ''` is made only on request: `drag-lint lint <file> --db <db> --fix --fix-line <L> --fix-rule ifthen-both-branches --apply`.
-- `result-may-differ` (2.7) -- the program could give another result for some input after the fix. Either the fix is a repair that changes the result on purpose (a loop bound, a missing `inherited`, an epsilon compare, `FreeAndNil`, `const` on a parameter; these rules have `fix_tier` `possible` in `rules --json`), or it is a rewrite that keeps the result only for some operand types, and this place is not proved (see below), or nobody has shown yet that the result stays the same (`redundant-cast`, `interface-without-guid`, `enum-bare-read-scoped`, `unit-missing-from-uses`, `param-name-mismatch`, `inherited-bare`). It is written when the run names the rule: `--fix --fix-rule <rule> --apply`, with `--fix-line <L>` for one place; the summary then ends with `(possible fix: the result can change for some input)`.
+- `result-may-differ` (2.7) -- the program could give another result for some input after the fix. Either the fix is a repair that changes the result on purpose (a loop bound, a missing `inherited`, an epsilon compare; these rules have `fix_tier` `possible` in `rules --json`), or it changes something only at some places (`FreeAndNil`, `const` on a parameter; see "Fixes that change a result" below), or it is a rewrite that keeps the result only for some operand types, and this place is not proved (see below), or nobody has shown yet that the result stays the same (`redundant-cast`, `interface-without-guid`, `enum-bare-read-scoped`, `unit-missing-from-uses`, `param-name-mismatch`, `inherited-bare`). It is written when the run names the rule: `--fix --fix-rule <rule> --apply`, with `--fix-line <L>` for one place; the summary then ends with `(possible fix: the result can change for some input)`.
 - `resolver-uncertain` -- `unwith` could not prove the `with` target.
 - `nan-semantics`, `unordered-bounds`, `operand-type` -- `manual-min-max` over floating operands, unproven `EnsureRange` bounds, or operands not proven Integer / Int64.
 - `dcc-shape` -- an `ifthen-to-if-expression` statement shape the compiler cannot take.
@@ -63,6 +63,29 @@ A batch writes a rewrite only where the old and the new code give the same resul
 
 The types come from the project index and, for RTL and third-party types, from the platform library; without them fewer places are proved.
 
+## Fixes that change a result, at the places where they cannot (2.8)
+Some fixes change what the program does on purpose, so their rule is `possible`. At many places nothing can change all the same: no other code reaches the local array of the loop, and nothing between `Enter` and `Leave` can raise. There the fix is `certain` and a batch writes it; everywhere else it stays `possible`. In `rules --json` these rules have `fix_tier` `auto-guarded`.
+
+| rule | certain where | hostile cases that stay |
+|---|---|---|
+| `index-loop-to-for-in` | the body runs no code that could reach the array or list; or the array is a local nobody else has a pointer to and each pass reads its item before any other code runs; or the list is created here and never handed on. Items are no interfaces, Variants or records with operators | a call that resizes the field array; a second variable for the same array; an inner loop that reads again; a list class of the project; an array that starts at 1; a `Byte` counter; a write through a pointer |
+| `bare-except` | the `try` part holds plain code, RTL conversions (`StrToInt`, ...), a list created here or `raise Exception.Create('...')` | a call of a routine, a property, the release of an interface, `raise` of an object that is no `Exception` |
+| `uses-movable-to-implementation` | every unit with start-up or shutdown code that the moved unit brings in is brought in by an earlier unit of the same clause that stays | a class constructor, a global interface variable, a condition or an include in any uses clause on the way, a unit that uses this one back |
+| `free-then-nil-to-freeandnil` | the variable is a local nobody else can see, and no `except` or `finally` around it reads it; or a private field that only ever holds a plain `TStringList`, `TList<T>`, `TMemoryStream` ... without an event handler | a field or global the destructor reads, a nested routine, an own `Free`, a class helper with a `Free`, a destructor that raises inside a `try` |
+| `begin-end-pair-not-in-finally`, `criticalsection-not-released`, `unprotected-object-free` | only plain stores stand between the two calls: nothing can raise or leave | `div`, an index, a range check, a nil object, a setter, a Variant, a compared float (NaN raises on Win32), `-X`, `Exit`, another closing call first |
+| `create-inside-try` | a local that gets a plain RTL list or stream, whose constructor cannot raise | a variable that already holds an object |
+| `discarded-effect-free-result` | the called routine is one known body that cannot raise, and so are the arguments | `100 div N`, an index, a nil object or a nil Self |
+| `missing-const-param` | only this unit can call the routine, and nothing in the body can change the variable the caller passed | a call that writes the global that was passed, a `var` parameter for the same variable, an interface, a routine used as a value |
+| `method-could-be-static` | a private method that is only called without an object or through `Self` | a method pointer, a call through a function result |
+
+A `--fix` run says on stderr what it holds back:
+```
+drag-lint: C:\src\uStore.pas:49 criticalsection-not-released: possible, not written: `10 div AValue` may raise
+drag-lint: float-equality-comparison: 3 possible fix(es) not written: two values closer than the epsilon are equal afterwards. --fix-rule float-equality-comparison writes them.
+```
+The first form is one line per place of a rule that can be proved, the second one line for a rule that is certain nowhere. `--rule X --enable X --fix` alone does not write possible fixes: add `--fix-rule X`.
+
+What is assumed: other threads do not change a field, a global or a list between two statements of a loop, and no index is older than the files.
 ## Overlapping fixes
 `if A < B then M:= A else M:= B` is both `manual-min-max` and `ifthen-to-if-expression`. The more specific fix wins whatever the pass order: `manual-min-max` over `ifthen-to-if-expression`, `is-not-operator` over `nonminimal-bool`. The loser's row has `superseded_by` and no edit, and is not reported as deferred.
 

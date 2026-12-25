@@ -1,0 +1,21 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV280FontLicTest.AllowedFonts
+TDLTV280FontLicTest.BinaryForm
+TDLTV280FontLicTest.CheckedFontIsSilent
+TDLTV280FontLicTest.FontFileInCode
+TDLTV280FontLicTest.FontFileInProjectFile
+TDLTV280FontLicTest.FontFileInResourceScript
+TDLTV280FontLicTest.FontFileInSetupScripts
+TDLTV280FontLicTest.FormHasOneFindingPerFont
+TDLTV280FontLicTest.FromOffice
+TDLTV280FontLicTest.InNoList
+TDLTV280FontLicTest.NewInWindows11
+TDLTV280FontLicTest.OnlyWindows11WithOffice
+TDLTV280FontLicTest.OptionalFeature
+TDLTV280FontLicTest.OriginInFontReport
+TDLTV280FontLicTest.RulesAreOff
+TDLTV280FontLicTest.SetupElsewhereInTheRepository
+TDLTV280FontLicTest.TableAndUnitAgree
+TDLTV280FontLicTest.VerdictAndSeverity
+TDLTV280FontLicTest.WrongSetting

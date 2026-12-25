@@ -476,6 +476,10 @@ type
     /// <param name="pAlias">The call_edges alias in the chart's SQL.</param>
     /// <returns>A parenthesised predicate, safe after AND / WHERE.</returns>
     function CallsOnlySql(const pAlias: string): string;
+    /// <summary>CallSiteSql of DRagLint.Index.CallSites for this index: the refs row is a call, with or without parentheses.</summary>
+    /// <param name="pRefAlias">Alias of refs in the caller's SQL.</param>
+    /// <returns>A condition in parentheses.</returns>
+    function CallSitesSql(const pRefAlias: string): string;
     /// <summary>The store behind the queries, for a reader shared with another consumer (the lint rules).</summary>
     /// <remarks>Owned by the index when it opened it, else by the caller of CreateOn: never free it through this property.</remarks>
     property Store: TSQLiteSymbolStore read FStore;
@@ -509,6 +513,7 @@ uses
   , FireDAC.Stan.Option
   , DRagLint.Charts.Text
   , DRagLint.Core.Model
+  , DRagLint.Index.CallSites
   ;
 
 const
@@ -990,6 +995,11 @@ end;
 function TChartsIndex.CallsOnlySql(const pAlias: string): string;
 begin
   Result:= CallsOnlyEdgeSql(pAlias, FStore.HasCallEdgeKind);
+end;
+
+function TChartsIndex.CallSitesSql(const pRefAlias: string): string;
+begin
+  Result:= CallSiteSql(pRefAlias, FStore.HasCallEdgeKind);
 end;
 
 end.

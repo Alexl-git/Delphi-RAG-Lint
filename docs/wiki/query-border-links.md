@@ -37,6 +37,38 @@ without `--qname` every declared protocol is answered:
 
 Use `send` when the same constants are also passed around inside one program.
 
+## Finding the constants
+
+When you do not know which constants two programs share, ask for likely ones:
+
+```
+drag-lint query border-links --candidates --group app
+```
+
+```text
+Likely protocols in group app: 1
+  uProto.TCommand  (...\shared\uProto.pas:7)
+    9 of 15 constants are passed to a call in one program and tested in another
+    9 of 10 calls that take one go to uProto.TChannel.Send
+    for example cmdLoad
+      sent by     uClient.Load  (...\client\uClient.pas:10)  [passed to uProto.TChannel.Send]  in Client
+      handled by  uServer.TServer.Handle  (...\server\uServer.pas:51)  [case]  in Server
+    manifest line  {"name":"TCommand","values":"uProto.TCommand"}
+```
+
+An enum counts, and so do constants of one unit whose names begin alike (`MSG_HELLO`, `MSG_BYE`, or `cdOpen`, `cdClose`). The sign is a
+constant that one program passes to a call and another one tests with `case`, `if`, a dictionary, a table or an attribute, both in
+files the other program does not compile. The best candidate stands first; ten are shown and the rest is counted.
+
+Read the example before you copy the line into `"protocols"`. An enum that both programs only use for themselves can be in the list
+too: a real protocol has many such constants, and most calls go to one routine. Give that routine as `send` when you want only
+its calls to count. `drag-lint` never writes the line itself. Two programs that declare the same numbers in two different units, or that send text, share no
+constant, and nothing is found.
+
+## In the callers view
+
+With a group and a protocol in the manifest, the [callers view](drag-lint-Callers-dockable.md) of RAD Studio and DL Console has the
+branches **Sent by** and **Handled by**.
 ## What counts
 
 | side | place | printed as |
@@ -63,7 +95,7 @@ A function that returns a string and calls nothing only gives the constant a nam
 A link does not prove that a message arrives. `no-sender` means that no project of the group sends the constant by name:
 a program outside the group, or a number computed at run time, is not seen.
 
-Each index of the group is named at the end. One that is missing, stale, or built before 2.8 gets its repair command, and
+Each index of the group is named at the end. One that is missing, stale, built before 2.8, or never finished by an index run gets its repair command, and
 the answer says `INCOMPLETE`. An index knows what a constant is used for only after 2.8 has read the files again with a
 deep scan.
 
@@ -73,4 +105,6 @@ deep scan.
 `file`, `line`, `sent` and `handled`) and `indexes`. The MCP tool `border_links` takes `group`, `qname`, `name` and `only`
 and returns the same.
 
-Exit codes: 0 = constants listed, 1 = none with the asked states, 2 = the question or the group is wrong.
+With `--candidates`, `--json` prints `candidates` (each with `values`, `constants`, `crossing`, `through`, `example` and `manifest`) and `more`.
+
+Exit codes: 0 = constants listed, 1 = none with the asked states or no candidate, 2 = the question or the group is wrong.

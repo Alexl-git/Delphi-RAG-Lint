@@ -811,7 +811,7 @@ uses
   
   , DRagLint.Core.JsonFile    { WriteJsonFileAtomic -- pretty, no BOM, atomic }
   , DragLint.Plugin.ThemeHook
-  , DragLint.Plugin.WindowFit
+  , DragLint.Plugin.WindowFit // dl:unit DragLint.Plugin.WindowFit accepted -- the measures of every window built in code
   , DragLint.Plugin.Dialogs
   ;
 
@@ -872,6 +872,11 @@ type
 const
   { the Windows icon font the search box draws its magnifier and clear glyphs with (not text) }
   ICON_GLYPH_FONT = 'Segoe MDL2 Assets';
+  { pixels at 96 dpi: a threshold (at least, and beside its digits), the text shown instead of the rules }
+  SPIN_W      = 80;
+  SPIN_EXTRA  = 40;
+  ERROR_GAP   = 8;
+  ERROR_MIN_W = 300;
   PRESET_EMBARCADERO = 0;
   PRESET_HOUSE        = 1;
 
@@ -2028,7 +2033,7 @@ begin
           SpnEdt.Parent  := Grp;
           SpnEdt.Left    := LM + IND;
           SpnEdt.Top     := GrpY;
-          SpnEdt.Width   := FitWidth(SpnEdt, ['9999'], 80, 40);
+          SpnEdt.Width   := FitWidth(SpnEdt, ['9999'], SPIN_W, SPIN_EXTRA);
           SpnEdt.Height  := EH;
           SpnEdt.MinValue:= 0;
           SpnEdt.MaxValue:= 9999;
@@ -2188,10 +2193,10 @@ begin
     ClearBody;
     var ErrLbl: TLabel:= TLabel.Create(Self);
     ErrLbl.Parent  := FScroll;
-    ErrLbl.Left    := ScaleValue(8);
-    ErrLbl.Top     := ScaleValue(8);
+    ErrLbl.Left    := ScaleValue(ERROR_GAP);
+    ErrLbl.Top     := ScaleValue(ERROR_GAP);
     ErrLbl.WordWrap:= True;
-    ErrLbl.Width   := Max(ScaleValue(300), FScroll.ClientWidth - ScaleValue(16));
+    ErrLbl.Width   := Max(ScaleValue(ERROR_MIN_W), FScroll.ClientWidth - 2 * ScaleValue(ERROR_GAP));
     ErrLbl.Caption := Format(
       'drag-lint rules --json failed (exit %d). Ensure the exe path is set in Settings.',
       [AExitCode]);

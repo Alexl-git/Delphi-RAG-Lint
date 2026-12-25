@@ -361,6 +361,7 @@ $ExemptCols = @{
 $FileGeneric = @('file_includes', 'dfm_nav_nodes', 'dfm_nav_props', 'dfm_properties', 'pp_regions', 'pp_directives',
                  'project_settings', 'call_arg_counts',   # 1.63 X6-5
                  'file_conditionals', 'file_build',
+                 'value_uses',   # 2.8 BORDER28: what each name is read for, rows of one file
                  'file_includes_inactive')   # 1.69 COND-SEL-INACT (PP-INC tables: explicit entries in $Tables)
 # Tables that hold no per-file rows on the corpora this is used for; compared generically (every
 # column except ids and *_at) so a non-empty one is not skipped.

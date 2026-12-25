@@ -1,0 +1,20 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TFixPlacesTest.EveryUseIsRespelledInOneRun
+@TFixPlacesTest.OnlyProvedPlacesAreFixed
+	.bare-except
+	.begin-end-pair-not-in-finally
+	.create-inside-try
+	.criticalsection-not-released
+	.discarded-effect-free-result
+	.discarded-effect-free-result~wrongfact
+	.free-then-nil-to-freeandnil
+	.free-then-nil-to-freeandnil~helper
+	.index-loop-to-for-in
+	.method-could-be-static
+	.method-could-be-static~ancestor
+	.missing-const-param
+	.unprotected-object-free
+	.uses-movable-to-implementation
+TFixPlacesTest.ReasonIsTold
+TFixPlacesTest.RuleThatIsNeverCertainSaysSo

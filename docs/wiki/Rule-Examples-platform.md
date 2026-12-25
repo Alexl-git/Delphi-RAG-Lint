@@ -208,6 +208,116 @@ end;
 
 Start came with Delphi 2010. In older versions Resume is correct for a thread that was created suspended.
 
+## font-is-optional-in-windows
+
+A form or code names a font of an optional Windows feature (Meiryo, David, Arial Nova): a PC has it only for some languages
+
+Windows installs this font only with some display languages, or when somebody adds the feature. On every other PC the text appears in another font.
+
+Default: OFF, info. The code uses `Vcl.Forms, Vcl.Graphics`.
+
+**Wrong**
+
+```pascal
+procedure SetListFont(AFont: TFont);
+begin
+  AFont.Name := 'Meiryo';
+end;
+```
+
+**Right**
+
+```pascal
+procedure SetListFont(AFont: TFont);
+begin
+  AFont.Name := 'Yu Gothic UI';
+  if Screen.Fonts.IndexOf('Meiryo') >= 0 then
+    AFont.Name := 'Meiryo';
+end;
+```
+
+## font-needs-office
+
+A form or code names a font that comes with Office or is one of its cloud fonts (Aptos, Garamond, Century Gothic): on a PC without Office another font is shown
+
+The font came to the developer's PC with Office. On a PC without Office, a server or a terminal, Windows shows another font and the layout changes.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```dfm
+object LetterForm: TLetterForm
+  Caption = 'Letter'
+  Font.Height = -13
+  Font.Name = 'Garamond'
+end
+```
+
+**Right**
+
+```dfm
+object LetterForm: TLetterForm
+  Caption = 'Letter'
+  Font.Height = -13
+  Font.Name = 'Times New Roman'
+end
+```
+
+## font-needs-windows-11
+
+A form or code names a font that is new in Windows 11 (Segoe UI Variable, Segoe Fluent Icons, Cascadia Code): on Windows 10 another font is shown and the layout changes
+
+On Windows 10 the font is not there. Windows shows another one with other widths, so texts are cut off or lines break elsewhere. The developer, who works on Windows 11, does not see it.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```dfm
+object TitleForm: TTitleForm
+  Caption = 'Orders'
+  Font.Height = -16
+  Font.Name = 'Segoe UI Variable Display'
+end
+```
+
+**Right**
+
+```dfm
+object TitleForm: TTitleForm
+  Caption = 'Orders'
+  Font.Height = -16
+  Font.Name = 'Segoe UI'
+end
+```
+
+## font-not-from-windows
+
+A form or code names a font that is in no list of Windows 10, Windows 11 or Office fonts: another maker's font, an own one or a typing error
+
+The font comes neither with Windows nor with Office. Here it is a typing error: the call raises no error, the text just appears in another font. A font of your own is missing in the same silent way when the setup forgets it.
+
+Default: OFF, info. The code uses `Vcl.Graphics`.
+
+**Wrong**
+
+```pascal
+procedure SetTitleFont(AFont: TFont);
+begin
+  AFont.Name := 'SegoeUI';
+end;
+```
+
+**Right**
+
+```pascal
+procedure SetTitleFont(AFont: TFont);
+begin
+  AFont.Name := 'Segoe UI';
+end;
+```
+
 ## gettickcount-wraparound
 
 GetTickCount wraps after ~49.7 days -- use GetTickCount64 for elapsed-time calculations.

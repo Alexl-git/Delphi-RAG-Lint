@@ -142,6 +142,7 @@ uses
   , DragLint.Plugin.ReportText
   , DragLint.Plugin.LogPaths
   , DLT.Paths
+  , DLT.Temp
   ;
 
 const
@@ -845,8 +846,14 @@ end;
 procedure TDLT5cs4LogPathTests.LogPathCreatesTheLogsFolder;
 begin
   var Path: string:= PluginLogPath(LOG_NAME);
-  Assert.AreEqual(PluginLogPathIn(TPath.GetCachePath, LOG_NAME), Path, 'under %LOCALAPPDATA%');
+  Assert.StartsWith(TDLTemp.Run.Root, Path, 'a test run logs into its own folder');
   Assert.IsTrue(TDirectory.Exists(ExtractFilePath(Path)), 'logs folder created: ' + Path);
+  RedirectPluginLogs('');
+  try
+    Assert.AreEqual(PluginLogPathIn(TPath.GetCachePath, LOG_NAME), PluginLogPath(LOG_NAME), 'without a redirection: under %LOCALAPPDATA%');
+  finally
+    RedirectPluginLogs(ExtractFilePath(Path));
+  end;
 end;
 
 procedure TDLT5cs4ReportCatalogGuardTests.MenuIdsEqualTheBundlerValidateSet;

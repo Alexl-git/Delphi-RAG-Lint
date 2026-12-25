@@ -23,6 +23,9 @@ unit DRagLint.Preprocess.Lexer;
 // if, ifopt, ifend, else, elseif, endif, i, include. Anything else under a
 // dollar-directive is passthrough -- emitted as a TEXT chunk so the downstream
 // parser still sees the directive bytes as a regular pp token.
+//
+// Both spellings are read: open-brace dollar .. close-brace, and open-paren
+// asterisk dollar .. asterisk close-paren. dcc takes them as the same directive.
 
 interface
 
@@ -39,7 +42,8 @@ uses
 /// <returns>The chunks in source order. Text chunks carry Value + span; directive
 /// chunks carry lowercased Dir + trimmed Args + span + 0-based Line. Comments and
 /// string literals are skipped (their bytes stay inside surrounding text chunks);
-/// unknown dollar-directives become passthrough TEXT chunks.</returns>
+/// unknown dollar-directives become passthrough TEXT chunks. A directive in the
+/// paren-asterisk spelling gives the same chunk as one in braces.</returns>
 /// <remarks>
 /// Concatenating every chunk's [SrcStart, SrcEnd) span, in order,
 /// reproduces the whole input UTF-8 byte stream exactly (no gaps, no overlaps).
@@ -133,6 +137,9 @@ var
     Result:= Lo;
   end;
 
+const
+  DOLLAR_SIGN   = 36;
+  STAR_OPEN_LEN = 3; // open-paren + asterisk + dollar
 var
   Start  : Integer ;
   KwStart: Integer ;
@@ -141,6 +148,41 @@ var
   ArgEnd : Integer ;
   Depth  : Integer ;
   Ch     : TPPChunk;
+
+  // True when the paren-asterisk closer stands at APos.
+  function StarCloseAt(APos: Integer): Boolean;
+  const
+    ASTERISK    = 42;
+    CLOSE_PAREN = 41;
+  begin
+    Result:= (APos + 1 < N) and (Bytes[APos] = ASTERISK) and (Bytes[APos + 1] = CLOSE_PAREN);
+  end;
+
+  // Emits the directive [Start, I): a directive chunk for a known keyword, else
+  // a TEXT chunk, so that the parser still sees the bytes as a pp token.
+  // TextStart moves past it either way, so the next FlushText does not emit the
+  // directive bytes again (the O(N^2) guard, lexer.js:129-130).
+  procedure EmitDirective;
+  begin
+    Ch:= Default(TPPChunk);
+    if IsKnownKeyword(Kw) then
+    begin
+      Ch.Kind:= ckDirective;
+      Ch.Dir := Kw;
+      Ch.Args:= Trim(SliceToStr(Bytes, ArgStart, ArgEnd));
+      Ch.Line:= LineAt(Start);
+    end
+    else
+    begin
+      Ch.Kind := ckText;
+      Ch.Value:= SliceToStr(Bytes, Start, I);
+    end;
+    Ch.SrcStart:= Start;
+    Ch.SrcEnd  := I;
+    Chunks.Add(Ch);
+    TextStart:= I;
+  end;
+
 begin
   Bytes:= TEncoding.UTF8.GetBytes(AInput);
   N:= Length(Bytes);
@@ -167,6 +209,22 @@ begin
       // 41 = close-paren).
       if (Bytes[I] = 40) and (I + 1 < N) and (Bytes[I + 1] = 42) then
       begin
+        if (I + 2 < N) and (Bytes[I + 2] = DOLLAR_SIGN) then
+        begin
+          // The same directive as in braces; only the closer differs.
+          FlushText(I);
+          Start:= I;
+          Inc(I, STAR_OPEN_LEN);
+          KwStart:= I;
+          while (I < N) and IsAsciiLetter(Bytes[I]) do Inc(I);
+          Kw:= LowerCase(SliceToStr(Bytes, KwStart, I));
+          ArgStart:= I;
+          while (I < N) and not StarCloseAt(I) do Inc(I);
+          ArgEnd:= I;
+          if I < N then Inc(I, 2); // consume the closer
+          EmitDirective;
+          Continue;
+        end;
         Inc(I, 2);
         while (I < N - 1) and not ((Bytes[I] = 42) and (Bytes[I + 1] = 41)) do Inc(I);
         // Math.min(n, i + 2) -- consume the closing star-paren without overrun.
@@ -236,30 +294,7 @@ begin
           end;
           ArgEnd:= I;
           if I < N then Inc(I); // consume the close-brace
-
-          Ch:= Default(TPPChunk);
-          if IsKnownKeyword(Kw) then
-          begin
-            Ch.Kind    := ckDirective;
-            Ch.Dir     := Kw;
-            Ch.Args    := Trim(SliceToStr(Bytes, ArgStart, ArgEnd));
-            Ch.SrcStart:= Start;
-            Ch.SrcEnd  := I;
-            Ch.Line    := LineAt(Start);
-          end
-          else
-          begin
-            // Unknown / passthrough directive -- emit as a TEXT chunk so the
-            // downstream parser still sees the directive bytes as a pp token.
-            Ch.Kind    := ckText;
-            Ch.Value   := SliceToStr(Bytes, Start, I);
-            Ch.SrcStart:= Start;
-            Ch.SrcEnd  := I;
-          end;
-          Chunks.Add(Ch);
-          // Advance TextStart past it either way so the next FlushText does not
-          // re-emit the directive bytes (the O(N^2) guard, lexer.js:129-130).
-          TextStart:= I;
+          EmitDirective;
           Continue;
         end;
         // Brace comment -- passthrough. Skip to the close-brace (125), consume it.

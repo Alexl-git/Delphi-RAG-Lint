@@ -2080,7 +2080,54 @@ begin
   Result:= [ReplaceSpan(Fx, B, 'Assigned(' + Fx.Txt(L) + ')')];
 end;
 
-{ identifier-case-mismatch: respell the reported token as declared.
+{ The uses of the name reported at N that are spelled the same way. The rule reports a name once per routine or file; the fix takes
+  them all, or it would need a run for each. A local: the body of its routine, without a `with`, an anonymous method, a nested
+  routine and members. Else: what the index binds to the same declaration. }
+function SameSpelledUses(const AFx: TFx; const N: TTSNode): TArray<TTSNode>;
+const
+  NO_USES_IN: array[0..6] of string = ('defProc', 'lambda', 'with', 'asm', 'typeref', 'type', 'declVar');
+var
+  Def : TTSNode        ;
+  Hits: TArray<TTSNode>;
+
+  procedure Visit(const X: TTSNode);
+  begin
+    if X.IsNull or MatchStr(X.NodeType, NO_USES_IN) then Exit;
+    if X.NodeType = 'exprDot' then
+    begin
+      Visit(X.ChildByField('lhs'));
+      if (not X.ChildByField('rhs').IsNull) and (X.ChildByField('rhs').NodeType <> 'identifier') then Visit(X.ChildByField('rhs'));
+      Exit;
+    end;
+    if (X.NodeType = 'identifier') and (AFx.Txt(X) = AFx.Txt(N)) then Hits:= Hits + [X];
+    for var I: Integer:= 0 to X.NamedChildCount - 1 do Visit(X.NamedChild(I));
+  end;
+
+begin
+  Result:= [N];
+  Hits:= nil;
+  Def:= Ancestor(N, 'defProc');
+  if (not Def.IsNull) and (OwnDeclType(AFx, Def, AFx.Txt(N)) <> '') then
+  begin
+    Visit(Def.ChildByField('body'));
+    for var H: TTSNode in Hits do
+      if SameNode(H, N) then Exit(Hits);
+    Exit;
+  end;
+  if AutofixStore = nil then Exit;
+  var Own: TArray<TSymbol>:= AutofixStore.FindSymbolsByFile(AFx.Path);
+  if Length(Own) = 0 then Exit;
+  var Target: Int64:= AutofixStore.FindReferenceAt(Own[0].FileId, Row(N) + 1, Col(N) + 1).SymbolId;
+  if Target <= 0 then Exit;
+  for var R: TReference in AutofixStore.GetReferencesFromFile(Own[0].FileId) do
+  begin
+    if (R.SymbolId <> Target) or (R.NameText <> AFx.Txt(N)) or ((R.StartLine = Row(N) + 1) and (R.StartCol = Col(N) + 1)) then Continue;
+    var X: TTSNode:= AFx.NodeAt(R.StartLine, R.StartCol);
+    if (X.NodeType = 'identifier') and StartsAt(X, R.StartLine, R.StartCol) and (AFx.Txt(X) = R.NameText) then Result:= Result + [X];
+  end;
+end;
+
+{ identifier-case-mismatch: respell the reported token, and the uses of the same name spelled the same way, as declared.
   PROOF: Delphi identifiers are case-insensitive; only this use site changes,
   never a declaration, so binding, RTTI and streamed names are untouched. }
 function FixIdentifierCase(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
@@ -2100,7 +2147,8 @@ begin
   N:= Fx.NodeAt(AFinding.StartLine, AFinding.StartCol);
   if (N.NodeType <> 'identifier') or not StartsAt(N, AFinding.StartLine, AFinding.StartCol) then Exit;
   if (Fx.Txt(N) <> Used) or not Fx.Clean(Row(N), Row(N)) then Exit;
-  Result:= [ReplaceSpan(Fx, N, Dcl)];
+  for var U: TTSNode in SameSpelledUses(Fx, N) do
+    if Fx.Clean(Row(U), Row(U)) then Result:= Result + [ReplaceSpan(Fx, U, Dcl)];
 end;
 
 { unused-global: delete an implementation-section const, or var of a built-in

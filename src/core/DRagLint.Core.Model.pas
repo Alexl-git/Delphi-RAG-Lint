@@ -4373,7 +4373,12 @@ function DocRegionFitsDecl(AEndLine, ADeclLine, AAllowGap: Integer;
 
   run_callsite_kind_universe.ps1's ParenlessExpr assertion FLIPPED from EXCLUDES
   to INCLUDES, and its ambiguous-calls and ReadsProperty/CallsFire checks are the
-  regression fence for the two guards. }
+  regression fence for the two guards.
+
+  2.8 CTORCALL28: a reader that asks WHICH ROUTINES A SITE RUNS must therefore not
+  test for kind 'call' alone. CallSiteSql in DRagLint.Index.CallSites is the test:
+  a 'call' row, or a 'member-access' / 'read' row that owns a call edge or has
+  external_kind 'parenless-call' (a routine of the library, which has no edge). }
 
 const
   /// <summary>The refs.kind value that denotes a CALL SITE, and thereby the

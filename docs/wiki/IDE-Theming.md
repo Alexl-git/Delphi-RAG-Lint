@@ -34,11 +34,12 @@ message, question and input box the plugin shows.
 - **Pop-ups.** Completion, Hover, the parameter hint and the lint hint open on the monitor of the editor, inside its work
   area (beside the task bar), also on a monitor left of or above the main one. A command started from the keyboard while the
   mouse is on another monitor opens its pop-up at the caret.
+
 ## Not covered here
 
 The separate programs drag-lint starts (drag-lint-view.exe, dl-console.exe, dl-field-repo.exe,
 ConvRulesEditor.exe) run outside the IDE and have no IDE theme. They follow their own switches (lane EXETHEME25), and the plugin starts them with the IDE's current theme and fonts:
-`--theme light|dark --ui-font "NAME,SIZE" --code-font "NAME,SIZE"`.
+`--theme light|dark --ui-font "NAME,SIZE" --code-font "NAME,SIZE"`. Their display scaling: [ui-theme-and-fonts](ui-theme-and-fonts.md).
 
 ## For contributors
 

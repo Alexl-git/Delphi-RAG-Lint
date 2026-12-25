@@ -18,7 +18,7 @@ end;
 
 ```ini
 [database]
-password=Sup3r-Secret-9731
+password=hunter2
 ```
 
 ## Right

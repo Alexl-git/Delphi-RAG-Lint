@@ -11,6 +11,8 @@ unit DRagLint.LSP.Feature.CallView;
   callViewUses  {file, db, id, name}: every use.
   callViewGroup {file, db, id, name, group}: its callers in every project of the group. callView names the group ("group") when
                 the manifest has one with this project; asked when the user opens it, it reads every index of the group.
+  callViewBorder {file, db, id, name, group}: who sends the constant and who handles it, over the group (BorderViewAnswer). callView
+                has "border" {sentBy, handledBy} when the symbol has to do with a protocol of the manifest.
   callViewReach {file, db, id, name}: form events and tests that reach it, changed files. Both can be slower than the first
                 answer; the client asks them after it, one at a time, so that a hover gets its turn between them. *)
 
@@ -21,19 +23,19 @@ uses
   DRagLint.LSP.Context;
 
 type
-  /// <summary>Answers the four requests of the callers view.</summary>
+  /// <summary>Answers the requests of the callers view.</summary>
   /// <remarks>Stateless; registered from this unit's initialization. Read-only.</remarks>
   TLspCallViewFeature = class(TLspFeature)
   public
     /// <summary>The methods this feature answers.</summary>
-    /// <returns>callView, callViewLevel, callViewUses, callViewReach, callViewGroup.</returns>
+    /// <returns>callView, callViewLevel, callViewUses, callViewReach, callViewGroup, callViewBorder.</returns>
     class function Methods: TArray<string>; override;
     /// <summary>Advertises nothing: only our own clients ask.</summary>
     /// <param name="ACaps">initialize.result.capabilities under construction.</param>
     class procedure AddCapabilities(ACaps: TJSONObject); override;
     /// <summary>Answers one request with an object (see the unit header); a notification gets no reply.</summary>
     /// <param name="ACtx">The server surface.</param>
-    /// <param name="AMethod">One of the four methods.</param>
+    /// <param name="AMethod">One of Methods.</param>
     /// <param name="AId">The request id.</param>
     /// <param name="AParams">The place or the row.</param>
     procedure Handle(const ACtx: ILspServerContext; const AMethod: string; const AId: TJSONValue; const AParams: TJSONObject); override;
@@ -50,6 +52,7 @@ uses
   DRagLint.Core.LiveDocs,
   DRagLint.Index.Manifest,
   DRagLint.Index.ProjectGroup,
+  DRagLint.Query.BorderView,
   DRagLint.Query.CallView,
   DRagLint.Query.GroupCallers,
   DRagLint.Storage.SQLite;
@@ -60,6 +63,7 @@ const
   USES_METHOD = 'draglint/callViewUses';
   REACH_METHOD = 'draglint/callViewReach';
   GROUP_METHOD = 'draglint/callViewGroup';
+  BORDER_METHOD = 'draglint/callViewBorder';
   { the view asks at each rest of the cursor; the manifest is read again after this time }
   GROUP_NAME_MS = 10000;
   { the server's index of one file that no project owns: it cannot say who calls anything }
@@ -90,6 +94,7 @@ var
   { the last index asked about, and its group }
   GroupDb: string;
   GroupName: string;
+  GroupProtocols: TArray<TIndexProtocol>;
   GroupReadAt: UInt64;
 
 function GroupNameOf(const AHome: ISymbolStore): string;
@@ -100,6 +105,7 @@ begin
   begin
     var Manifest: TIndexManifest;
     GroupName:= if LoadGroupManifest('', Manifest) = '' then GroupOfIndex(Manifest, AHome.DbPath) else '';
+    GroupProtocols:= if GroupName = '' then nil else Manifest.Protocols;
     GroupDb:= AHome.DbPath;
     GroupReadAt:= TThread.GetTickCount64;
   end;
@@ -127,6 +133,19 @@ begin
   Result:= GroupCallersToView(BuildGroupCallers(Group, QuestionAbout(Subject), nil));
 end;
 
+{ nil as for GroupResult. The symbol is one of the project at hand: the branches stand under the subject only. }
+function BorderResult(const AStores: TArray<ISymbolStore>; const AParams: TJSONObject): TJSONObject;
+begin
+  var Manifest: TIndexManifest;
+  if LoadGroupManifest('', Manifest) <> '' then
+    Exit(nil);
+  var Group:= ResolveProjectGroup(Manifest, AParams.GetValue<string>('group', ''), '', '');
+  var Subject:= RowSubject(AStores, AParams);
+  if (Group.Error <> '') or (Subject.State <> cvsFound) or not Assigned(Subject.Found.Store) then
+    Exit(nil);
+  Result:= BorderViewAnswer(Group, Subject.Found.Store, Manifest.Protocols, Subject.Found.Symbol, nil);
+end;
+
 function GoneResult: TJSONObject;
 begin
   Result:= TJSONObject.Create;
@@ -151,7 +170,12 @@ begin
   Result:= CallViewAnswer(AStores, Subject);
   var Group:= GroupNameOf(Subject.Home);
   if Group <> '' then
+  begin
     Result.AddPair('group', Group);
+    var Border:= if (Subject.State = cvsFound) and (GroupProtocols <> nil) then BorderBranchesOf(Subject.Found.Store, GroupProtocols, Subject.Found.Symbol) else nil;
+    if Assigned(Border) then
+      Result.AddPair('border', Border);
+  end;
   Result.AddPair('fileChanged', TJSONBool.Create(CallViewFileChanged(Subject.Home, AFile)));
   Result.AddPair('unsaved', TJSONBool.Create(HasUnsavedText(AFile)));
 end;
@@ -171,7 +195,7 @@ end;
 
 class function TLspCallViewFeature.Methods: TArray<string>;
 begin
-  Result:= [VIEW_METHOD, LEVEL_METHOD, USES_METHOD, REACH_METHOD, GROUP_METHOD];
+  Result:= [VIEW_METHOD, LEVEL_METHOD, USES_METHOD, REACH_METHOD, GROUP_METHOD, BORDER_METHOD];
 end;
 
 class procedure TLspCallViewFeature.AddCapabilities(ACaps: TJSONObject);
@@ -193,9 +217,9 @@ begin
   end
   else if AMethod = VIEW_METHOD then
     Answer:= ViewResult(ACtx, Stores, FileName, AParams)
-  else if AMethod = GROUP_METHOD then
+  else if (AMethod = GROUP_METHOD) or (AMethod = BORDER_METHOD) then
   begin
-    Answer:= GroupResult(Stores, AParams);
+    Answer:= if AMethod = GROUP_METHOD then GroupResult(Stores, AParams) else BorderResult(Stores, AParams);
     if Answer = nil then
       Answer:= GoneResult;
   end

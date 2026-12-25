@@ -1051,7 +1051,7 @@ begin
   var Id:= IntToStr(pRoutineId);
   var R:= Rows('SELECT enc, fid, COALESCE(encq, '''') AS encq, COUNT(*) AS n FROM (' +
     'SELECT COALESCE(r.enclosing_symbol_id, 0) AS enc, r.file_id AS fid, e.qualified_name AS encq FROM refs r ' +
-    'LEFT JOIN symbols e ON e.id = r.enclosing_symbol_id WHERE r.kind = ''call'' AND r.symbol_id = ' + Id +
+    'LEFT JOIN symbols e ON e.id = r.enclosing_symbol_id WHERE ' + FIndex.CallSitesSql('r') + ' AND r.symbol_id = ' + Id +
     ' UNION ALL SELECT COALESCE(r.enclosing_symbol_id, 0), r.file_id, e.qualified_name FROM call_edges c ' +
     'JOIN refs r ON r.id = c.ref_id LEFT JOIN symbols e ON e.id = r.enclosing_symbol_id ' +
     'WHERE c.target_symbol_id = ' + Id + ' AND (r.symbol_id IS NULL OR r.symbol_id <> ' + Id + ')) ' +

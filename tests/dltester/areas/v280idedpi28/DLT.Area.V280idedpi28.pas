@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
+  DLT.V280idedpi28.Diagnose,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-25 IDEDPI28: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V280idedpi28.Windows;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-25 IDEDPI28: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
