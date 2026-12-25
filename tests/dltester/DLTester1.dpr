@@ -1230,6 +1230,7 @@ uses
   DLT.Area.V260declaredif26 in 'areas\v260declaredif26\DLT.Area.V260declaredif26.pas',
   DLT.V260declaredif26.ProjectDeclared in 'areas\v260declaredif26\DLT.V260declaredif26.ProjectDeclared.pas',
   DLT.Area.V270fpc in 'areas\v270fpc\DLT.Area.V270fpc.pas',
+  DLT.V270fpc.RuleFaults in 'areas\v270fpc\DLT.V270fpc.RuleFaults.pas',
   DLT.V270fpc.Rules in 'areas\v270fpc\DLT.V270fpc.Rules.pas',
   DLT.Area.V260xfp261 in 'areas\v260xfp261\DLT.Area.V260xfp261.pas',
   DLT.V260xfp261.DfmClassScope in 'areas\v260xfp261\DLT.V260xfp261.DfmClassScope.pas',

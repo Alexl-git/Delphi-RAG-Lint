@@ -7873,9 +7873,9 @@ begin
       end;
       ExitCode:= 1;
       GetExitCodeProcess(Pi.hProcess, ExitCode);
-      { lint exits 1 when it REPORTS findings (stdout is the complete array) and
-        2+ on an error such as a missing path, so exit 0 or 1 with a JSON array is
-        a good run; anything else falls back to the subset. }
+      { lint exits 1 when it REPORTS findings (stdout is the complete array) and 2 when the array is not complete (2.7: a
+        rule failed or a file was locked; a notice row in it says so) or, with no array, on an error such as a missing path.
+        So exit 0..2 with a JSON array is an answer; anything else falls back to the subset. }
       CloseHandle(HOut);
       HOut:= INVALID_HANDLE_VALUE;
       try
@@ -7883,7 +7883,7 @@ begin
       except
         on Exception do AJson:= ''; { never raise out of didSave: the caller falls back to the subset }
       end;
-      Result:= (ExitCode <= 1) and AJson.TrimLeft.StartsWith('[');
+      Result:= (ExitCode <= LINT_EXIT_INCOMPLETE) and AJson.TrimLeft.StartsWith('[');
     finally
       CloseHandle(Pi.hThread);
       CloseHandle(Pi.hProcess);

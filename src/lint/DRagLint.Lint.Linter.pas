@@ -443,6 +443,7 @@ uses
   DRagLint.Core.Encoding,
   DRagLint.Parser.Delphi13,
   DRagLint.Lint.ExceptionNaming,
+  DRagLint.Lint.RuleGuard,
   DRagLint.Diagnostics.ParseCache,
   System.Diagnostics, { TStopwatch -- the parse-vs-query split below }
   System.RegularExpressions,
@@ -1569,16 +1570,29 @@ begin
         that don't exist in the DFM grammar (and the queries are compiled against the
         Pascal language), so the only meaningful diagnostic is a genuine grammar error. }
     begin
-      if Wants('parser-error') then CollectDfmParseErrors(Tree.RootNode, Source, AFilePath, Findings);
-      if Wants('dfm-hardcoded-credential') then CheckDfmCredentials(Tree.RootNode, Source, AFilePath, Findings); // v0.76 #10
+      var Guard: TRuleGuard:= TRuleGuard.Start(AFilePath);
+      while Guard.NextPass do
+      try
+        if Guard.Open(['parser-error'], Wants('parser-error')) then CollectDfmParseErrors(Tree.RootNode, Source, AFilePath, Findings);
+        if Guard.Open(['dfm-hardcoded-credential'], Wants('dfm-hardcoded-credential')) then CheckDfmCredentials(Tree.RootNode, Source, AFilePath, Findings); // v0.76 #10
+      except
+        on E: Exception do Guard.Failed(E);
+      end;
     end
     else
     begin
-      if Wants('field-by-name-in-loop') then WalkForFieldByNameInLoop(Tree.RootNode, Source, ColSource, AFilePath, Findings);
+      var Guard: TRuleGuard:= TRuleGuard.Start(AFilePath); { 2.7: a query that raises costs only its own findings }
+      while Guard.NextPass do
+      try
+        if Guard.Open(['field-by-name-in-loop'], Wants('field-by-name-in-loop')) then
+          WalkForFieldByNameInLoop(Tree.RootNode, Source, ColSource, AFilePath, Findings);
       { Rides the parse above rather than adding one. Returns immediately when
         the project has not opted in; its only consumer is the
         raise-bare-exception enrichment. }
-      if (FExcUnit <> '') and Wants('raise-bare-exception') then HarvestExceptions(Tree.RootNode, Source, ColSource, AFilePath);
+        if Guard.Open(['raise-bare-exception'], (FExcUnit <> '') and Wants('raise-bare-exception')) then HarvestExceptions(Tree.RootNode, Source, ColSource, AFilePath);
+      except
+        on E: Exception do Guard.Failed(E);
+      end;
       // External *.scm rules
       var R: TQueryRule;
       var ToRun: TArray<TQueryRule>:= QueryRulesFor(Source); { v165 LAZYQ: pick first, compile once per batch }
@@ -1593,12 +1607,24 @@ begin
         FBatch:= TQueryBatch.Create(FLanguage, Batched);
       end;
       var FromBatch: TArray<TArray<TLintFinding>>:= nil;
-      if FBatch <> nil then FromBatch:= FBatch.Run(Tree.RootNode, Source, AFilePath, ColSource, TextIndex, ToRun);
+      if FBatch <> nil then
+        try
+              FromBatch:= FBatch.Run(Tree.RootNode, Source, AFilePath, ColSource, TextIndex, ToRun);
+        except
+          { the merged run cannot say which query raised: this file's queries run one by one below }
+          on E: Exception do if TRuleGuard.MustPass(E, AFilePath) then raise;
+        end;
       for var RunNo: Integer:= 0 to High(ToRun) do
       begin
         R:= ToRun[RunNo];
-        var QFindings: TArray<TLintFinding>:= if (FBatch <> nil) and FBatch.Holds(R) then FromBatch[RunNo]
-          else R.Run(Tree.RootNode, Source, AFilePath, nil, ColSource, TextIndex);
+        var QFindings: TArray<TLintFinding>:= nil;
+        try
+          TRuleGuard.TestFault([R.Id]);
+          QFindings:= if (FromBatch <> nil) and FBatch.Holds(R) then FromBatch[RunNo]
+              else R.Run(Tree.RootNode, Source, AFilePath, nil, ColSource, TextIndex);
+        except
+          on E: Exception do NoteRuleSkipped([R.Id], AFilePath, E);
+        end;
         var F: TLintFinding;
         for F in QFindings do
         begin
@@ -1881,7 +1907,7 @@ begin
           on ESourceUnreadable do ; { 2.7 LOCK27: the reader has named it }  // dl:ok empty-on-handler@b304 -- REVIEWED 2026-12-24 LOCK27: the shared reader has already named the file
           { stdout is the --json document (and the transport of the MCP server) }
           on E: Exception do
-            if not TSourceFile.Report(F, E.ClassName + ': ' + E.Message) then Writeln(ErrOutput, Format('  SKIP %s: %s: %s', [F, E.ClassName, E.Message]));
+            if not TSourceFile.Report(F, E.ClassName + ': ' + E.Message) then NoteRuleSkipped(['query rules'], F, E);
         end;
       end;
     end;

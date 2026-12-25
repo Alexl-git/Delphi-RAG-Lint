@@ -1187,6 +1187,7 @@ uses
   DRagLint.Analysis.UnitNames, { 2.7 RULEFIX27: with-hides-outer-symbol }
   System.Math,
   System.Generics.Defaults,
+  DRagLint.Lint.RuleGuard,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
 
 function tree_sitter_delphi13: PTSLanguage; cdecl;
@@ -8136,29 +8137,17 @@ begin
 end; // function
 
 class function TAstChecker.Check(const AStore: ISymbolStore; const AFile: string): TArray<TLintFinding>;
-var
-  All : TList<TLintFinding> ;
-  Part: TArray<TLintFinding>;
-  F   : TLintFinding        ;
 begin
-  All:= TList<TLintFinding>.Create;
+  Result:= nil;
+  var Guard: TRuleGuard:= TRuleGuard.Start(AFile); { 2.7: a check that raises costs only its own findings }
+  while Guard.NextPass do
   try
-    Part:= CheckSyntaxErrors(AFile);
-    for F in Part do All.Add(F);
-
-    Part:= CheckUnbalancedBeginEnd(AFile);
-    for F in Part do All.Add(F);
-
-    if AStore <> nil then
-    begin
-      Part:= CheckUndeclared(AStore, AFile);
-      for F in Part do All.Add(F);
-    end;
-
-    Result:= All.ToArray;
-  finally
-    All.Free;
-  end; // try
+    if Guard.Open(['syntax-error'], True) then Result:= Result + CheckSyntaxErrors(AFile);
+    if Guard.Open(['unbalanced-begin-end'], True) then Result:= Result + CheckUnbalancedBeginEnd(AFile);
+    if Guard.Open(['undeclared-identifier'], AStore <> nil) then Result:= Result + CheckUndeclared(AStore, AFile);
+  except
+    on E: Exception do Guard.Failed(E);
+  end;
 end; // function
 
 class function TAstChecker.CheckShellExec(const AFile: string): TArray<TLintFinding>;

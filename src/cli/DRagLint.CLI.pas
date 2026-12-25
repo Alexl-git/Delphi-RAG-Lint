@@ -258,7 +258,7 @@ const
     (Name: 'DRAGLINT_TEST_DUMP_PLAN';                 Purpose: 'test hook: dumps the plan'),
     (Name: 'DRAGLINT_TEST_FAIL_ROLLBACK';             Purpose: 'test hook: fails the rollback'),
     (Name: 'DRAGLINT_TEST_FAIL_WRITE_AT';             Purpose: 'test hook: fails a write at the named step'),
-    (Name: 'DRAGLINT_TEST_FAULT';                     Purpose: 'test hook: turns on the internal rule that faults, to prove that one failing rule is skipped and named'),
+    (Name: 'DRAGLINT_TEST_FAULT';                     Purpose: 'test hook: comma list of rule ids that raise (id/exception class), to prove that one failing rule is skipped and named'),
     (Name: 'DRAGLINT_TEST_GATE_';                     Purpose: 'test hook: DRAGLINT_TEST_GATE_<name> = a folder; TestGate writes <name>.reached there and waits (20 ms polls, 60 s cap) for <name>.go'),
     (Name: 'DRAGLINT_TEST_HANG_STORE_CLOSE_MS';       Purpose: 'test hook: hangs the store close'),
     (Name: 'DRAGLINT_TEST_HOVER_SLOW_MS';              Purpose: 'test hook: ms of cancellable artificial work in the slow section of a full LSP hover'),
@@ -444,6 +444,8 @@ begin
   Writeln('  lint / lint-all use the opposite polarity: 1 = findings survived (see --fail-on).');
   Writeln('  A source file that cannot be opened (locked) is named on stderr and in the --json document; such a run exits 2,');
   Writeln('  never 0. A settings file that cannot be read ends the run: error[unreadable-settings], exit 2, nothing linted.');
+  Writeln('  A rule that raises costs only its own findings for that unit: named on stderr and in --json (rule-skipped-error); a run');
+  Writeln('  that would exit 0 then exits 2.');
   Writeln('');
   Writeln('Defaults:');
   Writeln('  --db   no default. A verb with no --db resolves its database from the');

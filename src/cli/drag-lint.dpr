@@ -155,6 +155,7 @@ uses
   DRagLint.Lint.RetiredRules in '..\lint\DRagLint.Lint.RetiredRules.pas',
   DRagLint.Lint.QueryShapes in '..\lint\DRagLint.Lint.QueryShapes.pas',
   DRagLint.Lint.Linter in '..\lint\DRagLint.Lint.Linter.pas',
+  DRagLint.Lint.RuleGuard in '..\lint\DRagLint.Lint.RuleGuard.pas',
   DRagLint.Lint.ExceptionNaming in '..\lint\DRagLint.Lint.ExceptionNaming.pas',
   DRagLint.Lint.ExceptionUnitWriter in '..\lint\DRagLint.Lint.ExceptionUnitWriter.pas',
   DRagLint.Lint.ProjectChecks in '..\lint\DRagLint.Lint.ProjectChecks.pas',

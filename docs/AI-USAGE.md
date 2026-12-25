@@ -149,13 +149,11 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > read no `.drag-lint.json` above the working directory. Use one of them for every engine copy
 > (lanes, A/B runs) so a `.drag-lint.json` in a parent folder cannot choose its `--db`.
 >
-> Project-rule isolation (2.4, internal): a project rule of the purity block (side-effect-in-short-circuit and its six
-> siblings) that raises is reported on stderr as `project rule <id> skipped (<class>: <message>)` and the run goes on
-> (a too-old index still ends it). The test seam `internal-test-crash` is not a catalogue rule: it is absent from
-> `rules --json`, the rule counts and every `--enable` sweep, and runs (one deliberate access violation, then that
-> skip line) only while env `DRAGLINT_TEST_FAULT` is set. Never set it outside a test.
-> A per-file rule that raises stops only its own small rule group: stderr says `drag-lint: note: not run on <file> because one
-> of them failed: <rule ids> (...)`, every other rule reports as usual, and the exit code does not change.
+> Rule isolation (2.4, wider in 2.7): a rule that raises costs only its own findings for that unit; see
+> `rule-skipped-error` under the exit codes below. The test seam: env `DRAGLINT_TEST_FAULT` holds the rule ids that raise,
+> comma separated (`<id>/<exception class>` picks the class). `internal-test-crash` in it turns on an internal project rule
+> that commits one deliberate access violation; that id is no catalogue rule: it is absent from `rules --json`, the rule
+> counts and every `--enable` sweep. Never set the variable outside a test.
 >
 > Engine isolation (1.70): `"isolated": true` at the top of the engine's own `drag-lint.json`
 > (beside the exe) is the FULL switch -- no walked-up `.drag-lint.json` AND no `%APPDATA%`
@@ -182,6 +180,7 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > These answer `0` even when empty: `usages`, `outline`, `ambiguous-calls`, `query name-like|type-usage|unit-usage`, and `sql` (zero rows is exit `0`, owner ruling 1.52 -- the one exception to the grep convention among the query verbs).
 > `lint` / `lint-all` use the opposite polarity: `1` = findings survived (see `--fail-on`).
 > A source file that exists but cannot be opened (locked by another process, no access) is skipped and named on stderr (`drag-lint: notice: unreadable-files -- SKIP <path>: ...`; notice row `unreadable-files`); the other files are linted, and a run that would exit 0 exits 2.
+> A rule that raises an exception (2.7) costs only its own findings for that unit, in `lint`, `lint-all`, `lint-project`, the language server and the MCP server. stderr says `rule <id>: skipped for <file> (<class>: <message>)`, and the `--json` array holds a `rule-skipped-error` row marked `"kind": "notice"`. Every other rule reports, and a run that would exit 0 exits 2. Out of memory, a broken database, an index that is too old and unreadable settings still end the run.
 >
 > From 2.7 this holds for every command. The engine waits up to half a second for a locked file (one second for a settings file, three seconds in one run), then:
 >

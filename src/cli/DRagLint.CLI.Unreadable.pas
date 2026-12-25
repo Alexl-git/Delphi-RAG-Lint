@@ -24,7 +24,7 @@ procedure BeginReadWatch(const pArgs: TArgs);
 
 /// <summary>Ends the watch: writes held-back output (with the skipped files in the JSON document), clears the hook.</summary>
 /// <param name="pCode">The command's exit code.</param>
-/// <returns>pCode, or 2 instead of an "answered" code when a file was not read. Unchanged for a command that wrote
+/// <returns>pCode, or 2 instead of an "answered" code when a file was not read, or a lint verb's 0 when a rule failed. Unchanged for a command that wrote
 /// something (--apply, index ..).</returns>
 /// <remarks>Harmless without BeginReadWatch.</remarks>
 function EndReadWatch(pCode: Integer): Integer;
@@ -57,7 +57,8 @@ uses
   System.Generics.Collections,
   DRagLint.Core.CliError,  // dl:ok uses-global-census@e5fd -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
   DRagLint.Core.Encoding,  // dl:ok uses-global-census@b0d0 -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
-  DRagLint.Core.Notices;  // dl:ok uses-global-census@ad2f -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
+  DRagLint.Core.Notices,  // dl:ok uses-global-census@ad2f -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
+  DRagLint.Lint.RuleGuard;
 
 const
   EXIT_NOT_ANSWERED = 2;
@@ -208,6 +209,7 @@ begin
   GSkips   := MatchText(pArgs.Command, SKIP_VERBS) or SameText(pArgs.Command, SKIP_LISTING);
   GKeepCode:= pArgs.Apply or MatchText(pArgs.Command, WRITERS);
   TSourceFile.ForgetUnreadable;
+  ForgetRuleSkips;
   SkipUnreadableSource:= GSkips;
   OnUnreadableSource:= procedure(pPath, pReason: string) begin NoteUnreadable(pPath, pReason); end;
   if GJson and not GKeepCode and (pArgs.Output = '') and not MatchText(pArgs.Command, OWN_ROWS) then HoldOutput;
@@ -222,6 +224,7 @@ begin
   var Missed: TArray<TPair<string, string>>:= GUnreadable;
   GUnreadable:= nil;
   TSourceFile.ForgetUnreadable;
+  if (GLint or not GKeepCode) and (pCode = 0) and not GRefused and (Length(RuleSkips) > 0) then Result:= EXIT_NOT_ANSWERED; { a rule that failed: incomplete, never clean }
   if (Length(Missed) = 0) or GRefused then Exit;
   if not GKeepCode and (pCode <> EXIT_NOT_ANSWERED) and ((pCode = 0) or (GSkips and not GLint)) then Result:= EXIT_NOT_ANSWERED;
   if GSkips then Exit;
