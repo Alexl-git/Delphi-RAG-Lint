@@ -122,6 +122,7 @@ type
     procedure ShowPlace;
     procedure OpenIndexOf(const pDb: string);
     procedure WMCopyData(var pMsg: TWMCopyData); message WM_COPYDATA;
+    procedure WMDestroy(var pMsg: TWMDestroy); message WM_DESTROY;
     procedure WMShowRequest(var pMsg: TMessage); message WM_SHOW_REQUEST;
     procedure ShowPage(const pPage: string);
     procedure ShowRequest(const pCommand: string);
@@ -603,6 +604,12 @@ procedure TDLConsoleForm.CreateWnd;
 begin
   inherited;
   MarkConsoleWindow(Handle);
+end;
+
+procedure TDLConsoleForm.WMDestroy(var pMsg: TWMDestroy);
+begin
+  UnmarkConsoleWindow(Handle);
+  inherited;
 end;
 
 procedure TDLConsoleForm.WatchIndex;

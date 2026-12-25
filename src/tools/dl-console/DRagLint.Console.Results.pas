@@ -57,7 +57,7 @@ uses
 
 const
   LIST_VERBS: array[0..5] of string = ('query', 'lint', 'lint-all', 'usages', 'impact', 'communities');
-  CELL_KEYS: array[0..15] of string = ('rule', 'severity', 'caller_qname', 'target_qname', 'kind', 'id', 'size', 'cohesion', 'qualified_name', 'qname', 'name', 'name_text', 'label', 'message', 'resolution', 'place');
+  CELL_KEYS: array[0..18] of string = ('unit', 'verdict', 'section', 'rule', 'severity', 'caller_qname', 'target_qname', 'kind', 'id', 'size', 'cohesion', 'qualified_name', 'qname', 'name', 'name_text', 'label', 'message', 'resolution', 'place');
   KEY_COMMUNITIES = 'communities';
   KEY_DECLARATIONS = 'declarations';
   { the lists of a usages answer and the word a row shows for each }

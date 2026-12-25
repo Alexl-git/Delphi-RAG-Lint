@@ -29,6 +29,8 @@ type
     flCallees,
     /// <summary>The units the file uses.</summary>
     flUses,
+    /// <summary>The used units that are not needed, or could move to the implementation section.</summary>
+    flUsesAudit,
     /// <summary>The lint findings of the file.</summary>
     flFindings);
 
@@ -124,8 +126,8 @@ const
   SYMBOL_W = 320;
   FILTER_W = 200;
   STRUCTURE_W = 380;
-  TITLES: array[TDLFileList] of string = ('Usages', 'Callers', 'Callees', 'Uses', 'Findings');
-  NAMES: array[TDLFileList] of string = ('Usages', 'Callers', 'Callees', 'Uses', 'Findings');
+  TITLES: array[TDLFileList] of string = ('Usages', 'Callers', 'Callees', 'Uses', 'Uses audit', 'Findings');
+  NAMES: array[TDLFileList] of string = ('Usages', 'Callers', 'Callees', 'Uses', 'UsesAudit', 'Findings');
 
 constructor TDLFileTab.CreateIn(pParent: TWinControl);
 begin
@@ -221,7 +223,7 @@ begin
   FFile := AddEdit('edtFile', '&File', Bar, FILE_W);
   AddButton('btnFileBrowse', 'Bro&wse...', Bar, BrowseClick);
   FLine := AddEdit('edtFileLine', '&Line', Bar, NUMBER_W);
-  FColumn := AddEdit('edtFileColumn', 'Colum&n', Bar, NUMBER_W);
+  FColumn := AddEdit('edtFileColumn', 'Colu&mn', Bar, NUMBER_W);
   AddButton('btnFileShow', '&Show', Bar, ShowClick);
 
   Bar := AddBar('pnlFileSymbol');
@@ -334,6 +336,15 @@ begin
 end;
 
 { A list whose command failed or gave no list shows its reason as its only row: an empty list would say "none". }
+{ The rows of uses-audit name a line but not the file: it is the one that was asked about. }
+procedure InFile(var pSet: TDLResultSet; const pFile: string);
+var
+  I: Integer;
+begin
+  for I := 0 to High(pSet.Rows) do
+    pSet.Rows[I].FileName := pFile;
+end;
+
 procedure TDLFileTab.FillList(pList: TDLFileList; const pArgs: string);
 begin
   FPages.Pages[Ord(pList)].Caption := TITLES[pList] + ' ...';
@@ -344,6 +355,8 @@ begin
       Known: Boolean;
     begin
       Known := if pList = flUses then SqlRows(pText, CurrentFile, Rows) else ParseResultRows(pText, Rows);
+      if Known and (pList = flUsesAudit) then
+        InFile(Rows, CurrentFile);
       if Known then
         ShowRows(pList, Rows, pArgs)
       else
@@ -450,6 +463,7 @@ begin
         ShowSymbol(if pWord <> '' then pWord else SymbolAtLine(pText, pLine));
     end);
   FillList(flUses, 'sql --query ' + QuoteArg(UsesQuery(pFile)) + IndexArgs + ' --json');
+  FillList(flUsesAudit, 'uses-audit ' + QuoteArg(pFile) + IndexArgs + ' --format json');
   FillList(flFindings, 'lint ' + QuoteArg(pFile) + IndexArgs + ' --json');
 end;
 

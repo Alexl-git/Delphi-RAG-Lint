@@ -13,6 +13,8 @@ uses
 const
   /// <summary>The dwData of the WM_COPYDATA message: 'DLC1'.</summary>
   HANDOVER_ID = $444C4331;
+  /// <summary>The window property that marks an open DL Console.</summary>
+  WINDOW_MARK = 'DragLint.Console.Window';
 
 type
   /// <summary>One request.</summary>
@@ -55,6 +57,11 @@ function UnpackRequest(const pData: TCopyDataStruct; out pRequest: TDLRequest): 
 /// <param name="pWindow">The main window.</param>
 procedure MarkConsoleWindow(pWindow: HWND);
 
+/// <summary>Takes the mark off again; call it while the window is being destroyed.</summary>
+/// <param name="pWindow">The main window.</param>
+/// <remarks>SetProp asks for this. Windows 11 was seen to clean up without it; older versions were not tried.</remarks>
+procedure UnmarkConsoleWindow(pWindow: HWND);
+
 /// <summary>Hands this start's request to a console window that is already open on this desktop.</summary>
 /// <returns>True when a window took it: this process has nothing left to do. False without a request, with --new-window, or when no
 /// window answers in time.</returns>
@@ -70,7 +77,6 @@ uses
   DRagLint.Console.Show;
 
 const
-  WINDOW_MARK = 'DragLint.Console.Window';
   MAX_BYTES = 65536;
   SEND_TIMEOUT_MS = 5000;
   SWITCH_NEW_WINDOW = '--new-window';
@@ -150,6 +156,11 @@ end;
 procedure MarkConsoleWindow(pWindow: HWND);
 begin
   SetProp(pWindow, WINDOW_MARK, 1);
+end;
+
+procedure UnmarkConsoleWindow(pWindow: HWND);
+begin
+  RemoveProp(pWindow, WINDOW_MARK);
 end;
 
 function FindMarked(pWindow: HWND; pFound: LPARAM): BOOL; stdcall;

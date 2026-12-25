@@ -51,6 +51,8 @@ type
     [Test] procedure Gui_FileFindsItsProject;
     /// <summary>A second start shows its place in the open window and ends; a command that writes is refused there too.</summary>
     [Test] procedure Gui_SecondStartUsesTheOpenWindow;
+    /// <summary>The mark that finds an open window is gone with the window, so starts do not fill the global atom table.</summary>
+    [Test] procedure Gui_LeavesNoAtom;
     /// <summary>--new-window opens a second one.</summary>
     [Test] procedure Gui_NewWindow;
     /// <summary>A changed index is offered, not loaded; Refresh shows it and the offer goes.</summary>
@@ -106,6 +108,17 @@ begin
   Result.dwData := pId;
   Result.cbData := Length(pText) * SizeOf(Char);
   Result.lpData := PChar(pText);
+end;
+
+{ How many names of the mark stand in the global atom table of this station. }
+function Marks: Integer;
+var
+  Name: string;
+begin
+  Result := 0;
+  for Name in TDLGuiStop.AtomNames do
+    if Name.Contains(WINDOW_MARK) then
+      Inc(Result);
 end;
 
 { TDLTV270Console27RequestTest }
@@ -289,6 +302,23 @@ begin
       finally
         App.Free;
       end;
+    end);
+end;
+
+procedure TDLTV270Console27HandoverTest.Gui_LeavesNoAtom;
+var
+  App: TDLGuiApp;
+begin
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, Args('atom', []));
+      try
+        Assert.AreEqual(1, Marks, 'positive control: the open window is marked');
+      finally
+        App.Free;
+      end;
+      Assert.AreEqual(0, Marks, 'after the end');
     end);
 end;
 
