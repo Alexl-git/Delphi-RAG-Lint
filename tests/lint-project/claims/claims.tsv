@@ -75,3 +75,5 @@ label-without-target	caught	a label has an accelerator key and no control to go 
 control-without-use	caught	a button or menu item without an OnClick
 type-without-rtti	caught	a field whose type is written in place and so has no run-time type information
 variant-arithmetic-in-loop	caught	arithmetic on a Variant inside a loop
+start-value-lost	caught	a start value that a dictionary replaces by the default value when the key is missing
+tab-order-off-layout	caught	the Tab key goes against the order of the controls on the form

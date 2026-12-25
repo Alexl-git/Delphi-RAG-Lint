@@ -1348,7 +1348,7 @@
     "version": "2.5.0"
   },
   "features/target-compiler.md": {
-    "hash": "f2f9a312bc7173ca035cc1bb6e9160aef5829ffc989a62faf283d020cb9dfbac",
+    "hash": "bb282be9d1a5628971d9c1fa12ac429c4f9d2881221152ac9966cd5f329c0266",
     "version": "2.6.0"
   },
   "features/team-export.md": {
@@ -1768,7 +1768,7 @@
     "version": "2.5.0"
   },
   "features/v240-superseded-rules.md": {
-    "hash": "07792147eeb803b0aa845a3dfe8197f5307162acec46cff5f95052458f83fbef",
+    "hash": "54cb1613e34cdaf6a146c57c26d1f216699d9b45cc88096b981213214728745d",
     "version": "2.6.0"
   },
   "features/v240-taint-desktop-profile.md": {
