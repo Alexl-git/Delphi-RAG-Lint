@@ -15,7 +15,7 @@
   rhs: (identifier) @r) @warn
   (#eq? @l @r)
   (#not-declared-var? @l)
-  (#match? @l "^F[A-Z]"))
+  (#match? @l "^(F[A-Z]|[Rr]esult$)"))
 ; 2.7 CLAIMS27-A: an array element, 'A[I] := A[I]', and a field, 'P.FCount := P.FCount'. A property is left
 ; alone: assigning it to itself runs its setter, which can be the point ('Edit1.Text := Edit1.Text').
 ((assignment

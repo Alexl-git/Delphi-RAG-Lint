@@ -15,6 +15,10 @@ type
   end;
   TLibCtorChild = class(TLibWithCtor)
   end;
+  TLibHook = class
+  public
+    procedure BeforeDestruction; override;
+  end;
 
 implementation
 

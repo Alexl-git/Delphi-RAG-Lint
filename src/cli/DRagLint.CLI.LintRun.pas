@@ -4190,7 +4190,6 @@ const
   LINT_GATE_WITH_HIDING: array[0..1] of string = ('with-hides-outer-symbol', 'enum-read-inside-with');
   LINT_GATE_ROUTINE_METRICS: array[0..3] of string = (
     'too-many-parameters', 'too-many-locals', 'method-too-long', 'deep-nesting');
-  LINT_GATE_MISSING_INHERITED: array[0..1] of string = ('missing-inherited-ctor', 'missing-inherited-dtor');
   LINT_GATE_FORMAT_CALL: array[0..2] of string = ('format-argument-count', 'format-specifier-type-mismatch', 'format-specifier-invalid');
   LINT_GATE_NAMING: array[0..10] of string = (
     'type-name-prefix', 'field-name-prefix', 'param-name-prefix', 'method-pascalcase', 'const-casing',
@@ -5960,10 +5959,6 @@ begin
       if LintGateOpen(NarrowRule, GateKept, ['code-after-exit']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit(EffPath);
       { v0.47: Exit/Break/Continue/Halt inside a finally block }
       if LintGateOpen(NarrowRule, GateKept, ['control-flow-in-finally']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckControlFlowInFinally(EffPath);
-      { v0.47: constructor/destructor without an inherited call (one walk emits both ids) }
-      if LintGateOpen(NarrowRule, GateKept, LINT_GATE_MISSING_INHERITED) then
-        for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMissingInherited(EffPath) do
-          if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { v0.48: routine size/complexity metrics (conservative defaults: params>7, locals>25, body>120 lines, nesting>5) }
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_ROUTINE_METRICS) then
         for F in RoutineMetricFindings(EffPath, 'method-too-long', Cfg) do
@@ -8060,8 +8055,6 @@ begin
           ScanAdd( 5, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit       (PasPath));
         if LintGateOpen(Nr, FlowKeep, ['control-flow-in-finally']) then
           ScanAdd( 6, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckControlFlowInFinally(PasPath));
-        if LintGateOpen(Nr, FlowKeep, LINT_GATE_MISSING_INHERITED) then
-          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMissingInherited(PasPath) do ScanList.Add(F);
         ScanMark(7);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_ROUTINE_METRICS) then
           for F in RoutineMetricFindings(PasPath, 'method-too-long', Cfg) do ScanList.Add(F);

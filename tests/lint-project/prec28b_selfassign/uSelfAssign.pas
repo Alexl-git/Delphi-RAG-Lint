@@ -13,6 +13,7 @@ type
     procedure SetRows(pRows: Integer);
   public
     procedure Changed(pCode: Integer);
+    function Kept: Integer;
     property Rows: Integer read FRows write SetRows;
   end;
 
@@ -33,6 +34,12 @@ begin
   Kind:= Kind; // HIT
   pCode:= pCode; // HIT
   FWidth:= FWidth; // HIT
+end;
+
+function TGrid.Kept: Integer;
+begin
+  Result:= FRows;
+  if FWidth > 0 then Result:= Result; // HIT
 end;
 
 end.

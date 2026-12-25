@@ -716,18 +716,21 @@ type
     /// <param name="AStore">The index AId belongs to.</param>
     /// <param name="AId">Symbol id of a class.</param>
     /// <param name="AKind">skConstructor or skDestructor.</param>
+    /// <param name="AHook">AfterConstruction or BeforeDestruction to ask for that method instead; '' otherwise.</param>
     /// <returns>1 yes, 0 no (the chain ends in TObject), -1 an ancestor is not indexed.</returns>
-    function StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: TSymbolKind): Integer;
+    function StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: TSymbolKind; const AHook: string): Integer;
     /// <summary>Does class AName (project index first, then the library) or a class above it declare one?</summary>
     /// <param name="AName">Class name, any case, without generic arguments.</param>
     /// <param name="AKind">skConstructor or skDestructor.</param>
+    /// <param name="AHook">See StoreLifeAbove.</param>
     /// <returns>1 yes, 0 no, -1 unknown. Classes that share the name are all asked; one yes or unknown wins over no.</returns>
-    function StoreLifeFrom(const AName: string; AKind: TSymbolKind): Integer;
+    function StoreLifeFrom(const AName: string; AKind: TSymbolKind; const AHook: string): Integer;
     /// <summary>Does an ancestor of class AClass declare a constructor (or destructor)? The ones of TObject are empty and do not count.</summary>
     /// <param name="AClass">Lower-case name of a class of this file.</param>
     /// <param name="AKind">skConstructor or skDestructor.</param>
+    /// <param name="AHook">See StoreLifeAbove.</param>
     /// <returns>1 yes, 0 no: a routine without inherited skips nothing, -1 unknown.</returns>
-    function LifeAbove(const AClass: string; AKind: TSymbolKind): Integer;
+    function LifeAbove(const AClass: string; AKind: TSymbolKind; const AHook: string): Integer;
     /// <summary>missing-inherited-ctor / -dtor: reports the candidates of the parser pass unless no ancestor has a constructor (destructor).</summary>
     /// <param name="ARoot">Root of the unit's tree.</param>
     procedure CheckMissingLife(const ARoot: TTSNode);
@@ -805,7 +808,7 @@ implementation
 
 uses
   DRagLint.Diagnostics.ParseCache { 1.52 BK-COLS2: TAstParseCache.CharCol }
-  , DRagLint.Diagnostics.AstChecks { TAstChecker.MissingInheritedOwn }
+  , DRagLint.Diagnostics.AstChecks { TAstChecker.CheckMissingInherited }
   , System.StrUtils
   ;
 
@@ -814,6 +817,8 @@ const
   ROOT_CLASS = 'TObject';
   MISSING_CTOR = 'missing-inherited-ctor';
   MISSING_DTOR = 'missing-inherited-dtor';
+  { the hooks TObject declares with an empty body; the message of CheckMissingInherited starts with the name }
+  LIFE_HOOKS: array[0..1] of string = ('AfterConstruction', 'BeforeDestruction');
   { Methods of TObject: an ancestor chain that ends at the implicit TObject declares these. }
   OBJECT_METHODS: array[0..21] of string = (
     'create', 'destroy', 'free', 'classtype', 'classname', 'classnameis', 'classparent',
@@ -1784,13 +1789,13 @@ begin
     'warning');
 end;
 
-function TExcRun.StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: TSymbolKind): Integer;
+function TExcRun.StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: TSymbolKind; const AHook: string): Integer;
 
   function Declares(const AIn: ISymbolStore; AClassId: Int64): Boolean;
   begin
     Result:= False;
     for var Mem: TSymbol in AIn.FindAllChildSymbols(AClassId) do
-      if (Mem.Kind = AKind) and not ContainsText(Mem.Modifiers + ' ' + Mem.Directives, 'abstract') then Exit(True);
+      if (if AHook = '' then Mem.Kind = AKind else SameText(Mem.Name, AHook)) and not ContainsText(Mem.Modifiers + ' ' + Mem.Directives, 'abstract') then Exit(True);
   end;
 
 begin
@@ -1805,13 +1810,13 @@ begin
       Continue;
     end;
     { a name the project index only knows by name: its class is in the library }
-    var Above: Integer:= if (FLib = nil) or (AStore = FLib) then -1 else StoreLifeFrom(Anc.Name, AKind);
+    var Above: Integer:= if (FLib = nil) or (AStore = FLib) then -1 else StoreLifeFrom(Anc.Name, AKind, AHook);
     if Above > 0 then Exit(1);
     if Above < 0 then Result:= -1;
   end;
 end;
 
-function TExcRun.StoreLifeFrom(const AName: string; AKind: TSymbolKind): Integer;
+function TExcRun.StoreLifeFrom(const AName: string; AKind: TSymbolKind; const AHook: string): Integer;
 begin
   Result:= -1;
   for var St: ISymbolStore in [FStore, FLib] do
@@ -1821,7 +1826,7 @@ begin
     for var Sy: TSymbol in St.FindSymbolsByExactName(AName) do
     begin
       if not (Sy.Kind in [skClass, skInterface]) then Continue;
-      var Above: Integer:= if Sy.Kind = skInterface then 0 else StoreLifeAbove(St, Sy.Id, AKind);
+      var Above: Integer:= if Sy.Kind = skInterface then 0 else StoreLifeAbove(St, Sy.Id, AKind, AHook);
       if Above > 0 then Exit(1);
       if not Known or (Above < 0) then Result:= Above;
       Known:= True;
@@ -1830,7 +1835,7 @@ begin
   end;
 end;
 
-function TExcRun.LifeAbove(const AClass: string; AKind: TSymbolKind): Integer;
+function TExcRun.LifeAbove(const AClass: string; AKind: TSymbolKind; const AHook: string): Integer;
 var
   Cls: TExcClassInfo;
 begin
@@ -1839,9 +1844,10 @@ begin
   begin
     if (Length(Cls.Parents) = 0) or SameText(Cls.Parents[0], ROOT_CLASS) then Exit(0);
     var Par: string:= Cls.Parents[0];
-    if not FClasses.TryGetValue(Par, Cls) then Exit(StoreLifeFrom(Par, AKind));
+    if not FClasses.TryGetValue(Par, Cls) then Exit(StoreLifeFrom(Par, AKind, AHook));
+    if (AHook <> '') and Cls.Methods.ContainsKey(LowerCase(AHook)) then Exit(1);
     for var MI: TExcMethodInfo in Cls.Methods.Values do
-      if if AKind = skConstructor then MI.IsConstructor else MI.IsDestructor then Exit(1);
+      if (AHook = '') and if AKind = skConstructor then MI.IsConstructor else MI.IsDestructor then Exit(1);
   end;
   Result:= -1;
 end;
@@ -1862,7 +1868,7 @@ var
   end;
 
 begin
-  var Found: TArray<TLintFinding>:= TAstChecker.MissingInheritedOwn(FFile);
+  var Found: TArray<TLintFinding>:= TAstChecker.CheckMissingInherited(FFile);
   if Length(Found) = 0 then Exit;
   OwnerAt:= TDictionary<Integer, string>.Create;
   try
@@ -1871,7 +1877,10 @@ begin
     begin
       var Cls: string;
       var Kind: TSymbolKind:= if F.RuleId = MISSING_CTOR then skConstructor else skDestructor;
-      if FWants(F.RuleId) and (not OwnerAt.TryGetValue(F.StartLine, Cls) or (LifeAbove(Cls, Kind) <> 0)) then FFindings.Add(F);
+      var Hook: string:= '';
+      for var H: string in LIFE_HOOKS do
+        if F.Message.StartsWith(H) then Hook:= H;
+      if FWants(F.RuleId) and (not OwnerAt.TryGetValue(F.StartLine, Cls) or (LifeAbove(Cls, Kind, Hook) <> 0)) then FFindings.Add(F);
     end;
   finally
     OwnerAt.Free;
