@@ -676,8 +676,8 @@
     "version": "2.4.0"
   },
   "features/identifier-case-mismatch.md": {
-    "hash": "0a90b2d841ef79f10dec3fac8feb6b75f01a84798816ac68c98eddc77c7afa2f",
-    "version": "2.4.0"
+    "hash": "9465b167afb4d9617efd314a3cf7ff32114ab554b94018a881f8e5845e9e97dc",
+    "version": "2.6.0"
   },
   "features/impact-blast-radius-symbol.md": {
     "hash": "8d8306388d9e2a6032250bccb7b4b7a53d7cd8a4804b10befb3a8b2791d0e0bf",
@@ -1592,8 +1592,8 @@
     "version": "2.5.0"
   },
   "features/v154-flow-rules.md": {
-    "hash": "eeba2a182f944c7ef95d2207be6373b13265c403e32c03f43db9c23850c0691f",
-    "version": "2.5.0"
+    "hash": "12a0f0c0669e56cf82b8edba6eef92bbf7c9936cb74f2fa15664fca3604d844c",
+    "version": "2.6.0"
   },
   "features/v154-own-filter.md": {
     "hash": "f3a8ffa72920a7428937257110fe77deae16bae89fc22e77ba32b6e1f4f249a6",
@@ -1628,8 +1628,8 @@
     "version": "2.5.0"
   },
   "features/v156-oob-rules.md": {
-    "hash": "af0d20792f249f1e1c3cde43be6f59090e47fc2244ba835449b374f9791008e1",
-    "version": "2.5.0"
+    "hash": "6e98c5c21eea08417b35562e0a34d0160541eefc7590ff567010e95c0e93a6b1",
+    "version": "2.6.0"
   },
   "features/v167-datamod2-rules.md": {
     "hash": "cdb055656220221b997e5716ce67a3e603deda56a21b76704f653e8f0c71156c",

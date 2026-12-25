@@ -1303,6 +1303,8 @@ const
     'nativeuint', 'single', 'double', 'real', 'extended', 'currency', 'comp', 'boolean', 'bytebool', 'wordbool', 'longbool', 'char', 'ansichar',
     'widechar', 'pointer', 'shortstring');
   { calls that take a variable by value although its name alone stands in the argument list }
+  { 2.7 CLAIMS27-A: the compiler accepts a text file as a var parameter only, so there is nothing to improve. }
+  FILE_TYPES: array[0..4] of string = ('textfile', 'text', 'file', 'system.textfile', 'system.text');
   READ_CALLS: array[0..19] of string = ('length', 'high', 'low', 'copy', 'pos', 'trim', 'uppercase', 'lowercase', 'sametext', 'assigned',
     'ord', 'sizeof', 'inttostr', 'writeln', 'abs', 'chr', 'succ', 'pred', 'odd', 'quotedstr');
   INC_CALLS: array[0..1] of string = ('inc', 'dec');
@@ -2577,6 +2579,7 @@ begin
     for Arg in Arguments(Routine) do
     begin
       if Arg.ChildByField('type').IsNull or (not HasChild(Arg, ['kVar'])) or HasNode(Routine, ASM_NODES) then Continue;
+      if MatchStr(Lower(Arg.ChildByField('type')).Trim, FILE_TYPES) then Continue;
       for Name in DeclaredNames(Arg) do CheckVarParam(Routine, Name, Trim(Text(Arg.ChildByField('type'))));
     end;
 end;

@@ -34,6 +34,7 @@ function WriteOnly(pValue: Integer): Integer;
 procedure NeverSet(var pValue: Integer; const pStep: Integer);
 procedure NeverSetRead(var pValue: Integer; var pOther: string);
 procedure IsSet(var pValue: Integer);
+procedure WriteLogLine(var pLog: TextFile; const pLine: string);
 function SometimesSet(pValue: Integer): Integer;
 function SetInCase(pValue: Integer): Boolean;
 function NeverSetAtAll(pValue: Integer): Integer;
@@ -199,6 +200,11 @@ begin
   Keep(pStep);
   if pValue > 1 then
     Keep(pValue);
+end;
+
+procedure WriteLogLine(var pLog: TextFile; const pLine: string); // OK var-never-set
+begin
+  Writeln(pLog, pLine);
 end;
 
 procedure NeverSetRead(var pValue: Integer; var pOther: string); // HITX var-never-set var-param-never-written

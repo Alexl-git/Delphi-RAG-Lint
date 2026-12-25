@@ -72,6 +72,6 @@ shortcut-twice	caught	two menu items with the same shortcut
 hint-never-shown	caught	a control has a hint that cannot appear
 controls-overlap	caught	two controls of one parent lie over each other
 label-without-target	caught	a label has an accelerator key and no control to go to
-control-without-use	caught	a component that no code and no handler uses
+control-without-use	caught	a button or menu item without an OnClick
 type-without-rtti	caught	a field whose type is written in place and so has no run-time type information
 variant-arithmetic-in-loop	caught	arithmetic on a Variant inside a loop
