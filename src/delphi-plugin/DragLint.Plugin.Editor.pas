@@ -802,6 +802,7 @@ uses
   , DragLint.Plugin.DockForm
   , DragLint.Plugin.Help           { DLOpenHelp -- every Help item opens a registry id }
   , DragLint.Plugin.GraphWindow
+  , DragLint.Plugin.CallViewWindow
   , DragLint.Plugin.ChartFrame     { UnregisterDragLintChart -- teardown beside the Graph window }
   , DragLint.Plugin.ChartHost      { TChartTabMode of ShowChartBundle (1.69 SHOW-GRAPH) }
   , DRagLint.Core.ThreadJoin       { v1.62 SHUTDOWN-AV: abandon trace + teardown summary } // dl:unit DRagLint.Core.ThreadJoin accepted -- GThreadJoinTrace is the unit's one host hook, set here beside GGhostTextTrace
@@ -1082,6 +1083,7 @@ var
   { v0.43: the dedicated Graph dockable window's View > Tool Windows entry --
     same IDE-owned-menu caveat, tracked + freed the same way. }
   GGraphToolWinItem: TMenuItem = nil;
+  GCallViewToolWinItem: TMenuItem = nil;
   { Session 27: the plugin's root menu item, retained so its caption can carry a
     live health indicator. TMenuItem.Caption is writable at runtime, costs
     nothing, and is visible without opening anything -- which a modal that fires
@@ -5243,6 +5245,11 @@ begin
   ShowDragLintGraph;
 end;
 
+procedure InvokeCallView(Sender: TObject);
+begin
+  ShowDragLintCallView;
+end;
+
 { ============================================================================
   v0.46: surface the analysis/refactor/export CLI commands on the menu.
   Shared helpers keep each handler tiny: resolve the engine, run a command,
@@ -8156,6 +8163,7 @@ begin
     a separator so the everyday items aren't lost among them. }
   AddWrappedItem(RootMenu, 'drag-lint Panel (dockable)', InvokeDockPanel  );
   AddWrappedItem(RootMenu, 'drag-lint Graph (dockable)', InvokeGraphWindow);
+  AddWrappedItem(RootMenu, 'drag-lint Callers (dockable)', InvokeCallView);
   AddSeparator(RootMenu);
   AddWrappedItem(RootMenu, 'Hover at Cursor'            , InvokeHover           );
   AddWrappedItem(RootMenu, 'Go to Definition'           , InvokeGoToDefinition  );
@@ -8385,6 +8393,7 @@ begin
   begin
     RemoveChildrenByCaption(ToolWin, 'drag-lint'      );
     RemoveChildrenByCaption(ToolWin, 'drag-lint Graph');
+    RemoveChildrenByCaption(ToolWin, 'drag-lint Callers');
     GDockToolWinItem:= TMenuItem.Create(ToolWin);
     GDockToolWinItem.Caption:= 'drag-lint';
     var DockWrap: TMenuActionWrapper:= TMenuActionWrapper.Create(InvokeDockPanel);
@@ -8399,6 +8408,13 @@ begin
     GWrappers.Add(GraphWrap);
     GGraphToolWinItem.OnClick:= GraphWrap.HandleClick;
     ToolWin.Add(GGraphToolWinItem);
+
+    GCallViewToolWinItem:= TMenuItem.Create(ToolWin);
+    GCallViewToolWinItem.Caption:= 'drag-lint Callers';
+    var CallViewWrap: TMenuActionWrapper:= TMenuActionWrapper.Create(InvokeCallView);
+    GWrappers.Add(CallViewWrap);
+    GCallViewToolWinItem.OnClick:= CallViewWrap.HandleClick;
+    ToolWin.Add(GCallViewToolWinItem);
   end; // if
 
   RegisterProjectNotifier;
@@ -8595,6 +8611,8 @@ begin
     terminates the embedded drag_lint_graph.exe before the BPL unloads. }
         TDStep('-> UnregisterDragLintGraph');
         try UnregisterDragLintGraph; except end;
+        TDStep('-> UnregisterDragLintCallView');
+        UnregisterDragLintCallView;
         TDStep('-> UnregisterDragLintChart');
         try UnregisterDragLintChart; except end;  // dl:ok empty-except@88df, try-except-swallowed@88df -- teardown mirrors UnregisterDragLintGraph: a failing dockable unregistration must not stop the plugin shutdown
         TDStep('-> StopHoverTracker (NO try/except)');
@@ -8652,6 +8670,7 @@ begin
         ShutdownConvertLaunch;
         FreeAndNil(GDockToolWinItem );
         FreeAndNil(GGraphToolWinItem);
+        FreeAndNil(GCallViewToolWinItem);
         { Wrappers hold the OnClick method pointers; free them before the menu items }
         FreeAndNil(GWrappers );
         FreeAndNil(GMenuItems);

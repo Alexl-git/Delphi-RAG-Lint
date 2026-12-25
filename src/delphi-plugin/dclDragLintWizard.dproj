@@ -168,6 +168,12 @@
         <DCCReference Include="DragLint.Plugin.GraphWindow.pas"/>
         <DCCReference Include="DragLint.Plugin.ChartHost.pas"/>
         <DCCReference Include="DragLint.Plugin.ChartView.pas"/>
+        <DCCReference Include="DragLint.Plugin.CallView.pas"/>
+        <DCCReference Include="DragLint.Plugin.CallViewLsp.pas"/>
+        <DCCReference Include="DragLint.Plugin.CallViewPanel.pas"/>
+        <DCCReference Include="DragLint.Plugin.CallViewWindow.pas">
+            <Form>DragLintCallViewFrame</Form>
+        </DCCReference>
         <DCCReference Include="DragLint.Plugin.ChartFrame.pas">
             <Form>DragLintChartFrame</Form>
             <FormType>dfm</FormType>
