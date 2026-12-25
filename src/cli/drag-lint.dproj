@@ -802,6 +802,12 @@
         <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsHtml.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsInstalled.pas"/>
+        <DCCReference Include="DRagLint.CLI.FontReplace.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FormTree.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.DfmValueEdit.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.FontFacts.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.FontReplace.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.FontReplaceHtml.pas"/>
         <DCCReference Include="DRagLint.CLI.ChangedSince.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V152.XCONST.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V152.PTW.pas"/>

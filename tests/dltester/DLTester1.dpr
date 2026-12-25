@@ -1284,7 +1284,11 @@ uses
   DLT.V270docsite27.Examples in 'areas\v270docsite27\DLT.V270docsite27.Examples.pas',
   DLT.V270Fonts27.PageClick in 'areas\v270fonts27\DLT.V270Fonts27.PageClick.pas',
   DLT.V270Fonts27.Console in 'areas\v270fonts27\DLT.V270Fonts27.Console.pas',
-  DLT.V270docsite27.SourcePages in 'areas\v270docsite27\DLT.V270docsite27.SourcePages.pas';
+  DLT.V270docsite27.SourcePages in 'areas\v270docsite27\DLT.V270docsite27.SourcePages.pas',
+  DLT.V280FontRepl28.Sample in 'areas\v280fontrepl28\DLT.V280FontRepl28.Sample.pas',
+  DLT.V280FontRepl28.Replace in 'areas\v280fontrepl28\DLT.V280FontRepl28.Replace.pas',
+  DLT.V280FontRepl28.Console in 'areas\v280fontrepl28\DLT.V280FontRepl28.Console.pas',
+  DLT.Area.V280FontRepl28 in 'areas\v280fontrepl28\DLT.Area.V280FontRepl28.pas';
 
 const
   EXIT_FAILED = 1;

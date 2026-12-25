@@ -12904,6 +12904,108 @@
       ]
     },
     {
+      "verb": "font-replace",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "font-replace",
+      "title": "font-replace",
+      "about": "Replaces one font by another in all forms and code of a project, with a preview of every place, backups, and all files or none",
+      "wikiPage": "font-replace",
+      "usage": "font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--apply] [--json | --preview-json | --html] [--output <file>]",
+      "summary": "replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (no index)\nEvery place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal\nor the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.\nSizes stay as they are. --size-map \"8=9,10=10\" (points, old=new) also changes the size where the old font and that size are set together.\nListed as \"cannot decide\", never changed: a name made at run time, a font copied from another font, the name in any other text.\nA constant that is also used for something else is only changed when its id is chosen.\n--include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line\n\"# plan <id>\" comes from the preview, and a file that changed since then stops the run.\nWarnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.\n--apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.\n--json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).\nExit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,\nread-only or cannot be changed safely (each is named); 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr|x.dpk>",
+          "help": "the project whose own units and forms are changed; a .dpr needs no .dproj.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--root",
+          "arg": "<folder>",
+          "help": "every Delphi file below a folder instead of a project.",
+          "kind": "path-dir",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--from",
+          "arg": "\"<font>\"",
+          "help": "the font to replace, spelled as in the sources.",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--to",
+          "arg": "\"<font>\"",
+          "help": "the new font, at most 31 characters.",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--size-map",
+          "arg": "\"<old=new,...>\"",
+          "help": "also change sizes, in points; without it every place keeps its size.",
+          "kind": "value"
+        },
+        {
+          "name": "--include-alike",
+          "help": "also replace spellings of the old font that differ in case or spaces only.",
+          "kind": "switch"
+        },
+        {
+          "name": "--select",
+          "arg": "<file>",
+          "help": "change exactly the places whose ids are in the file; it needs the \"# plan\" line of the preview.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--apply",
+          "help": "write the change; without it the command is a dry run that prints what it would do and touches nothing.",
+          "kind": "switch",
+          "writes": true
+        },
+        {
+          "name": "--json",
+          "help": "print the plan as JSON on stdout instead of the text form, for scripts and agents.",
+          "kind": "switch"
+        },
+        {
+          "name": "--preview-json",
+          "help": "print the changed lines as a refactor-preview/1 document.",
+          "kind": "switch"
+        },
+        {
+          "name": "--html",
+          "help": "write one page with a check box per place.",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "write to a file instead of stdout.",
+          "kind": "path-file"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--project"],
+            ["--root"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--preview-json"],
+            ["--html"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "font-report",
       "group": "Graphs and reports",
       "groupId": "graphs-reports",

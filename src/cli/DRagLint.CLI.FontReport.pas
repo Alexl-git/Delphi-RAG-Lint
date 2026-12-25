@@ -31,6 +31,12 @@ function RunFontReportVerb: Integer;
 /// <remarks>A project file that cannot be read raises the exception of the reader.</remarks>
 function ReadProjectFonts(const pProject: string): TFontReport;
 
+/// <summary>The files a font verb reads: the project's own code and the .dfm beside each unit, or every Delphi file below a folder.</summary>
+/// <param name="pProject">An existing project file, or ''.</param>
+/// <param name="pRoot">The folder when pProject is ''.</param>
+/// <returns>Full paths; a file can be in the list twice.</returns>
+function FontSourceFiles(const pProject, pRoot: string): TArray<string>;
+
 implementation
 
 uses
@@ -197,6 +203,11 @@ begin
           if Folder.StartsWith('.') or MatchText(Folder, COPY_FOLDERS) then
             Exit(False);
     end);
+end;
+
+function FontSourceFiles(const pProject, pRoot: string): TArray<string>;
+begin
+  Result:= if pProject <> '' then ProjectFiles(pProject) else FolderFiles(pRoot);
 end;
 
 function ReadProjectFonts(const pProject: string): TFontReport;

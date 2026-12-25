@@ -30,6 +30,11 @@ type
   /// <param name="pTarget">The new target.</param>
   TChartAskProc = reference to procedure(const pQuestion, pTarget: string);
 
+  /// <summary>Receives the places ticked in a font-replace page.</summary>
+  /// <param name="pPlan">The plan the page shows.</param>
+  /// <param name="pIds">The ids of the places, at least one.</param>
+  TChartReplaceProc = reference to procedure(const pPlan: string; const pIds: TArray<string>);
+
   /// <summary>A panel that shows chart bundles in drag-lint-view.exe, one tab per chart.</summary>
   /// <remarks>Main thread only. One viewer process per panel, started with the first chart and ended with the panel. When the
   /// viewer cannot be used, every chart it was given opens through OnBrowse and the status line says why; nothing is raised.
@@ -49,6 +54,7 @@ type
     FOnBrowse: TChartTextProc;
     FOnOpenSource: TChartSourceProc;
     FOnRecentre: TChartAskProc;
+    FOnReplaceFonts: TChartReplaceProc;
     FOnLog: TChartTextProc;
     FOnPageChange: TNotifyEvent;
     procedure AddOffer(const pName, pCaption: string; pLeft: Integer; pClick: TNotifyEvent);
@@ -104,6 +110,9 @@ type
     /// ctmCurrent.</summary>
     /// <remarks>Both values come from another process: check them before use.</remarks>
     property OnRecentre: TChartAskProc read FOnRecentre write FOnRecentre;
+    /// <summary>"Replace selected" in a font-replace page. Not set = the click does nothing.</summary>
+    /// <remarks>The values come from another process: check them, and ask the user, before anything is written.</remarks>
+    property OnReplaceFonts: TChartReplaceProc read FOnReplaceFonts write FOnReplaceFonts;
     /// <summary>One line for a log.</summary>
     property OnLog: TChartTextProc read FOnLog write FOnLog;
     /// <summary>ShownPage changed.</summary>
@@ -407,6 +416,8 @@ begin
         Log(Format('recentre %s on %s', [pEvent.Question, pEvent.Target]));
         if Assigned(FOnRecentre) then FOnRecentre(pEvent.Question, pEvent.Target);
       end;
+    cekReplaceFonts:
+      if Assigned(FOnReplaceFonts) then FOnReplaceFonts(pEvent.Plan, pEvent.Ids);
     cekTab:
       if FTabs.Activate(pEvent.Id, B) then NavigateTo(B);
     cekCloseTab:
