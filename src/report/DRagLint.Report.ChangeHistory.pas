@@ -111,23 +111,6 @@ begin
   Result:= ExpandFileName(pPath.Replace('/', '\')).ToLowerInvariant;
 end;
 
-constructor TChangeHistory.Create(pHalfLifeDays: Double);
-begin
-  inherited Create;
-  FHalfLifeDays:= pHalfLifeDays;
-  FByFile:= TObjectDictionary<string, TList<TFileCommit>>.Create([doOwnsValues]);
-  FKnown:= TDictionary<string, Boolean>.Create;
-  FCopies:= TDictionary<string, TVcsWorkingCopy>.Create;
-end;
-
-destructor TChangeHistory.Destroy;
-begin
-  FCopies.Free;
-  FKnown.Free;
-  FByFile.Free;
-  inherited;
-end;
-
 procedure TChangeHistory.AddProblem(const pText: string);
 begin
   if not TArray.Contains<string>(FProblems, pText) then
@@ -204,6 +187,23 @@ begin
           Result:= CompareStr(pA.Id, pB.Id);
       end));
   end;
+end;
+
+constructor TChangeHistory.Create(pHalfLifeDays: Double);
+begin
+  inherited Create;
+  FHalfLifeDays:= pHalfLifeDays;
+  FByFile:= TObjectDictionary<string, TList<TFileCommit>>.Create([doOwnsValues]);
+  FKnown:= TDictionary<string, Boolean>.Create;
+  FCopies:= TDictionary<string, TVcsWorkingCopy>.Create;
+end;
+
+destructor TChangeHistory.Destroy;
+begin
+  FCopies.Free;
+  FKnown.Free;
+  FByFile.Free;
+  inherited;
 end;
 
 procedure TChangeHistory.Load(const pFiles: TArray<string>; const pSince: string);

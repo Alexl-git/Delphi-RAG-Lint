@@ -140,6 +140,20 @@ begin
   Result:= pLevels <> [];
 end;
 
+{ The flags that belong to --repair-order alone. }
+procedure TakeRepairFlag(pFlag: TMetricsFlag; const pValue: string; var pArgs: TRepairOrderArgs);
+begin
+  case pFlag of
+    mfFindings: pArgs.FindingsPath:= ExpandFileName(pValue);
+    mfSince: pArgs.Since:= pValue;
+    mfCoverageDb: pArgs.TestDb:= ExpandFileName(pValue);
+    mfConfig: pArgs.ConfigPath:= ExpandFileName(pValue);
+    mfHtml: pArgs.AsHtml:= True;
+    mfSort: pArgs.Sort:= pValue;
+    mfOutput: pArgs.OutFile:= ExpandFileName(pValue);
+  end;
+end;
+
 /// <summary>Parses the metrics flags.</summary>
 /// <param name="pArgs">The tokens after the verb.</param>
 /// <param name="pOpts">The options; partly filled on failure.</param>
@@ -216,13 +230,8 @@ begin
       mfHalstead: pOpts.Halstead:= True;
       mfDuplication: pOpts.Duplication:= True;
       mfRepairOrder: pOpts.RepairOrder:= True;
-      mfFindings: pOpts.Repair.FindingsPath:= ExpandFileName(LValue);
-      mfSince: pOpts.Repair.Since:= LValue;
-      mfCoverageDb: pOpts.Repair.TestDb:= ExpandFileName(LValue);
-      mfConfig: pOpts.Repair.ConfigPath:= ExpandFileName(LValue);
-      mfHtml: pOpts.Repair.AsHtml:= True;
-      mfSort: pOpts.Repair.Sort:= LValue;
-      mfOutput: pOpts.Repair.OutFile:= ExpandFileName(LValue);
+    else
+      TakeRepairFlag(LFlag, LValue, pOpts.Repair);
     end;
     Include(pOpts.Given, LFlag);
     Inc(I);
