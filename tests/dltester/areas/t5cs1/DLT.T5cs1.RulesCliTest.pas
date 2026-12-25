@@ -1,7 +1,7 @@
 unit DLT.T5cs1.RulesCliTest;
 
 /// <summary>Twin of run_rules_cli_test.ps1: the `rules` verb (rules-catalog): `rules --json --rules-dir &lt;repo&gt;\rules` has a rules array of 100+ entries, too-many-parameters is a builtin of category complexity with threshold 7, goto-statement is an scm rule, the summary has total 100+ and 8+ per-category entries; the text mode has a "rules across N categories" header and --category naming lists reserved-word-casing; a sidecar JSON honours its category key (modernize) and falls back to other, and its fix key makes the rule fixable; the four clippy builtins are registered and the policy / modernize categories exist.</summary>
-/// <remarks>23 runner checks -> 23 tests, 1:1 (the last three: every category the exe reports is a canonical bucket of RuleCatalogTests.dpr, and negated-condition-with-else is refactoring). Every engine call is a SPAWNED engine with an absolute --rules-dir (the runner runs with the repo as cwd and the relative rules folder); the sidecar folders are scratch folders. Category t5cs1.</remarks>
+/// <remarks>23 runner checks -> 23 tests, 1:1 (the last three: every category the exe reports is a canonical bucket of DLT.RuleBuckets, and negated-condition-with-else is refactoring). Every engine call is a SPAWNED engine with an absolute --rules-dir (the runner runs with the repo as cwd and the relative rules folder); the sidecar folders are scratch folders. Category t5cs1.</remarks>
 
 interface
 
@@ -38,6 +38,7 @@ uses
   System.RegularExpressions,
   System.Generics.Collections,
   DLT.Paths,
+  DLT.RuleBuckets,
   DLT.T3s1.Common,
   DLT.T5cs1.Common;
 
@@ -143,12 +144,10 @@ begin
     FRec.Add(ID_18, (Rules <> nil) and (TT5.CountWhere(Rules, 'id', 'index-loop-to-for-in') = 1));
     FRec.Add(ID_19, (Rules <> nil) and (TT5.CountWhere(Rules, 'id', 'duplicate-unit-on-search-path') = 1));
     FRec.Add(ID_20, (InCategory(Rules, 'policy') >= MIN_POLICY_RULES) and (InCategory(Rules, 'modernize') >= 1));
-    var DprText: string:= TFile.ReadAllText(TDLPaths.Repo('tests\rules-catalog\RuleCatalogTests.dpr'));
-    var Bm: TMatch:= TRegEx.Match(DprText, 'CanonicalBuckets: array\[[^\]]*\] of string = \((.*?)\);', [roSingleLine]);
     var Canon: TStringList:= TStringList.Create;
     try
-      for var M: TMatch in TRegEx.Matches(TRegEx.Replace(Bm.Groups[1].Value, '\{[^}]*\}', ''), '''([a-z-]+)''') do
-        Canon.Add(M.Groups[1].Value);
+      for var Bucket: string in CanonicalBuckets do
+        Canon.Add(Bucket);
       FRec.Add(ID_21, Canon.Count >= MIN_CANON_BUCKETS);
       var OffList: string:= '';
       if Rules <> nil then

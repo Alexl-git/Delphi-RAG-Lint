@@ -4293,6 +4293,7 @@ begin
   if not AAsJson then Exit;
   JRoot:= TJSONObject.Create;
   try
+    JRoot.AddPair('schema', 'drag-lint/index/1');
     if AStore <> nil then
     begin
       JRoot.AddPair('files', TJSONNumber.Create(AStore.CountFiles));
@@ -5680,7 +5681,7 @@ begin
     if Indexer.SkippedUpToDate - SkippedBeforeTick > 0 then Writeln(Format(
         'Done. Files: %d, Symbols: %d, Refs: %d, skipped %d up-to-date%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, Indexer.SkippedUpToDate - SkippedBeforeTick, FailedNote, Elapsed, ParseErrNote]))
     else Writeln(Format('Done. Files: %d, Symbols: %d, Refs: %d%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, FailedNote, Elapsed, ParseErrNote]));  // dl:ok locale-sensitive-conversion@f9e5 -- REVIEWED 2026-11-16 v1511 D02: the Done line's %.2f elapsed is pre-existing (its sibling above is identical); this change only appended ParseErrNote
-    if AArgs.ProjectPath <> '' then WriteIndexStudioSummary(IdxStudio, AArgs.AsJson, Store);
+    if (AArgs.ProjectPath <> '') or AArgs.AsJson then WriteIndexStudioSummary(IdxStudio, AArgs.AsJson, Store); { 2.8 JSON28: --json has a document for a folder too }
     AnyFileFailed:= AnyFileFailed or (TickFailed > 0);
     if not AArgs.Watch then Break;
     ReleaseIndexLock(ResolvedDb); { 1.39.1: between ticks another index may write }

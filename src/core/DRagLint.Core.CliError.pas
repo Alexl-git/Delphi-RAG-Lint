@@ -73,10 +73,50 @@ procedure WriteCliError(const pReason, pMessage: string; pAsJson: Boolean; const
 /// </remarks>
 function CommandLineWantsJson: Boolean;
 
+/// <summary>Forgets the reason of an earlier command's error.</summary>
+procedure ClearLastCliError;
+
+/// <summary>Keeps a line a verb wrote to stderr in place of its answer.</summary>
+/// <param name="pMessage">The line, as written.</param>
+procedure NoteCliMessage(const pMessage: string);
+
+/// <summary>The reason of the last WriteCliError of this command.</summary>
+/// <returns>A CLI_ERR_ value; '' when none was written.</returns>
+function LastCliErrorReason: string;
+
+/// <summary>The message of the last WriteCliError of this command.</summary>
+/// <returns>The text; '' when none was written.</returns>
+function LastCliErrorMessage: string;
+
 implementation
 
 uses
   System.SysUtils, System.JSON;
+
+var
+  GLastReason : string;
+  GLastMessage: string;
+
+procedure ClearLastCliError;
+begin
+  GLastReason := '';
+  GLastMessage:= '';
+end;
+
+procedure NoteCliMessage(const pMessage: string);
+begin
+  GLastMessage:= pMessage;
+end;
+
+function LastCliErrorReason: string;
+begin
+  Result:= GLastReason;
+end;
+
+function LastCliErrorMessage: string;
+begin
+  Result:= GLastMessage;
+end;
 
 function CliErrorLine(const pReason, pMessage: string; pAsJson: Boolean; const pKey, pValue: string): string;
 begin
@@ -94,6 +134,8 @@ end;
 
 procedure WriteCliError(const pReason, pMessage: string; pAsJson: Boolean; const pKey, pValue: string);
 begin
+  GLastReason := pReason;
+  GLastMessage:= pMessage;
   Writeln(ErrOutput, CliErrorLine(pReason, pMessage, pAsJson, pKey, pValue));
 end;
 

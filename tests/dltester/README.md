@@ -73,6 +73,8 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
 
 `areas\selftest\DLT.SelfTest.AreaReg.pas` (category selftest): an area folder that declares a fixture must have its `DLT.Area.*` unit listed in `DLTester1.dpr`; every fixture unit of an area folder must be named in its area unit; and in a full run (no filter, exe mode) every area folder must have run at least one test, unless `AREAREG-ALLOW.tsv` lists it with a reason. Without these a folder or fixture that is not wired in is silently found 0 times. Data-only folders (PARITY.tsv ...) are not areas.
 
+**Test projects.** `areas\v280testprojects` compiles every tracked test `.dpr` / `.dpk` (below a `tests` folder, fixtures and areas excluded) with all source folders on the unit path. A project that cannot compile there needs a line `project<TAB>reason` in its `NOT-BUILT.tsv`; a listed one that compiles again fails too.
+
 ## The lists of check names
 
 `tests\dltester\checks\<category>.txt` holds the name of every check of a category. After a run of whole categories

@@ -971,6 +971,8 @@
         <DCCReference Include="DRagLint.CLI.ConsumerDbs.pas"/>
         <DCCReference Include="DRagLint.CLI.StaleReindex.pas"/>
         <DCCReference Include="DRagLint.CLI.Unreadable.pas"/>
+        <DCCReference Include="DRagLint.CLI.JsonGuard.pas"/>
+        <DCCReference Include="DRagLint.CLI.JsonAnswers.pas"/>
         <DCCReference Include="DRagLint.CLI.Convert.pas"/>
         <DCCReference Include="DRagLint.CLI.Compare.pas"/>
         <DCCReference Include="DRagLint.CLI.MigrateDbs.pas"/>

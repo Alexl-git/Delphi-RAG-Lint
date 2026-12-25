@@ -7651,7 +7651,7 @@ var
     Pct: Integer;
   begin
     Prof.Phase(AName);
-    if AArgs.Quiet or IsMachineReadableOutput(AArgs) then Exit;
+    if AArgs.Quiet or SameText(AArgs.Format, 'sarif') then Exit; { 2.8 JSON28: stderr, so --json shows it too }
     Inc(TailPhase);
     { Ceiling division so the FIRST phase already moves the bar off the scan
       ceiling; the last lands on 99. 100 is reserved for "finished". }
@@ -8075,7 +8075,7 @@ begin
       BeatProgress(FileIdx + 1, Length(FilePaths)); { 1.40 heartbeat }
       try
         { Progress output (throttled by percentage) }
-        if (not AArgs.Quiet) and (not IsMachineReadableOutput(AArgs)) then
+        if (not AArgs.Quiet) and (not SameText(AArgs.Format, 'sarif')) then
         begin
           { Scaled to LINTALL_SCAN_PCT, not 100: the scan is not the whole run,
             and reporting 100 here is what made the bar sit still. }

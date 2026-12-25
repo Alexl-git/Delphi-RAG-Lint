@@ -432,6 +432,7 @@ function DoPrReport(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.CLI.JsonAnswers { 2.8 JSON28 },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- drag_home_dir, draglint_description, draglint_extractor_version, draglint_resolver_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Core.JsonFile { JsonDocText }
   , Winapi.Windows
@@ -3184,8 +3185,12 @@ begin
   if (not RoOk) and StaleDbRefusesRun(AArgs, 'find-deadcode', AArgs.DbPath) then Exit(2);
   Symbols:= TDeadCodeFinder.Find(Store, AArgs.Kind, AArgs.IncludePrivate);
   Symbols:= WithoutCopySymbols(Store, Symbols); { 1.67 COND-SEL: a copy's unused members are the library's }
-  if Length(Symbols) > 0 then Writeln(TDeadCodeFinder.RenderText(Symbols, Store));
-  Writeln(Format('Found %d dead-code candidate(s)', [Length(Symbols)]));
+  if AArgs.AsJson then WriteDeadCodeJson(Symbols, Store) { 2.8 JSON28 }
+  else
+  begin
+    if Length(Symbols) > 0 then Writeln(TDeadCodeFinder.RenderText(Symbols, Store));
+    Writeln(Format('Found %d dead-code candidate(s)', [Length(Symbols)]));
+  end;
   Result:= if Length(Symbols) > 0 then 0 else 1;
 end; // function
 
@@ -4318,7 +4323,9 @@ var
   Defines : TArray<string>;
   Sym     : string        ;
   Build   : TActiveBuild  ;
+  Header  : TArray<string>; { the --in lines }
 begin
+  Header:= nil;
   Platform:= AArgs.CheckPlatform;
   if Platform = '' then Platform:= 'Win64';
   Config:= AArgs.WorkspaceConfig;
@@ -4331,12 +4338,16 @@ begin
     TProjectProfileCache.Configure(AArgs.DbPaths, AArgs.ProjectPath, AArgs.CheckPlatform,
       AArgs.WorkspaceConfig, Profile, True);
     Build:= TProjectProfileCache.BuildForFile(AArgs.InFile);
-    Writeln('dproj=', if Build.Dproj = '' then '-' else Build.Dproj);
-    Writeln('platform=', Build.Platform);
-    Writeln('config=', if Build.Config = '' then '-' else Build.Config);
-    Writeln('source=', SourceNames[Build.Source]);
-    Writeln('digest=', if Build.Digest = '' then '-' else Build.Digest);
-    Writeln('');
+    Header:= ['dproj=' + (if Build.Dproj = '' then '-' else Build.Dproj),
+      'platform=' + Build.Platform,
+      'config=' + (if Build.Config = '' then '-' else Build.Config),
+      'source=' + SourceNames[Build.Source],
+      'digest=' + (if Build.Digest = '' then '-' else Build.Digest)];
+    if not AArgs.AsJson then
+    begin
+      for Sym in Header do Writeln(Sym);
+      Writeln('');
+    end;
     Profile:= Build.Profile;
   end
   else if AArgs.PpDproj <> '' then
@@ -4354,13 +4365,18 @@ begin
 
   Defines:= Copy(Profile.Defines, 0, Length(Profile.Defines));
   TArray.Sort<string>(Defines);
+  Result:= 0;
+  if AArgs.AsJson then { 2.8 JSON28 }
+  begin
+    WritePpProfileJson(Header, Defines, TArray<string>(PpProfileValueLines(Profile)));
+    Exit;
+  end;
   for Sym in Defines do
     Writeln(Sym);
   { Lane INC2: then the effective values ('name=value', sorted) and switch states
     ('$x+' / '$x-', sorted) -- never mistakable for a define name. }
   for Sym in PpProfileValueLines(Profile) do
     Writeln(Sym);
-  Result:= 0;
 end; // function
 
 /// <summary>The files of ADbPath whose uses clause names a unit starting with
@@ -4866,12 +4882,14 @@ begin
                                     [Length(PClaimants), AArgs.ProjectPath]));
           for P in PClaimants do Writeln(ErrOutput, '  section: ' + P);
           Writeln(ErrOutput, 'Fix the manifest so exactly one section includes this project file.');
+          WriteResolveRefusal(AArgs, 'ambiguous-project', PClaimants, RepoLine); { 2.8 JSON28 }
           Exit(2);
         end;
       else
         begin
           Writeln(ErrOutput, Format('ERROR: no manifest section includes %s -- there is no index that owns this project.',
                                     [AArgs.ProjectPath]));
+          WriteResolveRefusal(AArgs, 'project-not-in-manifest', nil, RepoLine); { 2.8 JSON28 }
           Exit(2);
         end;
     end; // case

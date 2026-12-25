@@ -23,6 +23,8 @@ function Run: Integer;
 implementation
 
 uses
+  DRagLint.CLI.JsonGuard   { 2.8 JSON28: under --json stdout is one document },
+  DRagLint.CLI.JsonAnswers { 2.8 JSON28: --json aliases },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- context_body_token_cap, draglint_description, draglint_extractor_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.CLI.RenewHint
   , DRagLint.CLI.VerbHint
@@ -381,6 +383,8 @@ begin
   Writeln('  Repair what the linter can repair     drag-lint lint-all --db <db> --fix          (preview)');
   Writeln('                                        drag-lint lint-all --db <db> --fix --apply (write)');
   Writeln('');
+  Writeln('  Under --json stdout is exactly one JSON document -- success and nothing found (a usage error leaves it empty); notes to');
+  Writeln('  stderr (2.8). cycles, find-deadcode, pp-profile and uses-report take --json too.');
   Writeln('  Add --json to any query for machine-readable output. A "note: N of M indexed file(s)');
   Writeln('  changed since this index was built" line means REINDEX FIRST -- the answer may be stale.');
   Writeln('  That note is on stderr, never in a JSON document; the reverse-calltree, butterfly, callgraph,');
@@ -2465,6 +2469,7 @@ begin
     a bad value leaves ascii here and ParseArgs refuses it (exit 3). }
   OutputEncodingOnCommandLine(OutEnc, OutEncText);
   InstallOutputEncoding(OutEnc);
+  BeginJsonGuard; { 2.8 JSON28: under --json stdout is one document -- DRagLint.CLI.JsonGuard }
   if (ParamStr(1) = '--selftest-fts5') then Exit(DoSelfTestFts5);
   if (ParamStr(1) = '--selftest-schema') then Exit(DoSelfTestSchema(ParamStr(SELFTEST_SCHEMA_DB_ARG)));
   { PR #8 (extractor 1.27.0): preprocess for the Delphi the environment names. $BDS (or
@@ -2474,8 +2479,9 @@ begin
     default stays 37. }
   SetTargetCompilerVersion(CompilerVersionOfStudioRoot(TStudioEnv.RootOrEmpty));
   try
-    Args:= ParseArgs;
+    Args:= ParseArgs; { a statement of its own: a raising ParseArgs must leave Args.Command (see MakeConsumerDbResolver) }
     UseHintManifest(Args.WorkspaceConfig); { --config: the re-index hints name that manifest }
+    Args:= JsonAliasArgs(Args); { 2.8 JSON28: --json for the verbs that knew only --format json }
     pCommand:= Args.Command;
     BeginReadWatch(Args); { 2.7 LOCK27; Run ends it }
     if not ApplyPreprocessCompilerVersion(Args) then Exit(2);
@@ -2749,7 +2755,7 @@ begin
   else if Args.Command = 'lint-tree'         then Result:= DoLintTree        (Args)
     else if Args.Command = 'exceptions-sync'   then Result:= DoExceptionsSync  (Args)
     else if Args.Command = 'lint-project'      then Result:= DoLintProject     (Args)
-    else if Args.Command = 'cycles'            then Result:= DoCycles          (Args)
+    else if Args.Command = 'cycles'            then Result:= DoCycles          (CyclesArgs(Args))
     else if Args.Command = 'narrow-param'      then Result:= DoNarrowParam     (Args)
     else if Args.Command = 'extract-interface' then Result:= DoExtractInterface(Args)
     else if Args.Command = 'extract-superclass' then Result:= DoExtractSuperclass(Args)
@@ -3119,6 +3125,7 @@ begin
     ResetExistingDocMemo;
     ResetDfmaRunCaches;
     Result:= EndReadWatch(Result); { 2.7 LOCK27: last, it may write to a stdout whose reader is gone }
+    Result:= EndJsonGuard(Result); { 2.8 JSON28: after it -- the outer hold }
   end;
   { A CLOSED STDOUT PIPE STAYS A FATAL 3 (owner ruling 2026-10-30), also when
     no write FAILED: Windows can report a pending WriteFile on the pipe as fully

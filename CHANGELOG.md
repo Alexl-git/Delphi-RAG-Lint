@@ -12,7 +12,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lsp` answers five new requests: `draglint/callView`, `draglint/callViewLevel`, `draglint/callViewUses`, `draglint/callViewReach` and `draglint/callViewGroup`.
 - Database modules, the engine calls of the converter editor and the jobs of a fresh library build no longer inherit pipes and log files that belong to another command.
 
-### Command line
+### Command line and MCP server
 - **`query find-callers --group <name|x.groupproj|all>`: one question over several projects.** Who calls this routine of a shared unit in the client, the server and the tools, and who calls this RTL, VCL or third-party routine in all of them. Each row names the indexes that hold it, a caller that two indexes hold counts once, and an index that is missing, stale or built without the library is said, with the command that repairs it. `--in`, `--line` and `--col` ask about the symbol at a place, so a call leads to its declaration in the library.
 - **`impact --group <name|x.groupproj|all>`**: the levels of callers over all projects of a group in one list; a routine that two indexes hold counts once. `--all-projects` still prints one block for each section.
 - The MCP tools `find_callers` and `get_impact` take `group` and answer the same.
@@ -20,9 +20,16 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `usages --scope group` and the MCP tool `find_usages` name a project of the group that has no index, with the command that builds it. It was left out in silence.
 - `impact` prints `(-3)` for a level with fewer callers than the one before; it printed `(+-3)`.
 - The callers view shows `read` and `address` for uses of a library variable or routine; it said `call` for all of them but writes.
+- Under `--json` stdout is exactly one JSON document for every verb on success and when nothing is found (before: `index` or `convert-apply` could put text before the document, and some verbs wrote none). A usage error or a refusal keeps stdout empty, the message on stderr and the exit code, as in 2.7. `lint-all --json` shows its progress on stderr.
+- `cycles`, `find-deadcode`, `pp-profile` and `uses-report` answer `--json` (it was accepted and ignored). `impact`, `uses-audit`, `context`, `slice`, `surface`, `hover`, `typeat`, `wiring`, `graph`, `deps-report`, `export`, `uses-fix` and `compile-check` take `--json` for `--format json`.
+- `find-callees --json` rows also give `file` and `line` of the call. `resolve-dbs --project` for a project that is in no manifest section answers with a `drag-lint/resolve-dbs/1` document (exit 2 as before).
 
 ### Fixed
 - **Rename (F2) in an editor that uses `lsp`, with the caret right behind a name:** the engine answered a range that began behind the name and was as long as the whole statement or declaration. It answers the name now. One column further, behind a semicolon at the end of the line, Rename changed the name before it; now it says that there is no identifier.
+
+### Repository
+- The test programs `ExtractMethodTests`, `RuleCatalogTests` and `SarifTests` are removed; each of their checks is a test of DLTester area `t5cs2`.
+- A guard (DLTester area `v280testprojects`) compiles every test project of the repository; one that does not compile must be listed with a reason.
 
 ## v2.7.0 -- 2026-12-25
 

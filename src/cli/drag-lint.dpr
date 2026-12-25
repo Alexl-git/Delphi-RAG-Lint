@@ -971,6 +971,8 @@ uses
   DRagLint.CLI.ConsumerDbs in 'DRagLint.CLI.ConsumerDbs.pas',
   DRagLint.CLI.StaleReindex in 'DRagLint.CLI.StaleReindex.pas',
   DRagLint.CLI.Unreadable in 'DRagLint.CLI.Unreadable.pas',
+  DRagLint.CLI.JsonGuard in 'DRagLint.CLI.JsonGuard.pas',
+  DRagLint.CLI.JsonAnswers in 'DRagLint.CLI.JsonAnswers.pas',
   DRagLint.CLI.Convert in 'DRagLint.CLI.Convert.pas',
   DRagLint.CLI.Compare in 'DRagLint.CLI.Compare.pas',
   DRagLint.CLI.MigrateDbs in 'DRagLint.CLI.MigrateDbs.pas',

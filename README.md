@@ -430,6 +430,15 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 
 Add `--json` to any query for machine-readable output.
 
+**Under `--json` stdout is exactly one JSON document** (2.8, also with `--preview-json` and `--format json|sarif`): on
+success and when nothing is found. Notes and progress go to stderr. A usage error or a refusal leaves stdout empty, the
+message on stderr and the exit code. A verb that has no answer of its own writes one of two documents: `drag-lint/not-found/1` (nothing found, with the `message`),
+`drag-lint/cli-result/1`
+(a text answer, its lines in `lines`). New document names: `drag-lint/cycles/1` (`cycles --json`; `--format json` keeps
+the bare array), `drag-lint/cycles-plan/1`, `drag-lint/find-deadcode/1`, `drag-lint/pp-profile/1`,
+`drag-lint/uses-report/1`, `drag-lint/index/1`, `drag-lint/resolve-dbs/1` (`resolve-dbs --project` that names no index).
+`find-callees --json` rows also carry `file` and `line` of the call. `lsp` and `serve` are not affected.
+
 ### Standalone CLI
 
 1. Download the [latest release](https://github.com/Alexl-git/Delphi-RAG-Lint/releases)

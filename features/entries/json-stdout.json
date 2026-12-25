@@ -1,0 +1,30 @@
+{
+  "id": "json-stdout",
+  "title": "One JSON document on stdout",
+  "group": "editor-integration",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.6.0",
+  "summary": "Under --json stdout is exactly one JSON document: success and nothing found; a usage error leaves it empty",
+  "intro": "Read this if a script or an agent reads drag-lint output: under --json (also --preview-json and --format json|sarif) stdout of an answering run is one JSON document, notes go to stderr, a usage error leaves stdout empty, and a verb without an answer of its own writes a not-found or cli-result document.",
+  "help": {
+    "what": "Every verb that accepts `--json` writes exactly one JSON document to stdout, on success and when nothing is found; a usage error leaves stdout empty.",
+    "when": "Use it when a program reads the answer. Read the exit code for success or failure; stdout is never empty under --json.",
+    "example": "```text\ndrag-lint cycles --db app.sqlite --json\n{\"schema\":\"drag-lint/cycles/1\",\"mode\":\"list\",\"count\":0,\"cycles\":[]}\n```",
+    "flags": "--json; --format json|sarif and --preview-json count too. lsp and serve are not affected."
+  },
+  "wikiPage": "JSON-Output",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "cycles"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-25",
+    "by": "ENGINE",
+    "build": "2.6.0",
+    "surfaceHash": "ba0d6afd05a292869829d92e741a733024fc82824b202de05e3722f2356a969e"
+  }
+}

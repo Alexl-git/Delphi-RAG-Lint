@@ -25,9 +25,9 @@ run_v167_AUTOFIX_FIX_dcc.ps1 -> DLT.Fix.V167AutofixDcc DELETED 1.70 TESTCONVCF (
 run_v167_RCF2.ps1 -> DLT.Fix.V167Rcf2
 
 SKIPPED
-run_buildlocal_tests.ps1: wrapper -- builds and runs the standalone BuildLocalTests.dpr (an existing unit-test exe)
-run_extractmethod_unit_tests.ps1: wrapper -- builds and runs the standalone ExtractMethodTests.dpr (an existing unit-test exe)
-run_textedit_tests.ps1: wrapper -- builds and runs the standalone TextEditTests.dpr (an existing unit-test exe)
+run_buildlocal_tests.ps1: wrapper -- builds and runs the standalone BuildLocalTests.dpr (an existing unit-test exe; project removed in 2.8, its checks are DLT.T5cs2.ExtractMethod)
+run_extractmethod_unit_tests.ps1: wrapper -- builds and runs the standalone ExtractMethodTests.dpr (an existing unit-test exe; project removed in 2.8, its checks are DLT.T5cs2.ExtractMethod)
+run_textedit_tests.ps1: wrapper -- builds and runs the standalone TextEditTests.dpr (an existing unit-test exe; project removed in 2.8, its checks are DLT.T5cs2.ExtractMethod)
 run_all_m1_tests.ps1: wrapper -- runs the five heritage runners twinned above
 
 NOT ON THE LANE LIST (left alone): autofix run_fix_newrules, run_fix_stale_index_guard, run_fixable_catalog; refactor run_enum_helper, run_rename_param, run_rename_symbol
