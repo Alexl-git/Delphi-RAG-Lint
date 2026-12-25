@@ -4,26 +4,22 @@ rule: string-index-base
 
 # string-index-base
 
-String positions start at 1, and Pos returns 0 when it finds nothing. A test against -1 is always the same answer.
+String positions start at 1. Copy with index 0 is corrected silently, and Delete or Insert with index 0 then does something else than intended.
 
 ## Wrong
 
 ```pascal
-function DomainOf(const AMail: string): string;
+function Prefix(const ACode: string): string;
 begin
-  Result := '';
-  if Pos('@', AMail) <> -1 then
-    Result := Copy(AMail, Pos('@', AMail) + 1, MaxInt);
+  Result := Copy(ACode, 0, 3);
 end;
 ```
 
 ## Right
 
 ```pascal
-function DomainOf(const AMail: string): string;
+function Prefix(const ACode: string): string;
 begin
-  Result := '';
-  if Pos('@', AMail) > 0 then
-    Result := Copy(AMail, Pos('@', AMail) + 1, MaxInt);
+  Result := Copy(ACode, 1, 3);
 end;
 ```
