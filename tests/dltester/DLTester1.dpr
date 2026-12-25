@@ -1118,6 +1118,8 @@ uses
   DLT.V260effrule26.CacheFill in 'areas\v260effrule26\DLT.V260effrule26.CacheFill.pas',
   DLT.Area.V260newrule261 in 'areas\v260newrule261\DLT.Area.V260newrule261.pas',
   DLT.V260newrule261.Rules in 'areas\v260newrule261\DLT.V260newrule261.Rules.pas',
+  DLT.Area.V270newrule27c in 'areas\v270newrule27c\DLT.Area.V270newrule27c.pas',
+  DLT.V270newrule27c.Rules in 'areas\v270newrule27c\DLT.V270newrule27c.Rules.pas',
   DLT.Area.V260newrule264 in 'areas\v260newrule264\DLT.Area.V260newrule264.pas',
   DLT.V260newrule264.Rules in 'areas\v260newrule264\DLT.V260newrule264.Rules.pas',
   DLT.Area.V270newrule27b in 'areas\v270newrule27b\DLT.Area.V270newrule27b.pas',

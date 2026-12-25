@@ -12,8 +12,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `ask` takes a bare routine or form name for `who-calls`, `what-it-calls`, `path`, `touches-tables` and `event-wiring`; a name that one symbol has read "is not in this index". A name of several symbols is refused with the candidates and their places. The case of a name no longer matters in any question that resolves a symbol.
 
 ### Lint
-- **New rule `dialog-inside-transaction`, ON by default** (747 rules, 545 on by default): a message box, a modal form or `Application.ProcessMessages` runs while a FireDAC, IBX, dbExpress, ADO or BDE transaction is open, directly or up to 5 calls deep. The open range follows the control flow, so a box after `Rollback` or `Commit` is no finding. The message shows the calls and where the transaction started. Runs in `lint-all`.
+- **New rule `dialog-inside-transaction`, ON by default**: a message box, a modal form or `Application.ProcessMessages` runs while a FireDAC, IBX, dbExpress, ADO or BDE transaction is open, directly or up to 5 calls deep. The open range follows the control flow, so a box after `Rollback` or `Commit` is no finding. The message shows the calls and where the transaction started. Runs in `lint-all`.
 - **New rule `ui-handler-reaches-blocking-wait`, OFF by default**: an event of a form reaches `Sleep`, `WaitFor` or a similar wait through other routines, up to 6 calls deep. The message shows the way from the event to the wait. 33 of 37 findings on real code were right, so it is opt-in.
+- **Four new rules, all OFF by default** (751 rules, 545 on by default): `nil-then-used` (a variable used where it is nil on every path, such as `if X = nil then X.Run`), `property-reads-other-field` (`read FWidth write FHeight`), `bare-free-in-finally` (a `Free` without a receiver while a local object is left) and `member-hides-ancestor-member` (a field, method or property with the name of an inherited one).
 
 ### ORM generator
 - `repo update-orm` names every field that an `Initialize` it leaves as it is does not set: an object that is used again keeps the old value there. The written units and the exit codes are unchanged.

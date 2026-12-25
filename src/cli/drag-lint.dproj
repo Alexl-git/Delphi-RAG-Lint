@@ -510,6 +510,11 @@
         <DCCReference Include="..\lint\v270\DRagLint.V270.TxDialog.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.UiWait.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.PathRules.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.ClassChain.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.NilUse.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.PropertyFields.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.BareFree.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.MemberHides.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ReadOnlyWrite.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.OnlyReraises.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.DocDeprecated.pas"/>
