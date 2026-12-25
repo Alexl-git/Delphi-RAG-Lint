@@ -751,6 +751,10 @@
         <DCCReference Include="DRagLint.CLI.Metrics.pas"/>
         <DCCReference Include="DRagLint.CLI.Site.pas"/>
         <DCCReference Include="DRagLint.CLI.DocCoverage.pas"/>
+        <DCCReference Include="DRagLint.CLI.CodeList.pas"/>
+        <DCCReference Include="..\analysis\DRagLint.Analysis.OutParams.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.CodeLists.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.CodeListsHtml.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.DocCoverage.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.OwnText.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.FromBase.pas"/>

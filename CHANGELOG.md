@@ -5,6 +5,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.8.0 -- unreleased
 
+### Reports
+- **New command `code-list`**: ten lists of your own code to read before a clean-up, as text, JSON or one page with a filter. Among them: interface names that only their own unit uses, `var` parameters that could be `out` or `const`, routines with one call, conditional symbols and help contexts. DL Console: Charts tab, *Project: Code lists*.
+- New page [For users of Pascal Analyzer](docs/wiki/for-pascal-analyzer-users.md): which command answers the question of which report.
+
 ### Lint
 - **New rule `rtl-result-discarded`, OFF by default**: `Trim(S);`, `S.Replace('a', 'b');` or `IncDay(D);` as a statement returns the new value and leaves the variable as it is; the message shows the assignment. With an index it knows the date functions of libraries too (`JvJCLUtils.IncDay(D, 1);`). 14 findings in 8 code bases, all real errors, but of 3 causes only: too few to switch it on for everybody.
 - **New rule `start-value-lost-in-trygetvalue`, OFF by default**: `Line:= 1; Map.TryGetValue(Key, Line);` with the result ignored. A missing key writes 0 into `Line`, so the 1 never survives. 5 findings, all right: too few to switch it on for everybody.

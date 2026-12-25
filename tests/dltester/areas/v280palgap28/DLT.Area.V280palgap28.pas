@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
+  DLT.V280palgap28.CodeLists,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-25 PALGAP28: as the line below
   DLT.V280palgap28.Rules;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-25 PALGAP28: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

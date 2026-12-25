@@ -347,6 +347,25 @@ drag-lint check-unit <unit.pas> [--project <dproj>] [--platform win32|win64] [--
 
 Described in [Add Missing Units to uses (whole unit)](../../docs/wiki/Add-Missing-Units-to-uses-whole-unit.md).
 
+### code-list
+
+Ten lists of your own code to read before a clean-up: names only their unit uses, var parameters that could be out or const, routines called once and more.
+
+```text
+drag-lint code-list <list>|all (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--json | --html] [--output <file>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--db` | `<file.sqlite>` | the index of the project. |  |
+| `--project` | `<x.dproj>` | find the index of this project, and read the conditional symbols of the project file too. |  |
+| `--unit` | `<name>` | list one unit only. |  |
+| `--json` |  | print the lists as JSON (schema code-list/1), for scripts and agents. |  |
+| `--html` |  | write one page: every list with a filter and links to the source. |  |
+| `--output` | `<file>` | write to a file instead of stdout. |  |
+
+Described in [code-list](../../docs/wiki/code-list.md).
+
 ### communities
 
 Finds the groups of own units (or routines) that use and call each other, with the Louvain method: size, cohesion, a label and the members of each.

@@ -461,6 +461,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Circular Dependency Report (worked example)](Circular-Dependency-Report) | procedure: `docs\wiki\Circular-Dependency-Report.md`; drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)... |  |
 | [Circular Uses Report (cycles + fix plan)](Circular-Uses-Report-cycles-fix-plan) | drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)...; `cycles` |  |
 | [Code-built menu tree and registry drift](Menu-Tree) | `menu-tree`; `menu-drift` |  |
+| [code-list](code-list) | `code-list` |  |
 | [Codebase health report](report) | `report` | experimental |
 | [communities](communities) | drag-lint > Uses & Dependencies > Communities...; `communities` |  |
 | [coverage](coverage) | `coverage` |  |
@@ -677,6 +678,7 @@ Short guides that take a new user from download to first results.
 
 | Feature | Surfaces | Status |
 |---|---|---|
+| [For users of Pascal Analyzer](for-pascal-analyzer-users) | procedure: `docs/wiki/for-pascal-analyzer-users.md` |  |
 | [Quick Start (10 minutes)](Quick-Start) | procedure: `docs/wiki/Quick-Start.md` |  |
 
 ---
