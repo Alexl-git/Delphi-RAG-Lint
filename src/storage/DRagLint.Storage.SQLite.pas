@@ -27077,8 +27077,8 @@ const
   CALLS = 'refs.kind = ''' + REF_KIND_CALL + '''';
 begin
   { a binding of an earlier run may have changed: the name can be a routine now }
-  FConn.ExecSQL('UPDATE refs SET access_mode = NULL WHERE ' + CALLS + ' AND refs.access_mode IS NOT NULL' + ASuffix);
-  FConn.ExecSQL('UPDATE refs SET access_mode = ''' + REF_ACCESS_READ + ''' WHERE ' + CALLS +
+  FConn.ExecSQL('UPDATE refs SET access_mode = NULL WHERE ' + CALLS + ' AND refs.access_mode IS NOT NULL' + ASuffix);  // dl:ok sql-injection-concat@da69 -- EXTR27: ASuffix is the scope SQL the resolve pass built (a temp-table subquery and the stale prescan), never user text
+  FConn.ExecSQL('UPDATE refs SET access_mode = ''' + REF_ACCESS_READ + ''' WHERE ' + CALLS +  // dl:ok sql-injection-concat@aed9 -- EXTR27: ASuffix is the scope SQL the resolve pass built (a temp-table subquery and the stale prescan), never user text
     ' AND refs.symbol_id IS NOT NULL AND COALESCE(refs.receiver_text, '''') = '''' ' +
     'AND (SELECT s.kind FROM symbols s WHERE s.id = refs.symbol_id) IN ' +
     '(''field'', ''var'', ''local_var'', ''param'', ''property'', ''const'')' + ASuffix);

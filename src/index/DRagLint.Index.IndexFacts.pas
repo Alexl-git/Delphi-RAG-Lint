@@ -723,13 +723,13 @@ end;
   block of a loop or try go the same way: one is enough. }
 procedure TLeastProver.NoteJump(const N: TTSNode);
 var
-  Word : string;
+  Jump : string;
   Block: TTSNode;
 begin
-  Word:= LowerCase(Txt(N));
-  if not MatchStr(Word, JUMP_WORDS) then Exit;
+  Jump:= LowerCase(Txt(N));
+  if not MatchStr(Jump, JUMP_WORDS) then Exit;
   Block:= EnclosingOf(N, JUMP_BLOCKS);
-  if not Block.IsNull then FJumps.TryAdd(Format('%s:%d', [Word, Block.StartByte]), N);
+  if not Block.IsNull then FJumps.TryAdd(Format('%s:%d', [Jump, Block.StartByte]), N);
 end;
 
 { What running N does first with the variable AName, on the way that reads it when there is one. A write in a branch or
@@ -742,7 +742,7 @@ begin
   if N.NodeType = 'identifier' then
   begin
     NoteJump(N);
-    Exit(if LowerCase(Txt(N)) = AName then fuRead else fuNone);
+    Exit(if SameText(Txt(N), AName) then fuRead else fuNone);
   end;
   Own:= ((N.NodeType = 'assignment') and (TargetOf(N.ChildByField('lhs')) = AName))
     or ((N.NodeType = 'for') and (TargetOf(N.ChildByField('start').ChildByField('lhs')) = AName));
@@ -796,9 +796,9 @@ function TLeastProver.ReadAfterJump(const AJump: TTSNode; const AName: string): 
 var
   C: TTSNode;
   P: TTSNode;
-  Word: string;
+  Jump: string;
 begin
-  Word:= LowerCase(Txt(AJump));
+  Jump:= LowerCase(Txt(AJump));
   C:= AJump;
   P:= C.Parent;
   while (not P.IsNull) and not MatchStr(P.NodeType, ROUTINE_NODES) do
@@ -816,9 +816,9 @@ begin
       end;
       if Use <> fuNone then Exit(Use = fuRead);
     end
-    else if (Word <> JUMP_EXIT) and MatchStr(P.NodeType, LOOP_NODES) then
+    else if (Jump <> JUMP_EXIT) and MatchStr(P.NodeType, LOOP_NODES) then
     begin
-      if Word = JUMP_CONTINUE then
+      if Jump = JUMP_CONTINUE then
       begin
         { `until` is tested first, then the body runs again }
         var Test: TFirstUse:= if P.NodeType = 'repeat' then FirstUse(P.ChildByField('condition'), AName) else fuNone;

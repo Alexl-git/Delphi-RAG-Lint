@@ -195,6 +195,7 @@ const
   WORD_ASM     = 'asm';
   WORD_ELSE    = 'else';
   WORD_FOR     = 'for';
+  WORD_SETLENGTH = 'setlength';
   WORD_IF      = 'if';
   WORD_OF      = 'of';
   WORD_SELF    = 'self';
@@ -551,7 +552,7 @@ begin
   for var I: Integer:= 0 to High(FToks) do
   begin
     if FToks[I].Text = WORD_FOR then CollectForIn(I)
-    else if FToks[I].Text = 'setlength' then CollectOwned(I, FResized)
+    else if FToks[I].Text = WORD_SETLENGTH then CollectOwned(I, FResized)
     else if MatchStr(FToks[I].Text, ['new', 'getmem']) then CollectOwned(I, FAllotted)
     else if (FToks[I].Text = 'absolute') and (Tok(I + 1) <> '') then
     begin
