@@ -8,7 +8,9 @@ unit DRagLint.FieldRepo.OrmUnitSet;
     text. OrmSharedChanges finds the names whose declaration changes and that a kept region AND a region to be written both have to
     follow; one such name and the set must stay as it is, else a unit does not compile or Save binds the wrong parameter. Nothing here
     knows a table, a column or what a region number means.
-  * Which hand code, outside the regions, uses a member the set no longer declares? (OrmGoneMembers, TOrmHandCodeScan) }
+  * Which hand code, outside the regions, uses a member the set no longer declares? (OrmGoneMembers, TOrmHandCodeScan)
+
+  2.7 -- lane ORMINIT27: which fields does an Initialize the run leaves as it is not set? (OrmListInitializeGaps) }
 
 interface
 
@@ -91,6 +93,19 @@ function IsOrmUnitRefusal(const pLine: string): Boolean;
 /// <param name="pUnitTexts">The units of the set as they are after the run; a member hand code declares there is not gone.</param>
 /// <returns>Fields, accessors, methods and properties, in the order of the text.</returns>
 function OrmGoneMembers(const pDrafts: TArray<TOrmRegionDraft>; const pUnitTexts: TArray<string>): TArray<string>;
+
+/// <summary>Names the fields of a row class its Initialize does not set: an object that is used again keeps their old values.</summary>
+/// <param name="pFile">Full path of the class unit, for the message.</param>
+/// <param name="pText">The unit as it is after the run.</param>
+/// <param name="pIdent">Table identifier: Tmc&lt;pIdent&gt; is the class.</param>
+/// <param name="pRegionIds">The ids of the generated regions; region 1 declares the fields.</param>
+/// <param name="pOut">Receives one ORM_HAND_CODE_PREFIX line with every such field, in the order of the unit; nothing when there is none, when
+/// the regions cannot be read or when the unit has no Initialize of the class. Not cleared.</param>
+/// <remarks>
+/// The whole method counts, hand code around region 3 included. A field is set by an assignment (also through its property), a member
+/// call (fNOTES.Clear) or as an argument of a call; reading it in an expression, a comment or a text does not set it.
+/// </remarks>
+procedure OrmListInitializeGaps(const pFile, pText, pIdent: string; const pRegionIds: TArray<string>; pOut: TStrings);
 
 type
   /// <summary>Finds hand-written code that uses a member the generated units no longer declare.</summary>
@@ -609,6 +624,47 @@ begin
   finally
     After.Free;
   end;
+end;
+
+{ the names region 1 of the unit declares, as they are written; nil when the regions cannot be read }
+function DeclaredFields(const pText, pCode: string; const pRegionIds: TArray<string>): TArray<string>;
+const
+  FIELDS_REGION = '1';
+var
+  Regions: TArray<TDlfrRegion>;
+begin
+  Result:= nil;
+  if ReadOrmRegions(pText, pRegionIds, Regions) <> '' then
+    Exit;
+  var Declaration: TRegEx:= TRegEx.Create(PAT_FIELD);
+  for var Region: TDlfrRegion in Regions do
+    if Region.Id = FIELDS_REGION then
+      for var M: TMatch in Declaration.Matches(Copy(pCode, Region.Body.First, Region.Body.Last - Region.Body.First)) do
+        for var Name: string in M.Groups[1].Value.Split([',']) do
+          Result:= Result + [Name.Trim];
+end;
+
+procedure OrmListInitializeGaps(const pFile, pText, pIdent: string; const pRegionIds: TArray<string>; pOut: TStrings);
+const
+  { the method up to the next method of a class; %s = the class }
+  PAT_INITIALIZE = '(?ims)^[ \t]*procedure\s+%s\.Initialize\s*;.*?(?=^[ \t]*(?:class\s+)?(?:procedure|function|constructor|destructor|operator)\s+\w+\.|\z)';
+  { %0:s = the field without its f }
+  PAT_SETS = '(?i)(?<![\w&])(?:f?%0:s\s*:=|f%0:s\s*[.\[])|[(,]\s*(?:Self\s*\.\s*)?f%0:s\s*[,)]';
+begin
+  var Code: string:= CodeOnly(pText);
+  var ClassId: string:= 'Tmc' + pIdent;
+  var Method: TMatch:= TRegEx.Match(Code, Format(PAT_INITIALIZE, [ClassId]));
+  if not Method.Success then
+    Exit;
+  var Missing: TArray<string>:= nil;
+  for var Field: string in DeclaredFields(pText, Code, pRegionIds) do
+    if not TRegEx.IsMatch(Method.Value, Format(PAT_SETS, [Field.Substring(1)])) then
+      Missing:= Missing + [Field];
+  if Length(Missing) = 0 then
+    Exit;
+  var LineNo: Integer:= Copy(Code, 1, Method.Index).CountChar(#10) + 1;
+  pOut.Add(Format('%s%s(%d): Initialize of %s does not set %s: an object that is used again keeps the old value there; region 3 was left as it is, '
+    + 'so set each field by hand or settle what is skipped for this table', [ORM_HAND_CODE_PREFIX, pFile, LineNo, ClassId, string.Join(', ', Missing)]));
 end;
 
 { TOrmHandCodeScan }

@@ -7152,6 +7152,10 @@ var
       HandScan.AddText(FileName, Texts[High(Texts)]);
     end;
     HandScan.AddTable(Ident, OrmGoneMembers(SetDrafts, Texts), Texts);
+    { 2.7 ORMINIT27: a kept region 3, or a set left whole, may leave fields without a value }
+    var ClassUnit: string:= TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT);
+    if MatchText(ClassUnit, SetFiles) then
+      OrmListInitializeGaps(ClassUnit, FinalText(ClassUnit), Ident, KnownRegionIds, pSkipped);
   end;
 
   { 2.7 ORMBIN27: uMicClientDataService has no region; only its stream code changes }

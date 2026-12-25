@@ -1082,6 +1082,8 @@ uses
   DLT.V260orminst26.Service in 'areas\v260orminst26\DLT.V260orminst26.Service.pas',
   DLT.Area.V260ormnone26 in 'areas\v260ormnone26\DLT.Area.V260ormnone26.pas',
   DLT.V260ormnone26.NoneRecord in 'areas\v260ormnone26\DLT.V260ormnone26.NoneRecord.pas',
+  DLT.Area.V270orminit27 in 'areas\v270orminit27\DLT.Area.V270orminit27.pas',
+  DLT.V270orminit27.Gaps in 'areas\v270orminit27\DLT.V270orminit27.Gaps.pas',
   DLT.Area.V260ormwhole26 in 'areas\v260ormwhole26\DLT.Area.V260ormwhole26.pas',
   DLT.V260ormwhole26.UnitSet in 'areas\v260ormwhole26\DLT.V260ormwhole26.UnitSet.pas',
   DLT.V260ormwhole26.HandCode in 'areas\v260ormwhole26\DLT.V260ormwhole26.HandCode.pas',
