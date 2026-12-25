@@ -92,7 +92,7 @@ begin
     Engine('gen-orm', ['--code-dir', FFx.P(BOTH_DIR), '--apply']);
     Engine('gen-orm', ['--code-dir', FFx.P(BINARY_DIR), '--base-units', 'on', '--save', '--apply']);
     Engine('gen-dataservice', ['--server-dir', FFx.P(BINARY_DIR), '--code-dir', FFx.P(BINARY_DIR), '--apply']);
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-24 v270 ORMBIN27: kept in FSetupError, every test asserts it is empty first
+  except  // dl:ok try-except-swallowed@836a -- REVIEWED 2026-12-24 v270 ORMBIN27: kept in FSetupError, every test asserts it is empty first
     on E: Exception do
       FSetupError:= E.ClassName + ': ' + E.Message;
   end;
@@ -110,7 +110,7 @@ begin
   var Exe: string:= Format('%sdcc%d.exe', [BDS_BIN, pBits]);
   Assert.IsTrue(TFile.Exists(Exe), 'environment: no compiler ' + Exe);
   TDirectory.CreateDirectory(FFx.P(pOut));
-  var Held: IT4eSlot:= TT4eDcc.Slot; // dl:ok write-only-local -- REVIEWED 2026-12-24 v270 ORMBIN27: the reference is the held gate slot
+  var Held: IT4eSlot:= TT4eDcc.Slot; // dl:ok write-only-local@8871 -- REVIEWED 2026-12-24 v270 ORMBIN27: the reference is the held gate slot
   var R: TDLProcResult:= TDLProcess.Run(Exe, ['-Q', '-B', '-CC', '-NSSystem;System.Win;Winapi;Vcl;Data;FireDAC;Xml', '-U' + pUnits,
     '-NU' + FFx.P(pOut), '-E' + FFx.P(pOut), pProgram + '.dpr'], FFx.Work, BUILD_TIMEOUT_MS);
   Held:= nil;

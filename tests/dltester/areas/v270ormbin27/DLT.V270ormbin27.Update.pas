@@ -80,7 +80,7 @@ procedure TDLV270OrmBinUpdate.SetupFixture;
 begin
   try
     FRig:= TBindRig.Create('v270ormbinupd', AREA, 'old.sql');
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-24 v270 ORMBIN27: kept in FSetupError, Make asserts it is empty first
+  except  // dl:ok try-except-swallowed@836a -- REVIEWED 2026-12-24 v270 ORMBIN27: kept in FSetupError, Make asserts it is empty first
     on E: Exception do
       FSetupError:= E.ClassName + ': ' + E.Message;
   end;
