@@ -10,7 +10,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **The plugin windows follow the scaling of their monitor** (100, 125, 150, 200 %), and again when a window moves to a monitor with another scaling: Completion, Hover, the parameter hint, Structure, Find Usages, Search, Uses & Deps, Lint Options, the help line and the status strip. Texts are not cut; where a narrow dock has no room, the hint has the whole text.
 - Pop-ups open on the monitor of the editor, inside its work area, also on a monitor left of or above the main one.
 - The separate programs (rules editor, field repository, project setup, viewer) and the question of DL Console follow the scaling of their monitor too.
-- About / Diagnose: an index that owes something says how long the repair takes for its number of files, with the menu item and the command line. An index whose last run did not finish says INCOMPLETE, also when it owes a new parse. "Graph viewer" shows path and date of the viewer that the plugin starts, and warns only when the one beside the engine is newer.
+- About / Diagnose: an index that owes something says how long the repair takes for its number of files, with the menu item and the command line. An index whose last run did not finish says INCOMPLETE, also when it owes a new parse. "Graph viewer" shows path and date of the viewer that the plugin starts. `drag-lint info` names the same time.
+- New menu item `drag-lint > Index & Maintenance > Rebuild Library Index`. It asks first, names the time and runs in the job queue; **Cancel** in the status strip stops it cleanly, and the command then goes on where it stopped.
+- The plugin starts the graph viewer that lies beside the engine in use; the one beside the plugin only when the engine has none.
+- The rules editor is never larger than the work area; its filter bar goes to further rows where the grid is narrow.
 - An open Find Usages panel follows a change of the IDE theme. The Structure icons stay when a second tree has another size.
 - **New window `drag-lint > drag-lint Callers (dockable)`: it follows the caret** and shows who calls the routine under it (a tree that opens level by level, with calls through an interface and form events), what it calls, where it is used, and which form events and tests reach it. One click opens the line. **Pin** stops following. The view says when the index is older than the source, and "none found" is not "not indexed".
 - DL Console has the same view: page **Calls** of the Current file tab. It replaces the pages Callers and Callees.
@@ -21,6 +24,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Database modules, the engine calls of the converter editor and the jobs of a fresh library build no longer inherit pipes and log files that belong to another command.
 
 ### Command line and MCP server
+- `usages` over a group or everywhere names an index that no run has completed (`UNFINISHED`) in the note of the answer (`scope_note` in `--json`), so the IDE and the MCP server show it too.
+- `repo ddl` warns when a none record points to a parent without a none record (`none_record_gaps` in `--json`).
+- `--in` / `--file` join a path that a blank cut into several arguments. `dl-console --file` also reads a path in doubled quotes, with a stray quote or as a short 8.3 name; when it cannot read the file it shows the command line as it arrived and the right parameter line.
+- **Changes that scripts will notice:** `doc-drift --json` writes one `drag-lint/doc-drift/1` document with the findings as objects (it was one object per line); with `--json` and `--output`, `--out` or `--report` stdout stays empty when the file was written; `repo field-usage` without a usable index ends with exit code 2 and an empty stdout (it was 1).
 - **New command `font-replace`: replaces one font by another in all forms (`.dfm`, text and binary) and code of a project.** It shows every place first and writes only with `--apply`: all files or none, with a backup of each. Inherited forms and frames that follow, or that keep a font of their own, are named. What the source does not decide is listed and never changed. Sizes stay; `--size-map` changes them.
 - `lint-all --project` lints a program without units; it refused it before. A program that names a unit file that is missing is still refused.
 - **`query find-callers --group <name|x.groupproj|all>`: one question over several projects.** Who calls this routine of a shared unit in the client, the server and the tools, and who calls this RTL, VCL or third-party routine in all of them. Each row names the indexes that hold it, a caller that two indexes hold counts once, and an index that is missing, stale or built without the library is said, with the command that repairs it. `--in`, `--line` and `--col` ask about the symbol at a place, so a call leads to its declaration in the library.
@@ -41,7 +48,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A `--db` that is not there is named on stderr with the command that finds the right one, and a placeholder such as `<db>` ends with exit code 2. `link-orm`, `import-log` and `reconcile-project` no longer create an empty index there.
 - The wiki page [exit-codes](docs/wiki/exit-codes.md) lists the exit codes of every query verb; the test battery measures them.
 - `cycles`, `find-deadcode`, `pp-profile` and `uses-report` answer `--json` (it was accepted and ignored). `impact`, `uses-audit`, `context`, `slice`, `surface`, `hover`, `typeat`, `wiring`, `graph`, `deps-report`, `export`, `uses-fix` and `compile-check` take `--json` for `--format json`.
-- `find-callees --json` rows also give `file` and `line` of the call. `resolve-dbs --project` for a project that is in no manifest section answers with a `drag-lint/resolve-dbs/1` document (exit 2 as before).
+- `find-callees --json` rows also give `file` and `line` of the call. `resolve-dbs --project` for a project that is in no manifest section names the index beside the project, or the command that builds it; with `--json` as a `drag-lint/resolve-dbs/1` document (exit 2 as before).
 - `info --json`: each index has `files`, the number of files in it.
 - `flow` follows what a library call runs in the project: the events and the destructor of a form (`Show`, `ShowModal`, `Close`, `Free` ..), `Execute`, `Synchronize`, `Queue` and `OnTerminate` of a thread, the events of a dataset and its data sources, `Button1.Click` and `Action1.Execute`. New option `--min-confidence high|medium|low`; guesses now stand apart under `candidates, not sure:`. In the JSON a thread method is `kind: thread` (it was `event`), and a guess has `candidate: true`.
 - `flow` also follows a value given to a dataset field (`OnValidate`, `OnChange`, `OnSetText`, `OnGetText`, `OnCalcFields`), the `Post` or `Cancel` a dataset does by itself when it leaves a row that is being edited, `BeforeExecute` / `AfterExecute` of `ExecSQL`, and `OnResize` after `Width`, `Height`, `Align` or `SetBounds`. A field that is only known at run time is shown as `?`.
@@ -49,6 +56,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `ask thread-map` without `--target` answers for every thread entry.
 
 ### Reports
+- **Changes you will notice: some numbers go up, the code did not change.** Calls written without parentheses now count in the response set of a class (`high-response`), in `call_count` and `method_call` of `cycles`, in `library_calls` of the graphify export and in `external_calls` of `report`. On two applications the response set grew by 5 to 6 % on average, and the graph counted 10 % and 25 % more library calls. A threshold close to your numbers may need a new value. Reading a property is not a call.
+- `Calls:` of a generated doc comment names library routines that the code calls without parentheses (`T := Now;`). A comment of an older version stays valid; the next `document --apply` adds the name.
 - **Every page of the generated documentation site has a search field:** names, initials (`gcb` finds GetCallerBundle), `tcrate.load`, and words of the documentation. The best match comes first, with kind, unit and one line of context. Keys: `/`, arrows, Enter, Esc. It works from disk and from a web server.
 - A long dotted name breaks inside its card on the pages of the site; on a phone the page no longer scrolls sideways.
 - `search-index.js` of the site is replaced by `search.js` and the folder `search-data`; a later run removes the old file. `search-index.json` stays.
@@ -59,8 +68,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - New page [For users of Pascal Analyzer](docs/wiki/for-pascal-analyzer-users.md): which command answers the question of which report.
 - **New: where to start with many findings.** `metrics --repair-order` orders the units and routines that have lint findings by the weight of the findings, how often and how recently the file changed (git and hg), who uses it, its complexity and whether tests reach it. The formula stands in every answer, each entry says in one line why it stands there, names its findings and commits and gives the next commands. Weights: `repair_order` in `drag-lint-lint.json`. As text, `--json`, one HTML page, a page of the DL Console and the MCP tool `repair_order`. `--sort <column>` and the table of the page order by one column instead. In our own check the order was only a little better than "most findings first"; the wiki page has the numbers. It is not a grade, and it names no author.
 - `ask findings-map` answers when lint-all skipped a rule on a file, and says so; it refused before.
+- **`lint-all` asks another project about a shared unit only when the two are declared together** (a group of the manifest or a project group), and names the indexes it asked. Before, an index that happened to lie in a neighbouring folder could change the findings.
+- The rule cache keeps the 500 entries used last and none older than 30 days.
 
 ### Lint
+- `--fix-rule commented-out-code` also deletes a comment of several lines when every line is code. A plain `--fix --apply` leaves it and lists it as possible; prose, a licence, a doc comment, a conditional or another comment inside stay in every case.
 - **`explain` shows a wrong and a right example for every rule**, and a form for Delphi 5 where it differs. The collection is `docs/examples/rules`, the wiki pages *Rule examples* and `rules/rule-examples.jsonl`.
 - `unbalanced-begin-end` finds one missing `end` and points at the block that is not closed; before, the final `end.` hid it.
 - **New rule `rtl-result-discarded`, OFF by default**: `Trim(S);`, `S.Replace('a', 'b');` or `IncDay(D);` as a statement returns the new value and leaves the variable as it is; the message shows the assignment. With an index it knows the date functions of libraries too (`JvJCLUtils.IncDay(D, 1);`). 14 findings in 8 code bases, all real errors, but of 3 causes only: too few to switch it on for everybody.
@@ -97,11 +109,23 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `waitfor-synchronize-deadlock` (OFF) no longer reports `TThread.WaitFor` and `Free` on the main thread: the run-time library serves `Synchronize` while it waits there. It now reports `WaitForSingleObject` on the handle of such a thread, and `WaitFor` in a worker that holds a lock the main thread waits for.
 
 ### Fixed
+- `cycles --causes` left out a method of the other unit that is called without parentheses (`N := Obj.Total`).
+- `lint-all --fix --json --output <file>` writes the list of repairs to the file.
+- A `dl:ok commented-out-code` behind the end of a block comment of several lines counts.
+- `repo seed-fb` accepts a domain that several scripts declare alike, and names file, line and domain when the declarations differ.
+- The Paradox module removes the short work folders (`dlpdx-*`) that killed modules left behind, when they are older than a day and not in use.
+- Repository commands, the DL Console and the rules editor no longer fail when another process creates the same folder at the same moment.
+- The parameter line for the Tools menu of Delphi 5 is `--file $EDNAME --word "$CURTOKEN"`, without quotes around `$EDNAME`.
+- `redundant-assigned-free` removed the nil test before a `Free` that a class helper declares; such a `Free` also runs for nil (wrong in 2.7.0). The fix is written only when no class helper in the project or the library index has a `Free`. It and `nil-comparison` are also held back where a unit declares its own `FreeAndNil` or `Assigned`.
+- `--fix` gives a reason for every fix it does not write. "Certain" means proved: where a used unit is in no index, a unit could declare its own `Assigned`, so the fix of `nil-comparison` stays possible there; `--fix-rule nil-comparison` writes it.
+- "Effect-free" (hover, `ask`, the rules that build on it) is said only when it is proved. A routine that raises, writes a variable of the routine it is nested in, inserts into or deletes from a field (`FItems.Insert`), runs a class operator or default property with an effect, or reads a name nobody resolved is no longer called effect-free. A saved index keeps the old facts until it is read again.
 - **Rename (F2) in an editor that uses `lsp`, with the caret right behind a name:** the engine answered a range that began behind the name and was as long as the whole statement or declaration. It answers the name now. One column further, behind a semicolon at the end of the line, Rename changed the name before it; now it says that there is no identifier.
 - `flow`, `ask sequence` and `check-init` (callers of a writer) follow calls written without parentheses: `X := TFoo.Create`, `N := Obj.Total`, `if Load then`.
 - `find-callees` and the context bundle list library calls written without parentheses, and calls with type arguments such as `TArray.Sort<Integer>(List)`. An older index needs `index --resolve-only`.
 - **Compiler directives written as `(*$DEFINE X*)`, `(*$IFDEF X*)`, `(*$ENDIF*)` choose the branch.** Before, the index had both branches, as if the directive were a comment.
 - `lint-all` with an engine that lacks `rules\taint-*.json` no longer says "remove it" about `dl:ok` markers of the taint rules.
+- `form-no-ui-path` and `forms-csv` find a form that is opened in another letter case or by a bare `ShowModal` inside a `with` block.
+- `lint` of a binary `.dfm` reads it as its text.
 
 ### Repository
 - The test programs `ExtractMethodTests`, `RuleCatalogTests` and `SarifTests` are removed; each of their checks is a test of DLTester area `t5cs2`.

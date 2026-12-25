@@ -658,6 +658,7 @@ var
   VDir: string;
   VPath: string;
   VWritten: Integer;
+  VGaps: TArray<string>;
 begin
   if pArgs.Output = '' then
     Exit(Refuse(SUB_DDL, 'give --output <folder> (the phase files go there; there is no default)'));
@@ -679,6 +680,7 @@ begin
     end;
     VInput.RepoName := pRepoPath;
     VPlan := BuildRegenPlan(VInput);
+    VGaps := NoneRecordGaps(VPlan.Target, VNone);
     VFiles := BuildPhasedDdl(VPlan.Target, pArgs.ConstraintsLate, pRepoPath, VPlan.ByteLiterals, VNone);
   except
     on E: Exception do
@@ -707,9 +709,11 @@ begin
       [Length(VPlan.ByteLiterals)]));
   if (VNone <> nil) and not pArgs.Json then
     Writeln(Format('none records: %d INSERT statement(s) in phase 2, before the foreign keys', [Length(VNone)]));
+  for var VGap: string in VGaps do
+    Writeln(ErrOutput, 'WARNING: ' + VGap);
   if pArgs.Json then
-    Writeln(Format('{"output": %s, "files": %d, "constraints_late": %s, "left_out": %d, "none_records": %d}', [JsonText(VDir), VWritten,
-      BoolToStr(pArgs.ConstraintsLate, True).ToLower, Length(VPlan.Skipped), Length(VNone)]))
+    Writeln(Format('{"output": %s, "files": %d, "constraints_late": %s, "left_out": %d, "none_records": %d, "none_record_gaps": %d}',
+      [JsonText(VDir), VWritten, BoolToStr(pArgs.ConstraintsLate, True).ToLower, Length(VPlan.Skipped), Length(VNone), Length(VGaps)]))
   else if Length(VPlan.Skipped) > 0 then
     Writeln(Format('left out: %d object(s) the repository cannot create (external tables, keys onto missing tables): ' +
       'run repo regen-plan --output <dir> and read report.txt', [Length(VPlan.Skipped)]));

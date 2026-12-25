@@ -174,6 +174,7 @@
         <DCCReference Include="..\query\DRagLint.Query.Flow.Walk.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Text.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.UsesPath.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.UnfinishedIndex.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.UsageScope.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.ExceptionFacts.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Implementors.pas"/>
@@ -233,7 +234,9 @@
         <DCCReference Include="..\lint\DRagLint.Lint.FixProof.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixPlace.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixUsesOrder.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.CommentBlock.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixPlaceNotes.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.FixScope.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixTier.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.Templates.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.Expr.pas"/>
@@ -252,6 +255,7 @@
         <DCCReference Include="..\project\DRagLint.Project.OwnRoots.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.Settings.pas"/>
         <DCCReference Include="..\forms\DRagLint.FormsMap.pas"/>
+        <DCCReference Include="..\forms\DRagLint.FormsMap.Spelling.pas"/>
         <DCCReference Include="..\forms\DRagLint.FormsMap.Dfm.pas"/>
         <DCCReference Include="..\forms\DRagLint.MenuTree.pas"/>
         <DCCReference Include="..\forms\DRagLint.MenuTree.Dfm.pas"/>
@@ -325,6 +329,7 @@
         <DCCReference Include="..\doc\DRagLint.Doc.Document.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.Drift.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.SharedFacts.pas"/>
+        <DCCReference Include="..\doc\DRagLint.Doc.BareCalls.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.ProjectTags.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.SharedWiring.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.Batch.pas"/>
@@ -1071,6 +1076,7 @@
     <DCCReference Include="..\project\DRagLint.Project.CondSelect.pas"/>
     <DCCReference Include="..\project\DRagLint.Project.CondSeed.pas"/>
     <DCCReference Include="..\core\DRagLint.Core.ContextDefaults.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.ReparseEstimate.pas"/>
     <DCCReference Include="..\core\DRagLint.Project.ContextFile.pas"/>
     <DCCReference Include="..\project\DRagLint.Project.Facts.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Diff.pas"/>

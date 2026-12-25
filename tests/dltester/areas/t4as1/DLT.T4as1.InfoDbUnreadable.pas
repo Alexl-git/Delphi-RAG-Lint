@@ -78,10 +78,10 @@ begin
     TFile.WriteAllBytes(Garbage, Bytes);
 
     var B: TDLProcResult:= TT4.Go(Fx, ['info', '--json', '--db', Missing]);
-    var Bv: TArray<string>:= Verdicts(B.Both);
+    var Bv: TArray<string>:= Verdicts(B.StdOut);
     FRec.Add('B1 one index, verdict missing', (Length(Bv) = 1) and VerdictOf(Bv, Missing).StartsWith('missing|'), 'exit=' + IntToStr(B.ExitCode));
     var A: TDLProcResult:= TT4.Go(Fx, ['info', '--json', '--db', Garbage, '--db', Missing]);
-    var Av: TArray<string>:= Verdicts(A.Both);
+    var Av: TArray<string>:= Verdicts(A.StdOut);
     FRec.Add('A1 no FATAL, exit 0', (not A.Both.Contains('FATAL')) and (A.ExitCode = 0), 'exit=' + IntToStr(A.ExitCode));
     FRec.Add('A2 both indexes reported', Length(Av) = 2, 'n=' + IntToStr(Length(Av)));
     FRec.Add('A3 garbage -> unreadable, present', VerdictOf(Av, Garbage) = 'unreadable|true', VerdictOf(Av, Garbage));

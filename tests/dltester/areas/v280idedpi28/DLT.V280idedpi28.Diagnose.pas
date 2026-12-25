@@ -1,6 +1,6 @@
 unit DLT.V280idedpi28.Diagnose;
 
-/// <summary>What Diagnose says about an index and about the graph viewer, and where the plugin logs while tests run (IDEDPI28, 2.8).</summary>
+/// <summary>What Diagnose says about an index, and where the plugin logs while tests run (IDEDPI28, 2.8).</summary>
 /// <remarks>Asks DragLint.Plugin.DiagnoseText and DragLint.Plugin.LogPaths themselves; the file count comes from a real `info --json`. Category v280idedpi28.</remarks>
 
 interface
@@ -36,10 +36,6 @@ type
     [Test] procedure IncompleteNamesTheInterruptedCommand;
     /// <summary>A healthy index has one row, and an index of a newer engine gets no command, because that would be refused.</summary>
     [Test] procedure NoStepsWhereNoneHelp;
-    /// <summary>The plugin starts the viewer beside itself first; the row shows that one.</summary>
-    [Test] procedure ViewerIsTheStartedOne;
-    /// <summary>A warning only when the started viewer is older than the engine's.</summary>
-    [Test] procedure ViewerWarnsOnlyWhenOlder;
     /// <summary>`info --json` says how many files an index has.</summary>
     [Test] procedure EngineSaysTheFileCount;
     /// <summary>In a test run the plugin and the programs it starts log into the folder of the run.</summary>
@@ -56,6 +52,7 @@ uses
   DLT.Paths,
   DLT.Process,
   DLT.Temp,
+  DRagLint.Core.ReparseEstimate,
   DragLint.Plugin.DiagnoseText,
   DragLint.Plugin.LogPaths;
 
@@ -109,8 +106,8 @@ begin
   Place.Platform := 'win32';
   var Rows: TArray<TDiagRow>:= IndexStateRows(State('reparse-owed', 9000), Place);
   Assert.Contains(Rows[0].Value, 'up to an hour');
-  Assert.Contains(Rows[1].Value, 'none for a library');
-  Assert.AreEqual('drag-lint index --all --only Library --platform win32 --force-reparse', Rows[2].Value);
+  Assert.Contains(Rows[1].Value, 'make a win32 project the active one');
+  Assert.AreEqual('drag-lint index --all --only Library --platform win32', Rows[2].Value);
 end;
 
 procedure TDLV280Idedpi28DiagnoseTest.IncompleteIsSaid;
@@ -142,47 +139,6 @@ begin
   Assert.AreEqual<Integer>(1, Length(IndexStateRows(State('current', 7), ProjectPlace)));
   Assert.AreEqual<Integer>(1, Length(IndexStateRows(State('index-newer', 7), ProjectPlace)));
   Assert.AreEqual<Integer>(3, Length(IndexStateRows(State('resolve-owed', 7), ProjectPlace)), 'control: a state with steps has them');
-end;
-
-{ Three folders: a viewer of July, one of December, and none. Noon, so that daylight time does not change the day. }
-procedure MakeViewers(const pTest: string; out pOld, pNew, pNone: string);
-const
-  VIEWER = 'drag_lint_graph.exe';
-  NOON   = 0.5;
-begin
-  var Root: string:= TDLTemp.NewTestDir(FIXTURE, pTest);
-  pOld := TPath.Combine(Root, 'old');
-  pNew := TPath.Combine(Root, 'new');
-  pNone:= TPath.Combine(Root, 'none');
-  for var Folder: string in [pOld, pNew, pNone] do TDirectory.CreateDirectory(Folder);
-  TFile.WriteAllText(TPath.Combine(pOld, VIEWER), 'old');
-  TFile.WriteAllText(TPath.Combine(pNew, VIEWER), 'new');
-  TFile.SetLastWriteTime(TPath.Combine(pOld, VIEWER), EncodeDate(2026, 7, 29) + NOON);
-  TFile.SetLastWriteTime(TPath.Combine(pNew, VIEWER), EncodeDate(2026, 12, 25) + NOON);
-end;
-
-procedure TDLV280Idedpi28DiagnoseTest.ViewerIsTheStartedOne;
-begin
-  var Old, New, None: string;
-  MakeViewers('started', Old, New, None);
-  Assert.StartsWith(Old, FindGraphViewer([Old, New]));
-  Assert.StartsWith(New, FindGraphViewer([None, '', New]));
-  Assert.AreEqual('', FindGraphViewer([None]));
-  Assert.StartsWith(Old, GraphViewerRow(FindGraphViewer([Old, New]), FindGraphViewer([New])).Value);
-end;
-
-procedure TDLV280Idedpi28DiagnoseTest.ViewerWarnsOnlyWhenOlder;
-begin
-  var Old, New, None: string;
-  MakeViewers('older', Old, New, None);
-  var Older: TDiagRow:= GraphViewerRow(FindGraphViewer([Old]), FindGraphViewer([New]));
-  Assert.IsTrue(Older.Level = dlWarn, Older.Value);
-  Assert.Contains(Older.Value, '2026-07-29');
-  Assert.Contains(Older.Value, '2026-12-25');
-  Assert.IsTrue(GraphViewerRow(FindGraphViewer([New]), FindGraphViewer([Old])).Level = dlOk, 'newer than the one of the engine');
-  Assert.IsTrue(GraphViewerRow(FindGraphViewer([Old]), FindGraphViewer([Old])).Level = dlOk, 'the same one');
-  Assert.IsTrue(GraphViewerRow(FindGraphViewer([Old]), '').Level = dlOk, 'the engine has none');
-  Assert.IsTrue(GraphViewerRow('', FindGraphViewer([New])).Level = dlWarn, 'none is started');
 end;
 
 procedure TDLV280Idedpi28DiagnoseTest.EngineSaysTheFileCount;

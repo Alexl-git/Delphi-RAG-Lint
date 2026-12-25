@@ -847,6 +847,8 @@ uses
   , DragLint.Plugin.CycleFix // dl:unit DragLint.Plugin.CycleFix accepted -- CYCLE_FIX_TIMEOUT_MS is the one plugin cycle-fix time limit; a second copy here is what let it drift (see StructureForm)
   , DragLint.Plugin.ThemeHook
   , DragLint.Plugin.Dialogs
+  , DragLint.Plugin.DiagnoseText // LibraryRebuildArgs
+  , DragLint.Plugin.LibraryRebuild
   ;
 
 { ---- PluginBuildTag ---- }
@@ -7427,6 +7429,48 @@ begin
   RebuildActiveProjectIndex;
 end;
 
+{ 2.8: asks first, then queues the re-parse of the library index of the active project's platform. }
+procedure InvokeRebuildLibraryIndex(Sender: TObject);
+begin
+  var Plat: string:= GetActiveProjectPlatform;
+  var Args: string:= LibraryRebuildArgs(Plat);
+  var Exe: string;
+  if Args = '' then
+  begin
+    IdeMessageDlg('drag-lint: there is no library index for the platform ' + Plat + ' (only Win32 and Win64 have one).', mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  if not RequireEngine(Exe) then
+  begin
+    IdeMessageDlg('drag-lint: ' + ENGINE_NOT_FOUND_MSG, mtError, [mbOK], 0);
+    Exit;
+  end;
+  var Job: TDragLintJob:= NewLibraryRebuildJob(Exe, Plat,
+    function(pQuestion: string): Boolean
+    begin
+      Result:= IdeMessageDlg(pQuestion, mtConfirmation, [mbYes, mbNo], 0) = mrYes;
+    end);
+  if Job = nil then Exit;
+
+  var OutPath: string:= TPath.Combine(TPath.GetTempPath, 'drag-lint-library-reindex.txt');
+  { as for a project: the LSP must let go of the index before the indexer writes it }
+  Job.OnPreRun   :=
+    procedure
+    begin
+      if GLspClient = nil then Exit;
+      GLspClient.Stop;
+      FreeAndNil(GLspClient);
+    end;
+  Job.OnDone     :=
+    procedure(AExit: Integer; AOut: string)
+    begin
+      try TFile.WriteAllText(OutPath, if Trim(AOut) = '' then '(no output)' else AOut); except on E: Exception do DLT('menu', 'library rebuild log: ' + E.Message); end;
+      DLOpenInEditor(OutPath);
+    end;
+  DLT('menu', 'enqueue(library rebuild): ' + Job.CmdLine);
+  JobQueue.Enqueue(Job);
+end;
+
 procedure InvokeResolveDbs(Sender: TObject);
 begin
   DLRunReport('resolve-dbs --platform win64', 'drag-lint-resolve-dbs.txt');
@@ -8366,6 +8410,7 @@ begin
     recompile) item is expected to join it once out-of-scope eviction lands, so
     the two need names a user can tell apart BEFORE clicking the destructive one. }
   AddWrappedItem(SubMaint, 'Rebuild Index for This Project', InvokeReindexProject);
+  AddWrappedItem(SubMaint, 'Rebuild Library Index'         , InvokeRebuildLibraryIndex);
   AddWrappedItem(SubMaint, 'Show Resolved DBs (debug)...', InvokeResolveDbs    );
   AddWrappedItem(SubMaint, 'Library Drift Check...'      , InvokeLibraryDrift  );
   AddWrappedItem(SubMaint, 'Shrink Index (purge locals)...', InvokePurgeLocals );
