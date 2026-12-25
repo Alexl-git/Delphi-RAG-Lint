@@ -1,7 +1,7 @@
 {
   "features/about-and-status.md": {
-    "hash": "ff6988a6b66abd27332ffcb60273c20d1e16c1c4a357ccb74f7b764fb6788d07",
-    "version": "2.4.0"
+    "hash": "a390d47d2c0efabbf03823fe05d17cc1994af9e23f8787aa07930d49a2507b14",
+    "version": "2.7.0"
   },
   "features/add-missing-units-to-uses-whole-unit.md": {
     "hash": "5b5b0fcb38cb702c59ae3aa05ad51bc9a4ff7030f8b40f9b7c713d20c078bd8c",
@@ -740,8 +740,8 @@
     "version": "2.5.0"
   },
   "features/info.md": {
-    "hash": "3950d3792d7b26437bbbe67d36db5db67138980b7cd4a139b80617fdd45cd636",
-    "version": "2.5.0"
+    "hash": "eac54cef8b155357d287fb7570110f9f54654a2e9b728ab2f2af1686303f8cf8",
+    "version": "2.7.0"
   },
   "features/init-order-hazard.md": {
     "hash": "fbf80e863dd161b11a17eaaf77a8e814f29c9929bb649ee9e187878bed544e5d",

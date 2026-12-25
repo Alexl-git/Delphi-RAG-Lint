@@ -950,7 +950,9 @@ uses
   DragLint.Plugin.GridPropDiff.Form in '..\..\src\delphi-plugin\DragLint.Plugin.GridPropDiff.Form.pas' {GridPropDiffForm},
   DragLint.Plugin.WindowFit in '..\..\src\delphi-plugin\DragLint.Plugin.WindowFit.pas',
   DLT.Area.V280idedpi28 in 'areas\v280idedpi28\DLT.Area.V280idedpi28.pas',
+  DragLint.Plugin.DiagnoseText in '..\..\src\delphi-plugin\DragLint.Plugin.DiagnoseText.pas',
   DLT.V280idedpi28.Windows in 'areas\v280idedpi28\DLT.V280idedpi28.Windows.pas',
+  DLT.V280idedpi28.Diagnose in 'areas\v280idedpi28\DLT.V280idedpi28.Diagnose.pas',
   DLT.Area.V270idefix27 in 'areas\v270idefix27\DLT.Area.V270idefix27.pas',
   DLT.Area.V250markerunusedfp25 in 'areas\v250markerunusedfp25\DLT.Area.V250markerunusedfp25.pas',
   DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas',
@@ -1399,6 +1401,7 @@ begin
   end;
   try
     TDLTemp.BeginRun;
+    RedirectPluginLogs(GetEnvironmentVariable(DLT_PLUGIN_LOG_ENV));
     TDUnitX.CheckCommandLine;
     TDLNameFilter.Install;  { --run names select whole segments, not a name prefix (DLT.NameFilter) }
     TDLRunNameFilter.Install; { --run:<name> exact / dot boundary, trailing * = prefix (SMALL171) }

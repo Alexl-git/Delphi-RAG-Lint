@@ -1,5 +1,21 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV280Idedpi28DiagnoseTest.EngineSaysTheFileCount
+@TDLV280Idedpi28DiagnoseTest.Estimate
+	.200 files
+	.2000 files
+	.7 files
+	.library
+	.not known
+	.one file
+TDLV280Idedpi28DiagnoseTest.IncompleteIsSaid
+TDLV280Idedpi28DiagnoseTest.IncompleteNamesTheInterruptedCommand
+TDLV280Idedpi28DiagnoseTest.LibraryNamesItsCommand
+TDLV280Idedpi28DiagnoseTest.NoStepsWhereNoneHelp
+TDLV280Idedpi28DiagnoseTest.SmallProjectOwesSeconds
+TDLV280Idedpi28DiagnoseTest.TestsLogIntoTheirOwnFolder
+TDLV280Idedpi28DiagnoseTest.ViewerIsTheStartedOne
+TDLV280Idedpi28DiagnoseTest.ViewerWarnsOnlyWhenOlder
 TDLV280Idedpi28WindowsTest.EveryToolScalesItself
 TDLV280Idedpi28WindowsTest.EveryToolWindowFits
 TDLV280Idedpi28WindowsTest.EveryWindowFits

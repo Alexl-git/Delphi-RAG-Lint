@@ -16,12 +16,17 @@ With `--json --db <index>` (repeatable) it adds an `indexes` array: per index,
 its `indexer_fingerprint` / `resolver_fingerprint`, the booleans
 `indexer_stale` / `resolver_stale` / `indexer_newer` / `resolver_newer`, a
 `verdict` and a `remedy`. The verdict is one of `current`, `resolve-owed`
-(re-resolve: minutes), `reparse-owed` (re-parse: hours), `index-newer` (the
+(re-resolve: seconds to minutes), `reparse-owed` (every file is parsed again:
+seconds for a small project, up to an hour for a platform library),
+`index-newer` (the
 index was built or resolved by a NEWER engine than this one -- reads work, but
 `index` with this engine is refused because a writer never downgrades an index;
 the remedy is to use a newer engine), `missing` or `unreadable`. Versions are
 compared semantically (`1.10.0` is newer than `1.9.0`); an absent stamp is
 stale, never newer.
+
+`files` (2.8) is the number of files in the index, also those that are gone from
+disk; about four are parsed again in a second.
 
 Each `indexes` entry also carries `grammar_dlls_stored` (the size and SHA-256
 prefix of the tree-sitter runtime, Delphi and DFM DLLs the index was last
