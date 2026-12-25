@@ -223,6 +223,17 @@ begin
   end;
 end;
 
+{ 2.8: a form stored in the binary format of Delphi 1 to 4: the header of its resource, then the mark TPF0. No text. }
+function IsBinaryForm(const AUtf8: TBytes; const AFilePath: string): Boolean;
+const
+  MARK      = 'TPF0';
+  HEAD_SIZE = 512;
+begin
+  Result:= SameText(ExtractFileExt(AFilePath), '.dfm') and
+    (Pos(MARK, TEncoding.ANSI.GetString(AUtf8, 0, if Length(AUtf8) < HEAD_SIZE then Length(AUtf8) else HEAD_SIZE)) > 0) and
+    (Length(AUtf8) > 0) and not CharInSet(Char(AUtf8[0]), ['o', 'O', 'i', 'I', ' ']);
+end;
+
 procedure TxtScanChars(const AUtf8: TBytes; AHadUtf8Bom: Boolean; const AFilePath: string;
   const AWants: TTXTCharWants; AOut: TList<TLintFinding>);
 const
@@ -231,6 +242,7 @@ const
 var
   I, Len, Cp, Line, Col, NCtl, NBidi, NInv: Integer;
 begin
+  if IsBinaryForm(AUtf8, AFilePath) then Exit;
   I:= 0; Line:= 1; Col:= 1; NCtl:= 0; NBidi:= 0; NInv:= 0;  // dl:ok multiple-statements-per-line@7191 -- REVIEWED 2026-11-14 v151 INT: compact state reset in a scanner step, kept on one line like its siblings
   while I < Length(AUtf8) do
   begin

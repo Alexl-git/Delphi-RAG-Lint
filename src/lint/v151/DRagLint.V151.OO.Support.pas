@@ -58,6 +58,7 @@ implementation
 uses
   System.Classes
   , System.StrUtils
+  , System.RegularExpressions
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   ;
@@ -305,7 +306,9 @@ begin
       begin
         if not HasAttr(P, ['override']) then Continue;
         var N: string:= Low(P.ChildByField('name'));
-        if (N = 'equals') and (ArgCount(P) = 1) then EqNode:= P.ChildByField('name')
+        { 2.8: only TObject.Equals has a partner; TGraphic.Equals(Graphic: TGraphic) is a virtual method of its own }
+        if (N = 'equals') and (ArgCount(P) = 1) and TRegEx.IsMatch(Low(P), ':\s*(?:system\s*\.\s*)?tobject\s*\)') then
+          EqNode:= P.ChildByField('name')
         else if (N = 'gethashcode') and (ArgCount(P) = 0) then HashNode:= P.ChildByField('name');
       end;
       if (not EqNode.IsNull) and HashNode.IsNull then
@@ -702,6 +705,7 @@ procedure TOOScan.CheckEventCall(const ARoot: TTSNode; const AClasses: TList<TTS
 var
   Procedural: TStringList;
   Infos     : TObjectDictionary<string, TOOEvClass>;
+  Defs      : TList<TTSNode>;
 
   function IsEventType(const ATypeLow: string): Boolean;
   begin
@@ -713,10 +717,24 @@ var
         if EndsStr(S, T) then Exit(True);
   end;
 
+  { a constructor of AClassLow assigns AFieldLow something other than nil }
+  function SetInConstructor(const AClassLow, AFieldLow: string): Boolean;
+  begin
+    Result:= False;
+    for var D: TTSNode in Defs do
+    begin
+      var H: TTSNode:= D.ChildByField('header');
+      if H.IsNull or not StartsStr('constructor', Low(H)) then Continue;
+      var N: TTSNode:= H.ChildByField('name');
+      if (N.NodeType <> 'genericDot') or (Low(N.ChildByField('lhs')) <> AClassLow) then Continue;
+      if TRegEx.IsMatch(Low(D.ChildByField('body')), '(?<![\w.])(self\s*\.\s*)?' + TRegEx.Escape(AFieldLow) + '\s*:=\s*(?!nil\b)') then Exit(True);
+    end;
+  end;
+
 begin
   Procedural:= TStringList.Create;
   Infos     := TObjectDictionary<string, TOOEvClass>.Create([doOwnsValues]);
-  var Defs  := TList<TTSNode>.Create;
+  Defs      := TList<TTSNode>.Create;
   var TypeDs:= TList<TTSNode>.Create;
   try
     Gather(ARoot, 'declType', TypeDs);
@@ -791,6 +809,8 @@ begin
                   or ContainsStr(Flat, 'nil<>' + A) or ContainsStr(Flat, 'nil=' + A)
                   or ContainsStr(Flat, 'self.' + A + '<>nil') or ContainsStr(Flat, 'self.' + A + '=nil') then
                   Guarded:= True;
+              { 2.8: the constructor of the class sets the field to a handler: the call has one }
+              for var A: string in Pair.Value do Guarded:= Guarded or SetInConstructor(Low(NameN.ChildByField('lhs')), A);
               var EvName: string:= Txt(if C.NodeType = 'identifier' then C else C.ChildByField('entity'));
               if not Guarded then
                 Add(EVENT_CALL_RULE, 'warning', Format('Event %s is called without checking that a handler is '

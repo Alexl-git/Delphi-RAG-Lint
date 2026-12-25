@@ -250,6 +250,26 @@ begin
   end;
 end;
 
+{ 2.8: a class made to be derived from or to reach protected members, never to be created: it declares abstract methods of its
+  own, its name says Base / Custom / Abstract, or it is an empty access class `THack = class(TFoo);`. }
+function IsBaseByDesign(const AStore: ISymbolStore; const ASpot: TSpot; const ALines: TArray<string>): Boolean;
+var
+  Query: TFDQuery;
+begin
+  if TRegEx.IsMatch(ASpot.Name, '^T?(Custom|Base|Abstract)[A-Z]|(Base|Abstract|BaseClass)$|Abstract') then Exit(True);
+  if (ASpot.Line >= 1) and (ASpot.Line <= Length(ALines))
+     and TRegEx.IsMatch(ALines[ASpot.Line - 1], '=\s*class\s*\([^)]*\)\s*(;|end\s*;)', [roIgnoreCase]) then Exit(True);
+  Query:= NewQuery(AStore, 'SELECT 1 FROM symbols WHERE parent_id = :p AND kind = ''method'' AND '' '' || LOWER(COALESCE(directives, '''')) || '' '' ' +
+    'LIKE ''% abstract %'' LIMIT 1');
+  try
+    Query.ParamByName('p').AsLargeInt:= ASpot.Id;
+    Query.Open;
+    Result:= not Query.Eof;
+  finally
+    Query.Free;
+  end;
+end;
+
 { The abstract method names a class leaves open, with the class that declared each; empty when none. }
 function OpenMethods(const AStore: ISymbolStore; AClassId: Int64): TArray<string>;
 var
@@ -301,7 +321,7 @@ begin
         'WHERE c.file_id = :f AND c.kind = ''class'' AND NOT EXISTS (SELECT 1 FROM type_ancestors t WHERE t.ancestor_symbol_id = c.id) ' +
         'ORDER BY c.start_line', ACtx.FileId) do
     begin
-      if DeclaredAbstract(Lines, Spot.Line) then Continue;
+      if DeclaredAbstract(Lines, Spot.Line) or IsBaseByDesign(ACtx.Store, Spot, Lines) then Continue;
       Open:= OpenMethods(ACtx.Store, Spot.Id);  // dl:ok query-in-loop@1f10 -- REVIEWED LINTFIX-B 2026-11-27: one class per iteration; the ancestor walk is recursive (ClassAncestor) and cannot be one set query
       if Length(Open) = 0 then Continue;
       Shown:= string.Join(', ', Copy(Open, 0, MAX_NAMES_SHOWN)) + IfThen(Length(Open) > MAX_NAMES_SHOWN, ', ...', '');

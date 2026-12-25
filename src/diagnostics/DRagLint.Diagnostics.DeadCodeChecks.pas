@@ -2005,6 +2005,44 @@ var
     for I:= 0 to N.ChildCount - 1 do Inc(Result, CountBoolOps(N.Child(I)));
   end;
 
+  { boolean-expression-complexity (2.8): True for a flat list, one operator (all `and`, or all `or`) over operands of one shape:
+    comparisons with one operator (A.X = B.X) and (A.Y = B.Y) ..., or calls of one routine. Such a list reads line by line;
+    a name for a part of it says nothing new. }
+  function IsFlatBoolList(const N: TTSNode): Boolean;
+  var
+    OpKind, Shape: string;
+
+    function OperandShape(const AOperand: TTSNode): string;
+    var X: TTSNode;
+    begin
+      X:= AOperand;
+      while (not X.IsNull) and (X.NodeType = 'exprParens') and (X.NamedChildCount = 1) do X:= X.NamedChild(0);
+      if X.IsNull then Exit('');
+      Result:= X.NodeType;
+      if Result = 'exprBinary' then Result:= Result + ':' + LowerCase(Trim(NodeStr(X.ChildByField('operator'))))
+      else if Result = 'exprCall' then Result:= Result + ':' + LowerCase(Trim(NodeStr(X.ChildByField('entity'))));
+    end;
+
+    function Flat(const ANode: TTSNode): Boolean;
+    var Op: TTSNode;
+    begin
+      if ANode.NodeType = 'exprBinary' then
+      begin
+        Op:= ANode.ChildByField('operator');
+        if (not Op.IsNull) and (Op.NodeType = OpKind) then
+          Exit(Flat(ANode.ChildByField('lhs')) and Flat(ANode.ChildByField('rhs')));
+      end;
+      if CountBoolOps(ANode) > 0 then Exit(False);
+      if Shape = '' then Shape:= OperandShape(ANode);
+      Result:= OperandShape(ANode) = Shape;
+    end;
+
+  begin
+    Shape := '';
+    OpKind:= N.ChildByField('operator').NodeType;
+    Result:= (OpKind <> 'kXor') and Flat(N);
+  end;
+
   { duplicate-exception-handler: within one try's except clause, flag a second
     'on <Class>' for a class already handled. Recurses but stops at a nested
     'try' (its handlers are its own). ASeen is a case-insensitive TStringList. }
@@ -2370,6 +2408,8 @@ var
   function ReceiverIsNonText(const AEnt: TTSNode): Boolean;
   var Recv: TTSNode; Leaf: string;
   begin
+    { 2.8: a bare LoadFromFile / SaveToFile calls the enclosing class's own method; the I/O is inside that method. }
+    if (not AEnt.IsNull) and (AEnt.NodeType = 'identifier') and MatchText(Trim(NodeStr(AEnt)), ['LoadFromFile', 'SaveToFile']) then Exit(True);
     Result:= ReceiverIsKnownNonText(AEnt);
     if (Reader = nil) or AEnt.IsNull or (AEnt.NodeType <> 'exprDot') then Exit;
     if not (ContainsText(NodeStr(AEnt), 'loadfromfile') or ContainsText(NodeStr(AEnt), 'savetofile')) then Exit;
@@ -3112,7 +3152,9 @@ var
           Inc(Arms);
           LastArm:= N.NamedChild(I);
         end;
-      if (Arms >= 1) and (Arms < AMinCaseBranches) and not IsKindFilterCase(N, LastArm) then
+      { 2.8: one arm that lists several labels (WM_CUT, WM_PASTE:) is a set test, no plain `if X = Y`. }
+      var ListsLabels: Boolean:= (Arms = 1) and ContainsStr(NodeStr(LastArm.ChildByField('label')), ',');
+      if (Arms >= 1) and (Arms < AMinCaseBranches) and (not ListsLabels) and not IsKindFilterCase(N, LastArm) then
         EmitAt(N, 'case-with-too-few-branches',
           Format('case has only %d branch(es) -- an if statement is clearer', [Arms]), 'hint');
     end;
@@ -3136,7 +3178,7 @@ var
         if not ParIsBool then
         begin
           var Cnt: Integer:= CountBoolOps(N);
-          if Cnt > AMaxBoolOps then
+          if (Cnt > AMaxBoolOps) and not IsFlatBoolList(N) then
             EmitAt(N, 'boolean-expression-complexity',
               Format('Boolean expression has %d and/or/xor operators (limit %d) -- extract named boolean sub-expressions', [Cnt, AMaxBoolOps]), 'info');
         end;

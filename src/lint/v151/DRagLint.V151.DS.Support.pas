@@ -591,7 +591,9 @@ const
   FINISH_METHODS: array[0..8] of string = (
     'post', 'cancel', 'checkbrowsemode', 'next', 'prior', 'first', 'last', 'locate', 'applyupdates');
   /// Methods that move the cursor of a dataset, so a loop over it ends.
-  ADVANCE_METHODS: array[0..14] of string = (
+  ADVANCE_METHODS: array[0..19] of string = (
+    { 2.8: the reads of a stream reader, a recordset and an enumerator with an Eof }
+    'movenext', 'skip', 'read', 'readline', 'readln',
     'next', 'prior', 'first', 'last', 'delete', 'moveby', 'findnext', 'findprior', 'findfirst',
     'findlast', 'locate', 'close', 'gotobookmark', 'setrecno', 'refresh');
   START_METHODS: array[0..1] of string = ('starttransaction', 'begintrans');

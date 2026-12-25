@@ -18,6 +18,8 @@ begin
       ;
     on E: EConvertError do // dl:ok other-rule -- reviewed, no reason // HIT
       ;
+    on E: ERangeError do // SWB // HIT
+      ;
     on E: EInOutError do ; // HIT
   end;
 end;

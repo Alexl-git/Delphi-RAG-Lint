@@ -1217,7 +1217,8 @@ begin
           Format('Index %d is outside the declared bounds %d..%d of %s -- range error or memory overrun',
             [Idx, Info.Lo, Info.Hi, Txt(Ent)]), 'warning');
     dkString:
-      if Idx = 0 then
+      { 2.8: a unit that switches ZEROBASEDSTRINGS on indexes from 0 }
+      if (Idx = 0) and not TRegEx.IsMatch(TEncoding.ANSI.GetString(FSrc), '\{\$ZEROBASEDSTRINGS\s+ON\b', [roIgnoreCase]) then
         EmitAt(N, RULE_CONST_INDEX,
           Format('Strings are 1-based: %s[0] is out of range', [Txt(Ent)]), 'warning');
   end;
@@ -1302,6 +1303,8 @@ var
 begin
   { Only a function can return an address: its header carries a return type. }
   if AProc.ChildByField('header').ChildByField('type').IsNull then Exit;
+  { 2.8: a string result copies the characters behind the pointer }
+  if TRegEx.IsMatch(Trim(Txt(AProc.ChildByField('header').ChildByField('type'))), '^((ansi|wide|unicode|rawbyte|utf8)?string)$', [roIgnoreCase]) then Exit;
   Locals:= FScopes[FScopes.Count - 1];
   ScanReturns(AProc.ChildByField('body'), Locals);
 end;

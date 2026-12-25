@@ -726,6 +726,9 @@ begin
       if not Header.ChildByField('args').IsNull then Continue;   // a function with parameters: the name cannot be read bare
       Name:= RoutineName(Header, Parsed.Src);
       if Name = '' then Continue;
+      { 2.8: `var Factor: Double;` inside function Factor: the reads are reads of the variable }
+      if TRegEx.IsMatch(TEncoding.UTF8.GetString(Parsed.Src, Integer(Header.EndByte), Integer(Body.StartByte) - Integer(Header.EndByte)),
+        '[\s,]' + TRegEx.Escape(Name) + '\s*(,\s*\w+\s*)*:[^=]', [roIgnoreCase]) then Continue;
       Reads.Clear;
       Assigned:= False;
       WalkBody(Body, Name, Parsed.Src, Reads, Assigned);

@@ -26,8 +26,8 @@ begin
 end;
 
 
-{ A comment between `do` and the separating `;` is a node of the handler too;
-  it does not give the handler a body, so the rule still fires (v151 RMU). }
+{ A comment between `do` and the separating `;` is a node of the handler too (v151 RMU).
+  2.8: with one named class it says why nothing is done; EInOutError stays reported. }
 procedure R;
 begin
   try

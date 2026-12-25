@@ -108,6 +108,7 @@ type
 implementation
 
 uses
+  System.RegularExpressions,
   TreeSitter,
   DRagLint.Diagnostics.ParseCache;
 
@@ -674,6 +675,10 @@ begin
   end;
 end;
 
+const
+  EXTERNAL_NAME  = 'externalsym'; { mark of a declaration ConfusableFindings must not ask to rename }
+  MIN_CAPS_WORD  = 4; { an all-capitals local of this length is a word, not a prefixed abbreviation }
+
 { confusable-identifier (owner ask 2026-10-13): two declarations whose names
   are the same once underscores are dropped -- StationType_Operator beside
   StationTypeOperator. Delphi already ignores case, so the underscore is the
@@ -705,6 +710,7 @@ begin
       { the SAME identifier twice (a redeclaration, or a class const and a unit
         const of one name) is not this rule's business }
       if SameText(ADecls[I].Message, ADecls[J].Message) then Continue;
+      if ADecls[I].RuleId = EXTERNAL_NAME then Continue; { 2.8: the name of a C header constant cannot be changed here }
       F:= ADecls[I];
       F.RuleId  := 'confusable-identifier';
       F.Severity:= 'warning';
@@ -769,6 +775,8 @@ var
     come from the COM type library and a new import writes them again, so the
     naming-style rules are suppressed for the whole unit (EmitAt). }
   IsTypeLibraryUnit: Boolean;
+  { lower-case names of the EXTERNALSYM directives of the file; built at the first question (IsExternalSym) }
+  ExternalSyms: THashSet<string>;
   { confusable-identifier: every const and var of the CURRENT scope, as
     (Message = name, StartLine, StartCol, EndCol). The unit/class level is
     compared once the walk is done; a defProc swaps in its own list and compares
@@ -939,6 +947,18 @@ var
         and HasPrefix(Copy(Findings[I].Message, Length(LOCAL_CASE_MSG_START) + 1), HOUSE_LOCAL_PREFIX) then Findings.Delete(I);
   end;
 
+  { 2.8: AName stands in an EXTERNALSYM directive of this file: a C header chose the name. }
+  function IsExternalSym(const AName: string): Boolean;
+  begin
+    if ExternalSyms = nil then
+    begin
+      ExternalSyms:= THashSet<string>.Create;
+      for var M: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(Src), '\{\$EXTERNALSYM\s+(\w+)', [roIgnoreCase]) do
+        ExternalSyms.Add(LowerCase(M.Groups[1].Value));
+    end;
+    Result:= ExternalSyms.Contains(LowerCase(AName));
+  end;
+
   { Remember a const/var declaration for confusable-identifier. }
   procedure NoteDecl(const ANameNode: TTSNode; const AName: string);
   var
@@ -951,6 +971,7 @@ var
     D.StartCol := TAstParseCache.CharCol(AFile, ANameNode.StartPoint); { 1.52 BK-COLS2: character column }
     D.EndLine  := D.StartLine;
     D.EndCol   := D.StartCol + Length(AName);
+    if IsExternalSym(AName) then D.RuleId:= EXTERNAL_NAME;
     Decls.Add(D);
   end;
 
@@ -1828,6 +1849,10 @@ var
             { FPFIX26-1: two letters in capitals (FS, FF, FN) are an abbreviation, there is no name behind the
               prefix. FID and FName keep the finding: a whole name follows the F. }
             if (Length(VarName) = 2) and IsShortAllCaps(VarName) then HasFieldPfx:= False;
+            { 2.8: a word or field name in capitals (FIELDNAME, FTRID) starts with an F, it wears no prefix; and the p of
+              pBuff: Pointer / pItem: PItem says pointer, not parameter. }
+            if (Length(VarName) >= MIN_CAPS_WORD) and (VarName = UpperCase(VarName)) then HasFieldPfx:= False;
+            if (not TypeNode.IsNull) and TRegEx.IsMatch(Trim(NodeStr(TypeNode)), '^(\^|P[A-Z]|(?i:pointer)$)') then HasParamPfx:= False;
             { Prefix first, and the two are mutually exclusive: an F-prefixed
               local is reported ONLY as local-field-prefix, never also as a
               casing violation, so one declaration never draws two findings for
@@ -1869,6 +1894,7 @@ begin
   Src:= PF.Src;
   Findings:= TList<TLintFinding>.Create;
   Decls   := TList<TLintFinding>.Create;
+  ExternalSyms:= nil;
   ConstFamilies:= TDictionary<string, string>.Create;
   ConstFamilyOf:= TDictionary<Integer, string>.Create;
   InExplicitSection         := False; { root and class-body level = implicit-first section }
@@ -1890,6 +1916,7 @@ begin
     Decls.Free;
     ConstFamilies.Free;
     ConstFamilyOf.Free;
+    ExternalSyms.Free;
   end;
   { De-duplicate by (RuleId, StartLine, StartCol) -- a declProc that is also
     a named child of its defProc can otherwise cause double-emission. }

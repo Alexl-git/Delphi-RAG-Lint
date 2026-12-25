@@ -866,6 +866,8 @@ begin
   Members:= TDictionary<string, Boolean>.Create;
   Fields:= TDictionary<string, Boolean>.Create;
   try
+    { 2.8: a class method has no instance, so a name in it hides no field. }
+    if HasKeyword(ADef.ChildByField('header'), ['kClass']) then Exit;
     ChainCollect(AInfo, 0, Members, Fields);
     if Fields.Count = 0 then Exit;
     ScanParams(ADef.ChildByField('header'), Fields);

@@ -3,10 +3,18 @@
 TDLTV280Prec28ATest.CredentialInEveryScope
 @TDLTV280Prec28ATest.FormLines
 	.credential: lint-all reads the form of a unit
+	.declared property: ancestors in the library, an interposer class
 	.required: field nested in its dataset
 	.type: field nested in its dataset
 @TDLTV280Prec28ATest.HitLinesOnly
+	.abstract-method-instantiation
+	.abstract-method-instantiation (uCreateOther)
+	.abstract-method-not-overridden
+	.address-of-local-returned
+	.argument-narrows
 	.bare-except
+	.boolean-expression-complexity
+	.case-with-too-few-branches
 	.checks-disabled-directive
 	.classname-string-compare
 	.cleartext: UseTLS is silent
@@ -14,25 +22,69 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.closure: several names in one declaration
 	.collection-modified-in-loop
 	.compiler-magic-comments
+	.component-fixed-pixels
 	.concat: numeric field is silent
+	.confusable-identifier
+	.const-string-param-mutated
+	.constant-index-out-of-range
+	.constant-index-out-of-range (uOneBased)
 	.constructor-call-on-instance
+	.container-items-leak: named harmless shapes
+	.control-fixed-bounds
+	.cookie-without-secure
+	.createprocess-readonly-commandline
+	.criticalsection-not-released
+	.dataset-open-without-close: named harmless shapes
+	.default-encoding-io
 	.deprecated-rtl-function
+	.dictionary-get-without-check: named harmless shapes
+	.discarded-effect-free-result: named harmless shapes
 	.division-by-zero-literal
+	.double-free: named harmless shapes
 	.empty-conditional
+	.empty-conditional: else before else, IOResult
 	.empty-db-password
 	.empty-finally
 	.empty-loop-body
 	.empty-on-handler
 	.empty-procedure-body
+	.enum-bare-read-scoped
+	.equals: a virtual Equals with its own parameter type
+	.evaluation-order-dependence: named harmless shapes
+	.event-call-without-assigned
+	.exception-escapes-thread: named harmless shapes
+	.field-by-name-in-loop: named harmless shapes
+	.field-created-not-freed: named harmless shapes
 	.filename-compare-case
 	.first-char-address
+	.float-equality-comparison
+	.for-bound-modified-in-body
+	.format-argument-count
+	.format: declared parameters and literal numbers
+	.free-of-owned-item
+	.free-of-parameter
+	.freeonterminate-then-wait
+	.function-name-reads-itself
+	.function-result-not-set
 	.global-formatsettings-modified
+	.global-set-in-initialization-never-freed: named harmless shapes
+	.handle-leak: named harmless shapes
 	.hardcoded-credential
 	.hardcoded-ip-address
+	.hides-ancestor-virtual
 	.identity-op
 	.ifthen-both-branches
 	.indexof-result-unchecked
+	.infinite-loop-no-exit
+	.inherited-called-twice
+	.inherited-wrong-method
 	.integer-division-to-float
+	.interface-reference-cycle
+	.is-always-true
 	.is-prefix-not-boolean
+	.local-field-prefix
+	.local-shadows-field
+	.loop-condition-invariant
+	.loop-var-after-loop: counter of an anonymous method
 	.loop-var-too-narrow
 	.nesting: for..in is a level

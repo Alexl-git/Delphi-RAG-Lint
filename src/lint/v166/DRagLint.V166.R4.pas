@@ -16,7 +16,7 @@ unit DRagLint.V166.R4;
     fixed-cipher-iv              C10 a constant initialisation vector handed to a block-cipher call: `.Init(Key, Bits, IV)` /
                                      `.SetIV(IV)` / `.IV` (`.InitVector`, `.InitializationVector`) `:= IV` where IV is a string literal, BytesOf(literal) or a name
                                      declared in a const section of the unit, or an all-zero FillChar(IV, .., 0) (1.69 SONAR-4) (a unit that mentions a cipher only)
-    cookie-without-secure        C11 a routine that adds a response cookie (Cookies.Add, TIdCookie.Create, AddServerCookie)
+    cookie-without-secure        C11 a routine that adds a response cookie (Cookies.Add, TIdCookie.Create)
                                      and never sets Secure or HttpOnly (names the missing flag) }
 
 interface
@@ -315,7 +315,7 @@ const
   RX_CONST_SECTION = '(?is)\bconst\b((?:\s*\w+\s*(?::[^=;]+?)?=[^;]*;)+)';
   RX_CONST_NAME = '(?m)(\w+)\s*(?::[^=;]+?)?=';
   RX_ROUTINE_HEADER = '(?im)^[ \t]*(?:class\s+)?(?:procedure|function|constructor|destructor)\b';
-  RX_COOKIE_ADD = '(?i)\bCookies\s*\.\s*Add\w*|\bTIdCookie\s*\.\s*Create\b|\bTIdServerCookie\s*\.\s*Create\b|\bTCookie\s*\.\s*Create\b|\bAddServerCookie\b';
+  RX_COOKIE_ADD = '(?i)\bCookies\s*\.\s*Add\w*|\bTIdCookie\s*\.\s*Create\b|\bTIdServerCookie\s*\.\s*Create\b|\bTCookie\s*\.\s*Create\b';
   RX_IF_NOT = '(?is)^if\s+not\b';
   RX_BEGIN_END_BLOCK = '(?is)^begin\b(.*)\bend$';
   RX_LONE_INHERITED = '(?is)^inherited\b[^;]*$';
@@ -805,7 +805,7 @@ begin
     'a literal or a name from a const section of the unit) passed to Cipher.Init(Key, Bits, IV), SetIV / InitIV or assigned to ' +
     '.IV, in a unit that mentions a cipher (CWE-329)', True));
   ADecls.Add(V151Rule(RULE_COOKIE_WITHOUT_SECURE, 'security', SEV_WARNING, 'A routine that adds a response cookie (Cookies.Add, ' +
-    'TIdCookie.Create, AddServerCookie) and never mentions Secure or HttpOnly: the missing flag(s) are named (CWE-614 / CWE-1004)', True));
+    'TIdCookie.Create) and never mentions Secure or HttpOnly: the missing flag(s) are named (CWE-614 / CWE-1004)', True));
 end;
 
 class function TV166R4Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;

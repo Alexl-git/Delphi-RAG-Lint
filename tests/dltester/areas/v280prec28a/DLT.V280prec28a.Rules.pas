@@ -34,7 +34,7 @@ type
     [TestCase('deprecated-rtl-function', 'deprecated-rtl-function,p28a_rules,uWinLong.pas,1')]
     [TestCase('first-char-address', 'first-char-address,p28a_rules,uFirstChar.pas,1')]
     [TestCase('empty-finally', 'empty-finally,p28a_rules,uEmptyParts.pas,1')]
-    [TestCase('empty-on-handler', 'empty-on-handler,p28a_rules,uEmptyHandler.pas,2')]
+    [TestCase('empty-on-handler', 'empty-on-handler,p28a_rules,uEmptyHandler.pas,3')]
     [TestCase('empty-conditional', 'empty-conditional,p28a_rules,uEmptyElse.pas,1')]
     [TestCase('classname-string-compare', 'classname-string-compare,p28a_rules,uClassText.pas,2')]
     [TestCase('filename-compare-case', 'filename-compare-case,p28a_rules,uFileText.pas,1')]
@@ -52,6 +52,57 @@ type
     [TestCase('empty-procedure-body', 'empty-procedure-body,p28a_rules,uEmptyBody.pas,1')]
     [TestCase('empty-db-password', 'empty-db-password,p28a_rules,uDbLogin.pas,1')]
     [TestCase('bare-except', 'bare-except,p28a_rules,uCatchAll.pas,1')]
+    [TestCase('case-with-too-few-branches', 'case-with-too-few-branches,p28b_rules,uFewArms.pas,1')]
+    [TestCase('boolean-expression-complexity', 'boolean-expression-complexity,p28b_rules,uFlatList.pas,1')]
+    [TestCase('component-fixed-pixels', 'component-fixed-pixels,p28b_rules,uPaintPixels.pas,1')]
+    [TestCase('control-fixed-bounds', 'control-fixed-bounds,p28b_rules,uBounds.pas,2')]
+    [TestCase('confusable-identifier', 'confusable-identifier,p28b_rules,uLookAlike.pas,1')]
+    [TestCase('local-field-prefix', 'local-field-prefix,p28b_rules,uPrefix.pas,2')]
+    [TestCase('local-shadows-field', 'local-shadows-field,p28b_rules,uShadow.pas,1')]
+    [TestCase('default-encoding-io', 'default-encoding-io,p28b_rules,uTextFile.pas,1')]
+    [TestCase('event-call-without-assigned', 'event-call-without-assigned,p28b_rules,uEvents.pas,1')]
+    [TestCase('free-of-parameter', 'free-of-parameter,p28b_rules,uFreeParam.pas,1')]
+    [TestCase('float-equality-comparison', 'float-equality-comparison,p28b_rules,uFloatSame.pas,1')]
+    [TestCase('function-result-not-set', 'function-result-not-set,p28b_rules,uWithResult.pas,1')]
+    [TestCase('abstract-method-not-overridden', 'abstract-method-not-overridden,p28b_rules,uAbstractUse.pas,1')]
+    [TestCase('abstract-method-instantiation', 'abstract-method-instantiation,p28b_rules,uCreateOpen.pas,1')]
+    [TestCase('abstract-method-instantiation (uCreateOther)', 'abstract-method-instantiation,p28b_rules,uCreateOther.pas,0')]
+    [TestCase('argument-narrows', 'argument-narrows,p28b_rules,uCounts.pas,1')]
+    [TestCase('hides-ancestor-virtual', 'hides-ancestor-virtual,p28b_rules,uHides.pas,1')]
+    [TestCase('interface-reference-cycle', 'interface-reference-cycle,p28b_rules,uCycleRoot.pas,1')]
+    [TestCase('is-always-true', 'is-always-true,p28b_rules,uAssertIs.pas,1')]
+    [TestCase('infinite-loop-no-exit', 'infinite-loop-no-exit,p28b_rules,uForever.pas,1')]
+    [TestCase('for-bound-modified-in-body', 'for-bound-modified-in-body,p28b_rules,uBoundLeave.pas,1')]
+    [TestCase('const-string-param-mutated', 'const-string-param-mutated,p28b_rules,uInsertOwn.pas,1')]
+    [TestCase('enum-bare-read-scoped', 'enum-bare-read-scoped,p28b_rules,uScopedNames.pas,1')]
+    [TestCase('inherited-wrong-method', 'inherited-wrong-method,p28b_rules,uInheritedName.pas,1')]
+    [TestCase('function-name-reads-itself', 'function-name-reads-itself,p28b_rules,uOwnName.pas,1')]
+    [TestCase('constant-index-out-of-range', 'constant-index-out-of-range,p28b_rules,uZeroBased.pas,0')]
+    [TestCase('constant-index-out-of-range (uOneBased)', 'constant-index-out-of-range,p28b_rules,uOneBased.pas,1')]
+    [TestCase('address-of-local-returned', 'address-of-local-returned,p28b_rules,uLocalAddress.pas,1')]
+    [TestCase('format-argument-count', 'format-argument-count,p28b_rules,uFormatSpec.pas,1')]
+    [TestCase('inherited-called-twice', 'inherited-called-twice,p28b_rules,uTwice.pas,1')]
+    [TestCase('criticalsection-not-released', 'criticalsection-not-released,p28b_rules,uLockPair.pas,1')]
+    [TestCase('free-of-owned-item', 'free-of-owned-item,p28b_rules,uOwnedItem.pas,1')]
+    [TestCase('freeonterminate-then-wait', 'freeonterminate-then-wait,p28b_rules,uSelfFreeing.pas,1')]
+    [TestCase('createprocess-readonly-commandline', 'createprocess-readonly-commandline,p28b_rules,uCommandLine.pas,1')]
+    [TestCase('loop-condition-invariant', 'loop-condition-invariant,p28b_rules,uReaderLoop.pas,1')]
+    [TestCase('cookie-without-secure', 'cookie-without-secure,p28b_rules,uCookies.pas,1')]
+    [TestCase('double-free: named harmless shapes', 'double-free,p28c_rules,uFreeTwice.pas,1')]
+    [TestCase('exception-escapes-thread: named harmless shapes', 'exception-escapes-thread,p28c_rules,uWorkers.pas,1')]
+    [TestCase('field-by-name-in-loop: named harmless shapes', 'field-by-name-in-loop,p28c_rules,uColumns.pas,1')]
+    [TestCase('container-items-leak: named harmless shapes', 'container-items-leak,p28c_rules,uPairs.pas,1')]
+    [TestCase('global-set-in-initialization-never-freed: named harmless shapes', 'global-set-in-initialization-never-freed,p28c_rules,uGlobals.pas,1')]
+    [TestCase('dictionary-get-without-check: named harmless shapes', 'dictionary-get-without-check,p28c_rules,uLookup.pas,1')]
+    [TestCase('field-created-not-freed: named harmless shapes', 'field-created-not-freed,p28c_rules,uHolder.pas,1')]
+    [TestCase('dataset-open-without-close: named harmless shapes', 'dataset-open-without-close,p28c_rules,uCursor.pas,1')]
+    [TestCase('handle-leak: named harmless shapes', 'handle-leak,p28c_rules,uBitmaps.pas,1')]
+    [TestCase('evaluation-order-dependence: named harmless shapes', 'evaluation-order-dependence,p28c_rules,uOrder.pas,1')]
+    [TestCase('discarded-effect-free-result: named harmless shapes', 'discarded-effect-free-result,p28c_rules,uDropped.pas,1')]
+    [TestCase('empty-conditional: else before else, IOResult', 'empty-conditional,p28c_rules,uEmptyElse.pas,1')]
+    [TestCase('loop-var-after-loop: counter of an anonymous method', 'loop-var-after-loop,p28c_rules,uCounter.pas,1')]
+    [TestCase('equals: a virtual Equals with its own parameter type', 'equals-without-gethashcode,p28c_rules,uSame.pas,1')]
+    [TestCase('format: declared parameters and literal numbers', 'format-specifier-type-mismatch,p28c_rules,uSpecifiers.pas,4')]
     procedure HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
     /// <summary>The finding lines of a rule in a form file.</summary>
     /// <param name="pRule">Rule id.</param>
@@ -60,6 +111,7 @@ type
     [Test]
     [TestCase('type: field nested in its dataset', 'dfm-control-field-type-mismatch,uNested.dfm,47')]
     [TestCase('required: field nested in its dataset', 'dfm-required-field-without-control,uNested.dfm,20')]
+    [TestCase('declared property: ancestors in the library, an interposer class', 'dfm-property-not-declared,uInterposer.dfm,8-12')]
     [TestCase('credential: lint-all reads the form of a unit', 'dfm-hardcoded-credential,uConn.dfm,5-9-14')]
     procedure FormLines(const pRule, pFile, pLines: string);
     /// <summary>dfm-hardcoded-credential answers the same for the form, its unit and its folder, each place once.</summary>
@@ -131,6 +183,8 @@ end;
 // positive-control: closure-captures-loop-local, concat-in-loop, cleartext-protocol, deep-nesting, collection-modified-in-loop, division-by-zero-literal, integer-division-to-float, constructor-call-on-instance, deprecated-rtl-function, first-char-address, empty-finally, empty-on-handler, empty-conditional
 // positive-control: classname-string-compare, filename-compare-case, loop-var-too-narrow, empty-loop-body, hardcoded-credential, hardcoded-ip-address, identity-op, ifthen-both-branches
 // positive-control: indexof-result-unchecked, global-formatsettings-modified, is-prefix-not-boolean, compiler-magic-comments, checks-disabled-directive, empty-procedure-body, empty-db-password, bare-except
+// positive-control: case-with-too-few-branches, boolean-expression-complexity, component-fixed-pixels, control-fixed-bounds, confusable-identifier, local-field-prefix, local-shadows-field, default-encoding-io, event-call-without-assigned, free-of-parameter, float-equality-comparison, function-result-not-set, abstract-method-not-overridden, abstract-method-instantiation, argument-narrows, hides-ancestor-virtual, interface-reference-cycle
+// positive-control: is-always-true, infinite-loop-no-exit, for-bound-modified-in-body, const-string-param-mutated, enum-bare-read-scoped, inherited-wrong-method, function-name-reads-itself, constant-index-out-of-range, address-of-local-returned, format-argument-count, inherited-called-twice, criticalsection-not-released, free-of-owned-item, freeonterminate-then-wait, createprocess-readonly-commandline, loop-condition-invariant, cookie-without-secure
 procedure TDLTV280Prec28ATest.HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
 begin
   var Work: string:= TDLWorkDir.New('v280prec28a');

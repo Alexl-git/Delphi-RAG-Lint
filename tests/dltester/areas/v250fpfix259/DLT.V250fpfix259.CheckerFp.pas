@@ -269,7 +269,7 @@ end;
 function CheckSrc: string;
 begin
   Result:= Join([
-    'unit Fp9U;', 'interface', 'implementation', 'procedure P;', 'begin', '  {$R-}', '  X := 1;', '  {$R+}', 'end;', 'end.']);
+    'unit Fp9U;', 'interface', 'implementation', 'procedure P;', 'begin', '  {$R-}', '  X := 1;', 'end;', 'end.']);
 end;
 
 function LineOf(const pLines: TArray<string>; const pNeedle: string): Integer;
@@ -364,7 +364,7 @@ begin
     var Pkg: TC4Res:= Fx.Run(['lint', Fx.P('pkg\Fp9Pkg.dpk'), '--rule', 'checks-disabled-directive,undocumented-check-suppression']);
     FRec.Add('ck_dpk_silent', not Pkg.Out.Contains('Fp9Pkg.dpk:'), 'the IDE .dpk header block must stay silent: ' + Copy(Pkg.Out, 1, COutHead));
     var Chk: TC4Res:= Fx.Run(['lint', Fx.P('chk\Fp9U.pas'), '--rule', 'checks-disabled-directive']);
-    FRec.Add('ck_pas_fires', Chk.Out.Contains('Fp9U.pas:6:'), 'a {$R-} in a unit keeps firing (control): ' + Copy(Chk.Out, 1, COutHead));
+    FRec.Add('ck_pas_fires', Chk.Out.Contains('Fp9U.pas:6:'), 'a {$R-} in a unit that nothing restores keeps firing (control): ' + Copy(Chk.Out, 1, COutHead));
   finally
     Fx.Free;
   end;

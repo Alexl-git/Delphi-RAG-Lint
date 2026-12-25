@@ -87,7 +87,7 @@ function IsConsoleTestProgram(const ASource: TBytes): Boolean;
 /// <returns>True when the form is proven; False for a form this unit does not know, so that the rule reports.</returns>
 /// <remarks><list type="bullet">
 /// <item>leaves-loop: ANode = a counting or for-in loop; every Delete / Remove / Add on its container is followed by a statement that leaves the loop.</item>
-/// <item>explained-empty: ANode = the keyword before an empty block; a conditional directive or a comment with a reason follows it. A dl:ok marker is no reason.</item>
+/// <item>explained-empty: ANode = the keyword before an empty block; a conditional directive or a comment with a reason follows it (a dl:ok marker is no reason), the else keeps the next else for the outer if, or the if only clears IOResult.</item>
 /// <item>restored-below: ANode = a check-switching directive; the unit switches the same check back later.</item>
 /// <item>aligned-row: ANode = an operation with a neutral number; the same operation with another number stands in the same routine or constant section.</item>
 /// <item>proven-length: ANode = an address of the first character of AOther; the routine fixed or tested the length of AOther before.</item>
@@ -587,6 +587,14 @@ begin
   { a comment counts when it holds a word (initials of an author are none), unless it is the dl:ok marker of this very finding }
   Result:= TRegEx.IsMatch(Slice(ARawSource, Integer(AKeyword.EndByte), Integer(AKeyword.EndByte) + LOOK_AHEAD),
     '^\s*(begin\b\s*)?((\{|\(\*)\$IF|(//+|\{|\(\*)(?!\$)(?!\s*dl:ok\b)[^\r\n]*?(?-i:[a-z]{3}))', [roIgnoreCase]);
+  { else directly before the else of the outer if: without it that one would belong to the inner if }
+  if not Result then
+    Result:= (AKeyword.NodeType = 'kElse') and
+      TRegEx.IsMatch(Slice(ARawSource, Integer(AKeyword.EndByte), Integer(AKeyword.EndByte) + LOOK_AHEAD), '^\s*else\b', [roIgnoreCase]);
+  { if IOResult <> 0 then ; -- the call clears the pending I/O error, which is all it is for }
+  if not Result then
+    Result:= TRegEx.IsMatch(Slice(ARawSource, Max(0, Integer(AKeyword.StartByte) - LOOK_AHEAD), Integer(AKeyword.StartByte)),
+      '\bif\s*\(?\s*IOResult\s*(<>|=)\s*0\s*\)?\s*$', [roIgnoreCase]);
 end;
 
 function IsRestoredBelow(const ADirective: TTSNode; const ASource, ARawSource: TBytes): Boolean;

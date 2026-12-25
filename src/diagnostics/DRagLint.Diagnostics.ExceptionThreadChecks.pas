@@ -187,6 +187,8 @@ var
     begin
       Kid:= ABody.NamedChild(I);
       if (Kid.NodeType = 'try') and HasExcept(Kid) then Exit(True);
+      { 2.8: a try..except inside the try part of a try..finally guards the work just as well }
+      if (Kid.NodeType = 'try') and Guarded(Kid.ChildByField('try')) then Exit(True);
       if Kid.NodeType = 'block' then
       begin
         if Guarded(Kid) then Exit(True);

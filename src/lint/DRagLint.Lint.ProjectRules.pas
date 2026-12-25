@@ -2490,14 +2490,54 @@ var
     end;
   end;
 
+  { The one class AName of the library that the units used by the file AFileId show. }
+  function IsLibraryClass(const AName: string; AFileId: Int64; out ASym: TSymbol): Boolean;
+  begin
+    var Mine: TArray<string>:= Visible;
+    try
+      Visible:= nil;
+      for var U: TUnitUse in AStore.GetUnitUsesForFile(AFileId) do Visible:= Visible + [Trim(U.UnitName)];
+      Result:= ClassesSeen(ALibStore, AName, ASym) = 1;
+    finally
+      Visible:= Mine;
+    end;
+  end;
+
+  { Has the first ancestor in the heritage of ASym the name of ASym itself? }
+  function IsInterposer(const ASym: TSymbol): Boolean;
+  begin
+    var Parent: string:= Trim((ASym.Heritage + ',').Split([','])[0]);
+    Result:= (ASym.Name <> '') and SameText(Copy(Parent, LastDelimiter('.', Parent) + 1, MaxInt), ASym.Name);
+  end;
+
   { The names ASym's chain declares or streams, or nil for an unknown chain. }
   function ChainMembers(const ASym: TSymbol; const AUsed: ISymbolStore; AIsLib: Boolean): TStringList;
   begin
     { GATE (b), and the rule turns on it. A chain with an unresolvable link is
       an UNKNOWN chain: the missing ancestor is exactly where the property
       probably is. }
-    if Length(AUsed.UnresolvedAncestorNames(ASym.Name, ASym.FileId)) > 0 then Exit(nil);
+    var Open: TArray<string>:= AUsed.UnresolvedAncestorNames(ASym.Name, ASym.FileId);
     var Chain: TArray<TTypeAncestor>:= AUsed.GetTransitiveAncestors(ASym.Id);
+    { GATE (f): an interposer class, TGrid = class(Vcl.Grids.TGrid), the class itself or one of its ancestors. Its
+      ancestor has its own name, and the index records it as an ancestor of itself: the real one is the library's
+      class of that name. }
+    if IsInterposer(ASym) then Open:= Open + [ASym.Name];
+    for var Up: TTypeAncestor in Chain do
+      if Up.Resolved and (Up.SymbolId > 0) and (Up.SymbolId <> ASym.Id) then
+      begin
+        var UpSym: TSymbol:= AUsed.GetSymbolById(Up.SymbolId);
+        if IsInterposer(UpSym) then Open:= Open + [UpSym.Name];
+      end;
+    { 2.8: a component class of the project ends in a class of the library: read on there. An interface adds no
+      property that a form stores. A name that is not exactly one library class leaves the chain unknown. }
+    var FromLibrary: TArray<TSymbol>:= nil;
+    for var OpenName: string in Open do
+    begin
+      if TRegEx.IsMatch(OpenName, '(?:^|\.)I[A-Z]\w*$') then Continue;
+      var LibClass: TSymbol;
+      if AIsLib or not IsLibraryClass(Copy(OpenName, LastDelimiter('.', OpenName) + 1, MaxInt), ASym.FileId, LibClass) then Exit(nil);
+      FromLibrary:= FromLibrary + [LibClass];
+    end;
     { GATE (e): a CLASS chain with a link resolved to a RECORD is a
       mis-resolution, not a chain -- a class never descends from a record.
       Measured 2026-11-03 on YADF: `TYadfOptionsFrame = class(TFrame)` had its
@@ -2506,6 +2546,7 @@ var
       Treated exactly like gate (b): the real ancestor is unknown, so silence. }
     for var Link: TTypeAncestor in Chain do
       if Link.Resolved and SameText(Link.Kind, 'record') then Exit(nil);
+
 
     { GATE (a): the ancestors, not just the class. }
     var Ids: TArray<Int64>:= [ASym.Id];
@@ -2526,6 +2567,20 @@ var
           end;
     finally
       Seen.Free;
+    end;
+    for var LibBase: TSymbol in FromLibrary do
+    begin
+      var Inherits: TStringList:= ChainMembers(LibBase, ALibStore, True);
+      if Inherits = nil then
+      begin
+        Result.Free;
+        Exit(nil);
+      end;
+      try
+        Result.AddStrings(Inherits);
+      finally
+        Inherits.Free;
+      end;
     end;
   end;
 
@@ -4238,6 +4293,53 @@ var
     end;
   end;
 
+  { 2.8: the proof of ASym does not hold for every caller: it calls a virtual method whose override may act or that has
+    no body at all (an abstract one), directly or through calls of its own. }
+  function DispatchesToAct(const ASym: TSymbol; ADepth: Integer): Boolean;
+  const
+    MAX_DEPTH = 4;
+  begin
+    Result:= False;
+    if ADepth > MAX_DEPTH then Exit;
+    for var Edge: TCallEdge in AStore.GetCallEdgesFromSymbol(ASym.Id) do
+    begin
+      if (Edge.TargetSymbolId = 0) or (Edge.TargetSymbolId = ASym.Id) then Continue;
+      var Target: TSymbol:= AStore.GetSymbolById(Edge.TargetSymbolId);
+      if Target.IsVirtual then
+      begin
+        if Target.ImplStartLine <= 0 then Exit(True);
+        var Seen: TList<Int64>:= TList<Int64>.Create;
+        try
+          if OverrideMayAct(Target.Id, Seen) then Exit(True);
+        finally
+          Seen.Free;
+        end;
+      end;
+      if DispatchesToAct(Target, ADepth + 1) then Exit(True);
+    end;
+  end;
+
+  { 2.8: ASym may act in a way its facts do not show: a nested routine writes variables of its host, a pointer or
+    untyped parameter is a door to foreign memory, and Inc or Delete is the System routine when a method of that name is
+    not what the caller means. }
+  function MayActUnseen(const ASym: TSymbol): Boolean;
+  const
+    SYSTEM_NAMES: array[0..7] of string = ('Inc', 'Dec', 'Insert', 'Delete', 'Include', 'Exclude', 'New', 'Dispose');
+  begin
+    if MatchText(ASym.Name, SYSTEM_NAMES) then Exit(True);
+    if TRegEx.IsMatch(ASym.Signature, ':\s*(?:P[A-Z]\w*|Pointer|\^\w+)\s*[;)=]') then Exit(True);
+    if (ASym.ParentId > 0) and
+      (AStore.GetSymbolById(ASym.ParentId).Kind in [skMethod, skProcedure, skFunction, skConstructor, skDestructor]) then Exit(True);
+    { an overload that calls its sibling: the proof takes that call for a recursion }
+    for var Sibling: TSymbol in AStore.FindSymbolsByExactName(ASym.Name) do
+    begin
+      var SiblingFacts: TSymbolFacts;
+      if (Sibling.Id <> ASym.Id) and SameText(Sibling.QualifiedName, ASym.QualifiedName) and (Sibling.FileId = ASym.FileId) and
+        not (Facts.TryGetValue(Sibling.Id, SiblingFacts) and (SiblingFacts.EffectFree = CEffectFreeProven)) then Exit(True);
+    end;
+    Result:= DispatchesToAct(ASym, 0);
+  end;
+
 begin
   Findings := TList<TLintFinding>.Create;
   Facts    := TDictionary<Int64, TSymbolFacts>.Create;
@@ -4270,6 +4372,7 @@ begin
           Seen.Free;
         end;
       end;
+      var Unseen: Integer:= -1; { unknown until a discarded call makes it worth the look }
       for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
         if (C.FullPath = '') or (C.CallSiteLine <= 0) then Continue;
@@ -4281,6 +4384,8 @@ begin
         if not StartsNewStatement(L, C.CallSiteLine) then Continue;
         if not IsWholeStatement(L[C.CallSiteLine - 1], Sym.Name) then Continue;
         if DispatchActs and not StartsText(CInheritedKw, StatementText(L[C.CallSiteLine - 1])) then Continue;
+        if Unseen < 0 then Unseen:= Ord(MayActUnseen(Sym));
+        if Unseen = 1 then Break;
         var Fd: TLintFinding:= Default(TLintFinding);
         Fd.RuleId    := 'discarded-effect-free-result';
         Fd.FilePath  := C.FullPath;

@@ -953,6 +953,26 @@ begin
   if (Length(Result) >= 2) and (Result[1] = '''') and (Result[Length(Result)] = '''') then Result:= Copy(Result, 2, Length(Result) - 2);
 end; // function
 
+{ Lower-case names the loop itself changes: the targets of its assignments (a for loop's start is one) and the
+  variable of a for .. in. }
+procedure CollectLoopNames(const ANode: TTSNode; const ASource: TBytes; ANames: TStrings);
+begin
+  if ANode.IsNull then Exit;
+  if ANode.NodeType = 'assignment' then ANames.Add(LowerCase(Trim(NodeText(ANode.ChildByField('lhs'), ASource))));
+  if ANode.NodeType = 'foreach' then ANames.Add(LowerCase(Trim(NodeText(ANode.ChildByField('iterator'), ASource))));
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do CollectLoopNames(ANode.NamedChild(I), ASource, ANames);
+end;
+
+{ True when the expression names one of ANames. }
+function MentionsName(const ANode: TTSNode; const ASource: TBytes; ANames: TStrings): Boolean;
+begin
+  if ANode.IsNull then Exit(False);
+  if (ANode.NodeType = 'identifier') and (ANames.IndexOf(LowerCase(NodeText(ANode, ASource))) >= 0) then Exit(True);
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if MentionsName(ANode.NamedChild(I), ASource, ANames) then Exit(True);
+  Result:= False;
+end;
+
 procedure CollectFieldByNameCalls(const ANode: TTSNode; const ASource: TBytes; ACalls: TList<TTSNode>);
 var
   I: Integer;
@@ -988,6 +1008,11 @@ begin
     if Oracle <> nil then
       for I:= Calls.Count - 1 downto 0 do
         if ReceiverProvenOtherClass(Oracle, Calls[I].ChildByField('entity').ChildByField('lhs'), ASource, ['TDataSet']) then Calls.Delete(I);
+    { 2.8: a field name that changes with the loop (Names[I], a loop variable) leaves nothing to hoist }
+    CollectLoopNames(ALoop, ASource, Names);
+    for I:= Calls.Count - 1 downto 0 do
+      if MentionsName(Calls[I].ChildByField('args'), ASource, Names) then Calls.Delete(I);
+    Names.Clear;
     if Calls.Count = 0 then Exit;
 
     Names.Sorted    := True    ;
