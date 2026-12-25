@@ -30,6 +30,7 @@ uses
   , Vcl.Dialogs
   , Vcl.Samples.Spin
   , DragLint.Plugin.Settings
+  , DragLint.Plugin.SettingsStamp
   ;
 
 type
@@ -43,9 +44,31 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDLPageFrame = class(TFrame)
+  private
+    FFilePartDeclined: Boolean; { the user closes the dialog without saving the values of the file }
   protected
     FSettings: TDragLintSettings;
-    /// <summary>Create this page's controls (code-built, no .dfm). Called once.</summary>
+    /// <summary>The settings file as it was when Load read it. Only for a page that keeps values in a file.</summary>
+    FStamp: TSettingsStamp;
+    /// <summary>The settings file this page writes now.</summary>
+    /// <returns>Its path; '' here: the page keeps everything in the registry.</returns>
+    function FilePartPath: string; virtual;
+    /// <summary>Has the user changed a value that belongs into the settings file?</summary>
+    /// <returns>False here.</returns>
+    function FilePartEdited: Boolean; virtual;
+    /// <summary>For Save: is there something to write into the settings file, and may it be written?</summary>
+    /// <returns>True = write. False when nothing was changed, when the user closed without saving, or after a message
+    /// that says why the file is not written.</returns>
+    function MayWriteFile: Boolean;
+    /// <summary>Shows one message to the user.</summary>
+    /// <param name="pText">The message.</param>
+    /// <remarks>Virtual so that a test without a window can keep the text. UI thread only.</remarks>
+    procedure TellUser(const pText: string); virtual;
+    /// <summary>Asks the user one yes / no question.</summary>
+    /// <param name="pText">The question.</param>
+    /// <returns>True for Yes.</returns>
+    /// <remarks>Virtual as TellUser.</remarks>
+    function AskUser(const pText: string): Boolean; virtual;    /// <summary>Create this page's controls (code-built, no .dfm). Called once.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.OptionsFrames.TDLPageFrame.Create (DragLint.Plugin.OptionsFrames.pas)</para>
@@ -142,6 +165,10 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Save; virtual;
+    /// <summary>For the OK button of the options dialog: may it close?</summary>
+    /// <returns>False when a changed value cannot be written into its file and the user wants to stay on the page.</returns>
+    /// <remarks>Asks only when something would be lost; after "close anyway" the next Save leaves the file alone.</remarks>
+    function MayClose: Boolean;
   end;
 
   /// <summary>Tools->Options "General" page: exe/db paths, workspace mode, and the
@@ -374,6 +401,7 @@ type
     FCbInfoInline: TCheckBox;
     FGrpDocs     : TGroupBox;
     FEdMaxReturnCases: TSpinEdit;
+    FReadMaxReturnCases: Integer; { the value Load showed }
     FGrpRules    : TGroupBox;
     FBtnEditRules: TButton;
     /// <summary>Asks the host (DLHostContext.ShowRuleCatalog) for the rule catalog; in the IDE that opens the drag-lint dock focused on the "Lint Options" tab, where
@@ -458,8 +486,15 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure WriteMaxReturnCases(AValue: Integer);
+    { Save's half for the manifest; the other half is the registry. }
+    procedure WriteFilePart;
   protected
-    /// <remarks>
+    /// <summary>The manifest that holds docs.max_return_cases.</summary>
+    /// <returns>ManifestPathForWrite.</returns>
+    function FilePartPath: string; override;
+    /// <summary>Is the number another one than Load showed?</summary>
+    /// <returns>True when it was changed.</returns>
+    function FilePartEdited: Boolean; override;    /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Calls: DragLint.Plugin.OptionsFrames.DLNewCheck, DragLint.Plugin.OptionsFrames.DLNewGroup, DragLint.Plugin.OptionsFrames.DLNewLabel</para>
     /// <para>Overrides: DragLint.Plugin.OptionsFrames.TDLPageFrame.BuildControls</para>
@@ -601,6 +636,7 @@ uses
 
 const
   LABEL_ROW_H = 16; { height of one text row of the Lint rules group's blurb }
+  DOC_GROUP_CAPTION = 'Doc generation (drag-lint.json, not the registry)';
 
 { Minimal .dfm resource for the BASE frame class (TDLPageFrame). TCustomFrame.Create
   streams a per-class resource via InitInheritedComponent(Self, TFrame) and raises
@@ -618,6 +654,48 @@ constructor TDLPageFrame.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
   BuildControls;
+end;
+
+function TDLPageFrame.FilePartPath: string;
+begin
+  Result:= '';
+end;
+
+function TDLPageFrame.FilePartEdited: Boolean;
+begin
+  Result:= False;
+end;
+
+procedure TDLPageFrame.TellUser(const pText: string);
+begin
+  IdeMessageDlg(pText, mtWarning, [mbOK], 0);  // dl:ok function-result-ignored -- OPTSAVE27: an OK-only box has no answer to read
+end;
+
+function TDLPageFrame.AskUser(const pText: string): Boolean;
+begin
+  Result:= IdeMessageDlg(pText, mtWarning, [mbYes, mbNo], 0) = mrYes;
+end;
+
+function TDLPageFrame.MayClose: Boolean;
+begin
+  FFilePartDeclined:= False;
+  if not FilePartEdited then Exit(True);
+  var Why: string:= FStamp.WhyNotToSave(FilePartPath);
+  Result:= (Why = '') or AskUser('drag-lint: a changed value cannot be saved.' + sLineBreak + sLineBreak + Why + sLineBreak + sLineBreak +
+    'Close without saving the values of this file? All other settings are saved. Open the page again to see the present state of the file.');
+  FFilePartDeclined:= Result and (Why <> '');
+end;
+
+function TDLPageFrame.MayWriteFile: Boolean;
+begin
+  if FFilePartDeclined or not FilePartEdited then
+  begin
+    FFilePartDeclined:= False;
+    Exit(False);
+  end;
+  var Why: string:= FStamp.WhyNotToSave(FilePartPath);
+  Result:= Why = '';
+  if not Result then TellUser(NotSavedText(Why, 'What you typed stays on this page. Open the page again (DL Console: Reload) to see the present state.'));
 end;
 
 procedure TDLPageFrame.Load;
@@ -1034,7 +1112,7 @@ begin
 
   { --- Doc generation (drag-lint.json) --- }
   Height:= Height + GH + EH + GM;
-  FGrpDocs:= DLNewGroup(Self, 'Doc generation (drag-lint.json, not the registry)', Y, GH + EH + 4);  // dl:ok magic-literal@3f53 -- REVIEWED 2026-12-18 v170b PLUGIN: the group's bottom inset, as on every DLNewGroup line of this frame; only the caption changed
+  FGrpDocs:= DLNewGroup(Self, DOC_GROUP_CAPTION, Y, GH + EH + 4);  // dl:ok magic-literal@386a -- REVIEWED 2026-12-18 v170b PLUGIN: the group's bottom inset, as on every DLNewGroup line of this frame; only the caption changed
   GY:= GH - 4;
   DLNewLabel(FGrpDocs, 'Max return cases (docs.max_return_cases):', LM, GY);
   FEdMaxReturnCases:= TSpinEdit.Create(FGrpDocs);
@@ -1215,13 +1293,35 @@ end;
 procedure TDLLinterOptionsFrame.Load;
 begin
   inherited Load; { registry checkboxes via LoadControls }
-  FEdMaxReturnCases.Value:= ReadMaxReturnCases;
+  FStamp:= TSettingsStamp.Take(ManifestPathForWrite); { before the read, see TSettingsStamp }
+  FReadMaxReturnCases:= ReadMaxReturnCases;
+  FEdMaxReturnCases.Value:= FReadMaxReturnCases;
+  FEdMaxReturnCases.Enabled:= FStamp.ShowsTheFile;
+  FGrpDocs.Caption:= if FStamp.ShowsTheFile then DOC_GROUP_CAPTION else 'Doc generation: drag-lint.json could not be read';
+end;
+
+function TDLLinterOptionsFrame.FilePartPath: string;
+begin
+  Result:= ManifestPathForWrite;
+end;
+
+function TDLLinterOptionsFrame.FilePartEdited: Boolean;
+begin
+  Result:= FEdMaxReturnCases.Value <> FReadMaxReturnCases;
+end;
+
+procedure TDLLinterOptionsFrame.WriteFilePart;
+begin
+  if not MayWriteFile then Exit;
+  WriteMaxReturnCases(FEdMaxReturnCases.Value);
+  FReadMaxReturnCases:= FEdMaxReturnCases.Value;
+  FStamp:= TSettingsStamp.Take(ManifestPathForWrite);
 end;
 
 procedure TDLLinterOptionsFrame.Save;
 begin
   inherited Save; { registry checkboxes via SaveControls }
-  WriteMaxReturnCases(FEdMaxReturnCases.Value);
+  WriteFilePart;
 end;
 
 procedure TDLLinterOptionsFrame.BtnEditRulesClick(Sender: TObject);

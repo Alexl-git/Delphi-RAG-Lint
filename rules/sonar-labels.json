@@ -145,7 +145,6 @@
   "dfm-hint-inactive": {"type": "reliability"},
   "dfm-input-control-on-form-root": {"type": "maintainability"},
   "dfm-invalid-property-value": {"type": "reliability"},
-  "dfm-invalid-property-value": {"type": "reliability"},
   "dfm-master-without-fields": {"type": "reliability"},
   "dfm-password-edit-unmasked": {"type": "security", "owasp": ["A04:2021"]},
   "dfm-property-not-declared": {"type": "maintainability"},

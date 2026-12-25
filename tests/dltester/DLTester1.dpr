@@ -642,6 +642,8 @@ uses
   DLT.V270lock27.DirectReads in 'areas\v270lock27\DLT.V270lock27.DirectReads.pas',
   DLT.V270lock27.LockedReads in 'areas\v270lock27\DLT.V270lock27.LockedReads.pas',
   DLT.V270lock27.ServerReads in 'areas\v270lock27\DLT.V270lock27.ServerReads.pas',
+  DLT.Area.V270optsave in 'areas\v270optsave\DLT.Area.V270optsave.pas',
+  DLT.V270optsave.OptionsPages in 'areas\v270optsave\DLT.V270optsave.OptionsPages.pas',
   DLT.Area.V240lintjson24 in 'areas\v240lintjson24\DLT.Area.V240lintjson24.pas',
   DLT.V240lintjson24.EnableEmpty in 'areas\v240lintjson24\DLT.V240lintjson24.EnableEmpty.pas',
   DLT.Area.V240clibugs24a in 'areas\v240clibugs24a\DLT.Area.V240clibugs24a.pas',

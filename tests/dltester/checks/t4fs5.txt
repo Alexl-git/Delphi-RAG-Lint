@@ -333,6 +333,7 @@
 	.bound TDeclEnum, unit gone from uses -> finding names uDecl
 	.bound TDeclKlass, unit gone from uses -> finding names uDecl
 	.bound deOne, unit gone from uses -> finding names uDecl
+	.the plain batch leaves the file alone
 	.the same file fires for the base type
 	.uGone.pas DeclConst is bound
 	.uGone.pas DeclFn is bound
