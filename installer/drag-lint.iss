@@ -84,6 +84,7 @@ AppId={{6E0A3C52-3D7B-4C1E-9B0D-7F2A4D8E5C11}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
+AppComments=Code intelligence for Delphi: explains, checks, documents and refactors your projects.
 VersionInfoVersion={#NumericVersion}
 VersionInfoProductVersion={#NumericVersion}
 VersionInfoTextVersion={#AppVersion}

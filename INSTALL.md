@@ -1,5 +1,7 @@
 # drag-lint -- Installation & Linter Quick Start
 
+Code intelligence for Delphi: explains, checks, documents and refactors your projects.
+
 `drag-lint` is a self-contained command-line tool (plus an optional RAD Studio
 IDE plugin). This guide covers the **CLI** from the release archive: what you
 need, how to unpack and check it, how to describe your projects in the

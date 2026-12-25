@@ -1,5 +1,8 @@
 # Features
 
+Code intelligence for Delphi: explains, checks, documents and refactors your projects.
+It explains, checks, documents and refactors, and it is also a 2-way [field repository](field-repository) for database fields, forms and Delphi units.
+
 Everything drag-lint does, grouped. Counts on this page were taken from the
 running build (`drag-lint rules --json`), not written by hand.
 

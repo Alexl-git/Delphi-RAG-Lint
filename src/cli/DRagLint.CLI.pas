@@ -536,7 +536,7 @@ end; // procedure
 
 procedure PrintHelp;
 begin
-  Writeln('drag-lint ', VERSION, ' - Delphi-RAG-Lint: symbol-aware index + RAG + lint for Delphi/Pascal');
+  Writeln('drag-lint ', VERSION, ' - ', DRAGLINT_DESCRIPTION);
   Writeln('');
   { COMMON QUESTIONS, and why this table is FIRST.
 
@@ -21203,7 +21203,7 @@ begin
       JRoot.AddPair('resolver_version' , DRAGLINT_RESOLVER_VERSION );
       JRoot.AddPair('build_date', BuildDate);
       JRoot.AddPair('license', 'MIT');
-      JRoot.AddPair('description', 'symbol-aware index + RAG + lint for Delphi/Pascal');
+      JRoot.AddPair('description', DRAGLINT_DESCRIPTION);
       JTs:= TJSONObject.Create;
       JTs.AddPair('delphi13', TsDelphi);
       JTs.AddPair('dfm', TsDfm);
@@ -21368,7 +21368,7 @@ begin
   begin
     Writeln('drag-lint ', VERSION, '  (built ', BuildDate, ')');
     Writeln('License: MIT');
-    Writeln('symbol-aware index + RAG + lint for Delphi/Pascal');
+    Writeln(DRAGLINT_DESCRIPTION);
     // K20: labelled 'ABI' on purpose. This number is the tree-sitter ABI, it is
     // the same for every grammar at that ABI, and it does not move when the
     // grammar is rebuilt -- reading it as a grammar version cost six weeks and a

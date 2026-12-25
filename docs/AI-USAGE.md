@@ -1,5 +1,7 @@
 # Using drag-lint with your AI agent (MCP + CLI)
 
+> Code intelligence for Delphi: explains, checks, documents and refactors your projects.
+
 > Windows-only, RAD Studio 13 / Delphi 13 focus.
 > Feedback shapes it ? see warnings at the bottom. Suggestions welcome:
 > https://github.com/Alexl-git/Delphi-RAG-Lint/issues

@@ -18,6 +18,9 @@ const
   /// DRagLint.LSP.Server uses Core.Model, and CLI uses LSP.Server, so a
   /// constant here reaches both with no new dependency and no cycle.</remarks>
   DRAGLINT_VERSION = '2.6.0';
+  /// <summary>The one-line product description shown by --help, --version, info
+  /// and the IDE about box (owner decision 2026-12-24).</summary>
+  DRAGLINT_DESCRIPTION = 'Code intelligence for Delphi: explains, checks, documents and refactors your projects.';
 
   /// <summary>The identity of what this build EXTRACTS from a byte sequence.
   /// Part of the indexer fingerprint; <see cref="DRAGLINT_VERSION"/> is not.

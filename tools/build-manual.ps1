@@ -424,7 +424,7 @@ $html = New-Object System.Text.StringBuilder
 
 # title page (no page-break before the first heading)
 [void]$html.AppendLine('<p class="title">drag-lint</p>')
-[void]$html.AppendLine('<p class="subtitle">Symbol-aware index, RAG and lint for Delphi / Object Pascal</p>')
+[void]$html.AppendLine('<p class="subtitle">Code intelligence for Delphi: explains, checks, documents and refactors your projects.</p>')
 [void]$html.AppendLine("<p>Version $version<br/>Generated $(Get-Date -Format 'yyyy-MM-dd')</p>")
 
 $pageCount = 0
