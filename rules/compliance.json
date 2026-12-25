@@ -145,7 +145,6 @@
   "dfm-hint-inactive": {},
   "dfm-input-control-on-form-root": {},
   "dfm-invalid-property-value": {},
-  "dfm-invalid-property-value": {},
   "dfm-master-without-fields": {},
   "dfm-password-edit-unmasked": {"cwe": ["CWE-549"]},
   "dfm-property-not-declared": {},
