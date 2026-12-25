@@ -21,7 +21,7 @@ type
     function Title: string;
     function KindOf(AType: PTypeInfo): string;
     function NameOf(ANumber: Integer): string;
-    procedure Fill(AMenu: TPopupMenu; AList: TListBox);
+    procedure Fill(AMenu, APicks: TPopupMenu; AList: TListBox);
   end;
 
 implementation
@@ -62,12 +62,14 @@ begin
     Result := '';
 end;
 
-procedure TPages.Fill(AMenu: TPopupMenu; AList: TListBox);
+procedure TPages.Fill(AMenu, APicks: TPopupMenu; AList: TListBox);
 var
   Index: Integer;
 begin
   for Index := 1 to 9 do
     AMenu.Items.Add(NewLine);
+  for Index := 1 to 9 do
+    APicks.Items.Add(NewLine);
   for Index := 1 to 9 do
     AList.Items.Add(NameOf(Index)); // HIT
 end;

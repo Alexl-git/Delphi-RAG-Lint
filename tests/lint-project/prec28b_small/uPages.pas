@@ -21,6 +21,7 @@ type
     function Title: string;
     function KindOf(AType: PTypeInfo): string;
     function NameOf(ANumber: Integer): string;
+    function PlaceOf(ANumber: Integer): string;
     procedure Fill(AMenu: TPopupMenu; AList: TListBox);
   end;
 
@@ -58,6 +59,25 @@ begin
     Result := 'two'
   else if ANumber = 3 then
     Result := 'three'
+  else
+    Result := '';
+end;
+
+{ a computed value is no case label }
+function TPages.PlaceOf(ANumber: Integer): string;
+begin
+  if ANumber = Length(NameOf(1)) then
+    Result := 'one'
+  else if ANumber = Length(NameOf(2)) then
+    Result := 'two'
+  else if ANumber = Length(NameOf(3)) then
+    Result := 'three';
+  if ANumber = Ord('A') then // HIT
+    Result := 'a'
+  else if ANumber = Ord('B') then
+    Result := 'b'
+  else if ANumber = Ord('C') then
+    Result := 'c'
   else
     Result := '';
 end;
