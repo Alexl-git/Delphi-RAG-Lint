@@ -2823,27 +2823,27 @@ type
   /// <remarks>Stored as the ordinal: add at the end, never reorder.</remarks>
   TValueUse = (
     /// <summary>Not stored; no row.</summary>
-    vuNone,
+    vuNone = 0,
     /// <summary>Argument of a call; the site is the called name.</summary>
-    vuArgument,
+    vuArgument = 1,
     /// <summary>The same, and an anonymous method is another argument of that call: a handler is registered.</summary>
-    vuHandlerArgument,
+    vuHandlerArgument = 2,
     /// <summary>Right side of an assignment; the site is the name that receives it.</summary>
-    vuAssigned,
+    vuAssigned = 3,
     /// <summary>Label of a case; no site.</summary>
-    vuCaseLabel,
+    vuCaseLabel = 4,
     /// <summary>First value of a range in a case label or in the set after `in`.</summary>
-    vuRangeFirst,
+    vuRangeFirst = 5,
     /// <summary>Last value of that range; the next row after its vuRangeFirst.</summary>
-    vuRangeLast,
+    vuRangeLast = 6,
     /// <summary>Compared with = or &lt;&gt;, or an element of the set after `in`; the site is the operator.</summary>
-    vuCompared,
+    vuCompared = 7,
     /// <summary>Index of an array or a default property; the site is the indexed name.</summary>
-    vuIndex,
+    vuIndex = 8,
     /// <summary>Argument of an attribute; the site is the name of the declaration that carries it.</summary>
-    vuAttribute,
+    vuAttribute = 9,
     /// <summary>Field of a record constant; the site is the start of the record.</summary>
-    vuTable);
+    vuTable = 10);
 
   /// <summary>One value_uses row: what the name at (Line, Col) is read for.</summary>
   /// <remarks>Key (file, Line, Col), the position of the reference of that name. Names are not resolved: locals have rows too.</remarks>

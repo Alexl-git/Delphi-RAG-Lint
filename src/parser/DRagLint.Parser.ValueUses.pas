@@ -39,7 +39,6 @@ type
     FSeen: TDictionary<Int64, Integer>;
     FRows: TList<TValueUseRow>;
     function TextOf(const pNode: TTSNode): string;
-    function LeafOf(const pNode: TTSNode): TTSNode;
     function IsCast(const pCall: TTSNode): Boolean;
     procedure Add(const pName, pSite: TTSNode; pUse: TValueUse);
     procedure AddValues(const pNode, pSite: TTSNode; pUse: TValueUse);
@@ -77,7 +76,7 @@ begin
 end;
 
 { The last name of X, A.X, A[I], A(I) or P^. }
-function TValueUseCollector.LeafOf(const pNode: TTSNode): TTSNode;
+function LeafOf(const pNode: TTSNode): TTSNode;
 begin
   Result:= pNode;
   while not Result.IsNull and (Result.NodeType <> 'identifier') do

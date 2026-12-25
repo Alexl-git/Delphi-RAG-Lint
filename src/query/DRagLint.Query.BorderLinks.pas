@@ -124,6 +124,7 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
+  System.Math,
   System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
@@ -192,7 +193,6 @@ type
     procedure LoadValues;
     function LoadPlaces: TArray<TPlaceRow>;
     function IsNamingOnly(const pRow: TPlaceRow): Boolean;
-    function TextAt(pQuery: TFDQuery; const pRow: TPlaceRow): string;
     function IsSending(const pThrough: string; pUse: TValueUse): Boolean;
     procedure AddPlace(pPosition: Integer; const pRow: TPlaceRow; pIsSent: Boolean; const pHow, pThrough: string);
     procedure AddRange(const pFirst, pLast: TPlaceRow);
@@ -264,11 +264,11 @@ end;
 
 function TBorderReader.LoadPlaces: TArray<TPlaceRow>;
 begin
-  var Ids:= '';
+  var Ids: TArray<string>:= nil;
   for var Id in FIds.Keys do
-    Ids:= Ids + (if Ids = '' then '' else ',') + Id.ToString;
+    Ids:= Ids + [Id.ToString];
   var Rows:= TList<TPlaceRow>.Create;
-  var Q:= NewQuery(FStore, Format(SQL_PLACES, [Ids]));
+  var Q:= NewQuery(FStore, Format(SQL_PLACES, [string.Join(',', Ids)]));
   try
     Q.Open;
     while not Q.Eof do
@@ -307,7 +307,7 @@ begin
 end;
 
 { The answer of one of the prepared queries for the site of a place; ''. }
-function TBorderReader.TextAt(pQuery: TFDQuery; const pRow: TPlaceRow): string;
+function TextAt(pQuery: TFDQuery; const pRow: TPlaceRow): string;
 begin
   if pRow.SiteLine = 0 then
     Exit('');
@@ -366,7 +366,7 @@ begin
   var First:= FIds[pFirst.ValueId];
   var Last:= FIds[pLast.ValueId];
   for var Key in FIds.Values do
-    if (Key.Ordinal >= First.Ordinal) and (Key.Ordinal <= Last.Ordinal) then
+    if InRange(Key.Ordinal, First.Ordinal, Last.Ordinal) then
       AddPlace(Key.Position, pFirst, False, HOW_USES[vuRangeFirst], '');
 end;
 
@@ -416,9 +416,9 @@ begin
       else
         AddRow(Rows[I]);
   finally
-    FCarrier.Free;
-    FHandler.Free;
-    FSite.Free;
+    FreeAndNil(FCarrier);
+    FreeAndNil(FHandler);
+    FreeAndNil(FSite);
   end;
 end;
 
