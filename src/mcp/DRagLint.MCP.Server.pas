@@ -84,7 +84,7 @@ type
       /// <param name="ADbPath"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: ''; FProbeNote;
-      /// FreshnessNote(Rep, ADbPath).</returns>
+      /// StaleIndexNote(Rep, AStore, ADbPath).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.MCP.Server.TMCPServer.ResolveStore (DRagLint.MCP.Server.pas), DRagLint.MCP.Server.TMCPServer.StoreForQName (DRagLint.MCP.Server.pas)</para>
@@ -608,6 +608,7 @@ type
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Refactor.RenameProof, // dl:ok uses-global-census@7543 -- its consts and routines are the public surface
   DRagLint.Refactor.MultiProjectRename,
@@ -636,6 +637,7 @@ uses
   , DRagLint.Query.CallPath { shortest_path (1.69 GRAPHIFY-5): the call-path walk, shared with the CLI }
   , DRagLint.MCP.CliTools { 2.1 MCPTOOLS: the tools that are a command-line verb (find_unit, search_text, outline ...) }
   , DRagLint.MCP.GraphTools { 2.1 G05: god_nodes, get_community, graph_stats }  // dl:ok uses-global-census@3e8b -- REVIEWED 2026-12-21 G05: GRAPH_TOOL_MAX_ROWS, the row cap the tool unit owns and the tool descriptions state
+  , DRagLint.Doc.FromBase { get_symbol_doc: the text of the base }
   , DRagLint.Query.HandlerNotes { get_symbol_doc (1.69 FPORM-B): the note of an undocumented form handler }
   ;
 
@@ -746,7 +748,7 @@ const
     + 'add to uses: find_unit. Message, caption or SQL text: search_text. What a file contains: outline. Who uses a '
     + 'unit: get_unit_usage. To see what a refactoring would change without changing it: safe_delete, extract_method, '
     + 'extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, move_member, create_overload, extract_superclass (plan only, they never write). How to cut a data module into smaller ones (plan only): datamodule_split_plan, and the edits of one part: datamodule_split_preview. Where DL binds fewer calls than DelphiLSP, and where the two disagree (read-only, writes nothing): lsp_stats. Uses entries that can move or go: uses_audit; circular units: unit_cycles; a '
-    + 'multi-level call tree: call_tree; what a type descends from: type_ancestors; who helps a type: helpers_of; did A happen before B: happens_before. If an answer looks short or empty, or carries a note that files changed, the index may be '
+    + 'multi-level call tree: call_tree; what a type descends from: type_ancestors; who helps a type: helpers_of; did A happen before B: happens_before; what can run after a routine, through messages and timers too: flow. If an answer looks short or empty, or carries a note that files changed, the index may be '
     + 'stale: ask index_status, call reindex with the .dproj (it writes the index, never a source file), then ask again '
     + 'rather than falling back to grep silently. Never open the .sqlite file yourself: these tools and the drag-lint '
     + 'command line are the supported ways to read it.';
@@ -1261,6 +1263,7 @@ begin
   Tools.AddElement(ToolDescriptor('type_ancestors'));
   Tools.AddElement(ToolDescriptor('helpers_of'));
   Tools.AddElement(ToolDescriptor('happens_before'));
+  Tools.AddElement(ToolDescriptor('flow'));
 
   Res.AddPair('tools', Tools);
   SendResult(AId, Res);
@@ -1428,8 +1431,8 @@ begin
   if not IsSchemaReadable(Found) then // 150 SC: the schema read gate
   begin
     AError:= Format('index schema v%d < v%d in %s: the index was built by an older drag-lint -- nothing was answered. Update it: ' +
-      '"drag-lint index --project <file.dproj> --db <db>" for a project index, or ' +
-      '"drag-lint index <dir> --db <db>" for a library index', [Found, SCHEMA_READ_MIN, ADbPath]);
+      '"drag-lint %s" for a project index, or ' +
+      '"drag-lint index <dir> --db <db>" for a library index', [Found, SCHEMA_READ_MIN, ADbPath, RenewIndexArgs(ADbPath)]);
     Result:= nil;
   end;
 end;
@@ -1458,7 +1461,7 @@ begin
   AStore.IsSchemaCurrent(StoredSchema, EngineSchema);
   var Built: string:= AStore.GetMetaValue(INDEXER_FINGERPRINT_META_KEY);
   if IsOlderIndex(StoredSchema, Built) then Result:= 'drag-lint: note: ' + OlderIndexSentence(ADbPath, StoredSchema, Built, AStore.GetMetaValue('scan_type'), OLDER_INDEX_ANSWERS)
-  else if Rep.Verdict = fvStale then Result:= FreshnessNote(Rep, ADbPath);
+  else if Rep.Verdict = fvStale then Result:= StaleIndexNote(Rep, AStore, ADbPath);
   { 2.6: first, because it is the stronger statement: files or edges are missing, not just old }
   var RunNote: string:= IndexRunNote(ADbPath, AStore.GetMetaValue(INDEX_RUN_STATE_META_KEY));
   if RunNote <> '' then Result:= 'drag-lint: note: ' + RunNote + (if Result = '' then '' else sLineBreak + Result);
@@ -1959,7 +1962,8 @@ begin
       if Length(SymsForDoc) = 0 then ResultText:= '{"error":"symbol not found","qname":"' + JsonEscape(QNameVal) + '"}'
       else
       begin
-        var DocResult:= CallStore.GetSymbolDoc(SymsForDoc[0].Id);
+        var Shown: TShownDoc:= ShownDoc(CallStore, SymsForDoc[0].Id);
+        var DocResult:= Shown.Doc;
         { 1.69 FPORM-B: an undocumented form handler answers with its handler-notes line. }
         var DocFromNote: Boolean:= False;
         if not DocResult.HasContent then
@@ -1982,6 +1986,8 @@ begin
         begin
           ResultText:= FormatDocAsJson(SymsForDoc[0].QualifiedName, DocResult);
           if DocFromNote then ResultText:= Copy(ResultText, 1, Length(ResultText) - 1) + ',"doc_source":"handler-notes"}';
+          if Shown.InheritedFrom <> '' then
+            ResultText:= Copy(ResultText, 1, Length(ResultText) - 1) + ',"doc_source":"inherited","inherited_from":"' + JsonEscape(Shown.InheritedFrom) + '"}';
           if DocNotes.Diverges then
           begin
             FillBuildFacts(DocNotes, 0);

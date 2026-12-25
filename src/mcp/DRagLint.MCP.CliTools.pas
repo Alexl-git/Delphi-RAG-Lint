@@ -2,7 +2,7 @@ unit DRagLint.MCP.CliTools;
 
 { The MCP tools that ARE a command-line verb: find_unit, search_text, outline, get_unit_usage,
   find_callees, index_status and reindex, lsp_stats (read-only, runs lsp-stats --no-record), uses_audit, unit_cycles, call_tree,
-  type_ancestors, helpers_of, happens_before, and nine plan-only refactoring tools (safe_delete, extract_method,
+  type_ancestors, helpers_of, happens_before, flow, and nine plan-only refactoring tools (safe_delete, extract_method,
   extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, create_overload, extract_superclass) that return refactor-preview/1.
 
   Each one runs this same engine as a child process with the verb's own switches and hands back the
@@ -86,6 +86,7 @@ function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArr
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   System.Classes
   , System.IOUtils
   , System.StrUtils
@@ -150,6 +151,7 @@ const
   T_TYPE_ANCESTORS = 'type_ancestors';
   T_HELPERS_OF   = 'helpers_of'    ;
   T_HAPPENS_BEFORE = 'happens_before';
+  T_FLOW         = 'flow'          ; { 2.7 FLOW28 }
 
   { A TArgSpec.Switch: the value is the verb's positional argument, placed right after the verb. }
   POSITIONAL = '<>';
@@ -162,7 +164,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..26] of TToolSpec = (
+  TOOLS: array[0..27] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -269,10 +271,15 @@ const
     (Name: T_HAPPENS_BEFORE; Verb: 'happens-before';
      Help: 'USE FOR "has event A happened before event B on every execution". READ-ONLY, computed on demand: YES, NO or MAY with the '
        + 'sites and reasons. An event is write:Q, read:Q, call:Q, extcall:Name, extwrite:Name, app-run:program, app-modal:program '
-       + 'or site:file:line. Give a and b, or preset. Returns the JSON of drag-lint happens-before --json.')
+       + 'or site:file:line. Give a and b, or preset. Returns the JSON of drag-lint happens-before --json.'),
+    (Name: T_FLOW; Verb: 'flow';
+     Help: 'USE FOR "what can run after routine X", also when no direct call leads there: calls, PostMessage / SendMessage / Perform to message '
+       + 'methods, timers to their OnTimer handler, event properties. READ-ONLY, computed on demand. Each link has kind, file, line, confidence, '
+       + 'the condition around it and the timer delay; a target only known at run time is listed as unknown. With to: the shortest way there. '
+       + 'Returns the JSON of drag-lint flow --json (schema flow/1).')
   );
 
-  ARGS: array[0..84] of TArgSpec = (
+  ARGS: array[0..88] of TArgSpec = (
     (Tool: T_USES_AUDIT; Name: 'in'; Switch: POSITIONAL; Kind: akText; Required: True; Help: 'The source file whose uses clauses are checked'),
     (Tool: T_CALL_TREE; Name: A_QNAME; Switch: '--qname'; Kind: akText; Required: True; Help: 'Qualified routine name (e.g. Unit.TClass.Method)'),
     (Tool: T_CALL_TREE; Name: 'direction'; Switch: '--direction'; Kind: akText; Choices: 'callers,callees'; Help: 'callers or callees (optional, default callees)'),
@@ -283,6 +290,10 @@ const
     (Tool: T_HAPPENS_BEFORE; Name: 'a'; Switch: '--a'; Kind: akText; Help: 'The first event; a and b, or preset'),
     (Tool: T_HAPPENS_BEFORE; Name: 'b'; Switch: '--b'; Kind: akText; Help: 'The second event'),
     (Tool: T_HAPPENS_BEFORE; Name: 'preset'; Switch: '--preset'; Kind: akText; Help: 'A named question instead of a and b (optional)'),
+    (Tool: T_FLOW; Name: 'from'; Switch: '--from'; Kind: akText; Required: True; Help: 'The routine to start at (e.g. Unit.TClass.Method)'),
+    (Tool: T_FLOW; Name: 'to'; Switch: '--to'; Kind: akText; Help: 'Only the shortest way to this routine (optional)'),
+    (Tool: T_FLOW; Name: 'depth'; Switch: '--depth'; Kind: akLine; Help: 'Steps to follow (optional, default 6; with to 20)'),
+    (Tool: T_FLOW; Name: 'only_project'; Switch: '--only-project'; Kind: akFlag; Help: 'Leave out library calls and messages without a handler (optional)'),
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
@@ -555,7 +566,7 @@ begin
         if (PlaceOfDb(S) = spLibrary) and not SameText(S, Given) then Dbs:= Dbs + [S];
   end;
   if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX, T_SAFE_DELETE, T_ENUM_HELPER, T_CREATE_OVERLOAD, T_EXTRACT_SUPER, T_LSP_STATS,
-    T_USES_AUDIT, T_UNIT_CYCLES, T_CALL_TREE, T_TYPE_ANCESTORS, T_HAPPENS_BEFORE]) then Dbs:= Copy(Dbs, 0, 1);
+    T_USES_AUDIT, T_UNIT_CYCLES, T_CALL_TREE, T_TYPE_ANCESTORS, T_HAPPENS_BEFORE, T_FLOW]) then Dbs:= Copy(Dbs, 0, 1);
   if pTool = T_EXTRACT_METHOD then Dbs:= nil; { the verb takes no --db }
   Result:= '';
   for var D: string in Dbs do
@@ -658,11 +669,11 @@ end;
   Another PROJECT's index is refused by the index verb itself, before it writes. }
 procedure CheckReindexTarget(const pDb, pProject: string);
 const
-  REBUILD = '%s. Run it from a command line: drag-lint index --project "%s" --db "%s"';
+  REBUILD = '%s. Run it from a command line: drag-lint %s';
 var
   Info: TJSONValue;
 begin
-  if not TFile.Exists(pDb) then raise ECliToolError.CreateFmt(REBUILD, ['there is no index ' + pDb + ' yet', pProject, pDb]);
+  if not TFile.Exists(pDb) then raise ECliToolError.CreateFmt(REBUILD, ['there is no index ' + pDb + ' yet', RenewIndexArgs(pDb, nil, '', pProject)]);
   var Status: TProcessResult:= RunVerb('info --json --db ' + Quoted(pDb), READ_TIMEOUT_MS);
   var Verdict: string:= '';
   Info:= TJSONObject.ParseJSONValue(Status.StdOut);
@@ -672,7 +683,7 @@ begin
     Info.Free;
   end;
   if not MatchStr(Verdict, ['current', 'files-changed', 'resolve-owed', 'library-resolve-owed', 'incomplete']) then
-    raise ECliToolError.CreateFmt(REBUILD, ['the index needs more than an incremental run (' + Verdict + ')', pProject, pDb]);
+    raise ECliToolError.CreateFmt(REBUILD, ['the index needs more than an incremental run (' + Verdict + ')', RenewIndexArgs(pDb, nil, '', pProject)]);
   var Store: ISymbolStore:= TSQLiteSymbolStore.Create(pDb, {AReadOnly=}True);
   if not SameText(Store.GetMetaValue(SCAN_TYPE_KEY), SCAN_TYPE_PROJECT) then
     raise ECliToolError.Create(pDb + ' is not a project index; indexing a project into it would replace what it holds');

@@ -54,7 +54,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
-  System.SysUtils, System.IOUtils, System.StrUtils, System.Math, System.SyncObjs, System.RegularExpressions, System.Generics.Collections;
+  System.SysUtils, System.StrUtils, System.Math, System.SyncObjs, System.RegularExpressions, System.Generics.Collections;
 
 const
   SIZE_RULES: array[0..8] of string = ('too-many-bool-fields', 'cyclomatic-complexity', 'cognitive-complexity', 'god-class', 'duplicate-code',

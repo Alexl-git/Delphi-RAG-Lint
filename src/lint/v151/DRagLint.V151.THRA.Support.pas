@@ -632,7 +632,8 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
-  System.Character
+  DRagLint.Core.TextBlocks
+  , System.Character
   , System.IOUtils
   ;
 
@@ -817,7 +818,7 @@ begin
   FThreadMemo:= TDictionary<string, Boolean>.Create;
   FStore     := AStore;
   FFileId    := AFileId;
-  FToks      := Tokenize(ASource);
+  FToks      := Tokenize(HideTextBlocks(ASource));
   Parse;
 end;
 

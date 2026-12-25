@@ -301,23 +301,21 @@ type
   { Collects the sites of one unit. }
   TSiteScan = class
   strict private
-    FFile : string;
     FSrc  : TBytes;
     FSites: TDictionary<Int64, TTypedRuleSite>;
     procedure Add(const pRule: string; const pAnchor: TTSNode);
     procedure VisitWith(const pNode: TTSNode);
     procedure VisitAssign(const pNode: TTSNode);
   public
-    constructor Create(const pFile: string; const pSrc: TBytes);
+    constructor Create(const pSrc: TBytes);
     destructor Destroy; override;
     procedure Walk(const pNode: TTSNode);
     function Sites: TArray<TTypedRuleSite>;
   end;
 
-constructor TSiteScan.Create(const pFile: string; const pSrc: TBytes);
+constructor TSiteScan.Create(const pSrc: TBytes);
 begin
   inherited Create;
-  FFile:= pFile;
   FSrc:= pSrc;
   FSites:= TDictionary<Int64, TTypedRuleSite>.Create;
 end;
@@ -387,7 +385,7 @@ end;
 
 function TypedRuleSites(const pFile: string; const pSrc: TBytes; const pRoot: TTSNode): TArray<TTypedRuleSite>;
 begin
-  var Scan: TSiteScan:= TSiteScan.Create(pFile, pSrc);
+  var Scan: TSiteScan:= TSiteScan.Create(pSrc);
   try
     Scan.Walk(pRoot);
     Result:= Scan.Sites;

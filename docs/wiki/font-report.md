@@ -1,0 +1,100 @@
+# font-report
+
+Lists the fonts a Delphi project sets, and every place that sets one.
+
+An application that grew for years often has many fonts, some of them by accident: a control pasted
+from another form, a name typed in a different spelling. `font-report` shows which fonts there are,
+which units use them and which ones are cheap to remove. The same list tells you which fonts must be
+present at the customer.
+
+It needs no index. It reads the files and changes nothing.
+
+## Running it
+
+```
+drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places]
+                      [--json | --html] [--output <file>]
+```
+
+| Flag | Meaning |
+|---|---|
+| `--project <file>` | the project's own units, the units they use, and the `.dfm` beside each unit. A `.dpr` needs no `.dproj`, so Delphi 5 projects work. Library units are left out |
+| `--root <folder>` | every Delphi file below a folder, also a form without a unit |
+| `--places` | text output: one line per place |
+| `--json` | everything as JSON, schema `font-report/1` |
+| `--html` | everything as one page |
+| `--output <file>` | write to a file instead of the screen |
+
+For a page you can click through:
+
+```
+drag-lint font-report --project App.dpr --html --output fonts.html
+```
+
+Select a font to see its units, and a unit to see its places. A place is a link: it opens the source in
+RAD Studio (or in VS Code, if you choose that at the top), and its text is the path and the line, so the
+page is also useful where no link works. RAD Studio opens a `.dfm` in the form designer, not at the line.
+The page is one file, fetches nothing, and follows the light or dark setting of your system.
+
+### In the DL Console
+
+The [DL Console](dl-console) shows the page in its window, for a Delphi 5 project too: open the project, go to the **Charts** tab,
+pick **Project: Fonts** and press **Show**. No index is needed. Select a font, then a unit; a click on a place opens the file.
+
+To land on the line, name your editor when you start the console:
+
+```
+dl-console.exe --project C:\Work\App.dpr --open-with "code -g {file}:{line}"
+```
+
+Without `--open-with` the file opens in the program Windows has for it, at the top. The line of a binary form is the line of its
+text form, so an editor that opens the binary file cannot show it.
+
+## What is a place
+
+A place is where a font is **set**. A control with `ParentFont = True`, or an inherited control that takes
+the font of its ancestor form, sets nothing and is not counted.
+
+* **Forms** (`.dfm`, text and binary): `Font`, `TitleFont`, `Style.Font` and every other property whose name
+  ends in `Font.Name` or `FontName`, on any component and in collection items such as grid columns. The
+  line of a binary form is the line of its text form.
+* **Code**: `Label1.Font.Name := 'Arial'`, also inside `with`, with joined strings, and with a string
+  constant of the same file or of a unit the file uses.
+
+Three kinds of place have no known font. They are listed apart, never left out:
+
+| Kind | Example |
+|---|---|
+| computed | `Label1.Font.Name := GetFontName(1)`; also a value `Font.Handle` gets |
+| copied | `Label1.Font.Assign(Edit1.Font)`, `Label1.Font := Edit1.Font` |
+| no name | an inherited control that changes only the style; the name comes from the ancestor form |
+
+## The marks
+
+* **not installed on this machine** -- Windows would show another font. This is about the computer that made
+  the report, not about your customers' computers. If Windows has a fixed replacement (`MS Shell Dlg`), it
+  is named.
+* **same as ... but for case or spaces** -- `Arial` and `ARIAL` are one font for Windows, but two spellings in
+  your sources.
+* **one place only** -- the cheapest font to remove.
+
+The sizes are points at the `PixelsPerInch` of the form, 96 when the form does not say. `-` or "not set here"
+means the place gives only the name. A size such as `13 px` is a positive `Font.Height`, which includes the
+gap between lines.
+
+## What it does not read
+
+* `CreateFont`, `CreateFontIndirect` and `LOGFONT` calls; the result put into `Font.Handle` is listed as computed.
+* FireMonkey forms (`.fmx`), and report files that are not part of a `.dfm`.
+* Conditional directives are not evaluated: both branches are read.
+* The licence of a font. drag-lint does not know it.
+
+## Fonts in the SBOM
+
+`drag-lint sbom --fonts` lists the same fonts in the software bill of materials as external components: needed,
+not delivered. See [sbom](sbom.md).
+
+## Exit codes
+
+0: written; a file that cannot be read is named in the report and on stderr. 1: the output cannot be written.
+2: wrong or missing arguments. 3: unknown flag.

@@ -23,6 +23,7 @@ if ($Phase -eq 'After') {
   [IO.File]::Delete($part)
   exit 0
 }
+[void][IO.Directory]::CreateDirectory((Split-Path $stamp))   # a fresh checkout has no output folder yet; Delete raises without it
 [IO.File]::Delete($stamp)
 $Root = [IO.Path]::GetFullPath($Root).TrimEnd('\')
 $cli = Join-Path $Root 'src\cli'
@@ -47,6 +48,5 @@ foreach ($d in $dirs) {
     $rows[$rel] = [Convert]::ToHexString($sha.ComputeHash($bytes)).ToLower()
   }
 }
-[void][IO.Directory]::CreateDirectory((Split-Path $stamp))
 [IO.File]::WriteAllText($part, (($rows.GetEnumerator() | ForEach-Object { "$($_.Value)`t$($_.Key)`r`n" }) -join ''))
 "stamp: $($rows.Count) source files hashed"

@@ -51,6 +51,7 @@ function BuildExplorerModel(const pDbPath: string; pSourceLinks: Boolean; const 
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   System.SysUtils, System.IOUtils, System.Math, DRagLint.Core.CliError, DRagLint.Index.Manifest, DRagLint.CLI.Common,
   DRagLint.CLI.HelpText, DRagLint.Explorer.Store, DRagLint.Explorer.Readme, DRagLint.Explorer.Overlay, DRagLint.Explorer.Share, DRagLint.Explorer.Areas, DRagLint.Explorer.Map,
   DRagLint.Explorer.Tour, DRagLint.Explorer.TourHtml, DRagLint.Explorer.Html, DRagLint.Explorer.Page,
@@ -239,8 +240,8 @@ begin
   if Result <> CExitOk then
     Exit;
   if not FileExists(pArgs.DbPath) then
-    Exit(Usage('no index at ' + pArgs.DbPath + (if pArgs.Project <> '' then ' -- run: drag-lint index --project ' +
-      pArgs.Project + ', or pass --db' else '')));
+    Exit(Usage('no index at ' + pArgs.DbPath + (if pArgs.Project <> '' then ' -- run: drag-lint ' +
+      RenewIndexArgs(pArgs.DbPath, nil, '', pArgs.Project) + ', or pass --db' else '')));
   if pArgs.WikiDir <> '' then
     Exit(WriteWiki(pArgs));
   if SameFileName(pArgs.OutFile, pArgs.DbPath) then

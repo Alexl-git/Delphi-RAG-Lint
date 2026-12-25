@@ -100,7 +100,7 @@ begin
     finally
       Entry.Free;
     end;
-    var Cli: string:= TFile.ReadAllText(TDLPaths.Repo('src\cli\DRagLint.CLI.pas'), TEncoding.ASCII);
+    var Cli: string:= TDLPaths.CliSource;
     FRec.Add('X-26: PrintMenuVerbHelp has no hard-coded verb text', not HardCoded(Cli));
     FRec.Add('X-26: PrintMenuVerbHelp calls the generated WriteVerbHelp', TRegEx.IsMatch(Cli, 'procedure PrintMenuVerbHelp\(.*?WriteVerbHelp\(AVerb\)', [roSingleLine, roIgnoreCase]));
     var Planted: string:= 'procedure PrintMenuVerbHelp(const AVerb: string);'#13#10'begin'#13#10'  Writeln(''  drag-lint menu-tree --project'');'#13#10'end;';

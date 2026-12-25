@@ -109,7 +109,6 @@ type
     FNextId: Int64;
     FLog: TPipeModLogProc;
     FHello: TJSONObject;
-    FOpen: Boolean;
     FClosed: Boolean;
     FSecrets: TArray<string>;
     function NextId: Int64;
@@ -177,7 +176,6 @@ type
     FReader: TPipeModBatchReader;
     FChain: TPipeModChain;
     FRows: Int64;
-    FReadId: Int64;
     procedure StartRead(pMax: Integer);
     procedure EndRead(const pMsg: TJSONObject);
     procedure Abandon;
@@ -394,7 +392,6 @@ type
     FLock: TCriticalSection;
     FItems: TQueue<TPipeModFrame>;
     FFull, FReady: THandle;
-    FEnded: Boolean;
     FError: string;
   public
     constructor Create;
@@ -567,7 +564,6 @@ procedure TFrameQueue.Finish(const pError: string);
 begin
   FLock.Enter;
   try
-    FEnded := True;
     FError := pError;
   finally
     FLock.Leave;
@@ -1435,7 +1431,6 @@ begin
   VMsg.AddPair(KEY_JOB, PmJobToJson(pJob));
   VReply := Request(VMsg, PM_T_OPENED, OPEN_MS);
   VReply.Free;
-  FOpen := True;
 end;
 
 procedure TPipeModSession.Close;
@@ -1544,7 +1539,6 @@ begin
     VRead.OrderBy := FLoad.OrderBy;
   VRead.SkipRows := FSkip;
   VRead.BatchRows := pMax;
-  FReadId := 0;
   VMsg := PmReadToJson(VRead, -1);
   VReply := FSession.Request(VMsg, PM_T_READ_BEGIN, FRAME_MS);
   try

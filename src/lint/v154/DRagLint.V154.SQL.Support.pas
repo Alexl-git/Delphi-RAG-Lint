@@ -220,7 +220,7 @@ begin
   for I:= 0 to ALoop.NamedChildCount - 1 do
   begin
     Node:= ALoop.NamedChild(I);
-    if Seen then Exit(TryStrToInt(SourceText(Node, ASrc), Last) and (Abs(Last - First) < SMALL_BOUND));
+    if Seen then Exit(TryStrToInt(SourceText(Node, ASrc), Last) and (Abs(Int64(Last) - First) < SMALL_BOUND));
     Seen:= MatchStr(Node.NodeType, ['kTo', 'kDownto']);
   end;
 end;

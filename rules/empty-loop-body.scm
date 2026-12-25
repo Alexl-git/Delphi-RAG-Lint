@@ -6,7 +6,9 @@
 ((for (kDo) @warn .))
 ; 2.7 CLAIMS27-A: 'do begin end;' is the same empty body. A comment inside the block is a named child,
 ; so a block that says why it is empty stays silent.
-((while (kDo) @warn . (block (kBegin) . (kEnd))))
+; 2.7 CLAIMS27-B: while Next(X) do begin end puts the work into the condition, as the repeat case below: silent.
+((while condition: (_) @cond (kDo) @warn . (block (kBegin) . (kEnd)))
+ (#not-match? @cond "[A-Za-z0-9_]\\("))
 ((for (kDo) @warn . (block (kBegin) . (kEnd))))
 ; repeat: 'repeat' is immediately followed by 'until' (no statements between).
 ; 2.1 TAILS21A: ONLY when the condition calls nothing. `repeat until X` with no

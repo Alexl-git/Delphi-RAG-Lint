@@ -6,7 +6,11 @@ unit DRagLint.Diagnostics.TextOrigin;
       or returns folded text, compared with a literal or another folded text of the same case;
     - when the literal is a command-line switch (`'--width'`);
     - when a value is told apart by a closed list of codes: compared in this unit with two or more different literals that
-      are all lower case or all upper case, and not read from a control, a dataset field, a file or the command line.
+      are all lower case or all upper case, and not read from a control, a dataset field, a file or the command line. The
+      result of a routine of this unit is such a value too (`Tok(I) = 'in'`, `Tok(I + 1) = 'exit'`),
+      unless that routine cuts a piece out of a text and does not fold it;
+    - when a text is compared with its own folded form (`S = S.ToLower` asks whether S is in lower case);
+    - in a test unit, which states the exact text it expects.
   Everything else is left to the rule: two variables, one literal alone, a literal in mixed case. }
 
 interface
@@ -55,6 +59,8 @@ type
     FSrc     : TBytes;
     FTypeLeaf: TTypeLeafFunc;
     FRead    : Boolean;
+    FIsTest  : Boolean;
+    FOwnNames: TDictionary<string, Boolean>;        { the routines this unit implements; known before the walk }
     FRoutines: TObjectList<TRoutine>;
     FByStart : TDictionary<Cardinal, TRoutine>;
     FByName  : TObjectDictionary<string, TList<TRoutine>>;
@@ -64,6 +70,7 @@ type
     function Low(const ANode: TTSNode): string;
     function Leaf(const ANode: TTSNode): string;
     procedure Read;
+    procedure NoteOwnNames(const ANode: TTSNode);
     procedure Walk(const ANode: TTSNode; ACurrent: TRoutine; AStack: TList<TRoutine>);
     procedure Declare(const ANode: TTSNode; ARoutine: TRoutine; AIsParam: Boolean);
     procedure NoteArgs(const ACall: TTSNode; AStack: TList<TRoutine>);
@@ -79,6 +86,7 @@ type
     function CasesOf(const ANode: TTSNode): TLetterCases;
     function FromOutside(const ANode: TTSNode): Boolean;
     function IsClosedCode(const AOperand, ALiteral: TTSNode): Boolean;
+    function IsOwnFold(const AFolded, APlain: TTSNode): Boolean;
   public
     /// <summary>Prepares the reader; no work is done before the first question.</summary>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
@@ -90,7 +98,7 @@ type
     /// <summary>Tells whether `ALeft = ARight` cannot differ from a comparison without letter case, or must not.</summary>
     /// <param name="ALeft">Left operand of the comparison.</param>
     /// <param name="ARight">Right operand of the comparison.</param>
-    /// <returns>True for one of the three shapes named at the top of this unit; False when nothing is known.</returns>
+    /// <returns>True for one of the shapes named at the top of this unit; False when nothing is known.</returns>
     function IsExactByDesign(const ALeft, ARight: TTSNode): Boolean;
   end;
 
@@ -99,6 +107,7 @@ implementation
 uses
   System.StrUtils
   , System.RegularExpressions
+  , DRagLint.Diagnostics.TestUnits
   ;
 
 const
@@ -110,6 +119,7 @@ const
   N_ROUTINE = 'defProc';
   N_BRACKETS = 'exprBrackets';
   RESULT_NAME = 'result';
+  CALL_KEY = '()';
   MIN_CODES = 2;
   LOWER_CALLS: array[0..2] of string = ('lowercase', 'ansilowercase', 'widelowercase');
   UPPER_CALLS: array[0..2] of string = ('uppercase', 'ansiuppercase', 'wideuppercase');
@@ -129,6 +139,9 @@ const
   { text typed, stored or sent by somebody else: a member that hands out such a text, or a call that reads it }
   OUTSIDE_TEXT = '(?i)\b(Text|Caption|AsString|AsWideString|AsAnsiString|AsVariant|DisplayText|EditText|EditValue|Value|ParamStr|' +
     'CmdLine|ReadString|ReadLn|ReadLine|ReadAllText|ReadToEnd|GetEnvironmentVariable|InputBox|Lines|Strings)\b';
+  { cuts a piece out of a longer text and keeps its letter case, unless the same routine folds it }
+  CUT_TEXT = '(?i)(\b(Copy|LeftStr|RightStr|MidStr)\s*\(|\.(SubString|Split)\b)';
+  FOLDS_TEXT = '(?i)\b(\w*(Lower|Upper)Case|To(Lower|Upper)\w*)\b';
   SWITCH_LITERAL = '^''-{1,2}[a-z][a-z0-9]*(-[a-z0-9]+)*''$';
 
 constructor TTextOrigin.TRoutine.Create(const ANode: TTSNode);
@@ -176,10 +189,12 @@ begin
   FByName:= TObjectDictionary<string, TList<TRoutine>>.Create([doOwnsValues]);
   FCodes:= TObjectDictionary<string, TCodes>.Create([doOwnsValues]);
   FBusy:= TDictionary<string, TLetterCases>.Create;
+  FOwnNames:= TDictionary<string, Boolean>.Create;
 end;
 
 destructor TTextOrigin.Destroy;
 begin
+  FOwnNames.Free;
   FBusy.Free;
   FCodes.Free;
   FByName.Free;
@@ -208,10 +223,28 @@ begin
   Result:= if ANode.NodeType = N_IDENT then Low(ANode) else '';
 end;
 
+procedure TTextOrigin.NoteOwnNames(const ANode: TTSNode);
+begin
+  if ANode.IsNull then Exit;
+  if ANode.NodeType = N_ROUTINE then
+  begin
+    var LHeader: TTSNode:= ANode.ChildByField('header');
+    if not LHeader.IsNull then
+    begin
+      var LName: string:= Low(LHeader.ChildByField('name'));
+      FOwnNames.AddOrSetValue(Copy(LName, LastDelimiter('.', LName) + 1, MaxInt), True);
+    end;
+  end;
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do NoteOwnNames(ANode.NamedChild(I));
+end;
+
 procedure TTextOrigin.Read;
 begin
   if FRead then Exit;
   FRead:= True;
+  FIsTest:= IsTestSource(TEncoding.UTF8.GetString(FSrc));
+  if FIsTest then Exit;
+  NoteOwnNames(FRoot);
   var LStack: TList<TRoutine>:= TList<TRoutine>.Create;
   try
     Walk(FRoot, nil, LStack);
@@ -356,6 +389,12 @@ begin
     var LRoutine: TRoutine:= DeclaredIn(AOperand);
     Exit(Low(AOperand) + '@' + (if Assigned(LRoutine) then UIntToStr(LRoutine.Node.StartByte) else ''));
   end;
+  if AOperand.NodeType = N_CALL then
+  begin
+    { the result of a routine of this unit, whatever it is asked for }
+    var LCallee: string:= Leaf(AOperand.ChildByField('entity'));
+    Exit(if FOwnNames.ContainsKey(LCallee) then LCallee + CALL_KEY else '');
+  end;
   if AOperand.NodeType <> N_DOT then Exit;
   if Assigned(FTypeLeaf) and FTypeLeaf(AOperand.ChildByField('lhs'), LOwner) and (LOwner <> '') then
     Exit(LOwner.ToLower + '.' + Low(AOperand.ChildByField('rhs')));
@@ -493,15 +532,26 @@ begin
     Result:= CasesOf(ANode.ChildByField('lhs')) * CasesOf(ANode.ChildByField('rhs'));
 end;
 
-{ True when the operand, or something assigned to the variable it names, reads text the program did not make. }
+{ True when the operand, something assigned to the variable it names, or the routine of this unit it calls reads text the
+  program did not make, or when that routine cuts a piece out of a text and leaves its letter case as it was. }
 function TTextOrigin.FromOutside(const ANode: TTSNode): Boolean;
+var
+  LSame: TList<TRoutine>;
 begin
-  Result:= TRegEx.IsMatch(Text(ANode), OUTSIDE_TEXT);
+  var LOutside: TRegEx:= TRegEx.Create(OUTSIDE_TEXT);
+  var LCuts: TRegEx:= TRegEx.Create(CUT_TEXT);
+  var LFolds: TRegEx:= TRegEx.Create(FOLDS_TEXT);
+  Result:= LOutside.IsMatch(Text(ANode));
+  if (not Result) and (ANode.NodeType = N_CALL) and FByName.TryGetValue(Leaf(ANode.ChildByField('entity')), LSame) then
+    for var LCallee: TRoutine in LSame do
+    begin
+      var LBody: string:= Text(LCallee.Node);
+      if LOutside.IsMatch(LBody) or (LCuts.IsMatch(LBody) and not LFolds.IsMatch(LBody)) then Exit(True);
+    end;
   if Result or (ANode.NodeType <> N_IDENT) then Exit;
   var LRoutine: TRoutine:= DeclaredIn(ANode);
   if not Assigned(LRoutine) then Exit;
   var LName: string:= Low(ANode);
-  var LOutside: TRegEx:= TRegEx.Create(OUTSIDE_TEXT);
   for var LWrite: TTSNode in LRoutine.Writes do
   begin
     var LTarget: TTSNode:= LWrite.ChildByField('lhs');
@@ -520,10 +570,29 @@ begin
     and not FromOutside(AOperand);
 end;
 
+{ `S.ToLower = S`, `LowerCase(S) = S`: asks whether S is folded already; SameText would always say yes. }
+function TTextOrigin.IsOwnFold(const AFolded, APlain: TTSNode): Boolean;
+begin
+  Result:= False;
+  var LName: string:= Low(APlain);
+  var LNode: TTSNode:= AFolded;
+  if LNode.NodeType = N_CALL then
+  begin
+    var LArgs: TTSNode:= LNode.ChildByField('args');
+    LNode:= LNode.ChildByField('entity');
+    if MatchStr(Low(LNode), LOWER_CALLS) or MatchStr(Low(LNode), UPPER_CALLS) then
+      Exit((not LArgs.IsNull) and (LArgs.NamedChildCount = 1) and (Low(LArgs.NamedChild(0)) = LName));
+  end;
+  if LNode.NodeType = N_DOT then
+    Result:= (MatchStr(Leaf(LNode), LOWER_MEMBERS) or MatchStr(Leaf(LNode), UPPER_MEMBERS)) and (Low(LNode.ChildByField('lhs')) = LName);
+end;
+
 function TTextOrigin.IsExactByDesign(const ALeft, ARight: TTSNode): Boolean;
 begin
   Read;
-  Result:= (CasesOf(ALeft) * CasesOf(ARight) <> []) or IsClosedCode(ALeft, ARight) or IsClosedCode(ARight, ALeft);
+  if FIsTest then Exit(True);
+  Result:= (CasesOf(ALeft) * CasesOf(ARight) <> []) or IsClosedCode(ALeft, ARight) or IsClosedCode(ARight, ALeft)
+    or IsOwnFold(ALeft, ARight) or IsOwnFold(ARight, ALeft);
 end;
 
 end.

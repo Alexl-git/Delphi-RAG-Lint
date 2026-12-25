@@ -412,6 +412,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function InheritedTarget(const AStmt: TTSNode; out AArgs: TTSNode): string;
+    /// <summary>The lower-case target of a statement Result:= inherited Name(Args).</summary>
+    /// <param name="AStmt">The statement node.</param>
+    /// <param name="AArgs">The argument node of the inherited call; a null node when it has none.</param>
+    /// <returns>The name; '?' for every other statement.</returns>
+    function InheritedResult(const AStmt: TTSNode; out AArgs: TTSNode): string;
     /// <param name="ABody"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <returns><!-- drag-lint:auto -->TList&lt;TTSNode&gt; -- Observed:
     /// TList&lt;TTSNode&gt;.Create.</returns>
@@ -1239,6 +1244,24 @@ begin
   if Inh.NamedChildCount > 1 then Result:= LowerText(Inh.NamedChild(1));
 end;
 
+{ 2.7: the target of `Result:= inherited Name(Args)`, the function form of an override that only forwards;
+  '?' for every other statement. }
+function TExcRun.InheritedResult(const AStmt: TTSNode; out AArgs: TTSNode): string;
+begin
+  Result:= '?';
+  AArgs:= Default(TTSNode);
+  var Assign: TTSNode:= AStmt;
+  if (Assign.NodeType = 'statement') and (Assign.NamedChildCount = 1) then Assign:= Assign.NamedChild(0);
+  if (Assign.NodeType <> 'assignment') or (LowerText(Assign.ChildByField('lhs')) <> 'result') then Exit;
+  var Inh: TTSNode:= Assign.ChildByField('rhs');
+  if Inh.NodeType = 'exprCall' then
+  begin
+    AArgs:= Inh.ChildByField('args');
+    Inh:= Inh.ChildByField('entity');
+  end;
+  if (Inh.NodeType = 'inherited') and (Inh.NamedChildCount > 1) then Result:= LowerText(Inh.NamedChild(1));
+end;
+
 { ------------------------------------------------------ ancestry questions }
 
 function TExcRun.StoreDescends(const AClassOrig, AAncOrig: string): Boolean;
@@ -1713,6 +1736,7 @@ begin
   try
     if Stmts.Count <> 1 then Exit;
     Tgt:= InheritedTarget(Stmts[0], Args);
+    if Tgt = '?' then Tgt:= InheritedResult(Stmts[0], Args);
     if Tgt = '?' then Exit;
     if (Tgt <> '') and (Tgt <> AInfo.Name) then Exit;
     Forward:= True;

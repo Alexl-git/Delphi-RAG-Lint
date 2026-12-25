@@ -227,11 +227,18 @@ function AddRowCluster(pSb: TStringBuilder; const pCid, pNid, pTitle, pSubtitle:
 /// </remarks>
 function DotRun(const pDotExe, pDotFile, pSvg, pPlain, pPng, pPdf: string): TArray<string>;  // dl:ok unused-public-symbol@5662 -- REVIEWED 2026-11-29 REVFIX: a test seam, called from tests\charts\ChartsTests.CoreDot.pas (the two seams have 5 call sites there, found by text search); lint-all reads only the CLI project DB, which does not index tests\charts, so the callers are invisible to it -- an index-scope gap, not dead code
 
+/// <summary>The file base name of a chart, cut when the chart's files would not fit into DOT_MAX_PATH in this folder.</summary>
+/// <param name="pOutDir">Output folder.</param>
+/// <param name="pBase">The wanted base name.</param>
+/// <returns>pBase when it fits, else its start and a hash of the whole name. Also pBase when the folder leaves no room for
+/// that: DotRun then says that the path is too long.</returns>
+function FittingBaseName(const pOutDir, pBase: string): string;  // dl:ok unused-public-symbol@105b -- REVIEWED 2026-12-25 INT27: called by the test DLT.T2c1.ChartFileName, which this index does not hold
+
 /// <summary>Writes the DOT text and lays it out once into four sibling files.</summary>
 /// <param name="pDotExe">The resolved dot.exe.</param>
 /// <param name="pDotText">The graph; line ends normalised to CRLF, written UTF-8 without BOM.</param>
 /// <param name="pOutDir">Output folder; created when missing.</param>
-/// <param name="pBase">File base name: &lt;base&gt;.dot/.svg/.plain/.png/.pdf.</param>
+/// <param name="pBase">File base name: &lt;base&gt;.dot/.svg/.plain/.png/.pdf; shortened by FittingBaseName when the paths would be too long.</param>
 /// <param name="pMessages">dot's messages (see DotRun).</param>
 /// <returns>The five paths and the SVG anchor count.</returns>
 /// <exception cref="EChartsDot">As DotRun.</exception>
@@ -337,7 +344,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
-  Winapi.Windows, System.IOUtils, System.RegularExpressions, System.Character, System.StrUtils, System.Math,
+  Winapi.Windows, System.IOUtils, System.RegularExpressions, System.Character, System.StrUtils, System.Math, System.Hash,
   System.Generics.Collections, DRagLint.Charts.Text, DRagLint.Charts.Process;
 
 const
@@ -367,6 +374,8 @@ const
   STAGGER_MAX_LEVELS = 4;
   FANOUT_MIN_LEAVES = 6;
   TRY_SUFFIX = '.try';
+  LONGEST_EXT = '.plain';
+  MIN_BASE_START = 8;  // characters of the name that must stay readable before the hash
   RE_EDGE_START = '^\s*(?:\w+|"[^"]*")(?::(?:\w+|"[^"]*"))?\s*(?:->|--)';
   RE_EDGE_LINE = '^\s*(\w+|"[^"]*")(?::(?:\w+|"[^"]*"))?\s*->\s*(\w+|"[^"]*")(?::(?:\w+|"[^"]*"))?\s*(\[.*\])?\s*;?\s*$';
   RE_MINLEN = '\bminlen\s*=';
@@ -578,15 +587,27 @@ begin
   end;
 end;
 
+function FittingBaseName(const pOutDir, pBase: string): string;
+begin
+  Result:= pBase;
+  var Room:= DOT_MAX_PATH - Length(TPath.Combine(ExpandFileName(pOutDir), TRY_SUFFIX + LONGEST_EXT));
+  if Length(pBase) <= Room then
+    Exit;
+  var Mark:= '_' + THashFNV1a32.GetHashString(pBase);
+  if Room - Length(Mark) >= MIN_BASE_START then
+    Result:= pBase.Substring(0, Room - Length(Mark)) + Mark;
+end;
+
 function DotLayout(const pDotExe, pDotText, pOutDir, pBase: string; out pMessages: TArray<string>): TDotLayout;
 begin
   UseDotFontCache(pDotExe, '');
   TryCreateFolder(pOutDir);
-  Result.Dot:= TPath.Combine(pOutDir, pBase + '.dot');
-  Result.Svg:= TPath.Combine(pOutDir, pBase + '.svg');
-  Result.Plain:= TPath.Combine(pOutDir, pBase + '.plain');
-  Result.Png:= TPath.Combine(pOutDir, pBase + '.png');
-  Result.Pdf:= TPath.Combine(pOutDir, pBase + '.pdf');
+  var Base:= FittingBaseName(pOutDir, pBase);
+  Result.Dot:= TPath.Combine(pOutDir, Base + '.dot');
+  Result.Svg:= TPath.Combine(pOutDir, Base + '.svg');
+  Result.Plain:= TPath.Combine(pOutDir, Base + '.plain');
+  Result.Png:= TPath.Combine(pOutDir, Base + '.png');
+  Result.Pdf:= TPath.Combine(pOutDir, Base + '.pdf');
   var Crlf:= pDotText.Replace(#13#10, #10).Replace(#10, #13#10);
   TFile.WriteAllBytes(Result.Dot, TEncoding.UTF8.GetBytes(Crlf));
   pMessages:= DotRun(pDotExe, Result.Dot, Result.Svg, Result.Plain, Result.Png, Result.Pdf);
@@ -596,7 +617,7 @@ begin
     var Drawn:= Crlf;
     var DW:= W;
     var DH:= H;
-    var TryBase:= TPath.Combine(pOutDir, pBase + TRY_SUFFIX);
+    var TryBase:= TPath.Combine(pOutDir, Base + TRY_SUFFIX);
     { the flip: kept when clearly narrower, or (S1) when the original is over 2:1 and the flip reaches 2:1 or
       is nearer square }
     var Flipped:= FlippedRankDir(Crlf);

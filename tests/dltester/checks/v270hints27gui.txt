@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV270Hints27GuiTest.ConfigTool
+TDLTV270Hints27GuiTest.Console
+TDLTV270Hints27GuiTest.ConvRulesEditor
+TDLTV270Hints27GuiTest.FieldRepo
+TDLTV270Hints27GuiTest.FieldRepoStd
+TDLTV270Hints27GuiTest.NoConsole_ShowsMessageBox
+TDLTV270Hints27GuiTest.ProjectSetup
+TDLTV270Hints27GuiTest.UriHandler
+TDLTV270Hints27GuiTest.ViewHost

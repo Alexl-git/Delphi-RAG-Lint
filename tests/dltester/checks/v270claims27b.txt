@@ -1,0 +1,38 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV270Claims27BTest.IndexedLintFindsTheClaims
+TDLTV270Claims27BTest.LibraryLintFindsTheClaims
+TDLTV270Claims27BTest.PlainLintFindsTheClaims
+TDLTV270Claims27BTest.TableAndMarksAgree
+@TLineDeleteTest.FixKeepsOtherCode
+	.case-same-branches
+	.code-after-exit
+	.commented-out-code
+	.consecutive-declaration-section
+	.discarded-effect-free-result
+	.double-dictionary-lookup
+	.duplicate-exception-handler
+	.empty-declaration-section
+	.empty-finally
+	.inherited-without-ancestor
+	.legacy-initialization-section
+	.needless-exit
+	.outputdebugstring
+	.overwrite-before-read
+	.redundant-continue-exit
+	.redundant-field-init
+	.self-assignment
+	.superfluous-semicolon
+	.trivial-accessor
+	.unneeded-forward-declaration
+	.unused-global
+	.unused-local
+	.unused-private-member
+	.write-only-local
+TLineDeleteTest.RefusalSaysWhy
+@TUsesReportStemTest.Stem
+	.dotted unit
+	.file
+	.one slash
+	.several slashes
+	.slashes only

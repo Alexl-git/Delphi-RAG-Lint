@@ -43,6 +43,11 @@ function SqlRows(const pText, pFile: string; out pSet: TDLResultSet): Boolean;
 /// <returns>The full name; '' when the position binds no symbol of the index.</returns>
 function BoundSymbol(const pText: string): string;
 
+/// <summary>The databases that hold a file.</summary>
+/// <param name="pText">The answer of <c>resolve-dbs --in F --json</c>.</param>
+/// <returns>Every path of the array, in the engine's order; nil when the manifest names none.</returns>
+function ResolvedDbs(const pText: string): TArray<string>;
+
 /// <summary>The project a database belongs to.</summary>
 /// <param name="pDb">The database, <c>folder\_D-RAG\Name.sqlite</c>.</param>
 /// <returns><c>folder\Name.dproj</c>, else .dpk or .dpr, whichever exists; '' when none does.</returns>
@@ -54,6 +59,12 @@ function ProjectOfDb(const pDb: string): string;
 /// is none, or when that folder has several (a guess would show another project's answers).</returns>
 /// <remarks>For a file the engine's manifest does not name.</remarks>
 function DbNear(const pFile: string): string;
+
+/// <summary>Where a name stands in a source line, for a caller that knows the line and the word but no column.</summary>
+/// <param name="pText">The line.</param>
+/// <param name="pWord">The name, in any case.</param>
+/// <returns>The 1-based column of its first use as a whole word; 0 = not in the line.</returns>
+function ColumnOfWord(const pText, pWord: string): Integer;
 
 implementation
 
@@ -213,6 +224,21 @@ begin
   end;
 end;
 
+function ResolvedDbs(const pText: string): TArray<string>;
+var
+  Doc, Item: TJSONValue;
+begin
+  Result := nil;
+  Doc := TJSONObject.ParseJSONValue(JsonArrayIn(pText));
+  try
+    if Doc is TJSONArray then
+      for Item in TJSONArray(Doc) do
+        Result := Result + [Item.Value];
+  finally
+    Doc.Free;
+  end;
+end;
+
 function ProjectOfDb(const pDb: string): string;
 var
   Base, Extension: string;
@@ -246,6 +272,26 @@ begin
   end;
   if Found > 1 then
     Result := '';
+end;
+
+function ColumnOfWord(const pText, pWord: string): Integer;
+const
+  NAME_CHARS = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
+var
+  At: Integer;
+  Text: string;
+begin
+  Result := 0;
+  if pWord = '' then
+    Exit;
+  Text := ' ' + pText.ToLower + ' ';
+  At := Pos(pWord.ToLower, Text);
+  while At > 0 do
+  begin
+    if not CharInSet(Text[At - 1], NAME_CHARS) and not CharInSet(Text[At + Length(pWord)], NAME_CHARS) then
+      Exit(At - 1);
+    At := Pos(pWord.ToLower, Text, At + 1);
+  end;
 end;
 
 end.

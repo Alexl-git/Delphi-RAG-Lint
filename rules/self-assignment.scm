@@ -31,3 +31,5 @@
   (#eq? @l @r)
   (#match? @m "^F[A-Z]")
   (#not-match? @l "[(]"))
+; 'FCount := Self.FCount' stays silent on purpose: inside 'with Source do' it copies a field from Self (all 24 such lines
+; of the VCL are of that kind, 2.7 CLAIMS27-B).

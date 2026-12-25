@@ -34,8 +34,8 @@ type
     [Test] procedure Gui_GraphPageOpensInTheTab;
     /// <summary>Without the WebView2 runtime the chart opens in the browser.</summary>
     [Test] procedure Gui_NoRuntimeFallsBackToTheBrowser;
-    /// <summary>Two consoles on two desktops both show their chart (one WebView2 folder for all: the second failed, 10 of 10).</summary>
-    [Test] procedure Gui_TwoDesktopsTwoCharts;
+    /// <summary>Two consoles at the same time both show their chart; two desktops are the business of area v270viewer27.</summary>
+    [Test] procedure Gui_TwoConsolesTwoCharts;
     /// <summary>A viewer that ends after it docked, before it showed the page, does not lose the chart: the browser gets it.</summary>
     [Test] procedure Gui_FailedWebViewFallsBackToTheBrowser;
     /// <summary>--show of a command that writes runs nothing; the line and the reason are shown.</summary>
@@ -135,7 +135,7 @@ var
 begin
   try
     Args := ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch(pName + '.json'), '--project', FProject,
-      '--view-host', FView, '--open-log', Scratch(pName + '.log'), '--save-to', Scratch(pName + '.svg')];
+      '--view-host', FView, '--open-log', Scratch(pName + '.log'), '--save-to', Scratch(pName + '.svg'), '--new-window'];
     if pShow <> '' then
       Args := Args + ['--show', pShow];
     TDLGuiApp.OnOwnDesktop(
@@ -149,7 +149,7 @@ begin
         end;
       end);
   finally
-    pBody.Free;
+    pBody.Free;  // dl:ok free-of-parameter@447c -- REVIEWED 2026-12-25 CONSOLE27: the method is given the closure to run and to drop
   end;
 end;
 
@@ -257,7 +257,7 @@ begin
   end;
 end;
 
-procedure TDLTV270Console27ChartsTest.Gui_TwoDesktopsTwoCharts;
+procedure TDLTV270Console27ChartsTest.Gui_TwoConsolesTwoCharts;
 begin
   Drive('desk1', ASK, TBody.Create(
     procedure(First: TDLGuiApp)

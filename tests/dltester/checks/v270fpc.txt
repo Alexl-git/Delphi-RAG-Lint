@@ -1,0 +1,39 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV270FpcRulesTest.CodeAfterMultiLineTextStillReports
+	.hklm
+	.label
+	.nullcompare
+	.rsa
+	.rtti
+	.threadloop
+	.tickcount
+	.unsorted
+TDLV270FpcRulesTest.EnumWithLargestValueHasNoTypeInfo
+TDLV270FpcRulesTest.FailingRuleIsNamedAndOthersReport
+TDLV270FpcRulesTest.FailingRuleKeepsItsGroup
+TDLV270FpcRulesTest.FetchThroughOutParameter
+@TDLV270FpcRulesTest.LiteralsAtTheEndsOfTheirType
+	.consts
+	.counter
+	.enum
+	.loop
+	.stack
+TDLV270FpcRulesTest.MarkerOfLintAllRuleIsLeftToLintAll
+@TDLV270FpcRulesTest.MultiLineTextIsNotCode
+	.hklm
+	.label
+	.nullcompare
+	.order
+	.rsa
+	.rtti
+	.threadloop
+	.threadvar
+	.tickcount
+	.unsorted
+TDLV270FpcRulesTest.RepeatedLiteralInProductUnit
+TDLV270FpcRulesTest.RepeatedLiteralInTestUnit
+TDLV270FpcRulesTest.SqlConstantAndCallersKeepInjections
+TDLV270FpcRulesTest.SqlConstantIsNoInput
+TDLV270FpcRulesTest.StringComparisonExactByDesign
+TDLV270FpcRulesTest.StringComparisonInTestUnit

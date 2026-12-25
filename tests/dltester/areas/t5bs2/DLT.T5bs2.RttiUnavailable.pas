@@ -138,8 +138,7 @@ begin
     FRec.Add('RUN 2 plain lint-all: the rule is ON by default (1.67 DEFAULTS167), exactly the RUN 1 findings', (Length(Off) = Length(Hits)) and (Length(Off) >= 1) and (OffGot = Want),
       Format('%d vs %d finding(s); got [%s]', [Length(Off), Length(Hits), OffGot]));
 
-    var CliPas: string:= TDLPaths.Repo('src\cli\DRagLint.CLI.pas');
-    if TFile.Exists(CliPas) and TFile.ReadAllText(CliPas).Contains('''' + CRule + '''') then
+    if TDLPaths.CliSource.Contains('''' + CRule + '''') then
     begin
       var OnE: TArray<TTwinFind>:= RuleFindings(Fx, ['--db', Db, '--library-db', 'none', '--enable', CRule]);
       FRec.Add('RUN 3 --enable turns it on (same findings as --rule)', Length(OnE) = Length(Hits), Format('%d vs %d', [Length(OnE), Length(Hits)]));

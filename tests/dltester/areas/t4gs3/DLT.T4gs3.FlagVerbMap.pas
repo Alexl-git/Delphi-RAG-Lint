@@ -1025,11 +1025,24 @@ begin
   end;
 end;
 
+{ DRagLint.CLI.pas with the units its verbs were moved to in 2.7. A planted copy that stands alone is read alone. }
+function VerbSource(const pCliPath: string): string;
+const
+  VERB_UNITS: array[0..6] of string = ('Support', 'QueryVerbs', 'IndexRun', 'LintRun', 'UsesVerbs', 'DocVerbs', 'OtherVerbs');
+begin
+  Result:= TFile.ReadAllText(pCliPath);
+  for var Part: string in VERB_UNITS do
+  begin
+    var Moved: string:= ChangeFileExt(pCliPath, '.' + Part + '.pas');
+    if TFile.Exists(Moved) then Result:= Result + LF + TFile.ReadAllText(Moved);
+  end;
+end;
+
 class function TT4gFlagVerbMap.VerbSubcommandMap(const pCliPath: string): TT4gVerbSubMap;
 begin
   Result:= TT4gVerbSubMap.Create;
   try
-    var Lx: TT4gProjections:= Lex(TFile.ReadAllText(pCliPath));
+    var Lx: TT4gProjections:= Lex(VerbSource(pCliPath));
     var Res: TT4gResolved:= ResolveConditionals(Lx.NoComments, Lx.Code);
     var SubRx: TRegEx:= TRegEx.Create('(?:\bAArgs|(?<![A-Za-z0-9_.])Args)\.SubCommand\s*(?:=|<>)\s*''([a-z0-9][a-z0-9-]*)''');
     var Body: TRegEx:= TRegEx.Create(BODY_RX, [roIgnoreCase]);

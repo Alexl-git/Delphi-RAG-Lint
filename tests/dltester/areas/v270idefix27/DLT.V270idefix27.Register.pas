@@ -46,8 +46,19 @@ type
     [Test] procedure BrokenFileIsRefusedUntouched;
     /// <summary>No manifest: layout v2 creates the roaming one, layout v1 says that none was found and writes nothing.</summary>
     [Test] procedure NoManifestAtAll;
+    /// <summary>Layout v2, no manifest of its own, a drag-lint.json in the folder beside the engine's (an older version unpacked there):
+    /// the engine never reads that file, so it stays as it is and the roaming manifest is created.</summary>
+    [Test] procedure ANeighbourFolderIsLeftAlone;
+    /// <summary>A .drag-lint.json above the project with its own "indexes" is what the engine takes the sections from: the section goes
+    /// there, once, and the machine's manifest stays as it is. Without "indexes" it changes nothing.</summary>
+    [Test] procedure AProjectSideListGetsTheSection;
+    /// <summary>The mirror beside the engine's manifest lists the project already: only the engine's own gets the section.</summary>
+    [Test] procedure AMirrorGetsNoSecondSection;
     /// <summary>One of two manifest copies cannot take the section: neither is written and the text names the bad one.</summary>
     [Test] procedure OneBadCopyKeepsBoth;
+    /// <summary>The engine exe, with and without --json: 1 for a missing project file, for no manifest and for two owners, 2 for a
+    /// manifest that is not JSON, 0 for a registration and for a project already registered.</summary>
+    [Test] procedure TheExitCodeIsTheSameWithJson;
   end;
 
 implementation
@@ -56,7 +67,9 @@ uses
   Winapi.Windows,  { before SysUtils, whose GetEnvironmentVariable is meant }
   System.SysUtils,
   System.IOUtils,
-  DRagLint.Index.Manifest;
+  DRagLint.Index.Manifest,
+  DLT.Paths,
+  DLT.Process;
 
 const
   APPDATA_ENV = 'APPDATA';
@@ -153,6 +166,54 @@ begin
   Assert.Contains(TFile.ReadAllText(TPath.Combine(FRoot, 'roaming\drag-lint\' + MANIFEST_NAME)), 'App.dproj');
 end;
 
+procedure TDLV270Idefix27RegisterTest.ANeighbourFolderIsLeftAlone;
+const
+  OLD_TEXT = '{"indexes":{"sections":[]}}';
+begin
+  SetEnvironmentVariable(PChar(TInstalledLayout.MANIFEST_ENV), nil);
+  SetEnvironmentVariable(PChar(TInstalledLayout.LAYOUT_ENV), 'v2');
+  var OldFile: string:= TPath.Combine(FRoot, 'older-version\' + MANIFEST_NAME);
+  TDirectory.CreateDirectory(TPath.GetDirectoryName(OldFile));
+  TFile.WriteAllText(OldFile, OLD_TEXT, TEncoding.ASCII);
+  var Res: TRegisterResult:= Register(True);
+  Assert.AreEqual(Ord(roAdded), Ord(Res.Outcome), Res.Message);
+  Assert.AreEqual(OLD_TEXT, TFile.ReadAllText(OldFile), 'the neighbour is not written');
+  Assert.AreEqual(OldFile, string.Join('|', Res.NotRead), 'the neighbour is named');
+  Assert.AreEqual(TInstalledLayout.AppDataManifestFor(TPath.Combine(FRoot, 'roaming')), string.Join('|', Res.Written), 'the file it reads is named');
+  Assert.AreEqual(Ord(roAlreadyOwned), Ord(Register(True).Outcome), 'the engine reads what was written');
+end;
+
+procedure TDLV270Idefix27RegisterTest.AProjectSideListGetsTheSection;
+const
+  GLOBAL_TEXT = '{"indexes":{"sections":[]}}';
+begin
+  var LocalFile: string:= TPath.Combine(FRoot, TManifestIO.LOCAL_CONFIG_NAME);
+  TFile.WriteAllText(FManifest, GLOBAL_TEXT, TEncoding.ASCII);
+  TFile.WriteAllText(LocalFile, GLOBAL_TEXT, TEncoding.ASCII);
+  var Res: TRegisterResult:= Register(True);
+  Assert.AreEqual(LocalFile, string.Join('|', Res.Written), Res.Message);
+  Assert.AreEqual(GLOBAL_TEXT, TFile.ReadAllText(FManifest), 'not read here, not written');
+  Assert.AreEqual(Ord(roAlreadyOwned), Ord(Register(True).Outcome), 'a repeat adds nothing');
+  TFile.WriteAllText(LocalFile, '{"settings":{}}', TEncoding.ASCII);
+  Assert.AreEqual(FManifest, string.Join('|', Register(True).Written), 'settings only: the machine manifest');
+end;
+
+procedure TDLV270Idefix27RegisterTest.AMirrorGetsNoSecondSection;
+begin
+  SetEnvironmentVariable(PChar(TInstalledLayout.MANIFEST_ENV), nil);
+  SetEnvironmentVariable(PChar(TInstalledLayout.LAYOUT_ENV), 'v1');
+  var Own: string:= TPath.Combine(FRoot, 'engine\' + MANIFEST_NAME);
+  var Mirror: string:= TPath.Combine(FRoot, 'plugin\' + MANIFEST_NAME);
+  TDirectory.CreateDirectory(TPath.GetDirectoryName(Mirror));
+  TFile.WriteAllText(Own, '{}', TEncoding.ASCII);
+  TFile.WriteAllText(Mirror, '{}', TEncoding.ASCII);
+  Assert.AreEqual(Own + '|' + Mirror, string.Join('|', Register(True).Written));
+  var MirrorText: string:= TFile.ReadAllText(Mirror);
+  TFile.WriteAllText(Own, '{}', TEncoding.ASCII);
+  Assert.AreEqual(Own, string.Join('|', Register(True).Written));
+  Assert.AreEqual(MirrorText, TFile.ReadAllText(Mirror));
+end;
+
 procedure TDLV270Idefix27RegisterTest.OneBadCopyKeepsBoth;
 const
   GOOD = '{"settings":{}}';
@@ -170,6 +231,37 @@ begin
   Assert.Contains(Res.Message, BadFile);
   Assert.AreEqual(GOOD, TFile.ReadAllText(GoodFile));
   Assert.AreEqual(BAD, TFile.ReadAllText(BadFile));
+end;
+
+procedure TDLV270Idefix27RegisterTest.TheExitCodeIsTheSameWithJson;
+const
+  EXIT_REFUSED = 1;
+  EXIT_UNPARSED = 2;
+
+  procedure Expect(const pCase, pProject: string; pCode: Cardinal);
+  begin
+    for var Format: string in ['', '--json'] do
+    begin
+      var Args: TArray<string>:= ['register-project', pProject];
+      if Format <> '' then Args:= Args + [Format];
+      var Res: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, Args, FRoot);
+      Assert.AreEqual(pCode, Cardinal(Res.ExitCode), pCase + ' ' + Format + ': ' + Res.StdOut + Res.StdErr);
+    end;
+  end;
+
+begin
+  Assert.AreEqual(EXIT_REFUSED, RegisterExitCode(roNoManifest), 'no manifest');
+  Expect('named manifest missing', FProject, EXIT_UNPARSED);
+  TFile.WriteAllText(FManifest, '{', TEncoding.ASCII);
+  Expect('not JSON', FProject, EXIT_UNPARSED);
+  TFile.WriteAllText(FManifest, '{}', TEncoding.ASCII);
+  Expect('no project file', TPath.Combine(FRoot, 'Missing.dproj'), EXIT_REFUSED);
+  Expect('would register', FProject, 0);
+  Assert.AreEqual(Ord(roAdded), Ord(Register(True).Outcome));
+  Expect('already registered', FProject, 0);
+  TFile.WriteAllText(FManifest, '{"indexes":{"sections":[{"name":"A","include":["App.dproj"]},{"name":"B","include":["App.dproj"]}]}}',
+    TEncoding.ASCII);
+  Expect('two owners', FProject, EXIT_REFUSED);
 end;
 
 initialization
