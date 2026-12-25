@@ -41,6 +41,8 @@ type
     /// <summary>The server gets its own pipes only. With a foreign one it would keep a command that runs beside it from ever
     /// ending: the reader waits for the last write end to close.</summary>
     [Test] procedure Start_HandsOverNoForeignPipe;
+    /// <summary>The window stands in the drag-lint menu and under View > Tool Windows, and a stale item of an earlier install goes.</summary>
+    [Test] procedure Menu_HasBothItems;
   end;
 
   /// <summary>The launched console: Current file tab, Calls page, real engine.</summary>
@@ -314,6 +316,14 @@ begin
     Client.Free;
     CloseHandle(ReadEnd);
   end;
+end;
+
+procedure TDLTV280CallView28ClientTest.Menu_HasBothItems;
+begin
+  var Editor:= TFile.ReadAllText(TDLPaths.Repo('src\delphi-plugin\DragLint.Plugin.Editor.pas'));
+  Assert.Contains(Editor, 'AddWrappedItem(RootMenu, ''drag-lint Callers (dockable)'', InvokeCallView);');
+  Assert.Contains(Editor, 'GCallViewToolWinItem.Caption:= ''drag-lint Callers'';');
+  Assert.Contains(Editor, 'RemoveChildrenByCaption(ToolWin, ''drag-lint Callers'');');
 end;
 
 { TDLTV280CallView28ConsoleTest }

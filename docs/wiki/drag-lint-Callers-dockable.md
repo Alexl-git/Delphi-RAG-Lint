@@ -40,6 +40,7 @@ index could not tie to one routine. A list shows 200 rows; its title counts all 
 | ... is not indexed | the file is in no index, or not in the one of the project. That says nothing about its callers |
 | ...: 3 symbols have this name | the place does not say which one. Click the one you mean |
 | This file changed after the index was built | rows and lines of this file can be old |
+| An older drag-lint built this index | it lacks links that later versions find, so "none found" proves nothing there. Index the project again |
 | The editor holds text that is not saved | the index does not know it yet |
 | 12 files changed after the index was built | the same for the project; index it again |
 

@@ -303,6 +303,11 @@ begin
   Pass(CALL_VIEW_REST_MS);
   FEngine.Answer('callView', MIDDLE.Replace('"unsaved":false', '"unsaved":true'));
   Assert.Contains(FSession.Notice, 'not saved');
+  Assert.DoesNotContain(FSession.Notice, 'older drag-lint', 'control');
+  FSession.MoveTo(FILE_A, 34, 1);
+  Pass(CALL_VIEW_REST_MS);
+  FEngine.Answer('callView', MIDDLE.Replace('"unsaved":false', '"unsaved":false,"olderIndex":true'));
+  Assert.Contains(FSession.Notice, 'An older drag-lint built this index');
 end;
 
 procedure TDLTV280CallView28SessionTest.Tests_UnknownIsSaid;

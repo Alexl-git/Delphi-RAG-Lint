@@ -154,26 +154,40 @@ type
 
     TQuestion = record
       Kind: TQuestionKind;
-      FileName, Name, Db: string;
+      FileName: string;
+      Name: string;
+      Db: string;
       Id: Int64;
-      Line, Column: Integer;
+      Line: Integer;
+      Column: Integer;
     end;
   strict private
     FEngine: ICallViewEngine;
     FOnChange: TCallViewChange;
     FNodes: TObjectList<TCallViewNode>;
     FPinned: Boolean;
-    FLast, FAsked: TQuestion;
+    FLast: TQuestion;
+    FAsked: TQuestion;
     FWaiting: Boolean;
-    FDueAt, FSentAt: UInt64;
+    FDueAt: UInt64;
+    FSentAt: UInt64;
     FNow: UInt64;
     FTreeVersion: Integer;
-    FViewId, FDetailId, FSerial: Integer;
+    FViewId: Integer;
+    FDetailId: Integer;
+    FSerial: Integer;
     FLevels: TDictionary<Integer, TCallViewNode>;
-    FSlow, FFresh: Boolean;
-    FEngineNote, FTitle, FMessage, FPlaceNote, FReachNote: string;
+    FSlow: Boolean;
+    FFresh: Boolean;
+    FEngineNote: string;
+    FTitle: string;
+    FMessage: string;
+    FAgeNote: string;
+    FPlaceNote: string;
+    FReachNote: string;
     FSubject: TCallViewRow;
-    FSubjectFile, FStamp: string;
+    FSubjectFile: string;
+    FStamp: string;
     FOpenedFile: string;
     FOpenedLine: Integer;
     procedure Changed(pNode: TCallViewNode);
@@ -303,7 +317,7 @@ begin
   var Parts: TArray<string>:= [HowText(pRow, pSection)];
   if pRow.Sites > 1 then
     Parts:= Parts + [Counted(pRow.Sites, 'place', 'places')];
-  if (pRow.Via <> '') and not (pSection in [csEvents, csTests]) then
+  if (pRow.Via <> '') and (pSection not in [csEvents, csTests]) then
     Parts:= Parts + ['through ' + pRow.Via];
   if not pRow.Sure then
     Parts:= Parts + ['possible, one of several targets'];
@@ -461,7 +475,7 @@ begin
   if FSlow then
     Exit('Looking up ' + (if FAsked.Kind = qkPlace then Format('%s:%d', [FileNameOf(FAsked.FileName), FAsked.Line]) else FAsked.Name) + ' ...');
   Result:= FMessage;
-  for var Part in [FPlaceNote, FReachNote] do
+  for var Part in [FAgeNote, FPlaceNote, FReachNote] do
     if Part <> '' then
       Result:= Result + (if Result = '' then '' else ' ') + Part;
 end;
@@ -510,7 +524,7 @@ end;
 
 procedure TCallViewSession.ShowNode(pNode: TCallViewNode);
 begin
-  if (pNode = nil) or not (pNode.Kind in [cnRow, cnCandidate]) or (pNode.Row.Id <= 0) then
+  if (pNode = nil) or (pNode.Kind not in [cnRow, cnCandidate]) or (pNode.Row.Id <= 0) then
     Exit;
   var Question:= Default(TQuestion);
   Question.Kind:= qkSymbol;
@@ -563,9 +577,9 @@ end;
 procedure TCallViewSession.Tick(pNow: UInt64);
 begin
   FNow:= pNow;
-  if (FViewId > 0) or (FDetailId > 0) or (FLevels.Count > 0) then
-    if FEngine.Ready and (FEngine.Serial <> FSerial) then
-      Resume;
+  var IsAsking:= (FViewId > 0) or (FDetailId > 0) or (FLevels.Count > 0);
+  if IsAsking and FEngine.Ready and (FEngine.Serial <> FSerial) then
+    Resume;
   if FWaiting and (pNow >= FDueAt) then
   begin
     if FEngine.Ready then
@@ -678,6 +692,7 @@ begin
   FViewId:= 0;
   FSlow:= False;
   FPlaceNote:= '';
+  FAgeNote:= '';
   if pAnswer = nil then
   begin
     ShowNothing('No answer', 'The engine did not understand the question: it is older than this view.');
@@ -689,6 +704,8 @@ begin
     FPlaceNote:= 'The editor holds text that is not saved: the index does not know it.'
   else if pAnswer.GetValue<Boolean>('fileChanged', False) then
     FPlaceNote:= 'This file changed after the index was built: rows and lines can be old.';
+  if pAnswer.GetValue<Boolean>('olderIndex', False) then
+    FAgeNote:= 'An older drag-lint built this index: callers and form events can be missing. Index the project again.';
   if State = 'found' then
     ShowSubject(pAnswer)
   else if State = 'ambiguous' then

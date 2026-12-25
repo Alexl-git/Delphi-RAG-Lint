@@ -67,6 +67,8 @@ type
     [Test] procedure Changed_FileIsSaid;
     /// <summary>Text the editor has not saved says so; the same text does not.</summary>
     [Test] procedure Unsaved_TextIsSaid;
+    /// <summary>An index of an older drag-lint lacks links: "no caller" there is no proof.</summary>
+    [Test] procedure OlderIndex_IsSaid;
   end;
 
 implementation
@@ -75,7 +77,8 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.Paths,
-  DLT.T4fs1.Common;
+  DLT.T4fs1.Common,
+  DLT.T4fs1.Sqlite;
 
 const
   ID = T4F_LSP_ID_FIRST;
@@ -315,6 +318,20 @@ begin
       A:= FAnswer.ResultOf(ID + 1);
     Assert.IsNotNull(A, 'not answered');
     Assert.AreEqual(Edited, A.GetValue<Boolean>('unsaved'));
+  end;
+end;
+
+procedure TDLTV280CallView28AnswersTest.OlderIndex_IsSaid;
+const
+  SET_FINGERPRINT = 'UPDATE schema_meta SET value = ''%s'' WHERE key = ''indexer_fingerprint''';
+begin
+  Assert.IsFalse(AskAt('src\uCore.pas', '  Low(2);', '').GetValue<Boolean>('olderIndex'), 'control: this engine built it');
+  var Current:= TT4fSqlite.Scalar(FFx.Db, 'SELECT value FROM schema_meta WHERE key = ''indexer_fingerprint''');
+  TT4fSqlite.Exec(FFx.Db, Format(SET_FINGERPRINT, ['v=1.17.0-alpha;schema=23;pp=1']));
+  try
+    Assert.IsTrue(AskAt('src\uCore.pas', '  Low(2);', '').GetValue<Boolean>('olderIndex'));
+  finally
+    TT4fSqlite.Exec(FFx.Db, Format(SET_FINGERPRINT, [Current]));
   end;
 end;
 

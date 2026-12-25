@@ -15,11 +15,11 @@ uses
   Vcl.Controls,
   Vcl.ExtCtrls,
   Vcl.StdCtrls,
-  DragLint.Plugin.CallViewPanel,
   DRagLint.Console.CallView,
   DRagLint.Console.Question,
   DRagLint.Console.Results,
-  DRagLint.Console.RowView;
+  DRagLint.Console.RowView,
+  DragLint.Plugin.CallViewPanel;
 
 type
   /// <summary>The lists beside the structure.</summary>

@@ -94,6 +94,7 @@ begin
       case pStatus of
         lrsResult: OnAnswer(pReply.FindValue('result'));
         lrsError: OnAnswer(nil);
+        lrsTimeout: ; { only late: the answer still comes }
       end;
     end);
 end;

@@ -90,7 +90,7 @@ function CallViewSubjectOf(const pStores: TArray<ISymbolStore>; const pDb: strin
 /// <summary>The first part of the view: the symbol, its callers and what it calls.</summary>
 /// <param name="pStores">The open indexes (a library callee is looked up in them).</param>
 /// <param name="pSubject">What the place means.</param>
-/// <returns>A new object the caller owns: state (found | ambiguous | none | not-indexed), word, stamp (when the index was built), candidates + candidateTotal when
+/// <returns>A new object the caller owns: state (found | ambiguous | none | not-indexed), word, stamp (when the index was built), olderIndex (an older drag-lint built it: links can be missing), candidates + candidateTotal when
 /// ambiguous; when found: subject, and for a routine, property, field, variable or constant callers {total, rows, unbound}; for a
 /// routine also callees {total, rows, unbound}. A row: name, id, db, file, line, sites, how, sure, via.</returns>
 function CallViewAnswer(const pStores: TArray<ISymbolStore>; const pSubject: TCallViewSubject): TJSONObject;
@@ -130,15 +130,18 @@ uses
   System.Generics.Defaults,
   FireDAC.Comp.Client,
   DRagLint.Core.FileTime,
+  DRagLint.Core.Versions,
   DRagLint.Index.Freshness,
   DRagLint.Query.Callers,
   DRagLint.Query.CallerWalk,
   DRagLint.Query.DfmRefs,
   DRagLint.Query.UsageScope,
   DRagLint.Resolver.TypeAt,
+  DRagLint.Storage.IndexAge,
   DRagLint.Storage.SQLite;
 
 const
+  SCHEMA_KEY = 'schema_version';
   STATE_NAMES: array[TCallViewState] of string = ('found', 'ambiguous', 'none', 'not-indexed');
   ROUTINE_KINDS = [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
   VALUE_KINDS = [skProperty, skField, skVarDecl, skConstDecl, skEnumValue];
@@ -255,7 +258,7 @@ begin
     Around:= pSubject.Home.FindContainingSymbol(FileId, pLine);
   if (Around.Id > 0) and (Around.Kind in LOCAL_KINDS) and (Around.ParentId > 0) then
     Around:= pSubject.Home.GetSymbolById(Around.ParentId);
-  if (Around.Id > 0) and not (Around.Kind in [skUnit, skProgram, skPackage]) then
+  if (Around.Id > 0) and (Around.Kind not in [skUnit, skProgram, skPackage]) then
     Result:= FoundSubject(Result, Around, pSubject.Home);
 end;
 
@@ -267,7 +270,7 @@ begin
   begin
     var Symbols:= if pName.Contains('.') then Store.FindSymbolsByQualifiedName(pName) else Store.FindSymbolsByNameAnyCase(pName);
     for var Symbol in Symbols do
-      if not (Symbol.Kind in LOCAL_KINDS) then
+      if Symbol.Kind not in LOCAL_KINDS then
         Result:= Result + [Placed(Symbol, Store)];
     if Result <> nil then
       Exit;
@@ -522,7 +525,8 @@ type
   TCallOut = record
     Line: Integer;
     TargetId: Int64;
-    External, How: string;
+    External: string;
+    How: string;
     Sure: Boolean;
   end;
 
@@ -607,6 +611,8 @@ begin
   Result.AddPair('state', STATE_NAMES[pSubject.State]);
   Result.AddPair('word', pSubject.Word);
   Result.AddPair('stamp', if pSubject.Home = nil then '' else pSubject.Home.GetMetaValue(INDEXED_AT_KEY));
+  Result.AddPair('olderIndex', TJSONBool.Create((pSubject.Home <> nil)
+    and IsOlderIndex(StrToIntDef(pSubject.Home.GetMetaValue(SCHEMA_KEY), 0), pSubject.Home.GetMetaValue(INDEXER_FINGERPRINT_META_KEY))));
   case pSubject.State of
     cvsAmbiguous:
       begin
@@ -672,7 +678,7 @@ end;
 function WalkSeeds(const pFound: TCallViewSymbol): TArray<Int64>;
 begin
   Result:= [pFound.Symbol.Id];
-  if not (pFound.Symbol.Kind in ROUTINE_KINDS + VALUE_KINDS) then
+  if pFound.Symbol.Kind not in ROUTINE_KINDS + VALUE_KINDS then
     for var Member in pFound.Store.FindAllChildSymbols(pFound.Symbol.Id) do
       Result:= Result + [Member.Id];
 end;
@@ -694,7 +700,8 @@ end;
 type
   TIndexFacts = class
   strict private
-    FDbPath, FStamp: string;
+    FDbPath: string;
+    FStamp: string;
     FCheckedAt: UInt64;
     FFilesChanged: Integer;
   public

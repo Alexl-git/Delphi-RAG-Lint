@@ -18,8 +18,8 @@ procedure UnregisterDragLintCallView;
 implementation
 
 uses
-  System.SysUtils
-  , System.Classes
+  System.Classes
+  , System.SysUtils
   , System.IniFiles
   , Vcl.ActnList
   , Vcl.ComCtrls
@@ -31,6 +31,7 @@ uses
   , DesignIntf  { TEditState / TEditAction }
   , ToolsAPI
   , DRagLint.Core.EngineHold
+  , DragLint.Plugin.CallView
   , DragLint.Plugin.CallViewLsp
   , DragLint.Plugin.CallViewPanel
   , DragLint.Plugin.Editor
@@ -88,7 +89,7 @@ var
   GForm: TCustomForm = nil;
   GRegistered: Boolean = False;
   GWatch: TCallViewFormWatch = nil;
-  GFrame: TDragLintCallViewFrame = nil;  // dl:ok global-form-variable -- a weak pointer to the IDE-owned frame, set and cleared by the frame itself
+  GFrame: TDragLintCallViewFrame = nil;  // dl:ok global-form-variable@1fd6 -- REVIEWED 2026-12-25 a weak pointer to the IDE-owned frame, set and cleared by the frame itself
 
 function WhyNoEngine: string;
 begin
@@ -99,11 +100,12 @@ end;
 constructor TDragLintCallViewFrame.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FPanel:= TCallViewPanel.CreateIn(Self, TCallViewLspEngine.Create(
+  var Engine: ICallViewEngine:= TCallViewLspEngine.Create(
     function: TDragLintLspClient
     begin
       Result:= EnsureLspClient;
-    end, WhyNoEngine));
+    end, WhyNoEngine);
+  FPanel:= TCallViewPanel.CreateIn(Self, Engine);
   FPanel.OnPoll:= ReportCaret;
   FPanel.OnOpen:= procedure(const pFile: string; pLine: Integer)
     begin
@@ -188,7 +190,7 @@ begin
   Result:= TDragLintCallViewFrame;
 end;
 
-procedure TDragLintCallViewDockable.FrameCreated(AFrame: TCustomFrame);  // dl:ok empty-procedure-body -- INTACustomDockableForm member this window does not use
+procedure TDragLintCallViewDockable.FrameCreated(AFrame: TCustomFrame);  // dl:ok empty-procedure-body@e685 -- REVIEWED 2026-12-25 INTACustomDockableForm member this window does not use
 begin
 end;
 
@@ -202,7 +204,7 @@ begin
   Result:= nil;
 end;
 
-procedure TDragLintCallViewDockable.CustomizePopupMenu(APopupMenu: TPopupMenu);  // dl:ok empty-procedure-body -- INTACustomDockableForm member this window does not use
+procedure TDragLintCallViewDockable.CustomizePopupMenu(APopupMenu: TPopupMenu);  // dl:ok empty-procedure-body@2193 -- REVIEWED 2026-12-25 INTACustomDockableForm member this window does not use
 begin
 end;
 
@@ -216,15 +218,15 @@ begin
   Result:= nil;
 end;
 
-procedure TDragLintCallViewDockable.CustomizeToolBar(AToolBar: TToolBar);  // dl:ok empty-procedure-body -- INTACustomDockableForm member this window does not use
+procedure TDragLintCallViewDockable.CustomizeToolBar(AToolBar: TToolBar);  // dl:ok empty-procedure-body@c144 -- REVIEWED 2026-12-25 INTACustomDockableForm member this window does not use
 begin
 end;
 
-procedure TDragLintCallViewDockable.SaveWindowState(ADesktop: TCustomIniFile; const ASection: string; AIsProject: Boolean);  // dl:ok empty-procedure-body -- INTACustomDockableForm member this window does not use
+procedure TDragLintCallViewDockable.SaveWindowState(ADesktop: TCustomIniFile; const ASection: string; AIsProject: Boolean);  // dl:ok empty-procedure-body@79e3 -- REVIEWED 2026-12-25 INTACustomDockableForm member this window does not use
 begin
 end;
 
-procedure TDragLintCallViewDockable.LoadWindowState(ADesktop: TCustomIniFile; const ASection: string);  // dl:ok empty-procedure-body -- INTACustomDockableForm member this window does not use
+procedure TDragLintCallViewDockable.LoadWindowState(ADesktop: TCustomIniFile; const ASection: string);  // dl:ok empty-procedure-body@ac84 -- REVIEWED 2026-12-25 INTACustomDockableForm member this window does not use
 begin
 end;
 
