@@ -130,7 +130,7 @@ begin
   Judge(FRec, 'chain_message', R.Out, '(?m)^    message posted wm_User ?\+ ?6 -> uFolders\.TfrmFolders\.WMUser6 ', '');
   Judge(FRec, 'chain_other_form', R.Out, 'posted wm_User ?\+ ?6 -> uMain\.TfrmMain\.WMUser6 ', 'uOrders');
   Judge(FRec, 'chain_repeated', R.Out, 'call    uWork\.RunDueItems  uWork\.pas:\d+  \[line \d+\].*<< repeated \(first in ', '');
-  Judge(FRec, 'only_project', R.Out, 'Timer1Timer', 'library|ShowModal');
+  Judge(FRec, 'only_project', R.Out, 'Timer1Timer', 'library');
   Judge(FRec, 'chain_order', R.Out, '(?s)uFolders\.TfrmFolders\.WMUser6 .*uMain\.TfrmMain\.WMUser6 ', '');
 end;
 

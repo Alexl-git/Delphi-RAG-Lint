@@ -148,6 +148,10 @@ type
     /// <param name="AValue">The assigned expression.</param>
     /// <returns>False when it is assigned never or several times.</returns>
     function OnlyValue(ARoutine: TPathRoutine; const AName: string; out AValue: TTSNode): Boolean;
+    /// <summary>The class of a unit variable.</summary>
+    /// <param name="AName">Bare name, any case: dmData.</param>
+    /// <returns>0 when it is no variable of a project class, or several units declare different ones.</returns>
+    function GlobalClass(const AName: string): Int64;
     /// <summary>Whether a name is a unit variable of the project.</summary>
     /// <param name="AName">Bare name, any case.</param>
     /// <returns>True when at least one unit declares it.</returns>
@@ -459,6 +463,11 @@ begin
 end;
 
 { The type of a unit variable; the one of the same file wins, else all declarations must agree. }
+function TFlowScope.GlobalClass(const AName: string): Int64;
+begin
+  Result:= TypeNamed(GlobalType(AName, 0), 0).ClassId;
+end;
+
 function TFlowScope.GlobalType(const AName: string; AFileId: Int64): string;
 var
   LList: TList<TGlobal>;

@@ -51,6 +51,8 @@ const
   INDENT = '  ';
   GAP = '  ';
   COMMA = ', ';
+  CANDIDATES = 'candidates, not sure:';
+  LEFT_OUT = '%d link(s) of lower confidence left out';
   KIND_WIDTH = 8;
   J_SCHEMA = 'schema';
   J_LINKS = 'links';
@@ -94,11 +96,18 @@ begin
   if (AStep.Routine = nil) or (AStep.First <> nil) or AStep.IsOpen and (AStep.Children.Count = 0) then Exit;
   if AStep.Routine.SourceMissing then
     ABuilder.AppendLine(LIndent + '(no body found: the project has none, or the file changed since the last index run)');
+  var LHasCandidates: Boolean:= False;
   for var LChild: TFlowStep in AStep.Children do
   begin
+    LHasCandidates:= LHasCandidates or LChild.Link.IsCandidate;
+    if LChild.Link.IsCandidate then Continue;
     ABuilder.AppendLine(LIndent + LinkText(LChild));
     AddTree(ABuilder, LChild, AOnlyProject);
   end;
+  { guesses stand apart; the walk does not follow them }
+  if LHasCandidates then ABuilder.AppendLine(LIndent + CANDIDATES);
+  for var LChild: TFlowStep in AStep.Children do
+    if LChild.Link.IsCandidate then ABuilder.AppendLine(LIndent + INDENT + LinkText(LChild));
   if AOnlyProject then Exit;
   var LOutside: TFlowOutside:= AStep.Routine.Outside;
   if LOutside.LibraryCalls <> nil then ABuilder.AppendLine(LIndent + 'library '.PadRight(KIND_WIDTH) + string.Join(COMMA, LOutside.LibraryCalls));
@@ -114,6 +123,7 @@ begin
     AddTree(LBuilder, AWalk.Root, AOnlyProject);
     if AWalk.IsCut then
       LBuilder.AppendLine(Format('only the first %d links are shown: use a smaller --depth, or start at a routine marked with ".."', [FLOW_MAX_LINKS]));
+    if AWalk.LeftOut > 0 then LBuilder.AppendLine(Format(LEFT_OUT, [AWalk.LeftOut]));
     Result:= LBuilder.ToString;
   finally
     LBuilder.Free;
@@ -166,6 +176,7 @@ begin
   if LLink.DelayMs <> FLOW_NO_DELAY then Result.AddPair('delay_ms', TJSONNumber.Create(LLink.DelayMs));
   if LLink.Condition <> '' then Result.AddPair('condition', LLink.Condition);
   if LLink.Note <> '' then Result.AddPair('note', LLink.Note);
+  if LLink.IsCandidate then Result.AddPair('candidate', TJSONBool.Create(True));
   if LLink.Sites > 1 then Result.AddPair('sites', TJSONNumber.Create(LLink.Sites));
   if AStep.First <> nil then Result.AddPair('repeated', TJSONBool.Create(True));
   if AStep.IsOpen then Result.AddPair('not_followed', TJSONBool.Create(True));
@@ -194,6 +205,7 @@ begin
   Result.AddPair(J_SCHEMA, SCHEMA);
   Result.AddPair('from', RoutineJson(AWalk.Root.Routine));
   Result.AddPair('truncated', TJSONBool.Create(AWalk.IsCut));
+  if AWalk.LeftOut > 0 then Result.AddPair('left_out', TJSONNumber.Create(AWalk.LeftOut));
   AddBody(Result, AWalk.Root, AOnlyProject);
 end;
 

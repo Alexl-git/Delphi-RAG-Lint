@@ -2377,7 +2377,7 @@
         {
           "type": "cli",
           "verb": "call-path",
-          "usage": "drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path; --uses = the shortest unit-level uses chain between two units)",
+          "usage": "drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--run-time] [--uses] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path; --uses = the shortest unit-level uses chain between two units)",
           "flags": [
             {
               "name": "--from",
@@ -2399,6 +2399,10 @@
               "summary": "follow call edges only; ignore the type and uses edges."
             },
             {
+              "name": "--run-time",
+              "summary": "count run-time links as steps too: messages, timers, events, forms, threads, datasets (see flow). Not with --calls-only."
+            },
+            {
               "name": "--uses",
               "summary": "follow uses-clause edges as well."
             },
@@ -2413,7 +2417,7 @@
             }
           ],
           "helpOrder": 88,
-          "help": ["  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)", "                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)", "                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)", "                               2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index"]
+          "help": ["  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--run-time] [--uses] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)", "                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)", "                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)", "                               2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index"]
         },
         {
           "type": "ide-menu",
@@ -2438,10 +2442,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "6452cd802f53a5416997794bbc75d01302e5345859acf8122ece166ca4788027"
+        "build": "2.6.0",
+        "surfaceHash": "96e62550033f30a3133f060b8b6d37f1b66a1e3f346a12a4f21f56dc8fdb64b4"
       }
     },
     {
@@ -3317,10 +3321,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.7.0",
-      "summary": "Shows what can run after a routine, through calls, window messages, timers and event properties",
+      "summary": "Shows what can run after a routine, through calls, messages, timers, events, forms, threads and datasets",
       "intro": "Read this when a click or a call does more than its code shows: flow lists what can run after a routine, also through PostMessage, a timer or an event property, with place, condition and delay.",
       "help": {
-        "what": "`drag-lint flow --from <routine> --db <index>` prints a tree of what can run after a routine. Beside the direct calls it follows the links a call graph does not have: a window message to the method declared with `message`, a timer to its `OnTimer` handler (also from a binary form file), and a call through an event property. Every link has its kind, file and line, the condition around it, the delay of a timer and a confidence. Work that runs a second time is marked `<< repeated`. A target that is only known at run time gets its own line. With `--to` only the shortest way to one routine is printed.",
+        "what": "`drag-lint flow --from <routine> --db <index>` prints a tree of what can run after a routine. Beside the direct calls it follows the links a call graph does not have: a window message to the method declared with `message`, a timer to its `OnTimer` handler (also from a binary form file), a call through an event property, the events of a form (`Show` to `OnShow`), a thread (`Resume` to `Execute`, `Synchronize`) and a dataset (`Post` to `AfterPost`). A value for a dataset field leads to its `OnValidate` and `OnChange`, leaving an edited row to the `Post` the dataset does by itself, and a new `Width` or `Align` to `OnResize`. Every link has its kind, file and line, the condition around it, the delay of a timer and a confidence. Work that runs a second time is marked `<< repeated`. A target that is only known at run time gets its own line. With `--to` only the shortest way to one routine is printed.",
         "when": "Use it when something runs twice, runs late or runs although nobody calls it: a refresh after a button, a grid that reloads, a dialog that appears by itself. The usual answer is a message or a timer, and find-callers shows none of them.",
         "example": "```text\ndrag-lint flow --from TAutoCompleter.Create --depth 2 --only-project --db src\\delphi-plugin\\_D-RAG\\dclDragLintWizard.sqlite\n```\n\nprints:\n\n```text\nDragLint.Plugin.AutoComplete.TAutoCompleter.Create  DragLint.Plugin.AutoComplete.pas:146\n  timer   FTimer after 100 ms -> DragLint.Plugin.AutoComplete.TAutoCompleter.OnTick  DragLint.Plugin.AutoComplete.pas:167  [line 152]\n    call    DragLint.Plugin.Telemetry.DLT  DragLint.Plugin.Telemetry.pas:73  [line 175, x2]  ..\n    call    DragLint.Plugin.Editor.InvokeCompletionAuto  DragLint.Plugin.Editor.pas:2830  [line 182]  if CaretPrecededByDot  ..\n```",
         "flags": "`--from <routine>` is a bare or qualified name; when several routines have it, they are listed and the exit code is 2. `--to <routine>` prints only the shortest way there; exit code 1 means there is none. `--depth N` is the number of steps (default 6, with `--to` 20). `--only-project` leaves out library calls and messages without a handler. `--json` prints the schema `flow/1`. `--db PATH` is required."
@@ -3330,7 +3334,7 @@
         {
           "type": "cli",
           "verb": "flow",
-          "usage": "drag-lint flow --from <routine> [--to <routine>] [--depth N] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties; exit 1 = no way to --to)",
+          "usage": "drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events; exit 1 = no way to --to)",
           "flags": [
             {
               "name": "--from",
@@ -3348,6 +3352,11 @@
               "summary": "steps to follow; default 6, with --to 20."
             },
             {
+              "name": "--min-confidence",
+              "arg": "high|medium|low",
+              "summary": "lowest confidence to list; medium leaves out the candidates. Default low. A target only known at run time is always listed."
+            },
+            {
               "name": "--only-project",
               "summary": "leave out library calls and messages without a handler in the project."
             },
@@ -3362,7 +3371,7 @@
             }
           ],
           "helpOrder": 88,
-          "help": ["  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties)", "                               2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above", "                               low links are listed, not followed; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it"]
+          "help": ["  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events)", "                               2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above", "                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it"]
         }
       ],
       "audience": "both",
@@ -3385,7 +3394,7 @@
         "date": "2026-12-25",
         "by": "ENGINE",
         "build": "2.6.0",
-        "surfaceHash": "841522f6df395a1e20d89d5d2a148dbda375c1a354d5c5dbf2591b89418d03be"
+        "surfaceHash": "d1430d7c0a9d3ec5595e885f4935eec01f22353e2f6ad30ac72e676b12b5d49f"
       }
     },
     {
@@ -36803,9 +36812,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.6.0",
         "surfaceHash": "6af5a1405d8780f913b3a827a1859d44c90f4133a595e9033b312f23cb5320ee"
       }
     },
@@ -36956,9 +36965,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.6.0",
         "surfaceHash": "a6cb9bdd968052c29c41abfbeceeb9a5cccc07de50d2fce288f873f4b92d7ba9"
       }
     },

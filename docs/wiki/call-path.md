@@ -15,6 +15,11 @@ machine-readable output.
 A unit's sections are nodes too: `--from MyUnit.initialization` or
 `--from MyUnit.finalization` walks the calls those sections make.
 
+## Run-time links: --run-time (2.8)
+`--run-time` counts window messages, timers, events, and what a form, a thread or a dataset runs as steps too, and prints
+each such step below the path (JSON: `links`). See [flow](flow). Not with `--calls-only`. Without it the answer is the one it
+always was.
+
 ## Address edges and --calls-only (1.68)
 A routine whose ADDRESS is taken -- assigned to an event (`R.OnPage := HandlePage`), passed as an
 argument (`R.Attach(HandlePage)`) or `@Proc` -- is an address edge in the index (GitHub #24). call-path

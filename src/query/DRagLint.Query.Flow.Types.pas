@@ -7,7 +7,9 @@ interface
 
 type
   /// <summary>How one routine starts another.</summary>
-  TFlowKind = (fkCall, fkMessage, fkTimer, fkEvent);
+  /// <remarks>fkForm, fkThread, fkData: a library call on a form, a thread or a dataset runs a handler or a method of the
+  /// project.</remarks>
+  TFlowKind = (fkCall, fkMessage, fkTimer, fkEvent, fkForm, fkThread, fkData);
 
   /// <summary>How sure a link is.</summary>
   /// <remarks>fcUnknown: the target is only known at run time, or there is none; the link then has no TargetId and Note
@@ -15,9 +17,9 @@ type
   TFlowConfidence = (fcHigh, fcMedium, fcLow, fcUnknown);
 
   /// <summary>When the target runs, seen from the routine that starts it.</summary>
-  /// <remarks>ftInside: before the statement ends. ftPosted: after the routine returned to the message loop.
-  /// ftDelayed: when a timer elapsed.</remarks>
-  TFlowTime = (ftInside, ftPosted, ftDelayed);
+  /// <remarks>ftInside: before the statement ends. ftThread: at the same time, on another thread. ftPosted: after the routine
+  /// returned to the message loop. ftDelayed: when a timer elapsed.</remarks>
+  TFlowTime = (ftInside, ftThread, ftPosted, ftDelayed);
 
   /// <summary>One link that leaves a routine.</summary>
   TFlowLink = record
@@ -41,6 +43,11 @@ type
     Note: string;
     /// <summary>How many places of the routine start the same target the same way.</summary>
     Sites: Integer;
+    /// <summary>This row only counts the candidates that are not listed.</summary>
+    IsRest: Boolean;
+    /// <summary>A guess: low confidence, or the count of more such links.</summary>
+    /// <returns>True for a link that belongs apart from the sure ones.</returns>
+    function IsCandidate: Boolean;
     /// <summary>A link with every field empty.</summary>
     /// <param name="AKind">The kind.</param>
     /// <param name="AConfidence">The confidence.</param>
@@ -62,11 +69,11 @@ type
 
 const
   /// <summary>The words of the kinds in text and JSON.</summary>
-  FLOW_KIND_NAMES: array[TFlowKind] of string = ('call', 'message', 'timer', 'event');
+  FLOW_KIND_NAMES: array[TFlowKind] of string = ('call', 'message', 'timer', 'event', 'form', 'thread', 'data');
   /// <summary>The words of the confidences in text and JSON.</summary>
   FLOW_CONFIDENCE_NAMES: array[TFlowConfidence] of string = ('high', 'medium', 'low', 'unknown');
   /// <summary>The words of the times in JSON.</summary>
-  FLOW_TIME_NAMES: array[TFlowTime] of string = ('inside', 'posted', 'delayed');
+  FLOW_TIME_NAMES: array[TFlowTime] of string = ('inside', 'thread', 'posted', 'delayed');
   /// <summary>DelayMs of a link without a constant delay.</summary>
   FLOW_NO_DELAY = -1;
 
@@ -83,6 +90,11 @@ begin
   Result.Confidence:= AConfidence;
   Result.DelayMs:= FLOW_NO_DELAY;
   Result.Sites:= 1;
+end;
+
+function TFlowLink.IsCandidate: Boolean;
+begin
+  Result:= IsRest or (Confidence = fcLow);
 end;
 
 class procedure TFlowOutside.Add(var AList: TArray<string>; const AName: string);
