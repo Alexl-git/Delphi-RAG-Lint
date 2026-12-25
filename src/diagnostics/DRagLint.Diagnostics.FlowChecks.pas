@@ -1838,6 +1838,15 @@ var
       if AssignedInRange(ARoutine, ASrc, Nm, Integer(ANode.EndByte), AReadStart) then Exit(True);
   end;
 
+  { AStmt runs only sometimes and does not fill AVar in every case: a test, a loop or a case arm between the filling
+    statement and the guard. An if with else that names AVar as a target in both arms does fill it. }
+  function MaySkip(const AStmt: TTSNode): Boolean;
+  begin
+    Result := MatchStr(AStmt.NodeType, ['if', 'while', 'for', 'case']);
+    if AStmt.NodeType = 'ifElse' then
+      Result := TRegEx.Matches(NodeStr(AStmt, ASrc), '\b' + TRegEx.Escape(AVar) + '\s*:=', [roIgnoreCase]).Count < 2;
+  end;
+
   { ANode fills AVar: it assigns it, or it is a call that is handed the bare name (a by-value argument is a read of
     its own and reported there; the caller asks only for a variable that some path does fill). }
   function Fills: Boolean;
@@ -1869,12 +1878,16 @@ begin
         stripped. Passing the token there would look for a local literally called '+lwasnew', never find one, and
         silently disable the "was the predicate rewritten in between?" safety check that makes this suppression sound. }
       Cur := ANode;
+      var Skipped: Boolean := False;
       while not Cur.Parent.IsNull and (Cur.StartByte <> ARoutine.StartByte) do
       begin
         Own := if Integer(Cur.Parent.EndByte) <= AReadStart then GuardToken(Cur.Parent, Cur, ASrc) else '';
         if (Own <> '') and (AGuards.IndexOf(Own) >= 0)
-           and not Rewritten(Own) then
+           and not Rewritten(Own)
+           { 2.8 PREC28-B: the wider tokens (a comparison, a path, a case arm) ask for a filling the guard alone decides }
+           and not (Skipped and TRegEx.IsMatch(Own, '[ .(]')) then
           Exit(True);
+        Skipped := Skipped or MaySkip(Cur.Parent);
         Cur := Cur.Parent;
       end;
     end;

@@ -17,6 +17,7 @@ function Opposite(AOn: Boolean): Integer;
 function SameArm(AKind: Integer): Integer;
 function Changed(ACount: Integer): Integer;
 function OtherTest(ACount: Integer): Integer;
+function InnerTest(ACount: Integer; AMore: Boolean): Integer;
 function ThroughUnitName(AAngle: Double): Double;
 procedure Turn(const AAngle: Double; out ASin, ACos: Double);
 
@@ -94,6 +95,18 @@ begin
   if ACount > 3 then
     Handle := 5;
   if ACount > 2 then
+    Result := Handle + 1; // HIT
+end;
+
+function InnerTest(ACount: Integer; AMore: Boolean): Integer;
+var
+  Handle: Integer;
+begin
+  Result := 0;
+  if ACount > 3 then
+    if AMore then
+      Handle := 5;
+  if ACount > 3 then
     Result := Handle + 1; // HIT
 end;
 
