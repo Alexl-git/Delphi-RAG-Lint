@@ -37,7 +37,6 @@ implementation
 
 uses
   System.SysUtils,
-  System.StrUtils,
   System.IOUtils,
   System.JSON,
   System.Generics.Collections,
@@ -83,17 +82,19 @@ end;
 /// <summary>The lines of the findings as a comma list.</summary>
 function LinesOf(const pFound: TArray<TFound>): string;
 begin
-  Result:= '';
-  for var F: TFound in pFound do Result:= Result + IfThen(Result = '', '', ',') + IntToStr(F.Key);
+  var Lines: TArray<string>:= nil;
+  for var F: TFound in pFound do Lines:= Lines + [IntToStr(F.Key)];
+  Result:= string.Join(',', Lines);
 end;
 
 /// <summary>The line numbers of the HIT marks of a fixture unit, as a comma list.</summary>
 function HitLines(const pFixture, pUnit: string): string;
 begin
-  Result:= '';
+  var Lines: TArray<string>:= nil;
   var Text: TArray<string>:= TFile.ReadAllLines(TDLPaths.Repo(pFixture + '\' + pUnit + '.pas'));
   for var I: Integer:= 0 to High(Text) do
-    if Text[I].Contains(HIT_MARK) then Result:= Result + IfThen(Result = '', '', ',') + IntToStr(I + 1);
+    if Text[I].Contains(HIT_MARK) then Lines:= Lines + [IntToStr(I + 1)];
+  Result:= string.Join(',', Lines);
   Assert.IsTrue(Result <> '', 'fixture has HIT marks');
 end;
 

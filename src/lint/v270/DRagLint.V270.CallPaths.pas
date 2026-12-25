@@ -379,7 +379,7 @@ begin
   if LMap.TryGetValue(ARoutine.Line, Result) then Result:= Result.ChildByField(V210_F_BODY);
 end;
 
-function TCallPaths.SourceOf(ARoutine: TPathRoutine): TBytes;
+function TCallPaths.SourceOf(ARoutine: TPathRoutine): TBytes;  // dl:ok method-could-be-static@9914 -- REVIEWED 2026-12-24 part of the graph's interface, beside Body
 begin
   Result:= TAstParseCache.Get(ARoutine.Path).Src;
 end;
@@ -391,12 +391,14 @@ var
 
   procedure Walk(const ANode: TTSNode; AInLambda: Boolean);
   var
-    LNode: TPathNode;
+    LCall: Integer;
   begin
     if ANode.NodeType = V210_IDENT then
     begin
       var LKey: Int64:= (Int64(ANode.StartPoint.Row) + 1) * COL_FACTOR + TAstParseCache.CharCol(ARoutine.Path, ANode.StartPoint);
-      if not LPlaces.TryGetValue(LKey, LNode.Call) then Exit;
+      if not LPlaces.TryGetValue(LKey, LCall) then Exit;
+      var LNode: TPathNode;
+      LNode.Call:= LCall;
       LNode.Node:= ANode;
       LNode.InLambda:= AInLambda;
       LOut.Add(LNode);

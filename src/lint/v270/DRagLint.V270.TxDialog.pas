@@ -51,8 +51,6 @@ const
   F_THEN = 'then';
   F_ELSE = 'else';
   F_TRY = 'try';
-  F_ITERABLE = 'iterable';
-  F_START = 'start';
   N_IF: array[0..2] of string = ('if', 'ifElse', 'exprIf');
   N_FOR: array[0..1] of string = ('for', 'foreach');
   N_LIST: array[0..2] of string = ('block', 'statements', 'exceptionElse');
@@ -66,7 +64,6 @@ const
   N_GOTO = 'goto';
   N_HANDLER = 'exceptionHandler';
   K_ELSE = 'kElse';
-  K_END = 'kEnd';
   K_EXCEPT = 'kExcept';
   K_FINALLY = 'kFinally';
   K_NOT = 'kNot';
@@ -159,7 +156,7 @@ type
   TTxJumps = array[TTxJump] of TTxState;
 
   { The walk over the statements of one routine. }
-  TTxWalk = class
+  TTxWalk = class  // dl:ok high-response@7149 -- REVIEWED 2026-12-24 one walk with its helpers, a split only moves the calls
   strict private
     FRun: TTxRun;
     FRoutine: TPathRoutine;
@@ -472,6 +469,7 @@ begin
     for var LPart: TTSNode in V210Children(ANode) do
       if not V210Same(LPart, ANode.ChildByField(V210_F_BODY)) then Expression(LPart, AState);
   LHead:= AState;
+  LAfter:= AState;
   { two passes reach the fixed point: the state only grows, and has two parts }
   for var LRound: Integer:= 1 to LOOP_ROUNDS do
   begin
