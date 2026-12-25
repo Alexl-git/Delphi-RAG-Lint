@@ -39,6 +39,8 @@ type
     FStatus: TLabel;
     FHost: TChartHostPanel;
     FLaunchTimer: TTimer;
+    FWait: TTimer;  { runs from a launch or a navigation until the page is there }
+    FOffer: TPanel;  { Try again / Open in browser, shown when the page does not come }
     FTabs: TChartTabs;
     FLaunchedBundle: string;  { the bundle on the host's command line }
     FShownPage: string;  { the page the host loaded last; back / forward may land on a chart no tab holds any more }
@@ -49,6 +51,13 @@ type
     FOnRecentre: TChartAskProc;
     FOnLog: TChartTextProc;
     FOnPageChange: TNotifyEvent;
+    procedure AddOffer(const pName, pCaption: string; pLeft: Integer; pClick: TNotifyEvent);
+    procedure ExpectPage;
+    procedure StopWaiting;
+    procedure Offer(const pText: string);
+    procedure HandleWait(Sender: TObject);
+    procedure TryAgain(Sender: TObject);
+    procedure OpenOutside(Sender: TObject);
     procedure HandleLaunchTimer(Sender: TObject);
     procedure HandleEmbedded(Sender: TObject);
     procedure HandleHostExit(Sender: TObject; pExitCode: Cardinal);
@@ -114,6 +123,10 @@ uses
 
 const
   LAUNCH_DELAY_MS = 50;
+  PAGE_WAIT_MS = 20000;  { more than the time the viewer has to dock; a chart needs 1 to 3 s, also on a busy machine }
+  OFFER_GAP = 6;
+  OFFER_BUTTON_W = 130;
+  OFFER_BUTTON_H = 26;
   CMD_BACK = 'back';
   CMD_FORWARD = 'forward';
 
@@ -137,6 +150,16 @@ begin
   FStatus.Alignment:= taCenter;
   FStatus.WordWrap:= True;
 
+  FOffer:= TPanel.Create(Self);
+  FOffer.Parent:= Self;
+  FOffer.Visible:= False;
+  FOffer.BevelOuter:= bvNone;
+  FOffer.ShowCaption:= False;
+  FOffer.Height:= ScaleValue(OFFER_BUTTON_H + OFFER_GAP * 2);
+  FOffer.Align:= alTop;
+  AddOffer('btnChartRetry', 'Try &again', OFFER_GAP, TryAgain);
+  AddOffer('btnChartOutside', 'Open in b&rowser', OFFER_GAP * 2 + OFFER_BUTTON_W, OpenOutside);
+
   FHost:= TChartHostPanel.Create(Self);
   FHost.Parent:= Self;
   FHost.Align:= alClient;
@@ -150,6 +173,65 @@ begin
   FLaunchTimer.Enabled:= False;
   FLaunchTimer.Interval:= LAUNCH_DELAY_MS;
   FLaunchTimer.OnTimer:= HandleLaunchTimer;
+
+  FWait:= TTimer.Create(Self);
+  FWait.Enabled:= False;
+  FWait.Interval:= PAGE_WAIT_MS;
+  FWait.OnTimer:= HandleWait;
+end;
+
+procedure TChartView.AddOffer(const pName, pCaption: string; pLeft: Integer; pClick: TNotifyEvent);
+var
+  Button: TButton;
+begin
+  Button:= TButton.Create(Self);
+  Button.Name:= pName;
+  Button.Caption:= pCaption;
+  Button.Parent:= FOffer;
+  Button.SetBounds(ScaleValue(pLeft), ScaleValue(OFFER_GAP), ScaleValue(OFFER_BUTTON_W), ScaleValue(OFFER_BUTTON_H));
+  Button.OnClick:= pClick;
+end;
+
+procedure TChartView.ExpectPage;
+begin
+  StopWaiting;
+  FWait.Enabled:= True;
+end;
+
+procedure TChartView.StopWaiting;
+begin
+  FWait.Enabled:= False;
+  if not FOffer.Visible then Exit;
+  FOffer.Visible:= False;
+  SetStatus('');
+end;
+
+procedure TChartView.Offer(const pText: string);
+begin
+  FWait.Enabled:= False;
+  SetStatus(pText);
+  FOffer.Visible:= True;
+  FOffer.Top:= FStatus.Top + FStatus.Height;  { below the text }
+end;
+
+procedure TChartView.HandleWait(Sender: TObject);
+begin
+  Log(Format('no page after %d s', [PAGE_WAIT_MS div MSecsPerSec]));
+  Offer('The chart viewer runs, but the chart has not appeared yet. It may still come; or:');
+end;
+
+procedure TChartView.TryAgain(Sender: TObject);
+begin
+  StopWaiting;
+  Log('try again');
+  FHost.KillHost;
+  SetStatus('Starting the chart viewer...');
+  FLaunchTimer.Enabled:= True;
+end;
+
+procedure TChartView.OpenOutside(Sender: TObject);
+begin
+  Browse(BundleIndexHtml(ActiveBundle));
 end;
 
 destructor TChartView.Destroy;
@@ -204,7 +286,11 @@ end;
 
 procedure TChartView.NavigateTo(const pBundle: string);
 begin
-  if FHost.Send(EncodeNavigate(pBundle)) then Exit;
+  if FHost.Send(EncodeNavigate(pBundle)) then
+  begin
+    ExpectPage;
+    Exit;
+  end;
   Log('the viewer did not take ' + pBundle + '; opened in the browser');
   Browse(BundleIndexHtml(pBundle));
   FUnshown.Clear;
@@ -254,7 +340,9 @@ begin
     SetStatus(Format('%s could not be started (error %d); the chart opened in your browser.',
       [VIEW_HOST_EXE, FHost.LastLaunchError]));
     FallBackToBrowser;
-  end;
+  end
+  else
+    ExpectPage;
 end;
 
 procedure TChartView.HandleEmbedded(Sender: TObject);
@@ -279,6 +367,7 @@ procedure TChartView.HandleHostExit(Sender: TObject; pExitCode: Cardinal);
 var
   Kind: TViewHostExit;
 begin
+  StopWaiting;
   Kind:= ClassifyViewHostExit(pExitCode);
   Log(Format('viewer ended, exit %d %s', [pExitCode, FHost.LastHostError]));
   { WebView2 fails after the viewer docked: it showed nothing, so its chart goes to the browser too }
@@ -329,6 +418,7 @@ begin
       PostTabs;  { the page's listener is up: draw the strip }
     cekLoaded:
       begin
+        StopWaiting;
         FUnshown.Clear;
         Log('loaded ' + pEvent.Text);
         if FTabs.ActivateByUrl(pEvent.Text) then PostTabs;  { back / forward may land on another tab's chart }
@@ -338,7 +428,7 @@ begin
       begin
         FUnshown.Clear;  { the viewer lives, but this page does not load: say so, a later end of the viewer must not open it }
         Log(Format('navigation failed (status %d): %s', [pEvent.Status, pEvent.Text]));
-        SetStatus(Format('The chart page did not load (status %d); Browser opens it outside this window.', [pEvent.Status]));
+        Offer(Format('The chart page did not load (status %d).', [pEvent.Status]));
       end;
     cekHostError:
       Log('viewer refused a command: ' + pEvent.Text);

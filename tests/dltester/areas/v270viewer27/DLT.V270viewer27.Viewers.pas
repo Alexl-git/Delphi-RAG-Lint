@@ -18,6 +18,8 @@ type
   public
     /// <summary>Two owners get two folders; the plain one stays and is used again, the extra one is removed.</summary>
     [Test] procedure Slot_OneFolderPerViewer;
+    /// <summary>Also when several viewers start at once and the folder does not exist yet, no two get the same one.</summary>
+    [Test] procedure Slot_FirstStartAtOnce;
     /// <summary>A folder whose browser process still runs is passed over; a lock file nobody holds does not count.</summary>
     [Test] procedure Slot_BusyBrowserIsPassedOver;
     /// <summary>RemoveLeftovers removes what a killed viewer left, never the plain folder nor one in use.</summary>
@@ -41,6 +43,9 @@ type
     [Test] procedure Exe_TwoDesktops;
     /// <summary>Five viewers started at the same moment all run.</summary>
     [Test] procedure Exe_FiveAtOnce;
+    /// <summary>The browser gives the page of a window that is not visible normal priority: at idle priority a chart took up to a minute on a
+    /// busy machine, or never came.</summary>
+    [Test] procedure Exe_PageIsNotStarved;
     /// <summary>Runtime there, WebView refused: exit 4, and the parent was told the reason before.</summary>
     [Test] procedure Exe_RefusedStartSaysWhy;
     /// <summary>Runtime missing: still exit 3 (positive control).</summary>
@@ -76,11 +81,29 @@ const
   AT_ONCE = 5;
   CLOSES = 8;           { tries: on a loaded machine the browser may let go of the folder too late for the closing viewer }
   STARTS = 3;
+  START_ROUNDS = 200;   { the moment in which two viewers make the same folder is short }
   RUNTIME_ENV = 'DRAGLINT_VIEW_NO_RUNTIME';
+  TRACE_ENV = 'DRAGLINT_VIEW_TRACE';
+  IDLE_BASE = 4;        { the base priority of IDLE_PRIORITY_CLASS }
+  MIN_PROCESSES = 4;    { browser, page, GPU, network }
   ONE_FOLDER_ENV = 'WEBVIEW2_USER_DATA_FOLDER';
   ARGUMENTS_ENV = 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS';
 
 type
+  { one viewer start of several that begin in the same moment }
+  TSlotStart = class(TThread)
+  strict private
+    FBase: string;
+    FGo: THandle;
+    FSlot: TUserDataSlot;
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(const pBase: string; pGo: THandle);
+    destructor Destroy; override;
+    property Slot: TUserDataSlot read FSlot;
+  end;
+
   { the window a viewer is told to dock into; it only listens }
   TParentWindow = class
   strict private
@@ -222,6 +245,65 @@ begin
   end;
 end;
 
+{ TSlotStart }
+
+constructor TSlotStart.Create(const pBase: string; pGo: THandle);
+begin
+  FBase := pBase;
+  FGo := pGo;
+  inherited Create(False);
+end;
+
+destructor TSlotStart.Destroy;
+begin
+  inherited; { waits for Execute }
+  FSlot.Free;
+end;
+
+procedure TSlotStart.Execute;  // dl:ok exception-escapes-thread@54c5 -- REVIEWED 2026-12-25 CONSOLE27: the test asserts that every start made a slot, so a start that raised is seen
+begin
+  WaitForSingleObject(FGo, INFINITE);
+  FSlot := TUserDataSlot.Create(FBase);
+end;
+
+procedure TDLTV270Viewer27SlotTest.Slot_FirstStartAtOnce;
+var
+  Root: string;
+  Turn: Integer;
+  Go: THandle;
+  Starts: TObjectList<TSlotStart>;
+  Start: TSlotStart;
+  Folders: TStringList;
+begin
+  Root := TDLTemp.NewTestDir(AREA, 'atonce');
+  Go := CreateEvent(nil, True, False, nil);
+  Win32Check(Go <> 0);
+  Folders := TStringList.Create;
+  Starts := TObjectList<TSlotStart>.Create(True);
+  try
+    for Turn := 1 to START_ROUNDS do
+    begin
+      Win32Check(ResetEvent(Go));
+      while Starts.Count < AT_ONCE do
+        Starts.Add(TSlotStart.Create(TPath.Combine(Root, 'view' + Turn.ToString), Go));
+      Win32Check(SetEvent(Go));
+      Folders.Clear;
+      for Start in Starts do
+      begin
+        Start.WaitFor;
+        Assert.IsNotNull(Start.Slot, 'positive control: every start made a slot');
+        Assert.AreEqual(-1, Folders.IndexOf(Start.Slot.Folder), 'round ' + Turn.ToString + ': two viewers got ' + Start.Slot.Folder);
+        Folders.Add(Start.Slot.Folder);
+      end;
+      Starts.Clear;
+    end;
+  finally
+    Win32Check(SetEvent(Go)); { nobody may wait when the list ends the threads }
+    Starts.Free;
+    Folders.Free;
+    CloseHandle(Go);
+  end;
+end;
 procedure TDLTV270Viewer27SlotTest.Slot_BusyBrowserIsPassedOver;
 var
   Base: string;
@@ -293,9 +375,21 @@ begin
   TFile.WriteAllText(FPage, '<!doctype html><title>a</title><p>a</p>');
 end;
 
+{ The extra folder a browser uses now, '' for none. The number may be 2 or 3: a viewer that looks for leftovers holds a free folder for a
+  moment, and one that starts just then takes the next. }
+function ExtraInUse(const pBase: string): string;
+var
+  Slot: Integer;
+begin
+  for Slot := 2 to AT_ONCE do
+    if InUse(pBase + '-' + Slot.ToString) then
+      Exit(pBase + '-' + Slot.ToString);
+  Result := '';
+end;
+
 procedure TDLTV270Viewer27ExeTest.Exe_TwoDesktops;
 var
-  Base: string;
+  Base, Own, ClosedTrace: string;
   One, Two: TT4e10Desktop;
   First, Second: TT4e10Bg;
   Pass: Integer;
@@ -303,6 +397,7 @@ var
 begin
   Base := TPath.Combine(FWork, 'two');
   TT4e10.SetEnv(ENV_VIEW_USER_DATA, Base);
+  TT4e10.SetEnv(TRACE_ENV, TPath.Combine(FWork, 'two.log'));
   One := TT4e10Desktop.Create;
   Two := TT4e10Desktop.Create;
   First := nil;
@@ -320,13 +415,20 @@ begin
     while not Removed and (Pass < CLOSES) do
     begin
       Inc(Pass);
+      Own := ExtraInUse(Base);
+      Assert.AreNotEqual('', Own, 'positive control: the second viewer has a folder');
+      ClosedTrace := TPath.Combine(FWork, 'two.log.' + Second.Pid.ToString);
       Second.Kill;
-      Removed := not TDirectory.Exists(Base + '-2');
+      Removed := not TDirectory.Exists(Own);
+      { a viewer started while the old browser still ends would take another folder than the one looked at here }
+      Assert.IsTrue(WaitFor(function: Boolean begin Result := ExtraInUse(Base) = ''; end), 'the browser of the closed viewer ends');
       FreeAndNil(Second);  // dl:ok unprotected-object-free@e3df -- REVIEWED 2026-12-25 CONSOLE27: the finally of this method ends and frees it too
       Second := TT4e10Bg.CreateOn(Two.Name, FExe, ['--bundle', FPage], FWork, TPath.Combine(FWork, 'again' + Pass.ToString + '.txt'));
-      Assert.IsTrue(WaitFor(function: Boolean begin Result := InUse(Base + '-2') or InUse(Base + '-3'); end), 'it runs again');
+      Assert.IsTrue(WaitFor(function: Boolean begin Result := ExtraInUse(Base) <> ''; end), 'it runs again');
     end;
-    Assert.IsTrue(Removed, 'a viewer that is closed removes its folder');
+    { every browser took longer than a closing viewer may wait: then the viewer must have tried, and the next start removes the folder }
+    if not Removed then
+      Assert.IsTrue(TFile.ReadAllText(ClosedTrace).Contains('remove ' + Own + ' False'), 'a viewer that is closed removes its folder');
     Crash(Second);
     Crash(First);
     Assert.IsTrue(WaitFor(function: Boolean begin Result := not (InUse(Base) or InUse(Base + '-2') or InUse(Base + '-3')); end), 'both browsers end');
@@ -337,6 +439,7 @@ begin
     begin
       Inc(Pass);
       First.Kill;
+      Assert.IsTrue(WaitFor(function: Boolean begin Result := not InUse(Base); end), 'the first folder is free again');
       FreeAndNil(First);  // dl:ok unprotected-object-free@cbea -- REVIEWED 2026-12-25 CONSOLE27: the finally of this method ends and frees it too
       First := TT4e10Bg.CreateOn(One.Name, FExe, ['--bundle', FPage], FWork, TPath.Combine(FWork, 'later' + Pass.ToString + '.txt'));
       Removed := WaitFor(function: Boolean begin Result := not (TDirectory.Exists(Base + '-2') or TDirectory.Exists(Base + '-3')); end);
@@ -352,6 +455,7 @@ begin
     First.Free;
     Two.Free;
     One.Free;
+    TT4e10.SetEnv(TRACE_ENV, '');
     TT4e10.SetEnv(ENV_VIEW_USER_DATA, '');
   end;
 end;
@@ -375,13 +479,90 @@ begin
     Assert.IsTrue(WaitFor(
       function: Boolean
       begin
-        Result := InUse(TPath.Combine(FWork, 'five')) and InUse(TPath.Combine(FWork, 'five-' + AT_ONCE.ToString));
+        { not always 1 to 5: a viewer that looks for leftovers holds a free folder for a moment, and another one takes the next }
+        var Used: Integer := 0;
+        for var Folder: string in TDirectory.GetDirectories(FWork, 'five*') do
+          if InUse(Folder) then
+            Inc(Used);
+        Result := Used = AT_ONCE;
       end), 'five folders, five browsers');
   finally
     for Viewer in Viewers do
       Viewer.Kill;
     Viewers.Free;
     Desk.Free;
+    TT4e10.SetEnv(ENV_VIEW_USER_DATA, '');
+  end;
+end;
+
+{ The base priorities of all processes below one. A parent stands before its children in time, not in the list: repeat until nothing is new. }
+function PrioritiesBelow(pPid: DWORD): TArray<Integer>;
+var
+  Snap: THandle;
+  Entry: TProcessEntry32;
+  Family: TList<DWORD>;
+  Before: Integer;
+  More: Boolean;
+begin
+  Result := nil;
+  Family := TList<DWORD>.Create;
+  Snap := CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  try
+    Family.Add(pPid);
+    repeat
+      Before := Family.Count;
+      Entry.dwSize := SizeOf(Entry);
+      More := Process32First(Snap, Entry);
+      while More do
+      begin
+        if Family.Contains(Entry.th32ParentProcessID) and not Family.Contains(Entry.th32ProcessID) then
+        begin
+          Family.Add(Entry.th32ProcessID);
+          Result := Result + [Entry.pcPriClassBase];
+        end;
+        More := Process32Next(Snap, Entry);
+      end;
+    until Family.Count = Before;
+  finally
+    CloseHandle(Snap);
+    Family.Free;
+  end;
+end;
+
+procedure TDLTV270Viewer27ExeTest.Exe_PageIsNotStarved;
+var
+  Desk: TT4e10Desktop;
+  Viewer: TT4e10Bg;
+  Trace: string;
+  Priority: Integer;
+begin
+  TT4e10.SetEnv(ENV_VIEW_USER_DATA, TPath.Combine(FWork, 'priority'));
+  TT4e10.SetEnv(TRACE_ENV, TPath.Combine(FWork, 'priority.log'));
+  Desk := TT4e10Desktop.Create;
+  Viewer := TT4e10Bg.CreateOn(Desk.Name, FExe, ['--bundle', FPage], FWork, TPath.Combine(FWork, 'priority.txt'));
+  try
+    Trace := TPath.Combine(FWork, 'priority.log.' + Viewer.Pid.ToString);
+    Assert.IsTrue(WaitFor(
+      function: Boolean
+      begin
+        Result := TFile.Exists(Trace);
+        if Result then
+          try
+            Result := TFile.ReadAllText(Trace).Contains('completed True');
+          except
+            on EInOutError do
+              Result := False; { the viewer is writing it }
+          end;
+      end), 'the page came');
+    Sleep(SETTLE_MS);
+    Assert.IsTrue(Length(PrioritiesBelow(Viewer.Pid)) >= MIN_PROCESSES, 'positive control: the browser processes are found');
+    for Priority in PrioritiesBelow(Viewer.Pid) do
+      Assert.IsTrue(Priority > IDLE_BASE, 'a browser process runs at idle priority');
+  finally
+    Viewer.Kill;
+    Viewer.Free;
+    Desk.Free;
+    TT4e10.SetEnv(TRACE_ENV, '');
     TT4e10.SetEnv(ENV_VIEW_USER_DATA, '');
   end;
 end;
