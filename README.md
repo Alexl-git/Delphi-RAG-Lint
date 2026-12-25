@@ -433,7 +433,7 @@ Add `--json` to any query for machine-readable output.
 
 **Under `--json` stdout is exactly one JSON document** (2.8, also with `--preview-json` and `--format json|sarif`): on
 success and when nothing is found. Notes and progress go to stderr. A usage error or a refusal leaves stdout empty, the
-message on stderr and the exit code. A verb that has no answer of its own writes one of two documents: `drag-lint/not-found/1` (nothing found, with the `message`),
+message on stderr and the exit code. With `--output <file>` the answer is in the file and stdout stays empty. A verb that has no answer of its own writes one of two documents: `drag-lint/not-found/1` (nothing found, with the `message`),
 `drag-lint/cli-result/1`
 (a text answer, its lines in `lines`). New document names: `drag-lint/cycles/1` (`cycles --json`; `--format json` keeps
 the bare array), `drag-lint/cycles-plan/1`, `drag-lint/find-deadcode/1`, `drag-lint/pp-profile/1`,
