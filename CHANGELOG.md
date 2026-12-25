@@ -40,6 +40,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Reports
 - **Every page of the generated documentation site has a search field:** names, initials (`gcb` finds GetCallerBundle), `tcrate.load`, and words of the documentation. The best match comes first, with kind, unit and one line of context. Keys: `/`, arrows, Enter, Esc. It works from disk and from a web server.
+- A long dotted name breaks inside its card on the pages of the site; on a phone the page no longer scrolls sideways.
 - `search-index.js` of the site is replaced by `search.js` and the folder `search-data`; a later run removes the old file. `search-index.json` stays.
 - **New command `code-list`**: ten lists of your own code to read before a clean-up, as text, JSON or one page with a filter. Among them: interface names that only their own unit uses, `var` parameters that could be `out` or `const`, routines with one call, conditional symbols and help contexts. DL Console: Charts tab, *Project: Code lists*.
 - `lint` and `lint-all` say on the error output **before** they refresh an outdated index that they do so, that `--no-reindex` skips it, and when every file is read again because an older engine built the index. Until now the line came after the wait and called that "incrementally".

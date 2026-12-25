@@ -26,6 +26,8 @@ type
     [Test] procedure EveryPageLoadsTheScript;
     /// <summary>The pages of a wiki have the field too, and it finds an area.</summary>
     [Test] procedure WikiPagesToo;
+    /// <summary>A long dotted name breaks inside a card, on the pages of a site and of a wiki: a phone does not scroll sideways.</summary>
+    [Test] procedure LongNamesWrap;
     /// <summary>From disk: the slash, typing, arrows, Enter, Escape; a text with markup stays text; keys do not reach the chart.</summary>
     [Test] procedure FieldInABrowser;
     /// <summary>Two runs give the same bytes; files of an earlier run go, a file of somebody else in the folder stays.</summary>
@@ -139,6 +141,15 @@ begin
     Assert.Contains(TFile.ReadAllText(F), '<script src="../search.js">');
   Assert.Contains(FFx.Text('w\search-data\pages-0.js'), 'areas/' + ExtractFileName(Areas[0]));
   Assert.Contains(FFx.Text('w\search-data\index.js'), '"area"');
+end;
+
+procedure TDLSiteSearchPagesTest.LongNamesWrap;
+begin
+  var Res:= FFx.Run(['explorer', '--db', FFx.P('d.sqlite'), '--wiki', FFx.P('w')]);
+  Assert.AreEqual(0, Res.Code, Res.Out);
+  { the cards (.member) are inside main.site and take it from there }
+  for var Dir in TArray<string>.Create('s', 'w') do
+    Assert.IsTrue(TRegEx.IsMatch(FFx.Text(Dir + '\site.css'), '(?m)^\s*main\.site,\.crumbs\{overflow-wrap:anywhere;\}'), Dir);
 end;
 
 procedure TDLSiteSearchPagesTest.FieldInABrowser;
