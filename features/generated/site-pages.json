@@ -356,7 +356,7 @@
     "version": "2.3.0"
   },
   "features/dl-console.md": {
-    "hash": "a6df1d67dc98ac06f68cb1e59a6b72c937ba043c7c916a2fc3d135c14736785d",
+    "hash": "8a69f5e420ff206443626272913b86fc60b85f2738f54c1ed344283cea20d947",
     "version": "2.7.0"
   },
   "features/doc-comment-stub-symbol.md": {
@@ -532,7 +532,7 @@
     "version": "2.4.0"
   },
   "features/field-repository.md": {
-    "hash": "c82fc9beba411a71c33d137257a9725ff3b080d5b45dc0374b598ac184e9607b",
+    "hash": "bc0521c75e9444be4655914559bea29cc7bed937cecf061922f06182a28e096d",
     "version": "2.7.0"
   },
   "features/fieldrepo-describe.md": {
