@@ -1,0 +1,14 @@
+# Test projects that do not compile with every source folder on the unit path. One line: project TAB reason.
+tests/autofix/v151-FIX-OLD/template/FoDemo.dpr	template: FoUnit.pas is supplied by the test that copies it (DLT.T5as5.FixOldFixers)
+tests/fieldrepo/ormgen/OrmBinRun.dpr	uses units that repo gen-orm writes during the test (DLT.T4e10.V166OrmT2A)
+tests/fieldrepo/ormgen/OrmBinTestsRun.dpr	uses units that repo gen-orm writes during the test (DLT.T4e10.V166OrmT2C)
+tests/fieldrepo/ormgen/OrmEnumRun.dpr	uses units that repo gen-orm writes during the test (DLT.T3s10.V165OrmtA1)
+tests/fieldrepo/ormgen/OrmGenAssignRun.dpr	uses units that repo gen-orm writes during the test (DLT.T170at.FieldrepoOrmgenRun)
+tests/fieldrepo/ormgen/OrmGenLegacyRun.dpr	uses units that repo gen-orm writes during the test (DLT.T170at.FieldrepoOrmgenRun)
+tests/fieldrepo/ormgen/OrmServerTestsRun.dpr	uses units that repo gen-orm writes during the test (DLT.T4e10.V167Orm167T11)
+tests/fieldrepo/ormgen/OrmT11TestsRun.dpr	uses units that repo gen-orm writes during the test (DLT.T4e10.V167Orm167T11)
+tests/fieldrepo/ormgen/OrmTemplateRun.dpr	uses units that repo gen-orm writes during the test (DLT.T3s10.V165OrmtA2)
+tests/fieldrepo/owned200/OrmOwnedRun.dpr	uses the ORM3 unit MStreams, which is not in this repository (rule program of DLT.V200genowned.Owned)
+tests/fieldrepo/v163/rg-fib/FibConsumerProbe.dpr	uses uFibFieldsInfo, generated during the test (DLT.T4e10.V163RgFibConsumer)
+tests/tools/checkers/DfmChainLoad.dpr	Win32 only: it uses Bde.DBTables; this guard compiles Win64
+tests/tools/checkers/GlyphDecodeCheck.dpr	needs DevExpress (dxGDIPlusClasses), which is not on the plain compiler path

@@ -116,6 +116,7 @@ Extraction and resolution both change in 2.7: the first `index` run after the up
 
 ### Other
 - `--help`, `--version`, `info` and the about box describe the program as code intelligence for Delphi; the README says what it does and for whom.
+- Tests: a guard (DLTester area `v280testprojects`) compiles every test project of the repository; one that does not compile must be listed with a reason.
 
 ## v2.6.0 -- 2026-12-24
 
