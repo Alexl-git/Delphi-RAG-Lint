@@ -173,6 +173,7 @@ function RunInitVerbFromCommandLine: Integer;
 
 implementation
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
@@ -567,7 +568,7 @@ begin
     pResult.Backup:= Backup;  { it exists from here on, whatever happens next }
   end
   else
-    ForceDirectories(ExtractFileDir(pPath));
+    TryCreateFolder(ExtractFileDir(pPath));
   var Tmp:= pPath + '.tmp-' + IntToStr(GetCurrentProcessId);
   try
     TFile.WriteAllBytes(Tmp, TEncoding.UTF8.GetBytes(pText));

@@ -46,6 +46,7 @@ const
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.Math, System.StrUtils, System.Generics.Collections,
   System.Generics.Defaults, DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text,
   DRagLint.Charts.Dot;
@@ -866,7 +867,7 @@ begin
         Csv.Add(Format('%s,%s,%s,%s,%s,%s,%d,%s,%d', [CsvField(E.Display), CsvField(E.Kind), T.Touch, CsvField(T.Target),
           CsvField(T.Mode), CsvField(T.Via), T.Hops, CsvField(T.Path), T.Line]));
     end;
-    TDirectory.CreateDirectory(FOutDir);
+    CreateFolderIfMissing(FOutDir);
     Csv.SaveToFile(TPath.Combine(FOutDir, CSV_NAME), TEncoding.UTF8);
   finally
     Csv.Free;

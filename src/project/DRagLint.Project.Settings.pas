@@ -1100,7 +1100,7 @@ begin
   try
     WriteJson(RootFor(pLocal), 0, Sb);
     Sb.Append(CRLF);
-    TDirectory.CreateDirectory(ExtractFileDir(Target));
+    CreateFolderIfMissing(ExtractFileDir(Target));
     Tmp:= Target + '.tmp';
     TFile.WriteAllText(Tmp, Sb.ToString, TEncoding.ASCII);
     if Existed then TFile.Delete(Target);

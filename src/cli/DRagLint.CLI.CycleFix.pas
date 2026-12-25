@@ -292,6 +292,7 @@ function HubSurfaceFixHook(const pStore, pLibStore: ISymbolStore; const pSccs: T
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   DRagLint.Core.FileTime,
   System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Hash,
   System.StrUtils, System.RegularExpressions, System.Diagnostics, System.Math, Winapi.Windows,
@@ -754,7 +755,7 @@ begin
     if Refs.Count = 0 then
       for Item in Staged do
       begin
-        ForceDirectories(ExtractFilePath(Item.Path));  // dl:ok ignored-must-use-result@439f -- REVIEWED 2026-11-22 SLZ-S02: ignored-must-use-result best-effort: a failed ForceDirectories surfaces as the next file write raising with the path; a failed temp DeleteFile is harmless
+        TryCreateFolder(ExtractFilePath(Item.Path));
         TFile.WriteAllBytes(Item.Path, Item.Bytes);
       end;
     Result:= Refs.ToArray;
@@ -2126,7 +2127,7 @@ end;
 // make a stale file look like this run's result). Test seam CEnvAllPlant first plants a stale file there.
 procedure PrepareChildOutput(const pOpts: TCycleFixOptions; const pOutFile: string);
 begin
-  ForceDirectories(ExtractFilePath(pOutFile));  // dl:ok ignored-must-use-result@93bb -- REVIEWED 2026-11-22 SLZ-S02: ignored-must-use-result best-effort: a failed ForceDirectories surfaces as the next file write raising with the path; a failed temp DeleteFile is harmless
+  TryCreateFolder(ExtractFilePath(pOutFile));
   if IsUnderTemp(pOpts.Project) and (GetEnvironmentVariable(CEnvAllPlant) <> '') then
     TFile.Copy(GetEnvironmentVariable(CEnvAllPlant), pOutFile, True);
   if not Winapi.Windows.DeleteFile(PChar(pOutFile)) and (GetLastError <> ERROR_FILE_NOT_FOUND) then RaiseLastOSError;
@@ -2824,7 +2825,7 @@ begin
   for var I:= 0 to High(pRw.Paths) do
   begin
     var S:= ShadowPathOf(pShadowDir, pProjectDir, pRw.Paths[I]);
-    TDirectory.CreateDirectory(ExtractFilePath(S));
+    CreateFolderIfMissing(ExtractFilePath(S));
     TFile.WriteAllBytes(S, pRw.Contents[I]);
   end;
   var Bytes:= pRw.NewContent;
@@ -2836,7 +2837,7 @@ begin
     Bytes:= TEncoding.ANSI.GetBytes(Text);
   end;
   var NewShadow:= ShadowPathOf(pShadowDir, pProjectDir, pRw.NewPath);
-  TDirectory.CreateDirectory(ExtractFilePath(NewShadow));
+  CreateFolderIfMissing(ExtractFilePath(NewShadow));
   TFile.WriteAllBytes(NewShadow, Bytes);
 end;
 

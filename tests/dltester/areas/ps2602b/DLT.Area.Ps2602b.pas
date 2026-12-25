@@ -9,6 +9,7 @@ implementation
 
 uses
   DLT.Ps2602b.BdeGate,
+  DLT.Ps2602b.DeepTemp,
   DLT.Ps2602b.FbRegenProfile,
   DLT.Ps2602b.PipemodParadox,
   DLT.Ps2602b.PipemodParadoxMem;

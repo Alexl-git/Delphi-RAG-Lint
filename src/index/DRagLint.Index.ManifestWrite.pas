@@ -206,6 +206,7 @@ function MigrateExeManifest(const AEngineDir: string; AApply: Boolean;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.Classes,
   System.IOUtils,
   System.JSON   ;   { SysUtils comes from the interface uses }
@@ -517,7 +518,7 @@ begin
     Exit;
   end;
   try
-    TDirectory.CreateDirectory(ExtractFileDir(Result.Target));
+    CreateFolderIfMissing(ExtractFileDir(Result.Target));
     TFile.WriteAllText(Result.Target, Result.Json, TEncoding.UTF8);
   except
     on E: Exception do

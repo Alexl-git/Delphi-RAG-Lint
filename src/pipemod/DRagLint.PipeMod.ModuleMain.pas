@@ -118,6 +118,7 @@ function PmConnSecrets(const pConn: TJSONObject): TArray<string>;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows,
   System.IOUtils,
   System.Math,
@@ -1288,7 +1289,7 @@ begin
     if VTables = nil then
       for var VTable in pDriver.ListTables do
         VTables := VTables + [VTable.Name];
-    TDirectory.CreateDirectory(VOutDir);
+    CreateFolderIfMissing(VOutDir);
     Result := PM_EXIT_OK;
     VRoot := TJSONObject.Create;
     try

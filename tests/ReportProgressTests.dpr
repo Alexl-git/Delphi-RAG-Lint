@@ -15,6 +15,7 @@ program ReportProgressTests;
   The child is this exe in a child mode: it writes its pid, sleeps, and writes
   a marker only if it lives to the end of its sleep. }
 uses
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   System.Classes,
   System.IOUtils,

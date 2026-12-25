@@ -1320,6 +1320,7 @@ function GetManifestNumber(const AParent: TJSONObject; const AKey, AParentPath: 
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows           { SetEnvironmentVariable -- the migrate note's once-per-process-tree flag }
   , System.Win.Registry    { MachineManifestPaths: the IDE plugin's ExePath (read-only) }
   , DRagLint.Core.JsonFile   { WriteJsonFileAtomic -- pretty, no BOM, atomic }
@@ -2014,7 +2015,7 @@ begin
   if Local = '' then Exit;
   try
     var Marker: string:= TPath.Combine(Local, 'drag-lint\migrate-noted.txt');
-    TDirectory.CreateDirectory(TPath.GetDirectoryName(Marker));
+    CreateFolderIfMissing(TPath.GetDirectoryName(Marker));
     TFile.AppendAllText(Marker, pExeManifest + sLineBreak);
   except // dl:ok try-except-swallowed@2bb3 -- REVIEWED 2026-12-23 MIGRATENOTE24: the marker is a convenience; a read-only profile only means the note repeats
     on E: Exception do Exit; // dl:ok catch-all-not-handled@ffe9 -- REVIEWED 2026-12-23 MIGRATENOTE24: best effort: a read-only profile just repeats the note

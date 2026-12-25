@@ -35,6 +35,7 @@ const
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.Math, System.JSON, System.Generics.Collections,
   System.Generics.Defaults, DRagLint.Charts.Question, DRagLint.Charts.Text, DRagLint.Charts.Dot,
   DRagLint.Charts.Process, DRagLint.Query.Metrics, DRagLint.Core.Notices,
@@ -459,7 +460,7 @@ begin
       Csv.AppendLine(Format('%s,%d,%d,%d,%d,%d,%d,%s,%s,%d,%d,%s,%s', [CsvText(T.Row.Name), T.Row.Lines, T.Findings,
         T.Errors, T.Warnings, T.Infos, T.Hints, Format('%.2f', [T.Density], TFormatSettings.Invariant), T.Worst,
         T.NewCount, T.FixedCount, T.Band, CsvText(T.TopRules)]));
-    TDirectory.CreateDirectory(FOutDir);
+    CreateFolderIfMissing(FOutDir);
     TFile.WriteAllText(TPath.Combine(FOutDir, CSV_NAME), Csv.ToString, TEncoding.UTF8);
   finally
     Csv.Free;

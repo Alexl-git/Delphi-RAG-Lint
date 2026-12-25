@@ -1157,6 +1157,7 @@ uses
   DLT.Area.Ps2602b in 'areas\ps2602b\DLT.Area.Ps2602b.pas',
   DLT.Ps2602b.Common in 'areas\ps2602b\DLT.Ps2602b.Common.pas',
   DLT.Ps2602b.BdeGate in 'areas\ps2602b\DLT.Ps2602b.BdeGate.pas',
+  DLT.Ps2602b.DeepTemp in 'areas\ps2602b\DLT.Ps2602b.DeepTemp.pas',
   DLT.Ps2602b.Pdx in 'areas\ps2602b\DLT.Ps2602b.Pdx.pas',
   DLT.Ps2602b.FbRegenProfile in 'areas\ps2602b\DLT.Ps2602b.FbRegenProfile.pas',
   DLT.Ps2602b.PipemodParadox in 'areas\ps2602b\DLT.Ps2602b.PipemodParadox.pas',

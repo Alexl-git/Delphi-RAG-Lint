@@ -13,6 +13,7 @@ program CliAsyncTests;
   The child is this exe in a child mode, so a kill is observed by a marker file the
   child writes only if it lives to the end of its sleep. }
 uses
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   System.Classes,
   System.IOUtils,

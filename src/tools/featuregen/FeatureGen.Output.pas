@@ -85,6 +85,9 @@ function DiffHead(const pOld, pNew: string; pLines: Integer = 20): string;
 
 implementation
 
+uses
+  DRagLint.Core.DirWalk;
+
 function SplitLines(const pText: string): TArray<string>;
 begin
   Result := pText.Replace(#13#10, #10).Replace(#13, #10).Split([#10]);
@@ -202,7 +205,7 @@ begin
     FChanged.Add(lKey + #13#10 + '@@ new file (' + IntToStr(Length(pBytes)) + ' bytes)' + #13#10);
   if lDiffers and not FCheckOnly then
   begin
-    ForceDirectories(ExtractFilePath(lFull));
+    TryCreateFolder(ExtractFilePath(lFull));
     TFile.WriteAllBytes(lFull, pBytes);
     FWritten.Add(lKey);
   end;

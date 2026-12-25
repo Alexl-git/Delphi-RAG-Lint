@@ -22,11 +22,19 @@ function ParentDirOrEmpty(const pDir: string): string;
 /// died with 'Cannot create a file when that file already exists'. Thread-safe.</remarks>
 procedure CreateFolderIfMissing(const pDir: string);
 
+/// <summary>CreateFolderIfMissing that reports instead of raising: the replacement of ForceDirectories.</summary>
+/// <param name="pDir">The folder, with or without a trailing delimiter; '' = nothing to do.</param>
+/// <returns>True when the folder exists now; False when it cannot be made, with GetLastError set to the reason.</returns>
+/// <remarks>ForceDirectories answers False when another process makes a level between its look and its creation,
+/// and then does not create the levels below it. Thread-safe.</remarks>
+function TryCreateFolder(const pDir: string): Boolean;
+
 implementation
 
 uses
   Winapi.Windows,
   System.IOUtils,
+  System.Math,
   System.SysUtils;
 
 function ParentDirOrEmpty(const pDir: string): string;
@@ -41,21 +49,31 @@ begin
   Result:= IncludeTrailingPathDelimiter(Up);
 end;
 
-procedure CreateFolderIfMissing(const pDir: string);
+function TryCreateFolder(const pDir: string): Boolean;
 const
-  TRIES    = 5;  { a parent of the folder can be created by somebody else too, level by level }
-  RETRY_MS = 10;
+  MIN_TRIES = 5;
+  RETRY_MS  = 10;
 begin
-  if pDir = '' then Exit;
+  if pDir = '' then Exit(True);
+  { a failed try means somebody else made a level meanwhile, so one try per level is enough }
+  var Tries: Integer:= Max(MIN_TRIES, Length(pDir.Split([PathDelim])));
   var Err: Cardinal:= 0;
-  for var I: Integer:= 1 to TRIES do
+  while Tries > 0 do
   begin
-    if ForceDirectories(pDir) then Exit;
+    Dec(Tries);
+    if ForceDirectories(pDir) then Exit(True);
     Err:= GetLastError;
-    if TDirectory.Exists(pDir) then Exit;
+    if TDirectory.Exists(pDir) then Exit(True);
     Sleep(RETRY_MS);
   end;
-  raise EInOutError.CreateFmt('cannot create the folder %s: %s', [pDir, SysErrorMessage(Err)]);
+  SetLastError(Err);
+  Result:= False;
+end;
+
+procedure CreateFolderIfMissing(const pDir: string);
+begin
+  if not TryCreateFolder(pDir) then
+    raise EInOutError.CreateFmt('cannot create the folder %s: %s', [pDir, SysErrorMessage(GetLastError)]);
 end;
 
 end.

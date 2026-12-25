@@ -122,6 +122,7 @@ function BuildGainReport(const ALogPath, ASince: string; AAsJson: Boolean): stri
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.FileTime,
   System.DateUtils, System.Generics.Collections, System.IOUtils, System.JSON, System.Math;
@@ -202,7 +203,7 @@ begin
   try
     Path:= UsageLogPath;
     if Path = '' then Exit;
-    if not ForceDirectories(ExtractFilePath(Path)) then Exit;
+    if not TryCreateFolder(ExtractFilePath(Path)) then Exit;
     Line:= Format('%s'#9'%s'#9'%s'#9'%d'#9'%d'#9'%d', [
       FormatDateTime('yyyy-mm-dd"T"hh:nn:ss"Z"', NowUtc),
       Clean(AVerb), Clean(ADbTag), ATokensReturned, AUnitsAvoided, ASourceBytesAvoided]) + sLineBreak;

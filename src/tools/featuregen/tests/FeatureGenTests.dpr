@@ -6,6 +6,7 @@ program FeatureGenTests;  // dl:ok unit-too-large@5ff0 -- REVIEWED 2026-10-19: t
 {$APPTYPE CONSOLE}
 
 uses
+  DRagLint.Core.DirWalk in '..\..\..\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils
   , System.IOUtils
   , System.Classes

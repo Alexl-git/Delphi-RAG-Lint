@@ -21,6 +21,7 @@ const
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, System.Generics.Defaults,
   System.Math, DRagLint.Charts.Question, DRagLint.Charts.Text, DRagLint.Charts.Dot,
   DRagLint.Query.Metrics, DRagLint.CLI.Coverage, DRagLint.Charts.TestShow;
@@ -150,7 +151,7 @@ begin
         Sb.AppendLine(Format('  r%d -> r%d [style=invis];', [K - 1, K]));
     end;
     Sb.AppendLine('}');
-    TDirectory.CreateDirectory(pOutDir);
+    CreateFolderIfMissing(pOutDir);
     TFile.WriteAllText(TPath.Combine(pOutDir, 'risk.csv'), Csv.ToString, TEncoding.UTF8);
     var Msgs: TArray<string>;
     Result.Layout:= DotLayout(pArgs.Dot, Sb.ToString, pOutDir, 'risk', Msgs);

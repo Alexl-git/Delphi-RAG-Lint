@@ -204,6 +204,7 @@ function UnescapeDataString(const pText: string): string;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   DRagLint.Core.FileTime,
   Winapi.Windows, System.Classes, System.IOUtils, System.StrUtils, System.Character, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions, DRagLint.Charts.Text
@@ -904,7 +905,7 @@ begin
     Slugged:= LastSegments(pArgs.Target) + '__' + LastSegments(pArgs.Command.Get('To'));
   var Dir:= TPath.Combine(pArgs.OutRoot, pArgs.Question + '-' + BundleSlug(Slugged));
   var DirWasNew:= not TDirectory.Exists(Dir);
-  ForceDirectories(Dir);  // dl:ok ignored-must-use-result@d24c -- REVIEWED SLZ-S11 2026-11-22: best-effort: a failed ForceDirectories surfaces at the next file write with the path; a failed DeleteFile of a temp/pruned file is retried or harmless
+  TryCreateFolder(Dir);
   try
     Chart:= RunEmitter(Emitter, pArgs, Dir);
   except
