@@ -1,7 +1,7 @@
 unit DRagLint.Console.ChartsTab;
 
 /// <summary>The Charts tab of the DL Console: every chart question of the IDE plugin's Reports menu, and the project pages
-/// (unit graph, explorer, site, health report), shown inside the window.</summary>
+/// (unit graph, explorer, site, health report, fonts), shown inside the window.</summary>
 /// <remarks>The questions are the plugin's own list (DragLint.Plugin.ReportText.REPORT_QUESTIONS), the chart is the plugin's own
 /// panel (DragLint.Plugin.ChartView: drag-lint-view.exe, tabs, back / forward, the fall back to the browser). This unit adds the
 /// controls around them. The exact command line is always shown, before it runs. Main thread only. Every child has a component
@@ -68,6 +68,8 @@ type
     procedure QuestionPicked(pSender: TObject);
     procedure TargetKey(pSender: TObject; var pKey: Char);
     procedure ShowClick(pSender: TObject);
+    { pPage: index in PAGES }
+    procedure ShowProjectPage(pPage: Integer);
     procedure CancelClick(pSender: TObject);
     procedure BackClick(pSender: TObject);
     procedure ForwardClick(pSender: TObject);
@@ -142,11 +144,13 @@ uses
 type
   TPageCommand = record
     Caption: string;
-    { %s = output file or folder, then the database arguments }
+    { %s = output file or folder, then the database arguments, or the project alone for a page read from the files }
     Args: string;
     { the page below the output folder }
     Page: string;
     ToFolder: Boolean;
+    { needs no index: the command takes --project and no --db }
+    FromFiles: Boolean;
   end;
 
 const
@@ -166,11 +170,12 @@ const
   EXIT_STALE = 3;
   SITE_MARKER = '.drag-lint-site';
   GROUP_NAMES: array[TReportTargetKind] of string = ('Routine', 'Field', 'Type', 'Unit', 'Project', 'Table');
-  PAGES: array[0..3] of TPageCommand = (
-    (Caption: 'Project: Unit graph (interactive)'; Args: 'graph --format html --interactive --output %s'; Page: 'unit-graph.html'; ToFolder: False),
-    (Caption: 'Project: Project explorer'; Args: 'explorer --output %s'; Page: 'explorer.html'; ToFolder: False),
-    (Caption: 'Project: Health report (folder map)'; Args: 'report --render %s'; Page: 'index.html'; ToFolder: True),
-    (Caption: 'Project: Reference site'; Args: 'site --output %s'; Page: 'index.html'; ToFolder: True));
+  PAGES: array[0..4] of TPageCommand = (
+    (Caption: 'Project: Unit graph (interactive)'; Args: 'graph --format html --interactive --output %s'; Page: 'unit-graph.html'; ToFolder: False; FromFiles: False),
+    (Caption: 'Project: Project explorer'; Args: 'explorer --output %s'; Page: 'explorer.html'; ToFolder: False; FromFiles: False),
+    (Caption: 'Project: Health report (folder map)'; Args: 'report --render %s'; Page: 'index.html'; ToFolder: True; FromFiles: False),
+    (Caption: 'Project: Reference site'; Args: 'site --output %s'; Page: 'index.html'; ToFolder: True; FromFiles: False),
+    (Caption: 'Project: Fonts'; Args: 'font-report --html --output %s'; Page: 'fonts.html'; ToFolder: False; FromFiles: True));
 
 function ChartFileFor(const pPage, pTarget: string): string;
 var
@@ -459,10 +464,32 @@ begin
     Result := Result + ' --project ' + QuoteArg(FProject);
 end;
 
+procedure TDLChartsTab.ShowProjectPage(pPage: Integer);
+var
+  Page: TPageCommand;
+  Folder, Output: string;
+begin
+  Page := PAGES[pPage];
+  if Page.FromFiles and (FProject = '') then
+  begin
+    Status('open a project first: this page is read from its files, not from the index');
+    Exit;
+  end;
+  { a folder per database: the pages of two projects do not overwrite each other }
+  Folder := TPath.Combine(TPath.Combine(TPath.GetTempPath, OUT_DIR),
+    'console-' + TPath.GetFileNameWithoutExtension(if FDb <> '' then FDb else FProject));
+  if Page.ToFolder then
+    Folder := TPath.Combine(Folder, SplitArgs(Page.Args)[0]);
+  TDirectory.CreateDirectory(if Page.ToFolder then TPath.GetDirectoryName(Folder) else Folder);
+  Output := if Page.ToFolder then Folder else TPath.Combine(Folder, Page.Page);
+  Start(Format(Page.Args, [QuoteArg(Output)]) + (if Page.FromFiles then ' --project ' + QuoteArg(FProject) else IndexArgs(False)),
+    TPath.Combine(Folder, Page.Page), ctmNew);
+end;
+
 procedure TDLChartsTab.ShowClick(pSender: TObject);
 var
   Index: NativeInt;
-  Target, Args, Folder, Output: string;
+  Target, Args: string;
   Question: TReportQuestion;
 begin
   if (FRun <> nil) or (FQuestion.ItemIndex < 0) then
@@ -475,14 +502,7 @@ begin
   Index := NativeInt(FQuestion.Items.Objects[FQuestion.ItemIndex]);
   if Index < 0 then
   begin
-    { a folder per database: the pages of two projects do not overwrite each other }
-    Folder := TPath.Combine(TPath.Combine(TPath.GetTempPath, OUT_DIR),
-      'console-' + TPath.GetFileNameWithoutExtension(if FDb <> '' then FDb else FProject));
-    if PAGES[-1 - Index].ToFolder then
-      Folder := TPath.Combine(Folder, SplitArgs(PAGES[-1 - Index].Args)[0]);
-    TDirectory.CreateDirectory(if PAGES[-1 - Index].ToFolder then TPath.GetDirectoryName(Folder) else Folder);
-    Output := if PAGES[-1 - Index].ToFolder then Folder else TPath.Combine(Folder, PAGES[-1 - Index].Page);
-    Start(Format(PAGES[-1 - Index].Args, [QuoteArg(Output)]) + IndexArgs(False), TPath.Combine(Folder, PAGES[-1 - Index].Page), ctmNew);
+    ShowProjectPage(-1 - Index);
     Exit;
   end;
   Question := REPORT_QUESTIONS[Index];

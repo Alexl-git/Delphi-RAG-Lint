@@ -71,6 +71,7 @@ Extraction and resolution both change in 2.7: the first `index` run after the up
 
 ### Reports
 - **New: `font-report` lists the fonts a project sets**, with the units, places, sizes and styles, and per unit its fonts. It reads text and binary `.dfm` files and the code, needs no index, and works for a project that has only a `.dpr`. It marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only. `--html` writes one page: select a font, then a unit, then a place to open the source. A font the source does not tell is listed as computed, copied or without a name. Not read: `CreateFont` calls and `.fmx` forms.
+- **DL Console: `Project: Fonts` in the Charts tab** shows that page in the window, without an index and for a project that has only a `.dpr`. A click on a place opens the file in your editor, at the line when you start the console with `--open-with`.
 - `sbom --fonts` lists the same fonts as external components: needed, not delivered. The document is then CycloneDX 1.7, because 1.6 has no field for it. drag-lint does not know the licence of a font.
 - `uses-report`: a path with more than one trailing slash gave an empty unit name (found by our own `loop-executes-at-most-once`).
 

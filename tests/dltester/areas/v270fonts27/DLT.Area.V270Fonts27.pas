@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
+  DLT.V270Fonts27.Console,
   DLT.V270Fonts27.Report;
 
 end.

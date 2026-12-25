@@ -1269,7 +1269,9 @@ uses
   DLT.V270docsite27.DocCoverage in 'areas\v270docsite27\DLT.V270docsite27.DocCoverage.pas',
   DLT.V270docsite27.Fixture in 'areas\v270docsite27\DLT.V270docsite27.Fixture.pas',
   DLT.V270docsite27.FromBase in 'areas\v270docsite27\DLT.V270docsite27.FromBase.pas',
-  DLT.V270docsite27.Examples in 'areas\v270docsite27\DLT.V270docsite27.Examples.pas';
+  DLT.V270docsite27.Examples in 'areas\v270docsite27\DLT.V270docsite27.Examples.pas',
+  DLT.V270Fonts27.PageClick in 'areas\v270fonts27\DLT.V270Fonts27.PageClick.pas',
+  DLT.V270Fonts27.Console in 'areas\v270fonts27\DLT.V270Fonts27.Console.pas';
 
 const
   EXIT_FAILED = 1;
