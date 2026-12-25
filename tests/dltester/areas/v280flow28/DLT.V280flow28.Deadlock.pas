@@ -38,6 +38,7 @@ uses
   System.JSON,
   DLT.Paths;
 
+// positive-control: main-thread-deadlock
 const
   RULE = 'main-thread-deadlock';
   FIRES: array[0..10] of string = ('Plain', 'Guarded', 'Api', 'Deep', 'Monitor', 'Thread', 'Field', 'Static', 'Wrapped', 'List', 'Callback');
