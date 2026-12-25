@@ -5,7 +5,7 @@ unit uDlWorker;
 interface
 
 uses
-  System.Classes;
+  System.Classes, System.SyncObjs;
 
 type
   TDlWorker = class(TThread)
@@ -34,6 +34,17 @@ type
   public
     constructor Create;
   end;
+
+  { Waits for another thread, with and without the lock of the main thread. }
+  TDlWaiter = class(TThread)
+  private
+    FInner: TDlWorker;
+  protected
+    procedure Execute; override;
+  end;
+
+var
+  GDlLock: TCriticalSection;
 
 implementation
 
@@ -79,6 +90,18 @@ end;
 procedure TDlSelfFree.Execute;
 begin
   Synchronize(UpdateUI);
+end;
+
+procedure TDlWaiter.Execute;
+begin
+  FInner:= TDlWorker.Create(False);
+  FInner.WaitFor;
+  GDlLock.Enter;
+  try
+    FInner.WaitFor; // FIRE waitfor-synchronize-deadlock
+  finally
+    GDlLock.Leave;
+  end;
 end;
 
 end.

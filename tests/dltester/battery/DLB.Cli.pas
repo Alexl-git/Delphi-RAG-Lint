@@ -40,7 +40,8 @@ uses
   DLB.Prepare,
   DLB.Report,
   DLB.Tiers,
-  DLB.Tree;
+  DLB.Tree,
+  DLT.UnitLists;
 
 const
   EXIT_USAGE = 2;
@@ -223,6 +224,37 @@ begin
   Result:= TDLBBuild.GenDproj(RepoOf(Repo));
 end;
 
+{ unit-lists: what the guard of area v280testprojects reports; --apply writes the entries. }
+function UnitLists(const pArgs: TArray<string>): Integer;
+begin
+  var Repo: string:= '';
+  var Write_: Boolean:= False;
+  var A: TArgs:= TArgs.Create(pArgs);
+  while A.Next do
+    if A.Name = '--repo' then Repo:= A.Value
+    else if A.Name = '--apply' then Write_:= True
+    else A.Unknown;
+  Repo:= RepoOf(Repo);
+  var Args: TArray<string>:= ['ls-files'];
+  for var Spec: string in DL_UNITS_SPECS do Args:= Args + [Spec];
+  var Files: TArray<string>:= TDLBTree.Capture('git.exe', Args, Repo, TPath.GetTempPath);
+  if Length(Files) = 0 then
+  begin
+    TDLBReport.Say('DLBattery: git ls-files found nothing in ' + Repo);
+    Exit(EXIT_USAGE);
+  end;
+  if Write_ then
+  begin
+    var Failed: TArray<string>;
+    TDLBReport.Say(Format('unit-lists: %d entries written', [TDLUnitLists.Apply(Repo, Files, Failed)]));
+    for var Line: string in Failed do TDLBReport.Say('unit-lists: NOT written: ' + Line);
+  end;
+  var Left: TArray<TULFinding>:= TDLUnitLists.Open(Repo, Files);
+  for var F: TULFinding in Left do TDLBReport.Say(F.&Program + #9 + F.Where + #9 + F.UnitFile);
+  TDLBReport.Say(Format('unit-lists: %d units used but not listed', [Length(Left)]));
+  Result:= if Length(Left) = 0 then 0 else 1;
+end;
+
 function Battery(const pArgs: TArray<string>): Integer;
 var
   O: TDLBOptions;
@@ -258,6 +290,8 @@ begin
     '       DLBattery.exe tiers     write tests\battery-tiers.tsv',
     '         [--add-missing] [--timings <results.csv>] [--slow-sec N] [--lintall-sec N] [--manifest <tsv>] [--overrides <tsv>]',
     '       DLBattery.exe gen-dproj rewrite the search path of DLTester1.dproj (index only)',
+    '       DLBattery.exe unit-lists  repository units a program uses and does not list (area v280testprojects)',
+    '         [--apply]  write the entries into the .dpr / .dpk / .dproj files',
     '       DLBattery.exe --harvest-labels [--log-dir <dir>]... [--out <dir>]',
     '       DLBattery.exe --match-parity <area> [--labels <dir>] [--out <dir>]',
     '       every verb takes --repo <dir>; the default is the checkout the exe lies in',
@@ -285,6 +319,7 @@ begin
   else if First = 'prepare' then Verb:= Prepare
   else if First = 'tiers' then Verb:= Tiers
   else if First = 'gen-dproj' then Verb:= GenDproj
+  else if First = 'unit-lists' then Verb:= UnitLists
   else
   begin
     Verb:= Battery;

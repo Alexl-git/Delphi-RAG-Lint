@@ -216,6 +216,7 @@ uses
   , DRagLint.Lint.Autofix { IsFixableRule & co. + BuildAutofixEdits -- the autofix registry (lane A0) }  // dl:unit DRagLint.Lint.Autofix accepted -- decline_stale_reason belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Lint.FixTier { 2.4 DLAUTOFIX24: certain / possible / suggestion per --fix row, the pre-fix nets }  // dl:unit DRagLint.Lint.FixTier accepted -- fix_tier_certain, fix_tier_none, fix_tier_possible, fix_tier_suggestion, reason_arm_evaluation, reason_dfm_referenced, reason_dfm_unindexed, reason_stale_edit, reason_with_block, rule_ifthen_both_branches belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Lint.FixProof { SetFixProofLibraries }
+  , DRagLint.Lint.FixUsesOrder { SetFixUsesOrderRun }
   , DRagLint.Fix.V152.PTW { SetPtwFixLibrary (v152 PTW) }
   , DRagLint.Refactor.RedundantCast { lane 144 item 1: the gated redundant-cast fix }
   , DRagLint.Project.TargetStudio { GH #13: the library path of the project's Delphi }
@@ -2900,12 +2901,14 @@ var
 
   { FPFIX25-8: the rules a `lint-all` over this store CANNOT evaluate, so a dl:ok naming one is not judged unused.
     unit-used-by-no-unit grades the units a program file (.dpr) lists; a folder index with no .dpr never runs it
-    (236 of 559 DLT.Area.* manifests carried a marker for it and read unused). nil elsewhere. }
+    (236 of 559 DLT.Area.* manifests carried a marker for it and read unused). The taint rules find nothing in an engine
+    copy without rules\taint-*.json. nil elsewhere. }
   function RulesNotEvaluableHere: TArray<string>;
   begin
     Result:= nil;
     if (not Assigned(AStore)) or not SameText(AArgs.Command, 'lint-all') then Exit;
-    if not StoreHasProgramFile(AStore) then Result:= TArray<string>.Create(PROGRAM_FILE_RULES[0], PROGRAM_FILE_RULES[1], PROGRAM_FILE_RULES[2]);
+    Result:= TTaintRules.RulesWithoutCatalogue;
+    if not StoreHasProgramFile(AStore) then Result:= Result + [PROGRAM_FILE_RULES[0], PROGRAM_FILE_RULES[1], PROGRAM_FILE_RULES[2]];
   end;
 
   { NOISEFIX-167: True when the rule a review-marker-unused hint is about (its message names
@@ -3331,6 +3334,7 @@ begin
     { v152 PTW: the parameter-type-too-wide fix re-proves each finding; VCL / RTL ancestors need the platform library }
     SetPtwFixLibrary(if Length(FixLibs) > 0 then FixLibs[0] else nil);
     SetFixProofLibraries(FixLibs);
+    SetFixUsesOrderRun(Targeted);
 
     { 2.4 DLAUTOFIX24 (O-FP10): the fix TIER of every targeted finding. Suggestion rules and the findings a
       pre-fix net refuses (TFixNets.PreReason: arm-evaluation, rtti-mapped, name-in-string,
@@ -3341,6 +3345,7 @@ begin
     var TierBook: IFixTierBook:= NewFixTierBook;
     var SingleAsk: Boolean:= (AArgs.FixLine > 0) and (AArgs.FixRule <> '');
     var FixSet: TArray<TLintFinding>:= nil;
+    var HeldCount: Integer; { 2.8: fixes that wait for --fix-rule }
     var PossibleNote: string:= ''; { 2.7: a fix written on request says that it is no certain one }
     begin
       var CpStores: TArray<ISymbolStore>:= nil;
@@ -3377,6 +3382,8 @@ begin
               end;
             end;
           end;
+        for var Held: string in Nets.NotWrittenLines(AArgs.FixRule) do Writeln(ErrOutput, Held);
+        HeldCount:= Nets.NotWrittenCount(AArgs.FixRule);
       finally
         Nets.Free;
       end;
@@ -3401,6 +3408,7 @@ begin
     SetFixWithLibrary(nil);
     SetPtwFixLibrary(nil);
     SetFixProofLibraries(nil);
+    SetFixUsesOrderRun(nil);
     { Naming edits dropped by BuildNamingFixEdits' stale-position guard (the
       recorded site no longer holds the identifier being renamed). Declared out
       here so the autofix summary below can report it -- an invisible skip is
@@ -3954,7 +3962,8 @@ begin
         [StaleSuffix, SkipSuffix, NamingReindexHint(AArgs, NFHintDb)]))
     else if (FixCount = 0) and (DeclineSuffix <> '') then
       Writeln(Format('autofix: nothing written%s -- reindex and run --fix again', [DeclineSuffix]))
-    else if FixCount = 0 then Writeln('autofix: no fixable findings (of ' + IntToStr(Length(Targeted)) + ' finding(s))')
+    else if FixCount = 0 then Writeln('autofix: no fixable findings (of ' + IntToStr(Length(Targeted)) + ' finding(s))'
+      + (if HeldCount > 0 then Format('; %d possible fix(es) are written only with --fix-rule <id>', [HeldCount]) else ''))
     else if AArgs.Apply then
     begin
       { The applier runs the SAME stale-position check a second time, at write
@@ -6675,6 +6684,19 @@ begin
   Result:= LowerCase(StringReplace(Result, '/', '\', [rfReplaceAll]));
 end;
 
+/// <summary>True: a program that has no unit of its own, only its program file.</summary>
+/// <param name="AProject">A .dpr, or a .dproj with the .dpr of the same name beside it.</param>
+/// <returns>False when the program file is not there, or when it or the .dproj names a unit file: that file was not found, and
+/// the project cannot be judged.</returns>
+function IsProgramWithoutUnits(const AProject: string): Boolean;
+const
+  NAMES_A_UNIT = '(?i)\bin\s*''[^'']+\.pas''|Include="[^"]+\.pas"';
+begin
+  var Main: string:= TPath.ChangeExtension(AProject, '.dpr');
+  if not (TFile.Exists(AProject) and TFile.Exists(Main)) then Exit(False);
+  Result:= not TRegEx.IsMatch(TSourceFile.ReadAllText(Main) + TSourceFile.ReadAllText(AProject), NAMES_A_UNIT);
+end;
+
 /// <summary>The set of source files a `--project &lt;file&gt;` lint run is scoped
 /// to: the project's compile closure, plus each closure unit's sibling .dfm.</summary>
 /// <param name="AArgs">Parsed args; ProjectPath, ExcludeGlobs, NoPreprocess and
@@ -6725,7 +6747,7 @@ begin
   finally
     Resolver.Free;
   end;
-  if Length(CR.Files) = 0 then Exit;
+  if (Length(CR.Files) = 0) and not IsProgramWithoutUnits(AArgs.ProjectPath) then Exit;
 
   Result:= TDictionary<string, Boolean>.Create;
   for F in CR.Files do
@@ -7643,7 +7665,7 @@ var
     Pct: Integer;
   begin
     Prof.Phase(AName);
-    if AArgs.Quiet or IsMachineReadableOutput(AArgs) then Exit;
+    if AArgs.Quiet or SameText(AArgs.Format, 'sarif') then Exit; { 2.8 JSON28: stderr, so --json shows it too }
     Inc(TailPhase);
     { Ceiling division so the FIRST phase already moves the bar off the scan
       ceiling; the last lands on 99. 100 is reserved for "finished". }
@@ -8067,7 +8089,7 @@ begin
       BeatProgress(FileIdx + 1, Length(FilePaths)); { 1.40 heartbeat }
       try
         { Progress output (throttled by percentage) }
-        if (not AArgs.Quiet) and (not IsMachineReadableOutput(AArgs)) then
+        if (not AArgs.Quiet) and (not SameText(AArgs.Format, 'sarif')) then
         begin
           { Scaled to LINTALL_SCAN_PCT, not 100: the scan is not the whole run,
             and reporting 100 here is what made the bar sit still. }

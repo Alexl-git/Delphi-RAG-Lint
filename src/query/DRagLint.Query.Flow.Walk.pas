@@ -60,6 +60,8 @@ type
     FCount: Integer;
     FIsCut: Boolean;
     FFollowLow: Boolean;
+    FLowest: TFlowConfidence;
+    FLeftOut: Integer;
     FQueue: TQueue<TFlowStep>;
     FSeen: TDictionary<Int64, TFlowStep>;
     function Expand(AStep: TFlowStep; const ATargets: TArray<Int64>): TFlowStep;
@@ -83,6 +85,11 @@ type
     /// <returns>Their steps, in the order of the walk.</returns>
     function Unknown: TArray<TFlowStep>;
     property Root: TFlowStep read FRoot;
+    /// <summary>The lowest confidence to list: fcLow (all), fcMedium or fcHigh. A target that is only known at run time is
+    /// always listed.</summary>
+    property Lowest: TFlowConfidence read FLowest write FLowest;
+    /// <summary>How many links Lowest left out.</summary>
+    property LeftOut: Integer read FLeftOut;
     /// <summary>More than FLOW_MAX_LINKS links: the rest is not shown.</summary>
     property IsCut: Boolean read FIsCut;
   end;
@@ -109,6 +116,7 @@ constructor TFlowWalk.Create(AGraph: TFlowGraph);
 begin
   inherited Create;
   FGraph:= AGraph;
+  FLowest:= fcLow;
   FQueue:= TQueue<TFlowStep>.Create;
   FSeen:= TDictionary<Int64, TFlowStep>.Create;
 end;
@@ -127,6 +135,7 @@ begin
   FSeen.Clear;
   FRoot.Free;
   FCount:= 0;
+  FLeftOut:= 0;
   FIsCut:= False;
   FMaxDepth:= AMaxDepth;
   FFollowLow:= AFollowLow;
@@ -148,6 +157,11 @@ begin
   end;
   for var LLink: TFlowLink in AStep.Routine.Links do
   begin
+    if (LLink.Confidence <> fcUnknown) and (LLink.Confidence > FLowest) or LLink.IsRest and (FLowest <> fcLow) then
+    begin
+      if not LLink.IsRest then Inc(FLeftOut);
+      Continue;
+    end;
     { a search is bounded by the routines it has seen, not by what a reader can take in }
     if (ATargets = nil) and (FCount = FLOW_MAX_LINKS) then
     begin

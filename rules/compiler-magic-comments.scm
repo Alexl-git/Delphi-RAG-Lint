@@ -22,8 +22,9 @@
 ; `// ` inside another comment (a doc comment naming the marker the code writes)
 ; is excluded by the two look-behinds. Kept firing: a block-comment line that
 ; opens with the word, and every form the IDE's To-Do list recognises.
+; 2.8: a line that opens with "TODO stubs", "TODO line above" or "BUG FIX (..)" is a sentence about one, not an open item.
 ((comment) @warn
-  (#match? @warn "^(/+|[{]|[(][*])[\\s*!]*(TODO|FIXME|HACK|XXX|BUG)\\b|\\n[\\s*]*(TODO|FIXME|HACK|XXX|BUG)\\b|(?<!// )(?<!//)(?<!['`])\\b(TODO|FIXME|HACK|XXX|BUG)(:|\\s+-o)"))
+  (#match? @warn "^(/+|[{]|[(][*])[\\s*!]*(TODO|FIXME|HACK|XXX|BUG)\\b(?!\\s+((stubs?|lines?|comments?|markers?)\\b|FIX(ED)?\\s*[(:]))|\\n[\\s*]*(TODO|FIXME|HACK|XXX|BUG)\\b(?!\\s+((stubs?|lines?|comments?|markers?)\\b|FIX(ED)?\\s*[(:]))|(?<!// )(?<!//)(?<!['`])\\b(TODO|FIXME|HACK|XXX|BUG)(:|\\s+-o)"))
 
 ; Merged todo-left (clippy todo!/unimplemented!): `raise ENotImplemented...`
 ; is an unfinished-work marker just like a TODO comment. Matches the raise of

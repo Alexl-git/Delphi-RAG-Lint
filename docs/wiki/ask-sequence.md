@@ -22,10 +22,11 @@ The routine's `call` references in the order the index recorded them (line, then
 
 ## It stands on
 
-`refs` of kind `call` with the routine as `enclosing_symbol_id`, and `call_edges` (the resolved target and its declaring type). The order is the refs order of the routine, nothing is re-sorted by target.
+`refs` of kind `call`, and the `member-access` / `read` rows that are calls without parentheses, with the routine as `enclosing_symbol_id`, and `call_edges` (the resolved target and its declaring type). The order is the refs order of the routine, nothing is re-sorted by target.
 
 ## Read it carefully
 
 * Only the calls written in the routine's own body are drawn; the diagram is one level deep (use [`what-it-calls`](ask-what-it-calls) or [`path`](ask-path) for the transitive tree).
+* A call without parentheses inside an expression (`X := TFoo.Create`) is drawn since 2.8; a property read is not drawn, although a method may run for it.
 * The order is source order, not execution order: a call inside a loop or an `if` is drawn once, where it is written.
 * A call through an interface or a virtual method is drawn to the declaring type the resolver chose, not to every possible implementor.

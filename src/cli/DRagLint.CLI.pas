@@ -23,6 +23,9 @@ function Run: Integer;
 implementation
 
 uses
+  DRagLint.CLI.JsonGuard   { 2.8 JSON28: under --json stdout is one document },
+  DRagLint.CLI.JsonAnswers { 2.8 JSON28: --json aliases },
+  DRagLint.CLI.DbArg { 2.8 ASK28: a --db that is not there },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- context_body_token_cap, draglint_description, draglint_extractor_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.CLI.RenewHint
   , DRagLint.CLI.VerbHint
@@ -33,15 +36,18 @@ uses
   , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
   , DRagLint.Query.SyntaxCountVerb { syntax-count verb (GAP-SYNTAXQ, 1.42) }
   , DRagLint.CLI.UsesRecover { uses-recover verb (148 HP): own flags, read-only }
+  , DRagLint.CLI.ConfigAnchor
   , DRagLint.CLI.Metrics { v156 W2FRAME: metrics verb (lane MET-1): own flags }
   , DRagLint.CLI.Coverage { v156 G51: import-coverage verb: own flags }
   , DRagLint.CLI.Tests { v210 N20: import-tests and tests verbs: own flags }
   , DRagLint.CLI.CoverageVerb { v210 N24: coverage verb: own flags, read-only }
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
   , DRagLint.CLI.FontReport { v270 FONTS27: font-report verb: own flags }
+  , DRagLint.CLI.FontReplace { v280 FONTREPL28: font-replace verb: own flags }
   , DRagLint.CLI.MapReport { v169 MAPREPORT (G-49b): map-report verb: own flags }
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
   , DRagLint.CLI.DocCoverage
+, DRagLint.CLI.CodeList
   , DRagLint.CLI.Explorer { v200 EXPLFRAME: explorer verb: own flags }
   , DRagLint.CLI.Communities { v210 G01: communities verb + report section }
   , DRagLint.CLI.TeamSite { team-site verb: own flags }
@@ -137,6 +143,7 @@ uses
   , DRagLint.CLI.CallGraph { call-graph verbs: find-callees / call-path / call-graph / reverse-calltree / butterfly (v1511 SPLIT) }
   , DRagLint.CLI.Flow { flow: what can run after a routine (2.7) }
   , DRagLint.CLI.Wiring { wiring / implementors / impact / surface verbs (v1511 SPLIT) }
+  , DRagLint.CLI.GroupQuery { impact --group }
   , DRagLint.CLI.Format { purge-locals / format verbs (v1511 SPLIT) }
   , DRagLint.CLI.Support
   , DRagLint.CLI.QueryVerbs
@@ -162,7 +169,7 @@ const
   /// DLT.T1682.EnvHelpTableRunner (tests\dltester\areas\t1682): every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..131] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..133] of TEnvVarHelp = (
     (Name: 'DRAGLINT_AI_DESCRIBE';                    Purpose: 'organisation kill switch of the AI chart description layer: 0 disables it whatever the settings say'),
     (Name: 'DRAGLINT_AI_KEY';                         Purpose: 'API key the AI chart description layer falls back on when the credential store has none (CI, headless)'),
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
@@ -207,7 +214,7 @@ const
     (Name: 'DRAGLINT_LIBRARY_EFFECTS';                Purpose: 'purity stage: 0 = no library effect summaries for the run; a path = that library DB (measurements); unset = the first opening external_stores library'),
     (Name: 'DRAGLINT_LIBRARY_EFFECTS_TRUST';          Purpose: 'purity stage: 1 = trust library summaries unsoundly (measurement-only arm)'),
     (Name: 'DRAGLINT_LIBRARY_POLL_MS';                Purpose: '--wait-library poll interval in ms (default 30000)'),
-    (Name: 'DRAGLINT_LINT_HEARTBEAT_SECS';            Purpose: 'lint <dir> progress line to stderr at most every N seconds (default 10; 0 = one line per file)'),
+    (Name: 'DRAGLINT_LINT_HEARTBEAT_SECS';            Purpose: 'lint <dir> progress line to stderr at most every N seconds (default 10; 0 = one line per file); also the pace of the lines while lint refreshes a stale index'),
     (Name: 'DRAGLINT_LSP_REINDEX_EXE';                Purpose: 'test hook: the exe the LSP reindex runs'),
     (Name: 'DRAGLINT_LSP_TEST_MARK_INCOMPLETE';       Purpose: 'test hook: LSP marks its answer incomplete'),
     (Name: 'DRAGLINT_LSP_TEST_RAISE';                 Purpose: 'test hook: LSP raises inside a request'),
@@ -292,6 +299,8 @@ const
     (Name: 'DRAGLINT_USAGE_LOG';                      Purpose: '0 disables the usage log'),
     (Name: 'DRAGLINT_VERIFY_GEN';                     Purpose: 'flow analysis: generator self-verification mode (diagnostic)'),
     (Name: 'DRAGLINT_VERIFY_ORACLE';                  Purpose: 'flow analysis: oracle self-verification mode (diagnostic)'),
+    (Name: 'DRAGLINT_VIEW_NO_PAGE';                   Purpose: 'test hook, chart viewer: while the file this names exists, the viewer starts but opens no page'),
+    (Name: 'DRAGLINT_VIEW_TRACE';                     Purpose: 'chart viewer: a file name; each viewer writes its start steps there, its process id is added to the name'),
     (Name: 'DRAGLINT_VIEW_NO_RUNTIME';                Purpose: 'drag-lint-view.exe: 1 = behave as if the WebView2 runtime were missing (exit 3, no window); tests the plugin fallback to the browser'),
     (Name: 'DRAGLINT_VIEW_USER_DATA';                 Purpose: 'drag-lint-view.exe: the folder WebView2 keeps its data in; default a folder of its own under %LOCALAPPDATA%'),
     (Name: 'DRAGLINT_WHOLEDB_SLOW_REFS';              Purpose: 'refs count above which a whole-database resolve is reported slow (default 1000000)')
@@ -341,9 +350,12 @@ begin
   Writeln('         (resolve-dbs --platform win64) -- a project DB holds only that project''s units.');
   Writeln('  Where is X, what is its signature?    drag-lint query --name X --db <db>');
   Writeln('  Who calls X?                          drag-lint query find-callers --name X --db <db>');
+  Writeln('  Who calls X in all my projects?       drag-lint query find-callers --qname Unit.X --group all');
   Writeln('       ^ plain form: the BARE member name (--name Bar; --name TFoo.Bar matches nothing there).');
   Writeln('         --resolved --name TClass.Method (or --qname Unit.TClass.Method) narrows to ONE class;');
   Writeln('         --resolved --name Bar lists the callers of EVERY Bar in the project.');
+  Writeln('  Which program handles the command this one sends?');
+  Writeln('                                        drag-lint query border-links --group app --name cmdLoad');
   Writeln('  The project has no index yet?         a query verb with --project <x.dproj> and no --db builds it on first use (stderr says so); --no-create skips that');
   Writeln('       ^ never with --db or from a private engine copy; resolve-dbs only marks each missing path and prints the index command.');
   Writeln('  Change X without reading the file     drag-lint context --task "modify <Unit.TType.X>" --db <db> --format markdown');
@@ -379,6 +391,8 @@ begin
   Writeln('  Repair what the linter can repair     drag-lint lint-all --db <db> --fix          (preview)');
   Writeln('                                        drag-lint lint-all --db <db> --fix --apply (write)');
   Writeln('');
+  Writeln('  Under --json stdout is exactly one JSON document -- success and nothing found (a usage error leaves it empty); notes to');
+  Writeln('  stderr (2.8). cycles, find-deadcode, pp-profile and uses-report take --json too.');
   Writeln('  Add --json to any query for machine-readable output. A "note: N of M indexed file(s)');
   Writeln('  changed since this index was built" line means REINDEX FIRST -- the answer may be stale.');
   Writeln('  That note is on stderr, never in a JSON document; the reverse-calltree, butterfly, callgraph,');
@@ -425,6 +439,8 @@ begin
   Writeln('  indistinguishable from a complete one, which is how a conversion rule gets');
   Writeln('  validated against a corpus smaller than you asked for. Manifest-resolved runs');
   Writeln('  (no --db) are unaffected: absent files are dropped there before the verb runs.');
+  Writeln('  A --db that is not there is named on stderr with resolve-dbs; no verb makes a database at');
+  Writeln('  such a path (only index and the verbs that build one), and a placeholder like <db> exits 2.');
   Writeln('  AN EXPLICIT --db MUST ALSO BE AT THE CURRENT SCHEMA. A database that exists but');
   Writeln('  was written by an older build cannot answer, so naming one is refused the same');
   Writeln('  way (exit 2, reason and both migrate commands on stderr) instead of being');
@@ -854,7 +870,7 @@ begin
     Exit;
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'describe' { v220 AIDESC2: DRagLint.Ai.Verbs }, 'ai-credential' { v220 AIDESC2 }, 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
-    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
+    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
       'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'communities' { v210 G01: DRagLint.CLI.Communities }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
@@ -1017,7 +1033,7 @@ begin
       Inc(i);
       Result.UsagesScope:= ParamStr(i);
     end
-    else if (A = '--group') and (Result.Command = 'usages') and (i < ParamCount) then
+    else if (A = '--group') and MatchText(Result.Command, ['usages', 'query', 'impact']) and (i < ParamCount) then
     begin
       Inc(i);
       Result.UsagesGroup:= ParamStr(i);
@@ -1358,6 +1374,13 @@ begin
     else if (A = '--context') and (i < ParamCount) then begin Inc(i); Result.ContextLines:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--resolved' then Result.Resolved:= True // v14 (D5 T8): find-callers --resolved
     else if A = '--only-project' then Result.OnlyProject:= True // 2.7 FLOW28: flow leaves out what is outside the project
+    else if (A = '--min-confidence') and (i < ParamCount) then // 2.8 FLOW28
+    begin
+      Inc(i);
+      Result.MinConfidence:= ParamStr(i);
+    end
+    else if A = '--run-time' then Result.RunTimeLinks:= True // 2.8 FLOW28: call-path
+    else if A = '--candidates' then Result.Candidates:= True // 2.8 query border-links: likely protocols
     else if A = '--calls-only' then Result.CallsOnly:= True // 1.68 READ168: tree / path verbs skip address edges
     else if A = '--dl-only' then  // 2.2 LSPS7P: read verbs hide lsp edges (OpenReadOnlyStore)
     begin
@@ -1472,6 +1495,11 @@ begin
       Result.CycleRsVars:= ParamStr(i);
     end
     else if A = '--ctor-wide' then SetCycleCtorWide(True) // cycles --plan / --fix: the wider constructor-inversion whitelist; process-wide, default off
+    else if (A = '--reindex-limit') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.ReindexLimit:= ParamStr(i);
+    end
     else if (A = '--build-timeout') and (i < ParamCount) then
     begin
       Inc(i);
@@ -2463,6 +2491,7 @@ begin
     a bad value leaves ascii here and ParseArgs refuses it (exit 3). }
   OutputEncodingOnCommandLine(OutEnc, OutEncText);
   InstallOutputEncoding(OutEnc);
+  BeginJsonGuard; { 2.8 JSON28: under --json stdout is one document -- DRagLint.CLI.JsonGuard }
   if (ParamStr(1) = '--selftest-fts5') then Exit(DoSelfTestFts5);
   if (ParamStr(1) = '--selftest-schema') then Exit(DoSelfTestSchema(ParamStr(SELFTEST_SCHEMA_DB_ARG)));
   { PR #8 (extractor 1.27.0): preprocess for the Delphi the environment names. $BDS (or
@@ -2472,9 +2501,11 @@ begin
     default stays 37. }
   SetTargetCompilerVersion(CompilerVersionOfStudioRoot(TStudioEnv.RootOrEmpty));
   try
-    Args:= ParseArgs;
+    Args:= ParseArgs; { a statement of its own: a raising ParseArgs must leave Args.Command (see MakeConsumerDbResolver) }
     UseHintManifest(Args.WorkspaceConfig); { --config: the re-index hints name that manifest }
+    Args:= JsonAliasArgs(Args); { 2.8 JSON28: --json for the verbs that knew only --format json }
     pCommand:= Args.Command;
+    if DbArgRefused(Args.Command) then Exit(2); { 2.8 ASK28 }
     BeginReadWatch(Args); { 2.7 LOCK27; Run ends it }
     if not ApplyPreprocessCompilerVersion(Args) then Exit(2);
     SetRunTargetCompilerArg(Args.TargetCompiler);
@@ -2667,7 +2698,7 @@ begin
     else if Args.Command = 'todos'             then Result:= DoTodos           (Args)
     else if Args.Command = 'hover'             then Result:= DoHover           (Args)
     else if Args.Command = 'contrast-selftest' then Result:= DoContrastSelfTest
-    else if Args.Command = 'impact'            then Result:= if Args.AllProjects then DoImpactAllProjects(Args) else DoImpact(Args)
+    else if Args.Command = 'impact'            then Result:= if Args.UsagesGroup <> '' then DoImpactInGroup(Args) else if Args.AllProjects then DoImpactAllProjects(Args) else DoImpact(Args)
     else if Args.Command = 'implementors'      then Result:= DoImplementors    (Args)
     else if Args.Command = 'wiring'            then Result:= DoWiring          (Args)
     else if Args.Command = 'surface'           then Result:= DoSurface         (Args)
@@ -2681,7 +2712,7 @@ begin
     else if Args.Command = 'init'              then Result:= RunInitVerbFromCommandLine
     else if Args.Command = 'syntax-count'      then Result:= RunSyntaxCountVerb { GAP-SYNTAXQ: own flags, DRagLint.Query.SyntaxCountVerb }
     else if Args.Command = 'uses-recover'      then Result:= RunUsesRecoverVerb { 148 HP: own flags, DRagLint.CLI.UsesRecover }
-    else if Args.Command = 'metrics'           then Result:= RunMetricsVerb { v156 W2FRAME: own flags, DRagLint.CLI.Metrics (lane MET-1) }
+    else if Args.Command = 'metrics'           then Result:= RunMetricsVerb(ConfigOfIndex) { v156 W2FRAME: own flags, DRagLint.CLI.Metrics (lane MET-1) }
     else if Args.Command = 'site'              then Result:= RunSiteVerb { v160 FRAME: own flags, DRagLint.CLI.Site (lane SITE) }
     else if Args.Command = 'explorer'          then Result:= RunExplorerVerb { v200 EXPLFRAME: own flags, DRagLint.CLI.Explorer }
     else if Args.Command = 'communities'       then Result:= RunCommunitiesVerb { v210 G01: own flags, DRagLint.CLI.Communities }
@@ -2690,11 +2721,13 @@ begin
     else if Args.Command = 'import-coverage'   then Result:= RunCoverageVerb { v156 G51: own flags, DRagLint.CLI.Coverage }
     else if Args.Command = 'import-tests'      then Result:= RunImportTestsVerb { v210 N20: own flags, DRagLint.CLI.Tests }
     else if Args.Command = 'tests'             then Result:= RunTestsVerb { v210 N20: own flags, DRagLint.CLI.Tests }
-    else if Args.Command = 'doc-coverage'      then Result:= RunDocCoverageVerb
+    else if Args.Command = 'code-list'         then Result:= RunCodeListVerb
+  else if Args.Command = 'doc-coverage'      then Result:= RunDocCoverageVerb
     else if Args.Command = 'coverage'          then Result:= RunCoverageGateVerb { v210 N24: own flags, DRagLint.CLI.CoverageVerb }
     else if Args.Command = 'datamodule'        then Result:= RunDataModuleVerb { v167 DATAMOD-1: own flags, DRagLint.CLI.DataModule (slice D1) }
     else if Args.Command = 'sbom'              then Result:= RunSbomVerb { v156 W2FRAME: own flags, DRagLint.CLI.Sbom (lane SBOM-1) }
     else if Args.Command = 'font-report'       then Result:= RunFontReportVerb { v270 FONTS27 }
+    else if Args.Command = 'font-replace'      then Result:= RunFontReplaceVerb { v280 FONTREPL28 }
     else if Args.Command = 'map-report'        then Result:= RunMapReportVerb { v169 MAPREPORT (G-49b): own flags, DRagLint.CLI.MapReport }
     else if Args.Command = 'happens-before'    then Result:= RunHappensBeforeVerb { v156 W2FRAME: own flags, DRagLint.CLI.HappensBefore (lane HB4) }
     else if Args.Command = 'migrate-reports'   then Result:= RunMigrateReportsVerb { literal: the docs-sync guard reads the dispatch by literal; = MIGRATE_REPORTS_VERB. v156 QE-3: own flags, DRagLint.CLI.MigrateReports }
@@ -2747,7 +2780,7 @@ begin
   else if Args.Command = 'lint-tree'         then Result:= DoLintTree        (Args)
     else if Args.Command = 'exceptions-sync'   then Result:= DoExceptionsSync  (Args)
     else if Args.Command = 'lint-project'      then Result:= DoLintProject     (Args)
-    else if Args.Command = 'cycles'            then Result:= DoCycles          (Args)
+    else if Args.Command = 'cycles'            then Result:= DoCycles          (CyclesArgs(Args))
     else if Args.Command = 'narrow-param'      then Result:= DoNarrowParam     (Args)
     else if Args.Command = 'extract-interface' then Result:= DoExtractInterface(Args)
     else if Args.Command = 'extract-superclass' then Result:= DoExtractSuperclass(Args)
@@ -2773,7 +2806,7 @@ begin
     else if Args.Command = 'find-callees'      then Result:= DoFindCallees     (Args)
     else if Args.Command = 'ambiguous-calls'   then Result:= DoAmbiguousCalls  (Args)
     else if Args.Command = 'flow'              then Result:= DoFlow           (Args)
-    else if Args.Command = 'call-path'         then Result:= if Args.IfrUses then DoUsesPath(Args) else DoCallPath(Args)
+    else if Args.Command = 'call-path'         then Result:= if Args.IfrUses then DoUsesPath(Args) else if Args.RunTimeLinks then DoFlowPath(Args) else DoCallPath(Args)
     else if Args.Command = 'callgraph'         then Result:= DoCallGraph       (Args)
     else if Args.Command = 'reverse-calltree'  then Result:= DoReverseCallTree (Args)
     else if Args.Command = 'proptree'          then Result:= DoPropTree        (Args)
@@ -3117,6 +3150,7 @@ begin
     ResetExistingDocMemo;
     ResetDfmaRunCaches;
     Result:= EndReadWatch(Result); { 2.7 LOCK27: last, it may write to a stdout whose reader is gone }
+    Result:= EndJsonGuard(Result); { 2.8 JSON28: after it -- the outer hold }
   end;
   { A CLOSED STDOUT PIPE STAYS A FATAL 3 (owner ruling 2026-10-30), also when
     no write FAILED: Windows can report a pending WriteFile on the pipe as fully

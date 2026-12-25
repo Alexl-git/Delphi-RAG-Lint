@@ -110,7 +110,7 @@ type
     FQuestions: TDLQuestionList;
     procedure ReadSwitches;
     procedure LoadState;
-    procedure SaveState;
+    procedure ChangeState(const pChange: TFunc<string, string>);
     procedure RememberProject(const pProject: string);
     procedure CommandRun(const pText: string);
     procedure LoadEngine;
@@ -205,7 +205,7 @@ begin
   PassThemeOn;
   { EXETHEME25: the system (or --ui-font) UI font on the form, the shared code font on the output pane }
   TDLTheme.ApplyToForm(Self);
-  TDLTheme.ApplyCodeFont(RunPanel.memOutput.Font);
+  TDLTheme.ApplyCodeFont(RunPanel.memOutput.Font, RunPanel.memOutput.CurrentPPI);
   FQuestions := TDLQuestionList.Create(True);
   { R18: the plugin's option frames see the project in the project bar as the active project }
   DLSetHostContext(TDLConsoleHostContext.Create(function: string begin Result := ProjectBar.Project; end));
@@ -313,21 +313,33 @@ begin
     FStateFile := if FTestNames then '' else HistoryFile;
   if FStateFile = '' then
     Exit;
-  FState := LoadHistory(FStateFile);
+  try
+    FState := LoadHistory(FStateFile);
+  except
+    on E: Exception do  { held or damaged: the window opens without a history, and the file stays as it is }
+      lblStatus.Caption := 'history not read: ' + E.Message;
+  end;
   ProjectBar.Recent := RecentProjects(FState);
   if (ProjectBar.Project = '') and TFile.Exists(LastProject(FState)) then
     ProjectBar.Project := LastProject(FState);
 end;
 
-procedure TDLConsoleForm.SaveState;
+{ One change of what the window remembers. It is made to the file as it is now, so that a second console loses nothing; when the
+  file cannot be read it is not written, and the change lasts until the window closes. }
+procedure TDLConsoleForm.ChangeState(const pChange: TFunc<string, string>);
+var
+  LNow: string;
 begin
-  if FStateFile = '' then
-    Exit;
   try
-    SaveHistory(FStateFile, FState);
+    LNow := pChange(LoadHistory(FStateFile));
+    SaveHistory(FStateFile, LNow);
+    FState := LNow;
   except
     on E: Exception do  { a locked or full disk must not stop the window }
+    begin
+      FState := pChange(FState);
       lblStatus.Caption := 'history not saved: ' + E.Message;
+    end;
   end;
 end;
 
@@ -340,10 +352,11 @@ begin
   mniAskBeforeWrites.Checked := not pOn;
   FSettingsTab.AskBeforeWrites := not pOn;
   if FStateFile <> '' then
-  begin
-    FState := SetAlwaysRunWrites(FState, pOn);
-    SaveState;
-  end;
+    ChangeState(
+      function(pState: string): string
+      begin
+        Result := SetAlwaysRunWrites(pState, pOn);
+      end);
 end;
 
 procedure TDLConsoleForm.RememberAlwaysRunWrites(pSender: TObject);
@@ -377,8 +390,11 @@ procedure TDLConsoleForm.RememberProject(const pProject: string);
 begin
   if FStateFile = '' then
     Exit;
-  FState := SetLastProject(FState, pProject);
-  SaveState;
+  ChangeState(
+    function(pState: string): string
+    begin
+      Result := SetLastProject(pState, pProject);
+    end);
   ProjectBar.Recent := RecentProjects(FState);
   RunPanel.History := CommandsOf(FState, pProject);
 end;
@@ -388,8 +404,11 @@ begin
   FLastCommand := pText;
   if (FStateFile = '') or (Trim(ProjectBar.Project) = '') then
     Exit;
-  FState := AddCommand(FState, ProjectBar.Project, pText);
-  SaveState;
+  ChangeState(
+    function(pState: string): string
+    begin
+      Result := AddCommand(pState, ProjectBar.Project, pText);
+    end);
   RunPanel.History := CommandsOf(FState, ProjectBar.Project);
 end;
 
@@ -660,8 +679,11 @@ begin
   SetOpenCommand(pCommand);
   if FStateFile = '' then
     Exit;
-  FState := SetEditorCommand(FState, pCommand);
-  SaveState;
+  ChangeState(
+    function(pState: string): string
+    begin
+      Result := SetEditorCommand(pState, pCommand);
+    end);
 end;
 
 { "Show this": another program names a command, nobody clicks Run. So only a command that reads is run (PlanShow), and its
@@ -681,6 +703,11 @@ begin
   begin
     pcMain.ActivePage := tsFile;
     FFileTab.ShowAt(TPath.GetFullPath(FlagValue(Plan.Args, '--in')), 0, 0, '');
+  end
+  else if Plan.View = svPage then
+  begin
+    pcMain.ActivePage := tsCharts;
+    FChartsTab.RunPage(Plan.Args);
   end
   else if Plan.View = svChart then
   begin

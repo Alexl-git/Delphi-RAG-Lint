@@ -47,6 +47,7 @@ function DoUsesFix(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.CLI.JsonAnswers { 2.8 JSON28 },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- drag_home_dir belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Core.JsonFile { JsonDocText }
   , Winapi.Windows
@@ -1138,7 +1139,7 @@ var
           Writeln('            ' + FixCmd);
         end;
       end; // for
-      if JArrF <> nil then Writeln(JArrF.ToJson)
+      if JArrF <> nil then WriteCycles(AArgs, JArrF)
       else if Shown = 0 then
       begin
         if Want <> '' then
@@ -1233,7 +1234,7 @@ begin
       var HubLines:= TStringList.Create;
       try
         Result:= RunHubSurface(Store, Sccs, CycGraph, HubOpts, HubLines);
-        for var HubLine in HubLines do Writeln(HubLine);
+        WriteCyclePlan(AArgs, HubLines.ToStringArray);
       finally
         HubLines.Free;
       end;
@@ -1311,7 +1312,7 @@ begin
               end;
           end;
           RenderCyclePlaybook(Store, AArgs.DbPath, Sccs, Graph, PlanLines, LibStore, AArgs.ProjectPath, GroupHook, AArgs.NoHubSurface);
-          for var PlanLine in PlanLines do Writeln(PlanLine);
+          WriteCyclePlan(AArgs, PlanLines.ToStringArray);
         finally
           PlanLines.Free;
         end; // try
@@ -1435,7 +1436,7 @@ begin
             HintIn.FixHook:= HubSurfaceFixHook(Store, HintIn.LibStore, Sccs, EdgeGraph, AArgs.DbPath, AArgs.HubSurface);
           AddCycleFixHints(HintIn, JArr);
         end;
-        Writeln(JArr.ToJson);
+        WriteCycles(AArgs, JArr);
       finally
         JArr.Free;
       end; // try
@@ -1530,7 +1531,7 @@ begin
   end; // try
 end; // begin
 
-// v0.43: drag-lint uses-audit <unit.pas> --db <sqlite> [--format json|text]
+// v0.43: drag-lint uses-audit <unit.pas> --db <sqlite> [--format json|text] [--json]
 // Index-based PROPOSAL of uses-clause cleanups for one unit:
 //   - units in the INTERFACE uses that are only referenced from the
 //     implementation section -> "move to implementation"
@@ -1547,7 +1548,12 @@ var
   nMove  : Integer      ;
   nUnused: Integer      ;
 begin
-  if AArgs.Target = '' then begin Writeln('Usage: drag-lint uses-audit <unit.pas> --db <sqlite> [--format json|text]'); Exit (2 ); end;
+  var IsJson: Boolean:= AArgs.AsJson or SameText(AArgs.Format, 'json'); { 2.8 JSON28: --json too }
+  if AArgs.Target = '' then
+  begin
+    Writeln('Usage: drag-lint uses-audit <unit.pas> --db <sqlite> [--format json|text] [--json]');
+    Exit(2);
+  end;
   if NoDbResolved(AArgs.DbPath, 'uses-audit') then Exit(2);
   if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
   var RoOk: Boolean;
@@ -1566,7 +1572,7 @@ begin
       for var Row in Auditor.Audit(FileId, AArgs.Target) do
       begin
         if Row.Verdict = USES_VERDICT_UNUSED then Inc(nUnused) else Inc(nMove);
-        if SameText(AArgs.Format, 'json') then
+        if IsJson then
         begin
           var JO:= TJSONObject.Create;
           JO.AddPair('unit', Row.UnitName);
@@ -1582,7 +1588,7 @@ begin
         end;
       end; // for
 
-      if SameText(AArgs.Format, 'json') then Writeln(JArr.ToJson)
+      if IsJson then Writeln(JArr.ToJson)
       else
       begin
         if nMove + nUnused = 0 then Writeln('  No interface->implementation moves or unused units found.')

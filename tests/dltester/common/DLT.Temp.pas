@@ -19,6 +19,8 @@ uses
 const
   /// <summary>Age in seconds after which a dead run's root is swept (plan: 1 h).</summary>
   DLT_STALE_RUN_SEC = 3600;
+  /// <summary>The variable that sends the plugin's logs to another folder (DragLint.Plugin.LogPaths reads it).</summary>
+  DLT_PLUGIN_LOG_ENV = 'DRAGLINT_PLUGIN_LOG_DIR';
   /// <summary>Default delete attempts of DeleteTree (200 ms apart).</summary>
   DLT_DELETE_TRIES = 10;
   /// <summary>The file every run root carries (TDLTempRun.Create writes it); SweepStale deletes only a folder
@@ -107,7 +109,7 @@ type
   public
     /// <summary>Begins the process run (idempotent): sweeps crashed runs, creates the
     /// root and points TEMP, TMP and DRAGLINT_TEMP of this process (and so of every child
-    /// it spawns) at &lt;root&gt;\tmp.</summary>
+    /// it spawns) at &lt;root&gt;\tmp, and the plugin's log folder at &lt;root&gt;\pluginlogs.</summary>
     /// <returns>The run.</returns>
     class function BeginRun: TDLTempRun;
     /// <summary>The process run; begins it on first use.</summary>
@@ -214,6 +216,7 @@ var
   GOrigTemp: string;
   GOrigTmp: string;
   GOrigDlTemp: string;
+  GOrigPluginLog: string;
   GOrigCaptured: Boolean;
 
 function SafePart(const pText: string): string;
@@ -249,6 +252,7 @@ begin
   GOrigTemp:= GetEnvironmentVariable('TEMP');
   GOrigTmp:= GetEnvironmentVariable('TMP');
   GOrigDlTemp:= GetEnvironmentVariable('DRAGLINT_TEMP');
+  GOrigPluginLog:= GetEnvironmentVariable(DLT_PLUGIN_LOG_ENV);
   GOrigCaptured:= True;
 end;
 
@@ -664,6 +668,7 @@ begin
     SetEnvironmentVariable('TEMP', PChar(Tmp));
     SetEnvironmentVariable('TMP', PChar(Tmp));
     SetEnvironmentVariable('DRAGLINT_TEMP', PChar(Tmp));
+    SetEnvironmentVariable(DLT_PLUGIN_LOG_ENV, PChar(TPath.Combine(GRun.Root, 'pluginlogs')));
     Result:= GRun;
   finally
     TMonitor.Exit(GLock);
@@ -686,6 +691,7 @@ begin
       RestoreEnvVar('TEMP', GOrigTemp);
       RestoreEnvVar('TMP', GOrigTmp);
       RestoreEnvVar('DRAGLINT_TEMP', GOrigDlTemp);
+      RestoreEnvVar(DLT_PLUGIN_LOG_ENV, GOrigPluginLog);
       Result:= GRun.EndRun;
       if (Length(GRun.Kept) = 0) and TDirectory.Exists(GRun.Root) then
         if ScheduleDeleteAfterExit(GRun.Root) then

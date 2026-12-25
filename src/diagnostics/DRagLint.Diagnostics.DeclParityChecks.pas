@@ -71,6 +71,7 @@ implementation
 uses
   System.SysUtils
   , System.StrUtils
+  , System.RegularExpressions
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
@@ -238,8 +239,8 @@ end;
   freeing its parameter is its contract and the caller knows it (FreeParts(parts)). }
 class function TParityRun.IsFreeingRoutine(const ALowerName: string): Boolean;
 begin
-  Result:= StartsStr('free', ALowerName) or StartsStr('destroy', ALowerName) or StartsStr('dispose', ALowerName)
-    or StartsStr('release', ALowerName) or StartsStr('cleanup', ALowerName);
+  { 2.8: the word anywhere in the name (FactoryFree), and the notification that an item leaves an owning list }
+  Result:= TRegEx.IsMatch(ALowerName, 'free|destroy|dispos|releas|cleanup|discard|finaliz|^notify$|^(item)?(removed|deleted)$|^(remove|delete)');
 end;
 
 class function TParityRun.HasKeyword(const N: TTSNode; const AKinds: array of string): Boolean;
@@ -468,7 +469,8 @@ var
 begin
   Result:= False;
   if (ADepth > MAX_CHAIN) or (not FParents.TryGetValue(AClass, Parents)) then Exit;
-  for P in Parents do
+  { 2.8: only the first heritage entry can be a class. IUnknown further on is the interface, not the class Winapi.Ole2 has. }
+  for P in Copy(Parents, 0, 1) do
   begin
     if FVirt.TryGetValue(P, Virt) then
     begin
@@ -713,6 +715,8 @@ var
   Msg      : string;
 begin
   if N.IsNull or (N.NodeType = 'defProc') then Exit;
+  { 2.8: `if OwnsObjects then AItem.Free`, `if AFreeItem then ..`: the contract says who owns the object. }
+  if (N.NodeType = 'if') and TRegEx.IsMatch(LowerText(N.ChildByField('condition')), '\w*(own|free|dispos)\w*') then Exit;
   Msg:= 'Parameter "%s" is freed by the routine that received it: the caller''s reference now dangles';
   if N.NodeType = 'exprDot' then
   begin

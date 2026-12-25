@@ -617,7 +617,7 @@ begin
     'dataset-shared-by-unrelated-forms', 'dfm-component-unused', 'di-build-missing', 'di-captive-dependency',
     'di-duplicate-registration', 'di-impl-not-implementing', 'di-per-thread-in-task', 'di-registered-never-resolved',
     'di-registration-unreachable', 'di-resolve-in-hot-handler', 'di-resolve-unregistered', 'duplicate-interface-guid',
-    'form-no-ui-path', 'implicit-package-import', 'lock-order-inversion', 'member-could-be-private',
+    'form-no-ui-path', 'implicit-package-import', 'lock-order-inversion', 'main-thread-deadlock', 'member-could-be-private',
     'privileged-action-without-check', 'random-without-randomize', 'repeated-string-literal', 'sent-not-handled',
     'ui-call-in-console-or-service', 'ui-call-reachable-in-console-or-service', 'waitfor-synchronize-deadlock'];
 end;

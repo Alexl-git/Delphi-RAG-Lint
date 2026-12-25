@@ -20,7 +20,12 @@ uses
   System.SysUtils,
   System.IOUtils,
   Winapi.Windows,
-  DragLint.Plugin.ManifestPaths;
+  DragLint.Plugin.ManifestPaths,
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.JsonFile in '..\src\core\DRagLint.Core.JsonFile.pas',
+  DRagLint.Core.Model in '..\src\core\DRagLint.Core.Model.pas',
+  DRagLint.Index.Manifest in '..\src\index\DRagLint.Index.Manifest.pas';
 
 var
   GPassed: Integer = 0;

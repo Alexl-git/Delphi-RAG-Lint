@@ -133,6 +133,7 @@ Find symbols, callers, callees, text and types in the index.
 | [query --name-like](query-name-like) | `query` |  |
 | [query --text --near](query-text-near) | `query` |  |
 | [query ancestors](query-ancestors) | `query ancestors`; drag-lint > Inspect Symbol > Ancestors of Type (full chain)... |  |
+| [query border-links](query-border-links) | `query border-links`; `mcp border_links` |  |
 | [query descendants](query-descendants) | `query descendants`; drag-lint > Inspect Symbol > Descendants of Class... |  |
 | [query find-callers](query-find-callers) | `query find-callers`; drag-lint > Find Usages... |  |
 | [query regions](query-regions) | `query regions` |  |
@@ -155,11 +156,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**757 rules. 166 have an auto-fix. 546 are on by default.** 600 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**761 rules. 166 have an auto-fix. 546 are on by default.** 604 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 295 | 48 |
+| bug-patterns | 299 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 13 | 3 |
@@ -181,7 +182,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 76 | 2 |
 | structure | 37 | 17 |
 | ui | 1 | 1 |
-| **Total** | **757** | **166** |
+| **Total** | **761** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -211,6 +212,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Data-shape rules: records, dictionary keys, guards and exceptions](data-shape-rules) | `lint`; `lint-all` |  |
 | [Data-sized allocations, open kernel objects, unchecked privileged actions](v200-access-rules) | `lint`; `lint-all` |  |
 | [Dataset and transaction lint rules](dataset-rules-v151) | `lint` |  |
+| [Deadlock with the main thread lint rule (OFF)](main-thread-deadlock) | `lint-all` |  |
 | [debug-display-placeholder + attribute-aware member-could-be-private](v152-attrrules) | `lint` |  |
 | [Declaration-section tidy-ups with a gated --fix](v167-rc-f3) | `lint`; `lint`; `lint`; `lint`; `lint` |  |
 | [Default-on form, dataset and data-module rules](rule-defaults-152) | `lint`; `rules` |  |
@@ -218,6 +220,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Disable rule (this line, this unit, this project)](v152-disable-rule) | `rules disable`; `rules enable`; `rules`; drag-lint > Code Quality > Disable Rule...; Editor: drag-lint > Disable Rule... |  |
 | [Downgrade fixes (compat rules)](compat-downgrade-fixes) | `lint` | planned |
 | [drag-lint: Project Rules](drag-lint-Project-Rules) | Project Manager: drag-lint: Project Rules; `rules` |  |
+| [Dropped results of value-returning RTL functions (OFF)](rtl-result-discarded) | `lint` |  |
 | [Effect-free call in a loop that could move out (lint rule)](effect-free-in-loop-invariant) | `lint-all` |  |
 | [Encoding, parameter-name and inherited-call rules](v168-sca-gap-rules) | `lint`; `lint`; `lint`; `lint`; `lint` |  |
 | [Estimated repair time (lint-all line)](smell-rules-and-repair-time) | `lint-all` |  |
@@ -279,7 +282,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 757 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 761 rules, 166 fixable; `rules` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
@@ -396,6 +399,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [extract-method](extract-method) | `extract-method`; drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M) |  |
 | [extract-superclass](extract-superclass) | `extract-superclass`; drag-lint > Refactor > Extract Superclass...; Editor: drag-lint > Extract Superclass...; `mcp extract_superclass` |  |
 | [Fix with drag-lint (VS Code and RAD Studio)](v152-vsfix) | `lsp textDocument/codeAction`; drag-lint > Code Quality > Fix with drag-lint (finding at cursor); Editor: drag-lint > Fix with drag-lint (finding at cursor) |  |
+| [font-replace](font-replace) | `font-replace` |  |
 | [Lint --fix through the compile gate](lint-fix-compile-gate) | `lint` |  |
 | [Move a routine, constant, type or class member](move-member) | `move-member`; drag-lint > Refactor > Move Member...; `mcp move_member` |  |
 | [Narrow parameter types (compile-gated)](narrow-param) | drag-lint > Refactor > Narrow Parameter Type...; Editor: drag-lint > Narrow Parameter Type...; `narrow-param` |  |
@@ -460,6 +464,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Circular Dependency Report (worked example)](Circular-Dependency-Report) | procedure: `docs\wiki\Circular-Dependency-Report.md`; drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)... |  |
 | [Circular Uses Report (cycles + fix plan)](Circular-Uses-Report-cycles-fix-plan) | drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)...; `cycles` |  |
 | [Code-built menu tree and registry drift](Menu-Tree) | `menu-tree`; `menu-drift` |  |
+| [code-list](code-list) | `code-list` |  |
 | [Codebase health report](report) | `report` | experimental |
 | [communities](communities) | drag-lint > Uses & Dependencies > Communities...; `communities` |  |
 | [coverage](coverage) | `coverage` |  |
@@ -487,6 +492,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Overview (first-turn summary)](Overview-first-turn) | `overview` |  |
 | [pr-report](pr-report) | `pr-report` |  |
 | [Project Explorer](explorer) | drag-lint > Generate & Export > Project Explorer...; `explorer` | experimental |
+| [Repair order: where to start with many findings](repair-order) | `metrics` |  |
 | [Reverse Call Tree (clickable, Messages window)](Reverse-Call-Tree-clickable-Messages-window) | `reverse-calltree`; drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)... |  |
 | [Reverse Call Tree (who calls this, N-deep)](Reverse-Call-Tree-who-calls-this-N-deep) | drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)...; `reverse-calltree` |  |
 | [sbom](sbom) | `sbom` |  |
@@ -558,6 +564,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 |---|---|---|
 | [DL Console (stand-alone window)](dl-console) | `dl-console.exe` | experimental |
 | [DL Console: MCP tools tab](dl-console-mcp-tab) | `dl-console.exe` (MCP tools) | experimental |
+| [drag-lint Callers (dockable)](drag-lint-Callers-dockable) | drag-lint > drag-lint Callers (dockable); View > Tool Windows > drag-lint Callers; `lsp draglint/callView`; `lsp draglint/callViewLevel`; `lsp draglint/callViewUses`; `lsp draglint/callViewReach`; `lsp draglint/callViewGroup`; `lsp draglint/callViewBorder` |  |
 | [drag-lint Graph (dockable)](drag-lint-Graph-dockable) | drag-lint > drag-lint Graph (dockable); `drag_lint_graph.exe` |  |
 | [drag-lint Graph](drag-lint-Graph) | View > Tool Windows > drag-lint Graph |  |
 | [drag-lint Options](drag-lint-Options) | drag-lint > drag-lint Options... |  |
@@ -569,7 +576,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 | [Exception facts in the editor](editor-exception-facts) | `lsp`; `lsp textDocument/hover`; `lsp textDocument/codeLens`; `lsp draglint/callerCounts`; `lsp workspace/executeCommand`; `mcp get_exception_facts` |  |
 | [Help line (DL page)](ide-help-line) | View > Tool Windows > drag-lint; drag-lint > Help > Help on a feature...; drag-lint > Help > All features (web) |  |
 | [IDE Menu Reference](IDE-Menu-Reference) | procedure: `docs\wiki\IDE-Menu-Reference.md`; drag-lint > Help > IDE Menu Reference |  |
-| [IDE theme and fonts](IDE-Theming) | procedure: `docs/wiki/IDE-Theming.md`; `tests/dltester/areas/v250idetheme25/DLT.V250idetheme25.PluginThemeGuard.pas` |  |
+| [IDE theme and fonts](IDE-Theming) | procedure: `docs/wiki/IDE-Theming.md`; `tests/dltester/areas/v250idetheme25/DLT.V250idetheme25.PluginThemeGuard.pas`; `tests/dltester/areas/v280idedpi28/DLT.V280idedpi28.Windows.pas` |  |
 | [ide-release](ide-release) | `ide-release` |  |
 | [init: one command from a project to a wired AI client](init-verb) | `init` |  |
 | [Installation](Installation) | `drag-lint.exe`; procedure: `docs\wiki\Installation.md` |  |
@@ -581,7 +588,8 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 | [MCP get_neighbors](MCP-Get-Neighbors) | `mcp get_neighbors` |  |
 | [MCP server](Register-MCP-Server) | `mcp find_symbol`; `mcp find_usages`; `mcp find_callers`; `mcp lint`; `mcp get_symbol_doc`; `mcp find_by_doc_tag`; `mcp find_undocumented`; `mcp get_impact`; `mcp get_neighbors`; `mcp shortest_path`; `mcp get_implementors`; `mcp get_wiring`; `mcp get_surface`; `mcp get_slice`; `mcp get_context_bundle`; `mcp get_type_at_position`; `mcp rename_symbol`; `mcp run_ast_checks`; `mcp run_compile_check` |  |
 | [MCP shortest_path](MCP-Shortest-Path) | `mcp shortest_path` |  |
-| [MCP tools of the command line](MCP-CLI-Tools) | `mcp find_unit`; `mcp search_text`; `mcp outline`; `mcp get_unit_usage`; `mcp find_callees`; `mcp index_status`; `mcp reindex`; `mcp safe_delete`; `mcp extract_method`; `mcp extract_interface`; `mcp lazy_init`; `mcp narrow_param`; `mcp unwith`; `mcp create_enum_helper`; `mcp create_overload`; `mcp uses_audit`; `mcp unit_cycles`; `mcp call_tree`; `mcp type_ancestors`; `mcp helpers_of`; `mcp happens_before`; `mcp flow` |  |
+| [MCP tools of the command line](MCP-CLI-Tools) | `mcp find_unit`; `mcp search_text`; `mcp outline`; `mcp get_unit_usage`; `mcp find_callees`; `mcp index_status`; `mcp reindex`; `mcp safe_delete`; `mcp extract_method`; `mcp extract_interface`; `mcp lazy_init`; `mcp narrow_param`; `mcp unwith`; `mcp create_enum_helper`; `mcp create_overload`; `mcp uses_audit`; `mcp unit_cycles`; `mcp call_tree`; `mcp type_ancestors`; `mcp helpers_of`; `mcp happens_before`; `mcp flow`; `mcp repair_order` |  |
+| [One JSON document on stdout](JSON-Output) | `cycles` |  |
 | [Output encoding (--output-encoding)](output-encoding) | `sql` |  |
 | [project-context](project-context) | `project-context` |  |
 | [Register the MCP server (Claude Code, VS Code, Cursor)](Register-MCP-Server) | `mcp-config` |  |
@@ -676,6 +684,7 @@ Short guides that take a new user from download to first results.
 
 | Feature | Surfaces | Status |
 |---|---|---|
+| [For users of Pascal Analyzer](for-pascal-analyzer-users) | procedure: `docs/wiki/for-pascal-analyzer-users.md` |  |
 | [Quick Start (10 minutes)](Quick-Start) | procedure: `docs/wiki/Quick-Start.md` |  |
 
 ---

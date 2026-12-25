@@ -2826,6 +2826,47 @@ type
     HasParens: Integer;
   end;
 
+  /// <summary>What a name is read for: value_uses.use_kind.</summary>
+  /// <remarks>Stored as the ordinal: add at the end, never reorder.</remarks>
+  TValueUse = (
+    /// <summary>Not stored; no row.</summary>
+    vuNone = 0,
+    /// <summary>Argument of a call; the site is the called name.</summary>
+    vuArgument = 1,
+    /// <summary>The same, and an anonymous method is another argument of that call: a handler is registered.</summary>
+    vuHandlerArgument = 2,
+    /// <summary>Right side of an assignment; the site is the name that receives it.</summary>
+    vuAssigned = 3,
+    /// <summary>Label of a case; no site.</summary>
+    vuCaseLabel = 4,
+    /// <summary>First value of a range in a case label or in the set after `in`.</summary>
+    vuRangeFirst = 5,
+    /// <summary>Last value of that range; the next row after its vuRangeFirst.</summary>
+    vuRangeLast = 6,
+    /// <summary>Compared with = or &lt;&gt;, or an element of the set after `in`; the site is the operator.</summary>
+    vuCompared = 7,
+    /// <summary>Index of an array or a default property; the site is the indexed name.</summary>
+    vuIndex = 8,
+    /// <summary>Argument of an attribute; the site is the name of the declaration that carries it.</summary>
+    vuAttribute = 9,
+    /// <summary>Field of a record constant; the site is the start of the record.</summary>
+    vuTable = 10);
+
+  /// <summary>One value_uses row: what the name at (Line, Col) is read for.</summary>
+  /// <remarks>Key (file, Line, Col), the position of the reference of that name. Names are not resolved: locals have rows too.</remarks>
+  TValueUseRow = record
+    /// <summary>1-based line of the name.</summary>
+    Line: Integer;
+    /// <summary>1-based character column.</summary>
+    Col: Integer;
+    /// <summary>What for.</summary>
+    Use: TValueUse;
+    /// <summary>1-based line of the site, see TValueUse; 0 = none.</summary>
+    SiteLine: Integer;
+    /// <summary>1-based character column of the site; 0 = none.</summary>
+    SiteCol: Integer;
+  end;
+
   /// <summary>One indirect_edges row (B5, lane EXT-C2): "the call site / event CAN run TargetId".
   /// A DERIVED whole-table fact: the indirect pass returns every row, ISymbolStore.ReplaceIndirectEdges
   /// replaces the table.</summary>
@@ -2972,6 +3013,8 @@ type
     MemberStringWrites: TArray<TMemberStringWriteRow>;
     /// <summary>1.63 call_arg_counts rows (X6-5).</summary>
     CallArgCounts     : TArray<TCallArgCountRow>     ;
+    /// <summary>2.8 value_uses rows.</summary>
+    ValueUses         : TArray<TValueUseRow>         ;
     /// <summary>1.69 alias_slots rows (G-57); appended by the 'alias-facts' hook.</summary>
     AliasSlots        : TArray<TAliasSlotRow>        ;
     /// <summary>1.69 alias_events rows (G-57).</summary>
@@ -4330,7 +4373,12 @@ function DocRegionFitsDecl(AEndLine, ADeclLine, AAllowGap: Integer;
 
   run_callsite_kind_universe.ps1's ParenlessExpr assertion FLIPPED from EXCLUDES
   to INCLUDES, and its ambiguous-calls and ReadsProperty/CallsFire checks are the
-  regression fence for the two guards. }
+  regression fence for the two guards.
+
+  2.8 CTORCALL28: a reader that asks WHICH ROUTINES A SITE RUNS must therefore not
+  test for kind 'call' alone. CallSiteSql in DRagLint.Index.CallSites is the test:
+  a 'call' row, or a 'member-access' / 'read' row that owns a call edge or has
+  external_kind 'parenless-call' (a routine of the library, which has no edge). }
 
 const
   /// <summary>The refs.kind value that denotes a CALL SITE, and thereby the

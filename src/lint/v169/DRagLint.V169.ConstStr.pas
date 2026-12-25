@@ -143,6 +143,8 @@ const
   CAST_PREFIXES: array[0..2] of string = ('pchar(', 'pwidechar(', 'pansichar(');
   HELPER_INSERT = 'insert';
   PROC_INSERT = 'insert';
+  PROC_DELETE = 'delete';
+  INTRINSIC_LAST_ARG = 2; { index of the last argument of System.Insert(Src, Dest, Index) and System.Delete(S, Index, Count) }
   IN_PLACE_FIRST: array[0..2] of string = ('delete', 'setlength', 'uniquestring');
   SYSTEM_PREFIX = 'system';
   INSERT_TARGET_ARG = 1;
@@ -257,6 +259,8 @@ begin
   end
   else if LEntity.NodeType = N_IDENT then LProc:= CmpLow(FSrc, LEntity)
   else Exit;
+  { 2.8: Insert(Index, S) or Delete(Path) is a method of the class, not the intrinsic with its three arguments }
+  if MatchText(LProc, [PROC_INSERT, PROC_DELETE]) and ArgAt(ACall, INTRINSIC_LAST_ARG).IsNull then Exit;
   var LTarget: TTSNode:= if LProc = PROC_INSERT then ArgAt(ACall, INSERT_TARGET_ARG)
     else if MatchText(LProc, IN_PLACE_FIRST) then ArgAt(ACall, 0)
     else Default(TTSNode);

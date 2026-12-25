@@ -11,25 +11,25 @@ interface
 uses
   System.Classes;
 
-procedure HitFree(AObj: TObject);
-procedure HitFreeAndNil(AObj: TObject);
-procedure HitDispose(const AObj: TObject);
+procedure HitPlain(AObj: TObject);
+procedure HitNil(AObj: TObject);
+procedure HitObject(const AObj: TObject);
 procedure NoHitVar(var AObj: TObject);
 procedure NoHitLocal(AObj: TObject);
 
 implementation
 
-procedure HitFree(AObj: TObject);
+procedure HitPlain(AObj: TObject);
 begin
   AObj.Free;
 end;
 
-procedure HitFreeAndNil(AObj: TObject);
+procedure HitNil(AObj: TObject);
 begin
   FreeAndNil(AObj);
 end;
 
-procedure HitDispose(const AObj: TObject);
+procedure HitObject(const AObj: TObject);
 begin
   AObj.DisposeOf;
 end;

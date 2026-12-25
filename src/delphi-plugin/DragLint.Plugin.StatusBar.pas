@@ -162,6 +162,8 @@ type
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
+    /// <summary>Lays out again: the VCL scales the font after the last Resize.</summary>
+    procedure ChangeScale(M, D: Integer; isDpiChange: Boolean); override;
     procedure Resize; override; { lays out once parented/sized (handle-safe) }
   public
     /// <param name="AOwner"><!-- drag-lint:auto type -->TComponent</param>
@@ -233,10 +235,11 @@ uses
   DragLint.Plugin.ProcRun { ProcRunBeatText -- 1.40: the running engine child's own status }
   , DragLint.Plugin.HoverNote { DLStripTexts / DLStripLayout -- what the row says and where }
   , Vcl.Graphics
+  , System.Math
   ;
 
 const
-  { The strip's one-line row: the state label, bar, depth and Cancel live here. }
+  { All in pixels at 96 dpi. The strip's one-line row: the state label, bar, depth and Cancel live here. }
   STRIP_ROW_HEIGHT = 26;
   { Left inset of the task lines. }
   LABEL_INSET = 6;
@@ -360,7 +363,7 @@ begin
   Bmp:= TBitmap.Create;
   try
     Bmp.Canvas.Font:= FStateLbl.Font;
-    Result:= Bmp.Canvas.TextWidth(AText) + TEXT_PAD;
+    Result:= Bmp.Canvas.TextWidth(AText) + ScaleValue(TEXT_PAD);
   finally
     Bmp.Free;
   end;
@@ -368,8 +371,19 @@ end;
 
 procedure TDragLintStatusBar.Relayout;
 var
-  H, W: Integer;
-  L   : TDLStripLayout;
+  L: TDLStripLayout;
+
+  { DLStripLayout works in pixels at 96 dpi; rounded up, so that no text loses its last letter. }
+  function To96(pPixels: Integer): Integer;
+  begin
+    Result:= Ceil(pPixels / ScaleFactor);
+  end;
+
+  procedure Place(pControl: TControl; pLeft, pTop, pWidth, pHeight: Integer);
+  begin
+    pControl.SetBounds(ScaleValue(pLeft), ScaleValue(pTop), ScaleValue(pWidth), ScaleValue(pHeight));
+  end;
+
 begin
   { Guard: Resize can fire during construction (Align/Height set) before the
     child controls exist; and use Height/Width (field reads) not ClientHeight/
@@ -377,16 +391,22 @@ begin
   if (FCancel = nil) or (FLinesLbl = nil) then Exit;
   { The controls keep to the first row; task lines (ApplyTaskLines) fill the
     rest of the height below it. }
-  H:= STRIP_ROW_HEIGHT;
-  W:= Width;
-  L:= DLStripLayout(W, TextPx(FStateLbl.Caption), TextPx(FProgLbl.Caption), FDepthLbl.Caption <> '');
-  FCancel  .SetBounds(L.CancelLeft, (H - CANCEL_HEIGHT) div 2, L.CancelWidth, CANCEL_HEIGHT);
-  FBar     .SetBounds(L.BarLeft, (H - BAR_HEIGHT) div 2, L.BarWidth, BAR_HEIGHT);
+  L:= DLStripLayout(Trunc(Width / ScaleFactor), To96(TextPx(FStateLbl.Caption)), To96(TextPx(FProgLbl.Caption)), FDepthLbl.Caption <> '');
+  Place(FCancel, L.CancelLeft, (STRIP_ROW_HEIGHT - CANCEL_HEIGHT) div 2, L.CancelWidth, CANCEL_HEIGHT);
+  Place(FBar, L.BarLeft, (STRIP_ROW_HEIGHT - BAR_HEIGHT) div 2, L.BarWidth, BAR_HEIGHT);
   FBar     .Visible:= L.BarWidth > 0;
-  FDepthLbl.SetBounds(L.DepthLeft, 0, L.DepthWidth, H);
-  FStateLbl.SetBounds(L.NoteLeft, 0, L.NoteWidth, H);
-  FProgLbl .SetBounds(L.ProgressLeft, 0, L.ProgressWidth, H);
-  FLinesLbl.SetBounds(LABEL_INSET, H, W - 2 * LABEL_INSET, Height - H);
+  { the strip itself was scaled by the VCL, which rounds down }
+  var RowH: Integer:= Min(Height, ScaleValue(STRIP_ROW_HEIGHT));
+  FDepthLbl.SetBounds(ScaleValue(L.DepthLeft), 0, ScaleValue(L.DepthWidth), RowH);
+  FStateLbl.SetBounds(ScaleValue(L.NoteLeft), 0, ScaleValue(L.NoteWidth), RowH);
+  FProgLbl .SetBounds(ScaleValue(L.ProgressLeft), 0, ScaleValue(L.ProgressWidth), RowH);
+  FLinesLbl.SetBounds(ScaleValue(LABEL_INSET), RowH, Width - 2 * ScaleValue(LABEL_INSET), Height - RowH);
+end;
+
+procedure TDragLintStatusBar.ChangeScale(M, D: Integer; isDpiChange: Boolean);
+begin
+  inherited;
+  Relayout;
 end;
 
 procedure TDragLintStatusBar.Resize;
@@ -504,7 +524,7 @@ begin
   FLinesLbl.Visible:= Length(Lines) > 0;
   { Font.Height, not Canvas.TextHeight: no handle is forced (see Create). With
     no lines this is exactly STRIP_ROW_HEIGHT -- the strip as it always was. }
-  NewH:= STRIP_ROW_HEIGHT + Length(Lines) * (Abs(Font.Height) + TASK_LINE_LEADING);
+  NewH:= ScaleValue(STRIP_ROW_HEIGHT) + Length(Lines) * (Abs(Font.Height) + ScaleValue(TASK_LINE_LEADING));
   if Height <> NewH then Height:= NewH; { Resize -> Relayout places the label }
 end;
 

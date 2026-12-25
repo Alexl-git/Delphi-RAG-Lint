@@ -332,6 +332,7 @@ uses
   , System.Generics.Collections
   , System.Generics.Defaults
   , DRagLint.Core.DeclText
+  , DRagLint.Index.LibraryOracle { EXTERNAL_KIND_PARENLESS_CALL }  // dl:unit DRagLint.Index.LibraryOracle accepted -- the values of refs.external_kind belong to the unit that decides them
   , DRagLint.Lint.ProjectChecks.Parse { StripPasCommentsKeepLayout }
   , DRagLint.Lint.SharedScope { TSiblingRefsByName -- v170b LINTPERF }
   ;
@@ -1785,7 +1786,7 @@ begin
               var Target: string;
               if not Bound.TryGetValue(R.Id, Target) then Target:= '';
               { v162 INITLIB: a member-access ref (a property, a paren-less call) carries its own binding. }
-              if (Target = '') and (R.Kind = REF_MEMBER) and (R.ExternalKind = '') then Target:= R.ExternalTarget;
+              if (Target = '') and (R.Kind = REF_MEMBER) and ((R.ExternalKind = '') or (R.ExternalKind = EXTERNAL_KIND_PARENLESS_CALL)) then Target:= R.ExternalTarget;
               var At: TReference:= if IsSection then R else Item.Value;
               var TargetCategory: string:= HeavyCategoryOfQName(Target);
               if TargetCategory <> '' then NoteVia(TargetCategory, Target, At);
@@ -1889,7 +1890,7 @@ begin
   var N: string:= TRegEx.Escape(AVarName);
   Result:= TRegEx.IsMatch(AText,
     '\b' + N + '\s*\.\s*(Free|Destroy|DisposeOf|Release|FreeOnTerminate)\b'    { a direct free }
-    + '|\bFree\w*\s*\(\s*' + N + '\b'                                          { FreeAndNil(G), FreeObject(G) }
+    + '|\b\w*(?:Free|Release|Terminate)\w*\s*\(\s*' + N + '\b'                 { FreeAndNil(G), FreeObject(G), MyFreeAndNil(G) }
     + '|\b(Add|AddObject|Insert|Push|Enqueue|Register\w*)\s*\([^;]*\b' + N + '\b', { handed to an owner }
     [roIgnoreCase]);
 end;

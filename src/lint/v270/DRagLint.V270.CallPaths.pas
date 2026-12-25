@@ -35,6 +35,8 @@ type
     TargetId: Int64;
     /// <summary>Qualified name of the routine the index bound the call to; empty when it bound none.</summary>
     TargetName: string;
+    /// <summary>True for a property: TargetId is the method that reads or writes it.</summary>
+    IsProperty: Boolean;
     /// <summary>The call as the reader wrote it: receiver, dot, name.</summary>
     /// <returns>`Conn.Commit`, or the bare name.</returns>
     function Shown: string;
@@ -167,6 +169,7 @@ uses
   , Data.DB
   , FireDAC.Comp.Client
   , DRagLint.Core.Model
+  , DRagLint.Index.CallSites
   , DRagLint.Storage.SQLite
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
@@ -185,10 +188,13 @@ const
     'JOIN symbols i ON i.id = d.impl_symbol_id WHERE COALESCE(b.impl_start_line, 0) = 0 AND i.impl_start_line > 0';
   SQL_CALLS =
     'SELECT r.enclosing_symbol_id, r.start_line, r.start_col, r.name_text, COALESCE(r.receiver_text, ''''), ' +
-    'COALESCE(ce.target_symbol_id, 0), COALESCE(s.qualified_name, r.external_target, '''') FROM refs r ' +
-    'LEFT JOIN call_edges ce ON ce.ref_id = r.id AND ce.confidence = ''certain'' AND %s ' +
+    'COALESCE(ce.target_symbol_id, 0), COALESCE(s.qualified_name, r.external_target, ''''), ' +
+    'r.kind <> ''call'' AND COALESCE(r.symbol_id <> ce.target_symbol_id, 0) FROM refs r ' +
+    'LEFT JOIN call_edges ce ON ce.ref_id = r.id AND ce.confidence = ''certain'' AND %0:s ' +
     'LEFT JOIN symbols s ON s.id = ce.target_symbol_id ' +
-    'WHERE r.kind = ''call'' AND r.enclosing_symbol_id IS NOT NULL ' +
+    'WHERE (%1:s OR r.kind = ''member-access'' AND lower(r.name_text) = ''locklist'' ' +   { L := X.LockList; has no call row; an index without the resolver of 2.8 has no mark either }
+    'AND NOT EXISTS (SELECT 1 FROM refs c WHERE c.file_id = r.file_id AND c.start_line = r.start_line AND c.start_col = r.start_col AND c.kind = ''call'')) ' +
+    'AND r.enclosing_symbol_id IS NOT NULL ' +
     'ORDER BY r.enclosing_symbol_id, r.start_line, r.start_col';
   CERTAIN = 'certain';
 
@@ -330,7 +336,8 @@ begin
   LRoutine:= nil;
   LBatch:= TList<TPathCall>.Create;
   try
-    PathQuery(FCtx, Format(SQL_CALLS, [CallsOnlyEdgeSql('ce', (FCtx.Store as TSQLiteSymbolStore).HasCallEdgeKind)]),
+    PathQuery(FCtx, Format(SQL_CALLS, [CallsOnlyEdgeSql('ce', (FCtx.Store as TSQLiteSymbolStore).HasCallEdgeKind),
+      CallSiteSql('r', (FCtx.Store as TSQLiteSymbolStore).HasCallEdgeKind)]),
       procedure(ARow: TArray<string>)
       var
         LCall: TPathCall;
@@ -351,6 +358,7 @@ begin
         LCall.Receiver:= ARow[4];
         LCall.TargetId:= StrToInt64(ARow[5]);
         LCall.TargetName:= ARow[6];
+        LCall.IsProperty:= ARow[7] = '1';
         if FImplementations.TryGetValue(LCall.TargetId, LImpl) then LCall.TargetId:= LImpl;
         if not FRoutines.ContainsKey(LCall.TargetId) then LCall.TargetId:= 0;
         LBatch.Add(LCall);

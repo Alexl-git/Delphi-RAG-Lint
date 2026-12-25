@@ -28,7 +28,8 @@ MCP `find_usages` tool):
   properties and routines elsewhere are left out.
 * `project` -- every object of that name in this project (the answer before 1.52). A platform library index (`library-*.sqlite`) is not part of the project: `symbol` and `project` skip it -- in the CLI, the LSP references and the IDE panel alike -- unless it is the only database given.
 * `group` -- the name in every project of `--group <x.groupproj>` (each project's index:
-  the manifest's, else `<project folder>\_D-RAG\<name>.sqlite`).
+  the manifest's, else `<project folder>\_D-RAG\<name>.sqlite`). A project without an index is named, with
+  the command that builds it: on stderr and in `scope_note`.
 * `everywhere` -- the name in every index the manifest knows for the platform.
 
 A bare `--name X` with no position binds nothing, so it is answered as `project`, as

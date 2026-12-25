@@ -61,6 +61,7 @@ type
 implementation
 
 uses
+  DragLint.Plugin.WindowFit,
   DRagLint.UI.Theme,
   System.SysUtils
   , Vcl.Controls
@@ -94,7 +95,7 @@ var
   LForm: TQualifyForm;
 begin
   APicks:= nil;
-  LForm := TQualifyForm.CreateNew(AOwner);
+  LForm := TQualifyForm.CreateScaledNew(AOwner, 0);
   TDLTheme.ApplyToForm(LForm);
   try
     LForm.FFixes:= AFixes;
@@ -113,12 +114,12 @@ begin
   Result:= TLabel.Create(Self);
   Result.Parent  := Self;
   Result.Name    := AName;
-  Result.Left    := MARGIN;
-  Result.Top     := ATop;
+  Result.Left    := ScaleToFont(Self, MARGIN);
+  Result.Top     := ScaleToFont(Self, ATop);
   Result.AutoSize:= False;
   Result.WordWrap:= True;
-  Result.Width   := INNER_W;
-  Result.Height  := AHeight;
+  Result.Width   := ScaleToFont(Self, INNER_W);
+  Result.Height  := ScaleToFont(Self, AHeight);
 end;
 
 function TQualifyForm.NewList(const AName: string; ATop, AHeight: Integer; AOnClick: TNotifyEvent): TListBox;
@@ -126,10 +127,10 @@ begin
   Result:= TListBox.Create(Self);
   Result.Parent  := Self;
   Result.Name    := AName;
-  Result.Left    := MARGIN;
-  Result.Top     := ATop;
-  Result.Width   := INNER_W;
-  Result.Height  := AHeight;
+  Result.Left    := ScaleToFont(Self, MARGIN);
+  Result.Top     := ScaleToFont(Self, ATop);
+  Result.Width   := ScaleToFont(Self, INNER_W);
+  Result.Height  := ScaleToFont(Self, AHeight);
   Result.OnClick := AOnClick;
 end;
 
@@ -139,9 +140,9 @@ begin
   Result.Parent := Self;
   Result.Name   := AName;
   Result.Caption:= ACaption;
-  Result.Width  := BTN_W;
-  Result.Top    := BTN_TOP;
-  Result.Left   := ALeft;
+  Result.Width  := ScaleToFont(Self, BTN_W);
+  Result.Top    := ScaleToFont(Self, BTN_TOP);
+  Result.Left   := ScaleToFont(Self, ALeft);
 end;
 
 procedure TQualifyForm.Build(const ABook: string);
@@ -152,16 +153,16 @@ begin
   Caption     := 'Qualify #convert -- ' + ExtractFileName(ABook);
   BorderStyle := bsDialog;
   Position    := poOwnerFormCenter;
-  ClientWidth := DLG_W;
-  ClientHeight:= DLG_H;
+  ClientWidth := ScaleToFont(Self, DLG_W);
+  ClientHeight:= ScaleToFont(Self, DLG_H);
   FLblCurrent:= NewLabel('LblCurrent', CUR_TOP, LABEL_H);
   FLbFixes   := NewList('LbFixes', FIXES_TOP, FIXES_H, FixSelected);
   FLbCandidates:= NewList('LbCandidates', CAND_TOP, CAND_H, CandidateClicked);
   FLblAlternative:= NewLabel('LblAlternative', ALT_TOP, ALT_H);
-  FLblAlternative.Width:= INNER_W - USE_W - MARGIN;
+  FLblAlternative.Width:= ScaleToFont(Self, INNER_W - USE_W - MARGIN);
   FBtnUse:= NewButton('BtnUse', 'Add #use', MARGIN + INNER_W - USE_W);
-  FBtnUse.Top    := ALT_TOP;
-  FBtnUse.Width  := USE_W;
+  FBtnUse.Top    := ScaleToFont(Self, ALT_TOP);
+  FBtnUse.Width  := ScaleToFont(Self, USE_W);
   FBtnUse.Enabled:= False;
   FBtnUse.OnClick:= UseClicked;
   FLblPreview:= NewLabel('LblPreview', PREVIEW_TOP, PREVIEW_H);

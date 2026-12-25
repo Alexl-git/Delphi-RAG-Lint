@@ -60,6 +60,11 @@ function SettingsAnchorOr(const pAnchor, pDbPath: string): string;
 /// </remarks>
 function ConfigPathOr(const pPath, pProject, pDbPath: string): string;
 
+/// <summary>The lint config that belongs to an index: the one above the index file, else the one of the project it was built from.</summary>
+/// <param name="pDbPath">The index file.</param>
+/// <returns>The config path, or '' when there is none.</returns>
+function ConfigOfIndex(const pDbPath: string): string;
+
 /// <summary>The project source file (.dpr / .dpk / .lpr) an index was built from.</summary>
 /// <param name="pDbPath">The index.</param>
 /// <returns>The file, or '' when pDbPath is not a project index, cannot be opened, names no single
@@ -213,6 +218,11 @@ begin
   var ProjectFile: string:= if pProject <> '' then TPath.GetFullPath(StringReplace(pProject, '/', '\', [rfReplaceAll]))
     else IndexedProjectFile(pDbPath);
   Result:= if ProjectFile = '' then '' else FindConfigAbove(ExtractFilePath(ProjectFile));
+end;
+
+function ConfigOfIndex(const pDbPath: string): string;
+begin
+  Result:= ConfigPathOr(FindConfigAbove(ExtractFilePath(pDbPath)), '', pDbPath);
 end;
 
 procedure NoteNoLintConfig(const pPath, pProject, pDbPath: string);

@@ -37,7 +37,14 @@ uses
   FireDAC.DApt,
   FireDAC.ConsoleUI.Wait,
   FireDAC.Comp.Client,
-  DRagLint.Storage.FileMembership;
+  DRagLint.Storage.FileMembership,
+  DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.Model in '..\src\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.OutputEncoding in '..\src\core\DRagLint.Core.OutputEncoding.pas',
+  DRagLint.Core.Versions in '..\src\core\DRagLint.Core.Versions.pas',
+  DRagLint.Storage.IndexAge in '..\src\storage\DRagLint.Storage.IndexAge.pas',
+  DRagLint.Storage.Schema in '..\src\storage\DRagLint.Storage.Schema.pas';
 
 const
   ROW_COUNT       = 200;

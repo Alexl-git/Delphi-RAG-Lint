@@ -83,7 +83,7 @@ Described in [arch-diagram](../../docs/wiki/arch-diagram.md).
 Ask one report question and print the answer as text.
 
 ```text
-drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--dl-only]
+drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json] [--dl-only]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -115,6 +115,7 @@ drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db
 | `--resolve-only` |  |  |  |
 | `--describe` |  |  |  |
 | `--describe-dry-run` |  |  |  |
+| `--json` |  |  |  |
 
 Described in:
 
@@ -220,7 +221,7 @@ Described in:
 Finds the shortest resolved call path from one symbol to another.
 
 ```text
-drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path; --uses = the shortest unit-level uses chain between two units)
+drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--run-time] [--uses] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path; --uses = the shortest unit-level uses chain between two units)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -229,6 +230,7 @@ drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] 
 | `--to` | `<B>` | the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states. |  |
 | `--max-depth` | `N` | deepest level followed. |  |
 | `--calls-only` |  | follow call edges only; ignore the type and uses edges. |  |
+| `--run-time` |  | count run-time links as steps too: messages, timers, events, forms, threads, datasets (see flow). Not with --calls-only. |  |
 | `--uses` |  | follow uses-clause edges as well. |  |
 | `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
@@ -346,6 +348,25 @@ drag-lint check-unit <unit.pas> [--project <dproj>] [--platform win32|win64] [--
 | `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [Add Missing Units to uses (whole unit)](../../docs/wiki/Add-Missing-Units-to-uses-whole-unit.md).
+
+### code-list
+
+Ten lists of your own code to read before a clean-up: names only their unit uses, var parameters that could be out or const, routines called once and more.
+
+```text
+drag-lint code-list <list>|all (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--json | --html] [--output <file>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--db` | `<file.sqlite>` | the index of the project. |  |
+| `--project` | `<x.dproj>` | find the index of this project, and read the conditional symbols of the project file too. |  |
+| `--unit` | `<name>` | list one unit only. |  |
+| `--json` |  | print the lists as JSON (schema code-list/1), for scripts and agents. |  |
+| `--html` |  | write one page: every list with a filter and links to the source. |  |
+| `--output` | `<file>` | write to a file instead of stdout. |  |
+
+Described in [code-list](../../docs/wiki/code-list.md).
 
 ### communities
 
@@ -597,7 +618,7 @@ Described in [Create Overload: a second routine of the same name whose body call
 Finds uses cycles among indexed units and, on request, proposes a followable refactoring plan to break them.
 
 ```text
-drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a "Fix it" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)
+drag-lint cycles --db <file.sqlite> [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a "Fix it" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -635,6 +656,7 @@ Described in:
 
 * [Circular Uses Report (cycles + fix plan)](../../docs/wiki/Circular-Uses-Report-cycles-fix-plan.md)
 * [Cycles fix (mechanical, compile-gated)](../../docs/wiki/Circular-Uses-Report-cycles-fix-plan.md)
+* [One JSON document on stdout](../../docs/wiki/JSON-Output.md)
 * [Show as Graph](../../docs/wiki/Show-as-Graph.md)
 * [Cycles fix through recipe R3 (hub surface, compile-gated)](../../docs/wiki/Circular-Uses-Report-cycles-fix-plan.md)
 
@@ -1121,7 +1143,7 @@ Described in [find-callees](../../docs/wiki/find-callees.md).
 Scans the index for code with no references -- candidates to delete.
 
 ```text
-drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]
+drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1162,10 +1184,10 @@ Described in [find-unit](../../docs/wiki/find-unit.md).
 
 ### flow
 
-Shows what can run after a routine, through calls, window messages, timers and event properties.
+Shows what can run after a routine, through calls, messages, timers, events, forms, threads and datasets.
 
 ```text
-drag-lint flow --from <routine> [--to <routine>] [--depth N] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties; exit 1 = no way to --to)
+drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events; exit 1 = no way to --to)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1173,11 +1195,37 @@ drag-lint flow --from <routine> [--to <routine>] [--depth N] [--only-project] --
 | `--from` | `<routine>` | the routine to start at. |  |
 | `--to` | `<routine>` | print only the shortest way to this routine. |  |
 | `--depth` | `N` | steps to follow; default 6, with --to 20. |  |
+| `--min-confidence` | `high\|medium\|low` | lowest confidence to list; medium leaves out the candidates. Default low. A target only known at run time is always listed. |  |
 | `--only-project` |  | leave out library calls and messages without a handler in the project. |  |
 | `--db` | `PATH` | the index database to read. |  |
 | `--json` |  | print the result as JSON (schema flow/1). |  |
 
 Described in [flow](../../docs/wiki/flow.md).
+
+### font-replace
+
+Replaces one font by another in all forms and code of a project, with a preview of every place, backups, and all files or none.
+
+```text
+drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--apply] [--json | --preview-json | --html] [--output <file>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj\|x.dpr\|x.dpk>` | the project whose own units and forms are changed; a .dpr needs no .dproj. |  |
+| `--root` | `<folder>` | every Delphi file below a folder instead of a project. |  |
+| `--from` | `"<font>"` | the font to replace, spelled as in the sources. |  |
+| `--to` | `"<font>"` | the new font, at most 31 characters. |  |
+| `--size-map` | `"<old=new,...>"` | also change sizes, in points; without it every place keeps its size. |  |
+| `--include-alike` |  | also replace spellings of the old font that differ in case or spaces only. |  |
+| `--select` | `<file>` | change exactly the places whose ids are in the file; it needs the "# plan" line of the preview. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--json` |  | print the plan as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--preview-json` |  | print the changed lines as a refactor-preview/1 document. |  |
+| `--html` |  | write one page with a check box per place. |  |
+| `--output` | `<file>` | write to a file instead of stdout. |  |
+
+Described in [font-replace](../../docs/wiki/font-replace.md).
 
 ### font-report
 
@@ -1450,6 +1498,7 @@ drag-lint impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platf
 | `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
 | `--format` |  |  |  |
 | `--all-projects` |  |  |  |
+| `--group` | `<name\|x.groupproj\|all>` | the levels of callers over a group of projects: a group of the manifest, a .groupproj, or all project sections; a routine that two indexes hold counts once. |  |
 | `--platform` | `win32\|win64` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--config` | `<manifest>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
 
@@ -1723,6 +1772,7 @@ drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule 
 | `--notices-file` |  | write the run notices (rule-skipped-budget, lint-edges, stale-index, unreadable-files, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only |  |
 | `--notices-in-findings` |  | the 2.3 shape: the notice rows go back into the --json findings array (will be removed in a later release) |  |
 | `--no-reindex` |  | lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay |  |
+| `--reindex-limit` |  | whole seconds the refresh may take, 0 = no limit; default 600, and no limit when every file is read again; what is read stays |  |
 | `--verify-edits` |  | compile-check each edit and roll back one that breaks the build. |  |
 | `--verify-strict` |  | treat any compiler warning of the edited unit as a failure of the edit. |  |
 | `--delphi-lsp-config` | `<file>` | a .delphilsp.json file passed to DelphiLSP instead of the one found next to the project. |  |
@@ -1827,6 +1877,7 @@ Described in:
 * [Unquoted program path lint rule (OFF)](../../docs/wiki/createprocess-unquoted-path.md)
 * [Monitor on Self lint rule (OFF)](../../docs/wiki/lock-on-shared-object.md)
 * [Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)](../../docs/wiki/nil-use-and-hiding-rules.md)
+* [Dropped results of value-returning RTL functions (OFF)](../../docs/wiki/rtl-result-discarded.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -1870,6 +1921,7 @@ drag-lint lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-un
 | `--notices-file` |  | write the run notices (rule-skipped-budget, lint-edges, stale-index, unreadable-files, ...) as a JSON array of rows with kind notice, even when empty; the --json array and the SARIF results hold findings only |  |
 | `--notices-in-findings` |  | the 2.3 shape: the notice rows go back into the --json findings array (will be removed in a later release) |  |
 | `--no-reindex` |  | lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay |  |
+| `--reindex-limit` |  | whole seconds the refresh may take, 0 = no limit; default 600, and no limit when every file is read again; what is read stays |  |
 
 Described in:
 
@@ -1966,6 +2018,7 @@ Described in:
 * [Reset that leaves a field out (lint rule, OFF)](../../docs/wiki/reset-misses-field.md)
 * [Blocking wait behind a form event lint rule (OFF)](../../docs/wiki/ui-handler-reaches-blocking-wait.md)
 * [User input inside a transaction lint rule](../../docs/wiki/user-input-inside-transaction.md)
+* [Deadlock with the main thread lint rule (OFF)](../../docs/wiki/main-thread-deadlock.md)
 
 ### lint-project
 
@@ -2174,11 +2227,20 @@ drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--
 | `--halstead` |  |  |  |
 | `--duplication` |  | also report duplicated code. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--repair-order` |  | order the units and routines with findings by where a repair pays most. |  |
+| `--findings` | `<lint-all.json>` | the findings of a saved lint-all --json run; default: run lint-all now. |  |
+| `--since` | `<rev\|YYYY-MM-DD>` | read the history from this day or after this revision; default: all of it. |  |
+| `--coverage-db` | `<idx>` | the index that holds the tests or the imported coverage; default: --db. |  |
+| `--config` | `<file>` | the drag-lint-lint.json with the weights (repair_order); default: the one of the project. |  |
+| `--html` |  | write one page: numbers, findings and commits of each entry, with links to the source. |  |
+| `--output` | `<file>` | write to a file instead of stdout. |  |
+| `--sort` | `<column>` | order by priority (default), count, findings, change, callers or complexity. |  |
 
 Described in:
 
 * [metrics](../../docs/wiki/metrics.md)
 * [Halstead counts and maintainability index (metrics)](../../docs/wiki/smell-rules-g60-and-halstead.md)
+* [Repair order: where to start with many findings](../../docs/wiki/repair-order.md)
 * [Live routine metrics (Structure form)](../../docs/wiki/Structure-Live-Metrics.md)
 * [metrics duplication percentage, taint-ssrf](../../docs/wiki/v169-sonar-3.md)
 
@@ -2460,6 +2522,7 @@ drag-lint query hints --db <file.sqlite> [--name <code>] [--rule <severity>]
 drag-lint query find [--doc-tag X | --doc-contains Y | --decl-contains Z | --no-docs] [--kind K] [--name N] [--unit U] [--public] [--db ...]
 drag-lint query implementors --target <IFoo|TFoo> --db <file.sqlite> [same flags] (alias of the implementors verb; --name is accepted for --target)
 drag-lint query ancestors --name <type> [--of <ancestor>] [--db ...] [--json] (transitive class/interface hierarchy)
+drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]
 drag-lint query descendants --of <ancestor> [--db ...] [--json] (the REVERSE of ancestors: every CLASS descending from <ancestor>, across all scanned DBs. Derived INTERFACES are deliberately excluded -- this backs the conversion editor's class pickers. exit 1 = no such ancestor)
 drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]
 drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]
@@ -2492,16 +2555,23 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--substring` |  | match the name as a substring. |  |
 | `--any-order` |  | match the words in any order. |  |
 | `--of` | `<ancestor>` | the ancestor type whose descendants (or the descendant whose ancestors) are listed. |  |
+| `--group` | `<name\|x.groupproj\|all>` | the projects to ask: a group of the manifest, a .groupproj, or all project sections. |  |
+| `--qname` | `<protocol\|Unit.TEnum\|Unit.PREFIX*>` | a protocol of the manifest, an enum, or the constants of a unit whose names begin alike; without it all declared protocols. |  |
+| `--only` | `<states>` | comma list of linked, no-handler, no-sender, same-side, unused; default all but unused. |  |
+| `--candidates` |  | list likely protocols, with the evidence and the line for the manifest, instead of links; not with --qname, --name or --only. |  |
+| `--platform` | `win32\|win64` | the platform of a .groupproj member. |  |
+| `--config` | `<manifest>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
 | `--calls-only` |  | list calls only: leave out sites that only take the routine's address (also .dfm event and component bindings, and [callback] rows under --resolved). |  |
 | `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
 | `--context` | `N` | number of context lines shown around each hit. |  |
 | `--resolved` |  | precise callers via resolved call_edges (grouped by target, certain\|ambiguous); a PROPERTY/FIELD name lists its bound accesses [certain, read\|write]; an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha) |  |
-| `--qname` | `<Unit.TClass.Method>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--in` | `<file>` | with --group: ask about the symbol at --line and --col of this file. |  |
+| `--line` | `N` | line of the place, counted from 1. |  |
+| `--col` | `N` | column of the place, counted from 1. |  |
 | `--receiver-type` | `<type\|qname\|mask>` | only calls whose receiver has this type (type name, qualified name or mask). |  |
 | `--all` |  | process every project or section of the manifest instead of one. |  |
 | `--no-create` |  | do not create the index when it is missing; report instead. |  |
 | `--project` | `<x.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
-| `--in` | `<path\|tail\|mask>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
 | `--region` | `<id\|key\|mask>` | the region to select: an id, a key or a mask. |  |
 | `--list` |  | list the available entries and exit; nothing else runs. |  |
 | `--text` | `"<phrase>"` | phrase searched for in messages, captions and SQL error strings. |  |
@@ -2521,6 +2591,7 @@ Described in:
 * [Interface Implementors Report](../../docs/wiki/interface-implementors.md)
 * [query](../../docs/wiki/query.md)
 * [query ancestors](../../docs/wiki/query-ancestors.md)
+* [query border-links](../../docs/wiki/query-border-links.md)
 * [query descendants](../../docs/wiki/query-descendants.md)
 * [query find-callers](../../docs/wiki/query-find-callers.md)
 * [query --kind --all](../../docs/wiki/query-kind-all.md)
@@ -3352,7 +3423,7 @@ Described in:
 For one unit, reports which uses entries could move from the interface section to implementation, and which are unused entirely.
 
 ```text
-drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] (interface->impl moves + unused units)
+drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] [--json] (interface->impl moves + unused units)
 ```
 
 | Flag | Argument | Meaning | Default |

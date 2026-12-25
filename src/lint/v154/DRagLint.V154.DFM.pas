@@ -3,7 +3,7 @@ unit DRagLint.V154.DFM;
 { Wave v154 (1.54.0-alpha) lane DFM -- dfm-duplicate-tab-order, dfm-conflicting-accelerator,
   dfm-conflicting-shortcut, dfm-action-and-onclick, db-component-on-form, dfm-default-component-name,
   dfm-hint-inactive (G-12 G-21 G-34 G-37) and the shipped default policy of disallowed-dfm-property (G-20).
-  All seven rules read the text form file through the object tree of DRagLint.V151.DFMB.Support; three of
+  All eight rules read the text form file through the object tree of DRagLint.V151.DFMB.Support; three of
   them also read the unit's source text. A binary form file keeps every rule silent.
   Called only by DRagLint.V151.Dispatch (the ONE provider mechanism; v154 lanes reuse the
   DRagLint.V151.Api types). }
@@ -20,6 +20,8 @@ uses
 const
   /// <summary>Rule ids of this lane, as `rules --json`, `--rule` and dl:ok markers spell them.</summary>
   RULE_DUP_TAB_ORDER     = 'dfm-duplicate-tab-order';
+  /// <summary>Rule id: the Tab key goes back up a column or back to the left in a row.</summary>
+  RULE_TAB_NOT_VISUAL    = 'dfm-tab-order-not-visual';
   RULE_CONFLICT_ACCEL    = 'dfm-conflicting-accelerator';
   RULE_CONFLICT_SHORTCUT = 'dfm-conflicting-shortcut';
   RULE_ACTION_ONCLICK    = 'dfm-action-and-onclick';
@@ -78,7 +80,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
-    /// <summary>Per-file check of the .pas unit's sibling form file: the seven form rules and the default policy.</summary>
+    /// <summary>Per-file check of the .pas unit's sibling form file: the eight form rules and the default policy.</summary>
     /// <param name="ACtx">The file being linted; ACtx.DfmPath is not empty when this is called.</param>
     /// <returns>Findings located in the .dfm; nil when none or when the form file is binary.</returns>
     /// <remarks>
@@ -141,6 +143,7 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.Classes
+  , System.Generics.Defaults
   , System.IOUtils
   , System.StrUtils
   , System.RegularExpressions
@@ -193,6 +196,8 @@ class procedure TV154DFMRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_DUP_TAB_ORDER, CAT_BUGS, SEV_INFO,
     'Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order'));
+  ADecls.Add(V151Rule(RULE_TAB_NOT_VISUAL, CAT_BUGS, SEV_HINT,
+    'The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row', False));
   ADecls.Add(V151Rule(RULE_CONFLICT_ACCEL, CAT_BUGS, SEV_INFO,
     'Two sibling captions (or two items of one menu level) use the same Alt key -- the second one can not be reached by its underlined letter'));
   ADecls.Add(V151Rule(RULE_CONFLICT_SHORTCUT, CAT_BUGS, SEV_WARNING,
@@ -237,6 +242,76 @@ begin
       end;
     finally
       Seen.Free;
+    end;
+  end;
+end;
+
+{ ---------------------------------------------------------------------------
+  2.8 PALGAP28 dfm-tab-order-not-visual
+  --------------------------------------------------------------------------- }
+
+const
+  { edges this near stand in one line; a control must be this far away to be another row or column }
+  LINE_SLACK = 4;
+  NEXT_LINE  = 10;
+  { controls that store a TabOrder although the Tab key passes them }
+  PASSED_CLASSES: array[0..4] of string = ('Label', 'StaticText', 'ProgressBar', 'ToolBar', 'UpDown');
+
+{ A control the Tab key stops at, with a stored place and order. }
+function IsTabStop(const AObj: TDfmObj): Boolean;
+begin
+  var LClass: string:= ClassLeaf(AObj.ClsName);
+  for var LPassed: string in PASSED_CLASSES do
+    if ContainsText(LClass, LPassed) then Exit(False);
+  if AObj.Has('Align') or not AObj.Has('Left') or not AObj.Has('Top') then Exit(False);
+  if BoolPropIs(AObj, 'Visible', False) or BoolPropIs(AObj, 'TabStop', False) then Exit(False);
+  Result:= AObj.Has('TabOrder') and (StrToIntDef(Trim(AObj.Val('TabOrder')), -1) >= 0);
+end;
+
+function PropInt(const AObj: TDfmObj; const AName: string): Integer;
+begin
+  Result:= StrToIntDef(Trim(AObj.Val(AName)), 0);
+end;
+
+{ '' when the step from AFrom to ATo is a normal one: down, to the right, or to another row and column. }
+function StepBack(const AFrom, ATo: TDfmObj): string;
+begin
+  var LDown: Integer:= PropInt(ATo, 'Top') - PropInt(AFrom, 'Top');
+  var LRight: Integer:= PropInt(ATo, 'Left') - PropInt(AFrom, 'Left');
+  Result:= '';
+  if (Abs(LRight) <= LINE_SLACK) and (LDown <= -NEXT_LINE) then Result:= 'up to'
+  else if (Abs(LDown) <= LINE_SLACK) and (LRight <= -NEXT_LINE) then Result:= 'back to';
+end;
+
+{ One finding per container: the first step back, and how many there are. }
+procedure CheckTabVisual(var ARun: TFormRun);
+begin
+  for var P: TDfmObj in ARun.Model.All do
+  begin
+    if ContainsText(ClassLeaf(P.ClsName), 'Layout') or ContainsText(ClassLeaf(P.ClsName), 'Splitter') then Continue;
+    var LStops: TList<TDfmObj>:= TList<TDfmObj>.Create;
+    try
+      for var K: TDfmObj in P.Kids do
+        if IsTabStop(K) then LStops.Add(K);
+      LStops.Sort(TComparer<TDfmObj>.Construct(
+        function(const ALeft, ARight: TDfmObj): Integer
+        begin
+          Result:= PropInt(ALeft, 'TabOrder') - PropInt(ARight, 'TabOrder');
+        end));
+      var LSteps: Integer:= 0;
+      var LFirst: Integer:= 0;
+      for var I: Integer:= 1 to LStops.Count - 1 do
+        if (PropInt(LStops[I], 'TabOrder') > PropInt(LStops[I - 1], 'TabOrder')) and (StepBack(LStops[I - 1], LStops[I]) <> '') then
+        begin
+          Inc(LSteps);
+          if LSteps = 1 then LFirst:= I;
+        end;
+      if LSteps > 0 then
+        ARun.AddAtProp(RULE_TAB_NOT_VISUAL, SEV_HINT, LStops[LFirst], 'TabOrder',
+          Format('The Tab key goes from %s %s %s, against the order on the form (%d such step(s) in %s)',
+            [LStops[LFirst - 1].ObjName, StepBack(LStops[LFirst - 1], LStops[LFirst]), LStops[LFirst].ObjName, LSteps, P.ObjName]));
+    finally
+      LStops.Free;
     end;
   end;
 end;
@@ -609,6 +684,7 @@ begin
     if Run.Model.All.Count = 0 then Exit;
     Run.Src:= ReadSource(ACtx.Path);
     if ACtx.Wants(RULE_DUP_TAB_ORDER) then CheckTabOrder(Run);
+    if ACtx.Wants(RULE_TAB_NOT_VISUAL) then CheckTabVisual(Run);
     if ACtx.Wants(RULE_CONFLICT_ACCEL) then CheckAccelerators(Run);
     if ACtx.Wants(RULE_CONFLICT_SHORTCUT) then CheckShortcuts(Run);
     if ACtx.Wants(RULE_ACTION_ONCLICK) then CheckActionOnClick(Run);

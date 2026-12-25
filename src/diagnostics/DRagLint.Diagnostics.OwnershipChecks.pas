@@ -58,6 +58,7 @@ uses
   System.SysUtils
   , System.Classes
   , System.StrUtils
+  , System.RegularExpressions
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.Analysis.Flow.Lattices
@@ -92,6 +93,8 @@ const
   FAMILY_NAMES: array[0..3] of string = (
     'GetMem/AllocMem (FreeMem)', 'New (Dispose)', 'StrAlloc/StrNew (StrDispose)', 'Create (Free)');
   { VCL / DevExpress controls: a constructor argument is their owner or parent, which frees them. }
+  { records of the RTL that have a constructor }
+  RECORD_TYPES: array[0..8] of string = ('TRegEx', 'TMatch', 'TGUID', 'TURI', 'TStopwatch', 'TTimeSpan', 'TRttiContext', 'TNameValuePair', 'TValue');
   OWNED_CONTROLS: array[0..33] of string = (
     'tbutton', 'tedit', 'tlabel', 'tpanel', 'tcheckbox', 'tcombobox', 'tmemo', 'tlistbox', 'tlistview',
     'ttreeview', 'timage', 'ttimer', 'tpagecontrol', 'ttabsheet', 'tsplitter', 'tbitbtn', 'tspeedbutton',
@@ -133,6 +136,7 @@ type
     FFieldType : TDictionary<string, string> ;
     FFieldNames: TDictionary<string, Boolean>;
     FHandled   : TDictionary<string, Boolean>;
+    FRecords   : TDictionary<string, Boolean>; { lower-case names of the records this file declares }
     FOwnFlags  : TDictionary<string, Integer>;
     FFotFields : TDictionary<string, Boolean>;
     FFotSetBy  : TDictionary<string, Boolean>;
@@ -245,6 +249,7 @@ begin
   FFieldType := TDictionary<string, string>.Create;
   FFieldNames:= TDictionary<string, Boolean>.Create;
   FHandled   := TDictionary<string, Boolean>.Create;
+  FRecords   := TDictionary<string, Boolean>.Create;
   FOwnFlags  := TDictionary<string, Integer>.Create;
   FFotFields := TDictionary<string, Boolean>.Create;
   FFotSetBy  := TDictionary<string, Boolean>.Create;
@@ -260,6 +265,7 @@ begin
   FFotFields.Free;
   FOwnFlags.Free;
   FHandled.Free;
+  FRecords.Free;
   FFieldNames.Free;
   FFieldType.Free;
   FFileTypes.Free;
@@ -519,6 +525,8 @@ begin
       if (not Cls.IsNull) and (Cls.NodeType = 'type') and (Cls.NamedChildCount > 0) then Cls:= Cls.NamedChild(0);
       if Cls.IsNull or (Cls.NodeType <> 'declClass') then Continue;
       CName:= LowerCase(StripGeneric(Trim(NodeStr(N.ChildByField('name')))));
+      { 2.8: a record with a constructor needs no Free }
+      if TRegEx.IsMatch(NodeStr(Cls), '^\s*(?:packed\s+)?record\b', [roIgnoreCase]) then FRecords.AddOrSetValue(CName, True);  // dl:ok regex-created-in-loop@6232 -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
       Flds.Clear;
       Gather(Cls, ['declField'], Flds);
       for F in Flds do
@@ -552,7 +560,7 @@ begin
       if N.NodeType = 'statement' then
       begin
         C:= CallOf(N);
-        if (C.Recv <> '') and ((C.Meth = 'free') or (C.Meth = 'disposeof') or (C.Meth = 'release')) then
+        if (C.Recv <> '') and ((C.Meth = 'free') or (C.Meth = 'disposeof') or (C.Meth = 'release') or (C.Meth = 'destroy')) then
           FHandled.AddOrSetValue(AClass + '|' + C.Recv, True);
       end
       else if N.NodeType = 'exprArgs' then
@@ -609,7 +617,7 @@ begin
         if Owned then Continue;
         if (Length(Args) > 0) and IsOwnedControlCreate(Canon(NodeStr(A.ChildByField('rhs')))) then Continue;
         if (Length(FldType) > 1) and (FldType[1] = 'I') and CharInSet(FldType[2], ['A'..'Z']) then Continue;
-        if SameText(FldType, 'TRegEx') or SameText(FldType, 'TMatch') or SameText(FldType, 'TGUID') then Continue;
+        if MatchText(StripGeneric(FldType), RECORD_TYPES) or FRecords.ContainsKey(LowerCase(StripGeneric(FldType))) then Continue;
         if FHandled.ContainsKey(Cls + '|' + Fld) then Continue;
         Emit(RULE_FIELD, A, Format('Field %s is created in the constructor of %s but no method of the class frees it, ' +
           'hands it on or stores it elsewhere -- it leaks when the owner is destroyed; free it in the destructor',
@@ -618,6 +626,47 @@ begin
     end;
   finally
     Assigns.Free;
+  end;
+end;
+
+{ 2.8: N stands behind the `except` of a try: it runs only when the protected part, the Add included, failed. }
+function InExceptPart(const N: TTSNode): Boolean;
+var
+  Cur, Up: TTSNode;
+  I      : Integer;
+begin
+  Result:= False;
+  Cur:= N;
+  Up:= N.Parent;
+  while (not Up.IsNull) and (Up.NodeType <> 'defProc') do
+  begin
+    if Up.NodeType = 'try' then
+      for I:= 0 to Up.ChildCount - 1 do
+        if (Up.Child(I).NodeType = 'kExcept') and (Up.Child(I).StartByte < Cur.StartByte) then Exit(True);
+    Cur:= Up;
+    Up:= Up.Parent;
+  end;
+end;
+
+{ 2.8: A and B stand in different arms of one if .. else, so one run never executes both. }
+function InOtherArm(const A, B: TTSNode): Boolean;
+var
+  Up  : TTSNode;
+  I   : Integer;
+  Arm : TTSNode;
+begin
+  Result:= False;
+  Up:= A.Parent;
+  while (not Up.IsNull) and (Up.NodeType <> 'defProc') do
+  begin
+    if (Up.NodeType = 'ifElse') and (Up.StartByte <= B.StartByte) and (Up.EndByte >= B.EndByte) then
+      for I:= 0 to Up.NamedChildCount - 1 do
+      begin
+        Arm:= Up.NamedChild(I);
+        if (Arm.StartByte <= A.StartByte) and (Arm.EndByte >= A.EndByte) then
+          Exit((B.StartByte < Arm.StartByte) or (B.EndByte > Arm.EndByte));
+      end;
+    Up:= Up.Parent;
   end;
 end;
 
@@ -717,6 +766,8 @@ var
   Owning     : TDictionary<string, string>;
   Alias      : TDictionary<string, string>;
   Extracted  : TDictionary<string, Boolean>;
+  AddedAt    : TDictionary<string, TTSNode>; { item -> the statement that added it }
+  Added      : TTSNode;
   Nodes      : TList<TTSNode>;
   N          : TTSNode;
   C          : TCallInfo;
@@ -729,6 +780,7 @@ begin
   All      := TDictionary<string, string>.Create;
   Owning   := TDictionary<string, string>.Create;
   Alias    := TDictionary<string, string>.Create;
+  AddedAt  := TDictionary<string, TTSNode>.Create;
   Extracted:= TDictionary<string, Boolean>.Create;
   Nodes    := TList<TTSNode>.Create;
   try
@@ -769,11 +821,15 @@ begin
         C:= CallOf(N);
         if (C.Meth = 'add') and Owning.ContainsKey(C.Recv) and (C.Arg0 <> '') and (not IsCreateText(C.Arg0)) and
            (not ContainsStr(C.Arg0, '(')) then
-          Alias.AddOrSetValue(C.Arg0, C.Recv)
+        begin
+          Alias.AddOrSetValue(C.Arg0, C.Recv);
+          AddedAt.AddOrSetValue(C.Arg0, N);
+        end
         else if ((C.Meth = 'free') and (C.Recv <> '')) or ((C.Callee = 'freeandnil') and (C.Arg0 <> '')) then
         begin
           Key:= if C.Callee = 'freeandnil' then C.Arg0 else C.Recv;
-          if Alias.TryGetValue(Key, T) and (not Extracted.ContainsKey(T)) then
+          if Alias.TryGetValue(Key, T) and (not Extracted.ContainsKey(T)) and not InExceptPart(N)
+             and not (AddedAt.TryGetValue(Key, Added) and InOtherArm(Added, N)) then
             Emit(RULE_OWNED, C.Node, Format('%s is freed here but the container %s already owns its items -- ' +
               'double free; drop the Free or create the container with OwnsObjects = False', [Trim(NodeStr(C.Node)), T]), '');
         end;
@@ -781,6 +837,7 @@ begin
     end;
   finally
     Nodes.Free;
+    AddedAt.Free;
     Extracted.Free;
     Alias.Free;
     Owning.Free;
@@ -914,6 +971,8 @@ end;
 procedure TOwnershipScan.CheckFotRoutine(const ARoutine: TTSNode; const AIdx: Integer);
 var
   Fot         : TDictionary<string, Boolean>;
+  FotAt       : TDictionary<string, TTSNode>; { thread -> the statement that sets its FreeOnTerminate }
+  SetAt       : TTSNode;
   Locals, All : TDictionary<string, string>;
   Nodes       : TList<TTSNode>;
   N           : TTSNode;
@@ -922,6 +981,7 @@ var
   Target      : string;
 begin
   Fot  := TDictionary<string, Boolean>.Create;
+  FotAt:= TDictionary<string, TTSNode>.Create;
   Nodes:= TList<TTSNode>.Create;
   Locals:= TDictionary<string, string>.Create;
   All   := TDictionary<string, string>.Create;
@@ -939,6 +999,7 @@ begin
           if Canon(NodeStr(N.ChildByField('rhs'))) = 'true' then
           begin
             Fot.AddOrSetValue(Recv, True);
+            FotAt.AddOrSetValue(Recv, N);
             if FFieldNames.ContainsKey(Recv) then
             begin
               FFotFields.AddOrSetValue(Recv, True);
@@ -954,7 +1015,7 @@ begin
       Target:= '';
       if (C.Recv <> '') and ((C.Meth = 'waitfor') or (C.Meth = 'free')) then Target:= C.Recv
       else if (C.Callee = 'freeandnil') and (C.Arg0 <> '') then Target:= C.Arg0;
-      if (Target <> '') and Fot.ContainsKey(Target) then
+      if (Target <> '') and Fot.ContainsKey(Target) and not (FotAt.TryGetValue(Target, SetAt) and InOtherArm(SetAt, N)) then
         Emit(RULE_FOT, C.Node, Format('%s.FreeOnTerminate is True, so the thread frees itself -- %s may touch a ' +
           'thread that is already gone; clear FreeOnTerminate or drop the wait/free', [Target, Trim(NodeStr(C.Node))]), '')
       else if (Target <> '') and FotTypeOf(ARoutine, All, Target) then
@@ -965,6 +1026,7 @@ begin
     All.Free;
     Locals.Free;
     Nodes.Free;
+    FotAt.Free;
     Fot.Free;
   end;
 end;
@@ -1138,8 +1200,12 @@ begin
         if (not StatementOf(B.Node).IsNull) and (not StatementOf(E.Node).IsNull) and
            SameParent(StatementOf(B.Node), StatementOf(E.Node)) then
           Sym:= IntToStr(Integer(E.Node.StartPoint.Row) + 1);
-        Emit(RULE_PAIR, B.Node, Format('%s is not paired with %s inside a finally block -- an exception between the ' +
-          'two leaves it unbalanced; wrap the work in try / finally', [Trim(NodeStr(B.Node)), PAIR_END[B.Idx]]), Sym);
+        if B.Idx = PAIR_TRANSACTION then
+          Emit(RULE_PAIR, B.Node, Format('%s: an exception before %s leaves the transaction open -- roll it back in an ' +
+            'except block and raise again', [Trim(NodeStr(B.Node)), PAIR_END[B.Idx]]), '')  { no fix: Commit does not belong in a finally block }
+        else
+          Emit(RULE_PAIR, B.Node, Format('%s is not paired with %s inside a finally block -- an exception between the ' +
+            'two leaves it unbalanced; wrap the work in try / finally', [Trim(NodeStr(B.Node)), PAIR_END[B.Idx]]), Sym);
       end
       else if Locals.ContainsKey(B.Recv) then
         Emit(RULE_PAIR, B.Node, Format('%s has no matching %s in this routine -- the local is left in the begun state',

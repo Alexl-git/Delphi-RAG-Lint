@@ -24,6 +24,6 @@ A style rule, so it ships OFF; turn it on with `--enable sql-select-star`.
 `StartTransaction` and `Commit` on the same connection or transaction object in one routine that also has a `try ... except` at or after the start, and no `Rollback` on that connection anywhere in the routine. The except part swallows the error and the transaction stays open. Not reported: a routine without any `try` (the exception goes to the caller), a Rollback in the except or finally part, a routine that only starts the transaction.
 
 ## Dataset loop that never advances (reported as `loop-condition-invariant`)
-`while not Q.Eof do` / `repeat ... until Q.Eof` (and `Bof`) whose body never calls `Next`, `Delete` or another cursor move on `Q`, or a `Continue` that runs before the loop's own `Next`. Not reported: a loop that can `Break` / `Exit` / raise, a loop that hands `Q` to another routine, a `Next` in an enclosing `finally`, `Next; Continue;`.
+`while not Q.Eof do` / `repeat ... until Q.Eof` (and `Bof`) whose body never calls `Next`, `Delete`, `MoveNext`, `Skip`, `Read`, `ReadLn`, `ReadLine` or another cursor move on `Q`, or a `Continue` that runs before the loop's own `Next`. Not reported: a loop that can `Break` / `Exit` / raise, a loop that hands `Q` to another routine, a `Next` in an enclosing `finally`, `Next; Continue;`.
 
 Guards: `tests\lint\dataset-edit-without-post.pas`, `sql-select-star.pas`, `transaction-without-rollback.pas`, `dataset-loop-without-next.pas`.

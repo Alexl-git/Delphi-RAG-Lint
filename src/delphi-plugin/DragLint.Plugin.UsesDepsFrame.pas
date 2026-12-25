@@ -54,6 +54,7 @@ interface
 
 uses
   System.Classes
+  , Winapi.Messages
   , System.SysUtils
   , Vcl.Controls
   , Vcl.Forms
@@ -134,12 +135,15 @@ type
   /// </remarks>
   TUsesDepsSection = class(TGroupBox)
     private
+      FTitle     : string       ; { the whole caption; Caption is what fits }
       FVerb      : TUsesVerb    ;
       FBtnRefresh: TButton      ;
       FRows      : TUsesDepsRows;
       FReport    : TUsesReportProc;
       FApplying  : Boolean      ;
       FAfterRefresh: TProc      ;
+      procedure FitTitle;
+      procedure CMFontChanged(var pMsg: TMessage); message CM_FONTCHANGED;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create (DragLint.Plugin.UsesDepsFrame.pas)</para>
@@ -397,6 +401,8 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure FinishRefresh;
+      /// <summary>Shortens the caption to the new width.</summary>
+      procedure Resize; override;
     public
       /// <summary>Builds the section into AParent for AVerb.</summary>
       /// <param name="AOwner">Component owner; frees the section and its controls.</param>
@@ -770,7 +776,11 @@ type
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.SetStatus"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      constructor Create(AOwner: TComponent); override;
+      /// <summary>Builds the panel, themed, without showing it.</summary>
+      /// <param name="AOwner">The owner; may be nil.</param>
+      /// <param name="pHost">The control it will be embedded in; nil for a window of its own.</param>
+      /// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
+      constructor CreatePanel(AOwner: TComponent; pHost: TWinControl = nil; pPPI: Integer = 0);
       /// <summary>Re-queries EVERY section. Public so the dock can offer one
       /// "refresh everything" entry point; never called automatically.</summary>
       /// <remarks>
@@ -809,6 +819,7 @@ implementation
 
 uses
   System.JSON
+  , System.Math
   , ToolsAPI
   , DragLint.Plugin.ProcRun
   , DragLint.Plugin.Settings
@@ -822,6 +833,7 @@ uses
   , System.UITypes { mtConfirmation / mbYes / mbNo / mrYes }
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   , DragLint.Plugin.ThemeHook
+  , DragLint.Plugin.WindowFit // dl:unit DragLint.Plugin.WindowFit accepted -- the measures of every window built in code
   ;
 
 const
@@ -834,12 +846,13 @@ const
   { The user said No to saving (SaveAllModules): nothing ran. }
   NOT_RUN_UNSAVED = 'Not run -- open files have unsaved changes (the engine reads them on disk). Save them, then try again.';
 
-  { Layout. Named rather than sprinkled as literals so the two identical button
-    bars cannot drift apart by a pixel edit to one of them. }
-  BAR_H      =  31;  { height of a button strip and of the scope strip   }
+  { Layout, in pixels at 96 dpi. Named rather than sprinkled as literals so the two
+    identical button bars cannot drift apart by a pixel edit to one of them. }
   BTN_W      = 110;  { every button in this frame is the same width      }
   BTN_H      =  25;
-  BTN_TOP    =   3;  { inset inside a BAR_H strip                        }
+  CAPTION_EXTRA = 20; { the frame line left and right of the caption of a section }
+  BTN_PAD    =   8;  { room above and below a button caption             }
+  BTN_TOP    =   3;  { room above and below a button in its strip        }
   BTN_GAP    =   6;  { horizontal gap between adjacent buttons           }
   BTN_LEFT   =   4;  { left inset of the first button                    }
   STATUS_H   =  34;  { two lines of wrapped status text                  }
@@ -848,6 +861,13 @@ const
   PROJ_BOX_H = 170;  { project-members box; FSplitter2 sits below it      }
   FRAME_W    = 620;
   FRAME_H    = 720;
+
+  CAP_REFRESH        = 'Refresh';
+  CAP_REFRESH_ALL    = 'Refresh all';
+  CAP_TICK_ALL       = 'Tick all';
+  CAP_APPLY_SELECTED = 'Apply selected';
+  CAP_DRY_RUN        = 'Dry run';
+  CAP_APPLY          = 'Apply';
 
 type
   /// <summary>The unit, project and index a query runs against.</summary>
@@ -1040,8 +1060,40 @@ begin
   FReport := AOnReport;
   FRows   := TUsesDepsRows.Create;
   Parent  := AParent;
-  Caption := ACaption;
+  FTitle  := ACaption;
+  ShowHint:= True;
+  FitTitle;
   BuildControls;
+end;
+
+{ A group box cuts a long caption without a sign. In a narrow dock it ends with an ellipsis, and the hint has the whole text. }
+procedure TUsesDepsSection.FitTitle;
+const
+  ELLIPSIS = '... ';
+begin
+  if FTitle = '' then Exit; { the font of the parent arrives before the caption }
+  var Room: Integer:= Width - ScaleValue(CAPTION_EXTRA);
+  var Shown: string:= FTitle;
+  var Count: Integer:= FTitle.TrimRight.Length;
+  while (WidestText(Font, [Shown]) > Room) and (Count > 1) do
+  begin
+    Dec(Count);
+    Shown:= FTitle.Substring(0, Count).TrimRight + ELLIPSIS;
+  end;
+  Caption:= Shown;
+  Hint:= if Shown = FTitle then '' else FTitle.Trim;
+end;
+
+procedure TUsesDepsSection.Resize;
+begin
+  inherited;
+  FitTitle;
+end;
+
+procedure TUsesDepsSection.CMFontChanged(var pMsg: TMessage);
+begin
+  inherited;
+  FitTitle;
 end;
 
 destructor TUsesDepsSection.Destroy;
@@ -1053,16 +1105,27 @@ begin
   inherited Destroy;
 end;
 
+{ Every button has the width of the widest caption, so they stay in line. }
+function ButtonWidth(pButton: TButton): Integer;
+begin
+  Result:= FitWidth(pButton, [CAP_REFRESH, CAP_REFRESH_ALL, CAP_TICK_ALL, CAP_APPLY_SELECTED, CAP_DRY_RUN, CAP_APPLY], BTN_W, BUTTON_EXTRA);
+end;
+
+function BarHeight(pBar: TPanel): Integer;
+begin
+  Result:= FitHeight(pBar, BTN_H, BTN_PAD) + pBar.ScaleValue(2 * BTN_TOP);
+end;
+
 procedure TUsesDepsSection.BuildControls;
 
   function MakeButton(const ACaption: string; AIndex: Integer; AHandler: TNotifyEvent): TButton;
   begin
     Result:= TButton.Create(Self);
     Result.Parent := FBar;
-    Result.Left   := BTN_LEFT + AIndex * (BTN_W + BTN_GAP);
-    Result.Top    := BTN_TOP;
-    Result.Width  := BTN_W;
-    Result.Height := BTN_H;
+    Result.Width  := ButtonWidth(Result);
+    Result.Left   := ScaleValue(BTN_LEFT) + AIndex * (Result.Width + ScaleValue(BTN_GAP));
+    Result.Top    := ScaleValue(BTN_TOP);
+    Result.Height := FitHeight(Result, BTN_H, BTN_PAD);
     Result.Caption:= ACaption;
     Result.OnClick:= AHandler;
   end;
@@ -1071,12 +1134,12 @@ begin
   FBar:= TPanel.Create(Self);
   FBar.Parent    := Self;
   FBar.Align     := alBottom;
-  FBar.Height    := BAR_H;
+  FBar.Height    := BarHeight(FBar);
   FBar.BevelOuter:= bvNone;
 
-  FBtnRefresh:= MakeButton('Refresh'       , 0, HandleRefresh);
-  FBtnTickAll:= MakeButton('Tick all'      , 1, HandleTickAll);
-  FBtnApply  := MakeButton('Apply selected', 2, HandleApply  );
+  FBtnRefresh:= MakeButton(CAP_REFRESH       , 0, HandleRefresh);
+  FBtnTickAll:= MakeButton(CAP_TICK_ALL      , 1, HandleTickAll);
+  FBtnApply  := MakeButton(CAP_APPLY_SELECTED, 2, HandleApply  );
 
   FList:= TCheckListBox.Create(Self);
   FList.Parent:= Self;
@@ -1411,9 +1474,9 @@ begin
   { The base strip is Refresh / Tick all / Apply selected. "Tick all" has no
     meaning when one SCC is the unit of work, so the middle button becomes the
     dry run -- the button a user should press before Apply. }
-  FBtnTickAll.Caption:= 'Dry run';
+  FBtnTickAll.Caption:= CAP_DRY_RUN;
   FBtnTickAll.OnClick:= HandleDryRun;
-  FBtnApply.Caption  := 'Apply';
+  FBtnApply.Caption  := CAP_APPLY;
   FList.OnClickCheck := HandleClickCheck;
 end;
 
@@ -1658,73 +1721,78 @@ end;
 
 { ---- TUsesDepsFrame ------------------------------------------------------- }
 
-constructor TUsesDepsFrame.Create(AOwner: TComponent);
+constructor TUsesDepsFrame.CreatePanel(AOwner: TComponent; pHost: TWinControl; pPPI: Integer);
 begin
-  { CreateNew (NOT Create) -- this is a code-built form with NO .dfm resource;
+  { CreateScaledNew (NOT Create) -- this is a code-built form with NO .dfm resource;
     the TCustomForm Create path calls InitInheritedComponent and raises
     EResNotFound. Same as TLintOptionsFrame and TDragLintStructureForm. }
-  inherited CreateNew(AOwner);
-  ParentFont:= True; { IDETHEME25: embedded in a host it takes the host's font; in the IDE ThemeForm sets the IDE UI font }
+  inherited CreateScaledNew(AOwner, pPPI);
+  SetFormFont(Self, pHost); { before the layout: the sizes follow the font }
   BuildControls;
   ThemeForm(Self, TUsesDepsFrame);
 end;
 
 procedure TUsesDepsFrame.BuildControls;
 begin
-  Width := FRAME_W;
-  Height:= FRAME_H;
+  Width := ScaleValue(FRAME_W);
+  Height:= ScaleValue(FRAME_H);
 
   { --- scope strip ------------------------------------------------------- }
   FTopPanel:= TPanel.Create(Self);
   FTopPanel.Parent    := Self;
   FTopPanel.Align     := alTop;
-  FTopPanel.Height    := BAR_H;
+  FTopPanel.Height    := BarHeight(FTopPanel);
   FTopPanel.BevelOuter:= bvNone;
-
-  FLblScope:= TLabel.Create(Self);
-  FLblScope.Parent := FTopPanel;
-  FLblScope.Left   := BTN_LEFT;
-  FLblScope.Top    := BTN_TOP + 5;
-  FLblScope.Caption:= 'scope: (press Refresh)';
 
   FBtnRefreshAll:= TButton.Create(Self);
   FBtnRefreshAll.Parent := FTopPanel;
   FBtnRefreshAll.Align  := alRight;
-  FBtnRefreshAll.Width  := BTN_W;
-  FBtnRefreshAll.Caption:= 'Refresh all';
+  FBtnRefreshAll.Caption:= CAP_REFRESH_ALL;
+  FBtnRefreshAll.Width  := ButtonWidth(FBtnRefreshAll);
   FBtnRefreshAll.OnClick:= HandleRefreshAll;
 
+  FLblScope:= TLabel.Create(Self);
+  FLblScope.Parent  := FTopPanel;
+  FLblScope.AlignWithMargins:= True;
+  FLblScope.Margins.SetBounds(ScaleValue(BTN_LEFT), 0, ScaleValue(BTN_GAP), 0);
+  FLblScope.Align   := alClient; { beside the button, never under it }
+  FLblScope.Layout  := tlCenter;
+  FLblScope.EllipsisPosition:= epEndEllipsis;
+  FLblScope.ShowHint:= True;
+  FLblScope.Caption := 'scope: (press Refresh)';
   { --- status line, pinned to the bottom so a long list cannot push it off - }
   FStatus:= TLabel.Create(Self);
   FStatus.Parent  := Self;
   FStatus.Align   := alBottom;
   FStatus.Layout  := tlCenter;
   FStatus.WordWrap:= True;
-  FStatus.Height  := STATUS_H;
+  FStatus.AutoSize:= False;
+  FStatus.Height  := Max(ScaleValue(STATUS_H), 2 * LineHeight(FStatus.Font) + ScaleValue(SPLIT_H));
+  FStatus.ShowHint:= True;
   FStatus.Caption := '  Nothing has been queried yet.';
 
   { --- the three sections, all reporting into the one status line --------- }
   FUnitSec:= TUsesDepsSection.Create(Self, Self, uvUnitCleanup,
     ' This unit -- uses cleanup (uses-fix) ', SetStatus);
   FUnitSec.Align := alTop;
-  FUnitSec.Height:= UNIT_BOX_H;
+  FUnitSec.Height:= ScaleValue(UNIT_BOX_H);
 
   FSplitter:= TSplitter.Create(Self);
   FSplitter.Parent:= Self;
   FSplitter.Align := alTop;
-  FSplitter.Height:= SPLIT_H;
+  FSplitter.Height:= ScaleValue(SPLIT_H);
   FSplitter.Top   := FUnitSec.Top + FUnitSec.Height;
 
   FProjSec:= TUsesDepsSection.Create(Self, Self, uvProjectMembers,
     ' This project -- members used but not listed (reconcile-project) ', SetStatus);
   FProjSec.Align := alTop;
-  FProjSec.Height:= PROJ_BOX_H;
+  FProjSec.Height:= ScaleValue(PROJ_BOX_H);
   FProjSec.Top   := FSplitter.Top + FSplitter.Height;
 
   FSplitter2:= TSplitter.Create(Self);
   FSplitter2.Parent:= Self;
   FSplitter2.Align := alTop;
-  FSplitter2.Height:= SPLIT_H;
+  FSplitter2.Height:= ScaleValue(SPLIT_H);
   FSplitter2.Top   := FProjSec.Top + FProjSec.Height;
 
   FCycleSec:= TCircularUsesSection.Create(Self, Self,
@@ -1734,7 +1802,9 @@ end; // procedure
 
 procedure TUsesDepsFrame.SetStatus(const AText: string);
 begin
-  if FStatus <> nil then FStatus.Caption:= '  ' + AText;
+  if FStatus = nil then Exit;
+  FStatus.Caption:= '  ' + AText;
+  FStatus.Hint   := AText; { the whole text when it takes more than two lines }
 end;
 
 procedure TUsesDepsFrame.RefreshAll;
@@ -1750,6 +1820,7 @@ begin
   Scope:= ResolveScope;
   FLblScope.Caption:= Format('scope: %s | %s',
     [ExtractFileName(Scope.Pas), ExtractFileName(Scope.Proj)]);
+  FLblScope.Hint:= FLblScope.Caption;
   FUnitSec.RefreshThen(
     procedure
     begin
@@ -1772,12 +1843,8 @@ procedure CreateEmbeddedUsesDeps(AOwner: TComponent; AParent: TWinControl);
 var
   Frame: TUsesDepsFrame;
 begin
-  Frame:= TUsesDepsFrame.Create(AOwner);
-  Frame.BorderStyle:= bsNone;   { embed child-style, no window frame }
-  Frame.FormStyle  := fsNormal;
-  Frame.Align      := alClient;
-  Frame.Parent     := AParent;
-  Frame.Visible    := True;     { CreateNew forms default to invisible }
+  Frame:= TUsesDepsFrame.CreatePanel(AOwner, AParent, HostPPI(AParent));
+  EmbedForm(Frame, AParent);
   { Deliberately NOT refreshed here -- see the unit header: nothing runs until
     the user presses Refresh. }
 end;

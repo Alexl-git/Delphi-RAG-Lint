@@ -47,6 +47,7 @@ function RunWithWaitQuestion(const ATitle: string; AShowAfterMs, AAskAfterMs: Ca
 implementation
 
 uses
+  DragLint.Plugin.WindowFit,
   DRagLint.UI.Theme,
   System.Classes
   , System.Diagnostics
@@ -172,7 +173,7 @@ constructor TEngineWaitForm.CreateFor(const ATitle: string; AWorker: TWorker; AT
 var
   LTitle: TLabel;
 begin
-  inherited CreateNew(nil);
+  inherited CreateScaledNew(nil, 0);
   TDLTheme.ApplyToForm(Self);
   FWorker:= AWorker;
   FToken := AToken;
@@ -180,22 +181,22 @@ begin
   Caption:= 'drag-lint engine';
   BorderStyle:= bsDialog;
   Position:= poMainFormCenter;
-  ClientWidth := WIN_W;
-  ClientHeight:= WIN_H;
+  ClientWidth := ScaleToFont(Self, WIN_W);
+  ClientHeight:= ScaleToFont(Self, WIN_H);
   LTitle:= TLabel.Create(Self);
   LTitle.Parent:= Self;
-  LTitle.SetBounds(MARGIN, MARGIN, WIN_W - 2 * MARGIN, LINE_H);
+  PlaceAt(LTitle, MARGIN, MARGIN, WIN_W - 2 * MARGIN, LINE_H);
   LTitle.Caption:= ATitle;
   FProgress:= TLabel.Create(Self);
   FProgress.Parent:= Self;
-  FProgress.SetBounds(MARGIN, MARGIN + LINE_H, WIN_W - 2 * MARGIN, LINE_H);
+  PlaceAt(FProgress, MARGIN, MARGIN + LINE_H, WIN_W - 2 * MARGIN, LINE_H);
   FProgress.Caption:= 'Waiting for the engine...';
   FElapsed:= TLabel.Create(Self);
   FElapsed.Parent:= Self;
-  FElapsed.SetBounds(MARGIN, MARGIN + 2 * LINE_H, WIN_W - 2 * MARGIN, LINE_H);
+  PlaceAt(FElapsed, MARGIN, MARGIN + 2 * LINE_H, WIN_W - 2 * MARGIN, LINE_H);
   FCancel:= TButton.Create(Self);
   FCancel.Parent:= Self;
-  FCancel.SetBounds(WIN_W - MARGIN - BTN_W, WIN_H - MARGIN - BTN_H, BTN_W, BTN_H);
+  PlaceAt(FCancel, WIN_W - MARGIN - BTN_W, WIN_H - MARGIN - BTN_H, BTN_W, BTN_H);
   FCancel.Caption:= CAP_CANCEL;
   FCancel.Anchors:= [akRight, akBottom]; // the question grows the window downwards
   FCancel.Cancel := True; // Esc
@@ -216,11 +217,11 @@ begin
   FAskLbl.Parent  := Self;
   FAskLbl.AutoSize:= False;
   FAskLbl.WordWrap:= True;
-  FAskLbl.SetBounds(MARGIN, QUESTION_Y, WIN_W - 2 * MARGIN, QUESTION_H);
+  PlaceAt(FAskLbl, MARGIN, QUESTION_Y, WIN_W - 2 * MARGIN, QUESTION_H);
   FAskLbl.Visible := False;
   FKeep:= TButton.Create(Self);
   FKeep.Parent := Self;
-  FKeep.SetBounds(KEEP_X, WIN_H - MARGIN - BTN_H, BTN_W, BTN_H);
+  PlaceAt(FKeep, KEEP_X, WIN_H - MARGIN - BTN_H, BTN_W, BTN_H);
   FKeep.Anchors:= [akRight, akBottom];
   FKeep.Caption:= CAP_KEEP;
   FKeep.OnClick:= KeepClick;
@@ -232,7 +233,7 @@ begin
   FAsking:= AShow;
   if AShow then
     FAskLbl.Caption:= FQuestion();
-  ClientHeight    := if AShow then WIN_H + QUESTION_H else WIN_H;
+  ClientHeight    := ScaleToFont(Self, if AShow then WIN_H + QUESTION_H else WIN_H);
   FAskLbl.Visible := AShow;
   FKeep.Visible   := AShow;
   FKeep.Default   := AShow; // Enter keeps waiting; Esc (FCancel.Cancel) does not wait

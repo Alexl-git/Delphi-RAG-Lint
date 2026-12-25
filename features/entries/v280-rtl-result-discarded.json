@@ -1,0 +1,30 @@
+{
+  "id": "v280-rtl-result-discarded",
+  "title": "Dropped results of value-returning RTL functions (OFF)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.8.0",
+  "summary": "Reports Trim(S); S.Replace(..); or IncDay(D); as a statement: the new value is lost and the variable keeps the old one",
+  "intro": "Read this to see which RTL functions and string methods rtl-result-discarded knows, what stays silent, and what five existing rules find since 2.8.",
+  "help": {
+    "what": "A lint rule, OFF by default, warning, no automatic fix. It reports a statement that calls a function of SysUtils, StrUtils or DateUtils, or a method of a string, that only returns a value: Trim(S); leaves S as it is. The message shows the assignment that was probably meant. A second rule, start-value-lost-in-trygetvalue (OFF too), reports a start value that a TryGetValue with an ignored result replaces by 0, nil or an empty text when the key is missing. The page also lists what unneeded-forward-declaration, local-shadows-field, unconditional-recursion, boolean-comparison-precedence and constant-index-out-of-range find since 2.8.",
+    "when": "Use it to find a forgotten assignment. It reports seldom: 14 findings in 8 code bases, all real errors, of 3 causes.",
+    "example": "drag-lint lint Demo.pas --db demo.sqlite --rule rtl-result-discarded",
+    "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --enable `<id>` adds it to the default set. --db names the index; it lets the rule see routines of your project with the same name. --json prints the findings as JSON."
+  },
+  "wikiPage": "rtl-result-discarded",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-25",
+    "by": "ENGINE",
+    "build": "2.6.0",
+    "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
+  }
+}

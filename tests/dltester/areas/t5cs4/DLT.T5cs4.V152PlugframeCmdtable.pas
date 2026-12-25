@@ -82,6 +82,8 @@ const
   FIND_COMMAND_LINE = '\bInvokeFindCommand\b';
   { 2.2 G14 / G14B: the Communities... item and the interactive-graph item(s), added after the base commit (on purpose). }
   COMMUNITIES_LINE = '\bInvokeCommunities\b|\bInvokeOpenInteractiveGraph\b|\bInvokeInteractiveGraph\b';
+  { 2.8: the drag-lint Callers items, added after the base commit (on purpose). Area v280callview28 pins them. }
+  CALLERS_LINE = '\bInvokeCallView\b|\bGCallViewToolWinItem\.Caption\b';
 
 procedure Check(pCond: Boolean; const pWhat: string);
 begin
@@ -100,6 +102,14 @@ begin
   Result:= C4Rx(S, '(?m)^\s*ToolsAPI\s*[,;]') and not C4Rx(S, '\{\$IFN?DEF CONSOLE\}');
 end;
 
+{ a line that a later lane added to the menu on purpose }
+function IsHookLine(const pLine: string): Boolean;
+begin
+  Result:= (pLine = HOOK_FACTORY_LINE) or (pLine = PROGRESS_FORM_LINE);
+  for var Pattern: string in [SHOW_GRAPH_LINE, EXPLORER_LINE, FIND_COMMAND_LINE, COMMUNITIES_LINE, CALLERS_LINE] do
+    Result:= Result or C4Rx(pLine, Pattern);
+end;
+
 function MenuLines(const pText: string; pDropHookLines: Boolean): TArray<string>;  // dl:ok boolean-flag-parameter@8adf -- REVIEWED 2026-12-07 DTEST5C: mode switch mirroring the program's command-line mode / the runner's branch; one routine keeps the twin diffable against it
 begin
   Result:= [];
@@ -107,7 +117,7 @@ begin
     if C4Rx(L, MENU_LINE) and not C4Rx(L, MOVED_LINE) and not C4Rx(L, PICK_LIST_LINE) then
     begin
       var T: string:= L.Trim;
-      if pDropHookLines and ((T = HOOK_FACTORY_LINE) or (T = PROGRESS_FORM_LINE) or C4Rx(T, SHOW_GRAPH_LINE) or C4Rx(T, EXPLORER_LINE) or C4Rx(T, FIND_COMMAND_LINE) or C4Rx(T, COMMUNITIES_LINE)) then
+      if pDropHookLines and IsHookLine(T) then
         Continue;
       Result:= Result + [T];
     end;

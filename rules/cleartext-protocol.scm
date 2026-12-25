@@ -15,8 +15,9 @@
   (#any-of? @prop "URL" "BaseURL" "Host" "Location")
   (#match? @url "(?i)^'(ftp|telnet)://")
   (#not-match? @url "(?i)localhost|127\\.|::1|0\\.0\\.0\\.0"))
-; (c) TIdFTP.Create / TIdTelnet.Create
+; (c) TIdFTP.Create / TIdTelnet.Create; a unit that sets UseTLS to one of the TLS modes speaks FTPS and is fine
 ((exprCall
    entity: (exprDot lhs: (identifier) @cls rhs: (identifier) @ctor)) @warn
   (#any-of? @cls "TIdFTP" "TIdTelnet")
-  (#eq? @ctor "Create"))
+  (#eq? @ctor "Create")
+  (#not-in-scope-text? @warn "unit" "(?i)[.]UseTLS\\s*:=\\s*(\\w+[.])?utUse(Explicit|Implicit|Require)TLS"))

@@ -94,6 +94,7 @@ type
 implementation
 
 uses
+  DragLint.Plugin.WindowFit,
   DRagLint.Core.Encoding,
   DRagLint.UI.Theme,
   System.IOUtils
@@ -137,7 +138,7 @@ begin
   LRow:= TPanel.Create(Self);
   LRow.Parent    := Self;
   LRow.Align     := alTop;
-  LRow.Height    := FILTER_HEIGHT;
+  LRow.Height    := ScaleToFont(Self, FILTER_HEIGHT);
   LRow.BevelOuter:= bvNone;
 
   // Six statuses and '(other)' side by side; the work statuses and '(other)' start checked (DefaultWorkFilter).
@@ -145,7 +146,7 @@ begin
   FStatuses.Parent          := LRow;
   FStatuses.Align           := alLeft;
   FStatuses.AlignWithMargins:= True;
-  FStatuses.Width           := STATUS_LIST_W;
+  FStatuses.Width           := ScaleToFont(Self, STATUS_LIST_W);
   FStatuses.Columns         := Length(WorkFilterEntries);
   FStatuses.OnClickCheck    := FilterChanged; // the items need a window: CreateWnd fills them
 
@@ -154,7 +155,7 @@ begin
   FUnits.Left            := High(Word); // right of the status list
   FUnits.Align           := alLeft;
   FUnits.AlignWithMargins:= True;
-  FUnits.Width           := UNIT_COMBO_W;
+  FUnits.Width           := ScaleToFont(Self, UNIT_COMBO_W);
   FUnits.Style           := csDropDownList;
   FUnits.OnChange        := FilterChanged;
 
@@ -163,7 +164,7 @@ begin
   LLabel.Left            := High(Word);
   LLabel.Align           := alLeft;
   LLabel.AlignWithMargins:= True;
-  LLabel.Margins.Left    := LABEL_GAP;
+  LLabel.Margins.Left    := ScaleToFont(Self, LABEL_GAP);
   LLabel.Layout          := tlCenter;
   LLabel.Caption         := 'Member / instance:';
 
@@ -172,7 +173,7 @@ begin
   FText.Left            := High(Word);
   FText.Align           := alLeft;
   FText.AlignWithMargins:= True;
-  FText.Width           := TEXT_EDIT_W;
+  FText.Width           := ScaleToFont(Self, TEXT_EDIT_W);
   FText.OnChange        := FilterChanged;
 
   FBtnMigrate:= TButton.Create(Self);
@@ -181,7 +182,7 @@ begin
   FBtnMigrate.Left            := High(Word);
   FBtnMigrate.Align           := alLeft;
   FBtnMigrate.AlignWithMargins:= True;
-  FBtnMigrate.Width           := MIGRATE_BTN_W;
+  FBtnMigrate.Width           := ScaleToFont(Self, MIGRATE_BTN_W);
   FBtnMigrate.Caption         := MIGRATE_CAPTION;
   FBtnMigrate.Visible         := False;
   FBtnMigrate.Enabled         := False;
@@ -227,11 +228,11 @@ begin
   begin
     var LCol: TListColumn:= FGrid.Columns.Add;
     LCol.Caption:= LCaptions[I];
-    LCol.Width  := COL_WIDTHS[I];
+    LCol.Width  := ScaleToFont(Self, COL_WIDTHS[I]);
   end;
   var LRule: TListColumn:= FGrid.Columns.Add;
   LRule.Caption:= RULE_COL_CAPTION;
-  LRule.Width  := RULE_COL_W;
+  LRule.Width  := ScaleToFont(Self, RULE_COL_W);
   FGrid.OnSelectItem    := GridSelectItem;
   FGrid.OnDblClick      := GridDblClick;
   FGrid.OnCustomDrawItem:= GridCustomDrawItem;

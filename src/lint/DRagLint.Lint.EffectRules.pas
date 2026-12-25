@@ -2634,6 +2634,9 @@ begin
       if (not Run.SymbolFacts(Sym.Id, SF)) or (SF.EffectFree <> CEffectFreeProven) then Continue;
       if not ((Sym.Kind = skFunction) or ((Sym.Kind = skMethod) and SignatureReturnsValue(Sym.Signature))) then Continue;
       if Run.ClassifyName(LowerCase(Sym.Name)) <> lncProven then Continue;
+      { 2.8: a nested function reads the variables of its host, which the facts do not list }
+      if (Sym.ParentId > 0) and
+        (AStore.GetSymbolById(Sym.ParentId).Kind in [skMethod, skProcedure, skFunction, skConstructor, skDestructor]) then Continue;
       var Accessor: Integer:= -1; { unknown until a call site makes it worth a parse }
       for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin

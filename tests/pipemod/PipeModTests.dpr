@@ -31,7 +31,20 @@ uses
   DRagLint.PipeMod.Driver in '..\..\src\pipemod\DRagLint.PipeMod.Driver.pas',
   DRagLint.PipeMod.CsvText in '..\..\src\pipemod\DRagLint.PipeMod.CsvText.pas',
   DRagLint.PipeMod.ModuleMain in '..\..\src\pipemod\DRagLint.PipeMod.ModuleMain.pas',
-  PipeMod.FakeDriver in 'PipeMod.FakeDriver.pas';
+  PipeMod.FakeDriver in 'PipeMod.FakeDriver.pas',
+  DRagLint.Core.Model in '..\..\src\core\DRagLint.Core.Model.pas',
+  DRagLint.FieldRepo.DbProvider in '..\..\src\sql\DRagLint.FieldRepo.DbProvider.pas',
+  DRagLint.FieldRepo.DbProviderFb in '..\..\src\sql\DRagLint.FieldRepo.DbProviderFb.pas',
+  DRagLint.FieldRepo.FbImport in '..\..\src\sql\DRagLint.FieldRepo.FbImport.pas',
+  DRagLint.FieldRepo.FbSchemaRead in '..\..\src\sql\DRagLint.FieldRepo.FbSchemaRead.pas',
+  DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
+  DRagLint.FieldRepo.NoneRecord in '..\..\src\sql\DRagLint.FieldRepo.NoneRecord.pas',
+  DRagLint.FieldRepo.RegenDdl in '..\..\src\sql\DRagLint.FieldRepo.RegenDdl.pas',
+  DRagLint.FieldRepo.RegenPlan in '..\..\src\sql\DRagLint.FieldRepo.RegenPlan.pas',
+  DRagLint.FieldRepo.RegenProc in '..\..\src\sql\DRagLint.FieldRepo.RegenProc.pas',
+  DRagLint.FieldRepo.RegenSql in '..\..\src\sql\DRagLint.FieldRepo.RegenSql.pas',
+  DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
+  DRagLint.Sql.FbConnString in '..\..\src\sql\DRagLint.Sql.FbConnString.pas';
 
 const
   CANARY = 'Canary-Secret-4711';

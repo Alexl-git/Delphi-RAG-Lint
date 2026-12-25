@@ -62,6 +62,7 @@ type
 implementation
 
 uses
+  DragLint.Plugin.WindowFit,
   ConvRules.MigrateRules
   , ConvRules.Migrate
   ;
@@ -97,7 +98,7 @@ begin
   LButtons:= TPanel.Create(Self);
   LButtons.Parent    := Self;
   LButtons.Align     := alRight;
-  LButtons.Width     := BTN_COL_W;
+  LButtons.Width     := ScaleToFont(Self, BTN_COL_W);
   LButtons.BevelOuter:= bvNone;
   FBtnAdd   := NewButton(LButtons, 'BtnMemberAdd', 'Add...');
   FBtnAdd.OnClick:= AddClick;
@@ -131,7 +132,7 @@ var
 begin
   LCol:= FList.Columns.Add;
   LCol.Caption:= ACaption;
-  LCol.Width  := AWidth;
+  LCol.Width  := ScaleToFont(Self, AWidth);
 end;
 
 function TMembersPanel.NewButton(AParent: TWinControl; const AName, ACaption: string): TButton;
@@ -142,7 +143,7 @@ begin
   Result.Caption         := ACaption;
   Result.Align           := alTop;
   Result.AlignWithMargins:= True;
-  Result.Width           := BTN_W;
+  Result.Width           := ScaleToFont(Self, BTN_W);
   Result.Top             := High(Word); // below the buttons made before it
 end;
 

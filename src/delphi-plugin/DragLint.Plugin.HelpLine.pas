@@ -15,6 +15,7 @@ interface
 
 uses
   System.Classes
+  , Winapi.Messages
   , Vcl.Controls
   , Vcl.ExtCtrls
   , Vcl.StdCtrls
@@ -53,6 +54,8 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Relayout;
+    function ControlHeight: Integer;
+    procedure FitToFont;
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.HelpLine.TDLHelpLine.ShowList (DragLint.Plugin.HelpLine.pas)</para>
@@ -260,6 +263,10 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Resize; override;
+    /// <summary>Sizes the line again: the VCL scales the font after the last Resize.</summary>
+    procedure ChangeScale(M, D: Integer; isDpiChange: Boolean); override;
+    /// <summary>Sizes the line for the font it gets with its parent, and after a change of the IDE font.</summary>
+    procedure CMFontChanged(var pMsg: TMessage); message CM_FONTCHANGED;
   public
     /// <summary>Builds the label, edit and button; aligns the panel alTop.</summary>
     /// <param name="AOwner">Owner; frees the panel and its list.</param>
@@ -300,15 +307,18 @@ uses
   , System.Math
   , Winapi.Windows
   , DragLint.Plugin.Help
+  , DragLint.Plugin.WindowFit // dl:unit DragLint.Plugin.WindowFit accepted -- the measures of every window built in code
   ;
 
 const
+  { pixels at 96 dpi }
   LINE_HEIGHT    = 26;
-  EDGE           = 4;
-  GAP            = 6;
+  EDGE_96        = 4;
+  GAP_96         = 6;
   CAPTION_WIDTH  = 52;
   BUTTON_WIDTH   = 96;
   CONTROL_HEIGHT = 21;
+  EDIT_EXTRA     = 6; { above and below the text of the edit }
   LIST_MAX_ROWS  = DL_HELP_MAX_HITS;
   NOT_INSTALLED  = '(feature list not installed: ' + DL_HELP_INDEX_REL + ')';
 
@@ -340,18 +350,47 @@ begin
   FAllBtn.OnClick:= HandleAllClick;
 end; // constructor
 
+function TDLHelpLine.ControlHeight: Integer;
+begin
+  Result:= FitHeight(FEdit, CONTROL_HEIGHT, EDIT_EXTRA);
+end;
+
+procedure TDLHelpLine.FitToFont;
+begin
+  if FAllBtn = nil then Exit; { the constructor sets the font of the panel first }
+  Height:= Max(ScaleValue(LINE_HEIGHT), ControlHeight + ScaleValue(EDGE_96));
+  Relayout;
+end;
+
+procedure TDLHelpLine.ChangeScale(M, D: Integer; isDpiChange: Boolean);
+begin
+  inherited;
+  FitToFont;
+end;
+
+procedure TDLHelpLine.CMFontChanged(var pMsg: TMessage);
+begin
+  inherited;
+  FitToFont;
+end;
+
 procedure TDLHelpLine.Relayout;
 var
-  W, Top: Integer;
+  W, Top, Edge, Gap, CaptionW, ButtonW, ControlH: Integer;
 begin
   { Field reads only (Height/Width), never ClientWidth: see the unit header. }
   if FAllBtn = nil then Exit;
-  W  := Width;
-  Top:= (Height - CONTROL_HEIGHT) div 2;
-  FCaptionLbl.SetBounds(EDGE, 0, CAPTION_WIDTH, Height);
-  FAllBtn.SetBounds(W - EDGE - BUTTON_WIDTH, Top, BUTTON_WIDTH, CONTROL_HEIGHT);
-  FEdit.SetBounds(FCaptionLbl.Left + CAPTION_WIDTH + GAP, Top,
-    Max(0, FAllBtn.Left - GAP - (FCaptionLbl.Left + CAPTION_WIDTH + GAP)), CONTROL_HEIGHT);
+  W       := Width;
+  Edge    := ScaleValue(EDGE_96);
+  Gap     := ScaleValue(GAP_96);
+  CaptionW:= FitWidth(FCaptionLbl, [FCaptionLbl.Caption], CAPTION_WIDTH, 0);
+  ButtonW := FitWidth(FAllBtn, [FAllBtn.Caption], BUTTON_WIDTH, BUTTON_EXTRA);
+  ControlH:= ControlHeight;
+  Top:= (Height - ControlH) div 2;
+  FCaptionLbl.SetBounds(Edge, 0, CaptionW, Height);
+  FAllBtn.SetBounds(W - Edge - ButtonW, Top, ButtonW, ControlH);
+  FEdit.SetBounds(FCaptionLbl.Left + CaptionW + Gap, Top,
+    Max(0, FAllBtn.Left - Gap - (FCaptionLbl.Left + CaptionW + Gap)), ControlH);
   if (FList <> nil) and FList.Visible then
     FList.SetBounds(Left + FEdit.Left, Top + Height, FEdit.Width, FList.Height);
 end; // procedure
@@ -390,7 +429,7 @@ begin
     FList.Items.EndUpdate;
   end; // try
   FList.SetBounds(Left + FEdit.Left, Top + Height, FEdit.Width,
-    Min(Length(pRows), LIST_MAX_ROWS) * FList.ItemHeight + EDGE);
+    Min(Length(pRows), LIST_MAX_ROWS) * FList.ItemHeight + ScaleValue(EDGE_96));
   FList.ItemIndex:= if Length(FHits) > 0 then 0 else -1;
   FList.Visible:= True;
   FList.BringToFront;

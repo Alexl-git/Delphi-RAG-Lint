@@ -265,7 +265,7 @@ uses
   System.StrUtils,
   System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils,
   System.Generics.Collections, System.SyncObjs, Data.DB, FireDAC.Comp.Client, FireDAC.Stan.Async,
-  FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Index.LibraryOracle, DRagLint.Core.Interfaces,
+  FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Index.LibraryOracle, DRagLint.Index.CallSites, DRagLint.Core.Interfaces,
   DRagLint.Report.RCallTree, DRagLint.Query.Callers, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
   DRagLint.Query.CallPath, DRagLint.Query.UsesPath; // dl:unit DRagLint.Query.CallPath accepted -- the call-path default depth belongs to the query unit that walks it
 
@@ -428,7 +428,7 @@ begin
     Result:= AArgs.LibraryDbs[0];
 end;
 
-/// <summary>Lists the library-bound callees of one routine: its unresolved call refs that carry
+/// <summary>Lists the library-bound callees of one routine: its library calls without parentheses and its unresolved call refs that carry
 /// a stored external_target ("edge") or whose receiver_type_text the oracle binds against the
 /// open library right now ("oracle").</summary>
 /// <param name="AStore">The project store.</param>
@@ -443,7 +443,7 @@ end;
 procedure EmitExternalCallees(const AStore: ISymbolStore; AOracle: TLibraryOracle; ALibraryOpen: Boolean;
   ASymbolId: Int64; AJson: TJSONArray; var ATally: TExternalCalleeTally);
 begin
-  for var R: TReference in AStore.GetUnresolvedCallsFromSymbol(ASymbolId) do
+  for var R: TReference in AStore.GetUnresolvedCallsFromSymbol(ASymbolId) + LibraryCallsWithoutParentheses(AStore, ASymbolId) do  // dl:ok multiple-loop-jumps@bc10 -- REVIEWED 2026-12-25 CTORCALL28: each Continue is one call that cannot be bound; the loop is unchanged, only its source is wider
   begin
     var QName: string:= R.ExternalTarget;
     var Via  : string:= 'edge';
@@ -474,6 +474,8 @@ begin
       JObj.AddPair('external'    , TJSONTrue.Create);
       JObj.AddPair('via'         , Via);
       JObj.AddPair('receiver_type', R.ReceiverTypeText);
+      JObj.AddPair('file', AStore.GetFilePath(R.FileId)); { 2.8 JSON28: where the call is }
+      JObj.AddPair('line', TJSONNumber.Create(R.StartLine));
       { D08 / D10 (owner ruling 2026-11-08): only when the stored target is not a routine. }
       if R.ExternalKind = EXTERNAL_KIND_INDIRECT then JObj.AddPair('mode', CALLER_MODE_EVENT)
       else if R.ExternalKind = EXTERNAL_KIND_INTRINSIC then JObj.AddPair('mode', CALLER_MODE_BUILT_IN);
@@ -570,6 +572,12 @@ begin
       { 1.68 READ168 (GitHub #24): an ADDRESS edge (the routine is assigned / passed, not called) is
         listed marked [address] / "edge": "address"; --calls-only leaves it out. }
       Edges:= CallEdgesOnly(Edges, AArgs.CallsOnly);
+      var SiteLines: TDictionary<Int64, Integer>:= nil; { 2.8 JSON28: ref id -> line of the call, --json only }
+      if AArgs.AsJson and (Length(Edges) > 0) then
+      begin
+        SiteLines:= TDictionary<Int64, Integer>.Create;
+        for var Site: TReference in Store.GetReferencesFromFile(T.FileId) do SiteLines.AddOrSetValue(Site.Id, Site.StartLine);
+      end;
       for E in Edges do
       begin
         QName:= if E.TargetSymbolId > 0 then Store.GetSymbolById(E.TargetSymbolId).QualifiedName else '';
@@ -579,12 +587,19 @@ begin
           JObj.AddPair('target_qname', QName        );
           JObj.AddPair('confidence'  , E.Confidence  );
           if E.EdgeKind <> '' then JObj.AddPair('edge', E.EdgeKind); { 1.68: only on an address edge }
+          var SiteLine: Integer;
+          if SiteLines.TryGetValue(E.RefId, SiteLine) then
+          begin
+            JObj.AddPair('file', Store.GetFilePath(T.FileId));
+            JObj.AddPair('line', TJSONNumber.Create(SiteLine));
+          end;
           JObj.AddPair('resolution'  , ResolutionOfConfidence(E.Confidence)); { XERJ item 3: LAST key }
           JOut.AddElement(JObj);
         end
         else Writeln(Format('  %s  [%s]%s', [QName, E.Confidence, (if E.EdgeKind <> '' then ' [' + E.EdgeKind + ']' else '')]));
         Inc(Total);
       end; // for E
+      SiteLines.Free;
       EmitExternalCallees(Store, Oracle, Length(LibStores) > 0, T.Id, JOut, Ext);
     end; // for T
     if AArgs.AsJson then Writeln(JsonDocText(JOut))

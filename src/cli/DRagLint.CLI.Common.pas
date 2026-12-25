@@ -142,6 +142,7 @@ type
     ScanLibraries   : Boolean       ;
     ScanLibrariesAll: Boolean       ; // --scan-libraries-all: every platform subkey
     AsJson          : Boolean       ;
+    JsonWrap        : Boolean       ; // 2.8 JSON28: `cycles --json` -- the documents under their schema names
     DryRun          : Boolean       ;
     ShowDiff        : Boolean       ; // v(row 2): `format --diff` -- format a COPY, print the diff, write nothing
     Watch           : Boolean       ;
@@ -209,8 +210,11 @@ type
     ContextLines  : Integer; // v0.17: find-callers --context N
     Resolved      : Boolean; // v14 (D5 T8): find-callers --resolved (precise callers via call_edges)
     DlOnly        : Boolean; // 2.2 LSPS7P: --dl-only -- read verbs answer from DL edges alone (lsp edges hidden)
+    Candidates    : Boolean; // 2.8 --candidates -- query border-links lists likely protocols instead of links
     CallsOnly     : Boolean; // 1.68 READ168 (GitHub #24): --calls-only -- find-callees / callgraph / call-path / reverse-calltree / butterfly skip ADDRESS edges; 2.6 find-callers lists calls only
     OnlyProject   : Boolean; // 2.7 FLOW28: --only-project -- flow leaves out library calls and messages without a handler
+    MinConfidence : string ; // 2.8 FLOW28: flow --min-confidence high|medium|low
+    RunTimeLinks  : Boolean; // 2.8 FLOW28: call-path --run-time -- messages, timers, events, forms, threads and datasets count as steps
     UsagesRw      : Boolean; // usages --rw: the users of a member split into readers and writers
     ReceiverType  : string ; // 1.65 ORMQ165 (T14): find-callers --receiver-type <mask>
     RegionFilter  : string ; // 1.65 ORMQ165 (T13): query regions --region <id or mask>
@@ -286,6 +290,7 @@ type
     VerifyStrict   : Boolean; // --verify-strict (as --verify-edits, and an edit that could not be fully verified is not written)
     ShadowOut      : string ; // --shadow-out <dir> (cycles --fix, debug: where the shadow tree is staged)
     CycleRsVars    : string ; // --rsvars <rsvars.bat> (cycles --fix: the Studio build environment, for a Studio the registry does not name)
+    ReindexLimit: string; // --reindex-limit <s> (lint, lint-all: whole seconds the refresh of a stale index may take; 0 = no limit; '' = 600, and no limit when every file is read again)
     CycleBuildTimeout: string ; // --build-timeout <s> (cycles --fix: whole seconds one build may take; '' / 0 = no limit, the default)
     Apply          : Boolean; // --apply (uses-fix / autofix: write changes, not dry-run)
     Fix            : Boolean; // --fix (lint: autofix findings that have a quick-fix; dry-run unless --apply)
@@ -668,11 +673,19 @@ type
     Reason : string;
     Ms     : Int64;
     LibraryDbs: TArray<string>; { v210 TAILS21B: every --library-db the verb received, forwarded to the child index }
+    LimitS : Integer; { how long the child may run: REINDEX_LIMIT_DEFAULT, REINDEX_LIMIT_NONE, else whole seconds }
+    OnBeat : TProc<Int64>; { called about every 10 s while the child runs, with the seconds since its start; nil = nobody waits }
+    TimedOut: Boolean; { the child reached its limit and was terminated; what it had stored stays }
+    Remains: string; { with TimedOut: ReindexRemains of the index }
   end;
 
 { Declared up here because the MANIFEST index path uses them well before the
   single-root one does, and that is the path tools\reindex-all.ps1 drives. }
 const RESOLVER_FP_KEY = 'resolver_fingerprint';
+  /// <summary>TUsesReindex.LimitS: 10 minutes.</summary>
+  REINDEX_LIMIT_DEFAULT = 0;
+  /// <summary>TUsesReindex.LimitS: the child may take as long as it needs.</summary>
+  REINDEX_LIMIT_NONE = -1;
 
 { The database's own statement of what it IS -- see the long comment at the
   writers further down. Hoisted up here with RESOLVER_FP_KEY because
@@ -1415,9 +1428,12 @@ function FirstProjectDb(const AArgs: TArgs; const ADbs: TArray<string>): string;
 implementation
 
 uses
+  DRagLint.CLI.DbArg, { 2.8 ASK28: DbHintWritten }
   DRagLint.CLI.RenewHint,
+  DRagLint.CLI.ReindexProgress,
+  DRagLint.Core.JobObject, { AssignToDragLintJob }
   DRagLint.Core.JsonFile, { JsonDocText }
-  Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, System.NetEncoding,
+  Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, System.NetEncoding, DRagLint.Core.CliError,
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   System.StrUtils, System.DateUtils, System.Diagnostics, System.SyncObjs, System.Math, Data.DB,
   FireDAC.Stan.Async, FireDAC.DApt, DRagLint.Lint.RuleCache, DRagLint.Storage.SQLite, DRagLint.Storage.Schema, DRagLint.Storage.IndexAge,
@@ -2067,7 +2083,7 @@ begin
         [AVerb, I + 1, Length(AArgs.DbPaths), Shown]));
       Writeln(ErrOutput, '       An explicit --db must be an existing index. Nothing was answered.');
     end;
-    Writeln(ErrOutput, '       Find it:  drag-lint resolve-dbs --project <x.dproj>   (or --in <x.pas>)');
+    if not DbHintWritten then Writeln(ErrOutput, '       Find it:  drag-lint resolve-dbs --project <x.dproj>   (or --in <x.pas>)');
     Writeln(ErrOutput, '       Build it: drag-lint ' + RenewIndexArgs(Shown));
   end;
   if not Result then Flush(ErrOutput);
@@ -2274,16 +2290,37 @@ end;
   ReindexPreview with Status 'dry-run'; it ends 'done' or 'failed' (the exit
   code in Reason). Never raises; a failure leaves the converted files as
   written -- only the index is behind, and Reason names the command. A child
-  still running after REINDEX_TIMEOUT_MS is TERMINATED and reported 'failed'
+  still running after its limit (ARx.LimitS) is TERMINATED and reported 'failed'
   (a hung re-index must not hang convert-apply, nor a batch's later units);
   SQLite rolls its open transaction back, so the DB is left as it was before
   the child's last commit. }
-procedure RefreshProjectIndex(var ARx: TUsesReindex);
+{ Waits for the child index, telling ARx.OnBeat about every 10 s. WAIT_TIMEOUT = ARx.LimitS is over. }
+function WaitForReindexChild(AProcess: THandle; const ARx: TUsesReindex): Cardinal;
 const
   { An incremental `index --project` after one unit changed takes seconds
     (fixture) to about a minute (a large project's resolve pass); ten
     minutes is far past either and still bounds a hung child. }
-  REINDEX_TIMEOUT_MS   = 600000;
+  REINDEX_TIMEOUT_MS = 600000;
+  DEFAULT_BEAT_S     = 10; { as LintDirHeartbeat }
+begin
+  var LimitMs: Int64:= 0;
+  if ARx.LimitS > 0 then LimitMs:= Int64(ARx.LimitS) * MSecsPerSec
+  { TEST SEAM (148 IX): DRAGLINT_TEST_REINDEX_TIMEOUT_MS shortens the default wait, so a guard can time a child out. }
+  else if ARx.LimitS = REINDEX_LIMIT_DEFAULT then
+    LimitMs:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_REINDEX_TIMEOUT_MS'), REINDEX_TIMEOUT_MS);
+  var BeatMs: Int64:= Int64(Max(1, StrToIntDef(GetEnvironmentVariable('DRAGLINT_LINT_HEARTBEAT_SECS'), DEFAULT_BEAT_S))) * MSecsPerSec;
+  var Watch: TStopwatch:= TStopwatch.StartNew;
+  repeat
+    var SliceMs: Int64:= BeatMs;
+    if LimitMs > 0 then SliceMs:= Max(0, Min(BeatMs, LimitMs - Watch.ElapsedMilliseconds));
+    Result:= WaitForSingleObject(AProcess, Cardinal(SliceMs));
+    if (Result <> WAIT_TIMEOUT) or ((LimitMs > 0) and (Watch.ElapsedMilliseconds >= LimitMs)) then Exit;
+    if Assigned(ARx.OnBeat) then ARx.OnBeat(Watch.ElapsedMilliseconds div MSecsPerSec);
+  until False;
+end;
+
+procedure RefreshProjectIndex(var ARx: TUsesReindex);
+const
   { how long to wait for a terminated child to actually exit }
   REINDEX_KILL_WAIT_MS = 5000;
   { the exit code a terminated child is given }
@@ -2311,17 +2348,19 @@ begin
   SI.wShowWindow:= SW_HIDE;
   Watch:= TStopwatch.StartNew;
   UniqueString(Cmd);
-  if not CreateProcess(nil, PChar(Cmd), nil, nil, False, CREATE_NO_WINDOW, nil, nil, SI, PI) then  // dl:ok unsafe-shellexecute@d2cc -- REVIEWED 2026-11-19 SLZ-MARK: spawns this executable's own ParamStr(0)
+  { suspended until it is in the job: it ends with this process then, also when that is killed, and never holds the index alone }
+  if not CreateProcess(nil, PChar(Cmd), nil, nil, False, CREATE_NO_WINDOW or CREATE_SUSPENDED, nil, nil, SI, PI) then  // dl:ok unsafe-shellexecute@6874 -- REVIEWED 2026-12-25 PALGAP28: spawns this executable's own ParamStr(0)
   begin
     ARx.Status:= 'failed';
     ARx.Reason:= Format('could not start the re-index (%s) -- run: drag-lint %s',
       [SysErrorMessage(GetLastError), RenewIndexArgs(ARx.Db, nil, '', ARx.Project)]);
     Exit;
   end;
+  AssignToDragLintJob(PI.hProcess);
+  ResumeThread(PI.hThread);
   ExitCode:= 0;
   try
-    { TEST SEAM (148 IX): DRAGLINT_TEST_REINDEX_TIMEOUT_MS shortens the wait, so a guard can time a child out. }
-    WaitRes:= WaitForSingleObject(PI.hProcess, Cardinal(StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_REINDEX_TIMEOUT_MS'), REINDEX_TIMEOUT_MS)));
+    WaitRes:= WaitForReindexChild(PI.hProcess, ARx);
     WaitErr:= if WaitRes = WAIT_FAILED then SysErrorMessage(GetLastError) else '';
     if WaitRes = WAIT_OBJECT_0 then
       GetExitCodeProcess(PI.hProcess, ExitCode)
@@ -2338,9 +2377,12 @@ begin
   if WaitRes <> WAIT_OBJECT_0 then
   begin
     ARx.Status:= 'failed';
-    ARx.Reason:= Format('%s -- the child was terminated; run: drag-lint %s',
-      [if WaitRes = WAIT_TIMEOUT then Format('index did not finish within %d s', [ARx.Ms div MS_PER_SECOND])
-       else 'waiting for the index failed (' + WaitErr + ')', RenewIndexArgs(ARx.Db, nil, '', ARx.Project)]);
+    ARx.TimedOut:= WaitRes = WAIT_TIMEOUT;
+    ARx.Remains:= ReindexRemains(ARx.Db);
+    ARx.Reason:= Format('%s -- the child was terminated%s; run: drag-lint %s',
+      [if ARx.TimedOut then Format('index did not finish within %d s', [ARx.Ms div MS_PER_SECOND])
+       else 'waiting for the index failed (' + WaitErr + ')', if ARx.Remains = '' then '' else ', ' + ARx.Remains,
+       RenewIndexArgs(ARx.Db, nil, '', ARx.Project)]);
   end
   else if ExitCode = 0 then ARx.Status:= 'done'
   else
@@ -2372,7 +2414,12 @@ end;
 
 procedure ReportNotFoundFor(AJson: Boolean; const AMsg: string);
 begin
-  if AJson then Writeln(ErrOutput, AMsg) else Writeln(AMsg);
+  if AJson then
+  begin
+    NoteCliMessage(AMsg); { 2.8 JSON28: the document DRagLint.CLI.JsonGuard writes carries it }
+    Writeln(ErrOutput, AMsg);
+  end
+  else Writeln(AMsg);
 end; // procedure
 
 // WRITABLE open (same schema-current guard as OpenReadOnlyStore). Used by

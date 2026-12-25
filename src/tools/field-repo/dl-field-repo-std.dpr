@@ -10,6 +10,8 @@ uses
   DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
   Vcl.Forms,
   DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',
+  DragLint.Plugin.ThemeHook in '..\..\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
+  DragLint.Plugin.WindowFit in '..\..\delphi-plugin\DragLint.Plugin.WindowFit.pas',
   FireDAC.Stan.Intf,
   FireDAC.Stan.Option,
   FireDAC.Stan.Error,
@@ -36,7 +38,10 @@ uses
   DRagLint.FieldRepoEd.Reconcile in 'DRagLint.FieldRepoEd.Reconcile.pas',
   DRagLint.FieldRepoEd.Form in 'DRagLint.FieldRepoEd.Form.pas',
   DRagLint.FieldRepoEd.SelfTest in 'DRagLint.FieldRepoEd.SelfTest.pas',
-  DRagLint.FieldRepoEd.App in 'DRagLint.FieldRepoEd.App.pas';
+  DRagLint.FieldRepoEd.App in 'DRagLint.FieldRepoEd.App.pas',
+  DRagLint.FieldRepo.Kinds in '..\..\sql\DRagLint.FieldRepo.Kinds.pas';
+
+{$R '..\..\common\DRagLint.UI.Dpi.res'}
 
 begin
   Halt(RunEditorApp);

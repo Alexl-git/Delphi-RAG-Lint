@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLSiteSearchPagesTest.EveryPageLoadsTheScript
+TDLSiteSearchPagesTest.FieldInABrowser
+TDLSiteSearchPagesTest.LongNamesWrap
+TDLSiteSearchPagesTest.SameFilesAndNoOldOnes
+TDLSiteSearchPagesTest.WikiPagesToo
+TDLSiteSearchRankingTest.AnyTextSurvives
+TDLSiteSearchRankingTest.BestMatchComesFirst
+TDLSiteSearchRankingTest.ContextHoldsTheWord
+TDLSiteSearchRankingTest.EmptySite
+TDLSiteSearchRankingTest.NoKindOfHitHidesAnother
+TDLSiteSearchRankingTest.PartsAreReadOnDemand
+TDLSiteSearchRankingTest.PartsOfAName
+TDLSiteSearchRankingTest.QualifiedNames
+TDLSiteSearchRankingTest.SameEntriesSameFiles
+TDLSiteSearchRankingTest.WordsOfTheText

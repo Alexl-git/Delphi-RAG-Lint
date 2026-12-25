@@ -106,6 +106,7 @@ uses
   System.DateUtils,
   DRagLint.Core.ControlChannel, // dl:unit DRagLint.Core.ControlChannel accepted -- the stand-down exit code and message travel together
   DRagLint.Core.Interfaces,
+  DRagLint.Core.JobObject,
   DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- the product and extractor versions travel together (BatchChannelOpen)
   DRagLint.Index.Manifest,
   DRagLint.Storage.SQLite;
@@ -407,7 +408,7 @@ begin
     SI.hStdError:= HLog;
     var Cmd: string:= ChildCommand(ALib, AOpt);
     UniqueString(Cmd);
-    Result:= CreateProcessW(nil, PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI);
+    Result:= CreateProcessOwnHandles(nil, PChar(Cmd), CREATE_NO_WINDOW, SI, PI);
     if not Result then
     begin
       ARun.Outcome:= Format('cannot start the child engine: %s', [SysErrorMessage(GetLastError)]);

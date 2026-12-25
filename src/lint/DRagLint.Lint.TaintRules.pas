@@ -540,6 +540,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function LoadConfig(const ARulesDir: string; const AOverrides: TArray<string>): TTaintConfig; static;
+      /// <summary>The rules an engine without its taint catalogue cannot evaluate: a finding they do not report proves nothing.</summary>
+      /// <returns>Every rule of this unit when a catalogue file is missing beside the exe (rules\taint-*.json); nil when all are there.</returns>
+      class function RulesWithoutCatalogue: TArray<string>; static;
       /// <summary>Finds every taint path into a catalogued sink inside the scope files.</summary>
       /// <param name="AStore">The project store (must not be nil).</param>
       /// <param name="ALibStore">The library store the lint path already opened, or nil (library
@@ -1402,6 +1405,16 @@ begin
 end;
 
 { ---- TTaintRules ------------------------------------------------------------- }
+
+class function TTaintRules.RulesWithoutCatalogue: TArray<string>;
+begin
+  Result:= nil;
+  var Dir:= TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), 'rules');
+  for var Name in [FILE_SOURCES, FILE_SINKS, FILE_PROPS] do
+    if not TFile.Exists(TPath.Combine(Dir, Name)) then
+      Exit(TArray<string>.Create(TAINT_RULE_SQL, TAINT_RULE_CMD, TAINT_RULE_PATH, TAINT_RULE_DESER, TAINT_RULE_HTML, TAINT_RULE_LOG, TAINT_RULE_FMT, TAINT_RULE_REDIRECT,
+        TAINT_RULE_REGEX, TAINT_RULE_SSRF, TAINT_RULE_CRED, TAINT_RULE_MAIL, TAINT_RULE_CRYPTO));
+end;
 
 class function TTaintRules.LoadConfig(const ARulesDir: string; const AOverrides: TArray<string>): TTaintConfig;
 var

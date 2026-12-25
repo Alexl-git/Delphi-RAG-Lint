@@ -5,11 +5,9 @@ interface
 uses
   System.SysUtils
   , System.Classes
-  , System.IOUtils
   , ToolsAPI
   , DragLint.Plugin   .Settings
   , DragLint.Plugin   .DbResolver
-  , DragLint.Workspace.Config
   ;
 
 type
@@ -108,6 +106,7 @@ uses
   , DragLint.Plugin.Editor
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.IndexJob
+  , DragLint.Plugin.ProcRun { GUnreadFileHook }
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
 
@@ -148,39 +147,17 @@ var
   PI        : TProcessInformation       ;
   CmdLineBuf: array[0..2047] of WideChar;
   Cfg       : TDragLintSettings         ;
-  WsRoot    : string                    ;
-  WsCfgPath : string                    ;
-  WsCfg     : TWorkspaceConfig          ;
 begin
   FillChar(SI, SizeOf(SI), 0);
   SI.cb:= SizeOf(SI);
   FillChar(PI, SizeOf(PI), 0);
   Cfg:= LoadSettings;
 
-  // v0.34: workspace mode -- if workspace config found walking up from
-  // the project dir, use "workspace index --config" instead.
-  if Cfg.EnableWorkspaceMode then
-  begin
-    WsRoot:= TWorkspaceConfigIO.FindWorkspaceRoot(ExtractFilePath(AProjFile));
-    if WsRoot <> '' then
-    begin
-      WsCfgPath:= TPath.Combine(WsRoot, WORKSPACE_FILENAME);
-      try
-        WsCfg:= TWorkspaceConfigIO.LoadFromFile(WsCfgPath);
-        CmdLine:= Format('"%s" workspace index --config "%s"', [AExePath, WsCfgPath]);
-        StrPCopy(CmdLineBuf, CmdLine);
-        if CreateProcessW(nil, CmdLineBuf, nil, nil, False, CREATE_NO_WINDOW or DETACHED_PROCESS, nil, nil, SI, PI) then
-        begin
-          CloseHandle(PI.hProcess);
-          CloseHandle(PI.hThread );
-        end;
-        Exit;
-      except
-        // Malformed workspace config: fall through to per-project index
-      end; // try
-    end; // if
-  end; // if
-
+  { v0.34: workspace mode -- a workspace file above the project: the whole workspace is indexed instead }
+  var Unread: string:= '';
+  CmdLine:= if Cfg.EnableWorkspaceMode then WorkspaceIndexCmdLine(AExePath, AProjFile, Unread) else '';
+  if (Unread <> '') and Assigned(GUnreadFileHook) then
+    GUnreadFileHook('', 'workspace: ' + Unread + ' Only the project ' + ExtractFileName(AProjFile) + ' is indexed.');
   { The PROJECT form, never `index <dir> --db <projectDb>`: a folder target adds
     every loose .pas under the directory and then adopts that widened set as the
     DB's scope (DataCopy 39 -> 72 files, 2026-09-02), and the engine refuses it
@@ -188,7 +165,7 @@ begin
     carried over: it is a separate LIBRARY scan of the Delphi Library/Browsing
     paths, and a project index excludes exactly those units -- so the setting
     no longer affects this spawn. }
-  CmdLine:= BuildProjectIndexCmdLine(AExePath, AProjFile, ADbPath, '');
+  if CmdLine = '' then CmdLine:= BuildProjectIndexCmdLine(AExePath, AProjFile, ADbPath, '');
   StrPCopy(CmdLineBuf, CmdLine);
   if CreateProcessW(nil, CmdLineBuf, nil, nil, False, CREATE_NO_WINDOW or DETACHED_PROCESS, nil, nil, SI, PI) then
   begin
@@ -294,10 +271,12 @@ begin
     + save-reindex write into the SAME clean DB the manifest builds (and the
     resolver reads) -- not a stale per-.dproj sibling DB. Fall back to the
     template only when no manifest section covers it. }
-  DbPath:= ManifestDbForFile(FileName);
-  if DbPath = '' then DbPath:= ResolveDbPath(Cfg.DbPathTemplate, ProjDir, ProjName);
+  var Unread: string:= '';
+  DbPath:= ManifestDbForFile(FileName, Unread);
+  { LOCK28: a manifest that could not be read does not say which index is the project's own: nothing is written, the Messages window says why }
+  if (DbPath = '') and (Unread = '') then DbPath:= ResolveDbPath(Cfg.DbPathTemplate, ProjDir, ProjName);
 
-  ExePath:= ResolveExePath(Cfg.ExePath);
+  ExePath:= if DbPath = '' then '' else ResolveExePath(Cfg.ExePath);
   if ExePath = '' then Exit; { no usable engine: ENGINE_NOT_FOUND_MSG; nothing to spawn }
 
   { Post "indexing..." message to IDE Messages pane from main thread }

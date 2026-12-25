@@ -28,9 +28,9 @@
   ],
   "access": "cli-only",
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-25",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.6.0",
     "surfaceHash": "6af5a1405d8780f913b3a827a1859d44c90f4133a595e9033b312f23cb5320ee"
   }
 }

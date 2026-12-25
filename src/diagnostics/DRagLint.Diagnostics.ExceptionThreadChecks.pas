@@ -187,6 +187,8 @@ var
     begin
       Kid:= ABody.NamedChild(I);
       if (Kid.NodeType = 'try') and HasExcept(Kid) then Exit(True);
+      { 2.8: a try..except inside the try part of a try..finally guards the work just as well }
+      if (Kid.NodeType = 'try') and Guarded(Kid.ChildByField('try')) then Exit(True);
       if Kid.NodeType = 'block' then
       begin
         if Guarded(Kid) then Exit(True);
@@ -473,6 +475,18 @@ var
     end;
   end;
 
+  { Adds every name one declaration gives: `I, Number: Integer` declares two (2.8: only the first one counted). }
+  procedure AddNames(const ADecl: TTSNode; const ANames: TList<string>);
+  begin
+    var TypeNode: TTSNode:= ADecl.ChildByField('type');
+    for var K: Integer:= 0 to ADecl.NamedChildCount - 1 do
+    begin
+      var Kid: TTSNode:= ADecl.NamedChild(K);
+      if (not TypeNode.IsNull) and (Kid.StartByte >= TypeNode.StartByte) then Exit;
+      if Kid.NodeType = 'identifier' then ANames.Add(Canon(NodeStr(Kid)));
+    end;
+  end;
+
   { Lower-cased names declared in the routine's own var section. }
   function LocalNames(const ADefProc: TTSNode): TList<string>;
   var
@@ -483,7 +497,7 @@ var
     All:= Nodes(ADefProc.ChildByField('local'));
     try
       for N in All do
-        if N.NodeType = 'declVar' then Result.Add(Canon(NodeStr(N.ChildByField('name'))));
+        if N.NodeType = 'declVar' then AddNames(N, Result);
     finally
       All.Free;
     end;
@@ -595,7 +609,7 @@ var
       All:= Nodes(ALambda.ChildByField('args'));
       try
         for N in All do
-          if N.NodeType = 'declArg' then Params.Add(Canon(NodeStr(N.ChildByField('name'))));
+          if N.NodeType = 'declArg' then AddNames(N, Params);
       finally
         All.Free;
       end;

@@ -1256,6 +1256,7 @@ begin
     if DeclTypeOf(X, T) then
     begin
       if not IsUtf16String(T) then Exit;
+      if RoutineHasCallOn(R, ['uniquestring'], LowerCase(NodeStr(X))) then Exit; { 2.8: the buffer is a private copy }
       if IsValueStringParam(R, X) then
         AWhy:= Format('the string parameter ''%s'', which may be a literal at the call site', [NodeStr(X)])
       else if (not R.IsNull) and LocalAssignedReadOnly(R, X, ACall) then
@@ -1886,6 +1887,8 @@ var
           Nm:= CallName(P);
           if Nm = 'exit' then Exit(True);
           if IsReleaseCall(Nm, AAlloc, CallArgs(P)) then Exit(True);
+          { 2.8: inherited Create(Handle) and Registry.ChangeKey(Key, ..) keep it }
+          if (Nm = 'changekey') or StartsText('inherited', Trim(NodeStr(P))) or (P.Parent.NodeType = 'inherited') then Exit(True);
           for Pre in ESCAPE_PREFIXES do
             if StartsStr(Pre, Nm) then Exit(True);
           { a cast passes the value on to its own parent; any other call only reads it }
@@ -1933,6 +1936,8 @@ begin
       if Done.ContainsKey(A.Name) then Continue;
       Done.Add(A.Name, True);
       if Handled(ADef, A) then Continue;
+      { 2.8: DeleteObject(SelectObject(DC, OldBitmap)) deletes the object that was selected, the one created here }
+      if (A.Release = 'DeleteObject') and TRegEx.IsMatch(NodeStr(ADef), '\bDeleteObject\s*\(\s*SelectObject\s*\(', [roIgnoreCase]) then Continue;  // dl:ok regex-created-in-loop@bd70 -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
       if A.Rule = RULE_RAWLEAK then
         EmitAt(A.Site, A.Rule, Format('''%s'' receives memory from %s, but this routine never releases it (%s) ' +
           'and never hands it on: a leak on every call. Release it in a try..finally.', [NodeStr(A.VarNode), A.Fn, A.Release]),

@@ -1128,7 +1128,7 @@
 > `.dproj`. The `.dfm`/`.fmx` signal is one-sided: **743 `.dfm`, 0 `.fmx`**. **Two questions asked back
 > before it lands:** is attribution per-FILE or per-PROJECT (declining may be correct, not a gap), and
 > does their un-built uses-graph anchor subsume it as a query-time fix needing no reindex? See register
-> K59 and `docs/INBOX-REPLY-proptree-branch-collision-2026-07-29.md` §6.
+> K59 and `docs/INBOX-REPLY-proptree-branch-collision-2026-07-29.md` ??6.
 >
 > ### MINORS -- the standing policy and the live state
 >
@@ -1529,9 +1529,9 @@
 > ### 2. Three plan decisions that deviate from the spec (flagged; overrule freely)
 >
 > 1. **The harvester lives in a NEW unit** `src/doc/DRagLint.Doc.Harvest.pas`, not inside
->    `DRagLint.Doc.Facts` as spec §3.6 says. That file is already 59 KB / ~1600 lines and the
+>    `DRagLint.Doc.Facts` as spec ??3.6 says. That file is already 59 KB / ~1600 lines and the
 >    harvester is a self-contained text scanner with a large test surface.
-> 2. **Spec §3.3's "summary edited by a human, markers still present -> do not overwrite" is not
+> 2. **Spec ??3.3's "summary edited by a human, markers still present -> do not overwrite" is not
 >    implementable** by the string comparison the spec itself specifies -- it is indistinguishable
 >    from "source comment changed". Both therefore land on **refresh**. The plan states this in code
 >    comments and in `AI-USAGE.md` rather than pretending the two rows separate: text inside a marked
@@ -1628,7 +1628,7 @@
 >   enables the `strip -> apply -> strip` round-trip test.
 > - **WS1 -- comment harvesting.** Promote existing human prose into a MANAGED `<summary>` on the
 >   interface declaration. **COPY, never move.** Drift-protected: a human-edited summary is never
->   overwritten, only reported. **Boundary scan (§3.4.1)** -- scan upward over comments *and blank
+>   overwritten, only reported. **Boundary scan (??3.4.1)** -- scan upward over comments *and blank
 >   lines* until the previous real code (`end;` / `begin` / section keyword / another declaration /
 >   `implementation`); blank lines do NOT break the scan. Plus banner / commented-out-code / trailer /
 >   non-ASCII rejection, and an `end;` whitespace tie-breaker.
@@ -3632,7 +3632,7 @@
 > - **Cleanup:** dropped unused MethNames in ComputeLCOM4; moved `metrics` catalog block after project-wide; DIT cycle-guard fixture.
 >
 > **KEY GOTCHAS / DECISIONS (v0.79):**
-> - New category `refactoring` -> MUST be added to `tests/rules-catalog/RuleCatalogTests.dpr` `CanonicalBuckets` (else catalog self-test fails).
+> - New category `refactoring` -> MUST be added to `tests/dltester/common/DLT.RuleBuckets.pas` `CanonicalBuckets` (else catalog self-test fails).
 > - `drag-lint lint <folder>` runs ONLY `.scm` rules (skips built-in AST checks) -> FP-sanity must lint files INDIVIDUALLY (or use lint-all --db).
 > - Numeric-literal node = `literalNumber`; qualified type/unit names = `typerefDot`/`moduleName` (distinct from value `exprDot`).
 > - Add-a-flow-rule = emit inside `TFlowChecker.Check`'s CheckRoutine (runs unconditionally; filtered client-side) + `--rule`
@@ -3676,7 +3676,7 @@
 > - **The store's refs are name-based** (`symbol_id` NULL); resolve `NameText` via `FindSymbolsByExactName`/
 >   `ResolveTypeCategory`. `read`/`write` refs are partial -> LCOM uses AST, not refs. **DIT undercounts without an
 >   RTL/library `--db`** (external parents count as 1 hop). CBO is efferent (type_use) only.
-> - New category `metrics` needed adding to `tests/rules-catalog/RuleCatalogTests.dpr` `CanonicalBuckets` allowlist.
+> - New category `metrics` needed adding to `tests/dltester/common/DLT.RuleBuckets.pas` `CanonicalBuckets` allowlist.
 > - Spec `docs/superpowers/specs/2026-07-02-ck-class-metrics-design.md`; plan `docs/superpowers/plans/2026-07-02-ck-class-metrics.md`.
 >
 > **DEFERRED v0.79 cleanup (from the final whole-branch review -- Minors, none blocking):** delete the unused

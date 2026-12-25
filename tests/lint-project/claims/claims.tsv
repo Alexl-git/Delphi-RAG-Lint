@@ -7,7 +7,7 @@ assigned-to-itself	caught	a variable, an element or a field is assigned to itsel
 bad-thread-variable	partly	a threadvar of a type the compiler does not clean up per thread
 bigger-into-smaller	partly	a value is assigned to a variable of a smaller or differently signed type
 boolean-can-be-shorter	caught	an if that only chooses between True and False
-calls-itself-always	partly	a routine that calls itself on every path
+calls-itself-always	caught	a routine that calls itself on every path
 cast-to-own-type	partly	a cast to the type the value already has
 compared-with-true	caught	a comparison with True or False
 created-inside-try	partly	the object is created inside the try whose finally frees it
@@ -29,15 +29,15 @@ field-not-private	partly	a field of a class that is visible outside the class
 field-prefix	caught	a field whose name does not begin with F
 field-set-to-zero	caught	a constructor sets a field to the value it already has
 float-equals	caught	floating-point values compared for equality
-forward-in-interface	missed	a needless forward at a routine in the interface section
-function-as-procedure	partly	a function is called and its result is dropped
+forward-in-interface	caught	a needless forward at a routine in the interface section
+function-as-procedure	caught	a function is called and its result is dropped
 generic-interface-with-guid	caught	a generic interface with one GUID for all its instances
 handler-not-wired	caught	an event handler that no component uses
-index-out-of-range	partly	an index outside the bounds of the array
+index-out-of-range	caught	an index outside the bounds of the array
 interface-and-object	partly	one object is held by an interface variable and by an object variable
 interface-no-guid	caught	an interface without a GUID
 interface-prefix	caught	an interface whose name does not begin with I
-local-hides-member	partly	a local name hides a member of the class
+local-hides-member	caught	a local name hides a member of the class
 local-never-used	caught	a local variable that is never used
 loop-variable-after-loop	caught	the counter of a for loop is read after the loop
 loop-variable-maybe-after-loop	caught	the counter of a for loop is read after a loop that may have ended early
@@ -47,7 +47,7 @@ name-in-several-units	caught	a name is declared by more than one used unit
 name-like-keyword	missed	a name that is also a directive of the language
 needless-brackets	partly	parentheses that change nothing
 nested-routines	partly	routines declared inside routines
-nil-then-used	partly	a variable is used although it is nil
+nil-then-used	caught	a variable is used although it is nil
 pointer-prefix	caught	a pointer type whose name does not begin with P
 property-field-prefix	caught	the field behind a property has no F
 property-in-own-accessor	caught	a getter or setter uses its own property
@@ -56,7 +56,7 @@ result-not-always-set	caught	a function can return without a result
 risky-cast	partly	a cast that can lose data or reach a wrong object
 same-exception-twice	caught	two on-handlers for the same exception class
 same-guid-twice	caught	two interfaces with the same GUID
-set-never-read	partly	a variable is written and never read
+set-never-read	caught	a variable is written and never read
 spelled-in-other-case	caught	a name is written in another case than its declaration
 suspicious-for-bound	caught	a for loop with a bound that is one off or reversed
 then-equals-else	caught	both branches of an if are the same
@@ -75,3 +75,5 @@ label-without-target	caught	a label has an accelerator key and no control to go 
 control-without-use	caught	a button or menu item without an OnClick
 type-without-rtti	caught	a field whose type is written in place and so has no run-time type information
 variant-arithmetic-in-loop	caught	arithmetic on a Variant inside a loop
+start-value-lost	caught	a start value that a dictionary replaces by the default value when the key is missing
+tab-order-off-layout	caught	the Tab key goes against the order of the controls on the form

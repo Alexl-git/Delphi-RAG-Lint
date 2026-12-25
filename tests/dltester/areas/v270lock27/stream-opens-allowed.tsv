@@ -1,0 +1,28 @@
+# Streams (TFileStream, TStreamReader) on a file that is there, which production units under src may keep: unit, number, reason.
+# A unit that reads a source or settings file uses TSourceFile (DRagLint.Core.Encoding) instead and has no row here.
+cli\DRagLint.CLI.ConvertApply.pas	1	a probe before the write: may every file be changed? It names the ones that may not
+cli\DRagLint.CLI.Coverage.pas	1	a report file named on the command line; the verb names it when it cannot be read
+cli\DRagLint.CLI.Metrics.pas	1	appends to the metrics history; the verb says when it cannot
+cli\DRagLint.CLI.MigrateDbs.pas	1	a probe of an index database before it is moved
+cli\DRagLint.CLI.RepoWiki.pas	1	the first line of a page the command wrote itself; a held page ends the command with its name
+cli\DRagLint.CLI.Sbom.pas	1	two bytes of a built program; the verb names it when it cannot be read
+cli\DRagLint.CLI.StaleReindex.pas	1	a probe of an index database: is it open elsewhere?
+cli\DRagLint.CLI.Unreadable.pas	1	a probe of the file that the user named, to say why it was not read
+core\DRagLint.Core.Encoding.pas	1	the probe of the shared reader itself (CanReadSource)
+core\DRagLint.Core.FileTime.pas	1	the write-ahead log of an index database; not readable = no match = a full run
+delphi-plugin\DragLint.Plugin.Diagnose.pas	2	size of an index database and the plugin log, for the diagnosis text, which says when it cannot read
+delphi-plugin\DragLint.Plugin.LspClient.pas	1	appends to the plugin log
+index\DRagLint.Index.RepoCopy.pas	1	hash of a copied index database
+lint\DRagLint.Lint.AncestorNotInProject.pas	1	a reader over the bytes of ReadFormBytes, which uses the shared reader
+lsp\DRagLint.LSP.Proxy.pas	1	appends to the trace file
+pipemod\DRagLint.PipeMod.CsvText.pas	1	table data; the job names a table it cannot read
+pipemod\DRagLint.PipeMod.ModuleMain.pas	1	table data; the job names a table it cannot read
+refactor\DRagLint.Refactor.FontReplace.pas	1	a probe before the write: the file is opened alone for writing and closed; its text comes from the shared reader
+sql\DRagLint.FieldRepo.DfmWrite.pas	1	a probe before the write; the bytes were compared through the shared reader one line above
+sql\DRagLint.PipeMod.Job.pas	3	journal and log of a job, written by the job itself
+storage\DRagLint.Storage.FileMembership.pas	1	the header of an index database
+tools\data-modules\csv\PipeMod.Csv.Driver.pas	4	table data; the job names a table it cannot read
+tools\data-modules\excel\DRagLint.PipeMod.XlsxReader.pas	1	table data; the job names a table it cannot read
+tools\data-modules\excel\DRagLint.PipeMod.XlsxTarget.pas	3	temporary parts of a workbook, written by the job itself
+tools\data-modules\excel\DRagLint.PipeMod.XlsxWriter.pas	1	temporary parts of a workbook, written by the job itself
+tools\uri-handler\DragLint.Open.Main.pas	1	appends to the log

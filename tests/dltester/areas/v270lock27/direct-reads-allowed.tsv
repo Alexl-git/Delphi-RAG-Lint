@@ -7,10 +7,10 @@ charts\DRagLint.Charts.Ask.pas	7	a file this run produced or a findings document
 charts\DRagLint.Charts.Compare.pas	1	a file this run produced or a findings document: neither source nor settings
 charts\DRagLint.Charts.Dot.pas	3	a file this run produced or a findings document: neither source nor settings
 charts\DRagLint.Charts.Pairs.pas	1	a file this run produced or a findings document: neither source nor settings
-charts\DRagLint.Charts.Q.FindingsMap.pas	1	a file this run produced or a findings document: neither source nor settings
 charts\DRagLint.Charts.Render.pas	1	a file this run produced or a findings document: neither source nor settings
 charts\DRagLint.Charts.Snapshot.pas	1	a file this run produced or a findings document: neither source nor settings
 cli\DRagLint.CLI.Common.pas	1	a marker or output file drag-lint wrote itself
+cli\DRagLint.CLI.JsonGuard.pas	1	the held stdout of this run: neither source nor settings
 cli\DRagLint.CLI.MigrateReports.pas	1	a data file named on the command line; the verb names it when it cannot be read
 cli\DRagLint.CLI.OtherVerbs.pas	2	a marker or output file drag-lint wrote itself
 cli\DRagLint.CLI.RepoBackup.pas	1	a data file named on the command line; the verb names it when it cannot be read
@@ -44,6 +44,7 @@ refactor\DRagLint.Refactor.CompileGate.pas	4	a log, recovery file or scratch cop
 refactor\DRagLint.Refactor.GateBaselineCache.pas	2	drag-lint's own cache: unreadable means computed again
 refactor\DRagLint.Refactor.ScratchGate.pas	2	a log, recovery file or scratch copy of drag-lint
 report\DRagLint.Convert.Backup.pas	1	the recovery log of convert-apply; a failure ends the run before a write
+report\DRagLint.Report.FindingsSource.pas	1	a file this run produced or a findings document: neither source nor settings
 site\DRagLint.Site.Chart.pas	1	a file this run produced or a findings document: neither source nor settings
 site\DRagLint.Site.Generator.pas	3	a marker or output file drag-lint wrote itself
 site\DRagLint.Site.Team.pas	1	a marker or output file drag-lint wrote itself
@@ -63,7 +64,6 @@ tools\convrules-editor\ConvRules.MainForm.pas	1	the request file the plugin wrot
 tools\data-modules\csv\PipeMod.Csv.Driver.pas	3	the data files of the target database folder
 tools\data-modules\excel\DRagLint.PipeMod.XlsxTarget.pas	3	the data files of the target database folder
 tools\dl-console\DRagLint.Console.Catalog.pas	1	command list and history of the console: written by the engine and by itself
-tools\dl-console\DRagLint.Console.History.pas	1	command list and history of the console: written by the engine and by itself
 tools\dl-console\DRagLint.Console.MainForm.pas	1	command list and history of the console: written by the engine and by itself
 tools\featuregen\FeatureGen.Audit.pas	1	developer tool of this repository, not shipped
 tools\featuregen\FeatureGen.Check.pas	8	developer tool of this repository, not shipped
@@ -73,6 +73,7 @@ tools\featuregen\FeatureGen.HelpImport.pas	1	developer tool of this repository, 
 tools\featuregen\FeatureGen.Json.pas	1	developer tool of this repository, not shipped
 tools\featuregen\FeatureGen.Live.pas	1	developer tool of this repository, not shipped
 tools\featuregen\FeatureGen.Output.pas	2	developer tool of this repository, not shipped
+tools\featuregen\FeatureGen.RuleExamples.pas	2	documentation pages and lists of the build tool: neither source nor settings
 tools\featuregen\FeatureGen.Site.pas	2	developer tool of this repository, not shipped; one is TSitePages.LoadFromFile
 tools\featuregen\FeatureGen.SiteFormat.pas	1	developer tool of this repository, not shipped
 tools\featuregen\FeatureGen.Wiki.pas	4	developer tool of this repository, not shipped

@@ -100,6 +100,39 @@ reports it -- a warning when the name binds to another symbol and the types say
 the enum may be meant, a hint when unbound.
 Qualified reads (`TEnum.Value`) are unaffected.
 
+## One question over several projects (`--group`, 2.8)
+
+A question does not end at the border of one project: a unit is compiled into the client, the server and a tool, and
+all of them call the RTL. `--group` puts one question to all their indexes and to the platform library.
+
+```
+drag-lint query find-callers --qname uShared.Ping --group app
+drag-lint query find-callers --qname System.SysUtils.Format --group all
+drag-lint query find-callers --in client\uMain.pas --line 9 --col 4 --group MyApp.groupproj
+```
+
+| `--group` | The projects |
+|---|---|
+| a name | a group written in the manifest `drag-lint.json`: `"indexes": {"groups": {"app": ["Client", "Server"]}}`; the names are those of its `sections` |
+| `x.groupproj` | the projects of that file |
+| `all` | every project section of the manifest |
+
+- **A symbol is the same one** when its full name, signature and source file are the same. Two programs that each have
+  a `uMain.Run` in a file of their own give two answers, each with its own callers. A bare `--name` asks about every
+  symbol of the projects with that name.
+- **A caller that two indexes hold counts once**, and its row names both.
+- **A library routine** is answered with its declaration and the callers in every project. The library's own calls are
+  not listed. The overloads of a library routine are one answer, because a project index keeps the library name without
+  the overload; the answer says how many there are.
+- **By place** (`--in`, `--line`, `--col`): on a call it finds the declaration, also in a library; on a declaration it
+  finds the callers.
+- **What is missing is said.** An index that was never built, has files changed since, comes from an older engine, or
+  was built without the library (then it cannot say who calls a library) has its own line with the command that repairs
+  it. The answer ends with `INCOMPLETE`; in JSON `complete` is `false`.
+
+The indexes are only read. `--db` is refused together with `--group`. Exit codes: 0 found, 1 not found, 2 no such
+group. Without `--group` nothing changes.
+
 ## Exit codes
 
 | Code | Meaning |

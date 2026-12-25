@@ -82,6 +82,8 @@ uses
   , DragLint.Plugin.OpenSourceServer
   , DragLint.Plugin.DockForm
   , DragLint.Plugin.GraphWindow
+  , DragLint.Plugin.CallViewWindow
+  , DragLint.Plugin.LspClient
   , DragLint.Plugin.About
   , DragLint.Plugin.Settings      { MigrateGhostTextDefault -- see Register }
   , DragLint.Plugin.DbResolver    { PublishLibraryDefaults -- see Register }
@@ -181,6 +183,11 @@ begin
     (inside ShowDragLintDock/ShowDragLintGraph) is too late for desktop restore. }
   try RegisterDragLintDockable; except end;
   try RegisterDragLintGraphDockable; except end;
+  RegisterDragLintCallView(
+    function: TDragLintLspClient
+    begin
+      Result:= EnsureLspClient;
+    end);
 end; // procedure
 
 end.

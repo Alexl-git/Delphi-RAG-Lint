@@ -373,6 +373,7 @@ begin
     if I = FLOW_MAX_CANDIDATES then
     begin
       LLink.Confidence:= fcUnknown;
+      LLink.IsRest:= True;
       LLink.TargetId:= 0;
       LLink.Target:= '';
       LLink.Note:= Format(NOTE_MORE, [Length(AIds) - FLOW_MAX_CANDIDATES]);

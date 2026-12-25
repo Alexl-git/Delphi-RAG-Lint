@@ -67,7 +67,8 @@ uses
   System.SysUtils, System.Generics.Collections, System.Generics.Defaults,
   System.RegularExpressions, DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
   DRagLint.Report.RCallTree, DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text,
-  DRagLint.Charts.Dot, DRagLint.Charts.PsSort, DRagLint.Report.DotGraph;
+  DRagLint.Charts.Dot, DRagLint.Charts.PsSort, DRagLint.Report.DotGraph,
+  DRagLint.Charts.Overload; { 2.8 ASK28: Name(types) / Name@line }
 
 const
   CALLER_BORDER = '#3B5BDB';
@@ -343,11 +344,25 @@ begin
   var Groups:= TObjectList<TCallGroup>.Create(True);
   try
     { ---- 1. the RESOLVED bucket ---- }
-    var RootIds:= ResolveEndpointIds(Store, pArgs.Target);
+    var Name, Selector: string;
+    SplitOverloadSelector(pArgs.Target, Name, Selector);
+    var Pick:= Default(TOverloadPick);
+    var RootIds: TArray<Int64>;
+    if Selector <> '' then
+    begin
+      Pick:= PickOverload(Index, Name, Selector);
+      RootIds:= [Pick.Id];
+    end
+    else
+      RootIds:= ResolveEndpointIds(Store, pArgs.Target);
     if Length(RootIds) = 0 then
       raise EChartsQuestion.CreateFmt('symbol not found: %s', [pArgs.Target]);
     if Length(RootIds) > 1 then
-      raise EChartsQuestion.Create(Index.SharedNameText(pArgs.Target));
+    begin
+      var Overloads: TArray<TOverloadPick>:= OverloadsOf(Index, pArgs.Target);
+      raise EChartsQuestion.Create(Index.SharedNameText(pArgs.Target) +
+        if Length(Overloads) > 1 then ' ' + OverloadHint(pArgs.Target, Overloads) else '');
+    end;
     var Opts:= Default(TRCallOptions);
     Opts.Depth:= pArgs.Depth;
     var Tree:= if pCallees then BuildForwardCallTree(Store, RootIds[0], Opts) else BuildReverseCallTree(Store, RootIds[0], Opts);
@@ -377,6 +392,13 @@ begin
     var Focus: string:= Tree.Root.QName;
     var Loc: TSymbolLocation:= Index.SymbolLocation(Focus);
     var FocusFile:= Loc.Path;
+    var FocusLine:= Loc.FocusLine;
+    if Selector <> '' then
+    begin
+      { the lookup by name gives the first of the set; the picked one has its own place }
+      FocusFile:= Pick.Path;
+      FocusLine:= if Pick.ImplLine > 0 then Pick.ImplLine else Pick.Line;
+    end;
 
     { ---- 3. the NAME bucket, counted always walking callers; not run walking callees ---- }
     var NameRows: TArray<TReference>:= [];
@@ -433,7 +455,7 @@ begin
           PortOf[G.Rows[K].Idx]:= Ports[K];
       end;
 
-      AddFocus(Sb, Focus, FocusFile, Loc.FocusLine);
+      AddFocus(Sb, Focus, FocusFile, FocusLine);
 
       Sb.AppendLine('');
       for var R in Rows do

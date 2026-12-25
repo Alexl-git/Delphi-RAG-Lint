@@ -314,6 +314,7 @@ type
       FHasCondFacts          : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasCondFacts }
       FHasProjectCopies      : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasProjectCopies }
       FHasV169Alias          : Integer      ; { 1.69 EXT169-STORE: -1 unprobed, 0 absent, 1 present -- see HasV169AliasTables }
+      FHasValueUses          : Integer      ; { 2.8: -1 unprobed, 0 absent, 1 present -- see HasValueUses }
       FHasFormFileId         : Integer      ; { 1.69 EXT169-STORE2 FWREC-3: -1 unprobed, 0 absent, 1 present -- see HasFormFileId }
       FHasInactiveIncludes   : Integer      ; { 1.69 EXT169-STORE2 COND-SEL-INACT: -1 unprobed, 0 absent, 1 present -- see HasInactiveIncludes }
       FHasIncludeRegions     : Integer      ; { 1.69 PP-INC: -1 unprobed, 0 absent, 1 present -- see HasIncludeRegions }
@@ -321,7 +322,7 @@ type
       FHasFileFramework      : Integer      ; { 1.69 EXT169-STORE2 FWREC-2: -1 unprobed, 0 absent, 1 present -- see HasFileFramework }
       FHasDfmPasSymbol       : Integer      ;
       FHasClassRefQName      : Integer      ; { 1.69 CLASSREF-LIB: -1 unprobed, 0 absent, 1 present -- see HasClassRefQName } { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
-      FQExtFacts             : array[0..69] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@d355 -- REVIEWED 2026-12-20 FACTSPEED: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 2.1 resize (plain inserts, probe, statements without FK columns)
+      FQExtFacts             : array[0..78] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@fdde -- REVIEWED 2026-12-25 FACTSPEED: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 2.1 resize (plain inserts, probe, statements without FK columns)
       FHasIndexFacts         : Integer      ; { 2.6: -1 unprobed, 0 absent, 1 present -- see HasIndexFacts }
       FQPutIndexFacts        : TFDQuery     ; { 2.6: symbol_facts.index_facts UPDATE, prepared on first use }
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
@@ -4334,6 +4335,9 @@ type
       /// <returns>False on an index no 1.69 writer has opened: PutExtFacts then writes no alias
       /// row.</returns>
       function HasV169AliasTables: Boolean;
+      /// <summary>2.8: True when this database has the table value_uses; probed once, forgotten by Migrate.</summary>
+      /// <returns>False on an index no 2.8 writer has opened: PutExtFacts then writes no row of it.</returns>
+      function HasValueUses: Boolean;
       /// <summary>1.69 EXT169-STORE (DFMOBJ-FIELD): True when dfm_objects has pas_symbol_id;
       /// probed once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.69 writer has opened: LinkDfmObjects then does nothing.</returns>
@@ -7684,6 +7688,7 @@ begin
   FHasV163Tables      := -1; { 1.63 EXT163-EMIT: same rule }
   FHasCondFacts       := -1; { 1.67 COND-EXT: same rule }
   FHasV169Alias       := -1; { 1.69 EXT169-STORE: same rule }
+  FHasValueUses       := -1;
   FHasDfmPasSymbol    := -1;
   FHasFormFileId      := -1;
   FHasInactiveIncludes:= -1;
@@ -7941,18 +7946,24 @@ const
   EXT_INS_AEV   = 20;
   EXT_TRIM_ASM  = 21;
   EXT_INS_ASM   = 22;
+  { 2.8: value_uses (key file, line, col), written as call_arg_counts is }
+  EXT_SEL_VU    = 23; { the file's value_uses positions before the write }
+  EXT_DEL_VU    = 24; { one stale value_uses row }
+  EXT_INS_VU    = 25;
+  EXT_VU_COLS   = 'file_id, line, col, use_kind, site_line, site_col';
+  EXT_VU_PARAMS = ':fid, :cl, :cc, :uk, :sl, :sc';
   { 1.71 FACTSPEED: for a file that has no row in any of these tables yet (EXT_PROBE, asked once per
     file): EXT_PLAIN + EXT_INS_x = the same INSERT without its ON CONFLICT clause, and no read-before-write
     or trim statement at all. An upsert whose DO UPDATE sets a foreign-key column
     (symbol_id, file_id) runs each row in its own statement savepoint, and with temp_store = MEMORY
     SQLite walks the file savepoint's whole in-memory sub-journal when it releases one: 0.3 ms per row
     at 8000 journalled pages against 1.2 us for the plain INSERT (two thirds of the facts phase). }
-  EXT_PLAIN     = 23;
-  EXT_PROBE     = 46;
+  EXT_PLAIN     = 26;
+  EXT_PROBE     = 52;
   { 2.1 FACTSPEED: EXT_NOFK + EXT_INS_x = the upsert whose DO UPDATE leaves out the foreign-key columns, for a row
     whose stored foreign keys are the new ones (an update re-emits most rows under the same, reused symbol ids). The
     rows whose foreign key changes keep EXT_INS_x (see TExtBatch.Route). }
-  EXT_NOFK      = 47;
+  EXT_NOFK      = 53;
   EXT_ASL_COLS  = 'file_id, ordinal, symbol_id, set_no, slot_kind, slot_name, slot_index, slot_sym, ref_kind, ' +
     'type_text, line, col';
   EXT_ASL_PARAMS = ':fid, :ord, :sid, :sn, :sk, :snm, :six, :ssy, :rfk, :tyt, :ln, :col';
@@ -8064,6 +8075,9 @@ begin
     EXT_INS_AEV  : Result:= ExtUpsertSql('alias_events', EXT_FILE_ORD, EXT_AEV_COLS, EXT_AEV_PARAMS);
     EXT_TRIM_ASM : Result:= 'DELETE FROM alias_summaries WHERE file_id = :fid AND ordinal >= :n';
     EXT_INS_ASM  : Result:= ExtUpsertSql('alias_summaries', EXT_FILE_ORD, EXT_ASM_COLS, EXT_ASM_PARAMS);
+    EXT_SEL_VU   : Result:= 'SELECT line, col FROM value_uses WHERE file_id = :fid';
+    EXT_DEL_VU   : Result:= 'DELETE FROM value_uses WHERE file_id = :fid AND line = :cl AND col = :cc';
+    EXT_INS_VU   : Result:= ExtUpsertSql(VALUE_USES_TABLE, 'file_id, line, col', EXT_VU_COLS, EXT_VU_PARAMS);
   else
     raise EArgumentOutOfRangeException.CreateFmt('PutExtFacts: no statement %d', [AIdx]);
   end;
@@ -8173,6 +8187,13 @@ function TSQLiteSymbolStore.HasV169AliasTables: Boolean;
 begin
   if FHasV169Alias < 0 then FHasV169Alias:= if AllTablesExist(V169_ALIAS_TABLES) then 1 else 0;
   Result:= FHasV169Alias = 1;
+end;
+
+function TSQLiteSymbolStore.HasValueUses: Boolean;
+begin
+  if FHasValueUses < 0 then
+    FHasValueUses:= if TableExists(VALUE_USES_TABLE) then 1 else 0;
+  Result:= FHasValueUses = 1;
 end;
 
 function TSQLiteSymbolStore.HasClassRefQName: Boolean;
@@ -8394,6 +8415,8 @@ end;
 
 const
   EXT_PUT_CHUNK = 512; { rows per array-DML execution of one PutExtFacts upsert, as DF_PUT_CHUNK }
+  POS_SHIFT = 32; { position key of PutExtFacts: (line shl POS_SHIFT) or col }
+  POS_MASK  = Int64($FFFFFFFF);
 
 { A statement PutExtFacts runs once per row, through TExtBatch. }
 function IsExtUpsert(AIdx: Integer): Boolean;
@@ -8401,7 +8424,7 @@ begin
   if (AIdx >= EXT_PLAIN) and (AIdx < EXT_PROBE) then Exit(True);
   if AIdx >= EXT_NOFK then Exit(True);
   Result:= AIdx in [EXT_INS_SYX, EXT_INS_DFA, EXT_INS_LOOP, EXT_INS_CLA, EXT_INS_SE, EXT_INS_MSW, EXT_INS_CAC,
-    EXT_INS_ASL, EXT_INS_AEV, EXT_INS_ASM];
+    EXT_INS_ASL, EXT_INS_AEV, EXT_INS_ASM, EXT_INS_VU];
 end;
 
 type
@@ -8549,6 +8572,7 @@ var
       var Tables: TArray<string>:= ['symbol_extras', 'ds_field_accesses', 'loop_facts', 'call_literal_args'];
       if HasV163Tables      then Tables:= Tables + ['string_exprs', 'member_string_writes', 'call_arg_counts'];
       if HasV169AliasTables then Tables:= Tables + ['alias_slots', 'alias_events', 'alias_summaries'];
+      if HasValueUses       then Tables:= Tables + [VALUE_USES_TABLE];
       Sql:= '';
       for var T: string in Tables do
         Sql:= Sql + (if Sql = '' then 'SELECT ' else ' OR ') + 'EXISTS (SELECT 1 FROM ' + T + ' WHERE file_id = :fid)';
@@ -8758,34 +8782,46 @@ var
     TrimTail(EXT_TRIM_MSW, Length(AFacts.MemberStringWrites));
   end;
 
+  { The positions a table keyed on (file, line, col) has for this file before the write; pSelect is its statement. The caller frees it. }
+  function StoredPositions(pSelect: Integer): TDictionary<Int64, Boolean>;
+  begin
+    Result:= TDictionary<Int64, Boolean>.Create;
+    if NoFacts then
+      Exit;
+    var VQ:= Prepared(pSelect);
+    VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
+    VQ.Open;
+    try
+      while not VQ.Eof do
+      begin
+        Result.AddOrSetValue((VQ.Fields[0].AsLargeInt shl POS_SHIFT) or VQ.Fields[1].AsLargeInt, True);
+        VQ.Next;
+      end;
+    finally
+      VQ.Close;
+    end;
+  end;
+
+  { Deletes the positions that were not written again. }
+  procedure DeletePositions(pDelete: Integer; pStale: TDictionary<Int64, Boolean>);
+  begin
+    var VQ:= Prepared(pDelete);
+    for var Key in pStale.Keys do
+    begin
+      VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
+      VQ.ParamByName('cl' ).AsLargeInt:= Key shr POS_SHIFT;
+      VQ.ParamByName('cc' ).AsLargeInt:= Key and POS_MASK;
+      VQ.ExecSQL;
+      Inc(FEmitExtWritten, VQ.RowsAffected);
+    end;
+  end;
+
   { 1.63 EXT163-EMIT: call_arg_counts, keyed on the call position: old positions, upsert, then the
     positions not emitted again are deleted. }
   procedure PutCallArgCounts;
-  const
-    POS_SHIFT = 32; { position key: (line shl POS_SHIFT) or col }
-    POS_MASK  = Int64($FFFFFFFF);
-  var
-    Key   : Int64;
-    VQ    : TFDQuery;
-    OldCac: TDictionary<Int64, Boolean>;
   begin
-    OldCac:= TDictionary<Int64, Boolean>.Create;
+    var OldCac:= StoredPositions(EXT_SEL_CAC);
     try
-      if not NoFacts then
-      begin
-        VQ:= Prepared(EXT_SEL_CAC);
-        VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
-        VQ.Open;
-        try
-          while not VQ.Eof do
-          begin
-            OldCac.AddOrSetValue((VQ.Fields[0].AsLargeInt shl POS_SHIFT) or VQ.Fields[1].AsLargeInt, True);
-            VQ.Next;
-          end;
-        finally
-          VQ.Close;
-        end;
-      end;
       Batch.Start(Prepared(EXT_INS_CAC));
       for var A: TCallArgCountRow in AFacts.CallArgCounts do
       begin
@@ -8798,17 +8834,33 @@ var
         OldCac.Remove((Int64(A.CallLine) shl POS_SHIFT) or A.CallCol);
       end;
       Batch.Flush;
-      VQ:= Prepared(EXT_DEL_CAC);
-      for Key in OldCac.Keys do
-      begin
-        VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
-        VQ.ParamByName('cl' ).AsLargeInt:= Key shr POS_SHIFT;
-        VQ.ParamByName('cc' ).AsLargeInt:= Key and POS_MASK;
-        VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared DELETE per stale call position, only the rows the file lost
-        Inc(FEmitExtWritten, VQ.RowsAffected);
-      end;
+      DeletePositions(EXT_DEL_CAC, OldCac);
     finally
       OldCac.Free;
+    end;
+  end;
+
+  { 2.8: value_uses, the same way. }
+  procedure PutValueUses;
+  begin
+    var Stale:= StoredPositions(EXT_SEL_VU);
+    try
+      Batch.Start(Prepared(EXT_INS_VU));
+      for var U in AFacts.ValueUses do
+      begin
+        Batch.Int('fid', AToken.FileId);
+        Batch.Int('cl', U.Line);
+        Batch.Int('cc', U.Col);
+        Batch.Int('uk', Ord(U.Use));
+        Batch.Int('sl', U.SiteLine);
+        Batch.Int('sc', U.SiteCol);
+        Batch.EndRow;
+        Stale.Remove((Int64(U.Line) shl POS_SHIFT) or U.Col);
+      end;
+      Batch.Flush;
+      DeletePositions(EXT_DEL_VU, Stale);
+    finally
+      Stale.Free;
     end;
   end;
 
@@ -9058,6 +9110,8 @@ begin
     PutAliasEvents;
     PutAliasSummaries;
   end;
+  if HasValueUses then
+    PutValueUses;
   Inc(FEmitExtWritten, Batch.Written);
   Inc(FEmitExtSame, Batch.Same);
   finally
@@ -12501,6 +12555,9 @@ begin
     (HasV169AliasTables); SCHEMA_VERSION moves at the bump (EXT169-PIN). }
   for I:= Low(SCHEMA_DDL_V169_ALIAS) to High(SCHEMA_DDL_V169_ALIAS) do TryExec(SCHEMA_DDL_V169_ALIAS[I]);
   FHasV169Alias       := -1;
+  { 2.8: what each name is read for, probed by HasValueUses }
+  TryExec(SCHEMA_DDL_VALUE_USES);
+  FHasValueUses       := -1;
   { 1.69 EXT169-STORE (DFMOBJ-FIELD): dfm_objects.pas_symbol_id, probed by HasDfmPasSymbol. }
   for I:= Low(SCHEMA_DDL_V169_ALTER) to High(SCHEMA_DDL_V169_ALTER) do TryExec(SCHEMA_DDL_V169_ALTER[I]);
   FHasDfmPasSymbol    := -1;
@@ -28136,6 +28193,21 @@ var
   RcvCandidates : Int64     ; { item 3: refs with a receiver_text                             }
   RcvBound      : Int64     ; { item 3: ref_receivers rows written                            }
   TRefTypes     : Double    ; { F1: seconds the ref-types stream took                         }
+
+  { True when a ref of kind 'call' stands at the same place as ARef. }
+  function HasCallBeside(const ARef: TReference): Boolean;
+  begin
+    QTwin.ParamByName('f').AsLargeInt:= ARef.FileId;
+    QTwin.ParamByName('l').AsInteger := ARef.StartLine;
+    QTwin.ParamByName('c').AsInteger := ARef.StartCol;
+    QTwin.Open;
+    try
+      Result:= not QTwin.Eof;
+    finally
+      QTwin.Close;
+    end;
+  end;
+
 begin
   { 2.1 FACTSPEED3: the receiver walks climb class chains through GetTransitiveAncestors; no type_ancestors row is written here, so one
     copy serves every hop of the pass and of its follow-up rounds (they nest). }
@@ -28528,6 +28600,9 @@ begin
         UnitValuesBefore:= Resolver.UnitValueBound;
         EnumBefore      := Resolver.EnumStats.Bound;
         Edge:= Resolver.ResolveOne(Ref);
+        { 2.8 CTORCALL28: `List.Clear;` has a `call` row at the same place, and that one is the call. }
+        if MatchStr(Edge.ExternalKind, [EXTERNAL_KIND_PARENLESS_CALL, EXTERNAL_KIND_PROC_VALUE]) and HasCallBeside(Ref) then
+          Edge.ExternalKind:= '';
         if Profiled then Inc(AccRes, TStopwatch.GetTimeStamp - TMark);
         { v20: persist the receiver for EVERY call ref, resolved or not. The
           UNRESOLVED ones are the whole point -- they are what the leaf-name
@@ -28625,15 +28700,7 @@ begin
                 parenthesised dotted call emits BOTH kinds at the identical
                 position; without this the edge would be written twice and every
                 such caller would be double-counted. }
-              QTwin.ParamByName('f').AsLargeInt:= Ref.FileId;
-              QTwin.ParamByName('l').AsInteger := Ref.StartLine;
-              QTwin.ParamByName('c').AsInteger := Ref.StartCol;
-              QTwin.Open;
-              try
-                KeepEdge:= QTwin.Eof;        { no co-located 'call' twin }
-              finally
-                QTwin.Close;
-              end;
+              KeepEdge:= not HasCallBeside(Ref);
             end;
             if Profiled then Inc(AccGuard, TStopwatch.GetTimeStamp - TMark);
           end;

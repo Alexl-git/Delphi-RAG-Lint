@@ -11,6 +11,7 @@ and what a runner leaves running dies when it ends (reported as `left N process(
 | `prepare` | builds the helper programs and indexes the tests need |
 | `tiers` | regenerates `tests\battery-tiers.tsv` (`--add-missing` for a new runner) |
 | `gen-dproj` | regenerates `DLTester1.dproj` from its `.dpr` |
+| `unit-lists [--apply]` | lists the repository units a program uses and does not name (guard `v280testprojects`); `--apply` writes the entries |
 | `--harvest-labels`, `--match-parity` | parity tooling, see below |
 
 `DLBattery.exe --help` lists the options. Exit codes: 0 green, 1 red, 2 refused, 77 everything was skipped (nothing was checked).

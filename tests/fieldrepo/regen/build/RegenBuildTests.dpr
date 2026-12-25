@@ -58,7 +58,20 @@ uses
   DRagLint.PipeMod.Protocol in '..\..\..\..\src\pipemod\DRagLint.PipeMod.Protocol.pas',
   DRagLint.PipeMod.Wire in '..\..\..\..\src\pipemod\DRagLint.PipeMod.Wire.pas',
   DRagLint.PipeMod.CsvText in '..\..\..\..\src\pipemod\DRagLint.PipeMod.CsvText.pas',
-  PipeMod.Firebird.Driver in '..\..\..\..\src\tools\data-modules\firebird\PipeMod.Firebird.Driver.pas';
+  PipeMod.Firebird.Driver in '..\..\..\..\src\tools\data-modules\firebird\PipeMod.Firebird.Driver.pas',
+  DRagLint.Core.JsonFile in '..\..\..\..\src\core\DRagLint.Core.JsonFile.pas',
+  DRagLint.Core.Model in '..\..\..\..\src\core\DRagLint.Core.Model.pas',
+  DRagLint.PipeMod.Driver in '..\..\..\..\src\pipemod\DRagLint.PipeMod.Driver.pas',
+  DRagLint.PipeMod.ModuleMain in '..\..\..\..\src\pipemod\DRagLint.PipeMod.ModuleMain.pas',
+  DRagLint.FieldRepo.BackupManifest in '..\..\..\..\src\sql\DRagLint.FieldRepo.BackupManifest.pas',
+  DRagLint.FieldRepo.DbProvider in '..\..\..\..\src\sql\DRagLint.FieldRepo.DbProvider.pas',
+  DRagLint.FieldRepo.DbProviderFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.DbProviderFb.pas',
+  DRagLint.FieldRepo.FbImport in '..\..\..\..\src\sql\DRagLint.FieldRepo.FbImport.pas',
+  DRagLint.FieldRepo.Kinds in '..\..\..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
+  DRagLint.FieldRepo.NoneRecord in '..\..\..\..\src\sql\DRagLint.FieldRepo.NoneRecord.pas',
+  DRagLint.FieldRepo.RegenDdl in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenDdl.pas',
+  DRagLint.FieldRepo.RegenRepoRead in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenRepoRead.pas',
+  DRagLint.Sql.FbConnString in '..\..\..\..\src\sql\DRagLint.Sql.FbConnString.pas';
 
 const
   SEQ_SOURCE = 12;
